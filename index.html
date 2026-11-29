@@ -18475,9 +18475,62 @@ const KM={R:14,CF:.11,
       if(p.ttl<=0)G.shells.splice(i,1)}},
   trail(it){return it==='banana'||it==='shell'||it==='red'}};
 
+/* GN_KART_TILT (Nov 29): optional tilt steering for Kart Dash (Mario Kart Tour "gyro" style).
+   Tap the Tilt pill (bottom middle) to turn it on; on iPhone that real click shows the Allow motion box.
+   Tilt the phone left/right to steer (screen-rotation aware, 2 deg dead zone, full lock at 20 deg, smoothed).
+   "Straight" follows how you hold the phone during the countdown, and tapping LEVEL (right of the pill) resets it.
+   Thumb stick still works on top of tilt. Drift = hold a finger on the screen while tilting hard, let go for the boost.
+   Choice is remembered on this phone (localStorage gn-kart-tilt). Shown only on touch phones. */
+const KT=(function(){
+  const T={on:false,perm:'na',b:null,g:null,last:0,ev:0,cb:0,cg:0,cal:0,sx:0,msg:'',msgT:0,pill:null,lv:null};
+  const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||'ontouchstart' in window}catch(_){return false}};
+  T.show=()=>touch()&&typeof window.DeviceOrientationEvent!=='undefined';
+  const live=()=>T.ev>0&&performance.now()-T.last<1500;
+  const needAsk=()=>!live()&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
+  function onOri(e){if(e.beta==null&&e.gamma==null)return;T.ev++;T.last=performance.now();T.b=e.beta||0;T.g=e.gamma||0;if(T.cal){T.cb=T.b;T.cg=T.g;T.cal=0}}
+  function listen(){try{window.removeEventListener('deviceorientation',onOri);window.addEventListener('deviceorientation',onOri)}catch(_){}}
+  listen();
+  try{T.on=localStorage.getItem('gn-kart-tilt')==='1'}catch(_){}
+  if(T.on&&needAsk())T.perm='unknown';
+  const save=()=>{try{localStorage.setItem('gn-kart-tilt',T.on?'1':'0')}catch(_){}};
+  const say=(m)=>{T.msg=m;T.msgT=performance.now()};
+  T.level=()=>{T.cal=1;T.sx=0;if(T.b!=null){T.cb=T.b;T.cg=T.g;T.cal=0}};
+  /* must run inside a real click so iOS shows its box */
+  T.turnOn=function(){T.on=true;save();T.level();
+    if(needAsk()&&T.perm!=='granted'){T.perm='pending';let p;try{p=DeviceOrientationEvent.requestPermission()}catch(_){T.perm='denied';T.on=false;save();say('Motion is blocked');return}
+      Promise.resolve(p).then(r=>{T.perm=r==='granted'?'granted':'denied';if(r==='granted'){listen();T.level();say('Tilt to steer')}else{T.on=false;save();say('Motion not allowed')}}).catch(()=>{T.perm='denied';T.on=false;save();say('Motion not allowed')})}
+    else{T.perm=T.perm==='granted'?'granted':'na';say('Tilt to steer');setTimeout(()=>{if(T.on&&!live()){T.on=false;save();say('No tilt on this device')}},1600)}};
+  T.turnOff=function(){T.on=false;T.sx=0;save();say('Thumb stick steering')};
+  T.active=()=>T.on&&live();
+  function orient(){let a=0;try{a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0)}catch(_){}return ((a%360)+360)%360}
+  function rawX(){const db=T.b-T.cb,dg=T.g-T.cg,a=orient();return a===90?db:a===270?-db:a===180?-dg:dg}
+  /* combined steering value -1..1 for the kart (tilt + thumb stick) */
+  T.steer=function(S,stk,dt){if(!T.active())return stk;const G=S.G;if(G&&G.cd>0)T.level();
+    const x=rawX(),m=Math.max(0,Math.abs(x)-2),v=Math.sign(x)*Math.min(1,m/18);T.sx+=(v-T.sx)*Math.min(1,(dt||.016)*14);
+    const s=T.sx+stk;return s>1?1:s<-1?-1:s};
+  T.hit=function(S,px,py){const r=T.pill,l=T.lv;if(r&&px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3])return 'pill';if(l&&T.active()&&px>=l[0]&&px<=l[0]+l[2]&&py>=l[1]&&py<=l[1]+l[3])return 'level';return ''};
+  T.draw=function(c,S){if(!T.show()||!S.G||S.G.fin){T.pill=T.lv=null;return}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z;c.save();c.setTransform(Z,0,0,Z,0,0);
+    const on=T.on,ok=T.active(),w=138,h=44,x=164,y=VH-h-22;/* bottom middle: coins sit left, the big place number sits right */T.pill=[x-6,y-8,w+12,h+16];
+    const lab=!on?'Tilt: OFF':ok?'Tilt: ON':T.perm==='pending'?'Allow…':'Tap for tilt';
+    const rr=(X,Y,W,H,R)=>{c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()};
+    c.globalAlpha=.92;rr(x,y,w,h,h/2);c.fillStyle=ok?'#3DD68C':'rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();c.globalAlpha=1;
+    /* little phone icon that leans with your tilt */
+    c.save();c.translate(x+26,y+h/2);c.rotate(ok?T.sx*.5:0);rr(-8,-13,16,26,4);c.fillStyle='#fff';c.fill();c.fillStyle=ok?'#3DD68C':'#1C1B3A';c.fillRect(-5,-9,10,16);c.restore();
+    txt(c,lab,x+w/2+14,y+h/2+1,19,'#fff','center','#1C1B3A');
+    if(ok){const lw=82,lx=x+w+10;T.lv=[lx-4,y-8,lw+8,h+16];rr(lx,y,lw,h,h/2);c.fillStyle='rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();txt(c,'⟲ LEVEL',lx+lw/2,y+h/2+1,17,'#fff','center','#1C1B3A')}else T.lv=null;
+    const e=performance.now()-T.msgT;if(T.msg&&e<1800){c.globalAlpha=Math.min(1,(1800-e)/400);txt(c,T.msg,VW/2,VH-150,26,'#fff','center','#1C1B3A');c.globalAlpha=1}
+    c.restore()};
+  /* real click on the game canvas (pointerdown can't ask on iOS) */
+  document.addEventListener('click',e=>{try{if(!ARS||ARS.key!=='kart'||!ARS.S||!ARS.S.G||e.target.id!=='arccv')return;const S=ARS.S,r=e.target.getBoundingClientRect(),cv=e.target,Z=cv.width/VW,VH=cv.height/Z;
+    const h=T.hit(S,(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH);
+    if(h==='pill'){if(T.on&&(T.active()||T.perm==='pending'))T.turnOff();else T.turnOn();try{KA.sfx('tap')}catch(_){}}
+    else if(h==='level'){T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}}}catch(_){}},true);
+  window.__ktp=()=>({pill:T.pill,lv:T.lv,on:T.on,active:T.active(),perm:T.perm});
+  return T})();
+
 arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, coins, drift boosts.',c1:'#F77F00',c2:'#D62828',
-  how:'Touch and slide your thumb left or right to steer (a little stick shows where you are). Steer hard into a turn to hop and drift, hold it, then let go for a boost. Drive through ? boxes and tap to use the item. Swipe up to throw forward, down to throw back.',
-  rules:['Finish 3 laps as high up the field as you can','Rocket start: press and hold when the countdown shows 2, then let go on GO (or keep holding).','Steer: touch anywhere and slide left or right. The further you slide, the harder you turn. Turns push you to the outside, so steer into them.','Drift: steer hard into a turn to hop. Keep holding into the turn: blue, then orange, then pink sparks. Let go for a mini-turbo. Steering tight into the turn charges faster.','Items: Banana (drops behind, swipe up throws it ahead), Green Shell (goes straight and bounces off walls), Red Shell (chases the kart ahead), Mushroom and Triple Mushroom (boosts that ignore grass), Star (can\'t be hurt, knocks karts away), Lightning (spins and shrinks every rival). Tap to use; swipe up to throw forward, down to throw back.','A banana or shell you are holding trails behind your kart and blocks a shell. Coins add top speed (up to 10); getting hit drops 3.'],
+  how:'Tilt your phone to steer (tap Tilt at the bottom), or touch and slide your thumb left or right (a little stick shows where you are). Steer hard into a turn to hop and drift, hold it, then let go for a boost. Drive through ? boxes and tap to use the item. Swipe up to throw forward, down to throw back.',
+  rules:['Finish 3 laps as high up the field as you can','Rocket start: press and hold when the countdown shows 2, then let go on GO (or keep holding).','Steer: tilt the phone (tap Tilt at the bottom, LEVEL sets straight ahead), or touch anywhere and slide left or right. Drift with tilt: hold a finger on the screen while you tilt hard. The further you slide, the harder you turn. Turns push you to the outside, so steer into them.','Drift: steer hard into a turn to hop. Keep holding into the turn: blue, then orange, then pink sparks. Let go for a mini-turbo. Steering tight into the turn charges faster.','Items: Banana (drops behind, swipe up throws it ahead), Green Shell (goes straight and bounces off walls), Red Shell (chases the kart ahead), Mushroom and Triple Mushroom (boosts that ignore grass), Star (can\'t be hurt, knocks karts away), Lightning (spins and shrinks every rival). Tap to use; swipe up to throw forward, down to throw back.','A banana or shell you are holding trails behind your kart and blocks a shell. Coins add top speed (up to 10); getting hit drops 3.'],
   icon:arcIco('#F77F00','<path d="M2 34L15 8h8l13 26z" fill="#555"/><path d="M19 10v24" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/><rect x="13" y="22" width="12" height="9" rx="3" fill="#FF2D87"/><circle cx="19" cy="20" r="3" fill="#FFD60A"/>'),
   init(S){const r=S.rnd;S.T=300;sprites();const segs=build(r),N=segs.length;
     const tc=segs.reduce((a,s)=>a+s.curve,0)||1,hk=2*Math.PI/tc;let hd=0,mx=0,my=0;const map=[];for(const s of segs){hd+=s.curve*hk;mx+=Math.sin(hd);my-=Math.cos(hd);map.push([mx,my])}
@@ -18487,7 +18540,7 @@ arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, co
     const TOPS=KX.tops(r);G.cpu=RIVALS.map(([col,hair],i)=>({nid:i,name:['Pip','Zee','Bo','Kit','Rue','Mo','Vi'][i],col,hair,z:PZ+SEG*(3+(6-i)*5),x:[-.5,.5][i%2]*(1-.1*(i%3)),v:0,top:TOPS[i],rk:TOPS[i]>=1.12&&r()<.7,spin:0,spinA:0,wob:r()*6,wraps:0,lean:0}));
     G.place=8;G.cd=3;G.goT=0;G.laps=3;G.lap=-1;G.rt=0;G.flash=0;try{const h=document.getElementById('archud');if(h)h.style.visibility='hidden'}catch(_){}},
   hud:S=>`${Math.max(0,Math.ceil(S.T-S.t))}s`,
-  down(S,p){const G=S.G;if(!G)return;if(G.fin){if(G.fin.t>1.2){G.fin.t=Math.max(G.fin.t,5.9);S.over=true;KA.sfx('tap')}return}const px=p.x*VW/100,py=p.y/S.H*(S.VH||960);if(Math.hypot(px-62,py-128)<58){this.use(S);return}S.dr={x0:p.x,lx:p.x,y0:p.y,ly:p.y,tx:G.me.x,t0:performance.now(),mv:0}},
+  down(S,p){const G=S.G;if(!G)return;if(G.fin){if(G.fin.t>1.2){G.fin.t=Math.max(G.fin.t,5.9);S.over=true;KA.sfx('tap')}return}const px=p.x*VW/100,py=p.y/S.H*(S.VH||960);if(KT.hit(S,px,py))return;if(Math.hypot(px-62,py-128)<58){this.use(S);return}S.dr={x0:p.x,lx:p.x,y0:p.y,ly:p.y,tx:G.me.x,t0:performance.now(),mv:0}},
   move(S,p){const D=S.dr;if(!D)return;D.mv=Math.max(D.mv,Math.abs(p.x-D.x0));D.tx=clamp(D.tx+(p.x-D.lx)/20,-.95,.95);D.lx=p.x;D.ly=p.y},up(S){const D=S.dr;S.dr=null;if(!D||!S.G)return;if(S.G.cd>0){if(S.G.cd<.3&&S.G.h0!=null&&S.G.h0<=2.1&&S.G.h0>=1.05)S.G.rk=1;return}const dy=D.ly-D.y0,q=performance.now()-D.t0;if(Math.abs(dy)>S.H*.06&&D.mv<9&&q<450)this.use(S,dy<0?1:-1);else if(D.mv<3&&q<300)this.use(S)},
   use(S,dir){const G=S.G,d=G.me;if(!d.item||d.roul>0)return;let it=d.item;
     if(it==='mush3'||it==='mush2'){d.item=it==='mush3'?'mush2':'mush';it='mush'}else{d.item=null;if(d.q2){d.q2=0;d.roul=1.1}}
@@ -18497,7 +18550,7 @@ arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, co
     if(it==='shell'||it==='red'){KM.throwShell(G,d,it,dir===-1?-1:1);KA.sfx('shell')}
     if(it==='bolt'){for(const C of G.cpu){C.spin=Math.max(C.spin,.6+S.rnd()*.3);C.v*=.6;C.shr=4.5}d.shake=.4;G.flash=.45;pop(G,'LIGHTNING!','#FFE94A');KA.sfx('bolt');KV(50)}},
   step(S,dt){const G=S.G;if(!G)return;if(typeof ARS!=='undefined'&&ARS&&ARS.quitAsk)return;if(S.t>=S.T){S.over=true;return}G.t+=dt;const d=G.me,L2=G.LEN;if(G.cd>0){const c0=G.cd;G.cd-=dt;if(S.dr){if(G.h0==null)G.h0=c0}else if(!G.rk)G.h0=null;if(!G.b3&&c0<2.95){G.b3=1;KA.sfx('beep')}if(Math.ceil(c0)!==Math.ceil(G.cd)&&G.cd>0)KA.sfx('beep');if(G.cd<=0){G.goT=.9;KA.sfx('go');KA.music(1);if(G.rk||(S.dr&&G.h0!=null&&G.h0<=2.1&&G.h0>=1.05)){d.boost=1.6;d.v=MAX*.5;pop(G,'ROCKET START!','#FFAE3D',60);KA.sfx('boost',{tier:3});KV(30);KX.react('cheer',1.2)}else if(S.dr&&G.h0!=null&&G.h0>2.1){d.spin=.7;pop(G,'TOO EARLY!','#FF6B8A',56);KA.sfx('spin');KX.react('shocked',1)}}return}G.goT=Math.max(0,G.goT-dt);if(G.hs>0){G.hs-=dt;return}if(G.fin){G.fin.t+=dt;d.v=Math.max(0,d.v-MAX*.5*dt);d.z+=d.v*dt;if(d.z>=L2)d.z-=L2;d.steer*=.9;if(G.fin.t>6)S.over=true;return}G.rt+=dt;
-    const seg=findSeg(G,d.z+PZ),pct=d.v/MAX,dx=dt*2*pct;const stk=KM.stick(S),asst=seg.curve*KM.CF*pct*(S.dr?.45:.55),edge=Math.abs(d.x)>.82?-Math.sign(d.x)*Math.min(.7,(Math.abs(d.x)-.82)*3.5):0;d.stk=stk;{const want=clamp(stk+asst+edge,-1.25,1.25);d.steer+=(want-d.steer)*Math.min(1,dt*11)}let st=d.steer;
+    const seg=findSeg(G,d.z+PZ),pct=d.v/MAX,dx=dt*2*pct;const stk=KT.steer(S,KM.stick(S),dt),asst=seg.curve*KM.CF*pct*(S.dr||KT.active()?.45:.55),edge=Math.abs(d.x)>.82?-Math.sign(d.x)*Math.min(.7,(Math.abs(d.x)-.82)*3.5):0;d.stk=stk;{const want=clamp(stk+asst+edge,-1.25,1.25);d.steer+=(want-d.steer)*Math.min(1,dt*11)}let st=d.steer;
     if(d.spin>0){d.spin-=dt;d.spinA+=dt*14;st=0;if(d.spin<=0)d.spinA=0}
     const off=Math.abs(d.x)>1.02;
     if(!d.drift){if(S.dr&&Math.abs(stk)>.7&&pct>.5&&d.spin<=0&&!off){d.hold+=dt;if(d.hold>.12){d.drift={dir:Math.sign(stk),t:0};d.hop=d.hop0=.24;KA.sfx('hop');KV(8)}}else d.hold=0}
@@ -18529,7 +18582,8 @@ arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, co
     G.place=ahead+1;G.shT=(G.shT==null?16:G.shT)-dt;if(G.shT<=0&&!G.inc){G.shT=17+S.rnd()*10;if(G.place<=2&&d.spin<=0&&!G.fin)G.inc={t:1.9};}if(G.inc){const i0=G.inc.t;G.inc.t-=dt;if(Math.floor(i0*5)!==Math.floor(G.inc.t*5))try{gnFx('tick',{vol:.3,pitch:1.6})}catch(_){}if(G.inc.t<=0){G.inc=null;if(d.inv>0){pop(G,'NO EFFECT!','#FFD24A',46)}else if(d.item&&d.roul<=0&&KM.trail(d.item)){d.item=null;if(d.q2){d.q2=0;d.roul=1.1}pop(G,'BLOCKED!','#7CFF8A',52);try{gnFx('clack')}catch(_){}}else spinOut(G,d,'RED SHELL!',1)}}d.slip=G.slipN&&d.boost<=0&&d.spin<=0?(d.slip||0)+dt:0;if(d.slip>1.2){d.slip=0;d.boost=Math.max(d.boost,.75);KA.sfx('boost',{tier:1})}
     for(let i=G.haz.length-1;i>=0;i--){const h=G.haz[i],q=(d.z+PZ)-h.z;if(Math.abs(q)<SEG*.6&&Math.abs(d.x-h.x)<.24&&!(h.fly>0)&&G.t-h.t0>.5){spinOut(G,d,'BANANA!',1);G.haz.splice(i,1)}}
     KM.tick(S,G,d,dt);},
-  draw(c,S,t){jenProps();const G=S.G;if(!G)return;{const hd=document.getElementById('archud');if(hd&&hd.style.visibility!=='hidden')hd.style.visibility='hidden'}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z,HY=Math.round(VH*.4);S.VH=VH;t=t/1000;const dt=Math.min(.05,Math.max(0,t-(G.lt||t)));G.lt=t;
+  draw(c,S,t){jenProps();const G=S.G;if(!G)return;try{this.__d(c,S,t)}finally{try{KT.draw(c,S)}catch(_){}}},
+  __d(c,S,t){const G=S.G;{const hd=document.getElementById('archud');if(hd&&hd.style.visibility!=='hidden')hd.style.visibility='hidden'}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z,HY=Math.round(VH*.4);S.VH=VH;t=t/1000;const dt=Math.min(.05,Math.max(0,t-(G.lt||t)));G.lt=t;
     c.setTransform(Z,0,0,Z,0,0);const d=G.me,segs=G.segs,N=G.N;G.ldt=dt;KX.frame(S,G,d,dt);
     if(!ART.sky||ART.h!==HY){ART.sky=pano(HY);ART.h=HY}
     const base=findSeg(G,d.z),bp=(d.z%SEG)/SEG,ps=findSeg(G,d.z+PZ),pp=((d.z+PZ)%SEG)/SEG,py=lerp(ps.p1.w.y,ps.p2.w.y,pp);
@@ -23745,7 +23799,7 @@ function boardZoom(g){const sel=BZ_SEL[g.type];if(!sel)return;const el=document.
   box.addEventListener('dblclick',e=>{if(e.target.closest('.bzbtns'))return;if(e.target.closest('[data-act$="-tap"]'))return;if(performance.now()-(window.__bzAct||0)<700)return;const r=box.getBoundingClientRect();if(z.s>1.05){z.s=1;z.x=0;z.y=0}else{z.s=2;z.x=-(e.clientX-r.left-r.width/2);z.y=-(e.clientY-r.top-r.height/2)}bzClamp(z,r.width,r.height);bzSave(g.id);ease()});
   apply()}
 /* ---------- real-app shell (Nov 1): settings, splash, slide transitions, swipe back, connection banner, profile cards, achievements, holiday looks ---------- */
-const GN_VER='127';
+const GN_VER='128';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
