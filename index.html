@@ -12127,6 +12127,22 @@ function arTargetSprite(di,ps){const R=arR(di),cy=arCY(di),b=1.25*R,base=arBase(
 function arStuck(c,x,y,R,p){const s=R*.11;c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(x+s*.5,y+s*.6,s*.55,s*.35,.5,0,Math.PI*2);c.fill();
   c.strokeStyle='#2A1A10';c.lineWidth=s*.35;c.beginPath();c.arc(x,y,s*.2,0,Math.PI*2);c.stroke();
   c.lineCap='round';for(let k=0;k<3;k++){const a=-Math.PI/2+k*Math.PI*2/3;c.strokeStyle=k===0?'#F4F1EA':'#D8231C';c.lineWidth=s*.42;c.beginPath();c.moveTo(x+Math.cos(a)*s*.35,y+Math.sin(a)*s*.35);c.lineTo(x+Math.cos(a)*s*1.25,y+Math.sin(a)*s*1.25);c.stroke()}c.lineCap='butt';circ(c,x,y,s*.34,'#B88A52');circ(c,x,y,s*.2,PCOL[p]||'#FF2D87')}
+/* GN_ARCH_BEHIND (Nov 29): arrow seen from behind (tail-on) + bow from behind */
+function arTail(c,x,y,r,ang,al){c.save();c.globalAlpha=al==null?1:al;c.translate(x,y);
+  c.strokeStyle='#8A5A30';c.lineWidth=Math.max(.2,r*.22);c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(ang)*r*1.5,Math.sin(ang)*r*1.5);c.stroke();
+  for(let k=0;k<3;k++){const a=-Math.PI/2+k*2*Math.PI/3;c.fillStyle=k?'#F4F1EA':'#D8231C';c.beginPath();c.moveTo(Math.cos(a+.18)*r*.18,Math.sin(a+.18)*r*.18);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);c.lineTo(Math.cos(a-.18)*r*.18,Math.sin(a-.18)*r*.18);c.closePath();c.fill();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=Math.max(.08,r*.05);c.stroke()}
+  c.fillStyle='#2B2B2E';c.beginPath();c.arc(0,0,Math.max(.15,r*.2),0,7);c.fill();c.restore()}
+function arBowBack(c,pull,Q,al){/* bow held upright just left of the centre line, string pulled back toward you */
+  c.save();c.globalAlpha=al;const gx=44,top=118,bot=206,mid=164,dx=pull*1.2;
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=3.6;c.lineCap='round';c.beginPath();c.moveTo(gx+1.4,top+1);c.quadraticCurveTo(gx-7-dx+1,mid,gx+1.4,bot);c.stroke();
+  const lg=c.createLinearGradient(gx-8,0,gx+2,0);lg.addColorStop(0,'#7A4520');lg.addColorStop(.5,'#C98A4B');lg.addColorStop(1,'#8A5A30');c.strokeStyle=lg;c.lineWidth=3;c.beginPath();c.moveTo(gx,top);c.quadraticCurveTo(gx-7-dx,mid,gx,bot);c.stroke();
+  c.fillStyle='#3A2414';c.fillRect(gx-6.2-dx*.9,mid-7,4.6,14);
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=.35;c.beginPath();c.moveTo(gx,top);c.lineTo(50+pull*.4,mid+4+pull*4);c.lineTo(gx,bot);c.stroke();
+  /* nocked arrow: shaft from your hand toward the sight, tail-on fletching nearest you */
+  const tx=50,ty=mid+4+pull*4,ax=Q?Q.x:50,ay=Q?Q.y:110,ang=Math.atan2(ay-ty,ax-tx);
+  c.strokeStyle='#8A5A30';c.lineWidth=1.1;c.lineCap='round';c.beginPath();c.moveTo(tx,ty);c.lineTo(tx+Math.cos(ang)*(22-pull*4),ty+Math.sin(ang)*(22-pull*4));c.stroke();
+  c.fillStyle='#55555C';const hx=tx+Math.cos(ang)*(22-pull*4),hy=ty+Math.sin(ang)*(22-pull*4);c.beginPath();c.arc(hx,hy,.7,0,7);c.fill();
+  arTail(c,tx,ty,3.4+pull*1.2,ang,1);c.restore()}
 function arArrow(c,x,y,dx,dy,L,sz){const dl=Math.hypot(dx,dy)||1,ux=dx/dl,uy=dy/dl,nx=-uy,ny=ux,tx=x+ux*L,ty=y+uy*L;c.save();c.lineCap='round';
   c.strokeStyle='#B07A3C';c.lineWidth=Math.max(.25,.9*sz);c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();
   c.strokeStyle='rgba(255,230,190,.5)';c.lineWidth=Math.max(.1,.3*sz);c.beginPath();c.moveTo(x+nx*.2*sz,y+ny*.2*sz);c.lineTo(tx+nx*.2*sz,ty+ny*.2*sz);c.stroke();
@@ -12279,9 +12295,14 @@ G.archery={title:'Archery',blurb:'Sets of 3 arrows. Read the wind, first to 6 se
       /* score pop (screen space, fixed glyph size per distance so the raster is pre-warmed): one 300 ms ease-out pop, held, then a 250 ms fade */
       if(st.pop){const P=st.pop,tot=AR.HOLD,al=Math.max(0,Math.min(1,(tot-P.t)/.25));if(al>0){const e=Math.min(1,P.t/AR.POP),sc=.5+.5*arEaseOut(e),Q=toS(50+P.x*R,cy+P.y*R),px=arPopPx(di),y=Q.y-px*.75-arEaseOut(e)*px*.4;
         c.save();c.translate(Q.x,y);c.scale(sc,sc);c.globalAlpha=al;c.font=`900 ${px.toFixed(2)}px Nunito,sans-serif`;c.textAlign='center';c.lineJoin='round';c.lineWidth=px*.2;c.strokeStyle='rgba(40,25,0,.85)';const txt=P.s?'+'+P.s:arMissWord(P.x,P.y);c.strokeText(txt,0,0);c.fillStyle=P.s?'#FFE135':'#fff';c.fillText(txt,0,0);c.restore()}}
-      /* flying arrow: 0.5 s, slight arc, shrinks toward the hit */
-      if(st.fly){const f=st.fly,e=Math.min(1,f.t/AR.FLY),ee=1-Math.pow(1-e,1.6),fdi=arDi(((g.sets||[])[f.shot.k]||{}).n),E=toS(50+f.shot.x*arR(fdi),arCY(fdi)+f.shot.y*arR(fdi)),S={x:80+DX,y:112+DY};
-        const x=S.x+(E.x-S.x)*ee,y=S.y+(E.y-S.y)*ee-Math.sin(e*Math.PI)*7,sz=Math.max(.12,1-ee*.88);arArrow(c,x,y,S.x-E.x,S.y-E.y,18*sz,sz)}
+      /* flying arrow: leaves the bow on the centre line and flies away from you into the hit point */
+      if(st.fly){const f=st.fly,e=Math.min(1,f.t/AR.FLY),ee=1-Math.pow(1-e,1.6),fdi=arDi(((g.sets||[])[f.shot.k]||{}).n),E=toS(50+f.shot.x*arR(fdi),arCY(fdi)+f.shot.y*arR(fdi)),S={x:50,y:168};
+        /* straight away from the camera: perspective shrink toward the hit point, small gravity arc */
+        const Q2=3.2,sc=d0=>1/(1+d0*Q2),s1=sc(1),k=(sc(ee)-s1)/(1-s1),kp=(sc(Math.max(0,ee-.06))-s1)/(1-s1),arc=Math.sin(e*Math.PI)*5*k,x=E.x+(S.x-E.x)*k,y=E.y+(S.y-E.y)*k-arc,px=E.x+(S.x-E.x)*kp,py=E.y+(S.y-E.y)*kp-Math.sin(Math.max(0,e-.06)*Math.PI)*5*kp,r=Math.max(.45,5.2*sc(ee));
+        c.save();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=Math.max(.2,r*.35);c.lineCap='round';c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();c.restore();
+        arTail(c,x,y,r,Math.atan2(E.y-y,E.x-x),1)}
+      /* bow from behind (fades out when the camera zooms in on the target) */
+      if(!st.fly&&!st.rp&&!st.land){const myTurn=!g||g.status!=='active'||g.turn===me;if(myTurn){const pull=Math.min(1,Math.max(0,(st.hold||0)/.6)),sw=st.aim?this.sway(cv,di):null,Q=st.aim?toS(st.aim.x+sw.x,st.aim.y+sw.y):null;arBowBack(c,pull,Q,1)}}
       /* sight: fades in over 250 ms, follows the finger plus the slow drift; wind ghost ring shows where the arrow will land */
       if(st.aim){const sw=this.sway(cv,di),Q=toS(st.aim.x+sw.x,st.aim.y+sw.y),al=Math.min(1,(st.t-st.aim.t0)/.25);c.globalAlpha=al;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.1;c.beginPath();c.arc(Q.x,Q.y,4.2,0,Math.PI*2);c.stroke();c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=.5;c.beginPath();c.arc(Q.x,Q.y,4.2,0,Math.PI*2);c.moveTo(Q.x,Q.y-7);c.lineTo(Q.x,Q.y-2.4);c.moveTo(Q.x,Q.y+2.4);c.lineTo(Q.x,Q.y+7);c.moveTo(Q.x-7,Q.y);c.lineTo(Q.x-2.4,Q.y);c.moveTo(Q.x+2.4,Q.y);c.lineTo(Q.x+7,Q.y);c.stroke();circ(c,Q.x,Q.y,.55,'#FF3B30');
         {const s2=arCurSet(g),i2=Math.min(2,((s2&&s2[me])||[]).length),w=((s2&&s2.w)||[])[i2]||{v:0,a:0},dr=arDrift(w,di)*R*z;
@@ -19115,20 +19136,24 @@ const inB=(B,x,y,r)=>B.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(y-b.y)<b.h/2+r)
 const los=(B,x0,y0,x1,y1)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)/2);for(let i=1;i<n;i++){const k=i/n;if(inB(B,x0+(x1-x0)*k,y0+(y1-y0)*k,.4))return false}return true};
 const moveC=(B,o,dx,dy,r,H)=>{let nx=cl(o.x+dx,r+1,99-r);if(!inB(B,nx,o.y,r))o.x=nx;let ny=cl(o.y+dy,22+r,H-3-r);if(!inB(B,o.x,ny,r))o.y=ny};
 arcDefine('paintrush',{title:'Paintball Rush',blurb:'Top-down paintball. Splat them before they splat you.',c1:'#3DBE6B',c2:'#1E7A47',
-  how:'Drag anywhere to run around the field. You fire by yourself at the nearest player you can see, faster when you stand still. Tap a spot to shoot there. Hide behind the bunkers. 75 seconds, 3 lives.',
-  rules:['Most points wins','Drag to run. Let go to stand still and shoot faster.','You shoot by yourself at the nearest player in sight. Tap a spot to shoot there instead.','Bunkers block paint. Their captain takes two hits and is worth more.','Three hits on you and the round is over.'],
+  how:'Two thumbs: left side of the screen runs, right side shoots. Drag your right thumb to aim and keep it down to keep firing. Tap the right side to shoot at that spot. Hide behind the bunkers. 75 seconds, 3 lives.',
+  rules:['Most points wins','Left thumb (left half of the screen): drag to run.','Right thumb (right half): drag to aim, hold to keep firing. Hold still to fire at the nearest player you can see. Quick tap to shoot at that spot. You shoot faster standing still.','Bunkers block paint. Their captain takes two hits and is worth more.','Three hits on you and the round is over.'],
   icon:arcIco('#3DBE6B','<circle cx="14" cy="16" r="8" fill="#FF2D87"/><circle cx="24" cy="12" r="3" fill="#FF2D87"/><circle cx="9" cy="26" r="2.4" fill="#FF2D87"/><circle cx="26" cy="25" r="6" fill="#1F6BFF"/><circle cx="31" cy="17" r="2" fill="#1F6BFF"/>'),
   init(S){S.T=75;S.lives=3;S.B=BUNK(S.H);S.me={x:50,y:S.H-12,vx:0,vy:0,cd:.6,inv:0,ax:0,ay:-1,mv:0};S.en=[];S.balls=[];S.sp=[];S.combo=0;S.hits=0;S.next=.4;S.n=0;S.js=null;S.flash=0},
   hud:S=>`${Math.max(0,Math.ceil(S.T-S.t))}s`,
-  down(S,p){S.js={x0:p.x,y0:p.y,x:p.x,y:p.y,t:performance.now(),mv:0}},
-  move(S,p){const j=S.js;if(!j)return;j.x=p.x;j.y=p.y;j.mv=Math.max(j.mv,Math.hypot(p.x-j.x0,p.y-j.y0))},
-  up(S,p){const j=S.js;S.js=null;if(j&&j.mv<3&&performance.now()-j.t<300&&!S.over)this.fire(S,S.me,j.x0,j.y0,true)},
+  down(S,p){},
+  move(S,p){},
+  up(S,p){},
   fire(S,o,tx,ty,mine){const d=Math.hypot(tx-o.x,ty-o.y)||1,sp=mine?95:44;o.ax=(tx-o.x)/d;o.ay=(ty-o.y)/d;S.balls.push({x:o.x+o.ax*3,y:o.y+o.ay*3,vx:o.ax*sp,vy:o.ay*sp,mine:!!mine,t:0});if(mine)o.cd=.3;try{gnFx('thwip',{vol:mine?.45:.25,pitch:mine?1.2:.8})}catch(_){}},
   spawn(S){const cap=!S.en.some(e=>e.cap)&&S.n%3===0;S.n++;const x=12+S.rnd()*76;S.en.push({x,y:23,cap,hp:cap?2:1,cd:1+S.rnd(),wx:x,wy:40+S.rnd()*30,wt:0,ax:0,ay:1,st:0})},
   step(S,dt){if(S.t>=S.T||S.lives<=0){if(!S.endT)S.endT=S.t;if(S.t-S.endT>.9)S.over=true;return}const B=S.B,H=S.H,P=S.me;
     /* me */let mx=0,my=0;const j=S.js;if(j){const dx=j.x-j.x0,dy=j.y-j.y0,d=Math.hypot(dx,dy);if(d>2.5){const k=Math.min(1,d/11)/d;mx=dx*k;my=dy*k}}
     P.mv=Math.hypot(mx,my);moveC(B,P,mx*38*dt,my*38*dt,2.8,H);if(P.mv>.1){P.fx=mx<0?-1:1}P.inv=Math.max(0,P.inv-dt);P.cd-=dt*(P.mv<.1?1.6:1);S.flash=Math.max(0,S.flash-dt);
-    if(P.cd<=0){let best=null,bd=70;for(const e of S.en){if(e.out)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd&&los(B,P.x,P.y,e.x,e.y)){bd=d;best=e}}if(best){const lead=bd/95;this.fire(S,P,best.x+(best.vx||0)*lead,best.y+(best.vy||0)*lead,true);P.cd=.5}else P.cd=.12}
+    const A=S.aj;if(A&&P.cd<=0){let tx=null,ty=null;const adx=A.x-A.x0,ady=A.y-A.y0,ad=Math.hypot(adx,ady);
+      if(ad>2.5){const ux=adx/ad,uy=ady/ad;let best=null,bc=Math.cos(14*Math.PI/180);for(const e of S.en){if(e.out)continue;const ex=e.x-P.x,ey=e.y-P.y,ed=Math.hypot(ex,ey)||1,cs=(ex*ux+ey*uy)/ed;if(cs>bc&&ed<150&&los(B,P.x,P.y,e.x,e.y)){bc=cs;best=e}}
+        if(best){const lead=Math.hypot(best.x-P.x,best.y-P.y)/95;tx=best.x+(best.vx||0)*lead;ty=best.y+(best.vy||0)*lead}else{tx=P.x+ux*40;ty=P.y+uy*40}}
+      else if(performance.now()-A.t>260){let best=null,bd=150,alt=null,ab=150;for(const e of S.en){if(e.out)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<ab){ab=d;alt=e}if(d<bd&&los(B,P.x,P.y,e.x,e.y)){bd=d;best=e}}if(!best&&alt){best=alt;bd=ab}if(best){const lead=bd/95;tx=best.x+(best.vx||0)*lead;ty=best.y+(best.vy||0)*lead}}
+      if(tx!=null){this.fire(S,P,tx,ty,true);P.cd=.24}}
     /* them */S.next-=dt;const lv=Math.min(1,S.t/60),want=S.t<6?2:S.t<30?3:4;if(S.next<=0&&S.en.filter(e=>!e.out).length<want){this.spawn(S);S.next=1.2-lv*.5}
     for(const e of S.en){if(e.out){e.out+=dt;continue}e.wt-=dt;const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d<2||e.wt<=0){const b=B[Math.floor(S.rnd()*B.length)],side=S.rnd()<.5?-1:1;e.wx=cl(b.x+side*(b.w/2+5),6,94);e.wy=cl(b.y+(S.rnd()-.5)*10-(S.rnd()<.6?b.h/2+4:0),26,H-30);e.wt=2+S.rnd()*2.5;e.st=.5+S.rnd()*.9}
       if(e.st>0&&d<2.5){e.st-=dt;e.vx=e.vy=0}else{const sp=(e.cap?21:17)+lv*5;e.vx=(e.wx-e.x)/(d||1)*sp;e.vy=(e.wy-e.y)/(d||1)*sp;moveC(B,e,e.vx*dt,e.vy*dt,2.6,H)}
@@ -19155,10 +19180,21 @@ arcDefine('paintrush',{title:'Paintball Rush',blurb:'Top-down paintball. Splat t
         c.strokeStyle=mc;c.lineWidth=.5;c.beginPath();c.ellipse(P.x,P.y+.6,4.2,1.7,0,0,7);c.stroke()}}
     for(const b of S.balls){c.fillStyle=b.mine?mc:oc;c.strokeStyle=OL;c.lineWidth=.3;c.beginPath();c.arc(b.x,b.y-2.4,b.mine?1.1:1.35,0,7);c.fill();c.stroke();c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(b.x,b.y+.4,1,.4,0,0,7);c.fill()}
     /* hud */for(let i=0;i<3;i++){const hx=84+i*5,hy=17;c.fillStyle=i<S.lives?'#FF3B5C':'rgba(0,0,0,.3)';c.beginPath();c.moveTo(hx,hy+1.7);c.bezierCurveTo(hx-2.8,hy,hx-2.1,hy-2.1,hx,hy-.7);c.bezierCurveTo(hx+2.1,hy-2.1,hx+2.8,hy,hx,hy+1.7);c.fill()}
-    if(S.js&&S.js.mv>=3){const j=S.js;c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=.7;c.beginPath();c.arc(j.x0,j.y0,11,0,7);c.stroke();const dx=j.x-j.x0,dy=j.y-j.y0,d=Math.hypot(dx,dy)||1,k=Math.min(11,d)/d;c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(j.x0+dx*k,j.y0+dy*k,4.2,0,7);c.fill()}
+    {const stick=(j,col)=>{c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.7;c.beginPath();c.arc(j.x0,j.y0,11,0,7);c.stroke();const dx=j.x-j.x0,dy=j.y-j.y0,d=Math.hypot(dx,dy)||1,k=Math.min(11,d)/d;c.fillStyle=col;c.beginPath();c.arc(j.x0+dx*k,j.y0+dy*k,4.2,0,7);c.fill()};
+      if(S.js)stick(S.js,'rgba(255,255,255,.55)');if(S.aj){stick(S.aj,'rgba(255,90,120,.7)');const dx=S.aj.x-S.aj.x0,dy=S.aj.y-S.aj.y0,d=Math.hypot(dx,dy);if(d>2.5){c.save();c.setLineDash([1.4,1.2]);c.strokeStyle=mc;c.globalAlpha=.75;c.lineWidth=.6;c.beginPath();c.moveTo(P.x+dx/d*5,P.y-3.2+dy/d*5);c.lineTo(P.x+dx/d*34,P.y-3.2+dy/d*34);c.stroke();c.restore()}}
+      if(S.t<6&&!S.hits){const al=Math.min(1,(6-S.t)/1.2)*.5;c.globalAlpha=al;c.strokeStyle='#fff';c.lineWidth=.6;for(const [x,lab] of [[22,'RUN'],[78,'AIM + SHOOT']]){c.beginPath();c.arc(x,H-18,10,0,7);c.stroke();c.font=mgFont(2.6,900);c.textAlign='center';c.fillStyle='#fff';c.fillText(lab,x,H-4.5)}c.globalAlpha=1}}
     if(S.flash>0){c.fillStyle='rgba(255,60,90,'+S.flash*.5+')';c.fillRect(0,0,100,H)}
-    if(S.t<5&&!S.hits){c.font=mgFont(3.1,900);c.textAlign='center';c.lineWidth=1;c.strokeStyle=OL;c.fillStyle='#fff';c.strokeText('DRAG TO RUN · STAND STILL TO SHOOT FASTER',50,27.5);c.fillText('DRAG TO RUN · STAND STILL TO SHOOT FASTER',50,27.5)}}
+    if(S.t<5&&!S.hits){c.font=mgFont(3.1,900);c.textAlign='center';c.lineWidth=1;c.strokeStyle=OL;c.fillStyle='#fff';c.strokeText('LEFT THUMB RUNS · RIGHT THUMB SHOOTS',50,27.5);c.fillText('LEFT THUMB RUNS · RIGHT THUMB SHOOTS',50,27.5)}}
 });
+/* GN_PB_TWIN (Nov 29): two thumbs on the Paintball canvas. Left half = run stick (S.js), right half = aim stick (S.aj). Tracks each finger by pointerId. */
+(function(){const P={};const gp=(e)=>{const cv=e.target,r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*ARS.H}};
+  const ok=e=>ARS&&ARS.key==='paintrush'&&ARS.S&&!ARS.S.over&&e.target&&e.target.id==='arccv';
+  document.addEventListener('pointerdown',e=>{if(!ok(e))return;const S=ARS.S,p=gp(e),side=p.x<50?'js':'aj';if(S[side])return;S[side]={id:e.pointerId,x0:p.x,y0:p.y,x:p.x,y:p.y,t:performance.now(),mv:0};P[e.pointerId]=side},true);
+  document.addEventListener('pointermove',e=>{const side=P[e.pointerId];if(!side||!ARS||!ARS.S)return;const j=ARS.S[side];if(!j||j.id!==e.pointerId)return;const p=gp(e);j.x=p.x;j.y=p.y;j.mv=Math.max(j.mv,Math.hypot(p.x-j.x0,p.y-j.y0))},true);
+  const up=e=>{const side=P[e.pointerId];delete P[e.pointerId];if(!side||!ARS||!ARS.S)return;const S=ARS.S,j=S[side];if(!j||j.id!==e.pointerId)return;S[side]=null;
+    if(side==='aj'&&j.mv<3&&performance.now()-j.t<260&&!S.over&&ARC.paintrush)ARC.paintrush.fire(S,S.me,j.x0,j.y0,true)};
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true)})();
+
 })();
 
 /* Boxing: Wii Boxing */
@@ -23804,7 +23840,7 @@ function boardZoom(g){const sel=BZ_SEL[g.type];if(!sel)return;const el=document.
   box.addEventListener('dblclick',e=>{if(e.target.closest('.bzbtns'))return;if(e.target.closest('[data-act$="-tap"]'))return;if(performance.now()-(window.__bzAct||0)<700)return;const r=box.getBoundingClientRect();if(z.s>1.05){z.s=1;z.x=0;z.y=0}else{z.s=2;z.x=-(e.clientX-r.left-r.width/2);z.y=-(e.clientY-r.top-r.height/2)}bzClamp(z,r.width,r.height);bzSave(g.id);ease()});
   apply()}
 /* ---------- real-app shell (Nov 1): settings, splash, slide transitions, swipe back, connection banner, profile cards, achievements, holiday looks ---------- */
-const GN_VER='129';
+const GN_VER='130';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
