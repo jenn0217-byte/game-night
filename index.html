@@ -289,7 +289,21 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 .gnxmas{margin-top:4px}
 .sfov .sfnote{font-family:var(--body),system-ui,sans-serif!important;font-weight:700!important}
 </style>
-</head><body>
+<style id="rkstart-css">
+.arccard.ac2.rkfit,.arccard.rkfit{min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.arccard.rkfit>*{flex-shrink:0}
+.arccard.rkfit .arcplay{position:sticky;bottom:2px;z-index:3}
+.rkfit .field.rksong{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0 auto}
+.rkfit .field.rksong .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 4px 14px;border-radius:16px;background:rgba(0,0,0,.14)}
+.rkfit .field.rksong .opts.rkmore{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent)}
+.rkfit .field.rksong .opt{min-height:40px;padding:6px 12px;font-size:.9rem}
+.rkfit .rkhint{font:800 .72rem var(--body,system-ui);color:rgba(255,255,255,.8);text-align:center;margin-top:-2px}
+.rk-tight .rkfit .arcico,.rk-tight .rkfit .acburst{display:none}
+.rk-tight .rkfit h3{margin-top:0;font-size:1.5rem}
+.rk-tight2 .rkfit .achow:not(.rksong):not(.rkownline),.rk-tight2 .rkfit .arcsc2{display:none}
+.rk-tight3 .rkfit .acblurb{display:none}
+.rk-tight3 .rkfit h3{font-size:1.2rem}
+</style></head><body>
 <script>/* GN_IOS_LAYER */
 (function(){const nat=window.requestAnimationFrame.bind(window),natCancel=window.cancelAnimationFrame.bind(window);
 let q=[],ids=0,driving=false,last=0;
@@ -26012,7 +26026,28 @@ function boardZoom(g){const sel=BZ_SEL[g.type];if(!sel)return;const el=document.
   box.addEventListener('dblclick',e=>{if(e.target.closest('.bzbtns'))return;if(e.target.closest('[data-act$="-tap"]'))return;if(performance.now()-(window.__bzAct||0)<700)return;const r=box.getBoundingClientRect();if(z.s>1.05){z.s=1;z.x=0;z.y=0}else{z.s=2;z.x=-(e.clientX-r.left-r.width/2);z.y=-(e.clientY-r.top-r.height/2)}bzClamp(z,r.width,r.height);bzSave(g.id);ease()});
   apply()}
 /* ---------- real-app shell (Nov 1): settings, splash, slide transitions, swipe back, connection banner, profile cards, achievements, holiday looks ---------- */
-const GN_VER='156';
+/* ---- Rhythm Rock / Dance Off: Play always reachable (Dec 3). The song list scrolls by itself. ---- */
+(function(){const H=document.documentElement;
+function rkFit(){const sc=document.querySelector('#view .tsc.arcsc'),card=sc&&sc.querySelector('.arccard');H.classList.remove('rk-tight','rk-tight2','rk-tight3');
+  if(!card||!card.querySelector('[data-act=rock-play],[data-act=dance-play]')){if(card)card.classList.remove('rkfit');if(sc)sc.style.height='';return}const f=card.querySelector('.field.rksong'),o=f&&f.querySelector('.opts');
+  const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top+(window.scrollY||0)-(document.scrollingElement?document.scrollingElement.scrollTop:0),pb=parseFloat(getComputedStyle(H).paddingBottom)||0;
+  const hgt=Math.max(260,Math.floor(vh-sc.getBoundingClientRect().top-pb));sc.style.minHeight=hgt+'px';sc.style.height=hgt+'px';
+  card.classList.add('rkfit');const over=()=>card.scrollHeight-card.clientHeight;
+  if(!o){if(over()>0)H.classList.add('rk-tight');if(over()>0)H.classList.add('rk-tight2');if(over()>0)H.classList.add('rk-tight3');return}
+  o.style.maxHeight='';
+  if(!f.querySelector('.rkhint')){const d=document.createElement('div');d.className='rkhint';d.textContent='Scroll for more songs';f.appendChild(d)}
+  const squeeze=min=>{const ex=over();if(ex>0)o.style.maxHeight=Math.max(min,o.offsetHeight-ex-2)+'px'};
+  squeeze(150);if(over()>0){H.classList.add('rk-tight');o.style.maxHeight='';squeeze(120)}
+  if(over()>0){H.classList.add('rk-tight2');o.style.maxHeight='';squeeze(110)}
+  if(over()>0){H.classList.add('rk-tight3');o.style.maxHeight='';squeeze(84)}
+  const more=o.scrollHeight>o.clientHeight+2;o.classList.toggle('rkmore',more&&o.scrollTop+o.clientHeight<o.scrollHeight-4);f.querySelector('.rkhint').style.display=more?'':'none';
+  if(!o.__rk){o.__rk=1;o.addEventListener('scroll',()=>o.classList.toggle('rkmore',o.scrollTop+o.clientHeight<o.scrollHeight-4),{passive:true})}}
+window.__rkFit=rkFit;
+for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfit=1;const a0=T.after;
+  T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
+let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
+})();
+const GN_VER='157';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
