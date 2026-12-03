@@ -303,7 +303,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 .rk-tight2 .rkfit .achow:not(.rksong):not(.rkownline),.rk-tight2 .rkfit .arcsc2{display:none}
 .rk-tight3 .rkfit .acblurb{display:none}
 .rk-tight3 .rkfit h3{font-size:1.2rem}
-</style></head><body>
+</style><style id="arcparty-css">/* arcparty-p1 */html.arcparty body{background:#141022}html.arcparty header,html.arcparty nav,html.arcparty #netbar,html.arcparty #updbar,html.arcparty .gbar,html.arcparty .tabbar,html.arcparty .cpmenu,html.arcparty #toast,html.arcparty #splash{display:none!important}</style></head><body>
 <script>/* GN_IOS_LAYER */
 (function(){const nat=window.requestAnimationFrame.bind(window),natCancel=window.cancelAnimationFrame.bind(window);
 let q=[],ids=0,driving=false,last=0;
@@ -14514,7 +14514,7 @@ function arcMount(g){const cv=document.getElementById('arccv');if(!cv)return;con
       const hud=document.getElementById('archud');if(hud){const s=`${S.score.toLocaleString()}${d.hud?' · '+d.hud(S):''}${ARS.counts?'':' · practice'}`;if(hud.textContent!==s)hud.textContent=s}
       requestAnimationFrame(tick)};requestAnimationFrame(tick)}}
 function arcPop(S,txt,x,y,col,big){S.fx.push({txt,x,y,col,big,t:performance.now()})}
-async function arcFinish(g){if(!ARS||ARS.done)return;if(ARS.rsm&&window.rsDone){const m=ARS.rsm,S0=ARS.S;ARS.done=1;ARS=null;await rsDone(g,m,S0);render();return}if(ARS.qbm&&window.qbDone){const m=ARS.qbm,S0=ARS.S;ARS.done=1;ARS=null;await qbDone(g,m,S0);render();return}if(ARS.dn&&window.dnDone){const dn=ARS.dn,S0=ARS.S;ARS.done=1;ARS=null;dnDone(g,dn,S0);render();return}ARS.done=1;const S=ARS.S,sc=Math.round(S.score),counts=ARS.counts;ARS=null;
+async function arcFinish(g){if(!ARS||ARS.done)return;if(ARS.gid==='arcparty'){ARS.done=1;return} /* arcparty-p1 the TV keeps the score */if(ARS.rsm&&window.rsDone){const m=ARS.rsm,S0=ARS.S;ARS.done=1;ARS=null;await rsDone(g,m,S0);render();return}if(ARS.qbm&&window.qbDone){const m=ARS.qbm,S0=ARS.S;ARS.done=1;ARS=null;await qbDone(g,m,S0);render();return}if(ARS.dn&&window.dnDone){const dn=ARS.dn,S0=ARS.S;ARS.done=1;ARS=null;dnDone(g,dn,S0);render();return}ARS.done=1;const S=ARS.S,sc=Math.round(S.score),counts=ARS.counts;ARS=null;
   if(!counts){toast(`Practice score: ${sc.toLocaleString()}`);render();return}
   const gg=games.find(x=>x.id===g.id)||g,r={...(gg.res||{}),[me]:{score:sc,at:now()}},o=other(me),patch={res:{[me]:{score:sc,at:now()}}};
   if(r[o]){patch.status='done';patch.winner=sc>r[o].score?me:sc<r[o].score?o:'tie'}else patch.turn=o;
@@ -26132,7 +26132,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='158';
+const GN_VER='159';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30465,6 +30465,15 @@ window.__dom28c=function(){const v=document.getElementById('view');if(!v||v.__do
   try{GNR.hold('mtrain',g=>!!(g&&g.rend&&mtSeen(g.id+'-r')!==String(g.rend.round)))}catch(_){}
 };
 setTimeout(()=>{try{window.__dom28c()}catch(e){console.error('dom28c',e)}},0);
+
+/* arcparty-p1 Arcade Party on the TV: ?arcparty=KEY&seed=N runs just that arcade game (same seed for everyone), saves nothing, and posts the score to the TV page */
+if(/[?&]arcparty=/.test(location.search)){const q=new URLSearchParams(location.search),k=q.get('arcparty'),sd=(+q.get('seed')|0)||1;
+  if(ARC[k]){document.documentElement.classList.add('arcparty');me='p1';
+    const g={id:'arcparty',type:k,status:'active',seed:sd,res:{},by:'p1',turn:'p1',createdAt:now(),updatedAt:now()};games=[g];route={screen:'game',id:'arcparty'};
+    ARS={gid:'arcparty',key:k,on:true,counts:true,seed:sd};
+    const post=o=>{try{parent.postMessage(Object.assign({ap:1,k},o),'*')}catch(_){}};let last=-1,sent=0;
+    setInterval(()=>{if(sent)return;const S=ARS&&ARS.S;if(!S){if(last>=0||!ARS){sent=1;post({t:'end',v:Math.max(0,last)})}return}const v=Math.round(S.score||0);if(S.over){sent=1;post({t:'end',v})}else if(v!==last){last=v;post({t:'sc',v})}},250);
+    post({t:'ready'});render();return}}
 
 render();
 if(!me){if(practice){me='p1'}else if(!window.GN_FB)openModal('who')}
