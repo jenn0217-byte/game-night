@@ -16718,6 +16718,7 @@ const dnTabs=(S,W,cx,c4,ry)=>{const n=(S.cfg&&S.cfg.tables)||6;
   if(n===4)return [[c4[0],ry[0]],[c4[1],ry[0]],[c4[0],ry[1]],[c4[1],ry[1]]];
   if(n<=6)return [[cx[0],ry[0]],[cx[1],ry[0]],[cx[2],ry[0]],[cx[0],ry[1]],[cx[1],ry[1]],[cx[2],ry[1]]].slice(0,n);
   const a=W*(S.cfg&&S.cfg.ctr?.42:.375),b=W-17,sp=(b-a)/3,c=[a,a+sp,a+2*sp,b],o=[[c[0],ry[0]],[c[1],ry[0]],[c[2],ry[0]],[c[3],ry[0]],[c[0],ry[1]],[c[1],ry[1]],[c[2],ry[1]],[c[3],ry[1]]].slice(0,n);if(S.cfg&&S.cfg.ctr)dnCtrX(S,W).forEach(x=>o.push([x,50.5]));return o};
+/*GN_DNSEAT*/window.__dnBig=S=>S.tab.filter(T=>!T.ctr&&(T.cap||4)>=3).length;window.__dnBigFull=S=>{const n4=__dnBig(S);return S.L.filter(g=>g.n>2).length>=Math.max(2,n4)};window.__dnSize=(S,cf)=>{const r=S.rnd,tb=S.tab.filter(T=>!T.ctr),n4=__dnBig(S),n2=tb.length-n4,hi=cf.maxN,lo=cf.minN;let pb=hi<=2?0:Math.min(.5,n2?n4/(n4+n2)*.85:.5);if(__dnBigFull(S))pb=0;if(r()<pb)return 3+Math.floor(r()*(hi-2));return lo<=1&&r()<.35?1:2};
 const dnFits=(S,T)=>{const g=S.L[S.sel];return !g||g.n<=(T.cap||4)};
 const dnTooBig=(S,T,i,x,y)=>{T.no=performance.now();try{gnFx('thunk',{vol:.34,pitch:.75});setTimeout(()=>{try{gnFx('thunk',{vol:.3,pitch:.6})}catch(_){}},110)}catch(_){}dnPop(S,T.ctr?'SINGLES ONLY':(T.cap||4)+' SEATS',x,T.ctr?y+6:y-26*(S._ts||1),'#FF8A80')};
 const dnTabDraw=(c,S,T,i,x,y,t)=>{const s=T.ctr?(S._cs||1):(S._ts||1);if(s===1)return tableAt(c,S,T,i,x,y,t);c.save();c.translate(x,y);c.scale(s,s);c.translate(-x,-y);tableAt(c,S,T,i,x,y,t);c.restore()};
@@ -16776,7 +16777,7 @@ D.down=function(S,p0){const p=toL(S,p0),L=this.lay(S),F=S.flo,push=o=>{if(S.q.le
   if(near(p,L.tub[0],L.tub[1]-6,10,10)){push({k:'tub'});return}
   for(let j=0;j<3;j++){const [x,y]=L.pass[j];if(S.pass[j]&&near(p,x,y-3,7,9)){push({k:'pass',j});return}}
   S.sel=-1};
-D.step=function(S,dt){if(S.stars<=0&&S.t<S.T){S.T=S.t;dnPop(S,'OUT OF STARS. DOORS SHUT!',this.lay(S).W/2,50,'#FF5A5A',true)}const closed=S.t>=S.T;if(closed){if(S.t>=S.T+40&&S.L.length){S.L=[];S.sel=-1;S.drag=null;S._home=S.t;try{dnPop(S,'THE LINE WENT HOME',D.lay(S).W/2,50,'#fff',true)}catch(_){}}if(((!S.tab.some(T=>T.c)&&!S.L.length)&&!(S._home&&S.t>=S._home&&S.t<S._home+1.8))||S.t>=S.T+42){S.over=true;return}}const L=this.lay(S),F=S.flo,sp=1+S.t/150;while(S.score>=GOAL+750*(S.lvl-1)){S.lvl++;dnPop(S,'LEVEL '+S.lvl+'!',L.W/2,52,'#FFE14A',true);try{gnFx('coin')}catch(_){}}S.podCd-=dt;S.drinkCd-=dt;
+D.step=function(S,dt){if(S.stars<=0&&S.t<S.T){S.T=S.t;dnPop(S,'OUT OF STARS. DOORS SHUT!',this.lay(S).W/2,50,'#FF5A5A',true)}const closed=S.t>=S.T;if(closed){if(S.stars<=0&&S.t>=S.T+40&&S.L.length){S.L=[];S.sel=-1;S.drag=null;S._home=S.t;try{dnPop(S,'THE LINE WENT HOME',D.lay(S).W/2,50,'#fff',true)}catch(_){}}if(((!S.tab.some(T=>T.c)&&!S.L.length&&!(S.run||[]).length)&&!(S._home&&S.t>=S._home&&S.t<S._home+1.8))||S.t>=S.T+(S.stars<=0?42:240)){S.over=true;return}}const L=this.lay(S),F=S.flo,sp=1+S.t/150;while(S.score>=GOAL+750*(S.lvl-1)){S.lvl++;dnPop(S,'LEVEL '+S.lvl+'!',L.W/2,52,'#FFE14A',true);try{gnFx('coin')}catch(_){}}S.podCd-=dt;S.drinkCd-=dt;
   /* arrivals: easy going regulars first, business rush later */
   S.nextC-=dt*sp;if(S.nextC<=0&&!closed){if(S.L.length<6){const r=S.rnd(),late=S.t>35,ty=r<(late?.3:.45)?0:r<(late?.55:.75)?1:r<(late?.75:.92)?2:3;const n=2+Math.floor(S.rnd()*3),c1=COLS[Math.floor(S.rnd()*4)],mix=S.t>30&&S.rnd()<.6,c2=mix?COLS[(COLS.indexOf(c1)+1+Math.floor(S.rnd()*3))%4]:c1,cols=[];for(let k=0;k<n;k++)cols.push(mix&&k>=Math.ceil(n/2)?c2:c1);S.L.push({p:5,n,cols,ty,sd:Math.floor(S.rnd()*2),f:Math.floor(S.rnd()*6)})}S.nextC=(S.t<8?2.5:6.5)+S.rnd()*3}
   S.L.forEach(c=>c.p-=dt*tyOf(c).line);for(let i=S.L.length-1;i>=0;i--)if(S.L[i].p<=0){S.L.splice(i,1);S.left++;S.stars=Math.max(0,S.stars-1);S.score=Math.max(0,S.score-50);if(S.sel===i)S.sel=-1;else if(S.sel>i)S.sel--;dnPop(S,'WALKED OUT  -50',L.line[0][0]+24,L.line[Math.min(i,5)][1]-12,'#FF5A5A');try{gnFx('thunk',{pitch:.7})}catch(_){}}
@@ -16946,7 +16947,7 @@ const doAct=(S,a,pi)=>{const L=D.lay(S),F=S.fl[pi];if(!F||S.over)return;
   if(a.a==='catch'){const k=S.run.findIndex(r=>r.id===a.g);if(k<0)return;const r=S.run.splice(k,1)[0],pts=Math.round(r.tip*2*(S.cfg.pay||1));S.score+=pts;S.tips[pi]+=pts;dnPop(S,'CAUGHT! +'+pts,r.x,r.y-24,'#7CFF8A',true);try{gnFx('coin')}catch(_){}return}
   if(a.a==='clr'){F.q.length=0;F.walk=false;return}if(a.a==='q'){const o=a.o;if(window.__dnDbl&&__dnDbl(S,F,o,pi))return;if(F.q.length>=8)return;if(F.q.some(q=>q.k===o.k&&q.i===o.i&&q.j===o.j))return;const taken=f=>S.fl.some(G=>G!==F&&G.q.some(f));
     if(o.k==='tab'){const T=S.tab[o.i];if(!T)return;if(taken(q=>q.k==='tab'&&q.i===o.i)){if(pi===S.meI)dnPop(S,'TAKEN',L.tab[o.i][0],L.tab[o.i][1]-30,'#fff');return}
-      if(!(canTab(T)||((T.st==='kitchen'||T.st==='kitchen0')&&(F.hand.some(h=>h.i===o.i)||F.q.some(q=>q.k==='pass'&&S.pass[q.j]&&S.pass[q.j].i===o.i)))||(T.st==='baby'&&(F.hc||F.q.some(q=>q.k==='hc')))||(T.c&&T.st!=='baby'&&(F.drink||F.q.some(q=>q.k==='drink')))))return}
+      }
     if(o.k==='pass'){if(!S.pass[o.j]||taken(q=>q.k==='pass'&&q.j===o.j))return}
     F.q.push({k:o.k,i:o.i,j:o.j})}};
 const sendAct=(S,a)=>{if(S.net&&S.net.role==='guest'){S.net.out.push(Object.assign({n:++S.net.seq},a));if(S.net.out.length>14)S.net.out.shift();netSend(S,true)}else doAct(S,a,S.meI)};
@@ -16958,7 +16959,7 @@ D.down=function(S,p0){if(S.phase==='intro'){S.phase='play';S.t=0;try{gnFx('pop')
   for(let i=0;i<S.tab.length;i++){const [x,y]=L.tab[i],T=S.tab[i],ts=S._ts||1;if(!(T.ctr?near(p,x,y-11*(S._cs||1),7*(S._cs||1),14*(S._cs||1)):near(p,x,y-11*ts,18*ts,14*ts)))continue;
     if(S.sel>=0&&S.L[S.sel]&&T.st==='free'&&!dnFits(S,T)){dnTooBig(S,T,i,x,y);return}
     if(S.sel>=0&&S.L[S.sel]&&T.st==='free'){sendAct(S,{a:'seat',g:S.L[S.sel].id,i});S.sel=-1;S.drag=null;return}
-    if(canTab(T)||((T.st==='kitchen'||T.st==='kitchen0')&&(F.hand.some(h=>h.i===i)||F.q.some(q=>q.k==='pass'&&S.pass[q.j]&&S.pass[q.j].i===i)))||(T.st==='baby'&&(F.hc||F.q.some(q=>q.k==='hc')))||(T.c&&T.st!=='baby'&&(F.drink||F.q.some(q=>q.k==='drink'))))q({k:'tab',i});else{T.no=performance.now();try{gnFx('thunk',{vol:.3,pitch:1.4})}catch(_){}}return}
+    if(canTab(T)||((T.st==='kitchen'||T.st==='kitchen0')&&(F.hand.some(h=>h.i===i)||F.q.some(q=>q.k==='pass'&&S.pass[q.j]&&S.pass[q.j].i===i)))||(T.st==='baby'&&(F.hc||F.q.some(q=>q.k==='hc')))||(T.c&&T.st!=='baby'&&(F.drink||F.q.some(q=>q.k==='drink'))))q({k:'tab',i});else q({k:'tab',i});return}
   if(near(p,L.pod[0],L.pod[1]-6,8,9)){q({k:'pod'});return}
   if(near(p,L.x1-6,L.K-15,6,8)){q({k:'drink'});return}
   if(near(p,L.clip[0],L.clip[1]-3,8,10)){q({k:'clip'});return}
@@ -16990,10 +16991,10 @@ const waitStep=(S,L,F,pi,dt)=>{if(F.busy>0){F.busy-=dt;return}const task=F.q[0];
   else if(task.k==='drink'){if(!(S.drinkCd>0)&&!F.drink&&(window.__dnLoad(F)>=window.__dnCap(S,F))){window.__dnFull(S,F)}else if(!(S.drinkCd>0)&&!F.drink){F.drink=1;try{gnFx('pop')}catch(_){}}}
   else if(task.k==='pass'){const o=S.pass[task.j];if(o&&(window.__dnLoad(F)>=window.__dnCap(S,F))){window.__dnFull(S,F)}else if(o){F.hand.push(o);S.pass[task.j]=null;const T=S.tab[o.i];if(T.c&&T.st==='kitchen')T.st='wait';try{gnFx('pop')}catch(_){}}}};
 const sim=(S,dt)=>{const cf=S.cfg,L=D.lay(S);if(S.stars<=0&&S.t<S.T){S.T=S.t;dnPop(S,'3 STRIKES. DOORS SHUT!',L.W/2,50,'#FF5A5A',true)}
-  const closed=S.t>=S.T;if(closed){if(S.t>=S.T+40&&S.L.length){S.L=[];S.sel=-1;S.drag=null;S._home=S.t;try{dnPop(S,'THE LINE WENT HOME',D.lay(S).W/2,50,'#fff',true)}catch(_){}}if(((!S.tab.some(T=>T.c)&&!S.L.length)&&!(S._home&&S.t>=S._home&&S.t<S._home+1.8))||S.t>=S.T+42){S.over=true;return}}
+  const closed=S.t>=S.T;if(closed){if(S.stars<=0&&S.t>=S.T+40&&S.L.length){S.L=[];S.sel=-1;S.drag=null;S._home=S.t;try{dnPop(S,'THE LINE WENT HOME',D.lay(S).W/2,50,'#fff',true)}catch(_){}}if(((!S.tab.some(T=>T.c)&&!S.L.length&&!(S.run||[]).length)&&!(S._home&&S.t>=S._home&&S.t<S._home+1.8))||S.t>=S.T+(S.stars<=0?42:240)){S.over=true;return}}
   const sp=(1+S.t/150)*cf.rate*(1+.06*((S.up&&S.up.sign)||0));if(cf.goal==null)while(S.score>=GOAL+750*(S.lvl-1)){S.lvl++;dnPop(S,'LEVEL '+S.lvl+'!',L.W/2,52,'#FFE14A',true);try{gnFx('coin')}catch(_){}}S.podCd-=dt;S.drinkCd-=dt;
   S.nextC-=dt*sp*((S.L.length>=2&&!S.tab.some(T=>T.st==='free'))?.35:1);if(S.nextC<=0&&!closed){if(S.L.length<6){const r=S.rnd(),late=S.t>35,ty=cf.kinds?cf.kinds[Math.floor(r*cf.kinds.length)]:r<(late?.3:.45)?0:r<(late?.55:.75)?1:r<(late?.75:.92)?2:3;
-      const n=(cf.ctr&&S.rnd()<.22?1:cf.minN+Math.floor(S.rnd()*(cf.maxN-cf.minN+1))),pal=COLS.slice(0,cf.colors),c1=pal[Math.floor(S.rnd()*pal.length)],mix=false&&pal.length>1&&S.t>cf.mixAt&&S.rnd()<.6,c2=mix?pal[(pal.indexOf(c1)+1+Math.floor(S.rnd()*(pal.length-1)))%pal.length]:c1,cols=[];
+      const n=(cf.ctr&&S.rnd()<.22?1:__dnSize(S,cf)),pal=COLS.slice(0,cf.colors),c1=pal[Math.floor(S.rnd()*pal.length)],mix=false&&pal.length>1&&S.t>cf.mixAt&&S.rnd()<.6,c2=mix?pal[(pal.indexOf(c1)+1+Math.floor(S.rnd()*(pal.length-1)))%pal.length]:c1,cols=[];
       for(let k=0;k<n;k++)cols.push(mix&&k>=Math.ceil(n/2)?c2:c1);S.L.push(dnFlags(S,{id:++S.gid,p:5,n,cols,ty,sd:Math.floor(S.rnd()*2),f:Math.floor(S.rnd()*6)}))}S.nextC=(S.t<8?2.5:6.5)+S.rnd()*3}
   S.L.forEach(c=>c.p-=dt*tyOf(c).line*(cf.calm||1)*(1-.08*(S.up.bench||0))*(window.__dnPat2?__dnPat2(S):1)*__dnK(S,'line',c));for(let i=S.L.length-1;i>=0;i--)if(S.L[i].p<=0){const gh=S.t>=S.T;S.L.splice(i,1);if(!gh){S.left++;S.stars=Math.max(0,S.stars-1);S.score=Math.max(0,S.score-50)}if(S.sel===i){S.sel=-1;S.drag=null}else if(S.sel>i){S.sel--;if(S.drag)S.drag.i=S.sel}dnPop(S,gh?'WENT HOME':'WALKED OUT  -50',L.line[0][0]+24,L.line[Math.min(i,5)][1]-(Math.abs(L.line[Math.min(i,5)][1]-12-68.6)<6?20:12),gh?'#fff':'#FF5A5A');try{gnFx('thunk',{pitch:.7})}catch(_){}}
   S.tab.forEach((T,i)=>{if(!T.c)return;const c=T.c,ty=tyOf(c);if(T.st==='menu'){T.t-=dt*__dnK(S,'menu');if(T.t<=0)T.st='order'}else if(T.st==='eat'){T.t-=dt*__dnK(S,'eat');if(T.t<=0){dnAte(S,T,i,L);if(!T.c)return}}
@@ -17588,7 +17589,7 @@ const dnImpact=k=>{try{const cv=document.getElementById('arccv');gnImpact(k,cv&&
  /* a bigger bus tub also means dirty plates take less room in your hands */
  {const ld0=window.__dnLoad;window.__dnLoad=F=>{const n=ld0(F),cl=window.__dnCL||0;if(!cl||!F||!F.dish)return n;return n-F.dish+Math.ceil(F.dish/(1+cl))}}
  window.__dnFlags2=(S,g)=>{try{if(S.mech==='shake'&&!g.critic&&!g.thief&&S.rnd()<.18){g.shake=1;return g}if(!S.ct||!S.ct.length||g.critic||g.baby||g.vip||g.loud||g.book||g.big||g.party||g.thief)return g;const r=S.rnd;if(r()>.16)return g;
-   const k=S.ct[Math.floor(r()*S.ct.length)];if(k==='fam'){if(g.n<2)return g;g.n=4;const c0=g.cols[0],c1=g.cols[g.cols.length-1];g.cols=[c0,c0,c1,c1];if(S.cfg.baby)g.baby=1}
+   const k=S.ct[Math.floor(r()*S.ct.length)];if(k==='fam'){if(g.n<2||(g.n<3&&__dnBigFull(S)))return g;g.n=4;const c0=g.cols[0],c1=g.cols[g.cols.length-1];g.cols=[c0,c0,c1,c1];if(S.cfg.baby)g.baby=1}
    g[k]=1;if(!S.seen13)S.seen13={};if(!S.seen13[k]){S.seen13[k]=1;const P=dnProg();P.cseen=P.cseen||{};if(!P.cseen[k]){P.cseen[k]=1;save(P);const d=CT.find(x=>x[0]===k),L=D.lay(S);
      dnPop(S,'NEW GUEST: '+d[2]+'!',L.W/2,36,d[3],true);setTimeout(()=>{try{dnPop(S,d[4],L.W/2,44,'#fff')}catch(_){}},900);try{gnFx('chime')}catch(_){}}}}catch(_){}return g};
 
@@ -26011,7 +26012,7 @@ function boardZoom(g){const sel=BZ_SEL[g.type];if(!sel)return;const el=document.
   box.addEventListener('dblclick',e=>{if(e.target.closest('.bzbtns'))return;if(e.target.closest('[data-act$="-tap"]'))return;if(performance.now()-(window.__bzAct||0)<700)return;const r=box.getBoundingClientRect();if(z.s>1.05){z.s=1;z.x=0;z.y=0}else{z.s=2;z.x=-(e.clientX-r.left-r.width/2);z.y=-(e.clientY-r.top-r.height/2)}bzClamp(z,r.width,r.height);bzSave(g.id);ease()});
   apply()}
 /* ---------- real-app shell (Nov 1): settings, splash, slide transitions, swipe back, connection banner, profile cards, achievements, holiday looks ---------- */
-const GN_VER='155';
+const GN_VER='156';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
