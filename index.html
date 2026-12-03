@@ -4974,7 +4974,7 @@ window.__kk=(()=>{
   K.roul=(G,d)=>{G.rph=(G.rph||0)+(G.ldt||1/60)*(4+11*Math.min(1,d.roul/1.1));return __k14.LIST[Math.floor(G.rph)%__k14.LIST.length]};
   /* chips top right (under the map) and pedals bottom right (above the place number) */
   const lay=(S,VH,VW)=>{const u={},cx=VW-128;u.cam=[cx,166,112,40];u.gas=[cx,214,112,40];if(S.G&&S.G.cd>0)u.kart=[cx,262,112,40];
-    if(racing(S)){u.brk=[VW-72,VH-205,42];if(set.gas)u.ped=[VW-72,VH-305,42]}return u};
+    if(racing(S)){if(!(window.__ktMode&&__ktMode()))u.brk=[VW-72,VH-205,42];if(set.gas)u.ped=[VW-72,VH-305,42]}return u};
   K.draw=(c,S,VW,FONT)=>{if(!S.G||S.G.fin){K.ui={};return}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z;K.VH=VH;K.VW=VW;const u=K.ui=lay(S,VH,VW);
     c.save();c.setTransform(Z,0,0,Z,0,0);const rr=(X,Y,W,H,R)=>{c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()};
     const chip=(r,a,b,hot)=>{c.globalAlpha=.92;rr(r[0],r[1],r[2],r[3],r[3]/2);c.fillStyle=hot?'#FFC83D':'rgba(28,27,58,.72)';c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();c.globalAlpha=1;
@@ -4988,7 +4988,7 @@ window.__kk=(()=>{
   K.hit=(S,px,py)=>{const u=K.ui;let h='';if(inR(u.cam,px,py)){set.cam=(set.cam+1)%3;h=1}else if(inR(u.gas,px,py)){set.gas=set.gas?0:1;h=1}else if(inR(u.kart,px,py)){set.w=(set.w+1)%3;h=1}
     if(h){save();try{KA.sfx('tap')}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}return !!h};
   /* pedals: their own finger, so you can hold BRAKE or GAS and steer with the other thumb */
-  const at=e=>{const cv=e.target,A=window.__ars&&window.__ars();if(!cv||cv.id!=='arccv'||!A||A.key!=='kart'||!A.S||!A.S.G)return null;const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*(K.VW||540),(e.clientY-r.top)/r.height*(K.VH||960)]};
+  const at=e=>{const cv=e.target,A=window.__ars&&window.__ars();if(!cv||cv.id!=='arccv'||!A||A.key!=='kart'||!A.S||!A.S.G)return null;if(cv.__rot&&window.__kwPt){const q=__kwPt(e,cv);return [q[0]*(K.VW||540),q[1]*(K.VH||960)]}const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*(K.VW||540),(e.clientY-r.top)/r.height*(K.VH||960)]};
   window.addEventListener('pointerdown',e=>{const q=at(e);if(!q)return;const u=K.ui;let w=null;if(inC(u.brk,q[0],q[1]))w='brk';else if(inC(u.ped,q[0],q[1]))w='gp';if(!w)return;K[w]=e.pointerId;e.stopImmediatePropagation();e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch(_){}try{navigator.vibrate&&navigator.vibrate(w==='brk'?14:6)}catch(_){}},true);
   const up=e=>{let hit=0;if(K.brk===e.pointerId){K.brk=null;hit=1}if(K.gp===e.pointerId){K.gp=null;hit=1}if(hit)e.stopImmediatePropagation()};
   window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
@@ -14500,10 +14500,10 @@ function arcDefine(key,d){ARC[key]=d;
   if(d.rules)RULES[key]=d.rules}
 function arcMount(g){const cv=document.getElementById('arccv');if(!cv)return;const host=cv.parentElement,stage=host.closest('.cpstage'),wrap=document.querySelector('.wrap');
   const vh=Math.min(innerHeight,window.visualViewport?visualViewport.height:1e9);if(stage&&wrap){const pad=(parseFloat(getComputedStyle(wrap).paddingBottom)||0)+(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0);stage.style.marginBottom=(-pad)+'px'}
-  const w=host.clientWidth||360,h=Math.max(Math.round(w*1.4),Math.round(vh-host.getBoundingClientRect().top)),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+  let w=host.clientWidth||360,h=Math.max(Math.round(w*1.4),Math.round(vh-host.getBoundingClientRect().top));const dpr=Math.min(2,devicePixelRatio||1);window.__arcRemount=()=>{try{if(ARS&&document.getElementById('arccv')===cv)arcMount(g)}catch(_){}};{let F=null;try{F=ARS.key==='kart'&&typeof KT!=='undefined'&&KT.fit&&KT.fit()}catch(_){}if(F){w=F.w;h=F.h}}cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
   const d=ARC[ARS.key];ARS.k=w/100;ARS.dpr=dpr;ARS.H=h/ARS.k;
   if(!ARS.S){ARS.S={W:100,H:ARS.H,rnd:arcRng(ARS.seed),score:0,t:0,over:false,fx:[]};d.init(ARS.S,ARS.seed);ARS.S.t0=performance.now()}else ARS.S.H=ARS.H;
-  const pt=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*ARS.H}};
+  const pt=e=>{if(cv.__rot&&window.__kwPt){const q=__kwPt(e,cv);return {x:q[0]*100,y:q[1]*ARS.H}}const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*ARS.H}};
   if(!cv._arc){cv._arc=1;cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}if(ARS&&ARS.S&&!ARS.S.over&&d.down)d.down(ARS.S,pt(e))});
     cv.addEventListener('pointermove',e=>{if(ARS&&ARS.S&&!ARS.S.over&&d.move&&(e.buttons||e.pointerType==='touch'))d.move(ARS.S,pt(e))});
     const up=e=>{if(ARS&&ARS.S&&!ARS.S.over&&d.up)d.up(ARS.S,pt(e))};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
@@ -20571,57 +20571,142 @@ const KM={R:14,CF:.11,
       if(p.ttl<=0)G.shells.splice(i,1)}},
   trail(it){return it==='banana'||it==='shell'||it==='red'}};
 
-/* GN_KART_TILT (Nov 29): optional tilt steering for Kart Dash (Mario Kart Tour "gyro" style).
-   Tap the Tilt pill (bottom middle) to turn it on; on iPhone that real click shows the Allow motion box.
-   Tilt the phone left/right to steer (screen-rotation aware, 2 deg dead zone, full lock at 20 deg, smoothed).
-   "Straight" follows how you hold the phone during the countdown, and tapping LEVEL (right of the pill) resets it.
-   Thumb stick still works on top of tilt. Drift = hold a finger on the screen while tilting hard, let go for the boost.
-   Choice is remembered on this phone (localStorage gn-kart-tilt). Shown only on touch phones. */
+/* GN_KART_WHEEL (Dec 3): Kart Dash steering wheel. Replaces the Nov 29 tilt pill code (GN_KART_TILT).
+   Hold the phone sideways like a Mario Kart Wii wheel and turn it. Works with rotation lock on or off:
+   - phone held sideways + screen turned (landscape): the race fills the middle, BRAKE + wheel on the left, ITEM + Center on the right
+   - phone held sideways but the screen stays upright (rotation lock): the same layout is drawn turned to match the hold
+   How the turn is read (pattern used by tilt racers: gravity, not Euler angles):
+   - the "up" direction is taken from deviceorientation (fused, smooth) and turned into a gravity vector, so holding the phone
+     upright (beta near 90, where gamma jumps around) is no problem; devicemotion gravity is the fallback (iOS sign flipped)
+   - the wheel angle is how far the phone's long side leans, which does not change when you tip the phone toward or away from you
+   - straight ahead follows how you hold it during the countdown; Center re-zeroes it any time
+   - 3 deg dead zone, full lock at 30 deg, gentle curve near the middle, ~60 ms smoothing
+   - hard turn starts a drift, straightening lets it go (mini-turbo), same as the TV wheel
+   Upright phone: the Tilt pill still turns upright tilt on or off. iPhone motion permission is asked on the Play tap. */
 const KT=(function(){
-  const T={on:false,perm:'na',b:null,g:null,last:0,ev:0,cb:0,cg:0,cal:0,sx:0,msg:'',msgT:0,pill:null,lv:null};
+  const D2R=Math.PI/180,DZ=3,FULL=30;
+  const T={on:false,perm:'na',u:null,src:'',last:0,ev:0,lastO:0,hold:'',hc:'',hcT:0,th:0,th0:null,calH:'',cal:0,sx:0,msg:'',msgT:0,pill:null,lv:null,mode:0,rot:0,drift:false,sig:''};
   const touch=()=>{try{return matchMedia('(pointer:coarse)').matches||'ontouchstart' in window}catch(_){return false}};
-  T.show=()=>touch()&&typeof window.DeviceOrientationEvent!=='undefined';
+  const hasDO=()=>typeof window.DeviceOrientationEvent!=='undefined',hasDM=()=>typeof window.DeviceMotionEvent!=='undefined';
+  T.show=()=>touch()&&(hasDO()||hasDM());
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
   const live=()=>T.ev>0&&performance.now()-T.last<1500;
-  const needAsk=()=>!live()&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';
-  function onOri(e){if(e.beta==null&&e.gamma==null)return;T.ev++;T.last=performance.now();T.b=e.beta||0;T.g=e.gamma||0;if(T.cal){T.cb=T.b;T.cg=T.g;T.cal=0}}
-  function listen(){try{window.removeEventListener('deviceorientation',onOri);window.addEventListener('deviceorientation',onOri)}catch(_){}}
+  const askFn=()=>hasDO()&&typeof DeviceOrientationEvent.requestPermission==='function'?()=>DeviceOrientationEvent.requestPermission():hasDM()&&typeof DeviceMotionEvent.requestPermission==='function'?()=>DeviceMotionEvent.requestPermission():null;
+  const needAsk=()=>!live()&&!!askFn()&&T.perm!=='granted';
+  const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+  /* which way is the phone held: P upright, D upside down, L sideways with its top to the left, R top to the right */
+  const AX={P:[0,1],D:[0,-1],L:[1,0],R:[-1,0]};
+  function scrHold(){let a=0;try{a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0)}catch(_){}a=((a%360)+360)%360;return a===90?'L':a===270?'R':a===180?'D':'P'}
+  function holdOf(u){const x=u[0],y=u[1];if(Math.hypot(x,y)<.35)return '';if(Math.abs(x)>Math.abs(y)*1.15)return x>0?'L':'R';if(Math.abs(y)>Math.abs(x)*1.15)return y>0?'P':'D';return ''}
+  function feed(v,k){const n=Math.hypot(v[0],v[1],v[2]);if(!(n>.2))return;v=[v[0]/n,v[1]/n,v[2]/n];const t=performance.now(),dt=T.last?Math.min(.2,(t-T.last)/1000):.016;T.ev++;T.last=t;
+    if(!T.u)T.u=v;else{const a=Math.min(1,dt/k);T.u=T.u.map((x,i)=>x+(v[i]-x)*a)}
+    const c=holdOf(T.u);if(c&&c!==T.hold){if(c!==T.hc){T.hc=c;T.hcT=t}else if(t-T.hcT>450||!T.hold)T.hold=c}else T.hc='';
+    const h=T.hold||scrHold(),a=AX[h],r=[a[1],-a[0]];T.th=Math.asin(clamp(-(T.u[0]*r[0]+T.u[1]*r[1]),-1,1))/D2R;
+    if(T.cal||T.th0==null||T.calH!==h){T.th0=T.th;T.cal=0;T.calH=h}}
+  function onOri(e){if(e.beta==null||e.gamma==null)return;T.lastO=performance.now();T.src='o';const b=e.beta*D2R,g=e.gamma*D2R;feed([-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)],.045)}
+  function onMot(e){if(performance.now()-T.lastO<600)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const n=Math.hypot(a.x,a.y,a.z||0);if(n<6||n>14)return;const s=ios?-1:1;T.src='m';feed([a.x*s,a.y*s,(a.z||0)*s],.09)}
+  function listen(){try{window.removeEventListener('deviceorientation',onOri);window.addEventListener('deviceorientation',onOri);window.removeEventListener('devicemotion',onMot);window.addEventListener('devicemotion',onMot)}catch(_){}}
   listen();
   try{T.on=localStorage.getItem('gn-kart-tilt')==='1'}catch(_){}
-  if(T.on&&needAsk())T.perm='unknown';
   const save=()=>{try{localStorage.setItem('gn-kart-tilt',T.on?'1':'0')}catch(_){}};
   const say=(m)=>{T.msg=m;T.msgT=performance.now()};
-  T.level=()=>{T.cal=1;T.sx=0;if(T.b!=null){T.cb=T.b;T.cg=T.g;T.cal=0}};
-  /* must run inside a real click so iOS shows its box */
+  T.level=()=>{T.cal=1;T.sx=0;if(T.u)T.th0=T.th};
+  /* must run inside a real click so iOS shows its Allow box */
+  T.ask=function(then){const f=askFn();if(!f||live()){T.perm=live()?'granted':T.perm;then&&then(true);return}T.perm='pending';let p;try{p=f()}catch(_){T.perm='denied';then&&then(false);return}
+    Promise.resolve(p).then(r=>{T.perm=r==='granted'?'granted':'denied';if(r==='granted')listen();then&&then(r==='granted')}).catch(()=>{T.perm='denied';then&&then(false)})};
   T.turnOn=function(){T.on=true;save();T.level();
-    if(needAsk()&&T.perm!=='granted'){T.perm='pending';let p;try{p=DeviceOrientationEvent.requestPermission()}catch(_){T.perm='denied';T.on=false;save();say('Motion is blocked');return}
-      Promise.resolve(p).then(r=>{T.perm=r==='granted'?'granted':'denied';if(r==='granted'){listen();T.level();say('Tilt to steer')}else{T.on=false;save();say('Motion not allowed')}}).catch(()=>{T.perm='denied';T.on=false;save();say('Motion not allowed')})}
-    else{T.perm=T.perm==='granted'?'granted':'na';say('Tilt to steer');setTimeout(()=>{if(T.on&&!live()){T.on=false;save();say('No tilt on this device')}},1600)}};
-  T.turnOff=function(){T.on=false;T.sx=0;save();say('Thumb stick steering')};
-  T.active=()=>T.on&&live();
-  function orient(){let a=0;try{a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(window.orientation||0)}catch(_){}return ((a%360)+360)%360}
-  function rawX(){const db=T.b-T.cb,dg=T.g-T.cg,a=orient();return a===90?db:a===270?-db:a===180?-dg:dg}
-  /* combined steering value -1..1 for the kart (tilt + thumb stick) */
-  T.steer=function(S,stk,dt){if(!T.active())return stk;const G=S.G;if(G&&G.cd>0)T.level();
-    const x=rawX(),m=Math.max(0,Math.abs(x)-2),v=Math.sign(x)*Math.min(1,m/18);T.sx+=(v-T.sx)*Math.min(1,(dt||.016)*14);
-    const s=T.sx+stk;return s>1?1:s<-1?-1:s};
-  T.hit=function(S,px,py){const r=T.pill,l=T.lv;if(r&&px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3])return 'pill';if(l&&T.active()&&px>=l[0]&&px<=l[0]+l[2]&&py>=l[1]&&py<=l[1]+l[3])return 'level';return ''};
-  T.draw=function(c,S){if(!T.show()||!S.G||S.G.fin){T.pill=T.lv=null;return}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z;c.save();c.setTransform(Z,0,0,Z,0,0);
-    const on=T.on,ok=T.active(),w=138,h=44,x=164,y=VH-h-22;/* bottom middle: coins sit left, the big place number sits right */T.pill=[x-6,y-8,w+12,h+16];
-    const lab=!on?'Tilt: OFF':ok?'Tilt: ON':T.perm==='pending'?'Allow…':'Tap for tilt';
-    const rr=(X,Y,W,H,R)=>{c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()};
-    c.globalAlpha=.92;rr(x,y,w,h,h/2);c.fillStyle=ok?'#3DD68C':'rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();c.globalAlpha=1;
-    /* little phone icon that leans with your tilt */
-    c.save();c.translate(x+26,y+h/2);c.rotate(ok?T.sx*.5:0);rr(-8,-13,16,26,4);c.fillStyle='#fff';c.fill();c.fillStyle=ok?'#3DD68C':'#1C1B3A';c.fillRect(-5,-9,10,16);c.restore();
-    txt(c,lab,x+w/2+14,y+h/2+1,19,'#fff','center','#1C1B3A');
-    if(ok){const lw=82,lx=x+w+10;T.lv=[lx-4,y-8,lw+8,h+16];rr(lx,y,lw,h,h/2);c.fillStyle='rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();txt(c,'⟲ LEVEL',lx+lw/2,y+h/2+1,17,'#fff','center','#1C1B3A')}else T.lv=null;
-    const e=performance.now()-T.msgT;if(T.msg&&e<1800){c.globalAlpha=Math.min(1,(1800-e)/400);txt(c,T.msg,VW/2,VH-150,26,'#fff','center','#1C1B3A');c.globalAlpha=1}
+    if(needAsk())T.ask(ok=>{if(ok){T.level();say('Turn to steer')}else{T.on=false;save();say('Motion not allowed')}});
+    else{say('Turn to steer');setTimeout(()=>{if(T.on&&!live()){T.on=false;save();say('No motion sensor on this device')}},1600)}};
+  T.turnOff=function(){T.on=false;T.sx=0;save();say('Thumb steering')};
+  T.active=()=>(T.on||T.mode>0)&&live();
+  T.raw=()=>{const d=T.th-(T.th0==null?T.th:T.th0),m=Math.max(0,Math.abs(d)-DZ),n=Math.min(1,m/(FULL-DZ));return Math.sign(d)*n*(.6+.4*n)};
+  /* combined steering value -1..1 for the kart (wheel + thumb stick) */
+  T.steer=function(S,stk,dt){if(!T.active()){T.sx=0;T.drift=false;return stk}const G=S.G;if(G&&(G.cd>0||G.intro>0))T.level();
+    T.sx+=(T.raw()-T.sx)*Math.min(1,(dt||.016)/.06);const s=T.sx+stk;return s>1?1:s<-1?-1:s};
+  /* hard turn = drift, straighten = let go (only while the wheel steers) */
+  T.dr=()=>{if(!T.active())return false;const a=Math.abs(T.sx);T.drift=T.drift?a>.35:a>.85;return T.drift};
+  T.hit=function(S,px,py){if(T.mode)return '';const r=T.pill,l=T.lv;if(r&&px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3])return 'pill';if(l&&T.active()&&px>=l[0]&&px<=l[0]+l[2]&&py>=l[1]&&py<=l[1]+l[3])return 'level';return ''};
+  const rr=(c,X,Y,W,H,R)=>{c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()};
+  T.draw=function(c,S){try{T.tick()}catch(_){}if(!T.show()||!S.G||S.G.fin){T.pill=T.lv=null;return}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z;c.save();c.setTransform(Z,0,0,Z,0,0);
+    const e=performance.now()-T.msgT;
+    if(!T.mode){const on=T.on,ok=T.active(),w=138,h=44,x=164,y=VH-h-22;T.pill=[x-6,y-8,w+12,h+16];
+      const lab=!on?'Tilt: OFF':ok?'Tilt: ON':T.perm==='pending'?'Allow…':'Tap for tilt';
+      c.globalAlpha=.92;rr(c,x,y,w,h,h/2);c.fillStyle=ok?'#3DD68C':'rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();c.globalAlpha=1;
+      c.save();c.translate(x+26,y+h/2);c.rotate(ok?T.sx*.5:0);rr(c,-8,-13,16,26,4);c.fillStyle='#fff';c.fill();c.fillStyle=ok?'#3DD68C':'#1C1B3A';c.fillRect(-5,-9,10,16);c.restore();
+      txt(c,lab,x+w/2+14,y+h/2+1,19,'#fff','center','#1C1B3A');
+      if(ok){const lw=82,lx=x+w+10;T.lv=[lx-4,y-8,lw+8,h+16];rr(c,lx,y,lw,h,h/2);c.fillStyle='rgba(28,27,58,.72)';c.fill();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.85)';c.stroke();txt(c,'⟲ LEVEL',lx+lw/2,y+h/2+1,17,'#fff','center','#1C1B3A')}else T.lv=null;
+      if(S.G.cd>0&&!(S.G.intro>0))txt(c,'🎮 Turn your phone sideways to use it like a wheel',VW/2,VH-110,19,'#fff','center','#1C1B3A')}
+    else{T.pill=T.lv=null}
+    if(T.msg&&e<1800){c.globalAlpha=Math.min(1,(1800-e)/400);txt(c,T.msg,VW/2,VH-150,26,'#fff','center','#1C1B3A');c.globalAlpha=1}
     c.restore()};
+  /* ---------- the sideways wheel layout ---------- */
+  const EM={mush:'🍄',mush2:'🍄',mush3:'🍄',banana:'🍌',shell:'🟢',red:'🔴',star:'⭐',bolt:'⚡',horn:'📯',bubble:'🫧'};
+  const CSS=`#kwL,#kwR{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px;box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;z-index:4}
+#kwL{left:0}#kwR{right:0}
+.kwb{width:100%;max-width:200px;flex:1 1 0;max-height:150px;min-height:56px;border:0;border-radius:24px;color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.kwb.dn{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.kwb.brk{background:linear-gradient(#FF6B6B,#C9241E)}
+.kwb.it{background:linear-gradient(#8E86C8,#5B53A0)}.kwb.it.has{background:linear-gradient(#FFE16B,#FFB800);color:#2A2035}
+.kwb.it b{font-size:30px;line-height:1}.kwb small{font:600 11px Fredoka,system-ui;opacity:.85}
+.kws{border:0;border-radius:14px;padding:8px 10px;background:#2E2A5C;color:#fff;font:700 14px Fredoka,system-ui;width:100%;max-width:200px}
+.kws.go{background:linear-gradient(#FF7AB8,#E8458F);font-size:16px;padding:12px 10px;animation:kwp 1s ease-in-out infinite}@keyframes kwp{50%{filter:brightness(1.18)}}
+#kwW{width:100%;max-width:150px;aspect-ratio:1;flex:0 1 auto;min-height:0}#kwW svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#kwW .wg{transition:transform .05s linear}#kwW.on svg{filter:drop-shadow(0 0 12px rgba(255,212,71,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.kwt{font:600 12px Fredoka,system-ui;opacity:.75;text-align:center}`;
+  const WHEEL=`<svg viewBox="-100 -100 200 200"><g class="wg"><circle r="86" fill="none" stroke="#2A2540" stroke-width="22"/><circle r="86" fill="none" stroke="#6A63A8" stroke-width="15"/><path d="M-78 -18 A80 80 0 0 1 78 -18" fill="none" stroke="#FFD447" stroke-width="7" stroke-linecap="round"/><rect x="-5" y="-96" width="10" height="18" rx="4" fill="#FF4D5E"/><path d="M-76 8 L-26 14 L-18 46 L18 46 L26 14 L76 8" fill="none" stroke="#3B355C" stroke-width="20" stroke-linejoin="round"/><circle r="28" fill="#3B355C"/><circle r="20" fill="#FFD447"/></g></svg>`;
+  let geo=null,brkId=null;
+  function racing(){try{return typeof ARS!=='undefined'&&ARS&&ARS.key==='kart'&&ARS.S&&ARS.S.G&&!ARS.S.over&&!!document.getElementById('arccv')}catch(_){return false}}
+  function panels(stage,g){let L=document.getElementById('kwL'),R=document.getElementById('kwR');
+    if(!L||L.parentElement!==stage){if(L)L.remove();if(R)R.remove();
+      L=document.createElement('div');L.id='kwL';L.innerHTML=`<div id="kwW">${WHEEL}</div><button class="kwb brk">BRAKE</button>`;
+      R=document.createElement('div');R.id='kwR';R.innerHTML=`<button class="kws go" hidden>🎮 Start the wheel</button><button class="kwb it"><b></b><span>ITEM</span><small>swipe down = back</small></button><button class="kws ctr">⊙ Center</button><div class="kwt"></div>`;
+      stage.appendChild(L);stage.appendChild(R);
+      const bb=L.querySelector('.brk');
+      bb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();brkId=e.pointerId;try{bb.setPointerCapture(e.pointerId)}catch(_){}bb.classList.add('dn');try{__kk.brk='kw'}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});
+      const bu=e=>{if(e.pointerId!==brkId)return;brkId=null;bb.classList.remove('dn');try{if(__kk.brk==='kw')__kk.brk=null}catch(_){}};bb.addEventListener('pointerup',bu);bb.addEventListener('pointercancel',bu);
+      const ib=R.querySelector('.it');let iy=0;
+      ib.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();iy=T.rot?e.clientX*(T.rot>0?-1:1):e.clientY;ib.classList.add('dn')});
+      ib.addEventListener('pointerup',e=>{if(!ib.classList.contains('dn'))return;ib.classList.remove('dn');const y=T.rot?e.clientX*(T.rot>0?-1:1):e.clientY,dy=y-iy;try{if(racing())ARC.kart.use(ARS.S,dy>40?-1:undefined)}catch(_){}try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
+      ib.addEventListener('pointercancel',()=>ib.classList.remove('dn'));
+      R.querySelector('.ctr').addEventListener('click',()=>{T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}});
+      R.querySelector('.go').addEventListener('click',()=>{T.ask(ok=>{if(ok){T.level();say('Turn to steer')}else say('Motion is off. Thumb steering.')})})}
+    return [L,R]}
+  function setStyle(g){let st=document.getElementById('kwsty');if(!g){if(st)st.remove();const L=document.getElementById('kwL'),R=document.getElementById('kwR');if(L)L.remove();if(R)R.remove();return}
+    if(!st){st=document.createElement('style');st.id='kwsty';document.head.appendChild(st)}
+    const p=(g.W-g.cw)/2;
+    st.textContent=CSS+`html,body{overflow:hidden!important;overscroll-behavior:none}
+.cpstage.arcstage{position:fixed!important;left:${g.L}px!important;top:${g.T}px!important;width:${g.W}px!important;height:${g.H}px!important;margin:0!important;z-index:80;background:radial-gradient(120% 90% at 50% 0%,#2B2660 0%,#171722 70%);transform:${g.rot?`rotate(${g.rot}deg)`:'none'};transform-origin:50% 50%}
+.cpstage.arcstage #archost{position:absolute!important;left:${p}px!important;top:0!important;width:${g.cw}px!important;height:${g.H}px!important;margin:0!important;border-radius:0!important}
+.cpstage.arcstage #archud{display:none!important}
+.cpstage.arcstage .cpmenu{left:${Math.max(8,p-52)}px!important;top:10px!important;bottom:auto!important;right:auto!important}
+#kwL,#kwR{width:${p}px}`}
+  /* called by arcMount: the canvas size to use while the wheel layout is up */
+  T.fit=()=>geo?{w:geo.cw,h:geo.H}:null;
+  T.tick=function(){if(!touch())return;const run=racing();let mode=0,rot=0;
+    if(run){const land=innerWidth>innerHeight,side=(T.hold==='L'||T.hold==='R')&&live();if(land)mode=1;else if(side){mode=2;rot=T.hold==='L'?90:-90}}
+    const vw=innerWidth,vh=innerHeight,sig=mode+'|'+rot+'|'+vw+'|'+vh;
+    if(sig!==T.sig){T.sig=sig;const was=T.mode;T.mode=mode;T.rot=rot;
+      if(!mode)geo=null;else{const W=mode===2?vh:vw,H=mode===2?vw:vh,cw=Math.round(Math.max(Math.min(H*1.02,W-2*118),Math.min(W,H*.8)));geo={W,H,cw,rot,L:mode===2?(vw-vh)/2:0,T:mode===2?(vh-vw)/2:0}}
+      setStyle(geo);try{const c=document.getElementById('arccv');if(c)c.__rot=rot}catch(_){}
+      if(mode&&!was){T.level();say('Wheel on: turn to steer')}
+      try{window.__arcRemount&&window.__arcRemount()}catch(_){}}
+    if(!mode)return;const stage=document.querySelector('.cpstage.arcstage');if(!stage)return;const [L,R]=panels(stage,geo);
+    const w=L.querySelector('.wg'),ok=T.active();if(w)w.setAttribute('transform',`rotate(${(ok?T.sx:0)*90})`);L.querySelector('#kwW').classList.toggle('on',ok&&Math.abs(T.sx)>.08);
+    const go=R.querySelector('.go'),need=!live()&&!!askFn();if(go.hidden!==!need)go.hidden=!need;
+    const d=ARS.S.G.me,it=d&&d.roul>0?'?':(d&&d.item)||'',ib=R.querySelector('.it');ib.classList.toggle('has',!!it&&it!=='?');const em=it==='?'?'🎲':(EM[it]||'');const b=ib.querySelector('b');if(b.textContent!==em)b.textContent=em;
+    const tip=ok?'Turn the phone to steer · hard turn = drift':need?'Tap Start the wheel':'No motion: drag on the race to steer',tt=R.querySelector('.kwt');if(tt.textContent!==tip)tt.textContent=tip};
+  window.addEventListener('resize',()=>{T.sig=''});
+  /* pointer position on the game canvas, in fractions, also when the layout is turned */
+  window.__kwPt=(e,cv)=>{const r=cv.getBoundingClientRect(),rot=cv.__rot||0;if(rot>0)return [(e.clientY-r.top)/r.height,(r.right-e.clientX)/r.width];if(rot<0)return [(r.bottom-e.clientY)/r.height,(e.clientX-r.left)/r.width];return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
   /* real click on the game canvas (pointerdown can't ask on iOS) */
-  document.addEventListener('click',e=>{try{if(!ARS||ARS.key!=='kart'||!ARS.S||!ARS.S.G||e.target.id!=='arccv')return;const S=ARS.S,r=e.target.getBoundingClientRect(),cv=e.target,Z=cv.width/VW,VH=cv.height/Z;
-    const h=T.hit(S,(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH);
+  document.addEventListener('click',e=>{try{if(!ARS||ARS.key!=='kart'||!ARS.S||!ARS.S.G||e.target.id!=='arccv')return;const S=ARS.S,cv=e.target,Z=cv.width/VW,VH=cv.height/Z,q=__kwPt(e,cv);
+    const h=T.hit(S,q[0]*VW,q[1]*VH);
     if(h==='pill'){if(T.on&&(T.active()||T.perm==='pending'))T.turnOff();else T.turnOn();try{KA.sfx('tap')}catch(_){}}
     else if(h==='level'){T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}}}catch(_){}},true);
-  window.__ktp=()=>({pill:T.pill,lv:T.lv,on:T.on,active:T.active(),perm:T.perm});
+  /* ask for motion on the Play tap (a real click), so the wheel is ready when you turn the phone */
+  document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('[data-act="kart-play"]');if(!b||!T.show()||!needAsk()||T.perm==='pending')return;T.ask()}catch(_){}},true);
+  window.__ktMode=()=>T.mode;
+  window.__ktp=()=>({pill:T.pill,lv:T.lv,on:T.on,active:T.active(),perm:T.perm,mode:T.mode,rot:T.rot,hold:T.hold,th:+T.th.toFixed(1),th0:T.th0==null?null:+T.th0.toFixed(1),sx:+T.sx.toFixed(3),src:T.src});
   return T})();
 
 arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, coins, drift boosts.',c1:'#F77F00',c2:'#D62828',
@@ -20646,13 +20731,13 @@ arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, co
     if(it==='shell'||it==='red'){KM.throwShell(G,d,it,dir===-1?-1:1);KA.sfx('shell')}
     if(!__k14.E)__k14.env({PZ,SEG,pop,KA,KV,KX});if(G.kl)__k15.used(S,G,d,it,dir);if(__k14.use(S,G,d,it))return;if(it==='bolt'){for(const C of G.cpu){C.spin=Math.max(C.spin,.6+S.rnd()*.3);C.v*=.6;C.shr=4.5}d.shake=.4;G.flash=.45;pop(G,'LIGHTNING!','#FFE94A');KA.sfx('bolt');KV(50)}},
   step(S,dt){const G=S.G;if(!G)return;if(G.kl)__k15.step(S,G,dt);if(window.__k18)__k18.step(S,G,dt);if(G.tt)__k17.step(S,G,dt);if(window.__k19)__k19.step(S,G,dt);if(typeof ARS!=='undefined'&&ARS&&ARS.quitAsk)return;if(S.t>=S.T){S.over=true;return}G.t+=dt;const d=G.me,L2=G.LEN;if(G.intro>0){G.intro=Math.max(0,G.intro-dt);return}if(G.cd>0){const c0=G.cd;G.cd-=dt;if(S.dr){if(G.h0==null)G.h0=c0}else if(!G.rk)G.h0=null;if(!G.b3&&c0<2.95){G.b3=1;KA.sfx('beep')}if(Math.ceil(c0)!==Math.ceil(G.cd)&&G.cd>0)KA.sfx('beep');if(G.cd<=0){G.goT=.9;KA.sfx('go');KA.music(1);try{KA.mus.bpm=__k16.bpm()}catch(_){}if(G.rk||(S.dr&&G.h0!=null&&G.h0<=2.1&&G.h0>=1.05)){d.boost=1.6;d.v=MAX*.5;pop(G,'ROCKET START!','#FFAE3D',60);KA.sfx('boost',{tier:3});KV(30);KX.react('cheer',1.2)}else if(S.dr&&G.h0!=null&&G.h0>2.1){d.spin=.7;pop(G,'TOO EARLY!','#FF6B8A',56);KA.sfx('spin');KX.react('shocked',1)}}return}G.goT=Math.max(0,G.goT-dt);if(G.hs>0){G.hs-=dt;return}if(G.fin){G.fin.t+=dt;d.v=Math.max(0,d.v-MAX*.5*dt);d.z+=d.v*dt;if(d.z>=L2)d.z-=L2;d.steer*=.9;if(G.fin.t>6){if(!(window.__k17&&__k17.next(S)))S.over=true}return}G.rt+=dt;
-    const seg=findSeg(G,d.z+PZ),pct=d.v/MAX,dx=dt*2*pct;const stk=KT.steer(S,KM.stick(S),dt),asst=seg.curve*KM.CF*pct*(S.dr||KT.active()?.45:.55),edge=Math.abs(d.x)>.82?-Math.sign(d.x)*Math.min(.7,(Math.abs(d.x)-.82)*3.5):0;d.stk=stk;{const want=clamp(stk+asst+edge,-1.25,1.25);d.steer+=(want-d.steer)*Math.min(1,dt*(window.__k18?__k18.grip(G,d,seg):11))}let st=d.steer;
+    const seg=findSeg(G,d.z+PZ),pct=d.v/MAX,dx=dt*2*pct;const stk=KT.steer(S,KM.stick(S),dt),asst=0,edge=0;/* GN_KART_WHEEL: no hidden steering for the player */d.stk=stk;{const want=clamp(stk+asst+edge,-1.25,1.25);d.steer+=(want-d.steer)*Math.min(1,dt*(window.__k18?__k18.grip(G,d,seg):11))}let st=d.steer;
     if(d.spin>0){d.spin-=dt;d.spinA+=dt*14;st=0;if(d.spin<=0)d.spinA=0}
     const off=Math.abs(d.x)>1.02;
-    if(!d.drift){if(S.dr&&Math.abs(stk)>.7&&pct>.5&&d.spin<=0&&!off){d.hold+=dt;if(d.hold>.12){d.drift={dir:Math.sign(stk),t:0};d.hop=d.hop0=.24;KA.sfx('hop');KV(8)}}else d.hold=0}
+    if(!d.drift){if((S.dr||KT.dr())&&Math.abs(stk)>.7&&pct>.5&&d.spin<=0&&!off){d.hold+=dt;if(d.hold>.12){d.drift={dir:Math.sign(stk),t:0};d.hop=d.hop0=.24;KA.sfx('hop');KV(8)}}else d.hold=0}
     else{const ot=d.drift.t,inw=stk*d.drift.dir;d.drift.t+=dt*(inw>.45?1.6:.65)*__kk.w().dr;for(const th of [.8,1.5,2.4])if(ot<th&&d.drift.t>=th){KA.sfx('tier',{tier:[.8,1.5,2.4].indexOf(th)+1});KV(8)}
       st=d.drift.dir*(.5+.62*clamp(inw,-1,1))+asst*.6;
-      const end=!S.dr||off||pct<.35||d.spin>0;if(end){const t=d.drift.t,tier=t>=2.4?3:t>=1.5?2:t>=.8?1:0;if(tier&&!off&&d.spin<=0){d.boost=Math.max(d.boost,[0,.6,1.05,1.55][tier]);if(tier>=3)pop(G,'ULTRA BOOST!','#FF5FB8',46);KA.sfx('boost',{tier});KV(15);if(tier>=2)KX.react('cheer',.9)}d.drift=null;d.hold=0}}
+      const end=!(S.dr||KT.dr())||off||pct<.35||d.spin>0;if(end){const t=d.drift.t,tier=t>=2.4?3:t>=1.5?2:t>=.8?1:0;if(tier&&!off&&d.spin<=0){d.boost=Math.max(d.boost,[0,.6,1.05,1.55][tier]);if(tier>=3)pop(G,'ULTRA BOOST!','#FF5FB8',46);KA.sfx('boost',{tier});KV(15);if(tier>=2)KX.react('cheer',.9)}d.drift=null;d.hold=0}}
     if(d.hop>0){d.hop=Math.max(0,d.hop-dt);if(d.hop<=0&&d.hopBig){d.hopBig=0;d.sq=.32;KA.sfx('land');KV(18)}}
     d.x+=st*dx*1.05;d.x-=dx*pct*seg.curve*KM.CF;d.lean=lerp(d.lean,d.drift?d.drift.dir*1.25+st*.2:st,Math.min(1,dt*8));
     let top=MAX*__kk.w().m*(window.__k18?__k18.wm():1)*(1+d.coins*.01+(d.inv>0?.14:0)+(G.place>=5?.012*(G.place-4):0));if(off&&d.inv<=0&&!(d.mush>0))top=MAX*(d.boost>0?.8:.62*__kk.w().off*(window.__k18?__k18.wo():1));if(window.__k18)top=__k18.top(G,d,seg,top,off,MAX);
@@ -26047,7 +26132,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='157';
+const GN_VER='158';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
