@@ -23570,7 +23570,7 @@ function homeBadge(){try{return notices().length}catch(e){return 0}}
 const ANN=new Set();
 function shellNotify(){if(practice||!me)return;let ns=[];try{ns=notices()}catch(e){return}
   const nw=ns.filter(n=>!ANN.has(n.g.id+n.k));nw.forEach(n=>ANN.add(n.g.id+n.k));
-  if(route.screen==='game'&&nw.length){const n=nw[0],c=cur();toast(c&&n.g.rematchOf===c.id?`${nameOf(n.g.by)} wants a rematch. Tap Join.`:n.t)}}
+  if(route.screen==='game'&&nw.length){const n=nw[0],c=cur();if((n.k==='new'||n.k==='rematch')&&!(c&&n.g.rematchOf===c.id)){gnSentPop(n);return}toast(c&&n.g.rematchOf===c.id?`${nameOf(n.g.by)} wants a rematch. Tap Join.`:n.t)}}
 /* q53: the result card's own button joins a rematch the other player already started */
 window.__chresSync=o=>{try{const b=(o||document).querySelector(o?'[data-act=rematch]':'body>.chres [data-act=rematch]');if(!b||b.closest('.chgone'))return;const og=games.find(x=>x.id===b.dataset.id),r=og&&og.rematchId&&games.find(x=>x.id===og.rematchId&&x.status!=='done'&&!x.archived),tx=r?(r.by===me?'Open rematch':'Join rematch'):'Rematch';if(b.textContent!==tx)b.textContent=tx}catch(_){}};
 function shellGame(g){markSeen(g);window.__chresSync();if(g.status!=='done'||!g.rematchId)return;const r=games.find(x=>x.id===g.rematchId&&x.status!=='done'&&!x.archived);if(!r)return;
@@ -26053,13 +26053,29 @@ const GNI={play:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path 
  people:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>'};
 const gnAgo=ts=>{const a=agoS(ts);return a?(a==='just now'?a:a+' ago'):''};
 function gnRow(g,room,mine){const dr=room?` data-room="${room}"`:'';
-  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g)||ICON[g.type]||''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine?(livev(g)?'Live now':'Your move')+(g.updatedAt?' · '+gnAgo(g.updatedAt):''):'Sent'+(g.updatedAt?' '+gnAgo(g.updatedAt):'')}</small></span>${mine?'<span class="go">Play</span>':`<span class="wt">${GNI.clock}</span>`}</button>`}
+  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g)||ICON[g.type]||''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine?(livev(g)?'Live now':'Your move')+(g.updatedAt?' · '+gnAgo(g.updatedAt):''):`Sent to ${esc(nameOf(other(me)))} ✓`+(g.updatedAt?' · '+gnAgo(g.updatedAt):'')}</small></span>${mine?'<span class="go">Play</span>':`<span class="wt">${GNI.clock}</span>`}</button>`}
 function gnUp(g,room){const dr=room?` data-room="${room}"`:'',mb=miniBoard(g),art=mb||ICON[g.type]||'';
   return `<section class="gnup"><div class="gnuph">${ICON[g.type]||''}<span><b>${(titleOf(g.type))}</b><small>${livev(g)?'Live now':'Your move'}${g.updatedAt?' · '+gnAgo(g.updatedAt):''}</small></span></div>
   <button class="gnupb" data-act="open" data-id="${g.id}"${dr} aria-label="Open ${(titleOf(g.type))}">${art}<span class="hline">${esc(gnLine(g))}</span></button>
   <button class="gncta" data-act="open" data-id="${g.id}"${dr}>${GNI.play}Play</button></section>`}
 /* the game's status line without player names */
 function gnLine(g){let t='';try{t=String(lineOf(g)||'')}catch(_){}try{for(const p of ['p1','p2']){const n=String(nm(p)||'');if(n)t=t.split(n).join(p===me?'You':'Them')}}catch(_){}return t}
+/* sent-p1: banner for games someone sent you that you have not opened yet */
+function gnSentNew(list){const m=seenGet();return list.filter(x=>withRoom(x.k,()=>{const g=x.g;return !!(g&&g.by&&g.by!==me&&!m.ids[g.id])})===true)}
+function gnSentBan(list){try{if(practice||!me)return '';const nw=gnSentNew(list);if(!nw.length)return '';
+  const x=nw[0],dr=x.k?` data-room="${x.k}"`:'';
+  const ln=withRoom(x.k,()=>{const g=x.g,o=esc(nameOf(g.by)),t=esc(titleOf(g.type));
+    const b=nw.length>1?`${o} sent you ${nw.length} new games!`:g.rematchOf?`${o} wants a rematch: ${t}`:`${o} sent you ${t}!`;
+    const s0=(g.updatedAt?gnAgo(g.updatedAt)+' · ':'')+'your move';return {b,s:s0.charAt(0).toUpperCase()+s0.slice(1)}});
+  if(!ln)return '';
+  return `<button class="gn4ban" data-act="open" data-id="${x.g.id}"${dr}><span class="g4i">${ICON[x.g.type]||''}</span><span class="g4t"><b>${ln.b}</b><small>${esc(ln.s)}</small></span><span class="g4p">Play</span></button>`}catch(_){return ''}}
+/* sent-p1: card that slides down when someone sends you a game while you are in another one */
+function gnSentPop(n){try{const old=document.querySelector('.gn4pop');if(old)old.remove();const g=n.g,o=esc(nameOf(g.by)),t=esc(titleOf(g.type));
+  const d=document.createElement('div');d.className='gn4pop';d.setAttribute('role','status');
+  d.innerHTML=`<span class="g4pi">${ICON[g.type]||''}</span><span class="g4pt"><b>${n.k==='rematch'?`${o} wants a rematch`:`${o} sent you ${t}!`}</b><small>${n.k==='rematch'?t:'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${g.id}">Play</button><button class="g4px" type="button">Later</button>`;
+  const bye=()=>{d.classList.add('out');setTimeout(()=>d.remove(),300)};
+  d.addEventListener('click',e=>{if(e.target.closest('.g4px')||e.target.closest('.g4pp'))bye()});
+  document.body.appendChild(d);try{gnSfx('ding')}catch(_){}setTimeout(()=>{if(d.isConnected)bye()},10000)}catch(_){}}
 function gnTurns(list){const n=list.length;let h=`<h1 class="gnyt">Your turn <span class="ct">${n}</span></h1>`;
   h+=withRoom(list[0].k,()=>gnUp(list[0].g,list[0].k));
   if(n>1)h+=`<div class="gnlist">${list.slice(1).map(x=>withRoom(x.k,()=>gnRow(x.g,x.k,true))).join('')}</div>`;return h}
@@ -26166,19 +26182,21 @@ function viewHome(){
   const tile=k=>ed?`<div class="t3 edit${FV.hide.includes(k)?' hid':''}">${ICON[k]||''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k)?'on':''}" aria-label="${FV.fav.includes(k)?'Unpin':'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k)?'on':''}" aria-label="${FV.hide.includes(k)?'Show':'Hide'}">${FV.hide.includes(k)?'Show':'Hide'}</button></span></div>`
     :`<button class="t3" data-act="new" data-k="${k}">${ICON[k]||''}<b>${hl(titleOf(k))}</b><em class="t3m">${(m=>m[0]+' · '+m[1]+' min')(gMeta(k))}</em>${rec(k)}</button>`;
   let h='';const tab=homeTab;
-  if(tab==='play'&&!ui.tstOn){h+=gnHi()+gnRace();
+  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */
     const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[];
     if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0};(my?xm:xw).push(it)}})}
     if(me&&hereNow()){const og=HERE.opp.gid&&games.find(x=>x.id===HERE.opp.gid);h+=`<div class="herebar"><i></i><b>On now</b>${og&&G[og.type]?`<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>`:''}</div>`}
     if(practice)h+=`<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
     const lv=gnLive();if(lv&&false)h+=`<div class="away live"><span class="awi" aria-hidden="true">🏁</span><span><b>Just now:</b> ${lv}</span><button class="awx" data-act="live-x" aria-label="Dismiss">×</button></div>`;const aw=awayEvents();if(aw&&false)h+=`<div class="away"><span class="awi" aria-hidden="true">☾</span><span><b>While you were away:</b> ${aw}</span><button class="awx" data-act="away-x" aria-label="Dismiss">×</button></div>`;
-    {const d0=new Date(),mo=d0.getMonth(),da=d0.getDate();if((mo===10&&da>=15)||mo===11||(mo===0&&da<=6)){const XP=['bb','life','clue','ws','kart','trail'].filter(k=>G[k]&&!FV.hide.includes(k));if(XP.length)h+=`<div class="qph gnxmas"><h2 class="hs">🎄 Christmas picks</h2></div><div class="tiles3 qp gnxmasq">${XP.map(tile).join('')}</div>`}}
-    if(me&&!(window.chars&&window.chars[me]))h+=`<button class="chprompt" data-act="chars"><span class="chpf">${CH.full(me,'happy')}</span><span><b>Make your character</b><small>Pick your color and look. It plays in every game.</small></span><i>›</i></button>`;
+    
+    
     const allMine=[...mine.map(g=>({g,k:null,t:g.updatedAt||0})),...xm].sort((a,b)=>a.t-b.t);
-    if(allMine.length)h+=gnTurns(allMine);
+    {const nw=gnSentNew(allMine);if(nw.length){const rest=allMine.filter(x=>!nw.includes(x));allMine.length=0;allMine.push(...nw.reverse(),...rest)}}h+=gnSentBan(allMine);if(allMine.length)h+=gnTurns(allMine);
     else if(act.length||xw.length)h+=`<div class="caught"><b>You're all caught up</b><span>Waiting on their move. Start something new while you wait?</span><div class="cbtn"><button class="btn" data-act="tab" data-t="new">New game</button><button class="btn ghost" data-act="surprise">${GNI.dice} Surprise me</button></div></div>`;
     const allWait=[...wait.map(g=>({g,k:null,t:g.updatedAt||0})),...xw].sort((a,b)=>b.t-a.t);
     if(allWait.length)h+=`<h2 class="hs">Their turn <span class="ct">${allWait.length}</span></h2><div class="gnlist">${allWait.map(x=>withRoom(x.k,()=>gnRow(x.g,x.k,false))).join('')}</div>`;
+    h+=gnRace();if(me&&!(window.chars&&window.chars[me]))h+=`<button class="chprompt" data-act="chars"><span class="chpf">${CH.full(me,'happy')}</span><span><b>Make your character</b><small>Pick your color and look. It plays in every game.</small></span><i>›</i></button>`;
+    {const d0=new Date(),mo=d0.getMonth(),da=d0.getDate();if((mo===10&&da>=15)||mo===11||(mo===0&&da<=6)){const XP=['bb','life','clue','ws','kart','trail'].filter(k=>G[k]&&!FV.hide.includes(k));if(XP.length)h+=`<div class="qph gnxmas"><h2 class="hs">🎄 Christmas picks</h2></div><div class="tiles3 qp gnxmasq">${XP.map(tile).join('')}</div>`}}
     if(!act.length&&!xw.length&&!xm.length){const QP=(FV.fav.length?FV.fav:['c4','ttt','cup','golf','mancala','ws','pool','hoops','bowl']).filter(k=>G[k]&&!FV.hide.includes(k)).slice(0,res.length?9:6);h+=gnFirst(res.length)+(QP.length?`<div class="qph"><h2 class="hs">${FV.fav.length?'Your favorites':res.length?'Quick picks':'Great first games'}</h2><button class="link" data-act="tab" data-t="new">See all ›</button></div><div class="tiles3 qp">${QP.map(tile).join('')}</div>`:'')}
     if(res.length)h+=`<div class="hrow"><h2 class="hs">Results</h2><button class="link" data-act="tab" data-t="stats">All stats ›</button></div><div class="gnlist">${res.slice(0,3).map(gnResRow).join('')}</div>`;
     if(!practice&&!act.length&&!res.length)h+=`<button class="prac" data-act="practice-on"><div><b>Practice solo</b><span>Try any game by playing both sides. Nothing is sent.</span></div><i>→</i></button>`;
@@ -26204,7 +26222,7 @@ function viewHome(){
     h+=GNS.view();if(window.GNWAL&&!GNS.S.k)h+=GNWAL.achView();/* recent results are from this room: hide them when another person is picked */if(!GNS.S.k&&(!GNS.S.f||GNS.S.f===(GNSTATS.rooms().find(r=>r.act)||{}).k))if(res.length)h+=`<h2 class="hs">Recent results</h2><div class="list">${res.slice(0,ui.resAll?24:6).map(rcard).join('')}</div>${res.length>6?`<button class="link more" data-act="res-all">${ui.resAll?'Show fewer':'Show more'}</button>`:''}`;
   }
   let nMine=mine.length;try{if(multi())nMine=pplPeople().reduce((a,p)=>a+p.turns,0)}catch(_){}
-  h+=`<nav class="tabbar" aria-label="Sections">${[['play','Play','<path d="M7 5l12 7-12 7z"/>'],['new','New game','<path d="M12 5v14M5 12h14"/>'],...(multi()?[['people','People','<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']]:[]),['stats','Stats','<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t,l,ic])=>`<button class="tabb${tab===t?' on':''}" data-act="tab" data-t="${t}" aria-current="${tab===t?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t==='play'&&(nMine+gnDoneN())?`<em>${nMine+gnDoneN()}</em>`:''}</button>`).join('')}</nav>`;
+  h+=`<nav class="tabbar" aria-label="Sections">${[['play','Play','<path d="M7 5l12 7-12 7z"/>'],['new','New game','<path d="M12 5v14M5 12h14"/>'],...(multi()?[['people','People','<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']]:[]),['stats','Stats','<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t,l,ic])=>`<button class="tabb${tab===t?' on':''}" data-act="tab" data-t="${t}" aria-current="${tab===t?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t==='play'&&tab!=='play'&&(nMine+gnDoneN())?`<em>${nMine+gnDoneN()}</em>`:''}</button>`).join('')}</nav>`;
   return h;
 }
 function surpriseKey(){const FV=homePrefs(),recent=[...games].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,8).map(g=>g.type);let pool=CATS.flatMap(c=>c[1]).filter(k=>G[k]&&!FV.hide.includes(k)&&!recent.includes(k)&&!['bb','pong','hockey'].includes(k));if(!pool.length)pool=CATS.flatMap(c=>c[1]).filter(k=>G[k]);return pool[Math.floor(Math.random()*pool.length)]}
@@ -26286,7 +26304,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='164';
+const GN_VER='165';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -32225,4 +32243,20 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
 .mtlocodown{transform-box:fill-box;transform-origin:50% 100%;pointer-events:none}
 @media (max-height:600px){.mtrack{padding-bottom:max(6px,env(safe-area-inset-bottom,0px))!important}}
 
+</style><style id="gn-sent-css">/* sent-p1 */
+.gn4ban{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 16px;padding:12px 14px;border:0;border-radius:20px;background:#FF4F8B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 5px 0 #C7286A,0 10px 22px rgba(255,79,139,.32);animation:gn4In .45s cubic-bezier(.2,1.4,.4,1) both,gn4Bob 2.4s ease-in-out .6s infinite}
+.gn4ban .g4i{width:46px;height:46px;flex:none;display:block}.gn4ban .g4i>*{width:100%;height:100%;border-radius:12px}
+.gn4ban .g4t{flex:1;min-width:0}.gn4ban b{display:block;color:#fff!important;font:800 1.15rem/1.2 Fredoka,var(--display,inherit)!important;text-wrap:balance}.gn4ban small{display:block;color:#fff;font:700 .9rem Fredoka,var(--body,inherit);opacity:.92}
+.gn4ban .g4p{flex:none;background:#fff;color:#C7286A;border-radius:14px;padding:8px 14px;font:800 1rem Fredoka,var(--display,inherit)}
+@keyframes gn4In{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes gn4Bob{0%,100%{transform:none}50%{transform:scale(1.015)}}
+.gn4pop{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:#1B2033;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:gn4PopIn .35s cubic-bezier(.2,1.3,.4,1) both}
+.gn4pop.out{transition:transform .25s,opacity .25s;transform:translateY(-120%);opacity:0}
+.gn4pop .g4pi{width:40px;height:40px;flex:none;display:block}.gn4pop .g4pi>*{width:100%;height:100%;border-radius:10px}
+.gn4pop .g4pt{flex:1;min-width:0}.gn4pop b{display:block;color:#fff!important;font:800 1rem/1.2 Fredoka,var(--display,inherit)!important}.gn4pop small{opacity:.8;font-weight:700}
+.gn4pop .g4pp{border:0;border-radius:12px;background:#FF4F8B;color:#fff;font:800 .95rem var(--display,inherit);padding:8px 12px}
+.gn4pop .g4px{border:0;background:none;color:#fff;opacity:.75;font:700 .9rem var(--display,inherit);padding:8px 4px}
+@keyframes gn4PopIn{from{transform:translateY(-120%)}to{transform:none}}
+.chprompt{padding:6px 12px!important;margin-top:4px}.chprompt .chpf{width:30px!important;height:42px!important}.chprompt small{display:none}
+@media (prefers-reduced-motion:reduce){.gn4ban,.gn4pop{animation:none}}
 </style></body></html>
