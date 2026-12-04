@@ -14640,7 +14640,7 @@ function arcDefine(key,d){ARC[key]=d;
   if(d.rules)RULES[key]=d.rules}
 function arcMount(g){const cv=document.getElementById('arccv');if(!cv)return;const host=cv.parentElement,stage=host.closest('.cpstage'),wrap=document.querySelector('.wrap');
   const vh=Math.min(innerHeight,window.visualViewport?visualViewport.height:1e9);if(stage&&wrap){const pad=(parseFloat(getComputedStyle(wrap).paddingBottom)||0)+(parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0);stage.style.marginBottom=(-pad)+'px'}
-  let w=host.clientWidth||360,h=Math.max(Math.round(w*1.4),Math.round(vh-host.getBoundingClientRect().top));const dpr=Math.min(2,devicePixelRatio||1);window.__arcRemount=()=>{try{if(ARS&&document.getElementById('arccv')===cv)arcMount(g)}catch(_){}};{let F=null;try{F=ARS.key==='kart'&&typeof KT!=='undefined'&&KT.fit&&KT.fit()}catch(_){}if(F){w=F.w;h=F.h}}cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
+  let w=host.clientWidth||360,h=Math.max(Math.round(w*1.4),Math.round(vh-host.getBoundingClientRect().top));const dpr=Math.min(2,devicePixelRatio||1);window.__arcRemount=()=>{try{if(ARS&&document.getElementById('arccv')===cv)arcMount(g)}catch(_){}};{let F=null;try{F=ARS.key==='kart'&&window.__ktFit&&__ktFit()}catch(_){}if(F){w=F.w;h=F.h}}cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
   const d=ARC[ARS.key];ARS.k=w/100;ARS.dpr=dpr;ARS.H=h/ARS.k;
   if(!ARS.S){ARS.S={W:100,H:ARS.H,rnd:arcRng(ARS.seed),score:0,t:0,over:false,fx:[]};d.init(ARS.S,ARS.seed);ARS.S.t0=performance.now()}else ARS.S.H=ARS.H;
   const pt=e=>{if(cv.__rot&&window.__kwPt){const q=__kwPt(e,cv);return {x:q[0]*100,y:q[1]*ARS.H}}const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*ARS.H}};
@@ -20767,6 +20767,9 @@ const KT=(function(){
     T.sx+=(T.raw()-T.sx)*Math.min(1,(dt||.016)/.06);const s=T.sx+stk;return s>1?1:s<-1?-1:s};
   /* hard turn = drift, straighten = let go (only while the wheel steers) */
   T.dr=()=>{if(!T.active())return false;const a=Math.abs(T.sx);T.drift=T.drift?a>.35:a>.85;return T.drift};
+  /* Wii Wheel style (Dec 3 v2): while the wheel steers, drift is a held DRIFT button (like the Wii Wheel's B trigger), not automatic.
+     On the TV the phone's DRIFT state comes in through window.__kwDM / __kwDB (set per racer by tvkart.js). */
+  T.held=false;T.dm=()=>!!window.__kwDM||(T.mode>0&&T.active());T.db=()=>window.__kwDM?!!window.__kwDB:T.held;
   T.hit=function(S,px,py){if(T.mode)return '';const r=T.pill,l=T.lv;if(r&&px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3])return 'pill';if(l&&T.active()&&px>=l[0]&&px<=l[0]+l[2]&&py>=l[1]&&py<=l[1]+l[3])return 'level';return ''};
   const rr=(c,X,Y,W,H,R)=>{c.beginPath();c.moveTo(X+R,Y);c.arcTo(X+W,Y,X+W,Y+H,R);c.arcTo(X+W,Y+H,X,Y+H,R);c.arcTo(X,Y+H,X,Y,R);c.arcTo(X,Y,X+W,Y,R);c.closePath()};
   T.draw=function(c,S){try{T.tick()}catch(_){}if(!T.show()||!S.G||S.G.fin){T.pill=T.lv=null;return}const cv=c.canvas,Z=cv.width/VW,VH=cv.height/Z;c.save();c.setTransform(Z,0,0,Z,0,0);
@@ -20785,32 +20788,40 @@ const KT=(function(){
   const EM={mush:'🍄',mush2:'🍄',mush3:'🍄',banana:'🍌',shell:'🟢',red:'🔴',star:'⭐',bolt:'⚡',horn:'📯',bubble:'🫧'};
   const CSS=`#kwL,#kwR{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px;box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;z-index:4}
 #kwL{left:0}#kwR{right:0}
-.kwb{width:100%;max-width:200px;flex:1 1 0;max-height:150px;min-height:56px;border:0;border-radius:24px;color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.kwb{width:100%;max-width:200px;flex:1 1 0;max-height:130px;min-height:56px;border:0;border-radius:24px;color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
 .kwb.dn{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .kwb.brk{background:linear-gradient(#FF6B6B,#C9241E)}
 .kwb.it{background:linear-gradient(#8E86C8,#5B53A0)}.kwb.it.has{background:linear-gradient(#FFE16B,#FFB800);color:#2A2035}
 .kwb.it b{font-size:30px;line-height:1}.kwb small{font:600 11px Fredoka,system-ui;opacity:.85}
-.kws{border:0;border-radius:14px;padding:8px 10px;background:#2E2A5C;color:#fff;font:700 14px Fredoka,system-ui;width:100%;max-width:200px}
+.kws{border:2px solid rgba(255,255,255,.35)!important;border-radius:14px;padding:8px 10px;background:#3A3470!important;color:#fff!important;font:700 14px Fredoka,system-ui;width:100%;max-width:200px}
 .kws.go{background:linear-gradient(#FF7AB8,#E8458F);font-size:16px;padding:12px 10px;animation:kwp 1s ease-in-out infinite}@keyframes kwp{50%{filter:brightness(1.18)}}
-#kwW{width:100%;max-width:150px;aspect-ratio:1;flex:0 1 auto;min-height:0}#kwW svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#kwW{width:100%;max-width:210px;aspect-ratio:1;flex:0 1 auto;min-height:0}#kwW svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 #kwW .wg{transition:transform .05s linear}#kwW.on svg{filter:drop-shadow(0 0 12px rgba(255,212,71,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-.kwt{font:600 12px Fredoka,system-ui;opacity:.75;text-align:center}`;
+.kwt{font:600 12px Fredoka,system-ui;opacity:.75;text-align:center}
+.kwb.it{flex:2 1 0;max-height:none}.kwb.it b{font-size:44px}.kwb.it span{font:800 26px Fredoka,system-ui;letter-spacing:.04em}
+.kwb.brk{flex:0 0 auto;height:64px;max-height:64px;font-size:17px}
+.kwb.drf{flex:2 1 0;max-height:none;background:linear-gradient(#5FE0A8,#1E9E6A)}.kwb.drf b{font:800 30px Fredoka,system-ui;letter-spacing:.04em}
+.kwb.drf.dn{background:linear-gradient(#FFB13D,#FF6A2B);box-shadow:0 0 22px rgba(255,160,60,.8),0 2px 0 rgba(0,0,0,.35)}
+#kwW{max-width:110px!important;cursor:pointer}`;
   const WHEEL=`<svg viewBox="-100 -100 200 200"><g class="wg"><circle r="86" fill="none" stroke="#2A2540" stroke-width="22"/><circle r="86" fill="none" stroke="#6A63A8" stroke-width="15"/><path d="M-78 -18 A80 80 0 0 1 78 -18" fill="none" stroke="#FFD447" stroke-width="7" stroke-linecap="round"/><rect x="-5" y="-96" width="10" height="18" rx="4" fill="#FF4D5E"/><path d="M-76 8 L-26 14 L-18 46 L18 46 L26 14 L76 8" fill="none" stroke="#3B355C" stroke-width="20" stroke-linejoin="round"/><circle r="28" fill="#3B355C"/><circle r="20" fill="#FFD447"/></g></svg>`;
   let geo=null,brkId=null;
   function racing(){try{return typeof ARS!=='undefined'&&ARS&&ARS.key==='kart'&&ARS.S&&ARS.S.G&&!ARS.S.over&&!!document.getElementById('arccv')}catch(_){return false}}
   function panels(stage,g){let L=document.getElementById('kwL'),R=document.getElementById('kwR');
     if(!L||L.parentElement!==stage){if(L)L.remove();if(R)R.remove();
-      L=document.createElement('div');L.id='kwL';L.innerHTML=`<div id="kwW">${WHEEL}</div><button class="kwb brk">BRAKE</button>`;
-      R=document.createElement('div');R.id='kwR';R.innerHTML=`<button class="kws go" hidden>🎮 Start the wheel</button><button class="kwb it"><b></b><span>ITEM</span><small>swipe down = back</small></button><button class="kws ctr">⊙ Center</button><div class="kwt"></div>`;
+      L=document.createElement('div');L.id='kwL';L.innerHTML=`<div id="kwW">${WHEEL}</div><div class="kwt"></div><button class="kwb it"><b></b><span>ITEM</span><small>⬇ swipe = throw back</small></button>`;
+      R=document.createElement('div');R.id='kwR';R.innerHTML=`<button class="kws go" hidden>🎮 Start the wheel</button><button class="kwb brk">BRAKE</button><button class="kwb drf"><b>DRIFT</b><small>hold</small></button>`;
       stage.appendChild(L);stage.appendChild(R);
-      const bb=L.querySelector('.brk');
+      const bb=R.querySelector('.brk');
       bb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();brkId=e.pointerId;try{bb.setPointerCapture(e.pointerId)}catch(_){}bb.classList.add('dn');try{__kk.brk='kw'}catch(_){}try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});
       const bu=e=>{if(e.pointerId!==brkId)return;brkId=null;bb.classList.remove('dn');try{if(__kk.brk==='kw')__kk.brk=null}catch(_){}};bb.addEventListener('pointerup',bu);bb.addEventListener('pointercancel',bu);
-      const ib=R.querySelector('.it');let iy=0;
+      const ib=L.querySelector('.it');let iy=0;
+      const db=R.querySelector('.drf');let did=null;
+      db.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();did=e.pointerId;try{db.setPointerCapture(e.pointerId)}catch(_){}db.classList.add('dn');T.held=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}});
+      const du=e=>{if(e.pointerId!==did)return;did=null;db.classList.remove('dn');T.held=false};db.addEventListener('pointerup',du);db.addEventListener('pointercancel',du);
       ib.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();iy=T.rot?e.clientX*(T.rot>0?-1:1):e.clientY;ib.classList.add('dn')});
       ib.addEventListener('pointerup',e=>{if(!ib.classList.contains('dn'))return;ib.classList.remove('dn');const y=T.rot?e.clientX*(T.rot>0?-1:1):e.clientY,dy=y-iy;try{if(racing())ARC.kart.use(ARS.S,dy>40?-1:undefined)}catch(_){}try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}});
       ib.addEventListener('pointercancel',()=>ib.classList.remove('dn'));
-      R.querySelector('.ctr').addEventListener('click',()=>{T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}});
+      L.querySelector('#kwW').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}});
       R.querySelector('.go').addEventListener('click',()=>{T.ask(ok=>{if(ok){T.level();say('Turn to steer')}else say('Motion is off. Thumb steering.')})})}
     return [L,R]}
   function setStyle(g){let st=document.getElementById('kwsty');if(!g){if(st)st.remove();const L=document.getElementById('kwL'),R=document.getElementById('kwR');if(L)L.remove();if(R)R.remove();return}
@@ -20820,7 +20831,7 @@ const KT=(function(){
 .cpstage.arcstage{position:fixed!important;left:${g.L}px!important;top:${g.T}px!important;width:${g.W}px!important;height:${g.H}px!important;margin:0!important;z-index:80;background:radial-gradient(120% 90% at 50% 0%,#2B2660 0%,#171722 70%);transform:${g.rot?`rotate(${g.rot}deg)`:'none'};transform-origin:50% 50%}
 .cpstage.arcstage #archost{position:absolute!important;left:${p}px!important;top:0!important;width:${g.cw}px!important;height:${g.H}px!important;margin:0!important;border-radius:0!important}
 .cpstage.arcstage #archud{display:none!important}
-.cpstage.arcstage .cpmenu{left:${Math.max(8,p-52)}px!important;top:10px!important;bottom:auto!important;right:auto!important}
+.cpstage.arcstage .cpmenu{left:8px!important;top:8px!important;bottom:auto!important;right:auto!important}
 #kwL,#kwR{width:${p}px}`}
   /* called by arcMount: the canvas size to use while the wheel layout is up */
   T.fit=()=>geo?{w:geo.cw,h:geo.H}:null;
@@ -20835,8 +20846,8 @@ const KT=(function(){
     if(!mode)return;const stage=document.querySelector('.cpstage.arcstage');if(!stage)return;const [L,R]=panels(stage,geo);
     const w=L.querySelector('.wg'),ok=T.active();if(w)w.setAttribute('transform',`rotate(${(ok?T.sx:0)*90})`);L.querySelector('#kwW').classList.toggle('on',ok&&Math.abs(T.sx)>.08);
     const go=R.querySelector('.go'),need=!live()&&!!askFn();if(go.hidden!==!need)go.hidden=!need;
-    const d=ARS.S.G.me,it=d&&d.roul>0?'?':(d&&d.item)||'',ib=R.querySelector('.it');ib.classList.toggle('has',!!it&&it!=='?');const em=it==='?'?'🎲':(EM[it]||'');const b=ib.querySelector('b');if(b.textContent!==em)b.textContent=em;
-    const tip=ok?'Turn the phone to steer · hard turn = drift':need?'Tap Start the wheel':'No motion: drag on the race to steer',tt=R.querySelector('.kwt');if(tt.textContent!==tip)tt.textContent=tip};
+    const d=ARS.S.G.me,it=d&&d.roul>0?'?':(d&&d.item)||'',ib=L.querySelector('.it');ib.classList.toggle('has',!!it&&it!=='?');const em=it==='?'?'🎲':(EM[it]||'');const b=ib.querySelector('b');if(b.textContent!==em)b.textContent=em;
+    const tip=ok?'tap the wheel to straighten':need?'Tap Start the wheel':'No motion: drag on the race to steer',tt=L.querySelector('.kwt');if(tt.textContent!==tip)tt.textContent=tip};
   window.addEventListener('resize',()=>{T.sig=''});
   /* pointer position on the game canvas, in fractions, also when the layout is turned */
   window.__kwPt=(e,cv)=>{const r=cv.getBoundingClientRect(),rot=cv.__rot||0;if(rot>0)return [(e.clientY-r.top)/r.height,(r.right-e.clientX)/r.width];if(rot<0)return [(r.bottom-e.clientY)/r.height,(e.clientX-r.left)/r.width];return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
@@ -20847,7 +20858,7 @@ const KT=(function(){
     else if(h==='level'){T.level();say('Straight ahead set');try{KA.sfx('tap')}catch(_){}}}catch(_){}},true);
   /* ask for motion on the Play tap (a real click), so the wheel is ready when you turn the phone */
   document.addEventListener('click',e=>{try{const b=e.target&&e.target.closest&&e.target.closest('[data-act="kart-play"]');if(!b||!T.show()||!needAsk()||T.perm==='pending')return;T.ask()}catch(_){}},true);
-  window.__ktMode=()=>T.mode;
+  window.__ktMode=()=>T.mode;window.__ktFit=()=>T.fit();
   window.__ktp=()=>({pill:T.pill,lv:T.lv,on:T.on,active:T.active(),perm:T.perm,mode:T.mode,rot:T.rot,hold:T.hold,th:+T.th.toFixed(1),th0:T.th0==null?null:+T.th0.toFixed(1),sx:+T.sx.toFixed(3),src:T.src});
   return T})();
 
@@ -20876,10 +20887,10 @@ arcDefine('kart',{title:'Kart Dash',blurb:'Three laps against 7 karts. Boxes, co
     const seg=findSeg(G,d.z+PZ),pct=d.v/MAX,dx=dt*2*pct;const stk=KT.steer(S,KM.stick(S),dt),asst=0,edge=0;/* GN_KART_WHEEL: no hidden steering for the player */d.stk=stk;{const want=clamp(stk+asst+edge,-1.25,1.25);d.steer+=(want-d.steer)*Math.min(1,dt*(window.__k18?__k18.grip(G,d,seg):11))}let st=d.steer;
     if(d.spin>0){d.spin-=dt;d.spinA+=dt*14;st=0;if(d.spin<=0)d.spinA=0}
     const off=Math.abs(d.x)>1.02;
-    if(!d.drift){if((S.dr||KT.dr())&&Math.abs(stk)>.7&&pct>.5&&d.spin<=0&&!off){d.hold+=dt;if(d.hold>.12){d.drift={dir:Math.sign(stk),t:0};d.hop=d.hop0=.24;KA.sfx('hop');KV(8)}}else d.hold=0}
+    if(!d.drift){if((KT.dm()?KT.db():(S.dr||KT.dr()))&&Math.abs(stk)>(KT.dm()?.25:.7)&&pct>.5&&d.spin<=0&&!off){d.hold+=dt;if(d.hold>.12){d.drift={dir:Math.sign(stk),t:0};d.hop=d.hop0=.24;KA.sfx('hop');KV(8)}}else d.hold=0}
     else{const ot=d.drift.t,inw=stk*d.drift.dir;d.drift.t+=dt*(inw>.45?1.6:.65)*__kk.w().dr;for(const th of [.8,1.5,2.4])if(ot<th&&d.drift.t>=th){KA.sfx('tier',{tier:[.8,1.5,2.4].indexOf(th)+1});KV(8)}
       st=d.drift.dir*(.5+.62*clamp(inw,-1,1))+asst*.6;
-      const end=!(S.dr||KT.dr())||off||pct<.35||d.spin>0;if(end){const t=d.drift.t,tier=t>=2.4?3:t>=1.5?2:t>=.8?1:0;if(tier&&!off&&d.spin<=0){d.boost=Math.max(d.boost,[0,.6,1.05,1.55][tier]);if(tier>=3)pop(G,'ULTRA BOOST!','#FF5FB8',46);KA.sfx('boost',{tier});KV(15);if(tier>=2)KX.react('cheer',.9)}d.drift=null;d.hold=0}}
+      const end=!(KT.dm()?KT.db():(S.dr||KT.dr()))||off||pct<.35||d.spin>0;if(end){const t=d.drift.t,tier=t>=2.4?3:t>=1.5?2:t>=.8?1:0;if(tier&&!off&&d.spin<=0){d.boost=Math.max(d.boost,[0,.6,1.05,1.55][tier]);if(tier>=3)pop(G,'ULTRA BOOST!','#FF5FB8',46);KA.sfx('boost',{tier});KV(15);if(tier>=2)KX.react('cheer',.9)}d.drift=null;d.hold=0}}
     if(d.hop>0){d.hop=Math.max(0,d.hop-dt);if(d.hop<=0&&d.hopBig){d.hopBig=0;d.sq=.32;KA.sfx('land');KV(18)}}
     d.x+=st*dx*1.05;d.x-=dx*pct*seg.curve*KM.CF;d.lean=lerp(d.lean,d.drift?d.drift.dir*1.25+st*.2:st,Math.min(1,dt*8));
     let top=MAX*__kk.w().m*(window.__k18?__k18.wm():1)*(1+d.coins*.01+(d.inv>0?.14:0)+(G.place>=5?.012*(G.place-4):0));if(off&&d.inv<=0&&!(d.mush>0))top=MAX*(d.boost>0?.8:.62*__kk.w().off*(window.__k18?__k18.wo():1));if(window.__k18)top=__k18.top(G,d,seg,top,off,MAX);
@@ -26274,7 +26285,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='161';
+const GN_VER='162';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
