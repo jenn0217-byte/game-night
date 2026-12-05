@@ -342,7 +342,7 @@ document.addEventListener('touchmove',e=>{if(!document.body.classList.contains('
   const dx=sx-t.clientX,dy=sy-t.clientY;if(e.target&&e.target.closest&&e.target.closest('#modal'))return;if(scrollable(e.target,dx,dy))return;e.preventDefault()},{passive:false});
 })();
 </script>
-<title>Game Night for Two</title><script>window.GN_FB={apiKey:"AIzaSyCdpwt94AFovhytkvbO9kOlqUSXov5kHWw",authDomain:"game-night-73393.firebaseapp.com",projectId:"game-night-73393",storageBucket:"game-night-73393.firebasestorage.app",messagingSenderId:"1095190352598",appId:"1:1095190352598:web:190501964d4a5c64fe6f77"}</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Game Night"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<title>Lavi Games</title><script>window.GN_FB={apiKey:"AIzaSyCdpwt94AFovhytkvbO9kOlqUSXov5kHWw",authDomain:"game-night-73393.firebaseapp.com",projectId:"game-night-73393",storageBucket:"game-night-73393.firebasestorage.app",messagingSenderId:"1095190352598",appId:"1:1095190352598:web:190501964d4a5c64fe6f77"}</script><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lavi Games"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4964,10 +4964,10 @@ html.dark .gnwk em{background:#1F3A2E;color:#7FE0AE}
 
 </style>
 
-<div id="splash"><div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Game Night</p></div></div><script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.remove()},6000)</script>
+<div id="splash"><div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p></div></div><script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.remove()},6000)</script>
 <div class="wrap">
   <header class="top">
-    <p class="brand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Game Night</p>
+    <p class="brand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p>
     <div class="chips" id="chips"></div>
   </header>
   <main id="view"></main>
@@ -6375,7 +6375,7 @@ const store={db:null,local:{games:{},meta:null},remote:[],key(){return practice?
   async start(){
     try{CH.preload();if(!practice)splashOn();else splashOff()}catch(_){}
     this.loadLocal();this.pushLocal();
-    const landing=msg=>{if(!msg&&(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))msg='Sign in once to use Game Night from your Home Screen.';/* GN_OPENPLAY 9 */const v=$('#view');if(v)v.innerHTML=`<div class="land"><span class="biglogo"><i></i><i></i><i></i><i></i></span><h2>Game Night</h2><p class="sub">${msg||'Game Night is invite only. Open the link from the person who invited you and you are in, no account needed.'}</p><div class="landc"><b>Already play on another phone or browser?</b><small class="gnlandh">There, open People and tap Get code. Type the 6 numbers here.</small><input id="codein" inputmode="numeric" maxlength="7" placeholder="123 456" autocomplete="one-time-code"><button class="btn" data-act="code-go">Sign in</button></div><p class="gnlandq">No link yet? Ask the person who invited you to send it again.</p></div>`;if(!document.getElementById('gnlandst'))document.head.insertAdjacentHTML('beforeend','<style id="gnlandst">.tabbar{display:none!important}#chips{display:none!important}</style>')};
+    const landing=msg=>{if(!msg&&(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))msg='Sign in once to use Lavi Games from your Home Screen.';/* GN_OPENPLAY 9 */const v=$('#view');if(v)v.innerHTML=`<div class="land"><span class="biglogo"><i></i><i></i><i></i><i></i></span><h2>Lavi Games</h2><p class="sub">${msg||'Lavi Games is invite only. Open the link from the person who invited you and you are in, no account needed.'}</p><div class="landc"><b>Already play on another phone or browser?</b><small class="gnlandh">There, open People and tap Get code. Type the 6 numbers here.</small><input id="codein" inputmode="numeric" maxlength="7" placeholder="123 456" autocomplete="one-time-code"><button class="btn" data-act="code-go">Sign in</button></div><p class="gnlandq">No link yet? Ask the person who invited you to send it again.</p></div>`;if(!document.getElementById('gnlandst'))document.head.insertAdjacentHTML('beforeend','<style id="gnlandst">.tabbar{display:none!important}#chips{display:none!important}</style>')};
     let db=null;if(window.GN_FB){/* hosted copy: the room key arrives once in the link (#k=...), then lives on this phone */
       let k=null,hp=null,hk=null;try{const L=localStorage,T='gnTEST|';if(!L.getItem('gn-rooms')&&!L.getItem('gn-room')&&!L.getItem('gn-person')&&(L.getItem(T+'gn-rooms')||L.getItem(T+'gn-room')||L.getItem(T+'gn-person'))){['gn-rooms','gn-room','gn-person','gn2-me','gn-legacy-names'].forEach(x=>{const v=L.getItem(T+x);if(v!==null)L.setItem(x,v)})}}catch(_){}/* GN_OPENPLAY 11 */pplLoad();try{const m1=/[#&]p=([A-Za-z0-9_-]{24,})/.exec(location.hash||'');if(m1)hp=m1[1];const m=/[#&]k=([A-Za-z0-9_-]{8,})/.exec(location.hash||'');if(m)hk=m[1]}catch(e){}
       if(hp){const pdb=await fbDb(hp),P=pdb&&await docOnce(pdb,'meta/me');if(P&&P.rooms&&P.rooms.length){/* GN_OPENPLAY 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity */const mine=PPL.rooms.filter(r=>r.seat),clash=P.rooms.filter(x=>mine.some(r=>r.k===x.k&&r.seat!==x.seat));let use=clash.length?[]:P.rooms;/* you sit across from this person somewhere, so it is not you */if(clash.length)setTimeout(()=>toast('That link is for '+(P.name||'someone else')+'. This phone stays you. Send it to them.'),1500);if(mine.length){const fresh=use.filter(x=>!mine.some(r=>r.k===x.k));if(fresh.length){let mn='';try{mn=await gnOpenMyName()}catch(_){}const N=v=>(v||'').trim().toLowerCase();if(mn&&P.name&&N(mn)!==N(P.name)&&!(await gnOpenAsk(P.name,mn)))use=use.filter(x=>!fresh.includes(x))}}if(use.length){const old=mine.filter(r=>!use.some(x=>x.k===r.k)).map(r=>({k:r.k,seat:r.seat})),fresh=use.filter(x=>!mine.some(r=>r.k===x.k)),own=PPL.pkey&&PPL.pkey!==hp?PPL.pkey:null;if(!own){PPL.pkey=hp;PPL.person=P;PPL.reg=P.reg||null}use.forEach(r=>pplAddRoom(r.k,r.seat,r.with?{with:r.with,pl:1}:{pl:1}));pplSave();window.__gnOpenMerge={into:own||hp,add:own?fresh.map(r=>({k:r.k,seat:r.seat})):old,carry:old.length&&fresh.length?{from:old[0],to:fresh.map(r=>({k:r.k,seat:r.seat}))}:null};try{if(fresh.length)sessionStorage.setItem('gn-active',fresh[0].k)}catch(_){}try{if(fresh.length&&P.by&&!localStorage.getItem('gn-tour-'+hp))ui.tourPending={by:P.by,pk:hp,known:old.length>0}}catch(_){}}}else if(P&&P.gone&&!PPL.rooms.length){splashOff();landing('This link was replaced with a new one. Ask for the new link, or use a code.');return}}
@@ -6523,7 +6523,7 @@ async function wpSave(sub){const j=sub.toJSON?sub.toJSON():sub,v={endpoint:j.end
 async function wpReg(){let r=await navigator.serviceWorker.getRegistration();if(!r)r=await navigator.serviceWorker.register('sw.js');return await Promise.race([navigator.serviceWorker.ready,new Promise((_,no)=>setTimeout(()=>no(new Error('sw')),8000))])}
 function wpPost(subs,title,body,tag,badge){return fetch(WP_BASE+'/api/push',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({subs,title,body,tag,badge})}).then(r=>r.ok?r.json():null).catch(()=>null)}
 async function wpTurnOn(){if(WP.busy)return;WP.busy=true;try{
-  if(!wpCan()){toast(wpIOS()&&!wpStandalone()?'Add Game Night to your Home Screen first.':'This browser can’t show alerts.');return}
+  if(!wpCan()){toast(wpIOS()&&!wpStandalone()?'Add Lavi Games to your Home Screen first.':'This browser can’t show alerts.');return}
   const perm=await Notification.requestPermission();
   if(perm!=='granted'){toast(perm==='denied'?'Alerts are blocked. Turn them on in your phone’s Settings.':'No problem. You can turn alerts on later.');render();return}
   let key=null;try{key=(await (await fetch(WP_BASE+'/api/push/key',{cache:'no-store'})).json()).key}catch(_){}
@@ -6533,7 +6533,7 @@ async function wpTurnOn(){if(WP.busy)return;WP.busy=true;try{
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   await wpSave(sub);localStorage.setItem('gn-wp-on','1');localStorage.setItem('gn-wp-key',key);
   toast('Alerts are on 🎉');try{gnSfx('ding')}catch(_){}
-  wpPost([sub.toJSON()],'Game Night','Alerts are on. We’ll let you know when it’s your turn.','gn-hello',null);
+  wpPost([sub.toJSON()],'Lavi Games','Alerts are on. We’ll let you know when it’s your turn.','gn-hello',null);
   render()}catch(e){toast('Couldn’t turn on alerts. Try again.')}finally{WP.busy=false}}
 /* the phone's subscription can change: keep it saved */
 async function wpRefresh(){if(!wpOn()||!store.db||!me)return;try{const reg=await wpReg(),sub=await reg.pushManager.getSubscription();if(!sub){localStorage.removeItem('gn-wp-on');render();return}const j=sub.toJSON(),mine=(WP.s[me]||{})[wpH(j.endpoint)];if(!mine)await wpSave(sub)}catch(_){}}
@@ -6544,11 +6544,11 @@ async function wpSend(p,title,msg,tag){const subs=wpSubs(p);if(!subs.length)retu
   return !!(r&&r.ok)}
 function gnAlertCard(){try{if(practice||!me||!multi()||window!==window.top||wpOn())return '';if(localStorage.getItem('gn-wp-x')==='1')return '';
   const x=`<button class="g4ax" data-act="wp-x" aria-label="Not now">×</button>`,o=esc(nameOf(other(me)));
-  if(wpIOS()&&!wpStandalone())return `<div class="gn4al"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>First put Game Night on your Home Screen: in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open it from there.</small></div>${x}</div>`;
+  if(wpIOS()&&!wpStandalone())return `<div class="gn4al"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>First put Lavi Games on your Home Screen: in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open it from there.</small></div>${x}</div>`;
   if(!wpCan()||Notification.permission==='denied')return '';
   return `<div class="gn4al"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>Like a text: “${o} sent you Connect 4!”</small></div><button class="g4ao" data-act="wp-on">Turn on</button>${x}</div>`}catch(_){return ''}}
 function wpRow(){let st,b='';try{if(wpOn()){st='On for this phone';b='<button class="btn ghost" data-act="wp-test">Test</button>'}
-  else if(!wpCan())st=wpIOS()&&!wpStandalone()?'Open Game Night from your Home Screen to turn these on':'Not available in this browser';
+  else if(!wpCan())st=wpIOS()&&!wpStandalone()?'Open Lavi Games from your Home Screen to turn these on':'Not available in this browser';
   else if(Notification.permission==='denied')st='Blocked. Turn them on in your phone’s Settings';
   else{st='Off';b='<button class="btn" data-act="wp-on">Turn on</button>'}}catch(_){st='Off'}
   return `<div class="setrow"><div><b>Alerts</b><small>${esc(st)}</small></div>${b}</div>`}
@@ -15523,7 +15523,7 @@ function fkStatic(c,H,rnd){const G=fkG(H);
   for(let y=sT+1;y<sB-1;y+=1.35){for(let x=.6;x<100;x+=1.35){c.fillStyle=CR[Math.floor(rnd()*CR.length)];c.globalAlpha=.55+rnd()*.35;c.beginPath();c.arc(x+(rnd()-.5)*.4,y,.45,0,7);c.fill()}}c.globalAlpha=1;
   c.fillStyle='rgba(0,0,0,.25)';for(const y of [sT+(sB-sT)*.33,sT+(sB-sT)*.66])c.fillRect(0,y,100,.5);
   /* ad boards */
-  const aY=H*.33,aH=H*.03;const ADS=[['#FFD60A','#111','LAVI'],['#E63946','#fff','GAME NIGHT'],['#3A86FF','#fff','KICK!'],['#111','#FFD60A','LAVI']];
+  const aY=H*.33,aH=H*.03;const ADS=[['#FFD60A','#111','LAVI'],['#E63946','#fff','LAVI GAMES'],['#3A86FF','#fff','KICK!'],['#111','#FFD60A','LAVI']];
   {const INK='#2A2035',bw=12.5;
   const bunny=(cx,cy,r)=>{c.lineWidth=r*.16;c.strokeStyle=INK;for(const s of [-1,1]){c.save();c.translate(cx+s*r*.42,cy-r*1.05);c.rotate(s*.22);c.fillStyle='#fff';c.beginPath();c.ellipse(0,0,r*.3,r*.85,0,0,7);c.fill();c.stroke();c.fillStyle='#FFB3CF';c.beginPath();c.ellipse(0,r*.08,r*.13,r*.55,0,0,7);c.fill();c.restore()}
     c.fillStyle='#fff';c.beginPath();c.ellipse(cx,cy,r*1.02,r*.9,0,0,7);c.fill();c.stroke();c.fillStyle='#FFB3CF';for(const s of [-1,1]){c.beginPath();c.arc(cx+s*r*.6,cy+r*.25,r*.2,0,7);c.fill()}
@@ -19984,7 +19984,7 @@ function pitch(PPM){const key=PPM.toFixed(2)+(rsImg('crowd')?'c':'');if(PC&&PCk=
   c.fillStyle='#5B4636';c.fillRect(0,0,w,Y(-4.6));let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;const CI=rsImg('crowd');if(CI){const hh=Y(-4.6),ww=Math.round(CI.width*hh/CI.height);for(let x=0;x<w;x+=ww)c.drawImage(CI,x,0,ww,hh);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,w,hh)}else
   for(let y=2;y<Y(-5.2);y+=3)for(let x=(y%6?1:0);x<w;x+=3){const r=R();c.fillStyle=r<.16?'#E9E2D0':r<.3?'#C0392B':r<.42?'#2E5AAC':r<.52?'#F2C14E':r<.62?'#222':r<.7?'#E8A0B4':'#7A6250';c.fillRect(x,y,2,2)}
   c.fillStyle='#2A2F3A';c.fillRect(0,Y(-4.6),w,Y(-2.6)-Y(-4.6));
-  for(let x=0,i=0;x<w;x+=Math.round(16*PPM),i++){c.fillStyle=i%2?'#C81E3A':'#1E3A8A';c.fillRect(x,Y(-4.4),Math.round(16*PPM)-2,Y(-2.8)-Y(-4.4));c.font='6px PS2P';c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fff';c.fillText(i%3===0?'GAME NIGHT':i%3===1?'GOAL!':'PLAY TOGETHER',x+8*PPM,Math.round((Y(-4.4)+Y(-2.8))/2)+1)}
+  for(let x=0,i=0;x<w;x+=Math.round(16*PPM),i++){c.fillStyle=i%2?'#C81E3A':'#1E3A8A';c.fillRect(x,Y(-4.4),Math.round(16*PPM)-2,Y(-2.8)-Y(-4.4));c.font='6px PS2P';c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fff';c.fillText(i%3===0?'LAVI GAMES':i%3===1?'GOAL!':'PLAY TOGETHER',x+8*PPM,Math.round((Y(-4.4)+Y(-2.8))/2)+1)}
   c.fillStyle='#8A6A4A';c.fillRect(0,Y(WD+3),w,h-Y(WD+3));c.fillStyle='#2E8F1E';c.fillRect(0,Y(WD+2.2),w,Y(WD+3)-Y(WD+2.2));
   /* lines */
   c.strokeStyle='#F2F7EE';c.lineWidth=Math.max(1,Math.round(PPM*.14));const ln=(a,b,cc,d)=>{c.beginPath();c.moveTo(X(a),Y(b));c.lineTo(X(cc),Y(d));c.stroke()};
@@ -20460,7 +20460,7 @@ function fence(k){return mk(240,70,c=>{c.fillStyle='rgba(0,0,0,.18)';c.fillRect(
 function flowers(){return mk(200,60,c=>{c.fillStyle='#2F8F3A';c.beginPath();c.ellipse(100,48,96,14,0,0,7);c.fill();for(let i=0;i<22;i++){const x=12+i*8.4,y=38+(i%3)*4;c.fillStyle=['#FF4F7B','#FFD24A','#fff','#B07CFF'][i%4];c.beginPath();c.arc(x,y,4.5,0,7);c.fill();c.fillStyle='#FFD24A';c.beginPath();c.arc(x,y,1.6,0,7);c.fill()}})}
 const SPR={};let SPR_OK=0;
 function jenProps(){const J=window.GNSP;if(SPR.jen||!J||!J.props0.ok||!J.props1.ok||!J.props2.ok||!J.props3.ok)return;SPR.jen=1;SPR.tree1=SPR.tree2=SPR.tree3=J.props0.img;SPR.palm=J.props1.img;SPR.cone=J.props2.img;SPR.pipe=J.props3.img}
-function sprites(){if(SPR_OK)return jenProps();SPR_OK=1;Object.assign(SPR,{umb0:KX.umb(0),umb1:KX.umb(1),umb2:KX.umb(2),tree1:tree(11),tree2:tree(77),tree3:tree(313),palm:palm(),pipe:pipe(),cone:cone(),stand:stand(),chevR:chev(1),chevL:chev(-1),flw:flowers(),fenceA:fence(0),fenceB:fence(1),bb1:billboard('LAVI GRAND PRIX','Game Night Circuit'),bb2:billboard('GO GO GO!','Lavi Game Night')});jenProps()}
+function sprites(){if(SPR_OK)return jenProps();SPR_OK=1;Object.assign(SPR,{umb0:KX.umb(0),umb1:KX.umb(1),umb2:KX.umb(2),tree1:tree(11),tree2:tree(77),tree3:tree(313),palm:palm(),pipe:pipe(),cone:cone(),stand:stand(),chevR:chev(1),chevL:chev(-1),flw:flowers(),fenceA:fence(0),fenceB:fence(1),bb1:billboard('LAVI GRAND PRIX','Lavi Games Circuit'),bb2:billboard('GO GO GO!','Lavi Games')});jenProps()}
 /* ---------- kart from behind. unit: kart is 100 wide, origin on the road ---------- */
 /* GNGAMELOOKS: kart paint jobs */
 const KPAINT=new WeakMap();
@@ -23642,7 +23642,7 @@ function pplPeople(){/* one entry per room: who you play with there */const out=
     const gs=(act?games:S.games).filter(g=>G[g.type]&&!g.archived);let turns=0;withRoom(act?null:r.k,()=>{turns=gs.filter(g=>g.status!=='done'&&(mmv(g)||livev(g))).length});
     out.push({k:r.k,act,seat,o,name:(S.names&&S.names[o])||r.with||(window.GN_DEFN||{})[o],turns,games:gs})}return out}
 function roomSwitch(k,then){const r=PPL.rooms.find(x=>x.k===k);if(!r)return;try{sessionStorage.setItem('gn-active',k);if(r.seat)localStorage.setItem('gn2-me',r.seat);localStorage.setItem('gn-room',k);if(then)sessionStorage.setItem('gn-then',JSON.stringify(then))}catch(_){}
-  const sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Game Night</p></div>';document.body.appendChild(sp);setTimeout(()=>location.reload(),60)}
+  const sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p></div>';document.body.appendChild(sp);setTimeout(()=>location.reload(),60)}
 function pplThen(){let t=null;try{t=JSON.parse(sessionStorage.getItem('gn-then')||'null');sessionStorage.removeItem('gn-then')}catch(_){}if(!t)return;
   if(t.open){const go2=()=>{if(games.some(x=>x.id===t.open))go(t.open);else setTimeout(go2,250)};setTimeout(go2,200)}
   if(t.newk){setTimeout(async()=>{const k=t.newk;if(NOSHEET.has(k)&&G[k])await G[k].start();else openModal('new-'+k)},400)}
@@ -25986,8 +25986,8 @@ document.addEventListener('input',e=>{if(!e.target||e.target.id!=='inv-name')ret
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='inv-name'){e.preventDefault();const b=document.querySelector('[data-act="inv-share2"]');b&&b.click()}});
 async function invGet(){const v=((document.getElementById('inv-name')||{}).value||'').trim();if(!v){toast('Type their name first');const i=document.getElementById('inv-name');i&&i.focus();return {r:null}}
   const ready=!!INV.res;const r=ready?invEnsure(v):await invEnsure(v);return {r,ready}}
-async function invShare(){const {r,ready}=await invGet();if(!r)return;const text=`${nameOf(me)} invited you to Game Night. Tap to play, no sign-up:`;
-  if(navigator.share){try{await navigator.share({title:'Game Night',text,url:r.link});pplRender();return}catch(e){if(e&&e.name==='AbortError')return;if(!ready){toast('Invite ready. Tap Share invite again.');return}}}
+async function invShare(){const {r,ready}=await invGet();if(!r)return;const text=`${nameOf(me)} invited you to Lavi Games. Tap to play, no sign-up:`;
+  if(navigator.share){try{await navigator.share({title:'Lavi Games',text,url:r.link});pplRender();return}catch(e){if(e&&e.name==='AbortError')return;if(!ready){toast('Invite ready. Tap Share invite again.');return}}}
   await invCopy()}
 async function invCopy(){const {r}=await invGet();if(!r)return;try{await navigator.clipboard.writeText(r.link);toast('Link copied. Paste it in a text to '+r.name)}catch(_){ui.showLink=r.link;toast('Copy the link from the People tab');closeModal();setTab('people');render()}}
 
@@ -26012,7 +26012,7 @@ async function pplLinkFor(k){/* their personal link for a room; made on demand f
   return {link:appLink('p='+pk),name:theirName,pk,o}}
 async function pplResetLink(k){const db=await fbDb(k);const P=await docOnce(db,'meta/players')||{};const act=k===window.GN_ROOM,seat=act?me:PPL.sum[k]&&PPL.sum[k].seat,o=seat==='p1'?'p2':'p1';const old=P.invite&&P.invite[o];
   if(old){try{const od=await fbDb(old);await od.doc('meta/me').set({name:'',rooms:[],gone:1,at:now()})}catch(_){}}await db.doc('meta/players').update({invite:{[o]:null}});return pplLinkFor(k)}
-async function pplShare(link,name){const text=`${nameOf(me)} invited you to Game Night. Tap to play, no sign-up:`;try{if(navigator.share){await navigator.share({title:'Game Night',text,url:link});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+async function pplShare(link,name){const text=`${nameOf(me)} invited you to Lavi Games. Tap to play, no sign-up:`;try{if(navigator.share){await navigator.share({title:'Lavi Games',text,url:link});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
   try{await navigator.clipboard.writeText(link);toast('Link copied. Paste it in a text to '+name);return 'copied'}catch(_){ui.showLink=link;render();return 'show'}}
 /* 6-digit code to sign in on another phone */
 const codeDoc=c=>'signin-code-'+c+'-game-night';
@@ -26025,13 +26025,13 @@ function pplFaces(){if(!multi())return '';const P=pplPeople();if(!P.length)retur
   return `<div class="pfaces" role="group" aria-label="Who you're playing with">${many?`<button class="pface all${!f?' on':''}" data-act="pface" data-k=""><span class="pc">ALL</span><b>Everyone</b></button>`:''}${P.map(face).join('')}<button class="pface add" data-act="invite"><span class="pc">+</span><b>Invite</b></button></div>`}
 function pplOtherCards_unused(kind){/* hero / list items from rooms other than the open one (Everyone view) */if(!multi()||ui.roomF)return [];const out=[];for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;
   withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;const my=mmv(g)||livev(g);if((kind==='mine')===my)out.push({g,k:r.k,html:kind==='mine'?null:null,t:g.updatedAt||0})}})}return out}
-function viewPeople(){if(!multi())return `<div class="caught"><b>People</b><span>Open Game Night from your link to invite people.</span></div>`;
+function viewPeople(){if(!multi())return `<div class="caught"><b>People</b><span>Open Lavi Games from your link to invite people.</span></div>`;
   const P=pplPeople();let h=`<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>That's you on this phone</small></div><button class="btn ghost" data-act="chars">Character</button></div>`;
   h+=`<button class="pinv" data-act="invite"><span>+</span><div><b>Invite someone</b><small>Mom, your brother, a friend. They tap a link and play. No sign-up.</small></div></button>`;
   h+=`<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(p=>{const rec={w:0,l:0,t:0};p.games.forEach(g=>{if(g.status==='done'){if(g.winner===p.seat)rec.w++;else if(g.winner===p.o)rec.l++;else if(g.winner==='tie')rec.t++}});
     return `<div class="prow"><span class="pc">${withRoom(p.act?null:p.k,()=>ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>${p.games.filter(g=>g.status!=='done').length} going · you ${rec.w}–${rec.l}${rec.t?` · ${rec.t} tie${rec.t>1?'s':''}`:''}</small></div><button class="btn ghost sm" data-act="plink" data-k="${p.k}">Send link</button></div>`}).join('')}</div><p class="pfine">Lost phone or sent a link to the wrong person? ${P.map(p=>`<button class="link" data-act="preset" data-k="${p.k}">New link for ${esc(p.name)}</button>`).join(' ')}</p>`;
   if(ui.showLink)h+=`<div class="pshow"><small>Copy this link and text it:</small><input id="pshowl" readonly value="${esc(ui.showLink)}" onclick="this.select()"></div>`;
-  h+=`<h2 class="hs">Your phones</h2><div class="pcode">${ui.code&&ui.code.exp>now()?`<b class="cdig">${ui.code.c.slice(0,3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Game Night and tap “I have a code”. Works for 15 minutes.</small>`:`<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Game Night as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;/* GN_OPENPLAY2 */
+  h+=`<h2 class="hs">Your phones</h2><div class="pcode">${ui.code&&ui.code.exp>now()?`<b class="cdig">${ui.code.c.slice(0,3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>`:`<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;/* GN_OPENPLAY2 */
   if(isAdmin())h+=`<button class="pinv tst" data-act="testers"><span>📊</span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
   return h}
 function isAdmin(){/* Jen: pink seat in the very first room */const root=PPL.rooms[0];return multi()&&root&&root.seat==='p1'&&(!PPL.reg||PPL.reg==='reg-'+root.k)}
@@ -26047,7 +26047,7 @@ function viewTesters(){const T=ui.tst;let h=`<div class="hrow"><button class="li
 /* first open from an invite: the welcome tour */
 function tourHtml(){const T=ui.tour;if(!T)return '';const by=T.by||'Your friend',st=T.step||0,inv=PPL.rooms.find(r=>r.k===window.GN_ROOM),o=other(me);
   const dots=`<div class="tdots">${[0,1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div>`;let b='';
-  if(st===0)b=`<div class="tbub">Hi ${nm(me)}! Want to play?</div><div class="tch">${CH.full(o,'cheer')}</div><h2>${esc(by)} invited you to Game Night</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
+  if(st===0)b=`<div class="tbub">Hi ${nm(me)}! Want to play?</div><div class="tch">${CH.full(o,'cheer')}</div><h2>${esc(by)} invited you to Lavi Games</h2><p>Turn-by-turn games you play whenever you have a minute.</p>${dots}<button class="btn" data-act="tour-next">Let's go</button>`;
   else if(st===1)b=`<h2>Make your character</h2><p>It plays in every game. You can change it any time.</p><div class="tch">${CH.full(me,'happy')}</div>${dots}<button class="btn" data-act="tour-chars">Make my character</button><button class="link" data-act="tour-next">Skip for now</button>`;
   else if(st===2)b=`<h2>How it works</h2><div class="tsteps"><div><b>1</b>Take your turn whenever you want.</div><div><b>2</b>It shows up on ${esc(by)}'s phone. They play back.</div><div><b>3</b>Wins add up on your scoreboard together.</div></div>${navigator.standalone?'':`<div class="tsteps hs2"><div><b>⇧</b><span>Put it on your Home Screen: tap Share at the bottom of Safari, then <strong>Add to Home Screen</strong>. It opens like an app and remembers you.</span></div></div>`}${dots}<button class="btn" data-act="tour-next">Next</button>`;
   else b=`<h2>Pick your first game</h2><p>${esc(by)} gets it on their phone right away.</p><div class="tgames">${['ttt','c4','wordle'].filter(k=>G[k]).map(k=>`<button class="t3" data-act="tour-game" data-k="${k}">${ICON[k]||''}<b>${titleOf(k)}</b></button>`).join('')}</div>${dots}<button class="link" data-act="tour-done">I'll look around first</button>`;
@@ -26134,11 +26134,11 @@ function gnFirst(again){return `<section class="gnfirst"><div class="hsay"><b>${
 const gnWelKey=()=>'gn-welcomed-'+(me||'');
 function gnNeedWelcome(){try{if(!me||practice)return false;if(!window.__gnCharsLoaded)return false;if(window.chars&&window.chars[me])return false;return localStorage.getItem(gnWelKey())!=='1'}catch(_){return false}}
 function gnWelcome(){const st=[[GNI.play,'Pick a game','Over 50 board, card, sports and word games.'],[GNI.clock,'Play at your pace','Take your turn now or later. We let you know when it is your move.'],[GNI.star,'Rematch anytime','Every game keeps score, so there is always a next round.']];
-  return `<section class="gnwel"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Game Night</h1><p class="ws">Two-player games for you and anyone you invite, right on your phone.</p>
+  return `<section class="gnwel"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Two-player games for you and anyone you invite, right on your phone.</p>
   <ul>${st.map(([i,a,b])=>`<li><span class="si">${i}</span><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul>
   <div class="wb"><button class="gncta" data-act="chars" data-gnw="1">Make my player</button><small>Pick your color, look and name. Takes a minute.</small><button class="wskip" data-gnwskip="1">Not now</button></div></section>`}
 function gnSaved(){try{localStorage.setItem(gnWelKey(),'1')}catch(_){}const o=document.createElement('div');o.className='gnsaved';o.setAttribute('role','status');
-  o.innerHTML=`<div class="sc">${CH.full(me,'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Game Night…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
+  o.innerHTML=`<div class="sc">${CH.full(me,'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
   document.body.appendChild(o);try{GN_SND&&GN_SND.play&&GN_SND.play('win')}catch(_){}
   setTimeout(()=>{route={screen:'home',id:null};homeTab='play';render();scrollTo(0,0);o.classList.add('out');setTimeout(()=>o.remove(),200)},1700)}
 /* avatar menu in the header */
@@ -26165,7 +26165,7 @@ function gnHelloHtml(){window.__gnHelloOn=0;if(me||practice)return '';
  const on=esc(String(nameOf(o)||'')),oi=(on[0]||'?').toUpperCase(),v=esc(GNH.name||'');
  const sw=GCOLS.map((c,i)=>{const t=i===taken,sel=i===GNH.col;return `<button type="button" class="gnhsw${sel?' on':''}${t?' tk':''}" style="--c:${c}" data-gnhc="${i}" aria-label="${GCOLN[i]}${t?', taken by '+on:''}" aria-pressed="${sel}"${t?' disabled':''}>${t?`<i>${oi}</i>`:''}</button>`}).join('');
  window.__gnHelloOn=1;
- return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Game Night</h1><p class="ws">Two-player games for you and anyone you invite.</p>
+ return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Two-player games for you and anyone you invite.</p>
  <label class="gnhl" for="gnhn">Your name</label><input id="gnhn" class="gnhin" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Type your name" value="${v}">
  <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GCOLN[GNH.col]} shows on your pieces and scores in every game.${taken>=0?` ${GCOLN[taken]} is taken by ${on}.`:''}</p>
  <button type="button" class="gncta gnhgo" data-gnhgo="1"${(GNH.name||'').trim()?'':' disabled'}>Next: make your character</button></div>`}
@@ -26287,7 +26287,7 @@ function renderModal(){
   else if(ui.modal==='who'&&!me&&(h=gnHelloHtml()));else if(ui.modal==='who')h=`<h2>Who’s playing on this phone?</h2><div class="who"><button class="p1" data-act="who" data-p="p1">${nm('p1')}</button><button class="p2" data-act="who" data-p="p2">${nm('p2')}</button></div><button class="link" data-act="names" style="align-self:flex-start">Change names</button>`;
   else if(ui.modal==='names'&&me&&!practice)h=`<h2>Your name</h2><label class="f"><span>Everyone you play sees this name</span><input type="text" id="nme" value="${esc(nm(me))}" maxlength="16" autocomplete="off"></label><div class="row"><button class="btn" data-act="myname-save">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
   else if(ui.modal==='names')h=`<h2>Player names</h2><label class="f"><span>Player 1 (${gnColN('p1')})</span><input type="text" id="n1" value="${nm('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${gnColN('p2')})</span><input type="text" id="n2" value="${nm('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me?'close':'back-who'}">Cancel</button></div>`;
-  else if(ui.modal==='invite')h=invHtml()||(ui.invRes?`<h2>Send ${esc(ui.invRes.name)} the link</h2><div class="invcard"><span class="biglogo sm"><i></i><i></i><i></i><i></i></span><div><b>${nm(me)} invited you to Game Night</b><small>Tap to play. No sign-up.</small></div></div><p class="mnote">The link is only for ${esc(ui.invRes.name)}. It opens straight in as them, and they can add it to their Home Screen.</p><div class="row"><button class="btn" data-act="inv-share">Send the link</button><button class="btn ghost" data-act="close">Later</button></div>`
+  else if(ui.modal==='invite')h=invHtml()||(ui.invRes?`<h2>Send ${esc(ui.invRes.name)} the link</h2><div class="invcard"><span class="biglogo sm"><i></i><i></i><i></i><i></i></span><div><b>${nm(me)} invited you to Lavi Games</b><small>Tap to play. No sign-up.</small></div></div><p class="mnote">The link is only for ${esc(ui.invRes.name)}. It opens straight in as them, and they can add it to their Home Screen.</p><div class="row"><button class="btn" data-act="inv-share">Send the link</button><button class="btn ghost" data-act="close">Later</button></div>`
     :`<h2>Invite someone</h2><p class="mnote">You get your own games with them. Your games with ${multi()&&PPL.rooms[0]?esc(withRoom(PPL.rooms[0].k===window.GN_ROOM?null:PPL.rooms[0].k,()=>nameOf(other(me)))):'others'} stay private.</p><label class="f"><span>Their name</span><input type="text" id="inv-name" maxlength="16" placeholder="Mom" autocomplete="off"></label><div class="row"><button class="btn" data-act="inv-go">Make their link</button><button class="btn ghost" data-act="close">Cancel</button></div>`);
   else if(ui.modal==='with')h=`<h2>Play ${(titleOf(ui.pendingNew||''))} with?</h2><div class="withl">${pplPeople().map(p=>`<button class="prow wp" data-act="with-pick" data-k="${p.k}"><span class="pc">${withRoom(p.act?null:p.k,()=>ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b></div><i>›</i></button>`).join('')}</div><button class="link" data-act="close">Cancel</button>`;
   else if(ui.modal.startsWith('new-')&&G[ui.modal.slice(4)])h=G[ui.modal.slice(4)].modal();
@@ -26349,7 +26349,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='167';
+const GN_VER='168';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -26402,7 +26402,7 @@ function netBar(){let b=document.getElementById('netbar');const msg=NET.off?'Off
 /* --- splash: logo + both characters while it connects --- */
 function splashOff(){const s=document.getElementById('splash');if(!s||s.classList.contains('out'))return;s.classList.add('out');setTimeout(()=>s.remove(),450)}
 function splashOn(){let s=document.getElementById('splash');if(s&&s.querySelector('.splchars'))return;if(!s){s=document.createElement('div');s.id='splash';document.body.appendChild(s)}
-  s.innerHTML=`<div class="splin"><div class="splchars"><span>${CH.full('p1','cheer')}</span><span>${CH.full('p2','cheer')}</span></div><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Game Night</p><small>for ${esc(nameOf('p1'))} &amp; ${esc(nameOf('p2'))}</small></div>`;
+  s.innerHTML=`<div class="splin"><div class="splchars"><span>${CH.full('p1','cheer')}</span><span>${CH.full('p2','cheer')}</span></div><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p><small>for ${esc(nameOf('p1'))} &amp; ${esc(nameOf('p2'))}</small></div>`;
   setTimeout(splashOff,4000)}
 /* --- slide between screens, swipe from the left edge to go back --- */
 
@@ -26435,7 +26435,7 @@ function viewSettings(){const F=homePrefs(),dk=(()=>{try{return localStorage.get
   <h3 class="sethd">Sound and look</h3><div class="setcard">${row('Sound','Clicks, turn chime, win and lose tunes',seg('set-snd',GN_SND.muted?'off':'on',[['on','On'],['off','Off']]))}${row('Vibration','Taps on big moments (sinks, strikes, wins)',seg('set-buzz',window.GN_BUZZ?'on':'off',[['on','On'],['off','Off']]))}${row('Appearance','Auto follows your phone',seg('set-dark',dk,[['auto','Auto'],['off','Light'],['on','Dark']]))}${row('Holiday looks','Decorations on holidays',seg('set-hol',hl,[['auto','On'],['off','Off']]))}${row('Color-blind colors','Word Duel uses orange and blue instead of green and yellow',seg('set-hc',document.documentElement.classList.contains('hc')?'on':'off',[['off','Off'],['on','On']]))}${row('Fast moves','Pawns hop faster in Sorry!, Candy Land and Chutes',seg('set-fast',gnSpeed()>1?'on':'off',[['off','Normal'],['on','Fast']]))}</div>
   <h3 class="sethd">Games list</h3><div class="setcard">${row('Favorites',F.fav.length?F.fav.filter(k=>G[k]).map(k=>titleOf(k)).join(', '):'None yet','<button class="btn ghost" data-act="set-editlist">Edit list</button>')}${F.hide.length?F.hide.filter(k=>G[k]).map(k=>row(titleOf(k),'Hidden',`<button class="btn ghost" data-act="hide" data-k="${k}">Show</button>`)).join(''):row('Hidden games','None','')}</div>
   <h3 class="sethd">Notifications</h3><div class="setcard">${row('Lock-screen alerts','Coming soon',`<span class="setpill">Soon</span>`)}</div>
-  <h3 class="sethd">About</h3><div class="setcard">${row('Game Night','Version '+GN_VER+' · '+(window.GN_FB?'online copy':'Claude copy')+' · '+(shared?'synced':'this phone only'),'')}${row('3D Lavi','Cat model by JonasDichelle (Blend Swap 18519), CC-BY','')}${row('Practice solo','Play both sides, nothing is sent',`<button class="btn ghost" data-act="${practice?'practice-off':'practice-on'}">${practice?'Stop':'Start'}</button>`)}</div></div>`}
+  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games','Version '+GN_VER+' · '+(window.GN_FB?'online copy':'Claude copy')+' · '+(shared?'synced':'this phone only'),'')}${row('3D Lavi','Cat model by JonasDichelle (Blend Swap 18519), CC-BY','')}${row('Practice solo','Play both sides, nothing is sent',`<button class="btn ghost" data-act="${practice?'practice-off':'practice-on'}">${practice?'Stop':'Start'}</button>`)}</div></div>`}
 
 /* hosted copy only: the app saves itself on the phone so it opens instantly; a new version shows a small reload bar */
 if(window.GN_FB&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='gn-updated'&&!document.getElementById('updbar')){const b=document.createElement('div');b.id='updbar';b.innerHTML='<span>New version ready</span><button type="button">Reload</button>';b.querySelector('button').onclick=()=>{try{store.flushAll()}catch(_){}location.reload()};document.body.appendChild(b)}})}
@@ -26562,10 +26562,10 @@ document.addEventListener('click',async e=>{
     case 'set-back':route={screen:'home',id:null};ui.navDir=-1;render();scrollTo(0,0);return;
     case 'wp-on':await wpTurnOn();return;
     case 'wp-x':try{localStorage.setItem('gn-wp-x','1')}catch(_){}render();return;
-    case 'wp-test':{const ok=await wpSend(me,'Game Night','Alerts work! 🎲','gn-test');toast(ok?'Test sent. Check your lock screen.':'Couldn’t send it. Is the PC on?');return}
+    case 'wp-test':{const ok=await wpSend(me,'Lavi Games','Alerts work! 🎲','gn-test');toast(ok?'Test sent. Check your lock screen.':'Couldn’t send it. Is the PC on?');return}
     case 'push-setup':await pushSetup();return;
     case 'push-copy':{const c=pushMyTopic();try{await navigator.clipboard.writeText(c);toast('Code copied')}catch(_){toast(c)}return}
-    case 'push-test':{const ok=await pushSend(me,'Game Night','Notifications work! 🎲',true);toast(ok?'Test sent. Check your lock screen.':'Could not reach ntfy. Check your connection.');return}
+    case 'push-test':{const ok=await pushSend(me,'Lavi Games','Notifications work! 🎲',true);toast(ok?'Test sent. Check your lock screen.':'Could not reach ntfy. Check your connection.');return}
     case 'set-hc':{const on=t.dataset.v==='on';try{localStorage.setItem('gn-hc',on?'1':'0')}catch(_){}document.documentElement.classList.toggle('hc',on);render();return}
     case 'set-fast':try{localStorage.setItem('gn-fast',t.dataset.v==='on'?'1':'0')}catch(_){}render();return;
     case 'set-buzz':gnBuzz(t.dataset.v==='on');if(t.dataset.v==='on')try{navigator.vibrate(30)}catch(_){}render();return;
@@ -26582,7 +26582,7 @@ document.addEventListener('click',async e=>{
     case 'tab':setTab(t.dataset.t);ui.q='';ui.homeEdit=false;ui.tstOn=0;render();scrollTo(0,0);return;
     case 'pface':{const k=t.dataset.k||null;if(!k||k===window.GN_ROOM){ui.roomF=k;try{sessionStorage.setItem('gn-roomf',k||'')}catch(_){}render();return}try{sessionStorage.setItem('gn-roomf',k)}catch(_){}roomSwitch(k,{tab:'play'});return}
     case 'invite':invReset();ui.invRes=null;openModal('invite');setTimeout(()=>{const i=document.getElementById('inv-name');i&&i.focus()},80);return;
-    case 'pmylink':{try{const pk=await pplMine();const link=appLink('p='+pk);const text='My Game Night sign-in. Opens Game Night as me. Do not share.';if(navigator.share){try{await navigator.share({title:'My Game Night sign-in',text,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);toast('Link copied. Paste it in Notes to keep it.')}catch(_){ui.showLink=link;render()}}catch(_){toast('Couldn’t make the link. Try again.')}return}case 'inv-share2':await invShare();return;case 'inv-copy':await invCopy();return;case 'inv-go':{const nmv=(document.getElementById('inv-name')||{}).value;t.disabled=true;const r=await pplInvite(nmv);t.disabled=false;if(r){ui.invRes=r;renderModal()}return}
+    case 'pmylink':{try{const pk=await pplMine();const link=appLink('p='+pk);const text='My Lavi Games sign-in. Opens Lavi Games as me. Do not share.';if(navigator.share){try{await navigator.share({title:'My Lavi Games sign-in',text,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(link);toast('Link copied. Paste it in Notes to keep it.')}catch(_){ui.showLink=link;render()}}catch(_){toast('Couldn’t make the link. Try again.')}return}case 'inv-share2':await invShare();return;case 'inv-copy':await invCopy();return;case 'inv-go':{const nmv=(document.getElementById('inv-name')||{}).value;t.disabled=true;const r=await pplInvite(nmv);t.disabled=false;if(r){ui.invRes=r;renderModal()}return}
     case 'inv-share':if(ui.invRes){const r=await pplShare(ui.invRes.link,ui.invRes.name);if(r!=='cancel'){closeModal();setTab('people');render()}}return;
     case 'plink':{const r=await pplLinkFor(t.dataset.k);if(r)await pplShare(r.link,r.name);return}
     case 'preset':{const r=await pplResetLink(t.dataset.k);if(r){toast('New link made. The old one no longer works.');await pplShare(r.link,r.name)}return}
