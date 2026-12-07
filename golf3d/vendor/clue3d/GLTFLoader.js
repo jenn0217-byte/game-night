@@ -66,6 +66,7 @@ import {
 	InstancedBufferAttribute
 } from '../three.module.min.js';
 import { toTrianglesDrawMode } from './BufferGeometryUtils.js';
+import { MeshoptDecoder } from './meshopt_decoder.module.js'; // g3dfast-p1 models are meshopt-compressed
 
 class GLTFLoader extends Loader {
 
@@ -75,7 +76,7 @@ class GLTFLoader extends Loader {
 
 		this.dracoLoader = null;
 		this.ktx2Loader = null;
-		this.meshoptDecoder = null;
+		this.meshoptDecoder = MeshoptDecoder; // g3dfast-p1
 
 		this.pluginCallbacks = [];
 
@@ -306,6 +307,7 @@ class GLTFLoader extends Loader {
 	}
 
 	parse( data, path, onLoad, onError ) {
+		{ const _ol = onLoad; onLoad = function ( g ) { try { g.scene.traverse( function ( o ) { const G = o.geometry; if ( ! G || ! G.attributes ) return; for ( const k in G.attributes ) { const A = G.attributes[ k ]; if ( ! A.isInterleavedBufferAttribute && ! A.normalized && A.array instanceof Float32Array ) continue; const n = A.count, s = A.itemSize, f = new Float32Array( n * s ); for ( let i = 0; i < n; i ++ ) for ( let c = 0; c < s; c ++ ) f[ i * s + c ] = c === 0 ? A.getX( i ) : c === 1 ? A.getY( i ) : c === 2 ? A.getZ( i ) : A.getW( i ); G.setAttribute( k, new BufferAttribute( f, s ) ); } } ); } catch ( e ) { console.warn( 'g3dfast plain', e ); } _ol( g ); }; } // g3dfast-p1 plain float attributes so golf code can edit them
 
 		let json;
 		const extensions = {};

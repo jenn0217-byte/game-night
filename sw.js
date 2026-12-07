@@ -1,5 +1,9 @@
-/* Game Night service worker v3 (webpush-p1, Dec 4): v2 (page from the network first, so a new version shows on the next open;
-   the phone's copy is only used when the network is slow (3 s) or offline) + lock-screen alerts. */
+/* Game Night service worker v4 (fastopen-p1, Dec 7): the app opens at once from the phone's saved copy, and the newest
+   copy is fetched in the background (a quick "has it changed?" check, so an unchanged app is not downloaded again).
+   The page's own update check then switches to the new version by itself on the home screen, or shows "New version ready".
+   Files with ?v= in the address never change, so they come straight from the saved copy; other files (small) are checked
+   with the server first so all of a game's files stay the same version, with the saved copy used when offline or slow (2.5 s).
+   Keeps v3's lock-screen alerts (webpush-p1). */
 const C='gn-v2';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./icon-180.png','./icon-192.png','./icon-512.png','./manifest.webmanifest']).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();const had=ks.includes('gn-v1');
@@ -7,10 +11,14 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await cache
   if(had){const cl=await self.clients.matchAll({type:'window'});cl.forEach(c=>{try{c.postMessage('gn-updated')}catch(_){}})}})())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const isPage=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
-  if(isPage){e.respondWith(caches.open(C).then(c=>{const net=fetch(r,{cache:'no-store'}).then(res=>{if(res&&res.ok)c.put('./',res.clone());return res});
-      const slow=new Promise(ok=>setTimeout(ok,3000)).then(()=>c.match('./'));
-      return Promise.race([net.catch(()=>c.match('./')),slow.then(h=>h||net)]).then(x=>x||net)}));return}
-  e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r);const net=fetch(r).then(res=>{if(res&&res.ok)c.put(r,res.clone());return res}).catch(()=>hit);return hit||net}))});
+  if(isPage){const net=caches.open(C).then(c=>fetch(r.url,{cache:'no-cache'}).then(res=>{if(res&&res.ok)return c.put('./',res.clone()).then(()=>res);return res}));
+    e.waitUntil(net.catch(()=>{}));
+    e.respondWith(caches.open(C).then(c=>c.match('./')).then(h=>h||net.catch(()=>caches.match('./'))));return}
+  const fixed=u.searchParams.has('v');
+  e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r);if(hit&&fixed)return hit;
+    const net=fetch(r,fixed?{}:{cache:'no-cache'}).then(res=>{if(res&&res.ok)return c.put(r,res.clone()).then(()=>res);return res||hit});
+    if(!hit)return net;e.waitUntil(net.catch(()=>{}));
+    return Promise.race([net.catch(()=>hit),new Promise(ok=>setTimeout(()=>ok(hit),2500))])}))});
 /* webpush-p1: show the alert, set the number on the app icon, open the app when tapped */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
   e.waitUntil((async()=>{const o={body:d.body||'',icon:'./icon-192.png',badge:'./icon-192.png',data:{url:d.url||'./'}};if(d.tag)o.tag=d.tag;
