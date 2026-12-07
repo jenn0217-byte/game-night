@@ -67,7 +67,7 @@
   const GA = { ok: false, ld: null, glb: {}, mats: {}, hull: new WeakMap(), anim: [] };
   GA.load = T => GA.ld || (GA.ld = Promise.all([import('./vendor/clue3d/GLTFLoader.js'), import('./vendor/clue3d/BufferGeometryUtils.js')]).then(([GL, BU]) => {
     GA.T = T; GA.BU = BU; const ld = new GL.GLTFLoader();
-    return Promise.all(['windmill', 'pondprops', 'park'].map(k => ld.loadAsync('./art/golf/' + k + '.glb?v=5').then(g => { GA.glb[k] = g.scene })));
+    return Promise.all(['windmill', 'pondprops', 'park'].map(k => ld.loadAsync('./art/golf/' + k + '.glb?v=5f').then(g => { GA.glb[k] = g.scene })));
   }).then(() => { GA.ok = true }).catch(e => { console.warn('golfart', e); GA.ok = false }));
   GA.grad = () => { const T = GA.T; if (GA._g) return GA._g; const d = new Uint8Array([150, 146, 205, 255, 232, 230, 244, 255, 255, 255, 255, 255]); const t = new T.DataTexture(d, 3, 1, T.RGBAFormat); t.minFilter = t.magFilter = T.NearestFilter; t.needsUpdate = true; return GA._g = t };
   // unlit soft-cel shader like the Blender renders: half-lambert -> lavender shadow / light mid / white top, plus a gloss dot (view space)
@@ -181,7 +181,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
   GA.X = { course: null, sc: {}, flakes: null };
   GA.ld2 = null;
   GA.load2 = T => GA.ld2 || (GA.ld2 = GA.load(T).then(() => import('./vendor/clue3d/GLTFLoader.js')).then(GL => {
-    const ld = new GL.GLTFLoader(); return Promise.all(['xmill', 'xprops', 'falls', 'resort'].map(k => ld.loadAsync('./art/golf/' + k + '.glb?v=7').then(g => { GA.glb[k] = g.scene })));
+    const ld = new GL.GLTFLoader(); return Promise.all(['xmill', 'xprops', 'falls', 'resort'].map(k => ld.loadAsync('./art/golf/' + k + '.glb?v=7f').then(g => { GA.glb[k] = g.scene })));
   }).then(() => { GA.xok = true }).catch(e => { console.warn('golfxmas', e); GA.xok = false }));
   GA.xm = h => GA.xok && h && h.course === 'xmas';
   GA.pal = (h, map) => (map ? !!h && h.course === 'xmas' : GA.xm(h)) ? { rail: '#D9343F', cap: '#FFF8F1', sand: ['#FFFFFF', '190,215,245', '255,255,255'], map: { bg: '#e9f1fb', sand: '#ffffff', water: '#9fd8f5', rail: '#d9343f', bump: '#ffffff', house: 'rgba(194,122,62,.9)' } }
@@ -993,7 +993,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
   };
   GA.thk = h => (h && GA.TH[h.course] && GA.xok && GA.glb[h.course] ? h.course : null);
   { const pal0 = GA.pal; GA.pal = (h, map) => { const k = h && GA.TH[h.course] && (map || GA.thk(h)) ? h.course : null; if (!k) return pal0(h, map); const P = GA.TH[k]; return { rail: P.rail, cap: P.cap, sand: P.sand, felt: P.felt, map: P.map } } }
-  { const ld0 = GA.load2; GA.load2 = T => GA.ld3 || (GA.ld3 = ld0(T).then(() => import('./vendor/clue3d/GLTFLoader.js')).then(GL => { const ld = new GL.GLTFLoader(); return Promise.all(TK.map(k => ld.loadAsync('./art/golf/' + k + '.glb?v=5').then(g => { GA.glb[k] = g.scene }).catch(e => console.warn('golf kit', k, e)))) })) }
+  { const ld0 = GA.load2; GA.kitP = {}; /* g3dfast-p1: a themed kit loads only when its course is picked */ GA.kit = k => GA.kitP[k] || (GA.kitP[k] = import('./vendor/clue3d/GLTFLoader.js').then(GL => Promise.all([new GL.GLTFLoader().loadAsync('./art/golf/' + k + '.glb?v=5f').then(g => { GA.glb[k] = g.scene }).catch(e => console.warn('golf kit', k, e)), k === 'pirate' && GA.pwLoad ? GA.pwLoad() : 0]))); GA.kitNeed = k => (TK.includes(k) && !GA.kitP[k]) ? GA.kit(k) : null; GA.load2 = T => GA.ld3 || (GA.ld3 = ld0(T)) }
   // layouts of the 9 holes of each new course (same row layout as the park), the park layout put back as the current one
   for (const k of TK) if (GA.HD[k]) GA.LAYS[k] = GA.mkLay(k);
   GA.setLay('park');
@@ -2210,7 +2210,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
      green carpet. Holes, physics and the ball are untouched. Nothing here changes any other course. */
   {
     const PK = 'pirate';
-    { const l0 = GA.load2; GA.load2 = T => GA.ld4 || (GA.ld4 = l0(T).then(() => import('./vendor/clue3d/GLTFLoader.js')).then(GL => new GL.GLTFLoader().loadAsync('./art/golf/pirate_world.glb?v=2')).then(g => { GA.glb.pworld = g.scene; const w = GA._pw3wait; if (w && !w._pw3) { w._pw3 = 1; try { pw3(w) } catch (e) { console.warn('pirate world', e) } } }).catch(e => console.warn('pirate world', e))) }
+    { GA.pwLoad = () => GA.pwP || (GA.pwP = import('./vendor/clue3d/GLTFLoader.js').then(GL => new GL.GLTFLoader().loadAsync('./art/golf/pirate_world.glb?v=2f')).then(g => { GA.glb.pworld = g.scene; const w = GA._pw3wait; if (w && !w._pw3) { w._pw3 = 1; try { pw3(w) } catch (e) { console.warn('pirate world', e) } } }).catch(e => console.warn('pirate world', e))) }
     // green carpet for the sand greens (deck greens stay wood)
     GA.carpetDraw = (x, w, hh) => { x.fillStyle = '#3E9F48'; x.fillRect(0, 0, w, hh);
       for (let i = 0; i < 9000; i++) { const v = Math.random(); x.fillStyle = v < .5 ? 'rgba(30,110,45,.35)' : v < .85 ? 'rgba(110,190,95,.30)' : 'rgba(20,80,35,.35)'; x.fillRect(Math.random() * w, Math.random() * hh, 1.6, 1.6) }
@@ -2435,6 +2435,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
   function sync(S) {
     const p = S.pub, cur = p.P[p.cur], ph = p.phase, T = W.T;
     if (p.srv) W.off = p.srv - Date.now();
+    { const ck = ph === 'setup' ? p.course : p.hole && p.hole.course, kp = GA.kitNeed && GA.kitNeed(ck); if (kp) kp.then(() => { if (!W || W.T !== T || !GA.ok) return; if (W.h && W.h.course === ck) buildHole(W.h); else if (!W.h) GA.scene(W.scene, { course: ck }) }) } // g3dfast-p1
     if (GA.ok && ph === 'setup') GA.scene(W.scene, { course: p.course });
     const hk = p.hi + ':' + p.hole.ix; if (ph !== 'setup' && W.hk !== hk) { W.hk = hk; buildHole(p.hole); W.holeT = performance.now(); if (W.center) { const [cx, cy, span] = W.center; camTo(new T.Vector3(cx, span * .8 + 1.5, -cy + span * .9), new T.Vector3(cx, 0, -cy), true) } }
     if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k;
