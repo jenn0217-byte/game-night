@@ -1,0 +1,35 @@
+/* Lavi Games: shared look. Black and white with pops of colour, same family as the phone app. */
+:root{--ink:#111114;--paper:#fff;--cream:#F6F3EE;--line:#E6E2DA;--mute:#8A8790;
+  --pink:#FF4F7B;--yellow:#FFC83D;--green:#2FCB7E;--blue:#3E8EF7;--purple:#9B6BFF;--orange:#FF8A1F;--red:#F2433A;
+  --p1:#3E8EF7;--p2:#FF5FA8;--r:18px;
+  --font:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.av{display:inline-block;border-radius:50%;background:#fff;overflow:hidden;flex:none}
+.av svg{width:100%;height:100%;display:block}
+.p1c{color:var(--p1)}.p2c{color:var(--p2)}
+/* multi-p1 guest seats p3..p8 (colour set from the server; these are the fallbacks) */
+:root{--p3:#22A653;--p4:#F5821F;--p5:#8E44C9;--p6:#16B2C6;--p7:#F7C51E;--p8:#E5322B}
+.p1{--pc:var(--p1)}.p2{--pc:var(--p2)}.p3{--pc:var(--p3)}.p4{--pc:var(--p4)}.p5{--pc:var(--p5)}.p6{--pc:var(--p6)}.p7{--pc:var(--p7)}.p8{--pc:var(--p8)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:999}
+.lavi{overflow:visible}
+.lavi .lv-tail{transform-origin:150px 196px;animation:lvTail 2.6s ease-in-out infinite}
+@keyframes lvTail{50%{transform:rotate(-7deg)}}
+.lavi .lv-eyes{transform-origin:100px 92px;animation:lvBlink 5s infinite}
+@keyframes lvBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.lavi.lv-talk .lv-mouth,.lavi.talking .lv-mouth{transform-origin:100px 116px;animation:lvTalk .22s infinite alternate}
+@keyframes lvTalk{to{transform:scaleY(.35)}}
+.lavi.lv-cheer{animation:lvHop .5s ease-in-out infinite alternate}
+@keyframes lvHop{to{transform:translateY(-6%)}}
+.lavi.lv-nap .lv-z text{animation:lvZ 2.4s ease-in-out infinite}.lavi.lv-nap .lv-z text+text{animation-delay:.6s}
+@keyframes lvZ{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.lavi.lv-judge .lv-head{animation:lvTilt 3s ease-in-out infinite}
+@keyframes lvTilt{50%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Lavi sprite (Jen's sheet) */
+img.lavi{width:100%;height:auto;max-width:100%;display:block;-webkit-user-drag:none;user-select:none}
+img.lavi.lv-idle,img.lavi.lv-smug,img.lavi.lv-judge{animation:lvpBreathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+img.lavi.lv-talk,img.lavi.talking{animation:lvpTalk .32s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes lvpBreathe{50%{transform:scale(1.02,1.035)}}@keyframes lvpTalk{to{transform:translateY(-3%) scale(1.02)}}

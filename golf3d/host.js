@@ -1,0 +1,145 @@
+/* g3d-p1 3D Mini Golf on one phone: the TV mini golf (same courses, rules and 3D look) runs right here, no TV needed.
+   The TV game's own rules module (GOLF_SRV, wrapped from server/games/tvgolf.js) runs in the page; the TV view draws the
+   course; touch controls on the same screen take the place of the phone remote. Solo, vs bots, or pass-and-play.
+   URL: index.html?me=p1&name=Jen&bots=1&pass=Mom,Ann&course=pirate&n=6  (all optional)
+   When the round ends it posts {g3d:'over', ...} to the phone app (parent window) and to window.opener. */
+(function () {
+  'use strict';
+  const Q = new URLSearchParams(window.G3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
+  const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
+  const PASS = (Q.get('pass') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3), BOTN = ['Ann', 'Sue', 'Max'];
+  let NB = Math.max(0, Math.min(3, Q.get('bots') != null ? +Q.get('bots') || 0 : +(localStorage.getItem('g3d-bots') || 1)));
+  const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Krystal' : ME === 'p1' ? 'Jen' : 'You') }, humans = new Set([ME]); let P = [ME];
+  function cast() { // you, anyone passing the phone, then the bots (bots never take Jen's or Krystal's seat, so never their look)
+    const free = ['p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME); P = [ME];
+    for (const n of PASS) { const s = free.shift(); P.push(s); names[s] = n; humans.add(s) }
+    for (let i = 0; i < NB && P.length < 4; i++) { const s = free.shift(); P.push(s); names[s] = BOTN[i] + ' (bot)' }
+    ctx.players = P;
+  }
+  // characters: the phone app's own looks for Jen and Krystal; guests and bots get the shared guest looks
+  try { const C = PAR && PAR.CH; if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
+  window.chars = window.chars || {}; window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
+  const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
+  try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
+  for (const s of P) { L.pcol[s] = cols[s]; document.documentElement.style.setProperty('--' + s, cols[s]) }
+
+  /* ---------- the rules, running here (same code as the TV server) ---------- */
+  const G = window.GOLF_SRV, timers = new Set(); let st = null, v = 0, over = null;
+  const ctx = {
+    saved: { seen: (() => { try { return JSON.parse(localStorage.getItem('g3d-seen') || '{}') } catch (_) { return {} } })() },
+    persist() { try { localStorage.setItem('g3d-seen', JSON.stringify(ctx.saved.seen)) } catch (_) { } },
+    names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: Math.random,
+    after(ms, fn) { if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
+    cancel(t) { clearTimeout(t); timers.delete(t) },
+    finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report() },
+    toTV(m) { try { GV.tvgolf.tvMsg(m, S()) } catch (_) { } },
+    toSeat() { }, toAll() { }, push() { push() },
+  };
+  cast();
+  const S = () => ({ t: 'state', key: 'tvgolf', screen: 'game', now: Date.now(), v, names, seats: Object.fromEntries(P.map(s => [s, { on: true, name: names[s], col: cols[s], bot: !humans.has(s) || undefined }])), chars: Object.assign({ cols }, window.chars), me: cur(), pub: st ? G.pub(st) : null, gover: over ? { gid: st.gid, at: over.at } : null });
+  const cur = () => { if (!st) return ME; const p = G.pub(st); const c = p.P[p.cur]; return humans.has(c) ? c : (L.seat || ME) };
+  window.__g3d = { st: () => st, S, P, names };
+
+  /* inputs from the TV game's phone code (L.g) go straight into the rules */
+  L.send = m => { if (!st || !m || m.t !== 'g') return; const seat = m.seat || cur(); const x = Object.assign({}, m); delete x.t; G.input(st, seat, x, ctx); if (x.a !== 'dir' && x.a !== 'hold') push() };
+  L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
+  L.live = L.g;
+
+  /* ---------- screens ---------- */
+  const tvEl = document.getElementById('tvstage'), phEl = document.getElementById('gm');
+  let pq = false;
+  function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
+  function render() {
+    const s = S(); L.state = s; L.seat = s.me;
+    try { GV.tvgolf.tv(tvEl, s) } catch (e) { console.error('tv', e) }
+    if (over) return showOver(s);
+    try { renderPad(s) } catch (e) { console.error('pad', e) }
+  }
+
+  /* touch controls: the TV game's own phone remote (map, turn arrows, hold-and-swing / swipe pad) in a drawer at the bottom */
+  function renderPad(s) {
+    const p = s.pub; if (!p) return; const c = p.P[p.cur], mine = humans.has(c);
+    document.body.dataset.ph = p.phase; document.body.dataset.mine = mine ? 1 : 0;
+    if (p.phase === 'setup') { phEl.dataset.g = 'setup'; return setupCard(s) }
+    if (mine && humans.size > 1 && p.phase === 'aim' && L.seat !== c) L.seat = c;
+    if (mine && p.phase === 'aim') return aimPad(s, c);
+    if (mine && p.phase === 'hole') { phEl.dataset.g = 'hole'; return paintIf(phEl, `<div class="g3bar"><b>Hole ${p.hole.no}: ${L.esc(p.hole.name)}</b><span>Par ${p.hole.par}</span><button class="btn pink" data-g3="skip">Ready</button></div>`) }
+    phEl.dataset.g = 'wait';
+    paintIf(phEl, `<div class="g3bar"><b>${p.phase === 'card' ? 'Scorecard' : !mine ? L.esc(names[c]) + ' is putting' : 'Rolling…'}</b><span>Hole ${p.hole.no} of ${p.n} · Par ${p.hole.par}</span></div>`);
+  }
+  /* aiming on the same screen: slide a finger left/right on the course to turn, pull the ball pad down to swing back, let go to putt */
+  let AIM = null;
+  function aimPad(s, c) {
+    const p = s.pub, key = p.hi + ':' + p.cur + ':' + p.k;
+    if (phEl.dataset.g === 'aim' && phEl.__key === key) return;
+    phEl.dataset.g = 'aim'; phEl.__key = key; phEl.__h = null;
+    const n = (p.card[c][p.hi] || 0) + 1;
+    phEl.innerHTML = `<div class="g3aim"><div class="g3tip">${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Slide left or right to aim</div>
+      <div class="g3pull"><div class="g3meter"><i></i></div><div class="g3knob"><span>PULL<br>DOWN</span></div><em>Pull down, let go to putt</em></div>
+      <div class="g3turn"><button data-g3t="-1">◀</button><button data-g3t="1">▶</button></div></div>`;
+    AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
+    const pull = phEl.querySelector('.g3pull'), knob = pull.querySelector('.g3knob'), meter = pull.querySelector('.g3meter i'), MAXP = Math.max(120, innerHeight * .26);
+    let pd = null;
+    pull.addEventListener('pointerdown', e => { e.preventDefault(); try { pull.setPointerCapture(e.pointerId) } catch (_) { } pd = { y: e.clientY, x: e.clientX, f: 0 }; L.g('hold', { on: 1, arm: 0, seat: c }); try { L.buzz(8) } catch (_) { } });
+    pull.addEventListener('pointermove', e => { if (!pd) return; const d = Math.max(0, e.clientY - pd.y), f = Math.min(1, d / MAXP); pd.f = f; knob.style.transform = `translateY(${Math.min(d, MAXP) * .55}px)`; meter.style.height = (f * 100).toFixed(0) + '%'; meter.style.background = f > .8 ? '#ff5e5e' : f > .5 ? '#FFD447' : '#3DD68C';
+      const t = performance.now(); if (t - (pd.t || 0) > 60) { pd.t = t; L.g('hold', { on: 1, arm: Math.round(f * 70), seat: c }) } });
+    const up = e => { if (!pd) return; const f = pd.f; pd = null; knob.style.transform = ''; meter.style.height = '0%';
+      if (f < .06) { L.g('hold', { on: 0, seat: c }); return }
+      try { L.buzz(18) } catch (_) { } L.g('putt', { speed: Math.round(f * 100) / 100, line: 0, how: 'swipe', seat: c }) };
+    pull.addEventListener('pointerup', up); pull.addEventListener('pointercancel', up);
+    phEl.querySelectorAll('[data-g3t]').forEach(btn => { let iv = 0; const stop = () => clearInterval(iv);
+      btn.addEventListener('pointerdown', e => { e.preventDefault(); const k = +btn.dataset.g3t; turn(k * .012); iv = setInterval(() => turn(k * .02), 40) }); btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('pointerleave', stop) });
+  }
+  function turn(d) { if (!AIM) return; AIM.dir += d; const t = performance.now(); if (t - AIM.sent < 50) { if (!AIM.pend) AIM.pend = setTimeout(() => { AIM.pend = 0; turn(0) }, 55); return } AIM.sent = t; L.g('dir', { v: Math.round(AIM.dir * 1000) / 1000, seat: AIM.seat }) }
+  { let sw = null; // slide on the course itself to aim
+    tvEl.parentNode.addEventListener('pointerdown', e => { if (document.body.dataset.ph !== 'aim' || document.body.dataset.mine !== '1') return; sw = { x: e.clientX } });
+    addEventListener('pointermove', e => { if (!sw) return; const dx = e.clientX - sw.x; sw.x = e.clientX; turn(dx * .0045) });
+    addEventListener('pointerup', () => { sw = null }); addEventListener('pointercancel', () => { sw = null }) }
+  function paintIf(el, h) { if (el.__h === h) return; el.__h = h; el.innerHTML = h }
+  function setupCard(s) {
+    const p = s.pub, c = p.course;
+    paintIf(phEl, `<div class="g3set"><h1>Mini Golf</h1><p>Which course?</p><div class="g3row">${(p.courses || []).map(x => `<button class="btn ${c === x.k ? '' : 'ghost'}" data-g3="course" data-v="${x.k}">${L.esc(x.name)}</button>`).join('')}</div>
+      <p>How many holes?</p><div class="g3row">${[3, 6, 9].map(n => `<button class="btn ${p.n === n ? '' : 'ghost'}" data-g3="holes" data-v="${n}">${n}</button>`).join('')}</div>
+      <p>Play with</p><div class="g3row">${[0, 1, 2, 3].map(n => `<button class="btn ${NB === n ? '' : 'ghost'}" data-g3="bots" data-v="${n}">${n === 0 ? 'Just me' : n + ' bot' + (n > 1 ? 's' : '')}</button>`).join('')}</div>
+      <div class="g3who">${P.map(x => `<span>${L.av(x)}<i>${L.esc(names[x])}</i></span>`).join('')}</div>
+      <button class="btn pink big" data-g3="go">Play</button><button class="btn ghost" data-g3="quit">Back</button></div>`);
+  }
+  function showOver(s) {
+    const p = s.pub, tot = x => (p.card[x] || []).reduce((a, b) => a + (b || 0), 0), par = p.pars.reduce((a, b) => a + b, 0);
+    const rows = [...P].sort((a, b) => tot(a) - tot(b)).map((x, i) => `<div class="g3r ${x === ME ? 'me' : ''}"><em>${i + 1}</em>${L.av(x)}<span>${L.esc(names[x])}</span><b>${tot(x)}</b><i>${tot(x) === par ? 'E' : tot(x) < par ? '-' + (par - tot(x)) : '+' + (tot(x) - par)}</i></div>`).join('');
+    const w = over.winner, head = P.length === 1 ? 'Round done!' : w === 'tie' ? 'A tie!' : humans.has(w) ? (w === ME ? 'You win!' : L.esc(names[w]) + ' wins!') : 'Good game';
+    paintIf(phEl, `<div class="g3over"><h1>${head}</h1><p>${L.esc(over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`);
+    phEl.dataset.g = 'over'; document.body.dataset.ph = 'over';
+  }
+  function report() {
+    const p = G.pub(st), tot = x => (p.card[x] || []).reduce((a, b) => a + (b || 0), 0);
+    const msg = { g3d: 'over', me: ME, winner: over.winner, win: over.winner === ME, tie: over.winner === 'tie', strokes: tot(ME), par: p.pars.reduce((a, b) => a + b, 0), holes: p.n, course: p.course, players: P.length, bots: NB, aces: (st.aces || {})[ME] || 0, summary: over.summary };
+    try { PAR && PAR.postMessage(msg, '*') } catch (_) { } try { window.opener && window.opener.postMessage(msg, '*') } catch (_) { }
+    try { L.sfx(msg.win || P.length === 1 ? 'win' : 'lose') } catch (_) { }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-g3]'); if (!b) return; const a = b.dataset.g3; try { L.sfx('tap') } catch (_) { }
+    if (a === 'course') G.input(st, P[0], { a: 'course', v: b.dataset.v }, ctx);
+    if (a === 'holes') G.input(st, P[0], { a: 'holes', v: +b.dataset.v }, ctx);
+    if (a === 'bots') { NB = +b.dataset.v; try { localStorage.setItem('g3d-bots', NB) } catch (_) { } const keep = { n: st.n, course: st.course }; cast(); start(keep); return }
+    if (a === 'go') { try { SWK.askMotion && SWK.askMotion() } catch (_) { } G.input(st, P[0], { a: 'go' }, ctx) }
+    if (a === 'skip') G.input(st, cur(), { a: 'skip' }, ctx);
+    if (a === 'again') { start({ n: st.n, course: st.course }); return }
+    if (a === 'quit') { try { PAR && PAR.postMessage({ g3d: 'close' }, '*') } catch (_) { } if (!PAR) history.back(); return }
+    push();
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && GV.tvgolf.act) { GV.tvgolf.act(b.dataset.a, b); push() } });
+
+  function start(keep) {
+    for (const t of timers) clearTimeout(t); timers.clear(); over = null; phEl.__h = null; phEl.__key = null;
+    st = Object.assign({ gid: Math.random().toString(36).slice(2, 10), key: 'tvgolf', t0: Date.now() }, G.create(ctx, keep || { n: +Q.get('n') || undefined, course: Q.get('course') || undefined }));
+    st.t0 = Date.now(); push();
+  }
+  start();
+  addEventListener('resize', fit); fit();
+  function fit() { // the TV view is laid out for 1920 wide; scale it to the phone and keep the real pixel count low
+    const w = innerWidth, h = innerHeight, land = w > h, sc = land ? w / 1920 : w / 1080; const W = land ? 1920 : 1080, H = Math.round(h / sc);
+    document.documentElement.classList.toggle('land', land);
+    tvEl.style.width = W + 'px'; tvEl.style.height = H + 'px'; tvEl.style.transform = `scale(${sc})`;
+  }
+})();
