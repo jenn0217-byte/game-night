@@ -5568,14 +5568,91 @@ function gnSfx(k){if(k==='tap'&&window.__lgNoTap>performance.now())return;window
 /* ---- shared feel (Nov 5): haptics that work on iPhone, one impact recipe, confetti, reduce motion ---- */
 window.GN_BUZZ=(()=>{try{return localStorage.getItem('gn-buzz')!=='0'}catch(_){return true}})();
 const GN_RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}})();
-/* iPhone Safari has no navigator.vibrate. Clicking a hidden <input type=checkbox switch> plays the system tap haptic (iOS 18+). One fixed tap, so it is kept for meaningful moments only. */
-const GN_HAP=(()=>{let lab=null,last=0;const mk=()=>{if(lab)return lab;try{lab=document.createElement('label');lab.setAttribute('aria-hidden','true');lab.style.cssText='position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;lab.appendChild(i);document.body.appendChild(lab)}catch(_){}return lab};
-  return {tap(){const n=Date.now();if(n-last<70)return;last=n;try{mk()&&lab.click()}catch(_){}}}})();
-(()=>{const native=navigator.vibrate?navigator.vibrate.bind(navigator):null;
-  const fn=p=>{if(GN_SND.muted&&!window.GN_BUZZ)return false;if(!window.GN_BUZZ)return false;if(native)return native(p);
-    /* iPhone: only patterns or buzzes of 20ms+ count as a moment; tiny ticks stay silent */
-    const big=Array.isArray(p)?p.some(x=>x>=12):p>=20;if(big)GN_HAP.tap();if(Array.isArray(p)&&p.length>=3)setTimeout(()=>GN_HAP.tap(),Math.min(400,(p[0]||0)+(p[1]||0)));return true};
+/* GN haptics v2 (Nov 27). One haptics engine for every game, Switch-controller style.
+   iPhone has no navigator.vibrate (Safari or Chrome, both WebKit). The only web haptic is the system tick when an
+   <input type=checkbox switch> toggles (iOS 18+). Jen's tests: flipping 4 switches at the same instant feels much
+   stronger than 1, so every hit above "light" is a stack of 4.
+   Path A, script: click hidden switch labels any time. Works on iOS 18 to 26.4; Apple blocked it in iOS 26.5.
+   Path B, real tap: at touchend an invisible label goes under the finger inside the tapped [data-act] element (or a
+   game canvas's parent), so the real click lands on it and still bubbles to the app. A switch dropped into it ticks on
+   every iOS 18+ version, including 26.5+. One tick per tap.
+   LEVELS (use these names everywhere): light = UI and small taps; medium = a move or hit; heavy = big hit, crash, strike;
+   burst = a make or score; win = winning; lose = losing.  API: GN_HAP.play(level).  navigator.vibrate(ms|pattern) and
+   gnImpact still work and are mapped onto the levels. Android plays the levels with navigator.vibrate. */
+if(window.GN_BUZZ===undefined)window.GN_BUZZ=true;
+const GN_HAP=(()=>{const H={tl:null,armed:0,want:0,rmT:0,busyUntil:0,busyRank:-1,lastLight:0,timers:[]};
+  const native=navigator.vibrate?navigator.vibrate.bind(navigator):null;
+  const iOS=(()=>{try{return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}catch(_){return false}})();
+  const hide='position:fixed;left:-99px;top:-99px;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+  const mkSw=()=>{const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;i.setAttribute('aria-hidden','true');i.className='gnhapsw';i.style.cssText='position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none';return i};
+  /* 4 hidden switches for script ticks */
+  const SW=[];const sw=()=>{if(SW.length===4&&SW[0].isConnected)return SW;SW.length=0;try{for(let k=0;k<4;k++){const l=document.createElement('label');l.className='gnhapsl';l.setAttribute('aria-hidden','true');l.style.cssText=hide;l.appendChild(mkSw());document.body.appendChild(l);SW.push(l)}}catch(_){}return SW};
+  const hit=n=>{try{const s=sw();for(let k=0;k<Math.min(n,s.length);k++)s[k].click()}catch(_){}};
+  /* each level: [time ms, switches] steps for iPhone, and a vibrate pattern for Android */
+  const L={
+    light:{rank:0,ios:[[0,1]],and:10},
+    medium:{rank:1,ios:[[0,4]],and:22},
+    heavy:{rank:2,ios:[[0,4],[30,4],[60,4],[95,4]],and:[45,30,35]},
+    burst:{rank:2,ios:[[0,4],[35,4],[70,4],[260,4],[295,4],[330,4]],and:[30,40,30,120,30,40,30]},
+    lose:{rank:2,ios:[[0,4],[40,4],[200,4],[240,4],[420,4]],and:[60,120,60,120,90]},
+    win:{rank:3,ios:(()=>{const t=[];let x=0;for(let i=0;i<20;i++){t.push([x,4]);x+=22+Math.abs(i-10)*5}return t})(),and:[25,40,25,40,60,60,140]}};
+  const stop=()=>{H.timers.forEach(clearTimeout);H.timers=[]};
+  /* mixer: a stronger level cuts in, a weaker one is dropped while a stronger one plays; light ticks max one per 60ms */
+  H.play=(lv,skipFirst)=>{const d=L[lv];if(!d||!window.GN_BUZZ)return false;const now=performance.now();
+    if(now<H.busyUntil&&d.rank<=H.busyRank&&!(d.rank===0&&H.busyRank===0))return false;
+    if(d.rank===0){if(now-H.lastLight<60)return false;H.lastLight=now}
+    const last=d.ios[d.ios.length-1][0],dur=native?(Array.isArray(d.and)?d.and.reduce((a,b)=>a+b,0):d.and):last;H.busyUntil=now+Math.max(60,dur+20);H.busyRank=d.rank;
+    if(native){try{native(d.and)}catch(_){}return true}
+    if(!iOS)return false;stop();
+    d.ios.forEach(([t,n],i)=>{if(i===0&&skipFirst&&n===1)return;if(t===0)hit(n);else H.timers.push(setTimeout(()=>hit(n),t))});return true};
+  /* real-tap path */
+  const drop=()=>{clearTimeout(H.rmT);try{H.tl&&H.tl.remove()}catch(_){}H.tl=null;H.armed=0};
+  const place=(host,x,y)=>{drop();try{const l=document.createElement('label');l.className='gnhaptap';l.setAttribute('aria-hidden','true');
+      l.style.cssText=`position:fixed;left:${x-22}px;top:${y-22}px;width:44px;height:44px;margin:0;padding:0;border:0;opacity:0;background:transparent;z-index:2147483647;display:block;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none`;
+      host.appendChild(l);const r=l.getBoundingClientRect();
+      if(Math.abs(r.left-(x-22))>1||Math.abs(r.top-(y-22))>1){l.style.left=(2*(x-22)-r.left)+'px';l.style.top=(2*(y-22)-r.top)+'px'}
+      H.tl=l;H.rmT=setTimeout(drop,700)}catch(_){}};
+  const okHost=h=>h&&h instanceof HTMLElement&&!/^(CANVAS|IMG|VIDEO|IFRAME|INPUT|TEXTAREA|SELECT|OPTION)$/.test(h.tagName)&&!h.closest('a[href],summary,label,form,[contenteditable],[data-nohap]');
+  const cvHost=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.tagName==='CANVAS'&&okHost(el.parentElement)?el.parentElement:null};
+  const arm=()=>{if(!H.tl)return false;if(!H.armed){try{H.tl.appendChild(mkSw());H.armed=1}catch(_){}}return true};
+  const TAPEV={click:1,pointerdown:1,pointerup:1,touchstart:1,touchend:1,mousedown:1,mouseup:1};
+  H.inTap=()=>{const ev=window.event;if(!ev||!TAPEV[ev.type])return false;if(ev.type==='click')return !!H.tl&&ev.target===H.tl;return ev.pointerType==='touch'||!!ev.touches||ev.type.indexOf('mouse')===0};
+  /* tick on the current tap if we can (all iOS 18+); returns true if the tap tick is armed */
+  H.tapTick=()=>{const ev=window.event;if(H.tl)return arm();if(!ev||ev.type==='click')return false;
+    if(ev.type==='pointerup'||ev.type==='touchend'||ev.type==='mouseup'){const t=ev.changedTouches?ev.changedTouches[0]:ev,h=t&&t.clientX!=null&&cvHost(t.clientX,t.clientY);if(h){place(h,t.clientX,t.clientY);return arm()}return false}
+    H.want=1;return true};
+  if(iOS&&!native){
+    window.addEventListener('touchstart',()=>{H.want=0;if(H.tl&&!H.armed)drop()},{capture:true,passive:true});
+    window.addEventListener('touchend',e=>{try{if(e.touches&&e.touches.length)return;const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+      const el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.classList&&el.classList.contains('gnhaptap'))return;
+      const h=el&&el.closest&&el.closest('[data-act]');
+      if(okHost(h)){place(h,t.clientX,t.clientY);if(H.want)arm()}else if(H.want){const c=cvHost(t.clientX,t.clientY);if(c){place(c,t.clientX,t.clientY);arm()}}H.want=0}catch(_){}},{capture:true,passive:true});
+    for(const k of ['click','input','change'])window.addEventListener(k,e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('gnhapsw')||t.classList.contains('gnhapsl')))e.stopImmediatePropagation();
+      /* every button tap in the app gets a light tick, like a controller's click */
+      if(k==='click'&&t===H.tl){if(window.GN_BUZZ)arm();H.lastLight=performance.now();setTimeout(drop,0)}},true);
+  }else if(native){
+    /* Android: light tick on every button tap too */
+    window.addEventListener('click',e=>{try{const h=e.target&&e.target.closest&&e.target.closest('[data-act]');if(h&&okHost(h))setTimeout(()=>H.play('light'),0)}catch(_){}},true);
+  }
+  /* level for an old-style vibrate value */
+  H.levelOf=p=>{const arr=Array.isArray(p),on=arr?p.filter((x,i)=>i%2===0):[+p||0],mx=Math.max(0,...on),sum=arr?p.reduce((a,b)=>a+(+b||0),0):mx;
+    if(mx<=0)return null;if(arr&&p.length>=3)return sum>=160?'win':sum>=120?'heavy':mx>=20?'burst':'medium';if(arr)return 'medium';return mx>=40?'heavy':mx>=12?'medium':'light'};
+  /* play a level, using the real-tap tick when inside a tap (so iOS 26.5+ still feels taps) */
+  H.fire=lv=>{if(!lv||!window.GN_BUZZ)return false;if(iOS&&!native&&H.inTap()){const ok=H.tapTick();return H.play(lv,ok)||ok}return H.play(lv)};
+  return {iOS,play:lv=>{H.lastAt=performance.now();return H.fire(lv)},lastAt:0,levelOf:H.levelOf,tap(){return H.fire('light')},inTap:()=>H.inTap()}})();
+(()=>{const fn=p=>{if(!window.GN_BUZZ)return false;const lv=GN_HAP.levelOf(p);return lv?GN_HAP.play(lv):false};
   try{Object.defineProperty(navigator,'vibrate',{value:fn,configurable:true,writable:true})}catch(_){try{navigator.vibrate=fn}catch(__){}}})();
+/* hooks so every game rumbles without per-game code: game sounds, confetti, the result card */
+(()=>{const FXL={tick:'light',tok:'light',tap:'light',plip:'light',beep:'light',note:'light',thwip:'light',whoosh:'light',
+    pop:'medium',thunk:'medium',clack:'medium',clunk:'medium',clank:'medium',thup:'medium',coin:'medium',boing:'medium',swish:'medium',ding:'medium',sb:'medium',
+    crunch:'heavy',splash:'heavy',ratchet:'heavy',win:'win'};
+  window.GN_FXL=FXL;
+  const wrap=()=>{try{const f=window.gnFx;if(typeof f==='function'&&!f.__hap){const w=function(k,o){try{const lv=FXL[k];if(lv&&!(o&&o.nohap)&&!(lv==='light'&&o&&o.vol!=null&&o.vol<.5))GN_HAP.play(lv)}catch(_){}return f.apply(this,arguments)};w.__hap=1;window.gnFx=w}}catch(_){}
+    try{const c=window.gnConfetti;if(typeof c==='function'&&!c.__hap){const w=function(){try{GN_HAP.play('win')}catch(_){}return c.apply(this,arguments)};w.__hap=1;window.gnConfetti=w}}catch(_){}};
+  /* the end-of-game card: win roll or lose thud, once per card */
+  const card=n=>{if(n.nodeType!==1||n.__hap||!n.classList||!n.classList.contains('chres'))return;n.__hap=1;setTimeout(()=>{const cap=n.querySelector('.chrescap');GN_HAP.play(cap&&cap.classList.contains('win')?'win':cap&&cap.classList.contains('lose')?'lose':'medium')},30)};
+  window.addEventListener('load',()=>{wrap();setTimeout(wrap,1500);setTimeout(wrap,5000);
+    try{new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(card)}).observe(document.body,{childList:true})}catch(_){}});})();
 function gnBuzz(on){window.GN_BUZZ=on;try{localStorage.setItem('gn-buzz',on?'1':'0')}catch(_){}}
 /* one impact recipe for every game: haptic + sound now, flash at +20ms, shake (or just the flash with Reduce Motion) */
 function gnImpact(kind,el){kind=kind||'light';const host=el||document.querySelector('#view .cpstage')||document.getElementById('view');
@@ -5620,6 +5697,7 @@ function gnFx(k,o){window.__gnSndT=performance.now();if(GN_SND.muted)return;try{
 window.LG_END={};window.MG_RES={};window.LP_MOVER={p:null,u:0};
 window.lgFx=function(k,o){try{if(window.GN_SND&&GN_SND.muted)return}catch(_){}o=o||{};const nowp=performance.now();
   window.__lgT=window.__lgT||{};const gap={wall:55,bump:70,step:40,cup:120}[k]||0;if(gap&&nowp-(__lgT[k]||0)<gap)return;__lgT[k]=nowp;
+if(window.LSK){const n={putt:'hit',wall:'tok',bump:'thud',cup:'score',splash:'plop',spin:'tick',hub:'tok',step:'tap',land:'tok',pay:'coin',cash:'coin',loss:'miss',sparkle:'jingle',baby:'select',bells:'jingle',stop:'tok',house:'ding',deal:'flick',choose:'select',retire:'ding',win:'win',lose:'lose',tie:'tie'}[k]||k;if(LSK.has(n)){const v=Math.min(1,(o.v||4)/6),sc={hit:.5+.5*v,tok:Math.min(1,(o.v||1)/3.5)*.8+.2,thud:.5+.5*v}[n];LSK.play(n,{vol:(o.vol!=null?o.vol:1)*(sc||1),pitch:o.pitch});return}} /* lsk-p1 */
   try{const A=window.__gnAC||(window.__gnAC=new (window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume();const t=A.currentTime;
   const out=A.createGain();out.gain.value=o.vol!=null?o.vol:1;out.connect(A.destination);const p=o.pitch||1;
   const tone=(f,f2,d,type,vol,at)=>{at=at||0;const os=A.createOscillator(),g=A.createGain();os.type=type||'sine';os.frequency.setValueAtTime(f*p,t+at);if(f2)os.frequency.exponentialRampToValueAtTime(f2*p,t+at+d);g.gain.setValueAtTime(.0001,t+at);g.gain.linearRampToValueAtTime(vol||.1,t+at+.006);g.gain.exponentialRampToValueAtTime(.0006,t+at+d);os.connect(g).connect(out);os.start(t+at);os.stop(t+at+d+.03)};
@@ -26349,7 +26427,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='168';
+const GN_VER='169';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -31098,6 +31176,124 @@ window.__gnSndWarm=ok=>{try{if(started)return;if(!window.__gnAC)window.__gnAC=ne
     setTimeout(one,40)};one()}catch(_){}};
 ['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,first,{capture:true,once:true,passive:true}));
 window.__gnK={B,dec,FX,SFX};})();
+</script><script>/* lsk-p1 Lavi Sound Kit (Dec 6). ONE soft sound set for every game, on the phone app, the TV and the TV phone controllers.
+   Built on the voices Jen picked Nov 28 (bubble, wood knock, glass chime): only sine/triangle tones, a soft lowpass on
+   everything, and no water, splash, spin, ratchet, square or sawtooth sounds.
+   API: LSK.play(name, {vol, pitch, at, ac}) ; LSK.lv[name] = haptic level for that sound (light/medium/heavy/burst/win/lose)
+        LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto the kit. LSK.names lists every sound. */
+(function () {
+  if (window.LSK) return;
+  const K = window.LSK = { vol: 1, muted: () => false };
+  const getAC = () => { try { return (K.ac && K.ac()) || window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)()) } catch (_) { return null } };
+  /* one master chain per audio context: gentle top cut + a soft compressor so nothing ever gets sharp or loud */
+  const bus = A => {
+    if (A.__lsk) return A.__lsk;
+    const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .5;
+    const cp = A.createDynamicsCompressor(); cp.threshold.value = -16; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = .004; cp.release.value = .18;
+    const g = A.createGain(); g.gain.value = .9;
+    lp.connect(cp).connect(g).connect(A.destination); return (A.__lsk = lp);
+  };
+  /* building blocks */
+  const tone = (A, out, t, f, f2, d, v, type, atk) => {
+    const o = A.createOscillator(), g = A.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    if (f2 && f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d * .7);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (atk || .006)); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d + .03);
+  };
+  const air = (A, out, t, d, f, v, f2) => { /* soft breath of air: lowpassed noise, slow rise and fall (never a hiss) */
+    const n = Math.floor(A.sampleRate * d), C = A.__lskN || (A.__lskN = {});
+    const b = C[n] || (C[n] = (() => { const b = A.createBuffer(1, n, A.sampleRate), c = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { l = l * .86 + (Math.random() * 2 - 1) * .14; c[i] = l * 3 } return b })());
+    const s = A.createBufferSource(); s.buffer = b; const fl = A.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = .9;
+    fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + d);
+    const g = A.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + d * .35); g.gain.exponentialRampToValueAtTime(.0008, t + d);
+    s.connect(fl).connect(g).connect(out); s.start(t); s.stop(t + d + .02);
+  };
+  const bubble = (A, o, t, p, big, v) => tone(A, o, t, 520 * p, (big ? 880 : 760) * p, big ? .11 : .075, (v || 1) * .55);
+  const wood = (A, o, t, p, big, v) => { const d = big ? .12 : .075; tone(A, o, t, 330 * p, 250 * p, d, (v || 1) * .8, 'sine', .003); tone(A, o, t, 660 * p, 520 * p, d * .8, (v || 1) * .2, 'sine', .003) };
+  const glass = (A, o, t, p, v, d) => { d = d || .3; tone(A, o, t, 1318 * p, 0, d, (v || 1) * .32, 'sine', .003); tone(A, o, t, 1976 * p, 0, d * .6, (v || 1) * .1, 'sine', .003) };
+  const thump = (A, o, t, p, v) => { tone(A, o, t, 150 * p, 55 * p, .3, (v || 1) * .95, 'sine', .005); tone(A, o, t, 900 * p, 420 * p, .05, (v || 1) * .22, 'triangle', .002) };
+  const notes = (A, o, t, fs, gap, d, v, type) => fs.forEach((f, i) => tone(A, o, t + i * gap, f, 0, d, v, type || 'triangle', .008));
+  /* the sounds. Each: (A, out, t, pitch) */
+  const S = {
+    tap: (A, o, t, p) => bubble(A, o, t, p, 0, .55),
+    select: (A, o, t, p) => bubble(A, o, t, p * 1.12, 1, .6),
+    tick: (A, o, t, p) => tone(A, o, t, 1500 * p, 1300 * p, .035, .12, 'sine', .002),
+    clock: (A, o, t, p) => { wood(A, o, t, 1.5 * p, 0, .45); wood(A, o, t + .5, 1.3 * p, 0, .38) },
+    beep: (A, o, t, p) => tone(A, o, t, 740 * p, 0, .08, .22, 'sine'),
+    start: (A, o, t, p) => { [0, .035, .07].forEach((d, i) => tone(A, o, t + d, [1318, 1976, 2637][i] * p, 0, .26, [.3, .12, .06][i], 'sine', .003)) },
+    join: (A, o, t, p) => { bubble(A, o, t, p, 1, .7); bubble(A, o, t + .1, p * 1.33, 1, .6) },
+    turn: (A, o, t, p) => { glass(A, o, t, p * .9, .7, .2); glass(A, o, t + .11, p * 1.2, .7, .3) },
+    pop: (A, o, t, p) => bubble(A, o, t, p * .9, 1, .9),
+    drop: (A, o, t, p) => bubble(A, o, t, p * 1.35, 0, .7),
+    note: (A, o, t, p) => tone(A, o, t, 440 * p, 0, .2, .3, 'triangle', .008),
+    /* throwing and moving */
+    throw: (A, o, t, p) => { air(A, o, t, .32, 500 * p, .28, 1300 * p); tone(A, o, t, 260 * p, 420 * p, .22, .08, 'sine', .04) },
+    flick: (A, o, t, p) => { air(A, o, t, .14, 1400 * p, .22, 2400 * p); tone(A, o, t, 900 * p, 1500 * p, .07, .05) },
+    swish: (A, o, t, p) => { air(A, o, t, .24, 1600 * p, .16, 900 * p); glass(A, o, t + .08, p, .35, .18) },
+    roll: (A, o, t, p) => { for (let i = 0; i < 5; i++) wood(A, o, t + i * .07, (.55 + i * .02) * p, 0, .22 - i * .03) },
+    /* hits */
+    tok: (A, o, t, p) => wood(A, o, t, 1.6 * p, 0, .6),
+    clack: (A, o, t, p) => { wood(A, o, t, 2 * p, 0, .7); wood(A, o, t + .012, 2.6 * p, 0, .3) },
+    hit: (A, o, t, p) => { wood(A, o, t, .9 * p, 1, 1); bubble(A, o, t + .01, .8 * p, 0, .2) },
+    thud: (A, o, t, p) => { wood(A, o, t, .55 * p, 1, 1); tone(A, o, t, 120 * p, 70 * p, .14, .5, 'sine', .004) },
+    bighit: (A, o, t, p) => { thump(A, o, t, p, 1); wood(A, o, t + .02, .7 * p, 1, .5) },
+    rim: (A, o, t, p) => { wood(A, o, t, 1.2 * p, 0, .6); glass(A, o, t + .01, .62 * p, .4, .35) },
+    bounce: (A, o, t, p) => { tone(A, o, t, 200 * p, 560 * p, .16, .3); tone(A, o, t + .15, 560 * p, 260 * p, .2, .2) },
+    plop: (A, o, t, p) => { bubble(A, o, t, .62 * p, 1, .9); wood(A, o, t + .02, .8 * p, 0, .3) },
+    /* good and bad moments */
+    ding: (A, o, t, p) => { glass(A, o, t, .75 * p, .9, .22); glass(A, o, t + .11, p, .9, .34) },
+    coin: (A, o, t, p) => { glass(A, o, t, 1.19 * p, .8, .12); glass(A, o, t + .075, 1.6 * p, .8, .3) },
+    score: (A, o, t, p) => { wood(A, o, t, .62 * p, 1, .5); glass(A, o, t + .05, p, 1, .3); glass(A, o, t + .16, 1.19 * p, .9, .36) },
+    right: (A, o, t, p) => notes(A, o, t, [660, 880, 1320].map(f => f * p), .1, .26, .2),
+    strike: (A, o, t, p) => { thump(A, o, t, p * 1.1, .6); [1, 1.26, 1.5, 2].forEach((m, i) => glass(A, o, t + .08 + i * .09, m * p, .9, .4)) },
+    miss: (A, o, t, p) => bubble(A, o, t, .7 * p, 1, .45),
+    wrong: (A, o, t, p) => { tone(A, o, t, 392 * p, 330 * p, .2, .22); tone(A, o, t + .16, 330 * p, 262 * p, .3, .2) },
+    buzz: (A, o, t, p) => { const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; lp.connect(o); tone(A, lp, t, 150 * p, 120 * p, .4, .45, 'triangle', .01); tone(A, lp, t, 153 * p, 122 * p, .4, .3, 'triangle', .01) },
+    reveal: (A, o, t, p) => { tone(A, o, t, 330 * p, 660 * p, .45, .2); glass(A, o, t + .3, p, .5, .3) },
+    drum: (A, o, t, p) => { for (let i = 0; i < 16; i++) wood(A, o, t + i * .06, (.5 + (i % 2) * .05) * p, 0, .12 + i * .02) },
+    jingle: (A, o, t, p) => [1, 1.12, 1.33, 1.5].forEach((m, i) => glass(A, o, t + i * .07, 1.2 * m * p, .55, .3)),
+    win: (A, o, t, p) => { notes(A, o, t, [523, 659, 784].map(f => f * p), .12, .3, .2); tone(A, o, t + .36, 1047 * p, 0, .7, .2, 'triangle', .01); [1, 1.5, 2].forEach((m, i) => glass(A, o, t + .4 + i * .08, 1.2 * m * p, .5, .5)) },
+    lose: (A, o, t, p) => notes(A, o, t, [440, 392, 330].map(f => f * p), .2, .4, .16, 'sine'),
+    tie: (A, o, t, p) => { notes(A, o, t, [523, 659].map(f => f * p), .14, .3, .18); notes(A, o, t + .3, [659, 523].map(f => f * p), .14, .35, .16) },
+    meow: (A, o, t, p) => { tone(A, o, t, 620 * p, 820 * p, .18, .14, 'triangle', .03); tone(A, o, t + .16, 820 * p, 480 * p, .3, .12, 'triangle', .02) },
+    spooky: (A, o, t, p) => { tone(A, o, t, 220 * p, 110 * p, 1.4, .22, 'sine', .2); tone(A, o, t + .1, 330 * p, 160 * p, 1.2, .1, 'triangle', .2) },
+    scream: (A, o, t, p) => { tone(A, o, t, 700 * p, 1300 * p, .35, .2, 'triangle', .02); tone(A, o, t + .3, 1300 * p, 900 * p, .25, .12, 'triangle', .01) },
+  };
+  /* haptic level for each sound (GN_HAP levels) */
+  K.lv = { tap: 'light', select: 'light', tick: 'light', clock: 'light', beep: 'light', note: 'light', drop: 'light', miss: 'light', flick: 'light',
+    start: 'medium', join: 'medium', turn: 'medium', pop: 'medium', throw: 'medium', swish: 'medium', roll: 'light', tok: 'light', clack: 'medium', hit: 'medium', thud: 'medium',
+    rim: 'medium', bounce: 'medium', plop: 'medium', ding: 'medium', coin: 'medium', wrong: 'medium', reveal: 'medium', jingle: 'medium', tie: 'medium', meow: 'light',
+    bighit: 'heavy', buzz: 'heavy', spooky: 'heavy', scream: 'heavy', score: 'burst', right: 'burst', strike: 'burst', win: 'win', lose: 'lose', drum: 'light' };
+  /* old names -> kit (phone gnFx/gnSfx, TV L.sfx, own game synths) */
+  K.alias = { whoosh: 'throw', thwip: 'flick', splash: 'plop', thup: 'thud', thunk: 'thud', clunk: 'thud', clank: 'rim', plip: 'drop', crunch: 'bighit',
+    ratchet: 'tick', boing: 'bounce', chime: 'score', catch: 'hit', hike: 'tap', td: 'strike', no: 'miss', tackle: 'bighit', goal: 'score', save: 'thud', bar: 'rim', make: 'score' };
+  K.LOUD = { tap: .8, tick: .7, start: 1, throw: .9, win: 1, lose: .9 };
+  K.names = Object.keys(S);
+  K.has = k => !!(S[k] || S[K.alias[k]]);
+  K.name = k => S[k] ? k : K.alias[k] || null;
+  let lastK = '', lastT = 0;
+  K.play = function (k, o) {
+    o = o || {}; const n = K.name(k); if (!n) return false;
+    try { if (K.muted()) return false } catch (_) { }
+    const A = o.ac || getAC(); if (!A) return false; if (A.state === 'suspended') try { A.resume() } catch (_) { }
+    const now = performance.now(); if (n === lastK && now - lastT < 45) return false; lastK = n; lastT = now; /* same sound twice in one frame stacks into a harsh click */
+    try {
+      const out = A.createGain(); out.gain.value = Math.max(0, Math.min(1.6, (o.vol != null ? o.vol : 1) * K.vol)); out.connect(bus(A));
+      S[n](A, out, A.currentTime + .004 + (o.at || 0), Math.max(.4, Math.min(2.5, o.pitch || 1)));
+    } catch (_) { return false }
+    return true;
+  };
+})();
+
+/* lsk-p1 phone: gnFx / gnSfx play the Lavi Sound Kit, the same soft set as the TV */
+(()=>{const K=window.LSK;if(!K)return;K.ac=()=>window.__gnAC||(window.__gnAC=new (window.AudioContext||window.webkitAudioContext)());K.muted=()=>{try{return GN_SND.muted}catch(_){return false}};
+const oFx=window.gnFx,oSfx=window.gnSfx;
+if(oFx)window.gnFx=gnFx=function(k,o){if(!K.has(k))return oFx.apply(this,arguments);o=o||{};window.__gnSndT=performance.now();K.play(k,{vol:o.vol,pitch:o.pitch})};
+if(oSfx)window.gnSfx=gnSfx=function(k){if(k==='tap'&&window.__lgNoTap>performance.now())return;if(k==='ding'){const t=performance.now();if(t-(window.__gnDingT||-1e9)<300)return;window.__gnDingT=t}
+  if(!K.has(k))return oSfx.apply(this,arguments);window.__gnSndT=performance.now();try{navigator.vibrate&&navigator.vibrate(k==='tap'?8:k==='ding'?[12,40,12]:k==='win'?[20,40,20,40,60]:30)}catch(_){}K.play(k)};
+/* buzz strength per sound comes from the kit too; ratchet (muted outside Clue) no longer buzzes */
+try{const F=window.GN_FXL;if(F){for(const k in F){const n=K.name(k);if(n&&K.lv[n])F[k]=K.lv[n]}delete F.ratchet}}catch(_){}
+window.__gnLSK=1})();
 </script><style>
 /* q64: the line under the custom-words box */
 .wscnote{margin:-2px 0 0;min-height:1.2em;font-size:.82rem;font-weight:800;line-height:1.3;color:var(--muted)}
