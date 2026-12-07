@@ -1,4 +1,17 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="gn-mii-av">/* GN_MII_AVSIZE (Nov 27, Jen: "keep the faces/circle the same size throughout the games"): every game's player circle is 44px and the face fills it the same way */
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* g3d-p1 */
+#g3d{position:fixed;inset:0;z-index:99999;background:#1b1938}
+#g3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#g3d .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;z-index:2;background:#1b1938;font-weight:700}
+#g3d .g3dload b{font-size:34px;color:#FFD447}
+.g3dbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 4px;padding:14px;border-radius:18px;border:3px solid #FFD447;background:linear-gradient(#2d2a5c,#1b1938);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);cursor:pointer;font:inherit}
+.g3dbig .g3dic{font-size:34px;line-height:1}
+.g3dbig .g3dtx{flex:1;display:flex;flex-direction:column;gap:3px}
+.g3dbig b{font-size:20px;color:#FFD447}
+.g3dbig small{font-size:13px;opacity:.9;line-height:1.25}
+.g3dbig i{font-style:normal;font-size:28px;color:#FFD447}
+.g3dor{margin:8px 0 2px;text-align:center;font-size:13px;opacity:.7}
+</style><style id="gn-mii-av">/* GN_MII_AVSIZE (Nov 27, Jen: "keep the faces/circle the same size throughout the games"): every game's player circle is 44px and the face fills it the same way */
 :root{--gnav:44px}
 .c4-av,.rhpf,.gp-av>i,.iav>i,.sgav>i,.fring,.tring,.dring,.wgav .ring,.kav{width:var(--gnav)!important;height:var(--gnav)!important;min-width:var(--gnav);padding:0!important;box-sizing:content-box!important;flex:none;overflow:hidden;border-radius:50%}
 .kav{display:block;margin:0 auto 2px;background:#fff;box-shadow:0 0 0 3px #fff,0 3px 8px rgba(0,0,0,.22)}
@@ -9429,6 +9442,25 @@ const MGTH={
     bump(c,o){/* clown nose */const g=c.createRadialGradient(o.x-.07,o.y-.08,.01,o.x,o.y,o.r);g.addColorStop(0,'#FF8A8A');g.addColorStop(.3,'#F0202A');g.addColorStop(1,'#A80C14');circ(c,o.x,o.y,o.r,null);c.fillStyle=g;c.fill();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(o.x-o.r*.35,o.y-o.r*.4,o.r*.22,o.r*.12,-.6,0,7);c.fill()},
     tile(c,R){/* big top: red and cream stripes, gold stars */for(let i=0;i<8;i++){c.fillStyle=i%2?'#F6E7C8':'#C8202F';c.fillRect(i*.5,0,.5,4)}
       for(let i=0;i<3;i++){const x=R()*4,y=R()*4,r=.07;c.fillStyle='rgba(255,210,63,.9)';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fill()}}}};
+/* phlook-p1: the Classic course in the house look (Dec 7) */
+Object.assign(MGTH.classic,{turf:'#3fb23c',seam:'rgba(255,255,255,.045)',wall:'#fffdf7',shadow:.32,base:['#74c35a','#3c8a35'],depth:.13,side:'#b8aecb',cupRim:true,
+  turfTex(c,Q,R){/* mowing stripes, then grain */for(let x=-Q.rows;x<Q.cols+Q.rows;x+=.5){c.fillStyle=Math.round(x*2)%2?'rgba(255,255,255,.07)':'rgba(0,60,0,.06)';c.beginPath();c.moveTo(x,0);c.lineTo(x+.5,0);c.lineTo(x+.5-Q.rows*.35,Q.rows);c.lineTo(x-Q.rows*.35,Q.rows);c.closePath();c.fill()}
+    for(let i=0;i<Q.cols*Q.rows*26;i++){c.fillStyle=R()<.5?'rgba(255,255,255,.06)':'rgba(0,50,0,.08)';c.fillRect(R()*Q.cols,R()*Q.rows,.035,.012)}},
+  tile(c,R){/* garden around the course: darker grass, tufts, flowers, pebbles */for(let i=0;i<70;i++){c.strokeStyle=R()<.5?'rgba(20,80,20,.35)':'rgba(190,240,150,.3)';c.lineWidth=.012;const x=R()*4,y=R()*4;c.beginPath();c.moveTo(x,y);c.lineTo(x-.03,y-.07);c.moveTo(x,y);c.lineTo(x+.01,y-.08);c.moveTo(x,y);c.lineTo(x+.04,y-.06);c.stroke()}
+    const fl=['#FFD447','#E875A5','#ffffff','#ff8a5c'];for(let i=0;i<9;i++){const x=.2+R()*3.6,y=.2+R()*3.6,col=fl[Math.floor(R()*fl.length)];for(let k=0;k<5;k++){const a=k*1.2566;c.fillStyle=col;c.beginPath();c.arc(x+Math.cos(a)*.035,y+Math.sin(a)*.035,.028,0,7);c.fill()}c.fillStyle='#ffb02e';c.beginPath();c.arc(x,y,.02,0,7);c.fill()}
+    for(let i=0;i<5;i++){const x=R()*4,y=R()*4,r=.04+R()*.05;c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(x+.01,y+.02,r,r*.7,0,0,7);c.fill();c.fillStyle='#cfc8bd';c.beginPath();c.ellipse(x,y,r,r*.7,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(x-r*.3,y-r*.25,r*.35,r*.2,0,0,7);c.fill()}
+    for(let i=0;i<2;i++){const x=.4+R()*3.2,y=.4+R()*3.2;[[0,0,.2],[.16,.05,.15],[-.15,.06,.14]].forEach(([dx,dy,r])=>{c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.arc(x+dx+.02,y+dy+.04,r,0,7);c.fill()});[[0,0,.2],[.16,.05,.15],[-.15,.06,.14]].forEach(([dx,dy,r])=>{const g=c.createRadialGradient(x+dx-r*.3,y+dy-r*.35,r*.1,x+dx,y+dy,r);g.addColorStop(0,'#5fc24a');g.addColorStop(1,'#2a7a2a');c.fillStyle=g;c.beginPath();c.arc(x+dx,y+dy,r,0,7);c.fill()})}}});
+/* par from the shortest tile path between tee and cup */
+const mgPar=h=>{if(h._par)return h._par;const Q=mgGeo(h),ok=new Set(Q.polys.filter(o=>!'xW'.includes(o.ch)).map(o=>o.c+','+o.r)),t=[Math.floor(h.tee[0]),Math.floor(h.tee[1])],e=Math.floor(h.cup[0])+','+Math.floor(h.cup[1]);let fr=[t],seen=new Set([t.join(',')]),d=0,L=99;
+  while(fr.length&&d<60){const nx=[];for(const [c,r] of fr){if(c+','+r===e){L=d;break}for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(c+dc)+','+(r+dr);if(ok.has(k)&&!seen.has(k)){seen.add(k);nx.push([c+dc,r+dr])}}}if(L<99)break;fr=nx;d++}
+  if(L>=99)L=Q.rows+Q.cols;const busy=(h.ob||[]).filter(o=>o[0]==='mill'||o[0]==='bump').length+(h.mv||[]).length;return h._par=Math.max(2,Math.min(5,2+Math.floor(L/4)+(busy>=3?1:0)))};
+/* the plate at the top: HOLE n/N · PAR p · STROKES s */
+function mgPlate(c,g,st){if(st.intro||!g.holes)return;const N=mgN(g),hi=Math.min(st.hole,N-1),h=mgHole(g.holes[hi]),par=mgPar(h),r=mgRun(g,me),mine=r&&r.hole===hi?(r.n||0):((g.card&&g.card[me]||[])[hi]??0);
+  const txt=`HOLE ${hi+1}/${N}`,L=mgUi('plate|'+txt+'|'+par+'|'+mine,52,9.6,x=>{x.save();x.fillStyle='rgba(0,0,0,.28)';rrect(x,.4,1.1,51.2,8.1,4);x.fill();const gg=x.createLinearGradient(0,0,0,9);gg.addColorStop(0,'#2d2a5c');gg.addColorStop(1,'#1b1938');x.fillStyle=gg;rrect(x,.4,.4,51.2,8.1,4);x.fill();x.strokeStyle='#FFD447';x.lineWidth=.55;x.stroke();
+    const F=(w,p)=>`${w} ${p}px Fredoka,-apple-system,"SF Pro Display",Arial,sans-serif`;x.textBaseline='middle';x.textAlign='left';x.fillStyle='#fff';x.font=F(800,3.2);x.fillText(txt,3,4.6);
+    x.fillStyle='rgba(255,255,255,.25)';x.fillRect(19.2,2,.25,5.2);x.fillStyle='#FFD447';x.font=F(800,2.2);x.fillText('PAR',20.9,4.6);x.fillStyle='#fff';x.font=F(800,3.5);x.fillText(String(par),26,4.7);
+    x.fillStyle='rgba(255,255,255,.25)';x.fillRect(29.6,2,.25,5.2);x.fillStyle='#FFD447';x.font=F(800,2.2);x.fillText('STROKES',31.3,4.6);x.fillStyle='#fff';x.font=F(800,3.5);x.textAlign='right';x.fillText(String(mine),48.6,4.7);x.restore()});
+  c.drawImage(L.cv,24,18.2,52,9.6)}
 const mgThOf=g=>MGTH[g&&g.th]?g.th:'classic';
 /* the floor pattern, world-anchored: one 4 x 4 tile image per theme, scaled by the camera */
 const MGPAT={};
@@ -9510,14 +9542,14 @@ function mgLayer(h,ppt,th){th=MGTH[th]?th:'classic';const T=MGTH[th];return mgCa
       if(!isH(x-1,y)){c.moveTo(x+.025,y);c.lineTo(x+.025,y+1)}if(!isH(x+1,y)){c.moveTo(x+.975,y);c.lineTo(x+.975,y+1)}});
     c.stroke()}
   /* wall shadows fall down (light from the top), then the white walls */
-  c.save();c.setTransform(1,0,0,1,0,Math.round(.03*ppt));c.globalAlpha=T.shadow||.22;c.drawImage(tint(wv,'#000'),0,0);c.restore();
+  c.save();c.setTransform(1,0,0,1,0,Math.round((.03+(T.depth||0)*.8)*ppt));c.globalAlpha=T.shadow||.22;c.drawImage(tint(wv,'#000'),0,0);c.restore();if(T.depth){const sd=tint(wv,T.side||'#bbb');c.save();c.setTransform(1,0,0,1,0,0);for(let k=Math.max(1,Math.round(T.depth*ppt));k>0;k--)c.drawImage(sd,0,k);c.restore()}
   let wc=wv;if(T.wall||T.wallStripes){wc=tint(wv,T.wall||'#fff');const x=wc.getContext('2d');x.save();x.scale(ppt,ppt);x.translate(M,M);x.globalCompositeOperation='source-atop';
     if(T.wallStripes){x.fillStyle=T.wallStripes[0];for(let d=-Q.rows-2;d<Q.cols+Q.rows+2;d+=.36){x.beginPath();x.moveTo(d,-1);x.lineTo(d+.18,-1);x.lineTo(d+.18-Q.rows-2,Q.rows+1);x.lineTo(d-Q.rows-2,Q.rows+1);x.closePath();x.fill()}}
     if(T.wallTex)T.wallTex(x,Q);x.restore()}
   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(wc,0,0);c.restore();
   /* fixed obstacles: soft shadow, then white */
   const obPath=(x,o)=>{x.beginPath();x.moveTo(o.P[0][0],o.P[0][1]);for(let i=1;i<o.P.length;i++)x.lineTo(o.P[i][0],o.P[i][1]);x.closePath()};
-  for(const pass of [0,1]){c.save();if(!pass){c.translate(.015,.035);c.fillStyle=c.strokeStyle='rgba(0,0,0,.2)'}else{c.fillStyle=c.strokeStyle='#fff'}
+  for(const pass of (T.depth?[0,2,1]:[0,1])){c.save();if(!pass){c.translate(.015,.035+(T.depth||0)*.8);c.fillStyle=c.strokeStyle='rgba(0,0,0,.2)'}else if(pass===2){c.translate(0,T.depth);c.fillStyle=c.strokeStyle=T.side}else{c.fillStyle=c.strokeStyle=T.wall||'#fff'}
     if(pass&&T.poly){Q.ob.forEach(o=>{c.save();if(o.t==='poly')T.poly(c,o);else T.stick(c,o.P[0],o.P[1]);c.restore()});Q.circs.forEach(o=>{c.save();T.circ(c,o);c.restore()});c.restore();continue}
     Q.ob.forEach(o=>{if(o.t==='poly'){obPath(c,o);c.fill()}else{c.lineCap='round';c.lineWidth=MG.STK*2;c.beginPath();c.moveTo(o.P[0][0],o.P[0][1]);c.lineTo(o.P[1][0],o.P[1][1]);c.stroke()}});
     Q.circs.forEach(o=>{c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill()});c.restore()}
@@ -9526,7 +9558,7 @@ function mgLayer(h,ppt,th){th=MGTH[th]?th:'classic';const T=MGTH[th];return mgCa
     c.save();c.translate(o.x,o.y);c.fillStyle=c.strokeStyle='#7A5A10';c.lineWidth=.022;c.lineCap='round';circ(c,0,0,.028,'#7A5A10');
     for(let i=0;i<6;i++){c.save();c.rotate(i*Math.PI/3-Math.PI/2);c.beginPath();c.moveTo(0,-.07);c.lineTo(0,-.15);c.stroke();c.beginPath();c.moveTo(0,-.19);c.lineTo(-.045,-.135);c.lineTo(.045,-.135);c.closePath();c.fill();c.restore()}c.restore()});
   /* the cup */
-  {const [x,y]=h.cup;circ(c,x,y,MG.CUP,'#0B0B0C');const g=c.createRadialGradient(x+.02,y+.025,0,x,y,MG.CUP);g.addColorStop(0,'rgba(70,70,74,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,MG.CUP,0,7);c.fill()}
+  {const [x,y]=h.cup;if(T.cupRim){circ(c,x,y,MG.CUP*1.45,'rgba(255,255,255,.9)');circ(c,x,y+.012,MG.CUP*1.08,'#2a2a2e')}circ(c,x,y,MG.CUP,'#0B0B0C');const g=c.createRadialGradient(x+.02,y+.025,0,x,y,MG.CUP);g.addColorStop(0,'rgba(70,70,74,.55)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,MG.CUP,0,7);c.fill()}
   return {cv,M}},4)}
 function mgUi(key,w,h,paint){const k=MGC.uiKey+'|'+key;let L=MGC.ui.get(k);if(L)return L;const s=MGC.s||8,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil(w*s));cv.height=Math.max(1,Math.ceil(h*s));const c=cv.getContext('2d');if(c){c.scale(s,s);paint(c)}
   L={cv,w,h};MGC.ui.set(k,L);if(MGC.ui.size>40)MGC.ui.delete(MGC.ui.keys().next().value);return L}
@@ -9710,6 +9742,7 @@ const MGCV={W:100,H:186,
       if(g.winner!=='tie')glow=g.winner;const win=g.winner===me,L=g.winner==='tie'?mgResBox('TIE!','#010101','#FFFFFF'):win?mgResBox('YOU WON!','#FFD60A','#111114'):mgResBox('YOU LOST!','#010101','#F23654');
       if(win){/* yellow glow along every edge: ~27% at the edge, 11% 13 units in, gone by 36 */[[0,0,36,0],[100,0,64,0],[0,0,0,36],[0,H,0,H-36]].forEach(([x0,y0,x1,y1])=>{const vg=c.createLinearGradient(x0,y0,x1,y1);vg.addColorStop(0,`rgba(255,214,10,${(.27*a).toFixed(3)})`);vg.addColorStop(.36,`rgba(255,214,10,${(.11*a).toFixed(3)})`);vg.addColorStop(1,'rgba(255,214,10,0)');c.fillStyle=vg;c.fillRect(Math.min(x0,x1),Math.min(y0,y1),Math.max(36,Math.abs(x1-x0)||100),Math.max(36,Math.abs(y1-y0)||H))})}
       if(e>.35){const k=Math.min(1,(e-.35)/.25),sc=.3+.7*(1-Math.pow(1-k,3));c.save();c.translate(50,yW);c.scale(sc,sc);c.drawImage(L.cv,-L.w/2,-L.h/2,L.w,L.h);c.restore()}}
+    {if(st.pos&&st.ph&&st.ph.k==='play'&&!st.sim&&!st.sink&&!st.aim&&!st.intro&&!st.jr&&st.sent==null&&mgCan(g,me)&&g.status==='active'){const bx=X(st.pos[0]),by=Y(st.pos[1])-MG.R*s-2.2-Math.abs(Math.sin(T/280))*1.8;c.save();c.fillStyle=PCOL[me]||'#E875A5';c.strokeStyle='#fff';c.lineWidth=.6;c.lineJoin='round';c.beginPath();c.moveTo(bx-2.2,by-3);c.lineTo(bx+2.2,by-3);c.lineTo(bx,by);c.closePath();c.fill();c.stroke();c.restore()}mgPlate(c,g,st)}
     mgHud(c,g,st,glow);
     /* bottom: the prompt when you can putt, the zoom button, the menu */
     if(st.jr&&!st.intro){const e=(T-st.jr.t0)/1000;if(e>.9){const L=mgSkipBtn();c.save();c.globalAlpha=.42*Math.min(1,(e-.9)/.2);c.drawImage(L.cv,50-6.5,H-36.9-6.5,13,13);c.restore()}}
@@ -10570,13 +10603,15 @@ function hbLED(c,txt,cx,y,w,h,gap,on,off){let x=cx-hp7w(txt,w,gap)/2;c.save();fo
     if(ch===':'){c.fillStyle=on;c.beginPath();c.arc(x+w*.25,y+h*.3,w*.11,0,7);c.arc(x+w*.25,y+h*.72,w*.11,0,7);c.fill();continue}
     const Pp=hp7polys(x,y,w,h),lit=HP7[ch]||'';for(const k of 'abcdefg'){const p=Pp[k].map(([px,py])=>[px-(py-y-h/2)*.08,py]);c.beginPath();p.forEach(([px,py],j)=>j?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fillStyle=lit.includes(k)?on:off;c.fill()}}c.restore()}
 /* the round card */
-function hbCard(c,n){c.fillStyle='rgba(0,0,0,.68)';c.fillRect(-60,-10,220,400);
-  c.fillStyle='#FFFFFF';rrect(c,9.2,68.9,81.8,49.8,.5);c.fill();
-  const F=(w,px)=>`${w} ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
-  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#111111';c.font=F(900,8.4);let m=c.measureText('Round '+n).width;if(m>40){c.font=F(900,8.4*40/m)}c.fillText('Round '+n,50,77.4);
-  c.font=F(800,3.7);m=c.measureText('Score as many balls as').width;if(m>44)c.font=F(800,3.7*44/m);c.fillText('Score as many balls as',50,91.3);c.fillText('you can in 45 seconds',50,96.1);
-  c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=1.6;c.shadowOffsetY=.6;const g=c.createLinearGradient(0,105.2,0,115.2);g.addColorStop(0,'#FFA626');g.addColorStop(1,'#F08A0E');c.fillStyle=g;rrect(c,37.6,105.2,24.8,10,1.3);c.fill();c.restore();
-  c.fillStyle='#161616';c.font=F(900,3.9);c.fillText('Start',50,110.4)}
+function hbCard(c,n){/* phlook-p1 */c.fillStyle='rgba(12,10,30,.62)';c.fillRect(-60,-10,220,400);
+  const F=(w,px)=>`${w} ${px}px Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
+  c.save();c.fillStyle='rgba(0,0,0,.35)';rrect(c,9.2,70.4,81.8,49.8,4.2);c.fill();const g0=c.createLinearGradient(0,68.9,0,118.7);g0.addColorStop(0,'#2d2a5c');g0.addColorStop(1,'#1b1938');c.fillStyle=g0;rrect(c,9.2,68.9,81.8,49.8,4.2);c.fill();c.strokeStyle='#FFD447';c.lineWidth=.9;c.stroke();c.restore();
+  /* slanted red ribbon over the top edge */c.save();c.translate(50,70);c.transform(1,0,-.14,1,0,0);c.fillStyle='rgba(0,0,0,.3)';rrect(c,-24,-6.2,48,13,2.4);c.fill();c.fillStyle='#E8414B';rrect(c,-24,-7.4,48,13,2.4);c.fill();c.strokeStyle='#FFD447';c.lineWidth=.8;c.stroke();c.restore();
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#FFFFFF';c.font=F(800,8.2);let m=c.measureText('ROUND '+n).width;if(m>40)c.font=F(800,8.2*40/m);c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowOffsetY=.6;c.fillText('ROUND '+n,50,69.4);c.restore();
+  c.font=F(700,3.7);m=c.measureText('Score as many balls as').width;if(m>46)c.font=F(700,3.7*46/m);c.fillStyle='#FFFFFF';c.fillText('Score as many balls as',50,88.6);c.fillText('you can in 45 seconds',50,93.6);
+  c.fillStyle='#FFD447';c.font=F(800,2.6);c.fillText('SWIPE UP TO SHOOT',50,99.2);
+  c.save();c.fillStyle='#C99A12';rrect(c,37.6,106.4,24.8,10,5);c.fill();c.fillStyle='#FFD447';rrect(c,37.6,105.2,24.8,10,5);c.fill();c.restore();
+  c.fillStyle='#171722';c.font=F(800,4.2);c.fillText('Start',50,110.4)}
 function hbSkip(c){c.fillStyle='rgba(30,30,32,.62)';c.beginPath();c.arc(50,148,4.6,0,7);c.fill();c.fillStyle='#FFFFFF';c.beginPath();c.moveTo(48.2,145.9);c.lineTo(51.2,148);c.lineTo(48.2,150.1);c.closePath();c.fill();c.fillRect(51.6,145.9,.75,4.2)}
 /* layout scale: k<1 shrinks the 185-tall design to a short screen; ox centres it */
 const hbLay=H=>{const k=Math.min(1,H/HB.DH),ox=50*(1-k);return {k,ox,HD:H/k,xL:-ox/k,xR:100+ox/k}};
@@ -26427,7 +26462,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='169';
+const GN_VER='170';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -29900,6 +29935,26 @@ VB.sheet=function(k){const B=VB.B[k],ppl=(()=>{try{return pplPeople()}catch(_){r
   return `<h2>Play ${(titleOf(k))}</h2><div class="withl">${people}</div>
     <div class="vbbox"><div class="vbhd"><span class="pc">${VB.face()}</span><div class="ptx"><b>Play vs Bot</b><small>On this phone only. Doesn’t count in stats.</small></div></div>${lv}</div>
     <button class="link" data-act="close">Cancel</button>`};
+/* g3d-p1 3D Mini Golf: the TV's new courses (Sunny Park, Christmas Village, Pirate Cove, Neon Nights, Dino Valley) on this phone.
+   golf3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
+window.GNG3D={open:async function(){try{if(document.getElementById('g3d'))return;try{closeModal()}catch(_){}
+  const o=document.createElement('div');o.id='g3d';o.innerHTML='<div class="g3dload"><b>Mini Golf</b><span>Mowing the course…</span></div>';document.body.appendChild(o);
+  let h=await fetch('golf3d/page.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+  const q=new URLSearchParams();try{q.set('me',me||'p1');q.set('name',(typeof nm==='function'?nm(me):'')||'')}catch(_){}
+  const base=new URL('golf3d/',location.href).href;
+  h=h.replace('<head>','<head><base href="'+base+'"><script>window.G3DQ='+JSON.stringify(q.toString())+'<\/script>');
+  const f=document.createElement('iframe');f.title='Mini Golf';f.setAttribute('allow','autoplay; fullscreen');f.srcdoc=h;o.appendChild(f);
+  f.addEventListener('load',()=>{const l=o.querySelector('.g3dload');if(l)setTimeout(()=>l.remove(),600)});
+  try{history.pushState({g3d:1},'')}catch(_){}
+ }catch(e){console.error('g3d',e);GNG3D.close();try{toast('Mini Golf 3D could not load. Check your connection.')}catch(_){}}},
+ close:function(){const o=document.getElementById('g3d');if(o)o.remove();try{render()}catch(_){}}};
+addEventListener('message',e=>{const d=e.data;if(!d||!d.g3d)return;if(d.g3d==='close'){if(history.state&&history.state.g3d)history.back();else GNG3D.close()}});
+addEventListener('popstate',()=>{if(document.getElementById('g3d'))GNG3D.close()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="g3d-open"]');if(!b)return;e.stopPropagation();e.preventDefault();try{gnSfx('start')}catch(_){}GNG3D.open()},true);
+{const vs0=VB.sheet;VB.sheet=function(k){const h=vs0.apply(this,arguments);if(k!=='golf')return h;
+  const card=`<button class="g3dbig" data-act="g3d-open"><span class="g3dic">⛳</span><span class="g3dtx"><b>3D Mini Golf</b><small>New courses: Pirate Cove, Neon Nights, Dino Valley, Christmas Village and Sunny Park. Play solo or vs bots.</small></span><i>›</i></button><p class="g3dor">or play classic golf</p>`;
+  return h.replace(/(<h2>[^]*?<\/h2>)/,'$1'+card)}}
+
 {const rm0=renderModal;renderModal=function(){if(ui.modal&&ui.modal.startsWith('vb-with-')){const m=$('#modal'),k=ui.modal.slice(8);if(!G[k]||!VB.can(k)){closeModal();return}
     const HH=`<div class="sheet shnew shvb" role="dialog" aria-modal="true">${VB.sheet(k)}</div>`;if(!(window.GNPRE&&GNPRE.show&&GNPRE.show(m,HH)))m.innerHTML=HH;m.hidden=false;return}
   const out=rm0.apply(this,arguments);try{if(VB.pend&&ui.modal==='new-'+VB.pend.k){const h=document.querySelector('#modal .sheet h2');if(h&&!h.querySelector('.vbtag'))h.insertAdjacentHTML('beforeend',` <span class="vbtag">vs Bot${G[VB.pend.k]&&VB.B[VB.pend.k]&&VB.B[VB.pend.k].lv===false?'':' · '+VB.lvName(VB.pend.lvl)}</span>`)}const NB={know:1,xword:1,dg:1},mk=ui.modal&&/^(new|rules)-/.test(ui.modal)?ui.modal.replace(/^(new|rules)-/,''):null;if(mk&&NB[mk]){const sh=document.querySelector('#modal .sheet');if(sh&&!sh.querySelector('.vbnote')){const h=sh.querySelector('h2');const n='<p class="vbnote">This one needs a second person, so there\u2019s no bot for it.</p>';if(h)h.insertAdjacentHTML('afterend',n);else sh.insertAdjacentHTML('afterbegin',n)}}}catch(_){}return out}}

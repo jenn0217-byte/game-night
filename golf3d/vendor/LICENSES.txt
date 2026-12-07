@@ -1,0 +1,2 @@
+three.module.min.js  three.js r170, MIT License, Copyright 2010-2024 Three.js Authors. https://github.com/mrdoob/three.js
+cannon-es.js         cannon-es 0.20.0, MIT License, Copyright (c) 2015 cannon.js Authors. https://github.com/pmndrs/cannon-es
