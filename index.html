@@ -336,7 +336,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 .rk-tight2 .rkfit .achow:not(.rksong):not(.rkownline),.rk-tight2 .rkfit .arcsc2{display:none}
 .rk-tight3 .rkfit .acblurb{display:none}
 .rk-tight3 .rkfit h3{font-size:1.2rem}
-</style><style id="arcparty-css">/* arcparty-p1 */html.arcparty body{background:#141022}html.arcparty header,html.arcparty nav,html.arcparty #netbar,html.arcparty #updbar,html.arcparty .gbar,html.arcparty .tabbar,html.arcparty .cpmenu,html.arcparty #toast,html.arcparty #splash{display:none!important}</style></head><body>
+</style><style id="arcparty-css">/* arcparty-p1 */html.arcparty body{background:#141022}html.arcparty header,html.arcparty nav,html.arcparty #netbar,html.arcparty #updbar,html.arcparty .gbar,html.arcparty .tabbar,html.arcparty .cpmenu,html.arcparty #toast,html.arcparty #splash{display:none!important}</style><script>/* c3d-phone-p1 3D characters */window.GN3D_ROOT=new URL('c3d/',location.href).href;</script></head><body>
 <script>/* GN_IOS_LAYER */
 (function(){const nat=window.requestAnimationFrame.bind(window),natCancel=window.cancelAnimationFrame.bind(window);
 let q=[],ids=0,driving=false,last=0;
@@ -6154,15 +6154,17 @@ function bColl(p,c,ac){const t=p.top,c2=CLOTH[p.tc2];
  return ''}
 function svgWrap(vb,inner,attrs){let body=GDEFS()+inner;const h=GHASH(vb+body);body=body.split('GQZ_').join('g'+h.toString(36)+'_');
  attrs=attrs.replace('--chd:@',`--chd:-${(h%9*.61).toFixed(2)}s`);return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`}
-function svgFull(p,mood,pose){GBEGIN();const bd=body(p,pose||mood);const pm=pose||mood,top=Math.min(pm==='cheer'||pm==='shocked'||pm==='cry'?-6:0,HTOP[p.hat]==null?0:HTOP[p.hat]-4);
+function svgFull(p,mood,pose){const s=svgFull2D(p,mood,pose);try{return window.C3D?C3D.swap(s,p,pose||mood,'full'):s}catch(_){return s}} /* ch3d-p1 */
+function svgFull2D(p,mood,pose){GBEGIN();const bd=body(p,pose||mood);const pm=pose||mood,top=Math.min(pm==='cheer'||pm==='shocked'||pm==='cry'?-6:0,HTOP[p.hat]==null?0:HTOP[p.hat]-4);
  const inner=`<g class="chall"><g class="chhd">${head(p,mood,'back')}</g>${bd.svg}<g class="chhd">${head(p,mood,'front')}</g></g>`;
  return svgWrap(`0 ${top} 200 ${bd.H-top}`,inner,`role="img" aria-label="Character, ${mood}" data-ch="live" data-chm="${pm||'happy'}" style="--chd:@"`)}
 function svgHead(p,mood,vb='14 2 172 194'){GBEGIN();const inner=head(p,mood||'');return svgWrap(vb,inner,'aria-hidden="true"')}
 /* game circles: the finished bust is drawn once into an image and reused (2 DOM nodes per avatar instead of ~60, same picture) */
 const BIMG=new Map();
-function svgBustImg(p,mood){const s=svgBust(p,mood);let u=BIMG.get(s);if(!u){try{u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))}catch(_){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}if(BIMG.size>400)BIMG.clear();BIMG.set(s,u)}
- return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img"><image href="${u}" width="100" height="100"/></svg>`}
-function svgBust(p,mood){GBEGIN();const inner=bust(p,mood||'');return svgWrap(bustVB(p),inner,`aria-hidden="true" data-ch="bust" style="--chd:@"`)}
+function svgBustImg(p,mood){const s=svgBust(p,mood),c3k=(/^<svg data-c3k="([^"]+)"/.exec(s)||[])[1];let u=BIMG.get(s);if(!u){try{u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))}catch(_){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}if(BIMG.size>400)BIMG.clear();BIMG.set(s,u)}
+ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img"${c3k?` data-c3k="${c3k}"`:''}><image href="${u}" width="100" height="100"/></svg>`}
+function svgBust(p,mood){const s=svgBust2D(p,mood);try{return window.C3D?C3D.swap(s,p,mood,'bust'):s}catch(_){return s}} /* ch3d-p1 */
+function svgBust2D(p,mood){GBEGIN();const inner=bust(p,mood||'');return svgWrap(bustVB(p),inner,`aria-hidden="true" data-ch="bust" style="--chd:@"`)}
 
 /* ---- Mii-style editing (Nov 27): +/- buttons instead of fiddly sliders, face close-up while editing face parts ---- */
 const ADJ={es:['Size','Smaller','Bigger'],ey:['Up / down','Up','Down'],eg:['Spacing','Closer','Farther'],et:['Tilt','Tilt in','Tilt out'],fw:['Width','Narrower','Wider'],
@@ -6242,7 +6244,7 @@ function panel(){const p=mkView(E.d),t=TABS[E.tab];let h='';
   if(pt.note)h+=`<p class="chnote">${pt.note}</p>`;
  }return h}
 function stage0(){const fz=/^(face|eyes|brows|nose|mouth|extras)$/.test(E.tab);return (fz?svgHead(mkView(E.d),E.mood==='happy'?'':E.mood,'16 6 168 190'):svgFull(E.d,E.mood)).replace('<svg ',`<svg class="chbig chm-${E.mood}${fz?' chzoom':''}" `)}
-function repaint(){const v=document.getElementById('chx');if(!v)return;E.snap=JSON.stringify(E.d);
+function repaint(){const v=document.getElementById('chx');if(!v)return;if(v.classList.contains('m3')){try{MK3D.paint()}catch(_){}const sv=document.querySelector('[data-act=ch-save]');if(sv){sv.disabled=!E.dirty;if(E.dirty)sv.textContent='Save'}return} /* mk3d-p1b */E.snap=JSON.stringify(E.d);
  v.querySelector('.chstage .chfig').innerHTML=stage();
  v.querySelector('.chmoods').innerHTML=MOODS.map(([k,n])=>`<button type="button" class="chchip ${E.mood===k?'on':''}" data-chmood="${k}">${n}</button>`).join('');
  v.querySelector('.chtabs').innerHTML=tabsHtml();
@@ -6409,7 +6411,8 @@ html.dark .chmove{background:#24252C}html.dark .chmove p{color:#B9BED0}html.dark
 html.dark .chidc{background:#1B1C22}html.dark .chidh b{color:#fff}`;
  (document.head||document.documentElement).appendChild(st2)}
 
-function view(){if(!E.d)open(me||'p1');
+function view(){const s=view2D();try{window.CHE=()=>E;window.CHPANEL=t=>{const o=E.tab;E.tab=t;let h='';try{h=panel()}finally{E.tab=o}return h};if(window.MK3D&&MK3D.ready()){MK3D.open(E.d);return s.replace(/<div id="chx">[\s\S]*$/,MK3D.html())}}catch(_){}return s} /* mk3d-p1b */
+function view2D(){if(!E.d)open(me||'p1');
  return `<div class="bar"><button class="back" data-act="ch-back" aria-label="Back (your changes are saved)">←</button><h1>Your character</h1><button class="btn chsave" data-act="ch-save" ${E.dirty?'':'disabled'}>Save</button></div>
  <div id="chx"><div class="chstage"><span class="chhid" hidden></span><div class="chrail chrl"></div><div class="chfig"></div><div class="chrail chrr"></div><div class="chmoods"></div><div class="chbar"><button type="button" class="chpill" data-chundo="1">${UNDO}Undo</button><p class="chhint" hidden></p><button type="button" class="chpill dk" data-chideas="1">${DIE}Pick a look</button></div></div>
  <div class="chbtns"></div>
@@ -6446,7 +6449,7 @@ function resultMoment(g){try{if(!g||g.status!=='done'||!(g.winner==='p1'||g.winn
   setTimeout(()=>{try{if(route.screen==='game'&&route.id&&route.id!==g.id){try{if(pre)pre.remove();pre=null}catch(_){}return}}catch(_){}try{window.__chresSync&&window.__chresSync(o)}catch(_){}try{window.GNH86&&GNH86.figs&&GNH86.figs(o)}catch(_){}document.body.appendChild(o);nf(()=>{try{if(pre)pre.remove();pre=null}catch(_){}try{if(tie){gnSfx('ding');setTimeout(()=>{try{gnFx('coin',{pitch:.84})}catch(_){}},200)}else if(!gnResQuiet(g))gnSfx(mineWon?'win':'lose')}catch(_){}if((mineWon||tie)&&!gnResQuiet(g))nf(()=>{try{gnImpact(tie?'soft':'win')}catch(_){}nf(()=>{try{gnConfetti(tie?50:undefined)}catch(_){}})})});
     setTimeout(()=>{if(o.isConnected)o.classList.add('out');setTimeout(()=>o.remove(),400)},6500)},(G[g.type]&&G[g.type].resBeat!=null)?G[g.type].resBeat:400)}catch(_){}}
 function gnResQuiet(g){try{const R=g&&window.__gnRQ&&window.__gnRQ[g.type];if(R)return !!R(g)}catch(_){}try{return !!(g&&G[g.type]&&G[g.type].resQuiet&&G[g.type].resQuiet(g))}catch(_){return false}}window.__gnRQok=1;
-const IMG={};function img(p,mood){const c=get(p),k=p+'|'+(mood||'')+'|'+JSON.stringify(c);let e=IMG[k];if(!e){e=IMG[k]=new Image();e.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgBust(seas(c),mood||'').replace('<svg ','<svg width="264" height="264" '))}return e}
+const IMG={};function img(p,mood){const c=get(p),k=p+'|'+(mood||'')+'|'+JSON.stringify(c)+'|'+(window.C3D?C3D.ver:0);let e=IMG[k];if(!e){e=IMG[k]=new Image();e.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgBust(seas(c),mood||'').replace('<svg ','<svg width="264" height="264" '))}return e}
 function drawHead(cx,p,x,y,r,mood){const e=img(p,mood);if(!e.complete||!e.naturalWidth)return false;cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();cx.fillStyle='#fff';cx.fill();cx.drawImage(e,x-r,y-r,2*r,2*r);cx.restore();return true}
 function preload(){['p1','p2'].forEach(p=>img(p))}
 function vb(p,mood,pose){const bd=body(p,pose||mood),pm=pose||mood,top=pm==='cheer'||pm==='shocked'||pm==='cry'?-6:4;return [top,bd.H-top]}
@@ -26464,7 +26467,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='173';
+const GN_VER='174';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -32566,4 +32569,162 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
 .gn4al .g4at>b{display:block;font:800 1rem/1.2 Fredoka,var(--display,inherit);color:#1B2033}.gn4al small{display:block;margin-top:2px;font:600 .86rem/1.35 var(--body,inherit);color:#5A5E6E}.gn4al small b{font:inherit;font-weight:800;color:#1B2033}
 .gn4al .g4ao{flex:none;border:0;border-radius:12px;background:#FF4F8B;color:#fff;font:800 .95rem Fredoka,var(--display,inherit);padding:9px 12px;box-shadow:0 3px 0 #C7286A}
 .gn4al .g4ax{flex:none;align-self:flex-start;border:0;background:none;color:#9A9DAA;font-size:1.2rem;line-height:1;padding:0 2px}
-</style></body></html>
+</style><script>/* ch3d-p1 every 2D character picture becomes a picture of the player's 3D character.
+   ch.js calls C3D.swap(svg, look, mood, kind) from svgBust / svgFull: when the 3D picture of that look is ready it returns an SVG
+   with the same viewBox holding the 3D picture, else it returns the 2D SVG and renders the 3D one in the background
+   (pictures already on screen are swapped in place; C3D.ver goes up so canvas caches redraw).
+   Off with ?no3d, ?no3dpics or no WebGL: the 2D pictures stay. */
+(function () {
+  'use strict';
+  const off = (() => { try { if (/[?&](no3d|no3dpics)\b/.test(location.search)) return true; const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')) } catch (_) { return true } })();
+  let G = null, loading = null; const done = new Map(), queue = [], want = new Set(); let busy = false;
+  const MOOD = { cheer: { mouth: 'grin', anim: 'cheer', t: .35 }, happy: {}, '': {}, smug: { mouth: 'smirk' }, shocked: { mouth: 'oh' }, angry: { mouth: 'straight', anim: 'sulk', t: .5 }, pout: { mouth: 'straight', anim: 'sulk', t: .5 }, cry: { mouth: 'straight', anim: 'sulk', t: .5 }, sleepy: { mouth: 'small' } };
+  function load() { if (off) return Promise.resolve(null); return loading || (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m => m.canWebGL() ? m.init() : null).then(g => { G = g; warm(); pump(); return g }).catch(e => { console.warn('3D pictures off:', e && e.message); return null })) }
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(36) };
+  function keyOf(look, mood, kind, vb) { const L = G.look(look || {}), m = MOOD[mood || ''] || {}; if (m.mouth) L.mouth = m.mouth; return { L, m, k: hash(JSON.stringify(L) + '|' + (m.anim || '') + '|' + kind) } }
+  function warm() { // the players' pictures first, before any screen asks (games draw their HUD once)
+    try { const CHg = window.CH; if (!CHg || !CHg.get) return; const seats = Object.keys(window.chars || {}).concat(['p1', 'p2']);
+      for (const p of new Set(seats)) { try { CHg.mini(p); CHg.full(p, 'happy') } catch (_) { } } } catch (_) { } }
+  function pump() {
+    if (busy || !G || !queue.length) return; busy = true; const j = queue.shift();
+    const run = () => G.preload({ c3: j.L }).then(() => {
+      const ch = { c3: j.L }, w = j.kind === 'full' ? 220 : 264, h = j.kind === 'full' ? 360 : 264; // one picture per look: every viewBox fits it
+      const o = j.kind === 'full' ? { w, h, anim: j.m.anim, t: j.m.t || 0, y0: -.02, y1: 1.04 } : { w, h, frame: 'head', anim: j.m.anim, t: j.m.t || 0 };
+      done.set(j.k, G.snapshot(ch, o).toDataURL('image/png')); C3D.ver++;
+      for (const el of document.querySelectorAll(`[data-c3k="${j.k}"]`)) { const s = el.getAttribute('data-ch') === 'img' ? `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${done.get(j.k)}" width="100" height="100"/></svg>` : j.fill(); if (s) el.outerHTML = s }
+      try { window.dispatchEvent(new CustomEvent('ch3d', { detail: j.k })) } catch (_) { }
+    }).catch(e => console.warn('3D picture', e && e.message));
+    (window.requestIdleCallback && queue.length < 4 ? new Promise(r => requestIdleCallback(r, { timeout: 200 })) : Promise.resolve()).then(run).finally(() => { busy = false; want.delete(j.k); setTimeout(pump, 16) });
+  }
+  function svgOf(src, vb, url) { // same viewBox and root attributes as the 2D picture, the 3D picture standing on its bottom edge
+    const m = /^<svg\b([^>]*)>/.exec(src); let at = m ? m[1].replace(/\s(viewBox|xmlns)="[^"]*"/g, '') : ''; at = at.replace(/\sdata-c3k="[^"]*"/, '');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>` }
+  const C3D = window.C3D = {
+    ver: 0, load, ready: () => !!G,
+    swap(src, look, mood, kind) {
+      if (off || !src || typeof src !== 'string') return src; if (!G) { load(); return src }
+      const mv = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(src); if (!mv) return src; const vb = mv.slice(1, 5).map(Number);
+      let K; try { K = keyOf(look, mood, kind, vb) } catch (_) { return src }
+      const u = done.get(K.k); if (u) return svgOf(src, vb, u);
+      if (!want.has(K.k)) { want.add(K.k); queue.push({ k: K.k, L: K.L, m: K.m, kind, vb, fill: () => svgOf(src, vb, done.get(K.k)) }); pump() }
+      return src.replace(/^<svg\b/, `<svg data-c3k="${K.k}"`);
+    }
+  };
+  load();
+})();
+
+/* mk3d-p1 the 3D character maker for phones (TV controller /p and the phone app).
+   Same flow as the 2D maker: it edits CH.editing().d, so Join / Save send the same look object as before.
+   The 3D choices go in d.c3 (option names from gn3d OPT); the 2D fields stay as they were, so nothing old breaks.
+   An old 2D character opens translated (gn3d look(): nearest hair shape, colours, outfit).
+   Falls back to the 2D maker when there is no WebGL or ?no3d. */
+(function () {
+  'use strict';
+  const TH = (window.GN3D_ROOT || '/') + 'char/thumbs/', E = () => (window.CHE ? window.CHE() : CH.editing()); // the phone app keeps CH private: its view() sets window.CHE
+  let openD = null, G = null, loading = null, R = null, sc = null, cam = null, P = null, raf = 0, tab = 'hair', yaw = 0, drag = null, pk = '', hist = [], zoomT = 0, zoom = 0, last = 0, built = 0;
+  const can = (() => { try { if (/[?&]no3d/.test(location.search)) return false; const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch (_) { return false } })();
+  function load() { if (!can) return Promise.resolve(null); return loading || (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m => m.init()).then(g => { G = g; return g }).catch(e => { console.warn('3D maker off:', e && e.message); return null })) }
+  const nice = s => String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()).replace('Zip hoodie', 'Zip-up hoodie').replace('Tshirt', 'T-shirt').replace('High tops', 'High-tops');
+  const hex = (tab, k) => '#' + (tab[k] || 'cccccc');
+  function c3() { const d = E().d || (E().d = {}); if (!d.c3) { const L = G.look(d); d.c3 = L } return d.c3 }
+  const TABS = {
+    color: { n: 'Color', host: 1, parts: () => [{ host: 'color' }] },   // the phone app's own game-colour picker (window.CHPANEL), shown only there
+    hair: { n: 'Hair', head: 1, parts: () => [{ tiles: 'hairstyle', opts: G.OPT.hairstyles, img: v => 'hair_' + v, wide: 1 }, { sw: 'hair', n: 'Color', tab: G.OPT.haircol }] },
+    face: { n: 'Face', head: 1, parts: () => [{ sw: 'skin', n: 'Skin', tab: G.OPT.skins }, { tog: [['blush', 'Blush', .45, 0], ['lashes', 'Lashes', true, false]] }] },
+    eyes: { n: 'Eyes', head: 1, parts: () => [{ tiles: 'eyes', n: 'Style', opts: G.OPT.eyes, img: v => 'eyes_' + v }, { sw: 'eye', n: 'Color', tab: G.OPT.eyecol }] },
+    brows: { n: 'Brows', head: 1, parts: () => [{ tiles: 'brows', n: 'Style', opts: G.OPT.brows, img: v => 'brows_' + v }] },
+    nose: { n: 'Nose', head: 1, parts: () => [{ tiles: 'nose', n: 'Style', opts: G.OPT.noses, img: v => 'nose_' + v }] },
+    mouth: { n: 'Mouth', head: 1, parts: () => [{ tiles: 'mouth', n: 'Style', opts: G.OPT.mouths, img: v => 'mouth_' + v }] },
+    top: { n: 'Top', parts: () => [{ tiles: 'top', n: 'Style', opts: G.OPT.tops, img: v => 'top_' + v }, { sw: 'topcol', n: 'Color', tab: G.OPT.topcol }, { chips: 'pattern', n: 'Pattern', opts: G.OPT.patterns }].concat(c3().pattern && c3().pattern !== 'plain' ? [{ sw: 'topcol2', n: 'Second color', tab: G.OPT.topcol }] : []) },
+    bottom: { n: 'Bottoms', parts: () => (/dress/.test(c3().top) ? [{ note: 'A dress covers the bottoms. Pick a top to choose jeans or a skirt.' }] : [{ tiles: 'bottom', n: 'Style', opts: G.OPT.bottoms, img: v => 'bottom_' + v }, { sw: 'pants', n: 'Color', tab: G.OPT.pantscol, hex: 1 }]) },
+    shoes: { n: 'Shoes', parts: () => [{ tiles: 'shoes', n: 'Style', opts: G.OPT.shoes, img: v => 'shoes_' + v }, { sw: 'shoecol', n: 'Color', tab: G.OPT.shoecol }] }
+  };
+  function panel() {
+    const L = c3(); let h = '';
+    for (const pt of TABS[tab].parts()) {
+      if (pt.host) { try { h += window.CHPANEL(pt.host) } catch (_) { } }
+      if (pt.note) h += `<p class="chnote">${pt.note}</p>`;
+      if (pt.tiles) h += `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles m3tiles${pt.wide ? ' m3hair' : ''}">` + pt.opts.map(v => `<button type="button" class="chtile m3t ${L[pt.tiles] === v ? 'on' : ''}" data-m3k="${pt.tiles}" data-m3v="${v}" aria-label="${nice(v)}"><img src="${TH}${pt.img(v)}.png" alt="" loading="lazy">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`).join('') + '</div>';
+      if (pt.sw) h += `<p class="chlbl">${pt.n}</p><div class="chsws">` + Object.keys(pt.tab).map(k => { const v = pt.hex ? hex(pt.tab, k) : k, on = pt.hex ? String(L[pt.sw] || '').toLowerCase() === v.toLowerCase() : L[pt.sw] === k; return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(pt.tab, k)}" data-m3k="${pt.sw}" data-m3v="${v}" aria-label="${pt.n} ${nice(k)}"></button>` }).join('') + '</div>';
+      if (pt.chips) h += `<p class="chlbl">${pt.n}</p><div class="chtogs">` + pt.opts.map(v => `<button type="button" class="chchip ${(L[pt.chips] || pt.opts[0]) === v ? 'on' : ''}" data-m3k="${pt.chips}" data-m3v="${v}">${nice(v)}</button>`).join('') + '</div>';
+      if (pt.tog) h += '<div class="chtogs">' + pt.tog.map(([k, n, on]) => { const is = !!L[k]; return `<button type="button" class="chchip ${is ? 'on' : ''}" data-m3tog="${k}">${n}</button>` }).join('') + '</div>';
+    }
+    return h;
+  }
+  function html() {
+    return `<div id="chx" class="m3"><div class="chstage m3stage"><canvas class="m3c" aria-label="Your character, drag to turn"></canvas><p class="m3hint">Drag to turn</p></div>
+ <div class="chbtns"><button type="button" class="btn" data-m3rand="1">🎲 Random</button><button type="button" class="btn ghost" data-m3undo="1">↶ Undo</button></div>
+ <div class="chtabs m3tabs" role="tablist">${Object.entries(TABS).filter(([k, t]) => !t.host || window.CHPANEL).map(([k, t]) => `<button type="button" class="chtab ${tab === k ? 'on' : ''}" data-m3tab="${k}">${t.n}</button>`).join('')}</div><div class="chpanel m3panel">${panel()}</div></div>`;
+  }
+  function rebuild() {
+    const L = c3(), k = JSON.stringify(L); if (k === pk && P) return; pk = k;
+    const old = P; P = G.make({ c3: L }); P.root.rotation.y = yaw; P.shadow && (P.shadow.visible = true); sc.add(P.root); P.play('idle');
+    if (old) { sc.remove(old.root); try { old.dispose() } catch (_) { } try { G.people.delete(old) } catch (_) { } }
+  }
+  function frame(dt) {
+    const H = G.height, want = TABS[tab].head ? 1 : 0; zoom += (want - zoom) * Math.min(1, dt * 6);
+    const cy = H * (.5 + .27 * zoom), dist = H * (2.35 - 1.05 * zoom);
+    cam.position.set(0, cy + H * .04, dist); cam.lookAt(0, cy, 0);
+  }
+  function loop(t) {
+    raf = 0; const cv = document.querySelector('#chx.m3 .m3c'); if (!cv || !P) return;
+    if (R.domElement !== cv) return;
+    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
+    if (!drag) yaw += (Math.sin(t / 2600) * .25 - yaw) * 0; // stays where the player turned it
+    P.root.rotation.y = yaw; P.update(dt); frame(dt);
+    const w = cv.clientWidth | 0, h = cv.clientHeight | 0; if (w && h && (cv.width !== w * R.getPixelRatio() || cv.height !== h * R.getPixelRatio())) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }
+    R.render(sc, cam); raf = requestAnimationFrame(loop);
+  }
+  function stage() {
+    const cv = document.querySelector('#chx.m3 .m3c'); if (!cv) return;
+    const T = G.T; if (!R || R.domElement !== cv) { if (R) try { R.dispose() } catch (_) { } R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.outputColorSpace = T.SRGBColorSpace; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)) }
+    if (!sc) { sc = new T.Scene(); G.lights(sc); cam = new T.PerspectiveCamera(30, 1, .05, 50) }
+    rebuild(); if (!raf) { last = 0; raf = requestAnimationFrame(loop) }
+    if (!cv.dataset.m3) { cv.dataset.m3 = 1;
+      cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y0: yaw }; cv.setPointerCapture(e.pointerId) });
+      cv.addEventListener('pointermove', e => { if (drag) yaw = drag.y0 + (e.clientX - drag.x) * .012 });
+      const up = () => { drag = null }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up) }
+  }
+  function repanel() { const p = document.querySelector('#chx.m3 .m3panel'); if (p) p.innerHTML = panel(); document.querySelectorAll('#chx.m3 [data-m3tab]').forEach(b => b.classList.toggle('on', b.dataset.m3tab === tab)) }
+  function dirty() { E().dirty = true; const sv = document.querySelector('[data-act=ch-save]'); if (sv) { sv.disabled = false; sv.textContent = 'Save' } }
+  function set(k, v) { const L = c3(); hist.push(JSON.stringify(L)); if (hist.length > 60) hist.shift(); L[k] = v; dirty(); rebuild(); repanel(); try { gnSfx('tap') } catch (_) { } }
+  function rand() {
+    const L = c3(), O = G.OPT, pick = a => a[Math.floor(Math.random() * a.length)], key = t => pick(Object.keys(t)); hist.push(JSON.stringify(L));
+    Object.assign(L, { hairstyle: pick(O.hairstyles), hair: key(O.haircol), skin: key(O.skins), eyes: pick(O.eyes), eye: key(O.eyecol), brows: pick(O.brows), nose: pick(O.noses), mouth: pick(O.mouths),
+      top: pick(O.tops), topcol: key(O.topcol), pattern: Math.random() < .7 ? 'plain' : pick(O.patterns), topcol2: key(O.topcol), bottom: pick(O.bottoms), pants: hex(O.pantscol, key(O.pantscol)), shoes: pick(O.shoes), shoecol: key(O.shoecol), lashes: Math.random() < .5, blush: Math.random() < .7 ? .45 : 0 });
+    dirty(); rebuild(); repanel();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('#chx.m3 button'); if (!b || !G) return; const ds = b.dataset;
+    if (ds.m3tab) { tab = ds.m3tab; repanel(); return }
+    if (ds.m3k) { set(ds.m3k, ds.m3v); return }
+    if (ds.m3tog) { const L = c3(), t = { blush: [.45, 0], lashes: [true, false] }[ds.m3tog]; set(ds.m3tog, L[ds.m3tog] ? t[1] : t[0]); return }
+    if (ds.m3rand) { rand(); return }
+    if (ds.m3undo) { const s = hist.pop(); if (s) { E().d.c3 = JSON.parse(s); dirty(); rebuild(); repanel() } }
+  });
+  window.MK3D = {
+    can, load,
+    ready: () => !!G,                       // 3D maker usable now (module loaded)
+    open(d) { d = d || E().d; if (d && d === openD) return; openD = E().d = d; tab = window.CHPANEL ? 'color' : 'hair'; hist = []; yaw = 0; pk = ''; if (G) c3() },   // start editing a look (old 2D looks get their 3D translation)
+    html: () => (G ? html() : ''),
+    paint() { if (G) { c3(); stage(); if (TABS[tab].host) repanel() } },
+    col(c) { if (!G || !E().d) return; const L = c3(), O = G.OPT.topcol; let best = null, bd = 1e9; const rgb = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255] }, a = rgb(c);
+      for (const k in O) { const q = rgb(O[k]), dd = (a[0] - q[0]) ** 2 + (a[1] - q[1]) ** 2 + (a[2] - q[2]) ** 2; if (dd < bd) { bd = dd; best = k } } if (best) { L.topcol = best; rebuild(); repanel() } },
+    close() { if (raf) cancelAnimationFrame(raf); raf = 0; if (P) { try { P.dispose() } catch (_) { } try { G.people.delete(P) } catch (_) { } } P = null; pk = '' }
+  };
+  const st = document.createElement('style'); st.id = 'mk3d-css'; st.textContent = `
+#chx.m3 .m3stage{position:relative;height:min(46vh,380px);border-radius:20px;background:radial-gradient(120% 90% at 50% 20%,#fff 0,#EEF1F7 60%,#DCE2EE 100%);overflow:hidden;touch-action:none}
+html.dark #chx.m3 .m3stage{background:radial-gradient(120% 90% at 50% 20%,#3A3D4A 0,#24252C 70%)}
+#chx.m3 .m3c{width:100%;height:100%;display:block;cursor:grab}
+#chx.m3 .m3hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font:700 12px var(--display,system-ui);opacity:.45;pointer-events:none}
+#chx.m3 .m3tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#chx.m3 .m3tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#chx.m3 .m3tiles.m3hair{grid-template-columns:repeat(3,1fr)}
+#chx.m3 .m3t{display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px;aspect-ratio:auto;height:auto;min-height:0}
+#chx.m3 .chlbl{margin-top:14px}
+#chx.m3 .m3t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E9EDF4}
+#chx.m3 .m3t span{font:800 11px var(--display,system-ui);line-height:1.1;text-align:center}`;
+  (document.head || document.documentElement).appendChild(st);
+  load();
+})();
+</script></body></html>
