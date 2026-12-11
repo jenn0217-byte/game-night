@@ -26,11 +26,12 @@ const OPT = {
   shoecol: { navy: '2B3A78', white: 'F2F2EE', black: '2A2A30', red: 'D94848', pink: 'E7478F', purple: '8E63D2', teal: '2FA39A', yellow: 'F2C641', brown: '7A4A2C', tan: 'C49A6C', gray: '8C929C', green: '4E9A4A' },
   pantscol: { denim: '2F3D63', light_denim: '3B6E9E', sky: '7FB8E6', black: '1E2233', gray: '6B7189', brown: '8B5A3C', khaki: 'C9B79C', pink: 'FF8FB8', green: '2DBE8C', red: 'C9302C' },
   hairstyles: [],   // filled from /char/hair/hair.json
-  skins: { porcelain: 'FCE3D6', fair: 'F8D2B8', peach: 'FCB585', rosy: 'F2B39A', light_tan: 'EFB88C', beige: 'E3A574', golden: 'D69A62', olive: 'C49A6C', tan: 'BE7D4E', caramel: 'A8693F', brown: '8D5530', chestnut: '74452B', deep: '5A3521', ebony: '3F2519' },
+  skins: { porcelain: 'FCE3D6', ivory: 'F9E2C8', fair: 'F8D2B8', rosy_fair: 'F6C6B4', peach: 'FCB585', rosy: 'F2B39A', light_tan: 'EFB88C', sand: 'E8BE95', beige: 'E3A574', warm_beige: 'DDA07A', golden: 'D69A62', honey: 'CF9157', olive: 'C49A6C', cool_olive: 'B89A72', tan: 'BE7D4E', amber: 'B5733F', caramel: 'A8693F', bronze: '9A5E38', brown: '8D5530', mocha: '80502F', chestnut: '74452B', cocoa: '66402A', deep: '5A3521', espresso: '4B2C1E', ebony: '3F2519', deep_ebony: '33201A' },
   eyecol: { brown: '8E5530', dark: '4A2A1A', hazel: '8C7838', green: '4F8C4C', blue: '4C82BE', gray: '7E8C98' },
-  haircol: { black: '2B2522', darkbrown: '4A2E1E', brown: '7A4A2A', lightbrown: 'A36B40', auburn: '8C3B22', red: 'B3362A', ginger: 'C9672F', strawberry: 'E3A27A', blonde: 'D9B46E', platinum: 'EDE0BE', gray: 'A9A9AB', white: 'F1EFEA', pink: 'E58BB2', purple: '8E63D2', blue: '4F7FD8', teal: '2B9AA0' },
+  haircol: { jet: '161214', black: '2B2522', soft_black: '3A302B', espresso: '3A2418', darkbrown: '4A2E1E', chestnut: '6B3E26', brown: '7A4A2A', ash_brown: '7D6A58', lightbrown: 'A36B40', caramel: 'B07A45', honey: 'C99A5B', auburn: '8C3B22', copper: 'B5532A', red: 'B3362A', burgundy: '6E1F2E', ginger: 'C9672F', strawberry: 'E3A27A', golden: 'E0B860', blonde: 'D9B46E', ash_blonde: 'C9BA97', platinum: 'EDE0BE', silver: 'C8CACC', gray: 'A9A9AB', white: 'F1EFEA', pink: 'E58BB2', hot_pink: 'E8478F', lavender: 'B59ADB', purple: '8E63D2', navy: '2E3E7E', blue: '4F7FD8', teal: '2B9AA0', mint: '7FCFB0', green: '3E9A54', orange: 'E07B2A' },
   topcol: { gray: 'B9C0CA', white: 'F2F2EE', black: '3A3A44', navy: '2E3E6E', red: 'D94848', maroon: '7E2638', pink: 'E7478F', light_pink: 'F5A9C8', orange: 'F08A3A', yellow: 'F2C641', mint: '8FDCC0', green: '4FB06A', olive: '7B8446', teal: '2B9AA0', sky: '7CC3EE', blue: '4F86D8', lavender: 'B9A3E8', purple: '8E63D2', brown: '8A5A3C', tan: 'D9BE96' }
 };
+const FMR = { fEyeY: 4, fEyeGap: 4, fEyeSize: 2, fEyeRot: 2, fBrowY: 6, fBrowGap: 4, fBrowSize: 4, fBrowRot: 4, fNoseY: 5, fNoseSize: 4, fMouthY: 5, fMouthSize: 4 }; // face-p1 Wii-style steps either side
 const PLAIN = { eyes: 'round', nose: 'button', mouth: 'smile', brows: 'default', lashes: false, skin: 'peach', eye: 'brown', hair: 'darkbrown', top: 'hoodie', topcol: 'gray', pattern: 'plain', blush: .45, hairstyle: 'pLongStraight', bottom: 'jeans', shoes: 'sneakers', shoecol: 'white', legs: 'bare' };
 /* the 2D maker's hair shapes (ch.js HB_N) -> nearest 3D style; a missing style falls back to the first one in hair.json */
 const HB2 = ['nimxxShort', 'toigobluntbob', 'upLayeredFlip', 'pLongStraight', 'upLongWavyBangs', 'zepBratzCurls', 'whiteBun', 'pWavyBuns', 'vHighPony', 'culturalibrehair01', 'vBobBuns', 'elvsdoublemhbraid', 'creBeatriceCurls', 'midD2', 'elvsfrenchbraidvariation', 'elvsmaxwellhair'];
@@ -151,6 +152,35 @@ function makeMats(L) {
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6')
   };
 }
+/* face-p1: the head's shape keys (nose, eyes, mouth) have no normals in the game file, so a nose was drawn with the flat face's
+   shading and vanished from the front. Re-shade the head from its current shape: smooth normals over welded positions. */
+function reshade(m) {
+  const g = m.geometry, P = g.attributes.position, n = P.count, ma = g.morphAttributes.position || [], inf = m.morphTargetInfluences || [], rel = g.morphTargetsRelative;
+  if (!g.attributes.normal) return;
+  const p = new Float32Array(P.array);
+  for (let k = 0; k < ma.length; k++) { const w = inf[k]; if (!w) continue; const d = ma[k].array; if (rel) for (let i = 0; i < p.length; i++) p[i] += w * d[i]; else for (let i = 0; i < p.length; i++) p[i] += w * (d[i] - P.array[i]) }
+  let key = g.userData.weld;
+  if (!key) { const map = new Map(), a = P.array; key = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const s = Math.round(a[3 * i] * 1e5) + ',' + Math.round(a[3 * i + 1] * 1e5) + ',' + Math.round(a[3 * i + 2] * 1e5); let v = map.get(s); if (v === undefined) { v = map.size; map.set(s, v) } key[i] = v }
+    g.userData.weld = key; g.userData.nw = map.size }
+  const acc = new Float32Array(g.userData.nw * 3), idx = g.index ? g.index.array : null, tn = idx ? idx.length : n;
+  for (let t = 0; t < tn; t += 3) { const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
+    const ux = p[3 * b] - p[3 * a], uy = p[3 * b + 1] - p[3 * a + 1], uz = p[3 * b + 2] - p[3 * a + 2], vx = p[3 * c] - p[3 * a], vy = p[3 * c + 1] - p[3 * a + 1], vz = p[3 * c + 2] - p[3 * a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const v of [a, b, c]) { const k3 = 3 * key[v]; acc[k3] += nx; acc[k3 + 1] += ny; acc[k3 + 2] += nz } }
+  // smooth the normal field a little: the sculpted head has faint terraces (horizontal lines on the forehead)
+  let E = g.userData.edges; if (!E) { const st = new Set(), ea = [];
+    for (let t = 0; t < tn; t += 3) { const v = [idx ? idx[t] : t, idx ? idx[t + 1] : t + 1, idx ? idx[t + 2] : t + 2].map(q => key[q]);
+      for (const [x, y] of [[v[0], v[1]], [v[1], v[2]], [v[2], v[0]]]) { const lo = Math.min(x, y), hi = Math.max(x, y), h = lo * 1048576 + hi; if (lo !== hi && !st.has(h)) { st.add(h); ea.push(lo, hi) } } }
+    E = g.userData.edges = new Int32Array(ea) }
+  for (let i = 0; i < acc.length; i += 3) { const l = Math.hypot(acc[i], acc[i + 1], acc[i + 2]) || 1; acc[i] /= l; acc[i + 1] /= l; acc[i + 2] /= l }
+  const IT = (typeof window !== 'undefined' && window.__NSM != null) ? window.__NSM : 20;
+  for (let it = 0; it < IT; it++) { const nx = acc.slice();
+    for (let e = 0; e < E.length; e += 2) { const a3 = 3 * E[e], b3 = 3 * E[e + 1]; nx[a3] += acc[b3]; nx[a3 + 1] += acc[b3 + 1]; nx[a3 + 2] += acc[b3 + 2]; nx[b3] += acc[a3]; nx[b3 + 1] += acc[a3 + 1]; nx[b3 + 2] += acc[a3 + 2] }
+    for (let i = 0; i < acc.length; i += 3) { const l = Math.hypot(nx[i], nx[i + 1], nx[i + 2]) || 1; acc[i] = nx[i] / l; acc[i + 1] = nx[i + 1] / l; acc[i + 2] = nx[i + 2] / l } }
+  const N = g.attributes.normal.array;
+  for (let i = 0; i < n; i++) { const k3 = 3 * key[i], x = acc[k3], y = acc[k3 + 1], z = acc[k3 + 2], l = Math.hypot(x, y, z) || 1; N[3 * i] = x / l; N[3 * i + 1] = y / l; N[3 * i + 2] = z / l }
+  g.attributes.normal.needsUpdate = true }
 /* outline: a back-face copy pushed out along the normal (after skinning + morphs), like the Blender ink hull */
 const OUT = new Map();
 function outlineMat(col, w) {
@@ -224,10 +254,105 @@ class Person {
     const only = (m, pre, v) => { if (!m || !m.morphTargetDictionary) return; for (const key in m.morphTargetDictionary) if (key.startsWith(pre)) m.morphTargetInfluences[m.morphTargetDictionary[key]] = key === pre + v ? 1 : 0 };
     only(this.head, 'EYES_', L.eyes); only(this.head, 'NOSE_', L.nose); only(this.head, 'MOUTH_', L.mouth);
     for (const s of ['L', 'R']) { for (const p of ['jen_eye', 'jen_liner', 'jen_lashes']) only(this.meshes[p + s], 'EYE_', L.eyes); only(this.meshes['jen_brow' + s], 'BROW_', L.brows) }
+    if (this.head && this.head.morphTargetDictionary) { const i = this.head.morphTargetDictionary['NOSE_' + L.nose]; if (i != null) this.head.morphTargetInfluences[i] = (typeof window !== 'undefined' && window.__NOSEK) || 1.6 } // face-p1 a nose you can see
     // mouth colours for this mouth type
     if (this.head) { const g = this.head.geometry, mt = L.mouth || 'smile';
       for (const [dst, src] of [['mk_lips', '_lips_' + mt], ['mk_line', '_mline_' + mt], ['mk_fill', '_mfill_' + mt], ['mk_teeth', '_teeth_' + mt], ['mk_blush', '_blush']]) {
         const a = g.attributes[src] || g.attributes[src.toLowerCase()]; g.setAttribute(dst, a ? a : new T.BufferAttribute(new Float32Array(g.attributes.position.count), 1)) } }
+    this.faceMove(L); // face-p1 Wii-style moving of eyes, brows, nose, mouth
+    if (this.head && !(typeof window !== 'undefined' && window.__NORESHADE)) reshade(this.head); // face-p1
+  }
+  faceMove(L) {
+    const h = this.head; if (!h) return; const g = h.geometry, PA = g.attributes.position, n = PA.count;
+    if (!g.userData.P0) g.userData.P0 = PA.array.slice(); const P = g.userData.P0; PA.array.set(P); PA.needsUpdate = true; // always start from the original face
+    const v = k => Math.max(-FMR[k], Math.min(FMR[k], Math.round(+L[k] || 0)));
+    const fx = { eyeY: v('fEyeY') * .0035, eyeGap: v('fEyeGap') * .003, eyeS: 1 + v('fEyeSize') * .07, eyeR: v('fEyeRot') * 3 * Math.PI / 180,
+      browY: v('fBrowY') * .0035, browGap: v('fBrowGap') * .003, browS: 1 + v('fBrowSize') * .06, browR: v('fBrowRot') * 4 * Math.PI / 180,
+      noseY: v('fNoseY') * .003, noseS: 1 + v('fNoseSize') * .14, mouthY: v('fMouthY') * .003, mouthS: 1 + v('fMouthSize') * .07 };
+    // front surface height map of the head (glb head space), to keep moved parts on the face
+    if (!g.userData.zmap) { const zm = new Map(); for (let i = 0; i < n; i++) { const z = P[3 * i + 2]; if (z < .05) continue; const c = Math.round(P[3 * i] / .004) + ',' + Math.round(P[3 * i + 1] / .004); if (!(zm.get(c) > z)) zm.set(c, z) } g.userData.zmap = zm }
+    const zAt = (x, y) => { const zm = g.userData.zmap; let best = null; for (let r = 0; r < 3 && best == null; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) { const z = zm.get((Math.round(x / .004) + a) + ',' + (Math.round(y / .004) + b)); if (z != null && (best == null || z > best)) best = z } return best == null ? .16 : best };
+    // part regions: pivot (x, y), source box half-size (rx, ry), move
+    const R = [];
+    for (const sd of [1, -1]) R.push({ pre: 'EYES_', px: .066 * sd, py: .13, rx: .052, ry: .04, dx: 0, yaw: fx.eyeGap / .155 * sd, dy: fx.eyeY, s: fx.eyeS, r: fx.eyeR * sd });
+    R.push({ pre: 'NOSE_', px: 0, py: .086, rx: .032, ry: .03, dx: 0, dy: fx.noseY, s: fx.noseS, r: 0 });
+    R.push({ pre: 'MOUTH_', mouth: 1, px: 0, py: .052, rx: .05, ry: .02, dx: 0, dy: fx.mouthY, s: fx.mouthS, r: 0 });
+    // a grid of the original values over the face (front view) to sample from
+    if (!g.userData.fgrid) { const gr = new Map(); for (let i = 0; i < n; i++) { if (P[3 * i + 2] < .1) continue; const c = Math.round(P[3 * i] / .0025) + ',' + Math.round(P[3 * i + 1] / .0025); let l = gr.get(c); if (!l) gr.set(c, l = []); l.push(i) } g.userData.fgrid = gr }
+    const near = (x, y) => { const gr = g.userData.fgrid, cx = Math.round(x / .0025), cy = Math.round(y / .0025); let bi = -1, bd = 1e9;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = gr.get((cx + a) + ',' + (cy + b)); if (l) for (const i of l) { const d = (P[3 * i] - x) ** 2 + (P[3 * i + 1] - y) ** 2; if (d < bd) { bd = d; bi = i } } } return bi };
+    const nearW = (x, y) => { const gr = g.userData.fgrid, cx = Math.round(x / .0025), cy = Math.round(y / .0025), L4 = [];
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = gr.get((cx + a) + ',' + (cy + b)); if (l) for (const i of l) { const d = (P[3 * i] - x) ** 2 + (P[3 * i + 1] - y) ** 2; L4.push([i, d]) } }
+      if (!L4.length) return null; L4.sort((a, b) => a[1] - b[1]); const k = L4.slice(0, 4); let sw = 0; for (const e of k) { e[1] = 1 / (Math.sqrt(e[1]) + 4e-4); sw += e[1] } for (const e of k) e[1] /= sw; return k };
+    // exact sampling: the front-most face triangle under a point (front view), weights = barycentric
+    if (!g.userData.tgrid) { const C = .004, tg = new Map(), I = g.index ? g.index.array : null, tn = I ? I.length : n;
+      for (let t = 0; t < tn; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; if (P[3 * a + 2] < .06 || P[3 * b + 2] < .06 || P[3 * c + 2] < .06) continue;
+        const nz = (P[3 * b] - P[3 * a]) * (P[3 * c + 1] - P[3 * a + 1]) - (P[3 * b + 1] - P[3 * a + 1]) * (P[3 * c] - P[3 * a]); if (nz <= 0) continue;
+        const x0 = Math.floor(Math.min(P[3 * a], P[3 * b], P[3 * c]) / C), x1 = Math.floor(Math.max(P[3 * a], P[3 * b], P[3 * c]) / C), y0 = Math.floor(Math.min(P[3 * a + 1], P[3 * b + 1], P[3 * c + 1]) / C), y1 = Math.floor(Math.max(P[3 * a + 1], P[3 * b + 1], P[3 * c + 1]) / C);
+        for (let X = x0; X <= x1; X++) for (let Y = y0; Y <= y1; Y++) { const k = X + ',' + Y; let l = tg.get(k); if (!l) tg.set(k, l = []); l.push(a, b, c) } }
+      g.userData.tgrid = tg }
+    const nearT = (x, y) => { const l = g.userData.tgrid.get(Math.floor(x / .004) + ',' + Math.floor(y / .004)); let best = null, bz = -1;
+      if (l) for (let k = 0; k < l.length; k += 3) { const a = l[k], b = l[k + 1], c = l[k + 2], ax = P[3 * a], ay = P[3 * a + 1], v0x = P[3 * b] - ax, v0y = P[3 * b + 1] - ay, v1x = P[3 * c] - ax, v1y = P[3 * c + 1] - ay, v2x = x - ax, v2y = y - ay;
+        const d = v0x * v1y - v1x * v0y; if (!d) continue; const u = (v2x * v1y - v1x * v2y) / d, w = (v0x * v2y - v2x * v0y) / d; if (u < -1e-6 || w < -1e-6 || u + w > 1 + 1e-6) continue;
+        const z = P[3 * a + 2] * (1 - u - w) + P[3 * b + 2] * u + P[3 * c + 2] * w; if (z > bz) { bz = z; best = [[a, 1 - u - w], [b, u], [c, w]] } }
+      return best || nearW(x, y) };
+    const dict = h.morphTargetDictionary || {}, MA = g.morphAttributes.position || [];
+    if (!g.userData.morig) g.userData.morig = {};
+    const orig = (name, arr) => g.userData.morig[name] || (g.userData.morig[name] = arr.slice());
+    for (const q of R) {
+      const moved = q.dx || q.dy || q.s !== 1 || q.r || q.yaw; const tgt = []; const yw = q.yaw || 0, yc = Math.cos(yw), ys = Math.sin(yw);
+      for (const k in dict) if (k.startsWith(q.pre) && h.morphTargetInfluences[dict[k]]) tgt.push(MA[dict[k]]);
+      if (q.mouth) for (const nm of ['mk_lips', 'mk_line', 'mk_fill', 'mk_teeth']) { const a = g.attributes[nm]; if (a) { const c = new T.BufferAttribute(new Float32Array(a.array), 1); g.setAttribute(nm, c); tgt.push(c) } }
+      const pz0 = zAt(q.px, q.py), pz1 = zAt(q.px + q.dx, q.py + q.dy), cs = Math.cos(-q.r), sn = Math.sin(-q.r);
+      if (q.pre === 'EYES_') { q.tgt = tgt; q.dz = pz1 - pz0; continue } // eyes: the face itself is reshaped below
+      for (const A of tgt) { const it = A.itemSize, name = A.name || (q.pre + it + tgt.indexOf(A)), O = A === undefined ? null : (A.userData && A.userData.o) || A.array.slice(); if (!A.userData) A.userData = {}; A.userData.o = A.userData.o || O; const src = A.userData.o, dst = A.array;
+        if (!moved) { dst.set(src); A.needsUpdate = true; continue }
+        const bx = q.rx * Math.max(1, q.s) + Math.abs(q.dx) + .01, by = q.ry * Math.max(1, q.s) + Math.abs(q.dy) + .01;
+        for (let i = 0; i < n; i++) { const x0 = P[3 * i], y = P[3 * i + 1], z0 = P[3 * i + 2]; if (z0 < .1 || Math.abs(x0 - q.px) > bx + Math.abs(yw) * .16 || Math.abs(y - q.py) > by) continue;
+          const x = x0 * yc - z0 * ys; // undo the turn: where on the original face this point comes from
+          let ux = (x - q.px - q.dx) / q.s, uy = (y - q.py - q.dy) / q.s; const rx = ux * cs - uy * sn, ry = ux * sn + uy * cs; ux = rx; uy = ry;
+          if (Math.abs(ux) > q.rx || Math.abs(uy) > q.ry) { for (let c = 0; c < it; c++) dst[it * i + c] = 0; continue }
+          const W = nearT(q.px + ux, q.py + uy); if (!W) continue; for (let c = 0; c < it; c++) { let acc = 0; for (const [j, w] of W) acc += src[it * j + c] * w; dst[it * i + c] = acc * (it === 3 && c !== 2 ? q.s : 1) }
+          if (it === 3) { // depth: keep the carved shape at the same absolute depth relative to the moved part (the face curves)
+            let az = 0, mag = 0; for (const [j, w] of W) { az += (P[3 * j + 2] + src[3 * j + 2]) * w; mag += Math.hypot(src[3 * j], src[3 * j + 1], src[3 * j + 2]) * w }
+            let ax = 0; for (const [j, w] of W) ax += (P[3 * j] + src[3 * j]) * w; const azr = -ax * ys + az * yc + (pz1 - pz0), axr = ax * yc + az * ys;
+            const vx = dst[3 * i], vz = dst[3 * i + 2], rvx = vx * yc + vz * ys, rvz = -vx * ys + vz * yc; // turn the sampled offset with the part
+            const f = Math.min(1, mag / .0015); dst[3 * i] = yw ? f * (axr + (dst[3 * i] - ax) * 0 - x0) * 0 + rvx : rvx; dst[3 * i + 2] = f * (azr - z0) + (1 - f) * rvz } }
+        A.needsUpdate = true }
+      q.dz = pz1 - pz0 }
+    // the face's general curve (coarse, smooth): parts keep their height above it when they move
+    if (!g.userData.zs) { const C = .01, zm = new Map(); for (let i = 0; i < n; i++) { const z = P[3 * i + 2]; if (z < .05) continue; const c = Math.floor(P[3 * i] / C) + ',' + Math.floor(P[3 * i + 1] / C); if (!(zm.get(c) > z)) zm.set(c, z) } g.userData.zs = zm }
+    const zS = (x, y) => { const C = .01, zm = g.userData.zs, fx0 = x / C - .5, fy0 = y / C - .5, ix = Math.floor(fx0), iy = Math.floor(fy0), ax = fx0 - ix, ay = fy0 - iy; let sum = 0, sw = 0;
+      for (const [a, b, w] of [[0, 0, (1 - ax) * (1 - ay)], [1, 0, ax * (1 - ay)], [0, 1, (1 - ax) * ay], [1, 1, ax * ay]]) { const z = zm.get((ix + a) + ',' + (iy + b)); if (z != null) { sum += z * w; sw += w } } return sw ? sum / sw : zAt(x, y) };
+    // eyes: move the eye socket of the face itself (it is part of the head's shape), sampled from the original face
+    for (const q of R) { if (q.pre !== 'EYES_') continue;
+      const D = (q.tgt || []).find(A => A.itemSize === 3);
+      if (D) { if (!D.userData) D.userData = {}; D.userData.o = D.userData.o || D.array.slice(); D.array.set(D.userData.o); D.needsUpdate = true }
+      if (!(q.dy || q.s !== 1 || q.r || q.yaw)) continue;
+      const d0 = D ? D.userData.o : null, dA = D ? D.array : null, out = PA.array, yw = q.yaw || 0, yc = Math.cos(yw), ys = Math.sin(yw);
+      const cs = Math.cos(-q.r), sn = Math.sin(-q.r), c2 = Math.cos(q.r), s2 = Math.sin(q.r), FX = .098 * Math.max(1, q.s), FY = .072 * Math.max(1, q.s), dz = q.dz || 0;
+      for (let i = 0; i < n; i++) { const x0 = P[3 * i], y = P[3 * i + 1], z0 = P[3 * i + 2]; if (z0 < .06) continue;
+        const xu = x0 * yc - z0 * ys, lx = xu - q.px, ly = y - q.py - q.dy, e = Math.sqrt((lx / FX) ** 2 + (ly / FY) ** 2); if (e >= 1) continue;
+        const side = Math.sign(q.px); if (x0 * side <= 0) continue; const t = Math.min(1, Math.max(0, (e - .8) / .2)), mid = Math.min(1, x0 * side / .012), w = (1 - t * t * (3 - 2 * t)) * mid;
+        let ux = lx / q.s, uy = ly / q.s; const sx = ux * cs - uy * sn, sy = ux * sn + uy * cs;
+        const W = nearT(q.px + sx, q.py + sy); if (!W) continue;
+        let Sx = 0, Sy = 0, Sz = 0; for (const [j, wj] of W) { Sx += (P[3 * j] + (d0 ? d0[3 * j] : 0)) * wj; Sy += (P[3 * j + 1] + (d0 ? d0[3 * j + 1] : 0)) * wj; Sz += (P[3 * j + 2] + (d0 ? d0[3 * j + 2] : 0)) * wj }
+        let vx = (Sx - q.px) * q.s, vy = (Sy - q.py) * q.s; const rx = vx * c2 - vy * s2, ry = vx * s2 + vy * c2;
+        const tx = q.px + rx, ty = q.py + ry + q.dy, tz = Sz - zS(Sx, Sy) + zS(tx, ty), X = tx * yc + tz * ys, Z = -tx * ys + tz * yc; // same height above the face's general curve
+        const cx = x0 + (d0 ? d0[3 * i] : 0), cy = y + (d0 ? d0[3 * i + 1] : 0), cz = z0 + (d0 ? d0[3 * i + 2] : 0);
+        out[3 * i] = cx + (X - cx) * w; out[3 * i + 1] = cy + (ty - cy) * w; out[3 * i + 2] = cz + (Z - cz) * w;
+        if (dA) { dA[3 * i] = 0; dA[3 * i + 1] = 0; dA[3 * i + 2] = 0 } }
+      PA.needsUpdate = true; if (D) D.needsUpdate = true }
+    // the separate eye, liner, lash and brow meshes: move them the same way (head space), riding on the face
+    const M = this.fmBase || (this.fmBase = {}), hm = h.matrix.clone(), hmi = hm.clone().invert();
+    const part = (m, px, py, dx, dy, s, r, dz, yw) => { if (!m) return; if (!M[m.uuid]) M[m.uuid] = m.matrix.clone(); const pz = zAt(px, py); const Tm = new T.Matrix4().makeRotationY(yw || 0).multiply(new T.Matrix4().makeTranslation(px + dx, py + dy, pz + dz))
+        .multiply(new T.Matrix4().makeRotationZ(r)).multiply(new T.Matrix4().makeScale(s, s, s)).multiply(new T.Matrix4().makeTranslation(-px, -py, -pz));
+      const L2 = hm.clone().multiply(Tm).multiply(hmi).multiply(M[m.uuid]); L2.decompose(m.position, m.quaternion, m.scale);
+      for (const o of this.outl) if (o.userData.src === m) { o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale) } };
+    for (const sd of [1, -1]) { const S = sd > 0 ? 'L' : 'R', e = R[sd > 0 ? 0 : 1];
+      for (const p of ['jen_eye', 'jen_liner', 'jen_lashes']) part(this.meshes[p + S], e.px, e.py, e.dx, e.dy, p === 'jen_eye' && e.s > 1 ? 1 + (e.s - 1) * (window.__ESK ?? .25) : e.s, e.r, (e.dz || 0) + (p === 'jen_eye' ? -Math.max(0, e.s - 1) * (window.__EDZ ?? 0) : Math.abs(e.r) * (window.__LZ ?? .03)), e.yaw); // tilted liner/lashes sit a hair forward so the skin never cuts them
+      const bpx = .08 * sd, bpy = .214, bz = zAt(bpx, bpy + fx.browY) - zAt(bpx, bpy);
+      part(this.meshes['jen_brow' + S], bpx, bpy, 0, fx.browY, fx.browS, fx.browR * sd, bz, fx.browGap / .17 * sd) } // brows slide round the head like the eyes
   }
   applyFix() { if (this.fix) for (const [m, i, v] of this.fix) m.morphTargetInfluences[i] = v }
   wantHair(style) { // load (once) and put on the style's meshes, skinned to this person's own bones
@@ -347,7 +472,7 @@ export function snapshot(c, o) {
     cam.position.set(0, cy + d * el, sz * d); cam.lookAt(0, cy, 0) }
   else if (hb && o.hy0 != null) { // a band of the head box (maker face tiles: o.hy0..o.hy1, 0 = chin, 1 = crown)
     const hh = hb.max.y - hb.min.y, y0 = hb.min.y + o.hy0 * hh, y1 = hb.min.y + o.hy1 * hh, cy = (y0 + y1) / 2, d = (y1 - y0) / 2 / tn * Math.max(1, h / w) * 1.08;
-    cam.position.set(0, cy, hb.max.z + d * .9); cam.lookAt(0, cy, 0) }
+    const cx = o.yaw ? (hb.min.x + hb.max.x) / 2 : 0, cz = o.yaw ? (hb.min.z + hb.max.z) / 2 : 0; cam.position.set(cx, cy, (o.yaw ? cz + (hb.max.z - hb.min.z) / 2 : hb.max.z) + d * .9); cam.lookAt(cx, cy, cz) }
   else if (o.y0 != null) { // a band of the figure (maker tiles: o.y0..o.y1 as fractions of the height)
     const y0 = o.y0 * H, y1 = o.y1 * H, cy = (y0 + y1) / 2, d = (y1 - y0) / 2 / tn * Math.max(1, h / w) * 1.08;
     cam.position.set(0, cy + d * (o.el || .08), d); cam.lookAt(0, cy, 0) }
@@ -357,5 +482,5 @@ export function snapshot(c, o) {
 }
 export function portrait(c, size, o) { size = size || 256; const k = lookKey(look(c)) + '|' + size + '|' + JSON.stringify(o || {}); if (!prCache.has(k)) prCache.set(k, preload(c).then(() => snapshot(c, Object.assign({ w: size, h: size, frame: 'head' }, o || {})).toDataURL('image/png'))); return prCache.get(k) }
 
-const API = { look, make, tick, portrait, snapshot, preload, lights, canWebGL, ANIMS, OPT, get T() { return T }, get height() { return A ? A.height : 1.6 }, people, clipName, info };
+const API = { FMR, look, make, tick, portrait, snapshot, preload, lights, canWebGL, ANIMS, OPT, get T() { return T }, get height() { return A ? A.height : 1.6 }, people, clipName, info };
 export default API;
