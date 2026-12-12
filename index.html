@@ -12606,7 +12606,8 @@ const GNS=(()=>{
   function calc(){const S=window.GNSTATS;if(!S)return null;const c=S.compute();if(c.memo.wal)return c.memo.wal;
     let total=0;const per={},best={},days={},gnS=[],gnOpen={};
     for(const e of c.ev){const r=c.R.find(x=>x.k===e.room),seat=r&&r.seat;let n=COIN.done,parts=[['Played',COIN.done]];
-      if(e.S===1){n+=COIN.win;parts.push(['Win',COIN.win])}
+      const lpP=e.g&&e.g.lpPay&&seat!=null?+e.g.lpPay[seat]:NaN;/* lp-p1 Lavi Party pays by place */if(e.type==='tv-tvparty'&&isFinite(lpP)&&lpP>0){n=lpP;parts=[['Lavi Party',lpP]]}
+      else if(e.S===1){n+=COIN.win;parts.push(['Win',COIN.win])}
       const sc=seat?scoreOf(e,seat):null;
       if(sc!=null){const b=best[e.type];if(b!=null&&sc>b){n+=COIN.rec;parts.push(['New best',COIN.rec])}if(b==null||sc>b)best[e.type]=sc}
       if(e.t){/* daily challenges */const dn=dayNo(e.t);if(dn>=DAY0){const d=days[dn]||(days[dn]={ch:dayCh(dn),n:0,w:0,rec:0,ty:new Set(),done:[]});
@@ -26544,7 +26545,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='176';
+const GN_VER='177';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
