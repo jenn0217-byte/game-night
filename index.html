@@ -347,7 +347,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
   let G = null, loading = null; const done = new Map(), queue = [], want = new Set(), pend = []; let busy = false, pid = 0;
   /* ch3d-p2: never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved on the phone
      (localStorage) so the next start (splash, home) shows them at once. */
-  const PV = 'c3d2:', pre = (look, mood, kind) => PV + hash(JSON.stringify(look || {}) + '|' + (mood || '') + '|' + kind);
+  const PV = 'c3d3:' /* hair178-p1 */, pre = (look, mood, kind) => PV + hash(JSON.stringify(look || {}) + '|' + (mood || '') + '|' + kind);
   const saved = k => { try { return localStorage.getItem(k) } catch (_) { return null } };
   const save = (k, u) => { try { localStorage.setItem(k, u) } catch (_) { try { for (const x of Object.keys(localStorage)) if (x.startsWith(PV)) localStorage.removeItem(x); localStorage.setItem(k, u) } catch (_) { } } };
   const blank = (src, vb, at) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at} aria-hidden="true"></svg>`;
@@ -26545,7 +26545,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='177';
+const GN_VER='178';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
