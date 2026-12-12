@@ -1,10 +1,12 @@
 {
- "placeholder": true,
+ "placeholder": false,
+ "source": "hair_library_v1.blend Dec 11 22:56Z (Jen approved Dec 11, live Dec 12)",
  "styles": [
   {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "bytes": 2698388,
+   "v": 2,
+   "bytes": 313192,
    "objects": [
     "GEO-keep_creBeatriceCurls_scalp",
     "GEO-keep_creBeatriceCurls_hair",
@@ -14,7 +16,8 @@
   {
    "name": "culturalibrehair01",
    "file": "culturalibrehair01.glb",
-   "bytes": 2577436,
+   "v": 2,
+   "bytes": 431828,
    "objects": [
     "GEO-opt_hair_culturalibrehair01",
     "GEO-opt_cap_culturalibrehair01"
@@ -23,7 +26,8 @@
   {
    "name": "elvsdoublemhbraid",
    "file": "elvsdoublemhbraid.glb",
-   "bytes": 2566996,
+   "v": 2,
+   "bytes": 400452,
    "objects": [
     "GEO-opt_hair_elvsdoublemhbraid",
     "GEO-opt_cap_elvsdoublemhbraid"
@@ -32,7 +36,8 @@
   {
    "name": "elvsfrenchbraidvariation",
    "file": "elvsfrenchbraidvariation.glb",
-   "bytes": 2572412,
+   "v": 2,
+   "bytes": 393148,
    "objects": [
     "GEO-opt_hair_elvsfrenchbraidvariation",
     "GEO-opt_cap_elvsfrenchbraidvariation"
@@ -41,7 +46,8 @@
   {
    "name": "elvsislandprincesshair",
    "file": "elvsislandprincesshair.glb",
-   "bytes": 2575080,
+   "v": 2,
+   "bytes": 404276,
    "objects": [
     "GEO-opt_hair_elvsislandprincesshair",
     "GEO-opt_cap_elvsislandprincesshair"
@@ -50,7 +56,8 @@
   {
    "name": "elvslarahair",
    "file": "elvslarahair.glb",
-   "bytes": 2569652,
+   "v": 2,
+   "bytes": 385704,
    "objects": [
     "GEO-opt_hair_elvslarahair",
     "GEO-opt_cap_elvslarahair"
@@ -59,7 +66,8 @@
   {
    "name": "elvsmaxwellhair",
    "file": "elvsmaxwellhair.glb",
-   "bytes": 2577120,
+   "v": 2,
+   "bytes": 369004,
    "objects": [
     "GEO-opt_hair_elvsmaxwellhair",
     "GEO-opt_cap_elvsmaxwellhair"
@@ -68,7 +76,8 @@
   {
    "name": "midD2",
    "file": "midD2.glb",
-   "bytes": 2582824,
+   "v": 2,
+   "bytes": 388892,
    "objects": [
     "GEO-opt_hair_midD2",
     "GEO-opt_cap_midD2"
@@ -77,7 +86,8 @@
   {
    "name": "nimxxShort",
    "file": "nimxxShort.glb",
-   "bytes": 2619760,
+   "v": 2,
+   "bytes": 138708,
    "objects": [
     "GEO-keep_nimxxShort_scalp",
     "GEO-keep_nimxxShort_hair.003",
@@ -89,7 +99,8 @@
   {
    "name": "pBlondeBob",
    "file": "pBlondeBob.glb",
-   "bytes": 2582340,
+   "v": 2,
+   "bytes": 398856,
    "objects": [
     "GEO-opt_hair_pBlondeBob",
     "GEO-opt_cap_pBlondeBob"
@@ -98,7 +109,8 @@
   {
    "name": "pLongStraight",
    "file": "pLongStraight.glb",
-   "bytes": 2576952,
+   "v": 2,
+   "bytes": 424376,
    "objects": [
     "GEO-opt_hair_pLongStraight",
     "GEO-opt_cap_pLongStraight"
@@ -107,7 +119,8 @@
   {
    "name": "pWavyBuns",
    "file": "pWavyBuns.glb",
-   "bytes": 2582832,
+   "v": 2,
+   "bytes": 457124,
    "objects": [
     "GEO-opt_hair_pWavyBuns",
     "GEO-opt_cap_pWavyBuns"
@@ -116,7 +129,8 @@
   {
    "name": "toigobluntbob",
    "file": "toigobluntbob.glb",
-   "bytes": 2575668,
+   "v": 2,
+   "bytes": 380412,
    "objects": [
     "GEO-opt_hair_toigobluntbob",
     "GEO-opt_cap_toigobluntbob"
@@ -125,7 +139,8 @@
   {
    "name": "toigobluntbobwithbangs",
    "file": "toigobluntbobwithbangs.glb",
-   "bytes": 2581024,
+   "v": 2,
+   "bytes": 380520,
    "objects": [
     "GEO-opt_hair_toigobluntbobwithbangs",
     "GEO-opt_cap_toigobluntbobwithbangs"
@@ -134,7 +149,8 @@
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "bytes": 2627588,
+   "v": 2,
+   "bytes": 160668,
    "objects": [
     "GEO-keep_upLayeredFlip_scalp",
     "GEO-keep_upLayeredFlip_hair"
@@ -143,7 +159,8 @@
   {
    "name": "upLongWavyBangs",
    "file": "upLongWavyBangs.glb",
-   "bytes": 2652064,
+   "v": 2,
+   "bytes": 182852,
    "objects": [
     "GEO-keep_upLongWavyBangs_scalp",
     "GEO-keep_upLongWavyBangs_hair"
@@ -152,7 +169,8 @@
   {
    "name": "vBobBuns",
    "file": "vBobBuns.glb",
-   "bytes": 2583792,
+   "v": 2,
+   "bytes": 390232,
    "objects": [
     "GEO-opt_hair_vBobBuns",
     "GEO-opt_cap_vBobBuns"
@@ -161,7 +179,8 @@
   {
    "name": "vHalfBuns",
    "file": "vHalfBuns.glb",
-   "bytes": 2582176,
+   "v": 2,
+   "bytes": 429732,
    "objects": [
     "GEO-opt_hair_vHalfBuns",
     "GEO-opt_cap_vHalfBuns"
@@ -170,7 +189,8 @@
   {
    "name": "vHighPony",
    "file": "vHighPony.glb",
-   "bytes": 2570708,
+   "v": 2,
+   "bytes": 368472,
    "objects": [
     "GEO-opt_hair_vHighPony",
     "GEO-opt_cap_vHighPony"
@@ -179,7 +199,8 @@
   {
    "name": "whiteBun",
    "file": "whiteBun.glb",
-   "bytes": 2594244,
+   "v": 2,
+   "bytes": 127904,
    "objects": [
     "GEO-keep_whiteBun_scalp",
     "GEO-keep_whiteBun_hair",
@@ -189,7 +210,8 @@
   {
    "name": "zepBratzCurls",
    "file": "zepBratzCurls.glb",
-   "bytes": 2701816,
+   "v": 2,
+   "bytes": 255740,
    "objects": [
     "GEO-keep_zepBratzCurls_scalp",
     "GEO-keep_zepBratzCurls_hair.002",
@@ -200,7 +222,8 @@
   {
    "name": "zepBratzCurlsS",
    "file": "zepBratzCurlsS.glb",
-   "bytes": 2701884,
+   "v": 2,
+   "bytes": 244000,
    "objects": [
     "GEO-keep_zepBratzCurlsS_scalp",
     "GEO-keep_zepBratzCurlsS_hair.002",
@@ -211,7 +234,8 @@
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "bytes": 2604836,
+   "v": 2,
+   "bytes": 163552,
    "objects": [
     "GEO-keep_zepWavyBangsS_scalp",
     "GEO-keep_zepWavyBangsS_hair.001",

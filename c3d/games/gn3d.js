@@ -76,7 +76,7 @@ export async function init(opt) {
     T = three; SK = sk; Loader = new gl.GLTFLoader(); Loader.setMeshoptDecoder(mo.MeshoptDecoder);
     const [g, m] = await Promise.all([Loader.loadAsync(BASE), fetch(META).then(r => r.json()).catch(() => ({ clips: {} }))]);
     meta = m; const hg = meta.head ? await Loader.loadAsync(BASE.replace(/[^/]*$/, '') + meta.head.file + '?v=1') : null; A = prep(g, hg);
-    try { const hj = await fetch(HAIRD + 'hair.json?v=1').then(r => r.json()); HAIRS = hj.styles || []; OPT.hairstyles = HAIRS.map(s => s.name) } catch (_) { HAIRS = [] }
+    try { const hj = await fetch(HAIRD + 'hair.json?v=2').then(r => r.json()); HAIRS = hj.styles || []; OPT.hairstyles = HAIRS.map(s => s.name) } catch (_) { HAIRS = [] }
     return API;
   })();
   return ready;
