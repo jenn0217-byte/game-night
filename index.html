@@ -23836,7 +23836,7 @@ let pplRT=0;function pplRender(){clearTimeout(pplRT);pplRT=setTimeout(()=>{if(ro
 /* run fn as if this phone were in another room (names, seat and characters swap for a moment) */
 function withRoom(k,fn){if(!k||k===window.GN_ROOM)return fn();const S=PPL.sum[k];if(!S)return '';const keep={names,me,chars:window.chars};try{names={...window.GN_DEFN,...S.names};me=S.seat||me;window.chars=S.chars||window.chars;return fn()}finally{names=keep.names;me=keep.me;window.chars=keep.chars}}
 function pplPeople(){/* one entry per room: who you play with there */const out=[];for(const r of PPL.rooms){const act=r.k===window.GN_ROOM,S=act?{games,names,chars:window.chars,seat:me}:PPL.sum[r.k];if(!S)continue;const seat=act?me:(S.seat||r.seat);if(!seat)continue;const o=seat==='p1'?'p2':'p1';
-    const gs=(act?games:S.games).filter(g=>G[g.type]&&!g.archived);let turns=0;withRoom(act?null:r.k,()=>{turns=gs.filter(g=>g.status!=='done'&&(mmv(g)||livev(g))).length});
+    const gs=(act?games:S.games).filter(g=>G[g.type]&&!g.archived);let turns=0;withRoom(act?null:r.k,()=>{turns=gs.filter(g=>g.status!=='done'&&(mmv(g)||livev(g))&&!oldgOld(g)&&!oldgIsHid(g)).length});
     out.push({k:r.k,act,seat,o,name:(S.names&&S.names[o])||r.with||(window.GN_DEFN||{})[o],turns,games:gs})}return out}
 function roomSwitch(k,then){const r=PPL.rooms.find(x=>x.k===k);if(!r)return;try{sessionStorage.setItem('gn-active',k);if(r.seat)localStorage.setItem('gn2-me',r.seat);localStorage.setItem('gn-room',k);if(then)sessionStorage.setItem('gn-then',JSON.stringify(then))}catch(_){}
   const sp=document.createElement('div');sp.id='splash';sp.innerHTML='<div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p></div>';document.body.appendChild(sp);setTimeout(()=>location.reload(),60)}
@@ -26226,7 +26226,7 @@ function viewPeople(){if(!multi())return `<div class="caught"><b>People</b><span
   const P=pplPeople();let h=`<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>That's you on this phone</small></div><button class="btn ghost" data-act="chars">Character</button></div>`;
   h+=`<button class="pinv" data-act="invite"><span>+</span><div><b>Invite someone</b><small>Mom, your brother, a friend. They tap a link and play. No sign-up.</small></div></button>`;
   h+=`<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(p=>{const rec={w:0,l:0,t:0};p.games.forEach(g=>{if(g.status==='done'){if(g.winner===p.seat)rec.w++;else if(g.winner===p.o)rec.l++;else if(g.winner==='tie')rec.t++}});
-    return `<div class="prow"><span class="pc">${withRoom(p.act?null:p.k,()=>ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>${p.games.filter(g=>g.status!=='done').length} going · you ${rec.w}–${rec.l}${rec.t?` · ${rec.t} tie${rec.t>1?'s':''}`:''}</small></div><button class="btn ghost sm" data-act="plink" data-k="${p.k}">Send link</button></div>`}).join('')}</div><p class="pfine">Lost phone or sent a link to the wrong person? ${P.map(p=>`<button class="link" data-act="preset" data-k="${p.k}">New link for ${esc(p.name)}</button>`).join(' ')}</p>`;
+    return `<div class="prow"><span class="pc">${withRoom(p.act?null:p.k,()=>ava(p.o))}</span><div class="ptx"><b>${esc(p.name)}</b><small>${p.games.filter(g=>g.status!=='done'&&!oldgIsHid(g)&&now()-(g.updatedAt||g.createdAt||0)<=OLDG_MS).length} going · you ${rec.w}–${rec.l}${rec.t?` · ${rec.t} tie${rec.t>1?'s':''}`:''}</small></div><button class="btn ghost sm" data-act="plink" data-k="${p.k}">Send link</button></div>`}).join('')}</div><p class="pfine">Lost phone or sent a link to the wrong person? ${P.map(p=>`<button class="link" data-act="preset" data-k="${p.k}">New link for ${esc(p.name)}</button>`).join(' ')}</p>`;
   if(ui.showLink)h+=`<div class="pshow"><small>Copy this link and text it:</small><input id="pshowl" readonly value="${esc(ui.showLink)}" onclick="this.select()"></div>`;
   h+=`<h2 class="hs">Your phones</h2><div class="pcode">${ui.code&&ui.code.exp>now()?`<b class="cdig">${ui.code.c.slice(0,3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>`:`<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;/* GN_OPENPLAY2 */
   if(isAdmin())h+=`<button class="pinv tst" data-act="testers"><span>📊</span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
@@ -26295,9 +26295,9 @@ const GNI={play:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path 
  people:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.3"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8.5" r="2.6"/><path d="M16 13.6c2.4 0 4 1.5 4.6 4.4"/></svg>'};
 const gnAgo=ts=>{const a=agoS(ts);return a?(a==='just now'?a:a+' ago'):''};
 function gnRow(g,room,mine){const dr=room?` data-room="${room}"`:'';
-  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g)||ICON[g.type]||''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine?(livev(g)?'Live now':'Your move')+(g.updatedAt?' · '+gnAgo(g.updatedAt):''):`Sent to ${esc(nameOf(other(me)))} ✓`+(g.updatedAt?' · '+gnAgo(g.updatedAt):'')}</small></span>${mine?'<span class="go">Play</span>':`<span class="wt">${GNI.clock}</span>`}</button>`}
+  return `<button class="gnrow" data-act="open" data-id="${g.id}"${dr}>${miniBoard(g)||ICON[g.type]||''}<span class="rt"><b>${titleOf(g.type)}</b><small>${mine?(oldgSentTxt(g)||(livev(g)?'Live now':'Your move'))+(g.updatedAt?' · '+gnAgo(g.updatedAt):''):`Sent to ${esc(nameOf(other(me)))} ✓`+(g.updatedAt?' · '+gnAgo(g.updatedAt):'')}</small></span>${mine?'<span class="go">Play</span>':`<span class="wt">${GNI.clock}</span>`}</button>`}
 function gnUp(g,room){const dr=room?` data-room="${room}"`:'',mb=miniBoard(g),art=mb||ICON[g.type]||'';
-  return `<section class="gnup"><div class="gnuph">${ICON[g.type]||''}<span><b>${(titleOf(g.type))}</b><small>${livev(g)?'Live now':'Your move'}${g.updatedAt?' · '+gnAgo(g.updatedAt):''}</small></span></div>
+  return `<section class="gnup"><div class="gnuph">${ICON[g.type]||''}<span><b>${(titleOf(g.type))}</b><small>${oldgSentTxt(g)||(livev(g)?'Live now':'Your move')}${g.updatedAt?' · '+gnAgo(g.updatedAt):''}</small></span></div>
   <button class="gnupb" data-act="open" data-id="${g.id}"${dr} aria-label="Open ${(titleOf(g.type))}">${art}<span class="hline">${esc(gnLine(g))}</span></button>
   <button class="gncta" data-act="open" data-id="${g.id}"${dr}>${GNI.play}Play</button></section>`}
 /* the game's status line without player names */
@@ -26404,11 +26404,34 @@ function gnCrowns(){const S=gnSt(),v=document.getElementById('view');if(!v)retur
   new MutationObserver(m=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!(n.classList&&n.classList.contains('gncrown'))))&&!q)q=requestAnimationFrame(run)}).observe(v,{childList:true,subtree:true});run()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 
+/* oldg-p1 (Jen Dec 13): old games fold away on the phone home. Hiding is this phone only and never deletes; history, stats and coins keep counting. */
+const OLDG_MS=7*864e5;
+function oldgHid(){try{return JSON.parse(localStorage.getItem('gn-oldhide')||'{}')||{}}catch(_){return {}}}
+function oldgSetHid(id,on){try{const m=oldgHid();if(on)m[id]=now();else delete m[id];localStorage.setItem('gn-oldhide',JSON.stringify(m))}catch(_){}}
+function oldgIsHid(g){const t=g&&oldgHid()[g.id];return !!t&&t>=(g.updatedAt||g.createdAt||0)}
+function oldgOld(g){if(!g||practice)return false;try{if(g.by&&g.by!==me&&isFresh(g))return false}catch(_){}return now()-(g.updatedAt||g.createdAt||0)>OLDG_MS}
+function oldgSentTxt(g){try{if(!(window.__oldgNew||[]).includes(g.id))return '';return `<b class="oldgnew">${esc(nameOf(g.by))} ${g.rematchOf?'wants a rematch':'sent you this'}</b>`}catch(_){return ''}}
+function oldgResNew(g){if(practice)return true;try{if(typeof sdGet==='function'&&sdGet()[g.id])return false}catch(_){}return now()-(g.finishedAt||g.updatedAt||0)<864e5}
+function oldgRow(x,btn){return withRoom(x.k,()=>`<div class="gnrw oldgr">${gnRow(x.g,x.k,!!(mmv(x.g)||livev(x.g)))}${btn}</div>`)}
+function oldgFold(L,H){if(practice||(!L.length&&!H.length))return '';const open=!!ui.oldgOpen;
+ let h=`<button class="oldgf" data-oldg="t" aria-expanded="${open}"><span class="rt"><b>Older games <span class="ct">${L.length}</span></b><small>${L.length?'Nobody has played these in over a week.':'No old games right now.'}</small></span><i aria-hidden="true">${open?'−':'+'}</i></button>`;
+ if(open){if(L.length)h+=`<div class="gnlist oldgl">${L.map(x=>oldgRow(x,`<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
+  if(H.length){h+=`<button class="link oldgsh" data-oldg="s">${ui.oldgShow?'Close hidden games':`Hidden games (${H.length})`}</button>`;
+   if(ui.oldgShow)h+=`<div class="gnlist oldgl">${H.map(x=>oldgRow(x,`<button class="rb2 ghost" data-oldgu="${x.g.id}">Show</button>`)).join('')}</div>`}}
+ return h}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-oldg],[data-oldgh],[data-oldgu]');if(!t)return;e.stopPropagation();e.preventDefault();
+ if(t.dataset.oldg==='t')ui.oldgOpen=!ui.oldgOpen;else if(t.dataset.oldg==='s')ui.oldgShow=!ui.oldgShow;else if(t.dataset.oldgh)oldgSetHid(t.dataset.oldgh,1);else if(t.dataset.oldgu)oldgSetHid(t.dataset.oldgu,0);
+ try{gnSfx('tap')}catch(_){}render()},true);
+(()=>{const st=document.createElement('style');st.id='oldg-css';st.textContent='.oldgnew{color:#E83E8C;font-weight:900}.gnup .oldgnew{color:#FF7DB8}'
+ +'.oldgf{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 16px;min-height:60px;border:1.5px dashed var(--gn-line,#ddd);border-radius:18px;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;text-align:left;cursor:pointer}'
+ +'.oldgf .rt{flex:1;min-width:0}.oldgf b{font:800 1rem var(--body);display:flex;align-items:center;gap:6px}.oldgf small{font:700 .84rem var(--body);color:var(--gn-sub);display:block}'
+ +'.oldgf i{font-style:normal;font:900 1.4rem var(--body);color:var(--gn-sub);width:28px;text-align:center}.oldgl{margin-top:8px}.oldgl .gnrow{opacity:.8}.oldgsh{display:block;margin:10px auto 0}';
+ (document.head||document.documentElement).appendChild(st)})();
 function viewHome(){
   {const w=gnNeedWelcome();gnWelStyle(w);if(w){homeTab='play';return gnWelcome()}}
   const known=games.filter(g=>G[g.type]);const o=nm(other(me||'p1'));
   const byT=(a,b)=>(b.updatedAt||0)-(a.updatedAt||0);
-  const act=known.filter(g=>g.status!=='done'&&!g.archived);
+  const act=known.filter(g=>g.status!=='done'&&!g.archived&&!oldgIsHid(g));
   const mine=act.filter(g=>mmv(g)||livev(g)).sort((a,b)=>(a.updatedAt||0)-(b.updatedAt||0)),wait=act.filter(g=>!mmv(g)&&!livev(g)).sort(byT);
   const done=known.filter(g=>g.status==='done');
   const wins={p1:0,p2:0};done.forEach(g=>{if(wins[g.winner]!=null)wins[g.winner]++});
@@ -26418,29 +26441,29 @@ function viewHome(){
   const rcard=g=>{const w=g.winner,pw=w==='p1'||w==='p2',r=g.rematchId&&games.find(x=>x.id===g.rematchId&&x.status!=='done'&&!x.archived);
     const wt=w==='tie'?'Tie game':!pw?'Game over':(!practice&&w===me)?'You won!':nm(w)+' won';
     const rb=r?(r.by===me||seenGet().ids[r.id]?`<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="btn rb rejoin" data-act="open" data-id="${r.id}">Join rematch</button>`):`<button class="btn rb" data-act="rematch" data-id="${g.id}">Rematch</button>`;
-    return `<div class="rcard${isFresh(g)?' fresh':''}"><button class="rmain" data-act="open" data-id="${g.id}">${ICON[g.type]||''}<span class="tx"><span class="tt">${titleOf(g.type)}${newB(g)}</span><span class="won w-${pw?w:'tie'}">${pw?`<i class="chwon">${CH.mini(w,CH.get(w).win||'cheer')}</i>`:''}${wt}</span></span></button>${rb}<button class="rx" data-act="archive" data-id="${g.id}" aria-label="Clear from list">×</button></div>`};
+    return `<div class="rcard${isFresh(g)?' fresh':''}"><button class="rmain" data-act="open" data-id="${g.id}">${ICON[g.type]||''}<span class="tx"><span class="tt">${titleOf(g.type)}${newB(g)}</span><span class="won w-${pw?w:'tie'}">${pw?`<i class="chwon">${CH.mini(w,CH.get(w).win||'cheer')}</i>`:''}${wt}</span></span></button>${rb}</div>`};
   const FV=homePrefs(),ed=!!ui.homeEdit,vis=k=>ed||!FV.hide.includes(k),rec=k=>{const r=h2h(k);return r.p1+r.p2?`<small class="t3rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>`:''};
   const q=(ui.q||'').trim().toLowerCase(),hl=t=>{if(!q)return t;const i=t.toLowerCase().indexOf(q);return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length)};
   const tile=k=>ed?`<div class="t3 edit${FV.hide.includes(k)?' hid':''}">${ICON[k]||''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k)?'on':''}" aria-label="${FV.fav.includes(k)?'Unpin':'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k)?'on':''}" aria-label="${FV.hide.includes(k)?'Show':'Hide'}">${FV.hide.includes(k)?'Show':'Hide'}</button></span></div>`
     :`<button class="t3" data-act="new" data-k="${k}">${ICON[k]||''}<b>${hl(titleOf(k))}</b><em class="t3m">${(m=>m[0]+' · '+m[1]+' min')(gMeta(k))}</em>${rec(k)}</button>`;
   let h='';const tab=homeTab;
   if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */
-    const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[];
-    if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0};(my?xm:xw).push(it)}})}
+    const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[],xh=[];
+    if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;if(oldgIsHid(g)){xh.push({g,k:r.k,t:g.updatedAt||0});continue}const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0,old:oldgOld(g)};(my?xm:xw).push(it)}})}
     if(me&&hereNow()){const og=HERE.opp.gid&&games.find(x=>x.id===HERE.opp.gid);h+=`<div class="herebar"><i></i><b>On now</b>${og&&G[og.type]?`<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>`:''}</div>`}
     if(practice)h+=`<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
     const lv=gnLive();if(lv&&false)h+=`<div class="away live"><span class="awi" aria-hidden="true">🏁</span><span><b>Just now:</b> ${lv}</span><button class="awx" data-act="live-x" aria-label="Dismiss">×</button></div>`;const aw=awayEvents();if(aw&&false)h+=`<div class="away"><span class="awi" aria-hidden="true">☾</span><span><b>While you were away:</b> ${aw}</span><button class="awx" data-act="away-x" aria-label="Dismiss">×</button></div>`;
     
     
-    const allMine=[...mine.map(g=>({g,k:null,t:g.updatedAt||0})),...xm].sort((a,b)=>a.t-b.t);
-    {const nw=gnSentNew(allMine);if(nw.length){const rest=allMine.filter(x=>!nw.includes(x));allMine.length=0;allMine.push(...nw.reverse(),...rest)}}h+=gnSentBan(allMine);if(allMine.length)h+=gnTurns(allMine);
-    else if(act.length||xw.length)h+=`<div class="caught"><b>You're all caught up</b><span>Waiting on their move. Start something new while you wait?</span><div class="cbtn"><button class="btn" data-act="tab" data-t="new">New game</button><button class="btn ghost" data-act="surprise">${GNI.dice} Surprise me</button></div></div>`;
-    const allWait=[...wait.map(g=>({g,k:null,t:g.updatedAt||0})),...xw].sort((a,b)=>b.t-a.t);
-    if(allWait.length)h+=`<h2 class="hs">Their turn <span class="ct">${allWait.length}</span></h2><div class="gnlist">${allWait.map(x=>withRoom(x.k,()=>gnRow(x.g,x.k,false))).join('')}</div>`;
+    const allMine0=[...mine.map(g=>({g,k:null,t:g.updatedAt||0,old:oldgOld(g)})),...xm].sort((a,b)=>a.t-b.t),allMine=allMine0.filter(x=>!x.old);const allWait0=[...wait.map(g=>({g,k:null,t:g.updatedAt||0,old:oldgOld(g)})),...xw].sort((a,b)=>b.t-a.t),freshN=allMine.length+allWait0.filter(x=>!x.old).length;
+    {const nw=gnSentNew(allMine);if(nw.length){const rest=allMine.filter(x=>!nw.includes(x));allMine.length=0;allMine.push(...nw.reverse(),...rest)}}try{window.__oldgNew=gnSentNew(allMine).map(x=>x.g.id)}catch(_){window.__oldgNew=[]}if(allMine.length)h+=gnTurns(allMine);
+    else if(freshN)h+=`<div class="caught"><b>You're all caught up</b><span>Waiting on their move. Start something new while you wait?</span><div class="cbtn"><button class="btn" data-act="tab" data-t="new">New game</button><button class="btn ghost" data-act="surprise">${GNI.dice} Surprise me</button></div></div>`;
+    const allWait=allWait0.filter(x=>!x.old);
+    if(allWait.length)h+=`<h2 class="hs">Their turn <span class="ct">${allWait.length}</span></h2><div class="gnlist">${allWait.map(x=>withRoom(x.k,()=>gnRow(x.g,x.k,false))).join('')}</div>`;h+=oldgFold([...allMine0,...allWait0].filter(x=>x.old).sort((a,b)=>b.t-a.t),[...known.filter(g=>g.status!=='done'&&!g.archived&&oldgIsHid(g)).map(g=>({g,k:null,t:g.updatedAt||0})),...xh]);
     h+=gnAlertCard();h+=gnRace();if(me&&!(window.chars&&window.chars[me]))h+=`<button class="chprompt" data-act="chars"><span class="chpf">${CH.full(me,'happy')}</span><span><b>Make your character</b><small>Pick your color and look. It plays in every game.</small></span><i>›</i></button>`;
     {const d0=new Date(),mo=d0.getMonth(),da=d0.getDate();if((mo===10&&da>=15)||mo===11||(mo===0&&da<=6)){const XP=['bb','life','clue','ws','kart','trail'].filter(k=>G[k]&&!FV.hide.includes(k));if(XP.length)h+=`<div class="qph gnxmas"><h2 class="hs"><svg class="ppic" viewBox="0 0 24 24"><path d="M12 2l4 6h-2l4 6h-2l4 6H4l4-6H6l4-6H8z" fill="#2E9E5B"/><rect x="10.5" y="20" width="3" height="3" rx=".6" fill="#8A5A3B"/><circle cx="12" cy="2.6" r="1.6" fill="#F5C542"/></svg> Christmas picks</h2></div><div class="tiles3 qp gnxmasq">${XP.map(tile).join('')}</div>`}}
-    if(!act.length&&!xw.length&&!xm.length){const QP=(FV.fav.length?FV.fav:['c4','ttt','cup','golf','mancala','ws','pool','hoops','bowl']).filter(k=>G[k]&&!FV.hide.includes(k)).slice(0,res.length?9:6);h+=gnFirst(res.length)+(QP.length?`<div class="qph"><h2 class="hs">${FV.fav.length?'Your favorites':res.length?'Quick picks':'Great first games'}</h2><button class="link" data-act="tab" data-t="new">See all ›</button></div><div class="tiles3 qp">${QP.map(tile).join('')}</div>`:'')}
-    if(res.length)h+=`<div class="hrow"><h2 class="hs">Results</h2><button class="link" data-act="tab" data-t="stats">All stats ›</button></div><div class="gnlist">${res.slice(0,3).map(gnResRow).join('')}</div>`;
+    if(!freshN){const QP=(FV.fav.length?FV.fav:['c4','ttt','cup','golf','mancala','ws','pool','hoops','bowl']).filter(k=>G[k]&&!FV.hide.includes(k)).slice(0,res.length?9:6);h+=gnFirst(res.length)+(QP.length?`<div class="qph"><h2 class="hs">${FV.fav.length?'Your favorites':res.length?'Quick picks':'Great first games'}</h2><button class="link" data-act="tab" data-t="new">See all ›</button></div><div class="tiles3 qp">${QP.map(tile).join('')}</div>`:'')}
+    const resNew=res.filter(oldgResNew);if(resNew.length)h+=`<div class="hrow"><h2 class="hs">Results</h2><button class="link" data-act="tab" data-t="stats">All stats ›</button></div><div class="gnlist">${resNew.slice(0,3).map(gnResRow).join('')}</div>`;
     if(!practice&&!act.length&&!res.length)h+=`<button class="prac" data-act="practice-on"><div><b>Practice solo</b><span>Try any game by playing both sides. Nothing is sent.</span></div><i>→</i></button>`;
   }
   else if(tab==='new'){
@@ -26463,7 +26486,7 @@ function viewHome(){
   else{
     h+=GNS.view();if(window.GNWAL&&!GNS.S.k)h+=GNWAL.achView();/* recent results are from this room: hide them when another person is picked */if(!GNS.S.k&&(!GNS.S.f||GNS.S.f===(GNSTATS.rooms().find(r=>r.act)||{}).k))if(res.length)h+=`<h2 class="hs">Recent results</h2><div class="list">${res.slice(0,ui.resAll?24:6).map(rcard).join('')}</div>${res.length>6?`<button class="link more" data-act="res-all">${ui.resAll?'Show fewer':'Show more'}</button>`:''}`;
   }
-  let nMine=mine.length;try{if(multi())nMine=pplPeople().reduce((a,p)=>a+p.turns,0)}catch(_){}
+  let nMine=mine.filter(g=>!oldgOld(g)).length;try{if(multi())nMine=pplPeople().reduce((a,p)=>a+p.turns,0)}catch(_){}
   h+=`<nav class="tabbar" aria-label="Sections">${[['play','Play','<path d="M7 5l12 7-12 7z"/>'],['new','New game','<path d="M12 5v14M5 12h14"/>'],...(multi()?[['people','People','<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']]:[]),['stats','Stats','<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t,l,ic])=>`<button class="tabb${tab===t?' on':''}" data-act="tab" data-t="${t}" aria-current="${tab===t?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t==='play'&&tab!=='play'&&(nMine+gnDoneN())?`<em>${nMine+gnDoneN()}</em>`:''}</button>`).join('')}</nav>`;
   return h;
 }
@@ -26546,7 +26569,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='179';
+const GN_VER='180';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
