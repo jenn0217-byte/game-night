@@ -3091,6 +3091,7 @@ html.ingame,html.ingame body{overflow:hidden;height:100%}
 .cdl-bw{position:relative;border-radius:16px;box-shadow:0 0 0 3px #fff,0 0 0 6px #FF5FA2,0 14px 28px rgba(120,20,70,.35)}
 .cdl-bw svg.cdl-b{display:block;width:100%;height:100%;border-radius:16px}
 .cdl-pawns{position:absolute;inset:0;pointer-events:none}
+.cdl-pw:has(.cdl-c3){width:34px;height:56px}.cdl-c3{position:relative;display:block;width:100%;height:100%}.cdl-c3 svg{position:relative;z-index:1;width:100%;height:100%;display:block;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgba(0,0,0,.35))}.cdl-c3::before{content:"";position:absolute;left:50%;bottom:9%;width:20px;height:7px;margin-left:-10px;border-radius:50%;background:var(--tc);border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}.cdl-pw.stuck .cdl-c3 svg{animation:cdlwob 1.2s ease-in-out infinite}.cdl-tok{display:block;width:40px;height:40px;margin:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),var(--tc);border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3)}.cdl-pp.dim .cdl-tok{opacity:.3} /* cdl3d-p1 */
 .cdl-pw{position:absolute;left:0;top:0;width:24px;height:28px;will-change:transform;transform:translate(-100px,-100px);z-index:2}
 .cdl-pw .cdl-gb{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .cdl-pw.turn{z-index:3}
@@ -11535,10 +11536,10 @@ G.trail={title:'Candy Land',blurb:'Draw color cards and race to the Candy Castle
     if(!g.cl)return `${head('Candy Land')}<div class="panel"><h3>Old trail</h3><p class="sub" style="margin:0">This game was started on the old Sweet Trail board. Start a new one to play the real Candy Land.</p><div class="row"><button class="btn" data-act="trail-again">New game</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
     const opp=other(me),pos=g.pos||{},pw=g.pawn||{},setup=g.status==='setup';
     const sq=p=>Math.max(0,Math.min(CDL_N,(pos[p]??-1)+1));
-    const pawnSvg=p=>pw[p]!=null?cdlGinger(CDL_PAWN[pw[p]][0],'#00000055'):'';
+    const pawnSvg=p=>pw[p]!=null?cdlGinger(CDL_PAWN[pw[p]][0],'#00000055'):'';const pawn3=p=>{try{return typeof CH!=='undefined'&&CH.full?CH.full(p,'happy'):''}catch(_){return ''}}; /* cdl3d-p1 */
     let pill='',bot='',sheet='';
     if(setup){if(pw[me]!=null){pill=`Waiting for ${nm(opp)} to pick`;bot='<div class="gp-bot"></div>'}
-      else{pill='Pick your pawn';sheet=`<div class="gp-sheet csheet cdl-pick"><h3>Pick your gingerbread pawn</h3>${pw[opp]!=null?`<p class="sub">${nm(opp)} is ${CDL_PAWN[pw[opp]][1]}.</p>`:''}<div class="cdl-pawns">${CDL_PAWN.map(([c,n],i)=>{const t=pw[opp]===i;return `<button class="cdl-pp${t?' dim':''}" data-act="trail-pawn" data-v="${i}" ${t?'disabled':''}>${cdlGinger(c,'#00000055')}<small>${n}</small>${t?`<em>${nm(opp)}</em>`:''}</button>`}).join('')}</div></div>`}}
+      else{pill='Pick your color';sheet=`<div class="gp-sheet csheet cdl-pick"><h3>Pick your color</h3>${pw[opp]!=null?`<p class="sub">${nm(opp)} is ${CDL_PAWN[pw[opp]][1]}.</p>`:''}<div class="cdl-pawns">${CDL_PAWN.map(([c,n],i)=>{const t=pw[opp]===i;return `<button class="cdl-pp${t?' dim':''}" data-act="trail-pawn" data-v="${i}" ${t?'disabled':''}>${pawn3(me)?`<span class="cdl-tok" style="--tc:${c}"></span>`:cdlGinger(c,'#00000055')}<small>${n}</small>${t?`<em>${nm(opp)}</em>`:''}</button>`}).join('')}</div></div>`}}
     else if(g.status==='done'){pill=g.winner===me?'You reached the Candy Castle!':`${nm(g.winner)} reached the castle`;bot=`<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`}
     else{const mv=g.mv,last=mv&&mv.card;
       const stk=g.stuck||{};pill=g.turn===me?(stk[me]!=null?`Stuck in gum: draw ${CDL_NAME[stk[me]].toLowerCase()} to get free`:mv&&mv.by===opp?`${nm(opp)} drew ${cdlCardName(mv.card)} · your turn`:mv&&mv.by===me&&mv.rush?'Sugar Rush! Draw again':'Your turn: draw a card'):(mv&&mv.by===me?`You drew ${cdlCardName(mv.card)}`:`${nm(opp)}’s turn`);
@@ -11547,9 +11548,9 @@ G.trail={title:'Candy Land',blurb:'Draw color cards and race to the Candy Castle
       if(ui.g.place&&g.turn===me)pill=`Tap a glowing square to drop gum`}
     if(ui.g.help)sheet=cdlHelp();
     const fdu=cdlFdU(g);const fdo=fdu?`<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me,opp].map((p,j)=>`<div class="cdl-fd-c" style="--d:${.3+j*.6}s"><div class="cdl-flip">${cdlCard(null)}${cdlCard(g.fd[p],1)}</div><b>${p===me?'You':nm(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${g.fd.first===me?'You go first!':nm(g.fd.first)+' goes first!'}</p><small>Tap to start</small></div></div>`:'';
-    const av=p=>pw[p]!=null?`<span class="cdl-av">${pawnSvg(p)}</span>`:null;
+    const av=p=>pw[p]!=null&&!pawn3(p)?`<span class="cdl-av">${pawnSvg(p)}</span>`:null;
     const top=`<div class="gp-top">${gpAv(me,'You',setup?'':`${sq(me)}/${CDL_N}`,g.status==='active'&&g.turn===me,av(me))}<div class="gp-pill${(g.status==='active'&&g.turn===me)||(setup&&pw[me]==null)?' go':''}" id="cdl-pill">${pill}</div>${gpAv(opp,nm(opp),setup?'':`${sq(opp)}/${CDL_N}`,g.status==='active'&&g.turn===opp,av(opp))}</div>`;
-    const pawns=P.map(p=>pw[p]!=null?`<div class="cdl-pw ${p}${g.status==='active'&&g.turn===p?' turn':''}${(g.stuck||{})[p]!=null?' stuck':''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]}">${pawnSvg(p)}</div>`:'').join('');
+    const pawns=P.map(p=>pw[p]!=null?`<div class="cdl-pw ${p}${g.status==='active'&&g.turn===p?' turn':''}${(g.stuck||{})[p]!=null?' stuck':''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]};--tc:${CDL_PAWN[pw[p]][0]}">${pawn3(p)?`<span class="cdl-c3">${pawn3(p)}</span>`:pawnSvg(p)}</div>`:'').join('');
     const cap=g.status==='done'?`<div class="gp-msg ${g.winner===me?'win':'lose'}" id="cdl-cap">${g.winner===me?'YOU WON!':nm(g.winner)+' WON'}</div>`:'';
     return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place&&g.turn===me?' data-act="trail-tap"':''}>${cdlArt()}${cdlDyn(g)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo?'':sheet}${fdo}`},
   after(g){cdlUse(g);const sc=document.querySelector('#view .gp-cdl');if(!sc||!g.cl)return;gpFit(sc);cdlFit();
@@ -26545,7 +26546,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='178';
+const GN_VER='179';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
