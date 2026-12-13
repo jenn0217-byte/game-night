@@ -336,7 +336,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 .rk-tight2 .rkfit .achow:not(.rksong):not(.rkownline),.rk-tight2 .rkfit .arcsc2{display:none}
 .rk-tight3 .rkfit .acblurb{display:none}
 .rk-tight3 .rkfit h3{font-size:1.2rem}
-</style><style id="arcparty-css">/* arcparty-p1 */html.arcparty body{background:#141022}html.arcparty header,html.arcparty nav,html.arcparty #netbar,html.arcparty #updbar,html.arcparty .gbar,html.arcparty .tabbar,html.arcparty .cpmenu,html.arcparty #toast,html.arcparty #splash{display:none!important}</style><script>/* c3d-phone-p1 3D characters */window.GN3D_ROOT=new URL('c3d/',location.href).href;</script><script>/* ch3d-p1 every 2D character picture becomes a picture of the player's 3D character.
+</style><style id="arcparty-css">/* arcparty-p1 */html.arcparty body{background:#141022}html.arcparty header,html.arcparty nav,html.arcparty #netbar,html.arcparty #updbar,html.arcparty .gbar,html.arcparty .tabbar,html.arcparty .cpmenu,html.arcparty #toast,html.arcparty #splash{display:none!important}</style><style>/* shopwear-p1 */.gnw-wp{position:relative;display:block;width:96px;height:96px;margin:0 auto 4px;cursor:pointer}.gnw-wpi,.gnw-wbig{display:block;width:100%;height:100%;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff 0,#F3EEF9 70%);overflow:hidden}.gnw-wim{width:100%;height:100%;object-fit:cover;display:block}.gnw-wbig{width:min(300px,70vw);height:min(300px,70vw);margin:8px auto}.gnw-wsp{display:block;width:28px;height:28px;margin:34px auto;border-radius:50%;border:3px solid #D9CFE8;border-top-color:#9B6BFF;animation:gnwsp 1s linear infinite}.gnw-wbig .gnw-wsp{margin-top:44%}@keyframes gnwsp{to{transform:rotate(360deg)}}.gnw-wp .gni3-b{position:absolute;right:-4px;bottom:-4px}.gni3-c.gnw-orig{background:conic-gradient(#E4507E,#FFD23F,#2EC4B6,#9B6BFF,#E4507E)}.gni3-c.gnw-orig i{font-size:9px}</style><script>/* c3d-phone-p1 3D characters */window.GN3D_ROOT=new URL('c3d/',location.href).href;</script><script>/* ch3d-p1 every 2D character picture becomes a picture of the player's 3D character.
    ch.js calls C3D.swap(svg, look, mood, kind) from svgBust / svgFull: when the 3D picture of that look is ready it returns an SVG
    with the same viewBox holding the 3D picture, else it returns the 2D SVG and renders the 3D one in the background
    (pictures already on screen are swapped in place; C3D.ver goes up so canvas caches redraw).
@@ -12759,20 +12759,26 @@ const GNS=(()=>{
     ['f-champ','frame','Champion Frame',0,'champ',{a:'champ25'}],['f-crown','frame','Crown Frame',0,'crown',{lv:10}],
     ['t-cozy','title','Cozy Gamer',50],['t-lucky','title','Lucky Duck',50],['t-snack','title','Snack Captain',50],['t-pro','title','Game Night Pro',75],['t-board','title','Board Game Boss',75],['t-holiday','title','Holiday Hero',75],['t-legend','title','Arcade Legend',300],
     ['t-owl','title','Night Owl',0,null,{a:'admirer'}],['t-comeback','title','Comeback Champ',0,null,{a:'comeback'}],['t-rival','title','Best Rival',0,null,{a:'rival10'}],['t-ten','title','Level 10 Star',0,null,{lv:10}],
+    /* shopwear-p1 (Dec 12): 3D wearables, fitted to every hair style (games/gnwear.js). s = slot: one item per slot */
+    ['w-cap','wear','Ball Cap',75,{w:'cap',s:'head'}],['w-bow','wear','Hair Bow',50,{w:'bow',s:'hair'}],['w-glr','wear','Round Glasses',75,{w:'glasses_round',s:'face'}],['w-glh','wear','Heart Sunglasses',75,{w:'glasses_heart',s:'face'}],['w-gla','wear','Aviators',100,{w:'glasses_aviator',s:'face'}],
+    ['w-hoops','wear','Gold Hoops',50,{w:'hoops',s:'ears'}],['w-stars','wear','Star Earrings',75,{w:'star_earrings',s:'ears'}],['w-pack','wear','Backpack',100,{w:'backpack',s:'back'}],
+    /* shopwear-p2 set 2 */['w-skates','wear','Roller Skates',100,{w:'roller_skates',s:'feet'}],['w-plat','wear','Platform Sneakers',75,{w:'platform_sneakers',s:'feet'}],['w-slides','wear','Fluffy Slides',75,{w:'fluffy_slides',s:'feet'}],
+    /* shopwear-p3 set 3 */['w-denim','wear','Denim Jacket',150,{w:'denim_jacket',s:'body'}],['w-moto','wear','Moto Jacket',150,{w:'moto_jacket',s:'body'}],['w-tee','wear','Graphic Tee',75,{w:'graphic_tee',s:'body'}],
+    /* shopwear-p4 set 4 */['w-dress','wear','Party Dress',150,{w:'party_dress',s:'legs'}],['w-pleat','wear','Pleated Skirt',100,{w:'pleated_skirt',s:'legs'}],['w-baggy','wear','Baggy Jeans',100,{w:'baggy_jeans',s:'legs'}],['w-flare','wear','Flare Leggings',75,{w:'flare_leggings',s:'legs'}],
     /* Dec 2 unlockables: worn on your character (look = which saved character field and value). Prices from the spec: accessory 50, outfit 150, premium outfit 350 */
-    ['s-hi','shoes','High-tops',50,{k:'shs',v:1}],['s-rain','shoes','Rain Boots',50,{k:'shs',v:2}],['s-snow','shoes','Snow Boots',50,{k:'shs',v:9}],['s-elf','shoes','Elf Shoes',50,{k:'shs',v:6}],
-    ['s-bunny','shoes','Bunny Slippers',75,{k:'shs',v:3}],['s-cowboy','shoes','Cowboy Boots',75,{k:'shs',v:5}],['s-lite','shoes','Light-up Sneakers',100,{k:'shs',v:4}],['s-skate','shoes','Ice Skates',100,{k:'shs',v:7}],
-    ['s-gold','shoes','Gold Sneakers',0,{k:'shs',v:8},{a:'champ25'}],
-    ['h-party','hat','Party Hat',50,{k:'hat',v:11}],['h-bunny','hat','Bunny Ears',50,{k:'hat',v:12}],['h-chef','hat','Chef Hat',50,{k:'hat',v:18}],['h-top','hat','Top Hat',50,{k:'hat',v:10}],
-    ['h-deer','hat','Reindeer Antlers',75,{k:'hat',v:13}],['h-phones','hat','Headphones',75,{k:'hat',v:15}],['h-pirate','hat','Pirate Hat',75,{k:'hat',v:16}],['h-tiara','hat','Tiara',100,{k:'hat',v:14}],['h-wizard','hat','Wizard Hat',100,{k:'hat',v:17}],
-    ['h-halo','hat','Halo',0,{k:'hat',v:19},{a:'humble'}],
-    ['o-snow','outfit','Snowflake Sweater',150,{k:'top',v:8}],['o-ugly','outfit','Holiday Sweater',150,{k:'top',v:9}],['o-pj','outfit','Pajamas',150,{k:'top',v:10}],['o-chef','outfit','Chef Coat',150,{k:'top',v:11}],['o-puff','outfit','Puffer Jacket',150,{k:'top',v:12}],
-    ['o-tux','outfit','Tuxedo',350,{k:'top',v:13}],['o-gown','outfit','Princess Gown',350,{k:'top',v:14}],['o-hero','outfit','Superhero Suit',350,{k:'top',v:15},{a:'comeback'}],
+    ['s-hi','wear','High-tops',50,{w:'high_tops',s:'feet'}],['s-rain','wear','Rain Boots',50,{w:'rain_boots',s:'feet'}],['s-snow','wear','Snow Boots',50,{w:'snow_boots',s:'feet'}],['s-elf','wear','Elf Shoes',50,{w:'elf_shoes',s:'feet'}],
+    ['s-bunny','wear','Bunny Slippers',75,{w:'bunny_slippers',s:'feet'}],['s-cowboy','wear','Cowboy Boots',75,{w:'cowboy_boots',s:'feet'}],['s-lite','wear','Light-up Sneakers',100,{w:'light_sneakers',s:'feet'}],['s-skate','wear','Ice Skates',100,{w:'ice_skates',s:'feet'}],
+    ['s-gold','wear','Gold Sneakers',0,{w:'gold_sneakers',s:'feet'},{a:'champ25'}],
+    ['h-party','wear','Party Hat',50,{w:'party_hat',s:'head'}],['h-bunny','wear','Bunny Ears',50,{w:'bunny_ears',s:'head'}],['h-chef','wear','Chef Hat',50,{w:'chef_hat',s:'head'}],
+    ['h-deer','wear','Reindeer Antlers',75,{w:'antlers',s:'head'}],['h-phones','wear','Headphones',75,{w:'headphones',s:'head'}],['h-pirate','wear','Pirate Hat',75,{w:'pirate_hat',s:'head'}],['h-tiara','wear','Tiara',100,{w:'tiara',s:'head'}],['h-wizard','wear','Wizard Hat',100,{w:'wizard_hat',s:'head'}],
+    
+    ['o-ugly','wear','Holiday Sweater',150,{w:'holiday_sweater',s:'body'}],['o-pj','wear','Pajamas',150,{w:'pajamas',s:'body'}],['o-chef','wear','Chef Coat',150,{w:'chef_coat',s:'body'}],['o-puff','wear','Puffer Jacket',150,{w:'puffer',s:'body'}],
+    ['o-hero','wear','Superhero Suit',350,{w:'superhero',s:'body'},{a:'comeback'}],
     /* GNGAMELOOKS (Dec 2): looks inside games, in your player colour. look = {g:game, d:design} */
-    ['gb-galaxy','game','Galaxy Ball',100,{g:'bowl',d:'galaxy'}],['gb-disco','game','Disco Ball',100,{g:'bowl',d:'disco'}],['gb-candy','game','Candy Cane Ball',75,{g:'bowl',d:'candy'}],['gb-beach','game','Beach Ball',75,{g:'bowl',d:'beach'}],['gb-snow','game','Snowflake Ball',75,{g:'bowl',d:'snow'}],['gb-gold','game','Gold Ball',0,{g:'bowl',d:'gold'},{a:'star100'}],
-    ['gk-car','game','Roadster',150,{g:'kart',d:'car'}],['gk-truck','game','Monster Truck',150,{g:'kart',d:'truck'}],['gk-moto','game','Motorcycle',150,{g:'kart',d:'moto'}],['gk-flame','game','Flames',100,{g:'kart',d:'flame'}],['gk-candy','game','Candy Cane',100,{g:'kart',d:'candy'}],['gk-stripe','game','Racing Stripes',75,{g:'kart',d:'stripe'}],['gk-check','game','Checkers',75,{g:'kart',d:'check'}],['gk-star','game','Stars',75,{g:'kart',d:'star'}],['gk-gold','game','Gold Kart',0,{g:'kart',d:'gold'},{a:'roll5'}],
-    ['gg-pop','game','Color Pop',50,{g:'golf',d:'pop'}],['gg-smile','game','Smiley',50,{g:'golf',d:'smile'}],['gg-star','game','Star Ball',50,{g:'golf',d:'star'}],['gg-rainbow','game','Rainbow',75,{g:'golf',d:'rainbow'}],['gg-glow','game','Glow Ball',75,{g:'golf',d:'glow'}],['gg-gold','game','Gold Ball',0,{g:'golf',d:'gold'},{a:'record'}],
-    ['gc-star','game','Star Discs',50,{g:'c4',d:'star'}],['gc-heart','game','Heart Discs',50,{g:'c4',d:'heart'}],['gc-snow','game','Snowflake Discs',50,{g:'c4',d:'snow'}],['gc-smile','game','Smiley Discs',50,{g:'c4',d:'smile'}],['gc-swirl','game','Swirl Discs',75,{g:'c4',d:'swirl'}],['gc-gold','game','Gold Discs',0,{g:'c4',d:'gold'},{a:'gnwin'}],
+    ['gb-galaxy','game','Galaxy Ball',100,{g:'bowl',d:'galaxy'}],['gb-disco','game','Disco Ball',100,{g:'bowl',d:'disco'}],['gb-beach','game','Beach Ball',75,{g:'bowl',d:'beach'}],['gb-gold','game','Gold Ball',0,{g:'bowl',d:'gold'},{a:'star100'}],
+    ['gk-car','game','Roadster',150,{g:'kart',d:'car'}],['gk-truck','game','Monster Truck',150,{g:'kart',d:'truck'}],['gk-moto','game','Motorcycle',150,{g:'kart',d:'moto'}],['gk-flame','game','Flames',100,{g:'kart',d:'flame'}],['gk-stripe','game','Racing Stripes',75,{g:'kart',d:'stripe'}],['gk-check','game','Checkers',75,{g:'kart',d:'check'}],['gk-star','game','Stars',75,{g:'kart',d:'star'}],['gk-gold','game','Gold Kart',0,{g:'kart',d:'gold'},{a:'roll5'}],
+    ['gg-smile','game','Smiley',50,{g:'golf',d:'smile'}],['gg-star','game','Star Ball',50,{g:'golf',d:'star'}],['gg-rainbow','game','Rainbow',75,{g:'golf',d:'rainbow'}],['gg-glow','game','Glow Ball',75,{g:'golf',d:'glow'}],['gg-gold','game','Gold Ball',0,{g:'golf',d:'gold'},{a:'record'}],
+    ['gc-star','game','Star Discs',50,{g:'c4',d:'star'}],['gc-heart','game','Heart Discs',50,{g:'c4',d:'heart'}],['gc-smile','game','Smiley Discs',50,{g:'c4',d:'smile'}],['gc-swirl','game','Swirl Discs',75,{g:'c4',d:'swirl'}],['gc-gold','game','Gold Discs',0,{g:'c4',d:'gold'},{a:'gnwin'}],
     /* bonus content: new things to play, bought once for keeps */
     ['bp-xmas','bonus','Christmas Word Pack',250,{g:'ws',ic:'🎄🍪🎅',txt:'5 new Word Search themes: Santa’s Workshop, Christmas Cookies, Trim the Tree, Snow Day, Holiday Party'}],
     ['bp-cozy','bonus','Cozy Word Pack',250,{g:'ws',ic:'☕🧦📚',txt:'5 new Word Search themes: Pajama Party, Hot Cocoa, Baking Day, Bookstore, Rainy Day'}],
@@ -12792,8 +12798,8 @@ const GNS=(()=>{
     ["bp-tvnight", "bonus", "TV Night Word Pack", 250, {"g": "ws", "ic": "🛋️☕🍰", "txt": "5 new Word Search themes: Friends, Full House, Stranger Things, Gilmore Girls, Bake Off"}]
   ].map(a=>({id:a[0],kind:a[1],name:a[2],price:a[3],look:a[4],un:a[5]||null}));
   const BY={};IT.forEach(i=>BY[i.id]=i);
-  const GAMEN={bowl:'Bowling balls',kart:'Kart Dash rides and paint',golf:'Mini Golf balls',c4:'Connect 4 discs'};const KIND={bonus:['Bonus content','New things to play. Buy once, keep forever'],game:['Game looks','Inside the games, in your color. Looks only, same game'],shoes:['Shoes','On your character, everywhere you play'],hat:['Hats','Shows in every game picture'],outfit:['Outfits','Your whole look on the big screens'],cel:['Win celebrations','Plays on the results screen when you win'],frame:['Avatar frames','Goes around your picture'],title:['Titles','Shows under your name']};
-  const SLOT={cel:'cel',frame:'frame',title:'title'};const slotOf=i=>i.kind==='game'?'g-'+i.look.g:SLOT[i.kind];
+  const GAMEN={bowl:'Bowling balls',kart:'Kart Dash rides and paint',golf:'Mini Golf balls',c4:'Connect 4 discs'};const KIND={wear:['Wear it in 3D','On your 3D character in every game. Tap a picture to pick its colour'],bonus:['Bonus content','New things to play. Buy once, keep forever'],game:['Game looks','Inside the games, in your color. Looks only, same game'],shoes:['Shoes','On your character, everywhere you play'],hat:['Hats','Shows in every game picture'],outfit:['Outfits','Your whole look on the big screens'],cel:['Win celebrations','Plays on the results screen when you win'],frame:['Avatar frames','Goes around your picture'],title:['Titles','Shows under your name']};
+  const SLOT={cel:'cel',frame:'frame',title:'title'};const slotOf=i=>i.kind==='game'?'g-'+i.look.g:i.kind==='wear'?'w-'+i.look.s:SLOT[i.kind];
   const isCh=i=>i.kind==='shoes'||i.kind==='hat'||i.kind==='outfit';
   const DEF={shs:0,hat:0,top:0};
   const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -12874,6 +12880,7 @@ const GNS=(()=>{
     dt.querySelectorAll('[data-gni3c]').forEach(b=>b.classList.toggle('on',b.dataset.gni3c===s.gcol[gi3dt].c));dt.querySelectorAll('[data-gni3f]').forEach(b=>b.classList.toggle('on',b.dataset.gni3f===s.gcol[gi3dt].f));
     const el=ov.querySelector(`.gnw-sbody [data-gni3="${gi3dt}"] .gnw-gp`);const id=gi3dt;if(el)GNI3().then(m=>m.snapshot(id,{col:s.gcol[id].c,fin:s.gcol[id].f,size:144})).then(u=>{el.innerHTML=`<img class="gni3-im" src="${u}" alt="">`}).catch(()=>{});try{gnSfx&&gnSfx('tap')}catch(_){}}
   function prev(i){if(i.kind==='game'&&!prev.raw){prev.raw=1;try{return gi3Wrap(i,prev(i))}finally{prev.raw=0}}if(i.kind==='frame')return `<span class="gnw-fp" data-gnfr="${i.look}"><span class="chava">${(()=>{try{return CH.mini(meId(),'')}catch(_){return ''}})()}</span></span>`;
+    if(i.kind==='wear')return `<span class="gnw-wp" data-gnwo="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} and pick its colour"><span class="gnw-wpi" data-gnwp="${i.id}"><i class="gnw-wsp" aria-hidden="true"></i></span><i class="gni3-b" aria-hidden="true">🎨</i></span>`;
     if(i.kind==='cel')return `<span class="gnw-cp" data-gncel="${i.id}">${i.look}</span>`;
     if(i.kind==='bonus')return `<span class="gnw-bp" title="${esc2(i.look.txt)}">${i.look.ic}</span><small class="gnw-bt">${esc2(i.look.txt)}</small>`;
     if(i.kind==='game'){try{if(i.look.g==='bowl'){const u=bowlBallSprite((PCOL[meId()]||'#FF4F8B')+'|'+i.look.d).toDataURL();return `<span class="gnw-gp"><img src="${u}" alt=""></span>`}
@@ -12886,6 +12893,26 @@ const GNS=(()=>{
       try{if(i.kind==='hat')return `<span class="gnw-chp hat">${CH.svgHead(q,'','6 -8 188 200')}</span>`;
         let sv=CH.svgFull(q,'happy');if(i.kind==='outfit')sv=sv.replace(/viewBox="[^"]*"/,'viewBox="15 14 170 300"');if(i.kind==='shoes'){const H=CH.vb(q,'happy')[1]+CH.vb(q,'happy')[0];sv=sv.replace(/viewBox="[^"]*"/,`viewBox="52 ${H-44} 96 44"`)}
         return `<span class="gnw-chp ${i.kind}">${sv.replace(/ data-ch="live"/,' data-ch="shop"')}</span>`}catch(_){return '<span class="gnw-chp"></span>'}}return `<span class="gnw-tp"><i class="gnw-ttl">${esc2(i.name)}</i></span>`}
+
+  /* shopwear-p1: 3D wearables. Picture = your own 3D character wearing only that item (gn3d portrait, cached by look) */
+  const WPAL=['#E4507E','#FF5A4E','#FF9F1C','#FFD23F','#7CE06A','#2DBE7E','#2EC4B6','#3DA9FC','#3A4BC8','#9B6BFF','#2B2733','#F4F1F8'];
+  window.GN3DM=()=>window.__gn3dm||(window.__gn3dm=import((window.GN3D_ROOT||'/')+'games/gn3d.js').then(m=>m.canWebGL()?m.init():null));
+  const wpOpt=(i,big,turn)=>{const s=i.look.s,yaw=turn!=null?turn:s==='ears'?.75:s==='hair'?.6:s==='back'?1.35:0;return s==='legs'?{frame:'',y0:.05,y1:.6,yaw:turn!=null?turn:.35,el:.05}:s==='body'?{frame:'',y0:.3,y1:.72,yaw:turn!=null?turn:.35,el:.1}:s==='feet'?{frame:'',y0:-.07,y1:.17,yaw:turn!=null?turn:.55,el:.3}:s==='head'?{frame:'',y0:.6,y1:1.18,yaw,el:.12}:s==='back'?{frame:'',y0:.3,y1:.98,yaw,el:.1}:{frame:'',y0:.62,y1:1.03,yaw,el:.08}};
+  function wpChar(i,col){const c=myLook();if(!c)return null;const k=col!==undefined?col:((load().gcol||{})[i.id]||{}).c;return {...c,shop:{wear:{[slotOf(i)]:i.id},gcol:k?{[i.id]:{c:k}}:{}}}}
+  function wpFill(root){const els=[...(root||document).querySelectorAll('[data-gnwp]')];if(!els.length)return;
+    GN3DM().then(async G=>{if(!G)return;for(const el of els){if(!el.isConnected)continue;const i=BY[el.dataset.gnwp];const c=i&&wpChar(i);if(!c)continue;
+      try{const u=await G.portrait(c,+(el.dataset.sz||160),wpOpt(i,0,el.dataset.yaw!=null?+el.dataset.yaw:null));if(el.isConnected)el.innerHTML=`<img class="gnw-wim" src="${u}" alt="">`}catch(e){console.warn('wear3d',i.id,e)}}}).catch(e=>console.warn('wear3d',e))}
+  let wdt=null,wyaw=null;
+  function wSheet(){const i=BY[wdt];if(!i)return '';const s=load(),k=((s.gcol||{})[i.id]||{}).c||'',own=has(i,s);
+    return `<div class="gni3-dt gnw-wdt" role="dialog" aria-label="${esc2(i.name)}"><button class="gnw-x gni3-x" data-gnwx="1" aria-label="Close">✕</button>
+      <span class="gnw-wbig" data-gnwp="${i.id}" data-sz="300"${wyaw!=null?` data-yaw="${wyaw}"`:''}><i class="gnw-wsp" aria-hidden="true"></i></span>
+      <div class="gni3-fn">${[['Front',0],['Side',1.2],['Back',3.14]].map(([n,y])=>`<button class="gni3-f${(wyaw==null?wpOpt(i).yaw||0:wyaw)===y?' on':''}" data-gnwy="${y}">${n}</button>`).join('')}</div>
+      <h4>Colour</h4><div class="gni3-sw"><button class="gni3-c gnw-orig${k?'':' on'}" data-gnwc="" aria-label="Original colours"><i>original</i></button>${WPAL.map(c=>`<button class="gni3-c${c.toLowerCase()===k.toLowerCase()?' on':''}" data-gnwc="${c}" style="--c:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+      <p class="gnw-sub">${own?'Colours are free. Your pick shows in every game.':'Try any colour. Once it’s yours, every colour is free.'}</p>
+      <div class="gni3-card">${card(i,s,[])}</div></div>`}
+  function wAfter(){if(!ov)return;if(wdt){const w=document.createElement('div');w.className='gni3-wrap';w.innerHTML=wSheet();ov.querySelector('.gnw-sh').appendChild(w)}wpFill(ov)}
+  function wSet(c){const s=load();s.gcol=s.gcol||{};if(c)s.gcol[wdt]={c};else delete s.gcol[wdt];save(s);try{gnSfx&&gnSfx('tap')}catch(_){}draw()}
+  const WSO=['head','hair','face','ears','back','body','legs','feet']; /* shopwear-p3 shopwear-p4 */ /* shopwear-p2: 3D section grouped head to feet */
   let ask='';
   function card(i,s,fr){const own=has(i,s),r=req(i),on=own&&(isCh(i)?onMe(i):load().wear[slotOf(i)]===i.id),lf=left();let b;
     if(own&&i.kind==='bonus')b=`<span class="gnw-sb on">Yours ✓</span>`;
@@ -12896,26 +12923,30 @@ const GNS=(()=>{
     else b=`<button class="gnw-sb buy${lf<i.price?' poor':''}" data-gnbuy="${i.id}" ${lf<i.price?'aria-disabled="true"':''}>${W.COINSVG}${i.price}</button>${lf<i.price?`<small class="gnw-need">${i.price-lf} more coins</small>`:''}`;
     return `<div class="gnw-it${own?' own':''}${r&&!r.ok&&!own?' locked':''}${isCh(i)?' ch':''}">${r&&r.ok&&!own&&i.price?'<em class="gnw-ok">Unlocked</em>':''}${fr.includes(i.id)?'<em class="gnw-new">NEW</em>':''}${prev(i)}<b>${esc2(i.name)}</b>${b}</div>`}
   function view(){const s=load(),fr=freshIds();let h=`<div class="gnw-sh" role="dialog" aria-modal="true" aria-label="Arcade Shop"><div class="gnw-shd"><h2>Arcade Shop</h2><span class="gnw-chip">${W.COINSVG}<b>${left().toLocaleString('en-US')}</b><small>coins</small></span><button class="gnw-x" data-gnshx="1" aria-label="Close">✕</button></div><div class="gnw-sbody">`;
-    if(!hasChar())h+=`<p class="gnw-sub gnw-mk">Make your character first (tap your picture on the home screen) to try on shoes, hats and outfits.</p>`;
+    if(!hasChar())h+=`<p class="gnw-sub gnw-mk">Make your character first (tap your picture on the home screen) to try on hats, glasses, shoes and outfits.</p>`;
     h+=`<h3>Featured this week</h3><p class="gnw-sub">Everything stays in the shop, no rush.</p><div class="gnw-row">${featured().map(i=>card(i,s,fr)).join('')}</div>`;
-    for(const k of ['shoes','hat','outfit','game','bonus','cel','frame','title']){h+=`<h3>${KIND[k][0]}</h3><p class="gnw-sub">${KIND[k][1]}</p>`;if(k==='game'){for(const g of Object.keys(GAMEN))h+=`<h4 class="gnw-h4">${GAMEN[g]}</h4><div class="gnw-row">${IT.filter(i=>i.kind==='game'&&i.look.g===g).map(i=>card(i,s,fr)).join('')}</div>`}else h+=`<div class="gnw-row">${IT.filter(i=>i.kind===k).map(i=>card(i,s,fr)).join('')}</div>`}
+    for(const k of ['wear','shoes','hat','outfit','game','bonus','cel','frame','title'].filter(k=>IT.some(i=>i.kind===k))){h+=`<h3>${KIND[k][0]}</h3><p class="gnw-sub">${KIND[k][1]}</p>`;if(k==='game'){for(const g of Object.keys(GAMEN))h+=`<h4 class="gnw-h4">${GAMEN[g]}</h4><div class="gnw-row">${IT.filter(i=>i.kind==='game'&&i.look.g===g).map(i=>card(i,s,fr)).join('')}</div>`}else h+=`<div class="gnw-row">${IT.filter(i=>i.kind===k).sort((x,y)=>k==='wear'?WSO.indexOf(x.look.s)-WSO.indexOf(y.look.s):0).map(i=>card(i,s,fr)).join('')}</div>`}
     return h+'</div></div>'}
   /* wearing an outfit remembers the top you had on, so taking it off puts that back */
   function putOn(i,s){const c=myLook()||{},k=i.look.k;if(k==='top'&&!(c.top>=8))s.prevTop=c.top||0;return {[k]:i.look.v}}
   function takeOff(i,s){const k=i.look.k;return {[k]:k==='top'?(s.prevTop||0):DEF[k]}}
   let ov=null;
-  function draw(){if(!ov)return;const sc=ov.querySelector('.gnw-sbody');const y=sc?sc.scrollTop:0;ov.innerHTML=view();const n=ov.querySelector('.gnw-sbody');if(n)n.scrollTop=y;gi3After()}
-  function open(){if(isPrac()){try{toast('The shop opens in a real game room')}catch(_){}return}ask='';ov=document.createElement('div');ov.className='gnw-ov';document.body.appendChild(ov);draw();markSeen();try{gnSfx&&gnSfx('tap')}catch(_){}
+  function draw(){if(!ov)return;const sc=ov.querySelector('.gnw-sbody');const y=sc?sc.scrollTop:0;ov.innerHTML=view();const n=ov.querySelector('.gnw-sbody');if(n)n.scrollTop=y;gi3After();wAfter()}
+  function open(){try{GN3DM()}catch(_){}if(isPrac()){try{toast('The shop opens in a real game room')}catch(_){}return}ask='';ov=document.createElement('div');ov.className='gnw-ov';document.body.appendChild(ov);draw();markSeen();try{gnSfx&&gnSfx('tap')}catch(_){}
     const x=ov.querySelector('.gnw-x');x&&x.focus()}
-  function close(){if(gi3v){gi3v.dispose();gi3v=null}gi3dt=null;if(ov){ov.remove();ov=null}deco()}
+  function close(){if(gi3v){gi3v.dispose();gi3v=null}gi3dt=null;wdt=null;wyaw=null;if(ov){ov.remove();ov=null}deco()}
   function rain(id){const i=BY[id];if(!i)return;let rm=false;try{rm=GN_RM}catch(_){}if(rm)return;const em=[...i.look.matchAll(/\p{Extended_Pictographic}️?/gu)].map(m=>m[0]);const box=document.createElement('div');box.className='gnw-rain';box.setAttribute('aria-hidden','true');
     for(let n=0;n<34;n++){const e=document.createElement('i');e.textContent=em[n%em.length];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*1.4)+'s';e.style.animationDuration=(2.2+Math.random()*1.6)+'s';e.style.fontSize=(20+Math.random()*18)+'px';box.appendChild(e)}
     document.body.appendChild(box);setTimeout(()=>box.remove(),5600)}
-  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-gnshop],[data-gnshx],[data-gnbuy],[data-gnsw],[data-gncel],[data-gni3],[data-gni3x],[data-gni3c],[data-gni3f],.gni3-dt,.gnw-ov');if(!t)return;
+  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-gnshop],[data-gnshx],[data-gnbuy],[data-gnsw],[data-gncel],[data-gni3],[data-gni3x],[data-gni3c],[data-gni3f],[data-gnwo],[data-gnwx],[data-gnwc],[data-gnwy],.gni3-dt,.gnw-ov');if(!t)return;
     if(t.matches('[data-gnshop]')){ev.preventDefault();ev.stopPropagation();open();return}
     if(!ov||!ov.contains(t))return;ev.stopPropagation();
     if(t.matches('[data-gni3]')){gi3dt=t.dataset.gni3;ask='';draw();try{gnSfx&&gnSfx('tap')}catch(_){}return}
     if(t.matches('[data-gni3x]')){gi3dt=null;draw();return}
+    if(t.matches('[data-gnwo]')){wdt=t.dataset.gnwo;wyaw=null;ask='';draw();try{gnSfx&&gnSfx('tap')}catch(_){}return}
+    if(t.matches('[data-gnwx]')){wdt=null;draw();return}
+    if(t.matches('[data-gnwc]')){wSet(t.dataset.gnwc);return}
+    if(t.matches('[data-gnwy]')){wyaw=+t.dataset.gnwy;draw();return}
     if(t.matches('[data-gni3c]')){gi3Set(t.dataset.gni3c,null);return}
     if(t.matches('[data-gni3f]')){gi3Set(null,t.dataset.gni3f);return}
     if(t.matches('.gni3-dt'))return;
@@ -12930,7 +12961,7 @@ const GNS=(()=>{
       const ch=onMe(i)?takeOff(i,s):putOn(i,s);save(s,ch);ask='';try{gnSfx&&gnSfx('tap')}catch(_){}draw();return}
     if(t.matches('[data-gnsw]')){const i=BY[t.dataset.gnsw];const s=load();if(!i||!has(i,s))return;const sl=slotOf(i);s.wear[sl]=s.wear[sl]===i.id?'':i.id;save(s);ask='';draw();return}
     if(ask){ask='';draw()}},true);
-  document.addEventListener('keydown',e=>{if(ov&&e.key==='Escape'){if(gi3dt){gi3dt=null;draw()}else close()}if(ov&&(e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-gni3]')){e.preventDefault();e.target.click()}});
+  document.addEventListener('keydown',e=>{if(ov&&e.key==='Escape'){if(gi3dt||wdt){gi3dt=null;wdt=null;draw()}else close()}if(ov&&(e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-gni3],[data-gnwo]')){e.preventDefault();e.target.click()}});
   /* put what you wear on screen: frame on your picture, title under your name, rain when you win */
   let dT=0;function deco(){if(isPrac())return;const f=worn('frame'),t=worn('title');
     document.querySelectorAll('.gnme,.gss-av').forEach(el=>{const v=f?f.look:'';if((el.dataset.gnfr||'')!==v){if(v)el.dataset.gnfr=v;else delete el.dataset.gnfr}});
@@ -26569,7 +26600,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='180';
+const GN_VER='181';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
