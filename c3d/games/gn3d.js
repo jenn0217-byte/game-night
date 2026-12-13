@@ -61,8 +61,25 @@ export function look(c) {
   const hb = idx(HB2, c.hb); if (hb) L.hairstyle = hb;
   if (typeof c.bot === 'number') L.bottom = BOT2[c.bot % 3] || 'jeans';
   for (const k in x) if (x[k] != null) L[k] = x[k];
+  if (!Array.isArray(L.wear)) { const w = wearOf(c); if (w.length) L.wear = w; else delete L.wear } /* wear-p2 */
+  for (const of of (L.wear || []).filter(w => OUTFIT[w.id]).sort((a, b) => (OUTFIT[a.id].top ? 0 : 1) - (OUTFIT[b.id].top ? 0 : 1))) { const O = OUTFIT[of.id]; Object.assign(L, O); if (of.color) { if (O.top) { L.topHex = of.color; if (O.pants) L.pants = of.color } else L.pants = of.color } } /* wear-p3 + wear-p4 */
   return L;
 }
+/* wear-p2: shop item id -> 3D wearable (games/gnwear.js + /wear/*.glb) */
+const WMAP = { 'w-cap': 'cap', 'w-bow': 'bow', 'w-glr': 'glasses_round', 'w-glh': 'glasses_heart', 'w-gla': 'glasses_aviator', 'w-hoops': 'hoops', 'w-stars': 'star_earrings', 'w-pack': 'backpack',
+  'h-party': 'party_hat', 'h-bunny': 'bunny_ears', 'h-chef': 'chef_hat', 'h-phones': 'headphones' };
+Object.assign(WMAP, { 'h-deer': 'antlers', 'h-pirate': 'pirate_hat', 'h-tiara': 'tiara', 'h-wizard': 'wizard_hat', 's-hi': 'high_tops', 's-rain': 'rain_boots', 's-snow': 'snow_boots', 's-cowboy': 'cowboy_boots', 's-lite': 'light_sneakers', 'w-skates': 'roller_skates', 'w-plat': 'platform_sneakers', 'w-slides': 'fluffy_slides' }); /* set 2 */
+Object.assign(WMAP, { 's-elf': 'elf_shoes', 's-bunny': 'bunny_slippers', 's-skate': 'ice_skates', 's-gold': 'gold_sneakers', 'o-ugly': 'holiday_sweater', 'o-pj': 'pajamas', 'o-chef': 'chef_coat', 'o-puff': 'puffer', 'o-hero': 'superhero', 'w-denim': 'denim_jacket', 'w-moto': 'moto_jacket', 'w-tee': 'graphic_tee' }); /* wear-p3 set 3 */
+const OUTFIT = { holiday_sweater: { top: 'sweater', topHex: '#D8343F' }, pajamas: { top: 'sweater', topHex: '#F5A9C8', bottom: 'jeans', pants: '#F5A9C8' }, chef_coat: { top: 'sweater', topHex: '#F7F5F0' },
+  puffer: { top: 'hoodie', topHex: '#8E63D2' }, superhero: { top: 'sweater', topHex: '#D32F2F', bottom: 'jeans', pants: '#2347A8' }, denim_jacket: { top: 'sweater', topHex: '#4F7FB8' },
+  moto_jacket: { top: 'sweater', topHex: '#2B2A30' }, graphic_tee: { top: 'tshirt', topHex: '#1E1E24' },
+  party_dress: { top: 'dress', topHex: '#E7478F' }, pleated_skirt: { bottom: 'skirt', pants: '#2E3E6E' },
+  baggy_jeans: { bottom: 'jeans', pants: '#7FA3CC' }, flare_leggings: { bottom: 'jeans', pants: '#26262C' } }; /* wear-p4 */ /* wear-p3: an outfit replaces the top while worn */
+export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-ears', 'w-back', 'w-body', 'w-legs', 'w-feet'];
+Object.assign(WMAP, { 'w-dress': 'party_dress', 'w-pleat': 'pleated_skirt', 'w-baggy': 'baggy_jeans', 'w-flare': 'flare_leggings' }); /* wear-p4 */
+function wearOf(c) { const s = c && c.shop, w = s && s.wear; if (!w) return []; const out = [];
+  for (const sl of WEAR_SLOTS) { const id = w[sl], g = id && WMAP[id]; if (!g) continue; const col = s.gcol && s.gcol[id] && s.gcol[id].c; out.push(col ? { id: g, color: col } : { id: g }) }
+  return out }
 const lookKey = L => JSON.stringify(L);
 const hexOf = (tab, k, d) => '#' + (tab[k] || tab[d] || 'cccccc');
 
@@ -77,6 +94,7 @@ export async function init(opt) {
     const [g, m] = await Promise.all([Loader.loadAsync(BASE), fetch(META).then(r => r.json()).catch(() => ({ clips: {} }))]);
     meta = m; const hg = meta.head ? await Loader.loadAsync(BASE.replace(/[^/]*$/, '') + meta.head.file + '?v=1') : null; A = prep(g, hg);
     try { const hj = await fetch(HAIRD + 'hair.json?v=2').then(r => r.json()); HAIRS = hj.styles || []; OPT.hairstyles = HAIRS.map(s => s.name) } catch (_) { HAIRS = [] }
+    try { const W = await import(new URL('./gnwear.js', import.meta.url).href); await W.initWear(API); WEAR = W } catch (e) { WEAR = null } /* wear-p2 */
     return API;
   })();
   return ready;
@@ -85,7 +103,8 @@ function loadHair(style) { // one small GLB per style; cached, shared by every p
   let c = hairGl.get(style); if (c) return c.p;
   const s = HAIRS.find(x => x.name === style); c = { gl: null }; hairGl.set(style, c);
   c.p = s ? Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)).then(gl => (c.gl = gl)).catch(() => null) : Promise.resolve(null); return c.p }
-export async function preload(ch) { if (!ready) return; await ready; const L = look(ch), s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : (HAIRS[0] && HAIRS[0].name); if (s) await loadHair(s) }
+export async function preload(ch) { if (!ready) return; await ready; const L = look(ch), s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : (HAIRS[0] && HAIRS[0].name); if (s) await loadHair(s); if (WEAR && L.wear) await WEAR.preload(L.wear) }
+let WEAR = null; /* wear-p2 */
 function prep(g, hg) {
   const root = g.scene; root.updateMatrixWorld(true);
   const headParts = []; if (hg) { hg.scene.updateMatrixWorld(true); hg.scene.traverse(o => { if (o.isMesh) headParts.push(o) }) }
@@ -139,7 +158,7 @@ function faceMat(L) { // skin + mouth (lips, line, open fill, teeth) + blush, fr
   m.customProgramCacheKey = () => 'gnface'; return m;
 }
 function makeMats(L) {
-  const skin = hexOf(OPT.skins, L.skin, 'peach'), hair = hexOf(OPT.haircol, L.hair, 'darkbrown'), top = hexOf(OPT.topcol, L.topcol, 'gray');
+  const skin = hexOf(OPT.skins, L.skin, 'peach'), hair = hexOf(OPT.haircol, L.hair, 'darkbrown'), top = L.topHex || hexOf(OPT.topcol, L.topcol, 'gray'); /* wear-p3 */
   const top2 = L.pattern === 'two_tone' ? (L.topcol2 ? hexOf(OPT.topcol, L.topcol2, 'white') : '#F2F2EE') : top;
   return {
     'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(shade(skin, -.02)),
@@ -227,10 +246,12 @@ class Person {
     const inv = this.body.getWorldQuaternion(new T.Quaternion()).invert(); this.rest = {};
     for (const [n, b] of Object.entries(this.bones)) this.rest[n] = { q: b.quaternion.clone(), W: inv.clone().multiply(b.getWorldQuaternion(new T.Quaternion())) };
     this.over = null; this.anim = null; this.steer = 0; this.props = {};
+    if (WEAR) WEAR.captureRest(this); /* wear-p2 */
     this.setLook(L); this.play('idle');
   }
   act(n) { const c = clipName(n); if (!this.acts[c]) { const a = this.mixer.clipAction(A.clips[c]); const m = (meta.clips || {})[c] || {}; if (!m.loop) { a.setLoop(T.LoopOnce); a.clampWhenFinished = true } this.acts[c] = a } return this.acts[c] }
-  setLook(L) {
+  setLook(L) { const r = this.setLook0(L); if (WEAR) { const wk = JSON.stringify((L && L.wear) || []); if (wk !== this.wearK) { this.wearK = wk; WEAR.wear(this, (L && L.wear) || []) } else if (WEAR.afterLook) WEAR.afterLook(this); else if (this.wearFeet && WEAR.hideShoes) WEAR.hideShoes(this) } return r } /* wear-p2 */
+  setLook0(L) {
     const k = lookKey(L); if (k === this.lk) return; this.lk = k; this.L = L;
     const mats = makeMats(L); this.mats = mats;
     for (const n in this.meshes) { const m = this.meshes[n], nm = (m.userData.mat0 || (m.userData.mat0 = (m.material && m.material.name) || '')); let mm = mats[nm];
@@ -372,7 +393,7 @@ class Person {
       /* see-through self: a depth-only twin drawn first, so the ghosted hair shows only its nearest layer (no dark stacked smear) */
       const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false })); tw.frustumCulled = false; tw.renderOrder = 900; tw.userData.hairTw = 1;
       tw.position.copy(m.position); tw.quaternion.copy(m.quaternion); tw.scale.copy(m.scale); par.add(tw); tw.bind(m.skeleton, m.bindMatrix); tw.visible = !!this.gh; this.hairM.push(tw) });
-    this.hairOn = this.hairM.length > 0; const cap = this.meshes['mk_hair_short']; if (cap) cap.visible = !this.hairOn }
+    this.hairOn = this.hairM.length > 0; const cap = this.meshes['mk_hair_short']; if (cap) cap.visible = !this.hairOn; if (this.onHair) this.onHair() /* wear-p2 */ }
   play(name, opt) {
     const c = clipName(name), m = (meta.clips || {})[c] || {};
     if (c === this.anim && m.loop && !opt) return this;
@@ -482,5 +503,5 @@ export function snapshot(c, o) {
 }
 export function portrait(c, size, o) { size = size || 256; const k = lookKey(look(c)) + '|' + size + '|' + JSON.stringify(o || {}); if (!prCache.has(k)) prCache.set(k, preload(c).then(() => snapshot(c, Object.assign({ w: size, h: size, frame: 'head' }, o || {})).toDataURL('image/png'))); return prCache.get(k) }
 
-const API = { FMR, look, make, tick, portrait, snapshot, preload, lights, canWebGL, ANIMS, OPT, get T() { return T }, get height() { return A ? A.height : 1.6 }, people, clipName, info };
+const API = { get Loader() { return Loader }, FMR, look, make, tick, portrait, snapshot, preload, lights, canWebGL, ANIMS, OPT, get T() { return T }, get height() { return A ? A.height : 1.6 }, people, clipName, info, clip: n => A && A.clips[n], addClip(n, c, m) { if (!A) return; A.clips[n] = c; meta.clips = meta.clips || {}; meta.clips[n] = m || {} } }; /* wear-p4 emotes */
 export default API;

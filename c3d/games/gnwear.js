@@ -1,0 +1,254 @@
+/* gnwear.js  (wear-p1)  shop wearables on the gn3d 3D characters.
+   Items are GLBs made in our 3D style, modelled on the live character (body v1.2 + approved hair) in body space.
+   This file fits them to each player's own hair:
+   - hats grow/shrink with the hair under them (hair radius map), or move as one piece (bows, party hat)
+   - hair under a crowned hat is hidden (cap, chef hat), hair is tucked behind the ears for earrings,
+     and long hair drapes over a backpack
+   - colour choice: materials named *_main take the player's chosen colour, *_shade a darker version of it
+   gn3d.js (wear-p2) loads this itself: a look's wear list ([{ id:'cap', color:'#e4507e' }, ...]) comes from c3.wear or the saved shop (c.shop.wear w-* slots). */
+let T = null, LD = null, BASE = '', REF = null;
+const cache = new Map(), READY = new Map();
+export const CFG = {
+  cap:            { bone: 'head', deform: [-.02, .07], clip: { n: [0, .17, 1], p: [0, -.18, .932] } },
+  chef_hat:       { bone: 'head', deform: [-.02, .07], clip: { n: [0, 0, 1], p: [0, 0, .99] } },
+  party_hat:      { bone: 'head', anchor: [0, 74] },
+  bow:            { bone: 'head', anchor: [34, 50] },
+  bunny_ears:     { bone: 'head', deform: [-.03, .08] },
+  headphones:     { bone: 'head', deform: [-.03, .10], rules: { hp_cup: 'side', hp_disc: 'side', hp_pad: 'side', hp_yoke: 'side', hp_slider: 'side' } },
+  glasses_round:  { bone: 'head' },
+  glasses_heart:  { bone: 'head' },
+  glasses_aviator:{ bone: 'head' },
+  hoops:          { bone: 'head', tuck: 1 },
+  star_earrings:  { bone: 'head', tuck: 1 },
+  wizard_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .925] } },
+  pirate_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .93] } },
+  tiara:          { bone: 'head', deform: [-.03, .08] },
+  antlers:        { bone: 'head', deform: [-.03, .08] },
+  platform_sneakers: { feet: 1 }, light_sneakers: { feet: 1, lite: 1 }, high_tops: { feet: 1 }, rain_boots: { feet: 1, tuck: .175 },
+  snow_boots: { feet: 1 }, cowboy_boots: { feet: 1, tuck: .15 }, roller_skates: { feet: 1 }, elf_shoes: { feet: 1 },
+  holiday_sweater: { body: 1, pat: 'knit', none: 1 }, pajamas: { body: 1, pat: 'plaid', legs: 1 }, chef_coat: { body: 1 }, puffer: { body: 1, pat: 'quilt', push: .009 },
+  superhero: { body: 1, pat: 'web', legs: 1, legpat: 0, cuffs: 1 }, denim_jacket: { body: 1, pat: 'denim' }, moto_jacket: { body: 1, pat: 'leather' }, graphic_tee: { body: 1 }, bunny_slippers: { feet: 1 }, ice_skates: { feet: 1 }, gold_sneakers: { feet: 1 }, fluffy_slides: { feet: 1 },
+  party_dress: { body: 1, pat: 'sparkle', skirtpat: 1, skirt: .022 }, pleated_skirt: { leg: 1, none: 1, skpat: 'pleat', skirt: .008, pleats: .0045 },
+  baggy_jeans: { leg: 1, none: 1, baggy: 1, jpat: 'denim' }, flare_leggings: { leg: 1, none: 1, flare: 1, jpat: 'legging', hide: 1 },
+  backpack:       { bone: 'chest', drape: { x: .095, top: .595, bot: .385, back: -.18 } },
+};
+const HC = [0, .86, -.005];           // head centre, body (root) space, three axes
+const AZ = 72, EL0 = -40, DE = 5, NE = 27;
+export async function initWear(G, opt) {
+  T = G.T; LD = (opt && opt.loader) || G.Loader; BASE = (opt && opt.base) || new URL('../wear/', import.meta.url).href;
+  try { REF = await (await fetch(BASE + 'ref.json')).json() } catch (_) { REF = null }
+}
+const rootM = (P, o) => new T.Matrix4().copy(P.root.matrixWorld).invert().multiply(o.matrixWorld);
+// capture rest (unanimated) matrices once, right when the person is made
+export function captureRest(P) {
+  if (P.wearRest) return P.wearRest; P.root.updateMatrixWorld(true); const R = { bone: {} };
+  for (const n of ['head', 'chest', 'hips', 'footL', 'footR', 'shinL', 'shinR']) if (P.bones[n]) R.bone[n] = rootM(P, P.bones[n]);
+  if (P.head) R.head = rootM(P, P.head);
+  return (P.wearRest = R);
+}
+function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=1').then(g => { g.scene.updateMatrixWorld(true); const L = [];
+    g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
+  return cache.get(id);
+}
+// ---- hair radius map (max radius per az/el bin from the head centre) ----
+function sph(x, y, z) { const dx = x - HC[0], dy = y - HC[1], dz = z - HC[2], r = Math.hypot(dx, dy, dz); return [r, Math.atan2(dx, dz) * 180 / Math.PI, Math.asin(dy / r) * 180 / Math.PI] }
+function hairPts(P) { const out = [], v = new T.Vector3(); const R = P.wearRest;
+  const add = (g, M) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); out.push(v.x, v.y, v.z) } };
+  for (const m of P.hairM || []) if (m.material && m.material.name === 'MAT-hair') add(m.userData.wearSrc || m.geometry, rootM(P, m));
+  if (P.head && R.head) add(P.head.geometry, R.head);
+  return out }
+export function radiusMap(pts) {
+  const M = Array.from({ length: NE }, () => new Float32Array(AZ));
+  for (let i = 0; i < pts.length; i += 3) { const [r, az, el] = sph(pts[i], pts[i + 1], pts[i + 2]); const e = Math.round((el - EL0) / DE); if (e < 0 || e >= NE) continue; const a = ((Math.round(az / 5) % AZ) + AZ) % AZ; if (r > M[e][a]) M[e][a] = r }
+  for (let it = 0; it < 6; it++) for (let e = 0; e < NE; e++) for (let a = 0; a < AZ; a++) if (!M[e][a]) { let s = 0, n = 0; for (const [de, da] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; const q = M[ee][(a + da + AZ) % AZ]; if (q) { s += q; n++ } } if (n) M[e][a] = s / n }
+  return M.map(r => Array.from(r, x => +x.toFixed(4)));
+}
+function hR(M, az, el) { let fa = ((az % 360) + 360) % 360 / 5, fe = Math.max(0, Math.min(NE - 1.001, (el - EL0) / DE)); const i0 = Math.floor(fe), j0 = Math.floor(fa) % AZ, j1 = (j0 + 1) % AZ, u = fa - Math.floor(fa), w = fe - i0;
+  return (M[i0][j0] * (1 - u) + M[i0][j1] * u) * (1 - w) + (M[i0 + 1][j0] * (1 - u) + M[i0 + 1][j1] * u) * w }
+// smoothed difference between this hair and the hair the item was modelled on
+function deltaMap(cur) { let D = cur.map((r, e) => r.map((x, a) => x - REF[e][a]));
+  for (let it = 0; it < 4; it++) D = D.map((r, e) => r.map((x, a) => { let s = 2 * x, n = 2; for (const [de, da] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ee = e + de; if (ee < 0 || ee >= NE) continue; s += D[ee][(a + da + AZ) % AZ]; n++ } return s / n }));
+  return D }
+// for hats that hide the hair under them: only the hair where the band sits matters, one value per direction
+function bandDelta(D, clip) { const n = new T.Vector3(...b2t(clip.n)).normalize(), p = b2t(clip.p); const col = new Float32Array(AZ);
+  for (let a = 0; a < AZ; a++) { const az = a * 5 * Math.PI / 180; let eb = 0;
+    for (let el = -30; el <= 85; el += 1) { const r = hR(REF, a * 5, el), e = el * Math.PI / 180; const x = HC[0] + Math.sin(az) * Math.cos(e) * r, y = HC[1] + Math.sin(e) * r, z = HC[2] + Math.cos(az) * Math.cos(e) * r;
+      if ((x - p[0]) * n.x + (y - p[1]) * n.y + (z - p[2]) * n.z > 0) { eb = el; break } }
+    let mx = -1; for (let e = 0; e < NE; e++) { const el = EL0 + e * DE; if (el >= eb - 12 && el <= eb + 6) mx = Math.max(mx, D[e][a]) } col[a] = mx }
+  let c = Array.from(col); for (let it = 0; it < 10; it++) c = c.map((x, a) => (2 * x + c[(a + 1) % AZ] + c[(a - 1 + AZ) % AZ]) / 4); c.mean = c.reduce((s, x) => s + x, 0) / AZ; return c }
+// ---- fits on item geometry (root space) ----
+function deform(geo, D, lim, col) { const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const [r, az, el] = sph(x, y, z);
+    let d; if (col) { const fa = ((az % 360) + 360) % 360 / 5, j = Math.floor(fa) % AZ, u = fa - Math.floor(fa); d = col[j] * (1 - u) + col[(j + 1) % AZ] * u; const w = sm(15, 60, el); d = d * (1 - w) + Math.max(0, col.mean) * w } else d = hR(D, az, el); d = Math.max(lim[0], Math.min(lim[1], d)); const k = d / r;
+    p.setXYZ(i, x + (x - HC[0]) * k, y + (y - HC[1]) * k, z + (z - HC[2]) * k) } p.needsUpdate = true; geo.computeVertexNormals() }
+function anchorOff(cur, an) { const mxOf = M => { let mx = 0; for (let da = -15; da <= 15; da += 5) for (let de = -15; de <= 15; de += 5) mx = Math.max(mx, hR(M, an[0] + da, Math.min(89, an[1] + de))); return mx };
+  const d = Math.max(-.03, mxOf(cur) - mxOf(REF)), a = an[0] * Math.PI / 180, e = an[1] * Math.PI / 180; return [Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d] }
+const b2t = a => [a[0], a[2], -a[1]];
+// ---- fits on the hair (bind space of each hair mesh) ----
+function hairFx(P, fx) {
+  const groups = new Map();
+  for (const m of P.hairM || []) { const src = m.userData.wearSrc || m.geometry; m.userData.wearSrc = src; if (!groups.has(src)) groups.set(src, []); groups.get(src).push(m) }
+  for (const [src, ms] of groups) {
+    const any = fx.clip.length || fx.tuck || fx.drape; if (!any) { for (const m of ms) m.geometry = src; continue }
+    const M = rootM(P, ms[0]), Mi = M.clone().invert(); const g = src.clone(); const p = g.attributes.position, v = new T.Vector3(), n = p.count;
+    const W = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); let { x, y, z } = v;
+      if (fx.tuck) { const ax = Math.abs(x), wx = sm(.08, .125, ax), wy = sm(.62, .70, y) * (1 - sm(.79, .83, y)), zt = -.078; if (z > zt) z += (zt - z) * wx * wy }
+      if (fx.drape) { const d = fx.drape, ax = Math.abs(x), wx = 1 - sm(d.x, d.x + .055, ax), wy = 1 - sm(d.top, d.top + .11, y), zt = d.back; if (z < -.02 && z > zt) z += (zt - z) * wx * wy }
+      v.set(x, y, z); W[3 * i] = x; W[3 * i + 1] = y; W[3 * i + 2] = z; v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z) }
+    p.needsUpdate = true;
+    if (fx.clip.length) { if (!g.index) { const ix = []; for (let i = 0; i < n; i++) ix.push(i); g.setIndex(ix) } const ix = g.index.array, keep = [];
+      const above = i => { for (const c of fx.clip) { if ((W[3 * i] - c.p[0]) * c.n[0] + (W[3 * i + 1] - c.p[1]) * c.n[1] + (W[3 * i + 2] - c.p[2]) * c.n[2] > .004) return true } return false };
+      for (let t = 0; t < ix.length; t += 3) if (!(above(ix[t]) || above(ix[t + 1]) || above(ix[t + 2]))) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+      g.setIndex(keep) }
+    if (fx.tuck || fx.drape) g.computeVertexNormals();
+    for (const m of ms) m.geometry = g }
+}
+const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+function outline(w) { const m = new T.MeshLambertMaterial({ color: 0, emissive: new T.Color('#2a1d1a'), side: T.BackSide });
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(objectNormal) * ${w.toFixed(4)};`) }; m.customProgramCacheKey = () => 'gnwo' + w; return m }
+// ---- shoes: each part rides its own foot (or shin, for boot shafts); the character's own shoes are hidden
+const jeansOn = P => !!(P.meshes && P.meshes.body_jeans && P.meshes.body_jeans.visible);
+const SHOE_MESHES = ['body_shoes', 'body_soles', 'body_outsoles', 'body_laces', 'body_shoe_seams', 'mk_hightop_shaft', 'mk_boot_shaft', 'mk_flats'];
+export function hideShoes(P) { if (!P || !P.meshes) return; const off = !!P.wearFeet;
+  if (off && P.wearJeans != null && P.wearJeans !== jeansOn(P)) { refit(P); return }   // skirt <-> jeans: other boot shaft
+  const tuck = off && P.wearTuck && jeansOn(P), cf = P.meshes.body_jeans_cuffs;
+  if (cf) { if (tuck) { if (cf.userData.wearShown == null) cf.userData.wearShown = cf.visible; cf.visible = false } else if (cf.userData.wearShown != null) { cf.visible = cf.userData.wearShown; cf.userData.wearShown = null } }
+  for (const n of SHOE_MESHES) { const m = P.meshes[n]; if (!m) continue; if (off) { if (m.userData.wearShown == null) m.userData.wearShown = m.visible; m.visible = false } else if (m.userData.wearShown != null) { m.visible = m.userData.wearShown; m.userData.wearShown = null } }
+  for (const o of P.outl || []) if (o.userData.src === cf || SHOE_MESHES.some(n => P.meshes[n] === o.userData.src)) o.visible = o.userData.src.visible 
+  jeansTuck(P, tuck ? P.wearTuck : 0) }
+// tall boots: the jeans legs are pulled in tight below the boot top (jeans tucked in), so the boots can hug the leg and stay apart
+const LEGE = [[.06, .0442, .0022, .0149, .0146], [.09, .0482, .0051, .0209, .0216], [.12, .0454, .0028, .0234, .0231], [.15, .0438, 0, .0255, .0256], [.18, .042, -.002, .0256, .0258]];
+function legE(y) { const L = LEGE; if (y <= L[0][0]) return L[0]; for (let i = 1; i < L.length; i++) if (y <= L[i][0]) { const a = L[i - 1], b = L[i], t = (y - a[0]) / (b[0] - a[0]); return a.map((v, k) => v + (b[k] - v) * t) } return L[L.length - 1] }
+function legShape(P, m, n, src) {   // baggy jeans / flare leggings: legs pushed out (or in) from the leg's own centre line
+  const c = CFG[P.wearLeg] || {}, kind = c.baggy ? 'b' : c.flare ? 'f' : ''; if (!kind) return src;
+  if (m.userData.legKey === kind) return m.userData.legGeo;
+  const g = src.clone(), M = rootM(P, m), Mi = M.clone().invert(), p = g.attributes.position, v = new T.Vector3(), P2 = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); const y = v.y, e = legE(Math.max(.06, Math.min(.18, y))), s = v.x < -.0028 ? -1 : 1;
+    const cx = s * (e[1] + .0028 + (y > .18 ? (y - .18) * .05 : 0)) - .0028, cz = -e[2], dx = v.x - cx, dz = v.z - cz, L = Math.hypot(dx, dz) || 1;
+    let d = kind === 'b' ? (.005 + .013 * (1 - sm(.09, .34, y))) * (1 - sm(.33, .395, y)) : (-.002 * sm(.12, .16, y) * (1 - sm(.2, .25, y)) + .021 * Math.pow(1 - sm(.075, .2, y), 1.4));
+    if (kind === 'b' && y < .085) d += .004;
+    const out = s * dx < 0 ? (kind === 'b' ? .55 : .8) : 1; d *= out;   // less toward the other leg
+    v.x += dx / L * d; v.z += dz / L * d; v.applyMatrix4(Mi); P2[3 * i] = v.x; P2[3 * i + 1] = v.y; P2[3 * i + 2] = v.z }
+  g.setAttribute('position', new T.BufferAttribute(P2, 3)); g.computeVertexNormals(); m.userData.legKey = kind; m.userData.legGeo = g; return g }
+function jeansTuck(P, top) {
+  for (const n of ['body_jeans', 'body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const src = m.userData.wearSrc || m.geometry; m.userData.wearSrc = src;
+    const base = legShape(P, m, n, src), key = (m.userData.legKey && CFG[P.wearLeg] && (CFG[P.wearLeg].baggy || CFG[P.wearLeg].flare) ? m.userData.legKey : '') + '|' + (n === 'body_jeans' || n === 'body_jeans_seams' ? top : 0);
+    if (m.userData.tuckKey === key) continue; m.userData.tuckKey = key; let g = base;
+    if (top && (n === 'body_jeans' || n === 'body_jeans_seams')) { g = base.clone(); const M = rootM(P, m), Mi = M.clone().invert(), p = g.attributes.position, v = new T.Vector3();
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); const w = 1 - sm(top - .012, top + .02, v.y); if (w <= 0) continue;
+        const e = legE(Math.max(.06, v.y)), s = v.x < -.0028 ? -1 : 1, cx = s * (e[1] + .0028) - .0028, cz = -e[2], dx = v.x - cx, dz = v.z - cz, L = Math.hypot(dx, dz); if (L < 1e-6) continue;
+        const ux = dx / L, uz = dz / L, re = 1 / Math.sqrt((ux / e[3]) ** 2 + (uz / e[4]) ** 2) + (n === 'body_jeans' ? .003 : .0035);
+        if (L > re) { const k = 1 - (1 - re / L) * w; v.x = cx + dx * k; v.z = cz + dz * k; v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z) } }
+      p.needsUpdate = true; g.computeVertexNormals() }
+    P.root.traverse(o => { if (o.isMesh && (o === m || o.userData.src === m)) o.geometry = g }) } }
+function feetItem(P, it, parts) { const R = P.wearRest, J = jeansOn(P);
+  for (const part of parts) { const tg = /(shaft|rim|tab|_st[a-c])([SJK])[LR]$/.exec(part.name); if (tg && (tg[2] !== 'S') !== J) continue; const side = /R$/.test(part.name) ? 'R' : 'L', bn = (/shaft|_top|_rim|_st|_q\d|cuff|tab/.test(part.name) ? 'shin' : 'foot') + side;
+    const bone = P.bones[bn], BM = R.bone[bn]; if (!bone || !BM) continue; const inv = BM.clone().invert();
+    let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) } else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
+    const lite = CFG[it.id].lite && /lite_(glow|dot)/.test(mat.name || ''); if (lite) mat = liteMat(P, mat);
+    const mm = new T.Mesh(part.geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
+    if (lite && /lite_led[LR]$/.test(part.name)) mm.onBeforeRender = () => liteTick(P, bone);
+    if (!(mat.emissiveIntensity > 1)) { const o = new T.Mesh(part.geo, outline(.0018)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } }
+// ---- light-up sneakers: the soles change colour as the feet move (walk, run, jump) and flash brighter on each step
+function liteState(P) { return P.wearLite || (P.wearLite = { hue: .53, boost: 0, mats: {}, last: new Map(), v: new T.Vector3() }) }
+function liteMat(P, m) { const L = liteState(P), k = m.name; if (!L.mats[k]) { const c = m.clone(); c.userData.base = m.emissiveIntensity || 1; L.mats[k] = c; liteSet(P) } return L.mats[k] }
+function liteSet(P) { const L = P.wearLite; if (!L) return; for (const k in L.mats) { const m = L.mats[k], dot = /dot/.test(k);
+    m.emissive.setHSL(L.hue % 1, 1, dot ? .62 : .5); m.color.setHSL(L.hue % 1, 1, dot ? .6 : .45); m.emissiveIntensity = m.userData.base * (1 + 1.6 * L.boost) } }
+function liteTick(P, bone) { const L = liteState(P), v = L.v; bone.getWorldPosition(v); const o = L.last.get(bone);
+  if (o) { const d = Math.min(.2, v.distanceTo(o)); L.hue += d * 1.1; L.boost = Math.min(1, L.boost * .93 + d * 30); o.copy(v) } else L.last.set(bone, v.clone());
+  liteSet(P) }
+export function liteHue(P, h) { const L = liteState(P); L.hue = h; liteSet(P) }
+// ---- outfits (w-body): gn3d swaps the top (sweater / hoodie / tee) and colour; here: add-on parts on the chest, cloth pattern, puffy quilting
+function bodyItem(P, it, parts) { const R = P.wearRest;
+  for (const part of parts) { const bn = /^hip_/.test(part.name) ? 'hips' : 'chest', bone = P.bones[bn], BM = R.bone[bn]; if (!bone || !BM) continue; const inv = BM.clone().invert(); let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
+    const mm = new T.Mesh(part.geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
+    const o = new T.Mesh(part.geo, outline(.0016)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } }
+const TOPM = /^MAT-(body_hoodie2?|body_hoodie_line|mk_rib)$/, LEGM = /^MAT-body_jeans$/;
+const PAT = {
+  knit: `float rib=.93+.07*sin(q.x*900.); c*=rib; float y=q.y; float d=abs(fract(q.x*26.)-.5)*2.; float band=step(abs(y-.53),.028)*step(abs(y-.53)/.028,1.-d);
+    float ln=step(abs(y-.493),.0025)+step(abs(y-.567),.0025); vec2 g=fract(vec2(q.x*38.,(y-.455)*38.))-.5; float dots=step(length(g),.2)*(step(abs(y-.455),.012)+step(abs(y-.605),.012));
+    c=mix(c,vec3(.97,.95,.92),clamp(band+ln+dots,0.,1.));`,
+  plaid: `float u=q.x, v=q.y; float a=step(fract(u*28.),.3), b=step(fract(v*28.),.3); c*=1.-.16*(a+b); c=mix(c,vec3(1.),.10*a*b);
+    float w=step(abs(fract(u*28.)-.65),.025)+step(abs(fract(v*28.)-.65),.025); c=mix(c,vec3(.98),clamp(w,0.,1.)*.55);`,
+  denim: `float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);`,
+  quilt: `float ch=fract(q.y*13.); float ln=1.-smoothstep(0.,.09,ch)+smoothstep(.91,1.,ch); c*=1.-.42*clamp(ln,0.,1.); c*=.9+.12*sin(3.1416*ch);`,
+  web: `vec2 d=vec2(q.x+.003,q.y-.535); float r=length(d)+1e-4; float a=atan(d.y,d.x); float f=fract(a*2.2282);
+    float sp=min(f,1.-f)*.4488*r; float rr=r/(1.-.16*sin(3.1416*f)); float g=fract(rr/.03); float rg=min(g,1.-g)*.03;
+    float ln=(1.-step(.0013,sp))+(1.-step(.0012,rg))*step(.012,r);
+    float arm=step(.104,abs(q.x)); float blue=max((1.-arm)*step(.068,abs(d.x))*step(q.y,.6), arm*step(q.z,.006));
+    c=mix(c,vec3(.02,.07,.40),blue); c=mix(c,vec3(.015),clamp(ln,0.,1.)*(1.-blue)*.9);`,
+  sparkle: `vec3 g=floor(q*420.); float n=fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453); float sp=step(.93,n); float sh=fract(sin(dot(g,vec3(4.1,9.7,3.3)))*9187.13);
+    c*=.92+.1*sin(q.y*180.); c=mix(c,vec3(1.,.95,.98),sp*(.55+.45*sh));`,
+  pleat: `float a=atan(q.x+.003,q.z-.01); float f=fract(a*3.8197); float sh=mix(.55,1.12,smoothstep(0.,.8,f))*(1.-.45*smoothstep(.8,1.,f));
+    float u=a*.06, v=q.y; float t1=step(abs(fract(u*28.)-.5),.04), t2=step(abs(fract(v*30.)-.5),.04); float t3=step(abs(fract(u*28.+.25)-.5),.012)+step(abs(fract(v*30.+.25)-.5),.012);
+    c=mix(c,c*.6,.5*clamp(t1+t2,0.,1.)); c=mix(c,vec3(.75,.12,.15),clamp(t3,0.,1.)*.8); c*=sh;`,
+  tights: `float L=step(q.y,.315)*step(abs(q.x+.003),.092); float sh=.75+.5*pow(abs(sin(atan(q.x,q.z)*2.)),6.); c=mix(c,vec3(.028,.028,.034)*sh,L);`,
+  legging: `c*=.9+.12*pow(abs(sin(atan(q.x,q.z)*2.)),8.);`,
+  leather: `c*=.96;` };
+function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const code = PAT[key]; const uM = { value: M || new T.Matrix4() };
+  if (key === 'leather') { c.roughness = .42; c.metalness = .06 } if (key === 'plaid' || key === 'denim') { c.roughness = .92; c.metalness = 0 }
+  if (code) { c.onBeforeCompile = sh => { sh.uniforms.uPatM = uM; sh.vertexShader = 'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPatPos = (uPatM * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vPatPos;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = vPatPos; vec3 c = diffuseColor.rgb; ' + code + ' diffuseColor.rgb = c; }') };
+    c.customProgramCacheKey = () => 'gnpat_' + key }
+  return c }
+const SKM = /^MAT-mk_skirt$/;
+function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).find(i => CFG[i.id] && CFG[i.id].body), c = it ? CFG[it.id] : null;
+  const it2 = (P.wearItems || []).find(i => CFG[i.id] && CFG[i.id].leg), c2 = it2 ? CFG[it2.id] : null; P.wearLeg = it2 ? it2.id : '';
+  for (const n in P.meshes) { const m = P.meshes[n], mat = m.material; if (!mat || Array.isArray(mat)) continue; const src = mat.userData.patSrc || mat, nm = m.userData.mat0 || src.name || '';
+    let want = c && c.pat && (TOPM.test(nm) || (c.legs && c.legpat !== 0 && LEGM.test(nm))) ? c.pat : null;
+    if (!want && SKM.test(nm)) want = c && c.skirtpat ? c.pat : (c2 && c2.skpat) || null;
+    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights';
+    if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
+    if (want) { if (mat.userData.patKey !== want) { const pm = patMat(src, want, rootM(P, m)); pm.userData.patKey = want; m.material = pm } } else if (mat.userData.patSrc) m.material = src }
+  for (const n of ['body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const hide = !!(((c && c.legs && (n !== 'body_jeans_cuffs' || c.cuffs)) || (c2 && c2.hide && !(c && c.legs))) && !(n === 'body_jeans_cuffs' && P.wearTuck));
+    if (hide) { if (m.userData.wearShownO == null) m.userData.wearShownO = m.visible; m.visible = false } else if (m.userData.wearShownO != null) { m.visible = m.userData.wearShownO; m.userData.wearShownO = null }
+    for (const o of P.outl || []) if (o.userData.src === m) o.visible = m.visible }
+  puff(P, c && c.push || 0); skirtFlare(P, (c && c.skirt) || (c2 && c2.skirt) || 0, (c && c.skirt) ? 0 : (c2 && c2.pleats) || 0);
+  jeansTuck(P, P.wearFeet && P.wearTuck && jeansOn(P) ? P.wearTuck : 0) }
+function skirtFlare(P, amt, pl) {   // party dress / pleated skirt: the skirt stands out more toward the hem
+  for (const n of ['mk_dress_skirt', 'mk_skirt', 'mk_dress_long_skirt']) { const m = P.meshes[n]; if (!m) continue; const src = m.userData.flSrc || m.geometry; m.userData.flSrc = src;
+    const fk = amt + '/' + (pl || 0); if ((m.userData.flAmt || '0/0') === fk) continue; m.userData.flAmt = fk; let g = src;
+    if (amt) { g = src.clone(); const M = rootM(P, m), Mi = M.clone().invert(), p = g.attributes.position, w = new T.Vector3(), P2 = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { w.fromBufferAttribute(p, i).applyMatrix4(M); const t = sm(.39, .25, w.y), dx = w.x + .003, dz = w.z - .012, L = Math.hypot(dx, dz) || 1, an = Math.atan2(dx, dz), fr = ((an * 3.8197) % 1 + 1) % 1, k = amt * t * (pl ? 1 : 1 + .08 * Math.sin(an * 9)) + (pl ? pl * (.35 + .65 * sm(.385, .3, w.y)) * (fr < .8 ? fr / .8 : (1 - fr) / .2) : 0);
+        w.x += dx / L * k; w.z += dz / L * k * .9; w.y += k * .25; w.applyMatrix4(Mi); P2[3 * i] = w.x; P2[3 * i + 1] = w.y; P2[3 * i + 2] = w.z }
+      g.setAttribute('position', new T.BufferAttribute(P2, 3)); g.computeVertexNormals() }
+    P.root.traverse(o => { if (o.isMesh && (o === m || o.userData.src === m)) o.geometry = g }) } }
+function puff(P, amt) {   // puffer: the top swells out between the quilting lines
+  for (const n of ['body_hoodie', 'body_hood', 'body_sleeves', 'body_pocket', 'body_pocket_line', 'body_cords']) { const m = P.meshes[n]; if (!m) continue; const src = m.userData.puffSrc || m.geometry; m.userData.puffSrc = src;
+    if ((m.userData.puffAmt || 0) === amt) continue; m.userData.puffAmt = amt; let g = src;
+    if (amt) { g = src.clone(); if (!g.attributes.normal) g.computeVertexNormals(); const M = rootM(P, m), p = g.attributes.position, nn = g.attributes.normal, v = new T.Vector3(), w = new T.Vector3();
+      const Mi = M.clone().invert(), NM = new T.Matrix3().getNormalMatrix(M), q = new T.Vector3(); const P2 = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { w.fromBufferAttribute(p, i).applyMatrix4(M); q.fromBufferAttribute(nn, i).applyMatrix3(NM).normalize(); const ch = ((w.y * 13) % 1 + 1) % 1, f = .35 + .65 * Math.sin(Math.PI * ch); const k = amt * (n === 'body_hood' ? .6 : 1) * f;
+        w.addScaledVector(q, k).applyMatrix4(Mi); P2[3 * i] = w.x; P2[3 * i + 1] = w.y; P2[3 * i + 2] = w.z }
+      g.setAttribute('position', new T.BufferAttribute(P2, 3));
+      g.computeVertexNormals() }
+    P.root.traverse(o => { if (o.isMesh && (o === m || o.userData.src === m)) o.geometry = g }) } }
+export function afterLook(P) { if (P.wearFeet) hideShoes(P); outfitFx(P) }
+// ---- public: put items on a person (call right after G.make), re-fits by itself when the hair changes ----
+export function preload(items) { return Promise.all((items || []).filter(it => CFG[it.id]).map(it => loadItem(it.id))) }
+export function wear(P, items) {
+  if (!REF) return Promise.resolve(P); captureRest(P); items = (items || []).filter(it => CFG[it.id]); P.wearItems = items; P.onHair = () => refit(P);
+  if (items.every(it => READY.has(it.id))) { P.wearLoaded = items.map(it => READY.get(it.id)); refit(P); return Promise.resolve(P) }
+  return preload(items).then(() => { if (P.wearItems !== items) return P; P.wearLoaded = items.map(it => READY.get(it.id)); refit(P); return P });
+}
+export function mapOf(P) { captureRest(P); return radiusMap(hairPts(P)) }
+export function refit(P) {
+  const R = P.wearRest; if (!P.wearLoaded) return; P.root.updateMatrixWorld(true); for (const o of P.wearObjs || []) o.removeFromParent(); P.wearObjs = [];
+  const cur = radiusMap(hairPts(P)), D = deltaMap(cur); const fx = { clip: [], tuck: 0, drape: null };
+  P.wearFeet = P.wearItems.some(it => CFG[it.id] && CFG[it.id].feet); P.wearJeans = jeansOn(P);
+  P.wearTuck = Math.max(0, ...P.wearItems.map(it => (CFG[it.id] && CFG[it.id].tuck) || 0)); hideShoes(P); outfitFx(P);
+  P.wearItems.forEach((it, k) => { const c = CFG[it.id]; if (!c) return; if (c.feet) { feetItem(P, it, P.wearLoaded[k]); return } if (c.body) { bodyItem(P, it, P.wearLoaded[k]); return } const bone = P.bones[c.bone], BM = R.bone[c.bone]; if (!bone || !BM) return;
+    if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) }); if (c.tuck) fx.tuck = 1; if (c.drape) fx.drape = c.drape;
+    const off = c.anchor ? anchorOff(cur, c.anchor) : null; const inv = BM.clone().invert(); const col = c.clip ? bandDelta(D, c.clip) : null;
+    for (const part of P.wearLoaded[k]) { const geo = part.geo.clone(); const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)), how = rule && c.rules[rule];
+      if (how === 'side') { const sd = /-1$/.test(part.name) ? -1 : 1, o2 = anchorOff(cur, [sd * 90, -5]); geo.translate(o2[0], o2[1], o2[2]) }
+      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) deform(geo, D, c.deform || [-.03, .08], col);
+      let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
+      else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
+      if (mat.transparent) mat.depthWrite = false;
+      const mm = new T.Mesh(geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
+      if (!(mat.transparent && mat.opacity < 1)) { const o = new T.Mesh(geo, outline(.0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
+  hairFx(P, fx);
+}
