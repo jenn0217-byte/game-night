@@ -10,6 +10,10 @@ let T = null, LD = null, BASE = '', REF = null;
 const cache = new Map(), READY = new Map();
 export const CFG = {
   cap:            { bone: 'head', deform: [-.02, .07], clip: { n: [0, .17, 1], p: [0, -.18, .932] } },
+  beanie:         { bone: 'head', deform: [-.02, .07], clip: { n: [0, .16, 1], p: [0, -.18, .924] } }, /* wear-p8 */
+  bucket_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .14, 1], p: [0, -.18, .93] } },
+  freckles:       { bone: 'head' },
+  face_gems:      { bone: 'head' },
   chef_hat:       { bone: 'head', deform: [-.02, .07], clip: { n: [0, 0, 1], p: [0, 0, .99] } },
   party_hat:      { bone: 'head', anchor: [0, 74] },
   bow:            { bone: 'head', anchor: [34, 50] },
@@ -249,6 +253,6 @@ export function refit(P) {
       else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
       if (mat.transparent) mat.depthWrite = false;
       const mm = new T.Mesh(geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
-      if (!(mat.transparent && mat.opacity < 1)) { const o = new T.Mesh(geo, outline(.0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
+      if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) { /* wear-p8b: no ink line on fine stitching */ const o = new T.Mesh(geo, outline(.0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
   hairFx(P, fx);
 }
