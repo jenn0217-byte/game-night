@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lavi Island</title>
+<link rel="stylesheet" href="island.css?v=1">
+<style>
+@font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#bfe6f7,#ffe9f2);z-index:90;color:#4a3560;font:600 18px Fredoka;transition:opacity .5s}
+#load h1{margin:0 0 8px;font:400 44px Lilita;color:#e7478f;-webkit-text-stroke:0}
+#load .bar{width:60%;height:12px;border-radius:8px;background:#fff;overflow:hidden;margin-top:14px}#load .bar i{display:block;height:100%;width:10%;background:linear-gradient(90deg,#b98be0,#e7478f);transition:width .4s}
+.joy{position:absolute;left:18px;bottom:22px;width:150px;height:150px;border-radius:50%;background:#ffffff55;box-shadow:inset 0 0 0 3px #ffffff99;z-index:20}
+.joy b{position:absolute;left:45px;top:45px;width:60px;height:60px;border-radius:50%;background:#8e63d2;box-shadow:0 5px 0 #6a44ad}
+.turn{position:absolute;left:24px;bottom:186px;display:flex;gap:10px;z-index:20}
+.turn button{width:44px;height:44px;border:0;border-radius:50%;background:#fffaf0;color:#8e63d2;font:700 22px Fredoka;box-shadow:0 4px 0 #0002}
+.btns{position:absolute;right:16px;bottom:26px;width:180px;height:150px;z-index:20}
+.btns button{position:absolute;border:0;border-radius:50%;color:#fff;font:400 34px Lilita;box-shadow:0 6px 0 #0003}
+#ba{right:0;top:0;width:92px;height:92px;background:#e7478f}
+#bb{left:0;bottom:0;width:72px;height:72px;background:#42c99a;font-size:28px}
+#bb small,#ba small{display:block;font:600 11px Fredoka;margin-top:-4px}
+#ba small{max-width:80px;margin:-4px auto 0;line-height:1.05;white-space:normal}#ba small.lng{font-size:10px}
+.menu{position:absolute;right:12px;top:62px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.menu button{border:0;border-radius:16px;background:#fffaf0;color:#4a3560;font:600 13px Fredoka;padding:6px 10px;box-shadow:0 4px 0 #0002;min-width:64px}
+.menu button span{display:block;font-size:22px}
+#pan{position:absolute;inset:0;z-index:60;display:none}
+.ihud .itime{font-size:14px!important}.ihud .itok{font-size:14px!important}
+@media (min-width:900px){.joy,.btns{transform:scale(1.2);transform-origin:bottom left}.btns{transform-origin:bottom right}}
+/* isl-side (Dec 11 Jen: phone sideways): always drawn sideways; an upright phone gets the whole view turned 90 deg */
+#rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;container-type:size}
+@media (orientation:portrait){#rot{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
+.menu{right:auto;left:50%;transform:translateX(-50%);top:calc(10px + 6.5cqh);flex-direction:row}
+.menu button{min-width:58px;padding:4px 8px}
+.ihud .itoast{top:auto;bottom:calc(10px + 3cqh);max-width:52cqw;white-space:normal;text-align:center} /* isl-fix2 toasts sit between the stick and the buttons, not over the menu */
+.joy{left:calc(18px + env(safe-area-inset-left));width:min(150px,40cqh);height:min(150px,40cqh)}
+.joy b{left:30%;top:30%;width:40%;height:40%}
+.btns{right:calc(16px + env(safe-area-inset-right))}
+@media (max-height:420px),(max-width:420px){.btns{transform:scale(.85);transform-origin:bottom right}}
+</style></head><body>
+<div id="rot"><canvas id="c"></canvas><div id="hud"></div>
+<div class="joy" id="joy"><b></b></div><div class="turn"><button id="btl" aria-label="Turn the view left">⟲</button><button id="btr" aria-label="Turn the view right">⟳</button></div>
+<div class="btns"><button id="ba">A<small id="bal"></small></button><button id="bb">B<small>wave</small></button></div>
+<div class="menu"><button data-p="home" id="bhome" style="display:none"><span>🏠</span>Home</button><button data-p="book"><span>📖</span>Book</button><button data-p="bag"><span>🧺</span>Basket</button><button data-p="map"><span>🗺️</span>Map</button><button data-p="tasks"><span>📋</span>Tasks</button><button data-p="mail"><span>💌</span>Mail</button><button data-p="build"><span>🔨</span>Build</button></div>
+<div id="pan"></div>
+<div id="load"><h1>Lavi Island</h1><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
+<script src="rules.js?v=1"></script>
+<script type="module">
+const q = new URLSearchParams(window.ISL_Q || location.search); const R0 = window.ISLR; const INAPP = window.parent !== window;
+const ROOT = q.get('root') || new URL('..', document.baseURI).href;
+window.GN3D_ROOT = window.GN3D_ROOT || ROOT;
+const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
+const { makeStore } = await import('./store.js?v=1'); const { panel } = await import('./ui.js?v=1'); const { startIsland } = await import('./game.js?v=1');
+let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
+const me = q.get('me') || cfg.me || 'p1';
+const names = cfg.names || { p1: 'Jen', p2: 'Krystal' };
+const looks = { p1: { hairstyle: 'pLongStraight', hair: 'darkbrown', topcol: 'purple', top: 'hoodie', skin: 'peach' }, p2: { hairstyle: 'upLongWavyBangs', hair: 'brown', topcol: 'pink', top: 'sweater', skin: 'fair', lashes: true } };
+const coins = () => R0.coinsLeft(store.st()); // the island's own tokens, one shared purse
+const store = makeStore({ me, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });
+prog(25); await store.load(); prog(45);
+const pan = document.getElementById('pan'); let open = null;
+const isl = await startIsland({ canvas: document.getElementById('c'), hud: document.getElementById('hud'), mode: 'phone', root: ROOT, reURL: q.get('re') || undefined, st: store.st, ver: store.ver, keep: q.has('shot'),
+  coins, send: op => store.send(op), unpanel: id => { if (id === me && open) { open = null; pan.style.display = 'none'; pan.innerHTML = '' } }, panel: (id, name, data) => showPanel(name, data), buzz: (id, p) => { try { navigator.vibrate && navigator.vibrate(p) } catch (_) { } } });
+prog(85);
+await isl.addPlayer(me, { name: names[me] || 'You', ch: cfg.ch || { c3: looks[me] || looks.p1 }, col: me === 'p2' ? '#e7478f' : '#8e63d2' });
+if (q.has('t')) { const h = +q.get('t'); const d = new Date(); isl.setClock((h - d.getHours() - d.getMinutes() / 60) * 3600e3) }
+prog(100); setTimeout(() => { const L = document.getElementById('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 500) }, 200);
+store.on(() => { if (open) showPanel(open.name, open.data, true) });
+setInterval(() => store.poll(), 15000);
+function showPanel(name, data, re) {
+  open = { name, data }; pan.style.display = 'block'; pan.classList.toggle('pslim', name === 'moving');
+  panel(pan, name, data || {}, { st: store.st, coins: () => coins(me), me, names, root: ROOT, op: op => store.send(op), toast: t => isl.say(t, 2000), close: closePanel,
+    act: (k, a) => { if (k === 'pl') isl.plAct(me, a.a); if (k === 'lavi') isl.laviAct(me, a.a); if (k === 'plant') isl.plant(me, a.f, a.col); if (k === 'claim') isl.claim(me, a.i); if (k === 'deco') { isl.decoPick(me, a.u); const b0 = isl.players.get(me) && isl.players.get(me).busy; if (b0 && b0.k === 'deco') showPanel('moving', { u: a.u }); else closePanel() } if (k === 'recol') isl.decoColor(me, a.u, a.col); if (k === 'pickmode') isl.pickMode(me); if (k === 'build') isl.buildAdd(me, a.p); if (k === 'store') { isl.decoStore(me); closePanel() } if (k !== 'deco' && k !== 'store' && k !== 'claim' && k !== 'recol') closePanel() } });
+}
+function closePanel() { open = null; pan.style.display = 'none'; pan.innerHTML = ''; isl.closePanel(me) }
+document.querySelectorAll('.menu button').forEach(b => b.onclick = () => b.dataset.p === 'home' ? parent.postMessage({ isl: 'close' }, '*') : b.dataset.p === 'map' ? isl.plAct(me, 'map') : showPanel(b.dataset.p)); // isl-pl map
+if (INAPP) document.getElementById('bhome').style.display = '';
+// joystick: screen up = into the island (camera looks north)
+const joy = document.getElementById('joy'), nub = joy.querySelector('b'); let jid = null, jx = 0, jz = 0;
+const rotd = () => { try { return matchMedia('(orientation: portrait)').matches } catch (_) { return false } };
+function jmove(e) { const r = joy.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2), up = rotd(); let x = up ? dy : dx, y = up ? -dx : dy; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m } jx = x; jz = y; nub.style.transform = `translate(${x * 75}%,${y * 75}%)` }
+joy.addEventListener('pointerdown', e => { jid = e.pointerId; joy.setPointerCapture(jid); jmove(e) }); joy.addEventListener('pointermove', e => { if (e.pointerId === jid) jmove(e) });
+const jend = e => { if (e.pointerId !== jid) return; jid = null; jx = jz = 0; nub.style.transform = '' }; joy.addEventListener('pointerup', jend); joy.addEventListener('pointercancel', jend);
+const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === ' ' || e.key === 'Enter') isl.press(me, 'a'); if (e.key === 'Shift' || e.key.toLowerCase() === 'x') isl.press(me, 'b'); if (e.key === 'Escape') closePanel() }); addEventListener('keyup', e => keys[e.key.toLowerCase()] = 0);
+document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'a'); try { navigator.vibrate && navigator.vibrate(8) } catch (_) { } });
+document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
+document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') }); /* isl-cam */
+(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } } /* isl-r4 whole words, two lines */)();
+window.__ISL = { isl, store, showPanel, closePanel };
+window.DONE = 1;
+</script></body></html>

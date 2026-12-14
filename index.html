@@ -1,5 +1,6 @@
 <!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* g3d-p1 */
+#gisl{position:fixed;inset:0;z-index:99999;background:#bfe6f7}#gisl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#gisl .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#4a3560;z-index:2;background:linear-gradient(#bfe6f7,#ffe9f2);font-weight:700}#gisl .g3dload b{font-size:34px;color:#e7478f}.islbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #42c99a;background:linear-gradient(#dff7ff,#e9fbe2);color:#2c4a3a;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}.islbig .islic{font-size:34px;line-height:1}.islbig .isltx{flex:1;display:flex;flex-direction:column;gap:3px}.islbig b{font-size:20px;color:#1f8a66}.islbig small{font-size:13px;opacity:.85;line-height:1.25}.islbig i{font-style:normal;font-size:28px;color:#42c99a}
 #g3d{position:fixed;inset:0;z-index:99999;background:#1b1938}
 #g3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #g3d .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;z-index:2;background:#1b1938;font-weight:700}
@@ -26563,7 +26564,7 @@ function viewHome(){
   const tile=k=>ed?`<div class="t3 edit${FV.hide.includes(k)?' hid':''}">${ICON[k]||''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k)?'on':''}" aria-label="${FV.fav.includes(k)?'Unpin':'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k)?'on':''}" aria-label="${FV.hide.includes(k)?'Show':'Hide'}">${FV.hide.includes(k)?'Show':'Hide'}</button></span></div>`
     :`<button class="t3" data-act="new" data-k="${k}">${ICON[k]||''}<b>${hl(titleOf(k))}</b><em class="t3m">${(m=>m[0]+' · '+m[1]+' min')(gMeta(k))}</em>${rec(k)}</button>`;
   let h='';const tab=homeTab;
-  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */
+  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */try{if(window.GNISL&&!practice)h+=GNISL.card()}catch(_){}/* isl-phone-p1 */
     const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[],xh=[];
     if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;if(oldgIsHid(g)){xh.push({g,k:r.k,t:g.updatedAt||0});continue}const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0,old:oldgOld(g)};(my?xm:xw).push(it)}})}
     if(me&&hereNow()){const og=HERE.opp.gid&&games.find(x=>x.id===HERE.opp.gid);h+=`<div class="herebar"><i></i><b>On now</b>${og&&G[og.type]?`<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>`:''}</div>`}
@@ -26685,7 +26686,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='183';
+const GN_VER='184';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30160,6 +30161,24 @@ VB.sheet=function(k){const B=VB.B[k],ppl=(()=>{try{return pplPeople()}catch(_){r
     <button class="link" data-act="close">Cancel</button>`};
 /* g3d-p1 3D Mini Golf: the TV's new courses (Sunny Park, Christmas Village, Pirate Cove, Neon Nights, Dino Valley) on this phone.
    golf3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
+/* isl-phone-p1 Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't mistake it for the app page) */
+window.GNISL={card:function(){return `<button class="islbig" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b><small>Our island with Lavi. Fish, grow flowers, fill Our Book and decorate our house. Same island as on the TV.</small></span><i>›</i></button>`},
+ open:async function(){try{if(document.getElementById('gisl'))return;try{closeModal()}catch(_){}
+  const o=document.createElement('div');o.id='gisl';o.innerHTML='<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';document.body.appendChild(o);
+  let h=await fetch('island/index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+  const id=me||'p1',cfg={me:id,names:{p1:nm('p1'),p2:nm('p2')},room:window.GN_ROOM||null,key:(window.GN_FB||{}).apiKey||null};
+  try{const c=CH.get(id);if(c&&c.c3)cfg.ch=c}catch(_){}
+  const q=new URLSearchParams();q.set('cfg',JSON.stringify(cfg));q.set('root',window.GN3D_ROOT||new URL('c3d/',location.href).href);q.set('re',new URL('island/vendor/RoomEnvironment.js',location.href).href);
+  const base=new URL('island/',location.href).href;
+  h=h.replace('<head>','<head><base href="'+base+'"><script>window.ISL_Q='+JSON.stringify(q.toString())+';window.GN3D_ROOT='+JSON.stringify(q.get('root'))+'<\/script>');
+  const f=document.createElement('iframe');f.title='Lavi Island';f.setAttribute('allow','autoplay; fullscreen; vibrate');f.srcdoc=h;o.appendChild(f);
+  f.addEventListener('load',()=>{const l=o.querySelector('.g3dload');if(l)setTimeout(()=>l.remove(),900)});
+  try{history.pushState({gisl:1},'')}catch(_){}
+ }catch(e){console.error('isl',e);GNISL.close();try{toast('Lavi Island could not load. Check your connection.')}catch(_){}}},
+ close:function(){const o=document.getElementById('gisl');if(o)o.remove();try{render()}catch(_){}}};
+addEventListener('message',e=>{const d=e.data;if(!d||!d.isl)return;if(d.isl==='close'){if(history.state&&history.state.gisl)history.back();else GNISL.close()}});
+addEventListener('popstate',()=>{if(document.getElementById('gisl'))GNISL.close()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="isl-open"]');if(!b)return;e.stopPropagation();e.preventDefault();try{gnSfx('start')}catch(_){}GNISL.open()},true);
 window.GNG3D={open:async function(){try{if(document.getElementById('g3d'))return;try{closeModal()}catch(_){}
   const o=document.createElement('div');o.id='g3d';o.innerHTML='<div class="g3dload"><b>Mini Golf</b><span>Mowing the course…</span></div>';document.body.appendChild(o);
   let h=await fetch('golf3d/page.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});

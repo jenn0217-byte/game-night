@@ -1,0 +1,159 @@
+@font-face{font-family:Lilita;src:url(LilitaOne.woff2);font-display:swap}@font-face{font-family:Fredoka;src:url(Fredoka.woff2);font-display:swap}
+/* Lavi Island HUD + panels (isl-p1) */
+.ihud{position:absolute;inset:0;pointer-events:none;color:#3a2a4a;font-family:Fredoka,system-ui,sans-serif;overflow:hidden}
+.ihud .ipill{position:absolute;top:2.2vmin;background:#fffaf0;border-radius:4vmin;box-shadow:0 .6vmin 0 #0002,0 0 0 .4vmin #fff inset;padding:1.1vmin 2.4vmin;font:600 2.6vmin Fredoka,system-ui;color:#4a3560;white-space:nowrap}
+.ihud .ipill b{font-family:Lilita,Fredoka;font-weight:400}
+.ihud .itime{left:2.4vmin}.ihud .itok{right:2.4vmin}
+.ihud .itk{display:inline-block;width:2.4vmin;height:2.4vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b7f0ff 45%,#3fb0d8);box-shadow:0 0 0 .3vmin #1f7fa8 inset;vertical-align:-.4vmin;margin-right:.8vmin}
+.ihud .itoast{position:absolute;left:50%;top:11vmin;transform:translateX(-50%);background:#fffaf0;border-radius:3vmin;border:.6vmin solid #e7478f;padding:1.2vmin 3vmin;font:600 3vmin Fredoka;color:#4a3560;box-shadow:0 .8vmin 0 #0003;transition:opacity .35s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.ihud .itoast b{font-family:Lilita;font-weight:400;color:#e7478f}
+.ihud .inew{display:inline-block;background:#42c99a;color:#fff;border-radius:1.4vmin;padding:.1vmin 1.2vmin;font:400 2.2vmin Lilita;margin-left:.8vmin;vertical-align:.2vmin}
+.ihud .itag{position:absolute;left:0;top:0;margin:-5.6vmin 0 0 -20vmin;width:40vmin;text-align:center;white-space:nowrap}
+.ihud .itag b{display:inline-block;font:400 2.3vmin Lilita;background:#fffaf0;border-radius:2vmin;padding:.2vmin 1.4vmin;box-shadow:0 .4vmin 0 #0002;-webkit-text-stroke:0}
+.ihud .itag span{display:block;margin-top:.6vmin;font:600 2vmin Fredoka;color:#fff;text-shadow:0 .25vmin 0 #4a3560,0 0 .6vmin #4a3560}
+.ihud .itag span:empty{display:none}
+.ihud i{font-style:normal;display:inline-block;background:#e7478f;color:#fff;border-radius:50%;width:3vmin;height:3vmin;line-height:3vmin;text-align:center;font:400 2vmin/3vmin Lilita;margin-right:.6vmin;text-shadow:none}
+.ihud .ibub{position:absolute;left:0;top:0;margin:-9vmin 0 0 -4.5vmin;min-width:9vmin;height:7vmin;padding:0 1.4vmin;box-sizing:border-box;background:#fff;border-radius:3.5vmin;box-shadow:0 .5vmin 0 #0002;align-items:center;justify-content:center;font:600 3vmin Fredoka;white-space:nowrap}
+.ihud .ibub:after{content:"";position:absolute;bottom:-1.3vmin;left:3vmin;border:1.4vmin solid transparent;border-top-color:#fff;border-bottom:0}
+.ihud .iheart{position:absolute;left:0;top:0;font:400 3.4vmin Lilita;color:#e7478f;text-shadow:0 .3vmin 0 #fff}
+.ihud .iover{position:absolute;left:0;top:0;margin:-7vmin 0 0 -5vmin;width:10vmin;text-align:center;filter:drop-shadow(0 .4vmin 0 #fff)}
+.ihud .iover svg{width:10vmin}
+
+/* panels (phone) */
+.ipanel{position:absolute;inset:0;background:#fffaf0;color:#4a3560;font-family:Fredoka,system-ui,sans-serif;display:flex;flex-direction:column;z-index:50;border-radius:0}
+.ipanel .ih{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.ipanel .ih h2{margin:0;font:400 30px Lilita,Fredoka;color:#e7478f;flex:1}
+.ipanel .ix{width:44px;height:44px;border-radius:50%;border:0;background:#efe3f8;color:#4a3560;font:400 24px Lilita;cursor:pointer}
+.ipanel .itabs{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;flex:none}
+.ipanel .itabs button{flex:none;border:0;border-radius:18px;padding:8px 14px;background:#efe3f8;color:#4a3560;font:600 15px Fredoka;cursor:pointer}
+.ipanel .itabs button.on{background:#8e63d2;color:#fff}
+.ipanel .ib{flex:1;overflow-y:auto;padding:4px 12px 16px}
+.ipanel .ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.ipanel .ic{background:#fff;border-radius:18px;box-shadow:0 0 0 2px #eadcf5 inset;padding:8px;text-align:center;font:600 14px Fredoka;position:relative;cursor:pointer;border:0;color:#4a3560}
+.ipanel .ic img,.ipanel .ic .iv{width:100%;aspect-ratio:1;display:block;border-radius:12px;background:#f4ecfb;object-fit:contain}
+.ipanel .ic .iv{display:flex;align-items:center;justify-content:center}
+.ipanel .ic .iv svg{width:72%}
+.ipanel .ic.sel{box-shadow:0 0 0 4px #e7478f inset}
+.ipanel .ic .pr{font:400 18px Lilita;color:#b87400}
+.ipanel .ic .own{position:absolute;top:10px;right:10px;background:#42c99a;color:#fff;font:400 12px Lilita;border-radius:8px;padding:1px 6px}
+.ipanel .ic.no{opacity:.45}
+.ipanel .ifoot{flex:none;padding:10px 14px 16px;border-top:2px solid #f1e6fb;display:flex;align-items:center;gap:10px;background:#fffaf0}
+.ipanel .ibtn{border:0;border-radius:22px;padding:12px 22px;background:#e7478f;color:#fff;font:400 20px Lilita;box-shadow:0 5px 0 #a52a63;cursor:pointer}
+.ipanel .ibtn.g{background:#42c99a;box-shadow:0 5px 0 #2a9a72}
+.ipanel .ibtn.p{background:#8e63d2;box-shadow:0 5px 0 #6a44ad}
+.ipanel .ibtn:disabled{background:#cfc4d8;box-shadow:0 5px 0 #a99cb4}
+.ipanel .isw{display:flex;gap:8px;flex-wrap:wrap}
+.ipanel .isw span{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 3px #e5d8ef;cursor:pointer}
+.ipanel .isw span.on{box-shadow:0 0 0 4px #5a3a6a}
+.ipanel .irow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;box-shadow:0 0 0 2px #eadcf5 inset;padding:10px 12px;margin-bottom:8px}
+.ipanel .irow .iv{width:52px;height:52px;flex:none;border-radius:12px;background:#f4ecfb;display:flex;align-items:center;justify-content:center}
+.ipanel .irow .iv svg{width:80%}
+.ipanel .irow .it{flex:1;font:600 16px Fredoka}
+.ipanel .irow .it small{display:block;font:500 13px Fredoka;color:#7a6a8a}
+.ipanel .ibar{height:12px;border-radius:8px;background:#efe3f8;overflow:hidden;margin-top:6px}
+.ipanel .ibar i{display:block;height:100%;background:linear-gradient(90deg,#b98be0,#e7478f)}
+.ipanel .ibig{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 4px}
+.ipanel .ibig button{border:0;border-radius:24px;background:#fff;box-shadow:0 0 0 3px #eadcf5 inset,0 5px 0 #0001;padding:18px 8px;font:400 22px Lilita;color:#4a3560;cursor:pointer}
+.ipanel .ibig button span{display:block;font-size:46px;margin-bottom:6px}
+.ipanel .ibig button small{display:block;font:500 13px Fredoka;color:#7a6a8a;margin-top:4px}
+.ipanel .itk{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#b7f0ff 45%,#3fb0d8);box-shadow:0 0 0 2px #1f7fa8 inset;vertical-align:-2px;margin-right:4px}
+.ipanel .inote{font:500 14px Fredoka;color:#7a6a8a;margin:6px 2px}
+.ipanel input[type=text]{width:100%;box-sizing:border-box;border:2px solid #eadcf5;border-radius:14px;padding:10px 12px;font:500 16px Fredoka;color:#4a3560}
+.ipanel .idet{background:#fff;border-radius:20px;box-shadow:0 0 0 2px #eadcf5 inset;padding:12px;margin:4px 0 12px;display:flex;gap:12px;align-items:center}
+.ipanel .idet .iv{width:110px;height:110px;flex:none;border-radius:16px;background:linear-gradient(#dff3ff,#bfe6fb);display:flex;align-items:center;justify-content:center}
+.ipanel .idet .iv svg,.ipanel .idet .iv img{width:85%}
+.ipanel .idet h3{margin:0;font:400 24px Lilita}
+.ipanel .idet p{margin:4px 0 0;font:500 14px Fredoka;color:#7a6a8a}
+
+.ipanel .ico,.ihud .ico{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9fff0,#42c99a 55%,#1f8a66);box-shadow:0 0 0 2px #17694e inset;vertical-align:-2px;margin-right:4px}
+.ihud .ico{width:2.4vmin;height:2.4vmin;box-shadow:0 0 0 .3vmin #17694e inset;vertical-align:-.4vmin;margin-right:.6vmin}
+.ihud .icoins{display:flex;gap:1.4vmin;align-items:center}
+.ihud .icoins img{width:3.6vmin;height:3.6vmin;border-radius:50%;vertical-align:middle;margin-right:.6vmin}
+/* moving furniture: a small card on top, the room stays visible and the joystick works */
+.pslim{inset:auto!important;left:calc(50% - min(280px,46vw))!important;top:10px!important;width:min(560px,92vw);pointer-events:none}
+.pslim .ipanel{position:relative;inset:auto;border-radius:20px;box-shadow:0 8px 0 #0002;pointer-events:auto}
+.pslim .ipanel .ib{flex:none;min-height:0;padding-bottom:4px}
+/* isl-side: short (sideways phone) panels: slimmer header, picked item on the left, grid on the right */
+@container (max-height:520px){
+.ipanel .ih{padding:8px 14px 4px}.ipanel .ih h2{font-size:24px}.ipanel .ix{width:38px;height:38px;font-size:20px}
+.ipanel .itabs{padding-bottom:6px}.ipanel .itabs button{padding:6px 12px;font-size:14px}
+.ipanel .ib:has(>.idet){display:grid;grid-template-columns:minmax(200px,30%) 1fr;gap:12px;align-items:start}
+.ipanel .ib>.idet{position:sticky;top:0;flex-direction:column;align-items:flex-start;margin:4px 0}
+.ipanel .idet .iv{width:84px;height:84px}.ipanel .idet h3{font-size:20px}
+.ipanel .ig{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.ipanel .ifoot{padding:6px 14px 8px}.ipanel .ibtn{padding:9px 18px;font-size:18px}
+.ipanel .ibig{grid-template-columns:repeat(4,1fr)}.ipanel .ibig button{padding:12px 6px}.ipanel .ibig button span{font-size:34px}
+.ipanel .irow{padding:6px 10px;margin-bottom:6px}.ipanel .irow .iv{width:40px;height:40px}
+}
+/* isl-fix2 TV split screen divider */
+.ihud .isplit{position:absolute;left:50%;top:0;bottom:0;width:.8vmin;margin-left:-.4vmin;background:#fffaf0;box-shadow:0 0 0 .3vmin #4a356055}
+/* isl-fix3 big catch card */
+.ihud .icard{position:absolute;left:50%;top:16%;transform:translateX(-50%);display:flex;align-items:center;gap:2.4vmin;background:#fffaf0;border-radius:4vmin;padding:2vmin 4vmin 2vmin 2vmin;box-shadow:0 1vmin 0 #0003,0 0 0 .8vmin #ffd447 inset;font-family:Fredoka,system-ui;color:#4a3560;z-index:5}
+.ihud .icard.go{animation:icpop2 .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes icpop2{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
+@keyframes icpop{0%{transform:translateX(-50%) scale(.3);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.ihud .icard .icpic{width:16vmin;height:16vmin;border-radius:3vmin;background:radial-gradient(circle,#fff 0,#dff3ff 70%);display:flex;align-items:center;justify-content:center;animation:icwig 1.2s ease-in-out infinite}
+.ihud .icard .icpic svg{width:80%}
+@keyframes icwig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.ihud .icard .ictx{display:flex;flex-direction:column}
+.ihud .icard small{font:600 2.4vmin Fredoka;color:#8e63d2}.ihud .icard b{font:400 5vmin Lilita,Fredoka;color:#e7478f;line-height:1.05}.ihud .icard span{font:600 2.6vmin Fredoka}.ihud .icard em{font-style:normal;background:#42c99a;color:#fff;border-radius:1.4vmin;padding:0 1.2vmin}
+
+/* isl-fix3 Lavi tricks */
+.ipanel .ish{font:400 20px Lilita,sans-serif;color:#8e63d2;margin:12px 4px 6px}
+.ipanel .itr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ipanel .itr button{border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #e7d9f5;padding:8px 4px 10px;font:600 15px Fredoka,sans-serif;color:#4a3560;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.ipanel .itr button span{font-size:24px}.ipanel .itr button small{font-size:11px;color:#8a7a9a}
+.ipanel .itr button[disabled]{opacity:.55}
+.ipanel .itr .idots{display:flex;gap:3px;margin-top:2px}.ipanel .itr .idots b{width:7px;height:7px;border-radius:50%;background:#e7d9f5}.ipanel .itr .idots b.on{background:#e7478f}
+@container (max-height:520px){.ipanel .itr{grid-template-columns:repeat(6,1fr)}.ipanel .itr button{padding:5px 2px 6px;font-size:13px}.ipanel .itr button span{font-size:20px}}
+
+/* isl-fix3 first-time help */
+.ihud .ihelp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,720px);background:#fffaf0;border-radius:26px;box-shadow:0 10px 0 #0002,0 0 0 6px #fff;padding:18px 22px 14px;color:#4a3560;font-family:Fredoka,sans-serif;z-index:40;pointer-events:auto;animation:ihpop .35s}
+@keyframes ihpop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.ihud .ihelp h3{margin:0 0 10px;font:400 clamp(22px,4.2cqh,40px) Lilita,sans-serif;color:#e7478f;text-align:center}
+.ihud .ihelp .ihg{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.ihud .ihelp .ihg div{display:flex;align-items:center;gap:10px;font-size:clamp(13px,2.3cqh,22px);line-height:1.2;background:#fff;border-radius:14px;padding:8px 10px}
+.ihud .ihelp .ihg b{font-size:1.5em;min-width:1.5em;text-align:center}
+.ihud .ihelp .ia,.ihud .ihelp .ib{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;color:#fff;font:400 1em Lilita,sans-serif!important;min-width:0!important}
+.ihud .ihelp .ia{background:#42c99a}.ihud .ihelp .ib{background:#e7478f}
+.ihud .ihelp p{text-align:center;margin:10px 0 0;font-size:clamp(14px,2.4cqh,22px)}
+
+/* isl-moves soft fade at the door */
+.ihud .ifade{position:absolute;inset:0;background:radial-gradient(circle,#fff6ea 0,#ffe3ef 100%);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:30}.ihud .ifade.on{opacity:1}
+/* isl-b1 island stars + star-locked shop things */
+.ipanel .ic .own.lock{background:#ffb400;left:10px;right:auto;letter-spacing:0}
+.istar{color:#ffb400;letter-spacing:1px;font-size:.95em}.istar em{color:#0002;font-style:normal}
+.itele{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(circle at 50% 50%,transparent 0 34vmin,rgba(20,14,40,.9) 36vmin,#140e28 60vmin)}.itele.on{opacity:1}
+.ipanel .ic .icnt{position:absolute;top:6px;right:8px;background:#e7478f;color:#fff;font:700 12px Fredoka;font-style:normal;border-radius:10px;padding:1px 7px}
+/* isl-pl playability: first day bar, event pill, visitor wish, big moments, map, museum */
+.ihud .ipill.itut{left:50%;transform:translateX(-50%);top:17vmin;border:.5vmin solid #e7478f;max-width:70vw;white-space:normal;text-align:center}
+.ihud .ipill.ievt{left:50%;transform:translateX(-50%);top:2.2vmin;border:.5vmin solid #ffb400}
+.ihud .ivbub{position:absolute;left:0;top:0;margin:-8vmin 0 0 -6vmin;min-width:12vmin;height:6.4vmin;padding:0 1.6vmin;box-sizing:border-box;background:#fff;border-radius:3.2vmin;box-shadow:0 .5vmin 0 #0002;display:flex;align-items:center;justify-content:center;gap:.8vmin;font:600 2.6vmin Fredoka;color:#4a3560;white-space:nowrap;pointer-events:none}
+.ihud .ivbub:after{content:"";position:absolute;bottom:-1.2vmin;left:4vmin;border:1.3vmin solid transparent;border-top-color:#fff;border-bottom:0}
+.ihud .itour{position:absolute;left:50%;transform:translateX(-50%);bottom:4vmin;background:#fffaf0;border-radius:3vmin;border:.6vmin solid #b98be0;padding:2vmin 3vmin;font:600 2.6vmin Fredoka;color:#4a3560;box-shadow:0 1vmin 0 #0003;max-width:44vmin}
+.ihud .itour b{display:block;font:400 4.2vmin Lilita;color:#b98be0}.ihud .itour .st{font-size:5vmin;color:#ffb400;letter-spacing:.3vmin}.ihud .itour li{margin:.6vmin 0 0 2.4vmin}
+.ihud .ibigc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1vmin;background:radial-gradient(circle at 50% 30%,#fffef6,#fff1c9);border:1vmin solid #ffd447;border-radius:5vmin;padding:3vmin 6vmin;box-shadow:0 1.4vmin 0 #0003,0 0 0 1.6vmin #fff8;text-align:center;max-width:70vw;pointer-events:none}
+.ihud .ibigc.go{animation:ibig .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ibig{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.ihud .ibigc .bgi{font-size:12vmin;line-height:1;animation:icwig 1.2s ease-in-out infinite}
+.ihud .ibigc b{font:400 6vmin Lilita,Fredoka;color:#e7478f;line-height:1.05}.ihud .ibigc span{font:600 2.8vmin Fredoka;color:#4a3560}
+.ipanel .imap{position:relative;border-radius:14px;overflow:hidden;background:#7cc3ee;aspect-ratio:70/52;box-shadow:0 0 0 3px #fff inset}
+.ipanel .imap img{width:100%;height:100%;display:block;object-fit:cover}
+.ipanel .imk{position:absolute;transform:translate(-50%,-50%);font-size:18px;line-height:1;filter:drop-shadow(0 1px 1px #0006);display:flex;flex-direction:column;align-items:center}
+.ipanel .imk.big{font-size:24px}.ipanel .imk em{font:700 10px Fredoka;font-style:normal;background:#fffaf0;color:#4a3560;border-radius:6px;padding:0 4px;margin-top:1px;white-space:nowrap}
+.ipanel .imk.me{width:22px;height:22px;border-radius:50%;border:3px solid #fff;color:#fff;font:700 12px Fredoka;justify-content:center;box-shadow:0 2px 4px #0005;animation:impulse 1.2s ease-in-out infinite}
+@keyframes impulse{50%{transform:translate(-50%,-50%) scale(1.2)}}
+.ipanel .irdy{display:flex;flex-wrap:wrap;gap:6px}.ipanel .irdy span{background:#f3ecff;border-radius:12px;padding:5px 10px;font:600 14px Fredoka}
+/* isl-pl bigger text on the TV */
+.ihud.itv .ipill{font-size:3.2vmin;padding:1.3vmin 2.8vmin}
+.ihud.itv .itoast{font-size:3.8vmin;top:12vmin}
+.ihud.itv .itag{margin:-7vmin 0 0 -26vmin;width:52vmin}.ihud.itv .itag b{font-size:3.1vmin}.ihud.itv .itag span{font-size:2.9vmin}
+.ihud.itv .ibub{height:8.4vmin;min-width:10.5vmin;margin:-10.5vmin 0 0 -5.2vmin;font-size:4.2vmin}
+.ihud.itv .iheart{font-size:4.2vmin}
+.ihud.itv .icard small{font-size:3vmin}.ihud.itv .icard b{font-size:6vmin}.ihud.itv .icard span{font-size:3.2vmin}.ihud.itv .icard .icpic{width:19vmin;height:19vmin}
+.ihud.itv .ivbub{font-size:3.2vmin;height:7.6vmin}
+.ihud.itv .itour{font-size:3.2vmin}.ihud.itv .ibigc span{font-size:3.4vmin}
+/* isl-r4 the book shows the outline of things not found yet */
+.ipanel .iv.unk>*{filter:brightness(0) opacity(.22)}
+.ihud .ipill.itut.mini{left:2.2vmin;transform:none;top:9.6vmin;border-width:.35vmin;font-size:2.3vmin;padding:.8vmin 1.8vmin}
+.ihud.itv .ipill.itut.mini{font-size:2.8vmin}
