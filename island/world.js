@@ -1,5 +1,6 @@
 // Lavi Island world (isl-p1): terrain, water, buildings, nature and detail props. Built from the approved round 3 mock-up.
 import { canopy } from './soft.js'; // isl-r5t
+import { sIsl, sHAt, cIsl, cHAt, dressSunset } from './sunset.js'; // isl-s2 Sunset Isle + the waterfall cave
 export async function buildWorld(env){
 const {T,sc,BGU,GLTFLoader}=env; const USED=new Set(); const BOARD={}; const PLOTS=[], TREES=[], MAILBOX=[];
 const INKW=.014;const INK=new T.MeshBasicMaterial({color:0x2a1c38,side:T.BackSide});
@@ -84,12 +85,12 @@ const POND=[-15.2,-17.4], POND2=[18.0,-1.0];
 function segd(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1];let t=((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz);t=Math.max(0,Math.min(1,t));const x=a[0]+dx*t-px,z=a[1]+dz*t-pz;return Math.hypot(x,z)}
 function rd(x,z){let m=1e9;for(let i=0;i<river.length-1;i++)m=Math.min(m,segd(x,z,river[i],river[i+1]));return m}
 const sst=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-function isl(x,z){const nx=x/IW,nz=z/ID;return Math.pow(Math.pow(Math.abs(nx),2.4)+Math.pow(Math.abs(nz),2.4),1/2.4)}
+function isl(x,z){if(x>450)return cIsl(x,z);if(x>70)return sIsl(x,z);const nx=x/IW,nz=z/ID;return Math.pow(Math.pow(Math.abs(nx),2.4)+Math.pow(Math.abs(nz),2.4),1/2.4)}
 function lvl(x,z){ // 0,1,2 levels with ramps
   const rampM=(x>8.2&&x<10.8); const m=rampM?sst(-3.2,-7.2,z):sst(MIDZ+.3,MIDZ-.2,z);
   const rampH=(x>-4.6&&x<-2.2&&z<-11); const inHX=sst(HIGHX+.3,HIGHX-.2,x); const hz=rampH?sst(-9.6,-13.8,z):sst(HIGHZ+.3,HIGHZ-.2,z); const hgh=(rampH?1:inHX)*hz*(x<HIGHX+2.6?1:0);
   return m+hgh }
-function hAt(x,z){ const d=isl(x,z); let h=0;
+function hAt(x,z){ if(x>450)return cHAt(x,z); if(x>70)return sHAt(x,z); const d=isl(x,z); let h=0;
   if(d<.9){ h=lvl(x,z)*LV*sst(.88,.80,d) } else { h=-.55*sst(.9,1.02,d) }
   const r=rd(x,z); if(d<.93) h-= .62*sst(1.15,.6,r);
   for(const [P,R] of [[POND,2.3],[POND2,2.8]]){const pd=Math.hypot(x-P[0],z-P[1]); if(pd<R+.6) h-= .6*sst(R+.6,R-.2,pd);}
@@ -165,7 +166,7 @@ function fountainFx(g,wy){ const b=new T.Box3().setFromObject(g), cx=(b.min.x+b.
   for(let i=0;i<14;i++){ const d=new T.Mesh(new T.SphereGeometry(.035,8,6),wm); d.userData={a:i/14*6.283,ph:i/14,top,cx,cz,wat}; sc.add(d); FNT.drops.push(d) }
   const rm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}); for(let i=0;i<3;i++){ const r=new T.Mesh(new T.RingGeometry(.9,.96,48),rm.clone()); r.rotation.x=-Math.PI/2; r.position.set(cx,wat,cz); r.userData={ph:i/3}; sc.add(r); FNT.rings.push(r) } }
 function fountainTick(){ RVT.offset.y=-wT*.22; if(FNT.jet){ const k=1+Math.sin(wT*7)*.04; FNT.jet.scale.set(k,1/k,k) } for(const d of FNT.drops){ const u=d.userData, p=(wT*.8+u.ph)%1, R=.25+p*.75; d.position.set(u.cx+Math.cos(u.a)*R,u.top+.5+p*.1-p*p*(u.top+.6-u.wat),u.cz+Math.sin(u.a)*R) } for(const r of FNT.rings){ const p=(wT*.35+r.userData.ph)%1; r.scale.setScalar(.35+p*.9); r.material.opacity=.45*(1-p) } FWT.rotation=wT*.05; FWT.center.set(.5,.5) }
-let wT=0; function waterTick(dt,night){ wT+=dt; fountainTick(); RT.offset.y+=dt*.35; WFT.forEach(t=>t.offset.y-=dt*1.1); WFF.forEach((f,i)=>{ const k=(wT*1.3+i*.37)%1; f.scale.setScalar(f.userData.s*(.8+k*.6)); f.material.opacity=.75*Math.sin(Math.PI*k); f.position.y=f.userData.y+k*.18 }); houseTick(dt); FOAM.scale.setScalar(1+Math.sin(wT*.9)*.004); FOAM.material.opacity=.75+Math.sin(wT*.9)*.15; FOAM.material.map.offset.x+=dt*.01;
+let SUN=null; let wT=0; function waterTick(dt,night){ wT+=dt; if(SUN) SUN.tick(dt); fountainTick(); RT.offset.y+=dt*.35; WFT.forEach(t=>t.offset.y-=dt*1.1); WFF.forEach((f,i)=>{ const k=(wT*1.3+i*.37)%1; f.scale.setScalar(f.userData.s*(.8+k*.6)); f.material.opacity=.75*Math.sin(Math.PI*k); f.position.y=f.userData.y+k*.18 }); houseTick(dt); FOAM.scale.setScalar(1+Math.sin(wT*.9)*.004); FOAM.material.opacity=.75+Math.sin(wT*.9)*.15; FOAM.material.map.offset.x+=dt*.01;
   WAVES.forEach((w,i)=>{ const p=((wT/4.5)+i*.5)%1; if(p<(w.userData.lp||0)) w.material.map.offset.x=Math.random(); w.userData.lp=p; w.scale.setScalar(1.045-.05*p); w.material.opacity=Math.sin(p*Math.PI)*.55*(p<.85?1:Math.max(0,(1-p)/.15)) });
   SPL.forEach((m,i)=>{ const o=m.material.map.offset; o.x+=dt*(i?-.004:.006); o.y+=dt*(i?.005:-.003); m.material.opacity=(night>.5?.12:.45)*(.55+.45*Math.sin(wT*(i?2.3:1.7)+i)) }) }
 const RT=WT.clone(); RT.repeat.set(1.2,3); RT.needsUpdate=true; const RM=WM.clone(); RM.map=RT; RM.color=new T.Color(0x5ccbe0); /* isl-h1 the river flows */
@@ -431,5 +432,6 @@ function fishMesh(col,len){ const g=new T.Group(); const m=new T.MeshStandardMat
 function canMesh(){ const g=new T.Group(); const m=new T.MeshStandardMaterial({color:0x7cc3ee,roughness:.3}); const b=new T.Mesh(new T.CylinderGeometry(.16,.18,.26,24),m); g.add(b); const sp=new T.Mesh(new T.CylinderGeometry(.03,.04,.34,12),m); sp.rotation.z=-1.0; sp.position.set(.24,.06,0); g.add(sp); const hd=new T.Mesh(new T.TorusGeometry(.1,.025,8,20,Math.PI),m); hd.position.y=.13; g.add(hd); inkify(g,.01); return g }
 
 await dressIsland(); await detailIsland();
-return {tick:waterTick,MAILBOX,PLOTS,TREES,BOARD,T,sc,WORLD,IW,ID,MIDZ,HIGHZ,HIGHX,LV,C_H,SZ,river,POND,POND2,PLAZA,HOUSE,SHOP,GARDEN,ORCH,PIER,CAMP,PATHS,hAt,isl,rd,lvl,put,model,inkify,cvt,inst,rnd,fishMesh,canMesh,mailbox,signBoard,USED,get HOUSEG(){return HOUSEG},HOUSEX,houseColors,get DOORG(){return DOORG}};
+SUN=await dressSunset({T,sc,WORLD,put,inkify,cvt,BGU,hAt,grainTex,signpost,bladeClump,reserved:[[105,8.5,3.4],[129,10,3.6],[128.4,-7.4,2.4]]}); // isl-s2
+return {SUN,tick:waterTick,MAILBOX,PLOTS,TREES,BOARD,T,sc,WORLD,IW,ID,MIDZ,HIGHZ,HIGHX,LV,C_H,SZ,river,POND,POND2,PLAZA,HOUSE,SHOP,GARDEN,ORCH,PIER,CAMP,PATHS,hAt,isl,rd,lvl,put,model,inkify,cvt,inst,rnd,fishMesh,canMesh,mailbox,signBoard,USED,get HOUSEG(){return HOUSEG},HOUSEX,houseColors,get DOORG(){return DOORG}};
 }

@@ -1,3 +1,4 @@
+import { SX, SZ, SPRING, MOUTH, TIDE } from './sunset.js';
 // Lavi Island playability (isl-pl): Lavi's first day, the island map, weekly goals + events, things to do together,
 // animal visitors, the island story (museum, café, flower show), the sell box and bigger moments.
 export function initPlay(E) {
@@ -218,14 +219,24 @@ export function initPlay(E) {
     return null };
 
   /* ===== 2. the island map ===== */
-  let mapImg = null, mapT = 0; const MB = { x0: -35, x1: 35, z0: -26, z1: 26 };
-  function mapPic() { if (mapImg && now() - mapT < 120000) return mapImg; const W = 720, H = Math.round(W * (MB.z1 - MB.z0) / (MB.x1 - MB.x0)); const cam = new T.OrthographicCamera(MB.x0, MB.x1, -MB.z0, -MB.z1, .1, 200); cam.position.set(0, 80, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0);
+  let mapImg = null, mapT = 0, mapW = ''; const MBH = { x0: -35, x1: 35, z0: -26, z1: 26, cx: 0, cz: 0 }, MBS = { x0: SX - 26, x1: SX + 26, z0: SZ - 19.3, z1: SZ + 19.3, cx: SX, cz: SZ }; let MB = MBH; // isl-s2: Sunset Isle has its own map
+  const onSunset = () => { const p0 = [...P.values()][0]; return !!p0 && p0.x > 70 };
+  function mapPic() { const w = onSunset() ? 's' : 'h'; if (w !== mapW) { mapImg = null; mapW = w } if (mapImg && now() - mapT < 120000) return mapImg; const W = 720, H = Math.round(W * (MB.z1 - MB.z0) / (MB.x1 - MB.x0)); const cam = new T.OrthographicCamera(MB.x0 - MB.cx, MB.x1 - MB.cx, -(MB.z0 - MB.cz), -(MB.z1 - MB.cz), .1, 200); cam.position.set(MB.cx, 80, MB.cz); cam.up.set(0, 0, -1); cam.lookAt(MB.cx, 0, MB.cz);
     const rt = new T.WebGLRenderTarget(W, H); const r = E.rend; const hid = []; for (const p of P.values()) { hid.push([p.p.root, p.p.root.visible]); p.p.root.visible = false } if (E.laviM()) { hid.push([E.laviM(), E.laviM().visible]); E.laviM().visible = false } hid.push([arrow, arrow.visible]); arrow.visible = false;
     const fog = sc.fog; sc.fog = null; r.setRenderTarget(rt); r.render(sc, cam); const px = new Uint8Array(W * H * 4); r.readRenderTargetPixels(rt, 0, 0, W, H, px); r.setRenderTarget(null); sc.fog = fog; for (const [o, v] of hid) o.visible = v; rt.dispose();
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const id = g.createImageData(W, H); for (let y = 0; y < H; y++) id.data.set(px.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); g.putImageData(id, 0, 0);
     const nt = E.night ? E.night() : 0; if (nt > .2) { const c2 = document.createElement('canvas'); c2.width = W; c2.height = H; const g2 = c2.getContext('2d'); g2.filter = `brightness(${1 + nt * 1.3}) saturate(1.15)`; g2.drawImage(c, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(c2, 0, 0) } // a bright map at night too
     mapImg = c.toDataURL('image/jpeg', .72); mapT = now(); return mapImg }
   function mapData() { const S = st(), d = day(), mk = [], ready = []; const add = (x, z, ic, lab, big) => mk.push({ u: +((x - MB.x0) / (MB.x1 - MB.x0)).toFixed(3), v: +((z - MB.z0) / (MB.z1 - MB.z0)).toFixed(3), ic, lab, big: big ? 1 : 0 });
+    MB = onSunset() ? MBS : MBH;
+    if (MB === MBS) { const IS = E.isle && E.isle(); add(SX + MOUTH[0], SZ - 4.2, '💎', 'Waterfall cave', 1); add(SX + SPRING[0], SZ + SPRING[1], '♨️', 'Hot spring', 1); if (IS) add(IS.AWAY.sx, IS.AWAY.sz, '⛵', 'Boat home', 1); add(SX + 18.6, SZ, '🦀', 'Rock pools');
+      const S0 = st(); for (const [id, x, z, ic, lab] of [['juice', 105, 8.5, '🥤', 'Juice bar'], ['hut', 129, 10, '🛖', 'Beach hut'], ['lookout', 123.4, -10, '🔭', 'Lookout']]) if (R.projOf(S0, id).done) add(x, z, ic, lab, 1);
+      const sh2 = E.picks().filter(q => q.t === 'shell' && q.x > 70); for (const q of sh2) add(q.x, q.z, '🐚', 'Shell'); if (sh2.length) ready.push(`🐚 ${sh2.length} shell${sh2.length > 1 ? 's' : ''} on the beach`);
+      const gl = IS && IS.gemsLeft ? IS.gemsLeft() : 0; if (gl) ready.push(`💎 ${gl} crystal${gl > 1 ? 's' : ''} to find in the cave`); if (!(S0.chest || {})[d]) ready.push('🪙 The cave chest is full today');
+      for (const D of R.PROJ) { if (!['hut', 'juice', 'steps', 'lookout'].includes(D[0])) continue; const P0 = R.projOf(S0, D[0]); if (P0.done || P0.d === d) continue; const sg = E.projSign && E.projSign(D[0]); if (sg) add(sg[0], sg[1], '🔨', D[1]) }
+      for (const p of P.values()) mk.push(Object.assign({ me: 1, c: p.col || '#e7478f', n: (p.name || '?')[0] }, { u: +((Math.min(p.x, SX + 26) - MB.x0) / (MB.x1 - MB.x0)).toFixed(3), v: +((p.x > 450 ? SZ - 4 : p.z) - MB.z0) / (MB.z1 - MB.z0), lab: p.name }));
+      return { img: mapPic(), marks: mk, ready, title: 'Sunset Isle' } }
+    { const IS = E.isle && E.isle(); if (IS) add(IS.HOME.sx, IS.HOME.sz, '⛵', 'Boat to Sunset Isle') }
     add(Wd.HOUSE[0], Wd.HOUSE[1], '🏠', 'Home', 1); add(SHOP[0], SHOP[1], '🛍️', 'Lavi Shop', 1); add(SBX[0], SBX[1] + .6, '🪙', 'Sell box');
     for (const id of ['museum', 'cafe', 'show']) if (SB[id]) add(SITE[id][0], SITE[id][1], { museum: '🏛️', cafe: '☕', show: '🌸' }[id], { museum: 'Museum', cafe: 'Café', show: 'Flower show' }[id], 1);
     let fr = 0; for (const tr of E.trees) if (tr.built === 'tree' && tr.fruit && tr.fruit.length && tr.fruit.some(f => f.visible !== false)) { fr++; add(tr.x, tr.z, '🍎', 'Fruit') } if (fr) ready.push(`🍎 ${fr} tree${fr > 1 ? 's' : ''} with fruit`);

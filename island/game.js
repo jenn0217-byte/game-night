@@ -6,6 +6,7 @@ import { initPlay } from './play.js'; // isl-pl playability
 import { initIX } from './interact.js'; // isl-ix the body uses the furniture
 import { initBuild, outModel, TROOM } from './build.js'; // isl-b1 building together
 import { itemIcon } from './ui.js';
+import { initIsle } from './isle.js'; // isl-s2 Sunset Isle, the boat, the waterfall cave
 const R = window.ISLR;
 // procedural furniture for Lavi things (also used for the shop pictures)
 export function makeSpecial(T, kind, col) {
@@ -73,6 +74,7 @@ export async function startIsland(o) {
   function onWalk(x, z) { for (const [cx, cz, a, hw, hd, y] of WALK) { const dx = x - cx, dz = z - cz, c = Math.cos(a), s = Math.sin(a); const u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) < hw && Math.abs(v) < hd) return y } return null }
   const groundY = (x, z) => { const w = onWalk(x, z); const h = hAt(x, z); return w != null ? Math.max(w, h) : h };
   let IX = null; // isl-ix furniture you really use
+  let IS = null; // isl-s2 Sunset Isle
   let PL = null; // isl-pl playability
   let XB = null; // isl-b1 the building game (placed things, projects, decks)
   function hitWorld(x, z, r) { for (const [cx, cz, cr] of SOLID) if ((x - cx) ** 2 + (z - cz) ** 2 < (cr + r) ** 2) return true; for (const [a, b, c, d] of BOX) if (x > a - r && x < c + r && z > b - r && z < d + r) return true; return false }
@@ -308,6 +310,7 @@ export async function startIsland(o) {
     if (sunsetBoost > 0) { c.lerp(new T.Color(0xff9a6a), sunsetBoost * .8); sc2.lerp(new T.Color(0xffa060), sunsetBoost) }
     sc.background.copy(c); sc.fog.color.copy(c); sun.color.copy(sc2); sun.intensity = A[2] + (B[2] - A[2]) * t; hemi.intensity = A[3] + (B[3] - A[3]) * t;
     const night = key[0] === 'n' && key[1] === 'n' ? 1 : key[1] === 'n' ? t : key[0] === 'n' ? 1 - t : 0; for (const l of lamps) l.intensity = night * 3; hemi.color.setHex(0xfff6ea).lerp(NIGHTC, night * .8); hemi.groundColor.setHex(0x6a8a6a).lerp(NIGHTG, night * .8); sc.environmentIntensity = .5 - .38 * night; rend.toneMappingExposure = 1 - .17 * night;
+    if (cam.position.x > 70 && cam.position.x < 450) { const w = 1 - night; sun.color.lerp(new T.Color(0xffd29a), .4 * w); hemi.color.lerp(new T.Color(0xffe6c8), .3 * w); hemi.groundColor.lerp(new T.Color(0x9a7a52), .35 * w); hemi.intensity *= 1 - .14 * w; sun.intensity *= 1 + .06 * w } // isl-q Sunset Isle: warm late-afternoon light, deeper soft shade
     return night;
   }
 
@@ -418,14 +421,15 @@ export async function startIsland(o) {
     inkify(g, .006); return g;
   }
   function spawnBug(st) {
-    const L = R.bugsNow(now(), st); if (!L.length) return; const B = L[Math.floor(Math.random() * L.length)];
-    const zone = B[2] === 'night' ? [[-12, 2, 3], [POND2[0], POND2[1], 3.5], [-10, 9, 3]][Math.floor(Math.random() * 3)] : B[0] === 'dragon' ? [-11, 4, 3] : BUGZ[Math.floor(Math.random() * BUGZ.length)];
+    const L0 = R.bugsNow(now(), st); if (!L0.length) return; const bp = IS ? IS.bugPick(L0) : { B: L0[Math.floor(Math.random() * L0.length)] }; if (!bp) return; const B = bp.B; // isl-s2 Sunset bugs only over there
+    const zone = bp.zone ? bp.zone : B[2] === 'night' ? [[-12, 2, 3], [POND2[0], POND2[1], 3.5], [-10, 9, 3]][Math.floor(Math.random() * 3)] : B[0] === 'dragon' ? [-11, 4, 3] : BUGZ[Math.floor(Math.random() * BUGZ.length)];
     const x = zone[0] + (Math.random() - .5) * 2 * zone[2], z = zone[1] + (Math.random() - .5) * 2 * zone[2]; if (hAt(x, z) < -.1) return;
     const g = bugMesh(B); sc.add(g); bugs.push({ B, g, cx: x, cz: z, r: zone[2] * .5, ph: Math.random() * 6, y0: hAt(x, z), life: 60 + Math.random() * 60, flee: 0 });
   }
 
   /* ---------- fishing ---------- */
-  function waterAt(x, z) { const w = onWalk(x, z); if (w != null) return null; const h = hAt(x, z); if (h > -.12) return null; const kind = Math.hypot(x - POND[0], z - POND[1]) < 3 || Math.hypot(x - POND2[0], z - POND2[1]) < 3.4 ? 'pond' : rd(x, z) < 1.4 ? 'river' : 'sea'; return kind }
+  function waterAt(x, z) { const w = onWalk(x, z); if (w != null) return null; const h = hAt(x, z); if (h > -.12) return null; if (x > 70 && IS) return IS.waterKind(x, z); // isl-s2
+    const kind = Math.hypot(x - POND[0], z - POND[1]) < 3 || Math.hypot(x - POND2[0], z - POND2[1]) < 3.4 ? 'pond' : rd(x, z) < 1.4 ? 'river' : 'sea'; return kind }
   function fishSpot(pl) { // water in front of the player, within reach
     const fx = Math.sin(pl.ry), fz = Math.cos(pl.ry);
     for (const d of [1.2, 1.8, 2.4]) { const x = pl.x + fx * d, z = pl.z + fz * d; const k = waterAt(x, z); if (k) { const onPier = onWalk(pl.x, pl.z) != null && Math.abs(pl.z - PIER[1]) < 6 && pl.x > PIER[0] - 1; return { x, z, kind: onPier ? 'pier' : k } } }
@@ -464,6 +468,7 @@ export async function startIsland(o) {
   const fishIcon = col => { const c = '#' + col.toString(16).padStart(6, '0'); return `<svg viewBox="0 0 64 40" width="64"><ellipse cx="30" cy="20" rx="22" ry="13" fill="${c}" stroke="#2a1c38" stroke-width="3"/><path d="M50 20 L62 8 L62 32 Z" fill="${c}" stroke="#2a1c38" stroke-width="3"/><circle cx="18" cy="17" r="3.5" fill="#2a1c38"/></svg>` };
   function holdUp(pl, col, kind) { // isl-fix2 the catch is held up over the head, Animal Crossing style
     if (pl.held) sc.remove(pl.held.g); const g = new T.Group(), m = new T.MeshStandardMaterial({ color: col, roughness: .45 });
+    if (kind === 'gem') { const gm = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .4, roughness: .15 }); for (let i = 0; i < 5; i++) { const h = .26 + (i % 2) * .12; const c = new T.Mesh(new T.CylinderGeometry(0, .07, h, 6), gm); c.position.set((i - 2) * .06, h / 2 - .1, 0); c.rotation.z = (i - 2) * .25; g.add(c) } inkify(g, .008); sc.add(g); pl.held = { g, t: 0 }; return } // isl-s2
     if (kind === 'fossil') { const st0 = new T.Mesh(new T.DodecahedronGeometry(.24, 1), new T.MeshStandardMaterial({ color: 0xcdbb9a, roughness: .9 })); st0.scale.set(1.2, .9, .6); g.add(st0); const sp = new T.Mesh(new T.TorusGeometry(.11, .035, 8, 18, 5.5), m); sp.position.z = .14; g.add(sp); inkify(g, .008); sc.add(g); pl.held = { g, t: 0 }; return }
     const body = new T.Mesh(new T.SphereGeometry(.2, 18, 12), m); body.scale.set(1.5, .8, .45); g.add(body);
     const tail = new T.Mesh(new T.ConeGeometry(.15, .22, 4), m); tail.rotation.z = Math.PI / 2; tail.position.x = -.36; tail.scale.z = .3; g.add(tail);
@@ -481,7 +486,7 @@ export async function startIsland(o) {
     helpEl = el('ihelp', `<h3>Welcome to Lavi Island!</h3><div class="ihg"><div><b>🕹️</b>Walk with the stick</div><div><b class="ia">A</b>Do what the bubble says: fish, shake trees, dig, sit, pet Lavi</div><div><b class="ib">B</b>Wave, or stop what you are doing</div><div><b>📒</b>Your phone has the basket, book, tasks and mail</div><div><b>🪙</b>Sell at the Lavi Shop for island tokens. Buy furniture and a bigger house</div><div><b>💜</b>Teach Lavi a trick every day</div></div><p>Press <b class="ia">A</b> to play</p>`); helpT = performance.now() + 45000; helpEl.onclick = hideHelp }
   function hideHelp() { if (!helpEl) return; helpEl.remove(); helpEl = null; try { localStorage.setItem('isl-help1', '1') } catch (_) { } }
   setTimeout(() => showHelp(), 1500);
-  function catchCard(pl, it, line) { bigCatch(pl, it, line); card.innerHTML = `<div class="icpic">${itemIcon(it)}</div><div class="ictx"><small>${esc(pl.name)} ${it.t === 'fossil' ? 'dug up a' : 'caught'}</small><b>${esc(R.nameOf(it))}</b><span>${line || ''}</span></div>`; card.style.display = ''; card.classList.remove('go'); void card.offsetWidth; card.classList.add('go'); cardT = performance.now() + 2800 }
+  function catchCard(pl, it, line) { bigCatch(pl, it, line); card.innerHTML = `<div class="icpic">${itemIcon(it)}</div><div class="ictx"><small>${esc(pl.name)} ${it.t === 'fossil' ? 'dug up a' : it.t === 'gem' ? 'found a' : 'caught'}</small><b>${esc(R.nameOf(it))}</b><span>${line || ''}</span></div>`; card.style.display = ''; card.classList.remove('go'); void card.offsetWidth; card.classList.add('go'); cardT = performance.now() + 2800 }
   function bigCatch(pl, it, line) { if (!PL) return; PL.onCatch(pl, it); const fresh = /NEW!/.test(line || ''); const L = it.t === 'fish' ? R.FISH : it.t === 'bug' ? R.BUGS : R.FOSSILS; const D = R.byId(L, it.id); const pr = D ? (it.t === 'fish' ? D[6] : it.t === 'bug' ? D[4] : 999) : 0; const rare = it.t === 'fish' ? pr >= 30 : it.t === 'bug' ? pr >= 22 : true; // isl-pl big moments
     setTimeout(() => { const bk = (st().book || {})[it.t] || {}; const have = Object.keys(bk).length; const nm0 = { fish: 'fish', bug: 'bug', fossil: 'fossil' }[it.t];
       if (fresh && have >= L.length) PL.bigMoment(`Every ${nm0} found!`, `The ${nm0} page of the book is full. ${pl.name} found the last one: ${R.nameOf(it)}`, it.t === 'fish' ? '🐟' : it.t === 'bug' ? '🦋' : '🦴');
@@ -522,6 +527,7 @@ export async function startIsland(o) {
     if (pl.inside) { const cn = PL && PL.carryNear(pl); if (cn) return cn; if (inTree ? dd(300 + TROOM.x, TROOM.d / 2 - .2) < .9 : dd(300, RD / 2 - .2) < .9) return { k: 'exit', txt: inTree ? 'Go out' : 'Go outside' }; if (pl.pick) { const pk = pickTarget(pl); return pk ? { k: 'pickup', u: pk.u, txt: 'Pick up ' + pk.name } : { k: 'none', txt: '' } } const fs = IX && IX.nearest(pl); const ld = lavi.inside ? dd(lavi.x, lavi.z) : 9; const lf = ld < 1.2 && ((lavi.x - pl.x) * Math.sin(pl.ry) + (lavi.z - pl.z) * Math.cos(pl.ry)) / (ld || 1) > .6; if (fs && !(lf && ld < .9)) return fs; if (ld < 1.3) return { k: 'lavi', txt: 'Lavi' }; if (fs) return fs; return { k: 'decorate', txt: 'Decorate' } } // isl-ix furniture first unless Lavi is right in front of you
     if (pl.pick && !pl.deck) { const pk = pickTarget(pl); return pk ? { k: 'pickup', u: pk.u, txt: 'Pick up ' + pk.name } : { k: 'none', txt: 'Walk to a thing · B done' } }
     if (pl.deck) return XB.deckActs(pl); // isl-b1 up on the treehouse deck
+    { const ia = IS && IS.acts(pl); if (ia) return ia } // isl-s2 boat, cave, hot spring, juice bar
     if (dd(DOOR[0], DOOR[1]) < 1.1) return { k: 'enter', txt: 'Go inside' };
     if (dd(SHOP[0], SHOP[1] + 1.6) < 2.0) return { k: 'shop', txt: 'Lavi Shop' };
     if (Wd.MAILBOX && dd(Wd.MAILBOX[0], Wd.MAILBOX[1]) < 1.2) return { k: 'mail', txt: 'Mailbox' };
@@ -568,6 +574,7 @@ export async function startIsland(o) {
       case 'sit': sitDown(pl, n.s); break;
       case 'kite': flyKite(pl); break;
       case 'climbup': XB.climb(pl, true); break; case 'climbdown': XB.climb(pl, false); break; case 'treein': doorGo(true, true); break; case 'slide': XB.slide(pl); break; case 'view': XB.view(pl, n.v); break; // isl-b1
+      case 'isl': IS.act(pl, n); break; // isl-s2
       case 'proj': openPanel(pl, 'project', { p: n.p }); break; case 'mat': XB.pickMat(pl, n.o); break; case 'picnic': XB.picnic(pl, n); break; case 'ghflower': XB.ghFlower(pl); break;
     }
   }
@@ -810,10 +817,14 @@ export async function startIsland(o) {
       const u = g.userData; const cur = u.fade == null ? 1 : u.fade; if (Math.abs(want - cur) < .01 && (cur === 1 || u.faded)) continue;
       const nv = cur + (want - cur) * Math.min(1, dt * 8); u.fade = Math.abs(nv - 1) < .01 ? 1 : nv;
       if (!u.faded) { u.faded = 1; const own = /cottage|lavishop/.test(u.id); g.traverse(m => { if (m.isMesh) { if (!own) m.material = Array.isArray(m.material) ? m.material.map(x => x.clone()) : m.material.clone(); const m0 = Array.isArray(m.material) ? m.material[0] : m.material; m.userData.op0 = m0.opacity; m.userData.tr0 = m0.transparent } }) }
-      g.traverse(m => { if (m.isMesh) { const f = u.fade; for (const mt of Array.isArray(m.material) ? m.material : [m.material]) { mt.transparent = f < 1 || !!m.userData.tr0; mt.opacity = (m.userData.op0 == null ? 1 : m.userData.op0) * f; mt.depthWrite = !m.userData.tr0 } /* isl-rev3 keep depth while faded: one clean see-through shape, not a ghost of every puff inside */ const m0 = Array.isArray(m.material) ? m.material[0] : m.material; if (m0.side === T.BackSide) m.visible = f >= 1; else if (f <= .07 && m.visible) { m.visible = false; m.userData.ocH = 1 } else if (f > .07 && m.userData.ocH) { m.visible = true; m.userData.ocH = 0 } if (m.userData.trunk) m.visible = f > .6 } });
+      g.traverse(m => { if (m.isMesh) { const f = u.fade; for (const mt of Array.isArray(m.material) ? m.material : [m.material]) { mt.transparent = f < 1 || !!m.userData.tr0; mt.opacity = (m.userData.op0 == null ? 1 : m.userData.op0) * f; mt.depthWrite = !m.userData.tr0 } /* isl-rev3 keep depth while faded: one clean see-through shape, not a ghost of every puff inside */ const m0 = Array.isArray(m.material) ? m.material[0] : m.material; if (m0.side === T.BackSide) m.visible = f >= 1; else if (f <= .1 && m.visible) { m.visible = false; m.userData.ocH = 1 } else if (f > .1 && m.userData.ocH) { m.visible = true; m.userData.ocH = 0 } if (m.userData.trunk) m.visible = f > .6; if (m.userData.cs0 == null) m.userData.cs0 = m.castShadow; m.castShadow = m.userData.cs0 && f > .6 } }); /* isl-q a faded tree drops its shadow too: no dark ghost ovals on the path */
     }
   }
   function fruitOcc() { const S = st(), d = day(); for (const tr of trees) { if (!tr.g || !tr.fruit.length) continue; const hid = (tr.g.userData.fade == null ? 1 : tr.g.userData.fade) < .5; for (const f of tr.fruit) { if (hid && f.visible) { f.visible = false; f.userData.ocF = 1 } else if (!hid && f.userData.ocF) { f.userData.ocF = 0; f.visible = !tr.shaken && S.trees[tr.i] !== d } } } } // isl-r5 fruit goes with its tree when the tree fades
+  const _cv = new T.Vector3(), _ct = new T.Vector3();
+  function caveClamp(c, t) { const S = Wd.SUN; _ct.set(t.x, t.y + .9, t.z - 1.3); /* look a bit past you, towards the crystals */ // isl-q keep the cave camera inside the room and under the ceiling, and hide stalactites in front of it
+    for (let i = 0; i < 24; i++) { const p = c.position; const e = S.caveIn(p.x, p.z), top = S.caveCeil(p.x, p.z); if (e < .8 && p.y < top - 1.1) break; _cv.subVectors(_ct, p).multiplyScalar(.1); p.add(_cv); if (p.y > top - 1.1 && e < .8) p.y = Math.max(_ct.y + .6, top - 1.1) }
+    c.lookAt(_ct); for (const s of S.stal) { const d = _cv.copy(s.position).add(S.caveG.position).sub(c.position); const along = d.dot(_ct.clone().sub(c.position).normalize()); s.visible = !(along < 3 && Math.hypot(d.x, d.z) < 2.6) } }
   let camOv = null; // test hook: a fixed camera for map pictures
   function camTick(dt) {
     const cov = camOv || (XB && XB.camView()); if (cov) { if (camOv || cov.tele) cam.position.set(...cov.p); else cam.position.lerp(new T.Vector3(...cov.p), Math.min(1, dt * 2.5)); cam.lookAt(...cov.t); sun.position.set(cov.t[0] - 9, 18, cov.t[2] + 10); sun.target.position.set(cov.t[0], 0, cov.t[2]); return } // isl-b1 the view from the lighthouse / telescope
@@ -836,9 +847,10 @@ export async function startIsland(o) {
     const zp = pls.find(p => p.zoomT > nowT && !p.inside);
     let want = inside ? (TV ? 12.5 : 9.6) + (room.r2 ? Math.max(0, spread - 2.5) * .7 : 0) : Math.max(TV ? 11.5 : 6.4, (TV ? 9.8 : 5.4) + spread * 1.2); if (zp) { want = TV ? 9 : 5.8; /* isl-h1 phone camera closer */ cx = zp.x; cz = zp.z } const lf = (lavi.camG > 0 || lavi.trick) && laviM && !lavi.hidden ? lavi : null; if (lf) { want = TV ? 5.6 : 4.4; const lp = P.get(lavi.camP); cx = lp ? lf.x * .65 + lp.x * .35 : lf.x; cz = lp ? lf.z * .65 + lp.z * .35 : lf.z } // isl-fix3 close-up on Lavi's tricks
     { const cf = XB && XB.camFocus(); if (cf) { cx = (cx + cf[0]) / 2; cz = (cz + cf[1]) / 2 } } if (inTree) want = TV ? 10 : 8; // isl-b1
+    const inCave = !inside && camT.x > 450 && Wd.SUN && Wd.SUN.caveCeil; if (inCave && !lf) want = TV ? 7.6 + spread * .5 : 5.4; // isl-q the cave camera fits under the dome
     camD += (want - camD) * kd; const ty = inside ? 0 : (zp ? zp.y : pls.reduce((a, p) => a + p.y, 0) / pls.length);
     camT.x += ((lf ? cx : inside && inTree ? 300 + TROOM.x : inside ? 300 + (room.r2 ? Math.max(0, Math.min(OX, cx - 300)) : 0) : cx) - camT.x) * k; camT.z += ((lf ? cz : inside ? -.2 : cz) - camT.z) * k; camT.y += (ty - camT.y) * k;
-    aim(cam, camT, camD, inside ? .78 : .56, inside); VT[0].copy(camT);
+    aim(cam, camT, camD, inside ? .78 : inCave ? .5 : .56, inside); if (inCave) caveClamp(cam, camT); VT[0].copy(camT);
     sun.position.set(camT.x - 9, camT.y + 18, camT.z + 10); sun.target.position.set(camT.x, camT.y, camT.z);
   }
 
@@ -849,10 +861,12 @@ export async function startIsland(o) {
   IX = initIX({ T, IN, room, P, R, say, sfx, anim, el, fx, hint, lavi, sc, inkify, boneOf, reach, aimBone, useTool, inHouse: (x, z) => inHouse(x - 300, z), night: () => nightNow, hearts: () => hearts(), decoU: () => deco && deco.u,
     callLavi: (u, it) => { lavi.fur = { u, it, t: 0, dur: it === 'catbed' ? 30 : 14 }; laviSay(it === 'catbed' ? '😴' : '😺', 1500) } }); // isl-ix
   if (XB && !XB.reserve) { XB.reserve = () => { } }
-  PL = initPlay({ T, sc, R, P, st, send, say, sfx, anim, hint, openPanel, closePanel, unpanel: id => o.unpanel && o.unpanel(id), lavi, el, fx, inkify, TV, Wd, hAt, groundY, day, trees, cvt, rend, boneOf, reach, IN, room,
+  PL = initPlay({ isle: () => IS, T, sc, R, P, st, send, say, sfx, anim, hint, openPanel, closePanel, unpanel: id => o.unpanel && o.unpanel(id), lavi, el, fx, inkify, TV, Wd, hAt, groundY, day, trees, cvt, rend, boneOf, reach, IN, room,
     picks: () => picks, digs: () => digs, bottle: () => bottle, inside: () => inside, deco: () => deco, roomX: () => room.r2 ? OX / 2 : 0, night: () => nightNow, clockH: () => clockOff / 3.6e6,
     camOv: v => { camOv = v || null }, addSolid: (x, z, r) => SOLID.push([x, z, r]), solids: () => SOLID, reserve: L => XB && XB.reserve(L), projSign: id => XB && XB.SIGN && XB.SIGN[id],
     toScreen: (x, y, z) => scr(new T.Vector3(x, y, z)), laviM: () => laviM, laviHop, laviSay }); // isl-pl
+  IS = initIsle({ T, sc, R, Wd, P, st, send, say, sfx, anim, hint, lavi, TV, hAt, WALK, SOLID, XB, inkify, groundY, day, sitDown, bagFull, addPick, holdUp, catchCard, zoomOn, hearts: () => hearts(), sparkle: (x, z) => sparkle(x, z),
+    fade: v => fade.classList.toggle('on', !!v), fog: (n, f) => { sc.fog.near = n; sc.fog.far = f }, camOv: v => { camOv = v || null }, laviM: () => laviM, camCut: (x, z) => { camT.set(x, groundY(x, z), z) } }); // isl-s2
   hud.classList.toggle('itv', !!TV);
 
   /* ---------- main loop ---------- */
@@ -860,7 +874,7 @@ export async function startIsland(o) {
   function sync(force) {
     const S = st(); const v = o.ver ? o.ver() : 0; if (!force && v === ver) return; ver = v; lastSt = S; const d = day();
     if (d !== lastDay) { lastDay = d; trees.forEach(t => t.shaken = 0); lavi.giftOut = 0 }
-    syncTrees(S, d); syncPlots(S, d); syncShells(S, d); syncDigs(S, d); syncBottle(S, d); syncStars(S, d); drawBoard(S); syncRoom(S); if (PL) PL.sync(S, d); const rt = XB ? XB.sync(S, d) : R.rating(S), mt = S.mats || { wood: 0, stone: 0 };
+    syncTrees(S, d); syncPlots(S, d); syncShells(S, d); syncDigs(S, d); syncBottle(S, d); syncStars(S, d); drawBoard(S); syncRoom(S); if (PL) PL.sync(S, d); if (IS) IS.sync(S, d); const rt = XB ? XB.sync(S, d) : R.rating(S), mt = S.mats || { wood: 0, stone: 0 };
     topR.innerHTML = `<span class="icoins"><span><span class="ico"></span><b>${R.coinsLeft(S).toLocaleString('en-US')}</b> tokens</span><span>🧺 ${S.bag.length}/${R.BAGMAX}</span><span class="istar" title="Island stars">${'★'.repeat(rt.n)}<em>${'★'.repeat(5 - rt.n)}</em></span><span>🪵 ${mt.wood} 🪨 ${mt.stone}</span></span>`;
   }
   function frame() {
@@ -883,7 +897,7 @@ export async function startIsland(o) {
     for (const tr of trees) if (tr.wob > 0 && tr.g) { tr.wob -= dt; tr.g.rotation.z = Math.sin(tr.wob * 30) * .04 * tr.wob }
     // the pier sunset: everyone sitting on the pier warms the sky
     const onPier = [...P.values()].filter(p => p.busy && p.busy.s && p.busy.s[3] === 'pier').length; sunsetBoost += ((onPier ? Math.min(1, .55 + onPier * .25) : 0) - sunsetBoost) * Math.min(1, dt * .8);
-    laviTick(dt, night); if (PL) PL.tick(dt, t); camTick(dt); ambTick(dt, night); Wd.tick && Wd.tick(dt, night); occTick(dt); nightTick(dt, night); shootTick(dt, night);
+    laviTick(dt, night); if (IS) IS.tick(dt, t, night); if (PL) PL.tick(dt, t); camTick(dt); ambTick(dt, night); Wd.tick && Wd.tick(dt, night); occTick(dt); nightTick(dt, night); shootTick(dt, night);
     if (deco) { const p = deco.pl; const gx = deco.x, gz = deco.z; deco.ring.position.set(gx, .02, gz); if ((deco.hT = (deco.hT || 0) - dt) < 0) { deco.hT = .15; deco.ring.material.color.set(decoHit(Math.round(gx * 4) / 4, Math.round(gz * 4) / 4) ? 0xff4040 : 0xe7478f) } if (deco.g) { if (deco.yT == null || (deco.yT -= dt) < 0) { deco.yT = .12; deco.y = decoY(Math.round(gx * 4) / 4, Math.round(gz * 4) / 4) } deco.g.position.set(gx, deco.y || 0, gz); deco.g.rotation.y = -deco.r * Math.PI / 4; deco.ring.position.y = (deco.y || 0) + .02 } }
     if (XB) XB.tick(dt, night, t); // isl-b1 placing ring, glows, swings, birds, the lighthouse beam
     G.tick(dt); for (const pl of P.values()) { toolPose(pl); if (IX) IX.poseTick(pl); if (XB && XB.poseTick) XB.poseTick(pl); if (PL) PL.poseTick(pl); if (pl.rch) { const r0 = pl.rch; r0.t += dt; reach(pl, 'R', r0.p, Math.min(1, r0.t / .15, Math.max(0, (r0.dur - r0.t) / .2))); if (r0.t > r0.dur) pl.rch = null } } if (IX) IX.tick(dt, t / 1000); nightNow = night; pickTick(t / 1000); leafTick(dt);
@@ -948,7 +962,7 @@ export async function startIsland(o) {
     teleport(id, x, z) { const pl = P.get(id); if (pl) { pl.x = x; pl.z = z } },
     help: () => showHelp(true),
     dispose() { dead = true; try { AMB.out && AMB.out.disconnect() } catch (_) { } cancelAnimationFrame(raf); window.removeEventListener('resize', resize); rend.dispose(); hud.innerHTML = '' },
-    debugInside: v => goInside(v), debug: { ix: () => IX, lavi: () => lavi, room: () => room, deco: () => deco, play: (id, c, f) => { const p = P.get(id); if (p) { p.anim = c; p.p.play(c, { from: f || .001 }); p.cheerT = 99; zoomOn(p, 60000) } }, camLavi: ms => { lavi.camT = performance.now() + ms }, card: (id, t, it) => { const p = P.get(id); if (p) { catchCard(p, { t, id: it }, '<em>NEW!</em> Biggest one yet'); cardT = performance.now() + 20000 } }, tool: (id, k) => { const p = P.get(id); if (p) { useTool(p, k, k === 'net' ? .9 : k === 'can' ? 1.3 : 1.1); anim(p, 'idle'); p.cheerT = 1.5; zoomOn(p, 2500) } }, near: id => { const p = P.get(id); const n = p && nearest(p); return n && { k: n.k, txt: n.txt, s: n.s } }, digs: () => digs.map(d => ({ i: d.i, id: d.id, x: d.g.position.x, z: d.g.position.z })), bottle: () => bottle && { x: bottle.x, z: bottle.z }, shoot: () => { shootT = 0 }, cols: (x, z, r) => [SOLID.filter(([cx, cz, cr]) => (x - cx) ** 2 + (z - cz) ** 2 < (cr + r) ** 2), BOX.filter(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r)], cam: (p, t) => { camOv = p ? { p, t } : null; sc.fog.near = p ? 300 : 34; sc.fog.far = p ? 500 : 80 }, trees: () => trees.filter(t => t.built === 'tree').map(t => ({ x: t.x, z: t.z })) }, // isl-fix2 test hooks (read-only views + start a shooting star)
+    debugInside: v => goInside(v), debug: { camPos: () => cam.position.toArray(), hit: (x, z, r) => hitWorld(x, z, r), xb: () => XB, isle: () => IS, ix: () => IX, lavi: () => lavi, room: () => room, deco: () => deco, play: (id, c, f) => { const p = P.get(id); if (p) { p.anim = c; p.p.play(c, { from: f || .001 }); p.cheerT = 99; zoomOn(p, 60000) } }, camLavi: ms => { lavi.camT = performance.now() + ms }, card: (id, t, it) => { const p = P.get(id); if (p) { catchCard(p, { t, id: it }, '<em>NEW!</em> Biggest one yet'); cardT = performance.now() + 20000 } }, tool: (id, k) => { const p = P.get(id); if (p) { useTool(p, k, k === 'net' ? .9 : k === 'can' ? 1.3 : 1.1); anim(p, 'idle'); p.cheerT = 1.5; zoomOn(p, 2500) } }, near: id => { const p = P.get(id); const n = p && nearest(p); return n && { k: n.k, txt: n.txt, s: n.s } }, digs: () => digs.map(d => ({ i: d.i, id: d.id, x: d.g.position.x, z: d.g.position.z })), bottle: () => bottle && { x: bottle.x, z: bottle.z }, shoot: () => { shootT = 0 }, cols: (x, z, r) => [SOLID.filter(([cx, cz, cr]) => (x - cx) ** 2 + (z - cz) ** 2 < (cr + r) ** 2), BOX.filter(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r)], cam: (p, t) => { camOv = p ? { p, t } : null; sc.fog.near = p ? 300 : 34; sc.fog.far = p ? 500 : 80 }, trees: () => trees.filter(t => t.built === 'tree').map(t => ({ x: t.x, z: t.z })) }, // isl-fix2 test hooks (read-only views + start a shooting star)
     shot() { rend.render(sc, cam); return cv.toDataURL('image/jpeg', .85) },
   };
 }
