@@ -15,7 +15,7 @@ export const ITEMS = {
   bowling: ['gb-snow', 'gb-candy', 'gb-galaxy', 'gb-beach', 'gb-disco', 'gb-gold'],
   golf: ['gg-star', 'gg-smile', 'gg-rainbow', 'gg-pop', 'gg-glow', 'gg-gold'],
   c4: ['gc-star', 'gc-heart', 'gc-snow', 'gc-smile', 'gc-swirl', 'gc-gold'],
-  kart: ['gk-car', 'gk-truck', 'gk-moto', 'gk-stripe', 'gk-flame', 'gk-check', 'gk-star', 'gk-candy', 'gk-gold'],
+  kart: ['gk-car', 'gk-truck', 'gk-moto', 'gk-buggy', 'gk-scooter', 'gk-hotdog', 'gk-stripe', 'gk-flame', 'gk-check', 'gk-star', 'gk-candy', 'gk-gold'],
 };
 export const FIXED = new Set(['gb-gold', 'gg-gold', 'gc-gold', 'gk-gold']);
 const GREY = [0xBC, 0xBC, 0xBB];
