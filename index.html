@@ -12779,6 +12779,15 @@ const GNS=(()=>{
     ['gk-car','game','Roadster',150,{g:'kart',d:'car'}],['gk-truck','game','Monster Truck',150,{g:'kart',d:'truck'}],['gk-moto','game','Motorcycle',150,{g:'kart',d:'moto'}],['gk-flame','game','Flames',100,{g:'kart',d:'flame'}],['gk-stripe','game','Racing Stripes',75,{g:'kart',d:'stripe'}],['gk-check','game','Checkers',75,{g:'kart',d:'check'}],['gk-star','game','Stars',75,{g:'kart',d:'star'}],['gk-gold','game','Gold Kart',0,{g:'kart',d:'gold'},{a:'roll5'}],
     ['gg-smile','game','Smiley',50,{g:'golf',d:'smile'}],['gg-star','game','Star Ball',50,{g:'golf',d:'star'}],['gg-rainbow','game','Rainbow',75,{g:'golf',d:'rainbow'}],['gg-glow','game','Glow Ball',75,{g:'golf',d:'glow'}],['gg-gold','game','Gold Ball',0,{g:'golf',d:'gold'},{a:'record'}],
     ['gc-star','game','Star Discs',50,{g:'c4',d:'star'}],['gc-heart','game','Heart Discs',50,{g:'c4',d:'heart'}],['gc-smile','game','Smiley Discs',50,{g:'c4',d:'smile'}],['gc-swirl','game','Swirl Discs',75,{g:'c4',d:'swirl'}],['gc-gold','game','Gold Discs',0,{g:'c4',d:'gold'},{a:'gnwin'}],
+    /* gigame-p1 set 5: game items in the TV games (games/gngi.js) + win moves on the podium */
+    ['gi-paw','game','Paw Print Bags',75,{g:'corn',d:'paw'}],['gi-check','game','Checker Bags',75,{g:'corn',d:'check'}],
+    ['gi-flame','game','Flame Flights',50,{g:'dart',d:'flame'}],['gi-star','game','Star Flights',50,{g:'dart',d:'star'}],
+    ['gi-crown','game','Crown Pawns',100,{g:'pawn',d:'crown'}],['gi-cat','game','Kitty Pawns',75,{g:'pawn',d:'cat'}],
+    ['gi-galaxy','game','Galaxy Dice',100,{g:'dice',d:'galaxy'}],
+    ['gi-neon','game','Neon Mallet',75,{g:'mallet',d:'neon'}],['gi-swirl','game','Swirl Mallet',75,{g:'mallet',d:'swirl'}],
+    ['gi-putt','game','Classic Putter',75,{g:'putt',d:'blade'}],
+    ['gm-dance','game','Victory Dance',100,{g:'win',d:'victory_dance'}],['gm-jump','game','Happy Jump',75,{g:'win',d:'happy_jump'}],['gm-spin','game','Spin',75,{g:'win',d:'spin'}],['gm-bow','game','Take a Bow',50,{g:'win',d:'bow'}],
+    ['gm-moon','game','Moonwalk',150,{g:'win',d:'moonwalk'}],['gm-flop','game','Funny Flop',100,{g:'win',d:'funny_flop'}],['gm-shrug','game','Shrug',50,{g:'win',d:'shrug'}],
     /* bonus content: new things to play, bought once for keeps */
     ['bp-xmas','bonus','Christmas Word Pack',250,{g:'ws',ic:'🎄🍪🎅',txt:'5 new Word Search themes: Santa’s Workshop, Christmas Cookies, Trim the Tree, Snow Day, Holiday Party'}],
     ['bp-cozy','bonus','Cozy Word Pack',250,{g:'ws',ic:'☕🧦📚',txt:'5 new Word Search themes: Pajama Party, Hot Cocoa, Baking Day, Bookstore, Rainy Day'}],
@@ -12798,7 +12807,7 @@ const GNS=(()=>{
     ["bp-tvnight", "bonus", "TV Night Word Pack", 250, {"g": "ws", "ic": "🛋️☕🍰", "txt": "5 new Word Search themes: Friends, Full House, Stranger Things, Gilmore Girls, Bake Off"}]
   ].map(a=>({id:a[0],kind:a[1],name:a[2],price:a[3],look:a[4],un:a[5]||null}));
   const BY={};IT.forEach(i=>BY[i.id]=i);
-  const GAMEN={bowl:'Bowling balls',kart:'Kart Dash rides and paint',golf:'Mini Golf balls',c4:'Connect 4 discs'};const KIND={wear:['Wear it in 3D','On your 3D character in every game. Tap a picture to pick its colour'],bonus:['Bonus content','New things to play. Buy once, keep forever'],game:['Game looks','Inside the games, in your color. Looks only, same game'],shoes:['Shoes','On your character, everywhere you play'],hat:['Hats','Shows in every game picture'],outfit:['Outfits','Your whole look on the big screens'],cel:['Win celebrations','Plays on the results screen when you win'],frame:['Avatar frames','Goes around your picture'],title:['Titles','Shows under your name']};
+  const GAMEN={bowl:'Bowling balls',kart:'Kart Dash rides and paint',golf:'Mini Golf balls',c4:'Connect 4 discs',putt:'Mini Golf putter',corn:'Cornhole bags',dart:'Dart flights',pawn:'Sorry! pawns',dice:'Lavi Party dice',mallet:'Air Hockey mallets',win:'Win moves (when you win on the TV)'}/* gigame-p1 */;const KIND={wear:['Wear it in 3D','On your 3D character in every game. Tap a picture to pick its colour'],bonus:['Bonus content','New things to play. Buy once, keep forever'],game:['Game looks','Inside the games, in your color. Looks only, same game'],shoes:['Shoes','On your character, everywhere you play'],hat:['Hats','Shows in every game picture'],outfit:['Outfits','Your whole look on the big screens'],cel:['Win celebrations','Plays on the results screen when you win'],frame:['Avatar frames','Goes around your picture'],title:['Titles','Shows under your name']};
   const SLOT={cel:'cel',frame:'frame',title:'title'};const slotOf=i=>i.kind==='game'?'g-'+i.look.g:i.kind==='wear'?'w-'+i.look.s:SLOT[i.kind];
   const isCh=i=>i.kind==='shoes'||i.kind==='hat'||i.kind==='outfit';
   const DEF={shs:0,hat:0,top:0};
@@ -12856,16 +12865,16 @@ const GNS=(()=>{
   const GI3PAL=['#FF6FB5','#FF5A4E','#FF9F1C','#FFD23F','#7CE06A','#2DBE7E','#2EC4B6','#3DA9FC','#3A4BC8','#9B6BFF','#2B2733','#F4F1F8'];
   const GI3FIN=[['glossy','Glossy'],['matte','Matte'],['metallic','Metallic'],['glitter','Glitter'],['glow','Glow']];
   const GI3FX=new Set(['gb-gold','gg-gold','gc-gold','gk-gold']);
-  window.GNI3=()=>window.__gni3||(window.__gni3=import('./items3d/gnitems3d.js').then(async m=>{await m.init({r3:new URL('./items3d/r3/',location.href).href});return m}));
-  function gi3Pick(id){const k=(load().gcol||{})[id]||{};return {c:k.c||PCOL[meId()]||'#FF4F8B',f:k.f||(GI3FX.has(id)?'metallic':'glossy')}}
+  window.GNI3=()=>window.__gni3||(window.__gni3=import('./items3d/gnitems3d.js').then(async m=>{await m.init({r3:new URL('./items3d/r3/',location.href).href});return m}));{const g0=window.GNI3;window.GNI3=()=>g0().catch(e=>{console.warn('items3d',e);return {}}).then(m=>window.GNGI?GNGI.wrapI3(m):m)}/* gigame-p1 */
+  function gi3Pick(id){const k=(load().gcol||{})[id]||{};return {c:k.c||PCOL[meId()]||'#FF4F8B',f:k.f||(GI3FX.has(id)?'metallic':'glossy'),h:k.h||'#202228'}}try{window.GNGI&&(GNGI.col2Of=id=>gi3Pick(id).h)}catch(_){}/* gigame-p1 */
   function gi3Wrap(i,h){return `<span class="gnw-gi3" data-gni3="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} in 3D and pick its colour">${h}<i class="gni3-b" aria-hidden="true">🎨</i></span>`}
   let gi3dt=null,gi3v=null;
   function gi3Sheet(){const i=BY[gi3dt];if(!i)return '';const s=load(),k=gi3Pick(i.id),own=has(i,s),fx=GI3FX.has(i.id);const me=PCOL[meId()]||'#FF4F8B';
     const pal=[me,...GI3PAL.filter(c=>c.toLowerCase()!==me.toLowerCase())];
     return `<div class="gni3-dt" role="dialog" aria-label="${esc2(i.name)}"><button class="gnw-x gni3-x" data-gni3x="1" aria-label="Close">✕</button>
       <canvas class="gni3-cv" role="img" aria-label="${esc2(i.name)}"></canvas>
-      ${fx?'':`<h4>Colour</h4><div class="gni3-sw">${pal.map((c,n)=>`<button class="gni3-c${c.toLowerCase()===k.c.toLowerCase()?' on':''}" data-gni3c="${c}" style="--c:${c}" aria-label="${n?'Colour '+c:'Your colour'}">${n?'':'<i>you</i>'}</button>`).join('')}</div>`}
-      <h4>Finish</h4><div class="gni3-fn">${GI3FIN.map(([f,n])=>`<button class="gni3-f${f===k.f?' on':''}" data-gni3f="${f}">${n}</button>`).join('')}</div>
+      ${fx?'':`<h4>${i.look&&i.look.g==='putt'?'Head colour':'Colour'}</h4><div class="gni3-sw">${pal.map((c,n)=>`<button class="gni3-c${c.toLowerCase()===k.c.toLowerCase()?' on':''}" data-gni3c="${c}" style="--c:${c}" aria-label="${n?'Colour '+c:'Your colour'}">${n?'':'<i>you</i>'}</button>`).join('')}</div>`}
+      ${window.GNGI&&GNGI.IDS[i.id]?(i.look.g==='putt'?`<h4>Grip colour</h4><div class="gni3-sw">${['#202228',...pal].map((c,n)=>`<button class="gni3-c${c.toLowerCase()===k.h.toLowerCase()?' on':''}" data-gni3h="${c}" style="--c:${c}" aria-label="Grip colour ${c}"></button>`).join('')}</div>`:''):`<h4>Finish</h4><div class="gni3-fn">${GI3FIN.map(([f,n])=>`<button class="gni3-f${f===k.f?' on':''}" data-gni3f="${f}">${n}</button>`).join('')}</div>`}
       <p class="gnw-sub">${own?'Colours and finishes are free. Your pick shows in the game.':'Try any colour. Once it’s yours, every colour and finish is free.'}</p>
       <div class="gni3-card">${card(i,s,[])}</div></div>`}
   function gi3After(){if(!ov)return;const sb=ov.querySelector('.gnw-sbody');
@@ -12875,15 +12884,18 @@ const GNS=(()=>{
     const els=[...ov.querySelectorAll('[data-gni3]')];if(!els.length)return;
     GNI3().then(async m=>{for(const el of els){if(!el.isConnected)continue;const id=el.dataset.gni3,k=gi3Pick(id);
       try{const u=await m.snapshot(id,{col:k.c,fin:k.f,size:144});const g=el.querySelector('.gnw-gp');if(g)g.innerHTML=`<img class="gni3-im" src="${u}" alt="">`}catch(e){console.warn('items3d',id,e)}}}).catch(e=>console.warn('items3d',e))}
-  function gi3Set(c,f){const s=load();s.gcol=s.gcol||{};const k=gi3Pick(gi3dt);s.gcol[gi3dt]={c:c||k.c,f:f||k.f};save(s);
+  function gi3Set(c,f){const s=load();s.gcol=s.gcol||{};const k=gi3Pick(gi3dt);s.gcol[gi3dt]=Object.assign({},s.gcol[gi3dt]||{},{c:c||k.c,f:f||k.f});save(s);
     if(gi3v)gi3v.set(s.gcol[gi3dt].c,s.gcol[gi3dt].f);const dt=ov&&ov.querySelector('.gni3-dt');if(!dt)return;
     dt.querySelectorAll('[data-gni3c]').forEach(b=>b.classList.toggle('on',b.dataset.gni3c===s.gcol[gi3dt].c));dt.querySelectorAll('[data-gni3f]').forEach(b=>b.classList.toggle('on',b.dataset.gni3f===s.gcol[gi3dt].f));
     const el=ov.querySelector(`.gnw-sbody [data-gni3="${gi3dt}"] .gnw-gp`);const id=gi3dt;if(el)GNI3().then(m=>m.snapshot(id,{col:s.gcol[id].c,fin:s.gcol[id].f,size:144})).then(u=>{el.innerHTML=`<img class="gni3-im" src="${u}" alt="">`}).catch(()=>{});try{gnSfx&&gnSfx('tap')}catch(_){}}
-  function prev(i){if(i.kind==='game'&&!prev.raw){prev.raw=1;try{return gi3Wrap(i,prev(i))}finally{prev.raw=0}}if(i.kind==='frame')return `<span class="gnw-fp" data-gnfr="${i.look}"><span class="chava">${(()=>{try{return CH.mini(meId(),'')}catch(_){return ''}})()}</span></span>`;
+  function gi3Grip(h){const s=load();s.gcol=s.gcol||{};const k=gi3Pick(gi3dt);s.gcol[gi3dt]=Object.assign({c:k.c,f:k.f},s.gcol[gi3dt]||{},{h});save(s);if(gi3v)gi3v.set(null,null,h);
+    const dt=ov&&ov.querySelector('.gni3-dt');if(dt)dt.querySelectorAll('[data-gni3h]').forEach(b=>b.classList.toggle('on',b.dataset.gni3h===h));
+    const el=ov&&ov.querySelector(`.gnw-sbody [data-gni3="${gi3dt}"] .gnw-gp`);const id=gi3dt;if(el)GNI3().then(m=>m.snapshot(id,{col:s.gcol[id].c,col2:h,size:144})).then(u=>{el.innerHTML=`<img class="gni3-im" src="${u}" alt="">`}).catch(()=>{});try{gnSfx&&gnSfx('tap')}catch(_){}}/* gigame-p1 */
+  function prev(i){if(i.kind==='game'&&i.look.g!=='win'&&!prev.raw){prev.raw=1;try{return gi3Wrap(i,prev(i))}finally{prev.raw=0}}if(i.kind==='frame')return `<span class="gnw-fp" data-gnfr="${i.look}"><span class="chava">${(()=>{try{return CH.mini(meId(),'')}catch(_){return ''}})()}</span></span>`;
     if(i.kind==='wear')return `<span class="gnw-wp" data-gnwo="${i.id}" role="button" tabindex="0" aria-label="See ${esc2(i.name)} and pick its colour"><span class="gnw-wpi" data-gnwp="${i.id}"><i class="gnw-wsp" aria-hidden="true"></i></span><i class="gni3-b" aria-hidden="true">🎨</i></span>`;
     if(i.kind==='cel')return `<span class="gnw-cp" data-gncel="${i.id}">${i.look}</span>`;
     if(i.kind==='bonus')return `<span class="gnw-bp" title="${esc2(i.look.txt)}">${i.look.ic}</span><small class="gnw-bt">${esc2(i.look.txt)}</small>`;
-    if(i.kind==='game'){try{if(i.look.g==='bowl'){const u=bowlBallSprite((PCOL[meId()]||'#FF4F8B')+'|'+i.look.d).toDataURL();return `<span class="gnw-gp"><img src="${u}" alt=""></span>`}
+    if(i.kind==='game'){try{if(i.look.g==='win')return `<span class="gnw-gp gnw-mv"><img src="items3d/moves/${i.look.d}.gif" alt="${esc2(i.name)}" loading="lazy" style="width:84px;height:84px;border-radius:14px"></span>`;if(window.GNGI&&GNGI.IDS[i.id])return '<span class="gnw-gp"></span>';/* gigame-p1 */if(i.look.g==='bowl'){const u=bowlBallSprite((PCOL[meId()]||'#FF4F8B')+'|'+i.look.d).toDataURL();return `<span class="gnw-gp"><img src="${u}" alt=""></span>`}
       const pc=PCOL[meId()]||'#FF4F8B';
       if(i.look.g==='golf'){const cv=document.createElement('canvas');cv.width=cv.height=120;const c=cv.getContext('2d');c.scale(120/(GOLF_BR*2.6),120/(GOLF_BR*2.6));golfBall(c,GOLF_BR*1.3,GOLF_BR*1.25,meId(),1,null,i.look.d);return `<span class="gnw-gp"><img src="${cv.toDataURL()}" alt=""></span>`}
       if(i.look.g==='kart'){let T=null;try{T=window.gnTint&&gnTint('kart0',pc)}catch(_){}if(!T){T=document.createElement('canvas');T.width=160;T.height=100;const q=T.getContext('2d');q.fillStyle='#1A1A20';q.beginPath();q.roundRect(4,58,34,40,8);q.roundRect(122,58,34,40,8);q.fill();q.fillStyle=pc;q.beginPath();q.moveTo(20,84);q.lineTo(14,40);q.quadraticCurveTo(80,18,146,40);q.lineTo(140,84);q.quadraticCurveTo(80,96,20,84);q.fill();q.beginPath();q.moveTo(50,40);q.quadraticCurveTo(44,6,66,2);q.lineTo(94,2);q.quadraticCurveTo(116,6,110,40);q.fill()}{const P=window.__gnKartPaint(T,i.look.d,'kart0');return `<span class="gnw-gp"><img src="${P.toDataURL()}" alt="" style="width:72px;height:auto"></span>`}}
@@ -12938,7 +12950,7 @@ const GNS=(()=>{
   function rain(id){const i=BY[id];if(!i)return;let rm=false;try{rm=GN_RM}catch(_){}if(rm)return;const em=[...i.look.matchAll(/\p{Extended_Pictographic}️?/gu)].map(m=>m[0]);const box=document.createElement('div');box.className='gnw-rain';box.setAttribute('aria-hidden','true');
     for(let n=0;n<34;n++){const e=document.createElement('i');e.textContent=em[n%em.length];e.style.left=(Math.random()*100)+'%';e.style.animationDelay=(Math.random()*1.4)+'s';e.style.animationDuration=(2.2+Math.random()*1.6)+'s';e.style.fontSize=(20+Math.random()*18)+'px';box.appendChild(e)}
     document.body.appendChild(box);setTimeout(()=>box.remove(),5600)}
-  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-gnshop],[data-gnshx],[data-gnbuy],[data-gnsw],[data-gncel],[data-gni3],[data-gni3x],[data-gni3c],[data-gni3f],[data-gnwo],[data-gnwx],[data-gnwc],[data-gnwy],.gni3-dt,.gnw-ov');if(!t)return;
+  document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-gnshop],[data-gnshx],[data-gnbuy],[data-gnsw],[data-gncel],[data-gni3],[data-gni3x],[data-gni3c],[data-gni3f],[data-gni3h],[data-gnwo],[data-gnwx],[data-gnwc],[data-gnwy],.gni3-dt,.gnw-ov');if(!t)return;
     if(t.matches('[data-gnshop]')){ev.preventDefault();ev.stopPropagation();open();return}
     if(!ov||!ov.contains(t))return;ev.stopPropagation();
     if(t.matches('[data-gni3]')){gi3dt=t.dataset.gni3;ask='';draw();try{gnSfx&&gnSfx('tap')}catch(_){}return}
@@ -12949,6 +12961,7 @@ const GNS=(()=>{
     if(t.matches('[data-gnwy]')){wyaw=+t.dataset.gnwy;draw();return}
     if(t.matches('[data-gni3c]')){gi3Set(t.dataset.gni3c,null);return}
     if(t.matches('[data-gni3f]')){gi3Set(null,t.dataset.gni3f);return}
+    if(t.matches('[data-gni3h]')){gi3Grip(t.dataset.gni3h);return}/* gigame-p1 */
     if(t.matches('.gni3-dt'))return;
     if(t.matches('[data-gnshx]')||t===ov&&ev.target===ov){close();return}
     if(t.matches('[data-gncel]')){rain(t.dataset.gncel);return}
@@ -26600,7 +26613,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='181';
+const GN_VER='182';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -32881,4 +32894,180 @@ html.dark #chx.m3.m3mvon .m3hint{background:rgba(36,37,44,.88);color:#fff}`;
   (document.head || document.documentElement).appendChild(st);
   load();
 })();
-</script></body></html>
+</script><script>/* gigame-p1 */
+/* gngi-p1 gngi-p2: shop game items (set 5, Dec 13). Styles drawn in each game's own look, always in the player's colour so you can
+   still tell whose bag / dart / pawn / mallet it is. window.GNGI.style(seatChar, game) -> style id or ''.
+   Games: corn (bags: paw, check), dart (flights: flame, star), pawn (Sorry! pawns: crown, cat), dice (Lavi Party: galaxy),
+   mallet (Air Hockey: neon, swirl). Karts live in the kart sprite sets (buggy, scooter, hotdog). */
+(function () {
+  const G = window.GNGI = {};
+  G.STYLES = { corn: ['paw', 'check'], dart: ['flame', 'star'], pawn: ['crown', 'cat'], dice: ['galaxy'], mallet: ['neon', 'swirl'], kart: ['buggy', 'scooter', 'hotdog'] };
+  G.COLS = ['#E4507E', '#FF5A4E', '#FF9F1C', '#FFD23F', '#7CE06A', '#2DBE7E', '#2EC4B6', '#3DA9FC', '#3A4BC8', '#9B6BFF', '#2B2733', '#F4F1F8'];
+  /* colour of a game item: the colour picked in the shop (char look .gic[game]) or, by default, the player's own colour */
+  G.colorOf0 = (ch, game, own) => { try { const c = (ch && (ch.c3 || ch).gic || {})[game]; return /^#[0-9A-Fa-f]{6}$/.test(c || '') ? c : own } catch (_) { return own } };
+  G.style0 = (ch, game) => { try { const g = ch && (ch.c3 || ch).gi; const v = g && g[game]; return v && G.STYLES[game] && G.STYLES[game].includes(v) ? v : '' } catch (_) { return '' } };
+  const shade = (hex, k) => { const n = parseInt(String(hex).replace('#', ''), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return `rgb(${f(r)},${f(g)},${f(b)})` };
+  G.shade = shade;
+  const starP = (c, x, y, r, k) => { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * (k || .45) : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) } c.closePath() };
+  const paw = (c, x, y, s, rot) => { c.save(); c.translate(x, y); c.rotate(rot || 0); c.beginPath(); c.ellipse(0, s * .25, s * .5, s * .42, 0, 0, 7); c.fill(); for (const [dx, dy, r] of [[-.52, -.32, .2], [-.2, -.62, .22], [.2, -.62, .22], [.52, -.32, .2]]) { c.beginPath(); c.ellipse(dx * s, dy * s, r * s, r * s * 1.2, dx * .4, 0, 7); c.fill() } c.restore() };
+
+  /* ---------------- Cornhole bag cloth (256x256 canvas) */
+  G.bagPaint = function (c, w, h, col, style) {
+    c.fillStyle = col; c.fillRect(0, 0, w, h);
+    if (style === 'check') { const n = 8, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) { c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(i * s, j * s, s, s) } }
+    for (let i = 0; i < w; i += 4) { c.fillStyle = i % 8 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; c.fillRect(i, 0, 2, h); c.fillRect(0, i, w, 2) }   // canvas weave
+    if (style === 'paw') { c.fillStyle = 'rgba(255,255,255,.9)'; paw(c, w * .5, h * .52, 46, 0); c.fillStyle = 'rgba(255,255,255,.55)'; for (const [x, y, r] of [[.2, .2, -.5], [.8, .22, .5], [.22, .8, .4], [.8, .8, -.4]]) paw(c, w * x, h * y, 20, r) }
+    c.strokeStyle = style === 'check' ? shade(col, -.35) : 'rgba(255,255,255,.75)'; c.lineWidth = style === 'check' ? 10 : 5; c.setLineDash(style === 'check' ? [] : [12, 9]); c.strokeRect(14, 14, w - 28, h - 28); c.setLineDash([]);
+    if (style === 'check') { c.fillStyle = col; c.beginPath(); c.arc(w / 2, h / 2, 44, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 6; c.stroke(); c.fillStyle = '#fff'; starP(c, w / 2, h / 2, 28); c.fill() }
+  };
+
+  /* bag materials: printed top + bottom, plain stitched sides in the bag colour (box groups: +x,-x,+y,-y,+z,-z) */
+  G.bagMats = function (T, col, style, canvasTex) {
+    const top = new T.MeshStandardMaterial({ map: canvasTex(T, 256, 256, (c, w, h) => G.bagPaint(c, w, h, col, style)), roughness: .95 });
+    const side = new T.MeshStandardMaterial({ map: canvasTex(T, 256, 32, (c, w, h) => { c.fillStyle = col; c.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 4) { c.fillStyle = i % 8 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.08)'; c.fillRect(i, 0, 2, h) } c.fillStyle = shade(col, -.3); c.fillRect(0, h * .42, w, h * .16); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(0, h * .5); c.lineTo(w, h * .5); c.stroke() }), roughness: .95 });
+    return [side, side, top, top, side, side];
+  };
+
+  /* ---------------- Dart flights: replace the 4 flat flights of a dart group */
+  G.dartFlights = function (T, g, col, style) {
+    if (!style) return;
+    for (const ch of [...g.children]) if (ch.isGroup && ch.children[0] && ch.children[0].geometry && ch.children[0].geometry.type === 'PlaneGeometry') g.remove(ch);
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const c = cv.getContext('2d');
+    let sh;
+    if (style === 'flame') { const gr = c.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, '#FFE14A'); gr.addColorStop(.45, '#FF8A1F'); gr.addColorStop(1, col); c.fillStyle = gr; c.fillRect(0, 0, 128, 128);
+      sh = new T.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(.012, .004, .02, .01, .03, .022); sh.bezierCurveTo(.026, .018, .022, .017, .021, .02); sh.bezierCurveTo(.024, .026, .028, .03, .036, .036); sh.bezierCurveTo(.02, .032, .01, .026, .006, .02); sh.lineTo(0, .02); sh.lineTo(0, 0) }
+    else { c.fillStyle = col; c.fillRect(0, 0, 128, 128); c.fillStyle = '#fff'; starP(c, 64, 64, 30); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 10; c.strokeRect(5, 5, 118, 118);
+      sh = new T.Shape(); sh.moveTo(0, 0); sh.lineTo(.012, 0); sh.quadraticCurveTo(.03, .008, .034, .022); sh.lineTo(0, .024); sh.lineTo(0, 0) }
+    const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace;
+    const geo = new T.ShapeGeometry(sh, 12); geo.scale(1.25, 1.25, 1); const p = geo.attributes.position, uv = geo.attributes.uv, bb = (geo.computeBoundingBox(), geo.boundingBox);
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x || 1), (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y || 1));
+    const m = new T.MeshStandardMaterial({ map: tx, roughness: .45, side: T.DoubleSide, emissive: '#ffffff', emissiveMap: tx, emissiveIntensity: .35 });
+    for (let i = 0; i < 4; i++) { const f = new T.Mesh(geo, m); f.rotation.set(0, -Math.PI / 2, 0); f.position.set(0, 0, .082); const w = new T.Group(); w.rotation.z = i * Math.PI / 2 + Math.PI / 4; w.add(f); g.add(w) }
+    g.userData.m2 = m;
+  };
+
+  /* ---------------- Sorry! pawns (pawn units: body lathe x1.45, head centre y = 1.566, r = .39; number disc on top at y 1.966).
+     Each style is a whole sculpted piece in the toon + outline look of the board, not stuck-on bits. */
+  G.pawnDeco = function (T, g, col, style, toon, outl) {
+    if (!style) return; const HY = 1.45 * 1.08, HR = .27 * 1.45, ink = '#2a1a33';
+    const head = g.children.find(o => o.isMesh && o.geometry && o.geometry.type === 'SphereGeometry' && Math.abs(o.position.y - HY) < .01);
+    const nd = g.children.find(o => o.isMesh && o.geometry && o.geometry.type === 'CircleGeometry');
+    if (style === 'crown') {   // a royal pawn: a solid gold crown sits snugly on the head, velvet cap in your colour, number on the cap
+      const gold = toon('#FFC93C'), cr = new T.Group();
+      const prof = [[HR * .74, 0], [HR * .9, .02], [HR * .93, .2], [HR * .82, .22], [HR * .7, .04]].map(([x, y]) => new T.Vector2(x, y));
+      const band = new T.Mesh(new T.LatheGeometry(prof, 40), gold); outl(band, 1.05); cr.add(band);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2;
+        const sh = new T.Shape(); sh.moveTo(-.11, 0); sh.quadraticCurveTo(-.05, .1, 0, .2); sh.quadraticCurveTo(.05, .1, .11, 0); sh.lineTo(-.11, 0);
+        const pt = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .045, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 2 }), gold);
+        pt.position.set(Math.cos(a) * HR * .86, .2, Math.sin(a) * HR * .86); pt.rotation.y = -a + Math.PI / 2; pt.geometry.translate(0, 0, -.022); outl(pt, 1.08); cr.add(pt);
+        const ball = new T.Mesh(new T.SphereGeometry(.04, 12, 10), gold); ball.position.set(Math.cos(a) * HR * .86, .42, Math.sin(a) * HR * .86); outl(ball, 1.15); cr.add(ball);
+        const gem = new T.Mesh(new T.SphereGeometry(.045, 12, 10), toon(['#FF5FA2', '#4FC3FF', '#7CE06A'][i % 3])); gem.scale.set(1, 1, .6); gem.position.set(Math.cos(a + Math.PI / 6) * HR * .935, .11, Math.sin(a + Math.PI / 6) * HR * .935); gem.lookAt(gem.position.clone().multiplyScalar(2).setY(.11)); cr.add(gem) }
+      const cap = new T.Mesh(new T.SphereGeometry(HR * .78, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), toon(shade(col, -.15))); cap.scale.y = .55; cap.position.y = .16; cr.add(cap);
+      cr.position.y = HY + HR * .45; g.add(cr);
+      if (nd) nd.position.y = HY + HR * .45 + .16 + HR * .78 * .55 + .012;
+    }
+    if (style === 'cat') {     // a kitty pawn: round cat head with ears, face, and a tail curled around the base
+      const m = toon(col), pink = toon('#FF9CC2'), dark = toon(ink);
+      if (head) head.scale.set(1.45 * 1.08, 1.45 * .96, 1.45);
+      for (const sx of [-1, 1]) {
+        const eg = new T.ConeGeometry(.18, .34, 16); eg.scale(1, 1, .55);
+        const e = new T.Mesh(eg, m); e.position.set(sx * HR * .62, HY + HR * .78, -.02); e.rotation.z = -sx * .38; outl(e, 1.1); g.add(e);
+        const ei = new T.Mesh(eg, pink); ei.scale.setScalar(.62); ei.position.set(sx * HR * .6, HY + HR * .74, .045); ei.rotation.z = -sx * .38; g.add(ei);
+        const eye = new T.Mesh(new T.SphereGeometry(.07, 14, 12), dark); eye.scale.set(.8, 1.15, .45); eye.position.set(sx * .15, HY + .04, HR * .93); g.add(eye);
+        const sh = new T.Mesh(new T.SphereGeometry(.024, 8, 8), new T.MeshBasicMaterial({ color: '#ffffff' })); sh.position.set(sx * .15 - .02, HY + .08, HR * .97 + .012); g.add(sh);
+        const ck = new T.Mesh(new T.SphereGeometry(.06, 12, 10), toon('#FF9CC2', { transparent: true, opacity: .7 })); ck.scale.set(1, .6, .3); ck.position.set(sx * .25, HY - .07, HR * .86); g.add(ck) }
+      const nose = new T.Mesh(new T.SphereGeometry(.04, 12, 10), pink); nose.scale.set(1.2, .8, .7); nose.position.set(0, HY - .04, HR * 1.0); g.add(nose);
+      const mo = new T.Mesh(new T.TorusGeometry(.035, .009, 6, 16, Math.PI), dark); mo.rotation.z = Math.PI; for (const sx of [-1, 1]) { const q = mo.clone(); q.position.set(sx * .035, HY - .08, HR * .985); g.add(q) }
+      const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = -Math.PI * .15 + t * Math.PI * 1.25; pts.push(new T.Vector3(Math.cos(a) * .66, .08 + t * t * .55, Math.sin(a) * .66)) }
+      const tail = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .07, 12), m); outl(tail, 1.08); g.add(tail);
+      const tip = new T.Mesh(new T.SphereGeometry(.075, 14, 12), toon('#ffffff')); tip.position.copy(pts[16]); outl(tip, 1.1); g.add(tip);
+      if (nd) nd.position.y = HY + HR * .96 + .012;
+    }
+  };
+
+  /* ---------------- Lavi Party dice face (256x256 canvas) */
+  G.diceFace = function (c, v, style, col) {
+    if (style === 'galaxy') { col = col || '#5B3FD9';
+      const gr = c.createRadialGradient(90, 80, 10, 128, 128, 190); gr.addColorStop(0, shade(col, .05)); gr.addColorStop(.55, shade(col, -.55)); gr.addColorStop(1, shade(col, -.82)); c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+      for (const [x, y, r, cc] of [[60, 190, 70, 'rgba(255,95,162,.35)'], [200, 60, 60, 'rgba(79,195,255,.3)']]) { const n = c.createRadialGradient(x, y, 2, x, y, r); n.addColorStop(0, cc); n.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = n; c.fillRect(0, 0, 256, 256) }
+      let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647; c.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { c.globalAlpha = .4 + rnd() * .6; c.beginPath(); c.arc(rnd() * 256, rnd() * 256, rnd() * 2.2 + .4, 0, 7); c.fill() } c.globalAlpha = 1;
+      c.fillStyle = '#FFE680'; starP(c, 38, 40, 14); c.fill(); starP(c, 220, 214, 10); c.fill();
+      c.font = '170px Lilita, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 18; c.strokeStyle = '#120B33'; c.strokeText(v, 128, 140); c.fillStyle = '#ffffff'; c.fillText(v, 128, 140); return true }
+    return false;
+  };
+
+  /* ---------------- Air Hockey mallet (top-down 2D table units; the player's face sits on top as HTML) */
+  G.mallet = function (c, x, y, R, col, style) {
+    if (!style) return false;
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + .8, y + 1.4, R, R * .9, 0, 0, 7); c.fill();
+    if (style === 'neon') {
+      c.save(); c.shadowColor = col; c.shadowBlur = R * 1.4; c.fillStyle = '#141826'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.restore();
+      c.lineWidth = R * .2; c.strokeStyle = col; c.beginPath(); c.arc(x, y, R * .86, 0, 7); c.stroke();
+      c.lineWidth = R * .07; c.strokeStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(x, y, R * .86, 0, 7); c.stroke();
+      c.lineWidth = R * .06; c.strokeStyle = col; c.globalAlpha = .7; c.beginPath(); c.arc(x, y, R * .58, 0, 7); c.stroke(); c.globalAlpha = 1; return true }
+    if (style === 'swirl') {
+      const g = c.createRadialGradient(x - R * .3, y - R * .35, R * .1, x, y, R); g.addColorStop(0, shade(col, .35)); g.addColorStop(1, shade(col, -.2)); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+      c.save(); c.beginPath(); c.arc(x, y, R * .97, 0, 7); c.clip(); c.fillStyle = 'rgba(255,255,255,.92)';
+      for (let k = 0; k < 6; k++) { const a0 = k * Math.PI / 3; c.beginPath(); for (let i = 0; i <= 20; i++) { const t = i / 20, a = a0 + t * 1.6, r = R * t; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } for (let i = 20; i >= 0; i--) { const t = i / 20, a = a0 + .45 + t * 1.6, r = R * t; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.closePath(); c.fill() }
+      c.restore(); c.lineWidth = R * .08; c.strokeStyle = shade(col, -.35); c.beginPath(); c.arc(x, y, R * .97, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x - R * .35, y - R * .42, R * .3, R * .16, -.6, 0, 7); c.fill(); return true }
+    return false;
+  };
+  /* gngi-p2 (Dec 13): items bought in the shop. The pick lives in the saved character's shop record, the same one the 3D
+     clothes use: shop.wear['g-'+game] = item id, shop.gcol[id] = {c: colour, h: grip colour (putter)}. */
+  G.IDS = { 'gi-paw': ['corn', 'paw'], 'gi-check': ['corn', 'check'], 'gi-flame': ['dart', 'flame'], 'gi-star': ['dart', 'star'], 'gi-crown': ['pawn', 'crown'], 'gi-cat': ['pawn', 'cat'],
+    'gi-galaxy': ['dice', 'galaxy'], 'gi-neon': ['mallet', 'neon'], 'gi-swirl': ['mallet', 'swirl'], 'gi-putt': ['putt', 'blade'] };
+  G.MOVES = { 'gm-dance': 'victory_dance', 'gm-jump': 'happy_jump', 'gm-spin': 'spin', 'gm-bow': 'bow', 'gm-moon': 'moonwalk', 'gm-flop': 'funny_flop', 'gm-shrug': 'shrug' };
+  const hexOk = c => /^#[0-9A-Fa-f]{6}$/.test(c || '');
+  G.pick = (ch, game) => { try { const c = ch && (ch.c3 && ch.c3.shop ? ch.c3 : ch), s = (c && c.shop) || {}, id = (s.wear || {})['g-' + game], m = G.IDS[id]; if (!m || m[0] !== game) return null;
+    const k = (s.gcol || {})[id] || {}; return { id, st: m[1], c: hexOk(k.c) ? k.c : '', h: hexOk(k.h) ? k.h : '' } } catch (_) { return null } };
+  G.style = (ch, game) => { const p = G.pick(ch, game); return p ? p.st : G.style0(ch, game) };
+  G.colorOf = (ch, game, own) => { const p = G.pick(ch, game); return p ? (p.c || own) : G.colorOf0(ch, game, own) };
+  G.move = ch => { try { const c = ch && (ch.c3 && ch.c3.shop ? ch.c3 : ch), id = (((c && c.shop) || {}).wear || {})['g-win']; return G.MOVES[id] || '' } catch (_) { return '' } };
+
+  /* one player's item in a TV game: style + colour. The picked colour is used unless another player in the game already
+     shows that colour (then the player's own colour stays, so everyone can still tell whose is whose); keep = always own */
+  G.forSeat = (S, s, game, own, colOf, keep) => { try { const ch = window.CH && CH.get && CH.get(s), p = ch && G.pick(ch, game); if (!p) return { st: '', col: own, c2: '' };
+    let col = p.c || own; const P = (S && S.pub && (S.pub.P || S.pub.order)) || [];
+    if (keep || (Array.isArray(P) && colOf && P.some(o => o !== s && String(colOf(S, o) || '').toLowerCase() === col.toLowerCase()))) col = own;
+    return { st: p.st, col, c2: p.h || '' } } catch (_) { return { st: '', col: own, c2: '' } } };
+
+  /* shop pictures: 2D items drawn live, 3D items recoloured from two renders (W: colour parts grey, K: black), like items3d */
+  G.BASE = './items3d/r3/'; const IMG = new Map();
+  const img = n => { if (!IMG.has(n)) IMG.set(n, new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => { IMG.delete(n); no(new Error('gngi: missing ' + n)) }; im.src = G.BASE + n })); return IMG.get(n) };
+  const S2L = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4) }, L2S = v => 255 * (v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055);
+  const LUT = new Float32Array(256); for (let i = 0; i < 256; i++) LUT[i] = S2L(i); const GL = [0xBC, 0xBC, 0xBB].map(S2L);
+  const rgb = c => { const n = parseInt(String(c).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] };
+  async function wk(id, cols) {   // cols: [[layer, colour], ...]; layer image = id_<layer>.webp, base = id_K.webp
+    const K = await img(id + '_K.webp'), Ls = await Promise.all(cols.map(([l]) => img(id + '_' + l + '.webp')));
+    const w = K.naturalWidth, h = K.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true });
+    x.drawImage(K, 0, 0); const kd = x.getImageData(0, 0, w, h); const lds = Ls.map(L => { x.clearRect(0, 0, w, h); x.drawImage(L, 0, 0); return x.getImageData(0, 0, w, h).data });
+    const cs = cols.map(([, c]) => rgb(c).map((v, j) => LUT[v] / GL[j])), D = kd.data;
+    for (let i = 0; i < D.length; i += 4) { if (!D[i + 3] && lds.every(L => !L[i + 3])) continue; let a = D[i + 3]; for (const L of lds) a = Math.max(a, L[i + 3]);
+      for (let j = 0; j < 3; j++) { const k = LUT[D[i + j]]; let r = k; lds.forEach((L, n) => { r += (LUT[L[i + j]] - k) * cs[n][j] }); D[i + j] = L2S(Math.max(0, Math.min(1, r))) } D[i + 3] = a }
+    x.putImageData(kd, 0, 0); return cv }
+  G.card = async function (id, col, col2) {
+    const m = G.IDS[id]; if (!m) throw new Error('gngi: not an item ' + id); const [game, st] = m;
+    if (game === 'dart' || game === 'pawn') return wk(id, [['W', col]]);
+    if (game === 'putt') return wk(id, [['Wh', col], ['Wg', col2 || '#202228']]);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 288; const c = cv.getContext('2d');
+    if (game === 'corn') { const b = document.createElement('canvas'); b.width = b.height = 256; G.bagPaint(b.getContext('2d'), 256, 256, col, st);
+      c.save(); c.translate(144, 150); c.rotate(-.18); c.fillStyle = 'rgba(40,30,60,.25)'; c.beginPath(); c.roundRect(-96, -88, 196, 196, 46); c.fill();
+      c.beginPath(); c.roundRect(-100, -100, 200, 200, 44); c.clip(); c.drawImage(b, -100, -100, 200, 200);
+      const g = c.createRadialGradient(-30, -40, 20, 0, 0, 150); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)'); c.fillStyle = g; c.fillRect(-100, -100, 200, 200); c.restore() }
+    if (game === 'dice') { c.save(); c.translate(144, 144); c.rotate(-.12); c.beginPath(); c.roundRect(-104, -104, 208, 208, 40); c.clip(); c.drawImage((() => { const d = document.createElement('canvas'); d.width = d.height = 256; G.diceFace(d.getContext('2d'), '6', st, col); return d })(), -104, -104, 208, 208); c.restore() }
+    if (game === 'mallet') { c.save(); c.scale(288 / 30, 288 / 30); G.mallet(c, 15, 14.6, 12, col, st); c.restore() }
+    return cv };
+  /* the shop's 3D picker uses items3d; route the new items here (same view/snapshot calls) */
+  G.wrapI3 = function (m) { if (!m || m.__gngi) return m; const card2 = (id, o) => G.card(id, o.col, o.col2 || (G.col2Of && G.col2Of(id)));
+    const base = {}; for (const k of Object.keys(m)) base[k] = m[k];   // a module namespace can't be extended: copy it
+    return Object.assign(base, { __gngi: 1,
+      snapshot(id, o) { if (!G.IDS[id]) return m.snapshot ? m.snapshot(id, o) : Promise.reject(new Error('items3d off')); return card2(id, o).then(cv => { const s = o.size || 144, q = document.createElement('canvas'); q.width = q.height = s; q.getContext('2d').drawImage(cv, 0, 0, s, s); return q.toDataURL('image/png') }) },
+      view(cv, id, o) { if (!G.IDS[id]) { if (m.view) return m.view(cv, id, o); throw new Error('items3d off') } let dead = 0, cur = Object.assign({}, o);
+        const draw = () => card2(id, cur).then(src => { if (dead) return; const r = cv.getBoundingClientRect(), s = Math.round((r.width || 240) * (window.devicePixelRatio || 1)); cv.width = cv.height = s; cv.getContext('2d').drawImage(src, 0, 0, s, s) }).catch(e => console.warn('gngi', e));
+        draw(); return { set(c, f, c2) { cur.col = c || cur.col; if (c2) cur.col2 = c2; draw() }, dispose() { dead = 1 } } } }) };
+
+})();
+
+</script>
+</body></html>
