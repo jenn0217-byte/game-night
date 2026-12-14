@@ -75,7 +75,8 @@ const OUTFIT = { holiday_sweater: { top: 'sweater', topHex: '#D8343F' }, pajamas
   moto_jacket: { top: 'sweater', topHex: '#2B2A30' }, graphic_tee: { top: 'tshirt', topHex: '#1E1E24' },
   party_dress: { top: 'dress', topHex: '#E7478F' }, pleated_skirt: { bottom: 'skirt', pants: '#2E3E6E' },
   baggy_jeans: { bottom: 'jeans', pants: '#7FA3CC' }, flare_leggings: { bottom: 'jeans', pants: '#26262C' } }; /* wear-p4 */ /* wear-p3: an outfit replaces the top while worn */
-export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-ears', 'w-back', 'w-body', 'w-legs', 'w-feet'];
+export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-cheek', 'w-ears', 'w-back', 'w-body', 'w-legs', 'w-feet'];
+Object.assign(WMAP, { 'w-beanie': 'beanie', 'w-bucket': 'bucket_hat', 'w-frk': 'freckles', 'w-gems': 'face_gems' }); /* wear-p8 set 8 */
 Object.assign(WMAP, { 'w-dress': 'party_dress', 'w-pleat': 'pleated_skirt', 'w-baggy': 'baggy_jeans', 'w-flare': 'flare_leggings' }); /* wear-p4 */
 function wearOf(c) { const s = c && c.shop, w = s && s.wear; if (!w) return []; const out = [];
   for (const sl of WEAR_SLOTS) { const id = w[sl], g = id && WMAP[id]; if (!g) continue; const col = s.gcol && s.gcol[id] && s.gcol[id].c; out.push(col ? { id: g, color: col } : { id: g }) }

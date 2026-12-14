@@ -1,6 +1,7 @@
 <!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* g3d-p1 */
-#gisl{position:fixed;inset:0;z-index:99999;background:#bfe6f7}#gisl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#gisl .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#4a3560;z-index:2;background:linear-gradient(#bfe6f7,#ffe9f2);font-weight:700}#gisl .g3dload b{font-size:34px;color:#e7478f}.islbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #42c99a;background:linear-gradient(#dff7ff,#e9fbe2);color:#2c4a3a;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}.islbig .islic{font-size:34px;line-height:1}.islbig .isltx{flex:1;display:flex;flex-direction:column;gap:3px}.islbig b{font-size:20px;color:#1f8a66}.islbig small{font-size:13px;opacity:.85;line-height:1.25}.islbig i{font-style:normal;font-size:28px;color:#42c99a}
+#gisl{position:fixed;inset:0;z-index:99999;background:#bfe6f7}#gisl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#gisl .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#4a3560;z-index:2;background:linear-gradient(#bfe6f7,#ffe9f2);font-weight:700}#gisl .g3dload b{font-size:34px;color:#e7478f}.gnshoprow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border-radius:18px;border:3px solid #F2A93B;background:linear-gradient(#FFF6D6,#FFE7F1);color:#5a3a12;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}.gnshoprow:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.18)}.gnshoprow .gnshic{width:40px;height:40px;flex:none;display:grid;place-items:center}.gnshoprow .gnshic svg{width:38px;height:38px}.gnshoprow .gnshtx{flex:1;display:flex;flex-direction:column;gap:3px}.gnshoprow b{font-size:20px;color:#C46A0C;display:flex;align-items:center;gap:6px}.gnshoprow small{font-size:13px;opacity:.9;line-height:1.25}.gnshoprow .gnshc{font-weight:800;color:#8a5a10}.gnshoprow i{font-style:normal;font-size:28px;color:#F2A93B}.gnshoprow .gnshnew{display:none;font:800 11px Fredoka,Nunito,system-ui,sans-serif;font-style:normal;background:#FF7AB6;color:#fff;border-radius:9px;padding:2px 7px;letter-spacing:.03em}.gnshoprow.dot .gnshnew{display:inline-block}
+.islbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #42c99a;background:linear-gradient(#dff7ff,#e9fbe2);color:#2c4a3a;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}.islbig .islic{font-size:34px;line-height:1}.islbig .isltx{flex:1;display:flex;flex-direction:column;gap:3px}.islbig b{font-size:20px;color:#1f8a66}.islbig small{font-size:13px;opacity:.85;line-height:1.25}.islbig i{font-style:normal;font-size:28px;color:#42c99a}
 #g3d{position:fixed;inset:0;z-index:99999;background:#1b1938}
 #g3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #g3d .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;z-index:2;background:#1b1938;font-weight:700}
@@ -12836,6 +12837,7 @@ const GNS=(()=>{
     ['w-hoops','wear','Gold Hoops',50,{w:'hoops',s:'ears'}],['w-stars','wear','Star Earrings',75,{w:'star_earrings',s:'ears'}],['w-pack','wear','Backpack',100,{w:'backpack',s:'back'}],
     /* shopwear-p2 set 2 */['w-skates','wear','Roller Skates',100,{w:'roller_skates',s:'feet'}],['w-plat','wear','Platform Sneakers',75,{w:'platform_sneakers',s:'feet'}],['w-slides','wear','Fluffy Slides',75,{w:'fluffy_slides',s:'feet'}],
     /* shopwear-p3 set 3 */['w-denim','wear','Denim Jacket',150,{w:'denim_jacket',s:'body'}],['w-moto','wear','Moto Jacket',150,{w:'moto_jacket',s:'body'}],['w-tee','wear','Graphic Tee',75,{w:'graphic_tee',s:'body'}],
+    /* shopwear-p8 set 8 */['w-beanie','wear','Pom Beanie',75,{w:'beanie',s:'head'}],['w-bucket','wear','Bucket Hat',75,{w:'bucket_hat',s:'head'}],['w-frk','wear','Freckles',50,{w:'freckles',s:'cheek'}],['w-gems','wear','Face Gems',75,{w:'face_gems',s:'cheek'}],
     /* shopwear-p4 set 4 */['w-dress','wear','Party Dress',150,{w:'party_dress',s:'legs'}],['w-pleat','wear','Pleated Skirt',100,{w:'pleated_skirt',s:'legs'}],['w-baggy','wear','Baggy Jeans',100,{w:'baggy_jeans',s:'legs'}],['w-flare','wear','Flare Leggings',75,{w:'flare_leggings',s:'legs'}],
     /* Dec 2 unlockables: worn on your character (look = which saved character field and value). Prices from the spec: accessory 50, outfit 150, premium outfit 350 */
     ['s-hi','wear','High-tops',50,{w:'high_tops',s:'feet'}],['s-rain','wear','Rain Boots',50,{w:'rain_boots',s:'feet'}],['s-snow','wear','Snow Boots',50,{w:'snow_boots',s:'feet'}],['s-elf','wear','Elf Shoes',50,{w:'elf_shoes',s:'feet'}],
@@ -12981,7 +12983,7 @@ const GNS=(()=>{
   /* shopwear-p1: 3D wearables. Picture = your own 3D character wearing only that item (gn3d portrait, cached by look) */
   const WPAL=['#E4507E','#FF5A4E','#FF9F1C','#FFD23F','#7CE06A','#2DBE7E','#2EC4B6','#3DA9FC','#3A4BC8','#9B6BFF','#2B2733','#F4F1F8'];
   window.GN3DM=()=>window.__gn3dm||(window.__gn3dm=import((window.GN3D_ROOT||'/')+'games/gn3d.js').then(m=>m.canWebGL()?m.init():null));
-  const wpOpt=(i,big,turn)=>{const s=i.look.s,yaw=turn!=null?turn:s==='ears'?.75:s==='hair'?.6:s==='back'?1.35:0;return s==='legs'?{frame:'',y0:.05,y1:.6,yaw:turn!=null?turn:.35,el:.05}:s==='body'?{frame:'',y0:.3,y1:.72,yaw:turn!=null?turn:.35,el:.1}:s==='feet'?{frame:'',y0:-.07,y1:.17,yaw:turn!=null?turn:.55,el:.3}:s==='head'?{frame:'',y0:.6,y1:1.18,yaw,el:.12}:s==='back'?{frame:'',y0:.3,y1:.98,yaw,el:.1}:{frame:'',y0:.62,y1:1.03,yaw,el:.08}};
+  const wpOpt=(i,big,turn)=>{const s=i.look.s,yaw=turn!=null?turn:s==='ears'?.75:s==='hair'?.6:s==='back'?1.35:0;return s==='legs'?{frame:'',y0:.05,y1:.6,yaw:turn!=null?turn:.35,el:.05}:s==='body'?{frame:'',y0:.3,y1:.72,yaw:turn!=null?turn:.35,el:.1}:s==='cheek'?{frame:'',y0:.6,y1:.92,yaw:turn!=null?turn:.3,el:.05}:s==='feet'?{frame:'',y0:-.07,y1:.17,yaw:turn!=null?turn:.55,el:.3}:s==='head'?{frame:'',y0:.6,y1:1.18,yaw,el:.12}:s==='back'?{frame:'',y0:.3,y1:.98,yaw,el:.1}:{frame:'',y0:.62,y1:1.03,yaw,el:.08}};
   function wpChar(i,col){const c=myLook();if(!c)return null;const k=col!==undefined?col:((load().gcol||{})[i.id]||{}).c;return {...c,shop:{wear:{[slotOf(i)]:i.id},gcol:k?{[i.id]:{c:k}}:{}}}}
   function wpFill(root){const els=[...(root||document).querySelectorAll('[data-gnwp]')];if(!els.length)return;
     GN3DM().then(async G=>{if(!G)return;for(const el of els){if(!el.isConnected)continue;const i=BY[el.dataset.gnwp];const c=i&&wpChar(i);if(!c)continue;
@@ -12996,7 +12998,7 @@ const GNS=(()=>{
       <div class="gni3-card">${card(i,s,[])}</div></div>`}
   function wAfter(){if(!ov)return;if(wdt){const w=document.createElement('div');w.className='gni3-wrap';w.innerHTML=wSheet();ov.querySelector('.gnw-sh').appendChild(w)}wpFill(ov)}
   function wSet(c){const s=load();s.gcol=s.gcol||{};if(c)s.gcol[wdt]={c};else delete s.gcol[wdt];save(s);try{gnSfx&&gnSfx('tap')}catch(_){}draw()}
-  const WSO=['head','hair','face','ears','back','body','legs','feet']; /* shopwear-p3 shopwear-p4 */ /* shopwear-p2: 3D section grouped head to feet */
+  const WSO=['head','hair','face','cheek','ears','back','body','legs','feet']; /* shopwear-p8 */ /* shopwear-p3 shopwear-p4 */ /* shopwear-p2: 3D section grouped head to feet */
   let ask='';
   function card(i,s,fr){const own=has(i,s),r=req(i),on=own&&(isCh(i)?onMe(i):load().wear[slotOf(i)]===i.id),lf=left();let b;
     if(own&&i.kind==='bonus')b=`<span class="gnw-sb on">Yours ✓</span>`;
@@ -13051,7 +13053,7 @@ const GNS=(()=>{
   let dT=0;function deco(){if(isPrac())return;const f=worn('frame'),t=worn('title');
     document.querySelectorAll('.gnme,.gss-av').forEach(el=>{const v=f?f.look:'';if((el.dataset.gnfr||'')!==v){if(v)el.dataset.gnfr=v;else delete el.dataset.gnfr}});
     document.querySelectorAll('.gss-mt>b:first-child,p.gnlvl').forEach(el=>{const old=el.parentNode.querySelector(':scope>.gnw-ttl.mine');const want=t?t.name:'';if(old&&old.textContent===want)return;old&&old.remove();if(want){const x=document.createElement('i');x.className='gnw-ttl mine';x.textContent=want;el.after(x)}});
-    const n=freshIds().length;document.querySelectorAll('.gnw-chip[data-gnshop]').forEach(c=>c.classList.toggle('dot',n>0));
+    const n=freshIds().length;document.querySelectorAll('.gnw-chip[data-gnshop],.gnshoprow').forEach(c=>c.classList.toggle('dot',n>0));
     const w=document.querySelector('.chrescap.win:not([data-gncel])');if(w){w.dataset.gncel=1;const c=worn('cel');if(c)setTimeout(()=>rain(c.id),900)}}
   new MutationObserver(()=>{if(dT)return;dT=requestAnimationFrame(()=>{dT=0;deco()})}).observe(document.body,{childList:true,subtree:true});
   /* the coin count you see is coins left to spend; tap it to open the shop */
@@ -26564,7 +26566,7 @@ function viewHome(){
   const tile=k=>ed?`<div class="t3 edit${FV.hide.includes(k)?' hid':''}">${ICON[k]||''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k)?'on':''}" aria-label="${FV.fav.includes(k)?'Unpin':'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k)?'on':''}" aria-label="${FV.hide.includes(k)?'Show':'Hide'}">${FV.hide.includes(k)?'Show':'Hide'}</button></span></div>`
     :`<button class="t3" data-act="new" data-k="${k}">${ICON[k]||''}<b>${hl(titleOf(k))}</b><em class="t3m">${(m=>m[0]+' · '+m[1]+' min')(gMeta(k))}</em>${rec(k)}</button>`;
   let h='';const tab=homeTab;
-  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */try{if(window.GNISL&&!practice)h+=GNISL.card()}catch(_){}/* isl-phone-p1 */
+  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */try{if(window.GNISL&&!practice)h+=GNISL.card()}catch(_){}/* isl-phone-p1 */try{if(window.GNWAL&&!practice&&me)h+=gnShopCard()}catch(_){}/* shopbtn-p1 */
     const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[],xh=[];
     if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;if(oldgIsHid(g)){xh.push({g,k:r.k,t:g.updatedAt||0});continue}const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0,old:oldgOld(g)};(my?xm:xw).push(it)}})}
     if(me&&hereNow()){const og=HERE.opp.gid&&games.find(x=>x.id===HERE.opp.gid);h+=`<div class="herebar"><i></i><b>On now</b>${og&&G[og.type]?`<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>`:''}</div>`}
@@ -26686,7 +26688,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='185';
+const GN_VER='186';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30162,6 +30164,8 @@ VB.sheet=function(k){const B=VB.B[k],ppl=(()=>{try{return pplPeople()}catch(_){r
 /* g3d-p1 3D Mini Golf: the TV's new courses (Sunny Park, Christmas Village, Pirate Cove, Neon Nights, Dino Valley) on this phone.
    golf3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
 /* isl-phone-p1 Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't mistake it for the app page) */
+/* shopbtn-p1 Arcade Shop card on the home screen */
+function gnShopCard(){const n=GNWAL.left?GNWAL.left():0;return `<button class="gnshoprow" data-gnshop="1" aria-label="Arcade Shop, ${n} coins to spend"><span class="gnshic">${GNWAL.COINSVG||''}</span><span class="gnshtx"><b>Arcade Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`}
 window.GNISL={card:function(){return `<button class="islbig" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b><small>Our island with Lavi. Fish, grow flowers, fill Our Book and decorate our house. Same island as on the TV.</small></span><i>›</i></button>`},
  open:async function(){try{if(document.getElementById('gisl'))return;try{closeModal()}catch(_){}
   const o=document.createElement('div');o.id='gisl';o.innerHTML='<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';document.body.appendChild(o);
