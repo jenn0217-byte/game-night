@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Lavi Island</title>
-<link rel="stylesheet" href="island.css?v=1">
+<link rel="stylesheet" href="island.css?v=2">
 <style>
 @font-face{font-family:Lilita;src:url(LilitaOne.woff2)}@font-face{font-family:Fredoka;src:url(Fredoka.woff2)}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fredoka,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -42,13 +42,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 <div class="menu"><button data-p="home" id="bhome" style="display:none"><span>🏠</span>Home</button><button data-p="book"><span>📖</span>Book</button><button data-p="bag"><span>🧺</span>Basket</button><button data-p="map"><span>🗺️</span>Map</button><button data-p="tasks"><span>📋</span>Tasks</button><button data-p="mail"><span>💌</span>Mail</button><button data-p="build"><span>🔨</span>Build</button></div>
 <div id="pan"></div>
 <div id="load"><h1>Lavi Island</h1><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
-<script src="rules.js?v=1"></script>
+<script src="rules.js?v=2"></script>
 <script type="module">
 const q = new URLSearchParams(window.ISL_Q || location.search); const R0 = window.ISLR; const INAPP = window.parent !== window;
 const ROOT = q.get('root') || new URL('..', document.baseURI).href;
 window.GN3D_ROOT = window.GN3D_ROOT || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
-const { makeStore } = await import('./store.js?v=1'); const { panel } = await import('./ui.js?v=1'); const { startIsland } = await import('./game.js?v=1');
+const { makeStore } = await import('./store.js?v=2'); const { panel } = await import('./ui.js?v=2'); const { startIsland } = await import('./game.js?v=2');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Jen', p2: 'Krystal' };

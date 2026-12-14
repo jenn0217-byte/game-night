@@ -14,6 +14,7 @@ export const ICON = {
   fruit: c => `<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="20" fill="${hex(c)}" stroke="#2a1c38" stroke-width="3"/><path d="M32 16 Q34 8 40 6" stroke="#6a4a2a" stroke-width="4" fill="none"/><ellipse cx="42" cy="12" rx="7" ry="4" fill="#7cc35a"/><circle cx="25" cy="29" r="5" fill="#fff" opacity=".5"/></svg>`,
   gift: () => `<svg viewBox="0 0 64 64"><rect x="10" y="24" width="44" height="32" rx="5" fill="#b98be0" stroke="#2a1c38" stroke-width="3"/><rect x="28" y="24" width="8" height="32" fill="#ffd447"/><rect x="8" y="18" width="48" height="10" rx="4" fill="#cfa6f0" stroke="#2a1c38" stroke-width="3"/><path d="M32 18 C22 6 14 14 24 18 M32 18 C42 6 50 14 40 18" stroke="#ffd447" stroke-width="4" fill="none"/></svg>`,
   fossil: c => `<svg viewBox="0 0 64 64"><path d="M10 40 C8 24 22 10 36 12 C52 14 58 30 54 42 C50 54 22 58 10 40 Z" fill="#d8c8a6" stroke="#2a1c38" stroke-width="3"/><path d="M32 34 m-10 0 a10 10 0 1 1 10 10 a6 6 0 1 1 -6 -6 a3 3 0 1 1 3 3" fill="none" stroke="${hex(c)}" stroke-width="4" stroke-linecap="round"/></svg>`,
+  gem: c => `<svg viewBox="0 0 64 64"><path d="M18 10 H46 L58 26 L32 58 L6 26 Z" fill="${hex(c)}" stroke="#2a1c38" stroke-width="3" stroke-linejoin="round"/><path d="M6 26 H58 M18 10 L24 26 L32 58 L40 26 L46 10" fill="none" stroke="#2a1c38" stroke-width="2" opacity=".45"/><path d="M14 22 L20 14" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></svg>`,
   star: () => `<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="#fff2b0" opacity=".5"/><path d="M32 6 L39 25 L59 25 L43 37 L49 57 L32 45 L15 57 L21 37 L5 25 L25 25 Z" fill="#ffe27a" stroke="#2a1c38" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="28" r="3" fill="#2a1c38"/><circle cx="38" cy="28" r="3" fill="#2a1c38"/></svg>`,
   q: () => `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#e3d6ee"/><text x="32" y="44" font-size="34" text-anchor="middle" fill="#fff" font-family="Lilita,sans-serif">?</text></svg>`,
 };
@@ -25,8 +26,10 @@ export function itemIcon(it) {
   if (it.t === 'flower') return ICON.flower(R.FCOL[it.col] || 0xffffff);
   if (it.t === 'fossil') { const F = R.byId(R.FOSSILS, it.id); return ICON.fossil(F ? F[3] : 0xcccccc) }
   if (it.t === 'star') return ICON.star();
+  if (it.t === 'gem') { const G = R.byId(R.GEMS, it.id); return ICON.gem(G ? G[3] : 0xb98be0) }
   return ICON.q();
 }
+const WHERE = { isle: 'Sunset Isle sea', lagoon: 'waterfall lagoon', tide: 'rock pools', cave: 'cave pool' }; // isl-s2
 const name2 = it => (R.byId(R.FURN, it) || [0, it])[1];
 const TH = new URL('./th/', import.meta.url).href;
 const thumb = (ctx, id) => `<img src="${TH}${id}.png" alt="" onerror="this.style.visibility='hidden'">`;
@@ -101,18 +104,18 @@ export function panel(el, name, data, ctx) {
   }
   if (name === 'book') {
     S.tab = S.tab || 'fish';
-    const cats = { fish: R.FISH, bug: R.BUGS, shell: R.SHELLS, gift: R.GIFTS, flower: null, fossil: R.FOSSILS };
+    const cats = { fish: R.FISH, bug: R.BUGS, shell: R.SHELLS, gift: R.GIFTS, flower: null, fossil: R.FOSSILS, gem: R.GEMS };
     const B = st.book[S.tab] || {}; const count = k => Object.keys(st.book[k] || {}).length;
-    const tabs = [['fish', `Fish ${count('fish')}/${R.FISH.length}`], ['bug', `Bugs ${count('bug')}/${R.BUGS.length}`], ['flower', `Flowers ${count('flower')}`], ['shell', `Shells ${count('shell')}/${R.SHELLS.length}`], ['fossil', `Fossils ${count('fossil')}/${R.FOSSILS.length}`], ['gift', `Lavi's gifts ${count('gift')}/${R.GIFTS.length}`]];
+    const tabs = [['fish', `Fish ${count('fish')}/${R.FISH.length}`], ['bug', `Bugs ${count('bug')}/${R.BUGS.length}`], ['flower', `Flowers ${count('flower')}`], ['shell', `Shells ${count('shell')}/${R.SHELLS.length}`], ['fossil', `Fossils ${count('fossil')}/${R.FOSSILS.length}`], ['gem', `Crystals ${count('gem')}/${R.GEMS.length}`], ['gift', `Lavi's gifts ${count('gift')}/${R.GIFTS.length}`]];
     let list;
     if (S.tab === 'flower') { const all = []; for (const f of R.FLOWERS) for (const c of Object.keys(R.FCOL)) all.push([f[0] + ':' + c, c[0].toUpperCase() + c.slice(1) + ' ' + f[1].toLowerCase(), c]); list = all.filter(x => B[x[0]] || R.FLOWERS.some(f => x[0] === f[0] + ':' + f[3][0])) }
     else list = cats[S.tab].map(x => [x[0], x[1]]);
-    const ic = x => S.tab === 'fish' ? ICON.fish(R.byId(R.FISH, x[0])[7]) : S.tab === 'bug' ? ICON.bug(R.byId(R.BUGS, x[0])[5], R.byId(R.BUGS, x[0])[2]) : S.tab === 'shell' ? ICON.shell(R.byId(R.SHELLS, x[0])[3], x[0]) : S.tab === 'flower' ? ICON.flower(R.FCOL[x[2]]) : S.tab === 'fossil' ? ICON.fossil(R.byId(R.FOSSILS, x[0])[3]) : ICON.gift();
+    const ic = x => S.tab === 'fish' ? ICON.fish(R.byId(R.FISH, x[0])[7]) : S.tab === 'bug' ? ICON.bug(R.byId(R.BUGS, x[0])[5], R.byId(R.BUGS, x[0])[2]) : S.tab === 'shell' ? ICON.shell(R.byId(R.SHELLS, x[0])[3], x[0]) : S.tab === 'flower' ? ICON.flower(R.FCOL[x[2]]) : S.tab === 'fossil' ? ICON.fossil(R.byId(R.FOSSILS, x[0])[3]) : S.tab === 'gem' ? ICON.gem(R.byId(R.GEMS, x[0])[3]) : ICON.gift();
     const sel = S.sel && B[S.sel] ? list.find(x => x[0] === S.sel) : null;
     let det = '';
     if (sel) { const e = B[sel[0]]; const F = S.tab === 'fish' ? R.byId(R.FISH, sel[0]) : null; const when = F ? { m: 'mornings', d: 'daytime', e: 'evenings', n: 'nights' } : null;
-      det = `<div class="idet"><div class="iv">${ic(sel)}</div><div><h3>${esc(sel[1])}</h3><p>Found by ${esc(nm(e.by))}${e.size ? ` · ${e.size} cm` : ''}${e.n > 1 ? ` · ${e.n} found` : ''}</p>${F ? `<p>📍 ${F[2]} · ${F[3].split('').map(c => when[c]).join(', ')}</p><p>Sells for ${F[6]}</p>` : ''}</div></div>` }
-    H('Our Book', tabs, det + `<div class="ig">${list.map(x => { const e = B[x[0]]; return `<button class="ic ${S.sel === x[0] ? 'sel' : ''}" data-x="sel" data-v="${x[0]}"><div class="iv${e ? '' : ' unk'}">${ic(x)}</div><div>${e ? esc(x[1]) : '???'}</div><div style="font:500 12px Fredoka;color:${e ? '#8e63d2' : '#9a8aa8'}">${e ? 'by ' + esc(nm(e.by)) : S.tab === 'fish' ? R.byId(R.FISH, x[0])[2] : ''}</div></button>` }).join('')}</div>`);
+      det = `<div class="idet"><div class="iv">${ic(sel)}</div><div><h3>${esc(sel[1])}</h3><p>Found by ${esc(nm(e.by))}${e.size ? ` · ${e.size} cm` : ''}${e.n > 1 ? ` · ${e.n} found` : ''}</p>${F ? `<p>📍 ${WHERE[F[2]] || F[2]} · ${F[3].split('').map(c => when[c]).join(', ')}</p><p>Sells for ${F[6]}</p>` : ''}</div></div>` }
+    H('Our Book', tabs, det + `<div class="ig">${list.map(x => { const e = B[x[0]]; return `<button class="ic ${S.sel === x[0] ? 'sel' : ''}" data-x="sel" data-v="${x[0]}"><div class="iv${e ? '' : ' unk'}">${ic(x)}</div><div>${e ? esc(x[1]) : '???'}</div><div style="font:500 12px Fredoka;color:${e ? '#8e63d2' : '#9a8aa8'}">${e ? 'by ' + esc(nm(e.by)) : S.tab === 'fish' ? (WHERE[R.byId(R.FISH, x[0])[2]] || R.byId(R.FISH, x[0])[2]) : S.tab === 'bug' && R.byId(R.BUGS, x[0])[6] ? 'Sunset Isle' : S.tab === 'shell' && R.byId(R.SHELLS, x[0])[4] ? 'Sunset Isle' : S.tab === 'gem' ? 'cave' : ''}</div></button>` }).join('')}</div>`);
     return;
   }
   if (name === 'tasks') {
@@ -139,11 +142,11 @@ export function panel(el, name, data, ctx) {
   if (name === 'map') { // isl-pl the island map
     const D = data && data.img ? data : (S.mapD || {}); S.mapD = D;
     const mk = (D.marks || []).map(m => m.me ? `<span class="imk me" style="left:${m.u * 100}%;top:${m.v * 100}%;background:${m.c}" title="${esc(m.lab)}">${esc(m.n)}</span>` : `<span class="imk${m.big ? ' big' : ''}" style="left:${m.u * 100}%;top:${m.v * 100}%" title="${esc(m.lab)}">${m.ic}${m.big ? `<em>${esc(m.lab)}</em>` : ''}</span>`).join('');
-    H('Island map', null, `<div class="imap">${D.img ? `<img src="${D.img}" alt="">` : ''}${mk}</div>` + ((D.ready || []).length ? `<div class="ish">Ready now</div><div class="irdy">${D.ready.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : `<div class="inote">Everything is done for now. Come back later!</div>`)); return }
+    H(D.title || 'Island map', null, `<div class="imap">${D.img ? `<img src="${D.img}" alt="">` : ''}${mk}</div>` + ((D.ready || []).length ? `<div class="ish">Ready now</div><div class="irdy">${D.ready.map(r => `<span>${esc(r)}</span>`).join('')}</div>` : `<div class="inote">Everything is done for now. Come back later!</div>`)); return }
   if (name === 'museum') { // isl-pl the island museum: one hall per kind
-    S.hall = S.hall || 'fish'; const HL = [['fish', '🐟 Aquarium', R.FISH], ['bug', '🦋 Bug garden', R.BUGS], ['fossil', '🦴 Fossil hall', R.FOSSILS], ['shell', '🐚 Shells', R.SHELLS]];
+    S.hall = S.hall || 'fish'; const HL = [['fish', '🐟 Aquarium', R.FISH], ['bug', '🦋 Bug garden', R.BUGS], ['fossil', '🦴 Fossil hall', R.FOSSILS], ['shell', '🐚 Shells', R.SHELLS], ['gem', '💎 Crystals', R.GEMS]];
     const tot = HL.reduce((a, h) => a + h[2].length, 0), got = HL.reduce((a, h) => a + Object.keys(st.book[h[0]] || {}).length, 0); const hl = HL.find(h => h[0] === S.hall);
-    const B = st.book[S.hall] || {}; const ic = x => S.hall === 'fish' ? ICON.fish(x[7]) : S.hall === 'bug' ? ICON.bug(x[5], x[2]) : S.hall === 'shell' ? ICON.shell(x[3], x[0]) : ICON.fossil(x[3]);
+    const B = st.book[S.hall] || {}; const ic = x => S.hall === 'fish' ? ICON.fish(x[7]) : S.hall === 'bug' ? ICON.bug(x[5], x[2]) : S.hall === 'shell' ? ICON.shell(x[3], x[0]) : S.hall === 'gem' ? ICON.gem(x[3]) : ICON.fossil(x[3]);
     H('The island museum', null, `<div class="inote">Everything we found, on show. ${got}/${tot} in the museum.</div><div class="itabs" style="margin:0 0 8px">${HL.map(h => `<button class="${S.hall === h[0] ? 'on' : ''}" data-x="hall" data-v="${h[0]}">${h[1]} ${Object.keys(st.book[h[0]] || {}).length}/${h[2].length}</button>`).join('')}</div><div class="ibar" style="margin:0 0 10px"><i style="width:${Object.keys(B).length / hl[2].length * 100}%"></i></div><div class="ig">${hl[2].map(x => { const e = B[x[0]]; return `<div class="ic"><div class="iv${e ? '' : ' unk'}">${ic(x)}</div><div>${e ? esc(x[1]) : '???'}</div><div style="font:500 12px Fredoka;color:#8e63d2">${e ? 'by ' + esc(nm(e.by)) : ''}</div></div>` }).join('')}</div>`); return }
   if (name === 'seeds') {
     const have = R.FLOWERS.filter(f => st.seeds[f[0]] > 0);

@@ -16,6 +16,11 @@
     ['clown', 'Clownfish', 'pier', 'md', [6, 7, 8, 9], [7, 11], 160, 0xff8a2a],
     ['puffer', 'Puffer Fish', 'sea', 'de', [], [15, 30], 130, 0xe8d27a],
     ['catfish', 'Whisker Catfish', 'river', 'en', [], [40, 70], 100, 0x7a6a5a],
+    /* isl-s2 Sunset Isle: isle = the sea round it, lagoon under the waterfall, tide = rock pools, cave = the pool in the waterfall cave */
+    ['mahi', 'Mahi-Mahi', 'isle', 'md', [], [60, 110], 180, 0x7fd35a], ['angel', 'Angelfish', 'isle', 'mde', [], [15, 25], 150, 0xffd447], ['parrot', 'Parrotfish', 'isle', 'md', [], [30, 60], 160, 0x42c99a], ['ray', 'Spotted Ray', 'isle', 'en', [], [60, 120], 220, 0x5a6fd6],
+    ['butter', 'Butterflyfish', 'tide', 'md', [], [10, 18], 90, 0xffe27a], ['blenny', 'Tide Blenny', 'tide', 'mden', [], [5, 10], 60, 0xc9a07a], ['seahorse', 'Seahorse', 'tide', 'de', [], [8, 15], 240, 0xff9a3c],
+    ['rainbow', 'Rainbow Trout', 'lagoon', 'mde', [], [30, 50], 120, 0xff8ac0], ['lgoby', 'Lagoon Goby', 'lagoon', 'mden', [], [6, 12], 70, 0x9ad668],
+    ['cavefish', 'Cave Fish', 'cave', 'mden', [], [8, 14], 200, 0xf2e8f8], ['glowcat', 'Glow Catfish', 'cave', 'mden', [], [30, 50], 260, 0x7fe0e8],
     ['gold', 'Goldfish', 'pond', 'mdn', [], [6, 12], 200, 0xffa62e],
     ['salmon', 'Salmon', 'river', 'md', [9, 10, 11], [60, 80], 150, 0xf2836b],
     ['minnow', 'Tiny Minnow', 'river', 'mden', [], [3, 6], 20, 0xb7c7b0],
@@ -30,6 +35,7 @@
     ['lady', 'Ladybug', 'ground', 'md', 50, 0xe8443a], ['bee', 'Honeybee', 'fly', 'd', 60, 0xf5c518],
     ['dragon', 'Dragonfly', 'fly', 'de', 90, 0x3fc7b0], ['cricket', 'Cricket', 'ground', 'en', 60, 0x7a8a3a],
     ['moth', 'Moon Moth', 'fly', 'n', 110, 0xc8f0d0], ['firefly', 'Firefly', 'night', 'n', 150, 0xfff27a],
+    ['morpho', 'Morpho Butterfly', 'fly', 'md', 180, 0x3f7fe0, 'S'], ['birdwing', 'Birdwing Butterfly', 'fly', 'de', 220, 0x42c99a, 'S'], ['hermit', 'Hermit Crab', 'ground', 'mden', 80, 0xff8a5c, 'S'], ['beetle', 'Rhino Beetle', 'ground', 'en', 200, 0x6a4a3a, 'S'], ['sfire', 'Sunset Firefly', 'night', 'n', 170, 0xffb050, 'S'], // isl-s2 only on Sunset Isle
   ];
   const FLOWERS = [ // id, name, kenney model, base colours
     ['tulip', 'Tulip', 'flower_redA', ['red', 'yellow', 'white']], ['rose', 'Rose', 'flower_redB', ['red', 'white', 'yellow']],
@@ -38,7 +44,8 @@
   ];
   const FCOL = { red: 0xe8443a, yellow: 0xffd02e, white: 0xfdfbf4, purple: 0x9a5ad8, orange: 0xff9a2e, pink: 0xf58bbd, blue: 0x5fa8ee, black: 0x3a2a4a, green: 0x7cd35a };
   const MIX = { 'red+white': 'pink', 'red+yellow': 'orange', 'purple+white': 'blue', 'pink+yellow': 'orange', 'purple+yellow': 'green', 'orange+purple': 'black', 'pink+white': 'purple', 'white+yellow': 'orange' };
-  const SHELLS = [['cowrie', 'Cowrie', 15, 0xf5e6c8], ['scallop', 'Scallop', 20, 0xf6b48a], ['conch', 'Conch', 60, 0xf7c9b0], ['dollar', 'Sand Dollar', 25, 0xeadfc0], ['coral', 'Coral', 40, 0xff7a7a], ['star', 'Starfish', 35, 0xff9a3c], ['glass', 'Sea Glass', 50, 0x7fd8c8], ['pearl', 'Pearl', 300, 0xfff8f0]];
+  const SHELLS = [['cowrie', 'Cowrie', 15, 0xf5e6c8], ['scallop', 'Scallop', 20, 0xf6b48a], ['conch', 'Conch', 60, 0xf7c9b0], ['dollar', 'Sand Dollar', 25, 0xeadfc0], ['coral', 'Coral', 40, 0xff7a7a], ['star', 'Starfish', 35, 0xff9a3c], ['glass', 'Sea Glass', 50, 0x7fd8c8], ['pearl', 'Pearl', 300, 0xfff8f0], ['nautilus', 'Nautilus', 120, 0xf7d9b0, 'S'], ['tiger', 'Tiger Cowrie', 70, 0xc87a3a, 'S'], ['urchin', 'Sea Urchin', 45, 0x8e63d2, 'S'], ['pinkconch', 'Pink Conch', 150, 0xffa8c0, 'S']];
+  const GEMS = [['amethyst', 'Amethyst', 90, 0xb98be0], ['rose', 'Rose Quartz', 80, 0xf7a8c8], ['aqua', 'Aquamarine', 110, 0x7fe0e8], ['citrine', 'Citrine', 100, 0xffd04a], ['emerald', 'Emerald', 160, 0x42c99a], ['moon', 'Moonstone', 180, 0xe8f0ff], ['opal', 'Fire Opal', 260, 0xff8a5c]]; // isl-s2 crystals in the waterfall cave
   const FRUIT = [['apple', 'Apple', 10, 0xff5a4a], ['pear', 'Pear', 15, 0xc8d84a], ['peach', 'Peach', 15, 0xffb08a], ['cherry', 'Cherries', 15, 0xd81e3a], ['orange', 'Orange', 15, 0xff9a1e]];
   // furniture: id, name, kenney model (f:), price, height in character heights, default colour, colours, kind (floor|wall|rug|top|lavi)
   const SW = ['#b98be0', '#f08bb4', '#7cc3ee', '#ffd447', '#7cd35a', '#f4efe6', '#ff8a5c', '#e7478f', '#42c99a', '#8e9bb0', '#5a6fd6', '#9a6a44'];
@@ -112,6 +119,12 @@
     ['gazebo', 'Gazebo', 'A pretty gazebo in the flower meadow with seats and lights.', null, [[8, 6, 'Floor and posts'], [8, 4, 'Roof']]],
     ['lighthouse', 'Lighthouse', 'A striped lighthouse on the east beach. Its light sweeps the sea at night.', null, [[4, 12, 'Tower'], [6, 8, 'Top room'], [4, 6, 'The light']]],
     ['greenhouse', 'Greenhouse', 'A glass greenhouse by the garden. A new flower grows in it every day.', null, [[8, 6, 'Frame'], [6, 4, 'Glass and pots']]],
+    /* isl-s2 Sunset Isle buildings + the windmill at home */
+    ['hut', 'Beach hut', 'A cosy beach hut on Sunset Isle with a hammock on the porch.', null, [[10, 2, 'Floor and posts'], [8, 4, 'Walls'], [6, 2, 'Leafy roof']]],
+    ['juice', 'Juice bar', 'A little tiki juice bar by the Sunset Isle dock. Sit on a stool and have a juice.', null, [[8, 2, 'Counter'], [6, 4, 'Roof and stools']]],
+    ['steps', 'Hill steps', 'Stone steps up the big hill on Sunset Isle, to the spring at the top.', null, [[2, 10, 'Stone steps']]],
+    ['lookout', 'Hilltop lookout', 'A lookout on top of the Sunset Isle hill. See both islands from up there.', 'steps', [[8, 4, 'Deck'], [6, 2, 'Roof and telescope']]],
+    ['windmill', 'Windmill', 'A windmill on the grass by the orchard. Its sails turn in the breeze.', null, [[6, 10, 'Tower'], [8, 2, 'Sails']]],
   ];
   function projOf(st, id) { const P = (st.proj || {})[id] || { s: 0, w: 0, t: 0, by: {}, d: '' }; const D = byId(PROJ, id); return Object.assign({ done: !!D && P.s >= D[4].length }, P) }
   // materials to find each day: driftwood on the beach and stone piles by the cliffs (fixed spots chosen by the date)
@@ -146,10 +159,15 @@
     for (let i = 0; i < L.length; i++) { a -= w[i]; if (a <= 0) { const f = L[i]; return { id: f[0], size: Math.round(f[5][0] + r() * (f[5][1] - f[5][0])) } } } const f = L[L.length - 1]; return { id: f[0], size: f[5][0] } }
   function bugsNow(date, st) { const t = tod(date.getHours()); return BUGS.filter(b => b[3].includes(t) && (b[0] !== 'firefly' || (st && st.unl && st.unl.fireflies))) }
   // three small tasks a day, the same for everyone that day
-  const TASKS = [['dig', 'Dig up {n} things', [1, 2], 35], ['fish', 'Catch {n} fish', [2, 3, 4], 30], ['fruit', 'Pick {n} fruit', [3, 6], 15], ['shell', 'Find {n} shells', [2, 3], 25], ['water', 'Water {n} flowers', [3, 5], 15], ['bug', 'Catch {n} bugs', [1, 2, 3], 40], ['pet', 'Pet Lavi', [1], 60], ['sell', 'Sell {n} things', [5, 8], 10], ['brush', 'Brush Lavi', [1], 70], ['plant', 'Plant {n} seeds', [2, 3], 25], ['yarn', 'Play yarn with Lavi', [1], 60]];
-  function tasksFor(day) { const r = seeded('tasks' + day); const pool = TASKS.slice(); const out = []; while (out.length < 3) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; const n = t[2][Math.floor(r() * t[2].length)]; out.push({ k: t[0], n, txt: n === 1 && t[1].includes('{n}') ? t[1].replace('{n} ', 'a ').replace(/s$/, '') : t[1].replace('{n}', n), pay: 15 + Math.round(t[3] * n / 10) * 5 }) } return out }
+  const S2DAY = '2026-12-14'; // isl-s2: Sunset tasks join the daily pool from this day (set to the ship day)
+  const TASKS = [['dig', 'Dig up {n} things', [1, 2], 35], ['fish', 'Catch {n} fish', [2, 3, 4], 30], ['fruit', 'Pick {n} fruit', [3, 6], 15], ['shell', 'Find {n} shells', [2, 3], 25], ['water', 'Water {n} flowers', [3, 5], 15], ['bug', 'Catch {n} bugs', [1, 2, 3], 40], ['pet', 'Pet Lavi', [1], 60], ['sell', 'Sell {n} things', [5, 8], 10], ['brush', 'Brush Lavi', [1], 70], ['plant', 'Plant {n} seeds', [2, 3], 25], ['yarn', 'Play yarn with Lavi', [1], 60], ['sail', 'Sail to Sunset Isle', [1], 60, S2DAY], ['gem', 'Find {n} crystals in the cave', [1, 2], 70, S2DAY]];
+  function tasksFor(day) { const r = seeded('tasks' + day); const pool = TASKS.filter(t => !t[4] || day >= t[4]); const out = []; while (out.length < 3) { const t = pool.splice(Math.floor(r() * pool.length), 1)[0]; const n = t[2][Math.floor(r() * t[2].length)]; out.push({ k: t[0], n, txt: n === 1 && t[1].includes('{n}') ? t[1].replace('{n} ', 'a ').replace(/s$/, '') : t[1].replace('{n}', n), pay: 15 + Math.round(t[3] * n / 10) * 5 }) } return out }
   // beach shells: 6 a day at fixed spots chosen by the date
-  function shellsFor(day, spots) { const r = seeded('shells' + day); const pool = spots.map((_, i) => i); const out = []; for (let k = 0; k < 6 && pool.length; k++) { const i = pool.splice(Math.floor(r() * pool.length), 1)[0]; const x = r(); const id = x < .02 ? 'pearl' : SHELLS[Math.floor(r() * (SHELLS.length - 1))][0]; out.push({ i, id }) } return out }
+  const HSH = SHELLS.filter(x => !x[4] && x[0] !== 'pearl'), SSH = SHELLS.filter(x => x[4]);
+  function shellsFor2(day, spots) { const r = seeded('sshells' + day); const pool = spots.map((_, i) => i); const out = []; for (let k = 0; k < 6 && pool.length; k++) { const i = pool.splice(Math.floor(r() * pool.length), 1)[0]; const x = r(); const id = x < .04 ? 'pearl' : x < .62 ? SSH[Math.floor(r() * SSH.length)][0] : HSH[Math.floor(r() * HSH.length)][0]; out.push({ i, id }) } return out } // isl-s2 Sunset Isle beaches
+  function gemsFor(day, n) { const r = seeded('gems' + day); const out = []; for (let i = 0; i < n; i++) { const x = r(); out.push(x < .08 ? 'opal' : x < .2 ? 'moon' : GEMS[Math.floor(r() * 5)][0]) } return out }
+  function chestFor(day) { const r = seeded('chest' + day); return { n: 40 + 5 * Math.floor(r() * 9) } }
+  function shellsFor(day, spots) { const r = seeded('shells' + day); const pool = spots.map((_, i) => i); const out = []; for (let k = 0; k < 6 && pool.length; k++) { const i = pool.splice(Math.floor(r() * pool.length), 1)[0]; const x = r(); const id = x < .02 ? 'pearl' : HSH[Math.floor(r() * HSH.length)][0]; out.push({ i, id }) } return out }
   // dig spots: 4 a day out of the spots the game passes in; each is a fossil or a little pouch of tokens
   function digsFor(day, spots) { const r = seeded('dig' + day); const pool = spots.map((_, i) => i); const out = []; for (let k = 0; k < 4 && pool.length; k++) { const i = pool.splice(Math.floor(r() * pool.length), 1)[0]; const x = r(); out.push({ i, id: x < .72 ? FOSSILS[Math.floor(r() * FOSSILS.length)][0] : 'pouch', n: 15 + Math.floor(r() * 4) * 5 }) } return out }
   // one message bottle a day washes up
@@ -183,8 +201,8 @@
     const P = (u, it, x, z, r, col) => ({ u, it, x, z, r: r || 0, y: 0, col: col || (byId(FURN, it) || [])[5] || null, by: 'start' });
     return { v: 1, led: [], bag: [], store: [], placed: [P('d1', 'ruground', .4, .2), P('d2', 'sofa', .4, -2.0), P('d3', 'coffee', .4, -.5), P('d4', 'floorlamp', -3.0, .7), P('d5', 'plant', 2.9, -2.3), P('d6', 'catbed', -2.3, 1.7), P('d7', 'tvcab', 2.3, -2.4), P('d8', 'shelflow', -3.0, -.6, 1), Object.assign(P('d9', 'tv', 2.3, -2.4), { y: .504 }), P('d10', 'armchair', -1.7, -1.1, 3), P('d11', 'side', -1.1, -2.35), Object.assign(P('d12', 'tablelamp', -1.1, -2.35), { y: .4725 }), Object.assign(P('d13', 'plantsmall', -3.0, -.6), { y: .84 }), P('d14', 'shelf', 3.0, -.3, 1)] /* isl-rev3 a fuller first room */, book: { fish: {}, bug: {}, flower: {}, shell: {}, gift: {}, fossil: {} }, dug: {}, bottle: {}, wish: {}, stars: {}, unl: {}, seeds: {}, plots: {}, trees: {}, shells: {}, tasks: {}, mail: [], lavi: { pet: {}, brush: {}, gift: {} }, wall: 'wpink', floor: 'fwood', owned: { wpink: 1, fwood: 1 }, log: [], ids: [], stats: {} };
   }
-  function val(it) { if (it.t === 'star') return STARBIT[2]; const L = { fish: FISH, bug: BUGS, shell: SHELLS, fruit: FRUIT, fossil: FOSSILS }[it.t]; if (it.t === 'flower') return 3; const x = L && byId(L, it.id); return x ? x[it.t === 'fish' ? 6 : it.t === 'bug' ? 4 : 2] : 5 }
-  function nameOf(it) { if (it.t === 'star') return STARBIT[1]; const L = { fish: FISH, bug: BUGS, shell: SHELLS, fruit: FRUIT, flower: FLOWERS, fossil: FOSSILS }[it.t]; const x = L && byId(L, it.id); return x ? (it.t === 'flower' ? (it.col ? it.col[0].toUpperCase() + it.col.slice(1) + ' ' : '') + x[1].toLowerCase() : x[1]) : it.id }
+  function val(it) { if (it.t === 'star') return STARBIT[2]; const L = { fish: FISH, bug: BUGS, shell: SHELLS, fruit: FRUIT, fossil: FOSSILS, gem: GEMS }[it.t]; if (it.t === 'flower') return 3; const x = L && byId(L, it.id); return x ? x[it.t === 'fish' ? 6 : it.t === 'bug' ? 4 : 2] : 5 }
+  function nameOf(it) { if (it.t === 'star') return STARBIT[1]; const L = { fish: FISH, bug: BUGS, shell: SHELLS, fruit: FRUIT, flower: FLOWERS, fossil: FOSSILS, gem: GEMS }[it.t]; const x = L && byId(L, it.id); return x ? (it.t === 'flower' ? (it.col ? it.col[0].toUpperCase() + it.col.slice(1) + ' ' : '') + x[1].toLowerCase() : x[1]) : it.id }
   const bump = (st, k, n) => { st.stats[k] = (st.stats[k] || 0) + (n || 1) };
   // tasks are the same for everyone that day; each person does their own
   const tk = (st, day, by) => { const D = st.tasks[day] = st.tasks[day] || {}; return D[by] = D[by] || { p: [0, 0, 0], c: [0, 0, 0] } };
@@ -208,6 +226,7 @@
         if (st.bag.length >= BAGMAX) { ok = false; break }
         if (op.gh) { if (st.ghd === day || !projOf(st, 'greenhouse').done) { ok = false; break } st.ghd = day }
         if (op.t === 'fossil') { const D = st.dug = st.dug || {}; if ((D[day] || []).includes(op.di)) { ok = false; break } (D[day] = D[day] || []).push(op.di); st.book.fossil = st.book.fossil || {} }
+        if (op.t === 'gem') { const G2 = st.gems = st.gems || {}; if ((G2[day] || []).includes(op.gi)) { ok = false; break } (G2[day] = G2[day] || []).push(op.gi); st.book.gem = st.book.gem || {} } /* isl-s2 */
         if (op.t === 'star') { const S2 = st.stars = st.stars || {}; if ((S2[day] || []).includes(op.si)) { ok = false; break } (S2[day] = S2[day] || []).push(op.si) }
         st.bag.push(it); bump(st, op.t);
         const bk = op.t === 'fruit' ? null : st.book[op.t]; const key = op.t === 'flower' ? op.it + ':' + (op.col || '') : op.it;
@@ -262,7 +281,9 @@
       case 'race': { const D = (st.race = st.race || {})[day] = (st.race || {})[day] || 0; st.race[day] = D + 1; if (D < 3) { if (op.w) ledger(st, op.w, 50, op.at, day); for (const who of op.all || []) if (who !== op.w) ledger(st, who, 20, op.at, day) } wgProg(st, day, 'race', 1); break }
       case 'tour': { const D = (st.tours = st.tours || {}); if (!D[day] || (op.n || 0) > D[day]) { if (!D[day]) ledger(st, op.by, 20 + 10 * Math.max(0, Math.min(5, op.n || 0)), op.at, day); D[day] = op.n || 0 } st.best = Math.max(st.best || 0, op.n || 0); break }
       case 'fshow': { const F = st.fshow = st.fshow || {}; const D = F[day] = F[day] || {}; const fl = st.bag.find(x => x.u === op.u && x.t === 'flower'); if (D[op.by] || !fl) { ok = false; break } const rb = /^(blue|black|green)$/.test(fl.col) ? 'blue' : /^(purple|orange|pink)$/.test(fl.col) ? 'red' : 'yellow'; D[op.by] = { it: fl.id, col: fl.col, rb }; ledger(st, op.by, rb === 'blue' ? 60 : rb === 'red' ? 40 : 25, op.at, day); break } // isl-pl flower show ribbon, the flower stays in the basket
+      case 'chest': { const C = st.chest = st.chest || {}; if (C[day]) { ok = false; break } C[day] = op.by; op.paid = ledger(st, op.by, chestFor(day).n, op.at, day); bump(st, 'earned', chestFor(day).n); break } // isl-s2 the treasure chest in the waterfall cave, once a day
       case 'cocoa': case 'emote': case 'visit': break; // history only
+      case 'sail': taskProg(st, day, 'sail', 1, op.by); break; case 'soak': case 'juice': break; // isl-s2 history only
       default: ok = false;
     }
     if (ok) { st.ids.push(op.id); if (st.ids.length > 400) st.ids.splice(0, st.ids.length - 400); st.log.push({ by: op.by, k: op.k, at: op.at, t: op.t || op.it || op.a || '', n: op.size || 0 }); if (st.log.length > 200) st.log.splice(0, st.log.length - 200) }
@@ -271,6 +292,6 @@
   function plotStage(P, day) { if (!P) return -1; const w = P.w.filter(d => d >= P.d).length; return P.mix ? 3 : Math.min(3, w); } // 0 seed, 1 sprout, 2 bud, 3 bloom
   function mixColour(a, b) { if (a === b) return null; return MIX[[a, b].sort().join('+')] || null }
   let n0 = 0; const uid = by => (by || 'x') + Date.now().toString(36) + (n0++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
-  const API = { weekKey, goalsFor, eventFor, nextEvent, TUT, tutDone, VISITORS, visitorFor, STORY, storyProg, bookKinds, STARPRIZE, MATS, PROJ, projOf, matsFor, STARS, rating, PAINT, EXT, TRICKS, TRICK_N, ROOM2X, RW2, trickOf, FOSSILS, NOTES, BOTTLE_GIFTS, STARBIT, digsFor, bottleFor, starsFor, prevDay, START, tokens, DAYCAP, tk, net, coinsLeft, paidToday, FISH, BUGS, FLOWERS, FCOL, MIX, SHELLS, FRUIT, FURN, WALLS, FLOORS, UNLOCKS, GIFTS, SEED_PRICE, BAGMAX, ORCH_FRUIT, SW, byId, tod, dayKey, seeded, fishHere, rollFish, bugsNow, tasksFor, shellsFor, giftFor, fresh, apply, val, nameOf, plotStage, mixColour, uid };
+  const API = { GEMS, shellsFor2, gemsFor, chestFor, weekKey, goalsFor, eventFor, nextEvent, TUT, tutDone, VISITORS, visitorFor, STORY, storyProg, bookKinds, STARPRIZE, MATS, PROJ, projOf, matsFor, STARS, rating, PAINT, EXT, TRICKS, TRICK_N, ROOM2X, RW2, trickOf, FOSSILS, NOTES, BOTTLE_GIFTS, STARBIT, digsFor, bottleFor, starsFor, prevDay, START, tokens, DAYCAP, tk, net, coinsLeft, paidToday, FISH, BUGS, FLOWERS, FCOL, MIX, SHELLS, FRUIT, FURN, WALLS, FLOORS, UNLOCKS, GIFTS, SEED_PRICE, BAGMAX, ORCH_FRUIT, SW, byId, tod, dayKey, seeded, fishHere, rollFish, bugsNow, tasksFor, shellsFor, giftFor, fresh, apply, val, nameOf, plotStage, mixColour, uid };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ISLR = API;
 })(typeof window !== 'undefined' ? window : globalThis);
