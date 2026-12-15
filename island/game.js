@@ -30,7 +30,7 @@ export async function startIsland(o) {
   const cv = o.canvas, W = () => cv.clientWidth || cv.width, H = () => cv.clientHeight || cv.height;
   const rend = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: !!o.keep });
   rend.setPixelRatio(TV ? 1 : Math.min(1.5, window.devicePixelRatio || 1)); rend.setSize(W(), H(), false);
-  rend.outputColorSpace = T.SRGBColorSpace; rend.toneMapping = T.NeutralToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap;
+  rend.outputColorSpace = T.SRGBColorSpace; rend.toneMapping = T.NeutralToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap; rend.shadowMap.autoUpdate = false; let shN = 0; /* islfast-p1 shadows every other frame */
   const sc = new T.Scene(); const pm = new T.PMREMGenerator(rend); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
   const SKY = new T.Color(0x9fd8f0); sc.background = SKY.clone(); sc.fog = new T.Fog(0x9fd8f0, 34, 80);
   const hemi = new T.HemisphereLight(0xfff6ea, 0x6a8a6a, .8); sc.add(hemi);
@@ -90,7 +90,7 @@ export async function startIsland(o) {
   }
 
   /* ---------- the house inside (a room far away, same scene) ---------- */
-  const IN = new T.Group(); IN.position.set(300, 0, 0); sc.add(IN); const RW = 7, RD = 5.6;
+  const IN = new T.Group(); IN.position.set(300, 0, 0); sc.add(IN); IN.visible = false; IN.matrixWorldAutoUpdate = false; /* islfast-p1 rooms skipped while outside */ const RW = 7, RD = 5.6;
   const HOUSEB = new T.Box3().setFromObject(Wd.HOUSEG); const DOOR = Wd.HOUSEX && Wd.HOUSEX.door || [HOUSE[0], HOUSEB.max.z + .35];
   const room = { wallM: null, floorM: null, items: new Map(), ver: '' };
   function stripeTex(a, b, dots) { return cvt(512, 512, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; if (a !== b) for (let i = 0; i < 8; i++) { g.fillRect(i * 64, 0, 26, h); g.fillStyle = '#ffffff55'; g.fillRect(i * 64 + 30, 0, 3, h); g.fillRect(i * 64 + 58, 0, 3, h); g.fillStyle = b } /* isl-r5t pin stripes + paper fibre so walls read as wallpaper */ { const r = (() => { let s = 3; return () => (s = (s * 16807) % 2147483647) / 2147483647 })(); for (let k = 0; k < 2600; k++) { g.fillStyle = r() < .5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.035)'; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 3) } } if (dots) { g.fillStyle = '#fff6'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(x * 64 + 45, y * 64 + 32, 5, 0, 7); g.fill() } } }) }
@@ -659,7 +659,7 @@ export async function startIsland(o) {
   let inside = false;
   function goInside(v, tree) {
     const wasTree = inTree; if (v) inTree = !!tree; const toDeck = !v && wasTree; // isl-b1 the treehouse room opens onto the deck
-    inside = v; for (const pl of P.values()) { if (pl.busy && pl.busy.k !== 'deco') { if (pl.busy.k === 'use' && IX) IX.useEnd(pl); pl.busy = null } pl.p.root.rotation.set(0, pl.ry, 0); pl.pick = false; pl.inside = v; const n = [...P.keys()].indexOf(pl.id); pl.y = 0; pl.deck = null;
+    inside = v; IN.visible = v; IN.matrixWorldAutoUpdate = v; if (v) IN.updateMatrixWorld(true); /* islfast-p1 */ for (const pl of P.values()) { if (pl.busy && pl.busy.k !== 'deco') { if (pl.busy.k === 'use' && IX) IX.useEnd(pl); pl.busy = null } pl.p.root.rotation.set(0, pl.ry, 0); pl.pick = false; pl.inside = v; const n = [...P.keys()].indexOf(pl.id); pl.y = 0; pl.deck = null;
       if (v && inTree) { pl.x = 300 + TROOM.x - .4 + n * .8; pl.z = TROOM.d / 2 - 1.0; pl.ry = Math.PI } else if (v) { pl.x = 300 - .5 + n * 1.0; pl.z = RD / 2 - 1.5; pl.ry = Math.PI } else if (toDeck) { pl.x = XB.DOOR3[0] - .4 + n * .8; pl.z = XB.DOOR3[1] + .25; pl.ry = 0; pl.deck = 'tree'; pl.y = XB.deckY(pl.x, pl.z) || 0 } else { pl.x = DOOR[0] - .5 + n * 1.0; pl.z = DOOR[1] + .6; pl.ry = 0 } anim(pl, 'idle') }
     lavi.inside = v; lavi.x = v ? (inTree ? 300 + TROOM.x + .9 : 300 + 1.2) : toDeck ? XB.DOOR3[0] + .9 : DOOR[0] + 1.2; lavi.z = v ? (inTree ? TROOM.d / 2 - .9 : RD / 2 - 1.2) : toDeck ? XB.DOOR3[1] + .2 : DOOR[1] + .9;
     const ex = toDeck ? XB.DOOR3 : [DOOR[0], DOOR[1]]; camT.x = v ? 300 + (inTree ? TROOM.x : 0) : ex[0]; camT.z = v ? -.2 : ex[1] + .6; camT.y = toDeck ? XB.deckY(ex[0], ex[1] + .25) || 0 : 0; camD = v ? (inTree ? (TV ? 10 : 8) : (TV ? 12.5 : 9.6)) : (TV ? 10 : 7.4); // cut, no swoop across the sea
@@ -909,9 +909,9 @@ export async function startIsland(o) {
     if (toastT && t > toastT) { toast.style.opacity = 0; toastT = 0 } if (helpEl && t > helpT) hideHelp();
     if (cardT && t > cardT) { card.style.display = 'none'; cardT = 0 }
     if (split) { const w = W() / 2, h = H(); rend.setScissorTest(true);
-      [[cam, camT], [cam2, camT2]].forEach(([c, t], i) => { sun.position.set(t.x - 9, t.y + 18, t.z + 10); sun.target.position.set(t.x, t.y, t.z); sun.target.updateMatrixWorld(); rend.setViewport(i * w, 0, w, h); rend.setScissor(i * w, 0, w, h); rend.render(sc, c) });
+      [[cam, camT], [cam2, camT2]].forEach(([c, t], i) => { sun.position.set(t.x - 9, t.y + 18, t.z + 10); sun.target.position.set(t.x, t.y, t.z); sun.target.updateMatrixWorld(); rend.setViewport(i * w, 0, w, h); rend.setScissor(i * w, 0, w, h); rend.shadowMap.needsUpdate = true; rend.render(sc, c) });
       rend.setScissorTest(false); rend.setViewport(0, 0, W(), H()) }
-    else rend.render(sc, cam);
+    else { rend.shadowMap.needsUpdate = !(shN++ & 1); rend.render(sc, cam) } /* islfast-p1 */
   }
   function nearest0(pl) { if (pl.busy) return null; if ((pl.nT = (pl.nT || 0) + 1) % 6 && pl.nc !== undefined) return pl.nc; pl.nc = nearest(pl); return pl.nc }
   function collect(pl, k) {
@@ -963,6 +963,6 @@ export async function startIsland(o) {
     help: () => showHelp(true),
     dispose() { dead = true; try { AMB.out && AMB.out.disconnect() } catch (_) { } cancelAnimationFrame(raf); window.removeEventListener('resize', resize); rend.dispose(); hud.innerHTML = '' },
     debugInside: v => goInside(v), debug: { camPos: () => cam.position.toArray(), hit: (x, z, r) => hitWorld(x, z, r), xb: () => XB, isle: () => IS, ix: () => IX, lavi: () => lavi, room: () => room, deco: () => deco, play: (id, c, f) => { const p = P.get(id); if (p) { p.anim = c; p.p.play(c, { from: f || .001 }); p.cheerT = 99; zoomOn(p, 60000) } }, camLavi: ms => { lavi.camT = performance.now() + ms }, card: (id, t, it) => { const p = P.get(id); if (p) { catchCard(p, { t, id: it }, '<em>NEW!</em> Biggest one yet'); cardT = performance.now() + 20000 } }, tool: (id, k) => { const p = P.get(id); if (p) { useTool(p, k, k === 'net' ? .9 : k === 'can' ? 1.3 : 1.1); anim(p, 'idle'); p.cheerT = 1.5; zoomOn(p, 2500) } }, near: id => { const p = P.get(id); const n = p && nearest(p); return n && { k: n.k, txt: n.txt, s: n.s } }, digs: () => digs.map(d => ({ i: d.i, id: d.id, x: d.g.position.x, z: d.g.position.z })), bottle: () => bottle && { x: bottle.x, z: bottle.z }, shoot: () => { shootT = 0 }, cols: (x, z, r) => [SOLID.filter(([cx, cz, cr]) => (x - cx) ** 2 + (z - cz) ** 2 < (cr + r) ** 2), BOX.filter(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r)], cam: (p, t) => { camOv = p ? { p, t } : null; sc.fog.near = p ? 300 : 34; sc.fog.far = p ? 500 : 80 }, trees: () => trees.filter(t => t.built === 'tree').map(t => ({ x: t.x, z: t.z })) }, // isl-fix2 test hooks (read-only views + start a shooting star)
-    shot() { rend.render(sc, cam); return cv.toDataURL('image/jpeg', .85) },
+    shot() { rend.shadowMap.needsUpdate = true; rend.render(sc, cam); return cv.toDataURL('image/jpeg', .85) },
   };
 }
