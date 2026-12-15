@@ -73,11 +73,11 @@ Object.assign(WMAP, { 's-elf': 'elf_shoes', 's-bunny': 'bunny_slippers', 's-skat
 const OUTFIT = { holiday_sweater: { top: 'sweater', topHex: '#D8343F' }, pajamas: { top: 'sweater', topHex: '#F5A9C8', bottom: 'jeans', pants: '#F5A9C8' }, chef_coat: { top: 'sweater', topHex: '#F7F5F0' },
   puffer: { top: 'hoodie', topHex: '#8E63D2' }, superhero: { top: 'sweater', topHex: '#D32F2F', bottom: 'jeans', pants: '#2347A8' }, denim_jacket: { top: 'sweater', topHex: '#4F7FB8' },
   moto_jacket: { top: 'sweater', topHex: '#2B2A30' }, graphic_tee: { top: 'tshirt', topHex: '#1E1E24' },
-  party_dress: { top: 'dress', topHex: '#E7478F' }, pleated_skirt: { bottom: 'skirt', pants: '#2E3E6E' },
+  party_dress: { top: 'dress', topHex: '#E7478F' }, pleated_skirt: { bottom: 'skirt', pants: '#2E3E6E' }, mini_jean: { bottom: 'skirt', pants: '#4F7DB8' }, mini_lace: { bottom: 'skirt', pants: '#F7F2EC' }, mini_tennis: { bottom: 'skirt', pants: '#F6F6F8' }, mini_leather: { bottom: 'skirt', pants: '#26262B' }, mini_wrap: { bottom: 'skirt', pants: '#C94F6D' }, mini_cargo: { bottom: 'skirt', pants: '#A89466' }, mini_tier: { bottom: 'skirt', pants: '#F29BB8' }, mini_sequin: { bottom: 'skirt', pants: '#C9A0F0' }, mini_leopard: { bottom: 'skirt', pants: '#D9A35B' } /* wear-p9 */,
   baggy_jeans: { bottom: 'jeans', pants: '#7FA3CC' }, flare_leggings: { bottom: 'jeans', pants: '#26262C' } }; /* wear-p4 */ /* wear-p3: an outfit replaces the top while worn */
 export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-cheek', 'w-ears', 'w-back', 'w-body', 'w-legs', 'w-feet'];
 Object.assign(WMAP, { 'w-beanie': 'beanie', 'w-bucket': 'bucket_hat', 'w-frk': 'freckles', 'w-gems': 'face_gems' }); /* wear-p8 set 8 */
-Object.assign(WMAP, { 'w-dress': 'party_dress', 'w-pleat': 'pleated_skirt', 'w-baggy': 'baggy_jeans', 'w-flare': 'flare_leggings' }); /* wear-p4 */
+Object.assign(WMAP, { 'w-dress': 'party_dress', 'w-pleat': 'pleated_skirt', 'w-mjean': 'mini_jean', 'w-mlace': 'mini_lace', 'w-mten': 'mini_tennis', 'w-mlea': 'mini_leather', 'w-mwrap': 'mini_wrap', 'w-mcargo': 'mini_cargo', 'w-mtier': 'mini_tier', 'w-mseq': 'mini_sequin', 'w-mleo': 'mini_leopard', 'w-baggy': 'baggy_jeans', 'w-flare': 'flare_leggings' }); /* wear-p4 */
 function wearOf(c) { const s = c && c.shop, w = s && s.wear; if (!w) return []; const out = [];
   for (const sl of WEAR_SLOTS) { const id = w[sl], g = id && WMAP[id]; if (!g) continue; const col = s.gcol && s.gcol[id] && s.gcol[id].c; out.push(col ? { id: g, color: col } : { id: g }) }
   return out }

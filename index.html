@@ -12880,7 +12880,8 @@ const GNS=(()=>{
     /* shopwear-p2 set 2 */['w-skates','wear','Roller Skates',100,{w:'roller_skates',s:'feet'}],['w-plat','wear','Platform Sneakers',75,{w:'platform_sneakers',s:'feet'}],['w-slides','wear','Fluffy Slides',75,{w:'fluffy_slides',s:'feet'}],
     /* shopwear-p3 set 3 */['w-denim','wear','Denim Jacket',150,{w:'denim_jacket',s:'body'}],['w-moto','wear','Moto Jacket',150,{w:'moto_jacket',s:'body'}],['w-tee','wear','Graphic Tee',75,{w:'graphic_tee',s:'body'}],
     /* shopwear-p8 set 8 */['w-beanie','wear','Pom Beanie',75,{w:'beanie',s:'head'}],['w-bucket','wear','Bucket Hat',75,{w:'bucket_hat',s:'head'}],['w-frk','wear','Freckles',50,{w:'freckles',s:'cheek'}],['w-gems','wear','Face Gems',75,{w:'face_gems',s:'cheek'}],
-    /* shopwear-p4 set 4 */['w-dress','wear','Party Dress',150,{w:'party_dress',s:'legs'}],['w-pleat','wear','Pleated Skirt',100,{w:'pleated_skirt',s:'legs'}],['w-baggy','wear','Baggy Jeans',100,{w:'baggy_jeans',s:'legs'}],['w-flare','wear','Flare Leggings',75,{w:'flare_leggings',s:'legs'}],
+    /* shopwear-p4 set 4 */['w-dress','wear','Party Dress',150,{w:'party_dress',s:'legs'}],['w-pleat','wear','Pleated Skirt',100,{w:'pleated_skirt',s:'legs'}],
+    /* shopwear-p9 set 9 */['w-mjean','wear','Jean Mini',75,{w:'mini_jean',s:'legs'}],['w-mlace','wear','Lace Mini',75,{w:'mini_lace',s:'legs'}],['w-mten','wear','Tennis Skirt',75,{w:'mini_tennis',s:'legs'}],['w-mlea','wear','Leather Mini',100,{w:'mini_leather',s:'legs'}],['w-mwrap','wear','Wrap Mini',75,{w:'mini_wrap',s:'legs'}],['w-mcargo','wear','Cargo Mini',75,{w:'mini_cargo',s:'legs'}],['w-mtier','wear','Tiered Mini',75,{w:'mini_tier',s:'legs'}],['w-mseq','wear','Sequin Mini',100,{w:'mini_sequin',s:'legs'}],['w-mleo','wear','Leopard Mini',100,{w:'mini_leopard',s:'legs'}],['w-baggy','wear','Baggy Jeans',100,{w:'baggy_jeans',s:'legs'}],['w-flare','wear','Flare Leggings',75,{w:'flare_leggings',s:'legs'}],
     /* Dec 2 unlockables: worn on your character (look = which saved character field and value). Prices from the spec: accessory 50, outfit 150, premium outfit 350 */
     ['s-hi','wear','High-tops',50,{w:'high_tops',s:'feet'}],['s-rain','wear','Rain Boots',50,{w:'rain_boots',s:'feet'}],['s-snow','wear','Snow Boots',50,{w:'snow_boots',s:'feet'}],['s-elf','wear','Elf Shoes',50,{w:'elf_shoes',s:'feet'}],
     ['s-bunny','wear','Bunny Slippers',75,{w:'bunny_slippers',s:'feet'}],['s-cowboy','wear','Cowboy Boots',75,{w:'cowboy_boots',s:'feet'}],['s-lite','wear','Light-up Sneakers',100,{w:'light_sneakers',s:'feet'}],['s-skate','wear','Ice Skates',100,{w:'ice_skates',s:'feet'}],
@@ -26730,7 +26731,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='189';
+const GN_VER='190';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
