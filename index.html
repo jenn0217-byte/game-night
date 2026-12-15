@@ -369,7 +369,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 (function () {
   'use strict';
   const off = (() => { try { if (/[?&](no3d|no3dpics)\b/.test(location.search)) return true; const c = document.createElement('canvas'); return !(c.getContext('webgl2') || c.getContext('webgl')) } catch (_) { return true } })();
-  let G = null, loading = null; const done = new Map(), queue = [], want = new Set(), pend = []; let busy = false, pid = 0;
+  let G = null, loading = null; const done = new Map(), queue = [], want = new Set(), pend = []; let busy = false, pid = 0; const FL = new Map(); /* c3dfill-p1 */
   /* ch3d-p2: never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved on the phone
      (localStorage) so the next start (splash, home) shows them at once. */
   const PV = 'c3d3:' /* hair178-p1 */, pre = (look, mood, kind) => PV + hash(JSON.stringify(look || {}) + '|' + (mood || '') + '|' + kind);
@@ -379,7 +379,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
   const MOOD = { cheer: { mouth: 'grin', anim: 'cheer', t: .35 }, happy: {}, '': {}, smug: { mouth: 'smirk' }, shocked: { mouth: 'oh' }, angry: { mouth: 'straight', anim: 'sulk', t: .5 }, pout: { mouth: 'straight', anim: 'sulk', t: .5 }, cry: { mouth: 'straight', anim: 'sulk', t: .5 }, sleepy: { mouth: 'small' } };
   function load() { if (off) return Promise.resolve(null); return loading || (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m => m.canWebGL() ? m.init() : null).then(g => { G = g; if (!g) unpend(); else { flush(); warm(); pump() } return g }).catch(e => { console.warn('3D pictures off:', e && e.message); unpend(); return null })) }
   function unpend() { for (const p of pend.splice(0)) for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`)) el.outerHTML = p.src }
-  function flush() { for (const p of pend.splice(0)) { const out = C3D.swap(p.src, p.look, p.mood, p.kind), k = (/\sdata-c3k="([^"]+)"/.exec(out.slice(0, out.indexOf('>'))) || [])[1];
+  function flush() { for (const p of pend.splice(0)) { const out = C3D.swap(p.src, p.look, p.mood, p.kind), k = (/\sdata-c3k="([^"]+)"/.exec(out.slice(0, out.indexOf('>'))) || [])[1]; FL.set(p.id, out);
     for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`)) {
       if (el.getAttribute('data-ch') !== 'img') { el.outerHTML = out; continue }
       /* ch3d-p3 a raster wrapper (svgBustImg): wait for the 3D picture under its key, or show it now */
@@ -408,6 +408,13 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>` }
   const C3D = window.C3D = {
     ver: 0, load, ready: () => !!G,
+    /* c3dfill-p1 fill the ready 3D pictures inside a tree that is not in the page yet (pump only reaches elements in the document) */
+    fill(root) { try { if (off || !G || !root || !root.querySelectorAll) return;
+      for (const el of [...root.querySelectorAll('[data-c3w]')]) { const o = FL.get(el.getAttribute('data-c3w')); if (o != null && el.getAttribute('data-ch') !== 'img' && el.parentNode) el.outerHTML = o }
+      for (const el of [...root.querySelectorAll('[data-c3k]')]) { const u = done.get(el.getAttribute('data-c3k')); if (!u || !el.parentNode) continue;
+        if (el.getAttribute('data-ch') === 'img') { el.outerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${u}" width="100" height="100"/></svg>`; continue }
+        const vb = (el.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number); if (vb.length !== 4 || vb.some(isNaN)) continue;
+        el.outerHTML = svgOf(el.outerHTML, vb, u) } } catch (e) { console.warn('3D fill', e && e.message) } },
     swap(src, look, mood, kind) {
       if (off || !src || typeof src !== 'string') return src;
       const mv = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(src); if (!mv) return src; const vb = mv.slice(1, 5).map(Number);
@@ -6632,7 +6639,7 @@ function resultMoment(g){try{if(!g||g.status!=='done'||!(g.winner==='p1'||g.winn
   let pre=null;try{pre=document.createElement('div');pre.className='gnkeep chrespre';pre.setAttribute('aria-hidden','true');pre.style.cssText='position:fixed;inset:0;opacity:.012;pointer-events:none;z-index:9998;contain:strict';const c=o.cloneNode(true);c.style.animation='none';c.style.position='absolute';try{window.GNH86&&GNH86.figs&&GNH86.figs(c)}catch(_){}c.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));pre.appendChild(c);const put=()=>{if(pre&&!o.isConnected)document.body.appendChild(pre)};requestAnimationFrame(()=>setTimeout(put,0))}catch(_){}
   const nf=fn=>{let d=0;const go=()=>{if(!d){d=1;try{fn()}catch(_){}}};requestAnimationFrame(()=>setTimeout(go,0));setTimeout(go,160)};
   /* the moment: a beat on the final move, then the card; confetti and a win tap for the winner, a quiet card for the loser */
-  setTimeout(()=>{try{if(route.screen==='game'&&route.id&&route.id!==g.id){try{if(pre)pre.remove();pre=null}catch(_){}return}}catch(_){}try{window.__chresSync&&window.__chresSync(o)}catch(_){}try{window.GNH86&&GNH86.figs&&GNH86.figs(o)}catch(_){}document.body.appendChild(o);nf(()=>{try{if(pre)pre.remove();pre=null}catch(_){}try{if(tie){gnSfx('ding');setTimeout(()=>{try{gnFx('coin',{pitch:.84})}catch(_){}},200)}else if(!gnResQuiet(g))gnSfx(mineWon?'win':'lose')}catch(_){}if((mineWon||tie)&&!gnResQuiet(g))nf(()=>{try{gnImpact(tie?'soft':'win')}catch(_){}nf(()=>{try{gnConfetti(tie?50:undefined)}catch(_){}})})});
+  setTimeout(()=>{try{if(route.screen==='game'&&route.id&&route.id!==g.id){try{if(pre)pre.remove();pre=null}catch(_){}return}}catch(_){}try{window.__chresSync&&window.__chresSync(o)}catch(_){}try{window.C3D&&C3D.fill&&C3D.fill(o)}catch(_){}/* c3dfill-p1 */try{window.GNH86&&GNH86.figs&&GNH86.figs(o)}catch(_){}document.body.appendChild(o);nf(()=>{try{if(pre)pre.remove();pre=null}catch(_){}try{if(tie){gnSfx('ding');setTimeout(()=>{try{gnFx('coin',{pitch:.84})}catch(_){}},200)}else if(!gnResQuiet(g))gnSfx(mineWon?'win':'lose')}catch(_){}if((mineWon||tie)&&!gnResQuiet(g))nf(()=>{try{gnImpact(tie?'soft':'win')}catch(_){}nf(()=>{try{gnConfetti(tie?50:undefined)}catch(_){}})})});
     setTimeout(()=>{if(o.isConnected)o.classList.add('out');setTimeout(()=>o.remove(),400)},6500)},(G[g.type]&&G[g.type].resBeat!=null)?G[g.type].resBeat:400)}catch(_){}}
 function gnResQuiet(g){try{const R=g&&window.__gnRQ&&window.__gnRQ[g.type];if(R)return !!R(g)}catch(_){}try{return !!(g&&G[g.type]&&G[g.type].resQuiet&&G[g.type].resQuiet(g))}catch(_){return false}}window.__gnRQok=1;
 const IMG={};function img(p,mood){const c=get(p),k=p+'|'+(mood||'')+'|'+JSON.stringify(c)+'|'+(window.C3D?C3D.ver:0);let e=IMG[k];if(!e){e=IMG[k]=new Image();e.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgBust(seas(c),mood||'').replace('<svg ','<svg width="264" height="264" '))}return e}
@@ -26723,7 +26730,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='188';
+const GN_VER='189';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
