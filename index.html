@@ -7600,7 +7600,7 @@ const KQ_FLOOR={desk:['#6B4428','#5A3820','plank'],hall:['#E9E2D2','#D6CCB6','ma
   dining:['#8C2E2E','#7A2424','carpet'],billiard:['#A8743F','#966434','plank'],plants:['#D58B66','#C47A55','tile'],ballroom:['#C99A5E','#B5874E','parquet'],kitchen:['#F4F1EA','#2E2E33','checker'],
   closet:['#B98A5E','#A67A50','plank'],laundry:['#DCE6EA','#C8D4DA','tile'],bath:['#BFE3EE','#A8D2E0','tile'],bed:['#C8A9DE','#B897D0','carpet'],
   a_office:['#5C3832','#422824','plank'],a_living:['#645348','#483B33','plank'],a_balcony:['#6A5349','#4C3B34','plank'],a_closet:['#492824','#341C19','plank'],a_kitchen:['#765644','#543D30','plank'],a_lavi:['#9C6A5F','#704C44','plank'],a_bath:['#779C8C','#557064','plank'],a_gothic:['#3B151F','#2A0F16','plank'],a_retro:['#6F4E46','#4F3832','plank']};
-/* q62: Our Apartment room pictures (Jen, Nov 22) */Object.assign(window.GNART||(window.GNART={}),{cs_lavi:'gi/10739a998b7db1.webp?v=1',cr_a_office:'gi/35e1407d029422.webp?v=1',cr_a_living:'gi/f5e223948df2b6.webp?v=1',cr_a_balcony:'gi/037369ef31c730.webp?v=1',cr_a_closet:'gi/6383d19444b7ec.webp?v=1',cr_a_kitchen:'gi/271f75d22b46f6.webp?v=1',cr_a_lavi:'gi/4e617105a9b17e.webp?v=1',cr_a_bath:'gi/a56afc82f0f68a.webp?v=1',cr_a_gothic:'gi/a23312c18bffbc.webp?v=1',cr_a_retro:'gi/39f9a5be8af7b7.webp?v=1'});
+/* q62: Our Apartment room pictures (Jen, Nov 22) */Object.assign(window.GNART||(window.GNART={}),{cs_lavi:'gi/349e7e0a3a021f.webp?v=1',cr_a_office:'gi/35e1407d029422.webp?v=1',cr_a_living:'gi/f5e223948df2b6.webp?v=1',cr_a_balcony:'gi/037369ef31c730.webp?v=1',cr_a_closet:'gi/6383d19444b7ec.webp?v=1',cr_a_kitchen:'gi/271f75d22b46f6.webp?v=1',cr_a_lavi:'gi/4e617105a9b17e.webp?v=1',cr_a_bath:'gi/a56afc82f0f68a.webp?v=1',cr_a_gothic:'gi/a23312c18bffbc.webp?v=1',cr_a_retro:'gi/39f9a5be8af7b7.webp?v=1'});
 const kqFloor=k=>KQ_FLOOR[k]||KQ_FLOOR.hall;
 function kqDefs(){let d='';
   for(const [k,[a,b,t]] of Object.entries(KQ_FLOOR)){
@@ -26731,7 +26731,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='193';
+const GN_VER='194';/*csl3d-p1*/
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
