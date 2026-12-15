@@ -26601,7 +26601,7 @@ function viewHome(){
   const tile=k=>ed?`<div class="t3 edit${FV.hide.includes(k)?' hid':''}">${ICON[k]||''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k)?'on':''}" aria-label="${FV.fav.includes(k)?'Unpin':'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k)?'on':''}" aria-label="${FV.hide.includes(k)?'Show':'Hide'}">${FV.hide.includes(k)?'Show':'Hide'}</button></span></div>`
     :`<button class="t3" data-act="new" data-k="${k}">${ICON[k]||''}<b>${hl(titleOf(k))}</b><em class="t3m">${(m=>m[0]+' · '+m[1]+' min')(gMeta(k))}</em>${rec(k)}</button>`;
   let h='';const tab=homeTab;
-  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */try{if(window.GNISL&&!practice)h+=GNISL.card()}catch(_){}/* isl-phone-p1 */try{if(window.GNWAL&&!practice&&me)h+=gnShopCard()}catch(_){}/* shopbtn-p1 */
+  if(tab==='play'&&!ui.tstOn){h+=gnHi();/* sent-p1 */try{if(window.GNTV&&!practice)h+=GNTV.card()}catch(_){}/* onesite-p1 */try{if(window.GNWAL&&!practice&&me)h+=gnShopCard()}catch(_){}/* shopbtn-p1 */try{if(window.GNISL&&!practice)h+=GNISL.card()}catch(_){}/* isl-phone-p1 */
     const ev=multi()&&!ui.roomF&&PPL.rooms.length>1,xm=[],xw=[],xh=[];
     if(ev)for(const r of PPL.rooms){if(r.k===window.GN_ROOM)continue;const S=PPL.sum[r.k];if(!S||!S.seat)continue;withRoom(r.k,()=>{for(const g of S.games){if(!G[g.type]||g.archived||g.status==='done')continue;if(oldgIsHid(g)){xh.push({g,k:r.k,t:g.updatedAt||0});continue}const my=mmv(g)||livev(g),it={g,k:r.k,t:g.updatedAt||0,old:oldgOld(g)};(my?xm:xw).push(it)}})}
     if(me&&hereNow()){const og=HERE.opp.gid&&games.find(x=>x.id===HERE.opp.gid);h+=`<div class="herebar"><i></i><b>On now</b>${og&&G[og.type]?`<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>`:''}</div>`}
@@ -26723,7 +26723,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='187';
+const GN_VER='188';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30201,7 +30201,39 @@ VB.sheet=function(k){const B=VB.B[k],ppl=(()=>{try{return pplPeople()}catch(_){r
 /* isl-phone-p1 Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't mistake it for the app page) */
 /* shopbtn-p1 Arcade Shop card on the home screen */
 function gnShopCard(){const n=GNWAL.left?GNWAL.left():0;return `<button class="gnshoprow" data-gnshop="1" aria-label="Arcade Shop, ${n} coins to spend"><span class="gnshic">${GNWAL.COINSVG||''}</span><span class="gnshtx"><b>Arcade Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`}
-window.GNISL={card:function(){return `<button class="islbig" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b><small>Our island with Lavi. Fish, grow flowers, fill Our Book and decorate our house. Same island as on the TV.</small></span><i>›</i></button>`},
+/* onesite-p1 Play on the TV: one place for phone games and TV games.
+   The TV server writes its join address to gn/{room}/meta/tv. Only rooms with a TV get the card.
+   Tap = this same window becomes the TV controller (full page, so motion sensors work); the TV page
+   signs Jen/Krystal in from ?seat= and shows a "Back to phone games" bar that comes back here. */
+(()=>{const T={url:null,st:null,room:null,at:0,busy:0,pingAt:0};
+ function stTxt(){return T.st==='on'?'<span class="tvst on">● TV is ready</span>':T.st==='wait'?'<span class="tvst wait">● Turn on the TV screen</span>':T.st==='off'?'<span class="tvst off">● TV is off right now</span>':'<span class="tvst">Checking the TV…</span>'}
+ function html(){return `<button class="tvbig${T.st==='off'?' off':''}" data-act="tv-open"><span class="tvic">📺</span><span class="tvtx"><b>Play on the TV</b><small>Bowling, Kart Dash, Lavi Party and more on the big screen. ${stTxt()}</small></span><i>›</i></button>`}
+ function paint(){const old=document.querySelector('.tvbig');if(!T.url){if(old)old.remove();return}
+   if(old){old.outerHTML=html();return}
+   const at=document.querySelector('.gnhi');if(at&&homeOn())at.insertAdjacentHTML('afterend',html())}
+ function homeOn(){try{return homeTab==='play'&&!practice}catch(_){return false}}
+ async function ping(){if(!T.url)return;T.pingAt=Date.now();
+   try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
+     const r=await fetch(new URL('/api/health2',T.url).href+'?t='+Date.now(),{cache:'no-store',signal:ac.signal});clearTimeout(to);
+     const j=r.ok?await r.json():null;T.st=j&&j.tvs>0?'on':j?'wait':'off'}catch(_){T.st='off'}
+   paint()}
+ async function load(){const room=window.GN_ROOM;if(!room||T.busy)return;
+   if(T.room===room&&Date.now()-T.at<120000){if(Date.now()-T.pingAt>30000)ping();return}
+   T.busy=1;T.at=Date.now();if(T.room!==room){T.url=null;T.st=null}T.room=room;
+   try{const F=window.firebase;if(F&&F.firestore&&F.apps&&F.apps.length&&window.GN_FB&&!window.GN_FB.mock){
+       const d=await F.firestore().collection('gn').doc(room).collection('meta').doc('tv').get();const u=d.exists?d.data().url:null;
+       T.url=typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null}}catch(_){}
+   T.busy=0;paint();if(T.url)ping()}
+ window.GNTV={card:function(){setTimeout(load,0);return T.url?html():''},
+  open:function(){if(!T.url)return;
+    if(T.st==='off'){try{toast('The TV is off right now. It works when the game computer is on.')}catch(_){}ping();return}
+    let seat=null;try{seat=(me==='p1'||me==='p2')?me:null}catch(_){}
+    const u=new URL(T.url);if(seat)u.searchParams.set('seat',seat);u.searchParams.set('from','app');u.searchParams.set('app',location.origin+location.pathname);
+    try{gnSfx('start')}catch(_){}location.href=u.href},_T:T,_load:load,_paint:()=>{paint();ping()}};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tv-open"]');if(!b)return;e.stopPropagation();e.preventDefault();GNTV.open()},true);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.url)ping()});
+})();
+window.GNISL={card:function(){return `<button class="islrow" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b></span><i>›</i></button>`},
  open:async function(){try{if(document.getElementById('gisl'))return;try{closeModal()}catch(_){}
   const o=document.createElement('div');o.id='gisl';o.innerHTML='<div class="g3dload"><b>Lavi Island</b><span>Rowing over…</span></div>';document.body.appendChild(o);
   let h=await fetch('island/index.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
@@ -33231,4 +33263,11 @@ html.dark #chx.m3.m3mvon .m3hint{background:rgba(36,37,44,.88);color:#fff}`;
 })();
 
 </script>
-</body></html>
+<style>/* onesite-p1 */
+.tvbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #6d5dfc;background:linear-gradient(135deg,#ece8ff,#dcecff);color:#2e2a55;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}
+.tvbig .tvic{font-size:34px;line-height:1}.tvbig .tvtx{flex:1;display:flex;flex-direction:column;gap:3px}
+.tvbig b{font-size:20px;color:#4a3bd6}.tvbig small{font-size:13px;opacity:.92;line-height:1.25}.tvbig>i{font-style:normal;font-size:28px;color:#6d5dfc}
+.tvbig .tvst{font-weight:800;white-space:nowrap}.tvbig .tvst.on{color:#16a34a}.tvbig .tvst.wait{color:#b7791f}.tvbig .tvst.off{color:#8a8aa0}
+.islrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:6px 0 10px;padding:12px 16px;border-radius:18px;border:2px solid #e3e6ee;background:#fff;color:#1d1d2b;cursor:pointer;font:inherit}.islrow .islic{font-size:28px;line-height:1}.islrow .isltx{flex:1}.islrow b{font-size:19px}.islrow>i{font-style:normal;font-size:24px;color:#9aa0b4}
+.tvbig.off{filter:saturate(.35);opacity:.8}.tvbig:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+</style></body></html>
