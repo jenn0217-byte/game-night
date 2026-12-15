@@ -1,4 +1,27 @@
-<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
+   buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
+(function(){
+  function vp(doc){try{var m=doc.querySelector('meta[name=viewport]');if(!m){m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';(doc.head||doc.documentElement).appendChild(m)}
+    var c=m.getAttribute('content')||'';if(!/maximum-scale/.test(c))c+=',maximum-scale=1';if(!/user-scalable/.test(c))c+=',user-scalable=no';m.setAttribute('content',c)}catch(_){}}
+  function guard(w){var doc;try{doc=w.document}catch(_){return}if(!doc||doc.__nozoom)return;doc.__nozoom=1;try{w.__nozoom=1}catch(_){}
+    vp(doc);try{var st=doc.createElement('style');st.textContent='html{-webkit-text-size-adjust:100%;text-size-adjust:100%}*{touch-action:manipulation}';(doc.head||doc.documentElement).appendChild(st)}catch(_){}
+    var last=0,lx=0,ly=0;
+    doc.addEventListener('touchend',function(e){try{if(e.touches&&e.touches.length)return;var t=e.changedTouches&&e.changedTouches[0];if(!t)return;var now=Date.now(),el=e.target;
+      var quick=now-last<380&&Math.abs(t.clientX-lx)<45&&Math.abs(t.clientY-ly)<45;last=now;lx=t.clientX;ly=t.clientY;
+      if(!quick||!e.cancelable||!el||!el.closest)return;
+      if(el.closest('input,textarea,select,[contenteditable],canvas,iframe'))return; // games and typing keep their own touches
+      if(w.getComputedStyle(el).touchAction==='none')return;
+      e.preventDefault();last=0; // stops the zoom; give the tap its click back
+      el.dispatchEvent(new w.MouseEvent('click',{bubbles:true,cancelable:true,view:w,clientX:t.clientX,clientY:t.clientY,screenX:t.screenX,screenY:t.screenY}))}catch(_){}},{passive:false,capture:true});
+    ['gesturestart','gesturechange'].forEach(function(n){doc.addEventListener(n,function(e){try{e.preventDefault()}catch(_){}},{passive:false})});
+    doc.addEventListener('dblclick',function(e){try{if(!(e.target&&e.target.closest&&e.target.closest('input,textarea,[contenteditable]')))e.preventDefault()}catch(_){}},{passive:false});
+    // frames: guard each same-origin frame once it loads
+    function frames(){try{var fs=doc.querySelectorAll('iframe');for(var i=0;i<fs.length;i++){var f=fs[i];if(f.__nzf)continue;f.__nzf=1;f.addEventListener('load',function(){try{guard(this.contentWindow)}catch(_){}});try{if(f.contentDocument&&f.contentDocument.readyState!=='uninitialized')guard(f.contentWindow)}catch(_){}}}catch(_){}}
+    try{new w.MutationObserver(frames).observe(doc.documentElement,{childList:true,subtree:true})}catch(_){}frames();
+  }
+  guard(window);
+})();
+</script><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* g3d-p1 */
 #gisl{position:fixed;inset:0;z-index:99999;background:#bfe6f7}#gisl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}#gisl .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#4a3560;z-index:2;background:linear-gradient(#bfe6f7,#ffe9f2);font-weight:700}#gisl .g3dload b{font-size:34px;color:#e7478f}.gnshoprow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border-radius:18px;border:3px solid #F2A93B;background:linear-gradient(#FFF6D6,#FFE7F1);color:#5a3a12;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}.gnshoprow:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(0,0,0,.18)}.gnshoprow .gnshic{width:40px;height:40px;flex:none;display:grid;place-items:center}.gnshoprow .gnshic svg{width:38px;height:38px}.gnshoprow .gnshtx{flex:1;display:flex;flex-direction:column;gap:3px}.gnshoprow b{font-size:20px;color:#C46A0C;display:flex;align-items:center;gap:6px}.gnshoprow small{font-size:13px;opacity:.9;line-height:1.25}.gnshoprow .gnshc{font-weight:800;color:#8a5a10}.gnshoprow i{font-style:normal;font-size:28px;color:#F2A93B}.gnshoprow .gnshnew{display:none;font:800 11px Fredoka,Nunito,system-ui,sans-serif;font-style:normal;background:#FF7AB6;color:#fff;border-radius:9px;padding:2px 7px;letter-spacing:.03em}.gnshoprow.dot .gnshnew{display:inline-block}
 .islbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #42c99a;background:linear-gradient(#dff7ff,#e9fbe2);color:#2c4a3a;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}.islbig .islic{font-size:34px;line-height:1}.islbig .isltx{flex:1;display:flex;flex-direction:column;gap:3px}.islbig b{font-size:20px;color:#1f8a66}.islbig small{font-size:13px;opacity:.85;line-height:1.25}.islbig i{font-style:normal;font-size:28px;color:#42c99a}
@@ -399,7 +422,19 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
   };
   load();
 })();
-</script></head><body>
+</script><style>/* gx-p1 */
+#gnx{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:100001;width:44px;height:44px;padding:0;border-radius:50%;border:2.5px solid #fff;background:rgba(28,22,52,.78);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+#gnx[hidden]{display:none!important}
+#gnx svg{width:20px;height:20px;display:block}
+#gnx:active{transform:scale(.92)}
+#gnxs{position:fixed;inset:0;z-index:100002;background:rgba(28,22,52,.5);display:flex;align-items:flex-end;justify-content:center;animation:gnxf .16s ease-out}
+.gnxc{background:#fff;color:#1c1634;width:100%;max-width:520px;box-sizing:border-box;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;text-align:center;animation:gnxu .2s cubic-bezier(.2,.9,.3,1.2)}
+.gnxc b{font-size:21px}
+.gnxc p{margin:0 0 6px;font-size:15px;opacity:.75}
+.gnxc .btn{width:100%}
+@keyframes gnxf{from{opacity:0}}
+@keyframes gnxu{from{transform:translateY(40px)}}
+</style></head><body>
 <script>/* GN_IOS_LAYER */
 (function(){const nat=window.requestAnimationFrame.bind(window),natCancel=window.cancelAnimationFrame.bind(window);
 let q=[],ids=0,driving=false,last=0;
@@ -26688,7 +26723,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='186';
+const GN_VER='187';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -31073,6 +31108,37 @@ if(/[?&]arcparty=/.test(location.search)){const q=new URLSearchParams(location.s
     const post=o=>{try{parent.postMessage(Object.assign({ap:1,k},o),'*')}catch(_){}};let last=-1,sent=0;
     setInterval(()=>{if(sent)return;const S=ARS&&ARS.S;if(!S){if(last>=0||!ARS){sent=1;post({t:'end',v:Math.max(0,last)})}return}const v=Math.round(S.score||0);if(S.over){sent=1;post({t:'end',v})}else if(v!==last){last=v;post({t:'sc',v})}},250);
     post({t:'ready'});render();return}}
+
+/* gx-p1 (Dec 14, Jen: "for all games ... they need to be able to click out"): a way out of every game.
+   When a game screen has no back arrow you can see and tap (arcade games, Mini Golf 3D, Lavi Island ...),
+   a round X shows top-left. It asks first, then goes home the same way the app's own back arrow does. */
+(()=>{if(window.top!==window)return; // Arcade Party on the TV runs the app in a frame: the TV controls that
+const X=document.createElement('button');X.id='gnx';X.type='button';X.hidden=true;X.setAttribute('aria-label','Leave this game');
+X.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+document.body.appendChild(X);
+const ov=()=>document.getElementById('g3d')||document.getElementById('gisl');
+const inGame=()=>{try{return route&&route.screen==='game'}catch(_){return false}};
+const seen=e=>{const r=e.getBoundingClientRect();if(r.width<8||r.height<8)return false;const cx=r.left+r.width/2,cy=r.top+r.height/2;if(cx<0||cy<0||cx>innerWidth||cy>innerHeight)return false;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity<.3)return false;const t=document.elementFromPoint(cx,cy);return !!t&&(t===e||e.contains(t))};
+function need(){if(document.getElementById('gnxs'))return false;if(ov())return true;if(!inGame())return false;
+  try{if(ui.modal)return false}catch(_){} // a sheet is open: it has its own close
+  for(const b of document.querySelectorAll('[data-act=home]'))if(seen(b))return false;return true}
+function tick(){X.style.pointerEvents='none';let n=false;try{n=need()}catch(_){}X.style.pointerEvents='';if(X.hidden===n)X.hidden=!n}
+setInterval(tick,400);
+function ask(){if(document.getElementById('gnxs'))return;const d=document.createElement('div');d.id='gnxs';
+  d.innerHTML='<div class="gnxc" role="dialog" aria-label="Leave this game"><b>Leave this game?</b><p>You’ll go back to home.</p><button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>';
+  document.body.appendChild(d);X.hidden=true}
+function leave(){const s=document.getElementById('gnxs');if(s)s.remove();
+  const o=ov();if(o){try{if(o.id==='g3d'){if(history.state&&history.state.g3d)history.back();else GNG3D.close()}else{if(history.state&&history.state.gisl)history.back();else GNISL.close()}}catch(_){o.remove()}}
+  try{closeModal()}catch(_){}
+  if(inGame()){const b=document.createElement('button');b.dataset.act='home';b.hidden=true;(document.getElementById('view')||document.body).appendChild(b);b.click();b.remove()}
+  X.hidden=true}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('#gnx,[data-gx],#gnxs');if(!t)return;
+  e.stopPropagation();e.preventDefault();
+  if(t.id==='gnx'){try{gnFx('tick',{pitch:.8})}catch(_){}ask();return}
+  if(t.id==='gnxs'||t.dataset.gx==='stay'){const s=document.getElementById('gnxs');if(s)s.remove();tick();return}
+  if(t.dataset.gx==='leave'){try{gnFx('tick',{pitch:.7})}catch(_){}leave()}},true);
+window.GNX={need,leave,ask};
+})();
 
 render();
 if(!me){if(practice){me='p1'}else if(!window.GN_FB)openModal('who')}
