@@ -7,6 +7,25 @@ const INKW=.014;const INK=new T.MeshBasicMaterial({color:0x2a1c38,side:T.BackSid
 INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*OUTW;').replace('void main() {','uniform float OUTW;\nvoid main() {');s.uniforms.OUTW={value:.012}};
 function inkify(root,w){ root.updateMatrixWorld(true); const adds=[]; root.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh&&!o.userData.noink){ let g=new T.BufferGeometry(); g.setAttribute('position',o.geometry.getAttribute('position').clone()); if(o.geometry.index)g.setIndex(o.geometry.index.clone()); g=BGU.mergeVertices(g,1e-3); g.computeVertexNormals();
   const s=new T.Vector3(); o.getWorldScale(s); const m=INK.clone(); const ww=(w||INKW)/Math.max(.0001,(s.x+s.y+s.z)/3); m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*'+ww.toFixed(5)+';')}; const h=new T.Mesh(g,m); h.userData.noink=1; adds.push([o,h]); o.castShadow=true; o.receiveShadow=true }}); adds.forEach(([o,h])=>o.add(h)); return root }
+/* islfast-p2 join pieces that never move into one mesh per look (outlines too) */
+function staticMerge(g,keep,prot){ try{ g.updateMatrixWorld(true); const inv=new T.Matrix4().copy(g.matrixWorld).invert(); const B=new Map(), kill=[];
+  const ok=o=>o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.morphTargetInfluences&&o.geometry&&o.geometry.attributes.position&&!Object.keys(o.geometry.morphAttributes||{}).length&&!o.renderOrder&&o.visible&&o.geometry.drawRange.count===Infinity;
+  const mk=m=>prot.has(m)?m.uuid:[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.map&&m.map.uuid,m.side,m.transparent,m.opacity,m.depthWrite,m.depthTest,m.alphaTest,m.vertexColors,m.flatShading,m.toneMapped,m.fog,m.blending,m.polygonOffset,m.onBeforeCompile?String(m.onBeforeCompile):''].join('|');
+  g.traverse(o=>{ if(!ok(o)) return; for(let q=o;q&&q!==g;q=q.parent){ if(keep.has(q)||!q.visible) return } if(!o.children.every(c=>ok(c)&&!c.children.length)) return;
+    const M4=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld); if(M4.determinant()<0) return;
+    const ink=!!o.userData.noink&&!Array.isArray(o.material)&&o.material.side===T.BackSide; const mats=Array.isArray(o.material)?o.material:[o.material];
+    const ge=o.geometry; const grs=Array.isArray(o.material)&&ge.groups.length?ge.groups:[{start:0,count:Infinity,materialIndex:0}];
+    const ni=ge.index?ge.toNonIndexed():ge.clone(); if(!ni.attributes.normal) ni.computeVertexNormals(); ni.applyMatrix4(M4); const n=ni.attributes.position.count;
+    for(const gr of grs){ const m=mats[gr.materialIndex]; if(!m) continue; const s0=Math.min(gr.start,n), c=Math.min(gr.count,n-s0); if(c<=0) continue;
+      const vc=!ink&&m.vertexColors, cz=vc&&ni.attributes.color?ni.attributes.color.itemSize:3; const k=mk(m)+'|'+o.castShadow+'|'+o.receiveShadow+'|'+(ink?'i':'m')+cz; const sub=new T.BufferGeometry();
+      for(const a of ink?['position','normal']:vc?['position','normal','uv','color']:['position','normal','uv']){ const at=ni.attributes[a]||(a==='color'?new T.BufferAttribute(new Float32Array(n*3).fill(1),3):new T.BufferAttribute(new Float32Array(n*2),2)); sub.setAttribute(a,new T.BufferAttribute(at.array.slice(s0*at.itemSize,(s0+c)*at.itemSize),at.itemSize)) }
+      let b=B.get(k); if(!b){ b={m,cs:o.castShadow,rs:o.receiveShadow,ink,L:[]}; B.set(k,b) } b.L.push(sub) }
+    kill.push(o) });
+  const out=[]; for(const b of B.values()){ const geo=BGU.mergeGeometries(b.L,false); if(!geo) return g; out.push([geo,b]) }
+  for(const o of kill) o.removeFromParent();
+  for(const [geo,b] of out){ geo.computeBoundingSphere(); const me=new T.Mesh(geo,b.m); me.castShadow=b.cs; me.receiveShadow=b.rs; if(b.ink) me.userData.noink=1; me.userData.merged=1; g.add(me) }
+  g.updateMatrixWorld(true); g.userData.merged=[kill.length,out.length] }catch(e){ console.warn('staticMerge',e) } return g }
+
 
 /* ---------- model loading ---------- */
 const LD=new GLTFLoader(); const cache={};
@@ -239,7 +258,7 @@ function cottage(){ const [cx]=HOUSE, X0=-.2, X1=4.2, Z0=-4.3, Z1=.08; const HW=
   g.position.y=by; g.updateMatrixWorld(true);
   win(-1.4,PL+1.3,FZ,0,1); win(1.4,PL+1.3,FZ,0,1); win(-HW,PL+1.3,0,-Math.PI/2,1); win(HW,PL+1.3,0,Math.PI/2,1); win(-1.1,PL+1.3,-HD,Math.PI,0); win(1.1,PL+1.3,-HD,Math.PI,0);
   sc.add(g); g.updateMatrixWorld(true); HOUSEX.wins=HOUSEX.wins.map(v=>v.applyMatrix4(new T.Matrix4()).toArray()); inkify(g,.012);
-  HOUSEX.mats={roof:[roofM],ridge:ridgeM,wall:[sideM,gableM],door:[doorM,doorS],shut:[shutM],slat:slatM}; HOUSEX.box=[X0-.12,Z0-.12,X1+.12,Z1+.1]; HOUSEX.door=[cx,Z1+.35]; HOUSEX.fz=Z1; HOUSEX.solid=[[cx-1.0+.0,(Z0+Z1)/2+FZ+.75,.1],[cx+1.0,(Z0+Z1)/2+FZ+.75,.1]];
+  HOUSEX.mats={roof:[roofM],ridge:ridgeM,wall:[sideM,gableM],door:[doorM,doorS],shut:[shutM],slat:slatM}; HOUSEX.box=[X0-.12,Z0-.12,X1+.12,Z1+.1]; HOUSEX.door=[cx,Z1+.35]; HOUSEX.fz=Z1; HOUSEX.solid=[[cx-1.0+.0,(Z0+Z1)/2+FZ+.75,.1],[cx+1.0,(Z0+Z1)/2+FZ+.75,.1]]; staticMerge(g,new Set([DOORG]),new Set(Object.values(HOUSEX.mats).flat())); /* islfast-p2 */
   for(let i=0;i<6;i++){ const p=new T.Mesh(new T.SphereGeometry(.2,12,10),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.7,roughness:1,depthWrite:false})); p.userData.ph=i/6; sc.add(p); SMOKE.push(p) }
   return g }
 function houseColors(e){ e=e||{}; const M=HOUSEX.mats; if(!M) return; const set=(L,c)=>L.forEach(m=>m.color.set(c)); set(M.roof,e.roof||'#ef7f86'); M.ridge.color.set(e.roof||'#ef7f86').multiplyScalar(.75); set(M.wall,e.wall||'#fff4e6'); set(M.door,e.door||'#2f8a80'); set(M.shut,e.shut||'#8fd1c0'); M.slat.color.set(e.shut||'#8fd1c0').multiplyScalar(.82) }
@@ -280,7 +299,7 @@ function shopStall(){ const [sx,sz]=SHOP; const g=new T.Group(); g.position.set(
   const cb=new T.Group(); cb.position.set(1.3,0,1.45); cb.rotation.y=-.35; g.add(cb); for(const s of [-1,1]){ const pn=new T.Mesh(new T.BoxGeometry(.6,.78,.04),[dark,dark,dark,dark,M(0xffffff,{map:chalk}),M(0xffffff,{map:chalk})]); pn.position.set(0,.4,s*.12); pn.rotation.x=-s*.16; pn.rotation.y=s>0?0:Math.PI; cb.add(pn) }
   sc.add(g); g.updateMatrixWorld(true); inkify(g,.011);
   const bb=new T.Box3(); for(const [x,z] of [[-2.2,-.85],[1.5,-.85],[-2.2,.8],[1.5,.8]]) bb.expandByPoint(new T.Vector3(x,0,z).applyMatrix4(g.matrixWorld));
-  HOUSEX.shopBox=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]; HOUSEX.shopLamps=lmats; return g }
+  HOUSEX.shopBox=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]; HOUSEX.shopLamps=lmats; staticMerge(g,new Set(),new Set(lmats)); /* islfast-p2 */ return g }
 
 /* sizes in character heights (C_H = 1.05): see the sizing chart */
 const SZ={house:3.1, door:1.35, shop:2.9, tree:3.4, pine:3.6, palm:3.8, bush:.75, flower:.4, fence:.55, lamp:1.9, bench:.72, rock:.45};

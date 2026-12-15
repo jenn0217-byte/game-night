@@ -1,4 +1,4 @@
-<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
+<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
    buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
 (function(){
   function vp(doc){try{var m=doc.querySelector('meta[name=viewport]');if(!m){m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';(doc.head||doc.documentElement).appendChild(m)}
@@ -26731,7 +26731,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='191';
+const GN_VER='192';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
