@@ -32,7 +32,12 @@ export const CFG = {
   snow_boots: { feet: 1 }, cowboy_boots: { feet: 1, tuck: .15 }, roller_skates: { feet: 1 }, elf_shoes: { feet: 1 },
   holiday_sweater: { body: 1, pat: 'knit', none: 1 }, pajamas: { body: 1, pat: 'plaid', legs: 1 }, chef_coat: { body: 1 }, puffer: { body: 1, pat: 'quilt', push: .009 },
   superhero: { body: 1, pat: 'web', legs: 1, legpat: 0, cuffs: 1 }, denim_jacket: { body: 1, pat: 'denim' }, moto_jacket: { body: 1, pat: 'leather' }, graphic_tee: { body: 1 }, bunny_slippers: { feet: 1 }, ice_skates: { feet: 1 }, gold_sneakers: { feet: 1 }, fluffy_slides: { feet: 1 },
-  party_dress: { body: 1, pat: 'sparkle', skirtpat: 1, skirt: .022 }, pleated_skirt: { leg: 1, none: 1, skpat: 'pleat', skirt: .008, pleats: .0045 },
+  party_dress: { body: 1, undies: 1, pat: 'sparkle', skirtpat: 1, skirt: .022 }, pleated_skirt: { leg: 1, none: 1, undies: 1, skpat: 'pleat', skirt: .008, pleats: .0045 },
+  /* wear-p9 mini skirts */ mini_jean: { leg: 1, none: 1, undies: 1, skpat: 'mjean', skirt: .003, short: .8, hem: 'fray' }, mini_lace: { leg: 1, none: 1, undies: 1, skpat: 'mlace', skirt: .012, short: .8, hem: 'scallop' },
+  mini_tennis: { leg: 1, none: 1, undies: 1, skpat: 'mten', skirt: .012, pleats: .0045, short: .8 }, mini_leather: { leg: 1, none: 1, undies: 1, skpat: 'mlea', skirt: .002, short: .78 },
+  mini_wrap: { leg: 1, none: 1, undies: 1, skpat: 'mwrap', skirt: .008, short: .8, hem: 'wrap' }, mini_cargo: { leg: 1, none: 1, undies: 1, skpat: 'mcargo', skirt: .004, short: .8 },
+  mini_tier: { leg: 1, none: 1, undies: 1, skpat: 'mtier', skirt: .016, short: .8, tiers: .005 }, mini_sequin: { leg: 1, none: 1, undies: 1, skpat: 'sparkle', skirt: .004, short: .78 },
+  mini_leopard: { leg: 1, none: 1, undies: 1, skpat: 'mleo', skirt: .008, short: .8 },
   baggy_jeans: { leg: 1, none: 1, baggy: 1, jpat: 'denim' }, flare_leggings: { leg: 1, none: 1, flare: 1, jpat: 'legging', hide: 1 },
   backpack:       { bone: 'chest', drape: { x: .095, top: .595, bot: .385, back: -.18 } },
 };
@@ -190,7 +195,38 @@ const PAT = {
     c=mix(c,c*.6,.5*clamp(t1+t2,0.,1.)); c=mix(c,vec3(.75,.12,.15),clamp(t3,0.,1.)*.8); c*=sh;`,
   tights: `float L=step(q.y,.315)*step(abs(q.x+.003),.092); float sh=.75+.5*pow(abs(sin(atan(q.x,q.z)*2.)),6.); c=mix(c,vec3(.028,.028,.034)*sh,L);`,
   legging: `c*=.9+.12*pow(abs(sin(atan(q.x,q.z)*2.)),8.);`,
-  leather: `c*=.96;` };
+  leather: `c*=.96;`,
+  /* wear-p9 */ undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
+  mjean: `float a=atan(q.x+.003,q.z-.01);float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);
+    float hy=smoothstep(.312,.302,q.y); float fr=fract(sin(dot(floor(vec2(a*90.,q.y*700.)),vec2(12.9,78.2)))*43758.5); c=mix(c,min(c*1.7+.12,vec3(1.)),hy*(.45+.55*fr));
+    float wb=step(.371,q.y); c=mix(c,c*.86,wb); float st=step(abs(q.y-.3715),.0007)*step(.42,fract(a*44.));
+    float fly=step(abs(a-.07),.006)*step(.33,q.y)*step(q.y,.371)*step(.42,fract(q.y*170.)); float flyc=step(abs(length(vec2((a-.0)*.06,q.y-.333))-.0042),.0006)*step(q.y,.333)*step(0.,a);
+    float pk=0.; for(int s=0;s<2;s++){ float sg=s==0?1.:-1.; float aa=a*sg; float cy=.371-.026*smoothstep(.32,1.05,aa); float sc=step(abs(q.y-cy),.0008)*step(.32,aa)*step(aa,1.05)*step(.42,fract(aa*40.));
+      float bk=abs(aa)-2.45; float px=bk*.07, py=q.y-.345; float bx=step(abs(px),.0125)*step(abs(py),.0135); float be=bx*(1.-step(abs(px),.011)*step(abs(py),.012))*step(.42,fract((aa+q.y*9.)*40.));
+      float vb=step(abs(abs(px)*.6+py),.0007)*step(py,.0)*step(-.0135,py)*step(abs(px),.0125); pk+=sc+be+vb; }
+    float rv=0.;
+    c=mix(c,vec3(.93,.66,.26),clamp(st+fly+flyc+pk,0.,1.)*.9); c=mix(c,vec3(.78,.62,.32),clamp(rv,0.,1.));
+    float bt=step(length(vec2(a*.07,q.y-.379)),.0024); c=mix(c,vec3(.72,.73,.76),bt);`,
+  mlace: `float a=atan(q.x+.003,q.z-.01);
+    vec3 lin=c*.58+vec3(.06,.03,.04); vec2 uv=vec2(a*7.,q.y*58.); vec2 cl=floor(uv); vec2 p=fract(uv)-.5; p.x+=.5*step(.5,fract(cl.y*.5))-.25;
+    float r=length(p), an=atan(p.y,p.x); float flower=smoothstep(.2,.17,r*(1.+.35*cos(5.*an))); float hole=smoothstep(.07,.05,r); float mesh=step(.82,max(abs(sin(uv.x*9.42)),abs(sin(uv.y*9.42))));
+    float lace=clamp(flower-hole+mesh*.6,0.,1.); float band=smoothstep(.318,.312,q.y); float eye=step(length(vec2(fract(a*13./6.2832*6.2832/6.2832*1.)-.5,(q.y-.306)*60.)),.22)*band;
+    c=mix(lin,c,lace); c=mix(c,lin,eye); float wb=step(.372,q.y); c=mix(c,c*.92,wb);`,
+  mten: `float a=atan(q.x+.003,q.z-.01);float pf=fract(a*3.8197); c*=mix(.62,1.1,smoothstep(0.,.8,pf))*(1.-.4*smoothstep(.8,1.,pf));float s2=step(abs(q.y-.305),.0026)+step(abs(q.y-.314),.0026); c=mix(c,vec3(.12,.18,.42),clamp(s2,0.,1.));`,
+  mlea: `float a=atan(q.x+.003,q.z-.01);c*=.9+.14*pow(abs(sin(a*2.)),6.); float zp=step(abs(a),.014)*step(.33,q.y); float tth=step(.5,fract(q.y*260.)); c=mix(c,mix(vec3(.62,.48,.18),vec3(.95,.8,.4),tth),zp);
+    float st=(step(abs(q.y-.312),.0007)+step(abs(q.y-.378),.0007))*step(.45,fract(a*50.)); c=mix(c,vec3(.45),st*.8); float rg=step(abs(length(vec2(a*.07,q.y-.333))-.0032),.0009); c=mix(c,vec3(.85,.72,.35),rg);`,
+  mwrap: `float a=atan(q.x+.003,q.z-.01);float e=(a-.15)-(.38-q.y)*14.; float edge=smoothstep(.0,.12,e); c*=mix(1.,.8,1.-edge); float ln=step(abs(e),.045); c=mix(c,c*.45,ln);
+    float rf=step(abs(e+.08),.05)*(.8+.2*sin(q.y*900.)); c=mix(c,c*1.15,rf*.6); float wb=step(.372,q.y); c=mix(c,c*.9,wb);
+    vec2 bp=vec2((a-1.0)*.07,q.y-.366); float tie=step(length(bp),.004)+step(length(vec2(abs(bp.x)-.008,bp.y*1.4)),.0055); float tl=step(abs((a-1.15)*.07-(q.y-.37)*.25),.0016)*step(q.y,.37)*step(.335,q.y); c=mix(c,c*.78,clamp(tie+tl,0.,1.));`,
+  mcargo: `float a=atan(q.x+.003,q.z-.01);float tw=.92+.08*sin((q.x-q.y)*1600.); c*=tw; float wb=step(.371,q.y); c=mix(c,c*.86,wb);
+    float pk=0., fl=0., bt=0.; for(int s=0;s<2;s++){ float sa=s==0?1.05:-1.05; float px=(a-sa)*.07, py=q.y-.335; float box=step(abs(px),.016)*step(abs(py),.017);
+      float ed=box*(1.-step(abs(px),.0145)*step(abs(py),.0155)); pk+=ed; fl+=step(abs(px),.017)*step(abs(py-.012),.0055); bt+=step(length(vec2(px,py-.009)),.0022); }
+    c=mix(c,c*.72,clamp(pk,0.,1.)); c=mix(c,c*1.08,clamp(fl,0.,1.)); c=mix(c,c*.6,clamp(fl,0.,1.)*step(.0047,abs(q.y-.335-.012))); c=mix(c,vec3(.25,.22,.18),clamp(bt,0.,1.));
+    float st=step(abs(q.y-.3715),.0007)*step(.42,fract(a*44.)); c=mix(c,c*.6,st);`,
+  mtier: `float a=atan(q.x+.003,q.z-.01);float tr=fract((.392-q.y)/((.392-.25)*.62/3.)); c*=.62+.38*smoothstep(0.,.3,tr); c*=1.-.12*smoothstep(.9,1.,tr); c*=.97+.03*sin(a*36.); float lw=step(tr,.05)*step(.5,fract(a*45.)); c=mix(c,vec3(.98,.96,.97),lw*.7);`,
+  mleo: `float a=atan(q.x+.003,q.z-.01);vec2 uv=vec2(a*3.4,q.y*36.); vec2 cl=floor(uv); vec2 o=vec2(fract(sin(dot(cl,vec2(12.9,78.2)))*43758.5),fract(sin(dot(cl,vec2(39.3,11.1)))*24634.6))*.4-.2;
+    vec2 p=fract(uv)-.5-o; float pa=atan(p.y,p.x); float d=length(p*vec2(1.,1.25))*(1.+.12*sin(pa*2.+cl.x*1.7)); float gap=step(.22,fract(pa*.477+o.x*3.));
+    float ring=smoothstep(.29,.26,d)*smoothstep(.14,.18,d)*gap; float core=smoothstep(.18,.14,d); c=mix(c,c*.72,core); c=mix(c,vec3(.16,.11,.08),ring);` };
 function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const code = PAT[key]; const uM = { value: M || new T.Matrix4() };
   if (key === 'leather') { c.roughness = .42; c.metalness = .06 } if (key === 'plaid' || key === 'denim') { c.roughness = .92; c.metalness = 0 }
   if (code) { c.onBeforeCompile = sh => { sh.uniforms.uPatM = uM; sh.vertexShader = 'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPatPos = (uPatM * vec4(position, 1.0)).xyz;');
@@ -203,20 +239,27 @@ function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).fin
   for (const n in P.meshes) { const m = P.meshes[n], mat = m.material; if (!mat || Array.isArray(mat)) continue; const src = mat.userData.patSrc || mat, nm = m.userData.mat0 || src.name || '';
     let want = c && c.pat && (TOPM.test(nm) || (c.legs && c.legpat !== 0 && LEGM.test(nm))) ? c.pat : null;
     if (!want && SKM.test(nm)) want = c && c.skirtpat ? c.pat : (c2 && c2.skpat) || null;
-    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights';
+    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies)) && !(c && c.legs)) want = 'undies'; /* wear-p9: shorts under minis */
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
     if (want) { if (mat.userData.patKey !== want) { const pm = patMat(src, want, rootM(P, m)); pm.userData.patKey = want; m.material = pm } } else if (mat.userData.patSrc) m.material = src }
   for (const n of ['body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const hide = !!(((c && c.legs && (n !== 'body_jeans_cuffs' || c.cuffs)) || (c2 && c2.hide && !(c && c.legs))) && !(n === 'body_jeans_cuffs' && P.wearTuck));
     if (hide) { if (m.userData.wearShownO == null) m.userData.wearShownO = m.visible; m.visible = false } else if (m.userData.wearShownO != null) { m.visible = m.userData.wearShownO; m.userData.wearShownO = null }
     for (const o of P.outl || []) if (o.userData.src === m) o.visible = m.visible }
-  puff(P, c && c.push || 0); skirtFlare(P, (c && c.skirt) || (c2 && c2.skirt) || 0, (c && c.skirt) ? 0 : (c2 && c2.pleats) || 0);
+  puff(P, c && c.push || 0); SKX = c && c.skirt ? null : (c2 && (c2.short || c2.hem || c2.tiers) ? c2 : null); skirtFlare(P, (c && c.skirt) || (c2 && c2.skirt) || 0, (c && c.skirt) ? 0 : (c2 && c2.pleats) || 0);
   jeansTuck(P, P.wearFeet && P.wearTuck && jeansOn(P) ? P.wearTuck : 0) }
+let SKX = null; /* wear-p9 */
 function skirtFlare(P, amt, pl) {   // party dress / pleated skirt: the skirt stands out more toward the hem
   for (const n of ['mk_dress_skirt', 'mk_skirt', 'mk_dress_long_skirt']) { const m = P.meshes[n]; if (!m) continue; const src = m.userData.flSrc || m.geometry; m.userData.flSrc = src;
-    const fk = amt + '/' + (pl || 0); if ((m.userData.flAmt || '0/0') === fk) continue; m.userData.flAmt = fk; let g = src;
+    const X = n === 'mk_skirt' ? SKX : null, fk = amt + '/' + (pl || 0) + (X ? '/' + [X.short, X.hem, X.tiers] : ''); if ((m.userData.flAmt || '0/0') === fk) continue; m.userData.flAmt = fk; let g = src;
     if (amt) { g = src.clone(); const M = rootM(P, m), Mi = M.clone().invert(), p = g.attributes.position, w = new T.Vector3(), P2 = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) { w.fromBufferAttribute(p, i).applyMatrix4(M); const t = sm(.39, .25, w.y), dx = w.x + .003, dz = w.z - .012, L = Math.hypot(dx, dz) || 1, an = Math.atan2(dx, dz), fr = ((an * 3.8197) % 1 + 1) % 1, k = amt * t * (pl ? 1 : 1 + .08 * Math.sin(an * 9)) + (pl ? pl * (.35 + .65 * sm(.385, .3, w.y)) * (fr < .8 ? fr / .8 : (1 - fr) / .2) : 0);
-        w.x += dx / L * k; w.z += dz / L * k * .9; w.y += k * .25; w.applyMatrix4(Mi); P2[3 * i] = w.x; P2[3 * i + 1] = w.y; P2[3 * i + 2] = w.z }
+        let k2 = k; if (X) { const y0 = w.y, hT = sm(.31, .25, y0);
+          if (X.tiers) { const tr = t * 3; k2 += X.tiers * (Math.floor(tr) + sm(.15, .85, tr % 1)) }
+          if (X.short && y0 < .392) w.y = .392 - (.392 - y0) * X.short;
+          if (X.hem === 'fray') { const h = Math.sin(an * 211.7) * 43758.5; w.y += hT * .0035 * ((h - Math.floor(h)) - .5) }
+          else if (X.hem === 'scallop') w.y += hT * .005 * (1 - Math.abs(Math.sin(an * 13)));
+          else if (X.hem === 'wrap') w.y -= hT * .026 * Math.max(0, Math.cos(an - .55)) ** 2 }
+        w.x += dx / L * k2; w.z += dz / L * k2 * .9; w.y += k2 * .25; w.applyMatrix4(Mi); P2[3 * i] = w.x; P2[3 * i + 1] = w.y; P2[3 * i + 2] = w.z }
       g.setAttribute('position', new T.BufferAttribute(P2, 3)); g.computeVertexNormals() }
     P.root.traverse(o => { if (o.isMesh && (o === m || o.userData.src === m)) o.geometry = g }) } }
 function puff(P, amt) {   // puffer: the top swells out between the quilting lines
