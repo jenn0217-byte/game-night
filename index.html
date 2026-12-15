@@ -1,4 +1,4 @@
-<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
+<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><!-- words-p1 --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
    buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
 (function(){
   function vp(doc){try{var m=doc.querySelector('meta[name=viewport]');if(!m){m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';(doc.head||doc.documentElement).appendChild(m)}
@@ -6633,7 +6633,7 @@ function resultMoment(g){try{if(!g||g.status!=='done'||!(g.winner==='p1'||g.winn
   if(window.__resHold&&window.__resHold(g)){setTimeout(()=>{try{resultMoment(games.find(x=>x.id===g.id)||g)}catch(_){}},(G[g.type]&&G[g.type].fastRes)?16:400);return}const key='gn-chres-'+g.id;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');if(route.screen==='game'&&route.id&&route.id!==g.id)return;
   const tie=g.winner==='tie',w=tie?(me||'p1'):g.winner,l=w==='p1'?'p2':'p1',W={...get(w),tcx:PCOL[w]},L={...get(l),tcx:PCOL[l]},mineWon=!tie&&w===me,mw=tie?'happy':(W.win||'cheer'),ml=tie?'happy':(L.lose||'pout');let rline='';try{rline=(G[g.type]&&G[g.type].resLine&&G[g.type].resLine(g))||''}catch(_){}
   const o=document.createElement('div');o.className='chres';o.setAttribute('role','dialog');o.setAttribute('aria-label','Result');if(tie)o.classList.add('tie');o.dataset.gid=g.id;o.dataset.w=String(g.winner);o.dataset.key=key;
-  o.innerHTML=`<div class="chrescard"><b class="chrescap ${tie?'tie':mineWon?'win':'lose'}">${tie?'IT’S A TIE!':mineWon?'YOU WON!':esc(nameOf(w)).toUpperCase()+' WON!'}</b>${rline?`<small class="chresline">${esc(rline)}</small>`:''}<div class="chrespair"><div>${svgFull(W,mw).replace('<svg ',`<svg class="chm-${mw}" `)}<span>${esc(nameOf(w))}</span></div><div>${svgFull(L,ml).replace('<svg ',`<svg class="chm-${ml}" `)}<span>${esc(nameOf(l))}</span></div></div><div class="chresbtns"><button class="btn" data-act="rematch" data-id="${g.id}">Rematch</button><button class="btn ghost" type="button">Close</button></div></div>`;
+  o.innerHTML=`<div class="chrescard"><b class="chrescap ${tie?'tie':mineWon?'win':'lose'}">${tie?'IT’S A TIE!':mineWon?'YOU WON!':esc(nameOf(w)).toUpperCase()+' WON!'}</b>${rline?`<small class="chresline">${esc(rline)}</small>`:''}<div class="chrespair"><div>${svgFull(W,mw).replace('<svg ',`<svg class="chm-${mw}" `)}<span>${esc(nameOf(w))}</span></div><div>${svgFull(L,ml).replace('<svg ',`<svg class="chm-${ml}" `)}<span>${esc(nameOf(l))}</span></div></div><div class="chresbtns"><button class="btn" data-act="rematch" data-id="${g.id}">Play again</button><button class="btn ghost" type="button">Close</button></div></div>`;
   o.addEventListener('click',e=>{try{const t=e.target;if(t&&t!==o&&t.closest&&t.closest('.chrescard')&&!t.closest('button'))return}catch(_){}o.remove();/* q53: a tap on the dimmed area that lands on the Join rematch button under the card joins it */try{if(e.target===o){const u=document.elementFromPoint(e.clientX,e.clientY),b=u&&u.closest&&u.closest('.rejoin');if(b)b.click()}}catch(_){}});
   /* q53: lay the card out once, unseen, while the end of the game is still playing (it used to be styled, laid out and painted in the frame it appeared) */
   let pre=null;try{pre=document.createElement('div');pre.className='gnkeep chrespre';pre.setAttribute('aria-hidden','true');pre.style.cssText='position:fixed;inset:0;opacity:.012;pointer-events:none;z-index:9998;contain:strict';const c=o.cloneNode(true);c.style.animation='none';c.style.position='absolute';try{window.GNH86&&GNH86.figs&&GNH86.figs(c)}catch(_){}c.querySelectorAll('[data-act]').forEach(b=>b.removeAttribute('data-act'));pre.appendChild(c);const put=()=>{if(pre&&!o.isConnected)document.body.appendChild(pre)};requestAnimationFrame(()=>setTimeout(put,0))}catch(_){}
@@ -7922,8 +7922,8 @@ G.clue={morph:true,mprep(t,v){const sm=t.querySelector('.bar .drawer>summary');i
       else{pill='Pick your suspect';bot='<div class="gp-bot"></div>';sheet=`<div class="gp-sheet csheet kqsh"><h3>Who are you this game?</h3><p class="sub">${taken?`${nm(opp)} is ${cn(g,taken)}. `:''}${cn(g,'s0')} always goes first.</p><div class="cprow big">${g.cats.s.map((n,i)=>{const t=taken==='s'+i;return `<button class="cpk2 kqs kqpk${t?' dim':''}" data-act="clue-pickpawn" data-s="s${i}" ${t?'aria-disabled="true"':''} aria-label="${esc(n)}${t?', taken':''}"><i>${(g.theme||'manor')==='manor'&&(window.GNART||{})['cs_'+i]?`<span class="kqpor" style="--c:${SUS_COL[i]}"><img src="${GNART['cs_'+i]}" alt="" draggable="false"></span>`:kqPawn(SUS_COL[i])}</i><small>${esc(shortN(n))}</small>${t?`<em>${nm(opp)}</em>`:''}</button>`}).join('')}</div></div>`;sheet=kqPkWrap(g,sheet);if(KQ_SWAPID===g.id&&kqStage('pk|'+g.id,1)<1)sheet=''}}
     else if(g.status==='done'){
       pill=g.winner?(g.winner===me?'<b>YOU WON!</b> You cracked the case':`<b>${esc(nameOf(g.winner)).toUpperCase()} WON!</b> ${nm(g.winner)} cracked the case`):'<b>CASE UNSOLVED</b> Nobody solved it';
-      bot=`<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="clue-case">See the case file</button><button class="gp-x" data-act="clue-again">Rematch</button></div></div>`;
-      if(ui.g.caseOpen)sheet=`<div class="gp-sheet csheet kqsh kqcase"><div class="kqcfh"><h3>The case file</h3><button class="kqx" data-act="clue-casex" aria-label="Close">✕</button></div><div class="cardset${ui.g.caseShown?'':' flipin'}">${[g.sol.s,g.sol.w,g.sol.r].map((c,j)=>`<span class="cflip" style="--d:${.4+j*.5}s"><span class="cback"><b>?</b></span>${cardHtml(g,c)}</span>`).join('')}</div><p class="sub kqcase">${kqLine(g,[g.sol.s,g.sol.w,g.sol.r])}.</p>${(g.accs||[]).filter(a=>!a.correct).map(a=>`<p class="sub">${a.by===me?'You':nm(a.by)} guessed ${kqLine(g,a.ask)}.</p>`).join('')}<div class="row"><button class="btn" data-act="clue-again">Rematch</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div></div>`;
+      bot=`<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="clue-case">See the case file</button><button class="gp-x" data-act="clue-again">Play again</button></div></div>`;
+      if(ui.g.caseOpen)sheet=`<div class="gp-sheet csheet kqsh kqcase"><div class="kqcfh"><h3>The case file</h3><button class="kqx" data-act="clue-casex" aria-label="Close">✕</button></div><div class="cardset${ui.g.caseShown?'':' flipin'}">${[g.sol.s,g.sol.w,g.sol.r].map((c,j)=>`<span class="cflip" style="--d:${.4+j*.5}s"><span class="cback"><b>?</b></span>${cardHtml(g,c)}</span>`).join('')}</div><p class="sub kqcase">${kqLine(g,[g.sol.s,g.sol.w,g.sol.r])}.</p>${(g.accs||[]).filter(a=>!a.correct).map(a=>`<p class="sub">${a.by===me?'You':nm(a.by)} guessed ${kqLine(g,a.ask)}.</p>`).join('')}<div class="row"><button class="btn" data-act="clue-again">Play again</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
     } else if(g.pending){const ask=kqLine(g,g.pending.ask);
       if(g.pending.by===me){pill=`${nm(opp)} is checking their cards`;bot=`<div class="gp-bot"><div class="cwait kq-check">You suggested ${ask}<span class="kq-dots"><i></i><i></i><i></i></span></div></div>`}
       else{const mineC=g.pending.ask.filter(c=>g.hands[me].includes(c));pill=`Show ${nm(g.pending.by)} a card`;bot=`<div class="gp-bot"></div>`;
@@ -8474,7 +8474,7 @@ G.dots={title:'Dots & Boxes',blurb:'Draw lines. Close a box to claim it and go a
     else cap=can?(g.again&&(g.lines||{})[g.last]===me?`<span class="dcap go">${g.again>1?'DOUBLE! ':''}GO AGAIN!</span>`:'<span class="dcap go">YOUR TURN</span>'):`<span class="dcap">WAITING FOR ${nm(g.turn).toUpperCase()}...</span>`;
     const left=n*n-c.p1-c.p2;
     const sub=st==='done'?`${Math.max(c.p1,c.p2)} boxes to ${Math.min(c.p1,c.p2)}`:since||(can&&dtHintOn()?'Tap between two dots to draw a line. Close a box to go again.':`${left} box${left===1?'':'es'} left`);
-    const foot=st==='done'?`<div class="dfoot">${wgAgain(g,`<button class="btn" data-act="dots-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=st==='done'?`<div class="dfoot">${wgAgain(g,`<button class="btn" data-act="dots-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Dots &amp; Boxes')}<div class="dots-sc">
       <div class="dhud">${av(me)}<div class="dmid">${cap}<small class="${since?'dsince':''}">${sub}</small></div>${av(op)}</div>
       <div class="dstage"><div class="dots${can?' can':''}" style="grid-template-columns:${tpl};grid-template-rows:${tpl}">${h}</div></div>${foot}</div>`},
@@ -11421,7 +11421,7 @@ G.fish={title:'Go Fish',blurb:'Ask for ranks and collect sets of four.',
     const n=hand.length;
     const rc={};hand.forEach(cd=>{const r=rankOf(cd);rc[r]=(rc[r]||0)+1});
     const cardsH=hand.map((cd,k)=>{const r=rankOf(cd),lastOf=k===n-1||rankOf(hand[k+1])!==r;return `<button class="fcard${seen&&!seen.includes(cd)?' new':''}" style="--c:0;--row:0;z-index:${k+1}" ${can?`data-act="fish-ask" data-r="${r}"`:'disabled'} aria-label="${r} of ${suitOf(cd)}">${fsCardSvg(cd)}${lastOf&&rc[r]>1?`<i class="fx${rc[r]===3?' hot':''}" aria-hidden="true">×${rc[r]}</i>`:''}</button>`}).join('');
-    const foot=g.status==='done'?`<div class="ffoot">${wgAgain(g,`<button class="btn" data-act="fish-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=g.status==='done'?`<div class="ffoot">${wgAgain(g,`<button class="btn" data-act="fish-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Go Fish')}${FS_DEFS}<div class="fsc${can?' mine':''}">
       <div class="fhud">${av(me)}<div class="ofan" aria-label="${nm(opp)} has ${on} cards">${ofan}<span class="fcnt">${on}</span></div>${av(opp)}</div>
       <div class="fpond" aria-label="Pond, ${pn} cards">${pond}${pn?'':'<span class="fempty">Pond is empty</span>'}<span class="fplab">POND · ${pn}</span><div class="fmsg">${cap}${sub?`<small>${sub}</small>`:''}</div></div>
@@ -12389,7 +12389,7 @@ function sbTail(g){return g&&g.status==='done'?120:350}
 function sbCardPending(g){try{if(document.querySelector('body>.chres'))return true;if(practice||(g.updatedAt||0)<1793386000000)return false;if(!(g.winner==='p1'||g.winner==='p2'))return false;
   if(ui.g.sbEndShow)return false;if(ui.g.sbEnd0===g.id)return false;if(ui.g.sbEnd1!==g.id){ui.g.sbEnd1=g.id;if((localStorage.getItem('gn-chres-'+g.id)||localStorage.getItem('gn-chres-'+me+g.id))&&!SB_FX.run&&!ui.g.rp){ui.g.sbEnd0=g.id;return false}}return true}catch(_){return false}}
 function sbEndBox(g){if(sbCardPending(g))return '';return g.winner===me?'YOU WON!':esc(nameOf(g.winner)).toUpperCase()+' WON!'}
-function sbEndPill(g){if(sbCardPending(g))return '';return `<button class="sb-pill go sb-again" data-act="battle-again">Rematch</button>`}
+function sbEndPill(g){if(sbCardPending(g))return '';return `<button class="sb-pill go sb-again" data-act="battle-again">Play again</button>`}
 /* lay the screen out to its height: the face and the pill row grow with spare height, the grid stays centred */
 function sbFit2(sea,w,sv){if(!sea||!w||!sv)return;const small=matchMedia('(max-height:600px)').matches,f0=small?46:64,p0=small?50:68,l0=small?44:52;
   const vb=sv.viewBox.baseVal;if(!vb||!vb.width)return;const k=vb.height/vb.width,cs=sea.style,fc=parseFloat(cs.getPropertyValue('--sbf'))||f0,pc=parseFloat(cs.getPropertyValue('--sbph'))||p0;
@@ -14337,7 +14337,7 @@ function sfUI(){const S=SFS,ov=document.getElementById('sfov');if(!S||!ov)return
     const mine=sfColOf(me),theirs=sfColOf(other(me)),sw=`<div class="sfsw"><span>Your color</span>${SF_PAL.map(([n,c])=>`<button data-act="bb-col" data-c="${c}" aria-label="${n}" title="${n}" style="background:${c}" class="${c===mine?'on':''}"${c===theirs||(c==='#FF2D87'&&!sfIsK(me))?' disabled':''}></button>`).join('')}</div>`;
     h=sw+`<div class="sfrow">${b('bb-solo','On my own')}${canLive&&!done?b('bb-live','Play live with '+esc(nameOf(other(me))),'sfalt'):''}</div><div class="sfnote">${done?(g.winner==='tie'?'Last game was a tie':g.winner===me?'You won the last game':esc(nameOf(g.winner))+' won the last game'):best?'Best on your own: level '+best:'Tap a kid, tap the snow to walk, hold to wind up'}</div>${done?`<div class="sfrow">${b('bb-again','New live game','sfalt')}</div>`:''}`}
   else if(S.phase==='over'&&S.mode==='solo')h=`<div class="sfnote sfbig">Level ${S.level} · ${S.score||0} points${(S.score||0)>(S.prevBestScore||0)?' · new best!':' · best '+(S.prevBestScore||0)}</div><div class="sfrow">${b('bb-solo','Play again')}${b('bb-menu','Menu','sfalt')}</div>`;
-  else if(S.phase==='over'&&S.mode==='live')h=`<div class="sfrow">${b('bb-again','Rematch')}${b('bb-menu','Menu','sfalt')}</div>`;
+  else if(S.phase==='over'&&S.mode==='live')h=`<div class="sfrow">${b('bb-again','Play again')}${b('bb-menu','Menu','sfalt')}</div>`;
   else if(S.phase==='lobby')h=`<div class="sfnote">They open this game and tap Play live</div><div class="sfrow">${b('bb-menu','Back','sfalt')}</div>`;
   ov.innerHTML=h;ov.className='sfov'+(h?' on':'')}
 window.__sf=()=>SFS;
@@ -14471,7 +14471,7 @@ G.ttt={title:'Tic Tac Toe',blurb:'Three in a row. Quick and classic.',
     const lastOpp=g.status==='active'&&g.last!=null&&g.b[g.last]!=='.'&&g.b[g.last]===opM;
     const note=g.status==='done'?`BEST OF 5 · ${ser.w[me]}–${ser.w[opp]}`:can?(lastOpp?`${esc(nameOf(opp))} played ${TTT_SPOT[g.last]}`:ttHintOn()&&!g.b.replace(/\./g,'')?'Tap a square. Three in a row wins.':`BEST OF 5 · GAME ${ser.n}`):`BEST OF 5 · GAME ${ser.n}`;
     const nextLbl=ser.champ?'New series →':`Game ${ser.n+1} →`;
-    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="ttt-again">${nextLbl}</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="ttt-again">${nextLbl}</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Tic Tac Toe')}<div class="tsc chalk">
         <div class="thud">${tttAv(me,'You',myM,can,tttPips(me,ser.w[me]))}<div class="tmid">${cap}<small class="tnote${lastOpp&&can?' opp':''}">${note}</small></div>${tttAv(opp,nm(opp),opM,g.status==='active'&&g.turn===opp,tttPips(opp,ser.w[opp]))}</div>
         <div class="tbw"><div class="tbd"><svg class="tsv" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${grid}${marks}${strike}</g></svg><div class="tcells">${cells}</div></div></div>
@@ -14522,7 +14522,7 @@ G.uttt={title:'Super Tic Tac Toe',blurb:'Nine boards in one. Where you play deci
     const where=k=>TTT_SPOT[k];
     const note=g.status==='done'?'':can?(al.length===1?`Play in the glowing ${where(al[0])} board`:g.last<0?'Your square picks the board they play in next':'Play in any open board'):(al.length===1?`They must play in the ${where(al[0])} board`:'They can play anywhere');
     const won=p=>[...g.W].filter(c=>c===(g.x===p?'X':'O')).length;
-    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="uttt-again">Rematch</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="uttt-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Super Tic Tac Toe')}<div class="tsc utsc chalk">
       <div class="thud">${tttAv(me,'You',myM,can,tttPips(me,Math.min(3,won(me))))}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp,nm(opp),opM,g.status==='active'&&g.turn===opp,tttPips(opp,Math.min(3,won(opp))))}</div>
       <div class="tbw"><div class="tbd utbd"><svg class="tsv" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${s}</g></svg><div class="utcells">${cells.join('')}</div></div></div>${foot}</div>`},
@@ -14571,7 +14571,7 @@ G.bingo={title:'Bingo',blurb:'Your own card. Take turns calling balls. First to 
     else if(ready)cap='<span class="tcap go">YOU HAVE BINGO! TAP IT</span>';
     else if(can)cap='<span class="tcap go">YOUR TURN · CALL 2 BALLS</span>';else cap=`<span class="tcap">${esc(nameOf(opp).toUpperCase())} CALLS NEXT</span>`;
     const near=n=>n===0?'BINGO!':n===1?'1 away!':n+' to go';
-    const ctl=g.status!=='active'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="bingo-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`
+    const ctl=g.status!=='active'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="bingo-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
       :`<div class="bgctl"><button class="bgcall" ${can?'data-act="bingo-call"':'disabled'}>${can?'Call 2 balls':'Their turn to call'}</button><button class="bgshout${ready?' ready':''}" ${ready?'data-act="bingo-shout"':'disabled'}>BINGO!</button></div>
         <label class="bgauto"><input type="checkbox" data-act="bingo-auto" ${auto?'checked':''}> Auto-daub my numbers</label>`;
     return `${head('Bingo')}<div class="tsc bgsc">
@@ -14702,7 +14702,7 @@ G.dg={title:'Draw & Guess',blurb:'Draw a word, they guess it from letter tiles, 
   view(g){const opp=other(me),mine=g.turn===me,pts=g.pts||{p1:0,p2:0};
     const hud=`<div class="thud">${tttAv(me,'You','',mine,`<span class="bgnear">${pts[me]||0} coins</span>`)}<div class="tmid"><span class="tcap ${mine?'go':''}">${dgCap(g)}</span><small class="tnote">🔥 Streak ${g.streak||0}${g.best?` · best ${g.best}`:''}</small></div>${tttAv(opp,nm(opp),'',!mine&&g.status==='active',`<span class="bgnear">${pts[opp]||0} coins</span>`)}</div>`;
     let body='';
-    if(g.status==='done')body=`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="dg-again">New game</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`;
+    if(g.status==='done')body=`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="dg-again">New game</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
     else if(g.phase==='pick'&&mine){const last=g.last?`<div class="dglast ${g.last.ok?'ok':'no'}">${g.last.ok?`${esc(nameOf(g.last.by))} got <b>${esc(g.last.word.toUpperCase())}</b>! +${g.last.tier} coins each`:`${esc(nameOf(g.last.by))} gave up on <b>${esc(g.last.word.toUpperCase())}</b>. Streak reset.`}</div>`:'';
       body=`${last}<div class="dgpick"><h3>Pick a word to draw</h3>${(g.choices||[]).map((w,i)=>`<button class="dgw dgt${i+1}" data-act="dg-word" data-i="${i}"><b>${esc(w.toUpperCase())}</b><span>${['Easy','Medium','Hard'][i]} · ${i+1} coin${i?'s':''}</span></button>`).join('')}
         <form class="dgown" data-act="dg-own-form"><input id="dg-own" maxlength="20" placeholder="Or type your own (inside jokes!)" autocomplete="off"><button class="btn" type="button" data-act="dg-own">Draw it</button></form>
@@ -14789,7 +14789,7 @@ G.rps={title:'Rock Paper Scissors',blurb:'Pick in secret, then shoot! First to 3
     const pips=p=>`<span class="tpips ${p}">${[0,1,2].map(i=>`<i class="${i<(sc[p]||0)?'on':''}"></i>`).join('')}</span>`;
     const btns=g.status==='active'?(mine?`<div class="rpslock">Locked in: <b>${RPS_E[mine]} ${RPS_N[mine]}</b><span>${theirs?'Revealing…':esc(nameOf(opp))+' hasn’t picked yet'}</span></div>`
       :`<div class="rpsbtns">${['r','p','s'].map(k=>`<button class="rpsb" data-act="rps-pick" data-k="${k}"><span>${RPS_E[k]}</span><b>${RPS_N[k]}</b></button>`).join('')}</div>`)
-      :`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="rps-again">Rematch</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`;
+      :`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="rps-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
     const theirState=g.status==='active'?`<span class="rpsst">${theirs?'✓ picked':'thinking…'}</span>`:'';
     return `${head('Rock Paper Scissors')}<div class="tsc rpssc">
       <div class="thud">${tttAv(me,'You','',g.status==='active'&&!mine,pips(me))}<div class="tmid">${cap}<small class="tnote">${res}</small></div>${tttAv(opp,nm(opp),'',g.status==='active'&&!theirs,pips(opp)+theirState)}</div>
@@ -15032,7 +15032,7 @@ function arcDefine(key,d){ARC[key]=d;
       return `${head(d.title)}<div class="tsc arcsc" style="--ac1:${d.c1};--ac2:${d.c2}"><div class="thud">${tttAv(me,'You','',!r[me]&&g.status==='active','')}<div class="tmid"><span class="tcap${!r[me]&&g.status==='active'?' go':''}">${g.status==='done'?'FINAL':r[me]?'DONE':'YOUR GO'}</span><small class="tnote">${msg}</small></div>${tttAv(o,nm(o),'',!r[o]&&g.status==='active','')}</div>
         ${key==='diner'?`<div class="arccard"><div class="arcico">${ICON[key]||''}</div><h3>${esc(d.title)}</h3><p>${esc(d.how)}</p>`:`<div class="arccard ac2"><div class="acburst"></div><div class="arcico">${ICON[key]||''}</div><h3>${esc(d.title)}</h3><p class="acblurb">${esc(d.blurb||'')}</p><p class="achow">${esc(d.how)}</p>`}
         <div class="arcsc2"><div class="${g.winner===me?'w':''}"><span>You</span>${best(me)}</div><div class="${g.winner===o?'w':''}"><span>${esc(nameOf(o))}</span>${best(o)}</div></div>
-        ${g.status==='active'&&!r[me]?`<button class="btn arcplay" data-act="${key}-play">▶ Play</button>`:g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="${key}-again">Rematch</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:''}
+        ${g.status==='active'&&!r[me]?`<button class="btn arcplay" data-act="${key}-play">▶ Play</button>`:g.status==='done'?`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:''}
         ${!r[me]?'':`<button class="link" style="min-height:44px;padding:0 14px" data-act="${key}-practice">Practice run (doesn't count)</button>`}${key==='kart'&&window.__k15?__k15.btn(g):''}</div></div>`},
     after(g){wgRmToast(g);const sc=document.querySelector('#view .tsc.arcsc');if(sc){const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;sc.style.minHeight=Math.max(300,Math.floor(vh-top-pb))+'px'}
       if(ARS&&ARS.gid===g.id&&ARS.on)arcMount(g)},
@@ -15145,7 +15145,7 @@ G.xword={title:'Crossword Together',blurb:'One crossword, both of you filling it
     const clue=cur?`<div class="xwclue"><b>${cur.n} ${cur.d?'Down':'Across'}</b>${esc(cur.cl)}</div>`:`<div class="xwclue dim">Tap a square to start. Tap again to switch across/down.</div>`;
     const list=d=>words.map((w,k)=>w.d===d?`<button class="xwli${sel&&sel.w===k?' on':''}${xwCells(w,cols).every(i=>g['x'+i])?' fill':''}" data-act="xword-clue" data-w="${k}"><b>${w.n}</b> ${esc(w.cl)}</button>`:'').join('');
     const filled=Object.keys(sol).filter(i=>g['x'+i]).length,tot=Object.keys(sol).length;
-    const kb=done?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="xword-again">New crossword</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`
+    const kb=done?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="xword-again">New crossword</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
       :kbd('xword-k',()=>({}),{enter:'xword-check',del:'xword-del'}).replace('>ENTER<','>CHECK<');
     const mine=Object.keys(sol).filter(i=>(g['x'+i]||'').slice(1)===me).length,theirs=Object.keys(sol).filter(i=>(g['x'+i]||'').slice(1)===opp).length;
     return `${head('Crossword')}<div class="tsc xwsc"><div class="thud">${tttAv(me,'You','',false,`<span class="bgnear">${mine} letters</span>`)}<div class="tmid"><span class="tcap ${done?'win':''}">${done?'SOLVED TOGETHER!':esc(P.theme.toUpperCase())}</span><small class="tnote">${filled} of ${tot} letters${done&&g.t1?` · ${Math.round((g.t1-g.t0)/60000)} min`:''}</small></div>${tttAv(opp,nm(opp),'',false,`<span class="bgnear">${theirs} letters</span>`)}</div>
@@ -16183,7 +16183,7 @@ G.mancala={title:'Mancala',blurb:'Scoop, sow and capture. Most stones in your st
     let cap;if(g.status==='done')cap=g.winner==='tie'?'<span class="tcap">TIE GAME</span>':g.winner===me?'<span class="tcap win">YOU WON!</span>':`<span class="tcap lose">${esc(nameOf(g.winner).toUpperCase())} WON</span>`;
     else cap=can?'<span class="tcap go">YOUR TURN</span>':`<span class="tcap">WAITING FOR ${esc(nameOf(opp).toUpperCase())}...</span>`;
     const m=g.mv,note=g.status==='done'?`${g.b[myS]} to ${g.b[opS]}`:m?(m.by===me?(m.extra?'Landed in your store. Go again!':m.cap?`You captured ${m.cap}!`:'Nice move'):(m.extra?`${nm(m.by)} landed in their store and goes again`:m.cap?`${nm(m.by)} captured ${m.cap} of yours`:can?'Tap one of your pits (right side)':'')):'Tap one of your pits. Stones go toward your store.';
-    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="mancala-again">Rematch</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="mancala-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Mancala')}<div class="tsc mcsc"><div class="thud">${tttAv(me,'You','',can,`<span class="mcsc1">${g.b[myS]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp,nm(opp),'',g.status==='active'&&g.turn===opp,`<span class="mcsc1">${g.b[opS]}</span>`)}</div>
       <div class="mcbw"><div class="mcbd">${store(opS,esc(nameOf(opp)))}<div class="mccol">${left}</div><div class="mccol">${right}</div>${store(myS,'You')}</div></div>${foot}</div>`},
   after(g){wgRmToast(g);const sc=document.querySelector('#view .mcsc');if(!sc)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;sc.style.height=Math.max(380,Math.floor(vh-top-pb))+'px';
@@ -16223,7 +16223,7 @@ G.memory={title:'Memory Match',blurb:'Flip two cards. Find a pair, keep it and g
     let cap;if(g.status==='done')cap=g.winner==='tie'?'<span class="tcap">TIE GAME</span>':g.winner===me?'<span class="tcap win">YOU WON!</span>':`<span class="tcap lose">${esc(nameOf(g.winner).toUpperCase())} WON</span>`;
     else cap=can?`<span class="tcap go">${up.length===1?'FLIP ONE MORE':'YOUR TURN'}</span>`:`<span class="tcap">${esc(nameOf(opp).toUpperCase())} IS FLIPPING...</span>`;
     if(pk)cap='<span class="tcap go">LOOK CLOSELY...</span>';const note=pk?'Remember where the pairs are':g.status==='done'?`${cnt(me)} pairs to ${cnt(opp)}`:g.lastPair&&g.lastPair.by===me&&can?'A match! Go again':g.miss&&g.miss.by===opp&&can?'No match for them. Your turn':can?'Flip two cards to find a pair':'';
-    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="memory-again">Rematch</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'';
+    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'';
     return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${tttAv(me,'You','',can,`<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp,nm(opp),'',g.status==='active'&&g.turn===opp,`<span class="mcsc1">${cnt(opp)}</span>`)}</div>
       <div class="mmbw"><div class="mmgrid mmn${g.cards.length}${pk?' mmpeek':''}">${cards}</div></div>${foot}</div>`},
   after(g){wgRmToast(g);const sc=document.querySelector('#view .mmsc');if(!sc)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;sc.style.height=Math.max(380,Math.floor(vh-top-pb))+'px';
@@ -16279,7 +16279,7 @@ G.gin={title:'Gin Rummy',blurb:'Make sets and runs. Knock low, or go Gin. First 
       const nx=g.next||{},done=g.status==='done';panel=`<div class="grres">${R.draw?'<p>The deck ran out. Nobody scores.</p>':`<p class="grpts">${R.win===me?'You':esc(nameOf(R.win))} score${R.win===me?'':'s'} <b>+${R.pts}</b></p>`}
         ${R.draw?'':line(R.by,R.by===me?'You':esc(nameOf(R.by)))+line(other(R.by),other(R.by)===me?'You':esc(nameOf(other(R.by))))}
         <p class="grtot">You ${g.sc[me]} · ${esc(nameOf(opp))} ${g.sc[opp]} <small>first to 100</small></p>
-        ${done?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:nx[me]?`<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>`:'<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`}
+        ${done?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:nx[me]?`<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>`:'<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`}
     return `${head('Gin Rummy')}${FS_DEFS}<div class="tsc grsc"><div class="thud">${tttAv(me,'You','',can,`<span class="mcsc1">${g.sc[me]}</span>`)}<div class="tmid">${cap}<small class="tnote">${note||`Hand ${g.hn}`}</small></div>${tttAv(opp,nm(opp),'',g.status==='active'&&!R&&g.turn===opp,`<span class="mcsc1">${g.sc[opp]}</span>`)}</div>
       <div class="grtable"><div class="gropp">${theirs.map((_,k)=>back(k)).join('')}</div>
         ${panel||`<div class="grmid">${stock}${pileTop}</div>`}
@@ -16322,7 +16322,7 @@ G.simon={title:'Simon Says',blurb:'Repeat the pattern, then add one. First slip 
     else{cap='<span class="tcap go">REPEAT IT</span>';note=`${st.i} of ${g.seq.length}`}
     const live=can&&(ph==='add'||ph==='rep'||!g.seq.length);
     const pads=[0,1,2,3].map(k=>`<button class="smp smp${k}" style="--c:${SM_C[k]}" ${live?`data-act="simon-pad" data-k="${k}"`:'disabled'} aria-label="Color ${k+1}"></button>`).join('');
-    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="simon-again">Rematch</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:can&&g.seq.length&&ph==='ready'?'<div class="tfoot"><button class="btn" data-act="simon-watch">Show me the pattern</button></div>':'';
+    const foot=g.status==='done'?`<div class="tfoot">${wgAgain(g,'<button class="btn" data-act="simon-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:can&&g.seq.length&&ph==='ready'?'<div class="tfoot"><button class="btn" data-act="simon-watch">Show me the pattern</button></div>':'';
     return `${head('Simon Says')}<div class="tsc smsc"><div class="thud">${tttAv(me,'You','',can,'')}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp,nm(opp),'',g.status==='active'&&g.turn===opp,'')}</div>
       <div class="smw"><div class="smb">${pads}<div class="smhub"><b>${g.seq.length}</b><small>${g.seq.length===1?'step':'steps'}</small></div></div></div>${foot}</div>`},
   after(g){wgRmToast(g);const sc=document.querySelector('#view .smsc');if(!sc)return;const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;sc.style.height=Math.max(380,Math.floor(vh-top-pb))+'px';
@@ -16343,7 +16343,7 @@ RULES["gin"]=["First to 100 points wins", "Draw from the deck or take the face-u
 const TCV={id:null,S:null,loop:0};
 function tcvShell(g,title,cls,cap,note,av1,av2,foot){const opp=other(me);return `${head(title)}<div class="tsc tcvsc ${cls}"><div class="thud">${tttAv(me,'You','',av1,'')}<div class="tmid">${cap}<small class="tnote" id="tcvnote">${note}</small></div>${tttAv(opp,nm(opp),'',av2,'')}</div><div class="tcvhost" id="tcvhost"><canvas id="tcvcv"></canvas></div>${foot||''}</div>`}
 function tcvCap(g,yourCap,waitCap){const opp=other(me);if(g.status==='done')return g.winner==='tie'?'<span class="tcap">TIE GAME</span>':g.winner===me?'<span class="tcap win">YOU WON!</span>':`<span class="tcap lose">${esc(nameOf(g.winner).toUpperCase())} WON</span>`;return yourCap?`<span class="tcap go">${yourCap}</span>`:`<span class="tcap">${waitCap||'WAITING FOR '+esc(nameOf(opp).toUpperCase())+'...'}</span>`}
-function tcvFoot(g,key){return g.status==='done'?`<div class="tfoot tcvfoot">${wgAgain(g,`<button class="btn" data-act="${key}-again">Rematch</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:''}
+function tcvFoot(g,key){return g.status==='done'?`<div class="tfoot tcvfoot">${wgAgain(g,`<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:''}
 function tcvMount(g,d){const cv=document.getElementById('tcvcv'),host=document.getElementById('tcvhost'),sc=host&&host.closest('.tsc');if(!cv||!sc)return;
   const vv=window.visualViewport,vh=vv?vv.height:innerHeight,top=sc.getBoundingClientRect().top,pb=parseFloat(getComputedStyle(document.documentElement).paddingBottom)||0;sc.style.height=Math.max(420,Math.floor(vh-top-pb))+'px';
   const w=host.clientWidth||360,h=host.clientHeight||500,dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
@@ -20233,7 +20233,7 @@ function h2hHTML(g){const o=other(me),q=g.qbm,s=q.sc||{},myT=g.status==='active'
   if(q.log.length)h+=`<div class="qbbox"><small>Drives</small>${q.log.slice(-6).map(e=>`<span>${e.n<8?'Q'+(Math.floor(e.n/2)+1):'OT'} ${esc(nameOf(e.w))}: ${KLAB[e.kind]||e.kind}${e.pts?` (+${e.pts})`:''}${e.yds!=null&&e.kind!=='kick'?` · ${e.yds} yds`:''}</span>`).join('')}</div>`;
   if(myT)h+=`<button class="btn arcplay" data-act="qb-h2h">▶ ${q.n===0&&!q.toss?'Coin toss':'Play your drive'}</button>`;
   else if(g.status==='active')h+=`<p style="text-align:center;margin:0 auto">Waiting for ${esc(nameOf(o))} to play her drive.</p>`;
-  else h+=`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="qb-again">Rematch</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`;
+  else h+=`<div class="tfoot">${wgAgain(g,`<button class="btn" data-act="qb-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
   return h+liveBox(g)+`<button class="btn ghost" data-act="qb-season">🏆 My season vs the computer</button></div>`}
 {const GQ=G.qb,ov=GQ.view,oa=GQ.act,omy=GQ.myMove,osub=GQ.sub;
   GQ.start=async function(){await create(base('qb',{seed:Math.floor(Math.random()*2147483646)+1,res:{},turn:me,qbm:Object.assign(initQ(),{wx:wxPick()})}))};
@@ -23729,7 +23729,7 @@ G.life={title:'The Game of Life',holdTurn:g=>lpHold(g),busy:g=>{const A=LP_ANIM[
     const top=`<div class="lptop">${lpPlate(g,me,'You')}${lpPlate(g,opp,nm(opp))}</div>`;
     const solo=can&&ov.retired&&pl.path;
     const wheel=`<button class="lpwheel${canSpin?'':' idle'}" ${canSpin?'data-act="life-spin" aria-label="Spin"':'disabled aria-label="Spinner"'}>${lpWheel(canSpin,ui.g.wAng)}</button>`;
-    const bot=!act?`<div class="lpdk fin"><button class="gp-btn" data-act="life-score">See the score</button><button class="gp-x${LG_END[g.id]===2?'':' lgwait'}" data-act="life-again">Rematch</button></div>`
+    const bot=!act?`<div class="lpdk fin"><button class="gp-btn" data-act="life-score">See the score</button><button class="gp-x${LG_END[g.id]===2?'':' lgwait'}" data-act="life-again">Play again</button></div>`
       :`<div class="lpdk">${wheel}${canSpin&&!pl.retired?`<button class="lpshopb" data-act="life-shop" aria-label="Buy stock or insurance"><i>🛍️</i><b>Shop</b></button>`:''}${solo?`<button class="gp-btn ghost lpauto${ui.g.lpAuto?' on':''}" data-act="life-auto">${ui.g.lpAuto?'Stop':'Auto'}</button>`:''}</div>`;
     let sheet='';const okey=g.offer?g.offer.k+(g.offer.o||[]).map(x=>Array.isArray(x)?x[0]:x).join()+(g.offer.job||''):(can&&!pl.path?'road':''),flip=okey&&ui.g.lpFlip!==okey;
     const money=(lab,v,cls)=>`<span class="lpval ${cls||''}"><small>${lab}</small><em>${lpMoney(v)}</em></span>`;
@@ -23976,7 +23976,7 @@ function shellNotify(){if(practice||!me)return;let ns=[];try{ns=notices()}catch(
   const nw=ns.filter(n=>!ANN.has(n.g.id+n.k));nw.forEach(n=>ANN.add(n.g.id+n.k));
   if(route.screen==='game'&&nw.length){const n=nw[0],c=cur();if((n.k==='new'||n.k==='rematch')&&!(c&&n.g.rematchOf===c.id)){gnSentPop(n);return}toast(c&&n.g.rematchOf===c.id?`${nameOf(n.g.by)} wants a rematch. Tap Join.`:n.t)}}
 /* q53: the result card's own button joins a rematch the other player already started */
-window.__chresSync=o=>{try{const b=(o||document).querySelector(o?'[data-act=rematch]':'body>.chres [data-act=rematch]');if(!b||b.closest('.chgone'))return;const og=games.find(x=>x.id===b.dataset.id),r=og&&og.rematchId&&games.find(x=>x.id===og.rematchId&&x.status!=='done'&&!x.archived),tx=r?(r.by===me?'Open rematch':'Join rematch'):'Rematch';if(b.textContent!==tx)b.textContent=tx}catch(_){}};
+window.__chresSync=o=>{try{const b=(o||document).querySelector(o?'[data-act=rematch]':'body>.chres [data-act=rematch]');if(!b||b.closest('.chgone'))return;const og=games.find(x=>x.id===b.dataset.id),r=og&&og.rematchId&&games.find(x=>x.id===og.rematchId&&x.status!=='done'&&!x.archived),tx=r?(r.by===me?'Open rematch':'Join rematch'):'Play again';if(b.textContent!==tx)b.textContent=tx}catch(_){}};
 function shellGame(g){markSeen(g);window.__chresSync();if(g.status!=='done'||!g.rematchId)return;const r=games.find(x=>x.id===g.rematchId&&x.status!=='done'&&!x.archived);if(!r)return;
   document.querySelectorAll(`#view [data-act="${g.type}-again"]`).forEach(b=>{b.textContent=r.by===me?'Open rematch':'Join rematch';b.classList.add('rejoin')})}
 /* ============ Nov 10 phase 4: play with anyone (one private room per pair, personal links, invites) ============ */
@@ -26485,7 +26485,7 @@ function gnTurns(list){const n=list.length;let h=`<h1 class="gnyt">Your turn <sp
   if(n>1)h+=`<div class="gnlist">${list.slice(1).map(x=>withRoom(x.k,()=>gnRow(x.g,x.k,true))).join('')}</div>`;return h}
 function gnResRow(g){const w=g.winner,pw=w==='p1'||w==='p2',r=g.rematchId&&games.find(x=>x.id===g.rematchId&&x.status!=='done'&&!x.archived);
   const wt=w==='tie'?'Tie game':!pw?'Game over':practice?nm(w)+' won':w===me?'You won!':'You lost';
-  const rb=r?(r.by===me||seenGet().ids[r.id]?`<button class="rb2 ghost" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="rb2" data-act="open" data-id="${r.id}">Join rematch</button>`):`<button class="rb2" data-act="rematch" data-id="${g.id}">Rematch</button>`;
+  const rb=r?(r.by===me||seenGet().ids[r.id]?`<button class="rb2 ghost" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="rb2" data-act="open" data-id="${r.id}">Join rematch</button>`):`<button class="rb2" data-act="rematch" data-id="${g.id}">Play again</button>`;
   return `<div class="gnrw"><button class="gnrow" data-act="open" data-id="${g.id}">${ICON[g.type]||''}<span class="rt"><b>${titleOf(g.type)}</b><small><span class="won${pw&&w===me?' me':''}">${pw&&w===me?`<i class="chwon">${CH.mini(me,CH.get(me).win||'cheer')}</i> `:''}${wt}</span>${g.updatedAt?' · '+gnAgo(g.updatedAt):''}</small></span></button>${rb}<button class="rx2" data-act="archive" data-id="${g.id}" aria-label="Clear from list">×</button></div>`}
 function gnFirst(again){return `<section class="gnfirst"><div class="hsay"><b>${again?'Another round?':'Pick your first game'}</b><span>${practice?'Practice: you play both sides.':again?'Start a new game and send it.':'Start a game and send it. You take turns whenever it suits you.'}</span>
   <div class="hb2"><button class="gncta" data-act="tab" data-t="new">${GNI.plus}Browse games</button><button class="gnsur" data-act="surprise">${GNI.dice}Surprise me</button></div></div><img class="hlavi" src="${GN_LAVI_WAVE}" alt="Lavi"></section>`}
@@ -26602,7 +26602,7 @@ function viewHome(){
   const card=(g,tag)=>`<button class="gcard${isFresh(g)?' fresh':''}" data-act="open" data-id="${g.id}">${miniBoard(g)||ICON[g.type]||''}<span class="tx"><span class="tt">${titleOf(g.type)}${newB(g)}</span><span class="sb">${esc(lineOf(g))}</span></span><span class="tagw">${hereIn(g.id)?`<span class="tag here">● Here now</span>`:tag}${g.updatedAt?`<small class="ago">${agoS(g.updatedAt)}${agoS(g.updatedAt)==='just now'?'':' ago'}</small>`:''}</span></button>`;
   const rcard=g=>{const w=g.winner,pw=w==='p1'||w==='p2',r=g.rematchId&&games.find(x=>x.id===g.rematchId&&x.status!=='done'&&!x.archived);
     const wt=w==='tie'?'Tie game':!pw?'Game over':(!practice&&w===me)?'You won!':nm(w)+' won';
-    const rb=r?(r.by===me||seenGet().ids[r.id]?`<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="btn rb rejoin" data-act="open" data-id="${r.id}">Join rematch</button>`):`<button class="btn rb" data-act="rematch" data-id="${g.id}">Rematch</button>`;
+    const rb=r?(r.by===me||seenGet().ids[r.id]?`<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="btn rb rejoin" data-act="open" data-id="${r.id}">Join rematch</button>`):`<button class="btn rb" data-act="rematch" data-id="${g.id}">Play again</button>`;
     return `<div class="rcard${isFresh(g)?' fresh':''}"><button class="rmain" data-act="open" data-id="${g.id}">${ICON[g.type]||''}<span class="tx"><span class="tt">${titleOf(g.type)}${newB(g)}</span><span class="won w-${pw?w:'tie'}">${pw?`<i class="chwon">${CH.mini(w,CH.get(w).win||'cheer')}</i>`:''}${wt}</span></span></button>${rb}</div>`};
   const FV=homePrefs(),ed=!!ui.homeEdit,vis=k=>ed||!FV.hide.includes(k),rec=k=>{const r=h2h(k);return r.p1+r.p2?`<small class="t3rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>`:''};
   const q=(ui.q||'').trim().toLowerCase(),hl=t=>{if(!q)return t;const i=t.toLowerCase().indexOf(q);return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+q.length)+'</mark>'+t.slice(i+q.length)};
@@ -26731,7 +26731,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='192';
+const GN_VER='193';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -27568,7 +27568,7 @@ G.ws.view=function(g){
   const st0=active?ui.g.wsStart:null;if(!active)ui.g.wsStart=null;
   let foot='';
   if(done){const r=wgRematchOf(g);let nmS='';if(r&&r.by!==me){const s=nameOf(r.by);nmS=s.length<=9?esc(s)+'’s ':''}
-    const main=!r?`<button class="btn wgbtn" data-act="ws-again">Rematch</button>`:r.by===me?`<button class="btn wgbtn" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="btn wgbtn wgjoin" data-act="open" data-id="${r.id}">Join rematch</button>`;
+    const main=!r?`<button class="btn wgbtn" data-act="ws-again">Play again</button>`:r.by===me?`<button class="btn wgbtn" data-act="open" data-id="${r.id}">Open rematch</button>`:`<button class="btn wgbtn wgjoin" data-act="open" data-id="${r.id}">Join rematch</button>`;
     foot=`<div class="row wgrow">${main}</div>`}
   return sceneHtml(g,done?'done':'play',hud,boardHtml(g,{lines,cells,st0}),chipsHtml(g,own,done&&!speed?'gone':'')+foot,done)};
 
@@ -27777,7 +27777,7 @@ function warm(){try{
 <div class="wscw-cd" style="position:absolute;left:0;top:280px;width:240px;height:130px"><b>3</b><b>2</b><b>1</b></div>
 <div class="wscw-go" style="position:absolute;left:0;top:410px;width:240px;height:110px"><b>GO!</b></div>
 <span class="wgcap res win" style="position:absolute;left:0;top:524px;animation:none">YOU WON! TIE GAME</span><span class="wgcap res lose" style="position:absolute;left:0;top:560px;animation:none">${nm(other(me)).toUpperCase()} WON</span>
-<div class="wstray" style="position:absolute;left:0;top:598px;width:240px;height:56px"><div class="row wgrow"><button class="btn wgbtn" tabindex="-1">Rematch</button></div></div>
+<div class="wstray" style="position:absolute;left:0;top:598px;width:240px;height:56px"><div class="row wgrow"><button class="btn wgbtn" tabindex="-1">Play again</button></div></div>
 <ul class="words wschips" style="position:absolute;left:0;top:656px;width:240px;--cs:${(ui.g.wscFit&&ui.g.wscFit.csD)||1}"><li class="p1"><span>ABCDEFGHIJKLM</span></li><li class="p2"><span>NOPQRSTUVWXYZ</span></li><li class="gone"><span>ABCDEFGHIJKLM</span></li><li class="gone"><span>NOPQRSTUVWXYZ</span></li></ul>
 <i class="gnspk" style="left:200px;top:140px;--dx:6px;--dy:6px;--c:#FFD60A;position:absolute"></i>`;
   w.appendChild(d);
@@ -29841,7 +29841,7 @@ hangBalloons=function(g,m,prev,state){prev=prev==null?m:prev;const gs=other(g.se
 /* --- body classes from two observers (no CSS :has(), it slows style recalcs in this app) --- */
 (()=>{const sync=()=>{const on=!!document.querySelector('#view .wgw.hang');if(!on)HG10.vis={};document.body.classList.toggle('hgon',on);const cd=document.querySelector('body>.chres');document.body.classList.toggle('hgcard',on&&!!cd);
   /* the card's Rematch says what it does in Hangman: the one who taps it picks the next word */
-  if(on&&cd&&!cd.dataset.hg){cd.dataset.hg=1;const b=cd.querySelector('[data-act=rematch]'),g=cur();if(b&&g&&g.type==='hang'&&!g.solo){const lab=g.setter===me?'Pick another word':'Your turn to pick',fix=()=>{if(b.textContent.trim()==='Rematch')b.textContent=lab};fix();new MutationObserver(fix).observe(b,{childList:true,characterData:true,subtree:true})}}};
+  if(on&&cd&&!cd.dataset.hg){cd.dataset.hg=1;const b=cd.querySelector('[data-act=rematch]'),g=cur();if(b&&g&&g.type==='hang'&&!g.solo){const lab=g.setter===me?'Pick another word':'Your turn to pick',fix=()=>{if(b.textContent.trim()==='Play again')b.textContent=lab};fix();new MutationObserver(fix).observe(b,{childList:true,characterData:true,subtree:true})}}};
   const go=()=>{const v=document.getElementById('view');if(!v){setTimeout(go,200);return}new MutationObserver(sync).observe(v,{childList:true});new MutationObserver(sync).observe(document.body,{childList:true});sync()};go()})();
 /* --- header title: shrink to fit instead of "Hangm..." --- */
 function hgFitTitle(){const h=document.querySelector('#view .gbar h1');if(!h)return;h.style.fontSize='';let fs=parseFloat(getComputedStyle(h).fontSize),n=0;
@@ -30042,7 +30042,7 @@ T.view=function(g){const opp=other(me),bs=me==='p1'?0:7,os=me==='p1'?7:0,myS=bs+
   const store=(i,lab)=>{const w=g.status==='done'&&!anim&&(g.winner===OWN(i)||g.winner==='tie');return `<div class="mxst ${OWN(i)}${i===myS?' mine':' opp'}${w?' won':''}" data-i="${i}"><span class="mxo"><span class="mxs">${stones(disp[i],i,1)}</span></span><b class="mxn">${disp[i]}</b><small>${lab}</small></div>`};
   let rows='';for(let r=0;r<6;r++)rows+=pit(os+5-r)+pit(bs+r);
   let fh='';try{const v=localStorage.getItem(FHK());if(v)fh=` style="height:${v}px"`}catch(_){}
-  const foot=g.status==='done'?`<div class="tfoot mxfoot${anim||ending?'':' on'}">${wgAgain(g,'<button class="btn" data-act="mancala-again">Rematch</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear</button></div>`:'<div class="tfoot mxfoot"></div>';
+  const foot=g.status==='done'?`<div class="tfoot mxfoot${anim||ending?'':' on'}">${wgAgain(g,'<button class="btn" data-act="mancala-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`:'<div class="tfoot mxfoot"></div>';
   return `${head('Mancala')}<div class="tsc mxsc"${fh}><div class="thud">${tttAv(me,'You','',anim?MX.by===me:can,`<span class="mcsc1 mxsc1" data-s="${myS}">${disp[myS]}</span>`)}<div class="tmid">${capOf(g,disp,anim)}<small class="tnote">${noteOf(g,anim)}</small></div>${tttAv(opp,nm(opp),'',anim?MX.by===opp:g.status==='active'&&g.turn===opp,`<span class="mcsc1 mxsc1" data-s="${opS}">${disp[opS]}</span>`)}</div>
     <div class="mxbw"><div class="mxbd${can?' myturn':''}${anim?' anim':''}">${store(opS,esc(nameOf(opp))+'’s store')}${rows}${store(myS,'Your store')}</div></div>${foot}</div>`};
 T.after=function(g){try{wgRmToast(g)}catch(_){}const sc=document.querySelector('#view .mxsc');if(!sc)return;
@@ -30215,8 +30215,12 @@ function gnShopCard(){const n=GNWAL.left?GNWAL.left():0;return `<button class="g
    signs Jen/Krystal in from ?seat= and shows a "Back to phone games" bar that comes back here. */
 (()=>{const T={url:null,st:null,room:null,at:0,busy:0,pingAt:0};
  function stTxt(){return T.st==='on'?'<span class="tvst on">● TV is ready</span>':T.st==='wait'?'<span class="tvst wait">● Turn on the TV screen</span>':T.st==='off'?'<span class="tvst off">● TV is off right now</span>':'<span class="tvst">Checking the TV…</span>'}
- function html(){return `<button class="tvbig${T.st==='off'?' off':''}" data-act="tv-open"><span class="tvic">📺</span><span class="tvtx"><b>Play on the TV</b><small>Bowling, Kart Dash, Lavi Party and more on the big screen. ${stTxt()}</small></span><i>›</i></button>`}
- function paint(){const old=document.querySelector('.tvbig');if(!T.url){if(old)old.remove();return}
+ function html(){return `<div class="tvwrap"><button class="tvbig${T.st==='off'?' off':''}" data-act="tv-open"><span class="tvic">📺</span><span class="tvtx"><b>Play on the TV</b><small>Bowling, Kart Dash, Lavi Party and more on the big screen. ${stTxt()}</small></span><i>›</i></button>${tvRow()}</div>`}
+ /* tvlist-p1 one game list: every TV game, tap = TV page opens on that game */
+ const TVG=[["tvparty","Lavi Party",30],["tvkart","Kart Dash",6],["tvbowl","Bowling",15],["tvgolf","Mini Golf",15],["headsup","Heads Up",10],["witty","Witty Kitty",12],["bluff","Bluff",12],["trivia","Trivia",10],["judges","Lavi Judges",15],["tvdance","Dance Party",5],["tvlaser","Laser Chase",4],["tvadv","Lavi's Tiny Adventure",20],["tvisland","Lavi Island",0],["tvarcade","Arcade Party",10],["draw","Draw and Guess",12],["madlibs","Mad Libs",10],["mystery","Who Stole Christmas?",15],["ornament","Ornament Toss",5],["chimney","Chimney Drop",5],["snowman","Snowman Stack",5],["sled","Sled Race",5],["tvskee","Skee-Ball",8],["tvdarts","Darts",10],["tvcorn","Cornhole",12],["tvarch","Archery",10],["tvderby","Home Run Derby",10],["tvqb","QB Toss",10],["tvflick","Flick Kick",8],["tvtennis","Tennis",10],["tvbox","Boxing",12],["tvhockey","Air Hockey",6],["tvcup","Cup Pong",8],["tvknock","Knockout",4],["tvsnow","Snowball Fight",7],["tanks","Tanks",8],["retrobowl","Retro Bowl",10],["retrosoccer","Retro Soccer",5],["tvtilt","Tilt Maze",5],["tvrock","Rhythm Rock",6],["tvsimon","Simon Says",5],["cats","Cat Chaos",8],["tvjenga","Jenga",6],["tvice","Don’t Break the Ice",6],["tvop","Operation",10],["tvlife","The Game of Life",40],["tvclue","Clue",40],["tvsorry","Sorry!",20],["tvcandy","Candy Land",12],["tvchutes","Chutes and Ladders",10],["tvbingo","Bingo",8],["tvmemory","Memory Match",6],["tvsea","Sea Battle",10],["tvdom","Dominos",20],["tvdots","Dots and Boxes",8],["tvfish","Go Fish",10],["tvgin","Gin Rummy",15],["tvhang","Hangman",8],["tvword","Word Duel",8],["codenames","Codenames Duet",20],["jigsaw","Jigsaw Together",15],["spooky","Spooky Trivia",10]],TVX=["mystery", "ornament", "chimney", "snowman", "sled"];
+ function tvSeason(){const d=new Date(),m=d.getMonth()+1,day=d.getDate();return m===12||(m===11&&day>=15)||(m===1&&day<=1)}
+ function tvRow(){const x=tvSeason();return `<div class="tvrow${T.st==='off'?' off':''}"><small class="tvrh">On the TV</small><div class="tvrs">${TVG.filter(g=>x||!TVX.includes(g[0])).map(g=>`<button class="tvg" data-act="tv-open" data-tvk="${g[0]}"><b>📺 ${g[1].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</b><em>${g[2]?g[2]+' min':'any length'}</em></button>`).join('')}</div></div>`}
+ function paint(){const old=document.querySelector('.tvwrap');if(!T.url){if(old)old.remove();return}
    if(old){old.outerHTML=html();return}
    const at=document.querySelector('.gnhi');if(at&&homeOn())at.insertAdjacentHTML('afterend',html())}
  function homeOn(){try{return homeTab==='play'&&!practice}catch(_){return false}}
@@ -30233,12 +30237,12 @@ function gnShopCard(){const n=GNWAL.left?GNWAL.left():0;return `<button class="g
        T.url=typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null}}catch(_){}
    T.busy=0;paint();if(T.url)ping()}
  window.GNTV={card:function(){setTimeout(load,0);return T.url?html():''},
-  open:function(){if(!T.url)return;
+  open:function(k){if(!T.url)return;
     if(T.st==='off'){try{toast('The TV is off right now. It works when the game computer is on.')}catch(_){}ping();return}
     let seat=null;try{seat=(me==='p1'||me==='p2')?me:null}catch(_){}
-    const u=new URL(T.url);if(seat)u.searchParams.set('seat',seat);u.searchParams.set('from','app');u.searchParams.set('app',location.origin+location.pathname);
+    const u=new URL(T.url);if(seat)u.searchParams.set('seat',seat);u.searchParams.set('from','app');if(k&&/^[a-z0-9]{2,20}$/.test(k))u.searchParams.set('game',k);u.searchParams.set('app',location.origin+location.pathname);
     try{gnSfx('start')}catch(_){}location.href=u.href},_T:T,_load:load,_paint:()=>{paint();ping()}};
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tv-open"]');if(!b)return;e.stopPropagation();e.preventDefault();GNTV.open()},true);
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tv-open"]');if(!b)return;e.stopPropagation();e.preventDefault();GNTV.open(b.dataset.tvk)},true);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&T.url)ping()});
 })();
 window.GNISL={card:function(){return `<button class="islrow" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b></span><i>›</i></button>`},
@@ -33271,6 +33275,7 @@ html.dark #chx.m3.m3mvon .m3hint{background:rgba(36,37,44,.88);color:#fff}`;
 })();
 
 </script>
+<style>/* tvlist-p1 */.tvwrap{margin:6px 0 10px}.tvwrap .tvbig{margin:0}.tvrow{margin:8px 0 0}.tvrow.off{opacity:.55}.tvrh{display:block;font-weight:800;font-size:13px;color:#4a3bd6;margin:0 2px 5px}.tvrs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}.tvg{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border-radius:14px;border:2px solid #c9c1ff;background:#f6f4ff;color:#2e2a55;font:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.12)}.tvg b{font-size:14px;white-space:nowrap}.tvg em{font-style:normal;font-size:12px;opacity:.75}</style>
 <style>/* onesite-p1 */
 .tvbig{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:6px 0 10px;padding:14px;border-radius:18px;border:3px solid #6d5dfc;background:linear-gradient(135deg,#ece8ff,#dcecff);color:#2e2a55;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer;font:inherit}
 .tvbig .tvic{font-size:34px;line-height:1}.tvbig .tvtx{flex:1;display:flex;flex-direction:column;gap:3px}
