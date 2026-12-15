@@ -26443,7 +26443,7 @@ function heroCard(g,i,n,room){const dr=room?` data-room="${room}"`:'';const o=ot
     <button class="hboard" data-act="open" data-id="${g.id}"${dr} aria-label="Open ${(titleOf(g.type))}">${art}<span class="hline">${esc(lineOf(g))}</span></button>
     <div class="hgo">${n>1?`<span class="hpg">${i+1} of ${n}${i<n-1?' · swipe ›':''}</span>`:'<span></span>'}<button class="hplay" data-act="open" data-id="${g.id}"${dr}>Play</button></div></div>`}
 function homeTiles(keys,tile){return `<div class="tiles3">${keys.map(tile).join('')}</div>`}
-const GN_LAVI_WAVE='gi/3407ed599ca1d0.webp?v=1'/* lavi3d-p1: 3D Lavi. Cat model by JonasDichelle (Blend Swap 18519), CC-BY */;
+const GN_LAVI_WAVE='gi/0591ca44139707.webp?v=1'/* lavi3d-p2: toon Lavi home picture (Dec 15). lavi3d-p1: 3D Lavi. Cat model by JonasDichelle (Blend Swap 18519), CC-BY */;
 /* GN_HOME_NIGHT helpers (Nov 27): new home layout, avatar menu, new-player welcome. No partner names on home. */
 const GNI={play:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.5v13l10.5-6.5z"/></svg>',
  plus:'<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -26731,7 +26731,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='190';
+const GN_VER='191';
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],

@@ -245,7 +245,7 @@ export async function startIsland(o) {
   /* ---------- Lavi (sprite flipbook from the Blender rig) ---------- */
   const LA = { ok: false };
   try {
-    const meta = await (await fetch(HERE + 'lavi/atlas.json')).json(); const tex = await new T.TextureLoader().loadAsync(HERE + 'lavi/atlas.webp'); tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.LinearFilter;
+    const meta = await (await fetch(HERE + 'lavi/atlas.json?v=2')).json(); const tex = await new T.TextureLoader().loadAsync(HERE + 'lavi/atlas.webp?v=2'); tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.LinearFilter;
     LA.meta = meta; LA.tex = tex; LA.ok = true;
   } catch (e) { console.warn('lavi sprites', e) }
   const lavi = { x: PLAZA[0] + .6, z: PLAZA[1] + 3.8, y: 0, h: 0, st: 'follow', t: 0, f: 0, tgt: null, mood: 0, inside: false, sit: true, zoomT: 0 };
