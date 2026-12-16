@@ -1,4 +1,4 @@
-<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><!-- tn3d-p1 --><!-- tn3d-p2 --><!-- words-p1 --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
+<!doctype html><html class="gnboot"><head><!-- picsout-p1: pictures live in gi/ --><style>/* bootsplash-p1 */html.gnboot{background:#1B2033}</style><!-- tn3d-p1 --><!-- tn3d-p2 --><!-- words-p1 --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
    buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
 (function(){
   function vp(doc){try{var m=doc.querySelector('meta[name=viewport]');if(!m){m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';(doc.head||doc.documentElement).appendChild(m)}
@@ -448,7 +448,7 @@ p.gnlvl+.gnw-ttl.mine{display:table;margin:3px auto 0}
 .gnxc .btn{width:100%}
 @keyframes gnxf{from{opacity:0}}
 @keyframes gnxu{from{transform:translateY(40px)}}
-</style></head><body>
+</style></head><body><div id="splash" style="position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#1B2033"><div class="splin"><p class="splbrand" style="margin:0;color:#fff;font:900 2.1rem/1 system-ui,-apple-system,sans-serif;letter-spacing:-.02em"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p></div></div><script>/* bootsplash-p1 */(function(){document.documentElement.classList.remove("gnboot");function kill(){var s=document.getElementById("splash");if(s)s.remove()}function arm(){setTimeout(kill,8000)}if(document.readyState==="complete")arm();else addEventListener("load",arm)})()</script>
 <script>/* GN_IOS_LAYER */
 (function(){const nat=window.requestAnimationFrame.bind(window),natCancel=window.cancelAnimationFrame.bind(window);
 let q=[],ids=0,driving=false,last=0;
@@ -5106,7 +5106,7 @@ html.gnbig body:not(.ingame) #view,html.gnbig body:not(.ingame) #modal{zoom:1.14
 #ppcred img{width:84px;height:84px}#ppcred h2{font:800 1.6rem var(--display);margin:6px 0 10px}
 #ppcred h4{margin:14px 0 2px;font:800 .8rem var(--display);letter-spacing:.06em;text-transform:uppercase;color:#E0457B}#ppcred p{margin:2px 0;color:#3a3f55;font-weight:600}
 #ppcred .ppthanks{margin-top:16px;font-weight:800;color:#1c2035}#ppcred button{margin-top:18px;width:100%}
-</style><div id="splash"><div class="splin"><p class="splbrand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p></div></div><script>setTimeout(()=>{const s=document.getElementById('splash');if(s)s.remove()},6000)</script>
+</style>
 <div class="wrap">
   <header class="top">
     <p class="brand"><span class="d" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lavi Games</p>
@@ -6665,7 +6665,7 @@ return {vb,img,drawHead,preload,get,mini,full,svgHead,svgFull,svgBust,view,paint
 })();
 const store={db:null,local:{games:{},meta:null},remote:[],key(){return practice?'gn2-practice':'gn2-local'},
   loadLocal(){this.local={games:{},meta:null};try{const s=localStorage.getItem(this.key());if(s){const d=JSON.parse(s);this.local.games=d.games||{};this.local.meta=d.meta||null}}catch(e){}},
-  saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify(this.local))}catch(e){}},
+  saveLocal(){try{if(practice)this.tidy();localStorage.setItem(this.key(),JSON.stringify(this.local))}catch(e){}},tidy(){/* vbtidy-p1 */const n=Date.now();if(n-(this.tidyAt||0)<60000)return;this.tidyAt=n;const G0=this.local.games||{},at=x=>+(x&&(x.updatedAt||x.createdAt))||0,keep=new Set();let open=0,fin=0;const L=Object.entries(G0).sort((a,b)=>at(b[1])-at(a[1]));let cid=null;try{cid=route&&route.id}catch(_){}for(const [id,x] of L){const dn=x&&x.status==='done';if(id===cid){keep.add(id);continue}if(dn?fin++<6:open++<10)keep.add(id)}for(const id of Object.keys(G0))if(!keep.has(id))delete G0[id]},
   pushLocal(){games=Object.entries(this.local.games).map(([id,d])=>({id,...clone(d)}));if(this.local.meta&&this.local.meta.names)names={...names,...this.local.meta.names};if(this.local.meta&&this.local.meta.chars&&!this.db)window.chars=this.local.meta.chars;if(!this.db)window.__gnCharsLoaded=1;render()},
   async start(){
     try{CH.preload();if(!practice)splashOn();else splashOff()}catch(_){}
@@ -26758,7 +26758,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='198';/*csl3d-p1*/
+const GN_VER='199';/*csl3d-p1*/
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30499,8 +30499,13 @@ const golfPlan=(g,lv)=>{const S0=golfState(g),dist=golfDist(S0.hid),ph=+((Date.n
   for(let i=0;i<64;i++)for(const f of [.13,.22,.34,.5,.7,.92])tryShot(i/64*Math.PI*2,f*MG.MAXV);
   if(best&&bv>-1){const a0=best.a,p0=best.sp;for(let da=-5;da<=5;da++)for(const dp of [.88,.94,1,1.06,1.12])tryShot(a0+da*Math.PI/192,Math.min(MG.MAXV,p0*dp))}
   const w=WOB[lv]||.5;return {a:best.a+gauss()*.06*w,sp:Math.max(.3,Math.min(MG.MAXV,best.sp*(1+gauss()*.13*w))),ph}};
-B.golf={think:1600,noCands:true,pick(g,c,lv){if(!g.gv||!mgCan(g,me))return null;const P=golfPlan(g,lv);
-  return {fn:async gg=>{if(!mgCan(gg,me))return;const S0=golfState(gg),vx=+(Math.cos(P.a)*P.sp).toFixed(4),vy=+(Math.sin(P.a)*P.sp).toFixed(4),from=S0.from.map(v=>+(+v).toFixed(4)),ma=S0.ma,ph=P.ph,
+/* golfbot-p1 */const golfPlanA=async(g,lv)=>{const S0=golfState(g),dist=golfDist(S0.hid),ph=+((Date.now()/1000)%1000).toFixed(3);let best=null,bv=1e9,t=performance.now();
+  const tryShot=async(a,sp)=>{if(bv<=-1)return;const s=golfRun(S0.hid,S0.from,Math.cos(a)*sp,Math.sin(a)*sp,S0.ma,ph);const val=s.inCup?-1:s.splash?500:dist(s.b.x,s.b.y);if(val<bv){bv=val;best={a,sp}}if(performance.now()-t>14){await new Promise(r=>setTimeout(r,0));t=performance.now()}};
+  for(let i=0;i<48&&bv>-1;i++)for(const f of [.13,.22,.34,.5,.7,.92])await tryShot(i/48*Math.PI*2,f*MG.MAXV);
+  if(best&&bv>-1){const a0=best.a,p0=best.sp;for(let da=-5;da<=5;da++)for(const dp of [.88,.94,1,1.06,1.12])await tryShot(a0+da*Math.PI/192,Math.min(MG.MAXV,p0*dp))}
+  const w=WOB[lv]||.5;return {a:best.a+gauss()*.06*w,sp:Math.max(.3,Math.min(MG.MAXV,best.sp*(1+gauss()*.13*w))),ph}};
+B.golf={think:1600,noCands:true,pick(g,c,lv){if(!g.gv||!mgCan(g,me))return null;const PP=golfPlanA(g,lv);
+  return {fn:async gg=>{const P=await PP;if(!mgCan(gg,me))return;const S0=golfState(gg),vx=+(Math.cos(P.a)*P.sp).toFixed(4),vy=+(Math.sin(P.a)*P.sp).toFixed(4),from=S0.from.map(v=>+(+v).toFixed(4)),ma=S0.ma,ph=P.ph,
     id=shotId(),hole=S0.D,run=S0.run||{n:0,shots:[]},n=(run.n||0)+1,rk='r_'+me,s=golfRun(S0.hid,from,vx,vy,ma,ph);
     const pos=[+s.b.x.toFixed(4),+s.b.y.toFixed(4)],mills=s.mills.map(M=>+(((M.a%(2*Math.PI))+2*Math.PI)%(2*Math.PI)).toFixed(4)),shot={id,from,vx,vy,ma,ph,v:2},shots=[...(run.shots||[]),shot],o=other(me),N=mgN(gg);
     if(s.inCup||n>=MG.MAXN){const mine=[...((gg.card||{})[me]||[]),n],pl={n,shots,pick:s.inCup?0:1},D2=hole+1,O=mgDone(gg,o);
@@ -30512,10 +30517,12 @@ B.golf.plan=golfPlan;
 
 /* ---------- Bowling ---------- */
 const bowlKnock=(up,x,vx,vy,spin)=>{const r=bowlRun(up,x,vx,vy,spin);return {r,k:up.reduce((a,b)=>a+b,0)-r.pins.map(q=>q.up&&!q.moved?1:0).reduce((a,b)=>a+b,0)}};
-const bowlPlan=(g,lv)=>{const up=g.pins;let best=null,bv=-1;
+const bowlPlan=(g,lv)=>{const up=g.pins,key=(up||[]).join('');/* vbfast-p1 */const M=bowlPlan.m||(bowlPlan.m={});if(M[key])return M[key];const C=[];
   for(let x=16;x<=44;x+=4)for(const sp of [170,200,228])for(const spin of [-.6,0,.6])for(let tx=22;tx<=38;tx+=2){const dx=(tx-x)*.5,dy=PINS[0][1]-186,dl=Math.hypot(dx,dy),vx=dx/dl*sp,vy=dy/dl*sp;
-    let v=0;for(const j of [-1,0,1]){const a=j*.004,ca=Math.cos(a),sa=Math.sin(a);v+=bowlKnock(up,x,vx*ca-vy*sa,vx*sa+vy*ca,spin).k}if(v>bv){bv=v;best={x,vx,vy,spin,sp}}}
-  return best};
+    C.push({x,vx,vy,spin,sp,v:bowlKnock(up,x,vx,vy,spin).k})}
+  C.sort((p,q)=>q.v-p.v);let best=null,bv=-1;
+  for(const c of C.slice(0,6)){let v=0;for(const j of [-1,0,1]){const a=j*.004,ca=Math.cos(a),sa=Math.sin(a);v+=bowlKnock(up,c.x,c.vx*ca-c.vy*sa,c.vx*sa+c.vy*ca,c.spin).k}if(v>bv){bv=v;best={x:c.x,vx:c.vx,vy:c.vy,spin:c.spin,sp:c.sp}}}
+  if(Object.keys(M).length>40)bowlPlan.m={};(bowlPlan.m||M)[key]=best;return best};
 B.bowl={think:1700,noCands:true,wait:g=>{const cv=CV&&CV.cur,st=cv&&cv.st;return !!(st&&(st.play||(st.queue&&st.queue.length)||st.rest>0))},
   pick(g,c,lv){const P=bowlPlan(g,lv);if(!P)return null;const w=WOB[lv]||.5,sp=Math.max(95,Math.min(230,P.sp+gauss()*10*w)),wob=(.4+.8*(sp-95)/135)*Math.PI/180*gauss()+gauss()*.03*w,
     a0=Math.atan2(P.vx,-P.vy)+wob,vx=Math.sin(a0)*sp,vy=-Math.cos(a0)*sp,x=Math.max(14,Math.min(46,P.x+gauss()*2.5*w)),spin=Math.max(-1,Math.min(1,P.spin+gauss()*.25*w));
