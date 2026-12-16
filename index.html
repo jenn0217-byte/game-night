@@ -1,4 +1,4 @@
-<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><!-- words-p1 --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
+<!doctype html><html><head><!-- picsout-p1: pictures live in gi/ --><!-- tn3d-p1 --><!-- words-p1 --><script>/* lzimg-p1 */(function(){try{var P=HTMLImageElement.prototype,d=Object.getOwnPropertyDescriptor(P,"src");if(!d||!d.set)return;var Q=[],G=[],on=false,ld=false,re=/^(\.\/)?gi\//;Object.defineProperty(P,"src",{configurable:true,enumerable:d.enumerable,get:function(){return this.__lz!=null?this.__lz:d.get.call(this)},set:function(v){if(!on&&typeof v==="string"&&re.test(v)&&!this.isConnected){if(this.__lz==null)Q.push(this);this.__lz=v;return}this.__lz=null;d.set.call(this,v)}});var F=window.fetch;if(F)window.fetch=function(u,o){var s=typeof u==="string"?u:(u&&u.url)||"";if(!ld&&/\.glb(\?|#|$)/.test(s)){var t=this;return new Promise(function(r,j){G.push(function(){F.call(window,u,o).then(r,j)})})}return F.apply(this,arguments)};var gl=function(){if(ld)return;ld=true;var g=G;G=[];g.forEach(function(f){f()})};var go=function(){gl();if(on)return;on=true;var i=0;(function pump(){for(var n=0;i<Q.length&&n<6;n++){var im=Q[i++];if(im.__lz!=null){var v=im.__lz;im.__lz=null;d.set.call(im,v)}}if(i<Q.length)setTimeout(pump,80)})()};addEventListener("load",function(){gl();setTimeout(go,1200)});addEventListener("pointerdown",go,{once:true,capture:true});setTimeout(go,20000)}catch(e){}})();</script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><script>/* nozoom-p1 (Dec 14): no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on
    buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
 (function(){
   function vp(doc){try{var m=doc.querySelector('meta[name=viewport]');if(!m){m=doc.createElement('meta');m.name='viewport';m.content='width=device-width,initial-scale=1';(doc.head||doc.documentElement).appendChild(m)}
@@ -36,6 +36,12 @@
 .g3dbig small{font-size:13px;opacity:.9;line-height:1.25}
 .g3dbig i{font-style:normal;font-size:28px;color:#FFD447}
 .g3dor{margin:8px 0 2px;text-align:center;font-size:13px;opacity:.7}
+
+/* tn3d-p1 */
+#tn3d{position:fixed;inset:0;z-index:99999;background:#1b1938}
+#tn3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#tn3d .g3dload{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;z-index:2;background:#1b1938;font-weight:700}
+#tn3d .g3dload b{font-size:34px;color:#FFD447}
 </style><style id="gn-mii-av">/* GN_MII_AVSIZE (Nov 27, Jen: "keep the faces/circle the same size throughout the games"): every game's player circle is 44px and the face fills it the same way */
 :root{--gnav:44px}
 .c4-av,.rhpf,.gp-av>i,.iav>i,.sgav>i,.fring,.tring,.dring,.wgav .ring,.kav{width:var(--gnav)!important;height:var(--gnav)!important;min-width:var(--gnav);padding:0!important;box-sizing:content-box!important;flex:none;overflow:hidden;border-radius:50%}
@@ -26731,7 +26737,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='194';/*csl3d-p1*/
+const GN_VER='195';/*csl3d-p1*/
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -30278,6 +30284,29 @@ addEventListener('popstate',()=>{if(document.getElementById('g3d'))GNG3D.close()
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="g3d-open"]');if(!b)return;e.stopPropagation();e.preventDefault();try{gnSfx('start')}catch(_){}GNG3D.open()},true);
 {const vs0=VB.sheet;VB.sheet=function(k){const h=vs0.apply(this,arguments);if(k!=='golf')return h;
   const card=`<button class="g3dbig" data-act="g3d-open"><span class="g3dic">⛳</span><span class="g3dtx"><b>3D Mini Golf</b><small>New courses: Pirate Cove, Neon Nights, Dino Valley, Christmas Village and Sunny Park. Play solo or vs bots.</small></span><i>›</i></button><p class="g3dor">or play classic golf</p>`;
+  return h.replace(/(<h2>[^]*?<\/h2>)/,'$1'+card)}}
+
+/* tn3d-p1 3D Tennis: the TV's doubles tennis (grass court, everyone's own 3D character, Lavi the ball girl) on this phone.
+   tennis3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
+window.GNTN3D={open:async function(){try{if(document.getElementById('tn3d'))return;try{closeModal()}catch(_){}
+  const o=document.createElement('div');o.id='tn3d';o.innerHTML='<div class="g3dload"><b>Tennis</b><span>Rolling out the court…</span></div>';document.body.appendChild(o);
+  let h=await fetch('tennis3d/page.html',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()});
+  const q=new URLSearchParams();try{q.set('me',me||'p1');q.set('name',(typeof nm==='function'?nm(me):'')||'')}catch(_){}
+  const base=new URL('tennis3d/',location.href).href;
+  h=h.replace('<head>','<head><base href="'+base+'"><script>window.TN3DQ='+JSON.stringify(q.toString())+'<\/script>');
+  const f=document.createElement('iframe');f.title='Tennis';f.setAttribute('allow','autoplay; fullscreen');f.srcdoc=h;o.appendChild(f);
+  f.addEventListener('load',()=>{const l=o.querySelector('.g3dload');if(l)setTimeout(()=>l.remove(),900)});
+  try{history.pushState({tn3d:1},'')}catch(_){}
+  try{window.GNTV&&GNTV._load&&GNTV._load()}catch(_){}
+ }catch(e){console.error('tn3d',e);GNTN3D.close();try{toast('Tennis could not load. Check your connection.')}catch(_){}}},
+ close:function(){const o=document.getElementById('tn3d');if(o)o.remove();try{render()}catch(_){}}};
+addEventListener('message',e=>{const d=e.data;if(!d||!d.tn3d)return;
+  if(d.tn3d==='close'){if(history.state&&history.state.tn3d)history.back();else GNTN3D.close()}
+  if(d.tn3d==='tv'){const T=window.GNTV&&GNTV._T;if(T&&T.url){GNTN3D.close();GNTV.open('tvtennis')}else{try{toast('Tennis for everyone is on the TV. Turn on the game computer, then pick Tennis on the TV card.')}catch(_){}}}});
+addEventListener('popstate',()=>{if(document.getElementById('tn3d'))GNTN3D.close()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tn3d-open"]');if(!b)return;e.stopPropagation();e.preventDefault();try{gnSfx('start')}catch(_){}GNTN3D.open()},true);
+{const vs1=VB.sheet;VB.sheet=function(k){const h=vs1.apply(this,arguments);if(k!=='tennis')return h;
+  const card=`<button class="g3dbig" data-act="tn3d-open"><span class="g3dic">🎾</span><span class="g3dtx"><b>3D Tennis</b><small>Doubles on the grass court with your own character. You and a computer partner against two computer players.</small></span><i>›</i></button><p class="g3dor">or play classic tennis</p>`;
   return h.replace(/(<h2>[^]*?<\/h2>)/,'$1'+card)}}
 
 {const rm0=renderModal;renderModal=function(){if(ui.modal&&ui.modal.startsWith('vb-with-')){const m=$('#modal'),k=ui.modal.slice(8);if(!G[k]||!VB.can(k)){closeModal();return}

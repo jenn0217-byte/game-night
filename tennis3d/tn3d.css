@@ -1,0 +1,34 @@
+/* tn3d-p1 3D Tennis on one phone */
+html.tn3d,html.tn3d body{margin:0;height:100%;overflow:hidden;background:#1b1938;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html.tn3d body{font-family:"Fredoka",system-ui,sans-serif}
+#tvwrap{position:fixed;left:0;right:0;top:0;bottom:var(--tnpad,0);overflow:hidden}
+#tvstage{position:absolute;left:0;top:0;transform-origin:0 0}
+#tvstage>.tntv{position:absolute;inset:0}
+.tnph{position:fixed;left:0;right:0;bottom:0;height:var(--tnpad,30vh);z-index:20;padding:8px 10px calc(8px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(#24214d,#15132f);box-sizing:border-box;display:flex;flex-direction:column}
+html.land .tnph{height:auto;background:none;left:auto;width:min(40vw,320px)}
+body[data-ph=setup] .tnph,body[data-ph=over] .tnph{top:0;height:auto;display:grid;place-items:center;background:rgba(18,16,46,.6);backdrop-filter:blur(2px);overflow:auto}
+.tnset,.tnover{width:min(92vw,520px);background:linear-gradient(#2d2a5c,#1b1938);border:4px solid #FFD447;border-radius:22px;padding:16px 14px 14px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;gap:6px}
+.tnset h1,.tnover h1{font-family:"Lilita One","SW Display",sans-serif;font-weight:400;font-size:34px;margin:0;color:#FFD447;letter-spacing:.5px}
+.tnset p,.tnover p{margin:6px 0 2px;font-weight:600;opacity:.92}
+.tnset .tnsub{font-size:14px;opacity:.85;margin-top:0}
+.tnbig{font-family:"Lilita One",sans-serif;font-size:44px;color:#fff;margin:0!important}
+.tnrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tnrow .btn{min-width:72px}
+.tnhow{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;font-size:13.5px;line-height:1.3}
+.tnhow b{color:#FFD447}
+.btn.big{font-size:22px;padding:12px 30px;margin-top:6px}
+/* the TV racket pad, fitted into the bottom strip */
+.tnph .tnc{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;height:100%}
+.tnph .tnhd{display:flex;justify-content:space-between;font-weight:700;font-size:14px;opacity:.9;padding:0 4px}
+.tnph .tnpad{flex:1;min-height:0;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;touch-action:none}
+.tnph .tnpad b{font-size:30px}
+.tnph .tnpad span{font-size:13px;padding:0 10px}
+.tnph .tnres{min-height:18px;font-size:14px;font-weight:700;text-align:center;color:#FFD447}
+.tnph .tnmo{display:none}
+.tnph .waitbox{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tnph .waitbox .fig{display:none}
+.tnset .tnlab{font-size:15px;color:#FFD447;margin:8px 0 2px}
+.tnchip{flex:1;min-width:0;font:700 16px "Fredoka",system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:10px 6px;cursor:pointer}
+.tnchip.on{background:#FFD447;border-color:#FFD447;color:#1b1938}
+html.tn3d:not(.land) .tnbar{transform:translateX(-50%) scale(1.55);transform-origin:50% 0}
+html.tn3d:not(.land) .tnpill{transform:scale(1.5);transform-origin:0 100%}
