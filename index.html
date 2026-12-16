@@ -12962,6 +12962,11 @@ const GNS=(()=>{
   window.GNGL=(p,g)=>{try{const s=p===meId()?load():(((window.chars||{})[p]||{}).shop||{});const id=(s.wear||{})['g-'+g],i=id&&BY[id];if(!i||i.kind!=='game'||i.look.g!==g)return '';
     if(p===meId()?!has(i,s):(i.price>0&&!(s.own||[]).includes(id)))return '';return '|'+i.look.d}catch(_){return ''}};
   window.GNOWN=id=>{const i=BY[id];return !!i&&has(i,load())};
+  /* gear-p1 bought game items for the 'Your gear' row on game sheets */
+  window.GNGEAR={list:g=>{const s=load();return IT.filter(i=>i.kind==='game'&&i.look.g===g&&has(i,s)).map(i=>({id:i.id,name:i.name}))},
+    cur:g=>{const s=load(),id=(s.wear||{})['g-'+g],i=id&&BY[id];return i&&has(i,s)?id:''},
+    set:(g,id)=>{const s=load();s.wear=s.wear||{};s.wear['g-'+g]=id||'';save(s)},
+    pic:(id,size)=>{const k=gi3Pick(id);return GNI3().then(m=>m.snapshot(id,{col:k.c,fin:k.f,size:size||112}))}};
   const GI3IMG={};
   /* GNI3S: ready <img> of item id in colour c + finish f (null while it loads); GNI3P: same for what player p uses in game g */
   window.GNI3S=(id,c,f,o)=>{o=o||{};const key=[id,c,f,o.size||192,o.yaw,o.pitch,!!o.noTee].join('|');const e=GI3IMG[key];if(e)return e.ok?e.img:null;
@@ -26738,7 +26743,7 @@ for(const k of ['rock','dance']){const T=G[k];if(!T||T.__rkfit)continue;T.__rkfi
   T.after=function(){const r=a0?a0.apply(this,arguments):undefined;try{rkFit()}catch(_){}setTimeout(()=>{try{rkFit()}catch(_){}},300);setTimeout(()=>{try{rkFit()}catch(_){}},1200);return r}}
 let rt=0;const re=()=>{clearTimeout(rt);rt=setTimeout(()=>{try{rkFit()}catch(_){}},120)};addEventListener('resize',re);addEventListener('orientationchange',re);if(window.visualViewport)visualViewport.addEventListener('resize',re);
 })();
-const GN_VER='196';/*csl3d-p1*/
+const GN_VER='197';/*csl3d-p1*/
 /* --- achievements, worked out from finished games (nothing extra stored) --- */
 const ACH=[
  ['first','🏆','First win','Win any game',(w,all,p)=>w.length>=1],
@@ -32965,7 +32970,31 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
   function load() { if (!can) return Promise.resolve(null); return loading || (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m => m.init()).then(g => { G = g; return g }).catch(e => { console.warn('3D maker off:', e && e.message); return null })) }
   const nice = s => String(s).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()).replace('Zip hoodie', 'Zip-up hoodie').replace('Tshirt', 'T-shirt').replace('High tops', 'High-tops');
   const hex = (tab, k) => '#' + (tab[k] || 'cccccc');
-  function c3() { const d = E().d || (E().d = {}); if (!d.c3) { const L = G.look(d); d.c3 = L } return d.c3 }
+  function c3() { const d = E().d || (E().d = {}); if (!d.c3) { const L = G.look(Object.assign({}, d, { shop: null })); delete L.wear; delete L.topHex; d.c3 = L } else if (Array.isArray(d.c3.wear)) delete d.c3.wear; return d.c3 } /* mkshop-p1 shop clothes come from d.shop, never baked into c3 */
+  /* mkshop-p1 the clothes bought in the Arcade Shop, worn and picked right here */
+  const SHW = [['w-cap','Ball Cap','head',75],['w-bow','Hair Bow','hair',50],['w-glr','Round Glasses','face',75],['w-glh','Heart Sunglasses','face',75],['w-gla','Aviators','face',100],['w-hoops','Gold Hoops','ears',50],['w-stars','Star Earrings','ears',75],['w-pack','Backpack','back',100],['w-skates','Roller Skates','feet',100],['w-plat','Platform Sneakers','feet',75],['w-slides','Fluffy Slides','feet',75],['w-denim','Denim Jacket','body',150],['w-moto','Moto Jacket','body',150],['w-tee','Graphic Tee','body',75],['w-beanie','Pom Beanie','head',75],['w-bucket','Bucket Hat','head',75],['w-frk','Freckles','cheek',50],['w-gems','Face Gems','cheek',75],['w-dress','Party Dress','legs',150],['w-pleat','Pleated Skirt','legs',100],['w-mjean','Jean Mini','legs',75],['w-mlace','Lace Mini','legs',75],['w-mten','Tennis Skirt','legs',75],['w-mlea','Leather Mini','legs',100],['w-mwrap','Wrap Mini','legs',75],['w-mcargo','Cargo Mini','legs',75],['w-mtier','Tiered Mini','legs',75],['w-mseq','Sequin Mini','legs',100],['w-mleo','Leopard Mini','legs',100],['w-baggy','Baggy Jeans','legs',100],['w-flare','Flare Leggings','legs',75],['s-hi','High-tops','feet',50],['s-rain','Rain Boots','feet',50],['s-snow','Snow Boots','feet',50],['s-elf','Elf Shoes','feet',50],['s-bunny','Bunny Slippers','feet',75],['s-cowboy','Cowboy Boots','feet',75],['s-lite','Light-up Sneakers','feet',100],['s-skate','Ice Skates','feet',100],['s-gold','Gold Sneakers','feet',0],['h-party','Party Hat','head',50],['h-bunny','Bunny Ears','head',50],['h-chef','Chef Hat','head',50],['h-deer','Reindeer Antlers','head',75],['h-phones','Headphones','head',75],['h-pirate','Pirate Hat','head',75],['h-tiara','Tiara','head',100],['h-wizard','Wizard Hat','head',100],['o-ugly','Holiday Sweater','body',150],['o-pj','Pajamas','body',150],['o-chef','Chef Coat','body',150],['o-puff','Puffer Jacket','body',150],['o-hero','Superhero Suit','body',350]];
+  const SHOT = { head: { frame: 'head' }, hair: { frame: 'back' }, face: { frame: 'head' }, cheek: { frame: 'head' }, ears: { frame: 'head', yaw: .9 }, back: { frame: 'back' }, body: { frame: '', y0: .3, y1: .8 }, legs: { frame: '', y0: .02, y1: .62 }, feet: { frame: '', y0: -.03, y1: .24, el: .5 } };
+  const shopOf = () => { const d = E().d || {}; return d.shop || null };
+  const ownW = id => { try { if (window.GNOWN) return !!window.GNOWN(id) } catch (_) { } const s = shopOf() || {}; return (s.own || []).includes(id) || Object.values(s.wear || {}).includes(id) };
+  const lookCh = L => ({ c3: L, shop: shopOf() });
+  const wkey = () => JSON.stringify(((shopOf() || {}).wear) || {});
+  function wearSet(slot, id) { const d = E().d; const s = d.shop = Object.assign({ own: [], wear: {} }, d.shop || {}); s.wear = Object.assign({}, s.wear || {}); s.wear['w-' + slot] = s.wear['w-' + slot] === id ? '' : (id || '');
+    dirty(); rebuild(); repanel(); try { gnSfx('tap') } catch (_) { } }
+  const OFF = { top: 'body', topcol: 'body', pattern: 'body', topcol2: 'body', bottom: 'legs', pants: 'legs', shoes: 'feet', shoecol: 'feet' };
+  function wornIn(slot) { const id = ((shopOf() || {}).wear || {})['w-' + slot]; const it = id && SHW.find(x => x[0] === id); return it && ownW(id) ? it : null }
+  const mineIn = sl => SHW.filter(x => x[2] === sl && ownW(x[0]));
+  /* bought items as picture tiles inside the normal tabs: a picture of YOUR character wearing each one */
+  function shopTiles(slots, lbl, none) { const w = (shopOf() || {}).wear || {}; let h = '';
+    for (const sl of slots) { const mine = mineIn(sl); if (!mine.length) continue;
+      h += `<p class="chlbl">${lbl(sl)}</p><div class="chtiles m3tiles">` + (none ? `<button type="button" class="chtile m3t ${w['w-' + sl] ? '' : 'on'}" data-m3w="${sl}" data-m3wid=""><span class="m3none">✕</span><span>None</span></button>` : '') + mine.map(x => `<button type="button" class="chtile m3t m3shop ${w['w-' + sl] === x[0] ? 'on' : ''}" data-m3w="${sl}" data-m3wid="${x[0]}" aria-label="${x[1]}"><img data-m3snap="${x[0]}" alt=""><span>${x[1]}</span></button>`).join('') + '</div>' }
+    return h }
+  let snapQ = Promise.resolve();
+  function fillSnaps() { const x = document.querySelector('#chx.m3'); if (!x || !G || !G.portrait) return; const L = c3(), base = shopOf() || {};
+    for (const im of x.querySelectorAll('img[data-m3snap]:not([src])')) { const id = im.dataset.m3snap, it = SHW.find(y => y[0] === id); if (!it) continue; const sl = it[2];
+      const wear = {}; for (const k in (base.wear || {})) if (!/^w-/.test(k)) wear[k] = base.wear[k]; wear['w-' + sl] = id; 
+      const ch = { c3: L, shop: Object.assign({}, base, { wear }) };
+      snapQ = snapQ.then(() => im.isConnected ? G.portrait(ch, 160, SHOT[sl] || {}).then(u => { im.src = u }) : 0).catch(() => { }) } }
+
   const TABS = {
     color: { n: 'Color', host: 1, parts: () => [{ host: 'color' }] },   // the phone app's own game-colour picker (window.CHPANEL), shown only there
     hair: { n: 'Hair', head: 1, parts: () => [{ tiles: 'hairstyle', opts: G.OPT.hairstyles, img: v => 'hair_' + v, wide: 1 }, { sw: 'hair', n: 'Color', tab: G.OPT.haircol }] },
@@ -32974,16 +33003,19 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
     brows: { n: 'Brows', head: 1, parts: () => [{ tiles: 'brows', n: 'Style', opts: G.OPT.brows, img: v => 'brows_' + v }, { mv: [['fBrowY', 'Up / down', 'up'], ['fBrowGap', 'Closer / apart', 'gap'], ['fBrowSize', 'Size', 'size'], ['fBrowRot', 'Tilt', 'tilt']] }] },
     nose: { n: 'Nose', head: 1, parts: () => [{ tiles: 'nose', n: 'Style', opts: G.OPT.noses, img: v => 'nose_' + v }, { mv: [['fNoseY', 'Up / down', 'up'], ['fNoseSize', 'Size', 'size']] }] },
     mouth: { n: 'Mouth', head: 1, parts: () => [{ tiles: 'mouth', n: 'Style', opts: G.OPT.mouths, img: v => 'mouth_' + v }, { mv: [['fMouthY', 'Up / down', 'up'], ['fMouthSize', 'Size', 'size']] }] },
-    top: { n: 'Top', parts: () => [{ tiles: 'top', n: 'Style', opts: G.OPT.tops, img: v => 'top_' + v }, { sw: 'topcol', n: 'Color', tab: G.OPT.topcol }, { chips: 'pattern', n: 'Pattern', opts: G.OPT.patterns }].concat(c3().pattern && c3().pattern !== 'plain' ? [{ sw: 'topcol2', n: 'Second color', tab: G.OPT.topcol }] : []) },
-    bottom: { n: 'Bottoms', parts: () => (/dress/.test(c3().top) ? [{ note: 'A dress covers the bottoms. Pick a top to choose jeans or a skirt.' }] : [{ tiles: 'bottom', n: 'Style', opts: G.OPT.bottoms, img: v => 'bottom_' + v }, { sw: 'pants', n: 'Color', tab: G.OPT.pantscol, hex: 1 }]) },
-    shoes: { n: 'Shoes', parts: () => [{ tiles: 'shoes', n: 'Style', opts: G.OPT.shoes, img: v => 'shoes_' + v }, { sw: 'shoecol', n: 'Color', tab: G.OPT.shoecol }] }
+    top: { n: 'Top', parts: () => [{ shopt: ['body'], lbl: () => 'Yours from the shop' }].concat([{ tiles: 'top', n: 'Style', opts: G.OPT.tops, img: v => 'top_' + v }, { sw: 'topcol', n: 'Color', tab: G.OPT.topcol }, { chips: 'pattern', n: 'Pattern', opts: G.OPT.patterns }].concat(c3().pattern && c3().pattern !== 'plain' ? [{ sw: 'topcol2', n: 'Second color', tab: G.OPT.topcol }] : [])) },
+    bottom: { n: 'Bottoms', parts: () => [{ shopt: ['legs'], lbl: () => 'Yours from the shop' }].concat(/dress/.test(c3().top) ? [{ note: 'A dress covers the bottoms. Pick a top to choose jeans or a skirt.' }] : [{ tiles: 'bottom', n: 'Style', opts: G.OPT.bottoms, img: v => 'bottom_' + v }, { sw: 'pants', n: 'Color', tab: G.OPT.pantscol, hex: 1 }]) },
+    shoes: { n: 'Shoes', parts: () => [{ shopt: ['feet'], lbl: () => 'Yours from the shop' }].concat([{ tiles: 'shoes', n: 'Style', opts: G.OPT.shoes, img: v => 'shoes_' + v }, { sw: 'shoecol', n: 'Color', tab: G.OPT.shoecol }]) },
+    hats: { n: 'Hats', head: 1, parts: () => [{ shopt: ['head', 'hair'], none: 1, lbl: sl => sl === 'hair' ? 'Hair bows' : 'Hats', empty: 'Hats you buy in the Arcade Shop show up here.' }] },
+    extras: { n: 'Extras', head: 1, parts: () => [{ shopt: ['face', 'cheek', 'ears', 'back'], none: 1, lbl: sl => ({ face: 'Glasses', cheek: 'Face', ears: 'Earrings', back: 'Back' })[sl], empty: 'Glasses, earrings and more from the Arcade Shop show up here.' }] } /* mkshop-p1 */
   };
   function panel() {
     const L = c3(); let h = '';
     for (const pt of TABS[tab].parts()) {
       if (pt.host) { try { h += window.CHPANEL(pt.host) } catch (_) { } }
       if (pt.note) h += `<p class="chnote">${pt.note}</p>`;
-      if (pt.tiles) h += `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles m3tiles${pt.wide ? ' m3hair' : ''}">` + pt.opts.map(v => `<button type="button" class="chtile m3t ${L[pt.tiles] === v ? 'on' : ''}" data-m3k="${pt.tiles}" data-m3v="${v}" aria-label="${nice(v)}"><img src="${TH}${pt.img(v)}.png" alt="" loading="lazy">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`).join('') + '</div>';
+      if (pt.shopt) { const t = shopTiles(pt.shopt, pt.lbl, pt.none); h += t || (pt.empty ? `<p class="chnote">${pt.empty}</p>` : '') } /* mkshop-p1 */
+      if (pt.tiles) h += `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles m3tiles${pt.wide ? ' m3hair' : ''}">` + pt.opts.map(v => `<button type="button" class="chtile m3t ${L[pt.tiles] === v && !(OFF[pt.tiles] && wornIn(OFF[pt.tiles])) ? 'on' : ''}" data-m3k="${pt.tiles}" data-m3v="${v}" aria-label="${nice(v)}"><img src="${TH}${pt.img(v)}.png" alt="" loading="lazy">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`).join('') + '</div>';
       if (pt.sw) h += `<p class="chlbl">${pt.n}</p><div class="chsws">` + Object.keys(pt.tab).map(k => { const v = pt.hex ? hex(pt.tab, k) : k, on = pt.hex ? String(L[pt.sw] || '').toLowerCase() === v.toLowerCase() : L[pt.sw] === k; return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(pt.tab, k)}" data-m3k="${pt.sw}" data-m3v="${v}" aria-label="${pt.n} ${nice(k)}"></button>` }).join('') + '</div>';
       if (pt.chips) h += `<p class="chlbl">${pt.n}</p><div class="chtogs">` + pt.opts.map(v => `<button type="button" class="chchip ${(L[pt.chips] || pt.opts[0]) === v ? 'on' : ''}" data-m3k="${pt.chips}" data-m3v="${v}">${nice(v)}</button>`).join('') + '</div>';
       if (pt.mv && window.__M3LIST) { const IC = { up: ['▼', '▲'], gap: ['▶◀', '◀▶'], size: ['－', '＋'], tilt: ['↺', '↻'] }; // face-p1 move face parts like the Wii
@@ -33013,7 +33045,7 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
   function repads() { const x = document.querySelector('#chx.m3'); if (!x) return; const p = x.querySelector('.m3pads'); if (p) p.innerHTML = pads(); const h = x.querySelector('.m3hint'); if (h) h.textContent = hint(); x.classList.toggle('m3mvon', !!mvKeys()) }
   function step(k, d) { const L = c3(), r = (G.FMR || {})[k] || 4, o = Math.round(+L[k] || 0), v = Math.max(-r, Math.min(r, o + d)); if (v === o) return false;
     hist.push(JSON.stringify(L)); if (hist.length > 60) hist.shift(); if (v) L[k] = v; else delete L[k]; dirty();
-    try { if (P && P.setLook) { P.setLook(G.look({ c3: L })); pk = JSON.stringify(L) } else rebuild() } catch (_) { rebuild() } // fast: re-shape the face in place
+    try { if (P && P.setLook) { P.setLook(G.look(lookCh(L))); pk = JSON.stringify(L) + wkey() } else rebuild() } catch (_) { rebuild() } // fast: re-shape the face in place
     repads(); try { gnSfx('tap') } catch (_) { } return true }
   let hold = null; const stopHold = () => { if (hold) { clearTimeout(hold.t); hold = null } };
   document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#chx.m3 [data-m3pv]'); if (!b || b.disabled || !G) return; e.preventDefault();
@@ -33025,8 +33057,8 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
  <div class="chtabs m3tabs" role="tablist">${Object.entries(TABS).filter(([k, t]) => !t.host || window.CHPANEL).map(([k, t]) => `<button type="button" class="chtab ${tab === k ? 'on' : ''}" data-m3tab="${k}">${t.n}</button>`).join('')}</div><div class="chpanel m3panel">${panel()}</div></div>`;
   }
   function rebuild() {
-    const L = c3(), k = JSON.stringify(L); if (k === pk && P) return; pk = k;
-    const old = P; P = G.make({ c3: L }); P.root.rotation.y = yaw; P.shadow && (P.shadow.visible = true); sc.add(P.root); P.play('idle');
+    const L = c3(), k = JSON.stringify(L) + wkey(); if (k === pk && P) return; pk = k;
+    const old = P; P = G.make(lookCh(L)); /* mkshop-p1 */ P.root.rotation.y = yaw; P.shadow && (P.shadow.visible = true); sc.add(P.root); P.play('idle');
     if (old) { sc.remove(old.root); try { old.dispose() } catch (_) { } try { G.people.delete(old) } catch (_) { } }
   }
   function frame(dt) {
@@ -33066,9 +33098,9 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
   function sticky() { const x = document.querySelector('#chx.m3'); if (!x) return; x.classList.toggle('m3hd', !!TABS[tab].head);
     let t = 0; for (const e of document.elementsFromPoint(innerWidth / 2, 3)) { if (x.contains(e)) continue; const cs = getComputedStyle(e), r = e.getBoundingClientRect(); if ((cs.position === 'sticky' || cs.position === 'fixed') && r.top <= 3 && r.height < innerHeight / 3) t = Math.max(t, r.bottom) }
     x.style.setProperty('--m3top', Math.round(t) + 'px') } // mk3d-p2
-  function repanel() { const p = document.querySelector('#chx.m3 .m3panel'); if (p) p.innerHTML = panel(); sticky(); repads(); document.querySelectorAll('#chx.m3 [data-m3tab]').forEach(b => b.classList.toggle('on', b.dataset.m3tab === tab)) }
+  function repanel() { const p = document.querySelector('#chx.m3 .m3panel'); if (p) p.innerHTML = panel(); sticky(); repads(); fillSnaps(); document.querySelectorAll('#chx.m3 [data-m3tab]').forEach(b => b.classList.toggle('on', b.dataset.m3tab === tab)) }
   function dirty() { E().dirty = true; const sv = document.querySelector('[data-act=ch-save]'); if (sv) { sv.disabled = false; sv.textContent = 'Save' } }
-  function set(k, v) { const L = c3(); hist.push(JSON.stringify(L)); if (hist.length > 60) hist.shift(); L[k] = v; dirty(); rebuild(); repanel(); try { gnSfx('tap') } catch (_) { } }
+  function set(k, v) { const L = c3(); hist.push(JSON.stringify(L)); if (hist.length > 60) hist.shift(); L[k] = v; dirty(); if (OFF[k] && wornIn(OFF[k])) { const d = E().d; d.shop.wear = Object.assign({}, d.shop.wear, { ['w-' + OFF[k]]: '' }) } /* mkshop-p1 */ rebuild(); repanel(); try { gnSfx('tap') } catch (_) { } }
   function rand() {
     const L = c3(), O = G.OPT, pick = a => a[Math.floor(Math.random() * a.length)], key = t => pick(Object.keys(t)); hist.push(JSON.stringify(L));
     Object.assign(L, { hairstyle: pick(O.hairstyles), hair: key(O.haircol), skin: key(O.skins), eyes: pick(O.eyes), eye: key(O.eyecol), brows: pick(O.brows), nose: pick(O.noses), mouth: pick(O.mouths),
@@ -33079,6 +33111,7 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
     const b = e.target.closest && e.target.closest('#chx.m3 button'); if (!b || !G) return; const ds = b.dataset;
     if (ds.m3tab) { tab = ds.m3tab; repanel(); return }
     if (ds.m3k) { set(ds.m3k, ds.m3v); return }
+    if (ds.m3w) { wearSet(ds.m3w, ds.m3wid); return } /* mkshop-p1 */
     if (ds.m3tog) { const L = c3(), t = { blush: [.45, 0], lashes: [true, false] }[ds.m3tog]; set(ds.m3tog, L[ds.m3tog] ? t[1] : t[0]); return }
     if (ds.m3pv) { if (e.detail === 0) step(ds.m3pv, +ds.m3d); return }
     if (ds.m3mv) { const L = c3(), r = (G.FMR || {})[ds.m3mv] || 4, v = Math.max(-r, Math.min(r, Math.round(+L[ds.m3mv] || 0) + (+ds.m3d))); set(ds.m3mv, v); return }
@@ -33091,7 +33124,7 @@ body.ingame.gn-mt #toast[hidden]{display:none!important}
     ready: () => !!G,                       // 3D maker usable now (module loaded)
     open(d) { d = d || E().d; if (d && d === openD) return; openD = E().d = d; tab = window.CHPANEL ? 'color' : 'hair'; hist = []; yaw = 0; pk = ''; if (G) c3() },   // start editing a look (old 2D looks get their 3D translation)
     html: () => (G ? html() : ''),
-    paint() { if (G) { c3(); stage(); sticky(); if (TABS[tab].host) repanel() } },
+    paint() { if (G) { c3(); stage(); sticky(); if (TABS[tab].host) repanel(); fillSnaps() } },
     col(c) { if (!G || !E().d) return; const L = c3(), O = G.OPT.topcol; let best = null, bd = 1e9; const rgb = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255] }, a = rgb(c);
       for (const k in O) { const q = rgb(O[k]), dd = (a[0] - q[0]) ** 2 + (a[1] - q[1]) ** 2 + (a[2] - q[2]) ** 2; if (dd < bd) { bd = dd; best = k } } if (best) { L.topcol = best; rebuild(); repanel() } },
     close() { if (raf) cancelAnimationFrame(raf); raf = 0; if (P) { try { P.dispose() } catch (_) { } try { G.people.delete(P) } catch (_) { } } P = null; pk = '' }
@@ -33108,7 +33141,7 @@ html.dark #chx.m3 .m3stage{background:radial-gradient(120% 90% at 50% 20%,#3A3D4
 #chx.m3 .m3t{display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px;aspect-ratio:auto;height:auto;min-height:0}
 #chx.m3 .chlbl{margin-top:14px}
 #chx.m3 .m3t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E9EDF4}
-#chx.m3 .m3t span{font:800 11px var(--display,system-ui);line-height:1.1;text-align:center}
+#chx.m3 .m3t .m3none{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#E9EDF4;font-size:26px;opacity:.5}\n#chx.m3 .m3shop img{background:#FFF1F6}\n#chx.m3 .m3t span{font:800 11px var(--display,system-ui);line-height:1.1;text-align:center}
 #chx.m3 .m3mv{display:flex;flex-direction:column;gap:6px}
 #chx.m3 .m3mvr{display:grid;grid-template-columns:1fr 52px 34px 52px;align-items:center;gap:6px}
 #chx.m3 .m3mvn{font:800 13px var(--display,system-ui)}
@@ -33315,4 +33348,22 @@ html.dark #chx.m3.m3mvon .m3hint{background:rgba(36,37,44,.88);color:#fff}`;
 .tvbig .tvst{font-weight:800;white-space:nowrap}.tvbig .tvst.on{color:#16a34a}.tvbig .tvst.wait{color:#b7791f}.tvbig .tvst.off{color:#8a8aa0}
 .islrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:6px 0 10px;padding:12px 16px;border-radius:18px;border:2px solid #e3e6ee;background:#fff;color:#1d1d2b;cursor:pointer;font:inherit}.islrow .islic{font-size:28px;line-height:1}.islrow .isltx{flex:1}.islrow b{font-size:19px}.islrow>i{font-style:normal;font-size:24px;color:#9aa0b4}
 .tvbig.off{filter:saturate(.35);opacity:.8}.tvbig:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
-</style></body></html>
+</style><script>/* gear-p1 'Your gear' on game sheets */
+(function(){const MAP={bowl:[['bowl','Bowling ball']],c4:[['c4','Discs']],golf:[['golf','Golf ball']],kart:[['kart','Ride']]};
+ const PIC={};const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function row(g,lbl){const G=window.GNGEAR;if(!G)return '';const L=G.list(g);if(!L.length)return '';const cur=G.cur(g);
+  return `<div class="gear" data-gearg="${g}"><p class="gearl">${esc(lbl)}</p><div class="gearr">`+[{id:'',name:'Standard'}].concat(L).map(i=>`<button type="button" class="gearc${cur===i.id?' on':''}" data-gear="${g}" data-gid="${i.id}" aria-pressed="${cur===i.id}">${i.id?`<img alt=""${PIC[i.id]?` src="${PIC[i.id]}"`:''} data-gearpic="${i.id}">`:'<span class="gears">⭐</span>'}<b>${esc(i.name)}</b></button>`).join('')+'</div></div>'}
+ function fill(root){for(const im of root.querySelectorAll('img[data-gearpic]:not([src])')){const id=im.dataset.gearpic;(PIC[id]?Promise.resolve(PIC[id]):window.GNGEAR.pic(id).then(u=>PIC[id]=u)).then(u=>{im.src=u}).catch(()=>{im.replaceWith(Object.assign(document.createElement('span'),{className:'gears',textContent:'🎁'}))})}}
+ function inject(){try{const sh=document.querySelector('#modal .sheet');if(!sh||sh.querySelector('.gearbox'))return;const md=(window.GNUI&&GNUI.modal)||sh.closest('#modal').dataset.k||'';
+   const k=(sh.dataset.gk)||'';const key=k||(()=>{const b=sh.querySelector('[data-act="vb-go"][data-k],[data-act="vb-human"][data-k]');if(b)return b.dataset.k;const t=(sh.querySelector('h2')||{}).textContent||'';return /Kart Dash/.test(t)?'kart':/Bowling/.test(t)?'bowl':/Connect 4/.test(t)?'c4':/Mini Golf/.test(t)?'golf':''})();const M=MAP[key];if(!M)return;
+   const h=M.map(([g,l])=>row(g,l)).join('');if(!h)return;const box=document.createElement('div');box.className='gearbox';box.innerHTML=`<p class="gearh">Your gear</p>${h}<p class="gearn">Bought in the Arcade Shop. Colours are in the shop.</p>`;
+   const h2=sh.querySelector('h2');if(h2&&h2.nextElementSibling&&h2.nextElementSibling.matches('p'))h2.nextElementSibling.after(box);else if(h2)h2.after(box);else sh.prepend(box);fill(box)}catch(e){console.warn('gear',e)}}
+ new MutationObserver(()=>inject()).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gear]');if(!b)return;e.stopPropagation();e.preventDefault();const g=b.dataset.gear,id=b.dataset.gid;window.GNGEAR.set(g,id);
+   b.parentNode.querySelectorAll('[data-gear]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});try{gnSfx('tap')}catch(_){}},true);
+ const st=document.createElement('style');st.textContent=`.gearbox{margin:10px 0 6px;padding:10px 12px;border-radius:16px;background:#F6F3FF}.gearh{margin:0 0 4px;font:800 .95rem Fredoka,var(--display,inherit)}
+ .gearl{margin:6px 0 4px;font:800 .72rem var(--display,inherit);letter-spacing:.06em;text-transform:uppercase;opacity:.6}.gearr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+ .gearc{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;border:2px solid transparent;background:#fff;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+ .gearc.on{border-color:#FF4F8B;background:#FFF1F6}.gearc img,.gearc .gears{width:56px;height:56px;object-fit:contain;display:grid;place-items:center;font-size:28px}.gearc b{font-size:.7rem;line-height:1.1;text-align:center}
+ .gearn{margin:6px 0 0;font-size:.75rem;opacity:.6}html.dark .gearbox{background:#2A2B36}html.dark .gearc{background:#1F2029}html.dark .gearc.on{background:#3A2030}`;document.head.appendChild(st)})();
+</script></body></html>
