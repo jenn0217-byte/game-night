@@ -27,8 +27,8 @@ export async function startIsland(o) {
   const { RoomEnvironment } = await import(o.reURL || ROOT + 'vendor/clue3d/RoomEnvironment.js');
   const { GLTFLoader } = await import(ROOT + 'vendor/clue3d/GLTFLoader.js');
   const BGU = await import(ROOT + 'vendor/clue3d/BufferGeometryUtils.js');
-  const cv = o.canvas, W = () => cv.clientWidth || cv.width, H = () => cv.clientHeight || cv.height;
-  const rend = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: !!o.keep });
+  const cv = o.canvas; /* islsolo-p1 */ const SOLO = /[?&]solo\b/.test(location.search); let _cw = 0, _ch = 0, _cs = -1e9; const _sz = () => { const n = performance.now(); if (n - _cs > 500) { _cs = n; _cw = cv.clientWidth || cv.width; _ch = cv.clientHeight || cv.height } }, W = () => (_sz(), _cw), H = () => (_sz(), _ch);
+  const rend = new T.WebGLRenderer({ canvas: cv, antialias: !SOLO, preserveDrawingBuffer: !!o.keep });
   rend.setPixelRatio(TV ? 1 : Math.min(1.5, window.devicePixelRatio || 1)); rend.setSize(W(), H(), false);
   rend.outputColorSpace = T.SRGBColorSpace; rend.toneMapping = T.NeutralToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap; rend.shadowMap.autoUpdate = false; let shN = 0; /* islfast-p1 shadows every other frame */
   const sc = new T.Scene(); const pm = new T.PMREMGenerator(rend); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
@@ -880,7 +880,7 @@ export async function startIsland(o) {
   function frame() {
     if (dead) return; raf = requestAnimationFrame(frame);
     const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t; if (t > coinT) { coinT = t + 1000; ver = -1 } sync(); const S = lastSt || st();
-    const night = sky(dt); const d = now(); topL.innerHTML = `${night > .5 ? '🌙' : '☀'} <b>${d.toLocaleDateString('en-US', { weekday: 'long' })}</b> ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`;
+    const night = sky(dt); const d = now(), _tk = (night > .5) + '|' + d.getDay() + '|' + d.getHours() + '|' + d.getMinutes(); if (_tk !== frame.tk) { frame.tk = _tk; topL.innerHTML = `${night > .5 ? '🌙' : '☀'} <b>${d.toLocaleDateString('en-US', { weekday: 'long' })}</b> ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` }
     for (const pl of P.values()) { stepPlayer(pl, dt, S); heldTick(pl, dt); toolTick(pl, dt) }
     // pickups: walk over them
     for (const k of picks.slice()) { if (k.fy != null) { if ((k.delay -= dt) < 0) { k.vy -= 14 * dt; k.g.position.y += k.vy * dt; if (k.g.position.y < k.fy) { k.g.position.y = k.fy; k.vy = -k.vy * .35; if (Math.abs(k.vy) < .6) { k.fy = null } } } continue } k.g.userData.ring.material.opacity = .35 + Math.sin(t / 300) * .25; k.g.rotation.y += dt; for (const pl of P.values()) if (!pl.inside && Math.hypot(pl.x - k.x, pl.z - k.z) < .55) { collect(pl, k); break } }
@@ -911,7 +911,7 @@ export async function startIsland(o) {
     if (split) { const w = W() / 2, h = H(); rend.setScissorTest(true);
       [[cam, camT], [cam2, camT2]].forEach(([c, t], i) => { sun.position.set(t.x - 9, t.y + 18, t.z + 10); sun.target.position.set(t.x, t.y, t.z); sun.target.updateMatrixWorld(); rend.setViewport(i * w, 0, w, h); rend.setScissor(i * w, 0, w, h); rend.shadowMap.needsUpdate = true; rend.render(sc, c) });
       rend.setScissorTest(false); rend.setViewport(0, 0, W(), H()) }
-    else { rend.shadowMap.needsUpdate = !(shN++ & 1); rend.render(sc, cam) } /* islfast-p1 */
+    else { rend.shadowMap.needsUpdate = !(shN++ & (SOLO ? 3 : 1)); rend.render(sc, cam) } /* islfast-p1 */
   }
   function nearest0(pl) { if (pl.busy) return null; if ((pl.nT = (pl.nT || 0) + 1) % 6 && pl.nc !== undefined) return pl.nc; pl.nc = nearest(pl); return pl.nc }
   function collect(pl, k) {

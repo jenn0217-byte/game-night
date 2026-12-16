@@ -48,7 +48,7 @@ const q = new URLSearchParams(window.ISL_Q || location.search); const R0 = windo
 const ROOT = q.get('root') || new URL('..', document.baseURI).href;
 window.GN3D_ROOT = window.GN3D_ROOT || ROOT;
 const lb = document.getElementById('lb'); const prog = p => lb.style.width = p + '%';
-const { makeStore } = await import('./store.js?v=2'); const { panel } = await import('./ui.js?v=2'); const { startIsland } = await import('./game.js?v=4');
+const { makeStore } = await import('./store.js?v=2'); const { panel } = await import('./ui.js?v=2'); const { startIsland } = await import('./game.js?v=5');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
 const names = cfg.names || { p1: 'Jen', p2: 'Krystal' };
