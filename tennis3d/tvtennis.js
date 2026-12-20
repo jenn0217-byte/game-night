@@ -121,11 +121,121 @@
   };
 
   /* ---------- the court ---------- */
+  const GA = { gfxDs: 2.4, gfxLvl: document.documentElement.classList.contains('tn3d') && !window.__gfxTV ? 1 : 2 }; /* lavi-finish-p1 */
+  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
+     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
+     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
+     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  GA.gfx = function (R, T, scene) {
+    if (!R.capabilities.isWebGL2) return;
+    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
+    const HF = T.HalfFloatType, sz = new T.Vector2();
+    const mk = (w, h, o) => new T.WebGLRenderTarget(w, h, Object.assign({ type: HF, depthBuffer: false }, o || {}));
+    let main = null, aoT = null, b1 = null, b2 = null, b3 = null, c1 = null, c2 = null, W0 = 0, H0 = 0;
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; qs.add(quad);
+    const V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+    const sh = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: f, depthTest: false, depthWrite: false });
+    // ambient occlusion from the depth buffer (normals rebuilt from depth), half size
+    const aoM = sh({ tD: { value: null }, uPI: { value: new T.Matrix4() }, uP: { value: new T.Matrix4() }, uTx: { value: new T.Vector2() }, uR: { value: .14 }, uK: { value: 2.2 } }, `
+      precision highp float; varying vec2 vUv; uniform sampler2D tD; uniform mat4 uPI, uP; uniform vec2 uTx; uniform float uR, uK;
+      vec3 vp(vec2 uv){ ivec2 ip = ivec2(floor(uv / uTx + .25)); float d = texelFetch(tD, ip, 0).x; uv = (vec2(ip) + .5) * uTx; vec4 c = vec4(uv * 2. - 1., d * 2. - 1., 1.); vec4 v = uPI * c; return v.xyz / v.w; }
+      float h12(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        float d = texture2D(tD, vUv).x; if (d >= .9999) { gl_FragColor = vec4(1.); return; }
+        vec3 P = vp(vUv); vec3 px = vp(vUv + vec2(uTx.x, 0.)) - P, py = vp(vUv + vec2(0., uTx.y)) - P;
+        vec3 px2 = P - vp(vUv - vec2(uTx.x, 0.)), py2 = P - vp(vUv - vec2(0., uTx.y));
+        if (dot(px2, px2) < dot(px, px)) px = px2; if (dot(py2, py2) < dot(py, py)) py = py2;
+        vec3 N = normalize(cross(px, py));
+        float rs = uR * uP[1][1] / max(.05, -P.z) * .5; rs = clamp(rs, 3. * uTx.y, .12);
+        float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831, occ = 0.;
+        for (int i = 0; i < 12; i++) { float fi = (float(i) + .5) / 12.; float a = a0 + fi * 6.2831 * 2.75; vec2 o = vec2(cos(a), sin(a)) * rs * fi;
+          vec3 Q = vp(vUv + o * vec2(uTx.y / uTx.x, 1.)) - P; float q2 = dot(Q, Q);
+          occ += max(0., dot(N, Q) - .012 * -P.z - .004) / (q2 + .002) * max(0., 1. - q2 / (uR * uR * 4.)); }
+        occ = clamp(1. - occ * uK * 1.2 / 12., 0., 1.); occ = mix(1., occ, smoothstep(30., 12., -P.z)); gl_FragColor = vec4(occ, occ, occ, 1.); }`);
+    const brM = sh({ t: { value: null }, uTh: { value: .72 } }, `varying vec2 vUv; uniform sampler2D t; uniform float uTh;
+      void main(){ vec3 c = texture2D(t, vUv).rgb; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor = vec4(c * smoothstep(uTh, 1., l), 1.); }`);
+    const cpM = sh({ t: { value: null } }, `varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); }`);
+    const blM = sh({ t: { value: null }, uD: { value: new T.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 uD;
+      void main(){ vec3 c = texture2D(t, vUv).rgb * .2270270;
+        c += (texture2D(t, vUv + uD * 1.3846153).rgb + texture2D(t, vUv - uD * 1.3846153).rgb) * .3162162;
+        c += (texture2D(t, vUv + uD * 3.2307692).rgb + texture2D(t, vUv - uD * 3.2307692).rgb) * .0702703; gl_FragColor = vec4(c, 1.); }`);
+    const coM = sh({ uDs: { value: 1 }, t: { value: null }, tA: { value: null }, tB: { value: null }, uAO: { value: 1 }, uBl: { value: .35 }, uEx: { value: 1.05 }, uSat: { value: 1.12 }, uTx: { value: new T.Vector2() }, uDim: { value: 1 }, uDbg: { value: 0 }, uSh: { value: .3 }, tC: { value: null }, tD: { value: null }, uPI: { value: new T.Matrix4() }, uHz: { value: new T.Color('#eaf4ff') }, uHa: { value: .3 }, uDof: { value: .8 }, uTint: { value: new T.Color('#7d88b8') } }, `
+      precision highp float; varying vec2 vUv; uniform sampler2D t, tA, tB, tC, tD; uniform mat4 uPI; uniform vec3 uHz, uTint; uniform float uHa, uDof, uDs; uniform float uAO, uBl, uEx, uSat; uniform vec2 uTx; uniform float uDim, uDbg, uSh;
+      vec3 aces(vec3 c){ const mat3 I = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
+        const mat3 O = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+        c = I * c; vec3 a = c * (c + .0245786) - .000090537; vec3 b = c * (.983729 * c + .4329510) + .238081; return clamp(O * (a / b), 0., 1.); }
+      vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+      float h12(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){ vec3 c = texture2D(t, vUv).rgb;
+        { vec2 px = uTx * .5; vec3 n4 = texture2D(t, vUv + vec2(px.x, 0.)).rgb + texture2D(t, vUv - vec2(px.x, 0.)).rgb + texture2D(t, vUv + vec2(0., px.y)).rgb + texture2D(t, vUv - vec2(0., px.y)).rgb; c = max(c + (c * 4. - n4) * uSh * .25, 0.); } // crisp edges (round 4)
+        if (uAO > 0.) { float a = 0., wt = 0.; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float w = 1. / (1. + float(i * i + j * j)); a += texture2D(tA, vUv + vec2(float(i), float(j)) * uTx * .75).r * w; wt += w; } a /= wt; c *= mix(vec3(1.), mix(uTint, vec3(1.), a), uAO); if (uDbg > 0.) { gl_FragColor = vec4(vec3(a), 1.); return; } }
+        float dz = texture2D(tD, vUv).x;
+        if (dz < .9999) { vec4 vv = uPI * vec4(vUv * 2. - 1., dz * 2. - 1., 1.); float dist = length(vv.xyz / vv.w);
+          c = mix(c, texture2D(tC, vUv).rgb, uDof * smoothstep(9. * uDs, 26. * uDs, dist));      // soft background, like a camera lens
+          c = mix(c, uHz, uHa * smoothstep(8. * uDs, 45. * uDs, dist)); }                          // airy haze into the distance
+
+        c += texture2D(tB, vUv).rgb * uBl;
+        float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c *= vec3(1.015, 1.0, .985);                            // a touch warm
+        vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
+        c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
+        gl_FragColor = vec4(c, 1.); }`);
+    const pass = (m, tgt) => { quad.material = m; R.setRenderTarget(tgt); R.render(qs, qc) };
+    const size = () => { R.getDrawingBufferSize(sz); const w = sz.x | 0, h = sz.y | 0; if (w === W0 && h === H0 && main) return; W0 = w; H0 = h;
+      [main, aoT, b1, b2, b3, c1, c2].forEach(x => x && x.dispose());
+      main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
+      main.isXRRenderTarget = true; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
+      aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
+    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    const RIM = '#include <opaque_fragment>';
+    const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
+      const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
+        p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
+      const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+      scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
+        if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
+        const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);
+        if (isInk) { if (!ink && o.visible) { o.visible = false; o.userData.gfInkHid = 1 } else if (ink && o.userData.gfInkHid) { o.visible = true; o.userData.gfInkHid = 0 } } }) };
+    const r0 = R.render.bind(R);
+    R.render = function (sc, cam) {
+      const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); /* split screens keep the plain look */
+      try {
+        if (!GA._g3 && GA.gfx3 && window.__gf) { GA._g3 = 1; try { GA.gfx3(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx3', e) } }
+        if (!GA._g4 && GA.gfx4 && window.__gf) { GA._g4 = 1; try { GA.gfx4(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx4', e) } }
+        if (GA.gfx4Frame) try { GA.gfx4Frame(sc, cam) } catch (e) { if (!GA.g4Err) { GA.g4Err = 1; console.warn('gfx4f', e) } }
+        if (GA.gfx3Frame) try { GA.gfx3Frame(sc, cam) } catch (e) { if (!GA.g3Err) { GA.g3Err = 1; console.warn('gfx3f', e) } }
+        if (!GA._gfxLit && window.__gfxLite === 1 && GA.gfxLite !== 0) { GA._gfxLit = 1; GA.gfxLit() }
+        { const nw = performance.now(); if (!(nw - (GA._gfxLT || 0) < 1500)) { GA._gfxLT = nw; GA.gfxLook(sc) } }
+        size();
+        R.setRenderTarget(main); r0(sc, cam);
+        if (L >= 2) { aoM.uniforms.tD.value = main.depthTexture; aoM.uniforms.uPI.value.copy(cam.projectionMatrixInverse); aoM.uniforms.uP.value.copy(cam.projectionMatrix);
+          aoM.uniforms.uTx.value.set(1 / W0, 1 / H0); pass(aoM, aoT) }
+        brM.uniforms.t.value = main.texture; pass(brM, b1);
+        blM.uniforms.t.value = b1.texture; blM.uniforms.uD.value.set(4 / W0, 0); pass(blM, b2);
+        blM.uniforms.t.value = b2.texture; blM.uniforms.uD.value.set(0, 4 / H0); pass(blM, b1);
+        blM.uniforms.t.value = b1.texture; blM.uniforms.uD.value.set(8 / W0, 0); pass(blM, b3);
+        blM.uniforms.t.value = b3.texture; blM.uniforms.uD.value.set(0, 8 / H0); pass(blM, b2);
+        cpM.uniforms.t.value = main.texture; pass(cpM, c1);
+        blM.uniforms.t.value = c1.texture; blM.uniforms.uD.value.set(3 / W0, 0); pass(blM, c2);
+        blM.uniforms.t.value = c2.texture; blM.uniforms.uD.value.set(0, 3 / H0); pass(blM, c1);
+        const u = coM.uniforms; u.tC.value = c1.texture; u.tD.value = main.depthTexture; u.uPI.value.copy(cam.projectionMatrixInverse);
+        const day = !(sc.fog && sc.fog.color && sc.fog.color.getHSL({}).l < .3); u.uHa.value = window.__gfxHz != null ? +window.__gfxHz : GA.gfxHz != null ? GA.gfxHz : 0; if (sc.fog && sc.fog.color) u.uHz.value.copy(sc.fog.color).lerp(new T.Color(day ? '#ffffff' : '#000000'), day ? .35 : 0);
+        u.uSh.value = window.__gfxSh != null ? +window.__gfxSh : (GA.gfxSh != null ? GA.gfxSh : (L >= 2 ? .45 : .25)); u.uDs.value = window.__gfxDs != null ? +window.__gfxDs : (GA.gfxDs || 1); u.uDof.value = window.__gfxDof != null ? +window.__gfxDof : GA.gfxDof != null ? GA.gfxDof : 0; if (!day && window.__gfxBl == null && GA.gfxBl == null) u.uBl.value = .18; u.uTint.value.set(day ? '#7d88b8' : '#5a4f8a'); u.t.value = main.texture; u.tA.value = aoT.texture; u.tB.value = b2.texture; u.uAO.value = L >= 2 ? (window.__gfxAO != null ? +window.__gfxAO : .55) : 0;
+        u.uBl.value = window.__gfxBl != null ? +window.__gfxBl : GA.gfxBl != null ? GA.gfxBl : .15; u.uEx.value = R.toneMappingExposure; u.uSat.value = window.__gfxSat != null ? +window.__gfxSat : 1.08; u.uTx.value.set(2 / W0, 2 / H0); u.uDbg.value = window.__gfxDbg ? 1 : 0;
+        pass(coM, null);
+      } catch (e) { if (!GA.gfxErr) { GA.gfxErr = 1; console.warn('gfx', e) } window.__gfx = 0; R.setRenderTarget(null); r0(sc, cam) }
+    };
+    // light to match: cooler sky fill, warmer sun, so shapes read rounder (once, on the first finished frame)
+    GA.gfxLit = () => scene.traverse(o => { if (o.isHemisphereLight) { o.color.set('#eef6ff'); o.groundColor.set('#8fae6a'); o.intensity = 1.45 } if (o.isDirectionalLight && o.castShadow) { o.color.set('#fff0d8'); o.intensity = 2.45; o.shadow.intensity = .62 } });
+  };
+
   function build(el, T) {
     const cv = el.querySelector('canvas.tncv'), C = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t };
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.25, devicePixelRatio || 1));
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; R.toneMappingExposure = .95; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-    const sc = new T.Scene();
+    const sc = new T.Scene(); try { GA.gfx(R, T, sc) } catch (e) { console.warn('gfx', e) }
     sc.add(new T.HemisphereLight(0xffffff, 0x6a8a4a, 1.25));
     const sun = new T.DirectionalLight(0xfff4e0, 2.4); sun.position.set(-10, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -16; shc.right = 16; shc.top = 20; shc.bottom = -20; shc.near = 1; shc.far = 60; sun.shadow.bias = -.0004; sc.add(sun);
     const sky = new T.Mesh(new T.SphereGeometry(120, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: C(8, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3d8fe0'); gr.addColorStop(.45, '#8fcaf5'); gr.addColorStop(.52, '#e6f6ff'); gr.addColorStop(1, '#e6f6ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) })); sc.add(sky);
