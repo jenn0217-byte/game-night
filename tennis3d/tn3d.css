@@ -32,3 +32,8 @@ body[data-ph=setup] .tnph,body[data-ph=over] .tnph{top:0;height:auto;display:gri
 .tnchip.on{background:#FFD447;border-color:#FFD447;color:#1b1938}
 html.tn3d:not(.land) .tnbar{transform:translateX(-50%) scale(1.55);transform-origin:50% 0}
 html.tn3d:not(.land) .tnpill{transform:scale(1.5);transform-origin:0 100%}
+
+/* tnswipe-p1 swipe streak */
+.tnph .tnpad{position:relative;overflow:hidden}
+.tnstreak{position:absolute;height:14px;margin-top:-7px;border-radius:7px;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));pointer-events:none;animation:tnstk .42s ease-out forwards}
+@keyframes tnstk{from{opacity:1}to{opacity:0}}

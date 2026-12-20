@@ -536,12 +536,12 @@
       if (!p.P.includes(me)) { el.dataset.tn = ''; return paint(el, `<div class="waitbox"><b>Watch the TV</b><span>Tennis is on</span></div>`) }
       if (p.phase === 'setup') {
         el.dataset.tn = '';
-        if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Tennis</b><span>${nmS(S, p, p.P[0])} starts the game.</span>${K.motionRow('swing', 'Tap when the ball reaches you.')}</div>`);
+        if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Tennis</b><span>${nmS(S, p, p.P[0])} starts the game.</span>${K.motionRow('swing', 'Swipe up when the ball reaches you.')}</div>`);
         const opts = [[1, '1 game'], [3, 'Best of 3'], [5, 'Best of 5']];
         return paint(el, `<h1 class="h">Tennis</h1><p class="hs">Doubles: two on each side. Computer players fill the empty spots.</p>
           ${p.P.length === 2 ? `<div class="tnopt"><button data-a="tn-pair" data-v="vs" class="${p.pair !== 'team' ? 'on' : ''}">Against each other</button><button data-a="tn-pair" data-v="team" class="${p.pair === 'team' ? 'on' : ''}">Same team</button></div>` : ''}
           ${p.rot ? `<p class="hs">Everyone rotates in: ${p.P.length === 5 ? 5 : 6} games, most games won wins.</p>` : `<div class="tnopt">${opts.map(([v, t]) => `<button data-a="tn-len" data-v="${v}" class="${p.bestOf === v ? 'on' : ''}">${t}</button>`).join('')}</div>`}
-          <p class="hs">Your player runs to the ball for you. Hold the big button and swing your phone like a racket as the ball reaches you. Early hits cross court, late hits down the line. To serve, press to toss the ball up, then swing as it drops.</p>${K.motionRow('swing', 'Tap when the ball reaches you.')}<button class="btn pink" data-a="tn-go" style="margin-top:auto">Start</button>`);
+          <p class="hs">Your player runs to the ball for you. Hold the big button and swing your phone like a racket as the ball reaches you. Early hits cross court, late hits down the line. To serve, press to toss the ball up, then swing as it drops.</p>${K.motionRow('swing', 'Swipe up when the ball reaches you.')}<button class="btn pink" data-a="tn-go" style="margin-top:auto">Start</button>`);
       }
       const mineAny = p.slots && SL.some(sl => p.slots[sl].s === me || (p.ctrl && p.ctrl[sl] === me));
       if (mineAny && ['intro', 'serve', 'fault', 'rally', 'point'].includes(p.phase)) return racket(el, S);
@@ -553,7 +553,7 @@
   });
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvtennis') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; gm.dataset.tn = ''; GV.tvtennis.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------- the phone is the racket: hold the button and swing ---------- */
+  /* ---------- the phone is the racket: hold the button and swing (no motion: swipe, tnswipe-p1) ---------- */
   let WT = null;
   function racket(el, S) {
     const p = S.pub, me = L.seat, myBall = q => q.ball && q.ctrl && q.ctrl[q.ball.to] === me, mySrv = q => q.ctrl && q.ctrl[q.server] === me;
@@ -562,25 +562,41 @@
       el.innerHTML = `<div class="tnc"><div class="tnhd"><b></b><span></span></div><div class="tnpad"><b></b><span></span></div><div class="tnres"></div><div class="tnmo"></div></div>`;
       const pad = el.querySelector('.tnpad'), res = el.querySelector('.tnres');
       const can = () => { const s = L.state; if (!s || s.key !== 'tvtennis') return false; const q = s.pub; if (q.phase === 'serve') return mySrv(q) && !!q.toss && el.__sv !== q.toss; return q.phase === 'rally' && myBall(q) && el.__k !== q.ball.k && L.now() > q.ball.t0 + 200 };
-      const go = sw => { const q = L.state.pub; if (q.phase === 'serve') el.__sv = q.toss; else el.__k = q.ball.k; L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how }); L.buzz && L.buzz([25, 20, 50]); res.textContent = sw.how === 'top' ? 'Topspin!' : sw.how === 'lob' ? 'Lob!' : sw.how === 'tap' ? 'Swing!' : `Swing! ${Math.round(sw.pow * 100)}% power` };
-      let dn = null;
+      const go = sw => { const q = L.state.pub; if (q.phase === 'serve') el.__sv = q.toss; else el.__k = q.ball.k; L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how, aim: sw.aim }); L.buzz && L.buzz([25, 20, 50]); res.textContent = sw.how === 'top' ? 'Topspin!' : sw.how === 'lob' ? 'Lob!' : sw.how === 'tap' ? 'Swing!' : sw.aim != null && Math.abs(sw.aim) > .25 ? `Swing ${sw.aim < 0 ? 'left' : 'right'}! ${Math.round(sw.pow * 100)}% power` : `Swing! ${Math.round(sw.pow * 100)}% power` };
+      let dn = null; /* tnswipe-p1: swipe to swing (Jen Dec 20 "i like the swiping to swing better") */
+      const SWD = 26, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      const streak = (dx, dy) => { try { const r = pad.getBoundingClientRect(), k = document.createElement('i'); k.className = 'tnstreak'; const ln = Math.min(160, Math.hypot(dx, dy) * 2.2 + 40); k.style.cssText = `left:${dn.x - r.left}px;top:${dn.y - r.top}px;width:${ln}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; pad.appendChild(k); setTimeout(() => k.remove(), 420) } catch (_) { } };
+      const toss = () => { L.g('toss', { at: L.now() }); L.buzz && L.buzz(15); res.textContent = 'Ball up! Swipe up as it drops' };
+      const fire = e => { // the swipe crossed the line: that moment is the hit
+        const d = dn; if (!d || d.done) return; d.done = 1;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(16, performance.now() - d.t), v = Math.hypot(dx, dy) / ms, q = L.state && L.state.pub;
+        if (q && q.phase === 'serve' && mySrv(q) && !q.toss) { d.toss = 1; streak(dx, dy); return toss() }
+        if (d.toss || !can()) return; streak(dx, dy);
+        const lob = dy > 0 && dy >= Math.abs(dx) * .8, pow = cl(.3 + v * .45, .3, 1), aim = !lob && Math.abs(dx) > 16 ? cl(dx / Math.max(28, -dy), -1, 1) : null;
+        go({ at: L.now(), pow, how: lob ? 'lob' : 'swing', aim });
+      };
       pad.addEventListener('pointerdown', e => {
         e.preventDefault(); const q = L.state && L.state.pub; if (!q) return; if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
-        dn = { y: e.clientY, at: L.now(), t: performance.now() }; pad.classList.add('held'); el.__hold = true; L.g('grip', { on: true });
-        if (q.phase === 'serve' && mySrv(q) && !q.toss) { L.g('toss', { at: L.now() }); L.buzz && L.buzz(15); res.textContent = 'Ball up! Swing as it drops'; dn.toss = 1 }
+        try { pad.setPointerCapture(e.pointerId) } catch (_) { }
+        dn = { x: e.clientX, y: e.clientY, at: L.now(), t: performance.now() }; pad.classList.add('held'); el.__hold = true; L.g('grip', { on: true });
+        if (K.MO.ok && q.phase === 'serve' && mySrv(q) && !q.toss) { toss(); dn.toss = 1 }
       });
+      pad.addEventListener('pointermove', e => { if (!dn || dn.done || K.MO.ok) return; if (Math.hypot(e.clientX - dn.x, e.clientY - dn.y) >= SWD) fire(e) });
       const up = e => {
-        if (!dn) return; const d = dn; dn = null; pad.classList.remove('held'); el.__hold = false; el.__relT = performance.now(); L.g('grip', { on: false });
-        if (K.MO.ok || d.toss) return; // with motion the swing itself is the hit; a toss press is just the toss
-        if (!can()) return; const dy = (e && e.clientY != null ? e.clientY : d.y) - d.y; go({ at: d.at, pow: .6, how: dy < -40 ? 'top' : dy > 40 ? 'lob' : 'tap' });
+        if (!dn) return; const d = dn; pad.classList.remove('held'); el.__hold = false; el.__relT = performance.now(); L.g('grip', { on: false });
+        if (K.MO.ok || d.toss || d.done) { dn = null; return } // with motion the swing itself is the hit
+        if (e && e.clientX != null && Math.hypot(e.clientX - d.x, e.clientY - d.y) >= SWD * .6) { fire(e); dn = null; return } // a short quick swipe
+        dn = null; const q = L.state && L.state.pub;
+        if (q && q.phase === 'serve' && mySrv(q) && !q.toss) return toss(); // a tap still tosses the serve
+        res.textContent = 'Swipe up to swing!';
       };
-      pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('pointerleave', up);
+      pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
       if (WT) WT.stop(); WT = TM.watch({ can: () => can() && (el.__hold || performance.now() - (el.__relT || 0) < 700), onSwing: go, lo: 250, hi: 1000, thr: 280 });
     }
     const pad = el.querySelector('.tnpad'), b = pad.querySelector('b'), sp = pad.querySelector('span'), serve = p.phase === 'serve' && mySrv(p), mine = serve || (p.phase === 'rally' && myBall(p));
     const partner = p.phase === 'rally' && p.ball && !mine && SL.some(sl => (p.slots[sl].s === me) && tOf(sl) === tOf(p.ball.to));
-    const tb = serve ? (p.toss ? 'SWING!' : 'TOSS') : mine ? 'SWING!' : partner ? "PARTNER'S BALL" : 'GET READY';
-    const ts = serve ? (p.toss ? (K.MO.ok ? 'Swing as the ball drops.' : 'Tap as the ball drops. Swipe up for a hard serve.') : 'Press the button to toss the ball up.') : mine ? (K.MO.ok ? 'Hold the button and swing! Early = cross court, late = down the line.' : 'Tap as it reaches you. Swipe up = topspin, down = lob.') : 'Get ready: tap the pad when the ball reaches you.';
+    const tb = serve ? (p.toss ? (K.MO.ok ? 'SWING!' : 'SWIPE UP!') : 'TOSS') : mine ? (K.MO.ok ? 'SWING!' : 'SWIPE UP!') : partner ? "PARTNER'S BALL" : 'GET READY';
+    const ts = serve ? (p.toss ? (K.MO.ok ? 'Swing as the ball drops.' : 'Swipe up as the ball drops. Faster swipe = harder serve.') : (K.MO.ok ? 'Press the button to toss the ball up.' : 'Swipe up (or tap) to toss the ball up.')) : mine ? (K.MO.ok ? 'Hold the button and swing! Early = cross court, late = down the line.' : 'Swipe up as it reaches you. Up-left or up-right aims, a fast flick is topspin, swipe down to lob.') : (K.MO.ok ? 'Get ready: swing when the ball reaches you.' : 'Get ready: swipe up when the ball reaches you.');
     if (b.textContent !== tb) b.textContent = tb; if (sp.textContent !== ts) sp.textContent = ts; pad.classList.toggle('mine', !!mine && !serve); pad.classList.toggle('srv', !!serve);
     // buzz when the ball is coming to you, and again just before it arrives
     if (mine && !serve && p.ball && el.__bz !== p.ball.k) { el.__bz = p.ball.k; L.buzz && L.buzz(15); const w = p.ball.at - L.now() - 220; if (w > 0) setTimeout(() => { const q = L.state && L.state.pub; if (q && q.ball && q.ball.k === el.__bz) L.buzz && L.buzz(35) }, w) }
@@ -588,6 +604,6 @@
     hd.firstChild.textContent = `vs ${tName(S, p, oT).replace(/&amp;/g, '&')}`; hd.lastChild.textContent = p.rot ? `games won ${(p.scores || {})[me] || 0}` : `${myT === 'A' ? callOf(p) : callOf({ pts: { A: p.pts.B, B: p.pts.A } })} · games ${p.games[myT]}-${p.games[oT]}`;
     if (p.phase === 'fault' && p.lastFault && el.__fk !== p.lastFault.k && mySrv(p)) { el.__fk = p.lastFault.k; el.querySelector('.tnres').textContent = p.lastFault.why === 'early' ? 'Fault: too early. Second serve!' : 'Fault: too late. Second serve!' }
     if (p.phase === 'point' && p.last && el.__pk !== p.last.k) { el.__pk = p.last.k; const won = p.last.w === myT; el.querySelector('.tnres').textContent = won ? 'Your side won the point!' : p.last.how === 'net' ? 'Into the net' : p.last.how === 'long' ? 'Out' : p.last.how === 'wide' ? 'Wide' : p.last.how === 'double' ? 'Double fault' : p.last.why === 'early' ? 'Too early' : p.last.why === 'late' ? 'Too late' : 'Missed it'; if (won) L.buzz && L.buzz([40, 40, 80]) }
-    const mh = el.querySelector('.tnmo'), mr = K.motionRow('swing', 'Tap when the ball reaches you.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
+    const mh = el.querySelector('.tnmo'), mr = K.motionRow('swing', 'Swipe up when the ball reaches you.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
 })();
