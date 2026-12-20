@@ -1210,10 +1210,10 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       const put0 = put; put = (nm, x, z, s2, ry) => ok(nm, x, z) ? put0(nm, x, z, s2, ry) : { position: new T.Vector3(), scale: new T.Vector3(1, 1, 1), rotation: new T.Euler() };
       const shadowT = GA.glowTex ? GA.glowTex() : null, blob = (x, z, r) => { if (!shadowT) return; const m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ map: shadowT, color: '#000000', transparent: true, opacity: .32, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, -.08, z); grp.add(m) };
       const bedGeo = R => { const n = 22, pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = R * (.82 + rnd() * .3); pts.push(new T.Vector2(Math.cos(a) * r, Math.sin(a) * r)) } const g2 = new T.ShapeGeometry(new T.Shape(pts)), uv = g2.attributes.uv, ps = g2.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, ps.getX(i) / 1.2, ps.getY(i) / 1.2); return g2 };
-      { const BIG = [['stego', .62], ['raptor', .95], ['anky', .8], ['spino', .5], ['tri', .75], ['raptor', .95], ['bronto', .34], ['stego', .62], ['trex', .62], ['anky', .8]]; let bi = 0;
+      { const BIG = [['stego', .55], ['tri', .55], ['bronto', .34], ['anky', .5], ['spino', .45], ['trex', .62], ['raptor', .42]]; let bi = 0; const STAT = []; /* dino5-p1: one toy-set scale, few statues, spread out */
         const near = (x, z) => { let best = null, bd = 1e9; for (const s of GA.lay.slots) { const c = { x: (s.x0w + s.x1w) / 2, z: (s.z0w + s.z1w) / 2 }, d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c } } return best };
-        spots.forEach(([x, z, R]) => { const r = rnd(); if (R >= 1.15 && bi < 14) { const [nm, sc] = BIG[bi++ % BIG.length], s = near(x, z), ry = s ? Math.atan2(s.x - x, s.z - z) + (rnd() - .5) * .8 : rnd() * 6; if (!ok(nm, x, z)) { bi--; } else { const o = put0(nm, x, z, sc * (.85 + R * .25), ry); live.push({ kind: 'dino', o, ry, ph: rnd() * 9, s0: o.scale.x }); const rr = { bronto: 2.4, spino: 2.0, stego: 1.9, trex: 1.7, tri: 1.6, anky: 1.6, raptor: 1.1 }[nm] * o.scale.x / sc; KO.push([x, z, rr]); blob(x, z, rr * .8); put0('fern', x + rr * .75, z + rr * .4, .9); put0('dinorock', x - rr * .7, z + rr * .5, .45) } }
-          if (R >= .7 && R < 1.15 || bi >= 14 && R >= 1.15) { if (ok('fern', x, z)) { const bed = new T.Mesh(bedGeo(R + .2), bedM); bed.rotation.x = -Math.PI / 2; bed.position.set(x, -.082, z); grp.add(bed); for (let j = 0; j < 5; j++) { const a = j / 5 * 6.28 + rnd() * .5, o = put0('stone', x + Math.cos(a) * (R + .15), z + Math.sin(a) * (R + .15), .9 + rnd() * .5) } } }
+        spots.forEach(([x, z, R]) => { const r = rnd(); if (R >= 1.15 && bi < 7 && !STAT.some(q => Math.hypot(q[0] - x, q[1] - z) < 7)) { const [nm, sc] = BIG[bi++ % BIG.length], s = near(x, z), ry = s ? Math.atan2(s.x - x, s.z - z) + (rnd() - .5) * .8 : rnd() * 6; if (!ok(nm, x, z)) { bi--; } else { const o = put0(nm, x, z, sc, ry); STAT.push([x, z]); live.push({ kind: 'dino', o, ry, ph: rnd() * 9, s0: o.scale.x }); const rr = { bronto: 2.4, spino: 2.0, stego: 1.9, trex: 1.7, tri: 1.6, anky: 1.6, raptor: 1.1 }[nm] * o.scale.x / sc; KO.push([x, z, rr]); blob(x, z, rr * .8); put0('fern', x + rr * .75, z + rr * .4, .9); put0('dinorock', x - rr * .7, z + rr * .5, .45) } }
+          if (R >= .7 && R < 1.15 || R >= 1.15 && (bi >= 7 || STAT.some(q => Math.hypot(q[0] - x, q[1] - z) < 7))) { if (ok('fern', x, z)) { const bed = new T.Mesh(bedGeo(R + .2), bedM); bed.rotation.x = -Math.PI / 2; bed.position.set(x, -.082, z); grp.add(bed); for (let j = 0; j < 5; j++) { const a = j / 5 * 6.28 + rnd() * .5, o = put0('stone', x + Math.cos(a) * (R + .15), z + Math.sin(a) * (R + .15), .9 + rnd() * .5) } } }
           if (R >= 1.15 && bi >= 14) { for (let j = 0; j < 4; j++) { const a = j * 1.6 + rnd(), d = R * .45 * rnd(); put('dinorock', x + Math.cos(a) * d, z + Math.sin(a) * d, .6 + rnd() * .6) } put('treefern', x, z, .9 + rnd() * .3); put('fern', x + R * .5, z, 1.0) }
           else if (R >= .7) { put(r < .45 ? 'treefern' : r < .7 ? 'cycad' : 'jtree', x, z, r < .45 ? .7 + R * .2 : r < .7 ? .9 + R * .3 : .35 + R * .1, face(x, z)); for (let j = 0; j < 3; j++) { const a = rnd() * 6.28, d = R * (.45 + rnd() * .35); put(j ? 'fern' : 'dinorock', x + Math.cos(a) * d, z + Math.sin(a) * d, j ? .75 + rnd() * .4 : .35 + rnd() * .2) } }
           else { put(r < .55 ? 'fern' : r < .75 ? 'treefern' : 'dinorock', x, z, r < .55 ? .9 + R * .6 : r < .75 ? .5 + R * .4 : .35 + R * .3); if (R > .45) put('fern', x + R * .5, z - R * .3, .75) } }) }
@@ -1923,15 +1923,15 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     // beside it that breathe, look round and roar when the ball comes near; pterodactyls circle; the volcano smokes over the park.
     const setp = (h, g, X0, X1, Y0, Y1, ix, played, S, put, at) => { const T = GA.T, N = h.name; D3.room = null;
       { const sy = Y0 + 1.6, sg = put('dsign', X0 - .75, sy, .55, .5, 0); const pl = woodSign(h.name.toUpperCase(), .78); pl.position.copy(at(X0 - .75, sy, 0)); pl.position.y = -.09 + 1.25 * .55; pl.position.x += Math.sin(.5) * .04; pl.position.z += Math.cos(.5) * .04; pl.rotation.y = .5; g.add(pl) }
-      const D = { 'Footprint Trail': [['trex', X1 + 1.5, Y1 - 1.0, 1.15, -1.9]],
-        'Ribcage Tunnel': [['raptor', X0 - 1.1, Y1 - 1.6, .95, 1.3], ['raptor', X0 - 1.6, Y1 - .7, .85, 1.0]],
-        'Tar Pit': [['stego', X1 + 1.5, (Y0 + Y1) / 2, .75, -1.4]],
-        'Lava Bridge': [['spino', X0 - 1.6, Y1 - 1.0, .7, 1.5]],
-        'Boulder Run': [['anky', X1 + 1.3, Y0 + 1.6, .8, -1.6], ['tri', X0 - 1.3, Y1 - 1.2, .85, 1.6]],
-        'Swinging Tail': [['raptor', X0 - .9, Y1 - .8, .9, 1.4]],
+      const D = { 'Footprint Trail': [['trex', X1 + 2.4, Y1 - 1.0, .8, -1.9]],
+        'Ribcage Tunnel': [['raptor', X0 - 1.6, Y1 - 1.6, .5, 1.3]],
+        'Tar Pit': [['stego', X1 + 2.1, (Y0 + Y1) / 2, .6, -1.4]],
+        'Lava Bridge': [['spino', X0 - 2.2, Y1 - 1.0, .55, 1.5]],
+        'Boulder Run': [['tri', X0 - 2.0, Y1 - 1.2, .6, 1.6]],
+        'Swinging Tail': [],
         'Nest Hill': [['baby', X0 - .55, Y1 - .5, 1.0, 1.2], ['baby', X1 + .5, Y1 - 1.1, .9, -1.3]],
-        'Cliff Drop': [['raptor', X0 - 1.0, Y1 - 1.0, .85, 1.5]],
-        'Volcano Summit': [['tri', X1 + 1.4, Y0 + 1.4, .85, -1.7], ['stego', X0 - 1.5, Y1 - 1.3, .7, 1.4]] }[N] || [];
+        'Cliff Drop': [['raptor', X0 - 1.8, Y1 - 1.0, .5, 1.5]],
+        'Volcano Summit': [['stego', X0 - 2.2, Y1 - 1.3, .6, 1.4]] }[N] || [];
       D.forEach(([nm, x, y, sc, ry], i) => { const o = put(nm, x, y, sc, ry, 0), ph = ix * 1.7 + i * 2.3, A = { o, x, y, t: -9, ry }; if (played) (S.dinos = S.dinos || []).push(A);
         const rr = ({ bronto: 2.4, spino: 2.0, stego: 1.9, trex: 1.7, tri: 1.6, anky: 1.6, raptor: 1.1, baby: .6 }[nm] || 1) * sc; (D3.keep = D3.keep || []).push({ o, r: rr });
         { const sh = new T.Mesh(new T.CircleGeometry(rr * .7, 24), new T.MeshBasicMaterial({ map: GA.glowTex(), color: '#000000', transparent: true, opacity: .3, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.copy(at(x, y, 0)); sh.position.y = -.08; g.add(sh) }
@@ -1966,7 +1966,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         const glow = new T.Mesh(new T.PlaneGeometry(.56, 1.2), basic('#FF8A2A', 0, true)); glow.rotation.x = -Math.PI / 2; glow.position.copy(at(0, 3.2, .003)); g.add(glow);
         live(() => { const bp = D3.bp, on = played && bp && Math.abs(bp[0]) < .3 && bp[1] > 2.6 && bp[1] < 3.8; glow.material.opacity += ((on ? .45 : 0) - glow.material.opacity) * .15 }) }
       // ribcage: fossil ribs arch over the tunnel and rattle when hit; a skull at the corner
-      if (N === 'Ribcage Tunnel') { const F0 = h.felt[0]; for (let i = 0; i < 4; i++) { const y = 1.4 + i * .6, o = put('bones', 0, y, .58, 0, 0); o.scale.set(.58, .58, .14); S.ribs.push({ o, y, t: -9 }) } put('skull', X0 - .7, Y1 - .1, .6, Math.PI * .75, 0);
+      if (N === 'Ribcage Tunnel') { const F0 = h.felt[0]; for (let i = 0; i < 4; i++) { const y = 1.4 + i * .6, o = put('bones', 0, y, .58, 0, 0); o.scale.set(.58, .58, .14); S.ribs.push({ o, y, t: -9 }); /* rib feet: the rib tips hovered over the grass; each tip stands on a little rock footing as tall as the gap and soft shadow at each tip */ try { o.scale.x = .67; g.updateMatrixWorld(true); const wb = new T.Box3().setFromObject(o), gy = g.getWorldPosition(new T.Vector3()).y, lo = wb.min.y - gy; const gap = Math.max(0, lo - (-.09)); const c = o.clone(); c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(c); for (const ex of [bb.min.x + .04, bb.max.x - .04]) { const q = put('dinorock', ex, y, 1, y * 5 + ex), qb = new T.Box3().setFromObject(q), qs = Math.max(.001, Math.max(qb.max.x - qb.min.x, qb.max.z - qb.min.z)); const qh = Math.max(.001, qb.max.y - qb.min.y); q.scale.set(q.scale.x * .17 / qs, q.scale.y * (gap + .05) / qh, q.scale.z * .17 / qs); q.position.y = -.1; const sh = new T.Mesh(new T.CircleGeometry(.13, 20), new T.MeshBasicMaterial({ color: 0x1d2a12, transparent: true, opacity: .3, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.copy(q.position); sh.position.y = -.084; g.add(sh) } } catch (e) { console.warn('ribfoot', e); window.__ribErr = String(e) } } put('skull', X0 - .7, Y1 - .1, .6, Math.PI * .75, 0);
         S.ribs.forEach(R => live((s, t) => { const a = t - R.t; R.o.rotation.z = a < .6 ? Math.sin(a * 40) * .04 * (1 - a / .6) : 0 })) }
       // swinging tail: the sleeping T-rex lies along the side, its tail across the path; it snores, and wakes with a roar if hit
       if (N === 'Swinging Tail') { const G0 = h.gates[0], gy = G0.a[1], TS = .45, px = Math.max(G0.a[0], G0.b[0]);
@@ -2309,10 +2309,324 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (on && g.visible) { g.visible = false; GA._pwGH = 1 } else if (!on && GA._pwGH && !g.visible) { g.visible = true; GA._pwGH = 0 } } }
     { const w0 = GA.thWorld; GA.thWorld = (scene, k) => { const had = !!GA.X.sc[k], grp = w0(scene, k); if (k === PK && !grp._pw3) { if (GA.glb.pworld) { grp._pw3 = 1; try { pw3(grp) } catch (e) { console.warn('pirate world', e) } } else GA._pw3wait = grp } return grp } }
   }
+  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
+     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
+     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
+     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  GA.gfx = function (R, T, scene) {
+    if (!R.capabilities.isWebGL2) return;
+    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
+    const HF = T.HalfFloatType, sz = new T.Vector2();
+    const mk = (w, h, o) => new T.WebGLRenderTarget(w, h, Object.assign({ type: HF, depthBuffer: false }, o || {}));
+    let main = null, aoT = null, b1 = null, b2 = null, b3 = null, c1 = null, c2 = null, W0 = 0, H0 = 0;
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; qs.add(quad);
+    const V = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+    const sh = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: V, fragmentShader: f, depthTest: false, depthWrite: false });
+    // ambient occlusion from the depth buffer (normals rebuilt from depth), half size
+    const aoM = sh({ tD: { value: null }, uPI: { value: new T.Matrix4() }, uP: { value: new T.Matrix4() }, uTx: { value: new T.Vector2() }, uR: { value: .14 }, uK: { value: 2.2 } }, `
+      precision highp float; varying vec2 vUv; uniform sampler2D tD; uniform mat4 uPI, uP; uniform vec2 uTx; uniform float uR, uK;
+      vec3 vp(vec2 uv){ ivec2 ip = ivec2(floor(uv / uTx + .25)); float d = texelFetch(tD, ip, 0).x; uv = (vec2(ip) + .5) * uTx; vec4 c = vec4(uv * 2. - 1., d * 2. - 1., 1.); vec4 v = uPI * c; return v.xyz / v.w; }
+      float h12(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        float d = texture2D(tD, vUv).x; if (d >= .9999) { gl_FragColor = vec4(1.); return; }
+        vec3 P = vp(vUv); vec3 px = vp(vUv + vec2(uTx.x, 0.)) - P, py = vp(vUv + vec2(0., uTx.y)) - P;
+        vec3 px2 = P - vp(vUv - vec2(uTx.x, 0.)), py2 = P - vp(vUv - vec2(0., uTx.y));
+        if (dot(px2, px2) < dot(px, px)) px = px2; if (dot(py2, py2) < dot(py, py)) py = py2;
+        vec3 N = normalize(cross(px, py));
+        float rs = uR * uP[1][1] / max(.05, -P.z) * .5; rs = clamp(rs, 3. * uTx.y, .12);
+        float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.2831, occ = 0.;
+        for (int i = 0; i < 12; i++) { float fi = (float(i) + .5) / 12.; float a = a0 + fi * 6.2831 * 2.75; vec2 o = vec2(cos(a), sin(a)) * rs * fi;
+          vec3 Q = vp(vUv + o * vec2(uTx.y / uTx.x, 1.)) - P; float q2 = dot(Q, Q);
+          occ += max(0., dot(N, Q) - .012 * -P.z - .004) / (q2 + .002) * max(0., 1. - q2 / (uR * uR * 4.)); }
+        occ = clamp(1. - occ * uK * 1.2 / 12., 0., 1.); occ = mix(1., occ, smoothstep(30., 12., -P.z)); gl_FragColor = vec4(occ, occ, occ, 1.); }`);
+    const brM = sh({ t: { value: null }, uTh: { value: .72 } }, `varying vec2 vUv; uniform sampler2D t; uniform float uTh;
+      void main(){ vec3 c = texture2D(t, vUv).rgb; float l = dot(c, vec3(.2126, .7152, .0722)); gl_FragColor = vec4(c * smoothstep(uTh, 1., l), 1.); }`);
+    const cpM = sh({ t: { value: null } }, `varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = vec4(texture2D(t, vUv).rgb, 1.); }`);
+    const blM = sh({ t: { value: null }, uD: { value: new T.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 uD;
+      void main(){ vec3 c = texture2D(t, vUv).rgb * .2270270;
+        c += (texture2D(t, vUv + uD * 1.3846153).rgb + texture2D(t, vUv - uD * 1.3846153).rgb) * .3162162;
+        c += (texture2D(t, vUv + uD * 3.2307692).rgb + texture2D(t, vUv - uD * 3.2307692).rgb) * .0702703; gl_FragColor = vec4(c, 1.); }`);
+    const coM = sh({ uDs: { value: 1 }, t: { value: null }, tA: { value: null }, tB: { value: null }, uAO: { value: 1 }, uBl: { value: .35 }, uEx: { value: 1.05 }, uSat: { value: 1.12 }, uTx: { value: new T.Vector2() }, uDim: { value: 1 }, uDbg: { value: 0 }, uSh: { value: .3 }, tC: { value: null }, tD: { value: null }, uPI: { value: new T.Matrix4() }, uHz: { value: new T.Color('#eaf4ff') }, uHa: { value: .3 }, uDof: { value: .8 }, uTint: { value: new T.Color('#7d88b8') } }, `
+      precision highp float; varying vec2 vUv; uniform sampler2D t, tA, tB, tC, tD; uniform mat4 uPI; uniform vec3 uHz, uTint; uniform float uHa, uDof, uDs; uniform float uAO, uBl, uEx, uSat; uniform vec2 uTx; uniform float uDim, uDbg, uSh;
+      vec3 aces(vec3 c){ const mat3 I = mat3(.59719, .07600, .02840, .35458, .90834, .13383, .04823, .01566, .83777);
+        const mat3 O = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
+        c = I * c; vec3 a = c * (c + .0245786) - .000090537; vec3 b = c * (.983729 * c + .4329510) + .238081; return clamp(O * (a / b), 0., 1.); }
+      vec3 srgb(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+      float h12(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){ vec3 c = texture2D(t, vUv).rgb;
+        { vec2 px = uTx * .5; vec3 n4 = texture2D(t, vUv + vec2(px.x, 0.)).rgb + texture2D(t, vUv - vec2(px.x, 0.)).rgb + texture2D(t, vUv + vec2(0., px.y)).rgb + texture2D(t, vUv - vec2(0., px.y)).rgb; c = max(c + (c * 4. - n4) * uSh * .25, 0.); } // crisp edges (round 4)
+        if (uAO > 0.) { float a = 0., wt = 0.; for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) { float w = 1. / (1. + float(i * i + j * j)); a += texture2D(tA, vUv + vec2(float(i), float(j)) * uTx * .75).r * w; wt += w; } a /= wt; c *= mix(vec3(1.), mix(uTint, vec3(1.), a), uAO); if (uDbg > 0.) { gl_FragColor = vec4(vec3(a), 1.); return; } }
+        float dz = texture2D(tD, vUv).x;
+        if (dz < .9999) { vec4 vv = uPI * vec4(vUv * 2. - 1., dz * 2. - 1., 1.); float dist = length(vv.xyz / vv.w);
+          c = mix(c, texture2D(tC, vUv).rgb, uDof * smoothstep(9. * uDs, 26. * uDs, dist));      // soft background, like a camera lens
+          c = mix(c, uHz, uHa * smoothstep(8. * uDs, 45. * uDs, dist)); }                          // airy haze into the distance
+
+        c += texture2D(tB, vUv).rgb * uBl;
+        float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c *= vec3(1.015, 1.0, .985);                            // a touch warm
+        vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
+        c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
+        gl_FragColor = vec4(c, 1.); }`);
+    const pass = (m, tgt) => { quad.material = m; R.setRenderTarget(tgt); R.render(qs, qc) };
+    const size = () => { R.getDrawingBufferSize(sz); const w = sz.x | 0, h = sz.y | 0; if (w === W0 && h === H0 && main) return; W0 = w; H0 = h;
+      [main, aoT, b1, b2, b3, c1, c2].forEach(x => x && x.dispose());
+      main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
+      main.isXRRenderTarget = true; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
+      aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
+    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    const RIM = '#include <opaque_fragment>';
+    const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
+      const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
+        p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
+      const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+      scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
+        if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
+        const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);
+        if (isInk) { if (!ink && o.visible) { o.visible = false; o.userData.gfInkHid = 1 } else if (ink && o.userData.gfInkHid) { o.visible = true; o.userData.gfInkHid = 0 } } }) };
+    const r0 = R.render.bind(R);
+    R.render = function (sc, cam) {
+      const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); /* split screens keep the plain look */
+      try {
+        if (!GA._g3 && GA.gfx3 && window.__gf) { GA._g3 = 1; try { GA.gfx3(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx3', e) } }
+        if (!GA._g4 && GA.gfx4 && window.__gf) { GA._g4 = 1; try { GA.gfx4(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx4', e) } }
+        if (GA.gfx4Frame) try { GA.gfx4Frame(sc, cam) } catch (e) { if (!GA.g4Err) { GA.g4Err = 1; console.warn('gfx4f', e) } }
+        if (GA.gfx3Frame) try { GA.gfx3Frame(sc, cam) } catch (e) { if (!GA.g3Err) { GA.g3Err = 1; console.warn('gfx3f', e) } }
+        if (!GA._gfxLit && window.__gfxLite === 1 && GA.gfxLite !== 0) { GA._gfxLit = 1; GA.gfxLit() }
+        { const nw = performance.now(); if (!(nw - (GA._gfxLT || 0) < 1500)) { GA._gfxLT = nw; GA.gfxLook(sc) } }
+        size();
+        R.setRenderTarget(main); r0(sc, cam);
+        if (L >= 2) { aoM.uniforms.tD.value = main.depthTexture; aoM.uniforms.uPI.value.copy(cam.projectionMatrixInverse); aoM.uniforms.uP.value.copy(cam.projectionMatrix);
+          aoM.uniforms.uTx.value.set(1 / W0, 1 / H0); pass(aoM, aoT) }
+        brM.uniforms.t.value = main.texture; pass(brM, b1);
+        blM.uniforms.t.value = b1.texture; blM.uniforms.uD.value.set(4 / W0, 0); pass(blM, b2);
+        blM.uniforms.t.value = b2.texture; blM.uniforms.uD.value.set(0, 4 / H0); pass(blM, b1);
+        blM.uniforms.t.value = b1.texture; blM.uniforms.uD.value.set(8 / W0, 0); pass(blM, b3);
+        blM.uniforms.t.value = b3.texture; blM.uniforms.uD.value.set(0, 8 / H0); pass(blM, b2);
+        cpM.uniforms.t.value = main.texture; pass(cpM, c1);
+        blM.uniforms.t.value = c1.texture; blM.uniforms.uD.value.set(3 / W0, 0); pass(blM, c2);
+        blM.uniforms.t.value = c2.texture; blM.uniforms.uD.value.set(0, 3 / H0); pass(blM, c1);
+        const u = coM.uniforms; u.tC.value = c1.texture; u.tD.value = main.depthTexture; u.uPI.value.copy(cam.projectionMatrixInverse);
+        const day = !(sc.fog && sc.fog.color && sc.fog.color.getHSL({}).l < .3); u.uHa.value = window.__gfxHz != null ? +window.__gfxHz : GA.gfxHz != null ? GA.gfxHz : 0; if (sc.fog && sc.fog.color) u.uHz.value.copy(sc.fog.color).lerp(new T.Color(day ? '#ffffff' : '#000000'), day ? .35 : 0);
+        u.uSh.value = window.__gfxSh != null ? +window.__gfxSh : (GA.gfxSh != null ? GA.gfxSh : (L >= 2 ? .45 : .25)); u.uDs.value = window.__gfxDs != null ? +window.__gfxDs : (GA.gfxDs || 1); u.uDof.value = window.__gfxDof != null ? +window.__gfxDof : GA.gfxDof != null ? GA.gfxDof : 0; if (!day && window.__gfxBl == null && GA.gfxBl == null) u.uBl.value = .18; u.uTint.value.set(day ? '#7d88b8' : '#5a4f8a'); u.t.value = main.texture; u.tA.value = aoT.texture; u.tB.value = b2.texture; u.uAO.value = L >= 2 ? (window.__gfxAO != null ? +window.__gfxAO : .55) : 0;
+        u.uBl.value = window.__gfxBl != null ? +window.__gfxBl : GA.gfxBl != null ? GA.gfxBl : .15; u.uEx.value = R.toneMappingExposure; u.uSat.value = window.__gfxSat != null ? +window.__gfxSat : 1.08; u.uTx.value.set(2 / W0, 2 / H0); u.uDbg.value = window.__gfxDbg ? 1 : 0;
+        pass(coM, null);
+      } catch (e) { if (!GA.gfxErr) { GA.gfxErr = 1; console.warn('gfx', e) } window.__gfx = 0; R.setRenderTarget(null); r0(sc, cam) }
+    };
+    // light to match: cooler sky fill, warmer sun, so shapes read rounder (once, on the first finished frame)
+    GA.gfxLit = () => scene.traverse(o => { if (o.isHemisphereLight) { o.color.set('#eef6ff'); o.groundColor.set('#8fae6a'); o.intensity = 1.45 } if (o.isDirectionalLight && o.castShadow) { o.color.set('#fff0d8'); o.intensity = 2.45; o.shadow.intensity = .62 } });
+  };
+  /* gfx-p3 (Dec 18, Jen picked all six): lusher grass, shiny toy materials, smoother hair, painted sky, sparkly water,
+     ball trail + cup sparkle. Everything is added on top of the course as it loads; knob window.__gfx3 = 0 turns it off. */
+  GA.gfx3 = function (R, T, scene, W) {
+    if (window.__gfx3 === 0) return;
+    const U = { uT: { value: 0 } }; GA._g3U = U;
+    const hsl = c => c.getHSL({});
+    const MC = new WeakMap(); const mapCol = t => { if (!t || !t.image) return null; if (MC.has(t.image)) return MC.get(t.image); let r = null;
+      try { const im = t.image, c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 8, 8); const d = x.getImageData(0, 0, 8, 8).data; let a = [0, 0, 0]; for (let i = 0; i < 256; i += 4) { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2] } r = new T.Color(a[0] / 64 / 255, a[1] / 64 / 255, a[2] / 64 / 255) } catch (e) { }
+      MC.set(t.image, r); return r };
+    // ---------- 2. grass: mowing stripes + fine texture on the greens, soft variation on lawns (world space, no UVs needed)
+    const grassify = (m, felt) => { if (m.userData.g3) return; m.userData.g3 = 1;
+      const ob = m.onBeforeCompile, ck = m.customProgramCacheKey;
+      m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r);
+        p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG3W;').replace('#include <project_vertex>', '#include <project_vertex>\nvG3W = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG3W;\nfloat g3h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat g3n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(g3h(i), g3h(i + vec2(1, 0)), f.x), mix(g3h(i + vec2(0, 1)), g3h(i + vec2(1, 1)), f.x), f.y); }')
+          .replace('#include <map_fragment>', '#include <map_fragment>\n' + (felt
+            ? '{ vec2 q = vG3W.xz; float st = smoothstep(-.08, .08, sin((q.x + q.y) * 3.3)); float fn = g3n(q * 38.) * .6 + g3n(q * 90.) * .4; diffuseColor.rgb *= .93 + st * .1 + (fn - .5) * .07; }'
+            : '{ vec2 q = vG3W.xz; float n1 = g3n(q * .35), n2 = g3n(q * 6.), n3 = g3n(q * 40.); diffuseColor.rgb *= .9 + n1 * .14 + (n2 - .5) * .08 + (n3 - .5) * .1; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 1.05, .86), n1 * .5); }'));
+      };
+      m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + (felt ? 'g3felt' : 'g3lawn') }; m.needsUpdate = true };
+    // ---------- 3. shiny toy materials (not grass, water, glass, glowing or see-through parts)
+    const toyify = m => { if (m.userData.g3t || !m.isMeshStandardMaterial || m.transparent || m.userData.g3) return; m.userData.g3t = 1;
+      if (m.emissive && hsl(m.emissive).l > .2) return; if (hsl(m.color).l > .78 && !m.map) return; // snow/white stays matte, no glare
+      if (hsl(m.color).l > .55 || /bone|rib|skull|rock|stone|egg|boulder|fossil/i.test(m.name || '')) return; // pale stone/bone keeps its own matte look (gfxbone-p1: they went white)
+      m.roughness = Math.min(m.roughness != null ? m.roughness : 1, .5);
+      if (m.isMeshPhysicalMaterial) { m.clearcoat = Math.max(m.clearcoat || 0, .35); m.clearcoatRoughness = .3 }
+      if (GA.prem && GA.prem.env && !m.envMap) { m.envMap = GA.prem.env; m.envMapIntensity = .18 } m.needsUpdate = true };
+    // ---------- 5b. water: brighter, glassier, moving sparkles
+    const waterify = m => { if (m.userData.g3w) return; m.userData.g3w = 1;
+      if (m.isMeshStandardMaterial) { m.roughness = Math.min(m.roughness != null ? m.roughness : 1, .15); if (GA.prem && GA.prem.env) { m.envMap = GA.prem.env; m.envMapIntensity = .9 } }
+      const ob = m.onBeforeCompile, ck = m.customProgramCacheKey;
+      m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); p.uniforms.uG3T = U.uT;
+        p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG3W;').replace('#include <project_vertex>', '#include <project_vertex>\nvG3W = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG3W; uniform float uG3T;')
+          .replace('#include <opaque_fragment>', '{ vec2 q = vG3W.xz * 2.2; float a = sin(q.x * 3.1 + uG3T * 1.7) * sin(q.y * 2.7 - uG3T * 1.3) + sin((q.x + q.y) * 5.3 + uG3T * 2.3) * .5; float sp = smoothstep(1.25, 1.45, a); outgoingLight += vec3(1.) * sp * .55; outgoingLight += vec3(.75, .9, 1.) * smoothstep(.6, 1.2, a) * .08; }\n#include <opaque_fragment>');
+      };
+      m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'g3water' }; m.needsUpdate = true };
+    // ---------- 5a. painted sky: the course's own sky colours, now with soft clouds and a sun glow, wrapped around the world
+    const skies = {};
+    const skyFrom = bg => { const im = bg.image; if (!im || !im.getContext || im.width > 16) return null;
+      const k = bg.uuid; if (skies[k]) return skies[k];
+      const x0 = im.getContext('2d'), px = y => { const d = x0.getImageData(0, Math.min(im.height - 1, Math.round(y * (im.height - 1))), 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})` }, top = x0.getImageData(0, 0, 1, 1).data;
+      if ((top[0] + top[1] + top[2]) / 3 < 70) return skies[k] = bg; // night skies stay as they are
+      const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512; const x = cv.getContext('2d');
+      const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, px(0)); g.addColorStop(.75, px(.6)); g.addColorStop(1, px(1)); x.fillStyle = g; x.fillRect(0, 0, 1024, 256); x.fillStyle = px(1); x.fillRect(0, 256, 1024, 256);
+      const sg = x.createRadialGradient(300, 150, 0, 300, 150, 170); sg.addColorStop(0, 'rgba(255,250,225,.75)'); sg.addColorStop(.25, 'rgba(255,245,215,.3)'); sg.addColorStop(1, 'rgba(255,245,215,0)'); x.fillStyle = sg; x.fillRect(0, 0, 1024, 512);
+      let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let c = 0; c < 16; c++) { const cx = rn() * 1024, cy = 70 + rn() * 130, w = 50 + rn() * 90, n = 6 + (rn() * 6 | 0);
+        for (let i = 0; i < n; i++) { const bx = cx + (rn() - .5) * w * 1.6, by = cy + (rn() - .3) * w * .25, br = w * (.25 + rn() * .3);
+          const cg = x.createRadialGradient(bx, by - br * .25, 0, bx, by, br); cg.addColorStop(0, 'rgba(255,255,255,.95)'); cg.addColorStop(.6, 'rgba(250,252,255,.7)'); cg.addColorStop(1, 'rgba(240,246,255,0)');
+          x.fillStyle = cg; x.beginPath(); x.ellipse(bx, by, br * 1.4, br, 0, 0, 7); x.fill(); }
+      }
+      const t = new T.CanvasTexture(cv); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.SRGBColorSpace; return skies[k] = t };
+    // ---------- 2b. grass blades near the player (instanced, swaying), on lawn only
+    const bladeG = new T.BufferGeometry(); { const v = [], c = [];
+      for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3, ca = Math.cos(a) * .02, sa = Math.sin(a) * .02; v.push(-ca, 0, -sa, ca, 0, sa, 0, 1, 0); c.push(.62, .62, .62, .62, .62, .62, 1, 1, 1) }
+      bladeG.setAttribute('position', new T.Float32BufferAttribute(v, 3)); bladeG.setAttribute('color', new T.Float32BufferAttribute(c, 3)); bladeG.setAttribute('normal', new T.Float32BufferAttribute(new Array(27).fill(0).map((_, i) => i % 3 === 1 ? 1 : 0), 3)) }
+    const bladeM = new T.MeshBasicMaterial({ color: '#ffffff', vertexColors: true, side: T.DoubleSide, depthWrite: false }); /* no depth: the soft-shading pass leaves the thin blades alone */
+    bladeM.onBeforeCompile = p => { p.uniforms.uG3T = U.uT; p.fragmentShader = p.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nuniform float uG3T;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 w0 = instanceMatrix * vec4(0., 0., 0., 1.); float s = sin(uG3T * 1.6 + w0.x * 1.3 + w0.z * .9) * .5 + sin(uG3T * 2.7 + w0.x * 3.1) * .2; transformed.x += s * .06 * position.y; transformed.z += s * .03 * position.y; }') };
+    bladeM.customProgramCacheKey = () => 'g3blade';
+    const NB = document.documentElement.classList.contains('g3d') ? 6000 : 14000;
+    const blades = new T.InstancedMesh(bladeG, bladeM, NB); blades.count = 0; blades.frustumCulled = false; blades.renderOrder = 2; blades.receiveShadow = false; scene.add(blades);
+    let lawn = [], felts = [], bC = null; const ray = new T.Raycaster(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S3 = new T.Vector3(), UP = new T.Vector3(0, -1, 0);
+    const plant = (cx, cz) => { bC = { x: cx, z: cz }; let n = 0; if (!lawn.length) { blades.count = 0; return }
+      for (let tries = 0; tries < NB * 2.2 && n < NB; tries++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * 4.5; const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+        ray.set(V.set(x, 6, z), UP); ray.far = 9; const hit = ray.intersectObjects(lawn, false)[0]; if (!hit) continue;
+        // only where the lawn is the top surface (not under the course)
+        const fh = felts.length ? ray.intersectObjects(felts, false)[0] : null; if (fh && fh.distance < hit.distance + .12) continue;
+        const h = .03 + Math.random() * .045; Q.setFromAxisAngle(V.set(0, 1, 0), Math.random() * 6.283); M4.compose(hit.point, Q, S3.set(1, h, 1)); blades.setMatrixAt(n, M4);
+        { const lm = [].concat(hit.object.material)[0]; let bc = lm.map ? (mapCol(lm.map) || new T.Color('#6dbb52')).clone().multiply(lm.color) : lm.color.clone(); const bh = hsl(bc); blades.setColorAt(n, bc.setHSL(bh.h + (Math.random() - .5) * .03, Math.max(.8, Math.min(1, bh.s * 1.2)), Math.min(.42, bh.l * (1.05 + Math.random() * .2)))) } n++ }
+      blades.count = n; blades.instanceMatrix.needsUpdate = true; if (blades.instanceColor) blades.instanceColor.needsUpdate = true };
+    // ---------- 6. ball trail + cup sparkle
+    const dotT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t })();
+    const trail = []; for (let i = 0; i < 18; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: dotT, color: '#ffffff', transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; scene.add(s); trail.push(s) }
+    const spark = []; for (let i = 0; i < 26; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: dotT, color: ['#fff3a8', '#ffffff', '#ffd1e6', '#bfe8ff'][i % 4], transparent: true, depthWrite: false, blending: T.AdditiveBlending })); s.visible = false; s.userData.v = new T.Vector3(); scene.add(s); spark.push(s) }
+    let lastB = null, tI = 0, tA = 0, sparkT = -9, sunkCD = 0, last = performance.now() / 1000;
+    const burst = p => { sparkT = 0; spark.forEach((s, i) => { s.position.copy(p); const a = i / spark.length * 6.283 + Math.random() * .3, up = 1.2 + Math.random() * 1.1, sp = .5 + Math.random() * .7; s.userData.v.set(Math.cos(a) * sp, up, Math.sin(a) * sp); s.visible = true }) };
+    // 4. smoother hair: blend each hair normal with its neighbours' (no more light/dark steps between strand clumps)
+    const smoothHair = g => { g.userData.g3s = 1; const P = g.attributes.position, N = g.attributes.normal; if (!P || !N) return;
+      if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * .09, inv = 1 / r, grid = new Map(), n = P.count;
+      const key = (x, y, z) => x + ',' + y + ',' + z;
+      for (let i = 0; i < n; i++) { const k = key(Math.floor(P.getX(i) * inv), Math.floor(P.getY(i) * inv), Math.floor(P.getZ(i) * inv)); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(i) }
+      const out = new Float32Array(n * 3), r2 = r * r;
+      for (let i = 0; i < n; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), gx = Math.floor(x * inv), gy = Math.floor(y * inv), gz = Math.floor(z * inv); let sx = 0, sy = 0, sz = 0;
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const L = grid.get(key(gx + a, gy + b, gz + c)); if (!L) continue;
+          for (const j of L) { const dx = P.getX(j) - x, dy = P.getY(j) - y, dz = P.getZ(j) - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > r2) continue; const w = 1 - d2 / r2; sx += N.getX(j) * w; sy += N.getY(j) * w; sz += N.getZ(j) * w } }
+        const l = Math.hypot(sx, sy, sz) || 1; out[i * 3] = sx / l * .8 + N.getX(i) * .2; out[i * 3 + 1] = sy / l * .8 + N.getY(i) * .2; out[i * 3 + 2] = sz / l * .8 + N.getZ(i) * .2 }
+      for (let i = 0; i < n; i++) { const l = Math.hypot(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]) || 1; N.setXYZ(i, out[i * 3] / l, out[i * 3 + 1] / l, out[i * 3 + 2] / l) } N.needsUpdate = true };
+    let scanT = 0;
+    GA.gfx3Frame = (sc, cam) => {
+      const now = performance.now() / 1000, dt = Math.min(.1, now - last); last = now; U.uT.value = now % 1000;
+      // look pass every ~1.5 s for new course pieces
+      if (now - scanT > 1.5) { scanT = now; const nl = [], nf = [], nb = [];
+        sc.traverse(o => { if (!o.isMesh || o === blades || o.isSprite) return; const ms = [].concat(o.material); let f = o; while (f && !f.userData.fig) f = f.parent;
+          ms.forEach(m => { if (!m || !m.color) return; const h = hsl(m.color), nm = (m.name || '') + ' ' + (o.name || '');
+            if (f) return; /* characters keep their own materials (hair sheen made it too light/orange, Jen Dec 18 21:42Z) */
+            const water = /water|pond|sea|ocean|lake|river/i.test(nm) || (h.h > .5 && h.h < .62 && h.s > .45 && m.transparent);
+            if (water) { waterify(m); return }
+            const gt = o.geometry && o.geometry.type || '', flat = /Plane|Shape|Circle/.test(gt), big = flat && gt === 'PlaneGeometry' && o.geometry.parameters && o.geometry.parameters.width >= 60;
+            let gc = m.map ? mapCol(m.map) : m.color; if (gc && m.map) gc = gc.clone().multiply(m.color); const gh = gc ? hsl(gc) : h;
+            const green = gh.h > .2 && gh.h < .42 && gh.s > .25;
+            if (big) { if (green) { grassify(m, false); nl.push(o) } else nb.push(o); return }
+            if (green && flat) { const felt = !!m.map || (gh.l > .33 && gh.s > .55); grassify(m, felt); (felt ? nf : nl).push(o); return }
+            if (flat || o.position.y > 50) { if (o.geometry && o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 3) nb.push(o); return }
+            if (/Box|Tube|Cylinder|Extrude/.test(gt)) nb.push(o);
+            if (!f && !/tree|bush|leaf|leaves|grass|flower|mountain/i.test(nm)) toyify(m) }) });
+        if (nl.length !== lawn.length || nf.length !== felts.length) { lawn = nl; felts = nf.concat(nb); bC = null } }
+      // grass blades around the ball
+      if (W.ball && (!bC || Math.hypot(W.ball.position.x - bC.x, W.ball.position.z - bC.z) > 4)) plant(W.ball.position.x, W.ball.position.z);
+      // painted sky
+      if (window.__gfxSky === 1 && sc.background && sc.background.isTexture && !sc.background.userData.g3sky) { const k = skyFrom(sc.background); if (k && k !== sc.background) { k.userData.g3sky = 1; sc.background = k; sc.backgroundRotation && sc.backgroundRotation.set(0, 0, 0) } else sc.background.userData.g3sky = 1 }
+      // trail
+      if (W.ball && W.ball.visible) { const p = W.ball.position; const sp = lastB ? p.distanceTo(lastB) / Math.max(dt, .001) : 0;
+        if (lastB && sp > .35 && (tA += dt) > .025) { tA = 0; const s = trail[tI++ % trail.length]; s.position.copy(p); s.visible = true; s.material.opacity = Math.min(.55, sp * .25); s.userData.life = 0; s.scale.setScalar(.07) }
+        if (W.flag && sp > .05 && now > sunkCD) { const fp = W.flag.getWorldPosition(V); if (Math.hypot(p.x - fp.x, p.z - fp.z) < .09) { sunkCD = now + 4; burst(V.set(fp.x, p.y + .05, fp.z)) } }
+        lastB = (lastB || new T.Vector3()).copy(p) } else lastB = null;
+      trail.forEach(s => { if (!s.visible) return; s.userData.life += dt; s.material.opacity *= Math.pow(.02, dt); s.scale.multiplyScalar(Math.pow(.6, dt)); if (s.material.opacity < .02) s.visible = false });
+      if (sparkT < 1.4) { sparkT += dt; spark.forEach(s => { if (!s.visible) return; s.userData.v.y -= 3.2 * dt; s.position.addScaledVector(s.userData.v, dt); const k = sparkT / 1.4; s.scale.setScalar(.09 * (1 - k * .6) * (1 + .3 * Math.sin(sparkT * 30 + s.id))); s.material.opacity = 1 - k; if (k >= 1) s.visible = false }) }
+    };
+  };
+  /* gfx-p4 (Dec 19, Jen picked 2,3,4,5,6): warmer bounce light, painted surface detail, deeper sky, swing juice.
+     Sharpening + tighter contact shading live in the screen finish (gfx_block). Off switch: window.__gfx4 = 0. */
+  GA.gfx4 = function (R, T, scene, W) {
+    if (window.__gfx4 === 0) return;
+    const hsl = c => { const o = {}; c.getHSL(o); return o };
+    const night = () => !!(scene.fog && scene.fog.color && hsl(scene.fog.color).l < .3);
+    // ---------- 2. warm light bouncing up from the ground (colour only, same brightness)
+    const warm = new T.Color('#d6b47a');
+    const bounce = () => { if (night()) return; scene.traverse(o => { if (o.isHemisphereLight && !o.userData.g4) { o.userData.g4 = 1; o.groundColor.lerp(warm, .6) } }) };
+    // ---------- 4. deeper sky: same colours, richer blue at the top, horizon untouched (no whitening)
+    const sky = () => { const bg = scene.background; if (!bg || !bg.isTexture || bg.userData.g4 || night()) return; const im = bg.image; if (!im || !im.getContext || im.width > 16) return;
+      const g = im.getContext('2d'), h = im.height, px = y => { const d = g.getImageData(0, Math.min(h - 1, y), 1, 1).data; return new T.Color().setRGB(d[0] / 255, d[1] / 255, d[2] / 255, T.SRGBColorSpace) };
+      const top = px(0), mid = px(h * .55 | 0), bot = px(h - 1), t2 = top.clone(), th = hsl(t2); t2.setHSL(th.h, Math.min(1, th.s * 1.3), th.l * .66);
+      const c = document.createElement('canvas'); c.width = 4; c.height = 512; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, '#' + t2.getHexString(T.SRGBColorSpace)); gr.addColorStop(.45, '#' + top.getHexString(T.SRGBColorSpace)); gr.addColorStop(.62, '#' + mid.getHexString(T.SRGBColorSpace)); gr.addColorStop(1, '#' + bot.getHexString(T.SRGBColorSpace));
+      x.fillStyle = gr; x.fillRect(0, 0, 4, 512); const k = new T.CanvasTexture(c); k.colorSpace = T.SRGBColorSpace; k.userData.g4 = 1; scene.background = k };
+    // ---------- 3. painted surface detail: soft colour variation + tiny speckles in world space (stone, paths, wood, rocks)
+    const NZ = `
+      float g4h(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+      float g4n(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
+        return mix(mix(mix(g4h(i), g4h(i + vec3(1,0,0)), f.x), mix(g4h(i + vec3(0,1,0)), g4h(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(g4h(i + vec3(0,0,1)), g4h(i + vec3(1,0,1)), f.x), mix(g4h(i + vec3(0,1,1)), g4h(i + vec3(1,1,1)), f.x), f.y), f.z); }`;
+    const detail = m => { if (m.userData.g4d || m.userData.g3 || m.transparent || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return; m.userData.g4d = 1;
+      if (m.emissive && hsl(m.emissive).l > .2) return;
+      const ob = m.onBeforeCompile, ck = m.customProgramCacheKey;
+      m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r);
+        p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG4W;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvG4W = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        if (!/vec4 worldPosition/.test(p.vertexShader)) p.vertexShader = p.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvG4W = (modelMatrix * vec4(transformed, 1.)).xyz;');
+        p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG4W;' + NZ).replace('#include <color_fragment>',
+          '#include <color_fragment>\n{ float a = g4n(vG4W * 1.7) * .6 + g4n(vG4W * 5.3) * .4; float sp = smoothstep(.8, .9, g4n(vG4W * 31.)); diffuseColor.rgb *= (.82 + a * .32) * (1. - sp * .18); }') };
+      m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'g4d' }; m.needsUpdate = true };
+    // ---------- 1b. hair: soft shine band round the crown + gentle two-tone (Nintendo-style), colour kept (no env map)
+    const hairify = m => { if (m.userData.g4h || !m.isMeshStandardMaterial || !window.__gfxHairBand) return; m.userData.g4h = 1;
+      const ob = m.onBeforeCompile, ck = m.customProgramCacheKey, K = window.__gfxHairBand != null ? +window.__gfxHairBand : 0; /* Jen 15:21Z highlights too bright: band off by default */
+      m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r);
+        p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG4N;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvG4N = normalize(mat3(modelMatrix) * objectNormal);');
+        p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vG4N;').replace('#include <opaque_fragment>',
+          '{ float ny = normalize(vG4N).y; float band = smoothstep(.38, .55, ny) * smoothstep(.82, .64, ny); float top = smoothstep(-.2, .7, ny);\n' +
+          '  outgoingLight *= mix(.82, 1.05, top); outgoingLight += diffuseColor.rgb * band * ' + K.toFixed(3) + ' * 2.2 + vec3(band * ' + (K * .35).toFixed(3) + '); }\n#include <opaque_fragment>') };
+      m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'g4h' + K }; m.needsUpdate = true };
+    const scan = () => scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o.isSprite) return; let f = o; while (f && !f.userData.fig) f = f.parent; if (f) { [].concat(o.material).forEach(m => m && /hair/i.test(m.name || '') && hairify(m)); return }
+      const nm = (o.name || '') + ' ' + [].concat(o.material).map(m => m && m.name || '').join(' ');
+      if (/water|pond|sea|lake|river|glass|neon|glow|light|lamp|sky|cloud|ball|flag|hole|cup/i.test(nm)) return;
+      [].concat(o.material).forEach(m => m && m.color && detail(m)); if (!night()) ground(o) });
+    // ---------- 7. grounding: soft dark contact strips under rails and blobs under big props, so nothing looks like it floats
+    const gC = document.createElement('canvas'); gC.width = 64; gC.height = 64; { const x = gC.getContext('2d'), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64) }
+    const sC = document.createElement('canvas'); sC.width = 4; sC.height = 64; { const x = sC.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 64) }
+    const gT = new T.CanvasTexture(gC), sT = new T.CanvasTexture(sC), dec = (tex, op) => new T.MeshBasicMaterial({ map: tex, color: '#1a1408', transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    const stripM = dec(sT, window.__gfxGround != null ? +window.__gfxGround * .5 : .3), blobM = dec(gT, window.__gfxGround != null ? +window.__gfxGround * .4 : .34), BX = new T.Box3(), BS = new T.Vector3(), BQ = new T.Quaternion(), BP = new T.Vector3();
+    let nDec = 0; const STR = []; /* strips follow their rail: hidden or removed rails (other layouts, hidden holes) hide their strip; one of those drew a long dark stripe across the lane */
+    const strVis = () => STR.forEach(([d, o]) => { let q = o, v = true; while (q) { if (!q.visible) { v = false; break } if (q === scene) break; q = q.parent } if (!q) v = false; d.visible = v });
+    const ground = o => { if (o.userData.g4g || nDec > 600 || window.__gfxGround === 0) return; /* rail strips (were OFF briefly (Jen 05:31Z shadows don't look right: they also landed under fences, curbs and hidden rails as stray dark stripes); the soft sun shadows ground the rails */ o.userData.g4g = 1; const gp = o.geometry && o.geometry.parameters, ty = o.geometry && o.geometry.type || '';
+      if (ty === 'BoxGeometry' && gp && gp.height <= .1 && Math.min(gp.width, gp.depth) <= .1 && Math.max(gp.width, gp.depth) >= .2) { // a rail
+        o.updateWorldMatrix(true, false); o.matrixWorld.decompose(BP, BQ, BS); { let q = o, mv = 0, inH = 0; while (q) { if (W && (q === W.aimLine || q === W.putter || q === W.ball || q === W.gfFig)) mv = 1; if (W && q === W.hole) inH = 1; q = q.parent } if (!inH) { o.userData.g4g = 0; return } if (mv || BP.y > .3 || new T.Vector3(0, 1, 0).applyQuaternion(BQ).y < .95) return } /* only fixed level rails: the aim line made a long dark stripe (Jen 05:31Z shadows) */ const L = Math.max(gp.width, gp.depth) * Math.max(BS.x, BS.z), along = gp.width >= gp.depth;
+        const dir = new T.Vector3(along ? 1 : 0, 0, along ? 0 : 1).applyQuaternion(BQ), th = Math.atan2(-dir.z, dir.x); const d = new T.Mesh(new T.PlaneGeometry(L + .06, .14), stripM); d.quaternion.setFromAxisAngle(new T.Vector3(0, 1, 0), th).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2)); d.position.set(BP.x, BP.y - gp.height * BS.y / 2 + .004, BP.z); d.renderOrder = 1; d.userData.g4g = 1; d.userData.g4strip = 1; scene.add(d); STR.push([d, o]); nDec++; return }
+      if (window.__gfxBlob !== 1) return; /* blobs off: big ground banks counted as props */
+      if (o.isSkinnedMesh || ty === 'PlaneGeometry' || ty === 'CircleGeometry' || o.material && [].concat(o.material).some(m => m.transparent)) return;
+      BX.setFromObject(o); if (BX.isEmpty()) return; BX.getSize(BS); if (BS.y < .3 || BS.x * BS.z < .06 || BS.x > 12 || BS.z > 12 || BX.min.y > .25 || BX.min.y < -.3) return; // a big prop standing on the ground
+      const d = new T.Mesh(new T.PlaneGeometry(BS.x * 1.25, BS.z * 1.25), blobM); d.rotation.x = -Math.PI / 2; BX.getCenter(BP); d.position.set(BP.x, BX.min.y + .006, BP.z); d.renderOrder = 1; d.userData.g4g = 1; scene.add(d); nDec++ };
+    // ---------- 5. swing juice: rainbow arc behind the putter head, a hit flash, grass flicking up
+    const dotC = document.createElement('canvas'); dotC.width = dotC.height = 64; { const x = dotC.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64) }
+    const dotT = new T.CanvasTexture(dotC), RB = ['#ff5a7a', '#ffa64a', '#ffe14a', '#6fe07a', '#55c8ff', '#a78bff'];
+    const pool = n => Array.from({ length: n }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: dotT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); s.visible = false; s.renderOrder = 5; scene.add(s); return s });
+    const arc = pool(40), flash = pool(1)[0], blades = Array.from({ length: 16 }, () => { const m = new T.Mesh(new T.PlaneGeometry(.012, .05), new T.MeshBasicMaterial({ color: '#5fbf3f', side: T.DoubleSide, transparent: true })); m.visible = false; scene.add(m); return m });
+    let aI = 0, lastP = null, lastB = null, bV = 0, t0 = performance.now() / 1000; const V = new T.Vector3(), H = new T.Vector3();
+    GA.gfx4Frame = (sc, cam) => {
+      // ---------- 8. softer, shorter shadows (shd4-p1, Jen Dec 19 "the shadows don't look right"): sun high overhead like Nintendo games so shadows sit under things, soft edges, lighter
+      if (window.__gfxShd === 1) sc.traverse(o => { if (!o.isDirectionalLight || !o.castShadow) return; const tg = o.target.position, ux = tg.x - .9, uy = tg.y + 10, uz = tg.z + .9;
+        if (!o.userData.shd4) { o.userData.shd4 = 1; R.shadowMap.type = T.PCFSoftShadowMap; o.shadow.mapSize.set(1024, 1024); o.shadow.bias = -.0004; o.shadow.normalBias = .01; if ('intensity' in o.shadow) o.shadow.intensity = .62; if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null } R.shadowMap.needsUpdate = true }
+        if (Math.abs(o.position.x - ux) + Math.abs(o.position.y - uy) + Math.abs(o.position.z - uz) > .01) { o.position.set(ux, uy, uz); o.updateMatrixWorld(); o.shadow.camera.far = Math.max(o.shadow.camera.far, 40); o.shadow.camera.updateProjectionMatrix(); R.shadowMap.needsUpdate = true; } });
+      const now = performance.now() / 1000, dt = Math.min(.1, now - t0); t0 = now;
+      if (!GA._g4s || now - GA._g4s > 1.5) { GA._g4s = now; bounce(); sky(); scan(); strVis() }
+      // putter head path while it moves fast
+      const pt = W && W.putter; if (pt && pt.visible) { pt.updateMatrixWorld(); H.set(0, -.42, 0).applyMatrix4(pt.matrixWorld);
+        if (lastP) { const sp = H.distanceTo(lastP) / Math.max(dt, .001); if (sp > 1.2) { const s = arc[aI++ % arc.length]; s.position.copy(H); s.material.color.set(RB[aI % RB.length]); s.material.opacity = .75; s.scale.setScalar(.07); s.visible = true; s.userData.l = 0 } }
+        (lastP || (lastP = new T.Vector3())).copy(H) } else lastP = null;
+      arc.forEach(s => { if (!s.visible) return; s.userData.l += dt; s.material.opacity = Math.max(0, .75 - s.userData.l * 2.2); s.scale.multiplyScalar(Math.pow(.5, dt)); if (s.material.opacity <= 0) s.visible = false });
+      // the moment the ball is struck
+      const b = W && W.ball; if (b) { b.getWorldPosition(V); const v = lastB ? V.distanceTo(lastB) / Math.max(dt, .001) : 0;
+        if (bV < .05 && v > .4) { flash.position.copy(V); flash.visible = true; flash.userData.l = 0; flash.material.color.set('#fff6d0');
+          if (!night()) blades.forEach(m => { m.position.copy(V).add(new T.Vector3((Math.random() - .5) * .06, .01, (Math.random() - .5) * .06)); m.userData.v = new T.Vector3((Math.random() - .5) * .9, .8 + Math.random() * .8, (Math.random() - .5) * .9); m.rotation.set(Math.random() * 3, Math.random() * 3, 0); m.material.opacity = 1; m.visible = true }) }
+        bV = v; (lastB || (lastB = new T.Vector3())).copy(V) }
+      if (flash.visible) { flash.userData.l += dt; const k = flash.userData.l / .22; flash.scale.setScalar(.08 + k * .25); flash.material.opacity = Math.max(0, 1 - k); if (k >= 1) flash.visible = false }
+      blades.forEach(m => { if (!m.visible) return; m.userData.v.y -= 4.5 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 9; m.material.opacity -= dt * 1.4; if (m.material.opacity <= 0 || m.position.y < V.y - .2) m.visible = false });
+    };
+  };
   function build(el, T) {
     const cv = el.querySelector('canvas.gfcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = new T.Scene(), C = K.canvasTex;
+    const scene = new T.Scene(), C = K.canvasTex; try { GA.gfx(R, T, scene) } catch (e) { console.warn('gfx', e) } /* gfx-p2 */
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4aa8ff'); g.addColorStop(.6, '#a9ddff'); g.addColorStop(1, '#e8f7ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog('#cdeeff', 18, 60);
     const cam = new T.PerspectiveCamera(50, 16 / 9, .02, 200);

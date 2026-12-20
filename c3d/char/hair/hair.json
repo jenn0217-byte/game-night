@@ -149,8 +149,8 @@
   {
    "name": "upLayeredFlip",
    "file": "upLayeredFlip.glb",
-   "v": 2,
-   "bytes": 160668,
+   "v": 3,
+   "bytes": 652976,
    "objects": [
     "GEO-keep_upLayeredFlip_scalp",
     "GEO-keep_upLayeredFlip_hair"
