@@ -106,7 +106,8 @@ function swing(st, ctx, s, m) {
   let spd = kind === 'lob' ? .2 : kind === 'smash' ? 1 : Math.min(1, .25 + (how === 'tap' ? .45 : pow * .6) + (1 - q) * .2 + (kind === 'top' ? .1 : 0));
   if (b.kind === 'smash' || b.kind === 'serve' && b.spd > .85) spd = Math.min(spd, .55); // you only just get a racket on those
   const near = teamOf(hitter) === 'A';
-  const x1 = Math.max(-.92, Math.min(.92, (near ? -1 : 1) * (off / W) * .95 + (r() - .5) * .12));
+  const tx = (near ? -1 : 1) * (off / W) * .95, am = typeof m.aim === 'number' && isFinite(m.aim) ? Math.max(-1, Math.min(1, m.aim)) * (near ? 1 : -1) : null; /* tnswipe-p1 swipe aims */
+  const x1 = Math.max(-.92, Math.min(.92, am == null ? tx + (r() - .5) * .12 : am * .8 + tx * .2 + (r() - .5) * .08));
   // who on the other side takes it: lobs go deep to the back player, hard flat balls mostly to the back, soft ones either
   const ot = other(teamOf(hitter)), back = ot + (st.role[ot + '0'] === 'back' ? '0' : '1'), front = mate(back);
   const to = kind === 'lob' ? back : r() < (spd > .7 ? .72 : .5) ? back : front;

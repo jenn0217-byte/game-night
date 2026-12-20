@@ -15,7 +15,7 @@
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
   L.pcol[ME] = cols[ME]; document.documentElement.style.setProperty('--' + ME, cols[ME]);
-  // one phone is the screen AND the racket: no phone-swinging here, the pad is tap / swipe
+  // one phone is the screen AND the racket: no phone-swinging here, the pad is swipe to swing (tnswipe-p1)
   try { const K = window.SWK; K.needPerm = () => false; K.askMotion = () => { }; K.motionRow = () => ''; K.MO.ok = false } catch (_) { }
 
   /* ---------- the rules, running here (same code as the TV server) ---------- */
@@ -53,7 +53,7 @@
     paintIf(phEl, `<div class="tnset"><h1>Tennis</h1><p class="tnsub">Doubles on the grass court. You and a computer partner against two computer players.</p>
       <p class="tnlab">Match</p><div class="tnrow">${[[1, '1 game'], [3, 'Best of 3'], [5, 'Best of 5']].map(([n, t]) => `<button class="tnchip ${p.bestOf === n ? 'on' : ''}" data-t3="len" data-v="${n}">${t}</button>`).join('')}</div>
       <p class="tnlab">Computer players</p><div class="tnrow">${[['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].map(([k, t]) => `<button class="tnchip ${LV === k ? 'on' : ''}" data-t3="lv" data-v="${k}">${t}</button>`).join('')}</div>
-      <div class="tnhow"><b>How to play</b><span>Your player runs to the ball for you. Tap the pad as the ball reaches you. Early hits cross court, late hits down the line. Swipe up for topspin, down for a lob. To serve, press to toss the ball up, then tap as it drops.</span></div>
+      <div class="tnhow"><b>How to play</b><span>Your player runs to the ball for you. Swipe up on the pad as the ball reaches you. Swipe up-left or up-right to aim, faster for a harder hit. A fast flick is topspin, swipe down for a lob. To serve, swipe up (or tap) to toss the ball up, then swipe up as it drops.</span></div>
       <button class="btn pink big" data-t3="go">Play</button><div class="tnrow"><button class="tnchip" data-t3="tv">📺 Play together on the TV</button><button class="tnchip" data-t3="quit">Back</button></div></div>`);
   }
   function teamOfMe(p) { const sl = ['A0', 'A1', 'B0', 'B1'].find(x => p.slots[x] && p.slots[x].s === ME); return sl ? sl[0] : 'A' }
