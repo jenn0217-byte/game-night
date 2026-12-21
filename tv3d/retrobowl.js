@@ -525,7 +525,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       if (p.phase === 'setup') {
         el.dataset.rbm = ''; const vs = p.mode === 'vs', PAL = R ? R.PAL : [];
         const sw = (cur, block) => `<div class="rbsws">${PAL.map((c, i) => `<button class="${cur === i ? 'on' : ''}" ${block === i ? 'disabled' : ''} style="background:linear-gradient(135deg,${c.H} 50%,${c.J} 50%)" data-a="rb-pal" data-v="${i}" aria-label="${esc(c.n)}"></button>`).join('')}</div>`;
-        return paint(el, `<h1 class="h">Retro Bowl</h1><p class="hs">The game is on the TV. Your phone is the controller.</p>
+        return paint(el, `<h1 class="h">Retro Bowl</h1><p class="hs">Pick a side, a uniform and the weather.</p>
           <div class="row"><button class="btn ${vs ? '' : 'ghost'}" data-a="rb-mode" data-v="vs">${esc(n.p1)} vs ${esc(n.p2)}</button><button class="btn ${vs ? 'ghost' : ''}" data-a="rb-mode" data-v="coop">Team up vs computer</button></div>
           <p class="hs">${vs ? 'Your uniform' : 'Team uniform'}</p>${vs ? sw(p.pal[me], p.pal[o]) : sw(p.team, -1)}
           ${vs ? '' : `<p class="hs">Who throws?</p><div class="row">${['p1', 'p2'].map(s => `<button class="btn ${p.qb === s ? '' : 'ghost'}" data-a="rb-qb" data-v="${s}">${esc(n[s])}</button>`).join('')}</div><p class="note">The other one plays defense.</p>`}
