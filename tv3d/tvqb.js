@@ -1,0 +1,405 @@
+/* qb-tv-p1 QB Toss on the TV (Dec 2), 2-5 players: a passing challenge in the phone QB Toss's Retro Bowl look (same
+   pixel players, palettes and route shapes as the phone game, v112). One big field on the TV; players take turns at
+   quarterback. Touch the phone to hike, drag to move the target on the TV, let go to throw. Three receivers run routes
+   against man coverage and a safety; a catch scores the yards gained (they run after the catch until tackled), a
+   touchdown scores 50. The TV runs the play (all in yards) and reports the result to the server. */
+(function () {
+  const { esc } = L;
+  const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
+  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
+  const nm = (S, s) => esc((S.names || {})[s] || s);
+  /* ---- field geometry: yards. X downfield from the line of scrimmage, Y across (0 = top sideline). Pixel buffer 480x270, x4 on the TV ---- */
+  const BW = 480, BH = 270, SC = 4, FH = 53.3, MID = FH / 2, GZ = 35, XMIN = -14, XS = 7.68, FY0 = 44, YS = 4, SACK_T = 6.2;
+  const PX = x => (x - XMIN) * XS, PY = y => FY0 + y * YS;
+  /* ---- pixel players from the phone QB Toss (BODY/LEGS/CROUCH, 9 px wide) ---- */
+  const BODY = ["...OOOO..", "..OLHHhO.", ".OLHHHhhO", "OMMHHHhhO", "OMSsHHhO.", ".OSsSOO..", "..OJJDO..", ".OJJJJDO.", "OSJjjJDSO", "OsJJJJDsO", ".OJJJJDO.", ".OWWWWwO."];
+  const LEGS = { st: [".OWWOWwO.", ".OWO.OwO.", ".OKO.OKO.", ".OKO.OKO.", "OBBO.OBBO"], ra: [".OWWWwO..", "OWWO.OwO.", "OKO...OKO", "OKO...OBB", "BBO......"], rb: ["..OWWwO..", "..OWwO...", "..OKKO...", "..OKKO...", ".OBBBO..."] };
+  const CROUCH = BODY.slice(0, 11).concat(["OWWWWWwwO", "OWO...OwO", "OBBO..OBO"]);
+  const SKIN = ['#F1C7A0', '#C68A5E', '#8D5A3B', '#6B3F26', '#E0AC80'], SKD = ['#D9A57C', '#A46D45', '#6F432A', '#4F2C19', '#C48C60'];
+  const RT = { go: [[18, 0]], slant: [[3, 0], [8, 6]], out: [[7, 0], [0, -6]], in: [[8, 0], [0, 8]], post: [[8, 0], [11, 5]], corner: [[8, 0], [9, -5]], curl: [[10, 0], [-2, 1]], seam: [[16, 0]], drag: [[2, 0], [2, 11]], flat: [[1, 0], [2, -7]], wheel: [[1, -4], [13, 0]], angle: [[2, -3], [3, 6]] };
+  const WRR = ['go', 'slant', 'out', 'in', 'post', 'corner', 'curl'], TER = ['seam', 'drag', 'out', 'curl'];
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }, mix = (h, t, f) => { const a = hex(h), b = hex(t); return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * f).toString(16).padStart(2, '0')).join('') };
+  const palFor = col => ({ H: col, h: mix(col, '#000000', .35), L: mix(col, '#ffffff', .3), M: '#D8D8D8', J: col, D: mix(col, '#000000', .3), j: '#FFFFFF', W: '#EDEDED', w: '#B9B9B9', K: col });
+  const DEF = { H: '#3A3F4B', h: '#22262E', L: '#5C6372', M: '#D8D8D8', J: '#2F3440', D: '#1C2028', j: '#E8C547', W: '#C9CED4', w: '#949BA4', K: '#2F3440' };
+  const SPC = {};
+  function spr(pose, pal, pk, sk, flip) {
+    const key = pose + pk + sk + (flip ? 1 : 0); if (SPC[key]) return SPC[key];
+    const rows = pose === 'cr' ? CROUCH : BODY.concat(LEGS[pose] || LEGS.st), o = document.createElement('canvas'); o.width = 9; o.height = rows.length; const c = o.getContext('2d');
+    const P = Object.assign({ O: '#141414', S: SKIN[sk % 5], s: SKD[sk % 5], B: '#111' }, pal);
+    rows.forEach((r, y) => { for (let x = 0; x < 9; x++) { const ch = r[x]; if (!ch || ch === '.') continue; c.fillStyle = P[ch] || '#f0f'; c.fillRect(flip ? 8 - x : x, y, 1, 1) } });
+    return SPC[key] = o;
+  }
+  function drawP(b, pose, pal, pk, sk, flip, X, Y) {
+    const x = Math.round(PX(X)), y = Math.round(PY(Y));
+    if (pose === 'dn') { const o = spr('st', pal, pk, sk, flip); b.fillStyle = 'rgba(0,0,0,.28)'; b.fillRect(x - 8, y - 1, 17, 2); b.save(); b.translate(x, y - 4); b.rotate(flip ? Math.PI / 2 : -Math.PI / 2); b.drawImage(o, -4, -8); b.restore(); return }
+    const o = spr(pose, pal, pk, sk, flip); b.fillStyle = 'rgba(0,0,0,.28)'; b.fillRect(x - 3, y - 1, 8, 2); b.fillRect(x - 2, y, 6, 1); b.drawImage(o, x - 4, y - o.height);
+  }
+  /* crisp pixel text (same trick as the phone game: draw small, cut the alpha) */
+  const TC = {};
+  function ptext(c, str, x, y, size, col, al) {
+    str = String(str).toUpperCase(); const key = str + '|' + col; let o = TC[key];
+    if (!o) { o = document.createElement('canvas'); const g = o.getContext('2d'); g.font = '900 8px "Courier New",monospace'; const w = Math.ceil(g.measureText(str).width) + 4; o.width = w; o.height = 12; g.font = '900 8px "Courier New",monospace'; g.textBaseline = 'middle'; g.fillStyle = '#000';
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) g.fillText(str, 2 + dx, 6 + dy); g.fillStyle = col; g.fillText(str, 2, 6);
+      const d = g.getImageData(0, 0, o.width, o.height); for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0; g.putImageData(d, 0, 0); TC[key] = o }
+    const s = size / 8, w = o.width * s; c.drawImage(o, al === 'l' ? x : al === 'r' ? x - w : x - w / 2, y - 6 * s, w, 12 * s);
+  }
+  function banner(c, str, y, col, bg) { const w = Math.min(440, str.length * 10 + 36); c.fillStyle = '#000'; c.fillRect(240 - w / 2 - 2, y - 15, w + 4, 30); c.fillStyle = bg || '#1B1A3A'; c.fillRect(240 - w / 2, y - 13, w, 26); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(240 - w / 2, y - 13, w, 3); ptext(c, str, 240, y + 1, 16, col || '#FFD21F') }
+  /* ---- soft sounds only ---- */
+  function snd(k) {
+    if (window.LSK && L.sfx) { L.sfx({ hike: 'tap', throw: 'throw', catch: 'hit', td: 'strike', no: 'miss', tackle: 'bighit' }[k] || k); return } // lsk-p1
+    try { const A = L.ac && L.ac(); if (!A || L.muted) return;
+      const tone = (f, d, vol, t0, type, slide) => { const t = A.currentTime + (t0 || 0), o = A.createOscillator(), g = A.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .03) };
+      if (k === 'hike') { tone(520, .07, .14, 0, 'triangle'); tone(390, .09, .12, .09, 'triangle') }
+      else if (k === 'throw') tone(300, .22, .14, 0, 'sine', 520);
+      else if (k === 'catch') { tone(660, .12, .2, 0, 'triangle'); tone(880, .18, .16, .08, 'triangle') }
+      else if (k === 'td') [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, .18, i * .11, 'triangle'));
+      else if (k === 'no') tone(300, .3, .12, 0, 'sine', 220);
+      else if (k === 'tackle') tone(170, .16, .3, 0, 'sine', 90);
+    } catch (_) { }
+  }
+  /* ---------------- the play (TV only) ---------------- */
+  let W = null;
+  const rngOf = (gid, kid) => { let h = 2166136261; for (const ch of String(gid) + ':qb:' + kid) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } let s = h >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } };
+  const pathOf = p => { const sg = p.y0 < MID ? 1 : -1; let x = p.x0, y = p.y0; const pts = [[x, y]]; for (const [f, i] of p.rt) { x += f; y += i * sg; pts.push([x, y]) } return pts };
+  function posOn(p, d) { const pts = p.pts; let x = pts[0][0], y = pts[0][1]; for (let k = 1; k < pts.length; k++) { const dx = pts[k][0] - x, dy = pts[k][1] - y, Ln = Math.hypot(dx, dy) || 1; if (d <= Ln) return [x + dx * d / Ln, y + dy * d / Ln]; d -= Ln; x = pts[k][0]; y = pts[k][1] }
+    const n = pts.length, dx = pts[n - 1][0] - pts[n - 2][0], dy = pts[n - 1][1] - pts[n - 2][1], Ln = Math.hypot(dx, dy) || 1; return [x + dx / Ln * d * .8, y + dy / Ln * d * .8] }
+  const clampF = q => { q.x = Math.max(XMIN + 1, Math.min(GZ + 10.5, q.x)); q.y = Math.max(.6, Math.min(FH - .6, q.y)) };
+  const mv = (p, tx, ty, sp, dt) => { const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy); if (d < .03) { p.vx = 0; p.vy = 0; return 0 } const s = Math.min(d, sp * dt); p.vx = dx / d * sp; p.vy = dy / d * sp; p.x += dx / d * s; p.y += dy / d * s; return d };
+  function fresh(p, S0) {
+    const r = rngOf(p.gid, p.kid), lv = p.level, pick = a => a[Math.floor(r() * a.length)];
+    const top = Math.round(4 + r() * 4), bot = Math.round(FH - 4 - r() * 4), slot = r() < .5 ? MID - 9 - r() * 3 : MID + 9 + r() * 3;
+    const wr = [[top, pick(WRR)], [bot, pick(WRR)], [slot, pick(TER)]].map(([y0, rt], i) => { const q = { i, x0: -1, y0, rt: RT[rt], name: rt, sp: 7.3 + r() * .9, d: 0, x: -1, y: y0, vx: 0, vy: 0, sk: Math.floor(r() * 5) }; q.pts = pathOf(q); return q });
+    const db = wr.map(q => { const sg = q.y0 < MID ? 1 : -1; return { x: 6.5 - lv * .3 + r() * 1.2, y: q.y0 + sg * 1.2, vx: 0, vy: 0, sp: q.sp * (.84 + lv * .018), man: q, sk: Math.floor(r() * 5) } });
+    const saf = { x: 15 + r() * 3, y: MID + (r() - .5) * 6, vx: 0, vy: 0, sp: 6.7 + lv * .08, sk: Math.floor(r() * 5) };
+    const ol = [-2.6, 0, 2.6].map(dy => ({ x: -.8, y: MID + dy, sk: Math.floor(r() * 5) })), dl = [-1.4, 1.4].map(dy => ({ x: .9, y: MID + dy, x0: .9, sk: Math.floor(r() * 5) }));
+    W = { gid: p.gid, kid: p.kid, s: p.kicker, lv, r, wr, db, saf, ol, dl, qb: { x: -6, y: MID, sk: Math.floor(r() * 5) }, t: 0, hiked: false, aim: { x: 12, y: MID }, aimOn: false, ball: null, car: null, res: null, sent: false, tl: 0, autoT: 1.8 + r() * .8,
+      pal: palFor(colOf(S0, p.kicker)), pk: 'o' + colOf(S0, p.kicker), fx: [] };
+    return W;
+  }
+  function throwTo(x, y) {
+    if (W.ball || W.res) return; const d = Math.hypot(x - W.qb.x, y - W.qb.y);
+    W.ball = { x0: W.qb.x + .6, y0: W.qb.y - .2, tx: x, ty: y, t: 0, dur: .38 + d / 40, d }; W.thrownAt = W.t; snd('throw');
+    // the defender nearest the landing spot breaks on the ball a moment later
+    W.hawk = Math.hypot(W.saf.x - x, W.saf.y - y) < 9 ? W.saf : null; // only the safety breaks on the ball; the cornerbacks stay on their man
+  }
+  function autoThrow() { // nobody at the phone: throw to the most open receiver, leading him
+    let best = null, bs = -1; for (const q of W.wr) { const sep = Math.min(...[...W.db, W.saf].map(d => Math.hypot(d.x - q.x, d.y - q.y))) + q.x * .05; if (sep > bs) { bs = sep; best = q } }
+    let tx = best.x, ty = best.y; for (let k = 0; k < 4; k++) { const dur = .38 + Math.hypot(tx - W.qb.x, ty - W.qb.y) / 40, [nx, ny] = posOn(best, best.d + best.sp * dur); tx = nx; ty = ny }
+    throwTo(tx + (W.r() - .5) * 1.4, ty + (W.r() - .5) * 1.4);
+  }
+  function finish(pts, txt, yds) { if (W.res) return; W.res = { pts, txt, yds, t: W.t }; snd(pts >= 50 ? 'td' : pts ? 'tackle' : 'no'); if (!W.sent) { W.sent = true; L.g('res', { kid: W.kid, pts, txt, yds }) } }
+  function step(S0, dt) {
+    const p = S0.pub;
+    if (W.res && W.t - W.res.t > 4) return;
+    W.t += dt; const lv = W.lv;
+    if (p.shot && p.shot.kid === W.kid && !W.ball) throwTo(p.shot.x, p.shot.y);
+    if (p.auto && !W.ball && W.t >= W.autoT) autoThrow();
+    // receivers run their routes; the one the ball is coming to drifts toward it
+    for (const q of W.wr) { if (W.car === q) continue; const px = q.x, py = q.y; q.d += q.sp * dt; let [x, y] = posOn(q, q.d);
+      if (W.ball && !W.res && W.ball.t > W.ball.dur * .45) { const B = W.ball, dd = Math.hypot(B.tx - x, B.ty - y); if (dd < 4.5) { const k = Math.min(1, (1 - dd / 4.5) * .9); x += (B.tx - x) * k * .5; y += (B.ty - y) * k * .5 } }
+      q.x = x; q.y = y; clampF(q); q.vx = (q.x - px) / dt; q.vy = (q.y - py) / dt }
+    // man coverage: each defender trails his receiver; better coverage in later rounds
+    if (!W.car) for (const d of W.db) { const q = d.man, sp = Math.hypot(q.vx, q.vy) || 1, trail = 1.7 - lv * .11; mv(d, q.x - q.vx / sp * trail, q.y - q.vy / sp * trail * .6 + (q.y0 < MID ? .5 : -.5), d.sp, dt) }
+    if (!W.car) { const S = W.saf; if (W.hawk === S && W.ball && W.t - W.thrownAt > .4 - lv * .02) mv(S, W.ball.tx, W.ball.ty, S.sp, dt); else { const deep = W.wr.reduce((a, b) => b.x > a.x ? b : a); mv(S, Math.max(14, deep.x + 4), S.y + (deep.y - S.y) * .5, S.sp * (deep.x > 8 ? 1 : .4), dt) } }
+    // pass rush: the line holds them off until the sack
+    if (!W.ball && !W.res) for (const d of W.dl) d.x = d.x0 - Math.min(1, W.t / SACK_T) * (d.x0 - W.qb.x - 1.2);
+    if (!W.ball && !W.res && W.t >= SACK_T) { finish(0, 'SACKED!', 0); W.sacked = true }
+    // the ball in the air
+    const B = W.ball;
+    if (B && !B.done) { B.t += dt; if (B.t >= B.dur) { B.done = true; land(B) } }
+    // after the catch: run for it, everyone chases
+    if (W.car && !W.res) { const c = W.car, ch = [...W.db, W.saf].reduce((a, b) => Math.hypot(b.x - c.x, b.y - c.y) < Math.hypot(a.x - c.x, a.y - c.y) ? b : a), dy = Math.abs(ch.y - c.y) < 5 && ch.x > c.x - 1 ? Math.sign(c.y - ch.y || 1) * .65 : 0;
+      mv(c, c.x + 3, c.y + dy * 3, c.sp, dt); clampF(c);
+      for (const d of [...W.db, W.saf]) mv(d, c.x + c.vx * .3, c.y + c.vy * .3, d === W.saf ? 7.6 : 7.9 + lv * .05, dt);
+      if (c.x >= GZ) finish(50, 'TOUCHDOWN!', GZ);
+      else if ([...W.db, W.saf].some(d => Math.hypot(d.x - c.x, d.y - c.y) < .95) || W.t - W.caughtAt > 7) { const yds = Math.max(0, Math.round(c.x)); finish(yds ? yds : 0, yds ? 'CATCH!' : 'NO GAIN', yds); W.downAt = W.t } }
+  }
+  function land(B) {
+    const x = B.tx, y = B.ty, out = y < 0 || y > FH || x > GZ + 10;
+    let rc = null, rd = 1e9; for (const q of W.wr) { const d = Math.hypot(q.x - x, q.y - y); if (d < rd) { rd = d; rc = q } }
+    let dd = 1e9; for (const q of [...W.db, W.saf]) dd = Math.min(dd, Math.hypot(q.x - x, q.y - y));
+    const reach = 2.1 - W.lv * .05; W.dbg = { x: +x.toFixed(1), y: +y.toFixed(1), rd: +rd.toFixed(2), dd: +dd.toFixed(2), rc: rc && [+rc.x.toFixed(1), +rc.y.toFixed(1), rc.name] };
+    // a receiver in reach usually catches it; a defender right on the ball contests it (more often in later rounds)
+    if (!out && rc && rd < reach) {
+      const contested = dd < 1.2 && dd < rd + .25, pCatch = contested ? (dd < rd ? .38 - W.lv * .02 : .62 - W.lv * .025) : .96;
+      if (W.r() < pCatch) {
+        W.car = rc; W.caughtAt = W.t; rc.x = x; rc.y = y; snd('catch'); W.fx.push({ k: 'catch', t: W.t });
+        if (x >= GZ) finish(50, 'TOUCHDOWN!', GZ);
+        return;
+      }
+      return finish(0, dd < .6 && dd < rd && W.r() < .35 ? 'PICKED OFF!' : 'BROKEN UP!', 0);
+    }
+    if (!out && dd <= .8 && W.r() < .25 + W.lv * .02) return finish(0, 'PICKED OFF!', 0);
+    finish(0, !out && dd <= 1.9 ? 'BROKEN UP!' : 'INCOMPLETE', 0);
+  }
+  /* ---------------- drawing: qb3d-p1 (Dec 7) real 3D field in the house look (toon shading, soft outlines, chunky
+     players, the quarterback is the player's own character). Same play, same yards, same rules as before. ---------------- */
+  const V = { T: null, ld: null, el: null };
+  const loadT = () => V.ld || (V.ld = (window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js')));
+  const FX0 = GZ - 112, FX1 = GZ + 12, GZ2 = GZ - 100; /* qbfull: whole 100-yard field + both end zones */ // field texture covers these yards
+  function fieldTex(T, col, name) {
+    const PPY = 30, w = Math.round((FX1 - FX0) * PPY), mg = 4, h = Math.round((FH + 2 * mg) * PPY), c0 = document.createElement('canvas'); c0.width = w; c0.height = h;
+    const c = c0.getContext('2d'), XX = x => (x - FX0) * PPY, YY = y => (y + mg) * PPY;
+    c.fillStyle = '#2f8a2a'; c.fillRect(0, 0, w, h);
+    for (let X = GZ2 - 10; X < GZ + 10; X += 5) { c.fillStyle = Math.round(X / 5) % 2 ? '#3d9c32' : '#47ab39'; c.fillRect(XX(X), YY(0), 5 * PPY + 1, FH * PPY) }
+    // soft mowing grain
+    let s = 11; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 2600; i++) { c.fillStyle = R() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,40,0,.05)'; c.fillRect(R() * w, R() * h, 2 + R() * 5, 1 + R() * 2) }
+    // end zone in the quarterback's colour, their name across it
+    c.fillStyle = mix(col, '#000000', .12); c.fillRect(XX(GZ), YY(0), 10 * PPY, FH * PPY);
+    { c.fillStyle = '#2b2f6b'; c.fillRect(XX(GZ2 - 10), YY(0), 10 * PPY, FH * PPY); c.save(); c.translate(XX(GZ2 - 5), YY(MID)); c.rotate(Math.PI / 2); c.font = `${Math.round(PPY * 5.4)}px "SW Display",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#FFD447'; c.fillText('LAVI GAMES', 0, 0); c.restore() }
+    c.save(); c.translate(XX(GZ + 5), YY(MID)); c.rotate(-Math.PI / 2); c.font = `${Math.round(PPY * 6.2)}px "SW Display",Lilita One,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const nmz = String(name || 'END ZONE').toUpperCase().slice(0, 10); let fs = PPY * 6.2; c.font = `${fs}px "SW Display",sans-serif`; const mw = c.measureText(nmz).width; if (mw > FH * PPY * .86) { fs *= FH * PPY * .86 / mw; c.font = `${fs}px "SW Display",sans-serif` }
+    c.lineWidth = fs * .12; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.25)'; c.strokeText(nmz, 0, fs * .04); c.fillStyle = '#ffffff'; c.fillText(nmz, 0, 0); c.restore();
+    // lines
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    for (let X = GZ2; X <= GZ + 10; X += 5) c.fillRect(XX(X) - 2, YY(0), 4, FH * PPY);
+    for (let X = GZ2; X < GZ; X++) { if (X % 5 === 0) continue; for (const y of [1, 18.5, 34.8, 52.3]) c.fillRect(XX(X) - 1.5, YY(y) - 7, 3, 14) }
+    c.fillRect(XX(GZ) - 4, YY(0), 8, FH * PPY); c.fillRect(XX(FX0), YY(0) - 5, w, 10); c.fillRect(XX(FX0), YY(FH) - 5, w, 10); c.fillRect(XX(GZ + 10) - 4, YY(0), 8, FH * PPY); c.fillRect(XX(GZ2) - 4, YY(0), 8, FH * PPY); c.fillRect(XX(GZ2 - 10) - 4, YY(0), 8, FH * PPY);
+    // yard numbers, upright for the camera (near side) and upside down on the far side like a real field
+    c.font = `${Math.round(PPY * 3.6)}px "SW Display",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,.9)';
+    for (let X = GZ - 10; X >= GZ2 + 10; X -= 10) { const yd = 50 - Math.abs(X - (GZ - 50)); c.fillText(String(yd), XX(X), YY(FH - 9)); c.save(); c.translate(XX(X), YY(9)); c.rotate(Math.PI); c.fillText(String(yd), 0, 0); c.restore() }
+    // line of scrimmage
+    c.fillStyle = '#3b8cff'; c.fillRect(XX(0) - 4, YY(0), 8, FH * PPY);
+    // a soft dark edge outside the sidelines (the painted border)
+    c.fillStyle = '#2a6f25'; c.fillRect(0, 0, w, YY(0) - 5); c.fillRect(0, YY(FH) + 5, w, h - YY(FH) - 5);
+    const t = new T.CanvasTexture(c0); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return { t, w: FX1 - FX0, h: FH + 2 * mg };
+  }
+  function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
+  function build(el, T) {
+    const cv = el.querySelector('canvas.qbc');
+    const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene(); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380);
+    const cam = new T.PerspectiveCamera(37, 16 / 9, .5, 500);
+    scene.add(new T.HemisphereLight('#ffffff', '#5a7a4a', 1.25));
+    const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048);
+    Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 50, bottom: -50, near: 10, far: 220 }); sun.target.position.set(-15, 0, 0); scene.add(sun, sun.target);
+    const fill = new T.DirectionalLight('#c9c2ff', .55); fill.position.set(40, 30, -20); scene.add(fill);
+    const grad = grad3(T), toon = (cc, o) => new T.MeshToonMaterial(Object.assign({ color: cc, gradientMap: grad }, o || {})), ink = cc => new T.MeshBasicMaterial({ color: cc || '#2a1a33', side: T.BackSide });
+    const INK = ink(), outl = (m, k, mat) => { const o = new T.Mesh(m.geometry, mat || INK); o.scale.setScalar(k || 1.07); o.raycast = () => { }; m.add(o); return m };
+    const mesh = (g, m, sh) => { const x = new T.Mesh(g, m); x.castShadow = sh !== false; return x };
+    // ground: the field and a wide grass apron
+    const apron = new T.Mesh(new T.PlaneGeometry(500, 300), toon('#3f8f35')); apron.rotation.x = -Math.PI / 2; apron.position.set(-15, -.05, 0); apron.receiveShadow = true; scene.add(apron);
+    const fMat = new T.MeshLambertMaterial({ color: '#ffffff' }), fGeo = new T.PlaneGeometry(FX1 - FX0, FH + 8), field = new T.Mesh(fGeo, fMat); field.rotation.x = -Math.PI / 2; field.position.set((FX0 + FX1) / 2, 0, 0); field.receiveShadow = true; scene.add(field);
+    // stands on the far side: stepped blocks, a rail, and a crowd that bobs
+    const stands = new T.Group(); scene.add(stands);
+    for (let r = 0; r < 7; r++) { const st = mesh(new T.BoxGeometry(200, 1.6, 3.2), toon(r % 2 ? '#5a6278' : '#6a7390')); st.position.set(-15, .8 + r * 1.6, -MID - 9 - r * 3.2); st.receiveShadow = true; stands.add(st) }
+    const wall = outl(mesh(new T.BoxGeometry(200, 2.2, .9), toon('#2b2f6b')), 1.0); wall.position.set(-15, 1.1, -MID - 6.4); stands.add(wall);
+    { const ad = document.createElement('canvas'); ad.width = 2730; ad.height = 28; const x = ad.getContext('2d'); x.fillStyle = '#2b2f6b'; x.fillRect(0, 0, 2730, 28); x.font = '22px "SW Display",sans-serif'; x.textBaseline = 'middle'; for (let i = 0; i < 11; i++) { x.fillStyle = ['#FFD447', '#ffffff', '#E875A5', '#42C99A'][i % 4]; x.fillText('LAVI GAMES', 34 + i * 256, 15); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(i * 256 + 18, 14, 4, 0, 7); x.fill() } const t = new T.CanvasTexture(ad); t.colorSpace = T.SRGBColorSpace; const pl = new T.Mesh(new T.PlaneGeometry(200, 2.0), new T.MeshBasicMaterial({ map: t, toneMapped: false })); pl.position.set(-15, 1.1, -MID - 5.93); stands.add(pl) }
+    const NC = 1200, fanG = new T.CapsuleGeometry(.55, .7, 4, 8), fan = new T.InstancedMesh(fanG, toon('#ffffff'), NC); fan.castShadow = false;
+    const FAN = []; { let s = 5; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; const pal = ['#E8414B', '#FFD447', '#3b8cff', '#ffffff', '#E875A5', '#42C99A', '#7a5cff', '#ff9a3c'], col = new T.Color();
+      for (let i = 0; i < NC; i++) { const r = Math.floor(R() * 7), x = -113 + R() * 196; FAN.push({ x, y: 2.6 + r * 1.6, z: -MID - 9 - r * 3.2 + (R() - .5), ph: R() * 6, a: .1 + R() * .25 }); fan.setColorAt(i, col.set(pal[Math.floor(R() * pal.length)])) } }
+    stands.add(fan);
+    // goal posts at the back of the end zone
+    { const gp = toon('#FFD447'), g = new T.Group(); const p = (a, b, r) => { const d = new T.Vector3().subVectors(b, a), m = mesh(new T.CylinderGeometry(r, r, d.length(), 12), gp); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()); outl(m, 1.18); g.add(m) };
+      const X = GZ + 10.6, V3 = (x, y, z) => new T.Vector3(x, y, z); p(V3(X + 1.5, 0, 0), V3(X + 1.5, 4, 0), .35); p(V3(X + 1.5, 4, 0), V3(X, 4.6, 0), .3); p(V3(X, 4.6, -3.1), V3(X, 4.6, 3.1), .3); p(V3(X, 4.6, -3.1), V3(X, 13, -3.1), .22); p(V3(X, 4.6, 3.1), V3(X, 13, 3.1), .22);
+      { const Y = GZ2 - 10.6; p(V3(Y - 1.5, 0, 0), V3(Y - 1.5, 4, 0), .35); p(V3(Y - 1.5, 4, 0), V3(Y, 4.6, 0), .3); p(V3(Y, 4.6, -3.1), V3(Y, 4.6, 3.1), .3); p(V3(Y, 4.6, -3.1), V3(Y, 13, -3.1), .22); p(V3(Y, 4.6, 3.1), V3(Y, 13, 3.1), .22) } scene.add(g) }
+    // pylons at the corners of the end zone
+    for (const x of [GZ, GZ + 10, GZ2, GZ2 - 10]) for (const z of [-MID, MID]) { const py = outl(mesh(new T.BoxGeometry(.7, 1.4, .7), toon('#ff8a1f')), 1.12); py.position.set(x, .7, z); scene.add(py) }
+    // players
+    const geo = { leg: new T.CapsuleGeometry(.3, .85, 4, 10), arm: new T.CapsuleGeometry(.24, .75, 4, 10), body: new T.CapsuleGeometry(.62, .55, 6, 14), pad: new T.SphereGeometry(.78, 18, 12), head: new T.SphereGeometry(.62, 20, 14), mask: new T.TorusGeometry(.42, .07, 6, 16, Math.PI), shoe: new T.SphereGeometry(.3, 10, 8) };
+    const matC = new Map(), mc = cc => { let m = matC.get(cc); if (!m) { m = toon(cc); matC.set(cc, m) } return m };
+    function player(jersey, helmet, pants, stripe) {
+      const g = new T.Group(), b = new T.Group(); g.add(b);
+      const legs = [-1, 1].map(sd => { const pv = new T.Group(); pv.position.set(0, 1.45, sd * .33); const l = outl(mesh(geo.leg, mc(pants)), 1.1); l.position.y = -.62; pv.add(l); const sh = outl(mesh(geo.shoe, mc('#222634')), 1.12); sh.scale.set(1.3, .7, 1); sh.position.set(.12, -1.2, 0); pv.add(sh); b.add(pv); return pv });
+      const up = new T.Group(); up.position.y = 1.45; b.add(up); const torso = outl(mesh(geo.body, mc(jersey)), 1.07); torso.position.y = .8; torso.scale.set(1, 1, .82); up.add(torso);
+      const pads = outl(mesh(geo.pad, mc(jersey)), 1.06); pads.scale.set(.85, .55, 1.18); pads.position.y = 1.4; up.add(pads);
+      const arms = [-1, 1].map(sd => { const pv = new T.Group(); pv.position.set(0, 1.4, sd * .85); const a = outl(mesh(geo.arm, mc(jersey)), 1.1); a.position.y = -.5; pv.add(a); up.add(pv); return pv });
+      const head = outl(mesh(geo.head, mc(helmet)), 1.07); head.position.y = 2.1; up.add(head);
+      const st = mesh(new T.TorusGeometry(.62, .09, 6, 20, Math.PI), mc(stripe || '#ffffff')); st.rotation.set(0, Math.PI / 2, 0); st.position.y = 2.1; up.add(st);
+      const mk = mesh(geo.mask, mc('#e9ecf2')); mk.rotation.set(0, Math.PI / 2, Math.PI / 2); mk.position.set(.5, 2.0, 0); up.add(mk);
+      g.userData = { b, up, legs, arms }; scene.add(g); return g;
+    }
+    const ball = new T.Group(); { const fb = outl(mesh(new T.SphereGeometry(.5, 18, 12), toon('#8a4a1f', { emissive: '#2a0f00' })), 1.12); fb.scale.set(1.25, .78, .78); ball.add(fb); const lace = mesh(new T.BoxGeometry(.5, .06, .1), mc('#ffffff')); lace.position.set(0, .4, 0); fb.add(lace); for (const s2 of [-.18, 0, .18]) { const l2 = mesh(new T.BoxGeometry(.05, .06, .26), mc('#ffffff')); l2.position.set(s2, .41, 0); fb.add(l2) } ball.userData.fb = fb } scene.add(ball);
+    const shadowM = new T.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .25, depthWrite: false }), bshadow = new T.Mesh(new T.CircleGeometry(.6, 20), shadowM); bshadow.rotation.x = -Math.PI / 2; bshadow.position.y = .03; scene.add(bshadow);
+    const ret = new T.Group(); { const rm = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthWrite: false }); const r1 = new T.Mesh(new T.RingGeometry(1.25, 1.65, 40), rm); r1.rotation.x = -Math.PI / 2; ret.add(r1); const r2 = new T.Mesh(new T.RingGeometry(.0, .38, 20), rm); r2.rotation.x = -Math.PI / 2; ret.add(r2); ret.position.y = .06; ret.userData.m = rm } scene.add(ret);
+    const ghost = ret.clone(); ghost.children.forEach(m => { m.material = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false }) }); scene.add(ghost);
+    const dots = []; { const dm = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9 }); for (let i = 0; i < 16; i++) { const d = new T.Mesh(new T.SphereGeometry(.2, 8, 6), dm); scene.add(d); dots.push(d) } }
+    // confetti for touchdowns
+    const CF = 160, cfm = new T.InstancedMesh(new T.PlaneGeometry(.5, .3), new T.MeshBasicMaterial({ side: T.DoubleSide, toneMapped: false }), CF); cfm.visible = false; { const col = new T.Color(), pal = ['#FFD447', '#E875A5', '#42C99A', '#3b8cff', '#ffffff']; for (let i = 0; i < CF; i++) cfm.setColorAt(i, col.set(pal[i % pal.length])) } scene.add(cfm);
+    return { T, R: Rr, scene, cam, field, fMat, player, ball, bshadow, ret, ghost, dots, fan, FAN, cfm, CF, cfP: [], mc, ppl: null, key: null, camX: -15, figs: window.SWK && SWK.figs ? SWK.figs({ T, scene }) : null, m4: new T.Matrix4(), q: new T.Quaternion(), v: new T.Vector3(), sc: new T.Vector3(1, 1, 1) };
+  }
+  function cast(G, S0) { // (re)build the players for a new quarterback
+    if (G.ppl) for (const g of G.ppl.all) G.scene.remove(g);
+    const col = colOf(S0, W.s), drk = mix(col, '#000000', .35);
+    const off = () => G.player(col, col, '#f2f2f2', '#ffffff'), def = () => G.player('#2f3440', '#3a3f4b', '#c9ced4', '#E8C547');
+    const P = { ol: W.ol.map(off), dl: W.dl.map(def), wr: W.wr.map(off), db: W.db.map(def), saf: def(), qb: null };
+    P.all = [...P.ol, ...P.dl, ...P.wr, ...P.db, P.saf];
+    if (!G.figs) { P.qb = off(); P.all.push(P.qb) }
+    G.ppl = P; G.key = W.kid + '|' + col;
+    const ft = fieldTex(G.T, col, (S0.names || {})[W.s]); if (G.fMat.map) G.fMat.map.dispose(); G.fMat.map = ft.t; G.fMat.needsUpdate = true;
+    void drk;
+  }
+  function pose(g, q, mode, face, t, ph) {
+    const u = g.userData, run = mode === 'run', fr = t * 11 + (ph || 0);
+    g.position.set(q.x, 0, q.y - MID); g.rotation.set(0, 0, 0); u.b.position.y = 0; u.b.rotation.set(0, 0, 0); u.up.rotation.set(0, 0, 0); u.arms[0].rotation.set(0, 0, 0); u.arms[1].rotation.set(0, 0, 0);
+    let yaw = face; if (run && (Math.abs(q.vx) + Math.abs(q.vy)) > .4) yaw = Math.atan2(-(q.vy || 0), q.vx || 0); g.rotation.y = yaw;
+    const sw = run ? Math.sin(fr) * .8 : 0; u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw; u.arms[0].rotation.z = -sw * .8; u.arms[1].rotation.z = sw * .8;
+    if (run) u.b.position.y = Math.abs(Math.cos(fr)) * .22;
+    if (mode === 'cr') { u.up.rotation.z = -.75; u.b.position.y = -.28; u.legs[0].rotation.z = .35; u.legs[1].rotation.z = -.15; u.arms[0].rotation.z = u.arms[1].rotation.z = .55 }
+    if (mode === 'dn') { g.rotation.set(0, yaw, 0); u.b.rotation.z = -Math.PI / 2 + .1; u.b.position.y = .6 }
+    if (mode === 'up') { u.arms[0].rotation.x = -2.6; u.arms[1].rotation.x = 2.6; u.b.position.y = Math.abs(Math.sin(t * 7)) * .9 }
+  }
+  function draw(el, S0) {
+    const G = V.G; if (!G) return; const p = S0.pub, now = performance.now(), t = now / 1000, T = G.T;
+    if (G.key !== W.kid + '|' + colOf(S0, W.s)) cast(G, S0);
+    const P = G.ppl, run = W.hiked && !W.res, mv = q => run && (Math.abs(q.vx) + Math.abs(q.vy)) > .5;
+    W.ol.forEach((q, i) => pose(P.ol[i], q, W.hiked && !W.res ? 'st' : 'cr', 0, t, i));
+    W.dl.forEach((q, i) => pose(P.dl[i], q, W.sacked ? 'up' : W.hiked ? 'st' : 'cr', Math.PI, t, i));
+    W.wr.forEach((q, i) => { const down = W.car === q && W.res && W.res.pts < 50 && W.downAt != null, td = W.car === q && W.res && W.res.pts >= 50;
+      pose(P.wr[i], q, down ? 'dn' : td ? 'up' : !W.hiked ? 'cr' : (run || W.car === q && !W.res) ? 'run' : 'st', 0, t, i * 2) });
+    W.db.forEach((q, i) => pose(P.db[i], q, !W.hiked ? 'st' : mv(q) ? 'run' : 'st', Math.PI, t, i * 3));
+    pose(P.saf, W.saf, !W.hiked ? 'st' : mv(W.saf) ? 'run' : 'st', Math.PI, t, 5);
+    // the quarterback: the player's own character (sprite), or a jersey figure if the kit isn't there
+    if (G.figs) { const mood = W.sacked ? 'pout' : W.res && W.res.pts >= 50 ? 'cheer' : W.res && !W.res.pts ? 'pout' : 'happy', sp = G.figs.setFig(W.s, mood, { h: 6.2 }); G.figs.hideAll([W.s]); sp.position.set(W.qb.x - .4, W.sacked ? -1.2 : 0, W.qb.y - MID); if (sp && sp.material) sp.material.rotation = W.sacked ? 1.3 : 0; else if (sp) sp.rotation.z = W.sacked ? 1.3 : 0 /* fix5-qb3 */ }
+    else pose(P.qb, W.qb, W.sacked ? 'dn' : 'st', 0, t, 0);
+    // the ball
+    const B = W.ball, BL = G.ball, fb = BL.userData.fb; let bx, by, bz, show = true;
+    if (B && !W.car && !(B.done && W.res)) { const e = Math.min(1, B.t / B.dur); bx = B.x0 + (B.tx - B.x0) * e; bz = B.y0 + (B.ty - B.y0) * e - MID; by = 3.2 + Math.sin(e * Math.PI) * Math.min(10, 2 + B.d * .26) - e * 1.2; fb.rotation.x = t * 22; BL.rotation.y = Math.atan2(-(B.ty - B.y0), B.tx - B.x0) }
+    else if (W.car && !(W.res && W.res.pts >= 50 && W.t - W.res.t > 1.5)) { bx = W.car.x + .5; by = 2.4; bz = W.car.y - MID + .7; fb.rotation.x = 0 }
+    else if (!W.hiked) { bx = W.ol[1].x + .9; by = .45; bz = W.ol[1].y - MID; fb.rotation.x = 0; BL.rotation.y = 0 }
+    else if (!B && !W.res) { bx = W.qb.x + .3; by = 3.3; bz = W.qb.y - MID + .9; fb.rotation.x = 0 }
+    else show = false;
+    BL.visible = G.bshadow.visible = show; if (show) { BL.position.set(bx, by, bz); G.bshadow.position.set(bx, .03, bz); const k = Math.max(.35, 1 - by / 16); G.bshadow.scale.setScalar(k); G.bshadow.material.opacity = .28 * k }
+    // aim: reticle on the grass and a dotted arc while the quarterback drags
+    const aiming = W.hiked && !W.ball && !W.res && W.aimOn; G.ret.visible = aiming; G.dots.forEach(d => d.visible = aiming);
+    if (aiming) { const ax = W.aim.x, ay = W.aim.y; G.ret.position.set(ax, .06, ay - MID); G.ret.scale.setScalar(1 + Math.sin(t * 8) * .08); G.ret.userData.m.color.set(colOf(S0, W.s));
+      const d = Math.hypot(ax - W.qb.x, ay - W.qb.y); G.dots.forEach((dt, i) => { const e = (i + 1) / (G.dots.length + 1); dt.position.set(W.qb.x + (ax - W.qb.x) * e, 3.2 + Math.sin(e * Math.PI) * Math.min(10, 2 + d * .26) - e * 3, W.qb.y - MID + (ay - W.qb.y) * e) }) }
+    G.ghost.visible = !!(B && !B.done); if (G.ghost.visible) G.ghost.position.set(B.tx, .05, B.ty - MID);
+    // crowd bobs, jumps on a touchdown
+    const hype = W.res && W.res.pts >= 50 && W.t - W.res.t < 4 ? 1 : W.res && W.res.pts > 0 && W.t - W.res.t < 2 ? .5 : 0;
+    for (let i = 0; i < G.FAN.length; i++) { const f = G.FAN[i]; G.v.set(f.x, f.y + Math.max(0, Math.sin(t * (hype ? 12 : 2) + f.ph)) * (hype ? 1 : f.a), f.z); G.m4.compose(G.v, G.q, G.sc); G.fan.setMatrixAt(i, G.m4) } G.fan.instanceMatrix.needsUpdate = true;
+    // confetti
+    if (W.res && W.res.pts >= 50 && !W.cf) { W.cf = 1; G.cfP = []; for (let i = 0; i < G.CF; i++) G.cfP.push({ x: GZ + Math.random() * 10, y: 14 + Math.random() * 8, z: (Math.random() - .5) * 40, vx: (Math.random() - .5) * 6, vy: -4 - Math.random() * 4, r: Math.random() * 6, rs: 2 + Math.random() * 6, t0: t }) }
+    G.cfm.visible = G.cfP.length > 0 && W.res && W.t - W.res.t < 5;
+    if (G.cfm.visible) { G.cfP.forEach((c, i) => { const e = t - c.t0; G.v.set(c.x + c.vx * e, Math.max(.1, c.y + c.vy * e), c.z + Math.sin(e * 3 + c.r) * 1.5); G.q.setFromEuler(new T.Euler(c.r + e * c.rs, e * c.rs, 0)); G.m4.compose(G.v, G.q, G.sc); G.cfm.setMatrixAt(i, G.m4) }); G.cfm.instanceMatrix.needsUpdate = true; G.q.identity() }
+    // camera: high on the near sideline, panning gently with the play
+    const fx = W.car ? W.car.x : B ? (B.x0 + (B.tx - B.x0) * Math.min(1, B.t / B.dur)) : W.hiked ? Math.max(W.qb.x + 10, Math.min(28, W.aim.x)) : 10;
+    const want = -15; /* qbwide: whole field, fixed */ G.camX += (want - G.camX) * .05;
+    G.cam.position.set(G.camX, 70, 86); G.cam.lookAt(G.camX, 0, -6);
+    G.R.render(G.scene, G.cam);
+    // DOM banners: result, hike prompt
+    const msg = el.querySelector('.qbmsg'); let mh = '';
+    if (W.res && W.t - W.res.t < 3.2) { const R0 = W.res, good = R0.pts > 0; mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}</div>` }
+    else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>touch your phone to hike</span></div>`;
+    paint(msg, mh);
+  }
+  /* ---- HUD: the shared Lavi scoreboard (lsb-p1 look) ---- */
+  function hudHTML(S0) {
+    const p = S0.pub, now = L.now(), left = p.phase === 'aim' && p.dl ? Math.max(0, Math.ceil((p.dl - now) / 1000)) : null;
+    const sub = p.sd ? `Sudden death${p.sd > 1 ? ' ' + p.sd : ''}` : `Throw ${p.round} of ${p.n}`;
+    return `<div class="lsb-title"><b>QB Toss</b><span>${sub}</span></div>
+      <div class="lsb-row-list">${p.P.map(s => `<div class="lsb-chip${s === p.kicker ? ' up' : ''}${p.sd && !p.kickers.includes(s) ? ' out' : ''}" style="--pc:${colOf(S0, s)}">${L.av(s)}<span>${nm(S0, s)}</span><em>${p.scores[s]}</em>${s === p.kicker && left != null ? `<i class="${left <= 5 ? 'low' : ''}">⏱${left}</i>` /* fix5-qb */ : ''}</div>`).join('')}</div>`;
+  }
+  function setupHTML(S0) {
+    const p = S0.pub;
+    return `<div class="qbset"><div class="qbset-ban">QB Toss</div><p>Take turns at quarterback. Hit your receivers in stride!</p>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S0, s)}">${L.av(s)}<span>${nm(S0, s)}</span></div>`).join('')}</div>
+      <div class="how"><div><b>Hike</b>Touch your phone to snap the ball</div><div><b>Aim</b>Drag to move the target on the TV. Throw ahead of your receiver, then let go</div><div><b>Score</b>A catch scores the yards gained. A touchdown is 50</div></div>
+      <p class="qbset-go">${nm(S0, p.P[0])} starts the game on their phone · ${p.n} throws each</p></div>`;
+  }
+  function frame(el, S0) {
+    const p = S0.pub; if (!p || !p.P) return;
+    if (p.phase === 'setup') { W = null; if (V.G && V.el === el) { V.G.R.dispose(); V.G = null } return paint(el, `<div class="qbtv">${setupHTML(S0)}</div>`) }
+    if (!el.querySelector('.qbtv.play')) { el.__hk = null; if (V.G) { try { V.G.R.dispose() } catch (_) { } V.G = null } L.paint(el, `<div class="qbtv play"><canvas class="qbc" width="1920" height="1080"></canvas><div class="qbmsg"></div><div class="qbhud lsb"></div></div>`); V.el = el }
+    if (!V.G && !V.wait) { V.wait = true; Promise.all([loadT(), document.fonts ? document.fonts.load('40px "SW Display"').catch(() => { }) : 0]).then(([T]) => { V.wait = false; const c = el.querySelector('canvas.qbc'); if (c && c.isConnected) { V.T = T; V.G = build(el, T) } }).catch(() => { V.wait = false }) }
+    if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) fresh(p, S0);
+    paint(el.querySelector('.qbhud'), hudHTML(S0));
+    if (!W) return;
+    const t = performance.now(), dt = Math.min(.033, (t - (W.tl || t)) / 1000); W.tl = t;
+    // the play runs on the server's clock from the snap, in small steps (so a slow TV frame rate can't slow the play down)
+    if (!W.hiked && (p.phase === 'play' || p.phase === 'after') && p.t0 && p.kid === W.kid) { W.hiked = true; W.t = 0; snd('hike') }
+    if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
+    if (V.G) draw(el, S0);
+  }
+  window.__qb = () => W; window.__qbG = () => V.G; // for the end-to-end test
+  if (!document.getElementById('qb-css')) { const st = document.createElement('style'); st.id = 'qb-css'; st.textContent = `
+@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+html.ingame:has(.qbtv) .tvtop,html.ingame:has(.qbtv) #host,html.ingame:has(.qbtv) #bubble{display:none!important}
+html.ingame:has(.qbtv) #stage{top:0;padding:0}
+.qbtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#2b5fb8,#171722 75%)}
+.qbtv canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.qbhud{position:absolute;left:28px;right:28px;top:22px;display:flex;align-items:center;gap:18px;z-index:3}
+.qbmsg{position:absolute;inset:0;z-index:4;pointer-events:none}
+.qbres{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) skewX(-8deg);display:flex;align-items:center;gap:26px;padding:18px 54px;background:linear-gradient(#25234d,#171722);border:6px solid #FFD447;border-radius:22px;box-shadow:0 14px 0 rgba(0,0,0,.35),0 0 60px rgba(0,0,0,.35);animation:qbpop .45s cubic-bezier(.3,1.6,.5,1)}
+.qbres b{font-family:"SW Display",sans-serif;font-weight:400;font-size:104px;line-height:1;letter-spacing:2px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.qbres em{font-style:normal;font-family:"SW Display",sans-serif;font-size:96px;color:#FFD447;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.qbres.td{background:linear-gradient(#E8414B,#a81f2c)}.qbres.td b{font-size:128px}.qbres.ok{background:linear-gradient(#2fae5c,#1b7a3c)}.qbres.no{border-color:#ffffff;background:linear-gradient(#4a4a6a,#25243e)}
+@keyframes qbpop{from{transform:translate(-50%,-50%) skewX(-8deg) scale(.3);opacity:0}}
+.qbhike{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:12px 40px 12px 12px;background:linear-gradient(#25234d,#171722);border:5px solid var(--pc);border-radius:999px;box-shadow:0 10px 0 rgba(0,0,0,.35);animation:qbbreath 1.6s ease-in-out infinite}
+.qbhike span{display:flex;flex-direction:column;font-size:30px;font-weight:700;color:#FFD447;text-transform:uppercase;letter-spacing:2px}.qbhike span b{font-family:"SW Display",sans-serif;font-weight:400;font-size:46px;color:#fff;letter-spacing:0;text-transform:none;line-height:1}
+:root .qbhike .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .qbhike .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+@keyframes qbbreath{50%{transform:translateX(-50%) scale(1.04)}}
+.qbset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#25234d,#171722);border:6px solid #FFD447;border-radius:34px;box-shadow:0 18px 0 rgba(0,0,0,.35),0 18px 80px rgba(0,0,0,.5);padding:0 60px 34px;text-align:center;min-width:980px;z-index:6}
+.qbset-ban{display:inline-block;margin:-46px 0 6px;padding:10px 60px;transform:skewX(-8deg);background:#E8414B;border:6px solid #FFD447;border-radius:20px;font-family:"SW Display",sans-serif;font-size:84px;line-height:1.05;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.qbset p{font-size:30px;font-weight:700;margin:12px 0}.qbset .ppl{display:flex;justify-content:center;gap:30px;margin:22px 0}.qbset .ppl>div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:24px;font-weight:700}
+:root .qbset .ppl .av{width:96px!important;height:96px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--pc),0 8px 0 4px rgba(0,0,0,.3);border:0!important;box-sizing:border-box}:root .qbset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+.qbset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}.qbset .how div{background:#fff7e3;color:#2a2340;border:4px solid #e8c766;border-radius:20px;padding:16px;font-size:22px;font-weight:600}.qbset .how b{display:block;font-family:"SW Display",sans-serif;font-weight:400;font-size:38px;color:#E8414B}
+.qbset-go{margin-top:22px!important;color:#FFD447}
+/* phone */
+.qbp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
+.qbhd2{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.qbp .qbt{font-size:22px;font-weight:900}.qbp .sub{font-size:15px;font-weight:700;opacity:.8}
+.qbpad{position:relative;width:100%;height:min(62vh,520px);border-radius:22px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:repeating-linear-gradient(90deg,#306C08 0 34px,#377C08 34px 68px);box-shadow:inset 0 0 0 6px var(--pc)}
+.qbpad .ez{position:absolute;right:0;top:0;bottom:0;width:16%;background:var(--pc);opacity:.85}
+.qbpad .hint{position:absolute;left:6%;right:20%;top:40%;transform:translateY(-50%);font-weight:900;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);pointer-events:none}
+.qbpad .dot{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none;display:none}
+.qbpad.hiked .dot{display:block}.qbpad.wait{filter:grayscale(.6) brightness(.85)}
+.qbn{display:flex;gap:8px;width:100%}.qbn button{flex:1;border:0;border-radius:14px;padding:14px 4px;font:inherit;font-weight:900;font-size:17px;background:rgba(127,127,127,.15);color:inherit}.qbn button.on{background:#1B6E2A;color:#fff}
+.qbwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.qbwait b{font-size:24px}.qbwait span{font-size:16px;font-weight:700;opacity:.85}
+`; document.head.appendChild(st) }
+  /* ---------------- phone: touch to hike, drag to aim (like a trackpad), let go to throw ---------------- */
+  const PH = { kid: 0, hiked: false, aim: null, start: null, moved: 0, thrown: 0, sent: 0, timer: null };
+  const AXX = 50, AXY = FH; // a full pad drag moves the target 50 yards downfield / all the way across
+  function sendAim() { PH.timer = null; PH.sent = performance.now(); if (PH.aim) L.live('a', { x: +PH.aim.x.toFixed(2), y: +PH.aim.y.toFixed(2) }) }
+  function queueAim() { const n = performance.now(); if (n - PH.sent > 40) sendAim(); else if (!PH.timer) PH.timer = setTimeout(sendAim, 40 - (n - PH.sent)) }
+  function wirePad(pad) {
+    const dot = pad.querySelector('.dot'), show = () => { if (!PH.aim) return; const r = pad.getBoundingClientRect(); dot.style.left = ((PH.aim.x - XMIN) / (GZ + 10 - XMIN) * r.width).toFixed(0) + 'px'; dot.style.top = (PH.aim.y / FH * r.height).toFixed(0) + 'px' };
+    show();
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || PH.thrown === p.kid) return; try { pad.setPointerCapture(e.pointerId) } catch (_) { }
+      if (p.phase === 'aim' && !PH.hiked) { PH.hiked = true; PH.aim = { x: 12, y: MID }; L.g('hike'); pad.classList.add('hiked'); const h = pad.querySelector('.hint'); if (h) h.textContent = 'Drag to aim, let go to throw'; try { navigator.vibrate && navigator.vibrate(12) } catch (_) { } }
+      PH.start = { x: e.clientX, y: e.clientY, ax: PH.aim ? PH.aim.x : 12, ay: PH.aim ? PH.aim.y : MID, first: PH.moved === 0 }; show() });
+    pad.addEventListener('pointermove', e => { if (!PH.start || !PH.aim) return; const r = pad.getBoundingClientRect(), dx = e.clientX - PH.start.x, dy = e.clientY - PH.start.y; if (Math.hypot(dx, dy) > 6) PH.moved++;
+      PH.aim.x = Math.max(XMIN + 2, Math.min(GZ + 9, PH.start.ax + dx / r.width * AXX)); PH.aim.y = Math.max(.5, Math.min(FH - .5, PH.start.ay + dy / r.height * AXY)); show(); queueAim() });
+    const up = () => { const st = PH.start; PH.start = null; if (!st || !PH.aim) return; const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || p.phase !== 'play' && p.phase !== 'aim') return;
+      if (st.first && PH.moved === 0) return; // the hike touch on its own doesn't throw
+      PH.thrown = p.kid; sendAim(); L.g('throw', { kid: p.kid, x: +PH.aim.x.toFixed(2), y: +PH.aim.y.toFixed(2) }); pad.classList.add('wait'); const h = pad.querySelector('.hint'); if (h) h.textContent = 'Watch the TV!' };
+    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+  }
+  L.game('tvqb', {
+    title: 'QB Toss', hideHost: true, noBubble: true, noLeadBan: true,
+    tv(el, S) {
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvqb' || !el.isConnected) return; if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      cancelAnimationFrame(el.__raf); run();
+    },
+    tvMsg(m) { if (m.t !== 'qbin' || !W || m.kid !== W.kid) return; W.aim = { x: m.x, y: m.y }; W.aimOn = true },
+    ph(el, S) {
+      const p = S.pub, me = L.seat;
+      if (p.over) return paint(el, `<div class="qbwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
+      if (!p.P.includes(me)) return paint(el, `<div class="qbwait"><b>Watch the TV</b><span>QB Toss is on</span></div>`);
+      if (p.phase === 'setup') {
+        if (me !== p.P[0]) return paint(el, `<div class="qbwait">${L.fig(me, 'happy')}<b>QB Toss</b><span>${nm(S, p.P[0])} starts the game. On your turn: touch to hike, drag to aim, let go to throw.</span></div>`);
+        return paint(el, `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Hike, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">THROWS EACH</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 13 / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`);
+      }
+      const mine = p.kicker === me, round = p.sd ? 'Sudden death' : `Throw ${p.round} of ${p.n}`;
+      if (mine && (p.phase === 'aim' || p.phase === 'play')) {
+        if (PH.kid !== p.kid) { PH.kid = p.kid; PH.hiked = p.phase === 'play'; PH.aim = PH.hiked ? { x: 12, y: MID } : null; PH.moved = 0; PH.start = null }
+        const head = `<div class="qbt">Your throw! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'Touch the field to hike' : PH.thrown === p.kid ? 'Watch the TV!' : 'Throw ahead of a receiver'}</div>`;
+        if (el.querySelector('.qbpad') && el.__kid === p.kid) { paint(el.querySelector('.qbhd2'), head); return }
+        el.__kid = p.kid;
+        paint(el, `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to hike'}</div><div class="dot"></div></div></div>`); el.querySelector('.qbhd2').__hk = head;
+        wirePad(el.querySelector('.qbpad')); return;
+      }
+      el.__kid = null;
+      const last = p.last && p.last.s === me && p.phase === 'after' ? p.last : null;
+      const title = last ? (last.pts >= 50 ? 'Touchdown! +50' : last.pts ? `Catch! +${last.pts}` : last.txt === 'SACKED!' ? 'Sacked!' : last.txt === 'PICKED OFF!' ? 'Picked off!' : last.txt === 'BROKEN UP!' ? 'Broken up!' : 'Incomplete') : p.kicker ? `${nm(S, p.kicker)} is throwing` : 'Watch the TV';
+      const ki = p.kickers.indexOf(p.kicker), mi = p.kickers.indexOf(me);
+      return paint(el, `<div class="qbwait">${L.fig(me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${mi === ki + 1 ? ' · you are next!' : ''}</span></div>`);
+    },
+    act(a, b) {
+      const d = b && b.dataset ? b.dataset : b || {};
+      if (a === 'qb-n') L.g('n', { n: +d.v });
+      if (a === 'qb-go') L.g('go');
+    },
+  });
+})();

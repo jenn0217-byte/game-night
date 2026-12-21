@@ -1,0 +1,188 @@
+/* pp-p1 Lavi Games pro polish (Dec 9). TV (html.tv, 1rem = 1/120 of the screen width) and phone controller (html.ph). */
+
+/* ---------- logo ---------- */
+.pplogo{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.brand .lh{width:4.2rem!important;height:4.2rem!important}
+.brand .lh .pplogo{width:100%;height:100%;filter:drop-shadow(0 .25rem .5rem rgba(27,32,51,.2))}
+#intro .ilogo{display:flex;flex-direction:column;align-items:center;gap:.6rem}
+#intro .ilogo .pplogo{width:16rem;height:16rem;animation:pppop .7s cubic-bezier(.3,1.6,.5,1) both}
+#intro .ilogo b{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:700;font-size:6rem;letter-spacing:-.02em}
+#intro .ilogo small{font-size:1.4rem;font-weight:800;letter-spacing:.06em;opacity:.7}
+@keyframes pppop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+
+/* ---------- icons that replaced emoji ---------- */
+.ppis{display:inline}
+.ppi{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.18em}
+img.ppi{object-fit:contain}
+.podium .blk i .ppi{width:3.6rem;height:2.6rem}
+
+/* ---------- getting the game back ---------- */
+.offline #stage:after,.offline .top:after{content:none!important;display:none!important}
+#ppnet{position:fixed;inset:0;z-index:9000;display:none;place-items:center;background:rgba(15,18,30,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#ppnet.on,#ppnet.out{display:grid}
+#ppnet.on{animation:ppfade .35s both}
+#ppnet.out{animation:ppfade .4s reverse both;pointer-events:none}
+@keyframes ppfade{from{opacity:0}to{opacity:1}}
+.ppnc{background:#fff;color:#1c2035;border-radius:2.6rem;padding:3rem 4rem 2.6rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8rem;max-width:58rem;box-shadow:0 2rem 5rem rgba(0,0,0,.3)}
+.ppnc .pplogo{width:9rem;height:9rem}
+.ppnc b{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:700;font-size:3.4rem;line-height:1.1}
+.ppnc span{font-size:1.8rem;font-weight:700;color:#5a607a;max-width:44rem}
+.ppnc.back .pplogo{animation:pppop .5s cubic-bezier(.3,1.6,.5,1)}
+.bob{animation:ppbob 1.6s ease-in-out infinite}
+@keyframes ppbob{50%{transform:translateY(-.6rem) rotate(-3deg)}}
+.ppdots{display:flex;gap:.7rem;margin-top:.6rem}
+.ppdots em{width:1.1rem;height:1.1rem;border-radius:50%;background:#FF4F9A;animation:ppdot 1.2s ease-in-out infinite}
+.ppdots em:nth-child(2){animation-delay:.15s}.ppdots em:nth-child(3){animation-delay:.3s}
+@keyframes ppdot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:none;opacity:1}}
+html.ph #ppnet .ppnc{border-radius:26px;padding:26px 24px 22px;margin:0 20px;max-width:340px;gap:8px}
+html.ph #ppnet .ppnc .pplogo{width:72px;height:72px}
+html.ph #ppnet .ppnc b{font-size:24px}
+html.ph #ppnet .ppnc span{font-size:15px}
+html.ph .ppdots em{width:9px;height:9px}
+
+/* ---------- join moment ---------- */
+.seat.ppjoin .fig{animation:ppjoin .9s cubic-bezier(.3,1.7,.45,1) both!important}
+@keyframes ppjoin{0%{transform:translateY(40%) scale(.5);opacity:0}60%{transform:translateY(-8%) scale(1.08);opacity:1}100%{transform:none}}
+.ppburst{position:fixed;width:0;height:0;z-index:60;pointer-events:none}
+.ppburst i{position:absolute;width:1.2rem;height:1.2rem;border-radius:.3rem;left:-.6rem;top:-.6rem;animation:ppb .85s cubic-bezier(.2,.8,.3,1) both}
+@keyframes ppb{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(200deg);opacity:0}}
+.ppjoinban{position:fixed;left:50%;bottom:5rem;z-index:80;display:flex;align-items:center;gap:1.4rem;background:#fff;color:#1c2035;border-radius:2.4rem;padding:.8rem 2.6rem .8rem .8rem;box-shadow:0 1.2rem 3rem rgba(27,32,51,.28);transform:translate(-50%,32rem);transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .4s}
+.ppjoinban.in{transform:translate(-50%,0)}
+.ppjoinban.out{transform:translate(-50%,32rem);opacity:0}
+.ppjf{width:8rem;height:9rem;overflow:hidden;border-radius:1.8rem;background:linear-gradient(180deg,#e3f1ff,#c9e4ff);display:grid;place-items:start center}
+.ppjf>*{width:100%;height:auto;margin-top:.2rem}.ppjf svg,.ppjf img{width:100%;height:auto}
+.ppjt{display:flex;flex-direction:column}
+.ppjt b{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:700;font-size:2.8rem;line-height:1.1}
+.ppjt span{font-size:1.5rem;font-weight:700;color:#5a607a}
+html.ph .ppjoinban{display:none}
+
+/* ---------- one transition: iris out from the logo ---------- */
+#ppwipe{position:fixed;inset:0;z-index:8500;pointer-events:none;display:none;background:radial-gradient(circle at 50% 45%,#2b3150,#151a2c);place-items:center}
+#ppwipe .pplogo{width:14rem;height:14rem}
+#ppwipe.cover{display:grid;clip-path:circle(150% at 50% 50%)}
+#ppwipe.cover.reveal{animation:ppiris .6s cubic-bezier(.6,0,.3,1) .12s both}
+#ppwipe.cover.reveal .pplogo{animation:pplogoout .6s ease-in .05s both}
+@keyframes ppiris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+@keyframes pplogoout{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ppwipe.cover.reveal{animation:ppfade .35s reverse both;clip-path:none}#ppwipe.cover.reveal .pplogo{animation:none}}
+
+/* ---------- pause ---------- */
+#pppause{position:fixed;inset:0;z-index:8000;display:grid;place-items:center;background:rgba(15,18,30,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:ppfade .25s both}
+.ppp{background:#fff;color:#1c2035;border-radius:3rem;padding:3rem 3.4rem;min-width:52rem;max-width:80rem;box-shadow:0 2rem 6rem rgba(0,0,0,.35)}
+.ppph{display:flex;align-items:center;gap:1.6rem;margin-bottom:2rem}
+.ppic{width:7rem;height:7rem;font-size:5rem;display:grid;place-items:center}
+.ppic img{width:100%;height:100%;object-fit:contain}
+.ppph small{display:block;font-weight:800;font-size:1.5rem;color:#FF4F9A;letter-spacing:.04em}
+.ppph b{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:700;font-size:4rem;line-height:1.05}
+.pplist{display:flex;flex-direction:column;gap:1rem}
+.ppbtn{font:inherit;font-weight:800;font-size:2.4rem;text-align:left;padding:1.3rem 2.2rem;border-radius:1.8rem;border:.3rem solid #e6e8f0;background:#f7f8fc;color:#1c2035;cursor:pointer;transition:transform .15s,background .15s}
+.ppbtn.on{background:#1c2035;color:#fff;border-color:#1c2035;transform:scale(1.03)}
+.ppbtn.quit{color:#c2185b}.ppbtn.quit.on{color:#fff;background:#c2185b;border-color:#c2185b}
+.pphint{margin:1.6rem 0 0;font-size:1.5rem;font-weight:700;color:#5a607a;text-align:center}
+.pphow h3{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-size:2.6rem;margin:0 0 1rem}
+.pphow ol{margin:0;padding-left:2.4rem;font-size:2rem;font-weight:700;line-height:1.4}
+.pphow li{margin:.5rem 0}
+.ppwait{font-size:1.8rem;font-weight:700;color:#5a607a}
+html.pppaused #stage{filter:saturate(.6)}
+html.ph #pppause{place-items:end center}
+html.ph .ppp{min-width:0;width:100%;max-width:none;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+html.ph .ppph{gap:12px;margin-bottom:14px}
+html.ph .ppic{width:52px;height:52px;font-size:38px}
+html.ph .ppph small{font-size:13px}
+html.ph .ppph b{font-size:26px}
+html.ph .pplist{gap:8px}
+html.ph .ppbtn{font-size:18px;padding:14px 18px;border-radius:16px;border-width:2px;min-height:52px}
+html.ph .pphow h3{font-size:22px}
+html.ph .pphow ol{font-size:16px;padding-left:22px}
+html.ph .ppwait{font-size:16px}
+.pppbtn .ppi{width:18px;height:18px}
+
+/* ---------- credits ---------- */
+.ppcred{display:flex;flex-direction:column;align-items:center;text-align:center}
+.ppcred .pplogo{width:9rem;height:9rem}
+.ppcred h2{font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:700;font-size:4rem;margin:.6rem 0 1.6rem}
+.ppcred section{margin:0 0 1.6rem}
+.ppcred h4{margin:0 0 .3rem;font-size:1.4rem;font-weight:800;color:#FF4F9A;letter-spacing:.04em}
+.ppcred p{margin:.1rem 0;font-size:1.9rem;font-weight:700}
+.ppcred .ppthanks{margin-top:1.4rem;font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-size:2.8rem}
+#pproll{position:fixed;right:3rem;bottom:3rem;width:56rem;height:46rem;z-index:70;border-radius:2.6rem;background:rgba(21,26,44,.88);color:#fff;overflow:hidden;box-shadow:0 1.4rem 3.6rem rgba(0,0,0,.35);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);animation:ppfade .6s both}
+.pprolli{position:absolute;left:0;right:0;top:100%;padding:0 3rem;animation:pproll 34s linear 1s forwards}
+#pproll.still .pprolli{animation:none;top:0}
+@keyframes pproll{to{transform:translateY(calc(-100% - 46rem))}}
+html.ph .ppcsheet>div{max-height:86vh;overflow:auto}
+html.ph .ppcred .pplogo{width:64px;height:64px}
+html.ph .ppcred h2{font-size:26px;margin:6px 0 12px}
+html.ph .ppcred h4{font-size:12px}
+html.ph .ppcred p{font-size:15px}
+html.ph .ppcred section{margin-bottom:12px}
+html.ph .ppcred .ppthanks{font-size:20px;margin:6px 0 14px}
+
+/* ---------- phone settings, larger text, quick rows ---------- */
+.ppset{margin-top:6px}
+.pprng{display:grid;grid-template-columns:72px minmax(0,1fr) 46px;align-items:center;gap:10px;margin:6px 0 10px;font-weight:800}
+.pprng em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:#5a607a;font-size:14px}
+.pprng input{width:100%;accent-color:#FF4F9A;height:30px}
+.ppcredbtn{margin-top:10px}
+.ppfav{margin-top:10px;width:100%}
+.ppfav.on{color:#c2185b}
+html.ph.ppbig{font-size:118%}
+html.ph.ppbig .top b,html.ph.ppbig .h{font-size:1.18em}
+html.ph.ppbig .hs,html.ph.ppbig .note,html.ph.ppbig .gt span,html.ph.ppbig .gt b{font-size:1.15em}
+html.ph.ppbig .btn{font-size:1.1em}
+.ppq{display:contents}
+
+/* ---------- TV home: a console menu, not a web page ---------- */
+html.tv[data-scr=menu] body{background:radial-gradient(120% 90% at 20% 0%,#eaf5ff 0%,#cfe6ff 45%,#b6d8ff 100%)}
+html.tv[data-scr=menu] #host,html.tv[data-scr=menu] #bubble{display:none!important}
+html.tv[data-scr=menu] .menu2 .hero{min-height:22rem;margin-right:30rem;border-radius:3rem}
+html.tv[data-scr=menu] #joinqr{top:8.2rem;right:3rem;border-radius:2.4rem;padding:1rem 1.6rem 1rem 1rem;box-shadow:0 .6rem 0 rgba(27,32,51,.12),0 1.2rem 3rem rgba(27,32,51,.18)}
+html.tv[data-scr=menu] #joinqr img{width:12rem;height:12rem}
+html.tv[data-scr=menu] .menu2 .mstrip{padding-right:0!important;padding-bottom:40vh!important;margin-top:1.2rem}
+html.tv[data-scr=menu] .menu2 .mrh{font-size:2.7rem;margin:1.2rem 0 0;padding-left:1rem;display:flex;align-items:baseline;gap:1rem}
+html.tv[data-scr=menu] .menu2 .mrow{gap:2.2rem;padding:1.6rem 6rem 3.2rem 1rem;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 9rem),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 9rem),transparent)}
+html.tv[data-scr=menu] .menu2 .mt2{width:19rem;height:19rem;border-radius:3rem;border:none!important;background:#fff!important;box-shadow:0 .6rem 0 rgba(27,32,51,.1),0 1rem 2.4rem rgba(27,32,51,.12)!important;gap:1.2rem;font-size:1.9rem;transition:transform .22s cubic-bezier(.3,1.5,.5,1),box-shadow .22s}
+html.tv[data-scr=menu] .menu2 .mt2 span{height:10.5rem;font-size:8rem}
+html.tv[data-scr=menu] .menu2 .mt2 img.gico{width:10.5rem;height:10.5rem}
+html.tv[data-scr=menu] .menu2 .mt2.on{transform:scale(1.12) translateY(-.4rem)!important;box-shadow:0 0 0 .55rem #fff,0 0 0 1rem var(--ta,#FF4F9A),0 1.8rem 3.4rem rgba(27,32,51,.28)!important;z-index:2}
+html.tv[data-scr=menu] .menu2 .mt2.on span{animation:ppwig 1.4s ease-in-out infinite}
+@keyframes ppwig{25%{transform:rotate(-5deg) scale(1.04)}75%{transform:rotate(5deg) scale(1.04)}}
+html.tv[data-scr=menu] .menu2 .plx-mt span,html.tv[data-scr=menu] .menu2 .plx-mt .plx-mic{height:10.5rem}
+.plx-mic img,.plx-pci img,.hic img.ppl{width:100%;height:100%;object-fit:contain}
+img.ppl{display:block}
+html.tv[data-scr=menu] .menu2 .mt2.duo{opacity:.5}
+@media (prefers-reduced-motion:reduce){html.tv[data-scr=menu] .menu2 .mt2.on span{animation:none}}
+
+/* ---------- shared in-game frame for the Christmas Party Night games ---------- */
+html.tv.ingame .pl{gap:1rem}
+html.tv.ingame .pchip{background:rgba(255,255,255,.92);color:#1c2035;border:none;border-radius:2rem;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.18);font-family:var(--gn-fun,'Fredoka'),system-ui,sans-serif;font-weight:600}
+html.tv.ingame .pchip .sc{font-variant-numeric:tabular-nums}
+
+/* 13. shared in-game frame (pp-p1) */
+.tvtop .ppgname{position:relative;flex:none;margin-right:auto;display:flex;align-items:center;gap:.7rem;padding:.35rem 1.5rem .35rem .5rem;border-radius:999px;background:rgba(255,255,255,.94);color:#1c2035;box-shadow:0 .3rem 1rem rgba(0,0,0,.18);font-family:"LSB Body",Fredoka,system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:5}
+.tvtop .ppgname b{font-size:1.45rem;font-weight:700}.tvtop .ppgname small{font-size:1rem;font-weight:700;color:#6a6f85;padding-left:.7rem;border-left:2px solid #e3e5ee}
+.tvtop .ppgname img,.tvtop .ppgname .gico{width:2.3rem;height:2.3rem;object-fit:contain}.tvtop .ppgname .ppge{font-size:1.7rem;line-height:1}
+html.ppxmas .tvtop .ppgname{background:linear-gradient(#fff,#fff) padding-box,repeating-linear-gradient(135deg,#D83A4A 0 .7rem,#fff .7rem 1.4rem,#2E9E5B 1.4rem 2.1rem,#fff 2.1rem 2.8rem) border-box;border:.22rem solid transparent}
+html.ppxmas .tvtop .ppgname b{color:#B4233A}
+/* Jen Dec 9: no Santa Lavi on game screens (pp-p1) */
+html.ingame #host,html.ingame #bubble.lvb{display:none!important}
+.intro2 .ilv{display:none!important}html.tv .intro2{grid-template-columns:84rem;justify-content:center;background:radial-gradient(80rem 50rem at 50% 55%,color-mix(in srgb,var(--ha) 45%,transparent),transparent 70%),#0c0c10}html.tv .intro2 .itx{grid-column:1}
+/* 15. practice swing + computer player level (pp-p1) */
+.pplv{gap:8px}.pplv .btn{flex:1}.pplvh{font-size:13px;color:#5a607a;margin:2px 0 10px;line-height:1.35}
+.pppchip{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));white-space:nowrap;transform:translateX(-50%);z-index:900;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 20px 10px 14px;border:0;border-radius:999px;background:#fff;color:#2a2f45;box-shadow:0 6px 0 #d9dbe6,0 10px 26px rgba(20,24,40,.22);font:inherit;text-align:left;animation:pppin .5s cubic-bezier(.2,1.4,.4,1) both}
+.pppchip .ppi{grid-row:1/3;width:30px;height:30px;color:#FF4F9A}.pppchip span{font-weight:900;font-size:17px}.pppchip small{font-size:12px;color:#6a7090;font-weight:700}
+.pppchip:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #d9dbe6}
+@keyframes pppin{from{transform:translate(-50%,-40%) scale(.8);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.ppprac>div{display:flex;flex-direction:column;gap:14px}
+.pprhd b{display:block;font-size:24px;font-weight:900}.pprhd span{color:#6a7090;font-weight:700;font-size:14px}
+.pprres{border-radius:18px;padding:14px 16px;background:#f2f3f8;min-height:86px;transition:background .25s}.pprres b{display:block;font-size:22px;font-weight:900;margin-bottom:4px}.pprres span{font-size:15px;line-height:1.35;color:#454b66;font-weight:700}
+.pprres.good{background:#e3f8ea}.pprres.good b{color:#18a14f}.pprres.meh{background:#fff3df}.pprres.meh b{color:#c27400}
+.pprres.good{animation:pprpop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes pprpop{0%{transform:scale(.94)}100%{transform:scale(1)}}
+.pprmeter{position:relative;height:18px;border-radius:9px;background:linear-gradient(90deg,#dfe2ee,#c9cde0);margin:4px 4px 16px}
+.pprband{position:absolute;top:0;bottom:0;border-radius:9px;background:#5fd38a}
+.pprdot{position:absolute;top:50%;left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;border:4px solid #8a90aa;box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:0;transition:left .45s cubic-bezier(.2,1.2,.4,1),border-color .2s}.pprdot.on{opacity:1}.pprdot.good{border-color:#18a14f}
+.pprmeter em{position:absolute;top:22px;font-style:normal;font-size:12px;font-weight:800;color:#8a90aa}.pprmeter .l{left:0}.pprmeter .r{right:0}
+.pprpad{position:relative;height:170px;border-radius:26px;background:linear-gradient(#5fd38a,#2fb466);color:#06361b;display:flex;align-items:center;gap:10px;padding:0 14px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 7px 0 #1d8a4b}
+.pprpad b{display:block;font-size:30px;font-weight:900;letter-spacing:1px}.pprpad span{display:block;font-size:14px;font-weight:800;opacity:.85}
+.pprpad.dn{background:linear-gradient(#8ae6a9,#4cc97f);box-shadow:0 3px 0 #1d8a4b;transform:translateY(4px)}.pprpad.off{opacity:.5}
+.pprgrip{flex:none;width:84px;height:84px;display:block}.pprgrip svg{width:100%;height:100%}.pprpad.dn .pprgrip{animation:pprsw .9s ease-in-out infinite;transform-origin:70% 20%}@keyframes pprsw{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(30deg)}}
+html.tv .pppchip,html.tv .ppprac{display:none!important}

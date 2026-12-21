@@ -1,0 +1,77 @@
+/* uni2-p1 Lavi Games one look v2 (Dec 17). Jen's brand picks: Blush grounds, Lavi Ink main buttons, Fredoka letters,
+   the all-pink logo with the real 3D Lavi. Loaded LAST on the TV screen and the TV phone controls. Game scenes keep their
+   own art; this evens out the shared screens (header, lobby, menu, results, phone controls, loading card). */
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2?v=1) format('woff2')}
+:root{--uni-ink:#2A2D3A;--uni-ink2:#4A4E60;--uni-pink:#F2559A;--uni-rose:#B04A7A;--uni-gold:#E8A317;--uni-mist:#EEF0F5;
+  --uni-blush:radial-gradient(ellipse 120% 90% at 50% 25%,#FFF6FA 0%,#FFE9F2 45%,#FFDCEA 100%);
+  --uni-font:'Fredoka',ui-rounded,system-ui,sans-serif;--font:var(--uni-font);--gn-fun:var(--uni-font)}
+html{font-synthesis-weight:none}
+body{font-family:var(--uni-font)}
+/* ---------- TV ---------- */
+/* header: the pink logo in place of the old head + text */
+html.tv .brand{font-size:0!important;gap:0!important}
+html.tv .brand .lh{display:none!important}
+html.tv .brand::before{content:"";display:block;width:22rem;height:5.6rem;background:url(art/logo-pink.webp?v=1) left center/contain no-repeat}
+/* lobby (QR + seats) and menu: Blush instead of midnight and sky */
+html.tv[data-scr=lobby] body,html.tv[data-scr=menu] body,html.tv[data-scr=break] body,html.tv[data-scr=recap] body{background:var(--uni-blush)!important;color:var(--uni-ink)!important}
+html.tv[data-scr=lobby] .tvtop,html.tv[data-scr=menu] .tvtop,html.tv[data-scr=break] .tvtop,html.tv[data-scr=recap] .tvtop{color:var(--uni-ink)!important}
+html.tv[data-scr=lobby] .pchip,html.tv[data-scr=break] .pchip,html.tv[data-scr=recap] .pchip,html.tv[data-scr=menu] .pchip{background:#fff!important;border-color:transparent!important;color:var(--uni-ink)!important;box-shadow:0 .3rem 0 rgba(42,45,58,.08)}
+html.tv[data-scr=lobby] .h1,html.tv[data-scr=lobby] .h2,html.tv[data-scr=lobby] h1,html.tv[data-scr=lobby] h2{color:var(--uni-ink)!important}
+html.tv[data-scr=lobby] .sub,html.tv[data-scr=lobby] p{color:var(--uni-rose)}
+html.tv[data-scr=lobby] .pill.y{background:var(--uni-ink)!important;color:#fff!important}
+html.tv[data-scr=lobby] .seat{border-color:rgba(176,74,122,.35)!important;color:var(--uni-ink)}
+html.tv[data-scr=lobby] .seat.on{background:#fff!important}
+html.tv[data-scr=lobby] .seat .st{color:var(--uni-rose);opacity:1}
+html.tv[data-scr=lobby] .qrcard{box-shadow:0 .6rem 0 rgba(42,45,58,.08),0 1.6rem 3rem rgba(176,74,122,.14)!important}
+/* menu: the hero card is white with ink letters (no midnight) */
+html.tv{--gn-card:#fff!important;--gn-card-ink:var(--uni-ink)!important;--gn-card-sub:var(--uni-rose)!important;--gn-acc:var(--uni-ink)!important}
+html.tv[data-scr=menu] .menu2 .hero{background:#fff!important;color:var(--uni-ink)!important;box-shadow:0 .6rem 0 rgba(42,45,58,.06),0 1.6rem 3rem rgba(176,74,122,.16)!important}
+html.tv[data-scr=menu] .menu2 .hero .h1{color:var(--uni-ink)!important}
+html.tv[data-scr=menu] .menu2 .hart{background:#FFE6F0!important}
+html.tv[data-scr=menu] .menu2 .hrec{color:var(--uni-ink)}
+html.tv[data-scr=menu] .menu2 .mrh,html.tv[data-scr=menu] .mcat{color:var(--uni-ink)!important}
+html.tv[data-scr=menu] .mt2,html.tv[data-scr=menu] .mt,html.tv[data-scr=menu] #joinqr{box-shadow:0 .4rem 0 rgba(42,45,58,.06),0 1.2rem 2.4rem rgba(176,74,122,.12)!important}
+html.tv[data-scr=menu] .mt2.on{outline-color:var(--uni-ink)!important}
+/* titles in the brand letters */
+html.tv .h1,html.tv .h2,html.tv .podt,html.tv .over h1{font-family:var(--uni-font)!important;font-weight:700!important;letter-spacing:-.01em!important}
+/* results: Blush card over the game instead of the dark veil; gold only for 1st */
+html.tv .over.pod.pod1,html.tv .over.pod{background:linear-gradient(rgba(255,246,250,.95),rgba(255,226,238,.93))!important}
+html.tv .over.pod .podt{color:var(--uni-ink)!important;text-shadow:none!important}
+html.tv .over.pod .podgame{color:var(--uni-rose)!important;opacity:1!important}
+html.tv .over.pod .podsum,html.tv .over.pod .nextup,html.tv .over.pod .hl{color:var(--uni-ink)!important;text-shadow:none!important}
+html.tv .over.pod .nextup{opacity:.75!important}
+html.tv .over.pod .nextup .podrem b{color:var(--uni-pink)!important}
+html.tv .over.pod .step.s1 .blk{background:linear-gradient(#F4B73A,var(--uni-gold))!important;color:#fff!important}
+html.tv .over.pod .step.s2 .blk{background:#fff!important;color:var(--uni-ink)!important}
+html.tv .over.pod .step.s3 .blk{background:#FCE8D6!important;color:var(--uni-ink)!important}
+html.tv .over.pod .hl{background:#fff!important;border-color:transparent!important}
+html.tv .over:not(.pod){background:rgba(255,236,244,.9)!important}
+/* the one loading card (when the loading scene isn't up): Blush, Lavi, ink words, pink dots */
+.advload,.arload,.bwload,.bxload,.chload,.cqload,.dtload,.gfload,.hdload,.lcload,.sbload,.snload,.tnload,.tvkload{
+  position:absolute!important;inset:0!important;left:0!important;top:0!important;transform:none!important;z-index:6;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;text-align:center;
+  background:var(--uni-blush)!important;font:700 4.2rem/1.1 var(--uni-font)!important;color:var(--uni-ink)!important;text-shadow:none!important}
+.advload::before,.arload::before,.bwload::before,.bxload::before,.chload::before,.cqload::before,.dtload::before,.gfload::before,.hdload::before,.lcload::before,.sbload::before,.snload::before,.tnload::before,.tvkload::before{
+  content:"";width:17rem;height:21rem;background:url(art/lavi-wave.webp?v=3) center/contain no-repeat;animation:uniBob 2.4s ease-in-out infinite}
+.advload::after,.arload::after,.bwload::after,.bxload::after,.chload::after,.cqload::after,.dtload::after,.gfload::after,.hdload::after,.lcload::after,.sbload::after,.snload::after,.tnload::after,.tvkload::after{
+  content:"";width:7rem;height:1.6rem;background:radial-gradient(circle,var(--uni-pink) .55rem,transparent .65rem) 0 0/2.33rem 1.6rem repeat-x;animation:uniDots 1.8s ease-in-out infinite}
+.cqload small{font:600 2rem var(--uni-font)!important;color:var(--uni-rose)!important}
+@keyframes uniBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8rem)}}
+@keyframes uniDots{0%,100%{opacity:.45}50%{opacity:1}}
+/* ---------- TV phone controls ---------- */
+html.ph:not(.phdark),html.ph:not(.phdark) body{background:var(--uni-blush) fixed!important;color:var(--uni-ink)!important}
+html.ph:not(.phdark) body{background-attachment:fixed!important}
+html.ph h1,html.ph h2,html.ph h3{font-family:var(--uni-font);font-weight:700}
+/* one button shape: pill, soft press */
+html.ph #app .btn{border-radius:999px;font-family:var(--uni-font);font-weight:700;box-shadow:0 3px 0 rgba(42,45,58,.14);transition:transform .08s,box-shadow .08s}
+html.ph #app .btn:active{transform:translateY(2px) scale(.985);box-shadow:0 1px 0 rgba(42,45,58,.14)}
+html.ph #app .btn:not(.ghost):not(.green):not(.yellow):not(.blue):not(.pink):not([data-a=mk-edit]){background:var(--uni-ink)}
+html.ph:not(.phdark) #app .btn.ghost{background:#fff;color:var(--uni-ink);box-shadow:0 2px 0 rgba(42,45,58,.08)}
+/* the main button: Lavi Ink, white letters, on every game (was blue, pink, red, yellow by game) */
+#app .uni-go,html.ph #app .btn[data-a=play],html.ph #app .btn[data-a=mk-join]{background:var(--uni-ink)!important;color:#fff!important;border:0!important;border-radius:999px!important;
+  box-shadow:0 3px 0 rgba(42,45,58,.22)!important;font-family:var(--uni-font)!important;font-weight:700!important;text-shadow:none!important}
+#app .uni-go{font-size:20px!important;min-height:56px!important}
+/* chosen options: ink (was pure black) */
+html.ph:not(.phdark) .seg .on,html.ph:not(.phdark) .tabs .on,html.ph:not(.phdark) [aria-pressed=true]{background:var(--uni-ink)!important;color:#fff!important}
+/* the winning photo's save button: ink, not yellow */
+html.ph .rplph button{background:var(--uni-ink)!important;color:#fff!important;border-radius:999px!important;font-family:var(--uni-font)!important;font-weight:700!important}

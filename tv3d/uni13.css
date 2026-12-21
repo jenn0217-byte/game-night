@@ -1,0 +1,29 @@
+/* uni13-p1 TV: bigger winner + falling stars and confetti; how-to picture marks; menu info box smaller */
+html.tv .over.pod.pod1 .step.s1 .pf{width:24rem!important;height:30.5rem!important}
+html.tv .over.pod .u12stage{width:52rem;height:50rem;margin-left:-26rem}
+.u13fall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.u13fall i{position:absolute;top:-6rem;display:block;animation:u13drop var(--d,5s) linear var(--w,0s) 3 both;will-change:transform}
+.u13fall i.c{width:1.1rem;height:1.8rem;border-radius:.3rem;background:var(--c)}
+.u13fall i.s{width:2.6rem;height:2.6rem}
+.u13fall i.s svg{width:100%;height:100%;display:block}
+.u13fall i.s path{fill:var(--c);stroke:#fff;stroke-width:2;stroke-linejoin:round}
+@keyframes u13drop{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}8%{opacity:1}90%{opacity:1}100%{transform:translate3d(var(--x,0),118vh,0) rotate(var(--r,540deg));opacity:0}}
+@media (prefers-reduced-motion:reduce){.u13fall{display:none}}
+html.tv .intro2 .u12p{position:relative}
+html.tv .intro2 .u12p .u12n{left:-1rem;top:auto;bottom:-.4rem;width:5.4rem;height:5.4rem;font-size:3rem;line-height:5.4rem;border:.4rem solid #fff;z-index:2}
+html.tv .intro2 .u12p>svg:not(.u12tro){filter:drop-shadow(0 .6rem .8rem rgba(176,74,122,.12))}
+/* uni13-p1 menu: a smaller info box so the game tiles sit higher and bigger */
+html.tv[data-scr=menu] .menu2 .hero{min-height:0!important;padding:1.6rem 3rem!important;gap:2.6rem!important}
+html.tv[data-scr=menu] .menu2 .hero .hart{width:13rem!important;height:13rem!important;min-height:0!important;flex:none}
+html.tv[data-scr=menu] .menu2 .hero .hart img.gico,html.tv[data-scr=menu] .menu2 .hero .hart .hic{max-width:11rem;max-height:11rem}
+html.tv[data-scr=menu] .menu2 .hero .h1{margin:.2rem 0 .4rem!important}
+html.tv[data-scr=menu] .menu2 .hero .hbl{font-size:1.9rem!important;line-height:1.3!important;margin:0 0 .5rem!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.tv[data-scr=menu] .menu2 .hero .hrec{margin:.2rem 0!important}
+html.tv[data-scr=menu] .menu2 .mt2{width:29rem!important;height:22rem!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2 span,html.tv[data-scr=menu] .menu2 .mrow .mt2 img.gico{height:16rem!important;font-size:12rem!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2 img.gico{width:16rem!important}
+html.tv[data-scr=menu] .menu2 .hero .htx>.pill{display:none!important}
+html.tv[data-scr=menu] .menu2 .hero .htx{padding:0!important}
+html.tv[data-scr=menu] .menu2 .mt2{width:28rem!important;height:21rem!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2 span,html.tv[data-scr=menu] .menu2 .mrow .mt2 img.gico{height:15rem!important;font-size:11.5rem!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2 img.gico{width:15rem!important}

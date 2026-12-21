@@ -1,0 +1,272 @@
+/* box-tv-p1 Boxing on the TV, Wii Sports style (three.js). TV: split screen, each half seen from behind that player's own
+   gloves looking at the other boxer (your own body is left out of your half, like the Wii). Every punch winds up, then lands;
+   the TV shows the tell so the other person can guard or dodge. Phones: two big glove pads, dodge arrows, a MASH button when
+   you're down. The server runs the fight; this file only shows it. */
+(function () {
+  const { esc } = L, K = window.SWK, TM = window.TMK; if (!K || !TM) return;
+  const { paint, clamp, colOf } = K;
+  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const GAP = 1.05; // each boxer stands this far from the middle of the ring
+  let W = null;
+
+  if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = `
+.bxtv{position:absolute;inset:0;background:#120a14;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}
+.bxtv canvas.bxcv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bxhud{position:absolute;inset:0;pointer-events:none}
+.bxload{position:absolute;inset:0;display:grid;place-items:center;font:400 48px "SW Display",ui-rounded,sans-serif}
+.bxmid{position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(#FFD447,#c79a00);box-shadow:0 0 18px rgba(0,0,0,.6)}
+.bxbar{position:absolute;top:22px;width:calc(50% - 150px);display:flex;align-items:center;gap:12px}.bxbar.a{left:24px}.bxbar.b{right:24px;flex-direction:row-reverse}
+.bxbar .av{width:72px;height:72px;flex:none;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 5px var(--pc,#fff);background:#fff}.bxbar .av>*{width:100%!important;height:100%!important}
+.bxbar .in{flex:1;display:flex;flex-direction:column;gap:6px}.bxbar.b .in{align-items:flex-end}
+.bxbar .nm{font:400 34px "SW Display",ui-rounded,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.5);display:flex;gap:10px;align-items:center}
+.bxbar .nm i{font-style:normal;font-size:24px;color:#FFD447;letter-spacing:2px}
+.bxhp{width:100%;height:26px;border-radius:999px;background:rgba(255,255,255,.15);border:3px solid #FFD447;overflow:hidden;position:relative}
+.bxhp u{position:absolute;top:0;bottom:0;left:0;background:rgba(255,255,255,.18)}.bxhp b{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(#7CF07C,#2bb673);transition:width .25s}.bxbar.b .bxhp b,.bxbar.b .bxhp u{left:auto;right:0}
+.bxhp b.low{background:linear-gradient(#ff8a8a,#e5322b)}.bxhp b.mid{background:linear-gradient(#ffe27a,#f5b800)}
+.bxclock{position:absolute;left:50%;top:18px;transform:translateX(-50%);min-width:220px;text-align:center;padding:8px 20px;border-radius:22px;background:linear-gradient(#2b2a4a,#171722);border:4px solid #FFD447;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.bxclock small{display:block;font:400 18px "SW Display",ui-rounded,sans-serif;letter-spacing:.16em;color:#FFD447}.bxclock b{font:400 50px "SW Display",ui-rounded,sans-serif;font-variant-numeric:tabular-nums}
+.bxfx{position:absolute;top:44%;transform:translate(-50%,-50%);font:400 90px "SW Display",ui-rounded,sans-serif;white-space:nowrap;-webkit-text-stroke:7px #171722;paint-order:stroke fill;animation:bxpop .45s cubic-bezier(.2,1.6,.4,1) both}
+.bxfx.a{left:25%}.bxfx.b{left:75%}.bxfx.counter{color:#FFD447;font-size:120px}.bxfx.dodge{color:#7fd8ff}.bxfx.block{color:#ddd;font-size:70px}.bxfx.break{color:#ff8a3d}
+.bxcount{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;animation:bxpop .3s both}.bxcount.a{left:25%}.bxcount.b{left:75%}
+.bxcount b{display:block;font:400 260px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:12px #171722;paint-order:stroke fill;line-height:1}
+.bxcount span{font:400 44px "SW Display",ui-rounded,sans-serif;color:#FFD447;-webkit-text-stroke:5px #171722;paint-order:stroke fill}
+.bxbig{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:bxpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.bxbig b{display:block;font:400 190px "SW Display",ui-rounded,sans-serif;color:#FFD447;-webkit-text-stroke:11px #171722;paint-order:stroke fill;text-shadow:0 12px 0 rgba(0,0,0,.4);line-height:1}
+.bxbig span{font:400 56px "SW Display",ui-rounded,sans-serif;-webkit-text-stroke:6px #171722;paint-order:stroke fill}
+.bxcard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 56px;border-radius:40px;background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;box-shadow:0 18px 60px rgba(0,0,0,.6);animation:bxup .45s both}
+.bxcard h1{margin:0;font:400 90px "SW Display",ui-rounded,sans-serif;color:#FFD447;text-shadow:0 6px 0 rgba(0,0,0,.45)}.bxcard h2{margin:0;font:400 44px "SW Display",ui-rounded,sans-serif;color:#FFD447}
+.bxcard p{margin:0;font-size:28px;font-weight:600;text-align:center;max-width:1000px}.bxcard .pill{padding:8px 24px;border-radius:999px;background:#FFD447;color:#171722;font-weight:700;font-size:26px}
+.bxvs{display:flex;align-items:center;gap:34px}.bxvs div{display:flex;flex-direction:column;align-items:center;font:400 42px "SW Display",ui-rounded,sans-serif}.bxvs .fig{width:170px;height:230px}.bxvs em{font:400 84px "SW Display",ui-rounded,sans-serif;color:#FFD447;font-style:normal}
+.bxppl{display:flex;gap:16px}.bxppl .fig{width:110px;height:150px}.bxppl div{text-align:center;font-weight:700;font-size:22px}
+.bxbr{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1300px}.bxbr span{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:18px;background:rgba(255,255,255,.1);font-size:22px;font-weight:700}
+.bxbr span.now{background:#FFD447;color:#171722}.bxbr span.done{opacity:.6}.bxbr .av{width:40px;height:40px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--pc,#fff);background:#fff}.bxbr .av>*{width:100%!important;height:100%!important}
+.bxtip{position:absolute;bottom:30px;transform:translateX(-50%);padding:10px 26px;border-radius:999px;background:#fff;color:#171722;border:4px solid #FFD447;font-size:26px;font-weight:700;white-space:nowrap;box-shadow:0 8px 0 #c79a00}.bxtip.a{left:25%}.bxtip.b{left:75%}
+@keyframes bxpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes bxup{from{transform:translate(-50%,-40%);opacity:0}}
+/* phone */
+.bxc{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none}
+.bxhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.bxhd b{font-size:20px;font-weight:900}.bxhd .mhp{flex:1;height:14px;border-radius:999px;background:#e9e2ea;overflow:hidden}.bxhd .mhp i{display:block;height:100%;background:#2bb673;transition:width .2s}
+.bxdg{display:flex;gap:8px}.bxdg button{flex:1;height:54px;border-radius:16px;border:0;font-size:18px;font-weight:900;background:#e9eef7;color:#1b2a4a;box-shadow:0 4px 0 #b9c4d8}.bxdg button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c4d8}
+.bxpads{flex:1;display:flex;gap:10px;min-height:260px}
+.bxpad{flex:1;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;touch-action:none;box-shadow:0 7px 0 rgba(0,0,0,.35);background:linear-gradient(var(--pc,#e5322b),color-mix(in srgb,var(--pc,#e5322b) 60%,#000))}
+.bxpad b{font-size:30px}.bxpad span{font-size:13px;opacity:.9;text-align:center;padding:0 8px}.bxpad.dn{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35);filter:brightness(1.15)}
+.bxc.guard .bxpad{background:linear-gradient(#5b6a96,#2c355a)}
+.bxmash{flex:1;border-radius:30px;display:grid;place-items:center;background:linear-gradient(#FFD447,#f5b800);color:#171722;font-size:48px;font-weight:900;box-shadow:0 7px 0 #a87d00;touch-action:none}.bxmash.dn{transform:translateY(4px)}
+.bxinfo{font-size:16px;font-weight:800;text-align:center;min-height:22px}
+.bxopt{display:flex;gap:8px;justify-content:center;margin:8px 0}.bxopt button{flex:1;max-width:110px;padding:12px 0;border-radius:14px;border:0;font-size:17px;font-weight:900;background:#e9eef7;color:#1b2a4a}.bxopt button.on{background:#FFD447;color:#171722;box-shadow:0 0 0 3px #171722}
+.bxlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.bxlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.bxlist div b{margin-left:auto}.bxlist .av{width:30px;height:30px}
+`; document.head.appendChild(st) }
+
+  /* ---------- the ring ---------- */
+  function build(el, T) {
+    const cv = el.querySelector('canvas.bxcv'), C = K.canvasTex;
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.setScissorTest(true);
+    const scene = new T.Scene(); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
+    scene.add(new T.HemisphereLight('#ffe9f6', '#2a1238', 1.1)); const spot = new T.SpotLight('#fff3dc', 60, 20, .7, .5); spot.position.set(0, 9, 0); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
+    const key = new T.DirectionalLight('#ffffff', .9); key.position.set(3, 6, 4); scene.add(key);
+    const floor = new T.Mesh(new T.BoxGeometry(6.4, .5, 6.4), new T.MeshLambertMaterial({ map: C(T, 512, 512, (x, w, h) => { x.fillStyle = '#2f5fb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a6fd0'; x.fillRect(24, 24, w - 48, h - 48); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, 110, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.3)'; x.font = '900 64px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; /* rvfix-p1 star, reads the same from both corners */ x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 34 : 80, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + r * Math.cos(an), h / 2 + r * Math.sin(an)) } x.closePath(); x.fill() }) }));
+    floor.position.y = -.25; scene.add(floor);
+    const apron = new T.Mesh(new T.BoxGeometry(7.2, .9, 7.2), new T.MeshLambertMaterial({ color: '#1b1a2c' })); apron.position.y = -.7; scene.add(apron);
+    const postM = [new T.MeshLambertMaterial({ color: '#e5322b' }), new T.MeshLambertMaterial({ color: '#3d7bff' }), new T.MeshLambertMaterial({ color: '#e9eef7' })], ropeM = new T.MeshLambertMaterial({ color: '#ffffff' });
+    const cs = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
+    cs.forEach((c, i) => { const p = new T.Mesh(new T.CylinderGeometry(.08, .08, 1.6, 10), postM[i === 0 ? 0 : i === 2 ? 1 : 2]); p.position.set(c[0], .8, c[1]); scene.add(p) });
+    for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; for (const y of [.5, .9, 1.3]) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), r = new T.Mesh(new T.CylinderGeometry(.025, .025, len, 6), ropeM); r.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); r.rotation.set(Math.PI / 2, 0, 0); r.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); r.rotation.order = 'YXZ'; r.rotation.set(Math.PI / 2, Math.atan2(b[0] - a[0], b[1] - a[1]), 0); scene.add(r) } }
+    const crowd = C(T, 1024, 256, (x, w, h) => { /* bxcrowd15-p1 rows of little fans: shirts, heads, hair, a few waving arms */ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a2350'); g.addColorStop(1, '#1d1230'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      const sh = ['#ff5fa2', '#3dc6f0', '#ffd84a', '#7bd34d', '#ffffff', '#ff8a3d', '#a46cff', '#F2559A', '#5fd0c0'], sk = ['#F6D2B8', '#E8B48F', '#C98A62', '#8D5A3B', '#5E3B26'], hr = ['#2b1a12', '#5a3418', '#a0642a', '#e2c07a', '#1a1a1a', '#7a2a1a'];
+      for (let r = 0; r < 6; r++) { const y = 20 + r * 40, sc = .8 + r * .06; for (let i = 0; i < 34; i++) { const X = i * 30.5 + (r % 2) * 15 + (Math.random() - .5) * 6, c = sh[(Math.random() * sh.length) | 0];
+        x.globalAlpha = .55 + r * .07; x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(X - 10 * sc, y + 10 * sc, 20 * sc, 18 * sc, 6 * sc) : x.rect(X - 10 * sc, y + 10 * sc, 20 * sc, 18 * sc); x.fill();
+        if (Math.random() < .18) { x.strokeStyle = c; x.lineWidth = 4 * sc; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + 8 * sc, y + 13 * sc); x.lineTo(X + 14 * sc, y - 2 * sc); x.stroke() }
+        x.fillStyle = sk[(Math.random() * sk.length) | 0]; x.beginPath(); x.arc(X, y + 4 * sc, 7.5 * sc, 0, 7); x.fill(); x.fillStyle = hr[(Math.random() * hr.length) | 0]; x.beginPath(); x.arc(X, y + 2 * sc, 7.8 * sc, Math.PI * 1.05, Math.PI * 1.95); x.fill() } } x.globalAlpha = 1 }, true);
+    crowd.repeat.set(3, 2); const ring = new T.Mesh(new T.CylinderGeometry(14, 16, 9, 40, 1, true), new T.MeshBasicMaterial({ map: crowd, side: T.BackSide })); ring.position.y = 2.5; scene.add(ring);
+    // flashes on the crowd
+    const glove = col => { const m = new T.Mesh(new T.SphereGeometry(.15, 18, 14), new T.MeshStandardMaterial({ color: col, roughness: .35, metalness: .05, emissive: '#000000' })); m.scale.set(1, .9, 1.2); const cuff = new T.Mesh(new T.CylinderGeometry(.08, .08, .1, 12), new T.MeshLambertMaterial({ color: '#2b2a4a' })); cuff.rotation.x = Math.PI / 2; cuff.position.z = .14; m.add(cuff); scene.add(m); return m };
+    const star = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.translate(64, 64); x.fillStyle = '#FFD447'; x.beginPath(); for (let i = 0; i < 20; i++) { const r = i % 2 ? 26 : 60, a = i * Math.PI / 10; x.lineTo(Math.cos(a) * r, Math.sin(a) * r) } x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false })); s.visible = false; s.renderOrder = 5; scene.add(s); return s };
+    W = { T, R, scene, el, cv, cams: [new T.PerspectiveCamera(58, 8 / 9, .05, 60), new T.PerspectiveCamera(58, 8 / 9, .05, 60)], gl: {}, glove, stars: [star(), star()], fx: [], seen: new Set(), react: {}, fall: {}, fid: null };
+    W.F = K.figs(W);
+    W.raf = requestAnimationFrame(loop); return W;
+  }
+  const dz = i => i === 0 ? 1 : -1; // fighter a stands at +z facing -z; b at -z facing +z
+  /* where a glove is: fighter i, hand 'L'|'R', given the fighter's current moves */
+  function box3(f, s, i, t, now, down, rc, ph) { // gn3dg-p2: pick the clip for one boxer from the fight log
+    const B = W.b3 || (W.b3 = {}), b = B[s] || (B[s] = {}), go = (k, n, o) => { if (b.k === k) return; b.k = k; GN3DG.act(W, s, n, Object.assign({ then: 'guard' }, o || {})) };
+    if (ph === 'result' && f.res) return go('res' + f.id, f.res.w === s ? 'celebrate' : 'sulk', { then: 'stay' });
+    if (down) return go('down' + (f.down.k || f.down.t0), 'down', { then: 'stay' }); /* fix6-bx9 */
+    const a = f.acts.filter(x => x.s === s && ['jab', 'hook', 'upper'].includes(x.type)).pop(); const sa = b.sa || (b.sa = {}); if (a && !sa[a.k]) sa[a.k] = now; /* the TV often hears of a punch only as it lands, so time it from when the TV first sees it */ if (a && (t < a.land + 300 && t > a.t0 - 60 || now - sa[a.k] < 450)) return go('p' + a.k, a.type + '_' + (a.h === 'L' ? 'L' : 'R')); /* fix6-bx5b punch first */
+    const pr = W.__g3 && W.__g3[s]; if (rc && !(b.k && b.k[0] === 'p' && pr && pr.act)) return go('hit' + rc.t, 'hit'); /* a punch already flying finishes */
+    const dg = f.dodge[s]; if (dg && dg.until > t) return go('dg' + dg.until, dg.d === 'R' ? 'dodge_R' : 'dodge_L');
+    /* fix6-bx5 */     if (!b.k || b.k === 'res' || b.k.startsWith('down') || b.k.startsWith('hit') && !rc || b.k.startsWith('dg') && !(dg && dg.until > t)) { b.k = 'g'; GN3DG.act(W, s, 'guard', { then: 'guard' }) }
+  }
+  function glovePos(f, i, h, t, guard, dodgeX) {
+    const z = dz(i), side = (h === 'R' ? 1 : -1) * (i === 0 ? 1 : -1), base = [dodgeX, 0, z * GAP];
+    let lat = side * .2, up = guard ? 1.5 : 1.25, fwd = guard ? .28 : .36;
+    // the newest punch by this hand still moving
+    const a = f.acts.filter(x => x.s === (i === 0 ? f.a : f.b) && x.h === h && ['jab', 'hook', 'upper'].includes(x.type)).pop();
+    if (a) {
+      const wind = a.land - a.t0, k = (t - a.t0) / wind, back = (t - a.land) / 220;
+      if (k >= 0 && back < 1) {
+        const ext = k < .45 ? -.25 * (k / .45) : k < 1 ? -.25 + 1.25 * ((k - .45) / .55) : 1 - back, e = clamp(ext, -.3, 1);
+        if (a.type === 'jab') { fwd = .36 + e * 1.35; up = 1.25 + Math.max(0, e) * .32; lat = side * (.2 - Math.max(0, e) * .14) }
+        if (a.type === 'hook') { fwd = .36 + Math.max(0, e) * 1.2; lat = side * (.2 + Math.sin(clamp(e, 0, 1) * Math.PI) * .45 - Math.max(0, e) * .16); up = 1.4 + (e < 0 ? .1 : 0) }
+        if (a.type === 'upper') { fwd = .36 + Math.max(0, e) * 1.15; up = 1.25 - (e < 0 ? -e * 1.4 : 0) + Math.max(0, e) * .32 - (k < .5 ? .2 : 0); lat = side * .14 }
+      }
+    }
+    return [base[0] + lat * (i === 0 ? 1 : -1) * (i === 0 ? 1 : -1), up, base[2] - z * fwd];
+  }
+  function loop(now) {
+    if (!W) return; W.raf = requestAnimationFrame(loop);
+    const T = W.T, S = L.state, p = S && S.key === 'tvbox' && S.pub, f = p && p.f, t = L.now();
+    const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) W.R.setSize(r.width, r.height, false);
+    const w = r.width || 1920, h = r.height || 1080;
+    if (!f) { W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.cams[0].aspect = w / h; W.cams[0].updateProjectionMatrix(); W.cams[0].position.set(0, 3.2, 7); W.cams[0].lookAt(0, 1, 0); W.F.hideAll(); W.R.render(W.scene, W.cams[0]); return }
+    const ids = [f.a, f.b], figs = [];
+    for (let i = 0; i < 2; i++) {
+      const s = ids[i], z = dz(i), dg = f.dodge[s], dgo = dg && dg.until > t ? (dg.d === 'L' ? -1 : dg.d === 'R' ? 1 : 0) * .45 * (i === 0 ? 1 : -1) : 0;
+      W.dx = W.dx || [0, 0]; W.dx[i] += (dgo - W.dx[i]) * .35;
+      const down = f.down && f.down.s === s, rc = W.react[s] && (now - W.react[s].t) < 380 ? W.react[s] : null, kb = rc ? Math.sin((now - rc.t) / 380 * Math.PI) * rc.a : 0;
+      const g = W.F.setFig(s, down ? 'sad' : (window.GN3DG && GN3DG.ready) ? 'guard' : 'happy', (window.GN3DG && GN3DG.ready) ? /* fix6-bx6 */ { h: 1.72, yaw: i === 0 ? Math.PI : 0, gloves: colOf(S, s) } : { h: 1.72, yaw: i === 0 ? Math.PI : 0 }); if (g && !g.isSprite && (window.GN3DG && GN3DG.ready)) box3(f, s, i, t, now, down, rc, p.phase); /* gn3dg-p2 */
+      if (g) { if (!g.isSprite && (window.GN3DG && GN3DG.ready)) { const pk = W.b3 && W.b3[s] && W.b3[s].k, pr = W.__g3 && W.__g3[s], lg = pk && pk[0] === 'p' && pr && pr.act ? .16 : 0; W.lg = W.lg || {}; W.lg[s] = (W.lg[s] || 0) + (lg - (W.lg[s] || 0)) * .3; g.position.set(W.dx[i] - .12 * z + Math.sin(now / 520 + i * 2) * .07, Math.abs(Math.sin(now / 260 + i)) * .035, z * (.5 /* fix10-bxd */ + kb * .2 - W.lg[s] * 1.5 + Math.sin(now / 700 + i) * .03) /* fix8-bx2 */) } /* fix6-bx fix6-bx7 bounce fix6-bx8 step into the punch */ else g.position.set(W.dx[i], 0, z * (GAP + .3 + kb * .3)); if (g.isSprite) { g.material.rotation = down ? (i === 0 ? 1 : -1) * Math.min(1.45, (now - (W.fall[s] || now)) / 300) : kb * .12 * (i === 0 ? 1 : -1); if (down) g.position.y = -.05 } }
+      figs.push(g);
+      const gl = W.gl[s] || (W.gl[s] = { L: W.glove(colOf(S, s)), R: W.glove(colOf(S, s)) });
+      for (const hd of ['L', 'R']) { const q = glovePos(f, i, hd, t, f.guard[s], W.dx[i]); if (down) { q[1] = .25; q[2] = z * (GAP + .6) + (hd === 'L' ? .2 : -.2) } gl[hd].position.set(q[0], q[1], q[2]); gl[hd].rotation.y = i === 0 ? 0 : Math.PI; gl[hd].material.emissive.set(f.counter[s] > t ? '#6a5000' : '#000000') }
+    }
+    for (const s in W.gl) if (!ids.includes(s)) { W.gl[s].L.visible = W.gl[s].R.visible = false } else { W.gl[s].L.visible = W.gl[s].R.visible = true }
+    W.F.hideAll(ids);
+    // stars where punches land
+    W.stars.forEach(st => { if (st.userData.t && now - st.userData.t < 300) { const k = (now - st.userData.t) / 300; st.visible = true; st.scale.setScalar(.35 + k * .4); st.material.opacity = 1 - k } else st.visible = false });
+    { const g3 = (window.GN3DG && GN3DG.ready) && figs[0] && !figs[0].isSprite && figs[1] && !figs[1].isSprite, fd = f.down && W.fall[f.down.s], el = fd ? (now - W.fall[f.down.s]) / 1000 : 0;
+      /* fix14-dg slow motion on a dodge */ const sl = W.slow && now - W.slow.t < 650; if (W.__g3) for (const s2 of ids) { const r2 = W.__g3[s2]; if (r2 && r2.p.mixer) r2.p.mixer.timeScale = sl ? .3 : 1 }
+      { const md = document.querySelector('.bxmid'); if (md && md.style.visibility) md.style.visibility = '' }
+      if (g3 && (fd && el > .35 || window.__BXSIDE)) { /* fix14-ko ringside side shot while the count runs, like Wii */
+        const cam = W.cams[0], sd = f.down ? (f.down.s === f.a ? 1 : -1) : 0, dol = Math.min(el, 5) * .1;
+        cam.aspect = w / h; cam.fov = 44; cam.updateProjectionMatrix(); cam.position.set(2.5 - dol, 1.2, sd * .25 + .1); cam.lookAt(0, .85, sd * .2); const md = document.querySelector('.bxmid'); if (md) md.style.visibility = 'hidden';
+        for (const s2 of ids) { const r2 = W.__g3 && W.__g3[s2]; if (r2) r2.p.ghost(false); if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false }
+        figs.forEach(g => g && (g.visible = true)); W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.R.render(W.scene, cam); cam.fov = 58; cam.updateProjectionMatrix();
+        for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
+    // two halves, each from behind that boxer, looking at the other one; your own body stays out of your half (gloves only)
+    for (let i = 0; i < 2; i++) {
+      const cam = W.cams[i], z = dz(i), x0 = i === 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;
+      cam.aspect = (w / 2) / h; cam.fov = W.slow && W.slow.i === i && now - W.slow.t < 650 ? 52 : 58; cam.updateProjectionMatrix(); /* fix14-dgc */
+      const c3 = (window.GN3DG && GN3DG.ready) && figs[1 - i] && !figs[1 - i].isSprite; /* gn3dg-p2b closer camera: the other boxer fills the view, Wii style */ if (c3) { cam.position.set(W.dx[i] + .3 * z + shake, 1.92 + shake, z * 2.05); /* bxcam15-p1 */ cam.lookAt(W.dx[1 - i] * .5, 1.1, -z * .5) /* fix10-bx right in front */ /* fix8-bx straight behind and above your boxer: the other boxer's face shows over your head */ } /* fix6-bx2 over your own shoulder */ else { cam.position.set(W.dx[i] * .6 + .12 * (i === 0 ? 1 : -1) + shake, 1.62 + shake, z * (GAP + 1.45)); cam.lookAt(W.dx[1 - i] * .5, 1.25, -z * GAP) }
+      if (figs[i]) figs[i].visible = !!c3; if (figs[1 - i]) figs[1 - i].visible = true; /* fix6-bx3 you stay in your own half */
+      if (c3 && W.__g3) for (const [s2, v] of [[ids[i], .5], [ids[1 - i], 1]]) { const r = W.__g3[s2]; if (r) r.p.ghost(v < 1, .16 /* fix14-gh */); if (r.p.gl) for (const m of r.p.gl) if (!m.userData.ol) { const o = new W.T.Mesh(m.geometry, new W.T.MeshBasicMaterial({ color: '#1d1030', side: W.T.BackSide })); o.scale.setScalar(1.13); m.add(o); m.userData.ol = 1 } } /* fix8-bxgh */ /* fix7-bx see-through you, like Wii */
+      if (c3) { for (const s2 of ids) if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false } else
+      if (figs[1 - i] && !figs[1 - i].isSprite) { const o = W.gl[ids[1 - i]], me = W.gl[ids[i]]; if (o) o.L.visible = o.R.visible = false; if (me) { me.L.visible = me.R.visible = true; for (const gg of [me.L, me.R]) { gg.position.x = W.dx[i] + (gg.position.x - W.dx[i]) * 1.9; gg.position.y -= .3; gg.scale.setScalar(.7) } } } /* gn3dg-p2 the other boxer wears their own gloves; yours sit low and wide so you can see them */
+      W.R.setViewport(x0, 0, Math.ceil(w / 2), h); W.R.setScissor(x0, 0, Math.ceil(w / 2), h); W.R.render(W.scene, cam);
+    }
+    figs.forEach(g => g && (g.visible = true));
+    for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true; W.gl[s].L.scale.setScalar(1); W.gl[s].R.scale.setScalar(1) }
+  }
+  function thump(v) { if (v >= .5) try { window.PP && PP.hit('punch', v) } catch (_) { } /* pp-p1 hit */ try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, n); o.frequency.exponentialRampToValueAtTime(50, n + .12); g.gain.setValueAtTime(.5 * v, n); g.gain.exponentialRampToValueAtTime(.001, n + .16); o.connect(g).connect(a.destination); o.start(n); o.stop(n + .18);
+    const b = a.createBuffer(1, Math.floor(a.sampleRate * .05), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 4); const s = a.createBufferSource(); s.buffer = b; const gg = a.createGain(); gg.gain.value = .5 * v; s.connect(gg).connect(a.destination); s.start(n) } catch (_) { } }
+  function bell() { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime; for (const fr of [880, 1320, 2210]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fr; g.gain.setValueAtTime(.18, n); g.gain.exponentialRampToValueAtTime(.001, n + 1.6); o.connect(g).connect(a.destination); o.start(n); o.stop(n + 1.7) } } catch (_) { } }
+  function sync(S) {
+    const p = S.pub, f = p.f; if (!f) return;
+    if (W.fid !== f.id) { W.fid = f.id; W.seen = new Set(f.acts.map(a => a.k + ':' + (a.res || ''))); W.react = {}; W.fall = {}; W.fx = [] }
+    if (W.ph !== p.phase) { if (p.phase === 'fight' && W.ph !== 'down') bell(); if (p.phase === 'result') { bell(); try { L.sfx('win') } catch (_) { } } W.ph = p.phase }
+    if (f.down && !W.fall[f.down.s]) { W.fall[f.down.s] = performance.now(); thump(1.4) }
+    if (!f.down) W.fall = {};
+    const now = performance.now();
+    for (const a of f.acts) {
+      const key = a.k + ':' + (a.res || ''); if (!a.res || W.seen.has(key)) continue; W.seen.add(key);
+      const di = a.s === f.a ? 1 : 0, d = di === 0 ? f.a : f.b; // the one being punched
+      if (['hit', 'big', 'counter', 'break'].includes(a.res)) { W.react[d] = { t: now, a: a.res === 'hit' ? .5 : 1 }; W.shake = W.shake || [0, 0]; W.shake[di] = now; const st = W.stars[di]; st.userData.t = now; st.position.set(0, 1.5, (di === 0 ? 1 : -1) * ((window.GN3DG && GN3DG.ready) ? .5 : GAP)); /* fix6-bx4 */ thump(a.res === 'hit' ? .7 : 1.2) }
+      if (a.res === 'dodged') W.slow = { t: now, i: di }; /* fix14-dgs the one who dodged */
+      if (a.res === 'blocked') thump(.3);
+      const txt = a.res === 'counter' ? ['counter', 'COUNTER!'] : a.res === 'dodged' ? ['dodge', 'DODGE!'] : a.res === 'blocked' ? ['block', 'Blocked'] : a.res === 'break' ? ['break', 'Guard break!'] : a.res === 'up' ? ['dodge', 'Back up!'] : null;
+      if (txt) W.fx.push({ side: a.res === 'dodged' || a.res === 'blocked' ? (di === 0 ? 'b' : 'a') : (di === 0 ? 'b' : 'a'), cls: txt[0], txt: txt[1], t: now, k: a.k });
+      if (a.res === 'dodged') try { L.sfx('whoosh') } catch (_) { }
+    }
+    W.fx = W.fx.filter(x => now - x.t < 900);
+  }
+  function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
+  const clock = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
+  function bracket(S, p) {
+    if (p.mode !== 'bracket') return '';
+    const cur = p.f, all = (p.pairs || []).map((pr, i) => `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${nm(S, s)}`).join(' vs ')}</span>`);
+    if (p.bye) all.push(`<span>${L.av(p.bye)} ${nm(S, p.bye)} waits for the next round</span>`);
+    return `<h2>${p.pool.length === 2 && !p.bye ? 'THE FINAL' : 'ROUND ' + p.rnd}</h2><div class="bxbr">${all.join('')}</div>`;
+  }
+  function hud(S) {
+    const p = S.pub, f = p.f, ph = p.phase, t = L.now();
+    if (ph === 'setup') return `<div class="bxcard"><h1>Boxing</h1><p>${p.mode === 'fight' ? `${p.nRounds} round${p.nRounds > 1 ? 's' : ''}.` : `A knockout bracket of one-round fights for ${p.P.length}.`} Your phone is your gloves: tap left or right to jab, swipe up for an uppercut, sideways for a hook, hold both to guard. Tilt or tap the arrows to dodge, then punch right away for a counter.</p>
+      <div class="bxppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
+    if (!f) return '';
+    const bar = (s, c) => { const hp = f.hp[s], mx = f.max[s]; return `<div class="bxbar ${c}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="in"><div class="nm">${nm(S, s)}<i>${'★'.repeat(f.kd[s])}</i></div><div class="bxhp"><u style="width:${mx}%"></u><b class="${hp < 30 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${hp}%"></b></div></div></div>` };
+    const top = `<div class="bxmid"></div>` + bar(f.a, 'a') + bar(f.b, 'b') + `<div class="bxclock"><small>ROUND ${f.round} of ${f.rounds}</small><b>${ph === 'fight' ? clock(f.rEnd - t) : ph === 'down' ? clock(f.down.pause) : ph === 'bell' ? '0:00' : clock(p.mode === 'fight' ? 60000 : 75000)}</b></div>`;
+    if (ph === 'intro') return top + `<div class="bxcard"><div class="bxvs"><div>${L.fig(f.a, 'happy')}${nm(S, f.a)}</div><em>VS</em><div>${L.fig(f.b, 'happy')}${nm(S, f.b)}</div></div>${bracket(S, p)}</div>`;
+    if (ph === 'bell') return top + `<div class="bxbig"><b>ROUND ${f.round}</b><span>Get ready!</span></div>`;
+    if (ph === 'down') { const d = f.down, c = d.s === f.a ? 'a' : 'b', n = Math.min(10, Math.max(1, Math.floor((t - d.t0) / 1000))); return top + `<div class="bxcount ${c}"><b>${d.tko ? 'T.K.O.' : n}</b><span>${d.tko ? 'Three knockdowns!' : 'Mash your phone to get up!'}</span></div>` }
+    if (ph === 'result' && f.res) { const r = f.res, w = r.w === 'draw' ? null : r.w; return top + `<div class="bxcard"><h1>${r.how === 'KO' ? 'K.O.!' : r.how === 'TKO' ? 'T.K.O.!' : w ? 'Decision' : 'Draw!'}</h1>${w ? `<div class="bxvs"><div>${L.fig(w, 'cheer')}${nm(S, w)} wins!</div></div>` : r.adv !== 'draw' && r.adv ? `<p>The judges send ${nm(S, r.adv)} through</p>` : `<p>Level on the cards</p>`}<p>Landed: ${nm(S, f.a)} ${f.landed[f.a]} · ${nm(S, f.b)} ${f.landed[f.b]}</p>${bracket(S, p)}</div>` }
+    if (ph === 'fight') { const fx = W ? W.fx.map(x => `<div class="bxfx ${x.side} ${x.cls}">${x.txt}</div>`).join('') : ''; return top + fx + (f.round === 1 && t - (f.rEnd - (p.mode === 'fight' ? 60000 : 75000)) < 6000 ? `<div class="bxtip a">${nm(S, f.a)}: tap left or right to jab</div><div class="bxtip b">${nm(S, f.b)}: hold both sides to guard</div>` : '') }
+    return top;
+  }
+  L.game('tvbox', {
+    title: 'Boxing', hideHost: true, noBubble: true, noLeadBan: true,
+    tv(el, S) {
+      if (!el.querySelector('.bxtv')) { el.innerHTML = `<div class="bxtv"><canvas class="bxcv"></canvas><div class="bxhud"></div></div>`; el.__hk = null; if (W) dispose() }
+      const h = el.querySelector('.bxhud');
+      if (!W) {
+        if (!el.__bxLoading) { el.__bxLoading = 1; paint(h, '<div class="bxload">Lacing up the gloves…</div>'); K.libs(false).then(({ T }) => { el.__bxLoading = 0; if (!el.isConnected) return; build(el.querySelector('.bxtv'), T); const S2 = L.state; if (S2 && S2.key === 'tvbox') { sync(S2); h.__hk = null; paint(h, hud(S2)) } }).catch(e => { el.__bxLoading = 0; console.error(e); paint(h, '<div class="bxload">This TV could not draw 3D</div>') }) }
+        return;
+      }
+      sync(S); paint(h, hud(S));
+      clearInterval(el.__bxT); el.__bxT = setInterval(() => { const s = L.state; if (!s || s.key !== 'tvbox' || !W) return clearInterval(el.__bxT); if (['fight', 'down'].includes(s.pub.phase)) { W.fx = W.fx.filter(x => performance.now() - x.t < 900); paint(h, hud(s)) } }, 250);
+    },
+    ph(el, S) {
+      const p = S.pub, me = L.seat, f = p.f;
+      if (p.over) { el.dataset.bx = ''; return paint(el, `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'A draw!' : 'Good fight'}</b><span>${esc(p.over.summary)}</span></div>`) }
+      if (!p.P.includes(me)) { el.dataset.bx = ''; return paint(el, `<div class="waitbox"><b>Watch the TV</b><span>Boxing is on</span></div>`) }
+      if (p.phase === 'setup') {
+        el.dataset.bx = '';
+        if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Boxing</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('punch', 'Tap the glove pads to punch.')}</div>`);
+        return paint(el, `<h1 class="h">Boxing</h1><p class="hs">${p.mode === 'fight' ? 'One fight. How many rounds?' : `A knockout bracket for ${p.P.length}. Round length:`}</p>
+          ${p.mode === 'fight' ? `<div class="bxopt">${[1, 2, 3].map(v => `<button data-a="bx-r" data-v="${v}" class="${p.nRounds === v ? 'on' : ''}">${v} round${v > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
+          <div class="bxopt">${[['short', 'Short'], ['normal', 'Normal']].map(([v, t]) => `<button data-a="bx-len" data-v="${v}" class="${p.len === v ? 'on' : ''}">${t}</button>`).join('')}</div>
+          <p class="hs">Tap the left or right glove to jab. Swipe up for an uppercut, sideways for a hook. Hold both to guard. Tilt your phone hard or tap the arrows to dodge, then punch straight away for a counter.</p>${K.motionRow('punch', 'Tap the glove pads to punch.')}<button class="btn pink" data-a="bx-go" style="margin-top:auto">Start</button>`);
+      }
+      if (f && (f.a === me || f.b === me) && ['intro', 'bell', 'fight', 'down'].includes(p.phase)) return gloves(el, S);
+      el.dataset.bx = '';
+      const rank = [...p.P].sort((a, b) => (p.wins[b] || 0) - (p.wins[a] || 0)).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.wins[s] || 0} win${p.wins[s] === 1 ? '' : 's'}</b></div>`).join('');
+      const out = (p.out || []).some(o => o.s === me);
+      return paint(el, `<div class="waitbox">${L.fig(me, out ? 'sad' : 'happy')}<b>${f && p.phase === 'result' && (f.a === me || f.b === me) ? (f.res && (f.res.w === me || f.res.adv === me) ? 'You won the fight!' : f.res && f.res.w === 'draw' && f.res.adv === 'draw' ? 'A draw!' : 'Out of this one') : out ? 'Watch the rest' : 'Your fight is coming'}</b><span>${f ? `${nm(S, f.a)} vs ${nm(S, f.b)}` : ''}</span><div class="bxlist">${rank}</div></div>`);
+    },
+    act(a, b) { if (a === 'bx-go') { K.askMotion(); L.g('go') } if (a === 'bx-r') L.g('rounds', { v: +b.dataset.v }); if (a === 'bx-len') L.g('len', { v: b.dataset.v }) },
+  });
+  K.on(() => { try { const S = L.state; if (S && S.key === 'tvbox') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; gm.dataset.bx = ''; GV.tvbox.ph(gm, S) } } } catch (_) { } });
+
+  /* ---------- the phone is your gloves ---------- */
+  let PW = null, LW = null;
+  function gloves(el, S) {
+    const p = S.pub, me = L.seat, f = p.f, down = f.down && f.down.s === me, key = down ? 'down' : 'fight';
+    if (el.dataset.bx !== key || !el.querySelector('.bxc')) {
+      el.dataset.bx = key; el.__hk = null;
+      if (PW) { PW.stop(); PW = null } if (LW) { LW.stop(); LW = null }
+      if (down) {
+        el.innerHTML = `<div class="bxc"><div class="bxhd"><b>You're down!</b></div><div class="bxmash">MASH!</div><div class="bxinfo">Tap as fast as you can (or shake your phone) to get up before 10</div></div>`;
+        const m = el.querySelector('.bxmash'); m.addEventListener('pointerdown', e => { e.preventDefault(); m.classList.add('dn'); L.g('mash'); L.buzz && L.buzz(12) }); m.addEventListener('pointerup', () => m.classList.remove('dn'));
+        PW = TM.punchWatch({ can: () => true, thr: 11, onPunch: () => L.g('mash') });
+      } else {
+        el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)}"><div class="bxhd"><b>${nm(S, f.a === me ? f.b : f.a)}</b><div class="mhp"><i></i></div></div>
+          <div class="bxdg"><button data-d="L">◀ Dodge</button><button data-d="B">▼ Duck</button><button data-d="R">Dodge ▶</button></div>
+          <div class="bxpads"><div class="bxpad" data-h="L"><b>LEFT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div><div class="bxpad" data-h="R"><b>RIGHT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div></div>
+          <div class="bxinfo">Hold both to guard</div><div class="bxmo"></div></div>`;
+        const c = el.querySelector('.bxc'), held = {}, info = el.querySelector('.bxinfo');
+        const fighting = () => { const s = L.state; return s && s.key === 'tvbox' && s.pub.phase === 'fight' };
+        const guard = () => { const on = Object.keys(held).length >= 2; if (on !== !!c.__g) { c.__g = on; c.classList.toggle('guard', on); L.g('guard', { on: on ? 1 : 0 }); info.textContent = on ? 'GUARD UP' : 'Hold both to guard' } };
+        const punch = (h, type, how) => { if (!fighting()) return; L.g('punch', { h, type, how }); L.buzz && L.buzz(type === 'jab' ? 20 : [20, 20, 40]); info.textContent = (h === 'L' ? 'Left ' : 'Right ') + (type === 'upper' ? 'uppercut!' : type) + (how === 'swing' ? ' (motion)' : '') };
+        el.querySelectorAll('.bxpad').forEach(pd => {
+          const h = pd.dataset.h;
+          pd.addEventListener('pointerdown', e => { e.preventDefault(); if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion(); held[e.pointerId] = { h, x: e.clientX, y: e.clientY, t: performance.now(), mo: false }; pd.classList.add('dn'); guard() });
+          const up = e => { const d = held[e.pointerId]; if (!d) return; const wasGuard = Object.keys(held).length >= 2; delete held[e.pointerId]; pd.classList.remove('dn'); guard(); if (wasGuard || d.mo) return;
+            const dx = (e.clientX - d.x) * (h === 'L' ? -1 : 1), dy = d.y - e.clientY, ms = performance.now() - d.t;
+            if (dy > 45 && dy > Math.abs(dx)) punch(h, 'upper', 'swipe'); else if (Math.abs(dx) > 45) punch(h, 'hook', 'swipe'); else if (ms < 450) punch(h, 'jab', 'tap') };
+          pd.addEventListener('pointerup', up); pd.addEventListener('pointercancel', e => { delete held[e.pointerId]; pd.classList.remove('dn'); guard() });
+        });
+        el.querySelectorAll('[data-d]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (fighting()) { L.g('dodge', { d: b.dataset.d }); L.buzz && L.buzz(15); info.textContent = 'Dodge! Punch now for a counter' } }));
+        // motion: hold a glove pad and punch the air; tilt hard to dodge
+        PW = TM.punchWatch({ can: () => fighting() && Object.keys(held).length === 1, onPunch: x => { const d = Object.values(held)[0]; if (!d) return; d.mo = true; punch(d.h, x.type, 'swing') } });
+        LW = TM.leanWatch({ can: () => fighting() && Object.keys(held).length === 0, onLean: d => { L.g('dodge', { d }); info.textContent = 'Dodge! Punch now for a counter' } });
+      }
+    }
+    if (!down) { const bar = el.querySelector('.mhp i'); if (bar) bar.style.width = f.hp[me] + '%'; const mh = el.querySelector('.bxmo'), mr = K.motionRow('punch', 'Tap the glove pads to punch.'); if (mh && mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr } }
+  }
+})();
