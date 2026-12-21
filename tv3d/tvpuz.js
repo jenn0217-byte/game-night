@@ -73,15 +73,15 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   if (!document.getElementById('pzcss')) { const st = document.createElement('style'); st.id = 'pzcss'; st.textContent = CSS; document.head.appendChild(st) }
   function fit(el) { const g = el.querySelector('.pztv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
   addEventListener('resize', () => { const g = document.querySelector('.pztv'); g && fit(g.parentNode) });
-  const left = dl => { const s = Math.max(0, Math.ceil((dl - Date.now()) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
+  const left = dl => { const s = Math.max(0, Math.ceil((dl - (L.now ? L.now() : Date.now())) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
   setInterval(() => { document.querySelectorAll('[data-pzdl]').forEach(e => { e.textContent = left(+e.dataset.pzdl) }) }, 500);
   const players = (S, p) => `<div class="pzpl">${p.P.map(s => `<div class="pzp" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`).join('')}</div>`;
   /* ---------- TV ---------- */
   function tvWs(el, S, p) { const n = p.n, Z = 72, ctr = i => [(i % n) * Z + Z / 2, Math.floor(i / n) * Z + Z / 2];
-    const lines = p.words.filter(w => p.found[w.w]).map(w => { const [x1, y1] = ctr(w.cells[0]), [x2, y2] = ctr(w.cells[w.cells.length - 1]); return `<line class="${p.last && p.last.w === w.w ? 'new' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colOf(S, p.found[w.w])}"/>` }).join('');
+    const lines = p.words.filter(w => p.found[w.w]).map(w => { const [x1, y1] = ctr(w.cells[0]), [x2, y2] = ctr(w.cells[w.cells.length - 1]); return `<line class="${p.last && p.last.w === w.w ? 'new' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colOf(S, p.found[w.w])}"/>` }).join('') + (p.hint && p.phase === 'play' ? (([hx, hy]) => `<circle class="wshint" cx="${hx}" cy="${hy}" r="32"/>`)(ctr(p.hint.i)) : '') + (p.phase === 'end' ? p.words.filter(w => !p.found[w.w]).map(w => { const [x1, y1] = ctr(w.cells[0]), [x2, y2] = ctr(w.cells[w.cells.length - 1]); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B9B2C6"/>` }).join('') : '');
     const cells = p.grid.split('').map(c => `<i>${c}</i>`).join('');
     const nf = Object.keys(p.found).length;
-    const msg = p.phase === 'play' ? (p.last ? `${nm(S, p.last.by)} found <b style="color:#FFD447">${p.last.w}</b>!` : 'Drag across a word on your phone') : '';
+    const msg = p.phase === 'play' ? (p.hint ? `Hint: <b style="color:#FFD447">${p.hint.w}</b> starts at the circle` : p.last ? `${nm(S, p.last.by)} found <b style="color:#FFD447">${p.last.w}</b>!` : 'Drag across a word on your phone') : '';
     paint(el, `<div class="pztv"><div class="pzst"><div class="pzbd"><div class="wsg"><svg viewBox="0 0 864 864">${lines}</svg>${cells}</div></div>
       <div class="pzside"><div><div class="pzttl">Word Search</div><div class="pzsub"><span>${esc(p.theme)} · ${nf} of ${p.words.length} found</span>${p.phase === 'play' ? `<b data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div></div>${players(S, p)}
       <div class="wsw">${p.words.map(w => `<div class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#fff'}">${w.w}</div>`).join('')}</div>${msg ? `<div class="pzmsg">${msg}</div>` : ''}</div></div></div>`); fit(el) }
@@ -99,8 +99,8 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   function phWs(S, p, me) { const own = {}; p.words.forEach(w => { if (p.found[w.w]) w.cells.forEach(i => own[i] = colOf(S, p.found[w.w])) });
     const mine = p.scores[me] || 0, nf = Object.keys(p.found).length;
     return `<div class="pzpill go"><span>${esc(p.theme)} · you found ${mine}</span><span data-pzdl="${p.dl}">${left(p.dl)}</span></div>
-      <div class="wsp" data-pzg="1">${p.grid.split('').map((c, i) => `<i data-ci="${i}" style="${own[i] ? `--bg:color-mix(in srgb,${own[i]} 55%,#fff)` : ''}">${c}</i>`).join('')}</div>
-      <div class="hs" style="text-align:center;font-size:13px">Drag across a word: across, down or slanted. ${nf} of ${p.words.length} found</div>
+      <div class="wsp" data-pzg="1">${p.grid.split('').map((c, i) => `<i data-ci="${i}"${p.hint && p.hint.i === i ? ' class="hnt"' : ''} style="${own[i] ? `--bg:color-mix(in srgb,${own[i]} 55%,#fff)` : ''}">${c}</i>`).join('')}</div>
+      <div class="hs" style="text-align:center;font-size:13px">${p.miss && p.miss[me] && p.miss[me] === p.k ? '<b style="color:#C2185B">Not one of the words. Try again</b>' : p.hint ? `<b>Hint: ${p.hint.w} starts at the ringed letter</b>` : `Drag across a word: across, down or slanted. ${nf} of ${p.words.length} found`}</div>
       <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>` }
   function phXw(S, p, me) { const nums = {}; p.words.forEach(w => nums[w.cells[0]] = w.n); if (X.pick != null && (p.words.find(w => w.id === X.pick) || {}).by) { X.pick = null; X.txt = '' }
     const pw = p.words.find(w => w.id === X.pick), hi = new Set(pw ? pw.cells : []);
@@ -142,3 +142,4 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   for (const k of Object.keys(TT)) L.game(k, mk(k));
 })();
 ;(function(){try{if(document.getElementById('uni8-tvpuz'))return;var st=document.createElement('style');st.id='uni8-tvpuz';st.textContent='html.tv .pztv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
+;(function(){try{if(document.getElementById('ptc-puz'))return;var st=document.createElement('style');st.id='ptc-puz';st.textContent='.pztv .wshint{fill:none;stroke:#F2559A;stroke-width:7px;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pzph .wsp i.hnt{box-shadow:inset 0 0 0 3px #F2559A}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* ptc-p1 */

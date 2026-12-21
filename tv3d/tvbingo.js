@@ -9,7 +9,7 @@
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
-  const PATS = [['line', 'Any line'], ['corners', 'Four corners'], ['x', 'Big X'], ['full', 'Blackout']];
+  const PATS = [['line', 'Any line'], ['corners', 'Corners'], ['x', 'Big X'], ['full', 'Blackout']];
   const PAT_CELLS = { line: [10, 11, 12, 13, 14], corners: [0, 4, 20, 24], x: [0, 6, 12, 18, 24, 4, 8, 16, 20], full: [...Array(25).keys()] };
   const patIcon = k => `<span class="bgpi">${Array.from({ length: 25 }, (_, i) => `<i class="${PAT_CELLS[k].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
   const near = n => n === 0 ? 'BINGO!' : n === 1 ? 'One number away!' : n + ' numbers to go';
@@ -101,7 +101,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
     if (p.phase === 'setup') return `<div class="bgtv"><div class="bgset"><h1>${LET.split('').map((x, i) => `<span style="color:${COL[i]}">${x}</span>`).join('')}</h1><p>Everyone gets a card on their phone. I call the balls.</p>
       <div class="ppl">${P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
       <p>${pat} · first to ${p.W} bingo${p.W === 1 ? '' : 's'}</p>
-      <div class="how"><div><b>Listen</b>A new ball every few seconds</div><div><b>Daub</b>Tap the called numbers on your card</div><div><b>Shout</b>Pattern done? Tap BINGO! first</div></div>
+      <div class="how"><div><b>Watch</b>A new ball every few seconds</div><div><b>Daub</b>Tap the called numbers on your card</div><div><b>Shout</b>Pattern done? Tap BINGO! first</div></div>
       <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the pattern and starts on their phone</p></div></div>`;
     const b = p.balls, last = b[b.length - 1];
     const sub = p.phase === 'ready' ? 'Here come the balls' : p.phase === 'check' ? 'Checking the card…' : `${esc(p.patName)} · first to ${p.W}`;
@@ -289,3 +289,4 @@ new MutationObserver(watch).observe(document.documentElement,{childList:true,sub
 }catch(e){console.warn('bgcage3',e)}
 })(); /* bgcage-p2 bgcage-p3 */
 /* bdn-p2 */
+/* ptc-p1 */

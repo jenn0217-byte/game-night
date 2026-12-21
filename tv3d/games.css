@@ -810,3 +810,31 @@ html.tv[data-theme=menu] body{background:radial-gradient(120rem 60rem at 15% -10
 
 /* nrfix-p1-mycase */
 .mycase{padding:1rem 1.4rem;gap:1.1rem;margin-top:.8rem}.mycase .mycl{width:7rem;height:7rem}.mycase b{font-size:1.8rem}.mycase span{font-size:1.3rem;line-height:1.3}
+/* ptc-p1 names on the dark player tiles were dark on dark; Codenames side panel fits the screen */
+html.tv .stage .dgpl2 .dgp .nm,html.tv .dgpl2.cnpl .dgp .nm{color:#fff!important}
+html.tv .dgpl2.cnpl .dgp:not(.dr) .rl{color:#fff!important;background:rgba(255,255,255,.18)}
+html.tv .dgpl2.cnpl .dgp:not(.dr){opacity:1}
+html.tv .dgpl2.cnpl .dgp.myoutp{opacity:.6}
+html.tv .dgpl2.cnpl.mypl3{grid-template-columns:repeat(3,1fr)}
+html.tv .dgpl2.cnpl.mypl3 .dgp .dgf,html.tv .dgpl2.cnpl.mypl4 .dgp .dgf{width:7.4rem;height:9.2rem}
+html.tv .cnside{gap:.8rem;overflow:hidden}
+html.tv .cnside .cnpips i{aspect-ratio:auto;height:1.5rem}
+html.tv .cnside .cntok i{width:2.3rem;height:2.3rem}
+html.tv .cnside .cnlog{margin-top:.4rem}
+html.tv .cnside .cnlog span{opacity:1;color:#fff}
+html.tv .cnside .cnlog span:nth-child(n+3){display:none}
+/* the top bar's .pl rule leaked into Dance Party and pushed the score cards apart; names and song line were white on white */
+html.tv .dptv .pl{margin-left:0!important}
+html.tv .dptv .pl .nm{color:#2A2D3A!important}
+html.tv .dptv .pl .stars{color:#E0A800!important}html.tv .dptv .pl .stars i{color:rgba(42,45,58,.2)!important}
+html.tv .dptv .song small{color:#5B5F70!important}html.tv .dptv .song .bar{background:rgba(42,45,58,.14)!important}
+html.tv .dptv .mvn{background:#2A2D3A;border-radius:1vw;padding:.35vw 1.1vw;text-shadow:none}html.tv .dptv .mvn:empty{display:none}
+/* phones: the picked number was white on white, Heads Up waiting card was dark on grey, Got it was plain */
+html.ph .cnnum .chip.dark{background:#2A2D3A;color:#fff}
+html.ph .hxph .hxcard{background:#fff!important;color:#2A2D3A;box-shadow:0 6px 18px rgba(176,74,122,.14)}
+html.ph .hxph .hxcard .big{color:#C2337A}
+html.tv .hucard .w,html.tv .huwc:not(.m),html.ph .hxph .hxword,html.ph .hurot .hw:not(.rd){text-transform:capitalize!important}
+html.ph .pzph .xwl button.s{opacity:1}html.ph .pzph .xwl button.s *{color:#fff!important}
+/* no yellow action buttons */
+html.ph form[data-form=jd] .btn{background:#2A2D3A!important;color:#fff!important}
+html.ph .dwph .ydone{background:#2A2D3A!important;color:#fff!important}

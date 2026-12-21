@@ -72,6 +72,8 @@ const tvdg = {
       if (a === 'hint') { if (st.hints < letters(st.word).length - 1) { st.hints++; st.k++ } return }
       if (a === 'giveup') return result(st, ctx, false) }
   },
+  gone(st, s, ctx) { if (!st.P.includes(s) || st.phase === 'end') return; const g = st.gid, k = st.k; // a short drop is fine; after 15 s the round moves on without that phone
+    ctx.after(15000, () => { if (st.gid !== g || st.k !== k || ctx.isOn(s)) return; if ((st.phase === 'pick' || st.phase === 'draw') && s === st.drawer) return newTurn(st, ctx); if (st.phase === 'guess' && s !== st.drawer) return result(st, ctx, false) }) },
   pub(st) { const L = letters(st.word);
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, drawer: st.drawer, guesser: oth(st, st.drawer), n: st.done + 1, N: st.N, k: st.k, streak: st.streak, best: st.best, got: st.got,
       ink: ['draw', 'guess', 'result'].includes(st.phase) ? st.ink : [], len: st.phase === 'guess' || st.phase === 'result' ? st.word.split('').map(c => /[a-z]/i.test(c) ? 1 : 0) : null,
@@ -81,5 +83,6 @@ const tvdg = {
   _t: { CLIP, W, letters },
 };
 module.exports = [tvdg];
+/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvdg"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvdg"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvdg"})||module.exports})();

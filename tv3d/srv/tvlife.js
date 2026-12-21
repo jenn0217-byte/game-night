@@ -86,7 +86,7 @@ function auto(st, ctx) {
   ctx.cancel(st.autoT); if (st.phase !== 'play' || st.busy) return;
   const o = st.offer; if (o && o.k === 's2w') { if (st.P.every(p => (o.picks[p] || []).length >= s2wWant(o, p) || !ctx.isOn(p))) return s2wGo(st, ctx); return } // life-p3
   const s = st.turn; if (ctx.isOn(s)) return;
-  st.autoT = ctx.after(7000, () => { if (st.phase !== 'play' || st.busy || st.turn !== s || ctx.isOn(s)) return; st.autoBy = s; botMove(st, s, ctx); st.autoBy = null });
+  st.autoT = ctx.after(7000, () => { if (st.phase !== 'play' || st.busy || st.turn !== s || ctx.isOn(s)) return; st.autoBy = s; botMove(st, s, ctx); st.autoBy = null; if (!st.busy && st.turn === s) auto(st, ctx) }); // rh21-pick job, then salary: the second pick needs the clock too
 }
 function botMove(st, s, ctx) {
   const v = st.pl[s];
