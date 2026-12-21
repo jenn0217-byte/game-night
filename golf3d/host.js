@@ -62,7 +62,7 @@
     document.body.dataset.ph = p.phase; document.body.dataset.mine = mine ? 1 : 0;
     if (p.phase === 'setup') { phEl.dataset.g = 'setup'; return setupCard(s) }
     if (mine && humans.size > 1 && p.phase === 'aim' && L.seat !== c) L.seat = c;
-    if (mine && p.phase === 'aim') return aimPad(s, c);
+    if (mine && p.phase === 'aim') return GP() ? gpPad(s, c) : aimPad(s, c);
     if (mine && p.phase === 'hole') { phEl.dataset.g = 'hole'; return paintIf(phEl, `<div class="g3bar"><b>Hole ${p.hole.no}: ${L.esc(p.hole.name)}</b><span>Par ${p.hole.par}</span><button class="btn pink" data-g3="skip">Ready</button></div>`) }
     phEl.dataset.g = 'wait';
     paintIf(phEl, `<div class="g3bar"><b>${p.phase === 'card' ? 'Scorecard' : !mine ? L.esc(names[c]) + ' is putting' : 'Rolling…'}</b><span>Hole ${p.hole.no} of ${p.n} · Par ${p.hole.par}</span></div>`);
@@ -90,9 +90,40 @@
     phEl.querySelectorAll('[data-g3t]').forEach(btn => { let iv = 0; const stop = () => clearInterval(iv);
       btn.addEventListener('pointerdown', e => { e.preventDefault(); const k = +btn.dataset.g3t; turn(k * .012); iv = setInterval(() => turn(k * .02), 40) }); btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('pointerleave', stop) });
   }
+  /* gpgolf-p1: GamePigeon-style putting on the phone. Pull back anywhere on the course and let go: the shot goes the other way,
+     the longer the pull the harder (dotted line + power ring show it). Off: window.__gp = 0 (old aim buttons + pull knob). */
+  const GP = () => window.__gp != null ? !!+window.__gp : true;
+  let GPD = null;
+  try { if (GP()) document.documentElement.classList.add('gpm') } catch (e) {}
+  function gpPad(s, c) {
+    const p = s.pub, key = p.hi + ':' + p.cur + ':' + p.k;
+    if (phEl.dataset.g === 'gp' && phEl.__key === key) return;
+    phEl.dataset.g = 'gp'; phEl.__key = key; phEl.__h = null;
+    phEl.innerHTML = `<div class="gptip">${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
+    AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
+  }
+  function gpBallXY() { const W = window.__gf && window.__gf(); if (!W || !W.ball) return null; const v = W.ball.position.clone().project(W.cam), r = W.cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }
+  function gpGround(x, y) { const W = window.__gf && window.__gf(); if (!W) return null; const r = W.cv.getBoundingClientRect(), T = W.T, v = new T.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), rc = new T.Raycaster(); rc.setFromCamera(v, W.cam);
+    const pl = new T.Plane(new T.Vector3(0, 1, 0), -W.ball.position.y), o = new T.Vector3(); return rc.ray.intersectPlane(pl, o) ? o : null }
+  {
+    const MAXP = () => Math.max(110, Math.min(innerWidth, innerHeight) * .42);
+    const show = (on, f, x, y) => { const ring = phEl.querySelector('.gpring'), fg = ring && ring.querySelector('.fg'), fi = phEl.querySelector('.gpfing'); if (!ring) return;
+      const b = gpBallXY(); ring.style.opacity = on ? 1 : 0; if (b) { ring.style.left = b[0] + 'px'; ring.style.top = b[1] + 'px' }
+      if (fg) { fg.style.strokeDasharray = `${(f * 100).toFixed(1)} 100`; fg.style.stroke = f > .85 ? '#FF5E7E' : f > .55 ? '#FFD447' : '#7CF0A8' }
+      if (fi) { fi.style.opacity = on ? 1 : 0; if (x != null) { fi.style.left = x + 'px'; fi.style.top = y + 'px' } } };
+    addEventListener('pointerdown', e => { if (!GP() || phEl.dataset.g !== 'gp' || document.body.dataset.mine !== '1' || e.target.closest('button,.g3set,.g3over')) return;
+      e.preventDefault(); GPD = { x: e.clientX, y: e.clientY, f: 0, id: e.pointerId }; try { L.buzz(6) } catch (_) { } show(1, 0, e.clientX, e.clientY) }, { passive: false });
+    addEventListener('pointermove', e => { if (!GPD || e.pointerId !== GPD.id) return; const dx = GPD.x - e.clientX, dy = GPD.y - e.clientY, d = Math.hypot(dx, dy), f = Math.min(1, d / MAXP()); GPD.f = f;
+      const W = window.__gf && window.__gf(); if (W) W.gpPow = f;
+      if (d > 8) { const b = gpBallXY(); if (b) { const a = gpGround(b[0], b[1]), t2 = gpGround(b[0] + dx / d * 80, b[1] + dy / d * 80); if (a && t2) { const hx = t2.x - a.x, hy = -(t2.z - a.z); if (AIM) { AIM.dir = Math.atan2(hx, hy); if (W) { W.dir = AIM.dir; W.liveDir = true } turn(0) } } } }
+      if (f > .98 && !GPD.full) { GPD.full = 1; try { L.buzz(10) } catch (_) { } } show(1, f, e.clientX, e.clientY) });
+    const up = e => { if (!GPD) return; const f = GPD.f; GPD = null; show(0, 0); const W = window.__gf && window.__gf(); if (W) W.gpPow = 0;
+      if (f < .07 || !AIM) return; try { L.buzz(18) } catch (_) { } L.g('putt', { speed: Math.round(Math.min(1, f) * 100) / 100, line: 0, how: 'swipe', seat: AIM.seat }) };
+    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
   function turn(d) { if (!AIM) return; AIM.dir += d; const t = performance.now(); if (t - AIM.sent < 50) { if (!AIM.pend) AIM.pend = setTimeout(() => { AIM.pend = 0; turn(0) }, 55); return } AIM.sent = t; L.g('dir', { v: Math.round(AIM.dir * 1000) / 1000, seat: AIM.seat }) }
   { let sw = null; // slide on the course itself to aim
-    tvEl.parentNode.addEventListener('pointerdown', e => { if (document.body.dataset.ph !== 'aim' || document.body.dataset.mine !== '1') return; sw = { x: e.clientX } });
+    tvEl.parentNode.addEventListener('pointerdown', e => { if (document.body.dataset.ph !== 'aim' || document.body.dataset.mine !== '1' || phEl.dataset.g === 'gp') return; sw = { x: e.clientX } });
     addEventListener('pointermove', e => { if (!sw) return; const dx = e.clientX - sw.x; sw.x = e.clientX; turn(dx * .0045) });
     addEventListener('pointerup', () => { sw = null }); addEventListener('pointercancel', () => { sw = null }) }
   function paintIf(el, h) { if (el.__h === h) return; el.__h = h; el.innerHTML = h }
