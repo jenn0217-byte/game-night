@@ -2315,7 +2315,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
      Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
-    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
+    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 0 : 2) };
     const HF = T.HalfFloatType, sz = new T.Vector2();
     const mk = (w, h, o) => new T.WebGLRenderTarget(w, h, Object.assign({ type: HF, depthBuffer: false }, o || {}));
     let main = null, aoT = null, b1 = null, b2 = null, b3 = null, c1 = null, c2 = null, W0 = 0, H0 = 0;
@@ -2387,7 +2387,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         if (isInk) { if (!ink && o.visible) { o.visible = false; o.userData.gfInkHid = 1 } else if (ink && o.userData.gfInkHid) { o.visible = true; o.userData.gfInkHid = 0 } } }) };
     const r0 = R.render.bind(R);
     R.render = function (sc, cam) {
-      const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); /* split screens keep the plain look */
+      const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); if (!L) { const mid = window.__gfxMid != null ? +window.__gfxMid : document.documentElement.classList.contains('g3d'); if (!mid || GA.gfxErr) return r0(sc, cam); /* gfxmid-p1 */ try { if (!GA._g3 && GA.gfx3 && window.__gf) { GA._g3 = 1; try { GA.gfx3(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx3', e) } } if (!GA._g4 && GA.gfx4 && window.__gf) { GA._g4 = 1; try { GA.gfx4(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx4', e) } } if (GA.gfx4Frame) GA.gfx4Frame(sc, cam); if (GA.gfx3Frame) GA.gfx3Frame(sc, cam); { const nw = performance.now(); if (!(nw - (GA._gfxLT || 0) < 1500)) { GA._gfxLT = nw; GA.gfxLook(sc) } } } catch (e) { GA.gfxErr = 1; console.warn('gfxmid', e) } return r0(sc, cam) } /* split screens keep the plain look */
       try {
         if (!GA._g3 && GA.gfx3 && window.__gf) { GA._g3 = 1; try { GA.gfx3(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx3', e) } }
         if (!GA._g4 && GA.gfx4 && window.__gf) { GA._g4 = 1; try { GA.gfx4(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx4', e) } }
@@ -2477,7 +2477,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const bladeM = new T.MeshBasicMaterial({ color: '#ffffff', vertexColors: true, side: T.DoubleSide, depthWrite: false }); /* no depth: the soft-shading pass leaves the thin blades alone */
     bladeM.onBeforeCompile = p => { p.uniforms.uG3T = U.uT; p.fragmentShader = p.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);'); p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nuniform float uG3T;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 w0 = instanceMatrix * vec4(0., 0., 0., 1.); float s = sin(uG3T * 1.6 + w0.x * 1.3 + w0.z * .9) * .5 + sin(uG3T * 2.7 + w0.x * 3.1) * .2; transformed.x += s * .06 * position.y; transformed.z += s * .03 * position.y; }') };
     bladeM.customProgramCacheKey = () => 'g3blade';
-    const NB = document.documentElement.classList.contains('g3d') ? 6000 : 14000;
+    const NB = document.documentElement.classList.contains('g3d') ? 1500 : 14000;
     const blades = new T.InstancedMesh(bladeG, bladeM, NB); blades.count = 0; blades.frustumCulled = false; blades.renderOrder = 2; blades.receiveShadow = false; scene.add(blades);
     let lawn = [], felts = [], bC = null; const ray = new T.Raycaster(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S3 = new T.Vector3(), UP = new T.Vector3(0, -1, 0);
     const plant = (cx, cz) => { bC = { x: cx, z: cz }; let n = 0; if (!lawn.length) { blades.count = 0; return }
@@ -2623,6 +2623,41 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       blades.forEach(m => { if (!m.visible) return; m.userData.v.y -= 4.5 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 9; m.material.opacity -= dt * 1.4; if (m.material.opacity <= 0 || m.position.y < V.y - .2) m.visible = false });
     };
   };
+  /* gpgolf-p1 (Dec 20, Jen "play more like game pigeon one, while looking like nintendo"): phone golf camera = the whole hole
+     from above (GamePigeon style), roofs/arches over the lane hidden, aim dots grow with the pull. Off: window.__gp = 0. */
+  GA.gpOn = () => window.__gp != null ? !!+window.__gp : document.documentElement.classList.contains('g3d');
+  GA.gpCam = (W, h, bp, dt) => {
+    const T = W.T; if (!h || !W.center || !h.felt || !h.felt.length) return;
+    if (W._gpK !== W.hk) {
+      W._gpK = W.hk; const [cx, cy] = W.center; let fx = h.cup[0] - h.tee[0], fy = h.cup[1] - h.tee[1]; const fl = Math.hypot(fx, fy) || 1; fx /= fl; fy /= fl;
+      let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+      h.felt.forEach(r => [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]].forEach(([x, y]) => { const a = (x - cx) * fx + (y - cy) * fy, b = (x - cx) * fy - (y - cy) * fx; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b) }));
+      W._gp = { fx, fy, a0, a1, b0, b1, mx: cx + fx * (a0 + a1) / 2 + fy * (b0 + b1) / 2, my: cy + fy * (a0 + a1) / 2 - fx * (b0 + b1) / 2 };
+      // anything standing over the lane (tunnel roofs, arches, big props) is hidden while you play from above; the hole's own pieces stay
+      (W._gpHid || []).forEach(o => { o.visible = true }); W._gpHid = [];
+      const xs = h.felt.flatMap(r => [r.x0, r.x1]), ys = h.felt.flatMap(r => [r.y0, r.y1]), X0 = Math.min(...xs) - .35, X1 = Math.max(...xs) + .35, Y0 = Math.min(...ys) - .35, Y1 = Math.max(...ys) + .35;
+      const keep = new Set([W.ball, W.aimLine, W.putter, W.gfFig && W.gfFig.g].filter(Boolean)), inKeep = o => { for (let q = o; q; q = q.parent) { if (q === W.hole || keep.has(q)) return true } return false };
+      const bb = new T.Box3(); W.scene.updateMatrixWorld(true);
+      W.scene.traverse(o => { if (!o.isMesh || !o.visible || inKeep(o)) return; bb.setFromObject(o); if (bb.isEmpty()) return;
+        const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
+        const gy = height(h, Math.max(X0, Math.min(X1, (bb.min.x + bb.max.x) / 2)), Math.max(Y0, Math.min(Y1, -(bb.min.z + bb.max.z) / 2)));
+        if (bb.max.y > gy + .45 && bb.max.y - bb.min.y < 30) W._gpHid.push(o) });
+    }
+    W._gpHid.forEach(o => { o.visible = false }); // the course's own code may switch them back on
+    const G = W._gp, cam = W.cam, tilt = +(window.__gpTilt || 1.12), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
+    const len = G.a1 - G.a0 + .7, wid = G.b1 - G.b0 + .7;
+    let D = Math.max((wid / 2) / Math.tan(hf), (len * Math.sin(tilt) / 2 + .2) / Math.tan(vf)) * 1.04 + len * Math.cos(tilt) * .12;
+    let mx = G.mx, my = G.my;
+    if (W.roll && bp && D > 6.5) { const z = Math.min(1, (D - 6.5) / 6); mx += (bp[0] - mx) * .75 * z; my += (bp[1] - my) * .75 * z; D = D * (1 - .4 * z) } // long holes: ride closer with the rolling ball
+    const L0 = wpos(T, h, mx, my, 0), P0 = L0.clone().add(new T.Vector3(-G.fx * Math.cos(tilt) * D, Math.sin(tilt) * D, G.fy * Math.cos(tilt) * D));
+    if (!W._gpP || W._gpSnapK !== W.hk) { W._gpSnapK = W.hk; W._gpP = P0.clone(); W._gpL = L0.clone() }
+    const k = Math.min(1, dt * (W.roll ? 3.5 : 2.2)); W._gpP.lerp(P0, k); W._gpL.lerp(L0, k);
+    if (W.mode === 'setup') return;
+    cam.position.copy(W._gpP); cam.lookAt(W._gpL); W.camP.copy(W._gpP); W.camL.copy(W._gpL);
+    // aim dots: longer the harder you pull (window.__gpPow 0..1 from the touch pad)
+    if (W.aimLine.visible && bp) { const pw = W.gpPow || 0, sx = Math.sin(W.dir), sy = Math.cos(W.dir), n = W.aimLine.children.length;
+      W.aimLine.children.forEach((d, i) => { const dd = .12 + i * (.06 + pw * .2); d.position.copy(wpos(T, h, bp[0] + sx * dd, bp[1] + sy * dd, .006)); d.scale.setScalar(1.6 - .9 * i / n) }) }
+  };
   function build(el, T) {
     const cv = el.querySelector('canvas.gfcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -2737,6 +2772,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (W.camT) { const k = Math.min(1, dt * (W.roll ? 5.5 : 2.5)); W.camP.lerp(W.camT[0], k); W.camL.lerp(W.camT[1], k) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     if (GA.p2Frame) try { GA.p2Frame(W, f, bp, now, t, dt) } catch (e) { if (!GA.p2Err) { GA.p2Err = 1; console.warn('pirate frame', e) } }
+    if (GA.gpOn && GA.gpOn()) try { GA.gpCam(W, h, bp, dt) } catch (e) { if (!GA.gpErr) { GA.gpErr = 1; console.warn('gp', e) } }
     W.R.render(W.scene, W.cam);
   }
   function tone(f0, f1, d, type, vol) { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + d); g.gain.setValueAtTime(vol || .3, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d) } catch (_) { } }
