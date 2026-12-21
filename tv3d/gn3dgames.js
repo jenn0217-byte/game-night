@@ -23,7 +23,7 @@
       const dt = Math.min(.05, (now - last) / 1000); last = now;
       for (const r of live) {
         if (!r.wrap.parent || (r.W.alive && !r.W.alive())) { live.delete(r); continue }
-        if (!r.wrap.visible) continue; { const R2 = r.W.R || r.W.renderer, d = R2 && R2.domElement; if (d && d.__wasOn && !(d.isConnected && d.getClientRects().length > 0)) continue } /* fix12-fig */
+        if (!r.wrap.visible) continue; { const R2 = r.W.R || r.W.renderer, d = R2 && R2.domElement; if (d && d.__wasOn) { if (!(now - (d.__pfVt || -1e9) < 300)) { d.__pfVt = now; d.__pfV = d.isConnected && d.getClientRects().length > 0 } if (!d.__pfV) continue } } /* pf-g3vis */ /* fix12-fig */
         r.p.update(dt);
         const cam = r.W.cam || r.W.camera;
         if (r.yaw != null) r.wrap.rotation.y = r.yaw;
@@ -327,5 +327,34 @@
     };
   }
   wrapSWK(); if (!window.SWK) document.addEventListener('DOMContentLoaded', wrapSWK);
-  window.GN3DG = { load, fig, arm, freeArm, act, hideAll, kart, sled, hand, stop, rec: (W, s) => W && W.__g3 && W.__g3[s], get G() { return G }, dbg: () => [...live].map(r => { const c = r.W.cam || r.W.camera, w = r.wrap.getWorldPosition(new G.T.Vector3()); return { vis: r.wrap.visible, p: [w.x, w.y, w.z].map(v => +v.toFixed(2)), cam: c && [c.position.x, c.position.y, c.position.z].map(v => +v.toFixed(2)), anim: r.p.anim, act: r.act, sc: +r.wrap.scale.x.toFixed(3), mode: r.W.mode, scr: (() => { try { if (!c) return null; const b = new G.T.Box3().setFromObject(r.wrap), ys = [], xs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new G.T.Vector3(x, y, z).project(c); ys.push(v.y); xs.push(v.x) } return [+((Math.max(...ys) - Math.min(...ys)) / 2).toFixed(2), +((Math.min(...xs) + 1) / 2).toFixed(2), +((1 - Math.max(...ys)) / 2).toFixed(2)] } catch (_) { return null } })() } }), get ready() { return !!G }, get on() { return !off } };
+  /* nrfig-p1 (Dec 21, Jen: "player should be playing all sports"): the players' own 3D characters standing beside a 2D game
+     (8 Ball, Air Hockey, Cup Pong). A see-through 3D layer over the game's canvas; figures are placed by screen fraction.
+     O = GN3DG.overlay(hostEl) -> { place(seat, fx, fy, mood, opt) (fx,fy = where the feet go, 0..1 of the host), act(seat, name, o), hide(keep), on } */
+  function overlay(host) {
+    if (off || !host) return null;
+    if (host.__nrO) return host.__nrO;
+    const O = host.__nrO = { on: false, q: [], place() { O.q.push(['p', ...arguments]) }, act() { }, hide() { } };
+    load() && load().then(g => {
+      if (!g || !host.isConnected) return; const T = g.T;
+      const cv = document.createElement('canvas'); cv.className = 'nrfig'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+      host.appendChild(cv);
+      const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+      const scene = new T.Scene(), cam = new T.PerspectiveCamera(22, 16 / 9, .1, 100); cam.position.set(0, 1.6, 14); cam.lookAt(0, .8, 0);
+      scene.add(new T.HemisphereLight('#ffffff', '#5a4a3a', 1.6)); const sun = new T.DirectionalLight('#fff4e0', 2.2); sun.position.set(3, 6, 8); scene.add(sun);
+      const W = O.W = { scene, cam, R, alive: () => cv.isConnected }; R.domElement.__wasOn = 1;
+      const pl = new T.Plane(new T.Vector3(0, 0, 1), 0), rc = new T.Raycaster(), v = new T.Vector3();
+      let w0 = 0, h0 = 0;
+      const size = () => { const r = host.getBoundingClientRect(); if (r.width && (r.width !== w0 || r.height !== h0)) { w0 = r.width; h0 = r.height; R.setSize(w0, h0, false); cam.aspect = w0 / h0; cam.updateProjectionMatrix() } return !!r.width };
+      O.place = (s, fx, fy, mood, opt) => { if (!size()) return null; const o = Object.assign({ h: 1.25 }, opt || {}); const f = fig(W, s, mood, o); if (!f) return null;
+        cam.updateMatrixWorld(); rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) f.position.set(v.x, v.y, 0); f.userData.nrs = s; return f };
+      O.act = (s, name, o) => act(W, s, name, o);
+      O.hide = keep => hideAll(W, keep); O.stop = s => stop(W, s);
+      O.on = true;
+      const loop = () => { if (!cv.isConnected) { R.dispose(); return } requestAnimationFrame(loop); if (!size()) return; R.render(scene, cam) };
+      requestAnimationFrame(loop);
+      for (const a of O.q.splice(0)) if (a[0] === 'p') O.place(...a.slice(1));
+    });
+    return O;
+  }
+  window.GN3DG = { overlay, load, fig, arm, freeArm, act, hideAll, kart, sled, hand, stop, rec: (W, s) => W && W.__g3 && W.__g3[s], get G() { return G }, dbg: () => [...live].map(r => { const c = r.W.cam || r.W.camera, w = r.wrap.getWorldPosition(new G.T.Vector3()); return { vis: r.wrap.visible, p: [w.x, w.y, w.z].map(v => +v.toFixed(2)), cam: c && [c.position.x, c.position.y, c.position.z].map(v => +v.toFixed(2)), anim: r.p.anim, act: r.act, sc: +r.wrap.scale.x.toFixed(3), mode: r.W.mode, scr: (() => { try { if (!c) return null; const b = new G.T.Box3().setFromObject(r.wrap), ys = [], xs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) { const v = new G.T.Vector3(x, y, z).project(c); ys.push(v.y); xs.push(v.x) } return [+((Math.max(...ys) - Math.min(...ys)) / 2).toFixed(2), +((Math.min(...xs) + 1) / 2).toFixed(2), +((1 - Math.max(...ys)) / 2).toFixed(2)] } catch (_) { return null } })() } }), get ready() { return !!G }, get on() { return !off } };
 })();

@@ -51,8 +51,9 @@ function draw(st, s, ctx, auto) {
   const r = rng(ctx); if (st.di >= st.deck.length) { st.deck = deck(r); st.di = 0; st.shuf = (st.shuf || 0) + 1 }
   const from = st.pos[s], L = leader(st, s), mine = st.draws[s] || 0;
   // comeback boost: 25+ squares behind the leader gets a free double (matching the gum color if stuck), at most every 3 of your draws
-  const behind = st.extras && L && st.pos[L] - from >= 25 && mine - (st.boostAt[s] ?? -99) >= 3;
-  const card = behind ? 'd' + (st.stuck[s] != null ? st.stuck[s] : Math.floor(r() * 6)) : st.deck[st.di++];
+  const gap = L ? st.pos[L] - from : 0, behind = st.extras && L && gap >= 20 && mine - (st.boostAt[s] ?? -99) >= 2; /* cyfix-p1 */
+  const bp = behind && gap >= 40 && st.stuck[s] == null ? PICK.find(i => i > from && i < st.pos[L]) : null;
+  const card = behind ? (bp != null ? 'p' + bp : 'd' + (st.stuck[s] != null ? st.stuck[s] : Math.floor(r() * 6))) : st.deck[st.di++];
   const mv = { by: s, from, card, to: from, via: null, auto: !!auto, n: ++st.drawN, t0: Date.now() };
   if (behind) { mv.boost = 1; st.boostAt[s] = mine }
   st.draws[s] = mine + 1; let again = false;
@@ -91,7 +92,7 @@ function end(st, ctx, w) {
 }
 module.exports = {
   key: 'tvcandy', title: 'Candy Land', icon: '🍭', cat: 'Board', min: 2, max: 5, hideHost: true,
-  blurb: 'Draw color cards on your phone and race your gingerbread pawn to the Candy Castle on the big board.',
+  blurb: 'Draw color cards on your phone and race to the Candy Castle on the big board.',
   N, C, PIC, GUM, RUSH, SHORT,
   create(ctx, o) {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 5), sv = (ctx.saved.seen && ctx.saved.seen.tvcandy) || {}, z = v => Object.fromEntries(P.map(s => [s, v]));

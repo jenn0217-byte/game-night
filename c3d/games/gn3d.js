@@ -436,6 +436,15 @@ class Person {
       if (kind === 'bat' && Object.values(meta.clips || {}).some(c => c.bat_in_handR)) { // v1.2: the bat sits in the baked two-hand grip
         const g = new T.CylinderGeometry(21 * K, 8 * K, 380 * K, 20) /* fix6-bat size */; g.translate(0, 175 * K, 0); g.rotateX(Math.PI / 2);
         const w = new T.Group(); w.matrixAutoUpdate = false; w.add(new T.Mesh(g, std('#c99a5b', { roughness: .45 }))); this.bones[BNM('hand.R')].add(w); this.batM = w; this.props.bat = w; w.visible = true; return }
+      if (kind === 'cue' || kind === 'mallet') { /* nrfig-p1: pool cue (held upright at the side, tip up) and air hockey mallet */
+        const mx0 = this.mixer; mx0.stopAllAction(); for (const n in this.bones) this.bones[n].quaternion.copy(this.rest[n].q); this.body.updateMatrixWorld(true);
+        const h0 = this.bones.handR, hl0 = this.body.worldToLocal(h0.getWorldPosition(new T.Vector3())), w0 = new T.Group(); this.body.add(w0);
+        if (kind === 'cue') { const L0 = 1020 * K, sh = new T.Mesh(new T.CylinderGeometry(4.5 * K, 10 * K, L0, 16), std('#d9a865', { roughness: .4 })), bt = new T.Mesh(new T.CylinderGeometry(10.2 * K, 10.6 * K, 260 * K, 16), std('#3a2418', { roughness: .35 })), tp = new T.Mesh(new T.CylinderGeometry(4.6 * K, 4.6 * K, 14 * K, 12), std('#f4f4f0', { roughness: .5 }));
+          sh.position.y = L0 / 2 - 300 * K; bt.position.y = -300 * K + 130 * K; tp.position.y = L0 - 300 * K + 7 * K; w0.add(sh, bt, tp); w0.userData.cue = 1 }
+        else { const b = new T.Mesh(new T.CylinderGeometry(46 * K, 50 * K, 22 * K, 24), std(window.__nrMal || '#e8414f', { roughness: .4 })), kn = new T.Mesh(new T.CylinderGeometry(15 * K, 20 * K, 46 * K, 16), std('#f4f4f0', { roughness: .4 })); b.position.y = -40 * K; kn.position.y = -10 * K; w0.add(b, kn) }
+        w0.position.set(hl0.x, hl0.y, hl0.z + 8 * K); this.body.updateMatrixWorld(true); h0.attach(w0); this.props[kind] = w0;
+        const c0 = this.anim && this.acts[this.anim]; if (c0) c0.play(); this.props[kind].visible = true; return;
+      }
       const g = kind === 'bat' ? new T.CylinderGeometry(21 * K, 8 * K, 380 * K, 16) : kind === 'dart' ? new T.CylinderGeometry(2.2 * K, .6 * K, 40 * K, 8) : new T.SphereGeometry(kind === 'baseball' ? 9 * K : 27 * K, 20, 12);
       const m = new T.Mesh(g, std(kind === 'bat' ? '#c99a5b' : kind === 'dart' ? '#e8e8ee' : kind === 'baseball' ? '#f7f5ef' : '#2b5bd8', { roughness: .45 }));
       if (kind === 'bat' || kind === 'dart') m.rotation.x = Math.PI / 2;

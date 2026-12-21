@@ -540,7 +540,7 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
       case 'rush': return [`${mv.boost ? 'Comeback boost + ' : ''}Sugar Rush! Draw again`, 'good'];
       case 'cut': return [`${mv.via === 4 ? 'Rainbow Trail' : 'Cotton Candy Pass'}!`, 'good'];
       case 'back': return [`Oh no, back to ${esc(CDL.PIC[mv.to][1])}!`, 'bad'];
-      case 'pic': return [`Whoosh! ${esc(CDL.PIC[mv.to][1])}`, 'good'];
+      case 'pic': return [`${mv.boost ? 'Comeback boost! ' : 'Whoosh! '}${esc(CDL.PIC[mv.to][1])}`, 'good'];
       case 'boost': return ['Comeback boost! Free double', 'good'];
       case 'freed': return ['Free from the gum!', 'good'];
       case 'double': return ['Double!', 'good'];
@@ -613,7 +613,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     let m;
     if (p.phase === 'turn') { const lt = p.lastTrap && L.now() - p.lastTrap.t0 < 3500 && p.lastTrap.by === p.turn ? `${nm(S, p.turn)} dropped gum in front of ${nm(S, p.lastTrap.on)}!` : null;
       m = `${lt || nm(S, p.turn) + "'s turn"}<small>${p.stuck[p.turn] != null ? `Stuck in gum: needs ${CDL.NAME[p.stuck[p.turn]].toLowerCase()}. ` : ''}Draw a card on your phone${secs <= 10 ? ` · ${secs}` : ''}</small>` }
-    else if (mv) m = `${nm(S, mv.by)} drew ${t < 700 ? '…' : cardName(mv.card)}${mv.boost && t >= 700 ? '<small>Comeback boost: a free double</small>' : ''}${mv.auto && t >= 700 && !mv.boost ? '<small>Drawn automatically</small>' : ''}`;
+    else if (mv) m = `${nm(S, mv.by)} drew ${t < 700 ? '…' : cardName(mv.card)}${mv.boost && t >= 700 ? `<small>Comeback boost: a free ${mv.card[0] === 'p' ? 'picture card' : 'double'}</small>` : ''}${mv.auto && t >= 700 && !mv.boost ? '<small>Drawn automatically</small>' : ''}`;
     else m = '';
     const cardBox = mv ? `<div class="cyflip go" data-n="${mv.n}">${card(null, 1)}${card(mv.card, 1)}</div>` : p.mv ? `<div class="cyflip up">${card(null, 1)}${card(p.mv.card, 1)}</div>` : `<div class="cyflip">${card(null, 1)}${card(null, 1)}</div>`;
     return { ban: `<b>Candy Land</b><span>Find the Candy Castle · ${p.left} cards left</span>`, card: cardBox, msg: m,
@@ -657,14 +657,19 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       if (ms.st === 'done') { const c = callText(S, mv); if (c && calls.__n !== mv.n) { calls.__n = mv.n; calls.innerHTML = `<div class="cycall ${c[1]}">${c[0]}</div>`; try { L.sfx(c[1] === 'win' ? 'win' : c[1] === 'bad' ? 'wrong' : 'ding') } catch (_) { } setTimeout(() => { if (calls.__n === mv.n) calls.innerHTML = '' }, (p.timing.call || 1100) + 900) }
         else if (!c) try { L.sfx('pop') } catch (_) { } } }
       if (ms.st === 'card' && el.__flip !== mv.n) { el.__flip = mv.n; try { L.sfx('reveal') } catch (_) { } } }
-    else if (calls.innerHTML && p.phase === 'turn' && !(p.mv && L.now() - p.mv.t0 < 15000)) calls.innerHTML = '';
+    else if (calls.innerHTML && p.phase === 'turn') { calls.innerHTML = ''; calls.__n = null } /* cyfix-p1: never into the next turn */
   }
   /* cy3d-p1: the board in real 3D (cy3d.js); the flat board stays as the fallback (?cy3d=0) */
   if (!window.CY3D && !document.getElementById('cy3d-js')) { const sj = document.createElement('script'); sj.id = 'cy3d-js'; sj.src = './cy3d.js?v=1'; document.head.appendChild(sj) }
   { const st = document.createElement('style'); st.textContent = `.cytv.cy3{background:#ffd9ec}.cytv.cy3::before{display:none}.cy3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cytv.cy3 .cyboard>svg,.cytv.cy3 .cypw{display:none}.cytv.cy3 .cymsg{background:rgba(255,255,255,.94);color:#2A2D3A;border-radius:28px;padding:16px 24px;text-shadow:none;box-shadow:0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban{background:#fff;color:#2A2D3A;border-left-color:#E0559A;box-shadow:inset 0 -5px 0 #FF9CC9,0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban b{color:#C2337A}.cytv.cy3 .cyrow{background:rgba(255,255,255,.94);color:#2A2D3A;box-shadow:0 4px 12px rgba(120,20,70,.14)}.cytv.cy3 .cyrow.on{background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 28%,#fff),#fff);border-color:#E0559A}.cytv.cy3 .cyrow .sq{color:#C2337A}.cytv.cy3 .cymsg{font-size:52px}.cytv.cy3 .cymsg small{font-size:30px;opacity:.85}.cytv.cy3 .cyrow b{font-size:36px}.cytv.cy3 .cyside.many .cymsg{font-size:44px}.cytv.cy3 .cyside{z-index:2}
 .cytv.cy3 .cyside::before{content:"";position:absolute;inset:-36px -48px -30px -40px;background:linear-gradient(90deg,rgba(255,214,232,0),rgba(255,214,232,.25) 18%,rgba(255,200,225,.4));z-index:-1;border-radius:60px 0 0 60px}
-.cytv.cy3 .cyset{z-index:6}`; document.head.appendChild(st) }
+.cytv.cy3 .cyset{z-index:6}
+/* cyfix-p1 */.cyset{background:#fff;color:#2A2D3A;border:6px solid #FF9CC9;box-shadow:0 18px 50px rgba(120,20,70,.25);font-family:Fredoka,Nunito,sans-serif}.cyset h1{color:#C2337A;text-shadow:none}.cyset p{color:#2A2D3A}.cyset .ppl>div{color:#2A2D3A}.cyset .how div{background:#FFE6F1;color:#2A2D3A}.cyset .how b{color:#C2337A}.cyset .first{color:#C2337A}.cyset .fd.win .cyflip{animation-name:cyfw2}@keyframes cyfw2{to{filter:drop-shadow(0 0 22px #FF9CC9) drop-shadow(0 0 8px #E0559A);transform:scale(1.08)}}
+.cypw2{gap:14px}.cypw2 .cywho{font-size:26px}.cymeb{display:flex;align-items:center;gap:16px;justify-content:center;width:100%}.cymeb .cyfig{width:110px;height:150px;display:grid;place-items:end center}.cymeb .cyfig>*{max-width:100%;max-height:100%}.cypos{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.cysq2{display:flex;align-items:center;gap:10px;font-family:"SW Display",Fredoka,ui-rounded,sans-serif;font-size:56px;line-height:1;color:#2A2D3A}.cysq2 i{width:22px;height:22px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pc)}
+.cytrk{position:relative;width:88%;height:44px;margin:4px 0 2px}.cytrk .ln{position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#FF6B8A 0 14px,#FFB347 14px 28px,#FFE066 28px 42px,#7BD389 42px 56px,#6FB7FF 56px 70px,#B78CFF 70px 84px)}.cytrk span{position:absolute;top:9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--pc);border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}.cytrk span.me{top:5px;width:28px;height:28px;margin-left:-14px;border-color:#2A2D3A;z-index:2}.cytrk b{position:absolute;top:28px;font-size:12px;font-weight:900;opacity:.7}.cytrk .st{left:0}.cytrk .ca{right:0}
+.cyld{display:flex;flex-direction:column;align-items:center;gap:6px}`; document.head.appendChild(st) }
   function cy3(el, S, p, ms, mv, base) {
     if (!window.CY3D) return;
     const turn = p.phase === 'setup' ? null : mv ? mv.by : p.turn, done = ms && ms.st === 'done';
@@ -677,6 +682,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     const traps = {}; Object.keys(p.traps || {}).forEach(k => { traps[k] = { col: colOf(S, p.traps[k]) } });
     try { window.CY3D.frame(el, S, list, { CDL, focus: turn, phase: p.phase, traps, win: p.phase === 'end' && !!(p.over && p.over.winner), wn: p.over && p.over.winner ? String((S.names || {})[p.over.winner] || p.over.winner) : '', wc: p.over && p.over.winner ? colOf(S, p.over.winner) : '' /* rvw-p7 */, mv: ms && mv ? { st: ms.st, u: ms.u, left: ms.left, at: ms.at, by: mv.by, with: mv.with, from: mv.from, to: mv.to, via: mv.via, card: mv.card, call, n: mv.n } : null /* mv-p1 */ }) } catch (e) { (window.CY3D.err || []).push('frame ' + e.message) }
   }
+  /* cyfix-p1 */ (function rxf() { if (!window.RX || !RX.in) return setTimeout(rxf, 500); if (RX.in.__cy) return; const o = RX.in; RX.in = function (m) { if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') m = Object.assign({}, m, { ev: (m.ev || []).filter(e => e.lead) }); return o.call(this, m) }; RX.in.__cy = 1 })();
   L.game('tvcandy', {
     title: 'Candy Land', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
@@ -689,9 +695,9 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) return paint(el, `<div class="cywait"><b>Watch the TV</b><span>Candy Land is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0]) return paint(el, `<div class="cywait">${L.fig(me, 'happy')}<b>Candy Land</b><span>${nm(S, p.P[0])} starts the game.</span></div>`);
-        return paint(el, `<h1 class="h">Candy Land</h1><p class="hs">Draw cards on your phone, race your gingerbread pawn to the Candy Castle on the TV.</p>
+        return paint(el, `<h1 class="h">Candy Land</h1><p class="hs">Draw cards on your phone and race to the Candy Castle on the TV.</p>
           <div class="cylbl">Rules</div><div class="cyseg">${[[1, 'With extras'], [0, 'Classic']].map(([v, t]) => `<button class="${p.extras === v ? 'on' : ''}" data-a="cy-extras" data-v="${v}">${t}</button>`).join('')}</div>
-          <p class="hs">${p.extras ? 'Extras: once a game you can drop a gum trap in front of the leader, and anyone 25 squares behind gets a free double.' : 'Classic: just the cards, the shortcuts, the gum squares and the Sweet Swap.'} About ${Math.round(p.P.length * 22 * 6 / 60)} minutes.</p><button class="btn pink" data-a="cy-go">Start</button>`);
+          <p class="hs">${p.extras ? 'Extras: once a game you can drop a gum trap in front of the leader, and anyone 20 squares behind gets free catch-up cards.' : 'Classic: just the cards, the shortcuts, the gum squares and the Sweet Swap.'} About ${Math.round(p.P.length * 22 * 6 / 60)} minutes.</p><button class="btn pink" data-a="cy-go">Start</button>`);
       }
       const pc = colOf(S, me), sq = p.pos[me];
       if (p.phase === 'first') return paint(el, `<div class="cyp"><div class="cywho">${p.first === me ? 'You go first!' : nm(S, p.first) + ' goes first'}</div><div class="sub">You drew ${cardName(p.fd[me])}</div>${card(p.fd[me])}</div>`);
@@ -700,8 +706,10 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
         <button class="cypdraw go" data-a="cy-draw" aria-label="Draw a card">${card(null)}</button><div class="sub">Tap the cards to draw</div>
         ${p.canTrap ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${nm(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`);
       const mv = p.mv, who = p.phase === 'move' && mv ? mv.by : p.turn;
-      return paint(el, `<div class="cyp"><div class="cywho">${who === me ? 'Watch the TV!' : nm(S, who) + "'s turn"}</div><span class="cysq" style="--pc:${pc}">${sqTxt(sq)}</span><div class="sub">${stuck != null ? `stuck in gum: you need ${CDL.NAME[stuck].toLowerCase()}` : 'your square'}</div>
-        ${mv ? `${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : nm(S, mv.by)} drew ${cardName(mv.card)}</div>` : ''}</div>`);
+      const trk = `<div class="cytrk"><i class="ln"></i>${p.P.map(s => { const v = p.pos[s], f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N); return `<span class="${s === me ? 'me' : ''}" style="left:${(f * 100).toFixed(1)}%;--pc:${colOf(S, s)}"></span>` }).join('')}<b class="st">Start</b><b class="ca">Castle</b></div>`;
+      return paint(el, `<div class="cyp cypw2"><div class="cywho">${who === me ? 'Watch the TV!' : nm(S, who) + "'s turn"}</div>
+        <div class="cymeb"><div class="cyfig">${L.fig(me, who === me ? 'cheer' : 'happy')}</div><div class="cypos"><span class="cysq2"><i style="--pc:${pc}"></i>${sqTxt(sq)}</span><div class="sub">${stuck != null ? `stuck in gum: you need ${CDL.NAME[stuck].toLowerCase()}` : sq >= 0 && sq < N ? `your square · ${N - 1 - sq} to the castle` : 'your square'}</div></div></div>
+        ${trk}${mv && p.phase === 'move' ? `<div class="cyld">${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : nm(S, mv.by)} drew ${cardName(mv.card)}</div></div>` : `<div class="sub" style="margin-top:6px">Your phone buzzes when it's your turn</div>`}</div>`); /* cyfix-p1 */
     },
     act(a, b) {
       const d = b && b.dataset || {};

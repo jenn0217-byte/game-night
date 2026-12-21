@@ -196,7 +196,7 @@ TCVD.tanks={
       const lg=c.createLinearGradient(bx,by,ex,ey);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(.6,'rgba(255,255,255,.55)');lg.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=lg;c.beginPath();c.moveTo(bx,by);c.lineTo(ex+nx*.75,ey+ny*.75);c.arc(ex,ey,.75,Math.atan2(ny,nx),Math.atan2(-ny,-nx),true);c.lineTo(bx,by);c.closePath();c.fill();
       const a=Math.round(S.tvAim.ang),al=a>90?180-a:a;c.fillStyle='#fff';c.font=mgFont(2.4,800);c.textAlign=ex>x?'left':'right';c.textBaseline='middle';c.fillText(al+'°',ex+(ex>x?2:-2),ey);c.textAlign='center';c.font=mgFont(3.4,900);c.textAlign=ex>x?'right':'left';c.fillText(/* tg-p34 pow */'Power '+Math.round(S.tvAim.pow),x+(ex>x?-6:6),y-(TV?4:5.2))/* tg-p21 pow */}
     else if(!TV&&g.status==='active'&&g.turn!==me&&(!P||P.by===me)){const sent=P&&P.by===me;c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.roundRect?c.roundRect(24,H*.42-3.4,52,6.8,1.4):c.rect(24,H*.42-3.4,52,6.8);c.fill();c.fillStyle='#fff';c.font=mgFont(2.7,900);c.textAlign='center';c.textBaseline='middle';
-      c.fillText(sent?'SENT ✓':left!=null?`${nameOf(opp).toUpperCase()}'S SHOT · ${Math.max(0,Math.ceil(left))}`:'WAITING FOR OPPONENT'+'.'.repeat(1+Math.floor(t/500)%3),50,H*.42)}
+      c.fillText(sent?'DONE ✓':left!=null?`${nameOf(opp).toUpperCase()}'S SHOT · ${Math.max(0,Math.ceil(left))}`:'WAITING FOR OPPONENT'+'.'.repeat(1+Math.floor(t/500)%3),50,H*.42)}
     /* shell and explosion */if(P){const el=(performance.now()-P.t0)/1000,path=P.shots[0],dur=path.length*TK.DT*2;
       if(!P.snd){P.snd=1;tkSnd('fire');P.wh=tkSnd('whistle',dur)}
       if(el<dur){const i=Math.min(path.length-1,Math.floor(el/(TK.DT*2)));c.lineCap='round';for(let k=Math.max(1,i-16);k<=i;k++){const f=(k-(i-16))/16,[x0,y0]=path[k-1],[x1,y1]=path[k];c.strokeStyle=`rgba(255,255,255,${Math.max(0,f)*.95})`;c.lineWidth=.25+f*.55;c.beginPath();c.moveTo(mx(x0),Y(y0));c.lineTo(mx(x1),Y(y1));c.stroke()}
@@ -218,3 +218,5 @@ TCVD.tanks={
 
 window.TKX={TK,TK_MAPS,TK_MAPN,tkMap,tkFire,tkApply,tkWind,tkHp,tkPre,tkNewGame,tkSnd,D:TCVD.tanks};
 })();
+
+/* ft21sent */

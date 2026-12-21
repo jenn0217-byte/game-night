@@ -69,6 +69,17 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .ymarks i{position:absolute;top:0;font-style:normal;font-family:"DW Type";font-size:24px;color:#7c7366;transform:translateX(-50%)}
 .dwc .ymarks i:before{content:"";position:absolute;left:50%;top:-10px;width:3px;height:9px;background:#9b9183}
 .dwc .ycray{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dwc .ybig,.dwc .ysub{position:relative;z-index:2} /* nrlive-p1: title above the crayon lines */
+.dwc .ymarks i{color:#4a4038!important;font-weight:700;opacity:1!important}
+.dwc .yinkp{position:relative;width:150px;height:118px;margin:0 auto 10px;background:#fffdf8;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.12),0 0 0 4px var(--ic);transform:rotate(-2deg)}
+.dwc .yinkp svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.dwc .yinkp path{fill:none;stroke:var(--ic);stroke-width:3.2;stroke-linecap:round;opacity:.8}
+.dwc .yinkp path.ynw{stroke-dasharray:1;stroke-dashoffset:1;animation:ywdraw .7s ease-out forwards}
+.dwc .yinkp.ylive{animation:yinkw .25s ease-in-out 4}
+@keyframes yinkw{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-4px)}}
+.dwc .yinkp.yfin{opacity:.55}
+.dwc .yinkp em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34px sans-serif;color:#b9b0a4;font-style:normal;animation:yinkd 1.2s ease-in-out infinite}
+@keyframes yinkd{50%{opacity:.3}}
 .dwc .ycray path{fill:none;stroke-width:22;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ywdraw 1.6s ease-out forwards;opacity:.9}
 .dwc .ybig{font-family:"DW Type",monospace;font-size:170px;line-height:1;transform:rotate(-3deg);text-shadow:4px 4px 0 #fff;animation:ywslam .6s cubic-bezier(.3,1.5,.5,1) both;text-align:center}
 .dwc .ycards{display:flex;gap:44px;justify-content:center;flex-wrap:wrap}
@@ -202,6 +213,24 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
   const badge = (S, p) => `<div class="ybadge"><small>${esc(String(S.join || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''))}</small><b>ROUND ${p.round || 1}${p.di ? ' · ' + p.di + '/' + p.dn : ''}</b></div>`;
   const ul = () => `<svg class="yul" viewBox="0 0 600 22" preserveAspectRatio="none"><path pathLength="1" d="M6 14 C 120 4, 220 20, 330 10 S 520 6, 594 12"/></svg>`;
   const heads = (S, p, list, done, nw, artist, cls) => `<div class="yheads ${cls || (list.length > 5 ? 'ymany' : '')}">${list.map(s => `<div class="yhd ${s === artist ? '' : done.includes(s) ? (nw.has(s) ? 'ypop' : '') : 'ywait'}"><div class="yring">${av(s)}</div>${s === artist ? '<b class="ypen2">✏️</b>' : done.includes(s) ? '<b class="ychk">✓</b>' : ''}<span>${nm(S, s)}</span></div>`).join('')}</div>`;
+  /* nrlive-p1: a little sketch pad over each player that fills with scribbles as they draw (count of lines only, never the drawing) */
+  const inkSeen = {};
+  function inkHeads(p, h, list, done) {
+    if (window.__nrlOff || !p.ink || p.phase !== 'draw') return h;
+    let i = 0;
+    return h.replace(/<div class="yhd([^"]*)">/g, (m0, c) => {
+      const s = list[i], k = i++; if (!s) return m0;
+      const n = Math.min(16, p.ink[s] || 0), was = inkSeen[p.gid + s] || 0; inkSeen[p.gid + s] = n;
+      let ps = '';
+      for (let j = 0; j < n; j++) {
+        const r = q => { const x = Math.sin((k + 1) * 97.3 + j * 13.7 + q * 7.1) * 43758.5; return x - Math.floor(x) };
+        const x0 = 14 + r(1) * 60, y0 = 14 + r(2) * 60, x1 = 14 + r(3) * 70, y1 = 14 + r(4) * 70, cx = 10 + r(5) * 80, cy = 10 + r(6) * 80;
+        ps += `<path d="M${x0.toFixed(0)} ${y0.toFixed(0)} Q${cx.toFixed(0)} ${cy.toFixed(0)} ${x1.toFixed(0)} ${y1.toFixed(0)}"${j >= was ? ' class="ynw" pathLength="1"' : ''}/>`;
+      }
+      const fin = done.includes(s);
+      return `<div class="yhd${c}"><div class="yinkp ${fin ? 'yfin' : n > was ? 'ylive' : ''}" style="--ic:var(--${s})"><svg viewBox="0 0 100 100">${ps}</svg>${!n && !fin ? '<em>...</em>' : ''}</div>`;
+    });
+  }
   function pencil(p) { // timer: a pencil along the bottom that wears down, with seconds marks under it
     const D = Math.max(1, (p.dl - p.t0) / 1000), step = D > 60 ? 15 : D > 30 ? 10 : 5, marks = [];
     for (let s = step; s < D - step / 2; s += step) marks.push(`<i style="left:${s / D * 100}%">${s}</i>`);
@@ -270,7 +299,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         const d = p.drew || [], nw = popIn(d), col = p.phase === 'collect';
         return W(`${crayons(p)}${badge(S, p)}<div class="ymid" style="flex-direction:column;gap:30px"><div class="ybig">${col ? 'pencils down!' : 'time to draw!'}</div>
           <div class="ysub" style="font-size:54px">${col ? 'Sending your drawings...' : "Your prompt is on your phone. Don't let anyone see it!"}</div></div>
-          ${heads(S, p, PL(p), d, nw)}${col ? '<div style="height:104px"></div>' : pencil(p)}`);
+          ${inkHeads(p, heads(S, p, PL(p), d, nw), PL(p), d)}${col ? '<div style="height:104px"></div>' : pencil(p)}`);
       }
       if (p.phase === 'show') {
         sfxOnce('sh' + key, 'whoosh');
@@ -394,7 +423,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { if (k.p.length >= MAXP || this.total > MAXT) break; const [x, y] = pt(ev); const lx = k.p[k.p.length - 2], ly = k.p[k.p.length - 1]; if (Math.abs(x - lx) + Math.abs(y - ly) < 4) continue; k.p.push(x, y); this.total += 2 }
         this.drawLast();
       });
-      const up = () => { if (!down) return; down = false; this.save() };
+      const up = () => { if (!down) return; down = false; this.save(); try { const n = this.strokes.length, t = Date.now(); if (n !== this.inkN && t - (this.inkT || 0) > 450) { this.inkN = n; this.inkT = t; L.g('ink', { n }) } } catch (_) { } /* nrlive-p1 */ };
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     },

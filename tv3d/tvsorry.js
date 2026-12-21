@@ -113,6 +113,8 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxside .lsb-col-list .lsb-chip{padding-right:22px}.sxside .lsb-chip span{flex:1;font-size:28px;max-width:none}
 .sxside .lsb-chip .pz{display:flex;gap:7px}.sxside .lsb-chip .pz i{padding:0;min-width:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 3px var(--pc)}.sxside .lsb-chip .pz i.h{background:var(--pc);box-shadow:0 0 0 3px #fff}.sxside .lsb-chip .pz i.o{background:color-mix(in srgb,var(--pc) 50%,transparent)}
 .sxside .lsb-chip em{font-size:34px;min-width:30px}
+.sxside:has(.lsb-chip:nth-child(4)) .sxmid .sxcard{width:170px!important;height:232px!important} /* pf-sorry4 */
+.sxside:has(.lsb-chip:nth-child(4)) .lsb-col-list{gap:12px!important}.sxside:has(.lsb-chip:nth-child(4)) .lsb-chip{min-height:0!important;height:88px!important;padding-top:0!important;padding-bottom:0!important}.sxside:has(.lsb-chip:nth-child(4)){gap:14px!important}
 .sxmid{padding:8px 0}
 .sxslam{position:absolute;left:0;top:0;width:1140px;height:1080px;pointer-events:none;z-index:5}
 .sxslam-in{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);display:flex;align-items:center;gap:26px;padding:22px 52px 22px 26px;background:linear-gradient(#E8414B,#a81f2c);border:7px solid #FFD447;border-radius:28px;box-shadow:0 16px 0 rgba(0,0,0,.35),0 0 80px rgba(0,0,0,.4);animation:sxslam .5s cubic-bezier(.3,1.7,.5,1) both}
