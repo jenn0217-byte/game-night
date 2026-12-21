@@ -96,3 +96,35 @@ body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):
 html.once #gm .mcb{display:block!important;height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html.once #gm :is(.mcb .st,.mcarr){display:none!important}
 #gm .lfwait b{color:#fff!important}#gm .lfwait span{color:#FFE3F0!important}
+/* spx-p1 sports check on the phone (Dec 21) */
+.sbxa{grid-template:100%/100%}
+#tvstage .sbxw.fit{transform:scale(.86)}
+#tvstage .bwtot em,#tvstage .bwtot em.u4h{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#tvstage :is(.dttally,.sbtally,.artally){background:rgba(255,255,255,.96)!important;border:0!important;color:#2A2D3A!important}
+#tvstage :is(.dttally,.sbtally,.artally)>span{background:#FFE3EF!important;color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important}
+#tvstage :is(.dttally,.sbtally,.artally)>b,#tvstage .bwtot{background:#F2559A!important;color:#fff!important}
+#tvstage .bwpinbox{background:rgba(255,255,255,.95)!important;border:3px solid #F7B6D2}
+#tvstage .bwpinbox .bwpins i{background:#FFF0F6!important;border-color:#F7B6D2!important}#tvstage .bwpinbox .bwpins i.up{background:#F2559A!important;border-color:#C2337A!important}
+#tvstage .sbxw~.bwspd{top:462px;background:#F2559A;color:#fff}
+#tvstage .sbxw~.bwmark.n{top:32%}#tvstage .sbxw~.bwmark.low{top:42%}
+#tvstage :is(.bwcard,.bwrow,.bwwho b){color:#2A2D3A!important}#tvstage .bwcard{background:rgba(255,255,255,.97)!important;border:0!important}
+#tvstage .hdballs.sbxballs{left:28px;top:172px;transform:none;zoom:1.5;display:grid;grid-template-columns:repeat(5,26px);border-radius:20px;padding:10px 12px;margin:0;top:115px}
+#tvstage .hdballs.sbxballs i:not(.hr):not(.out){background:#FFE3EF;color:#2A2D3A}#tvstage .hdballs.sbxballs i.now{background:#fff;box-shadow:0 0 0 3px #F2559A}
+#tvstage .hdpitch{top:340px!important;background:rgba(255,255,255,.95);color:#2A2D3A}#tvstage .hdpitch b{color:#E0357F}
+#tvstage .hdgo{left:70%!important;top:52%!important;color:#FF8FC0}
+#tvstage .arhud .sbxw~.arwind{top:172px;right:28px;background:rgba(255,255,255,.95);color:#2A2D3A}#tvstage .arwind *{color:inherit}
+/* Flick Kick: the whole goal fits, the score cards sit in a row under the picture */
+html.focus .fktv{overflow:visible!important}
+html.focus #tvstage:has(.fktv){overflow:visible}html.focus #tvwrap:has(.fktv){background:#FFDCEA}
+html.focus .fkside{left:0!important;right:auto!important;width:1286px!important;top:1080px!important;bottom:auto!important;height:auto!important;padding:20px 24px!important;box-shadow:none!important;background:none!important;box-sizing:border-box;gap:14px}
+html.focus .fkside .fkhd,html.focus .fkside .fkkey{display:none!important}
+html.focus .fkside .fkrows{flex-direction:row;flex-wrap:wrap}html.focus .fkside .fkrow{flex:1 1 45%;min-width:0;box-sizing:border-box}
+/* Snowball: every row keeps its height, so the pink throw button is whole */
+#gm .snc>*{flex-shrink:0}
+html.focus #tvwrap:has(.sntv,.sntop,.snboard){background:#D9E4F0}
+html:root .sbxa>.av{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+html.focus #tvstage .snban{left:170px!important}
+/* start screens: the picked option is always the same dark chip (no yellow, green or blue ones) */
+html :is(.hdopt,.bxopt,.fkkicks,.qbn,.snseg,.hyseg,.tnopt) button.on{background:#2A2D3A!important;color:#fff!important;box-shadow:none!important}
+.bwhud:has(>.bwcard)>.bwmini{display:none}
+#tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.gfprompt,.hdprompt,.snprompt){border-color:#F2559A!important;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(42,45,58,.25)!important}#tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.hdprompt).go{background:linear-gradient(180deg,#F86AA6,#E2468A)!important;color:#fff!important;border-color:#fff!important}
