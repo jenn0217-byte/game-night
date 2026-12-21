@@ -69,3 +69,9 @@ html.gpm .n3pan,html.gpm .p2map{bottom:150px!important}
 /* gpgolf-p2: big result word + readable scorecard on the phone */
 html.gpm .gfpop{font-size:270px;-webkit-text-stroke:14px #0d2a1f}html.gpm .gfpop.big{font-size:300px}html.gpm .gfpop.small{font-size:210px}html.gpm .gfpop.water{font-size:220px}
 html.gpm .gfcard{transform:translate(-50%,-50%) scale(1.85);top:46%}
+/* gpgolf-p3: course picture tiles on the setup card */
+html.gpm .g3set [data-g3=course]{position:relative;height:62px;min-width:0;flex:1 1 40%;background-size:cover;background-position:center;color:#fff;border:3px solid rgba(255,255,255,.55);border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding:0 6px 6px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8);overflow:hidden;box-shadow:inset 0 -30px 24px -10px rgba(0,0,0,.55)}
+html.gpm .g3set [data-g3=course]:not(.ghost){border-color:#FFD447;box-shadow:inset 0 -30px 24px -10px rgba(0,0,0,.55),0 0 0 3px #FFD447}
+html.gpm .g3set [data-g3=course].ghost{opacity:.85}
+html.gpm .g3set [data-g3=course][data-v=park]{background-image:url(cs/park.jpg)}html.gpm .g3set [data-g3=course][data-v=xmas]{background-image:url(cs/xmas.jpg)}html.gpm .g3set [data-g3=course][data-v=pirate]{background-image:url(cs/pirate.jpg)}html.gpm .g3set [data-g3=course][data-v=neon]{background-image:url(cs/neon.jpg)}html.gpm .g3set [data-g3=course][data-v=dino]{background-image:url(cs/dino.jpg)}
+html.gpm .g3set{max-height:calc(100dvh - 16px);overflow-y:auto;padding:12px 14px 14px}html.gpm .g3set p{margin:6px 0 4px}html.gpm .g3set .g3row .btn:not([data-g3=course]){padding:9px 10px;min-height:0}html.gpm .g3set .g3who{margin:8px 0 4px}html.gpm .g3set .btn.big{margin-top:4px}
