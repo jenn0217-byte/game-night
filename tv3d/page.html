@@ -8,7 +8,7 @@
 <div id="tvwrap"><div id="tvstage"></div></div>
 <div id="app"><div class="main" id="gm"></div></div>
 <script>window.GN3D_ROOT = new URL('../c3d/', document.baseURI).href;</script>
-<script src="map.js"></script><script src="lsk.js"></script><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- nrimp-p1: the TV hit moments (stars, sparks, hit-stop) on the phone too -->
+<script src="map.js"></script><script src="lsk.js"></script><script src="snd21.js?v=1"></script><!-- snd21-p1 --><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- nrimp-p1: the TV hit moments (stars, sparks, hit-stop) on the phone too -->
 <script>L.fig = (s, mood, cls) => `<div class="fig ${cls || ''} ${s}">${L.full(s, mood || '')}</div>`; L.connect = () => { };</script>
 <script>(function(){var g=new URLSearchParams(window.TV3DQ||location.search).get('g')||'tvbowl',M=window.TV3D_MAP||{},L0=(M[g]||[g]).map(function(f){return f+'.js'}).concat(['srv/'+g+'.js','srv/bots.js','host.js']);
 (function nx(i){if(i>=L0.length)return;var s=document.createElement('script');s.src=L0[i]+(window.TV3D_V?'?v='+TV3D_V:'');s.onload=function(){nx(i+1)};s.onerror=function(){console.error('load',L0[i]);nx(i+1)};document.body.appendChild(s)})(0)})();</script>
