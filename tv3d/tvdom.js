@@ -281,7 +281,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
     const trs = [me, 'mx', ...p.P.filter(q => q !== me)];
     const chips = trs.map(tr => { const c = col(tr), open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), can = selTr.has(tr), avail = tr === me || tr === 'mx' || open;
       return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : nm(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>` }).join('');
-    const TL = hand.length > 14 ? 66 : 76, nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
+    const TL = hand.length > 14 ? 66 : hand.length <= 12 && innerHeight > 760 ? 94 : 76 /* bdn-p15 */, nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
     const tiles = order.map(s => { const ch = chain.get(s), ok = myTurn && canPlay.has(s);
       return `<button class="dmh${ok ? ' ok' : myTurn ? ' no' : ''}${s === sel ? ' sel' : ''}${ch ? ' ch' : ''}${ch && ch.flip ? ' flip' : ''}${s === nt ? ' newt' : ''}" data-s="${s}" data-a="dm-t" aria-label="${s.replace('-', ' and ')}">${tileSVG(s, TL)}${ch ? `<i>${ch.n}</i>` : ''}</button>` }).join('');
     const act = noPlay ? `<div class="dmact">${p.bone && !p.drew ? `<button class="btn pink" data-a="dm-draw">PICK UP A TILE</button>` : `<button class="btn pink" data-a="dm-pass">PASS</button>`}</div>` : '';

@@ -45,6 +45,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgph .kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .hgph .kb button{min-height:48px;border-radius:12px;border:0;background:#2F7FD8;color:#fff;font-weight:900;font-size:20px;box-shadow:0 3px 0 #1B3E7A}
 .hgph .kb button[disabled]{background:#ddd;color:#999;box-shadow:none}
+.hgph .kb button.w[disabled]{background:#DCE9F8;color:#48658C}
 .hgph .kb button.y[disabled]{background:#BDEBA7;color:#2d5d16}.hgph .kb button.n[disabled]{background:#FFC2CF;color:#9c2238}
 `;
   if (!document.getElementById('hgcss')) { const st = document.createElement('style'); st.id = 'hgcss'; st.textContent = CSS; document.head.appendChild(st) }
@@ -90,8 +91,9 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
     if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
     const board = `<div class="pw">${esc(p.board.replace(/ /g, '  ').replace(/_/g, '_'))}</div>`;
-    if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}<p class="hs">You have ${p.scores[me]} points. Watch the TV!</p></div>`);
-    const kb = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : ''}" ${u ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join('');
+    const keys = live => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : live ? '' : 'w'}" ${u || !live ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join(''); /* bdn-p15 the letters stay in view while you wait */
+    if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`);
+    const kb = keys(true);
     paint(el, `<div class="hgph"><h1 class="h">Your turn!</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}<div class="kb">${kb}</div>
       <form data-form="hg" class="dgform"><input class="field" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Know it? Type the whole thing" enterkeyhint="send"><div class="row"><button class="btn pink">Solve it</button></div></form></div>`);
   }

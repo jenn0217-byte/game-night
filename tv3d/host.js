@@ -82,9 +82,17 @@
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
     try { wkHero() } catch (e) { }
     try { words(phEl); words(tvEl) } catch (e) { }
-    fitPad(); onceOv();
+    fboxM(); fitPad(); onceOv();
   }
   setInterval(() => { if (st && !over) push() }, 250);
+  let FB = null; /* foc-p1: frame the part of the TV picture that matters (measured live, so any number of players fits) */
+  function fboxM() { const F = ((window.TV3D_CFG || {})[KEY] || {}).fbox, ph = document.body.dataset.ph; if (!F) return;
+    if (['setup', 'over'].includes(ph) || F.ph && !F.ph.includes(ph)) { if (FB) { FB = null; fit() } return }
+    if (!FB && !document.documentElement.classList.contains('foc')) document.documentElement.classList.add('foc');
+    const s = tvEl.getBoundingClientRect(), k = s.width / (tvEl.offsetWidth || 1920); if (!k || document.documentElement.classList.contains('big')) return;
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9; tvEl.querySelectorAll(F.sel).forEach(e => { const q = e.getBoundingClientRect(); if (q.width < 2) return; a = Math.min(a, (q.left - s.left) / k); b = Math.min(b, (q.top - s.top) / k); c = Math.max(c, (q.right - s.left) / k); d = Math.max(d, (q.bottom - s.top) / k) });
+    if (c - a < 60) return; const m = F.m == null ? 22 : F.m; a = Math.max(0, a - m); b = Math.max(0, b - m); c = Math.min(1920, c + m); d = Math.min(1080, d + m + (F.b || 0));
+    const N = [a, b, c - a, d - b]; if (FB && N.every((v, i) => Math.abs(v - FB[i]) < 26)) return; FB = N; fit() }
   let OB = null; /* once-p1: where the TV board sits on the 1920x1080 stage */
   function onceOv() { const C = (window.TV3D_CFG || {})[KEY] || {}; if (!C.once) return; const R = document.documentElement;
     if (!OB) { const el = tvEl.querySelector(C.once.tv), s = tvEl.getBoundingClientRect(), k = s.width / (tvEl.offsetWidth || 1920); if (!el || !k) return; const r = el.getBoundingClientRect(); OB = { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; fit() }
@@ -93,7 +101,7 @@
       pe.forEach((e, i) => { const t = te.length === pe.length ? te[i] : te[0]; if (!t) return; let r = t.getBoundingClientRect(); if (te.length === 1 && pe.length > 1) { const cw = r.width / pe.length; r = { left: r.left + cw * i, top: r.top, width: cw, height: r.height } } /* one board, a row of buttons: one column each */ Object.assign(e.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: 30, opacity: 0, boxSizing: 'border-box' }) }) } }
   function fitPad() { // the pad's controls must fit the strip under the TV picture: shrink them if needed
     if (document.body.dataset.ph === 'setup' || document.documentElement.classList.contains('once')) { phEl.style.setProperty('--pz', 1); return }
-    const z = +getComputedStyle(phEl).getPropertyValue('--pz') || 1, need = phEl.scrollHeight / z, have = phEl.clientHeight;
+    const z = +getComputedStyle(phEl).getPropertyValue('--pz') || 1, need = Math.max(phEl.scrollHeight / z, document.documentElement.classList.contains('foc') ? (() => { const g = phEl.getBoundingClientRect(); let q = 0; phEl.querySelectorAll('*').forEach(e => { const y = e.getBoundingClientRect(); if (y.height) q = Math.max(q, y.bottom) }); return (q - g.top + 10) / z })() : 0), have = phEl.clientHeight;
     const k = Math.max(document.body.dataset.wait ? .3 : .55, Math.min(1, have / Math.max(1, need))); if (Math.abs(k - z) > .02) phEl.style.setProperty('--pz', k.toFixed(3)) }
   /* wkset-p1: a setup sheet with room to spare shows who is playing: your 3D character and your opponent */
   let WKH = null;
@@ -155,17 +163,18 @@
     else if (land) { const pw = Math.min(Math.round(w * .38), 320); sc = Math.min((w - pw) / 1920, h / 1080); W = 1920; H = 1080; top = Math.round((h - 1080 * sc) / 2) }
     else if (C.once && OB && !land && !['setup', 'over'].includes(document.body.dataset.ph)) { const m = 10; sc = Math.min((w - 2 * m) / OB.w, h * .62 / OB.h); W = 1920; H = 1080; pad = Math.round(h * (C.pad || .30)); sc = Math.min(sc, (h - pad - 2 * m) / OB.h); left = Math.round(w / 2 - (OB.x + OB.w / 2) * sc); top = Math.round((h - pad - OB.h * sc) / 2 - OB.y * sc) } /* once-p1: small board games show the board once, big, and you tap it */
     else if (C.focus && !land && !['setup', 'over'].includes(document.body.dataset.ph)) { const [fx, fy, fw, fh] = C.focus; pad = Math.round(h * (document.body.dataset.wait ? .22 : (C.pad || .34))); sc = Math.min(w / fw, (h - pad) / fh); W = 1920; H = 1080; left = Math.round(w / 2 - (fx + fw / 2) * sc); top = Math.round((h - pad - fh * sc) / 2 - fy * sc) } /* focus-p1: show the board part of the TV picture, as big as the phone allows */
+    else if (C.fbox && FB && !land && !['setup', 'over'].includes(document.body.dataset.ph)) { const [fx, fy, fw, fh] = FB; sc = Math.min(w / fw, h * (C.fbox.max || .46) / fh); pad = Math.round(h - fh * sc); W = 1920; H = 1080; left = Math.round(w / 2 - (fx + fw / 2) * sc); top = Math.round(-fy * sc) } /* foc-p1 */
     else if (C.crop || C.ovl) { /* upright-p1: a sideways game held upright = picture on top, controller under it */ pad = Math.round(h * (document.body.dataset.wait ? .17 : (C.pad || .30))); sc = Math.min((h - pad) / 1080, w / (C.minw || 700)); pad = Math.max(pad, h - Math.round(1080 * sc)); W = 1920; H = 1080; left = Math.round((w - 1920 * sc) / 2) } /* crop-p1: fill the picture by height, keep the middle */
     else if (C.wide) { sc = w / 1920; W = 1920; H = 1080; pad = C.pad ? Math.round(h * C.pad) : Math.round(h - 1080 * sc); top = Math.max(0, Math.round((h - pad - 1080 * sc) / 2)) }
     else { pad = Math.round(h * (document.body.dataset.wait ? Math.min(C.pad || .30, .17) : (C.pad || .30))); sc = w / 1080; W = 1080; H = Math.round((h - pad) / sc) }
-    R.classList.toggle('ovl', !!C.ovl); R.classList.toggle('turnme', false);
+    R.classList.toggle('foc', !!(C.fbox && FB && !land && !big && !['setup', 'over'].includes(document.body.dataset.ph))); R.classList.toggle('ovl', !!C.ovl); R.classList.toggle('turnme', false);
     R.classList.toggle('tvwide', !!(C.wide && !land) && !(C.once && OB)); R.classList.toggle('once', !!(C.once && OB && !land && !big)); R.classList.toggle('focus', !!(C.focus && !land && !big)); R.classList.toggle('land', land); R.style.setProperty('--tvpad', pad + 'px');
     tvEl.style.top = top + 'px'; tvEl.style.left = left + 'px'; tvEl.style.width = W + 'px'; tvEl.style.height = H + 'px'; tvEl.style.transform = `translate(0,0)${rot} scale(${sc})`;
   }
   /* big-p1: on a tall phone, a wide TV picture can be tapped to see it sideways, full size; tap again to go back */
   document.getElementById('tvwrap').addEventListener('click', e => { const C = (window.TV3D_CFG || {})[KEY] || {}; if (!C.wide || C.once || innerWidth > innerHeight) return; if (e.target.closest('button,[data-a],input')) return;
     document.documentElement.classList.toggle('big'); fit(); try { L.sfx('tap') } catch (_) { } try { localStorage.setItem('tv3d-bigseen', '1') } catch (_) { } const t = document.getElementById('bighint'); if (t) t.remove() });
-  setTimeout(() => { const C = (window.TV3D_CFG || {})[KEY] || {}; let seen = 0; try { seen = localStorage.getItem('tv3d-bigseen') } catch (_) { } if (!C.wide || C.once || seen || innerWidth > innerHeight) return;
+  setTimeout(() => { const C = (window.TV3D_CFG || {})[KEY] || {}; let seen = 0; try { seen = localStorage.getItem('tv3d-bigseen') } catch (_) { } if (!C.wide || C.once || C.fbox || seen || innerWidth > innerHeight) return;
     const t = document.createElement('div'); t.id = 'bighint'; t.textContent = 'Tap the picture to see it bigger'; document.getElementById('tvwrap').appendChild(t); setTimeout(() => t.remove(), 6000) }, 2500);
 
 
