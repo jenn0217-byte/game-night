@@ -281,7 +281,29 @@
     if (!r || !r.p || !r.p.bones || k <= 0) return; const V = (x, y, z) => new T.Vector3(x, y, z);
     if (kind === 'reach') for (const sd of ['L', 'R']) { const sx = sd === 'L' ? 1 : -1; qmAim(T, r, 'upper_arm' + sd, 'forearm' + sd, V(sx * .25, .35 + .5 * k, 1).lerp(V(sx * .7, -1, .1), 1 - k)); qmAim(T, r, 'forearm' + sd, 'hand' + sd, V(sx * .1, .55 * k, 1)) }
     if (kind === 'wrap') for (const sd of ['L', 'R']) { const sx = sd === 'L' ? 1 : -1; qmAim(T, r, 'upper_arm' + sd, 'forearm' + sd, V(sx * .45, -.1, 1)); qmAim(T, r, 'forearm' + sd, 'hand' + sd, V(-sx * .7, -.1, .7)) }
-    if (kind === 'tuck') { qmAim(T, r, 'upper_armR', 'forearmR', V(-.15, -1, .15)); qmAim(T, r, 'forearmR', 'handR', V(.35, .15, 1)) }
+    if (kind === 'tuck') { qmAim(T, r, 'upper_armR', 'forearmR', V(-.1, -1, .28)); qmAim(T, r, 'forearmR', 'handR', V(.62, .28, .75)) } /* qbhold-p1 cradle */
+  }
+
+  function qbHold(G) { /* qbhold-p1: the ball in their hands */
+    const T = G.T, GN = window.GN3DG, BL = G.ball, B = W.ball; if (window.__qbhOff || !GN || !QM.W3 || !BL) return; BL.rotation.x = 0; BL.rotation.z = 0;
+    const V = () => new T.Vector3(), hand = (r, sd) => { const Bn = r && r.p && r.p.bones; if (!Bn || !Bn['hand' + sd]) return null; const h = Bn['hand' + sd].getWorldPosition(V()), f = Bn['forearm' + sd] ? Bn['forearm' + sd].getWorldPosition(V()) : null; return f ? h.clone().addScaledVector(h.clone().sub(f).normalize(), .28) : h };
+    const recW = q => { const i = W.wr.indexOf(q); return i < 0 ? null : GN.rec(QM.W3, 'qw' + i) };
+    let p = null, aim = null; QM.hs = QM.hs || 1;
+    if (W.car && BL.visible) { const r = recW(W.car); if (r) { r.wrap.updateMatrixWorld(true); const since = W.t - W.caughtAt, hr = hand(r, 'R'), hl = hand(r, 'L');
+        if (hr) { const Bn = r.p.bones, el = Bn.forearmR && Bn.forearmR.getWorldPosition(V()), hw = Bn.handR.getWorldPosition(V()), tk = el ? el.clone().lerp(hw, .62).add(V().set(0, .12, 0)) : hr; p = tk; if (hl && since < .35) p = hl.clone().add(hr).multiplyScalar(.5).lerp(tk, Math.max(0, (since - .1) / .25)); aim = Bn.forearmR } } }
+    else if (W.hiked && !B && !W.res && BL.visible && window.__qbFW) { const r = GN.rec(window.__qbFW, W.s); if (r && r.wrap.visible !== false && r.p && r.p.bones) { r.wrap.updateMatrixWorld(true); const V3 = (x, y, z) => new T.Vector3(x, y, z); if (!QM.qbAct) { qmAim(T, r, 'upper_armR', 'forearmR', V3(-.8, .1, -.3)); qmAim(T, r, 'forearmR', 'handR', V3(-.1, 1, -.12)) } /* ball cocked up by the ear */
+        p = hand(r, 'R'); if (p) { const q = r.wrap.getWorldQuaternion(new T.Quaternion()); p.add(V3(0, .1, .1).applyQuaternion(q)); BL.quaternion.copy(q); BL.rotateY(-Math.PI / 2); QM.rel = p.clone() } } }
+    else if (B && !W.car && BL.visible) {
+      const e = Math.min(1, B.t / B.dur);
+      if (QM.rel && B.t < .14) p = QM.rel.clone().lerp(BL.position, B.t / .14);
+      let tgt = null, bd = 1e9; for (const q of W.wr) { const dd = Math.hypot(q.x - B.tx, q.y - B.ty); if (dd < bd) { bd = dd; tgt = q } }
+      if (tgt && e > .82 && bd < 6) { const r = recW(tgt); if (r) { r.wrap.updateMatrixWorld(true); const hr = hand(r, 'R'), hl = hand(r, 'L'); if (hr && hl) { const m = hr.add(hl).multiplyScalar(.5); p = (p || BL.position.clone()).lerp(m, Math.min(1, (e - .82) / .18)) } } }
+    }
+    if (W.ball == null) QM.relKid = W.kid; else if (QM.relKid !== W.kid) QM.rel = null;
+    if (!p) { BL.scale.setScalar(1); return }
+    BL.position.copy(p); const held = !B || W.car; BL.scale.setScalar(held ? .72 : .85);
+    if (held && aim && W.car) { const fb = BL.userData.fb, q = aim.getWorldQuaternion(new T.Quaternion()); BL.quaternion.copy(q); BL.rotateZ(Math.PI / 2); if (fb) fb.rotation.x = 0 }
+    if (G.bshadow) { G.bshadow.position.set(p.x, .03, p.z); const k = Math.max(.35, 1 - p.y / 16); G.bshadow.scale.setScalar(k * .8) }
   }
   function qbPeople2(G, S0, H, now) {
     const GN = window.GN3DG; if (window.__qbmOff || window.__qbpOff || !GN || !GN.ready || !G.figs) return false;
@@ -340,7 +362,7 @@
     if (mood !== QM.qbm || !QM.qbo) { QM.qbm = mood; QM.qbo = G.figs.setFig(W.s, mood, { h: 6.2, yaw }) }
     const sp = QM.qbo; if (!sp) return false; G.figs.hideAll([W.s]); sp.visible = true; sp.position.set(W.qb.x - .4, 0, W.qb.y - MID); sp.rotation.order = 'YXZ'; sp.rotation.x = 0; sp.rotation.z = 0;
     const r = GN.rec(FW, W.s); if (!r) return true; r.yaw = yaw;
-    if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }) }
+    if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }); try { const r2 = GN.rec(FW, W.s); if (r2 && r2.p && r2.p.mixer && !window.__qbhOff) r2.p.mixer.update(.4) } catch (e) { } /* qbhold-p1 */ }
     if (W.sacked && QM.qbAct !== 'down') { QM.qbAct = 'down'; GN.act(FW, W.s, 'down', { then: 'stay' }) }
     return true;
   }
@@ -381,11 +403,12 @@
     // camera: high on the near sideline, panning gently with the play
     const fx = W.car ? W.car.x : B ? (B.x0 + (B.tx - B.x0) * Math.min(1, B.t / B.dur)) : W.hiked ? Math.max(W.qb.x + 10, Math.min(28, W.aim.x)) : 10;
     const want = -15; /* qbwide: whole field, fixed */ G.camX += (want - G.camX) * .05;
-    { const mom = !window.__qbmOff && (W.car || W.sacked || (B && !B.done && B.t > B.dur * .55)) && !(W.res && W.t - W.res.t > 3.2); /* qbmove-p1: close-up on the moment */
-      const tx = W.car ? W.car.x : W.sacked ? W.qb.x : B ? B.tx : -15, tz = (W.car ? W.car.y : W.sacked ? W.qb.y : B ? B.ty : MID) - MID;
+    { const mom = !window.__qbmOff && (W.car || W.sacked || (B && !B.done && B.t > B.dur * .55) || (window.__qbhCam && W.hiked)) && !(W.res && W.t - W.res.t > 3.2); /* qbmove-p1: close-up on the moment */
+      const qc = window.__qbhCam && !W.car && !B, tx = W.car ? W.car.x : (W.sacked || qc) ? W.qb.x : B ? B.tx : -15, tz = (W.car ? W.car.y : (W.sacked || qc) ? W.qb.y : B ? B.ty : MID) - MID;
       const k = G.qmK = (G.qmK || 0) + ((mom ? 1 : 0) - (G.qmK || 0)) * .06, cx = G.qmX = G.qmX == null ? tx : G.qmX + (tx - G.qmX) * .12, cz = G.qmZ = G.qmZ == null ? tz : G.qmZ + (tz - G.qmZ) * .12;
       const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); G.cam.lookAt(L3(G.camX, cx - 1), L3(0, 2.6), L3(-6, cz)) /* in front of the runner: faces, chasers behind */ }
     if (QM.arms && QM.arms.length) { G.scene.updateMatrixWorld(true); for (const [key, kind, kk] of QM.arms) { try { qmArms(T, GN3DG.rec(QM.W3, key), kind, kk) } catch (e) { } } }
+    try { qbHold(G) } catch (e) { } /* qbhold-p1 */
     G.R.render(G.scene, G.cam);
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg'); let mh = '';
