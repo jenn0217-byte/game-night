@@ -28,7 +28,7 @@
   const ctx = {
     saved: { seen: (() => { try { return JSON.parse(localStorage.getItem('g3d-seen') || '{}') } catch (_) { return {} } })() },
     persist() { try { localStorage.setItem('g3d-seen', JSON.stringify(ctx.saved.seen)) } catch (_) { } },
-    names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: Math.random,
+    names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: () => .25 + Math.random() * .2 /* gpgolf-p2: bots putt about par */,
     after(ms, fn) { if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
     cancel(t) { clearTimeout(t); timers.delete(t) },
     finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report() },
@@ -99,7 +99,7 @@
     const p = s.pub, key = p.hi + ':' + p.cur + ':' + p.k;
     if (phEl.dataset.g === 'gp' && phEl.__key === key) return;
     phEl.dataset.g = 'gp'; phEl.__key = key; phEl.__h = null;
-    phEl.innerHTML = `<div class="gptip">${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
+    const tipN = +(localStorage.gpTipN || 0); phEl.innerHTML = `<div class="gptip"${tipN >= 3 && humans.size < 2 ? ' style="display:none"' : ''}>${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Pull back anywhere, let go to putt</div><div class="gpring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="bg"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><div class="gpfing"></div>`;
     AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
   }
   function gpBallXY() { const W = window.__gf && window.__gf(); if (!W || !W.ball) return null; const v = W.ball.position.clone().project(W.cam), r = W.cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] }
@@ -118,7 +118,7 @@
       if (d > 8) { const b = gpBallXY(); if (b) { const a = gpGround(b[0], b[1]), t2 = gpGround(b[0] + dx / d * 80, b[1] + dy / d * 80); if (a && t2) { const hx = t2.x - a.x, hy = -(t2.z - a.z); if (AIM) { AIM.dir = Math.atan2(hx, hy); if (W) { W.dir = AIM.dir; W.liveDir = true } turn(0) } } } }
       if (f > .98 && !GPD.full) { GPD.full = 1; try { L.buzz(10) } catch (_) { } } show(1, f, e.clientX, e.clientY) });
     const up = e => { if (!GPD) return; const f = GPD.f; GPD = null; show(0, 0); const W = window.__gf && window.__gf(); if (W) W.gpPow = 0;
-      if (f < .07 || !AIM) return; try { L.buzz(18) } catch (_) { } L.g('putt', { speed: Math.round(Math.min(1, f) * 100) / 100, line: 0, how: 'swipe', seat: AIM.seat }) };
+      if (f < .07 || !AIM) return; try { L.buzz(18) } catch (_) { } try { localStorage.gpTipN = +(localStorage.gpTipN || 0) + 1 } catch (_) { } L.g('putt', { speed: Math.round(Math.min(1, f) * 100) / 100, line: 0, how: 'swipe', seat: AIM.seat }) };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
   function turn(d) { if (!AIM) return; AIM.dir += d; const t = performance.now(); if (t - AIM.sent < 50) { if (!AIM.pend) AIM.pend = setTimeout(() => { AIM.pend = 0; turn(0) }, 55); return } AIM.sent = t; L.g('dir', { v: Math.round(AIM.dir * 1000) / 1000, seat: AIM.seat }) }

@@ -66,3 +66,6 @@ html.land .g3turn{left:auto;right:160px;transform:none;bottom:calc(env(safe-area
 .gpfing{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:4px solid rgba(255,255,255,.9);background:rgba(255,255,255,.25);pointer-events:none;opacity:0;z-index:29}
 html.gpm .gffig{display:none!important}
 html.gpm .n3pan,html.gpm .p2map{bottom:150px!important}
+/* gpgolf-p2: big result word + readable scorecard on the phone */
+html.gpm .gfpop{font-size:270px;-webkit-text-stroke:14px #0d2a1f}html.gpm .gfpop.big{font-size:300px}html.gpm .gfpop.small{font-size:210px}html.gpm .gfpop.water{font-size:220px}
+html.gpm .gfcard{transform:translate(-50%,-50%) scale(1.85);top:46%}
