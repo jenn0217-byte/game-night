@@ -56,7 +56,7 @@ const tvuttt = {
     st.P.forEach(x => st.scores[x] = st.sw.filter(y => y === x).length);
     st.nb = st.sw[c] ? null : c; st.turn = oth(st, s);
     if (!uLegal(st).length) { const [a, z] = st.P, na = st.scores[a], nz = st.scores[z], W = na === nz ? 'tie' : na > nz ? a : z; return fin(st, ctx, W, W === 'tie' ? 'No moves left. A tie' : `No moves left. ${nmOf(ctx, W)} won more boards`) } },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, sw: st.sw, nb: st.nb, last: st.last, line: st.line || null, mark: st.mark, k: st.k, scores: st.scores } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, sw: st.sw, nb: st.nb, last: st.last, line: st.line || null, mark: st.mark, k: st.k, scores: st.scores, podSub: st.over ? 'Score = small boards won' : undefined /* nrbugs-uttt */ } },
   _t: { uLegal, uSmall },
 };
 /* ---------- Rock Paper Scissors (first to 3) ---------- */

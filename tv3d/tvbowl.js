@@ -472,18 +472,19 @@
         <p class="pill y">${N} frames · ${first} presses Start</p></div>`;
     }
     const f = p.f + 1, ball = p.ball + 1, ban = sm => `<div class="bwban ${sm ? 'sm' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Frame ${f} of ${N}${sm ? ` · Ball ${ball}` : ''}</span></div></div>`;
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Bowling', goal: `Frame ${f} of ${N}`, col: colOf, score: s => (p.scores && p.scores[s]) || 0, sub: (s, on) => on ? `Ball ${ball}` : 'points', tag: 'Bowling' }) : ''; /* sbx-p3 shared score panel */
     const card = () => `<div class="bwcard ${many ? 'many' : ''}">${p.P.map(s => cardRow(S, s)).join('')}</div>`;
-    if (p.phase === 'turn') return ban(false) + card();
+    if (p.phase === 'turn') return (SB || ban(false)) + card();
     if (p.phase === 'end') return card();
     const mini = miniCard(S, cur);
     if (p.phase === 'aim') {
       const hold = W && W.hold;
-      return ban(true) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Swing back, then forward!' : 'Hold it like a remote, thumb on the button'}</div>`;
+      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Swing back, then forward!' : 'Hold it like a remote, thumb on the button'}</div>`;
     }
-    if (p.phase === 'roll') { const t = p.throw; return ban(true) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + (t ? `<div class="bwspd">${t.auto ? 'Auto throw' : `${Math.round((5.9 + t.speed * 3.5) * 2.237)} mph`}${t.auto ? '' : Math.abs(t.spin) > .15 ? `<small>${t.spin > 0 ? '↶ curve' : 'curve ↷'}</small>` : ''}</div>` : '') }
+    if (p.phase === 'roll') { const t = p.throw; return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + (t ? `<div class="bwspd">${t.auto ? 'Auto throw' : `${Math.round((5.9 + t.speed * 3.5) * 2.237)} mph`}${t.auto ? '' : Math.abs(t.spin) > .15 ? `<small>${t.spin > 0 ? '↶ curve' : 'curve ↷'}</small>` : ''}</div>` : '') }
     if (p.phase === 'show' && p.res) {
       const r = p.res, low = W && W.mode === 'react', txt = MARK[r.mark] || (r.n === 1 ? '1 pin' : r.n + ' pins' + (r.n >= 7 ? '!' : '')), cls = MARK[r.mark] ? r.mark : r.n >= 7 ? 'n good' : r.n <= 3 ? 'n few' : 'n'; /* nr6-bowlmoment */
-      return ban(true) + `<div class="bwpinbox">${pinDia(r.left)}</div>` + mini + `<div class="bwmark ${cls} ${low ? 'low' : ''}">${txt}</div>` + (low ? card() : '');
+      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(r.left)}</div>` + mini + `<div class="bwmark ${cls} ${low ? 'low' : ''}">${txt}</div>` + (low ? card() : '');
     }
     return '';
   }

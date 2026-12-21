@@ -368,7 +368,7 @@
     else if (ph === 'roll') camTo([0, 1.72, 1.65], [0, 1.22, -.45]);
     else if ((window.GN3DG && GN3DG.ready)) camTo([-.05, 1.9, 5.0], [0, .8, -.3]); /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* gn3dg-p2 step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
-    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI, ghost: true /* fix7-sk */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -.62, 0, 3.4) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
+    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* nrskee-p1 solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -.98, 0, 3.55) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   function hud(S) {
@@ -378,13 +378,14 @@
     const board = `<div class="sbboard"><h3>Skee-Ball · Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
     const balls = `<span class="sbballs" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.balls.length ? 'used' : ''}"></i>`).join('')}</span>`;
     const ban = `<div class="sbban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${balls}</div>`;
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Skee-Ball', goal: `Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}`, score: s => p.scores[s], sub: (s, on) => on ? (p.balls.length < 3 ? `${3 - p.balls.length} ${3 - p.balls.length === 1 ? 'ball' : 'balls'} left` : 'Turn done') : 'points', tag: 'Rolling' }) : ''; /* sbx-p2 shared score panel */
     const last = p.balls.length ? p.balls[p.balls.length - 1] : null, done = W && W.roll && W.roll.sunk || W && W.roll && W.roll.done || W && !W.roll;
     const mood = !last || !done ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
-    if (p.phase === 'turn') return ban + board + fig;
-    if (p.phase === 'aim') return ban + board + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Swing!' : 'Hold the button and swing underhand'}</div>`;
-    if (p.phase === 'roll' && last) return ban + board + fig + (done ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
-    if (p.phase === 'tally') { const tot = p.balls.reduce((a, b) => a + b.v, 0); return ban + board + fig + `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>` }
+    if (p.phase === 'turn') return (SB || ban + board) + fig;
+    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Swing!' : 'Hold the button and swing underhand'}</div>`;
+    if (p.phase === 'roll' && last) return (SB || ban + board) + fig + (done ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
+    if (p.phase === 'tally') { const tot = p.balls.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;
   }
 

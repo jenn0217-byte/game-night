@@ -99,3 +99,5 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
   document.addEventListener('submit', e => { const f = e.target.closest('[data-form=hg]'); if (!f) return; e.preventDefault(); const i = f.querySelector('input'); if (i.value.trim()) { L.g('solve', { v: i.value.trim() }); i.value = ''; L.buzz && L.buzz(15) } });
   L.game('tvhang', { title: 'Hangman', hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });
 })();
+
+/* nrfix-p1-hg: balloon/balloons */

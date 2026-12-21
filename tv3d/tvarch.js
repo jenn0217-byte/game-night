@@ -207,13 +207,14 @@
     const board = `<div class="arboard"><h3>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
     const q = `<span class="arqv" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.arrows.length ? 'used' : ''}"></i>`).join('')}</span>`;
     const ban = `<div class="arban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${q}</div>`;
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Archery', goal: `${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`, score: s => p.scores[s], sub: (s, on) => on ? (p.arrows.length < 3 ? `${3 - p.arrows.length} ${3 - p.arrows.length === 1 ? 'arrow' : 'arrows'} left` : 'Turn done') : 'points', tag: 'Shooting' }) : ''; /* sbx-p2 shared score panel */
     const last = p.arrows.length ? p.arrows[p.arrows.length - 1] : null, hit = !W || !W.fly || W.fly.hit;
     const mood = !last || !hit ? 'happy' : last.v === 0 || last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
-    if (p.phase === 'turn') return ban + board + windTxt(p.wind) + fig;
-    if (p.phase === 'aim') { const on = W && W.drawOn; return ban + board + windTxt(p.wind) + (on ? '' : fig) + `<div class="arprompt ${on ? 'go' : ''}"><span class="ph"></span>${on ? `Steady… let go to shoot <span class="ardraw"><i style="width:${Math.round((W.draw || 0) * 100)}%"></i></span>` : 'Hold the button to draw your bow'}</div>` }
-    if (p.phase === 'fly' && last) return ban + board + windTxt(p.wind) + (hit ? fig + `<div class="arpop ${last.X ? 'x' : last.v === 0 ? 'miss' : last.v < 8 ? 'small' : ''}">${esc(say(last))}</div>` : '');
-    if (p.phase === 'tally') { const tot = p.arrows.reduce((a, b) => a + b.v, 0); return ban + board + fig + `<div class="artally">${p.arrows.map((a, i) => `<span><small>arrow ${i + 1}</small>${a.X ? 'X' : a.v === 0 ? 'M' : a.v}</span>`).join('')}<b>${tot}</b></div>` }
+    if (p.phase === 'turn') return (SB || ban + board) + windTxt(p.wind) + fig;
+    if (p.phase === 'aim') { const on = W && W.drawOn; return (SB || ban + board) + windTxt(p.wind) + (on ? '' : fig) + `<div class="arprompt ${on ? 'go' : ''}"><span class="ph"></span>${on ? `Steady… let go to shoot <span class="ardraw"><i style="width:${Math.round((W.draw || 0) * 100)}%"></i></span>` : 'Hold the button to draw your bow'}</div>` }
+    if (p.phase === 'fly' && last) return (SB || ban + board) + windTxt(p.wind) + (hit ? fig + `<div class="arpop ${last.X ? 'x' : last.v === 0 ? 'miss' : last.v < 8 ? 'small' : ''}">${esc(say(last))}</div>` : '');
+    if (p.phase === 'tally') { const tot = p.arrows.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="artally">${p.arrows.map((a, i) => `<span><small>arrow ${i + 1}</small>${a.X ? 'X' : a.v === 0 ? 'M' : a.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;
   }
 

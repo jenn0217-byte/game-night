@@ -47,7 +47,7 @@
       if (kit) p.setLook(LK);
       r = m[s] = { p, wrap, W, yaw: null, key, act: null }; live.add(r);
     }
-    if (kit) { kitApply(r, kit); if (kit.helmet) helmHair(r) }
+    if (kit) { const w0 = r.wrap, P0 = w0.position.clone(), S0 = w0.scale.clone(), R0 = w0.rotation.clone(), V0 = w0.visible; w0.position.set(0, 0, 0); w0.scale.set(1, 1, 1); w0.rotation.set(0, 0, 0); w0.updateMatrixWorld(true); /* kitid-p1 */ try { kitApply(r, kit); if (kit.helmet) helmHair(r) } finally { w0.position.copy(P0); w0.scale.copy(S0); w0.rotation.copy(R0); w0.visible = V0; w0.updateMatrixWorld(true) } }
     return r;
   }
   /* gnkit-p1: game outfits. opt.kit = { shirt, shorts, socks, boots, num, helmet, mask, stripe, pants } -> your own character in the team kit
