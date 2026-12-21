@@ -14,11 +14,12 @@ const PICK = Object.keys(PIC).map(Number);
 const GUM = [48, 86, 121], RUSH = [27, 76, 112], SHORT = { 4: 58, 34: 44 };
 const COLN = ['Red', 'Purple', 'Yellow', 'Blue', 'Orange', 'Green'];
 const C = (() => { const c = []; let k = 0; for (let i = 0; i < N; i++) { if (PIC[i]) { c.push(-1); continue } c.push(k % 6); k++ } return c })();
+const WIN_HOLD = 5000; // cyend-p1
 const TURN_MS = 25000, CARD_MS = 1800, HOP_MS = 300, CUT_MS = 1100, GLIDE_MS = 2600, SWAP_MS = 1300, REST_MS = 800, CALL_MS = 1100, FIRST_MS = 5200;
 function deck(r) { const d = []; for (let c = 0; c < 6; c++) { for (let k = 0; k < 8; k++) d.push('c' + c); for (let k = 0; k < 2; k++) d.push('d' + c) } PICK.forEach(i => d.push('p' + i)); d.push('w');
   for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] } return d }
 function next(p, c) { let q = p + 1; while (q < N && C[q] !== c) q++; return q < N ? q : null }
-function move(pos, code) { const t = code[0], v = +code.slice(1); if (t === 'p') return v; let p = pos; for (let k = 0; k < (t === 'd' ? 2 : 1); k++) { const q = next(p, v); if (q == null) return null; p = q } return p }
+function move(pos, code) { const t = code[0], v = +code.slice(1); if (t === 'p') return v; let p = pos; for (let k = 0; k < (t === 'd' ? 2 : 1); k++) { const q = next(p, v); if (q == null) return N - 1 /* cyend-p1 real rule: no more squares of your colour = Candy Castle */; p = q } return p }
 const cardName = code => { const t = code[0], v = +code.slice(1); return t === 'w' ? 'Sweet Swap' : t === 'p' ? PIC[v] : (t === 'd' ? 'double ' : '') + COLN[v].toLowerCase() };
 const gumAt = (st, i) => i != null && i >= 0 && i < N && (GUM.includes(i) || st.traps[i] != null) ? C[i] : null;
 const rng = ctx => ctx.rng || Math.random;
@@ -76,7 +77,7 @@ function draw(st, s, ctx, auto) {
     }
   }
   st.mv = mv; P_scores(st); st.phase = 'move'; ctx.cancel(st.tm); const ms = moveMs(mv); st.dl = Date.now() + ms;
-  st.tm = ctx.after(ms, () => { if (st.pos[s] >= N) end(st, ctx, s); else { if (!again) st.ti = (st.ti + 1) % st.P.length; startTurn(st, ctx) } });
+  st.tm = ctx.after(ms, () => { if (st.pos[s] >= N) { st.phase = 'end'; st.won = s; st.tm = ctx.after(WIN_HOLD, () => end(st, ctx, s)) /* cyend-p1 castle win plays before results */ } else { if (!again) st.ti = (st.ti + 1) % st.P.length; startTurn(st, ctx) } });
 }
 function P_scores(st) { st.P.forEach(x => { st.scores[x] = st.pos[x] >= N ? N : st.pos[x] + 1 }) }
 function trap(st, s, ctx) {
@@ -88,7 +89,7 @@ function end(st, ctx, w) {
   st.phase = 'end'; const P = st.P, nm = s => (ctx.names || {})[s] || s;
   const hl = []; const most = (o, t, f) => { const s = P.filter(x => o[x]).sort((a, b) => o[b] - o[a])[0]; if (s) hl.push({ s, t, v: f(o[s]) }) };
   most(st.rush, 'Sugar rushes', v => v + (v === 1 ? ' extra draw' : ' extra draws')); most(st.cuts, 'Shortcut taker', v => v + (v === 1 ? ' shortcut' : ' shortcuts')); if (hl.length < 2) most(st.gums, 'Stuck in gum', v => v + (v === 1 ? ' time' : ' times'));
-  ctx.finish(w, `${nm(w)} reached the Candy Castle in ${st.draws[w]} draws`, hl.slice(0, 2));
+  ctx.finish(w, `${nm(w)} reached the Candy Castle in ${st.draws[w]} ${st.draws[w] === 1 ? 'draw' : 'draws'}`, hl.slice(0, 2));
 }
 module.exports = {
   key: 'tvcandy', title: 'Candy Land', icon: '🍭', cat: 'Board', min: 2, max: 5, hideHost: true,
@@ -113,7 +114,7 @@ module.exports = {
   },
   pub(st) {
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, extras: st.extras, pos: st.pos, stuck: st.stuck, traps: st.traps, trapUsed: st.trapUsed, turn: st.P[st.ti], mv: st.mv, dl: st.dl,
-      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, scores: st.scores, draws: st.draws,
+      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, won: st.won || null, scores: st.scores, draws: st.draws,
       canTrap: st.extras && st.phase === 'turn' && !st.trapUsed[st.P[st.ti]] && trapSpots(st, st.P[st.ti]).length > 0 ? leader(st, st.P[st.ti]) : null,
       timing: { card: CARD_MS, hop: HOP_MS, cut: CUT_MS, glide: GLIDE_MS, swap: SWAP_MS, rest: REST_MS, call: CALL_MS, first: FIRST_MS } };
   },

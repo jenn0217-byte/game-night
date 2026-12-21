@@ -159,6 +159,7 @@ module.exports = {
   },
   begin(st, ctx) { ctx.lavi('talk', `Clue! There has been a crime in the mansion. Pick your suspect on your phone. Miss Scarlet goes first.`); auto(st, ctx) },
   input(st, s, m, ctx) { if (!s || !st.P.includes(s)) return; act(st, s, m, ctx); auto(st, ctx) },
+  gone(st, s, ctx) { auto(st, ctx) }, // rh21-gone a phone that drops in the middle of its own turn starts the auto-play clock (the game waited forever)
   pub(st) {
     return { phase: st.phase, P: st.P, who: st.who, order: st.order, tok: st.tok, wpn: st.wpn, turn: st.turn, step: st.step, roll: st.roll, dice: st.dice, rollN: st.rollN || 0, ndice: st.ndice, out: st.out,
       sug: st.sug, pending: st.pending ? { by: st.pending.by, from: st.pending.from, n: st.pending.n } : null, log: st.log.map(e => ({ by: e.by, ask: e.ask, from: e.from, pass: e.pass, none: e.none, n: e.n })), accs: st.accs, feed: st.feed.slice(-6),

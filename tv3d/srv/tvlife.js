@@ -213,6 +213,7 @@ module.exports = {
     if (s !== st.turn) return;
     act(st, s, m, ctx);
   },
+  gone(st, s, ctx) { auto(st, ctx) }, // rh21-gone a phone that drops in the middle of its own turn starts the auto-play clock (the game waited forever)
   pub(st) {
     return { phase: st.phase, P: st.P, pl: st.pl, turn: st.turn, offer: st.offer, again: st.again, spin: st.spin, spinId: st.spinId, mv: st.mv, ev: st.ev, sx: st.sx, paid: st.paid, msg: st.msg, log: st.log.slice(-8), busy: st.busy, fin: st.fin, final: st.final, best: st.best, autoBy: st.autoBy || null, buy: st.buy || null };
   },

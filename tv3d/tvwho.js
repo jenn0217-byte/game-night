@@ -15,7 +15,7 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv .gwst{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
 .gwtv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,220,170,.16),rgba(40,20,5,.6) 78%)}
 .gwtv .gwtitle{position:absolute;left:0;right:0;top:18px;text-align:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:76px;color:#FFD447;text-shadow:0 6px 0 #2A2035}
-.gwtv .gwturn{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:38px;font-weight:900;color:#FFF3DA;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.gwtv .gwturn{position:absolute;left:0;right:0;top:114px;text-align:center;font-size:38px;font-weight:900;color:#FFF3DA;text-shadow:0 3px 0 rgba(0,0,0,.4)}
 .gwtv .gwb{position:absolute;top:170px;width:780px;display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .4s}
 .gwtv .gwb.l{left:60px;align-items:flex-start}.gwtv .gwb.r{right:60px;align-items:flex-end}
 .gwtv .gwb.on{transform:translateY(-6px)}
@@ -32,12 +32,15 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv .gwwho b{font-family:"SW Display",ui-rounded,sans-serif;font-size:52px}
 .gwtv .gwwho span{font-size:44px;font-weight:900;color:#FFD447;margin-left:14px}
 .gwtv .gwmid{position:absolute;left:870px;right:870px;top:240px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:900px;box-sizing:border-box;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #FFD447;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:750px;box-sizing:border-box;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #FFD447;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .gwtv .gwq small{display:block;font-size:28px;font-weight:900;color:#CFC3FF}
-.gwtv .gwq b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:56px;line-height:1.1;margin-top:6px}
+.gwtv .gwq b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:50px;line-height:1.1;margin-top:6px}
 .gwtv .gwq .ans{display:inline-block;margin-left:16px;padding:4px 26px;border-radius:18px;font-size:54px;color:#fff;animation:gwpop .5s cubic-bezier(.2,1.6,.4,1)}
 .gwtv .gwq .ans.y{background:#22A45D}.gwtv .gwq .ans.n{background:#E5484D}
 @keyframes gwpop{0%{transform:scale(.3)}}
+.gwtv .gwstamp{position:absolute;left:845px;top:640px;width:230px;height:230px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,"SW Display",ui-rounded,sans-serif;font-weight:700;font-size:92px;color:#fff;border:10px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-8deg);z-index:3}
+.gwtv .gwstamp.y{background:#22A45D}.gwtv .gwstamp.n{background:#E5484D}.gwtv .gwstamp.q{background:#2A2D3A;font-size:140px;transform:none;animation:gwthink .8s ease-in-out infinite alternate}.gwtv .gwstamp.new{animation:gwst .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gwst{0%{transform:scale(2.4) rotate(14deg);opacity:0}60%{opacity:1;transform:scale(.92) rotate(-10deg)}100%{transform:rotate(-8deg)}}@keyframes gwthink{to{transform:translateY(-10px)}}
 .gwtv .gwhist{position:absolute;left:845px;width:230px;top:190px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .gwtv .gwhist span{text-align:center;font-size:27px;font-weight:900;padding:8px 16px;border-radius:16px;background:rgba(30,20,10,.72);border:3px solid var(--pc)}
 .gwtv .gwhist em{font-style:normal;margin-left:8px;color:#9BF0B5}.gwtv .gwhist em.n{color:#FFA3A6}
@@ -54,9 +57,9 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwph .gwme small{display:block;font-size:12px;font-weight:800;opacity:.7}.gwph .gwme b{font-size:20px}
 .gwph .gwopp{text-align:right;font-weight:800;font-size:14px}
 .gwph .gwpill{padding:10px 14px;border-radius:16px;background:#F4F0FA;font-weight:800;text-align:center}
-.gwph .gwpill.go{background:#FFE27A}.gwph .gwpill b{display:block;font-size:17px}.gwph .gwpill small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.gwph .gwpill.go{background:#FFE1EE;color:#A81E5E}.gwph .gwpill b{display:block;font-size:17px}.gwph .gwpill small{display:block;font-size:13px;opacity:.8;margin-top:2px}
 .gwph .gwlog{display:flex;flex-wrap:wrap;gap:6px}.gwph .gwlog span{font-size:12px;font-weight:800;padding:4px 8px;border-radius:10px;background:#F4F0FA}.gwph .gwlog em{font-style:normal;margin-left:4px;color:#1E8E4E}.gwph .gwlog em.n{color:#C9262C}
-.gwph .gwfaces{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gwph .gwfaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
 .gwph .gwf{position:relative;border:3px solid #2A2035;border-radius:12px;background:#fff;padding:0;overflow:hidden;aspect-ratio:.82;font:inherit}
 .gwph .gwf img{width:100%;height:84%;object-fit:cover;display:block}
 .gwph .gwf span{display:block;font-size:11px;font-weight:900;line-height:16%;height:16%;display:grid;place-items:center;background:#2A2035;color:#fff}
@@ -91,9 +94,11 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     if (p.pend) q = `<div class="gwq"><small>${nm(S, p.pend.by)} asks ${nm(S, p.P.find(x => x !== p.pend.by))}</small><b>${qL(p.pend)}</b></div>`;
     else if (p.last) q = `<div class="gwq"><small>${nm(S, p.last.by)} asked “${qL(p.last)}”</small><b>${nm(S, p.P.find(x => x !== p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}">${p.last.a ? 'YES' : 'NO'}</span></b></div>`;
     else q = `<div class="gwq"><small>Ask yes or no questions on your phone</small><b>Who is ${nm(S, p.turn === a ? b : a)}’s person?</b></div>`;
-    const H = (p.asked || []).filter(x => x.a != null).slice(-8).map(x => `<span style="--pc:${colOf(S, x.by)}">${qS(x)}<em class="${x.a ? '' : 'n'}">${x.a ? 'YES' : 'NO'}</em></span>`).join('');
+    const ak = p.last ? 'a' + p.k : 0, stamp = p.pend ? '<div class="gwstamp q">?</div>' : p.last ? `<div class="gwstamp ${p.last.a ? 'y' : 'n'} new" data-k="${ak}">${p.last.a ? 'YES' : 'NO'}</div>` : '';
+    if (el.__ak !== undefined && ak && el.__ak !== ak) { try { L.sfx(p.last.a ? 'right' : 'wrong') } catch (_) { } } el.__ak = ak;
+    const H = (p.asked || []).filter(x => x.a != null).slice(-7).map(x => `<span style="--pc:${colOf(S, x.by)}">${qS(x)}<em class="${x.a ? '' : 'n'}">${x.a ? 'YES' : 'NO'}</em></span>`).join('');
     const turn = p.pend ? `${nm(S, p.P.find(x => x !== p.pend.by))} is answering on their phone` : `${nm(S, p.turn)}’s turn: ask a question or guess`;
-    paint(el, `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div><div class="gwturn">${turn}</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${q}</div></div>`); fit(el);
+    paint(el, `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div><div class="gwturn">${turn}</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${stamp}${q}</div></div>`); fit(el);
   }
   const U = { guess: false, pick: null, sheet: false, own: '' };
   function ph(el, S) {
@@ -120,7 +125,7 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     else if (my && U.sheet) { const done = new Map(mq.filter(x => x.q >= 0).map(x => [x.q, x.a]));
       sh = `<div class="gwsh"><button class="gwdim" data-a="gw" data-v='{"a":"sheetx"}' aria-label="Close"></button><div class="gwin"><h3>Ask ${nm(S, op)}</h3><p>${nm(S, op)} answers yes or no on their phone.</p>${SHEET.map(([lab, qs]) => `<div class="gwsec"><i>${lab}</i><div class="gwqs">${qs.map(([q, t]) => { const d = done.has(q); return `<button data-a="gw" data-v='{"a":"ask","q":${q}}' ${d ? 'disabled' : ''}>${t}${d ? `<em class="${done.get(q) ? '' : 'n'}">${done.get(q) ? 'YES' : 'NO'}</em>` : ''}</button>` }).join('')}</div></div>`).join('')}<div class="gwown"><input id="gwown" maxlength="60" autocomplete="off" placeholder="Or type your own question"><button class="btn gwaskb" data-a="gw" data-v='{"a":"askt"}'>Ask</button></div></div></div>` }
     const inp = document.getElementById('gwown'), keep = inp ? inp.value : U.own, foc = inp && document.activeElement === inp;
-    paint(el, `<div class="gwph"><div class="gwtop"><div class="gwme"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><b>${nmC(p.cast[mine])}</b></div></div><div class="gwopp">${nm(S, op)}<br>${p.up[op]} up</div></div><div class="gwpill ${pc}"><b>${pb}</b><small>${ps}</small></div>${log}<div class="gwfaces">${faces}</div>${dock}${sh}</div>`);
+    paint(el, `<div class="gwph"><div class="gwtop"><div class="gwme"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><b>${nmC(p.cast[mine])}</b></div></div><div class="gwopp">${nm(S, op)}<br>${p.up[op]} left</div></div><div class="gwpill ${pc}"><b>${pb}</b><small>${ps}</small></div>${log}<div class="gwfaces">${faces}</div>${dock}${sh}</div>`);
     const i2 = document.getElementById('gwown'); if (i2 && keep && !i2.value) { i2.value = keep; if (foc) i2.focus() }
   }
   function act(a, b) {
@@ -137,3 +142,4 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
   }
   L.game('tvwho', { title: 'Guess Who?', hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });
 })();
+/* bdn-p2 */

@@ -12,7 +12,7 @@
   const PATS = [['line', 'Any line'], ['corners', 'Four corners'], ['x', 'Big X'], ['full', 'Blackout']];
   const PAT_CELLS = { line: [10, 11, 12, 13, 14], corners: [0, 4, 20, 24], x: [0, 6, 12, 18, 24, 4, 8, 16, 20], full: [...Array(25).keys()] };
   const patIcon = k => `<span class="bgpi">${Array.from({ length: 25 }, (_, i) => `<i class="${PAT_CELLS[k].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
-  const near = n => n === 0 ? 'BINGO!' : n === 1 ? '1 away!' : n + ' to go';
+  const near = n => n === 0 ? 'BINGO!' : n === 1 ? 'One number away!' : n + ' numbers to go';
   const ball = (n, cls) => n ? `<span class="bgb ${cls || ''}" style="--c:${colN(n)}"><span><small>${letter(n)}</small>${n}</span></span>` : `<span class="bgb empty ${cls || ''}"><span>?</span></span>`;
   // squares one away from finishing a line (counting only daubed called squares)
   function nearSet(p, s) { const c = p.cards[s], d = p.daub[s] || '', cl = new Set(p.balls), o = new Set(); if (!c) return o; for (const l of p.lines) { const miss = l.filter(i => !(i === 12 || (d[i] === '1' && cl.has(c[i])))); if (miss.length === 1) l.forEach(i => o.add(i)) } return o }
@@ -33,20 +33,20 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
 .bgb.big{--s:330px;animation:bgdrop .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes bgdrop{from{transform:translateY(-160px) scale(.6) rotate(-90deg);opacity:0}}
 .bgleft{position:absolute;left:60px;top:190px;width:520px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .bgleft .cnt{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px}.bgleft .cnt em{font-style:normal;color:#FFD447}
-.bgrail{display:flex;gap:14px;align-items:center;min-height:96px}.bgrail .bgb{--s:86px}.bgrail .bgb:nth-child(n+3){opacity:.75}
+.bgrail{position:absolute;left:560px;top:532px;width:1250px;display:flex;gap:16px;align-items:center;min-height:96px}.bgrail>b{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:32px;color:#8A4468;margin-right:8px;white-space:nowrap}.bgrail .bgb{--s:98px}.bgrail .bgb:nth-child(n+4){opacity:.8}
 .bgboard{position:absolute;left:620px;right:50px;top:185px;display:flex;flex-direction:column;gap:26px;padding:20px 24px;border-radius:30px;background:rgba(20,12,48,.65);border:4px solid rgba(255,255,255,.12)}
 .bgrow{display:flex;gap:8px;align-items:center}.bgrow>b{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:16px;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:44px;background:var(--c);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
 .bgrow>i{flex:1;aspect-ratio:1;max-width:72px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:700;font-size:27px;color:rgba(255,255,255,.28);background:rgba(255,255,255,.05)}
 .bgrow>i.on{color:#1b1430;background:radial-gradient(circle at 35% 30%,#fff 0 30%,color-mix(in srgb,var(--c) 40%,#fff) 70%);font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;box-shadow:0 0 0 4px var(--c)}
 .bgrow>i.new{animation:bgnew 1.2s ease-out 2;box-shadow:0 0 0 5px #FFD447,0 0 28px #FFD447}@keyframes bgnew{50%{transform:scale(1.25)}}
 .bgppl{position:absolute;left:40px;right:40px;bottom:36px;display:flex;justify-content:center;gap:22px}
-.bgpc{position:relative;width:350px;display:flex;align-items:center;gap:10px;padding:14px 14px;border-radius:26px;background:linear-gradient(#2b2a4a,#1b1a2c);border:4px solid var(--pc);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.bgpc{position:relative;width:350px;flex:0 1 425px;display:flex;align-items:center;gap:10px;padding:14px 14px;border-radius:26px;background:linear-gradient(#2b2a4a,#1b1a2c);border:4px solid var(--pc);box-shadow:0 10px 26px rgba(0,0,0,.4)}
 .bgpc.hot{box-shadow:0 0 0 5px #FFD447,0 0 40px #FFD447}.bgpc.won{background:linear-gradient(#5a3a00,#2b1a00);box-shadow:0 0 0 6px #FFD447,0 0 50px #FFD447}
 .bgpc .who{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
 :root .bgpc .av{width:54px!important;height:54px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .bgpc .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .bgpc b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:28px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bgpc .nd{font-size:21px;font-weight:700;opacity:.9}.bgpc .nd.h{color:#FFD447;opacity:1}.bgpc .st{color:#FFD447;font-size:22px;letter-spacing:2px}
-.bgmini{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:118px;flex:none}.bgmini i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.14)}.bgmini i.on{background:var(--pc)}.bgmini i.nr{box-shadow:inset 0 0 0 2px #FFD447}
+.bgpc .nd{font-size:25px;white-space:nowrap;font-weight:700;opacity:.9}.bgpc .nd.h{color:#FFD447;opacity:1}.bgpc .st{color:#FFD447;font-size:22px;letter-spacing:2px}
+.bgmini{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:118px;flex:none}.bgmini i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.14)}html.tv .bgpc:not(.won) .bgmini i:not(.on){background:#F8DCE8}.bgmini i.on{background:var(--pc)!important}.bgmini i.nr{box-shadow:inset 0 0 0 2px #FFD447}
 .bgset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:820px;z-index:2}
 .bgset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:96px;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.45)}.bgset h1 span{display:inline-block;margin:0 2px}
 .bgset p{font-size:28px;font-weight:700;margin:12px 0}.bgset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.bgset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
@@ -107,7 +107,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
     const sub = p.phase === 'ready' ? 'Here come the balls' : p.phase === 'check' ? 'Checking the card…' : `${esc(p.patName)} · first to ${p.W}`;
     const ban = `<div class="bgban"><div><b>GAME ${p.g}</b><span>${sub}</span></div><i class="bgstrip"></i></div>`;
     const left = `<div class="bgleft">${p.phase === 'ready' ? `<span class="bgb empty" style="--s:330px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>` : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => { const nb = window.__bgLast !== last; window.__bgLast = last; return ball(last, 'big' + (nb ? ' bgnew' : '')) })()}<div class="cnt">Ball <em>${b.length}</em> of 75</div>` /* bgcage-p1 */}
-      <div class="bgrail">${b.slice(-6, -1).reverse().map(n => ball(n)).join('')}</div></div>`;
+      ${b.length > 1 ? `<div class="bgrail"><b>Just called</b>${b.slice(-9, -1).reverse().map(n => ball(n)).join('')}</div>` : ''}</div>`;
     const cl = new Set(b);
     const board = `<div class="bgboard">${LET.split('').map((x, r) => `<div class="bgrow" style="--c:${COL[r]}"><b>${x}</b>${Array.from({ length: 15 }, (_, k) => { const n = r * 15 + k + 1; return `<i class="${cl.has(n) ? 'on' : ''}${n === last ? ' new' : ''}">${n}</i>` }).join('')}</div>`).join('')}</div>`;
     const ppl = `<div class="bgppl">${P.map(s => { const nd = p.need[s], c = p.cards[s] || [], d = p.daub[s] || '', nr = nearSet(p, s), won = p.shout.includes(s);
@@ -288,3 +288,4 @@ function watch(){
 new MutationObserver(watch).observe(document.documentElement,{childList:true,subtree:true});watch();
 }catch(e){console.warn('bgcage3',e)}
 })(); /* bgcage-p2 bgcage-p3 */
+/* bdn-p2 */
