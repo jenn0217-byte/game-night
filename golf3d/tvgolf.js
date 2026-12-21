@@ -2645,10 +2645,10 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     }
     W._gpHid.forEach(o => { o.visible = false }); // the course's own code may switch them back on
     const G = W._gp, cam = W.cam, tilt = +(window.__gpTilt || 1.12), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
-    const len = G.a1 - G.a0 + .7, wid = G.b1 - G.b0 + .7;
-    let D = Math.max((wid / 2) / Math.tan(hf), (len * Math.sin(tilt) / 2 + .2) / Math.tan(vf)) * 1.04 + len * Math.cos(tilt) * .12;
+    const len = G.a1 - G.a0 + .5, wid = G.b1 - G.b0 + .45; /* gpgolf-p2 fill */
+    let D = Math.max((wid / 2) / Math.tan(hf), (len * Math.sin(tilt) / 2 + .2) / Math.tan(vf)) * 1.0 + len * Math.cos(tilt) * .12;
     let mx = G.mx, my = G.my;
-    if (W.roll && bp && D > 6.5) { const z = Math.min(1, (D - 6.5) / 6); mx += (bp[0] - mx) * .75 * z; my += (bp[1] - my) * .75 * z; D = D * (1 - .4 * z) } // long holes: ride closer with the rolling ball
+    if (W.roll && bp && D > 9) { const z = Math.min(1, (D - 9) / 6); mx += (bp[0] - mx) * .75 * z; my += (bp[1] - my) * .75 * z; D = D * (1 - .4 * z) } // long holes: ride closer with the rolling ball
     const L0 = wpos(T, h, mx, my, 0), P0 = L0.clone().add(new T.Vector3(-G.fx * Math.cos(tilt) * D, Math.sin(tilt) * D, G.fy * Math.cos(tilt) * D));
     if (!W._gpP || W._gpSnapK !== W.hk) { W._gpSnapK = W.hk; W._gpP = P0.clone(); W._gpL = L0.clone() }
     const k = Math.min(1, dt * (W.roll ? 3.5 : 2.2)); W._gpP.lerp(P0, k); W._gpL.lerp(L0, k);
@@ -2656,8 +2656,24 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     cam.position.copy(W._gpP); cam.lookAt(W._gpL); W.camP.copy(W._gpP); W.camL.copy(W._gpL);
     // aim dots: longer the harder you pull (window.__gpPow 0..1 from the touch pad)
     if (W.aimLine.visible && bp) { const pw = W.gpPow || 0, sx = Math.sin(W.dir), sy = Math.cos(W.dir), n = W.aimLine.children.length;
-      W.aimLine.children.forEach((d, i) => { const dd = .12 + i * (.06 + pw * .2); d.position.copy(wpos(T, h, bp[0] + sx * dd, bp[1] + sy * dd, .006)); d.scale.setScalar(1.6 - .9 * i / n) }) }
+      W.aimLine.children.forEach((d, i) => { const dd = .09 + i * (.07 + pw * .14); d.position.copy(wpos(T, h, bp[0] + sx * dd, bp[1] + sy * dd, .006)); d.scale.setScalar(2.3 - 1.0 * i / n); d.material.opacity = Math.max(.25, .95 - i * .05) }) }
+    try { GA.gpFx(W, h, bp, dt) } catch (e) { if (!GA.gpFxErr) { GA.gpFxErr = 1; console.warn('gpfx', e) } }
   };
+  /* gpgolf-p2 (Dec 21, Jen review "1-4, 9-12"): bigger ball with a soft ring, bold aim dots, cup sparkle burst. Phone only. */
+  GA.gpFx = (W, h, bp, dt) => {
+    const T = W.T, b = W.ball; if (!b) return;
+    if (!W._gpRing) { const r = new T.Mesh(new T.RingGeometry(.05, .072, 40), new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .8, depthWrite: false, depthTest: false })); r.rotation.x = -Math.PI / 2; r.renderOrder = 2; W.scene.add(r); W._gpRing = r }
+    b.scale.setScalar(+(window.__gpBall || 1.5)); if (W.putter && window.__gpPutter != 1) W.putter.visible = false; /* the club hid the ball from above; the dots show the aim */
+    const R = W._gpRing; R.visible = b.visible !== false && !!bp; if (bp) { R.position.set(b.position.x, height(h, bp[0], bp[1]) + .004, b.position.z); const t = performance.now() / 1000; R.material.opacity = W.roll ? .45 : .7 + .25 * Math.sin(t * 3.2); R.scale.setScalar(W.roll ? 1 : 1 + .08 * Math.sin(t * 3.2)) }
+    // cup sparkle: when a ball drops in
+    const cupD = bp ? Math.hypot(bp[0] - h.cup[0], bp[1] - h.cup[1]) : 9, kk = W.hk + ':' + (W.seenK || 0);
+    if (cupD < .04 && W._gpSunk !== kk) { W._gpSunk = kk; const n = 36, g = new T.BufferGeometry(), pos = new Float32Array(n * 3), vel = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random() * .3, s = .35 + Math.random() * .45; vel.push([Math.sin(a) * s, .9 + Math.random() * .8, Math.cos(a) * s]) }
+      g.setAttribute('position', new T.BufferAttribute(pos, 3)); const m = new T.PointsMaterial({ color: '#FFD447', size: .09, map: GA.glowTex ? GA.glowTex() : null, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+      const P = new T.Points(g, m), c = wpos(T, h, h.cup[0], h.cup[1], .02); P.position.copy(c); W.scene.add(P); (W._gpBursts = W._gpBursts || []).push({ P, vel, t: 0 }) }
+    (W._gpBursts || []).forEach(B => { B.t += dt; const a = B.P.geometry.attributes.position; B.vel.forEach((v, i) => { a.array[i * 3] = v[0] * B.t; a.array[i * 3 + 1] = v[1] * B.t - 1.6 * B.t * B.t; a.array[i * 3 + 2] = v[2] * B.t }); a.needsUpdate = true; B.P.material.opacity = Math.max(0, 1 - B.t / 1.1) });
+    if (W._gpBursts) W._gpBursts = W._gpBursts.filter(B => { if (B.t < 1.1) return true; W.scene.remove(B.P); B.P.geometry.dispose(); B.P.material.dispose(); return false });
+  };
+
   function build(el, T) {
     const cv = el.querySelector('canvas.gfcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
