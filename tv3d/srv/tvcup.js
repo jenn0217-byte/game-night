@@ -122,11 +122,13 @@ function end(st, ctx) {
   ctx.cancel(st.tm); st.phase = 'done'; st.k++; const a = st.sunk.A, b = st.sunk.B, w = a === b ? null : a > b ? 'A' : 'B';
   const hl = st.P.filter(s => s !== 'cpu').sort((x, y) => st.by[y] - st.by[x]).slice(0, 3).map(s => ({ s, t: 'Cups sunk', v: String(st.by[s]) }));
   if (st.P.includes('cpu')) { const me = st.P.find(s => s !== 'cpu'), r = !w ? 'tie' : st.T[w].includes(me) ? me : 'coop-lose';
-    return ctx.finish(r, r === 'tie' ? `${nm(ctx, me)} and the computer tie, ${a} cups each` : r === me ? `${nm(ctx, me)} beats the computer ${Math.max(a, b)} to ${Math.min(a, b)}` : `The computer wins ${Math.max(a, b)} to ${Math.min(a, b)}`, hl) }
-  if (!w) return ctx.finish('tie', `${teamName(st, ctx, 'A')} and ${teamName(st, ctx, 'B')} tie, ${a} cups each`, hl);
+    return ctx.finish(r, r === 'tie' ? `${nm(ctx, me)} and the computer tie, ${a} ${a === 1 ? 'cup' : 'cups'} each` : r === me ? `${nm(ctx, me)} beats the computer ${Math.max(a, b)} to ${Math.min(a, b)}` : `The computer wins ${Math.max(a, b)} to ${Math.min(a, b)}`, hl) }
+  if (!w) return ctx.finish('tie', `${teamName(st, ctx, 'A')} and ${teamName(st, ctx, 'B')} tie, ${a} ${a === 1 ? 'cup' : 'cups'} each`, hl);
   // records take one seat: the team's top cup sinker stands for the team; the summary names everyone on it
   const W = st.T[w].slice().sort((x, y) => st.by[y] - st.by[x]); ctx.finish(W[0], `${teamName(st, ctx, w)} ${W.length > 1 ? 'win' : 'wins'} ${Math.max(a, b)} to ${Math.min(a, b)}`, hl);
 }
 module.exports._t = { find, plan, fly, M };
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvcup"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvcup"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvcup"})||module.exports})();
+
+/* spx-p2 */

@@ -178,7 +178,7 @@ function end(st, ctx) {
   const top = rank.filter(k => cmp(k, rank[0]) === 0), w = top.length === 1 ? top[0].id : 'tie';
   const nm = id => (kidOf(st, id) || {}).name || id, bw = st.kids.filter(k => k.bot).sort((a, b) => b.wins - a.wins)[0];
   const rw = n => `${n} round${n === 1 ? '' : 's'}`;
-  let sum = w === 'tie' ? `Tied at ${rw(rank[0].wins)} and ${rank[0].landed} hits each` : rank[0].wins ? `${nm(w)} wins with ${rw(rank[0].wins)}` : `${nm(w)} wins on hits: ${rank[0].landed}`;
+  let sum = w === 'tie' ? `Tied at ${rw(rank[0].wins)} and ${rank[0].landed} hits each` : rank[0].wins ? `${nm(w)} wins with ${rw(rank[0].wins)}` : rank[1] && rank[1].landed === rank[0].landed ? `${nm(w)} wins: hit the fewest times` : `${nm(w)} wins on hits: ${rank[0].landed}`;
   if (bw && bw.wins > rank[0].wins) sum += `. ${bw.name} (computer) won the most rounds`;
   const hl = []; const most = (f, t, fmt) => { const s = [...H].sort((a, b) => f(b) - f(a))[0]; if (s && f(s) > 0) hl.push({ s: s.id, t, v: fmt ? fmt(s) : String(f(s)) }) };
   most(k => k.landed, 'Most hits'); most(k => k.kos || 0, 'Knockouts'); most(k => k.thrown >= 4 ? k.landed / k.thrown : 0, 'Best aim', k => Math.round(k.landed / k.thrown * 100) + '%');
@@ -225,3 +225,5 @@ module.exports = {
 };
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvsnow"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvsnow"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvsnow"})||module.exports})();
+
+/* spx-p2 */

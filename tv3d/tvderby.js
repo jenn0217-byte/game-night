@@ -220,7 +220,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const sw = W.swingT ? (now - W.swingT) / 1000 : -1, B = W.bat; B.visible = !W.bx3; /* gn3dg-p2 the 3D batter holds their own bat */
     if (sw >= 0 && sw < 1.2) { const k = clamp(sw / .2, 0, 1), e = 1 - Math.pow(1 - k, 3); B.rotation.set(.15 + .25 * e, 2.3 - 4.6 * e - (sw > .2 ? Math.min(.5, (sw - .2) * 2) : 0), 1.0 + .5 * Math.sin(e * Math.PI) - .3 * e) }
     else { const b = Math.sin(now / 300) * .04; B.rotation.set(-.35 + b, 2.0, .45) }
-    if (W.bx3 && W.__g3) for (const r of Object.values(W.__g3)) { const pb = r.p.props && r.p.props.bat; if (!pb) continue; const rd = r.wrap.visible && r.p.anim === 'batready' && sw < 0; pb.visible = r.p.propK === 'bat' && !rd; if (rd) { r.wrap.updateMatrixWorld(true); const hp = r.p.handPos('R'); if (hp) { B.visible = true; B.position.copy(hp); B.rotation.set(W.bra != null ? W.bra : .55, 0, W.brz != null ? W.brz : .45) /* fix9-hdb */ } } } /* fix8-hdb */
+    if (W.bx3 && W.__g3) for (const r of Object.values(W.__g3)) { const pb = r.p.props && r.p.props.bat; if (!pb) continue; const rd = r.wrap.visible && r.p.anim === 'batready' && sw < 0; pb.visible = r.p.propK === 'bat' && !rd; if (rd) { r.wrap.updateMatrixWorld(true); const hp = r.p.handPos('R'); if (hp) { B.visible = true; B.position.copy(hp); B.rotation.set(W.bra != null ? W.bra : .55, 0, W.brz != null ? W.brz : .45) /* fix9-hdb */ } } else if (r.wrap.visible && W.who && W.__g3[W.who] === r && !['batready', 'batload', 'bat2', 'happy'].includes(r.p.anim)) { pb.visible = false; r.wrap.updateMatrixWorld(true); const up = r.p.anim === 'celebrate', hp = r.p.handPos(window.__bdh || 'L'); if (hp) { B.visible = true; B.position.copy(hp); const q = window.__bdq || (up ? [.25, 0, -.35] : [2.25, 0, .3]); B.rotation.set(q[0], q[1], q[2]) } } /* spx-p2 bat hangs from the hand between swings */ } /* fix8-hdb */
     if (W.camT) { const kk = Math.min(1, dt * (W.fly ? 3.2 : 2.4)); W.camP.lerp(W.camT[0], kk); W.camL.lerp(W.camT[1], kk) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     // the distance counter on the HUD follows the ball
@@ -236,7 +236,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
   let BATCAM = [[.55, 2.3, 6.2], [-.2, 1.1, -18]]; /* gn3dg-p2: mirrored when the 3D batter stands in the other box */
   function sync(S) {
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
-    if (W.seenK === 0 && p.k) W.seenK = p.k; // a TV that joins late doesn't replay old swings
+    if (W.seenK === 0 && p.k && ph !== 'result') W.seenK = p.k; /* spx-p2 */ // a TV that joins late doesn't replay old swings
     drawSB(S);
     // figures: the batter at the plate, the next one up pitching (Wii fills the field with your Miis)
     const pitcher = p.P.length > 1 ? p.P[(p.cur + 1) % p.P.length] : (cur === 'p1' ? 'p2' : 'p1');
