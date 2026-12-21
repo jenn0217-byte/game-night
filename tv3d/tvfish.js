@@ -77,7 +77,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     const w = what(S, p), l = p.last;
     const pv = Math.min(p.pond, 18), pond = Array.from({ length: pv }, (_, k) => { const a = R(k, 1) * Math.PI * 2, rad = Math.sqrt(R(k, 2)); return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>` }).join('');
     const show = l && p.busy ? (l.got && l.cards ? `<div class="gqshow">${l.cards.map(c => card(c)).join('')}</div>` : l.lucky && l.fishCard ? `<div class="gqshow fish">${card(l.fishCard)}</div>` : '') : '';
-    const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
+    const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w && !p.busy && l && l.by !== p.turn ? `<b>${nm(S, p.turn)}'s turn</b><span>Last: ${w.head.replace(' asks ', ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>` /* gfhead-p1 */ : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
     paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}</div>${side(S, p)}</div>`);
   }
   let pick = { r: null, to: null, k: -1 };
