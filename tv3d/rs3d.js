@@ -79,7 +79,7 @@
     // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
-      const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
+      /* pjrim-p1 */ if (!Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) m.userData.gfRimF = rimify; const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
     GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
@@ -124,7 +124,7 @@
     const G = await window.GN3DG.load(); if (!G) throw new Error('no 3D');
     const T = G.T; const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
     const cv = document.createElement('canvas'); cv.className = 'rs3dcv'; cv.width = 1920; cv.height = 1080;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(1920, 1080, false);
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene(); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
     const hemi = new T.HemisphereLight(0xeef6ff, 0x5d7a45, 1.05); sc.add(hemi);

@@ -1,3 +1,4 @@
+/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* cy3d-p1 (Dec 18): Candy Land on the TV as a real 3D candy world (Mario Party spirit).
    The game, its rules and the right-hand panel are untouched: tvcandy.js still works out where every pawn is (board units,
    0..360 x 0..432) and hands that to CY3D.frame each frame. Here the board is built in three.js: raised glossy candy squares on
@@ -79,7 +80,7 @@
     // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
-      const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
+      /* pjrim-p1 */ if (!Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) m.userData.gfRimF = rimify; const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
     GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
@@ -156,7 +157,7 @@
     const T = G.T; const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
     try { await Promise.all([document.fonts.load('80px "SW Display"'), document.fonts.load('40px "SW Body"')]) } catch (_) { }
     const cv = document.createElement('canvas'); cv.className = 'cy3dcv'; cv.width = 1920; cv.height = 1080;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(1920, 1080, false);
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .95; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene(); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .55;
     sc.background = skyTex(T);
@@ -340,7 +341,7 @@
     const pick = (n, onLawn, r) => { const out = []; let t = 0; while (out.length < n && t++ < n * 40) { let x, z, y; if (onLawn) { x = (Math.random() - .5) * (bw - 2.4); z = (Math.random() - .5) * (bd - 2.4); y = .151 } else { const a = Math.random() * Math.PI * 2, rr = 25 + Math.random() * 20; x = Math.cos(a) * rr; z = Math.sin(a) * rr - 4; y = 0; if (Math.abs(x) < bw / 2 + 1 && Math.abs(z) < bd / 2 + 1) continue } if (onLawn && !free(x, z, r)) continue; out.push([x, y, z]) } return out };
     const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sv = new T.Vector3();
     const inst = (geo, mat, pts, sc, shadow) => { const im = new T.InstancedMesh(geo, mat, pts.length); pts.forEach((p, i) => { const k = sc[0] + Math.random() * (sc[1] - sc[0]); e.set(0, Math.random() * 6.28, 0); q.setFromEuler(e); m4.compose(v.set(p[0], p[1], p[2]), q, sv.set(k, k, k)); im.setMatrixAt(i, m4) }); im.castShadow = !!shadow; im.receiveShadow = true; w.sc.add(im); return im };
-    if (!window.__hudOff && w.lawnMat) { /* cyhud-p1: soft grass mounds so the lawn isn't flat */ const md = new T.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2); pick(22, true, 1.3).forEach(p => { const m = new T.Mesh(md, w.lawnMat), r = 1 + Math.random() * 1.1; m.position.set(p[0], .1, p[2]); m.scale.set(r, .32 + Math.random() * .22, r * (.75 + Math.random() * .4)); m.receiveShadow = true; w.sc.add(m) });
+    if (!window.__hudOff && w.lawnMat) { /* cyhud-p1: soft grass mounds so the lawn isn't flat */ const md = new T.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2); if (!window.__ringOff) { const pa = md.attributes.position, ua = md.attributes.uv; for (let i = 0; i < pa.count; i++) ua.setXY(i, .5 + pa.getX(i) * .012, .5 - pa.getZ(i) * .012); ua.needsUpdate = true } /* cyring-p1: flat lawn map on the mounds, no white rings */ pick(22, true, 1.3).forEach(p => { const m = new T.Mesh(md, w.lawnMat), r = 1 + Math.random() * 1.1; m.position.set(p[0], .1, p[2]); m.scale.set(r, .32 + Math.random() * .22, r * (.75 + Math.random() * .4)); m.receiveShadow = true; w.sc.add(m) });
       pick(14, false, 0).forEach(p => { const m = new T.Mesh(md, M('#7fd36e', { roughness: .9 })), r = 2 + Math.random() * 2.5; m.position.set(p[0], -.05, p[2]); m.scale.set(r, .5 + Math.random() * .5, r); m.receiveShadow = true; w.sc.add(m) }) }
     // grass tufts: three bent blades
     const tg = []; for (let k = 0; k < 5; k++) { const g = new T.ConeGeometry(.07, .5 + (k % 2) * .18, 4, 1); g.translate(0, .27, 0); g.rotateZ((k - 2) * .28); g.rotateY(k * 1.3); g.translate((k - 2) * .07, 0, (k % 2 - .5) * .1); tg.push(g) }
@@ -685,7 +686,7 @@
   // where everyone is: list of { s, xy:[x,y], lift, col, turn, stuck, mood, moving }
   function place(w, list, focus, phase, traps, dt, mvI) {
     const { T, G } = w, GN = window.GN3DG; const now = performance.now();
-    const SPR = {}; if (!window.__hudOff) { const grp = {}; list.forEach(o => { if (o.moving || o.home) return; const x0 = X(o.xy[0]), z0 = Z(o.xy[1]); let k = Math.round(x0 * 2) + ',' + Math.round(z0 * 2), bd = .8; w.tiles.forEach((t, i) => { const d = Math.hypot(t.position.x - x0, t.position.z - z0); if (d < bd) { bd = d; k = 't' + i } }); (grp[k] = grp[k] || []).push(o) }); const cr = new T.Vector3().setFromMatrixColumn(w.cam.matrixWorld, 0); cr.y = 0; cr.normalize(); Object.values(grp).forEach(g => { if (g.length < 2) return; const cx = g.reduce((a, o) => a + X(o.xy[0]), 0) / g.length, cz = g.reduce((a, o) => a + Z(o.xy[1]), 0) / g.length; g.forEach((o, i) => { const d = (i - (g.length - 1) / 2) * (g.length > 3 ? .56 : .72); SPR[o.s] = [cx + cr.x * d, cz + cr.z * d] }) }) } /* cyhud-p1: players sharing a square stand side by side */
+    const SPR = {}; if (!window.__hudOff) { const grp = {}; list.forEach(o => { if (o.moving || o.home) return; const x0 = X(o.xy[0]), z0 = Z(o.xy[1]); let k = Math.round(x0 * 2) + ',' + Math.round(z0 * 2), bd = .8; w.tiles.forEach((t, i) => { const d = Math.hypot(t.position.x - x0, t.position.z - z0); if (d < bd) { bd = d; k = 't' + i } }); (grp[k] = grp[k] || []).push(o) }); const cr = new T.Vector3().setFromMatrixColumn(w.cam.matrixWorld, 0); cr.y = 0; cr.normalize(); Object.values(grp).forEach(g => { if (g.length < 2) return; const cx = g.reduce((a, o) => a + X(o.xy[0]), 0) / g.length, cz = g.reduce((a, o) => a + Z(o.xy[1]), 0) / g.length; g.forEach((o, i) => { const d = (i - (g.length - 1) / 2) * (g.length > 3 ? .62 : window.__roomOff ? .72 : .86); SPR[o.s] = [cx + cr.x * d, cz + cr.z * d] }) }); if (!window.__roomOff && mvI && mvI.to != null && mvI.st !== 'swap' && mvI.st !== 'card') { const ti = Math.min(w.tiles.length - 1, mvI.to), t = w.tiles[ti], g = t && grp['t' + ti]; if (g && g.length) g.filter(o => o.s !== mvI.by).forEach((o, i) => { const d = (i % 2 ? -1 : 1) * (.9 + Math.floor(i / 2) * .62); SPR[o.s] = [t.position.x + cr.x * d, t.position.z + cr.z * d] }) } /* cyroom-p1: make room for whoever is landing */ } /* cyhud-p1: players sharing a square stand side by side */
     for (const o of list) {
       const p = w.people[o.s] || (w.people[o.s] = { x: X(o.xy[0]), z: Z(o.xy[1]), yaw: 0, pad: null });
       let nx = SPR[o.s] ? SPR[o.s][0] : X(o.xy[0]), nz = SPR[o.s] ? SPR[o.s][1] : Z(o.xy[1]); const dx = nx - p.x, dz = nz - p.z, mv = Math.hypot(dx, dz);
@@ -744,7 +745,7 @@
     return { x, z, y, sq };
   }
   function fadeBlock(w, f, dt) { // mv-p1: rainbow / cotton candy between the camera and the mover go see-through while they walk
-    const L = w.scM; if (!L) return; const T = w.T, rc = w.rc || (w.rc = new T.Raycaster()), hit = new Set(), c = w.cam.position;
+    const L = w.scM; if (!L) return; const T = w.T, rc = w.rc || ((w.rc = new T.Raycaster()), w.rc.layers.enableAll(), w.rc), hit = new Set(), c = w.cam.position;
     if (f) { const ride = f.mv && f.mv.st === 'cut' ? f.mv.via : null; const all = []; Object.keys(L).forEach(a => { if (+a !== ride) all.push(...L[a]) });
       for (const hy of [.6, 1.4]) { const t = new T.Vector3(f.x, f.y + hy, f.z), d = t.clone().sub(c), n = d.length(); rc.set(c, d.normalize()); rc.far = n - .2; rc.intersectObjects(all, false).forEach(h => hit.add(h.object)) } }
     const k = 1 - Math.pow(.002, dt); Object.values(L).forEach(A => A.forEach(m => { const tg = hit.has(m) ? .2 : 1, op = m.material.opacity + (tg - m.material.opacity) * k; m.material.opacity = op; const tr = op < .985; if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.needsUpdate = true } m.material.depthWrite = !tr })) }
@@ -761,7 +762,7 @@
   // camera: a board view at setup, otherwise follow the player who is up (a tilted, Mario Party style look)
   /* rvw-p1: anything big standing between the camera and the player who is up (or right on top of the camera) is hidden for that moment */
   function unblock(w, tgt) { /* rvw-p2: screen-space test against every player on the board, not just a ray to the one whose turn it is */
-    const T = w.T, cam = w.cam, c = cam.position, L = w.lms || []; if (!w.lmS) w.lmS = L.map(g => { const b = new T.Box3().setFromObject(g), sp = new T.Sphere(); b.getBoundingSphere(sp); return sp });
+    const T = w.T, cam = w.cam, c = cam.position, L = w.lms || []; if (!w.lmS) w.lmS = L.map(g => { const b = new T.Box3().setFromObject(g), sp = new T.Sphere(); b.getBoundingSphere(sp); sp.top = b.max.y; return sp });
     cam.updateMatrixWorld(); const k = 1 / Math.tan(cam.fov * Math.PI / 360), asp = cam.aspect || 16 / 9, v = new T.Vector3();
     const figs = Object.values(w.people).filter(p => p.f && p.f.visible !== false).map(p => { const y = p.f.position.y, a = v.set(p.x, y + .05, p.z).clone().project(cam), h = v.set(p.x, y + 1.55, p.z).clone().project(cam); return { a, h, d: c.distanceTo(v.set(p.x, y + .8, p.z)) } });
     let hid = 0;
@@ -769,7 +770,7 @@
       if (!hide && figs.length) { const sc = v.copy(sp.center).project(cam), rr = sp.radius * k / Math.max(.5, dc) * .9;
         for (const f of figs) { if (dc > f.d - .25) continue; const x0 = (f.a.x + f.h.x) / 2, dx = (sc.x - x0) * asp, y0 = Math.min(f.a.y, f.h.y), y1 = Math.max(f.a.y, f.h.y), dy = sc.y < y0 ? y0 - sc.y : sc.y > y1 ? sc.y - y1 : 0;
           if (Math.hypot(Math.max(0, Math.abs(dx) - .06), dy) < rr) { hide = true; break } } }
-      if (!hide && !window.__lk3Off && !w.winOn && dc < (window.__lk3D || 11)) { const sc2 = v.copy(sp.center).project(cam), top = v.copy(sp.center).add(new T.Vector3(0, sp.radius, 0)).project(cam); if (sc2.z < 1 && top.y < -.12) hide = true } /* cylook3-p1: big pieces in the near foreground (bottom of the picture) step aside */
+      if (!hide && !window.__lk3Off && !w.winOn && dc < (window.__lk3D || 18)) { const sc2 = v.copy(sp.center).project(cam), top = v.set(sp.center.x, sp.top != null ? sp.top : sp.center.y + sp.radius, sp.center.z).project(cam); /* cylook4-p1 */ if (sc2.z < 1 && top.y < -.12) hide = true } /* cylook3-p1: big pieces in the near foreground (bottom of the picture) step aside */
       g.visible = !hide; if (hide) hid++ });
     if (window.__cyUBdbg) window.__cyUBdbg = { n: L.length, hid, figs: figs.length };
   }
@@ -784,6 +785,7 @@
     else if (mode === 'swap') { const sp = w.swapD || 4; P = window.__hudOff ? new T.Vector3(target.x + .4, target.y + 3.4 + sp * .35, target.z + 5.4 + sp * .55) : new T.Vector3(target.x + .3, target.y + 2.5 + sp * .26, target.z + 4.1 + sp * .42); /* cyhud-p1: closer */ Lk = new T.Vector3(target.x, target.y + 1.2, target.z) }
     else if (mode === 'ride') { P = new T.Vector3(target.x + .45, target.y + 4.2, target.z + 6.2); Lk = new T.Vector3(target.x, target.y + .8, target.z - .8) } /* rvw-p3: ride along while walking */
     else { P = new T.Vector3(target.x + .5, target.y + 6.4, target.z + 8.6); Lk = new T.Vector3(target.x, target.y + .7, target.z - .4) }
+    if (!window.__lk5Off && w.castle && P && Lk && (mode === 'follow' || !/^(board|win|land|ride|swap)$/.test(mode))) { const cp = w.CDL && w.CDL.CASTLE ? new T.Vector3(X(w.CDL.CASTLE[0]), 0, Z(w.CDL.CASTLE[1])) : w.castle.getWorldPosition(new T.Vector3()); const d = Math.hypot(cp.x - target.x, cp.z - target.z); if (d < 16) { const e = 1 - d / 16, f = e * .4; Lk.x += (cp.x - Lk.x) * f; Lk.z += (cp.z - Lk.z) * f; Lk.y += 1.3 * e; P.y += 1.2 * e; P.z += 1.0 * e } } /* cylook5-p1: castle in view on the last stretch */
     if (mode !== 'ride') w.camAz = null; const k = window.__cySnap ? 1 : 1 - Math.pow(mode === 'ride' || mode === 'swap' ? .006 : mode === 'win' && !window.__fx2Off && performance.now() - w.winT0 < 1600 ? .00002 : .02, dt); /* cyfix2-p1 */ w.camP.lerp(P, k); w.camL.lerp(Lk, k); if (mode !== 'board' && mode !== 'win') { const d = w.camL.distanceTo(Lk), mx = (window.__cyLag || 1.1) * (mode === 'swap' ? 2 : 1); if (d > mx) { const f = (d - mx) / d; w.camL.lerp(Lk, f); w.camP.lerp(P, f) } } /* rvw-p5: the camera never trails far, so the walker can't slip under the side panel on a slow PC */ cam.position.copy(w.camP); cam.lookAt(w.camL);
     // the play area is the left half of the TV (the cards and names are on the right): shift the picture so the action sits there
     const full = 1920, sx = window.__cyOx != null ? +window.__cyOx : !window.__hudOff ? (mode === 'board' ? 0 : 0) : mode === 'win' || mode === 'land' ? 330 : 470; /* cyhud-p1: corner HUD, the board fills the TV */ cam.setViewOffset(full, 1080, sx, 0, full, 1080); cam.aspect = aspect; cam.updateProjectionMatrix();
@@ -842,7 +844,7 @@
   const cand = () => { const out = []; SC.children.forEach(c => { if (!c.isGroup && c.type !== 'Object3D') return; let dyn = false; c.traverse(o => { if (o.isSkinnedMesh || o.isBone || o.isLight || o.isCamera || o.isSprite || o.isPoints || o.isLine) dyn = true }); if (dyn) return;
       c.traverse(o => { if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.material || o.material.transparent || o.morphTargetInfluences || !o.geometry || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.geometry.morphAttributes.position || !o.visible) return; let v = true; for (let q = o.parent; q && q !== SC; q = q.parent) if (!q.visible) v = false; if (v) out.push(o) }) }); return out };
   const snap = o => o.matrixWorld.elements.map(x => x.toFixed(4)).join(',') + '#' + mk(o.material);
-  if (window.__pfBatch !== 0 && !PB.d1 && (window.__pfB1 ? PB.f >= window.__pfB1 : pbE > 1500 && PB.f >= 8)) { PB.d1 = 1; PB.f1 = PB.f; PB.s = new Map(); for (const o of cand()) PB.s.set(o, snap(o)) }
+  if (!window.GNB && window.__pfBatch !== 0 && !PB.d1 && (window.__pfB1 ? PB.f >= window.__pfB1 : pbE > 1500 && PB.f >= 8)) { PB.d1 = 1; PB.f1 = PB.f; PB.s = new Map(); for (const o of cand()) PB.s.set(o, snap(o)) }
   if (window.__pfBatch !== 0 && PB.s && (window.__pfB2 ? PB.f >= window.__pfB2 : pbE > 4000 && PB.f >= PB.f1 + 8)) { const ok = cand().filter(o => PB.s.get(o) === snap(o)); PB.s = null; const B = new Map();
     for (const o of ok) { const g = o.geometry, an = Object.keys(g.attributes).filter(a => a === 'position' || a === 'normal' || a === 'uv').sort().join(','); const k = mk(o.material) + '~' + an + '~' + o.castShadow + o.receiveShadow + '~' + o.renderOrder; (B.get(k) || B.set(k, []).get(k)).push(o) }
     PB.m = []; const v3 = new T3.Vector3(), nm = new T3.Matrix3();
@@ -864,7 +866,7 @@
     if (mode === 'follow' && !window.__cyCamOff) { if (f.moving) { W.wasMv = info.focus; mode = swapM ? 'swap' : 'ride' } else if (W.wasMv === info.focus) { W.wasMv = null; W.landT = now; landMoment(W, tgt); if (!window.__mvOff && info.mv && info.mv.to != null) try { dip(W, Math.min(info.mv.to, W.tiles.length - 1)) } catch (e) { } } else if (W.wasMv) W.wasMv = null;
       if (!f.moving && W.landT && now - W.landT < 2400) mode = 'land' }
     camera(W, tgt, mode, dt, 16 / 9);
-    winLights(W, info.win, tgt, now); sparkTick(W, dt, now); if (!window.__mvOff) { try { fadeBlock(W, f && f.moving && fp ? { x: fp.wx, y: fp.wy, z: fp.wz, mv: info.mv } : null, dt); W.tgtR = W.tgtR || null; tgtRing(W, info.mv, f, now) } catch (e) { if (API.err.length < 6) API.err.push('mv ' + e.message) } }
+    winLights(W, info.win, tgt, now); sparkTick(W, dt, now); if (!window.__mvOff) { try { fadeBlock(W, f && fp && fp.wx != null && (f.moving || !window.__rbwOff) ? { x: fp.wx, y: fp.wy, z: fp.wz, mv: info.mv } : null, dt); /* cyrbw-p1: the Rainbow Trail and cotton candy also go see-through in front of whoever is up, not only while walking */ W.tgtR = W.tgtR || null; tgtRing(W, info.mv, f, now) } catch (e) { if (API.err.length < 6) API.err.push('mv ' + e.message) } }
     try { card3(W, info.mv, fp, now) } catch (e) { if (API.err.length < 6) API.err.push('card3 ' + e.message) } /* cyhud-p1 */
     if (!info.win && (window.__hudOff || window.__cyBig)) try { bigCard(el, now) } catch (e) { if (API.err.length < 6) API.err.push('card ' + e.message) } else el.querySelectorAll('.cy3big').forEach(x => x.remove()); /* rvw-p7: no card flip over the win */
     host.classList.toggle('cy3won', !!info.win); try { winRibbon(host, !!info.win && !window.__winOff, (info.wn || 'Winner') + ' wins!', 'Reached the Candy Castle', info.wc) } catch (e) { }
@@ -873,6 +875,6 @@
     try { unblock(W, tgt) } catch (e) { API.err.push('ub ' + e.message) }
     if (W.stSign && !window.__fx2Off) try { const v = new W.T.Vector3(); W.stSign[1].getWorldPosition(v); v.project(W.cam); const under = v.z < 1 && v.x < -.35 && v.y > .62; W.stSign.forEach(m => { m.visible = !under }) } catch (e) { } /* cyfix2-p1: START sign never under the banner */
     try { stepsLeft(W, host, info.mv, fp && Object.assign({ col: f.col }, fp)) } catch (e) { }
-    W.R.render(W.sc, W.cam); return true;
+    if (window.GNB) window.GNB(W.T, W.sc); W.R.render(W.sc, W.cam); return true;
   };
 })();

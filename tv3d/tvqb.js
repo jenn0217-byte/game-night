@@ -168,11 +168,11 @@
   function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
   function build(el, T) {
     const cv = el.querySelector('canvas.qbc');
-    const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
+    const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380);
     const cam = new T.PerspectiveCamera(37, 16 / 9, .5, 500);
     scene.add(new T.HemisphereLight('#ffffff', '#5a7a4a', 1.25));
-    const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048);
+    const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048); if (document.getElementById('tvstage')) sun.shadow.mapSize.set(2048, 1024);
     Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 50, bottom: -50, near: 10, far: 220 }); sun.target.position.set(-15, 0, 0); scene.add(sun, sun.target);
     const fill = new T.DirectionalLight('#c9c2ff', .55); fill.position.set(40, 30, -20); scene.add(fill);
     const grad = grad3(T), toon = (cc, o) => new T.MeshToonMaterial(Object.assign({ color: cc, gradientMap: grad }, o || {})), ink = cc => new T.MeshBasicMaterial({ color: cc || '#2a1a33', side: T.BackSide });
@@ -501,8 +501,8 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
   L.game('tvqb', {
     title: 'QB Toss', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
-      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvqb' || !el.isConnected) return; if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      cancelAnimationFrame(el.__raf); run();
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvqb' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     tvMsg(m) { if (m.t !== 'qbin' || !W || m.kid !== W.kid) return; W.aim = { x: m.x, y: m.y }; W.aimOn = true },
     ph(el, S) {

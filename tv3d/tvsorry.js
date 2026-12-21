@@ -204,7 +204,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
   function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
   function build3(el, T, S) {
     const cv = el.querySelector('canvas.sx3d'), p = S.pub;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.setSize(1140, 1080, false); R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1140, 1080, false); R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1140 / 1080, .5, 200);
     scene.add(new T.HemisphereLight('#ffffff', '#6a5a8a', 1.2));
     const sun = new T.DirectionalLight('#fff3dc', 2.0); sun.position.set(-12, 30, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 5, far: 80 }); scene.add(sun);
@@ -300,8 +300,8 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
   L.game('tvsorry', {
     title: 'Sorry!', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
-      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvsorry' || !el.isConnected) return; frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      cancelAnimationFrame(el.__raf); run();
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvsorry' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     ph(el, S) {
       const p = S.pub, me = L.seat;

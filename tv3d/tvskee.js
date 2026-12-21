@@ -1,3 +1,4 @@
+/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* skee-p1 Skee-Ball on the TV, arcade style. TV: a row of glowing arcade lanes (three.js); your lane is in the middle, the
    ball rolls up the ramp, jumps the hump, lands in the rings and rolls round into its hole. Your character stands at the side. skee-p4: detailed arcade (Dec 3). skee-p5: sharp art, real arcade.
    Phones: arrows pick where you stand, then hold the button and swing underhand (swipe up with no motion). The server scores. */
@@ -326,7 +327,7 @@
     }
     if (W.camT) { const sp = f && W.mode === 'roll' ? 5.5 : 2.6; W.camP.lerp(W.camT[0], Math.min(1, dt * sp)); W.camL.lerp(W.camT[1], Math.min(1, dt * sp)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
-    W.R.render(W.scene, W.cam);
+    if (window.GNB) window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
   }
   function holeFlash(b, now) {
     const h = DROP[b.hole]; if (!h) return; const fl = W.flash, big = b.v === 100;

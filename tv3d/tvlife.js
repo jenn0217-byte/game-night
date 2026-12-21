@@ -1,3 +1,4 @@
+/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* life-p1 The Game of Life on the TV, 2 to 6 players.
    TV: the same board, wheel and cars as the phone game, big, with a camera that follows whoever is driving; every player's card on the left;
    the wheel, whose turn and what just happened on the right; an event card pops up on each space. Phones: flick the wheel, pick careers,
@@ -529,7 +530,7 @@ function camApply(now) {
   /* active ring pulse, pegs popping in */
   Object.values(t.cars).forEach(c => { if (c.ring.visible) { const k = 1 + .08 * Math.sin(now / 220); c.ring.scale.set(k, k, k) }
     c.pegs.children.forEach(p => { const at = p.userData.popAt; if (at === 0) { p.scale.setScalar(1); return } if (at === Infinity) { p.scale.setScalar(.001); return } const u = Math.min(1, Math.max(0, (now - at) / 600)); const e = u <= 0 ? .001 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); p.scale.setScalar(Math.max(.001, e)); p.position.y = 11.5 + (1 - u) * 14; if (u >= 1) p.userData.popAt = 0 }) });
-  t.R.render(t.sc, t.cam) }
+  ((window.GNB && window.GNB(t.T, t.sc)), t.R.render(t.sc, t.cam)) }
 function setCar(s, x, y, a, lift) { V.pos[s] = [x, y, a]; const c = V.t3 && V.t3.cars[s]; if (c) poseCar(c, x, y, a, (lift || 0) * 2) }
 function parkAll(S, skip) { // cars sharing a space sit side by side
   const p = S.pub, groups = {};
