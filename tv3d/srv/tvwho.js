@@ -48,6 +48,8 @@ module.exports = {
     }
     if (m.a === 'guess') { const i = Math.round(+m.i); if (!(i >= 0 && i < 24)) return; const ok = i === st.secret[o]; st.guess = { by: s, i, ok: ok ? 1 : 0 }; end(st, ctx, ok ? s : o, ok ? 'right' : 'wrong') }
   },
+  gone(st, s, ctx) { const P = st.pend; if (st.phase !== 'play' || !P || P.by === s || P.q < 0) return; const k = st.k; // the phone that should answer left: the card answers a list question
+    ctx.after(15000, () => { if (st.phase === 'play' && st.pend === P && st.k === k && !ctx.isOn(s)) this.input(st, s, { a: 'ans', v: truth(st, s, P.q) ? 1 : 0 }, ctx) }) },
   priv(st, s) { return st.P.includes(s) ? { secret: st.secret[s], down: Object.keys(st.down[s] || {}).map(Number) } : null },
   pub(st) {
     const fin = st.phase === 'end';
@@ -58,5 +60,6 @@ module.exports = {
   },
   _t: { CAST, QS, truth, other },
 };
+/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvwho"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvwho"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvwho"})||module.exports})();

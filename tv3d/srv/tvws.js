@@ -26,22 +26,24 @@ function wsMake(r, theme) {
   throw new Error('ws grid') }
 function lineCells(a, b) { const r0 = Math.floor(a / N), c0 = a % N, r1 = Math.floor(b / N), c1 = b % N, dr = Math.sign(r1 - r0), dc = Math.sign(c1 - c0), L = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0)) + 1;
   if (!(r1 === r0 || c1 === c0 || Math.abs(r1 - r0) === Math.abs(c1 - c0))) return null; return Array.from({ length: L }, (_, i) => (r0 + dr * i) * N + c0 + dc * i) }
+/* nobody has found a word for a while: ring the first letter of one */
+function hintIn(st, ctx) { if (st.htm) ctx.cancel(st.htm); st.htm = ctx.after(45000, () => { if (st.phase !== 'play') return; const x = st.words.find(w => !st.found[w.w]); if (!x) return; st.hint = { w: x.w, i: x.cells[0] }; ctx.push && ctx.push() }) }
 const tvws = {
   key: 'tvws', title: 'Word Search', icon: '🔎', cat: 'Party', min: 1, max: 5, hideHost: true,
   blurb: 'One big puzzle on the TV. Drag across a word on your phone to circle it. Most words found wins.',
   create(ctx, o) { const r = ctx.rng || Math.random, P = (ctx.players || ['p1']).slice(0, 5), m = wsMake(r, o && o.theme);
     const st = { P, phase: 'play', k: 0, theme: m.label, grid: m.grid, words: m.words, found: {}, scores: Object.fromEntries(P.map(s => [s, 0])), last: null, miss: {}, opts: o };
     st.dl = Date.now() + 240000; return st },
-  begin(st, ctx) { if (st.begun) return; st.begun = 1; st.dl = Date.now() + 240000; st.tm = ctx.after(240000, () => tvws._t.timeUp(st, ctx)) },
+  begin(st, ctx) { if (st.begun) return; st.begun = 1; st.dl = Date.now() + 240000; st.tm = ctx.after(240000, () => tvws._t.timeUp(st, ctx)); hintIn(st, ctx) },
   input(st, s, m, ctx) { if (st.phase !== 'play' || m.a !== 'find' || !st.P.includes(s)) return; const a = Math.round(+m.s), b = Math.round(+m.e);
     if (!(a >= 0 && a < N * N && b >= 0 && b < N * N) || a === b) return; const cells = lineCells(a, b); if (!cells) return;
     const txt = cells.map(i => st.grid[i]).join(''), rev = txt.split('').reverse().join('');
     const hit = st.words.find(x => !st.found[x.w] && (x.w === txt || x.w === rev) && (x.cells.join() === cells.join() || x.cells.slice().reverse().join() === cells.join()));
     st.k++; if (!hit) { st.miss[s] = st.k; return }
-    st.found[hit.w] = s; st.scores[s]++; st.last = { w: hit.w, by: s, k: st.k };
-    if (st.words.every(x => st.found[x.w])) { const w = best(st); return fin(st, ctx, w, w === 'tie' ? 'Every word found. A tie' : `${nmOf(ctx, w)} found the most words (${st.scores[w]})`) } },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, theme: st.theme, n: N, grid: st.grid, words: st.words, found: st.found, last: st.last, miss: st.miss, dl: st.dl, k: st.k, scores: st.scores } },
-  _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const w = best(st), n = Object.keys(st.found).length; fin(st, ctx, w, w === 'tie' ? `Time! ${n} of ${st.words.length} words found. A tie` : `Time! ${nmOf(ctx, w)} found the most words (${st.scores[w]})`) }, lineCells, N },
+    st.found[hit.w] = s; st.scores[s]++; st.last = { w: hit.w, by: s, k: st.k }; st.hint = null; hintIn(st, ctx);
+    if (st.words.every(x => st.found[x.w])) { const w = best(st); return fin(st, ctx, w, st.P.length === 1 ? `You found all ${st.words.length} words` : w === 'tie' ? 'Every word found. A tie' : `${nmOf(ctx, w)} found the most words (${st.scores[w]})`) } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, theme: st.theme, n: N, grid: st.grid, words: st.words, found: st.found, last: st.last, hint: st.hint || null, miss: st.miss, dl: st.dl, k: st.k, scores: st.scores } },
+  _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const w = best(st), n = Object.keys(st.found).length; if (st.P.length === 1) return fin(st, ctx, n ? w : 'coop-lose', `Time! You found ${n} of ${st.words.length} words`); fin(st, ctx, w, w === 'tie' ? `Time! ${n} of ${st.words.length} words found. A tie` : `Time! ${nmOf(ctx, w)} found the most words (${st.scores[w]})`) }, lineCells, N },
 };
 /* ---------- Crossword (The Mini, solved together) ---------- */
 function xwMake(r) { const rows = D.XW[Math.floor(r() * D.XW.length)], R = rows.length, C = rows[0].length, words = [];
@@ -62,16 +64,17 @@ const tvxw = {
     const txt = String(m.txt || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 12); if (!txt) return; st.k++;
     if (txt !== w.w) { st.wrong[s] = { id: w.id, txt, k: st.k }; st.last = { id: w.id, by: s, ok: false, k: st.k }; return }
     st.solved[w.id] = s; st.scores[s]++; w.cells.forEach(i => { if (!st.cellBy[i]) st.cellBy[i] = s }); st.last = { id: w.id, by: s, ok: true, k: st.k }; delete st.wrong[s];
-    for (const x of st.words) if (st.solved[x.id] == null && x.cells.every(i => st.cellBy[i])) { st.solved[x.id] = s; } // crossing letters can finish a word on their own: credit the solver
+    for (const x of st.words) if (st.solved[x.id] == null && x.cells.every(i => st.cellBy[i])) { st.solved[x.id] = s; st.scores[s]++ } // crossing letters can finish a word on their own: credit the solver
     if (st.words.every(x => st.solved[x.id] != null)) { const secs = Math.round((Date.now() - st.t0) / 1000), t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, b = best(st);
-      return fin(st, ctx, b, b === 'tie' ? `Solved together in ${t}!` : `Solved together in ${t}. ${nmOf(ctx, b)} filled in the most words (${st.scores[b]})`) } },
+      return fin(st, ctx, b, st.P.length === 1 ? `Solved in ${t}!` : b === 'tie' ? `Solved together in ${t}!` : `Solved together in ${t}. ${nmOf(ctx, b)} filled in the most words (${st.scores[b]})`) } },
   pub(st) { const fill = {}; for (const i in st.cellBy) fill[i] = st.rows[Math.floor(i / st.C)][i % st.C];
     const words = st.words.map(w => ({ id: w.id, n: w.n, d: w.d, cl: w.cl, len: w.w.length, cells: w.cells, by: st.solved[w.id] ?? null, ans: st.phase === 'end' ? w.w : null }));
     const block = []; for (let i = 0; i < st.R * st.C; i++) if (st.rows[Math.floor(i / st.C)][i % st.C] === '#') block.push(i);
     if (st.phase === 'end') for (let i = 0; i < st.R * st.C; i++) if (!block.includes(i) && !fill[i]) fill[i] = st.rows[Math.floor(i / st.C)][i % st.C];
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, R: st.R, C: st.C, block, fill, cellBy: st.cellBy, words, last: st.last, wrong: st.wrong, dl: st.dl, k: st.k, scores: st.scores } },
-  _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const n = Object.keys(st.solved).length, b = best(st); fin(st, ctx, b, `Time! ${n} of ${st.words.length} words filled in${b === 'tie' ? '' : `. ${nmOf(ctx, b)} filled in the most`}`) } },
+  _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const n = Object.keys(st.solved).length, b = best(st); fin(st, ctx, st.P.length === 1 && !n ? 'coop-lose' : b, `Time! ${n} of ${st.words.length} words filled in${b === 'tie' || st.P.length === 1 ? '' : `. ${nmOf(ctx, b)} filled in the most`}`) } },
 };
 module.exports = [tvws, tvxw];
+/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvpuz"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvws"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvws"})||module.exports})();
