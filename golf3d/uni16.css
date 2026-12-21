@@ -1,0 +1,16 @@
+/*golf*/
+/* 17. Mini Golf: white score card, white banner and prompt */
+html.tv body .gfboard{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
+html.tv body .gfboard h3{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:.04em!important}
+html.tv body .gfboard div{color:#2A2D3A!important}
+html.tv body .gfboard div b{color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .gfboard div.cur,html.tv body .gfboard div.cur b{color:#fff!important}
+html.tv body .gfboard div.cur{box-shadow:0 0 0 3px #F2559A!important}
+html.tv body .gfban{background:#fff!important;color:#2A2D3A!important;border-left-color:var(--pc,#F2559A)!important;box-shadow:0 8px 20px rgba(60,20,50,.22)!important}
+html.tv body .gfban :is(b,span,small){color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important}
+html.tv body .gfprompt{border-color:#F2559A!important;box-shadow:0 8px 22px rgba(60,20,50,.25)!important;color:#2A2D3A!important}
+html.tv body .gfprompt.go{background:#F2559A!important;border-color:#fff!important;color:#fff!important}
+html.tv body .gftitle span{background:#C2337A!important;color:#fff!important}
+html.g3d body .gfban{padding-left:165px!important}
+html.g3d body :is(.g3set,.g3over) .btn.pink{background:#C2337A!important;color:#fff!important}
+html.tv body .gfload{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}

@@ -2864,7 +2864,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         el.dataset.gf = '';
         if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Mini Golf</b><span>${nm(S, p.P[0])} picks the course and how many holes.</span>${K.motionRow('putt')}</div>`);
         return paint(el, `<h1 class="h">Mini Golf</h1>${(p.courses || []).length > 1 ? `<p class="hs">Which course?</p><div class="gfholes gfcrs">${p.courses.map(c => `<button class="btn ${p.course === c.k ? '' : 'ghost'}" data-a="gf-c" data-v="${c.k}">${esc(c.name)}</button>`).join('')}</div>` : ''}<p class="hs">How many holes?</p><div class="gfholes">${[3, 6, 9].map(n => `<button class="btn ${p.n === n ? '' : 'ghost'}" data-a="gf-n" data-v="${n}">${n}</button>`).join('')}</div>
-          <p class="hs" style="margin-top:12px">Turn with the arrows until the line points where you want. Hold the green button and swing your phone gently like a putter, then let go. A small swing is a soft putt.</p>${K.motionRow('putt')}<button class="btn pink" data-a="gf-go" style="margin-top:auto">Start</button>`);
+          <p class="hs" style="margin-top:12px">Turn with the arrows until the line points where you want. Hold the big button and swing your phone gently like a putter, then let go. A small swing is a soft putt.</p>${K.motionRow('putt')}<button class="btn pink" data-a="gf-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.gf = '';

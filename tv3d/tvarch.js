@@ -244,7 +244,7 @@
         el.dataset.ar = '';
         if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Archery</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('aim', 'Slide your finger on the button to aim.')}</div>`);
         return paint(el, `<h1 class="h">Archery</h1><p class="hs">3 rounds of 3 arrows: 20 m, 30 m, 40 m. The gold middle is 10.</p>
-          <p class="hs" style="margin-top:12px">Hold the big green button to draw the bow. Keep holding and slide your finger (or tilt your phone) to put the sight on the gold. Aim a little into the wind. Let go to shoot.</p>${K.motionRow('aim', 'Slide your finger on the button to aim.')}<button class="btn pink" data-a="ar-go" style="margin-top:auto">Start</button>`);
+          <p class="hs" style="margin-top:12px">Hold the big button to draw the bow. Keep holding and slide your finger (or tilt your phone) to put the sight on the gold. Aim a little into the wind. Let go to shoot.</p>${K.motionRow('aim', 'Slide your finger on the button to aim.')}<button class="btn pink" data-a="ar-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.ar = '';
