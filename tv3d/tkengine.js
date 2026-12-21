@@ -129,10 +129,10 @@ TCVD.tanks={
         c.strokeStyle=N?'#1E2028':'#55585F';c.lineWidth=.35;for(const q of o.ci.map(k=>M.cells[k])){const a=Math.min(mx(q.x0),mx(q.x1));c.beginPath();c.moveTo(a+.4,Y(q.y1)+.4);c.lineTo(a+1.6,Y(q.y1)+1.4);c.lineTo(a+1.1,Y(q.y0)-.3);c.stroke()}}
       c.restore()}
     if(BL){if(S.bladeA==null)S.bladeA=BL.a0;let d=BL.a0-S.bladeA;while(d>Math.PI/4)d-=Math.PI/2;while(d<-Math.PI/4)d+=Math.PI/2;S.bladeA+=d*.08;
-      const hx=mx(BL.hx),hy=Y(BL.hy),sgn=me==='p2'?-1:1,wood=N?'#3E3530':'#7A5A3A',sail=N?'rgba(200,205,225,.55)':'rgba(255,250,235,.9)';
+      const hx=mx(BL.hx),hy=Y(BL.hy),sgn=me==='p2'?-1:1,wood=N?'#3E3530':'#7A5A3A',sail=N?'rgba(200,205,225,.7)':'rgba(255,248,232,.97)';
       for(let k=0;k<4;k++){const a=S.bladeA+k*Math.PI/2,ux=Math.cos(a)*sgn,uy=-Math.sin(a),nx=-uy,ny=ux;c.strokeStyle=wood;c.lineWidth=.6;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+ux*13,hy+uy*13);c.stroke();
-        c.fillStyle=sail;c.beginPath();c.moveTo(hx+ux*3,hy+uy*3);c.lineTo(hx+ux*13,hy+uy*13);c.lineTo(hx+ux*13+nx*2.2,hy+uy*13+ny*2.2);c.lineTo(hx+ux*3+nx*2.2,hy+uy*3+ny*2.2);c.closePath();c.fill();
-        c.strokeStyle=wood;c.lineWidth=.25;for(let s=4;s<13;s+=1.8){c.beginPath();c.moveTo(hx+ux*s,hy+uy*s);c.lineTo(hx+ux*s+nx*2.2,hy+uy*s+ny*2.2);c.stroke()}}
+        c.fillStyle=sail;c.beginPath();c.moveTo(hx+ux*3,hy+uy*3);c.lineTo(hx+ux*13,hy+uy*13);c.lineTo(hx+ux*13+nx*4.6,hy+uy*13+ny*4.6);c.lineTo(hx+ux*3+nx*3.6,hy+uy*3+ny*3.6);c.closePath();c.fill();c.strokeStyle=wood;c.lineWidth=.45;c.stroke(); /* tkmill-p1 wide cloth sail with a frame */
+        c.strokeStyle=N?'rgba(62,53,48,.5)':'rgba(122,90,58,.45)';c.lineWidth=.18;for(let s=5.5;s<13;s+=2.5){const w=3.6+(s-3)*.1;c.beginPath();c.moveTo(hx+ux*s,hy+uy*s);c.lineTo(hx+ux*s+nx*w,hy+uy*s+ny*w);c.stroke()}}
       c.fillStyle=N?'#2A2430':'#4A3A2A';c.beginPath();c.arc(hx,hy,1.2,0,7);c.fill();
       const ob=M.obs[0],X0=Math.min(mx(ob.x0),mx(ob.x1)),W=Math.abs(mx(ob.x1)-mx(ob.x0)),rt=Y(ob.y1);c.fillStyle=N?'#3A2E36':'#8C3B2E';c.beginPath();c.moveTo(X0-1,rt+.3);c.lineTo(X0+W/2,rt-3.4);c.lineTo(X0+W+1,rt+.3);c.closePath();c.fill()}},
   draw(c,S,t){c.save();if(S.boomT){const e=(performance.now()-S.boomT)/1000;if(e<.35){const a=(1-e/.35)*.9;c.translate((Math.random()-.5)*2*a,(Math.random()-.5)*2*a)}}const g=S.g,H=S.H,P=S.play,mx=x=>this.sx(x),Y=y=>H-y,G0=P?P.pre:g,TV=!!S.tv,XL=-(S.ext||0),XR=100+(S.ext||0);
