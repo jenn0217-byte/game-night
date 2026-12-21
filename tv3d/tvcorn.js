@@ -1,3 +1,4 @@
+/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* corn-p1 Cornhole on the TV, Wii Sports style. corn-p4 (Dec 3): tossed like Wii bowling, real moving and aiming.
    TV: a sunny backyard with two real-size boards (three.js, MIT) and bean bag physics (cannon-es, MIT), loaded only when
    this game starts. Bags land, slide, knock each other on and off, sag into the hole. A bag that hits the grass first is a foul.
@@ -396,7 +397,7 @@
     if (W.arm3) { if (!W.armG.visible && window.GN3DG) { GN3DG.freeArm(W, W.curS); if (ff) GN3DG.freeArm(W, ff.seat); W.arm3 = false } W.armG.visible = false } // gn3dg-p1
     W.bulbs.forEach((b, i) => { b.material.color.setHSL(((i * .13 + now / 4000) % 1), .9, .62) });
     camUpdate(dt);
-    const w = W.w || 1, h = W.h || 1; W.R.setScissorTest(false); W.R.setViewport(0, 0, w, h); W.R.clear(); W.R.render(W.scene, W.cam);
+    const w = W.w || 1, h = W.h || 1; W.R.setScissorTest(false); W.R.setViewport(0, 0, w, h); W.R.clear(); ((window.GNB && window.GNB(W.T, W.scene)), W.R.render(W.scene, W.cam));
     if (W.mode === 'aim' || W.mode === 'fly') { const pw = Math.round(Math.min(h * .3, w * .3)), ph = Math.round(pw * 4 / 3), /* spx-p1 */ x = w - pw - 28, y = 28; W.pip.aspect = pw / ph; W.pip.updateProjectionMatrix(); W.R.setScissorTest(true); W.R.setScissor(x - 6, y - 6, pw + 12, ph + 12); W.R.setClearColor('#ffffff', 1); W.R.clear(); W.R.setScissor(x, y, pw, ph); W.R.setViewport(x, y, pw, ph); W.R.render(W.scene, W.pip); W.R.setScissorTest(false); W.R.setClearColor('#000000', 0) }
     W.raf = requestAnimationFrame(loop);
   }

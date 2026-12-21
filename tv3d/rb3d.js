@@ -123,7 +123,7 @@
     const G = await window.GN3DG.load(); if (!G) throw new Error('no 3D');
     const T = G.T; const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
     const cv = document.createElement('canvas'); cv.className = 'rb3dcv'; cv.width = 1920; cv.height = 1080;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(1); R.setSize(1920, 1080, false);
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const sc = new T.Scene(); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
     const hemi = new T.HemisphereLight(0xeef6ff, 0x5d7a45, 1.05); sc.add(hemi);

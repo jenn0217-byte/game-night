@@ -689,8 +689,8 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
   L.game('tvcandy', {
     title: 'Candy Land', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
-      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvcandy' || !el.isConnected) return; if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      cancelAnimationFrame(el.__raf); run();
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvcandy' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     ph(el, S) {
       const p = S.pub, me = L.seat;

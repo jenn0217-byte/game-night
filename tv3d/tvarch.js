@@ -1,3 +1,4 @@
+/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* arch-p1 Archery on the TV, Wii Resort style. TV: an open range with a real 10-ring target (three.js), seen from behind
    your bow; hold to draw and the view zooms in like a scope, the sight sways a little, let go and the arrow flies away from
    you up the middle (tail-on, Jen's Nov 29 ruling) and sticks. Wind flags show the wind. Phones: hold the big button to draw,
@@ -149,7 +150,7 @@
     if (W.camT) { W.camP.lerp(W.camT[0], Math.min(1, dt * 3)); W.camL.lerp(W.camT[1], Math.min(1, dt * 3)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     try { if (window.GN3DG && W.nrBow) nrBowFrame() } catch (e) { }
-    W.R.render(W.scene, W.cam);
+    ((window.GNB && window.GNB(W.T, W.scene)), W.R.render(W.scene, W.cam));
   }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   function thud(ar) {

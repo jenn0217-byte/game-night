@@ -228,8 +228,8 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
   L.game('tvhockey', {
     title: 'Air Hockey', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
-      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvhockey' || !el.isConnected) return; if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      cancelAnimationFrame(el.__raf); run();
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvhockey' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     tvMsg(m) { if (m.t !== 'hyin' || !W || !W.M[m.s]) return; const k = W.M[m.s]; k.u = m.u; k.v = m.v; k.at = performance.now() },
     ph(el, S) {

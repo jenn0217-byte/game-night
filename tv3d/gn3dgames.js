@@ -47,7 +47,8 @@
       if (kit) p.setLook(LK);
       r = m[s] = { p, wrap, W, yaw: null, key, act: null }; live.add(r);
     }
-    if (kit) { const w0 = r.wrap, P0 = w0.position.clone(), S0 = w0.scale.clone(), R0 = w0.rotation.clone(), V0 = w0.visible; w0.position.set(0, 0, 0); w0.scale.set(1, 1, 1); w0.rotation.set(0, 0, 0); w0.updateMatrixWorld(true); /* kitid-p1 */ try { kitApply(r, kit); if (kit.helmet) helmHair(r) } finally { w0.position.copy(P0); w0.scale.copy(S0); w0.rotation.copy(R0); w0.visible = V0; w0.updateMatrixWorld(true) } }
+    /* kitonce-p1 */ const hm = r.p.hairM || [], kd = r.kitD; if (kit && kd && kd.k === key && kd.l === r.p.lk && kd.h === r.p.hairM && kd.n === hm.length && kd.m === (hm[0] && hm[0].material)) { if (kit.helmet) for (const m of hm) m.visible = false }
+    else if (kit) { const w0 = r.wrap, P0 = w0.position.clone(), S0 = w0.scale.clone(), R0 = w0.rotation.clone(), V0 = w0.visible; w0.position.set(0, 0, 0); w0.scale.set(1, 1, 1); w0.rotation.set(0, 0, 0); w0.updateMatrixWorld(true); /* kitid-p1 */ try { kitApply(r, kit); if (kit.helmet) helmHair(r) } finally { w0.position.copy(P0); w0.scale.copy(S0); w0.rotation.copy(R0); w0.visible = V0; w0.updateMatrixWorld(true) } const h2 = r.p.hairM || []; r.kitD = { k: key, l: r.p.lk, h: r.p.hairM, n: h2.length, m: h2[0] && h2[0].material } }
     return r;
   }
   /* gnkit-p1: game outfits. opt.kit = { shirt, shorts, socks, boots, num, helmet, mask, stripe, pants } -> your own character in the team kit
