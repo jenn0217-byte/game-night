@@ -97,22 +97,52 @@
   /* tnw-p2 full-body swings: shoulders and hips turn, weight shifts back then forward, the free arm balances, the wrist lags
      and snaps, follow-through over the shoulder, then back to the bouncy ready stance. Keys in seconds, 0 = racket meets ball. */
   const K_ = o => o; // readability
+  const LEG = (a, b, c, d) => ({ thighL: [['x', a]], shinL: [['x', b]], thighR: [['x', c]], shinR: [['x', d]] }); // tnmoves-p1
   const SW2 = {
-    fhPrep: K_({ hips: [['y', 28]], spine: [['y', 22], ['x', 10]], chest: [['y', 18]], upper_armR: [['z', -62], ['x', 38]], forearmR: [['x', -28]], handR: [['x', -35]], upper_armL: [['z', 42], ['x', -70]], forearmL: [['x', -25]], thighR: [['x', -38]], shinR: [['x', 46]], thighL: [['x', -12]], shinL: [['x', 18]] }),
-    fhLoad: K_({ hips: [['y', 22]], spine: [['y', 16], ['x', 12]], chest: [['y', 14]], upper_armR: [['z', -70], ['x', 52]], forearmR: [['x', -18]], handR: [['x', 15]], upper_armL: [['z', 48], ['x', -60]], forearmL: [['x', -30]], thighR: [['x', -34]], shinR: [['x', 44]], thighL: [['x', -22]], shinL: [['x', 26]] }),
-    fhHit: K_({ hips: [['y', -12]], spine: [['y', -16], ['x', 10]], chest: [['y', -12]], upper_armR: [['z', -82], ['x', -22]], forearmR: [['x', -6]], handR: [['x', 0]], upper_armL: [['z', 52], ['x', -30]], forearmL: [['x', -40]], thighL: [['x', -38]], shinL: [['x', 38]], thighR: [['x', 2]], shinR: [['x', 22]] }),
-    fhFin: K_({ hips: [['y', -32]], spine: [['y', -38], ['x', 8]], chest: [['y', -26]], upper_armR: [['z', -48], ['x', -122]], forearmR: [['x', -72]], handR: [['x', -25]], upper_armL: [['z', 22], ['x', -12]], forearmL: [['x', -68]], thighL: [['x', -26]], shinL: [['x', 26]], thighR: [['x', 14]], shinR: [['x', 44]] }),
-    bhPrep: K_({ hips: [['y', -30]], spine: [['y', -40], ['x', 10]], chest: [['y', -24]], upper_armR: [['z', -12], ['x', -52], ['y', 72]], forearmR: [['x', -42]], handR: [['x', -25]], upper_armL: [['z', 30], ['x', -62]], forearmL: [['x', -72]], thighL: [['x', -38]], shinL: [['x', 46]], thighR: [['x', -12]], shinR: [['x', 18]] }),
-    bhHit: K_({ hips: [['y', 2]], spine: [['y', 10], ['x', 10]], chest: [['y', 6]], upper_armR: [['z', -32], ['x', -62], ['y', 42]], forearmR: [['x', -10]], handR: [['x', 5]], upper_armL: [['z', 46], ['x', -20]], forearmL: [['x', -25]], thighR: [['x', -38]], shinR: [['x', 38]], thighL: [['x', 4]], shinL: [['x', 22]] }),
-    bhFin: K_({ hips: [['y', 26]], spine: [['y', 40], ['x', 6]], chest: [['y', 24]], upper_armR: [['z', -128], ['x', -32], ['y', -8]], forearmR: [['x', -18]], handR: [['x', -20]], upper_armL: [['z', 58], ['x', 14]], forearmL: [['x', -15]], thighR: [['x', -26]], shinR: [['x', 26]], thighL: [['x', 14]], shinL: [['x', 44]] }),
-    svTroph: K_({ spine: [['x', -8]], chest: [['x', -4]], upper_armL: [['z', 162], ['x', -20]], forearmL: [['x', -5]], upper_armR: [['z', -108], ['x', 32]], forearmR: [['x', -100]], handR: [['x', 20]], thighL: [['x', -26]], shinL: [['x', 44]], thighR: [['x', -24]], shinR: [['x', 40]] }),
-    svDrop: K_({ spine: [['x', -10]], chest: [['x', -5]], upper_armL: [['z', 120], ['x', -30]], upper_armR: [['z', -128], ['x', 20]], forearmR: [['x', -132]], handR: [['x', 35]], thighL: [['x', -10]], shinL: [['x', 16]], thighR: [['x', -8]], shinR: [['x', 14]] }),
-    svHit: K_({ spine: [['x', 6]], chest: [['x', 4]], upper_armL: [['z', 50], ['x', -40]], forearmL: [['x', -40]], upper_armR: [['z', -172], ['x', -38]], forearmR: [['x', -4]], handR: [['x', -10]], thighL: [['x', 0]], shinL: [['x', 6]], thighR: [['x', 4]], shinR: [['x', 10]] }),
-    svFin: K_({ hips: [['y', -18]], spine: [['x', 8], ['y', -22]], chest: [['x', 2]], upper_armR: [['z', -42], ['x', -108]], forearmR: [['x', -45]], handR: [['x', -25]], upper_armL: [['z', 28], ['x', -30]], forearmL: [['x', -55]], thighR: [['x', -44]], shinR: [['x', 50]], thighL: [['x', 10]], shinL: [['x', 30]] }),
-    volPrep: K_({ spine: [['x', 20], ['y', 10]], upper_armR: [['z', -58], ['x', -38]], forearmR: [['x', -45]], handR: [['x', -30]], upper_armL: [['z', 34], ['x', -58]], forearmL: [['x', -40]], thighL: [['x', -42]], shinL: [['x', 52]], thighR: [['x', -32]], shinR: [['x', 44]] }),
-    volHit: K_({ spine: [['x', 22], ['y', -10]], upper_armR: [['z', -62], ['x', -72]], forearmR: [['x', -18]], handR: [['x', -8]], upper_armL: [['z', 40], ['x', -40]], forearmL: [['x', -30]], thighL: [['x', -50]], shinL: [['x', 56]], thighR: [['x', -20]], shinR: [['x', 36]] }),
-  };
-  const RDY = Object.assign({}, P0.ready, P0.readyL);
+  ready: Object.assign({ hips: [['y', 0]], spine: [['x', 16], ['y', 0]], chest: [['y', 0]],
+    upper_armR: [['z', -12], ['x', -38]], forearmR: [['x', -62]], handR: [['x', -55]],
+    upper_armL: [['z', 14], ['x', -34]], forearmL: [['x', -70], ['z', -35]], handL: [['x', 0]] }, LEG(-28, 34, -28, 34)),
+  fhPrep: Object.assign({ hips: [['y', -40]], spine: [['x', 12], ['y', -26]], chest: [['y', -16]],
+    upper_armR: [['z', -40], ['y', -40]], forearmR: [['x', -75]], handR: [['x', -40]],
+    upper_armL: [['z', 20], ['x', -75]], forearmL: [['x', -15]], handL: [['x', 0]] }, LEG(-20, 26, -36, 46)),
+  fhLoad: Object.assign({ hips: [['y', -34]], spine: [['x', 12], ['y', -22]], chest: [['y', -14]],
+    upper_armR: [['z', -30], ['y', -55], ['x', 20]], forearmR: [['x', -20]], handR: [['x', 15]],
+    upper_armL: [['z', 25], ['x', -75]], forearmL: [['x', -20]], handL: [['x', 0]] }, LEG(-24, 30, -42, 54)),
+  fhHit: Object.assign({ hips: [['y', 5]], spine: [['x', 10], ['y', 0]], chest: [['y', 0]],
+    upper_armR: [['z', -70], ['y', 20], ['x', -10]], forearmR: [['x', -15]], handR: [['x', -62]],
+    upper_armL: [['z', 15], ['x', -45]], forearmL: [['x', -50], ['z', -25]], handL: [['x', 0]] }, LEG(-38, 40, -10, 24)),
+  fhFin: Object.assign({ hips: [['y', 28]], spine: [['x', 8], ['y', 22]], chest: [['y', 14]],
+    upper_armR: [['z', -45], ['x', -120], ['y', 60]], forearmR: [['x', -95]], handR: [['x', -20]],
+    upper_armL: [['z', 25], ['x', -20]], forearmL: [['x', -90]], handL: [['x', 0]] }, LEG(-26, 26, 10, 40)),
+  svTroph: Object.assign({ hips: [['y', -20]], spine: [['x', -12], ['y', -15]], chest: [['y', -10]],
+    upper_armR: [['z', -90], ['y', -30]], forearmR: [['x', -100]], handR: [['x', -20]],
+    upper_armL: [['x', -170]], forearmL: [['x', -5]], handL: [['x', 0]] }, LEG(-30, 46, -24, 40)),
+  svDrop: Object.assign({ hips: [['y', -15]], spine: [['x', -14], ['y', -10]], chest: [['y', -6]],
+    upper_armR: [['z', -130], ['y', -20]], forearmR: [['x', -150]], handR: [['x', 30]],
+    upper_armL: [['z', 30], ['x', -140]], forearmL: [['x', -10]], handL: [['x', 0]] }, LEG(-36, 54, -30, 48)),
+  svHit: Object.assign({ hips: [['y', 0]], spine: [['x', 4], ['y', 0]], chest: [['y', 0]],
+    upper_armR: [['x', -175], ['z', -10]], forearmR: [['x', -5]], handR: [['x', -10]],
+    upper_armL: [['z', 20], ['x', -40]], forearmL: [['x', -80]], handL: [['x', 0]] }, LEG(-4, 6, 0, 4)),
+  svFin: Object.assign({ hips: [['y', 30]], spine: [['x', 25], ['y', 25]], chest: [['y', 10]],
+    upper_armR: [['x', -40], ['y', 70]], forearmR: [['x', -30]], handR: [['x', 10]],
+    upper_armL: [['z', 20], ['x', -20]], forearmL: [['x', -60]], handL: [['x', 0]] }, LEG(-30, 30, -10, 40)),
+  bhPrep: Object.assign({ hips: [['y', 45]], spine: [['x', 12], ['y', 30]], chest: [['y', 20]],
+    upper_armR: [['z', -10], ['y', 80], ['x', -30]], forearmR: [['x', -50]], handR: [['x', -40]],
+    upper_armL: [['z', 10], ['x', -50]], forearmL: [['x', -70], ['z', -30]], handL: [['x', 0]] }, LEG(-36, 46, -20, 26)),
+  bhHit: Object.assign({ hips: [['y', 5]], spine: [['x', 10], ['y', 0]], chest: [['y', 0]],
+    upper_armR: [['z', -35], ['y', 45], ['x', -45]], forearmR: [['x', -10]], handR: [['x', -60]],
+    upper_armL: [['z', 25], ['x', 25]], forearmL: [['x', -30]], handL: [['x', 0]] }, LEG(-10, 24, -38, 40)),
+  bhFin: Object.assign({ hips: [['y', -20]], spine: [['x', 8], ['y', -25]], chest: [['y', -10]],
+    upper_armR: [['z', -130], ['x', -40]], forearmR: [['x', -20]], handR: [['x', -30]],
+    upper_armL: [['z', 45], ['x', 30]], forearmL: [['x', -20]], handL: [['x', 0]] }, LEG(10, 40, -26, 26)),
+  volPrep: Object.assign({ hips: [['y', -10]], spine: [['x', 20], ['y', -15]], chest: [['y', -5]],
+    upper_armR: [['z', -45], ['y', -10], ['x', -20]], forearmR: [['x', -70]], handR: [['x', -60]],
+    upper_armL: [['z', 15], ['x', -45]], forearmL: [['x', -60]], handL: [['x', 0]] }, LEG(-45, 56, -40, 50)),
+  volHit: Object.assign({ hips: [['y', 0]], spine: [['x', 22], ['y', 0]], chest: [['y', 0]],
+    upper_armR: [['z', -50], ['y', 30], ['x', -30]], forearmR: [['x', -40]], handR: [['x', -50]],
+    upper_armL: [['z', 20], ['x', -40]], forearmL: [['x', -60]], handL: [['x', 0]] }, LEG(-55, 60, -25, 40)),
+};
+  const RDY = SW2.ready; // tnmoves-p1: relaxed ready, both hands at the racket
   const SWINGS = { // time 0 = the ball leaves the racket
     fh: [[-.75, RDY], [-.42, SW2.fhPrep], [-.12, SW2.fhLoad], [0, SW2.fhHit], [.24, SW2.fhFin], [.5, SW2.fhFin], [.95, RDY]],
     bh: [[-.75, RDY], [-.42, SW2.bhPrep], [-.1, mix(SW2.bhPrep, SW2.bhHit, .4)], [0, SW2.bhHit], [.24, SW2.bhFin], [.5, SW2.bhFin], [.95, RDY]],
@@ -278,10 +308,13 @@
     const ballM = new T.MeshStandardMaterial({ color: 0xdcf542, roughness: .6, emissive: 0x2a3300 });
     const basket = new T.Mesh(new T.CylinderGeometry(.28, .22, .4, 16, 1, true), new T.MeshStandardMaterial({ color: 0x8a8a8a, metalness: .6, roughness: .3, side: T.DoubleSide, wireframe: true })); basket.position.set(CW / 2 + 2.4, .2, 4.6); sc.add(basket);
     const pile = []; for (let i = 0; i < 12; i++) { const b = new T.Mesh(new T.SphereGeometry(.07, 14, 10), ballM); b.position.set(CW / 2 + 2.4 + (rnd() - .5) * .3, .3 + (i > 6 ? .1 : 0) + rnd() * .06, 4.6 + (rnd() - .5) * .3); b.visible = i < 6; sc.add(b); pile.push(b) }
-    const racket = col => { const g = new T.Group(), fr = new T.MeshStandardMaterial({ color: new T.Color(col), roughness: .3, metalness: .2 }), hm = new T.MeshStandardMaterial({ color: 0x2a2a3a, roughness: .4 });
-      const h = new T.Mesh(new T.CylinderGeometry(.018, .022, .2, 10), hm); h.position.y = .1; g.add(h); const th = new T.Mesh(new T.CylinderGeometry(.012, .012, .14, 8), fr); th.position.y = .26; g.add(th);
-      const ring = new T.Mesh(new T.TorusGeometry(.13, .014, 10, 32), fr); ring.scale.set(1, 1.3, 1); ring.position.y = .47; g.add(ring);
-      const str = new T.Mesh(new T.CircleGeometry(.13, 24), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .55, side: T.DoubleSide })); str.scale.set(1, 1.3, 1); str.position.y = .47; g.add(str); g.traverse(o => { if (o.isMesh) o.castShadow = true }); return g };
+    const racket = col => { const g = new T.Group(), fr = new T.MeshStandardMaterial({ color: new T.Color(col), roughness: .3, metalness: .25 }), hm = new T.MeshStandardMaterial({ color: 0x2a2a3a, roughness: .55 }); /* tnmoves-p1 chunkier tennis racket */
+      const h = new T.Mesh(new T.CylinderGeometry(.026, .03, .22, 8), hm); h.position.y = .1; g.add(h);
+      const cap = new T.Mesh(new T.CylinderGeometry(.034, .034, .025, 8), fr); cap.position.y = -.005; g.add(cap);
+      for (const sx of [-1, 1]) { const th = new T.Mesh(new T.CylinderGeometry(.016, .018, .17, 8), fr); th.position.set(sx * .045, .28, 0); th.rotation.z = -sx * .42; g.add(th) }
+      const ring = new T.Mesh(new T.TorusGeometry(.15, .026, 10, 36), fr); ring.scale.set(1, 1.3, 1); ring.position.y = .5; g.add(ring);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c2 = cv.getContext('2d'); c2.strokeStyle = 'rgba(255,255,255,.9)'; c2.lineWidth = 1.6; for (let k = 4; k < 64; k += 7) { c2.beginPath(); c2.moveTo(k, 0); c2.lineTo(k, 64); c2.moveTo(0, k); c2.lineTo(64, k); c2.stroke() }
+      const tex = new T.CanvasTexture(cv); const str = new T.Mesh(new T.CircleGeometry(.15, 28), new T.MeshStandardMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: .85, side: T.DoubleSide, depthWrite: false })); str.scale.set(1, 1.3, 1); str.position.y = .5; g.add(str); g.traverse(o => { if (o.isMesh && o !== str) o.castShadow = true }); return g };
     const ball = new T.Mesh(new T.SphereGeometry(.1, 18, 12), ballM); ball.castShadow = true; ball.visible = false; sc.add(ball);
     const bsh = new T.Mesh(new T.CircleGeometry(.11, 16), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: .25, depthWrite: false })); bsh.rotation.x = -Math.PI / 2; bsh.visible = false; sc.add(bsh);
     const stray = new T.Mesh(new T.SphereGeometry(.1, 16, 10), ballM); stray.castShadow = true; stray.visible = false; sc.add(stray);
@@ -394,8 +427,10 @@
       for (const sl of SL) {
         const hm = home(p, sl); if (!W.pos[sl]) W.pos[sl] = hm.slice();
         const ps = W.pos[sl], tgt = tx && tx[0] === sl ? [tx[1], hm[1]] : hm, sp = (tx && tx[0] === sl ? 8 : 5) * dt;
-        const dx = clamp(tgt[0] - ps[0], -sp, sp), dz = clamp(tgt[1] - ps[1], -sp, sp); ps[0] += dx; ps[1] += dz; ps.mv = Math.hypot(dx, dz) / Math.max(dt, .001);
+        const dx = clamp(tgt[0] - ps[0], -sp, sp), dz = clamp(tgt[1] - ps[1], -sp, sp); ps[0] += dx; ps[1] += dz; ps.mv = Math.hypot(dx, dz) / Math.max(dt, .001); ps.vx = dx / Math.max(dt, .001); ps.vz = dz / Math.max(dt, .001);
       }
+      for (const t of ['A', 'B']) { const [a, b2] = SL.filter(x => tOf(x) === t), pa = W.pos[a], pb = W.pos[b2]; if (!pa || !pb) continue; // tnmoves-p1: teammates keep a gap
+        const ddx = pb[0] - pa[0], ddz = pb[1] - pa[1], d = Math.hypot(ddx, ddz), MIN = 1.3; if (d < MIN) { const mv = tx && tx[0] === a ? pb : tx && tx[0] === b2 ? pa : pb, sg = mv === pb ? 1 : -1, ux = d > .01 ? ddx / d : 1; mv[0] += sg * ux * (MIN - d); if (d < .01) mv[0] += sg * MIN } }
       for (const sl of SL) {
         const rr = fig(p, sl), s = p.slots[sl] && p.slots[sl].s; if (!rr) continue;
         const ps = W.pos[sl]; rr.wrap.position.set(ps[0], 0, ps[1]);
@@ -413,9 +448,13 @@
         else if (p.phase === 'serve' && sl === p.server) pose = p.toss ? track(SWINGS.sv, -.75 + clamp((t - p.toss) / 1000, 0, .6)) : mix(rdy, SW2.svTroph, .35);
         if (pose === rdy && W.rel && W.rel[sl]) { const k = (now - W.rel[sl].t) / 400; if (k < 1) pose = mix(W.rel[sl].p, rdy, ease(k)) } // ease back instead of snapping
         W.last2 = W.last2 || {}; if (pose !== rdy) { W.rel = W.rel || {}; W.rel[sl] = { t: now, p: pose } }
-        const moving = ps.mv > .6, want = moving ? 'walk' : 'idle';
+        const moving = ps.mv > .6, want = 'idle'; /* tnmoves-p1: legs are driven below (run / side step) */
         if (rr.p.anim !== want) rr.p.play(want);
-        if (moving) { const up = {}; for (const n in pose) if (!/^(thigh|shin|foot)/.test(n)) up[n] = pose[n]; up.spine = [...(up.spine || []).filter(x => x[0] !== 'x'), ['x', 16]]; rr.p.over = up } // running: legs from the run, body leans in, racket ready
+        if (moving) { const up = {}; for (const n in pose) if (!/^(thigh|shin|foot)/.test(n)) up[n] = pose[n]; up.spine = [...(up.spine || []).filter(x => x[0] !== 'x'), ['x', 16]];
+          const side = Math.abs(ps.vx || 0) > Math.abs(ps.vz || 0) * 1.4, ph = now * (side ? .021 : .017) + (sl.charCodeAt(1) || 0), sn = Math.sin(ph), kn = Math.max(0, Math.cos(ph));
+          if (side) { const d = Math.sign(ps.vx || 1) * (tOf(sl) === 'A' ? 1 : -1); Object.assign(up, { thighL: [['x', -34 + 10 * sn], ['z', 6 + 12 * d * sn]], shinL: [['x', 44 + 14 * kn]], thighR: [['x', -34 - 10 * sn], ['z', -6 + 12 * d * sn]], shinR: [['x', 44 + 14 * (1 - kn)]] }); up.spine = [...up.spine.filter(x => x[0] !== 'x'), ['x', 22]] } // shuffle sideways, low
+          else Object.assign(up, { thighL: [['x', -30 + 48 * sn]], shinL: [['x', 20 + 70 * Math.max(0, -sn)]], thighR: [['x', -30 - 48 * sn]], shinR: [['x', 20 + 70 * Math.max(0, sn)]] }); // run: knees up
+          rr.p.over = up } // running: legs from the run, body leans in, racket ready
         else rr.p.over = pose;
       }
       // the stand: whoever sits out this game cheers from the benches, with a few fans
