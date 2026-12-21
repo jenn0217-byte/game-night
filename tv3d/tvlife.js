@@ -62,7 +62,7 @@ const lpXY=i=>i==null||i<0?LP_START:LP_POS[Math.max(0,Math.min(79,i))];
 const lpCarXY=v=>v.pos==null?LP_START:v.pos===9&&v.path==='career'?LP_OFFICE:lpXY(v.pos);
 const LP_WC=['#8E44C9','#E2399B','#E8312F','#F5821F','#F7C51E','#8CCB3F','#22A653','#16B2C6','#2A6BDB','#5B3DBA'];
 const LP_ICON={Doctor:'🩺',Lawyer:'⚖️',Engineer:'📐',Veterinarian:'🐾',Accountant:'🧮','Computer Designer':'💻',Teacher:'🍎',Journalist:'📰',Salesperson:'💼','Hair Stylist':'✂️',Mechanic:'🔧','Police Officer':'🚓',Entertainer:'🎤','Pro Athlete':'🏅',Chef:'🍳',Pilot:'✈️','Mobile Home':'🚐','Starter Home':'🏠','Split-Level':'🏘️',Farmhouse:'🌾',Victorian:'🏰','Beach House':'🏖️',Mansion:'🏛️'};
-const LP_SHORT={'Computer Designer':'Designer','Police Officer':'Police','Hair Stylist':'Stylist','Pro Athlete':'Athlete',Veterinarian:'Vet',Salesperson:'Sales',Entertainer:'Performer',Journalist:'Reporter'};
+const LP_SHORT={'Computer Designer':'Designer','Police Officer':'Police','Hair Stylist':'Stylist','Pro Athlete':'Athlete',Veterinarian:'Vet',Salesperson:'Sales',/* ft21-job */Journalist:'Reporter'};
 const lpMoney=k=>(k<0?'−':'')+'$'+(Math.abs(k)*1000).toLocaleString('en-US');
 const GP_MAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
 /* ---------- the board, drawn once ---------- */

@@ -64,7 +64,7 @@ import {
 	VectorKeyframeTrack,
 	SRGBColorSpace,
 	InstancedBufferAttribute
-} from '/vendor/three.module.min.js';
+} from '../../../c3d/vendor/three.module.min.js';
 import { toTrianglesDrawMode } from './BufferGeometryUtils.js';
 import { MeshoptDecoder } from './meshopt_decoder.module.js'; // g3dfast-p1 models are meshopt-compressed
 

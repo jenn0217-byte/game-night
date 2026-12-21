@@ -90,7 +90,7 @@
     for (const s of [-1, 1]) { const leg = new T.Mesh(new T.CylinderGeometry(.04, .04, 2.3, 8), legM); leg.position.set(s * .55, 1.05, -.25); leg.rotation.z = s * .2; leg.rotation.x = .12; leg.castShadow = true; tgt.add(leg) }
     const back = new T.Mesh(new T.CylinderGeometry(.035, .035, 2.2, 8), legM); back.position.set(0, 1.0, -.75); back.rotation.x = -.45; tgt.add(back);
     // wind flags
-    const flags = []; for (const s of [-1, 1]) { const pole = new T.Mesh(new T.CylinderGeometry(.03, .03, 4, 8), new T.MeshStandardMaterial({ color: '#f2f2f2' })); pole.position.y = 2; const fl = new T.Mesh(new T.PlaneGeometry(1, .6, 8, 1), new T.MeshStandardMaterial({ color: '#ff5f3a', side: T.DoubleSide, roughness: .7 })); fl.geometry.translate(.5, 0, 0); fl.position.y = 3.6; const g = new T.Group(); g.add(pole, fl); scene.add(g); flags.push({ g, fl, s }) }
+    const flags = []; for (const s of [-1, 1]) { const pole = new T.Mesh(new T.CylinderGeometry(.03, .03, 4, 8), new T.MeshStandardMaterial({ color: '#f2f2f2' })); pole.position.y = 2; const fl = new T.Mesh(new T.PlaneGeometry(1, .6, 8, 1), new T.MeshStandardMaterial({ color: '#ff5f3a', side: T.DoubleSide, roughness: .7 })); fl.geometry.translate(.5, 0, 0); { const pa = fl.geometry.attributes.position; for (let v = 0; v < pa.count; v++) pa.setY(v, pa.getY(v) * (1 - pa.getX(v) * .9) + .3 * pa.getX(v) * .0); pa.needsUpdate = true; fl.userData.y0 = Float32Array.from(pa.array) } /* nrflag-p1 pennant */ fl.position.y = 3.6; const g = new T.Group(); g.add(pole, fl); scene.add(g); flags.push({ g, fl, s }) }
     // the reticle on the target plane
     const ret = new T.Group(), rm = new T.MeshBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true, toneMapped: false });
     const rr = new T.Mesh(new T.RingGeometry(.075, .095, 40), rm); ret.add(rr); for (let i = 0; i < 4; i++) { const b = new T.Mesh(new T.PlaneGeometry(.11, .018), rm); b.position.set(Math.cos(i * Math.PI / 2) * .15, Math.sin(i * Math.PI / 2) * .15, 0); b.rotation.z = i * Math.PI / 2; ret.add(b) }
@@ -120,7 +120,7 @@
     const dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now; const T = W.T, t = now / 1000;
     const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) { W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
     W.tgt.position.z = -W.D;
-    W.flags.forEach((f, i) => { f.g.position.set(f.s * 2.5, 0, -W.D * (.55 + i * .3)); /* arflag15-p1 whole flag in view */ const w = W.wind || 0, a = clamp(Math.abs(w) / 3.5, .05, 1); f.fl.rotation.y = w >= 0 ? 0 : Math.PI; f.fl.rotation.z = -(1 - a) * 1.2 + Math.sin(t * (4 + a * 6) + i) * .08; f.fl.scale.x = .6 + a * .4 });
+    W.flags.forEach((f, i) => { f.g.position.set(f.s * 2.5, 0, -W.D * (.55 + i * .3)); /* arflag15-p1 whole flag in view */ const w = W.wind || 0, a = clamp(Math.abs(w) / 3.5, .05, 1); f.fl.rotation.y = w >= 0 ? 0 : Math.PI; f.fl.rotation.z = -(1 - a) * 1.2 + Math.sin(t * (4 + a * 6) + i) * .08; f.fl.scale.x = .6 + a * .4; { const pa = f.fl.geometry.attributes.position, y0 = f.fl.userData.y0; if (y0) { for (let v = 0; v < pa.count; v++) { const x = y0[v * 3]; pa.setZ(v, Math.sin(x * 7 - t * (5 + a * 7) + i) * .09 * x) } pa.needsUpdate = true } f.fl.rotation.z = -(1 - a) * .3 + Math.sin(t * (4 + a * 6) + i) * .05 } /* nrflag-p1 ripple, pennant flies near level (a drooping square read as a diamond) */ });
     W.aimV.x += (W.aim.x - W.aimV.x) * Math.min(1, dt * 14); W.aimV.y += (W.aim.y - W.aimV.y) * Math.min(1, dt * 14);
     const sc = W.D / 20; W.ret.position.copy(tpos(T, W.aimV.x, W.aimV.y, W.D, .2)); W.ret.scale.setScalar(sc * .9); W.ret.visible = W.mode === 'aim';
     // zoom while drawing, like looking down the sight
@@ -128,7 +128,7 @@
     W.fov += (W.fovT - W.fov) * Math.min(1, dt * 4); if (Math.abs(W.cam.fov - W.fov) > .01) { W.cam.fov = W.fov; W.cam.updateProjectionMatrix() }
     // the bow at the bottom, string pulled back as you draw, the arrow on it pointing at the sight
     const showBow = W.mode === 'aim' || (W.fly && now - W.fly.t0 < 220);
-    W.bow.visible = showBow && W.fov > 12; W.nock.visible = W.mode === 'aim' && W.bow.visible;
+    W.bow.visible = !!showBow && W.fov > 12; /*nrfig-p1 null kept the aiming bow drawn at its old spot*/ W.nock.visible = W.mode === 'aim' && W.bow.visible;
     if (W.bow.visible) {
       const bp = new T.Vector3(EYE[0] + .06, EYE[1] - .16, EYE[2] - 1.5); W.bow.position.copy(bp); W.bow.lookAt(tpos(T, W.aimV.x, W.aimV.y, W.D)); W.bow.rotateY(Math.PI - .5); W.bow.rotateZ(-.12);
       const pull = W.drawOn ? W.draw : 0, pts = W.str.geometry.attributes.position; pts.setXYZ(1, 0, 0, .05 + pull * .32); pts.needsUpdate = true;
@@ -148,6 +148,7 @@
     }
     if (W.camT) { W.camP.lerp(W.camT[0], Math.min(1, dt * 3)); W.camL.lerp(W.camT[1], Math.min(1, dt * 3)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
+    try { if (window.GN3DG && W.nrBow) nrBowFrame() } catch (e) { }
     W.R.render(W.scene, W.cam);
   }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
@@ -163,8 +164,29 @@
     W.fly = { m, a, b, ar, t0: performance.now(), dur: 900 + W.D * 18, arc: .25 * W.D / 20 }; W.drawOn = false;
     try { L.sfx('whoosh') } catch (_) { }
   }
+  /* nrfig-p1 (Dec 21, Jen: "player should be playing all sports"): on the "your turn" view the archer is your own 3D character
+     at the shooting line, side-on, bow up and string drawn; only the archer is on the line. Aiming stays your own view
+     through the sight (Jen Dec 17, player's view). Off: window.__nrfOff */
+  const NRBOW = { upper_armL: [['z', 86]], forearmL: [['z', 4]], upper_armR: [['x', -88], ['y', 62]], forearmR: [['x', -128]], spine: [['y', 8]] };
+  function nrBowMesh(T, col) { const b = new T.Group(), cv = new T.CatmullRomCurve3([[0, -.5, -.07], [0, -.42, .05], [0, -.24, -.14], [0, 0, -.2], [0, .24, -.14], [0, .42, .05], [0, .5, -.07]].map(v => new T.Vector3(...v)));
+    b.add(new T.Mesh(new T.TubeGeometry(cv, 40, .019, 8), new T.MeshStandardMaterial({ color: '#9a6233', roughness: .35 }))); const g = new T.Mesh(new T.CylinderGeometry(.03, .03, .15, 12), new T.MeshStandardMaterial({ color: col, roughness: .5 })); g.position.z = -.2; b.add(g);
+    b.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0, -.42, .05), new T.Vector3(0, .42, .05)]), new T.LineBasicMaterial({ color: '#f4f0e6' }))); return b }
+  function nrArch(S) {
+    if (window.__nrfOff || !window.GN3DG || !GN3DG.fig || !W) return; const p = S.pub, cur = p.P[p.cur], T = W.T;
+    if ((window.__nrArchForce || p.phase) !== 'turn') { GN3DG.hideAll(W); if (W.nrBow) W.nrBow.visible = false; return }
+    let any = false;
+    p.P.forEach((s, i) => { const me = s === cur; if (!me) { const r0 = GN3DG.rec(W, s); if (r0) r0.wrap.visible = false; return } const g = GN3DG.fig(W, s, 'idle', { h: 1.62, yaw: me ? Math.PI / 2 : Math.PI * .9 }); if (!g) return; any = true; const r = GN3DG.rec(W, s);
+      if (me) { g.position.set(0, 0, .15); r.p.over = NRBOW;
+        if (!W.nrBow) { const o = new T.Group(), b = nrBowMesh(T, colOf(S, s)); b.position.set(0, 0, .17); b.scale.setScalar(.85); o.add(b); W.scene.add(o); W.nrBow = o; W.nrBowQ = new T.Quaternion().setFromEuler(new T.Euler(0, -Math.PI / 2, 0)) }
+        W.nrBow.children[0].children[1].material.color.set(colOf(S, s)); W.nrBowS = s; W.nrBowG = g; W.nrBow.visible = true }
+      else { g.visible = false; if (r.p.over === NRBOW) r.p.over = null } });
+      if (any) { camTo(...(window.__nrArchCam || [[-4.0, 1.8, 3.0], [1.5, 1.0, -6]])); W.fovT = 40 } /* over the archer's shoulder, down the range */
+  }
+  function nrBowFrame() { /* the bow follows the archer's left hand every frame */
+    if (!W || !W.nrBow || !W.nrBow.visible || !W.nrBowG || !W.nrBowG.visible) { if (W && W.nrBow) W.nrBow.visible = false; return } const hp = GN3DG.hand(W, W.nrBowS, 'L'); if (!hp) return;
+    W.nrBow.position.copy(hp); W.nrBow.quaternion.copy(W.nrBowG.quaternion).multiply(W.nrBowQ) }
   function sync(S) {
-    const p = S.pub, cur = p.P[p.cur], ph = p.phase;
+    const p = S.pub, cur = p.P[p.cur], ph = window.__nrArchForce || p.phase; /*nrfig-p1 test hook*/
     W.D = p.dist || 20; W.wind = p.wind || 0; W.gripM.color.set(colOf(S, cur)); W.nock.userData.fm.color.set(colOf(S, cur));
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearArrows(); W.seenK = p.k - p.arrows.length }
     if (W.seenK < p.k) { const fresh = p.arrows.filter(a => a.k > W.seenK); fresh.forEach((a, i) => { if (i === fresh.length - 1 && ph === 'fly') shootArrow(S, a); else { const m = arrowMesh(W.T, colOf(S, cur)), hp = hitPoint(W.T, a, W.D); m.position.copy(hp); m.lookAt(hp.clone().add(new W.T.Vector3(0, 0, 1))); W.scene.add(m); W.arrows.push(m) } }); W.seenK = p.k }
@@ -174,7 +196,7 @@
     else if (ph === 'tally' || ph === 'end') { camTo([.2, TY + .1, -W.D + 2.1], [0, TY, -W.D]); W.fovT = 34 }
     else if (ph === 'turn') { camTo([1.6, 1.9, 2.4], [0, 1.3, -W.D * .6]); W.fovT = 34 }
     else if (ph === 'aim') { const cut = W.lastPh !== 'aim'; camTo([EYE[0] + .08, EYE[1] + .06, EYE[2] + .3], [0, TY, -W.D], cut); if (cut) { W.fov = W.fovT = 26; W.cam.fov = 26; W.cam.updateProjectionMatrix() } }
-    W.lastPh = ph; W.F.hideAll();
+    W.lastPh = ph; W.F.hideAll(); try { nrArch(S) } catch (e) { console.warn('nrfig', e) }
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   const windTxt = w => `<div class="arwind"><small>WIND</small><em>${w < -.05 ? '◀' : w > .05 ? '▶' : '·'}</em>${Math.abs(w).toFixed(1)} m/s</div>`;

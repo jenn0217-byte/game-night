@@ -7,7 +7,8 @@
   const Q = new URLSearchParams(window.TV3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
   const KEY = Q.get('g') || 'tvbowl', G = (window.TV3D_SRV || {})[KEY], V = () => (window.GV || {})[KEY];
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
-  const NB = Math.max(1, Math.min(7, +(Q.get('n') || ((window.TV3D_CFG || {})[Q.get('g') || 'tvbowl'] || {}).n) - 1 || 1));
+  const SOLO = Q.get('solo') === '1'; /* sendit-p1: a "Send it" score duel = you alone, your score against theirs */
+  const NB = SOLO ? 0 : Math.max(1, Math.min(7, +(Q.get('n') || ((window.TV3D_CFG || {})[Q.get('g') || 'tvbowl'] || {}).n) - 1 || 1));
   const BOTN = ['Mochi', 'Pip', 'Biscuit', 'Clover', 'Peanut', 'Sprinkles', 'Waffles'];
   const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, NB));
   const names = {}; SEATS.forEach((s, i) => names[s] = i ? BOTN[i - 1] : (Q.get('name') || 'You'));
@@ -57,30 +58,54 @@
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
-  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" on the TV([.!])", "$1"], ["Watch the TV!?", "Watch above!"], ["Look at the TV!?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
+  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
     const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
     const P = phS(); L.state = P; L.seat = ME;
     { const ph = over ? 'over' : (P.pub && P.pub.phase) || ''; if (document.body.dataset.ph !== ph) { document.body.dataset.ph = ph; fit() } }
+    { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
     try { words(phEl); words(tvEl) } catch (e) { }
-    fitPad();
+    fitPad(); onceOv();
   }
   setInterval(() => { if (st && !over) push() }, 250);
+  let OB = null; /* once-p1: where the TV board sits on the 1920x1080 stage */
+  function onceOv() { const C = (window.TV3D_CFG || {})[KEY] || {}; if (!C.once) return; const R = document.documentElement;
+    if (!OB) { const el = tvEl.querySelector(C.once.tv), s = tvEl.getBoundingClientRect(), k = s.width / (tvEl.offsetWidth || 1920); if (!el || !k) return; const r = el.getBoundingClientRect(); OB = { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; fit() }
+    if (!R.classList.contains('once')) return;
+    for (const [ps, ts] of C.once.map) { const pe = [...phEl.querySelectorAll(ps)], te = [...tvEl.querySelectorAll(ts)];
+      pe.forEach((e, i) => { const t = te.length === pe.length ? te[i] : te[0]; if (!t) return; let r = t.getBoundingClientRect(); if (te.length === 1 && pe.length > 1) { const cw = r.width / pe.length; r = { left: r.left + cw * i, top: r.top, width: cw, height: r.height } } /* one board, a row of buttons: one column each */ Object.assign(e.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: 30, opacity: 0, boxSizing: 'border-box' }) }) } }
   function fitPad() { // the pad's controls must fit the strip under the TV picture: shrink them if needed
-    if (document.body.dataset.ph === 'setup') { phEl.style.setProperty('--pz', 1); return }
+    if (document.body.dataset.ph === 'setup' || document.documentElement.classList.contains('once')) { phEl.style.setProperty('--pz', 1); return }
     const z = +getComputedStyle(phEl).getPropertyValue('--pz') || 1, need = phEl.scrollHeight / z, have = phEl.clientHeight;
-    const k = Math.max(.55, Math.min(1, have / Math.max(1, need))); if (Math.abs(k - z) > .02) phEl.style.setProperty('--pz', k.toFixed(3)) }
+    const k = Math.max(document.body.dataset.wait ? .3 : .55, Math.min(1, have / Math.max(1, need))); if (Math.abs(k - z) > .02) phEl.style.setProperty('--pz', k.toFixed(3)) }
   function paintIf(el, h) { if (el.__h === h) return; el.__h = h; el.innerHTML = h }
   function place() { const sc = (st && (G.pub ? G.pub(st) : st.pub) || {}).scores; if (!sc || typeof sc[ME] !== 'number') return null; return 1 + SEATS.filter(s => s !== ME && sc[s] > sc[ME]).length }
+  /* ov-p1 (Dec 21, Nintendo review item 3 "phone games end on a plain card"): the end card is a real results moment. Your own 3D
+     character celebrates (or sulks, with the winner celebrating beside you), a place medal, every player's score, confetti on a win. */
+  const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  function need3d() { if (window.GN3DG) return Promise.resolve(window.GN3DG); return new Promise(r => { const sc = document.createElement('script'); sc.src = 'gn3dgames.js'; sc.onload = () => r(window.GN3DG || null); sc.onerror = () => r(null); document.body.appendChild(sc) }) }
   function showOver(s) {
-    const w = over.winner, won = w === ME || (Array.isArray(w) && w.includes(ME)), tie = w === 'tie';
-    paintIf(phEl, `<div class="tvover"><h1>${((window.TV3D_CFG || {})[KEY] || {}).coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc(over.summary || '')}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tvrow"><button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`);
+    if (Q.get('duel')) { const sc = (() => { try { const x = (G.pub ? G.pub(st) : st.pub || {}).scores; return x && typeof x[ME] === 'number' ? x[ME] : null } catch (_) { return null } })(); /* sendit-p1: your run in a score duel */
+      return paintIf(phEl, `<div class="tvover"><h1>${sc != null ? 'You scored ' + L.esc(String(sc)) : 'All done!'}</h1><p>Your score is sent. Higher score wins.</p><button class="btn pink big" data-t3="quit">Done</button></div>`) }
+    const C = (window.TV3D_CFG || {})[KEY] || {}, w = over.winner, won = w === ME || (Array.isArray(w) && w.includes(ME)), tie = w === 'tie';
+    const pb = st && (G.pub ? G.pub(st) : st.pub) || {}, sc = pb.scores, pl = place(), n = SEATS.length;
+    const wseat = !C.coop && !won && !tie && typeof w === 'string' && SEATS.includes(w) ? w : Array.isArray(w) && !won ? w.find(x => SEATS.includes(x)) : null;
+    const kind = C.coop || won ? 'win' : tie ? 'tie' : 'lose';
+    const medal = !C.coop && pl && n > 1 ? `<div class="tvmedal m${Math.min(pl, 4)}">${ORD(pl)}<small>of ${n}</small></div>` : '';
+    const rows = !C.coop && sc && n > 1 ? `<div class="tvsc">${SEATS.filter(x => typeof sc[x] === 'number').sort((a, b) => sc[b] - sc[a]).map(x => `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${sc[x]}</b></span>`).join('')}</div>` : '';
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc(over.summary || '')}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow"><button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    if (phEl.__h === h) return; paintIf(phEl, h);
+    const box = phEl.querySelector('.tvfig'); if (!box || window.__ovOff) return;
+    need3d().then(g => { const O = g && g.overlay && g.overlay(box); if (!O) { box.remove(); return }
+      if (wseat) { O.place(wseat, .3, .98, 'win', { h: 4.3 }); O.place(ME, .7, .98, pl && pl < n ? 'cheer' : 'sad', { h: 4.3 }) }
+      else O.place(ME, .5, .98, kind === 'lose' ? 'sad' : kind === 'tie' ? 'cheer' : 'win', { h: 4.6 }) });
+    if (kind === 'win' && window.IMP && IMP.burst) { const r = box.getBoundingClientRect(); [0, 450, 900].forEach((t, i) => setTimeout(() => { try { IMP.burst(r.left + r.width * (.3 + .2 * i), r.top + r.height * .45, 2) } catch (_) { } }, t)) }
   }
   function report() {
-    const w = over.winner, msg = { tv3d: 'over', g: KEY, me: ME, win: w === ME || (Array.isArray(w) && w.includes(ME)), tie: w === 'tie', place: place(), n: SEATS.length, level: LV, summary: over.summary };
+    const w = over.winner, msg = { tv3d: 'over', g: KEY, me: ME, win: w === ME || (Array.isArray(w) && w.includes(ME)), tie: w === 'tie', place: place(), n: SEATS.length, level: LV, summary: over.summary, solo: SOLO, score: (() => { try { const sc = (G.pub ? G.pub(st) : st.pub || {}).scores; return sc && typeof sc[ME] === 'number' ? sc[ME] : null } catch (_) { return null } })(), duel: Q.get('duel') || null };
     try { PAR && PAR.postMessage(msg, '*') } catch (_) { } try { L.sfx(msg.win ? 'win' : 'lose') } catch (_) { }
   }
   document.addEventListener('click', e => {
@@ -104,16 +129,19 @@
     if (big) { sc = Math.min(h / 1920, w / 1080); W = 1920; H = 1080; left = Math.round((w + 1080 * sc) / 2); top = Math.round((h - 1920 * sc) / 2); rot = ' rotate(90deg)' }
     else if (land && C.ovl) { sc = Math.min(w / 1920, h / 1080); W = 1920; H = 1080; top = Math.round((h - 1080 * sc) / 2); left = Math.round((w - 1920 * sc) / 2) }
     else if (land) { const pw = Math.min(Math.round(w * .38), 320); sc = Math.min((w - pw) / 1920, h / 1080); W = 1920; H = 1080; top = Math.round((h - 1080 * sc) / 2) }
+    else if (C.once && OB && !land && !['setup', 'over'].includes(document.body.dataset.ph)) { const m = 10; sc = Math.min((w - 2 * m) / OB.w, h * .62 / OB.h); W = 1920; H = 1080; pad = Math.round(h * (C.pad || .30)); sc = Math.min(sc, (h - pad - 2 * m) / OB.h); left = Math.round(w / 2 - (OB.x + OB.w / 2) * sc); top = Math.round((h - pad - OB.h * sc) / 2 - OB.y * sc) } /* once-p1: small board games show the board once, big, and you tap it */
+    else if (C.focus && !land && !['setup', 'over'].includes(document.body.dataset.ph)) { const [fx, fy, fw, fh] = C.focus; pad = Math.round(h * (document.body.dataset.wait ? .22 : (C.pad || .34))); sc = Math.min(w / fw, (h - pad) / fh); W = 1920; H = 1080; left = Math.round(w / 2 - (fx + fw / 2) * sc); top = Math.round((h - pad - fh * sc) / 2 - fy * sc) } /* focus-p1: show the board part of the TV picture, as big as the phone allows */
+    else if (C.crop || C.ovl) { /* upright-p1: a sideways game held upright = picture on top, controller under it */ pad = Math.round(h * (document.body.dataset.wait ? .17 : (C.pad || .30))); sc = Math.min((h - pad) / 1080, w / (C.minw || 700)); pad = Math.max(pad, h - Math.round(1080 * sc)); W = 1920; H = 1080; left = Math.round((w - 1920 * sc) / 2) } /* crop-p1: fill the picture by height, keep the middle */
     else if (C.wide) { sc = w / 1920; W = 1920; H = 1080; pad = C.pad ? Math.round(h * C.pad) : Math.round(h - 1080 * sc); top = Math.max(0, Math.round((h - pad - 1080 * sc) / 2)) }
-    else { pad = Math.round(h * (C.pad || .30)); sc = w / 1080; W = 1080; H = Math.round((h - pad) / sc) }
-    R.classList.toggle('ovl', !!C.ovl); R.classList.toggle('turnme', !!C.ovl && !land && document.body.dataset.ph !== 'setup' && document.body.dataset.ph !== 'over');
-    R.classList.toggle('tvwide', !!(C.wide && !land)); R.classList.toggle('land', land); R.style.setProperty('--tvpad', pad + 'px');
+    else { pad = Math.round(h * (document.body.dataset.wait ? Math.min(C.pad || .30, .17) : (C.pad || .30))); sc = w / 1080; W = 1080; H = Math.round((h - pad) / sc) }
+    R.classList.toggle('ovl', !!C.ovl); R.classList.toggle('turnme', false);
+    R.classList.toggle('tvwide', !!(C.wide && !land) && !(C.once && OB)); R.classList.toggle('once', !!(C.once && OB && !land && !big)); R.classList.toggle('focus', !!(C.focus && !land && !big)); R.classList.toggle('land', land); R.style.setProperty('--tvpad', pad + 'px');
     tvEl.style.top = top + 'px'; tvEl.style.left = left + 'px'; tvEl.style.width = W + 'px'; tvEl.style.height = H + 'px'; tvEl.style.transform = `translate(0,0)${rot} scale(${sc})`;
   }
   /* big-p1: on a tall phone, a wide TV picture can be tapped to see it sideways, full size; tap again to go back */
-  document.getElementById('tvwrap').addEventListener('click', e => { const C = (window.TV3D_CFG || {})[KEY] || {}; if (!C.wide || innerWidth > innerHeight) return; if (e.target.closest('button,[data-a],input')) return;
+  document.getElementById('tvwrap').addEventListener('click', e => { const C = (window.TV3D_CFG || {})[KEY] || {}; if (!C.wide || C.once || innerWidth > innerHeight) return; if (e.target.closest('button,[data-a],input')) return;
     document.documentElement.classList.toggle('big'); fit(); try { L.sfx('tap') } catch (_) { } try { localStorage.setItem('tv3d-bigseen', '1') } catch (_) { } const t = document.getElementById('bighint'); if (t) t.remove() });
-  setTimeout(() => { const C = (window.TV3D_CFG || {})[KEY] || {}; let seen = 0; try { seen = localStorage.getItem('tv3d-bigseen') } catch (_) { } if (!C.wide || seen || innerWidth > innerHeight) return;
+  setTimeout(() => { const C = (window.TV3D_CFG || {})[KEY] || {}; let seen = 0; try { seen = localStorage.getItem('tv3d-bigseen') } catch (_) { } if (!C.wide || C.once || seen || innerWidth > innerHeight) return;
     const t = document.createElement('div'); t.id = 'bighint'; t.textContent = 'Tap the picture to see it bigger'; document.getElementById('tvwrap').appendChild(t); setTimeout(() => t.remove(), 6000) }, 2500);
 
 })();

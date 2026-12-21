@@ -70,7 +70,7 @@
         vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
         c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
         gl_FragColor = vec4(c, 1.); }`);
-    const pass = (m, tgt) => { quad.material = m; R.setRenderTarget(tgt); R.render(qs, qc) };
+    const pass = (m, tgt) => { quad.material = m; R.setRenderTarget(tgt); R.render(qs, qc) }; /* pf-qlights */ const pfQ = { k: '', L: [], t: 0 }, pfQL = (sc, cam) => { const nw = performance.now(); if (nw - pfQ.t < 500) return; pfQ.t = nw; const c = [0, 0, 0, 0, 0, 0, 0]; sc.traverseVisible(o => { if (!o.isLight || !o.layers.test(cam.layers)) return; if (o.isDirectionalLight) { c[0]++; if (o.castShadow) c[1]++ } else if (o.isPointLight) { c[2]++; if (o.castShadow) c[3]++ } else if (o.isSpotLight) { c[4]++; if (o.castShadow) c[5]++ } else if (o.isHemisphereLight) c[6]++ }); const k = c.join(); if (k === pfQ.k) return; pfQ.k = k; pfQ.L.forEach(l => { qs.remove(l); if (l.shadow && l.shadow.map) l.shadow.map.dispose() }); pfQ.L = []; const add = (n, sh, mk) => { for (let i = 0; i < n; i++) { const l = mk(); l.intensity = 0; if (i < sh) { l.castShadow = true; l.shadow.mapSize.set(1, 1) } pfQ.L.push(l); qs.add(l) } }; add(c[0], c[1], () => new T.DirectionalLight(0, 0)); add(c[2], c[3], () => new T.PointLight(0, 0)); add(c[4], c[5], () => new T.SpotLight(0, 0)); add(c[6], 0, () => new T.HemisphereLight(0, 0, 0)) };
     const size = () => { R.getDrawingBufferSize(sz); const w = sz.x | 0, h = sz.y | 0; if (w === W0 && h === H0 && main) return; W0 = w; H0 = h;
       [main, aoT, b1, b2, b3, c1, c2].forEach(x => x && x.dispose());
       main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
@@ -96,7 +96,7 @@
         if (!GA._gfxLit && window.__gfxLite === 1 && GA.gfxLite !== 0) { GA._gfxLit = 1; GA.gfxLit() }
         { const nw = performance.now(); if (!(nw - (GA._gfxLT || 0) < 1500)) { GA._gfxLT = nw; GA.gfxLook(sc) } }
         size();
-        R.setRenderTarget(main); r0(sc, cam);
+        R.setRenderTarget(main); r0(sc, cam); pfQL(sc, cam);
         if (L >= 2) { aoM.uniforms.tD.value = main.depthTexture; aoM.uniforms.uPI.value.copy(cam.projectionMatrixInverse); aoM.uniforms.uP.value.copy(cam.projectionMatrix);
           aoM.uniforms.uTx.value.set(1 / W0, 1 / H0); pass(aoM, aoT) }
         brM.uniforms.t.value = main.texture; pass(brM, b1);

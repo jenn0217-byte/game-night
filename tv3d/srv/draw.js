@@ -183,7 +183,7 @@ function prompts(st, ctx, n) {
   const out = shuf(ctx, pool).slice(0, n); for (const q of out) { st.used.add(q); ctx.saved.seen.drawfib.push(q) } ctx.persist(); return out;
 }
 function round(st, ctx) {
-  st.round++; st.phase = 'round'; st.dl = Date.now() + CARD[st.round];
+  st.round++; st.ink = {}; /* nrlive-p1 */ st.phase = 'round'; st.dl = Date.now() + CARD[st.round];
   ctx.lavi('happy', st.round === 1 ? pick(ctx, ['Round one. Everyone gets something weird to draw. Then you make up fake titles for each other\'s drawings.', 'Round one. Draw your prompt, then fool everyone with fake titles.'])
     : 'Round two. A new drawing each, and everything is worth double.', { quiet: false });
   st.timer = ctx.after(CARD[st.round], () => drawAll(st, ctx));
@@ -320,6 +320,7 @@ module.exports = {
   begin(st, ctx) { round(st, ctx) },
   input(st, s, m, ctx) {
     if (!st.P.includes(s)) return;
+    if (st.phase === 'draw' && m.a === 'ink') { (st.ink = st.ink || {})[s] = Math.max(0, Math.min(400, m.n | 0)); return } /* nrlive-p1: line count only */
     if (['draw', 'collect'].includes(st.phase) && m.a === 'art' && !st.art[s]) {
       st.art[s] = cleanArt(m.strokes);
       if (st.phase === 'draw' && allDrawn(st, ctx)) { ctx.cancel(st.timer); ctx.cancel(st.warn); gallery(st, ctx) }
@@ -360,7 +361,7 @@ module.exports = {
     return {
       gid: st.gid, over: st.over, phase: ph, round: st.round, rounds: ROUNDS, dl: st.dl, t0: st.t0, players: st.P, mult: st.round,
       scores: rev ? st.was : st.scores, was: ph === 'tally' ? st.was : null,
-      drew: ['draw', 'collect'].includes(ph) ? st.P.filter(s => st.art[s]) : null,
+      drew: ['draw', 'collect'].includes(ph) ? st.P.filter(s => st.art[s]) : null, ink: ph === 'draw' ? (st.ink || {}) : null, /* nrlive-p1 */
       di: per ? st.di : null, dn: per ? st.dn : null, artist: per ? st.artist : null, artId: per ? st.artId : null,
       wrote: ph === 'write' ? st.P.filter(s => st.fake[s]) : null,
       picked: ph === 'pick' ? st.P.filter(s => st.picks[s] != null) : null,

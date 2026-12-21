@@ -40,6 +40,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgtv .hgclock{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.hgtv .hgclock i{display:block;height:100%;background:#FFD447;transform-origin:left}
 /* phone */
 .hgph{display:flex;flex-direction:column;gap:12px}
+.hgph h1.h{font-size:clamp(24px,8vw,36px)!important;line-height:1.15!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important} /* pf-hang */
 .hgph .pw{font-family:ui-monospace,monospace;font-size:24px;font-weight:900;letter-spacing:4px;text-align:center;word-break:break-word;background:#fff;border-radius:14px;padding:10px}
 .hgph .kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .hgph .kb button{min-height:48px;border-radius:12px;border:0;background:#2F7FD8;color:#fff;font-weight:900;font-size:20px;box-shadow:0 3px 0 #1B3E7A}
@@ -82,16 +83,16 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
     paint(el, `<div class="hgtv"><div class="cloud" style="left:120px;top:700px;width:260px;height:80px"></div><div class="cloud" style="left:1300px;top:900px;width:320px;height:90px"></div>
       <div class="hgsky">${balloons(p)}</div>
       <div class="hgmain"><div class="hgcat">${esc(p.cat || '')}</div><div class="hgword">${tiles}</div><div class="hgmsg">${msg(S, p)}</div><div class="hgused">${used}</div></div>
-      <div class="hgside"><div class="hgban"><b>Hangman</b><span>Phrase ${p.round} of ${p.rounds} · ${p.POPS - p.pops} balloons left</span></div>${rows}</div></div>`);
+      <div class="hgside"><div class="hgban"><b>Hangman</b><span>Phrase ${p.round} of ${p.rounds} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</span></div>${rows}</div></div>`);
   }
   function ph(el, S) {
     const p = S.pub, me = L.seat;
     if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
     const board = `<div class="pw">${esc(p.board.replace(/ /g, '  ').replace(/_/g, '_'))}</div>`;
-    if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloons left</p>${board}<p class="hs">You have ${p.scores[me]} points. Watch the TV!</p></div>`);
+    if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}<p class="hs">You have ${p.scores[me]} points. Watch the TV!</p></div>`);
     const kb = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : ''}" ${u ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join('');
-    paint(el, `<div class="hgph"><h1 class="h">Your turn!</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloons left</p>${board}<div class="kb">${kb}</div>
+    paint(el, `<div class="hgph"><h1 class="h">Your turn!</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}<div class="kb">${kb}</div>
       <form data-form="hg" class="dgform"><input class="field" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Know it? Type the whole thing" enterkeyhint="send"><div class="row"><button class="btn pink">Solve it</button></div></form></div>`);
   }
   function act(a, b) { if (a !== 'hg') return; L.g('letter', { v: b.dataset.c }); L.buzz && L.buzz(15) }

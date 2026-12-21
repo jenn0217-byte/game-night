@@ -42,3 +42,27 @@ html.ovl.land #gm .snL{position:fixed!important;left:max(14px,env(safe-area-inse
 html.ovl.land #gm .iib::before,html.ovl.land #gm .iib::after,html.ovl.land #gm .sn::before,html.ovl.land #gm .sn::after,html.ovl.land #gm .nes::before,html.ovl.land #gm .nes::after{display:none!important}
 html.ovl.land #gm .snL{transform:scale(.6)!important;transform-origin:0 100%}
 html.ovl.land #gm .snR{transform:scale(.6)!important;transform-origin:100% 100%}
+
+/* once-p1 */ html.once #gm .c4p,html.once #gm .mcrow{display:none!important} html.once #gm .t3p,html.once #gm .u9p,html.once #gm .mcp{height:0!important;min-height:0!important;padding:0!important;border:0!important;flex:none!important} html.once #gm .u9p .ub,html.once #gm .c4c button{display:grid} html.once #gm .c4c{height:0;margin:0} html.once #tvstage .duside{visibility:hidden}
+html.once #tvwrap{background:#5a3a22}
+html.once #gm .u9p .ub{height:0!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important}
+html.focus #tvwrap{background:#6b4a2e}
+/* upright-p1: Retro Soccer held upright: the controller lies flat under the picture instead of turning sideways */
+html.ovl:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .nes{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;transform:none!important;padding:4px 8px!important;z-index:1!important}
+html.ovl:not(.land) #gm .nes .sn{height:100%!important}
+html.ovl:not(.land) #gm .nes .ii .snL,html.ovl:not(.land) #gm .nes .ii .snR{width:min(160px,40vw)!important}
+html.ovl:not(.land) #gm .tabs,html.ovl:not(.land) #gm .tri,html.ovl:not(.land) #gm .nesM,html.ovl:not(.land) #gm .grill,html.ovl:not(.land) #gm .sndisc~*:not(button):not([data-a]){display:none!important}
+
+/* ov-p1 results moment */
+.tvover .tvfig{position:relative;height:min(36vh,300px);margin:-6px -8px 0;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
+.tvover.lose .tvfig{background:radial-gradient(ellipse at 50% 92%,rgba(80,90,120,.15),rgba(80,90,120,0) 60%),linear-gradient(#F6F7FB,#E9ECF5)}
+.tvover .tvmedal{align-self:center;margin-top:-34px;position:relative;z-index:2;width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 22px/1 "Fredoka",sans-serif;color:#fff;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.tvover .tvmedal small{font:600 11px/1.2 "Fredoka",sans-serif;opacity:.9}
+.tvover .tvmedal.m1{background:linear-gradient(#FFD45E,#E8A317)}.tvover .tvmedal.m2{background:linear-gradient(#D9DEE8,#9AA3B5)}.tvover .tvmedal.m3{background:linear-gradient(#E9A46B,#B8692E)}.tvover .tvmedal.m4{background:linear-gradient(#B9A7E8,#7C63C7)}
+.tvover.win h1{animation:ovpop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes ovpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.tvover .tvsc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 4px}
+.tvover .tvsc span{display:flex;align-items:center;gap:6px;background:#F5F0F7;border-radius:999px;padding:4px 10px;font:500 14px "Fredoka",sans-serif}
+.tvover .tvsc span.me{background:#FFE0EE;font-weight:600}
+.tvover .tvsc i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tvover .tvsc b{font-weight:700}

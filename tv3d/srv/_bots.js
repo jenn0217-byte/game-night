@@ -271,8 +271,8 @@ module.exports = {
     for (const c of cells) for (let d = 0; d < 8; d++) { const R2 = P.ray(st, c, P.DIRS[d]), hit = R2.cells.some(q => q[0] === op[0] && q[1] === op[1]), sc = (hit ? 10 : 0) + Math.random() * 3 - (Math.abs(c[0] - op[0]) + Math.abs(c[1] - op[1])) * .1; if (!best || sc > best.sc) best = { sc, to: c, d } }
     if (!best) return; b.send({ a: 'plan', to: best.to, d: best.d }) } },
   tvword: { bot(st, s, b) {
-    if (st.phase !== 'play' || st.fin[s] || !after(st, s, 'w' + st.round + ':' + (st.g[s] || []).length, 5000, 11000)) return;
-    b.send({ a: 'guess', w: require('./games/tvword.js')._t.guessFor(st, s, .8), force: 1 });
+    if (st.phase !== 'play' || st.fin[s] || !after(st, s, 'w' + st.round + ':' + (st.g[s] || []).length, 8000, 15000)) return; /* pf-wordbot */
+    b.send({ a: 'guess', w: require('./games/tvword.js')._t.guessFor(st, s, (st.g[s] || []).length < 2 ? .35 : .6), force: 1 });
   } },
   // Knockout: tries a few aims on a copy of the floe and locks in the one that knocks off the most
   tvknock: { bot(st, s, b) {
