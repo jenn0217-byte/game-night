@@ -73,3 +73,22 @@ html.ovl:not(.land) #gm .tabs,html.ovl:not(.land) #gm .tri,html.ovl:not(.land) #
 #t3xs{position:fixed;inset:0;z-index:9001;background:rgba(28,22,52,.5);display:flex;align-items:flex-end;justify-content:center}
 .t3xc{background:#fff;color:#2A2D3A;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;text-align:center;font-family:"Fredoka",system-ui,sans-serif}
 .t3xc b{font:600 24px "Fredoka",sans-serif}.t3xc p{margin:0 0 4px}
+
+/* wkset-p1 setup sheets: even gaps when the game paints its rows straight into the sheet, readable Start, brand chips */
+#gm .btn.pink{background:#E0317D;color:#fff}
+body[data-ph=setup] #gm:has(>:nth-child(2)){padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));gap:12px}
+body[data-ph=setup] #gm:has(>:nth-child(2))>*{padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}
+body[data-ph=setup] #gm:has(>:nth-child(2))>h1:first-child{padding-right:64px;min-height:44px;display:flex;align-items:center}
+body[data-ph=setup] #gm:has(>:nth-child(2))>.btn.pink{margin-top:auto!important;min-height:62px;font-size:22px}
+body[data-ph=setup] #gm>.wkhero{position:relative;flex:1 1 170px;max-height:290px;min-height:0;margin:auto 0!important;border-radius:22px;background:radial-gradient(ellipse at 25% 100%,rgba(31,107,255,.22),transparent 55%),radial-gradient(ellipse at 75% 100%,rgba(224,49,125,.24),transparent 55%),#fff;overflow:hidden}
+.wkhero i{position:absolute;inset:8px 0 38px}
+.wkhero b{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:#2A2D3A;color:#fff;display:grid;place-items:center;font:700 20px Fredoka,system-ui,sans-serif;z-index:2}
+.wkhero span{position:absolute;bottom:8px;left:6%;width:38%;text-align:center;font:600 16px/26px Fredoka,system-ui,sans-serif;color:#2A2D3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkhero span+span{left:56%}
+#gm .seseg button{min-height:56px;background:#fff;color:#2A2D3A;opacity:1}
+#gm .seseg button.on{background:#2A2D3A;color:#fff}
+body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button.on{background:#2A2D3A!important;color:#fff!important;border-color:#2A2D3A!important;box-shadow:none}
+body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):not([style]){background:#fff;color:#2A2D3A}
+#gm .rskits{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:12px;background:#fff;border-radius:20px;padding:14px 8px!important}
+#gm .rskits button{width:48px;height:48px;flex:none}
+#gm .row:has(>[data-a=rs-wx]){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#gm .row>[data-a=rs-wx]{min-width:0!important;min-height:66px;font-size:14px;line-height:1.35;text-transform:capitalize;border-radius:18px}

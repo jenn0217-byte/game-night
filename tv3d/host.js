@@ -58,7 +58,7 @@
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
-  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
+  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
     const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
@@ -67,6 +67,7 @@
     { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
+    try { wkHero() } catch (e) { }
     try { words(phEl); words(tvEl) } catch (e) { }
     fitPad(); onceOv();
   }
@@ -81,6 +82,16 @@
     if (document.body.dataset.ph === 'setup' || document.documentElement.classList.contains('once')) { phEl.style.setProperty('--pz', 1); return }
     const z = +getComputedStyle(phEl).getPropertyValue('--pz') || 1, need = phEl.scrollHeight / z, have = phEl.clientHeight;
     const k = Math.max(document.body.dataset.wait ? .3 : .55, Math.min(1, have / Math.max(1, need))); if (Math.abs(k - z) > .02) phEl.style.setProperty('--pz', k.toFixed(3)) }
+  /* wkset-p1: a setup sheet with room to spare shows who is playing: your 3D character and your opponent */
+  let WKH = null;
+  function wkHero() {
+    if (document.body.dataset.ph !== 'setup' || over || window.__ovOff) { if (WKH) { WKH.remove(); WKH = null } return }
+    const go = phEl.querySelector(':scope > .btn.pink'); if (!go || SOLO || WKH && WKH.parentNode === phEl) return;
+    const last = go.previousElementSibling, room = innerHeight - (last ? last.getBoundingClientRect().bottom : 0) - 110; if (room < 170) return;
+    if (!WKH) { WKH = document.createElement('div'); WKH.className = 'wkhero'; WKH.innerHTML = `<i></i><b>VS</b><span>${L.esc(names[ME])}</span><span>${L.esc(names[SEATS[1]])}</span>`;
+      const box = WKH.firstChild; need3d().then(g => { const O = g && g.overlay && g.overlay(box); if (O) { O.place(ME, .25, .97, 'cheer', { h: 4.3 }); O.place(SEATS[1], .75, .97, 'happy', { h: 4.3 }) } }) }
+    phEl.insertBefore(WKH, go);
+  }
   function paintIf(el, h) { if (el.__h === h) return; el.__h = h; el.innerHTML = h }
   function place() { const sc = (st && (G.pub ? G.pub(st) : st.pub) || {}).scores; if (!sc || typeof sc[ME] !== 'number') return null; return 1 + SEATS.filter(s => s !== ME && sc[s] > sc[ME]).length }
   /* ov-p1 (Dec 21, Nintendo review item 3 "phone games end on a plain card"): the end card is a real results moment. Your own 3D
