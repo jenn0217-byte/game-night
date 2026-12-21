@@ -2628,7 +2628,8 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
   GA.gpOn = () => window.__gp != null ? !!+window.__gp : document.documentElement.classList.contains('g3d');
   GA.gpCam = (W, h, bp, dt) => {
     const T = W.T; if (!h || !W.center || !h.felt || !h.felt.length) return;
-    if (W._gpK !== W.hk) {
+    W._gpAge = W._gpK === W.hk ? (W._gpAge || 0) + dt : 0; const reScan = W._gpK === W.hk && [1, 3, 6].some(t => W._gpAge >= t && W._gpAge - dt < t); /* models that load late get the same treatment */
+    if (W._gpK !== W.hk || reScan) {
       W._gpK = W.hk; const [cx, cy] = W.center; let fx = h.cup[0] - h.tee[0], fy = h.cup[1] - h.tee[1]; const fl = Math.hypot(fx, fy) || 1; fx /= fl; fy /= fl;
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       h.felt.forEach(r => [[r.x0, r.y0], [r.x1, r.y0], [r.x0, r.y1], [r.x1, r.y1]].forEach(([x, y]) => { const a = (x - cx) * fx + (y - cy) * fy, b = (x - cx) * fy - (y - cy) * fx; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b) }));
@@ -2642,6 +2643,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
         const gy = height(h, Math.max(X0, Math.min(X1, (bb.min.x + bb.max.x) / 2)), Math.max(Y0, Math.min(Y1, -(bb.min.z + bb.max.z) / 2)));
         if (bb.max.y > gy + .45 && bb.max.y - bb.min.y < 30) W._gpHid.push(o) });
+      // gpgolf-p2: the hole's own tall pieces (windmill, towers, statues) turn see-through so the lane behind them shows from above
+      (W._gpSee || []).forEach(([o, m]) => { o.material = m }); W._gpSee = [];
+      W.hole.traverse(o => { if (!o.isMesh || !o.visible || keep.has(o) || o === W._gpRing) return; let k = 0; for (let q = o; q; q = q.parent) if (keep.has(q)) k = 1; if (k) return;
+        bb.setFromObject(o); if (bb.isEmpty()) return; const fw = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z); if (fw < .18) return;
+        const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
+        const gy = height(h, Math.max(X0, Math.min(X1, (bb.min.x + bb.max.x) / 2)), Math.max(Y0, Math.min(Y1, -(bb.min.z + bb.max.z) / 2)));
+        if (bb.max.y < gy + .32) return; const m0 = o.material, see = x => { const m = x.clone(); m.transparent = true; m.opacity = Math.min(x.opacity == null ? 1 : x.opacity, .42); m.depthWrite = false; return m }; o.material = Array.isArray(m0) ? m0.map(see) : see(m0); W._gpSee.push([o, m0]) });
     }
     W._gpHid.forEach(o => { o.visible = false }); // the course's own code may switch them back on
     const G = W._gp, cam = W.cam, tilt = +(window.__gpTilt || 1.12), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
