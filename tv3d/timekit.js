@@ -1,0 +1,133 @@
+/* tmk-p1 tmk-p2 Timing kit for the TV timing sports (Home Run Derby, Tennis, Boxing). Builds on swingkit.js (window.SWK) motion samples.
+   A timing game needs WHEN the swing happened, not just how hard: TMK.watch() spots a swing while it's your ball (no button
+   needed, just swing like a bat or racket), finds the moment of peak arm speed (that's when the bat meets the ball) and turns
+   it into server-clock time (L.now), so phone lag and network lag don't change the result. Tap fallback for phones with no
+   motion. TMK.punch() spots a punch (a sharp shove of the phone) for boxing.
+   Also: extra moves (bat, forehand, backhand, serve, jab, hook, uppercut, guard, hit, down, dodge) for the 3D characters. */
+(function () {
+  if (window.TMK) return;
+  const K = window.SWK; if (!K) return;
+  const clamp = K.clamp, now = () => performance.now();
+  // serve the samples: SWK keeps ~600 rotation samples ({t, a, b, g, gx, gy, gz}); we also keep linear acceleration for punches
+  const AC = [];
+  let acOn = false;
+  function acListen() { if (acOn) return; acOn = true; addEventListener('devicemotion', e => { const a = e.acceleration, G = e.accelerationIncludingGravity || {}; AC.push({ t: now(), x: a && a.x, y: a && a.y, z: a && a.z, gx: G.x, gy: G.y, gz: G.z }); if (AC.length > 400) AC.splice(0, 100) }) }
+  const spd = x => Math.hypot(x.a, x.b, x.g);
+  /* tmk-p2 better shared clock. lib.js sets L.off from one ping every 10 s (half the round trip is guessed, so one slow trip
+     through the Funnel can shift the clock by 100+ ms). Here we listen to the same pongs, keep the last ~24 with their round
+     trips, and use the 3 fastest (NTP style): those were the least delayed, so their halves are the most honest. */
+  const CK = { s: [] };
+  function ckListen() {
+    const ws = L.ws; if (!ws || ws.__tmk) return; ws.__tmk = 1;
+    ws.addEventListener('message', e => { if (typeof e.data !== 'string' || e.data.indexOf('pong') < 0) return; let m; try { m = JSON.parse(e.data) } catch (_) { return }
+      if (m.t !== 'pong' || !m.c || !m.now) return; const t = Date.now(), rtt = t - m.c; if (rtt < 0 || rtt > 3000) return;
+      CK.s.push({ at: t, rtt, off: m.now + rtt / 2 - t }); if (CK.s.length > 24) CK.s.shift() });
+  }
+  function ckBest() { const t = Date.now(), r = CK.s.filter(x => t - x.at < 180000).sort((a, b) => a.rtt - b.rtt).slice(0, 3); if (!r.length) return null; return { off: r.reduce((a, x) => a + x.off, 0) / r.length, rtt: r[0].rtt, n: CK.s.length } }
+  (function () { if (L.__tmkOff) return; L.__tmkOff = 1; let raw = L.off || 0;
+    try { Object.defineProperty(L, 'off', { configurable: true, get() { const b = ckBest(); return b && b.n >= 3 ? b.off : raw }, set(v) { raw = v; try { ckListen() } catch (_) { } } }) } catch (_) { } })();
+  /* a burst of pings (n, spaced 90 ms) so the clock is good before a timing game starts. Safe to call often. */
+  function sync(n) { try { ckListen(); const ws = L.ws; if (!ws || ws.readyState !== 1) return; for (let i = 0; i < (n || 6); i++) setTimeout(() => { try { if (L.ws === ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'ping', c: Date.now() })) } catch (_) { } }, i * 90) } catch (_) { } }
+  /* watch for swings. o: { can() -> bool, onSwing({t: perf ms of peak, at: server ms, pow 0..1, raw deg/s, how:'swing'}), lo, hi, thr } */
+  /* o.early (deg/s, tmk-p2): fire as soon as the arm speed passes this on the way UP, instead of waiting for the swing to end.
+     Real bat swings (Jen's iPhone, Dec 3) go from ~500 deg/s to their peak in 50-130 ms (about 80), and the peak is where the bat
+     meets the ball, so the contact time is the crossing + o.lead (default 75 ms). The message leaves ~0.2 s sooner than before,
+     so the TV shows the bat and the hit right away. o.onPower(pow) follows once the peak is known. Gentle swings that never
+     reach o.early still fire at their peak as before. */
+  function watch(o) {
+    const lo = o.lo || 260, hi = o.hi || 1100, thr = o.thr || 300, early = o.early || 0, lead = o.lead == null ? 75 : o.lead; let last = now(), sw = null, cool = 0, iv;
+    const tick = () => {
+      if (!K.MO.ok) return; const S = K.MO.s, t = now();
+      if (!o.can || !o.can()) { if (!(sw && sw.fired)) { sw = null; last = t; return } } // a fired swing still gets its power read
+      const fresh = S.filter(x => x.t > last); if (fresh.length) last = fresh[fresh.length - 1].t;
+      for (const x of fresh) {
+        const v = spd(x);
+        if (!sw) { if (v > thr && x.t > cool) sw = { t0: x.t, pk: v, tp: x.t } }
+        else {
+          if (v > sw.pk) { sw.pk = v; sw.tp = x.t }
+          if (early && !sw.fired && v >= early) { sw.fired = true; sw.tf = x.t; fireAt(sw, x.t + lead, o.pow0 || .75) }
+          if (v < sw.pk * .55 || x.t - sw.t0 > 420) { if (sw.fired) { try { o.onPower && o.onPower(pw(sw.pk), sw) } catch (e) { console.error(e) } dbg(sw) } else fire(sw); sw = null; cool = x.t + 650 }
+        }
+      }
+    };
+    const pw = pk => Math.round(clamp((pk - lo) / (hi - lo), 0, 1) * 100) / 100;
+    const fireAt = (s, tc, p0) => { const at = L.now() - (now() - tc); try { o.onSwing({ t: tc, at: Math.round(at), pow: Math.round(clamp(p0, .3, 1) * 100) / 100, raw: Math.round(s.pk), how: 'swing', early: 1 }) } catch (e) { console.error(e) } };
+    const dbg = s => { try { const b = ckBest(); L.g('dbg', { r: { pk: Math.round(s.pk), pow: pw(s.pk), tf: s.tf != null ? Math.round(s.tf - s.t0) : null, tp: Math.round(s.tp - s.t0), rtt: b && b.rtt }, s: K.MO.s.filter(x => x.t > s.t0 - 300).slice(-60).map(x => [Math.round(x.t - s.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g)]), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { } };
+    const fire = s => { const at = L.now() - (now() - s.tp), pow = clamp((s.pk - lo) / (hi - lo), 0, 1); try { o.onSwing({ t: s.tp, at: Math.round(at), pow: Math.round(pow * 100) / 100, raw: Math.round(s.pk), how: 'swing' }) } catch (e) { console.error(e) }
+      dbg(s) };
+    // read each motion sample the moment it lands (the 25 ms timer alone added up to 25 ms of lag)
+    const onMo = () => { try { tick() } catch (_) { } };
+    if (early) addEventListener('devicemotion', onMo);
+    iv = setInterval(tick, 25);
+    return { stop() { clearInterval(iv); removeEventListener('devicemotion', onMo) } };
+  }
+  /* a big tap pad: tap = swing now. With swipe: up -> 'top', down -> 'lob'. The time is when the finger went down. */
+  function tapPad(el, o) {
+    let d = null;
+    el.addEventListener('pointerdown', e => { e.preventDefault(); if (o.can && !o.can()) return; if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion(); d = { id: e.pointerId, y: e.clientY, t: now(), at: L.now() }; el.classList.add('dn'); L.buzz && L.buzz(12);
+      if (!o.swipe) { const x = d; d = null; setTimeout(() => el.classList.remove('dn'), 140); o.onSwing({ t: x.t, at: Math.round(x.at), pow: .7, how: 'tap' }) } });
+    const up = e => { if (!d || e.pointerId !== d.id) return; const x = d; d = null; el.classList.remove('dn'); const dy = x.y - e.clientY; o.onSwing({ t: x.t, at: Math.round(x.at), pow: dy > 50 ? .9 : .7, how: dy > 50 ? 'top' : dy < -50 ? 'lob' : 'tap' }) };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', e => { d = null; el.classList.remove('dn') });
+  }
+  /* punches: a sharp shove (linear acceleration spike). Type from the turn of the wrist: big roll/yaw = hook, big pitch up = uppercut. */
+  function punchWatch(o) {
+    acListen(); let last = now(), cool = 0;
+    const iv = setInterval(() => {
+      const t = now(); if (!o.can || !o.can()) { last = t; return }
+      const fresh = AC.filter(x => x.t > last); last = t;
+      for (const x of fresh) {
+        let m; if (x.x != null) m = Math.hypot(x.x, x.y, x.z); else if (x.gx != null) m = Math.abs(Math.hypot(x.gx, x.gy, x.gz) - 9.81); else continue;
+        if (m > (o.thr || 13) && x.t > cool) {
+          cool = x.t + 330;
+          const R = K.MO.s.filter(y => y.t > x.t - 220 && y.t < x.t + 60); let pa = 0, pb = 0, pg = 0; R.forEach(y => { pa = Math.max(pa, Math.abs(y.a)); pb = Math.max(pb, Math.abs(y.b)); pg = Math.max(pg, Math.abs(y.g)) });
+          const type = pb > 330 && pb > pa && pb > pg ? 'upper' : Math.max(pa, pg) > 330 ? 'hook' : 'jab';
+          try { o.onPunch({ type, m: Math.round(m), how: 'swing' }) } catch (e) { console.error(e) }
+        }
+      }
+    }, 30);
+    return { stop() { clearInterval(iv) } };
+  }
+  /* a hard sideways tilt of the phone = a dodge (lean) */
+  function leanWatch(o) {
+    let last = now(), cool = 0;
+    const iv = setInterval(() => {
+      const t = now(); if (!K.MO.ok || !o.can || !o.can()) { last = t; return }
+      const fresh = K.MO.s.filter(x => x.t > last); last = t;
+      for (const x of fresh) { if (x.t < cool) continue; const g = x.g; if (Math.abs(g) > (o.thr || 260) && Math.abs(g) > Math.abs(x.b) * 1.4 && Math.abs(g) > Math.abs(x.a) * 1.2) { cool = x.t + 700; o.onLean(g > 0 ? 'R' : 'L') } }
+    }, 30);
+    return { stop() { clearInterval(iv) } };
+  }
+
+  /* ---------- extra moves for the 3D characters (only used when GN3DG has loaded a body) ---------- */
+  const lk = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, v0] = keys[i - 1], [t1, v1] = keys[i], k = (t - t0) / (t1 - t0), e = k * k * (3 - 2 * k); return v0 + (v1 - v0) * e } return keys[keys.length - 1][1] };
+  const AD = 68; // arms down from the stand-in's A pose
+  const MOVES = {
+    batready: { loop: true, f(t, o) { const b = Math.sin(t * 2.4) * 3; o.push(['uparm_R', 'z', AD - 50], ['uparm_R', 'x', -60], ['farm_R', 'x', -95], ['uparm_L', 'z', -AD + 40], ['uparm_L', 'x', -70], ['farm_L', 'x', -80], ['spine1', 'y', 20 + b], ['thigh_L', 'x', -10], ['shin_L', 'x', 12], ['shin_R', 'x', 14], ['head', 'y', -30]) } },
+    bat: { len: .9, at: .22, f(t, o) { const tw = lk([[0, 20], [.22, -50], [.5, -85], [.9, -80]], t), a = lk([[0, -60], [.22, -10], [.5, 10], [.9, 0]], t);
+      o.push(['spine1', 'y', tw], ['uparm_R', 'z', AD - 50], ['uparm_R', 'x', a], ['farm_R', 'x', -70], ['uparm_L', 'z', -AD + 40], ['uparm_L', 'x', a - 10], ['farm_L', 'x', -60], ['thigh_L', 'x', -18], ['shin_L', 'x', 10], ['head', 'y', -30]) } },
+    racket: { loop: true, f(t, o) { const b = Math.sin(t * 3) * 4; o.push(['uparm_R', 'z', AD - 30], ['uparm_R', 'x', -30], ['farm_R', 'x', -60], ['uparm_L', 'z', -AD + 20], ['thigh_L', 'x', -20 + b], ['thigh_R', 'x', -20 - b], ['shin_L', 'x', 30], ['shin_R', 'x', 30], ['spine1', 'x', 12]); return { y: -.05 } } },
+    forehand: { len: .7, at: .25, f(t, o) { const tw = lk([[0, 45], [.25, -20], [.7, -60]], t); o.push(['spine1', 'y', tw], ['uparm_R', 'z', lk([[0, 30], [.25, 10], [.7, -40]], t)], ['uparm_R', 'x', lk([[0, 20], [.25, -40], [.7, -110]], t)], ['farm_R', 'x', -30], ['thigh_L', 'x', -25], ['shin_L', 'x', 20]) } },
+    backhand: { len: .7, at: .25, f(t, o) { const tw = lk([[0, -50], [.25, 15], [.7, 55]], t); o.push(['spine1', 'y', tw], ['uparm_R', 'z', AD - 10], ['uparm_R', 'x', lk([[0, -60], [.25, -40], [.7, -100]], t)], ['farm_R', 'x', -20], ['uparm_L', 'z', -AD + 30], ['uparm_L', 'x', -40], ['thigh_R', 'x', -25], ['shin_R', 'x', 20]) } },
+    serve: { len: 1.2, at: .65, f(t, o) { const up = lk([[0, 0], [.4, 1], [.65, 1], [1.2, .2]], t), sw = lk([[0, 0], [.45, -150], [.65, -170], [.8, -40], [1.2, -20]], t);
+      o.push(['uparm_L', 'z', -AD + 160 * lk([[0, 0], [.35, 1], [.6, .3], [1.2, 0]], t)], ['uparm_R', 'z', AD - 70 * up], ['uparm_R', 'x', sw], ['farm_R', 'x', -40 * up], ['spine1', 'x', -15 * up + 25 * lk([[0, 0], [.65, 0], [.9, 1], [1.2, .5]], t)]) } },
+    guard: { loop: true, f(t, o) { const b = Math.sin(t * 6) * 3; o.push(['uparm_L', 'z', -AD + 45], ['uparm_R', 'z', AD - 45], ['uparm_L', 'x', -75], ['uparm_R', 'x', -75], ['farm_L', 'x', -120], ['farm_R', 'x', -120], ['farm_L', 'y', 25], ['farm_R', 'y', -25], ['spine1', 'x', 10 + b], ['head', 'x', 12]) } },
+    fight: { loop: true, f(t, o) { const b = Math.sin(t * 7) * 4; o.push(['uparm_L', 'z', -AD + 30], ['uparm_R', 'z', AD - 30], ['uparm_L', 'x', -55 + b], ['uparm_R', 'x', -55 - b], ['farm_L', 'x', -110], ['farm_R', 'x', -110], ['thigh_L', 'x', -15], ['shin_L', 'x', 18], ['shin_R', 'x', 10], ['spine1', 'x', 8]); return { y: Math.abs(Math.sin(t * 7)) * .025 } } },
+    jab_L: { len: .38, at: .2, f(t, o) { const p = lk([[0, 0], [.2, 1], [.38, 0]], t); o.push(['uparm_L', 'z', -AD + 30], ['uparm_L', 'x', -55 - 35 * p], ['farm_L', 'x', -110 + 105 * p], ['uparm_R', 'z', AD - 30], ['uparm_R', 'x', -60], ['farm_R', 'x', -115], ['spine1', 'y', -18 * p]) } },
+    jab_R: { len: .38, at: .2, f(t, o) { const p = lk([[0, 0], [.2, 1], [.38, 0]], t); o.push(['uparm_R', 'z', AD - 30], ['uparm_R', 'x', -55 - 35 * p], ['farm_R', 'x', -110 + 105 * p], ['uparm_L', 'z', -AD + 30], ['uparm_L', 'x', -60], ['farm_L', 'x', -115], ['spine1', 'y', 18 * p]) } },
+    hook_L: { len: .6, at: .36, f(t, o) { const w = lk([[0, 0], [.2, -1], [.36, 1], [.6, 0]], t); o.push(['uparm_L', 'z', -AD + 80], ['uparm_L', 'x', -40], ['farm_L', 'x', -90], ['farm_L', 'y', 40], ['spine1', 'y', -35 * w], ['uparm_R', 'z', AD - 30], ['uparm_R', 'x', -60], ['farm_R', 'x', -115]) } },
+    hook_R: { len: .6, at: .36, f(t, o) { const w = lk([[0, 0], [.2, -1], [.36, 1], [.6, 0]], t); o.push(['uparm_R', 'z', AD - 80], ['uparm_R', 'x', -40], ['farm_R', 'x', -90], ['farm_R', 'y', -40], ['spine1', 'y', 35 * w], ['uparm_L', 'z', -AD + 30], ['uparm_L', 'x', -60], ['farm_L', 'x', -115]) } },
+    upper_L: { len: .65, at: .42, f(t, o) { const p = lk([[0, 0], [.25, -.6], [.42, 1], [.65, 0]], t); o.push(['uparm_L', 'z', -AD + 20], ['uparm_L', 'x', -30 - 80 * Math.max(0, p)], ['farm_L', 'x', -120], ['thigh_L', 'x', -20 * Math.max(0, -p)], ['shin_L', 'x', 30 * Math.max(0, -p)], ['spine1', 'x', 15 * -p]); return { y: .05 * p } } },
+    upper_R: { len: .65, at: .42, f(t, o) { const p = lk([[0, 0], [.25, -.6], [.42, 1], [.65, 0]], t); o.push(['uparm_R', 'z', AD - 20], ['uparm_R', 'x', -30 - 80 * Math.max(0, p)], ['farm_R', 'x', -120], ['thigh_R', 'x', -20 * Math.max(0, -p)], ['shin_R', 'x', 30 * Math.max(0, -p)], ['spine1', 'x', 15 * -p]); return { y: .05 * p } } },
+    hit: { len: .45, f(t, o) { const k = lk([[0, 0], [.08, 1], [.45, 0]], t); o.push(['spine2', 'x', -18 * k], ['neck', 'x', -15 * k], ['head', 'x', -20 * k], ['uparm_L', 'z', -AD + 30], ['uparm_R', 'z', AD - 30], ['uparm_L', 'x', -40], ['uparm_R', 'x', -40], ['farm_L', 'x', -100], ['farm_R', 'x', -100]); return { z: -.08 * k } } },
+    down: { loop: true, f(t, o) { o.push(['thigh_L', 'x', -80], ['thigh_R', 'x', -70], ['shin_L', 'x', 60], ['shin_R', 'x', 40], ['spine1', 'x', -20], ['uparm_L', 'z', -AD - 10], ['uparm_R', 'z', AD + 10], ['head', 'x', -10 + 3 * Math.sin(t * 2)]); return { y: -.62 } } },
+    dodge_L: { len: .48, f(t, o) { const k = lk([[0, 0], [.12, 1], [.36, 1], [.48, 0]], t); o.push(['spine1', 'z', 22 * k], ['spine2', 'z', 12 * k], ['uparm_L', 'z', -AD + 40], ['uparm_R', 'z', AD - 40], ['uparm_L', 'x', -70], ['uparm_R', 'x', -70], ['farm_L', 'x', -120], ['farm_R', 'x', -120]); return { y: -.06 * k } } },
+    dodge_R: { len: .48, f(t, o) { const k = lk([[0, 0], [.12, 1], [.36, 1], [.48, 0]], t); o.push(['spine1', 'z', -22 * k], ['spine2', 'z', -12 * k], ['uparm_L', 'z', -AD + 40], ['uparm_R', 'z', AD - 40], ['uparm_L', 'x', -70], ['uparm_R', 'x', -70], ['farm_L', 'x', -120], ['farm_R', 'x', -120]); return { y: -.06 * k } } },
+  };
+  MOVES.dodge_B = MOVES.dodge_L;
+  let added = false;
+  function addMoves() { if (added || !window.GN3DG || !GN3DG.on) return; const p = GN3DG.load(); if (p && p.then) p.then(g => { if (g && g.ANIMS && !added) { added = true; for (const k in MOVES) if (!g.ANIMS[k]) g.ANIMS[k] = MOVES[k] } }) }
+  addMoves(); document.addEventListener('DOMContentLoaded', addMoves);
+  /* figure helper for these games: 3D body when there is one, else the 2D picture as a sprite (via SWK.figs) */
+  const act3 = (W, s, name, o) => { try { return !!(window.GN3DG && GN3DG.ready && GN3DG.act(W, s, name, o)) } catch (_) { return false } };
+  window.TMK = { watch, tapPad, punchWatch, leanWatch, act3, MOVES, sync, clock: ckBest };
+})();

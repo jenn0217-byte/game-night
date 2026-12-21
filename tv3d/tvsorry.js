@@ -1,0 +1,330 @@
+/* sorry-tv-p1 Sorry! on the TV (Dec 2), 2-5 players. TV: the big board (classic square for 2-4, five sides for 5),
+   everyone's pawns in their color with numbers, the card that was drawn, slides, bumps flying back to Start.
+   Phones: Draw a card, then pick a move from the list (the best one is already picked) and tap Move. */
+(function () {
+  const { esc } = L;
+  const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
+  const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
+  const nm = (S, s) => esc((S.names || {})[s] || s);
+  const sxUp = a => 0; /* sxup-p1 words read straight across on the TV */
+  const HOME = 105, SPL = 15, NEUTRAL = ['#F2B705', '#4CAF50', '#0FA3A3', '#7B3FE4', '#FF7A00'];
+  const CARD = { 1: ['1', 'Move 1 or start a pawn', '#E91E63'], 2: ['2', 'Move 2 or start a pawn. Draw again!', '#FF7A00'], 3: ['3', 'Move 3 or start a pawn', '#F2B600'], 4: ['4', 'Move 4 backward', '#2EAF4A'], 5: ['5', 'Move 5', '#00A8C8'],
+    7: ['7', 'Move 7 or split it between two pawns', '#1E88E5'], 8: ['8', 'Move 8', '#3F51B5'], 10: ['10', 'Move 10 or back 1', '#8E3FD0'], 11: ['11', 'Move 11 or swap places', '#E91E63'], 12: ['12', 'Move 12', '#FF5722'], S: ['Sorry!', 'From Start, take a pawn’s place and send it home', '#111114'] };
+  /* ---------- board geometry: K sides of 16 units; side s owns its corner cell (j=0) and 14 edge cells; 15 squares a side ---------- */
+  const G = {};
+  function geo(K) {
+    if (G[K]) return G[K];
+    const cx = 500, cy = K === 4 ? 500 : 452, R = K === 4 ? 480 * Math.SQRT2 : 520, V = [];
+    for (let k = 0; k < K; k++) { const a = (-90 - 180 / K + 360 * k / K) * Math.PI / 180; V.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]) }
+    const side = s => { const a = V[s], b = V[(s + 1) % K], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; return { a, b, L, u, n: [-u[1] * -1, u[0] * -1].map(v => -v), w: L / 16 } };
+    const S = Array.from({ length: K }, (_, s) => { const o = side(s); o.n = [-o.u[1], o.u[0]]; if ((o.n[0] * (cx - o.a[0]) + o.n[1] * (cy - o.a[1])) < 0) o.n = [o.u[1], -o.u[0]]; return o });
+    const at = (s, unit, depth) => { const o = S[s]; return [o.a[0] + o.u[0] * unit * o.w + o.n[0] * depth * o.w, o.a[1] + o.u[1] * unit * o.w + o.n[1] * depth * o.w] };
+    const cells = []; // polygon per track square
+    for (let s = 0; s < K; s++) for (let j = 0; j < SPL; j++) {
+      if (j === 0) { const ps = S[(s + K - 1) % K]; const p0 = S[s].a, p1 = at(s, 1, 0), p2 = at(s, 1, 1), back = [p0[0] - ps.u[0] * ps.w, p0[1] - ps.u[1] * ps.w], q = [back[0] + ps.n[0] * ps.w, back[1] + ps.n[1] * ps.w];
+        // inner corner: where the two inward lines meet
+        const ix = inter(p2, S[s].u, q, ps.u); cells.push([p0, p1, p2, ix, q, back]) }
+      else cells.push([at(s, j, 0), at(s, j + 1, 0), at(s, j + 1, 1), at(s, j, 1)]);
+    }
+    const cen = cells.map(c => { let x = 0, y = 0; c.forEach(p => { x += p[0]; y += p[1] }); return [x / c.length, y / c.length] });
+    return G[K] = { K, S, V, at, cells, cen, w: S[0].w, cx, cy };
+  }
+  function inter(p, d, q, e) { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) return p; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t] }
+  // where a pawn sits. v: -1 start, 0..N-1 track, 100..104 safety, 105 home. i: pawn index (start/home spread)
+  function xy(p, s, v, i) {
+    const g = geo(p.K), sd = p.side[s], w = g.w, sp = [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]][i % 4];
+    if (v === -1) { const c = g.at(sd, 4.5, 2.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
+    if (v === HOME) { const c = g.at(sd, 2.5, 7.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
+    if (v >= 100) return g.at(sd, 2.5, 1.5 + (v - 100));
+    return g.cen[v];
+  }
+  // one square forward / back along this player's own path (for the walking animation)
+  function step1(p, s, v, dir) {
+    const N = p.N, e = p.side[s] * SPL + 2;
+    if (dir > 0) { if (v >= 100) return v === 104 ? HOME : v + 1; if (v === e) return 100; return (v + 1) % N }
+    if (v >= 100) return v === 100 ? e : v - 1; return (v - 1 + N) % N;
+  }
+  function path(p, st) { // list of squares a move walks through
+    if (st.jump || st.from === -1) return [st.from, st.to];
+    const n = st.n || 0, dir = n < 0 ? -1 : 1, out = [st.from]; let v = st.from; for (let k = 0; k < Math.abs(n) && k < 13; k++) { v = step1(p, st.p, v, dir); out.push(v) }
+    if (st.to !== st.land && st.land != null) out.push(st.to); else if (v !== st.to) out.push(st.to); return out;
+  }
+  const sideCol = (S, p, sd) => { const who = p.P.find(s => p.side[s] === sd); return who ? colOf(S, who) : NEUTRAL[sd % NEUTRAL.length] };
+  function boardSVG(S) {
+    const p = S.pub, g = geo(p.K), w = g.w; let h = '';
+    // play area
+    h += `<polygon points="${g.V.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="#FFFDF5" stroke="#2A2035" stroke-width="6" stroke-linejoin="round"/>`;
+    h += `<circle cx="${g.cx}" cy="${g.cy}" r="${w * 3.2}" fill="#fff" stroke="#E7E0CF" stroke-width="3"/><text x="${g.cx}" y="${g.cy + w * .5}" class="sxlogo" style="font-size:${w * 1.5}px">SORRY!</text>`;
+    g.cells.forEach((c, i) => { const sd = Math.floor(i / SPL), j = i % SPL; h += `<polygon points="${c.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="${j === 0 ? '#EFE7D2' : '#FFFFFF'}" stroke="#B9AE95" stroke-width="2"/>` });
+    for (let sd = 0; sd < p.K; sd++) {
+      const col = sideCol(S, p, sd);
+      // safety zone + home + start
+      for (let k = 0; k < 5; k++) { const c = g.at(sd, 2.5, 1.5 + k); h += `<rect x="${(c[0] - w * .46).toFixed(1)}" y="${(c[1] - w * .46).toFixed(1)}" width="${(w * .92).toFixed(1)}" height="${(w * .92).toFixed(1)}" rx="${w * .12}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5" transform="rotate(${ang(g, sd)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})"/>` }
+      const hm = g.at(sd, 2.5, 7.75), stt = g.at(sd, 4.5, 2.75);
+      h += `<circle cx="${hm[0].toFixed(1)}" cy="${hm[1].toFixed(1)}" r="${w * 1.25}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="4"/><text x="${hm[0].toFixed(1)}" y="${(hm[1] + w * 1.7).toFixed(1)}" class="sxlab" style="font-size:${w * .42}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${hm[0].toFixed(1)} ${(hm[1] + w * 1.7).toFixed(1)})">HOME</text>`;
+      h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.2}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${stt[0].toFixed(1)}" y="${(stt[1] + w * 1.62).toFixed(1)}" class="sxlab" style="font-size:${w * .42}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${stt[0].toFixed(1)} ${(stt[1] + w * 1.62).toFixed(1)})">START</text>`;
+      // slides: s*15+1 -> +4 and +9 -> +13
+      for (const [a, b] of [[1, 4], [9, 13]]) { const A = g.at(sd, a + .5, .5), B = g.at(sd, b + .5, .5);
+        h += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col}" stroke-width="${w * .32}" stroke-linecap="round"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="${w * .3}" fill="${col}"/>`;
+        const u = g.S[sd].u, n = g.S[sd].n, t = w * .34; h += `<polygon points="${[[A[0] - u[0] * t + n[0] * t, A[1] - u[1] * t + n[1] * t], [A[0] - u[0] * t - n[0] * t, A[1] - u[1] * t - n[1] * t], [A[0] + u[0] * t * 1.2, A[1] + u[1] * t * 1.2]].map(q => q.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="${col}"/>` }
+    }
+    return h;
+  }
+  const ang = (g, sd) => Math.atan2(g.S[sd].u[1], g.S[sd].u[0]) * 180 / Math.PI;
+
+  if (!document.getElementById('sx-css')) { const st = document.createElement('style'); st.id = 'sx-css'; st.textContent = `
+@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+html.ingame:has(.sxtv) .tvtop,html.ingame:has(.sxtv) #host,html.ingame:has(.sxtv) #bubble{display:none!important}
+html.ingame:has(.sxtv) #stage{top:0;padding:0}
+.sxtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 30% 40%,#2f5fb3,#173a7a 60%,#0c1f47)}
+.sxtv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.06) 2px,transparent 3px) 0 0/44px 44px}
+.sxboard{position:absolute;left:40px;top:40px;width:1000px;height:1000px}.sxboard>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
+.sxlogo{font-family:"SW Display",ui-rounded,sans-serif;fill:#E0243A;text-anchor:middle;letter-spacing:2px}.sxlab{font-family:"SW Display",ui-rounded,sans-serif;fill:#2A2035;text-anchor:middle;opacity:.75}
+.sxpw{position:absolute;left:0;top:0;width:var(--pz);height:var(--pz);margin:calc(var(--pz)/-2) 0 0 calc(var(--pz)/-2);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 45%,#fff),var(--pc) 60%,color-mix(in srgb,var(--pc) 65%,#000));box-shadow:0 0 0 3px #fff,0 5px 10px rgba(0,0,0,.45);display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:calc(var(--pz)*.5);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);will-change:transform;z-index:2}
+.sxpw.mine{z-index:3}.sxpw.hl{box-shadow:0 0 0 3px #fff,0 0 0 7px #FFD447,0 0 22px #FFD447}
+.sxghost{position:absolute;width:var(--pz);height:var(--pz);margin:calc(var(--pz)/-2) 0 0 calc(var(--pz)/-2);border-radius:50%;border:4px dashed var(--pc);background:rgba(255,255,255,.55);animation:sxgh 1s ease-in-out infinite alternate;z-index:1;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;color:var(--pc);font-size:calc(var(--pz)*.5)}@keyframes sxgh{to{transform:scale(1.15)}}
+.sxpop{position:absolute;z-index:4;transform:translate(-50%,-50%);font-family:"SW Display",ui-rounded,sans-serif;font-size:64px;color:#FFD447;-webkit-text-stroke:7px #2a1a00;paint-order:stroke;animation:sxpop 1.2s ease-out both;pointer-events:none;white-space:nowrap}@keyframes sxpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+.sxside{position:absolute;left:1080px;right:40px;top:40px;bottom:40px;display:flex;flex-direction:column;gap:20px}
+.sxban{padding:16px 26px;border-radius:26px;background:linear-gradient(#2b2a4a,#171722);border-left:14px solid #FFD447;box-shadow:inset 0 -5px 0 #FFD447,0 8px 18px rgba(0,0,0,.35)}
+.sxban b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:44px;line-height:1}.sxban span{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:4px}
+.sxmid{display:flex;gap:24px;align-items:center}
+.sxcard{width:220px;height:300px;flex:none;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--cc);border:10px solid var(--cc);text-align:center;padding:10px}
+.sxcard b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:120px;line-height:.9}.sxcard.S b{font-size:58px}.sxcard span{font-size:19px;font-weight:700;color:#2A2035;line-height:1.15}
+.sxcard.back{background:repeating-linear-gradient(45deg,#E0243A 0 16px,#c81d31 16px 32px);border-color:#fff}.sxcard.back b{color:#fff;font-size:50px}
+.sxcard.flip{animation:sxflip .5s ease-out both}@keyframes sxflip{from{transform:rotateY(90deg)}}
+.sxmsg{flex:1;font-family:"SW Display",ui-rounded,sans-serif;font-size:38px;line-height:1.15;text-shadow:0 3px 0 rgba(0,0,0,.35)}.sxmsg small{display:block;font-family:"SW Body",ui-rounded,sans-serif;font-size:23px;font-weight:700;opacity:.85;margin-top:10px}
+.sxlist{display:flex;flex-direction:column;gap:10px}
+.sxrow{display:flex;align-items:center;gap:14px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(8,20,50,.55);border:4px solid transparent;font-weight:700;font-size:24px}
+.sxrow.on{border-color:var(--pc);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 45%,#1b1a2c),#1b1a2c)}
+:root .sxrow .av{width:54px!important;height:54px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .sxrow .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+.sxrow b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;flex:1}.sxrow .pz{display:flex;gap:6px}.sxrow .pz i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px var(--pc)}.sxrow .pz i.h{background:var(--pc);box-shadow:0 0 0 2px #fff}.sxrow .pz i.o{background:color-mix(in srgb,var(--pc) 45%,transparent)}
+.sxset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:820px;z-index:5}
+.sxset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:96px;color:#E0243A;-webkit-text-stroke:6px #fff;paint-order:stroke}
+.sxset p{font-size:28px;font-weight:700;margin:10px 0}.sxset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.sxset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
+:root .sxset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .sxset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+.sxset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.sxset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.sxset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFD447}
+/* sorry3d-p1 */
+.sxtv canvas.sx3d{position:absolute;left:0;top:0;width:1140px;height:1080px}
+.sxtv.play{background:radial-gradient(ellipse at 30% 45%,#3a6fc9,#1b3f86 55%,#0d2150)}
+.sxfx{position:absolute;left:0;top:0;width:1140px;height:1080px;pointer-events:none;z-index:4}
+.sxside{left:1140px!important;top:118px!important;right:44px!important;bottom:40px!important;gap:22px!important}
+.sxside .lsb-title b{font-size:52px}.sxside .lsb-title{align-self:flex-start}
+.sxside .lsb-col-list .lsb-chip{padding-right:22px}.sxside .lsb-chip span{flex:1;font-size:28px;max-width:none}
+.sxside .lsb-chip .pz{display:flex;gap:7px}.sxside .lsb-chip .pz i{padding:0;min-width:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 3px var(--pc)}.sxside .lsb-chip .pz i.h{background:var(--pc);box-shadow:0 0 0 3px #fff}.sxside .lsb-chip .pz i.o{background:color-mix(in srgb,var(--pc) 50%,transparent)}
+.sxside .lsb-chip em{font-size:34px;min-width:30px}
+.sxmid{padding:8px 0}
+.sxslam{position:absolute;left:0;top:0;width:1140px;height:1080px;pointer-events:none;z-index:5}
+.sxslam-in{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);display:flex;align-items:center;gap:26px;padding:22px 52px 22px 26px;background:linear-gradient(#E8414B,#a81f2c);border:7px solid #FFD447;border-radius:28px;box-shadow:0 16px 0 rgba(0,0,0,.35),0 0 80px rgba(0,0,0,.4);animation:sxslam .5s cubic-bezier(.3,1.7,.5,1) both}
+.sxslam-in>span{display:block;animation:sxsad 1.1s ease-in-out .35s both}
+:root .sxslam-in .av{width:150px!important;height:150px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 8px var(--pc),0 8px 0 8px rgba(0,0,0,.3);border:0!important;box-sizing:border-box}:root .sxslam-in .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+.sxslam-in b{display:block;font-family:"SW Display",sans-serif;font-weight:400;font-size:150px;line-height:.95;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.3)}
+.sxslam-in em{display:block;font-style:normal;font-size:34px;font-weight:700;color:#FFD447;margin-top:6px}
+@keyframes sxslam{from{transform:translate(-50%,-50%) rotate(-4deg) scale(2.4);opacity:0}}
+@keyframes sxsad{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-8deg)}50%{transform:translateX(10px) rotate(8deg)}75%{transform:translateX(-6px) rotate(-4deg)}}
+.sxset{background:linear-gradient(#25234d,#171722)!important;padding:0 60px 34px!important}
+.sxset-ban{display:inline-block;margin:-46px 0 6px;padding:10px 60px;transform:skewX(-8deg);background:#E0243A;border:6px solid #FFD447;border-radius:20px;font-family:"SW Display",sans-serif;font-size:84px;line-height:1.05;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.sxset .how div{background:#fff7e3!important;color:#2a2340;border:4px solid #e8c766;font-weight:600!important}.sxset .how b{color:#E0243A!important;font-size:36px!important}
+.sxset-go{margin-top:22px!important;color:#FFD447}
+/* phone */
+.sxp{display:flex;flex-direction:column;gap:10px;width:100%}
+.sxp .hd{display:flex;align-items:center;gap:12px}.sxp .hd b{font-size:22px;font-weight:900;flex:1}.sxp .hd span{font-size:14px;font-weight:800;opacity:.75}
+.sxp .sxcard{width:96px;height:130px;border-width:6px;border-radius:14px;padding:4px;gap:2px}.sxp .sxcard b{font-size:54px}.sxp .sxcard.S b{font-size:26px}.sxp .sxcard span{font-size:10px}
+.sxdraw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:inherit;font-weight:900;font-size:20px;color:inherit;margin:10px auto}.sxdraw .sxcard{width:170px;height:232px;animation:sxwig 1s ease-in-out infinite alternate}@keyframes sxwig{to{transform:rotate(3deg) scale(1.03)}}
+.sxopts{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding:2px}
+.sxopt{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:16px;text-align:left;background:rgba(127,127,127,.13);color:inherit}
+.sxopt.on{background:var(--pc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}.sxopt i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);box-shadow:0 0 0 2px #fff}
+.sxopt.best::after{content:"best";margin-left:auto;font-size:11px;font-weight:900;text-transform:uppercase;opacity:.7}
+.sxgo{font-size:22px!important}
+.sxseg{display:flex;gap:6px;margin:6px 0 12px}.sxseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.sxseg button.on{background:#E0243A;color:#fff}
+.sxlbl{font-weight:900;font-size:14px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
+.sxwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.sxwait b{font-size:24px}.sxwait span{font-size:16px;font-weight:700;opacity:.85}
+.sxmine{display:flex;gap:8px;justify-content:center}.sxmine i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);opacity:.35}.sxmine i.o{opacity:.8}.sxmine i.h{opacity:1;box-shadow:0 0 0 3px #FFD447}
+`; document.head.appendChild(st) }
+
+  const cardHTML = (c, cls) => { if (c == null) return `<div class="sxcard back ${cls || ''}"><b>SORRY!</b></div>`; const [b, t, col] = CARD[c] || [String(c), '', '#111']; return `<div class="sxcard ${c === 'S' ? 'S' : ''} ${cls || ''}" style="--cc:${col}"><b>${b}</b><span>${t}</span></div>` };
+  function optText(S, p, s, o) {
+    const pw = n => `pawn ${n + 1}`, who = q => q === L.seat ? 'your' : nm(S, q) + "'s";
+    const where = v => v === HOME ? ' (home!)' : v >= 100 ? ' (safety zone)' : '';
+    if (o.sorry) return `Sorry! Bump ${who(o.sorry[0])} pawn ${o.sorry[1] + 1}`;
+    if (o.swap) return `Swap ${pw(o.swap[0])} with ${who(o.swap[1])} pawn ${o.swap[2] + 1}`;
+    if (o.start) return `Start ${pw(o.moves[0][0])}`;
+    if (o.moves && o.moves.length === 2) return `${pw(o.moves[0][0])} +${o.parts[0]}${where(o.moves[0][1])}, ${pw(o.moves[1][0])} +${o.parts[1]}${where(o.moves[1][1])}`;
+    if (o.moves && o.moves.length) { const n = o.parts && o.parts[0]; return `${pw(o.moves[0][0])} ${n < 0 ? 'back ' + -n : '+' + n}${where(o.moves[0][1])}` }
+    return o.t;
+  }
+  const lead = o => o.swap ? o.swap[0] : o.moves && o.moves.length ? o.moves[0][0] : 0;
+
+  /* ---------------- TV ---------------- */
+  function sideHTML(S) {
+    const p = S.pub, P = p.P, who = p.turn, secs = (p.phase === 'draw' || p.phase === 'pick') ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0, lt = p.last;
+    let m = '';
+    if (p.phase === 'draw') m = `${nm(S, who)}${p.again ? ' draws again' : "'s turn"}<small>Draw a card on your phone${secs <= 10 ? ' · ' + secs : ''}</small>`;
+    else if (p.phase === 'pick') m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : 'a ' + p.card}<small>Picking a move${secs <= 10 ? ' · ' + secs : ''}</small>`;
+    else if (p.phase === 'none' && lt) m = `${nm(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : 'a ' + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
+    else if (lt) m = `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => nm(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc(lt.t || '')}</small>`;
+    const c = p.phase === 'draw' ? null : p.card;
+    return `<div class="lsb-title"><b>Sorry!</b><span>${p.np} pawns each · ${p.left} cards left</span></div>
+      <div class="sxmid">${cardHTML(c, c != null ? 'flip' : '')}<div class="sxmsg">${m}</div></div>
+      <div class="lsb-col-list">${P.map(s => `<div class="lsb-chip ${s === who && p.phase !== 'anim' || p.phase === 'anim' && lt && lt.by === s ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><span class="pz">${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</span><em>${p.pawns[s].filter(v => v === HOME).length}</em></div>`).join('')}</div>`;
+  }
+  /* ---------------- sorry3d-p1 (Dec 7): the board is a real 3D game board on a table, tilted toward the TV, with
+     chunky toon pawns (outlined, glossy), a ghost pawn for the picked move, pawns hopping square to square and flying
+     back to Start when bumped, and a big SORRY! slam with the bumped player's face. Rules and phones unchanged. ---------------- */
+  const V3 = { ld: null };
+  const loadT = () => V3.ld || (V3.ld = (window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js')));
+  const U = 1 / 50; // svg px -> world units (the board is 20 x 20)
+  function boardCanvas(S, done) {
+    const p = S.pub, N = 2048, svg = boardSVG(S), texts = [];
+    const noText = svg.replace(/<text([^>]*)>([^<]*)<\/text>/g, (m, at, tx) => { texts.push({ at, tx }); return '' });
+    const img = new Image(), c0 = document.createElement('canvas'); c0.width = c0.height = N; const c = c0.getContext('2d');
+    img.onload = () => {
+      c.fillStyle = p.K === 4 ? '#FFFDF5' : '#2f6fd0'; c.fillRect(0, 0, N, N);
+      if (p.K !== 4) { c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < N; y += 64) for (let x = (y / 64) % 2 * 32; x < N; x += 64) { c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill() } }
+      c.drawImage(img, 0, 0, N, N); const k = N / 1000;
+      for (const { at, tx } of texts) {
+        const num = n => { const m = at.match(new RegExp('\\b' + n + '="([-\\d.]+)"')); return m ? +m[1] : 0 }, fs = +((at.match(/font-size:([\d.]+)px/) || [])[1] || 20), rot = at.match(/rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/);
+        c.save(); c.scale(k, k); if (rot) { c.translate(+rot[2], +rot[3]); c.rotate(+rot[1] * Math.PI / 180); c.translate(-rot[2], -rot[3]) }
+        const logo = /sxlogo/.test(at); c.font = `${fs}px "SW Display",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        if (logo) { c.lineJoin = 'round'; c.lineWidth = fs * .16; c.strokeStyle = '#ffffff'; c.strokeText(tx, num('x'), num('y')); c.fillStyle = '#E0243A'; c.fillText(tx, num('x'), num('y')) }
+        else { c.fillStyle = 'rgba(42,32,53,.78)'; c.fillText(tx, num('x'), num('y')) }
+        c.restore();
+      }
+      done(c0);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="${N}" height="${N}">${noText}</svg>`);
+  }
+  function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
+  function build3(el, T, S) {
+    const cv = el.querySelector('canvas.sx3d'), p = S.pub;
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.setSize(1140, 1080, false); R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1140 / 1080, .5, 200);
+    scene.add(new T.HemisphereLight('#ffffff', '#6a5a8a', 1.2));
+    const sun = new T.DirectionalLight('#fff3dc', 2.0); sun.position.set(-12, 30, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 5, far: 80 }); scene.add(sun);
+    const fill = new T.DirectionalLight('#c9c2ff', .5); fill.position.set(14, 12, -8); scene.add(fill);
+    const grad = grad3(T), toon = (cc, o) => new T.MeshToonMaterial(Object.assign({ color: cc, gradientMap: grad }, o || {})), INK = new T.MeshBasicMaterial({ color: '#2a1a33', side: T.BackSide });
+    const outl = (m, k, mat) => { const o = new T.Mesh(m.geometry, mat || INK); o.scale.setScalar(k || 1.06); m.add(o); return m };
+    // the table: a round wooden top with a soft rim
+    const wood = document.createElement('canvas'); wood.width = wood.height = 512; { const x = wood.getContext('2d'); x.fillStyle = '#b97a45'; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 90; i++) { x.strokeStyle = `rgba(${90 + Math.random() * 40},${50 + Math.random() * 20},20,.18)`; x.lineWidth = 1 + Math.random() * 3; x.beginPath(); const y = Math.random() * 512; x.moveTo(0, y); x.bezierCurveTo(170, y + Math.random() * 20 - 10, 340, y + Math.random() * 20 - 10, 512, y); x.stroke() } }
+    const wt = new T.CanvasTexture(wood); wt.colorSpace = T.SRGBColorSpace; wt.wrapS = wt.wrapT = T.RepeatWrapping; wt.repeat.set(3, 3);
+    const table = new T.Mesh(new T.CylinderGeometry(26, 26, 1.2, 64), toon('#ffffff', { map: wt })); table.position.y = -.6 - .5; table.receiveShadow = true; scene.add(table);
+    // the board: a thick slab, printed top, red edges
+    const top = new T.MeshLambertMaterial({ color: '#ffffff' }), edge = toon('#E0243A');
+    const slab = new T.Mesh(new T.BoxGeometry(20.8, .5, 20.8), [edge, edge, top, edge, edge, edge]); slab.position.y = -.25; slab.receiveShadow = true; slab.castShadow = true; scene.add(slab);
+    { const o = new T.Mesh(new T.BoxGeometry(20.8, .5, 20.8), INK); o.scale.set(1.006, 1.08, 1.006); slab.add(o) }
+    boardCanvas(S, c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; top.map = t; top.needsUpdate = true; G.ready = true });
+    // a card pile on the board's centre
+    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(2.2, 0, (p.K === 4 ? 500 : 452) * U - 10 + 2.1); pile.rotation.y = -.3; scene.add(pile);
+    // pawns: classic Sorry! shape (lathe), toon + outline + gloss, a number on top
+    const prof = [[0, 0], [.46, 0], [.5, .06], [.46, .16], [.3, .24], [.22, .5], [.17, .74], [.27, .8], [.27, .86], [.15, .9], [.0, .9]].map(([x, y]) => new T.Vector2(x, y));
+    const pawnG = new T.LatheGeometry(prof, 28), headG = new T.SphereGeometry(.27, 24, 16), ringG = new T.RingGeometry(.55, .72, 36);
+    const numTex = n => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill(); x.font = '92px "SW Display",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#2A2035'; x.fillText(String(n), 64, 70); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t };
+    const NT = [1, 2, 3, 4].map(numTex);
+    function pawn(col, i, ghost, st) {
+      const g = new T.Group(), m = ghost ? new T.MeshToonMaterial({ color: col, gradientMap: grad, transparent: true, opacity: .45, depthWrite: false }) : toon(col);
+      const body = new T.Mesh(pawnG, m); body.scale.setScalar(1.45); body.castShadow = !ghost; g.add(body);
+      const head = new T.Mesh(headG, m); head.position.y = 1.45 * 1.08; head.scale.setScalar(1.45); head.castShadow = !ghost; g.add(head);
+      if (!ghost) { outl(body, 1.07); outl(head, 1.1);
+        const gl = new T.Mesh(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 })); gl.position.set(-.16, 1.45 * 1.08 + .2, .14); g.add(gl);
+        const nd = new T.Mesh(new T.CircleGeometry(.24, 24), new T.MeshBasicMaterial({ map: NT[i % 4], transparent: true })); nd.rotation.x = -Math.PI / 2; nd.position.y = 1.45 * 1.08 + .4; g.add(nd) }
+      const ring = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .95, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .03; ring.visible = !!ghost; g.add(ring); g.userData.ring = ring;
+      if (st && !ghost && window.GNGI) try { GNGI.pawnDeco(T, g, col, st, toon, outl) } catch (_) { } /* gigame-p1 */
+      scene.add(g); return g;
+    }
+    const pw = {}; p.P.forEach(s => p.pawns[s].forEach((v, i) => { pw[s + i] = (g => pawn(g.col, i, false, g.st))(window.GNGI ? GNGI.forSeat(S, s, 'pawn', colOf(S, s), colOf, true) : { col: colOf(S, s), st: '' }) }));
+    const ghosts = []; for (let i = 0; i < 4; i++) { const g = pawn('#ffffff', i, true); g.visible = false; ghosts.push(g) }
+    // camera: looking down the board toward the TV, slight angle
+    const cy = (p.K === 4 ? 500 : 452) * U - 10; const SC = window.__sxCam || [31, 20, 35.5]; cam.position.set(0, SC[0], cy + SC[1]); cam.lookAt(0, 0, cy + 1.5); cam.fov = SC[2]; /* sxtilt16-p1 */ /* sxbig */ cam.updateProjectionMatrix();
+    const G = { T, R, scene, cam, pw, ghosts, ready: false, pawn, v: new T.Vector3() };
+    return G;
+  }
+  const P3 = (x, y) => [x * U - 10, y * U - 10];
+  function frame(el, S) {
+    const p = S.pub; if (!p || !p.P) return;
+    if (p.phase === 'setup') { if (el.__G) { try { el.__G.R.dispose() } catch (_) { } el.__G = null } return paint(el, `<div class="sxtv"><div class="sxset"><div class="sxset-ban">Sorry!</div><p>Draw a card, move a pawn, bump them back to Start.</p>
+      <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
+      <p>${p.K === 5 ? 'Five players: the five-sided board' : 'The classic board'} · ${p.np} pawns each</p>
+      <div class="how"><div><b>Draw</b>Tap Draw on your phone when it's your turn</div><div><b>Move</b>Pick a move on your phone, then tap Move</div><div><b>Home</b>First to get every pawn home wins</div></div>
+      <p class="sxset-go">${nm(S, p.P[0])} picks how many pawns and starts on their phone</p></div></div>`) }
+    const key = p.K + ':' + p.P.join(',') + ':' + p.np + ':' + p.P.map(s => colOf(S, s)).join(',');
+    if (!el.querySelector('.sxtv.play') || el.__key !== key) {
+      el.__key = key; el.__hk = null; if (el.__G) { try { el.__G.R.dispose() } catch (_) { } el.__G = null }
+      L.paint(el, `<div class="sxtv play"><canvas class="sx3d" width="1140" height="1080"></canvas><div class="sxfx"></div><div class="sxside lsb"></div><div class="sxslam"></div></div>`);
+      el.__wait = true; Promise.all([loadT(), document.fonts ? document.fonts.load('40px "SW Display"').catch(() => { }) : 0]).then(([T]) => { el.__wait = false; if (el.querySelector('canvas.sx3d') && el.__key === key) el.__G = build3(el, T, L.state) }).catch(() => { el.__wait = false });
+    }
+    paint(el.querySelector('.sxside'), sideHTML(S));
+    const G = el.__G;
+    // preview of the picked move: ghost pawns on the board
+    const o = p.phase === 'pick' ? p.opts[p.sel >= 0 ? p.sel : p.best] : null; const ghostAt = [];
+    if (o) { const s = p.turn; (o.swap ? [] : o.moves || []).forEach(([i, d]) => ghostAt.push(xy(p, s, d, i))); if (o.swap) ghostAt.push(xy(p, o.swap[1], p.pawns[o.swap[1]][o.swap[2]], o.swap[2])) }
+    // pawns (with the last move animated)
+    const lt = p.last, t = lt && lt.t0 ? L.now() - lt.t0 : 1e9, MV0 = 450;
+    const over = {}; let moveEnd = MV0;
+    if (lt && lt.steps && t < 6000) {
+      lt.steps.forEach(st => { const pts = path(p, st), dur = st.jump ? 700 : Math.max(1, pts.length - 1) * 160 + (st.to !== st.land && st.land != null ? 450 : 0); moveEnd = Math.max(moveEnd, MV0 + dur);
+        const u = Math.max(0, Math.min(1, (t - MV0) / dur)), f = u * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)), r = f - k;
+        const A = xy(p, st.p, pts[Math.max(0, k)], st.i), B = xy(p, st.p, pts[Math.min(pts.length - 1, k + 1)], st.i), e = st.jump ? (r < .5 ? 2 * r * r : 1 - Math.pow(-2 * r + 2, 2) / 2) : r;
+        over[st.p + st.i] = { x: A[0] + (B[0] - A[0]) * e, y: A[1] + (B[1] - A[1]) * e, lift: st.jump ? Math.sin(u * Math.PI) * 60 : Math.sin(r * Math.PI) * 22 * (u < 1 ? 1 : 0) } });
+      (lt.bumped || []).forEach(b => { const u = Math.max(0, Math.min(1, (t - moveEnd) / 650)), A = xy(p, b.p, b.from, b.i), B = xy(p, b.p, -1, b.i); over[b.p + b.i] = { x: A[0] + (B[0] - A[0]) * u, y: A[1] + (B[1] - A[1]) * u, lift: Math.sin(u * Math.PI) * 150, spin: u < 1 && u > 0 ? u * Math.PI * 4 : 0 } });
+    }
+    const now = performance.now() / 1000;
+    if (G) {
+      p.P.forEach(s => p.pawns[s].forEach((v, i) => { const g = G.pw[s + i]; if (!g) return; const ov = over[s + i]; let x, y, lift = 0; if (ov) { x = ov.x; y = ov.y; lift = ov.lift } else[x, y] = xy(p, s, v, i);
+        const [X, Z] = P3(x, y), hl = !!(o && (o.swap ? o.swap[0] === i : (o.moves || []).some(m => m[0] === i)) && s === p.turn);
+        g.position.set(X, lift * U + (hl ? .25 + Math.sin(now * 5) * .2 : 0), Z); g.rotation.set(0, ov && ov.spin ? ov.spin : 0, ov && ov.spin ? Math.sin(ov.spin) * .5 : 0); g.userData.ring.visible = hl; g.scale.setScalar(v === HOME && !ov ? .85 : 1) }));
+      G.ghosts.forEach((g, k) => { const a = ghostAt[k]; g.visible = !!a; if (a) { const [X, Z] = P3(a[0], a[1]); g.position.set(X, 0, Z); g.children.forEach(m => { if (m.material && m.material.color && m !== g.userData.ring) m.material.color.set(colOf(S, p.turn)) }); g.userData.ring.material.color.set(colOf(S, p.turn)); g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * .12) } });
+      G.R.render(G.scene, G.cam);
+    }
+    // where a board point is on the screen (for the popups)
+    const scr = at => { if (!G) return [570, 540]; const [X, Z] = P3(at[0], at[1]); G.v.set(X, 1.6, Z).project(G.cam); return [(G.v.x + 1) / 2 * 1140, (1 - G.v.y) / 2 * 1080] };
+    // sounds + popups + the SORRY! slam, once per move
+    if (lt && lt.n !== el.__lastN) { const first = el.__lastN == null; el.__lastN = lt.n; el.__fx = { n: lt.n, done: {}, first }; if (!first) try { L.sfx('tap') } catch (_) { } }
+    const fx = el.__fx; if (fx && lt && fx.n === lt.n && t < 6000) {
+      const pop = (k, txt, at) => { if (fx.done[k]) return; fx.done[k] = 1; const b = el.querySelector('.sxfx'); if (!b) return; const d = document.createElement('div'); d.className = 'sxpop'; d.textContent = txt; const q = scr(at); d.style.left = q[0] + 'px'; d.style.top = q[1] + 'px'; b.appendChild(d); setTimeout(() => d.remove(), 1300) };
+      const s0 = lt.steps && lt.steps[0]; if (s0 && t > moveEnd - 100) {
+        if (lt.bumped && lt.bumped.length) { pop('b', lt.card === 'S' ? 'SORRY!' : 'BUMP!', xy(p, s0.p, s0.to, s0.i)); if (!fx.done.bs) { fx.done.bs = 1; try { L.sfx('pop') } catch (_) { }
+            if (!fx.first) { const sl = el.querySelector('.sxslam'); if (sl) { L.paint(sl, `<div class="sxslam-in">${lt.bumped.map(b => `<span style="--pc:${colOf(S, b.p)}">${L.av(b.p)}</span>`).join('')}<div><b>SORRY!</b><em>${lt.bumped.map(b => nm(S, b.p)).join(' and ')} back to Start</em></div></div>`); clearTimeout(el.__slT); el.__slT = setTimeout(() => { if (sl.isConnected) sl.innerHTML = '' }, 2400) } } } }
+        else if (lt.slide) { pop('s', 'SLIDE!', xy(p, s0.p, s0.to, s0.i)); if (!fx.done.ss) { fx.done.ss = 1; try { L.sfx('reveal') } catch (_) { } } }
+        else if (lt.steps.some(x => x.to === HOME)) { pop('h', 'HOME!', xy(p, s0.p, HOME, s0.i)); if (!fx.done.hs) { fx.done.hs = 1; try { L.sfx('right') } catch (_) { } } }
+      }
+    }
+  }
+  window.__sx3 = () => { const el = document.querySelector('.sxtv') && document.querySelector('.sxtv').parentNode; return el && el.__G };
+  L.game('tvsorry', {
+    title: 'Sorry!', hideHost: true, noBubble: true, noLeadBan: true,
+    tv(el, S) {
+      const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvsorry' || !el.isConnected) return; frame(el, S2); el.__raf = requestAnimationFrame(run) };
+      cancelAnimationFrame(el.__raf); run();
+    },
+    ph(el, S) {
+      const p = S.pub, me = L.seat;
+      if (p.over) return paint(el, `<div class="sxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'All your pawns are home!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
+      if (!p.P.includes(me)) return paint(el, `<div class="sxwait"><b>Watch the TV</b><span>Sorry! is on</span></div>`);
+      const col = colOf(S, me), mine = `<div class="sxmine" style="--pc:${col}">${p.pawns[me].map((v, i) => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}">${i + 1}</i>`).join('')}</div>`;
+      if (p.phase === 'setup') {
+        if (me !== p.P[0]) return paint(el, `<div class="sxwait">${L.fig(me, 'happy')}<b>Sorry!</b><span>${nm(S, p.P[0])} picks how many pawns and starts.</span></div>`);
+        return paint(el, `<h1 class="h">Sorry!</h1><p class="hs">Draw a card, move a pawn, bump everyone back to Start.</p>
+          <div class="sxlbl">Pawns each</div><div class="sxseg">${[[4, '4 (classic)'], [3, '3'], [2, '2 (quick)']].map(([v, t]) => `<button class="${p.np === v ? 'on' : ''}" data-a="sx-np" data-v="${v}">${t}</button>`).join('')}</div>
+          <p class="hs">About ${Math.round(({ 2: 5, 3: 9, 4: 13 })[p.np] * p.P.length * .6 + 3)} minutes with ${p.P.length} players.${p.P.length === 5 ? ' Five players play on a five-sided board.' : ''}</p><button class="btn pink" data-a="sx-go">Start</button>`);
+      }
+      const myTurn = p.turn === me;
+      if (myTurn && p.phase === 'draw') return paint(el, `<div class="sxp"><div class="hd"><b>${p.again ? 'Draw again!' : 'Your turn!'}</b></div><button class="sxdraw" data-a="sx-draw">${cardHTML(null)}<span>Tap to draw a card</span></button>${mine}</div>`);
+      if (myTurn && p.phase === 'pick') {
+        const sel = el.__sxSel != null && el.__sxSelK === p.dl && el.__sxSel < p.opts.length ? el.__sxSel : p.best;
+        const list = p.opts.map((o, i) => `<button class="sxopt ${i === sel ? 'on' : ''} ${i === p.best ? 'best' : ''}" style="--pc:${col}" data-a="sx-sel" data-i="${i}"><i>${o.skip ? '–' : lead(o) + 1}</i>${esc(optText(S, p, me, o))}</button>`).join('');
+        return paint(el, `<div class="sxp"><div class="hd">${cardHTML(p.card)}<div><b>Pick a move</b><br><span>${esc((CARD[p.card] || [])[1] || '')}</span></div></div><div class="sxopts">${list}</div><button class="btn pink sxgo" data-a="sx-go2" data-i="${sel}">Move!</button>${mine}</div>`);
+      }
+      const lt = p.last, txt = p.phase === 'draw' || p.phase === 'pick' ? `${nm(S, p.turn)}'s turn` : lt ? `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}` : '';
+      return paint(el, `<div class="sxwait"><b>${txt}</b><span>Watch the TV</span>${mine}<span>${p.pawns[me].filter(v => v === HOME).length} of ${p.np} home</span></div>`);
+    },
+    act(a, b) {
+      const d = b && b.dataset || {};
+      if (a === 'sx-np') L.g('np', { v: +d.v });
+      if (a === 'sx-go') L.g('go');
+      if (a === 'sx-draw') { L.g('draw'); L.buzz && L.buzz(20) }
+      if (a === 'sx-sel') { const el = document.getElementById('gm'), S = L.state; if (el) { el.__sxSel = +d.i; el.__sxSelK = S.pub.dl; el.__hk = null; GV.tvsorry.ph(el, S) } L.g('sel', { i: +d.i }) }
+      if (a === 'sx-go2') { L.g('go', { i: +d.i }); L.buzz && L.buzz([20, 30, 40]) }
+    },
+  });
+})();
+;(function(){try{if(document.getElementById('uni8-tvsorry'))return;var st=document.createElement('style');st.id='uni8-tvsorry';st.textContent='html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */

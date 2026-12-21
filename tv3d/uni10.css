@@ -1,0 +1,49 @@
+/* uni10-p1 (Jen Dec 19 14:36Z picks 1,3,4: winner screen, sound pill, how-to hands) */
+/* 3: the "Press OK for sound" pill sits right after the Lavi Games logo, clear of the player name chips */
+#soundon{left:calc(var(--u10-logo-r,25rem) + 1.2rem)!important;right:auto!important;top:1.7rem!important;bottom:auto!important}
+/* 4: how-to hand pictures */
+.u10g{overflow:visible}
+.u10g .u10ring{transform-box:fill-box;transform-origin:center;animation:u10ring 1.3s ease-out infinite}
+.u10g .u10tap{animation:u10tap 1.3s ease-in-out infinite}
+.u10g .u10swipe{animation:u10swipe 1.5s ease-in-out infinite}
+.u10g .u10drag,.u10g .u10drag2{animation:u10drag 2s ease-in-out infinite}
+.u10g .u10line{stroke-dasharray:220;animation:u10line 2.2s ease-in-out infinite}
+.u10g .u10key{animation:u10key 1.6s infinite}
+.u10g .u10caret{animation:u10car .8s steps(1) infinite}
+.u10g .u10bob{animation:u10bob 1.6s ease-in-out infinite}
+.u10g .u10lift{animation:u10lift 1.6s ease-in-out infinite}
+.u10g .u10tilt{animation:u10tilt 1.8s ease-in-out infinite}
+.u10g .u10tiltL{animation:u10tilt 2.2s ease-in-out infinite}
+.u10g .u10stick{animation:u10stick 2s ease-in-out infinite}
+.u10g .u10swing{animation:u10swing 1.8s cubic-bezier(.45,0,.3,1) infinite}
+@keyframes u10swing{0%,100%{transform:rotate(-24deg)}55%{transform:rotate(20deg)}70%{transform:rotate(20deg)}}
+@keyframes u10ring{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes u10tap{0%,100%{transform:translate(0,0)}40%{transform:translate(-4px,-6px)}55%{transform:translate(-3px,-3px)}}
+@keyframes u10swipe{0%{transform:translate(0,4px)}70%{transform:translate(-8px,-46px)}100%{transform:translate(-8px,-46px);opacity:0}}
+@keyframes u10drag{0%,15%{transform:translate(0,0)}70%,100%{transform:translate(0,-46px)}}
+@keyframes u10line{0%{stroke-dashoffset:220}60%,100%{stroke-dashoffset:0}}
+@keyframes u10key{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes u10car{50%{opacity:0}}
+@keyframes u10bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes u10lift{0%,100%{transform:translateY(10px)}50%{transform:translateY(-8px)}}
+@keyframes u10tilt{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes u10stick{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,0)}75%{transform:translate(-4px,0)}}
+@media (prefers-reduced-motion:reduce){.u10g *{animation:none!important}}
+/* uni10-p1 #1 winner screen: pink 1st block, light + stars behind the winner, a win hop, pink crown */
+html.tv .over.pod .step.s1 .blk{background:linear-gradient(#F66AA8,#DE4288)!important;color:#fff!important}
+html.tv .over.pod .step.s1 .blk>b,html.tv .over.pod .step.s1 .blk>span{color:#fff!important}
+html.tv .over.pod .blk i .ppi path{fill:#FFB3D3}
+html.tv .over.pod .blk .pst{color:#F2559A!important;text-shadow:none!important}
+html.tv .over.pod .step.s1{z-index:1}
+.u10glow{position:absolute;left:50%;top:-9rem;width:34rem;height:34rem;margin-left:-17rem;pointer-events:none;z-index:-1}
+.u10glow .u10rays{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(246,106,168,.30) 0deg 9deg,rgba(246,106,168,0) 9deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent 100%);mask:radial-gradient(closest-side,#000 30%,transparent 100%);animation:u10spin 18s linear infinite,u10in .6s var(--u3-ease,ease-out) both}
+.u10glow .u10disc{position:absolute;inset:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,214,232,.6) 60%,rgba(255,214,232,0));animation:u10in .6s ease-out both}
+.u10glow svg{position:absolute;width:2.6rem;height:2.6rem;animation:u10star 2.4s ease-in-out infinite both}
+.u10glow svg path{fill:#F2559A;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.u10glow svg.w path{fill:#fff;stroke:#F2559A}
+@keyframes u10spin{to{transform:rotate(360deg)}}
+@keyframes u10in{from{opacity:0;transform:scale(.4)}}
+@keyframes u10star{0%{opacity:0;transform:translateY(1.5rem) scale(.3) rotate(-30deg)}25%{opacity:1;transform:translateY(0) scale(1.1) rotate(0)}70%{opacity:1;transform:translateY(-1.6rem) scale(1) rotate(12deg)}100%{opacity:0;transform:translateY(-3rem) scale(.6) rotate(24deg)}}
+html.tv .over.pod .step.s1 .fig,html.tv .over.pod .step.s1 .pf{animation:u10hop 1.5s cubic-bezier(.3,0,.4,1) .8s infinite}
+@keyframes u10hop{0%,55%,100%{transform:translateY(0)}20%{transform:translateY(-1.6rem)}38%{transform:translateY(0)}45%{transform:translateY(-.4rem)}}
+@media (prefers-reduced-motion:reduce){.u10glow *,html.tv .over.pod .step.s1 .pf,html.tv .over.pod .step.s1 .fig{animation:none!important}}

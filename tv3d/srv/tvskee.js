@@ -1,0 +1,89 @@
+/* tv3d-p1 TV rules (server/games/tvskee.js) running in the page */
+(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
+// skee-p1 Skee-Ball on the TV, arcade style. The phone is the ball: pick your spot with the arrows, then hold the button and
+// swing underhand like rolling a ball up the lane (or swipe up). Real arcade rules: 9 balls (3 turns of 3), rings score
+// 10 / 20 / 30 / 40 / 50 from the outside in, and the two small cups in the top corners score 100.
+// The server decides where each ball lands (spot + swing + a little bounce), so every screen agrees.
+'use strict';
+/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
+// target face, metres: x right, y up the slope, (0,0) = middle of the 50 ring
+const HOLE = { r50: .055, r40: .12, r30: .185, r20: .25, cup: { x: .26, y: .31, r: .05 }, w: .34, lo: -.3, hi: .4 };
+function scoreAt(x, y) {
+  for (const sx of [-1, 1]) if (Math.hypot(x - sx * HOLE.cup.x, y - HOLE.cup.y) <= HOLE.cup.r) return { v: 100, hole: sx < 0 ? 'c100l' : 'c100r' };
+  const r = Math.hypot(x, y);
+  if (r <= HOLE.r50) return { v: 50, hole: 'h50' }; if (r <= HOLE.r40) return { v: 40, hole: 'h40' }; if (r <= HOLE.r30) return { v: 30, hole: 'h30' };
+  if (r <= HOLE.r20) return { v: 20, hole: 'h20' }; return { v: 10, hole: 'h10' };
+}
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) };
+/* where the ball lands: power .55 is the middle (50 ring); weaker lands lower, harder higher; under .2 it never gets over the
+   hump and rolls back (0); over the top it bounces off the back net and drops into a low ring. Spot + line move it sideways. */
+function land(t, rng) {
+  const p = num(t.speed, 0, 1, .5), sd = (t.auto ? .09 : t.how === 'swipe' ? .06 : .055) * (t.lv || 1); /* pp-p1 lv */
+  if (p < .2) return { back: true, x: 0, y: HOLE.lo - .2 };
+  let x = num(t.lane, -2, 2, 0) * .085 + num(t.line, -1, 1, 0) * .26 + gauss(rng) * sd, y = (p - .55) * 1.05 + gauss(rng) * sd * .9, net = false;
+  if (y > HOLE.hi) { net = true; y = .12 + rng() * .14; x = x * .6 } // off the back net, drops into the rings
+  x = Math.max(-HOLE.w, Math.min(HOLE.w, x)); y = Math.max(HOLE.lo + .02, y);
+  return { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, net };
+}
+const BALLS = 3;
+function turn(st, ctx) {
+  st.ball = 0; st.balls = []; st.phase = 'turn'; st.dl = Date.now() + 2000;
+  ctx.cancel(st.tm); st.tm = ctx.after(2000, () => aim(st, ctx));
+}
+function aim(st, ctx) {
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 5000; st.dl = Date.now() + ms;
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); roll(st, ctx, { speed: .55 + (r() - .5) * .3 * k, line: (r() - .5) * .3 * k }, true) /* pp-p1 lv */ } });
+}
+function roll(st, ctx, t, auto) {
+  const s = st.P[st.cur], r = ctx.rng || Math.random;
+  const th = { speed: num(t.speed, 0, 1, .5), line: num(t.line, -1, 1, 0), rel: num(t.rel, -200, 200, 0), how: auto ? 'auto' : t.how === 'swipe' ? 'swipe' : 'swing', auto: !!auto, lane: st.lane[s] || 0 }; th.lv = ppLv(ctx, s, auto); if (!auto && th.lv < 1) { th.line *= th.lv; th.speed = .55 + (th.speed - .55) * th.lv } /* pp-p1 lv */
+  const pt = land(th, r), sc = pt.back ? { v: 0, hole: 'back' } : scoreAt(pt.x, pt.y); st.k++;
+  const b = { k: st.k, x: pt.x, y: pt.y, back: !!pt.back, net: !!pt.net, v: sc.v, hole: sc.hole, th };
+  st.balls.push(b); st.last = b; st.scores[s] += b.v; (st.rolls[s] = st.rolls[s] || []).push(b.v);
+  if (b.v === 100) st.hundreds[s] = (st.hundreds[s] || 0) + 1; if (b.v === 50) st.fifties[s] = (st.fifties[s] || 0) + 1;
+  st.bestTurn[s] = Math.max(st.bestTurn[s] || 0, st.balls.reduce((a, x) => a + x.v, 0));
+  try { require('fs').appendFileSync(require('path').join(__dirname, '..', '..', 'data', 'throws.log'), JSON.stringify({ at: new Date().toISOString(), g: 'skee', seat: s, th, pt, v: b.v }) + '\n') } catch (_) { }
+  st.phase = 'roll'; st.dl = 0; ctx.cancel(st.tm);
+  st.tm = ctx.after(b.back ? 3000 : 3300, () => {
+    st.ball++; if (st.ball >= BALLS) { st.phase = 'tally'; st.dl = Date.now() + 2400; return st.tm = ctx.after(2400, () => next(st, ctx)) }
+    aim(st, ctx);
+  });
+}
+function next(st, ctx) {
+  st.cur++; if (st.cur >= st.P.length) { st.cur = 0; st.frame++ }
+  if (st.frame >= st.frames) return end(st, ctx);
+  turn(st, ctx);
+}
+function end(st, ctx) {
+  st.phase = 'end'; st.dl = 0; const P = st.P, top = Math.max(...P.map(s => st.scores[s])), best = P.filter(s => st.scores[s] === top);
+  const w = best.length === 1 ? best[0] : 'tie';
+  const sum = P.length === 1 ? `${ctx.names[P[0]]} scored ${st.scores[P[0]]}` : w === 'tie' ? `Tied at ${top}` : `${ctx.names[w]} wins with ${top}`;
+  const hl = []; const most = (o, t) => { const k = P.filter(s => o[s]).sort((a, b) => o[b] - o[a])[0]; if (k) hl.push({ s: k, t, v: String(o[k]) }) };
+  most(st.hundreds, '100 cups'); most(st.fifties, 'Bullseye 50s'); most(st.bestTurn, 'Best 3 balls');
+  ctx.finish(w, sum, hl);
+}
+module.exports = {
+  key: 'tvskee', title: 'Skee-Ball', icon: '🎳', cat: 'Sports', min: 1, max: 8, hideHost: true,
+  blurb: 'Arcade Skee-Ball on the TV. Swing your phone underhand to roll the ball up the lane. The corner cups are worth 100.',
+  create(ctx, o) {
+    const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
+    return { P, phase: 'setup', frames: 3, frame: 0, cur: 0, ball: 0, balls: [], k: 0, scores: z(0), rolls: {}, lane: z(0), hundreds: {}, fifties: {}, bestTurn: {}, last: null, dl: 0, opts: o };
+  },
+  input(st, s, m, ctx) {
+    if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
+    if (!st.P.includes(s)) return;
+    if (st.phase === 'setup') { if (s === st.P[0] && m.a === 'go') turn(st, ctx); return }
+    if (m.a === 'dbg') { try { const f = require('path').join(__dirname, '..', '..', 'data', 'swings.log'), fs = require('fs'); if (!fs.existsSync(f) || fs.statSync(f).size < 2e6) fs.appendFileSync(f, JSON.stringify({ at: new Date().toISOString(), g: 'skee', seat: s, r: m.r, ua: String(m.ua || '').slice(0, 80), s: Array.isArray(m.s) ? m.s.slice(0, 120) : [] }) + '\n') } catch (_) { } return }
+    if (s !== st.P[st.cur]) return;
+    if (st.phase === 'turn' && m.a === 'skip') return aim(st, ctx);
+    if (st.phase !== 'aim') return;
+    if (m.a === 'lane') { st.lane[s] = Math.round(num(m.v, -2, 2, 0)); return }
+    if (m.a === 'hold') { ctx.toTV(Object.assign({ t: 'skin', a: 'hold', on: !!m.on }, m.arm != null ? { arm: num(m.arm, -240, 240, 0) } : {})); return }
+    if (m.a === 'roll') roll(st, ctx, m);
+  },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, frames: st.frames, frame: st.frame, cur: st.cur, ball: st.ball, balls: st.balls, k: st.k, scores: st.scores, rolls: st.rolls, lane: st.lane, last: st.last, dl: st.dl } },
+  _t: { scoreAt, land, HOLE },
+};
+
+(window.TV3D_MODS=window.TV3D_MODS||{})["tvskee"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvskee"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvskee"})||module.exports})();

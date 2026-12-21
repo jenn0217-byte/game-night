@@ -1,0 +1,28 @@
+/* uni15-p1 TV (round 15, Dec 20) */
+/* 1 winner: whole podium + caption + "next" line fit on screen */
+html.tv .over.pod.pod1 .step.s1 .pf{width:22rem!important;height:27.5rem!important}
+html.tv .over.pod.pod1 .step.s1 .blk{padding-top:.7rem!important;padding-bottom:1.1rem!important}
+html.tv .over.pod.pod1 .step.s1 .blk>span{font-size:4.6rem!important;line-height:1!important}
+html.tv .over.pod.pod1 .step:not(.s1) .blk{padding-bottom:.8rem!important}
+html.tv .over.pod.pod1 .podgame{margin-bottom:0!important}
+html.tv .over.pod.pod1 .podsum{margin-top:.3rem!important;font-size:2.1rem!important}
+html.tv .over.pod.pod1 .nextup{margin-top:.2rem!important}
+/* 2 how to play: cards use the full width, Lavi moves up beside the title, bigger captions */
+html.tv .intro2 .itx.u12on{padding-right:6rem!important}
+html.tv .intro2 .u3lv{width:17rem!important;right:5rem!important;bottom:auto!important;top:.5rem!important}
+html.tv .intro2 .u12c p{font-size:3.1rem!important;line-height:1.15}
+html.tv .intro2 .u12c p.lg{font-size:2.6rem!important}
+.u15ph{position:relative;width:100%;height:100%}
+.u15ph>svg{width:100%;height:100%}
+.u15ph .u15scr{position:absolute;left:37.4%;top:13%;width:24.8%;height:43%;display:flex;align-items:center;justify-content:center;border-radius:.9rem;overflow:hidden}
+html.tv .intro2 .u15ph .u15scr .u12ico{width:100%!important;height:auto!important;background:none!important;box-shadow:none!important;padding:0!important}
+html.tv .intro2 .u15ph .u15scr img,html.tv .intro2 .u15ph .u15scr .gico,html.tv .intro2 .u15ph .u15scr svg{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:1.2rem}
+/* 3 menu: the chosen tile lifts up and grows with a soft shadow (never clipped); next row title not faded */
+html.tv[data-scr=menu] .menu2 .mrow{padding-top:3.6rem!important;margin-top:-3.6rem!important;padding-bottom:4rem!important;margin-bottom:-4rem!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2{transition:transform .25s cubic-bezier(.34,1.36,.64,1),box-shadow .25s ease!important}
+html.tv[data-scr=menu] .menu2 .mrow .mt2.on{transform:translateY(-1rem) scale(1.1)!important;box-shadow:0 0 0 .45rem #fff,0 0 0 .95rem #F2559A,0 2rem 3.2rem rgba(194,51,122,.32)!important;z-index:3}
+html.tv[data-scr=menu] .menu2 .mstrip{-webkit-mask:linear-gradient(#000 calc(100% - 6.5rem),transparent calc(100% - 3rem))!important;mask:linear-gradient(#000 calc(100% - 6.5rem),transparent calc(100% - 3rem))!important}
+
+/* jf-hero: idle menu Lavi stands on her own (no empty pink square), inside her box */
+html.tv[data-scr=menu] .menu2 .hero.idle .hart{background:none!important}
+html.tv[data-scr=menu] .menu2 .hero.idle .hlv{width:11rem!important}

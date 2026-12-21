@@ -1,0 +1,44 @@
+/* tv3d-p1 the TV game on one phone */
+html.tv3d,html.tv3d body{margin:0;height:100%;overflow:hidden;background:#FCE7F0;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#tvwrap{position:fixed;left:0;right:0;top:0;bottom:var(--tvpad,0);overflow:hidden}
+#tvstage{position:absolute;left:0;top:0;transform-origin:0 0}
+#app{display:contents}
+#gm{position:fixed;left:0;right:0;bottom:0;height:var(--tvpad,30vh);z-index:20;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column}
+#gm>*{flex:1;min-height:0;zoom:var(--pz,1)}
+html.tvwide #tvwrap{background:#2A2D3A}
+#gm .skmo,#gm .bwmo,#gm .chmo,#gm .swon,#gm [data-a=swing-on],#gm [data-a=motion],#gm .motrow{display:none!important}
+html.land #gm{height:auto;top:0;left:auto;width:min(38vw,320px);background:none}
+body[data-ph=setup] #gm{top:0;height:auto;overflow:auto;background:#FCE7F0}
+body[data-ph=over] #gm{top:0;height:auto;overflow:auto;background:rgba(42,45,58,.45);backdrop-filter:blur(2px)}
+body[data-ph=over] #gm{display:grid;place-items:center}
+.tvover{width:min(92vw,480px);background:#fff;border-radius:24px;padding:18px 16px 16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px;color:#2A2D3A;font-family:"Fredoka",system-ui,sans-serif}
+.tvover h1{font:600 34px "Fredoka",sans-serif;margin:0;color:#C2337A}
+.tvover p{margin:2px 0 6px;font-weight:500}
+.tvrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tvchip{flex:1;min-width:0;font:600 15px "Fredoka",system-ui,sans-serif;color:#2A2D3A;background:#FCE7F0;border:0;border-radius:14px;padding:10px 6px;cursor:pointer}
+.btn.big{font-size:22px;padding:12px 30px}
+body[data-ph=setup] #gm{font-size:17px;color:#2A2D3A}
+body[data-ph=setup] #gm p,body[data-ph=setup] #gm .sub,body[data-ph=setup] #gm small{font-size:17px!important;opacity:1!important;color:#2A2D3A!important;line-height:1.35}
+body[data-ph=setup] #gm h1,body[data-ph=setup] #gm h2{font-size:30px!important}
+body[data-ph=setup] #gm>*{flex:0 0 auto;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(22px,env(safe-area-inset-bottom))}
+body[data-ph=setup] #gm button,body[data-ph=setup] #gm .opt{max-height:84px}
+html.big #tvwrap{bottom:0;z-index:40;background:#2A2D3A}
+html.big #gm{visibility:hidden}
+#bighint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#2A2D3A;color:#fff;font:600 14px Fredoka,system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+html.land #tvwrap{right:min(38vw,320px);bottom:0;background:#2A2D3A}
+/* ovl-p1: sideways games (Retro Soccer): the TV picture fills the phone, the controller's stick and buttons sit on top of it */
+html.ovl.land #tvwrap{right:0;bottom:0;background:#2A2D3A}
+html.ovl.land body:not([data-ph=setup]):not([data-ph=over]) #gm{inset:0;width:auto;height:auto;background:transparent!important;pointer-events:none}
+html.ovl.land body:not([data-ph=setup]):not([data-ph=over]) #gm>*{zoom:1}
+html.ovl.land #gm .nes{background:transparent!important;box-shadow:none!important;border:0!important}
+html.ovl.land #gm .nesbar,html.ovl.land #gm .tabs,html.ovl.land #gm .tri,html.ovl.land #gm .nesM,html.ovl.land #gm .grill,html.ovl.land #gm .sndisc~*:not(button):not([data-a]){display:none!important}
+html.ovl.land #gm .iib,html.ovl.land #gm .sn,html.ovl.land #gm .snL,html.ovl.land #gm .snR{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.ovl.land #gm .snL,html.ovl.land #gm .snR,html.ovl.land #gm button,html.ovl.land #gm [data-a]{pointer-events:auto}
+html.ovl.land #gm .snL,html.ovl.land #gm .snR{opacity:.82}
+html.turnme #tvwrap,html.turnme #gm{visibility:hidden}
+html.turnme body::after{content:"Turn your phone sideways to play";position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:30px;background:#FCE7F0;color:#2A2D3A;font:600 26px Fredoka,system-ui,sans-serif}
+html.ovl.land #gm .snR{position:fixed!important;right:max(14px,env(safe-area-inset-right));bottom:10px;left:auto!important;top:auto!important;margin:0!important}
+html.ovl.land #gm .snL{position:fixed!important;left:max(14px,env(safe-area-inset-left));bottom:10px;top:auto!important;margin:0!important}
+html.ovl.land #gm .iib::before,html.ovl.land #gm .iib::after,html.ovl.land #gm .sn::before,html.ovl.land #gm .sn::after,html.ovl.land #gm .nes::before,html.ovl.land #gm .nes::after{display:none!important}
+html.ovl.land #gm .snL{transform:scale(.6)!important;transform-origin:0 100%}
+html.ovl.land #gm .snR{transform:scale(.6)!important;transform-origin:100% 100%}
