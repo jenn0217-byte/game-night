@@ -186,6 +186,7 @@
     if (!W || !W.nrBow || !W.nrBow.visible || !W.nrBowG || !W.nrBowG.visible) { if (W && W.nrBow) W.nrBow.visible = false; return } const hp = GN3DG.hand(W, W.nrBowS, 'L'); if (!hp) return;
     W.nrBow.position.copy(hp); W.nrBow.quaternion.copy(W.nrBowG.quaternion).multiply(W.nrBowQ) }
   function sync(S) {
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvarch' && W && W.fly && !W.fly.hit); /* spx-p2 */
     const p = S.pub, cur = p.P[p.cur], ph = window.__nrArchForce || p.phase; /*nrfig-p1 test hook*/
     W.D = p.dist || 20; W.wind = p.wind || 0; W.gripM.color.set(colOf(S, cur)); W.nock.userData.fm.color.set(colOf(S, cur));
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearArrows(); W.seenK = p.k - p.arrows.length }
@@ -250,6 +251,7 @@
       const last = p.arrows.length ? p.arrows[p.arrows.length - 1] : null;
       const rank = [...p.P].sort((a, b) => p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 arrows at ${p.dist} m</span><button class="btn pink" data-a="ar-skip">Ready</button>${K.motionRow('aim', 'Slide your finger on the button to aim.')}</div>`);
+      if (p.phase === 'fly' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvarch' && el.isConnected) this.ph(el, L.state) }, 980 + (p.dist || 20) * 18) } if (p.phase === 'fly' && last && Date.now() - el.__lt9 < (980 + (p.dist || 20) * 18) - 15) return paint(el, `<div class="waitbox"><b>Arrow away…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
       if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__ark !== last.k) { el.__ark = last.k; if (last.v >= 10) L.buzz && L.buzz([40, 50, 40, 50, 120]) } const mood = !last ? 'happy' : last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy'; return paint(el, `<div class="waitbox"><div class="arres">${L.fig(me, mood)}</div><b>${esc(last ? (last.X ? 'X! Dead centre' : last.v === 0 ? 'Missed the target' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it shot for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is shooting</b><span>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</span><div class="arlist">${rank}</div></div>`);
     },

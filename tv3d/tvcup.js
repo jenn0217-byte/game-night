@@ -401,15 +401,15 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const key = 'cp:' + p.gid;
     if (el.__ck !== key || !el.querySelector('.pgtv')) { el.__ck = key; L.paint(el, `<div class="pgtv"><div class="pgstage"></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`) }
     const set = (sel, h) => { const n = el.querySelector(sel); if (n && n.__h !== h) { n.__h = h; n.innerHTML = h } };
-    const Lb = p.last, sh = p.shooter;
+    const Lb = p.last, sh = p.shooter, w9 = () => { const q = L.state && L.state.pub, v = V9(), l = q && q.last; return !!(L.state && L.state.key === 'tvcup' && q && q.phase === 'fly' && l && l.made >= 0 && v && (v.seen !== l.k || (v.anim && v.anim.sink < 0))) }, V9 = () => el.__v9; window.GNWAIT = w9; /* spx-p2 the news waits until the ball drops in */
     const cap = p.phase === 'done' ? `<b>Game over</b>` : `<b>${nm(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball' /* nrbugs-p1 */}</span>${balls(p.balls, 1)}`;
-    set('.pgcap', cap); set('.pgsw', side(S, p));
+    set('.pgcap', cap); const wait = w9(); set('.pgsw', side(S, wait ? Object.assign({}, p, { cups: Object.assign({}, p.cups, { [other(Lb.team)]: Lb.from }), by: Object.assign({}, p.by, { [sh]: Math.max(0, (p.by[sh] || 0) - 1) }) }) : p)); if (wait) { clearTimeout(el.__t9); el.__t9 = setTimeout(() => { if (L.state && L.state.key === 'tvcup' && el.isConnected) tv(el, L.state) }, 60) }
     let pop = '';
     if (p.rerack && p.phase === 'aim') pop = `<div class="pgpop" data-k="r${p.rerack.k}">RE-RACK!</div>`;
-    if (Lb && p.phase === 'fly' && Lb.made >= 0) pop = `<div class="pgpop" data-k="${Lb.k}" style="animation-delay:.6s">${Lb.from.filter(Boolean).length === 1 ? 'LAST CUP!' : 'SUNK!'}</div>`;
+    if (Lb && p.phase === 'fly' && Lb.made >= 0 && !wait) pop = `<div class="pgpop" data-k="${Lb.k}" >${Lb.from.filter(Boolean).length === 1 ? 'LAST CUP!' : 'SUNK!'}</div>`;
     if (p.phase === 'aim' && p.bb && Lb) pop = `<div class="pgpop" data-k="bb${Lb.k}">BALLS BACK!</div>`;
     set('.pgpopw', pop);
-    const V = mk(el.querySelector('.pgstage'), false); V.p = p; V.S = S; V.dirty = 1;
+    const V = mk(el.querySelector('.pgstage'), false); V.p = p; V.S = S; V.dirty = 1; el.__v9 = V;
   }
   function ph(el, S) {
     const p = S.pub, me = L.seat; if (!p || !p.T) return;

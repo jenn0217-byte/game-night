@@ -314,7 +314,7 @@
         const pt = [path[i][0] + (path[i + 1][0] - path[i][0]) * kk, path[i][1] + (path[i + 1][1] - path[i][1]) * kk];
         const bounce = Math.max(0, Math.sin(t3 * 22)) * .03 * Math.max(0, 1 - t3 * 3);
         const sink = clamp((t3 - dur) / .25, 0, 1); pos = tgt(T, pt[0], pt[1], BALLR + bounce - sink * BALLR * 2.2);
-        if (sink > 0 && !f.sunk) { f.sunk = true; holeFlash(f.b, now); clack(.25); try { L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop') } catch (_) { } }
+        if (sink > 0 && !f.sunk) { f.sunk = true; { const q = L.state && L.state.pub, c = q && q.P && q.P[q.cur]; if (c && q.scores) drawSB(q.scores[c] || 0, Math.min(3, q.ball + 1), colOf(L.state, c)) } holeFlash(f.b, now); clack(.25); try { L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop') } catch (_) { } }
         if (sink >= 1) { W.ball.visible = false; if (now - f.t0 > (f.t1 + f.t2 + dur + .9) * 1000) W.roll = null }
       }
       if (pos) { const d = pos.distanceTo(W.ball.position); W.ball.position.copy(pos); W.ball.rotation.x -= d / BALLR }
@@ -356,13 +356,13 @@
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   function sync(S) {
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
-    if (W.seenK === 0 && p.k) W.seenK = p.k; // a TV that joins late does not replay old balls
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvskee' && W && W.roll && !(W.roll.sunk || W.roll.done)); /* spx-p2 */ if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k; // a TV that joins late does not replay old balls
     if (ph === 'roll' && p.last && p.last.k > W.seenK) { W.seenK = p.last.k; startRoll(S, p.last) }
     W.mode = ph; W.lane = (p.lane || {})[cur] || 0;
     if (ph !== 'aim') { W.hold = false }
     if (ph === 'aim' && !W.roll) W.ball.material.color.set(colOf(S, cur));
     if (ph === 'turn' || ph === 'setup' || ph === 'end') { if (!W.roll) W.ball.visible = false }
-    drawSB(p.scores[cur] || 0, Math.min(3, p.ball + 1), colOf(S, cur));
+    drawSB((p.scores[cur] || 0) - (GNWAIT() && p.last ? p.last.v : 0), Math.min(3, p.ball + 1), colOf(S, cur));
     if (ph === 'setup') camTo([.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, .78], [0, 1.36, -.45]);
     else if (ph === 'roll') camTo([0, 1.72, 1.65], [0, 1.22, -.45]);
@@ -420,6 +420,7 @@
       const last = p.balls.length ? p.balls[p.balls.length - 1] : null;
       const rank = [...p.P].sort((a, b) => p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 balls</span><button class="btn pink" data-a="sb-skip">Ready</button>${K.motionRow('roll')}</div>`);
+      if (p.phase === 'roll' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvskee' && el.isConnected) this.ph(el, L.state) }, last.back ? 2250 : 2350) } if (p.phase === 'roll' && last && Date.now() - el.__lt9 < (last.back ? 2250 : 2350) - 15) return paint(el, `<div class="waitbox"><b>Rolling…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
       if (mine && (p.phase === 'roll' || p.phase === 'tally')) { if (last && el.__sbk !== last.k) { el.__sbk = last.k; if (last.v >= 50) L.buzz && L.buzz([40, 50, 40, 50, 120]) } const mood = !last ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy'; return paint(el, `<div class="waitbox"><div class="sbres">${L.fig(me, mood)}</div><b>${esc(last ? (last.back ? 'Rolled back' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it rolled for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span><div class="sblist">${rank}</div></div>`);
     },

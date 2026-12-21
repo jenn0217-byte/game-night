@@ -416,7 +416,7 @@
     W.blob.position.set(W.ball.position.x, .003, W.ball.position.z); W.blob.visible = W.ball.position.y < .4 && W.ball.position.y > .05;
     if (W.mode === 'aim') { const yaw = yawOf(W.ang), x = xAt(W.x); W.guide.visible = true; W.guide.position.set(x + Math.sin(yaw) * 3.6, .004, -.6 - Math.cos(yaw) * 3); W.guide.rotation.z = yaw; W.guide.material.opacity = W.hold ? .6 : .32 } else W.guide.visible = false;
     camUpdate(dt);
-    if (W.mode === 'roll' && W.roll && window.GN3DG) { const g = GN3DG.rec(W, W.roll.cur); if (g) g.wrap.visible = W.cam.position.distanceTo(g.wrap.position) > 3.2 } /* gn3dg-p2 the chase camera never flies through the bowler */
+    if (W.mode === 'roll' && W.roll && window.GN3DG) { const g = GN3DG.rec(W, W.roll.cur); if (g) g.wrap.visible = !W.roll.rel || performance.now() - W.roll.relT < 760 || W.cam.position.distanceTo(g.wrap.position) > 3.2 } /* spx-p2 */ /* gn3dg-p2 the chase camera never flies through the bowler */
     W.R.render(W.scene, W.cam);
     W.raf = requestAnimationFrame(loop);
   }

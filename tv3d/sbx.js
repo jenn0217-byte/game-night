@@ -19,7 +19,8 @@
       if (r.dataset.n !== name) { r.dataset.n = name; r.style.backgroundImage = `url(art/rooms/${name}.svg?v=1)` } },
     html(o, fit) { return SBX.on() ? `<div class="sbxw${fit ? ' fit' : ''}">${html(o)}</div>` : '' },
     /* turn games: S.pub.P players, p.cur index, score(s), sub(s) */
-    turn(S, o) { const p = S.pub, cur = o.cur !== undefined ? o.cur : p.P[p.cur], col = s => (o.col ? o.col(S, s) : S.chars && S.chars.cols && S.chars.cols[s]) || '#F2559A';
+    turn(S, o) { /* spx-p2 */ let w9 = false; try { w9 = !!(window.GNWAIT && window.GNWAIT()) } catch (_) { } const k9 = S.key + ':' + S.pub.gid; if (w9 && SBX.__h && SBX.__k === k9) return SBX.__h; const h9 = SBX.turn0(S, o); if (!w9) { SBX.__h = h9; SBX.__k = k9 } return h9 },
+    turn0(S, o) { const p = S.pub, cur = o.cur !== undefined ? o.cur : p.P[p.cur], col = s => (o.col ? o.col(S, s) : S.chars && S.chars.cols && S.chars.cols[s]) || '#F2559A';
       return SBX.html({ title: o.title, goal: o.goal, players: p.P.map(s => ({ av: L.av(s), name: (S.names || {})[s] || s, col: col(s), score: o.score(s), sub: o.sub ? o.sub(s, s === cur) : '', on: s === cur, tag: o.tag })) }, 1) },
     clear(host) { if (!host) return; host.querySelectorAll(':scope>.sbxw,:scope>.sbxroom').forEach(e => e.remove()) }
   };
