@@ -1,0 +1,44 @@
+/* sbx-p1: one Lavi score panel for every game + themed rooms */
+.sbxroom{position:absolute;inset:0;background:center/cover no-repeat;z-index:0;pointer-events:none}
+.sbxw{position:absolute;left:0;right:0;top:22px;z-index:20;pointer-events:none;display:flex;justify-content:center;font-family:Fredoka,"SW Display",ui-rounded,system-ui,sans-serif;color:#2A2D3A}
+.sbxw.fit{left:50%;right:auto;width:1920px;margin-left:-960px;transform:scale(var(--fit,1));transform-origin:50% 0}
+.sbx{display:flex;align-items:stretch;gap:14px}
+.sbx.many{flex-direction:column;align-items:center;gap:10px}.sbx.many .sbxr{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.sbx.many .sbxc{min-width:250px}
+.sbxc{position:relative;display:flex;align-items:center;gap:16px;background:#fff;border-radius:30px;padding:12px 14px 12px 12px;min-width:330px;box-shadow:0 8px 24px rgba(60,20,50,.22)}
+.sbxc.r{flex-direction:row-reverse;padding:12px 12px 12px 14px}.sbxc.r .sbxs{margin-left:0;margin-right:auto}.sbxc.r .sbxt{text-align:right}
+.sbxa{width:84px;height:84px;flex:none;border-radius:50%;border:6px solid var(--c);background:#fff;overflow:hidden;display:grid;box-sizing:border-box}
+:root .sbxa>*{width:100%!important;height:100%!important;border:0!important;border-radius:50%!important;box-sizing:border-box;margin:0!important}
+.sbxt b{display:block;font-weight:600;font-size:34px;line-height:1;white-space:nowrap}.sbxt small{display:block;font-size:20px;color:#7A6F80;margin-top:6px;white-space:nowrap}
+.sbxs{margin-left:auto;min-width:76px;height:76px;padding:0 12px;border-radius:22px;background:var(--c);color:#fff;font-weight:700;font-size:48px;display:grid;place-items:center;box-sizing:border-box}
+.sbxc.on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)}
+.sbxc.out{opacity:.55}
+.sbxg{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);background:#F2559A;color:#fff;font-style:normal;font-weight:600;font-size:19px;padding:5px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 10px rgba(242,85,154,.4)}
+.sbxm{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F2559A;color:#fff;border-radius:30px;padding:10px 30px;box-shadow:0 8px 24px rgba(242,85,154,.35)}
+.sbxm b{font-weight:600;font-size:30px;white-space:nowrap}.sbxm small{font-size:20px;color:#FFE3EF;margin-top:4px;white-space:nowrap}
+/* Air Hockey: the table moves down under the panel, the room shows round it */
+html:root .hytv.play.sbxon{background:transparent!important;transform:translate(-50%,-50%) scale(var(--fit,1)) translateY(46px) scale(.86)}
+.hytv.play.sbxon .hyplate,.hytv.play.sbxon .hyban{display:none!important}
+.hytv.play.sbxon canvas.hytbl{filter:drop-shadow(0 18px 24px rgba(120,40,80,.35))}
+/* 8 Ball: lounge behind the table, the old corner chips give way to the panel */
+html:root .pltv.sbxon{background:transparent!important}
+.pltv.sbxon .plp{display:none!important}
+.pltv.sbxon .plmsg{background:rgba(255,255,255,.95);color:#2A2D3A;font-family:Fredoka,"SW Display",ui-rounded,sans-serif;font-weight:600;font-size:40px;padding:14px 40px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.pltv.sbxon .plmsg small{color:#7A6F80;font-weight:400;font-size:30px}
+/* sbx-p2 swing sports: Archery wind moves to the top right, out of the panel's way */
+.arhud .sbxw~.arwind{left:auto;right:40px;top:40px;transform:none}
+/* sbx-p3: Derby pitch dots under the panel, Bowling pin box + mini card move below it */
+.hdballs.sbxballs{position:absolute;left:50%;top:248px;transform:translateX(-50%) scale(1.7);transform-origin:50% 0;background:rgba(255,255,255,.92);border-radius:999px;padding:8px 18px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.bwhud .sbxw~.bwpinbox{top:260px}.bwhud .sbxw~.bwmini{top:auto;bottom:28px}
+html:root .sbxw~:is(.chprompt,.bwprompt){top:250px!important;bottom:auto!important}
+/* sbx-p5: the older shared scoreboard (lsb: QB Toss, Kart, Sorry, Chimney, Ornament, Snowman...) takes the same look */
+html:root body .lsb-title{transform:none!important;background:#F2559A!important;border:0!important;border-radius:30px!important;padding:10px 30px!important;box-shadow:0 8px 24px rgba(242,85,154,.35)!important;align-items:center}
+html:root body .lsb-title>*{transform:none!important}
+html:root body .lsb-title b{color:#fff!important;font-family:Fredoka,"LSB Body",ui-rounded,sans-serif!important;font-weight:600!important;font-size:30px!important;text-shadow:none!important}
+html:root body .lsb-title span{color:#FFE3EF!important;text-transform:none!important;letter-spacing:0!important;font-weight:400!important}
+html:root body .lsb-chip{background:#fff!important;border:0!important;border-radius:26px!important;padding:8px 10px 8px 8px!important;gap:12px!important;color:#2A2D3A!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important;transform:none!important}
+html:root body .lsb-chip span{font-family:Fredoka,"LSB Body",ui-rounded,sans-serif;font-weight:600!important}
+html:root body .lsb-chip em{min-width:56px!important;height:56px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;border-radius:18px;background:var(--pc,#F2559A)!important;color:#fff!important;font-family:Fredoka,"LSB Body",ui-rounded,sans-serif!important;font-weight:700!important;font-size:34px!important;text-shadow:none!important;text-align:center!important}
+html:root body .lsb-chip.up{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+html:root body .lsb-chip .av{box-shadow:none!important;border:5px solid var(--pc,#F2559A)!important}
+/* sbx-p5 Hoops: the side cards' score becomes the same coloured tile */
+html:root body .hxp .sc{background:var(--pc,#F2559A);color:#fff!important;border-radius:28px;padding:10px 28px;font-size:76px;min-width:84px;box-sizing:border-box;text-align:center}

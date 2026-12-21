@@ -2,11 +2,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#FCE7F0"><title>Lavi Games</title>
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tv.css"><link rel="stylesheet" href="games.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="pp.css"><link rel="stylesheet" href="uni2.css"><link rel="stylesheet" href="uni3.css"><link rel="stylesheet" href="uni10.css"><link rel="stylesheet" href="uni11.css"><link rel="stylesheet" href="uni12.css"><link rel="stylesheet" href="uni13.css"><link rel="stylesheet" href="uni14.css"><link rel="stylesheet" href="uni15.css"><link rel="stylesheet" href="tv3d.css">
+<link rel="stylesheet" href="sbx.css"><!-- sbx-p1: the TV score panel -->
 </head><body>
 <div id="tvwrap"><div id="tvstage"></div></div>
 <div id="app"><div class="main" id="gm"></div></div>
 <script>window.GN3D_ROOT = new URL('../c3d/', document.baseURI).href;</script>
-<script src="map.js"></script><script src="lsk.js"></script><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><!-- nrimp-p1: the TV hit moments (stars, sparks, hit-stop) on the phone too -->
+<script src="map.js"></script><script src="lsk.js"></script><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- nrimp-p1: the TV hit moments (stars, sparks, hit-stop) on the phone too -->
 <script>L.fig = (s, mood, cls) => `<div class="fig ${cls || ''} ${s}">${L.full(s, mood || '')}</div>`; L.connect = () => { };</script>
 <script>(function(){var g=new URLSearchParams(window.TV3DQ||location.search).get('g')||'tvbowl',M=window.TV3D_MAP||{},L0=(M[g]||[g]).map(function(f){return f+'.js'}).concat(['srv/'+g+'.js','srv/_bots.js','host.js']);
 (function nx(i){if(i>=L0.length)return;var s=document.createElement('script');s.src=L0[i]+(window.TV3D_V?'?v='+TV3D_V:'');s.onload=function(){nx(i+1)};s.onerror=function(){console.error('load',L0[i]);nx(i+1)};document.body.appendChild(s)})(0)})();</script>

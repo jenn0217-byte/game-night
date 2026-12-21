@@ -66,3 +66,10 @@ html.ovl:not(.land) #gm .tabs,html.ovl:not(.land) #gm .tri,html.ovl:not(.land) #
 .tvover .tvsc span.me{background:#FFE0EE;font-weight:600}
 .tvover .tvsc i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tvover .tvsc b{font-weight:700}
+
+/* nrx-p1 */
+#t3x{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:9000;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #F2559A;color:#C2337A;display:grid;place-items:center;box-shadow:0 3px 10px rgba(120,40,90,.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#t3x[hidden]{display:none!important}#t3x svg{width:20px;height:20px}#t3x:active{transform:scale(.92)}
+#t3xs{position:fixed;inset:0;z-index:9001;background:rgba(28,22,52,.5);display:flex;align-items:flex-end;justify-content:center}
+.t3xc{background:#fff;color:#2A2D3A;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;text-align:center;font-family:"Fredoka",system-ui,sans-serif}
+.t3xc b{font:600 24px "Fredoka",sans-serif}.t3xc p{margin:0 0 4px}
