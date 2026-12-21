@@ -4,7 +4,7 @@
 // snow fort around the field, phones are the controllers. Move with the stick, hold the big button and swing the phone
 // overhand like a Wii remote to throw (no motion: hold to wind up, let go). Hold DUCK inside your fort to hide and pack
 // more snowballs. Three hits and you're out. Last kid standing wins the round; first to 2 rounds (1-3, host picks) wins.
-// Computer snowmen fill in when only a few play. The SERVER runs the whole fight (30 steps a second) so every screen agrees;
+// Computer players (our own characters, snowbot-p3) fill in when only a few play. The SERVER runs the whole fight (30 steps a second) so every screen agrees;
 // the TV draws it from small snapshots, phones get their hearts/snowballs from the normal state.
 'use strict';
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
@@ -145,7 +145,7 @@ function checkEnd(st, ctx) {
   st.phase = 'rend'; st.balls = []; st.dl = Date.now() + 4200; st.ver++;
   stopSim(st);
   const nm = id => (kidOf(st, id) || {}).name || id;
-  try { ctx.lavi(win === 'tie' ? 'happy' : (w && w.bot) ? 'smug' : 'cheer', win === 'tie' ? 'A tie round. Nobody gets the point.' : w.bot ? `${nm(win)} the snowman takes round ${st.round}. Snowmen are cold-hearted.` : `${nm(win)} wins round ${st.round}!`, { quiet: true }) } catch (_) { }
+  try { ctx.lavi(win === 'tie' ? 'happy' : (w && w.bot) ? 'smug' : 'cheer', win === 'tie' ? 'A tie round. Nobody gets the point.' : w.bot ? `${nm(win)} takes round ${st.round}. Snowmen are cold-hearted.` : `${nm(win)} wins round ${st.round}!`, { quiet: true }) } catch (_) { }
   ctx.cancel(st.tm); st.tm = ctx.after(4200, () => nextRound(st, ctx));
 }
 function setScores(st) { st.scores = {}; st.kids.forEach(k => { if (!k.bot) st.scores[k.id] = k.wins }) }
@@ -179,7 +179,7 @@ function end(st, ctx) {
   const nm = id => (kidOf(st, id) || {}).name || id, bw = st.kids.filter(k => k.bot).sort((a, b) => b.wins - a.wins)[0];
   const rw = n => `${n} round${n === 1 ? '' : 's'}`;
   let sum = w === 'tie' ? `Tied at ${rw(rank[0].wins)} and ${rank[0].landed} hits each` : rank[0].wins ? `${nm(w)} wins with ${rw(rank[0].wins)}` : `${nm(w)} wins on hits: ${rank[0].landed}`;
-  if (bw && bw.wins > rank[0].wins) sum += `. ${bw.name} the snowman won the most rounds`;
+  if (bw && bw.wins > rank[0].wins) sum += `. ${bw.name} (computer) won the most rounds`;
   const hl = []; const most = (f, t, fmt) => { const s = [...H].sort((a, b) => f(b) - f(a))[0]; if (s && f(s) > 0) hl.push({ s: s.id, t, v: fmt ? fmt(s) : String(f(s)) }) };
   most(k => k.landed, 'Most hits'); most(k => k.kos || 0, 'Knockouts'); most(k => k.thrown >= 4 ? k.landed / k.thrown : 0, 'Best aim', k => Math.round(k.landed / k.thrown * 100) + '%');
   ctx.finish(w, sum, hl);

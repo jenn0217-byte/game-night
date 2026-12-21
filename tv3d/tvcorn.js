@@ -428,6 +428,7 @@
   const usedBags = (p, side) => (p.bags || []).filter(b => b.side === side).length;
   function board(S) { // the scoreboard, top right: two sides like a real cornhole scoreboard, or a list for everyone
     const p = S.pub, two = p.mode === 'duel' || p.mode === 'teams';
+    if (window.SBX && SBX.on()) return SBX.html({ title: 'Cornhole', goal: p.mode === 'solo' ? `Inning ${p.inn + 1} of ${p.soloInn}` : `Inning ${p.inn + 1} · first to ${p.target}`, players: p.sides.map(x => ({ av: L.av(x.members[0]), name: x.col ? x.name : (S.names || {})[x.members[0]] || x.members[0], col: sideCol(S, x.id), score: p.score[x.id] || 0, sub: x.col ? x.members.map(s => (S.names || {})[s] || s).join(' & ') : `${Math.max(0, 4 - usedBags(p, x.id))} of 4 bags left`, on: x.id === p.curSide && p.phase !== 'end', tag: 'Throwing' })) }, 1); /* sbx-p3 shared score panel */
     if (two) {
       const [a, b] = p.sides, lead = (p.score[a.id] || 0) === (p.score[b.id] || 0) ? '' : (p.score[a.id] || 0) > (p.score[b.id] || 0) ? a.id : b.id;
       const sd = x => `<div class="sd ${lead === x.id ? 'lead' : ''}" style="--sc:${sideCol(S, x.id)}"><b>${sideName(S, x.id)}</b><em>${p.score[x.id] || 0}</em><div class="bg">${[0, 1, 2, 3].map(i => `<i class="${i < usedBags(p, x.id) ? 'used' : ''}"></i>`).join('')}</div></div>`;
@@ -447,7 +448,7 @@
     if (p.phase === 'end') return board(S);
     const sideNm = p.curSide ? sideOf(p, p.curSide) : null, sub = p.mode === 'teams' && sideNm ? esc(sideNm.name) : p.mode === 'solo' ? `Inning ${p.inn + 1} of ${p.soloInn}` : `Inning ${p.inn + 1}`;
     const myBag = cur ? (p.bags || []).filter(b => b.seat === cur).length + (p.phase === 'aim' || p.phase === 'turn' ? 1 : 0) : 0;
-    const ban = sm => cur ? `<div class="chban ${sm ? 'sm' : ''}" style="--pc:${sideCol(S, p.curSide)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${sub}${sm ? ` · Bag ${Math.min(4, myBag)} of 4` : ''}</span></div></div>` : '';
+    const ban = sm => cur && !(window.SBX && SBX.on()) ? `<div class="chban ${sm ? 'sm' : ''}" style="--pc:${sideCol(S, p.curSide)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${sub}${sm ? ` · Bag ${Math.min(4, myBag)} of 4` : ''}</span></div></div>` : '';
     if (p.phase === 'turn') return ban(false) + board(S);
     if (p.phase === 'aim') { const hold = W && W.hold; return ban(true) + board(S) + `<div class="chprompt ${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Swing!' : `${nm(S, cur)}: line up on your phone, then hold the button and swing underhand`}</div>` }
     if (p.phase === 'fly') return ban(true) + board(S);

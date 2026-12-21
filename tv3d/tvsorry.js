@@ -162,8 +162,8 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     const p = S.pub, P = p.P, who = p.turn, secs = (p.phase === 'draw' || p.phase === 'pick') ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0, lt = p.last;
     let m = '';
     if (p.phase === 'draw') m = `${nm(S, who)}${p.again ? ' draws again' : "'s turn"}<small>Draw a card on your phone${secs <= 10 ? ' · ' + secs : ''}</small>`;
-    else if (p.phase === 'pick') m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : 'a ' + p.card}<small>Picking a move${secs <= 10 ? ' · ' + secs : ''}</small>`;
-    else if (p.phase === 'none' && lt) m = `${nm(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : 'a ' + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
+    else if (p.phase === 'pick') m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/*pf2-an*/ /^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small>Picking a move${secs <= 10 ? ' · ' + secs : ''}</small>`;
+    else if (p.phase === 'none' && lt) m = `${nm(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/*pf2-an2*/ /^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
     else if (lt) m = `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => nm(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc(lt.t || '')}</small>`;
     const c = p.phase === 'draw' ? null : p.card;
     return `<div class="lsb-title"><b>Sorry!</b><span>${p.np} pawns each · ${p.left} cards left</span></div>

@@ -267,19 +267,20 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const board = `<div class="hdboard"><h3>HOME RUNS</h3>${p.P.map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.hr[s] || 0}</b></div>`).join('')}</div>`;
     const balls = `<div class="hdballs">${Array.from({ length: p.pitches }, (_, i) => p.res[i] ? chip(p.res[i]) : `<i class="${i === p.n ? 'now' : ''}"></i>`).join('')}</div>`;
     const ban = `<div class="hdban${ph === 'turn' ? ' in' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches} · ${p.hr[cur] || 0} home run${p.hr[cur] === 1 ? '' : 's'}</span>${balls}</div></div>`;
-    if (ph === 'turn') return ban + board + `<div class="hdup" style="--pc:${colOf(S, cur)}">${L.full ? L.full(cur, 'happy') : ''}<b>${nm(S, cur)}</b><span>Batter up! ${p.pitches} pitches</span></div>`;
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Home Run Derby', goal: `${p.pitches} pitches each · most home runs wins`, col: colOf, score: s => p.hr[s] || 0, sub: (s, on) => on ? `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}` : 'home runs', tag: 'Batting' }) : ''; /* sbx-p3 shared score panel */
+    if (ph === 'turn') return (SB ? SB + balls.replace('hdballs', 'hdballs sbxballs') : ban + board) + `<div class="hdup" style="--pc:${colOf(S, cur)}">${L.full ? L.full(cur, 'happy') : ''}<b>${nm(S, cur)}</b><span>Batter up! ${p.pitches} pitches</span></div>`;
     if (ph === 'pitch') { const pt = p.pitch, thrown = pt && L.now() > pt.rel;
       // derby-tv-p2: a clear wind-up (bar fills as the pitcher winds up), then PITCH! the moment the ball leaves the hand
-      return ban + board + (thrown ? `<div class="hdpitch">${esc(pt.name)}<b>${mph(pt.t)} mph</b></div>` : '')
+      return (SB ? SB + balls.replace('hdballs', 'hdballs sbxballs') : ban + board) + (thrown ? `<div class="hdpitch">${esc(pt.name)}<b>${mph(pt.t)} mph</b></div>` : '')
         + (thrown ? `<div class="hdprompt go"><span class="ph"></span>Swing when it reaches you!</div>` : `<div class="hdprompt"><span class="ph"></span><div class="hdw"><span>${nm(S, cur)}, bat up! Wind-up…</span><div class="hdwbar"><i></i></div></div></div>`) }    if (ph === 'result' && p.last) {
       const c = p.last, [cls, big, small] = popOf(c), flying = ['hr', 'hit', 'pop', 'ground', 'foul'].includes(c.kind), landed = !W || !W.fly || W.fly.landed;
       // derby-tv-p2: the result is decided at the swing, but nothing shows until the ball actually gets there on the TV
       const pt = p.pitch, until = flying ? (c.show || 0) : Math.max(pt ? pt.at : 0, c.show || 0) + 150;
-      if ((W && W.pend) || L.now() < until) return ban + board;
-      return ban + board + (c.perfect ? `<div class="hdperf">PERFECT!</div>` : '') + (flying && !landed ? `<div class="hddist"><b>0</b><small>ft</small></div>` : `<div class="hdpop ${cls}"><b>${big}</b><span>${esc(small)}</span></div>`);
+      if ((W && W.pend) || L.now() < until) return (SB ? SB + balls.replace('hdballs', 'hdballs sbxballs') : ban + board);
+      return (SB ? SB + balls.replace('hdballs', 'hdballs sbxballs') : ban + board) + (c.perfect ? `<div class="hdperf">PERFECT!</div>` : '') + (flying && !landed ? `<div class="hddist"><b>0</b><small>ft</small></div>` : `<div class="hdpop ${cls}"><b>${big}</b><span>${esc(small)}</span></div>`);
     }
-    if (ph === 'tally') { const n = p.hr[cur] || 0; return board + `<div class="hdtally">${L.full ? L.full(cur, n >= 3 ? 'cheer' : n ? 'happy' : 'sad') : ''}<h2>${nm(S, cur)}: ${n} home run${n === 1 ? '' : 's'}</h2><div class="row">${p.res.map(chip).join('')}</div>${p.long[cur] ? `<p>Longest: ${p.long[cur]} ft</p>` : ''}</div>` }
-    return board;
+    if (ph === 'tally') { const n = p.hr[cur] || 0; return (SB || board) + `<div class="hdtally">${L.full ? L.full(cur, n >= 3 ? 'cheer' : n ? 'happy' : 'sad') : ''}<h2>${nm(S, cur)}: ${n} home run${n === 1 ? '' : 's'}</h2><div class="row">${p.res.map(chip).join('')}</div>${p.long[cur] ? `<p>Longest: ${p.long[cur]} ft</p>` : ''}</div>` }
+    return SB || board;
   }
   L.game('tvderby', {
     title: 'Home Run Derby', hideHost: true, noBubble: true, noLeadBan: true,

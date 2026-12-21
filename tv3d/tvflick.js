@@ -140,12 +140,12 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
     if(!FK.bg||FK.key!==key){const o=document.createElement('canvas');o.width=Math.round(100*tf.a);o.height=Math.round(H*tf.d);const oc=o.getContext('2d');oc.setTransform(tf.a,0,0,tf.d,0,0);FK.G=fkStatic(oc,H,arcRng(7));FK.bg=o;FK.key=key}
     const G=FK.G;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(FK.bg,0,0);c.restore();
     /* bullseyes: top corners x3, gold target 50 */
-    const eye=(x,y,R0,cA,cB,lab,sc)=>{c.save();c.translate(x,y);c.scale(sc||1,sc||1);for(let k=3;k>=1;k--){c.fillStyle=k%2?cA:cB;c.globalAlpha=.85;c.beginPath();c.arc(0,0,R0*k/3,0,7);c.fill()}c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=.5;c.beginPath();c.arc(0,0,R0,0,7);c.stroke();c.font=mgFont(R0*.55,900);c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8;c.strokeStyle='#1E2233';c.strokeText(lab,0,.2);c.fillStyle='#fff';c.fillText(lab,0,.2);c.restore()};
+    const eye=(x,y,R0,cA,cB,lab,sc)=>{const ga=c.globalAlpha;c.save();c.translate(x,y);c.scale(sc||1,sc||1);for(let k=3;k>=1;k--){c.fillStyle=k%2?cA:cB;c.globalAlpha=.85*ga;c.beginPath();c.arc(0,0,R0*k/3,0,7);c.fill()}c.globalAlpha=ga;c.strokeStyle='#fff';c.lineWidth=.5;c.beginPath();c.arc(0,0,R0,0,7);c.stroke();c.font=mgFont(R0*.55,900);c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8;c.strokeStyle='#1E2233';c.strokeText(lab,0,.2);c.fillStyle='#fff';c.fillText(lab,0,.2);c.restore()};
     const B=S.ball;
-    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');eye(G.gR-9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT);eye(x,y,6.5,'#FFD60A','#E63946','50',pl)}}
+    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');eye(G.gR-9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT),kn=!window.__fkrOff&&FK.kx!=null&&Math.abs(FK.kx-x)<11&&Math.abs(FK.ky-y)<16;if(kn)c.globalAlpha=.4;eye(x,y,6.5,'#FFD60A','#E63946','50',pl);c.globalAlpha=1}/* fkrun-p1 */}
     /* ball position */
     const ballAt=t=>{const e=1-Math.pow(1-t,2),x=this.bx(B,t),gy=B.y0+(B.ty-B.y0)*e,lift=Math.sin(Math.min(1,t)*Math.PI)*6*(.4+B.h);return [x,gy-lift*(1-e*.3),(window.FK3&&FK3.on&&FK3.UM)?(2.6-1.35*e)*(FK3.BS||1):7-3.4*e,B.y0+(G.gB-B.y0)*e]};
-    const gl=this.glove(S),K=kPose(S,G,B,gl,now),KH=kHands(K.P),hand=[K.hx+KH[0],K.hy+KH[1]];
+    const gl=this.glove(S),K=kPose(S,G,B,gl,now),KH=kHands(K.P),hand=[K.hx+KH[0],K.hy+KH[1]];FK.kx=K.hx;FK.ky=K.hy-14;
     let bp=null,net=null,inNet=false;
     if(B){let t=Math.min(1,B.t),[x,y,r,gy]=ballAt(B.res?Math.min(t,B.tr):t),al=1;
       if(B.res&&B.t>B.tr){const u=Math.min(1,(B.t-B.tr)/1.1),e=1-Math.pow(1-u,2);
@@ -335,7 +335,8 @@ function fkSnd(k,pw){return window.__fkSnd&&window.__fkSnd(k,pw);try{if(window.G
   }
   function step(S0, dt) {
     const p = S0.pub, S = W.S;
-    if (p.shot && p.shot.kid === W.kid && !W.shot) { W.shot = true; S.sw = null; FKGAME.shoot(S, p.shot.w); W.kt = performance.now(); if (!S.ball) report(0, 'MISS') }
+    if (p.shot && p.shot.kid === W.kid && !W.shot) { W.shot = true; S.sw = null; W.kt = performance.now(); W.pend = p.shot.w; W.run = window.__fkrOff ? 0 : (window.__fkRun ?? .72) } /* fkrun-p1 */
+    if (W.pend && performance.now() - W.kt >= W.run * 1000) { FKGAME.shoot(S, W.pend); W.pend = null; if (!S.ball) report(0, 'MISS') }
     FKGAME.step(S, dt);
     if (S.flash && !W.sent) report(S.flash.pts || 0, S.flash.txt);
   }
@@ -508,6 +509,21 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   const GOALIE = { c3: { top: 'tshirt', topHex: '#FF7A00', pattern: 'plain', bottom: 'jeans', pants: '#1E2233', shoes: 'sneakers', shoecol: 'black', legs: 'bare',
     hairstyle: 'elvsmaxwellhair', hair: 'chestnut', skin: 'light_tan', eye: 'brown', eyes: 'round', nose: 'button', mouth: 'smile', brows: 'default', lashes: false, blush: .3 } };
   FK3.GOALIE = GOALIE;
+  /* fkkeep-p1: the keeper is the next player's own character in keeper kit (a computer player made like ours when you play alone) */
+  const FKK_HB = [0, 2, 4, 5, 6];
+  function fkBot(base, key) { let h = 2166136261; for (const ch of String(key)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
+    const r = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n };
+    return Object.assign({}, base, { skin: r(10), hb: FKK_HB[r(5)], hf: r(12), hc: r(11), eye: r(8), ec: r(5), nose: r(6), mouth: r(8), brow: r(6), lash: r(2), freck: 0, c3: null, wear: [] }) }
+  function fkKeeperSeat() { try { const st = window.L && L.state, P = (st && st.pub && st.pub.P) || [], k = FK3.W && FK3.W.s; if (!k || P.length < 2) return null; const i = P.indexOf(k); return P[(i + 1) % P.length] } catch (_) { return null } }
+  function fkKeeper() {
+    if (window.__fkkOff) return { key: 'old', ch: GOALIE };
+    const ks = fkKeeperSeat(); let ch = null;
+    try { if (ks) ch = CH.get(ks); else { const k = (FK3.W && FK3.W.s) || 'p1'; ch = fkBot(CH.get(k) || {}, 'fkkeep' + ((window.L && L.state && L.state.pub && L.state.pub.k) || 1)) } } catch (_) { }
+    if (!ch) return { key: 'old', ch: GOALIE };
+    const L0 = G.look(ch), c3 = Object.assign({}, L0, { top: 'tshirt', topHex: '#FF7A00', pattern: 'plain', bottom: 'jeans', pants: '#1E2233', shoes: 'sneakers', shoecol: 'black', legs: 'bare', wear: (L0.wear || []).filter(w => w && /^w-(frk|gems|stars)/.test(w.id || '')) });
+    return { key: (ks || 'bot') + '|' + JSON.stringify(c3), ch: { c3 } };
+  }
+  const FKC = new Map();
   let G = null, T = null, R = null, sc = null, cam = null, cur = null, loading = false, N = 512;
   function load() { if (!window.GN3DG) { if (!document.querySelector('script[data-fk3]')) { const sc = document.createElement('script'); sc.src = './gn3dgames.js'; sc.dataset.fk3 = 1; sc.onload = () => load(); document.head.appendChild(sc) } return } if (G || loading) return; loading = true; Promise.resolve(GN3DG.load && GN3DG.load()).then(g => { g = g || GN3DG.G; if (!g) return; G = g; T = g.T }).catch(() => { }) }
   const std = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .55 }, o || {}));
@@ -539,10 +555,11 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     const inv = new T.Matrix4().copy(ch.matrixWorld).invert(), pos = new T.Vector3(cw.x, cw.y - H * .03, front + .004).applyMatrix4(inv); pl.position.copy(pos);
     const sw = new T.Vector3(); ch.getWorldScale(sw); pl.scale.setScalar(1 / sw.x); const wq = ch.getWorldQuaternion(new T.Quaternion()).invert(); pl.quaternion.copy(wq); ch.add(pl); FK3.numZ = front;
   }
-  function build() {
+  function build(kp) { /* fkkeep-p1 */
+    kp = kp || fkKeeper(); if (FKC.has(kp.key)) { const o = FKC.get(kp.key); sc = o.sc; cur = o.cur; return }
     if (!R) { R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setSize(N, N, false); R.outputColorSpace = T.SRGBColorSpace }
     sc = new T.Scene(); G.lights(sc);
-    const p = G.make(GOALIE); G.people.delete(p); sc.add(p.root); if (p.shadow) p.shadow.visible = false;
+    const p = G.make(kp.ch); G.people.delete(p); sc.add(p.root); if (p.shadow) p.shadow.visible = false;
     p.play('idle'); p.mixer.update(.4); p.mixer.stopAllAction && 0; p.root.rotation.y = 0; p.root.updateMatrixWorld(true);
     const B = p.bones, base = {}, bpos = {}; for (const k in B) if (B[k].isBone) { base[k] = B[k].quaternion.clone(); bpos[k] = B[k].position.clone() }
     try { glove(p, 'L'); glove(p, 'R') } catch (e) { console.warn('fk3 glove', e) }
@@ -553,7 +570,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     const H = G.height || 1.6, RW = H * 1.05; cam = new T.OrthographicCamera(-RW, RW, RW, -RW, .05, 20); cam.position.set(hip.x, hip.y, 6); cam.lookAt(hip.x, hip.y, 0);
     const fq = {}; for (const sd of ['L', 'R']) fq[sd] = B['foot' + sd].getWorldQuaternion(new T.Quaternion());
     const sole = Math.min(wp('footL').y, wp('footR').y) - box0(p).min.y;
-    cur = { p, base, bpos, hip, leg, RW, left, right, fq, sole };
+    cur = { p, base, bpos, hip, leg, RW, left, right, fq, sole, key: kp.key }; FKC.set(kp.key, { sc, cur });
   }
   function box0(p) { const b = new T.Box3(); for (const m of Object.values(p.meshes || {})) if (m.visible !== false && /shoe|sneaker|boot|foot/i.test(m.name || '')) b.expandByObject(m); if (!isFinite(b.min.y)) b.setFromObject(p.root); return b }
   function flatFoot(sd) { const f = cur.p.bones['foot' + sd]; if (!f) return; const pw = f.parent.getWorldQuaternion(new T.Quaternion()); f.quaternion.copy(pw.invert().multiply(cur.fq[sd].clone())); f.updateMatrixWorld(true) }
@@ -705,7 +722,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   FK3.draw = function (c, P, hx, hy, mood, J) {
     if (!FK3.on) return false; if (!G) { load(); return false }
     try {
-      if (!cur) build();
+      { const kp = fkKeeper(); if (!cur || cur.key !== kp.key) build(kp) } /* fkkeep-p1 */
       const nowT = performance.now(), Hc = FK3.gy ? FK3.gy * 2 : 84; freeCtl(hx, P, mood, nowT, Hc);
       if (FW.on === true) { const Pst = { rot: 0, aL: [-1.2, -.62], aR: [1.2, .62], lL: [-.6, .08], lR: [.6, -.08] }; pose(Pst, 'focus');
         R.render(sc, cam); const k = FK3.UM * (FK3.GKM || 1.88) / (G.height || 1.04) * FK3.zs(FW.z), half = cur.RW * k, h = cur.hip;
@@ -797,16 +814,19 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       if (FK3.W === W) FK3.wt = nw; if (FK3.S && FK3.S.ball && FK3.S.ball.tx != null) FW.ballX = FK3.S.ball.tx;
       FK3.nW = (FK3.lw !== W ? (FK3.nW || 0) + 1 : FK3.nW || 0); FK3.lw = W;
       const K = kbuild(W.s), now = performance.now(), dt = Math.min(.05, (now - K.tl) / 1000); K.tl = now;
-      const kt = W.kt ? (now - W.kt) / 1000 : -1, res = W.res;
+      const RUN = W.run || 0, kt0 = W.kt ? (now - W.kt) / 1000 : -1, kt = kt0 >= 0 ? kt0 - RUN : -1, res = W.res; /* fkrun-p1: kt = time since the foot met the ball */
+      const SW = .275, runup = kt0 >= 0 && kt0 < RUN - SW + .19; /* the backswing (.19 s) starts while the last step lands */
       let want = 'idle'; if (res && kt > 1.0) want = res.pts ? 'cheer' : 'sulk'; if (res && kt > 2.0) want = 'walk';
-      K.p.root.rotation.y = want === 'walk' ? Math.PI / 2 : 0;
-      if (K.anim !== want) { K.p.play(want); K.anim = want }
-      K.p.mixer.update(dt); K.p.root.updateMatrixWorld(true);
-      if (want === 'idle') kpose(K, kt >= 0 ? kt / .55 : 0);
+      if (runup) want = 'walk';
+      K.p.root.rotation.y = want === 'walk' ? (runup ? -.55 : Math.PI / 2) : (kt0 >= 0 && kt < .4 ? -.55 * (1 - sm(-.2, .1, kt)) : 0);
+      if (K.anim !== want) { K.p.play(want, runup ? { fade: .08 } : undefined); K.anim = want }
+      K.p.mixer.update(runup ? dt * 2.1 : dt); K.p.root.updateMatrixWorld(true);
+      if (runup) { /* jog: lean in, arms pumping from the walk */ K.p.root.rotation.x = .12 } else K.p.root.rotation.x = 0;
+      if (want === 'idle') kpose(K, kt0 >= 0 ? Math.max(0, (kt + SW) / .55) : 0);
       try { K.p.applyFix && K.p.applyFix() } catch (_) { }
       R.render(K.sc, K.cam);
       /* a step behind and left of the ball; on the kick they step in so the plant foot lands beside the ball */
-      const go = kt >= 0 ? sm(0, .3, kt / .55) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 - 3.5 * go + 4 * off; const DX = window.__fkDX ?? 70; let fx = S.bx - 28 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
+      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 28 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
       const k = FK3.UM * (FK3.KM || 1.65) / K.Hh * FK3.per(fy, H), half = K.RW * k;
       if (!off) fx = Math.max(fx, half * (window.__fkL ?? .5) + 10); /* fkframe-p2 */ c.save(); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(fx, fy, K.Hh * .22 * k, K.Hh * .05 * k, 0, 0, 7); c.fill();
       c.drawImage(R.domElement, fx - half, fy - (K.Hh * .5 + K.RW) * k, half * 2, half * 2); c.restore();

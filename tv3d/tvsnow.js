@@ -11,7 +11,13 @@
   const kcol = (S, k) => k.bot ? k.col : colOf(S, k.id);
   const HEART = (n, of) => Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   const SNOWMAN = c => `<svg viewBox="0 0 64 64" class="snman"><circle cx="32" cy="44" r="17" fill="#fff" stroke="#c9d9ee" stroke-width="2"/><circle cx="32" cy="20" r="12" fill="#fff" stroke="#c9d9ee" stroke-width="2"/><circle cx="28" cy="18" r="2" fill="#223"/><circle cx="36" cy="18" r="2" fill="#223"/><path d="M32 22 l9 2 -9 2z" fill="#ff8a1f"/><path d="M19 30 q13 7 26 0 v5 q-13 7 -26 0z" fill="${c}"/><rect x="22" y="2" width="20" height="9" rx="2" fill="#2a2a3a"/><rect x="18" y="10" width="28" height="3" rx="1.5" fill="#2a2a3a"/></svg>`;
-  const face = (S, k) => k.bot ? `<span class="av snbot">${SNOWMAN(k.col)}</span>` : L.av(k.id);
+  /* snowbot-p2: a computer player's face = its 3D character's head, made once (snowman until then) */
+  const SNBF = {};
+  const botFace = k => { const id = k.id, u = SNBF[id];
+    if (typeof u === 'string') return `<span class="av snbot snb3" data-snb="${id}"><img src="${u}" alt=""></span>`;
+    if (!u && !window.__snbOff && window.GN3DG && GN3DG.ready && GN3DG.G && GN3DG.G.portrait) { SNBF[id] = 1; try { Promise.resolve(GN3DG.G.portrait(snbChar(k), 160)).then(url => { if (!url) return; SNBF[id] = url; document.querySelectorAll(`[data-snb="${id}"]`).forEach(e => { e.classList.add('snb3'); e.innerHTML = `<img src="${url}" alt="">` }) }).catch(() => { SNBF[id] = 0 }) } catch (_) { SNBF[id] = 0 } }
+    return `<span class="av snbot" data-snb="${id}">${SNOWMAN(k.col)}</span>` };
+  const face = (S, k) => k.bot ? botFace(k) : L.av(k.id); /* snowbot-p2 */
 
   if (!document.getElementById('sn-css')) { const st = document.createElement('style'); st.id = 'sn-css'; st.textContent = `
 html.ingame:has(.sntv) .tvtop,html.ingame:has(.sntv) #host,html.ingame:has(.sntv) #bubble{display:none!important}
@@ -41,7 +47,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snboard .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;line-height:1}
 .snboard .st{font-family:"SW Display",ui-rounded,sans-serif;color:#FFD447;font-size:30px}
 .snboard .ht{display:flex;gap:2px}.snboard .ht i{width:16px;height:15px;clip-path:path("M8 15 L1 8 A4 4 0 0 1 8 2.5 A4 4 0 0 1 15 8Z")}
-.snbot{background:#e8f3ff!important}.snman{width:100%;height:100%}
+.snbot{background:#e8f3ff!important}.snman{width:100%;height:100%}.snb3{background:#fff!important;overflow:hidden}.snb3 img{width:100%;height:100%;object-fit:cover;display:block}
 .snfeed{position:absolute;left:34px;top:150px;transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px} /* sngnd15-p1 out of the middle */
 .snfeed div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);color:#2A2D3A;box-shadow:0 4px 12px rgba(42,45,58,.18);padding:6px 16px;border-radius:999px;font-size:22px;font-weight:700;animation:snin .3s both}
 .snfeed div b{color:var(--pc)}.snfeed div.ko{background:#c8264f}
@@ -196,6 +202,44 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     const u = clamp((t - a.at) / Math.max(1, b.at - a.at), 0, 1); let df = B[2] - A[2]; df = Math.atan2(Math.sin(df), Math.cos(df));
     return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + df * u, u < .5 ? A[3] : B[3], B[4]];
   }
+
+  /* snmove-p1: moves for the 3D people. mood picks the looping clip; one-shots (hit flinch, knocked down) play on change */
+  function snm(W, seat, o, out, duck, now) {
+    if (window.__snmOff || !window.GN3DG) return null;
+    const r = GN3DG.rec(W, seat); if (!r) return null;
+    if (out && !o.snmOut) { o.snmOut = 1; try { GN3DG.act(W, seat, 'down', { then: 'stay' }) } catch (_) { } }
+    if (!out) o.snmOut = 0;
+    if (!out && o.hitT > now && o.snmHit !== o.hitT) { o.snmHit = o.hitT; try { GN3DG.act(W, seat, 'hit_body', { then: duck ? 'sit' : 'idle' }) } catch (_) { } }
+    return r;
+  }
+  const snmMood = (out, duck, hit, walk) => out ? 'sad' : duck && !window.__snmOff ? 'sit' : hit ? 'sad' : walk ? 'walk' : 'happy';
+  function snmPose(ob, out, duck, y, now, o) { /* the body, not the clip: lean in while packing snow; no plank, no wobble */
+    if (window.__snmOff) return false;
+    ob.rotation.x = duck && !out ? .32 : 0; ob.rotation.z = 0;
+    if (duck && !out) ob.position.y = -.18 + Math.abs(Math.sin(now / 160)) * .03; else if (out) ob.position.y = 0;
+    return true;
+  }
+  /* snowbot-p1: computer players drawn as our own 3D characters (snowman only while 3D loads). Off: window.__snbOff */
+  const SNB_HB = [0, 2, 4, 5, 6];
+  function snbChar(k) {
+    let base = {}; try { base = window.CH && window.CH.get ? window.CH.get('p3') : {} } catch (_) { }
+    let h = 2166136261; for (const ch of String('snow' + k.id + (k.name || ''))) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0 }
+    const r = n => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h % n };
+    const ch = Object.assign({}, base, { skin: r(10), hb: SNB_HB[r(5)], hf: r(12), hc: r(11), eye: r(8), ec: r(5), nose: r(6), mouth: r(8), brow: r(6), lash: r(2), freck: r(4) === 0 ? 1 : 0, c3: null, wear: [] });
+    try { const L0 = GN3DG.G.look(ch); return { c3: Object.assign({}, L0, { top: 'hoodie', topHex: k.col || '#7FD3FF', pattern: 'plain', bottom: 'jeans', wear: [] }) } } catch (_) { return ch }
+  }
+  function snb3(k, o, x, y, z, out, walk, now) {
+    const GN = window.GN3DG, seat = 'snb' + k.id;
+    if (window.__snbOff || !GN || !GN.ready) { if (o.snb) { o.snb.visible = false; o.snb = null } if (o.snow) o.snow.visible = true; return false }
+    const duck = !!(o.fl & 2), mood = snmMood(out, duck, o.hitT > now, walk); /* snmove-p1 */
+    if (mood !== o.mood || !o.snb) { o.mood = mood; let ob = null; try { ob = GN.fig(W, seat, mood, { h: KH, yaw: Math.PI / 2 - o.face, char: o.snbC || (o.snbC = snbChar(k)) }) } catch (e) { }
+      if (!ob) { if (o.snow) o.snow.visible = true; return false } o.snb = ob; o.is3 = true }
+    if (o.snow) o.snow.visible = false;
+    const ob = o.snb; ob.visible = true; ob.position.set(x, out ? 0 : y, z);
+    const r = GN.rec(W, seat); if (r) r.yaw = Math.PI / 2 - o.face;
+    snm(W, seat, o, out, duck, now); if (!snmPose(ob, out, duck, y, now, o)) { ob.rotation.x = out ? -1.3 : 0; ob.rotation.z = o.hitT > now ? Math.sin(now / 30) * .15 : 0 }
+    return true;
+  }
   const g3 = () => window.GN3DG && GN3DG.ready;
   function draw() {
     const S = L.state; if (!S || S.key !== 'tvsnow' || !S.pub) return;
@@ -212,16 +256,16 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       let y = duck ? -.5 : 0; if (o.hop > now) y += Math.sin((1 - (o.hop - now) / 380) * Math.PI) * .25;
       o.pile.children.forEach((b, j) => { b.visible = j < (o.ammo || 0) });
       o.sh.position.set(x, .03, z); o.sh.visible = !out;
-      if (k.bot) {
+      if (k.bot && snb3(k, o, x, y, z, out, walk, now)) { /* snowbot-p1 */ } else if (k.bot) {
         const g = o.snow; g.position.set(x, out ? -.1 : y + (walk ? Math.abs(Math.sin(now / 120)) * .08 : 0), z); g.rotation.set(out ? -1.35 : 0, Math.PI / 2 - o.face, 0);
         const A = g.userData.arms; A[0].rotation.x = 0; A[1].rotation.x = hold ? -2.3 : (o.hop > now ? .9 : Math.sin(now / 300) * .1);
         if (o.hitT > now) g.rotation.z = Math.sin(now / 30) * .18;
       } else {
-        const mood = out ? 'sad' : o.hitT > now ? 'sad' : walk ? 'walk' : 'happy';
+        const mood = o.is3 || g3() ? snmMood(out, duck, o.hitT > now, walk) : (out ? 'sad' : o.hitT > now ? 'sad' : walk ? 'walk' : 'happy'); /* snmove-p1 */
         if (mood !== o.mood || !o.obj || (o.is3 !== !!g3())) { o.mood = mood; o.is3 = !!g3(); o.obj = W.F.setFig(k.id, mood, { h: KH, yaw: Math.PI / 2 - o.face }) }
         const ob = o.obj; if (ob) {
           ob.position.set(x, out ? 0 : y, z);
-          if (o.is3 && W.__g3 && W.__g3[k.id]) { const r = W.__g3[k.id]; r.yaw = Math.PI / 2 - o.face; ob.rotation.x = out ? -1.3 : 0; ob.rotation.z = o.hitT > now ? Math.sin(now / 30) * .15 : 0 }
+          if (o.is3 && W.__g3 && W.__g3[k.id]) { const r = W.__g3[k.id]; r.yaw = Math.PI / 2 - o.face; snm(W, k.id, o, out, duck, now); if (!snmPose(ob, out, duck, y, now, o)) { ob.rotation.x = out ? -1.3 : 0; ob.rotation.z = o.hitT > now ? Math.sin(now / 30) * .15 : 0 } }
           else if (ob.material) { ob.material.rotation = out ? Math.PI / 2 : o.hitT > now ? Math.sin(now / 30) * .15 : 0; ob.material.opacity = out ? .6 : 1; if (out) ob.position.y = .1 }
         }
       }
@@ -269,7 +313,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (!W || W.balls.has(b.id)) return; const T = W.T;
     const m = new T.Mesh(W.ballG, W.ballM), s = new T.Mesh(W.shadowG, W.shadowM); s.rotation.x = -Math.PI / 2; m.visible = s.visible = false; W.scene.add(m); W.scene.add(s);
     W.balls.set(b.id, Object.assign({}, b, { m, s }));
-    const o = W.kids[b.by]; if (o) { o.hop = performance.now() + 380; if (!o.bot && g3()) try { GN3DG.act(W, b.by, 'dart') } catch (_) { } }
+    const o = W.kids[b.by]; if (o) { o.hop = performance.now() + 380; if (g3()) try { GN3DG.act(W, o.bot ? 'snb' + b.by : b.by, 'dart') } catch (_) { } }
     L.sfx && L.sfx('tap');
   }
   function removeBall(id) { const b = W && W.balls.get(id); if (!b) return; W.scene.remove(b.m); W.scene.remove(b.s); W.balls.delete(id) }
@@ -294,8 +338,8 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (p.phase === 'setup') {
       const host = p.P[0], auto = p.botsPick < 0, nb = auto ? Math.max(0, Math.min(3, 4 - p.P.length)) : Math.min(p.botsPick, 6 - p.P.length);
       return `<div class="snset"><h1>Snowball Fight</h1><p>Everyone for themselves. Last kid standing wins the round.</p>
-        <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}${Array.from({ length: nb }, (_, i) => `<div style="--pc:#bfe3ff"><span class="av snbot">${SNOWMAN(['#7FD3FF', '#B79CFF', '#8EE6B4'][i])}</span><span>${['Frosty', 'Flurry', 'Sleet'][i]}</span></div>`).join('')}</div>
-        <p>First to ${p.W} round${p.W > 1 ? 's' : ''}${nb ? ` · ${nb} computer snowm${nb > 1 ? 'e' : 'a'}n` : ''}</p>
+        <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}${Array.from({ length: nb }, (_, i) => `<div style="--pc:#bfe3ff">${botFace({ id: 'b' + (i + 1), name: ['Frosty', 'Flurry', 'Sleet'][i], col: ['#7FD3FF', '#B79CFF', '#8EE6B4'][i] })}<span>${['Frosty', 'Flurry', 'Sleet'][i]}</span></div>`).join('')}</div>
+        <p>First to ${p.W} round${p.W > 1 ? 's' : ''}${nb ? ` · ${nb} computer player${nb > 1 ? 's' : ''}` : ''}</p>
         <div class="how"><div><b>Swing</b>Hold the pink button and throw your phone hand forward</div><div><b>Duck</b>Hold DUCK inside your fort to hide and pack snowballs</div><div><b>3 hits</b>and you're out. Use the stick to dodge</div></div>
         <p style="margin-top:20px;opacity:.85">${nm(S, host)} picks the rounds and starts on their phone</p></div>`;
     }
@@ -309,7 +353,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (p.phase === 'play' && p.round === 1 && L.now() - (p.t0 || 0) < 7000) mid = `<div class="snprompt">Swing your phone to throw · Hold DUCK in your fort for snowballs</div>`;
     if (p.phase === 'rend' && p.rres) {
       const r = p.rres, wk = r.win !== 'tie' && kid(S, r.win), who = wk ? [wk] : (r.tie || []).map(id => kid(S, id)).filter(Boolean);
-      const why = { last: 'Last kid standing', both: 'Out at the same moment', time: 'Time! Fewest hits wins', bots: 'Only snowmen left: fewest hits wins' }[r.why] || '';
+      const why = { last: 'Last kid standing', both: 'Out at the same moment', time: 'Time! Fewest hits wins', bots: 'Only computer players left: fewest hits wins' }[r.why] || '';
       mid = `<div class="snrend"><h2>${wk ? `${esc(wk.name)} wins round ${r.r}!` : 'Tie round!'}</h2><p>${why}${wk ? '' : '. Nobody gets the point'}</p><div class="who">${who.map(k => `<span style="--pc:${kcol(S, k)}">${face(S, k)}</span>`).join('')}</div>
         <div class="tbl">${[...ks].sort((a, b) => b.wins - a.wins).map(k => `<div style="--pc:${kcol(S, k)}">${face(S, k)}${esc(k.name)}<b>${'★'.repeat(k.wins) || '–'}</b></div>`).join('')}</div></div>`;
     }
@@ -353,7 +397,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         const seg = (a, opts, cur) => `<div class="snseg">${opts.map(([v, t]) => `<button class="${v === cur ? 'on' : ''}" data-a="sn-${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
         return paint(el, `<h1 class="h">Snowball Fight</h1><p class="hs">Everyone for themselves. Three hits and you're out. Last one standing wins the round.</p>
           <div class="snopt"><div><label>Win the match by winning</label>${seg('w', [[1, '1 round'], [2, '2 rounds'], [3, '3 rounds']], p.W)}</div>
-          <div><label>Computer snowmen</label>${seg('bots', [[-1, 'Auto'], [0, 'None'], [1, '1'], [2, '2'], [3, '3']], p.botsPick)}</div></div>
+          <div><label>Computer players</label>${seg('bots', [[-1, 'Auto'], [0, 'None'], [1, '1'], [2, '2'], [3, '3']], p.botsPick)}</div></div>
           ${K.motionRow('throw', 'Hold the pink button to wind up and let go in the green.')}<button class="btn pink" data-a="sn-go">Start</button>`);
       }
       if (!k) { el.dataset.sn = ''; return paint(el, `<div class="snwait"><b>Get ready…</b></div>`) }
