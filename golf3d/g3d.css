@@ -75,3 +75,20 @@ html.gpm .g3set [data-g3=course]:not(.ghost){border-color:#FFD447;box-shadow:ins
 html.gpm .g3set [data-g3=course].ghost{opacity:.85}
 html.gpm .g3set [data-g3=course][data-v=park]{background-image:url(cs/park.jpg)}html.gpm .g3set [data-g3=course][data-v=xmas]{background-image:url(cs/xmas.jpg)}html.gpm .g3set [data-g3=course][data-v=pirate]{background-image:url(cs/pirate.jpg)}html.gpm .g3set [data-g3=course][data-v=neon]{background-image:url(cs/neon.jpg)}html.gpm .g3set [data-g3=course][data-v=dino]{background-image:url(cs/dino.jpg)}
 html.gpm .g3set{max-height:calc(100dvh - 16px);overflow-y:auto;padding:12px 14px 14px}html.gpm .g3set p{margin:6px 0 4px}html.gpm .g3set .g3row .btn:not([data-g3=course]){padding:9px 10px;min-height:0}html.gpm .g3set .g3who{margin:8px 0 4px}html.gpm .g3set .btn.big{margin-top:4px}
+/* spx-p1 Golf + Tennis on the phone wear the same white and pink cards as every other game */
+@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2?v=1) format('woff2')}
+:is(.tnset,.tnover,.g3set,.g3over){background:#fff!important;border:0!important;border-radius:26px!important;color:#2A2D3A;box-shadow:0 12px 32px rgba(120,20,70,.28)!important}
+:is(.tnset,.tnover,.g3set,.g3over) h1{color:#C2337A!important;font-family:"Fredoka",system-ui,sans-serif!important;font-weight:600!important}
+:is(.tnset,.tnover,.g3set,.g3over) p,.tnset .tnlab,.tnhow{color:#2A2D3A!important;opacity:1!important}
+.tnhow{background:#FCE7F0!important}.tnhow b,.tnph .tnset .tnlab{color:#C2337A!important}
+.tnset .tnchip,.tnover .tnchip{background:#FCE7F0;border-color:transparent;color:#2A2D3A}
+.tnset .tnchip.on{background:#2A2D3A;border-color:#2A2D3A;color:#fff}
+.g3set .g3row .btn:not(.pink):not([data-g3=course]){background:#FCE7F0;color:#2A2D3A;box-shadow:none}.g3set .g3row .btn:not(.ghost):not(.pink):not([data-g3=course]){background:#2A2D3A!important;color:#fff!important}
+.tnbig{color:#2A2D3A!important}
+.g3who .av,.g3r .av{border-color:#F2559A!important}.g3r{background:#FFF0F6!important}.g3r.me{outline-color:#F2559A!important}.g3r em,.g3r b{color:#C2337A!important}
+body[data-ph=setup] :is(.tnph,.g3pad),body[data-ph=over] :is(.tnph,.g3pad){background:rgba(60,20,50,.38)!important}
+.g3bar,.g3info{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}.g3bar b,.g3info b{color:#C2337A!important}
+.g3tip,.gptip{border-color:#F2559A!important}.g3knob{border-color:#F2559A!important}.g3turn button{border-color:#fff!important;background:#F2559A!important}
+.g3set{padding:12px 14px!important}.g3set p{margin:7px 0 4px!important}.g3set .g3row{gap:6px!important}.g3set .g3row:nth-of-type(2) .btn{flex:1 1 28%!important;min-width:0}.g3set .g3row .btn:not([data-g3=course]){padding:9px 6px!important}.g3set .g3who{margin:8px 0 4px!important}.g3set .btn.big{margin:4px 0!important;padding:10px 30px!important}
+html.tn3d:not(.land) .tnph{background:#FCE7F0;color:#2A2D3A}.tnph .tnres{color:#C2337A!important}
+html.gpm .g3set [data-g3=course]{border-color:#F7B6D2!important}html.gpm .g3set [data-g3=course]:not(.ghost){border-color:#F2559A!important;box-shadow:0 0 0 3px #F2559A,inset 0 -30px 24px -10px rgba(0,0,0,.55)!important}

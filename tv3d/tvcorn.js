@@ -173,10 +173,10 @@
       for (let k = 0; k < 3; k++) { const b = new T.Mesh(new T.SphereGeometry((.9 - k * .18) * s, 14, 10), leafM[k % 2]); b.position.set(x + (k - 1) * .3 * s, (1.7 + k * .55) * s, z + (k % 2) * .2); b.castShadow = true; scene.add(b) }
     }
     const poleM = new T.MeshStandardMaterial({ color: '#6b4a2c' }), bulbs = [];
-    for (const s of [-1, 1]) for (const z of [1.5, -9.8]) { const p = new T.Mesh(new T.CylinderGeometry(.04, .05, 3, 8), poleM); p.position.set(s * 2.2, 1.5, z); scene.add(p) }
-    for (const s of [-1, 1]) for (let i = 0; i <= 24; i++) { const k = i / 24, z = 1.5 + (-9.8 - 1.5) * k, y = 2.95 - Math.sin(k * Math.PI) * .5; const b = new T.Mesh(new T.SphereGeometry(.05, 8, 6), new T.MeshBasicMaterial({ color: ['#ffd84a', '#ff6b9a', '#4fd1c5', '#ffffff'][i % 4] })); b.position.set(s * 2.2, y, z); scene.add(b); bulbs.push(b) }
+    for (const s of [-1, 1]) for (const z of [1.5, -9.8]) { const p = new T.Mesh(new T.CylinderGeometry(.04, .05, 3, 8), poleM); p.position.set(s * 3.6, 1.5, z); scene.add(p) }
+    for (const s of [-1, 1]) for (let i = 0; i <= 24; i++) { const k = i / 24, z = 1.5 + (-9.8 - 1.5) * k, y = 2.95 - Math.sin(k * Math.PI) * .5; const b = new T.Mesh(new T.SphereGeometry(.05, 8, 6), new T.MeshBasicMaterial({ color: ['#ffd84a', '#ff6b9a', '#4fd1c5', '#ffffff'][i % 4] })); b.position.set(s * 3.6, y, z); scene.add(b); bulbs.push(b) }
     const flagCols = ['#1F6BFF', '#FF2D87', '#FFD84A', '#2BB673', '#FF9F1C'];
-    for (let i = 0; i < 18; i++) { const k = i / 17, x = -2.2 + 4.4 * k, y = 3.0 - Math.sin(k * Math.PI) * .45; const f = new T.Mesh(new T.ConeGeometry(.09, .22, 3), new T.MeshStandardMaterial({ color: flagCols[i % 5] })); f.rotation.x = Math.PI; f.position.set(x, y - .12, -11.5); scene.add(f) }
+    for (let i = 0; i < 18; i++) { const k = i / 17, x = -3.6 + 7.2 * k, y = 3.0 - Math.sin(k * Math.PI) * .45; const f = new T.Mesh(new T.ConeGeometry(.09, .22, 3), new T.MeshStandardMaterial({ color: flagCols[i % 5] })); f.rotation.x = Math.PI; f.position.set(x, y - .12, -11.5); scene.add(f) }
     const cl = cloudTex(T); for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: cl, fog: false, transparent: true, opacity: .95 })); s.scale.set(12, 6, 1); s.position.set(-40 + i * 10, 18 + (i % 3) * 4, -60 + (i % 2) * 10); scene.add(s) }
     const chairs = [['#FF2D87', -3.2, 2.6], ['#FFD84A', 3.2, 2.4], ['#4FA3FF', -3.4, -3], ['#2BB673', 3.4, -4]];
     for (const [c, x, z] of chairs) { const m = new T.MeshStandardMaterial({ color: c, roughness: .6 }), seat = new T.Mesh(new T.BoxGeometry(.55, .06, .5), m), back = new T.Mesh(new T.BoxGeometry(.55, .6, .06), m); seat.position.set(x, .4, z); back.position.set(x, .7, z + .26); back.rotation.x = -.3; seat.castShadow = back.castShadow = true; scene.add(seat, back) }
@@ -397,7 +397,7 @@
     W.bulbs.forEach((b, i) => { b.material.color.setHSL(((i * .13 + now / 4000) % 1), .9, .62) });
     camUpdate(dt);
     const w = W.w || 1, h = W.h || 1; W.R.setScissorTest(false); W.R.setViewport(0, 0, w, h); W.R.clear(); W.R.render(W.scene, W.cam);
-    if (W.mode === 'aim' || W.mode === 'fly') { const pw = Math.round(h * .3), ph = Math.round(h * .4), x = w - pw - 28, y = 28; W.pip.aspect = pw / ph; W.pip.updateProjectionMatrix(); W.R.setScissorTest(true); W.R.setScissor(x - 6, y - 6, pw + 12, ph + 12); W.R.setClearColor('#ffffff', 1); W.R.clear(); W.R.setScissor(x, y, pw, ph); W.R.setViewport(x, y, pw, ph); W.R.render(W.scene, W.pip); W.R.setScissorTest(false); W.R.setClearColor('#000000', 0) }
+    if (W.mode === 'aim' || W.mode === 'fly') { const pw = Math.round(Math.min(h * .3, w * .3)), ph = Math.round(pw * 4 / 3), /* spx-p1 */ x = w - pw - 28, y = 28; W.pip.aspect = pw / ph; W.pip.updateProjectionMatrix(); W.R.setScissorTest(true); W.R.setScissor(x - 6, y - 6, pw + 12, ph + 12); W.R.setClearColor('#ffffff', 1); W.R.clear(); W.R.setScissor(x, y, pw, ph); W.R.setViewport(x, y, pw, ph); W.R.render(W.scene, W.pip); W.R.setScissorTest(false); W.R.setClearColor('#000000', 0) }
     W.raf = requestAnimationFrame(loop);
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
