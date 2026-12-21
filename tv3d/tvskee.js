@@ -413,7 +413,7 @@
         el.dataset.sb = '';
         if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Skee-Ball</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('roll')}</div>`);
         return paint(el, `<h1 class="h">Skee-Ball</h1><p class="hs">3 turns of 3 balls each. Rings score 10 to 50, the two corner cups score 100.</p>
-          <p class="hs" style="margin-top:12px">Use the arrows to pick your spot. Then hold the orange button and swing your phone underhand, like rolling the ball up the lane. Medium power lands in the middle, harder goes higher up the rings.</p>${K.motionRow('roll')}<button class="btn pink" data-a="sb-go" style="margin-top:auto">Start</button>`);
+          <p class="hs" style="margin-top:12px">Use the arrows to pick your spot. Then hold the big button and swing your phone underhand, like rolling the ball up the lane. Medium power lands in the middle, harder goes higher up the rings.</p>${K.motionRow('roll')}<button class="btn pink" data-a="sb-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.sb = '';

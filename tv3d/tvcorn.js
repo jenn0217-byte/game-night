@@ -494,7 +494,7 @@
         const modes = p.P.length >= 3 ? `<p class="hs">How to play</p><div class="chopt">${[['teams', 'Two teams'], ['ffa', 'Everyone']].map(([v, t]) => `<button class="btn ${p.mode === v ? '' : 'ghost'}" data-a="ch-mode" data-v="${v}">${t}</button>`).join('')}</div>` : '';
         const teams = p.mode === 'teams' ? `<div class="chteam">${p.sides.map(x => x.members.map(s => `<button data-a="ch-swap" data-seat="${esc(s)}" style="--sc:${x.col}">${L.av(s)}${nm(S, s)}<em>${esc(x.name)} · tap to switch</em></button>`).join('')).join('')}</div><button class="btn ghost" data-a="ch-shuf" style="margin-top:6px">Mix up teams</button>` : '';
         const tg = p.mode === 'solo' ? '' : `<p class="hs">Play to</p><div class="chopt">${[11, 15, 21].map(n => `<button class="btn ${p.target === n ? '' : 'ghost'}" data-a="ch-tg" data-v="${n}">${n}${n === 21 ? ' (real game)' : ''}</button>`).join('')}</div>`;
-        return paint(el, `<h1 class="h">Cornhole</h1>${modes}${tg}${teams}<p class="hs" style="margin-top:10px">Hold the orange button and swing your phone underhand, like tossing a bag. Let go to throw. Swing harder to throw farther.</p>${motionRow()}<button class="btn pink" data-a="ch-go" style="margin-top:auto">Start</button>`);
+        return paint(el, `<h1 class="h">Cornhole</h1>${modes}${tg}${teams}<p class="hs" style="margin-top:10px">Hold the big button and swing your phone underhand, like tossing a bag. Let go to throw. Swing harder to throw farther.</p>${motionRow()}<button class="btn pink" data-a="ch-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.ch = '';

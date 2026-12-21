@@ -1,0 +1,198 @@
+/* uni16-p1 (Dec 21): one score panel look in every game. White cards, player-colour ring and score tile, Lavi Pink "your turn", Fredoka, no gold or navy panels.
+   File name starts with uni so theme.js re-tints it with the Colours setting. Off: ?uni16=0 */
+/* 1. board and card games: side panel rows */
+html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow,.cxrow,.durow){background:#fff!important;border:0!important;color:#2A2D3A!important;border-radius:28px!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important}
+html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow).turn,html.tv body #tvstage :is(.cxrow,.durow).on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow) :is(.n,.n b),html.tv body #tvstage .durow b,html.tv body #tvstage .cxrow b{color:#2A2D3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
+html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow,.durow,.cxrow) small{color:#7A6F80!important;font-weight:500!important;text-shadow:none!important}
+html.tv body #tvstage :is(.rmrow,.dbrow,.mmrow,.hgrow) .p,html.tv body #tvstage .durow .sc{background:var(--pc)!important;color:#fff!important;border-radius:20px;min-width:72px;height:72px;padding:0 12px;box-sizing:border-box;display:grid;place-items:center;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important;font-size:46px!important;line-height:1!important;text-align:center;text-shadow:none!important}
+html.tv body #tvstage .oprow .p{color:#1B7A3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:none!important}
+html.tv body #tvstage .gqrow .bk{color:#2A2D3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important}
+html.tv body #tvstage .durow .tok{border-color:#fff!important;box-shadow:0 0 0 4px var(--pc)!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important}
+html.tv body #tvstage :is(.durow,.hgrow,.cxrow){transform:none!important}
+html.tv body #tvstage .cxbar{background:#F3E3EC!important}
+/* 2. message lines */
+html.tv body #tvstage :is(.dumsg,.hgmsg,.pzmsg){background:#fff!important;color:#2A2D3A!important;border:0!important;border-radius:28px!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important;font-family:Fredoka,"SW Body",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
+html.tv body #tvstage .dumsg small{color:#7A6F80!important}
+/* 3. big titles on felt and wood: white, never gold */
+html.tv body #tvstage :is(.gqmsg,.rmmsg) b{color:#fff!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:0 2px 3px rgba(0,0,0,.3)!important}
+html.tv body #tvstage .hgcat{background:#F2559A!important;color:#fff!important;border:0!important;text-shadow:none!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important}
+/* 4. Word Search + Crossword: names and scores readable on white */
+html.tv body #tvstage .pzp{background:#fff!important;border:0!important;color:#2A2D3A!important;border-radius:26px!important;padding:8px 10px 8px 8px!important;box-shadow:0 6px 18px rgba(60,20,50,.18)!important}
+html.tv body #tvstage .pzp .av{box-shadow:0 0 0 5px var(--pc)!important;border:0!important;margin:4px}
+html.tv body #tvstage .pzp b{color:#2A2D3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body #tvstage .pzp span{background:var(--pc)!important;color:#fff!important;border-radius:16px;min-width:54px!important;height:54px;display:grid;place-items:center;text-align:center!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important;font-size:34px!important}
+html.tv body #tvstage .wsw{background:#fff!important;box-shadow:0 8px 24px rgba(60,20,50,.18)!important}
+html.tv body #tvstage .wsw div:not(.f){color:#2A2D3A!important}
+/* 5. Cup Pong side column */
+html.tv body #tvstage .pgteam{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important}
+html.tv body #tvstage .pgteam.on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+html.tv body #tvstage .pgteam :is(h3,.n,b){color:#2A2D3A!important;text-shadow:none!important}
+html.tv body #tvstage .pgteam small{color:#7A6F80!important}
+html.tv body #tvstage .pgrow.turn{background:#FFE9F2!important}
+/* 6. Tilt Maze, Dominos, Paintball chips */
+html.tv body #tvstage .tzchip{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.22)!important}
+html.tv body #tvstage .tzchip :is(b,span,em){color:#2A2D3A!important;text-shadow:none!important}
+:root:root body #tvstage .tzchip .av{box-shadow:0 0 0 4px var(--pc)!important}
+html.tv body #tvstage .tzchip.in{background:#DDF6E4!important}
+html.tv body #tvstage .dmp{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+html.tv body #tvstage .dmp.turn{box-shadow:0 0 0 .6vh #F2559A,0 8px 24px rgba(242,85,154,.45)!important}
+html.tv body #tvstage .dmp b{color:#2A2D3A!important;font-family:Fredoka,"DM Display",sans-serif!important;font-weight:600!important}
+html.tv body #tvstage .dmp em{color:#7A6F80!important}
+html.tv body #tvstage .dmp .dmsc{color:#C2337A!important;font-family:Fredoka,"DM Display",sans-serif!important;font-weight:700!important}
+html.tv body #tvstage .dmmeta span{background:#fff!important;color:#2A2D3A!important}
+html.tv body #tvstage .dmmeta span b{color:#C2337A!important}
+html.tv body #tvstage .dmhub i{color:#fff!important}
+html.tv body #tvstage .dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #F2559A,0 0 2.4vh #F2559A!important}
+html.tv body #tvstage .dmcard{background:#fff!important;border:0!important}
+html.tv body #tvstage :is(.pbp,.pbrd,.pbtip){background:#fff!important;color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
+html.tv body #tvstage .pbp{border-width:6px!important}
+html.tv body #tvstage .pbp .hh i{border-color:#fff!important;box-shadow:0 0 0 3px var(--pc)}
+html.tv body #tvstage .pbp .hh i.off{background:#F0E6EC!important}
+html.tv body #tvstage :is(.pbp,.pbrd) small{color:#7A6F80!important;opacity:1!important}
+html.tv body #tvstage .pbp small.ok{color:#1B7A3A!important}
+/* 7. Lavi Party setup + cards */
+html.tv body #tvstage :is(.lpset .how div,.lpleg:not(.ph),.lpcard,.lpbox){background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 10px 28px rgba(20,5,30,.35)!important}
+html.tv body #tvstage :is(.lpset .how b,.lpleg:not(.ph)>b,.lpcard h3){color:#C2337A!important;font-family:Fredoka,Lilita,sans-serif!important;font-weight:700!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+html.tv body #tvstage .lpcard :is(.sm,.big){color:#2A2D3A!important}
+html.tv body #tvstage .lppl{background:#fff!important;box-shadow:0 8px 24px rgba(20,5,30,.35)!important}
+html.tv body #tvstage .lppl :is(.nm,.st){color:#2A2D3A!important;font-family:Fredoka,Lilita,sans-serif!important;font-weight:600!important;text-shadow:none!important}
+html.tv body #tvstage .lppl.on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.5)!important}
+/* 8. Guess Who */
+html.tv body #tvstage .gwtv .gwtitle{color:#fff!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:none!important}
+html.tv body #tvstage .gwtv .gwturn{color:#fff!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body #tvstage .gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #2A2035,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)!important}
+html.tv body #tvstage .gwtv .gwwho{background:#fff!important;border:0!important;box-shadow:0 8px 24px rgba(30,10,20,.35)!important;color:#2A2D3A!important}
+html.tv body #tvstage .gwtv .gwwho b{color:#2A2D3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
+html.tv body #tvstage .gwtv .gwwho span:not(.av){background:var(--pc)!important;color:#fff!important;border-radius:16px;min-width:60px;padding:0 10px;text-align:center;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:700!important}
+html.tv body #tvstage .gwtv .gwq{width:780px!important;background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 12px 32px rgba(30,10,20,.4)!important}
+html.tv body #tvstage .gwtv .gwq small{color:#7A6F80!important}
+html.tv body #tvstage .gwtv .gwq b{color:#2A2D3A!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body #tvstage .gwtv .gwq .ans{color:#fff!important}
+html.tv body #tvstage .gwtv .gwhist span{background:#fff!important;color:#2A2D3A!important}
+html.tv body #tvstage .gwtv .gwhist em{color:#1B7A3A!important}
+html.tv body #tvstage .gwtv .gwhist em.n{color:#B3203A!important}
+html.tv body #tvstage .gwtv .gwend small{color:#fff!important}
+/* 9. phones as controllers: rose ground instead of purple, white cards, ink buttons */
+html.ph body .fbph .pkans button,html.ph body .lfph .lfopt:not(.ghost),html.ph body .lfph .lfs2g button:not(.mine):not([disabled]),html.ph body .cqph .cqcell{background:#fff!important;color:#2A2D3A!important;border-color:#fff!important;box-shadow:0 4px 14px rgba(70,10,40,.25)!important}
+html.ph body .fbph .pkans button.on,html.ph body .lfph .lfs2g button.mine,html.ph body .cqph .cqcell.pk{background:#FFE0EC!important;color:#2A2D3A!important;border-color:#2A2D3A!important;box-shadow:0 0 0 4px #2A2D3A!important}
+html.ph body .fbph .pkans button i{background:#2A2D3A!important;color:#fff!important}
+html.ph body :is(.fbph .pkbtn:not(.ghost),.lfph .lfsmall,.cqph .cqbtn:not(.alt)){background:#2A2D3A!important;color:#fff!important;box-shadow:0 6px 16px rgba(70,10,40,.3)!important}
+html.ph body .fbph .mlstory{background:#fff!important;color:#2A2D3A!important}
+html.ph body .cqph .lab{color:#fff!important}
+html.ph body .cqph .cqtabs button.on{background:#fff!important;color:#2A2D3A!important}
+html.ph body .cqph .cqmini{border-color:#fff!important}
+html.ph body .cqph .cqnb{background:#fff!important}
+html.ph body .cqph .cqnb .h{color:#fff!important}
+html.ph body .cqph .cqnb button{border-bottom-color:#F6DCE8!important}
+html.ph body .gwph .gwpill.go{background:#FFE0EC!important}
+/* 10. small leftovers: gold words inside white cards, "Shoot!", one colour for the line under the phone header */
+html.tv body #tvstage :is(.dumsg,.hgmsg,.pzmsg) :is(b,span){color:#C2337A!important;text-shadow:none!important}
+html.tv body #tvstage :is(.lpbox,.lpcard) [style*="ffd447"]{color:#C2337A!important}
+html.tv body #tvstage :is(.lpbox,.lpcard) :is([style*="color:#fff"],[style*="color:#cfc3ff" i]){color:#2A2D3A!important}
+html.tv body #tvstage .dutv .vs{color:#fff!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:700!important}
+html.ph body .top{border-bottom-color:#F2559A!important}
+html.tv body #tvstage .dmlogo{color:#fff!important;font-family:Fredoka,"DM Display",sans-serif!important;font-weight:700!important;text-shadow:none!important}
+/* 11. Who Stole Christmas player cards (names were dark on dark), blush ground; Tanks labels */
+html.tv body:has(#tvstage .mymap){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp{background:#fff!important;border-width:0!important;opacity:1!important;box-shadow:0 8px 24px rgba(60,20,50,.2)!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(.nm,b){color:#2A2D3A!important;opacity:1!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(small,.mycnt){color:#7A6F80!important;opacity:1!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp .rl{background:#F6E6EF!important;color:#2A2D3A!important;opacity:1!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr .rl{background:#F2559A!important;color:#fff!important}
+html.tv body #tvstage .tktv :is(.tknm,.tkturn,.tkmapn){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .fbph :is(form,.wbx,.row) .btn.green,html.ph body .fbph .btn.go,html.ph body .fbph button[type=submit]{background:#2A2D3A!important;color:#fff!important}
+html.ph body .fbph .btn{white-space:nowrap;font-size:18px!important;padding-left:12px!important;padding-right:12px!important}
+html.ph body :is(.fbph .btn.pink,.btn.ydone){background:#2A2D3A!important;color:#fff!important;border-color:#2A2D3A!important}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr{box-shadow:inset 0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.35)!important}
+html.tv body:has(#tvstage .mymap) #tvstage .thead .pill:not(.y){background:#2A2D3A!important;color:#fff!important}
+html.tv body:has(#tvstage .mymap) #tvstage .mylog div{background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 14px rgba(60,20,50,.12)!important}
+html.tv body:has(#tvstage .mymap) #tvstage .mylog small{color:#7A6F80!important;opacity:1!important}
+/* 12. Spooky Trivia door cards: names were dark on dark */
+
+html.tv body #tvstage .dgp.spc,html.tv body #tvstage .dgp.spc :is(.nm,small,span:not(.rl)){color:#fff!important;opacity:1!important}
+/* 13. Jigsaw on the blush ground */
+html.tv body:has(#tvstage :is(.jgprev,.jgtv)){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
+html.tv body #tvstage .tsetup:has(.jgprev) .sub{color:#5B4A58!important}
+html.tv body #tvstage .jgwho{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.16)!important}
+html.tv body #tvstage .jghud .pill{background:#2A2D3A!important;color:#fff!important}
+html.tv body #tvstage .jgbar{background:rgba(194,51,122,.2)!important}
+html.tv body #tvstage .jgbar i{background:#F2559A!important}
+
+/* 14. phones as controllers: Blush ground with ink words, like every other game */
+html.ph:has(:is(.lfph,.cqph,.fbph)),html.ph:has(:is(.lfph,.cqph,.fbph)) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
+html.ph:has(:is(.lfph,.cqph,.hxph)) .top{background:none!important}
+html.ph body .fbph{background:none!important;color:#2A2D3A!important;font-family:Fredoka,"FB Body",var(--font)!important}
+html.ph body .fbph :is(.tm,.tm *,.fbq,.h,.mlform label small){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important}
+html.ph body .fbph :is(.hs,.mlform label span){color:#C2337A!important}
+html.ph body .fbph .pkbtn.ghost{background:#fff!important;color:#2A2D3A!important}
+html.ph body :is(.lfph .lfq,.lfph .lfhint,.cqph .cqq,.cqph .cqhint,.cqph h4,.cqph .lab){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body :is(.lfph .lfhint,.cqph .cqhint,.cqph .lab){color:#A82868!important}
+html.ph body .lfph .lfopt.ghost,html.ph body .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;border-color:#F3D3E1!important}
+html.ph body .lfph .lfopt.ghost small{color:#7A6F80!important}
+html.ph body .cqph .cqtabs button{background:#fff!important;color:#2A2D3A!important}
+html.ph body .cqph .cqtabs button.on{background:#2A2D3A!important;color:#fff!important}
+
+/* arcbug-p2: score tiles in a light player colour (yellow, mint...) get dark numbers */
+@supports (color:oklch(from red l c h)){html.tv body #tvstage :is(.rmrow,.dbrow,.mmrow,.hgrow) .p,html.tv body #tvstage .durow .sc,html.tv body #tvstage .pzp span,html.tv body #tvstage .gwtv .gwwho span:not(.av){color:oklch(from var(--pc) clamp(.24,(.74 - l)*1000,1) 0 0)!important}}
+/* ===== uni16-p2 ===== */
+/* 15. the big "hold" button is the same pink in every swing game (was yellow, blue, green or brown) */
+html.ph body .skpad{--sk1:#F2559A!important;--sk2:#C2337A!important;--sk3:#8E1F57!important;color:#fff!important}
+html.ph body :is(.bwpad,.chpad,.arpad){background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
+html.ph body :is(.bwpad,.chpad,.arpad).dn{background:linear-gradient(#C2337A,#A82868)!important;color:#fff!important;box-shadow:0 3px 0 #8E1F57!important}
+html.ph body .ardraw i{background:linear-gradient(90deg,#F2559A,#C2337A)!important}
+/* 16. duel titles: white, not yellow */
+html.tv body .duttl{color:#fff!important;font-family:Fredoka,"SW Display",ui-rounded,sans-serif!important;font-weight:600!important}
+/*golf*/
+/* 17. Mini Golf: white score card, white banner and prompt */
+html.tv body .gfboard{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
+html.tv body .gfboard h3{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:.04em!important}
+html.tv body .gfboard div{color:#2A2D3A!important}
+html.tv body .gfboard div b{color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .gfboard div.cur,html.tv body .gfboard div.cur b{color:#fff!important}
+html.tv body .gfboard div.cur{box-shadow:0 0 0 3px #F2559A!important}
+html.tv body .gfban{background:#fff!important;color:#2A2D3A!important;border-left-color:var(--pc,#F2559A)!important;box-shadow:0 8px 20px rgba(60,20,50,.22)!important}
+html.tv body .gfban :is(b,span,small){color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important}
+html.tv body .gfprompt{border-color:#F2559A!important;box-shadow:0 8px 22px rgba(60,20,50,.25)!important;color:#2A2D3A!important}
+html.tv body .gfprompt.go{background:#F2559A!important;border-color:#fff!important;color:#fff!important}
+html.tv body .gftitle span{background:#C2337A!important;color:#fff!important}
+html.g3d body .gfban{padding-left:165px!important}
+html.g3d body :is(.g3set,.g3over) .btn.pink{background:#C2337A!important;color:#fff!important}
+html.tv body .gfload{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+/*/golf*/
+/*tennis*/
+/* 18. Tennis: white score bar and prompt, pink action button (grey while you wait) */
+html body .tnbar{background:#fff!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
+html body .tnbar .sc{color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html body .tnbar .sc small{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html body .tnbar .av.on{box-shadow:0 0 0 4px #fff,0 0 0 9px #F2559A!important}
+html body .tnpill,html body .tnpill.go{background:#fff!important;color:#2A2D3A!important;border:4px solid #F2559A!important;box-shadow:0 8px 22px rgba(60,20,50,.25)!important}
+html body :is(.tnpad.srv,.tnpad.mine){background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important}
+html.tn3d body :is(.tnset,.tnover) .tnchip.on{background:#2A2D3A!important;border-color:#2A2D3A!important;color:#fff!important}
+html.tn3d body :is(.tnset,.tnover) .btn.pink{background:#C2337A!important;color:#fff!important}
+/*/tennis*/
+/* 19. Boxing round clock: white card like the other score panels */
+html.tv body .bxclock{background:#fff!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.3)!important}
+html.tv body .bxclock small{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:.06em!important}
+html.tv body .bxclock b{color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+/* 20. Lavi Judges: white verdict and score plates with pink, no yellow */
+html.tv body #tvstage .jroast{background:#fff!important;color:#2A2D3A!important;box-shadow:0 0 0 .4rem #F2559A,0 .8rem 2rem rgba(60,20,50,.35)!important;font-family:Fredoka,var(--font)!important;font-weight:600!important}
+html.tv body #tvstage .jcard.win{box-shadow:0 0 0 .6rem #F2559A,0 .8rem 2rem rgba(60,20,50,.35)!important}
+html.tv body #tvstage .jg.v2.x .jprompt{box-shadow:0 0 0 .5rem #F2559A!important}
+html.tv body #tvstage .jg.v2{gap:.9rem!important}html.tv body #tvstage .jg.v2 .jprompt{padding:1rem 3rem 1.2rem!important}html.tv body #tvstage .jg.v2 .jprompt p{font-size:3rem!important}html.tv body #tvstage .jg.v2 .jcard{padding:1.1rem 2rem!important}html.tv body #tvstage .jrow.v2 .jlavi .lavi{width:14rem!important}
+html.tv body #tvstage .jscore i{background:#F2559A!important}
+html.tv body #tvstage .jg .bfpl{background:#fff!important;color:#2A2D3A!important;border-radius:2rem!important;box-shadow:0 0 0 .35rem var(--jpc,#F2559A),0 .6rem 1.6rem rgba(60,20,50,.3)!important}
+html.tv body #tvstage .jg .bfpl.p1{--jpc:var(--p1)}html.tv body #tvstage .jg .bfpl.p2{--jpc:var(--p2)}
+html.tv body #tvstage .jg .bfpl :is(.nm,.sc,.wt){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important}
+html.tv body #tvstage .jg .bfpl .bfd{background:#F2559A!important;color:#fff!important}
+html.tv body #tvstage .jg .bfpl .bfperf{background:#2A2D3A!important;color:#fff!important;border-color:#2A2D3A!important}
+html.ph body .bfrc.jex.mine{background:#FFF0F6!important;border-color:#F2559A!important}
+/* 21. phone: names in the waiting list were white on white in dark games; pink buttons in sheets got dark words */
+html.ph body .waitbox .ft21r:not(.me) .ft21n{color:#2A2D3A!important}
+html.ph body .row .btn.pink[data-wkf]{background:#2A2D3A!important;color:#fff!important}
+html.ph.phdark body [data-a=intro-ok]{background:#fff!important;color:#2A2D3A!important}
+/* ===== /uni16-p2 ===== */
+
+/* phone copy only: game sheets are added after this one, so the ground needs one class more */
+html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)),html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}

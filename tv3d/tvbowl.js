@@ -515,7 +515,7 @@
         el.dataset.bw = '';
         if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Bowling</b><span>${nm(S, p.P[0])} picks how many frames.</span>${moRow()}</div>`);
         return paint(el, `<h1 class="h">Bowling</h1><p class="hs">How many frames?</p><div class="bwfr">${[3, 5, 10].map(n => `<button class="btn ${p.N === n ? '' : 'ghost'}" data-a="bw-fr" data-v="${n}">${n}${n === 10 ? ' (full game)' : ''}</button>`).join('')}</div>
-          <p class="hs" style="margin-top:12px">Hold your phone like a remote, thumb on the big blue button. Swing your arm back, then forward like a bowling ball, and let go at the bottom. Twist your wrist as you let go to curve it.</p>${moRow()}<button class="btn pink" data-a="bw-go" style="margin-top:auto">Start</button>`);
+          <p class="hs" style="margin-top:12px">Hold your phone like a remote, thumb on the big button. Swing your arm back, then forward like a bowling ball, and let go at the bottom. Twist your wrist as you let go to curve it.</p>${moRow()}<button class="btn pink" data-a="bw-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.bw = '';
