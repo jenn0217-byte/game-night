@@ -32,7 +32,7 @@
     partyMini() { }, inParty: () => false, seatsOn: () => true, rng: Math.random,
     after(ms, fn) { const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
     cancel(t) { if (t) { clearTimeout(t); timers.delete(t) } },
-    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report() },
+    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report(); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding()) cPop('win') }, 350) } },
     toTV(m) { try { const x = V(); x && x.tvMsg && x.tvMsg(m, tvS()) } catch (e) { console.error(e) } },
     toSeat(s, m) { if (s !== ME) return; try { const x = V(); x && x.phMsg && x.phMsg(m, phS()) } catch (e) { console.error(e) } },
     toAll(m) { ctx.toTV(m); ctx.toSeat(ME, m) }, push() { push() },
@@ -42,6 +42,18 @@
     pub: st ? Object.assign(G.pub ? G.pub(st) : st.pub, { gid: st.gid, over: st.over }) : null, gover: over ? { gid: st.gid, at: over.at } : null });
   function tvS() { const s = base(); if (G.tvpriv && st) s.tvpriv = G.tvpriv(st); return s }
   function phS() { const s = base(); s.me = ME; if (st) s.priv = G.priv ? G.priv(st, ME) : null; return s }
+  /* cph-p1 (Dec 21, Nintendo review "celebrate scoring moments"): your own 3D character leaps up beside the picture when YOU score big
+     (drawn by the phone app, CPH.celebrate), and the final play stays in view for a beat before the end card. Off: __cphOff on the app. */
+  const HOLD = 1700, CW = { tvbowl: 1, tvcorn: 1, tvderby: 1, tvflick: 1, tvqb: 1, retrosoccer: 1, tvsnow: 1, tanks: 1 }, CMIN = { tvskee: 50, tvarch: 9 }, C0 = { tvbox: 1 };
+  let cp = null, cBest = 0, cGain = -1e9, cWord = -1e9, cLast = -1e9; const cApp = () => PAR && PAR.CPH && PAR.CPH.celebrate ? PAR.CPH : null;
+  const holding = () => !!over && !Q.get('duel') && !!cApp() && Date.now() - over.at < HOLD;
+  function cPop(w) { const a = cApp(), n = Date.now(); if (!a || n - cLast < 7000 && w !== 'win') return; const e = document.getElementById('tvwrap'), g = tvEl.getBoundingClientRect(), pad = parseFloat(document.documentElement.style.getPropertyValue('--tvpad')) || 0;
+    cLast = n; try { a.celebrate(w, Math.round(Math.max(200, Math.min(innerHeight - pad, g.bottom || innerHeight)))) } catch (_) { } }
+  function cScan() { if (!st || C0[KEY]) return; let q = null; try { q = (G.pub ? G.pub(st) : st.pub || {}) } catch (_) { return } const c = q.scores && q.scores[ME]; if (typeof c !== 'number') return; const k = st.gid;
+    if (!cp || cp.k !== k) { cp = { k, c }; cBest = 0; return } const d = (c - cp.c) * (q.lowWins ? -1 : 1); cp.c = c; if (d <= 0 || over) return; const n = Date.now(); cGain = n;
+    if (CW[KEY]) { if (n - cWord < 3500) { cWord = -1e9; cPop('score') } return } if (d >= Math.max(cBest, CMIN[KEY] || 0)) { cBest = d; cPop('score') } }
+  try { const I = window.IMP, h = I && I.hit; if (h) I.hit = function (x, y, tier) { if (tier === 2 && CW[KEY]) { const n = Date.now(); if (n - cGain < 3500) { cGain = -1e9; cPop('score') } else cWord = n } return h.apply(this, arguments) } } catch (_) { }
+  setTimeout(() => { try { const a = cApp(); a && a.warm && a.warm() } catch (_) { } }, 3000);
   window.__tv3d = { st: () => st, tvS, phS, key: KEY };
   L.seat = ME; L.real = ME; L.off = 0; L.role = 'phone';
   L.send = m => { if (!st || !m) return; const x = Object.assign({}, m); delete x.t; const who = TVA.has(x.a) ? null : ME;
@@ -61,8 +73,9 @@
   const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
-    const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
+    cScan(); const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
     const P = phS(); L.state = P; L.seat = ME;
+    if (holding()) return;
     { const ph = over ? 'over' : (P.pub && P.pub.phase) || ''; if (document.body.dataset.ph !== ph) { document.body.dataset.ph = ph; fit() } }
     { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
