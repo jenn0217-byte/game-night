@@ -51,11 +51,14 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
 @keyframes dmpat{to{background-position:480px 480px}}
 .dmtop{position:relative;z-index:2;display:flex;align-items:center;gap:2vh;padding:1.6vh 2.2vw 0}
 .dmlogo{font:400 4.4vh/1 "DM Display";letter-spacing:.04em;color:#FFD447;text-shadow:0 .4vh 0 #8a5a00}
-.dmban{flex:1;display:flex;justify-content:center}
+.dmban{flex:1;display:flex;flex-direction:column;align-items:center;gap:.7vh}.dmban em{font:600 2.7vh/1.1 Fredoka,"DM Body",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+html .dmban b{border:0;border-radius:99px;background:#fff;color:#2A2D3A;font:700 4.6vh/1 Fredoka,"DM Display",sans-serif;padding:.8vh 2.6vw .8vh .9vh;transform:none;box-shadow:0 .5vh 1.6vh rgba(0,0,0,.35)}html .dmban b>span{display:flex;align-items:center;gap:1vw;transform:none}.dmban .dmav{width:6.4vh;height:6.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .5vh var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center}.dmban .dmav svg{width:118%;height:118%;margin-top:12%}
+html:root body .dmban b,html:root body .dmban b span{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;text-shadow:none!important}html:root body .dmban{padding:1vh 2vw!important;border-radius:0 0 2.6vh 2.6vh!important;flex:0 1 auto!important;margin:-1.6vh auto 0!important}
+html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dmp .dmpf{width:7vh;height:7vh}html .dmp .dmsc{font-size:5vh}html .dmrow .dmnm small{font-size:max(2.2vh,.36em)}
 .dmban b{display:inline-block;background:#12111d;border:.35vh solid #FFD447;color:#fff;font:400 3.6vh/1 "DM Display";letter-spacing:.02em;padding:1.1vh 3vw;transform:skewX(-8deg);border-radius:1vh;box-shadow:0 .8vh 0 rgba(0,0,0,.35);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmban b>span{display:inline-block;transform:skewX(8deg)}
 .dmban b.pop{animation:dmpop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes dmpop{0%{transform:skewX(-8deg) scale(.7)}100%{transform:skewX(-8deg) scale(1)}}
+@keyframes dmpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
 .dmmeta{display:flex;gap:1vw;font:600 2.3vh/1 "DM Body"}
 .dmmeta span{background:rgba(255,255,255,.1);border-radius:99px;padding:.9vh 1.4vw;white-space:nowrap}
 .dmmeta span b{color:#FFD447}
@@ -168,18 +171,19 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
   const seen = {}; // last-move ids the TV has already animated
   function fresh(id) { if (id == null) return false; const t = seen[id] || (seen[id] = performance.now()); return performance.now() - t < 1500 }
   let lastBan = '', lastId = null, lastOpen = {};
-  function banner(S) {
+  function banner(S, ev) {
     const p = S.pub, l = p.last, me = null;
     if (p.phase === 'setup') return 'Get ready';
     if (p.phase === 'rend') return p.rend.out ? `${nm(S, p.rend.out)} went out!` : 'Blocked! Nobody can play';
     if (p.phase === 'end') return 'Game over';
-    if (p.pend) return `${nm(S, p.turn)}: cover the double ${p.pend.v}`;
-    if (l && fresh(l.id)) {
+    if (ev && p.pend) return `Cover the double ${p.pend.v}`;
+    if (ev && l && (p.phase === 'play')) {
+      if (l.kind === 'play' && !l.closed) return `${nm(S, l.by)} played on ${l.tr === l.by ? 'their own train' : l.tr === 'mx' ? 'the Mexican train' : nm(S, l.tr) + '’s train'}`;
       if (l.kind === 'pass') return `${nm(S, l.by)}’s train is open!`;
       if (l.kind === 'draw') return `${nm(S, l.by)} picked up a tile`;
       if (l.kind === 'play' && l.closed) return `${nm(S, l.by)} closed their train`;
     }
-    return `${nm(S, p.turn)}’s turn`;
+    return ev ? '' : `${nm(S, p.turn)}’s turn`;
   }
   function rowsLayout(el, n) {
     const W = el.clientWidth || 1600, H = el.clientHeight || 800, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
@@ -232,7 +236,8 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
     const p = S.pub;
     if (!el.querySelector('.dmroot')) { el.innerHTML = `<div class="dmroot"><div class="dmtop"><div class="dmlogo">DOMINOS</div><div class="dmban"></div><div class="dmmeta"></div></div><div class="dmtable"></div><div class="dmbot"></div><div class="dmovw"></div></div>`; window.addEventListener('resize', () => { const t = el.querySelector('.dmtable'); if (t) { t.__h = null; L.state && L.state.key === 'tvdom' && tvView(el, L.state) } }) }
     const ban = banner(S), bEl = el.querySelector('.dmban');
-    if (paint(bEl, `<b><span>${ban}</span></b>`) && ban !== lastBan) { const b = bEl.querySelector('b'); b && b.classList.add('pop') } lastBan = ban;
+    const ev = banner(S, 1), evs = p.phase === 'play' && ev !== ban ? ev : '', who = p.phase === 'play' ? `<i class="dmav" style="--c:${col(p.turn)}">${L.head(p.turn)}</i>` : '';
+    if (paint(bEl, `<b><span>${who}${ban}</span></b><em>${evs || '&nbsp;'}</em>`) && ban !== lastBan) { const b = bEl.querySelector('b'); b && b.classList.add('pop') } lastBan = ban;
     paint(el.querySelector('.dmmeta'), p.phase === 'setup' ? `<span>${p.P.length} players</span>` : `<span>Round <b>${p.round + 1}</b> of ${p.R}</span><span>Pick up pile <b>${p.bone}</b></span>`);
     const tb = el.querySelector('.dmtable');
     if (p.phase === 'setup') paint(tb, `<div class="dmsetup"><div class="dmbig">${tileSVG('12-12', 150, { v: true })}<h1>Mexican Train</h1></div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`);
@@ -352,3 +357,4 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
     },
   });
 })();
+/* bdn-p2 */

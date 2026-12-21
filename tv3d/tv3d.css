@@ -92,3 +92,7 @@ body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):
 #gm .rskits button{width:48px;height:48px;flex:none}
 #gm .row:has(>[data-a=rs-wx]){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 #gm .row>[data-a=rs-wx]{min-width:0!important;min-height:66px;font-size:14px;line-height:1.35;text-transform:capitalize;border-radius:18px}
+/* bdn-ph1 the Mancala pad's own board is only the tap area (the picture above is the board) */
+html.once #gm .mcb{display:block!important;height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html.once #gm :is(.mcb .st,.mcarr){display:none!important}
+#gm .lfwait b{color:#fff!important}#gm .lfwait span{color:#FFE3F0!important}

@@ -312,7 +312,7 @@ function svgFull2D(p,mood,pose){GBEGIN();const bd=body(p,pose||mood);const pm=po
 function svgHead(p,mood,vb='14 2 172 194'){GBEGIN();const inner=head(p,mood||'');return svgWrap(vb,inner,'aria-hidden="true"')}
 /* game circles: the finished bust is drawn once into an image and reused (2 DOM nodes per avatar instead of ~60, same picture) */
 const BIMG=new Map();
-function svgBustImg(p,mood){const s=svgBust(p,mood),c3m=/\sdata-c3([kw])="([^"]+)"/.exec(s.slice(0,s.indexOf('>'))),c3k=c3m&&c3m[2];let u=BIMG.get(s);if(!u){try{u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))}catch(_){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}if(BIMG.size>400)BIMG.clear();BIMG.set(s,u)}
+function svgBustImg(p,mood){const s=svgBust(p,mood),c3m=/\sdata-c3([kw])="([^"]+)"/.exec(s.slice(0,s.indexOf('>'))),c3k=c3m&&c3m[2],c3p=/<image href="(\/c3p\/[^"]+)"/.exec(s);let u=c3p?c3p[1]:BIMG.get(s);/* rh21-face a picture inside a blob can't load another file: show the server's picture itself */if(!u){try{u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))}catch(_){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}if(BIMG.size>400)BIMG.clear();BIMG.set(s,u)}
  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img"${c3k?` data-c3${c3m[1]}="${c3k}"`:''}><image href="${u}" width="100" height="100"/></svg>`}
 function svgBust(p,mood){const s=svgBust2D(p,mood);try{return window.C3D?C3D.swap(s,p,mood,'bust'):s}catch(_){return s}} /* ch3d-p1 */
 function svgBust2D(p,mood){GBEGIN();const inner=bust(p,mood||'');return svgWrap(bustVB(p),inner,`aria-hidden="true" data-ch="bust" style="--chd:@"`)}

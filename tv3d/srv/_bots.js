@@ -246,7 +246,7 @@ module.exports = {
     if (i == null) { const ok = legal.filter(x => st.sw[x % 9] == null && !st.b.slice((x % 9) * 9, (x % 9) * 9 + 9).some((v, j) => !v && (() => { const sb = st.b.slice((x % 9) * 9, (x % 9) * 9 + 9); sb[j] = o; return L(sb, o) })())); i = R(ok.length ? ok : legal) }
     b.send({ a: 'mark', i }) } },
   tvrps: { bot(st, s, b) { if (st.phase !== 'play' || st.show || st.pick[s] || !after(st, s, 'r' + st.rd, 1500, 5000)) return; b.send({ a: 'pick', v: R(['r', 'p', 's']) }) } },
-  tvmanc: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 1100, 2400)) return;
+  tvmanc: { bot(st, s, b) { const sw = st.last ? st.last.n * 190 + (st.last.cap ? 700 : 0) : 0; /* bdn-p1 wait for the seeds */ if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 1100 + sw, 2200 + sw)) return;
     const M = require('./games/tvduo.js')[4]._t, side = st.P.indexOf(s), own = side ? 13 : 6; let best = -1, bv = -1e9;
     for (let p = 0; p < 6; p++) { const r = M.mSow(st.b, side, p); if (!r) continue; const v = (r.again ? 6 : 0) + r.cap * 1.5 + (r.b[own] - st.b[own]) + Math.random(); if (v > bv) { bv = v; best = p } }
     if (best >= 0) b.send({ a: 'sow', i: best }) } },

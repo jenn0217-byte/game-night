@@ -1,5 +1,6 @@
 /* rpsart-p1: Rock Paper Scissors uses the same rock / paper / scissors pictures as the phone game */
 var RPSI = { r: '<img class="rpi" src="./art/rps/rock.webp" alt="Rock" draggable="false">', p: '<img class="rpi" src="./art/rps/paper.webp" alt="Paper" draggable="false">', s: '<img class="rpi" src="./art/rps/scissors.webp" alt="Scissors" draggable="false">' };
+/* bdn-p1 (Dec 21): real Connect 4 front, pen-stroke X and O, Super TTT send-off, RPS count-in, Mancala stones that travel */
 /* tvduo-p1 Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors and Mancala on the TV (Dec 16).
    TV: the board big on a wooden table, the two players at the side. Phones: the controls. */
 (function () {
@@ -24,25 +25,43 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .durow .sc{font-family:"SW Display",ui-rounded,sans-serif;font-size:70px;color:#FFD447;min-width:60px;text-align:right}
 .dutv .dumsg{padding:26px 28px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #FFD447;font-size:44px;font-weight:900;text-align:center;line-height:1.2}
 .dutv .dubd{position:absolute;left:60px;top:40px;width:1250px;height:1000px;display:grid;place-items:center}
-/* connect 4 */
-.dutv .c4{position:relative;padding:26px;border-radius:40px;background:linear-gradient(170deg,#3D7BFF,#1F4FC9);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5);display:grid;grid-template-columns:repeat(7,120px);gap:16px}
-.dutv .c4 i{width:132px;height:132px;border-radius:50%;background:#16224A;box-shadow:inset 0 8px 0 rgba(0,0,0,.35);position:relative}
-.dutv .c4 i b{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 60%,#fff),var(--pc) 60%,color-mix(in srgb,var(--pc) 70%,#000));box-shadow:inset 0 -8px 0 rgba(0,0,0,.2)}
-.dutv .c4 i b.new{animation:c4drop .55s cubic-bezier(.5,0,.6,1.3)}@keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 160px))}}
-.dutv .c4 i b.win{box-shadow:0 0 0 7px #FFD447,0 0 30px #FFD447}
-/* tic tac toe */
-.dutv .t3{display:grid;grid-template-columns:repeat(3,280px);gap:24px;padding:30px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
-.dutv .t3 i{height:280px;border-radius:26px;background:#F3E8D2;display:grid;place-items:center;font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:220px;line-height:1;color:var(--pc);text-shadow:0 8px 0 #2A2035}
-.dutv .t3 i.new{animation:t3pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes t3pop{0%{transform:scale(.2)}}
-.dutv .t3 i.win{background:#FFE27A}
+/* connect 4 (bdn-p1): real board = discs fall behind a blue front with round windows */
+.dutv .c4{position:relative;padding:26px;border-radius:44px;background:#1B3F9E;border:7px solid #2A2035;box-shadow:0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);margin-bottom:46px}
+.dutv .c4::before,.dutv .c4::after{content:"";position:absolute;bottom:-62px;width:150px;height:66px;background:linear-gradient(180deg,#2B5FE0,#173A94);border:7px solid #2A2035;border-radius:0 0 26px 26px;z-index:-1}.dutv .c4::before{left:70px}.dutv .c4::after{right:70px}
+.dutv .c4d,.dutv .c4f{display:grid;grid-template-columns:repeat(7,136px);grid-auto-rows:136px}
+.dutv .c4d{background:radial-gradient(circle at 50% 30%,#13265f,#0b1840);border-radius:22px;overflow:hidden}
+.dutv .c4f{position:absolute;inset:26px;border-radius:22px;background:linear-gradient(165deg,#5C97FF,#2C64EE 45%,#1F4FC9);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 57px,#000 58.5px) 0 0/136px 136px;mask:radial-gradient(circle at 50% 50%,transparent 57px,#000 58.5px) 0 0/136px 136px}
+.dutv .c4r{position:absolute;inset:26px;background:radial-gradient(circle at 50% 50%,transparent 56px,rgba(10,25,80,.55) 57px 62px,rgba(160,200,255,.35) 63px 65px,transparent 66px) 0 0/136px 136px;pointer-events:none}
+.dutv .c4d i{position:relative}
+.dutv .c4d i b{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 38px,rgba(0,0,0,.16) 39px 42px,transparent 43px),radial-gradient(circle at 34% 26%,#fff 0 5px,color-mix(in srgb,var(--pc) 45%,#fff) 12px,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -9px 0 rgba(0,0,0,.18)}
+.dutv .c4d i b.new{animation:c4drop var(--dt,.6s) linear}
+@keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 170px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
+.dutv .c4.won i b:not(.win){filter:brightness(.55) saturate(.7);transition:filter .4s .7s}
+.dutv .c4 i b.win{animation:c4win .7s .7s ease-in-out infinite alternate}
+@keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #FFD447,0 0 34px 8px #FFD447}}
+.dutv .c4 i em{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgba(255,255,255,.85);margin:9px;opacity:0;animation:c4last .3s .75s forwards}@keyframes c4last{to{opacity:1}}
+/* tic tac toe (bdn-p1): marks are drawn with a pen stroke */
+.dutv .t3{position:relative;display:grid;grid-template-columns:repeat(3,280px);gap:24px;padding:30px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
+.dutv .t3 i{height:280px;border-radius:26px;background:#F3E8D2;box-shadow:inset 0 7px 0 rgba(90,60,20,.12);display:grid;place-items:center;color:var(--pc)}
+.dutv .t3 i svg{width:210px;height:210px}
+.duxo{display:block;width:100%;height:100%;overflow:visible}.duxo .o{fill:none;stroke:#2A2035;stroke-width:27;stroke-linecap:round}.duxo .c{fill:none;stroke:currentColor;stroke-width:17;stroke-linecap:round}
+.duxo.new path{stroke-dasharray:1;stroke-dashoffset:1;animation:duxo .26s ease-out forwards}.duxo.new .p2{animation-delay:.24s}.duxo.new .ring{animation-duration:.5s}@keyframes duxo{to{stroke-dashoffset:0}}
+.dutv .t3.won i:not(.win){opacity:.5;transition:opacity .4s .5s}
+.dutv .t3 i.win{animation:t3win .5s .5s ease-in-out infinite alternate}@keyframes t3win{0%{background:#FFE9A0}100%{background:#FFCF3F;transform:scale(1.05)}}
 /* super ttt */
-.dutv .u9{display:grid;grid-template-columns:repeat(3,300px);gap:20px;padding:24px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
-.dutv .u9 .ub{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:18px;background:#F3E8D2;border:5px solid transparent}
-.dutv .u9 .ub.nx{border-color:#FFB21A;background:#FFF2C2;box-shadow:0 0 0 5px rgba(255,178,26,.35)}
-.dutv .u9 .ub i{height:88px;border-radius:10px;background:#fff;display:grid;place-items:center;font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:62px;color:var(--pc)}
+.dutv .u9{position:relative;display:grid;grid-template-columns:repeat(3,300px);gap:20px;padding:24px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
+.dutv .u9 .ub{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:18px;background:#EADFC8;border:5px solid transparent}
+.dutv .u9 .ub.off{opacity:.72}
+.dutv .u9 .ub.nx{border-color:var(--tc,#FFB21A);background:color-mix(in srgb,var(--tc,#FFB21A) 30%,#FFF7D8);animation:ubnx .8s ease-in-out infinite alternate}@keyframes ubnx{0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--tc,#FFB21A) 30%,transparent)}100%{box-shadow:0 0 0 13px color-mix(in srgb,var(--tc,#FFB21A) 45%,transparent),0 0 34px var(--tc,#FFB21A)}}
+.dutv .u9 .ub i{height:88px;border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--pc)}
+.dutv .u9 .ub i svg{width:68px;height:68px}
 .dutv .u9 .ub i.new{background:#FFE27A}
-.dutv .u9 .ub .big{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:250px;line-height:1;color:var(--pc);background:color-mix(in srgb,var(--pc) 22%,rgba(255,255,255,.78));text-shadow:0 8px 0 #2A2035}
-.dutv .u9 .ub.win .big{background:#FFE27A}
+.dutv .u9 .ub.done i{opacity:.12}
+.dutv .u9 .ub .big{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 24%,rgba(255,255,255,.7));font-family:"SW Display",ui-rounded,sans-serif;font-size:200px;line-height:1}
+.dutv .u9 .ub .big svg{width:225px;height:225px}
+.dutv .u9 .ub.just .big{animation:ubbig .6s cubic-bezier(.2,1.6,.4,1)}@keyframes ubbig{0%{transform:scale(1.7) rotate(-8deg);opacity:0}}
+.dutv .u9 .ub.win .big{background:#FFE27A;animation:t3win .5s .5s ease-in-out infinite alternate}
+.dutv .u9 .usend{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:14px;border:9px solid var(--tc);box-shadow:0 0 30px var(--tc);pointer-events:none;box-sizing:border-box;opacity:0;z-index:3}
 /* rps */
 .dutv .rps{display:flex;gap:120px;align-items:center}
 .dutv .rps .hd{width:540px;text-align:center}
@@ -53,18 +72,41 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;margin-top:22px}
 .dutv .rps small{display:block;font-size:38px;font-weight:900;color:#FFF3DA}
 .dutv .rps .vs{font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFD447;text-shadow:0 6px 0 #2A2035}
-/* mancala */
-.dutv .mc{display:grid;grid-template-columns:146px repeat(6,128px) 146px;grid-template-rows:210px 210px;gap:16px;padding:28px;border-radius:110px;background:linear-gradient(170deg,#B97A42,#7E4B22);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
-.dutv .mc i{position:relative;border-radius:50%;background:radial-gradient(circle at 50% 40%,#5A3415,#3B200B);box-shadow:inset 0 12px 0 rgba(0,0,0,.35);display:grid;place-items:center;font-style:normal;border:5px solid transparent}
-.dutv .mc i.store{grid-row:1/3;border-radius:80px}
-.dutv .mc i.mine{border-color:var(--pc)}
-.dutv .mc i.new{border-color:#FFD447;box-shadow:inset 0 12px 0 rgba(0,0,0,.35),0 0 24px #FFD447}
-.dutv .mc i .n{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);min-width:54px;padding:2px 12px;border-radius:22px;background:#2A2035;font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;line-height:1.15;color:#fff;text-align:center;z-index:1}
-.dutv .mc i .sd{position:absolute;inset:10px 10px 22px;pointer-events:none}
-.dutv .mc i .sd u{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--sc));text-decoration:none}
+/* rps count (bdn-p1) */
+.dutv .rps .hand.shk{animation:rpsk .46s cubic-bezier(.4,0,.6,1) infinite}@keyframes rpsk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(-14deg)}}
+.dutv .rps .hd:last-child .hand.shk{animation-name:rpsk2}@keyframes rpsk2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(14deg)}}
+.dutv .rps .hand.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1)}@keyframes rpsp{0%{transform:scale(.55)}}
+.dutv .rps .hd:last-child .hand .rpi{transform:scaleX(-1)}
+.dutv .rps .hand.win.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1),rpsw .5s .5s ease-in-out infinite alternate}@keyframes rpsw{to{transform:scale(1.09)}}
+.dutv .rps .hand.lose.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1),rpsl .4s .5s forwards}@keyframes rpsl{to{transform:scale(.8) rotate(10deg)}}
+.dutv .rps .vs{width:340px;text-align:center}
+.dutv .rps .vs.cnt{font-size:96px;animation:rpsc .46s cubic-bezier(.2,1.6,.4,1)}@keyframes rpsc{0%{transform:scale(.3)}}
+.dutv .pips{display:flex;gap:14px;justify-content:center;margin-top:12px}.dutv .pips u{width:34px;height:34px;border-radius:50%;border:5px solid #FFF3DA;box-sizing:border-box}.dutv .pips u.on{background:#FFD447;border-color:#FFD447;box-shadow:0 0 16px #FFD447}
+/* mancala (bdn-p1): 48 glass stones that really travel from pit to pit */
+.dutv .mc{position:relative;width:1286px;height:640px;border-radius:120px;background:linear-gradient(165deg,#D29A5C,#9A612F 55%,#7A471F);border:7px solid #2A2035;box-shadow:inset 0 10px 0 rgba(255,235,200,.28),0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);box-sizing:border-box}
+.dutv .mc i{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120 78%);box-shadow:inset 0 14px 14px rgba(0,0,0,.5),0 4px 0 rgba(255,230,190,.35);border:6px solid var(--pc);box-sizing:border-box;transition:box-shadow .2s}
+.dutv .mc i.store{border-radius:78px}
+.dutv .mc i.can{animation:mccan .9s ease-in-out infinite alternate}@keyframes mccan{to{box-shadow:inset 0 14px 14px rgba(0,0,0,.5),0 0 0 9px color-mix(in srgb,var(--pc) 45%,transparent),0 0 26px var(--pc)}}
+.dutv .mc i.hit{box-shadow:inset 0 14px 14px rgba(0,0,0,.4),0 0 0 8px #FFD447,0 0 30px #FFD447}
+.dutv .mc .n{position:absolute;transform:translate(-50%,-50%);min-width:66px;padding:2px 12px;border-radius:26px;background:#fff;border:5px solid var(--pc);box-sizing:border-box;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;line-height:1.1;color:#2A2D3A;text-align:center;z-index:3}
+.dutv .mc .n.st{font-size:66px;min-width:100px}
+.dutv .mc .n.bump{animation:mcb .22s ease-out}@keyframes mcb{50%{transform:translate(-50%,-50%) scale(1.3)}}
+.dutv .mc u{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;z-index:2;text-decoration:none;background:radial-gradient(circle at 32% 26%,#fff 0 4px,color-mix(in srgb,var(--sc) 45%,#fff) 9px,var(--sc) 60%,color-mix(in srgb,var(--sc) 65%,#000));box-shadow:0 5px 5px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.3,.1,.3,1)}
+.dutv .mc u.fly{z-index:5;transition:transform .34s cubic-bezier(.3,-.35,.45,1)}
+.dutv .mcw{display:flex;flex-direction:column;gap:20px;align-items:stretch;width:1286px}
+.dutv .mclab{display:flex;align-items:center;gap:18px;padding:10px 26px 10px 12px;border-radius:60px;background:var(--pc);color:#fff;font-size:42px;font-weight:900;align-self:flex-start;border:5px solid #fff;box-shadow:0 8px 0 rgba(30,20,10,.45);opacity:.6;transition:opacity .3s,transform .3s;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.dutv .mclab.r{align-self:flex-end}.dutv .mclab.on{opacity:1;transform:scale(1.06)}
+:root .dutv .mclab .av{width:74px!important;height:74px!important;border-radius:50%;background:#fff;border:0!important}
 /* phone */
 .duend{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center}.duend b{font-size:30px;font-weight:900}.duend span{font-size:17px;opacity:.8}
-.duph{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.duph{display:flex;flex-direction:column;gap:14px;align-items:stretch;min-height:calc(100dvh - 128px)}
+.duph .dubox{display:flex;flex-direction:column;gap:14px;margin:auto 0}
+.duph .dutwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duph .dutwo>div{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:18px;background:#fff;border:3px solid transparent;box-shadow:0 3px 10px rgba(194,58,120,.12);font-weight:900;min-width:0;color:#2A2D3A}
+.duph .dutwo>div.on{border-color:var(--pc)}
+:root .duph .dutwo .av{width:42px!important;height:42px!important;flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--pc)}
+.duph .dutwo b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.duph .dutwo em{font-style:normal;font-size:24px;color:var(--pc);display:inline-grid;place-items:center;min-width:26px}.duph .dutwo em .duxo{width:26px;height:26px;margin:0}.duph .dutwo em u{width:24px;height:24px;border-radius:50%;background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 .duph .dupill{padding:12px 14px;border-radius:16px;background:#F4F0FA;font-weight:900;text-align:center;font-size:18px}
 .duph .dupill.go{background:#FFE27A}
 .duph .c4p{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px;border-radius:16px;background:#3D7BFF}
@@ -73,6 +115,15 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .c4c{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .duph .c4c button{height:64px;border-radius:14px;border:3px solid #2A2035;background:var(--pc);color:#fff;font-size:26px;font-weight:900;padding:0}
 .duph .c4c button:disabled{opacity:.3}
+.duph .c4p button.tapc{box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}.duph .c4p button.lst b{box-shadow:inset 0 0 0 4px #fff}
+.duph .c4p button:disabled{opacity:1}
+.duph .duxo{width:70%;height:70%;margin:auto}.duph .ub button .duxo{width:84%;height:84%}.duph .ub .big .duxo{width:80%;height:80%}
+.duph .zoom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--tc) 28%,#fff);border:4px solid var(--tc)}
+.duph .zoom button{aspect-ratio:1;border:0;border-radius:14px;background:#fff;color:var(--pc);padding:0;display:grid;place-items:center;box-shadow:0 3px 0 rgba(42,45,58,.16)}
+.duph .zoom button:disabled{background:#F4EEF6;box-shadow:none;opacity:1}
+.duph .u9p.mini{width:62%;margin:0 auto}.duph .u9p.mini .ub button{pointer-events:none}
+.duph .t3p button:disabled{opacity:1}
+.duph .t3p button{display:grid;place-items:center}
 .duph .t3p{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .duph .t3p button{aspect-ratio:1;border-radius:18px;border:3px solid #2A2035;background:#FFF7E8;font-size:64px;font-weight:900;color:var(--pc);padding:0}
 .duph .u9p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
@@ -86,59 +137,127 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .rpsp button span{font-size:24px}
 .duph .rpsp button.on{background:#FFE27A}
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.duph .mcp button{height:84px;border-radius:50%;border:4px solid var(--pc);background:#5A3415;color:#fff;font-size:26px;font-weight:900;padding:0}
-.duph .mcp button:disabled{opacity:.35}
-.duph .mcrow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;opacity:.85}
-.duph .mcrow i{height:44px;border-radius:50%;background:#7E4B22;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}
-.duph .mcst{display:flex;justify-content:space-between;font-weight:900}
+.duph .mcb{display:grid;grid-template-columns:50px 1fr 50px;gap:7px;padding:12px 9px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
+.duph .mcb .st{border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);border:3px solid var(--pc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;font-size:25px}
+.duph .mcb .st small{font-size:10px;line-height:1;opacity:.9}
+.duph .mcm{display:flex;flex-direction:column;gap:9px;min-width:0}
+.duph .mcp,.duph .mcrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.duph .mcp button,.duph .mcrow i{position:relative;height:128px;border-radius:26px;border:3px solid var(--pc);background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);color:#fff;font-style:normal;font-size:23px;font-weight:900;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center}
+.duph .mcrow i{height:96px;font-size:18px}
+.duph .mcp button.can{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pc)}
+.duph .mcp button.can.again::after{content:"Again!";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 6px;border-radius:9px;background:#FFD447;color:#2A2D3A}
+.duph .mcp button:disabled{opacity:1;filter:saturate(.55) brightness(.92)}
+.duph .mcp .sd,.duph .mcrow .sd{position:absolute;left:4px;right:4px;top:7px;bottom:28px;pointer-events:none}
+.duph .sd u{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,var(--sc) 55%)}
+.duph .mcarr{text-align:center;color:#fff;font-weight:900;font-size:12px;letter-spacing:.02em}
+.duph .mcst{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px}.duph .mcst .me{display:inline-flex;align-items:center;gap:8px;color:var(--pc)}.duph .mcst .me .duxo{width:34px;height:34px;margin:0}
 `;
   if (!document.getElementById('ducss')) { const st = document.createElement('style'); st.id = 'ducss'; st.textContent = CSS; document.head.appendChild(st) }
   function fit(el) { const g = el.querySelector('.dutv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
   addEventListener('resize', () => { const g = document.querySelector('.dutv'); g && fit(g.parentNode) });
   const TT = { tvc4: 'Connect 4', tvttt: 'Tic Tac Toe', tvuttt: 'Super Tic Tac Toe', tvrps: 'Rock Paper Scissors', tvmanc: 'Mancala' };
+  // bdn-p1: X and O as pen strokes (new ones draw themselves)
+  const xo = (m, nw) => m === 'X' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o" pathLength="1" d="M18 18L82 82"/><path class="o p2" pathLength="1" d="M82 18L18 82"/><path class="c" pathLength="1" d="M18 18L82 82"/><path class="c p2" pathLength="1" d="M82 18L18 82"/></svg>`
+    : m === 'O' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="c ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/></svg>` : '';
+  const sfx = (k, ms) => setTimeout(() => { try { L.sfx && L.sfx(k) } catch (_) { } }, ms || 0);
+  // plays a sound once per move on the TV: fn runs only when the move counter goes up in the same game
+  function onMove(el, p, fn) { const id = p.gid + ':' + (p.g || 0), m = el.__bdk; if (m && m.id === id && p.k > m.k) fn(); el.__bdk = { id, k: p.k } }
   function side(S, p, key, sub, tok, sc, msg) {
     return `<div class="duside"><div><div class="duttl">${TT[key]}</div><div class="dusub">${sub || ''}</div></div>${p.P.map(s => `<div class="durow ${p.phase === 'play' && p.turn === s && key !== 'tvrps' ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b>${tok ? `<span class="tok">${tok(s)}</span>` : ''}${sc ? `<span class="sc">${sc(s)}</span>` : ''}</div>`).join('')}${msg ? `<div class="dumsg">${msg}</div>` : ''}</div>`;
   }
+  const wonMsg = (S, p, t) => p.win === 'tie' ? 'It’s a tie!' : p.win ? `${nm(S, p.win)} ${t}` : '';
   const turnMsg = (S, p) => p.phase === 'play' ? `${nm(S, p.turn)}’s turn` : '';
   function wrap(el, inner) { paint(el, `<div class="dutv"><div class="dust">${inner}</div></div>`); fit(el) }
+  /* ---------- Mancala board (bdn-p1): stones keep their identity and are moved one by one ---------- */
+  const MC = (() => { const SC = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'], PW = 136, PH = 218;
+    const at = i => i === 13 ? { x: 38, y: 60, w: 150, h: 506 } : i === 6 ? { x: 1084, y: 60, w: 150, h: 506 } : i < 6 ? { x: 206 + i * 145, y: 336, w: PW, h: PH } : { x: 206 + (12 - i) * 145, y: 72, w: PW, h: PH };
+    const spot = (i, k) => { const r = at(i), st = i === 6 || i === 13; let x, y; if (st) { const c = k % 3, w = Math.floor(k / 3); x = r.x + 26 + c * 33 + (w % 2) * 6; y = r.y + 400 - (w % 13) * 27 - (k > 38 ? 13 : 0) } else { const a = k * 2.4 + i, d = k ? 16 + (k % 7) * 5.6 : 4; x = r.x + r.w / 2 - 25 + Math.cos(a) * d; y = r.y + 78 + Math.sin(a) * d * 1.25 } return `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)` };
+    function build(M, b) { M.pit = Array.from({ length: 14 }, () => []); M.els.forEach(e => e.classList.remove('fly')); let k = 0; for (let i = 0; i < 14; i++) for (let n = 0; n < b[i] && k < 48; n++) { const e = M.els[k++]; M.pit[i].push(e); e.style.transform = spot(i, n) } M.nums(b) }
+    function make(el, S, p) { const [a, z] = p.P, own = i => i < 7 ? a : z;
+      wrap(el, `<div class="dubd" style="left:24px;width:1300px"><div class="mcw"><div class="mclab" data-s="${z}" style="--pc:${colOf(S, z)}">${L.av(z)}<span>◀ ${nm(S, z)}’s side</span></div><div class="mc">${Array.from({ length: 14 }, (_, i) => { const r = at(i), st = i === 6 || i === 13; return `<i data-i="${i}" class="${st ? 'store' : ''}" style="--pc:${colOf(S, own(i))};left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></i><span class="n ${st ? 'st' : ''}" data-n="${i}" style="--pc:${colOf(S, own(i))};left:${r.x + r.w / 2}px;top:${st ? r.y + r.h - 6 : r.y + r.h - 8}px"></span>` }).join('')}${Array.from({ length: 48 }, (_, k) => `<u style="--sc:${SC[(k * 7 + Math.floor(k / 5)) % 6]}"></u>`).join('')}</div><div class="mclab r" data-s="${a}" style="--pc:${colOf(S, a)}">${L.av(a)}<span>${nm(S, a)}’s side ▶</span></div></div></div><div class="mcside"></div>`);
+      const M = el.__mc = { gid: p.gid, root: el.querySelector('.dutv'), k: p.k, b: p.b.slice(), busy: 0, q: null, els: [...el.querySelectorAll('.mc u')], cnt: [] };
+      const ns = [...el.querySelectorAll('.mc .n')]; M.num = (i, v) => { if (M.cnt[i] === v) return; const first = M.cnt[i] == null; M.cnt[i] = v; ns[i].textContent = v; if (!first) { ns[i].classList.remove('bump'); void ns[i].offsetWidth; ns[i].classList.add('bump') } }; M.nums = b => b.forEach((v, i) => M.num(i, v));
+      build(M, p.b); return M }
+    function sideUp(el, S, p, M, moving) { const [a, z] = p.P, L1 = p.last, show = moving || p;
+      const msg = moving ? `${nm(S, p.last.by)} is sowing ${p.last.n} seeds` : p.phase === 'won' ? wonMsg(S, p, 'wins!') : p.phase === 'play' ? (L1 && L1.again && p.turn === L1.by ? `${nm(S, L1.by)} ended in their store. <span style="color:#FFD447">Go again!</span>` : L1 && L1.cap ? `${nm(S, L1.by)} captured ${L1.cap}!<br><small style="font-size:34px;opacity:.85">${turnMsg(S, p)}</small>` : turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Tap a pit on your phone</small>') : '';
+      const h = side(S, moving ? Object.assign({}, p, { turn: L1.by, phase: 'play' }) : p, 'tvmanc', 'Most seeds in your store wins', null, s => M.cnt[s === a ? 6 : 13], msg), w = el.querySelector('.mcside'); if (w && w.__h !== h) { w.__h = h; w.innerHTML = h } void show;
+      const t = moving ? L1.by : p.phase === 'play' ? p.turn : null; el.querySelectorAll('.mclab').forEach(x => x.classList.toggle('on', x.dataset.s === t));
+      const base = p.turn === z ? 7 : 0; el.querySelectorAll('.mc i').forEach(x => { const i = +x.dataset.i; x.classList.toggle('can', !moving && p.phase === 'play' && i >= base && i < base + 6 && p.b[i] > 0) }) }
+    function finish(el, S, p, M) { M.busy = 0; const ok = p.b.every((v, i) => M.pit[i].length === v); if (!ok) build(M, p.b); M.b = p.b.slice(); M.k = p.k; sideUp(el, S, p, M); const q = M.q; M.q = null; if (q && q.p.k !== M.k) step(el, q.S, q.p, M) }
+    function step(el, S, p, M) {
+      if (M.busy) { M.q = { S, p }; return }
+      const L1 = p.last; if (p.k === M.k) { if (!M.busy) sideUp(el, S, p, M); return }
+      const sd = L1 ? p.P.indexOf(L1.by) : 0, src = L1 ? (sd ? 7 : 0) + L1.pit : -1;
+      if (p.k !== M.k + 1 || !L1 || !M.pit[src] || M.pit[src].length !== L1.n) { build(M, p.b); M.k = p.k; M.b = p.b.slice(); sideUp(el, S, p, M); return } // missed a move: show it as it is
+      M.busy = 1; const hand = M.pit[src]; M.pit[src] = []; const skip = sd ? 6 : 13, own = sd ? 13 : 6, pits = [...el.querySelectorAll('.mc i')], alive = () => el.__mc === M && M.root.isConnected; let i = src;
+      const r0 = at(src); hand.forEach((e, k) => { e.classList.add('fly'); e.style.transform = `translate(${r0.x + 20 + (k % 3) * 28}px,${r0.y + (src < 7 ? -10 : 30) + Math.floor(k / 3) * 14}px) scale(1.18)` });
+      M.num(src, 0); pits[src].classList.add('hit'); setTimeout(() => pits[src].classList.remove('hit'), 500); sfx('pop'); sideUp(el, S, p, M, 1);
+      const total = hand.length; let lastI = src;
+      hand.forEach((e, k) => { do { i = (i + 1) % 14 } while (i === skip); const d = i; lastI = d; setTimeout(() => { if (!alive()) return; M.pit[d].push(e); e.style.transform = spot(d, M.pit[d].length - 1); setTimeout(() => { if (!alive()) return; e.classList.remove('fly'); M.num(d, M.pit[d].length); sfx(d === own ? 'coin' : 'tok'); if (k === total - 1) { pits[d].classList.add('hit'); setTimeout(() => pits[d].classList.remove('hit'), 900) } }, 300) }, 330 + k * 190) });
+      let t = 330 + total * 190 + 260;
+      const toStore = (from, st) => { const l = M.pit[from]; M.pit[from] = []; l.forEach((e, k) => { e.classList.add('fly'); M.pit[st].push(e); const n = M.pit[st].length - 1; setTimeout(() => { e.style.transform = spot(st, n); setTimeout(() => e.classList.remove('fly'), 340) }, k * 45) }); M.num(from, 0); setTimeout(() => alive() && M.num(st, M.pit[st].length), 330) };
+      if (L1.cap) { setTimeout(() => { if (!alive()) return; pits[12 - lastI] && pits[12 - lastI].classList.add('hit'); setTimeout(() => pits[12 - lastI] && pits[12 - lastI].classList.remove('hit'), 900); toStore(lastI, own); toStore(12 - lastI, own); sfx('score') }, t + 120); t += 760 }
+      if (p.phase !== 'play') { setTimeout(() => { if (!alive()) return; for (let j = 0; j < 6; j++) { toStore(j, 6); toStore(7 + j, 13) } }, t + 100); t += 900 }
+      setTimeout(() => { if (alive()) { const S2 = L.state; finish(el, S2 && S2.pub && S2.pub.gid === p.gid ? S2 : S, p, M) } }, t) }
+    return { tv(el, S, p) { let M = el.__mc; if (!M || M.gid !== p.gid || !el.contains(M.root)) { el.__hk = null; el.__h = null; M = make(el, S, p) } step(el, S, p, M) } } })();
   /* ---------- TV ---------- */
   const TV = {
-    tvc4(el, S, p) { const win = new Set(p.line || []);
-      const cells = p.b.map((s, i) => `<i>${s ? `<b class="${i === p.last ? 'new' : ''} ${win.has(i) ? 'win' : ''}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)}"></b>` : ''}</i>`).join('');
-      wrap(el, `<div class="dubd"><div class="c4">${cells}</div></div>${side(S, p, 'tvc4', 'Four in a row wins', null, null, p.phase === 'play' ? turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Pick a column on your phone</small>' : '')}`) },
+    tvc4(el, S, p) { const win = new Set(p.line || []), lr = p.last == null ? 0 : Math.floor(p.last / 7), dt = (.42 + lr * .07).toFixed(2);
+      onMove(el, p, () => { sfx('clack', dt * 620); sfx('tok', dt * 880); if (p.win && p.win !== 'tie') sfx('strike', 750) });
+      const cells = p.b.map((s, i) => `<i>${s ? `<b class="${i === p.last && !win.has(i) ? 'new' : ''} ${win.has(i) ? 'win' : ''}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)};--dt:${dt}s"></b>${i === p.last && !p.win ? '<em></em>' : ''}` : ''}</i>`).join('');
+      wrap(el, `<div class="dubd"><div class="c4 ${win.size ? 'won' : ''}"><div class="c4d">${cells}</div><div class="c4f"></div><div class="c4r"></div></div></div>${side(S, p, 'tvc4', 'Four in a row wins', () => '', null, p.phase === 'play' ? turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Pick a column on your phone</small>' : wonMsg(S, p, 'connects four!'))}`) },
     tvttt(el, S, p) { const win = new Set(p.line || []);
-      const cells = p.b.map((s, i) => `<i class="${i === p.last ? 'new' : ''} ${win.has(i) ? 'win' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? p.mark[s] : ''}</i>`).join('');
-      const msg = p.res ? (p.res === 'tie' ? 'A tie this game' : `${nm(S, p.res)} wins game ${p.g}`) : turnMsg(S, p);
-      wrap(el, `<div class="dubd"><div class="t3">${cells}</div></div>${side(S, p, 'tvttt', `Game ${p.g} · first to 3 wins`, s => p.mark[s], s => p.wins[s], msg)}`) },
-    tvuttt(el, S, p) { const win = new Set(p.line || []);
+      onMove(el, p, () => { if (p.last != null) sfx('tap'); if (p.res && p.res !== 'tie') sfx('score', 450) });
+      const cells = p.b.map((s, i) => `<i class="${win.has(i) ? 'win' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? xo(p.mark[s], i === p.last) : ''}</i>`).join('');
+      const msg = p.phase === 'won' ? wonMsg(S, p, 'wins the match!') : p.res ? (p.res === 'tie' ? 'A tie this game' : `${nm(S, p.res)} wins game ${p.g}`) : turnMsg(S, p);
+      wrap(el, `<div class="dubd"><div class="t3 ${win.size ? 'won' : ''}">${cells}</div></div>${side(S, p, 'tvttt', `Game ${p.g} · first to 3 wins`, s => `<svg viewBox="0 0 100 100" width="44" height="44" style="color:#fff">${xo(p.mark[s]).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/class="o[^"]*"/g, 'style="display:none"').replace(/class="c[^"]*"/g, 'style="fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round"')}</svg>`, s => p.wins[s], msg)}`) },
+    tvuttt(el, S, p) { const win = new Set(p.line || []), psw = el.__usw && el.__usw.g === p.gid ? el.__usw.sw : p.sw;
+      const tc = p.turn ? colOf(S, p.turn) : '#FFB21A', prevNew = el.__ulast; let moved = false;
+      onMove(el, p, () => { moved = true; sfx('tap'); if (p.sw.some((w, b) => w && !psw[b] && w !== 'tie')) sfx('score', 300) });
       const boards = Array.from({ length: 9 }, (_, b) => { const w = p.sw[b], nx = p.phase === 'play' && !w && (p.nb == null || p.nb === b);
-        return `<div class="ub ${nx ? 'nx' : ''} ${win.has(b) ? 'win' : ''}">${Array.from({ length: 9 }, (_, c) => { const s = p.b[b * 9 + c]; return `<i class="${b * 9 + c === p.last ? 'new' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? p.mark[s] : ''}</i>` }).join('')}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${p.mark[w]}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}</div>` }).join('');
-      wrap(el, `<div class="dubd"><div class="u9">${boards}</div></div>${side(S, p, 'tvuttt', 'Win three boards in a row', s => p.mark[s], s => p.scores[s], p.phase === 'play' ? turnMsg(S, p) + `<br><small style="font-size:32px;opacity:.8">${p.nb == null ? 'Play on any open board' : 'Play on the glowing board'}</small>` : '')}`) },
-    tvrps(el, S, p) { const H = RPSI, sh = p.show;
-      const hand = s => { const pc = colOf(S, s); if (sh) return `<div class="hd" style="--pc:${pc}"><div class="hand ${sh.w === s ? 'win' : sh.w ? 'lose' : ''}">${H[sh[s]]}</div><b>${nm(S, s)}</b><small>${p.wins[s]} win${p.wins[s] === 1 ? '' : 's'}</small></div>`;
-        return `<div class="hd" style="--pc:${pc}"><div class="hand wait">${p.locked[s] ? '✔️' : '❔'}</div><b>${nm(S, s)}</b><small>${p.locked[s] ? 'Ready' : 'Picking…'} · ${p.wins[s]} win${p.wins[s] === 1 ? '' : 's'}</small></div>` };
-      const msg = sh ? (sh.w ? `${nm(S, sh.w)} wins round ${p.rd}` : 'Same hand. Nobody wins this round') : `Round ${p.rd}: pick on your phone`;
-      wrap(el, `<div class="dubd" style="width:1920px;left:0;top:120px;height:760px"><div class="rps">${hand(p.P[0])}<div class="vs">VS</div>${hand(p.P[1])}</div></div><div style="position:absolute;left:0;right:0;top:40px;text-align:center"><div class="duttl" style="font-size:96px">Rock Paper Scissors</div><div class="dusub">First to 3 wins</div></div><div class="dumsg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:60px;width:1000px">${msg}</div>`) },
-    tvmanc(el, S, p) { const [a, z] = p.P, b = p.b, L1 = p.last, newp = new Set(L1 ? [L1.end] : []);
-      const seeds = (n, i) => { let h = ''; for (let k = 0; k < Math.min(n, 18); k++) { const ang = k * 2.4 + i, rad = 12 + (k % 6) * 7.5; h += `<u style="left:calc(50% + ${Math.cos(ang) * rad}px - 13px);top:calc(50% + ${Math.sin(ang) * rad}px - 13px);--sc:${['#7FD1FF', '#FF8FB1', '#FFD447', '#9BF0B5'][k % 4]}"></u>` } return `<span class="sd">${h}</span>` };
-      const pit = (i, own) => `<i class="${own ? 'mine' : ''} ${newp.has(i) ? 'new' : ''}" style="--pc:${colOf(S, own)}">${seeds(b[i], i)}<span class="n">${b[i]}</span></i>`;
-      const top = [12, 11, 10, 9, 8, 7].map(i => pit(i, z)).join(''), bot = [0, 1, 2, 3, 4, 5].map(i => pit(i, a)).join('');
-      const msg = p.phase === 'play' ? (L1 && L1.again && p.turn === L1.by ? `${nm(S, L1.by)} ended in their store. Go again!` : L1 && L1.cap ? `${nm(S, L1.by)} captured ${L1.cap}!` : turnMsg(S, p)) : '';
-      wrap(el, `<div class="dubd" style="left:24px;width:1300px"><div class="mc"><i class="store mine" style="--pc:${colOf(S, z)};grid-column:1;grid-row:1/3">${seeds(b[13], 13)}<span class="n">${b[13]}</span></i>${top}<i class="store mine" style="--pc:${colOf(S, a)};grid-column:8;grid-row:1/3">${seeds(b[6], 6)}<span class="n">${b[6]}</span></i>${bot}</div></div>${side(S, p, 'tvmanc', 'Most seeds in your store wins', null, s => s === a ? b[6] : b[13], msg)}`) },
+        return `<div class="ub ${nx ? 'nx' : p.phase === 'play' && !w ? 'off' : ''} ${w ? 'done' : ''} ${w && !psw[b] ? 'just' : ''} ${win.has(b) ? 'win' : ''}" style="--tc:${tc}">${Array.from({ length: 9 }, (_, c) => { const s = p.b[b * 9 + c], nw = b * 9 + c === p.last; return `<i class="${nw ? 'new' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}">${s ? xo(p.mark[s], nw && moved) : ''}</i>` }).join('')}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${xo(p.mark[w])}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}</div>` }).join('');
+      wrap(el, `<div class="dubd"><div class="u9" style="--tc:${tc}">${boards}<span class="usend"></span></div></div>${side(S, p, 'tvuttt', 'Win three boards in a row', s => `<svg viewBox="0 0 100 100" width="44" height="44">${xo(p.mark[s]).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/class="o[^"]*"/g, 'style="display:none"').replace(/class="c[^"]*"/g, 'style="fill:none;stroke:#fff;stroke-width:19;stroke-linecap:round"')}</svg>`, s => p.scores[s], p.phase === 'play' ? turnMsg(S, p) + `<br><small style="font-size:32px;opacity:.8">${p.nb == null ? 'Play on any open board' : 'Play on the glowing board'}</small>` : wonMsg(S, p, 'wins!'))}`);
+      el.__usw = { g: p.gid, sw: p.sw.slice() };
+      // the square you played flies out and becomes the next board, so the rule explains itself
+      if (moved && p.nb != null && p.phase === 'play' && p.last != null) { const u = el.querySelector('.u9'), fly = u && u.querySelector('.usend'), ubs = u && u.querySelectorAll('.ub'); if (fly && ubs) { const a = ubs[Math.floor(p.last / 9)], c = a.querySelectorAll('i')[p.last % 9], d = ubs[p.nb];
+        const x0 = a.offsetLeft + a.clientLeft + c.offsetLeft, y0 = a.offsetTop + a.clientTop + c.offsetTop;
+        fly.animate([{ opacity: 1, transform: `translate(${x0}px,${y0}px)`, width: '88px', height: '88px' }, { opacity: 1, transform: `translate(${x0}px,${y0}px)`, width: '88px', height: '88px', offset: .3 }, { opacity: 1, transform: `translate(${d.offsetLeft}px,${d.offsetTop}px)`, width: d.offsetWidth + 'px', height: d.offsetHeight + 'px', offset: .85 }, { opacity: 0, transform: `translate(${d.offsetLeft}px,${d.offsetTop}px)`, width: d.offsetWidth + 'px', height: d.offsetHeight + 'px' }], { duration: 1050, easing: 'ease-in-out' }) } } },
+    tvrps(el, S, p) { const H = RPSI, id = p.gid + ':' + p.rd, now = Date.now();
+      // rock, paper, scissors, shoot! three shakes with the words, then both hands open
+      if (p.show && el.__rp !== id) { const fresh = el.__rpw === id; el.__rp = id; el.__rt = fresh ? now : now - 9999;
+        if (fresh) [0, 1, 2, 3].forEach(k => { sfx(k < 3 ? 'tok' : 'pop', k * 460); setTimeout(() => { const S2 = L.state; if (S2 && S2.key === 'tvrps' && S2.pub && el.isConnected) TV.tvrps(el, S2, S2.pub) }, k * 460 + 15) }), p.show.w && sfx('score', 1750) }
+      if (!p.show) el.__rpw = id;
+      const step = p.show ? Math.min(4, Math.floor((now - el.__rt) / 460)) : -1, sh = p.show && step >= 3 ? p.show : null;
+      const pips = s => `<div class="pips">${[0, 1, 2].map(i => `<u class="${i < p.wins[s] - (p.show && !sh && p.show.w === s ? 1 : 0) ? 'on' : ''}"></u>`).join('')}</div>`;
+      const hand = s => { const pc = colOf(S, s); if (sh) return `<div class="hd" style="--pc:${pc}"><div class="hand pop ${sh.w === s ? 'win' : sh.w ? 'lose' : ''}">${H[sh[s]]}</div><b>${nm(S, s)}</b>${pips(s)}</div>`;
+        if (p.show) return `<div class="hd" style="--pc:${pc}"><div class="hand shk">${H.r}</div><b>${nm(S, s)}</b>${pips(s)}</div>`;
+        return `<div class="hd" style="--pc:${pc}"><div class="hand ${p.locked[s] ? '' : 'wait'}">${p.locked[s] ? H.r : '❔'}</div><b>${nm(S, s)}</b><small>${p.locked[s] ? 'Ready!' : 'Picking…'}</small>${pips(s)}</div>` };
+      const msg = sh ? (sh.w ? `${nm(S, sh.w)} wins round ${p.rd}! <small style="font-size:32px;opacity:.85">${({ r: 'Rock crushes scissors', p: 'Paper covers rock', s: 'Scissors cut paper' })[sh[sh.w]]}</small>` : 'Same hand! Go again') : p.show ? 'Here it comes…' : `Round ${p.rd}: pick on your phone`;
+      const vs = sh ? '<div class="vs cnt">Shoot!</div>' : p.show ? `<div class="vs cnt">${['Rock', 'Paper', 'Scissors'][step] || ''}</div>` : '<div class="vs">VS</div>';
+      wrap(el, `<div class="dubd" style="width:1920px;left:0;top:120px;height:800px"><div class="rps" style="gap:60px">${hand(p.P[0])}${vs}${hand(p.P[1])}</div></div><div style="position:absolute;left:0;right:0;top:40px;text-align:center"><div class="duttl" style="font-size:96px">Rock Paper Scissors</div><div class="dusub">First to 3 wins</div></div><div class="dumsg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:1000px">${msg}</div>`) },
+    tvmanc(el, S, p) { MC.tv(el, S, p) },
   };
   /* ---------- phone ---------- */
   const PH = {
     tvc4(S, p, me, my) { const full = c => !!p.b[c];
-      return `${p.b.length ? `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}>▼</button>`).join('')}</div>` : ''}<div class="c4p">${p.b.map(s => `<button disabled>${s ? `<b style="--pc:${colOf(S, s)}"></b>` : ''}</button>`).join('')}</div>` },
-    tvttt(S, p, me, my) { return `<div class="t3p">${p.b.map((s, i) => `<button style="--pc:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? p.mark[s] : ''}</button>`).join('')}</div><div class="mcst"><span>You are ${p.mark[me]}</span><span>Game ${p.g} · first to 3</span></div>` },
-    tvuttt(S, p, me, my) { return `<div class="u9p">${Array.from({ length: 9 }, (_, b) => { const w = p.sw[b], nx = my && !w && (p.nb == null || p.nb === b);
-        return `<div class="ub ${nx ? 'nx' : ''}">${Array.from({ length: 9 }, (_, c) => { const i = b * 9 + c, s = p.b[i], ok = nx && !s; return `<button class="${ok ? 'ok' : ''}" style="--pc:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${ok ? '' : 'disabled'}>${s ? p.mark[s] : ''}</button>` }).join('')}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${p.mark[w]}</div>` : ''}</div>` }).join('')}</div><div class="mcst"><span>You are ${p.mark[me]}</span><span>${p.nb == null ? 'Any open board' : 'Glowing board'}</span></div>` },
+      return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}>▼</button>`).join('')}</div><div class="c4p">${p.b.map((s, i) => { const c = i % 7, ok = my && !full(c); return `<button class="${ok ? 'tapc' : ''} ${i === p.last ? 'lst' : ''}" ${ok ? `data-a="du" data-v='{"a":"drop","c":${c}}'` : 'disabled'}>${s ? `<b style="--pc:${colOf(S, s)}"></b>` : ''}</button>` }).join('')}</div>${my ? '<div class="hs" style="text-align:center">Tap a column to drop your disc</div>' : ''}` },
+    tvttt(S, p, me, my) { return `<div class="t3p">${p.b.map((s, i) => `<button style="--pc:${s ? colOf(S, s) : '#000'};color:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>Game ${p.g} · first to 3</span></div>` },
+    tvuttt(S, p, me, my) { const sm = (mini) => `<div class="u9p ${mini ? 'mini' : ''}">${Array.from({ length: 9 }, (_, b) => { const w = p.sw[b], nx = my && !w && (p.nb == null || p.nb === b);
+        return `<div class="ub ${nx ? 'nx' : ''}">${Array.from({ length: 9 }, (_, c) => { const i = b * 9 + c, s = p.b[i], ok = !mini && nx && !s; return `<button class="${ok ? 'ok' : ''}" style="color:${s ? colOf(S, s) : '#000'}" ${ok ? `data-a="du" data-v='{"a":"mark","i":${i}}'` : 'disabled'}>${s ? xo(p.mark[s]) : ''}</button>` }).join('')}${w && w !== 'tie' ? `<div class="big" style="color:${colOf(S, w)}">${xo(p.mark[w])}</div>` : ''}</div>` }).join('')}</div>`;
+      // sent to one board: show that board big enough to tap, with the whole table small under it
+      const zoom = my && p.nb != null && !document.documentElement.classList.contains('once') ? `<div class="zoom" style="--tc:${colOf(S, me)}">${Array.from({ length: 9 }, (_, c) => { const i = p.nb * 9 + c, s = p.b[i]; return `<button style="color:${s ? colOf(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>` }).join('')}</div>` : '';
+      return `${zoom}${sm(!!zoom)}<div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>${!my ? '' : p.nb == null ? 'Play on any open board' : 'Play on this board'}</span></div>` },
     tvrps(S, p, me) { const mine = p.locked[me], H = [['r', RPSI.r, 'Rock'], ['p', RPSI.p, 'Paper'], ['s', RPSI.s, 'Scissors']];
+      if (p.show && (p.at || 0) > L.now()) { clearTimeout(PH.__rt); PH.__rt = setTimeout(() => { try { const S2 = L.state, el = document.querySelector('.duph'); if (S2 && S2.key === 'tvrps' && el) { const h = el.parentNode; h.__hk = null; GV.tvrps.ph(h, S2) } } catch (_) { } }, Math.max(60, p.at - L.now() + 40)); return `<div class="dupill">Rock, paper, scissors… look at the TV!</div>` }
       if (p.show) return `<div class="dupill">${p.show.w === me ? 'You win this round!' : p.show.w ? 'They win this round' : 'Same hand!'}</div>`;
       return `<div class="rpsp">${H.map(([k, e, t]) => `<button data-a="du" data-v='{"a":"pick","v":"${k}"}' ${mine ? 'disabled' : ''}>${e}<span>${t}</span></button>`).join('')}</div>` },
     tvmanc(S, p, me, my) { const side = p.P.indexOf(me), b = p.b, base = side ? 7 : 0, oppBase = side ? 0 : 7, myStore = side ? 13 : 6, oStore = side ? 6 : 13;
-      return `<div class="mcst"><span>Their store ${b[oStore]}</span><span>Your store ${b[myStore]}</span></div><div class="mcrow">${[5, 4, 3, 2, 1, 0].map(k => `<i>${b[oppBase + k]}</i>`).join('')}</div><div class="mcp">${[0, 1, 2, 3, 4, 5].map(k => `<button style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"sow","i":${k}}' ${!my || !b[base + k] ? 'disabled' : ''}>${b[base + k]}</button>`).join('')}</div><div class="hs" style="text-align:center;font-size:13px">Your pits, sowing left to right toward your store</div>` },
+      const op = p.P[1 - side], SC = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'];
+      const sd = (n, i) => `<span class="sd">${Array.from({ length: Math.min(n, 11) }, (_, k) => { const a = k * 2.4 + i, d = k ? 7 + (k % 4) * 2.4 : 0; return `<u style="left:calc(50% + ${(Math.cos(a) * d - 5.5).toFixed(1)}px);top:calc(50% + ${(Math.sin(a) * d * 1.75 - 5.5).toFixed(1)}px);--sc:${SC[(k + i) % 6]}"></u>` }).join('')}</span>`;
+      return `<div class="mcb"><div class="st" style="--pc:${colOf(S, op)}">${b[oStore]}<small>${nm(S, op).slice(0, 7)}</small></div><div class="mcm"><div class="mcrow" style="--pc:${colOf(S, op)}">${[5, 4, 3, 2, 1, 0].map(k => `<i>${sd(b[oppBase + k], k)}${b[oppBase + k]}</i>`).join('')}</div><div class="mcarr">your seeds go this way ▶</div><div class="mcp">${[0, 1, 2, 3, 4, 5].map(k => { const n = b[base + k], ok = my && n; return `<button class="${ok ? 'can' : ''} ${ok && (n % 13) === 6 - k ? 'again' : ''}" style="--pc:${colOf(S, me)}" ${ok ? `data-a="du" data-v='{"a":"sow","i":${k}}'` : 'disabled'}>${sd(n, k)}${n}</button>` }).join('')}</div></div><div class="st" style="--pc:${colOf(S, me)}">${b[myStore]}<small>You</small></div></div><div class="hs" style="text-align:center">${my ? 'Tap a pit to drop its seeds one by one. End in your store to go again.' : 'Watch the seeds on the TV'}</div>` },
   };
+  // both players at a glance on the phone: face, name, disc or mark, score
+  const two = (S, p, key, me) => `<div class="dutwo">${[me, p.P.find(x => x !== me)].map(s => { const i = p.P.indexOf(s), v = key === 'tvc4' ? '<u></u>' : key === 'tvttt' ? p.wins[s] : key === 'tvuttt' ? p.scores[s] : key === 'tvrps' ? p.wins[s] - (p.show && p.show.w === s && (p.at || 0) > L.now() ? 1 : 0) : p.b[i ? 13 : 6]; return `<div class="${key !== 'tvrps' && p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${s === me ? 'You' : nm(S, s)}</b><em>${v}</em></div>` }).join('')}</div>`;
   function mk(key) {
     return {
       title: TT[key], hideHost: true, noBubble: true, noLeadBan: true,
@@ -146,9 +265,9 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
       ph(el, S) { const p = S.pub, me = L.seat; if (!p) return;
         if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
         if (p.phase === 'end' || p.over) { const w = p.over && p.over.winner; return paint(el, `<div class="cxwait duend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You win!' : w === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`) }
-        const my = key === 'tvrps' ? !p.locked[me] && !p.show : p.turn === me, op = p.P.find(x => x !== me);
-        const pill = key === 'tvrps' ? (p.show ? '' : p.locked[me] ? `Locked in. Waiting for ${nm(S, op)}` : `Round ${p.rd}: pick your hand`) : my ? 'Your turn' : `${nm(S, op)}’s turn`;
-        paint(el, `<div class="duph"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}${PH[key](S, p, me, my)}</div>`) },
+        const my = key === 'tvrps' ? !p.locked[me] && !p.show : p.phase === 'play' && p.turn === me, op = p.P.find(x => x !== me);
+        const pill = p.phase === 'won' ? (p.win === me ? 'You did it!' : p.win === 'tie' ? 'It’s a tie!' : `${nm(S, p.win)} wins this one`) : key === 'tvrps' ? (p.show ? '' : p.locked[me] ? `Locked in. Waiting for ${nm(S, op)}` : `Round ${p.rd}: pick your hand`) : my ? 'Your turn' : `${nm(S, op)}’s turn`;
+        paint(el, `<div class="duph"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}<div class="dubox">${two(S, p, key, me)}${PH[key](S, p, me, my)}</div></div>`) },
       act(a, b) { if (a !== 'du') return; let v = null; try { v = JSON.parse(b.dataset.v) } catch (_) { } if (!v) return; const { a: x } = v; delete v.a; L.g(x, v); L.buzz && L.buzz(15) },
     };
   }

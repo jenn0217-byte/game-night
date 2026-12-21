@@ -63,8 +63,10 @@ const sbFireSym=`<symbol id="sbFire" overflow="visible"><path d="M0 2.5C-2.4 2.5
       <rect x="0" y="0" width="${W}" height="${W}" rx="1.5" fill="url(#seWater)"/><defs><linearGradient id="seWater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A6EB1"/><stop offset=".18" stop-color="#2B89DC"/><stop offset=".82" stop-color="#2B89DC"/><stop offset="1" stop-color="#1A6EB1"/></linearGradient></defs>
       ${lab ? `<g class="se-lab">${lab}</g>` : ''}<path d="${grid}" fill="none" stroke="#2372BB" stroke-width=".35"/><g>${ships}</g><g>${marks}</g>${o.fx || ''}${pins}${taps}</svg>`;
   }
+  // moving water on top of a sea (one image sliding, cheap): never catches taps
+  const water = (svg, lab) => { const W = SN * 10, a = lab ? [7 / (W + 8.5), 6.5 / (W + 8), W / (W + 8.5), W / (W + 8)] : [1 / (W + 2), 1 / (W + 2), W / (W + 2), W / (W + 2)], q = v => (v * 100).toFixed(2) + '%'; return `<div class="sewrap">${svg}<i class="sewv" style="left:${q(a[0])};top:${q(a[1])};width:${q(a[2])};height:${q(a[3])}"><u style="--chd:-${(L.now() % 14000)}ms"></u></i></div>` };
   const track = (S, t) => { const p = S.pub, V = shown(S), sz = (p.sizes[t] || p.sizes0).slice(), ns = (p.sunk[t] || []).filter(sh => !V.sunkHide.has(t + ':' + sh.join(','))).map(sh => sh.length);
-    return `<span class="se-trk">${sz.sort((a, b) => b - a).map(L2 => { const i = ns.indexOf(L2), d = i >= 0; if (d) ns.splice(i, 1); return `<i class="${d ? 'd' : ''}" style="width:${L2 * 13}px"></i>` }).join('')}</span>` };
+    return `<span class="se-trk">${sz.sort((a, b) => b - a).map(L2 => { const i = ns.indexOf(L2), d = i >= 0; if (d) ns.splice(i, 1); return `<i class="${d ? 'd' : ''}"><svg viewBox="0 0 ${L2 * 10} 10" style="aspect-ratio:${L2}">${sbSprite(L2, { sil: 1 })}</svg></i>` }).join('')}</span>` };
   const afloat = (S, t) => { const p = S.pub, V = shown(S); return (p.sizes[t] || p.sizes0).length - (p.sunk[t] || []).filter(sh => !V.sunkHide.has(t + ':' + sh.join(','))).length };
 
   if (!document.getElementById('se-css')) { const st = document.createElement('style'); st.id = 'se-css'; st.textContent = `
@@ -83,12 +85,14 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
 .secard{position:relative;width:var(--cw);display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:28px;background:linear-gradient(#2b2a4a,#1b1a2c);border:4px solid var(--pc);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s}
 .secard.tgt{transform:scale(1.05);box-shadow:0 0 0 6px var(--sc,#FFD447),0 0 50px var(--sc,#FFD447)}
 .secard.out .se-sea{filter:grayscale(.75) brightness(.7)}
-.sehd{display:flex;align-items:center;gap:12px}:root .sehd .av{width:58px!important;height:58px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .sehd .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.sehd b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sehd{display:flex;align-items:center;gap:12px}:root .sehd .av{width:76px!important;height:76px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .sehd .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
+.sehd b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:38px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sehd .meta{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-.se-trk{display:flex;flex-wrap:wrap;gap:4px}.se-trk i{height:12px;border-radius:6px;background:#e8f1ff}.se-trk i.d{background:#e3301c;opacity:.55;background-image:linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%)}
+.se-trk{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:center}.se-trk i{position:relative;display:block;height:var(--th,25px)}.se-trk i svg{height:100%;display:block}.se-trk i.d svg{opacity:.32}.se-trk i.d::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:5px;margin-top:-2px;border-radius:3px;background:#FF4A3D;transform:rotate(-12deg)}
+.sewrap{position:relative}.sewv{position:absolute;overflow:hidden;border-radius:8px;pointer-events:none}.sewv u{position:absolute;left:-160px;right:0;top:-80px;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M12 20q9-9 18 0t18 0' opacity='.34'/%3E%3Cpath d='M92 34q8-8 16 0t16 0' opacity='.24'/%3E%3Cpath d='M44 62q10-9 20 0t20 0' opacity='.28'/%3E%3C/g%3E%3C/svg%3E") 0 0/160px 80px;animation:sewv 14s linear infinite;animation-delay:var(--chd)}@keyframes sewv{50%{transform:translate(80px,22px)}to{transform:translate(160px,80px)}}
+.seban .tm{display:flex;align-items:center;gap:10px;min-width:0!important;padding:6px 20px 6px 14px;border-radius:99px;background:#fff!important;color:#2A2D3A!important;font-size:46px!important;line-height:1}.seban .tm svg{width:40px;height:40px}.seban .tm.hot{color:#D81F5B!important;animation:setm .5s ease-in-out infinite alternate}@keyframes setm{to{transform:scale(1.08)}}
 .se-sea{width:100%;display:block;border-radius:10px}.se-sea .se-lab text{font-size:5px;fill:#cfe4ff;text-anchor:middle;font-weight:700}.sep .se-sea .se-lab text{fill:#3a5b85}
-.sefoot{text-align:center;font-weight:700;font-size:22px;min-height:28px}.sefoot.ok{color:#7CF0B0}
+.sefoot{text-align:center;font-weight:700;font-size:30px;min-height:38px}.sefoot.ok{color:#7CF0B0}.sefoot .sd{display:inline-block;width:24px;height:24px;margin:0 5px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff;opacity:.55;vertical-align:-4px}.sefoot .sd.on{background:#7CF0B0;box-shadow:none;opacity:1}
 .seout{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-8deg);font-family:"SW Display",ui-rounded,sans-serif;font-size:56px;color:#fff;background:#c8264f;padding:6px 26px;border-radius:16px;box-shadow:0 8px 0 #7a1230}
 .sefire{position:absolute;left:50%;top:-58px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--sc);padding:6px 18px 6px 6px;border-radius:999px;font-family:"SW Display",ui-rounded,sans-serif;font-size:26px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4);animation:sein .25s both}
 :root .sefire .av{width:44px!important;height:44px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;border:0!important;box-sizing:border-box}:root .sefire .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
@@ -97,6 +101,7 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
 @keyframes sepop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 @keyframes sein{from{opacity:0;transform:translateX(-50%) translateY(10px)}}
 .se-boom circle{animation:seboom .6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes seboom{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.6)}}
+.se-spk circle{animation:sespk .65s cubic-bezier(.2,.7,.4,1) both}@keyframes sespk{0%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
 .seset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:760px;z-index:2}
 .seset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:84px;color:#FFD447;text-shadow:0 6px 0 rgba(0,0,0,.45)}
 .seset p{font-size:28px;font-weight:700;margin:10px 0}.seset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.seset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
@@ -104,6 +109,7 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
 .seset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.seset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.seset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFD447}
 /* phone */
 .sep{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.sep .sebtns .btn,.sep>.btn{font-size:20px}.sep>.btn:disabled{opacity:1!important;background:#EADFE8!important;color:#6A5A70!important}.semine .se-trk{--th:16px}
 .sep .se-sea{border-radius:12px;box-shadow:0 6px 18px rgba(10,40,90,.25)}
 .setabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px}.setabs button{flex:none;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:4px 12px 4px 4px;background:rgba(127,127,127,.14);font:inherit;font-weight:800;font-size:14px;color:inherit}
 :root .setabs button .av{width:34px!important;height:34px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--pc);border:0!important;box-sizing:border-box}:root .setabs button .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
@@ -125,21 +131,21 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
       <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the sea size and starts on their phone</p></div></div>`;
     const V = shown(S), R = p.reveal, cur = R && V.cur >= 0 && V.t >= 0 ? R[V.cur] : null, shotT = cur ? V.t - V.cur * p.shotMs : 0;
     const secs = p.dl ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0, aimMs = 30000;
-    const sub = p.phase === 'place' ? 'Hide your fleet on your phone' : p.phase === 'aim' ? `Pick ${p.spv} shots on your phone, then FIRE` : p.phase === 'reveal' ? 'Fire!' : '';
+    const sub = p.phase === 'place' ? 'Hide your fleet on your phone' : p.phase === 'aim' ? ((w => !w.length ? 'Everyone is ready!' : w.length < P.filter(s => !p.out[s]).length ? `Waiting for ${w.map(s => nm(S, s)).join(' and ')}` : `Pick ${p.spv} spots on your phone, then FIRE`)(P.filter(s => !p.out[s] && !p.locked[s]))) : p.phase === 'reveal' ? 'Fire!' : '';
     const strip = p.phase === 'aim' ? Math.max(0, (p.dl - L.now()) / aimMs * 100) : p.phase === 'place' ? Math.max(0, (p.dl - L.now()) / 45000 * 100) : 0;
-    const ban = `<div class="seban"><div><b>${p.phase === 'place' ? 'HIDE YOUR SHIPS' : 'VOLLEY ' + p.volley}</b><span>${sub}</span></div>${p.phase === 'aim' || p.phase === 'place' ? `<div class="tm">${secs}</div>` : ''}<i class="sestrip" style="width:${strip.toFixed(1)}%"></i></div>`;
-    const cw = Math.min(560, Math.floor((1860 - (n - 1) * 26) / n) - 0);
+    const ban = `<div class="seban"><div><b>${p.phase === 'place' ? 'HIDE YOUR SHIPS' : 'ROUND ' + p.volley}</b><span>${sub}</span></div>${p.phase === 'aim' || p.phase === 'place' ? `<div class="tm ${secs <= 5 ? 'hot' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8.4"/><path d="M12 8.6V13l3 2M9.4 2.2h5.2"/></svg>${secs}</div>` : ''}<i class="sestrip" style="width:${strip.toFixed(1)}%"></i></div>`;
+    const cw = Math.min(650, Math.floor((1860 - (n - 1) * 26) / n) - 0);
     const cards = P.map(s => {
       const out = p.out[s] && !(R && R.some((o, i) => o.t === s && o.out && i * p.shotMs + p.shotMs * .5 > V.t)), isT = cur && cur.t === s && shotT < p.shotMs;
       let foot = '';
       if (p.phase === 'place') foot = p.ready[s] ? '<div class="sefoot ok">✓ Fleet hidden</div>' : '<div class="sefoot">Hiding ships…</div>';
-      else if (p.phase === 'aim') foot = out ? '<div class="sefoot">&nbsp;</div>' : p.locked[s] ? '<div class="sefoot ok">✓ Locked in</div>' : `<div class="sefoot">Aiming… ${p.npick[s] || 0}/${p.spv}</div>`;
+      else if (p.phase === 'aim') foot = out ? '<div class="sefoot">&nbsp;</div>' : p.locked[s] ? '<div class="sefoot ok">✓ Locked in</div>' : `<div class="sefoot">Aiming ${Array.from({ length: p.spv }, (_, i) => `<i class="sd ${i < (p.npick[s] || 0) ? 'on' : ''}"></i>`).join('')}</div>`;
       else foot = `<div class="sefoot">${afloat(S, s)} ship${afloat(S, s) === 1 ? '' : 's'} afloat</div>`;
       let fx = '';
-      if (isT) { SN = p.n; const [x, y] = sbXY(cur.c), col = colOf(S, cur.by); fx = shotT < p.shotMs * .5 ? `<g><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>` : `<g class="se-boom"><circle cx="${x}" cy="${y}" r="6" fill="${cur.r ? '#FFB21A' : '#fff'}" opacity=".9"/></g>` }
+      if (isT) { SN = p.n; const [x, y] = sbXY(cur.c), col = colOf(S, cur.by); fx = shotT < p.shotMs * .5 ? `<g><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>` : (cur.r ? `<g class="se-boom"><circle cx="${x}" cy="${y}" r="11" fill="#FF6A2B" opacity=".9"/><circle cx="${x}" cy="${y}" r="7" fill="#FFD447"/></g><g class="se-spk">${Array.from({ length: 10 }, (_, k) => `<circle cx="${x}" cy="${y}" r="${k % 2 ? 1.3 : 1.9}" fill="${k % 3 ? '#FFB21A' : '#fff'}" style="--x:${(Math.cos(k * .63) * 15).toFixed(1)}px;--y:${(Math.sin(k * .63) * 15).toFixed(1)}px"/>`).join('')}</g>` : `<g class="se-boom"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#DDF1FF" stroke-width="1.4"/></g><g class="se-spk">${Array.from({ length: 8 }, (_, k) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff" style="--x:${((k - 3.5) * 2.4).toFixed(1)}px;--y:${(-13 + Math.abs(k - 3.5) * 2).toFixed(1)}px"/>`).join('')}</g>`) }
       const pop = isT && shotT >= p.shotMs * .5 ? `<div class="sepop ${cur.sunk ? 'sunk' : cur.r ? 'hit' : 'miss'}">${cur.out ? 'FLEET SUNK!' : cur.sunk ? 'SUNK!' : cur.r ? 'HIT!' : cur.dup ? 'ALREADY HIT' : 'SPLASH'}</div>` : '';
       const fire = isT ? `<div class="sefire" style="--sc:${colOf(S, cur.by)}">${L.av(cur.by)}${nm(S, cur.by)} fires at ${cellName(cur.c)}</div>` : '';
-      return `<div class="secard ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div></div>${sea(S, s, { fx, labels: n <= 3 })}${foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
+      return `<div class="secard ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div></div>${water(sea(S, s, { fx, labels: n <= 3 }), n <= 3)}${foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
     }).join('');
     return `<div class="setv">${ban}<div class="serow">${cards}</div></div>`;
   }
@@ -171,13 +177,13 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
       if (p.phase === 'aim' && !pv.locked) {
         let tab = el.__seTab; if (!rivals.includes(tab)) tab = el.__seTab = rivals[0];
         const picks = pv.picks || [], left = p.spv - picks.length;
-        return paint(el, `<div class="sep"><div class="sehd2" style="--pc:${colOf(S, me)}"><span>Volley ${p.volley}: ${left ? `pick ${left} more` : 'ready to fire'}</span><span class="dots">${Array.from({ length: p.spv }, (_, i) => `<i class="${i < picks.length ? 'on' : ''}"></i>`).join('')}</span></div>
-          <div class="setabs">${rivals.map(s => `<button class="${s === tab ? 'on' : ''}" style="--pc:${colOf(S, s)}" data-a="se-tab" data-t="${s}">${L.av(s)}${nm(S, s)} <em>${picks.filter(q => q.t === s).length ? '🎯' + picks.filter(q => q.t === s).length : afloat(S, s) + '⛴'}</em></button>`).join('')}</div>
-          ${sea(S, tab, { act: 'se-c', labels: true, pins: picks.filter(q => q.t === tab).map(q => ({ c: q.c, col: colOf(S, me) })) })}
-          <button class="btn pink" data-a="se-fire" ${picks.length ? '' : 'disabled'}>${picks.length < p.spv ? `Fire ${picks.length} shot${picks.length === 1 ? '' : 's'}` : 'FIRE!'}</button>${mine}</div>`);
+        return paint(el, `<div class="sep"><div class="sehd2" style="--pc:${colOf(S, me)}"><span>${left ? `Tap ${left} ${left < p.spv ? 'more ' : ''}spot${left === 1 ? '' : 's'}` : 'Ready to fire!'}</span><span class="dots">${Array.from({ length: p.spv }, (_, i) => `<i class="${i < picks.length ? 'on' : ''}"></i>`).join('')}</span></div>
+          <div class="setabs">${rivals.map(s => `<button class="${s === tab ? 'on' : ''}" style="--pc:${colOf(S, s)}" data-a="se-tab" data-t="${s}">${L.av(s)}${nm(S, s)} <em>${picks.filter(q => q.t === s).length ? '🎯' + picks.filter(q => q.t === s).length : afloat(S, s) + ' ship' + (afloat(S, s) === 1 ? '' : 's')}</em></button>`).join('')}</div>
+          ${water(sea(S, tab, { act: 'se-c', labels: true, pins: picks.filter(q => q.t === tab).map(q => ({ c: q.c, col: '#FFE14D' })) }), true)}
+          <button class="btn pink" data-a="se-fire" ${picks.length ? '' : 'disabled'}>${!picks.length ? `Tap ${p.spv} spots on the water` : picks.length < p.spv ? `Fire ${picks.length} now, or tap ${left} more` : 'FIRE!'}</button>${mine}</div>`);
       }
       if (p.phase === 'aim') return paint(el, `<div class="sewait"><b>Shots locked in</b><span>${(pv.picks || []).map(q => `${nm(S, q.t)} ${cellName(q.c)}`).join(' · ')}</span><span>Waiting for the others…</span></div>${mine}`);
-      return paint(el, `<div class="sewait"><b>Watch the TV!</b><span>Volley ${p.volley} is firing</span></div>${mine}`);
+      return paint(el, `<div class="sewait"><b>Watch the TV!</b><span>Every shot is landing now</span></div>${mine}`);
     },
     act(a, b) {
       const d = b && b.dataset || {};
@@ -186,10 +192,11 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
       if (a === 'se-shuf') { L.g('shuf'); L.buzz && L.buzz(10) }
       if (a === 'se-ready') { L.g('ready'); L.buzz && L.buzz(20) }
       if (a === 'se-tab') { const el = document.getElementById('gm'); if (el) { el.__seTab = d.t; el.__hk = null; GV.tvsea.ph(el, L.state) } }
-      if (a === 'se-c') { L.g('pick', { t: d.t, c: +d.c }); L.buzz && L.buzz(12) }
+      if (a === 'se-c') { L.g('pick', { tg: d.t, c: +d.c }) /* bdn-seatap */; L.buzz && L.buzz(12) }
       if (a === 'se-fire') { L.g('fire'); L.buzz && L.buzz([20, 30, 60]) }
     },
   });
   // phones follow the TV's reveal: repaint while a volley is firing
   setInterval(() => { try { const S = L.state; if (!S || S.key !== 'tvsea' || !S.pub || S.pub.phase !== 'reveal' || document.documentElement.classList.contains('tv')) return; const el = document.getElementById('gm'); if (el) GV.tvsea.ph(el, S) } catch (_) { } }, 300);
 })();
+/* bdn-p2 */

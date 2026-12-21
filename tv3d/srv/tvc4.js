@@ -8,6 +8,8 @@ const nmOf = (ctx, s) => (ctx.names || {})[s] || s;
 function base(ctx, extra) { const r = ctx.rng || Math.random, P = (ctx.players || ['p1', 'p2']).slice(0, 2); return Object.assign({ P, phase: 'play', turn: P[Math.floor(r() * 2)], k: 0, last: null, scores: Object.fromEntries(P.map(s => [s, 0])) }, extra) }
 const oth = (st, s) => st.P.find(x => x !== s);
 function fin(st, ctx, w, sum, hl) { if (st.phase === 'end') return; st.phase = 'end'; st.win = w; ctx.finish(w, sum, hl || []) }
+// bdn-p1: the winning move stays on the board for a moment (line glows, seeds finish dropping) before the results come up
+function hold(st, ctx, ms, w, sum) { if (st.phase !== 'play') return; st.phase = 'won'; st.win = w; ctx.after(ms, () => fin(st, ctx, w, sum)) }
 const LINES3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const line3 = (b, who) => LINES3.find(l => l.every(i => b[i] === who)) || null;
 /* ---------- Connect 4 ---------- */
@@ -22,10 +24,10 @@ const tvc4 = {
   create(ctx, o) { return base(ctx, { b: Array(C4W * C4H).fill(null), opts: o }) },
   input(st, s, m, ctx) { if (st.phase !== 'play' || st.turn !== s || m.a !== 'drop') return; const c = Math.round(+m.c); if (!(c >= 0 && c < C4W)) return; const i = c4drop(st.b, c); if (i < 0) return;
     st.b[i] = s; st.last = i; st.k++; const w = c4win(st.b, i);
-    if (w) { st.line = w; st.scores[s] = 1; return fin(st, ctx, s, `${nmOf(ctx, s)} connects four`) }
-    if (st.b.every(Boolean)) return fin(st, ctx, 'tie', 'The board is full. A tie');
+    if (w) { st.line = w; st.scores[s] = 1; return hold(st, ctx, 3200, s, `${nmOf(ctx, s)} connects four`) }
+    if (st.b.every(Boolean)) return hold(st, ctx, 2200, 'tie', 'The board is full. A tie');
     st.turn = oth(st, s) },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, k: st.k, scores: st.scores } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, win: st.win || null, k: st.k, scores: st.scores } },
   _t: { c4drop, c4win, C4W, C4H },
 };
 /* ---------- Tic Tac Toe (best of 5, first to 3, like the phone) ---------- */
@@ -38,9 +40,9 @@ const tvttt = {
     if (!w && !full) { st.turn = oth(st, s); return }
     st.line = w; if (w) { st.wins[s]++; st.scores = Object.assign({}, st.wins) } st.res = w ? s : 'tie';
     const done = st.P.some(x => st.wins[x] >= 3) || st.g >= 5;
-    if (done) { const [a, b] = st.P, W = st.wins[a] === st.wins[b] ? 'tie' : st.wins[a] > st.wins[b] ? a : b; return fin(st, ctx, W, W === 'tie' ? `Tic Tac Toe ends ${st.wins[a]} to ${st.wins[b]}. A tie` : `${nmOf(ctx, W)} wins ${Math.max(st.wins[a], st.wins[b])} to ${Math.min(st.wins[a], st.wins[b])}`) }
+    if (done) { const [a, b] = st.P, W = st.wins[a] === st.wins[b] ? 'tie' : st.wins[a] > st.wins[b] ? a : b; return hold(st, ctx, 2600, W, W === 'tie' ? `Tic Tac Toe ends ${st.wins[a]} to ${st.wins[b]}. A tie` : `${nmOf(ctx, W)} wins ${Math.max(st.wins[a], st.wins[b])} to ${Math.min(st.wins[a], st.wins[b])}`) }
     st.pause = 1; ctx.after(2600, () => { if (st.phase !== 'play') return; st.g++; st.b = Array(9).fill(null); st.line = null; st.res = null; st.last = null; st.first = oth(st, st.first); st.turn = st.first; st.pause = 0; st.k++ }) },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, g: st.g, wins: st.wins, mark: st.mark, res: st.res || null, pause: !!st.pause, k: st.k, scores: st.scores } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, g: st.g, wins: st.wins, mark: st.mark, win: st.win || null, res: st.res || null, pause: !!st.pause, k: st.k, scores: st.scores } },
   _t: { line3 },
 };
 /* ---------- Super Tic Tac Toe ---------- */
@@ -52,11 +54,11 @@ const tvuttt = {
   create(ctx, o) { const st = base(ctx, { b: Array(81).fill(null), sw: Array(9).fill(null), nb: null, opts: o }); st.mark = { [st.P[0]]: 'X', [st.P[1]]: 'O' }; return st },
   input(st, s, m, ctx) { if (st.phase !== 'play' || st.turn !== s || m.a !== 'mark') return; const i = Math.round(+m.i); if (!uLegal(st).includes(i)) return;
     st.b[i] = s; st.last = i; st.k++; const b = Math.floor(i / 9), c = i % 9; st.sw[b] = uSmall(st, b);
-    const big = line3(st.sw, s); if (big) { st.line = big; st.scores[s] = st.sw.filter(x => x === s).length; return fin(st, ctx, s, `${nmOf(ctx, s)} wins three boards in a row`) }
+    const big = line3(st.sw, s); if (big) { st.line = big; st.scores[s] = st.sw.filter(x => x === s).length; return hold(st, ctx, 3000, s, `${nmOf(ctx, s)} wins three boards in a row`) }
     st.P.forEach(x => st.scores[x] = st.sw.filter(y => y === x).length);
     st.nb = st.sw[c] ? null : c; st.turn = oth(st, s);
-    if (!uLegal(st).length) { const [a, z] = st.P, na = st.scores[a], nz = st.scores[z], W = na === nz ? 'tie' : na > nz ? a : z; return fin(st, ctx, W, W === 'tie' ? 'No moves left. A tie' : `No moves left. ${nmOf(ctx, W)} won more boards`) } },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, sw: st.sw, nb: st.nb, last: st.last, line: st.line || null, mark: st.mark, k: st.k, scores: st.scores, podSub: st.over ? 'Score = small boards won' : undefined /* nrbugs-uttt */ } },
+    if (!uLegal(st).length) { const [a, z] = st.P, na = st.scores[a], nz = st.scores[z], W = na === nz ? 'tie' : na > nz ? a : z; return hold(st, ctx, 2400, W, W === 'tie' ? 'No moves left. A tie' : `No moves left. ${nmOf(ctx, W)} won more boards`) } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, sw: st.sw, nb: st.nb, last: st.last, line: st.line || null, win: st.win || null, mark: st.mark, k: st.k, scores: st.scores, podSub: st.over ? 'Score = small boards won' : undefined /* nrbugs-uttt */ } },
   _t: { uLegal, uSmall },
 };
 /* ---------- Rock Paper Scissors (first to 3) ---------- */
@@ -67,12 +69,12 @@ const tvrps = {
   create(ctx, o) { const st = base(ctx, { rd: 1, pick: {}, wins: {}, show: null, opts: o }); st.P.forEach(s => st.wins[s] = 0); st.dl = Date.now() + 20000; return st },
   begin(st, ctx) { if (st.begun) return; st.begun = 1; st.dl = Date.now() + 20000; st.tm = ctx.after(20000, () => tvrps._t.reveal(st, ctx)) },
   input(st, s, m, ctx) { if (st.phase !== 'play' || st.show || m.a !== 'pick' || !BEATS[m.v] || st.pick[s]) return; st.pick[s] = m.v; st.k++; if (st.P.every(x => st.pick[x])) { ctx.cancel(st.tm); st.tm = ctx.after(600, () => tvrps._t.reveal(st, ctx)) } },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, rd: st.rd, wins: st.wins, locked: Object.fromEntries(st.P.map(s => [s, !!st.pick[s]])), show: st.show, dl: st.dl, k: st.k, scores: st.scores } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, rd: st.rd, wins: st.wins, locked: Object.fromEntries(st.P.map(s => [s, !!st.pick[s]])), show: st.show, at: st.at || 0, dl: st.dl, k: st.k, scores: st.scores } },
   _t: { reveal(st, ctx) { if (st.phase !== 'play' || st.show) return; const r = ctx.rng || Math.random, K = Object.keys(BEATS); st.P.forEach(s => { if (!st.pick[s]) st.pick[s] = K[Math.floor(r() * 3)] });
       const [a, b] = st.P, pa = st.pick[a], pb = st.pick[b], w = pa === pb ? null : BEATS[pa] === pb ? a : b; if (w) st.wins[w]++; st.scores = Object.assign({}, st.wins);
       st.show = { [a]: pa, [b]: pb, w }; st.k++;
-      if (w && st.wins[w] >= 3) { ctx.after(2600, () => fin(st, ctx, w, `${nmOf(ctx, w)} wins ${st.wins[w]} to ${st.wins[oth(st, w)]}`)); return }
-      ctx.after(3000, () => { if (st.phase !== 'play') return; st.rd++; st.pick = {}; st.show = null; st.k++; st.dl = Date.now() + 20000; ctx.cancel(st.tm); st.tm = ctx.after(20000, () => tvrps._t.reveal(st, ctx)) }) }, BEATS },
+      st.at = Date.now() + 1900; if (w && st.wins[w] >= 3) { ctx.after(4700, () => fin(st, ctx, w, `${nmOf(ctx, w)} wins ${st.wins[w]} to ${st.wins[oth(st, w)]}`)); return }
+      ctx.after(4800, () => { if (st.phase !== 'play') return; st.rd++; st.pick = {}; st.show = null; st.k++; st.dl = Date.now() + 20000; ctx.cancel(st.tm); st.tm = ctx.after(20000, () => tvrps._t.reveal(st, ctx)) }) }, BEATS },
 };
 /* ---------- Mancala (Kalah, 4 seeds) ---------- */
 // pits 0-5 = first player's row, 6 = their store; 7-12 = second player's row, 13 = their store
@@ -87,12 +89,12 @@ const tvmanc = {
   blurb: 'Scoop the seeds from one of your pits and drop one in each pit along the way. End in your store for another turn.',
   create(ctx, o) { const st = base(ctx, { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], opts: o }); return st },
   input(st, s, m, ctx) { if (st.phase !== 'play' || st.turn !== s || m.a !== 'sow') return; const side = st.P.indexOf(s), pit = Math.round(+m.i); if (!(pit >= 0 && pit < 6)) return;
-    const r = mSow(st.b, side, pit); if (!r) return; st.b = r.b; st.last = { by: s, pit, end: r.end, again: r.again, cap: r.cap }; st.k++;
+    const r = mSow(st.b, side, pit); if (!r) return; const n0 = st.b[(side ? 7 : 0) + pit]; st.b = r.b; st.last = { by: s, pit, n: n0, end: r.end, again: r.again, cap: r.cap }; st.k++;
     st.scores = { [st.P[0]]: st.b[6], [st.P[1]]: st.b[13] };
     if (mDone(st.b)) { for (let i = 0; i < 6; i++) { st.b[6] += st.b[i]; st.b[i] = 0; st.b[13] += st.b[7 + i]; st.b[7 + i] = 0 } st.scores = { [st.P[0]]: st.b[6], [st.P[1]]: st.b[13] };
-      const [a, z] = st.P, W = st.b[6] === st.b[13] ? 'tie' : st.b[6] > st.b[13] ? a : z; return fin(st, ctx, W, W === 'tie' ? `Mancala ends ${st.b[6]} to ${st.b[13]}. A tie` : `${nmOf(ctx, W)} wins Mancala ${Math.max(st.b[6], st.b[13])} to ${Math.min(st.b[6], st.b[13])}`) }
+      const [a, z] = st.P, W = st.b[6] === st.b[13] ? 'tie' : st.b[6] > st.b[13] ? a : z; return hold(st, ctx, 3400 + n0 * 190, W, W === 'tie' ? `Mancala ends ${st.b[6]} to ${st.b[13]}. A tie` : `${nmOf(ctx, W)} wins Mancala ${Math.max(st.b[6], st.b[13])} to ${Math.min(st.b[6], st.b[13])}`) }
     if (!r.again) st.turn = oth(st, s) },
-  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, k: st.k, scores: st.scores } },
+  pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, win: st.win || null, k: st.k, scores: st.scores } },
   _t: { mSow, mDone },
 };
 module.exports = [tvc4, tvttt, tvuttt, tvrps, tvmanc];

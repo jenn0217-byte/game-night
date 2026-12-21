@@ -127,6 +127,7 @@ module.exports = {
     if (m.a === 'draw') { if (L.length || !st.bone.length || st.drew) return; return draw(st, s, ctx) }
     if (m.a === 'pass') { if (L.length || (st.bone.length && !st.drew)) return; return pass(st, s, ctx) }
   },
+  gone(st, s, ctx) { auto(st, ctx) }, // rh21-gone a phone that drops in the middle of its own turn starts the auto-play clock (the game waited forever)
   pub(st) {
     const n = {}; for (const p of st.P) n[p] = (st.hands[p] || []).length;
     return { gid: st.gid, over: st.over || null, phase: st.phase, P: st.P, R: st.R, H: st.H, round: st.round, eng: st.phase === 'setup' ? 12 : engOf(st.round), engBy: st.eng, trains: st.trains, pend: st.pend, turn: st.turn, drew: st.drew, bone: (st.bone || []).length, counts: n, scores: totals(st), lowWins: 1, totals: totals(st), rounds: st.scores, last: st.last, rend: st.rend, busy: st.busy, sel: st.sel, final: st.final, autoBy: st.autoBy || null, newTile: st.newTile ? { p: st.newTile.p, id: st.newTile.id } : null };

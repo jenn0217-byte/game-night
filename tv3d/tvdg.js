@@ -8,67 +8,67 @@
   const COL = ['#1E2233', '#FFFFFF', '#FF3B5C', '#FF9F1C', '#FFD60A', '#2BB673', '#1F8BFF', '#9B5CFF', '#8B5E3C', '#FFB3C7'], SZ = [6, 14, 30];
   const svgArt = (a, cls) => `<svg class="${cls || ''}" viewBox="0 0 800 800" aria-hidden="true">${(a || []).map(k => { const p = k.p; let d = 'M' + p[0] + ' ' + p[1]; for (let i = 2; i < p.length; i += 2) d += 'L' + p[i] + ' ' + p[i + 1]; if (p.length === 2) d += 'l.1 .1'; return `<path d="${d}" stroke="${k.c}" stroke-width="${k.w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` }).join('')}</svg>`;
   const CSS = `
-html.ingame:has(.dgtv) #stage{top:0;padding:0}
-html.ingame:has(.dgtv) .tvtop,html.ingame:has(.dgtv) #host,html.ingame:has(.dgtv) #bubble{display:none!important}
-.dgtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#2A2D3A;background:#FCE7F0}
-.dgtv .st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
-.dgtv .paper{position:absolute;left:110px;top:50px;width:860px;height:830px;background:#FFFDF6;border-radius:18px;box-shadow:0 18px 40px rgba(42,45,58,.25);transform:rotate(-1.2deg)}
-.dgtv .paper::before,.dgtv .paper::after{content:"";position:absolute;top:-22px;width:190px;height:52px;background:rgba(255,214,232,.85);border-radius:6px}
-.dgtv .paper::before{left:-40px;transform:rotate(-24deg)}.dgtv .paper::after{right:-40px;transform:rotate(24deg)}
-.dgtv .paper svg{position:absolute;left:65px;top:40px;width:750px;height:750px}
-.dgtv .paper .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:64px;color:#C2337A;padding:80px;line-height:1.15}
-.dgtv .blanks{position:absolute;left:60px;width:960px;top:920px;flex-wrap:wrap;display:flex;justify-content:center;gap:14px}
-.dgtv .blanks i{width:66px;height:84px;border-radius:12px;background:#fff;border-bottom:7px solid #C2337A;font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:58px;display:grid;place-items:center}
-.dgtv .blanks i.sp{background:none;border:0;width:24px}
-.dgtv .side{position:absolute;right:60px;top:60px;bottom:60px;width:760px;display:flex;flex-direction:column;justify-content:center;gap:28px}
-.dgtv .ttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:92px;line-height:1;color:#C2337A}
-.dgtv .sub{font-size:38px;font-weight:900;margin-top:4px}
-.dgtv .row{display:flex;align-items:center;gap:20px;padding:18px 24px;border-radius:30px;background:#fff;border:5px solid transparent;box-shadow:0 6px 18px rgba(42,45,58,.12)}
-.dgtv .row.on{border-color:var(--pc)}
-:root .dgtv .row .av{width:120px!important;height:120px!important;border:5px solid var(--pc)!important;border-radius:50%;background:#fff;flex:none}
-.dgtv .row b{font-family:"SW Display",ui-rounded,sans-serif;font-size:56px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dgtv .row span{font-size:38px;font-weight:900;color:#C2337A}
-.dgtv .streak{display:flex;gap:26px;font-size:44px;font-weight:900}
-.dgtv .streak b{font-family:"SW Display",ui-rounded,sans-serif;font-size:72px;color:#C2337A}
-.dgtv .msg{padding:26px 30px;border-radius:30px;background:#2A2D3A;color:#fff;font-size:46px;font-weight:900;text-align:center;line-height:1.2}
-.dgtv .msg.ok{background:#2BB673}.dgtv .msg.no{background:#C2337A}
-.dgtv .gal{position:absolute;inset:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;align-content:center}
-.dgtv .gal figure{margin:0;background:#FFFDF6;border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(42,45,58,.2);text-align:center}
-.dgtv .gal svg{width:100%;aspect-ratio:1}.dgtv .gal figcaption{font-size:30px;font-weight:900}
+html.ingame:has(.ddtv) #stage{top:0;padding:0}
+html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv) #bubble{display:none!important}
+.ddtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#2A2D3A;background:#FCE7F0}
+.ddtv .st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
+.ddtv .paper{position:absolute;left:110px;top:50px;width:860px;height:830px;background:#FFFDF6;border-radius:18px;box-shadow:0 18px 40px rgba(42,45,58,.25);transform:rotate(-1.2deg)}
+.ddtv .paper::before,.ddtv .paper::after{content:"";position:absolute;top:-22px;width:190px;height:52px;background:rgba(255,214,232,.85);border-radius:6px}
+.ddtv .paper::before{left:-40px;transform:rotate(-24deg)}.ddtv .paper::after{right:-40px;transform:rotate(24deg)}
+.ddtv .paper svg{position:absolute;left:65px;top:40px;width:750px;height:750px}
+.ddtv .paper .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:64px;color:#C2337A;padding:80px;line-height:1.15}
+.ddtv .blanks{position:absolute;left:60px;width:960px;top:920px;flex-wrap:wrap;display:flex;justify-content:center;gap:14px}
+.ddtv .blanks i{width:66px;height:84px;border-radius:12px;background:#fff;border-bottom:7px solid #C2337A;font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:58px;display:grid;place-items:center}
+.ddtv .blanks i.sp{background:none;border:0;width:24px}
+.ddtv .side{position:absolute;right:60px;top:60px;bottom:60px;width:760px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.ddtv .ttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:92px;line-height:1;color:#C2337A}
+.ddtv .sub{font-size:38px;font-weight:900;margin-top:4px}
+.ddtv .row{display:flex;align-items:center;gap:20px;padding:18px 24px;border-radius:30px;background:#fff;border:5px solid transparent;box-shadow:0 6px 18px rgba(42,45,58,.12)}
+.ddtv .row.on{border-color:var(--pc)}
+:root .ddtv .row .av{width:120px!important;height:120px!important;border:5px solid var(--pc)!important;border-radius:50%;background:#fff;flex:none}
+.ddtv .row b{font-family:"SW Display",ui-rounded,sans-serif;font-size:56px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddtv .row span{font-size:38px;font-weight:900;color:#C2337A}
+.ddtv .streak{display:flex;gap:26px;font-size:44px;font-weight:900}
+.ddtv .streak b{font-family:"SW Display",ui-rounded,sans-serif;font-size:72px;color:#C2337A}
+.ddtv .msg{padding:26px 30px;border-radius:30px;background:#2A2D3A;color:#fff;font-size:46px;font-weight:900;text-align:center;line-height:1.2}
+.ddtv .msg.ok{background:#2BB673}.ddtv .msg.no{background:#C2337A}
+.ddtv .gal{position:absolute;inset:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;align-content:center}
+.ddtv .gal figure{margin:0;background:#FFFDF6;border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(42,45,58,.2);text-align:center}
+.ddtv .gal svg{width:100%;aspect-ratio:1}.ddtv .gal figcaption{font-size:30px;font-weight:900}
 /* phone */
-.dgp{display:flex;flex-direction:column;gap:10px;padding:10px 12px;height:100%;box-sizing:border-box;font-family:"Fredoka",system-ui,sans-serif;color:#2A2D3A}
-.dgp .pill{align-self:center;background:#2A2D3A;color:#fff;border-radius:999px;padding:6px 16px;font-weight:600}
-.dgp .pill.go{background:#C2337A}
-.dgp .words{display:flex;flex-direction:column;gap:10px}
-.dgp .words button{display:flex;justify-content:space-between;align-items:center;gap:16px;min-width:260px;border:0;border-radius:18px;padding:16px 18px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);font:600 22px Fredoka,system-ui,sans-serif;color:#2A2D3A}
-.dgp .words button span{font-size:14px;color:#C2337A}
-.dgp .own{display:flex;gap:8px}.dgp .own input{flex:1;min-width:0;border:2px solid #f3c6d9;border-radius:14px;padding:10px 12px;font:500 16px Fredoka,system-ui,sans-serif}
-.dgp .btn2{border:0;border-radius:14px;padding:10px 14px;background:#2A2D3A;color:#fff;font:600 16px Fredoka,system-ui,sans-serif}
-.dgp .btn2.pk{background:#FF4F7B}.dgp .btn2.lt{background:#fff;color:#2A2D3A;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.dgp .lnk{border:0;background:none;color:#C2337A;font:600 15px Fredoka,system-ui,sans-serif;text-decoration:underline}
-.dgp .wd{text-align:center;font-size:18px}.dgp .wd b{font-size:24px;color:#C2337A;letter-spacing:.04em}
-.dgp .cvw{position:relative;width:min(100%,58vh);aspect-ratio:1;align-self:center;background:#FFFDF6;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:none}
-.dgp .cvw canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
-.dgp .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
-.dgp .c{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #d9c3cf}.dgp .c.on{box-shadow:0 0 0 3px #2A2D3A}
-.dgp .z{width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}.dgp .z.on{background:#2A2D3A}.dgp .z i{background:#C2337A;border-radius:50%}
-.dgp .bl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.dgp .bl button{width:38px;height:46px;border:0;border-radius:10px;background:#fff;border-bottom:4px solid #C2337A;font:600 24px Fredoka,system-ui,sans-serif;color:#2A2D3A}
-.dgp .bl .sp{width:14px}
-.dgp .bk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.dgp .bk button{height:48px;border:0;border-radius:12px;background:#FF4F7B;color:#fff;font:600 24px Fredoka,system-ui,sans-serif;box-shadow:0 3px 0 #C2337A}
-.dgp .bk button:disabled{opacity:.25}
-.dgp .row3{display:flex;gap:8px;justify-content:center}
-.dgp .wait{flex:1;display:grid;place-content:center;text-align:center;gap:8px;font-size:20px;font-weight:600}
-.dgp .wait b{font-size:28px;color:#C2337A}
-.dgp.shake .bl{animation:dgsh .4s}@keyframes dgsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.ddph{display:flex;flex-direction:column;gap:10px;padding:10px 12px;height:100%;box-sizing:border-box;font-family:"Fredoka",system-ui,sans-serif;color:#2A2D3A}
+.ddph .pill{align-self:center;background:#2A2D3A;color:#fff;border-radius:999px;padding:6px 16px;font-weight:600}
+.ddph .pill.go{background:#C2337A}
+.ddph .words{display:flex;flex-direction:column;gap:10px}
+.ddph .words button{display:flex;justify-content:space-between;align-items:center;gap:16px;min-width:260px;border:0;border-radius:18px;padding:16px 18px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);font:600 22px Fredoka,system-ui,sans-serif;color:#2A2D3A}
+.ddph .words button span{font-size:14px;color:#C2337A}
+.ddph .own{display:flex;gap:8px}.ddph .own input{flex:1;min-width:0;border:2px solid #f3c6d9;border-radius:14px;padding:10px 12px;font:500 16px Fredoka,system-ui,sans-serif}
+.ddph .btn2{border:0;border-radius:14px;padding:10px 14px;background:#2A2D3A;color:#fff;font:600 16px Fredoka,system-ui,sans-serif}
+.ddph .btn2.pk{background:#FF4F7B}.ddph .btn2.lt{background:#fff;color:#2A2D3A;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ddph .lnk{border:0;background:none;color:#C2337A;font:600 15px Fredoka,system-ui,sans-serif;text-decoration:underline}
+.ddph .wd{text-align:center;font-size:18px}.ddph .wd b{font-size:24px;color:#C2337A;letter-spacing:.04em}
+.ddph .cvw{position:relative;width:min(100%,58vh);aspect-ratio:1;align-self:center;background:#FFFDF6;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:none}
+.ddph .cvw canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
+.ddph .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.ddph .c{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #d9c3cf}.ddph .c.on{box-shadow:0 0 0 3px #2A2D3A}
+.ddph .z{width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}.ddph .z.on{background:#2A2D3A}.ddph .z i{background:#C2337A;border-radius:50%}
+.ddph .bl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ddph .bl button{width:38px;height:46px;border:0;border-radius:10px;background:#fff;border-bottom:4px solid #C2337A;font:600 24px Fredoka,system-ui,sans-serif;color:#2A2D3A}
+.ddph .bl .sp{width:14px}
+.ddph .bk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ddph .bk button{height:48px;border:0;border-radius:12px;background:#FF4F7B;color:#fff;font:600 24px Fredoka,system-ui,sans-serif;box-shadow:0 3px 0 #C2337A}
+.ddph .bk button:disabled{opacity:.25}
+.ddph .row3{display:flex;gap:8px;justify-content:center}
+.ddph .wait{flex:1;display:grid;place-content:center;text-align:center;gap:8px;font-size:20px;font-weight:600}
+.ddph .wait b{font-size:28px;color:#C2337A}
+.ddph.shake .bl{animation:dgsh .4s}@keyframes dgsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 `;
   if (!document.getElementById('dgtvcss')) { const st = document.createElement('style'); st.id = 'dgtvcss'; st.textContent = CSS; document.head.appendChild(st) }
-  function fit(el) { const g = el.querySelector('.dgtv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
-  addEventListener('resize', () => { const g = document.querySelector('.dgtv'); g && fit(g.parentNode) });
+  function fit(el) { const g = el.querySelector('.ddtv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
+  addEventListener('resize', () => { const g = document.querySelector('.ddtv'); g && fit(g.parentNode) });
   /* ---------- TV ---------- */
   function tv(el, S) { const p = S.pub; if (!p) return;
-    if (p.phase === 'end' && p.gal) { paint(el, `<div class="dgtv"><div class="st"><div class="gal">${p.gal.slice(-8).map(d => `<figure>${svgArt(d.a)}<figcaption>${esc(d.w.toUpperCase())}${d.ok ? ' ✓' : ''}<br><small>by ${nm(S, d.by)}</small></figcaption></figure>`).join('')}</div></div></div>`); return fit(el) }
+    if (p.phase === 'end' && p.gal) { paint(el, `<div class="ddtv"><div class="st"><div class="gal">${p.gal.slice(-8).map(d => `<figure>${svgArt(d.a)}<figcaption>${esc(d.w.toUpperCase())}${d.ok ? ' ✓' : ''}<br><small>by ${nm(S, d.by)}</small></figcaption></figure>`).join('')}</div></div></div>`); return fit(el) }
     const dr = p.drawer, gs = p.guesser;
     let paper = '', msg = '', cls = '';
     if (p.phase === 'pick') { paper = `<div class="ph">${nm(S, dr)} is picking a word…</div>`; msg = `${nm(S, dr)} draws next` }
@@ -77,7 +77,7 @@ html.ingame:has(.dgtv) .tvtop,html.ingame:has(.dgtv) #host,html.ingame:has(.dgtv
     else if (p.phase === 'result' && p.last) { paper = svgArt(p.ink); cls = p.last.ok ? 'ok' : 'no'; msg = p.last.ok ? `${nm(S, p.last.by)} got it: ${esc(p.last.word.toUpperCase())}!` : `It was ${esc(p.last.word.toUpperCase())}. Streak reset` }
     let bl = ''; if (p.len) { let k = 0; const W = p.phase === 'result' && p.last ? p.last.word.toUpperCase().replace(/[^A-Z ]/g, '') : ''; bl = `<div class="blanks">${p.len.map((x, i) => x ? `<i>${W ? esc(W.replace(/ /g, '')[k++] || '') : (p.hint[k++] || '')}</i>` : '<i class="sp"></i>').join('')}</div>` }
     const row = (s, role) => `<div class="row ${(p.phase === 'draw' || p.phase === 'pick') && s === dr || p.phase === 'guess' && s === gs ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${role}</span></div>`;
-    paint(el, `<div class="dgtv"><div class="st"><div class="paper">${paper}</div>${bl}<div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div></div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div><div class="msg ${cls}">${msg}</div></div></div></div>`); fit(el) }
+    paint(el, `<div class="ddtv"><div class="st"><div class="paper">${paper}</div>${bl}<div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div></div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div><div class="msg ${cls}">${msg}</div></div></div></div>`); fit(el) }
   /* ---------- phone ---------- */
   const D = { k: null, strokes: [], cur: null, c: 0, s: 1, fill: [], fk: null, sentAt: 0 };
   function cvDraw(cv) { const x = cv.getContext('2d'), r = cv.width / 800; x.clearRect(0, 0, cv.width, cv.height); x.lineCap = x.lineJoin = 'round';
@@ -89,8 +89,8 @@ html.ingame:has(.dgtv) .tvtop,html.ingame:has(.dgtv) #host,html.ingame:has(.dgtv
     cv.addEventListener('pointermove', e => { if (!D.cur) return; const q = pt(e), p = D.cur.p; if (Math.abs(q[0] - p[p.length - 2]) + Math.abs(q[1] - p[p.length - 1]) < 4) return; p.push(q[0], q[1]); cvDraw(cv) });
     const up = () => { if (!D.cur) return; D.strokes.push(D.cur); D.cur = null; cvDraw(cv); ink() }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up) }
   function ph(el, S) { const p = S.pub, me = L.seat, v = S.priv || {}; if (!p) return;
-    if (!p.P.includes(me)) return paint(el, `<div class="dgp"><div class="wait"><b>Look at the TV</b><span>${TITLE} is on</span></div></div>`);
-    if (p.phase === 'end' || p.over) return paint(el, `<div class="dgp"><div class="wait">${L.fig ? L.fig(me, 'cheer') : ''}<b>Good drawing!</b><span>${esc((p.over && p.over.summary) || '')}</span></div></div>`);
+    if (!p.P.includes(me)) return paint(el, `<div class="ddph"><div class="wait"><b>Look at the TV</b><span>${TITLE} is on</span></div></div>`);
+    if (p.phase === 'end' || p.over) return paint(el, `<div class="ddph"><div class="wait">${L.fig ? L.fig(me, 'cheer') : ''}<b>Good drawing!</b><span>${esc((p.over && p.over.summary) || '')}</span></div></div>`);
     const dr = p.drawer === me, kk = p.k + ':' + p.phase;
     if (D.k !== p.n + ':' + p.drawer) { D.k = p.n + ':' + p.drawer; D.strokes = []; D.cur = null; D.fill = [] }
     const pill = (t, go) => `<div class="pill ${go ? 'go' : ''}">${t}</div>`;
@@ -105,7 +105,7 @@ html.ingame:has(.dgtv) .tvtop,html.ingame:has(.dgtv) #host,html.ingame:has(.dgtv
         h = `${pill('Spell the word', 1)}<div class="bl">${blanks}</div><div class="bk">${bank.map((c, i) => `<button data-a="dgt" data-i="${i}" ${D.fill.includes(i) ? 'disabled' : ''}>${c}</button>`).join('')}</div><div class="row3"><button class="btn2 lt" data-a="dg" data-v='{"a":"hint"}'>💡 Hint</button><button class="btn2 lt" data-a="dgback">Clear</button><button class="btn2 lt" data-a="dg" data-v='{"a":"giveup"}'>Give up</button></div>` } }
     else if (p.phase === 'result' && p.last) h = `<div class="wait"><b>${p.last.ok ? 'Got it! 🎉' : 'So close'}</b><span>${esc(p.last.word.toUpperCase())} · 🔥 Streak ${p.streak}</span></div>`;
     const key = kk + '|' + (p.phase === 'guess' && !dr ? D.fill.join(',') + '|' + p.hint : '') + '|' + D.c + D.s + (v.choices || []).join();
-    if (el.__dgk !== key || !el.firstChild) { el.__dgk = key; el.__hk = null; el.innerHTML = `<div class="dgp">${h}</div>` }
+    if (el.__dgk !== key || !el.firstChild) { el.__dgk = key; el.__hk = null; el.innerHTML = `<div class="ddph">${h}</div>` }
     hookCanvas(el) }
   function act(a, b, S) { const p = S && S.pub, v = (S && S.priv) || {}; L.buzz && L.buzz(12);
     const el = document.getElementById('gm'), rer = () => { el.__dgk = null; ph(el, S) };
@@ -115,7 +115,9 @@ html.ingame:has(.dgtv) .tvtop,html.ingame:has(.dgtv) #host,html.ingame:has(.dgtv
     if (a === 'dgundo') { D.strokes.pop(); D.sentAt = 0; ink(); return rer() } if (a === 'dgclear') { D.strokes = []; D.sentAt = 0; ink(); return rer() }
     if (a === 'dgsend') { if (!D.strokes.length) { L.sfx && L.sfx('buzz'); return } L.g('art', { strokes: D.strokes }); L.sfx && L.sfx('pop'); return }
     if (a === 'dgt') { const i = +b.dataset.i, n = String(v.word || '').split('').filter(c => c === '_').length; if (D.fill.length >= n || D.fill.includes(i)) return; D.fill.push(i); rer();
-      if (D.fill.length === n) { const g = D.fill.map(k => (v.bank || [])[k]).join(''); L.g('guess', { w: g }); setTimeout(() => { if (p && el.querySelector('.dgp')) { D.fill = []; el.querySelector('.dgp').classList.add('shake'); setTimeout(rer, 450) } }, 700) } return }
+      if (D.fill.length === n) { const g = D.fill.map(k => (v.bank || [])[k]).join(''); L.g('guess', { w: g }); setTimeout(() => { if (p && el.querySelector('.ddph')) { D.fill = []; el.querySelector('.ddph').classList.add('shake'); setTimeout(rer, 450) } }, 700) } return }
     if (a === 'dgun') { D.fill.splice(+b.dataset.j, 1); return rer() } if (a === 'dgback') { D.fill = []; return rer() } }
   L.game('tvdg', { title: TITLE, hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });
 })();
+
+/* rh21-cls own class names: they clashed with another game played on the same phone */

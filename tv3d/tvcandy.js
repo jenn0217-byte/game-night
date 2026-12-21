@@ -92,7 +92,7 @@ const cdlCardName=code=>{const t=code[0],v=+code.slice(1);return t==='w'?'Sweet 
 /* move: next square of that color (twice for a double); no more of that color ahead means you reach the castle */
 /* v24: exact landing. No square of that color ahead means you stay put; the last square (purple) is the castle door */
 function cdlNext(p,c){let q=p+1;while(q<CDL_N&&CDL_C[q]!==c)q++;return q<CDL_N?q:null}
-function cdlMove(pos,code){const t=code[0],v=+code.slice(1);if(t==='p')return v;let p=pos;for(let k=0;k<(t==='d'?2:1);k++){const q=cdlNext(p,v);if(q==null)return null;p=q}return p}
+function cdlMove(pos,code){const t=code[0],v=+code.slice(1);if(t==='p')return v;let p=pos;for(let k=0;k<(t==='d'?2:1);k++){const q=cdlNext(p,v);if(q==null)return CDL_N-1/* cyend-p1 */;p=q}return p}
 const cdlFdU=g=>{if(!g||!g.fd||g.status!=='active'||ui.g.fdSeen||(g.drawN||0)>1)return false;try{if(localStorage.getItem('gn-cdl-fd-'+g.id+'-'+me))return false}catch(e){}return true};
 const CDL_RUSH=[27,76,112];
 const cdlGumG=(g,i)=>{const s0=cdlGum(i);if(s0!=null)return s0;return g&&g.traps&&g.traps[i]!=null&&i>=0&&i<CDL_N?CDL_C[i]:null};
@@ -145,7 +145,7 @@ function cdlHelp(){return `<div class="gp-sheet csheet cdl-help"><h3>How to play
   <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${cdlW('pass')}, and you climb right up it.</li>
   <li><b>${cdlW('Stuck')}.</b> Land on a ${cdlW('sq')} and you’re stuck until you draw that square’s color.</li>
   <li><b>Sweet Swap.</b> One special card in the deck: whoever draws it trades places with the other player.</li>
-  <li><b>Land exactly on the castle.</b> The last square is purple. If your card would take you past it, you stay put.</li>
+  <li><b>Reach the Candy Castle.</b> If there are no more squares of your card's colour ahead, you go straight to the castle and win.</li>
   <li><b>Sugar Rush.</b> Land on a glowing star square and you draw again right away.</li>
   <li><b>Gum trap.</b> Once per game, before you draw, tap Gum trap and drop a sticky blob on a square up to 20 ahead of the other player. Whoever lands there first gets stuck.</li>
   <li><b>Comeback boost.</b> Fall 25 or more squares behind and your next draw is a free double.</li>
@@ -158,7 +158,7 @@ function gpAv(p,lab,sub,on,inner){return `<div class="gp-av ${p}${on?' on':''}">
 function gpOnce(key){try{if(localStorage.getItem(key)==='1')return false;localStorage.setItem(key,'1')}catch(e){}return true}
 G.trail={title:'Candy Land',blurb:'Draw color cards and race to the Candy Castle. Real rules.',
   busy:g=>{const A=CDL_ANIM[g.id];return (A&&!A.done)||performance.now()<CDL_BUSY||!!cdlFdU(g)},
-  modal(){return `<h2>New game of Candy Land</h2><p class="sub">Gummy Bear Grove, Sour Straw Forest, Cotton Candy Mountains, Chocolate Fondue Swamp, Cookie Cottage, sticky bubble gum, Lollipop Woods and the Ice Cream Sea.</p><p class="sub">Draw for who goes first, watch for the Sweet Swap card, and land exactly on the castle to win.</p>${startRow('trail')}`},
+  modal(){return `<h2>New game of Candy Land</h2><p class="sub">Gummy Bear Grove, Sour Straw Forest, Cotton Candy Mountains, Chocolate Fondue Swamp, Cookie Cottage, sticky bubble gum, Lollipop Woods and the Ice Cream Sea.</p><p class="sub">Draw for who goes first, watch for the Sweet Swap card, and be first to the Candy Castle to win.</p>${startRow('trail')}`},
   async start(){const th='modern';await create(base('trail',{cl:1,th,status:'setup',r24:1,traps:{},trapUsed:{p1:0,p2:0},boostAt:{},pawn:{p1:null,p2:null},pos:{p1:-1,p2:-1},stuck:{p1:null,p2:null},turn:me,deck:cdlDeck(),di:0,card:null,drawN:0,mv:null,first:me}))},
   myMove:g=>g.cl&&(g.status==='setup'?!(g.pawn&&g.pawn[me]!=null):g.status==='active'&&g.turn===me),
   sub(g){if(!g.cl)return 'Old trail';cdlUse(g);if(g.status==='setup')return g.pawn&&g.pawn[me]!=null?`Waiting for ${nameOf(other(me))} to pick`:'Pick your gingerbread pawn';const sq=Math.max(0,Math.min(CDL_N,((g.pos||{})[me]??-1)+1));
@@ -627,7 +627,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
         <div class="first">${nm(S, p.first)} goes first!</div></div>` }
     return `<div class="cyset"><h1>Candy Land</h1><p>Draw a card on your phone and hop to the next square of that color.</p>
       <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}</div>
-      <p>${p.extras ? 'With gum traps and comeback boosts' : 'Classic rules, no extras'} · land exactly on the castle to win</p>
+      <p>${p.extras ? 'With gum traps and comeback boosts' : 'Classic rules, no extras'} · first to the Candy Castle wins</p>
       <div class="how"><div><b>Draw</b>Hop to the next square of that color. Doubles hop twice</div><div><b>Pictures</b>Picture cards send you straight to that square, even backwards</div><div><b>Bubble gum</b>Stuck until you draw that square's color</div></div>
       <p style="margin-top:20px;opacity:.85">${nm(S, p.P[0])} starts the game on their phone</p></div>`;
   }
@@ -677,11 +677,11 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     let call = null; if (mv && done) { const c = callText(S, mv); call = c && c[1] }
     const list = p.P.map(s => { let xy = ms && ms.xy[s], lift = ms && ms.lift && ms.lift[s] || 0; if (!xy) xy = spot(p, s, base); const at = base[s];
       const moving = !!(ms && ms.xy[s] && ms.st !== 'card' && ms.st !== 'done');
-      let mood = null; if (p.phase === 'end' && p.over && p.over.winner === s) mood = 'win'; else if (mv && done && mv.by === s && call) mood = call === 'bad' ? 'sad' : 'cheer';
+      let mood = null; if (p.phase === 'end' && ((p.over && p.over.winner) || p.won) === s) mood = 'win'; else if (mv && done && mv.by === s && call) mood = call === 'bad' ? 'sad' : 'cheer';
       return { s, xy, lift, col: colOf(S, s), moving, stuck: p.stuck[s] != null && !moving, mood, home: !moving && (at == null || at < 0) };
     });
     const traps = {}; Object.keys(p.traps || {}).forEach(k => { traps[k] = { col: colOf(S, p.traps[k]) } });
-    try { window.CY3D.frame(el, S, list, { CDL, focus: turn, phase: p.phase, traps, win: p.phase === 'end' && !!(p.over && p.over.winner), wn: p.over && p.over.winner ? String((S.names || {})[p.over.winner] || p.over.winner) : '', wc: p.over && p.over.winner ? colOf(S, p.over.winner) : '' /* rvw-p7 */, mv: ms && mv ? { st: ms.st, u: ms.u, left: ms.left, at: ms.at, by: mv.by, with: mv.with, from: mv.from, to: mv.to, via: mv.via, card: mv.card, call, n: mv.n } : null /* mv-p1 */ }) } catch (e) { (window.CY3D.err || []).push('frame ' + e.message) }
+    try { window.CY3D.frame(el, S, list, { CDL, focus: turn, phase: p.phase, traps, win: p.phase === 'end' && !!((p.over && p.over.winner) || p.won), wn: (p.over && p.over.winner) || p.won ? String((S.names || {})[(p.over && p.over.winner) || p.won] || (p.over && p.over.winner) || p.won) : '', wc: (p.over && p.over.winner) || p.won ? colOf(S, (p.over && p.over.winner) || p.won) : '' /* cyend-p1 */ /* rvw-p7 */, mv: ms && mv ? { st: ms.st, u: ms.u, left: ms.left, at: ms.at, by: mv.by, with: mv.with, from: mv.from, to: mv.to, via: mv.via, card: mv.card, call, n: mv.n } : null /* mv-p1 */ }) } catch (e) { (window.CY3D.err || []).push('frame ' + e.message) }
   }
   /* cyfix-p1 */ (function rxf() { if (!window.RX || !RX.in) return setTimeout(rxf, 500); if (RX.in.__cy) return; const o = RX.in; RX.in = function (m) { if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') { const t = Date.now(), ok = !RX.__cyLead || t - RX.__cyLead > 25000; m = Object.assign({}, m, { ev: ok ? (m.ev || []).filter(e => e.lead).slice(0, 1) : [] }); if (m.ev.length) RX.__cyLead = t } /* cyfix2-p1 */ return o.call(this, m) }; RX.in.__cy = 1 })();
   L.game('tvcandy', {

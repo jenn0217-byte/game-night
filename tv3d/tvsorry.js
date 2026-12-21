@@ -128,6 +128,11 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxset-ban{display:inline-block;margin:-46px 0 6px;padding:10px 60px;transform:skewX(-8deg);background:#E0243A;border:6px solid #FFD447;border-radius:20px;font-family:"SW Display",sans-serif;font-size:84px;line-height:1.05;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3);box-shadow:0 10px 0 rgba(0,0,0,.3)}
 .sxset .how div{background:#fff7e3!important;color:#2a2340;border:4px solid #e8c766;font-weight:600!important}.sxset .how b{color:#E0243A!important;font-size:36px!important}
 .sxset-go{margin-top:22px!important;color:#FFD447}
+/* bdn-sorry */
+.sxtv canvas.sx3d{border-radius:0 56px 56px 0;box-shadow:0 0 0 8px #fff,14px 0 40px rgba(120,20,70,.28)}
+.sxside{left:1196px!important;right:48px!important}
+.sxside .sxcard span{font-size:23px}.sxmsg{font-size:44px}.sxmsg small{font-size:27px;opacity:1}.sxmsg .sxdoes{font-size:31px;line-height:1.2;color:#D81E6A}
+.sxside .lsb-chip.up{transform:scale(1.03);transform-origin:left center}
 /* phone */
 .sxp{display:flex;flex-direction:column;gap:10px;width:100%}
 .sxp .hd{display:flex;align-items:center;gap:12px}.sxp .hd b{font-size:22px;font-weight:900;flex:1}.sxp .hd span{font-size:14px;font-weight:800;opacity:.75}
@@ -151,8 +156,8 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     if (o.sorry) return `Sorry! Bump ${who(o.sorry[0])} pawn ${o.sorry[1] + 1}`;
     if (o.swap) return `Swap ${pw(o.swap[0])} with ${who(o.swap[1])} pawn ${o.swap[2] + 1}`;
     if (o.start) return `Start ${pw(o.moves[0][0])}`;
-    if (o.moves && o.moves.length === 2) return `${pw(o.moves[0][0])} +${o.parts[0]}${where(o.moves[0][1])}, ${pw(o.moves[1][0])} +${o.parts[1]}${where(o.moves[1][1])}`;
-    if (o.moves && o.moves.length) { const n = o.parts && o.parts[0]; return `${pw(o.moves[0][0])} ${n < 0 ? 'back ' + -n : '+' + n}${where(o.moves[0][1])}` }
+    if (o.moves && o.moves.length === 2) return `Pawn ${o.moves[0][0] + 1} +${o.parts[0]}${where(o.moves[0][1])}, ${pw(o.moves[1][0])} +${o.parts[1]}${where(o.moves[1][1])}`;
+    if (o.moves && o.moves.length) { const n = o.parts && o.parts[0]; return `Pawn ${o.moves[0][0] + 1}: ${n < 0 ? 'back ' + -n : 'forward ' + n}${where(o.moves[0][1])}` }
     return o.t;
   }
   const lead = o => o.swap ? o.swap[0] : o.moves && o.moves.length ? o.moves[0][0] : 0;
@@ -162,7 +167,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     const p = S.pub, P = p.P, who = p.turn, secs = (p.phase === 'draw' || p.phase === 'pick') ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0, lt = p.last;
     let m = '';
     if (p.phase === 'draw') m = `${nm(S, who)}${p.again ? ' draws again' : "'s turn"}<small>Draw a card on your phone${secs <= 10 ? ' · ' + secs : ''}</small>`;
-    else if (p.phase === 'pick') m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/*pf2-an*/ /^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small>Picking a move${secs <= 10 ? ' · ' + secs : ''}</small>`;
+    else if (p.phase === 'pick') m = `${nm(S, who)} drew ${p.card === 'S' ? 'a Sorry! card' : (/*pf2-an*/ /^(8|11)$/.test(String(p.card)) ? 'an ' : 'a ') + p.card}<small class="sxdoes">${esc((CARD[p.card] || [])[1] || 'Picking a move')}</small>`;
     else if (p.phase === 'none' && lt) m = `${nm(S, lt.by)} drew ${lt.card === 'S' ? 'a Sorry! card' : (/*pf2-an2*/ /^(8|11)$/.test(String(lt.card)) ? 'an ' : 'a ') + lt.card}<small>No move with that card${lt.card === 2 ? '. Draws again' : ''}</small>`;
     else if (lt) m = `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}<small>${lt.bumped && lt.bumped.length ? lt.bumped.map(b => nm(S, b.p)).join(', ') + ' back to Start!' : lt.slide ? 'Down the slide!' : esc(lt.t || '')}</small>`;
     const c = p.phase === 'draw' ? null : p.card;
@@ -330,3 +335,4 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
   });
 })();
 ;(function(){try{if(document.getElementById('uni8-tvsorry'))return;var st=document.createElement('style');st.id='uni8-tvsorry';st.textContent='html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
+;(function(){try{if(document.getElementById('bdn-sorry-ph'))return;var st=document.createElement('style');st.id='bdn-sorry-ph';st.textContent=`html:not(.tv) .sxp{padding-top:10px}html:not(.tv) .sxp .sxgo{color:#fff!important}html:not(.tv) .sxp .hd .sxcard{overflow:hidden;flex:none}html:not(.tv) .sxp .hd .sxcard span{display:none}html:not(.tv) .sxp .hd .sxcard b{margin:auto;flex:none}.sxside:has(.lsb-chip:nth-child(4)) .sxcard.back b{font-size:38px!important}html:not(.tv) .sxp .hd span{font-size:16px;opacity:1}html:not(.tv) .sxopt{font-size:18px}`;(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* bdn-sorry-ph */

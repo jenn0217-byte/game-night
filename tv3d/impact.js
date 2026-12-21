@@ -77,7 +77,7 @@
   const lastDraw = new Map();
   const wrap = P => { const o = P.fillText; P.fillText = function (t, a, b) { try { canvasWord(this, t, a, b) } catch (_) { } return o.apply(this, arguments) } };
   function canvasWord(ctx, t, a, b) {
-    if (typeof t !== 'string' || t.length < 3 || t.length > 60) return; const tr = tierOf(t); if (!tr) return;
+    if (typeof t !== 'string' || t.length < 3 || t.length > 60) return; const tr = tierOf(t); if (!tr) return; if (t === 'TIMBER!' && window.L && L.state && L.state.key === 'snowman') return; /* arcbug-p1 a fall is not a win */
     const c = ctx.canvas; if (!c || !c.isConnected || c.width < 300 || c.id === 'impfx') return;
     const now = performance.now(), key = t, prev = lastDraw.get(key); lastDraw.set(key, now);
     if (prev && now - prev < 900) return;

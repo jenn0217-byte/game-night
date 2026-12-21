@@ -115,7 +115,7 @@ module.exports = {
     if (st.phase !== 'aim' || st.out[s] || st.locked[s]) return;
     const P = st.picks[s] = st.picks[s] || [];
     if (m.a === 'pick') {
-      const t = String(m.t), c = Math.round(num(m.c, 0, st.n * st.n - 1, -1)); if (t === s || !st.P.includes(t) || st.out[t] || c < 0) return;
+      const t = String(m.tg || m.t), c = Math.round(num(m.c, 0, st.n * st.n - 1, -1)); if (t === s || !st.P.includes(t) || st.out[t] || c < 0) return;
       const i = P.findIndex(p => p.t === t && p.c === c); if (i >= 0) { P.splice(i, 1); return }
       if (known(st, t).has(c) || P.length >= SPV) return; P.push({ t, c }); return;
     }
