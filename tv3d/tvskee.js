@@ -378,7 +378,7 @@
     const board = `<div class="sbboard"><h3>Skee-Ball · Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
     const balls = `<span class="sbballs" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.balls.length ? 'used' : ''}"></i>`).join('')}</span>`;
     const ban = `<div class="sbban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${balls}</div>`;
-    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Skee-Ball', goal: `Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}`, score: s => p.scores[s], sub: (s, on) => on ? (p.balls.length < 3 ? `${3 - p.balls.length} ${3 - p.balls.length === 1 ? 'ball' : 'balls'} left` : 'Turn done') : 'points', tag: 'Rolling' }) : ''; /* sbx-p2 shared score panel */
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Skee-Ball', goal: `Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}`, score: s => p.scores[s], sub: (s, on) => on ? (p.balls.length < 3 ? `${3 - p.balls.length} ${3 - p.balls.length === 1 ? 'ball' : 'balls'} left` : p.phase === 'tally' || p.phase === 'turn' ? 'Turn done' : 'Last ball' /* skdone-p1 */) : 'points', tag: 'Rolling' }) : ''; /* sbx-p2 shared score panel */
     const last = p.balls.length ? p.balls[p.balls.length - 1] : null, done = W && W.roll && W.roll.sunk || W && W.roll && W.roll.done || W && !W.roll;
     const mood = !last || !done ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
