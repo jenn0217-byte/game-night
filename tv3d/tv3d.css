@@ -128,3 +128,46 @@ html.focus #tvstage .snban{left:170px!important}
 html :is(.hdopt,.bxopt,.fkkicks,.qbn,.snseg,.hyseg,.tnopt) button.on{background:#2A2D3A!important;color:#fff!important;box-shadow:none!important}
 .bwhud:has(>.bwcard)>.bwmini{display:none}
 #tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.gfprompt,.hdprompt,.snprompt){border-color:#F2559A!important;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(42,45,58,.25)!important}#tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.hdprompt).go{background:linear-gradient(180deg,#F86AA6,#E2468A)!important;color:#fff!important;border-color:#fff!important}
+
+/* foc-p1 (Dec 21): board games on one phone frame the board, not the whole TV layout; the score strip moves under it */
+html.foc .gqtv .gqside{left:114px;right:auto;width:1152px;top:850px;bottom:auto;flex-direction:row;gap:16px}
+html.foc .gqtv .gqban,html.foc .gqtv .gqhint{display:none}
+html.foc .gqtv .gqrow{flex:1;min-width:0;transform:none}
+html.foc .gqtv .gqrow .n{font-size:38px}html.foc .gqtv .gqrow .n small{font-size:26px}
+html.foc .hgtv .hgsky{left:60px;top:40px;width:470px;height:560px}
+html.foc .hgtv .hgmain{left:540px;right:auto;width:860px;top:40px;bottom:auto;height:600px}
+html.foc .hgtv .hgside{left:60px;right:auto;width:1340px;top:664px;bottom:auto;flex-direction:row;gap:16px}
+html.foc .hgtv .hgban{display:none}
+html.foc .hgtv .hgrow{flex:1;min-width:0;transform:none}
+html.foc .hgtv .hgrow .n{font-size:38px}html.foc .hgtv .hgrow .n small{font-size:26px}html.foc .hgtv .hgrow .p{font-size:52px}
+html.foc .hgtv .hgmsg{font-size:46px}
+html.foc .setv .seban{left:50%;transform:translateX(-50%);top:58px;clip-path:none;border-left:0;border-radius:24px;padding:12px 30px;white-space:nowrap}
+html.foc .setv .secard.tgt{transform:none}
+html.foc #gm .semine svg{width:84px!important;height:84px!important}
+html.foc .hgtv .cloud{display:none}
+#gm .ddph .pill{font-size:16px!important;padding:6px 16px!important;letter-spacing:.02em}
+html.foc #gm .gqhand{--cw:66px!important}
+html.foc:has(.setv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}
+html.foc:has(.pzpl) #t3x{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important}
+html.foc .gqtv .gqmsg{left:210px;right:210px}html.foc .gqtv .gqmsg b{font-size:62px}
+html.foc .dmroot .dmbot{display:none}
+html.foc .gqtv .gqrow:nth-last-child(n+4):not(.x),html.foc .gqtv .gqrow:nth-last-child(n+4)~.gqrow{padding:8px 10px;gap:10px}
+html.foc .gqtv .gqside:has(.gqrow:nth-of-type(n+5)) .n{font-size:32px}
+html.foc .gqtv .gqside:has(.gqrow:nth-of-type(n+5)) .bk small{display:none}
+html.foc .gwtv .gwb.r{right:auto;left:876px}html.foc .gwtv .gwtitle,html.foc .gwtv .gwq{visibility:hidden}
+html.foc .bgtv .bgboard{gap:12px}html.foc .bgtv .bgppl{left:620px;right:50px;top:648px;bottom:auto}
+html.foc .bgtv .bgleft,html.foc .bgtv .bgrail,html.foc .bgtv .bgban{visibility:hidden}
+#gm .bgp .top .info b,#gm .bgp .top .info span{white-space:nowrap}#gm .bgp .top .info b{font-size:20px}
+html.foc .dutv .rps{gap:0;width:1300px;margin:0 auto;justify-content:center}html.foc .dutv .rps .vs{width:220px}
+html.foc:has(.rps) .dutv .dumsg{width:1160px;box-sizing:border-box;margin-top:-20px}
+html.foc .gwtv .gwb.l .gwwho{margin-left:200px}html.foc .gwtv .gwtitle~div:not(.gwb),html.foc .gwtv .gwtitle *{visibility:hidden}
+html.foc .bgtv .bgppl{left:780px}html.foc .bgtv .bgpc{min-width:0;overflow:hidden}
+html.foc .bgtv .bgppl:has(.bgpc:nth-child(4)) .bgpc>:last-child{display:none}
+html.foc:has(.rps) .dutv .dumsg{width:880px;font-size:40px;padding:22px 20px}
+html.foc:has(.bgtv) #tvwrap{background:#FCE7F0}
+html.foc .bgtv .bgppl:has(.bgpc:nth-child(4)) .nd{font-size:20px}
+#gm .bgp .top .nd{white-space:nowrap;font-size:13px}
+#gm .bgp .top .info{flex:1;min-width:0}#gm .bgp .top .info b{font-size:18px;overflow:hidden;text-overflow:ellipsis}
+/* the end card is always full size, even after a game whose pad was shrunk to fit */
+body[data-ph=over] #gm>*{zoom:1}
+html.foc .rps .vs.cnt{font-size:66px;position:relative;z-index:2}html.foc:has(.hgtv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}html.foc .hgtv .hgsky{left:170px;width:360px}

@@ -90,7 +90,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     if (pick.r && !hand.some(c => c.slice(0, -1) === pick.r)) pick.r = null;
     if (!pick.to && opp.length === 1) pick.to = opp[0];
     const w = what(S, p), ranks = new Set(hand.map(c => c.slice(0, -1)));
-    const head = mine ? (pick.r ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?` : 'Your turn: tap a card') : `${nm(S, p.turn)}'s turn`;
+    const head = mine ? (pick.r ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?` : 'Your turn: tap a card') : p.turn === me ? 'Asking...' /* bdn-p15 */ : `${nm(S, p.turn)}'s turn`;
     const cards = hand.map(c => { const r = c.slice(0, -1); return `<button ${mine ? `data-a="gfr" data-r="${esc(r)}"` : 'disabled'} class="${pick.r === r ? 'on' : pick.r ? 'dim' : ''}">${card(c)}</button>` }).join('') || '<p class="hs">No cards right now</p>';
     const who = mine && pick.r && opp.length > 1 ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>` : '';
     const go = mine ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>` : '';

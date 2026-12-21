@@ -66,7 +66,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps{display:flex;gap:120px;align-items:center}
 .dutv .rps .hd{width:540px;text-align:center}
 .dutv .rps .hand{width:480px;height:480px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));border:9px solid #2A2035;box-shadow:0 14px 0 #2A2035;display:grid;place-items:center;font-size:230px}
-.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0 auto 4px}.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
+.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}/* bdn-p15 picture and word sit together */.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
 .dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #FFD447}
 .dutv .rps .hand.lose{filter:grayscale(.7);opacity:.7}
 .dutv .rps b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;margin-top:22px}
