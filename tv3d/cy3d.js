@@ -769,6 +769,7 @@
       if (!hide && figs.length) { const sc = v.copy(sp.center).project(cam), rr = sp.radius * k / Math.max(.5, dc) * .9;
         for (const f of figs) { if (dc > f.d - .25) continue; const x0 = (f.a.x + f.h.x) / 2, dx = (sc.x - x0) * asp, y0 = Math.min(f.a.y, f.h.y), y1 = Math.max(f.a.y, f.h.y), dy = sc.y < y0 ? y0 - sc.y : sc.y > y1 ? sc.y - y1 : 0;
           if (Math.hypot(Math.max(0, Math.abs(dx) - .06), dy) < rr) { hide = true; break } } }
+      if (!hide && !window.__lk3Off && !w.winOn && dc < (window.__lk3D || 11)) { const sc2 = v.copy(sp.center).project(cam), top = v.copy(sp.center).add(new T.Vector3(0, sp.radius, 0)).project(cam); if (sc2.z < 1 && top.y < -.12) hide = true } /* cylook3-p1: big pieces in the near foreground (bottom of the picture) step aside */
       g.visible = !hide; if (hide) hid++ });
     if (window.__cyUBdbg) window.__cyUBdbg = { n: L.length, hid, figs: figs.length };
   }
