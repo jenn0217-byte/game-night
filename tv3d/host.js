@@ -144,4 +144,18 @@
   setTimeout(() => { const C = (window.TV3D_CFG || {})[KEY] || {}; let seen = 0; try { seen = localStorage.getItem('tv3d-bigseen') } catch (_) { } if (!C.wide || C.once || seen || innerWidth > innerHeight) return;
     const t = document.createElement('div'); t.id = 'bighint'; t.textContent = 'Tap the picture to see it bigger'; document.getElementById('tvwrap').appendChild(t); setTimeout(() => t.remove(), 6000) }, 2500);
 
+
+  /* nrx-p1 (Dec 21, Nintendo review item 13): a way out mid-game. The phone's games that run the TV game had no X
+     until the end card. Round X, asks first, then closes like the end card's Done. Kept off the game's HUD by GNXD. */
+  (function () {
+    const X = document.createElement('button'); X.id = 't3x'; X.type = 'button'; X.setAttribute('aria-label', 'Leave this game');
+    X.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    document.body.appendChild(X); try { window.GNXD && GNXD(X, () => { if (document.body.dataset.ph === 'setup') return [{ r: 10, t: 10 }, { l: 10, t: 10 }]; /* nrx-p2: the how-to sheet has no picture: top corner */ const w = document.getElementById('tvwrap'); if (!w) return; const r = w.getBoundingClientRect(); if (r.height < 60 || r.bottom > innerHeight - 80) return; const t = Math.round(r.bottom - 54); return [{ l: 10, t }, { r: 10, t }, { l: 10, t: 10 }, { r: 10, t: 10 }] }) } catch (_) { } // the TV game draws its names and scores at the top of its picture, out of reach of a page check: sit at the picture's bottom corner
+    setInterval(() => { const o = !!document.querySelector('.tvover,#t3xs'); if (X.hidden !== o) X.hidden = o }, 400);
+    X.addEventListener('click', e => { e.stopPropagation(); try { L.sfx('tap') } catch (_) { } if (document.getElementById('t3xs')) return;
+      const d = document.createElement('div'); d.id = 't3xs'; d.innerHTML = '<div class="t3xc" role="dialog" aria-label="Leave this game"><b>Leave this game?</b><p>You\u2019ll go back to home.</p><button class="btn pink big" data-t3x="leave">Leave game</button><button class="tvchip" data-t3x="stay">Keep playing</button></div>';
+      document.body.appendChild(d); X.hidden = true;
+      d.addEventListener('click', ev => { const b = ev.target.closest('[data-t3x]'); if (!b && ev.target !== d) return; ev.stopPropagation(); d.remove();
+        if (b && b.dataset.t3x === 'leave') { try { PAR && PAR.postMessage({ tv3d: 'close', g: KEY }, '*') } catch (_) { } if (!PAR) history.back() } }) });
+  })();
 })();
