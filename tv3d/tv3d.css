@@ -597,6 +597,8 @@ html.slim #gm .pgpp .pgpop{position:static;transform:none;display:inline-block;f
 html.tv3d:not(.big) #tvstage .dutv .mc .n{transform:translate(-50%,-50%) rotate(-90deg);animation:none}
 html.tv3d:not(.big) #tvstage .dutv .mclab{visibility:hidden}
 }
+html.foc body[data-ph=guess] #gm .ddph .dgsee{display:none!important}
+html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait b{font-size:34px}html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait span{font-size:18px}
 /* nf22-ph end */
 /* sp36 phone sports: while the ball is on its way or the result shows, only two short lines stand under the picture */
 html:not(.land) body[data-idle="1"]:not([data-ph=setup]) #gm :is(.fig,.arres,.skres,.dtres){display:none!important}body[data-idle="1"] #gm .qbpad.wait{display:none!important}
