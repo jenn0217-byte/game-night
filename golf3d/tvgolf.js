@@ -1431,7 +1431,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, p = new T.Mesh(new T.CylinderGeometry(.025, .025, .35, 6), mat('#2E2E36')); p.position.set(Math.cos(a) * .86, 5.45, Math.sin(a) * .86); lh.add(p) }
         const room = new T.Mesh(new T.CylinderGeometry(.5, .5, .75, 20), new T.MeshStandardMaterial({ color: '#FFF1B0', emissive: '#FFD35A', emissiveIntensity: 1.2 })); room.position.y = 5.7; lh.add(room);
         const roof = new T.Mesh(new T.ConeGeometry(.72, .75, 24), mat('#D8282F')); roof.position.y = 6.45; lh.add(roof); const ball = new T.Mesh(new T.SphereGeometry(.12, 12, 8), mat('#FFC83D', 'g')); ball.position.y = 6.88; lh.add(ball);
-        const piv = new T.Group(); piv.position.y = 5.7; lh.add(piv); for (const sd of [-1, 1]) { const c = new T.Mesh(new T.ConeGeometry(1.4, 16, 24, 1, true), new T.MeshBasicMaterial({ color: '#FFF3B0', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); c.rotation.z = sd * Math.PI / 2; c.position.x = sd * 8; piv.add(c) }
+        const piv = new T.Group(); piv.position.y = 5.7; lh.add(piv); if (GA.gpOn && GA.gpOn()) piv.visible = false; /* sp40-lt: the phone looks from above, the beam would cross the lens */ for (const sd of [-1, 1]) { const c = new T.Mesh(new T.ConeGeometry(1.4, 16, 24, 1, true), new T.MeshBasicMaterial({ color: '#FFF3B0', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); c.rotation.z = sd * Math.PI / 2; c.position.x = sd * 8; piv.add(c) }
         lv.push({ kind: 'fn', f: (s, t) => { piv.rotation.y = t * .7; room.material.emissiveIntensity = 1 + .3 * Math.sin(t * 2) } });
         const sg = label('LIGHTHOUSE POINT', '#5A3A1E', '#F4DFA8', 2.2); sg.position.set(lx, 1.2, lz + 2.2); grp.add(sg) }
       // the Salty Parrot tavern and fishing huts on stilts by the dock, strung with lanterns
@@ -1799,7 +1799,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       { const s = f ? f.sh.s : p && p.P[p.cur], lit = new Set(((p && p.lit) || {})[s] || []), pend = new Set(f ? f.sh.ev.filter(e => e.t === 'targ' && !e.done).map(e => e.n) : []);
         for (const T2 of S.targs) T2.lit = lit.has(T2.n) && !pend.has(T2.n) }
       // the ball glows in its player's colour and leaves a light trail
-      if (!W.ball.userData.n3g) { const gl = new T.Sprite(new T.SpriteMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .9 })); gl.scale.setScalar(5); W.ball.add(gl); W.ball.userData.n3g = gl }
+      if (!W.ball.userData.n3g) { const gl = new T.Sprite(new T.SpriteMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .9 })); gl.scale.setScalar(5); if (GA.gpOn && GA.gpOn()) { gl.scale.setScalar(2.2); gl.material.depthTest = false; gl.material.opacity = .55 } W.ball.add(gl); W.ball.userData.n3g = gl }
       { const gl = W.ball.userData.n3g; gl.visible = true; gl.material.color.copy(W.ball.material.color);
         if (f && W.ball.visible && (!N3.trT || t - N3.trT > .025)) { N3.trT = t; const m = new T.Mesh(SPH(), basic(W.ball.material.color.clone(), .7, true)); m.scale.setScalar(.016); m.position.copy(W.ball.position); fxAdd(m, { life: .45, grow: -.6 }) } }
       // Glow Maze: walls near the ball light up
@@ -2667,6 +2667,28 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       W.aimLine.children.forEach((d, i) => { const dd = .09 + i * (.07 + pw * .14); d.position.copy(wpos(T, h, bp[0] + sx * dd, bp[1] + sy * dd, .006)); d.scale.setScalar(2.3 - 1.0 * i / n); d.material.opacity = Math.max(.25, .95 - i * .05) }) }
     try { GA.gpFx(W, h, bp, dt) } catch (e) { if (!GA.gpFxErr) { GA.gpFxErr = 1; console.warn('gpfx', e) } }
   };
+  /* sp39-gf: the golfer on one phone. Same swing as the TV (gnput-p1), seen from above; a close look at them when the ball drops. Off: window.__gfPh = 0. */
+  GA.gpGolfer = (W, h, bp, now, dt) => {
+    const D3 = window.GN3DG; if (!D3 || !D3.ready || window.__gfPh === 0) return; const T = W.T, s3 = W.curS, aiming = W.mode === 'aim' && !W.roll && bp && s3;
+    const arms = s => ({ upper_armR: [['x', -32], ['z', 14 + s * 22]], upper_armL: [['x', -32], ['z', -14 + s * 22]], forearmR: [['x', -12]], forearmL: [['x', -12]], spine: [['x', -14], ['z', s * 7]], neck: [['z', -s * 7]] });
+    const club = (F, s) => { const hR = D3.hand(W, F.s, 'R'), hL = D3.hand(W, F.s, 'L'); if (!hR || !hL) return; const [ax, az] = F.a, [dx, dz] = F.d, b0 = F.b, hm = hR.clone().add(hL).multiplyScalar(.5), bk = s * .34 + .05, hd = new T.Vector3(b0.x - dx * .012 - ax * bk, b0.y - BR + .013 + s * s * .07, b0.z - dz * .012 - az * bk), v = hd.sub(hm), vl = v.length();
+      if (vl > .15 && vl < 1.6) { W.putter.position.copy(hm); W.putter.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), v.normalize()); W.putter.scale.set(1.6, vl / .835, 1.6); W.putter.visible = true } };
+    const tg = aiming ? clamp(W.gpPow || (W.hold ? (W.arm || 0) / 70 : 0), 0, 1) : 0; W.gnS = (W.gnS || 0) + (tg - (W.gnS || 0)) * Math.min(1, dt * (tg > (W.gnS || 0) ? 14 : 7));
+    if (aiming) {
+      const b0 = W.ball.position, ax = Math.sin(W.dir), az = -Math.cos(W.dir), dx = az, dz = -ax, DS = window.__gfD || .4;
+      if (Math.hypot(b0.x - h.cup[0], b0.z + h.cup[1]) < .06) { D3.hideAll(W); return }
+      const g = D3.fig(W, s3, 'happy', { h: window.__gfH || 1, yaw: Math.atan2(-dx, -dz) }); if (!g) return; g.userData.fig = 1; D3.hideAll(W, [s3]); g.visible = true; g.position.set(b0.x + dx * DS, b0.y - BR, b0.z + dz * DS);
+      const F = W.gfFig = { s: s3, g, d: [dx, dz], a: [ax, az], b: b0.clone() }, r = D3.rec(W, s3); if (r && !r.act) r.p.over = arms(W.gnS); club(F, W.gnS);
+      if (r && !(r.p.hairM && r.p.hairM.length) && (r.gfW = r.gfW || now) > now - 4000) g.visible = W.putter.visible = false // wait for the hair, never a bald golfer
+    } else if (W.roll && W.gfFig) {
+      const F = W.gfFig, f = W.roll, r = D3.rec(W, F.s), ga = now - f.t0; W.putter.visible = false;
+      if (!F.at && f.sh.dir != null) { F.at = 1; const ax = Math.sin(f.sh.dir), az = -Math.cos(f.sh.dir); if (ax * F.a[0] + az * F.a[1] < .98) { F.a = [ax, az]; F.d = [az, -ax]; const q = window.__gfD || .4; F.g.position.set(F.b.x + az * q, F.b.y - BR, F.b.z - ax * q); if (r) r.yaw = Math.atan2(-az, ax) } } // stand where the putt really went
+      if (r && !r.act && ga < 1150) { const s0 = F.s0 = F.s0 || Math.max(.4, W.gnS || 0), th = .45 + s0 * .55, k = clamp(1 + ga / 160, 0, 1), s = ga < 0 ? s0 * (1 - k * k) : ga < 240 ? -th * Math.sin(ga / 240 * Math.PI / 2) : ga < 620 ? -th : -th * (1 - clamp((ga - 620) / 450, 0, 1)) ** 2; W.gnS = 0; r.p.over = arms(s); club(F, s) } else if (r && r.p.over) r.p.over = null;
+      const dp = f.sh.n - (h.par || 3); if (!F.re && (f.pop || f.splash)) { F.re = 1; F.rx = f.splash || dp > 0 ? 'sulk' : dp <= -1 || f.sh.n === 1 ? 'celebrate' : 'cheer'; D3.act(W, F.s, F.rx, { then: 'idle' }); F.pt = now }
+      if (f.pop && F.pt && F.rx !== 'sulk') { const a2 = now - F.pt, on = a2 > 500 && a2 < 2300; document.body.classList.toggle('gfshot', on); if (on) { const p = F.g.position, [ux, uz] = F.d, [vx, vz] = F.a; F.g.visible = true; if (!F.shot) { F.shot = 1; D3.act(W, F.s, F.rx, { then: 'idle' }) }
+        W.cam.position.set(p.x - ux * 1.9 + vx * .9, p.y + 1.05, p.z - uz * 1.9 + vz * .9); W.cam.lookAt(p.x, p.y + .72, p.z) } }
+    } else if (W.gfFig) { document.body.classList.remove('gfshot'); D3.hideAll(W); W.gfFig = null; W.putter.visible = false; W.putter.scale.set(1, 1, 1) }
+  };
   /* gpgolf-p2 (Dec 21, Jen review "1-4, 9-12"): bigger ball with a soft ring, bold aim dots, cup sparkle burst. Phone only. */
   GA.gpFx = (W, h, bp, dt) => {
     const T = W.T, b = W.ball; if (!b) return;
@@ -2802,6 +2824,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (!on && V.k === 1) return; V.k += ((on ? 0 : 1) - V.k) * Math.min(1, dt * (on ? 9 : 4)); if (V.k > .985) V.k = 1; if (V.k < .02) V.k = 0; V.g.visible = V.k > 0; V.m.forEach(w => { const tr = V.k < 1 || w.t; if (w.c.transparent !== tr) { w.c.transparent = tr; w.c.needsUpdate = true } w.c.opacity = w.o * V.k }); V.g.userData.g3 = V.k < .6 });
     if (GA.p2Frame) try { GA.p2Frame(W, f, bp, now, t, dt) } catch (e) { if (!GA.p2Err) { GA.p2Err = 1; console.warn('pirate frame', e) } }
     if (GA.gpOn && GA.gpOn()) try { GA.gpCam(W, h, bp, dt) } catch (e) { if (!GA.gpErr) { GA.gpErr = 1; console.warn('gp', e) } }
+    if (GA.gpOn && GA.gpOn()) try { GA.gpGolfer(W, h, bp, now, dt) } catch (e) { if (!GA.gfErr) { GA.gfErr = 1; console.warn('golfer', e) } }
     W.R.render(W.scene, W.cam);
   }
   function tone(f0, f1, d, type, vol) { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime; o.type = type || 'sine'; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(f1, n + d); g.gain.setValueAtTime(vol || .3, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d) } catch (_) { } }
@@ -2820,6 +2843,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k;
     if (p.last && p.last.k > W.seenK) { W.seenK = p.last.k; if (ph === 'roll') startRoll(S, p.last) }
     if (!W.roll) { W.ballXY = p.ball; W.ball.material.color.set(colOf(S, cur)) }
+    W.curS = cur; /* sp39-gf */
     W.mode = ph; if (ph !== 'aim') W.hold = false;
     if (ph === 'aim' && !W.liveDir) W.dir = p.aim || 0; if (ph !== 'aim') W.liveDir = false;
     W.grip.material.color.set(colOf(S, cur));

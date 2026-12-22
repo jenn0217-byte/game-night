@@ -65,7 +65,7 @@
     hole('h50', .032); hole('h40', .03); hole('h30', .03); hole('h20', .03); hole('h10', .032);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `900 ${Math.round(k * .046)}px ui-rounded, Nunito, system-ui, sans-serif`;
     const lab = (t, tx, ty) => { const [cx, cy] = P(tx, ty); x.lineWidth = k * .008; x.strokeStyle = 'rgba(0,0,0,.55)'; x.strokeText(t, cx, cy); x.fillText(t, cx, cy) };
-    lab('50', 0, .025); lab('40', 0, .09); lab('30', 0, .153); lab('20', 0, .218); lab('10', -.25, -.08); lab('10', .25, -.08);
+    /* sp38: 10 to 50 are their own little plates now, see skNums */
     for (const s of [-1, 1]) { const [cx, cy] = P(s * HOLE.cup.x, HOLE.cup.y); x.fillStyle = '#ffd84a'; x.beginPath(); x.arc(cx, cy, (HOLE.cup.r + .014) * k, 0, 7); x.fill(); x.fillStyle = '#0b0610'; x.beginPath(); x.arc(cx, cy, HOLE.cup.r * k, 0, 7); x.fill(); x.fillStyle = '#ffd84a'; x.font = `900 ${Math.round(k * .042)}px ui-rounded, Nunito, system-ui, sans-serif`; const [lx, ly] = P(s * HOLE.cup.x, HOLE.cup.y - .085); x.fillText('100', lx, ly) }
     return c;
   }
@@ -267,6 +267,10 @@
         if (!cup) { const lip = new T.Mesh(new T.TorusGeometry(rr + .004, .006, 10, 40), new T.MeshStandardMaterial({ color: lipCol[k], roughness: .3, metalness: .2, emissive: lipCol[k], emissiveIntensity: .25 })); lip.position.copy(tgt(T, d[0], d[1], .004)); lip.quaternion.copy(faceQ); scene.add(lip) }
       }
       face.position.copy(tgt(T, 0, TY0 + TH / 2, -.001));
+      // sp38: the numbers sit level with the ring tops (printed on the face, the rings hid half of each)
+      const skNums = [['50', 0, .002, .044], ['40', 0, .0875, .05], ['30', 0, .1525, .054], ['20', 0, .2175, .056], ['10', -.312, -.05, .062], ['10', .312, -.05, .062]];
+      for (const [t, tx, ty, hh] of skNums) { const tex = C(T, 256, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 118px Fredoka, ui-rounded, Nunito, system-ui, sans-serif'; x.lineJoin = 'round'; x.lineWidth = 20; x.strokeStyle = '#2a1238'; x.strokeText(t, w / 2, h / 2 + 6); x.fillStyle = '#fff'; x.fillText(t, w / 2, h / 2 + 6) });
+        const m = new T.Mesh(new T.PlaneGeometry(hh * 2, hh), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false })); m.position.copy(tgt(T, tx, ty, t === '10' ? .006 : .036)); m.quaternion.copy(faceQ); m.renderOrder = 2; scene.add(m) }
     }
     // a glowing ring that flashes on the hole you scored in
     const flash = new T.Mesh(new T.RingGeometry(.035, .06, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); flash.quaternion.copy(faceQ); flash.renderOrder = 4; scene.add(flash);

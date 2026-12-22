@@ -130,7 +130,7 @@
   const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   function need3d() { if (window.GN3DG) return Promise.resolve(window.GN3DG); return new Promise(r => { const sc = document.createElement('script'); sc.src = 'gn3dgames.js'; sc.onload = () => r(window.GN3DG || null); sc.onerror = () => r(null); document.body.appendChild(sc) }) }
   /* wk-p32: stills of the players' own 3D characters for every L.fig on the phone. The flat figure is only used when 3D is not there. */
-  { const FP = {}, fig0 = L.fig, face = m => /cheer|win|proud|smug|clap/.test(m) ? 'cheer' : /sad|pout|cry|angry|shocked|lose/.test(m) ? 'sulk' : 'idle'; let no3 = false, q = Promise.resolve();
+  { const FP = {}, full0 = L.full, fig0 = L.fig, face = m => /cheer|win|proud|smug|clap/.test(m) ? 'cheer' : /sad|pout|cry|angry|shocked|lose/.test(m) ? 'sulk' : 'idle'; let no3 = false, q = Promise.resolve();
     const pic = u => `<img src="${u}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover">`;
     /* figc-p1 */ const FC = () => window.__figc0 || !window.caches ? Promise.reject(0) : caches.open('gn-figs'), DAY3 = 2592e5;
     const fkey = (s, m) => { const t = JSON.stringify(window.CH && CH.get ? CH.get(s) : {}) + '|' + m; let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const x = t.charCodeAt(i); a = a * 33 ^ x; b = b * 31 ^ x } return new URL('fig-' + (a >>> 0).toString(36) + (b >>> 0).toString(36) + '-' + t.length + '.png', document.baseURI).href };
@@ -139,8 +139,9 @@
     const want = (s, m) => { const k = s + '|' + m; if (FP[k] !== undefined || no3) return; FP[k] = ''; const u = fkey(s, m); q = q.then(() => fget(u)).then(hit => hit || need3d().then(g => g && g.load && g.load()).then(G3 => { if (!G3 || !G3.snapshot) throw 0; const c = window.CH && CH.get ? CH.get(s) : {};
         return Promise.resolve(G3.preload(c)).then(() => new Promise(r => setTimeout(r, 60))).then(() => new Promise(r => G3.snapshot(c, { w: 420, h: 420, anim: m, t: m === 'cheer' ? .45 : .2, y0: -.05, y1: 1.07 }).toBlob(r))).then(b => { if (u === fkey(s, m)) fput(u, b); return b }) }))
       .then(b => { if (!b) throw 0; FP[k] = URL.createObjectURL(b); document.querySelectorAll('.fig[data-fk="' + k + '"]').forEach(e => { e.innerHTML = pic(FP[k]) }) })
-      .catch(() => { no3 = true; document.querySelectorAll('.fig[data-fk]').forEach(e => { if (!e.firstChild) { const [x, y] = e.dataset.fk.split('|'); e.innerHTML = L.full(x, y === 'cheer' ? 'cheer' : y === 'sulk' ? 'sad' : 'happy') } }) }) };
+      .catch(() => { no3 = true; document.querySelectorAll('.fig[data-fk]').forEach(e => { if (!e.firstChild) { const [x, y] = e.dataset.fk.split('|'); e.innerHTML = full0(x, y === 'cheer' ? 'cheer' : y === 'sulk' ? 'sad' : 'happy') } }) }) };
     if (!window.__figOff) { L.fig = (s, mood, cls) => { if (no3 || !s) return fig0(s, mood, cls); const m = face(mood || ''), k = s + '|' + m; want(s, m); return `<div class="fig ${cls || ''} ${s}" data-fk="${k}">${FP[k] ? pic(FP[k]) : ''}</div>` };
+      if (KEY === 'tvderby') L.full = (s, mood) => no3 || !s ? full0(s, mood) : L.fig(s, mood); /* sp38: the turn card shows your own 3D character */
       setTimeout(() => { want(ME, 'idle'); if (SEATS[1]) want(SEATS[1], 'idle') }, 2500) } }
   function showOver(s) {
     if (Q.get('duel')) { const sc = (() => { try { const x = (G.pub ? G.pub(st) : st.pub || {}).scores; return x && typeof x[ME] === 'number' ? x[ME] : null } catch (_) { return null } })(); /* sendit-p1: your run in a score duel */
