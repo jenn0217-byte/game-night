@@ -64,3 +64,8 @@ html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff
 
 /* wk-p31 the X sits beside the serve bubble, not on it; header on one line */
 html.tn3d:not(.land) .tnpill{transform:scale(1.22);left:190px}html.tn3d:not(.land) .tnhd{gap:8px}html.tn3d:not(.land) .tnhd b{font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.tn3d:not(.land) .tnhd span{white-space:nowrap;font-size:14px}
+/* spx-p21 */
+html.land body[data-ph=setup] .tnph,html.land body[data-ph=over] .tnph{left:0;right:0;width:auto}
+html.land .tnset{width:min(94vw,620px);padding:10px 14px;gap:4px}html.land .tnset h1{font-size:28px}html.land .tnset .tnsub{margin:0}html.land .tnset .tnlab{margin:2px 0 0}html.land .tnset .btn.big{position:sticky;bottom:6px;z-index:2;margin-top:4px;box-shadow:0 0 0 6px #fff}
+html.land body:not([data-ph=setup]):not([data-ph=over]) .tnph .tnres:not(:empty){align-self:center;background:#fff;border-radius:999px;padding:3px 12px}
+html.land .tnph .tnhd{display:none}
