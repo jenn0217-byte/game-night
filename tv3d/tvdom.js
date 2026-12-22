@@ -49,6 +49,7 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
   background:radial-gradient(1200px 700px at 50% 40%,#2c2a44 0%,#1b1a2b 60%,#141322 100%)}
 .dmroot:before{content:"";position:absolute;inset:0;opacity:.07;background-image:radial-gradient(circle at 12px 12px,#fff 2.5px,transparent 3px),radial-gradient(circle at 36px 36px,#fff 2.5px,transparent 3px);background-size:48px 48px;animation:dmpat 40s linear infinite;pointer-events:none}
 @keyframes dmpat{to{background-position:480px 480px}}
+/* bc7-dm */html:root:root .dmroot{background:url(art/mm/wood_mid.webp) center/cover,#8A5530}html:root:root .dmroot:before{display:none}html:root:root .dmrow .dmwho{gap:18px}html:root:root .dmrow .dmnm{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
 .dmtop{position:relative;z-index:2;display:flex;align-items:center;gap:2vh;padding:1.6vh 2.2vw 0}
 .dmlogo{font:400 4.4vh/1 "DM Display";letter-spacing:.04em;color:#FFC1DA;text-shadow:0 .4vh 0 #8a5a00}
 .dmban{flex:1;display:flex;flex-direction:column;align-items:center;gap:.7vh}.dmban em{font:600 2.7vh/1.1 Fredoka,"DM Body",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
@@ -202,7 +203,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
     t.slice(from).forEach((q, k) => { const dbl = q[0] === q[1], last = from + k === t.length - 1, tw = dbl ? Wt : Lg, th2 = dbl ? Lg : Wt, y = (Lg - th2) / 2;
       g += tileG(q[0], q[1], +x.toFixed(1), +y.toFixed(1), Lg, dbl, last && newId ? 'new' : last ? 'lastt' : ''); x += tw + Wt * .14 });
     const pend = p.pend && p.pend.tr === tr, turn = p.turn === tr && p.phase === 'play';
-    const who = tr === 'mx' ? `<span class="dmface">🚂</span><span class="dmnm">Mexican<small>Train · everyone</small></span>` : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${nm(S, tr)}<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left</small></span>`;
+    const who = tr === 'mx' ? `<span class="dmface">🚂</span><span class="dmnm">Mexican<small>Train · everyone</small></span>` : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${nm(S, tr)}${p.counts[tr] <= 3 ? `<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left!</small>` : ''}</span>`;
     const lup = open && tr !== 'mx' ? `<span class="dmlocow${lastOpen[tr] === false || fresh(l && l.kind === 'pass' && l.by === tr ? l.id : null) ? ' up' : ''}">${locoSVG(c, fs * .9)}</span>` : '';
     return `<div class="dmrow ${tr === 'mx' ? 'mx' : ''}${can ? ' can' : ''}${pend ? ' pend' : ''}${turn ? ' turn' : ''}" style="left:${G.rowsX}px;top:${G.top + i * G.rh}px;width:${G.W - G.rowsX - G.W * .02}px;height:${G.rh}px;--c:${c};--fs:${fs}px;--nw:${nw}px;--th:${th}px">
       <div class="dmwho">${who}${lup}</div><div class="dmtrk" style="margin-left:${G.W * .012}px">${from > 0 ? `<span class="dmmore">+${from}</span>` : ''}${t.length ? `<svg class="dmtrain" width="${Math.ceil(x)}" height="${Lg + 4}" viewBox="0 -1 ${Math.ceil(x)} ${Lg + 4}">${DEFS}${g}</svg>` : ''}<span class="dmend">${endOf(p, tr)}</span></div></div>`;
@@ -297,7 +298,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
     const sel = PH.sel && PH.sel.s, selTr = new Set(legal.filter(m => m.s === sel).map(m => m.tr));
     const order = handOrder(S, hand), chain = chainFrom(order, endOf(p, me));
     const noPlay = myTurn && !legal.length && !p.busy;
-    const pill = myTurn ? (p.pend ? `<span class="dmpill warn">Cover the double ${p.pend.v}</span>` : `<span class="dmpill go">Your turn</span>`) : `<span class="dmpill">${nm(S, p.turn).toUpperCase()}’S TURN</span>`;
+    const pill = myTurn ? (p.pend ? `<span class="dmpill warn">Cover the double ${p.pend.v}</span>` : `<span class="dmpill go">Your turn</span>`) : `<span class="dmpill">${nm(S, p.turn)}’s turn</span>`;
     const hint = !myTurn ? (p.pend ? `${nm(S, p.turn)} must cover the double ${p.pend.v}` : 'Drag tiles to plan your train') : noPlay ? (p.bone && !p.drew ? 'No tile fits. Pick one up.' : 'Still no play. Pass and your train opens.') : sel ? 'Tap a glowing train' : 'Tap a tile, then tap a train';
     const trs = [me, 'mx', ...p.P.filter(q => q !== me)];
     const chips = trs.map(tr => { const c = col(tr), open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), can = selTr.has(tr), avail = tr === me || tr === 'mx' || open;

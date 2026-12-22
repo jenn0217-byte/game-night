@@ -195,7 +195,7 @@ function lpWheel(can,ang){const r=52,W=Array.from({length:10},(_,k)=>{const a0=(
   const sep=Array.from({length:10},(_,k)=>{const a=(k*36-108)*Math.PI/180;return `<path d="M${(16*Math.cos(a)).toFixed(2)} ${(16*Math.sin(a)).toFixed(2)}L${(r*Math.cos(a)).toFixed(2)} ${(r*Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-width="1.6"/><circle cx="${(48.5*Math.cos(a)).toFixed(2)}" cy="${(48.5*Math.sin(a)).toFixed(2)}" r="2.5" fill="#F4F4F6" stroke="#7D818C" stroke-width=".7"/>`}).join('');
   return `<svg viewBox="-64 -70 128 136" aria-hidden="true"><circle cy="4" r="61" fill="#000" opacity=".28"/><circle r="61" fill="#2B2D35"/><circle r="58" fill="#DADCE2"/><circle r="56" fill="#F1F2F5"/>`
    +`<g class="lp-wh" id="lp-wh" style="transform:rotate(${(ang||0).toFixed(1)}deg)">${W}${sep}</g>`
-   +`<circle r="17" fill="#000" opacity=".2" cy="1.5"/><circle r="16" fill="#fff"/><circle r="16" fill="none" stroke="#C9CCD4" stroke-width="1.4"/><circle r="11" id="lp-hubc" fill="${can?'#FFD60A':'#EEF0F3'}"/><text y="3.4" id="lp-hub" text-anchor="middle" font-size="8.6" font-weight="900" fill="${can?'#111':'#9A9DA6'}" font-family="Nunito,sans-serif">SPIN</text>`
+   +`<circle r="17" fill="#000" opacity=".2" cy="1.5"/><circle r="16" fill="#fff"/><circle r="16" fill="none" stroke="#C9CCD4" stroke-width="1.4"/><circle r="11" id="lp-hubc" fill="${can?'#F2559A':'#EEF0F3'}"/><text y="3.4" id="lp-hub" text-anchor="middle" font-size="8.6" font-weight="900" fill="${can?'#fff':'#9A9DA6'}" font-family="Nunito,sans-serif">SPIN</text>`
    +`<g class="lp-flap" id="lp-ptr"><path d="M0-44L-6.4-61Q0-67 6.4-61Z" fill="#E0243A"/><path d="M0-44L-6.4-61Q-3-64 0-64Z" fill="#fff" opacity=".22"/><circle cy="-60" r="2.6" fill="#2B2D35"/></g></svg>`}
 /* ---------- life-p1: the TV and phone for 2 to 6 players ---------- */
 const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -458,7 +458,7 @@ function car3(T, col, name) { /* lfcar-p1 */
   for (const [x, z] of PEGP) add(new T.CylinderGeometry(2, 2, .5, 14), mHole, x, 11.6, z);
   shadowAll(body);
   const pegs = new T.Group(); sc.add(pegs);
-  const nt = txtTex(T, [name], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 28.5; /* gnlfe-p1: above the head */ tag.renderOrder = 5; G.add(tag);
+  const nt = txtTex(T, [String(name).replace(/^Bot (?=.)/, '')], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 28.5; /* gnlfe-p1: above the head */ tag.renderOrder = 5; G.add(tag);
   const ring = new T.Mesh(new T.TorusGeometry(26, 2.2, 8, 40), new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .9 })); ring.rotation.x = Math.PI / 2; ring.position.y = 1; ring.visible = false; sc.add(ring);
   return { G, body, pegs, tag, ring, n: 0, cols: '' } }
 function pegs3(T, c, cols, popFrom) {
@@ -512,7 +512,7 @@ function syncCars(S) {
   const t = V.t3; if (!t) return; const { T } = t, p = S.pub;
   p.P.forEach(s => { let c = t.cars[s]; const col = colOf(S, s), v = p.pl[s]; if (!c || c.col !== col) { if (c) t.sc.remove(c.G); c = t.cars[s] = car3(T, col, (S.names || {})[s] || s); c.col = col; t.sc.add(c.G); const P0 = V.pos[s]; if (P0) poseCar(c, P0[0], P0[1], P0[2], 0) }
     const cols = pegCols(S, s, v), key = cols.join(','); if (c.cols !== key) { const had = c.cols ? c.cols.split(',').length : cols.length; c.cols = key; pegs3(T, c, cols, had) }
-    c.ring.visible = p.phase === 'play' && p.turn === s; if (c.rider) { c.rm = null; const pg = c.pegs.children[0]; if (pg) pg.visible = false } }); rider3(S, performance.now()) }
+    c.ring.visible = p.phase === 'play' && (p.busy && p.log && p.log.length ? p.log[p.log.length - 1].s : p.turn) === s; if (c.rider) { c.rm = null; const pg = c.pegs.children[0]; if (pg) pg.visible = false } }); rider3(S, performance.now()) }
 function poseCar(c, x, y, a, lift) { c.G.position.set(WX(x), lift || 0, WZ(y)); c.G.rotation.y = -a }
 /* ---------- TV ---------- */
 let V = null; window.__lfV = () => V; window.__lfD = () => ({ LP_MAIN, LP_BR, LP_CR, LP_W, LP_H });
@@ -535,12 +535,23 @@ function camApply(now) {
   /* active ring pulse, pegs popping in */
   Object.values(t.cars).forEach(c => { if (c.ring.visible) { const k = 1 + .08 * Math.sin(now / 220); c.ring.scale.set(k, k, k) }
     c.pegs.children.forEach(p => { const at = p.userData.popAt; if (at === 0) { p.scale.setScalar(1); return } if (at === Infinity) { p.scale.setScalar(.001); return } const u = Math.min(1, Math.max(0, (now - at) / 600)); const e = u <= 0 ? .001 : 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2); p.scale.setScalar(Math.max(.001, e)); p.position.y = 11.5 + (1 - u) * 14; if (u >= 1) p.userData.popAt = 0 }) });
-  ((window.GNB && window.GNB(t.T, t.sc)), t.R.render(t.sc, t.cam)) }
+  try { tagsClear(t, now) } catch (_) { } ((window.GNB && window.GNB(t.T, t.sc)), t.R.render(t.sc, t.cam)) }
+/* bc6-lf: a name tag slides sideways to stay clear of the road map and the wheel, as long as its car can be seen */
+function tagsClear(t, now) {
+  if (!V.bcR || now - V.bcRt > 1000) { V.bcRt = now; const cr = t.R.domElement.getBoundingClientRect(), w = innerWidth, m = V.root.querySelector('.lfmap'), d = V.root.querySelector('.lfwheel'), n = V.root.querySelector('.lfside'); const f = x => (x - cr.left) / cr.width * 2 - 1; const R = e => e && e.getBoundingClientRect(), a = R(m), b = R(d), c = R(n); V.bcR = b && c ? [a && a.width && a.right < w * .4 ? f(a.right + 8) : f(0), b.width && b.left > w * .5 ? f(b.left - 8) : f(w), c.width && c.left > w * .5 ? f(c.left - 8) : f(w)] : 0; V.bcD = b ? 1 - 2 * (b.bottom - cr.top) / cr.height : 0 }
+  if (!V.bcR) return; const v3 = V.bcV || (V.bcV = new t.T.Vector3()), r3 = V.bcU || (V.bcU = new t.T.Vector3());
+  t.cam.updateMatrixWorld(); r3.setFromMatrixColumn(t.cam.matrixWorld, 0);
+  Object.values(t.cars).forEach(c => { const g = c.tag; if (!g) return; g.position.set(0, 28.5, 0); g.parent.updateWorldMatrix(true, false); g.updateMatrixWorld(true);
+    v3.setFromMatrixPosition(g.matrixWorld); const wx = v3.x, wy = v3.y, wz = v3.z; v3.project(t.cam); const x = v3.x, y = v3.y;
+    v3.set(wx + r3.x, wy + r3.y, wz + r3.z).project(t.cam); const per = v3.x - x; if (!(per > 0)) return;
+    const hw = g.scale.x * .5 * per * (g.parent.scale.x || 1), lo = V.bcR[0] + hw, hi = (y > V.bcD ? V.bcR[1] : V.bcR[2]) - hw; let to = Math.max(lo, Math.min(hi, x)); if (to === x || Math.abs(to - x) > hw * 1.6) return;
+    v3.set(wx, wy, wz).addScaledVector(r3, (to - x) / per); g.parent.worldToLocal(v3); g.position.copy(v3) })
+}
 function setCar(s, x, y, a, lift) { V.pos[s] = [x, y, a]; const c = V.t3 && V.t3.cars[s]; if (c) poseCar(c, x, y, a, (lift || 0) * 2) }
-function parkAll(S, skip) { // cars sharing a space sit side by side
+function parkAll(S, skip, roll) { const roll0 = performance.now(); if (!roll && V.roll && roll0 - V.rollT < 450) roll = 1; /* bc6-lf */ // cars sharing a space sit side by side
   const p = S.pub, groups = {};
   p.P.forEach(s => { if (s === skip) return; const v = p.pl[s], k = v.pos == null || v.pos < 0 ? 'st' : /* rv10-lf9 */ v.pos === 9 && v.path === 'career' ? 'of' : v.pos; (groups[k] = groups[k] || []).push(s) });
-  Object.values(groups).forEach(g => { const cols = Math.min(3, g.length); g.forEach((s, i) => { const [x, y, a] = carXY(p.pl[s]), r = Math.floor(i / cols), n = Math.min(cols, g.length - r * cols), off = (i % cols - (n - 1) / 2) * 40 + (r % 2) * 20; setCar(s, x + off, y + r * 34, a) }) }); /* life-p3 cars on one space spread across the screen (left-right, then a staggered row nearer the TV), so no car hides another */
+  Object.values(groups).forEach(g => { const cols = Math.min(3, g.length); g.forEach((s, i) => { const [x, y, a] = carXY(p.pl[s]), r = Math.floor(i / cols), n = Math.min(cols, g.length - r * cols), off = (i % cols - (n - 1) / 2) * 40 + (r % 2) * 20; const o0 = V.pos[s], X = x + off, Y = y + r * 34; if (roll && o0 && Math.hypot(o0[0] - X, o0[1] - Y) < 120) { (V.roll = V.roll || {})[s] = [o0.slice(), [X, Y, a], roll0]; V.rollT = roll0 } else { if (V.roll) delete V.roll[s]; setCar(s, X, Y, a) } }) }); /* life-p3 cars on one space spread across the screen (left-right, then a staggered row nearer the TV), so no car hides another */
 }
 function focus(S) { const p = S.pub, s = p.turn, v = p.pl[s]; const [x, y] = carXY(v); return [x, y - 20] }
 function call(txt, cls) { const d = document.createElement('div'); d.className = 'lfcall ' + (cls || ''); d.textContent = txt; V.root.appendChild(d); setTimeout(() => d.remove(), 1700) }
@@ -613,14 +624,15 @@ function startMove(S) {
   const spin = !!mv.spin, t0 = performance.now(), T0 = t0 + (spin ? SPIN_MS + 400 : 150), n = xs.length - 1, ev = p.ev && p.ev.s === s && p.ev.k === 'sq' ? p.ev : null;
   const nNew = ev ? (LP_SP[ev.i].t === 'T' ? 2 : 'BM'.includes(LP_SP[ev.i].t) ? 1 : 0) : 0;
   let a1 = V.ang;
-  if (spin) { const want = -(mv.spin - 1) * 36, base = V.ang + 360 * 4; a1 = base + ((((want - base) % 360) + 360) % 360); if (V.hub) V.hub.textContent = ''; if (V.hubc) V.hubc.setAttribute('fill', '#FFD60A') }
+  if (spin) { const want = -(mv.spin - 1) * 36, base = V.ang + 360 * 4; a1 = base + ((((want - base) % 360) + 360) % 360); if (V.hub) V.hub.textContent = ''; if (V.hubc) V.hubc.setAttribute('fill', '#F2559A') }
   V.anim = { s, xs, xsI, n, t0, T0, T1: T0 + n * TILE_MS, a0: V.ang, a1, spin, fired: {}, paid: (p.paid || []).map(x => x.i), sal: v.career ? v.career[1] : 0, sx: p.sx || [], ev, nNew, done: false, rk: null, num: mv.spin };
-  V.cam.tz = .9; parkAll(S, s);
+  V.cam.tz = .9; V.anim.pk = n > 0 ? 0 : 1; /* bc6-lf */
 }
 function tick(now, dt) {
   const S = L.state; if (!S || S.key !== 'tvlife' || !V) return; const A = V.anim, C = V.cam;
   if (V.t3 && !V.t3.synced) { V.t3.synced = 1; syncCars(S); Object.keys(V.pos).forEach(s => setCar(s, ...V.pos[s])) }
   s2wTick(now); // life-p3
+  if (V.roll) for (const s of Object.keys(V.roll)) { const [f, g, t0] = V.roll[s], u = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - u, 3); let da = g[2] - f[2]; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; if (!(A && !A.done && A.s === s && A.pk && now >= A.T0 && A.n > 0)) setCar(s, f[0] + (g[0] - f[0]) * e, f[1] + (g[1] - f[1]) * e, f[2] + da * e); if (u >= 1) delete V.roll[s] } /* bc6-lf */
   if (A && !A.done) {
     if (A.spin) {
       const u = Math.max(0, Math.min(1, (now - A.t0) / SPIN_MS)), e = 1 - Math.pow(1 - u, 3.4), ang = A.a0 + (A.a1 - A.a0) * e; V.ang = ang;
@@ -629,6 +641,7 @@ function tick(now, dt) {
       if (V.ptr) { const ph = ((ang % 36) + 36) % 36; V.ptr.style.transform = u < 1 && ph < 9 ? `rotate(${(-14 * (1 - ph / 9)).toFixed(1)}deg)` : ''; V.ptr.style.transformOrigin = '0 -60px' }
       if (u >= 1 && !A.hubShown) { A.hubShown = 1; V.spun = { s: A.s, n: A.num }; side(S); if (V.hub) { V.hub.textContent = String(A.num); V.hub.setAttribute('font-size', '14'); V.hub.setAttribute('y', '5'); V.hub.setAttribute('fill', '#fff') } if (V.hubc) V.hubc.setAttribute('fill', LP_WC[A.num - 1]); A.sx.forEach((x, k) => setTimeout(() => V && call(x.t, x.c === 'pay' ? 'gold' : x.c), k * 900)) }
     }
+    if (!A.pk && now >= A.T0 + Math.min(A.n, .7) * TILE_MS) { A.pk = 1; parkAll(S, A.s, 1) }
     if (now >= A.T0 && A.n > 0) {
       const f = Math.max(0, Math.min(1, (now - A.T0) / (A.n * TILE_MS))), s = f * A.n, k = Math.min(A.n - 1, Math.floor(s)), u = s - k, P0 = A.xs[k], P1 = A.xs[k + 1];
       let da = P1[2] - P0[2]; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; const e = k === A.n - 1 ? 1 - Math.pow(1 - u, 2) : u;
@@ -636,7 +649,7 @@ function tick(now, dt) {
       const at = Math.round(s); if (at > 0 && !A.fired[at]) { A.fired[at] = 1; try { L.sfx('tick') } catch (_) { } const sq = A.xsI[at]; if (sq != null && A.paid.includes(sq) && at < A.n) { call('PAY DAY +' + lpMoney(A.sal), 'pay'); try { L.sfx('ding') } catch (_) { } } }
     }
     if (now >= A.T1 + 220) {
-      A.done = true; if (V.ptr) V.ptr.style.transform = ''; parkAll(S); C.tz = 1;
+      A.done = true; plates(S); side(S); if (V.ptr) V.ptr.style.transform = ''; parkAll(S, null, 1); C.tz = 1;
       if (A.ev) { showCard(S, A.ev); V.evk = A.ev.k + ':' + A.ev.n }
       if (A.nNew && V.t3 && V.t3.cars[A.s]) { const ps = V.t3.cars[A.s].pegs.children; let j = 0; ps.forEach(pg => { if (pg.userData.popAt === Infinity) pg.userData.popAt = now + 900 + (j++) * 450 }) }
       const f = focus(S); C.tx = f[0]; C.ty = f[1];
@@ -649,10 +662,13 @@ function tick(now, dt) {
   const cd = V.cdt || dt, kk = 1 - Math.exp(-cd / 260); /* rv10-life: the camera keeps up with the driver on a slow screen too */ C.x += (C.tx - C.x) * kk; C.y += (C.ty - C.y) * kk; C.z += (C.tz - C.z) * (1 - Math.exp(-dt / 600)); camApply(now);
   if (V.dots) V.dots.forEach(([el, s]) => { const P0 = V.pos[s]; if (P0) { el.style.left = (P0[0] / LP_W * 100).toFixed(2) + '%'; el.style.top = (P0[1] / LP_H * 100).toFixed(2) + '%' } });
 }
+/* bc6-lf: while the wheel spins and the car drives, nobody's money, tiles or news give the result away */
+const bcHold = p => !!V && !!p.mv && (V.mvk != null && p.mv.k !== V.mvk || !!V.anim && !V.anim.done && performance.now() < V.anim.T1 + 2500);
 function plates(S) {
   const p = S.pub, el = V.el.querySelector('.lfdash');
+  const lgb = p.busy && p.log && p.log[p.log.length - 1], drv = lgb ? lgb.s : p.turn, bpl = bcHold(p) && V.pl0 ? V.pl0 : (V.pl0 = JSON.parse(JSON.stringify(p.pl))); /* bc6-lf */
   const h = p.P.map(s => {
-    const v = p.pl[s], on = p.phase === 'play' && p.turn === s, c = v.career;
+    const v = bpl[s] || p.pl[s], on = p.phase === 'play' && drv === s, c = v.career;
     const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : 'Choosing a road'}</span>`];
     if (v.house) bits.push(`<span class="tg h">${LP_ICON[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
     if (tiles(v)) bits.push(`<span class="tg l">★ ${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'}</span>`); if (v.loans) bits.push(`<span class="tg i">IOU ${K(v.loans)}</span>`); if (v.stock) bits.push(`<span class="tg">📈 ${v.stock}</span>`);
@@ -662,17 +678,18 @@ function plates(S) {
   const dk = p.P.join(',') + p.turn; if (V.dotk !== dk) { V.dotk = dk; const box = V.el.querySelector('.lfmap .dots'); box.innerHTML = p.P.map(s => `<i class="dot ${p.turn === s ? 'on' : ''}" data-s="${s}" style="background:${colOf(S, s)}"></i>`).join(''); V.dots = [...box.children].map(e => [e, e.dataset.s]) }
 }
 function side(S) {
-  const p = S.pub, lg = (p.log || [])[(p.log || []).length - 1], s = p.busy && lg ? lg.s : p.turn, v = p.pl[s], o = p.offer, who = (S.names || {})[p.turn] || p.turn;
+  const p = S.pub, lg = (p.log || [])[(p.log || []).length - 1], s = p.busy && lg ? lg.s : p.turn, v = p.pl[s], o = p.offer, who = String((S.names || {})[p.turn] || p.turn).replace(/^Bot (?=.)/, ''), bcb = !!(S.seats && S.seats[p.turn] && S.seats[p.turn].bot) || /^Bot ./.test((S.names || {})[p.turn] || ''); /* bc6-lf a computer player has no phone */
   const what = p.phase !== 'play' ? 'Everyone has retired' : !v.path ? 'College or career?' : o ? ({ career: WHY[o.why] || 'Pick a career', salary: 'Pick a salary', house: 'Buy a house?', night: 'Night school?', retire: 'Where to retire?', s2w: 'Spin to Win! Pick numbers' })[o.k] : p.again ? 'Spin again!' : 'Spin the wheel';
   const s2b = p.busy && p.ev && p.ev.k === 's2w'; // life-p3 Spin to Win is spinning
-  const pill = p.phase !== 'play' ? 'Everyone has retired!' : s2b ? 'Spin to Win! Watch the wheel' : p.busy ? `${who} is driving…` : !p.pl[p.turn].path ? `${who}: college or career?` : o && o.k === 's2w' ? 'Spin to Win! Everyone pick a number on your phone' : o ? `${who}: ${what.replace(/^You’re/, 'you’re')}${/pick/i.test(what) ? ' on your phone' : ' Choose on your phone'}` : `${who}'s turn · Spin on your phone!`;
+  const pill = p.phase !== 'play' ? 'Everyone has retired!' : s2b ? 'Spin to Win! Watch the wheel' : p.busy ? `${String((S.names || {})[s] || s).replace(/^Bot (?=.)/, '')}${({ job: ': new career!', house: ': new house!', retire: ' is retiring!' })[p.ev && p.ev.k] || ' is driving…'}` /* bc6-lf: the server has already moved on to the next player */ : !p.pl[p.turn].path ? `${who}: college or career?` : o && o.k === 's2w' ? 'Spin to Win! Everyone pick a number on your phone' : o ? `${who}: ${what.replace(/^You’re/, 'you’re')}${/pick/i.test(what) ? (bcb ? '' : ' on your phone') : bcb ? '' : ' Choose on your phone'}` : bcb ? `${who} is about to spin` : `${who}'s turn · Spin on your phone!`;
   paint(V.el.querySelector('#lfpill'), esc(pill)); const done = p.P.filter(q => p.pl[q].retired).length;
   paint(V.el.querySelector('#lfchip'), `${p.P.length} players${done ? ' · ' + done + ' retired' : ''}`);
-  const sp = V.spun && p.busy && !s2b ? V.spun : null;
-  paint(V.el.querySelector('.lfnow'), s2b ? `<b>🎡 Spin to Win</b><span>First number to come up wins $200,000</span>` : sp ? `<b>${nm(S, sp.s)} spun</b><span class="num">${sp.n}</span><span>${esc(String(p.msg || '').replace(/^\S+ spun (\d+)\. /, '') || 'Move ' + sp.n + ' spaces')}</span>` : `<b>${nm(S, s)}</b><span>${p.busy ? esc(String(p.msg || '').replace(/^\S+ spun (\d+)\. /, 'Spun $1 · ')) : esc(what)}${p.autoBy ? ' · playing for them' : ''}</span>`);
-  const tv = p.pl[p.turn]; let nx = ''; if (p.phase === 'play' && tv && tv.path) { const from = tv.pos == null ? -1 : tv.pos; for (let i = from + 1; i < LP_SP.length; i++) { const q = LP_SP[i]; if (tv.path === 'career' && i < 10) continue; if ('GMHR'.includes(q.t)) { nx = { G: 'STOP · Graduation. Pick a career', M: 'STOP · Get married. Everyone sends a gift!', H: 'STOP · Buy a house', R: 'STOP · Retire!' }[q.t] + ` (${i - from} spaces)`; break } } }
-  paint(V.el.querySelector('.lfnext'), nx ? `<b>Coming up for ${esc(who)}:</b> ${esc(nx)}` : '<b>Watch the road</b>');
-  paint(V.el.querySelector('.lflog'), (p.log || []).slice(-3).reverse().map(x => `<p style="--pc:${colOf(S, x.s)}">${esc(x.t)}</p>`).join(''));
+  const hd = bcHold(p) && !s2b, hsp = hd && !!(p.mv && p.mv.spin), sp = V.spun && p.busy && !s2b && !(p.mv && V.mvk !== p.mv.k) ? V.spun : null; if (hsp && !sp) paint(V.el.querySelector('#lfpill'), esc(String((S.names || {})[s] || s).replace(/^Bot (?=.)/, '') + ' is spinning…'));
+  paint(V.el.querySelector('.lfnow'), s2b ? `<b>🎡 Spin to Win</b><span>First number to come up wins $200,000</span>` : hsp ? (sp ? `<b>${nm(S, sp.s)} spun</b><span class="num">${sp.n}</span>` : `<b>${nm(S, s)}</b><span>Spinning the wheel…</span>`) : sp ? `<b>${nm(S, sp.s)} spun</b><span class="num">${sp.n}</span><span>${esc(String(p.msg || '').replace(/^\S+ spun (\d+)\. /, '') || 'Move ' + sp.n + ' spaces')}</span>` : `<b>${nm(S, s).replace(/^Bot (?=.)/, '')}</b><span>${p.busy ? esc(String(p.msg || '').replace(/\bBot (?=[A-Z])/g, '').replace(/^\S+ spun (\d+)\. /, 'Spun $1 · ')) : esc(what)}${p.autoBy ? ' · playing for them' : ''}</span>`);
+  V.el.querySelector('.lfnow').classList.toggle('bc6q', !p.busy && !p.autoBy && p.phase === 'play'); /* bc6-lf: the pill on top already says it */ 
+  const tv = p.pl[p.turn]; let nx = ''; if (p.phase === 'play' && !p.busy && tv && tv.path) { const from = tv.pos == null ? -1 : tv.pos; for (let i = from + 1; i < LP_SP.length; i++) { const q = LP_SP[i]; if (tv.path === 'career' && i < 10) continue; if ('GMHR'.includes(q.t)) { nx = { G: 'STOP · Graduation. Pick a career', M: 'STOP · Get married. Everyone sends a gift!', H: 'STOP · Buy a house', R: 'STOP · Retire!' }[q.t] + ` (${i - from} spaces)`; break } } }
+  paint(V.el.querySelector('.lfnext'), nx ? `<b>Coming up for ${esc(who)}:</b> ${esc(nx)}` : ''); V.el.querySelector('.lfnext').classList.toggle('bc6q', !nx);
+  paint(V.el.querySelector('.lflog'), (hsp ? (p.log || []).slice(0, -1) : p.log || []).slice(-3).reverse().map(x => `<p style="--pc:${colOf(S, x.s)}">${esc(String(x.t).replace(/\bBot (?=[A-Z])/g, ''))}</p>`).join(''));
 }
 function endView(S) {
   const p = S.pub; let e = V.root.querySelector('.lfend'); if (p.phase !== 'end' || !p.final) { if (e) e.remove(); return }
@@ -697,9 +714,10 @@ function endView(S) {
 /* ---------- phone ---------- */
 const ui = { pick: null, buy: false, spunAt: 0, wang: 0 };
 function phone(el, S) {
-  const p = S.pub, me = L.seat, v = p.pl[me], N = S.names || {};
+  const p = S.pub, me = L.seat, N = S.names || {}; let v = p.pl[me];
   if (!v) return paint(el, `<div class="lfph"><div class="lfwait">${L.laviSVG('idle')}<b>Watch the TV</b><span>This game is for the players who started it.</span></div></div>`);
-  const mine = p.phase === 'play' && p.turn === me, c = v.career;
+  const mine = p.phase === 'play' && p.turn === me, bsp = p.phase === 'play' && p.busy && p.mv && p.mv.spin && !(p.ev && ['s2w', 'job', 'house', 'retire', 'path'].includes(p.ev.k)) && !(p.offer && p.offer.k === 's2w'), blg = bsp && p.log && p.log[p.log.length - 1], bdr = blg ? blg.s : null; /* bc6-lf */
+  if (bdr && ui.pl0 && ui.pl0[me]) v = ui.pl0[me]; else ui.pl0 = JSON.parse(JSON.stringify(p.pl)); const c = v.career;
   const head = `<div class="lfme" style="--pc:${colOf(S, me)}">${L.av(me)}<div><b>${c ? ico(c[0]) + ' ' + esc(c[0]) : v.path === 'college' ? '🎓 College' : esc(N[me] || '')}</b><small>${c ? K(c[1]) + ' salary · ' : ''}${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'}${v.loans ? ' · IOU ' + K(v.loans) : ''}${v.house ? ' · ' + esc(v.house.n) : ''}</small></div><span class="cash">${lpMoney(v.cash)}</span></div>`;
   let body = '';
   if (p.phase !== 'play') body = `<div class="lfwait">${L.av(me)}<b>Retirement!</b><span>See who retired richest on the TV.</span></div>`;
@@ -709,6 +727,7 @@ function phone(el, S) {
     body = `<p class="lfq">🎡 Spin to Win! $200,000</p><p class="lfhint">${have >= want ? 'Locked in. Watch the TV!' : o.by === me ? `You landed here: pick ${want - have} number${want - have === 1 ? '' : 's'}` : 'Pick a number. If the wheel lands on it, you win.'}</p>
       <div class="lfs2g">${Array.from({ length: 10 }, (_, k) => { const n = k + 1, q = own[n]; return `<button data-a="lf-s2w" data-n="${n}" class="${q === me ? 'mine' : ''}" style="--pc:${q ? colOf(S, q) : '#ccc'}" ${q || have >= want ? 'disabled' : ''}>${n}${q && q !== me ? `<small>${esc(N[q] || q)}</small>` : ''}</button>` }).join('')}</div>`;
   }
+  else if (bdr) body = `<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? 'Watch the TV. You are next!' : 'Watch the TV to see where the car stops.'}</span></div>`;
   else if (!mine) { const t = p.turn; body = `<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : 'Watch the TV. Your turn is coming.'}</span></div>` }
   else if (p.busy) body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(String(p.msg || '').replace(/^\S+ spun \d+\. /, ''))}</span></div>`;
   else if (!v.path) body = `<p class="lfq">Choose your road</p><div class="lfopts"><button class="lfopt" data-a="lf-path" data-v="college"><i>🎓</i><span><b>College</b><small>Borrow $100K. Degree careers pay the most.</small></span></button><button class="lfopt" data-a="lf-path" data-v="career"><i>💼</i><span><b>Career</b><small>Start working right away. No loans.</small></span></button></div>`;
@@ -776,3 +795,4 @@ html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .cash{font-size:3.6rem!importa
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .tg{font-size:26px!important;padding:.25rem .8rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .flag{font-size:26px!important;padding:.15rem 1rem!important}
 html:not(.tv) .lfph .lfhint{color:#6B4A5C!important;opacity:1!important;font-size:16px!important}`;(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* bdn-life */
+;(function(){try{if(document.getElementById('bc6-css'))return;var st=document.createElement('style');st.id='bc6-css';st.textContent='html.tv:root body .lfside .lfnow.bc6q,html.tv:root body .lfside .lfnext.bc6q{display:none!important}';document.head.appendChild(st)}catch(_){}})();
