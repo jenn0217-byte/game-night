@@ -3,7 +3,8 @@
    The TV runs each game (60 fps canvas). Phones send swipes/taps. The TV reports scores to the server. */
 (function () {
   const { esc, paint } = L;
-  const W = 1600, H = 880, COL = L.pcol; /* xmas-p3 live player colours */
+  /* wk-p28 upright phone: the picture is made for the screen */ const PH = (() => { try { if (!window.TV3D_CFG || /\/tv/.test(location.pathname) || innerWidth > innerHeight) return null; const k = new URLSearchParams(window.TV3DQ || location.search).get('g'), w = { ornament: 940, chimney: 760, snowman: 800 }[k]; if (!w) return null; const C = window.TV3D_CFG[k] = Object.assign({}, window.TV3D_CFG[k], { pad: innerHeight < 720 ? .32 : .3, nowait: 1 }); delete C.wide; delete C.once; document.documentElement.classList.add('xph'); return { k, W: w, H: Math.max(900, Math.min(1700, Math.round(w * innerHeight * (1 - C.pad) / innerWidth))) } } catch (_) { return null } })();
+  const W = PH ? PH.W : 1600, H = PH ? PH.H : 880, COL = L.pcol; /* xmas-p3 live player colours */
   let sim = null; // the running game on this TV
 
   /* ---------- shared drawing ---------- */
@@ -173,11 +174,11 @@
     sled: window.SledRace ? SledRace({ W, H, text, headAt, sfx: (k, s) => !window.__xwarm && L.sfx(k, s ? { seat: s } : undefined) /* tg-p5 sbuzz-p1 */, colOf: (s, n) => /krystal/i.test(n[s] || '') && COL[s] === '#FF5FA8' ? '#FF2D87' : COL[s] /* xmas-p3 */ }) : null,
   };
   if (!GAMES.sled) delete GAMES.sled;
-  if (window.ChimneyDrop) GAMES.chimney = ChimneyDrop({ W, H, COL, text, headAt, sfx: k => L.sfx(k) });
-  if (window.OrnamentToss) GAMES.ornament = OrnamentToss({ W, H, COL, text, figAt, headAt, sfx: k => L.sfx(k) });
+  if (window.ChimneyDrop) GAMES.chimney = ChimneyDrop({ ph: PH, W, H, COL, text, headAt, sfx: k => L.sfx(k) });
+  if (window.OrnamentToss) GAMES.ornament = OrnamentToss({ ph: PH, W, H, COL, text, figAt, headAt, sfx: k => L.sfx(k) });
   /* tg-p5 warm-up: draw a few silent Sled Race frames off-screen so the first race doesn't stutter */
   if (/\/tv/.test(location.pathname) && GAMES.sled) { const warm = () => { if (L.state && L.state.screen === 'game') return; try { window.__xwarm = 1; const oc = document.createElement('canvas'); oc.width = 960; oc.height = 528; const c = oc.getContext('2d'); c.setTransform(.6, 0, 0, .6, 0, 0); const S0 = { pub: { phase: 'play', gid: 'warm', scores: { p1: 0, p2: 0 }, t0: Date.now() }, names: { p1: 'Jen', p2: 'Krystal' }, screen: 'game' }; const G = GAMES.sled.init(S0); for (let i = 0; i < 30; i++) { const z = (G.LEN || 0) * i / 30; for (const s in (G.sides || {})) G.sides[s].z = z; GAMES.sled.draw(c, G, i * .05, .016, S0) } } catch (_) { } window.__xwarm = 0 }; setTimeout(warm, 5000); setTimeout(warm, 15000) }
-  if (window.SnowmanStack) GAMES.snowman = SnowmanStack({ W, H, COL, text, figAt, headAt, pops, snow, flakes, sfx: k => L.sfx(k), say: (text, mood) => L.g('say', { text, mood }) });
+  if (window.SnowmanStack) GAMES.snowman = SnowmanStack({ ph: PH, W, H, COL, text, figAt, headAt, pops, snow, flakes, sfx: k => L.sfx(k), say: (text, mood) => L.g('say', { text, mood }) });
 
   /* ---------- running a game on the TV ---------- */
   function run(el, S, key) {
@@ -241,7 +242,7 @@
     return function (el, S) {
       const p = S.pub, me = L.seat;
       if (p.over) return paint(el, `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'Tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
-      const PP = p.P || ['p1', 'p2'], sc = PP.length > 2 ? (() => { const rk = [...PP].sort((x, y) => (p.scores[y] || 0) - (p.scores[x] || 0)), M9 = p.scores[me] || 0, i = PP.filter(x => (p.scores[x] || 0) > M9).length, ld = rk.find(x => x !== me); /* rv10-tie9 */ return `<div class="tm">You ${p.scores[me] || 0} · ${['1st', '2nd', '3rd', '4th', '5th', '6th'][i] || ''} · ${i ? 'leader ' : (p.scores[ld] || 0) === M9 ? 'tied with ' : 'next '}${esc(S.names[ld])} ${p.scores[ld] || 0}</div>` })() : `<div class="tm">You ${p.scores[me] || 0} · ${esc(S.names[L.other(me)])} ${p.scores[L.other(me)] || 0}</div>`; /* xmas-p9 */
+      const PP = p.P || ['p1', 'p2'], sc = PH ? '' : PP.length > 2 ? (() => { const rk = [...PP].sort((x, y) => (p.scores[y] || 0) - (p.scores[x] || 0)), M9 = p.scores[me] || 0, i = PP.filter(x => (p.scores[x] || 0) > M9).length, ld = rk.find(x => x !== me); /* rv10-tie9 */ return `<div class="tm">You ${p.scores[me] || 0} · ${['1st', '2nd', '3rd', '4th', '5th', '6th'][i] || ''} · ${i ? 'leader ' : (p.scores[ld] || 0) === M9 ? 'tied with ' : 'next '}${esc(S.names[ld])} ${p.scores[ld] || 0}</div>` })() : `<div class="tm">You ${p.scores[me] || 0} · ${esc(S.names[L.other(me)])} ${p.scores[L.other(me)] || 0}</div>`; /* xmas-p9 */
       if (p.phase === 'ready') return paint(el, `<div class="waitbox">${L.laviSVG('happy', 'xmas')}<b>Look at the TV!</b><span>${esc(intro[key])}</span>${key === 'sled' && L.motion.avail ? (L.motion.ok ? '<p class="note">Tilt is on. Hold your phone steady like a wheel at GO.</p>' : '<button class="btn ghost" data-a="motion-on">Steer by tilting the phone</button>') : ''}</div>`);
       if (key === 'ornament') { const turn = p.stats && p.stats.turn, mine = turn === me; motionFor(key, p.phase === 'play'); return paint(el, `${sc}${L.motion.avail && !L.motion.ok && mine ? '<button class="btn ghost" data-a="motion-on">Turn on motion: swing your phone to toss</button>' /* tg-p9 mot1 */ /* tg-p28 mine */ : ''}<div class="xpad xorn ${mine ? 'go' : ''}" data-xpad="toss" style="--pc:${COL[me]}"><i class="xbau"></i><b>${mine ? 'SWIPE UP TO TOSS' : turn ? esc(S.names[turn]) + ' is tossing' : '...'}</b><span>${p.stats && p.stats.left ? 'You have ' + (p.stats.left[me] || 0) + ' left' /* tg-p28 left */ : ''}</span></div>`) }
       const mot = L.motion.avail && !L.motion.ok ? `<button class="btn ghost" data-a="motion-on">${key === 'sled' ? 'Turn on motion: tilt to steer' : key === 'ornament' ? 'Turn on motion: swing your phone to toss' : 'Turn on motion: flick down to drop'}</button>` : L.motion.ok ? `<p class="note">Motion is on${key === 'sled' ? ': tilt to steer' : key === 'ornament' ? ': swing up to toss' : ': flick down to drop'}</p>` : '';

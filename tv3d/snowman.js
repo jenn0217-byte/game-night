@@ -6,7 +6,7 @@
    Three PERFECTs in a row puts you IN THE ZONE: PERFECT is easier to hit and counts double until you slip.
    Tallest (with PERFECT bonus) after 60 s wins. When snowmen get tall the whole yard zooms out so everyone stays on screen. */
 window.SnowmanStack = function (E) {
-  const { W, H, COL, text, headAt, snow, flakes } = E, INK = '#16224A', GND = 810, LY = 145;
+  const { W, H, COL, text, headAt, snow, flakes } = E, INK = '#16224A', PH = E.ph /* wk-p28 */, GND = PH ? H - 128 : 810, LY = PH ? 158 : 145;
   const sfx = k => { try { E.sfx(k) } catch (_) { } };
   /* ---------- art ---------- */
   const ART = E.snowBase || 'games/snowart/', SLED = E.artBase || 'games/sledart/', PIC = {};
@@ -28,17 +28,17 @@ window.SnowmanStack = function (E) {
     for (let i = 0; i < 130; i++) { const x = rn() * W, y = rn() * 440, z = rn(); q.globalAlpha = .3 + z * .7; q.fillStyle = '#fff'; q.beginPath(); q.arc(x, y, 1 + z * 1.6, 0, 7); q.fill() } q.globalAlpha = 1;
     const mx = 1745 * sx, my = 215 * sy; g = q.createRadialGradient(mx, my, 30, mx, my, 110); g.addColorStop(0, 'rgba(255,240,190,.35)'); g.addColorStop(1, 'rgba(255,240,190,0)'); q.fillStyle = g; q.beginPath(); q.arc(mx, my, 110, 0, 7); q.fill();
     g = q.createRadialGradient(mx - 10, my - 10, 4, mx, my, 38); g.addColorStop(0, '#fffbe6'); g.addColorStop(.7, '#f3e2a8'); g.addColorStop(1, '#efd98f'); q.fillStyle = g; q.beginPath(); q.arc(mx, my, 37, 0, 7); q.fill();
-    const path = (pts, col) => { q.fillStyle = col; q.beginPath(); q.moveTo(0, H); for (const [x, y] of pts) q.lineTo(x * sx, y * sy); q.lineTo(W, H); q.closePath(); q.fill() };
-    path([[0, 640], [140, 520], [260, 600], [420, 470], [600, 610], [760, 500], [930, 615], [1120, 480], [1300, 600], [1480, 505], [1660, 610], [1800, 530], [1920, 590]], '#3a5a98');
+    if (PH) { const a = 760 - (GND - 130) / sy; q.translate(0, -a * sy) } const path = (pts, col) => { q.fillStyle = col; q.beginPath(); q.moveTo(0, H); for (const [x, y] of pts) q.lineTo(x * sx, y * sy); q.lineTo(W, H); q.closePath(); q.fill() };
+    path([[0, 640], [140, 520], [260, 600], [420, 470], [600, 610], [760, 500], [930, 615], [1120, 480], [1300, 600], [1480, 505], [1660, 610], [1800, 530], [1920, 590]], '#3a5a98'); if (PH) q.setTransform(1, 0, 0, 1, 0, 0);
     const wave = (y0, a, col) => { q.fillStyle = col; q.beginPath(); q.moveTo(0, y0 * sy); for (let x = 0; x <= 1920; x += 40) q.lineTo(x * sx, (y0 + Math.sin(x / 260) * a) * sy); q.lineTo(W, H); q.lineTo(0, H); q.closePath(); q.fill() };
-    wave(745, 18, '#46679f');
-    if (n2) { const tr = PIC.tree0; if (tr) { const h = 300, w = h * tr.width / tr.height; q.drawImage(tr, 88, GND + 14 - h, w, h) } const cb = PIC.cabin2; if (cb) { const w = 340, h = w * cb.height / cb.width; q.drawImage(cb, W - 30 - w, GND + 16 - h, w, h) } }
-    wave(848, 10, '#eaf1fb'); wave(890, 7, '#cfdcf1');
-    q.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { q.beginPath(); q.arc((i * 137) % W, 800 + (i * 53) % 70, 1.4 + i % 3, 0, 7); q.fill() }
+    wave(PH ? (GND - 150) / sy : 745, 18, '#46679f');
+    if (n2) { const tr = PIC.tree0; if (tr) { const h = PH ? 270 : 300, w = h * tr.width / tr.height; q.drawImage(tr, PH ? -34 : 88, GND + 14 - h, w, h) } const cb = PIC.cabin2; if (cb) { const w = PH ? 280 : 340, h = w * cb.height / cb.width; q.drawImage(cb, W - (PH ? -70 : 30) - w, GND + 16 - h, w, h) } }
+    wave(PH ? (GND - 20) / sy : 848, 10, '#eaf1fb'); wave(PH ? (GND + 34) / sy : 890, 7, '#cfdcf1');
+    q.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { q.beginPath(); q.arc((i * 137) % W, GND - 10 + (i * 53) % 70, 1.4 + i % 3, 0, 7); q.fill() }
     BGN = n2; return BGC = cv;
   }
   /* ---------- layout ---------- */
-  const lay = G => { const N = G.P.length, R = N > 5 ? 34 : 40, colW = N <= 2 ? 580 : 1420 / N, cxs = G.P.map((s, j) => N <= 2 ? [550, 1130][j] : 100 + colW * (j + .5)); return { N, R, D: R * 2, STEP: R * 1.6, colW, cxs } };
+  const lay = G => { const N = G.P.length, R = PH ? (N > 2 ? 34 : 50) : N > 5 ? 34 : 40, colW = PH ? (W - 80) / N : N <= 2 ? 580 : 1420 / N, cxs = G.P.map((s, j) => PH ? 80 + colW * (j + .5) : N <= 2 ? [550, 1130][j] : 100 + colW * (j + .5)); return { N, R, D: R * 2, STEP: R * 1.6, colW, cxs } };
   const ampW = (Ly, n) => Math.min(Ly.R * 4, Ly.colW * .36) * Math.min(1, .45 + n * .06);
   const stackTop = (Ly, z, n) => GND - z * (n * Ly.STEP + Ly.R * 1.55); /* screen y of the hat top for n balls (n>=1) */
   function ropeLen(Ly, z, n) { const a = ampW(Ly, n) * z, lmin = a * 1.12 + 26, lmax = a * 1.25 + 70, avail = stackTop(Ly, z, Math.max(1, n)) - 34 - LY - Ly.R * z * 1.1; return Math.max(lmin, Math.min(lmax, avail)) }
@@ -59,6 +59,7 @@ window.SnowmanStack = function (E) {
     img(c, 'scarf' + ai, cx - B * .47 + hdx, hy + B * .8, B * .94);
     img(c, 'hat' + ai, cx - B * .42 + hdx + 6 * B / 96, hy - B * .5, B * .84, -0.14 + look * .05);
   }
+  let S0 = null;
   return {
     init(S) {
       preload(); const P = (S && S.pub && S.pub.P) || ['p1', 'p2'];
@@ -67,11 +68,12 @@ window.SnowmanStack = function (E) {
       G.stats = stats(G); return G;
     },
     input(G, m) {
-      if (m.a !== 'drop') return; const sd = G.sides[m.s]; if (!sd || sd.ball || sd.fall) return; const Ly = lay(G), j = G.P.indexOf(m.s), cx = Ly.cxs[j], n = sd.stack.length, z = G.z;
+      if (m.a !== 'drop') return; const sd = G.sides[m.s]; if (!sd || sd.ball || sd.fall) return; if (PH && !m.go && S0 && S0.seats && S0.seats[m.s] && S0.seats[m.s].bot) { sd.want = { t: 0, e: Math.random() < .2 ? .16 : .42 + Math.random() * 1 }; return } const Ly = lay(G), j = G.P.indexOf(m.s), cx = Ly.cxs[j], n = sd.stack.length, z = G.z;
       const dxw = Math.sin(sd.ph) * ampW(Ly, n), L = ropeLen(Ly, z, n), dxs = dxw * z, by = LY + Math.sqrt(Math.max(1, L * L - dxs * dxs)) + Ly.R * z;
       sd.ball = { dx: dxw, y: by, vy: 0, rot: 0 }; sfx('whoosh');
     },
     step(G, dt, S) {
+      S0 = S; if (PH) { const L0 = lay(G); for (const s of G.P) { /* wk-p28 the computer player waits for its spot, and slips now and then */ const sd = G.sides[s], w = sd.want; if (!w || sd.ball || sd.fall) continue; w.t += dt; const n = sd.stack.length, off = Math.sin(sd.ph) * ampW(L0, n) - (n ? sd.stack[n - 1].dx : 0); if (Math.abs(off) < L0.R * (n ? Math.max(.08, w.e - (w.t > 1.6 ? 9 : 0) + (w.t > 1.6 ? 9 : 0)) : .5)) { sd.want = null; this.input(G, { a: 'drop', s, go: 1 }) } } }
       G.sayT = Math.max(0, G.sayT - dt); const Ly = lay(G);
       const zt = zoomFor(G, Ly); G.z += (zt - G.z) * Math.min(1, dt * 3);
       G.P.forEach((s, j) => {
@@ -114,7 +116,7 @@ window.SnowmanStack = function (E) {
       /* candy-cane height gauge on the left, marks at the middle of each ball */
       const every = z > .62 ? 2 : z > .36 ? 5 : 10, maxMark = Math.max(8, Math.ceil((GND - 230) / (Ly.STEP * z)));
       const gTop = Math.max(190, yOf(Ly, z, Math.min(maxMark, Math.floor((GND - 210) / (Ly.STEP * z))) ) - 10), gx = 20;
-      c.save(); c.beginPath(); c.roundRect(gx, gTop, 22, 803 - gTop, 11); c.clip(); c.fillStyle = '#fff'; c.fillRect(gx, gTop, 22, 803 - gTop); c.strokeStyle = '#E8443A'; c.lineWidth = 8; for (let y = 820; y > gTop - 30; y -= 22) { c.beginPath(); c.moveTo(gx - 6, y); c.lineTo(gx + 28, y - 26); c.stroke() } c.restore();
+      c.save(); c.beginPath(); c.roundRect(gx, gTop, 22, GND - 7 - gTop, 11); c.clip(); c.fillStyle = '#fff'; c.fillRect(gx, gTop, 22, GND - 7 - gTop); c.strokeStyle = '#E8443A'; c.lineWidth = 8; for (let y = GND + 10; y > gTop - 30; y -= 22) { c.beginPath(); c.moveTo(gx - 6, y); c.lineTo(gx + 28, y - 26); c.stroke() } c.restore();
       for (let k = every; ; k += every) { const y = yOf(Ly, z, k - 1); if (y < gTop + 8) break; c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(56, y); c.lineTo(W - 20, y); c.stroke(); c.setLineDash([]); text(c, String(k), 58, y, 20, '#fff', 'left', 'rgba(0,0,0,.5)') }
       /* string of fairy lights the snowballs hang from */
       c.strokeStyle = '#2a2a3a'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 33) { const y = LY - 8 + Math.sin(x / 100) * 7; x ? c.lineTo(x, y) : c.moveTo(x, y) } c.stroke();
@@ -143,7 +145,7 @@ window.SnowmanStack = function (E) {
       /* pop-ups at the snowman */
       for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = Math.max(200, p.y) - Math.min(1, p.t) * 10; c.globalAlpha = a; text(c, p.txt, p.x, yy, p.size * k2, p.col, 'center', 'rgba(0,0,0,.35)'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .62, 22, '#BFD3FF', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
       /* score pills across the top (the timer sits top-right) */
-      const avail = W - 200, gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
+      const avail = W - (PH ? 150 : 200), gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 30, col = COL[s], sd = G.sides[s];
         {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
