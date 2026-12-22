@@ -451,3 +451,20 @@ html.ph body .tvkph .tvkstart .btn.pink{background:#2A2D3A!important;color:#fff!
 html.ph body .tvkph .tvkstart .link{color:#B4256A!important;min-height:44px}
 html.ph body .tvkph .mtr .mk{background:var(--pink,#FF4F9A)!important;box-shadow:0 0 0 2px #fff!important}
 /*bn22y-end*/
+
+/* wk-p38 */
+@media(orientation:portrait) and (max-height:780px){
+html:not(.land) #gm .sep:has([data-a=se-fire]){gap:7px}
+html:not(.land) #gm .sep:has([data-a=se-fire])>.btn~*{display:none}
+html:not(.land) #gm .sep:has([data-a=se-fire]) .setabs:not(:has(button:nth-child(2))){display:none}
+html:not(.land) #gm .sep:has([data-a=se-fire]) .se-sea{width:min(100%,calc(var(--tvpad) - 72px));margin:0 auto}
+html:not(.land) #gm .sxp:has(.sxgo){gap:7px;height:100%;padding-top:2px}
+html:not(.land) #gm .sxp:has(.sxgo) .hd .sxcard{width:50px;height:66px;border-width:4px;border-radius:10px}
+html:not(.land) #gm .sxp:has(.sxgo) .hd .sxcard b{font-size:32px}html:not(.land) #gm .sxp:has(.sxgo) .hd .sxcard.S b{font-size:15px}
+html:not(.land) #gm .sxp:has(.sxgo) .hd .sxcard span{display:none!important}
+html:not(.land) #gm .sxp:has(.sxgo) .sxopts{flex:1 1 90px;min-height:90px}
+html:not(.land) #gm .sxp:has(.sxgo) .sxopt{padding:7px 10px;flex:none}
+html:not(.land) #gm .sxp:has(.sxgo) .sxgo{min-height:44px;padding:8px;flex:none}
+html:not(.land) #gm .sxp:has(.sxgo) .sxgo~*{display:none}
+}
+/* /wk-p38 */
