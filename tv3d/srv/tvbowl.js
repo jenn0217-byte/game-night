@@ -53,7 +53,7 @@ function turn(st, ctx) {
 function aim(st, ctx) {
   if (st.phase !== 'turn' && st.phase !== 'show') return;
   st.phase = 'aim'; st.res = null; st.throw = null; const s = st.P[st.cur];
-  const ms = ctx.isOn(s) ? 60000 : 7000; st.dl = Date.now() + ms;
+  const ms = ctx.isOn(s) ? 60000 : 3200 /* sp54 */; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, s, true), a = Object.assign({ x: 0, ang: 0 }, st.aim || {}), sp = (r() - .5) * .4 * Math.min(1, k); if (k !== 1) a.ang = Math.max(-1, Math.min(1, (.12 - a.x * .45 - sp * .25) / .9 + (r() - .5) * (k < 1 ? .05 : .5))); doThrow(st, ctx, Object.assign(a, { speed: k < 1 ? .6 + r() * .1 : .4 + r() * .3, spin: sp }), true) } /* pp-p1 lv */ } }); // time ran out: a throw for them, never the same twice
 }
 function doThrow(st, ctx, t, auto) {

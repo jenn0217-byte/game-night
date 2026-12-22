@@ -86,8 +86,9 @@
     try { if (!qhas && document.body.dataset.ph === 'setup' && phEl.querySelector('[data-a]:not([data-a$=go])')) qhas = true } catch (_) { }
     try { wkHero() } catch (e) { }
     try { words(phEl); words(tvEl) } catch (e) { }
-    fboxM(); fitPad(); onceOv();
+    fboxM(); fitPad(); onceOv(); sbFit();
   }
+  function sbFit() { /* sp54 the score row always ends inside the screen (four players were cut off at both sides) */ const r = tvEl.querySelector('.sbxw.fit>.sbx>.sbxr'), w = r ? r.offsetWidth : 0, W = tvEl.offsetWidth, k = w && W < 1900 ? Math.min(.86, (W - 40) / w) : .86; if (sbFit.k !== k) { sbFit.k = k; tvEl.style.setProperty('--sbk', k.toFixed(3)) } }
   setInterval(() => { if (st && !over) push() }, 250);
   let FB = null; /* foc-p1: frame the part of the TV picture that matters (measured live, so any number of players fits) */
   function fboxM() { const F = ((window.TV3D_CFG || {})[KEY] || {}).fbox, ph = document.body.dataset.ph; if (!F) return;
