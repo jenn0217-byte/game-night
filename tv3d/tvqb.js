@@ -318,7 +318,9 @@
     if (W.downAt != null && W.car && !QM.tk) { let bd = 1e9; [...W.db, W.saf].forEach((d, i) => { const dd = Math.hypot(d.x - W.car.x, d.y - W.car.y); if (dd < bd) { bd = dd; QM.tk = d } }) }
     // the receiver the ball is going to (nearest to where it lands)
     let tgt = null; if (B && !B.done && !W.res) { let bd = 1e9; for (const q of W.wr) { const dd = Math.hypot(q.x - B.tx, q.y - B.ty); if (dd < bd) { bd = dd; tgt = q } } }
+    let b1 = window.__bots1 === 0 ? 99 : 1; /* hit1-p1: one new full player per picture */
     const one = (g, q, key, kit, num, d, side) => {
+      if (!(W3.__g3 && W3.__g3[key]) && b1-- <= 0) { g.visible = true; return null }
       const u = g.userData, moving = (Math.abs(q.vx || 0) + Math.abs(q.vy || 0)) > .5 && W.hiked && !(W.res && rp > .4);
       let mood = 'happy', lean = 0, dy = 0, ts = 1, act = null, dx = 0, yawAdd = 0;
       if (setT) { mood = 'guard'; lean = side === 'line' ? .55 : .35; dy = side === 'line' ? -.55 : -.3 }
