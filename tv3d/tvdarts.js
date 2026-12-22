@@ -172,7 +172,7 @@
   function loop(now) {
     if (!W) return; W.raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now; const T = W.T; { const sp = W.scene.userData.spot; if (sp) { if (W.spI == null) W.spI = sp.intensity; const g = W.spDim ? W.spI * .22 : W.spI; sp.intensity += (g - sp.intensity) * Math.min(1, dt * 6) } }
-    const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) { W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
+    const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) { W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; /* sp49 upright picture: the board keeps its width, the wall fills the rest */ if (!W.fv0) W.fv0 = W.cam.fov; W.cam.fov = W.cam.aspect < 1.17 ? 2 * Math.atan(Math.tan(W.fv0 * Math.PI / 360) * 1.17 / W.cam.aspect) * 180 / Math.PI : W.fv0; W.cam.updateProjectionMatrix() }
     // reticle eases to the aim, with a small hand wobble like the Wii pointer
     W.aimV.x += (W.aim.x - W.aimV.x) * Math.min(1, dt * 12); W.aimV.y += (W.aim.y - W.aimV.y) * Math.min(1, dt * 12);
     const wob = W.mode === 'aim' ? .004 : 0, t = now / 1000;
@@ -209,7 +209,7 @@
     W.hand.visible = ph === 'aim'; if (ph === 'aim') { W.hand.userData.m2.color.set(colOf(S, cur)) }
     if (ph !== 'aim') { W.liveAim = false; W.hold = false }
     if (ph === 'setup') camTo(1.1, 1.7, 3.6, 0, 1.6, 0, !W.camT);
-    else if (ph === 'tally' && cur && window.GN3DG && GN3DG.ready) { const ph = document.documentElement.classList.contains('focus'); camTo(ph ? .23 : .2, BY + .02, ph ? 1.62 : 1.12, ph ? .23 : .2, BY - (ph ? .06 : .035), 0) } /* sp34-tally the thrower steps in beside the board */
+    else if (ph === 'tally' && cur && window.GN3DG && GN3DG.ready) { const ph = W.cam.aspect < 1.2; camTo(ph ? .27 : .2, BY + .02, ph ? 1.36 : 1.12, ph ? .27 : .2, BY - (ph ? .06 : .035), 0) } /* sp34-tally the thrower steps in beside the board */
     else if (ph === 'tally' || ph === 'end') camTo(0, BY, .8, 0, BY, 0);
     else if (ph === 'fly') camTo(.04, BY + .02, .92, 0, BY, 0);
     else camTo(AIMC[0], AIMC[1], AIMC[2], 0, BY - .02, 0);
@@ -218,7 +218,7 @@
     if (window.GN3DG && GN3DG.ready && ph === 'tally' && cur) { const tt = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0), g = GN3DG.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: .58, yaw: -.25 }); if (g) { const D = window.__dtTal || [.53, .12, 1.25]; g.position.set(D[0], D[2], D[1]) } }
     if (window.GN3DG && ph === 'setup' && cur) { const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 }); if (g) { const D = window.__dtSet || [-1.6, .3]; g.position.set(D[0], 0, D[1]) } } // gn3dg-p1 dtset16-p1
     if ((window.GN3DG && GN3DG.ready) && cur && ph === 'aim' && p.darts.length === 0) { const bk = p.round + ':' + p.cur, now = performance.now(); if (W.g3beat !== bk) { W.g3beat = bk; W.g3T = now }
-      if (now - W.g3T < 1500 && !document.documentElement.classList.contains('focus') /* sp36: upright on a phone only the hair showed */) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* gn3dg-p2 step up to the oche */
+      if (now - W.g3T < 1500 && W.cam.aspect >= 1.2 /* sp36: upright on a phone only the hair showed */) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* gn3dg-p2 step up to the oche */
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   const valOf = (p, s) => p.mode === '301' ? p.left[s] : p.scores[s];
