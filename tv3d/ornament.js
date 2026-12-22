@@ -51,7 +51,7 @@ window.OrnamentToss = function (E) {
     c.restore(); c.strokeStyle = 'rgba(10,16,40,.6)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); c.restore();
   }
   const star = (c, x, y, ro, ri) => { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.closePath() };
-  function say(G, s, txt, col, size) { const L2 = G.sp[s], used = L2.filter(p => p.t < .9).map(p => p.row); let row = 0; while (used.includes(row)) row++; L2.push({ s: txt, t: 0, row, col: col || '#FFC83D', size: size || 40 }) }
+  function say(G, s, txt, col, size) { const L2 = G.sp[s], used = L2.filter(p => p.t < .9).map(p => p.row); let row = 0; while (used.includes(row)) row++; L2.push({ s: txt, t: 0, row, col: col || '#fff', size: size || 40 }) }
   function pickBonus(G) { const free = G.hooks.map((h, i) => h.by ? -1 : i).filter(i => i >= 0); G.bonus = free.length ? free[Math.floor(Math.random() * free.length)] : -1 }
   return {
     init(S) {
@@ -69,14 +69,14 @@ window.OrnamentToss = function (E) {
       G.left[m.s]--; G.aim = null; sfx('whoosh');
     },
     step(G, dt, S) {
-      if (!G.ball && G.turn && G.left[G.turn] > 0) { const k = G.turn + ':' + G.n; if (G.tk !== k) { G.tk = k; G.tAt = now(); G.tWarn = 0 } else { const w = now() - G.tAt; if (w > 12 && !G.tWarn) { G.tWarn = 1; say(G, G.turn, '5 seconds!', '#FFD24A', 38) } if (w > 17 || w > 4 && S && S.seats && S.seats[G.turn] && !S.seats[G.turn].on && !S.seats[G.turn].bot /* rh21-orn a phone that dropped off doesn't hold everyone up */) this.input(G, { a: 'toss', s: G.turn, x: (Math.random() - .5) * .3, y: -.75 }) } } /* fix5-or */
+      if (!G.ball && G.turn && G.left[G.turn] > 0) { const k = G.turn + ':' + G.n; if (G.tk !== k) { G.tk = k; G.tAt = now(); G.tWarn = 0 } else { const w = now() - G.tAt; if (w > 12 && !G.tWarn) { G.tWarn = 1; say(G, G.turn, '5 seconds!', '#fff', 38) } if (w > 17 || w > 4 && S && S.seats && S.seats[G.turn] && !S.seats[G.turn].on && !S.seats[G.turn].bot /* rh21-orn a phone that dropped off doesn't hold everyone up */) this.input(G, { a: 'toss', s: G.turn, x: (Math.random() - .5) * .3, y: -.75 }) } } /* fix5-or */
       const b = G.ball; if (!b) return; const T = now();
       b.vy += 900 * dt; const py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 6; b.trail.push([b.x, b.y, T]); if (b.trail.length > 14) b.trail.shift();
       let end = false;
-      if (!G.starBy && Math.hypot(b.x - TX, b.y - 98) < 46) { G.starBy = b.s; G.starT = T; G.sc[b.s] += 100; G.row[b.s]++; G.mood[b.s] = { m: 'cheer', t: T + 2 }; say(G, b.s, 'THE STAR! +100', '#FFD24A', 46); sfx('win'); end = true }
+      if (!G.starBy && Math.hypot(b.x - TX, b.y - 98) < 46) { G.starBy = b.s; G.starT = T; G.sc[b.s] += 100; G.row[b.s]++; G.mood[b.s] = { m: 'cheer', t: T + 2 }; say(G, b.s, 'THE STAR! +100', '#fff', 46); sfx('win'); end = true }
       if (!end) for (let i = 0; i < G.hooks.length; i++) { const h = G.hooks[i]; if (h.by || b.vy <= -150 || Math.hypot(b.x - h.x, b.y - h.y) >= 34) continue;
         const dbl = i === G.bonus, v = h.v * (dbl ? 2 : 1); h.by = b.s; h.at = T; h.kind = b.kind; G.sc[b.s] += v; G.row[b.s]++; G.mood[b.s] = { m: 'cheer', t: T + 1.6 };
-        say(G, b.s, (dbl ? 'DOUBLE! +' : '+') + v, h.v === 50 || dbl ? '#FFD24A' : '#fff', dbl ? 46 : 42); if (G.row[b.s] >= 2) { G.sc[b.s] += 10; say(G, b.s, G.row[b.s] + ' IN A ROW +10', '#7FE3FF', 34) }
+        say(G, b.s, (dbl ? 'DOUBLE! +' : '+') + v, '#fff', dbl ? 46 : 42); if (G.row[b.s] >= 2) { G.sc[b.s] += 10; say(G, b.s, G.row[b.s] + ' IN A ROW +10', '#7FE3FF', 34) }
         sfx(h.v === 50 || dbl ? 'win' : 'jingle'); end = true; break }
       if (!end && b.vy > 0 && py < 716 && b.y >= 716 && Math.abs(b.x - TX) < 290) { G.rest.push({ x: b.x, y: 722, s: b.s, kind: b.kind, at: T }); G.sc[b.s] += 5; G.row[b.s] = 0; G.mood[b.s] = { m: 'happy', t: T + 1.2 }; say(G, b.s, 'ON A BRANCH +5', '#FFFFFF', 40) /* tg-p32 */; sfx('pop'); end = true }
       if (!end && (b.y > 830 || b.x < -60 || b.x > W + 60)) { G.row[b.s] = 0; G.mood[b.s] = { m: 'pout', t: T + 1.6 }; if (b.x > -60 && b.x < W + 60) { for (let i = 0; i < 16; i++)G.shards.push({ x: b.x, y: Math.min(b.y, 826), vx: (Math.random() - .5) * 520, vy: -Math.random() * 380, t: 0, c: i % 3 ? COL[b.s] : '#fff', r: Math.random() * 6 }); sfx('pop'); say(G, b.s, 'MISSED!', '#fff', 36) /* tg-p19 miss */ } end = true }
@@ -84,7 +84,7 @@ window.OrnamentToss = function (E) {
     },
     draw(c, G, t, dt, S) {
       const T = now(); c.drawImage(bg(), 0, 0);
-      const top = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top), lead = tops.length === 1 && top > 0 ? tops[0] : null; if (lead && G.lead && lead !== G.lead) { say(G, lead, 'TAKES THE LEAD!', '#FFD24A', 34); sfx('ding') } if (lead) G.lead = lead;
+      const top = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top), lead = tops.length === 1 && top > 0 ? tops[0] : null; if (lead && G.lead && lead !== G.lead) { say(G, lead, 'TAKES THE LEAD!', '#fff', 34); sfx('ding') } if (lead) G.lead = lead;
       /* garland of lights along the wall top and down the tree */
       for (let i = 0; i < 33; i++) { const x = 25 + i * 50, y = 22 + Math.sin(i * Math.PI / 2) * 9, on = (i + Math.floor(t * 2.5)) % 3 !== 0, lc = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF'][i % 4]; if (on) { c.globalAlpha = .3; c.fillStyle = lc; c.beginPath(); c.arc(x, y, 14, 0, 7); c.fill(); c.globalAlpha = 1 } c.fillStyle = on ? lc : '#5A4630'; c.beginPath(); c.ellipse(x, y, 5, 7, 0, 0, 7); c.fill() }
       const party = G.fin ? 6 : 2;
@@ -100,7 +100,7 @@ window.OrnamentToss = function (E) {
         if (dbl) { c.globalAlpha = .35 + Math.sin(t * 8) * .15; c.fillStyle = '#FFD24A'; c.beginPath(); c.arc(h.x, h.y, 44, 0, 7); c.fill(); c.globalAlpha = 1; for (let k = 0; k < 4; k++) { const a = t * 2 + k * Math.PI / 2; c.fillStyle = '#fff'; star(c, h.x + Math.cos(a) * 44, h.y + Math.sin(a) * 44, 8, 3); c.fill() } }
         c.fillStyle = 'rgba(11,20,51,.88)' /* tg-p19 hook */; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([9, 7]); c.lineDashOffset = -t * 20; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.stroke(); c.setLineDash([]);
         c.strokeStyle = '#E6D08A'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(h.x, h.y - 44); c.lineTo(h.x, h.y - 30); c.stroke();
-        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'DOUBLE', h.x, h.y + 46, 17, '#FFD24A', 'center', '#0B1433') /* tg-p19 dbl */;
+        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'DOUBLE', h.x, h.y + 46, 17, '#fff', 'center', '#A82868') /* tg-p19 dbl */;
       });
       for (const r of G.rest) orn(c, r.x, r.y, 18, COL[r.s], r.kind, Math.sin(t + r.x) * .1);
       /* throwers */
@@ -111,12 +111,12 @@ window.OrnamentToss = function (E) {
         figAt(c, s, x, 846, FH, md);
         if (mine) orn(c, x + sideOf(G, s) * (many ? 58 : 70), 700 + Math.sin(t * 5) * 6, 22, COL[s], G.n % 3);
         /* chip */
-        const pi = G.P.indexOf(s), nl = Math.ceil(G.P.length / 2), cw = many ? 310 : 348, hx = many ? (pi < nl ? 20 : W - 20 - cw) : s === 'p1' ? 20 : W - 20 - cw, hy = many ? 56 + (pi < nl ? pi : pi - nl) * 104 : 56; /* xmas-p9 chips down each side, clear of the star */ {const gg=c.createLinearGradient(0,hy,0,hy+84);gg.addColorStop(0,'#2d2a5c');gg.addColorStop(1,'#1b1938');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(hx,hy+6,cw,84,42);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(hx,hy,cw,84,42);c.fill();c.strokeStyle=mine?COL[s]:'#FFD447';c.lineWidth=mine?7:4;c.stroke()} /* lsb-p1 */
-        headAt(c, s, hx + 42, hy + 42, 31); text(c, String(G.sc[s]), hx + (many ? 120 : 140), hy + 44, many ? 46 : 52, '#fff', 'center', '#0B1433');
-        for (let k = 0; k < G.per; k++) { const pr = many ? 3 : 4, ox = hx + (many ? cw - 98 : 226) + (k % pr) * 28, oy = hy + 28 + Math.floor(k / pr) * 30; if (k < G.left[s]) orn(c, ox, oy + 4, 9, COL[s], 0); else { c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(ox, oy + 4, 9, 0, 7); c.fill() } }
+        const pi = G.P.indexOf(s), nl = Math.ceil(G.P.length / 2), cw = many ? 310 : 348, hx = many ? (pi < nl ? 20 : W - 20 - cw) : s === 'p1' ? 20 : W - 20 - cw, hy = many ? 56 + (pi < nl ? pi : pi - nl) * 104 : 56; /* xmas-p9 chips down each side, clear of the star */ {const gg=c.createLinearGradient(0,hy,0,hy+84);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(hx,hy+6,cw,84,42);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(hx,hy,cw,84,42);c.fill();c.strokeStyle=mine?'#F2559A':COL[s];c.lineWidth=mine?7:4;c.stroke()} /* lsb-p1 uni16-xm */
+        headAt(c, s, hx + 42, hy + 42, 31); text(c, String(G.sc[s]), hx + (many ? 120 : 140), hy + 44, many ? 46 : 52, '#2A2D3A', 'center', '#fff');
+        for (let k = 0; k < G.per; k++) { const pr = many ? 3 : 4, ox = hx + (many ? cw - 98 : 226) + (k % pr) * 28, oy = hy + 28 + Math.floor(k / pr) * 30; if (k < G.left[s]) orn(c, ox, oy + 4, 9, COL[s], 0); else { c.fillStyle = 'rgba(42,45,58,.14)'; c.beginPath(); c.arc(ox, oy + 4, 9, 0, 7); c.fill() } }
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = hx + 42, ky = hy - 6; c.beginPath(); c.moveTo(kx - 22, ky); c.lineTo(kx - 26, ky - 24); c.lineTo(kx - 11, ky - 12); c.lineTo(kx, ky - 30); c.lineTo(kx + 11, ky - 12); c.lineTo(kx + 26, ky - 24); c.lineTo(kx + 22, ky); c.closePath(); c.fill(); c.stroke() }
-        if (mine) { text(c, (S && S.names && S.names[s] !== 'You' ? S.names[s] + "'s toss" : 'Your toss'), many ? Math.min(W - 200, Math.max(200, x)) : hx + cw / 2, many ? 488 : hy + 120, 54, '#FFD24A', 'center', '#0B1433') /* tg-p24 toss */; const bb = Math.sin(t * 5) * 7; text(c, '▼', x, 566 + bb, 44, '#FFD24A', 'center', '#0B1433') } /* tg-p16 turn */
-        const L2 = G.sp[s]; for (const p of L2) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1.1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1; c.globalAlpha = a; text(c, p.s, many ? Math.min(W - 170, Math.max(170, x)) : s === 'p1' ? 24 : W - 24, (many ? 400 : 520) + p.row * 54 - Math.min(1, p.t) * 8, p.size * k2 * (many ? .85 : 1), p.col, many ? 'center' : s === 'p1' ? 'left' : 'right', '#0B1433') } c.globalAlpha = 1; G.sp[s] = L2.filter(p => p.t < 1.5);
+        if (mine) { text(c, (S && S.names && S.names[s] !== 'You' ? S.names[s] + "'s toss" : 'Your toss'), many ? Math.min(W - 200, Math.max(200, x)) : hx + cw / 2, many ? 488 : hy + 120, 54, '#fff', 'center', '#A82868') /* tg-p24 toss */; const bb = Math.sin(t * 5) * 7; text(c, '▼', x, 566 + bb, 44, '#F2559A', 'center', '#fff') } /* tg-p16 turn */
+        const L2 = G.sp[s]; for (const p of L2) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1.1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1; c.globalAlpha = a; text(c, p.s, many ? Math.min(W - 170, Math.max(170, x)) : s === 'p1' ? 24 : W - 24, (many ? 400 : 520) + p.row * 54 - Math.min(1, p.t) * 8, p.size * k2 * (many ? .85 : 1), p.col, many ? 'center' : s === 'p1' ? 'left' : 'right', '#A82868') } c.globalAlpha = 1; G.sp[s] = L2.filter(p => p.t < 1.5);
       }
       /* aim guide while the thrower is dragging on the phone */
       if (G.aim && !G.ball && G.aim.s === G.turn && T - G.aim.t < 1.2) { const m = G.aim, side = sideOf(G, m.s), hy = Math.hypot(m.x, m.y), pw = Math.max(.15, Math.min(1, hy)), up = Math.max(.2, -m.y / (hy || 1)); let x = xOf(G, m.s), y = 700, vx = side * (240 + 420 * pw) * (1 - up * .35) + m.x * 520, vy = -(520 + 820 * pw) * (.55 + up * .45); c.fillStyle = COL[m.s]; for (let i = 0; i < 46; i++) { vy += 900 * .04; x += vx * .04; y += vy * .04; if (y > 830 || x < 0 || x > W) break; c.globalAlpha = Math.max(.15, .9 - i * .02); c.beginPath(); c.arc(x, y, i % 2 ? 4 : 6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke() } c.globalAlpha = 1 }
