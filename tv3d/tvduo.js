@@ -17,7 +17,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .dust{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
 .dutv .duside{position:absolute;right:40px;top:50px;bottom:50px;width:570px;display:flex;flex-direction:column;justify-content:center;gap:30px}/*tvsize-p1*/
 .dutv .duttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:84px;line-height:1;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
-.dutv .dusub{font-size:36px;font-weight:900;color:#FFF3DA;margin-top:-6px}
+.dutv .dusub{font-size:36px;font-weight:900;color:#fff;margin-top:-6px}
 .dutv .durow{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:28px;background:rgba(30,20,10,.68);border:5px solid transparent;transition:transform .3s}
 .dutv .durow.on{border-color:#F2559A;transform:translateX(-14px);box-shadow:0 0 0 6px rgba(242,85,154,.25)}
 :root .dutv .durow .av{width:116px!important;height:116px!important;border:5px solid var(--pc)!important;border-radius:50%;background:#fff}
@@ -109,7 +109,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .mc u{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;z-index:2;text-decoration:none;background:radial-gradient(circle at 32% 26%,#fff 0 4px,color-mix(in srgb,var(--sc) 45%,#fff) 9px,var(--sc) 60%,color-mix(in srgb,var(--sc) 65%,#000));box-shadow:0 5px 5px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.3,.1,.3,1)}
 .dutv .mc u.fly{z-index:5;transition:transform .34s cubic-bezier(.3,-.35,.45,1)}
 .dutv .mcw{display:flex;flex-direction:column;gap:20px;align-items:stretch;width:1286px}
-.dutv .mclab{display:flex;align-items:center;gap:18px;padding:10px 26px 10px 12px;border-radius:60px;background:var(--pc);color:#fff;font-size:42px;font-weight:900;align-self:flex-start;border:5px solid #fff;box-shadow:0 8px 0 rgba(30,20,10,.45);opacity:.6;transition:opacity .3s,transform .3s;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.dutv .mclab{display:flex;align-items:center;gap:18px;padding:10px 26px 10px 12px;border-radius:60px;background:var(--pc);color:#fff;font-size:42px;font-weight:900;align-self:flex-start;border:5px solid #fff;box-shadow:0 8px 0 rgba(30,20,10,.45);transition:transform .3s,box-shadow .3s;text-shadow:0 2px 0 rgba(0,0,0,.3)}/* bc5-mc */html.tv:not(.tv3d) .mcw{transform:scale(.965);transform-origin:0 50%}.mclab:not(.on){box-shadow:none;border-color:rgba(255,255,255,.55)}
 .dutv .mclab.r{align-self:flex-end}.dutv .mclab.on{opacity:1;transform:scale(1.06)}
 :root .dutv .mclab .av{width:74px!important;height:74px!important;border-radius:50%;background:#fff;border:0!important}
 /* phone */
