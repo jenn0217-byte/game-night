@@ -675,7 +675,7 @@ function plates(S) {
   const lgb = p.busy && p.log && p.log[p.log.length - 1], drv = lgb ? lgb.s : p.turn, bpl = bcHold(p) && V.pl0 ? V.pl0 : (V.plT = 0, V.pl0 = JSON.parse(JSON.stringify(p.pl))); if (bpl === V.pl0 && !V.plT && bcHold(p)) V.plT = performance.now(); /* bc6-lf */
   const h = p.P.map(s => {
     const v = bpl[s] || p.pl[s], on = p.phase === 'play' && drv === s, c = v.career;
-    const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : 'Choosing a road'}</span>`];
+    const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : v.path /*nf22-lf*/ ? 'Picking a career' : 'Choosing a road'}</span>`];
     if (v.house) bits.push(`<span class="tg h">${LP_ICON[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
     if (tiles(v)) bits.push(`<span class="tg l">★ ${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'}</span>`); if (v.loans) bits.push(`<span class="tg i">IOU ${K(v.loans)}</span>`); if (v.stock) bits.push(`<span class="tg">📈 ${v.stock}</span>`);
     return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">Turn</span>' : v.retired ? '<span class="flag">Retired</span>' : ''}${L.av(s)}<div class="nm">${nm(S, s).replace(/^Bot (?=.)/, "")}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${lpMoney(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${lpCarSvg(s, v, lookOf(S, s))}</div></div>`;
