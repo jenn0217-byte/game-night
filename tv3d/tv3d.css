@@ -645,3 +645,5 @@ html:root:not(.land) body #tvstage .chtally .sd{min-width:120px}html:root:not(.l
 /* rv10-p34: Archery, Derby on one phone: while the computer plays, the scores stand in the picture already; the list below pushed the words out and was cut off */
 .waitbox :is(.arlist,.hdlist,.sblist,.dtlist){display:none!important}
 html.t3duel .bxopt,html.t3duel .hs:has(+.bxopt){display:none!important}/* wk-p92 */
+
+/* nf22-gf: Go Fish, a hand of 8 or fewer uses bigger cards on a tall phone */@media (min-height:780px) and (orientation:portrait){html.foc #gm .gqhand:not(:has(>:nth-child(9))){--cw:78px!important}}
