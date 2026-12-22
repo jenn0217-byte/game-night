@@ -32,7 +32,7 @@
   function inter(p, d, q, e) { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) return p; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t] }
   // where a pawn sits. v: -1 start, 0..N-1 track, 100..104 safety, 105 home. i: pawn index (start/home spread)
   function xy(p, s, v, i) {
-    const g = geo(p.K), sd = p.side[s], w = g.w, sp = [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]][i % 4];
+    const g = geo(p.K), sd = p.side[s], w = g.w, sp = (p.np === 3 ? [[-.48, -.2], [.48, -.2], [0, .52]] : [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]])[i % (p.np === 3 ? 3 : 4)];
     if (v === -1) { const c = g.at(sd, 4.5, 2.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
     if (v === HOME) { const c = g.at(sd, 2.5, 7.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
     if (v >= 100) return g.at(sd, 2.5, 1.5 + (v - 100));
@@ -137,7 +137,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxp{display:flex;flex-direction:column;gap:10px;width:100%}
 .sxp .hd{display:flex;align-items:center;gap:12px}.sxp .hd b{font-size:22px;font-weight:900;flex:1}.sxp .hd span{font-size:14px;font-weight:800;opacity:.75}
 .sxp .sxcard{width:96px;height:130px;border-width:6px;border-radius:14px;padding:4px;gap:2px}.sxp .sxcard b{font-size:54px}.sxp .sxcard.S b{font-size:26px}.sxp .sxcard span{font-size:10px}
-.sxdraw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:inherit;font-weight:900;font-size:20px;color:inherit;margin:10px auto}.sxdraw .sxcard{width:170px;height:232px;animation:sxwig 1s ease-in-out infinite alternate}@keyframes sxwig{to{transform:rotate(3deg) scale(1.03)}}
+.sxdraw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:inherit;font-weight:900;font-size:20px;color:inherit;margin:10px auto}/* rv10-sxb */.sxdraw .sxcard.back b{font-size:42px}.sxdraw .sxcard{width:170px;height:232px;animation:sxwig 1s ease-in-out infinite alternate}@keyframes sxwig{to{transform:rotate(3deg) scale(1.03)}}
 .sxopts{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding:2px}
 .sxopt{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:16px;text-align:left;background:rgba(127,127,127,.13);color:inherit}
 .sxopt.on{background:var(--pc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}.sxopt i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);box-shadow:0 0 0 2px #fff}
@@ -221,16 +221,17 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     { const o = new T.Mesh(new T.BoxGeometry(20.8, .5, 20.8), INK); o.scale.set(1.006, 1.08, 1.006); slab.add(o) }
     boardCanvas(S, c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; top.map = t; top.needsUpdate = true; G.ready = true });
     // a card pile on the board's centre
-    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(2.2, 0, (p.K === 4 ? 500 : 452) * U - 10 + 2.1); pile.rotation.y = -.3; scene.add(pile);
+    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(p.K === 4 ? 2.75 : 1.75, 0, p.K === 4 ? 500 * U - 10 + 2.85 : 452 * U - 10 + 1.95); pile.rotation.y = -.3; scene.add(pile);
     // pawns: classic Sorry! shape (lathe), toon + outline + gloss, a number on top
     const prof = [[0, 0], [.46, 0], [.5, .06], [.46, .16], [.3, .24], [.22, .5], [.17, .74], [.27, .8], [.27, .86], [.15, .9], [.0, .9]].map(([x, y]) => new T.Vector2(x, y));
     const pawnG = new T.LatheGeometry(prof, 28), headG = new T.SphereGeometry(.27, 24, 16), ringG = new T.RingGeometry(.55, .72, 36);
     const numTex = n => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(64, 64, 60, 0, 7); x.fill(); x.font = '92px "SW Display",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#2A2035'; x.fillText(String(n), 64, 70); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t };
     const NT = [1, 2, 3, 4].map(numTex);
+    const blobG = new T.PlaneGeometry(2.5, 2.5), blobM = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 6, 32, 32, 32); q.addColorStop(0, 'rgba(40,20,30,.62)'); q.addColorStop(.55, 'rgba(40,20,30,.3)'); q.addColorStop(1, 'rgba(40,20,30,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }) })();
     function pawn(col, i, ghost, st) {
       const g = new T.Group(), m = ghost ? new T.MeshToonMaterial({ color: col, gradientMap: grad, transparent: true, opacity: .45, depthWrite: false }) : toon(col);
-      const body = new T.Mesh(pawnG, m); body.scale.setScalar(1.45); body.castShadow = !ghost; g.add(body);
-      const head = new T.Mesh(headG, m); head.position.y = 1.45 * 1.08; head.scale.setScalar(1.45); head.castShadow = !ghost; g.add(head);
+      const body = new T.Mesh(pawnG, m); body.scale.setScalar(1.45); body.castShadow = false; g.add(body);
+      const head = new T.Mesh(headG, m); head.position.y = 1.45 * 1.08; head.scale.setScalar(1.45); head.castShadow = false; g.add(head); if (!ghost) { const bl = new T.Mesh(blobG, blobM); bl.rotation.x = -Math.PI / 2; bl.position.y = .025; bl.renderOrder = 1; g.add(bl); g.userData.bl = bl } /* rv10-sx9 */
       if (!ghost) { outl(body, 1.07); outl(head, 1.1);
         const gl = new T.Mesh(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 })); gl.position.set(-.16, 1.45 * 1.08 + .2, .14); g.add(gl);
         const nd = new T.Mesh(new T.CircleGeometry(.24, 24), new T.MeshBasicMaterial({ map: NT[i % 4], transparent: true })); nd.rotation.x = -Math.PI / 2; nd.position.y = 1.45 * 1.08 + .4; g.add(nd) }
@@ -278,7 +279,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     if (G) {
       p.P.forEach(s => p.pawns[s].forEach((v, i) => { const g = G.pw[s + i]; if (!g) return; const ov = over[s + i]; let x, y, lift = 0; if (ov) { x = ov.x; y = ov.y; lift = ov.lift } else[x, y] = xy(p, s, v, i);
         const [X, Z] = P3(x, y), hl = !!(o && (o.swap ? o.swap[0] === i : (o.moves || []).some(m => m[0] === i)) && s === p.turn);
-        g.position.set(X, lift * U + (hl ? .25 + Math.sin(now * 5) * .2 : 0), Z); g.rotation.set(0, ov && ov.spin ? ov.spin : 0, ov && ov.spin ? Math.sin(ov.spin) * .5 : 0); g.userData.ring.visible = hl; g.scale.setScalar(v === HOME && !ov ? .85 : 1) }));
+        g.position.set(X, lift * U + (hl ? .25 + Math.sin(now * 5) * .2 : 0), Z); g.rotation.set(0, ov && ov.spin ? ov.spin : 0, ov && ov.spin ? Math.sin(ov.spin) * .5 : 0); g.userData.ring.visible = hl; g.scale.setScalar(v === HOME && !ov ? .85 : 1); if (g.userData.bl) { g.userData.bl.position.y = .025 - g.position.y / g.scale.y; g.userData.bl.scale.setScalar(1 + g.position.y * .12) } }));
       G.ghosts.forEach((g, k) => { const a = ghostAt[k]; g.visible = !!a; if (a) { const [X, Z] = P3(a[0], a[1]); g.position.set(X, 0, Z); g.children.forEach(m => { if (m.material && m.material.color && m !== g.userData.ring) m.material.color.set(colOf(S, p.turn)) }); g.userData.ring.material.color.set(colOf(S, p.turn)); g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * .12) } });
       G.R.render(G.scene, G.cam);
     }
