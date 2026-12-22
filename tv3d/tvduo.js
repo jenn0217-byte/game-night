@@ -63,6 +63,20 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .u9 .ub.just .big{animation:ubbig .6s cubic-bezier(.2,1.6,.4,1)}@keyframes ubbig{0%{transform:scale(1.7) rotate(-8deg);opacity:0}}
 .dutv .u9 .ub.win .big{background:#FFE27A;animation:t3win .5s .5s ease-in-out infinite alternate}
 .dutv .u9 .usend{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:14px;border:9px solid var(--tc);box-shadow:0 0 30px var(--tc);pointer-events:none;box-sizing:border-box;opacity:0;z-index:3}
+/* wk-p25 */
+.dutv .t3,.dutv .u9{border:0;padding:34px;background:linear-gradient(170deg,#FFB3D3,#F277AD 60%,#E45A99);box-shadow:inset 0 6px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(160,24,88,.35),0 18px 0 #B92A6E,0 44px 60px rgba(0,0,0,.45)}
+.dutv .u9{padding:26px}
+.dutv .t3 i{background:linear-gradient(180deg,#F3E1EC,#FFFBFD 55%);box-shadow:inset 0 12px 16px rgba(130,40,90,.26),inset 0 -4px 0 #fff,0 3px 0 rgba(255,255,255,.6)}
+.dutv .u9 .ub{background:#F7D3E3;box-shadow:inset 0 6px 9px rgba(130,40,90,.24),0 3px 0 rgba(255,255,255,.55)}
+.dutv .u9 .ub i{background:linear-gradient(180deg,#FFFDFE,#FDF1F7);box-shadow:0 3px 0 rgba(170,60,115,.26)}
+.dutv .u9 .ub.off{opacity:1}.dutv .u9 .ub.off:not(.done) i{background:#F8E6EF}
+.dutv .t3.won i:not(.win){opacity:1}.dutv .t3.won i:not(.win) svg{opacity:.42;transition:opacity .4s .5s}
+.duxo .o{stroke:color-mix(in srgb,currentColor 55%,#2A1035);stroke-width:26}
+.duxo .h{stroke:#fff;stroke-width:4.2;stroke-linecap:round;opacity:.62}
+.duxo.new .h{animation:duxh .25s .46s ease-out both!important;stroke-dasharray:none;stroke-dashoffset:0}@keyframes duxh{0%{opacity:0}100%{opacity:.62}}
+.dutv .t3 i svg{filter:drop-shadow(0 11px 5px rgba(70,20,60,.3))}
+.dutv .t3 i.win{animation-name:t3winp}@keyframes t3winp{0%{background:color-mix(in srgb,var(--pc) 16%,#fff)}100%{background:color-mix(in srgb,var(--pc) 38%,#fff);transform:scale(1.05)}}
+.dutv .u9 .ub.win .big{background:color-mix(in srgb,var(--pc) 34%,#fff);animation-name:t3winp}
 /* rps */
 .dutv .rps{display:flex;gap:120px;align-items:center}
 .dutv .rps .hd{width:540px;text-align:center}
@@ -158,8 +172,8 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
   addEventListener('resize', () => { const g = document.querySelector('.dutv'); g && fit(g.parentNode) });
   const TT = { tvc4: 'Connect 4', tvttt: 'Tic Tac Toe', tvuttt: 'Super Tic Tac Toe', tvrps: 'Rock Paper Scissors', tvmanc: 'Mancala' };
   // bdn-p1: X and O as pen strokes (new ones draw themselves)
-  const xo = (m, nw) => m === 'X' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o" pathLength="1" d="M18 18L82 82"/><path class="o p2" pathLength="1" d="M82 18L18 82"/><path class="c" pathLength="1" d="M18 18L82 82"/><path class="c p2" pathLength="1" d="M82 18L18 82"/></svg>`
-    : m === 'O' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="c ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/></svg>` : '';
+  const xo = (m, nw) => m === 'X' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o" pathLength="1" d="M18 18L82 82"/><path class="o p2" pathLength="1" d="M82 18L18 82"/><path class="c" pathLength="1" d="M18 18L82 82"/><path class="c p2" pathLength="1" d="M82 18L18 82"/><path class="h" fill="none" d="M17 14.5L35 32.5M80 14.5L63 31.5"/></svg>`
+    : m === 'O' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="c ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="h" fill="none" d="M17.5 38A35 35 0 0 1 41 15.2"/></svg>` : '';
   const sfx = (k, ms) => setTimeout(() => { try { L.sfx && L.sfx(k) } catch (_) { } }, ms || 0);
   // plays a sound once per move on the TV: fn runs only when the move counter goes up in the same game
   function onMove(el, p, fn) { const id = p.gid + ':' + (p.g || 0), m = el.__bdk; if (m && m.id === id && p.k > m.k) fn(); el.__bdk = { id, k: p.k } }
