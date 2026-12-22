@@ -155,7 +155,7 @@
     const cv = el.querySelector('canvas.bwcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = new T.Scene(); scene.background = new T.Color('#16224a'); scene.fog = new T.Fog('#16224a', 26, 60);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#16224a'); scene.fog = new T.Fog('#16224a', 26, 60);
     const cam = new T.PerspectiveCamera(42, 16 / 9, 0.05, 120);
     scene.add(new T.HemisphereLight('#fff4e0', '#5a4a3a', 1.6));
     const sun = new T.DirectionalLight('#ffffff', 2.2); sun.position.set(1.2, 6, -15.5); sun.target.position.set(0, 0, -18.6); sun.castShadow = true;

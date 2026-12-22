@@ -73,7 +73,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
   function build(el, T) {
     const cv = el.querySelector('canvas.hdcv'), C = K.canvasTex;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = new T.Scene();
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 });
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3d8fe0'); g.addColorStop(.55, '#8fd0ff'); g.addColorStop(1, '#e8f6ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog('#cfeaff', 120, 260);
     const cam = new T.PerspectiveCamera(50, 16 / 9, .05, 600);

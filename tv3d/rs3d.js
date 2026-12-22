@@ -131,7 +131,7 @@
     const cv = document.createElement('canvas'); cv.className = 'rs3dcv'; cv.width = 1920; cv.height = 1080;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-    const sc = new T.Scene(); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
+    const sc = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
     const hemi = new T.HemisphereLight(0xeef6ff, 0x5d7a45, 1.05); sc.add(hemi);
     const sun = new T.DirectionalLight(0xfff0da, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const shc = sun.shadow.camera; shc.left = -38; shc.right = 38; shc.top = 26; shc.bottom = -26; shc.near = 1; shc.far = 160; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3; sun.shadow.intensity = .6; sc.add(sun); sc.add(sun.target);

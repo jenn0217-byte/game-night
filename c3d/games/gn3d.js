@@ -232,8 +232,8 @@ function gnosh(o) { gnbs(o); Object.defineProperty(o, 'castShadow', { configurab
 function outlineMat(col, w, kd) {
   const k = col + w + (kd || ''); if (OUT.has(k)) return OUT.get(k);
   const m = new T.MeshLambertMaterial({ color: 0, emissive: new T.Color(col), side: T.BackSide }); // lambert: has objectNormal in the vertex shader
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\ntransformed += normalize(objectNormal) * ${w.toFixed(4)};`) };
-  m.customProgramCacheKey = () => 'gnout' + w; m.userData.gnInk = w; OUT.set(k, m); return m;
+  m.onBeforeCompile = s => { /* fewsh-p1 */ s.uniforms.gnOw = { value: +w.toFixed(4) }; s.vertexShader = 'uniform float gnOw;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * gnOw;') };
+  m.customProgramCacheKey = () => 'gnout'; m.userData.gnInk = w; OUT.set(k, m); return m;
 }
 const INK = { 'MAT-jen_skin': .0035, 'MAT-body_skin': .003, 'MAT-mk_hair': .004, 'MAT-body_hoodie': .004, 'MAT-body_jeans': .004, 'MAT-body_shoe': .004, 'MAT-body_sole': .0035, 'MAT-mk_rib': .003, 'MAT-mk_skirt': .004, 'MAT-hair': .004 };
 
@@ -354,7 +354,7 @@ class Live {
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const r = Math.hypot(v.x * .45, v.y - .15, v.z * .45), w = Math.max(Math.pow(lvSm((r - .16) / .34), 1.2), lvSm((-v.z - .23) / .16)); A[3 * i] = w }
       g.setAttribute('aSw', new T.BufferAttribute(A, 3)); g.userData.swI = I }
     if (m.userData.swU === U && m.userData.swM === m.material) return; const src = m.material, own = src.name === 'MAT-hair', mt = own ? src : src.clone(), ob = src.onBeforeCompile, ck = src.customProgramCacheKey ? src.customProgramCacheKey() : '', I = { value: g.userData.swI };
-    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSwI * uSw * aSw.x;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
+    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.__awN = 1; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSwI * uSw * aSw.x;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
     m.userData.swU = U; m.userData.swM = m.material }
   eyes(dt) {
     const U = this.p.eyeU; if (!U) return; this.bt -= dt; if (this.bt <= 0 && this.age > 1.2) { this.bk = 0; this.bt = Math.random() < .16 ? .26 : 2 + 3.6 * Math.random() }
@@ -410,7 +410,7 @@ function pjBase(L) { // the joined points, shared by everyone who wears the same
   if (key) { if (PJG.size > 60) PJG.clear(); PJG.set(key, B) } return B }
 /* ink is made before any skin, cloth or hair, so it is drawn first and never wins where it touches them (three.js draws in the order materials were made) */
 const PJP = []; function pjPool() { if (!PJP.length) for (let i = 0; i < 12; i++) PJP.push(new T.MeshLambertMaterial({ color: 0, side: T.BackSide })) }
-function pjInk(L, B) { const k = 'ink' + L[0].o.material.emissive.getHex() + (L.sk ? 's' : 'r') + B.names.length + !!B.mn; let m = PJM.get(k); if (m) return m; m = PJP.length > PJM.size ? PJP[PJM.size] : L[0].o.material.clone(); m.emissive.copy(L[0].o.material.emissive); m.userData = {};
+function pjInk(L, B) { const k = 'ink' + L[0].o.material.emissive.getHex() + (L.sk ? 's' : 'r') + B.names.length + !!B.mn; let m = PJM.get(k); if (m) return m; m = PJP.length > PJM.size ? PJP[PJM.size] : L[0].o.material.clone(); m.emissive.copy(L[0].o.material.emissive); m.userData = {}; m.__awN = 1; /* aw-p1 */
   m.onBeforeCompile = s => { s.vertexShader = 'attribute float pjW;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * pjW;') }; m.customProgramCacheKey = () => 'gnoutj'; PJM.set(k, m); return m }
 function pjStd(m0) { const m = m0.clone(), env = !!m0.envMap; m.userData = {}; m.name = 'pjoin'; m.color.setRGB(1, 1, 1); m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = m.roughness = m.metalness = m.envMapIntensity = 1; m.vertexColors = true; const rimF = m0.userData.gfRimF;
   m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 pjA; attribute vec3 pjE; varying vec3 pjVA; varying vec3 pjVE;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\npjVA = pjA; pjVE = pjE;');
@@ -434,7 +434,7 @@ function pjCull(P) { P.body.updateMatrix(); const M = new T.Matrix4(), I = new T
     M.identity(); for (let q = o; q && q !== P.root; q = q.parent) { if (q.isBone) return; q.updateMatrix(); M.premultiply(q.matrix) } I.copy(M).invert(); c.set(0, .8, 0).applyMatrix4(I); o.boundingSphere = new T.Sphere(c.clone(), 2 / (M.getMaxScaleOnAxis() || 1)); o.frustumCulled = true }) }
 /* pjhid: a hidden character needs no bone work in the scene's own pass (a direct updateMatrixWorld on it still does all of it) */
 let pjPass = 0; function pjHid(r) { let v = r.visible, t = r; while (t.parent) { t = t.parent; if (!t.visible) v = false }
-  if (t.isScene && !t.userData.pjS) { t.userData.pjS = 1; const U = t.updateMatrixWorld; t.updateMatrixWorld = function (f) { pjPass++; try { U.call(this, f) } finally { pjPass-- } }; const ob = t.onBeforeRender; t.onBeforeRender = function (r) { if (r && r.info && r.info.render) r.info.render.frame++; return ob.apply(this, arguments) } /* gnskf-p1: bones fresh in every picture, also right after a picture without shadows */ }
+  if (t.isScene && !t.userData.pjS) { t.userData.pjS = 1; const U = t.updateMatrixWorld; t.updateMatrixWorld = function (f) { pjPass++; try { U.call(this, f) } finally { pjPass-- } } }
   return !v && pjPass > 0 && !(typeof window !== 'undefined' && window.__pjhid === 0) }
 function pjNop() { } // a piece that is not drawn needs no place in the world
 /* far-p1: outlines thinner than a third of a pixel are not drawn on a small far-away character (gn3dgames.js sets farWant from its size on screen) */

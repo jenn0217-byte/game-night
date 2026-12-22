@@ -109,7 +109,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
   function build(root, T) {
     const cv = root.querySelector('canvas.sncv'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
     R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace;
-    const scene = new T.Scene();
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 });
     scene.background = K.canvasTex(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7fb6ef'); g.addColorStop(.55, '#cfe6ff'); g.addColorStop(1, '#eef6ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog(0xdcebfb, 38, 80);
     const cam = new T.PerspectiveCamera(40, 16 / 9, .5, 200);
