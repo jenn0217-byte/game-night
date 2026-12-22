@@ -278,6 +278,27 @@
   }
   // items: [{ key, g (toy group), kit, yaw, fell, mood }]; n = how many full characters
   const LITE = () => !!(window.__lite || /[?&]lite=1/.test(location.search)); /* rvw-p5: ?lite=1 for the PC speed check: 8 full bots, plain fans */
+  /* gnkck-p1: falls take a moment, legs kick, the passer's arm throws (picture only) */
+  function fallK(w, key, tgt, x, y) { if (window.__gnkckOff) return tgt; const M = w.fallM || (w.fallM = new Map()), n = performance.now(); let o = M.get(key); if (!o) M.set(key, o = { u: 0, g: 0, x, y, t: n });
+    const dt = Math.max(0, Math.min(.1, (n - o.t) / 1000)); o.t = n; if (Math.hypot(x - o.x, y - o.y) > 2.5) o.u = tgt ? 1 : 0; o.x = x; o.y = y;
+    if (tgt) { if (o.u < .3 || tgt * o.g > 0) o.g = tgt; o.u = Math.min(1, o.u + dt / .2) } else o.u = Math.max(0, o.u - dt / .34);
+    return o.u <= 0 ? 0 : o.g * (tgt ? o.u * o.u : o.u * o.u * (3 - 2 * o.u)) }
+  const KCK = [[-.12, 0, .1], [-.02, -.75, 1.45], [.05, .3, .55], [.13, 1.2, .1], [.24, .95, .3], [.46, 0, .15]], THR = [[-.02, .1, .75, -.75, -.1, .9, -.5], [.06, .3, .9, .25, .1, .8, .75], [.15, .1, .1, 1, 0, -.1, 1], [.28, -.1, -.6, .75, -.2, -.6, .7], [.5, .1, -1, .15, 0, -1, .2]];
+  const keyAt = (A, e) => { if (e <= A[0][0]) return A[0].slice(1); for (let i = 1; i < A.length; i++) if (e <= A[i][0]) { const a = A[i - 1], b = A[i], u = (e - a[0]) / (b[0] - a[0]), s = u * u * (3 - 2 * u); return a.slice(1).map((v, k) => v + (b[k + 1] - v) * s) } return A[A.length - 1].slice(1) };
+  /* act(w, rec, kind, e, pw): e = seconds from the moment the ball leaves; call each picture, before it is drawn */
+  function act(w, r, kind, e, pw) { if (!r || !r.wrap || !r.p || !r.p.bones || window.__gnkckOff) return; actHook(w); w.acts9.set(r, { kind, e, pw }) }
+  function actHook(w) { if (w.acts9) return; w.acts9 = new Map(); const T = w.T, prev = w.sc.onBeforeRender, prevA = w.sc.onAfterRender, qg = new T.Quaternion(), qw = new T.Quaternion(), qb = new T.Quaternion(), qp = new T.Quaternion(), a = new T.Vector3(), b = new T.Vector3(), d = new T.Vector3(), ax = new T.Vector3(); let saved = [];
+    const keep = o => saved.push([o, o.quaternion.clone()]);
+    const turn = (bone, q) => { bone.getWorldQuaternion(qb); if (bone.parent) bone.parent.getWorldQuaternion(qp); else qp.identity(); bone.quaternion.copy(qp.invert().multiply(q.multiply(qb))); bone.updateMatrixWorld(true) };
+    const aim = (bone, child, x, y, z, k) => { if (!bone || !child) return; keep(bone); bone.getWorldPosition(a); child.getWorldPosition(b); b.sub(a).normalize(); d.set(x, y, z).normalize().applyQuaternion(qg); qw.setFromUnitVectors(b, d); if (k < 1) qw.slerp(new T.Quaternion(), 1 - k); turn(bone, qw) };
+    const lean = (bone, an) => { if (!bone) return; keep(bone); ax.set(1, 0, 0).applyQuaternion(qg); qw.setFromAxisAngle(ax, an); turn(bone, qw) };
+    w.sc.onBeforeRender = function () { if (prev) prev.apply(this, arguments); saved = []; w.acts9.forEach((A, r) => { const g = r.wrap, B = r.p.bones; if (!g.visible || !g.parent) return; g.getWorldQuaternion(qg); const e = A.e, sd = 'R', out = (() => { const u = B.upper_armR || B.thighR; if (!u) return 1; u.getWorldPosition(a); g.worldToLocal(a); return Math.sign(a.x) || 1 })();
+        if (A.kind === 'kick') { const [t, kn] = keyAt(KCK, e), k = Math.min(1, Math.max(0, (e + .12) / .06)) * Math.min(1, Math.max(0, (.46 - e) / .16)), th = t * (t > 0 ? A.pw : .6 + .4 * A.pw), s2 = th - kn; if (k <= 0) return;
+          lean(B.spine, -.22 * A.pw * k * Math.max(0, Math.min(1, th + .2))); aim(B.thighR, B.shinR, out * .06, -Math.cos(th), Math.sin(th), k); aim(B.shinR, B.footR, out * .03, -Math.cos(s2), Math.sin(s2), k);
+          aim(B.upper_armL, B.forearmL, -out * .75, -.55, .5 * A.pw, k * .8); aim(B.upper_armR, B.forearmR, out * .6, -.7, -.45 * A.pw, k * .8) }
+        else if (A.kind === 'throw') { const K = keyAt(THR, e), k = Math.min(1, Math.max(0, (e + .08) / .06)) * Math.min(1, Math.max(0, (.5 - e) / .16)); if (k <= 0) return; lean(B.spine, .2 * k * Math.max(0, Math.min(1, e / .12))); aim(B.upper_armR, B.forearmR, out * (.35 + K[0]), K[1], K[2], k); aim(B.forearmR, B.handR, out * K[3], K[4], K[5], k); aim(B.upper_armL, B.forearmL, -out * .6, -.35, .6 - 1.6 * Math.max(0, Math.min(1, e / .2)), k * .7) }
+      }) };
+    w.sc.onAfterRender = function () { for (let i = saved.length - 1; i >= 0; i--) saved[i][0].quaternion.copy(saved[i][1]); saved = []; w.acts9.clear(); if (prevA) prevA.apply(this, arguments) } }
   function botSwap(w, items, n, h) { if (LITE()) n = Math.min(n, 8);
     const GN = window.GN3DG; if (!GN || !GN.ready || window.__botOff) { for (const s of (w.botSeen || [])) { const r = GN && GN.rec(w, s); if (r) r.wrap.visible = false } w.botSeen = new Set(); return }
     const cp = w.cam.position, prev = w.botSeen || new Set();
@@ -289,7 +310,7 @@
     for (let i = 0; i < items.length && i < n; i++) { const it = items[i], gp = it.g.position, u = it.g.userData; if (!has(it) && b1-- <= 0) continue;
       const mv = u.bp ? Math.hypot(gp.x - u.bp.x, gp.z - u.bp.z) > .015 : false; u.bp = { x: gp.x, z: gp.z };
       let o = null; try { o = GN.fig(w, it.seat, it.mv ? (it.mv === 'cheer' ? 'cheer' : it.mv === 'hop' ? 'win' : 'happy') : it.mood && it.mood !== 'set' ? it.mood : (mv ? 'walk' : 'idle'), { h, yaw: it.yaw, kit: it.kit, char: botChar(it.seat) }) } catch (e) { }
-      if (!o) continue; if (!o.userData.gfNow) { o.userData.gfNow = 1; o.userData.fig = 1; if (w.GA && w.GA.gfxLook && window.__gfNowOff !== 1) try { w.GA.gfxLook({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }) } catch (e) { } } /* rvw-p9 gfnow: rim look on a new bot at once, no second shader build */ used.add(it.seat); it.g.visible = false; o.visible = true; const st = it.mood === "set" && !mv; o.rotation.order = "YXZ"; o.position.set(gp.x, it.fell ? .25 : st ? -.08 : 0, gp.z); o.rotation.x = it.fell ? 1.3 : st ? .26 : 0;
+      if (!o) continue; if (!o.userData.gfNow) { o.userData.gfNow = 1; o.userData.fig = 1; if (w.GA && w.GA.gfxLook && window.__gfNowOff !== 1) try { w.GA.gfxLook({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }) } catch (e) { } } /* rvw-p9 gfnow: rim look on a new bot at once, no second shader build */ used.add(it.seat); it.g.visible = false; o.visible = true; const st = it.mood === "set" && !mv; o.rotation.order = "YXZ"; const fa9 = fallK(w, it.seat, it.fell ? it.tilt || 1.3 : 0, gp.x, gp.z); o.position.set(gp.x, fa9 ? .2 * Math.min(1.25, Math.abs(fa9)) : st ? -.08 : 0, gp.z); o.rotation.x = fa9 || (st ? .26 : 0);
       const r = GN.rec(w, it.seat); if (r && r.wrap) { if (it.mv) { poseHook(w); w.poses.set(r.wrap, it.mv === 'cheer' ? null : it.mv); if (it.mv === 'hop' || it.mv === 'up') o.position.y += Math.abs(Math.sin(performance.now() / 230 + it.key * 1.7)) * (it.mv === 'hop' ? .4 : .16); (w.botMv || (w.botMv = new Set())).add(r.wrap) } else if (w.botMv && w.botMv.has(r.wrap)) { w.botMv.delete(r.wrap); if (w.poses) w.poses.delete(r.wrap) } } /* rvw-p9: bots can do their own win move too */
       if (r && r.p && r.p.mixer) { r.p.mixer.timeScale = mv ? 1.8 : 1; if (!r.__ofs) { r.__ofs = 1; try { r.p.mixer.update(Math.random() * 3) } catch (e) { } } } } /* rvw-p6: idles out of step, so the team doesn't move as one */
     for (const s of prev) if (!used.has(s)) { const r = GN.rec(w, s); if (r) r.wrap.visible = false }
@@ -508,7 +529,7 @@
     w.figs.forEach(f => { if (!f.g) return; if (!f.g.userData.fcU) { f.g.userData.fcU = 1; const g = f.g, U = g.updateMatrixWorld; g.updateMatrixWorld = function (x) { if (g.visible) U.call(g, x) } } if (!f.g.visible) return; fcF.s.center.copy(f.g.position); fcF.s.center.y += 1.5; if (!F.intersectsSphere(fcF.s)) f.g.visible = false }) }
   function botsPost(w, S) { const items = [], cel = S.cel && S.ph === 'after' && S.t - S.cel.t < 3;
     w.figs.forEach(f => { if (!f.g || !f.g.visible || !f.p) return; const p = f.p, k = KTf(p), gk = p.r === 'G';
-      items.push({ key: f.i, g: f.g, kit: gk ? { shirt: '#2E2E2E', shorts: '#2E2E2E', socks: '#444444', boots: '#1b1b1f' } : sockKit(k, f.num), yaw: f.g.rotation.y, fell: p.sl > 0 || p.rsl || p.dn > 0, mood: cel ? (p.t === S.cel.team ? 'win' : 'sad') : null }) });
+      items.push({ key: f.i, g: f.g, kit: gk ? { shirt: '#2E2E2E', shorts: '#2E2E2E', socks: '#444444', boots: '#1b1b1f' } : sockKit(k, f.num), yaw: f.g.rotation.y, fell: p.sl > 0 || p.rsl || p.dn > 0, tilt: p.sl > 0 || p.rsl ? -1.2 : 0, mood: cel ? (p.t === S.cel.team ? 'win' : 'sad') : null }) });
     botSwap(w, items, +(window.__botN || 14) /* rvw-p9: 14 nearest are full characters (the rest are off screen in the closer camera) */ /* rvw-p4: every bot is a full character */, PH * 1.04) }
   function animFig(f, p, S, dt, now) {
     const u = f.g.userData, sp = Math.hypot(p.vx || 0, p.vy || 0), run = Math.min(1, sp / 6);
@@ -522,7 +543,13 @@
     if (S.cel && S.ph === 'after' && p.t === S.cel.team && S.t - S.cel.t < 2.6) { u.arms[0].rotation.x = -2.6 + Math.sin(now / 120) * .3; u.arms[1].rotation.x = -2.6 - Math.sin(now / 120) * .3; u.body.position.y = Math.abs(Math.sin(now / 180)) * .4 }
   }
   /* rvw-p3: in a close-up the star of it turns to the camera */
-  function yawCel(w, S, f, p, k) { const cd = k != null && w.celD && w.celD.get(k); if (cd) { if (cd.run) return cd.yaw; if (cd.mate && w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } const y = yawOf(f, p); const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over);
+  /* gnkck-p1: who struck the ball just now */
+  function kickSee(w, S, now) { const B = S.ball, P = S.P; if (!B || B.kt == null || S._rp) { if (w.kk9) w.kk9 = null; if (B) w.kt9 = B.kt; return }
+    if (B.kt !== w.kt9) { const first = w.kt9 === undefined && S.t - B.kt > .3; w.kt9 = B.kt; const c = P[B.kp], v = Math.hypot(B.vx || 0, B.vy || 0); if (!first && c && !(B.o >= 0) && !(c.sl > 0) && !(c.dn > 0) && v > 3 && Math.hypot(c.x - B.x, c.y - B.y) < 3.5) w.kk9 = { k: B.kp, t: now, head: c.jump === B.kt, yaw: Math.atan2(B.vx, B.vy), pw: Math.max(.45, Math.min(1, v / 22)) } }
+    if (w.kk9 && now - w.kk9.t > 520) w.kk9 = null }
+  function kickPost(w, S, now) { const K = w.kk9; if (!K || window.__gnkckOff) return; const f = w.figs[K.k], s = f && (f.seat || 'bt' + f.i), r = s && w.__g3 && w.__g3[s]; if (!r || !r.wrap || !r.wrap.visible) return; const e = (now - K.t) / 1000;
+    if (K.head) { const u = Math.min(1, e / .46); r.wrap.position.y += .62 * Math.sin(Math.PI * Math.sqrt(u)) } else act(w, r, 'kick', e + .02, K.pw) }
+  function yawCel(w, S, f, p, k) { if (w.kk9 && w.kk9.k === k && !window.__gnkckOff) return f.yaw = w.kk9.yaw;  const cd = k != null && w.celD && w.celD.get(k); if (cd) { if (cd.run) return cd.yaw; if (cd.mate && w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } const y = yawOf(f, p); const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over);
     if ((celOn && k != null && S.cel.i === k) || (fin && w.finP && (w.finP === p || w.finP === S.P[k]))) { if (w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } return y }
   function yawOf(f, p) { const vx = p.vx || 0, vy = p.vy || 0; if (Math.hypot(vx, vy) > .4) f.yaw = Math.atan2(vx, vy); else if (f.yaw == null) f.yaw = Math.atan2(p.fa || 1, 0); return f.yaw }
   function wxTick(w, now, dt) { /* rv10: every frame, kick-offs too (it stood still and far away there) */
@@ -563,14 +590,14 @@
   function draw(w, S, info, now, dt) {
     (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* bots-p1 */
     const { T } = w; figsFor(w, S, info); wxSet(w, S); wxTick(w, now, dt); try { celPos(w, S, now) } catch (e) { w.celD = null }
-    const GN = window.GN3DG; sepTick(w, S, dt);
+    const GN = window.GN3DG; sepTick(w, S, dt); kickSee(w, S, now);
     S.P.forEach((p0, k) => { const f = w.figs[k]; if (!f) return; const vis = !p0.off; const cd = w.celD && w.celD.get(k); const p = cd ? Object.assign(Object.create(p0), { x: cd.x, y: cd.y, vx: cd.run ? 4 : 0, vy: 0 }) : Object.assign(Object.create(p0), { x: p0.x + sepOf(w, k).x, y: p0.y + sepOf(w, k).y });
       if (f.seat) { let o = null; const moving = Math.hypot(p.vx || 0, p.vy || 0) > .6; let mood = moving ? 'walk' : 'idle';
         if (S.cel && S.ph === 'after' && S.t - S.cel.t < 3) mood = p.t === S.cel.team ? 'win' : 'sad'; let wm = null; if (S.final) { const wt = winT(S); mood = wt === p.t ? 'win' : wt === -1 ? 'idle' : 'sad'; if (wt !== -1 && (S.ph === 'ft' || S.over)) { wm = { won: wt === p.t, mv: moveOf(f.seat, wt === p.t) }; mood = wm.won ? (wm.mv === 'cheer' ? 'cheer' : wm.mv === 'hop' ? 'win' : 'happy') : wm.mv === 'hang' ? 'sad' : 'happy' } } /* rvw-p8 own win/lose moves */ else if ((p.sl > 0 || p.rsl || p.dn > 0) && mood !== 'win') mood = 'shocked'; /* rvw-p3 */ if (cd && cd.run) mood = 'walk';
         try { o = GN && GN.fig(w, f.seat, mood, { h: PH * 1.04, yaw: yawCel(w, S, f, p, k), kit: sockKit(KTf(p), f.num) }) /* gnkit-p1 + p3 */ } catch (e) { if (API.err.length < 6) API.err.push('fig ' + e.message) }
         if (o) { const ym = youMark(T, o, f.seat, w, window.__rsTag || 1.4); if (!(w.youMs || (w.youMs = [])).includes(ym)) w.youMs.push(ym); o.visible = vis; o.position.set(p.x, 0, p.y); youPlace(ym, o, PH * 1.04 + 1.15, vis); /* bots-p1 */ o.userData.fig = 1; const r = GN.rec(w, f.seat); if (r && r.p && r.p.mixer) r.p.mixer.timeScale = moving ? clamp(Math.hypot(p.vx, p.vy) / 2.2, 1, 2.6) : 1;
           const rw = r && r.wrap; if (wm && rw) { const M2 = winMove(w, rw, f.seat, wm.won, performance.now()); o.position.y = M2.hop } else if (rw && w.poses) w.poses.delete(rw);
-          const sl = p.sl > 0 || p.rsl, dn = p.dn > 0 && !sl; o.rotation.x = 0; o.rotation.z = 0; if (sl || dn) { o.rotation.order = 'YXZ'; o.rotation.x = sl ? -1.2 : 1.3; o.position.y = .25 } } }
+          const sl = p.sl > 0 || p.rsl, dn = p.dn > 0 && !sl; o.rotation.x = 0; o.rotation.z = 0; const fa9 = fallK(w, 'o' + k, sl ? -1.2 : dn ? 1.3 : 0, p.x, p.y); if (fa9) { o.rotation.order = 'YXZ'; o.rotation.x = fa9; o.position.y = .2 * Math.min(1.25, Math.abs(fa9)) } } }
       else if (f.g) { f.p = p; f.g.visible = vis; if (!vis) return; f.g.position.set(p.x, 0, p.y); f.g.rotation.y = yawCel(w, S, f, p, k); animFig(f, p, S, dt, now) } });
     // ball
     const B = S.ball; w.ball.position.set(B.x, .38 + (B.z || 0) * VS, B.y); w.ball.rotation.x += (B.vx || 0) * dt * .8; w.ball.rotation.z -= (B.vy || 0) * dt * .8; w.ballSh.position.set(B.x, .03, B.y); w.ballSh.scale.setScalar(1 / (1 + (B.z || 0) * .25));
@@ -623,6 +650,7 @@
     if (w.nearSt === undefined) w.nearSt = w.sc.getObjectByName('nearStand') || null; if (w.nearSt) w.nearSt.visible = w.camP.z < WD + 7; /* the TV camera sits in the main stand: hide it once the camera is inside */
     w.sun.position.set(w.camL.x - 30, 60, w.camL.z + 25); w.sun.target.position.copy(w.camL);
     try { botsPost(w, S) } catch (e) { if (API.err.length < 8) API.err.push('bots ' + e.message) }
+    try { kickPost(w, S, now) } catch (e) { if (API.err.length < 8) API.err.push('kick ' + e.message) }
     if (w.closeOn || S.rp) try { hideNear(w, S.rp ? 3 : 6.5, w.closeOn || { x: S.ball.x, z: S.ball.y }, w.closeOn ? .12 : .4, w.closeOn ? .35 : .8, w.closeOn ? true : 'edge') /* rvw-p6: replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* rvw-p5: in a close-up anyone nearer the camera than the scorer steps out */ } catch (e) { } /* rvw-p4: nobody between the replay camera and the ball */ /* rvw-p3 */
     figCull(w); window.GNB && window.GNB(w.T, w.sc); w.R.render(w.sc, w.cam);
   }
