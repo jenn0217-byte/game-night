@@ -52,8 +52,8 @@ window.SnowmanStack = function (E) {
   /* one snowman: balls, arms, head, scarf, hat (mockup proportions, B = ball width) */
   function snowman(c, s, cx, Ly, z, stack, look) {
     const n = stack.length; if (!n) return; const B = Ly.D * z, STEP = Ly.STEP * z, ai = artIdx(s);
-    for (let k = 0; k < n - 1; k++) { const b = stack[k], q = b.sq > 0 ? Math.sin(Math.PI * b.sq / .28) : 0, x = cx + b.dx * z, y = GND - B / 2 - k * STEP; ball(c, x, y + q * B * .06, B / 2) }
-    const hb = stack[n - 1], hdx = hb.dx * z, hq = hb.sq > 0 ? Math.sin(Math.PI * hb.sq / .28) : 0, hy = GND - B - (n - 1) * STEP + hq * B * .06;
+    const sqOf = b => b.sq > 0 && b.sq <= .28 ? Math.sin(Math.PI * b.sq / .28) : 0; /* gnxms-p1 the landing runs down the stack ball by ball */ for (let k = 0; k < n - 1; k++) { const b = stack[k], q = sqOf(b) * (b.sa || 1), x = cx + b.dx * z, y = GND - B / 2 - k * STEP; if (q) { c.save(); c.translate(x, y + B / 2); c.scale(1 + q * .07, 1 - q * .1); ball(c, 0, -B / 2, B / 2); c.restore() } else ball(c, x, y, B / 2) }
+    const hb = stack[n - 1], hdx = hb.dx * z, hq = sqOf(hb), hy = GND - B - (n - 1) * STEP + hq * B * .09;
     if (n >= 2) { const adx = stack[n - 2].dx * z; img(c, 'arms', cx - B + adx, hy + STEP * .95, B * 2, n >= 5 ? Math.sin(Date.now() / 260) * .05 : 0) }
     if (!img(c, 'head', cx - B / 2 + hdx, hy, B)) ballFb(c, cx + hdx, hy + B / 2, B / 2);
     img(c, 'scarf' + ai, cx - B * .47 + hdx, hy + B * .8, B * .94);
@@ -99,7 +99,7 @@ window.SnowmanStack = function (E) {
             sd.fall = { t: 0, dir, hit: 0, loose }; sd.ball = null; sd.streak = 0; sfx('wrong'); pop(G, s, cx, Math.max(300, topY - 30), 'TIMBER!', (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + 'start a new one', '#fff', 60); return;
           }
           const zoneNow = sd.streak >= 3, perfect = n && ao < R * (zoneNow ? .26 : .14);
-          sd.stack.push({ dx: perfect ? below.dx : b.dx, perfect, pv: perfect ? (zoneNow ? 1 : .5) : 0, sq: .28 }); sd.ball = null; sd.lastOff = n ? ao / R : 0; sfx(perfect ? 'ding' : 'pop');
+          sd.stack.push({ dx: perfect ? below.dx : b.dx, perfect, pv: perfect ? (zoneNow ? 1 : .5) : 0, sq: .28 }); { const m = sd.stack.length; for (let k = 0; k < m - 1; k++) { const g = m - 1 - k; sd.stack[k].sq = .28 + Math.min(g, 10) * .045; sd.stack[k].sa = Math.max(.25, 1 - g * .14) } } sd.nb = 0; sd.ball = null; sd.lastOff = n ? ao / R : 0; sfx(perfect ? 'ding' : 'pop');
           puff(sd, cx + b.dx * z, yOf(Ly, z, n) + R * z * .7, perfect ? 14 : 8, perfect ? 1 : .7);
           if (perfect) { sd.streak++; pop(G, s, cx, topY - 70, sd.streak === 3 ? 'IN THE ZONE!' : 'PERFECT!' + (sd.streak > 1 ? ' ×' + sd.streak : ''), (nameOf(S, s) ? nameOf(S, s) : '') + (sd.streak >= 3 ? ' · IN THE ZONE' : ''), sd.streak === 3 ? '#7FE3FF' : '#FFD34D', 42) } else sd.streak = 0;
           sd.maxn = Math.max(sd.maxn || 0, sd.stack.length); const h = sd.stack.length + sd.stack.reduce((a, x) => a + (x.pv || 0), 0); if (h > sd.best) sd.best = h; G.sc[s] = Math.floor(sd.best * 10); G.stats = stats(G); G.report = true;
@@ -129,11 +129,11 @@ window.SnowmanStack = function (E) {
         else { const look = Math.max(-1, Math.min(1, Math.sin(sd.ph))); snowman(c, s, cx, Ly, z, sd.stack, look) }
         /* swinging snowball on its rope */
         const L = ropeLen(Ly, z, n), dxs = Math.sin(sd.ph) * ampW(Ly, n) * z, ang = Math.asin(Math.max(-1, Math.min(1, dxs / L))), bx = cx + dxs, by = LY + Math.cos(ang) * L + R * z;
-        if (!sd.ball && !sd.fall) {
+        if (!sd.ball && !sd.fall) { sd.nb = Math.min(1, (sd.nb == null ? 1 : sd.nb) + dt * 4.5); const nq = 1 - Math.pow(1 - sd.nb, 3), nk = Math.max(.01, nq + Math.sin(sd.nb * Math.PI) * .12);
           const ty = n ? stackTop(Ly, z, n) + B * .5 : GND - 6; c.globalAlpha = .55; c.strokeStyle = col; c.lineWidth = 3; c.setLineDash([3, 7]); c.beginPath(); c.moveTo(bx, by + R * z + 4); c.lineTo(bx, Math.max(by + R * z + 4, ty)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
           if (zone) { const zg = c.createRadialGradient(bx, by, R * z * .8, bx, by, R * z * 1.8); zg.addColorStop(0, 'rgba(127,227,255,.55)'); zg.addColorStop(1, 'rgba(127,227,255,0)'); c.fillStyle = zg; c.beginPath(); c.arc(bx, by, R * z * 1.8, 0, 7); c.fill() }
           const rg = c.createLinearGradient(0, LY, 0, by); rg.addColorStop(0, '#e9e1c8'); rg.addColorStop(1, '#b9a77a'); c.strokeStyle = rg; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, LY); c.lineTo(bx, by - R * z * .9); c.stroke();
-          ball(c, bx, by, R * z, ang * .6);
+          if (nk === 1 || sd.nb >= 1) ball(c, bx, by, R * z, ang * .6); else { c.save(); c.translate(bx, by - R * z * .9); c.scale(nk, nk); ball(c, 0, R * z * .9, R * z, ang * .6); c.restore() }
         }
         if (sd.ball) { const b = sd.ball, x = cx + b.dx * z; c.globalAlpha = .22; if (!lo) for (let k = 1; k <= 3; k++) ball(c, x, b.y - k * Math.min(36, b.vy * .03), R * z * (1 - k * .08), b.rot); c.globalAlpha = 1; ball(c, x, b.y, R * z, b.rot) }
         for (const p of sd.puffs) { p.t += dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; c.globalAlpha = Math.max(0, .9 - p.t * 1.6); c.fillStyle = '#fff'; c.beginPath(); c.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); c.fill() } c.globalAlpha = 1; sd.puffs = sd.puffs.filter(p => p.t < .6);
