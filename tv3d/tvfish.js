@@ -47,6 +47,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqph{display:flex;flex-direction:column;gap:12px}
 .gqph .gqhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:58px}
 .gqph .gqhand button{border:0;padding:0;background:none;border-radius:10px;transition:transform .15s}
+/* rv10-hd9 */.gqph .gqhand{gap:8px}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
 .gqph .gqhand button.on{transform:translateY(-10px)}
 .gqph .gqhand button.on .gqc{box-shadow:0 0 0 4px #FF4FA3,0 4px 0 #2A2035}
 .gqph .gqhand button.dim .gqc{opacity:.55}

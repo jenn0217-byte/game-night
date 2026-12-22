@@ -73,7 +73,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
 .bgsq.no{animation:bgno .35s}@keyframes bgno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* phone */
 .bgp{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
-.bgp .top{display:flex;align-items:center;gap:12px}.bgp .top .bgb{--s:78px}.bgp .top .info{flex:1;display:flex;flex-direction:column;gap:2px}.bgp .top .info b{font-size:20px;font-weight:900}.bgp .top .info span{font-size:14px;font-weight:700;opacity:.75}
+.bgp .top{display:flex;align-items:center;gap:12px}.bgp .top .bgb{--s:78px}.bgp .top .info{flex:1;display:flex;flex-direction:column;gap:2px}.bgp .top .info b{font-size:20px;font-weight:900;white-space:nowrap}.bgp .top .info span{white-space:nowrap;font-size:14px;font-weight:700;opacity:.75}
 .bgp .top .nd{font-weight:900;font-size:16px;padding:6px 12px;border-radius:999px;background:rgba(127,127,127,.14)}.bgp .top .nd.h{background:#FFD447;color:#2a1a00}
 .bgp .bgcard{--nf:26px;--hf:24px;padding:8px}
 .bgshout{border:0;border-radius:20px;padding:16px;font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;letter-spacing:2px;background:#d9d3e6;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
@@ -158,7 +158,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       const b = p.balls, last = b[b.length - 1], nd = p.need[me], sent = p.shout.includes(me), ready = nd === 0 && !sent && (p.phase === 'call' || p.phase === 'check');
       if (p.phase === 'gend') { const W = p.gres ? p.gres.win : [], mine = W.includes(me);
         return paint(el, `<div class="bgwait">${L.fig(me, mine ? 'cheer' : 'happy')}<b>${mine ? (W.length > 1 ? 'Shared BINGO!' : 'BINGO! You got it!') : W.map(s => nm(S, s)).join(' and ') + ' got BINGO'}</b><span>You have ${p.wins[me] || 0} of ${p.W} bingo${p.W === 1 ? '' : 's'}</span><span>${p.last ? 'That\'s the match!' : 'New cards coming…'}</span></div>`) }
-      const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!' /* bdn-p15 */ : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${near(nd)}</span></div>`;
+      const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!' /* bdn-p15 */ : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${nd === 0 ? 'BINGO!' : nd + ' to go'}</span></div>`;
       return paint(el, `<div class="bgp">${top}${cardHTML(p, me, S, { act: 'bg-d', nr: nearSet(p, me) })}
         <button class="bgshout ${sent ? 'sent' : ready ? 'ready' : ''}" ${ready ? 'data-a="bg-bingo"' : 'disabled'}>${sent ? 'BINGO! ✓' : 'BINGO!'}</button>
         <label class="bgauto"><input type="checkbox" data-a="bg-auto" ${pv.auto ? 'checked' : ''}> Auto-mark my numbers</label></div>`);

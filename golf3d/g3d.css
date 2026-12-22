@@ -102,3 +102,7 @@ html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff
 html.gpm .gfcard td.u,html.gpm .gfcard td.o{color:#14352A!important}
 :is(.g3bar,.g3info,.g3r) b,.g3r em,.g3knob span{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:700!important}
 @media(orientation:portrait){html.gpm .gfcard{width:1044px!important;max-width:none!important;box-sizing:border-box;padding:26px 18px 30px!important;transform:translate(-50%,-50%)!important}html.gpm .gfcard h2{font-size:84px!important;margin:0 0 14px!important}html.gpm .gfcard table{width:100%;table-layout:auto;border-spacing:6px 10px!important;font-size:52px!important}html.gpm .gfcard th{font-size:38px!important;min-width:0!important}html.gpm .gfcard td{min-width:0!important;padding:8px 2px!important}html.gpm .gfcard td.nm{display:table-cell!important;min-width:0!important;max-width:290px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:40px!important}html.gpm .gfcard td.nm .av{display:none!important}}
+/* rv10-golf9: hole start: one title (the picture already says it), readable line, our pink button */
+body[data-ph=hole] .waitbox>b{display:none!important}
+body[data-ph=hole] .waitbox>span{color:#fff!important;font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.55)}
+html.g3d body .waitbox .btn.pink{background:#C2337A!important;color:#fff!important}

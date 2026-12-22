@@ -354,3 +354,7 @@ html.focus .pgtv .pgteam{padding:8px 20px!important;overflow:hidden}html.focus #
 html.focus #tvstage .pgteam .pgrow{padding:0!important;margin:2px 0 0!important}html:root.focus #tvstage .pgteam .pgrow .av,html:root.focus #tvstage .pgteam .pgrow .cpu{width:58px!important;height:58px!important}
 html.foc .dutv .rps:has(.vs.cnt){padding-top:112px}html.foc #tvstage .dutv .rps .vs.cnt{top:0}
 html:not(.land) #tvstage .tsetup:has(.tkprev)>:not(.tkprev){display:none!important}html:not(.land) #tvstage .tsetup .tkprev{width:1560px;height:878px;margin:0}
+/* rv10-x10: the title box ends before the right corner, so the app can put its round X there and not on the title */
+body[data-ph=setup] #gm h1:first-of-type{padding-right:0!important;width:fit-content!important;max-width:calc(100% - 62px)!important}
+/* rv10-pond: Go Fish: readable count under the pond on a phone */
+#tvstage .gqpond .lab{font-size:40px!important;padding:6px 20px!important}

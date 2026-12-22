@@ -16,7 +16,10 @@
 .bxtv canvas.bxcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bxhud{position:absolute;inset:0;pointer-events:none}
 .bxload{position:absolute;inset:0;display:grid;place-items:center;font:400 48px "SW Display",ui-rounded,sans-serif}
-.bxmid{position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:linear-gradient(#FFD447,#c79a00);box-shadow:0 0 18px rgba(0,0,0,.6)}
+.bxmid{position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 18px rgba(0,0,0,.6)}
+.bxtv[data-solo="0"] .bxmid,.bxtv[data-solo="1"] .bxmid,.bxtv[data-solo="0"] .bxtip.b,.bxtv[data-solo="1"] .bxtip.a{display:none}
+.bxtv[data-solo="0"] :is(.bxtip,.bxcount),.bxtv[data-solo="1"] :is(.bxtip,.bxcount){left:50%}
+.bxtv[data-solo="0"] .bxfx.a,.bxtv[data-solo="1"] .bxfx.b{left:50%;top:40%}.bxtv[data-solo="0"] .bxfx.b,.bxtv[data-solo="1"] .bxfx.a{left:50%;top:62%}
 .bxbar{position:absolute;top:22px;width:calc(50% - 150px);display:flex;align-items:center;gap:12px}.bxbar.a{left:24px}.bxbar.b{right:24px;flex-direction:row-reverse}
 .bxbar .av{width:72px;height:72px;flex:none;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 5px var(--pc,#fff);background:#fff}.bxbar .av>*{width:100%!important;height:100%!important}
 .bxbar .in{flex:1;display:flex;flex-direction:column;gap:6px}.bxbar.b .in{align-items:flex-end}
@@ -42,7 +45,7 @@
 .bxppl{display:flex;gap:16px}.bxppl .fig{width:110px;height:150px}.bxppl div{text-align:center;font-weight:700;font-size:22px}
 .bxbr{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1300px}.bxbr span{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:18px;background:rgba(255,255,255,.1);font-size:22px;font-weight:700}
 .bxbr span.now{background:#FFD447;color:#171722}.bxbr span.done{opacity:.6}.bxbr .av{width:40px;height:40px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--pc,#fff);background:#fff}.bxbr .av>*{width:100%!important;height:100%!important}
-.bxtip{position:absolute;bottom:30px;transform:translateX(-50%);padding:10px 26px;border-radius:999px;background:#fff;color:#171722;border:4px solid #FFD447;font-size:26px;font-weight:700;white-space:nowrap;box-shadow:0 8px 0 #c79a00}.bxtip.a{left:25%}.bxtip.b{left:75%}
+.bxtip{position:absolute;bottom:30px;transform:translateX(-50%);padding:10px 26px;border-radius:999px;background:#fff;color:#171722;border:4px solid #F2559A;font-size:34px;font-weight:700;white-space:nowrap;box-shadow:0 8px 0 #C2337A}.bxtip.a{left:25%}.bxtip.b{left:75%}
 @keyframes bxpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes bxup{from{transform:translate(-50%,-40%);opacity:0}}
 /* phone */
 .bxc{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -123,6 +126,7 @@
     }
     return [base[0] + lat * (i === 0 ? 1 : -1) * (i === 0 ? 1 : -1), up, base[2] - z * fwd];
   }
+  const solo9 = (S, f) => { const b = s => !!(S.seats && S.seats[s] && S.seats[s].bot) || /^Bot /.test((S.names && S.names[s]) || ''); const x = b(f.a), y = b(f.b); return window.__bsOff || x === y ? -1 : x ? 1 : 0 };
   function loop(now) {
     if (!W) return; W.raf = requestAnimationFrame(loop);
     const T = W.T, S = L.state, p = S && S.key === 'tvbox' && S.pub, f = p && p.f, t = L.now();
@@ -156,15 +160,17 @@
         for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
     /* gfin-p1: no scenery joining in Boxing, it made the see-through player solid dark */ 
     // two halves, each from behind that boxer, looking at the other one; your own body stays out of your half (gloves only)
+    const solo = solo9(S, f); { const e9 = W.cv.closest('.bxtv'); if (e9 && e9.dataset.solo !== String(solo)) e9.dataset.solo = solo } /* rv10-bsolo */
     for (let i = 0; i < 2; i++) {
-      const cam = W.cams[i], z = dz(i), x0 = i === 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;
-      cam.aspect = (w / 2) / h; cam.fov = W.slow && W.slow.i === i && now - W.slow.t < 650 ? 52 : 58; cam.updateProjectionMatrix(); /* fix14-dgc */
+      if (solo >= 0 && i !== solo) continue;
+      const vw = solo >= 0 ? w : Math.ceil(w / 2), cam = W.cams[i], z = dz(i), x0 = i === 0 || solo >= 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;
+      cam.aspect = vw / h; cam.fov = W.slow && W.slow.i === i && now - W.slow.t < 650 ? (solo >= 0 && vw > h ? 42 : 52) : solo >= 0 && vw > h ? 47 : 58; cam.updateProjectionMatrix(); /* fix14-dgc */
       const c3 = (window.GN3DG && GN3DG.ready) && figs[1 - i] && !figs[1 - i].isSprite; /* gn3dg-p2b closer camera: the other boxer fills the view, Wii style */ if (c3) { cam.position.set(W.dx[i] + .3 * z + shake, 1.92 + shake, z * 2.05); /* bxcam15-p1 */ cam.lookAt(W.dx[1 - i] * .5, 1.1, -z * .5) /* fix10-bx right in front */ /* fix8-bx straight behind and above your boxer: the other boxer's face shows over your head */ } /* fix6-bx2 over your own shoulder */ else { cam.position.set(W.dx[i] * .6 + .12 * (i === 0 ? 1 : -1) + shake, 1.62 + shake, z * (GAP + 1.45)); cam.lookAt(W.dx[1 - i] * .5, 1.25, -z * GAP) }
       if (figs[i]) figs[i].visible = !!c3; if (figs[1 - i]) figs[1 - i].visible = true; /* fix6-bx3 you stay in your own half */
       if (c3 && W.__g3) for (const [s2, v] of [[ids[i], .5], [ids[1 - i], 1]]) { const r = W.__g3[s2]; if (r) r.p.ghost(v < 1, .16 /* fix14-gh */); if (r.p.gl) for (const m of r.p.gl) if (!m.userData.ol) { const o = new W.T.Mesh(m.geometry, new W.T.MeshBasicMaterial({ color: '#1d1030', side: W.T.BackSide })); o.scale.setScalar(1.13); m.add(o); m.userData.ol = 1 } } /* fix8-bxgh */ /* fix7-bx see-through you, like Wii */
       if (c3) { for (const s2 of ids) if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false } else
       if (figs[1 - i] && !figs[1 - i].isSprite) { const o = W.gl[ids[1 - i]], me = W.gl[ids[i]]; if (o) o.L.visible = o.R.visible = false; if (me) { me.L.visible = me.R.visible = true; for (const gg of [me.L, me.R]) { gg.position.x = W.dx[i] + (gg.position.x - W.dx[i]) * 1.9; gg.position.y -= .3; gg.scale.setScalar(.7) } } } /* gn3dg-p2 the other boxer wears their own gloves; yours sit low and wide so you can see them */
-      W.R.setViewport(x0, 0, Math.ceil(w / 2), h); W.R.setScissor(x0, 0, Math.ceil(w / 2), h); W.R.render(W.scene, cam);
+      W.R.setViewport(x0, 0, vw, h); W.R.setScissor(x0, 0, vw, h); W.R.render(W.scene, cam);
     }
     figs.forEach(g => g && (g.visible = true));
     for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true; W.gl[s].L.scale.setScalar(1); W.gl[s].R.scale.setScalar(1) }

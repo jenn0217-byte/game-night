@@ -7,18 +7,20 @@
   'use strict';
   const Q = new URLSearchParams(window.G3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
-  const PASS = (Q.get('pass') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3), BOTN = ['Ann', 'Sue', 'Max'];
+  const PASS = (Q.get('pass') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3), BOTN = ['Mochi', 'Pickles', 'Waffles']; /* rv10-golf9 same computer players and looks as every other game */
+  const BOTLOOK = {"Mochi":{"skin":3,"face":3,"fw":0.95,"blush":1,"blc":0,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":11,"hc":9,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":2,"ec":5,"es":1.02,"ey":0,"eg":23,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":2,"ns":1,"ny":0,"mouth":5,"lc":3,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":15,"tc2":9,"bot":0,"pc":4,"shoe":14,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Pickles":{"skin":9,"face":2,"fw":0.94,"blush":0,"blc":1,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":3,"hc":2,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":4,"es":1.06,"ey":0,"eg":23,"et":0,"shadow":0,"brow":2,"bw":1,"by":0,"bc":-1,"nose":3,"ns":1,"ny":0,"mouth":5,"lc":2,"ms":1,"my":0,"fh":3,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":10,"tc2":6,"bot":0,"pc":9,"shoe":11,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Waffles":{"skin":2,"face":5,"fw":0.98,"blush":1,"blc":3,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":5,"hf":7,"hc":5,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":8,"es":1.04,"ey":0,"eg":25,"et":0,"shadow":0,"brow":1,"bw":1,"by":0,"bc":-1,"nose":4,"ns":1,"ny":0,"mouth":1,"lc":7,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":1,"tc2":10,"bot":0,"pc":9,"shoe":1,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0}};
   let NB = Math.max(0, Math.min(3, Q.get('bots') != null ? +Q.get('bots') || 0 : +(localStorage.getItem('g3d-bots') || 1)));
   const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Krystal' : ME === 'p1' ? 'Jen' : 'You') }, humans = new Set([ME]); let P = [ME];
   function cast() { // you, anyone passing the phone, then the bots (bots never take Jen's or Krystal's seat, so never their look)
     const free = ['p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME); P = [ME];
     for (const n of PASS) { const s = free.shift(); P.push(s); names[s] = n; humans.add(s) }
-    for (let i = 0; i < NB && P.length < 4; i++) { const s = free.shift(); P.push(s); names[s] = BOTN[i] + ' (bot)' }
+    for (let i = 0; i < NB && P.length < 4; i++) { const s = free.shift(); P.push(s); names[s] = BOTN[i]; if (window.chars) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]) }
     ctx.players = P;
   }
   // characters: the phone app's own looks for Jen and Krystal; guests and bots get the shared guest looks
   try { const C = PAR && PAR.CH; if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
-  window.chars = window.chars || {}; window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
+  window.chars = window.chars || {}; for (const s of P) { const k = BOTN.indexOf(names[s]); if (k >= 0 && !humans.has(s)) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[k]]) }
+  window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
   for (const s of P) { L.pcol[s] = cols[s]; document.documentElement.style.setProperty('--' + s, cols[s]) }

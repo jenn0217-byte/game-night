@@ -88,7 +88,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snmid{display:flex;gap:12px;align-items:stretch}
 .snstick{position:relative;flex:1.15;aspect-ratio:1;max-height:200px;border-radius:50%;background:radial-gradient(circle,rgba(127,160,220,.28),rgba(127,160,220,.12));box-shadow:inset 0 0 0 3px rgba(127,160,220,.5);touch-action:none}
 .snstick em{position:absolute;left:50%;top:50%;width:38%;height:38%;margin:-19% 0 0 -19%;border-radius:50%;background:linear-gradient(#fff,#d8e6f8);box-shadow:0 5px 0 #8fb0dc,0 8px 14px rgba(0,0,0,.25)}
-.snstick span{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:12px;font-weight:900;opacity:.6}
+.snstick span{position:absolute;left:0;right:0;bottom:11px;text-align:center;font-size:12px;font-weight:900;opacity:.6}
 .snduck{flex:1;border:0;border-radius:24px;background:linear-gradient(#7bd3ff,#3c9be0);box-shadow:0 6px 0 #22679c;color:#fff;font:inherit;font-size:24px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:none}
 .snduck small{font-size:12px;font-weight:800;opacity:.92;padding:0 6px;text-align:center}
 .snduck.dn{transform:translateY(4px);box-shadow:0 2px 0 #22679c;background:linear-gradient(#5fbff0,#2a7fc4)}

@@ -534,7 +534,7 @@ function camApply(now) {
 function setCar(s, x, y, a, lift) { V.pos[s] = [x, y, a]; const c = V.t3 && V.t3.cars[s]; if (c) poseCar(c, x, y, a, (lift || 0) * 2) }
 function parkAll(S, skip) { // cars sharing a space sit side by side
   const p = S.pub, groups = {};
-  p.P.forEach(s => { if (s === skip) return; const v = p.pl[s], k = v.pos == null ? 'st' : v.pos === 9 && v.path === 'career' ? 'of' : v.pos; (groups[k] = groups[k] || []).push(s) });
+  p.P.forEach(s => { if (s === skip) return; const v = p.pl[s], k = v.pos == null || v.pos < 0 ? 'st' : /* rv10-lf9 */ v.pos === 9 && v.path === 'career' ? 'of' : v.pos; (groups[k] = groups[k] || []).push(s) });
   Object.values(groups).forEach(g => { const cols = Math.min(3, g.length); g.forEach((s, i) => { const [x, y, a] = carXY(p.pl[s]), r = Math.floor(i / cols), n = Math.min(cols, g.length - r * cols), off = (i % cols - (n - 1) / 2) * 40 + (r % 2) * 20; setCar(s, x + off, y + r * 34, a) }) }); /* life-p3 cars on one space spread across the screen (left-right, then a staggered row nearer the TV), so no car hides another */
 }
 function focus(S) { const p = S.pub, s = p.turn, v = p.pl[s]; const [x, y] = carXY(v); return [x, y - 20] }
