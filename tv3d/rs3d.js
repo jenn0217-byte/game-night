@@ -523,7 +523,7 @@
   }
   /* rvw-p3: in a close-up the star of it turns to the camera */
   function yawCel(w, S, f, p, k) { const cd = k != null && w.celD && w.celD.get(k); if (cd) { if (cd.run) return cd.yaw; if (cd.mate && w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } const y = yawOf(f, p); const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over);
-    if ((celOn && S.P[S.cel.i] === p) || (fin && w.finP === p)) { if (w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } return y }
+    if ((celOn && k != null && S.cel.i === k) || (fin && w.finP && (w.finP === p || w.finP === S.P[k]))) { if (w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } return y }
   function yawOf(f, p) { const vx = p.vx || 0, vy = p.vy || 0; if (Math.hypot(vx, vy) > .4) f.yaw = Math.atan2(vx, vy); else if (f.yaw == null) f.yaw = Math.atan2(p.fa || 1, 0); return f.yaw }
   function wxTick(w, now, dt) { /* rv10: every frame, kick-offs too (it stood still and far away there) */
     if (w.wxL && w.wxL.visible) { const a = w.wxL.geometry.attributes.position, A = a.array, dy = dt * 26; for (let i = 0; i < A.length; i += 6) { let y = A[i + 1] - dy; if (y < -1) y += 30; A[i + 1] = y; A[i + 4] = y + 1.1 } a.needsUpdate = true; wxAt(w, w.wxL) }
@@ -553,11 +553,18 @@
       mates.forEach(([p, k], j) => { const sd = j % 2 ? -1 : 1, a = a0 + sd * (1.25 + .55 * Math.floor(j / 2)), r = 1.75 + .35 * Math.floor(j / 2); w.celS.set(k, { x0: p.x, y0: p.y, tx: C.x + Math.sin(a) * r, ty: C.y + Math.cos(a) * r, mate: 1, d: .12 + j * .18 }) });
       S.P.forEach((p, k) => { if (p.off || p.t === tm || w.celS.has(k)) return; const dx = p.x - C.x, dy = p.y - C.y, d = Math.hypot(dx, dy), R = 5.5; if (d < R) { const ux = d > .01 ? dx / d : 1, uy = d > .01 ? dy / d : 0; w.celS.set(k, { x0: p.x, y0: p.y, tx: C.x + ux * R, ty: C.y + uy * R, d: 0 }) } }) }
     const e = (now - w.celT0) / 1000; w.celD = new Map(); w.celS.forEach((o, k) => { const span = o.mate ? Math.max(.6, Math.hypot(o.tx - o.x0, o.ty - o.y0) / 7.5) : .7, f = Math.min(1, Math.max(0, (e - o.d) / span)), q = f * f * (3 - 2 * f); w.celD.set(k, { x: o.x0 + (o.tx - o.x0) * q, y: o.y0 + (o.ty - o.y0) * q, run: f > 0 && f < 1, yaw: Math.atan2(o.tx - o.x0, o.ty - o.y0), mate: o.mate, done: f >= 1 }) }) }
+  /* gnsep-p1: bodies never stand inside each other; the one with the ball keeps the spot, the others ease aside */
+  function sepTick(w, S, dt) { const O = w.sepO || (w.sepO = new Map()), P = S.P, n = P.length, A = w.sepA || (w.sepA = []), R = 1.25, hold = S.ball && S.ball.o;
+    for (let i = 0; i < n; i++) { const a = A[i] || (A[i] = { x: 0, y: 0 }); a.x = a.y = 0 }
+    if (!window.__gnsepOff && !(w.celD && w.celD.size)) for (let i = 0; i < n; i++) { const p = P[i]; if (p.off || p.sl > 0 || p.rsl || p.dn > 0) continue; for (let j = i + 1; j < n; j++) { const q = P[j]; if (q.off || q.sl > 0 || q.rsl || q.dn > 0) continue; let dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy); if (d >= R) continue; if (d < .05) { const g = i * 2.4 + j; dx = Math.cos(g); dy = Math.sin(g); d = 1; var k = R } else k = R - d;
+      const pi = p.i === hold || p.r === 'G', qi = q.i === hold || q.r === 'G', wp = pi ? 0 : qi ? 1 : .5, wq = qi ? 0 : pi ? 1 : .5; dx /= d; dy /= d; A[i].x -= dx * k * wp; A[i].y -= dy * k * wp; A[j].x += dx * k * wq; A[j].y += dy * k * wq } }
+    const e = 1 - Math.exp(-7 * Math.min(.1, dt || .016)); for (let i = 0; i < n; i++) { let o = O.get(i); if (!o) O.set(i, o = { x: 0, y: 0 }); const m = Math.hypot(A[i].x, A[i].y), c = m > 1.3 ? 1.3 / m : 1; o.x += (A[i].x * c - o.x) * e; o.y += (A[i].y * c - o.y) * e } }
+  const sepOf = (w, k) => w.sepO && w.sepO.get(k) || { x: 0, y: 0 };
   function draw(w, S, info, now, dt) {
     (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* bots-p1 */
     const { T } = w; figsFor(w, S, info); wxSet(w, S); wxTick(w, now, dt); try { celPos(w, S, now) } catch (e) { w.celD = null }
-    const GN = window.GN3DG;
-    S.P.forEach((p0, k) => { const f = w.figs[k]; if (!f) return; const vis = !p0.off; const cd = w.celD && w.celD.get(k); const p = cd ? Object.assign(Object.create(p0), { x: cd.x, y: cd.y, vx: cd.run ? 4 : 0, vy: 0 }) : p0;
+    const GN = window.GN3DG; sepTick(w, S, dt);
+    S.P.forEach((p0, k) => { const f = w.figs[k]; if (!f) return; const vis = !p0.off; const cd = w.celD && w.celD.get(k); const p = cd ? Object.assign(Object.create(p0), { x: cd.x, y: cd.y, vx: cd.run ? 4 : 0, vy: 0 }) : Object.assign(Object.create(p0), { x: p0.x + sepOf(w, k).x, y: p0.y + sepOf(w, k).y });
       if (f.seat) { let o = null; const moving = Math.hypot(p.vx || 0, p.vy || 0) > .6; let mood = moving ? 'walk' : 'idle';
         if (S.cel && S.ph === 'after' && S.t - S.cel.t < 3) mood = p.t === S.cel.team ? 'win' : 'sad'; let wm = null; if (S.final) { const wt = winT(S); mood = wt === p.t ? 'win' : wt === -1 ? 'idle' : 'sad'; if (wt !== -1 && (S.ph === 'ft' || S.over)) { wm = { won: wt === p.t, mv: moveOf(f.seat, wt === p.t) }; mood = wm.won ? (wm.mv === 'cheer' ? 'cheer' : wm.mv === 'hop' ? 'win' : 'happy') : wm.mv === 'hang' ? 'sad' : 'happy' } } /* rvw-p8 own win/lose moves */ else if ((p.sl > 0 || p.rsl || p.dn > 0) && mood !== 'win') mood = 'shocked'; /* rvw-p3 */ if (cd && cd.run) mood = 'walk';
         try { o = GN && GN.fig(w, f.seat, mood, { h: PH * 1.04, yaw: yawCel(w, S, f, p, k), kit: sockKit(KTf(p), f.num) }) /* gnkit-p1 + p3 */ } catch (e) { if (API.err.length < 6) API.err.push('fig ' + e.message) }
@@ -568,7 +575,7 @@
     // ball
     const B = S.ball; w.ball.position.set(B.x, .38 + (B.z || 0) * VS, B.y); w.ball.rotation.x += (B.vx || 0) * dt * .8; w.ball.rotation.z -= (B.vy || 0) * dt * .8; w.ballSh.position.set(B.x, .03, B.y); w.ballSh.scale.setScalar(1 / (1 + (B.z || 0) * .25));
     // who you control
-    [0, 1].forEach(t => { const R = w.rings[t], ctl = S.hum[t] && S.ph === 'play' ? S.P[S.sel[t]] : null; R.r.visible = R.a.visible = !!ctl && !ctl.off; if (!ctl) return; R.r.position.set(ctl.x, .04, ctl.y); R.r.scale.setScalar(1 + Math.sin(now / 200) * .06); R.a.visible = S.ball.o !== ctl.i; R.a.position.set(ctl.x, PH * 1.2 + .4 + Math.abs(Math.sin(now / 180)) * .3, ctl.y); R.a.rotation.y = now / 400 });
+    [0, 1].forEach(t => { const R = w.rings[t], ctl = S.hum[t] && S.ph === 'play' ? S.P[S.sel[t]] : null; R.r.visible = R.a.visible = !!ctl && !ctl.off; if (!ctl) return; const so = sepOf(w, S.sel[t]); R.r.position.set(ctl.x + so.x, .04, ctl.y + so.y); R.r.scale.setScalar(1 + Math.sin(now / 200) * .06); R.a.visible = S.ball.o !== ctl.i; R.a.position.set(ctl.x + so.x, PH * 1.2 + .4 + Math.abs(Math.sin(now / 180)) * .3, ctl.y + so.y); R.a.rotation.y = now / 400 });
     // aim line in 3D (same maths as the pixel game)
     const Z = info.Z; let A = null, tm = -1; [0, 1].forEach(t => { if (!A && S.hum[t] && S.ph === 'play') { const a = Z.aimInfo(S, t) || (S.aimN && S.aimN[t]); if (a) { A = a; tm = t } } });
     const c = A ? S.P[S.ball.o] : null;
