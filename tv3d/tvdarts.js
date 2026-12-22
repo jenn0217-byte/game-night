@@ -26,8 +26,8 @@
 .dtfig{position:absolute;left:30px;bottom:0;width:330px;height:470px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}.dtfig .fig{width:100%;height:100%}
 .dtprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1d2a22;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .dtprompt .ph{width:50px;height:76px;border-radius:12px;background:#1d2a22;position:relative;flex:none}.dtprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#5fd38d}
-.dtprompt.go{background:#ffd84a}.dtprompt.go .ph{animation:dtflick .6s ease-in-out infinite;transform-origin:50% 100%}
-.dtpop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#ffd84a;-webkit-text-stroke:9px #1d2a22;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:dtpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.dtprompt.go{background:#FFC1DA}.dtprompt.go .ph{animation:dtflick .6s ease-in-out infinite;transform-origin:50% 100%}
+.dtpop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #1d2a22;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:dtpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .dtpop.small{font-size:110px;color:#fff}.dtpop.bull{color:#ff4f5e}.dtpop.bust{color:#9aa7b8}
 .dttally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:14px;align-items:stretch;background:rgba(255,250,238,.96);border-radius:24px;padding:14px 18px;color:#1d2a22;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:dtup .4s both}
 .dttally span{min-width:130px;text-align:center;border-radius:14px;background:#e9e2cf;padding:8px 10px;font-size:34px;font-weight:900}.dttally span small{display:block;font-size:16px;opacity:.7}

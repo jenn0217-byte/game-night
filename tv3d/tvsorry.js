@@ -82,11 +82,11 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxboard{position:absolute;left:40px;top:40px;width:1000px;height:1000px}.sxboard>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
 .sxlogo{font-family:"SW Display",ui-rounded,sans-serif;fill:#E0243A;text-anchor:middle;letter-spacing:2px}.sxlab{font-family:"SW Display",ui-rounded,sans-serif;fill:#2A2035;text-anchor:middle;opacity:.75}
 .sxpw{position:absolute;left:0;top:0;width:var(--pz);height:var(--pz);margin:calc(var(--pz)/-2) 0 0 calc(var(--pz)/-2);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 45%,#fff),var(--pc) 60%,color-mix(in srgb,var(--pc) 65%,#000));box-shadow:0 0 0 3px #fff,0 5px 10px rgba(0,0,0,.45);display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:calc(var(--pz)*.5);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);will-change:transform;z-index:2}
-.sxpw.mine{z-index:3}.sxpw.hl{box-shadow:0 0 0 3px #fff,0 0 0 7px #FFD447,0 0 22px #FFD447}
+.sxpw.mine{z-index:3}.sxpw.hl{box-shadow:0 0 0 3px #fff,0 0 0 7px #F2559A,0 0 22px #F2559A}
 .sxghost{position:absolute;width:var(--pz);height:var(--pz);margin:calc(var(--pz)/-2) 0 0 calc(var(--pz)/-2);border-radius:50%;border:4px dashed var(--pc);background:rgba(255,255,255,.55);animation:sxgh 1s ease-in-out infinite alternate;z-index:1;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;color:var(--pc);font-size:calc(var(--pz)*.5)}@keyframes sxgh{to{transform:scale(1.15)}}
-.sxpop{position:absolute;z-index:4;transform:translate(-50%,-50%);font-family:"SW Display",ui-rounded,sans-serif;font-size:64px;color:#FFD447;-webkit-text-stroke:7px #2a1a00;paint-order:stroke;animation:sxpop 1.2s ease-out both;pointer-events:none;white-space:nowrap}@keyframes sxpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
+.sxpop{position:absolute;z-index:4;transform:translate(-50%,-50%);font-family:"SW Display",ui-rounded,sans-serif;font-size:64px;color:#FFC1DA;-webkit-text-stroke:7px #2a1a00;paint-order:stroke;animation:sxpop 1.2s ease-out both;pointer-events:none;white-space:nowrap}@keyframes sxpop{0%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}20%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%)}}
 .sxside{position:absolute;left:1080px;right:40px;top:40px;bottom:40px;display:flex;flex-direction:column;gap:20px}
-.sxban{padding:16px 26px;border-radius:26px;background:linear-gradient(#2b2a4a,#171722);border-left:14px solid #FFD447;box-shadow:inset 0 -5px 0 #FFD447,0 8px 18px rgba(0,0,0,.35)}
+.sxban{padding:16px 26px;border-radius:26px;background:linear-gradient(#2b2a4a,#171722);border-left:14px solid #F2559A;box-shadow:inset 0 -5px 0 #F2559A,0 8px 18px rgba(0,0,0,.35)}
 .sxban b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:44px;line-height:1}.sxban span{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:4px}
 .sxmid{display:flex;gap:24px;align-items:center}
 .sxcard{width:220px;height:300px;flex:none;border-radius:22px;background:#fff;box-shadow:0 14px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--cc);border:10px solid var(--cc);text-align:center;padding:10px}
@@ -99,11 +99,11 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxrow.on{border-color:var(--pc);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 45%,#1b1a2c),#1b1a2c)}
 :root .sxrow .av{width:54px!important;height:54px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .sxrow .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .sxrow b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;flex:1}.sxrow .pz{display:flex;gap:6px}.sxrow .pz i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 2px var(--pc)}.sxrow .pz i.h{background:var(--pc);box-shadow:0 0 0 2px #fff}.sxrow .pz i.o{background:color-mix(in srgb,var(--pc) 45%,transparent)}
-.sxset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:820px;z-index:5}
+.sxset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:820px;z-index:5}
 .sxset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:96px;color:#E0243A;-webkit-text-stroke:6px #fff;paint-order:stroke}
 .sxset p{font-size:28px;font-weight:700;margin:10px 0}.sxset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.sxset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .sxset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .sxset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.sxset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.sxset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.sxset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFD447}
+.sxset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.sxset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.sxset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
 /* sorry3d-p1 */
 .sxtv canvas.sx3d{position:absolute;left:0;top:0;width:1140px;height:1080px}
 .sxtv.play{background:radial-gradient(ellipse at 30% 45%,#3a6fc9,#1b3f86 55%,#0d2150)}
@@ -117,17 +117,17 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxside:has(.lsb-chip:nth-child(4)) .lsb-col-list{gap:12px!important}.sxside:has(.lsb-chip:nth-child(4)) .lsb-chip{min-height:0!important;height:88px!important;padding-top:0!important;padding-bottom:0!important}.sxside:has(.lsb-chip:nth-child(4)){gap:14px!important}
 .sxmid{padding:8px 0}
 .sxslam{position:absolute;left:0;top:0;width:1140px;height:1080px;pointer-events:none;z-index:5}
-.sxslam-in{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);display:flex;align-items:center;gap:26px;padding:22px 52px 22px 26px;background:linear-gradient(#E8414B,#a81f2c);border:7px solid #FFD447;border-radius:28px;box-shadow:0 16px 0 rgba(0,0,0,.35),0 0 80px rgba(0,0,0,.4);animation:sxslam .5s cubic-bezier(.3,1.7,.5,1) both}
+.sxslam-in{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-4deg);display:flex;align-items:center;gap:26px;padding:22px 52px 22px 26px;background:linear-gradient(#E8414B,#a81f2c);border:7px solid #F2559A;border-radius:28px;box-shadow:0 16px 0 rgba(0,0,0,.35),0 0 80px rgba(0,0,0,.4);animation:sxslam .5s cubic-bezier(.3,1.7,.5,1) both}
 .sxslam-in>span{display:block;animation:sxsad 1.1s ease-in-out .35s both}
 :root .sxslam-in .av{width:150px!important;height:150px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 8px var(--pc),0 8px 0 8px rgba(0,0,0,.3);border:0!important;box-sizing:border-box}:root .sxslam-in .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .sxslam-in b{display:block;font-family:"SW Display",sans-serif;font-weight:400;font-size:150px;line-height:.95;color:#fff;text-shadow:0 8px 0 rgba(0,0,0,.3)}
-.sxslam-in em{display:block;font-style:normal;font-size:34px;font-weight:700;color:#FFD447;margin-top:6px}
+.sxslam-in em{display:block;font-style:normal;font-size:34px;font-weight:700;color:#FFC1DA;margin-top:6px}
 @keyframes sxslam{from{transform:translate(-50%,-50%) rotate(-4deg) scale(2.4);opacity:0}}
 @keyframes sxsad{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-8deg)}50%{transform:translateX(10px) rotate(8deg)}75%{transform:translateX(-6px) rotate(-4deg)}}
 .sxset{background:linear-gradient(#25234d,#171722)!important;padding:0 60px 34px!important}
-.sxset-ban{display:inline-block;margin:-46px 0 6px;padding:10px 60px;transform:skewX(-8deg);background:#E0243A;border:6px solid #FFD447;border-radius:20px;font-family:"SW Display",sans-serif;font-size:84px;line-height:1.05;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.sxset-ban{display:inline-block;margin:-46px 0 6px;padding:10px 60px;transform:skewX(-8deg);background:#E0243A;border:6px solid #F2559A;border-radius:20px;font-family:"SW Display",sans-serif;font-size:84px;line-height:1.05;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3);box-shadow:0 10px 0 rgba(0,0,0,.3)}
 .sxset .how div{background:#fff7e3!important;color:#2a2340;border:4px solid #e8c766;font-weight:600!important}.sxset .how b{color:#E0243A!important;font-size:36px!important}
-.sxset-go{margin-top:22px!important;color:#FFD447}
+.sxset-go{margin-top:22px!important;color:#FFC1DA}
 /* bdn-sorry */
 .sxtv canvas.sx3d{border-radius:0 56px 56px 0;box-shadow:0 0 0 8px #fff,14px 0 40px rgba(120,20,70,.28)}
 .sxside{left:1196px!important;right:48px!important}
@@ -146,7 +146,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxseg{display:flex;gap:6px;margin:6px 0 12px}.sxseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.sxseg button.on{background:#E0243A;color:#fff}
 .sxlbl{font-weight:900;font-size:14px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
 .sxwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.sxwait b{font-size:24px}.sxwait span{font-size:16px;font-weight:700;opacity:.85}
-.sxmine{display:flex;gap:8px;justify-content:center}.sxmine i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);opacity:.35}.sxmine i.o{opacity:.8}.sxmine i.h{opacity:1;box-shadow:0 0 0 3px #FFD447}
+.sxmine{display:flex;gap:8px;justify-content:center}.sxmine i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);opacity:.35}.sxmine i.o{opacity:.8}.sxmine i.h{opacity:1;box-shadow:0 0 0 3px #F2559A}
 `; document.head.appendChild(st) }
 
   const cardHTML = (c, cls) => { if (c == null) return `<div class="sxcard back ${cls || ''}"><b>SORRY!</b></div>`; const [b, t, col] = CARD[c] || [String(c), '', '#111']; return `<div class="sxcard ${c === 'S' ? 'S' : ''} ${cls || ''}" style="--cc:${col}"><b>${b}</b><span>${t}</span></div>` };

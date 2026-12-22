@@ -24,11 +24,11 @@
 
 .rbc{--tm:#2A62E8;--tm2:#1E4FB8;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;background:#10140F;border-radius:18px;padding:8px;color:#fff;font-family:system-ui;user-select:none;-webkit-user-select:none;box-shadow:inset 0 0 0 3px #232B20}
 .rbsb{display:flex;align-items:center;gap:10px;background:#000;border-radius:10px;padding:6px 10px;font:10px PS2P,monospace;letter-spacing:.5px;white-space:nowrap}
-.rbt{display:flex;align-items:center;gap:6px}.rbt b{font-weight:400}.rbt em{font-style:normal;color:#FFE14A;min-width:18px}
+.rbt{display:flex;align-items:center;gap:6px}.rbt b{font-weight:400}.rbt em{font-style:normal;color:#FFC1DA;min-width:18px}
 .rbdot{width:12px;height:12px;border-radius:3px;border:2px solid #fff;display:inline-block}
-.rbq{margin-left:auto;color:#cfd}.rbdd{color:#FFE14A}
+.rbq{margin-left:auto;color:#cfd}.rbdd{color:#FFC1DA}
 .rbban{display:flex;align-items:baseline;gap:10px;padding:0 4px;min-height:22px}.rbrole{font:12px PS2P,monospace;color:var(--tmt,#fff);background:var(--tm);padding:6px 10px;border-radius:8px;box-shadow:0 3px 0 var(--tm2)}
-.rbwho{font:800 13px system-ui;color:#cfd}.rbres{margin-left:auto;font:10px PS2P,monospace;color:#FFE14A;animation:rbblink .5s steps(2) infinite}
+.rbwho{font:800 13px system-ui;color:#cfd}.rbres{margin-left:auto;font:10px PS2P,monospace;color:#FFC1DA;animation:rbblink .5s steps(2) infinite}
 @keyframes rbblink{50%{opacity:.35}}
 .rbmain{flex:1;display:flex;gap:10px;min-height:0}
 .rbpad{position:relative;flex:1;border-radius:16px;overflow:hidden;touch-action:none;background:repeating-linear-gradient(90deg,#2E7D1E 0 38px,#357F22 38px 76px);box-shadow:inset 0 0 0 4px #1F5A12,inset 0 0 0 7px rgba(255,255,255,.18)}
@@ -92,7 +92,7 @@
 .nesbtn button.dn{transform:translateY(3px);box-shadow:0 1px 0 #5e0614}.nesbtn button:disabled{filter:grayscale(1) brightness(.6)}
 .nesbtn i{font:900 16px system-ui;font-style:normal;color:#C8102E;position:absolute;right:-12px;bottom:26px}
 .nesbtn small{font:8px PS2P,monospace;color:#fff;min-height:10px;text-align:center;max-width:90px;line-height:1.4}
-.nes.kick .na{box-shadow:0 4px 0 #5e0614,0 0 0 4px #FFE14A;animation:rbpulse .8s ease-in-out infinite}
+.nes.kick .na{box-shadow:0 4px 0 #5e0614,0 0 0 4px #F2559A;animation:rbpulse .8s ease-in-out infinite}
 @keyframes rbpulse{50%{box-shadow:0 4px 0 #5e0614,0 0 0 9px rgba(255,225,74,.3)}}
 
 #app:has(.nes){max-width:none}
@@ -124,7 +124,7 @@
 .sb.x i{left:-14%;top:-6%}.sb.a i{right:-14%;top:-6%}.sb.b i{right:-14%;bottom:-6%}.sb.y i{left:-14%;bottom:-6%}
 .sb small{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:7px PS2P,monospace;text-align:center;line-height:1.3;width:110%;white-space:normal;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 .sb i{display:none}.sb button:disabled+i+small{font-size:13px;color:rgba(255,255,255,.75)}.snL .dpad.off{opacity:.75;filter:none}
-.nes.kick .sb.a button{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 4px #FFE14A;animation:rbpulse2 .8s ease-in-out infinite}
+.nes.kick .sb.a button{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 4px #F2559A;animation:rbpulse2 .8s ease-in-out infinite}
 @keyframes rbpulse2{50%{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 9px rgba(255,225,74,.35)}}
 .nesbar{margin-bottom:2px}
 
@@ -237,7 +237,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .ii .sb small{position:absolute;left:50%;top:auto;bottom:-26%;transform:translateX(-50%);font:italic 800 9px system-ui;letter-spacing:.3px;color:#6d6762;text-shadow:none;white-space:nowrap;width:auto}
 .ii .sb button:disabled+i+small{font-size:9px;color:#6d6762}
 .ii .sb.x small{bottom:auto;top:-24%}
-.nes.kick .ii .sb.a button{box-shadow:0 5px 0 #5c1a3b,0 0 0 5px #FFD54A!important;animation:none}
+.nes.kick .ii .sb.a button{box-shadow:0 5px 0 #5c1a3b,0 0 0 5px #F2559A!important;animation:none}
 .ii .grill{position:absolute;right:-6%;bottom:-4%;display:flex;gap:7px;transform:rotate(-40deg);pointer-events:none}
 .ii .grill b{width:8px;height:34px;border-radius:5px;background:linear-gradient(#c9c3be,#ece8e5);box-shadow:inset 0 2px 2px rgba(0,0,0,.18)}
 .ii .grill b:first-child,.ii .grill b:last-child{height:24px;margin-top:5px}
@@ -275,20 +275,20 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .ii .play{width:100%;max-width:230px;height:64px;border-radius:8px;box-shadow:0 0 0 3px #bdb6b1,inset 0 0 0 1px rgba(0,0,0,.2)}
 .ii .snss span{font:900 9px system-ui;font-style:normal;letter-spacing:1px;color:#7b7570}
 .nes.flash .iib{animation:rbflash .7s ease-out}
-@keyframes rbflash{0%{box-shadow:0 0 0 6px #FFD54A,0 0 30px 10px rgba(255,213,74,.7)}100%{box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #c3bdb8,0 3px 0 #bdb6b1,0 7px 0 #a9a29d,0 16px 22px rgba(60,50,45,.28)}}
+@keyframes rbflash{0%{box-shadow:0 0 0 6px #F2559A,0 0 30px 10px rgba(255,213,74,.7)}100%{box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #c3bdb8,0 3px 0 #bdb6b1,0 7px 0 #a9a29d,0 16px 22px rgba(60,50,45,.28)}}
 .ii .sb button:not(:disabled):active{filter:brightness(1.08)}
 
 .ii .nesM canvas.play{position:static!important;inset:auto;z-index:1;pointer-events:none}
 .ii .lcd.hasplay .brand{display:none}
 
 .rbrec{margin-top:1.6rem;background:rgba(255,255,255,.06);border-radius:16px;padding:14px 22px;min-width:520px;text-align:left}
-.rbrec b{display:block;font:900 15px system-ui;letter-spacing:3px;color:#FFE14A;margin-bottom:8px;text-align:center}
+.rbrec b{display:block;font:900 15px system-ui;letter-spacing:3px;color:#FFC1DA;margin-bottom:8px;text-align:center}
 .rbrec div{display:flex;justify-content:space-between;gap:30px;font:700 19px system-ui;padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}.rbrec em{font-style:normal;color:#fff}.rbrec span{color:#aaa}
-.ii .sb button.sel{box-shadow:0 5px 0 #5c1a3b,0 0 0 4px #FFD54A!important}
+.ii .sb button.sel{box-shadow:0 5px 0 #5c1a3b,0 0 0 4px #F2559A!important}
 
 .rbhelp{display:none}
 .nes.help .rbhelp{display:flex;flex-direction:column;gap:6px;position:fixed;inset:12px;z-index:20;background:rgba(30,28,26,.94);color:#fff;border-radius:16px;padding:14px 18px;overflow:auto}
-.rbhelp b{font:10px PS2P,monospace;color:#FFD54A}.rbhelp div{display:flex;gap:10px;font:700 13px system-ui}.rbhelp em{font-style:normal;color:#FFD54A;min-width:170px}.rbhelp small{opacity:.6;margin-top:auto;text-align:center}
+.rbhelp b{font:10px PS2P,monospace;color:#FFC1DA}.rbhelp div{display:flex;gap:10px;font:700 13px system-ui}.rbhelp em{font-style:normal;color:#FFC1DA;min-width:170px}.rbhelp small{opacity:.6;margin-top:auto;text-align:center}
 .nes{position:relative}
 .ii .snss span{cursor:pointer;touch-action:none}
 @media (orientation:portrait){

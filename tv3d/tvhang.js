@@ -18,7 +18,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgtv .hgfloat{animation:hgf 3.2s ease-in-out infinite alternate}@keyframes hgf{to{transform:translateY(-14px)}}
 .hgtv .pop{animation:hgpop .5s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes hgpop{0%{transform:scale(1)}40%{transform:scale(1.35);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .hgtv .hgmain{position:absolute;left:660px;right:440px;top:60px;bottom:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
-.hgtv .hgcat{font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;background:#FFD447;color:#2A2035;padding:10px 34px;border-radius:999px;box-shadow:0 6px 0 #B78A00}
+.hgtv .hgcat{font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;background:#FFC1DA;color:#2A2035;padding:10px 34px;border-radius:999px;box-shadow:0 6px 0 #C2337A}
 .hgtv .hgword{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 50px}
 .hgtv .hgw{display:flex;gap:10px}
 .hgtv .t{width:74px;height:96px;border-radius:14px;background:#fff;color:#2A2035;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:62px;box-shadow:0 6px 0 #1B3E7A,0 10px 18px rgba(0,0,0,.25)}
@@ -30,15 +30,15 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgtv .hgused span.y{background:#7ED957;color:#173d0a}.hgtv .hgused span.n{background:#FF4F7B;text-decoration:line-through}
 .hgtv .hgmsg{font-size:38px;font-weight:900;background:rgba(10,30,70,.55);padding:14px 30px;border-radius:24px;min-height:52px}
 .hgtv .hgside{position:absolute;right:40px;top:40px;bottom:40px;width:380px;display:flex;flex-direction:column;gap:14px}
-.hgtv .hgban{background:#1B2A55;border-radius:24px;padding:18px 22px;border-bottom:6px solid #FFD447}
-.hgtv .hgban b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;color:#FFD447;line-height:1}
+.hgtv .hgban{background:#1B2A55;border-radius:24px;padding:18px 22px;border-bottom:6px solid #F2559A}
+.hgtv .hgban b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;color:#FFC1DA;line-height:1}
 .hgtv .hgban span{font-size:22px;font-weight:800;color:#DDE8FF}
 .hgtv .hgrow{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:22px;background:rgba(10,30,70,.6);border:4px solid transparent;transition:transform .3s}
 .hgtv .hgrow.turn{border-color:var(--pc);transform:scale(1.04);background:rgba(10,30,70,.85)}
 :root .hgtv .hgrow .av{width:60px!important;height:60px!important;flex:none;border-radius:50%;background:#fff;border:0!important;box-shadow:0 0 0 4px var(--pc);overflow:hidden;box-sizing:border-box}
 .hgtv .hgrow .n{flex:1;font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hgtv .hgrow .n small{display:block;font-size:16px;color:#FFE7A8}
-.hgtv .hgrow .p{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFD447}
-.hgtv .hgclock{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.hgtv .hgclock i{display:block;height:100%;background:#FFD447;transform-origin:left}
+.hgtv .hgrow .p{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFC1DA}
+.hgtv .hgclock{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.hgtv .hgclock i{display:block;height:100%;background:#FFC1DA;transform-origin:left}
 /* phone */
 .hgph{display:flex;flex-direction:column;gap:12px}
 .hgph h1.h{font-size:clamp(24px,8vw,36px)!important;line-height:1.15!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important} /* pf-hang */

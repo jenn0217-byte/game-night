@@ -50,24 +50,24 @@ html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%
 .dmroot:before{content:"";position:absolute;inset:0;opacity:.07;background-image:radial-gradient(circle at 12px 12px,#fff 2.5px,transparent 3px),radial-gradient(circle at 36px 36px,#fff 2.5px,transparent 3px);background-size:48px 48px;animation:dmpat 40s linear infinite;pointer-events:none}
 @keyframes dmpat{to{background-position:480px 480px}}
 .dmtop{position:relative;z-index:2;display:flex;align-items:center;gap:2vh;padding:1.6vh 2.2vw 0}
-.dmlogo{font:400 4.4vh/1 "DM Display";letter-spacing:.04em;color:#FFD447;text-shadow:0 .4vh 0 #8a5a00}
+.dmlogo{font:400 4.4vh/1 "DM Display";letter-spacing:.04em;color:#FFC1DA;text-shadow:0 .4vh 0 #8a5a00}
 .dmban{flex:1;display:flex;flex-direction:column;align-items:center;gap:.7vh}.dmban em{font:600 2.7vh/1.1 Fredoka,"DM Body",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
 html .dmban b{border:0;border-radius:99px;background:#fff;color:#2A2D3A;font:700 4.6vh/1 Fredoka,"DM Display",sans-serif;padding:.8vh 2.6vw .8vh .9vh;transform:none;box-shadow:0 .5vh 1.6vh rgba(0,0,0,.35)}html .dmban b>span{display:flex;align-items:center;gap:1vw;transform:none}.dmban .dmav{width:6.4vh;height:6.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .5vh var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center}.dmban .dmav svg{width:118%;height:118%;margin-top:12%}
 html:root body .dmban b,html:root body .dmban b span{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;text-shadow:none!important}html:root body .dmban{padding:1vh 2vw!important;border-radius:0 0 2.6vh 2.6vh!important;flex:0 1 auto!important;margin:-1.6vh auto 0!important}
 html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dmp .dmpf{width:7vh;height:7vh}html .dmp .dmsc{font-size:5vh}html .dmrow .dmnm small{font-size:max(2.2vh,.36em)}
-.dmban b{display:inline-block;background:#12111d;border:.35vh solid #FFD447;color:#fff;font:400 3.6vh/1 "DM Display";letter-spacing:.02em;padding:1.1vh 3vw;transform:skewX(-8deg);border-radius:1vh;box-shadow:0 .8vh 0 rgba(0,0,0,.35);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmban b{display:inline-block;background:#12111d;border:.35vh solid #F2559A;color:#fff;font:400 3.6vh/1 "DM Display";letter-spacing:.02em;padding:1.1vh 3vw;transform:skewX(-8deg);border-radius:1vh;box-shadow:0 .8vh 0 rgba(0,0,0,.35);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmban b>span{display:inline-block;transform:skewX(8deg)}
 .dmban b.pop{animation:dmpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes dmpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
 .dmmeta{display:flex;gap:1vw;font:600 2.3vh/1 "DM Body"}
 .dmmeta span{background:rgba(255,255,255,.1);border-radius:99px;padding:.9vh 1.4vw;white-space:nowrap}
-.dmmeta span b{color:#FFD447}
+.dmmeta span b{color:#FFC1DA}
 .dmtable{position:relative;z-index:1;flex:1;margin:1.6vh 2.2vw 1vh;border-radius:3vh;background:radial-gradient(ellipse at 40% 45%,#2f8a57 0%,#1f6b42 55%,#17553a 100%);box-shadow:inset 0 0 0 .6vh #6b3f1e,inset 0 0 0 1.2vh #8a5428,inset 0 1.8vh 4vh rgba(0,0,0,.35),0 1vh 3vh rgba(0,0,0,.5);overflow:hidden}
 .dmtable:after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(35deg,rgba(255,255,255,.018) 0 3px,transparent 3px 7px);pointer-events:none}
 .dmwire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .dmhub{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#55575f,#2a2b31 60%,#1b1c20);box-shadow:0 1vh 2vh rgba(0,0,0,.45),inset 0 0 0 .5vh #777a84,inset 0 0 0 1vh #2a2b31;display:flex;align-items:center;justify-content:center}
 .dmhub .dmtile{filter:drop-shadow(0 .5vh .4vh rgba(0,0,0,.5))}
-.dmhub i{position:absolute;bottom:-4.2vh;left:50%;transform:translateX(-50%);font:400 2.2vh/1 "DM Display";color:#FFD447;white-space:nowrap;text-shadow:0 .25vh 0 rgba(0,0,0,.5)}
+.dmhub i{position:absolute;bottom:-4.2vh;left:50%;transform:translateX(-50%);font:400 2.2vh/1 "DM Display";color:#FFC1DA;white-space:nowrap;text-shadow:0 .25vh 0 rgba(0,0,0,.5)}
 .dmrow{position:absolute;display:flex;align-items:center}
 .dmrow .dmwho{flex:0 0 auto;display:flex;align-items:center;gap:.8vw;position:relative}
 .dmrow .dmface{width:var(--fs);height:var(--fs);border-radius:50%;background:#fff;box-shadow:0 0 0 .45vh var(--c),0 .5vh 1vh rgba(0,0,0,.4);overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
@@ -75,7 +75,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmrow.mx .dmface{background:radial-gradient(circle at 40% 35%,#FFE27A,#F2A900);font-size:calc(var(--fs)*.6);line-height:1}
 .dmrow .dmnm{font:400 calc(var(--fs)*.42)/1 "DM Display";color:#fff;text-shadow:0 .3vh 0 rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:var(--nw)}
 .dmrow .dmnm small{display:block;font:600 calc(var(--fs)*.26)/1.25 "DM Body";color:rgba(255,255,255,.8);text-shadow:none}
-.dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #FFD447,0 0 2.4vh #FFD447}
+.dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #F2559A,0 0 2.4vh #F2559A}
 .dmrow .dmtrk{position:relative;flex:1;height:100%;display:flex;align-items:center}
 .dmrow .dmtrk:before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(var(--th)*.5);transform:translateY(-50%);border-radius:99px;background:var(--c);opacity:.28}
 .dmrow svg.dmtrain{position:relative;overflow:visible}
@@ -84,8 +84,8 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 @keyframes dmup{0%{transform:translateY(60%) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 .dmend{position:relative;flex:0 0 auto;margin-left:.6vw;min-width:calc(var(--th)*.9);height:calc(var(--th)*.9);border-radius:99px;background:var(--c);color:#fff;font:400 calc(var(--th)*.56)/calc(var(--th)*.9) "DM Display";text-align:center;padding:0 .6vw;box-shadow:0 .4vh 0 rgba(0,0,0,.3);text-shadow:0 .2vh 0 rgba(0,0,0,.35)}
 .dmrow.mx .dmend{color:#3a2800;text-shadow:none}
-.dmrow.can .dmend{background:#FFD447;color:#2a2100;box-shadow:0 0 0 .5vh var(--c),0 0 3vh #FFD447;animation:dmglow 1s ease-in-out infinite alternate}
-@keyframes dmglow{to{box-shadow:0 0 0 .5vh var(--c),0 0 5vh #FFD447}}
+.dmrow.can .dmend{background:#FFC1DA;color:#2a2100;box-shadow:0 0 0 .5vh var(--c),0 0 3vh #F2559A;animation:dmglow 1s ease-in-out infinite alternate}
+@keyframes dmglow{to{box-shadow:0 0 0 .5vh var(--c),0 0 5vh #F2559A}}
 .dmrow.pend .dmend{background:#E5322B;animation:dmglow 1s ease-in-out infinite alternate}
 .dmmore{flex:0 0 auto;font:700 calc(var(--th)*.34)/1 "DM Body";background:rgba(0,0,0,.35);border-radius:99px;padding:.6vh .7vw;margin-right:.5vw;white-space:nowrap}
 .dmg.new{animation:dmdrop .55s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
@@ -93,12 +93,12 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmg.hot rect:nth-child(3){stroke:#FFD447;stroke-width:3}
 .dmbot{position:relative;z-index:2;display:flex;justify-content:center;gap:1.2vw;padding:0 2.2vw 1.8vh}
 .dmp{display:flex;align-items:center;gap:.7vw;background:#252435;border-radius:99px;padding:.6vh 1.4vw .6vh .6vh;box-shadow:0 .5vh 0 rgba(0,0,0,.35);border:.3vh solid transparent;min-width:0}
-.dmp.turn{border-color:#FFD447;background:#34324a}
+.dmp.turn{border-color:#F2559A;background:#34324a}
 .dmp .dmpf{width:5.4vh;height:5.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .4vh var(--c);overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
 .dmp .dmpf svg{width:118%;height:118%;margin-top:12%}
 .dmp b{display:block;font:400 2.3vh/1.05 "DM Display";white-space:nowrap;max-width:9vw;overflow:hidden;text-overflow:ellipsis}
 .dmp em{display:block;font:600 1.7vh/1.2 "DM Body";font-style:normal;color:rgba(255,255,255,.75);white-space:nowrap}
-.dmp .dmsc{font:400 3.2vh/1 "DM Display";color:#FFD447;margin-left:.4vw}
+.dmp .dmsc{font:400 3.2vh/1 "DM Display";color:#FFC1DA;margin-left:.4vw}
 .dmp.off{opacity:.55}
 .dmov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(10,9,20,.62)}
 .dmcard{background:#FFF7E3;color:#2a2238;border:.6vh solid #E7B53C;border-radius:3vh;padding:3vh 3vw;min-width:56vw;max-width:88vw;box-shadow:0 2vh 5vh rgba(0,0,0,.5)}
@@ -136,9 +136,9 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmph .dmchip.mx .dmce{color:#3a2800}
 .dmph .dmchip .dmlocos{position:absolute;right:-4px;top:-12px}
 .dmph .dmchip.dim{opacity:.5}
-.dmph .dmchip.can{background:#FFF3B8;box-shadow:inset 0 0 0 3px #FFB800,0 0 0 3px rgba(255,212,71,.55),0 4px 14px rgba(255,184,0,.45);animation:dmchip 1s ease-in-out infinite alternate;opacity:1}
+.dmph .dmchip.can{background:#FFF3B8;box-shadow:inset 0 0 0 3px #FFB800,0 0 0 3px rgba(242,85,154,.55),0 4px 14px rgba(255,184,0,.45);animation:dmchip 1s ease-in-out infinite alternate;opacity:1}
 .dmph .dmchip.over{transform:scale(1.06)}
-@keyframes dmchip{to{box-shadow:inset 0 0 0 3px #FFB800,0 0 0 6px rgba(255,212,71,.35),0 4px 18px rgba(255,184,0,.6)}}
+@keyframes dmchip{to{box-shadow:inset 0 0 0 3px #FFB800,0 0 0 6px rgba(242,85,154,.35),0 4px 18px rgba(255,184,0,.6)}}
 .dmph .dmhandh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
 .dmph .dmhandh b{font:800 14px/1 var(--body,system-ui);color:#3b3550}
 .dmph .dmhandh button{border:0;border-radius:99px;background:#eceaf2;color:#3b3550;font:800 13px/1 var(--body,system-ui);padding:10px 14px;min-height:40px}

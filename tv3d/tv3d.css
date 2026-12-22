@@ -405,3 +405,10 @@ html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow .mid{zoom:1.35}
 html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow em{font-size:84px}
 }
 /* /wk-p33 */
+/* rv10-wset: start cards on the little TV picture are white and pink like on the TV, no yellow pills */
+html body .pill.y{background:#F2559A!important;color:#fff!important}
+html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset){background:linear-gradient(#fff,#FFF0F6)!important;color:#2A2D3A!important;border-color:#F7B6D2!important}
+html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) :is(h1,.how b){color:#E0357F!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) .how div{background:#FFE6F0!important;color:#2A2D3A!important}html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) p:not(.pill){color:#2A2D3A!important}
+html body :is(.hyset,.fkset)>p:last-child{background:#F2559A!important;color:#fff!important}
+

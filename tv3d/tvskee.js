@@ -28,8 +28,8 @@
 .sbfig{position:absolute;left:30px;bottom:0;width:330px;height:470px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 14px 14px rgba(0,0,0,.4))}.sbfig .fig{width:100%;height:100%}
 .sbprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#2a1238;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .sbprompt .ph{width:50px;height:76px;border-radius:12px;background:#2a1238;position:relative;flex:none}.sbprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#ffb627}
-.sbprompt.go{background:#ffd84a}.sbprompt.go .ph{animation:sbswing .7s ease-in-out infinite;transform-origin:50% 0}
-/* tgt-skee2 */.sbpop{position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);font-size:160px;font-weight:900;color:#ffd84a;-webkit-text-stroke:9px #2a1238;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:sbpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.sbprompt.go{background:#FFC1DA}.sbprompt.go .ph{animation:sbswing .7s ease-in-out infinite;transform-origin:50% 0}
+/* tgt-skee2 */.sbpop{position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);font-size:160px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #2a1238;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:sbpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .sbpop.small{font-size:110px;color:#fff}.sbpop.big{color:#ff5fa2;font-size:190px}.sbpop.back{color:#b9a6c8;font-size:100px}
 .sbtally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:14px;align-items:stretch;background:rgba(255,248,236,.96);border-radius:24px;padding:14px 18px;color:#2a1238;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:sbup .4s both}
 .sbtally span{min-width:120px;text-align:center;border-radius:14px;background:#efe2f5;padding:8px 10px;font-size:40px;font-weight:900}.sbtally span small{display:block;font-size:16px;opacity:.7}

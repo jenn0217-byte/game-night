@@ -416,17 +416,17 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
 .fkrow{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 10px;border-radius:24px;background:rgba(255,255,255,.07);border:4px solid transparent}.fkrow.up{border-color:var(--pc);background:rgba(255,255,255,.14)}.fkrow.out{opacity:.45}
 :root .fkrow .av{width:70px!important;height:70px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .fkrow .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .fkrow .mid{flex:1;min-width:0}.fkrow .mid b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:32px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fkrow em{font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;color:#FFD447;min-width:70px;text-align:right}
+.fkrow em{font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;color:#FFC1DA;min-width:70px;text-align:right}
 .pips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;align-items:center}
 .fktv i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:900;box-sizing:border-box}
 .fktv i.e{border:3px solid rgba(255,255,255,.35)}.fktv i.x{background:rgba(229,50,43,.85);font-size:15px}.fktv i.g{background:#2BB673;color:#fff}.fktv i.g30{background:#FF8A00}.fktv i.g50{background:#FFD60A;color:#5a3d00}
 .sdl{font-size:13px;font-weight:900;padding:2px 6px;border-radius:8px;background:#E5322B}
 .fkkey{display:flex;justify-content:space-between;gap:8px;font-size:19px;font-weight:700;opacity:.9}.fkkey span{display:flex;align-items:center;gap:6px}
-.fkset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#1f8a52,#0f4d2d);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:900px;z-index:6}
-.fkset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:84px;color:#FFD447;text-shadow:0 6px 0 rgba(0,0,0,.45)}
+.fkset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#1f8a52,#0f4d2d);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:900px;z-index:6}
+.fkset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:84px;color:#FFC1DA;text-shadow:0 6px 0 rgba(0,0,0,.45)}
 .fkset p{font-size:28px;font-weight:700;margin:10px 0}.fkset .ppl{display:flex;justify-content:center;gap:26px;margin:22px 0}.fkset .ppl>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .fkset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .fkset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.fkset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.fkset .how div{background:rgba(255,255,255,.1);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.fkset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFD447}
+.fkset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.fkset .how div{background:rgba(255,255,255,.1);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.fkset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
 /* phone */
 .fkp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
 .fkhd2{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.fkp .fkt{font-size:22px;font-weight:900}.fkp .sub{font-size:15px;font-weight:700;opacity:.8}
