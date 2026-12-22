@@ -521,7 +521,7 @@ function build(el, S) {
   const ws = el.querySelector('.lfwheel svg'); ws.querySelectorAll('[id]').forEach(n => n.id = 'tv-' + n.id); V.wh = ws.querySelector('#tv-lp-wh'); V.hub = ws.querySelector('#tv-lp-hub'); V.hubc = ws.querySelector('#tv-lp-hubc'); V.ptr = ws.querySelector('#tv-lp-ptr');
   if (V.hub) V.hub.textContent = '';
   world(V).catch(e => console.warn('life 3d', e));
-  const loop = now => { if (!V || !V.root.isConnected) { if (V && V.t3) try { V.t3.R.dispose() } catch (_) { } V = null; return } const dt = Math.min(60, now - V.last); V.last = now; tick(now, dt); requestAnimationFrame(loop) };
+  const loop = now => { if (!V || !V.root.isConnected) { if (V && V.t3) try { V.t3.R.dispose() } catch (_) { } V = null; return } const dt = Math.min(60, now - V.last); V.cdt = Math.min(500, now - V.last); V.last = now; tick(now, dt); requestAnimationFrame(loop) };
   requestAnimationFrame(loop);
 }
 function camApply(now) {
@@ -641,7 +641,7 @@ function tick(now, dt) {
   if (S.pub && S.pub.offer && S.pub.offer.k === 's2w' && !V.s2 && !V.root.classList.contains('s2on') && (!A || A.done) && !V.mo.classList.contains('show')) s2wPaint(S); // life-p3
   if (window.__lfCam) { const q = window.__lfCam; C.x = C.tx = q[0]; C.y = C.ty = q[1]; C.z = C.tz = q[2] || 1 }
   rider3(S, now); /* gn3dg-p2 */
-  const kk = 1 - Math.exp(-dt / 380); C.x += (C.tx - C.x) * kk; C.y += (C.ty - C.y) * kk; C.z += (C.tz - C.z) * (1 - Math.exp(-dt / 600)); camApply(now);
+  const cd = V.cdt || dt, kk = 1 - Math.exp(-cd / 260); /* rv10-life: the camera keeps up with the driver on a slow screen too */ C.x += (C.tx - C.x) * kk; C.y += (C.ty - C.y) * kk; C.z += (C.tz - C.z) * (1 - Math.exp(-dt / 600)); camApply(now);
   if (V.dots) V.dots.forEach(([el, s]) => { const P0 = V.pos[s]; if (P0) { el.style.left = (P0[0] / LP_W * 100).toFixed(2) + '%'; el.style.top = (P0[1] / LP_H * 100).toFixed(2) + '%' } });
 }
 function plates(S) {
@@ -651,7 +651,7 @@ function plates(S) {
     const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : 'Choosing a road'}</span>`];
     if (v.house) bits.push(`<span class="tg h">${LP_ICON[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
     if (tiles(v)) bits.push(`<span class="tg l">★ ${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'}</span>`); if (v.loans) bits.push(`<span class="tg i">IOU ${K(v.loans)}</span>`); if (v.stock) bits.push(`<span class="tg">📈 ${v.stock}</span>`);
-    return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">TURN</span>' : v.retired ? '<span class="flag">RETIRED</span>' : ''}${L.av(s)}<div class="nm">${nm(S, s)}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${lpMoney(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${lpCarSvg(s, v, lookOf(S, s))}</div></div>`;
+    return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">TURN</span>' : v.retired ? '<span class="flag">RETIRED</span>' : ''}${L.av(s)}<div class="nm">${nm(S, s).replace(/^Bot (?=.)/, "")}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${lpMoney(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${lpCarSvg(s, v, lookOf(S, s))}</div></div>`;
   }).join('');
   paint(el, h);
   const dk = p.P.join(',') + p.turn; if (V.dotk !== dk) { V.dotk = dk; const box = V.el.querySelector('.lfmap .dots'); box.innerHTML = p.P.map(s => `<i class="dot ${p.turn === s ? 'on' : ''}" data-s="${s}" style="background:${colOf(S, s)}"></i>`).join(''); V.dots = [...box.children].map(e => [e, e.dataset.s]) }
@@ -660,7 +660,7 @@ function side(S) {
   const p = S.pub, lg = (p.log || [])[(p.log || []).length - 1], s = p.busy && lg ? lg.s : p.turn, v = p.pl[s], o = p.offer, who = (S.names || {})[p.turn] || p.turn;
   const what = p.phase !== 'play' ? 'Everyone has retired' : !v.path ? 'College or career?' : o ? ({ career: WHY[o.why] || 'Pick a career', salary: 'Pick a salary', house: 'Buy a house?', night: 'Night school?', retire: 'Where to retire?', s2w: 'Spin to Win! Pick numbers' })[o.k] : p.again ? 'Spin again!' : 'Spin the wheel';
   const s2b = p.busy && p.ev && p.ev.k === 's2w'; // life-p3 Spin to Win is spinning
-  const pill = p.phase !== 'play' ? 'Everyone has retired!' : s2b ? 'Spin to Win! Watch the wheel' : p.busy ? `${who} is driving…` : !p.pl[p.turn].path ? `${who}: college or career? Pick on your phone` : o && o.k === 's2w' ? 'Spin to Win! Everyone pick a number on your phone' : o ? `${who}: ${what.replace(/^You’re/, 'you’re')}${/pick/i.test(what) ? ' on your phone' : ' Choose on your phone'}` : `${who}'s turn · Spin on your phone!`;
+  const pill = p.phase !== 'play' ? 'Everyone has retired!' : s2b ? 'Spin to Win! Watch the wheel' : p.busy ? `${who} is driving…` : !p.pl[p.turn].path ? `${who}: college or career?` : o && o.k === 's2w' ? 'Spin to Win! Everyone pick a number on your phone' : o ? `${who}: ${what.replace(/^You’re/, 'you’re')}${/pick/i.test(what) ? ' on your phone' : ' Choose on your phone'}` : `${who}'s turn · Spin on your phone!`;
   paint(V.el.querySelector('#lfpill'), esc(pill)); const done = p.P.filter(q => p.pl[q].retired).length;
   paint(V.el.querySelector('#lfchip'), `${p.P.length} players${done ? ' · ' + done + ' retired' : ''}`);
   const sp = V.spun && p.busy && !s2b ? V.spun : null;

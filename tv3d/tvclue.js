@@ -277,7 +277,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqmo .strip{position:absolute;left:-2.5rem;right:-2.5rem;top:18rem;height:3.5rem;background:#E875A5;transform:rotate(-2.5deg);display:flex;align-items:center;justify-content:center;font:1.75rem "CQ Display";letter-spacing:.56rem;color:#fff;overflow:hidden}
 .cqmo .strip:before{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;background:#1d1a33}
 .cqmo .strip span{position:relative}
-.cqmo .strip.gold{background:#E9B934}.cqmo .strip.red{background:#C8102E}.cqmo .strip.green{background:#2FA36B}
+.cqmo .strip.gold{background:#8B45C9}/* rv10: no yellow */.cqmo .strip.red{background:#C8102E}.cqmo .strip.green{background:#2FA36B}
 .cqmo .cards{position:absolute;left:0;right:0;top:25rem;display:flex;justify-content:center;gap:3.1rem}
 .cqcc{width:21.25rem;height:23.1rem;background:#FFF6DA;border:.44rem solid #E9B934;border-radius:1.6rem;box-shadow:0 .9rem 0 rgba(0,0,0,.3);text-align:center;padding:1.1rem;position:relative;color:#2A2035}
 .cqmo.show .cqcc{animation:cqdeal .55s cubic-bezier(.2,.9,.3,1.2) both}.cqmo.show .cqcc:nth-child(2){animation-delay:.15s}.cqmo.show .cqcc:nth-child(3){animation-delay:.3s}
