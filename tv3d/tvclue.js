@@ -277,7 +277,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqmo .strip{position:absolute;left:-2.5rem;right:-2.5rem;top:18rem;height:3.5rem;background:#E875A5;transform:rotate(-2.5deg);display:flex;align-items:center;justify-content:center;font:1.75rem "CQ Display";letter-spacing:.56rem;color:#fff;overflow:hidden}
 .cqmo .strip:before{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;background:#1d1a33}
 .cqmo .strip span{position:relative}
-.cqmo .strip.gold{background:#8B45C9}/* rv10: no yellow */.cqmo .strip.red{background:#C8102E}.cqmo .strip.green{background:#2FA36B}
+.cqmo .strip.gold{background:#C2337A}/* rv10: no yellow */.cqmo .strip.red{background:#C8102E}.cqmo .strip.green{background:#2FA36B}
 .cqmo .cards{position:absolute;left:0;right:0;top:25rem;display:flex;justify-content:center;gap:3.1rem}
 .cqcc{width:21.25rem;height:23.1rem;background:#FFF6DA;border:.44rem solid #E9B934;border-radius:1.6rem;box-shadow:0 .9rem 0 rgba(0,0,0,.3);text-align:center;padding:1.1rem;position:relative;color:#2A2035}
 .cqmo.show .cqcc{animation:cqdeal .55s cubic-bezier(.2,.9,.3,1.2) both}.cqmo.show .cqcc:nth-child(2){animation-delay:.15s}.cqmo.show .cqcc:nth-child(3){animation-delay:.3s}
@@ -308,7 +308,11 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqsp h3{margin:.3rem 0;font:1.75rem "CQ Display";font-weight:400;line-height:1.05;min-height:3.7rem;display:flex;align-items:center;justify-content:center}
 .cqsp .who{display:flex;align-items:center;justify-content:center;gap:.4rem;font:1.3rem "CQ Display";min-height:3.6rem}
 .cqsp .who .f{width:3.4rem;height:3.4rem;border-radius:50%;overflow:hidden;border:.25rem solid var(--c);background:#fff}.cqsp .who .f .av,.cqsp .who .f svg{width:100%;height:100%}
-.cqsp.free{opacity:.75}.cqsp.free .who{color:#9a7a20;font:600 1.2rem "CQ Body"}
+/* rv10-cq9 */.cqmo:has(.picks) .dim{background:rgba(60,24,48,.74)!important}.cqtv:has(.cqmo.show .picks) :is(.cqres,.cqnext){visibility:hidden}
+.cqsp .who .f{display:block;flex:none;box-sizing:border-box}.cqsp .who .f .av{display:block!important;width:100%!important;height:100%!important;border:0!important;box-shadow:none!important;margin:0!important}.cqsp .who .f .av>*{display:block!important;width:100%!important;height:100%!important;margin:0!important}
+.cqmo .picks~.foot{left:50%;right:auto;bottom:14.6rem;transform:translateX(-50%);white-space:nowrap;padding:.7rem 2.2rem;border-radius:99rem;background:#fff;color:#2A2D3A;font-size:2.1rem;box-shadow:0 .4rem 1.4rem rgba(40,10,30,.35)}
+.cqsp .pic>svg{height:92%!important;width:auto!important}html.tv .cqdash.cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm{width:max-content!important;min-width:7.1rem;max-width:11.5rem!important;padding:.1rem .7rem!important;box-sizing:border-box}
+.cqsp.free .who{color:#C2337A;font:600 1.2rem "CQ Body"}
 .cqsp.took{animation:cqpop .45s cubic-bezier(.2,.9,.3,1.4)}@keyframes cqpop{50%{transform:scale(1.08)}}
 .cqmo .foot{position:absolute;left:0;right:0;bottom:3rem;text-align:center;font:600 1.8rem "CQ Body";color:#fff}
 /* case closed */
@@ -624,7 +628,7 @@ function moments(S) {
     if (V.pickN != null && taken.size > V.pickN) try { L.sfx('pop') } catch (_) { } V.pickN = taken.size;
     return showMo(`<div class="dim"></div><div class="band"><h1>Who will you be?</h1></div><div class="strip gold"><span>PICK ON YOUR PHONE</span></div>
       <div class="picks">${SUS_COL.map((c, i) => { const o = ownerOf(p, 's' + i); return `<div class="cqsp ${o ? 'took' : 'free'}"><div class="pic" style="background:${i === 2 ? '#e4e0f0' : '#efe2f7'}">${V.photos['s' + i] ? `<img src="${V.photos['s' + i]}" alt="">` : kqPawn(c)}</div><h3>${esc(SN(i))}</h3><div class="who" style="--c:${o ? colOf(S, o) : '#ccc'}">${o ? `<span class="f">${L.av(o)}</span>${nm(S, o)}` : 'Free'}</div></div>` }).join('')}</div>
-      <div class="foot">${p.P.filter(s => !p.who[s]).length ? `Still picking: ${p.P.filter(s => !p.who[s]).map(s => nm(S, s)).join(', ')}` : 'Everyone is ready!'}</div>`, 'pick') }
+      <div class="foot">${p.P.filter(s => !p.who[s]).length ? `Still picking: ${p.P.filter(s => !p.who[s]).map(s => nm(S, s)).join(', ')}. Miss Scarlet goes first.` : 'Everyone is ready!'}</div>`, 'pick') }
   /* an accusation */
   const A = (p.accs || [])[(p.accs || []).length - 1];
   if (A && A.n !== V.accK) { V.accK = A.n; V.accUntil = now + 7000; V.accShow = A; try { L.sfx('drum') } catch (_) { } setTimeout(() => { if (V && V.S) { try { L.sfx(V.accShow && V.accShow.ok ? 'win' : 'wrong') } catch (_) { } hud(V.S) } }, 2300); setTimeout(() => V && V.S && hud(V.S), 7100) }

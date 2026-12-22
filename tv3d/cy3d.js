@@ -239,7 +239,7 @@
       if (!cbo2) { const bm = toy('#ffffff', { roughness: .2, clearcoat: .9 }), bg = new T.SphereGeometry(.085, 12, 8); for (let k = 0; k < 64; k++) { const t = k / 64 * 2 * (3 + 2.2), u = t < 3 ? [t - 1.5, -1.1] : t < 5.2 ? [1.5, t - 3 - 1.1] : t < 8.2 ? [1.5 - (t - 5.2), 1.1] : [-1.5, 1.1 - (t - 8.2)]; const b = new T.Mesh(bg, bm); b.position.set(u[0], .16, u[1]); b.castShadow = true; st.add(b) } const ck = new T.Mesh(rbox(T, 3.4, .14, 2.6, .12), toy('#d99a5b', { roughness: .7, clearcoat: 0 })); ck.position.y = -.19; ck.receiveShadow = true; st.add(ck) } /* cyboard-p1: cookie under the pink icing, piped bead border */
       const lbl = new T.Mesh(new T.PlaneGeometry(2.8, .9), new T.MeshBasicMaterial({ map: textTex(T, 'START', '#e0559a'), transparent: true })); lbl.rotation.x = -Math.PI / 2; lbl.position.set(0, .16, .6); st.add(lbl);
       for (const [dx, c] of [[-1.7, '#E8333C'], [1.7, '#2EA94E']]) { const cn = cane(T, 1.6, c); cn.position.set(st.position.x + dx, .4, st.position.z - .9); sc.add(cn); (w.gc = w.gc || []).push(cn) /* rvw-p2 */ }
-      { const ag = new T.Group(); ag.position.set(st.position.x, .4, st.position.z - .9); sc.add(ag); (w.gc = w.gc || []).push(ag);
+      { const ag = new T.Group(); ag.position.set(st.position.x, .4, st.position.z - .9); sc.add(ag); ag.userData.arc = 1; (w.gc = w.gc || []).push(ag);
         const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32; const g2 = cv.getContext('2d'); for (let i = 0; i < 16; i++) { g2.fillStyle = i % 2 ? '#ffffff' : '#ff5fa2'; g2.fillRect(i * 16, 0, 16, 32) } const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.wrapS = T.RepeatWrapping; tx.repeat.set(3, 1);
         const arch = new T.Mesh(new T.TorusGeometry(1.7, .14, 14, 48, Math.PI), new T.MeshStandardMaterial({ map: tx, roughness: .3 })); arch.position.y = 1.55; arch.castShadow = true; ag.add(arch);
         const bd = new T.Mesh(rbox(T, 2.3, .8, .16, .14), toy('#ffffff')); bd.position.set(0, 3.35, 0); ag.add(bd);
@@ -695,7 +695,7 @@
       const p = w.people[o.s] || (w.people[o.s] = { x: X(o.xy[0]), z: Z(o.xy[1]), yaw: 0, pad: null });
       let nx = SPR[o.s] ? SPR[o.s][0] : X(o.xy[0]), nz = SPR[o.s] ? SPR[o.s][1] : Z(o.xy[1]); const dx = nx - p.x, dz = nz - p.z, mv = Math.hypot(dx, dz);
       if (mv > .004) p.yaw = Math.atan2(dx, dz); p.x = nx; p.z = nz; p.moving = o.moving;
-      let y = (o.home ? .45 : w.TOP) + (o.lift || 0) * BK * 1.3;
+      let y = (o.home ? .55 : w.TOP) + (o.lift || 0) * BK * 1.3;
       /* rvw-p4: hop from square to square instead of sliding */
       if (!w.SQD) { const Q = w.CDL.SQ; let t = 0; for (let i = 1; i < Q.length; i++) t += Math.hypot(X(Q[i][0]) - X(Q[i - 1][0]), Z(Q[i][1]) - Z(Q[i - 1][1])); w.SQD = t / (Q.length - 1) || 1.2 }
       const MI = !window.__mvOff && mvI && o.moving && (mvI.by === o.s || mvI.st === 'swap' && mvI.with === o.s) ? mvI : null; let SQ = 1; /* mv-p1 */
@@ -709,8 +709,8 @@
       if (f) { f.position.set(nx, y, nz); f.userData.fig = 1; p.f = f; if (M2) f.position.y += M2.hop; if (!f.userData.bs) f.userData.bs = f.scale.clone(); const bs = f.userData.bs; if (SQ !== 1 || f.userData.sq) { f.scale.set(bs.x / Math.sqrt(SQ), bs.y * SQ, bs.z / Math.sqrt(SQ)); f.userData.sq = SQ !== 1 } }
       p.wx = nx; p.wz = nz; p.wy = y;
       if (!p.pad) { p.pad = new T.Mesh(new T.CircleGeometry(.3, 28), new T.MeshStandardMaterial({ color: o.col, roughness: .4, emissive: o.col, emissiveIntensity: .25 })); p.pad.rotation.x = -Math.PI / 2; w.sc.add(p.pad) }
-      p.pad.position.set(nx, (o.home ? .45 : w.TOP) + .012, nz); p.pad.material.color.set(o.col); p.pad.visible = !(o.lift > .5);
-      if (o.s === focus && phase !== 'setup') { w.ring.position.set(nx, (o.home ? .45 : w.TOP) + .02, nz); w.ring.material.color.set(o.col); const k = 1 + Math.sin(now / 260) * .1; w.ring.scale.setScalar(k); w.ring.visible = true;
+      p.pad.position.set(nx, (o.home ? .55 : w.TOP) + .012, nz); p.pad.material.color.set(o.col); p.pad.visible = !(o.lift > .5);
+      if (o.s === focus && phase !== 'setup') { w.ring.position.set(nx, (o.home ? .55 : w.TOP) + .02, nz); w.ring.material.color.set(o.col); const k = 1 + Math.sin(now / 260) * .1; w.ring.scale.setScalar(k); w.ring.visible = true;
         if (window.__hudOff) { w.star.position.set(nx, y + 2.05 + Math.sin(now / 300) * .1, nz); w.star.rotation.y = now / 600 } else { const hh = p.f ? headTop(w, p.f) : y + 1.9; w.star.position.set(nx, hh + .55 + Math.sin(now / 300) * .08, nz); w.star.lookAt(w.cam.position); w.star.rotateY(Math.sin(now / 520) * .45) } /* cyhud-p1: above the hair, always facing the TV */ w.star.visible = !o.moving && !(w.card3 && w.card3.on) }
     }
     if (!list.some(o => o.s === focus) || phase === 'setup') { w.ring.visible = false; w.star.visible = false }
@@ -768,11 +768,11 @@
   function unblock(w, tgt) { /* rvw-p2: screen-space test against every player on the board, not just a ray to the one whose turn it is */
     const T = w.T, cam = w.cam, c = cam.position, L = w.lms || []; if (!w.lmS) w.lmS = L.map(g => { const b = new T.Box3().setFromObject(g), sp = new T.Sphere(); b.getBoundingSphere(sp); sp.top = b.max.y; return sp });
     cam.updateMatrixWorld(); const k = 1 / Math.tan(cam.fov * Math.PI / 360), asp = cam.aspect || 16 / 9, v = new T.Vector3();
-    const figs = Object.values(w.people).filter(p => p.f && p.f.visible !== false).map(p => { const y = p.f.position.y, a = v.set(p.x, y + .05, p.z).clone().project(cam), h = v.set(p.x, y + 1.55, p.z).clone().project(cam); return { a, h, d: c.distanceTo(v.set(p.x, y + .8, p.z)) } });
+    const figs = Object.values(w.people).filter(p => p.f && p.f.visible !== false).map(p => { const y = p.f.position.y, a = v.set(p.x, y + .05, p.z).clone().project(cam), h = v.set(p.x, y + 1.55, p.z).clone().project(cam); return { a, h, z: p.z, d: c.distanceTo(v.set(p.x, y + .8, p.z)) } });
     let hid = 0;
     L.forEach((g, i) => { const sp = w.lmS[i], dc = sp.center.distanceTo(c); let hide = dc < sp.radius + 1.5;
       if (!hide && figs.length) { const sc = v.copy(sp.center).project(cam), rr = sp.radius * k / Math.max(.5, dc) * .9;
-        for (const f of figs) { if (dc > f.d - .25) continue; const x0 = (f.a.x + f.h.x) / 2, dx = (sc.x - x0) * asp, y0 = Math.min(f.a.y, f.h.y), y1 = Math.max(f.a.y, f.h.y), dy = sc.y < y0 ? y0 - sc.y : sc.y > y1 ? sc.y - y1 : 0;
+        for (const f of figs) { if (dc > f.d - .25 || g.userData.arc && f.z > g.position.z && c.z > g.position.z) continue; /* the START arch stands behind them: it can stay */ const x0 = (f.a.x + f.h.x) / 2, dx = (sc.x - x0) * asp, y0 = Math.min(f.a.y, f.h.y), y1 = Math.max(f.a.y, f.h.y), dy = sc.y < y0 ? y0 - sc.y : sc.y > y1 ? sc.y - y1 : 0;
           if (Math.hypot(Math.max(0, Math.abs(dx) - .06), dy) < rr) { hide = true; break } } }
       if (!hide && !window.__lk3Off && !w.winOn && dc < (window.__lk3D || 18)) { const sc2 = v.copy(sp.center).project(cam), top = v.set(sp.center.x, sp.top != null ? sp.top : sp.center.y + sp.radius, sp.center.z).project(cam); /* cylook4-p1 */ if (sc2.z < 1 && top.y < -.12) hide = true } /* cylook3-p1: big pieces in the near foreground (bottom of the picture) step aside */
       g.visible = !hide; if (hide) hid++ });
@@ -882,3 +882,5 @@
     if (window.GNB) window.GNB(W.T, W.sc); W.R.render(W.sc, W.cam); return true;
   };
 })();
+
+/* rv10-cy9 */
