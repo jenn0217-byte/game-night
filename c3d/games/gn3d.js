@@ -196,7 +196,10 @@ function makeMats(L) {
 }
 /* face-p1: the head's shape keys (nose, eyes, mouth) have no normals in the game file, so a nose was drawn with the flat face's
    shading and vanished from the front. Re-shade the head from its current shape: smooth normals over welded positions. */
-function reshade(m) {
+/* bots1-p1: the same face with the same shape keys always gets the same shading, so it is worked out once */
+const RSH = new Map(); let RSHn = 0; function rshKey(P, inf) { const a = new Uint32Array(P.array.buffer, P.array.byteOffset, P.array.byteLength >> 2); let h = 2166136261, g = 5381; for (let i = 0; i < a.length; i++) { h = Math.imul(h ^ a[i], 16777619); g = (Math.imul(g, 33) + a[i]) | 0 } return a.length + '|' + h + '|' + g + '|' + Array.from(inf, x => +x.toFixed(5)).join() }
+function reshade(m) { const g = m.geometry, N = g.attributes.normal, P = g.attributes.position; if (!N || !(P.array instanceof Float32Array) || !(N.array instanceof Float32Array)) return reshade0(m); const k = rshKey(P, m.morphTargetInfluences || []), c = RSH.get(k); if (c && c.length === N.array.length) { N.array.set(c); N.needsUpdate = true; return } reshade0(m); if (RSH.size > 47) RSH.delete(RSH.keys().next().value); RSH.set(k, N.array.slice()) }
+function reshade0(m) {
   const g = m.geometry, P = g.attributes.position, n = P.count, ma = g.morphAttributes.position || [], inf = m.morphTargetInfluences || [], rel = g.morphTargetsRelative;
   if (!g.attributes.normal) return;
   const p = new Float32Array(P.array);
@@ -215,13 +218,13 @@ function reshade(m) {
     for (let t = 0; t < tn; t += 3) { const v = [idx ? idx[t] : t, idx ? idx[t + 1] : t + 1, idx ? idx[t + 2] : t + 2].map(q => key[q]);
       for (const [x, y] of [[v[0], v[1]], [v[1], v[2]], [v[2], v[0]]]) { const lo = Math.min(x, y), hi = Math.max(x, y), h = lo * 1048576 + hi; if (lo !== hi && !st.has(h)) { st.add(h); ea.push(lo, hi) } } }
     E = g.userData.edges = new Int32Array(ea) }
-  for (let i = 0; i < acc.length; i += 3) { const l = Math.hypot(acc[i], acc[i + 1], acc[i + 2]) || 1; acc[i] /= l; acc[i + 1] /= l; acc[i + 2] /= l }
+  for (let i = 0; i < acc.length; i += 3) { const l = Math.sqrt(acc[i] * acc[i] + acc[i + 1] * acc[i + 1] + acc[i + 2] * acc[i + 2]) || 1; acc[i] /= l; acc[i + 1] /= l; acc[i + 2] /= l }
   const IT = (typeof window !== 'undefined' && window.__NSM != null) ? window.__NSM : 20;
   for (let it = 0; it < IT; it++) { const nx = acc.slice();
     for (let e = 0; e < E.length; e += 2) { const a3 = 3 * E[e], b3 = 3 * E[e + 1]; nx[a3] += acc[b3]; nx[a3 + 1] += acc[b3 + 1]; nx[a3 + 2] += acc[b3 + 2]; nx[b3] += acc[a3]; nx[b3 + 1] += acc[a3 + 1]; nx[b3 + 2] += acc[a3 + 2] }
-    for (let i = 0; i < acc.length; i += 3) { const l = Math.hypot(nx[i], nx[i + 1], nx[i + 2]) || 1; acc[i] = nx[i] / l; acc[i + 1] = nx[i + 1] / l; acc[i + 2] = nx[i + 2] / l } }
+    for (let i = 0; i < acc.length; i += 3) { const l = Math.sqrt(nx[i] * nx[i] + nx[i + 1] * nx[i + 1] + nx[i + 2] * nx[i + 2]) || 1; acc[i] = nx[i] / l; acc[i + 1] = nx[i + 1] / l; acc[i + 2] = nx[i + 2] / l } }
   const N = g.attributes.normal.array;
-  for (let i = 0; i < n; i++) { const k3 = 3 * key[i], x = acc[k3], y = acc[k3 + 1], z = acc[k3 + 2], l = Math.hypot(x, y, z) || 1; N[3 * i] = x / l; N[3 * i + 1] = y / l; N[3 * i + 2] = z / l }
+  for (let i = 0; i < n; i++) { const k3 = 3 * key[i], x = acc[k3], y = acc[k3 + 1], z = acc[k3 + 2], l = Math.sqrt(x * x + y * y + z * z) || 1; N[3 * i] = x / l; N[3 * i + 1] = y / l; N[3 * i + 2] = z / l }
   g.attributes.normal.needsUpdate = true }
 /* outline: a back-face copy pushed out along the normal (after skinning + morphs), like the Blender ink hull */
 const OUT = new Map();
@@ -354,7 +357,7 @@ class Live {
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const r = Math.hypot(v.x * .45, v.y - .15, v.z * .45), w = Math.max(Math.pow(lvSm((r - .16) / .34), 1.2), lvSm((-v.z - .23) / .16)); A[3 * i] = w }
       g.setAttribute('aSw', new T.BufferAttribute(A, 3)); g.userData.swI = I }
     if (m.userData.swU === U && m.userData.swM === m.material) return; const src = m.material, own = src.name === 'MAT-hair', mt = own ? src : src.clone(), ob = src.onBeforeCompile, ck = src.customProgramCacheKey ? src.customProgramCacheKey() : '', I = { value: g.userData.swI };
-    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.__awN = 1; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSwI * uSw * aSw.x;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
+    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.__awN = 1; mt.__awN = 1; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSwI * uSw * aSw.x;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
     m.userData.swU = U; m.userData.swM = m.material }
   eyes(dt) {
     const U = this.p.eyeU; if (!U) return; this.bt -= dt; if (this.bt <= 0 && this.age > 1.2) { this.bk = 0; this.bt = Math.random() < .16 ? .26 : 2 + 3.6 * Math.random() }
@@ -391,7 +394,7 @@ function pjList(P) { const groups = new Map(), hair = new Set(P.hairM || []);
   walk(P.body, []); return [...groups.values()].filter(L => L.length > 1) }
 const pjArr = (at, n, C) => { if (!at.isInterleavedBufferAttribute && !at.normalized && at.itemSize === n && at.array instanceof C && at.array.length === at.count * n) return at.array; const c = at.count, r = new C(c * n); for (let i = 0; i < c; i++) { r[i * n] = at.getX(i); if (n > 1) r[i * n + 1] = at.getY(i); if (n > 2) r[i * n + 2] = at.getZ(i); if (n > 3) r[i * n + 3] = at.getW(i) } return r };
 function pjBase(L) { // the joined points, shared by everyone who wears the same pieces
-  const key = L.sk ? L.map(r => pjid(r.o.geometry) + (L.ink ? ':' + r.o.material.userData.gnInk : '')).join() + L.ink + L.sw : null; if (key && PJG.has(key)) return PJG.get(key);
+  const key = !L.sk ? 'r' + L.map(r => pjid(r.o.geometry) + 'v' + r.o.geometry.attributes.position.version + (L.ink ? ':' + r.o.material.userData.gnInk : '') + '/' + r.o.userData.pjM.elements.map(x => Math.round(x * 1e5)).join(' ') + '/' + (r.o.geometry.morphAttributes.position && r.o.morphTargetInfluences ? r.o.morphTargetInfluences.map(x => +x.toFixed(4)).join(' ') : '')).join() + L.ink + L.same + L.sw : L.sk ? L.map(r => pjid(r.o.geometry) + 'v' + r.o.geometry.attributes.position.version + (L.ink ? ':' + r.o.material.userData.gnInk : '')).join() + L.ink + L.sw : null; if (key && PJG.has(key)) return PJG.get(key);
   let nv = 0, ni = 0; for (const { o } of L) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count }
   const F = n => new Float32Array(nv * n), P = F(3), N = F(3), SI = L.sk ? new Uint16Array(nv * 4) : null, SW = L.sk ? F(4) : null, W = L.ink ? F(1) : null, uv = L.same && L.every(r => r.o.geometry.attributes.uv), U = uv ? F(2) : null, S = L.sw ? F(3) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), names = []; let v0 = 0, i0 = 0; const nm = new T.Matrix3();
   for (const { o } of L) { const g = o.geometry, a = g.attributes, c = a.position.count; let p = pjArr(a.position, 3, Float32Array), n = pjArr(a.normal, 3, Float32Array), k = 1, fl = false;
@@ -407,7 +410,7 @@ function pjBase(L) { // the joined points, shared by everyone who wears the same
   if (names.length) { const hn = L.some(r => r.o.geometry.morphAttributes.normal), mp = names.map(() => F(3)), mn = hn ? names.map(() => F(3)) : null; let b = 0;
     for (const { o } of L) { const g = o.geometry, ma = g.morphAttributes; if (ma.position) for (const [x, i] of Object.entries(o.morphTargetDictionary)) { const t = names.indexOf(x); mp[t].set(pjArr(ma.position[i], 3, Float32Array), b * 3); if (mn && ma.normal) mn[t].set(pjArr(ma.normal[i], 3, Float32Array), b * 3) } b += g.attributes.position.count }
     B.mp = mp.map(x => new T.BufferAttribute(x, 3)); B.mn = mn && mn.map(x => new T.BufferAttribute(x, 3)) }
-  if (key) { if (PJG.size > 60) PJG.clear(); PJG.set(key, B) } return B }
+  if (key) { if (PJG.size > 90) for (const k of [...PJG.keys()].slice(0, 45)) PJG.delete(k); PJG.set(key, B) } return B }
 /* ink is made before any skin, cloth or hair, so it is drawn first and never wins where it touches them (three.js draws in the order materials were made) */
 const PJP = []; function pjPool() { if (!PJP.length) for (let i = 0; i < 12; i++) PJP.push(new T.MeshLambertMaterial({ color: 0, side: T.BackSide })) }
 function pjInk(L, B) { const k = 'ink' + L[0].o.material.emissive.getHex() + (L.sk ? 's' : 'r') + B.names.length + !!B.mn; let m = PJM.get(k); if (m) return m; m = PJP.length > PJM.size ? PJP[PJM.size] : L[0].o.material.clone(); m.emissive.copy(L[0].o.material.emissive); m.userData = {}; m.__awN = 1; /* aw-p1 */
@@ -417,7 +420,7 @@ function pjStd(m0) { const m = m0.clone(), env = !!m0.envMap; m.userData = {}; m
     let f = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = pjVA.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pjVA.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = pjVE;');
     if (env) f = f.replace('#include <envmap_physical_pars_fragment>', T.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapIntensity/g, 'pjVA.z')); s.fragmentShader = 'varying vec3 pjVA; varying vec3 pjVE;\n' + f };
   m.customProgramCacheKey = () => 'pjoin' + (env ? 'e' : ''); if (rimF) rimF(m); return m }
-function pjBuild(P) { const J = []; for (const L of pjList(P)) { const B = pjBase(L), G = new T.BufferGeometry(), o0 = L[0].o; for (const n in B.at) G.setAttribute(n, B.at[n]); G.setIndex(B.index); if (B.mp) { G.morphTargetsRelative = true; G.morphAttributes.position = B.mp; if (B.mn) G.morphAttributes.normal = B.mn }
+function pjBuild(P) { const J = []; for (const L of pjList(P)) { const B = pjBase(L), G = new T.BufferGeometry(), o0 = L[0].o; for (const n in B.at) G.setAttribute(n, B.at[n]); G.setIndex(B.index); if (!L.sk) { if (!B.bs) { G.computeBoundingSphere(); B.bs = G.boundingSphere } G.boundingSphere = B.bs } if (B.mp) { G.morphTargetsRelative = true; G.morphAttributes.position = B.mp; if (B.mn) G.morphAttributes.normal = B.mn }
     let mt, my = null; if (L.ink) mt = pjInk(L, B); else if (L.same) mt = o0.material; else { mt = my = pjStd(o0.material); const C = new Float32Array(B.nv * 3), A2 = new Float32Array(B.nv * 3), E = new Float32Array(B.nv * 3); let v = 0;
       for (const { o } of L) { const m = o.material, c = m.color, e = m.emissive, i = m.emissiveIntensity, n = o.geometry.attributes.position.count; for (let j = v * 3, z = (v + n) * 3; j < z; j += 3) { C[j] = c.r; C[j + 1] = c.g; C[j + 2] = c.b; A2[j] = m.roughness; A2[j + 1] = m.metalness; A2[j + 2] = m.envMapIntensity; E[j] = e.r * i; E[j + 1] = e.g * i; E[j + 2] = e.b * i } v += n }
       G.setAttribute('color', new T.BufferAttribute(C, 3)); G.setAttribute('pjA', new T.BufferAttribute(A2, 3)); G.setAttribute('pjE', new T.BufferAttribute(E, 3)) }
@@ -427,7 +430,7 @@ function pjBuild(P) { const J = []; for (const L of pjList(P)) { const B = pjBas
     else L[0].bone.add(X);
     if (L.ink) gnosh(X); else gndep(X);
     J.push({ X, my, R: L.map(({ o, up, ch }) => { const g = o.geometry, r = { o, up, pa: o.parent, g, mt: o.material, lv: pjLV(o.material), tr: (ch || [o]).map(q => [q, q.parent, q.matrixAutoUpdate ? pjTR(q) : null, q.matrixAutoUpdate ? null : q.matrix.elements.slice()]), cs: o.castShadow, rs: o.receiveShadow, ro: o.renderOrder, ly: o.layers.mask, pv: g.attributes.position.version, inf: !L.sk && o.morphTargetInfluences ? o.morphTargetInfluences.slice() : null }; return r }) }); for (const { o } of L) { o.layers.mask = 0; if (!pjown(o, 'updateMatrixWorld')) o.updateMatrixWorld = pjNop } }
-  P.pj = J.length ? J : null; if (J.length && !(typeof window !== 'undefined' && window.__pjcull === 0)) pjCull(P) }
+  P.pj = J.length || P.pj ? (P.pj || []).concat(J) : null; if (J.length && !(typeof window !== 'undefined' && window.__pjcull === 0)) pjCull(P) }
 /* pjcull: a player outside the picture is skipped (they were always drawn, also behind the camera). One roomy ball round the whole figure, in each piece's own space */
 function pjCull(P) { P.body.updateMatrix(); const M = new T.Matrix4(), I = new T.Matrix4(), c = new T.Vector3();
   P.body.traverse(o => { if (!o.isMesh || !o.layers.mask || o.frustumCulled || o.isInstancedMesh) return; if (!o.isSkinnedMesh) { if (o.userData.pj) o.frustumCulled = true; return }
@@ -443,13 +446,16 @@ function pjFar(P, on) { P.farOn = on; for (const j of P.pj || []) if (j.X.userDa
 /* pjgh-p1: Boxing makes each boxer see-through for one half of the screen and solid for the other, every picture. The joined pieces step aside while see-through and come straight back */
 function pjGh(P, on) { P.ghS = on ? 1 : 0; for (const j of P.pj) { j.X.visible = !on && !(P.farOn && j.X.userData.pjI); for (const r of j.R) { if (on) { if (r.o.layers.mask === 0) r.o.layers.mask = r.ly; if (r.o.updateMatrixWorld === pjNop) { delete r.o.updateMatrixWorld; r.nop = 1 } }
     else { r.o.layers.mask = 0; if (r.nop) r.o.updateMatrixWorld = pjNop; if (r.lv) r.lv[12] = r.mt.version } } } }
-function pjDrop(P) { P.ghS = 0; if (P.farOn) pjFar(P, false); if (P.pj) for (const j of P.pj) { j.X.removeFromParent(); j.X.geometry.dispose(); if (j.my) j.my.dispose(); for (const r of j.R) { if (r.o.layers.mask === 0) r.o.layers.mask = r.ly; if (r.o.updateMatrixWorld === pjNop) delete r.o.updateMatrixWorld } } P.pj = null }
+function pjDrop(P) { P.ghS = 0; P.pjRe = 0; if (P.farOn) pjFar(P, false); if (P.pj) for (const j of P.pj) { j.X.removeFromParent(); j.X.geometry.dispose(); if (j.my) j.my.dispose(); for (const r of j.R) { if (r.o.layers.mask === 0) r.o.layers.mask = r.ly; if (r.o.updateMatrixWorld === pjNop) delete r.o.updateMatrixWorld } } P.pj = null }
+/* pjpart-p1: one changed piece takes only its own group apart; the rest of the character stays joined */
+function pjPart(P, bad) { const j = P.pj.find(j => j.R.includes(bad)); if (!j) return false; if (P.farOn) pjFar(P, false); j.X.removeFromParent(); j.X.geometry.dispose(); if (j.my) j.my.dispose(); for (const r of j.R) { if (r.o.layers.mask === 0) r.o.layers.mask = r.ly; if (r.o.updateMatrixWorld === pjNop) delete r.o.updateMatrixWorld }
+  P.pj.splice(P.pj.indexOf(j), 1); if (!P.pj.length) P.pj = null; P.pjRe = 1; P.pjW = 40; P.pjN = (P.pjN || 0) + .15; return true }
 function pjSame(P) { const lk = !(P.pjC = (P.pjC || 0) + 1 & 3); for (const j of P.pj) for (const r of j.R) { const o = r.o; if (!o.visible || o.parent !== r.pa || o.geometry !== r.g || o.material !== r.mt || o.layers.mask !== 0 || o.castShadow !== r.cs || o.receiveShadow !== r.rs || o.renderOrder !== r.ro || r.g.attributes.position.version !== r.pv || (lk && !pjLV(r.mt, r.lv))) return r;
     for (const [q, pa, t, me] of r.tr) if (q.parent !== pa || (t ? !pjTR(q, t) : me.some((v, i) => v !== q.matrix.elements[i]))) { q.userData.pjC = (q.userData.pjC || 0) + 1; return r }
     for (const q of r.up) if (!q.visible) return r; if (r.inf) { const f = o.morphTargetInfluences; for (let i = 0; i < f.length; i++) if (f[i] !== r.inf[i]) return r } } return null }
-let pjLast = -99; function pjCheck(P) { if (P.ghS) return; if (P.pj) { const bad = pjSame(P); if (bad) { bad.o.userData.pjC = (bad.o.userData.pjC || 0) + .34; pjDrop(P); P.pjW = 40; P.pjN = (P.pjN || 0) + (P.gh ? 7 : 1) } else if (PJ_OFF()) pjDrop(P); else if (!!P.farOn !== !!P.farWant) pjFar(P, !!P.farWant); return }
+let pjLast = -99; function pjCheck(P) { if (P.ghS) return; if (P.pj) { let bad = pjSame(P); if (bad && !P.gh && !(typeof window !== 'undefined' && window.__pjpart === 0)) { for (let i = 0; bad && i < 40; i++) { bad.o.userData.pjC = (bad.o.userData.pjC || 0) + .34; if (!pjPart(P, bad)) break; bad = P.pj ? pjSame(P) : null } if (!bad) return } if (bad) { bad.o.userData.pjC = (bad.o.userData.pjC || 0) + .34; pjDrop(P); P.pjW = 40; P.pjN = (P.pjN || 0) + (P.gh ? 7 : 1) } else if (PJ_OFF()) pjDrop(P); else if (!!P.farOn !== !!P.farWant) pjFar(P, !!P.farWant); if (!P.pjRe || !P.pj) return }
   if (P.pjX || !P.hairOn || P.gh || P.pjN > 20 || PJ_OFF()) return; const n = performance.now(); if (n - (P.pjT || 0) < 10) return; const el = Math.min(250, n - (P.pjT || n)); P.pjT = n; if (P.pjW == null) P.pjW = 1; if (P.pjW > 0) { P.pjW -= Math.max(1, el / 16); return } if (n - pjLast < 14) return; pjLast = n; /* by the clock, one character per picture */
-  P.pjW = 60; try { pjBuild(P) } catch (e) { P.pjX = 1; if (typeof window !== 'undefined') window.__pjErr = String(e && e.stack || e).slice(0, 300); console.warn('pjoin', e); pjDrop(P) } }
+  P.pjW = 60; P.pjRe = 0; try { if (P.farOn) pjFar(P, false); pjBuild(P) } catch (e) { P.pjX = 1; if (typeof window !== 'undefined') window.__pjErr = String(e && e.stack || e).slice(0, 300); console.warn('pjoin', e); pjDrop(P) } }
 /* skshare-p1 */ function shareSk(root) { if (typeof window !== 'undefined' && window.__skshOff) return; const M = new Map();
   root.traverse(o => { if (!o.isSkinnedMesh || !o.skeleton) return; const s = o.skeleton, k = s.bones.map(b => b.id).join(), L = M.get(k) || M.set(k, []).get(k);
     const f = L.find(t => t.boneInverses.every((m, i) => { const a = m.elements, b = s.boneInverses[i].elements; for (let j = 0; j < 16; j++) if (Math.abs(a[j] - b[j]) > 1e-6) return false; return true }));
@@ -718,7 +724,7 @@ class Person {
   dispose() { people.delete(this); pjDrop(this); this.pjX = 1; this.mixer.stopAllAction(); this.root.removeFromParent() }
 }
 
-export function make(c) { const p = new Person(look(c)); people.add(p); return p }
+export function make(c, o) { const p = new Person(o && o.look || look(c)); people.add(p); return p }
 export function tick(dt) { for (const p of people) p.update(dt) }
 export function lights(sc) { sc.add(new T.HemisphereLight(0xffffff, 0x8a7a6a, 1.6)); const d = new T.DirectionalLight(0xffffff, 2.2); d.position.set(1.5, 3, 4); sc.add(d) }
 

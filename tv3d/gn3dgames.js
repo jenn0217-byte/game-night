@@ -44,7 +44,7 @@
     const key = JSON.stringify(LK) + (kit ? JSON.stringify(kit) : '');
     if (r && r.key !== key) { r.p.setLook(LK); r.key = key }
     if (!r) {
-      const p = G.make(ch0, { lite: !!(opt && opt.lite) }), wrap = new G.T.Group(); wrap.add(p.root); W.scene.add(wrap);
+      const p = G.make(ch0, { lite: !!(opt && opt.lite), look: kit ? LK : null /* bots1-p1 dressed once */ }), wrap = new G.T.Group(); wrap.add(p.root); W.scene.add(wrap);
       if (kit) p.setLook(LK);
       r = m[s] = { p, wrap, W, yaw: null, key, act: null }; live.add(r);
     }
