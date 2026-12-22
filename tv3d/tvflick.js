@@ -11,7 +11,7 @@
   /* ---- what the phone game's code expects around it ---- */
   const mgFont = (px, w) => `${w || 800} ${px}px "SW Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif`;
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), k = v => Math.max(0, Math.min(255, Math.round(v + (f < 0 ? v * f : (255 - v) * f)))); return '#' + [k(n >> 16 & 255), k(n >> 8 & 255), k(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('') };
-  const WII = { bigText(c, t, x, y, s, c1, c2) { c.save(); c.font = mgFont(s, 900); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = s * .34; c.strokeStyle = '#fff'; c.strokeText(t, x, y); c.lineWidth = s * .14; c.strokeStyle = shade(c2, -.35); c.strokeText(t, x, y); const g = c.createLinearGradient(0, y - s / 2, 0, y + s / 2); g.addColorStop(0, c1); g.addColorStop(1, c2); c.fillStyle = g; c.fillText(t, x, y); c.restore() } };
+  const WII = { bigText(c, t, x, y, s, c1, c2) {/* popink-p1 */if(/^#(FFD60A|FFE14A|FFB21F)$/i.test(c1)&&/^#F0(8A12|5A12)$/i.test(c2)){c1='#FF9CC8';c2='#E0317D'}c.save(); c.font = mgFont(s, 900); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = s * .34; c.strokeStyle = '#fff'; c.strokeText(t, x, y); c.lineWidth = s * .14; c.strokeStyle = shade(c2, -.35); c.strokeText(t, x, y); const g = c.createLinearGradient(0, y - s / 2, 0, y + s / 2); g.addColorStop(0, c1); g.addColorStop(1, c2); c.fillStyle = g; c.fillText(t, x, y); c.restore() } };
   const arcRng = seed => { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } };
   const arcIco = () => '', toast = () => { }, gnImpact = () => { };
   /* soft sounds only (Jen: no harsh sounds): a low thump for the kick, bright chimes for goals */
@@ -129,7 +129,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
       const saved=!!(g.dv&&g.dv.save);let pts=0,txt='MISS';
       if(saved){txt='SAVED!';fkSnd('save')}else if(inG){const corner=Math.hypot(gx-(G.gL+9),gy-(G.gT+7))<10||Math.hypot(gx-(G.gR-9),gy-(G.gT+7))<10;const ty=S.tg&&(G.gB-S.tg.y*(G.gB-G.gT)),tg=S.tg&&Math.hypot(gx-S.tg.x,gy-ty)<9;
         pts=tg?50:corner?30:10;txt=tg?'BULLSEYE!':corner?'TOP BINS!':'GOAL!';
-        if(tg)S.burst={t:performance.now(),x:S.tg.x,y:ty,c:['#FFD60A','#E63946'],n:'50'};else if(corner){const cx=gx<50?G.gL+9:G.gR-9;S.burst={t:performance.now(),x:cx,y:G.gT+7,c:['#FF8A00','#FFFFFF'],n:'x3'}}
+        if(tg)S.burst={t:performance.now(),x:S.tg.x,y:ty,c:['#FFD60A','#E63946'],n:'50'};else if(corner){const cx=gx<50?G.gL+9:G.gR-9;S.burst={t:performance.now(),x:cx,y:G.gT+7,c:['#F2559A','#FFFFFF'],n:'x3'}}
         fkSnd(tg?'bull':corner?'bins':'goal');try{gnImpact(pts>=30?'win':'light')}catch(_){}}
       else if(gx>G.gL-1&&gx<G.gR+1&&gy>G.gT-1.5&&gy<G.gT+1){txt='CROSSBAR!';fkSnd('bar')}else fkSnd('miss');
       this.fin(S,pts,txt,gx)}},
@@ -143,7 +143,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
     /* bullseyes: top corners x3, gold target 50 */
     const eye=(x,y,R0,cA,cB,lab,sc)=>{const ga=c.globalAlpha;c.save();c.translate(x,y);c.scale(sc||1,sc||1);for(let k=3;k>=1;k--){c.fillStyle=k%2?cA:cB;c.globalAlpha=.85*ga;c.beginPath();c.arc(0,0,R0*k/3,0,7);c.fill()}c.globalAlpha=ga;c.strokeStyle='#fff';c.lineWidth=.5;c.beginPath();c.arc(0,0,R0,0,7);c.stroke();c.font=mgFont(R0*.55,900);c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8;c.strokeStyle='#1E2233';c.strokeText(lab,0,.2);c.fillStyle='#fff';c.fillText(lab,0,.2);c.restore()};
     const B=S.ball;
-    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');eye(G.gR-9,G.gT+7,7.5,'#FF8A00','#FFFFFF','x3');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT),kn=!window.__fkrOff&&FK.kx!=null&&Math.abs(FK.kx-x)<11&&Math.abs(FK.ky-y)<16;if(kn)c.globalAlpha=.4;eye(x,y,6.5,'#FFD60A','#E63946','50',pl);c.globalAlpha=1}/* fkrun-p1 */}
+    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#F2559A','#FFFFFF','x3');eye(G.gR-9,G.gT+7,7.5,'#F2559A','#FFFFFF','x3');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT),kn=!window.__fkrOff&&FK.kx!=null&&Math.abs(FK.kx-x)<11&&Math.abs(FK.ky-y)<16;if(kn)c.globalAlpha=.4;eye(x,y,6.5,'#FFD60A','#E63946','50',pl);c.globalAlpha=1}/* fkrun-p1 */}
     /* ball position */
     const ballAt=t=>{const e=1-Math.pow(1-t,2),x=this.bx(B,t),gy=B.y0+(B.ty-B.y0)*e,lift=Math.sin(Math.min(1,t)*Math.PI)*6*(.4+B.h);return [x,gy-lift*(1-e*.3),(window.FK3&&FK3.on&&FK3.UM)?(2.6-1.35*e)*(FK3.BS||1):7-3.4*e,B.y0+(G.gB-B.y0)*e]};
     const gl=this.glove(S),K=kPose(S,G,B,gl,now),KH=kHands(K.P),hand=[K.hx+KH[0],K.hy+KH[1]];FK.kx=K.hx;FK.ky=K.hy-14;
