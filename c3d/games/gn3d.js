@@ -408,7 +408,15 @@ function pjBuild(P) { const J = []; for (const L of pjList(P)) { const B = pjBas
     else L[0].bone.add(X);
     if (L.ink) gnosh(X); else gndep(X);
     J.push({ X, my, R: L.map(({ o, up, ch }) => { const g = o.geometry, r = { o, up, pa: o.parent, g, mt: o.material, lv: pjLV(o.material), tr: (ch || [o]).map(q => [q, q.parent, q.matrixAutoUpdate ? pjTR(q) : null, q.matrixAutoUpdate ? null : q.matrix.elements.slice()]), cs: o.castShadow, rs: o.receiveShadow, ro: o.renderOrder, ly: o.layers.mask, pv: g.attributes.position.version, inf: !L.sk && o.morphTargetInfluences ? o.morphTargetInfluences.slice() : null }; return r }) }); for (const { o } of L) { o.layers.mask = 0; if (!pjown(o, 'updateMatrixWorld')) o.updateMatrixWorld = pjNop } }
-  P.pj = J.length ? J : null }
+  P.pj = J.length ? J : null; if (J.length && !(typeof window !== 'undefined' && window.__pjcull === 0)) pjCull(P) }
+/* pjcull: a player outside the picture is skipped (they were always drawn, also behind the camera). One roomy ball round the whole figure, in each piece's own space */
+function pjCull(P) { P.body.updateMatrix(); const M = new T.Matrix4(), I = new T.Matrix4(), c = new T.Vector3();
+  P.body.traverse(o => { if (!o.isMesh || !o.layers.mask || o.frustumCulled || o.isInstancedMesh) return; if (!o.isSkinnedMesh) { if (o.userData.pj) o.frustumCulled = true; return }
+    M.identity(); for (let q = o; q && q !== P.root; q = q.parent) { if (q.isBone) return; q.updateMatrix(); M.premultiply(q.matrix) } I.copy(M).invert(); c.set(0, .8, 0).applyMatrix4(I); o.boundingSphere = new T.Sphere(c.clone(), 2 / (M.getMaxScaleOnAxis() || 1)); o.frustumCulled = true }) }
+/* pjhid: a hidden character needs no bone work in the scene's own pass (a direct updateMatrixWorld on it still does all of it) */
+let pjPass = 0; function pjHid(r) { let v = r.visible, t = r; while (t.parent) { t = t.parent; if (!t.visible) v = false }
+  if (t.isScene && !t.userData.pjS) { t.userData.pjS = 1; const U = t.updateMatrixWorld; t.updateMatrixWorld = function (f) { pjPass++; try { U.call(this, f) } finally { pjPass-- } } }
+  return !v && pjPass > 0 && !(typeof window !== 'undefined' && window.__pjhid === 0) }
 function pjNop() { } // a piece that is not drawn needs no place in the world
 function pjDrop(P) { if (P.pj) for (const j of P.pj) { j.X.removeFromParent(); j.X.geometry.dispose(); if (j.my) j.my.dispose(); for (const r of j.R) { if (r.o.layers.mask === 0) r.o.layers.mask = r.ly; if (r.o.updateMatrixWorld === pjNop) delete r.o.updateMatrixWorld } } P.pj = null }
 function pjSame(P) { const lk = !(P.pjC = (P.pjC || 0) + 1 & 3); for (const j of P.pj) for (const r of j.R) { const o = r.o; if (!o.visible || o.parent !== r.pa || o.geometry !== r.g || o.material !== r.mt || o.layers.mask !== 0 || o.castShadow !== r.cs || o.receiveShadow !== r.rs || o.renderOrder !== r.ro || r.g.attributes.position.version !== r.pv || (lk && !pjLV(r.mt, r.lv))) return r;
@@ -444,7 +452,7 @@ class Person {
     this.over = null; this.anim = null; this.steer = 0; this.props = {};
     if (WEAR) WEAR.captureRest(this); /* wear-p2 */
     this.setLook(L); this.play('idle');
-    const U = this.root.updateMatrixWorld; this.root.updateMatrixWorld = f => { pjCheck(this); U.call(this.root, f) }; /* pjoin-p1 */
+    const U = this.root.updateMatrixWorld; this.root.updateMatrixWorld = f => { if (pjHid(this.root)) return; pjCheck(this); U.call(this.root, f) }; /* pjoin-p1 */
   }
   act(n) { const c = clipName(n); if (!this.acts[c]) { const a = this.mixer.clipAction(A.clips[c]); const m = (meta.clips || {})[c] || {}; if (!m.loop) { a.setLoop(T.LoopOnce); a.clampWhenFinished = true } this.acts[c] = a } return this.acts[c] }
   setLook(L) { const r = this.setLook0(L); if (WEAR) { const wk = JSON.stringify((L && L.wear) || []); if (wk !== this.wearK) { this.wearK = wk; WEAR.wear(this, (L && L.wear) || []) } else if (WEAR.afterLook) WEAR.afterLook(this); else if (this.wearFeet && WEAR.hideShoes) WEAR.hideShoes(this) } return r } /* wear-p2 */

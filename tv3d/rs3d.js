@@ -1,3 +1,4 @@
+/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* rs3d-p1 (Dec 18): Retro Soccer on the TV in real 3D (a Mario Strikers / FIFA broadcast look instead of pixel sprites).
    The match engine (rsengine.js) is untouched: it still runs every player, the ball, the camera and the rules. Here we only draw
    what it says: a 3D stadium (striped grass, lines, nets, stands with a crowd, ad boards, floodlights), toy footballers in the team
@@ -499,6 +500,8 @@
     KTV = [[a, '#F2F2EE', a], b === k1[0] && !s1 ? k1 : [b, '#F2F2EE', b]];
     const K2 = K.slice(); K2[M.my.kit] = KTV[0]; K2[M.op.kit] = KTV[1]; return Object.assign({}, info, { KITS: K2 });
   }
+  /* figcull-p1: a toy player whose body and shadow are both outside the picture is not drawn */ const fcF = {}; function figCull(w) { if (window.__figcull === 0 || !w.figs) return; const { T, cam } = w, F = fcF.f || (fcF.f = new T.Frustum(), fcF.m = new T.Matrix4(), fcF.s = new T.Sphere(new T.Vector3(), 6), fcF.f); cam.updateMatrixWorld(); F.setFromProjectionMatrix(fcF.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    w.figs.forEach(f => { if (!f.g) return; if (!f.g.userData.fcU) { f.g.userData.fcU = 1; const g = f.g, U = g.updateMatrixWorld; g.updateMatrixWorld = function (x) { if (g.visible) U.call(g, x) } } if (!f.g.visible) return; fcF.s.center.copy(f.g.position); fcF.s.center.y += 1.5; if (!F.intersectsSphere(fcF.s)) f.g.visible = false }) }
   function botsPost(w, S) { const items = [], cel = S.cel && S.ph === 'after' && S.t - S.cel.t < 3;
     w.figs.forEach(f => { if (!f.g || !f.g.visible || !f.p) return; const p = f.p, k = KTf(p), gk = p.r === 'G';
       items.push({ key: f.i, g: f.g, kit: gk ? { shirt: '#2E2E2E', shorts: '#2E2E2E', socks: '#444444', boots: '#1b1b1f' } : sockKit(k, f.num), yaw: f.g.rotation.y, fell: p.sl > 0 || p.rsl || p.dn > 0, mood: cel ? (p.t === S.cel.team ? 'win' : 'sad') : null }) });
@@ -599,7 +602,7 @@
     w.sun.position.set(w.camL.x - 30, 60, w.camL.z + 25); w.sun.target.position.copy(w.camL);
     try { botsPost(w, S) } catch (e) { if (API.err.length < 8) API.err.push('bots ' + e.message) }
     if (w.closeOn || S.rp) try { hideNear(w, S.rp ? 3 : 6.5, w.closeOn || { x: S.ball.x, z: S.ball.y }, w.closeOn ? .12 : .4, w.closeOn ? .35 : .8, w.closeOn ? true : 'edge') /* rvw-p6: replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* rvw-p5: in a close-up anyone nearer the camera than the scorer steps out */ } catch (e) { } /* rvw-p4: nobody between the replay camera and the ball */ /* rvw-p3 */
-    w.R.render(w.sc, w.cam);
+    figCull(w); window.GNB && window.GNB(w.T, w.sc); w.R.render(w.sc, w.cam);
   }
   /* ---------- Lavi Games HUD (DOM, Fredoka/Lilita) ---------- */
   function hud(host, S, info, now) {

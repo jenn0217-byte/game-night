@@ -1,3 +1,4 @@
+/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* derby-tv-p1 derby-tv-p2 Home Run Derby on the TV, Wii Sports batting style (three.js). TV: a ballpark seen from just behind home plate;
    the pitcher winds up, the ball comes in, the batter swings, and on contact the camera chases the ball over the wall while the
    distance counts up. Phones: the bat. Swing it like a bat when the ball reaches the plate (or tap the big button).
@@ -225,7 +226,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     // the distance counter on the HUD follows the ball
     const dEl = W.el.querySelector('.hddist b'); if (dEl && W.fly) { const v = String(W.fly.ft || 0); if (dEl.textContent !== v) dEl.textContent = v }
-    W.R.render(W.scene, W.cam);
+    window.GNB && window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
   }
   function crack(v) { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime, b = a.createBuffer(1, Math.floor(a.sampleRate * .09), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 5); const s = a.createBufferSource(); s.buffer = b; const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 2400; fl.Q.value = .8; const g = a.createGain(); g.gain.value = .9 * v; s.connect(fl).connect(g).connect(a.destination); s.start(n);
     const o = a.createOscillator(), og = a.createGain(); o.frequency.setValueAtTime(900, n); o.frequency.exponentialRampToValueAtTime(300, n + .06); og.gain.setValueAtTime(.25 * v, n); og.gain.exponentialRampToValueAtTime(.001, n + .08); o.connect(og).connect(a.destination); o.start(n); o.stop(n + .1) } catch (_) { } }

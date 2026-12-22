@@ -1,3 +1,4 @@
+/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* box-tv-p1 Boxing on the TV, Wii Sports style (three.js). TV: split screen, each half seen from behind that player's own
    gloves looking at the other boxer (your own body is left out of your half, like the Wii). Every punch winds up, then lands;
    the TV shows the tell so the other person can guard or dodge. Phones: two big glove pads, dodge arrows, a MASH button when
@@ -142,6 +143,7 @@
         for (const s2 of ids) { const r2 = W.__g3 && W.__g3[s2]; if (r2) r2.p.ghost(false); if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false }
         figs.forEach(g => g && (g.visible = true)); W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.R.render(W.scene, cam); cam.fov = 58; cam.updateProjectionMatrix();
         for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
+    window.GNB && window.GNB(W.T, W.scene); 
     // two halves, each from behind that boxer, looking at the other one; your own body stays out of your half (gloves only)
     for (let i = 0; i < 2; i++) {
       const cam = W.cams[i], z = dz(i), x0 = i === 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;

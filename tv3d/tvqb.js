@@ -1,3 +1,4 @@
+/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* qb-tv-p1 QB Toss on the TV (Dec 2), 2-5 players: a passing challenge in the phone QB Toss's Retro Bowl look (same
    pixel players, palettes and route shapes as the phone game, v112). One big field on the TV; players take turns at
    quarterback. Touch the phone to hike, drag to move the target on the TV, let go to throw. Three receivers run routes
@@ -409,7 +410,7 @@
       const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); G.cam.lookAt(L3(G.camX, cx - 1), L3(0, 2.6), L3(-6, cz)) /* in front of the runner: faces, chasers behind */ }
     if (QM.arms && QM.arms.length) { G.scene.updateMatrixWorld(true); for (const [key, kind, kk] of QM.arms) { try { qmArms(T, GN3DG.rec(QM.W3, key), kind, kk) } catch (e) { } } }
     try { qbHold(G) } catch (e) { } /* qbhold-p1 */
-    G.R.render(G.scene, G.cam);
+    window.GNB && window.GNB(T, G.scene); G.R.render(G.scene, G.cam);
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg'); let mh = '';
     if (W.res && W.t - W.res.t < 3.2) { const R0 = W.res, good = R0.pts > 0; mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}</div>` }
