@@ -371,3 +371,6 @@ html.xph body .xpad.xorn .xbau:before{width:24px;height:17px;margin-left:-12px;t
 
 /* wk-p28f */
 @media (orientation:landscape) and (max-height:520px){html:not(.xph) body .xpad.xsnow .xball{width:76px;height:76px;flex:0 0 76px;background:url(games/snowart/ball.webp) center/contain no-repeat;box-shadow:none}html:not(.xph) body .xpad.xchim .xgift{width:76px;height:76px;flex:0 0 76px;background:url(games/chimart/present0.webp) center/contain no-repeat;box-shadow:none;border-radius:0}html:not(.xph) body .xpad.xchim .xgift:before,html:not(.xph) body .xpad.xchim .xgift:after{display:none}}
+/* spx-p18 */
+#gm .skpad.g2 b{white-space:nowrap;font-size:33px}
+#gm .pgph .hs{color:#5A4E66!important}
