@@ -371,3 +371,15 @@ html:root body .kotv .kocap span{color:#5A5F72!important;background:none!importa
 html:root body .tvkset .tvkprev .cap{font-family:Fredoka,sans-serif!important;font-weight:600!important}
 @media (min-height:701px) and (max-height:850px){html.tv3d body #gm .duph,html.tv3d body #gm .duph .dubox{gap:9px!important}html.tv3d body #gm .duph .dupill{padding:9px 14px!important}}
 /* ===== /uni16-p7 ===== */
+/* ===== uni16-p8 (swing pads (Derby, Skee-Ball, Darts, Golf) are the same pink as every other hold pad) ===== */
+html.ph:root body .skpad{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
+html.ph:root body .skpad:is(.dn,.ld){background:linear-gradient(#C2337A,#A82868)!important;color:#fff!important;box-shadow:0 3px 0 #8E1F57!important}
+html.ph:root body .skpad *{color:#fff!important}
+html:root body :is(.hxseg,.bxopt,.hdopt,.tnopt) button.on{background:#2A2D3A!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;border-color:#2A2D3A!important}
+html:root body svg.u10g{--acc:#F2559A!important}
+html.tv:root .over.pod.pod1 .podgame{order:1;margin:.2rem 0 0!important;font:600 1.6rem/1.2 Fredoka,sans-serif!important}
+html.tv:root:root:root:root .over.pod.pod1:not(.many) .podium{margin-top:4.4rem!important}
+html.tv:root .over.pod.pod1 :is(.podrest,.podsum,.hls,.nextup){order:2}
+html.ph:root :is(.reshero,.u3cw) .u3c{background:#FFE3EF!important}
+html:root body .fktv i.g30{background:#F2559A!important;color:#fff!important}html:root body .fktv i.g50{background:#A82868!important;color:#fff!important}
+/* ===== /uni16-p8 ===== */
