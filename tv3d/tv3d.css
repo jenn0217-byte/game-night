@@ -527,3 +527,23 @@ html:not(.land) #tvstage .arwind small{font-size:30px}
 html body #gm .nes{background:none}#gm .ii .sb button small{letter-spacing:-.2px!important}
 
 /* wk-p49 */@media(max-width:350px) and (orientation:portrait){html.tv3d:root body #gm .duph>h1{display:none!important}html.tv3d:root body #gm .duph .dutwo>div{gap:5px!important;padding-right:5px!important}html.tv3d:root body #gm .duph .dutwo .av{width:28px!important;height:28px!important}html.tv3d:root body #gm .duph .dutwo b{font-size:14.5px!important}html.tv3d:root body #gm .duph .dutwo em{min-width:20px}html.tv3d:root body #gm .snc .snstick{max-height:166px;flex:none;width:166px}html.tv3d:root body #gm .snc .snthrow{height:128px}html.tv3d:root body #gm .nes{margin-left:-11px!important;margin-right:-11px!important;width:calc(100% + 22px)!important;max-width:none!important;box-sizing:border-box!important}html.tv3d:root body #gm .nesbar{font-size:8.5px!important;letter-spacing:0!important;gap:7px!important;padding-left:8px!important;padding-right:8px!important}}
+/*bn22m*/
+/* words you could not read: white on white */
+html.tv body .gfban :is(b,span,small){-webkit-text-fill-color:#2A2D3A!important}
+html.tv body .hufph div{text-shadow:0 .1rem .3rem rgba(40,15,30,.7)}
+html.tv body .optv .oppop:not(.bz){background:#1FA45B;padding:.1rem 3rem .6rem;border-radius:2.4rem;color:#fff!important;text-shadow:0 .3rem 0 #0F6E3A!important;box-shadow:0 .5rem 0 #0F6E3A,0 1.4rem 3rem rgba(42,45,58,.3)}
+html.tv body .bgrow>i:not(.on){color:#A9859A!important}
+html.tv:root body .cqsp.free>.who{color:#C2337A!important}
+/* Retro Bowl and Retro Soccer phone pad: white letters on the A B X Y buttons, like the one-phone version */
+html body .ii .sb button i{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.45)!important}
+/* Word Duel: dark letters on the yellow tiles */
+html body .wqph :is(.wqr i.p,.wqkb button.p){color:#2A2035!important}
+/* Cat Chaos phone: the word Chaos beside the score; Snowball Fight: the chosen name on a light player colour */
+html body .cathead .tm{color:#4A3B55!important;-webkit-text-fill-color:currentColor!important}
+html body .cathead .tm :is(b,i){color:#C2337A!important}
+html body .sntg button.on{text-shadow:0 1px 2px rgba(30,20,50,.75),0 0 3px rgba(30,20,50,.45)!important}
+/* Snowball Fight clock: white on a white card in the one-phone game */
+html.tv body .snban .tm.tm{color:#C2337A!important;-webkit-text-fill-color:#C2337A!important}
+/* Bingo on one phone: the resting BINGO! button was white on pale grey */
+html body .bgshout:not(.ready):not(.sent){color:#7D7494!important}
+/*bn22m-end*/
