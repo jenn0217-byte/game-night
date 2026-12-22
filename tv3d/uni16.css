@@ -548,3 +548,10 @@ html:root body .qbres{transform:translate(-50%,-50%)}
 @keyframes qbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 html:root body :is(.qbset-ban,.sxset-ban,.dmban b){transform:none}
 /* ===== /uni16-p20 ===== */
+/* rv10-t16: small phones: the player's shoes stay above the words; Snowball Fight's hit flash covers the whole phone softly; Archery's wind word is bigger */
+html.ph .snc.hit{animation:none}
+html.ph .snc.hit::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,40,80,.12) 35%,rgba(255,40,80,.6) 100%);animation:rv10hit .5s ease-out}
+@keyframes rv10hit{0%{opacity:1}100%{opacity:0}}
+html:not(.ph) .arwind small{font-size:24px;opacity:.9}
+html.ph body :is(.lfwait>b,.lfq,.lfopt b){font-family:var(--uni-font)!important;font-weight:700!important}
+/* /rv10-t16 */
