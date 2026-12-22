@@ -150,8 +150,8 @@ window.SnowmanStack = function (E) {
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 30, col = COL[s], sd = G.sides[s];
         {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
-        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 - 6, Math.min(38, pw * .15), '#2A2D3A', 'center', '#fff'); /* fix5-sm2 */
-        const tx = x + pw - Math.min(70, pw * .26); text(c, 'points', x + 36 + 28 + (pw - 100) * .3, y + ph - 9, Math.min(14, pw * .06), '#7A6F80', 'center', '#fff'); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#C2337A', 'center', '#fff'); /* fix5-sm */
+        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 + 1, Math.min(44, pw * .18), '#2A2D3A', 'center', '#fff'); /* rv10-p34 */
+        const tx = x + pw - Math.min(70, pw * .26); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#C2337A', 'center', '#fff'); /* fix5-sm */
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 /* rv10-crn */; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
       });
     },
