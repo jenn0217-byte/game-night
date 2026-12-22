@@ -191,9 +191,9 @@ window.SledRace = function (E) {
   /* Jen's painted art (round 8). Loads from games/sledart/; the drawn versions above stay as the fallback until each picture arrives. */
   const ARTB = E.artBase || 'games/sledart/', PIC = {};
   const SWAP = { houseR: 'cabin0', houseT: 'cabin1', houseC: 'cabin2', houseP: 'cabin3', shopToy: 'shop0', shopCocoa: 'shop1', shopSweet: 'shop2', bigTree: 'tree0', lolly1: 'candy0', lolly2: 'candy0', lolly3: 'candy0', gum: 'candy1', gcane: 'candy2' };
-  for (const f of ['cabin0', 'cabin1', 'cabin2', 'cabin3', 'shop0', 'shop1', 'shop2', 'tree0', 'candy0', 'candy1', 'candy2', 'rider0', 'rider0j', 'rider1', 'rider1j', 'rider2', 'rider2j']) {
+  let artOn = 0; const loadArt = () => { /* lazyks-p1 */ if (artOn) return; artOn = 1; for (const f of ['cabin0', 'cabin1', 'cabin2', 'cabin3', 'shop0', 'shop1', 'shop2', 'tree0', 'candy0', 'candy1', 'candy2', 'rider0', 'rider0j', 'rider1', 'rider1j', 'rider2', 'rider2j']) {
     const im = new Image(); im.onload = () => { const done = b => { PIC[f] = b; for (const k in SWAP) if (SWAP[k] === f) SPR[k] = b }; if (window.createImageBitmap) createImageBitmap(im).then(done).catch(() => done(im)); else done(im) }; im.src = ARTB + f + '.webp';
-  }
+  } }; if (window.__sledlz === 0) loadArt();
   const TINT = new Map();
   function paintedRider(col, pose) {
     const k = col + pose; if (TINT.has(k)) return TINT.get(k); const b = PIC['rider' + pose], j = PIC['rider' + pose + 'j']; if (!b || !j) return null;
@@ -291,7 +291,7 @@ window.SledRace = function (E) {
 
   /* ---------- game ---------- */
   const lookOf = n => /krystal/i.test(n || '') ? { hair: '#E9C47E', pony: 1 } : { hair: '#6B4226' };
-  function init(S) {
+  function init(S) { if (!window.__xwarm) loadArt();
     const P = (S && S.pub && S.pub.P) || ['p1', 'p2'], names = (S && S.names) || { p1: 'P1', p2: 'P2' }, fill = f => Object.fromEntries(P.map(x => [x, f(x)]));
     const segs = build({ names }), N = segs.length, LEN = N * SEG;
     const tc = segs.reduce((a, s) => a + s.curve, 0) || 1, hk = 2 * Math.PI / tc; let hd = 0, mx = 0, my = 0; const map = []; for (const s of segs) { hd += s.curve * hk; mx += Math.sin(hd); my -= Math.cos(hd); map.push([mx, my]) } const ex = map[N - 1][0], ey = map[N - 1][1]; map.forEach((p, i) => { p[0] -= ex * i / (N - 1); p[1] -= ey * i / (N - 1) });
