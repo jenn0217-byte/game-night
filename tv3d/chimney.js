@@ -121,22 +121,22 @@ window.ChimneyDrop = function (E) {
         for (const f of ln.fx) { f.t += dt; const u = f.t / .7; if (f.k === 'spark') { for (let k = 0; k < 10; k++) { const a = k * .63 - 1.6, r = 20 + u * 80; c.globalAlpha = Math.max(0, 1 - u); c.fillStyle = f.gold ? '#FFD24A' : k % 2 ? '#fff' : col; c.beginPath(); c.arc(f.x + Math.cos(a) * r * .8, f.y - 10 + Math.sin(a) * r - u * 30, 5 * (1 - u) + 1.5, 0, 7); c.fill() } } else { for (let k = 0; k < 7; k++) { c.globalAlpha = Math.max(0, .8 - u); c.fillStyle = '#fff'; c.beginPath(); c.arc(f.x + (k - 3) * 12 * (1 + u), f.y - u * 26 - (k % 2) * 8, 7 + u * 10, 0, 7); c.fill() } } } c.globalAlpha = 1; ln.fx = ln.fx.filter(f => f.t < .7);
       }
       /* pop-ups at the house */
-      for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = p.y - p.t * 30; c.globalAlpha = a; text(c, p.s, p.x, yy, p.size * k2, p.col, 'center', '#5A3500'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .62, 22, '#fff', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
+      for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = p.y - p.t * 30; c.globalAlpha = a; text(c, p.s, p.x, yy, p.size * k2, '#fff', 'center', '#A82868'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .62, 22, '#fff', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
       /* score pills across the top (the timer sits top-right) */
       const N = G.P.length, avail = W - 200, gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 34, col = COL[s];
-        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#2d2a5c');gg.addColorStop(1,'#1b1938');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle='#FFD447';c.lineWidth=4;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 */
-        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .36, y + ph / 2 + 2, Math.min(44, pw * .17), '#FFD447', 'center', '#0B1433');
+        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
+        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .36, y + ph / 2 + 2, Math.min(44, pw * .17), '#2A2D3A', 'center', '#fff');
         const gx = x + pw - Math.min(84, pw * .3), gy = y + ph / 2; c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(gx - 13, gy - 12, 26, 26, 4); c.fill(); c.stroke(); c.fillStyle = '#F7C948'; c.fillRect(gx - 3, gy - 12, 6, 26); c.fillRect(gx - 13, gy - 2, 26, 6);
-        text(c, String(G.lanes[s].del), gx + 20, gy - 6, 26, '#FFD86E', 'left', '#0B1433'); text(c, G.lanes[s].del === 1 ? 'gift' : 'gifts', gx + 20, gy + 16, 14, '#fff', 'left', '#0B1433'); /* fix5-cd */
+        text(c, String(G.lanes[s].del), gx + 20, gy - 6, 26, '#2A2D3A', 'left', '#fff'); text(c, G.lanes[s].del === 1 ? 'gift' : 'gifts', gx + 20, gy + 16, 14, '#7A6F80', 'left', '#fff'); /* fix5-cd */
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y - 2; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
         if (G.lanes[s].streak >= 3) text(c, 'ON A ROLL ×' + G.lanes[s].streak, x + pw / 2, y + ph + 16, 20, '#7FE3FF', 'center', '#0B1433');
       });
       /* WHOLE STREET moment */
       if (G.band) { const b = G.band; b.t += dt; const a = b.t < .15 ? b.t / .15 : Math.max(0, 1 - (b.t - 1.6) / .4), s = b.s, col = COL[s], cy = H * .42; c.globalAlpha = a;
         const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.18, col); g.addColorStop(.82, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = 'rgba(5,10,35,.35)'; c.fillRect(0, 0, W, H); c.globalAlpha = a * .93; c.fillStyle = g; c.fillRect(0, cy - 95, W, 190); c.globalAlpha = a;
-        headAt(c, s, W / 2 - 390, cy, 62); text(c, 'WHOLE STREET!', W / 2 + 60, cy - 26, 92, '#fff', 'center', 'rgba(0,0,0,.35)'); text(c, (nameOf(S, s) ? nameOf(S, s) + ' ' : '') + '+30 · a gift down every chimney', W / 2 + 60, cy + 52, 40, '#FFE27A', 'center', 'rgba(0,0,0,.35)'); c.globalAlpha = 1; if (b.t > 2) G.band = null }
+        headAt(c, s, W / 2 - 390, cy, 62); text(c, 'WHOLE STREET!', W / 2 + 60, cy - 26, 92, '#fff', 'center', 'rgba(0,0,0,.35)'); text(c, (nameOf(S, s) ? nameOf(S, s) + ' ' : '') + '+30 · a gift down every chimney', W / 2 + 60, cy + 52, 40, '#fff', 'center', 'rgba(0,0,0,.35)'); c.globalAlpha = 1; if (b.t > 2) G.band = null }
     },
   };
 };

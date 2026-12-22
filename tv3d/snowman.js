@@ -110,7 +110,7 @@ window.SnowmanStack = function (E) {
       if (dt > 0) { G.fps += (1 / dt - G.fps) * .04; if (!G.lo && t - (G.t0 || (G.t0 = t)) > 3 && G.fps < 42) G.lo = true } const lo = G.lo;
       c.drawImage(backdrop(N <= 2 ? 1 : 0), 0, 0);
       const top0 = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top0), lead = tops.length === 1 && top0 > 0 ? tops[0] : null;
-      if (lead && G.lead && lead !== G.lead) { const j = G.P.indexOf(lead); pop(G, lead, Ly.cxs[j], 300, 'TAKES THE LEAD!', nameOf(S, lead), '#FFD24A', 36); sfx('ding') } if (lead) G.lead = lead;
+      if (lead && G.lead && lead !== G.lead) { const j = G.P.indexOf(lead); pop(G, lead, Ly.cxs[j], 300, 'TAKES THE LEAD!', nameOf(S, lead), '#fff', 36); sfx('ding') } if (lead) G.lead = lead;
       /* candy-cane height gauge on the left, marks at the middle of each ball */
       const every = z > .62 ? 2 : z > .36 ? 5 : 10, maxMark = Math.max(8, Math.ceil((GND - 230) / (Ly.STEP * z)));
       const gTop = Math.max(190, yOf(Ly, z, Math.min(maxMark, Math.floor((GND - 210) / (Ly.STEP * z))) ) - 10), gx = 20;
@@ -146,9 +146,9 @@ window.SnowmanStack = function (E) {
       const avail = W - 200, gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 30, col = COL[s], sd = G.sides[s];
-        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#2d2a5c');gg.addColorStop(1,'#1b1938');c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle='#FFD447';c.lineWidth=4;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 */
-        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 - 6, Math.min(38, pw * .15), '#FFD447', 'center', '#0B1433'); /* fix5-sm2 */
-        const tx = x + pw - Math.min(70, pw * .26); text(c, 'points', x + 36 + 28 + (pw - 100) * .3, y + ph - 9, Math.min(14, pw * .06), '#fff', 'center', '#0B1433'); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#7FE3FF', 'center', '#0B1433'); /* fix5-sm */
+        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
+        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 - 6, Math.min(38, pw * .15), '#2A2D3A', 'center', '#fff'); /* fix5-sm2 */
+        const tx = x + pw - Math.min(70, pw * .26); text(c, 'points', x + 36 + 28 + (pw - 100) * .3, y + ph - 9, Math.min(14, pw * .06), '#7A6F80', 'center', '#fff'); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#C2337A', 'center', '#fff'); /* fix5-sm */
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y - 2; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
       });
     },
