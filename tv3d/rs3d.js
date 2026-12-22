@@ -658,7 +658,7 @@
     try { botsPost(w, S) } catch (e) { if (API.err.length < 8) API.err.push('bots ' + e.message) }
     try { kickPost(w, S, now) } catch (e) { if (API.err.length < 8) API.err.push('kick ' + e.message) }
     if (w.closeOn || S.rp) try { hideNear(w, S.rp ? 3 : 6.5, w.closeOn || { x: S.ball.x, z: S.ball.y }, w.closeOn ? .12 : .4, w.closeOn ? .35 : .8, w.closeOn ? true : 'edge') /* rvw-p6: replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* rvw-p5: in a close-up anyone nearer the camera than the scorer steps out */ } catch (e) { } /* rvw-p4: nobody between the replay camera and the ball */ /* rvw-p3 */
-    figCull(w); window.GNB && window.GNB(w.T, w.sc); w.R.render(w.sc, w.cam);
+    figCull(w); window.GNB && window.GNB(w.T, w.sc); /* nf22-wide: a long phone held sideways gets a wider picture, no dark strips */ if (document.documentElement.classList.contains('tv3d')) { const a9 = w.cv.clientHeight ? Math.max(16 / 9, w.cv.clientWidth / w.cv.clientHeight) : 0; if (a9 && Math.abs(a9 - w.cam.aspect) > .01) { w.R.setSize(Math.round(1080 * a9), 1080, false); w.cam.aspect = a9; w.cam.updateProjectionMatrix() } } w.R.render(w.sc, w.cam);
   }
   /* ---------- Lavi Games HUD (DOM, Fredoka/Lilita) ---------- */
   function hud(host, S, info, now) {

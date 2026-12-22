@@ -602,6 +602,7 @@ html.tv3d:not(.big) #tvstage .dutv .mclab{visibility:hidden}
 html.foc body[data-ph=guess] #gm .ddph .dgsee{display:none!important}
 html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait b{font-size:34px}html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait span{font-size:18px}
 @media (orientation:portrait){html.tv3d:not(.big) #tvstage .qbcam{transform:scale(.62);transform-origin:0 0}}
+html.tv3d.land #tvstage .rs3sb{margin-left:120px}html.tv3d:not(.land):not(.big) body:not([data-ph=setup]):not([data-ph=over]) #tvstage .rs3sb{display:none!important}
 /* nf22-ph end */
 /* sp36 phone sports: while the ball is on its way or the result shows, only two short lines stand under the picture */
 html:not(.land) body[data-idle="1"]:not([data-ph=setup]) #gm :is(.fig,.arres,.skres,.dtres){display:none!important}body[data-idle="1"] #gm .qbpad.wait{display:none!important}
