@@ -45,7 +45,7 @@
   function phS() { const s = base(); s.me = ME; if (st) s.priv = G.priv ? G.priv(st, ME) : null; return s }
   /* cph-p1 (Dec 21, Nintendo review "celebrate scoring moments"): your own 3D character leaps up beside the picture when YOU score big
      (drawn by the phone app, CPH.celebrate), and the final play stays in view for a beat before the end card. Off: __cphOff on the app. */
-  const HOLD = 1700, CW = { tvbowl: 1, tvderby: 1, tvflick: 1, tvqb: 1, retrosoccer: 1 }, CMIN = { tvskee: 50, tvarch: 9, tvcandy: 12, tvmanc: 4, tvhang: 30 }, C0 = {};
+  const HOLD = 1700, CW = { tvbowl: 1, tvderby: 1, tvflick: 1, tvqb: 1, retrosoccer: 1 }, CMIN = { tvskee: 50, tvarch: 9, tvcandy: 12, tvmanc: 4, tvhang: 30 }, C0 = { tanks: 1 } /* wk-p78 */;
   let cp = null, cBest = 0, cGain = -1e9, cWord = -1e9, cLast = -1e9; const cApp = () => PAR && PAR.CPH && PAR.CPH.celebrate && !(document.documentElement.classList.contains('xph') && KEY !== 'ornament') /* wk-p28 nobody jumps in front of the snowmen */ ? PAR.CPH : null;
   const holding = () => !!over && !Q.get('duel') && !!cApp() && Date.now() - over.at < HOLD;
   function cPop(w) { const a = cApp(), n = Date.now(); if (!a || n - cLast < 7000 && w !== 'win') return; const e = document.getElementById('tvwrap'), g = tvEl.getBoundingClientRect(), pad = parseFloat(document.documentElement.style.getPropertyValue('--tvpad')) || 0;
