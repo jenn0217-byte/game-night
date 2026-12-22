@@ -294,7 +294,12 @@ class Live {
       if (st && H) { this.hp = this.hp || H.position.clone(); H.position.x += dx; const g = -dx / .33 * 180 / Math.PI; for (const s of ['L', 'R']) { this.rot('thigh' + s, 0, 0, g); this.rot('foot' + s, 0, 0, -g) } } }
     this.gt -= dt; if (this.gt < 0) { this.gt = 1.4 + 3.2 * Math.random(); const f = Math.random() < .45 ? 0 : 1; this.tx = f * (Math.random() * 2 - 1); this.ty = f * (Math.random() * 1.4 - .6) }
     const ge = 1 - Math.exp(-dt * 7); this.gx += (this.tx - this.gx) * ge; this.gy += (this.ty - this.gy) * ge;
-    if (w > .01 && !p.lookOff) this.rot('head', 4 * this.gy * w, 9 * this.gx * w, 0);
+    { /* gngz-p1 look at what matters */ const g = p.gazeAt && !(typeof window !== 'undefined' && window.__gngzOff) ? p.gazeAt : null, M = p.root.matrixWorld.elements, sc = Math.hypot(M[0], M[1], M[2]) || 1; let ty = 0, tx = 0, tw = 0;
+      if (g) { const dx = g.x - M[12], dz = g.z - M[14], dy = (g.y || 0) - (M[13] + .82 * sc), r = Math.hypot(dx, dz); let y = Math.atan2(dx, dz) - Math.atan2(M[8], M[10]); y -= Math.round(y / (Math.PI * 2)) * Math.PI * 2; y *= 180 / Math.PI;
+        if (r > .15 * sc && Math.abs(y) < 125) { tw = 1; ty = lvCl(y, 68); tx = lvCl(-Math.atan2(dy, r) * 180 / Math.PI, 28) } }
+      const z = this.gz || (this.gz = { y: 0, x: 0, w: 0 }), e = 1 - Math.exp(-dt * 7), e2 = 1 - Math.exp(-dt * 4); z.w += (tw - z.w) * e2; if (tw) { z.y += (ty - z.y) * e; z.x += (tx - z.x) * e }
+      if (z.w > .01) { const k = z.w * on; this.rot('chest', 0, z.y * .2 * k, 0); this.rot('neck', z.x * .25 * k, z.y * .25 * k, 0); this.rot('head', z.x * .6 * k, z.y * .5 * k, 0) } }
+    if (w > .01 && !p.lookOff) this.rot('head', 4 * this.gy * w * (1 - .7 * (this.gz ? this.gz.w : 0)), 9 * this.gx * w * (1 - .7 * (this.gz ? this.gz.w : 0)), 0);
     // walking: hips and shoulders turn against each other, the head stays level
     this.wkw = (this.wkw || 0) + ((an === 'walk' ? 1 : 0) - (this.wkw || 0)) * Math.min(1, dt * 8);
     if (this.wkw > .02 && p.acts.walk) { const a = p.acts.walk, ph = a.time / a.getClip().duration * Math.PI * 2, k = this.wkw * on, f = Math.max(.7, Math.min(1.5, (this.sp || .8) / LV_STRIDE)); const c = Math.cos(ph + -.2);
@@ -354,7 +359,7 @@ class Live {
   eyes(dt) {
     const U = this.p.eyeU; if (!U) return; this.bt -= dt; if (this.bt <= 0 && this.age > 1.2) { this.bk = 0; this.bt = Math.random() < .16 ? .26 : 2 + 3.6 * Math.random() }
     let l = 0; if (this.bk >= 0) { this.bk += dt; l = this.bk < .07 ? this.bk / .07 : this.bk < .1 ? 1 : 1 - (this.bk - .1) / .11; if (this.bk > .21) { this.bk = -1; l = 0 } }
-    U.uLid.value = Math.max(0, l); const on = Math.min(1, this.age); U.uGz.value.set(-this.gx * .022 * on, -this.gy * .018 * on) }
+    U.uLid.value = Math.max(0, l); const on = Math.min(1, this.age); const z = this.gz || { w: 0, y: 0, x: 0 }, q = 1 - .8 * z.w; U.uGz.value.set((-this.gx * .022 * q - lvCl(z.y / 60, 1) * .02 * z.w) * on, (-this.gy * .018 * q + lvCl(z.x / 30, 1) * .014 * z.w) * on) }
 }
 /* gnlive-end */
 /* pjoin-p1 one character = a few draws instead of ~39. The pieces stay in the figure, undrawn (layers 0), and are compared with the joined copy every time

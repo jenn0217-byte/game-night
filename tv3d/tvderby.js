@@ -226,6 +226,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       const look = new T.Vector3(x, Math.max(1, y * .75), z), back = new T.Vector3(x * .55, Math.max(4.5, y * .55 + 5), z * .55 + 16);
       W.camT = [back, look];
     } else { W.trail.forEach(m => m.visible = false); if (W.bz) { W.bz = 0; W.ball.scale.setScalar(1); W.bsh.scale.setScalar(1) } }
+    W.gaze = W.ball.visible ? W.ball.position : null; /* gngzg-p1 the batter watches the pitch in and the ball out */
     // the bat: ready over the shoulder, or the swing (about a quarter of a second, then follow-through)
     const sw = W.swingT ? (now - W.swingT) / 1000 : -1, B = W.bat; B.visible = !W.bx3; /* gn3dg-p2 the 3D batter holds their own bat */
     if (sw >= 0 && sw < 1.2) { const k = clamp(sw / .2, 0, 1), e = 1 - Math.pow(1 - k, 3); B.rotation.set(.15 + .25 * e, 2.3 - 4.6 * e - (sw > .2 ? Math.min(.5, (sw - .2) * 2) : 0), 1.0 + .5 * Math.sin(e * Math.PI) - .3 * e) }
