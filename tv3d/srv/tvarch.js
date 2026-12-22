@@ -25,7 +25,7 @@ function turn(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(2200, () => aim(st, ctx));
 }
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 5000; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: -windDrift(st.wind, ROUNDS[st.round].d) * .9, y: 0 }; shoot(st, ctx, { draw: k < 1 ? .98 : .9 + (ctx.rng || Math.random)() * .1 }, true) } /* pp-p1 lv */ });
 }
 function shoot(st, ctx, t, auto) {

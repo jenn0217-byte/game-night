@@ -98,7 +98,7 @@ html.once #gm :is(.mcb .st,.mcarr){display:none!important}
 #gm .lfwait b,#gm .lfwait span{color:#2A2D3A!important}
 /* spx-p1 sports check on the phone (Dec 21) */
 .sbxa{grid-template:100%/100%}
-#tvstage .sbxw.fit{transform:scale(.86)}
+#tvstage .sbxw.fit{transform:scale(var(--sbk,.86))}
 #tvstage .bwtot em,#tvstage .bwtot em.u4h{color:#fff!important;-webkit-text-fill-color:#fff!important}
 #tvstage :is(.dttally,.sbtally,.artally){background:rgba(255,255,255,.96)!important;border:0!important;color:#2A2D3A!important}
 #tvstage :is(.dttally,.sbtally,.artally)>span{background:#FFE3EF!important;color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important}
@@ -241,7 +241,7 @@ html.once #gm .duph .u9p .ub .big{opacity:0!important}
 @media (orientation:portrait){html:not(.land) #tvstage .sbx.two .sbxm small{display:none}html:not(.land) #tvstage .sbx.two .sbxt b{font-size:38px}html:not(.land) #tvstage .sbx.two .sbxt small{font-size:29px;color:#5E5366;margin-top:3px}html:not(.land) #tvstage .sbx.two .sbxm b{font-size:34px}html:not(.land) #tvstage .sbxg{font-size:27px;bottom:-28px}
 html:not(.land) #tvstage .bwmini{zoom:1.5}#gm .waitbox.bwwait span{font-size:26px!important}#gm .skpad span{font-size:23px;line-height:1.3}#gm .bwpad span{font-size:22px}#gm .bwctl small,#gm .bwhd span,#gm .hdhd span,#gm .sbhd span{font-size:20px;opacity:.9}}
 /* rv10-p4: Home Run Derby: pitch marks on the right, so the round X has its own corner */
-#tvstage .hdballs.sbxballs{left:auto!important;right:28px!important}
+#tvstage .hdballs.sbxballs{left:auto!important;right:28px!important}#tvstage .sbxw:has(.many)~.hdballs.sbxballs{top:128px} /* sp54 under the score row */
 /* wk-p10b Rock Paper Scissors + Go Fish on one phone */
 html.foc .dutv .rps{gap:0!important}html.foc .dutv .rps .hd{width:470px}html.foc .dutv .rps .hand{width:430px;height:430px}
 html.foc .dutv .rps .vs{width:170px;font-size:110px;color:#fff}html.foc .dutv .rps .vs.cnt{position:absolute;left:0;right:0;top:-34px;width:auto;font-size:118px;line-height:1;z-index:3}

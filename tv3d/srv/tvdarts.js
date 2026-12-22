@@ -29,7 +29,7 @@ function turn(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(2200, () => aim(st, ctx));
 }
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 5000; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* pp-p1 lv */ } });
 }
 function doThrow(st, ctx, t, auto) {

@@ -179,7 +179,7 @@ const xseg = (p, q, a, b) => { const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[
 const botTarget = (h, b) => { if (!h.via) return h.cup; const S = segs(h), pts = h.via.concat([h.cup]); const B2 = (h.kick || []).concat(h.bump || []), near = (p, q, c) => { const ex = q[0] - p[0], ey = q[1] - p[1], L2 = ex * ex + ey * ey || 1, u = Math.max(0, Math.min(1, ((c[0] - p[0]) * ex + (c[1] - p[1]) * ey) / L2)); return Math.hypot(p[0] + ex * u - c[0], p[1] + ey * u - c[1]) < c[2] + .05 };
   for (let i = pts.length - 1; i >= 0; i--) if (!S.some(([a, c]) => xseg(b, pts[i], a, c)) && !B2.some(c => near(b, pts[i], c))) return pts[i]; return pts[0] };
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 60000 : 6000; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 60000 : 3200 /* sp54 */; st.dl = Date.now() + ms;
   { const h = HS(st)[st.order[st.hi]], b = ballAt(st, s); if (st.aim[s] == null || (h.via && !ctx.isOn(s))) { const g = botTarget(h, b); st.aim[s] = Math.atan2(g[0] - b[0], g[1] - b[1]) } }
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase !== 'aim') return; const h = HS(st)[st.order[st.hi]], b = ballAt(st, s), g = botTarget(h, b), d = Math.hypot(g[0] - b[0], g[1] - b[1]) * (g === h.cup ? 1 : 1.15); putt(st, ctx, { v: Math.sqrt(2 * ROLL * d) * (.9 + (ctx.rng || Math.random)() * .3) }, true) });
 }
