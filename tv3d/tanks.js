@@ -111,6 +111,18 @@
       if (tb.__h !== h) { tb.__h = h; tb.innerHTML = h; tb.style.background = COL[g.turn][0] + 'E6' }
     }
   }
+  /* bn22-tkbot the computer aims for real: tries angles and powers with the real shell flight (a few per frame), then a bit of hand wobble that shrinks as it finds the range */
+  function botAim(g) {
+    const B = G.bot || (G.bot = { n: {} }), T = X(), me = g.turn, o = me === 'p1' ? 'p2' : 'p1', key = g.n + ':' + me;
+    if (B.key !== key) { const M = T.tkMap(g), tx = M.X[o], face = tx > M.X[me], L0 = []; for (let a = face ? 8 : 92; a <= (face ? 88 : 172); a += 2) for (let p = 6; p <= 100; p += 3) L0.push([a, p]); Object.assign(B, { key, L: L0, i: 0, best: null, bv: 1e9, t0: Date.now(), wait: 1900 + Math.random() * 1500, tx, face, M, go: null }) }
+    for (let k = 0; k < 45 && B.i < B.L.length; k++, B.i++) { const [a, p] = B.L[B.i]; let r; try { r = T.tkFire(g, me, a, p) } catch (_) { continue } if (r.dmg[me]) continue; const im = r.imps[0], v = r.dmg[o] ? -1 : im ? Math.abs(im[0] - B.tx) + Math.max(0, im[1] - B.M.ground(B.tx)) * .5 : 1e3; if (v < B.bv) { B.bv = v; B.best = [a, p] } }
+    if (B.i < B.L.length) return;
+    if (!B.go) { const lv = (L.state.pub || {}).lv, k = { easy: [10, 13, .17], hard: [4, 6, .4] }[lv] || [7, 10, .25], n = B.n[me] = (B.n[me] || 0) + 1, sh = Math.max(.15, 1 - k[2] * (n - 1)), gs = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(6.2832 * Math.random()), b = B.best || [B.face ? 45 : 135, 55]; const w = G.last[me] || { ang: B.face ? 55 : 125, pow: 50 };
+      B.from = w; B.go = { ang: Math.round(Math.max(0, Math.min(180, b[0] + gs() * k[0] * sh))), pow: Math.round(Math.max(0, Math.min(100, b[1] + gs() * k[1] * sh))) } }
+    const u = Math.min(1, (Date.now() - B.t0) / B.wait), e = u * u * (3 - 2 * u);
+    G.S.tvAim = { ang: B.from.ang + (B.go.ang - B.from.ang) * e, pow: B.from.pow + (B.go.pow - B.from.pow) * e };
+    if (Date.now() - B.t0 > B.wait + 350) fire(me, B.go.ang, B.go.pow);
+  }
   function tick(el, cv, now) {
     const st = L.state; if (!G || !st || !st.pub || st.pub.gid !== G.gid || !cv.isConnected) { G && (G.raf = 0); return }
     const S = G.S, dt = Math.min(.05, (now - G.last0) / 1000); G.last0 = now;
@@ -118,7 +130,8 @@
     if (G.wait && !S.play) landed();
     const g = G.g;
     if (g.status === 'active' && !S.play && !G.wait) { // shot clock: out of time fires the last aim
-      const left = X().D.clockLeft(S, g);
+      const sb = (st.seats || {})[g.turn]; if (sb && sb.bot) botAim(g);
+      const left = G.wait ? null : X().D.clockLeft(S, g);
       if (left != null && left <= 0) { const a = S.tvAim || G.last[g.turn] || { ang: g.turn === 'p1' ? 55 : 125, pow: 50 }; fire(g.turn, a.ang, a.pow) }
     }
     const F = frame(cv, S, now); overlay(el, st, F);
