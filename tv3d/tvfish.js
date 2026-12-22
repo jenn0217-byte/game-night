@@ -57,6 +57,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
 /* phone */
 .gqph{display:flex;flex-direction:column;gap:12px}
 .gqph .gqhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:58px}
+/* bc29 */.gqph .gqhand button.nw{position:relative}.gqph .gqhand button.nw::after{content:"New";position:absolute;right:-4px;top:-10px;background:#F2559A;color:#fff;font:600 14px/1 Fredoka,system-ui,sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 2px #fff;z-index:2;animation:nw29 .35s cubic-bezier(.3,1.6,.5,1)}@keyframes nw29{from{transform:scale(.2)}}
 .gqph .gqhand button{border:0;padding:0;background:none;border-radius:10px;transition:transform .15s}
 /* rv10-hd9 */.gqph .gqhand{gap:8px}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
 .gqph .gqhand button.on{transform:translateY(-10px)}
@@ -119,8 +120,9 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
     paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`); requestAnimationFrame(() => cfFish(el, p));
   }
   let pick = { r: null, to: null, k: -1 };
+  /* bc29 */let N29 = { g: null, h: null, f: [], t: 0 }; const new29 = (g, hand) => { if (N29.g !== g || !N29.h) { N29 = { g, h: hand.slice(), f: [], t: 0 }; return [] } const add = hand.filter(c => !N29.h.includes(c)); if (add.length || hand.length !== N29.h.length) { N29.h = hand.slice(); if (add.length) { N29.f = add.length <= 3 ? add : []; N29.t = Date.now() } } return N29.f };
   function ph(el, S) {
-    const p = S.pub, me = L.seat, hand = ((S.priv || {}).hand) || [];
+    const p = S.pub, me = L.seat, hand = ((S.priv || {}).hand) || [], nw = new29(p.gid || 0, hand);
     if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Go Fish is on</span></div>`);
     const mine = p.phase === 'play' && p.turn === me && !p.busy, opp = p.P.filter(s => s !== me && p.n[s]);
@@ -129,7 +131,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
     if (!pick.to && opp.length === 1) pick.to = opp[0];
     const w = what(S, p), ranks = new Set(hand.map(c => c.slice(0, -1)));
     const head = mine ? (pick.r ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?` : 'Your turn: tap a card') : p.turn === me ? 'Asking...' /* bdn-p15 */ : `${nm(S, p.turn)}'s turn`;
-    const cards = hand.map(c => { const r = c.slice(0, -1); return `<button ${mine ? `data-a="gfr" data-r="${esc(r)}"` : 'disabled'} class="${pick.r === r ? 'on' : pick.r ? 'dim' : ''}">${card(c)}</button>` }).join('') || '<p class="hs">No cards right now</p>';
+    const cards = hand.map(c => { const r = c.slice(0, -1); return `<button ${mine ? `data-a="gfr" data-r="${esc(r)}"` : 'disabled'} class="${pick.r === r ? 'on' : pick.r ? 'dim' : ''}${nw.includes(c) && Date.now() - N29.t < 7000 ? ' nw' : ''}">${card(c)}</button>` }).join('') || '<p class="hs">No cards right now</p>';
     const who = mine && pick.r && opp.length > 1 ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>` : '';
     const go = mine ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>` : '';
     void ranks;
