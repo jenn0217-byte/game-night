@@ -127,6 +127,15 @@
      character celebrates (or sulks, with the winner celebrating beside you), a place medal, every player's score, confetti on a win. */
   const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   function need3d() { if (window.GN3DG) return Promise.resolve(window.GN3DG); return new Promise(r => { const sc = document.createElement('script'); sc.src = 'gn3dgames.js'; sc.onload = () => r(window.GN3DG || null); sc.onerror = () => r(null); document.body.appendChild(sc) }) }
+  /* wk-p32: stills of the players' own 3D characters for every L.fig on the phone. The flat figure is only used when 3D is not there. */
+  { const FP = {}, fig0 = L.fig, face = m => /cheer|win|proud|smug|clap/.test(m) ? 'cheer' : /sad|pout|cry|angry|shocked|lose/.test(m) ? 'sulk' : 'idle'; let no3 = false, q = Promise.resolve();
+    const pic = u => `<img src="${u}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover">`;
+    const want = (s, m) => { const k = s + '|' + m; if (FP[k] !== undefined || no3) return; FP[k] = ''; q = q.then(() => need3d()).then(g => g && g.load && g.load()).then(G3 => { if (!G3 || !G3.snapshot) throw 0; const c = window.CH && CH.get ? CH.get(s) : {};
+        return Promise.resolve(G3.preload(c)).then(() => new Promise(r => setTimeout(r, 60))).then(() => new Promise(r => G3.snapshot(c, { w: 420, h: 420, anim: m, t: m === 'cheer' ? .45 : .2, y0: -.05, y1: 1.07 }).toBlob(r))) })
+      .then(b => { if (!b) throw 0; FP[k] = URL.createObjectURL(b); document.querySelectorAll('.fig[data-fk="' + k + '"]').forEach(e => { e.innerHTML = pic(FP[k]) }) })
+      .catch(() => { no3 = true; document.querySelectorAll('.fig[data-fk]').forEach(e => { if (!e.firstChild) { const [x, y] = e.dataset.fk.split('|'); e.innerHTML = L.full(x, y === 'cheer' ? 'cheer' : y === 'sulk' ? 'sad' : 'happy') } }) }) };
+    if (!window.__figOff) { L.fig = (s, mood, cls) => { if (no3 || !s) return fig0(s, mood, cls); const m = face(mood || ''), k = s + '|' + m; want(s, m); return `<div class="fig ${cls || ''} ${s}" data-fk="${k}">${FP[k] ? pic(FP[k]) : ''}</div>` };
+      setTimeout(() => { want(ME, 'idle'); if (SEATS[1]) want(SEATS[1], 'idle') }, 2500) } }
   function showOver(s) {
     if (Q.get('duel')) { const sc = (() => { try { const x = (G.pub ? G.pub(st) : st.pub || {}).scores; return x && typeof x[ME] === 'number' ? x[ME] : null } catch (_) { return null } })(); /* sendit-p1: your run in a score duel */
       return paintIf(phEl, `<div class="tvover"><h1>${sc != null ? 'You scored ' + L.esc(String(sc)) : 'All done!'}</h1><p>Your score is sent. Higher score wins.</p><button class="btn pink big" data-t3="quit">Done</button></div>`) }
