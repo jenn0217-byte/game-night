@@ -231,3 +231,7 @@ html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!importan
 html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}
 /* rv10-p1: the round X never covers the setup title */
 body[data-ph=setup] #gm h1:first-of-type{padding-left:58px!important;min-height:44px;display:flex;align-items:center}
+/* bgfit-p1 Bingo pad fits: Auto-daub never cut off (short screens only) */
+@media(max-height:835px){#gm .bgp{gap:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}#gm .bgp .top .bgb{--s:58px}#gm .bgp .bgcard{width:90%;margin:0 auto;box-sizing:border-box}#gm .bgp .bgshout{padding-top:10px;padding-bottom:10px}#gm .bgp .bgauto{flex:none;padding:2px 0 4px}}
+@media(max-height:750px){#gm .bgp .bgcard{width:76%}}
+@media(max-height:685px){#gm .bgp .bgcard{width:70%}}
