@@ -302,3 +302,48 @@ html.tv body :is(.advcp,.advtop .tk){border-color:#F2559A!important;color:#fff!i
 html.tv body .advcp small{color:#FFC2DB!important}
 html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!important}
 /* ===== /uni16-p5 ===== */
+/* ===== uni16-p6 (Dec 22): small TV screens. px sizes in rem layouts now scale (rem = 100vw/120) ===== */
+html.tv body .cqmap .lg{font-size:1.375rem!important}
+html.tv body .lns .none{font-size:1.438rem!important;line-height:1.3!important}
+html.tv body .cqres small{font-size:1.625rem!important}
+html.tv body .cqnext,html.tv body .cqnext b{font-size:1.625rem!important}
+html.tv body .cqpc .cqtag{font-size:1.312rem!important}
+html.tv body .cqpc .nm{font-size:1.625rem!important}
+html.tv body .cqpc .cqturn{font-size:1.188rem!important}
+html.tv body .cqsp .who{font-size:1.5rem!important}
+html.tv body .cqcase h4,html.tv body .cqmap h4{font-size:1.625rem!important}
+html.tv body .cqcase .ln{font-size:1.438rem!important;line-height:1.3!important}
+html.tv body .cqcase .none,html.tv body .cqmap .lg{font-size:1.375rem!important}
+html.tv body .cqnext b,html.tv body .cqnext{font-size:1.688rem!important}
+html.tv body .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm{top:7.1rem!important;width:7.1rem!important;font-size:1.75rem!important}
+html.tv body .cqdash:not(:has(.cqpc:nth-child(4))) .cqpc .cqtag{font-size:1.562rem!important}
+/* Clue: with the three ? rows showing, the "No suggestions yet" line only ever showed cut in half */
+html.tv body .cqcase .lns:has(.cqq3) .none{display:none!important}
+/* Mancala: the side labels stay off the screen edge, the last pit glows in white like the other boards */
+html.tv body .dutv .mcw .mclab:not(.r){margin-left:22px}
+html.tv body .dutv .mc i.hit{box-shadow:inset 0 14px 14px rgba(0,0,0,.4),0 0 0 8px #fff,0 0 30px rgba(255,255,255,.8)!important}
+/* Memory Match: the phone's purple table behind the pink paw cards */
+html.tv body .mmtv{background:linear-gradient(180deg,#A07FEA,#8C69DB 55%,#6F4CC0)!important}
+/* Witty Kitty: winner tag and ring in pink */
+html.tv body .wk2 .ribbon{background:#F2559A!important;color:#fff!important;box-shadow:0 6px 0 #A82868!important}
+@keyframes wk2winA{to{transform:scale(1.05);border-color:#F2559A;box-shadow:0 12px 0 #A82868,0 0 0 14px rgba(242,85,154,.3),0 30px 60px rgba(0,0,0,.35)}}
+/* Hoops, 8 Ball, Paintball: the same font as every other game */
+html body :is(.hxtv,.pltv,.pbtv,.pbph){font-family:var(--uni-font,"Fredoka"),Fredoka,"SW Body",system-ui,sans-serif!important}
+/* Snowball: the round clock reads white on the pink banner */
+html.tv body .snban .tm{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+/* sports score bar with 3 or 4 players: small words you can read from the couch */
+html:root body .sbx.many .sbxt small{font-size:21px!important}
+html:root body .sbx.many .sbxg{font-size:19px!important;bottom:-25px!important}
+html:root body .sbx.many .sbxm small{font-size:20px!important}
+/* Hoops: the "Takes the lead" pop-up stands on the free floor, not on a score card */
+html.tv:has(.hxtv) #rxpop{left:64%!important;right:auto!important;top:auto!important;bottom:2rem!important}
+/* last yellow turn rings and picked buttons go pink */
+html:root body .cqpc.on,html:root body .lfp.on{box-shadow:0 0 0 .4rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.5)!important}
+html:root body :is(.cqdot.on,.lfmap .dot.on){box-shadow:0 0 0 .25rem #fff,0 0 0 .45rem #F2559A!important}
+html:root body .dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #fff,0 0 2.4vh #F2559A!important}
+html:root body .dutv .rps .hand.win{box-shadow:0 14px 0 #A82868,0 0 0 14px #F2559A!important}
+html:root body .gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #8E1F57,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)!important}
+html:root body .cxpw.turn .av{box-shadow:0 0 0 5px var(--pc),0 0 0 10px #fff,0 0 30px #F2559A!important}
+html:root body .hulr.on{background:rgba(242,85,154,.14)!important}
+html:root body :is(.hxseg button.on,.bxopt button.on,.hdopt button.on,.tnopt button.on,.cqph .cqtabs button.on,.bxbr span.now){background:#F2559A!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important}
+/* ===== /uni16-p6 ===== */
