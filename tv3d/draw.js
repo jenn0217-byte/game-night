@@ -361,7 +361,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         el.__k = key; const cols = pv.cols || ['#1E2233', '#E8344E'];
         el.innerHTML = `<div class="dwph"><div class="ypt"><small>Draw</small><b>${esc(pv.prompt || '')}</b><span class="ytm"><b data-dl="${p.dl}"></b>s</span></div>
           <div class="ypad"><canvas></canvas></div>
-          <div class="ytools">${cols.map((c, i) => `<button class="yc ${i === 0 ? 'on' : ''}" data-a="dw-col" data-c="${c}" style="--c:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}${SZ.map((z, i) => `<button class="ysz ${i === 0 ? 'on' : ''}" data-a="dw-sz" data-i="${i}" aria-label="${i ? 'Thick' : 'Thin'}"><i style="width:${8 + i * 10}px;height:${8 + i * 10}px"></i></button>`).join('')}<button data-a="dw-undo">Undo</button></div>
+          <div class="ytools">${cols.map((c, i) => `<button class="yc ${i === 0 ? 'on' : ''}" data-a="dw-col" data-c="${c}" style="--c:${c}" aria-label="Color ${i + 1}"></button>`).join('')}${SZ.map((z, i) => `<button class="ysz ${i === 0 ? 'on' : ''}" data-a="dw-sz" data-i="${i}" aria-label="${i ? 'Thick' : 'Thin'}"><i style="width:${8 + i * 10}px;height:${8 + i * 10}px"></i></button>`).join('')}<button data-a="dw-undo">Undo</button></div>
           <button class="btn pink ydone" data-a="dw-done">I'm done</button></div>`;
         pad.init(el.querySelector('canvas'), key, cols[0]);
         return;

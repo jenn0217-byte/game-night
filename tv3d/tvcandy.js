@@ -145,7 +145,7 @@ function cdlHelp(){return `<div class="gp-sheet csheet cdl-help"><h3>How to play
   <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${cdlW('pass')}, and you climb right up it.</li>
   <li><b>${cdlW('Stuck')}.</b> Land on a ${cdlW('sq')} and you’re stuck until you draw that square’s color.</li>
   <li><b>Sweet Swap.</b> One special card in the deck: whoever draws it trades places with the other player.</li>
-  <li><b>Reach the Candy Castle.</b> If there are no more squares of your card's colour ahead, you go straight to the castle and win.</li>
+  <li><b>Reach the Candy Castle.</b> If there are no more squares of your card's color ahead, you go straight to the castle and win.</li>
   <li><b>Sugar Rush.</b> Land on a glowing star square and you draw again right away.</li>
   <li><b>Gum trap.</b> Once per game, before you draw, tap Gum trap and drop a sticky blob on a square up to 20 ahead of the other player. Whoever lands there first gets stuck.</li>
   <li><b>Comeback boost.</b> Fall 25 or more squares behind and your next draw is a free double.</li>

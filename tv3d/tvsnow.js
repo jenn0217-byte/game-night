@@ -377,7 +377,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       return `<div class="snset"><h1>Snowball Fight</h1><p>Everyone for themselves. Last kid standing wins the round.</p>
         <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}${Array.from({ length: nb }, (_, i) => `<div style="--pc:#bfe3ff">${botFace({ id: 'b' + (i + 1), name: ['Frosty', 'Flurry', 'Sleet'][i], col: ['#7FD3FF', '#B79CFF', '#8EE6B4'][i] })}<span>${['Frosty', 'Flurry', 'Sleet'][i]}</span></div>`).join('')}</div>
         <p>First to ${p.W} round${p.W > 1 ? 's' : ''}${nb ? ` · ${nb} computer player${nb > 1 ? 's' : ''}` : ''}</p>
-        <div class="how"><div><b>Swing</b>Hold the pink button and throw your phone hand forward</div><div><b>Duck</b>Hold DUCK inside your fort to hide and pack snowballs</div><div><b>3 hits</b>and you're out. Use the stick to dodge</div></div>
+        <div class="how"><div><b>Swing</b>Hold the big button and throw your phone hand forward</div><div><b>Duck</b>Hold DUCK inside your fort to hide and pack snowballs</div><div><b>3 hits</b>and you're out. Use the stick to dodge</div></div>
         <p style="margin-top:20px;opacity:.85">${nm(S, host)} picks the rounds and starts on their phone</p></div>`;
     }
     const lead = Math.max(0, ...ks.map(k => k.wins));
@@ -430,12 +430,12 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) { el.dataset.sn = ''; return paint(el, `<div class="snwait"><b>Watch the TV</b><span>Snowball Fight is on</span></div>`) }
       if (p.phase === 'setup') {
         el.dataset.sn = '';
-        if (me !== p.P[0]) return paint(el, `<div class="snwait">${L.fig(me, 'happy')}<b>Snowball Fight</b><span>${nm(S, p.P[0])} picks the rounds and starts.</span><span>Hold the pink button and swing your phone forward like throwing a snowball. Hold DUCK in your fort to make more.</span>${K.motionRow('throw', 'Hold the pink button to wind up and let go in the green.')}</div>`);
+        if (me !== p.P[0]) return paint(el, `<div class="snwait">${L.fig(me, 'happy')}<b>Snowball Fight</b><span>${nm(S, p.P[0])} picks the rounds and starts.</span><span>Hold the big button and swing your phone forward like throwing a snowball. Hold DUCK in your fort to make more.</span>${K.motionRow('throw', 'Hold the big button to wind up and let go in the green.')}</div>`);
         const seg = (a, opts, cur) => `<div class="snseg">${opts.map(([v, t]) => `<button class="${v === cur ? 'on' : ''}" data-a="sn-${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
         return paint(el, `<h1 class="h">Snowball Fight</h1><p class="hs">Everyone for themselves. Three hits and you're out. Last one standing wins the round.</p>
           <div class="snopt"><div><label>Win the match by winning</label>${seg('w', [[1, '1 round'], [2, '2 rounds'], [3, '3 rounds']], p.W)}</div>
           <div><label>Computer players</label>${seg('bots', [[-1, 'Auto'], [0, 'None'], [1, '1'], [2, '2'], [3, '3']], p.botsPick)}</div></div>
-          ${K.motionRow('throw', 'Hold the pink button to wind up and let go in the green.')}<button class="btn pink" data-a="sn-go">Start</button>`);
+          ${K.motionRow('throw', 'Hold the big button to wind up and let go in the green.')}<button class="btn pink" data-a="sn-go">Start</button>`);
       }
       if (!k) { el.dataset.sn = ''; return paint(el, `<div class="snwait"><b>Get ready…</b></div>`) }
       if (p.phase === 'rend' && p.rres) { el.dataset.sn = ''; const r = p.rres, won = r.win === me; return paint(el, `<div class="snwait">${L.fig(me, won ? 'cheer' : 'happy')}<b>${won ? 'You won the round!' : r.win === 'tie' ? 'Tie round' : `${nm(S, r.win)} won round ${r.r}`}</b><span>You have ${k.wins} of ${p.W} round${p.W > 1 ? 's' : ''}</span></div>`) }
@@ -480,7 +480,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     const lb = el.querySelector('.snthrow b'), bt = K.MO.ok ? 'HOLD & SWING' : 'HOLD & LET GO'; if (lb.textContent !== bt) lb.textContent = bt;
     el.querySelector('.snthrow').classList.toggle('off', !k.ammo || !!k.duck || p.phase !== 'play');
     el.querySelector('.snduck small').textContent = k.duck ? (k.ammo >= 5 ? 'Full! Let go to throw' : 'Packing snowballs…') : 'in your fort: hide + make snowballs';
-    const mh = el.querySelector('.snmoh'), mr = K.motionRow('throw', 'Hold the pink button and let go in the green.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
+    const mh = el.querySelector('.snmoh'), mr = K.motionRow('throw', 'Hold the big button and let go in the green.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
   const tri = ms => { const x = (ms / 1100) % 2; return x <= 1 ? x : 2 - x }; // the wind-up meter fills and comes back
   function bind(el, me) {

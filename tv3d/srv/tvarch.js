@@ -55,7 +55,7 @@ function end(st, ctx) {
   if (!w) { const k = s => (st.tens[s] || 0) * 100 + (st.xs[s] || 0), m = Math.max(...best.map(k)), b2 = best.filter(s => k(s) === m); w = b2.length === 1 ? b2[0] : 'tie' }
   const sum = P.length === 1 ? `${ctx.names[P[0]]} scored ${top} of 90` : w === 'tie' ? `Tied at ${top}` : best.length > 1 ? `${ctx.names[w]} wins on tens with ${top}` : `${ctx.names[w]} wins with ${top}`;
   const hl = []; const most = (o, t) => { const k = P.filter(s => o[s]).sort((a, b) => o[b] - o[a])[0]; if (k) hl.push({ s: k, t, v: String(o[k]) }) };
-  most(st.tens, 'Tens'); most(st.xs, 'Dead centre X'); most(st.bestEnd, 'Best 3 arrows');
+  most(st.tens, 'Tens'); most(st.xs, 'Dead center X'); most(st.bestEnd, 'Best 3 arrows');
   ctx.finish(w, sum, hl);
 }
 module.exports = {

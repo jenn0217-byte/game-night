@@ -232,6 +232,27 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
       <div class="dmres"><span></span><span class="h">Player</span><span class="h" style="text-align:right">Round</span><span class="h" style="text-align:right">Total</span>${rows}</div>
       ${R.until ? `<div class="dmbar"><i data-bar="${R.until - 14000},${R.until}"></i></div>` : ''}</div></div>`;
   }
+  /* gndom-p1 tiles travel: hand -> train, pile -> hand */
+  function dmFly(el, p, l) {
+    try {
+      const root = el.querySelector('.dmroot'); if (!root || !root.animate || window.__gnDomOff) return;
+      const vis = e => { const r = e && e.getBoundingClientRect(); return r && r.width > 4 ? r : null };
+      const i = p.P.indexOf(l.by), R0 = root.getBoundingClientRect(); let chip = vis((el.querySelectorAll('.dmbot .dmp')[i] || root).querySelector('.dmpf')); if (i < 0) return;
+      if (!chip) { const t = el.querySelector('.dmtable').getBoundingClientRect(), z = t.height * .22; chip = l.by === L.seat || p.P.length > 2 ? { left: t.left + t.width / 2 - z / 2, top: t.bottom - z / 2, width: z, height: z } : { left: t.left + t.width / 2 - z / 2, top: t.top - z / 2, width: z, height: z } }
+      const k = R0.width / (root.offsetWidth || R0.width) || 1, mid = r => [(r.left + r.width / 2 - R0.left) / k, (r.top + r.height / 2 - R0.top) / k];
+      const go = (html, w, h, A, B, s0, s1, ms, r0) => {
+        const d = document.createElement('div'); d.className = 'gndomf'; d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:6;pointer-events:none;filter:drop-shadow(0 ${h * .12}px ${h * .1}px rgba(0,0,0,.4))`; d.innerHTML = html; root.appendChild(d);
+        const lift = Math.min(R0.height / k * .14, Math.hypot(B[0] - A[0], B[1] - A[1]) * .3), F = [];
+        for (let n = 0; n <= 14; n++) { const u = n / 14, e = 1 - Math.pow(1 - u, 2.6), x = A[0] + (B[0] - A[0]) * e, y = A[1] + (B[1] - A[1]) * e - Math.sin(e * Math.PI) * lift, sc = s0 + (s1 - s0) * e + Math.sin(e * Math.PI) * .22; F.push({ transform: `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${(r0 * (1 - e)).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: s1 < .6 && u > .8 ? (1 - u) / .2 : 1 }) }
+        const a = d.animate(F, { duration: ms, fill: 'both', easing: 'linear' }); a.onfinish = () => d.remove(); setTimeout(() => d.remove(), ms + 400) };
+      if (l.kind === 'play') { const n = el.querySelector('.dmtable .dmg.new'); if (n) n.style.animation = 'none'; const f = n && vis(n.querySelectorAll('rect')[2] || n); if (!f) return;
+        n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 540 });
+        const c = n.cloneNode(true); c.removeAttribute('class'); c.removeAttribute('style'); const b = n.getBBox(), g = n.ownerSVGElement, q = n.querySelectorAll('rect')[2].getBBox(), z = f.width / k / q.width, defs = g && g.querySelector('defs');
+        go(`<svg viewBox="${q.x} ${q.y} ${q.width} ${q.height}" width="100%" height="100%" style="overflow:visible;display:block">${defs ? defs.outerHTML : ''}${c.outerHTML}</svg>`, q.width * z, q.height * z, mid(chip), mid(f), .45, 1, 560, i % 2 ? 70 : -70) }
+      else if (l.kind === 'draw') { const m = el.querySelectorAll('.dmmeta span'), s = vis(m[m.length - 1]); if (!s) return; const h = chip.height / k * .62;
+        go(`<div style="width:100%;height:100%;border-radius:${h * .16}px;background:linear-gradient(#FFFDF6,#EFE6D2);box-shadow:0 ${h * .1}px 0 #C9BFA8,inset 0 0 0 ${h * .04}px #BDB39C"></div>`, h * 2, h, mid(s), mid(chip), .8, .5, 620, 40) }
+    } catch (e) { }
+  }
   function tvView(el, S) {
     const p = S.pub;
     if (!el.querySelector('.dmroot')) { el.innerHTML = `<div class="dmroot"><div class="dmtop"><div class="dmlogo">DOMINOS</div><div class="dmban"></div><div class="dmmeta"></div></div><div class="dmtable"></div><div class="dmbot"></div><div class="dmovw"></div></div>`; window.addEventListener('resize', () => { const t = el.querySelector('.dmtable'); if (t) { t.__h = null; L.state && L.state.key === 'tvdom' && tvView(el, L.state) } }) }
@@ -245,7 +266,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
     paint(el.querySelector('.dmbot'), tvBottom(S));
     paint(el.querySelector('.dmovw'), p.phase === 'rend' ? rendCard(S) : '');
     // sounds once per move
-    const l = p.last; if (l && l.id !== lastId) { const first = lastId === null; lastId = l.id; if (!first) { if (l.kind === 'play') clack(l.dbl); if (l.kind === 'pass') toot(); if (l.kind === 'draw') L.sfx('whoosh') } }
+    const l = p.last; if (l && l.id !== lastId) { const first = lastId === null; lastId = l.id; if (!first) { dmFly(el, p, l); if (l.kind === 'play') clack(l.dbl); if (l.kind === 'pass') toot(); if (l.kind === 'draw') L.sfx('whoosh') } }
     if (p.trains) for (const s of p.P) lastOpen[s] = !!(p.trains[s] && p.trains[s].open);
   }
 
