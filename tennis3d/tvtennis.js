@@ -580,7 +580,7 @@
       const toss = () => { L.g('toss', { at: L.now() }); L.buzz && L.buzz(15); res.textContent = 'Ball up! Swipe up as it drops' };
       const fire = e => { // the swipe crossed the line: that moment is the hit
         const d = dn; if (!d || d.done) return; d.done = 1;
-        const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(16, performance.now() - d.t), v = Math.hypot(dx, dy) / ms, q = L.state && L.state.pub;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(16, performance.now() - (d.t0 || d.t)), v = Math.hypot(e.clientX - (d.t0 ? d.x0 : d.x), e.clientY - (d.t0 ? d.y0 : d.y)) / ms /* spx-p20 a waiting thumb does not weaken the hit */, q = L.state && L.state.pub;
         if (q && q.phase === 'serve' && mySrv(q) && !q.toss) { d.toss = 1; streak(dx, dy); return toss() }
         if (d.toss || !can()) return; streak(dx, dy);
         const lob = dy > 0 && dy >= Math.abs(dx) * .8, pow = cl(.3 + v * .45, .3, 1), aim = !lob && Math.abs(dx) > 16 ? cl(dx / Math.max(28, -dy), -1, 1) : null;
@@ -592,7 +592,7 @@
         dn = { x: e.clientX, y: e.clientY, at: L.now(), t: performance.now() }; pad.classList.add('held'); el.__hold = true; L.g('grip', { on: true });
         if (K.MO.ok && q.phase === 'serve' && mySrv(q) && !q.toss) { toss(); dn.toss = 1 }
       });
-      pad.addEventListener('pointermove', e => { if (!dn || dn.done || K.MO.ok) return; if (Math.hypot(e.clientX - dn.x, e.clientY - dn.y) >= SWD) fire(e) });
+      pad.addEventListener('pointermove', e => { if (!dn || dn.done || K.MO.ok) return; { const n9 = performance.now(); if (n9 - (dn.lt || dn.t) > 60) { dn.x0 = dn.lx == null ? dn.x : dn.lx; dn.y0 = dn.ly == null ? dn.y : dn.ly; dn.t0 = n9 - 16 } dn.lt = n9; dn.lx = e.clientX; dn.ly = e.clientY } if (Math.hypot(e.clientX - dn.x, e.clientY - dn.y) >= SWD) fire(e) });
       const up = e => {
         if (!dn) return; const d = dn; pad.classList.remove('held'); el.__hold = false; el.__relT = performance.now(); L.g('grip', { on: false });
         if (K.MO.ok || d.toss || d.done) { dn = null; return } // with motion the swing itself is the hit

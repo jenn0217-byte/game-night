@@ -669,7 +669,7 @@
         const win = MO.s.filter(x => x.t >= H.t0 - 150 && x.t <= now + BW_POST + 25);
         let t = MO.ok && win.length > 4 ? readSwing(win, now, H) : null;
         if (!t) {
-          const P = H.pts, a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
+          const P = window.SWK && SWK.fromRest ? SWK.fromRest(H.pts) : H.pts /* spx-p20 */, a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
           if (dy > 60) { const m = P[Math.floor(P.length * .55)], s0 = (m.x - a.x) / Math.max(20, a.y - m.y), s1 = (z.x - m.x) / Math.max(20, m.y - z.y); t = { speed: clamp((dy / dt - .35) / 1.9, 0, 1), spin: clamp(-(s1 - s0) * 1.4, -1, 1), how: 'swipe' } }
         }
         if (!t) { thrown = false; pad.classList.remove('off'); L.g('hold', { on: 0 }); L.toast && L.toast(MO.ok ? 'Swing your arm back, then forward, and let go at the bottom' : 'Hold and swipe up to throw', 2600); return }

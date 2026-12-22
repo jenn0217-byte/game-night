@@ -652,7 +652,7 @@
       let t = MO.ok && win.length > 4 ? readSwing(win, now, H) : null; if (t && t.power < .02) t = null;
       if (t) try { ((d) => setTimeout(() => L.g('dbg', d), 600))(/* lagfix-p1 throw first, swing log after */ { r: t, rel: Math.round(now - H.t0), s: win.filter(x => x.t >= H.t0 - 300).slice(-120).map(x => [Math.round(x.t - H.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g), x.gx == null ? null : Math.round(x.gx * 10) / 10, x.gx == null ? null : Math.round(x.gy * 10) / 10, x.gx == null ? null : Math.round(x.gz * 10) / 10]), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { }
       if (!t) {
-        const P = H.pts, a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
+        const P = window.SWK && SWK.fromRest ? SWK.fromRest(H.pts) : H.pts /* spx-p20 */, a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
         if (dy > 50) { const m = P[Math.floor(P.length * .55)], s0 = (m.x - a.x) / Math.max(20, a.y - m.y), s1 = (z.x - m.x) / Math.max(20, m.y - z.y), dx = (z.x - a.x) / Math.max(40, dy); t = { power: clamp((dy / dt - .3) / 1.7 * .7 + clamp(dy / 420, 0, 1) * .3, 0, 1), twist: clamp(-(s1 - s0) * 1.2, -1, 1), dAng: clamp(dx * 1.4, -.7, .7), how: 'swipe' } }
       }
       if (!t) { L.g('hold', { on: 0 }); L.toast && L.toast(MO.ok ? 'Hold with the phone up, swing back, then forward, and let go' : 'Hold and swipe up to toss', 2600); return }

@@ -86,9 +86,15 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     const rel = tr[tr.length - 1].arm, off = o.noRel ? 0 : clamp((Math.abs(rel) - 40) / 130, 0, .3);
     return { speed: clamp((peak - lo) / (hi - lo), 0, 1) * (1 - off), raw: Math.round(peak), spin: clamp(-twDeg / 50, -1, 1), line: clamp(-yawDeg / 25, -1, 1), rel: Math.round(rel), how: 'swing' };
   }
+  /* spx-p20: the swipe starts where the finger starts to move up, not where it was put down (the pads say "hold and swipe up") */
+  function fromRest(P, e) {
+    if (!P || P.length < 3) return P; e = e || 4; let hi = -1e9; for (const p of P) if (p.y > hi) hi = p.y;
+    let i = P.length - 1; while (i > 0 && P[i].y < hi - e) i--; const Q = P.slice(i); if (Q.length < 2) return P;
+    Q[0] = Object.assign({}, Q[0], { t: Q[1].t - Q[0].t > 50 ? Q[1].t - 16 : Q[0].t }); return Q;
+  }
   /* a swipe up on the pad, for phones with no motion sensor */
   function readSwipe(P, o) {
-    o = o || {}; if (!P || P.length < 2) return null; const a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t); if (dy < (o.min || 50)) return null;
+    o = o || {}; P = fromRest(P); if (!P || P.length < 2) return null; const a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t); if (dy < (o.min || 50)) return null;
     const m = P[Math.floor(P.length * .55)], s0 = (m.x - a.x) / Math.max(20, a.y - m.y), s1 = (z.x - m.x) / Math.max(20, m.y - z.y), dx = (z.x - a.x) / Math.max(40, dy);
     return { speed: clamp((dy / dt - .35) / 1.9, 0, 1), spin: clamp(-(s1 - s0) * 1.4, -1, 1), line: clamp(dx * 2.4, -1, 1), rel: 0, how: 'swipe' };
   }
@@ -213,5 +219,5 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
 
-  window.SWK = { MO, needPerm, askMotion, readSwing, readSwipe, armNow, readSwing2, armNow2, GRIP, motionRow, pad, on: f => subs.add(f), off: f => subs.delete(f), libs, canvasTex, svgTex, figs, paint, colOf, clamp };
+  window.SWK = { fromRest, MO, needPerm, askMotion, readSwing, readSwipe, armNow, readSwing2, armNow2, GRIP, motionRow, pad, on: f => subs.add(f), off: f => subs.delete(f), libs, canvasTex, svgTex, figs, paint, colOf, clamp };
 })();
