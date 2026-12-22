@@ -230,7 +230,7 @@
     const last = p.last && p.darts.length ? p.darts[p.darts.length - 1] : null, mood = !last ? 'happy' : last.bust || last.ring === 'out' ? 'sad' : last.ring === 'bull' || last.ring === 'treble' || last.v >= 40 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
-    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="dtprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Flick!' : 'Aim on your phone, then hold the button and flick'}</div>`;
+    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="dtprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : 'Aim on your phone, then hold the big button and throw' /* spx-p7 */}</div>`;
     if (p.phase === 'fly' && last) return (SB || ban + board) + fig + (W && W.fly && !W.fly.hit ? '' : `<div class="dtpop ${last.ring === 'bull' ? 'bull' : last.bust ? 'bust' : last.ring === 'single' || last.ring === 'out' ? 'small' : ''}">${esc(say(last))}</div>`);
     if (p.phase === 'tally') { const tot = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0); return (SB || ban + board) + fig + `<div class="dttally">${p.darts.map(d => `<span><small>${esc(d.ring === 'single' ? 'single' : d.ring === 'out' ? 'miss' : d.ring === 'obull' ? 'bull' : d.ring)}</small>${d.bust ? '✗' : d.v}</span>`).join('')}<b>${p.bust ? 'BUST' : tot}</b></div>` }
     return board;

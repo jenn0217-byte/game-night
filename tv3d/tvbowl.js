@@ -479,7 +479,7 @@
     const mini = miniCard(S, cur);
     if (p.phase === 'aim') {
       const hold = W && W.hold;
-      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Swing back, then forward!' : 'Hold it like a remote, thumb on the button'}</div>`;
+      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Bowl it!' : 'Line up on your phone, then hold the big button and bowl' /* spx-p7 */}</div>`;
     }
     if (p.phase === 'roll') { const t = p.throw; return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + (t ? `<div class="bwspd">${t.auto ? 'Auto throw' : `${Math.round((5.9 + t.speed * 3.5) * 2.237)} mph`}${t.auto ? '' : Math.abs(t.spin) > .15 ? `<small>${t.spin > 0 ? '↶ curve' : 'curve ↷'}</small>` : ''}</div>` : '') }
     if (p.phase === 'show' && p.res) {

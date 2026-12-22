@@ -384,7 +384,7 @@
     const mood = !last || !done ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
-    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Swing!' : 'Hold the button and swing underhand'}</div>`;
+    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : 'Hold the big button and roll the ball' /* spx-p7 */}</div>`;
     if (p.phase === 'roll' && last) return (SB || ban + board) + fig + (done ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
     if (p.phase === 'tally') { const tot = p.balls.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;

@@ -105,7 +105,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 `; document.head.appendChild(st) }
 
   /* ---------------- TV: the 3D field ---------------- */
-  let W = null; const FA = 12.5, FB = 7.1, KH = 2.2; // field half sizes (same as the server) and how tall the characters stand
+  let W = null; const FA = 12.5, FB = 7.1, KH = 2.5; // field half sizes (same as the server) and how tall the characters stand
   function build(root, T) {
     const cv = root.querySelector('canvas.sncv'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
     R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace;
@@ -120,12 +120,15 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     // snow ground: soft blue speckles + a trampled field in the middle
     const snowTex = K.canvasTex(T, 512, 512, (x, w, h) => { x.fillStyle = '#f4f9ff'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${150 + Math.random() * 60 | 0},${180 + Math.random() * 40 | 0},235,${Math.random() * .16})`; const r = Math.random() * 3 + .5; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, r, 0, 7); x.fill() } }, true);
     snowTex.repeat.set(14, 14);
-    const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({ map: snowTex })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({ map: snowTex, emissive: 0xdfeaff, emissiveMap: snowTex, emissiveIntensity: .3 /* spx-p7 white snow, not grey */ })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
     const fieldTex = K.canvasTex(T, 512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .1, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(236,244,255,.9)'); g.addColorStop(.85, 'rgba(240,247,255,.7)'); /* sngnd15-p1 */ g.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,150,200,${Math.random() * .12})`; x.fillRect(Math.random() * w, Math.random() * h, 6, 2) } /* sngnd15-p1 footprint trails + sparkle */ for (let t = 0; t < 14; t++) { let px = w / 2 + (Math.random() - .5) * w * .7, py = h / 2 + (Math.random() - .5) * h * .7; const a0 = Math.random() * 7; for (let k = 0; k < 9; k++) { const a = a0 + Math.sin(k * .7 + t) * .5, side = k % 2 ? 1 : -1; px += Math.cos(a) * 13; py += Math.sin(a) * 13; x.save(); x.translate(px - Math.sin(a) * 4 * side, py + Math.cos(a) * 4 * side); x.rotate(a); x.fillStyle = 'rgba(110,150,205,.22)'; x.beginPath(); x.ellipse(0, 0, 4.6, 2.6, 0, 0, 7); x.fill(); x.restore() } } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.5 + Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, Math.random() * 1.6 + .4, 0, 7); x.fill() } });
-    const field = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshLambertMaterial({ map: fieldTex, transparent: true, depthWrite: false })); field.rotation.x = -Math.PI / 2; field.scale.set(FA + 2, FB + 1.9, 1); field.position.y = .01; scene.add(field);
+    const field = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshLambertMaterial({ map: fieldTex, emissive: 0xdfeaff, emissiveMap: fieldTex, emissiveIntensity: .3, transparent: true, depthWrite: false })); field.rotation.x = -Math.PI / 2; field.scale.set(FA + 2, FB + 1.9, 1); field.position.y = .01; scene.add(field);
     // frozen pond in the middle (just for looks; snowballs skid on it)
-    const pond = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ color: 0xa8d4f5, roughness: .15, metalness: .1, transparent: true, opacity: .85 })); pond.rotation.x = -Math.PI / 2; pond.scale.set(3.4, 1.9, 1); pond.position.y = .02; scene.add(pond);
-    const rim = new T.Mesh(new T.RingGeometry(.96, 1.08, 48), new T.MeshLambertMaterial({ color: 0xffffff })); rim.rotation.x = -Math.PI / 2; rim.scale.set(3.4, 1.9, 1); rim.position.y = .025; scene.add(rim);
+    /* spx-p7: ice with a light edge, skate marks and a shine, instead of one flat blue circle */
+    const iceTex = K.canvasTex(T, 512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .08, w / 2, h / 2, w / 2); g.addColorStop(0, '#8cc6ee'); g.addColorStop(.7, '#a9d8f6'); g.addColorStop(1, '#e4f5ff'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.lineCap = 'round'; for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(255,255,255,${.25 + Math.random() * .4})`; x.lineWidth = 1 + Math.random() * 1.6; x.beginPath(); const a = Math.random() * 7, q = 60 + Math.random() * 130, cx = w * (.3 + Math.random() * .4), cy = h * (.3 + Math.random() * .4); x.arc(cx, cy, q, a, a + .5 + Math.random() * 1.3); x.stroke() }
+      x.fillStyle = 'rgba(255,255,255,.28)'; for (const [a, b] of [[.18, .1], [.34, .045]]) { x.beginPath(); x.moveTo(w * a, h); x.lineTo(w * (a + b), h); x.lineTo(w * (a + b + .38), 0); x.lineTo(w * (a + .38), 0); x.fill() } });
+    const pond = new T.Mesh(new T.CircleGeometry(1, 48), new T.MeshStandardMaterial({ map: iceTex, emissive: 0xffffff, emissiveMap: iceTex, emissiveIntensity: .22, roughness: .25 })); pond.rotation.x = -Math.PI / 2; pond.scale.set(3.4, 1.9, 1); pond.position.y = .02; scene.add(pond);
     // pine trees and snow banks round the field
     const trunkM = new T.MeshLambertMaterial({ color: 0x6b4428 }), leafM = new T.MeshLambertMaterial({ color: 0x1f6b48 }), leafM2 = new T.MeshLambertMaterial({ color: 0x2a8257 }), capM = new T.MeshLambertMaterial({ color: 0xffffff });
     const tree = (x, z, s) => { const g = new T.Group(); const tr = new T.Mesh(new T.CylinderGeometry(.18, .24, 1, 8), trunkM); tr.position.y = .5; g.add(tr);
@@ -133,8 +136,19 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = Math.random() * 6; scene.add(g) };
     for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + Math.random() * .08; if (Math.sin(a) > .55) continue; const r = 1.22 + Math.random() * .35; tree(Math.cos(a) * (FA + 2) * r, Math.sin(a) * (FB + 1.9) * r - (Math.sin(a) < 0 ? 2 : 0), .9 + Math.random() * .7) }
     for (let i = 0; i < 26; i++) { const a = -Math.PI * (.05 + Math.random() * .9); tree(Math.cos(a) * (28 + Math.random() * 14), Math.sin(a) * (18 + Math.random() * 10) - 4, 1.2 + Math.random()) }
-    const bankM = new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0xc4d4ea, emissiveIntensity: .45 });
-    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, m = new T.Mesh(new T.SphereGeometry(1, 12, 8), bankM); m.position.set(Math.cos(a) * (FA + 2.9), -.25, Math.sin(a) * (FB + 2.6)); m.scale.set(1.3 + Math.random(), .38 + Math.random() * .2, 1); m.rotation.y = -a; scene.add(m) }
+    /* spx-p7: one soft rolling snowdrift all the way round (was 40 egg shapes), blue in the hollows, plus lamps, a bench and a sled */
+    const snowM = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0xdfeaff, emissiveIntensity: .24 });
+    const drift = (rx, rz, wide, tall, seed) => { const N = 176, M = 9, P = [], C = [], I = [], c0 = new T.Color('#c3d8f2'), c1 = new T.Color('#ffffff'), cc = new T.Color();
+      for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, n = Math.sin(a * 7 + seed) * .5 + Math.sin(a * 13 + seed * 2.3) * .32 + Math.sin(a * 23 + seed * 3.1) * .18, hh = tall * (1 + n * .42), ww = wide * (1 + n * .2);
+        for (let k = 0; k <= M; k++) { const u = k / M, d = (u - .42) * ww * 2, y = Math.pow(Math.sin(Math.PI * u), 1.15) * hh - .03; P.push(Math.cos(a) * (rx + d), y, Math.sin(a) * (rz + d)); cc.copy(c0).lerp(c1, Math.min(1, Math.max(0, y / hh) * 1.25)); C.push(cc.r, cc.g, cc.b); if (i < N && k < M) { const q = i * (M + 1) + k; I.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1) } } }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new T.Mesh(g, snowM); m.material.side = T.DoubleSide; scene.add(m) };
+    drift(FA + 2.7, FB + 2.3, 1.15, .72, 1.4); drift(FA + 4.9, FB + 4.2, 1.7, 1.0, 4.2);
+    const woodM = new T.MeshLambertMaterial({ color: 0x9a5f35 }), ironM = new T.MeshLambertMaterial({ color: 0x3b3a55 }), glowM = new T.MeshBasicMaterial({ color: 0xffe2a0 }), redM = new T.MeshLambertMaterial({ color: 0xe23b5d, emissive: 0x7a1030, emissiveIntensity: .25 });
+    const part = (g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); g.add(o); return o };
+    const halo = K.canvasTex(T, 64, 64, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,222,150,.75)'); g.addColorStop(1, 'rgba(255,222,150,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w) }), haloM = new T.SpriteMaterial({ map: halo, transparent: true, depthWrite: false });
+    for (const [x, z] of [[-9.6, -7.6], [9.6, -7.6], [-4.4, -9.3], [4.4, -9.3]]) { const g = new T.Group(); part(g, new T.CylinderGeometry(.09, .13, 3, 8), ironM, 0, 1.5, 0); part(g, new T.CylinderGeometry(.3, .2, .56, 6), glowM, 0, 3.25, 0); part(g, new T.ConeGeometry(.42, .32, 6), ironM, 0, 3.68, 0); part(g, new T.SphereGeometry(.24, 10, 6), capM, 0, 3.8, 0).scale.y = .5; const h = new T.Sprite(haloM); h.scale.set(3, 3, 1); h.position.y = 3.25; g.add(h); g.position.set(x, 0, z); scene.add(g) }
+    { const g = new T.Group(); for (const z of [-.2, .08, .36]) part(g, new T.BoxGeometry(2.4, .1, .22), woodM, 0, .72, z); for (const y of [1.05, 1.35]) part(g, new T.BoxGeometry(2.4, .22, .1), woodM, 0, y, -.36); for (const x of [-.95, .95]) { part(g, new T.BoxGeometry(.12, .72, .7), ironM, x, .36, 0); part(g, new T.BoxGeometry(.12, .8, .1), ironM, x, 1.1, -.42) } part(g, new T.BoxGeometry(2.3, .1, .2), capM, 0, 1.5, -.36); g.position.set(-14.2, .1, -3.4); g.rotation.y = 1.15; scene.add(g) }
+    { const g = new T.Group(); for (const z of [-.34, 0, .34]) part(g, new T.BoxGeometry(2, .09, .27), redM, 0, .42, z); for (const z of [-.38, .38]) { part(g, new T.BoxGeometry(2.1, .07, .08), ironM, 0, .1, z); part(g, new T.TorusGeometry(.2, .04, 6, 10, Math.PI), ironM, 1.05, .28, z, 0, 0, -Math.PI / 2); for (const x of [-.7, .5]) part(g, new T.BoxGeometry(.07, .3, .07), ironM, x, .26, z) } g.position.set(14.3, .28, 3.2); g.rotation.set(0, 1.9, .1); g.scale.setScalar(1.15); scene.add(g) }
     // falling snow
     const NF = 1100, pos = new Float32Array(NF * 3); for (let i = 0; i < NF; i++) { pos[i * 3] = (Math.random() - .5) * 50; pos[i * 3 + 1] = Math.random() * 20; pos[i * 3 + 2] = (Math.random() - .5) * 34 }
     const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(pos, 3));
@@ -144,14 +158,14 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     W.ballG = new T.SphereGeometry(.16, 14, 10); W.ballM = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6, emissive: 0x223344, emissiveIntensity: .15 });
     W.shadowM = new T.MeshBasicMaterial({ color: 0x23324f, transparent: true, opacity: .22, depthWrite: false }); W.shadowG = new T.CircleGeometry(1, 20);
     W.splatG = new T.CircleGeometry(1, 14); W.puffG = new T.SphereGeometry(.09, 6, 5);
-    W.blockM = new T.MeshStandardMaterial({ color: 0xf6fbff, roughness: .9, emissive: 0x9fb8d8, emissiveIntensity: .12 });
+    W.blockM = new T.MeshStandardMaterial({ color: 0xf6fbff, roughness: .9, emissive: 0xb9cfee, emissiveIntensity: .3 });
     const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; frame(cam, w / h); cam.updateProjectionMatrix() };
     W.resize = resize; resize(); addEventListener('resize', resize);
     const loop = () => { if (!W || W.R !== R) return; if (!root.isConnected) return dispose(); try { draw() } catch (e) { console.error('tvsnow draw', e) } W.raf = requestAnimationFrame(loop) };
     W.raf = requestAnimationFrame(loop);
     if (window.GN3DG && GN3DG.load) GN3DG.load();
   }
-  function frame(cam, ar) { const k = Math.max(1, 1.78 / ar); cam.position.set(0, 18.5 * k, 16 * k); cam.lookAt(0, 0, 1.3) }
+  function frame(cam, ar) { const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
   function dispose() { if (!W) return; cancelAnimationFrame(W.raf); removeEventListener('resize', W.resize); try { W.R.dispose() } catch (_) { } W = null }
 
   /* forts, kids and snowmen: (re)built when the line-up changes */
@@ -179,7 +193,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     });
   }
   function snowman(col) {
-    const T = W.T, g = new T.Group(), wm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85, emissive: 0x9fb8d8, emissiveIntensity: .12 });
+    const T = W.T, g = new T.Group(), wm = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .85, emissive: 0xb9cfee, emissiveIntensity: .3 });
     const b1 = new T.Mesh(new T.SphereGeometry(.46, 18, 14), wm); b1.position.y = .42; g.add(b1);
     const b2 = new T.Mesh(new T.SphereGeometry(.34, 18, 14), wm); b2.position.y = .98; g.add(b2);
     const hd = new T.Mesh(new T.SphereGeometry(.25, 18, 14), wm); hd.position.y = 1.42; g.add(hd);
