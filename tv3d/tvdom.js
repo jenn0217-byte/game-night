@@ -114,7 +114,14 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmres .r,.dmres .t{font:400 3.4vh/1 "DM Display";text-align:right;min-width:7vw}
 .dmres .t{color:#C2185B}
 .dmres .out{color:#2DB34A}
-.dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#E7B53C;transform-origin:0 50%}
+html.tv:not(.tv3d):root:root .dmcard{padding:4vh 3.4vw;min-width:80vw;box-sizing:border-box}
+html.tv:not(.tv3d):root:root .dmcard h2{font-size:6.4vh;margin-bottom:1vh}html.tv:not(.tv3d):root:root .dmcard p.sub{font-size:2.8vh;color:#5b5069!important;margin-bottom:2.6vh}
+html.tv:not(.tv3d):root:root .dmres{gap:1.5vh 1.6vw}html.tv:not(.tv3d):root:root .dmres .h{font-size:2.2vh;color:#5b5069}
+html.tv:not(.tv3d):root:root .dmres .f{width:6.6vh;height:6.6vh}html.tv:not(.tv3d):root:root .dmres .n{display:grid;grid-template-columns:13.4vw 1fr;font-size:3.5vh;white-space:nowrap}
+html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:not(.tv3d):root:root .dmres .r,html.tv:not(.tv3d):root:root .dmres .t{font-size:4.6vh}
+.dmres .n em{font-style:normal;align-self:center;margin-left:.4vw;color:#5b5069}
+@media (orientation:portrait){html.tv3d:root:root .dmcard{zoom:1.75;padding:2.4vh 3vw;min-width:84vw;max-width:none;box-sizing:border-box}html.tv3d:root:root .dmcard h2{white-space:nowrap}html.tv3d:root:root .dmcard p.sub{display:none}html.tv3d:root:root .dmres .n .dmtile,html.tv3d:root:root .dmres .n em{display:none}}
+.dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#F2559A;transform-origin:0 50%}
 .dmsetup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:3}
 .dmsetup .dmbig{display:flex;gap:2vw;align-items:center}
 /* rv10-dm9 */html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
@@ -227,7 +234,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
   function rendCard(S) {
     const p = S.pub, R = p.rend; if (!R) return '';
     const rows = p.P.slice().sort((a, b) => (p.totals[a] || 0) - (p.totals[b] || 0)).map(s => {
-      const h = (R.hands[s] || []).slice(0, 10).map(x => tileSVG(x, 40, { v: false })).join('');
+      const hl = R.hands[s] || [], h = hl.slice(0, 10).map(x => tileSVG(x, 40, { v: false })).join('') + (hl.length > 10 ? `<em>+${hl.length - 10}</em>` : ''); /* bc9-dom */
       return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${nm(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>` }).join('');
     return `<div class="dmov"><div class="dmcard"><h2>Round ${R.round + 1} of ${p.R} done</h2><p class="sub">${R.out ? nm(S, R.out) + ' went out. Everyone else scores the pips left in their hand.' : 'Blocked. Everyone scores the pips left in their hand.'} Lowest total wins.</p>
       <div class="dmres"><span></span><span class="h">Player</span><span class="h" style="text-align:right">Round</span><span class="h" style="text-align:right">Total</span>${rows}</div>
