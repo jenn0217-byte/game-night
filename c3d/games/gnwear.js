@@ -66,7 +66,7 @@ export function captureRest(P) {
   return (P.wearRest = R);
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
-  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket/.test(id) ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket|moto_j/.test(id) ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
     g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name.replace(/([LR])\.?\d{3}$/, '$1') /* seat-p1 */, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
@@ -189,7 +189,7 @@ function bodyItem(P, it, parts) { const R = P.wearRest;
 const TOPM = /^MAT-(body_hoodie2?|body_hoodie_line|mk_rib)$/, LEGM = /^MAT-body_jeans$/;
 const PAT = {
   knit: `float rib=.93+.07*sin(q.x*900.); c*=rib; float y=q.y; float d=abs(fract(q.x*26.)-.5)*2.; float band=step(abs(y-.53),.028)*step(abs(y-.53)/.028,1.-d);
-    float ln=step(abs(y-.493),.0025)+step(abs(y-.567),.0025); vec2 g=fract(vec2(q.x*38.,(y-.455)*38.))-.5; float dots=step(length(g),.2)*(step(abs(y-.455),.012)+step(abs(y-.605),.012));
+    float ln=step(abs(y-.493),.0025)+step(abs(y-.567),.0025); vec2 g=fract(vec2(q.x*38.,(y-(y>.53?.605:.455))*38.+.5))-.5; float dots=step(length(g),.2)*(step(abs(y-.455),.012)+step(abs(y-.605),.012));
     c=mix(c,vec3(.97,.95,.92),clamp(band+ln+dots,0.,1.));`,
   plaid: `float u=q.x, v=q.y; float a=step(fract(u*28.),.3), b=step(fract(v*28.),.3); c*=1.-.16*(a+b); c=mix(c,vec3(1.),.10*a*b);
     float w=step(abs(fract(u*28.)-.65),.025)+step(abs(fract(v*28.)-.65),.025); c=mix(c,vec3(.98),clamp(w,0.,1.)*.55);`,
@@ -213,15 +213,18 @@ const PAT = {
   tiedye: `vec2 d=vec2(q.x+.003,q.y-.50); float r=length(d)*(1.+.12*sin(atan(d.y,d.x)*5.)); float a=atan(d.y,d.x)+r*26.; float f=fract(a/6.2832*2.+.12*sin(r*140.)+.05*sin(q.x*310.)*sin(q.y*270.));
     f=clamp(f,0.,.9999); vec3 k1=c, k2=vec3(1.,.80,.36), k3=vec3(.30,.78,.80), k4=vec3(.60,.42,.92); float g=f*4.; vec3 t=g<1.?mix(k1,k2,smoothstep(.55,1.,g)):g<2.?mix(k2,k3,smoothstep(.55,1.,g-1.)):g<3.?mix(k3,k4,smoothstep(.55,1.,g-2.)):mix(k4,k1,smoothstep(.55,1.,g-3.));
     c=mix(vec3(.98,.96,.95),t,.86); c=mix(c,vec3(1.,.97,.95),.75*smoothstep(.016,.004,r));`,
-  hearts: `vec2 g=vec2((q.x+.003)*25.,(q.y-.02)*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; float fr=step(-.02,q.z); p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(d)+.02; float h=1.-smoothstep(.42-w,.42+w,d);
-    c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(.392,q.y)*step(q.y,.60));`,
+  hearts: `vec2 g=vec2(atan(q.x+.003,q.z-.026)*1.9099+.5,(q.y-.02)*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(g.y)*2.6+.02; float h=1.-smoothstep(.42-w,.42+w,d); c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(9.9,ro)*step(ro,13.1));`, /* hearts2-p1 */
+  heartsSl: `float ar=abs(q.x+.003); vec2 g=vec2(atan(ar-.09-.35*(.5-q.y),q.z-.006)*.9549,(q.y-.02-.2*(ar-.12))*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(g.y)*2.6+.02; float h=1.-smoothstep(.42-w,.42+w,d); c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(8.9,ro)*step(ro,14.1));`,
+  heartsCf: `c*=.94+.06*sin(q.x*900.);`,
   dots: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*4.775,q.y*42.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*3.342,q.y*42.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; float d=length(p), w=fwidth(g.y)+.01; c=mix(c,vec3(.99,.97,.94),1.-smoothstep(.25-w,.25+w,d)); float b=step(abs(q.y-.394),.0075); c=mix(c,vec3(.05,.03,.04),b);`,
   flowers: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*3.183,q.y*28.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*2.228,q.y*28.); vec2 cl=floor(g); vec2 rn=fract(sin(vec2(dot(cl,vec2(12.9,78.2)),dot(cl,vec2(39.3,11.1))))*43758.5); vec2 p=fract(g)-.5-(rn-.5)*.24; float r=length(p), an=atan(p.y,p.x)+rn.x*6.; float w=fwidth(r)+.01;
     float R=(.30+.09*rn.y)*(.72+.28*abs(cos(an*2.5))); float fl=1.-smoothstep(R-w,R+w,r); vec3 fc=rn.x<.45?vec3(1.,.98,.95):rn.x<.75?vec3(1.,.62,.76):vec3(1.,.86,.45); vec2 l=p-vec2(.30,-.27); float lf=1.-smoothstep(.0,.04,length(l*vec2(1.,2.1)*mat2(.8,.6,-.6,.8))-.11); c=mix(c,vec3(.30,.60,.36),lf); c=mix(c,fc,fl); c=mix(c,vec3(.98,.70,.18),1.-smoothstep(.085-w,.085+w,r));
     float b=step(abs(q.y-.394),.0065); c=mix(c,vec3(1.,.97,.94),b);`,
-  soccer: `float ar=abs(q.x+.003); float w=.0008; float sd=smoothstep(.062-w,.062+w,ar)*step(ar,.098)*step(q.y,.545); c=mix(c,c*.72,sd); float pin=fract(q.x*62.); c*=1.-.07*step(.5,pin)*(1.-sd); float sl=step(.108,ar)*step(q.y,.527+.0*ar); float hem=step(q.y,.374); float st=smoothstep(.0014,.0006,abs(ar-.0615))*step(q.y,.545); c=mix(c,vec3(.99,.98,.97),clamp(sl+hem+st,0.,1.));`,
-  varsity: `float ar=abs(q.x+.003); float sl=smoothstep(.0985,.0995,ar+.16*(q.y-.56)*step(.50,q.y)); float cf=step(.112,ar)*step(q.y,.402); vec3 b0=c; c=mix(c,vec3(.97,.94,.87),sl*(1.-cf)); float s1=step(abs(q.y-.374),.0030)+step(abs(q.y-.362),.0018); c=mix(c,vec3(.97,.94,.87),clamp(s1,0.,1.)*(1.-step(.112,ar)));
-    float s2=step(abs(q.y-.374),.0045); c=mix(c,vec3(.97,.94,.87),cf*s2);`,
+  varsity: `float s1=step(abs(q.y-.374),.0030)+step(abs(q.y-.362),.0018); c=mix(c,vec3(.97,.94,.87),clamp(s1,0.,1.));`, /* vars2-p1: every piece its own colour */
+  varsitySl: `float d=abs(q.x+.003)-.061-.365*(q.y-.50); float w=fwidth(d); c=mix(c,vec3(.97,.94,.87),smoothstep(-w,w,d));`,
+  varsityCf: `float d=abs(q.y-.372-.2*(abs(q.x+.003)-.14)); float w=fwidth(d); c=mix(c,vec3(.97,.94,.87),1.-smoothstep(.0045-w,.0045+w,d));`,
+  soccer: `float ar=abs(q.x+.003)-max(0.,q.y-.495)*.9; float w=.0008; float sd=smoothstep(.062-w,.062+w,ar); c=mix(c,c*.72,sd); float pin=fract(q.x*62.); c*=1.-.07*step(.5,pin)*(1.-sd); float hem=step(q.y,.374); float st=smoothstep(.0014,.0006,abs(ar-.0615)); c=mix(c,vec3(.99,.98,.97),clamp(hem+st,0.,1.));`,
+  soccerSl: `float ar=abs(q.x+.003); c*=1.-.07*step(.5,fract(q.x*62.)); float d=q.y-.509-.33*(ar-.055); float w=fwidth(d); c=mix(c,vec3(.99,.98,.97),1.-smoothstep(.0065-w,.0065+w,d));`,
   /* wear-p9 */ undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
   mjean: `float a=atan(q.x+.003,q.z-.01);float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);
     float hy=smoothstep(.312,.302,q.y); float fr=fract(sin(dot(floor(vec2(a*90.,q.y*700.)),vec2(12.9,78.2)))*43758.5); c=mix(c,min(c*1.7+.12,vec3(1.)),hy*(.45+.55*fr));
@@ -253,10 +256,11 @@ const PAT = {
   mleo: `float a=atan(q.x+.003,q.z-.01);vec2 uv=vec2(a*3.4,q.y*36.); vec2 cl=floor(uv); vec2 o=vec2(fract(sin(dot(cl,vec2(12.9,78.2)))*43758.5),fract(sin(dot(cl,vec2(39.3,11.1)))*24634.6))*.4-.2;
     vec2 p=fract(uv)-.5-o; float pa=atan(p.y,p.x); float d=length(p*vec2(1.,1.25))*(1.+.12*sin(pa*2.+cl.x*1.7)); float gap=step(.22,fract(pa*.477+o.x*3.));
     float ring=smoothstep(.29,.26,d)*smoothstep(.14,.18,d)*gap; float core=smoothstep(.18,.14,d); c=mix(c,c*.72,core); c=mix(c,vec3(.16,.11,.08),ring);` };
-function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const code = PAT[key]; const uM = { value: M || new T.Matrix4() };
+/* cov-p1 */ const COV = `{ float ar=abs(q.x+.003); float k=step(.40+.2*max(0.,ar-.10),q.y)*step(.384,q.y)*step(q.y,.60)*(1.-step(ar,.062)*step(.545,q.y)); c=mix(c,uCov,k); }`;
+function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const cv = /^cov_(\w*)_([0-9a-f]{6})$/.exec(key), uC = cv && { value: new T.Color(parseInt(cv[2], 16)) }; if (cv) key = 'cov_' + cv[1]; const code = cv ? (PAT[cv[1]] ? '{ ' + PAT[cv[1]] + ' }' : '') + COV : PAT[key]; const uM = { value: M || new T.Matrix4() };
   if (key === 'leather') { c.roughness = .42; c.metalness = .06 } if (key === 'plaid' || key === 'denim') { c.roughness = .92; c.metalness = 0 }
-  if (code) { c.onBeforeCompile = sh => { sh.uniforms.uPatM = uM; sh.vertexShader = 'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPatPos = (uPatM * vec4(position, 1.0)).xyz;');
-      sh.fragmentShader = 'varying vec3 vPatPos;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = vPatPos; vec3 c = diffuseColor.rgb; ' + code + ' diffuseColor.rgb = c; }') };
+  if (code) { c.onBeforeCompile = sh => { sh.uniforms.uPatM = uM; if (uC) sh.uniforms.uCov = uC; sh.vertexShader = 'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPatPos = (uPatM * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vPatPos;\n' + (uC ? 'uniform vec3 uCov;\n' : '') + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = vPatPos; vec3 c = diffuseColor.rgb; ' + code + ' diffuseColor.rgb = c; }') };
     c.customProgramCacheKey = () => 'gnpat_' + key }
   return c }
 const SKM = /^MAT-mk_skirt$/, SKN = ['mk_skirt', 'mk_dress_skirt', 'mk_dress_long_skirt'];
@@ -267,6 +271,8 @@ function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).fin
     if (!want && SKM.test(nm)) want = c && c.skirtpat ? c.pat : (c2 && c2.skpat) || null;
     if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies) || SKN.some(k => P.meshes[k] && P.meshes[k].visible)) && !(c && c.legs)) want = 'undies'; /* wear-p9: shorts under minis */
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
+    if (want === 'varsity' || want === 'soccer' || want === 'hearts') want = /_sleeves$/.test(n) ? want + 'Sl' : want !== 'soccer' && /cuffs|rib_collar/.test(n) && (want === 'hearts' || /cuffs/.test(n)) ? want + 'Cf' : want; /* vars2-p1 */
+    if (nm === 'MAT-body_skin') { const b = ['mk_sweater_body', 'body_hoodie'].map(k => P.meshes[k]).find(b => b && b.visible && b.material && b.material.color), sl = ['mk_crew_sleeves', 'body_sleeves'].some(k => P.meshes[k] && P.meshes[k].visible); if (b && sl) want = 'cov_' + (want || '') + '_' + b.material.color.getHexString() }
     if (want) { if (mat.userData.patKey !== want) { const pm = patMat(src, want, rootM(P, m)); pm.userData.patKey = want; m.material = pm } } else if (mat.userData.patSrc) m.material = src }
   for (const n of ['body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const hide = !!(((c && c.legs && (n !== 'body_jeans_cuffs' || c.cuffs)) || (c2 && c2.hide && !(c && c.legs))) && !(n === 'body_jeans_cuffs' && P.wearTuck));
     if (hide) { if (m.userData.wearShownO == null) m.userData.wearShownO = m.visible; m.visible = false } else if (m.userData.wearShownO != null) { m.visible = m.userData.wearShownO; m.userData.wearShownO = null }
