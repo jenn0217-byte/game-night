@@ -602,3 +602,5 @@ html.upr #tvstage .qbmsg .qbres{flex-direction:column;gap:2px;padding-left:12px;
 html:root:not(.land):not(.big) #tvstage .sntv{inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
 html:not(.land) #gm .snmid{align-items:center}html:not(.land) #gm .snstick{flex:none;width:min(44%,calc(var(--tvpad)*.4));margin:0 4%}html:not(.land) #gm .snduck{align-self:stretch;flex:1}
 @media (orientation:portrait),(max-height:500px){#tvstage .chtv .chprompt{display:none!important}}
+/* sp37-bx Boxing start card on a phone: white like the other start cards, fighters big enough to see */
+@media (max-aspect-ratio:1/1){html body .bxtv .bxhud .bxcard:has(.bxvs),html body .bxtv .bxcard:has(.bxvs){background:#fff!important;border-color:#F2559A!important;transform:translate(-50%,-50%) scale(1.45)!important}html:root body .bxtv .bxcard .bxvs{color:#2A2D3A!important}html:root body .bxtv .bxcard .bxvs em{color:#E22D79!important}}

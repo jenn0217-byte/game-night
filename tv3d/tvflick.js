@@ -137,6 +137,8 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
   wallX(S){return S.bx+(50-S.bx)*.45},
   fin(S,pts,txt,x){if(S.ball){const B=S.ball;B.res=pts?'goal':/SAVED/.test(txt)?'save':/BLOCK/.test(txt)?'block':/CROSSBAR/.test(txt)?'bar':'miss';B.tr=B.t;B.kx=S.gk.x}S.score+=pts;S.res.push(pts>0);S.flash={txt,pts,t:performance.now()};S.wait=1;
     S.done=1},
+  word37(c,S,H,now){
+    if(S.flash){const F=S.flash,a=(now-F.t)/1000,big=F.txt.length<9?11:9,end=F.pts?1.7:1.1,pop=a<.18?.7+a/.18*.4:a<.3?1.1-(a-.18)/.12*.1:1;c.save();c.globalAlpha=Math.min(1,a*6)*(a>end?Math.max(0,1-(a-end)*4):1);c.translate(50,H*.6);c.scale(pop,pop);WII.bigText(c,F.txt,0,0,big,F.pts?'#FFD60A':'#FFFFFF',F.pts?'#F08A12':'#9BB4D6');if(F.pts)WII.bigText(c,'+'+F.pts,0,10,6,'#FFFFFF','#9BB4D6');c.restore()}},
   draw(c,S){const H=S.H,tf=c.getTransform(),key=tf.a+'|'+H,now=performance.now();
     if(!FK.bg||FK.key!==key){const o=document.createElement('canvas');o.width=Math.round(100*tf.a);o.height=Math.round(H*tf.d);const oc=o.getContext('2d');oc.setTransform(tf.a,0,0,tf.d,0,0);FK.G=fkStatic(oc,H,arcRng(7));FK.bg=o;FK.key=key}
     const G=FK.G;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(FK.bg,0,0);c.restore();
@@ -184,7 +186,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
       if(q<.35){const s=1+Math.sin(q/.35*Math.PI)*.45;eye(Bu.x,Bu.y,6.5,Bu.c[0],Bu.c[1],Bu.n,s)}
       c.globalAlpha=1-q;for(let k=0;k<3;k++){c.strokeStyle=Bu.c[k%2];c.lineWidth=1.2-k*.3;c.beginPath();c.arc(Bu.x,Bu.y,4+e*(10+k*6),0,7);c.stroke()}
       for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,dd=4+e*16;c.fillStyle=i%2?Bu.c[0]:'#fff';c.save();c.translate(Bu.x+Math.cos(a)*dd,Bu.y+Math.sin(a)*dd);c.rotate(a+q*4);c.fillRect(-.8,-.8,1.6,1.6);c.restore()}c.restore()}}
-    if(S.flash){const F=S.flash,a=(now-F.t)/1000,big=F.txt.length<9?11:9,end=F.pts?1.7:1.1,pop=a<.18?.7+a/.18*.4:a<.3?1.1-(a-.18)/.12*.1:1;c.save();c.globalAlpha=Math.min(1,a*6)*(a>end?Math.max(0,1-(a-end)*4):1);c.translate(50,H*.6);c.scale(pop,pop);WII.bigText(c,F.txt,0,0,big,F.pts?'#FFD60A':'#FFFFFF',F.pts?'#F08A12':'#9BB4D6');if(F.pts)WII.bigText(c,'+'+F.pts,0,10,6,'#FFFFFF','#9BB4D6');c.restore()}
+    if(!(window.FK3&&FK3.kick))this.word37(c,S,H,now);
     if(!B&&!S.over&&!S.wait){const on=!!S.sw,r0=(window.FK3&&FK3.on&&FK3.UM)?(on?2.9:2.6)*(FK3.BS||1):(on?7.7:7),q0=r0/7;GFSH(c,S.bx+.8*q0,G.bY+6*q0,6.2*q0,1.8*q0,.5);
       if(on){c.save();c.globalAlpha=.35+.15*Math.sin(now/90);c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.arc(S.bx,G.bY,r0+2,0,7);c.stroke();c.restore()}
       fkBall(c,S.bx,G.bY,r0,0);}
@@ -345,7 +347,7 @@ function fkSnd(k,pw){return window.__fkSnd&&window.__fkSnd(k,pw);try{if(window.G
   function draw(el, S0) {
     const cv = el.querySelector('canvas.fkc'), c = cv.getContext('2d'), S = W.S;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, SW, 1080); c.setTransform(K, 0, 0, K, 0, 0);
-    S.res = []; FKGAME.draw(c, S); if (window.FK3 && FK3.kick) FK3.kick(c, W, S, H, fkG(H));
+    S.res = []; FKGAME.draw(c, S); if (window.FK3 && FK3.kick) { FK3.kick(c, W, S, H, fkG(H)); FKGAME.word37(c, S, H, performance.now()) }
   }
   /* the kicker's character stands just left of the ball, steps in and kicks when the shot goes */
   function figPos(el, S0) {
