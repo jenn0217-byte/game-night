@@ -607,3 +607,5 @@ html:not(.land) #gm .snmid{align-items:center}html:not(.land) #gm .snstick{flex:
 /* u35-go */
 html:root.tv3d body[data-ph=setup] #gm :is(button.go,button.start,.gobtn,button[data-a$="-go"],button[data-a$="-start"]):not([aria-pressed]){background:#2A2D3A!important;border-color:transparent!important;color:#fff!important}
 /* /u35-go */
+/* sp38 Derby turn and score cards: white like every other card */
+html:root body :is(.hdup,.hdtally){background:#fff!important;color:#2A2D3A!important;border-color:#F2559A!important;box-shadow:0 1rem 2.4rem rgba(0,0,0,.18)!important}html:root body .hdup .fig{width:230px;height:230px}html:root body .hdtally .fig{width:260px;height:260px}html:root body .hdtally h2{color:#E0357F!important;-webkit-text-stroke:0!important;text-shadow:none!important}html:root body :is(.hdup,.hdtally) :is(b,span,p){color:#2A2D3A!important;text-shadow:none!important}html:root body .hdtally .row i.hr{background:#F2559A!important;color:#fff!important}@media (max-aspect-ratio:1/1){html:root body :is(.hdup,.hdtally){top:38%!important;transform:translate(-50%,-50%) scale(1.25)!important}}
