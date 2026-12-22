@@ -423,7 +423,8 @@
       const k = G.qmK = (G.qmK || 0) + ((mom ? 1 : 0) - (G.qmK || 0)) * .06, cx = G.qmX = G.qmX == null ? tx : G.qmX + (tx - G.qmX) * .12, cz = G.qmZ = G.qmZ == null ? tz : G.qmZ + (tz - G.qmZ) * .12;
       /* sp34-qb: before the snap the camera stands by the line of scrimmage (players big), it swings out to the whole field on the hike */
       const pre = !W.hiked && !W.res && W.ol && W.ol[1] && !window.__qbhCam ? 1 : 0; G.preK = G.preK == null ? pre : G.preK + (pre - G.preK) * (pre ? .05 : .13);
-      const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); { const e = G.preK * (1 - k); if (e > .002) G.cam.position.lerp(new T.Vector3((W.ol ? W.ol[1].x : 0) + 4, 24, 42), e); G.cam.lookAt(L3(G.camX, cx - 1) + e * ((W.ol ? W.ol[1].x : 0) + 3 - L3(G.camX, cx - 1)), L3(0, 2.6) + e * 2, L3(-6, cz) * (1 - e)) } /* in front of the runner: faces, chasers behind */ }
+      const Q9 = qbNear(T, G, B); /* qbnear-p1 */ if (Q9) { const e = G.preK * (1 - k), ox = W.ol ? W.ol[1].x : 0; G.cam.position.copy(Q9.p).lerp(Q9.a.set(cx + 13, 9.5, cz + 21), k).lerp(Q9.b.set(ox + 4, 24, 42), e); G.cam.lookAt(Q9.l.lerp(Q9.a.set(cx - 1, 2.6, cz), k).lerp(Q9.b.set(ox + 3, 2, 0), e)) } else {
+      const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); { const e = G.preK * (1 - k); if (e > .002) G.cam.position.lerp(new T.Vector3((W.ol ? W.ol[1].x : 0) + 4, 24, 42), e); G.cam.lookAt(L3(G.camX, cx - 1) + e * ((W.ol ? W.ol[1].x : 0) + 3 - L3(G.camX, cx - 1)), L3(0, 2.6) + e * 2, L3(-6, cz) * (1 - e)) } /* in front of the runner: faces, chasers behind */ } }
     if (QM.arms && QM.arms.length) { G.scene.updateMatrixWorld(true); for (const [key, kind, kk] of QM.arms) { try { qmArms(T, GN3DG.rec(QM.W3, key), kind, kk) } catch (e) { } } }
     try { qbHold(G) } catch (e) { } /* qbhold-p1 */
     window.GNB && window.GNB(T, G.scene); G.R.render(G.scene, G.cam);
@@ -432,6 +433,24 @@
     if (W.res && W.t - W.res.t < 3.2) { const R0 = W.res, good = R0.pts > 0; mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}</div>` }
     else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : 'touch the field to hike'}</span></div>`;
     paint(msg, mh);
+  }
+  /* ---- qbnear-p1: the camera keeps the quarterback, the receivers and the target just inside the picture, then follows the ball ---- */
+  const QN = { off: /[?&]qbnear=0/.test(location.search) };
+  function qbNear(T, G, B) {
+    if (QN.off || window.__qbnOff) return null;
+    const C = G.qn || (G.qn = { p: new T.Vector3(), l: new T.Vector3(), a: new T.Vector3(), b: new T.Vector3(), c: null, t: 0 }), now = performance.now(), dt = Math.min(.1, (now - C.t) / 1000 || .016); C.t = now;
+    const P = [], add = (x, y, h) => P.push([x, h || 0, y - MID]), man = (q, m) => { add(q.x - m, q.y, 0); add(q.x + m, q.y, 3.6) };
+    if (B && !B.done) { const f = Math.min(1, B.t / B.dur), n = W.wr.reduce((a, b) => Math.hypot(b.x - B.tx, b.y - B.ty) < Math.hypot(a.x - B.tx, a.y - B.ty) ? b : a); man({ x: B.x0 + (B.tx - B.x0) * f, y: B.y0 + (B.ty - B.y0) * f }, 4); add(B.x0 + (B.tx - B.x0) * f, B.y0 + (B.ty - B.y0) * f, G.ball.position.y + 1); man({ x: B.tx, y: B.ty }, 4); man(n, 3) }
+    else if (!B && !W.res && !W.car) { man(W.qb, 3); W.wr.forEach(q => { man(q, 3); if (W.hiked) add(q.x + 6, q.y, 0) }); if (W.hiked && W.aimOn) man(W.aim, 3) }
+    if (P.length || !C.c) {
+      if (!P.length) man(W.qb, 14);
+      // the picture is 37 degrees high; an upright phone sees only the middle of it (--vx = pixels cut off each side)
+      const R = document.documentElement, vx = R.classList.contains('upr') ? parseFloat(R.style.getPropertyValue('--vx')) || 0 : 0, tv = Math.tan(37 * Math.PI / 360), th = tv * 16 / 9 * (1 - vx / 960), S = Math.sin(.6), K = Math.cos(.6);
+      const fit = (u, lo, hi) => { let a = -1e9, b = 1e9; for (const q of P) { const d = -q[1] * S - q[2] * K, v = u ? q[1] * K - q[2] * S : q[0]; a = Math.max(a, v - hi * d); b = Math.min(b, v + lo * d) } return [a, b, lo, hi, (a - b) / (lo + hi)] };
+      const X = fit(0, th * .92, th * .92), Y = fit(1, tv * .82, tv * .7), D = Math.max(44, Math.min(112, Math.max(X[4], Y[4]))), mid = F => (F[0] - F[3] * D + F[1] + F[2] * D) / 2, w = [mid(X), mid(Y), D];
+      if (!C.c) C.c = w; else { const e = 1 - Math.exp(-dt * (B ? 5 : D > C.c[2] ? 6 : 3)); C.c = C.c.map((v, i) => v + (w[i] - v) * e) }
+    }
+    const [x, y, D] = C.c, S = Math.sin(.6), K = Math.cos(.6); C.p.set(x, y * K + D * S, -y * S + D * K); C.l.set(x, y * K, -y * S); return C;
   }
   /* ---- spx-p8: a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad ---- */
   function qbCam(el, S0, G) {
@@ -482,7 +501,7 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
 .qbtv canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .qbhud{position:absolute;left:28px;right:28px;top:22px;display:flex;align-items:center;gap:18px;z-index:3}
 .qbmsg{position:absolute;inset:0;z-index:4;pointer-events:none}
-.qbres{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) skewX(-8deg);display:flex;align-items:center;gap:26px;padding:18px 54px;background:linear-gradient(#25234d,#171722);border:6px solid #F2559A;border-radius:22px;box-shadow:0 14px 0 rgba(0,0,0,.35),0 0 60px rgba(0,0,0,.35);animation:qbpop .45s cubic-bezier(.3,1.6,.5,1)}
+html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transform:translate(-50%,-50%) skewX(-8deg);display:flex;align-items:center;gap:26px;padding:18px 54px;background:linear-gradient(#25234d,#171722);border:6px solid #F2559A;border-radius:22px;box-shadow:0 14px 0 rgba(0,0,0,.35),0 0 60px rgba(0,0,0,.35);animation:qbpop .45s cubic-bezier(.3,1.6,.5,1)}
 .qbres b{font-family:"SW Display",sans-serif;font-weight:400;font-size:104px;line-height:1;letter-spacing:2px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.35)}
 .qbres em{font-style:normal;font-family:"SW Display",sans-serif;font-size:96px;color:#FFC1DA;text-shadow:0 6px 0 rgba(0,0,0,.35)}
 .qbres.td{background:linear-gradient(#E8414B,#a81f2c)}.qbres.td b{font-size:128px}.qbres.ok{background:linear-gradient(#2fae5c,#1b7a3c)}.qbres.no{border-color:#ffffff;background:linear-gradient(#4a4a6a,#25243e)}
