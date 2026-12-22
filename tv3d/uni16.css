@@ -744,3 +744,9 @@ html.tv:root body .bgover{background:linear-gradient(#FFF3F8f7,#FFDCEBf7);color:
 html.ph:root body .lcpad{background:#fff}html.ph:root body .lcpad .aim{border-color:#F7B6D2}html.ph:root body .lcpad .aim i:not(.on){background:#2a2d3a55}html.ph:root body .lcpad .hint{color:#2A2D3A;opacity:.8;font-weight:600}
 html.tv:root body .lccount small{background:#fff;color:#2A2D3A}
 /* ===== end uni16-p34 */
+/* rv10-scm */
+html:root:root body .hdballs i.out{background:#D9DCE6!important;color:#2A2D3A!important;font-size:17px}html:root:root body .bwf i{color:#5A5D6B!important;font-size:15px}
+/* rv10-oph */
+html:root:root body .opph>p.hs{color:#2A2D3A!important;opacity:1;text-align:center;font-weight:700}
+/* Sea Battle with 5: every ship of a fleet on one line */
+html.tv .secard:nth-child(5) .se-trk,html.tv .secard:has(~.secard:nth-child(5)) .se-trk{flex-wrap:nowrap;gap:3px 4px;--th:21px}
