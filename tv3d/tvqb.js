@@ -525,7 +525,7 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) return paint(el, `<div class="qbwait"><b>Watch the TV</b><span>QB Toss is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0]) return paint(el, `<div class="qbwait">${L.fig(me, 'happy')}<b>QB Toss</b><span>${nm(S, p.P[0])} starts the game. On your turn: touch to hike, drag to aim, let go to throw.</span></div>`);
-        return paint(el, `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Tap to start, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">THROWS EACH</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 13 / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`);
+        return paint(el, `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Tap to start, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many throws?</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 13 / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`);
       }
       const mine = p.kicker === me, round = p.sd ? 'Sudden death' : `Throw ${p.round} of ${p.n}`;
       if (mine && (p.phase === 'aim' || p.phase === 'play')) {
