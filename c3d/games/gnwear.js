@@ -283,15 +283,15 @@ export function wear(P, items) {
 export function mapOf(P) { captureRest(P); return radiusMap(hairPts(P)) }
 export function refit(P) {
   const R = P.wearRest; if (!P.wearLoaded) return; P.root.updateMatrixWorld(true); for (const o of P.wearObjs || []) o.removeFromParent(); P.wearObjs = [];
-  const cur = radiusMap(hairPts(P)), D = deltaMap(cur); const fx = { clip: [], tuck: 0, drape: null };
+  /* wearlz-p1 */ let cur_ = null, D_ = null; const curF = () => cur_ || (cur_ = radiusMap(hairPts(P))), DF = () => D_ || (D_ = deltaMap(curF())); const fx = { clip: [], tuck: 0, drape: null };
   P.wearFeet = P.wearItems.some(it => CFG[it.id] && CFG[it.id].feet); P.wearJeans = jeansOn(P);
   P.wearTuck = Math.max(0, ...P.wearItems.map(it => (CFG[it.id] && CFG[it.id].tuck) || 0)); hideShoes(P); outfitFx(P);
   P.wearItems.forEach((it, k) => { const c = CFG[it.id]; if (!c) return; if (c.feet) { feetItem(P, it, P.wearLoaded[k]); return } if (c.body) { bodyItem(P, it, P.wearLoaded[k]); return } const bone = P.bones[c.bone], BM = R.bone[c.bone]; if (!bone || !BM) return;
     if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) }); if (c.tuck) fx.tuck = 1; if (c.drape) fx.drape = c.drape;
-    const off = c.anchor ? anchorOff(cur, c.anchor) : null; const inv = BM.clone().invert(); const col = c.clip ? bandDelta(D, c.clip) : null;
+    const off = c.anchor ? anchorOff(curF(), c.anchor) : null; const inv = BM.clone().invert(); const col = c.clip ? bandDelta(DF(), c.clip) : null;
     for (const part of P.wearLoaded[k]) { const geo = part.geo.clone(); const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)), how = rule && c.rules[rule];
-      if (how === 'side') { const sd = /-1$/.test(part.name) ? -1 : 1, o2 = anchorOff(cur, [sd * 90, -5]); geo.translate(o2[0], o2[1], o2[2]) }
-      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) deform(geo, D, c.deform || [-.03, .08], col);
+      if (how === 'side') { const sd = /-1$/.test(part.name) ? -1 : 1, o2 = anchorOff(curF(), [sd * 90, -5]); geo.translate(o2[0], o2[1], o2[2]) }
+      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) deform(geo, DF(), c.deform || [-.03, .08], col);
       let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
       else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
       if (mat.transparent) mat.depthWrite = false;
