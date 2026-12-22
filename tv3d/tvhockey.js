@@ -180,7 +180,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
 .hypad::after{content:"";position:absolute;left:50%;bottom:0;width:62%;height:120px;margin-left:-31%;border-radius:50% 50% 0 0/100% 100% 0 0;border:3px solid var(--pc);border-bottom:0;opacity:.5}
 .hypad .dot{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 12px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25);pointer-events:none;left:50%;top:88%}
 .hypad .hint{position:absolute;left:0;right:0;top:38%;font-weight:900;font-size:18px;color:#1d4f9c;opacity:.7;pointer-events:none}
-.hylv{display:flex;gap:6px;justify-content:center}.hylv i{width:16px;height:16px;border-radius:50%;background:rgba(127,127,127,.25)}.hylv i.on{background:#F5B800}
+.hylv{display:flex;gap:6px;justify-content:center}.hylv i{width:16px;height:16px;border-radius:50%;background:rgba(127,127,127,.25)}.hylv i.on{background:var(--pink,#FF4F9A)}
 .hyseg{display:flex;gap:6px;margin:6px 0 12px}.hyseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.hyseg button.on{background:#1F6BFF;color:#fff}
 .hylbl{font-weight:900;font-size:14px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
 .hywait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.hywait b{font-size:24px}.hywait span{font-size:16px;font-weight:700;opacity:.85}
