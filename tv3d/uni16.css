@@ -733,3 +733,12 @@ html.tv:root body .advtop .tk{background:#fff!important;color:#2A2D3A!important;
 html.tv:root body .advcp{background:#fff!important;color:#2A2D3A!important;font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .advcp small{color:#C2337A!important}
 html.tv:root body .advset .how>div{background:#FFE3EF!important;color:#2A2D3A!important}html.tv:root body .advset *{text-transform:none!important;letter-spacing:0!important}html.ph:root body .advstk small{display:none}html.tv:root body .advset .how b{color:#C2337A!important}
 /* ===== end uni16-p33 */
+
+/* ===== uni16-p34 (uni45) */
+html.tv:root body .tvkroot{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB)}html.tv:root body .tvkload{color:#C2337A;font-family:Fredoka,sans-serif;font-weight:700}
+html.tv:root body .tvkres:not([hidden]){background:linear-gradient(#FFF3F8f5,#FFDCEBf5);color:#2A2D3A}html.tv:root body .tvkres .tvkban{background:#fff!important;border-color:#F2559A;color:#C2337A!important;font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:0;transform:none;box-shadow:0 .8vh 0 rgba(194,58,120,.18)}
+html.tv:root body .tvkres .tvkrow{background:#fff!important;color:#2A2D3A!important}html.tv:root body .tvkres .tvkrow.h{box-shadow:0 0 0 .4vh #F2559A,0 .7vh 0 rgba(194,58,120,.16)!important}html.tv:root body .tvkres .tvkrow i{border-color:#F7B6D2}html.tv:root body .tvkres :is(.tvkrow b,.tvkrow .pt){font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .tvkres .tvkfoot{color:#2A2D3A;opacity:1}
+html.tv:root body .bgover{background:linear-gradient(#FFF3F8f7,#FFDCEBf7);color:#2A2D3A}html.tv:root body .bgover h1{color:#F2559A;-webkit-text-stroke:12px #fff;font-family:Fredoka,sans-serif;font-weight:700;filter:drop-shadow(0 6px 0 rgba(194,58,120,.2))}html.tv:root body .bgover .tbl div{background:#fff;color:#2A2D3A;box-shadow:0 0 0 3px #F7B6D2}html.tv:root body .bgover .tbl span{color:#F2A81D!important}
+html.ph:root body .lcpad{background:#fff}html.ph:root body .lcpad .aim{border-color:#F7B6D2}html.ph:root body .lcpad .aim i:not(.on){background:#2a2d3a55}html.ph:root body .lcpad .hint{color:#2A2D3A;opacity:.8;font-weight:600}
+html.tv:root body .lccount small{background:#fff;color:#2A2D3A}
+/* ===== end uni16-p34 */
