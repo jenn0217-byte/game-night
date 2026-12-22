@@ -352,7 +352,7 @@ class Live {
       const r1 = p.rest[b1.name].q, r2 = p.rest[b2.name].q, tl = new T.Vector3(0, .19, 0).applyQuaternion(r2).add(b2.position).applyQuaternion(r1).add(b1.position);
       this.hair.push({ b1, b2, i1: this.ix[b1.name], i2: this.ix[b2.name], a: b1.position.clone(), tl, S: null, V: new T.Vector3(), P: new T.Vector3(), n: new T.Vector3(-b1.position.x, 0, -b1.position.z).normalize() }) }
   }
-  restore() { const B = this.B, t = this.tch; for (let i = 0; i < B.length; i++) if (t[i]) { B[i].quaternion.copy(this.base[i]); t[i] = 0 } const h = this.p.bones.hips; if (h && this.hp) { h.position.copy(this.hp); this.hp = null } if (this.by != null) { this.p.body.position.y -= this.by; this.by = null } }
+  restore() { const B = this.B, t = this.tch; for (let i = 0; i < B.length; i++) if (t[i]) { B[i].quaternion.copy(this.base[i]); t[i] = 0 } const h = this.p.bones.hips; if (h && this.hp) { h.position.copy(this.hp); this.hp = null } if (this.by != null) { this.p.body.position.y -= this.by; this.by = null } if (this.sy) { this.p.body.position.y -= this.sy; this.sy = 0 } }
   blend(d) { for (let i = 0; i < this.B.length; i++) this.from[i].copy(this.last[i]); this.bl = d; this.blD = d }
   save() { for (let i = 0; i < this.B.length; i++) this.base[i].copy(this.B[i].quaternion) }
   rot(n, x, y, z) { // extra degrees about the body's own axes (x+ = lean forward for the trunk)
@@ -361,7 +361,7 @@ class Live {
     this.B[i].quaternion.multiply(Q.q2.copy(A[0]).multiply(Q.q).multiply(A[1])); this.tch[i] = 1 }
   pre(dt) { // before the clip moves on: the walk keeps pace with the ground
     const p = this.p, a = p.anim === 'walk' && p.acts.walk; if (!a || dt <= 0) return; const sp = this.sp || 0;
-    if (sp > .12 && sp < 9) { const f0 = sp / LV_STRIDE, w = Math.max(.7, f0 < 1.3 ? f0 : Math.min(2.8, 1.3 * Math.sqrt(f0 / 1.3))); this.str = lvCl(f0 / w, 2.2); this.wk = this.wk ? this.wk + (w - this.wk) * Math.min(1, dt * 8) : w; a.timeScale = this.wk / (p.mixer && p.mixer.timeScale || 1) } else { this.wk = 0; this.str = 1 } }
+    if (sp > .12 && sp < 9) { const f0 = sp / LV_STRIDE, w = Math.max(.7, f0 < 1.3 ? f0 : Math.min(2.8, 1.3 * Math.sqrt(f0 / 1.3))); this.str = lvCl(f0 / w, 2.2); this.wk = this.wk ? this.wk + (w - this.wk) * Math.min(1, dt * 8) : w; const bk = !(typeof window !== 'undefined' && window.__gnstpOff) && (this.fs || 0) < -.45 * sp; a.timeScale = (bk ? -1 : 1) * this.wk / (p.mixer && p.mixer.timeScale || 1) } else { this.wk = 0; this.str = 1 } }
   post(dt) {
     const p = this.p, Q = lvTmp(), an = p.anim || 'idle'; this.age += dt; const t = this.age * this.rate + this.s, on = lvSm(this.age / .6);
     this.idw = (this.idw || 0) + ((LV_IDLE[an] || 0) - (this.idw || 0)) * Math.min(1, dt * 5); const w = this.idw * on;
@@ -385,7 +385,7 @@ class Live {
       this.rot('chest', 0, 6 * c * k * f, 0); this.rot('head', .8 * Math.sin(ph * 2) * k, -5 * c * k * f, 0); this.rot('spine', 0, 0, 1.8 * Math.sin(ph + -.2) * k); this.rot('upper_armL', 7 * c * k * f, 0, 0); this.rot('upper_armR', -7 * c * k * f, 0, 0); this.sm = (this.sm || 1) + ((this.str || 1) - (this.sm || 1)) * Math.min(1, dt * 7); const r = Math.max(0, this.sm - 1) * k;
       if (r > .02) { const A = 22 * r, sn = Math.sin(ph + -.2), kn = 38 * r; // running: longer steps, knees drive up, elbows bend
         this.rot('thighL', -A * c - 6 * r, 0, 0); this.rot('thighR', A * c - 6 * r, 0, 0); this.rot('shinL', kn * Math.max(0, -sn) + 5 * r, 0, 0); this.rot('shinR', kn * Math.max(0, sn) + 5 * r, 0, 0);
-        this.rot('upper_armL', 24 * c * r, 0, 0); this.rot('upper_armR', -24 * c * r, 0, 0); const bd = 55 * Math.min(1, r); this.rot('forearmL', -bd, 0, 0); this.rot('forearmR', -bd, 0, 0) } }
+        this.rot('upper_armL', 24 * c * r, 0, 0); this.rot('upper_armR', -24 * c * r, 0, 0); const bd = 55 * Math.min(1, r); this.rot('forearmL', -bd, 0, 0); this.rot('forearmR', -bd, 0, 0) } this.grip(ph, k) }
     if (Math.abs(this.lean) > .05 || Math.abs(this.roll) > .05) { const k = this.wkw * on, l = this.lean * k, r = this.roll * k; if (k > .02) { this.rot('spine', l * .6, 0, r * .6); this.rot('chest', l * .4, 0, r * .4); this.rot('head', -l * .5, 0, -r * .45) } }
     // happy and sad moments read from across the room
     const fw = (this.fw || 0) + ((an === 'cheer' || an === 'celebrate' ? 1 : 0) - (this.fw || 0)) * Math.min(1, dt * 9); this.fw = fw;
@@ -395,6 +395,19 @@ class Live {
     if (this.bl > 0) { this.bl -= dt; const e = lvSm(1 - this.bl / this.blD); if (this.bl > 0) for (let i = 0; i < this.B.length; i++) { const b = this.B[i].quaternion; Q.q.copy(b); b.copy(this.from[i]).slerp(Q.q, e); this.tch[i] = 1 } }
     this.move(dt, on); this.eyes(dt);
     for (let i = 0; i < this.B.length; i++) this.last[i].copy(this.B[i].quaternion) }
+  grip(ph, k) { /* gnstp-p1: the standing foot grips */
+    const p = this.p, cad = this.wk || 0, sp = this.sp || 0, B = p.bones; if ((typeof window !== 'undefined' && window.__gnstpOff) || !cad || !B.thighL || !B.footL || (p.over && (p.over.thighL || p.over.thighR))) return;
+    const fs = Math.abs(this.fs || 0), al = lvSm((fs / Math.max(.01, sp) - .5) / .35) * lvSm((sp - .12) / .25) * lvSm((k - .3) / .6); if (al < .02) return;
+    const D = 180 / Math.PI, M = p.root.matrixWorld.elements, s2 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2] || 1, V = this.gv || (this.gv = [new T.Vector3(), new T.Vector3()]); let dy = 0, lo = 9;
+    p.root.updateWorldMatrix(true, false);
+    for (const [n, o] of [['L', 0], ['R', Math.PI]]) { let u = ((ph - .2 - o) / (Math.PI * 2)) % 1; if (u < 0) u += 1; u *= 2; if (u >= 1) continue; // 0 = lands in front, 1 = leaves behind
+      const zt = fs / cad * .5 * (.5 - u), w = al * lvSm(u / .16) * lvSm((1 - u) / .16) * lvSm((.27 - Math.abs(zt)) / .05); if (w < .01) continue;
+      const th = B['thigh' + n], ft = B['foot' + n]; ft.updateWorldMatrix(true, false); const a = V[0].setFromMatrixPosition(th.matrixWorld), b = V[1].setFromMatrixPosition(ft.matrixWorld), dx = b.x - a.x, dv = b.y - a.y, dz = b.z - a.z;
+      const f = (dx * M[8] + dv * M[9] + dz * M[10]) / s2, h = -(dx * M[4] + dv * M[5] + dz * M[6]) / s2, r = Math.hypot(f, h) || .3, hz = ((a.x - M[12]) * M[8] + (a.y - M[13]) * M[9] + (a.z - M[14]) * M[10]) / s2;
+      const t0 = Math.atan2(f, h), t1 = Math.asin(lvCl((zt - hz) / r, .8)), d = lvCl((t1 - t0) * D, 40) * w; this.rot('thigh' + n, -d, 0, 0); this.rot('foot' + n, d * .8, 0, 0);
+      ft.updateWorldMatrix(true, false); const c = V[1].setFromMatrixPosition(ft.matrixWorld), ay = ((c.x - M[12]) * M[4] + (c.y - M[13]) * M[5] + (c.z - M[14]) * M[6]) / s2; dy += Math.max(-.07, Math.min(.05, .064 - ay)) * w }
+    for (const n of ['L', 'R']) { const ft = B['foot' + n]; ft.updateWorldMatrix(true, false); const c = V[1].setFromMatrixPosition(ft.matrixWorld); lo = Math.min(lo, ((c.x - M[12]) * M[4] + (c.y - M[13]) * M[5] + (c.z - M[14]) * M[6]) / s2) }
+    this.sy = Math.max(dy, Math.min(0, .056 - lo)); p.body.position.y += this.sy } // no foot goes into the ground
   party(an, k) { const p0 = this.p; const a = p0.acts[an]; if (!a) return; const T1 = a.getClip().duration, t = a.time, H = p0.bones.hips, up = Math.max(0, H.position.y + .335), e = lvSm((t - .22) / .26) * lvSm((T1 - t) / .32) * k;
     this.by = up * (an === 'cheer' ? 1.9 : .9) * k; p0.body.position.y += this.by; // a real hop
      this.rot('chest', -5 * e, 0, 0); this.rot('head', -4 * e, 0, 0) }
@@ -402,7 +415,7 @@ class Live {
     const p = this.p, Q = LVT, hd = p.bones.head; if (!hd) return; hd.updateWorldMatrix(true, false); const M = p.root.matrixWorld.elements, s = Math.hypot(M[0], M[1], M[2]) || 1;
     if (dt > 0) { const x = M[12], z = M[14], yw = Math.atan2(M[8], M[10]);
       if (this.pw) { const k = 1 / (dt * s), vx = (x - this.pw[0]) * k, vz = (z - this.pw[1]) * k, sp = Math.hypot(vx, vz); let dy = yw - this.yaw; dy -= Math.round(dy / (Math.PI * 2)) * Math.PI * 2;
-        if (sp < 14) { const e = 1 - Math.exp(-dt * 9), ox = this.v.x, oz = this.v.z; this.v.x += (vx - ox) * e; this.v.z += (vz - oz) * e; const sn = Math.sin(yw), cs = Math.cos(yw), f = this.v.x * sn + this.v.z * cs, af = ((this.v.x - ox) * sn + (this.v.z - oz) * cs) / dt; this.sp = Math.hypot(this.v.x, this.v.z);
+        if (sp < 14) { const e = 1 - Math.exp(-dt * 9), ox = this.v.x, oz = this.v.z; this.v.x += (vx - ox) * e; this.v.z += (vz - oz) * e; const sn = Math.sin(yw), cs = Math.cos(yw), f = this.v.x * sn + this.v.z * cs, af = ((this.v.x - ox) * sn + (this.v.z - oz) * cs) / dt; this.sp = Math.hypot(this.v.x, this.v.z); this.fs = f;
           const e2 = 1 - Math.exp(-dt * 6); this.lean += (lvCl(f * 4.5 + lvCl(af, 6) * 1.2, 15) - this.lean) * e2; this.roll += (lvCl(-dy / dt * Math.min(1.5, this.sp) * 2.6, 9) - this.roll) * e2 } else { this.v.set(0, 0, 0); this.sp = 0 } }
       this.pw = this.pw || [0, 0]; this.pw[0] = x; this.pw[1] = z; this.yaw = yw }
     // hair: each lock's tip is a small weight on a spring, half following the head and half hanging down
