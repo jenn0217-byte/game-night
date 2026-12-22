@@ -302,3 +302,6 @@ html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .waitbox:has(>
 @media(max-height:720px) and (orientation:portrait){#gm .fkpad .ball{transform:scale(.72);transform-origin:50% 100%;bottom:6%}#gm .fkpad .hint{top:27%;font-size:17px}#gm .bwctl{gap:3px}#gm .bwctl button{height:34px;font-size:20px;border-radius:12px}#gm .bwctl small{font-size:11px;line-height:1.1}#gm .chctl{gap:2px}#gm .chctl button,#gm .chctl button.box{height:28px;font-size:16px;border-radius:10px}#gm .chctl small{font-size:10px;line-height:1}#gm .chpad b{font-size:24px}}
 #gm :is(.sbres,.arres)>.fig{margin:0 auto}
 body[data-ph=setup] #t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+/* spx-p9: the headline font is there for every game */
+@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+#gm .bxpads{min-height:0}#gm .bxpad span{font-size:14px;line-height:1.35;white-space:pre-line}
