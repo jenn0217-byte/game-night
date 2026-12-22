@@ -46,7 +46,7 @@ html.ovl.land #gm .snR{transform:scale(.6)!important;transform-origin:100% 100%}
 /* once-p1 */ html.once #gm .c4p,html.once #gm .mcrow{display:none!important} html.once #gm .t3p,html.once #gm .u9p,html.once #gm .mcp{height:0!important;min-height:0!important;padding:0!important;border:0!important;flex:none!important} html.once #gm .u9p .ub,html.once #gm .c4c button{display:grid} html.once #gm .c4c{height:0;margin:0} html.once #tvstage .duside{visibility:hidden}
 html.once #tvwrap{background:#5a3a22}
 html.once #gm .u9p .ub{height:0!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important}
-html.focus #tvwrap{background:#6b4a2e}
+html.focus #tvwrap{background:linear-gradient(180deg,#A5682F 0,#C27C45 6%,#C27C45 88%,#A9672F 100%)}html.focus .sx3d{border-radius:0!important;box-shadow:none!important}/* nf22-wood */
 /* upright-p1: Retro Soccer held upright: the controller lies flat under the picture instead of turning sideways */
 html.ovl:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .nes{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;transform:none!important;padding:4px 8px!important;z-index:1!important}
 html.ovl:not(.land) #gm .nes .sn{height:100%!important}
