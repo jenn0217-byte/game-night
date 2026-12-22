@@ -663,10 +663,10 @@ function tick(now, dt) {
   if (V.dots) V.dots.forEach(([el, s]) => { const P0 = V.pos[s]; if (P0) { el.style.left = (P0[0] / LP_W * 100).toFixed(2) + '%'; el.style.top = (P0[1] / LP_H * 100).toFixed(2) + '%' } });
 }
 /* bc6-lf: while the wheel spins and the car drives, nobody's money, tiles or news give the result away */
-const bcHold = p => !!V && !!p.mv && (V.mvk != null && p.mv.k !== V.mvk || !!V.anim && !V.anim.done && performance.now() < V.anim.T1 + 2500);
+const bcHold = p => !!V && !!p.mv && !(V.plT && performance.now() - V.plT > 14000) /* bc22 */ && (V.mvk != null && p.mv.k !== V.mvk || !!V.anim && !V.anim.done && performance.now() < V.anim.T1 + 2500);
 function plates(S) {
   const p = S.pub, el = V.el.querySelector('.lfdash');
-  const lgb = p.busy && p.log && p.log[p.log.length - 1], drv = lgb ? lgb.s : p.turn, bpl = bcHold(p) && V.pl0 ? V.pl0 : (V.pl0 = JSON.parse(JSON.stringify(p.pl))); /* bc6-lf */
+  const lgb = p.busy && p.log && p.log[p.log.length - 1], drv = lgb ? lgb.s : p.turn, bpl = bcHold(p) && V.pl0 ? V.pl0 : (V.plT = 0, V.pl0 = JSON.parse(JSON.stringify(p.pl))); if (bpl === V.pl0 && !V.plT && bcHold(p)) V.plT = performance.now(); /* bc6-lf */
   const h = p.P.map(s => {
     const v = bpl[s] || p.pl[s], on = p.phase === 'play' && drv === s, c = v.career;
     const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : 'Choosing a road'}</span>`];
