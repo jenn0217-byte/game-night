@@ -116,7 +116,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#E7B53C;transform-origin:0 50%}
 .dmsetup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:3}
 .dmsetup .dmbig{display:flex;gap:2vw;align-items:center}
-.dmsetup h1{margin:0;font:400 7vh/1 "DM Display";color:#FFD447;text-shadow:0 .6vh 0 #8a5a00}
+/* rv10-dm9 */html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
 .dmsetup p{margin:0;font:600 3vh/1.3 "DM Body";text-align:center;max-width:60vw}
 /* ---------- phone ---------- */
 .dmph{display:flex;flex-direction:column;gap:10px;min-height:100%;padding-bottom:10px;-webkit-user-select:none;user-select:none}
@@ -192,7 +192,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
   }
   function trainRow(S, tr, G, i, can, fz) {
     const p = S.pub, t = (p.trains[tr] || {}).t || [], open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), c = col(tr);
-    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, fs = Math.min(G.rh * .72, 70), nw = Math.min(G.W * .1, 170);
+    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, fs = Math.min(G.rh * .72, 70), nw = Math.min(G.W * .12, 215);
     const avail = G.W - G.rowsX - fs - nw - G.W * .03 - th * 1.6;
     // tiles from the hub outward; doubles sit crosswise. Older tiles fold into +N when the row is full.
     const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * .14; let sum = 0, from = t.length;
