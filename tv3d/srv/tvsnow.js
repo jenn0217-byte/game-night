@@ -163,8 +163,10 @@ function startSim(st, ctx) {
   stopSim(st); let lastV = st.ver, snapN = 0;
   st.hb = Date.now(); const beat = () => { st.hb = Date.now(); st.hbT = ctx.after(1000, beat) }; st.hbT = ctx.after(1000, beat);
   st.iv = setInterval(() => {
-    if (Date.now() - st.hb > 3000 || st.over || st.phase !== 'play') return stopSim(st); // the game was closed or moved on
-    try { for (let i = 0; i < SIMX; i++) { if (st.phase === 'play') step(st, ctx) } } catch (e) { console.error('tvsnow', e) }
+    if (st.over || st.phase !== 'play') return stopSim(st); const late = Date.now() - st.hb; /* spx-p10 */
+    if (late > 3000) { if (!st.wk) { st.wk = Date.now(); st.dl += late } else if (Date.now() - st.wk > 2500) { st.wk = 0; return stopSim(st) } return } st.wk = 0;
+    const n9 = Math.max(1, Math.min(5, Math.round((Date.now() - (st.at9 || 0)) / (DT * 1000)))); st.at9 = Date.now(); /* a slow phone keeps full game speed */ // the game was closed or moved on
+    try { for (let i = 0; i < SIMX * n9; i++) { if (st.phase === 'play') step(st, ctx) } } catch (e) { console.error('tvsnow', e) }
     if (++snapN % 2 === 0) ctx.toTV({ t: 'sbf', ts: Date.now(), tt: +st.t.toFixed(2), k: st.kids.map(k => [+k.x.toFixed(2), +k.z.toFixed(2), +k.face.toFixed(2), (k.hold ? 1 : 0) | (k.duck ? 2 : 0) | (k.out ? 4 : 0) | (k.stun > 0 ? 8 : 0) | (k.moving ? 16 : 0), k.ammo]) });
     if (st.ver !== lastV && st.phase === 'play') { lastV = st.ver; ctx.push() }
   }, DT * 1000);
