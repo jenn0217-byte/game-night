@@ -592,6 +592,11 @@ html.slim #gm .pgph .pginfo{order:2;padding:12px 16px 2px;font-size:18px}html.sl
 html.slim #gm .pgpp{position:absolute;left:0;right:0;top:34%;z-index:3;text-align:center;pointer-events:none}
 html.slim #gm .pgpp .pgpop{position:static;transform:none;display:inline-block;font:600 44px/1 "Fredoka",sans-serif;color:#fff;background:#E0317D;border-radius:24px;padding:16px 28px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:nfpop 1.7s ease-out both}@keyframes nfpop{0%{scale:.3;opacity:0}12%{scale:1.12;opacity:1}20%,82%{scale:1;opacity:1}100%{scale:.9;opacity:0}}
 @media (max-height:700px){html.slim #gm .pgph .h{display:none}}
+/* nf22-mc: Mancala stands upright on a phone held upright: your pits run down the left side into your store at the bottom */
+@media (orientation:portrait){html.tv3d:not(.big) #tvstage .dutv .mc{transform:rotate(90deg);box-shadow:inset 10px 0 0 rgba(255,235,200,.28),16px 0 0 #2A2035,30px 0 60px rgba(0,0,0,.45)}
+html.tv3d:not(.big) #tvstage .dutv .mc .n{transform:translate(-50%,-50%) rotate(-90deg);animation:none}
+html.tv3d:not(.big) #tvstage .dutv .mclab{visibility:hidden}
+}
 /* nf22-ph end */
 /* sp36 phone sports: while the ball is on its way or the result shows, only two short lines stand under the picture */
 html:not(.land) body[data-idle="1"]:not([data-ph=setup]) #gm :is(.fig,.arres,.skres,.dtres){display:none!important}body[data-idle="1"] #gm .qbpad.wait{display:none!important}
