@@ -133,6 +133,19 @@ function armUp(root) { if (!ARM2) return; const seen = new Set(), v = new T.Vect
       d.copy(v).sub(ax); const r = d.length(); if (r > 1e-9) v.addScaledVector(d, k2 * k * w * (1 - h) * Math.min(1, r / (.012 * k)) / r);
       P.setXYZ(i, v.x, v.y, v.z); hit++ }
     if (hit) { P.needsUpdate = true; if (P.data) P.data.needsUpdate = true; g.boundingSphere = null; g.boundingBox = null } }) }
+/* elbow-p1: the hidden arm inside long sleeves is slim round the elbow. Off: ?elbow=0 */
+const ELB = typeof location === 'undefined' || !/[?&]elbow=0\b/.test(location.search);
+function elbowIn(root) { if (!ELB) return; root.traverse(o => { if (!o.isSkinnedMesh || !/mk_body$/.test(mname(o)) || !o.morphTargetDictionary) return; const g = o.geometry, M = g.morphAttributes.position; if (!M || g.userData.elbow) return; g.userData.elbow = 1;
+  const P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, B = o.skeleton.bones, m4 = new T.Matrix4(), at = n => { const i = B.findIndex(b => b.name === n); return new T.Vector3().setFromMatrixPosition(m4.copy(o.skeleton.boneInverses[i]).invert()) };
+  const S = ['L', 'R'].map(s => ({ a: at('upper_arm' + s), b: at('forearm' + s), c: at('hand' + s) })), side = B.map(b => !/^(upper_arm|forearm|hand)/.test(b.name) ? 0 : /L$/.test(b.name) ? 1 : 2), hand = B.map(b => /^(hand|palm|thumb|index|middle|ring|little)/.test(b.name)), rel = g.morphTargetsRelative, v = new T.Vector3(), p = new T.Vector3(), q = new T.Vector3(), d = new T.Vector3(), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+  const lo = at('hips'), ax = at('neck').sub(lo);
+  for (const key of ['FIT_hoodie', 'FIT_sweater']) { const A = M[o.morphTargetDictionary[key]]; if (!A) continue;
+    for (let i = 0; i < P.count; i++) { let w1 = 0, w2 = 0; for (let c = 0; c < 4; c++) { const e = side[J.getComponent(i, c)], w = W.getComponent(i, c); if (e === 1) w1 += w; else if (e === 2) w2 += w } const s = S[w1 >= w2 ? 0 : 1];
+      v.fromBufferAttribute(P, i); p.fromBufferAttribute(A, i); if (rel) p.add(v); q.copy(s.b).sub(s.a); const t1 = d.copy(v).sub(s.a).dot(q) / q.lengthSq(); let f = 1, x; let hd = 0; for (let c = 0; c < 4; c++) if (hand[J.getComponent(i, c)]) hd += W.getComponent(i, c); if (hd > .01) continue;
+      if (t1 < 1) x = q.multiplyScalar(Math.max(0, t1)).add(s.a); else { q.copy(s.c).sub(s.b); const t2 = Math.max(0, d.copy(v).sub(s.b).dot(q) / q.lengthSq()); f = 1 - sm(.5, .8, t2); x = q.multiplyScalar(Math.min(1, t2)).add(s.b) }
+      /* the trunk goes to the spine, the arm to its own bone, the armpit between the two */ const wm = Math.min(1, Math.max(w1, w2)), h = d.copy(v).sub(lo).dot(ax) / ax.lengthSq(), bd = sm(0, .25, h) * (1 - sm(.8, .95, h)), k = .7 * (bd * (1 - wm) + f * wm);
+      if (k <= 0) continue; p.lerp(d.copy(ax).multiplyScalar(h).add(lo).lerp(x, wm), k); if (rel) p.sub(v); A.setXYZ(i, p.x, p.y, p.z) }
+    A.needsUpdate = true; if (A.data) A.data.needsUpdate = true } }) }
 /* cloth2-p1: neckline and armholes of the tank and dress in smooth lines, waists that no longer poke through each other, shading of the plain tops without faint rings. Off: ?cloth2=0 */
 const CL2 = typeof location === 'undefined' || !/[?&]cloth2=0\b/.test(location.search);
 function clothUp(root) { if (!CL2) return; const v = new T.Vector3(), M = new T.Matrix4(), Mi = new T.Matrix4(), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
@@ -189,7 +202,7 @@ function prep(g, hg) {
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3(); root.traverse(o => { if (o.isMesh && /mk_body|body_(shoes|soles)|jen_head/.test(mname(o))) box.expandByObject(o) });
   for (const o of headParts) if (/jen_head/.test(o.name)) box.expandByObject(o);
-  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */ try { sitSkirt(root) } catch (_) { }
+  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */ try { sitSkirt(root) } catch (_) { } try { elbowIn(root) } catch (_) { }
   const clips = {}; for (const a of g.animations) clips[a.name] = a;
   return { root, clips, height: box.max.y - box.min.y, headParts };
 }
