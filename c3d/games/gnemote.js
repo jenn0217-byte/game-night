@@ -35,6 +35,18 @@ const M = {
   drive_moto: { sec: 1, k: [[0, { ...DM, ...GRIP }, {}], [1, { ...DM, ...GRIP }, {}]] },
   drive_scooter: { sec: 1, k: [[0, { ...DS, ...GRIP }, {}], [1, { ...DS, ...GRIP }, {}]] },
 
+  /* wk-p67 Rhythm Rock: playing the guitar. slots (t = slot x .2): 1 strum up, 2 strum down, 3 sway left, 4 sway right, 5 lean back (streak), 6 jump kick, 7 wrong note, 8 win */
+  rock_set: { sec: 1.6, hcr: 0, k: (() => {
+    const AL = { upper_armL: [-44, 0, 36], forearmL: [-44, 0, 46] }, AR = { upper_armR: [-22, 0, -30], forearmR: [-60, 58, 0] }, AR2 = { upper_armR: [-22, 0, -26], forearmR: [-44, 56, 0] };
+    const ST = { thighL: [-14, 0, 14], thighR: [-14, 0, -14], shinL: [24, 0, 0], shinR: [24, 0, 0], footL: [-10, 0, -8], footR: [-10, 0, 8] };
+    const P = [[{ ...AL, ...AR, ...ST }, { h: -.008 }], [{ ...AL, ...AR, ...ST, head: [6, 0, 6], spine: [2, 0, 0] }, { h: -.008 }], [{ ...AL, ...AR2, ...ST, head: [14, 0, -4], spine: [8, 0, 0], thighL: [-24, 0, 14], thighR: [-24, 0, -14], shinL: [42, 0, 0], shinR: [42, 0, 0], footL: [-18, 0, -8], footR: [-18, 0, 8] }, { h: -.026 }],
+      [{ ...AL, ...AR, ...ST, spine: [2, 0, -9], head: [4, 0, 12], thighR: [-34, 0, -12], shinR: [54, 0, 0], footR: [4, 0, 6] }, { h: -.01, xb: .02 }], [{ ...AL, ...AR2, ...ST, spine: [2, 0, 9], head: [4, 0, -12], thighL: [-34, 0, 12], shinL: [54, 0, 0], footL: [4, 0, -6] }, { h: -.01, xb: -.02 }],
+      [{ ...AL, ...AR, thighL: [-30, 0, 20], thighR: [-30, 0, -20], shinL: [54, 0, 0], shinR: [54, 0, 0], footL: [-24, 0, -10], footR: [-24, 0, 10], spine: [-16, 0, 0], head: [-14, 0, 8] }, { h: -.045 }],
+      [{ ...AL, ...AR2, thighL: [-64, 0, 22], shinL: [30, 0, 0], footL: [20, 0, 0], thighR: [10, 0, -12], shinR: [66, 0, 0], footR: [20, 0, 0], spine: [-8, 0, 0], head: [-4, 0, 6] }, { h: .1 }],
+      [{ ...AL, ...AR2, ...ST, spine: [12, 0, 6], head: [16, 0, 16], thighL: [-6, 0, 2], thighR: [-6, 0, -2], shinL: [10, 0, 0], shinR: [10, 0, 0] }, { h: -.004 }],
+      [{ ...AL, upper_armR: [-36, 0, -112], forearmR: [0, 0, -8], ...ST, spine: [-6, 0, 0], head: [-10, 0, 0] }, { h: -.006 }]];
+    return P.map((p, i) => [i / 8, p[0], p[1]]) })() },
+/* /wk-p67 */
   /* wk-p9 Arrow Dance poses: even slots = groove rest, odd slots = the pose (see wk-p9 in index.html) */
   dance_set: { sec: 3.2, hcr: 0, k: (() => {
     const F = o => { const r = {}; for (const b in o) { const v = o[b], m = b.endsWith('L') ? b.slice(0, -1) + 'R' : b.endsWith('R') ? b.slice(0, -1) + 'L' : b; r[m] = [v[0], -v[1], -v[2]] } return r };
@@ -100,7 +112,7 @@ const M = {
     [.72, SH(1.05), { h: .005 }],
     [1, {}, {}]] }
 };
-export const EMOTES = Object.keys(M).filter(k => !k.startsWith('drive_') && k !== 'dance_set'); const ALLC = Object.keys(M);
+export const EMOTES = Object.keys(M).filter(k => !k.startsWith('drive_') && k !== 'dance_set' && k !== 'rock_set'); const ALLC = Object.keys(M);
 const ease = t => t * t * (3 - 2 * t);
 const REST0 = {}; export const CSW = { out: 1, up: 0, fwd: 1 };
 export function install(G, P) {

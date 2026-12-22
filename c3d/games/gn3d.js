@@ -748,7 +748,7 @@ export function snapshot(c, o) {
   prR.setSize(w, h, false);
   const sc = new T.Scene(); lights(sc); const p = new Person(look(c)); p.still = 1; /* still picture: no blink, no sway */ sc.add(p.root); p.shadow.visible = false;
   if (o.anim) p.play(o.anim); p.update(.001); p.mixer.update(o.t || 0); if (p.over) p.applyOver();
-  p.root.rotation.y = o.frame === 'back' ? 0 : (o.yaw || 0); p.root.updateMatrixWorld(true);
+  p.root.rotation.y = o.frame === 'back' ? 0 : (o.yaw || 0); p.root.updateMatrixWorld(true); if (o.prep) try { o.prep(p, sc, T); sc.updateMatrixWorld(true) } catch (_) { } /* wk-p67 */
   const hb = p.head ? new T.Box3().setFromObject(p.head) : null, H = A.height, cam = new T.PerspectiveCamera(30, w / h, .05, 50), tn = Math.tan(15 * Math.PI / 180);
   if (hb && (o.frame === 'head' || o.frame === 'back')) { // head and shoulders, like the 2D bust / driver pictures
     const top = hb.max.y + .03 * H, bot = hb.min.y - (o.bot != null ? o.bot : o.frame === 'back' ? .3 : .16) * H, cy = (top + bot) / 2, d = (top - bot) / 2 / tn * Math.max(1, h / w) * 1.04, sz = o.frame === 'back' ? -1 : 1, el = o.frame === 'back' ? (o.el || .3) * .5 : .05;
