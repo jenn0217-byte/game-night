@@ -371,6 +371,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     let b = null, inCup = false;
     if (A) { const S = A.sim; if (!S.done) S.step(dt); b = S.b;
       if (S.done) { if (S.made >= 0) { if (A.sink < 0) A.sink = 0; A.sink += dt; inCup = A.sink > 0; if (A.sink > K.CPK.end + .1) { V.anim = null; V.dirty = 1 } } else { A.out = (A.out || 0) + dt; if (A.out > .35) { V.anim = null; V.dirty = 1 } } } }
+    { const O = V.nrO; if (O && O.look) { if (b && !inCup && p.phase !== 'done') { const f = K.cpProj(b.x, Math.max(0, b.y), b.z); O.look(f[0] / 100, f[1] / Hu) } else O.look(null) } } /* gngzg-p1 eyes on the ball */
     const items = [];
     cupsT.forEach((v, i) => { if (v) items.push({ z: P[i][1], X: P[i][0], col: COL[tg], sink: A && A.sink >= 0 && A.sim.made === i ? A.sink : null, made: A && A.sim.made === i && A.sink < 0 }) });
     if (!V.phone) { const own = p.cups[team], Q = K.cpPos(own.length); own.forEach((v, i) => { if (v) { const m = K.cpM(Q[i][0], Q[i][1]); items.push({ z: m[1], X: m[0], col: COL[team] }) } }) }

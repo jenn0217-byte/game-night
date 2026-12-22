@@ -24,6 +24,7 @@
       for (const r of live) {
         if (!r.wrap.parent || (r.W.alive && !r.W.alive())) { live.delete(r); continue }
         if (!r.wrap.visible) continue; { const R2 = r.W.R || r.W.renderer, d = R2 && R2.domElement; if (d && d.__wasOn) { if (!(now - (d.__pfVt || -1e9) < 300)) { d.__pfVt = now; d.__pfV = d.isConnected && d.getClientRects().length > 0 } if (!d.__pfV) continue } } /* pf-g3vis */ /* fix12-fig */
+        /* gngzg-p1 */ { const z = r.W.gaze; r.p.gazeAt = z ? (typeof z === 'function' ? z(r) : z) : null }
         r.p.update(dt);
         const cam = r.W.cam || r.W.camera; { /* far-p1 */ const R3 = r.W.R || r.W.renderer || r.W.Rf; let w = false; if (window.__far !== 0 && cam && cam.isPerspectiveCamera && R3 && R3.domElement && !r.W.cams) { const c = cam.position, p = r.wrap.position, h = 1.05 * r.wrap.scale.y * R3.domElement.height / (2 * Math.max(.1, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z)) * Math.tan(cam.fov * Math.PI / 360)) * cam.zoom; w = h < (r.p.farWant ? 114 : 100) } r.p.farWant = w }
         if (r.yaw != null) r.wrap.rotation.y = r.yaw;
@@ -349,6 +350,7 @@
       O.place = (s, fx, fy, mood, opt) => { if (!size()) return null; const o = Object.assign({ h: 1.25 }, opt || {}); const f = fig(W, s, mood, o); if (!f) return null;
         cam.updateMatrixWorld(); rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) f.position.set(v.x, v.y, 0); f.userData.nrs = s; return f };
       O.act = (s, name, o) => act(W, s, name, o);
+      O.look = (fx, fy, hy) => { if (fx == null || !w0) { W.gaze = null; return } rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) W.gaze = { x: v.x, y: hy == null ? v.y : hy, z: 1.3 } }; /* gngzg-p1 everyone looks at a point of the picture */
       O.hide = keep => hideAll(W, keep); O.stop = s => stop(W, s);
       O.on = true;
       const loop = () => { if (!cv.isConnected) { R.dispose(); return } requestAnimationFrame(loop); if (!size()) return; R.render(scene, cam) };

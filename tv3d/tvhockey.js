@@ -212,7 +212,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     }
     const now = L.now(), t = performance.now(), dt = Math.min(.25, (t - (W.tl || t)) / 1000); W.tl = t;
     if (p.phase === 'play') { let left = dt; while (left > 1e-4) { const h = Math.min(.033, left); step(S, h, now); left -= h } } // a slow TV catches up in small steps, so play keeps real speed
-    draw(el, S, now); try { nrHockey(el, S) } catch (e) { console.warn('nrfig', e) }
+    draw(el, S, now); try { nrHockey(el, S); const O = W.nrO; if (O && O.look && W.view) { if (p.phase === 'play' && !p.over && W.pk && W.pk.live) O.look((W.view.ox + W.pk.x * W.view.sc) / 1920, (W.view.oy + W.pk.y * W.view.sc) / 1080, .5); else O.look(null) } /* gngzg-p1 eyes on the puck */ } catch (e) { console.warn('nrfig', e) }
     el.querySelectorAll('.hyplate').forEach(d => { const s = d.dataset.s; paint(d, plateHTML(S, s)); d.classList.toggle('out', !(p.left[s] > 0)) });
     paint(el.querySelector('.hyban span'), p.P.length === 2 ? `First to ${p.lives}` : `${p.P.filter(s => p.left[s] > 0).length} of ${p.P.length} still in`);
     try { const hv = el.querySelector('.hytv.play'); if (window.SBX && SBX.on() && hv && p.P.length === 2) { hv.classList.add('sbxon'); SBX.room(el, 'hockey'); const [a, b] = p.P, sc = s => Math.max(0, p.lives - (p.left[s === a ? b : a] ?? p.lives));
