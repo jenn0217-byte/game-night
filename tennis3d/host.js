@@ -10,7 +10,7 @@
   const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Krystal' : ME === 'p1' ? 'Jen' : 'You') };
   let LV = ['easy', 'normal', 'hard'].includes(Q.get('lv')) ? Q.get('lv') : (localStorage.getItem('tn3d-lv') || 'normal');
   // characters: the phone app's own look for this player
-  try { const C = PAR && PAR.CH; if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2', ME]) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
+  try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2', ME]) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
   window.chars = window.chars || {}; window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
