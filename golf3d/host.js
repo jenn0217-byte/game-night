@@ -140,10 +140,13 @@
   }
   function showOver(s) {
     const p = s.pub, tot = x => (p.card[x] || []).reduce((a, b) => a + (b || 0), 0), par = p.pars.reduce((a, b) => a + b, 0);
-    const rows = [...P].sort((a, b) => tot(a) - tot(b)).map((x, i) => `<div class="g3r ${x === ME ? 'me' : ''}"><em>${i + 1}</em>${L.av(x)}<span>${L.esc(names[x])}</span><b>${tot(x)}</b><i>${tot(x) === par ? 'E' : tot(x) < par ? '-' + (par - tot(x)) : '+' + (tot(x) - par)}</i></div>`).join('');
+    const rows = [...P].sort((a, b) => tot(a) - tot(b)).map((x, i) => `<div class="g3r ${x === ME ? 'me' : ''}"><em>${1 + P.filter(y => tot(y) < tot(x)).length}</em>${L.av(x)}<span>${L.esc(names[x])}</span><b>${tot(x)}</b><i>${tot(x) === par ? 'E' : tot(x) < par ? '-' + (par - tot(x)) : '+' + (tot(x) - par)}</i></div>`).join('');
     const w = over.winner, head = P.length === 1 ? 'Round done!' : w === 'tie' ? 'A tie!' : humans.has(w) ? (w === ME ? 'You win!' : L.esc(names[w]) + ' wins!') : 'Good game';
-    paintIf(phEl, `<div class="g3over"><h1>${head}</h1><p>${L.esc(over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`);
+    const h0 = phEl.__h;
+    paintIf(phEl, `<div class="g3over">${window.GN3DG && GN3DG.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`);
     phEl.dataset.g = 'over'; document.body.dataset.ph = 'over';
+    /* sp58-fig the winner celebrates, you stand beside them */
+    const box = phEl.querySelector('.g3fig'); if (box && phEl.__h !== h0) try { const O = GN3DG.overlay(box), k = { h: 4.3 }; if (!O) box.remove(); else if (P.length === 1 || w === ME) O.place(ME, .5, .98, 'win', { h: 4.6 }); else if (w === 'tie') { const T = P.filter(x => tot(x) === Math.min(...P.map(tot))).slice(0, 3); T.forEach((x, i) => O.place(x, (i + 1) / (T.length + 1), .98, 'cheer', k)) } else { O.place(w, .3, .98, 'win', k); O.place(ME, .7, .98, 'sad', k) } } catch (_) { box.remove() }
   }
   function report() {
     const p = G.pub(st), tot = x => (p.card[x] || []).reduce((a, b) => a + (b || 0), 0);

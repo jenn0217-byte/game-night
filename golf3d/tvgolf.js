@@ -2883,7 +2883,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const mood = sh && fin ? (sh.sunk ? (sh.n <= h.par ? 'cheer' : 'happy') : sh.water ? 'sad' : 'happy') : 'happy';
     const fig = `<div class="gffig">${L.full ? L.full(cur, mood) : ''}</div>`;
     if (p.phase === 'aim') return ban + board + fig + `<div class="gfprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Swing like a putter!' : 'Turn with the arrows, then hold and swing'}</div>`;
-    if (p.phase === 'roll' && sh) return ban + board + fig + (fin ? sh.sunk ? `<div class="gfpop ${sh.n === 1 ? 'big' : sh.n > h.par ? 'small' : ''}">${esc(sayIn(sh.n, h.par))}</div>` : sh.water ? `<div class="gfpop water">Splash! +1</div>` : sh.n >= 6 ? `<div class="gfpop small">Picked up</div>` : '' : '');
+    if (p.phase === 'roll' && sh) return ban + board + fig + (fin ? sh.sunk ? `<div class="gfpop ${sh.n === 1 ? 'big' : sh.n > h.par ? 'small' : ''}${sh.n > 1 && sayIn(sh.n, h.par).length > 9 ? ' long' /* sp58-long */ : ''}">${esc(sayIn(sh.n, h.par))}</div>` : sh.water ? `<div class="gfpop water">Splash! +1</div>` : sh.n >= 6 ? `<div class="gfpop small">Picked up</div>` : '' : '');
     return ban + board;
   }
 
