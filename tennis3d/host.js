@@ -59,8 +59,11 @@
   function teamOfMe(p) { const sl = ['A0', 'A1', 'B0', 'B1'].find(x => p.slots[x] && p.slots[x].s === ME); return sl ? sl[0] : 'A' }
   function showOver(s) {
     const p = s.pub, t = teamOfMe(p), o = t === 'A' ? 'B' : 'A', won = p.games[t] > p.games[o];
-    paintIf(phEl, `<div class="tnover"><h1>${won ? 'You win!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`);
+    const h0 = phEl.__h, s4 = x => p.slots[x] && p.slots[x].s;
+    paintIf(phEl, `<div class="tnover">${window.GN3DG && GN3DG.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You win!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`);
     phEl.dataset.tn = 'over';
+    /* sp59-fig you and your partner celebrate, or a winner beside you */
+    const box = phEl.querySelector('.tnfig'); if (box && phEl.__h !== h0) try { const O = GN3DG.overlay(box), k = { h: 4.3 }, pa = [t + 0, t + 1].map(s4).find(x => x && x !== ME), op = s4(o + 0) || s4(o + 1); if (!O) box.remove(); else if (won) { O.place(ME, pa ? .3 : .5, .98, 'win', k); if (pa) O.place(pa, .7, .98, 'win', k) } else { if (op) O.place(op, .3, .98, 'win', k); O.place(ME, op ? .7 : .5, .98, 'sad', k) } } catch (_) { box.remove() }
   }
   function report() {
     const p = G.pub(st), t = teamOfMe(p), o = t === 'A' ? 'B' : 'A';

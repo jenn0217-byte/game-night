@@ -71,3 +71,8 @@ html.land body:not([data-ph=setup]):not([data-ph=over]) .tnph .tnres:not(:empty)
 html.land .tnph .tnhd{display:none}
 /* sp45: white VS card */
 html body .tncard.tncard{background:#fff!important;border:0!important;box-shadow:0 10px 28px rgba(42,45,58,.28)!important;color:#2A2D3A!important}html body .tncard.tncard :is(.tm,.tm div,.tm b,.tm span,p){color:#2A2D3A!important;opacity:1!important;text-shadow:none!important}html body .tncard.tncard em{color:#E22D79!important;-webkit-text-stroke:0!important;text-shadow:none!important}
+
+/* sp59 the characters on the end card, as in the other phone games; no dark slab under the cards */
+.tnover .tnfig{position:relative;height:min(32vh,270px);margin:-4px -4px 4px;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
+@media(max-height:520px){.tnover .tnfig{display:none}}
+html.tn3d:not(.land),html.tn3d:not(.land) body{background:#FCE7F0}
