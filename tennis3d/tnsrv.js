@@ -18,7 +18,7 @@ const LAT = 0, /* tn3d-p1 one phone: no phone-to-TV lag */ SERVE_WAIT = 9000, TO
 const winOf = (spd, shots) => Math.round((230 - 70 * spd) * Math.max(.6, 1 - Math.max(0, (shots || 0) - 6) * .03)); // ms either side
 const flight = (spd, kind) => kind === 'lob' ? 1900 : kind === 'smash' ? 720 : kind === 'volley' ? Math.round(1150 - 450 * spd) : Math.round(1500 - 620 * spd);
 const PTS = ['0', '15', '30', '40'];
-const CPU_N = ['Bot Pip', 'Bot Sunny', 'Bot Tango'];
+const CPU_N = ['Pip', 'Sunny', 'Tango'];
 const SLOTS = ['A0', 'A1', 'B0', 'B1'];
 const teamOf = sl => sl[0], mate = sl => sl[0] + (sl[1] === '0' ? '1' : '0'), other = t => t === 'A' ? 'B' : 'A';
 function score2(st) { // "30-15", "Deuce", "Advantage"
