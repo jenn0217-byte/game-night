@@ -391,7 +391,7 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfwait{text-align:center;padding:18px 8px}.lfwait .av{width:96px;height:96px;display:block;margin:6px auto 0}.lfwait b{display:block;font-size:22px;font-weight:900;margin-top:6px}.lfwait span{display:block;font-size:15px;font-weight:700;opacity:.8;margin-top:4px}
 .lfnums{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .lfnums button{height:52px;border-radius:14px;border:0;font:inherit;font-size:22px;font-weight:900;background:#fff;color:#1c2540}
-.lfnums button[disabled]{opacity:.3}.lfnums button.pk{background:#FFD60A}
+.lfnums button[disabled]{opacity:.3}.lfnums button.pk{background:#E0317D;color:#fff}
 .lfph{font-family:"LF Body",Nunito,system-ui,sans-serif}
 html.ph:has(.lfph) .top{background:#F1F0FF;border-bottom-color:#F2559A}
 html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43208A 0%,#6A2FC4 55%,#E57FB5 100%) fixed !important}

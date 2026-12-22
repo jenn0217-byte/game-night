@@ -525,3 +525,5 @@ html body .hgtv .hgw:has(.t:nth-child(15)) .t{width:42px;height:60px;font-size:3
 html:not(.land) #tvstage .arwind small{font-size:30px}
 /* the controller sat on a cream square on the pink page */
 html body #gm .nes{background:none}#gm .ii .sb button small{letter-spacing:-.2px!important}
+
+/* wk-p49 */@media(max-width:350px) and (orientation:portrait){html.tv3d:root body #gm .duph>h1{display:none!important}html.tv3d:root body #gm .duph .dutwo>div{gap:5px!important;padding-right:5px!important}html.tv3d:root body #gm .duph .dutwo .av{width:28px!important;height:28px!important}html.tv3d:root body #gm .duph .dutwo b{font-size:14.5px!important}html.tv3d:root body #gm .duph .dutwo em{min-width:20px}html.tv3d:root body #gm .snc .snstick{max-height:166px;flex:none;width:166px}html.tv3d:root body #gm .snc .snthrow{height:128px}html.tv3d:root body #gm .nes{margin-left:-11px!important;margin-right:-11px!important;width:calc(100% + 22px)!important;max-width:none!important;box-sizing:border-box!important}html.tv3d:root body #gm .nesbar{font-size:8.5px!important;letter-spacing:0!important;gap:7px!important;padding-left:8px!important;padding-right:8px!important}}
