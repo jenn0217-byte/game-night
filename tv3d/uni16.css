@@ -510,3 +510,30 @@ html:root.wkdone .wk2 .big.gold:not(.rhw){color:#fff!important;-webkit-text-stro
 /* rv10-t15: Clue's "in your hand" labels are big enough to read */
 html:root.ph #gm .cqcell em{font-size:12.5px!important;bottom:2px;letter-spacing:-.01em}
 /* /rv10-t15 */
+/* ===== uni16-p19 (white score bars and name cards in the games that still had dark ones) ===== */
+html:root body :is(.rb3hud .rb3sb,.rs3hud .rs3sb){background:#fff;color:#2A2D3A;border:4px solid #FFB3D3;box-shadow:0 8px 22px rgba(60,20,50,.24)}
+html:root body .rb3hud .rb3sb{height:66px;padding:0 6px}
+html:root body .rs3hud .rs3sb{height:62px;zoom:1.25}
+html:root body :is(.rb3hud .clk,.rs3hud .clk){background:#F2559A;color:#fff;font-family:Fredoka,"SW Display",sans-serif;font-weight:600}
+html:root body :is(.rb3hud .s0,.rb3hud .s1){color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;background:#FFE3EF;border-radius:16px;min-width:54px;padding:0 8px;height:48px;display:grid;place-items:center;box-sizing:border-box}
+html:root body .rs3hud .sc{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;background:#FFE3EF;border-radius:16px;height:46px;padding:0 16px}
+html:root body .rs3hud .rs3sb .sc *{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;opacity:1}
+html:root body .rb3hud .dn{background:#2A2D3A;color:#fff;margin:0 6px 0 2px}
+html:root body :is(.rb3hud .t0 i,.rb3hud .t1 i,.rs3hud .t0 i,.rs3hud .t1 i){box-shadow:0 0 0 2px rgba(42,45,58,.28)}
+html:root body :is(.rb3hud .boxes span,.rs3hud .tip){background:#fff;color:#2A2D3A;box-shadow:0 6px 18px rgba(60,20,50,.24)}
+html:root body .rb3hud .boxes span.y{color:#C2337A}
+html:root body .rb3hud .dlg{background:#fff;color:#2A2D3A;border-color:#F2559A}
+html:root body .rb3hud .dlg span{background:#F2559A;color:#fff}
+html:root body .rs3hud .goal small{background:#fff;color:#2A2D3A}
+html:root body .rb3hud .band.td small{background:#fff;color:#2A2D3A}
+html.tv:root body .hoopcard{background:#fff;color:#2A2D3A;border-color:#F2559A;box-shadow:0 18px 44px rgba(60,20,50,.3)}
+html.tv:root body .hoopcard small{color:#C2337A;letter-spacing:0}
+html.tv:root body .hoopcard .rb{transform:translateX(-50%)}
+html.tv:root body .hoopcard .av{border-color:#FFB3D3!important}
+html:root body .tnwho{background:#fff;color:#2A2D3A;font-family:Fredoka,"SW Display",ui-rounded,sans-serif;font-weight:600;box-shadow:0 6px 18px rgba(60,20,50,.24)}
+html:root body .dtprompt{font-family:Fredoka,"SW Body",ui-rounded,sans-serif;font-weight:700}
+html.tv:root body #stage .pzp .av{border-radius:50%!important;overflow:hidden}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(>.jgprev){background:#fff;border:6px solid #FFB3D3;border-radius:40px;padding:1.6rem 4rem!important;box-sizing:border-box;gap:1rem!important}
+html.tv.ingame:not(.tv3d):root body .tsetup>.jgprev{width:auto!important;height:24rem!important;margin:0!important;box-shadow:0 0 0 .5rem #FFE3EF!important}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev){gap:.7rem!important}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvvs{margin-bottom:.6rem}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvp{zoom:.88}
+/* ===== /uni16-p19 ===== */
