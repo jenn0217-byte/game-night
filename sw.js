@@ -4,21 +4,24 @@
    Files with ?v= in the address never change, so they come straight from the saved copy; other files (small) are checked
    with the server first so all of a game's files stay the same version, with the saved copy used when offline or slow (2.5 s).
    Keeps v3's lock-screen alerts (webpush-p1). */
-const C='gn-v2';
+/* swdep-p1: files of one publish share one Last-Modified (within a second or two). DEP = the newest publish seen in the last 3 minutes; SLOW = no waiting until then */
+const C='gn-v2';let DEP=0,DEPT=0,SLOW=0;
+const seen=res=>{try{const m=res&&res.ok&&Date.parse(res.headers.get('last-modified')||'');if(m&&(Date.now()-DEPT>18e4||m>=DEP-8e3)){DEP=m;DEPT=Date.now()}if(res)SLOW=0}catch(_){}return res};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./icon-180.png','./icon-192.png','./icon-512.png','./manifest.webmanifest']).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{const ks=await caches.keys();const had=ks.includes('gn-v1');
   await Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)));await self.clients.claim();
   if(had){const cl=await self.clients.matchAll({type:'window'});cl.forEach(c=>{try{c.postMessage('gn-updated')}catch(_){}})}})())});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
   const isPage=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
-  if(isPage){const net=caches.open(C).then(c=>fetch(r.url,{cache:'no-cache'}).then(res=>{if(res&&res.ok)return c.put('./',res.clone()).then(()=>res);return res}));
+  if(isPage){const net=caches.open(C).then(c=>fetch(r.url,{cache:'no-cache'}).then(res=>{seen(res);if(res&&res.ok)return c.put('./',res.clone()).then(()=>res);return res}));
     e.waitUntil(net.catch(()=>{}));
     e.respondWith(caches.open(C).then(c=>c.match('./')).then(h=>h||net.catch(()=>caches.match('./'))));return}
   const fixed=u.searchParams.has('v');
   e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r);if(hit&&fixed)return hit;
-    const net=fetch(r,fixed?{}:{cache:'no-cache'}).then(res=>{if(res&&res.ok)return c.put(r,res.clone()).then(()=>res);return res||hit});
-    if(!hit)return net;e.waitUntil(net.catch(()=>{}));
-    return Promise.race([net.catch(()=>hit),new Promise(ok=>setTimeout(()=>ok(hit),2500))])}))});
+    if(hit&&(Date.now()<SLOW||DEP&&Date.now()-DEPT<18e4&&Math.abs(Date.parse(hit.headers.get('last-modified')||'')-DEP)<=8e3))return hit;
+    const net=fetch(r,fixed?{}:{cache:'no-cache'}).then(res=>{if(!fixed)seen(res);if(res&&res.ok)return c.put(r,res.clone()).then(()=>res);return res||hit});
+    if(!hit)return net;let done=0;net.then(()=>{done=1},()=>{done=1});e.waitUntil(net.catch(()=>{}));
+    return Promise.race([net.catch(()=>hit),new Promise(ok=>setTimeout(()=>{if(!done)SLOW=Date.now()+2e4;ok(hit)},2500))])}))});
 /* webpush-p1: show the alert, set the number on the app icon, open the app when tapped */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
   e.waitUntil((async()=>{const o={body:d.body||'',icon:'./icon-192.png',badge:'./icon-192.png',data:{url:d.url||'./'}};if(d.tag)o.tag=d.tag;
