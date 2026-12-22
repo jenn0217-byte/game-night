@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   if(isPage){const net=caches.open(C).then(c=>fetch(r.url,{cache:'no-cache'}).then(res=>{seen(res);if(res&&res.ok)return c.put('./',res.clone()).then(()=>res);return res}));
     e.waitUntil(net.catch(()=>{}));
     e.respondWith(caches.open(C).then(c=>c.match('./')).then(h=>h||net.catch(()=>caches.match('./'))));return}
-  const fixed=u.searchParams.has('v');
+  const fixed=u.searchParams.has('v')&&!/[.](css|js)$/.test(u.pathname);
   e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(r);if(hit&&fixed)return hit;
     if(hit&&(Date.now()<SLOW||DEP&&Date.now()-DEPT<18e4&&Math.abs(Date.parse(hit.headers.get('last-modified')||'')-DEP)<=8e3))return hit;
     const net=fetch(r,fixed?{}:{cache:'no-cache'}).then(res=>{if(!fixed)seen(res);if(res&&res.ok)return c.put(r,res.clone()).then(()=>res);return res||hit});
