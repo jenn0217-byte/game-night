@@ -184,7 +184,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       G.addClip(c.name, new T.AnimationClip(c.name, c.sec, tr), { loop: false, rel: {"batload": 0.99, "bat2": 0.24}[c.name], prop: ['bat', 0, 1], bat_in_handR: c.g }) } hdReg.ok = 1 }
   function startFly(c, p0) { try { window.PP && PP.hit('bat') } catch (_) { } /* pp-p1 hit */
     const d = dirV(c.dir), dist = c.dist * FT, apexBase = c.kind === 'pop' ? Math.max(25, dist * .9) : c.kind === 'ground' ? .6 : Math.tan(c.ang * Math.PI / 180) * dist / 4;
-    const T1 = c.kind === 'ground' ? .5 + dist / 38 : c.kind === 'pop' ? 3.2 : clamp(1.1 + dist / 42, 1.2, 4.4);
+    const T1 = c.kind === 'ground' ? Math.min(1.5, .5 + dist / 38) : c.kind === 'pop' ? 2.7 : c.kind === 'hr' ? clamp(1.1 + dist / 42, 1.2, 3.8) : clamp(.8 + dist / 60, 1.1, c.kind === 'foul' ? 2 : 2.5); /* gnrel-p1 it lands and rolls before the next pitch */
     W.fly = { c, p0, land: [d[0] * dist, d[1] * dist], apex: clamp(apexBase, .6, 60), T1, t0: performance.now(), last: 0, hr: c.kind === 'hr' };
     W.ring.visible = false; crack(c.perfect ? 1 : .6); if (c.kind === 'hr' || c.perfect) setTimeout(() => roar(c.kind === 'hr' ? 3.2 : 1.5, c.kind === 'hr' ? .28 : .12), 120);
   }
@@ -216,16 +216,16 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const f = W.fly;
     if (f) {
       const t = (now - f.t0) / 1000, k = clamp(t / f.T1, 0, 1); let x, y, z;
-      if (k < 1) { x = f.p0[0] + (f.land[0] - f.p0[0]) * k; z = f.p0[2] + (f.land[1] - f.p0[2]) * k; y = f.p0[1] * (1 - k) + 4 * f.apex * k * (1 - k) + .08 }
-      else { const t2 = t - f.T1, b = f.hr ? 0 : Math.abs(Math.sin(t2 * 5)) * 2.2 * Math.exp(-t2 * 2.2), rl = f.hr ? 0 : Math.min(1, t2 / 1.6) * 6, d = dirV(f.c.dir); x = f.land[0] + d[0] * rl; z = f.land[1] + d[1] * rl; y = f.hr ? Math.max(.1, 4 - t2 * 6) : .08 + b
-        if (!f.landed) { f.landed = true; if (!f.hr) thud(); W.ring.visible = true; W.ring.position.set(f.land[0], .06, f.land[1]); W.ring.scale.set(1.4, 1.4, 1.4); W.ring.material.opacity = .9 } }
-      W.ball.visible = true; W.ball.position.set(x, y, z); W.bsh.visible = true; W.bsh.position.set(x, .05, z);
-      W.hist.unshift([x, y, z]); W.hist.length = Math.min(W.hist.length, 30); W.trail.forEach((m, i) => { const h = W.hist[i * 2 + 2]; m.visible = !!h && k < 1; if (h) m.position.set(h[0], h[1], h[2]) });
+      if (k < 1) { x = f.p0[0] + (f.land[0] - f.p0[0]) * k; z = f.p0[2] + (f.land[1] - f.p0[2]) * k; y = f.p0[1] * (1 - k) + 4 * f.apex * k * (1 - k) + .08; if (f.c.kind === 'ground') { /* gnrel-p1 a grounder skips and slows */ const g = 1 - Math.pow(1 - k, 1.5); x = f.p0[0] + (f.land[0] - f.p0[0]) * g; z = f.p0[2] + (f.land[1] - f.p0[2]) * g; y = .08 + (k < .12 ? f.p0[1] * (1 - k / .12) : Math.abs(Math.sin((k - .12) / .88 * Math.PI * 4)) * .75 * Math.pow(1 - k, 1.3)) } }
+      else { const t2 = t - f.T1, b = f.hr ? 0 : f.c.kind === 'ground' ? 0 : [[0, .8, 1], [.8, .55, .42], [1.35, .36, .17], [1.71, .22, .06]].reduce((h, q) => t2 >= q[0] && t2 < q[0] + q[1] ? 4 * q[2] * 2 * (t2 - q[0]) / q[1] * (1 - (t2 - q[0]) / q[1]) : h, 0), v0 = Math.min(16, Math.hypot(f.land[0], f.land[1]) / f.T1) * (f.c.kind === 'pop' ? .15 : f.c.kind === 'ground' ? .12 : .5), rl = f.hr ? 0 : v0 * .7 * (1 - Math.exp(-t2 / .7)), /* gnrel-p1 keeps rolling at the speed it lands */ d = dirV(f.c.dir); x = f.land[0] + d[0] * rl; z = f.land[1] + d[1] * rl; y = f.hr ? Math.max(.1, 4 - t2 * 6) : .08 + b
+        if (!f.landed) { f.landed = true; if (!f.hr) thud(); else if (S && S.pub) { const h9 = W.el.querySelector('.hdhud'); if (h9) paint(h9, hud(S)) } W.ring.visible = true; W.ring.position.set(f.land[0], .06, f.land[1]); W.ring.scale.set(1.4, 1.4, 1.4); W.ring.material.opacity = .9 } }
+      W.ball.visible = true; W.ball.position.set(x, y, z); W.bsh.visible = true; W.bsh.position.set(x, .05, z); W.bz = Math.max(1, W.cam.position.distanceTo(W.ball.position) * .085); W.ball.scale.setScalar(W.bz); W.bsh.scale.setScalar(Math.max(1, W.bz * .8)); W.ball.position.y += .1 * (W.bz - 1); /* gnrel-p1 big enough to follow from the sofa */
+      W.hist.unshift([x, y, z]); W.hist.length = Math.min(W.hist.length, 30); W.trail.forEach((m, i) => { const h = W.hist[i * 2 + 2]; m.visible = !!h && k < 1; if (h) { m.position.set(h[0], h[1] + .1 * (W.bz - 1), h[2]); m.scale.setScalar(W.bz) } });
       f.ft = Math.round(Math.hypot(x, z) / FT);
       // camera chases the ball, then holds on where it landed
       const look = new T.Vector3(x, Math.max(1, y * .75), z), back = new T.Vector3(x * .55, Math.max(4.5, y * .55 + 5), z * .55 + 16);
       W.camT = [back, look];
-    } else W.trail.forEach(m => m.visible = false);
+    } else { W.trail.forEach(m => m.visible = false); if (W.bz) { W.bz = 0; W.ball.scale.setScalar(1); W.bsh.scale.setScalar(1) } }
     // the bat: ready over the shoulder, or the swing (about a quarter of a second, then follow-through)
     const sw = W.swingT ? (now - W.swingT) / 1000 : -1, B = W.bat; B.visible = !W.bx3; /* gn3dg-p2 the 3D batter holds their own bat */
     if (sw >= 0 && sw < 1.2) { const k = clamp(sw / .2, 0, 1), e = 1 - Math.pow(1 - k, 3); B.rotation.set(.15 + .25 * e, 2.3 - 4.6 * e - (sw > .2 ? Math.min(.5, (sw - .2) * 2) : 0), 1.0 + .5 * Math.sin(e * Math.PI) - .3 * e) }
@@ -244,7 +244,8 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
   function roar(sec, vol) { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime, b = a.createBuffer(1, Math.floor(a.sampleRate * sec), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) { const k = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.min(1, k * 6) * Math.pow(1 - k, 1.4) } const s = a.createBufferSource(); s.buffer = b; const fl = a.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 900; fl.Q.value = .5; const g = a.createGain(); g.gain.value = vol; s.connect(fl).connect(g).connect(a.destination); s.start(n) } catch (_) { } }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   let BATCAM = [[.55, 2.3, 6.2], [-.2, 1.1, -18]]; /* gn3dg-p2: mirrored when the 3D batter stands in the other box */
-  function sync(S) {
+  window.__hdW = () => { const q = L.state && L.state.key === 'tvderby' && L.state.pub, l = q && q.last; return !!(W && q && q.phase === 'result' && l && l.kind === 'hr' && !(W.fly && W.fly.c.k === l.k && W.fly.landed)) }; /* gnrel-p1 the home run counts when it clears the wall */
+  function sync(S) { window.GNWAIT = window.__hdW;
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
     if (W.seenK === 0 && p.k && ph !== 'result') W.seenK = p.k; /* spx-p2 */ // a TV that joins late doesn't replay old swings
     drawSB(S);
@@ -275,7 +276,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     if (ph === 'setup') return `<div class="hdsetup"><h1>Home Run Derby</h1><p>${p.pitches} pitches each. Swing your phone like a bat when the ball reaches the plate. Early pulls to the left, late goes right. Most home runs wins.</p>
       <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
     const board = `<div class="hdboard"><h3>HOME RUNS</h3>${p.P.map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.hr[s] || 0}</b></div>`).join('')}</div>`;
-    const balls = `<div class="hdballs">${Array.from({ length: p.pitches }, (_, i) => p.res[i] ? chip(p.res[i]) : `<i class="${i === p.n ? 'now' : ''}"></i>`).join('')}</div>`;
+    const balls = `<div class="hdballs">${Array.from({ length: p.pitches }, (_, i) => p.res[i] && !(i === p.res.length - 1 && window.__hdW()) ? chip(p.res[i]) : `<i class="${i === p.n ? 'now' : ''}"></i>`).join('')}</div>`;
     const ban = `<div class="hdban${ph === 'turn' ? ' in' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches} · ${p.hr[cur] || 0} home run${p.hr[cur] === 1 ? '' : 's'}</span>${balls}</div></div>`;
     const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Home Run Derby', goal: `${p.pitches} pitches each · most home runs wins`, col: colOf, score: s => p.hr[s] || 0, sub: (s, on) => on ? `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}` : 'home runs', tag: 'Batting' }) : ''; /* sbx-p3 shared score panel */
     if (ph === 'turn') return (SB ? SB + balls.replace('hdballs', 'hdballs sbxballs') : ban + board) + `<div class="hdup" style="--pc:${colOf(S, cur)}">${L.full ? L.full(cur, 'happy') : ''}<b>${nm(S, cur)}</b><span>Batter up! ${p.pitches} pitches</span></div>`;

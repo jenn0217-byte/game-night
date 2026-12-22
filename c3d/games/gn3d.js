@@ -268,7 +268,7 @@ class Live {
     this.B[i].quaternion.multiply(Q.q2.copy(A[0]).multiply(Q.q).multiply(A[1])); this.tch[i] = 1 }
   pre(dt) { // before the clip moves on: the walk keeps pace with the ground
     const p = this.p, a = p.anim === 'walk' && p.acts.walk; if (!a || dt <= 0) return; const sp = this.sp || 0;
-    if (sp > .12 && sp < 9) { const f0 = sp / LV_STRIDE, w = Math.max(.7, f0 < 1.3 ? f0 : Math.min(2.8, 1.3 * Math.sqrt(f0 / 1.3))); this.str = lvCl(f0 / w, 2.2); this.wk = this.wk ? this.wk + (w - this.wk) * Math.min(1, dt * 8) : w; a.timeScale = this.wk } else { this.wk = 0; this.str = 1 } }
+    if (sp > .12 && sp < 9) { const f0 = sp / LV_STRIDE, w = Math.max(.7, f0 < 1.3 ? f0 : Math.min(2.8, 1.3 * Math.sqrt(f0 / 1.3))); this.str = lvCl(f0 / w, 2.2); this.wk = this.wk ? this.wk + (w - this.wk) * Math.min(1, dt * 8) : w; a.timeScale = this.wk / (p.mixer && p.mixer.timeScale || 1) } else { this.wk = 0; this.str = 1 } }
   post(dt) {
     const p = this.p, Q = lvTmp(), an = p.anim || 'idle'; this.age += dt; const t = this.age * this.rate + this.s, on = lvSm(this.age / .6);
     this.idw = (this.idw || 0) + ((LV_IDLE[an] || 0) - (this.idw || 0)) * Math.min(1, dt * 5); const w = this.idw * on;

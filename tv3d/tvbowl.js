@@ -413,6 +413,7 @@
     if (W.arm3) { if (!W.armG.visible && window.GN3DG) { GN3DG.freeArm(W, W.curS); if (rr) GN3DG.freeArm(W, rr.cur); W.arm3 = false } W.armG.visible = false } // gn3dg-p1
     W.pins.forEach(p => { if (p.on) { p.m.position.copy(p.b.position); p.m.quaternion.copy(p.b.quaternion) } });
     W.ballM.position.copy(W.ball.position); W.ballM.quaternion.copy(W.ball.quaternion);
+    { /* gnrel-p1 out of the hand and down onto the lane */ const q = W.roll, m = W.ballM.position; if (q && q.rel) { if (q.o3 === undefined) { q.o3 = W.hP ? W.hP.clone().sub(m) : null; q.ot = now - dt * 1000; if (q.o3 && (q.o3.length() > 1.6 || q.o3.y < 0)) q.o3 = null; W.hP = null } const k = 1 - (now - q.ot) / 260; if (q.o3 && k > 0) { m.x += q.o3.x * k * k; m.y += q.o3.y * (1 - (1 - k) * (1 - k)) * k; m.z += q.o3.z * k * k } } else if (W.mode === 'aim' || W.mode === 'roll') (W.hP = W.hP || new W.T.Vector3()).copy(m) }
     W.blob.position.set(W.ball.position.x, .003, W.ball.position.z); W.blob.visible = W.ball.position.y < .4 && W.ball.position.y > .05;
     if (W.mode === 'aim') { const yaw = yawOf(W.ang), x = xAt(W.x); W.guide.visible = true; W.guide.position.set(x + Math.sin(yaw) * 3.6, .004, -.6 - Math.cos(yaw) * 3); W.guide.rotation.z = yaw; W.guide.material.opacity = W.hold ? .6 : .32 } else W.guide.visible = false;
     camUpdate(dt);
