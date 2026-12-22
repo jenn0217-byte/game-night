@@ -108,3 +108,8 @@ body[data-ph=hole] .waitbox>span{color:#fff!important;font-size:18px;text-shadow
 html.g3d body .waitbox .btn.pink{background:#C2337A!important;color:#fff!important}
 /* wk-p63 */@media(orientation:portrait){html.gpm .gfpop.big{font-size:188px;-webkit-text-stroke-width:12px}html.gpm .gfpop{font-size:230px}html.gpm .gfpop.small{font-size:190px}html.gpm .gfpop.water{font-size:200px}}html body .g3bar:has(.btn){gap:12px;align-items:center}html body .g3bar:has(.btn)>b{flex:1 1 auto;min-width:0;text-align:left;line-height:1.15}html body .g3bar:has(.btn)>span{white-space:nowrap;flex:none}html body .g3bar>.btn{flex:none!important;width:auto!important;min-width:112px;padding-left:22px!important;padding-right:22px!important}
 /* sp39-gf the result word stands above the golfer's head */body.gfshot .gfpop{top:23%!important}
+
+/* sp58-long "Double bogey" fits a phone held upright */@media(orientation:portrait){html.gpm .gfpop.long{font-size:156px;-webkit-text-stroke-width:11px}}
+/* sp58 the characters on the end card, as in the other phone games */.g3over .g3fig{position:relative;height:min(30vh,250px);margin:-4px -4px 10px;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
+.g3over .g3fig.lo{height:min(24vh,210px)}
+@media(max-height:520px){.g3over .g3fig{display:none}}
