@@ -387,6 +387,12 @@ class Live {
         this.rot('thighL', -A * c - 6 * r, 0, 0); this.rot('thighR', A * c - 6 * r, 0, 0); this.rot('shinL', kn * Math.max(0, -sn) + 5 * r, 0, 0); this.rot('shinR', kn * Math.max(0, sn) + 5 * r, 0, 0);
         this.rot('upper_armL', 24 * c * r, 0, 0); this.rot('upper_armR', -24 * c * r, 0, 0); const bd = 55 * Math.min(1, r); this.rot('forearmL', -bd, 0, 0); this.rot('forearmR', -bd, 0, 0) } this.grip(ph, k) }
     if (Math.abs(this.lean) > .05 || Math.abs(this.roll) > .05) { const k = this.wkw * on, l = this.lean * k, r = this.roll * k; if (k > .02) { this.rot('spine', l * .6, 0, r * .6); this.rot('chest', l * .4, 0, r * .4); this.rot('head', -l * .5, 0, -r * .45) } }
+    { /* gnstp-p2 steps under a pose that has none */ const sp = this.sp || 0, go = { idle: 1, guard: 1, cheer: 1, celebrate: 1, sulk: 1, wave: 1 }[an] && !p.noStep && !(typeof window !== 'undefined' && window.__gnstqOff) && !(p.over && (p.over.thighL || p.over.thighR));
+      this.lw = (this.lw || 0) + ((go ? lvSm((sp - .22) / .4) : 0) - (this.lw || 0)) * Math.min(1, dt * 9);
+      if (this.lw > .03 && go) { const f0 = sp / LV_STRIDE, w = Math.max(.9, f0 < 1.3 ? f0 : Math.min(2.8, 1.3 * Math.sqrt(f0 / 1.3))), al = Math.abs(this.fs || 0) / Math.max(.01, sp), dir = (this.fs || 0) < -.45 * sp ? -1 : 1, k = this.lw; this.lpw = this.lpw ? this.lpw + (w - this.lpw) * Math.min(1, dt * 8) : w;
+        this.lp = ((this.lp == null ? .2 : this.lp) + dir * this.lpw * dt * Math.PI * 2) % (Math.PI * 2); const r = Math.max(0, lvCl(f0 / w, 2.2) - 1), A = (18 + 20 * r) * Math.max(.3, al) * k, kn = (30 + 34 * r) * k, c = Math.cos(this.lp - .2), sn = Math.sin(this.lp - .2);
+        const kL = kn * Math.max(0, -sn) + 5 * k, kR = kn * Math.max(0, sn) + 5 * k; this.rot('thighL', -A * c - kL * .45, 0, 0); this.rot('thighR', A * c - kR * .45, 0, 0); this.rot('shinL', kL, 0, 0); this.rot('shinR', kR, 0, 0); this.rot('footL', -kL * .3, 0, 0); this.rot('footR', -kR * .3, 0, 0);
+        const wk = this.wk; this.wk = this.lpw; this.grip(this.lp, k); this.wk = wk; if (an === 'cheer' || an === 'celebrate') { p.body.position.y -= this.sy || 0; this.sy = 0 } } else if (this.lw <= .03) this.lpw = 0 }
     // happy and sad moments read from across the room
     const fw = (this.fw || 0) + ((an === 'cheer' || an === 'celebrate' ? 1 : 0) - (this.fw || 0)) * Math.min(1, dt * 9); this.fw = fw;
     if (fw > .02) this.party(an, fw * on);
