@@ -323,7 +323,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Home Run Derby</b><span>${nm(S, p.P[0])} starts the game.</span>${K.motionRow('swing', 'Tap the big button to swing.')}</div>`);
         return paint(el, `<h1 class="h">Home Run Derby</h1><p class="hs">Each player gets a turn at the plate. Most home runs wins.</p><p class="hs" style="margin-top:8px">How many pitches?</p>
           <div class="hdopt">${[5, 10, 15].map(v => `<button data-a="hd-n" data-v="${v}" class="${p.pitches === v ? 'on' : ''}">${v}</button>`).join('')}</div>
-          <p class="hs">Hold the button and bring your phone back by your shoulder to load up, like a real batter. Then swing it through when the ball reaches you on the TV. Early pulls it to the left, late goes to the right. No motion? Tap the big button instead.</p>${K.motionRow('swing', 'Tap the big button to swing.')}<button class="btn pink" data-a="hd-go" style="margin-top:auto">Start</button>`);
+          <p class="hs">Hold the big button to load up, then let go to swing when the ball reaches the plate. Early goes left, late goes right.</p>${K.motionRow('swing', 'Tap the big button to swing.')}<button class="btn pink" data-a="hd-go" style="margin-top:auto">Start</button>`);
       }
       if (mine && p.phase === 'turn') { el.dataset.hd = ''; return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>${p.pitches} pitches</span><button class="btn pink" data-a="hd-ready">Ready</button>${K.motionRow('swing', 'Tap the big button to swing.')}</div>`) }
       if (mine && (p.phase === 'pitch' || p.phase === 'result')) return bat(el, S);

@@ -174,7 +174,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !phEl.contains(b)) return; const x = V(); if (x && x.act) { const S = phS(); L.state = S; x.act(b.dataset.a, b, S, e); push() } });
   /* rv10-qs: played this game before? Then skip the settings page: last time's choices are put back and the game starts by itself after a
      short "Same settings as last time" card with a Change settings button. First time, and score duels, still open on the settings page. */
-  const QK = 'tv3d-set-' + KEY, QOK = !Q.get('duel') && Q.get('setup') !== '1'; let qset = null, qmem = {}, qhas = false, qtm = 0;
+  if (Q.get('duel') && !window.__wkOff) document.documentElement.classList.add('t3duel'); /* wk-p91 */ const QK = 'tv3d-set-' + KEY, QOK = !Q.get('duel') && Q.get('setup') !== '1'; let qset = null, qmem = {}, qhas = false, qtm = 0;
   try { const q = JSON.parse(localStorage.getItem(QK) || 'null'); if (q && typeof q === 'object') { qset = q; qhas = !!q._o; delete q._o; qmem = Object.assign({}, q) } } catch (_) { }
   const inSetup = () => !!st && !st.over && ((G.pub ? G.pub(st) : st.pub) || {}).phase === 'setup';
   function qrec(m, was) { if (!was || !m || !m.a) return; if (m.a !== 'go') { if (m.a !== 'shuffle' && m.a !== 'side') qmem[m.a] = Object.assign({}, m); return } if (inSetup()) return; qset = Object.assign({}, qmem); try { localStorage.setItem(QK, JSON.stringify(Object.assign({ _o: qhas ? 1 : 0 }, qset))) } catch (_) { } }
