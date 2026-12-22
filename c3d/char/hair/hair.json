@@ -5,13 +5,14 @@
   {
    "name": "creBeatriceCurls",
    "file": "creBeatriceCurls.glb",
-   "v": 2,
-   "bytes": 313192,
+   "v": 3,
+   "bytes": 379956,
    "objects": [
     "GEO-keep_creBeatriceCurls_scalp",
     "GEO-keep_creBeatriceCurls_hair",
     "GEO-keep_creBeatriceCurls_cap"
-   ]
+   ],
+   "tex": "creBeatriceCurls.webp"
   },
   {
    "name": "culturalibrehair01",
@@ -86,15 +87,16 @@
   {
    "name": "nimxxShort",
    "file": "nimxxShort.glb",
-   "v": 2,
-   "bytes": 138708,
+   "v": 3,
+   "bytes": 160336,
    "objects": [
     "GEO-keep_nimxxShort_scalp",
     "GEO-keep_nimxxShort_hair.003",
     "GEO-keep_nimxxShort_hair.002",
     "GEO-keep_nimxxShort_hair.001",
     "GEO-keep_nimxxShort_hair"
-   ]
+   ],
+   "tex": "nimxxShort.webp"
   },
   {
    "name": "pBlondeBob",
@@ -159,12 +161,13 @@
   {
    "name": "upLongWavyBangs",
    "file": "upLongWavyBangs.glb",
-   "v": 2,
-   "bytes": 182852,
+   "v": 3,
+   "bytes": 207168,
    "objects": [
     "GEO-keep_upLongWavyBangs_scalp",
     "GEO-keep_upLongWavyBangs_hair"
-   ]
+   ],
+   "tex": "upLongWavyBangs.webp"
   },
   {
    "name": "vBobBuns",
@@ -199,48 +202,52 @@
   {
    "name": "whiteBun",
    "file": "whiteBun.glb",
-   "v": 2,
-   "bytes": 127904,
+   "v": 3,
+   "bytes": 146036,
    "objects": [
     "GEO-keep_whiteBun_scalp",
     "GEO-keep_whiteBun_hair",
     "GEO-keep_whiteBun_cap"
-   ]
+   ],
+   "tex": "whiteBun.webp"
   },
   {
    "name": "zepBratzCurls",
    "file": "zepBratzCurls.glb",
-   "v": 2,
-   "bytes": 255740,
+   "v": 3,
+   "bytes": 292464,
    "objects": [
     "GEO-keep_zepBratzCurls_scalp",
     "GEO-keep_zepBratzCurls_hair.002",
     "GEO-keep_zepBratzCurls_hair.001",
     "GEO-keep_zepBratzCurls_hair"
-   ]
+   ],
+   "tex": "zepBratzCurls.webp"
   },
   {
    "name": "zepBratzCurlsS",
    "file": "zepBratzCurlsS.glb",
-   "v": 2,
-   "bytes": 244000,
+   "v": 3,
+   "bytes": 280184,
    "objects": [
     "GEO-keep_zepBratzCurlsS_scalp",
     "GEO-keep_zepBratzCurlsS_hair.002",
     "GEO-keep_zepBratzCurlsS_hair.001",
     "GEO-keep_zepBratzCurlsS_hair"
-   ]
+   ],
+   "tex": "zepBratzCurlsS.webp"
   },
   {
    "name": "zepWavyBangsS",
    "file": "zepWavyBangsS.glb",
-   "v": 2,
-   "bytes": 163552,
+   "v": 3,
+   "bytes": 177092,
    "objects": [
     "GEO-keep_zepWavyBangsS_scalp",
     "GEO-keep_zepWavyBangsS_hair.001",
     "GEO-keep_zepWavyBangsS_hair"
-   ]
+   ],
+   "tex": "zepWavyBangsS.webp"
   }
  ]
 }

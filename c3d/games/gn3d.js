@@ -93,7 +93,7 @@ export async function init(opt) {
     /* par-p1: everything the character needs is asked for at once */
     const hush = q => { q.catch(() => { }); return q }, buf = u => hush(fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))), dir = BASE.replace(/[^/]*$/, ''),
       open = (u, q) => q.then(b => Loader.parseAsync(b, dir)).catch(() => Loader.loadAsync(u)), bodyQ = buf(BASE), metaQ = fetch(META).then(r => r.json()).catch(() => ({ clips: {} })),
-      headU = m => dir + m.head.file + '?v=1', headQ = hush(metaQ.then(m => m.head ? buf(headU(m)) : null)), hairQ = hush(fetch(HAIRD + 'hair.json?v=3').then(r => r.json())), wearQ = hush(import(new URL('./gnwear.js', import.meta.url).href));
+      headU = m => dir + m.head.file + '?v=1', headQ = hush(metaQ.then(m => m.head ? buf(headU(m)) : null)), hairQ = hush(fetch(HAIRD + 'hair.json?v=4').then(r => r.json())), wearQ = hush(import(new URL('./gnwear.js', import.meta.url).href));
     const [three, gl, mo, sk] = await Promise.all([V + 'three.module.min.js', V + 'clue3d/GLTFLoader.js', V + 'clue3d/meshopt_decoder.module.js', V + 'char3d/SkeletonUtils.js'].map(u => import(u)));
     T = three; SK = sk; Loader = new gl.GLTFLoader(); Loader.setMeshoptDecoder(mo.MeshoptDecoder);
     const [g, m] = await Promise.all([open(BASE, bodyQ), metaQ]);
@@ -107,7 +107,7 @@ export async function init(opt) {
 function loadHair(style) { // one small GLB per style; cached, shared by every person wearing it
   let c = hairGl.get(style); if (c) return c.p;
   const s = HAIRS.find(x => x.name === style); c = { gl: null }; hairGl.set(style, c);
-  c.p = s ? Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)).then(gl => (c.gl = gl)).catch(() => null) : Promise.resolve(null); return c.p }
+  const tx = h3tex(s); c.p = s ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p]).then(([gl]) => (c.gl = gl)).catch(() => null) : Promise.resolve(null); return c.p }
 export async function preload(ch) { if (!ready) return; await ready; const L = look(ch), s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : (HAIRS[0] && HAIRS[0].name); if (s) await loadHair(s); if (WEAR && L.wear) await WEAR.preload(L.wear) }
 let WEAR = null; /* wear-p2 */
 function prep(g, hg) {
@@ -169,6 +169,68 @@ function lk9(mat, first) {
   mat.customProgramCacheKey = () => 'lk9' + ck }
 function lk9on(P, style) { const m = (P.hairM || []).find(o => o.isSkinnedMesh && o.material && o.material.userData && o.material.userData.lk9); if (!m) return; const q = m.material.userData.lk9, i = m.skeleton.bones.findIndex(b => b.name === 'head');
   if (i < 0) return; q.U.value.multiplyMatrices(m.skeleton.boneInverses[i], m.bindMatrix); q.K.value = LK9N.includes(style) ? 1 : 0 }
+/* hr3-begin (Dec 22): real strands. The 8 downloaded styles get their own strand pictures back (they were drawn as solid paper strips), the 15 built styles get
+   painted strands, and all hair gets a shine that runs across the strands. Clothes get their cloth: fleece, knit, jersey, denim. Off: ?hr3=0 */
+const H3 = typeof location === 'undefined' || !/[?&]hr3=0\b/.test(location.search), H3T = new Map(), H3N = `
+uniform sampler2D uHn; vec3 h3n(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture2D(uHn, (i + f + .5) / vec2(192., 256.)).rgb; }
+`;
+const HNU = { value: null };
+function h3noise() { if (HNU.value) return HNU; let z = 7; const rn = () => (z = (z * 16807) % 2147483647) / 2147483647, D = new Uint8Array(192 * 256 * 4); // ready-made speckle: much cheaper than working it out for every dot
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 192; x++) { const i = (y * 192 + x) * 4; D[i] = x < 64 ? rn() * 256 : D[i - 256]; D[i + 1] = rn() * 256; D[i + 2] = rn() * 256; D[i + 3] = 255 }
+  const t = new T.DataTexture(D, 192, 256, T.RGBAFormat, T.UnsignedByteType); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; HNU.value = t; return HNU }
+function h3tex(s) { // the strand picture of a style: red = light/dark, green = how solid
+  if (!H3 || !s || !s.tex) return null; let t = H3T.get(s.name); if (t) return t; t = new T.Texture(); t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; t.minFilter = T.LinearMipmapLinearFilter; H3T.set(s.name, t);
+  t.userData.p = new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { t.image = im; t.userData.ok = 1; t.needsUpdate = true; ok() }; im.onerror = () => { t.userData.bad = 1; ok() }; im.src = HAIRD + s.tex + '?v=' + (s.v || 1) }); return t }
+const H3CUT = `{ vec2 q3 = vHuv * vec2(textureSize(uHt, 0)); float l3 = max(0., .5 * log2(max(dot(dFdx(q3), dFdx(q3)), dot(dFdy(q3), dFdy(q3))))), a3 = texture2D(uHt, vHuv).g * (1. + .22 * min(l3, 5.)); a3c = clamp((a3 - .46) / max(fwidth(a3), .02) + .5, 0., 1.); if (a3c < H3MIN) discard; }`;
+function hr3(mat, tex) {
+  if (!H3 || !LK9) return; const ob = mat.onBeforeCompile, ck = mat.customProgramCacheKey(), C0 = mat.clone, kd = tex ? 't' : 'p'; if (tex) mat.alphaToCoverage = true;
+  mat.onBeforeCompile = (sh, r) => { if (ob) ob.call(mat, sh, r); sh.uniforms.uHn = h3noise(); if (tex) sh.uniforms.uHt = { value: tex };
+    const solid = !r || !r.getContextAttributes || r.getContextAttributes().alpha; // a see-through page: hard edges only, or the page would show through the hair
+    sh.vertexShader = 'varying vec3 vFl3, vBn3; varying vec2 vHuv;\n' + sh.vertexShader.replace('#include <skinnormal_vertex>', `#include <skinnormal_vertex>
+{ mat3 h3 = mat3(uHd9); vec3 hp = (uHd9 * vec4(position, 1.)).xyz, hn = normalize(h3 * normal); float cr = smoothstep(.10, .34, hp.y);
+  vec3 fd = normalize(vec3(0., -1., 0.) * (1. - cr * .9) + vec3(hp.x, 0., hp.z) * cr * 4.); fd -= hn * dot(hn, fd); fd = fd * h3; vec3 sn = normalize(vec3(hp.x, max(hp.y - .12, -.12) , hp.z)) * h3;
+  #ifdef USE_SKINNING
+  fd = mat3(skinMatrix) * fd; sn = mat3(skinMatrix) * sn;
+  #endif
+  vFl3 = normalMatrix * fd; vBn3 = normalMatrix * sn; vHuv = uv; }`);
+    let f = sh.fragmentShader; f = 'varying vec3 vFl3, vBn3; varying vec2 vHuv; float h3s = .5, a3c = 1.;\n' + (tex ? 'uniform sampler2D uHt;\n#define H3MIN ' + (solid ? '.5' : '.03') + '\n' : '') + H3N + f;
+    f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + (tex ? H3CUT + `
+{ vec4 t3 = texture2D(uHt, vHuv); h3s = t3.r; float g3 = clamp((t3.r - .5) * 1.7 + .5, .12, .84); diffuseColor.rgb *= g3 * 2. * mix(.72, 1.04, smoothstep(.2, .85, dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize(vBn3)))); }` : '') + `
+{ float az = atan(vHd9.x, -vHd9.z) / 6.2831853, dz = min(fwidth(az), fwidth(fract(az + .5))), y3 = vHd9.y, wv = .003 * sin(y3 * 17. + 6. * sin(az * 25.13)) , k3 = ` + (tex ? 'step(1. - 32. / float(textureSize(uHt, 0).y), vHuv.y)' : '1.') + `;
+  float s1 = h3n(vec2((az + wv) * 64., y3 * 5.)).r, s2 = h3n(vec2((az + wv) * 192., y3 * 9.)).g, s3 = h3n(vec2((az + wv) * 384., y3 * 14.)).b;
+  float w1 = 1. - smoothstep(.25, .8, dz * 64.), w2 = 1. - smoothstep(.25, .8, dz * 192.), w3 = 1. - smoothstep(.25, .8, dz * 384.), v3 = (s1 - .5) * .45 * w1 + (s2 - .5) * .9 * w2 + (s3 - .5) * .75 * w3;
+  h3s = mix(h3s, clamp(.5 + v3 * .8, 0., 1.), k3); diffuseColor.rgb *= 1. + v3 * .7 * k3; }`);
+    f = f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + (tex ? 'normal = normalize(mix(normal, normalize(vBn3), .62));' : 'normal = normalize(mix(normal, normalize(vBn3), .3));'))
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, .78);')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ vec3 c5 = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse; float r5 = max(c5.r, max(c5.g, c5.b)) / max(.004, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))), k5 = r5 > .85 ? (.85 + .3 * (1. - exp((.85 - r5) / .3))) / r5 : 1.; reflectedLight.directDiffuse *= k5; reflectedLight.indirectDiffuse *= k5; } // a strong lamp right above (Boxing) must not bleach the crown
+#if NUM_DIR_LIGHTS > 0
+{ vec3 L3 = directionalLights[0].direction, V3 = normalize(vViewPosition), H3 = normalize(L3 + V3), F3 = normalize(vFl3 + 1e-4), c3 = diffuseColor.rgb; float nl = smoothstep(-.05, .55, dot(normal, L3)), j3 = (h3s - .5) * .34;
+  float a = dot(normalize(F3 + normal * (.06 + j3)), H3), b = dot(normalize(F3 + normal * (-.16 + j3)), H3), p1 = pow(max(0., 1. - a * a), 40.), p2 = pow(max(0., 1. - b * b), 16.);
+  reflectedLight.directSpecular += min(c3 * .5 + .02, directionalLights[0].color * nl * ((c3 * .5 + .03) * p1 * smoothstep(.1, .95, h3s) * 1.3 + c3 * .3 * p2 * (.3 + h3s)) * ` + (tex ? '.24' : '.17') + `); }
+#endif`);
+    if (tex) f = f.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + (solid ? '' : 'gl_FragColor.a *= a3c;'));
+    sh.fragmentShader = f };
+  mat.customProgramCacheKey = () => 'hr3' + kd + ck;
+  mat.clone = function () { const y = C0.call(this); y.onBeforeCompile = this.onBeforeCompile; y.customProgramCacheKey = this.customProgramCacheKey; y.clone = this.clone; return y } }
+/* cloth: a pattern in the figure's own rest shape, so it stays put on the body. kinds: 1 fleece, 2 knit, 3 jersey, 4 denim, 5 rib, 6 canvas */
+const FBU = { value: null }; let FabM = null;
+const FBV = '\nuniform vec4 uFb; varying vec3 vFp3, vFn3;\n', FBVB = '#include <begin_vertex>\nvFp3 = position * uFb.w + uFb.xyz; vFn3 = normal;', FBF = `varying vec3 vFp3, vFn3; uniform vec4 uFb;` + H3N + `
+vec3 fab3(vec3 c, float k) { if (k < .5) return c; vec3 a = abs(vFn3); vec2 u = a.y > .85 * length(vFn3) ? vFp3.xz : a.z >= a.x ? vFp3.xy : vFp3.zy; float px = length(fwidth(vFp3)); u += 7.;
+  float cl = h3n(u * 34.).g * .6 + h3n(u * 90.).b * .4 - .5;
+  #define FD(f) (1. - smoothstep(.22, .6, px * f))
+  if (k < 1.5) { return c * (1. + cl * .13 + (h3n(u * 420.).g - .5) * .26 * FD(420.)); }
+  if (k < 2.5) { float w = 72., x = fract(u.x * w) - .5, y = fract(u.y * w * 1.15 + abs(x) * 1.1) - .5, g = smoothstep(.5, .28, abs(x)), v = smoothstep(.5, .18, abs(y)); return c * (1. + cl * .06 + (mix(.66, 1.1, g * mix(.62, 1., v)) - .93) * FD(w)); }
+  if (k < 3.5) { return c * (1. + cl * .09 + sin(u.x * 1700.) * .05 * FD(270.) + (h3n(u * vec2(300., 90.)).g - .5) * .09 * FD(300.)); }
+  if (k < 4.5) { float t = sin((u.x + u.y) * 1080.) * FD(172.), s = (h3n(u * vec2(420., 45.)).b - .5) * FD(420.), fd = smoothstep(.2, 1., vFn3.z / length(vFn3)) * smoothstep(-.62, -.42, vFp3.y) * smoothstep(-.05, -.28, vFp3.y); c = mix(c, c * 1.45 + .02, fd * .5 * (.75 + cl)); return c * (1. + t * .12 + s * .4 + cl * .14); }
+  if (k < 5.5) { float x = abs(fract(u.x * 84.) - .5) * 2.; return c * (1. + (smoothstep(1., .45, x) * .3 - .22) * FD(84.)); }
+  float t = sin(u.x * 1500.) * sin(u.y * 1500.); return c * (1. + t * .07 * FD(240.) + cl * .05); }
+`, FBC = k => '#include <color_fragment>\ndiffuseColor.rgb = fab3(diffuseColor.rgb, ' + k + ');', FBR = k => `#include <opaque_fragment>\n{ float k4 = ${k}; if (k4 > .5 && k4 < 5.5) { float r4 = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 2.6); gl_FragColor.rgb += gl_FragColor.rgb * r4 * (k4 < 2.5 ? .42 : .16); } }`;
+function fabU() { if (FBU.value) return FBU; let s = null; A.root.traverse(o => { if (!s && o.isSkinnedMesh && /body_|mk_/.test(mname(o))) { const m = new T.Matrix4(); for (let q = o; q && q !== A.root; q = q.parent) { q.updateMatrix(); m.premultiply(q.matrix) } s = m.elements } }); FBU.value = s ? new T.Vector4(s[12], s[13], s[14], s[0]) : new T.Vector4(0, 0, 0, 1); return FBU }
+function fabStd(hex, o, k) { if (!H3 || !k) return std(hex, o);
+  if (!FabM) FabM = class extends T.MeshStandardMaterial { onBeforeCompile(s) { const k = (+this.userData.fab || 0).toFixed(1); s.uniforms.uFb = fabU(); s.uniforms.uHn = h3noise(); s.vertexShader = FBV + s.vertexShader.replace('#include <begin_vertex>', FBVB); s.fragmentShader = FBF + s.fragmentShader.replace('#include <color_fragment>', FBC(k)).replace('#include <opaque_fragment>', FBR(k)) } customProgramCacheKey() { return 'fab' + (this.userData.fab || 0) } };
+  const m = new FabM(Object.assign({ color: new T.Color(hex), roughness: .62, metalness: 0 }, o || {})); m.userData.fab = k; return m }
+/* hr3-end */
 function std(hex, o) { return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(hex), roughness: .62, metalness: 0 }, o || {})) }
 function faceMat(L) { // skin + mouth (lips, line, open fill, teeth) + blush, from the head's own vertex attributes
   const skin = hexOf(OPT.skins, L.skin, 'peach'), m = std(skin, { roughness: .58 });
@@ -186,15 +248,16 @@ function faceMat(L) { // skin + mouth (lips, line, open fill, teeth) + blush, fr
 function makeMats(L) {
   const skin = hexOf(OPT.skins, L.skin, 'peach'), hair = hexOf(OPT.haircol, L.hair, 'darkbrown'), top = L.topHex || hexOf(OPT.topcol, L.topcol, 'gray'); /* wear-p3 */
   const top2 = L.pattern === 'two_tone' ? (L.topcol2 ? hexOf(OPT.topcol, L.topcol2, 'white') : '#F2F2EE') : top;
+  const tk = { hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3; /* hr3 */
   const eU = { uLid: { value: 0 }, uGz: { value: new T.Vector2() } }, eS = new T.Color(skin);
   return {
     'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(shade(skin, -.02)),
-    'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.08)),
+    'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.05)),
     'MAT-jen_eye_brown': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'L', eU, eS), 'MAT-jen_eye_brown.R': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'R', eU, eS),
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
-    'MAT-body_hoodie': std(top), 'MAT-body_hoodie2': std(top2), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': std(shade(top, -.05)), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
-    'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': std(L.pants || '#2F3D63', { roughness: .8 }), 'MAT-body_jeans_seam': std('#d9a441'),
-    'MAT-mk_skirt': std(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7 }), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
+    'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, 5), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
+    'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': fabStd(L.pants || '#2F3D63', { roughness: .8 }, 4), 'MAT-body_jeans_seam': std('#d9a441'),
+    'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7 }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6'), eyeU: eU
   };
 }
@@ -248,10 +311,10 @@ function gnosh(o) { gnbs(o); Object.defineProperty(o, 'castShadow', { configurab
 function outlineMat(col, w, kd) {
   const k = col + w + (kd || ''); if (OUT.has(k)) return OUT.get(k);
   const m = new T.MeshLambertMaterial({ color: 0, emissive: new T.Color(col), side: T.BackSide }); // lambert: has objectNormal in the vertex shader
-  m.onBeforeCompile = s => { /* fewsh-p1 */ s.uniforms.gnOw = { value: +w.toFixed(4) }; s.vertexShader = 'uniform float gnOw;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * gnOw;') };
+  m.onBeforeCompile = s => { /* fewsh-p1 */ s.uniforms.gnOw = { value: +w.toFixed(4) }; s.vertexShader = 'uniform float gnOw;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * gnOw;').replace('#include <project_vertex>', '#include <project_vertex>\nif (gnOw > .00415) { vec4 b4 = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - gnOw * 5. * length(modelViewMatrix[0].xyz), 1.); gl_Position.z = b4.z / b4.w * gl_Position.w; }') };
   m.customProgramCacheKey = () => 'gnout'; m.userData.gnInk = w; OUT.set(k, m); return m;
 }
-const INK = { 'MAT-jen_skin': .0035, 'MAT-body_skin': .003, 'MAT-mk_hair': .004, 'MAT-body_hoodie': .004, 'MAT-body_jeans': .004, 'MAT-body_shoe': .004, 'MAT-body_sole': .0035, 'MAT-mk_rib': .003, 'MAT-mk_skirt': .004, 'MAT-hair': .004 };
+const INK = { 'MAT-jen_skin': .0035, 'MAT-body_skin': .003, 'MAT-mk_hair': .004, 'MAT-body_hoodie': .004, 'MAT-body_jeans': .004, 'MAT-body_shoe': .004, 'MAT-body_sole': .0035, 'MAT-mk_rib': .003, 'MAT-mk_skirt': .004, 'MAT-hair': H3 ? .0042 : .004 };
 
 /* which meshes each top / bottom / shoe shows: from body12.json 'outfits' (mirrors set_top/set_bottom/set_shoes in maker_g11.py) */
 const OUTF = () => (meta && meta.outfits) || { tops: {}, bottoms: {}, shoes: {}, fit: {}, dress_tops: [] };
@@ -367,10 +430,10 @@ class Live {
   hook(m, U) {
     const g = m.geometry; if (!g.attributes.aSw) { // how loose each point is: 0 on the skull, 1 at the far ends (worked out once per style)
       const bi = m.skeleton && m.skeleton.bones.findIndex(b => b.name === 'head'), P = g.attributes.position; if (bi == null || bi < 0) return; const M = new T.Matrix4().multiplyMatrices(m.skeleton.boneInverses[bi], m.bindMatrix), v = new T.Vector3(), I = new T.Matrix3().setFromMatrix4(M).invert(), A = new Float32Array(P.count * 3);
-      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const r = Math.hypot(v.x * .45, v.y - .15, v.z * .45), w = Math.max(Math.pow(lvSm((r - .16) / .34), 1.2), lvSm((-v.z - .23) / .16)); A[3 * i] = w }
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const r = Math.hypot(v.x * .45, v.y - .15, v.z * .45), w = Math.max(Math.pow(lvSm((r - .16) / .34), 1.2), lvSm((-v.z - .23) / .16)); A[3 * i] = w; const k = lvSm((v.y - .1) / .12), q = Math.hypot(v.x, v.y - .1, v.z) || 1; A[3 * i + 1] = k * (v.y - .1) / q; A[3 * i + 2] = k * v.z / q }
       g.setAttribute('aSw', new T.BufferAttribute(A, 3)); g.userData.swI = I }
     if (m.userData.swU === U && m.userData.swM === m.material) return; const src = m.material, own = src.name === 'MAT-hair', mt = own ? src : src.clone(), ob = src.onBeforeCompile, ck = src.customProgramCacheKey ? src.customProgramCacheKey() : '', I = { value: g.userData.swI };
-    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.__awN = 1; mt.__awN = 1; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += uSwI * uSw * aSw.x;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
+    if (src.userData.swOn !== U) { mt.userData.swOn = U; mt.__awN = 1; mt.__awN = 1; mt.onBeforeCompile = (sh, r) => { if (ob) ob.call(src, sh, r); sh.uniforms.uSw = U.uSw; sh.uniforms.uSwI = I; sh.vertexShader = 'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 s0 = uSw * aSw.x, o0 = vec3(0., aSw.yz); s0 -= o0 * min(0., dot(s0, o0)); transformed += uSwI * s0;') }; mt.customProgramCacheKey = () => 'gnsw' + ck; mt.needsUpdate = true; m.material = mt }
     m.userData.swU = U; m.userData.swM = m.material }
   eyes(dt) {
     const U = this.p.eyeU; if (!U) return; this.bt -= dt; if (this.bt <= 0 && this.age > 1.2) { this.bk = 0; this.bt = Math.random() < .16 ? .26 : 2 + 3.6 * Math.random() }
@@ -404,7 +467,7 @@ function pjList(P) { const groups = new Map(), hair = new Set(P.hairM || []);
     if (!sk) { k += '|' + pjid(bone); const M = new T.Matrix4(); for (const q of ch) { if (q.matrixAutoUpdate) q.updateMatrix(); M.multiply(q.matrix) } o.userData.pjM = M }
     k += '|' + (sk ? 's' : 'r') + fam + (hair.has(o) ? 'h' : '') + '|' + !!o.castShadow + !!o.receiveShadow + o.renderOrder + ',' + o.layers.mask;
     let L = groups.get(k); if (!L) groups.set(k, L = Object.assign([], { sk, ink: !!ink, same: k.startsWith('same'), sw: k.startsWith('same') && !!a.aSw, fam })); L.push({ o, bone, ch, up: up.filter(q => !q.isBone) }) };
-  walk(P.body, []); return [...groups.values()].filter(L => L.length > 1) }
+  walk(P.body, []); return [...groups.values()].filter(L => L.length > 1 || (H3 && L.sk && L[0].o.material.userData.fab)) }
 const pjArr = (at, n, C) => { if (!at.isInterleavedBufferAttribute && !at.normalized && at.itemSize === n && at.array instanceof C && at.array.length === at.count * n) return at.array; const c = at.count, r = new C(c * n); for (let i = 0; i < c; i++) { r[i * n] = at.getX(i); if (n > 1) r[i * n + 1] = at.getY(i); if (n > 2) r[i * n + 2] = at.getZ(i); if (n > 3) r[i * n + 3] = at.getW(i) } return r };
 function pjBase(L) { // the joined points, shared by everyone who wears the same pieces
   const key = !L.sk ? 'r' + L.map(r => pjid(r.o.geometry) + 'v' + r.o.geometry.attributes.position.version + (L.ink ? ':' + r.o.material.userData.gnInk : '') + '/' + r.o.userData.pjM.elements.map(x => Math.round(x * 1e5)).join(' ') + '/' + (r.o.geometry.morphAttributes.position && r.o.morphTargetInfluences ? r.o.morphTargetInfluences.map(x => +x.toFixed(4)).join(' ') : '')).join() + L.ink + L.same + L.sw : L.sk ? L.map(r => pjid(r.o.geometry) + 'v' + r.o.geometry.attributes.position.version + (L.ink ? ':' + r.o.material.userData.gnInk : '')).join() + L.ink + L.sw : null; if (key && PJG.has(key)) return PJG.get(key);
@@ -427,15 +490,15 @@ function pjBase(L) { // the joined points, shared by everyone who wears the same
 /* ink is made before any skin, cloth or hair, so it is drawn first and never wins where it touches them (three.js draws in the order materials were made) */
 const PJP = []; function pjPool() { if (!PJP.length) for (let i = 0; i < 12; i++) PJP.push(new T.MeshLambertMaterial({ color: 0, side: T.BackSide })) }
 function pjInk(L, B) { const k = 'ink' + L[0].o.material.emissive.getHex() + (L.sk ? 's' : 'r') + B.names.length + !!B.mn; let m = PJM.get(k); if (m) return m; m = PJP.length > PJM.size ? PJP[PJM.size] : L[0].o.material.clone(); m.emissive.copy(L[0].o.material.emissive); m.userData = {}; m.__awN = 1; /* aw-p1 */
-  m.onBeforeCompile = s => { s.vertexShader = 'attribute float pjW;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * pjW;') }; m.customProgramCacheKey = () => 'gnoutj'; PJM.set(k, m); return m }
+  m.onBeforeCompile = s => { s.vertexShader = 'attribute float pjW;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * pjW;').replace('#include <project_vertex>', '#include <project_vertex>\nif (pjW > .00415) { vec4 b4 = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - pjW * 5. * length(modelViewMatrix[0].xyz), 1.); gl_Position.z = b4.z / b4.w * gl_Position.w; }') }; m.customProgramCacheKey = () => 'gnoutj'; PJM.set(k, m); return m }
 function pjStd(m0) { const m = m0.clone(), env = !!m0.envMap; m.userData = {}; m.name = 'pjoin'; m.color.setRGB(1, 1, 1); m.emissive.setRGB(1, 1, 1); m.emissiveIntensity = m.roughness = m.metalness = m.envMapIntensity = 1; m.vertexColors = true; const rimF = m0.userData.gfRimF;
-  m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 pjA; attribute vec3 pjE; varying vec3 pjVA; varying vec3 pjVE;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\npjVA = pjA; pjVE = pjE;');
-    let f = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = pjVA.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pjVA.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = pjVE;');
-    if (env) f = f.replace('#include <envmap_physical_pars_fragment>', T.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapIntensity/g, 'pjVA.z')); s.fragmentShader = 'varying vec3 pjVA; varying vec3 pjVE;\n' + f };
-  m.customProgramCacheKey = () => 'pjoin' + (env ? 'e' : ''); if (rimF) rimF(m); return m }
+  m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 pjA; attribute vec3 pjE; varying vec3 pjVA; varying vec3 pjVE;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\npjVA = pjA; pjVE = pjE;'); if (H3) { s.uniforms.uFb = fabU(); s.uniforms.uHn = h3noise(); s.vertexShader = FBV + s.vertexShader.replace('#include <begin_vertex>', FBVB) };
+    let f = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mod(pjVA.x, 2.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pjVA.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = pjVE;');
+    if (env) f = f.replace('#include <envmap_physical_pars_fragment>', T.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapIntensity/g, 'pjVA.z')); if (H3) f = FBF + f.replace('#include <color_fragment>', FBC('floor(pjVA.x * .5 + .001)')).replace('#include <opaque_fragment>', FBR('floor(pjVA.x * .5 + .001)')); s.fragmentShader = 'varying vec3 pjVA; varying vec3 pjVE;\n' + f };
+  m.customProgramCacheKey = () => (H3 ? 'pjoinf' : 'pjoin') + (env ? 'e' : ''); if (rimF) rimF(m); return m }
 function pjBuild(P) { const J = []; for (const L of pjList(P)) { const B = pjBase(L), G = new T.BufferGeometry(), o0 = L[0].o; for (const n in B.at) G.setAttribute(n, B.at[n]); G.setIndex(B.index); if (!L.sk) { if (!B.bs) { G.computeBoundingSphere(); B.bs = G.boundingSphere } G.boundingSphere = B.bs } if (B.mp) { G.morphTargetsRelative = true; G.morphAttributes.position = B.mp; if (B.mn) G.morphAttributes.normal = B.mn }
     let mt, my = null; if (L.ink) mt = pjInk(L, B); else if (L.same) mt = o0.material; else { mt = my = pjStd(o0.material); const C = new Float32Array(B.nv * 3), A2 = new Float32Array(B.nv * 3), E = new Float32Array(B.nv * 3); let v = 0;
-      for (const { o } of L) { const m = o.material, c = m.color, e = m.emissive, i = m.emissiveIntensity, n = o.geometry.attributes.position.count; for (let j = v * 3, z = (v + n) * 3; j < z; j += 3) { C[j] = c.r; C[j + 1] = c.g; C[j + 2] = c.b; A2[j] = m.roughness; A2[j + 1] = m.metalness; A2[j + 2] = m.envMapIntensity; E[j] = e.r * i; E[j + 1] = e.g * i; E[j + 2] = e.b * i } v += n }
+      for (const { o } of L) { const m = o.material, c = m.color, e = m.emissive, i = m.emissiveIntensity, n = o.geometry.attributes.position.count; for (let j = v * 3, z = (v + n) * 3; j < z; j += 3) { C[j] = c.r; C[j + 1] = c.g; C[j + 2] = c.b; A2[j] = m.roughness + 2 * (m.userData.fab || 0); A2[j + 1] = m.metalness; A2[j + 2] = m.envMapIntensity; E[j] = e.r * i; E[j + 1] = e.g * i; E[j + 2] = e.b * i } v += n }
       G.setAttribute('color', new T.BufferAttribute(C, 3)); G.setAttribute('pjA', new T.BufferAttribute(A2, 3)); G.setAttribute('pjE', new T.BufferAttribute(E, 3)) }
     const X = L.sk ? new T.SkinnedMesh(G, mt) : new T.Mesh(G, mt); X.name = 'pjoin'; X.userData.pj = 1; X.userData.pjI = !!L.ink; X.userData.gnbNo = 1; X.frustumCulled = false; X.castShadow = o0.castShadow; X.receiveShadow = o0.receiveShadow; X.renderOrder = o0.renderOrder; X.layers.mask = o0.layers.mask; X.raycast = () => { };
     if (L.sk) { o0.userData.pjM.decompose(X.position, X.quaternion, X.scale); P.body.add(X); X.bind(o0.skeleton, o0.bindMatrix);
@@ -632,15 +695,15 @@ class Person {
   setHair(gl) {
     for (const m of this.hairM || []) m.removeFromParent(); this.hairM = [];
     const host = this.meshes['mk_body'] || this.head; if (!host) return; const par = host.parent;
-    const mat = std(hexOf(OPT.haircol, this.L.hair, 'darkbrown'), { roughness: .5, side: T.DoubleSide }); mat.name = 'MAT-hair'; this.mats['MAT-hair'] = mat; lk9(mat);
+    const mat = std(hexOf(OPT.haircol, this.L.hair, 'darkbrown'), { roughness: .5, side: T.DoubleSide }); mat.name = 'MAT-hair'; this.mats['MAT-hair'] = mat; lk9(mat); let h3t = h3tex(HAIRS.find(q => q.name === this.hairK)); if (h3t && !h3t.userData.ok) h3t = null; gl.scene.traverse(o => { if (o.isSkinnedMesh && !o.geometry.attributes.uv) h3t = null }); /* the light copies for the phone's Kart have no strand map */ hr3(mat, h3t); if (h3t) mat.userData.h3t = 1;
     gl.scene.traverse(o => { if (!o.isSkinnedMesh) return;
       const bones = o.skeleton.bones.map(b => this.bones[BNM(b.name)]); if (bones.some(b => !b)) return;
       const m = new T.SkinnedMesh(o.geometry, this.gh ? Object.assign(mat, { transparent: true, opacity: .55 }) : mat); m.name = o.name; m.frustumCulled = false;
       m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); par.add(m); m.bind(new T.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix); this.hairM.push(m);
-      const ol = new T.SkinnedMesh(o.geometry, outlineMat('#2a1d1a', INK['MAT-hair'], gnkind(o))); gnosh(ol); gndep(m); ol.frustumCulled = false; ol.position.copy(m.position); ol.quaternion.copy(m.quaternion); ol.scale.copy(m.scale);
-      par.add(ol); ol.bind(m.skeleton, m.bindMatrix); ol.visible = !this.gh; this.hairM.push(ol);
+      const ol = new T.SkinnedMesh(o.geometry, outlineMat('#2a1d1a', INK['MAT-hair'] / (H3 ? o.scale.x || 1 : 1), gnkind(o))); /* hr3: the hair files are stored in tiny units, so their ink line came out with no width */ gnosh(ol); gndep(m); ol.frustumCulled = false; ol.position.copy(m.position); ol.quaternion.copy(m.quaternion); ol.scale.copy(m.scale);
+      par.add(ol); ol.bind(m.skeleton, m.bindMatrix); ol.visible = !this.gh; if (h3t) ol.removeFromParent(); else this.hairM.push(ol); /* hr3: no ink round loose strands */
       /* see-through self: a depth-only twin drawn first, so the ghosted hair shows only its nearest layer (no dark stacked smear) */
-      const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false })); tw.frustumCulled = false; tw.renderOrder = 900; tw.userData.hairTw = 1;
+      const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false })); if (h3t) { tw.material.onBeforeCompile = sh => { sh.uniforms.uHt = { value: h3t }; sh.vertexShader = 'varying vec2 vHuv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHuv = uv;'); sh.fragmentShader = 'uniform sampler2D uHt; varying vec2 vHuv;\n#define H3MIN .5\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat a3c = 1.; ' + H3CUT) }; tw.material.customProgramCacheKey = () => 'hr3tw' } tw.frustumCulled = false; tw.renderOrder = 900; tw.userData.hairTw = 1;
       tw.position.copy(m.position); tw.quaternion.copy(m.quaternion); tw.scale.copy(m.scale); par.add(tw); tw.bind(m.skeleton, m.bindMatrix); tw.visible = !!this.gh; this.hairM.push(tw) });
     lk9on(this, this.hairK);
     this.hairOn = this.hairM.length > 0; const cap = this.meshes['mk_hair_short']; if (cap) cap.visible = !this.hairOn; for (const o of this.outl) if (o.userData.src === cap) o.visible = !this.gh && cap.visible; shareSk(this.body); /* pjoin-p1 */ if (this.onHair) this.onHair() /* wear-p2 */ }
@@ -679,7 +742,7 @@ class Person {
     for (const h in H) { const b = this.bones[BNM(H[h].of)], hb = this.bones[BNM(h)]; if (!b || !hb || !this.over[b.name]) continue;
       const ro = this.rest[b.name].q, rh = this.rest[hb.name].q, d = ro.clone().invert().multiply(b.quaternion); hb.quaternion.copy(rh).multiply(new T.Quaternion().slerp(d, H[h].k)) }
   }
-  ghost(on, op) { on = !!on; if (on === this.gh && (!on || op == null || op === this.gop)) return; if (on && this.pj && !this.ghS && typeof window !== 'undefined' && window.__pjgh === 1) pjGh(this, true); this.gh = on; this.gop = op; for (const k in this.mats) { const m = this.mats[k]; m.transparent = on; m.opacity = on ? (op || .55) : 1; m.depthWrite = !on; /* ghfast-p1 */ if (typeof window !== 'undefined' && window.__ghfast === 0) m.needsUpdate = true; else { if (m.blending === T.NormalBlending) { m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.OneFactor; m.blendDstAlpha = T.OneMinusSrcAlphaFactor; m.needsUpdate = true } m.blending = on ? T.CustomBlending : T.NoBlending } } for (const o of this.outl) o.visible = !on && o.userData.src.visible; for (const o of this.hairM || []) { if (o.userData.hairTw) o.visible = on; else if (o.material && o.material.side === T.BackSide) o.visible = !on } this.gdepth(on); if (!on && this.pj && this.ghS) pjGh(this, false) }
+  ghost(on, op) { on = !!on; if (on === this.gh && (!on || op == null || op === this.gop)) return; if (on && this.pj && !this.ghS && typeof window !== 'undefined' && window.__pjgh === 1) pjGh(this, true); this.gh = on; this.gop = op; for (const k in this.mats) { const m = this.mats[k]; m.transparent = on; m.opacity = on ? (op || .55) : 1; m.depthWrite = !on; if (k === 'MAT-hair' && m.userData.h3t) m.alphaToCoverage = !on; /* ghfast-p1 */ if (typeof window !== 'undefined' && window.__ghfast === 0) m.needsUpdate = true; else { if (m.blending === T.NormalBlending) { m.blendSrc = T.SrcAlphaFactor; m.blendDst = T.OneMinusSrcAlphaFactor; m.blendSrcAlpha = T.OneFactor; m.blendDstAlpha = T.OneMinusSrcAlphaFactor; m.needsUpdate = true } m.blending = on ? T.CustomBlending : T.NoBlending } } for (const o of this.outl) o.visible = !on && o.userData.src.visible; for (const o of this.hairM || []) { if (o.userData.hairTw) o.visible = on; else if (o.material && o.material.side === T.BackSide) o.visible = !on } this.gdepth(on); if (!on && this.pj && this.ghS) pjGh(this, false) }
   gdepth(on) { /* fix8-gh */ if (!this.gtw) { this.gtw = []; const DM = {}; for (const k in this.meshes) { const m = this.meshes[k]; if (!m.isMesh || !m.parent || m.userData.gtw) continue; const mo = m.geometry.morphAttributes, dk = !!m.isSkinnedMesh + '|' + (mo.position ? mo.position.length : 0) + '|' + !!mo.normal + '|' + !!mo.color, dm = DM[dk] || (DM[dk] = new T.MeshBasicMaterial({ colorWrite: false })); /* one per kind, so three.js need not switch it */ const o = m.isSkinnedMesh ? new T.SkinnedMesh(m.geometry, dm) : new T.Mesh(m.geometry, dm); if (m.isSkinnedMesh) o.bind(m.skeleton, m.bindMatrix); if (m.morphTargetInfluences) { o.morphTargetInfluences = m.morphTargetInfluences; o.morphTargetDictionary = m.morphTargetDictionary } o.frustumCulled = false; o.renderOrder = 900; o.userData.gtw = 1; o.position.copy(m.position); o.quaternion.copy(m.quaternion); o.scale.copy(m.scale); m.parent.add(o); o.userData.src = m; this.gtw.push(o) } } for (const o of this.gtw) o.visible = !!on && o.userData.src.visible }
   prop(kind) { // a bat / dart / ball held in the right hand (made in the rest pose, then carried by the hand bone)
     if (this.propK === kind) return; this.propK = kind; for (const k in this.props) this.props[k].visible = false; if (!kind) return;
