@@ -209,8 +209,8 @@
         if (p.phase === 'ready' && !def.ownReady) { c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H); const n = p.dl ? Math.max(1, Math.ceil((p.dl - L.now()) / 1000)) : 9; text(c, n > 3 ? 'Get ready!' : n, W / 2, H / 2, n > 3 ? 110 : 220, '#fff', 'center', '#111') }
         { const cw = cv.width, ch = cv.height, ox = Math.ceil((cw - W * k) / 2), oy = Math.ceil((ch - H * k) / 2); /* tg-p7 edge fill */
           c.setTransform(1, 0, 0, 1, 0, 0);
-          if (ox > 0 && ox * 2 < cw) { c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch) }
-          if (oy > 0 && oy * 2 < ch) { c.drawImage(cv, 0, oy + 1, cw, 2, 0, 0, cw, oy + 1); c.drawImage(cv, 0, ch - oy - 3, cw, 2, 0, ch - oy - 1, cw, oy + 1) }
+          const spxB = key === 'sled' && window.__sl3 && __sl3.on && __sl3.ok && !__sl3.dead && window.__slBleed !== 0; /* spx-p1 the 3D sled already paints the whole screen */ if (!spxB && ox > 0 && ox * 2 < cw) { c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch) }
+          if (!spxB && oy > 0 && oy * 2 < ch) { c.drawImage(cv, 0, oy + 1, cw, 2, 0, 0, cw, oy + 1); c.drawImage(cv, 0, ch - oy - 3, cw, 2, 0, ch - oy - 1, cw, oy + 1) }
           c.setTransform(k, 0, 0, k, (cw - W * k) / 2, (ch - H * k) / 2) }
         const sc = JSON.stringify([sim.G.sc, sim.G.turn, sim.G.left, sim.G.stats]), now2 = performance.now(); if ((sim.G.report || sim.G.stats && sc !== sim.sent && now2 - (sim.sentT || 0) > 120) && sc !== sim.sent) { sim.G.report = false; sim.sent = sc; sim.sentT = now2; L.g('score', { scores: sim.G.sc, stats: sim.G.stats || { turn: sim.G.turn || null, left: sim.G.left || null } }) }
         requestAnimationFrame(loop);
