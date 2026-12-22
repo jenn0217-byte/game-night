@@ -8,7 +8,7 @@
   if (window.RS3D) return;
   const off = /[?&]rs3d=0\b/.test(location.search) || /[?&]no3d\b/.test(location.search) || (() => { try { return localStorage.getItem('gn-rs3d') === '0' } catch (_) { return false } })();
   let W = null, loading = null, failed = false;
-  const API = window.RS3D = { on: !off, get ready() { return !!W }, get W() { return W }, err: [] };
+  const API = window.RS3D = { on: !off, get ready() { return !!W }, get failed() { return failed }, warm() { /* rv10-warm */ if (API.on && !failed && !W && !loading && window.GN3DG) loading = build().then(w => { W = w }).catch(e => { failed = true; API.err.push(String(e && e.message || e)); console.warn('3d off', e) }); return !!(W || loading || failed || !API.on) }, get W() { return W }, err: [] };
   const L = 105, WD = 68, MID = WD / 2, GW = 7.32, G0 = MID - GW / 2, G1 = MID + GW / 2, GH = 2.44;
   const VS = 1.45; // heights drawn 1.45x (toy proportions: players, goal and the ball's height all together, so the ball still goes over or under the bar right)
   const PH = 2.55; // player height on screen (m)
@@ -525,12 +525,24 @@
   function yawCel(w, S, f, p, k) { const cd = k != null && w.celD && w.celD.get(k); if (cd) { if (cd.run) return cd.yaw; if (cd.mate && w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } const y = yawOf(f, p); const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over);
     if ((celOn && S.P[S.cel.i] === p) || (fin && w.finP === p)) { if (w.camP) return Math.atan2(w.camP.x - p.x, w.camP.z - p.y) } return y }
   function yawOf(f, p) { const vx = p.vx || 0, vy = p.vy || 0; if (Math.hypot(vx, vy) > .4) f.yaw = Math.atan2(vx, vy); else if (f.yaw == null) f.yaw = Math.atan2(p.fa || 1, 0); return f.yaw }
+  function wxTick(w, now, dt) { /* rv10: every frame, kick-offs too (it stood still and far away there) */
+    if (w.wxL && w.wxL.visible) { const a = w.wxL.geometry.attributes.position, A = a.array, dy = dt * 26; for (let i = 0; i < A.length; i += 6) { let y = A[i + 1] - dy; if (y < -1) y += 30; A[i + 1] = y; A[i + 4] = y + 1.1 } a.needsUpdate = true; wxAt(w, w.wxL) }
+    if (w.wxP.visible) { const a = w.wxP.geometry.attributes.position, rain = w.wxK === 'rain'; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (rain ? 22 : 2.2); if (y < 0) y += 30; a.setY(i, y); if (!rain) a.setX(i, a.getX(i) + Math.sin(now / 900 + i) * dt * .4) } a.needsUpdate = true; wxAt(w, w.wxP) }
+  }
+  const wxAt = (w, o) => { const p = w.cam.position, e = w.cam.matrixWorld.elements, x = -e[8], z = -e[10], d = Math.hypot(x, z) || 1; o.position.set(p.x + x / d * 22, 0, p.z + z / d * 22) }; /* rv10: the weather is right in front of the camera */
   function wxSet(w, S) {
-    const { T } = w; const k = S.wx || 'clear'; if (w.wxK === k) return; w.wxK = k; const night = k === 'night';
+    const { T } = w; const k = window.__rsWx || S.wx || 'clear'; if (w.wxK === k) return; w.wxK = k; const night = k === 'night';
     w.sc.background = night ? w.skyNight : w.skyDay; w.hemi.intensity = night ? .45 : 1.05; w.hemi.color.set(night ? '#9fb3ff' : '#eef6ff'); w.sun.intensity = night ? 1.6 : 2.5; w.sun.color.set(night ? '#e8f0ff' : '#fff0da');
     w.lights.forEach(l => l.material.emissiveIntensity = night ? 2.2 : .2);
     w.pitch.material.map = k === 'snow' ? w.mkSnow() : w.grassDay; w.pitch.material.needsUpdate = true;
     w.wxP.visible = k === 'snow' || k === 'rain'; w.wxP.material.size = k === 'rain' ? .09 : .24; w.wxP.material.color.set(k === 'rain' ? '#cfe0ff' : '#ffffff'); w.wxP.material.opacity = k === 'rain' ? .55 : .9;
+    /* rv10-wx: rain falls in streaks under a grey sky, snow under a pale one */
+    if ((k === 'rain' || k === 'snow') && !w['sky_' + k]) w['sky_' + k] = cvs(T, 16, 512, g => { const q = g.createLinearGradient(0, 0, 0, 512), C = k === 'rain' ? ['#5d6b80', '#8d9bb0', '#b9c4d3'] : ['#9fb4cf', '#c9d7e8', '#eef3f9']; q.addColorStop(0, C[0]); q.addColorStop(.55, C[1]); q.addColorStop(1, C[2]); g.fillStyle = q; g.fillRect(0, 0, 16, 512) });
+    if (k === 'rain' && !w.wxL) { const n = 1600, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = Math.random() * 90 - 45, y = Math.random() * 30, z = Math.random() * 60 - 30; a.set([x, y, z, x + .07, y + 1.1, z], i * 6) } const G9 = new T.BufferGeometry(); G9.setAttribute('position', new T.BufferAttribute(a, 3)); w.wxL = new T.LineSegments(G9, new T.LineBasicMaterial({ color: 0xe3edff, transparent: true, opacity: .6, depthWrite: false })); w.wxL.frustumCulled = false; w.sc.add(w.wxL) }
+    if (!w.wxP.material.map) { w.wxP.material.map = cvs(T, 32, 32, g => { const q = g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(.6, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32) }); w.wxP.material.sizeAttenuation = false; w.wxP.material.needsUpdate = true }
+    w.wxP.material.size = Math.max(3, Math.min(9, (w.cv.height || 1080) * .0076)); /* the same small flake near and far: a close one looked like a second ball */
+    w.wxP.renderOrder = 60; if (w.wxL) w.wxL.renderOrder = 60; if (w.wxL) w.wxL.visible = k === 'rain'; if (k === 'rain') w.wxP.visible = false;
+    if (w['sky_' + k]) { w.sc.background = w['sky_' + k]; w.sun.intensity = k === 'rain' ? 1.2 : 1.7; w.hemi.intensity = k === 'rain' ? .95 : 1.1 }
   }
   const winT = S => S.liveRes ? S.liveRes.w : (S.M.sc[0] > S.M.sc[1] ? 0 : S.M.sc[1] > S.M.sc[0] ? 1 : S.pens ? (S.pens.k[0] > S.pens.k[1] ? 0 : 1) : -1);
   /* rvw-p9: celebration crowd: team-mates run in beside the scorer/winner, opponents step back */
@@ -543,7 +555,7 @@
     const e = (now - w.celT0) / 1000; w.celD = new Map(); w.celS.forEach((o, k) => { const span = o.mate ? Math.max(.6, Math.hypot(o.tx - o.x0, o.ty - o.y0) / 7.5) : .7, f = Math.min(1, Math.max(0, (e - o.d) / span)), q = f * f * (3 - 2 * f); w.celD.set(k, { x: o.x0 + (o.tx - o.x0) * q, y: o.y0 + (o.ty - o.y0) * q, run: f > 0 && f < 1, yaw: Math.atan2(o.tx - o.x0, o.ty - o.y0), mate: o.mate, done: f >= 1 }) }) }
   function draw(w, S, info, now, dt) {
     (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* bots-p1 */
-    const { T } = w; figsFor(w, S, info); wxSet(w, S); try { celPos(w, S, now) } catch (e) { w.celD = null }
+    const { T } = w; figsFor(w, S, info); wxSet(w, S); wxTick(w, now, dt); try { celPos(w, S, now) } catch (e) { w.celD = null }
     const GN = window.GN3DG;
     S.P.forEach((p0, k) => { const f = w.figs[k]; if (!f) return; const vis = !p0.off; const cd = w.celD && w.celD.get(k); const p = cd ? Object.assign(Object.create(p0), { x: cd.x, y: cd.y, vx: cd.run ? 4 : 0, vy: 0 }) : p0;
       if (f.seat) { let o = null; const moving = Math.hypot(p.vx || 0, p.vy || 0) > .6; let mood = moving ? 'walk' : 'idle';
@@ -567,7 +579,6 @@
     if (S.cel && S.ph === 'after' && S.t - S.cel.t < .1 && w.confFor !== S.cel.t) { w.confFor = S.cel.t; const K = info.KITS, M = S.M, kit = K[S.cel.team ? M.op.kit : M.my.kit]; w.confP = []; const gx = B.x; for (let i = 0; i < 260; i++) w.confP.push({ p: new T.Vector3(gx + (Math.random() - .5) * 8, 6 + Math.random() * 6, MID + (Math.random() - .5) * 14), v: new T.Vector3((Math.random() - .5) * 6, Math.random() * 6, (Math.random() - .5) * 6), r: new T.Euler(Math.random() * 6, Math.random() * 6, 0), c: new T.Color([kit[0], kit[1], '#FFE14A'][i % 3]) }) }
     if (w.confP.length) { const m4 = new T.Matrix4(), q = new T.Quaternion(); let n = 0; w.confP.forEach(o => { o.v.y -= 6 * dt; o.v.multiplyScalar(1 - 1.4 * dt); o.p.addScaledVector(o.v, dt); o.r.x += dt * 5; o.r.y += dt * 3; if (o.p.y < 0) return; q.setFromEuler(o.r); m4.compose(o.p, q, new T.Vector3(1, 1, 1)); w.conf.setMatrixAt(n, m4); w.conf.setColorAt(n, o.c); n++ }); w.conf.count = n; w.conf.instanceMatrix.needsUpdate = true; if (w.conf.instanceColor) w.conf.instanceColor.needsUpdate = true; if (!n) w.confP = [] }
     // weather drift around the camera
-    if (w.wxP.visible) { const a = w.wxP.geometry.attributes.position, rain = w.wxK === 'rain'; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (rain ? 22 : 2.2); if (y < 0) y += 30; a.setY(i, y); if (!rain) a.setX(i, a.getX(i) + Math.sin(now / 900 + i) * dt * .4) } a.needsUpdate = true; w.wxP.position.set(S.cam.x, 0, S.cam.y + 8) }
     // camera: a TV broadcast camera from the main stand, following the engine's own camera
     /* rvw-p3: stadium life (fans, banners), kick trail + puffs, net flash, fireworks, close-ups on goals, a low slow-motion replay camera, a win celebration */
     if (!w.clouds && !window.__rsCloudOff) { w.clouds = []; const cm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: .25 }), sg = new T.SphereGeometry(1, 14, 10); /* rvw-p6: puffy clouds round the sky */
