@@ -134,7 +134,7 @@
     const p = s.pub, c = p.course;
     paintIf(phEl, `<div class="g3set"><h1>Mini Golf</h1><p>Which course?</p><div class="g3row">${(p.courses || []).map(x => `<button class="btn ${c === x.k ? '' : 'ghost'}" data-g3="course" data-v="${x.k}">${L.esc(x.name)}</button>`).join('')}</div>
       <p>How many holes?</p><div class="g3row">${[3, 6, 9].map(n => `<button class="btn ${p.n === n ? '' : 'ghost'}" data-g3="holes" data-v="${n}">${n}</button>`).join('')}</div>
-      <p>Play with</p><div class="g3row">${[0, 1, 2, 3].map(n => `<button class="btn ${NB === n ? '' : 'ghost'}" data-g3="bots" data-v="${n}">${n === 0 ? 'Just me' : n + ' bot' + (n > 1 ? 's' : '')}</button>`).join('')}</div>
+      <p>Play with</p><div class="g3row">${[0, 1, 2, 3].map(n => `<button class="btn ${NB === n ? '' : 'ghost'}" data-g3="bots" data-v="${n}">${n === 0 ? 'Just me' : n + ' computer' + (n > 1 ? 's' : '')}</button>`).join('')}</div>
       <div class="g3who">${P.map(x => `<span>${L.av(x)}<i>${L.esc(names[x])}</i></span>`).join('')}</div>
       <button class="btn pink big" data-g3="go">Play</button><button class="btn ghost" data-g3="quit">Back</button></div>`);
   }
