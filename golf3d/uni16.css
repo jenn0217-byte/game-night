@@ -122,6 +122,8 @@ html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!impor
 /* ===== /uni16-p5 ===== */
 
 /* pic22-p1 one picture font behind every game font */
+/* rv10-swb */@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Fredoka";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"Lilita";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"Lilita One";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
