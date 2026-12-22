@@ -19,7 +19,7 @@ L.holiday = (() => {
   if (near(2, 14)) return 'val'; if (near(1, 1)) return 'ny'; if (near(7, 4)) return 'jul'; if (near(3, 17)) return 'stp';
   return '';
 })();
-window.LAVI_HOL = L.holiday === 'xmas' ? 'xmas' : '';
+window.LAVI_HOL = ''; /* pod-p1 no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows */
 
 /* ---------- xmas-p3 player colours from the phone app's picker (chars.cols). Krystal (p2) defaults to pink, Jen (p1) to blue; same pick -> Krystal keeps it ---------- */
 L.pcol = { p1: '#3E8EF7', p2: '#FF5FA8' };
@@ -192,5 +192,5 @@ L.laviSVG = function (mood, hat) {
   // Jen's second pose sheet (Nov 14): each game's host pose while Lavi is just sitting there
   const themed = mood === 'idle' && h !== 'judge' ? ({ mystery: 'detective', madlibs: 'read', draw: 'artist', codenames: 'spy', headsup: 'phone', trivia: 'think', bluff: 'card', jigsaw: 'peek' })[document.documentElement.dataset.theme] : null;
   const pose = themed || (h === 'judge' ? 'judge' : h === 'xmas' && calm ? 'santa' : h === 'hal' && calm ? 'witch' : byMood[mood] || 'sit');
-  return `<img class="lavi lvp lv-${mood}" src="/art/lavi-${pose}.webp" alt="Lavi" draggable="false">`;
+  return `<img class="lavi lvp lv-${mood}" src="/art/lavi-${pose}.webp?v=3" alt="Lavi" draggable="false">`;
 };
