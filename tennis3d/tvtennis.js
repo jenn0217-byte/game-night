@@ -529,9 +529,9 @@
     if (W && W.replay) return sb + `<div class="tntag">▶▶ <b>Replay</b> &nbsp;${nmS(S, p, p.slots[W.replay.who].s)}'s winner</div>`;
     if (ph === 'intro') return sb + `<div class="tncard"><div class="vs"><div class="tm">${['A0', 'A1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div><em>VS</em><div class="tm">${['B0', 'B1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div></div>${p.sitting && p.sitting.length ? `<p>${p.sitting.map(s => nmS(S, p, s)).join(' and ')} sit${p.sitting.length > 1 ? '' : 's'} out this game</p>` : ''}</div>`;
     const who = sl => { const c = p.ctrl && p.ctrl[sl]; return c || p.slots[sl].s };
-    if (ph === 'serve') { const s = p.slots[p.server].s, c = who(p.server); return sb + (isCpu(c) || !c ? '' : `<div class="tnpill go" style="--pc:${colS(S, c)}">${avS(S, c)}${nmS(S, p, c)}: ${p.toss ? 'swing!' : 'press to toss, then swing!'}${p.fault ? ' (second serve)' : ''}</div>`) }
+    if (ph === 'serve') { const s = p.slots[p.server].s, c = who(p.server); return sb + (isCpu(c) || !c ? '' : `<div class="tnpill go" style="--pc:${colS(S, c)}">${avS(S, c)}${nmS(S, p, c)}: ${p.toss ? 'swipe up!' : 'toss the ball up'}${p.fault ? ' (second serve)' : ''}</div>`) }
     if (ph === 'fault') return sb + `<div class="tnpop"><b>${esc(p.call || 'Fault')}</b><span>Second serve</span></div>`;
-    if (ph === 'rally' && p.ball) { const c = p.ctrl && p.ctrl[p.ball.to]; return sb + (c ? `<div class="tnpill" style="--pc:${colS(S, c)}">${avS(S, c)}${nmS(S, p, c)}: swing!</div>` : '') }
+    if (ph === 'rally' && p.ball) { const c = p.ctrl && p.ctrl[p.ball.to]; return sb + (c ? `<div class="tnpill" style="--pc:${colS(S, c)}">${avS(S, c)}${nmS(S, p, c)}: swipe up!</div>` : '') }
     if (ph === 'point') { const x = popOf(S, p); return sb + (x ? `<div class="tnpop ${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></div>` : '') }
     return sb;
   }
@@ -617,6 +617,7 @@
     if (b.textContent !== tb) b.textContent = tb; if (sp.textContent !== ts) sp.textContent = ts; pad.classList.toggle('mine', !!mine && !serve); pad.classList.toggle('srv', !!serve);
     // buzz when the ball is coming to you, and again just before it arrives
     if (mine && !serve && p.ball && el.__bz !== p.ball.k) { el.__bz = p.ball.k; L.buzz && L.buzz(15); const w = p.ball.at - L.now() - 220; if (w > 0) setTimeout(() => { const q = L.state && L.state.pub; if (q && q.ball && q.ball.k === el.__bz) L.buzz && L.buzz(35) }, w) }
+    { const rs = el.querySelector('.tnres'); if (rs && p.phase !== 'serve' && /^Ball up/.test(rs.textContent)) rs.textContent = '' } /* sp45 */
     const hd = el.querySelector('.tnhd'), mt = SL.find(sl => p.slots[sl].s === me), myT = mt ? tOf(mt) : 'A', oT = myT === 'A' ? 'B' : 'A';
     hd.firstChild.textContent = `vs ${tName(S, p, oT).replace(/&amp;/g, '&')}`; hd.lastChild.textContent = p.rot ? `games won ${(p.scores || {})[me] || 0}` : `${myT === 'A' ? callOf(p) : callOf({ pts: { A: p.pts.B, B: p.pts.A } })} · games ${p.games[myT]}-${p.games[oT]}`;
     if (p.phase === 'fault' && p.lastFault && el.__fk !== p.lastFault.k && mySrv(p)) { el.__fk = p.lastFault.k; el.querySelector('.tnres').textContent = p.lastFault.why === 'early' ? 'Fault: too early. Second serve!' : 'Fault: too late. Second serve!' }

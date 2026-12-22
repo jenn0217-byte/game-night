@@ -69,3 +69,5 @@ html.land body[data-ph=setup] .tnph,html.land body[data-ph=over] .tnph{left:0;ri
 html.land .tnset{width:min(94vw,620px);padding:10px 14px;gap:4px}html.land .tnset h1{font-size:28px}html.land .tnset .tnsub{margin:0}html.land .tnset .tnlab{margin:2px 0 0}html.land .tnset .btn.big{position:sticky;bottom:6px;z-index:2;margin-top:4px;box-shadow:0 0 0 6px #fff}
 html.land body:not([data-ph=setup]):not([data-ph=over]) .tnph .tnres:not(:empty){align-self:center;background:#fff;border-radius:999px;padding:3px 12px}
 html.land .tnph .tnhd{display:none}
+/* sp45: white VS card */
+html body .tncard.tncard{background:#fff!important;border:0!important;box-shadow:0 10px 28px rgba(42,45,58,.28)!important;color:#2A2D3A!important}html body .tncard.tncard :is(.tm,.tm div,.tm b,.tm span,p){color:#2A2D3A!important;opacity:1!important;text-shadow:none!important}html body .tncard.tncard em{color:#E22D79!important;-webkit-text-stroke:0!important;text-shadow:none!important}
