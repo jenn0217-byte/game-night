@@ -170,7 +170,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.qbc');
     const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380); const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) { SCN1.sky(T, scene, { r: 460, seed: 17, clouds: 10, hills: 1 }); scene.fog.near = 320; scene.fog.far = 900 }
     const cam = new T.PerspectiveCamera(37, 16 / 9, .5, 500);
     scene.add(new T.HemisphereLight('#ffffff', '#5a7a4a', 1.25));
     const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048); if (document.getElementById('tvstage')) sun.shadow.mapSize.set(2048, 1024);
@@ -180,17 +180,25 @@
     const INK = ink(), outl = (m, k, mat) => { const o = new T.Mesh(m.geometry, mat || INK); o.scale.setScalar(k || 1.07); o.raycast = () => { }; m.add(o); return m };
     const mesh = (g, m, sh) => { const x = new T.Mesh(g, m); x.castShadow = sh !== false; return x };
     // ground: the field and a wide grass apron
-    const apron = new T.Mesh(new T.PlaneGeometry(500, 300), toon('#3f8f35')); apron.rotation.x = -Math.PI / 2; apron.position.set(-15, -.05, 0); apron.receiveShadow = true; scene.add(apron);
+    const apron = new T.Mesh(new T.PlaneGeometry(500, 300), SCN1 ? toon('#ffffff', { map: (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#3f9434' : '#479d3a'; x.fillRect(i * 64, 0, 64, 512) } SCN1.grain(x, 512, 512, 5200, ['rgba(20,80,20,.2)', 'rgba(190,240,130,.16)'], 5); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(12.5, 10); t.anisotropy = 8; return t })() }) : toon('#3f8f35')); apron.rotation.x = -Math.PI / 2; apron.position.set(-15, -.05, 0); apron.receiveShadow = true; scene.add(apron);
     const fMat = new T.MeshLambertMaterial({ color: '#ffffff' }), fGeo = new T.PlaneGeometry(FX1 - FX0, FH + 8), field = new T.Mesh(fGeo, fMat); field.rotation.x = -Math.PI / 2; field.position.set((FX0 + FX1) / 2, 0, 0); field.receiveShadow = true; scene.add(field);
     // stands on the far side: stepped blocks, a rail, and a crowd that bobs
     const stands = new T.Group(); scene.add(stands);
     for (let r = 0; r < 7; r++) { const st = mesh(new T.BoxGeometry(200, 1.6, 3.2), toon(r % 2 ? '#5a6278' : '#6a7390')); st.position.set(-15, .8 + r * 1.6, -MID - 9 - r * 3.2); st.receiveShadow = true; stands.add(st) }
     const wall = outl(mesh(new T.BoxGeometry(200, 2.2, .9), toon('#2b2f6b')), 1.0); wall.position.set(-15, 1.1, -MID - 6.4); stands.add(wall);
     { const ad = document.createElement('canvas'); ad.width = 2730; ad.height = 28; const x = ad.getContext('2d'); x.fillStyle = '#2b2f6b'; x.fillRect(0, 0, 2730, 28); x.font = '22px "SW Display",sans-serif'; x.textBaseline = 'middle'; for (let i = 0; i < 11; i++) { x.fillStyle = ['#FFD447', '#ffffff', '#E875A5', '#42C99A'][i % 4]; x.fillText('LAVI GAMES', 34 + i * 256, 15); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(i * 256 + 18, 14, 4, 0, 7); x.fill() } const t = new T.CanvasTexture(ad); t.colorSpace = T.SRGBColorSpace; const pl = new T.Mesh(new T.PlaneGeometry(200, 2.0), new T.MeshBasicMaterial({ map: t, toneMapped: false })); pl.position.set(-15, 1.1, -MID - 5.93); stands.add(pl) }
-    const NC = 1200, fanG = new T.CapsuleGeometry(.55, .7, 4, 8), fan = new T.InstancedMesh(fanG, toon('#ffffff'), NC); fan.castShadow = false;
+    const NC = 1200, fanG = new T.CapsuleGeometry(.55, .7, 4, 8), fan = SCN1 ? SCN1.fans(T, stands, NC).body : new T.InstancedMesh(fanG, toon('#ffffff'), NC); fan.castShadow = false;
     const FAN = []; { let s = 5; const R = () => (s = (s * 9301 + 49297) % 233280) / 233280; const pal = ['#E8414B', '#FFD447', '#3b8cff', '#ffffff', '#E875A5', '#42C99A', '#7a5cff', '#ff9a3c'], col = new T.Color();
       for (let i = 0; i < NC; i++) { const r = Math.floor(R() * 7), x = -113 + R() * 196; FAN.push({ x, y: 2.6 + r * 1.6, z: -MID - 9 - r * 3.2 + (R() - .5), ph: R() * 6, a: .1 + R() * .25 }); fan.setColorAt(i, col.set(pal[Math.floor(R() * pal.length)])) } }
-    stands.add(fan);
+    if (!SCN1) stands.add(fan);
+    else { /* a proper grandstand: seats, a back wall with a roof, stairs, and trees behind it */
+      const seatM = toon('#4a5fa8'), pale = toon('#e6ebf6'), steel = toon('#8e99b5'), BZ = -MID - 9, ZB = BZ - 6 * 3.2 - 2.2; for (let r = 0; r < 7; r++) { const b = mesh(new T.BoxGeometry(200, .9, .35), seatM, false); b.position.set(-15, 1.6 + r * 1.6 + .75, BZ - r * 3.2 - 1.2); stands.add(b) }
+      for (let i = 0; i < 9; i++) for (let r = 0; r < 7; r++) { const b = mesh(new T.BoxGeometry(2.2, .14, 3.2), pale, false); b.position.set(-103 + i * 22, 1.66 + r * 1.6, BZ - r * 3.2); stands.add(b) }
+      const bw = mesh(new T.BoxGeometry(202, 21, 1), toon('#3a4684')); bw.position.set(-15, 10.5, ZB); stands.add(bw); const rf = mesh(new T.BoxGeometry(206, .9, 13), pale); rf.position.set(-15, 21.3, ZB + 5.6); rf.rotation.x = -.07; stands.add(rf); const rt = mesh(new T.BoxGeometry(206, 1.5, .5), toon('#f2559a')); rt.position.set(-15, 20.9, ZB + 12.2); stands.add(rt);
+      for (let i = 0; i < 10; i++) { const p = mesh(new T.CylinderGeometry(.28, .28, 21, 8), steel); p.position.set(-114 + i * 22, 10.5, ZB + 1); stands.add(p) }
+      for (const sx of [-116, 86]) { const e = mesh(new T.BoxGeometry(1, 9, 24), steel); e.position.set(sx, 4.5, BZ - 9); stands.add(e) }
+      for (let i = 0; i < NC; i++) { const f = FAN[i], k = Math.round((f.x + 103) / 22), d = f.x + 103 - k * 22; if (k >= 0 && k < 9 && Math.abs(d) < 1.7) f.x += d < 0 ? -1.7 : 1.7 }
+      const Q = SCN1.rng(14), tr = []; for (let i = 0; i < 64; i++) tr.push({ x: -190 + i * 5.6 + Q() * 3, z: ZB - 9 - Q() * 34, h: 11 + Q() * 7, k: i % 4 === 1 ? 2 : i % 6 === 2 ? 1 : 0 }); for (const s of [-1, 1]) for (let i = 0; i < 14; i++) tr.push({ x: -15 + s * (118 + Q() * 60), z: -48 + i * 6 + Q() * 4, h: 13 + Q() * 9, k: i % 3 === 1 ? 2 : 0 }); SCN1.trees(T, scene, tr, { near: 1 }).forEach(m => { m.castShadow = false }) }
     // goal posts at the back of the end zone
     { const gp = toon('#FFD447'), g = new T.Group(); const p = (a, b, r) => { const d = new T.Vector3().subVectors(b, a), m = mesh(new T.CylinderGeometry(r, r, d.length(), 12), gp); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()); outl(m, 1.18); g.add(m) };
       const X = GZ + 10.6, V3 = (x, y, z) => new T.Vector3(x, y, z); p(V3(X + 1.5, 0, 0), V3(X + 1.5, 4, 0), .35); p(V3(X + 1.5, 4, 0), V3(X, 4.6, 0), .3); p(V3(X, 4.6, -3.1), V3(X, 4.6, 3.1), .3); p(V3(X, 4.6, -3.1), V3(X, 13, -3.1), .22); p(V3(X, 4.6, 3.1), V3(X, 13, 3.1), .22);
@@ -401,7 +409,8 @@
     G.ghost.visible = !!(B && !B.done); if (G.ghost.visible) G.ghost.position.set(B.tx, .05, B.ty - MID);
     // crowd bobs, jumps on a touchdown
     const hype = W.res && W.res.pts >= 50 && W.t - W.res.t < 4 ? 1 : W.res && W.res.pts > 0 && W.t - W.res.t < 2 ? .5 : 0;
-    for (let i = 0; i < G.FAN.length; i++) { const f = G.FAN[i]; G.v.set(f.x, f.y + Math.max(0, Math.sin(t * (hype ? 12 : 2) + f.ph)) * (hype ? 1 : f.a), f.z); G.m4.compose(G.v, G.q, G.sc); G.fan.setMatrixAt(i, G.m4) } G.fan.instanceMatrix.needsUpdate = true;
+    if (G.fanY && G.fan.name === 'scn-fans') { if (hype || (G.fanN = (G.fanN || 0) + 1) % 2) { const a9 = G.fan.instanceMatrix.array, w9 = t * (hype ? 12 : 2); for (let i = 0; i < G.FAN.length; i++) { const f = G.FAN[i], s9 = Math.sin(w9 + f.ph); a9[i * 16 + 13] = f.y + (s9 > 0 ? s9 * (hype ? 1 : f.a) : 0) } G.fan.instanceMatrix.needsUpdate = true } } /* scn-p1: only their height changes */
+    else for (let i = 0; i < G.FAN.length; i++) { G.fanY = 1; const f = G.FAN[i]; G.v.set(f.x, f.y + Math.max(0, Math.sin(t * (hype ? 12 : 2) + f.ph)) * (hype ? 1 : f.a), f.z); G.m4.compose(G.v, G.q, G.sc); G.fan.setMatrixAt(i, G.m4) } G.fan.instanceMatrix.needsUpdate = true;
     // confetti
     if (W.res && W.res.pts >= 50 && !W.cf) { W.cf = 1; G.cfP = []; for (let i = 0; i < G.CF; i++) G.cfP.push({ x: GZ + Math.random() * 10, y: 14 + Math.random() * 8, z: (Math.random() - .5) * 40, vx: (Math.random() - .5) * 6, vy: -4 - Math.random() * 4, r: Math.random() * 6, rs: 2 + Math.random() * 6, t0: t }) }
     G.cfm.visible = G.cfP.length > 0 && W.res && W.t - W.res.t < 5;

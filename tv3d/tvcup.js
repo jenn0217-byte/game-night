@@ -368,6 +368,22 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     O.hide(p.T[tg]);
     row(tg, 0); /* the throwing team is us (player's view, Jen Dec 17): no body in front of the camera */
   }
+  /* scn-p1: the rendered room, drawn with this same camera (the old painting stays for any other shape of screen). Off: window.__scnOff */
+  /* any other phone shape: the same room from flat pictures of its floor, wall and table, laid down strip by strip for the camera that is set */
+  function scnPad(V, x) {
+    const im = SCN.plate('cup-pad', () => { V.bg = null; V.dirty = 1 }); if (!im) return false; const FL = -76, P = K.cpProj;
+    const strip = (sx, sy, sw, sh, X, a, b, at, n) => { for (let i = 0; i < n; i++) { const u = a + (b - a) * i / n, w = a + (b - a) * (i + 1) / n, p = at(u), q = at(w), k = (p[2] + q[2]) / 2; if (!(p[2] > 0 && q[2] > 0) || q[1] < -2 || p[1] > CP.H + 2) continue; const y0 = p[1], h = q[1] - p[1] + .12, W = 2 * X * k, s0 = sy + sh * i / n;
+      x.drawImage(im, sx, s0, sw, sh / n, 50 - X * k, y0, W, h); if (X > 90 && X * k < 50) for (const d of [-1, 1]) x.drawImage(im, sx + (d < 0 ? 0 : sw - 88), s0, 88, sh / n, d < 0 ? 50 - X * k - 22 * k : 50 + X * k, y0, 22 * k, h) } };
+    x.fillStyle = '#9C6638'; x.fillRect(0, 0, 100, CP.H); const zn = Math.max(-90, -CP.Dc + 8);
+    strip(800, 0, 800, 588, 100, FL + 150, FL + 3, y => P(0, y, 213), 60);
+    strip(0, 0, 800, 1224 * (213 - zn) / 306, 100, 213, zn, z => P(0, FL, z), 300);
+    strip(800, 606, 412, 612 * (77.397 - zn) / 167.397, 28.154, 77.397, zn, z => P(0, 0, z), 520);
+    return true }
+  function scnRoom(V, x, Hu) {
+    if (!window.SCN || !SCN.on()) return false; if (V.phone && (Hu > 199 || Math.abs(CP.F - 213.6296) > .01)) return scnPad(V, x); if (!V.phone && (Hu > 79.7 || CP.F !== 140)) return false;
+    const im = SCN.plate(V.phone ? 'cup-ph' : 'cup-tv', () => { V.bg = null; V.dirty = 1 }); if (!im) return false;
+    if (V.phone) x.drawImage(im, 0, -CP.SH, 100, 200); else { x.drawImage(im, 0, 0, 141.176, 79.412); const h = V.cv.closest('.pgtv'); if (h) h.style.background = `#6b4a2c url(${im.src}) 0 0/1920px 1080px no-repeat` }
+    return true }
   function frame(V, tn) {
     const p = V.p; if (!p || !p.cups) return; const cv = V.cv, W9 = cv.closest('#tvstage') && cv.clientWidth ? Math.max(.25, Math.min(1, Math.ceil(cv.getBoundingClientRect().width / cv.clientWidth * 16) / 16)) : 1 /* spx-p19 the size that is seen */, dpr = Math.min(W9 < 1 ? 2.5 : 2, window.devicePixelRatio || 1) * W9, W = cv.clientWidth || 100, H = cv.clientHeight || 100;
     const dt = Math.min(.05, Math.max(0, (tn - (V.lt || tn)) / 1000)); V.lt = tn;
@@ -377,7 +393,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     // a new ball: fly it from the server's numbers (same cups, same throw, same physics on every screen)
     const Lb = p.last; if (Lb && Lb.k !== V.seen) { const first = V.seen === null; V.seen = Lb.k; if (!(first && p.phase !== 'fly')) V.anim = { L: Lb, sim: K.cpSim(Lb.from, Lb.X, Lb.d, 9), sink: -1 } }
     const A = V.anim; if (!A && !V.dirty) return; V.dirty = 0;
-    if (!V.bg) { const b = document.createElement('canvas'); b.width = cv.width; b.height = cv.height; const x = b.getContext('2d'); if (x) { x.scale(ls, ls); x.fillStyle = '#3A2410'; x.fillRect(0, 0, 100, Hu); K.cpRoom3(x) } V.bg = b }
+    if (!V.bg) { const b = document.createElement('canvas'); b.width = cv.width; b.height = cv.height; const x = b.getContext('2d'); if (x) { x.scale(ls, ls); x.fillStyle = '#3A2410'; x.fillRect(0, 0, 100, Hu); if (!scnRoom(V, x, Hu)) K.cpRoom3(x) } V.bg = b }
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(V.bg, 0, 0); c.setTransform(ls, 0, 0, ls, 0, 0);
     const team = A ? A.L.team : p.team, tg = other(team), cupsT = A ? A.L.from : p.cups[tg], P = K.cpPos(cupsT.length);
     let b = null, inCup = false;
