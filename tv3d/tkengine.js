@@ -212,7 +212,7 @@ TCVD.tanks={
         if(e>1.1&&!P.done){P.done=1;S.landT=performance.now();setTimeout(()=>{if(S.play===P){S.play=null}},300)}}}
     if(S.bits){const now=performance.now(),dt=Math.min(.05,(now-(S.bitsT||now))/1000);S.bitsT=now;let alive=0;for(const b of S.bits){b.vy+=40*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;const a=1-(now-S.boomT)/1400;if(a>0){alive++;c.globalAlpha=a;c.fillStyle=b.c;if(b.r>2){c.globalAlpha=a*.7;c.beginPath();c.arc(b.x,b.y,b.r*(1.6-a*.6),0,7);c.fill()}else c.fillRect(b.x-b.r/2,b.y-b.r/2,b.r,b.r)}}c.globalAlpha=1;if(!alive)S.bits=null}
     /* game over */if(g.status==='done'&&!P&&(!S.boomT||performance.now()-S.boomT>1300)){const won=TV||g.winner===me,gl=c.createLinearGradient(0,H,0,H*.35);gl.addColorStop(0,won?'rgba(235,225,60,.75)':'rgba(0,0,0,.5)');gl.addColorStop(1,won?'rgba(235,225,60,0)':'rgba(0,0,0,0)');c.fillStyle=gl;c.fillRect(XL,0,XR-XL,H);
-      const by=Math.max(16,Y(M.top)-12.4);c.fillStyle=won?'#FFD60A':'#E8E8EE';c.beginPath();c.roundRect?c.roundRect(32,by,36,7.2,.8):c.rect(32,by,36,7.2);c.fill();c.fillStyle='#14141C';c.font=mgFont(3,900);c.textAlign='center';c.textBaseline='middle';c.fillText(g.winner==='tie'?'TIE GAME':TV?String(nameOf(g.winner)).toUpperCase()+' WINS!':won?'YOU WON!':'YOU LOST',50,by+3.8)}
+      const by=Math.max(16,Y(M.top)-12.4);c.fillStyle=won?'#D6277F':'#E8E8EE';/*bn22-tkpink*/c.beginPath();c.roundRect?c.roundRect(32,by,36,7.2,.8):c.rect(32,by,36,7.2);c.fill();c.fillStyle=won?'#FFFFFF':'#14141C';c.font=mgFont(3,900);c.textAlign='center';c.textBaseline='middle';c.fillText(g.winner==='tie'?'TIE GAME':TV?String(nameOf(g.winner)).toUpperCase()+' WINS!':won?'YOU WON!':'YOU LOST',50,by+3.8)}
     c.restore()}
 };
 
