@@ -71,7 +71,7 @@
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
-  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
+  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["\\bYou[\u2019']s\\b", "Your"], ["([Tt])ouch your phone to hike", "$1ouch the field to hike"], ["Line up on your phone, then", "Line up, then"], ["line up on your phone, then hold the big button and toss", "line up and toss"], [": swipe up on your phone", ": swipe up"], ["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
     cScan(); const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
@@ -212,3 +212,5 @@
         if (b && b.dataset.t3x === 'leave') { try { PAR && PAR.postMessage({ tv3d: 'close', g: KEY }, '*') } catch (_) { } if (!PAR) history.back() } }) });
   })();
 })();
+
+/* spx-p8 */

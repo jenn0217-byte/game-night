@@ -109,7 +109,7 @@
     const poly = () => { c.beginPath(); T.V.forEach((v, i) => i ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); c.closePath() };
     // rails, then the ice
     c.save(); c.shadowColor = 'rgba(150,40,90,.32)'; c.shadowBlur = 40; c.shadowOffsetY = 16; poly(); c.lineJoin = 'round'; c.lineWidth = 15; c.strokeStyle = '#FFFFFF'; c.stroke(); c.restore(); /* hy14-p1 white rail */
-    for (const sd of T.sides) { c.beginPath(); c.moveTo(sd.a[0], sd.a[1]); c.lineTo(sd.b[0], sd.b[1]); c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = sd.owner ? (alive(sd.owner) ? colOf(S, sd.owner) : '#B9B6C2') : '#F2A7C8'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke() } /* hy14-p1 gloss */
+    for (const sd of T.sides.slice().sort((a, b) => !!b.owner - !!a.owner) /* spx-p8: plain rails last, so no colour hooks round a corner */) { c.beginPath(); c.moveTo(sd.a[0], sd.a[1]); c.lineTo(sd.b[0], sd.b[1]); c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = sd.owner ? (alive(sd.owner) ? colOf(S, sd.owner) : '#B9B6C2') : '#F2A7C8'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke() } /* hy14-p1 gloss */
     poly(); const g = c.createRadialGradient(T.c[0], T.c[1], 5, T.c[0], T.c[1], bw * .7); g.addColorStop(0, '#FAFDFF'); g.addColorStop(1, '#DCEBFA'); c.fillStyle = g; c.fill();
     c.save(); poly(); c.clip(); c.fillStyle = 'rgba(31,107,255,.08)'; for (let x = x0 + 4; x < x1; x += 7) for (let y = y0 + 4; y < y1; y += 7) { c.beginPath(); c.arc(x, y, .4, 0, 7); c.fill() }
     // center circle, zone lines in each player's color

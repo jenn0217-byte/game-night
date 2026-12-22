@@ -18,3 +18,4 @@ add('tvcorn','line up on your phone, then hold the big button and toss','swipe u
 add('tvbowl','Line up on your phone, then hold the big button and bowl','Hold and swipe up to bowl');
 add('tvskee','Hold the big button and roll the ball','Swipe up to roll');
 add('tvdarts','Aim on your phone, then hold the big button and throw','Aim, then swipe up to throw')})();
+/* spx-p8 */(C=>{for(const [k,f] of [["tvcup",[20,0,1180,1080]],["tvhockey",[230,0,1460,1080]]])if(C[k])C[k]=Object.assign({},C[k],{focus:f})})(window.TV3D_CFG||{});

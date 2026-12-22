@@ -417,6 +417,17 @@
     else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>touch your phone to hike</span></div>`;
     paint(msg, mh);
   }
+  /* ---- spx-p8: a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad ---- */
+  function qbCam(el, S0, G) {
+    const GN = window.GN3DG, box = el.querySelector('.qbtv.play'); if (window.__qbcOff || !GN || !GN.overlay || !GN.ready || !box) return;
+    let h = box.querySelector('.qbcam'); if (!h) { h = document.createElement('div'); h.className = 'qbcam'; h.innerHTML = '<i></i><b></b>'; box.appendChild(h) }
+    const O = h.__o || (h.__o = GN.overlay(h.firstChild)); if (!O || !O.on) return; const s = W.s, R0 = W.res, nx = nm(S0, s); if (h.__n !== nx) { h.__n = nx; h.style.setProperty('--pc', colOf(S0, s)); h.lastChild.innerHTML = nx }
+    const st = W.sacked ? 'hit' : R0 && W.t - R0.t > .35 ? (R0.pts ? 'cheer' : 'pout') : W.ball ? 'throw' : W.hiked ? 'darthold' : 'happy', k = W.kid + st, yaw = R0 && !W.sacked && st !== 'throw' ? .25 : 1.05;
+    if (h.__k !== k) { h.__k = k; if (st !== 'throw' && st !== 'hit') O.stop(s); O.hide([s]);
+      const f = O.place(s, .47, 1.3, st === 'throw' || st === 'hit' ? 'darthold' : st, { h: 5.6, yaw }); if (!f) { h.__k = 0; return }
+      if (st === 'throw') { O.act(s, 'throw', { yaw, then: 'idle' }); const r = GN.rec(O.W, s); if (r) r.p.mixer.update(.25), r.p.t += .25 } else if (st === 'hit') O.act(s, 'hit', { yaw, then: 'idle' }) }
+    const r = GN.rec(O.W, s); if (!r) return; if (!h.__b && G.ball) { h.__b = G.ball.clone(); O.W.scene.add(h.__b) } const b = h.__b; if (!b) return;
+    b.visible = !R0 && (!W.ball || r.p.anim === 'throw' && r.p.t < r.p.at); const hp = b.visible && GN.hand(O.W, s, 'R'); if (hp) { b.position.set(hp.x + .12, hp.y + .12, hp.z + .12); b.scale.setScalar(1); b.rotation.set(0, -.5, .5) } }
   /* ---- HUD: the shared Lavi scoreboard (lsb-p1 look) ---- */
   function hudHTML(S0) {
     const p = S0.pub, now = L.now(), left = p.phase === 'aim' && p.dl ? Math.max(0, Math.ceil((p.dl - now) / 1000)) : null;
@@ -443,7 +454,7 @@
     // the play runs on the server's clock from the snap, in small steps (so a slow TV frame rate can't slow the play down)
     if (!W.hiked && (p.phase === 'play' || p.phase === 'after') && p.t0 && p.kid === W.kid) { W.hiked = true; W.t = 0; snd('hike') }
     if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
-    if (V.G) draw(el, S0);
+    if (V.G) { draw(el, S0); try { qbCam(el, S0, V.G) } catch (e) { window.__qbcOff = 1; console.warn('qb close-up', e && e.message) } }
   }
   window.__qb = () => W; window.__qbG = () => V.G; // for the end-to-end test
   if (!document.getElementById('qb-css')) { const st = document.createElement('style'); st.id = 'qb-css'; st.textContent = `
