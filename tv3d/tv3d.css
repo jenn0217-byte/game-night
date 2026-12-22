@@ -625,3 +625,5 @@ html:root body :is(.hdup,.hdtally){background:#fff!important;color:#2A2D3A!impor
 /* sp55 the end-of-turn cards on an upright phone: the Derby card ran off both sides, the Cornhole card was too small and dark to read */
 html:root:not(.land) body #tvstage .hdtally{width:max-content;max-width:1000px;box-sizing:border-box}html:root:not(.land) body #tvstage .hdtally h2{white-space:nowrap}html:root:not(.land) body #tvstage .hdtally .row{flex-wrap:wrap;justify-content:center;max-width:680px}
 html:root:not(.land) body #tvstage .chtally .sd{min-width:120px}html:root:not(.land) body #tvstage .chtally{zoom:1.6;width:max-content;max-width:640px;bottom:100px;background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important;box-shadow:0 1rem 2rem rgba(0,0,0,.18)!important}html:root:not(.land) body #tvstage .chtally :is(.mid,.mid *,span){color:#2A2D3A!important}
+
+/* wk-p91 a sent game has the same number of turns for both */html.t3duel :is(.bwfr,.hdopt),html.t3duel .hs:has(+:is(.bwfr,.hdopt)){display:none!important}
