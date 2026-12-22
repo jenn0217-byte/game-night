@@ -66,7 +66,7 @@ export function captureRest(P) {
   return (P.wearRest = R);
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
-  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket|moto_j/.test(id) ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket|moto_j|cowboy_b/.test(id) /* boot2-p1 */ ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
     g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name.replace(/([LR])\.?\d{3}$/, '$1') /* seat-p1 */, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
