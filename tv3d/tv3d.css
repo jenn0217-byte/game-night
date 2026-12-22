@@ -566,4 +566,5 @@ html.land #gm .turnbox{position:fixed;inset:0;z-index:4;display:flex;flex-direct
 html.land #gm .turnbox .turnph{display:none}
 html.land #gm .turnbox b{font-size:0;line-height:1}html.land #gm .turnbox b::after{content:"Get ready!";font-size:40px;color:#2A2D3A}
 html.land #gm .turnbox span{font-size:20px;line-height:1.35;max-width:560px;color:#5B4A58;font-weight:600}
+html:root.tv3d body[data-ph=setup] #t3x{left:auto!important;right:10px!important}
 /* /un33-land */
