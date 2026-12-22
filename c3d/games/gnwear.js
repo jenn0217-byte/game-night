@@ -67,7 +67,7 @@ export function captureRest(P) {
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
   if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=3').then(g => { g.scene.updateMatrixWorld(true); const L = [];
-    g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
+    g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name.replace(/([LR])\.?\d{3}$/, '$1') /* seat-p1 */, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
 // ---- hair radius map (max radius per az/el bin from the head centre) ----
@@ -259,13 +259,13 @@ function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const c
       sh.fragmentShader = 'varying vec3 vPatPos;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 q = vPatPos; vec3 c = diffuseColor.rgb; ' + code + ' diffuseColor.rgb = c; }') };
     c.customProgramCacheKey = () => 'gnpat_' + key }
   return c }
-const SKM = /^MAT-mk_skirt$/;
+const SKM = /^MAT-mk_skirt$/, SKN = ['mk_skirt', 'mk_dress_skirt', 'mk_dress_long_skirt'];
 function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).find(i => CFG[i.id] && CFG[i.id].body), c = it ? CFG[it.id] : null;
   const it2 = (P.wearItems || []).find(i => CFG[i.id] && CFG[i.id].leg), c2 = it2 ? CFG[it2.id] : null; P.wearLeg = it2 ? it2.id : '';
   for (const n in P.meshes) { const m = P.meshes[n], mat = m.material; if (!mat || Array.isArray(mat)) continue; const src = mat.userData.patSrc || mat, nm = m.userData.mat0 || src.name || '';
     let want = c && c.pat && (TOPM.test(nm) || (c.legs && c.legpat !== 0 && LEGM.test(nm))) ? c.pat : null;
     if (!want && SKM.test(nm)) want = c && c.skirtpat ? c.pat : (c2 && c2.skpat) || null;
-    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies)) && !(c && c.legs)) want = 'undies'; /* wear-p9: shorts under minis */
+    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies) || SKN.some(k => P.meshes[k] && P.meshes[k].visible)) && !(c && c.legs)) want = 'undies'; /* wear-p9: shorts under minis */
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
     if (want) { if (mat.userData.patKey !== want) { const pm = patMat(src, want, rootM(P, m)); pm.userData.patKey = want; m.material = pm } } else if (mat.userData.patSrc) m.material = src }
   for (const n of ['body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const hide = !!(((c && c.legs && (n !== 'body_jeans_cuffs' || c.cuffs)) || (c2 && c2.hide && !(c && c.legs))) && !(n === 'body_jeans_cuffs' && P.wearTuck));
