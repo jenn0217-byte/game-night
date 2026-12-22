@@ -122,7 +122,7 @@
     go.parentNode.insertBefore(WKH, go);
   }
   function paintIf(el, h) { if (el.__h === h) return; el.__h = h; el.innerHTML = h }
-  function place() { const sc = (st && (G.pub ? G.pub(st) : st.pub) || {}).scores; if (!sc || typeof sc[ME] !== 'number') return null; return 1 + SEATS.filter(s => s !== ME && sc[s] > sc[ME]).length }
+  function place() { const sc = (st && (G.pub ? G.pub(st) : st.pub) || {}).scores; if (!sc || typeof sc[ME] !== 'number') return null; const low = !!(((G.pub ? G.pub(st) : st.pub) || {}).lowWins), n = 1 + SEATS.filter(s => s !== ME && (low ? sc[s] < sc[ME] : sc[s] > sc[ME])).length, w = over && over.winner; /* bn22-place */ return w === ME ? 1 : typeof w === 'string' && SEATS.includes(w) ? Math.max(2, n) : n }
   /* ov-p1 (Dec 21, Nintendo review item 3 "phone games end on a plain card"): the end card is a real results moment. Your own 3D
      character celebrates (or sulks, with the winner celebrating beside you), a place medal, every player's score, confetti on a win. */
   const ORD = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
