@@ -605,23 +605,28 @@
     const send = () => { const t = performance.now(); if (t - sentAt < 80) { if (!pend) pend = setTimeout(() => { pend = 0; send() }, 85); return } sentAt = t; L.g('aim', { x: aim.x, ang: aim.ang, box: aim.box }); try { localStorage.setItem(K, JSON.stringify(Object.assign({ inn: p.inn + ':' + me }, aim))) } catch (_) { } };
     const draw = () => { // the far board from above: the bags on it, and where a medium toss lands
       const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); if (!r.width) return; cv.width = r.width * dpr; cv.height = r.height * dpr;
-      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); const w = r.width, h = r.height, sc = Math.min(w / 1.5, h / 1.9), cx = w / 2, cy = h * .55;
+      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); const w = r.width, h = r.height, sc = Math.min(w / 1.2, h / 1.62), cx = w / 2, cy = h * .53; /* wk-p35 */
       const X = x => cx + x * sc, Y = zl => cy + (zl + BL / 2) * sc; // board-local, front edge at the bottom (corn-p4: it was drawn the other way up)
-      c.fillStyle = '#5cae4a'; c.fillRect(0, 0, w, h);
-      c.fillStyle = '#b78450'; c.fillRect(X(-BW / 2) - 3, Y(-BL) - 3, BW * sc + 6, BL * sc + 6); c.fillStyle = '#e9c48b'; c.fillRect(X(-BW / 2), Y(-BL), BW * sc, BL * sc);
-      c.fillStyle = '#1F6BFF'; c.fillRect(X(-BW / 2), Y(0) - BL * .58 * sc, BW * sc, BL * .58 * sc);
-      c.fillStyle = '#0b0d14'; c.beginPath(); c.arc(X(0), Y(-HOLE_L), HOLE_R * sc, 0, 7); c.fill();
-      for (const b of bags) { c.save(); c.translate(X(b.l.x), Y(b.l.z)); c.fillStyle = b.col; c.globalAlpha = b.off ? .5 : 1; c.fillRect(-.076 * sc, -.076 * sc, .152 * sc, .152 * sc); c.restore() }
+      const RR = (x, y, a, b, q) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, a, b, q) : c.rect(x, y, a, b) }, INK = '#2A2D3A';
+      for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#8CCB62' : '#7DBE56'; c.fillRect(i * w / 6, 0, w / 6 + 1, h) }
+      const bx = X(-BW / 2), by = Y(-BL), bw = BW * sc, bh = BL * sc, th = BL * .5 * sc;
+      c.fillStyle = 'rgba(30,70,20,.28)'; RR(bx - 5, by + 1, bw + 8, bh + 6, 6); c.fill();
+      c.save(); RR(bx, by, bw, bh, 5); c.fillStyle = '#F3D39F'; c.fill(); c.clip();
+      c.fillStyle = '#F2559A'; c.fillRect(bx, by + bh - th, bw, th); c.strokeStyle = '#5B8DEF'; c.lineWidth = bw * .1; for (let q = -bw; q < bw * 2; q += bw * .24) { c.save(); c.beginPath(); c.rect(bx, by + bh - th, bw, th); c.clip(); c.beginPath(); c.moveTo(bx + q, by + bh); c.lineTo(bx + q + th, by + bh - th); c.stroke(); c.restore() }
+      c.fillStyle = '#fff'; c.fillRect(bx, by + bh - th - 1.5, bw, 3); c.restore();
+      c.strokeStyle = INK; c.lineWidth = 2.5; RR(bx, by, bw, bh, 5); c.stroke();
+      c.fillStyle = INK; c.beginPath(); c.arc(X(0), Y(-HOLE_L), HOLE_R * sc, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+      for (const b of bags) { c.save(); c.translate(X(b.l.x), Y(b.l.z)); c.fillStyle = b.col; c.globalAlpha = b.off ? .5 : 1; RR(-.085 * sc, -.085 * sc, .17 * sc, .17 * sc, 3); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke(); c.restore() }
       const Lc = launch(Object.assign({ power: .5 }, aim)), l = toBoard(Lc.lx, .2, Lc.lz), l0 = toBoard(Lc.x0, 0, REL_Z), dir = { x: l.x - l0.x, z: l.z - l0.z }, k = (-(-BL / 2) - 1.0 - 0) / 1;
       c.strokeStyle = 'rgba(255,255,255,.9)'; c.setLineDash([6, 6]); c.lineWidth = 3; c.beginPath(); const back = .9 / Math.hypot(dir.x, dir.z); c.moveTo(X(l.x - dir.x * back), Y(l.z - dir.z * back)); c.lineTo(X(l.x), Y(l.z)); c.stroke(); c.setLineDash([]); void k;
-      c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(X(l.x), Y(l.z), .09 * sc, 0, 7); c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.95)'; c.font = '800 13px system-ui'; c.textAlign = 'center'; c.fillText(aim.box ? 'Right box' : 'Left box', w / 2, h - 8);
+      for (const [col9, lw9] of [[INK, 6.5], ['#fff', 3.5]]) { c.strokeStyle = col9; c.lineWidth = lw9; c.beginPath(); c.arc(X(l.x), Y(l.z), .1 * sc, 0, 7); c.stroke() }
+      { const t9 = aim.box ? 'Right box' : 'Left box'; c.font = '700 12px Fredoka,Nunito,system-ui'; c.textAlign = 'center'; const tw = c.measureText(t9).width + 14, tx = aim.box ? w - tw / 2 - 6 : tw / 2 + 6; c.fillStyle = '#fff'; RR(tx - tw / 2, h - 25, tw, 19, 9.5); c.fill(); c.fillStyle = INK; c.fillText(t9, tx, h - 11) }
     };
     const step = (kk, d) => { const v = clamp(Math.round((aim[kk] + d) * 100) / 100, -1, 1); if (v !== aim[kk]) { aim[kk] = v; L.buzz && L.buzz(5); draw(); send() } };
     el.querySelectorAll('[data-mv],[data-tn]').forEach(b => { const kk = b.dataset.mv ? 'x' : 'ang', d = +(b.dataset.mv || b.dataset.tn) * (kk === 'x' ? .125 : .06); let t = null, iv = null; const stop = () => { clearTimeout(t); clearInterval(iv) };
       b.addEventListener('pointerdown', e => { e.preventDefault(); step(kk, d); stop(); t = setTimeout(() => { iv = setInterval(() => step(kk, d), 70) }, 350) }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, stop)) });
     const aimAt = e => { // corn-p4 tap or drag on the board: aim the line through that spot
-      const r = cv.getBoundingClientRect(), w = r.width, h = r.height, sc = Math.min(w / 1.5, h / 1.9), cx = w / 2, cy = h * .55;
+      const r = cv.getBoundingClientRect(), w = r.width, h = r.height, sc = Math.min(w / 1.2, h / 1.62), cx = w / 2, cy = h * .53; /* wk-p35 */
       const lx = (e.clientX - r.left - cx) / sc, lz = (e.clientY - r.top - cy) / sc - BL / 2, wx = lx, wz = FZ + lz * Math.cos(SLOPE);
       const x0 = BOXX[aim.box ? 1 : 0] + aim.x * .4, base = Math.atan2(HX - x0, -(HZ - REL_Z)), yaw = Math.atan2(wx - x0, -(wz - REL_Z));
       aim.ang = clamp(Math.round((yaw - base) / .11 * 100) / 100, -1, 1); draw(); send();
