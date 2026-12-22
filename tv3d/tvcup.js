@@ -433,10 +433,14 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (!mine) { el.__ck = null; const left = p.cups[myT].filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
       return paint(el, `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. ${left} of your cups left. Watch the TV.</span></div>`) }
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
-    if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
+    if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pgpopw pgpp"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
     const V = mk(el.querySelector('.pgpst'), true); V.p = p; V.S = S; V.can = p.phase === 'aim'; V.dirty = 1;
     const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' /* nrbugs-p1b */} · ${p.cups[other(myT)].filter(Boolean).length} cup${p.cups[other(myT)].filter(Boolean).length === 1 ? '' : 's'} to go</span>`;
     if (inf && inf.__h !== ih) { inf.__h = ih; inf.innerHTML = ih }
+    { /* nf22-cup: the pad fills the phone on your throw, so it says the big words itself */ const Lb = p.last, w = el.querySelector('.pgpp'), fl = Lb && p.phase === 'fly' && Lb.made >= 0; clearTimeout(el.__t8);
+      const say = h => { if (w && w.isConnected && w.__h !== h) { w.__h = h; w.innerHTML = h } };
+      if (fl) { const go = () => { if (V.seen === Lb.k && !(V.anim && V.anim.sink < 0)) say(`<div class="pgpop">${Lb.from.filter(Boolean).length === 1 ? 'LAST CUP!' : 'SUNK!'}</div>`); else el.__t8 = setTimeout(go, 60) }; go() }
+      else say(p.phase === 'aim' && p.bb && Lb ? '<div class="pgpop">BALLS BACK!</div>' : p.phase === 'aim' && p.rerack ? '<div class="pgpop">RE-RACK!</div>' : '') }
   }
   L.game('tvcup', { title: 'Cup Pong', hideHost: true, noBubble: true, noLeadBan: true, tv, ph });
 })();

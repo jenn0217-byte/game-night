@@ -78,6 +78,7 @@
     const P = phS(); L.state = P; L.seat = ME;
     if (holding()) return;
     { const ph = over ? 'over' : (P.pub && P.pub.phase) || ''; if (document.body.dataset.ph !== ph) { document.body.dataset.ph = ph; fit() } }
+    { /* nf22-ph */ const C9 = (window.TV3D_CFG || {})[KEY] || {}, m9 = C9.slimMe && !over && (P.pub || {})[C9.slimMe] === ME ? '1' : ''; if ((document.body.dataset.mine || '') !== m9) { document.body.dataset.mine = m9; fit() } }
     { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
