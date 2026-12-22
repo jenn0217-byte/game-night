@@ -247,7 +247,7 @@ Z.inBox=(S,p,t)=>{const gx=goalX(S,t);return Math.abs(p.x-gx)<16.5&&Math.abs(p.y
 Z.cornerSet=function(S){const A=S.ch.t,gA=goalX(S,A),dA=dirOf(S,A),by=S.ball.y<MID?.6:WD-.6;
   const att=S.P.filter(p=>p.t===A&&!p.off&&p.r!=='G').sort((a,b)=>hyp(a.x-gA,a.y-by)-hyp(b.x-gA,b.y-by))[0];att.x=gA-dA*.6;att.y=by+(by<1?-.6:.6);
   S.P.forEach(p=>{if(p.off||p===att||p.r==='G')return;if(p.t===A&&p.r!=='D'){p.x=gA-dA*(6+S.rnd()*8);p.y=MID+(S.rnd()-.5)*16}if(p.t!==A&&p.r!=='M'){p.x=gA-dA*(3+S.rnd()*10);p.y=MID+(S.rnd()-.5)*18}});
-  S.ball={x:gA-dA*.6,y:by,z:0,vx:0,vy:0,vz:0,o:att.i,lt:A,kt:S.t,kp:att.i};S.setp='corner';S.shot=null;this.tick(S,`${String(A?S.M.op.name:S.M.my.name).toUpperCase()} WIN A CORNER`)};
+  S.ball={x:gA-dA*.6,y:by,z:0,vx:0,vy:0,vz:0,o:att.i,lt:A,kt:S.t,kp:att.i};S.setp='corner';S.shot=null;{const U9=String(A?S.M.op.name:S.M.my.name).toUpperCase();this.tick(S,`${U9} WIN${/ & /.test(U9)?'':'S'} A CORNER`)/* rv10-cg */}};
 Z.header=function(S,p){const B=S.ball,t=p.t,gx=goalX(S,t);B.o=-1;B.kp=p.i;B.kt=S.t;B.lt=t;S.tg=null;gnFxS('thup');p.jump=S.t;
   const hum=S.hum[t]&&S.in[t]&&S.in[t].d;this.shoot(S,t,{x:p.x,y:p.y,tec:p.tec},MID+(S.rnd()-.5)*(GW+1.5),.55+S.rnd()*.25,1);S.hdr=S.t;this.tick(S,'HEADER!');B.x=p.x;B.y=p.y;B.z=1.9;B.vz=Math.min(B.vz,3)};
 Z.shotCheck=function(S){const H=S.shot,B=S.ball;if(!H)return;const gx=goalX(S,H.t),e=S.t-H.t0,K=S.P[H.k];
