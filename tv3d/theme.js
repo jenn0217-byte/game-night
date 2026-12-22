@@ -35,7 +35,7 @@
     for (const r of rules) {
       if (r.cssRules && r.conditionText !== undefined) { const sub = []; walk(r.cssRules, sub, only); if (sub.length) out.push('@media ' + r.conditionText + '{' + sub.join('') + '}'); continue }
       if (!r.style || !r.selectorText) continue; if (only && !only.test(r.selectorText)) continue;
-      const decl = []; for (let i = 0; i < r.style.length; i++) { const p = r.style[i], v = r.style.getPropertyValue(p); if (!v || !/#|rgb/i.test(v)) continue; const nv = T.color(v); if (nv !== v) decl.push(p + ':' + nv + ' !important') }
+      const decl = []; for (let i = 0; i < r.style.length; i++) { const p = r.style[i], v = r.style.getPropertyValue(p); if (!v || !/#|rgb/i.test(v)) continue; const nv = T.color(v); if (nv !== v) decl.push(p + ':' + nv + (r.style.getPropertyPriority(p) ? ' !important' : '')) /* rv10-thm: as strong as the rule it re-colours, so white words stay white */ }
       if (decl.length) out.push(r.selectorText + '{' + decl.join(';') + '}');
     }
   }

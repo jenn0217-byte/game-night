@@ -109,7 +109,7 @@ window.OrnamentToss = function (E) {
         if (dbl) { c.globalAlpha = .35 + Math.sin(t * 8) * .15; c.fillStyle = '#FFD24A'; c.beginPath(); c.arc(h.x, h.y, 44, 0, 7); c.fill(); c.globalAlpha = 1; for (let k = 0; k < 4; k++) { const a = t * 2 + k * Math.PI / 2; c.fillStyle = '#fff'; star(c, h.x + Math.cos(a) * 44, h.y + Math.sin(a) * 44, 8, 3); c.fill() } }
         c.fillStyle = 'rgba(11,20,51,.88)' /* tg-p19 hook */; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([9, 7]); c.lineDashOffset = -t * 20; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.stroke(); c.setLineDash([]);
         c.strokeStyle = '#E6D08A'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(h.x, h.y - 44); c.lineTo(h.x, h.y - 30); c.stroke();
-        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'DOUBLE', h.x, h.y + 46, 17, '#fff', 'center', '#A82868') /* tg-p19 dbl */;
+        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868') /* tg-p19 dbl */;
       });
       for (const r of G.rest) orn(c, r.x, r.y, 18, COL[r.s], r.kind, Math.sin(t + r.x) * .1);
       /* throwers */

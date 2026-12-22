@@ -82,7 +82,7 @@ window.ChimneyDrop = function (E) {
             if (h.done) { ln.fx.push({ k: 'puff', x: h.cx, y: h.ct, t: 0 }); pop(G, h.cx, h.ct - 40, 'FULL', nameOf(S, s), '#BFD3FF', 30); sfx('pop'); continue }
             const bull = Math.abs(p.x - h.cx) < 11; let v = (bull ? 20 : 10) * (h.gold ? 2 : 1); h.done = true; ln.streak++; ln.del++; G.hits[s]++;
             if (ln.streak >= 3) v += 5; G.sc[s] += v;
-            pop(G, h.cx, h.ct - 50, '+' + v, (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + (h.gold ? 'GOLD CHIMNEY' : bull ? 'BULLSEYE' : 'CHIMNEY'), h.gold || bull ? '#FFD34D' : '#fff', h.gold || bull ? 50 : 42);
+            pop(G, h.cx, h.ct - 50, '+' + v, (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + (h.gold ? 'Gold chimney!' : bull ? 'Bullseye!' : 'Chimney!' /* rv10-chs */), h.gold || bull ? '#FFD34D' : '#fff', h.gold || bull ? 50 : 42);
             if (ln.streak === 3) pop(G, h.cx, h.ct - 130, 'ON A ROLL', nameOf(S, s), '#7FE3FF', 34);
             ln.fx.push({ k: 'spark', x: h.cx, y: h.ct, t: 0, gold: h.gold || bull, s }); sfx(bull || h.gold ? 'win' : 'jingle');
             if (ln.houses.every(q => q.done)) { G.sc[s] += BON; G.band = { s, t: 0 }; sfx('win') }
@@ -123,7 +123,7 @@ window.ChimneyDrop = function (E) {
         for (const f of ln.fx) { f.t += dt; const u = f.t / .7; if (f.k === 'spark') { for (let k = 0; k < 10; k++) { const a = k * .63 - 1.6, r = 20 + u * 80; c.globalAlpha = Math.max(0, 1 - u); c.fillStyle = f.gold ? '#FFD24A' : k % 2 ? '#fff' : col; c.beginPath(); c.arc(f.x + Math.cos(a) * r * .8, f.y - 10 + Math.sin(a) * r - u * 30, 5 * (1 - u) + 1.5, 0, 7); c.fill() } } else { for (let k = 0; k < 7; k++) { c.globalAlpha = Math.max(0, .8 - u); c.fillStyle = '#fff'; c.beginPath(); c.arc(f.x + (k - 3) * 12 * (1 + u), f.y - u * 26 - (k % 2) * 8, 7 + u * 10, 0, 7); c.fill() } } } c.globalAlpha = 1; ln.fx = ln.fx.filter(f => f.t < .7);
       }
       /* pop-ups at the house */
-      for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = p.y - p.t * 30; c.globalAlpha = a; text(c, p.s, p.x, yy, p.size * k2, '#fff', 'center', '#A82868'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .62, 22, '#fff', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
+      for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = p.y - p.t * 30; c.globalAlpha = a; text(c, p.s, p.x, yy, p.size * k2, '#fff', 'center', '#A82868'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .66, 26, '#fff', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
       /* score pills across the top (the timer sits top-right) */
       const N = G.P.length, avail = W - (PH ? 150 : 200), gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
@@ -131,7 +131,7 @@ window.ChimneyDrop = function (E) {
         {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
         headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .36, y + ph / 2 + 2, Math.min(44, pw * .17), '#2A2D3A', 'center', '#fff');
         const gx = x + pw - Math.min(84, pw * .3), gy = y + ph / 2; c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(gx - 13, gy - 12, 26, 26, 4); c.fill(); c.stroke(); c.fillStyle = '#F7C948'; c.fillRect(gx - 3, gy - 12, 6, 26); c.fillRect(gx - 13, gy - 2, 26, 6);
-        text(c, String(G.lanes[s].del), gx + 20, gy - 6, 26, '#2A2D3A', 'left', '#fff'); text(c, G.lanes[s].del === 1 ? 'gift' : 'gifts', gx + 20, gy + 16, 14, '#7A6F80', 'left', '#fff'); /* fix5-cd */
+        text(c, String(G.lanes[s].del), gx + 20, gy + 1, 32, '#2A2D3A', 'left', '#fff'); /* fix5-cd */
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 /* rv10-crn */; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
         if (G.lanes[s].streak >= 3) text(c, 'ON A ROLL ×' + G.lanes[s].streak, x + pw / 2, y + ph + 16, 20, '#7FE3FF', 'center', '#0B1433');
       });
