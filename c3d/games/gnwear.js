@@ -26,10 +26,10 @@ export const CFG = {
   star_earrings:  { bone: 'head', tuck: 1 },
   wizard_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .925] } },
   pirate_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .93] } },
-  tiara:          { bone: 'head', deform: [-.03, .08] },
+  tiara:          { bone: 'head', ol: .0009, /* wear-s2 */ deform: [-.03, .08] },
   antlers:        { bone: 'head', deform: [-.03, .08] },
-  platform_sneakers: { feet: 1 }, light_sneakers: { feet: 1, lite: 1 }, high_tops: { feet: 1 }, rain_boots: { feet: 1, tuck: .175 },
-  snow_boots: { feet: 1 }, cowboy_boots: { feet: 1, tuck: .15 }, roller_skates: { feet: 1 }, elf_shoes: { feet: 1 },
+  platform_sneakers: { feet: 1 }, light_sneakers: { feet: 1, lite: 1 }, high_tops: { feet: 1, tuck: .112 }, rain_boots: { feet: 1, tuck: .175 },
+  snow_boots: { feet: 1, tuck: .088 }, cowboy_boots: { feet: 1, tuck: .15 }, roller_skates: { feet: 1 }, elf_shoes: { feet: 1 },
   holiday_sweater: { body: 1, pat: 'knit', none: 1 }, pajamas: { body: 1, pat: 'plaid', legs: 1 }, chef_coat: { body: 1 }, puffer: { body: 1, pat: 'quilt', push: .009 },
   superhero: { body: 1, pat: 'web', legs: 1, legpat: 0, cuffs: 1 }, denim_jacket: { body: 1, pat: 'denim' }, moto_jacket: { body: 1, pat: 'leather' }, graphic_tee: { body: 1 }, bunny_slippers: { feet: 1 }, ice_skates: { feet: 1 }, gold_sneakers: { feet: 1 }, fluffy_slides: { feet: 1 },
   party_dress: { body: 1, undies: 1, pat: 'sparkle', skirtpat: 1, skirt: .022 }, pleated_skirt: { leg: 1, none: 1, undies: 1, skpat: 'pleat', skirt: .008, pleats: .0045 },
@@ -66,7 +66,7 @@ export function captureRest(P) {
   return (P.wearRest = R);
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
-  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=2').then(g => { g.scene.updateMatrixWorld(true); const L = [];
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=3').then(g => { g.scene.updateMatrixWorld(true); const L = [];
     g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
@@ -126,6 +126,7 @@ function hairFx(P, fx) {
     for (const m of ms) m.geometry = g }
 }
 const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+function skinOf(P) { for (const n in P.meshes || {}) { const m = P.meshes[n]; if (/head/i.test(n) && m && m.material && m.material.color && !/hair|eye|brow|lash/i.test(n)) return m.material.color } return null }
 function outline(w) { const m = new T.MeshLambertMaterial({ color: 0, emissive: new T.Color('#2a1d1a'), side: T.BackSide });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(objectNormal) * ${w.toFixed(4)};`) }; m.customProgramCacheKey = () => 'gnwo' + w; return m }
 // ---- shoes: each part rides its own foot (or shin, for boot shafts); the character's own shoes are hidden
@@ -319,8 +320,9 @@ export function refit(P) {
       else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) deform(geo, DF(), c.deform || [-.03, .08], col);
       let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
       else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
+      if (it.id === 'freckles') { const sk = skinOf(P); if (sk) { mat = mat.clone(); mat.color.copy(sk).multiply(new T.Color(.60, .42, .36)) } }
       if (mat.transparent) mat.depthWrite = false;
       const mm = new T.Mesh(geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
-      if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) { /* wear-p8b: no ink line on fine stitching */ const o = new T.Mesh(geo, outline(.0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
+      if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) { /* wear-p8b: no ink line on fine stitching */ const o = new T.Mesh(geo, outline(c.ol || .0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
   hairFx(P, fx);
 }
