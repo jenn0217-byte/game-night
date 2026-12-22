@@ -362,7 +362,8 @@
     if (!r.hitT && (b.position.z < -18.0 || b.position.y < -.2)) r.hitT = r.sim; // physics time, so a slow screen still waits for the pins
     const pinsCalm = W.pins.every(p => !p.on || p.b.sleepState === W.C.Body.SLEEPING || (p.b.velocity.length() < .05 && p.b.angularVelocity.length() < .5));
     const since = r.hitT ? r.sim - r.hitT : 0, all = r.sim;
-    if (!r.done && ((r.hitT && since > 1.6 && pinsCalm) || since > 5 || all > 10)) finishRoll();
+    let up9 = 0, calm9 = true; if (r.hitT && since > 1.6 && !pinsCalm) for (const p of W.pins) { if (!p.on || isDown(p)) continue; up9++; if (p.b.sleepState !== W.C.Body.SLEEPING && (p.b.velocity.length() >= .05 || p.b.angularVelocity.length() >= .5)) calm9 = false } /* spx-p18: a fallen pin that still rolls no longer holds up the call (it took up to 4 s after a strike) */
+    if (!r.done && ((r.hitT && since > 1.6 && (pinsCalm || (calm9 && (!up9 || since > 2.2)))) || since > 5 || all > 10)) finishRoll();
   }
   function finishRoll() {
     const r = W.roll; r.done = true; rumble(false);
