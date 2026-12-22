@@ -35,6 +35,18 @@ const M = {
   drive_moto: { sec: 1, k: [[0, { ...DM, ...GRIP }, {}], [1, { ...DM, ...GRIP }, {}]] },
   drive_scooter: { sec: 1, k: [[0, { ...DS, ...GRIP }, {}], [1, { ...DS, ...GRIP }, {}]] },
 
+  /* wk-p9 Arrow Dance poses: even slots = groove rest, odd slots = the pose (see wk-p9 in index.html) */
+  dance_set: { sec: 3.2, hcr: 0, k: (() => {
+    const F = o => { const r = {}; for (const b in o) { const v = o[b], m = b.endsWith('L') ? b.slice(0, -1) + 'R' : b.endsWith('R') ? b.slice(0, -1) + 'L' : b; r[m] = [v[0], -v[1], -v[2]] } return r };
+    const REST = { upper_armL: [-10, 0, 26], upper_armR: [-10, 0, -26], forearmL: [-64, 0, 0], forearmR: [-64, 0, 0], thighL: [-16, 0, 8], thighR: [-16, 0, -8], shinL: [30, 0, 0], shinR: [30, 0, 0], footL: [-14, 0, 0], footR: [-14, 0, 0] };
+    const GR = { spine: [3, 0, -10], chest: [0, -10, -5], head: [0, 0, 10], upper_armL: [-40, 0, 66], forearmL: [-30, 0, 84], upper_armR: [-24, 0, -58], forearmR: [-46, 0, 70], thighL: [-8, 0, 14], shinL: [14, 0, 0], footL: [-6, 0, 0], thighR: [-40, 0, -14], shinR: [66, 0, 0], footR: [4, 0, 0] };
+    const SIDE = { spine: [0, 0, 12], chest: [0, 0, 7], head: [0, -14, -12], upper_armR: [-26, 0, -94], forearmR: [0, 0, -4], upper_armL: [-36, 0, 104], forearmL: [0, 0, 16], thighR: [-24, 0, -24], shinR: [38, 0, 0], footR: [-12, 0, 16], thighL: [0, 0, 30], shinL: [4, 0, 0], footL: [0, 0, -22] };
+    const UP = { spine: [-6, 0, 0], head: [-10, 0, 0], upper_armL: [-36, 0, 106], upper_armR: [-36, 0, -106], forearmL: [0, 0, 12], forearmR: [0, 0, -12], thighL: [-70, 0, 14], shinL: [92, 0, 0], footL: [20, 0, 0], thighR: [2, 0, -4], shinR: [2, 0, 0], footR: [10, 0, 0] };
+    const DN = { spine: [14, 0, 0], head: [-12, 0, 0], upper_armL: [-36, 0, 78], upper_armR: [-36, 0, -78], forearmL: [0, 0, 74], forearmR: [0, 0, -74], thighL: [-70, 0, 42], thighR: [-70, 0, -42], shinL: [98, 0, -8], shinR: [98, 0, 8], footL: [-28, 0, -32], footR: [-28, 0, 32] };
+    const MS = { spine: [-10, 0, 14], head: [14, 0, 16], upper_armL: [-40, 0, 98], upper_armR: [-34, 0, -70], forearmL: [0, 0, 30], forearmR: [0, 0, -30], thighL: [-46, 0, 10], shinL: [74, 0, 0], footL: [0, 0, 0], thighR: [4, 0, -18], shinR: [8, 0, 0], footR: [0, 0, 12] };
+    const WN = { spine: [-6, 0, 8], head: [-8, 0, -10], upper_armR: [-36, 0, -110], forearmR: [0, 0, -4], upper_armL: [-30, 0, 44], forearmL: [-30, 0, -60], thighL: [-4, 0, 18], thighR: [-4, 0, -16], shinL: [6, 0, 0], shinR: [6, 0, 0] };
+    const P = [[SIDE, { h: -.012, xb: -.03 }], [DN, { h: -.075 }], [UP, { h: .03 }], [F(SIDE), { h: -.012, xb: .03 }], [GR, { h: -.012, xb: .02 }], [F(GR), { h: -.012, xb: -.02 }], [MS, { h: -.004 }], [WN, { h: 0 }]], k = [];
+    P.forEach((p, i) => { k.push([i * 2 / 16, REST, { h: -.008 }]); k.push([(i * 2 + 1) / 16, p[0], p[1]]) }); k.push([1, REST, { h: -.008 }]); return k })() },
   victory_dance: { sec: 2.6, k: [
     [0, {}, {}],
     [.08, { upper_armL: [-150, 16, -10], forearmL: [0, 0, 20], upper_armR: [0, 0, -40], spine: [0, 0, -6], thighL: [-12, 0, 0], shinL: [24, 0, 0] }, { h: -.012 }],
@@ -88,11 +100,11 @@ const M = {
     [.72, SH(1.05), { h: .005 }],
     [1, {}, {}]] }
 };
-export const EMOTES = Object.keys(M).filter(k => !k.startsWith('drive_')); const ALLC = Object.keys(M);
+export const EMOTES = Object.keys(M).filter(k => !k.startsWith('drive_') && k !== 'dance_set'); const ALLC = Object.keys(M);
 const ease = t => t * t * (3 - 2 * t);
 const REST0 = {}; export const CSW = { out: 1, up: 0, fwd: 1 };
 export function install(G, P) {
-  const T = G.T, idle = G.clip('idle'); if (!idle || G.clip(ALLC[0])) return;
+  const T = G.T, idle = G.clip('idle'); if (!idle || ALLC.every(n => G.clip(n))) return;
   const base = {}, hipsT0 = new T.Vector3();
   for (const tr of idle.tracks) { const [n, prop] = tr.name.split('.'); if (prop === 'quaternion') base[n] = new T.Quaternion().fromArray(tr.values, 0); if (n === 'hips' && prop === 'position') hipsT0.fromArray(tr.values, 0) }
   // body-frame world orientation of every bone in the idle pose
@@ -107,7 +119,7 @@ export function install(G, P) {
   const qx = new T.Quaternion(), qy = new T.Quaternion(), qz = new T.Quaternion(), X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), Z = new T.Vector3(0, 0, 1);
   const turn = (n, a) => { qx.setFromAxisAngle(X, a[0] * D); qy.setFromAxisAngle(Y, a[1] * D); qz.setFromAxisAngle(Z, a[2] * D); const q = qz.clone().multiply(qy).multiply(qx), w = W[n];
     return (base[n] || P.bones[n].quaternion).clone().multiply(w.clone().invert().multiply(q).multiply(w)) };
-  for (const name of ALLC) { const m = M[name], fps = 30, N = Math.round(m.sec * fps), times = [], qv = {}, hv = [];
+  for (const name of ALLC) { if (G.clip(name)) continue; const m = M[name], fps = 30, N = Math.round(m.sec * fps), times = [], qv = {}, hv = [];
     const bones = new Set(); for (const k of m.k) for (const b in k[1]) bones.add(b); for (const h in HM) if (bones.has(HM[h][0])) bones.add(h);
     for (const b of bones) qv[b] = [];
     for (let f = 0; f <= N; f++) { const t = f / N; times.push(t * m.sec); let i = 0; while (i < m.k.length - 2 && m.k[i + 1][0] < t) i++; const A = m.k[i], B = m.k[i + 1], u = ease(Math.min(1, Math.max(0, (t - A[0]) / Math.max(1e-6, B[0] - A[0]))));
