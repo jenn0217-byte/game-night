@@ -180,7 +180,7 @@
     // the dart in your hand (bottom right), pulled back while you hold, following the arm
     if (W.hand.visible) { const pull = W.hold ? clamp((W.arm || 0) / 90, -.6, 1) : 0; W.hand.position.set(AIMC[0] + .085, AIMC[1] - .075 - pull * .012, AIMC[2] - .5 + pull * .05); W.hand.lookAt(W.ret.position.x, W.ret.position.y + .05, -2); }
     // a dart in flight
-    const f = W.fly; if (f) { const k = clamp((now - f.t0) / f.dur, 0, 1), e = k; const p = f.a.clone().lerp(f.b, e); p.y += Math.sin(e * Math.PI) * f.arc; f.m.position.copy(p); const p2 = f.a.clone().lerp(f.b, Math.min(1, e + .02)); p2.y += Math.sin(Math.min(1, e + .02) * Math.PI) * f.arc; if (k < 1) f.m.lookAt(p.clone().multiplyScalar(2).sub(p2)); if (k >= 1 && !f.hit) { f.hit = true; f.m.position.copy(f.b); f.wob = now; thunk(f.d) } if (f.wob) { const w = (now - f.wob) / 1000; f.m.rotation.z = Math.sin(w * 40) * .04 * Math.max(0, 1 - w * 2.5) } if (f.hit && now - f.wob > 600) W.fly = null }
+    const f = W.fly; if (f) { const k = clamp((now - f.t0) / f.dur, 0, 1), e = k; const p = f.a.clone().lerp(f.b, e); p.y += Math.sin(e * Math.PI) * f.arc; f.m.position.copy(p); const p2 = f.a.clone().lerp(f.b, Math.min(1, e + .02)); p2.y += Math.sin(Math.min(1, e + .02) * Math.PI) * f.arc; if (k < 1) f.m.lookAt(p.clone().multiplyScalar(2).sub(p2)); if (k >= 1 && !f.hit) { f.hit = true; f.m.position.copy(f.b); f.wob = now; thunk(f.d) } if (f.wob) { const w = (now - f.wob) / 1000; /* gnfol-p1 */ if (f.q0 == null) f.q0 = f.m.rotation.x; f.m.rotation.x = f.q0 + Math.sin(w * 75) * .1 * Math.exp(-w * 7) } if (f.hit && now - f.wob > 600) W.fly = null }
     // camera
     if (W.camT) { W.camP.lerp(W.camT[0], Math.min(1, dt * 3.2)); W.camL.lerp(W.camT[1], Math.min(1, dt * 3.2)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
@@ -199,7 +199,7 @@
     try { L.sfx('whoosh') } catch (_) { }
   }
   function sync(S) {
-    window.GNWAIT = () => !!(L.state && L.state.key === 'tvdarts' && W && W.fly && !W.fly.hit); /* spx-p2 */
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvdarts' && W && W.fly && (!W.fly.hit || performance.now() - (W.fly.wob || 0) < 420)); /* spx-p2 gnfol-p1 */
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearDarts(); W.seenK = p.k - p.darts.length }
     // darts already thrown this turn (after a reload) appear stuck

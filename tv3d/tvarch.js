@@ -141,9 +141,9 @@
       const k2 = Math.min(1, k + .01), p2 = f.a.clone().lerp(f.b, k2); p2.y += Math.sin(k2 * Math.PI) * f.arc;
       if (k < 1) { f.m.position.copy(p); f.m.lookAt(p.clone().multiplyScalar(2).sub(p2)) }
       if (k >= 1 && !f.hit) { f.hit = true; f.m.position.copy(f.b); f.wob = now; thud(f.ar) }
-      if (f.wob) { const w = (now - f.wob) / 1000; f.m.rotation.z += Math.sin(w * 45) * .002 * Math.max(0, 1 - w * 2) }
+      if (f.wob) { const w = (now - f.wob) / 1000; if (f.q0 == null) f.q0 = f.m.rotation.x; f.m.rotation.x = f.q0 + Math.sin(w * 70) * .09 * Math.exp(-w * 6) }
       // chase the arrow from behind, then look at the target
-      if (!f.hit) { const back = new T.Vector3().subVectors(p, p2).normalize(); W.camP.copy(p).addScaledVector(back, 1.6 + 2.5 * (1 - k)).add(new T.Vector3(.12, .14, 0)); W.camL.copy(p2).add(new T.Vector3(0, .04, 0)); W.fovT = W.fov = 34; W.cam.fov = 34; W.cam.updateProjectionMatrix(); W.camT = null }
+      if (!f.hit) { /* gnfol-p1 ease off the aim */ if (!f.c0) f.c0 = [W.camP.clone(), W.camL.clone(), W.fov]; const back = new T.Vector3().subVectors(p, p2).normalize(); W.camP.copy(p).addScaledVector(back, 1.6 + 2.5 * (1 - k)).add(new T.Vector3(.12, .14, 0)); W.camL.copy(p2).add(new T.Vector3(0, .04, 0)); const u9 = clamp((now - f.t0) / 480, 0, 1), e9 = u9 * u9 * (3 - 2 * u9); if (e9 < 1) { W.camP.lerpVectors(f.c0[0], W.camP.clone(), e9); W.camL.lerpVectors(f.c0[1], W.camL.clone(), e9) } W.fovT = W.fov = f.c0[2] + (34 - f.c0[2]) * Math.sqrt(e9); W.cam.fov = W.fov; W.cam.updateProjectionMatrix(); W.camT = null }
       else if (!f.cut) { f.cut = true; if (f.ar.v > 0) camTo([f.ar.x * .3 + .35, TY + .25, -W.D + 2.6], [f.ar.x * .4, TY + Math.max(-.4, f.ar.y * .4), -W.D]); else camTo([.5, TY + .5, -W.D + 5], [0, TY - .6, -W.D]); W.fovT = 34 }
       if (f.hit && now - f.wob > 1400) W.fly = null;
     }
@@ -187,7 +187,7 @@
     if (!W || !W.nrBow || !W.nrBow.visible || !W.nrBowG || !W.nrBowG.visible) { if (W && W.nrBow) W.nrBow.visible = false; return } const hp = GN3DG.hand(W, W.nrBowS, 'L'); if (!hp) return;
     W.nrBow.position.copy(hp); W.nrBow.quaternion.copy(W.nrBowG.quaternion).multiply(W.nrBowQ) }
   function sync(S) {
-    window.GNWAIT = () => !!(L.state && L.state.key === 'tvarch' && W && W.fly && !W.fly.hit); /* spx-p2 */
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvarch' && W && W.fly && (!W.fly.hit || performance.now() - (W.fly.wob || 0) < 420)); /* spx-p2 gnfol-p1 */
     const p = S.pub, cur = p.P[p.cur], ph = window.__nrArchForce || p.phase; /*nrfig-p1 test hook*/
     W.D = p.dist || 20; W.wind = p.wind || 0; W.gripM.color.set(colOf(S, cur)); W.nock.userData.fm.color.set(colOf(S, cur));
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearArrows(); W.seenK = p.k - p.arrows.length }
