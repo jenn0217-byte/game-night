@@ -5,7 +5,7 @@
 (function () {
   if (window.IMP || !document.documentElement.classList.contains('tv')) return;
   const BIG = ['K.O.!', 'T.K.O.!', 'STRIKE!', 'TURKEY!', 'BULLSEYE', 'HOME RUN!', 'GOAL!', 'TOP BINS!', 'TOUCHDOWN!', 'HOLE IN ONE!', 'JACKPOT', 'BINGO!',
-    'TIMBER!', 'SUNK!', 'ALL LIT!', 'PERFECT', '180!', '100!', 'ACE!', 'EAGLE', 'TAKES THE LEAD!', 'SPARE!', 'DOUBLE!', 'LIGHTNING!', 'ULTRA BOOST!', 'SACKED!', 'PICKED OFF!'];
+    'TIMBER!', 'SUNK!', 'ALL LIT!', 'PERFECT', '180!', '100!', 'ACE!', 'EAGLE', 'TAKES THE LEAD!', 'SPARE!', 'DOUBLE!', 'LIGHTNING!', 'ULTRA BOOST!', 'SACKED!', 'PICKED OFF!', 'CORNHOLE!', 'AIRMAIL!'];
   const SMALL = ['POW!', 'WHAM!', 'BONK!', 'SMASH!', 'SPLAT!', 'HIT!', 'KICK!', 'CATCH!', 'BLOCKED!', 'CROSSBAR!', 'SHELL!', 'BZZZT!', 'BIRDIE', 'SWISH!', 'BROKEN UP!', 'TREBLE'];
   const tierOf = s => { if (!s || s.length > 60) return 0; for (const w of BIG) if (s.indexOf(w) >= 0) return 2; for (const w of SMALL) if (s.indexOf(w) >= 0) return 1; return 0 };
   const I = window.IMP = { on: true, n: 0 };

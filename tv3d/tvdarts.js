@@ -27,7 +27,7 @@
 .dtprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1d2a22;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .dtprompt .ph{width:50px;height:76px;border-radius:12px;background:#1d2a22;position:relative;flex:none}.dtprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#5fd38d}
 .dtprompt.go{background:#FFC1DA}.dtprompt.go .ph{animation:dtflick .6s ease-in-out infinite;transform-origin:50% 100%}
-.dtpop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #1d2a22;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:dtpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.dtpop{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #1d2a22;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);white-space:nowrap;animation:dtpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .dtpop.small{font-size:110px;color:#fff}.dtpop.bull{color:#ff4f5e}.dtpop.bust{color:#9aa7b8}
 .dttally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:14px;align-items:stretch;background:rgba(255,250,238,.96);border-radius:24px;padding:14px 18px;color:#1d2a22;box-shadow:0 12px 30px rgba(0,0,0,.4);animation:dtup .4s both}
 .dttally span{min-width:130px;text-align:center;border-radius:14px;background:#e9e2cf;padding:8px 10px;font-size:34px;font-weight:900}.dttally span small{display:block;font-size:16px;opacity:.7}
@@ -209,13 +209,15 @@
     W.hand.visible = ph === 'aim'; if (ph === 'aim') { W.hand.userData.m2.color.set(colOf(S, cur)) }
     if (ph !== 'aim') { W.liveAim = false; W.hold = false }
     if (ph === 'setup') camTo(1.1, 1.7, 3.6, 0, 1.6, 0, !W.camT);
+    else if (ph === 'tally' && cur && window.GN3DG && GN3DG.ready) { const ph = document.documentElement.classList.contains('focus'); camTo(ph ? .23 : .2, BY + .02, ph ? 1.62 : 1.12, ph ? .23 : .2, BY - (ph ? .06 : .035), 0) } /* sp34-tally the thrower steps in beside the board */
     else if (ph === 'tally' || ph === 'end') camTo(0, BY, .8, 0, BY, 0);
     else if (ph === 'fly') camTo(.04, BY + .02, .92, 0, BY, 0);
     else camTo(AIMC[0], AIMC[1], AIMC[2], 0, BY - .02, 0);
     W.F.hideAll();
+    if (window.GN3DG && GN3DG.ready && ph === 'tally' && cur) { const tt = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0), g = GN3DG.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: .58, yaw: -.25 }); if (g) { const D = window.__dtTal || [.53, .12, 1.25]; g.position.set(D[0], D[2], D[1]) } }
     if (window.GN3DG && ph === 'setup' && cur) { const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 }); if (g) { const D = window.__dtSet || [-1.6, .3]; g.position.set(D[0], 0, D[1]) } } // gn3dg-p1 dtset16-p1
     if ((window.GN3DG && GN3DG.ready) && cur && ph === 'aim' && p.darts.length === 0) { const bk = p.round + ':' + p.cur, now = performance.now(); if (W.g3beat !== bk) { W.g3beat = bk; W.g3T = now }
-      if (now - W.g3T < 1500) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* gn3dg-p2 step up to the oche */
+      if (now - W.g3T < 1500 && !document.documentElement.classList.contains('focus') /* sp36: upright on a phone only the hair showed */) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* gn3dg-p2 step up to the oche */
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   const valOf = (p, s) => p.mode === '301' ? p.left[s] : p.scores[s];
@@ -231,7 +233,7 @@
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
     if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="dtprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : 'Aim on your phone, then hold the big button and throw' /* spx-p7 */}</div>`;
-    if (p.phase === 'fly' && last) return (SB || ban + board) + fig + (W && W.fly && !W.fly.hit ? '' : `<div class="dtpop ${last.ring === 'bull' ? 'bull' : last.bust ? 'bust' : last.ring === 'single' || last.ring === 'out' ? 'small' : ''}">${esc(say(last))}</div>`);
+    if (p.phase === 'fly' && last) return (SB || ban + board) + fig + (W && W.fly && !W.fly.hit || window.TB21 && p.mode !== '301' && !last.bust && last.ring === 'single' ? '' : `<div class="dtpop ${last.ring === 'bull' ? 'bull' : last.bust ? 'bust' : last.ring === 'single' || last.ring === 'out' ? 'small' : ''}">${esc(say(last))}</div>`);
     if (p.phase === 'tally') { const tot = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0); return (SB || ban + board) + fig + `<div class="dttally">${p.darts.map(d => `<span><small>${esc(d.ring === 'single' ? 'single' : d.ring === 'out' ? 'miss' : d.ring === 'obull' ? 'bull' : d.ring)}</small>${d.bust ? '✗' : d.v}</span>`).join('')}<b>${p.bust ? 'BUST' : tot}</b></div>` }
     return board;
   }

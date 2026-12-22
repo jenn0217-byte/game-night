@@ -408,11 +408,13 @@
     if (G.cfm.visible) { G.cfP.forEach((c, i) => { const e = t - c.t0; G.v.set(c.x + c.vx * e, Math.max(.1, c.y + c.vy * e), c.z + Math.sin(e * 3 + c.r) * 1.5); G.q.setFromEuler(new T.Euler(c.r + e * c.rs, e * c.rs, 0)); G.m4.compose(G.v, G.q, G.sc); G.cfm.setMatrixAt(i, G.m4) }); G.cfm.instanceMatrix.needsUpdate = true; G.q.identity() }
     // camera: high on the near sideline, panning gently with the play
     const fx = W.car ? W.car.x : B ? (B.x0 + (B.tx - B.x0) * Math.min(1, B.t / B.dur)) : W.hiked ? Math.max(W.qb.x + 10, Math.min(28, W.aim.x)) : 10;
-    const want = -15; /* qbwide: whole field, fixed */ G.camX += (want - G.camX) * .05;
+    const up36 = document.documentElement.classList.contains('upr'), want = up36 ? W.qb.x + 13 /* sp36 upright phone: only the middle third is seen, so it stands over the play and the receivers */ : -15; /* qbwide: whole field, fixed */ G.camX += (want - G.camX) * (up36 ? .12 : .05);
     { const mom = !window.__qbmOff && (W.car || W.sacked || (B && !B.done && B.t > B.dur * .55) || (window.__qbhCam && W.hiked)) && !(W.res && W.t - W.res.t > 3.2); /* qbmove-p1: close-up on the moment */
       const qc = window.__qbhCam && !W.car && !B, tx = W.car ? W.car.x : (W.sacked || qc) ? W.qb.x : B ? B.tx : -15, tz = (W.car ? W.car.y : (W.sacked || qc) ? W.qb.y : B ? B.ty : MID) - MID;
       const k = G.qmK = (G.qmK || 0) + ((mom ? 1 : 0) - (G.qmK || 0)) * .06, cx = G.qmX = G.qmX == null ? tx : G.qmX + (tx - G.qmX) * .12, cz = G.qmZ = G.qmZ == null ? tz : G.qmZ + (tz - G.qmZ) * .12;
-      const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); G.cam.lookAt(L3(G.camX, cx - 1), L3(0, 2.6), L3(-6, cz)) /* in front of the runner: faces, chasers behind */ }
+      /* sp34-qb: before the snap the camera stands by the line of scrimmage (players big), it swings out to the whole field on the hike */
+      const pre = !W.hiked && !W.res && W.ol && W.ol[1] && !window.__qbhCam ? 1 : 0; G.preK = G.preK == null ? pre : G.preK + (pre - G.preK) * (pre ? .05 : .13);
+      const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); { const e = G.preK * (1 - k); if (e > .002) G.cam.position.lerp(new T.Vector3((W.ol ? W.ol[1].x : 0) + 4, 24, 42), e); G.cam.lookAt(L3(G.camX, cx - 1) + e * ((W.ol ? W.ol[1].x : 0) + 3 - L3(G.camX, cx - 1)), L3(0, 2.6) + e * 2, L3(-6, cz) * (1 - e)) } /* in front of the runner: faces, chasers behind */ }
     if (QM.arms && QM.arms.length) { G.scene.updateMatrixWorld(true); for (const [key, kind, kk] of QM.arms) { try { qmArms(T, GN3DG.rec(QM.W3, key), kind, kk) } catch (e) { } } }
     try { qbHold(G) } catch (e) { } /* qbhold-p1 */
     window.GNB && window.GNB(T, G.scene); G.R.render(G.scene, G.cam);

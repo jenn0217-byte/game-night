@@ -105,7 +105,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 `; document.head.appendChild(st) }
 
   /* ---------------- TV: the 3D field ---------------- */
-  let W = null; const FA = 12.5, FB = 7.1, KH = 2.5; // field half sizes (same as the server) and how tall the characters stand
+  let W = null; const FA = 12.5, FB = 7.1, KH = 2.95 /* sp35: bigger players */; // field half sizes (same as the server) and how tall the characters stand
   function build(root, T) {
     const cv = root.querySelector('canvas.sncv'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
     R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace;
@@ -166,7 +166,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     W.raf = requestAnimationFrame(loop);
     if (window.GN3DG && GN3DG.load) GN3DG.load();
   }
-  function frame(cam, ar) { const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
+  function frame(cam, ar) { if (ar < 1.15) { /* sp36 upright phone: the camera stands behind your own player */ const m = (W && W.kids && W.kids[L.seat]) || null, x = Math.max(-9, Math.min(9, m ? m.x : 0)), z = m ? m.z : FB * .8, g = cam.__g || (cam.__g = [x, z]); g[0] += (x - g[0]) * .08; g[1] += (z - g[1]) * .08; cam.fov = 70; cam.position.set(g[0] * .5, 9.4, g[1] + Math.max(8.4, 9.6 / ar)); cam.lookAt(g[0] * .3, 0, g[1] - 4.4); return } cam.fov = 40; const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
   function dispose() { if (!W) return; cancelAnimationFrame(W.raf); removeEventListener('resize', W.resize); try { W.R.dispose() } catch (_) { } W = null }
 
   /* forts, kids and snowmen: (re)built when the line-up changes */
@@ -318,7 +318,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     }
     // effects
     for (let i = W.fx.length - 1; i >= 0; i--) { const f = W.fx[i], a = (now - f.t0) / f.len; if (a >= 1) { W.scene.remove(f.o); W.fx.splice(i, 1); continue } f.step(a, dt) }
-    window.GNB && window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
+    if (W.cam.aspect < 1.15) { frame(W.cam, W.cam.aspect); W.cam.updateProjectionMatrix(); W.cam.updateMatrixWorld() } window.GNB && window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
   }
   function label(S, k, o, out, duck, hold) {
     let el = W.labs[k.id]; const box = W.root.querySelector('.snlabs'); if (!box) return;
@@ -421,7 +421,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (m.e === 'wall') { removeBall(m.id); puff(m.x, m.y, m.z, 10); L.sfx && L.sfx('tick') }
       if (m.e === 'hit' || m.e === 'out') {
         const o = W.kids[m.v]; if (b) removeBall(m.id);
-        if (o) { o.hitT = performance.now() + 450; puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out'); pop(o.x, 2.6, o.z, m.e === 'out' ? 'OUT!' : 'SPLAT!', m.e === 'out') }
+        if (o) { o.hitT = performance.now() + 450; puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out'); pop(o.x + 1.5, 1.7, o.z + .4 /* sp35: beside the player, not over the name and hearts */, m.e === 'out' ? 'OUT!' : 'SPLAT!', m.e === 'out') }
         L.sfx && L.sfx(m.e === 'out' ? 'right' : 'hit' /* mus22-p1 */);
       }
     },

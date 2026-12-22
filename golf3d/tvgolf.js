@@ -849,7 +849,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color: xm ? '#E6EEF6' : '#4E9F3F', roughness: 1 })); m.position.y = -.083; m.receiveShadow = true; g.add(m);
     const cv = new T.CatmullRomCurve3(O.map(([x, y]) => new T.Vector3(x, 0, -y)), true, 'centripetal', .5), tb = new T.Mesh(new T.TubeGeometry(cv, O.length * 3, .05, 6, true), new T.MeshStandardMaterial({ color: xm ? '#D9343F' : '#EFE4CC', roughness: .8 }));
     tb.scale.y = .7; tb.position.y = -.07; tb.castShadow = true; g.add(tb);
-    if (GA.CAVE[h.name] != null && GA.glb.resort) { const cv2 = GA.dress(GA.glb.resort.getObjectByName(xm ? 'R_S_cave_N' : 'R_S_cave_J').clone(true)); cv2.position.set(0, -.09, -GA.CAVE[h.name]); g.add(cv2) } };
+    if (GA.CAVE[h.name] != null && GA.glb.resort) { const cv2 = GA.dress(GA.glb.resort.getObjectByName(xm ? 'R_S_cave_N' : 'R_S_cave_J').clone(true)); cv2.position.set(0, -.09, -GA.CAVE[h.name]); cv2.userData.cave34 = 1; g.add(cv2) } };
   // the other 8 holes of the course, drawn as scenery in their own spots (same felt, rails, cup, flag and obstacles)
   GA.statics = (gr, xm, live) => {
     const T = GA.T, key = xm ? 'xmas' : 'park', out = []; GA.ST = GA.ST || {}; GA.ST[key] = out; GA._live = live;
@@ -2607,7 +2607,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (window.__gfxShd === 1) sc.traverse(o => { if (!o.isDirectionalLight || !o.castShadow) return; const tg = o.target.position, ux = tg.x - .9, uy = tg.y + 10, uz = tg.z + .9;
         if (!o.userData.shd4) { o.userData.shd4 = 1; R.shadowMap.type = T.PCFSoftShadowMap; o.shadow.mapSize.set(1024, 1024); o.shadow.bias = -.0004; o.shadow.normalBias = .01; if ('intensity' in o.shadow) o.shadow.intensity = .62; if (o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null } R.shadowMap.needsUpdate = true }
         if (Math.abs(o.position.x - ux) + Math.abs(o.position.y - uy) + Math.abs(o.position.z - uz) > .01) { o.position.set(ux, uy, uz); o.updateMatrixWorld(); o.shadow.camera.far = Math.max(o.shadow.camera.far, 40); o.shadow.camera.updateProjectionMatrix(); R.shadowMap.needsUpdate = true; } });
-      const now = performance.now() / 1000, dt = Math.min(.1, now - t0); t0 = now;
+      const now = performance.now() / 1000, dt = Math.max(0, Math.min(.1, now - t0)); t0 = now;
       if (!GA._g4s || now - GA._g4s > 1.5) { GA._g4s = now; bounce(); sky(); scan(); strVis() }
       // putter head path while it moves fast
       const pt = W && W.putter; if (pt && pt.visible) { pt.updateMatrixWorld(); H.set(0, -.42, 0).applyMatrix4(pt.matrixWorld);
@@ -2795,6 +2795,11 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if ((W.mode === 'card' || W.mode === 'end') && W.center && !W.roll) { const [cx, cy, span] = W.center, a = now / 1000; W.camT = [new T.Vector3(cx + Math.sin(a * .2) * span * .6, span * .6 + 1, -cy + Math.cos(a * .2) * span * .6), new T.Vector3(cx, 0, -cy)] }
     if (W.camT) { const k = Math.min(1, dt * (W.roll ? 5.5 : 2.5)); W.camP.lerp(W.camT[0], k); W.camL.lerp(W.camT[1], k) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
+    /* sp34-cave: the rock tunnel melts away while the ball or the camera is in it, so the roof never covers the picture */
+    W.c34n = (W.c34n | 0) + 1; if (W.c34H !== W.h || (!W.c34.length && GA.CAVE[h.name] != null && W.c34n % 20 === 0)) { W.c34H = W.h; W.c34 = []; W.scene.traverse(q => { if (q.userData.cave34) W.c34.push({ g: q, k: 1, m: [], b: new T.Box3().setFromObject(q) }) }); W.ccH = null;
+      W.c34.forEach(V => V.g.traverse(q => { if (q.isMesh) { const one = x => { const c = x.clone(); c.onBeforeCompile = x.onBeforeCompile; c.customProgramCacheKey = x.customProgramCacheKey; V.m.push({ c, t: x.transparent, o: x.opacity }); return c }; q.material = Array.isArray(q.material) ? q.material.map(one) : one(q.material) } })) }
+    W.c34.forEach(V => { const b = V.b, q = W.ball.position, c = W.camP, on = !!bp && (W.mode === 'aim' || W.roll) && ((q.z < b.max.z + .1 && q.z > b.min.z - .1) || (c.z < b.max.z + .7 && c.z > b.min.z - .2)) && q.x > b.min.x && q.x < b.max.x;
+      if (!on && V.k === 1) return; V.k += ((on ? 0 : 1) - V.k) * Math.min(1, dt * (on ? 9 : 4)); if (V.k > .985) V.k = 1; if (V.k < .02) V.k = 0; V.g.visible = V.k > 0; V.m.forEach(w => { const tr = V.k < 1 || w.t; if (w.c.transparent !== tr) { w.c.transparent = tr; w.c.needsUpdate = true } w.c.opacity = w.o * V.k }); V.g.userData.g3 = V.k < .6 });
     if (GA.p2Frame) try { GA.p2Frame(W, f, bp, now, t, dt) } catch (e) { if (!GA.p2Err) { GA.p2Err = 1; console.warn('pirate frame', e) } }
     if (GA.gpOn && GA.gpOn()) try { GA.gpCam(W, h, bp, dt) } catch (e) { if (!GA.gpErr) { GA.gpErr = 1; console.warn('gp', e) } }
     W.R.render(W.scene, W.cam);

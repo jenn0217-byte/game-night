@@ -28,7 +28,7 @@
 .arprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#13301a;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .arprompt .ph{width:50px;height:76px;border-radius:12px;background:#13301a;position:relative;flex:none}.arprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#7bc74d}
 .arprompt.go{background:#FFC1DA}.ardraw{width:220px;height:18px;border-radius:9px;background:#e3eadf;overflow:hidden}.ardraw i{display:block;height:100%;background:linear-gradient(90deg,#7bc74d,#2f7a2c);border-radius:9px}
-.arpop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #13301a;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.3);white-space:nowrap;animation:arpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.arpop{position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #13301a;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.3);white-space:nowrap;animation:arpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .arpop.small{font-size:120px;color:#fff}.arpop.miss{color:#c7cfd6;font-size:110px}.arpop.x{color:#ff5f6d}
 .artally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;gap:14px;align-items:stretch;background:rgba(250,255,244,.96);border-radius:24px;padding:14px 18px;color:#13301a;box-shadow:0 12px 30px rgba(0,0,0,.35);animation:arup .4s both}
 .artally span{min-width:120px;text-align:center;border-radius:14px;background:#e3eadf;padding:8px 10px;font-size:40px;font-weight:900}.artally span small{display:block;font-size:16px;opacity:.7}
@@ -174,14 +174,16 @@
     b.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0, -.42, .05), new T.Vector3(0, .42, .05)]), new T.LineBasicMaterial({ color: '#f4f0e6' }))); return b }
   function nrArch(S) {
     if (window.__nrfOff || !window.GN3DG || !GN3DG.fig || !W) return; const p = S.pub, cur = p.P[p.cur], T = W.T;
-    if ((window.__nrArchForce || p.phase) !== 'turn') { GN3DG.hideAll(W); if (W.nrBow) W.nrBow.visible = false; return }
+    if ((window.__nrArchForce || p.phase) !== 'turn') { GN3DG.hideAll(W); if (W.nrBow) W.nrBow.visible = false;
+      if (p.phase === 'tally' && GN3DG.ready && cur) { const tt = p.arrows.reduce((a, b) => a + b.v, 0), r1 = GN3DG.rec(W, cur); if (r1 && r1.p.over === NRBOW) r1.p.over = null; const g = GN3DG.fig(W, cur, tt < 9 ? 'sad' : tt >= 26 ? 'win' : 'cheer', { h: 1.62, yaw: 0 }); if (g) g.position.set(W.cam.aspect < 1 ? 1.12 : 1.45, 0, -W.D + .45) }
+      return }
     let any = false;
     p.P.forEach((s, i) => { const me = s === cur; if (!me) { const r0 = GN3DG.rec(W, s); if (r0) r0.wrap.visible = false; return } const g = GN3DG.fig(W, s, 'idle', { h: 1.62, yaw: me ? Math.PI / 2 : Math.PI * .9 }); if (!g) return; any = true; const r = GN3DG.rec(W, s);
       if (me) { g.position.set(0, 0, .15); r.p.over = NRBOW;
         if (!W.nrBow) { const o = new T.Group(), b = nrBowMesh(T, colOf(S, s)); b.position.set(0, 0, .17); b.scale.setScalar(.85); o.add(b); W.scene.add(o); W.nrBow = o; W.nrBowQ = new T.Quaternion().setFromEuler(new T.Euler(0, -Math.PI / 2, 0)) }
         W.nrBow.children[0].children[1].material.color.set(colOf(S, s)); W.nrBowS = s; W.nrBowG = g; W.nrBow.visible = true }
       else { g.visible = false; if (r.p.over === NRBOW) r.p.over = null } });
-      if (any) { camTo(...(window.__nrArchCam || [[-4.0, 1.8, 3.0], [1.5, 1.0, -6]])); W.fovT = 40 } /* over the archer's shoulder, down the range */
+      if (any) { camTo(...(window.__nrArchCam || (W.cam.aspect < 1 ? [[-1.3, 1.9, 4.2], [.95, 1.1, -6]] /* sp36 upright phone: the archer and the target both in the picture */ : [[-4.0, 1.8, 3.0], [1.5, 1.0, -6]]))); W.fovT = 40 } /* over the archer's shoulder, down the range */
   }
   function nrBowFrame() { /* the bow follows the archer's left hand every frame */
     if (!W || !W.nrBow || !W.nrBow.visible || !W.nrBowG || !W.nrBowG.visible) { if (W && W.nrBow) W.nrBow.visible = false; return } const hp = GN3DG.hand(W, W.nrBowS, 'L'); if (!hp) return;
@@ -195,6 +197,7 @@
     W.mode = ph; if (p.aim && !W.liveAim) W.aim = { x: p.aim.x, y: p.aim.y };
     if (ph !== 'aim') { W.liveAim = false; W.drawOn = false; W.draw = 0 }
     if (ph === 'setup') camTo([4, 2.6, 6], [0, 1.4, -W.D * .5], !W.camT);
+    else if (ph === 'tally' && window.GN3DG && GN3DG.ready) { { const up = W.cam.aspect < 1; camTo(up ? [.42, TY + .1, -W.D + 3.55 / Math.max(.5, W.cam.aspect)] : [.62, TY + .12, -W.D + 3.9], up ? [.42, TY - .22, -W.D] : [.62, TY - .2, -W.D]) } W.fovT = 34 } /* sp34-tally the archer stands beside the target */
     else if (ph === 'tally' || ph === 'end') { camTo([.2, TY + .1, -W.D + 2.1], [0, TY, -W.D]); W.fovT = 34 }
     else if (ph === 'turn') { camTo([1.6, 1.9, 2.4], [0, 1.3, -W.D * .6]); W.fovT = 34 }
     else if (ph === 'aim') { const cut = W.lastPh !== 'aim'; camTo([EYE[0] + .08, EYE[1] + .06, EYE[2] + .3], [0, TY, -W.D], cut); if (cut) { W.fov = W.fovT = 26; W.cam.fov = 26; W.cam.updateProjectionMatrix() } }
@@ -215,7 +218,7 @@
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + windTxt(p.wind) + fig;
     if (p.phase === 'aim') { const on = W && W.drawOn; return (SB || ban + board) + windTxt(p.wind) + (on ? '' : fig) + `<div class="arprompt ${on ? 'go' : ''}"><span class="ph"></span>${on ? `Steady… let go to shoot <span class="ardraw"><i style="width:${Math.round((W.draw || 0) * 100)}%"></i></span>` : 'Hold the button to draw your bow'}</div>` }
-    if (p.phase === 'fly' && last) return (SB || ban + board) + windTxt(p.wind) + (hit ? fig + `<div class="arpop ${last.X ? 'x' : last.v === 0 ? 'miss' : last.v < 8 ? 'small' : ''}">${esc(say(last))}</div>` : '');
+    if (p.phase === 'fly' && last) return (SB || ban + board) + windTxt(p.wind) + (hit && !(window.TB21 && last.v > 0 && !last.X) ? fig + `<div class="arpop ${last.X ? 'x' : last.v === 0 ? 'miss' : last.v < 8 ? 'small' : ''}">${esc(say(last))}</div>` : '');
     if (p.phase === 'tally') { const tot = p.arrows.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="artally">${p.arrows.map((a, i) => `<span><small>arrow ${i + 1}</small>${a.X ? 'X' : a.v === 0 ? 'M' : a.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;
   }
@@ -253,7 +256,7 @@
       const rank = [...p.P].sort((a, b) => p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 arrows at ${p.dist} m</span><button class="btn pink" data-a="ar-skip">Ready</button>${K.motionRow('aim', 'Slide your finger on the button to aim.')}</div>`);
       if (p.phase === 'fly' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvarch' && el.isConnected) this.ph(el, L.state) }, 980 + (p.dist || 20) * 18) } if (p.phase === 'fly' && last && Date.now() - el.__lt9 < (980 + (p.dist || 20) * 18) - 15) return paint(el, `<div class="waitbox"><b>Arrow away…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
-      if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__ark !== last.k) { el.__ark = last.k; if (last.v >= 10) L.buzz && L.buzz([40, 50, 40, 50, 120]) } const mood = !last ? 'happy' : last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy'; return paint(el, `<div class="waitbox"><div class="arres">${L.fig(me, mood)}</div><b>${esc(last ? (last.X ? 'X! Dead center' : last.v === 0 ? 'Missed the target' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it shot for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`) }
+      if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__ark !== last.k) { el.__ark = last.k; if (last.v >= 10) L.buzz && L.buzz([40, 50, 40, 50, 120]) } const mood = !last ? 'happy' : last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy'; return paint(el, `<div class="waitbox"><div class="arres">${L.fig(me, mood)}</div><b>${esc(last ? (last.X ? 'X! Dead center' : last.v === 0 ? 'Missed the target' : last.v + (last.v === 1 ? ' point' : ' points')) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it shot for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is shooting</b><span>${p.dist} m · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</span><div class="arlist">${rank}</div></div>`);
     },
     act(a) {
@@ -261,7 +264,7 @@
       if (a === 'ar-skip') { K.askMotion(); L.g('skip') }
     },
   });
-  const feel = a => { if (!a || !a.th || a.th.auto) return ''; if (a.th.draw < .9) return 'Not fully drawn, so it dropped'; const dx = a.x - a.th.ax; return Math.abs(a.wind) > 1 && Math.abs(dx) > .08 ? `The wind pushed it ${dx > 0 ? 'right' : 'left'}` : 'Clean shot' };
+  const feel = a => { if (!a || !a.th || a.th.auto) return ''; if (a.th.draw < .9) return 'Not fully drawn, so it dropped'; const dx = a.x - a.th.ax; return Math.abs(a.wind) > 1 && Math.abs(dx) > .08 ? `The wind pushed it ${dx > 0 ? 'right' : 'left'}` : a.v < 5 ? (Math.abs(a.y) > Math.abs(a.x) ? (a.y > 0 ? 'A bit high' : 'A bit low') : a.x > 0 ? 'A bit right' : 'A bit left') : 'Clean shot' };
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvarch') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; GV.tvarch.ph(gm, S) } } } catch (_) { } });
 
   /* ---------- the phone: hold to draw, slide or tilt to aim, let go ---------- */
