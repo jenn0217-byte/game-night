@@ -535,8 +535,9 @@
       if (w.cam.fov !== 40) { w.cam.fov = 40; w.cam.updateProjectionMatrix() } cam(w, new T.Vector3(K.x + 12, 4.5, MID + 2), new T.Vector3(0, 3, MID), dt); return;
     }
     const pose = (p, def) => p.fell ? 'dn' : def;
-    if (S.kk && S.ph === 'kick' && (S.kk.kind === 'ko' || S.kk.kind === 'punt') && !finE) { // rb3d-p1b kickoff / punt: kicker, team on the line, returners deep
-      const K = S.kk, pu = K.kind === 'punt', kx = (K.x != null ? K.x : S.los) + (pu ? 12 : 0); w.figs.forEach(f => f.g.visible = false); w.frameN++;
+    const KK = S.kk || (S.ph === 'krpre' && S.live ? { kind: 'ko', x: S.los, st: 'aim' } : null); /* rv10-rb2: both teams stand ready while the TV says who kicks off (the field was empty) */
+    if (KK && (S.ph === 'kick' || S.ph === 'krpre') && (KK.kind === 'ko' || KK.kind === 'punt') && !finE) { // rb3d-p1b kickoff / punt: kicker, team on the line, returners deep
+      const K = KK, pu = K.kind === 'punt', kx = (K.x != null ? K.x : S.los) + (pu ? 12 : 0); w.figs.forEach(f => f.g.visible = false); w.frameN++;
       const KP = pu ? PO : PD, RP = pu ? PD : PO; const kf = figOf(w, 'kick', KP, '#d9a07a', 3); kf.g.visible = true; const fly = K.st === 'fly', run = fly ? 0 : Math.min(1, (S.t - (K.t1 || S.t)) / .5);
       kf.g.position.set(kx + (fly ? .7 : 3.2 - (K.st === 'pow' ? run * 2 : 0)), 0, MID - .4); kf.g.rotation.y = -Math.PI / 2; anim(kf, { vx: K.st === 'pow' ? -1 : 0, vy: 0 }, dt, now, 'st'); kf.seen = w.frameN;
       const kSeat = pu ? oSeat : dSeat; let kOwn = null; if (kSeat) { kOwn = own(kSeat, kf.g.position.x, MID - .4, -Math.PI / 2, K.st === 'pow', null, false, KP, 3); if (kOwn) kf.g.visible = false }
@@ -674,7 +675,7 @@
     if (!W || !host || !S || !S.M) return false;
     if (W.cv.parentNode !== host) { host.insertBefore(W.cv, host.firstChild); host.classList.add('rb3'); W.camP = null; W.fieldK = null }
     const dt = Math.min(.05, (now - W.t) / 1000); W.t = now;
-    try { info = Object.assign({}, info, { PAL: palFix(info.PAL, S) }) } catch (e) { }
+    try { info = Object.assign({}, info, { PAL: palFix(info.PAL, S) }); API.pal = info.PAL /* rv10-rb: the phones use the same colours */ } catch (e) { }
     try { if (hitStop(W, host, now, W.tdT)) { W.R.render(W.sc, W.cam); return true } } catch (e) { } /* rvw-p8 hit-pause */
     try { draw(W, S, info, now, dt); hud(host, S, info, now) } catch (e) { if (API.err.length < 8) API.err.push('draw ' + (e && e.stack || e).toString().slice(0, 300)); return false }
     return true;

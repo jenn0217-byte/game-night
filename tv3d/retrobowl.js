@@ -343,7 +343,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     const opal = S.dpos ? S.M.op.pal : S.M.my.pal, dpal = S.dpos ? S.M.my.pal : S.M.op.pal;
     const nm = q => q ? `${q.nm || ''} ${q.r ? '[' + q.r + ']' : ''}`.trim() : '';
     return { a, b, q: `${qt} ${mm(S.clk || 0)}`, dd: live && !S.kr ? `${QN[Math.min(3, S.down - 1)]} & ${togo}` : '', yl: Math.round(S.los > 60 ? 110 - S.los : S.los - 10),
-      opal, dpal, on: S.uD && (S.dpos || S.live) && S.D && S.D.includes(S.uD) ? nm(S.uD) : '', car: S.car ? nm(S.car) : S.kk ? 'Kicker' : (S.ros && S.ros.QB ? S.ros.QB.n + ' [QB]' : ''),
+      opal, dpal, pc: (() => { const P = window.RB3D && window.RB3D.pal, q = {}; if (P) for (const i of [opal, dpal]) { const c = P[i]; if (c) q[i] = { J: c.J, H: c.H, L: c.L, M: c.M, j: c.j } } return q })(), on: S.uD && (S.dpos || S.live) && S.D && S.D.includes(S.uD) ? nm(S.uD) : '', car: S.car ? nm(S.car) : S.kk ? 'Kicker' : (S.ros && S.ros.QB ? S.ros.QB.n + ' [QB]' : ''),
       rt: S.ph === 'pre' && !S.kr && S.E && R0.pathOf ? S.E.map(q => ({ t: q.tg || '', r: q.r, s: q.star ? 1 : 0, p: R0.pathOf(q).map(([x, y]) => [Math.round((S.los - x) * 2) / 2, Math.round(y * 2) / 2]) })) : null,
       cr: S.car && S.ph === 'live' ? 1 : 0, res: S.res && S.t - S.res.t < 1.9 ? String(S.res.txt || '') : '' };
   }
@@ -535,7 +535,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       if (p.phase === 'ready') { el.dataset.rbm = ''; return paint(el, `<div class="waitbox"><b>Turn your phone sideways</b><span>${p.mode === 'vs' ? 'Coin toss on the TV. Whoever has the ball drags to throw, the other plays defense.' : `${esc(n[p.qb])} throws. ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} plays defense.`}</span></div>`) }
       const lv = p.live || {}, role = lv.o === me ? 'o' : lv.d === me ? 'd' : null, I = lv.i || {}, ko = lv.kk === 'ko';
       const mode = role === 'o' && !ko ? (lv.dlg && lv.ph === 'pre' ? 'dlg-' + lv.dlg : lv.kst ? 'kick-' + lv.kst : lv.knee ? 'knee' : 'pad') : role === 'd' ? (ko && lv.kst ? 'kick-' + lv.kst : ko ? 'watch' : 'def') : 'watch';
-      const col = i => (R && R.PAL[i] ? R.PAL[i] : { J: '#555', H: '#777' }), myPal = role === 'd' ? I.dpal : I.opal, mc = accent(col(myPal == null ? 0 : myPal));
+      const col = i => (I.pc && I.pc[i] ? I.pc[i] : R && R.PAL[i] ? R.PAL[i] : { J: '#555', H: '#777' }), myPal = role === 'd' ? I.dpal : I.opal, mc = accent(col(myPal == null ? 0 : myPal));
       el.classList.toggle('rbblu', me === 'p1');
       if (!el.querySelector('.nes')) {
         el.__h = null;
