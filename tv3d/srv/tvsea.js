@@ -7,7 +7,7 @@
 'use strict';
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const FLEETS = { 7: [3, 2, 2, 1, 1], 8: [4, 3, 2, 2, 1, 1], 10: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1] };
-const SPV = 3, AIM_MS = 30000, PLACE_MS = 45000, MAXV = 60, shotMs = st => st.P.length > 3 ? 700 : 950;
+const SPV = 3, AIM_MS = 30000, PLACE_MS = 90000 /* wk-p73 */, MAXV = 60, shotMs = st => st.P.length > 3 ? 700 : 950;
 function fleet(n, r) {
   const sizes = FLEETS[n];
   for (;;) {
@@ -59,6 +59,7 @@ function resolve(st, ctx) {
   A.forEach(s => { if ((st.picks[s] || []).length < SPV) autoPicks(st, s, r) });
   // interleave: everyone's 1st shot, then everyone's 2nd...
   const order = []; for (let k = 0; k < SPV; k++) A.forEach(s => { const p = (st.picks[s] || [])[k]; if (p) order.push({ by: s, t: p.t, c: p.c, auto: !st.locked[s] }) });
+  if (st.P.length === 2) order.sort((a, b) => st.P.indexOf(a.by) - st.P.indexOf(b.by)); /* wk-p73 one phone: your three shots, then theirs */
   const out = [], sunkNow = new Set();
   for (const o of order) {
     const t = o.t, m = st.marks[t]; if (m[o.c] != null) { out.push(Object.assign(o, { r: m[o.c], dup: 1 })); continue }
@@ -109,6 +110,9 @@ module.exports = {
     }
     if (st.phase === 'place') {
       if (m.a === 'shuf' && !st.ready[s]) st.fleet[s] = fleet(st.n, r);
+      /* wk-p73 drag a ship or turn it: same rules as the shuffle, never touching */
+      if (m.a === 'mv' && !st.ready[s]) { const F = st.fleet[s], n = st.n, i = m.i | 0, l = F[i] && F[i].length, r = m.r | 0, c = m.c | 0, h = !!m.h; if (!l || r < 0 || c < 0 || r + (h ? 1 : l) > n || c + (h ? l : 1) > n) return;
+        const to = Array.from({ length: l }, (_, k) => h ? r * n + c + k : (r + k) * n + c); if (F.some((sh, k) => k !== i && sh.some(x => to.some(y => Math.abs(Math.floor(x / n) - Math.floor(y / n)) < 2 && Math.abs(x % n - y % n) < 2)))) return; F[i] = to; return }
       if (m.a === 'ready') { st.ready[s] = 1; if (st.P.every(x => st.ready[x] || !ctx.isOn(x))) { ctx.cancel(st.tm); st.dl = Date.now() + 1200; st.tm = ctx.after(1200, () => aim(st, ctx)) } }
       return;
     }
