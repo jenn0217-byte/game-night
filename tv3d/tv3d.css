@@ -605,6 +605,7 @@ html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait b{font-size:3
 html.tv3d.land #tvstage .rs3sb{margin-left:120px}html.tv3d:not(.land):not(.big) body:not([data-ph=setup]):not([data-ph=over]) #tvstage .rs3sb{display:none!important}
 /* nf22-dm6: 11 or more dominoes stand six in a row, so the whole hand fits */
 @media (max-width:599px) and (min-height:740px){html.tv3d:not(.land):root body .dmph .dmhand.dmhand:has(.dmh:nth-child(11)):not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}}
+.bgp .top .nd.h{background:#E0317D!important;color:#fff!important;font-size:17px!important;padding:9px 15px!important;animation:bgndp .55s ease-in-out infinite alternate}.bgp .bgsq.nr:not(.hot){background:#fff!important;box-shadow:none!important;outline:3px dashed #E0317D;outline-offset:-3px;animation:bgnrp .7s ease-in-out infinite alternate}@keyframes bgndp{to{transform:scale(1.08)}}@keyframes bgnrp{from{transform:scale(.95)}to{transform:scale(1.04)}}
 /* nf22-sn: Snowball Fight, words and faces you can read at a glance */
 @media (min-width:360px) and (min-height:700px){html.tv3d:not(.land):root body #gm .sntg button{flex:1 1 0;min-width:0;font-size:max(16px,calc(13px/var(--pz,1)));padding:8px 4px}
 html.tv3d #gm .sntg button{position:relative}html.tv3d #gm .sntg button.lock::after{position:absolute;right:7px;top:5px}
