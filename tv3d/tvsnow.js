@@ -422,7 +422,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (m.e === 'hit' || m.e === 'out') {
         const o = W.kids[m.v]; if (b) removeBall(m.id);
         if (o) { o.hitT = performance.now() + 450; puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out'); pop(o.x, 2.6, o.z, m.e === 'out' ? 'OUT!' : 'SPLAT!', m.e === 'out') }
-        L.sfx && L.sfx(m.e === 'out' ? 'right' : 'pop');
+        L.sfx && L.sfx(m.e === 'out' ? 'right' : 'hit' /* mus22-p1 */);
       }
     },
     ph(el, S) {

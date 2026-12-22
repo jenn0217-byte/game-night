@@ -471,7 +471,7 @@
       setTimeout(() => { if (W) pock(b.kind === 'smash' || b.kind === 'top' || b.how === 'ace' ? 1.3 : 1) }, wait);
     }
     if (p.phase === 'point' && p.last && W.ptK !== p.last.k) {
-      W.ptK = p.last.k; const l = p.last; try { L.sfx(l.game ? 'win' : l.how === 'miss' && l.why === 'none' ? 'ding' : 'pop') } catch (_) { }
+      W.ptK = p.last.k; const l = p.last; try { L.sfx(l.game ? 'win' : l.how === 'miss' && l.why === 'none' ? 'ding' : 'score' /* mus22-p1 */) } catch (_) { }
       if (l.how === 'miss' && l.why && l.why !== 'none' && l.ball) W.sw[l.ball.to] = { k: 'fh', t: performance.now(), lead: l.why === 'early' ? -.2 : .2 };
       const st = stray(p, l); if (st && W.lv) setTimeout(() => { if (!W) return; W.stray.position.set(st[0], .1, st[1]); W.stray.visible = true; if (W.lv.q.length < 2) W.lv.q.push(st) }, 900);
       if (l.how === 'miss' && l.why === 'none' && l.shots >= 3 && l.ball && !p.split) { // a clean winner: slow replay close to the hitter
