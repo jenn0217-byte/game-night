@@ -274,7 +274,7 @@
         <div class="arpad"><b>HOLD TO DRAW</b><span></span><div class="meter"><i></i></div></div><div class="skfeel"></div><div class="armoh"></div></div>`;
       bind(el, S, me);
     }
-    const tip = el.querySelector('.arpad span'), t = K.MO.ok ? 'Hold to draw. Tilt your phone or slide your finger to aim. Let go to shoot.' : 'Hold to draw. Slide your finger to move the sight. Let go to shoot.'; if (tip.textContent !== t) tip.textContent = t;
+    const tip = el.querySelector('.arpad span'), t = K.MO.ok ? 'Tilt your phone or slide your finger to aim. Let go to shoot.' : 'Slide your finger to aim. Let go to shoot.'; if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.armoh'), mr = K.motionRow('aim', 'Slide your finger on the button to aim.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
   function bind(el, S, me) {
