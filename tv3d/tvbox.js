@@ -29,7 +29,7 @@
 .bxclock small{display:block;font:400 18px "SW Display",ui-rounded,sans-serif;letter-spacing:.16em;color:#FFD447}.bxclock b{font:400 50px "SW Display",ui-rounded,sans-serif;font-variant-numeric:tabular-nums}
 .bxfx{position:absolute;top:44%;transform:translate(-50%,-50%);font:400 90px "SW Display",ui-rounded,sans-serif;white-space:nowrap;-webkit-text-stroke:7px #171722;paint-order:stroke fill;animation:bxpop .45s cubic-bezier(.2,1.6,.4,1) both}
 .bxfx.a{left:25%}.bxfx.b{left:75%}.bxfx.counter{color:#FFD447;font-size:120px}.bxfx.dodge{color:#7fd8ff}.bxfx.block{color:#ddd;font-size:70px}.bxfx.break{color:#ff8a3d}
-.bxcount{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;animation:bxpop .3s both}.bxcount.a{left:25%}.bxcount.b{left:75%}
+.bxcount{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;animation:bxpop .3s both}.bxcount.a{left:25%}.bxcount.b{left:75%}/* gnbox-p1 */.dptv .bxcount,.bxcount.bxcount{left:50%;top:80%;display:flex;align-items:center;justify-content:center;gap:34px;white-space:nowrap}.bxcount.bxcount b{font-size:300px}.bxcount.bxcount span{display:none}
 .bxcount b{display:block;font:400 260px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:12px #171722;paint-order:stroke fill;line-height:1}
 .bxcount span{font:400 44px "SW Display",ui-rounded,sans-serif;color:#FFD447;-webkit-text-stroke:5px #171722;paint-order:stroke fill}
 .bxbig{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:bxpop .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -93,11 +93,20 @@
     const B = W.b3 || (W.b3 = {}), b = B[s] || (B[s] = {}), go = (k, n, o) => { if (b.k === k) return; b.k = k; GN3DG.act(W, s, n, Object.assign({ then: 'guard' }, o || {})) };
     if (ph === 'result' && f.res) return go('res' + f.id, f.res.w === s ? 'celebrate' : 'sulk', { then: 'stay' });
     if (down) return go('down' + (f.down.k || f.down.t0), 'down', { then: 'stay' }); /* fix6-bx9 */
+    if (f.down) return go('dw' + (f.down.k || f.down.t0), 'cheer'); /* gnbox-p1 the one still standing */ if (b.k && b.k.startsWith('dw')) b.k = '';
     const a = f.acts.filter(x => x.s === s && ['jab', 'hook', 'upper'].includes(x.type)).pop(); const sa = b.sa || (b.sa = {}); if (a && !sa[a.k]) sa[a.k] = now; /* the TV often hears of a punch only as it lands, so time it from when the TV first sees it */ if (a && (t < a.land + 300 && t > a.t0 - 60 || now - sa[a.k] < 450)) return go('p' + a.k, a.type + '_' + (a.h === 'L' ? 'L' : 'R')); /* fix6-bx5b punch first */
     const pr = W.__g3 && W.__g3[s]; if (rc && !(b.k && b.k[0] === 'p' && pr && pr.act)) return go('hit' + rc.t, 'hit'); /* a punch already flying finishes */
     const dg = f.dodge[s]; if (dg && dg.until > t) return go('dg' + dg.until, dg.d === 'R' ? 'dodge_R' : 'dodge_L');
     /* fix6-bx5 */     if (!b.k || b.k === 'res' || b.k.startsWith('down') || b.k.startsWith('hit') && !rc || b.k.startsWith('dg') && !(dg && dg.until > t)) { b.k = 'g'; GN3DG.act(W, s, 'guard', { then: 'guard' }) }
   }
+  /* gnbox-p1 down on the floor: legs out, leaning on the hands, head going round; then up again. The other boxer steps back meanwhile */
+  function knock3(f, s, i, z, g, t, now, down) {
+    const r = W.__g3 && W.__g3[s], K = (W.kn = W.kn || {})[s] || (W.kn[s] = { e: 0, b: 0, t: now }), h = Math.min(.05, (now - K.t) / 1000); K.t = now; if (!r) return;
+    K.e = clamp(K.e + (down ? h / .55 : -h / .45), 0, 1); K.b = clamp(K.b + (f.down && !down ? h / .7 : -h / .5), 0, 1); const e = K.e * K.e * (3 - 2 * K.e), b = K.b * K.b * (3 - 2 * K.b);
+    if (b) { g.position.z += z * .62 * b; g.position.y += Math.abs(Math.sin(K.b * Math.PI * 2)) * .05 }
+    if (!e) { if (K.on) { K.on = 0; r.p.over = null } return } K.on = 1; const d = Math.sin(now / 430), c = Math.cos(now / 430), y = [['x', 0]];
+    r.p.over = { thighL: [['x', -88 * e], ['z', 12 * e]], thighR: [['x', -124 * e], ['z', -12 * e]], shinL: [['x', 2 * e]], shinR: [['x', 72 * e]], footL: y, footR: y, spine: [['x', 14 * e]], chest: [['x', 8 * e], ['z', 3 * d * e]], neck: [['x', -10 * e], ['z', 6 * d * e]], head: [['x', (8 + 6 * c) * e], ['z', 10 * d * e]], upper_armL: [['x', 42 * e], ['z', 10 * e]], upper_armR: [['x', 42 * e], ['z', -10 * e]] };
+    g.position.y = -.2 * e + (K.e < 1 || !down ? 0 : Math.max(0, .06 - (now - (W.fall[s] || now) - 550) / 1000 * .3)); g.position.x = W.dx[i] - .12 * z; g.position.z += z * .12 * e }
   function glovePos(f, i, h, t, guard, dodgeX) {
     const z = dz(i), side = (h === 'R' ? 1 : -1) * (i === 0 ? 1 : -1), base = [dodgeX, 0, z * GAP];
     let lat = side * .2, up = guard ? 1.5 : 1.25, fwd = guard ? .28 : .36;
@@ -127,6 +136,7 @@
       const down = f.down && f.down.s === s, rc = W.react[s] && (now - W.react[s].t) < 380 ? W.react[s] : null, kb = rc ? Math.sin((now - rc.t) / 380 * Math.PI) * rc.a : 0;
       const g = W.F.setFig(s, down ? 'sad' : (window.GN3DG && GN3DG.ready) ? 'guard' : 'happy', (window.GN3DG && GN3DG.ready) ? /* fix6-bx6 */ { h: 1.72, yaw: i === 0 ? Math.PI : 0, gloves: colOf(S, s) } : { h: 1.72, yaw: i === 0 ? Math.PI : 0 }); if (g && !g.isSprite && (window.GN3DG && GN3DG.ready)) box3(f, s, i, t, now, down, rc, p.phase); /* gn3dg-p2 */
       if (g) { if (!g.isSprite && (window.GN3DG && GN3DG.ready)) { const pk = W.b3 && W.b3[s] && W.b3[s].k, pr = W.__g3 && W.__g3[s], lg = pk && pk[0] === 'p' && pr && pr.act ? .16 : 0; W.lg = W.lg || {}; W.lg[s] = (W.lg[s] || 0) + (lg - (W.lg[s] || 0)) * .3; g.position.set(W.dx[i] - .12 * z + Math.sin(now / 520 + i * 2) * .07, Math.abs(Math.sin(now / 260 + i)) * .035, z * (.5 /* fix10-bxd */ + kb * .2 - W.lg[s] * 1.5 + Math.sin(now / 700 + i) * .03) /* fix8-bx2 */) } /* fix6-bx fix6-bx7 bounce fix6-bx8 step into the punch */ else g.position.set(W.dx[i], 0, z * (GAP + .3 + kb * .3)); if (g.isSprite) { g.material.rotation = down ? (i === 0 ? 1 : -1) * Math.min(1.45, (now - (W.fall[s] || now)) / 300) : kb * .12 * (i === 0 ? 1 : -1); if (down) g.position.y = -.05 } }
+      if (g && !g.isSprite && window.GN3DG && GN3DG.ready) knock3(f, s, i, z, g, t, now, down); /* gnbox-p1 */
       figs.push(g);
       const gl = W.gl[s] || (W.gl[s] = { L: W.glove(colOf(S, s)), R: W.glove(colOf(S, s)) });
       for (const hd of ['L', 'R']) { const q = glovePos(f, i, hd, t, f.guard[s], W.dx[i]); if (down) { q[1] = .25; q[2] = z * (GAP + .6) + (hd === 'L' ? .2 : -.2) } gl[hd].position.set(q[0], q[1], q[2]); gl[hd].rotation.y = i === 0 ? 0 : Math.PI; gl[hd].material.emissive.set(f.counter[s] > t ? '#6a5000' : '#000000') }
@@ -140,7 +150,7 @@
       { const md = document.querySelector('.bxmid'); if (md && md.style.visibility) md.style.visibility = '' }
       if (g3 && (fd && el > .35 || window.__BXSIDE)) { /* fix14-ko ringside side shot while the count runs, like Wii */
         const cam = W.cams[0], sd = f.down ? (f.down.s === f.a ? 1 : -1) : 0, dol = Math.min(el, 5) * .1;
-        cam.aspect = w / h; cam.fov = 44; cam.updateProjectionMatrix(); cam.position.set(2.5 - dol, 1.2, sd * .25 + .1); cam.lookAt(0, .85, sd * .2); const md = document.querySelector('.bxmid'); if (md) md.style.visibility = 'hidden';
+        /* gnbox-p1 both heads in the picture */ cam.aspect = w / h; cam.fov = cam.aspect < 1.15 ? 72 : 56; cam.updateProjectionMatrix(); cam.position.set(2.95 - dol * .3, 1.25, -sd * .1); cam.lookAt(0, 1.05, -sd * .22); const md = document.querySelector('.bxmid'); if (md) md.style.visibility = 'hidden';
         for (const s2 of ids) { const r2 = W.__g3 && W.__g3[s2]; if (r2) r2.p.ghost(false); if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false }
         figs.forEach(g => g && (g.visible = true)); W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.R.render(W.scene, cam); cam.fov = 58; cam.updateProjectionMatrix();
         for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
