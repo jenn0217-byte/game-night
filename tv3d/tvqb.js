@@ -336,6 +336,8 @@
       if (W.car === q && !W.res) { const since = W.t - W.caughtAt; arms.push([key, since < .25 ? 'reach' : 'tuck', since < .25 ? 1 - since / .25 : 1]) }
       const st = QM.st[key] || (QM.st[key] = {});
       let o = null, yaw = g.rotation.y + Math.PI / 2 + yawAdd;
+      { /* gnqyw-p1 */ const n = performance.now(), dt = st.ny == null ? 0 : Math.min(.1, (n - st.ny) / 1000); if (st.yw == null) st.yw = yaw; else { let e = (yaw - st.yw) % (Math.PI * 2); if (e > Math.PI) e -= Math.PI * 2; if (e < -Math.PI) e += Math.PI * 2; st.yw += e * (1 - Math.exp(-11 * dt)) } st.ny = n; yaw = st.yw;
+        if (side === 'line') { if (st.px == null || Math.hypot(g.position.x - st.px, g.position.z - st.pz) > 5) { st.px = g.position.x; st.pz = g.position.z } else { const k = 1 - Math.exp(-14 * dt); st.px += (g.position.x - st.px) * k; st.pz += (g.position.z - st.pz) * k; g.position.x = st.px; g.position.z = st.pz } } }
       if (mood !== st.mood || !st.o) { st.mood = mood; try { o = GN.fig(W3, key, mood, { h: H, yaw, kit: Object.assign({ num }, kit), char: qbBotChar(key) }) } catch (e) { } st.o = o } else o = st.o;
       if (!o) { g.visible = true; return null } g.visible = false; o.visible = true; o.rotation.order = 'YXZ';
       const r = GN.rec(W3, key); if (r) { r.yaw = yaw; for (const m of (r.p && r.p.hairM) || []) m.visible = false } /* hair loads late: keep it under the helmet */
@@ -453,10 +455,10 @@
     if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) fresh(p, S0);
     paint(el.querySelector('.qbhud'), hudHTML(S0));
     if (!W) return;
-    const t = performance.now(), dt = Math.min(.033, (t - (W.tl || t)) / 1000); W.tl = t;
+    const t = performance.now(), rdt = (t - (W.tl || t)) / 1000, dt = Math.min(.033, rdt); W.tl = t;
     // the play runs on the server's clock from the snap, in small steps (so a slow TV frame rate can't slow the play down)
     if (!W.hiked && (p.phase === 'play' || p.phase === 'after') && p.t0 && p.kid === W.kid) { W.hiked = true; W.t = 0; snd('hike') }
-    if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
+    if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; if ((L.now() - p.t0) / 1000 - W.t < .6) need = Math.min(need, Math.max(.012, rdt * 1.7)); /* gnqyw-p1: catches up over a few pictures, no jump at the snap */ while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
     if (V.G) { draw(el, S0); try { qbCam(el, S0, V.G) } catch (e) { window.__qbcOff = 1; console.warn('qb close-up', e && e.message) } }
   }
   window.__qb = () => W; window.__qbG = () => V.G; // for the end-to-end test
