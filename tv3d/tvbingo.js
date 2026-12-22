@@ -1,7 +1,7 @@
 /* bingo-tv-p1 Bingo on the TV (Dec 2), 2-5 players. TV: the caller. Big ball, the called board (B I N G O x 15),
    everyone's card as a mini map along the bottom, and a big BINGO! moment with the winning card. Lavi reads every ball.
    Phones: your own card (same cards, colors and patterns as the phone Bingo), tap called numbers to daub them
-   (or turn on auto-daub), tap BINGO when the pattern is done. */
+   (or turn on auto-mark), tap BINGO when the pattern is done. */
 (function () {
   const { esc } = L;
   const COL = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'], LET = 'BINGO';
@@ -161,7 +161,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!' /* bdn-p15 */ : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${near(nd)}</span></div>`;
       return paint(el, `<div class="bgp">${top}${cardHTML(p, me, S, { act: 'bg-d', nr: nearSet(p, me) })}
         <button class="bgshout ${sent ? 'sent' : ready ? 'ready' : ''}" ${ready ? 'data-a="bg-bingo"' : 'disabled'}>${sent ? 'BINGO! ✓' : 'BINGO!'}</button>
-        <label class="bgauto"><input type="checkbox" data-a="bg-auto" ${pv.auto ? 'checked' : ''}> Auto-daub my numbers</label></div>`);
+        <label class="bgauto"><input type="checkbox" data-a="bg-auto" ${pv.auto ? 'checked' : ''}> Auto-mark my numbers</label></div>`);
     },
     act(a, b) {
       const d = b && b.dataset || {};

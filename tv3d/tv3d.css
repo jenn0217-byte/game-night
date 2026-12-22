@@ -235,3 +235,10 @@ body[data-ph=setup] #gm h1:first-of-type{padding-left:58px!important;min-height:
 @media(max-height:835px){#gm .bgp{gap:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}#gm .bgp .top .bgb{--s:58px}#gm .bgp .bgcard{width:90%;margin:0 auto;box-sizing:border-box}#gm .bgp .bgshout{padding-top:10px;padding-bottom:10px}#gm .bgp .bgauto{flex:none;padding:2px 0 4px}}
 @media(max-height:750px){#gm .bgp .bgcard{width:76%}}
 @media(max-height:685px){#gm .bgp .bgcard{width:70%}}
+/* rv10-p3: Super Tic Tac Toe: the hidden small board keeps no stray X or O on the pad */
+html.once #gm .duph .u9p .ub .big{opacity:0!important}
+/* rv10-p5: the TV score panel is readable on one phone held upright: bigger names, no fine print */
+@media (orientation:portrait){html:not(.land) #tvstage .sbx.two .sbxm small{display:none}html:not(.land) #tvstage .sbx.two .sbxt b{font-size:38px}html:not(.land) #tvstage .sbx.two .sbxt small{font-size:29px;color:#5E5366;margin-top:3px}html:not(.land) #tvstage .sbx.two .sbxm b{font-size:34px}html:not(.land) #tvstage .sbxg{font-size:27px;bottom:-28px}
+html:not(.land) #tvstage .bwmini{zoom:1.5}#gm .waitbox.bwwait span{font-size:26px!important}#gm .skpad span{font-size:23px;line-height:1.3}#gm .bwpad span{font-size:22px}#gm .bwctl small,#gm .bwhd span,#gm .hdhd span,#gm .sbhd span{font-size:20px;opacity:.9}}
+/* rv10-p4: Home Run Derby: pitch marks on the right, so the round X has its own corner */
+#tvstage .hdballs.sbxballs{left:auto!important;right:28px!important}

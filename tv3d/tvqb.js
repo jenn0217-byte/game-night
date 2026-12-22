@@ -428,7 +428,7 @@
     const p = S0.pub;
     return `<div class="qbset"><div class="qbset-ban">QB Toss</div><p>Take turns at quarterback. Hit your receivers in stride!</p>
       <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S0, s)}">${L.av(s)}<span>${nm(S0, s)}</span></div>`).join('')}</div>
-      <div class="how"><div><b>Hike</b>Touch your phone to snap the ball</div><div><b>Aim</b>Drag to move the target on the TV. Throw ahead of your receiver, then let go</div><div><b>Score</b>A catch scores the yards gained. A touchdown is 50</div></div>
+      <div class="how"><div><b>Your play</b>Touch your phone to snap the ball</div><div><b>Aim</b>Drag to move the target on the TV. Throw ahead of your receiver, then let go</div><div><b>Score</b>A catch scores the yards gained. A touchdown is 50</div></div>
       <p class="qbset-go">${nm(S0, p.P[0])} starts the game on their phone · ${p.n} throws each</p></div>`;
   }
   function frame(el, S0) {
@@ -512,7 +512,7 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) return paint(el, `<div class="qbwait"><b>Watch the TV</b><span>QB Toss is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0]) return paint(el, `<div class="qbwait">${L.fig(me, 'happy')}<b>QB Toss</b><span>${nm(S, p.P[0])} starts the game. On your turn: touch to hike, drag to aim, let go to throw.</span></div>`);
-        return paint(el, `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Hike, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">THROWS EACH</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 13 / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`);
+        return paint(el, `<h1 class="h">QB Toss</h1><p class="hs">Take turns at quarterback on the TV. Tap to start, aim ahead of a receiver, let go to throw.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">THROWS EACH</div><div class="qbn">${p.throws.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="qb-n" data-v="${n}">${n} throws</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 13 / 60))} minutes.</p><button class="btn pink" data-a="qb-go" style="margin-top:12px">Start</button>`);
       }
       const mine = p.kicker === me, round = p.sd ? 'Sudden death' : `Throw ${p.round} of ${p.n}`;
       if (mine && (p.phase === 'aim' || p.phase === 'play')) {
@@ -520,7 +520,7 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
         const head = `<div class="qbt">Your throw! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'Touch the field to hike' : PH.thrown === p.kid ? 'Watch the TV!' : 'Throw ahead of a receiver'}</div>`;
         if (el.querySelector('.qbpad') && el.__kid === p.kid) { paint(el.querySelector('.qbhd2'), head); return }
         el.__kid = p.kid;
-        paint(el, `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to hike'}</div><div class="dot"></div></div></div>`); el.querySelector('.qbhd2').__hk = head;
+        paint(el, `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to start'}</div><div class="dot"></div></div></div>`); el.querySelector('.qbhd2').__hk = head;
         wirePad(el.querySelector('.qbpad')); return;
       }
       el.__kid = null;
