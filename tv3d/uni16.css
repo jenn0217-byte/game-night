@@ -470,3 +470,8 @@ html.tv:root body .lcpl .sc{color:#C2337A!important}
 @media (max-width:1450px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.72}}
 @media (max-width:1300px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.667}}
 /* ===== /uni16-p13 ===== */
+/* ===== uni16-p14 (countdown number centred in its ring, readable Mancala names) ===== */
+html.tv:root:root body .ring>b.timer{position:absolute!important;inset:0!important;margin:auto!important;width:80%!important;height:80%!important;min-width:0!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;font-size:2.7rem!important;line-height:1!important}
+html.ph:root body .mcb .st small{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.ph:root body .toast{background:#2A2D3A!important}
+/* ===== /uni16-p14 ===== */
