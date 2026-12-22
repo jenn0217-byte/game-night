@@ -8,7 +8,7 @@
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const sxUp = a => 0; /* sxup-p1 words read straight across on the TV */
   const HOME = 105, SPL = 15, NEUTRAL = ['#F2B705', '#4CAF50', '#0FA3A3', '#7B3FE4', '#FF7A00'];
-  const CARD = { 1: ['1', 'Move 1 or start a pawn', '#E91E63'], 2: ['2', 'Move 2 or start a pawn. Draw again!', '#FF7A00'], 3: ['3', 'Move 3 or start a pawn', '#F2B600'], 4: ['4', 'Move 4 backward', '#2EAF4A'], 5: ['5', 'Move 5', '#00A8C8'],
+  const CARD = { 1: ['1', 'Move 1 or start a pawn', '#E91E63'], 2: ['2', 'Move 2 or start a pawn. Draw again!', '#FF7A00'], 3: ['3', 'Move 3 or start a pawn', '#B5179E'], 4: ['4', 'Move 4 backward', '#2EAF4A'], 5: ['5', 'Move 5', '#00A8C8'],
     7: ['7', 'Move 7 or split it between two pawns', '#1E88E5'], 8: ['8', 'Move 8', '#3F51B5'], 10: ['10', 'Move 10 or back 1', '#8E3FD0'], 11: ['11', 'Move 11 or swap places', '#E91E63'], 12: ['12', 'Move 12', '#FF5722'], S: ['Sorry!', 'From Start, take a pawn’s place and send it home', '#111114'] };
   /* ---------- board geometry: K sides of 16 units; side s owns its corner cell (j=0) and 14 edge cells; 15 squares a side ---------- */
   const G = {};
@@ -31,10 +31,11 @@
   }
   function inter(p, d, q, e) { const den = d[0] * e[1] - d[1] * e[0]; if (Math.abs(den) < 1e-9) return p; const t = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / den; return [p[0] + d[0] * t, p[1] + d[1] * t] }
   // where a pawn sits. v: -1 start, 0..N-1 track, 100..104 safety, 105 home. i: pawn index (start/home spread)
+  const SPR = 1.62; /* bc16: room between parked pawns */
   function xy(p, s, v, i) {
     const g = geo(p.K), sd = p.side[s], w = g.w, sp = (p.np === 3 ? [[-.48, -.2], [.48, -.2], [0, .52]] : [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]])[i % (p.np === 3 ? 3 : 4)];
-    if (v === -1) { const c = g.at(sd, 4.5, 2.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
-    if (v === HOME) { const c = g.at(sd, 2.5, 7.75); return [c[0] + sp[0] * w * 1.05, c[1] + sp[1] * w * 1.05] }
+    if (v === -1) { const c = g.at(sd, 4.5, 2.75); return [c[0] + sp[0] * w * SPR, c[1] + sp[1] * w * SPR] }
+    if (v === HOME) { const c = g.at(sd, 2.5, 7.75); return [c[0] + sp[0] * w * SPR, c[1] + sp[1] * w * SPR] }
     if (v >= 100) return g.at(sd, 2.5, 1.5 + (v - 100));
     return g.cen[v];
   }
@@ -60,9 +61,9 @@
       const col = sideCol(S, p, sd);
       // safety zone + home + start
       for (let k = 0; k < 5; k++) { const c = g.at(sd, 2.5, 1.5 + k); h += `<rect x="${(c[0] - w * .46).toFixed(1)}" y="${(c[1] - w * .46).toFixed(1)}" width="${(w * .92).toFixed(1)}" height="${(w * .92).toFixed(1)}" rx="${w * .12}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5" transform="rotate(${ang(g, sd)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})"/>` }
-      const hm = g.at(sd, 2.5, 7.75), stt = g.at(sd, 4.5, 2.75); const up9 = -g.S[sd].u[1] > .5, hy = hm[1] + w * (up9 ? -1.4 : 1.7), sy = stt[1] + w * (up9 ? -1.35 : 1.62); /* rv10-slab */
-      h += `<circle cx="${hm[0].toFixed(1)}" cy="${hm[1].toFixed(1)}" r="${w * 1.25}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="4"/><text x="${hm[0].toFixed(1)}" y="${hy.toFixed(1)}" class="sxlab" style="font-size:${w * .42}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${hm[0].toFixed(1)} ${hy.toFixed(1)})">HOME</text>`;
-      h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.2}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${stt[0].toFixed(1)}" y="${sy.toFixed(1)}" class="sxlab" style="font-size:${w * .42}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${stt[0].toFixed(1)} ${sy.toFixed(1)})">START</text>`;
+      const hm = g.at(sd, 2.5, 7.75), stt = g.at(sd, 4.5, 2.75); const up9 = -g.S[sd].u[1] > .5, lb = 1.45 + .36 + Math.abs(g.S[sd].n[0]) * .72, hy = hm[1] + w * .16, sx9 = stt[0] + g.S[sd].n[0] * w * lb, sy = stt[1] + g.S[sd].n[1] * w * lb + w * .14; /* rv10-slab */
+      h += `<circle cx="${hm[0].toFixed(1)}" cy="${hm[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="4"/><text x="${hm[0].toFixed(1)}" y="${hy.toFixed(1)}" class="sxlab" style="font-size:${w * .56}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${hm[0].toFixed(1)} ${hy.toFixed(1)})">HOME</text>`;
+      h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${sx9.toFixed(1)}" y="${sy.toFixed(1)}" class="sxlab" style="font-size:${w * .5}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${sx9.toFixed(1)} ${sy.toFixed(1)})">START</text>`;
       // slides: s*15+1 -> +4 and +9 -> +13
       for (const [a, b] of [[1, 4], [9, 13]]) { const A = g.at(sd, a + .5, .5), B = g.at(sd, b + .5, .5);
         h += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col}" stroke-width="${w * .32}" stroke-linecap="round"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="${w * .3}" fill="${col}"/>`;
@@ -221,7 +222,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     { const o = new T.Mesh(new T.BoxGeometry(20.8, .5, 20.8), INK); o.scale.set(1.006, 1.08, 1.006); slab.add(o) }
     boardCanvas(S, c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; top.map = t; top.needsUpdate = true; G.ready = true });
     // a card pile on the board's centre
-    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(p.K === 4 ? 2.75 : 1.75, 0, p.K === 4 ? 500 * U - 10 + 2.85 : 452 * U - 10 + 1.95); pile.rotation.y = -.3; scene.add(pile);
+    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(p.K === 4 ? 2.75 : 2.0, 0, p.K === 4 ? 500 * U - 10 + 2.35 : 452 * U - 10 + 2.3); pile.rotation.y = -.3; scene.add(pile);
     // pawns: classic Sorry! shape (lathe), toon + outline + gloss, a number on top
     const prof = [[0, 0], [.46, 0], [.5, .06], [.46, .16], [.3, .24], [.22, .5], [.17, .74], [.27, .8], [.27, .86], [.15, .9], [.0, .9]].map(([x, y]) => new T.Vector2(x, y));
     const pawnG = new T.LatheGeometry(prof, 28), headG = new T.SphereGeometry(.27, 24, 16), ringG = new T.RingGeometry(.55, .72, 36);
@@ -279,7 +280,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     if (G) {
       p.P.forEach(s => p.pawns[s].forEach((v, i) => { const g = G.pw[s + i]; if (!g) return; const ov = over[s + i]; let x, y, lift = 0; if (ov) { x = ov.x; y = ov.y; lift = ov.lift } else[x, y] = xy(p, s, v, i);
         const [X, Z] = P3(x, y), hl = !!(o && (o.swap ? o.swap[0] === i : (o.moves || []).some(m => m[0] === i)) && s === p.turn);
-        g.position.set(X, lift * U + (hl ? .25 + Math.sin(now * 5) * .2 : 0), Z); g.rotation.set(0, ov && ov.spin ? ov.spin : 0, ov && ov.spin ? Math.sin(ov.spin) * .5 : 0); g.userData.ring.visible = hl; g.scale.setScalar(v === HOME && !ov ? .85 : 1); if (ov) { if (ov.tilt) { g.rotation.x += ov.dy * ov.tilt; g.rotation.z -= ov.dx * ov.tilt } const q = ov.sq || 1; if (q !== 1) g.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)) } if (g.userData.bl) { g.userData.bl.position.y = .025 - g.position.y / g.scale.y; g.userData.bl.scale.setScalar(1 + g.position.y * .12) } }));
+        g.position.set(X, lift * U + (hl ? .25 + Math.sin(now * 5) * .2 : 0), Z); g.rotation.set(0, ov && ov.spin ? ov.spin : 0, ov && ov.spin ? Math.sin(ov.spin) * .5 : 0); g.userData.ring.visible = hl; { const tg = !ov && (v === HOME || v === -1) ? (p.K === 4 ? .86 : .66) : p.K === 4 ? 1 : .86, ps = g.userData.ps == null ? tg : g.userData.ps + (tg - g.userData.ps) * .16; g.userData.ps = Math.abs(tg - ps) < .004 ? tg : ps; g.scale.setScalar(g.userData.ps) } if (ov) { if (ov.tilt) { g.rotation.x += ov.dy * ov.tilt; g.rotation.z -= ov.dx * ov.tilt } const q = ov.sq || 1; if (q !== 1) { const z = g.userData.ps; g.scale.set(z / Math.sqrt(q), z * q, z / Math.sqrt(q)) } } if (g.userData.bl) { g.userData.bl.position.y = .025 - g.position.y / g.scale.y; g.userData.bl.scale.setScalar(1 + g.position.y * .12) } }));
       G.ghosts.forEach((g, k) => { const a = ghostAt[k]; g.visible = !!a; if (a) { const [X, Z] = P3(a[0], a[1]); g.position.set(X, 0, Z); g.children.forEach(m => { if (m.material && m.material.color && m !== g.userData.ring) m.material.color.set(colOf(S, p.turn)) }); g.userData.ring.material.color.set(colOf(S, p.turn)); g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * .12) } });
       G.R.render(G.scene, G.cam);
     }
