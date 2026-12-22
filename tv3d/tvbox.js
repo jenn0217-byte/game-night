@@ -243,7 +243,7 @@
         return paint(el, `<h1 class="h">Boxing</h1><p class="hs">${p.mode === 'fight' ? 'One fight. How many rounds?' : `A knockout bracket for ${p.P.length}. Round length:`}</p>
           ${p.mode === 'fight' ? `<div class="bxopt">${[1, 2, 3].map(v => `<button data-a="bx-r" data-v="${v}" class="${p.nRounds === v ? 'on' : ''}">${v} round${v > 1 ? 's' : ''}</button>`).join('')}</div>` : ''}
           <div class="bxopt">${[['short', 'Short'], ['normal', 'Normal']].map(([v, t]) => `<button data-a="bx-len" data-v="${v}" class="${p.len === v ? 'on' : ''}">${t}</button>`).join('')}</div>
-          <p class="hs">Tap the left or right glove to jab. Swipe up for an uppercut, sideways for a hook. Hold both to guard. Tilt your phone hard or tap the arrows to dodge, then punch straight away for a counter.</p>${K.motionRow('punch', 'Tap the glove pads to punch.')}<button class="btn pink" data-a="bx-go" style="margin-top:auto">Start</button>`);
+          <p class="hs">Tap the left or right glove to jab. Swipe up for an uppercut, sideways for a hook. Hold both to guard. Tap the arrows to dodge, then punch straight away for a counter.</p>${K.motionRow('punch', 'Tap the glove pads to punch.')}<button class="btn pink" data-a="bx-go" style="margin-top:auto">Start</button>`);
       }
       if (f && (f.a === me || f.b === me) && ['intro', 'bell', 'fight', 'down'].includes(p.phase)) return gloves(el, S);
       el.dataset.bx = '';
@@ -263,7 +263,7 @@
       el.dataset.bx = key; el.__hk = null;
       if (PW) { PW.stop(); PW = null } if (LW) { LW.stop(); LW = null }
       if (down) {
-        el.innerHTML = `<div class="bxc"><div class="bxhd"><b>You're down!</b></div><div class="bxmash">MASH!</div><div class="bxinfo">Tap as fast as you can (or shake your phone) to get up before 10</div></div>`;
+        el.innerHTML = `<div class="bxc"><div class="bxhd"><b>You're down!</b></div><div class="bxmash">MASH!</div><div class="bxinfo">Tap as fast as you can to get up before 10</div></div>`;
         const m = el.querySelector('.bxmash'); m.addEventListener('pointerdown', e => { e.preventDefault(); m.classList.add('dn'); L.g('mash'); L.buzz && L.buzz(12) }); m.addEventListener('pointerup', () => m.classList.remove('dn'));
         PW = TM.punchWatch({ can: () => true, thr: 11, onPunch: () => L.g('mash') });
       } else {

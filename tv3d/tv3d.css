@@ -632,3 +632,4 @@ html:root:not(.land) body #tvstage .chtally .sd{min-width:120px}html:root:not(.l
 @media (max-aspect-ratio:1/1){html:root body .bxtv .bxcard:has(.bxvs)>h1{color:#E22D79!important;-webkit-text-stroke:0!important;text-shadow:none!important}html:root body .bxtv .bxcard:has(.bxvs)>p{color:#2A2D3A!important;text-shadow:none!important}}
 /* rv10-p34: Archery, Derby on one phone: while the computer plays, the scores stand in the picture already; the list below pushed the words out and was cut off */
 .waitbox :is(.arlist,.hdlist,.sblist,.dtlist){display:none!important}
+html.t3duel .bxopt,html.t3duel .hs:has(+.bxopt){display:none!important}/* wk-p92 */
