@@ -73,7 +73,7 @@
     const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#10231b'); scene.fog = new T.Fog('#10231b', 7, 16);
     const cam = new T.PerspectiveCamera(38, 16 / 9, .02, 40);
     scene.add(new T.HemisphereLight('#fff1dc', '#3a2a1a', 1.3));
-    const spot = new T.SpotLight('#fff3dc', 24, 6, .55, .45, 1.2); spot.position.set(0, 2.9, 1.1); spot.target.position.set(0, BY, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); scene.add(spot, spot.target);
+    const spot = new T.SpotLight('#fff3dc', 24, 6, .55, .45, 1.2); spot.position.set(0, 2.9, 1.1); spot.target.position.set(0, BY, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); scene.add(spot, spot.target); scene.userData.spot = spot; /* sp42-lt */
     const C = K.canvasTex;
     const wall = new T.Mesh(new T.PlaneGeometry(9, 4.2), new T.MeshStandardMaterial({ map: C(T, 256, 256, (x, w, h) => { // darts-p3 green damask
       x.fillStyle = '#1f5a40'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.10)'; for (let i = 0; i < w; i += 64) x.fillRect(i + 60, 0, 4, h);
@@ -171,7 +171,7 @@
   const bx = mm => mm * MM; // board mm -> world x/y offset
   function loop(now) {
     if (!W) return; W.raf = requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now; const T = W.T;
+    const dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now; const T = W.T; { const sp = W.scene.userData.spot; if (sp) { if (W.spI == null) W.spI = sp.intensity; const g = W.spDim ? W.spI * .22 : W.spI; sp.intensity += (g - sp.intensity) * Math.min(1, dt * 6) } }
     const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) { W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
     // reticle eases to the aim, with a small hand wobble like the Wii pointer
     W.aimV.x += (W.aim.x - W.aimV.x) * Math.min(1, dt * 12); W.aimV.y += (W.aim.y - W.aimV.y) * Math.min(1, dt * 12);
@@ -214,6 +214,7 @@
     else if (ph === 'fly') camTo(.04, BY + .02, .92, 0, BY, 0);
     else camTo(AIMC[0], AIMC[1], AIMC[2], 0, BY - .02, 0);
     W.F.hideAll();
+    W.spDim = !!(window.GN3DG && GN3DG.ready && ph === 'tally' && cur);
     if (window.GN3DG && GN3DG.ready && ph === 'tally' && cur) { const tt = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0), g = GN3DG.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: .58, yaw: -.25 }); if (g) { const D = window.__dtTal || [.53, .12, 1.25]; g.position.set(D[0], D[2], D[1]) } }
     if (window.GN3DG && ph === 'setup' && cur) { const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 }); if (g) { const D = window.__dtSet || [-1.6, .3]; g.position.set(D[0], 0, D[1]) } } // gn3dg-p1 dtset16-p1
     if ((window.GN3DG && GN3DG.ready) && cur && ph === 'aim' && p.darts.length === 0) { const bk = p.round + ':' + p.cur, now = performance.now(); if (W.g3beat !== bk) { W.g3beat = bk; W.g3T = now }

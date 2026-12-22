@@ -396,7 +396,7 @@
   function loop(now) {
     if (!W) return; if (!W.el.isConnected) { dispose(); return }
     const dt = clamp((now - W.last) / 1000, 0, .1); W.last = now;
-    const r = W.cv.getBoundingClientRect(); if (r.width && (W.w !== r.width || W.h !== r.height)) { W.w = r.width; W.h = r.height; W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
+    const r = W.cv.getBoundingClientRect(); if (r.width && (!(Math.abs(W.w - r.width) < .6) || !(Math.abs(W.h - r.height) < .6))) { W.w = r.width; W.h = r.height; W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
     if (W.sweepT) { // the sweep bar comes down, pushes the fallen pins into the pit, the standing ones get set again
       const s = W.sweepT, k = (now - s.t0) / 1100; W.sweep.visible = k < 1;
       W.sweep.position.set(0, k < .3 ? .9 - k / .3 * .8 : .1, k < .3 ? -17.75 : -17.75 - (k - .3) / .7 * 1.5);

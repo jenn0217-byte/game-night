@@ -2797,7 +2797,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (dl > .02) f.hd = Math.atan2(dx, dy); const hd = f.hd != null ? f.hd : f.sh.dir;
       if (!f.sh.sunk || k < P.length - 1) { const back = 1.25, cpos = wpos(T, h, bp[0] - Math.sin(hd) * back, bp[1] - Math.cos(hd) * back, .75); W.camT = [cpos, wpos(T, h, bp[0] + Math.sin(hd) * 1.2, bp[1] + Math.cos(hd) * 1.2, 0)] }
       else W.camT = [wpos(T, h, h.cup[0] + .35, h.cup[1] - .55, .45), wpos(T, h, h.cup[0], h.cup[1], 0)];
-      if (now - f.t0 > (P.length / 30 + 3) * 1000) W.roll = null;
+      if (f.pop && !f.popT) f.popT = now; if (now - f.t0 > (P.length / 30 + 3) * 1000 || W.mode === 'aim' && (f.stop || f.splash || f.pop && now - f.popT > 2300)) { W.roll = null; const q = L.state; if (q && q.pub && q.pub.ball && q.pub.phase === 'aim') { W.ballXY = q.pub.ball; try { ballLook(q, q.pub.P[q.pub.cur]) } catch (_) { } } } /* sp43-next: the ball stays where it stopped */
     }
     if (bp) {
       const bw = wpos(T, h, bp[0], bp[1], BR); if (sunkNow) bw.y -= sunkNow * BR * 3; if (f && f.splash) { W.ball.visible = false } else W.ball.visible = !!bp && !(f && f.jump);
