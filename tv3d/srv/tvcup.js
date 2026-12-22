@@ -84,7 +84,9 @@ const HITS = new Map();
 function find(cups) { const key = cups.join(''); if (HITS.has(key)) return HITS.get(key); const hits = []; if (HITS.size > 200) HITS.clear(); HITS.set(key, hits); for (let X = -44; X <= 44; X += 2) for (let d = M.CP.Z0 + 12; d <= M.CP.TL + 16; d += 1.5) { if (fly(cups, X, d).made >= 0) hits.push({ X, d }) } return hits }
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) };
 function plan(cups, wob) {
-  const H = find(cups), t = H.length ? H[Math.floor(Math.random() * H.length)] : { X: gauss() * 15, d: M.CP.Z0 + 40 };
+  let t = null; /* cupq-p1 */ const NX = 45, ND = Math.floor((M.CP.TL + 16 - M.CP.Z0 - 12) / 1.5) + 1;
+  if (!HITS.has(cups.join(''))) for (let i = 0; i < 900 && !t; i++) { const X = -44 + 2 * Math.floor(Math.random() * NX), d = M.CP.Z0 + 12 + 1.5 * Math.floor(Math.random() * ND); if (fly(cups, X, d).made >= 0) t = { X, d } }
+  if (!t) { const H = find(cups); t = H.length ? H[Math.floor(Math.random() * H.length)] : { X: gauss() * 15, d: M.CP.Z0 + 40 } }
   return { X: +Math.max(-60, Math.min(60, t.X + gauss() * wob[0])).toFixed(2), d: +Math.max(M.CP.Z0 + 12, Math.min(M.CP.TL + 16, t.d + gauss() * wob[1])).toFixed(1) };
 }
 function fly(cups, X, d) { const s = M.cpSim(cups, X, d, 9); let n = 0; while (!s.done && n++ < 4000) s.sub(1 / 240); return s }
