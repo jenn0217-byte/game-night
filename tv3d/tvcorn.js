@@ -51,7 +51,7 @@
 .chprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1c2540;font-size:34px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.3);white-space:nowrap;animation:chup .4s both}
 .chprompt .ph{width:56px;height:84px;border-radius:12px;background:#1c2540;position:relative;flex:none}.chprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:var(--acc,#ff9f1c)}
 .chprompt.go{background:#FFC1DA}.chprompt.go .ph{animation:chswing .8s ease-in-out infinite;transform-origin:50% 0}
-.chmark{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;letter-spacing:2px;color:#ff9f1c;-webkit-text-stroke:10px #fff;paint-order:stroke fill;text-shadow:0 12px 0 rgba(10,30,80,.3);white-space:nowrap;animation:chmark .7s cubic-bezier(.3,1.7,.5,1) both}
+.chmark{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;letter-spacing:2px;color:#ff9f1c;-webkit-text-stroke:10px #fff;paint-order:stroke fill;text-shadow:0 12px 0 rgba(10,30,80,.3);white-space:nowrap;animation:chmark .7s cubic-bezier(.3,1.7,.5,1) both}
 .chmark.airmail{color:#2f7df6}.chmark.on{color:#2bb673;font-size:120px}.chmark.off,.chmark.foul{color:#6b778f;font-size:110px}
 .chextra{position:absolute;left:50%;top:calc(30% + 120px);transform:translateX(-50%);padding:10px 30px;border-radius:999px;background:#1c2540;color:#FFC1DA;font-size:40px;font-weight:900;white-space:nowrap;animation:chup .5s .2s both}
 .chreact{position:absolute;left:30px;bottom:0;width:230px;height:320px;animation:chpop .5s both}.chreact .fig{width:100%;height:100%}
@@ -374,14 +374,15 @@
     const f = W.fly, now = performance.now(), bx = BOXX[W.aim.box || 0] + W.aim.x * .4;
     if (W.mode === 'setup' || W.mode === 'end') { const t = now / 9000; camTo(Math.sin(t) * 3.2, 2.2, 3.6 + Math.cos(t), 0, .3, -6) }
     else if (W.mode === 'intro') camTo(bx * .6, 1.05, -1.9, bx, .75, .5);
-    else if (W.mode === 'aim') { const Lc = launch(Object.assign({ power: .5 }, W.aim)); if ((window.GN3DG && GN3DG.ready) && W.spr[W.curS] && W.spr[W.curS].visible) { const fx = W.spr[W.curS].position.x, fz = W.spr[W.curS].position.z; for (const k in (W.__g3 || {})) if (k !== W.curS) W.__g3[k].wrap.visible = false; { const C = window.__chC || (W.cam.aspect < 1.1 ? [.72, 2.42, 4.2] /* spx-p33 upright phone */ : [1.55, 2.3, 3.5]); /* chcam16-p1 */ /* ch14-p1 */ camTo(fx + C[0], C[1], fz + C[2], /* fix9-ch solid-p1b closer: you are the thrower */ fx + C[0] * .6, -1.6, fz - 10) } /* fix6-ch */ } else camTo(bx * .75 + (W.aim.box ? .3 : -.3), 1.6, 2.9, Lc.lx * .5, .35, HZ + .6) } /* gn3dg-p2 over the right shoulder */ // corn-p4
+    else if (W.mode === 'aim') { const Lc = launch(Object.assign({ power: .5 }, W.aim)); if ((window.GN3DG && GN3DG.ready) && W.spr[W.curS] && W.spr[W.curS].visible) { const fx = W.spr[W.curS].position.x, fz = W.spr[W.curS].position.z; for (const k in (W.__g3 || {})) if (k !== W.curS) W.__g3[k].wrap.visible = false; { const C = window.__chC || (W.cam.aspect < 1.1 ? [.78 * clamp(W.cam.aspect, .5, 1), 3.0, 8] /* sp36: same longer lens as the TV, the far board 1.5x bigger; spx-p33 upright phone */ : [1.45, 2.95, 7.2]); /* sp34-corn: further back with a longer lens, the far board shows 1.6x bigger; was [1.55, 2.3, 3.5] */ /* chcam16-p1 */ /* ch14-p1 */ camTo(fx + C[0], C[1], fz + C[2], /* fix9-ch solid-p1b closer: you are the thrower */ fx + C[0] * (W.cam.aspect < 1.1 ? 1 : .6) - (W.cam.aspect < 1.1 && fx > 0 ? .55 : 0), window.__chC ? -1.6 : -1.05, fz - 10) } /* fix6-ch */ } else camTo(bx * .75 + (W.aim.box ? .3 : -.3), 1.6, 2.9, Lc.lx * .5, .35, HZ + .6) } /* gn3dg-p2 over the right shoulder */ // corn-p4
     else if (W.mode === 'fly' && f && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, f.seat) && (!f.rel || now - f.relT < 600)) { for (const k in (W.__g3 || {})) if (k !== f.seat) W.__g3[k].wrap.visible = false } /* gn3dg-p2 hold the over-shoulder camera through the toss, then follow the bag */
     else if (W.mode === 'fly' && f) { const p = f.B.b.position; if (!f.rel || (p.z > -5.2 && !f.cut)) camTo(p.x * .5 + bx * .3, Math.max(1.2, p.y + .5), Math.min(2.3, p.z + 3.0), p.x * .6, Math.max(.2, p.y * .6), p.z - 5); else { f.cut = f.cut || (W.cutNow = true); camTo(1.0, 1.05, FZ + 1.6, 0, .18, HZ + .35) } }
     else if (W.mode === 'show') camTo(1.0, 1.05, FZ + 1.6, 0, .18, HZ + .35);
     else if (W.mode === 'tally') camTo(0, 2.0, FZ + 1.25, 0, .02, FZ + .15); // the board sits above the tally card
     const T = W.camT; if (!T) return; const k = 1 - Math.pow(.002, dt);
-    if (W.cutNow || W.cut) { W.camP.set(T[0], T[1], T[2]); W.camL.set(T[3], T[4], T[5]); W.cutNow = false; W.cut = false }
+    const snap34 = W.cutNow || W.cut; if (snap34) { W.camP.set(T[0], T[1], T[2]); W.camL.set(T[3], T[4], T[5]); W.cutNow = false; W.cut = false }
     else { W.camP.lerp(new W.T.Vector3(T[0], T[1], T[2]), k); W.camL.lerp(new W.T.Vector3(T[3], T[4], T[5]), k) }
+    { const far = !window.__chC && window.GN3DG && GN3DG.ready && (W.mode === 'aim' || W.mode === 'fly' && f && (!f.rel || now - f.relT < 600)), ft = far ? (W.cam.aspect < 1.1 ? 20.5 : 18.6) : 36, df = ft - W.cam.fov; if (Math.abs(df) > .02) { W.cam.fov = snap34 || Math.abs(df) < .1 ? ft : W.cam.fov + df * k; W.cam.updateProjectionMatrix() } }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     W.pip.position.set(0, 2.15, FZ + .2); W.pip.lookAt(0, .16, FZ - .62); // the board from above, bottom right, like a Wii picture-in-picture
   }
@@ -466,7 +467,7 @@
     if (p.phase === 'fly') return ban(true) + board(S);
     if (p.phase === 'show' && p.res) {
       const r = p.res, mood = r.mark === 'cornhole' || r.mark === 'airmail' || r.extra === 'knock' ? 'cheer' : r.mark === 'on' ? 'happy' : r.extra === 'oops' ? 'shocked' : 'pout';
-      return ban(true) + board(S) + `<div class="chmark ${r.mark}">${MARK[r.mark]}</div>` + (r.extra ? `<div class="chextra">${EXTRA[r.extra]}</div>` : '') + `<div class="chreact">${L.fig(r.seat, mood)}</div>`;
+      return ban(true) + board(S) + `<div class="chmark ${r.mark}${/corn|air/.test(r.mark) ? ' u8pop' : ''}">${MARK[r.mark]}</div>` + (r.extra ? `<div class="chextra">${EXTRA[r.extra]}</div>` : '') + `<div class="chreact">${L.fig(r.seat, mood)}</div>`;
     }
     if (p.phase === 'tally' && p.tally) {
       const t = p.tally, two = p.mode === 'duel' || p.mode === 'teams', ids = two ? p.sides.map(x => x.id) : [t.got.side];

@@ -42,12 +42,12 @@
 .tnpill{position:absolute;left:40px;bottom:40px;display:flex;align-items:center;gap:14px;padding:10px 30px 10px 12px;border-radius:999px;background:#fff;color:#2a2040;border:4px solid #F2559A;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(0,0,0,.35);font-size:32px;font-weight:700;white-space:nowrap}
 .tnsplit~.tnpill{left:50%;transform:translateX(-50%)}.tnpill .av{width:56px;height:56px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--pc,#fff)}.tnpill .av>*{width:100%!important;height:100%!important}.tnpill.go{background:#FFC1DA;border-color:#fff}
 .tnpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:tnpop .5s cubic-bezier(.2,1.6,.4,1) both}
-.tnpop b{display:block;font:400 130px "SW Display",ui-rounded,sans-serif;color:#dcf542;-webkit-text-stroke:9px #1f1b33;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);line-height:1}
+.tnpop b{display:block;font:400 130px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:9px #1f1b33;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);line-height:1}
 .tnpop span{display:inline-block;margin-top:10px;font:400 50px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:6px #1f1b33;paint-order:stroke fill}
 .tnpop.big b{color:#FFC1DA;font-size:160px}
 .tntag{position:absolute;left:0;bottom:60px;background:linear-gradient(90deg,#1f1b33,rgba(31,27,51,.93) 80%,transparent);color:#fff;font:400 40px "SW Display",ui-rounded,sans-serif;padding:10px 120px 10px 40px;letter-spacing:.06em}.tntag b{color:#FFC1DA;font-weight:400}
 .tnwin{position:absolute;left:0;right:0;top:330px;height:230px;background:linear-gradient(transparent,rgba(255,255,255,.6) 30%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.6) 70%,transparent);display:grid;place-items:center;animation:tnpop .6s both}
-.tnwin b{font:400 200px "SW Display",ui-rounded,sans-serif;background:linear-gradient(#fff6c8,#FFD447 45%,#c88a00 55%,#ffe27a);-webkit-background-clip:background-clip;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:6px #7a4b00;filter:drop-shadow(0 10px 0 rgba(0,0,0,.25));letter-spacing:.04em}
+.tnwin b{font:400 200px "SW Display",ui-rounded,sans-serif;background:linear-gradient(#fff,#FFC1DA 45%,#F2559A 55%,#FFC1DA);-webkit-background-clip:background-clip;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:6px #7a1848;filter:drop-shadow(0 10px 0 rgba(0,0,0,.25));letter-spacing:.04em}
 .tnsplit{position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#1f1b33}
 .tnwho{position:absolute;bottom:34px;display:flex;align-items:center;gap:12px;background:rgba(31,27,51,.87);border:4px solid var(--pc);border-radius:999px;padding:6px 22px 6px 6px;font:400 34px "SW Display",ui-rounded,sans-serif;color:#fff}
 .tnwho .av{width:56px;height:56px;overflow:hidden;display:grid;border-radius:50%;background:#fff}.tnwho .av>*{width:100%!important;height:100%!important}
@@ -447,12 +447,12 @@
     const split = live && p.split && !W.replay, vw = W.cv.width, vh = W.cv.height;
     if (W.replay) { const h = W.replay.hp; W.cam.position.lerp(new W.T.Vector3(h[0] - 2.2 * sgn(W.replay.ht), 1.5, h[1] - 3.6 * sgn(W.replay.ht)), Math.min(1, dt * 3)); W.cam.fov = 38; W.cam.lookAt(h[0], 1.05, h[1]) }
     else {
-      W.cam.position.lerp(W.camP, Math.min(1, dt * 2)); W.cam.fov = split ? 52 : 44; const look = W.camL.clone(); if (W.ball.visible && live) look.x += W.ball.position.x * .22; W.cam.lookAt(look); if (window.TN3D_CAM) TN3D_CAM(W, look);
+      W.cam.position.lerp(W.camP, Math.min(1, dt * 2)); W.cam.fov = split ? 46 : 44; const look = W.camL.clone(); if (W.ball.visible && live) look.x += W.ball.position.x * .22; W.cam.lookAt(look); if (window.TN3D_CAM) TN3D_CAM(W, look);
     }
     W.R.setScissorTest(!!split);
     if (split) {
       const hw = Math.floor(vw / 2) - 2; W.cam.aspect = hw / vh; W.cam.updateProjectionMatrix();
-      W.cam2.position.set(-W.cam.position.x, W.cam.position.y, -W.cam.position.z); W.cam2.fov = 50; W.cam2.aspect = hw / vh; W.cam2.lookAt(-W.camL.x - (W.ball.visible ? W.ball.position.x * .22 : 0), 0, 0); W.cam2.updateProjectionMatrix();
+      W.cam2.position.set(W.fx.B * .7, W.cam.position.y, -W.cam.position.z); W.cam2.fov = 45; W.cam2.aspect = hw / vh; W.cam2.lookAt(W.fx.B * .62 + (W.ball.visible ? W.ball.position.x * .22 : 0), 0, 0); W.cam2.updateProjectionMatrix();
       laviFrame(W.cam); W.R.setViewport(0, 0, hw / pr, vh / pr); W.R.setScissor(0, 0, hw / pr, vh / pr); W.R.render(W.sc, W.cam);
       laviFrame(W.cam2); W.R.setViewport((vw - hw) / pr, 0, hw / pr, vh / pr); W.R.setScissor((vw - hw) / pr, 0, hw / pr, vh / pr); W.R.render(W.sc, W.cam2);
     } else { W.cam.aspect = vw / vh; W.cam.updateProjectionMatrix(); W.R.setViewport(0, 0, vw / pr, vh / pr); laviFrame(W.cam); W.R.render(W.sc, W.cam) }

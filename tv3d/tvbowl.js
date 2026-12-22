@@ -377,7 +377,8 @@
   function camUpdate(dt) {
     const S = L.state, b = W.ball.position, r = W.roll, now = performance.now();
     if (W.mode === 'setup') { const t = now / 9000; camTo(Math.sin(t) * 1.6, 1.7, 5.5, 0, .3, -18.4) }
-    else if (W.mode === 'intro' || W.mode === 'react') camTo(W.bx * .5, .95, W.bz - 2.9, W.bx, .25, W.bz + 1); // the bowler sits in the top half, the score sheet below
+    else if (W.mode === 'react' && W.cam.aspect >= 1) camTo(W.bx * .5, 1.12, W.bz - 3.55, W.bx, .5, W.bz + 1); // sp34-bowl: room above for the jump
+    else if (W.mode === 'intro' || W.mode === 'react') camTo(W.bx * .5, 1.3, W.bz - 2.6 / clamp(W.cam.aspect, .5, .8), W.bx, .62, W.bz + 1); /* sp36: further back upright, the word stands above the head */ // the bowler sits in the top half, the score sheet below
     else if (W.mode === 'aim' && (window.GN3DG && GN3DG.ready) && W.spr[W.curS] && !W.spr[W.curS].isSprite) { const up = W.cam.aspect < 1; /* spx-p17 upright phone: the whole bowler in the picture, not half */ const BC = window.__bwC || (up ? [2, 3.3, -3.6] : [1.72, 2.45, -3.4]); const BX = window.__bwX != null ? window.__bwX : up ? .6 : .8; camTo(W.bx * .5 + BX, BC[0], (W.bz || 1) + BC[1], W.bx * .5 + BX * .3 + Math.sin(yawOf(W.ang)) * 6, BC[2], -18) } /* bwside16-p1 */ /* nr6-bowlsolid */ /* fix6-bw */ /* gn3dg-p2c closer: your bowler fills more of the screen */
     else if (W.mode === 'aim') camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3); // the bowler and the arm sit in the lower middle, the pins near the top
     else if (W.mode === 'roll' && r) {
@@ -442,7 +443,7 @@
       if (p.aim && p.phase === 'aim' && !W.liveAim) { W.x = p.aim.x; W.ang = p.aim.ang }
       W.bx = xAt(W.x);
       if (p.phase === 'turn') { if (W.mode !== 'intro') { W.mode = 'intro'; W.cut = true } setFig(S, cur, (window.GN3DG && GN3DG.ready) ? 'hold' : 'happy', { h: 1.25 }).position.set(W.bx + .02, 0, W.bz); crowd(S, 'intro') }
-      else { if (W.mode !== 'aim') { W.mode = 'aim'; W.cut = W.cut || false } const sp = setFig(S, cur, 'happy', (window.GN3DG && GN3DG.ready) ? { h: 1.25, yaw: Math.PI, ghost: !!window.__bwGhost } : { ghost: true, h: 1.25 }); /* nr6-bowlsolid */ /* gn3dg-p2 solid bowler from behind */ if (!W.hold) sp.position.set(W.bx + .2, 0, W.bz); crowd(S, 'aim') }
+      else { if (W.mode !== 'aim') { W.mode = 'aim'; W.cut = true /* sp36: a cut, the camera used to fly through the bowler */ } const sp = setFig(S, cur, 'happy', (window.GN3DG && GN3DG.ready) ? { h: 1.25, yaw: Math.PI, ghost: !!window.__bwGhost } : { ghost: true, h: 1.25 }); /* nr6-bowlsolid */ /* gn3dg-p2 solid bowler from behind */ if (!W.hold) sp.position.set(W.bx + .2, 0, W.bz); crowd(S, 'aim') }
       return;
     }
     if (p.phase === 'roll' && p.throw) {

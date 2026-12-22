@@ -323,9 +323,10 @@
     const fl = W.flash; if (fl.userData.t0) { const k = (now - fl.userData.t0) / 1000; fl.material.opacity = Math.max(0, 1 - k / 1.4) * (.6 + .4 * Math.sin(k * 20)); if (k > 1.4) fl.userData.t0 = 0 }
     if (f && W.mode === 'roll' && W.ball.visible) { // skee-p3 ride behind the ball, then look at the target as it flies
       const b = W.ball.position, k = clamp((b.z - .3) / 1.2, 0, 1);
-      W.camT = [new T.Vector3(b.x * .6, 1.45 + (1 - k) * .3 + b.y * .2, Math.max(1.05, b.z + .95)), new T.Vector3(b.x * .4, b.y * k + 1.25 * (1 - k) + .13 /* spx-p8: the rings stay clear of the score row */, b.z - .6 - (1 - k) * .6)];
+      W.camT = [new T.Vector3(b.x * .6 * k, 1.45 + b.y * .2, b.z + .95).lerp(new T.Vector3(0, 1.8, .98), 1 - k), new T.Vector3(b.x * .4 * k, b.y + .13, b.z - .6).lerp(new T.Vector3(0, 1.4, -.45), 1 - k)]; /* sp34-skee: ends close on the rings, clear of the score row */
     }
     if (W.camT) { const sp = f && W.mode === 'roll' ? 5.5 : 2.6; W.camP.lerp(W.camT[0], Math.min(1, dt * sp)); W.camL.lerp(W.camT[1], Math.min(1, dt * sp)) }
+    { const ft = W.fovT || 55, df = ft - W.cam.fov; if (Math.abs(df) > .02) { W.cam.fov += df * Math.min(1, dt * 4); W.cam.updateProjectionMatrix() } }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     if (window.GNB) window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
   }
@@ -364,12 +365,12 @@
     if (ph === 'aim' && !W.roll) W.ball.material.color.set(colOf(S, cur));
     if (ph === 'turn' || ph === 'setup' || ph === 'end') { if (!W.roll) W.ball.visible = false }
     drawSB((p.scores[cur] || 0) - (GNWAIT() && p.last ? p.last.v : 0), Math.min(3, p.ball + 1), colOf(S, cur));
-    if (ph === 'setup') camTo([.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
+    W.fovT = 55; if (ph === 'setup') camTo([.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, .78], [0, 1.36, -.45]);
-    else if (ph === 'roll') camTo([0, 1.72, 1.65], [0, 1.4, -.45]);
-    else if ((window.GN3DG && GN3DG.ready)) camTo([-.05, 1.9, 5.0], [0, .8, -.3]); /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* gn3dg-p2 step back so you stand behind the ball, beside the lane */
+    else if (ph === 'roll') camTo([0, 1.8, .98], [0, 1.4, -.45]) /* sp34-skee close on the rings */;
+    else if ((window.GN3DG && GN3DG.ready)) { camTo([-.05, 1.9, 5.0], [0, .84, -.3]); W.fovT = ph === 'aim' ? 40 : 55 } /* sp34-skee */ /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* gn3dg-p2 step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
-    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* nrskee-p1 solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -.98, 0, 3.55) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
+    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* nrskee-p1 solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -1, 0, ph === 'turn' ? 3.1 : 3.3) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   function hud(S) {
@@ -385,7 +386,7 @@
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
     if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : 'Hold the big button and roll the ball' /* spx-p7 */}</div>`;
-    if (p.phase === 'roll' && last) return (SB || ban + board) + fig + (done ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
+    if (p.phase === 'roll' && last) return (SB || ban + board) + fig + (done && !(window.TB21 && last.v > 0 && last.v < 100 && !last.back && !last.net) ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
     if (p.phase === 'tally') { const tot = p.balls.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;
   }
