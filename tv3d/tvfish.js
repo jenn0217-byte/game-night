@@ -75,13 +75,30 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     const hint = p.phase !== 'play' ? 'All the books are made!' : p.busy ? `${nm(S, p.turn)} is asking...` /* bugs2-gf */ : isBot(S, p.turn) ? `${nm(S, p.turn)} is thinking...` : `${nm(S, p.turn)}, ask someone on your phone`;
     return `<div class="gqside"><div class="gqban"><b>Go Fish</b><span>${p.P.reduce((a, s) => a + p.books[s].length, 0)} of 13 books made</span></div>${rows}<div class="gqhint">${hint}</div></div>`;
   }
+  /* gncard-p1: cards travel. A layer inside the TV picture, so it scales with it; the next repaint clears it */
+  const CF = { still: () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (_) { return false } },
+    at(root, e, s, r) { const R = root.getBoundingClientRect(), k = (R.width / root.offsetWidth) || 1, b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - R.left) / k, y: (b.top + b.height / 2 - R.top) / k, s: s || 1, r: r || 0 } },
+    fly(root, html, cw, pts, o) { let l = root.querySelector('.gncf'); if (!l) { l = document.createElement('div'); l.className = 'gncf'; l.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden'; root.appendChild(l) }
+      const e = document.createElement('div'); e.style.cssText = `position:absolute;left:0;top:0;--cw:${cw}px;width:${cw}px;height:${cw * 1.4}px;margin:${-cw * .7}px 0 0 ${-cw / 2}px`; e.innerHTML = html; const c = e.firstElementChild; if (c) { c.style.position = 'absolute'; c.style.left = c.style.top = '0'; c.style.transform = 'none'; c.style.animation = 'none' } l.appendChild(e);
+      const T = (p, lift, r) => `translate(${p.x.toFixed(1)}px,${(p.y - (lift || 0)).toFixed(1)}px) rotate(${(r != null ? r : p.r)}deg) scale(${p.s})`, K = [];
+      pts.forEach((p, i) => { if (i) { const q = pts[i - 1], d = Math.hypot(p.x - q.x, p.y - q.y); if (d > 40) K.push({ offset: (p.t + q.t) / 2, transform: T({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, s: Math.max(p.s, q.s) * .98 }, Math.min(90, d * .12), (p.r + q.r) / 2 + (p.x > q.x ? 7 : -7)), easing: 'cubic-bezier(.3,.6,.35,1)' }) } K.push({ offset: p.t, transform: T(p), easing: i < pts.length - 1 ? 'cubic-bezier(.6,0,.75,.45)' : 'linear' }) });
+      const a = e.animate(K, { duration: o.dur, delay: o.delay || 0, fill: 'both' }); if (o.fade) e.animate([{ opacity: 1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: o.dur, delay: o.delay || 0, fill: 'both' });
+      if (o.hide) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: o.delay || 0, fill: 'both' }); a.onfinish = () => { e.remove() } } };
+  let cfK = null;
+  function cfFish(el, p) { const root = el.querySelector('.gqtv'), l = p.last, k = p.gid + ':' + (l ? l.k : 0); if (!root || !root.animate || k === cfK) return; const first = cfK === null || cfK.split(':')[0] !== String(p.gid); cfK = k; if (CF.still()) return;
+    const row = s => { const h = root.querySelectorAll('.ft21h .fan')[p.P.indexOf(s)]; if (h && h.offsetWidth) return h; const r = root.querySelectorAll('.gqrow')[p.P.indexOf(s)]; return r && (r.querySelector('.av,.cpu') || r) }, pond = root.querySelector('.gqpond'), back = '<span class="gqback"></span>'; if (!pond) return; const P0 = CF.at(root, pond);
+    if (!l) { if (first && p.phase === 'play') { const n = Math.min(7, 30 / p.P.length | 0); for (let i = 0; i < n * p.P.length; i++) { const r = row(p.P[i % p.P.length]); if (r) CF.fly(root, back, 80, [{ ...P0, t: 0 }, { ...CF.at(root, r, .45, 12), t: 1 }], { dur: 420, delay: 250 + i * 55, fade: 1, hide: 1 }) } } return }
+    if (first || !p.busy) return; const by = row(l.by), to = row(l.to), show = root.querySelector('.gqshow');
+    if (show && by && (l.got ? to : 1)) { show.style.animation = 'none'; const cs = [...show.children], cw = l.got ? 150 : 170, src = l.got ? CF.at(root, to, .4, -10) : { ...P0, s: .5, r: -14 }, dst = CF.at(root, by, .38, 10);
+      const go = cs.map((c, i) => [c.outerHTML, { ...CF.at(root, c), r: (i - (cs.length - 1) / 2) * 3 }]); show.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1700 }); go.forEach(([h, m], i) => CF.fly(root, h, cw, [{ ...src, t: 0 }, { ...m, t: .3 }, { ...m, t: .66 }, { ...dst, t: 1 }], { dur: 1380, delay: i * 60, fade: 1 })) }
+    else if (l.fished && by) CF.fly(root, back, 80, [{ ...P0, t: 0 }, { ...CF.at(root, by, .5, 12), t: 1 }], { dur: 620, delay: 380, fade: 1, hide: 1 }) }
   function tv(el, S) {
     const p = S.pub; if (!p) return;
     const w = what(S, p), l = p.last;
     const pv = Math.min(p.pond, 18), pond = Array.from({ length: pv }, (_, k) => { const a = R(k, 1) * Math.PI * 2, rad = Math.sqrt(R(k, 2)); return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>` }).join('');
     const show = l && p.busy ? (l.got && l.cards ? `<div class="gqshow">${l.cards.map(c => card(c)).join('')}</div>` : l.lucky && l.fishCard ? `<div class="gqshow fish">${card(l.fishCard)}</div>` : '') : '';
     const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w && !p.busy && l && l.by !== p.turn ? `<b>${nm(S, p.turn)}'s turn</b><span>Last: ${w.head.replace(' asks ', ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>` /* gfhead-p1 */ : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
-    paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}</div>${side(S, p)}</div>`);
+    paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}</div>${side(S, p)}</div>`); requestAnimationFrame(() => cfFish(el, p));
   }
   let pick = { r: null, to: null, k: -1 };
   function ph(el, S) {
