@@ -94,7 +94,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snduck.dn{transform:translateY(4px);box-shadow:0 2px 0 #22679c;background:linear-gradient(#5fbff0,#2a7fc4)}
 .snthrow{position:relative;height:150px;border-radius:26px;background:linear-gradient(#ff6fa5,#e0407a);box-shadow:0 7px 0 #a42a59;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
 .snthrow b{font-size:32px;font-weight:900;letter-spacing:1px;position:relative}.snthrow span{font-size:14px;font-weight:800;opacity:.92;text-align:center;padding:0 12px;position:relative}
-.snthrow.dn{background:linear-gradient(#ffd84a,#f5b800);color:#3a2a00;box-shadow:0 3px 0 #a87d00;transform:translateY(4px)}
+.snthrow.dn{/*gnsn2-p1*/background:linear-gradient(#e0407a,#c22f66);color:#fff;box-shadow:0 3px 0 #8a2149;transform:translateY(4px)}
 .snthrow.off{opacity:.45}
 .snmeter{position:absolute;left:14px;right:14px;bottom:12px;height:14px;border-radius:7px;background:rgba(0,0,0,.22);overflow:hidden}
 .snmeter u{position:absolute;top:0;bottom:0;background:rgba(80,230,140,.8);text-decoration:none}.snmeter i{position:absolute;left:0;top:0;bottom:0;background:#fff;width:0}
