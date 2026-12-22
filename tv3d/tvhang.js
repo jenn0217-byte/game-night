@@ -90,7 +90,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
     const p = S.pub, me = L.seat;
     if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
-    const board = `<div class="pw">${esc(p.board.replace(/ /g, '  ').replace(/_/g, '_'))}</div>`;
+    const board = `<div class="pw hgpw">${/* rv10-hgw */ p.board.split(' ').filter(Boolean).map(w => `<span>${[...w].map(c => c === '_' ? '<i></i>' : `<i class="on">${esc(c)}</i>`).join('')}</span>`).join('')}</div>`;
     const keys = live => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : live ? '' : 'w'}" ${u || !live ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join(''); /* bdn-p15 the letters stay in view while you wait */
     if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</p>${board}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`);
     const kb = keys(true);

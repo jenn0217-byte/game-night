@@ -490,3 +490,23 @@ html.tv .my2 .mypl5 .dgp .rl{font-size:1.05rem!important;letter-spacing:.02em;li
 html.tv .arhud:has(.sbxw .sbxc:nth-of-type(4)) .arwind,html.tv .arhud:has(.sbxc~.sbxc~.sbxc~.sbxc) .arwind{top:176px!important}
 /* rv10-t11: Hoops with 3 or more: longer names fit on their cards */
 html:root.tv .hxui .hxall:has(>.hxp:nth-child(3)) .hxp{grid-template-columns:106px minmax(0,1fr) auto;column-gap:14px;padding-right:16px}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp .av{width:96px!important;height:96px!important}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp b{font-size:35px;max-width:none}
+/* rv10-t12: five players on the phone: Dominoes train names show whole, Snowball Fight's four targets all fit */
+html:root.ph body #gm .dmph .dmchip{min-height:62px;padding:6px 6px 6px 9px!important;align-items:center}
+html:root.ph body #gm .dmph .dmchip .dmcn{font-size:15px!important;line-height:1.1!important;white-space:normal!important;overflow:visible!important}
+html:root.ph body #gm .dmph .dmchip .dmcn small{font-size:13px!important;line-height:1.15;color:#5b5370}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)){gap:5px;overflow:visible;align-items:stretch}
+html:root.ph #gm .sntg:has(button:nth-of-type(4))>span{flex:0 0 40px;font-size:14px;line-height:1.1;align-self:center}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px;line-height:1.1;text-align:center}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pc)}
+/* /rv10-t12 */
+/* rv10-t14: phone Hangman blanks can be counted; Memory Match numbers sit inside the card; Witty Kitty's tie title is white like the winner's */
+html:root.ph #gm .hgpw{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px 22px;padding:14px 10px 16px!important;white-space:normal!important;letter-spacing:0!important}
+html:root.ph #gm .hgpw>span{display:flex;gap:5px;max-width:100%}
+html:root.ph #gm .hgpw i{font-style:normal;width:22px;min-width:12px;height:32px;line-height:30px;font-size:25px;font-weight:700;text-align:center;border-bottom:3px solid #2A2D3A;box-sizing:border-box;color:#2A2D3A}
+html:root.ph #gm .hgpw i.on{border-color:#F2559A}
+html:root.ph #gm .mmpc>span{top:8px!important;left:10px!important;line-height:1}
+html:root.wkdone .wk2 .big.gold:not(.rhw){color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 6px 0 #B03A72,0 14px 26px rgba(60,8,50,.45)!important}
+/* /rv10-t14 */
+/* rv10-t15: Clue's "in your hand" labels are big enough to read */
+html:root.ph #gm .cqcell em{font-size:12.5px!important;bottom:2px;letter-spacing:-.01em}
+/* /rv10-t15 */
