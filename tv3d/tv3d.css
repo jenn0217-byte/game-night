@@ -345,3 +345,12 @@ html:not(.land):has(.bxtv) body[data-ph=setup] #t3x{transform:none!important}
 @media(orientation:portrait){html.focus:has(.fktv) body:not([data-ph=setup]) #t3x{left:10px!important;right:auto!important;top:calc(100dvh - var(--tvpad) - 46px)!important;bottom:auto!important}
 html.focus #tvstage .pgside{display:none!important}
 html:root #tvstage .snboard{zoom:1.45}}
+
+/* wk-p26 */
+html.once #tvwrap:has(.dutv){background:radial-gradient(ellipse at 50% 50%,rgba(255,220,170,.14),rgba(40,20,5,.52) 82%),url(art/mm/wood_mid.webp) center/cover,#8A5530}
+html.once #tvstage .dutv{background:none!important;overflow:visible}html.once #tvstage .dutv::before{display:none}html.once #tvstage:has(.dutv){overflow:visible}
+@media(min-height:760px){html.focus #tvstage .pgtv .pgside{display:flex!important}} /* they fit now (round 15 hid them) */ html.focus .pgtv .pgside{left:36px!important;width:1150px!important;height:162px!important;top:1082px!important;padding:4px 0 8px!important}
+html.focus .pgtv .pgteam{padding:8px 20px!important;overflow:hidden}html.focus #tvstage .pgteam h3{margin:0!important}
+html.focus #tvstage .pgteam .pgrow{padding:0!important;margin:2px 0 0!important}html:root.focus #tvstage .pgteam .pgrow .av,html:root.focus #tvstage .pgteam .pgrow .cpu{width:58px!important;height:58px!important}
+html.foc .dutv .rps:has(.vs.cnt){padding-top:112px}html.foc #tvstage .dutv .rps .vs.cnt{top:0}
+html:not(.land) #tvstage .tsetup:has(.tkprev)>:not(.tkprev){display:none!important}html:not(.land) #tvstage .tsetup .tkprev{width:1560px;height:878px;margin:0}

@@ -37,7 +37,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .c4d i b{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 38px,rgba(0,0,0,.16) 39px 42px,transparent 43px),radial-gradient(circle at 34% 26%,#fff 0 5px,color-mix(in srgb,var(--pc) 45%,#fff) 12px,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -9px 0 rgba(0,0,0,.18)}
 .dutv .c4d i b.new{animation:c4drop var(--dt,.6s) linear}
 @keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 170px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
-.dutv .c4.won i b:not(.win){filter:brightness(.55) saturate(.7);transition:filter .4s .7s}
+.dutv .c4.won i b:not(.win){filter:brightness(.86) saturate(.6);opacity:.72;transition:filter .4s .7s,opacity .4s .7s}/* wk-p26 */
 .dutv .c4 i b.win{animation:c4win .7s .7s ease-in-out infinite alternate}
 @keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #FFD447,0 0 34px 8px #FFD447}}
 .dutv .c4 i em{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgba(255,255,255,.85);margin:9px;opacity:0;animation:c4last .3s .75s forwards}@keyframes c4last{to{opacity:1}}
