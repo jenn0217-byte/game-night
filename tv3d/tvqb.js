@@ -170,7 +170,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.qbc');
     const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = new T.Scene(); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380);
     const cam = new T.PerspectiveCamera(37, 16 / 9, .5, 500);
     scene.add(new T.HemisphereLight('#ffffff', '#5a7a4a', 1.25));
     const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048); if (document.getElementById('tvstage')) sun.shadow.mapSize.set(2048, 1024);

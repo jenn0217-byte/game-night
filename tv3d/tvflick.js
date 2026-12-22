@@ -559,7 +559,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   function build(kp) { /* fkkeep-p1 */
     kp = kp || fkKeeper(); if (FKC.has(kp.key)) { const o = FKC.get(kp.key); sc = o.sc; cur = o.cur; return }
     if (!R) { R = new T.WebGLRenderer({ antialias: true, alpha: true }); R.setSize(N, N, false); R.outputColorSpace = T.SRGBColorSpace }
-    sc = new T.Scene(); G.lights(sc);
+    sc = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); G.lights(sc);
     const p = G.make(kp.ch); G.people.delete(p); sc.add(p.root); if (p.shadow) p.shadow.visible = false;
     p.play('idle'); p.mixer.update(.4); p.mixer.stopAllAction && 0; p.root.rotation.y = 0; p.root.updateMatrixWorld(true);
     const B = p.bones, base = {}, bpos = {}; for (const k in B) if (B[k].isBone) { base[k] = B[k].quaternion.clone(); bpos[k] = B[k].position.clone() }

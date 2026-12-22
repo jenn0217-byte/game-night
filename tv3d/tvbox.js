@@ -62,7 +62,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.bxcv'), C = K.canvasTex;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.setScissorTest(true);
-    const scene = new T.Scene(); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
     scene.add(new T.HemisphereLight('#ffe9f6', '#2a1238', 1.1)); const spot = new T.SpotLight('#fff3dc', 60, 20, .7, .5); spot.position.set(0, 9, 0); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
     const key = new T.DirectionalLight('#ffffff', window.GFIN ? 1.5 : .9); key.position.set(3, 6, 4); scene.add(key);
     try { window.GFIN && GFIN(T, R, scene, { ds: 1, env: .3, night: 1, cast: 1, maxR: 6, fin: 0, once: 1, bb: .3, inten: .8, sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: .02 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */

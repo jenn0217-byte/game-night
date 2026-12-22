@@ -66,7 +66,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.arcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = new T.Scene(), C = K.canvasTex;
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }), C = K.canvasTex;
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4aa8ff'); g.addColorStop(.6, '#a9ddff'); g.addColorStop(1, '#e8f7ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog('#cdeeff', 40, 160);
     const cam = new T.PerspectiveCamera(30, 16 / 9, .05, 300);

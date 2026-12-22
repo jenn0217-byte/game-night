@@ -147,7 +147,7 @@
     const cv = el.querySelector('canvas.chcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.autoClear = false;
-    const scene = new T.Scene(); scene.fog = new T.Fog('#cdeeff', 30, 80);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.fog = new T.Fog('#cdeeff', 30, 80);
     const sky = new T.Mesh(new T.SphereGeometry(90, 24, 12), new T.MeshBasicMaterial({ map: skyTex(T), side: T.BackSide, fog: false })); scene.add(sky);
     const cam = new T.PerspectiveCamera(36, 16 / 9, 0.05, 200), pip = new T.PerspectiveCamera(30, .75, 0.05, 30);
     scene.add(new T.HemisphereLight('#ffffff', '#6a8a40', 1.5));

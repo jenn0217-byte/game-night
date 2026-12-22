@@ -227,7 +227,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.sbcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = new T.Scene(); scene.background = new T.Color('#43205f'); scene.fog = new T.Fog('#43205f', 7, 16); /* rv10-skee9 */
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#43205f'); scene.fog = new T.Fog('#43205f', 7, 16); /* rv10-skee9 */
     const cam = new T.PerspectiveCamera(55, 16 / 9, .02, 40);
     scene.add(new T.HemisphereLight('#ffe9f6', '#5a3378', 1.35));
     const key = new T.DirectionalLight('#fff1dc', 1.6); key.position.set(1.2, 4, 3.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2, bottom: -2 }); scene.add(key);

@@ -1,3 +1,4 @@
+/* gnsh-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNSH && !window.__gnshL) { window.__gnshL = 1; const s = document.createElement('script'); s.src = '/games/gnshadow.js?v=1'; document.head.appendChild(s) }
 /* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* cy3d-p1 (Dec 18): Candy Land on the TV as a real 3D candy world (Mario Party spirit).
    The game, its rules and the right-hand panel are untouched: tvcandy.js still works out where every pawn is (board units,
@@ -163,7 +164,7 @@
     const cv = document.createElement('canvas'); cv.className = 'cy3dcv'; cv.width = 1920; cv.height = 1080;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .95; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-    const sc = new T.Scene(); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .55;
+    const sc = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .55;
     sc.background = skyTex(T);
     sc.add(new T.HemisphereLight(0xfff2fa, 0x9a7a9a, .85));
     const sun = new T.DirectionalLight(0xfff1de, 2.3); sun.position.set(-9, 20, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
@@ -879,7 +880,7 @@
     try { unblock(W, tgt) } catch (e) { API.err.push('ub ' + e.message) }
     if (W.stSign && !window.__fx2Off) try { const v = new W.T.Vector3(); W.stSign[1].getWorldPosition(v); v.project(W.cam); const under = v.z < 1 && v.x < -.35 && v.y > .62; W.stSign.forEach(m => { m.visible = !under }) } catch (e) { } /* cyfix2-p1: START sign never under the banner */
     try { stepsLeft(W, host, info.mv, fp && Object.assign({ col: f.col }, fp)) } catch (e) { }
-    if (window.GNB) window.GNB(W.T, W.sc); W.R.render(W.sc, W.cam); return true;
+    if (window.GNSH) window.GNSH(W.R, W.sun, { len: 30, m: .1 }); if (window.GNB) window.GNB(W.T, W.sc); W.R.render(W.sc, W.cam); return true;
   };
 })();
 

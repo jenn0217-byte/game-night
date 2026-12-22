@@ -30,7 +30,7 @@
       ren.outputColorSpace = T.SRGBColorSpace; ren.setPixelRatio(1);
       ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.0;
       ren.shadowMap.enabled = true; ren.localClippingEnabled = true; /* hair tucked under the hat */ ren.shadowMap.type = T.PCFSoftShadowMap; FIN = mkFin(ren, T);
-      scene = new T.Scene();
+      scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 });
       cam = new T.PerspectiveCamera(60, 1, .1, 2400);
       lightsUp();
       V.ok = true; V._s = () => ({ T, scene, ren, cam, W, RIG }); return true

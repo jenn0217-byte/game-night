@@ -70,7 +70,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.dtcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
-    const scene = new T.Scene(); scene.background = new T.Color('#10231b'); scene.fog = new T.Fog('#10231b', 7, 16);
+    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#10231b'); scene.fog = new T.Fog('#10231b', 7, 16);
     const cam = new T.PerspectiveCamera(38, 16 / 9, .02, 40);
     scene.add(new T.HemisphereLight('#fff1dc', '#3a2a1a', 1.3));
     const spot = new T.SpotLight('#fff3dc', 24, 6, .55, .45, 1.2); spot.position.set(0, 2.9, 1.1); spot.target.position.set(0, BY, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); scene.add(spot, spot.target);
