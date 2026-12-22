@@ -251,7 +251,7 @@
   }
   function qbPeople(G, S0, H) {
     const GN = window.GN3DG; if (window.__qbpOff || !GN || !GN.ready || !G.figs) { if (G.qbpOn) { G.ppl.all.forEach(g => g.visible = true); G.qbpOn = 0 } return }
-    const col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { T: G.T, scene: G.scene, cam: G.cam });
+    const col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { /* far-p1 */ T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = { shirt: col, shorts: '#f2f2f2', socks: '#f2f2f2', boots: '#1b1b1f', numCol: '#ffffff', helmet: col, mask: '#e9e9ee', stripe: '#ffffff', knee: 1, pads: 1, side: col, stripes: 1, trim: '#FFFFFF' };
     const KD = { shirt: '#2f3440', shorts: '#c9ced4', socks: '#2f3440', boots: '#1b1b1f', numCol: '#E8C547', helmet: '#3a3f4b', mask: '#e9e9ee', stripe: '#E8C547', knee: 1, pads: 1, side: '#E8C547', stripes: 1, trim: '#E8C547' };
     const td = W.res && W.res.pts >= 50;
@@ -308,7 +308,7 @@
   }
   function qbPeople2(G, S0, H, now) {
     const GN = window.GN3DG; if (window.__qbmOff || window.__qbpOff || !GN || !GN.ready || !G.figs) return false;
-    const T = G.T, col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { T: G.T, scene: G.scene, cam: G.cam });
+    const T = G.T, col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { /* far-p1 */ T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = { shirt: col, shorts: '#f2f2f2', socks: '#f2f2f2', boots: '#1b1b1f', numCol: '#ffffff', helmet: col, mask: '#e9e9ee', stripe: '#ffffff', knee: 1, pads: 1, side: col, stripes: 1, trim: '#FFFFFF' };
     const KD = { shirt: '#2f3440', shorts: '#c9ced4', socks: '#2f3440', boots: '#1b1b1f', numCol: '#E8C547', helmet: '#3a3f4b', mask: '#e9e9ee', stripe: '#E8C547', knee: 1, pads: 1, side: '#E8C547', stripes: 1, trim: '#E8C547' };
     if (QM.kid !== W.kid) { QM.kid = W.kid; QM.st = {}; QM.tk = null; QM.qbAct = 0 }

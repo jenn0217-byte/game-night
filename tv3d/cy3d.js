@@ -19,7 +19,11 @@
      Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
-    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
+    /* gfwatch-p1 */ const GW = { s: 0, t0: 0, n: 0, b: 0, f: -1, no: 0, k: 'gfw-' + (((window.L && L.state && L.state.key) || '') || location.search.slice(0, 24)), pr: 0 }; { const ph = document.documentElement.classList.contains('t3d') || !!window.__tv3dPhone || (innerWidth < 900 && innerHeight > innerWidth); GW.s = ph ? 1 : 0; try { GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0)) } catch (_) { } const tk = () => { GW.no++; requestAnimationFrame(tk) }; requestAnimationFrame(tk) } window.__gfwS = GW;
+    const gwOn = () => window.__gfw !== 0, gwFrame = () => { if (GW.f === GW.no) return; GW.f = GW.no; GW.n++; const nw = performance.now(); if (!GW.b) GW.b = nw; if (nw - GW.b < 7000 || document.hidden) { GW.t0 = nw; GW.n = 0 } else if (nw - GW.t0 > 3000) { const f = GW.n * 1000 / (nw - GW.t0); if (nw - GW.t0 < 5000 && f < 40 && gwOn() && (GW.s < 3 || (GW.s < 4 && f < 24))) { GW.s++; GW.b = nw - 5500; try { sessionStorage.setItem(GW.k, GW.s) } catch (_) { } } GW.t0 = nw; GW.n = 0 }
+      const s = gwOn() ? GW.s : 0; if (s >= 3 && !GW.pr) { GW.pr = R.getPixelRatio(); R.setPixelRatio(Math.max(.5, GW.pr * .82)) } else if (s < 3 && GW.pr) { R.setPixelRatio(GW.pr); GW.pr = 0 }
+      /* cy3d halves its own shadows */ };
+    const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? (gwOn() ? (GW.s >= 4 ? 0 : GW.s >= 1 ? Math.min(1, GA.gfxLvl) : GA.gfxLvl) : GA.gfxLvl) : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
     const HF = T.HalfFloatType, sz = new T.Vector2();
     const mk = (w, h, o) => new T.WebGLRenderTarget(w, h, Object.assign({ type: HF, depthBuffer: false }, o || {}));
     let main = null, aoT = null, b1 = null, b2 = null, b3 = null, c1 = null, c2 = null, W0 = 0, H0 = 0;
@@ -90,7 +94,7 @@
         if (isInk) { if (!ink && o.visible) { o.visible = false; o.userData.gfInkHid = 1 } else if (ink && o.userData.gfInkHid) { o.visible = true; o.userData.gfInkHid = 0 } } }) };
     const r0 = R.render.bind(R);
     R.render = function (sc, cam) {
-      const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); /* split screens keep the plain look */
+      if (sc === scene && R.getRenderTarget() === null) gwFrame(); const L = lvl(); if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest())) return r0(sc, cam); /* split screens keep the plain look */
       try {
         if (!GA._g3 && GA.gfx3 && window.__gf) { GA._g3 = 1; try { GA.gfx3(R, T, sc, window.__gf()) } catch (e) { console.warn('gfx3', e) } }
         if (GA.gfx3Frame) try { GA.gfx3Frame(sc, cam) } catch (e) { if (!GA.g3Err) { GA.g3Err = 1; console.warn('gfx3f', e) } }
