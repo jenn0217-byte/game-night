@@ -1,4 +1,4 @@
-@font-face{font-family:Lilita;src:url(LilitaOne.woff2);font-display:swap}@font-face{font-family:Fredoka;src:url(Fredoka.woff2);font-display:swap}
+@font-face{font-family:Lilita;src:url(FredokaSB.woff2);font-display:swap;size-adjust:96%}@font-face{font-family:Fredoka;src:url(Fredoka.woff2);font-display:swap}
 /* Lavi Island HUD + panels (isl-p1) */
 .ihud{position:absolute;inset:0;pointer-events:none;color:#3a2a4a;font-family:Fredoka,system-ui,sans-serif;overflow:hidden}
 .ihud .ipill{position:absolute;top:2.2vmin;background:#fffaf0;border-radius:4vmin;box-shadow:0 .6vmin 0 #0002,0 0 0 .4vmin #fff inset;padding:1.1vmin 2.4vmin;font:600 2.6vmin Fredoka,system-ui;color:#4a3560;white-space:nowrap}
