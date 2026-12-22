@@ -129,7 +129,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
       const saved=!!(g.dv&&g.dv.save);let pts=0,txt='MISS';
       if(saved){txt='SAVED!';fkSnd('save')}else if(inG){const corner=Math.hypot(gx-(G.gL+9),gy-(G.gT+7))<10||Math.hypot(gx-(G.gR-9),gy-(G.gT+7))<10;const ty=S.tg&&(G.gB-S.tg.y*(G.gB-G.gT)),tg=S.tg&&Math.hypot(gx-S.tg.x,gy-ty)<9;
         pts=tg?50:corner?30:10;txt=tg?'BULLSEYE!':corner?'TOP BINS!':'GOAL!';
-        if(tg)S.burst={t:performance.now(),x:S.tg.x,y:ty,c:['#FFD60A','#E63946'],n:'50'};else if(corner){const cx=gx<50?G.gL+9:G.gR-9;S.burst={t:performance.now(),x:cx,y:G.gT+7,c:['#F2559A','#FFFFFF'],n:'x3'}}
+        if(tg)S.burst={t:performance.now(),x:S.tg.x,y:ty,c:['#FFD60A','#E63946'],n:'50'};else if(corner){const cx=gx<50?G.gL+9:G.gR-9;S.burst={t:performance.now(),x:cx,y:G.gT+7,c:['#F2559A','#FFFFFF'],n:'30'}}
         fkSnd(tg?'bull':corner?'bins':'goal');try{gnImpact(pts>=30?'win':'light')}catch(_){}}
       else if(gx>G.gL-1&&gx<G.gR+1&&gy>G.gT-1.5&&gy<G.gT+1){txt='CROSSBAR!';fkSnd('bar')}else fkSnd('miss');
       this.fin(S,pts,txt,gx)}},
@@ -143,7 +143,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
     /* bullseyes: top corners x3, gold target 50 */
     const eye=(x,y,R0,cA,cB,lab,sc)=>{const ga=c.globalAlpha;c.save();c.translate(x,y);c.scale(sc||1,sc||1);for(let k=3;k>=1;k--){c.fillStyle=k%2?cA:cB;c.globalAlpha=.85*ga;c.beginPath();c.arc(0,0,R0*k/3,0,7);c.fill()}c.globalAlpha=ga;c.strokeStyle='#fff';c.lineWidth=.5;c.beginPath();c.arc(0,0,R0,0,7);c.stroke();c.font=mgFont(R0*.55,900);c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8;c.strokeStyle='#1E2233';c.strokeText(lab,0,.2);c.fillStyle='#fff';c.fillText(lab,0,.2);c.restore()};
     const B=S.ball;
-    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#F2559A','#FFFFFF','x3');eye(G.gR-9,G.gT+7,7.5,'#F2559A','#FFFFFF','x3');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT),kn=!window.__fkrOff&&FK.kx!=null&&Math.abs(FK.kx-x)<11&&Math.abs(FK.ky-y)<16;if(kn)c.globalAlpha=.4;eye(x,y,6.5,'#FFD60A','#E63946','50',pl);c.globalAlpha=1}/* fkrun-p1 */}
+    if(!(B&&B.res)){const pl=1+Math.sin(now/300)*.04;eye(G.gL+9,G.gT+7,7.5,'#F2559A','#FFFFFF','30');eye(G.gR-9,G.gT+7,7.5,'#F2559A','#FFFFFF','30');if(S.tg){const x=S.tg.x,y=G.gB-S.tg.y*(G.gB-G.gT),kn=!window.__fkrOff&&FK.kx!=null&&Math.abs(FK.kx-x)<11&&Math.abs(FK.ky-y)<16;if(kn)c.globalAlpha=.4;eye(x,y,6.5,'#FFD60A','#E63946','50',pl);c.globalAlpha=1}/* fkrun-p1 */}
     /* ball position */
     const ballAt=t=>{const e=1-Math.pow(1-t,2),x=this.bx(B,t),gy=B.y0+(B.ty-B.y0)*e,lift=Math.sin(Math.min(1,t)*Math.PI)*6*(.4+B.h);return [x,gy-lift*(1-e*.3),(window.FK3&&FK3.on&&FK3.UM)?(2.6-1.35*e)*(FK3.BS||1):7-3.4*e,B.y0+(G.gB-B.y0)*e]};
     const gl=this.glove(S),K=kPose(S,G,B,gl,now),KH=kHands(K.P),hand=[K.hx+KH[0],K.hy+KH[1]];FK.kx=K.hx;FK.ky=K.hy-14;
@@ -841,3 +841,4 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   if (/[?&]tv\b/.test(location.search) || /\/tv\b/.test(location.pathname)) setTimeout(load, 300);
 })();
 ;(function(){try{if(document.getElementById('uni8-tvflick'))return;var st=document.createElement('style');st.id='uni8-tvflick';st.textContent='html.tv .fktv{background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkside{color:#2A2D3A!important;background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkhd{background:#fff!important;border-left-color:#F2559A!important;box-shadow:0 .4rem 1rem rgba(194,58,120,.12)}html.tv .fkrow{background:#fff!important;box-shadow:0 .3rem 0 rgba(194,58,120,.1)}html.tv .fkrow.up{background:#fff!important}html.tv .fkrow em{color:#C23A78!important}html.tv .fkside i.e{border-color:rgba(42,45,58,.22)!important}html.tv .fkkey{color:#2A2D3A!important;opacity:1!important}html.tv .fkup{color:#fff!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
+/* nf22-fk */
