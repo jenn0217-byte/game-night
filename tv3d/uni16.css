@@ -703,3 +703,18 @@ html:root .dptv .rate:has(.dptag){transform:translate(-50%,-85%);-webkit-text-st
 .dptag.rdy{color:#1E8E55}
 html.ph:root body .dpph .fz{background:#fff;color:#2A2D3A;border:3px solid #BFE3F8;box-shadow:0 4px 0 #2a2d3a14}html.ph:root body .dpph .fz .still{background:#EAF6FD}html.ph:root body .dpph .fz .still i{background:linear-gradient(90deg,#8FD3F8,#5BB8EE)}
 /* ===== end uni16-p31 */
+
+/* ===== uni16-p32 (uni43) */
+html.ph:root body .tvkph{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB)!important;color:#2A2D3A}
+html.ph:root body .tvkph .kwf{background-color:transparent!important}
+html.ph:root body .tvkph .plc{background:#fff!important;color:#2A2D3A}html.ph:root body .tvkph .plc .pl,html.ph:root body .tvkph.pod .plc .pl{color:#2A2D3A!important;-webkit-text-stroke:0;text-shadow:none}
+html.ph:root body .tvkph .plc .lap{font-weight:600;text-transform:lowercase}html.ph:root body .tvkph .plc .lap{display:inline-block}html.ph:root body .tvkph .plc .lap::first-letter{text-transform:uppercase}
+html.ph:root body .tvkph .nb .ah{color:#157A48}html.ph:root body .tvkph .nb .bh{color:#C2337A}
+html.ph:root body .tvkph .tb button{background:#fff!important;color:#2A2D3A;box-shadow:0 0 0 2px #F7B6D2}
+html.ph:root body .tvkph .nb span{width:fit-content;max-width:100%;background:#fff;border-radius:99px;padding:1px 9px;line-height:1.25}html.ph:root body .tvkph .nb span:empty{display:none}
+html.ph:root body .tvkph .wtap{color:#2A2D3A;opacity:1;background:#fff;border-radius:99px;padding:2px 12px;width:fit-content;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
+html.ph:root body .tvkph .kwf .mtr{background:#fff;box-shadow:0 0 0 2px #F7B6D2}html.ph:root body .tvkph .kwf .mk{background:#F2559A}html.ph:root body .tvkph .kwf .mz{background:#F7B6D2}
+html.ph:root body .tvkph .tvkstart{background:#FFEFF6f5}html.ph:root body .tvkph .tvkstart b{color:#2A2D3A;font-family:Fredoka,sans-serif;font-weight:700}html.ph:root body .tvkph .tvkstart span{color:#2A2D3A}html.ph:root body .tvkph .tvkstart .link{color:#C2337A}
+html.tv:root body .tvkh .kcl{background:#fff!important;color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,sans-serif!important;font-weight:700;box-shadow:0 0 0 .3vh #F7B6D2,0 .5vh 1.2vh rgba(60,20,50,.18)}
+html.tv:root body .tvkh .kcl :is(span,b){color:#2A2D3A;text-shadow:none!important;-webkit-text-stroke:0!important}html.tv:root body .tvkh .kcl b{display:inline-block;font-weight:700;text-transform:lowercase}html.tv:root body .tvkh .kcl b::first-letter{text-transform:uppercase}html.tv:root body .tvkh .kcl b.last{color:#C2337A}
+/* ===== end uni16-p32 */
