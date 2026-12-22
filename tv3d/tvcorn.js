@@ -151,10 +151,11 @@
     const sky = new T.Mesh(new T.SphereGeometry(90, 24, 12), new T.MeshBasicMaterial({ map: skyTex(T), side: T.BackSide, fog: false })); scene.add(sky);
     const cam = new T.PerspectiveCamera(36, 16 / 9, 0.05, 200), pip = new T.PerspectiveCamera(30, .75, 0.05, 30);
     scene.add(new T.HemisphereLight('#ffffff', '#6a8a40', 1.5));
-    const sun = new T.DirectionalLight('#fff6e0', 2.6); sun.position.set(4, 9, -3); sun.target.position.set(0, 0, -6); sun.castShadow = true;
-    Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 8, bottom: -8, near: 1, far: 30 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; scene.add(sun, sun.target);
+    const sun = new T.DirectionalLight('#fff6e0', 2.6); sun.position.set(4, 9, -1); sun.target.position.set(0, 0, -4); sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 11, bottom: -11, near: .5, far: 34 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; scene.add(sun, sun.target);
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1.4, env: .16 }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
     const grass = new T.Mesh(new T.PlaneGeometry(80, 80), new T.MeshStandardMaterial({ map: grassTex(T), roughness: 1 })); grass.material.map.repeat.set(20, 20); grass.rotation.x = -Math.PI / 2; grass.receiveShadow = true; scene.add(grass);
-    const pitchM = new T.MeshStandardMaterial({ color: '#7cc760', roughness: 1 });
+    const pitchM = new T.MeshStandardMaterial({ color: window.GFIN ? '#ffffff' : '#7cc760', roughness: 1 }); if (window.GFIN) { pitchM.map = canvasTex(T, 256, 1024, (x, w, h) => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#72ba55' : '#7cc45f'; x.fillRect(0, i * h / 12, w, h / 12 + 1) } for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(40,96,34,.09)' : 'rgba(210,245,160,.1)'; x.fillRect(Math.random() * w, Math.random() * h, 1.6, 4 + Math.random() * 5) } }); pitchM.map.anisotropy = 8 }
     const lane = new T.Mesh(new T.PlaneGeometry(3.4, 12), pitchM); lane.rotation.x = -Math.PI / 2; lane.position.set(0, .002, -4.1); lane.receiveShadow = true; scene.add(lane);
     const mats = { top: null, edge: new T.MeshStandardMaterial({ color: '#d9b27a', roughness: .5 }), frame: new T.MeshStandardMaterial({ color: '#b78450', roughness: .7 }) };
     mats.top = new T.MeshPhysicalMaterial({ map: boardTex(T, '#1F6BFF', '#FF2D87'), roughness: .35, clearcoat: .8, clearcoatRoughness: .15 });

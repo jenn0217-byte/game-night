@@ -79,6 +79,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const cam = new T.PerspectiveCamera(50, 16 / 9, .05, 600);
     scene.add(new T.HemisphereLight('#ffffff', '#4a7a3a', 1.5));
     const sun = new T.DirectionalLight('#fff4dc', 1.7); sun.position.set(-30, 60, 40); scene.add(sun);
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1.4, env: .12, hm: .95, cast: 1, maxR: 9, sun: { light: sun, w: 26, h: 26, at: [0, 0, -14], dist: 70, deep: 60, nb: .05 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
     // grass with mowing stripes, the dirt infield, mound and lines
     const grass = C(T, 512, 512, (x, w, h) => { for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#4aa44a' : '#57b455'; x.fillRect(0, i * h / 16, w, h / 16) } x.globalAlpha = .08; for (let i = 0; i < 4000; i++) { x.fillStyle = Math.random() < .5 ? '#1d5a1d' : '#bdf0a0'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2) } x.globalAlpha = 1 }, true);
     grass.repeat.set(6, 6);
@@ -100,7 +101,15 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     // outfield wall, warning track and the stands, following the real fence distances
     const wallM = new T.MeshLambertMaterial({ color: '#1f5a3a' }), padM = new T.MeshLambertMaterial({ color: '#FFD447' }), trackM = new T.MeshLambertMaterial({ color: '#b5814f' });
     const crowd = C(T, 512, 128, (x, w, h) => { x.fillStyle = '#2b3550'; x.fillRect(0, 0, w, h); const cols = ['#ff5fa2', '#3dc6f0', '#ffd84a', '#7bd34d', '#ffffff', '#ff8a3d', '#a46cff', '#e8c39e', '#8a5a3a']; for (let r = 0; r < 8; r++) for (let i = 0; i < 64; i++) { x.fillStyle = cols[(Math.random() * cols.length) | 0]; const X = i * 8 + 2 + Math.random() * 2, Y = r * 16 + 4; x.beginPath(); x.arc(X, Y + 3, 3, 0, 7); x.fill(); x.fillRect(X - 3, Y + 6, 6, 6) } }, true);
-    crowd.repeat.set(2, 1); crowd.anisotropy = 4;
+    if (window.GFIN) { /* real little fans instead of coloured dots */
+      const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 512; const x = cv.getContext('2d'), P = a => a[(Math.random() * a.length) | 0];
+      const sh = ['#ff5fa2', '#3dc6f0', '#ffd84a', '#7bd34d', '#ffffff', '#ff8a3d', '#a46cff', '#e84a4a'], sk = ['#f6d2b8', '#e8b48f', '#c98a62', '#8d5a3b'], hr = ['#2b1a12', '#5a3418', '#a0642a', '#e2c07a', '#1a1a1a'], W = 2048 / 40;
+      for (let r = 0; r < 8; r++) { const y = r * 64; x.fillStyle = '#35508c'; x.fillRect(0, y, 2048, 64); x.fillStyle = '#5b78b8'; x.fillRect(0, y + 54, 2048, 10);
+        for (let i = 0; i < 40; i++) { const X = (i + .5) * W, up = Math.random() * 5; x.fillStyle = '#2a4279'; x.fillRect(X - 19, y + 30, 38, 24); if (Math.random() < .1) continue; const c = P(sh);
+          x.fillStyle = c; x.beginPath(); x.roundRect(X - 15, y + 30 - up, 30, 34, 9); x.fill(); if (Math.random() < .14) { x.strokeStyle = c; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + 12, y + 36 - up); x.lineTo(X + 19, y + 14 - up); x.stroke() }
+          x.fillStyle = P(sk); x.beginPath(); x.arc(X, y + 20 - up, 11.5, 0, 7); x.fill(); x.fillStyle = Math.random() < .25 ? P(sh) : P(hr); x.beginPath(); x.arc(X, y + 17 - up, 12, Math.PI, 0); x.fill() } }
+      crowd.image = cv; crowd.needsUpdate = true }
+    crowd.repeat.set(window.GFIN ? .2 : 2, window.GFIN ? .25 : 1); crowd.anisotropy = 4;
     const standM = new T.MeshLambertMaterial({ map: crowd }), roofM = new T.MeshLambertMaterial({ color: '#e9eef7' });
     const N = 36, A0 = -50, A1 = 50;
     for (let i = 0; i < N; i++) {
@@ -109,8 +118,8 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       const p0 = dirV(a0).map(v => v * r0), p1 = dirV(a1).map(v => v * r1), len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + .05, ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
       const seg = (geo, mat, out, y) => { const m = new T.Mesh(geo, mat); const d = dirV(am); m.position.set((p0[0] + p1[0]) / 2 + d[0] * out, y, (p0[1] + p1[1]) / 2 + d[1] * out); m.rotation.y = -ang; scene.add(m); return m };
       seg(new T.BoxGeometry(len, 3, .5), wallM, 0, 1.5); seg(new T.BoxGeometry(len, .25, .55), padM, 0, 3.1);
-      seg(new T.PlaneGeometry(len, 4.5), trackM, -2.4, .02).rotation.x = -Math.PI / 2;
-      for (let k = 0; k < 4; k++) { const s = seg(new T.BoxGeometry(len, 2.6, 3.2), standM, 3 + k * 3.2, 3.4 + k * 2.6); s.rotation.x = 0 }
+      { const tk = seg(new T.PlaneGeometry(len + .3, 4.5), trackM, -2.4, .06); tk.rotation.order = 'YXZ'; tk.rotation.x = -Math.PI / 2 } /* flat now: was tilted into the wall */
+      for (let k = 0; k < 4; k++) { const s = seg(new T.BoxGeometry(len, 2.6, 3.2), standM, 3 + k * 3.2, 3.4 + k * 2.6); s.rotation.x = 0; if (window.GFIN) { const uv = s.geometry.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) + i, uv.getY(q) + (i * 3 + k) % 4) } }
       seg(new T.BoxGeometry(len, .5, 6), roofM, 9.5, 15.5);
     }
     { /* derbystad-p2 low ballpark grandstands down both lines */

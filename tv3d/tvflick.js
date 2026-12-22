@@ -1,3 +1,4 @@
+;(function(){window.GFSH=function(c,x,y,rx,ry,op){c.save();c.translate(x,y);c.scale(rx*1.25,ry*1.35);const g=c.createRadialGradient(0,0,.1,0,0,1);g.addColorStop(0,'rgba(8,26,40,'+op+')');g.addColorStop(.5,'rgba(8,26,40,'+op*.72+')');g.addColorStop(1,'rgba(8,26,40,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()}})();/* gfin-p1 soft shadows */
 /* flick-tv-p1 Flick Kick on the TV (Dec 2), 2-5 players: a penalty shootout. The TV shows the phone game's stadium,
    goal and the Blender keeper (FK5), big, with the kicker's character by the ball. The kicker swipes up on their phone
    exactly like the phone Flick Kick; the swipe comes here and is played with the phone game's own shot and keeper code
@@ -42,7 +43,7 @@ function fkStatic(c,H,rnd){const G=fkG(H);
   /* stands: three tiers of crowd */
   const sT=H*.075,sB=H*.33;g=c.createLinearGradient(0,sT,0,sB);g.addColorStop(0,'#1E2A44');g.addColorStop(1,'#2C3B5E');c.fillStyle=g;c.fillRect(0,sT,100,sB-sT);
   const CR=['#E63946','#F1FAEE','#FFD60A','#3A86FF','#FF7AB6','#2EC4B6','#FB8500','#FFFFFF','#8338EC'];
-  for(let y=sT+1;y<sB-1;y+=1.35){for(let x=.6;x<100;x+=1.35){c.fillStyle=CR[Math.floor(rnd()*CR.length)];c.globalAlpha=.55+rnd()*.35;c.beginPath();c.arc(x+(rnd()-.5)*.4,y,.45,0,7);c.fill()}}c.globalAlpha=1;
+  {const SK=['#F6D2B8','#E8B48F','#C98A62','#8D5A3B'],HR=['#2B1A12','#5A3418','#A0642A','#E2C07A','#1A1A1A'],P=a=>a[Math.floor(rnd()*a.length)];let q=0;for(let y=sT+1.6;y<sB-1.6;y+=2.75,q++)for(let x=(q%2)*1.2-.2;x<101;x+=2.4){if(rnd()<.07)continue;const X=x+(rnd()-.5)*.3,Y=y-rnd()*.35;c.globalAlpha=.8;c.fillStyle=P(CR);rr(c,X-.8,Y+.55,1.6,1.7,.5);c.fill();c.fillStyle=P(SK);c.beginPath();c.arc(X,Y,.68,0,7);c.fill();c.fillStyle=P(HR);c.beginPath();c.arc(X,Y-.14,.72,Math.PI,0);c.fill()}c.globalAlpha=1}/* little fans, were dots */
   c.fillStyle='rgba(0,0,0,.25)';for(const y of [sT+(sB-sT)*.33,sT+(sB-sT)*.66])c.fillRect(0,y,100,.5);
   /* ad boards */
   const aY=H*.33,aH=H*.03;const ADS=[['#FFD60A','#111','LAVI'],['#E63946','#fff','LAVI GAMES'],['#3A86FF','#fff','KICK!'],['#111','#FFD60A','LAVI']];
@@ -158,7 +159,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
     const drawBall=()=>{if(!bp)return;const {x,y,r,gy,al}=bp;
       /* the trail fades out once the shot is decided (no ghost ball left in the net) */
       const tf2=B.res?Math.max(0,1-(B.t-B.tr)*4):1;if(tf2>0&&B.trail)B.trail.forEach(([tx,ty,tr],i)=>{c.fillStyle=`rgba(255,255,255,${(.06+i*.035)*tf2})`;c.beginPath();c.arc(tx,ty,tr*(.4+i*.06),0,7);c.fill()});
-      c.globalAlpha=al;c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,gy+r*.5,r*.9,r*.3,0,0,7);c.fill();
+      c.globalAlpha=al;GFSH(c,x,gy+r*.5,r*.9,r*.3,.42*al);
       /* contact: squash on the boot, stretch as it leaves */
       const kt=(now-(S.kfx?S.kfx.t:-1e9))/1000;let sx=1,sy=1;if(kt<.05){sx=1.22;sy=.8}else if(kt<.16){const q=(kt-.05)/.11;sx=.88+.12*q;sy=1.14-.14*q}
       c.save();c.translate(x,y);c.scale(sx,sy);fkBall(c,0,0,r,(B.res?Math.min(B.t,B.tr+1):Math.min(1,B.t))*14);c.restore();c.globalAlpha=1};
@@ -167,7 +168,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
     if(net&&net.a>0){c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.35;for(let i=-3;i<=3;i++){c.beginPath();c.ellipse(net.x,net.y,2.2+Math.abs(i)*.9,1.6+Math.abs(i)*.7,0,0,7);c.globalAlpha=net.a*(1-Math.abs(i)/4);c.stroke()}c.globalAlpha=1}
     if(inNet)drawBall();
     /* keeper (FK4: jointed, animated) */
-    {const air=Math.max(0,G.gB-2-K.hy-8);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();const fsh=window.FK3&&FK3.sh;c.ellipse(fsh?fsh[0]:K.hx,fsh?fsh[1]:G.gB,Math.max(3,6-air*.25)+(S.gk.dv&&!S.gk.dv.stand&&!S.gk.dv.idle?4:0),1.1,0,0,7);c.fill();
+    {const air=Math.max(0,G.gB-2-K.hy-8);const fsh=window.FK3&&FK3.sh;GFSH(c,fsh?fsh[0]:K.hx,fsh?fsh[1]:G.gB,Math.max(3,6-air*.25)+(S.gk.dv&&!S.gk.dv.stand&&!S.gk.dv.idle?4:0),1.1,.42);
      if(window.FK3)FK3.gy=G.gB;kDraw(c,K.P,K.hx,K.hy,K.mood,K.look,now)}
     /* wall */
     const wy=G.bY-(G.bY-G.gB)*.55;
@@ -184,7 +185,7 @@ const FKGAME={title:'Flick Kick',blurb:'Bend it past the keeper. 10 kicks.',c1:'
       c.globalAlpha=1-q;for(let k=0;k<3;k++){c.strokeStyle=Bu.c[k%2];c.lineWidth=1.2-k*.3;c.beginPath();c.arc(Bu.x,Bu.y,4+e*(10+k*6),0,7);c.stroke()}
       for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.3,dd=4+e*16;c.fillStyle=i%2?Bu.c[0]:'#fff';c.save();c.translate(Bu.x+Math.cos(a)*dd,Bu.y+Math.sin(a)*dd);c.rotate(a+q*4);c.fillRect(-.8,-.8,1.6,1.6);c.restore()}c.restore()}}
     if(S.flash){const F=S.flash,a=(now-F.t)/1000,big=F.txt.length<9?11:9,end=F.pts?1.7:1.1,pop=a<.18?.7+a/.18*.4:a<.3?1.1-(a-.18)/.12*.1:1;c.save();c.globalAlpha=Math.min(1,a*6)*(a>end?Math.max(0,1-(a-end)*4):1);c.translate(50,H*.6);c.scale(pop,pop);WII.bigText(c,F.txt,0,0,big,F.pts?'#FFD60A':'#FFFFFF',F.pts?'#F08A12':'#9BB4D6');if(F.pts)WII.bigText(c,'+'+F.pts,0,10,6,'#FFFFFF','#9BB4D6');c.restore()}
-    if(!B&&!S.over&&!S.wait){const on=!!S.sw,r0=(window.FK3&&FK3.on&&FK3.UM)?(on?2.9:2.6)*(FK3.BS||1):(on?7.7:7),q0=r0/7;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(S.bx+.8*q0,G.bY+6*q0,6.2*q0,1.8*q0,0,0,7);c.fill();
+    if(!B&&!S.over&&!S.wait){const on=!!S.sw,r0=(window.FK3&&FK3.on&&FK3.UM)?(on?2.9:2.6)*(FK3.BS||1):(on?7.7:7),q0=r0/7;GFSH(c,S.bx+.8*q0,G.bY+6*q0,6.2*q0,1.8*q0,.5);
       if(on){c.save();c.globalAlpha=.35+.15*Math.sin(now/90);c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.arc(S.bx,G.bY,r0+2,0,7);c.stroke();c.restore()}
       fkBall(c,S.bx,G.bY,r0,0);}
     /* kick pips */
@@ -828,7 +829,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       /* a step behind and left of the ball; on the kick they step in so the plant foot lands beside the ball */
       const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 28 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
       const k = FK3.UM * (FK3.KM || 1.65) / K.Hh * FK3.per(fy, H), half = K.RW * k;
-      if (!off) fx = Math.max(fx, half * (window.__fkL ?? .5) + 10); /* fkframe-p2 */ c.save(); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(fx, fy, K.Hh * .22 * k, K.Hh * .05 * k, 0, 0, 7); c.fill();
+      if (!off) fx = Math.max(fx, half * (window.__fkL ?? .5) + 10); /* fkframe-p2 */ c.save(); GFSH(c, fx, fy, K.Hh * .22 * k, K.Hh * .05 * k, .45);
       c.drawImage(R.domElement, fx - half, fy - (K.Hh * .5 + K.RW) * k, half * 2, half * 2); c.restore();
       FK3.kickOn = true; return true;
     } catch (e) { console.warn('fk3 kick', e && e.message); FK3.kerr = String(e && e.stack).slice(0, 400); FK3.kickOn = false; return false }

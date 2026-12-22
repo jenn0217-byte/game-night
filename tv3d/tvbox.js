@@ -64,7 +64,8 @@
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.setScissorTest(true);
     const scene = new T.Scene(); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
     scene.add(new T.HemisphereLight('#ffe9f6', '#2a1238', 1.1)); const spot = new T.SpotLight('#fff3dc', 60, 20, .7, .5); spot.position.set(0, 9, 0); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
-    const key = new T.DirectionalLight('#ffffff', .9); key.position.set(3, 6, 4); scene.add(key);
+    const key = new T.DirectionalLight('#ffffff', window.GFIN ? 1.5 : .9); key.position.set(3, 6, 4); scene.add(key);
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1, env: .3, night: 1, cast: 1, maxR: 6, fin: 0, once: 1, bb: .3, inten: .8, sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: .02 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
     const floor = new T.Mesh(new T.BoxGeometry(6.4, .5, 6.4), new T.MeshLambertMaterial({ map: C(T, 512, 512, (x, w, h) => { x.fillStyle = '#2f5fb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a6fd0'; x.fillRect(24, 24, w - 48, h - 48); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, 110, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.3)'; x.font = '900 64px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; /* rvfix-p1 star, reads the same from both corners */ x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 34 : 80, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + r * Math.cos(an), h / 2 + r * Math.sin(an)) } x.closePath(); x.fill() }) }));
     floor.position.y = -.25; scene.add(floor);
     const apron = new T.Mesh(new T.BoxGeometry(7.2, .9, 7.2), new T.MeshLambertMaterial({ color: '#1b1a2c' })); apron.position.y = -.7; scene.add(apron);
@@ -143,7 +144,7 @@
         for (const s2 of ids) { const r2 = W.__g3 && W.__g3[s2]; if (r2) r2.p.ghost(false); if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false }
         figs.forEach(g => g && (g.visible = true)); W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.R.render(W.scene, cam); cam.fov = 58; cam.updateProjectionMatrix();
         for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
-    window.GNB && window.GNB(W.T, W.scene); 
+    /* gfin-p1: no scenery joining in Boxing, it made the see-through player solid dark */ 
     // two halves, each from behind that boxer, looking at the other one; your own body stays out of your half (gloves only)
     for (let i = 0; i < 2; i++) {
       const cam = W.cams[i], z = dz(i), x0 = i === 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;
