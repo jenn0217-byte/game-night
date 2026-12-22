@@ -399,7 +399,7 @@ function makeMats(L) {
   const tk = L.fab ?? ({ hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3); /* hr3 wear-p10 */
   const eU = { uLid: { value: 0 }, uGz: { value: new T.Vector2() } }, eS = new T.Color(skin);
   return {
-    'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(skin, { roughness: .58 }) /* match-p1 */,
+    'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(skin, /tank|dress/.test(L.top || '') ? { roughness: .58, side: T.DoubleSide, shadowSide: T.BackSide } /* armpit-p1 */ : { roughness: .58 }) /* match-p1 */,
     'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.05)),
     'MAT-jen_eye_brown': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'L', eU, eS), 'MAT-jen_eye_brown.R': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'R', eU, eS),
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
