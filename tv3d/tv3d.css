@@ -310,3 +310,8 @@ html.focus #tvwrap:has(.xcv){background:#D3DFF3}
 html.focus #tvwrap:has(.hytbl){background:#F9DCE6}
 #gm .dtmodes{flex:none}#gm .dtmodes .btn{height:auto!important;min-height:0;flex:none;padding:12px 18px;line-height:1.25;border-radius:22px!important}
 #gm .dtmodes .btn small{color:inherit!important}
+/* spx-p11: start card titles in the shared bold letters (some were thin) */
+html:root :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup) h1{font-family:var(--uni-font,Fredoka,sans-serif)!important;font-weight:700!important}
+/* the Start button always stays in view; on a short screen the who-plays card makes room */
+body[data-ph=setup] #gm .btn[data-a$="-go"]{position:sticky;bottom:0;z-index:5;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12),0 12px 0 16px #FCE7F0!important}
+@media(max-height:560px){body[data-ph=setup] #gm>.wkhero{display:none}}
