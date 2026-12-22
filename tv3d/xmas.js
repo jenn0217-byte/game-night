@@ -262,16 +262,16 @@
   let xLastHit = 0, xLastGid = '';
   const xSteer = () => { const v = [...xHolds.values()].pop() || 0; L.g('steer', { v }); document.querySelectorAll('[data-xhold]').forEach(b => b.classList.toggle('on', [...xHolds.values()].includes(+b.dataset.xhold))) };
   document.addEventListener('pointerdown', e => {
-    const pad = e.target.closest('[data-xpad]'); if (pad) { e.preventDefault(); if (pad.dataset.xpad === 'drop') { L.g('drop'); L.buzz(15); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 120) } else sw = { x: e.clientX, y: e.clientY, t: performance.now() }; return }
+    const pad = e.target.closest('[data-xpad]'); if (pad) { e.preventDefault(); if (pad.dataset.xpad === 'drop') { L.g('drop'); L.buzz(15); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 120) } else sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; return }
     const h = e.target.closest('[data-xhold]'); if (h) { e.preventDefault(); xHolds.set(e.pointerId, +h.dataset.xhold); xSteer(); L.buzz(8) }
     const xi = e.target.closest('[data-xitem]'); if (xi) { e.preventDefault(); L.g('item'); L.buzz(25); xi.classList.add('hit'); setTimeout(() => xi.classList.remove('hit'), 150) }
   }, { passive: false });
-  let swT = 0; document.addEventListener('pointermove', e => { if (!sw) return; const n = performance.now(); if (n - swT < 70) return; swT = n; const dx = (e.clientX - sw.x) / innerHeight, dy = (e.clientY - sw.y) / innerHeight; L.g('aim', { x: dx * 2, y: dy * 2 }); const pad = document.querySelector('.xpad.xorn'); if (pad) { const pw = dy < -.05 ? Math.max(.15, Math.min(1, Math.hypot(dx * 2, dy * 2))) : 0; pad.style.setProperty('--pw', pw); pad.classList.toggle('aim', pw > 0); const sp = pad.querySelector('span'); if (sp && pw) sp.textContent = pw > .85 ? 'Full power: top of the tree' : pw > .5 ? 'Medium: middle hooks' : 'Soft: low hooks' } });
+  let swT = 0; document.addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const n = performance.now(); if (n - swT < 70) return; swT = n; const dx = (e.clientX - sw.x) / innerHeight, dy = (e.clientY - sw.y) / innerHeight; L.g('aim', { x: dx * 2, y: dy * 2 }); const pad = document.querySelector('.xpad.xorn'); if (pad) { const pw = dy < -.05 ? Math.max(.15, Math.min(1, Math.hypot(dx * 2, dy * 2))) : 0; pad.style.setProperty('--pw', pw); pad.classList.toggle('aim', pw > 0); const sp = pad.querySelector('span'); if (sp && pw) sp.textContent = pw > .85 ? 'Full power: top of the tree' : pw > .5 ? 'Medium: middle hooks' : 'Soft: low hooks' } });
   document.addEventListener('pointerup', e => {
-    if (sw) { const dx = (e.clientX - sw.x) / innerHeight, dy = (e.clientY - sw.y) / innerHeight; if (dy < -.05) { L.g('toss', { x: dx * 2, y: dy * 2 }); L.buzz(20) } sw = null }
+    if (sw && e.pointerId === sw.id) { const dx = (e.clientX - sw.x) / innerHeight, dy = (e.clientY - sw.y) / innerHeight; if (dy < -.05) { L.g('toss', { x: dx * 2, y: dy * 2 }); L.buzz(20) } sw = null }
     if (xHolds.has(e.pointerId)) { xHolds.delete(e.pointerId); xSteer() }
   });
-  document.addEventListener('pointercancel', e => { sw = null; if (xHolds.has(e.pointerId)) { xHolds.delete(e.pointerId); xSteer() } });
+  document.addEventListener('pointercancel', e => { if (sw && e.pointerId === sw.id) sw = null; if (xHolds.has(e.pointerId)) { xHolds.delete(e.pointerId); xSteer() } });
 })();
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-a=motion-on]'); if (!b || !L.state || !['ornament', 'chimney', 'snowman', 'sled'].includes(L.state.key)) return; L.motion.ask().then(ok => { L.toast && L.toast(ok ? 'Motion is on' : 'Motion did not turn on. Swipe on the screen instead.' /* ft21-motion */); const gm = document.getElementById('gm'); gm.__h = null; GV[L.state.key].ph(gm, L.state) }) });

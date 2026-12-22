@@ -342,9 +342,9 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const loop = t => { if (!cv.isConnected) return; try { frame(V, t || performance.now()) } catch (e) { console.warn('cup', e) } if (V.pc) { V.pc = 0; stdCam() } requestAnimationFrame(loop) }; requestAnimationFrame(loop);
     if (phone) {
       let path = null; const pt = e => { const r = cv.getBoundingClientRect(), s = r.width / 100; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s, t: performance.now() } };
-      cv.addEventListener('pointerdown', e => { if (!V.can || V.anim) return; path = [pt(e)]; try { cv.setPointerCapture(e.pointerId) } catch (_) { } e.preventDefault() });
-      cv.addEventListener('pointermove', e => { if (!path) return; path.push(pt(e)); V.drag = path; V.dirty = 1 });
-      const up = e => { if (!path) return; path.push(pt(e)); const P = path; path = null; V.drag = null; V.dirty = 1; if (!V.can || V.anim) return;
+      cv.addEventListener('pointerdown', e => { if (!V.can || V.anim) return; V.pid = e.pointerId; path = [pt(e)]; try { cv.setPointerCapture(e.pointerId) } catch (_) { } e.preventDefault() });
+      cv.addEventListener('pointermove', e => { if (!path || e.pointerId !== V.pid) return; path.push(pt(e)); V.drag = path; V.dirty = 1 });
+      const up = e => { if (!path || e.pointerId !== V.pid) return; path.push(pt(e)); const P = path; path = null; V.drag = null; V.dirty = 1; if (!V.can || V.anim) return;
         const a = K.cpAim(P); if (!a) { L.toast && L.toast('Flick the ball up toward the cups'); return }
         if (padOn(V)) { const r0 = reach(a.Z); a.Z = Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, CP.ZC + (a.P - CP.P0 - .17) * 130)); /* the cups are on the pad now, so a swipe that reaches them reaches them */ padSet(); const r1 = reach(a.Z); stdCam(); if (r0 > 0 && r1 > 0) a.X = Math.max(-60, Math.min(60, a.X * r1 / r0)) }
         const z = K.cpAssist(V.p.cups[other(V.p.team)], a.X, a.Z); V.can = false; L.send({ t: 'g', a: 'throw', X: +z.X.toFixed(2), d: +z.Z.toFixed(1) }); L.buzz && L.buzz(12); L.sfx && L.sfx('tap') };

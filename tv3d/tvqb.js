@@ -502,15 +502,15 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
   function wirePad(pad) {
     const dot = pad.querySelector('.dot'), show = () => { if (!PH.aim) return; const r = pad.getBoundingClientRect(); dot.style.left = ((PH.aim.x - XMIN) / (GZ + 10 - XMIN) * r.width).toFixed(0) + 'px'; dot.style.top = (PH.aim.y / FH * r.height).toFixed(0) + 'px' };
     show();
-    pad.addEventListener('pointerdown', e => { e.preventDefault(); const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || PH.thrown === p.kid) return; try { pad.setPointerCapture(e.pointerId) } catch (_) { }
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || PH.thrown === p.kid) return; PH.pid = e.pointerId; try { pad.setPointerCapture(e.pointerId) } catch (_) { }
       if (p.phase === 'aim' && !PH.hiked) { PH.hiked = true; PH.aim = { x: 12, y: MID }; L.g('hike'); pad.classList.add('hiked'); const h = pad.querySelector('.hint'); if (h) h.textContent = 'Drag to aim, let go to throw'; try { navigator.vibrate && navigator.vibrate(12) } catch (_) { } }
       PH.start = { x: e.clientX, y: e.clientY, ax: PH.aim ? PH.aim.x : 12, ay: PH.aim ? PH.aim.y : MID, first: PH.moved === 0 }; show() });
-    pad.addEventListener('pointermove', e => { if (!PH.start || !PH.aim) return; const r = pad.getBoundingClientRect(), dx = e.clientX - PH.start.x, dy = e.clientY - PH.start.y; if (Math.hypot(dx, dy) > 6) PH.moved++;
+    pad.addEventListener('pointermove', e => { if (!PH.start || !PH.aim || e.pointerId !== PH.pid) return; const r = pad.getBoundingClientRect(), dx = e.clientX - PH.start.x, dy = e.clientY - PH.start.y; if (Math.hypot(dx, dy) > 6) PH.moved++;
       PH.aim.x = Math.max(XMIN + 2, Math.min(GZ + 9, PH.start.ax + dx / r.width * AXX)); PH.aim.y = Math.max(.5, Math.min(FH - .5, PH.start.ay + dy / r.height * AXY)); show(); queueAim() });
-    const up = () => { const st = PH.start; PH.start = null; if (!st || !PH.aim) return; const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || p.phase !== 'play' && p.phase !== 'aim') return;
+    const up = e => { if (e.pointerId !== PH.pid) return; const st = PH.start; PH.start = null; if (!st || !PH.aim) return; const p = L.state && L.state.pub; if (!p || p.kicker !== L.seat || p.phase !== 'play' && p.phase !== 'aim') return;
       if (st.first && PH.moved === 0) return; // the hike touch on its own doesn't throw
       PH.thrown = p.kid; sendAim(); L.g('throw', { kid: p.kid, x: +PH.aim.x.toFixed(2), y: +PH.aim.y.toFixed(2) }); pad.classList.add('wait'); const h = pad.querySelector('.hint'); if (h) h.textContent = 'Watch the TV!' };
-    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+    pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', e => { if (e.pointerId === PH.pid) PH.start = null });
   }
   L.game('tvqb', {
     title: 'QB Toss', hideHost: true, noBubble: true, noLeadBan: true,
