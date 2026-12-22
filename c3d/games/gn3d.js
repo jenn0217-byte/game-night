@@ -75,7 +75,12 @@ const OUTFIT = { holiday_sweater: { top: 'sweater', topHex: '#D8343F' }, pajamas
   moto_jacket: { top: 'sweater', topHex: '#2B2A30' }, graphic_tee: { top: 'tshirt', topHex: '#1E1E24' },
   party_dress: { top: 'dress', topHex: '#E7478F' }, pleated_skirt: { bottom: 'skirt', pants: '#2E3E6E' }, mini_jean: { bottom: 'skirt', pants: '#4F7DB8' }, mini_lace: { bottom: 'skirt', pants: '#F7F2EC' }, mini_tennis: { bottom: 'skirt', pants: '#F6F6F8' }, mini_leather: { bottom: 'skirt', pants: '#26262B' }, mini_wrap: { bottom: 'skirt', pants: '#C94F6D' }, mini_cargo: { bottom: 'skirt', pants: '#A89466' }, mini_tier: { bottom: 'skirt', pants: '#F29BB8' }, mini_sequin: { bottom: 'skirt', pants: '#C9A0F0' }, mini_leopard: { bottom: 'skirt', pants: '#D9A35B' } /* wear-p9 */,
   baggy_jeans: { bottom: 'jeans', pants: '#7FA3CC' }, flare_leggings: { bottom: 'jeans', pants: '#26262C' } }; /* wear-p4 */ /* wear-p3: an outfit replaces the top while worn */
-export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-cheek', 'w-ears', 'w-back', 'w-body', 'w-legs', 'w-feet'];
+/* wear-p10 */ Object.assign(WMAP, { 'w-sun': 'sun_hat', 'w-beret': 'beret', 'w-flcr': 'flower_crown', 'w-cat': 'cat_ears', 'w-cowb': 'cowboy_hat', 'w-bclip': 'butterfly_clips', 'w-glst': 'glasses_star', 'w-glct': 'glasses_cateye', 'w-hearts': 'heart_earrings',
+  'w-wings': 'butterfly_wings', 'w-pearl': 'pearl_necklace', 'w-locket': 'heart_locket', 'w-scarf': 'cozy_scarf', 'w-vars': 'varsity_jacket', 'w-socc': 'soccer_jersey', 'w-strp': 'striped_tee', 'w-tied': 'tiedye_tee', 'w-hswt': 'heart_sweater', 'w-fldr': 'flower_dress', 'w-dotd': 'dotty_dress', 'w-mary': 'mary_janes', 'w-comb': 'combat_boots', 'w-hsnk': 'heart_sneakers' });
+Object.assign(OUTFIT, { varsity_jacket: { top: 'sweater', topHex: '#2F4FA8', nc: 1, fab: 1, rib: 1 }, soccer_jersey: { top: 'tshirt', topHex: '#E4344A' }, striped_tee: { top: 'tshirt', topHex: '#2F66B8' }, tiedye_tee: { top: 'tshirt', topHex: '#FF8CC6' }, heart_sweater: { top: 'sweater', topHex: '#EE86B0' },
+  flower_dress: { top: 'dress', topHex: '#6FB7E0' }, dotty_dress: { top: 'dress', topHex: '#D9364A' } });
+/* nc: the knitted roll neck is left off (the jacket brings its own collar); fab: which cloth */ Object.assign(OUTFIT.chef_coat, { nc: 1, fab: 6 }); Object.assign(OUTFIT.denim_jacket, { nc: 1, fab: 4 }); Object.assign(OUTFIT.moto_jacket, { nc: 1, fab: 0 });
+export const WEAR_SLOTS = ['w-head', 'w-hair', 'w-face', 'w-cheek', 'w-ears', 'w-neck', 'w-back', 'w-body', 'w-legs', 'w-feet'];
 Object.assign(WMAP, { 'w-beanie': 'beanie', 'w-bucket': 'bucket_hat', 'w-frk': 'freckles', 'w-gems': 'face_gems' }); /* wear-p8 set 8 */
 Object.assign(WMAP, { 'w-dress': 'party_dress', 'w-pleat': 'pleated_skirt', 'w-mjean': 'mini_jean', 'w-mlace': 'mini_lace', 'w-mten': 'mini_tennis', 'w-mlea': 'mini_leather', 'w-mwrap': 'mini_wrap', 'w-mcargo': 'mini_cargo', 'w-mtier': 'mini_tier', 'w-mseq': 'mini_sequin', 'w-mleo': 'mini_leopard', 'w-baggy': 'baggy_jeans', 'w-flare': 'flare_leggings' }); /* wear-p4 */
 function wearOf(c) { const s = c && c.shop, w = s && s.wear; if (!w) return []; const out = [];
@@ -107,16 +112,57 @@ export async function init(opt) {
 function loadHair(style) { // one small GLB per style; cached, shared by every person wearing it
   let c = hairGl.get(style); if (c) return c.p;
   const s = HAIRS.find(x => x.name === style); c = { gl: null }; hairGl.set(style, c);
-  const tx = h3tex(s); c.p = s ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p]).then(([gl]) => (c.gl = gl)).catch(() => null) : Promise.resolve(null); return c.p }
+  const tx = h3tex(s); c.p = s ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p]).then(([gl]) => { try { hr4tuft(gl, style); hr4soft(gl, style) } catch (_) { } return (c.gl = gl) }).catch(() => null) : Promise.resolve(null); return c.p }
 export async function preload(ch) { if (!ready) return; await ready; const L = look(ch), s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : (HAIRS[0] && HAIRS[0].name); if (s) await loadHair(s); if (WEAR && L.wear) await WEAR.preload(L.wear) }
 let WEAR = null; /* wear-p2 */
+/* arm2-begin */
+const ARM2 = typeof location === 'undefined' || !/[?&]arm2=0\b/.test(location.search), A2K = { up: .0078, el: .0078, fo: .0078, wr: .0046, hand: 1.10 };
+function armUp(root) { if (!ARM2) return; const seen = new Set(), v = new T.Vector3(), q = new T.Vector3(), d = new T.Vector3(), m4 = new T.Matrix4();
+  const lerp = (a, b, t) => { t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t); return a + (b - a) * t };
+  root.traverse(o => { if (!o.isSkinnedMesh || seen.has(o.geometry)) return; const g = o.geometry; seen.add(g); const P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight; if (!P || !J || !W) return;
+    const B = o.skeleton.bones, at = n => { const i = B.findIndex(b => b.name === n); return i < 0 ? null : new T.Vector3().setFromMatrixPosition(m4.copy(o.skeleton.boneInverses[i]).invert()) };
+    const side = B.map(b => !/^(upper_arm|forearm|hand|palm|thumb|index|middle|ring|little)/.test(b.name) ? 0 : /L$/.test(b.name) ? 1 : 2), hand = B.map(b => /^(hand|palm|thumb|index|middle|ring|little)/.test(b.name));
+    const S = ['L', 'R'].map(s => { const a = at('upper_arm' + s), b = at('forearm' + s), c = at('hand' + s); return a && b && c ? { a, b, c } : null }); if (!S[0] || !S[1]) return;
+    const i0 = B.findIndex(b => b.name === 'chest'), k = i0 < 0 ? 1 : 1 / new T.Vector3().setFromMatrixScale(o.skeleton.boneInverses[i0]).x; /* mesh units in one metre */ let hit = 0;
+    for (let i = 0; i < P.count; i++) { let w1 = 0, w2 = 0, h = 0, all = 0; for (let c = 0; c < 4; c++) { const j = J.getComponent(i, c), w = W.getComponent(i, c); all += w; if (side[j] === 1) w1 += w; else if (side[j] === 2) w2 += w; if (hand[j]) h += w }
+      const w = Math.max(w1, w2) / (all || 1); if (w < .004) continue; h /= all || 1; const s = S[w1 >= w2 ? 0 : 1]; v.fromBufferAttribute(P, i);
+      if (h > 0) { v.sub(s.c).multiplyScalar(1 + (A2K.hand - 1) * h).add(s.c) }
+      q.copy(s.b).sub(s.a); const L1 = q.length(), t1 = d.copy(v).sub(s.a).dot(q) / (L1 * L1); d.copy(s.c).sub(s.b); const L2 = d.length(), t2 = q.copy(v).sub(s.b).dot(d) / (L2 * L2);
+      let k2, ax; if (t2 <= 0 && t1 < 1 || t1 < .97) { const t = Math.max(-.2, Math.min(1, t1)); ax = q.copy(s.b).sub(s.a).multiplyScalar(t).add(s.a); k2 = t < .5 ? lerp(A2K.up * .8, A2K.up, t / .35) : lerp(A2K.up, A2K.el, (t - .5) / .5) }
+      else { const t = Math.max(0, Math.min(1.05, t2)); ax = q.copy(d).multiplyScalar(t).add(s.b); k2 = t < .4 ? lerp(A2K.el, A2K.fo, t / .4) : lerp(A2K.fo, A2K.wr, (t - .4) / .6) }
+      d.copy(v).sub(ax); const r = d.length(); if (r > 1e-9) v.addScaledVector(d, k2 * k * w * (1 - h) * Math.min(1, r / (.012 * k)) / r);
+      P.setXYZ(i, v.x, v.y, v.z); hit++ }
+    if (hit) { P.needsUpdate = true; if (P.data) P.data.needsUpdate = true; g.boundingSphere = null; g.boundingBox = null } }) }
+/* cloth2-p1: neckline and armholes of the tank and dress in smooth lines, waists that no longer poke through each other, shading of the plain tops without faint rings. Off: ?cloth2=0 */
+const CL2 = typeof location === 'undefined' || !/[?&]cloth2=0\b/.test(location.search);
+function clothUp(root) { if (!CL2) return; const v = new T.Vector3(), M = new T.Matrix4(), Mi = new T.Matrix4(), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+  root.traverse(o => { if (!o.isSkinnedMesh) return; const n = mname(o).replace(/^GEO-/, ''), sk = /^mk_(dress_skirt|dress_long_skirt|skirt|long_skirt)$/.test(n), tank = n === 'mk_tank', top = tank || n === 'mk_tee_body' || n === 'mk_tee_sleeves'; if (!sk && !top) return;
+    const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, c = P.count, I = g.index && g.index.array; if (!I) return; M.copy(o.matrixWorld); Mi.copy(M).invert(); const W = new Float32Array(c * 3);
+    for (let i = 0; i < c; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); W[3 * i] = v.x; W[3 * i + 1] = v.y; W[3 * i + 2] = v.z }
+    const put = i => { v.set(W[3 * i], W[3 * i + 1], W[3 * i + 2]).applyMatrix4(Mi); P.setXYZ(i, v.x, v.y, v.z) };
+    if (sk) { const dr = /dress/.test(n); for (let i = 0; i < c; i++) { const w = sm(dr ? .3 : .35, dr ? .375 : .368, W[3 * i + 1]); if (!w) continue; const dx = W[3 * i] + .003, dz = W[3 * i + 2] - .02, L = Math.hypot(dx, dz) || 1, d = dr ? .0052 : -.0045 - .003 * sm(0, .8, -dz / L); W[3 * i] += dx / L * d * w; W[3 * i + 2] += dz / L * d * w; put(i) } P.needsUpdate = true; if (P.data) P.data.needsUpdate = true; return }
+    const key = new Map(), id = new Int32Array(c); let m = 0; for (let i = 0; i < c; i++) { const k = Math.round(W[3 * i] * 2e4) + ',' + Math.round(W[3 * i + 1] * 2e4) + ',' + Math.round(W[3 * i + 2] * 2e4); let j = key.get(k); if (j === undefined) key.set(k, j = m++); id[i] = j }
+    const ed = new Set(); for (let t = 0; t < I.length; t += 3) for (let s = 0; s < 3; s++) { const a = id[I[t + s]], b = id[I[t + (s + 1) % 3]]; if (a !== b) ed.add(a < b ? a * 65536 + b : b * 65536 + a) } const E = [...ed];
+    if (tank) { let Q = new Float64Array(m * 3); for (let i = 0; i < c; i++) for (let k = 0; k < 3; k++) Q[3 * id[i] + k] = W[3 * i + k]; const Q0 = Q.slice();
+      for (let it = 0; it < 40; it++) { const l = it & 1 ? -.53 : .5, S = new Float64Array(m * 3), K = new Float64Array(m); for (const e of E) { const a = Math.floor(e / 65536), b = e % 65536; K[a]++; K[b]++; for (let k = 0; k < 3; k++) { S[3 * a + k] += Q[3 * b + k]; S[3 * b + k] += Q[3 * a + k] } }
+        for (let j = 0; j < m; j++) if (K[j] && Q0[3 * j + 1] > .43) for (let k = 0; k < 3; k++) Q[3 * j + k] += l * (S[3 * j + k] / K[j] - Q[3 * j + k]) }
+      for (let i = 0; i < c; i++) { const j = id[i], w = sm(.43, .47, Q0[3 * j + 1]); let y = Q[3 * j + 1]; for (let k = 0; k < 3; k++) W[3 * i + k] = Q0[3 * j + k] + (Q[3 * j + k] - Q0[3 * j + k]) * w; put(i) } P.needsUpdate = true; if (P.data) P.data.needsUpdate = true }
+    if (tank) { const F = x => .5655 + .0165 * Math.min(1, Math.abs((x + .003) / .036)) ** 2.4, B0 = .5845, rim = (z0, z1) => { const r = new Float32Array(20).fill(-1); for (let i = 0; i < c; i++) { const x = W[3 * i] + .003, z = W[3 * i + 2]; if (Math.abs(x) > .036 || z < z0 || z > z1) continue; const b = Math.min(19, Math.floor((x + .04) / .004)); if (W[3 * i + 1] > r[b]) r[b] = W[3 * i + 1] } return x => { const f = Math.max(0, Math.min(18.99, (x + .043) / .004 - .5)), j = Math.floor(f), u = f - j, p = r[j] < 0 ? r[j + 1] : r[j], q = r[j + 1] < 0 ? p : r[j + 1]; return p * (1 - u) + q * u } };
+      const f1 = rim(.075, 1), b1 = rim(-1, -.017); for (let i = 0; i < c; i++) { const x = W[3 * i], y = W[3 * i + 1], z = W[3 * i + 2], wx = 1 - sm(.030, .040, Math.abs(x + .003)); if (!wx) continue; const fr = z > .07; if (!fr && z > -.012) continue; const r = fr ? f1(x) : b1(x); if (r < 0) continue; W[3 * i + 1] = y + ((fr ? F(x) : B0) - r) * wx * sm(r - .03, r - .004, y); put(i) } }
+    if (n === 'mk_tee_body') { for (let i = 0; i < c; i++) { const w = sm(.578, .596, W[3 * i + 1]) * sm(.012, -.004, W[3 * i + 2]) * (1 - sm(.045, .06, Math.abs(W[3 * i] + .003))); if (w && v.fromBufferAttribute(N, i).z < -.15) { W[3 * i + 2] -= .0055 * w; put(i) } } P.needsUpdate = true; if (P.data) P.data.needsUpdate = true }
+    /* shading: real normals of the shape, averaged with their neighbours where the cloth is flat */
+    let A = new Float32Array(m * 3); const nrm = A => { for (let j = 0; j < A.length; j += 3) { const l = Math.hypot(A[j], A[j + 1], A[j + 2]) || 1; A[j] /= l; A[j + 1] /= l; A[j + 2] /= l } };
+    for (let t = 0; t < I.length; t += 3) { const a = 3 * I[t], b = 3 * I[t + 1], d = 3 * I[t + 2], ux = W[b] - W[a], uy = W[b + 1] - W[a + 1], uz = W[b + 2] - W[a + 2], x = W[d] - W[a], y = W[d + 1] - W[a + 1], z = W[d + 2] - W[a + 2], nx = uy * z - uz * y, ny = uz * x - ux * z, nz = ux * y - uy * x; for (const q of [a, b, d]) { const j = 3 * id[q / 3]; A[j] += nx; A[j + 1] += ny; A[j + 2] += nz } } nrm(A);
+    for (let it = 0; it < 10; it++) { const B = A.slice(); for (const e of E) { const a = 3 * Math.floor(e / 65536), b = 3 * (e % 65536); if (A[a] * A[b] + A[a + 1] * A[b + 1] + A[a + 2] * A[b + 2] < .72) continue; for (let k = 0; k < 3; k++) { B[a + k] += A[b + k]; B[b + k] += A[a + k] } } nrm(B); A = B }
+    const R = new Float32Array(c * 3), q = new T.Matrix3().getNormalMatrix(Mi); for (let i = 0; i < c; i++) { const j = 3 * id[i]; v.set(A[j], A[j + 1], A[j + 2]).applyMatrix3(q).normalize(); R[3 * i] = v.x; R[3 * i + 1] = v.y; R[3 * i + 2] = v.z } g.setAttribute('normal', new T.BufferAttribute(R, 3)) }) }
+/* arm2-end */
 function prep(g, hg) {
-  const root = g.scene; root.updateMatrixWorld(true);
+  const root = g.scene; root.updateMatrixWorld(true); armUp(root); /* arm2 */
   const headParts = []; if (hg) { hg.scene.updateMatrixWorld(true); hg.scene.traverse(o => { if (o.isMesh) headParts.push(o) }) }
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3(); root.traverse(o => { if (o.isMesh && /mk_body|body_(shoes|soles)|jen_head/.test(mname(o))) box.expandByObject(o) });
   for (const o of headParts) if (/jen_head/.test(o.name)) box.expandByObject(o);
-  root.position.y -= box.min.y; root.updateMatrixWorld(true);
+  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */
   const clips = {}; for (const a of g.animations) clips[a.name] = a;
   return { root, clips, height: box.max.y - box.min.y, headParts };
 }
@@ -182,6 +228,39 @@ function h3tex(s) { // the strand picture of a style: red = light/dark, green = 
   if (!H3 || !s || !s.tex) return null; let t = H3T.get(s.name); if (t) return t; t = new T.Texture(); t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 4; t.minFilter = T.LinearMipmapLinearFilter; H3T.set(s.name, t);
   t.userData.p = new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { t.image = im; t.userData.ok = 1; t.needsUpdate = true; ok() }; im.onerror = () => { t.userData.bad = 1; ok() }; im.src = HAIRD + s.tex + '?v=' + (s.v || 1) }); return t }
 const H3CUT = `{ vec2 q3 = vHuv * vec2(textureSize(uHt, 0)); float l3 = max(0., .5 * log2(max(dot(dFdx(q3), dFdx(q3)), dot(dFdy(q3), dFdy(q3))))), a3 = texture2D(uHt, vHuv).g * (1. + .22 * min(l3, 5.)); a3c = clamp((a3 - .46) / max(fwidth(a3), .02) + .5, 0., 1.); if (a3c < H3MIN) discard; }`;
+/* hr4-begin */
+const H4 = H3 && (typeof location === 'undefined' || !/[?&]hr4=0\b/.test(location.search)), H4B = { elvsdoublemhbraid: [.418, .272, 2], elvsfrenchbraidvariation: [.412, .258, 1], elvslarahair: [.337, .262, 1] };
+function hr4tuft(gl, style) { const B = H4 && H4B[style]; if (!B || !A) return; let host = null; A.root.traverse(o => { if (!host && o.isSkinnedMesh && /mk_body$/.test(mname(o))) host = o }); if (!host) return; const PM = host.parent.matrixWorld, v = new T.Vector3(), M = new T.Matrix4(), Mi = new T.Matrix4(), [y1, y0, two] = B;
+  gl.scene.traverse(o => { if (!o.isSkinnedMesh || o.geometry.userData.h4 || !o.geometry.index) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, n = P.count; g.userData.h4 = 1; M.compose(o.position, o.quaternion, o.scale).premultiply(PM); Mi.copy(M).invert(); const low = new Uint8Array(n), C = [];
+    for (let s = 0; s < two; s++) C.push({ x: 0, z: 0, k: 0, i: -1 });
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (v.z > -.09 || v.y > y1 + .012) continue; const c = C[two > 1 && v.x > -.003 ? 1 : 0]; if (v.y < y1) low[i] = 1; if (v.y > y1 - .008) { c.x += v.x; c.z += v.z; c.k++; c.i = i } } if (C.some(c => !c.k)) return;
+    const R = 18, U = 24, add = two * (R * U + 1), at = {}, ix = [], I = g.index.array; for (const nm of ['skinIndex', 'skinWeight']) { const A0 = g.attributes[nm], F = new (nm === 'skinIndex' ? Uint16Array : Float32Array)((n + add) * 4); for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) F[4 * i + c] = A0.getComponent(i, c); at[nm] = F }
+    /* the braid bends softly: head, upper and lower braid bone blend over a wide stretch (it sheared like cut paper in a swing) */
+    const bi = q => o.skeleton.bones.findIndex(b => BNM(b.name) === q || b.name === q), b0 = bi('head'), b1 = bi('hairB1'), b2 = bi('hairB2'), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+    if (b0 >= 0 && b1 >= 0 && b2 >= 0) for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); if (v.y > .645 || v.z > -.085) continue; const d = sm(.55, .40, v.y), h = (1 - d) * sm(.545, .645, v.y); at.skinIndex.set([b2, b1, b0, 0], 4 * i); at.skinWeight.set([d, 1 - d - h, h, 0], 4 * i) }
+    const P2 = new Float32Array((n + add) * 3), N2 = new Float32Array((n + add) * 3), nm = new T.Matrix3().getNormalMatrix(Mi); for (let i = 0; i < n; i++) { P2[3 * i] = P.getX(i); P2[3 * i + 1] = P.getY(i); P2[3 * i + 2] = P.getZ(i); N2[3 * i] = N.getX(i); N2[3 * i + 1] = N.getY(i); N2[3 * i + 2] = N.getZ(i) }
+    for (let t = 0; t < I.length; t += 3) if (!(low[I[t]] && low[I[t + 1]] && low[I[t + 2]])) ix.push(I[t], I[t + 1], I[t + 2]);
+    /* the tuft: a thin wound tie, then a full brush that narrows to a soft point, with shallow locks */
+    const pf = t => t < .13 ? .0175 + .0035 * Math.sin(t / .13 * Math.PI) : .0125 + .0165 * Math.sin(Math.min(1, (t - .13) / .3) * Math.PI / 2) * Math.pow(Math.max(0, 1 - Math.max(0, (t - .3) / .7) ** 1.9), .72) - .0125 * Math.max(0, (t - .3) / .7) ** 2;
+    let w0 = n; C.forEach((c, s) => { c.x /= c.k; c.z /= c.k; const H = y1 + .008 - y0, put = (x, y, z, a, b, d) => { v.set(x, y, z).applyMatrix4(Mi); P2[3 * w0] = v.x; P2[3 * w0 + 1] = v.y; P2[3 * w0 + 2] = v.z; v.set(a, b, d).applyMatrix3(nm).normalize(); N2[3 * w0] = v.x; N2[3 * w0 + 1] = v.y; N2[3 * w0 + 2] = v.z; for (const q of ['skinIndex', 'skinWeight']) for (let e = 0; e < 4; e++) at[q][4 * w0 + e] = at[q][4 * c.i + e]; return w0++ };
+      const at0 = w0, cur = t => [c.x + (two > 1 ? (s ? 1 : -1) * .012 * t * t : .01 * t * t), c.z - .006 * Math.sin(t * 2)];
+      for (let r = 0; r < R; r++) { const t = r / R, sl = (pf(t + .01) - pf(Math.max(0, t - .01))) / (H * .02), [X, Z] = cur(t); for (let u = 0; u < U; u++) { const a = u / U * 2 * Math.PI, tw = 5 * a + t * 2.4, lk = t < .13 ? 0 : .10 * Math.min(1, (t - .13) * 6), rr = pf(t) * (1 + lk * Math.cos(tw)); put(X + Math.cos(a) * rr, y1 + .008 - H * t, Z + Math.sin(a) * rr, Math.cos(a) + 5 * lk * Math.sin(tw) * -Math.sin(a), sl, Math.sin(a) + 5 * lk * Math.sin(tw) * Math.cos(a)) } }
+      const [X, Z] = cur(1), tip = put(X, y0, Z, 0, -1, 0); for (let r = 0; r < R - 1; r++) for (let u = 0; u < U; u++) { const a = at0 + r * U + u, b = at0 + r * U + (u + 1) % U; ix.push(a, b, a + U, b, b + U, a + U) } for (let u = 0; u < U; u++) ix.push(at0 + (R - 1) * U + u, at0 + (R - 1) * U + (u + 1) % U, tip) });
+    g.setIndex(n + add > 65535 ? new T.BufferAttribute(new Uint32Array(ix), 1) : new T.BufferAttribute(new Uint16Array(ix), 1)); for (const k of Object.keys(g.attributes)) if (!/^(position|normal|skin)/.test(k)) g.deleteAttribute(k);
+    g.setAttribute('position', new T.BufferAttribute(P2, 3)); g.setAttribute('normal', new T.BufferAttribute(N2, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(at.skinIndex, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(at.skinWeight, 4)); g.boundingSphere = null; g.boundingBox = null }) }
+/* long loose hair: head, upper and lower hair bones blend over a wide stretch and round the sides, and the lengths follow the head a little more
+   (they were tied to one bone each, so the lengths tore into flaps at the neck in a batting stance) */
+function hr4soft(gl, style) { if (!H4 || H4B[style] || !A) return; let host = null; A.root.traverse(o => { if (!host && o.isSkinnedMesh && /mk_body$/.test(mname(o))) host = o }); if (!host) return; const PM = host.parent.matrixWorld, v = new T.Vector3(), M = new T.Matrix4(), sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+  gl.scene.traverse(o => { if (!o.isSkinnedMesh || o.geometry.userData.h4) return; const g = o.geometry, P = g.attributes.position, S = g.attributes.skinIndex, W = g.attributes.skinWeight, n = P.count, bi = q => o.skeleton.bones.findIndex(b => BNM(b.name) === q || b.name === q), hd = bi('head');
+    const CH = [['B', 180], ['R', -112], ['RF', -60], ['LF', 60], ['L', 112]].map(([k, a]) => ({ a, u: bi('hair' + k + '1'), d: bi('hair' + k + '2') })); if (hd < 0 || CH.some(c => c.u < 0 || c.d < 0)) return;
+    const hb = new Map(); CH.forEach((c, k) => { hb.set(c.u, k); hb.set(c.d, k) }); const seen = new Set(), on = new Uint8Array(n); let low = 9; for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) if (W.getComponent(i, c) > .02 && hb.has(S.getComponent(i, c))) { seen.add(hb.get(S.getComponent(i, c))); on[i] = 1 } if (seen.size < 3) return;
+    M.compose(o.position, o.quaternion, o.scale).premultiply(PM); const I2 = new Uint16Array(n * 4), W2 = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) { for (let c = 0; c < 4; c++) { I2[4 * i + c] = S.getComponent(i, c); W2[4 * i + c] = W.getComponent(i, c) } v.fromBufferAttribute(P, i).applyMatrix4(M); if (!on[i] && v.y > .70) continue;
+      const az = Math.atan2(v.x + .0028, v.z - .01) * 180 / Math.PI; let k = 0; const q = CH.map(c => { let d = Math.abs(az - c.a) % 360; return d > 180 ? 360 - d : d }), or = [0, 1, 2, 3, 4].sort((a, b) => q[a] - q[b]), c0 = CH[or[0]], c1 = CH[or[1]], f = .5 * sm(0, 1, q[or[0]] / ((q[or[0]] + q[or[1]]) / 2 || 1));
+      const all = (1 - sm(.44, .74, v.y)) * H4F; const lo = sm(.56, .40, v.y) * all, up = all - lo; const C = [[hd, 1 - all], [c0.u, up * (1 - f) + lo * (1 - f) * .5], [c1.u, (up + lo * .5) * f], [c0.d, lo * .5]]; let t = 0; C.forEach(c => t += c[1]); C.forEach((c, j) => { I2[4 * i + j] = c[0]; W2[4 * i + j] = c[1] / t }) }
+    g.userData.h4 = 1; g.setAttribute('skinIndex', new T.BufferAttribute(I2, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W2, 4)) }) }
+const H4F = .62;
+/* hr4-end */
 function hr3(mat, tex) {
   if (!H3 || !LK9) return; const ob = mat.onBeforeCompile, ck = mat.customProgramCacheKey(), C0 = mat.clone, kd = tex ? 't' : 'p'; if (tex) mat.alphaToCoverage = true;
   mat.onBeforeCompile = (sh, r) => { if (ob) ob.call(mat, sh, r); sh.uniforms.uHn = h3noise(); if (tex) sh.uniforms.uHt = { value: tex };
@@ -199,7 +278,7 @@ function hr3(mat, tex) {
 { float az = atan(vHd9.x, -vHd9.z) / 6.2831853, dz = min(fwidth(az), fwidth(fract(az + .5))), y3 = vHd9.y, wv = .003 * sin(y3 * 17. + 6. * sin(az * 25.13)) , k3 = ` + (tex ? 'step(1. - 32. / float(textureSize(uHt, 0).y), vHuv.y)' : '1.') + `;
   float s1 = h3n(vec2((az + wv) * 64., y3 * 5.)).r, s2 = h3n(vec2((az + wv) * 192., y3 * 9.)).g, s3 = h3n(vec2((az + wv) * 384., y3 * 14.)).b;
   float w1 = 1. - smoothstep(.25, .8, dz * 64.), w2 = 1. - smoothstep(.25, .8, dz * 192.), w3 = 1. - smoothstep(.25, .8, dz * 384.), v3 = (s1 - .5) * .45 * w1 + (s2 - .5) * .9 * w2 + (s3 - .5) * .75 * w3;
-  h3s = mix(h3s, clamp(.5 + v3 * .8, 0., 1.), k3); diffuseColor.rgb *= 1. + v3 * .7 * k3; }`);
+  h3s = mix(h3s, clamp(.5 + v3 * .8, 0., 1.), k3); diffuseColor.rgb *= 1. + v3 * .7 * k3;` + (H4 && !tex ? ' diffuseColor.rgb *= mix(1.13, .93, smoothstep(-.18, .30, y3)); }' : ' }'));
     f = f.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n' + (tex ? 'normal = normalize(mix(normal, normalize(vBn3), .62));' : 'normal = normalize(mix(normal, normalize(vBn3), .3));'))
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, .78);')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -207,7 +286,7 @@ function hr3(mat, tex) {
 #if NUM_DIR_LIGHTS > 0
 { vec3 L3 = directionalLights[0].direction, V3 = normalize(vViewPosition), H3 = normalize(L3 + V3), F3 = normalize(vFl3 + 1e-4), c3 = diffuseColor.rgb; float nl = smoothstep(-.05, .55, dot(normal, L3)), j3 = (h3s - .5) * .34;
   float a = dot(normalize(F3 + normal * (.06 + j3)), H3), b = dot(normalize(F3 + normal * (-.16 + j3)), H3), p1 = pow(max(0., 1. - a * a), 40.), p2 = pow(max(0., 1. - b * b), 16.);
-  reflectedLight.directSpecular += min(c3 * .5 + .02, directionalLights[0].color * nl * ((c3 * .5 + .03) * p1 * smoothstep(.1, .95, h3s) * 1.3 + c3 * .3 * p2 * (.3 + h3s)) * ` + (tex ? '.24' : '.17') + `); }
+  reflectedLight.directSpecular += min(c3 * .5 + .02, directionalLights[0].color * nl * ((c3 * .5 + .03) * p1 * smoothstep(.1, .95, h3s) * 1.3 + c3 * .3 * p2 * (.3 + h3s)) * ` + (tex ? '.24' : '.17') + `); ` + (H4 && !tex ? `float hb = dot(normalize(vBn3), normalize(mix(L3, V3, .45) + vec3(0., .25, 0.))), q4 = smoothstep(.62, .80, hb + j3 * .55) * (1. - smoothstep(.84, .97, hb + j3 * .55)); reflectedLight.directSpecular += (c3 * .55 + .022) * q4 * nl * (.55 + .9 * h3s) * .62; ` : '') + `}
 #endif`);
     if (tex) f = f.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + (solid ? '' : 'gl_FragColor.a *= a3c;'));
     sh.fragmentShader = f };
@@ -248,14 +327,14 @@ function faceMat(L) { // skin + mouth (lips, line, open fill, teeth) + blush, fr
 function makeMats(L) {
   const skin = hexOf(OPT.skins, L.skin, 'peach'), hair = hexOf(OPT.haircol, L.hair, 'darkbrown'), top = L.topHex || hexOf(OPT.topcol, L.topcol, 'gray'); /* wear-p3 */
   const top2 = L.pattern === 'two_tone' ? (L.topcol2 ? hexOf(OPT.topcol, L.topcol2, 'white') : '#F2F2EE') : top;
-  const tk = { hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3; /* hr3 */
+  const tk = L.fab ?? ({ hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3); /* hr3 wear-p10 */
   const eU = { uLid: { value: 0 }, uGz: { value: new T.Vector2() } }, eS = new T.Color(skin);
   return {
     'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(shade(skin, -.02)),
     'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.05)),
     'MAT-jen_eye_brown': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'L', eU, eS), 'MAT-jen_eye_brown.R': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'R', eU, eS),
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
-    'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, 5), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
+    'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, L.fab == null || L.rib ? 5 : L.fab), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
     'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': fabStd(L.pants || '#2F3D63', { roughness: .8 }, 4), 'MAT-body_jeans_seam': std('#d9a441'),
     'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7 }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6'), eyeU: eU
@@ -590,7 +669,7 @@ class Person {
       if (n === 'jen_eyeR' && nm === 'MAT-jen_eye_brown') mm = mats['MAT-jen_eye_brown.R'];
       if (mm) m.material = mm }
     const O = OUTF(), top = O.tops[L.top] ? L.top : 'hoodie', dress = (O.dress_tops || []).includes(top);
-    const show = new Set([...(O.tops[top] || []), ...(dress ? [] : (O.bottoms[L.bottom] || O.bottoms.jeans || [])), ...(O.shoes[L.shoes] || O.shoes.sneakers || [])]);
+    const show = new Set([...(O.tops[top] || []), ...(dress ? [] : (O.bottoms[L.bottom] || O.bottoms.jeans || [])), ...(O.shoes[L.shoes] || O.shoes.sneakers || [])]); if (L.nc) show.delete('mk_rib_collar'); /* wear-p10 */
     const all = new Set(); for (const g of ['tops', 'bottoms', 'shoes']) for (const k in O[g] || {}) for (const n of O[g][k]) all.add(n);
     for (const n of all) if (this.meshes[n]) this.meshes[n].visible = show.has(n);
     // fit the skin under the clothes (FIT_ keys) - re-applied every frame because clip morph tracks write the whole weight array
