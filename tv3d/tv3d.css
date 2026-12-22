@@ -329,3 +329,8 @@ html:root .bxmash{background:linear-gradient(#F2559A,#C2337A)!important;color:#f
 @media(orientation:portrait){html:root #tvstage .bxbar>.av{flex:none!important;width:70px!important;height:70px!important}html:root #tvstage .bxbar .in{min-width:0;flex:1}html:root #tvstage .bxbar .nm{font-size:36px!important}html:root #tvstage .bxclock small{font-size:26px!important;letter-spacing:.04em!important}}
 /* Boxing on a short phone: the words fit on the gloves */
 @media(max-height:850px) and (orientation:portrait){#gm .bxc{gap:6px}#gm .bxc .bxdg button{height:42px;font-size:16px}#gm .bxc .bxpad{gap:1px}#gm .bxc .bxpad b{font-size:21px;line-height:1.05}#gm .bxc .bxpad span{font-size:12.5px;line-height:1.16;padding:0 4px}#gm .bxc .bxinfo{margin:0;line-height:1.1}#gm .bxc .bxmo:empty{display:none}}
+/* spx-p14: Tanks in the shared letters; its tiny lines on the picture repeat the words below, so they go; readable button letters and place */
+#gm :is(.tkhead,.tkinfo,.tkpw,.tkpow button,.tkfire,.tkclk),#gm .tkhead b{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:700!important}
+@media(orientation:portrait){html:root #tvstage :is(.tkturn,.tkmapn){display:none!important}}
+#gm .sb button>i{color:#fff!important}
+#gm .xinfo .xpl1{color:#9A5B00!important}
