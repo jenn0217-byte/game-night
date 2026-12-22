@@ -194,9 +194,9 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
     return ev ? '' : `${nm(S, p.turn)}’s turn`;
   }
   function rowsLayout(el, n) {
-    const W = el.clientWidth || 1600, H = el.clientHeight || 800, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
-    const rh = Math.min((H - pad * 2) / n, H * .2), top = (H - rh * n) / 2;
-    return { W, H, hubD, hubX, hubY: H / 2 - hubD / 2, rowsX, rh, top };
+    const DE = document.documentElement, XR = DE.classList.contains('tv3d') && innerHeight > innerWidth && !DE.classList.contains('big') ? .8 : 1 /* nf22-xroom: room for the X under the last train on an upright phone */, W = el.clientWidth || 1600, H = (el.clientHeight || 800) * XR, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
+    const rh = Math.min((H - pad * 2) / n, H * (XR < 1 ? .3 : .2)), top = (H - rh * n) / 2;
+    return { W, H: H / XR, hubD, hubX, hubY: H / 2 - hubD / 2, rowsX, rh, top };
   }
   function trainRow(S, tr, G, i, can, fz) {
     const p = S.pub, t = (p.trains[tr] || {}).t || [], open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), c = col(tr);

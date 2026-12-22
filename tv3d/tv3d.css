@@ -603,6 +603,16 @@ html.foc body[data-ph=guess] #gm .ddph .dgsee{display:none!important}
 html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait b{font-size:34px}html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait span{font-size:18px}
 @media (orientation:portrait){html.tv3d:not(.big) #tvstage .qbcam{transform:scale(.62);transform-origin:0 0}}
 html.tv3d.land #tvstage .rs3sb{margin-left:120px}html.tv3d:not(.land):not(.big) body:not([data-ph=setup]):not([data-ph=over]) #tvstage .rs3sb{display:none!important}
+/* nf22-dm6: 11 or more dominoes stand six in a row, so the whole hand fits */
+@media (max-width:599px) and (min-height:740px){html.tv3d:not(.land):root body .dmph .dmhand.dmhand:has(.dmh:nth-child(11)):not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}}
+/* nf22-sn: Snowball Fight, words and faces you can read at a glance */
+@media (min-width:360px) and (min-height:700px){html.tv3d:not(.land):root body #gm .sntg button{flex:1 1 0;min-width:0;font-size:max(16px,calc(13px/var(--pz,1)));padding:8px 4px}
+html.tv3d #gm .sntg button{position:relative}html.tv3d #gm .sntg button.lock::after{position:absolute;right:7px;top:5px}
+html.tv3d:not(.land):root body #gm .snc .sntg button .av{width:52px!important;height:52px!important}
+html.tv3d:not(.land):root body #gm .snc .snduck{font-size:max(30px,calc(24px/var(--pz,1)))}
+html.tv3d:not(.land):root body #gm .snc .snduck small,html.tv3d:not(.land):root body #gm .snc .snthrow span{font-size:max(18px,calc(14.5px/var(--pz,1)));line-height:1.15}
+html.tv3d:not(.land):root body #gm .snc .snthrow b{font-size:max(40px,calc(32px/var(--pz,1)))}
+html.tv3d:not(.land):root body #gm .snc .snhd small{font-size:max(17px,calc(14px/var(--pz,1)))}}
 /* nf22-ph end */
 /* sp36 phone sports: while the ball is on its way or the result shows, only two short lines stand under the picture */
 html:not(.land) body[data-idle="1"]:not([data-ph=setup]) #gm :is(.fig,.arres,.skres,.dtres){display:none!important}body[data-idle="1"] #gm .qbpad.wait{display:none!important}
