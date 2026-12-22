@@ -358,3 +358,16 @@ html:not(.land) #tvstage .tsetup:has(.tkprev)>:not(.tkprev){display:none!importa
 body[data-ph=setup] #gm h1:first-of-type{padding-right:0!important;width:fit-content!important;max-width:calc(100% - 62px)!important}
 /* rv10-pond: Go Fish: readable count under the pond on a phone */
 #tvstage .gqpond .lab{font-size:40px!important;padding:6px 20px!important}
+/* wk-p28 Ornament Toss, Chimney Drop, Snowman Stack on an upright phone */
+html.xph .xcv{inset:0!important;height:100%!important;border-radius:0!important}
+html.xph #tvstage .xhud{top:44px!important;right:26px!important}html.xph #tvstage .xhud .timer{font:600 58px/1 Fredoka,sans-serif!important;color:#C2337A!important;background:#fff!important;min-width:104px;height:104px;padding:0!important;border-radius:52px!important;display:grid!important;place-items:center;box-shadow:0 6px 0 rgba(20,5,30,.28)!important;border:0!important}
+html.xph body .xpad{min-height:0!important;gap:4px!important;padding:8px 10px 12px;border-radius:26px!important}
+html.xph body .xpad b{font-size:27px!important}html.xph body .xpad span{font-size:16px!important}
+html.xph body .xpad.xchim .xgift{width:96px;height:96px;background:url(games/chimart/present0.webp) center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 7px 5px rgba(90,10,55,.38));border-radius:0}
+html.xph body .xpad.xchim .xgift:before,html.xph body .xpad.xchim .xgift:after{display:none}
+html.xph body .xpad.xsnow .xball{width:96px;height:96px;background:url(games/snowart/ball.webp) center/contain no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 7px 5px rgba(90,10,55,.38))}
+html.xph body .xpad.xorn .xbau{width:78px!important;height:78px!important;flex:0 0 78px!important;margin-top:18px!important;box-shadow:inset -7px -9px 14px rgba(0,0,40,.3),0 7px 8px rgba(90,10,55,.3)!important;background:radial-gradient(circle at 33% 28%,#fff 0,#fff 7%,rgba(255,255,255,0) 26%),var(--pc,#FF5FA8)!important}
+html.xph body .xpad.xorn .xbau:before{width:24px;height:17px;margin-left:-12px;top:-13px;border-radius:5px;background:linear-gradient(90deg,#B98A22,#F3D77E 45%,#B98A22)}
+
+/* wk-p28f */
+@media (orientation:landscape) and (max-height:520px){html:not(.xph) body .xpad.xsnow .xball{width:76px;height:76px;flex:0 0 76px;background:url(games/snowart/ball.webp) center/contain no-repeat;box-shadow:none}html:not(.xph) body .xpad.xchim .xgift{width:76px;height:76px;flex:0 0 76px;background:url(games/chimart/present0.webp) center/contain no-repeat;box-shadow:none;border-radius:0}html:not(.xph) body .xpad.xchim .xgift:before,html:not(.xph) body .xpad.xchim .xgift:after{display:none}}

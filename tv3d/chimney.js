@@ -4,7 +4,7 @@
    pass; one gold chimney per street counts double; 3 in a row is ON A ROLL (+5 each); light every house on a pass for
    WHOLE STREET +30. Lanes rotate every pass so nobody keeps the high (harder) lane. 45 s. Drawn fallbacks until art loads. */
 window.ChimneyDrop = function (E) {
-  const { W, H, COL, text, headAt } = E, INK = '#16224A', GROUND = H - 46;
+  const { W, H, COL, text, headAt } = E, INK = '#16224A', PH = E.ph /* wk-p28 */, GROUND = H - (PH ? 118 : 46), GV = PH ? 1100 : 700, CF = PH ? .35 : 1, BON = PH ? 15 : 30;
   const sfx = k => { try { E.sfx(k) } catch (_) { } };
   /* ---------- art ---------- */
   const ART = E.chimBase || 'games/chimart/', PIC = {};
@@ -19,10 +19,10 @@ window.ChimneyDrop = function (E) {
     if (SKY) return SKY; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const q = cv.getContext('2d');
     const g = q.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0D1640'); g.addColorStop(.45, '#1B2A66'); g.addColorStop(.72, '#33508F'); g.addColorStop(.9, '#5F7FB8'); q.fillStyle = g; q.fillRect(0, 0, W, H);
     let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
-    for (let i = 0; i < 150; i++) { const z = rnd(); q.globalAlpha = .3 + z * .7; q.fillStyle = '#fff'; q.beginPath(); q.arc(rnd() * W, 90 + rnd() * 430, .8 + z * 1.8, 0, 7); q.fill() } q.globalAlpha = 1;
-    const mx = 1240, my = 150, mg = q.createRadialGradient(mx, my, 20, mx, my, 170); mg.addColorStop(0, 'rgba(255,240,190,.35)'); mg.addColorStop(1, 'rgba(255,240,190,0)'); q.fillStyle = mg; q.beginPath(); q.arc(mx, my, 170, 0, 7); q.fill();
+    for (let i = 0; i < 150; i++) { const z = rnd(); q.globalAlpha = .3 + z * .7; q.fillStyle = '#fff'; q.beginPath(); q.arc(rnd() * W, 90 + rnd() * (PH ? H * .55 : 430), .8 + z * 1.8, 0, 7); q.fill() } q.globalAlpha = 1;
+    const mx = PH ? W - 130 : 1240, my = PH ? 210 : 150, mg = q.createRadialGradient(mx, my, 20, mx, my, 170); mg.addColorStop(0, 'rgba(255,240,190,.35)'); mg.addColorStop(1, 'rgba(255,240,190,0)'); q.fillStyle = mg; q.beginPath(); q.arc(mx, my, 170, 0, 7); q.fill();
     const mm = q.createRadialGradient(mx - 14, my - 14, 4, mx, my, 44); mm.addColorStop(0, '#FFFBE6'); mm.addColorStop(1, '#F3E2A8'); q.fillStyle = mm; q.beginPath(); q.arc(mx, my, 42, 0, 7); q.fill();
-    const k = W / 1920, Y = y => H - (960 - y) * k * 1.0;
+    const k = PH ? .9 : W / 1920, Y = y => H - (PH ? 78 : 0) - (960 - y) * k * 1.0;
     const pk = [[0, 640], [140, 520], [260, 600], [420, 470], [600, 610], [760, 500], [930, 615], [1120, 480], [1300, 600], [1480, 505], [1660, 610], [1800, 530], [1920, 590]];
     q.fillStyle = '#3A5A98'; q.beginPath(); q.moveTo(0, H); pk.forEach(([x, y]) => q.lineTo(x * k, Y(y))); q.lineTo(W, H); q.fill();
     q.fillStyle = 'rgba(223,232,248,.9)'; for (const [x, y] of [[140, 520], [420, 470], [1120, 480], [1480, 505]]) { q.beginPath(); q.moveTo(x * k, Y(y)); q.lineTo((x + 45) * k, Y(y + 40)); q.lineTo((x + 20) * k, Y(y + 35)); q.lineTo((x - 10) * k, Y(y + 55)); q.lineTo((x - 37) * k, Y(y + 32)); q.fill() }
@@ -31,11 +31,11 @@ window.ChimneyDrop = function (E) {
     return SKY = cv;
   }
   /* ---------- street ---------- */
-  const HW = () => 250 + Math.random() * 30;
+  const HW = () => PH ? 205 + Math.random() * 15 : 250 + Math.random() * 30;
   function street() {
-    const hs = []; let x = 70 + Math.random() * 40, i = 0; const id0 = Math.floor(Math.random() * 1e6);
-    while (x < W - 230) { const w = HW(), art = 'cabin' + (i % 4), flip = Math.random() < .5, dh = w * 852 / 1104, top = GROUND + 8 - dh, cx = x + w * (flip ? .325 : .675), ct = top + dh * .135;
-      hs.push({ id: id0 + '_' + i, x, w, dh, top, art, flip, cx, ct, roof: ['#8A2F36', '#2F4C7A', '#4C3478', '#256A4E'][i % 4], wall: ['#8A5A33', '#7A4C28', '#96683C'][i % 3] }); x += w + 20 + Math.random() * 70; i++ }
+    const hs = []; let x = PH ? 16 + Math.random() * 24 : 70 + Math.random() * 40, i = 0; const id0 = Math.floor(Math.random() * 1e6);
+    while (x < W - (PH ? 215 : 230)) { const w = HW(), art = 'cabin' + (i % 4), flip = Math.random() < .5, dh = w * 852 / 1104, top = GROUND + 8 - dh, cx = x + w * (flip ? .325 : .675), ct = top + dh * .135;
+      hs.push({ id: id0 + '_' + i, x, w, dh, top, art, flip, cx, ct, roof: ['#8A2F36', '#2F4C7A', '#4C3478', '#256A4E'][i % 4], wall: ['#8A5A33', '#7A4C28', '#96683C'][i % 3] }); x += w + (PH ? 8 + Math.random() * 20 : 20 + Math.random() * 70); i++ }
     const gold = Math.floor(Math.random() * hs.length); hs.forEach((h, k) => { h.gold = k === gold }); return hs;
   }
   const clone = st => st.map(h => ({ ...h, done: false }));
@@ -53,8 +53,9 @@ window.ChimneyDrop = function (E) {
   const pop = (G, x, y, s, sub, col, size) => G.pops.push({ x, y, s, sub, col: col || '#FFD34D', size: size || 44, t: 0 });
   const nameOf = (S, s) => (S && S.names && S.names[s]) || '';
   const laneGap = G => G.P.length <= 3 ? 92 : G.P.length <= 4 ? 72 : 56;
-  const laneY = (G, s) => { const N = G.P.length, k = (G.P.indexOf(s) + G.pass) % N; return 120 + k * laneGap(G) };
+  const laneY = (G, s) => { const N = G.P.length, k = (G.P.indexOf(s) + G.pass) % N; return (PH ? Math.max(120, GROUND - 640 + Math.min(0, (H - 1130) * -.0)) : 120) + k * laneGap(G) };
   const offOf = (G, s) => { const N = G.P.length, gap = N <= 2 ? 300 : N <= 4 ? 230 : 175; return G.P.indexOf(s) * gap };
+  let S0 = null;
   return {
     init(S) {
       preload();
@@ -65,8 +66,9 @@ window.ChimneyDrop = function (E) {
     },
     xOf(G, s) { return G.gx - offOf(G, s) },
     newPass(G) { G.pass++; G.street = street(); G.gx = 0; for (const s of G.P) { const ln = G.lanes[s]; ln.houses = clone(G.street); ln.trail = [] } },
-    input(G, m) { if (m.a !== 'drop') return; const ln = G.lanes[m.s]; if (!ln) return; const x = this.xOf(G, m.s); if (ln.pres.length >= 2 || x < 40 || x > W + 20) return; const y = laneY(G, m.s); ln.pres.push({ x: x - SW * .5, y: y + SW * .5, vy: 0, r: 0, kind: ln.n++ % 2 }); sfx('whoosh') },
+    input(G, m) { if (m.a !== 'drop') return; const ln = G.lanes[m.s]; if (!ln) return; const x = this.xOf(G, m.s); if (ln.pres.length >= 2 || x < (PH ? 10 : 40) || x > W + (PH ? 60 : 20)) return; if (PH && !m.go && S0 && S0.seats && S0.seats[m.s] && S0.seats[m.s].bot) { ln.want = { t: 0, e: Math.random() < .55 ? 10 + Math.random() * 16 : 34 + Math.random() * 40 }; return } const y = laneY(G, m.s); ln.pres.push({ x: x - SW * .5, y: y + SW * .5, vy: 0, r: 0, kind: ln.n++ % 2 }); sfx('whoosh') },
     step(G, dt, S) {
+      S0 = S; if (PH) for (const s of G.P) { /* wk-p28 the computer player waits for a chimney, and misses now and then */ const ln = G.lanes[s], w = ln.want; if (!w) continue; w.t += dt; if (w.t > 2.2) { ln.want = null; continue } if (ln.pres.length) continue; const px = this.xOf(G, s) - SW * .5, y0 = laneY(G, s) + SW * .5; for (const h of ln.houses) { if (h.done) continue; const at = px + Math.sqrt(2 * Math.max(1, h.ct - y0) / GV) * G.v * CF; if (at > h.cx - w.e && at < h.cx + w.e + 6) { ln.want = null; this.input(G, { a: 'drop', s, go: 1 }); break } } }
       const el = S && S.pub && S.pub.t0 ? (Date.now() + (window.L && L.off || 0) - S.pub.t0) / 1000 : 0;
       G.v = 300 + el * 6; G.gx += G.v * dt;
       const last = Math.min(...G.P.map(s => this.xOf(G, s)));
@@ -74,7 +76,7 @@ window.ChimneyDrop = function (E) {
       for (const s of G.P) {
         const ln = G.lanes[s];
         for (const p of ln.pres) {
-          p.vy += 700 * dt; p.x += G.v * dt; p.y += p.vy * dt; p.r += dt * 3;
+          p.vy += GV * dt; p.x += G.v * CF * dt; p.y += p.vy * dt; p.r += dt * 3;
           for (const h of ln.houses) {
             if (p.done || p.y < h.ct || p.y > h.ct + 30 || Math.abs(p.x - h.cx) >= 30) continue; p.done = true;
             if (h.done) { ln.fx.push({ k: 'puff', x: h.cx, y: h.ct, t: 0 }); pop(G, h.cx, h.ct - 40, 'FULL', nameOf(S, s), '#BFD3FF', 30); sfx('pop'); continue }
@@ -83,7 +85,7 @@ window.ChimneyDrop = function (E) {
             pop(G, h.cx, h.ct - 50, '+' + v, (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + (h.gold ? 'GOLD CHIMNEY' : bull ? 'BULLSEYE' : 'CHIMNEY'), h.gold || bull ? '#FFD34D' : '#fff', h.gold || bull ? 50 : 42);
             if (ln.streak === 3) pop(G, h.cx, h.ct - 130, 'ON A ROLL', nameOf(S, s), '#7FE3FF', 34);
             ln.fx.push({ k: 'spark', x: h.cx, y: h.ct, t: 0, gold: h.gold || bull, s }); sfx(bull || h.gold ? 'win' : 'jingle');
-            if (ln.houses.every(q => q.done)) { G.sc[s] += 30; G.band = { s, t: 0 }; sfx('win') }
+            if (ln.houses.every(q => q.done)) { G.sc[s] += BON; G.band = { s, t: 0 }; sfx('win') }
             G.stats = statsOf(G); G.report = true;
           }
           if (!p.done && p.y > GROUND) { p.done = true; ln.streak = 0; ln.fx.push({ k: 'puff', x: p.x, y: GROUND, t: 0 }); sfx('pop'); G.stats = statsOf(G); G.report = true }
@@ -113,7 +115,7 @@ window.ChimneyDrop = function (E) {
       /* sleighs, aim arcs, presents */
       for (const s of G.P) {
         const ln = G.lanes[s], x = this.xOf(G, s), y = laneY(G, s) + Math.sin(t * 3 + G.P.indexOf(s)) * 4, col = COL[s];
-        if (x > 40 && x < W + 20 && ln.pres.length < 2) { c.globalAlpha = .45; c.fillStyle = col; let px = x - SW * .5, py = y + SW * .5, vy = 0; for (let i = 0; i < 40; i++) { vy += 700 * .03; px += G.v * .03; py += vy * .03; if (py > GROUND) break; if (i % 2 === 0) { c.beginPath(); c.arc(px, py, 3, 0, 7); c.fill() } } c.globalAlpha = 1 }
+        if (x > 40 && x < W + 20 && ln.pres.length < 2) { c.globalAlpha = .45; c.fillStyle = col; let px = x - SW * .5, py = y + SW * .5, vy = 0; for (let i = 0; i < 40; i++) { vy += GV * .03; px += G.v * CF * .03; py += vy * .03; if (py > GROUND) break; if (i % 2 === 0) { c.beginPath(); c.arc(px, py, 3, 0, 7); c.fill() } } c.globalAlpha = 1 }
         if (!lo && x > -SW && x < W + SW) { const sx = x > SW && x < W + 10; ln.trail.push([x - SW + 10, y + SW * .5, T]); if (ln.trail.length > 16) ln.trail.shift(); for (const [tx, ty, tt] of ln.trail) { const a = Math.max(0, 1 - (T - tt) / .5); c.globalAlpha = a * .8; c.fillStyle = '#FFF4C2'; c.beginPath(); c.arc(tx, ty + Math.sin(tt * 30) * 6, 4 * a + 1, 0, 7); c.fill() } c.globalAlpha = 1;
           if (sx) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - SW - 120, y + SW * .42); c.lineTo(x - SW - 10, y + SW * .42); c.moveTo(x - SW - 70, y + SW * .6); c.lineTo(x - SW, y + SW * .6); c.stroke() } }
         if (x > -20 && x < W + SW + 20) sleigh(c, x, y, s);
@@ -123,7 +125,7 @@ window.ChimneyDrop = function (E) {
       /* pop-ups at the house */
       for (const p of G.pops) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1, yy = p.y - p.t * 30; c.globalAlpha = a; text(c, p.s, p.x, yy, p.size * k2, '#fff', 'center', '#A82868'); if (p.sub) text(c, p.sub, p.x, yy + p.size * .62, 22, '#fff', 'center', '#16224A') } c.globalAlpha = 1; G.pops = G.pops.filter(p => p.t < 1.4);
       /* score pills across the top (the timer sits top-right) */
-      const N = G.P.length, avail = W - 200, gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
+      const N = G.P.length, avail = W - (PH ? 150 : 200), gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 34, col = COL[s];
         {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
@@ -134,9 +136,9 @@ window.ChimneyDrop = function (E) {
         if (G.lanes[s].streak >= 3) text(c, 'ON A ROLL ×' + G.lanes[s].streak, x + pw / 2, y + ph + 16, 20, '#7FE3FF', 'center', '#0B1433');
       });
       /* WHOLE STREET moment */
-      if (G.band) { const b = G.band; b.t += dt; const a = b.t < .15 ? b.t / .15 : Math.max(0, 1 - (b.t - 1.6) / .4), s = b.s, col = COL[s], cy = H * .42; c.globalAlpha = a;
-        const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.18, col); g.addColorStop(.82, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = 'rgba(5,10,35,.35)'; c.fillRect(0, 0, W, H); c.globalAlpha = a * .93; c.fillStyle = g; c.fillRect(0, cy - 95, W, 190); c.globalAlpha = a;
-        headAt(c, s, W / 2 - 390, cy, 62); text(c, 'WHOLE STREET!', W / 2 + 60, cy - 26, 92, '#fff', 'center', 'rgba(0,0,0,.35)'); text(c, (nameOf(S, s) ? nameOf(S, s) + ' ' : '') + '+30 · a gift down every chimney', W / 2 + 60, cy + 52, 40, '#fff', 'center', 'rgba(0,0,0,.35)'); c.globalAlpha = 1; if (b.t > 2) G.band = null }
+      if (G.band) { const b = G.band; b.t += dt; const a = b.t < .15 ? b.t / .15 : Math.max(0, 1 - (b.t - 1.6) / .4), s = b.s, col = COL[s], cy = H * .42; c.save(); if (PH) { c.translate(W / 2, cy); c.scale(.62, .62); c.translate(-W / 2, -cy) } c.globalAlpha = a;
+        const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.18, col); g.addColorStop(.82, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = 'rgba(5,10,35,.35)'; c.fillRect(-W, -H, W * 3, H * 3); c.globalAlpha = a * .93; c.fillStyle = PH ? col : g; c.fillRect(-W, cy - 95, W * 3, 190); c.globalAlpha = a;
+        headAt(c, s, W / 2 - 390, cy, 62); text(c, 'WHOLE STREET!', W / 2 + 60, cy - 26, 92, '#fff', 'center', 'rgba(0,0,0,.35)'); text(c, (nameOf(S, s) ? nameOf(S, s) + ' ' : '') + '+' + BON + ' · a gift down every chimney', W / 2 + 60, cy + 52, 40, '#fff', 'center', 'rgba(0,0,0,.35)'); c.globalAlpha = 1; c.restore(); if (b.t > 2) G.band = null }
     },
   };
 };
