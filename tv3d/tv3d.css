@@ -569,6 +569,8 @@ html.land #gm .turnbox span{font-size:20px;line-height:1.35;max-width:560px;colo
 html:root.tv3d body[data-ph=setup] #t3x{left:auto!important;right:10px!important}
 /* /un33-land */
 /* nf22-ph */
+@media (orientation:portrait) and (min-height:700px){html:not(.big) #gm .hgph{gap:14px}html:not(.big) #gm .hgph .pw{font-size:clamp(24px,8vw,34px)!important;padding:14px 10px!important}html:not(.big) #gm .hgph .kb{gap:8px}html:not(.big) #gm .hgph .kb button{min-height:min(7.9vh,72px)!important;font-size:27px!important;border-radius:16px}}
+@media (orientation:portrait) and (min-height:800px){html:not(.big) #gm .hgph .kb button{min-height:9.4vh!important;font-size:30px!important}html:not(.big) #gm .hgph .pw{padding:22px 10px!important}}
 html.slim #tvwrap,html.slim #bighint{visibility:hidden!important}
 html.slim #gm .ddph{justify-content:center;gap:16px;padding:14px 12px}
 html.slim #gm .ddph .wd{font-size:24px}html.slim #gm .ddph .wd b{font-size:36px}
