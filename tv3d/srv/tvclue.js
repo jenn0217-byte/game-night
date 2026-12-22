@@ -84,14 +84,36 @@ function auto(st, ctx) {
   const isB = ctx.isBot && ctx.isBot(who);
   st.autoT = ctx.after(isB ? 1800 : st.phase === 'pick' ? 12000 : 7000, () => { st.autoK = null; if (ctx.isOn(who)) return; bot(st, who, ctx); auto(st, ctx) });
 }
+// bn22-clue what a computer player knows: its own cards, the cards it was shown, and its own suggestions nobody could answer
+function opens(st, s) {
+  const no = new Set([...(st.hands[s] || []), ...Object.keys(st.seen[s] || {})]), yes = {};
+  for (const e of st.log) if (e.by === s && e.none) for (const c of e.ask) if (!(st.hands[s] || []).includes(c)) yes[c[0]] = c;
+  const O = p => yes[p] ? [yes[p]] : ALLC.filter(c => c[0] === p && !no.has(c)); return { s: O('s'), w: O('w'), r: O('r') };
+}
+function botAccuse(st, s, ctx) { // every person guessed wrong: a computer player closes the case. Otherwise only when it has really worked it out
+  const isB = ctx.isBot && ctx.isBot(s), ppl = st.P.filter(q => !(ctx.isBot && ctx.isBot(q)));
+  if (isB && ppl.length && ppl.every(q => st.out[q]) && (st.turns || 0) > (st.accT || 0) + 1) return act(st, s, { a: 'accuse', s: st.sol.s, w: st.sol.w, r: st.sol.r }, ctx), true;
+  const O = opens(st, s); if (O.s.length !== 1 || O.w.length !== 1 || O.r.length !== 1) return false;
+  if (!isB) { st.awayT = st.awayT || {}; st.awayT[s] = (st.awayT[s] || 0) + 1; if (st.awayT[s] < 4) return false } // a phone that only slept keeps its chance to solve it
+  if (isB && ctx.level === 'easy' && ctx.rng() < .7) return false;
+  act(st, s, { a: 'accuse', s: O.s[0], w: O.w[0], r: O.r[0] }, ctx); return true;
+}
 function bot(st, s, ctx) {
-  const r = ctx.rng;
+  const r = ctx.rng, any = a => a[Math.floor(r() * a.length)];
   if (st.phase === 'pick') { const free = TH.s.map((_, i) => 's' + i).filter(x => !Object.values(st.who).includes(x)); return act(st, s, { a: 'pick', s: free[0] }, ctx) }
   if (st.pending && st.pending.from === s) return act(st, s, { a: 'show', c: st.pending.opts[0] }, ctx);
   if (st.turn !== s) return;
-  if (st.step === 'roll') return act(st, s, { a: 'roll' }, ctx);
-  if (st.step === 'move') { const R = reachOf(st, s); if (R.rooms.size) return act(st, s, { a: 'move', k: 'r' + [...R.rooms][0] }, ctx); if (R.cells.size) return act(st, s, { a: 'move', k: 'x' + [...R.cells][Math.floor(r() * R.cells.size)] }, ctx); return act(st, s, { a: 'end' }, ctx) }
-  if (st.step === 'suggest') return act(st, s, { a: 'suggest', s: 's' + Math.floor(r() * 6), w: 'w' + Math.floor(r() * 6) }, ctx);
+  if ((st.step === 'roll' || st.step === 'after') && botAccuse(st, s, ctx)) return;
+  const O = opens(st, s), here = posOf(st, s), want = new Set(O.r.map(c => +c.slice(1)));
+  if (st.step === 'roll') {
+    if (here[0] === 'r' && st.pulledIn[s] === here) return act(st, s, { a: 'stay' }, ctx);
+    if (here[0] === 'r' && PASSAGE[+here.slice(1)] != null && want.has(PASSAGE[+here.slice(1)])) return act(st, s, { a: 'passage' }, ctx);
+    return act(st, s, { a: 'roll' }, ctx);
+  }
+  if (st.step === 'move') { const R = reachOf(st, s); if (R.rooms.size) { const rs = [...R.rooms], g = rs.filter(x => want.has(x)); return act(st, s, { a: 'move', k: 'r' + any(g.length ? g : rs) }, ctx) }
+    if (R.cells.size) { const D = []; ROOMS.forEach((q, i) => { if (want.has(i) || !want.size) D.push(...q.doors) }); const far = c => { const [a, b] = c.split('_').map(Number); return Math.min(...D.map(d => Math.abs(d[0] - a) + Math.abs(d[1] - b))) }; // walks toward a room it still wonders about
+      const cs = [...R.cells].sort((a, b) => far(a) - far(b)); return act(st, s, { a: 'move', k: 'x' + any(cs.slice(0, 2)) }, ctx) } return act(st, s, { a: 'end' }, ctx) }
+  if (st.step === 'suggest') return act(st, s, { a: 'suggest', s: any(O.s.length ? O.s : ['s' + Math.floor(r() * 6)]), w: any(O.w.length ? O.w : ['w' + Math.floor(r() * 6)]) }, ctx);
   return act(st, s, { a: 'end' }, ctx);
 }
 function act(st, s, m, ctx) {
@@ -142,7 +164,7 @@ function act(st, s, m, ctx) {
     const ok = m.s === st.sol.s && m.w === st.sol.w && m.r === st.sol.r; st.accs.push({ by: s, ask: [m.s, m.w, m.r], ok, n: ++st.accN });
     say(st, `${N[s]} accuses ${TH.s[+m.s.slice(1)]}, in the ${TH.r[+m.r.slice(1)]}, with the ${TH.w[+m.w.slice(1)]}… ${ok ? 'RIGHT!' : 'wrong.'}`, s);
     if (ok) return end(st, ctx, s);
-    st.out[s] = 1; // out of the running, but still shows cards
+    st.out[s] = 1; st.accT = st.turns || 0; // out of the running, but still shows cards
     if (st.order.every(q => st.out[q])) return end(st, ctx, null);
     return nextTurn(st, ctx);
   }

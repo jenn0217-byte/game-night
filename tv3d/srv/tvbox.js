@@ -139,7 +139,7 @@ function end(st, ctx, w) {
   const place = {}; if (w === 'tie') st.pool.forEach(s => place[s] = 1); else place[w] = 1;
   const outs = [...st.out].sort((a, b) => b.rnd - a.rnd); let p = Object.keys(place).length + 1, i = 0;
   while (i < outs.length) { const r = outs[i].rnd, same = outs.filter(o => o.rnd === r); same.forEach(o => place[o.s] = p); p += same.length; i += same.length }
-  st.place = place;
+  st.place = place; if (st.mode === 'bracket') { st.reach = Object.fromEntries(P.map(s => [s, st.rnd])); st.out.forEach(o => { st.reach[o.s] = o.rnd - 1 }); st.scores = st.reach } // bn22-box
   const f = st.f, sum = st.mode === 'fight' ? (w === 'tie' ? 'A draw on the judges\' cards' : `${N(w)} wins by ${f.res.how === 'Decision' ? 'decision' : f.res.how}`) : w === 'tie' ? `${N(st.pool[0])} and ${N(st.pool[1])} drew the final` : `${N(w)} is the champion`;
   const hl = []; const most = (o, t) => { const k = P.filter(s => o[s]).sort((a, b) => o[b] - o[a])[0]; if (k) hl.push({ s: k, t, v: String(o[k]) }) };
   most(st.kdGiven, 'Knockdowns'); most(st.landedAll, 'Punches landed'); most(st.countersAll, 'Counters');
@@ -180,7 +180,7 @@ module.exports = {
     const f = st.f;
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, mode: st.mode, nRounds: st.nRounds, len: st.len, rounds: st.rounds, k: st.k, dl: st.dl,
       f: f && { id: f.id, a: f.a, b: f.b, hp: f.hp, max: f.max, kd: f.kd, landed: f.landed, guard: f.guard, gbreak: f.gbreak, dodge: f.dodge, counter: f.counter, acts: f.acts, down: f.down, round: f.round, rounds: f.rounds, rEnd: f.rEnd, res: f.res },
-      wins: st.wins, scores: st.wins, fights: st.fights, pool: st.pool, rnd: st.rnd, pairs: st.round && st.round.pairs, bye: st.round && st.round.bye, fi: st.fi, out: st.out, place: st.place };
+      wins: st.wins, scores: st.over && st.reach || st.wins, podSub: st.over && st.reach ? 'Rounds won' : undefined, fights: st.fights, pool: st.pool, rnd: st.rnd, pairs: st.round && st.round.pairs, bye: st.round && st.round.bye, fi: st.fi, out: st.out, place: st.place };
   },
   _t: { PUNCH, bracketRound, MAXHP },
 };
