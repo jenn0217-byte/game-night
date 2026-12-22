@@ -411,3 +411,28 @@ html.ph:root:root body .tnopt.tnopt button{padding-left:14px!important;padding-r
 html.ph:root body .hudk.on{box-shadow:0 0 0 4px #F2559A,0 5px 0 rgba(0,0,0,.12)!important;outline:0!important;border-color:#fff!important}
 html.wantland.ph body .main{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
 /* ===== /uni16-p9 ===== */
+/* ===== uni16-p10 (TV setup screens: Boxing and Tennis cards fit small TVs, all on blush) ===== */
+@media (max-width:1300px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.667}}
+@media (min-width:1301px) and (max-width:1450px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.72}}
+@media (min-width:1451px) and (max-width:1700px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.8}}
+html:is(.tv,.tv3d):root body :is(.cxtv:has(.cxset),.mmtv:has(.mmset),.tztv:has(.tzset),.rktv:has(.rkset)){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
+html:is(.tv,.tv3d):root body .mmtv:before,html:is(.tv,.tv3d):root body .mmtv:after{display:none!important}
+html.tv:root body .rkset{color:#2A2D3A!important}
+html.tv:root body .rkset .rksn{color:#C2337A!important;font-family:Fredoka,sans-serif!important;font-weight:700!important;text-shadow:none!important}
+html.tv:root body .rkset .rkby{color:#5A5F72!important;font-family:Fredoka,sans-serif!important;font-weight:600!important}
+html.tv:root body .rkset .rkhint{background:#F2559A!important;color:#fff!important;opacity:1!important;font-family:Fredoka,sans-serif!important;font-weight:600!important}
+html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.ft21k-cats) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
+html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.ft21k-cats) body .tsetup .sub{color:#5A5F72!important;opacity:1!important}
+html.tv.ingame:not(.tv3d):root body .tsetup{justify-content:center!important;gap:1.6rem!important;padding-top:2rem!important}
+html.tv.ingame:not(.tv3d):root body .tsetup>*{flex:none!important}
+html.tv.ingame:not(.tv3d):root body .tsetup :is(.tkprev,.rsprev){height:24rem!important;width:auto!important}
+html.tv.ingame:not(.tv3d):root body .tsetup .h1.u5lg{height:8.4rem!important;margin:0!important}
+html.tv.ft21k-tvarcade:not(.tv3d):root body{background:#FF86B8!important}
+html.tv:root body .qbset .how .u7bd{background:#FFF0F6!important}
+html.tv:root body .tztv:not(:has(.tzset)){background:radial-gradient(ellipse at 50% 20%,#C98F55,#A86A35 60%,#82502A)!important}
+html:root body .tntv .tnpop b{color:#F2559A!important;-webkit-text-stroke:12px #fff!important;font-family:Fredoka,sans-serif!important;font-weight:700!important;text-shadow:0 8px 18px rgba(60,20,50,.35)!important}
+html:root body .tntv .tnpop span{font-family:Fredoka,sans-serif!important;font-weight:600!important;-webkit-text-stroke:8px #2A2D3A!important}
+html:root:root body .tztv .tzclock{color:#fff!important}
+html:root:root body .tztv .tzclock.low{color:#FFC2DC!important}
+html:root:root body .tztv .tzmsg .big{color:#F2559A!important;-webkit-text-stroke:12px #fff!important;paint-order:stroke fill;font-family:Fredoka,sans-serif!important;font-weight:700!important}
+/* ===== /uni16-p10 ===== */

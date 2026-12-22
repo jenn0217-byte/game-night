@@ -424,3 +424,4 @@ html.land #gm .chctl button.box{flex:0 0 34px;height:34px;font-size:13px;white-s
 html.land:not(.big):not(.ovl) #tvwrap{background:none}
 html.land #gm .skpad:not(.g2) b{font-size:32px;white-space:nowrap}html.land #gm .skpad:not(.g2) span{font-size:17px}
 html.land body #gm#gm .snduck small{font-size:17px;line-height:1.15}html.land body #gm#gm .snhd small{font-size:17px}html.land body #gm#gm .sntg>span{font-size:15px}html.land body #gm#gm .snthrow span{font-size:17px}html.land body #gm#gm .snstick span{font-size:15px}
+/* gnwrd-p1 */@media (orientation:landscape){html:root:root:root body .bgseg.bgseg.bgseg.bgseg button{font-size:13px!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}}
