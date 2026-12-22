@@ -395,7 +395,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
 .lfph .lfopt{background:#FFF6DA;border:3px solid #E9B934;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .lfph .lfopt b{font-family:"LF Display";font-weight:400;font-size:21px}
 .lfph .lfopt.ghost{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}.lfph .lfopt.ghost small{color:#eee}
-.lfph .lfwait{color:#fff}.lfph .lfwait b{font-family:"LF Display";font-weight:400;font-size:26px}
+.lfph .lfwait{color:#2A2D3A}/* bdn-p16 */.lfph .lfwait b{font-family:"LF Display";font-weight:400;font-size:26px}
 .lfph .lfsmall{background:#FFD447;color:#2A2035;box-shadow:0 4px 0 #B8901C}
 `;
 function css() { if (document.getElementById('lfcss')) return; const st = document.createElement('style'); st.id = 'lfcss'; st.textContent = CSS; document.head.appendChild(st) }

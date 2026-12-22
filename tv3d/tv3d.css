@@ -95,7 +95,7 @@ body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):
 /* bdn-ph1 the Mancala pad's own board is only the tap area (the picture above is the board) */
 html.once #gm .mcb{display:block!important;height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html.once #gm :is(.mcb .st,.mcarr){display:none!important}
-#gm .lfwait b{color:#fff!important}#gm .lfwait span{color:#FFE3F0!important}
+#gm .lfwait b,#gm .lfwait span{color:#2A2D3A!important}
 /* spx-p1 sports check on the phone (Dec 21) */
 .sbxa{grid-template:100%/100%}
 #tvstage .sbxw.fit{transform:scale(.86)}
@@ -182,3 +182,46 @@ html.focus .pgtv .pgrow .n{font-size:36px}html.focus .pgtv .pgrow .n small{font-
 html.focus .pgtv .pgcap{left:190px!important}html.focus .pgtv .pgcap{white-space:nowrap}html.focus .pgtv .pgcap b{font-size:66px}html.focus .pgtv .pgcap span{font-size:36px}
 html.focus:has(.pgtv) #t3x{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important}
 /* bxx-p1 */html:not(.land):has(.bxtv) #t3x{transform:translateY(-40px)!important}
+/* cyfoc-p1 Candy Land on one phone: the picture fills the top, its signs stay inside the part you can see */
+html.upr #tvstage .cytv.cy3 .cyside{left:var(--vx)!important;right:var(--vx)!important}
+html.upr #tvstage .cytv.cy3 .cyside .cyban{display:none}
+html.upr #tvstage .cytv.cy3 .cyside .cymid{left:140px;right:20px;max-width:none;justify-content:flex-end}
+html.upr #tvstage .cytv.cy3 .cyside .cylist{top:auto;bottom:20px;left:20px;right:20px;width:auto;max-width:none;flex-direction:row;flex-wrap:wrap}
+html.upr #tvstage .cytv.cy3 .cyside .cyrow{flex:1 1 30%;min-width:0}
+html.upr #tvstage .cyset{min-width:0!important;width:860px;padding:34px 30px!important}
+html.upr #tvstage .cyset .how{grid-template-columns:1fr}
+html.upr:has(.cytv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}
+/* the computer's-turn figure takes its colours from the picture's own hidden copy: keep that copy drawn, just not seen */
+#tvstage .cytv.cy3 .cypw{display:block!important;visibility:hidden!important;width:1px!important;height:1px!important;overflow:hidden;will-change:auto}
+html.upr #tvstage .cytv.cy3 .cyside .cyflip{position:absolute!important;visibility:hidden!important;width:1px!important;height:1px!important;overflow:hidden}
+html.upr #tvstage .cytv.cy3 .cyside .cymid{justify-content:center}
+/* rem-p1 Clue + Life on one phone: their TV signs are sized in rem, which a phone made 5x too small; then keep them inside the visible part */
+html.tv.tv3d:has(#tvstage :is(.cqtv,.lftv)){font-size:16px!important}
+html.upr #tvstage :is(.cqtop,.cqdash,.lftop,.lfdash,.cqmo,.lfmo,.lfs2){left:var(--vx)!important;right:var(--vx)!important}
+html.upr #tvstage :is(.cqmo,.lfmo,.lfs2){overflow:hidden}
+html.upr #tvstage :is(.cqtop,.lftop){background:none!important;border:0!important;box-shadow:none!important;justify-content:center;padding:14px 20px 0 130px}
+html.upr #tvstage :is(.cqtop,.lftop) :is(.t,.chip),html.upr #tvstage :is(.cqmap,.cqcase,.lfmap,.cqnext){display:none!important}
+html.upr #tvstage :is(.cqtop,.lftop) .pill{font-size:42px!important;max-width:100%;text-transform:none}
+html.upr #tvstage .cqside{right:calc(var(--vx) + 16px);transform:scale(.8);transform-origin:100% 0}
+html.upr #tvstage .lfside{right:calc(var(--vx) + 16px);transform:scale(.7);transform-origin:100% 0}
+html.upr #tvstage .lfs2 :is(.band,.strip){right:-2.5rem}
+html.upr #tvstage .lfs2 :is(.nums,.ppl,.msg){left:2rem;right:2rem}
+html.upr #tvstage :is(.cqdash,.lfdash):has(>:nth-child(4)) :is(.sus,.row,.mini,.flag){display:none!important}
+html.upr:has(:is(.cqtv,.lftv)) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}
+html.upr #tvstage :is(.lfnext,.lflog),html.upr #tvstage :is(.lfp .flag,.cqpc .cqturn),html.upr #tvstage .cqpc .row>:nth-child(n+2){display:none!important}
+html.upr #tvstage .lfp .row{max-height:4.1rem;overflow:hidden}
+html.upr #tvstage .lfmo .band h1{font-size:4rem;padding:0 3rem}
+html.upr #tvstage .cqdash:has(>:nth-child(3)) .cqpc .sus{font-size:1.75rem!important;padding-right:0}
+html.upr #tvstage .cqdash:has(>:nth-child(3)) .cqpc :is(.sus svg,.cqfan){display:none!important}
+html.upr #tvstage .cytv.cy3 .cyside .cylist:has(>:nth-child(4)):not(:has(>:nth-child(5))) .cyrow{flex-basis:44%}
+html.upr #tvstage .lfnow b{font-size:2.8rem!important}html.upr #tvstage .lfnow span{font-size:2rem!important}
+html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .mini{display:none}
+html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .cash{font-size:2rem!important}html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .row{padding-right:0}
+html.upr #tvstage .lfdash:has(>:nth-child(4)) .lfp .cash{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;font-size:1.8rem!important}
+html.upr #tvstage :is(.cqdash,.lfdash):has(>:nth-child(4)) :is(.face,.lfp>.av,.nm){left:50%!important;transform:translateX(-50%)}
+html.upr #tvstage .cqmo .picks{gap:.5rem;padding:0 .5rem}html.upr #tvstage .cqmo .cqsp{flex:1 1 0;min-width:0;width:auto;padding:.4rem}
+
+#gm .cqph>*{flex-shrink:0}#gm .cqph{overflow-y:auto}
+html.upr #tvstage .cqmo .band h1{font-size:3.1rem;padding:0 2rem}html.upr #tvstage .cqmo .cards{transform:scale(.76);transform-origin:50% 0;top:24rem;gap:1.6rem}
+html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .row{display:none!important}
+html.upr #tvstage .lfdash:has(>:nth-child(3)):not(:has(>:nth-child(4))) .lfp .cash{margin-top:1.9rem}
