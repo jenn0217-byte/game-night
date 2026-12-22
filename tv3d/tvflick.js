@@ -490,7 +490,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       const last = p.last && p.last.s === me && p.phase === 'after' ? p.last : null;
       const title = last ? (last.pts ? (last.pts >= 30 ? last.txt + ' +' + last.pts : 'Goal! +' + last.pts) : (/SAVED/.test(last.txt) ? 'Saved!' : last.txt === 'CROSSBAR!' ? 'Off the bar!' : 'Missed')) : p.kicker ? `${nm(S, p.kicker)} is kicking` : 'Watch the TV';
       const myIdx = p.kickers.indexOf(me), upIn = p.kicker && myIdx > p.kickers.indexOf(p.kicker) ? myIdx - p.kickers.indexOf(p.kicker) : 0;
-      return paint(el, `<div class="fkwait">${L.fig(me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${upIn === 1 ? ' · you are next!' : ''}</span><span>${hist.map(v => v ? (v >= 30 ? '🔥' : '⚽') : '✕').join(' ')}</span></div>`);
+      return paint(el, `<div class="fkwait">${L.fig(last ? me : p.kicker || me, /* rv10-fkw */ last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${upIn === 1 ? ' · you are next!' : ''}</span><span>${hist.map(v => v ? (v >= 30 ? '🔥' : '⚽') : '✕').join(' ')}</span></div>`);
     },
     act(a, b, S) {
       const d = b && b.dataset ? b.dataset : b || {};
