@@ -1800,8 +1800,8 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       { const s = f ? f.sh.s : p && p.P[p.cur], lit = new Set(((p && p.lit) || {})[s] || []), pend = new Set(f ? f.sh.ev.filter(e => e.t === 'targ' && !e.done).map(e => e.n) : []);
         for (const T2 of S.targs) T2.lit = lit.has(T2.n) && !pend.has(T2.n) }
       // the ball glows in its player's colour and leaves a light trail
-      if (!W.ball.userData.n3g) { const gl = new T.Sprite(new T.SpriteMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .9 })); gl.scale.setScalar(5); if (GA.gpOn && GA.gpOn()) { gl.scale.setScalar(2.2); gl.material.depthTest = false; gl.material.opacity = .55 } W.ball.add(gl); W.ball.userData.n3g = gl }
-      { const gl = W.ball.userData.n3g; gl.visible = true; gl.material.color.copy(W.ball.material.color);
+      if (!W.ball.userData.n3g) { /* sp52 a round pool of light on the floor under the ball: it was a standing card five steps wide, cut off in a hard line where it met the floor */ const pg = new T.PlaneGeometry(1.5, 1.5); pg.rotateX(-Math.PI / 2); const gl = new T.Mesh(pg, new T.MeshBasicMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); gl.renderOrder = 3; W.ball.parent.add(gl); W.ball.userData.n3g = gl }
+      { const gl = W.ball.userData.n3g; gl.visible = W.ball.visible; gl.position.copy(W.ball.position); gl.position.y -= .02; gl.material.color.copy(W.ball.material.color).lerp(N3.wh || (N3.wh = new T.Color('#ffffff')), .3);
         if (f && W.ball.visible && (!N3.trT || t - N3.trT > .025)) { N3.trT = t; const m = new T.Mesh(SPH(), basic(W.ball.material.color.clone(), .7, true)); m.scale.setScalar(.016); m.position.copy(W.ball.position); fxAdd(m, { life: .45, grow: -.6 }) } }
       // Glow Maze: walls near the ball light up
       if (S.maze.length && bp) for (const M of S.maze) { const d2 = (M.x - bp[0]) ** 2 + (M.y - bp[1]) ** 2; M.m.material.opacity = .3 + .7 * Math.exp(-d2 / .35) }
@@ -2481,13 +2481,26 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const NB = document.documentElement.classList.contains('g3d') ? 1500 : 14000;
     const blades = new T.InstancedMesh(bladeG, bladeM, NB); blades.count = 0; blades.frustumCulled = false; blades.renderOrder = 2; blades.receiveShadow = false; scene.add(blades);
     let lawn = [], felts = [], bC = null; const ray = new T.Raycaster(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S3 = new T.Vector3(), UP = new T.Vector3(0, -1, 0);
+    /* sp52 the ground round the ball is looked at once (a small height map from the pieces' own triangles) instead of 30,000 rays through every piece: that stopped the picture for seconds at a new hole. The same spot always gets the same blades. */
+    const HR = 4.6, HC = .05, HN = Math.ceil(2 * HR / HC), HF = new Float32Array(HN * HN), HL = new Float32Array(HN * HN), HO = new Int16Array(HN * HN), IM = new T.Matrix4(), BC = new T.Color(), BS = new T.Sphere();
+    const stamp = (list, H, own, cx, cz) => { const x0 = cx - HR, z0 = cz - HR, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0];
+      const put = (i, j, y, k) => { if (i < 0 || j < 0 || i >= HN || j >= HN || y > 6) return; const q = j * HN + i; if (y > H[q]) { H[q] = y; if (own) own[q] = k } };
+      list.forEach((o, k) => { const g = o.geometry, P = g && g.attributes && g.attributes.position; if (!P || (own && !o.visible)) return; if (!g.boundingSphere) g.computeBoundingSphere(); o.updateWorldMatrix(true, false); const ix = g.index, nt = (ix ? ix.count : P.count) / 3 | 0, ni = o.isInstancedMesh ? o.count : 1;
+        for (let n = 0; n < ni; n++) { if (o.isInstancedMesh) { o.getMatrixAt(n, IM); IM.premultiply(o.matrixWorld) } else IM.copy(o.matrixWorld);
+          BS.copy(g.boundingSphere).applyMatrix4(IM); if (!(Math.abs(BS.center.x - cx) < BS.radius + HR && Math.abs(BS.center.z - cz) < BS.radius + HR)) continue; const e = IM.elements;
+          for (let t = 0; t < nt; t++) { for (let c = 0; c < 3; c++) { const v = ix ? ix.getX(t * 3 + c) : t * 3 + c, a = P.getX(v), b = P.getY(v), d = P.getZ(v); X[c] = (e[0] * a + e[4] * b + e[8] * d + e[12] - x0) / HC; Y[c] = e[1] * a + e[5] * b + e[9] * d + e[13]; Z[c] = (e[2] * a + e[6] * b + e[10] * d + e[14] - z0) / HC }
+            const i0 = Math.max(0, Math.floor(Math.min(X[0], X[1], X[2]))), i1 = Math.min(HN - 1, Math.floor(Math.max(X[0], X[1], X[2]))), j0 = Math.max(0, Math.floor(Math.min(Z[0], Z[1], Z[2]))), j1 = Math.min(HN - 1, Math.floor(Math.max(Z[0], Z[1], Z[2]))); if (i0 > i1 || j0 > j1) continue;
+            const D = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2]);
+            if (Math.abs(D) > 1e-6) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const px = i + .5 - X[2], pz = j + .5 - Z[2], u = ((Z[1] - Z[2]) * px + (X[2] - X[1]) * pz) / D, w = ((Z[2] - Z[0]) * px + (X[0] - X[2]) * pz) / D; if (u >= 0 && w >= 0 && u + w <= 1) put(i, j, u * Y[0] + w * Y[1] + (1 - u - w) * Y[2], k) }
+            if (!own) for (let c = 0; c < 3; c++) { const d = (c + 1) % 3, L = Math.max(Math.abs(X[c] - X[d]), Math.abs(Z[c] - Z[d])), m = Math.ceil(L); if (m > 1500) continue; for (let s = 0; s <= m; s++) { const f = m ? s / m : 0; put(Math.floor(X[c] + (X[d] - X[c]) * f), Math.floor(Z[c] + (Z[d] - Z[c]) * f), Y[c] + (Y[d] - Y[c]) * f, k) } } } } }) };
     const plant = (cx, cz) => { bC = { x: cx, z: cz }; let n = 0; if (!lawn.length) { blades.count = 0; return }
-      for (let tries = 0; tries < NB * 2.2 && n < NB; tries++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * 4.5; const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
-        ray.set(V.set(x, 6, z), UP); ray.far = 9; const hit = ray.intersectObjects(lawn, false)[0]; if (!hit) continue;
+      HF.fill(-99); HL.fill(-99); stamp(lawn, HL, HO, cx, cz); stamp(felts, HF, null, cx, cz); let sd = (Math.round(cx * 50) * 73856093 ^ Math.round(cz * 50) * 19349663) >>> 0; const rnd = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296, gcol = lawn.map(() => null);
+      for (let tries = 0; tries < NB * 2.2 && n < NB; tries++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 4.5, r1 = rnd(), r2 = rnd(), r3 = rnd(), r4 = rnd(); const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, q = Math.floor((z - cz + HR) / HC) * HN + Math.floor((x - cx + HR) / HC), y = HL[q]; if (y < -90) continue;
         // only where the lawn is the top surface (not under the course)
-        const fh = felts.length ? ray.intersectObjects(felts, false)[0] : null; if (fh && fh.distance < hit.distance + .12) continue;
-        const h = .03 + Math.random() * .045; Q.setFromAxisAngle(V.set(0, 1, 0), Math.random() * 6.283); M4.compose(hit.point, Q, S3.set(1, h, 1)); blades.setMatrixAt(n, M4);
-        { const lm = [].concat(hit.object.material)[0]; let bc = lm.map ? (mapCol(lm.map) || new T.Color('#6dbb52')).clone().multiply(lm.color) : lm.color.clone(); const bh = hsl(bc); blades.setColorAt(n, bc.setHSL(bh.h + (Math.random() - .5) * .03, Math.max(.8, Math.min(1, bh.s * 1.2)), Math.min(.42, bh.l * (1.05 + Math.random() * .2)))) } n++ }
+        if (HF[q] > y - .12) continue;
+        const h = .03 + r1 * .045; Q.setFromAxisAngle(V.set(0, 1, 0), r2 * 6.283); M4.compose(V.set(x, y, z), Q, S3.set(1, h, 1)); blades.setMatrixAt(n, M4);
+        let bh = gcol[HO[q]]; if (!bh) { const lm = [].concat(lawn[HO[q]].material)[0]; bh = gcol[HO[q]] = hsl(lm.map ? (mapCol(lm.map) || new T.Color('#6dbb52')).clone().multiply(lm.color) : lm.color) }
+        blades.setColorAt(n, BC.setHSL(bh.h + (r3 - .5) * .03, Math.max(.8, Math.min(1, bh.s * 1.2)), Math.min(.42, bh.l * (1.05 + r4 * .2)))); n++ }
       blades.count = n; blades.instanceMatrix.needsUpdate = true; if (blades.instanceColor) blades.instanceColor.needsUpdate = true };
     // ---------- 6. ball trail + cup sparkle
     const dotT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t })();
@@ -2506,10 +2519,11 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
           for (const j of L) { const dx = P.getX(j) - x, dy = P.getY(j) - y, dz = P.getZ(j) - z, d2 = dx * dx + dy * dy + dz * dz; if (d2 > r2) continue; const w = 1 - d2 / r2; sx += N.getX(j) * w; sy += N.getY(j) * w; sz += N.getZ(j) * w } }
         const l = Math.hypot(sx, sy, sz) || 1; out[i * 3] = sx / l * .8 + N.getX(i) * .2; out[i * 3 + 1] = sy / l * .8 + N.getY(i) * .2; out[i * 3 + 2] = sz / l * .8 + N.getZ(i) * .2 }
       for (let i = 0; i < n; i++) { const l = Math.hypot(out[i * 3], out[i * 3 + 1], out[i * 3 + 2]) || 1; N.setXYZ(i, out[i * 3] / l, out[i * 3 + 1] / l, out[i * 3 + 2] / l) } N.needsUpdate = true };
-    let scanT = 0;
+    let scanT = 0, lastGM = null;
     GA.gfx3Frame = (sc, cam) => {
       const now = performance.now() / 1000, dt = Math.min(.1, now - last); last = now; U.uT.value = now % 1000;
       // look pass every ~1.5 s for new course pieces
+      { const g0 = GA.X && GA.X.ground && GA.X.ground.material && GA.X.ground.material.map, gm = (g0 ? g0.uuid : '') + W.hk; if (gm !== lastGM) { lastGM = gm; scanT = -9; bC = null } } /* sp52 another course or hole: look again at once, the park's grass stood on the Neon floor */
       if (now - scanT > 1.5) { scanT = now; const nl = [], nf = [], nb = [];
         sc.traverse(o => { if (!o.isMesh || o === blades || o.isSprite) return; const ms = [].concat(o.material); let f = o; while (f && !f.userData.fig) f = f.parent;
           ms.forEach(m => { if (!m || !m.color) return; const h = hsl(m.color), nm = (m.name || '') + ' ' + (o.name || '');
@@ -2524,7 +2538,9 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
             if (flat || o.position.y > 50) { if (o.geometry && o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 3) nb.push(o); return }
             if (/Box|Tube|Cylinder|Extrude/.test(gt)) nb.push(o);
             if (!f && !/tree|bush|leaf|leaves|grass|flower|mountain/i.test(nm)) toyify(m) }) });
+        for (let i = nl.length; i--;) { const g = nl[i].geometry; nl[i].updateWorldMatrix(true, false); if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * nl[i].matrixWorld.getMaxScaleOnAxis() < 1) nl.splice(i, 1) } /* sp52 little green pieces are not a lawn */
         if (nl.length !== lawn.length || nf.length !== felts.length) { lawn = nl; felts = nf.concat(nb); bC = null } }
+      if (W.ball && W.ball.userData.n3g && GA.X && GA.X.course !== 'neon') W.ball.userData.n3g.visible = false; /* sp52 the Neon glow stays on the Neon course */
       // grass blades around the ball
       if (W.ball && (!bC || Math.hypot(W.ball.position.x - bC.x, W.ball.position.z - bC.z) > 4)) plant(W.ball.position.x, W.ball.position.z);
       // painted sky
