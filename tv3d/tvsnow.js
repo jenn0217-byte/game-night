@@ -465,7 +465,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       el.dataset.sn = key; el.__hk = null;
       el.innerHTML = `<div class="snc" style="--pc:${colOf(S, me)}"><div class="snhd"><span class="ht"></span><span class="am"></span><small></small></div>
         <div class="sntg"></div>
-        <div class="snmid"><div class="snstick"><em></em><span>WALK</span></div><button class="snduck"><span>DUCK</span><small>in your fort: hide + make snowballs</small></button></div>
+        <div class="snmid"><div class="snstick"><em></em><span>WALK</span></div><button class="snduck"><span>DUCK</span><small>In your fort: hide and make snowballs</small></button></div>
         <div class="snthrow"><b>HOLD & SWING</b><span></span><div class="snmeter"><u></u><i></i></div></div><div class="snfeel"></div><div class="snmoh"></div></div>`;
       bind(el, me);
     }
@@ -479,7 +479,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     const lt = el.querySelector('.snthrow span'), t = K.MO.ok ? 'Hold, swing your phone forward like a throw, let go' : 'Hold to wind up, let go in the green'; if (lt.textContent !== t) lt.textContent = t;
     const lb = el.querySelector('.snthrow b'), bt = K.MO.ok ? 'HOLD & SWING' : 'HOLD & LET GO'; if (lb.textContent !== bt) lb.textContent = bt;
     el.querySelector('.snthrow').classList.toggle('off', !k.ammo || !!k.duck || p.phase !== 'play');
-    el.querySelector('.snduck small').textContent = k.duck ? (k.ammo >= 5 ? 'Full! Let go to throw' : 'Packing snowballs…') : 'in your fort: hide + make snowballs';
+    el.querySelector('.snduck small').textContent = k.duck ? (k.ammo >= 5 ? 'Full! Let go to throw' : 'Packing snowballs…') : 'In your fort: hide and make snowballs';
     const mh = el.querySelector('.snmoh'), mr = K.motionRow('throw', 'Hold the big button and let go in the green.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
   const tri = ms => { const x = (ms / 1100) % 2; return x <= 1 ? x : 2 - x }; // the wind-up meter fills and comes back
