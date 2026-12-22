@@ -136,7 +136,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .rpsp{display:flex;flex-direction:column;gap:12px}
 .duph .rpsp button{height:110px;border-radius:24px;border:4px solid #2A2035;background:#FFF7E8;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}
 .duph .rpsp button span{font-size:24px}
-.duph .rpsp button.on{background:#FFE27A}
+.duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}/* wk-p10b */
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .duph .mcb{display:grid;grid-template-columns:50px 1fr 50px;gap:7px;padding:12px 9px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
 .duph .mcb .st{border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);border:3px solid var(--pc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;font-size:25px}
@@ -239,6 +239,8 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
     tvmanc(el, S, p) { MC.tv(el, S, p) },
   };
   /* ---------- phone ---------- */
+  // the three hands stay on the page the whole round, yours lit once you picked (wk-p10b)
+  const rpsRow = (p, me) => { const mine = p.locked[me] || !!p.show, k0 = p.show ? p.show[me] : p.locked[me] && RPK.id === p.gid + ':' + p.rd ? RPK.v : ''; return `<div class="rpsp ${k0 ? 'lk' : ''}">${[['r', RPSI.r, 'Rock'], ['p', RPSI.p, 'Paper'], ['s', RPSI.s, 'Scissors']].map(([k, e, t]) => `<button class="${k === k0 ? 'on' : ''}" data-a="du" data-v='{"a":"pick","v":"${k}"}' ${mine ? 'disabled' : ''}>${e}<span>${t}</span></button>`).join('')}</div>` }, RPK = { id: '', v: '' };
   const PH = {
     tvc4(S, p, me, my) { const full = c => !!p.b[c];
       return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}>▼</button>`).join('')}</div><div class="c4p">${p.b.map((s, i) => { const c = i % 7, ok = my && !full(c); return `<button class="${ok ? 'tapc' : ''} ${i === p.last ? 'lst' : ''}" ${ok ? `data-a="du" data-v='{"a":"drop","c":${c}}'` : 'disabled'}>${s ? `<b style="--pc:${colOf(S, s)}"></b>` : ''}</button>` }).join('')}</div>${my ? '<div class="hs" style="text-align:center">Tap a column to drop your disc</div>' : ''}` },
@@ -249,9 +251,9 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
       const zoom = my && p.nb != null && !document.documentElement.classList.contains('once') ? `<div class="zoom" style="--tc:${colOf(S, me)}">${Array.from({ length: 9 }, (_, c) => { const i = p.nb * 9 + c, s = p.b[i]; return `<button style="color:${s ? colOf(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>` }).join('')}</div>` : '';
       return `${zoom}${sm(!!zoom)}<div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>${!my ? '' : p.nb == null ? 'Play on any open board' : 'Play on this board'}</span></div>` },
     tvrps(S, p, me) { const mine = p.locked[me], H = [['r', RPSI.r, 'Rock'], ['p', RPSI.p, 'Paper'], ['s', RPSI.s, 'Scissors']];
-      if (p.show && (p.at || 0) > L.now()) { clearTimeout(PH.__rt); PH.__rt = setTimeout(() => { try { const S2 = L.state, el = document.querySelector('.duph'); if (S2 && S2.key === 'tvrps' && el) { const h = el.parentNode; h.__hk = null; GV.tvrps.ph(h, S2) } } catch (_) { } }, Math.max(60, p.at - L.now() + 40)); return `<div class="dupill">Rock, paper, scissors… look at the TV!</div>` }
-      if (p.show) return `<div class="dupill">${p.show.w === me ? 'You win this round!' : p.show.w ? 'They win this round' : 'Same hand!'}</div>`;
-      return `<div class="rpsp">${H.map(([k, e, t]) => `<button data-a="du" data-v='{"a":"pick","v":"${k}"}' ${mine ? 'disabled' : ''}>${e}<span>${t}</span></button>`).join('')}</div>` },
+      if (p.show && (p.at || 0) > L.now()) { clearTimeout(PH.__rt); PH.__rt = setTimeout(() => { try { const S2 = L.state, el = document.querySelector('.duph'); if (S2 && S2.key === 'tvrps' && el) { const h = el.parentNode; h.__hk = null; GV.tvrps.ph(h, S2) } } catch (_) { } }, Math.max(60, p.at - L.now() + 40)); return rpsRow(p, me) }
+      if (p.show) return rpsRow(p, me);
+      return rpsRow(p, me) },
     tvmanc(S, p, me, my) { const side = p.P.indexOf(me), b = p.b, base = side ? 7 : 0, oppBase = side ? 0 : 7, myStore = side ? 13 : 6, oStore = side ? 6 : 13;
       const op = p.P[1 - side], SC = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'];
       const sd = (n, i) => `<span class="sd">${Array.from({ length: Math.min(n, 11) }, (_, k) => { const a = k * 2.4 + i, d = k ? 7 + (k % 4) * 2.4 : 0; return `<u style="left:calc(50% + ${(Math.cos(a) * d - 5.5).toFixed(1)}px);top:calc(50% + ${(Math.sin(a) * d * 1.75 - 5.5).toFixed(1)}px);--sc:${SC[(k + i) % 6]}"></u>` }).join('')}</span>`;
@@ -267,9 +269,9 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
         if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
         if (p.phase === 'end' || p.over) { const w = p.over && p.over.winner; return paint(el, `<div class="cxwait duend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You win!' : w === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`) }
         const my = key === 'tvrps' ? !p.locked[me] && !p.show : p.phase === 'play' && p.turn === me, op = p.P.find(x => x !== me);
-        const pill = p.phase === 'won' ? (p.win === me ? 'You did it!' : p.win === 'tie' ? 'It’s a tie!' : `${nm(S, p.win)} wins this one`) : key === 'tvrps' ? (p.show ? '' : p.locked[me] ? `Locked in. Waiting for ${nm(S, op)}` : `Round ${p.rd}: pick your hand`) : my ? 'Your turn' : `${nm(S, op)}’s turn`;
+        const pill = p.phase === 'won' ? (p.win === me ? 'You did it!' : p.win === 'tie' ? 'It’s a tie!' : `${nm(S, p.win)} wins this one`) : key === 'tvrps' ? (p.show ? ((p.at || 0) > L.now() ? 'Rock, paper, scissors… look at the TV!' : p.show.w === me ? 'You win this round!' : p.show.w ? `${nm(S, op)} wins this round` : 'Same hand! Go again') : p.locked[me] ? `Locked in. Waiting for ${nm(S, op)}` : `Round ${p.rd}: pick your hand`) : my ? 'Your turn' : `${nm(S, op)}’s turn`;
         paint(el, `<div class="duph"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}<div class="dubox">${two(S, p, key, me)}${PH[key](S, p, me, my)}</div></div>`) },
-      act(a, b) { if (a !== 'du') return; let v = null; try { v = JSON.parse(b.dataset.v) } catch (_) { } if (!v) return; const { a: x } = v; delete v.a; L.g(x, v); L.buzz && L.buzz(15) },
+      act(a, b) { if (a !== 'du') return; let v = null; try { v = JSON.parse(b.dataset.v) } catch (_) { } if (!v) return; const { a: x } = v; delete v.a; if (x === 'pick') { const q = L.state && L.state.pub; if (q) { RPK.id = q.gid + ':' + q.rd; RPK.v = v.v } } L.g(x, v); L.buzz && L.buzz(15) },
     };
   }
   for (const k of Object.keys(TT)) L.game(k, mk(k));
