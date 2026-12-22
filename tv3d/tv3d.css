@@ -315,3 +315,17 @@ html:root :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup) h1{font-fam
 /* the Start button always stays in view; on a short screen the who-plays card makes room */
 body[data-ph=setup] #gm .btn[data-a$="-go"]{position:sticky;bottom:0;z-index:5;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12),0 12px 0 16px #FCE7F0!important}
 @media(max-height:560px){body[data-ph=setup] #gm>.wkhero{display:none}}
+html:root [class$=ban] .tm{color:#C2337A!important} /* spx-p11 Snowball clock was yellow on white */
+/* spx-p12: the score panel is readable on an upright phone: tiny lines go, names, scores and the round get bigger */
+@media(orientation:portrait){html:root #tvstage .sbx .sbxt small,html:root #tvstage .sbx .sbxg{display:none!important}
+html:root #tvstage .sbx .sbxt b{font-size:42px}html:root #tvstage .sbx .sbxs{font-size:56px}
+html:root #tvstage .sbx .sbxm{padding:8px 22px}html:root #tvstage .sbx .sbxm b{font-size:36px}html:root #tvstage .sbx .sbxm small{font-size:31px;font-weight:600;color:#fff;white-space:normal;max-width:340px;text-align:center;line-height:1.05}
+html:root #tvstage .pgcap span{display:none}html:root #tvstage .hytv.play .sub{font-size:46px!important}
+html:root #tvstage .sbx.many .sbxt b{font-size:34px}html:root #tvstage .sbx:not(.many){zoom:1.12}html:root #tvstage:has(.hytv) .sbx:not(.many){zoom:1.16}}
+@media(max-height:760px) and (orientation:portrait){#gm .chpad{text-align:left;height:76px;min-height:0;flex:none;padding-top:6px;padding-bottom:6px}#gm .chpad :is(small,span,p){font-size:13px!important;line-height:1.15!important;text-align:left!important}}
+.tvover .tvmedal.m1,.tvover .tvmedal.m2{color:#3A2A10}.tvover .tvmedal small{opacity:1}
+/* spx-p13: the Boxing get-up button is pink, not yellow */
+html:root .bxmash{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
+@media(orientation:portrait){html:root #tvstage .bxbar>.av{flex:none!important;width:70px!important;height:70px!important}html:root #tvstage .bxbar .in{min-width:0;flex:1}html:root #tvstage .bxbar .nm{font-size:36px!important}html:root #tvstage .bxclock small{font-size:26px!important;letter-spacing:.04em!important}}
+/* Boxing on a short phone: the words fit on the gloves */
+@media(max-height:850px) and (orientation:portrait){#gm .bxc{gap:6px}#gm .bxc .bxdg button{height:42px;font-size:16px}#gm .bxc .bxpad{gap:1px}#gm .bxc .bxpad b{font-size:21px;line-height:1.05}#gm .bxc .bxpad span{font-size:12.5px;line-height:1.16;padding:0 4px}#gm .bxc .bxinfo{margin:0;line-height:1.1}#gm .bxc .bxmo:empty{display:none}}
