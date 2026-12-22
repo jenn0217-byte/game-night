@@ -112,7 +112,7 @@ export async function init(opt) {
 function loadHair(style) { // one small GLB per style; cached, shared by every person wearing it
   let c = hairGl.get(style); if (c) return c.p;
   const s = HAIRS.find(x => x.name === style); c = { gl: null }; hairGl.set(style, c);
-  const tx = h3tex(s); c.p = s ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p]).then(([gl]) => { try { hr4tuft(gl, style); hr4soft(gl, style) } catch (_) { } return (c.gl = gl) }).catch(() => null) : Promise.resolve(null); return c.p }
+  const tx = h3tex(s); c.p = s ? Promise.all([Loader.loadAsync(HAIRD + s.file + '?v=' + (s.v || 1)), tx && tx.userData.p]).then(([gl]) => { try { hr4tuft(gl, style); hr4soft(gl, style); earGap(gl, style) } catch (_) { } return (c.gl = gl) }).catch(() => null) : Promise.resolve(null); return c.p }
 export async function preload(ch) { if (!ready) return; await ready; const L = look(ch), s = HAIRS.find(x => x.name === L.hairstyle) ? L.hairstyle : (HAIRS[0] && HAIRS[0].name); if (s) await loadHair(s); if (WEAR && L.wear) await WEAR.preload(L.wear) }
 let WEAR = null; /* wear-p2 */
 /* arm2-begin */
@@ -291,6 +291,14 @@ function h3tex(s) { // the strand picture of a style: red = light/dark, green = 
 const H3CUT = `{ vec2 q3 = vHuv * vec2(textureSize(uHt, 0)); float l3 = max(0., .5 * log2(max(dot(dFdx(q3), dFdx(q3)), dot(dFdy(q3), dFdy(q3))))), a3 = texture2D(uHt, vHuv).g * (1. + .22 * min(l3, 5.)); a3c = clamp((a3 - .46) / max(fwidth(a3), .02) + .5, 0., 1.); if (a3c < H3MIN) discard; }`;
 /* hr4-begin */
 const H4 = H3 && (typeof location === 'undefined' || !/[?&]hr4=0\b/.test(location.search)), H4B = { elvsdoublemhbraid: [.418, .272, 2], elvsfrenchbraidvariation: [.412, .258, 1], elvslarahair: [.337, .262, 1] };
+/* eargap-p1 */
+function earGap(gl, style) { if (style !== 'elvslarahair' || !H4 || !A) return; let host = null, hb = null; A.root.traverse(o => { if (!host && o.isSkinnedMesh && /mk_body$/.test(mname(o))) host = o; if (!hb && o.isBone && BNM(o.name) === 'head') hb = o }); if (!host || !hb) return; let done = 0;
+  gl.scene.traverse(o => { if (done || !o.isSkinnedMesh || !o.geometry.index || o.geometry.userData.ear) return; const g = o.geometry, P = g.attributes.position, n = P.count, bh = o.skeleton.bones.findIndex(b => BNM(b.name) === 'head'); if (bh < 0) return; done = g.userData.ear = 1;
+    const Mi = new T.Matrix4().compose(o.position, o.quaternion, o.scale).premultiply(host.parent.matrixWorld).invert(), nm = new T.Matrix3().getNormalMatrix(Mi), N = new T.Vector3(-.82, -.21, -.53).normalize(), U = new T.Vector3(0, 1, 0).addScaledVector(N, -N.y).normalize(), W = new T.Vector3().crossVectors(U, N), p = new T.Vector3(), d = new T.Vector3(), V = [], X = [], K = 16, R = 3;
+    for (let r = 0; r <= R; r++) for (let k = 0; k < K; k++) { const a = k / K * 2 * Math.PI, q = r / R; p.set(-.1112, .1405, -.0745).addScaledVector(U, Math.sin(a) * q * EG[0]).addScaledVector(W, Math.cos(a) * q * EG[1]).addScaledVector(N, EG[2] - EG[3] * q * q); d.copy(N).addScaledVector(W, Math.cos(a) * q * .3); p.applyMatrix4(hb.matrixWorld).applyMatrix4(Mi); d.transformDirection(hb.matrixWorld).applyMatrix3(nm).normalize(); V.push([p.toArray(), d.toArray()]); if (r < R) { const i = n + r * K + k, j = n + r * K + (k + 1) % K; X.push(i, i + K, j, j, i + K, j + K) } }
+    const m = V.length; for (const k of Object.keys(g.attributes)) { const q = g.attributes[k], z = q.itemSize, c = new T.BufferAttribute(new q.array.constructor((n + m) * z), z, q.normalized); for (let i = 0; i < n; i++) for (let e = 0; e < z; e++) c.setComponent(i, e, q.getComponent(i, e)); for (let i = 0; i < m; i++) for (let e = 0; e < z; e++) c.setComponent(n + i, e, k === 'position' ? V[i][0][e] : k === 'normal' ? V[i][1][e] : k === 'skinIndex' ? (e ? 0 : bh) : k === 'skinWeight' ? (e ? 0 : 1) : 0); g.setAttribute(k, c) }
+    g.setIndex(Array.from(g.index.array).concat(X)); g.boundingSphere = null; g.boundingBox = null }) }
+const EG = [.02, .013, .005, .006];
 function hr4tuft(gl, style) { const B = H4 && H4B[style]; if (!B || !A) return; let host = null; A.root.traverse(o => { if (!host && o.isSkinnedMesh && /mk_body$/.test(mname(o))) host = o }); if (!host) return; const PM = host.parent.matrixWorld, v = new T.Vector3(), M = new T.Matrix4(), Mi = new T.Matrix4(), [y1, y0, two] = B;
   gl.scene.traverse(o => { if (!o.isSkinnedMesh || o.geometry.userData.h4 || !o.geometry.index) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, n = P.count; g.userData.h4 = 1; M.compose(o.position, o.quaternion, o.scale).premultiply(PM); Mi.copy(M).invert(); const low = new Uint8Array(n), C = [];
     for (let s = 0; s < two; s++) C.push({ x: 0, z: 0, k: 0, i: -1 });
