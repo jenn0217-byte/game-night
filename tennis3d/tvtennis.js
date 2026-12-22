@@ -513,7 +513,7 @@
   function rot(S, p) {
     if (!p.rot) return '';
     const sc = p.scores || {}, on = SL.map(sl => p.slots[sl].s);
-    return `<div class="tnrot"><h3>GAMES WON</h3>${[...p.P].sort((a, b) => (sc[b] || 0) - (sc[a] || 0)).map(s => `<div class="${on.includes(s) ? '' : 'off'}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nmS(S, p, s)}${on.includes(s) ? '' : ' (sits)'}</span><b>${sc[s] || 0}</b></div>`).join('')}</div>`;
+    return `<div class="tnrot"><h3>Games won</h3>${[...p.P].sort((a, b) => (sc[b] || 0) - (sc[a] || 0)).map(s => `<div class="${on.includes(s) ? '' : 'off'}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nmS(S, p, s)}${on.includes(s) ? '' : ' (sits)'}</span><b>${sc[s] || 0}</b></div>`).join('')}</div>`;
   }
   function hud(S) {
     const p = S.pub, ph = p.phase;

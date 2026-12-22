@@ -205,7 +205,7 @@
     if (p.mode !== 'bracket') return '';
     const cur = p.f, all = (p.pairs || []).map((pr, i) => `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${nm(S, s)}`).join(' vs ')}</span>`);
     if (p.bye) all.push(`<span>${L.av(p.bye)} ${nm(S, p.bye)} waits for the next round</span>`);
-    return `<h2>${p.pool.length === 2 && !p.bye ? 'THE FINAL' : 'ROUND ' + p.rnd}</h2><div class="bxbr">${all.join('')}</div>`;
+    return `<h2>${p.pool.length === 2 && !p.bye ? 'The final' : 'Round ' + p.rnd}</h2><div class="bxbr">${all.join('')}</div>`;
   }
   function hud(S) {
     const p = S.pub, f = p.f, ph = p.phase, t = L.now();
@@ -213,7 +213,7 @@
       <div class="bxppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
     if (!f) return '';
     const bar = (s, c) => { const hp = f.hp[s], mx = f.max[s]; return `<div class="bxbar ${c}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="in"><div class="nm">${nm(S, s)}<i>${'★'.repeat(f.kd[s])}</i></div><div class="bxhp"><u style="width:${mx}%"></u><b class="${hp < 30 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${hp}%"></b></div></div></div>` };
-    const top = `<div class="bxmid"></div>` + bar(f.a, 'a') + bar(f.b, 'b') + `<div class="bxclock"><small>ROUND ${f.round} of ${f.rounds}</small><b>${ph === 'fight' ? clock(f.rEnd - t) : ph === 'down' ? clock(f.down.pause) : clock(/* spx-p18 the full time before a round */p.mode === 'fight' ? 60000 : 75000)}</b></div>`;
+    const top = `<div class="bxmid"></div>` + bar(f.a, 'a') + bar(f.b, 'b') + `<div class="bxclock"><small>Round ${f.round} of ${f.rounds}</small><b>${ph === 'fight' ? clock(f.rEnd - t) : ph === 'down' ? clock(f.down.pause) : clock(/* spx-p18 the full time before a round */p.mode === 'fight' ? 60000 : 75000)}</b></div>`;
     if (ph === 'intro') return top + `<div class="bxcard"><div class="bxvs"><div>${L.fig(f.a, 'happy')}${nm(S, f.a)}</div><em>VS</em><div>${L.fig(f.b, 'happy')}${nm(S, f.b)}</div></div>${bracket(S, p)}</div>`;
     if (ph === 'bell') return top + `<div class="bxbig"><b>ROUND ${f.round}</b><span>Get ready!</span></div>`;
     if (ph === 'down') { const d = f.down, c = d.s === f.a ? 'a' : 'b', n = Math.min(10, Math.max(1, Math.floor((t - d.t0) / 1000))); return top + `<div class="bxcount ${c}"><b>${d.tko ? 'T.K.O.' : n}</b><span>${d.tko ? 'Three knockdowns!' : 'Mash your phone to get up!'}</span></div>` }
@@ -269,7 +269,7 @@
       } else {
         el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)}"><div class="bxhd"><b>You</b><div class="mhp"><i></i></div></div>
           <div class="bxdg"><button data-d="L">◀ Dodge</button><button data-d="B">▼ Duck</button><button data-d="R">Dodge ▶</button></div>
-          <div class="bxpads"><div class="bxpad" data-h="L"><b>LEFT</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div><div class="bxpad" data-h="R"><b>RIGHT</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div></div>
+          <div class="bxpads"><div class="bxpad" data-h="L"><b>Left</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div><div class="bxpad" data-h="R"><b>Right</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div></div>
           <div class="bxinfo">Hold both to guard</div><div class="bxmo"></div></div>`;
         const c = el.querySelector('.bxc'), held = {}, info = el.querySelector('.bxinfo');
         const fighting = () => { const s = L.state; return s && s.key === 'tvbox' && s.pub.phase === 'fight' };
