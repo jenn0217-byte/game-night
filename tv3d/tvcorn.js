@@ -54,7 +54,7 @@
 .chmark{position:absolute;left:50%;top:25%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;letter-spacing:2px;color:#ff9f1c;-webkit-text-stroke:10px #fff;paint-order:stroke fill;text-shadow:0 12px 0 rgba(10,30,80,.3);white-space:nowrap;animation:chmark .7s cubic-bezier(.3,1.7,.5,1) both}
 .chmark.airmail{color:#2f7df6}.chmark.on{color:#2bb673;font-size:120px}.chmark.off,.chmark.foul{color:#6b778f;font-size:110px}
 .chextra{position:absolute;left:50%;top:calc(30% + 120px);transform:translateX(-50%);padding:10px 30px;border-radius:999px;background:#1c2540;color:#FFC1DA;font-size:40px;font-weight:900;white-space:nowrap;animation:chup .5s .2s both}
-.chreact{position:absolute;left:30px;bottom:0;width:230px;height:320px;animation:chpop .5s both}.chreact .fig{width:100%;height:100%}
+.chreact{position:absolute;left:30px;bottom:0;width:330px;height:460px;animation:chpop .5s both}.chreact .fig{width:100%;height:100%}
 .chtally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;padding:18px 34px;border-radius:28px;background:rgba(255,255,255,.96);color:#1c2540;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:chup .45s both}
 .chtally .sd{text-align:center;min-width:180px}.chtally .sd b{display:block;font-size:26px;font-weight:900;color:var(--sc)}.chtally .sd em{display:block;font-style:normal;font-size:64px;font-weight:900;line-height:1.05}
 .chtally .sd span{font-size:18px;font-weight:800;opacity:.7}.chtally .mid{font-size:34px;font-weight:900;text-align:center;max-width:520px}.chtally .mid small{display:block;font-size:22px;opacity:.75}
@@ -378,6 +378,7 @@
   function camUpdate(dt) {
     const f = W.fly, now = performance.now(), bx = BOXX[W.aim.box || 0] + W.aim.x * .4;
     if (W.mode === 'setup' || W.mode === 'end') { const t = now / 9000; camTo(Math.sin(t) * 3.2, 2.2, 3.6 + Math.cos(t), 0, .3, -6) }
+    else if (W.mode === 'cheer') { const sp = W.spr[W.curS], cx = sp ? sp.position.x : bx, up = W.cam.aspect < 1.1; camTo(cx * .7, up ? 1.25 : 1.1, up ? -3.4 : -2.3, cx, up ? .72 : .66, .5) } // sp46
     else if (W.mode === 'intro') camTo(bx * .6, 1.05, -1.9, bx, .75, .5);
     else if (W.mode === 'aim') { const Lc = launch(Object.assign({ power: .5 }, W.aim)); if ((window.GN3DG && GN3DG.ready) && W.spr[W.curS] && W.spr[W.curS].visible) { const fx = W.spr[W.curS].position.x, fz = W.spr[W.curS].position.z; for (const k in (W.__g3 || {})) if (k !== W.curS) W.__g3[k].wrap.visible = false; { const C = window.__chC || (W.cam.aspect < 1.1 ? [.78 * clamp(W.cam.aspect, .5, 1), 3.0, 8] /* sp36: same longer lens as the TV, the far board 1.5x bigger; spx-p33 upright phone */ : [1.45, 2.95, 7.2]); /* sp34-corn: further back with a longer lens, the far board shows 1.6x bigger; was [1.55, 2.3, 3.5] */ /* chcam16-p1 */ /* ch14-p1 */ camTo(fx + C[0], C[1], fz + C[2], /* fix9-ch solid-p1b closer: you are the thrower */ fx + C[0] * (W.cam.aspect < 1.1 ? 1 : .6) - (W.cam.aspect < 1.1 && fx > 0 ? .55 : 0), window.__chC ? -1.6 : -1.05, fz - 10) } /* fix6-ch */ } else camTo(bx * .75 + (W.aim.box ? .3 : -.3), 1.6, 2.9, Lc.lx * .5, .35, HZ + .6) } /* gn3dg-p2 over the right shoulder */ // corn-p4
     else if (W.mode === 'fly' && f && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, f.seat) && (!f.rel || now - f.relT < 600)) { for (const k in (W.__g3 || {})) if (k !== f.seat) W.__g3[k].wrap.visible = false } /* gn3dg-p2 hold the over-shoulder camera through the toss, then follow the bag */
@@ -436,7 +437,8 @@
     if (p.phase === 'fly' && p.throw) { if (!W.fly || W.fly.k !== p.throw.k) { people(S); startThrow(S, p.throw) } return }
     if (p.phase === 'show' && p.res) {
       if (W.fly && W.fly.k === p.res.k && !W.fly.done) W.fly.done = true;
-      if (W.mode !== 'show' || W.showK !== p.res.k) { W.mode = 'show'; W.showK = p.res.k; const m = p.res.mark, e = p.res.extra;
+      if (W.showK !== p.res.k || (W.mode !== 'show' && W.mode !== 'cheer')) { W.mode = 'show'; W.showK = p.res.k; const m = p.res.mark, e = p.res.extra;
+        clearTimeout(W.chT); if ((m === 'cornhole' || m === 'airmail') && window.GN3DG && GN3DG.ready) W.chT = setTimeout(() => { const q = L.state && L.state.pub; if (!W || W.mode !== 'show' || !q || q.phase !== 'show' || !q.res || q.res.k !== p.res.k) return; const s = p.res.seat; W.mode = 'cheer'; W.cut = true; W.curS = s; for (const g in (W.__g3 || {})) W.__g3[g].wrap.visible = g === s; setFig(L.state, s, 'win', { h: 1.25 }); document.querySelectorAll('.chhud .chmark,.chhud .chreact,.chhud .chextra').forEach(e => e.remove()) }, 1100); /* sp46 a bag in the hole: cut to the thrower */
         if (m === 'cornhole' || m === 'airmail') { try { L.sfx('right'); setTimeout(() => L.confetti && L.confetti(110), 250) } catch (_) { } } else if (e === 'knock') { try { L.sfx('ding') } catch (_) { } } else if (m === 'foul' || m === 'off') { try { L.sfx('wrong') } catch (_) { } } }
       return;
     }
@@ -471,6 +473,7 @@
     if (p.phase === 'aim') { const hold = W && W.hold; return ban(true) + board(S) + `<div class="chprompt ${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Toss it!' : `${nm(S, cur)}: line up on your phone, then hold the big button and toss` /* spx-p7 */}</div>` }
     if (p.phase === 'fly') return ban(true) + board(S);
     if (p.phase === 'show' && p.res) {
+      if (W && W.mode === 'cheer') return ban(true) + board(S); /* sp46 */
       const r = p.res, mood = r.mark === 'cornhole' || r.mark === 'airmail' || r.extra === 'knock' ? 'cheer' : r.mark === 'on' ? 'happy' : r.extra === 'oops' ? 'shocked' : 'pout';
       return ban(true) + board(S) + `<div class="chmark ${r.mark}${/corn|air/.test(r.mark) ? ' u8pop' : ''}">${MARK[r.mark]}</div>` + (r.extra ? `<div class="chextra">${EXTRA[r.extra]}</div>` : '') + `<div class="chreact">${L.fig(r.seat, mood)}</div>`;
     }

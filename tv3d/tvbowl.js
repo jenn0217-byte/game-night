@@ -247,6 +247,7 @@
     });
     world.addEventListener('postStep', () => { for (const p of pins) { const k = p.kk; if (!k || k.done) continue; k.done = true; const v = p.b.velocity, f = k.ball ? 1.25 : 1.18; v.x *= f; v.z *= f; v.y += k.ball ? .42 : .21; p.b.angularVelocity.x += (Math.random() - .5) * 6; p.b.angularVelocity.z += (Math.random() - .5) * 6 } }); // bowl-p2 Wii-style pin action
     const ballB = new C.Body({ mass: 6.5, material: M.ball, shape: new C.Sphere(BALL_R), linearDamping: .01, angularDamping: .02, allowSleep: false });
+    world.addEventListener('postStep', () => { if (ballB.type !== C.Body.DYNAMIC || ballB.position.z > FAR - .1) return; const v = ballB.velocity; if (v.z > -.6) v.z = ballB.position.z > FAR - .5 ? -.6 : Math.min(v.z, 0); if (v.y > 0) v.y = 0; v.x *= .96; ballB.angularVelocity.scale(.95, ballB.angularVelocity) }); /* sp46 past the pins the ball falls into the pit, it never comes back up the lane */
     const ballM = new T.Mesh(new T.SphereGeometry(BALL_R, 40, 24), new T.MeshPhysicalMaterial({ map: ballTex(T, '#1F6BFF'), roughness: .15, clearcoat: 1, clearcoatRoughness: .05 })); ballM.castShadow = true; scene.add(ballM);
     const blob = new T.Mesh(new T.CircleGeometry(BALL_R * 1.1, 24), new T.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .28, depthWrite: false })); blob.rotation.x = -Math.PI / 2; scene.add(blob);
     const guide = new T.Mesh(new T.PlaneGeometry(.05, 6), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .35, depthWrite: false })); guide.rotation.x = -Math.PI / 2; scene.add(guide);
@@ -455,7 +456,7 @@
       if (!W.react || W.react.k !== p.res.k) {
         W.react = { k: p.res.k, s: cur, t0: performance.now() }; W.mode = W.roll ? 'pins' : 'pins';
         const m = p.res.mark, mood = ['strike', 'double', 'turkey'].includes(m) ? 'win' : m === 'spare' ? 'cheer' : m === 'split' ? 'shocked' : m === 'gutter' ? 'cry' : p.res.n <= 3 ? 'pout' : p.res.n >= 7 ? 'cheer' : 'happy'; /* nr6-bowlmoment */
-        clearTimeout(W.reactT); W.reactT = setTimeout(() => { if (!W || !W.react || W.react.k !== p.res.k) return; W.mode = 'react'; W.cut = true; { const q = document.querySelector('.bwhud .bwmark'); if (q) q.classList.add('low') } /* spx-p1 the call never covers the face */ W.bz = .25; W.bx = xAt(W.x) * .9; setFig(L.state, cur, mood, { h: 1.25 }).position.set(W.bx, 0, W.bz); crowd(L.state, 'intro'); Object.values(W.spr).forEach(sp => { if (sp !== W.spr[cur]) sp.position.z = 2.2 + Math.random() * .2 }) }, 1500);
+        clearTimeout(W.reactT); W.reactT = setTimeout(() => { if (!W || !W.react || W.react.k !== p.res.k) return; W.mode = 'react'; W.cut = true; { const q = document.querySelector('.bwhud .bwmark'); if (q) q.remove() } /* sp46 said once, with the pins */ W.bz = .25; W.bx = xAt(W.x) * .9; setFig(L.state, cur, mood, { h: 1.25 }).position.set(W.bx, 0, W.bz); crowd(L.state, 'intro'); Object.values(W.spr).forEach(sp => { if (sp !== W.spr[cur]) sp.position.z = 2.2 + Math.random() * .2 }) }, 1500);
         if (['strike', 'double', 'turkey'].includes(m)) { try { L.sfx('right'); setTimeout(() => L.confetti && L.confetti(120), 300) } catch (_) { } } else if (m === 'spare') { try { L.sfx('ding') } catch (_) { } } else if (m === 'gutter') { try { L.sfx('lose') } catch (_) { } } else if (!m && p.res.n >= 7) { try { L.sfx('ding'); setTimeout(() => { const e = document.querySelector('.bwmark'); if (e && window.IMP) { const q = e.getBoundingClientRect(); IMP.hit(q.left + q.width / 2, q.top + q.height / 2, 1, e) } }, 120) } catch (_) { } } /* nr6-bowlmoment */
       }
       return;
@@ -489,7 +490,7 @@
     if (p.phase === 'roll') { const t = p.throw; return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + (t && !(t.auto && document.documentElement.classList.contains('tv3d')) ? `<div class="bwspd">${t.auto ? 'Auto throw' : `${Math.round((5.9 + t.speed * 3.5) * 2.237)} mph`}${t.auto ? '' : Math.abs(t.spin) > .15 ? `<small>${t.spin > 0 ? '↶ curve' : 'curve ↷'}</small>` : ''}</div>` : '') }
     if (p.phase === 'show' && p.res) {
       const r = p.res, low = W && W.mode === 'react', txt = MARK[r.mark] || (r.n === 1 ? '1 pin' : r.n + ' pins' + (r.n >= 7 ? '!' : '')), cls = MARK[r.mark] ? r.mark : r.n >= 7 ? 'n good' : r.n <= 3 ? 'n few' : 'n'; /* nr6-bowlmoment */
-      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(r.left)}</div>` + mini + `<div class="bwmark ${cls} ${low ? 'low' : ''}">${txt}</div>` + (low ? card() : '');
+      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(r.left)}</div>` + (low ? card() : mini + `<div class="bwmark ${cls}">${txt}</div>`); /* sp46 */
     }
     return '';
   }
