@@ -9,7 +9,7 @@ module.exports = {
   key: 'tanks', title: 'Tanks', icon: '💥', cat: 'Party', blurb: 'Aim, set the power, Fire! The battlefield is on the TV, your phone is the cannon. Mind the wind. 3 hits wins.',
   create(ctx, o) {
     const sv = ctx.saved.seen.tk || {};
-    return { phase: 'setup', map: sv.map || 'random', tod: sv.tod || 'random', first: sv.first === 'p2' ? 'p2' : 'p1', g: null, fly: 0, dl: 0, aim: null, opts: o };
+    return { phase: 'setup', map: sv.map || 'random', tod: sv.tod || 'random', first: sv.first === 'p2' ? 'p2' : 'p1', g: null, fly: 0, dl: 0, aim: null, opts: o, lv: ctx.level || 'normal' /* bn22-tklv */ };
   },
   input(st, s, m, ctx) {
     if (!s) { // the TV reports
@@ -39,7 +39,7 @@ module.exports = {
     if (m.a === 'aim') { st.aim = { s, ang, pow }; ctx.toTV({ t: 'tkin', s, a: 'aim', ang, pow }); return }
     if (m.a === 'fire') { st.fly = 1; st.aim = null; ctx.toTV({ t: 'tkin', s, a: 'fire', ang, pow }) }
   },
-  pub(st) { return { phase: st.phase, map: st.map, tod: st.tod, first: st.first, seed: st.seed, mapR: st.mapR, todR: st.todR, rdl: st.rdl, g: st.g, fly: st.fly, dl: st.dl, aim: st.aim, gid: st.gid, over: st.over } },
+  pub(st) { return { phase: st.phase, map: st.map, tod: st.tod, first: st.first, seed: st.seed, mapR: st.mapR, todR: st.todR, rdl: st.rdl, g: st.g, fly: st.fly, dl: st.dl, aim: st.aim, lv: st.lv, gid: st.gid, over: st.over } },
 };
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tanks"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tanks"]=[].concat(module.exports).find(function(x){return x&&x.key==="tanks"})||module.exports})();
