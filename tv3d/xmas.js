@@ -210,7 +210,11 @@
         { const cw = cv.width, ch = cv.height, ox = Math.ceil((cw - W * k) / 2), oy = Math.ceil((ch - H * k) / 2); /* tg-p7 edge fill */
           c.setTransform(1, 0, 0, 1, 0, 0);
           const spxB = key === 'sled' && window.__sl3 && __sl3.on && __sl3.ok && !__sl3.dead && window.__slBleed !== 0; /* spx-p1 the 3D sled already paints the whole screen */ if (!spxB && ox > 0 && ox * 2 < cw) { c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch) }
-          if (!spxB && oy > 0 && oy * 2 < ch) { c.drawImage(cv, 0, oy + 1, cw, 2, 0, 0, cw, oy + 1); c.drawImage(cv, 0, ch - oy - 3, cw, 2, 0, ch - oy - 1, cw, oy + 1) }
+          if (!spxB && oy > 40 && oy * 2 < ch) { /* spx-p9: one calm colour, the middle one of 24 spots along the edge */ const kk = sim.gid + cw + 'x' + ch; let q = run.__q; if (!q || q.kk !== kk) q = run.__q = { kk, n: 0, col: [] };
+            if (q.n++ % 20 === 0) { const t = document.createElement('canvas'); t.width = 24; t.height = 1; const tc = t.getContext('2d', { willReadFrequently: true }); tc.imageSmoothingEnabled = false;
+              const nc = [oy + 3, ch - oy - 5].map(sy => { for (let i = 0; i < 24; i++) tc.drawImage(cv, Math.round((i + .5) * cw / 24), sy, 1, 1, i, 0, 1, 1); const d = tc.getImageData(0, 0, 24, 1).data, L9 = []; for (let i = 0; i < 24; i++) L9.push([d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]); L9.sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2]); return L9[12] }), near = o => o && nc.every((v, i) => v.every((x, k) => Math.abs(x - o[i][k]) < 14)); if (!q.col.length || near(q.last)) q.col = nc.map(v => 'rgb(' + v + ')'); q.last = nc }
+            if (key === 'ornament') q.col = ['#6B4524', '#3E2413']; c.fillStyle = q.col[0]; c.fillRect(0, 0, cw, oy + 1); c.fillStyle = q.col[1]; c.fillRect(0, ch - oy - 1, cw, oy + 1) }
+          else if (!spxB && oy > 0 && oy * 2 < ch) { c.drawImage(cv, 0, oy + 1, cw, 2, 0, 0, cw, oy + 1); c.drawImage(cv, 0, ch - oy - 3, cw, 2, 0, ch - oy - 1, cw, oy + 1) }
           c.setTransform(k, 0, 0, k, (cw - W * k) / 2, (ch - H * k) / 2) }
         const sc = JSON.stringify([sim.G.sc, sim.G.turn, sim.G.left, sim.G.stats]), now2 = performance.now(); if ((sim.G.report || sim.G.stats && sc !== sim.sent && now2 - (sim.sentT || 0) > 120) && sc !== sim.sent) { sim.G.report = false; sim.sent = sc; sim.sentT = now2; L.g('score', { scores: sim.G.sc, stats: sim.G.stats || { turn: sim.G.turn || null, left: sim.G.left || null } }) }
         requestAnimationFrame(loop);
