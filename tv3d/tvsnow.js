@@ -1,3 +1,4 @@
+/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
 /* snow-tv-p1 Snowball Fight on the TV (Dec 2). One big snowy field (three.js), a snow fort for every player round the edge,
    the players' own characters (3D when the 3D characters are on, else their character picture), computer snowmen to fill in.
    The server runs the fight; the TV draws it from snapshots (15 a second, smoothed) and throw/hit events.
@@ -282,7 +283,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     }
     // effects
     for (let i = W.fx.length - 1; i >= 0; i--) { const f = W.fx[i], a = (now - f.t0) / f.len; if (a >= 1) { W.scene.remove(f.o); W.fx.splice(i, 1); continue } f.step(a, dt) }
-    W.R.render(W.scene, W.cam);
+    window.GNB && window.GNB(W.T, W.scene); W.R.render(W.scene, W.cam);
   }
   function label(S, k, o, out, duck, hold) {
     let el = W.labs[k.id]; const box = W.root.querySelector('.snlabs'); if (!box) return;
