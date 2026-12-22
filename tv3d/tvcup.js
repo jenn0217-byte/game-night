@@ -231,7 +231,7 @@ const cpBallR=k=>CP.br*Math.min(k,CP.kN*CP.kcap);
 /* GamePigeon's ball keeps a steady size: true perspective, capped a little above its size at rest */
 function cpBall(c,X,Y,Z,alpha,gray){const p=cpProj(X,Y,Z),r=cpBallR(p[2]),S=gray?cpGraySprite():cpBallSprite();if(alpha!=null)c.globalAlpha=alpha;c.drawImage(S.cv,p[0]-r,p[1]-r,2*r,2*r);if(alpha!=null)c.globalAlpha=1;return r}
 /* hard shadow of the ball on the table, pushed along the light by its height */
-function cpBallShadow(c,X,Y,Z,a){const p=cpProj(X+CP.AX*Y,0,Z+CP.AZ*Y),r=cpBallR(p[2]);
+function cpBallShadow(c,X,Y,Z,a){/* gncup-p1 */a*=1-.45*Math.min(1,Y/60);Y=Y/(1+Y/12);const p=cpProj(X+CP.AX*Y,0,Z+CP.AZ*Y),r=cpBallR(p[2]);
   /* measured on GamePigeon's resting ball: a dark blob just left and below the ball, about its own size, with a faint wider halo */
   const cx=p[0]-r*.45,cy=p[1]+r*.35,g=c.createRadialGradient(cx,cy,r*.5,cx,cy,r*1.5);g.addColorStop(0,`rgba(0,0,0,${(a*1.05).toFixed(3)})`);g.addColorStop(.6,`rgba(0,0,0,${(a*.9).toFixed(3)})`);g.addColorStop(.8,`rgba(0,0,0,${(a*.25).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');
   c.save();c.translate(cx,cy);c.scale(1,.8);c.translate(-cx,-cy);c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*1.5,0,7);c.fill();c.restore()}
