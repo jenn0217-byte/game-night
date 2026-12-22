@@ -164,7 +164,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
 .hymsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;text-align:center;pointer-events:none;font-family:"SW Display",ui-rounded,sans-serif;text-shadow:0 6px 0 rgba(0,0,0,.35)}
 .hymsg .big{font-size:190px;line-height:1;color:#FFC1DA;animation:hypop .5s cubic-bezier(.2,1.6,.4,1) both}.hymsg .sub{display:inline-block;font-size:40px;margin-top:10px;padding:8px 26px;border-radius:22px;background:rgba(6,18,43,.82);text-shadow:none}
 .hymsg .sub.grow{position:relative;top:-430px;font-size:30px;white-space:nowrap;color:#FFC1DA}
-.hymsg .goal{font-size:140px;line-height:1;color:#fff;-webkit-text-stroke:6px var(--c);paint-order:stroke;animation:hypop .45s cubic-bezier(.2,1.6,.4,1) both}
+.hymsg .goal{font-size:170px;line-height:1;color:var(--c);-webkit-text-stroke:20px #fff;paint-order:stroke;animation:hypop .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes hypop{from{transform:scale(.3);opacity:0}}
 .hyban{position:absolute;left:40px;top:30px;padding:12px 24px;border-radius:22px;background:rgba(6,18,43,.78);border-left:12px solid #F2559A;z-index:4}.hyban b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:40px;line-height:1}.hyban span{display:block;font-size:20px;font-weight:700;opacity:.85;margin-top:3px}
 .hyset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#173a78,#0b1f47);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:860px;z-index:6}

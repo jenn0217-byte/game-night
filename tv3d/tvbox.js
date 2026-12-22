@@ -19,7 +19,7 @@
 .bxmid{position:absolute;left:50%;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;box-shadow:0 0 18px rgba(0,0,0,.6)}
 .bxtv[data-solo="0"] .bxmid,.bxtv[data-solo="1"] .bxmid,.bxtv[data-solo="0"] .bxtip.b,.bxtv[data-solo="1"] .bxtip.a{display:none}
 .bxtv[data-solo="0"] :is(.bxtip,.bxcount),.bxtv[data-solo="1"] :is(.bxtip,.bxcount){left:50%}
-.bxtv[data-solo="0"] .bxfx.a,.bxtv[data-solo="1"] .bxfx.b{left:50%;top:40%}.bxtv[data-solo="0"] .bxfx.b,.bxtv[data-solo="1"] .bxfx.a{left:50%;top:62%}
+.bxtv[data-solo="0"] .bxfx.a,.bxtv[data-solo="1"] .bxfx.b{left:50%;top:21%}.bxtv[data-solo="0"] .bxfx.b,.bxtv[data-solo="1"] .bxfx.a{left:50%;top:62%}
 .bxbar{position:absolute;top:22px;width:calc(50% - 150px);display:flex;align-items:center;gap:12px}.bxbar.a{left:24px}.bxbar.b{right:24px;flex-direction:row-reverse}
 .bxbar .av{width:72px;height:72px;flex:none;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 5px var(--pc,#fff);background:#fff}.bxbar .av>*{width:100%!important;height:100%!important}
 .bxbar .in{flex:1;display:flex;flex-direction:column;gap:6px}.bxbar.b .in{align-items:flex-end}
