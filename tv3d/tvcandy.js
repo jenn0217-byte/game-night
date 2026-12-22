@@ -705,7 +705,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       const pc = colOf(S, me), sq = p.pos[me];
       if (p.phase === 'first') return paint(el, `<div class="cyp"><div class="cywho">${p.first === me ? 'You go first!' : nm(S, p.first) + ' goes first'}</div><div class="sub">You drew ${cardName(p.fd[me])}</div>${card(p.fd[me])}</div>`);
       const mine = p.phase === 'turn' && p.turn === me, stuck = p.stuck[me];
-      if (mine) return paint(el, `<div class="cyp cypt2"><div class="cymeb"><div class="cyfig sm">${L.fig(me, 'cheer')}</div><div class="cypos"><div class="cywho">Your turn!</div><div class="sub">${stuck != null ? `Stuck in gum: draw ${CDL.NAME[stuck].toLowerCase()} to get free` : sq < 0 ? "You're at START" : `You're on square ${sq + 1} of ${N}`}</div></div></div>
+      if (mine) return paint(el, `<div class="cyp cypt2"><div class="cymeb"><div class="cyfig sm">${L.fig(me, 'cheer')}</div><div class="cypos"><div class="cywho">Your turn!</div><div class="sub">${stuck != null ? `Stuck in gum: draw ${CDL.NAME[stuck].toLowerCase()} to get free` : sq < 0 ? "You're at the start" : `You're on square ${sq + 1} of ${N}`}</div></div></div>
         <button class="cypdraw go" data-a="cy-draw" aria-label="Draw a card">${card(null)}</button><div class="sub">Tap the cards to draw</div>
         ${p.canTrap && (p.pos[p.canTrap] ?? -1) >= 0 ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${nm(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`);
       const mv = p.mv, who = p.phase === 'move' && mv ? mv.by : p.turn;
