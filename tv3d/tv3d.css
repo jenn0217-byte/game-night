@@ -516,3 +516,5 @@ html body .hgtv .hgw:has(.t:nth-child(15)) .t{width:42px;height:60px;font-size:3
 /* wk-p45 */html.tv3d.land body .duph :is(.t3p,.u9p){width:min(100%,calc(100vh - 124px));margin-inline:auto;box-sizing:border-box}html.tv3d.land body .duph :is(.c4c,.c4p){width:min(100%,calc((100vh - 178px)*1.16));margin-inline:auto;box-sizing:border-box}
 
 /* wk-p46 */html.tv body #tvstage .bgtv .bgban :is(b,span){color:#fff!important}html.ph.tv body #tvstage .gwtv .gwturn{background:none!important;box-shadow:none!important}html.tv body #tvstage .cqsp.free .who{color:#8A8596!important}
+
+/* wk-p47 */body[data-wait="1"] #tvstage :is(.bwprompt,.sbprompt,.arprompt,.chprompt,.hdprompt,.dtprompt){display:none!important}body[data-wait="1"][data-ph="aim"] #tvstage .fkcall{display:none!important}
