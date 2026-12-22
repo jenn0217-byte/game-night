@@ -114,7 +114,8 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     scene.fog = new T.Fog(0xdcebfb, 38, 80);
     const cam = new T.PerspectiveCamera(40, 16 / 9, .5, 200);
     scene.add(new T.HemisphereLight(0xeaf5ff, 0x9fb4d6, 1.25));
-    const sun = new T.DirectionalLight(0xfff2dc, 1.35); sun.position.set(-10, 20, 12); scene.add(sun);
+    const sun = new T.DirectionalLight(window.GFIN ? 0xfff9f0 : 0xfff2dc, window.GFIN ? 2.0 : 1.35); sun.position.set(-10, 20, 12); scene.add(sun);
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1.6, env: .12, hm: 1, cast: 1, maxR: 9, inten: .75, fin: 0, sun: { light: sun, w: 24, h: 20, at: [0, 0, -2], dist: 40, deep: 38, nb: .05 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
     W = { T, R, scene, cam, root, kids: {}, balls: new Map(), fx: [], snaps: [], labs: {}, fort: '', forts: [], spr: {} };
     W.F = K.figs(W);
     // snow ground: soft blue speckles + a trampled field in the middle
