@@ -445,7 +445,7 @@
       bind(el, S, me);
     }
     const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'HOLD & SWING' : 'HOLD & SWIPE UP'; if (lb.textContent !== lt) lb.textContent = lt;
-    const tip = el.querySelector('.skpad span'), t = K.MO.ok ? 'Hold the phone like a remote, thumb here, phone up. Swing back, roll forward underhand and let go. Harder rolls farther.' : 'Hold and swipe up. A medium swipe lands in the middle.'; if (tip.textContent !== t) tip.textContent = t;
+    const tip = el.querySelector('.skpad span'), t = K.MO.ok ? 'Hold the phone like a remote, thumb here, phone up. Swing back, roll forward underhand and let go. Harder rolls farther.' : 'A medium swipe lands in the middle.'; if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.sbmoh'), mr = K.motionRow('roll'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
   function bind(el, S, me) {
