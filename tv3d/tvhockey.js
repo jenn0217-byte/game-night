@@ -132,7 +132,7 @@
     el.querySelectorAll('.hymal').forEach(d => { const s = d.dataset.s, m = W.M[s]; d.style.transform = `translate(${X(m.x).toFixed(1)}px,${Y(m.y).toFixed(1)}px)`; d.style.opacity = alive(s) ? 1 : 0; d.classList.toggle('bot', !!m.bot) });
     let oi = 0; el.querySelectorAll('.hyplate').forEach(d => { const sd = T.side(d.dataset.s); if (!sd) { d.style.left = '170px'; d.style.top = (190 + 84 * oi++) + 'px'; return } const off = Math.abs(sd.n[0]) * d.offsetWidth / 2 + Math.abs(sd.n[1]) * d.offsetHeight / 2 + 22; /* fix5-hy */ let x = X(sd.mid[0]) - sd.n[0] * off, y = Y(sd.mid[1]) - sd.n[1] * off;
       // a plate under the table would sit behind the app's bottom banner: put it beside that side's left end instead
-      if (y > 900) { x = Math.min(X(sd.a[0]), X(sd.b[0])) - d.offsetWidth / 2 - 22; y = Y(sd.mid[1]) - 150 /* fix5-hy2 */ } { const w = d.offsetWidth, h = d.offsetHeight; if (x - w / 2 < 8 || x + w / 2 > 1912) { const o2 = Math.abs(sd.n[0]) * w / 2 + Math.abs(sd.n[1]) * h / 2 + 40; x = X(sd.mid[0]) + sd.n[0] * o2; y = Y(sd.mid[1]) + sd.n[1] * o2 - (Math.abs(sd.n[0]) > .5 ? 230 : 0); x = Math.max(8 + w / 2, Math.min(1912 - w / 2, x)); y = Math.max(8 + h / 2, Math.min(1072 - h / 2, y)) } } /* jf-hyplate */ d.style.left = x.toFixed(0) + 'px'; d.style.top = y.toFixed(0) + 'px' });
+      if (y > 900) { x = Math.max(X(sd.a[0]), X(sd.b[0])) + d.offsetWidth / 2 + (T.K > 2 ? 58 : 22); y = Y(sd.mid[1]) - (T.K > 2 ? 12 : 150) /* fix5-hy2, spx-p7: beside your own goal, on the side where you stand */ } { const w = d.offsetWidth, h = d.offsetHeight; if (x - w / 2 < 8 || x + w / 2 > 1912) { const o2 = Math.abs(sd.n[0]) * w / 2 + Math.abs(sd.n[1]) * h / 2 + 40; x = X(sd.mid[0]) + sd.n[0] * o2; y = Y(sd.mid[1]) + sd.n[1] * o2 - (Math.abs(sd.n[0]) > .5 ? 230 : 0); x = Math.max(8 + w / 2, Math.min(1912 - w / 2, x)); y = Math.max(8 + h / 2, Math.min(1072 - h / 2, y)) } } /* jf-hyplate */ d.style.left = x.toFixed(0) + 'px'; d.style.top = y.toFixed(0) + 'px' });
   }
   function plateHTML(S, s) {
     const p = S.pub, left = p.left[s] || 0;
@@ -195,10 +195,11 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     const key = p.P.map(s => s + alive(s)).join() + '|' + (p.over ? 'e' + win : ''); if (W.nrK === key) return; W.nrK = key;
     const { sc, ox } = W.view, lt = [], rt = [];
     for (const s of p.P) { const sd = T.side(s); ((ox + sd.mid[0] * sc) < 960 ? lt : rt).push(s) }
+    for (const q of [lt, rt]) q.sort((a, b) => T.side(a).mid[1] - T.side(b).mid[1]); /* spx-p7: each player stands level with their own goal, never inside a neighbour */
     const md = s => p.over ? (win === s ? 'win' : 'sad') : alive(s) ? 'guard' : 'sad';
     if (p.over) p.P.forEach(s => O.stop(s));
-    const put = (arr, fx, yaw) => arr.forEach((s, i) => { const n = arr.length, fy = n === 1 ? .965 : .52 + .44 * i / (n - 1);
-      O.place(s, fx, fy, md(s), { h: n === 1 ? 1.75 : 1.5, yaw: p.over ? null : yaw, prop: p.over ? null : 'mallet' }) });
+    const put = (arr, fx, yaw) => arr.forEach((s, i) => { const n = arr.length, fy = n === 1 ? .965 : n > 2 ? .38 + .585 * i / (n - 1) : .52 + .44 * i / (n - 1);
+      O.place(s, fx, fy, md(s), { h: n === 1 ? 1.75 : n > 2 ? 1.32 : 1.5, yaw: p.over ? null : yaw, prop: p.over ? null : 'mallet' }) });
     if (T.K === 2) { const lx = (ox + T.box[0] * sc) / 1920; put(lt, lx * .5, 1.25); put(rt, 1 - lx * .5, -1.25) }
     else { put(lt, .07, 1.1); put(rt, .93, -1.1) }
   }

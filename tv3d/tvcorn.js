@@ -180,7 +180,16 @@
     for (let i = 0; i < 18; i++) { const k = i / 17, x = -3.6 + 7.2 * k, y = 3.0 - Math.sin(k * Math.PI) * .45; const f = new T.Mesh(new T.ConeGeometry(.09, .22, 3), new T.MeshStandardMaterial({ color: flagCols[i % 5] })); f.rotation.x = Math.PI; f.position.set(x, y - .12, -11.5); scene.add(f) }
     const cl = cloudTex(T); for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: cl, fog: false, transparent: true, opacity: .95 })); s.scale.set(12, 6, 1); s.position.set(-40 + i * 10, 18 + (i % 3) * 4, -60 + (i % 2) * 10); scene.add(s) }
     const chairs = [['#FF2D87', -3.2, 2.6], ['#FFD84A', 3.2, 2.4], ['#4FA3FF', -3.4, -3], ['#2BB673', 3.4, -4]];
-    for (const [c, x, z] of chairs) { const m = new T.MeshStandardMaterial({ color: c, roughness: .6 }), seat = new T.Mesh(new T.BoxGeometry(.55, .06, .5), m), back = new T.Mesh(new T.BoxGeometry(.55, .6, .06), m); seat.position.set(x, .4, z); back.position.set(x, .7, z + .26); back.rotation.x = -.3; seat.castShadow = back.castShadow = true; scene.add(seat, back) }
+    { /* spx-p7: real folding lawn chairs that stand on the grass (they were a loose seat and back in the air) */
+      const fr = new T.MeshStandardMaterial({ color: '#F4F1EE', roughness: .45, metalness: .15 }), tube = (g, x1, y1, z1, x2, y2, z2) => { const a = new T.Vector3(x1, y1, z1), b = new T.Vector3(x2, y2, z2), d = b.clone().sub(a), m = new T.Mesh(new T.CylinderGeometry(.018, .018, d.length(), 8), fr); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; g.add(m) };
+      for (const [c, x, z] of chairs) {
+        const g = new T.Group(), m = new T.MeshStandardMaterial({ color: c, roughness: .7 }), lt = new T.MeshStandardMaterial({ color: new T.Color(c).lerp(new T.Color('#fff'), .55), roughness: .7 });
+        for (let k = 0; k < 5; k++) { const st = new T.Mesh(new T.BoxGeometry(.1, .025, .5), k % 2 ? lt : m); st.position.set(-.22 + k * .11, .4, 0); st.castShadow = st.receiveShadow = true; g.add(st);
+          const bk = new T.Mesh(new T.BoxGeometry(.1, .56, .025), k % 2 ? lt : m); bk.position.set(-.22 + k * .11, .71, .33); bk.rotation.x = .26; bk.castShadow = true; g.add(bk) }
+        for (const sx of [-.29, .29]) { tube(g, sx, 0, .3, sx, .62, -.24); tube(g, sx, 0, -.28, sx, .4, .25); tube(g, sx, .4, .25, sx, 1.0, .41); tube(g, sx, .4, -.26, sx, .4, .26);
+          const arm = new T.Mesh(new T.BoxGeometry(.07, .03, .52), fr); arm.position.set(sx, .63, .02); arm.castShadow = true; g.add(arm) }
+        tube(g, -.29, 1.0, .41, .29, 1.0, .41); tube(g, -.29, .4, -.26, .29, .4, -.26); tube(g, -.29, .02, .3, .29, .02, .3);
+        g.position.set(x, 0, z); g.rotation.y = x < 0 ? -.45 : .45; g.scale.setScalar(1.15); scene.add(g) } }
 
     /* physics */
     const world = new C.World({ gravity: new C.Vec3(0, -G, 0) }); world.broadphase = new C.NaiveBroadphase(); world.allowSleep = true; world.solver.iterations = 18;
@@ -451,7 +460,7 @@
     const myBag = cur ? (p.bags || []).filter(b => b.seat === cur).length + (p.phase === 'aim' || p.phase === 'turn' ? 1 : 0) : 0;
     const ban = sm => cur && !(window.SBX && SBX.on()) ? `<div class="chban ${sm ? 'sm' : ''}" style="--pc:${sideCol(S, p.curSide)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${sub}${sm ? ` · Bag ${Math.min(4, myBag)} of 4` : ''}</span></div></div>` : '';
     if (p.phase === 'turn') return ban(false) + board(S);
-    if (p.phase === 'aim') { const hold = W && W.hold; return ban(true) + board(S) + `<div class="chprompt ${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Swing!' : `${nm(S, cur)}: line up on your phone, then hold the button and swing underhand`}</div>` }
+    if (p.phase === 'aim') { const hold = W && W.hold; return ban(true) + board(S) + `<div class="chprompt ${hold ? 'go' : ''}"><span class="ph"></span>${hold ? 'Toss it!' : `${nm(S, cur)}: line up on your phone, then hold the big button and toss` /* spx-p7 */}</div>` }
     if (p.phase === 'fly') return ban(true) + board(S);
     if (p.phase === 'show' && p.res) {
       const r = p.res, mood = r.mark === 'cornhole' || r.mark === 'airmail' || r.extra === 'knock' ? 'cheer' : r.mark === 'on' ? 'happy' : r.extra === 'oops' ? 'shocked' : 'pout';
