@@ -570,6 +570,8 @@ function pillText(S) {
     default: return `${N(s)}: end the turn, or accuse`;
   }
 }
+/* bd22e: the list and the player cards said Wrong! while the envelope was still being opened */
+function cqHush(p, s) { const a = (p.accs || []).slice(-1)[0]; return !!a && a.by === s && !a.ok && p.phase === 'play' && (a.n !== V.accK || Date.now() < V.accUntil - 4800) }
 function hud(S) {
   const p = S.pub, R0 = V.root; if (!R0.isConnected) return;
   const top = R0.querySelector('#cqpill'); const pt = pillText(S); if (top.textContent !== pt) top.textContent = pt;
@@ -584,7 +586,7 @@ function hud(S) {
   /* case so far: only what everyone at the table heard */
   { const lines = []; const ev = [...(p.log || []).map(e => ({ n: e.n, t: 's', e })), ...(p.accs || []).map(a => ({ n: 1000 + a.n, t: 'a', e: a }))];
     (p.log || []).slice(-4).reverse().forEach(e => { const [a, b, c] = e.ask; lines.push(`<div class="ln"><b>${nm(S, e.by)}</b> asked ${esc(short(a))} + ${esc(short(b))} + ${esc(short(c))}. ${e.from ? `<b>${esc(nameOf(S, e.from))}</b> showed a card.` : e.none ? '<b>Nobody</b> could show one!' : p.pending && p.pending.n === e.n ? `<b>${nm(S, p.pending.from)}</b> is picking a card…` : 'Waiting…'}</div>`) });
-    (p.accs || []).filter(a => !a.ok).slice(-2).forEach(a => lines.unshift(`<div class="ln"><b>${nm(S, a.by)}</b> accused ${esc(short(a.ask[0]))} + ${esc(short(a.ask[1]))} + ${esc(short(a.ask[2]))}. <b style="color:#ff8a8a">Wrong!</b></div>`));
+    (p.accs || []).filter(a => !a.ok && !cqHush(p, a.by)).slice(-2).forEach(a => lines.unshift(`<div class="ln"><b>${nm(S, a.by)}</b> accused ${esc(short(a.ask[0]))} + ${esc(short(a.ask[1]))} + ${esc(short(a.ask[2]))}. <b style="color:#ff8a8a">Wrong!</b></div>`));
     paint(R0.querySelector('.cqcase .lns'), lines.slice(0, 5).join('') || '<div class="cqq3"><div><i>?</i><b>Who</b></div><div><i>?</i><b>With what</b></div><div><i>?</i><b>Where</b></div></div><div class="none">No suggestions yet. Walk into a room to make one.</div>' /* cqdice-p1 */) }
   /* dice, what the roll means, who is next */
   if (p.phase === 'play') {
@@ -606,9 +608,9 @@ function hud(S) {
   { const shown = {}; (p.log || []).forEach(e => { if (e.from) shown[e.from] = (shown[e.from] || 0) + 1 });
     const last = (p.log || [])[(p.log || []).length - 1];
     paint(R0.querySelector('.cqdash'), (p.phase === 'pick' ? p.P : p.order).map(s => { const sid = p.who[s], on = p.phase === 'play' && p.turn === s, nc = p.ncards[s] || 0;
-      let t = '', tc = 'k'; if (p.out[s]) { t = 'Out: wrong accusation'; tc = 'x' } else if (on) t = p.step === 'roll' ? 'Rolling' : p.step === 'move' ? `Rolled ${p.roll}` : p.step === 'suggest' ? 'Suggesting' : p.step === 'show' ? 'Waiting for a card' : 'Thinking…';
+      let t = '', tc = 'k'; if (p.out[s] && !cqHush(p, s)) { t = 'Out: wrong accusation'; tc = 'x' } else if (on) t = p.step === 'roll' ? 'Rolling' : p.step === 'move' ? `Rolled ${p.roll}` : p.step === 'suggest' ? 'Suggesting' : p.step === 'show' ? 'Waiting for a card' : 'Thinking…';
       else if (p.pending && p.pending.from === s) { t = 'Picking a card to show'; tc = 'r' } else if (last && last.by === s) t = 'Suggested last turn'; else if (shown[s]) t = `Showed ${shown[s]} card${shown[s] > 1 ? 's' : ''}`;
-      return `<div class="cqpc ${on ? 'on' : ''} ${p.out[s] ? 'out' : ''}" style="--c:${colOf(S, s)}"><div class="face">${L.av(s)}</div><div class="nm">${nm(S, s)}</div>${on ? '<div class="cqturn">TURN</div>' : ''}
+      return `<div class="cqpc ${on ? 'on' : ''} ${p.out[s] && !cqHush(p, s) ? 'out' : ''}" style="--c:${colOf(S, s)}"><div class="face">${L.av(s)}</div><div class="nm">${nm(S, s)}</div>${on ? '<div class="cqturn">TURN</div>' : ''}
         <div class="sus">${sid ? pawnIco(SUS_COL[+sid.slice(1)]) + esc(SN(+sid.slice(1))) : '<span style="opacity:.5">Picking…</span>'}</div><div class="row">${sid ? `<span class="cqtag r">📍 ${esc(locName(p, s))}</span>` : ''}${t ? `<span class="cqtag ${tc}">${esc(t)}</span>` : ''}</div>
         <div class="cqfan">${'<i></i>'.repeat(Math.min(4, nc))}${nc ? `<b>${nc}</b>` : ''}</div></div>` }).join('')) }
   moments(S);
