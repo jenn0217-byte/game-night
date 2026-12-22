@@ -57,7 +57,7 @@
     return { gid: p.gid, S, last: performance.now(), stickAt: [0, 0], sig: '', res: null, ended: false, st: Object.fromEntries(Ps(p).map(s => [s, { gl: 0, far: 0, tk: 0 }])), hl: [], sayAt: 0, tkSeen: null, turn: { a: [0, 0], d: [0, 0] }, ch: null, so: [-1, -1], sk: [-1, -1] };
   }
   function lavi(text, mood, gap) { const t = performance.now(); if (t - (G.sayAt || 0) < (gap || 6000)) return; G.sayAt = t; L.g('say', { text, mood: mood || 'happy' }) }
-  function tname(p, n, t) { const m = mem(p, t).map(s => n[s] || s); return m.length < 2 ? (m[0] || '') : m.length === 2 ? m.join(' & ') : m.slice(0, -1).join(', ') + ' & ' + m[m.length - 1] }
+  function tname(p, n, t) { const m = mem(p, t).map(s => n[s] || s); return m.length < 2 ? (m[0] || '') : m.length === 2 && m.join(' & ').length < 19 ? m.join(' & ') : m[0] + "'s team" /* rv10-tm5: fits the score bar */ }
   // a new chance: the next teammate on each side is up (3+ players)
   function turnOn(S) {
     // a shootout runs inside one chance: every kick moves both sides on to the next teammate

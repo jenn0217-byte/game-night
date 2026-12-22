@@ -481,3 +481,12 @@ html.tv:root:root body .bgrow>i:not(.on){color:#94788A!important}
 html.ph:root body .hurot :is(.hsub,.htm,.hn){text-shadow:0 1px 3px rgba(50,20,0,.6)!important}
 html:root body i[style="background:#ffb72e"]{color:#2A2D3A!important}
 /* ===== /uni16-p15 ===== */
+/* rv10-t9: five players: Clue's name tags show the whole name; Who Stole Christmas has the five in one row, so the case file fits */
+html.tv .cqdash:has(.cqpc:nth-child(5)) .cqpc .nm{width:max-content!important;min-width:6.25rem;max-width:13rem!important;padding:.1rem .7rem!important;box-sizing:border-box;font-size:22px!important}
+html.tv .my2 .mypl5{grid-template-columns:repeat(5,1fr)!important;gap:.8rem!important}
+html.tv .my2 .mypl5 .dgp{padding:.7rem .3rem .8rem!important;min-width:0}html.tv .my2 .mypl5 .dgp .nm{font-size:1.5rem!important;white-space:nowrap}
+html.tv .my2 .mypl5 .dgp .rl{font-size:1.05rem!important;letter-spacing:.02em;line-height:1.05;white-space:normal;text-align:center;padding:.2rem .6rem!important;min-height:1.6rem;max-width:100%;box-sizing:border-box}
+/* rv10-t10: Archery with 4 or 5 players: the wind sign sits under the score row, not behind it */
+html.tv .arhud:has(.sbxw .sbxc:nth-of-type(4)) .arwind,html.tv .arhud:has(.sbxc~.sbxc~.sbxc~.sbxc) .arwind{top:176px!important}
+/* rv10-t11: Hoops with 3 or more: longer names fit on their cards */
+html:root.tv .hxui .hxall:has(>.hxp:nth-child(3)) .hxp{grid-template-columns:106px minmax(0,1fr) auto;column-gap:14px;padding-right:16px}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp .av{width:96px!important;height:96px!important}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp b{font-size:35px;max-width:none}
