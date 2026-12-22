@@ -468,7 +468,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) return paint(el, `<div class="fkwait"><b>Watch the TV</b><span>Flick Kick is on</span></div>`);
       if (p.phase === 'setup') {
         if (me !== p.P[0]) return paint(el, `<div class="fkwait">${L.fig(me, 'happy')}<b>Flick Kick</b><span>${nm(S, p.P[0])} starts the game. When it is your turn, swipe up from the ball to shoot.</span></div>`);
-        return paint(el, `<h1 class="h">Flick Kick</h1><p class="hs">A penalty shootout on the TV. Take turns swiping up to shoot past the keeper.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">KICKS EACH</div><div class="fkkicks">${p.kicks.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="fk-n" data-v="${n}">${n} kicks</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 9 / 60))} minutes.</p><button class="btn pink" data-a="fk-go" style="margin-top:12px">Start</button>`);
+        return paint(el, `<h1 class="h">Flick Kick</h1><p class="hs">A penalty shootout on the TV. Take turns swiping up to shoot past the keeper.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many kicks?</div><div class="fkkicks">${p.kicks.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="fk-n" data-v="${n}">${n} kicks</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round(p.P.length * p.n * 9 / 60))} minutes.</p><button class="btn pink" data-a="fk-go" style="margin-top:12px">Start</button>`);
       }
       const mine = p.kicker === me, hist = p.hist[me] || [], round = p.sd ? 'Sudden death' : `Round ${p.round} of ${p.n}`;
       if (mine && (p.phase === 'aim' || p.phase === 'shot')) {
