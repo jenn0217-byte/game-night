@@ -827,7 +827,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       try { K.p.applyFix && K.p.applyFix() } catch (_) { }
       R.render(K.sc, K.cam);
       /* a step behind and left of the ball; on the kick they step in so the plant foot lands beside the ball */
-      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 28 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
+      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 7 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
       const k = FK3.UM * (FK3.KM || 1.65) / K.Hh * FK3.per(fy, H), half = K.RW * k;
       if (!off) fx = Math.max(fx, half * (window.__fkL ?? .5) + 10); /* fkframe-p2 */ c.save(); GFSH(c, fx, fy, K.Hh * .22 * k, K.Hh * .05 * k, .45);
       c.drawImage(R.domElement, fx - half, fy - (K.Hh * .5 + K.RW) * k, half * 2, half * 2); c.restore();
