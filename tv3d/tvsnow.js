@@ -325,7 +325,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (!el || !el.isConnected) { el = W.labs[k.id] = document.createElement('div'); el.className = 'snlab'; box.appendChild(el) }
     const sig = [k.name, k.hits, out, o.ammo, duck, kcol(S, k)].join('|');
     if (el.__s !== sig) { el.__s = sig; el.style.setProperty('--pc', kcol(S, k)); el.classList.toggle('out', out);
-      el.innerHTML = `${duck && !out ? '<span class="tag">Packing snow</span>' : ''}<span class="nm">${esc(k.name)}</span>${out ? '<span class="tag">OUT</span>' : `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${'<i></i>'.repeat(o.ammo || 0)}</span>`}` }
+      el.innerHTML = `${duck && !out ? '<span class="tag">Packing snow</span>' : ''}<span class="nm">${esc(k.name)}</span>${out ? '<span class="tag">Out</span>' : `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${'<i></i>'.repeat(o.ammo || 0)}</span>`}` }
     const v = new W.T.Vector3(o.x, out ? .9 : duck ? 1.9 : KH + (o.is3 || k.bot ? .75 : 1.25), o.z).project(W.cam), w = W.root.clientWidth, h = W.root.clientHeight;
     let lx = (v.x + 1) / 2 * w; if (document.documentElement.classList.contains('ph')) { const hw = (el.offsetWidth || 160) / 2 + 12; lx = Math.max(68 + hw, Math.min(w - 68 - hw, lx)) } /* wk-p60 */
     el.style.transform = `translate(${lx}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`;
@@ -378,17 +378,17 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       return `<div class="snset"><h1>Snowball Fight</h1><p>Everyone for themselves. Last kid standing wins the round.</p>
         <div class="ppl">${p.P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span></div>`).join('')}${Array.from({ length: nb }, (_, i) => `<div style="--pc:#bfe3ff">${botFace({ id: 'b' + (i + 1), name: ['Frosty', 'Flurry', 'Sleet'][i], col: ['#7FD3FF', '#B79CFF', '#8EE6B4'][i] })}<span>${['Frosty', 'Flurry', 'Sleet'][i]}</span></div>`).join('')}</div>
         <p>First to ${p.W} round${p.W > 1 ? 's' : ''}${nb ? ` · ${nb} computer player${nb > 1 ? 's' : ''}` : ''}</p>
-        <div class="how"><div><b>Swing</b>Hold the big button and throw your phone hand forward</div><div><b>Duck</b>Hold DUCK inside your fort to hide and pack snowballs</div><div><b>3 hits</b>and you're out. Use the stick to dodge</div></div>
+        <div class="how"><div><b>Swing</b>Hold the big button and throw your phone hand forward</div><div><b>Duck</b>Hold Duck inside your fort to hide and pack snowballs</div><div><b>3 hits</b>and you're out. Use the stick to dodge</div></div>
         <p style="margin-top:20px;opacity:.85">${nm(S, host)} picks the rounds and starts on their phone</p></div>`;
     }
     const lead = Math.max(0, ...ks.map(k => k.wins));
-    const board = `<div class="snboard">${ks.map(k => `<div class="r ${k.out ? 'out' : ''} ${k.wins && k.wins === lead ? 'lead' : ''}" style="--pc:${kcol(S, k)}">${face(S, k)}<div class="i"><span class="n">${esc(k.name)}</span><span class="ht">${k.out ? '<em>OUT</em>' : HEART(3 - k.hits, 3)}</span></div><span class="st">${Array.from({ length: p.W }, (_, i) => `<i class="${i < k.wins ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>`;
+    const board = `<div class="snboard">${ks.map(k => `<div class="r ${k.out ? 'out' : ''} ${k.wins && k.wins === lead ? 'lead' : ''}" style="--pc:${kcol(S, k)}">${face(S, k)}<div class="i"><span class="n">${esc(k.name)}</span><span class="ht">${k.out ? '<em>Out</em>' : HEART(3 - k.hits, 3)}</span></div><span class="st">${Array.from({ length: p.W }, (_, i) => `<i class="${i < k.wins ? 'on' : ''}">★</i>`).join('')}</span></div>`).join('')}</div>`;
     const t = p.phase === 'play' ? secs(p) : p.len, w = p.phase === 'play' ? Math.max(0, (p.dl - L.now()) / (p.len * 1000) * 100) : 100;
     const ban = `<div class="snban"><div><b>ROUND ${p.round}</b><span>First to ${p.W} round${p.W > 1 ? 's' : ''} wins</span></div><div class="tm">${t}</div><i class="snstrip" style="width:${w.toFixed(1)}%"></i></div>`;
     const feed = p.phase === 'play' ? `<div class="snfeed">${(p.feed || []).slice(-3).map(f => { const a = kid(S, f.by), v = kid(S, f.v); return a && v ? `<div class="${f.out ? 'ko' : ''}" data-k="${f.k}"><b style="--pc:${kcol(S, a)}">${esc(a.name)}</b>${f.out ? 'knocked out' : 'hit'}<b style="--pc:${kcol(S, v)}">${esc(v.name)}</b></div>` : '' }).join('')}</div>` : '';
     let mid = '';
     if (p.phase === 'ready') { const n = secs(p); mid = `<div class="sncount ${n <= 0 ? 'go' : ''}" data-n="${n}">${n > 0 ? n : 'THROW!'}</div>` }
-    if (p.phase === 'play' && p.round === 1 && L.now() - (p.t0 || 0) < 7000) mid = `<div class="snprompt">Swing your phone to throw · Hold DUCK in your fort for snowballs</div>`;
+    if (p.phase === 'play' && p.round === 1 && L.now() - (p.t0 || 0) < 7000) mid = `<div class="snprompt">Swing your phone to throw · Hold Duck in your fort for snowballs</div>`;
     if (p.phase === 'rend' && p.rres) {
       const r = p.rres, wk = r.win !== 'tie' && kid(S, r.win), who = wk ? [wk] : (r.tie || []).map(id => kid(S, id)).filter(Boolean);
       const why = { last: 'Last kid standing', both: 'Out at the same moment', time: 'Time! Fewest hits wins', bots: 'Only computer players left: fewest hits wins' }[r.why] || '';
@@ -431,7 +431,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (!p.P.includes(me)) { el.dataset.sn = ''; return paint(el, `<div class="snwait"><b>Watch the TV</b><span>Snowball Fight is on</span></div>`) }
       if (p.phase === 'setup') {
         el.dataset.sn = '';
-        if (me !== p.P[0]) return paint(el, `<div class="snwait">${L.fig(me, 'happy')}<b>Snowball Fight</b><span>${nm(S, p.P[0])} picks the rounds and starts.</span><span>Hold the big button and swing your phone forward like throwing a snowball. Hold DUCK in your fort to make more.</span>${K.motionRow('throw', 'Hold the big button to wind up and let go in the green.')}</div>`);
+        if (me !== p.P[0]) return paint(el, `<div class="snwait">${L.fig(me, 'happy')}<b>Snowball Fight</b><span>${nm(S, p.P[0])} picks the rounds and starts.</span><span>Hold the big button and swing your phone forward like throwing a snowball. Hold Duck in your fort to make more.</span>${K.motionRow('throw', 'Hold the big button to wind up and let go in the green.')}</div>`);
         const seg = (a, opts, cur) => `<div class="snseg">${opts.map(([v, t]) => `<button class="${v === cur ? 'on' : ''}" data-a="sn-${a}" data-v="${v}">${t}</button>`).join('')}</div>`;
         return paint(el, `<h1 class="h">Snowball Fight</h1><p class="hs">Everyone for themselves. Three hits and you're out. Last one standing wins the round.</p>
           <div class="snopt"><div><label>Win the match by winning</label>${seg('w', [[1, '1 round'], [2, '2 rounds'], [3, '3 rounds']], p.W)}</div>
@@ -466,7 +466,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       el.dataset.sn = key; el.__hk = null;
       el.innerHTML = `<div class="snc" style="--pc:${colOf(S, me)}"><div class="snhd"><span class="ht"></span><span class="am"></span><small></small></div>
         <div class="sntg"></div>
-        <div class="snmid"><div class="snstick"><em></em><span>WALK</span></div><button class="snduck"><span>DUCK</span><small>In your fort: hide and make snowballs</small></button></div>
+        <div class="snmid"><div class="snstick"><em></em><span>Walk</span></div><button class="snduck"><span>Duck</span><small>In your fort: hide and make snowballs</small></button></div>
         <div class="snthrow"><b>Hold & swing</b><span></span><div class="snmeter"><u></u><i></i></div></div><div class="snfeel"></div><div class="snmoh"></div></div>`;
       bind(el, me);
     }
@@ -474,7 +474,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     const hs = `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${Array.from({ length: 5 }, (_, i) => `<i class="${i < k.ammo ? '' : 'e'}"></i>`).join('')}</span><small>Round ${p.round} · ${k.wins} of ${p.W} ★</small>`;
     if (hd.__h !== hs) { hd.__h = hs; hd.innerHTML = hs }
     const tg = el.querySelector('.sntg'), cur = k.tgt || k.auto;
-    const ts = `<span>AIM AT</span>${(p.kids || []).filter(o => o.id !== me).map(o => `<button data-sntg="${o.id}" class="${o.id === cur ? 'on' : ''} ${o.out ? 'dn' : ''} ${o.id === k.tgt ? 'lock' : ''}" style="--pc:${kcol(S, o)}">${face(S, o)}${esc(o.name)}</button>`).join('')}`;
+    const ts = `<span>Aim at</span>${(p.kids || []).filter(o => o.id !== me).map(o => `<button data-sntg="${o.id}" class="${o.id === cur ? 'on' : ''} ${o.out ? 'dn' : ''} ${o.id === k.tgt ? 'lock' : ''}" style="--pc:${kcol(S, o)}">${face(S, o)}${esc(o.name)}</button>`).join('')}`;
     if (tg.__h !== ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '')) { tg.__h = ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, ''); tg.innerHTML = ts }
     el.__sw = k.sw; const u = el.querySelector('.snmeter u'); u.style.left = (clamp(k.sw - .16, 0, 1) * 100) + '%'; u.style.width = (32) + '%';
     const lt = el.querySelector('.snthrow span'), t = K.MO.ok ? 'Hold, swing your phone forward like a throw, let go' : 'Hold to wind up, let go in the green'; if (lt.textContent !== t) lt.textContent = t;

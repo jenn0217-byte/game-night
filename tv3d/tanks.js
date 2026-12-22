@@ -289,7 +289,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       }
       if (el.dataset.tkm !== 'aim' || !el.querySelector('.tkc')) {
         el.dataset.tkm = 'aim'; el.__h = null;
-        el.innerHTML = `<div class="tkc" style="--tkc:${COL[me][0]};--tkd:${COL[me][1]}"><div class="tkhead"><b>YOUR SHOT</b><span class="tkwind"></span><span class="tkclk" data-dl="${p.dl}" data-tick="1"></span></div>
+        el.innerHTML = `<div class="tkc" style="--tkc:${COL[me][0]};--tkd:${COL[me][1]}"><div class="tkhead"><b>Your shot</b><span class="tkwind"></span><span class="tkclk" data-dl="${p.dl}" data-tick="1"></span></div>
           <div class="tkinfo"><span class="tkhpa"></span><em class="tkres"></em><span class="tkhpb"></span></div>
           <div class="tkdial"><canvas></canvas></div><div class="tkpw"></div>
           <div class="tkpow"><button class="tkm" aria-label="less power">−</button><input type="range" min="0" max="100" step="1" aria-label="power"><button class="tkp" aria-label="more power">+</button></div>
