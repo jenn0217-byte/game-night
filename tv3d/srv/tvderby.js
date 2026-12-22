@@ -135,7 +135,7 @@ module.exports = {
       if (m.a === 'go') turn(st, ctx); return;
     }
     if (s !== st.P[st.cur]) return;
-    if (st.phase === 'turn' && m.a === 'ready') { ctx.cancel(st.tm); st.tm = ctx.after(400, () => windup(st, ctx)); st.dl = Date.now() + 400; return }
+    if (st.phase === 'turn' && m.a === 'ready') { if (st.dl - Date.now() <= 400) return; /* dready-p1: a second tap must not start the wait again */ ctx.cancel(st.tm); st.tm = ctx.after(400, () => windup(st, ctx)); st.dl = Date.now() + 400; return }
     if (m.a === 'grip') { ctx.toTV({ t: 'skin', a: 'grip', on: !!m.on, sw: !!m.sw }); return }
     if (m.a === 'swing') swing(st, ctx, s, m);
     if (m.a === 'swpow' && st.phase === 'pitch' && st.swung && !st.swung.done && st.pitch && +m.k === st.pitch.k) { st.swung.pow = num(m.pow, 0, 1, st.swung.pow); ctx.cancel(st.tm); decide(st, ctx) }
