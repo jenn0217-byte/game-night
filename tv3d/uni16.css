@@ -612,3 +612,58 @@ html:root .over.pod.pod1 .podgame,html:root .over.pod .nextup,html:root .nextup{
 @keyframes u22band{from{transform:translateX(-110%)}}
 @keyframes u22pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:none}75%{opacity:1}100%{opacity:0}}
 /* ===== /uni16-p22 ===== */
+
+/* ===== uni16-p24 (Sea Battle white cards; Bluff + Mad Libs straight and pink; Trivia pink; calm chips) ===== */
+html:root .secard{background:#fff;color:#2A2D3A;box-shadow:0 12px 30px rgba(8,26,51,.35)}
+html:root .sehd b{color:#2A2D3A}
+html:root .secard .se-lab text{fill:#5B4A58}
+html:root .secard .se-trk i svg{filter:brightness(0) invert(.38) sepia(.25) hue-rotate(290deg)}
+html:root .sefoot{color:#5B4A58}
+html:root .sefoot.ok{color:#17804E}
+html:root .sefoot .sd{box-shadow:inset 0 0 0 4px #C9B6C4;opacity:1}
+html:root .sefoot .sd.on{background:#2FA36B;box-shadow:none}
+html:root .sefoot:not(.ok)::before{color:#F2559A}
+html:root .seout{transform:translate(-50%,-50%)}
+html:root .fbc .xhead,html:root .fbc .xsub{transform:none}
+html:root .fbc .xhead{margin-top:104px}
+html:root .fbc .xhead.xmid{margin-top:236px}
+html:root .fbc .xcard{--r:0deg!important}
+html:root .fbc .xcard,html:root .fbc .xstrip>span{text-transform:none}
+html:root .fbc .xstrip>span{letter-spacing:.02em;-webkit-text-stroke:0!important;text-shadow:none}
+html:root body .fbc .xstrip{background:#8E1F56!important}
+html:root body .fbroot .xstrip .xfill{background:#C2337A!important}
+html:root .fbc .xbadge{background:#fff;color:#2A2D3A;box-shadow:0 0 0 5px #F7B6D2,0 8px 0 rgba(0,0,0,.18)}
+html:root body .fbroot .xbadge>*:first-child{color:#C2337A!important}
+html:root .fbc .mlw{transform:none}
+html:root .fbph .hs{letter-spacing:0;text-transform:none}
+html:root .fbph .fbl button{transform:none!important;clip-path:none;filter:none;border-radius:999px;background:#fff;color:#2A2D3A;text-transform:none;box-shadow:0 4px 0 #F7D3E3,0 8px 18px rgba(60,20,50,.1)}
+html:root .fbph .fbl button.like.on{background:#2A2D3A;color:#fff}
+html:root .fbph .fbl button.like i{color:#C2337A}
+html:root .fbph .fbl button.like.on i{color:#FFC1DA}
+@keyframes nfml{from{transform:scale(.2)}to{transform:none}}
+html:root body .triv .tq .bar.bar{background:#FFE0EC!important}
+html:root body .triv .tq .bar.bar i{background:#F2559A!important}
+html:root body .fbc :is(.mlbook,.mlw){transform:none!important}
+html:root:root .triv .thead .pill:not(.y){background:#fff!important;color:#C2337A!important;opacity:1!important;box-shadow:0 3px 10px rgba(60,20,50,.1)}
+html:root .pill{text-transform:none;letter-spacing:0}
+html:root:root .lsb-title span,html:root .hustrip,html:root .huclock .r small{text-transform:none!important;letter-spacing:0!important}
+html:root:root .sxcard:not(.back){border-color:#F2559A!important}
+html:root :is(.setv:has(>.seset),.qbtv:has(>.qbset)){background:linear-gradient(#FFF7FB,#FFD9E8)!important}
+html:root :is(.setv:has(>.seset))::before{display:none}
+html:root :is(.seset,.fkset,.qbset,.tzset,.bgset,.cxset,.hyset,.sxset,.chsetup,.mmset>*){background:linear-gradient(#fff,#FFF0F6)!important;border:6px solid #F7B6D2!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.18),0 18px 44px rgba(60,20,50,.14)!important}
+html:root :is(.seset,.fkset,.qbset,.tzset) :is(p,.ppl,.ppl *,.how div){color:#2A2D3A;text-shadow:none}
+html:root :is(.seset,.tzset) .how div{background:#FFE6F0}
+html:root :is(.seset,.tzset) .how b{color:#C2337A}
+html:root body:has(#stage .mymap) #stage#stage .thead .pill:not(.y){background:#fff!important;color:#C2337A!important;box-shadow:0 3px 10px rgba(60,20,50,.1)}
+html:root :is(.koban,.pgban,.tjban) span{text-transform:none!important;letter-spacing:0!important}
+html:root .tvkcols .tvkmapc{background:linear-gradient(#FFF7FB,#FFD9E8)!important;color:#2A2D3A}
+html:root .tvkcols .tvkmapc :is(.tvkbadge,.tvktrk){color:#C2337A!important;text-shadow:none!important}
+html:root .tvkh .it{background:rgba(255,255,255,.82)!important;box-shadow:0 0 0 .4vh #F7B6D2,0 .5vh 1.2vh rgba(60,20,50,.18)!important}
+html:root .tvkh .it.on{box-shadow:0 0 0 .5vh #F2559A,0 .5vh 1.2vh rgba(60,20,50,.22)!important}
+html:root :is(.qbset .how b,.qbset .qbset-go,.qbset-go){color:#C2337A!important}
+html:root .qbset .how div{background:#FFE6F0!important;border:0!important}
+html:root .tvkcols .tvkbadge{font-family:Fredoka,sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:root body .setv .seban.seban{clip-path:none!important;border-radius:0 28px 28px 0!important}
+html:root .setv .sestrip{display:none}
+html.tv3d:root body .setv .seban.seban{border-radius:28px!important}
+/* ===== /uni16-p24 ===== */

@@ -277,7 +277,7 @@
       el.dataset.ar = key; el.__hk = null;
       el.innerHTML = `<div class="arc"><div class="arhd"><b>Arrow ${p.arrow + 1} of 3 · ${p.dist} m</b><span>${p.scores[me]} points</span></div>
         <div class="arsight"><canvas></canvas><small>Wind ${p.wind < -.05 ? '◀' : p.wind > .05 ? '▶' : ''} ${Math.abs(p.wind).toFixed(1)} m/s</small></div>
-        <div class="arpad"><b>HOLD TO DRAW</b><span></span><div class="meter"><i></i></div></div><div class="skfeel"></div><div class="armoh"></div></div>`;
+        <div class="arpad"><b>Hold to draw</b><span></span><div class="meter"><i></i></div></div><div class="skfeel"></div><div class="armoh"></div></div>`;
       bind(el, S, me);
     }
     const tip = el.querySelector('.arpad span'), t = K.MO.ok ? 'Tilt your phone or slide your finger to aim. Let go to shoot.' : 'Slide your finger to aim. Let go to shoot.'; if (tip.textContent !== t) tip.textContent = t;
