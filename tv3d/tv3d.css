@@ -473,3 +473,5 @@ html body .qbmsg .qbres{border-color:#fff!important}html body .qbmsg .qbres:is(.
 html body .qbmsg .qbres b{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:#fff!important}html body .qbmsg .qbres em{color:#fff!important;background:none!important}
 
 /* wk-p41 */@media(min-width:600px){html body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(auto-fit,84px);justify-content:center;gap:10px}}
+
+/* wk-p42 */html body .arsight{position:absolute!important;left:0;top:0;width:200px;height:120px;opacity:0;pointer-events:none;z-index:-1}html body .arpad span{text-wrap:balance}
