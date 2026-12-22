@@ -257,3 +257,19 @@ html:not(.land) #tvstage .pgrow .n small,html:not(.land) #tvstage .pgteam h3 sma
 html.foc:has(.rps) #tvstage .duttl,html.foc:has(.rps) #tvstage .duttl+*{visibility:hidden}
 html.foc:has(.rps) #gm .duph{min-height:0;justify-content:flex-start}html.foc:has(.rps) #gm .duph .dubox{margin:6px 0 0}}
 #gm .cxwait>.fig:first-child,#gm .cxwait>:is(svg,img,canvas):first-child{height:26vh!important;width:auto!important;max-width:70vw;display:block}#gm .cxwait>.fig:first-child :is(svg,img,canvas){height:100%!important;width:auto!important;max-height:none!important}
+/* wk-p11b Life: the debt line was cut in half on the player cards (it is on your own card below) */
+html.upr #tvstage .lfp .row>:nth-child(n+2){display:none!important}
+/* wk-p12b */
+@media (min-height:740px){html body .dmph .dmhand:not(:has(.dmh:nth-child(16))){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
+html body .dmph .dmhand:not(:has(.dmh:nth-child(9))){grid-template-columns:repeat(4,minmax(0,1fr))}
+html body .dmph .dmhand:not(:has(.dmh:nth-child(16))) .dmh .dmtile{width:100%;height:auto}}
+html body .dmph .dmh.sel{background:#FFE0EC;box-shadow:0 0 0 3px #E0317D}
+html body .dmph .dmchip.can{background:#FFE9F2;box-shadow:inset 0 0 0 3px #E0317D,0 0 0 3px rgba(224,49,125,.25);animation-name:wkchip}
+@keyframes wkchip{to{box-shadow:inset 0 0 0 3px #E0317D,0 0 0 7px rgba(224,49,125,.18)}}
+html.tvwide #tvwrap:has(.hytv){background:#F9D3E2}
+html body #gm .bxpads{min-height:120px}html body #gm .bxpad span{font-size:15px;line-height:1.3}
+body[data-ph=setup] #gm>.dmph{height:100%;flex:1}body[data-ph=setup] #gm>.dmph>.wkhero{position:relative;flex:1 1 170px;max-height:290px;min-height:0;margin:auto 0!important;border-radius:22px;background:radial-gradient(ellipse at 25% 100%,rgba(31,107,255,.22),transparent 55%),radial-gradient(ellipse at 75% 100%,rgba(224,49,125,.24),transparent 55%),#fff;overflow:hidden}
+body[data-ph=setup] #gm>.dmph .dmopts{display:flex;gap:8px}body[data-ph=setup] #gm>.dmph .dmopts .btn{flex:1;min-width:0;padding:12px 6px;font-size:17px}
+@media (max-height:740px){html body #gm .bwpad,html body #gm .chpad{height:136px;flex:none}html body #gm .bwpad span,html body #gm .chpad span{font-size:18px}html body #gm :is(.bwpad,.chpad) :is(.bwgrip,.chgrip){width:70px;height:70px}}
+html body #gm .cyp .sub{font-size:17px!important;opacity:1}html body #gm .cyp .cypdraw{width:min(38vw,150px)}
+html.focus .sxp{max-height:none}html.focus .sxp .hd .sxcard{width:74px;height:98px}html.focus .sxp .hd .sxcard b{font-size:44px}html.focus .sxp .hd .sxcard.S b{font-size:22px}
