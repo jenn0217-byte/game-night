@@ -451,3 +451,22 @@ html.tv:not(.tv3d):root body #intro .ilogo small{color:#FFB3D3!important;opacity
 html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig{overflow:visible!important}
 html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig>*{transform:translateY(12%) scale(1.6);transform-origin:50% 80%}
 /* ===== /uni16-p12 ===== */
+/* ===== uni16-p13 (Laser Chase in the brand colours, Tiny Adventure and Laser Chase setup cards fit small TVs) ===== */
+html.tv:root body .lcset{background:linear-gradient(#fff,#FFF0F7)!important;border:4px solid #FFB3D3!important;color:#2A2D3A!important;box-shadow:0 10px 30px rgba(60,20,50,.18)!important}
+html.tv:root body .lcset .pts span{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #FFC9E0!important}
+html.tv:root body .lcset .pts b{color:#C2337A!important}
+html.tv:root body .lcset .how .n{background:#F2559A!important}
+html.tv:root body .lctime{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 0 0 4px #F2559A,0 8px 22px rgba(60,20,50,.16)!important}
+html.tv:root body .lctime.hot{color:#C2337A!important}
+html.tv:root body .lcpl .lead{background:#F2559A!important;color:#fff!important}
+html.tv:root body .lcload,html.tv:root body .lcpl .cb{color:#F2559A!important;text-shadow:none!important}
+html.tv:root body .lctime :is(small,span,i){color:#5A5F72!important;-webkit-text-fill-color:#5A5F72!important}
+html.tv:root body .lcpl{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 0 0 4px var(--c),0 6px 16px rgba(60,20,50,.16)!important}
+html.tv:root body .lcpl.on{box-shadow:0 0 0 7px #F2559A,0 8px 20px rgba(242,85,154,.3)!important}
+html.tv:root body .lcpl .av{border-color:var(--c)!important}
+html.tv:root body .lcpl :is(.nm,.n,b){color:#2A2D3A!important}
+html.tv:root body .lcpl .sc{color:#C2337A!important}
+@media (max-width:1700px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.8}}
+@media (max-width:1450px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.72}}
+@media (max-width:1300px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.667}}
+/* ===== /uni16-p13 ===== */
