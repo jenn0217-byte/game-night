@@ -246,7 +246,7 @@
         const m = el.querySelector('.bxmash'); m.addEventListener('pointerdown', e => { e.preventDefault(); m.classList.add('dn'); L.g('mash'); L.buzz && L.buzz(12) }); m.addEventListener('pointerup', () => m.classList.remove('dn'));
         PW = TM.punchWatch({ can: () => true, thr: 11, onPunch: () => L.g('mash') });
       } else {
-        el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)}"><div class="bxhd"><b>${nm(S, f.a === me ? f.b : f.a)}</b><div class="mhp"><i></i></div></div>
+        el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)}"><div class="bxhd"><b>You</b><div class="mhp"><i></i></div></div>
           <div class="bxdg"><button data-d="L">◀ Dodge</button><button data-d="B">▼ Duck</button><button data-d="R">Dodge ▶</button></div>
           <div class="bxpads"><div class="bxpad" data-h="L"><b>LEFT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div><div class="bxpad" data-h="R"><b>RIGHT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div></div>
           <div class="bxinfo">Hold both to guard</div><div class="bxmo"></div></div>`;

@@ -229,3 +229,5 @@ html.upr #tvstage .lfdash:has(>:nth-child(3)):not(:has(>:nth-child(4))) .lfp .ca
 html :is(.skpad,.bwpad,.chpad,.arpad).dn,html .tnpad.srv{background:linear-gradient(#F2559A,#D93380)!important;color:#fff!important;box-shadow:0 3px 0 #A81F5C!important}
 html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!important}
 html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}
+/* rv10-p1: the round X never covers the setup title */
+body[data-ph=setup] #gm h1:first-of-type{padding-left:58px!important;min-height:44px;display:flex;align-items:center}
