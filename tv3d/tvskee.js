@@ -318,7 +318,7 @@
         if (sink > 0 && !f.sunk) { f.sunk = true; { const q = L.state && L.state.pub, c = q && q.P && q.P[q.cur]; if (c && q.scores) drawSB(q.scores[c] || 0, Math.min(3, q.ball + 1), colOf(L.state, c)) } holeFlash(f.b, now); clack(.25); try { L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop') } catch (_) { } }
         if (sink >= 1) { W.ball.visible = false; if (now - f.t0 > (f.t1 + f.t2 + dur + .9) * 1000) W.roll = null }
       }
-      if (pos) { const d = pos.distanceTo(W.ball.position); W.ball.position.copy(pos); W.ball.rotation.x -= d / BALLR }
+      if (pos) { if (f.o3 && t < .34) { const k = 1 - t / .34, e = k * k * (3 - 2 * k); pos.x += f.o3.x * e; pos.z += f.o3.z * e; pos.y += f.o3.y * (1 - (1 - k) * (1 - k)) + Math.sin(k * Math.PI) * .06 } /* gnrel-p1 from the hand onto the lane */ const d = pos.distanceTo(W.ball.position); W.ball.position.copy(pos); W.ball.rotation.x -= d / BALLR }
     }
     const fl = W.flash; if (fl.userData.t0) { const k = (now - fl.userData.t0) / 1000; fl.material.opacity = Math.max(0, 1 - k / 1.4) * (.6 + .4 * Math.sin(k * 20)); if (k > 1.4) fl.userData.t0 = 0 }
     if (f && W.mode === 'roll' && W.ball.visible) { // skee-p3 ride behind the ball, then look at the target as it flies
@@ -345,13 +345,13 @@
     const out = []; for (let i = 0; i <= 8; i++) { const k = i / 8, r = r0 + (rm - r0) * Math.min(1, k * 1.6), a = a0 + da * k; out.push([Math.cos(a) * r, Math.sin(a) * r]) } out[8] = h; return out;
   }
   function startRoll(S, b) {
-    try { const s3 = S.pub.P[S.pub.cur]; if ((window.GN3DG && GN3DG.ready) && GN3DG.rec(W, s3)) GN3DG.act(W, s3, 'roll', { from: .42, then: 'stay', yaw: Math.PI }) } catch (_) { } /* gn3dg-p2 */
+    const h3 = W.ball.visible ? W.ball.position.clone() : null; /* gnrel-p1 */ try { const s3 = S.pub.P[S.pub.cur]; if ((window.GN3DG && GN3DG.ready) && GN3DG.rec(W, s3)) GN3DG.act(W, s3, 'roll', { from: .42, then: 'stay', yaw: Math.PI }) } catch (_) { } /* gn3dg-p2 */
     const T = W.T, s = S.pub.P[S.pub.cur], a = startPos(T, b.th && b.th.lane);
     W.ball.material.color.set(colOf(S, s)); W.ball.visible = true;
     const land = tgt(T, b.x, b.y, BALLR), sp = clamp(b.th && b.th.speed || .5, 0, 1), path = pathOf(b), len = path.reduce((acc, p, i) => i ? acc + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0, 0);
     if (b.net) land.copy(tgt(T, b.x, .42, BALLR)); // hits the net first
     W.roll = { b, a, hx: a.x + (b.x - a.x) * .45, land, t0: performance.now(), t1: 1.25 - sp * .35, t2: .42, arc: .1 + sp * .08, t3: b.hole === 'h50' || b.v === 100 ? .25 : .35 + len * 1.6, path };
-    if (b.net) { W.roll.path = [[b.x, .42], [b.x * .8, (.42 + b.y) / 2], ...path]; W.roll.t3 += .25 }
+    { const o = h3 && h3.sub(a); if (o && o.length() < 2.4 && o.y > 0) W.roll.o3 = o } /* gnrel-p1 */ if (b.net) { W.roll.path = [[b.x, .42], [b.x * .8, (.42 + b.y) / 2], ...path]; W.roll.t3 += .25 }
     try { L.sfx('tap') } catch (_) { }
   }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
