@@ -281,3 +281,24 @@ body.qs[data-ph=setup] #gm{justify-content:flex-start}
 #t3qs u{display:block;height:100%;border-radius:9px;background:var(--pink,#E6177E);transform-origin:0 50%;animation:qsbar 2.6s linear both}#t3qs i:last-child u{animation-duration:1.5s}
 #t3qs .tvchip{flex:none;width:100%;min-height:48px;font-size:17px}
 @keyframes qsbar{from{transform:scaleX(0)}}@keyframes qsin{from{transform:translateY(40px);opacity:0}}
+/* spx-p8: faces fill their rings on any screen size, Cup Pong caption and small print, Hoops round ribbon, 8 Ball prompt */
+html:root .sbxa>.av{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box!important}
+html:root .pgcap b{color:#fff!important;-webkit-text-stroke:6px #3A2410!important;paint-order:stroke fill;text-shadow:0 5px 0 #3A2410!important}
+html:root .pgtv .pgteam h3{font-size:31px}html:root .pgtv .pgteam h3 em{font-size:44px}html:root .pgtv .pgteam h3 em small{font-size:22px}
+html:root .pgtv .pgrow .av,html:root .pgtv .pgrow .cpu{width:62px!important;height:62px!important}html:root .pgtv .pgrow .n{font-size:29px}html:root .pgtv .pgrow .n small{font-size:22px}
+html:root :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.gfprompt).go .ph,html:root .hdprompt .ph{margin:0 28px 0 24px}
+.qbcam{position:absolute;left:28px;bottom:28px;width:330px;height:330px;z-index:2;pointer-events:none}.qbcam i{position:absolute;inset:0;border-radius:50%;overflow:hidden;border:8px solid var(--pc,#F2559A);box-sizing:border-box;background:linear-gradient(#8fd0ff 0,#d8f1ff 58%,#4aa53c 59%,#3d9434 100%);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.qbcam b{position:absolute;z-index:3;left:50%;bottom:-8px;transform:translateX(-50%);padding:4px 22px;border-radius:999px;background:var(--pc,#F2559A);color:#fff;font:400 32px "SW Display",ui-rounded,sans-serif;white-space:nowrap;box-shadow:0 0 0 4px #fff}
+html:root .fkkey{font-size:24px!important}html:root .fkkey span{gap:10px}html:root .fkkey span>*:first-child{transform:none}
+.bwhud .sbxw~.bwmini{transform:scale(1.2);transform-origin:100% 100%}
+html:root .hxcard .rb{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* phone: the quarterback close-up sits top left inside the cropped picture, the hike bar clears the X */
+#tvstage .qbcam{left:50%;margin-left:-350px;top:44px;bottom:auto}#tvstage .qbhike{bottom:170px}
+/* phone: waiting and throwing screens keep readable words; the figure and the pad take the space that is left */
+html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm :is(.qbwait,.cxwait,.hywait,.fkwait,.hxwait,.snwait,.waitbox,.sbres,.arres)>.fig{flex:none!important;height:calc(var(--tvpad)*.48)!important;width:calc(var(--tvpad)*.385)!important;max-height:none;min-height:0}
+html:not(.land) body:not([data-ph=setup]) #gm .qbpad{height:calc(var(--tvpad) - 92px)}
+html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .waitbox:has(>.btn)>.fig{height:calc(var(--tvpad)*.3)!important;width:calc(var(--tvpad)*.24)!important}
+@media(max-height:960px) and (orientation:portrait){#gm :is(.chctl,.bwctl){gap:3px}#gm :is(.chctl,.bwctl) button,#gm .chctl button.box{height:36px;font-size:18px;border-radius:12px}#gm .chctl button{height:30px}#gm .chctl button.box{font-size:16px;height:27px;flex:none}#gm .bwctl button{height:44px;font-size:22px}#gm :is(.chctl,.bwctl) small{font-size:12px;line-height:1.05}#gm :is(.chpad,.bwpad) b{font-size:26px}}
+@media(max-height:720px) and (orientation:portrait){#gm .fkpad .ball{transform:scale(.72);transform-origin:50% 100%;bottom:6%}#gm .fkpad .hint{top:27%;font-size:17px}#gm .bwctl{gap:3px}#gm .bwctl button{height:34px;font-size:20px;border-radius:12px}#gm .bwctl small{font-size:11px;line-height:1.1}#gm .chctl{gap:2px}#gm .chctl button,#gm .chctl button.box{height:28px;font-size:16px;border-radius:10px}#gm .chctl small{font-size:10px;line-height:1}#gm .chpad b{font-size:24px}}
+#gm :is(.sbres,.arres)>.fig{margin:0 auto}
+body[data-ph=setup] #t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}

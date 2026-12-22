@@ -459,9 +459,9 @@
     if (p.phase === 'end') { W.mode = 'react' }
   }
   function miniCard(S, s) { // the bowler's last few frames, top right
-    const p = S.pub, N = p.N, lo = Math.max(0, Math.min(p.f - 1, N - 3)), c = (p.cards && p.cards[s]) || [], fr = (p.fr && p.fr[s]) || [];
+    const p = S.pub, N = p.N, lo = Math.max(0, Math.min(p.f - 3, N - 5)) /* spx-p8 */, c = (p.cards && p.cards[s]) || [], fr = (p.fr && p.fr[s]) || [];
     let h = '';
-    for (let i = lo; i < Math.min(N, lo + 3); i++) { const last = i === N - 1, m = marks(fr[i], last), live = i === p.f; h += `<div class="bwf ${live ? 'live' : ''}" style="--pc:${colOf(S, s)}"><i>${i + 1}</i><div class="bwb">${Array.from({ length: last ? 3 : 2 }, (_, k) => `<span class="${m[k] === 'X' ? 'x' : m[k] === '/' ? 'sp' : ''}">${m[k] || ''}</span>`).join('')}</div><em>${c[i] != null ? c[i] : ''}</em></div>` }
+    for (let i = lo; i < Math.min(N, lo + 5); i++) { const last = i === N - 1, m = marks(fr[i], last), live = i === p.f; h += `<div class="bwf ${live ? 'live' : ''}" style="--pc:${colOf(S, s)}"><i>${i + 1}</i><div class="bwb">${Array.from({ length: last ? 3 : 2 }, (_, k) => `<span class="${m[k] === 'X' ? 'x' : m[k] === '/' ? 'sp' : ''}">${m[k] || ''}</span>`).join('')}</div><em>${c[i] != null ? c[i] : ''}</em></div>` }
     return `<div class="bwmini">${h}<div class="bwtot"><em>${(p.scores && p.scores[s]) || 0}</em></div></div>`;
   }
   function hud(S) {

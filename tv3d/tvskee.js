@@ -323,7 +323,7 @@
     const fl = W.flash; if (fl.userData.t0) { const k = (now - fl.userData.t0) / 1000; fl.material.opacity = Math.max(0, 1 - k / 1.4) * (.6 + .4 * Math.sin(k * 20)); if (k > 1.4) fl.userData.t0 = 0 }
     if (f && W.mode === 'roll' && W.ball.visible) { // skee-p3 ride behind the ball, then look at the target as it flies
       const b = W.ball.position, k = clamp((b.z - .3) / 1.2, 0, 1);
-      W.camT = [new T.Vector3(b.x * .6, 1.45 + (1 - k) * .3 + b.y * .2, Math.max(1.05, b.z + .95)), new T.Vector3(b.x * .4, b.y * k + 1.25 * (1 - k), b.z - .6 - (1 - k) * .6)];
+      W.camT = [new T.Vector3(b.x * .6, 1.45 + (1 - k) * .3 + b.y * .2, Math.max(1.05, b.z + .95)), new T.Vector3(b.x * .4, b.y * k + 1.25 * (1 - k) + .13 /* spx-p8: the rings stay clear of the score row */, b.z - .6 - (1 - k) * .6)];
     }
     if (W.camT) { const sp = f && W.mode === 'roll' ? 5.5 : 2.6; W.camP.lerp(W.camT[0], Math.min(1, dt * sp)); W.camL.lerp(W.camT[1], Math.min(1, dt * sp)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
@@ -366,7 +366,7 @@
     drawSB((p.scores[cur] || 0) - (GNWAIT() && p.last ? p.last.v : 0), Math.min(3, p.ball + 1), colOf(S, cur));
     if (ph === 'setup') camTo([.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, .78], [0, 1.36, -.45]);
-    else if (ph === 'roll') camTo([0, 1.72, 1.65], [0, 1.22, -.45]);
+    else if (ph === 'roll') camTo([0, 1.72, 1.65], [0, 1.4, -.45]);
     else if ((window.GN3DG && GN3DG.ready)) camTo([-.05, 1.9, 5.0], [0, .8, -.3]); /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* gn3dg-p2 step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
     if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* nrskee-p1 solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -.98, 0, 3.55) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
