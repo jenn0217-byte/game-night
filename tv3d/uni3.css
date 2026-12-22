@@ -128,4 +128,3 @@ html.tv .mt2{--ta:var(--u3-pink)!important}
 html.tv .plx-hero{--ha:var(--u3-pink)!important}
 html.tv .plx-hero .pill{background:var(--u3-pink)!important;color:#fff!important}
 #soundon{background:#fff!important;color:var(--u3-ink)!important;font-family:var(--uni-font)!important;font-weight:700!important;box-shadow:0 .3rem 1rem rgba(176,74,122,.25)!important}
-/* swfont-p1 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
