@@ -21,6 +21,17 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqc em{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw,96px)*.6);line-height:1;opacity:.9}
 .gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
 .gqtv .gqpond{position:absolute;left:50%;top:56%;width:520px;height:360px;transform:translate(-50%,-50%)}
+/* bc2-gf: the pond is water, players talk, a new book gets its moment */
+.gqtv .gqpond::before{content:"";position:absolute;inset:-26px -70px -30px;border-radius:50%;background:radial-gradient(ellipse at 42% 34%,#9BE4F7,#4DB9E6 46%,#2389C4 82%,#1C74AC);border:10px solid #E9D3A4;box-shadow:0 0 0 6px #C9A66B,inset 0 12px 26px rgba(10,60,110,.4),0 10px 22px rgba(0,0,0,.28)}
+.gqtv .gqpond::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:180px;margin:-90px 0 0 -150px;border-radius:50%;border:5px solid rgba(255,255,255,.55);animation:gqrip 3.4s ease-out infinite}@keyframes gqrip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+.gqtv .gqsay{position:absolute;bottom:186px;z-index:7;max-width:330px;transform:translateX(-50%);padding:14px 28px 15px;border-radius:30px;background:#fff;color:#2A2D3A;font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;line-height:1.05;text-align:center;white-space:nowrap;box-shadow:0 0 0 5px var(--pc),0 12px 22px rgba(0,0,0,.35);transform-origin:50% 120%;animation:gqsay .32s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
+.gqtv .gqsay::after{content:"";position:absolute;left:50%;bottom:-19px;width:26px;height:26px;margin-left:-13px;background:#fff;transform:rotate(45deg);border-right:5px solid var(--pc);border-bottom:5px solid var(--pc);box-sizing:border-box}
+.gqtv .gqsay.no{background:#2389C4;color:#fff}.gqtv .gqsay.no::after{background:#2389C4}@keyframes gqsay{from{transform:translateX(-50%) scale(.2);opacity:0}}
+.gqtv .gqbook{position:absolute;left:50%;top:54%;z-index:8;--cw:158px;width:0;height:0;pointer-events:none;animation:gqbk 3.1s ease both var(--d,0s)}@keyframes gqbk{0%{transform:scale(.3);opacity:0}9%{transform:scale(1.12);opacity:1}15%,84%{transform:none;opacity:1}100%{transform:translateY(-40px) scale(.8);opacity:0}}
+.gqtv .gqbook .gqc{position:absolute;left:-79px;top:-150px;transform-origin:50% 130%;transform:rotate(var(--r))}
+.gqtv .gqbook>b{position:absolute;left:0;top:92px;transform:translateX(-50%);white-space:nowrap;padding:12px 38px 14px;border-radius:999px;background:var(--pc);color:#fff!important;font-family:"SW Display",ui-rounded,sans-serif;font-size:52px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 14px 26px rgba(0,0,0,.4)}
+html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding:2px 11px 3px!important;border-radius:9px!important;background:#FFDCEA!important;color:#B0175C!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.gqtv .gqpond::after,.gqtv .gqsay{animation:none}}
 .gqtv .gqpond .lab{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:8px 22px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap}
 .gqtv .gqmsg{position:absolute;left:60px;right:60px;top:56px;text-align:center}
 .gqtv .gqmsg b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:72px;line-height:1.05;color:#FFC1DA;text-shadow:0 5px 0 rgba(0,0,0,.35)}
@@ -68,7 +79,8 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     const l = p.last; if (!l) return null; const a = nm(S, l.by), b = nm(S, l.to), r = plural(l.r);
     const head = `${a} asks ${b} for ${r}`;
     const res = l.got ? `${b} hands over ${l.got === 1 ? 'one' : l.got}! ${a} goes again.` : l.lucky ? `Go Fish... and ${a} fished one! Go again.` : l.empty ? 'Go Fish... but the pond is empty.' : 'Go Fish!';
-    return { head, res: res + (l.book ? ` New book of ${l.book.map(plural).join(' and ')}!` : '') };
+    const you = t => t.replace(/\bYou asks\b/, 'You ask').replace(/\bYou hands\b/, 'You hand').replace(/\bYou goes\b/, 'You go').replace(/ asks You /, ' asks you '); /* bc2-gf */
+    return { head: you(head), res: you(res) + (l.book ? ` New book of ${l.book.map(plural).join(' and ')}!` : '') };
   }
   function side(S, p) {
     const rows = p.P.map(s => `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}<small>${p.n[s]} ${p.n[s] === 1 ? 'card' : 'cards'}${p.turn === s && p.phase === 'play' ? ' · Turn' : ''}</small><div class="gqbooks">${p.books[s].map(r => `<u>${r}</u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`).join('');
@@ -92,13 +104,19 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     if (show && by && (l.got ? to : 1)) { show.style.animation = 'none'; const cs = [...show.children], cw = l.got ? 150 : 170, src = l.got ? CF.at(root, to, .4, -10) : { ...P0, s: .5, r: -14 }, dst = CF.at(root, by, .38, 10);
       const go = cs.map((c, i) => [c.outerHTML, { ...CF.at(root, c), r: (i - (cs.length - 1) / 2) * 3 }]); show.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1700 }); go.forEach(([h, m], i) => CF.fly(root, h, cw, [{ ...src, t: 0 }, { ...m, t: .3 }, { ...m, t: .66 }, { ...dst, t: 1 }], { dur: 1380, delay: i * 60, fade: 1 })) }
     else if (l.fished && by) CF.fly(root, back, 80, [{ ...P0, t: 0 }, { ...CF.at(root, by, .5, 12), t: 1 }], { dur: 620, delay: 380, fade: 1, hide: 1 }) }
+  /* bc2-gf: who says what, over their own cards */
+  const talk = (S, p, l) => { if (!l || !p.busy || !document.documentElement.classList.contains('ft21')) return ''; const n = p.P.length, x = s => `left:${(30 + (p.P.indexOf(s) + .5) / n * 1212).toFixed(0)}px;--pc:${colOf(S, s)}`;
+    return `<div class="gqsay" style="${x(l.by)}">Got any ${plural(l.r)}?</div><div class="gqsay ${l.got ? '' : 'no'}" style="${x(l.to)};--d:.45s${Math.abs(p.P.indexOf(l.to) - p.P.indexOf(l.by)) === 1 && n > 3 ? ';bottom:262px' : ''}">${l.got ? 'Here you go!' : 'Go Fish!' + '\u200b'.repeat(7) /* longer than the game's name, or uni5 turns it into the logo */}</div>` };
+  let bkK = '', bkT = 0;
+  const bookUp = (S, p, l) => { if (!l || !l.book || !l.book.length) return ''; const k = p.gid + ':' + l.k, now = performance.now(); if (k !== bkK) { bkK = k; bkT = now } const d = 900 - (now - bkT); if (d < -3000) return '';
+    const b = l.book[l.book.length - 1]; return `<div class="gqbook" data-n style="--pc:${colOf(S, l.by)};--d:${Math.round(d / 1000 * 100) / 100}s">${['S', 'H', 'C', 'D'].map((u, i) => card(b + u).replace('class="gqc', `style="--r:${(i - 1.5) * 15}deg" class="gqc`)).join('')}<b>${nm(S, l.by)} made a book of ${plural(b)}!</b></div>` };
   function tv(el, S) {
     const p = S.pub; if (!p) return;
     const w = what(S, p), l = p.last;
     const pv = Math.min(p.pond, 18), pond = Array.from({ length: pv }, (_, k) => { const a = R(k, 1) * Math.PI * 2, rad = Math.sqrt(R(k, 2)); return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>` }).join('');
     const show = l && p.busy ? (l.got && l.cards ? `<div class="gqshow">${l.cards.map(c => card(c)).join('')}</div>` : l.lucky && l.fishCard ? `<div class="gqshow fish">${card(l.fishCard)}</div>` : '') : '';
-    const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w && !p.busy && l && l.by !== p.turn ? `<b>${nm(S, p.turn)}'s turn</b><span>Last: ${w.head.replace(' asks ', ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>` /* gfhead-p1 */ : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
-    paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}</div>${side(S, p)}</div>`); requestAnimationFrame(() => cfFish(el, p));
+    const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w && !p.busy && l && l.by !== p.turn ? `<b>${nm(S, p.turn)}'s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>` /* gfhead-p1 */ : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
+    paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`); requestAnimationFrame(() => cfFish(el, p));
   }
   let pick = { r: null, to: null, k: -1 };
   function ph(el, S) {
