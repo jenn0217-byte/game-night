@@ -19,7 +19,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqc b{position:absolute;left:8%;top:3%;font-size:calc(var(--cw,96px)*.34);line-height:1}
 .gqc i{position:absolute;left:10%;top:28%;font-style:normal;font-size:calc(var(--cw,96px)*.22);line-height:1}
 .gqc em{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw,96px)*.6);line-height:1;opacity:.9}
-.gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(art/mm/cardback.webp) center/100% 100% no-repeat,#1B2A55;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
+.gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
 .gqtv .gqpond{position:absolute;left:50%;top:56%;width:520px;height:360px;transform:translate(-50%,-50%)}
 .gqtv .gqpond .lab{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:8px 22px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap}
 .gqtv .gqmsg{position:absolute;left:60px;right:60px;top:56px;text-align:center}
