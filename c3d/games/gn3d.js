@@ -421,13 +421,14 @@ function makeMats(L) {
   const skin = hexOf(OPT.skins, L.skin, 'peach'), hair = hexOf(OPT.haircol, L.hair, 'darkbrown'), top = L.topHex || hexOf(OPT.topcol, L.topcol, 'gray'); /* wear-p3 */
   const top2 = L.pattern === 'two_tone' ? (L.topcol2 ? hexOf(OPT.topcol, L.topcol2, 'white') : '#F2F2EE') : top;
   const tk = L.fab ?? ({ hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3); /* hr3 wear-p10 */
+  const in2 = /tshirt|sweater/.test(L.top || '') ? { side: T.DoubleSide, shadowSide: T.BackSide } : null; /* armpit2-p1 */
   const eU = { uLid: { value: 0 }, uGz: { value: new T.Vector2() } }, eS = new T.Color(skin);
   return {
     'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(skin, /tank|dress/.test(L.top || '') ? { roughness: .58, side: T.DoubleSide, shadowSide: T.BackSide } /* armpit-p1 */ : { roughness: .58 }) /* match-p1 */,
     'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.05)),
     'MAT-jen_eye_brown': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'L', eU, eS), 'MAT-jen_eye_brown.R': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'R', eU, eS),
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
-    'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, L.fab == null || L.rib ? 5 : L.fab), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
+    'MAT-body_hoodie': fabStd(top, in2, tk), 'MAT-body_hoodie2': fabStd(top2, in2, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, L.fab == null || L.rib ? 5 : L.fab), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
     'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': fabStd(L.pants || '#2F3D63', { roughness: .8 }, 4), 'MAT-body_jeans_seam': std('#d9a441'),
     'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7, side: SITSK ? T.DoubleSide : T.FrontSide }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : skin),
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6'), eyeU: eU
