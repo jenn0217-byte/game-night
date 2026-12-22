@@ -114,3 +114,27 @@ html.tv body :is(.advcp,.advtop .tk){border-color:#F2559A!important;color:#fff!i
 html.tv body .advcp small{color:#FFC2DB!important}
 html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!important}
 /* ===== /uni16-p5 ===== */
+
+/* pic22-p1 one picture font behind every game font */
+@font-face{font-family:"Fredoka";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"Lilita";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"Lilita One";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"LSFredoka";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"SW Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"CQ Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"DM Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"DW Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"FB Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"HU Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"LF Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"LSB Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"RPL Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"DP Display";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"SW Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"CQ Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"DM Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"FB Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"HU Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"LF Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+@font-face{font-family:"LSB Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
+/* /pic22-p1 */
