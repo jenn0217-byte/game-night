@@ -394,7 +394,7 @@
   function loop(now) {
     if (!W) return; if (!W.el.isConnected) { dispose(); return }
     const dt = clamp((now - W.last) / 1000, 0, .1); W.last = now;
-    const r = W.cv.getBoundingClientRect(); if (r.width && (W.w !== r.width || W.h !== r.height)) { W.w = r.width; W.h = r.height; W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
+    const r = W.cv.getBoundingClientRect(); if (r.width && (!(Math.abs(W.w - r.width) < .6) || !(Math.abs(W.h - r.height) < .6))) { W.w = r.width; W.h = r.height; W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; W.cam.updateProjectionMatrix() }
     if (W.fly && !W.fly.done) stepFly(dt); else { const n = Math.min(10, Math.round(dt / (1 / 300))); for (let i = 0; i < n; i++) W.world.step(1 / 300); for (const X of W.bags.values()) if (X.on && X.st !== 'in') sag(X) }
     for (const B of W.bags.values()) { if (B.on) { B.m.position.copy(B.b.position); B.m.quaternion.copy(B.b.quaternion) } }
     { /* gnrel-p1 the bag leaves from the hand */ const q = W.fly, t = performance.now(); if (q && q.rel && !q.done) { const m = q.B.m; if (q.o3 === undefined) { q.o3 = W.hP ? W.hP.clone().sub(m.position) : null; q.ot = t; if (q.o3 && q.o3.length() > 1.8) q.o3 = null; W.hP = null } const k = 1 - (t - q.ot) / 380, e = k * k * (3 - 2 * k); if (k > 0) { if (q.o3) m.position.addScaledVector(q.o3, e); m.rotateX(-.55 * e) } } else if (q && !q.rel && q.B.m.visible) (W.hP = W.hP || new W.T.Vector3()).copy(q.B.m.position); if (W.handBag.visible) (W.hP = W.hP || new W.T.Vector3()).copy(W.handBag.position) }
