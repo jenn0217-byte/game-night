@@ -205,8 +205,9 @@ function reshade0(m) {
   const p = new Float32Array(P.array);
   for (let k = 0; k < ma.length; k++) { const w = inf[k]; if (!w) continue; const d = ma[k].array; if (rel) for (let i = 0; i < p.length; i++) p[i] += w * d[i]; else for (let i = 0; i < p.length; i++) p[i] += w * (d[i] - P.array[i]) }
   let key = g.userData.weld;
-  if (!key) { const map = new Map(), a = P.array; key = new Int32Array(n);
-    for (let i = 0; i < n; i++) { const s = Math.round(a[3 * i] * 1e5) + ',' + Math.round(a[3 * i + 1] * 1e5) + ',' + Math.round(a[3 * i + 2] * 1e5); let v = map.get(s); if (v === undefined) { v = map.size; map.set(s, v) } key[i] = v }
+  if (!key) { /* weldf-p1 */ const a = P.array, map = { size: 0 }; key = new Int32Array(n); let sz = 16; while (sz < n * 2) sz *= 2; const M = sz - 1, H = new Int32Array(sz).fill(-1), Q = new Int32Array(3 * n);
+    for (let i = 0; i < n; i++) { const x = Q[3 * i] = Math.round(a[3 * i] * 1e5), y = Q[3 * i + 1] = Math.round(a[3 * i + 1] * 1e5), z = Q[3 * i + 2] = Math.round(a[3 * i + 2] * 1e5); let h = Math.imul(Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791), 2654435761); h = (h ^ h >>> 15) & M;
+      for (;;) { const j = H[h]; if (j < 0) { H[h] = i; key[i] = map.size++; break } if (Q[3 * j] === x && Q[3 * j + 1] === y && Q[3 * j + 2] === z) { key[i] = key[j]; break } h = h + 1 & M } }
     g.userData.weld = key; g.userData.nw = map.size }
   const acc = new Float32Array(g.userData.nw * 3), idx = g.index ? g.index.array : null, tn = idx ? idx.length : n;
   for (let t = 0; t < tn; t += 3) { const a = idx ? idx[t] : t, b = idx ? idx[t + 1] : t + 1, c = idx ? idx[t + 2] : t + 2;
@@ -214,10 +215,11 @@ function reshade0(m) {
     const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     for (const v of [a, b, c]) { const k3 = 3 * key[v]; acc[k3] += nx; acc[k3 + 1] += ny; acc[k3 + 2] += nz } }
   // smooth the normal field a little: the sculpted head has faint terraces (horizontal lines on the forehead)
-  let E = g.userData.edges; if (!E) { const st = new Set(), ea = [];
-    for (let t = 0; t < tn; t += 3) { const v = [idx ? idx[t] : t, idx ? idx[t + 1] : t + 1, idx ? idx[t + 2] : t + 2].map(q => key[q]);
-      for (const [x, y] of [[v[0], v[1]], [v[1], v[2]], [v[2], v[0]]]) { const lo = Math.min(x, y), hi = Math.max(x, y), h = lo * 1048576 + hi; if (lo !== hi && !st.has(h)) { st.add(h); ea.push(lo, hi) } } }
-    E = g.userData.edges = new Int32Array(ea) }
+  let E = g.userData.edges; if (!E) { let sz = 16; while (sz < tn * 2) sz *= 2; const M = sz - 1, H = new Int32Array(sz).fill(-1), ea = new Int32Array(2 * tn); let en = 0;
+    for (let t = 0; t < tn; t += 3) { const v0 = key[idx ? idx[t] : t], v1 = key[idx ? idx[t + 1] : t + 1], v2 = key[idx ? idx[t + 2] : t + 2];
+      for (let s = 0; s < 3; s++) { const x = s === 0 ? v0 : s === 1 ? v1 : v2, y = s === 0 ? v1 : s === 1 ? v2 : v0; if (x === y) continue; const lo = x < y ? x : y, hi = x < y ? y : x; let h = Math.imul(Math.imul(lo, 73856093) ^ Math.imul(hi, 19349663), 2654435761); h = (h ^ h >>> 15) & M;
+        for (;;) { const j = H[h]; if (j < 0) { H[h] = en; ea[2 * en] = lo; ea[2 * en + 1] = hi; en++; break } if (ea[2 * j] === lo && ea[2 * j + 1] === hi) break; h = h + 1 & M } } }
+    E = g.userData.edges = ea.slice(0, 2 * en) }
   for (let i = 0; i < acc.length; i += 3) { const l = Math.sqrt(acc[i] * acc[i] + acc[i + 1] * acc[i + 1] + acc[i + 2] * acc[i + 2]) || 1; acc[i] /= l; acc[i + 1] /= l; acc[i + 2] /= l }
   const IT = (typeof window !== 'undefined' && window.__NSM != null) ? window.__NSM : 20;
   for (let it = 0; it < IT; it++) { const nx = acc.slice();
@@ -535,20 +537,20 @@ class Person {
     R.push({ pre: 'NOSE_', px: 0, py: .086, rx: .032, ry: .03, dx: 0, dy: fx.noseY, s: fx.noseS, r: 0 });
     R.push({ pre: 'MOUTH_', mouth: 1, px: 0, py: .052, rx: .05, ry: .02, dx: 0, dy: fx.mouthY, s: fx.mouthS, r: 0 });
     // a grid of the original values over the face (front view) to sample from
-    if (!g.userData.fgrid) { const gr = new Map(); for (let i = 0; i < n; i++) { if (P[3 * i + 2] < .1) continue; const c = Math.round(P[3 * i] / .0025) + ',' + Math.round(P[3 * i + 1] / .0025); let l = gr.get(c); if (!l) gr.set(c, l = []); l.push(i) } g.userData.fgrid = gr }
-    const near = (x, y) => { const gr = g.userData.fgrid, cx = Math.round(x / .0025), cy = Math.round(y / .0025); let bi = -1, bd = 1e9;
+    /* fmlz-p1 */ const FG = () => { if (!g.userData.fgrid) { const gr = new Map(); for (let i = 0; i < n; i++) { if (P[3 * i + 2] < .1) continue; const c = Math.round(P[3 * i] / .0025) + ',' + Math.round(P[3 * i + 1] / .0025); let l = gr.get(c); if (!l) gr.set(c, l = []); l.push(i) } g.userData.fgrid = gr } return g.userData.fgrid };
+    const near = (x, y) => { const gr = FG(), cx = Math.round(x / .0025), cy = Math.round(y / .0025); let bi = -1, bd = 1e9;
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = gr.get((cx + a) + ',' + (cy + b)); if (l) for (const i of l) { const d = (P[3 * i] - x) ** 2 + (P[3 * i + 1] - y) ** 2; if (d < bd) { bd = d; bi = i } } } return bi };
-    const nearW = (x, y) => { const gr = g.userData.fgrid, cx = Math.round(x / .0025), cy = Math.round(y / .0025), L4 = [];
+    const nearW = (x, y) => { const gr = FG(), cx = Math.round(x / .0025), cy = Math.round(y / .0025), L4 = [];
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = gr.get((cx + a) + ',' + (cy + b)); if (l) for (const i of l) { const d = (P[3 * i] - x) ** 2 + (P[3 * i + 1] - y) ** 2; L4.push([i, d]) } }
       if (!L4.length) return null; L4.sort((a, b) => a[1] - b[1]); const k = L4.slice(0, 4); let sw = 0; for (const e of k) { e[1] = 1 / (Math.sqrt(e[1]) + 4e-4); sw += e[1] } for (const e of k) e[1] /= sw; return k };
     // exact sampling: the front-most face triangle under a point (front view), weights = barycentric
-    if (!g.userData.tgrid) { const C = .004, tg = new Map(), I = g.index ? g.index.array : null, tn = I ? I.length : n;
+    const TG = () => { if (!g.userData.tgrid) { const C = .004, tg = new Map(), I = g.index ? g.index.array : null, tn = I ? I.length : n;
       for (let t = 0; t < tn; t += 3) { const a = I ? I[t] : t, b = I ? I[t + 1] : t + 1, c = I ? I[t + 2] : t + 2; if (P[3 * a + 2] < .06 || P[3 * b + 2] < .06 || P[3 * c + 2] < .06) continue;
         const nz = (P[3 * b] - P[3 * a]) * (P[3 * c + 1] - P[3 * a + 1]) - (P[3 * b + 1] - P[3 * a + 1]) * (P[3 * c] - P[3 * a]); if (nz <= 0) continue;
         const x0 = Math.floor(Math.min(P[3 * a], P[3 * b], P[3 * c]) / C), x1 = Math.floor(Math.max(P[3 * a], P[3 * b], P[3 * c]) / C), y0 = Math.floor(Math.min(P[3 * a + 1], P[3 * b + 1], P[3 * c + 1]) / C), y1 = Math.floor(Math.max(P[3 * a + 1], P[3 * b + 1], P[3 * c + 1]) / C);
         for (let X = x0; X <= x1; X++) for (let Y = y0; Y <= y1; Y++) { const k = X + ',' + Y; let l = tg.get(k); if (!l) tg.set(k, l = []); l.push(a, b, c) } }
-      g.userData.tgrid = tg }
-    const nearT = (x, y) => { const l = g.userData.tgrid.get(Math.floor(x / .004) + ',' + Math.floor(y / .004)); let best = null, bz = -1;
+      g.userData.tgrid = tg } return g.userData.tgrid };
+    const nearT = (x, y) => { const l = TG().get(Math.floor(x / .004) + ',' + Math.floor(y / .004)); let best = null, bz = -1;
       if (l) for (let k = 0; k < l.length; k += 3) { const a = l[k], b = l[k + 1], c = l[k + 2], ax = P[3 * a], ay = P[3 * a + 1], v0x = P[3 * b] - ax, v0y = P[3 * b + 1] - ay, v1x = P[3 * c] - ax, v1y = P[3 * c + 1] - ay, v2x = x - ax, v2y = y - ay;
         const d = v0x * v1y - v1x * v0y; if (!d) continue; const u = (v2x * v1y - v1x * v2y) / d, w = (v0x * v2y - v2x * v0y) / d; if (u < -1e-6 || w < -1e-6 || u + w > 1 + 1e-6) continue;
         const z = P[3 * a + 2] * (1 - u - w) + P[3 * b + 2] * u + P[3 * c + 2] * w; if (z > bz) { bz = z; best = [[a, 1 - u - w], [b, u], [c, w]] } }
@@ -578,8 +580,8 @@ class Person {
         A.needsUpdate = true }
       q.dz = pz1 - pz0 }
     // the face's general curve (coarse, smooth): parts keep their height above it when they move
-    if (!g.userData.zs) { const C = .01, zm = new Map(); for (let i = 0; i < n; i++) { const z = P[3 * i + 2]; if (z < .05) continue; const c = Math.floor(P[3 * i] / C) + ',' + Math.floor(P[3 * i + 1] / C); if (!(zm.get(c) > z)) zm.set(c, z) } g.userData.zs = zm }
-    const zS = (x, y) => { const C = .01, zm = g.userData.zs, fx0 = x / C - .5, fy0 = y / C - .5, ix = Math.floor(fx0), iy = Math.floor(fy0), ax = fx0 - ix, ay = fy0 - iy; let sum = 0, sw = 0;
+    const ZS = () => { if (!g.userData.zs) { const C = .01, zm = new Map(); for (let i = 0; i < n; i++) { const z = P[3 * i + 2]; if (z < .05) continue; const c = Math.floor(P[3 * i] / C) + ',' + Math.floor(P[3 * i + 1] / C); if (!(zm.get(c) > z)) zm.set(c, z) } g.userData.zs = zm } return g.userData.zs };
+    const zS = (x, y) => { const C = .01, zm = ZS(), fx0 = x / C - .5, fy0 = y / C - .5, ix = Math.floor(fx0), iy = Math.floor(fy0), ax = fx0 - ix, ay = fy0 - iy; let sum = 0, sw = 0;
       for (const [a, b, w] of [[0, 0, (1 - ax) * (1 - ay)], [1, 0, ax * (1 - ay)], [0, 1, (1 - ax) * ay], [1, 1, ax * ay]]) { const z = zm.get((ix + a) + ',' + (iy + b)); if (z != null) { sum += z * w; sw += w } } return sw ? sum / sw : zAt(x, y) };
     // eyes: move the eye socket of the face itself (it is part of the head's shape), sampled from the original face
     for (const q of R) { if (q.pre !== 'EYES_') continue;
