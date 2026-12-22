@@ -604,3 +604,6 @@ html:not(.land) #gm .snmid{align-items:center}html:not(.land) #gm .snstick{flex:
 @media (orientation:portrait),(max-height:500px){#tvstage .chtv .chprompt{display:none!important}}
 /* sp37-bx Boxing start card on a phone: white like the other start cards, fighters big enough to see */
 @media (max-aspect-ratio:1/1){html body .bxtv .bxhud .bxcard:has(.bxvs),html body .bxtv .bxcard:has(.bxvs){background:#fff!important;border-color:#F2559A!important;transform:translate(-50%,-50%) scale(1.45)!important}html:root body .bxtv .bxcard .bxvs{color:#2A2D3A!important}html:root body .bxtv .bxcard .bxvs em{color:#E22D79!important}}
+/* u35-go */
+html:root.tv3d body[data-ph=setup] #gm :is(button.go,button.start,.gobtn,button[data-a$="-go"],button[data-a$="-start"]):not([aria-pressed]){background:#2A2D3A!important;border-color:transparent!important;color:#fff!important}
+/* /u35-go */
