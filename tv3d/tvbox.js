@@ -53,7 +53,7 @@
 .bxdg{display:flex;gap:8px}.bxdg button{flex:1;height:54px;border-radius:16px;border:0;font-size:18px;font-weight:900;background:#e9eef7;color:#1b2a4a;box-shadow:0 4px 0 #b9c4d8}.bxdg button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c4d8}
 .bxpads{flex:1;display:flex;gap:10px;min-height:260px}
 .bxpad{flex:1;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;touch-action:none;box-shadow:0 7px 0 rgba(0,0,0,.35);background:linear-gradient(var(--pc,#e5322b),color-mix(in srgb,var(--pc,#e5322b) 60%,#000))}
-.bxpad b{font-size:30px}.bxpad span{font-size:13px;opacity:.9;text-align:center;padding:0 8px}.bxpad.dn{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35);filter:brightness(1.15)}
+.bxpad b{font-size:30px}.bxpad span{font-size:16px;line-height:1.35;opacity:.9;text-align:center;padding:0 8px}.bxpad.dn{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.35);filter:brightness(1.15)}
 .bxc.guard .bxpad{background:linear-gradient(#5b6a96,#2c355a)}
 .bxmash{flex:1;border-radius:30px;display:grid;place-items:center;background:linear-gradient(#FFD447,#f5b800);color:#171722;font-size:48px;font-weight:900;box-shadow:0 7px 0 #a87d00;touch-action:none}.bxmash.dn{transform:translateY(4px)}
 .bxinfo{font-size:16px;font-weight:800;text-align:center;min-height:22px}
@@ -267,7 +267,7 @@
       } else {
         el.innerHTML = `<div class="bxc" style="--pc:${colOf(S, me)}"><div class="bxhd"><b>You</b><div class="mhp"><i></i></div></div>
           <div class="bxdg"><button data-d="L">◀ Dodge</button><button data-d="B">▼ Duck</button><button data-d="R">Dodge ▶</button></div>
-          <div class="bxpads"><div class="bxpad" data-h="L"><b>LEFT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div><div class="bxpad" data-h="R"><b>RIGHT</b><span>tap jab · swipe up uppercut · swipe out hook</span></div></div>
+          <div class="bxpads"><div class="bxpad" data-h="L"><b>LEFT</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div><div class="bxpad" data-h="R"><b>RIGHT</b><span>Tap: jab<br>Swipe up: uppercut<br>Swipe out: hook</span></div></div>
           <div class="bxinfo">Hold both to guard</div><div class="bxmo"></div></div>`;
         const c = el.querySelector('.bxc'), held = {}, info = el.querySelector('.bxinfo');
         const fighting = () => { const s = L.state; return s && s.key === 'tvbox' && s.pub.phase === 'fight' };

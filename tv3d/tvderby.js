@@ -355,7 +355,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       if (WT) WT.stop(); WT = TM.watch({ can, onSwing: go, onPower: pow, lo: 300, hi: 1800, thr: 300, early: 520, lead: 75 });
       TM.sync && TM.sync(6);
     }
-    const hd = el.querySelector('.hdhd'); hd.firstChild.textContent = `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}`; hd.lastChild.textContent = `${p.hr[me] || 0} home runs`;
+    const hd = el.querySelector('.hdhd'); hd.firstChild.textContent = `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}`; hd.lastChild.textContent = `${p.hr[me] || 0} home run${p.hr[me] === 1 ? '' : 's'}`;
     const tip = el.querySelector('.skpad span'), t = K.MO.ok ? 'Hold the button and bring the phone back by your shoulder to load up. Then swing it through like a real bat when the ball gets to you.' : 'Hold the button to load up. Let go to swing when the ball gets to the plate.'; if (tip.textContent !== t) tip.textContent = t;
     if (p.phase === 'result' && p.last && el.__rk !== p.last.k) { el.__rk = p.last.k; const c = p.last, wait = Math.max(0, Math.max(p.pitch ? p.pitch.at : 0, c.show || 0) - L.now());
       if (c.cal != null && c.how === 'swing') try { localStorage.setItem('hd-cal-' + me, String(c.cal)) } catch (_) { }

@@ -435,7 +435,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
     if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
     const V = mk(el.querySelector('.pgpst'), true); V.p = p; V.S = S; V.can = p.phase === 'aim'; V.dirty = 1;
-    const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' /* nrbugs-p1b */} · ${p.cups[other(myT)].filter(Boolean).length} cups to go</span>`;
+    const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' /* nrbugs-p1b */} · ${p.cups[other(myT)].filter(Boolean).length} cup${p.cups[other(myT)].filter(Boolean).length === 1 ? '' : 's'} to go</span>`;
     if (inf && inf.__h !== ih) { inf.__h = ih; inf.innerHTML = ih }
   }
   L.game('tvcup', { title: 'Cup Pong', hideHost: true, noBubble: true, noLeadBan: true, tv, ph });
