@@ -40,7 +40,7 @@
   function hit(P, m) { const dx = P.x - m.x, dy = P.y - m.y, d = Math.hypot(dx, dy), R = MR + PR; if (d >= R || d < 1e-6) return false; const nx = dx / d, ny = dy / d; P.x = m.x + nx * R; P.y = m.y + ny * R;
     const rvx = P.vx - m.vx, rvy = P.vy - m.vy, vn = rvx * nx + rvy * ny; if (vn < 0) { P.vx -= 1.9 * vn * nx; P.vy -= 1.9 * vn * ny } P.vx += m.vx * .35; P.vy += m.vy * .35; const sp = Math.hypot(P.vx, P.vy); if (sp > VMAX) { P.vx *= VMAX / sp; P.vy *= VMAX / sp } return true }
   function step(S, dt, now) {
-    const p = S.pub, alive = s => (p.left[s] || 0) > 0, on = s => { const x = S.seats && S.seats[s]; return !x || x.on !== false };
+    const p = S.pub, alive = s => (p.left[s] || 0) > 0, on = s => { const x = S.seats && S.seats[s]; return !x || (x.on !== false && !x.bot) }; // bn22: on one phone the computer's seat is 'on' too
     // when someone is knocked out the table closes in around the players still in (between points, while the puck is off)
     const inP = p.P.filter(alive), key = inP.join(',');
     if (key !== W.akey && !W.pk.live && inP.length >= 2) { W.akey = key; W.T = table(inP); inP.forEach(s => { const h = zonePt(W.T.side(s), 0, .12); Object.assign(W.M[s], { x: h[0], y: h[1], vx: 0, vy: 0, u: 0, v: .12 }) }); W.pk.x = W.T.c[0]; W.pk.y = W.T.c[1] }
@@ -86,12 +86,21 @@
     if (!inside(T, P.x, P.y)) { P.x = T.c[0]; P.y = T.c[1]; P.vx = P.vy = 0 }
   }
   function inside(T, x, y) { return T.sides.every(sd => (x - sd.a[0]) * sd.n[0] + (y - sd.a[1]) * sd.n[1] > -PR * 3) }
+  /* bn22-hybot the computer plays like a person: it guards with a little delay and the odd misread (more when a rally drags on), lines up behind the puck and shoots at a goal */
   function bot(m, sd, dt) {
-    const P = W.pk, rx = P.x - sd.mid[0], ry = P.y - sd.mid[1], along = rx * sd.u[0] + ry * sd.u[1], dist = rx * sd.n[0] + ry * sd.n[1], vn = P.vx * sd.n[0] + P.vy * sd.n[1];
-    const hw = Math.max(3, sd.len / 2 - MR - 2), reach = sd.depth + MR;
-    let u = Math.max(-1, Math.min(1, along / hw * .8)), v = .12;
-    if (P.live && dist < reach + PR && (vn < 10 || dist < reach * .5)) { u = Math.max(-1, Math.min(1, along / hw)); v = Math.max(0, Math.min(1, (dist - MR - 1 - PR - 1) / sd.depth)) }
-    const k = Math.min(1, dt * 3.4); m.u += (u - m.u) * k; m.v += (v - m.v) * k;
+    const P = W.pk, lv = { easy: [5, .42, .5], hard: [9, .16, .95] }[((L.state || {}).settings || {}).level] || [7, .28, .75], A = m.ai || (m.ai = { e: 0, inb: false, tg: null });
+    const rx = P.x - sd.mid[0], ry = P.y - sd.mid[1], along = rx * sd.u[0] + ry * sd.u[1], dist = rx * sd.n[0] + ry * sd.n[1], vn = P.vx * sd.n[0] + P.vy * sd.n[1], va = P.vx * sd.u[0] + P.vy * sd.u[1];
+    const mx = m.x - sd.mid[0], my = m.y - sd.mid[1], ma = mx * sd.u[0] + my * sd.u[1], md = mx * sd.n[0] + my * sd.n[1], reach = sd.depth + MR, R = MR + PR;
+    const inb = P.live && vn < -12; if (inb && !A.inb) A.e = Math.random() < lv[1] + .35 * (W.grow || 0) ? (Math.random() < .5 ? -1 : 1) * (R + Math.random() * 8) : (Math.random() - .5) * 7; if (inb !== A.inb) { A.inb = inb; A.tg = null }
+    let a = Math.max(-sd.gw, Math.min(sd.gw, along * .55)), d = MR + 4, k = lv[0];
+    if (inb && dist > md) { const t = Math.min(.8, (dist - md) / Math.max(20, -vn)); a = Math.max(-sd.gw - 4, Math.min(sd.gw + 4, along + va * t * lv[2])) + A.e }
+    if (P.live && dist < reach + PR && vn > -70 && !(inb && Math.abs(A.e) > R)) { // the puck is on our side and not too fast: go behind it and hit it at a goal
+      if (!A.tg) { const o = W.T.sides.filter(x => x.owner && x !== sd && ((L.state.pub.left || {})[x.owner] || 0) > 0), g = o[Math.floor(Math.random() * o.length)]; const j = (Math.random() - .5) * (g ? g.gw * 2.2 : 0); A.tg = g ? [g.mid[0] + g.u[0] * j, g.mid[1] + g.u[1] * j] : [W.T.c[0], W.T.c[1]]; A.go = false }
+      const tx = A.tg[0] - P.x, ty = A.tg[1] - P.y, tl = Math.hypot(tx, ty) || 1, da = (tx * sd.u[0] + ty * sd.u[1]) / tl, dn = (tx * sd.n[0] + ty * sd.n[1]) / tl, ba = along - da * (R + 5), bd = Math.max(MR + 1, dist - dn * (R + 5));
+      if (md > dist - 2) { a = along + (ma > along ? 1 : -1) * (R + 2); d = MR + 1; k = 10 } // it got behind the mallet: come back round it
+      else if (A.go || Math.hypot(ma - ba, md - bd) < 4) { A.go = true; a = along + da * 6; d = dist + dn * 6; k = 13 } else { a = ba; d = bd; k = 10 } }
+    const dd = Math.max(MR + 1, Math.min(MR + 1 + sd.depth, d)), hw = Math.max(3, sd.len / 2 - MR - 2 - (Number.isFinite(sd.tanHalf) ? dd / sd.tanHalf : 0)), u = Math.max(-1, Math.min(1, a / hw)), v = (dd - MR - 1) / sd.depth, q = Math.min(1, dt * k);
+    m.u += (u - m.u) * q; m.v += (v - m.v) * q;
   }
   function goal(S, on, now) {
     const p = S.pub, P = W.pk, ok = x => x && x !== on && (p.left[x] || 0) > 0;
