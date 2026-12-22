@@ -553,3 +553,4 @@ html body .bgshout:not(.ready):not(.sent){color:#7D7494!important}
 /* Chimney Drop, Snowman Stack, Ornament Toss: the grey score line took half of the pad, now a readable line and a big button */
 #gm:has(>.xpad)>.tm{flex:none!important;font-size:max(20px,calc(19px/var(--pz,1)))!important;font-weight:700;color:#2A2D3A!important;padding:6px 0 10px;text-align:center}
 /* wk-p56 */html.tv3d body #gm .bwwait .bwlist{display:none!important}
+/* wk-p58 */html.tv3d.ph #tvstage .dmrow .dmnm,html.tv3d.ph .dmroot .dmrow .dmwho .dmnm{font-size:46px!important;font-weight:600}
