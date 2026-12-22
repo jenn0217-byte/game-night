@@ -82,7 +82,7 @@
     { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
-    if (/^tv(bowl|corn|skee|arch|qb|snow)$/.test(KEY)) { /* sp36-idle: nothing to press (the ball is on its way, the result shows): the picture gets the room, not an empty pad */ const b = !document.body.dataset.wait && !['setup', ''].includes(document.body.dataset.ph) && (!!phEl.querySelector('.qbpad.wait') || !phEl.querySelector('button,[data-a],input,canvas,[class*="pad"]')) ? '1' : ''; if ((document.body.dataset.idle || '') !== b) { document.body.dataset.idle = b; fit() } }
+    if (/^tv(bowl|corn|skee|arch|qb|snow|darts)$/.test(KEY)) { /* sp36-idle: nothing to press (the ball is on its way, the result shows): the picture gets the room, not an empty pad */ const b = !document.body.dataset.wait && !['setup', ''].includes(document.body.dataset.ph) && (!!phEl.querySelector('.qbpad.wait') || !phEl.querySelector('button,[data-a],input,canvas,[class*="pad"]')) ? '1' : ''; if ((document.body.dataset.idle || '') !== b) { document.body.dataset.idle = b; fit() } }
     try { if (!qhas && document.body.dataset.ph === 'setup' && phEl.querySelector('[data-a]:not([data-a$=go])')) qhas = true } catch (_) { }
     try { wkHero() } catch (e) { }
     try { words(phEl); words(tvEl) } catch (e) { }

@@ -71,6 +71,7 @@
     scene.fog = new T.Fog('#cdeeff', 40, 160); const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) { SCN1.sky(T, scene, { r: 260, seed: 5, clouds: 10, turn: .5 }); scene.fog.near = 90; scene.fog.far = 420 }
     const cam = new T.PerspectiveCamera(30, 16 / 9, .05, 300);
     scene.add(new T.HemisphereLight('#ffffff', '#4a7a3a', 1.4));
+    { const fl = new T.PointLight('#fff1e0', 0, 3.2, 1); scene.add(fl); scene.userData.fill = fl } /* sp49 light on the archer's face beside the target */
     const sun = new T.DirectionalLight('#fff4dc', 2.2); sun.position.set(-8, 20, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 80 }); scene.add(sun, sun.target);
     const grass = C(T, 256, 256, (x, w, h) => { x.fillStyle = '#5fb04a'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.07)'; x.fillRect(0, 0, w / 2, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '30,80,20' : '170,230,120'},.12)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 3) } }, true);
     grass.repeat.set(30, 60); const ground = new T.Mesh(new T.PlaneGeometry(120, 240), new T.MeshStandardMaterial({ map: grass, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.z = -60; ground.receiveShadow = true; scene.add(ground);
@@ -178,7 +179,7 @@
   function nrArch(S) {
     if (window.__nrfOff || !window.GN3DG || !GN3DG.fig || !W) return; const p = S.pub, cur = p.P[p.cur], T = W.T;
     if ((window.__nrArchForce || p.phase) !== 'turn') { GN3DG.hideAll(W); if (W.nrBow) W.nrBow.visible = false;
-      if (p.phase === 'tally' && GN3DG.ready && cur) { const tt = p.arrows.reduce((a, b) => a + b.v, 0), r1 = GN3DG.rec(W, cur); if (r1 && r1.p.over === NRBOW) r1.p.over = null; const g = GN3DG.fig(W, cur, tt < 9 ? 'sad' : tt >= 26 ? 'win' : 'cheer', { h: 1.62, yaw: 0 }); if (g) g.position.set(W.cam.aspect < 1 ? 1.12 : 1.45, 0, -W.D + .45) }
+      if (p.phase === 'tally' && GN3DG.ready && cur) { const tt = p.arrows.reduce((a, b) => a + b.v, 0), r1 = GN3DG.rec(W, cur); if (r1 && r1.p.over === NRBOW) r1.p.over = null; const g = GN3DG.fig(W, cur, tt < 9 ? 'sad' : tt >= 26 ? 'win' : 'cheer', { h: 1.62, yaw: 0 }); if (g) { g.position.set(W.cam.aspect < 1 ? 1.12 : 1.45, 0, -W.D + .45); const fl = W.scene.userData.fill; if (fl) { fl.position.set(g.position.x - .25, 1.25, g.position.z + 1.3); fl.intensity = 3.2 } } } else if (W.scene.userData.fill) W.scene.userData.fill.intensity = 0
       return }
     let any = false;
     p.P.forEach((s, i) => { const me = s === cur; if (!me) { const r0 = GN3DG.rec(W, s); if (r0) r0.wrap.visible = false; return } const g = GN3DG.fig(W, s, 'idle', { h: 1.62, yaw: me ? Math.PI / 2 : Math.PI * .9 }); if (!g) return; any = true; const r = GN3DG.rec(W, s);
@@ -200,7 +201,7 @@
     W.mode = ph; if (p.aim && !W.liveAim) W.aim = { x: p.aim.x, y: p.aim.y };
     if (ph !== 'aim') { W.liveAim = false; W.drawOn = false; W.draw = 0 }
     if (ph === 'setup') camTo([4, 2.6, 6], [0, 1.4, -W.D * .5], !W.camT);
-    else if (ph === 'tally' && window.GN3DG && GN3DG.ready) { { const up = W.cam.aspect < 1; camTo(up ? [.42, TY + .1, -W.D + 3.55 / Math.max(.5, W.cam.aspect)] : [.62, TY + .12, -W.D + 3.9], up ? [.42, TY - .22, -W.D] : [.62, TY - .2, -W.D]) } W.fovT = 34 } /* sp34-tally the archer stands beside the target */
+    else if (ph === 'tally' && window.GN3DG && GN3DG.ready) { { const up = W.cam.aspect < 1; camTo(up ? [.5, TY + .1, -W.D + 3.85 / Math.max(.5, W.cam.aspect)] : [.62, TY + .12, -W.D + 3.9], up ? [.5, TY - .22, -W.D] : [.62, TY - .2, -W.D]) } W.fovT = 34 } /* sp34-tally the archer stands beside the target */
     else if (ph === 'tally' || ph === 'end') { camTo([.2, TY + .1, -W.D + 2.1], [0, TY, -W.D]); W.fovT = 34 }
     else if (ph === 'turn') { camTo([1.6, 1.9, 2.4], [0, 1.3, -W.D * .6]); W.fovT = 34 }
     else if (ph === 'aim') { const cut = W.lastPh !== 'aim'; camTo([EYE[0] + .08, EYE[1] + .06, EYE[2] + .3], [0, TY, -W.D], cut); if (cut) { W.fov = W.fovT = 26; W.cam.fov = 26; W.cam.updateProjectionMatrix() } }

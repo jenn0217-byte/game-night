@@ -2637,7 +2637,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       // anything standing over the lane (tunnel roofs, arches, big props) is hidden while you play from above; the hole's own pieces stay
       (W._gpHid || []).forEach(o => { o.visible = true }); W._gpHid = [];
       const xs = h.felt.flatMap(r => [r.x0, r.x1]), ys = h.felt.flatMap(r => [r.y0, r.y1]), X0 = Math.min(...xs) - .35, X1 = Math.max(...xs) + .35, Y0 = Math.min(...ys) - .35, Y1 = Math.max(...ys) + .35;
-      const keep = new Set([W.ball, W.aimLine, W.putter, W.gfFig && W.gfFig.g].filter(Boolean)), inKeep = o => { for (let q = o; q; q = q.parent) { if (q === W.hole || keep.has(q)) return true } return false };
+      const keep = new Set([W.ball, W.aimLine, W.putter, W.gfFig && W.gfFig.g, ...Object.values(W.__g3 || {}).map(r => r.wrap) /* sp49 never the players: head and body went missing from hole 2 on */].filter(Boolean)), inKeep = o => { for (let q = o; q; q = q.parent) { if (q === W.hole || keep.has(q)) return true } return false };
       const bb = new T.Box3(); W.scene.updateMatrixWorld(true);
       W.scene.traverse(o => { if (!o.isMesh || !o.visible || inKeep(o)) return; bb.setFromObject(o); if (bb.isEmpty()) return;
         const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
@@ -2686,8 +2686,9 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (r && !r.act && ga < 1150) { const s0 = F.s0 = F.s0 || Math.max(.4, W.gnS || 0), th = .45 + s0 * .55, k = clamp(1 + ga / 160, 0, 1), s = ga < 0 ? s0 * (1 - k * k) : ga < 240 ? -th * Math.sin(ga / 240 * Math.PI / 2) : ga < 620 ? -th : -th * (1 - clamp((ga - 620) / 450, 0, 1)) ** 2; W.gnS = 0; r.p.over = arms(s); club(F, s) } else if (r && r.p.over) r.p.over = null;
       const dp = f.sh.n - (h.par || 3); if (!F.re && (f.pop || f.splash)) { F.re = 1; F.rx = f.splash || dp > 0 ? 'sulk' : dp <= -1 || f.sh.n === 1 ? 'celebrate' : 'cheer'; D3.act(W, F.s, F.rx, { then: 'idle' }); F.pt = now }
       if (f.pop && F.pt && F.rx !== 'sulk') { const a2 = now - F.pt, on = a2 > 500 && a2 < 2300; document.body.classList.toggle('gfshot', on); if (on) { const p = F.g.position, [ux, uz] = F.d, [vx, vz] = F.a; F.g.visible = true; if (!F.shot) { F.shot = 1; D3.act(W, F.s, F.rx, { then: 'idle' }) }
-        W.cam.position.set(p.x - ux * 1.9 + vx * .9, p.y + 1.05, p.z - uz * 1.9 + vz * .9); W.cam.lookAt(p.x, p.y + .72, p.z) } }
-    } else if (W.gfFig) { document.body.classList.remove('gfshot'); D3.hideAll(W); W.gfFig = null; W.putter.visible = false; W.putter.scale.set(1, 1, 1) }
+        if (F.sd == null) { /* sp49: never look at the face through the flag pole */ const px = h.cup[0], pz = -h.cup[1], dl = m => { const cx = p.x - ux * 1.9 + vx * m, cz = p.z - uz * 1.9 + vz * m, ex = cx - p.x, ez = cz - p.z, t = clamp(((px - p.x) * ex + (pz - p.z) * ez) / (ex * ex + ez * ez), 0, 1); return Math.hypot(p.x + ex * t - px, p.z + ez * t - pz) }; F.sd = dl(.9) > .42 ? .9 : dl(-1.3) > dl(1.7) ? -1.3 : 1.7 }
+        W.cam.position.set(p.x - ux * 1.9 + vx * F.sd, p.y + 1.05, p.z - uz * 1.9 + vz * F.sd); W.cam.lookAt(p.x, p.y + .72, p.z); const fl = W.scene.userData.fill; if (fl) { const c = W.cam.position; fl.position.set(p.x + (c.x - p.x) * .55, p.y + 1, p.z + (c.z - p.z) * .55); fl.intensity = 1.6 } } else if (W.scene.userData.fill) W.scene.userData.fill.intensity = 0 }
+    } else if (W.gfFig) { document.body.classList.remove('gfshot'); if (W.scene.userData.fill) W.scene.userData.fill.intensity = 0; D3.hideAll(W); W.gfFig = null; W.putter.visible = false; W.putter.scale.set(1, 1, 1) }
   };
   /* gpgolf-p2 (Dec 21, Jen review "1-4, 9-12"): bigger ball with a soft ring, bold aim dots, cup sparkle burst. Phone only. */
   GA.gpFx = (W, h, bp, dt) => {
@@ -2711,6 +2712,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4aa8ff'); g.addColorStop(.6, '#a9ddff'); g.addColorStop(1, '#e8f7ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog('#cdeeff', 18, 60);
     const cam = new T.PerspectiveCamera(50, 16 / 9, .02, 200);
+    { const fl = new T.PointLight('#fff1e0', 0, 2.6, 1); scene.add(fl); scene.userData.fill = fl } /* sp49 light on the golfer's face in the reaction shot */
     scene.add(new T.HemisphereLight('#ffffff', '#4a7a3a', 1.3));
     const sun = new T.DirectionalLight('#fff4dc', 2.3); sun.position.set(-4, 9, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 }); sun.shadow.bias = -.0005; scene.add(sun, sun.target);
     const grass = C(T, 256, 256, (x, w, h) => { x.fillStyle = '#6dbb52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '30,80,20' : '190,240,140'},.12)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 3) } }, true);
