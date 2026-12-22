@@ -56,6 +56,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqph .gqwho .av{width:34px!important;height:34px!important;border-radius:50%}
 .gqph .gqwho .cpu{font-size:22px}
 .gqph .gqask[disabled]{opacity:.45}
+/* wk-p10b the 13 books */.gqset{background:#fff;border-radius:20px;padding:12px 14px 12px;box-shadow:0 4px 14px rgba(194,58,120,.12);color:#2A2D3A}.gqset b{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:700}.gqset b small{font-size:13px;font-weight:500;color:#6E6474}.gqset>div{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:9px 0}.gqset u{text-decoration:none;text-align:center;font-weight:700;font-size:13px;line-height:32px;border-radius:7px;background:#F6EDF3;color:#7A6F80}.gqset u.got{background:var(--pc);color:#fff;animation:gfpop2 .45s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop2{0%{transform:scale(.3)}}.gqset span{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:14px;font-weight:600}.gqset span i{width:12px;height:12px;border-radius:50%;background:var(--pc)}.gqset span i:not(:first-child){margin-left:10px}
 .gqph .gqlast{background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;border:3px solid #2A2035}
 `;
   if (!document.getElementById('gqcss')) { const st = document.createElement('style'); st.id = 'gqcss'; st.textContent = CSS; document.head.appendChild(st) }
@@ -96,7 +97,7 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
     const who = mine && pick.r && opp.length > 1 ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>` : '';
     const go = mine ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>` : '';
     void ranks;
-    return paint(el, `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast">${w.head}. ${w.res}</div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<p class="hs">You have ${p.books[me].length} ${p.books[me].length === 1 ? 'book' : 'books'}${p.books[me].length ? ': ' + p.books[me].join(', ') : ''}</p></div>`);
+    return paint(el, `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast">${w.head}. ${w.res}</div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map(r => { const o = p.P.find(s => p.books[s].includes(r)); return `<u class="${o ? 'got' : ''}" style="--pc:${o ? colOf(S, o) : '#fff'}">${r}</u>` }).join('')}</div><span>${p.P.map(s => `<i style="--pc:${colOf(S, s)}"></i>${s === me ? 'You' : nm(S, s)} ${p.books[s].length}`).join('')}</span></div></div>`);
   }
   function rerender() { const S = L.state; const el = document.querySelector('.gqph') && document.querySelector('.gqph').parentNode; if (S && el) { el.__hk = null; ph(el, S) } }
   function act(a, b) {
