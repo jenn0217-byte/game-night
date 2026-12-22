@@ -622,3 +622,6 @@ html:root body :is(.hdup,.hdtally){background:#fff!important;color:#2A2D3A!impor
 /* sp49 Darts on one phone: the scores are at the top already, the strip under the picture only says who throws */html:not(.land) body[data-wait="1"] #gm .waitbox .dtlist{display:none!important}html:not(.land) body[data-wait="1"] #gm .waitbox:has(.dtlist)>b{font-size:22px}html:not(.land) body[data-wait="1"] #gm .waitbox:has(.dtlist)>span{font-size:16px}
 
 /* sp50 */html:root .hddist{background:linear-gradient(180deg,#F86AA6,#E2468A)!important;border-color:#fff!important;color:#fff!important}
+/* sp55 the end-of-turn cards on an upright phone: the Derby card ran off both sides, the Cornhole card was too small and dark to read */
+html:root:not(.land) body #tvstage .hdtally{width:max-content;max-width:1000px;box-sizing:border-box}html:root:not(.land) body #tvstage .hdtally h2{white-space:nowrap}html:root:not(.land) body #tvstage .hdtally .row{flex-wrap:wrap;justify-content:center;max-width:680px}
+html:root:not(.land) body #tvstage .chtally .sd{min-width:120px}html:root:not(.land) body #tvstage .chtally{zoom:1.6;width:max-content;max-width:640px;bottom:100px;background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important;box-shadow:0 1rem 2rem rgba(0,0,0,.18)!important}html:root:not(.land) body #tvstage .chtally :is(.mid,.mid *,span){color:#2A2D3A!important}
