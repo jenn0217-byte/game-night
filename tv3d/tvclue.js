@@ -215,7 +215,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqph .cqgot{background:#13122a;border:3px solid #FFD447;color:#fff}.cqph .cqgot>b{font:22px "CQ Display";font-weight:400;color:#FFD447}
 .cqph .cqcard{background:#FFF6DA;border:3px solid #E9B934;border-top-width:6px;color:#2A2035/* bdn-p16 */}
 /* clue-p2: the 3D TV (Trivia look). 1rem = 16px on a 1920 wide TV. */
-@font-face{font-family:"CQ Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"CQ Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"CQ Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .cqtv{position:absolute;inset:0;background:#3a2418;overflow:hidden;font-family:"CQ Body",Nunito,system-ui,sans-serif;color:#fff}
 .cq3d{position:absolute;inset:0}.cq3d canvas{display:block;width:100%;height:100%}

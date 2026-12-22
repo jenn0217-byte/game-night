@@ -303,7 +303,7 @@ html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .waitbox:has(>
 #gm :is(.sbres,.arres)>.fig{margin:0 auto}
 body[data-ph=setup] #t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
 /* spx-p9: the headline font is there for every game */
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 #gm .bxpads{min-height:0}#gm .bxpad span{font-size:14px;line-height:1.35;white-space:pre-line}
 /* spx-p10: the space around the picture takes the colour of the game, not the brown table */
 html.focus #tvwrap:has(.xcv){background:#D3DFF3}

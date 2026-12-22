@@ -196,3 +196,109 @@ html.ph.phdark body [data-a=intro-ok]{background:#fff!important;color:#2A2D3A!im
 
 /* phone copy only: game sheets are added after this one, so the ground needs one class more */
 html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)),html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
+/* ===== uni16-p5 (Dec 22): third look. One font, no gold, navy or cream leftovers, one style for big buttons ===== */
+/* big action buttons: Lavi Pink like the swing games. Help buttons: white */
+html.ph body .bxpad,html.ph body .tkfire{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important;font-family:Fredoka,ui-rounded,sans-serif!important}
+html.ph body .bxpad.dn,html.ph body .tkfire:active,html.ph body .tkfire.dn{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
+html.ph body .bxc.guard .bxpad{background:linear-gradient(#8A7F90,#5F5566)!important;box-shadow:0 7px 0 #463D4D!important}
+html.ph body .bxpad :is(b,span){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;opacity:1!important}
+html.ph body :is(.bxdg button,.chctl .box){background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 0 #F3C9DC!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .snduck{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 0 #F3C9DC!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .snduck small{color:#7A6F80!important;opacity:1!important;font-weight:500!important}
+html.ph body .snduck.dn{background:#FFE0EC!important;box-shadow:0 2px 0 #F3C9DC!important}
+/* choice buttons: white cards, pink when picked */
+html.ph body .duph .rpsp button{background:#fff!important;border:3px solid transparent!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important}
+html.ph body .duph .rpsp button span{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .duph .rpsp button.on{background:#FFE0EC!important;border-color:#F2559A!important;color:#2A2D3A!important}
+html.ph body .duph .t3p button{background:#fff!important;border:3px solid transparent!important;box-shadow:0 4px 14px rgba(194,58,120,.16)!important}
+html.ph body .duph .u9p .ub{background:#F3D3E1!important}
+html.ph body .duph .u9p .ub.nx{border-color:#F2559A!important;background:#FFD3E5!important}
+html.ph body .duph .u9p .ub button.ok{background:#FFF0F6!important;box-shadow:inset 0 0 0 2px #F2559A!important}
+html.ph body .duph .mcp button.can.again::after{background:#2A2D3A!important;color:#fff!important}
+/* Air Hockey: lives in your own colour */
+html.ph body .hylv i{background:rgba(42,45,58,.14)!important}
+html.ph body .hylv i.on{background:#F2559A!important}
+/* Bingo: called numbers and wins in pink */
+html.ph body .bgsq{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600}
+html.ph body .bgsq.hot{background:#FFE0EC!important;box-shadow:inset 0 0 0 3px #F2559A!important}
+html.ph body .bgsq.win{background:#FFC2DB!important}
+html.ph body .bgsq.win .dab{background:#C2337A!important}
+html.tv body .bgrow>i.new{box-shadow:0 0 0 5px #F2559A,0 0 28px rgba(242,85,154,.7)!important}
+html.tv body :is(.bgpc.hot,.bgpc.won){box-shadow:0 0 0 5px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+/* Dominos phone: Fredoka, and pink for "you can play this" */
+html.ph body .dmph,html.ph body .dmph :is(.dmpill,.dmpile,.dmhint,.dmcn,.dmcn small,.dmce,b,button,.btn,h3,table,i){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .dmph :is(.dmpill,.btn){text-transform:none!important;letter-spacing:0!important}
+html.ph body .dmph :is(.dmpill:not(.go):not(.warn),.dmhandh button){background:#fff!important;color:#2A2D3A!important}
+html.ph body .dmph .dmpill.go{background:#F2559A!important;color:#fff!important}
+html.ph body .dmph .dmh.sel{background:#FFE0EC!important;box-shadow:0 0 0 3px #F2559A!important}
+html.ph body .dmph .dmrs{background:#fff!important;border:0!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important}
+html.ph body .dmph .dmrs tr.me td{background:#FFE9F2!important}
+/* Tanks phone: Fredoka */
+html.ph body .tkc,html.ph body .tkc :is(b,.tkclk,.tkinfo,.tkwind,.tkpw,span,button){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+/* Sea Battle and Snowball: white cards like the other score panels, pink for the target and the leader */
+html.tv body .snboard .r{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.25)!important}
+html.tv body .snboard .r .n{color:#2A2D3A!important;text-shadow:none!important}
+html.tv body .snboard .r .st i{color:#F2559A!important}
+html.tv body .snboard .r.lead{box-shadow:0 0 0 4px #F2559A,0 8px 20px rgba(60,20,50,.3)!important}
+html.tv body :is(.snban,.seban){border-left-color:#F2559A!important;box-shadow:0 8px 20px rgba(60,20,50,.22)!important}
+html.tv body .snban .tm{color:#C2337A!important}
+html.tv body .secard.tgt{box-shadow:0 0 0 6px #F2559A,0 0 44px rgba(242,85,154,.8)!important}
+/* Boxing: no gold line round the health bars, stars in pink */
+html.tv body .bxhp{border-color:#fff!important}
+html.tv body .bxbar .nm i{color:#FF9CC6!important}
+/* Rock Paper Scissors: white words, pink winner */
+html.tv body .dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #F2559A!important}
+html.tv body .dutv .rps .vs{color:#fff!important}
+html.tv body .dutv .rps small{color:#fff!important}
+/* Dominos and Clue: the shared train and free seats lose their gold */
+html.ph body .dmph .dmchip.mx .dmce{color:#fff!important}
+html.tv body .dutv .u9>.ub .new{background:#FFC2DB!important}
+html.tv body .cqsp.free>.who{color:#fff!important}
+/* Life: score cards in Fredoka (the header and the spin button keep Life's own look) */
+html.tv body .lfdash .lfp :is(.nm,.cash,.tg){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+/* arrow buttons on the swing pads: white like the other help buttons */
+html.ph body :is(.bwctl,.chctl) .two button{background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 0 #F3C9DC!important}
+/* one phone (tv3d): small words were 5 to 9 px on a phone. Bigger, or gone when the pad below already says it */
+html.tv3d body #gm .chhd b{font-size:30px!important}
+html.tv3d body #gm :is(.bwhd,.chhd,.hdhd,.arhd,.sbhd) b{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv3d body #gm .chhd span{font-size:20px!important}
+html.tv3d body #gm :is(.bwhd,.chhd,.hdhd,.arhd,.sbhd) span{opacity:1!important;color:#6E5A66;font-weight:500!important}
+html.tv3d body #gm .chctl small{font-size:18px!important}
+html.tv3d body #gm :is(.bwctl,.chctl) small{opacity:1!important;color:#6E5A66;font-weight:500!important}
+html.tv3d body #gm .chctl button.box{font-size:22px!important}
+html.tv3d body #gm .chpad span{font-size:20px!important}
+html.tv3d body #tvstage .sbxt small{font-size:25px!important;margin-top:4px!important}
+html.tv3d body #tvstage .sbxg{font-size:24px!important;bottom:-26px!important}
+html.tv3d body #tvwrap:has(.hytv) .sbxw{zoom:1.55;top:8px!important}
+html.tv3d body #tvwrap:has(.hytv) .sbxt small{display:none!important}
+html.tv3d body #tvstage :is(.dmnm small,.snban span,.seban span,.tkmapn){display:none!important}
+html.tv3d body #tvstage .dmnm{font-size:34px!important}
+html.tv3d body #tvstage .snlab .nm{font-size:26px!important}
+html.tv3d body #tvstage .tkturn{zoom:1.5}
+html.tv3d body #tvstage .bxclock small{font-size:24px!important}
+html.tv3d body #gm .dmph :is(.dmpile,.dmcn){font-size:16px!important}
+html.tv3d body #gm .dmph .dmcn small{font-size:14px!important}
+/* holiday games: the same pink button as every other game (the present, snowball and ornament stay) */
+html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go){background:linear-gradient(#F2559A,#C2337A)!important;border:0!important;box-shadow:0 7px 0 #8E1F57!important;color:#fff!important}
+html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go).hit{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
+html.ph body .xpad.xorn:not(.go){background:#fff!important;border:0!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important;opacity:1!important}
+html.ph body .xpad.xorn:not(.go) span{color:#7A6F80!important}
+html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go) span{color:#FFE9F2!important;font-weight:600!important}
+html.ph body .xpad b{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:0!important}
+html.ph body .xsled>button{background:linear-gradient(#F2559A,#C2337A)!important;border:0!important;box-shadow:0 7px 0 #8E1F57!important;color:#fff!important}
+html.ph body .xsled>button.on{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
+html.ph body .xitem{background:#fff!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important}
+html.ph body .xitem.on{background:#FFE0EC!important;box-shadow:inset 0 0 0 4px #F2559A!important}
+html.ph body .xitem.on small{color:#A82868!important}
+html.ph body .xmid .xpl1{color:#C2337A!important}
+/* TV: win dots, timer lines and Tiny Adventure cards lose their gold and cream */
+html.tv body .dutv .pips u.on{background:#F2559A!important;border-color:#fff!important;box-shadow:0 0 14px rgba(242,85,154,.8)!important}
+html.tv body :is(.sestrip,.snstrip,.bgstrip){background:#fff!important}
+html.tv body .bgleft .cnt em{color:#C2337A!important}
+html.tv body :is(.advset,.advend){background:#fff!important;border-color:#F2559A!important}
+html.tv body .advset .sub{color:#C2337A!important}
+html.tv body .advset .how b{color:#FF9CC6!important}
+html.tv body :is(.advcp,.advtop .tk){border-color:#F2559A!important;color:#fff!important}
+html.tv body .advcp small{color:#FFC2DB!important}
+html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!important}
+/* ===== /uni16-p5 ===== */

@@ -16,7 +16,7 @@
 
 /* swk-look (Dec 1): one sports look for all six TV swing games, from Jen's Nov 30 inspiration (Trivia look family):
    full screen, navy + gold cards, player-colour face rings, yellow prompt pill, Lilita One numbers. Each game keeps its own scene. */
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) .tvtop,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #host,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #bubble{display:none!important}
 html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}

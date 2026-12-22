@@ -645,7 +645,7 @@
     const pe = set('.pop', S.pop ? `<b>${esc(nice(S.pop.head || 'New record!'))}</b>${esc(S.pop.txt)}` : ''); pe.classList.toggle('on', !!S.pop);
   }
   try { const st = document.createElement('style'); st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .rb3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}.rbtv.rb3 #arccv{visibility:hidden}.rbtv.rb3{background:#2f7a2a}
 .rb3hud{position:absolute;inset:0;pointer-events:none;font-family:Fredoka,"SW Body",system-ui,sans-serif;color:#fff}
 .rb3hud .rb3sb{position:absolute;left:50%;top:22px;transform:translateX(-50%);display:flex;align-items:center;height:60px;border-radius:999px;background:#2A2D3A;box-shadow:0 6px 18px rgba(0,0,0,.35);font-weight:600;font-size:26px;white-space:nowrap}

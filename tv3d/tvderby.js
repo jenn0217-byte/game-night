@@ -14,7 +14,7 @@
   let W = null;
 
   if (!document.getElementById('hd-css')) { const st = document.createElement('style'); st.id = 'hd-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.hdtv,.tntv,.bxtv) .tvtop,html.ingame:has(.hdtv,.tntv,.bxtv) #host,html.ingame:has(.hdtv,.tntv,.bxtv) #bubble{display:none!important}
 html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}

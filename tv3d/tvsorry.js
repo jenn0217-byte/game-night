@@ -73,7 +73,7 @@
   const ang = (g, sd) => Math.atan2(g.S[sd].u[1], g.S[sd].u[0]) * 180 / Math.PI;
 
   if (!document.getElementById('sx-css')) { const st = document.createElement('style'); st.id = 'sx-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.sxtv) .tvtop,html.ingame:has(.sxtv) #host,html.ingame:has(.sxtv) #bubble{display:none!important}
 html.ingame:has(.sxtv) #stage{top:0;padding:0}
