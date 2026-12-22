@@ -92,3 +92,7 @@ body[data-ph=setup] :is(.tnph,.g3pad),body[data-ph=over] :is(.tnph,.g3pad){backg
 .g3set{padding:12px 14px!important}.g3set p{margin:7px 0 4px!important}.g3set .g3row{gap:6px!important}.g3set .g3row:nth-of-type(2) .btn{flex:1 1 28%!important;min-width:0}.g3set .g3row .btn:not([data-g3=course]){padding:9px 6px!important}.g3set .g3who{margin:8px 0 4px!important}.g3set .btn.big{margin:4px 0!important;padding:10px 30px!important}
 html.tn3d:not(.land) .tnph{background:#FCE7F0;color:#2A2D3A}.tnph .tnres{color:#C2337A!important}
 html.gpm .g3set [data-g3=course]{border-color:#F7B6D2!important}html.gpm .g3set [data-g3=course]:not(.ghost){border-color:#F2559A!important;box-shadow:0 0 0 3px #F2559A,inset 0 -30px 24px -10px rgba(0,0,0,.55)!important}
+/* spx-p5 no yellow: the held swing button and the picked option are pink in every sport */
+html :is(.skpad,.bwpad,.chpad,.arpad).dn,html .tnpad.srv{background:linear-gradient(#F2559A,#D93380)!important;color:#fff!important;box-shadow:0 3px 0 #A81F5C!important}
+html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!important}
+html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}

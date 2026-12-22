@@ -225,3 +225,7 @@ html.upr #tvstage .cqmo .picks{gap:.5rem;padding:0 .5rem}html.upr #tvstage .cqmo
 html.upr #tvstage .cqmo .band h1{font-size:3.1rem;padding:0 2rem}html.upr #tvstage .cqmo .cards{transform:scale(.76);transform-origin:50% 0;top:24rem;gap:1.6rem}
 html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .row{display:none!important}
 html.upr #tvstage .lfdash:has(>:nth-child(3)):not(:has(>:nth-child(4))) .lfp .cash{margin-top:1.9rem}
+/* spx-p5 no yellow: the held swing button and the picked option are pink in every sport */
+html :is(.skpad,.bwpad,.chpad,.arpad).dn,html .tnpad.srv{background:linear-gradient(#F2559A,#D93380)!important;color:#fff!important;box-shadow:0 3px 0 #A81F5C!important}
+html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!important}
+html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}
