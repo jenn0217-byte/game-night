@@ -767,7 +767,12 @@
       at(TR, SEG, z, d.x, A1, 0); const p = A1.p;
       R.grp.visible = true; R.grp.position.copy(p); R.grp.rotation.set(0, A1.h + yaw, 0);
       const airH = airU > 0 ? 4 * (.9 + .9 * (d.airT || .8)) * airU * (1 - airU) : 0, hop = (d.hop > 0 ? Math.sin((1 - d.hop / .16) * Math.PI) * .28 : 0) + airH; /* sl3-p2 */ st.lean = lerp(st.lean, d.lean || 0, 1 - Math.exp(-dt * 10));
-      R.body.position.y = hop; R.body.rotation.set(-(d.boost > 0 ? .06 : 0) + (airU > 0 ? (airU - .45) * .5 : hop * .3), 0, st.lean * .2 - A1.b * .8);
+      /* gnsld-p1 a soft spring under the sled */ { const v = d.v || 0, h = Math.min(dt, .05), up = hop > .03, now = G.t; if (st.gsV == null || !(dt > 0) || now < st.gsT || now - st.gsT > .5) { st.gsP = st.gsW = st.gsA = st.gsS = st.gsY = st.gsZ = 0; st.gsU = up } else {
+        const a = clamp((v - st.gsV) / (st.MAX || X.MAX || 1) / dt, -3, 3); st.gsA += (a - st.gsA) * (1 - Math.exp(-h * 14)); st.gsS += (st.gsA - st.gsS) * (1 - Math.exp(-h * 1.6)); const w = d.spin > 0 || up ? 0 : clamp((st.gsA - st.gsS * .75) * .13, -.11, .09);
+        if (st.gsU && !up) { st.gsZ = -clamp(.5 + (st.gsH || 0) * .7, .5, 1.5); st.gsH = 0 } if (up) st.gsH = Math.max(st.gsH || 0, hop); st.gsU = up;
+        for (let i = 0; i < 2; i++) { st.gsW += ((w - st.gsP) * 120 - st.gsW * 12) * h / 2; st.gsP += st.gsW * h / 2; st.gsZ += (-st.gsY * 260 - st.gsZ * 17) * h / 2; st.gsY += st.gsZ * h / 2 } st.gsP = clamp(st.gsP, -.13, .11); st.gsY = clamp(st.gsY, -.07, .04) } st.gsV = v; st.gsT = now }
+      const gsR = up2 => up2 ? 0 : clamp((d.v || 0) / (X.MAX || 1), 0, 1.2) * .006 * Math.sin(G.t * 37 + (st.gsF = st.gsF || Math.random() * 6)) * Math.sin(G.t * 11.3);
+      R.body.position.y = hop + (st.gsY || 0) + gsR(hop > .03); R.body.rotation.set(-(st.gsP || 0) - (d.boost > 0 ? .06 : 0) + (airU > 0 ? (airU - .45) * .5 : hop * .3), 0, st.lean * .2 - A1.b * .8);
       R.shadow.scale.setScalar(1 / (1 + hop * 1.5)); R.shadow.rotation.z = 0;
       R.pos = p.clone(); R.th = A1.h; R.h = A1.h + yaw; R.b = A1.b; R.hop = hop - airH; R.air = airH; R.d = d; R.hd = A1.h + yaw + trickA; /* camera + pose ignore the trick spin */
       // moods: cheer when passing someone or finishing top 3, a jolt on a spin-out
