@@ -475,3 +475,9 @@ html.tv:root:root body .ring>b.timer{position:absolute!important;inset:0!importa
 html.ph:root body .mcb .st small{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 html.ph:root body .toast{background:#2A2D3A!important}
 /* ===== /uni16-p14 ===== */
+/* ===== uni16-p15 (words that blended into their card) ===== */
+html.tv:root body .cqsp.free .who{color:#5A5F72!important}
+html.tv:root:root body .bgrow>i:not(.on){color:#94788A!important}
+html.ph:root body .hurot :is(.hsub,.htm,.hn){text-shadow:0 1px 3px rgba(50,20,0,.6)!important}
+html:root body i[style="background:#ffb72e"]{color:#2A2D3A!important}
+/* ===== /uni16-p15 ===== */
