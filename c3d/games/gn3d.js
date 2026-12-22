@@ -156,8 +156,20 @@ function clothUp(root) { if (!CL2) return; const v = new T.Vector3(), M = new T.
     for (let it = 0; it < 10; it++) { const B = A.slice(); for (const e of E) { const a = 3 * Math.floor(e / 65536), b = 3 * (e % 65536); if (A[a] * A[b] + A[a + 1] * A[b + 1] + A[a + 2] * A[b + 2] < .72) continue; for (let k = 0; k < 3; k++) { B[a + k] += A[b + k]; B[b + k] += A[a + k] } } nrm(B); A = B }
     const R = new Float32Array(c * 3), q = new T.Matrix3().getNormalMatrix(Mi); for (let i = 0; i < c; i++) { const j = 3 * id[i]; v.set(A[j], A[j + 1], A[j + 2]).applyMatrix3(q).normalize(); R[3 * i] = v.x; R[3 * i + 1] = v.y; R[3 * i + 2] = v.z } g.setAttribute('normal', new T.BufferAttribute(R, 3)) }) }
 /* arm2-end */
+/* twin-p1: the left shoe = the right one mirrored */
+function shoeTwin(root) { const m4 = new T.Matrix4(), a = new T.Vector3(), b = new T.Vector3();
+  root.traverse(o => { if (!o.isSkinnedMesh || !/(body_(shoes|soles|outsoles|laces|shoe_seams)|mk_flats)$/.test(mname(o)) || o.geometry.userData.twin) return; const g = o.geometry, A = g.attributes, I = g.index, B = o.skeleton.bones; if (!I || !A.skinIndex) return;
+    const fi = n => B.findIndex(q => q.name === n), at = (n, v) => { const i = fi(n); return i < 0 ? null : v.setFromMatrixPosition(m4.copy(o.skeleton.boneInverses[i]).invert()) }; if (!at('footL', a) || !at('footR', b)) return;
+    if (Math.abs(a.x - b.x) < 4 * Math.max(Math.abs(a.y - b.y), Math.abs(a.z - b.z))) return; const mid = (a.x + b.x) / 2;
+    const sw = B.map((q, i) => { const n = q.name, t = /L$/.test(n) ? n.replace(/L$/, 'R') : /R$/.test(n) ? n.replace(/R$/, 'L') : n, j = fi(t); return j < 0 ? i : j });
+    const own = i => { let s = 0; for (let c = 0; c < 4; c++) { const n = B[A.skinIndex.getComponent(i, c)].name, w = A.skinWeight.getComponent(i, c); s += /R$/.test(n) ? w : /L$/.test(n) ? -w : 0 } return s };
+    const map = new Map(), src = [], tri = []; for (let t = 0; t < I.count; t += 3) { const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)]; if (v.reduce((s, i) => s + own(i), 0) <= 0) continue; for (const i of v) { if (!map.has(i)) { map.set(i, src.length); src.push(i) } tri.push(map.get(i)) } }
+    const n = src.length; if (!n) return; const ix = tri.slice(); for (let t = 0; t < tri.length; t += 3) ix.push(tri[t] + n, tri[t + 2] + n, tri[t + 1] + n);
+    for (const k of Object.keys(A)) { const q = A[k], z = q.itemSize, F = new (k === 'skinIndex' ? Uint16Array : Float32Array)(2 * n * z);
+      src.forEach((i, e) => { for (let c = 0; c < z; c++) { const x = q.getComponent(i, c); F[e * z + c] = x; F[(n + e) * z + c] = k === 'skinIndex' ? sw[x] : c === 0 && k === 'position' ? 2 * mid - x : c === 0 && k === 'normal' ? -x : x } }); g.setAttribute(k, new T.BufferAttribute(F, z)) }
+    g.setIndex(ix); g.boundingSphere = null; g.boundingBox = null; g.userData.twin = 1 }) }
 function prep(g, hg) {
-  const root = g.scene; root.updateMatrixWorld(true); armUp(root); /* arm2 */
+  const root = g.scene; root.updateMatrixWorld(true); armUp(root); /* arm2 */ try { shoeTwin(root) } catch (_) { }
   const headParts = []; if (hg) { hg.scene.updateMatrixWorld(true); hg.scene.traverse(o => { if (o.isMesh) headParts.push(o) }) }
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3(); root.traverse(o => { if (o.isMesh && /mk_body|body_(shoes|soles)|jen_head/.test(mname(o))) box.expandByObject(o) });
