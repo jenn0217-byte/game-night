@@ -80,7 +80,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmrow .dmtrk{position:relative;flex:1;height:100%;display:flex;align-items:center}
 .dmrow .dmtrk:before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(var(--th)*.5);transform:translateY(-50%);border-radius:99px;background:var(--c);opacity:.28}
 .dmrow svg.dmtrain{position:relative;overflow:visible}
-.dmrow .dmlocow{position:absolute;left:calc(var(--fs)*.55);top:calc(var(--fs)*-.62);transform-origin:50% 100%;z-index:2}
+.dmrow .dmlocow{position:absolute;left:calc(var(--fs)*-.46);top:calc(var(--fs)*.46);transform-origin:50% 100%;z-index:2;line-height:0}.dmrow .dmlocow svg{width:calc(var(--fs)*.74);height:auto}/* rv10-dlo */
 .dmrow .dmlocow.up{animation:dmup .7s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes dmup{0%{transform:translateY(60%) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 .dmend{position:relative;flex:0 0 auto;margin-left:.6vw;min-width:calc(var(--th)*.9);height:calc(var(--th)*.9);border-radius:99px;background:var(--c);color:#fff;font:400 calc(var(--th)*.56)/calc(var(--th)*.9) "DM Display";text-align:center;padding:0 .6vw;box-shadow:0 .4vh 0 rgba(0,0,0,.3);text-shadow:0 .2vh 0 rgba(0,0,0,.35)}
