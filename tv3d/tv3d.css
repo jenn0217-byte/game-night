@@ -248,3 +248,12 @@ html.foc .dutv .rps .vs{width:170px;font-size:110px;color:#fff}html.foc .dutv .r
 html.foc .dutv .rps{position:relative;padding-top:92px}html.foc .dutv .rps b{font-size:74px}html.foc .dutv .rps small{font-size:46px;font-weight:600}
 html.foc .dutv .rps:has(.cnt){gap:170px!important}html.foc .dutv:has(.rps) :is(.duttl,.dusub){display:none!important}
 html.foc .dutv .dumsg:not(.duside .dumsg){font-size:52px!important}
+/* rv10-p7: one phone: no print under 11 px, the round X on a free corner, waiting pictures you can see */
+@media (orientation:portrait){html:not(.land) #tvstage .gqtv .gqrow .n small,html:not(.land) #tvstage .hgtv .hgrow .n small{font-size:37px!important;line-height:1.15}html:not(.land) #tvstage .gqtv .gqrow .n{font-size:42px!important}html:not(.land) #tvstage .gqtv .gqrow .bk small{font-size:36px!important}
+html:not(.land) #tvstage .cqres small{display:none!important}html:not(.land) #tvstage .cqres{font-size:2.5rem}
+html:not(.land) #tvstage .cqmo .foot{display:none!important}
+html:not(.land) #tvstage .lfnow:not(:has(.num)){visibility:hidden}
+html:not(.land) #tvstage .pgrow .n small,html:not(.land) #tvstage .pgteam h3 small{font-size:36px!important}html.focus .pgtv .pgcap span{width:max-content;font-size:33px!important}
+html.foc:has(.rps) #tvstage .duttl,html.foc:has(.rps) #tvstage .duttl+*{visibility:hidden}
+html.foc:has(.rps) #gm .duph{min-height:0;justify-content:flex-start}html.foc:has(.rps) #gm .duph .dubox{margin:6px 0 0}}
+#gm .cxwait>.fig:first-child,#gm .cxwait>:is(svg,img,canvas):first-child{height:26vh!important;width:auto!important;max-width:70vw;display:block}#gm .cxwait>.fig:first-child :is(svg,img,canvas){height:100%!important;width:auto!important;max-height:none!important}
