@@ -58,3 +58,6 @@ html.gpm .g3set [data-g3=course]{border-color:#F7B6D2!important}html.gpm .g3set 
 html :is(.skpad,.bwpad,.chpad,.arpad).dn,html .tnpad.srv{background:linear-gradient(#F2559A,#D93380)!important;color:#fff!important;box-shadow:0 3px 0 #A81F5C!important}
 html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!important}
 html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}
+/* spx-p11: the result line on the end card was too tiny to read */
+.tnover{font-size:17px!important}.tnover p:not(.tnbig){font-size:18px!important;line-height:1.3}.tnover .tnbig{color:#2A2D3A!important}
+.tnbig{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:700!important}
