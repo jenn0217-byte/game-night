@@ -90,12 +90,16 @@ export async function init(opt) {
   if (ready) return ready;
   ready = (async () => {
     if (opt && opt.base) BASE = opt.base; if (opt && opt.meta) META = opt.meta;
+    /* par-p1: everything the character needs is asked for at once */
+    const hush = q => { q.catch(() => { }); return q }, buf = u => hush(fetch(u, { credentials: 'same-origin' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))), dir = BASE.replace(/[^/]*$/, ''),
+      open = (u, q) => q.then(b => Loader.parseAsync(b, dir)).catch(() => Loader.loadAsync(u)), bodyQ = buf(BASE), metaQ = fetch(META).then(r => r.json()).catch(() => ({ clips: {} })),
+      headU = m => dir + m.head.file + '?v=1', headQ = hush(metaQ.then(m => m.head ? buf(headU(m)) : null)), hairQ = hush(fetch(HAIRD + 'hair.json?v=3').then(r => r.json())), wearQ = hush(import(new URL('./gnwear.js', import.meta.url).href));
     const [three, gl, mo, sk] = await Promise.all([V + 'three.module.min.js', V + 'clue3d/GLTFLoader.js', V + 'clue3d/meshopt_decoder.module.js', V + 'char3d/SkeletonUtils.js'].map(u => import(u)));
     T = three; SK = sk; Loader = new gl.GLTFLoader(); Loader.setMeshoptDecoder(mo.MeshoptDecoder);
-    const [g, m] = await Promise.all([Loader.loadAsync(BASE), fetch(META).then(r => r.json()).catch(() => ({ clips: {} }))]);
-    meta = m; const hg = meta.head ? await Loader.loadAsync(BASE.replace(/[^/]*$/, '') + meta.head.file + '?v=1') : null; A = prep(g, hg);
-    try { const hj = await fetch(HAIRD + 'hair.json?v=3').then(r => r.json()); HAIRS = hj.styles || []; OPT.hairstyles = HAIRS.map(s => s.name) } catch (_) { HAIRS = [] }
-    try { const W = await import(new URL('./gnwear.js', import.meta.url).href); await W.initWear(API); WEAR = W } catch (e) { WEAR = null } /* wear-p2 */
+    const [g, m] = await Promise.all([open(BASE, bodyQ), metaQ]);
+    meta = m; const hg = meta.head ? await open(headU(meta), headQ) : null; A = prep(g, hg);
+    try { const hj = await hairQ; HAIRS = hj.styles || []; OPT.hairstyles = HAIRS.map(s => s.name) } catch (_) { HAIRS = [] }
+    try { const W = await wearQ; await W.initWear(API); WEAR = W } catch (e) { WEAR = null } /* wear-p2 */
     return API;
   })();
   return ready;
