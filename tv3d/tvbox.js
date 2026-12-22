@@ -10,6 +10,7 @@
   let W = null;
 
   if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = `
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .bxtv{position:absolute;inset:0;background:#120a14;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}
 .bxtv canvas.bxcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bxhud{position:absolute;inset:0;pointer-events:none}

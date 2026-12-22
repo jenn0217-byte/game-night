@@ -9,6 +9,7 @@
   const qL = x => x && x.t ? esc(x.t) : esc(QS[x.q] || ''), qS = x => x && x.t ? esc(x.t) : esc(SQ[x.q] || '');
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const CSS = `
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.gwtv) #stage{top:0;padding:0}
 html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv) #bubble{display:none!important}
 .gwtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}

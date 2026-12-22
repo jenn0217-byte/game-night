@@ -9,6 +9,7 @@
   const plural = r => r === '6' ? 'sixes' : (r === 'A' ? 'Aces' : r === 'J' ? 'Jacks' : r === 'Q' ? 'Queens' : r === 'K' ? 'Kings' : r + 's');
   const card = (c, cls) => { const r = c.slice(0, -1), s = c.slice(-1); return `<span class="gqc ${RED[s] ? 'red' : ''} ${cls || ''}"><b>${r}</b><i>${SY[s]}</i><em>${SY[s]}</em></span>` };
   const CSS = `
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.gqtv) #stage{top:0;padding:0}
 html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv) #bubble{display:none!important}
 .gqtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
