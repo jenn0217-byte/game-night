@@ -398,8 +398,8 @@
       }
       for (const sl of SL) {
         const hm = home(p, sl); if (!W.pos[sl]) W.pos[sl] = hm.slice();
-        const ps = W.pos[sl], tgt = tx && tx[0] === sl ? [tx[1], hm[1]] : hm, sp = (tx && tx[0] === sl ? 8 : 5) * dt;
-        const dx = clamp(tgt[0] - ps[0], -sp, sp), dz = clamp(tgt[1] - ps[1], -sp, sp); ps[0] += dx; ps[1] += dz; ps.mv = Math.hypot(dx, dz) / Math.max(dt, .001); ps.vx = dx / Math.max(dt, .001); ps.vz = dz / Math.max(dt, .001);
+        const ps = W.pos[sl], tgt = tx && tx[0] === sl ? [tx[1], hm[1]] : hm, ch = !!(tx && tx[0] === sl); /* gnfol-p1: speed up, run, slow down */
+        const dX = tgt[0] - ps[0], dZ = tgt[1] - ps[1], far = Math.hypot(dX, dZ), wS = Math.min(ch ? 9.5 : 5.6, far * 7) / Math.max(far, .001), aK = Math.min(1, dt * (ch ? 14 : 7)); ps.vx = (ps.vx || 0) + (dX * wS - (ps.vx || 0)) * aK; ps.vz = (ps.vz || 0) + (dZ * wS - (ps.vz || 0)) * aK; ps[0] += ps.vx * dt; ps[1] += ps.vz * dt; ps.mv = Math.hypot(ps.vx, ps.vz); ps.run = (ps.run || 0) + (clamp((ps.mv - .3) / 1.6, 0, 1) - (ps.run || 0)) * Math.min(1, dt * 14);
       }
       for (const t of ['A', 'B']) { const [a, b2] = SL.filter(x => tOf(x) === t), pa = W.pos[a], pb = W.pos[b2]; if (!pa || !pb) continue; // tnmoves-p1: teammates keep a gap
         const ddx = pb[0] - pa[0], ddz = pb[1] - pa[1], d = Math.hypot(ddx, ddz), MIN = 1.3; if (d < MIN) { const mv = tx && tx[0] === a ? pb : tx && tx[0] === b2 ? pa : pb, sg = mv === pb ? 1 : -1, ux = d > .01 ? ddx / d : 1; mv[0] += sg * ux * (MIN - d); if (d < .01) mv[0] += sg * MIN } }
@@ -420,13 +420,13 @@
         else if (p.phase === 'serve' && sl === p.server) pose = p.toss ? track(SWINGS.sv, -.75 + clamp((t - p.toss) / 1000, 0, .6)) : mix(rdy, SW2.svTroph, .35);
         if (pose === rdy && W.rel && W.rel[sl]) { const k = (now - W.rel[sl].t) / 400; if (k < 1) pose = mix(W.rel[sl].p, rdy, ease(k)) } // ease back instead of snapping
         W.last2 = W.last2 || {}; if (pose !== rdy) { W.rel = W.rel || {}; W.rel[sl] = { t: now, p: pose } }
-        const moving = ps.mv > .6, want = 'idle'; /* tnmoves-p1: legs are driven below (run / side step) */
+        const moving = ps.run > .03, want = 'idle'; /* tnmoves-p1: legs are driven below (run / side step) */
         if (rr.p.anim !== want) rr.p.play(want);
         if (moving) { const up = {}; for (const n in pose) if (!/^(thigh|shin|foot)/.test(n)) up[n] = pose[n]; up.spine = [...(up.spine || []).filter(x => x[0] !== 'x'), ['x', 16]];
-          const side = Math.abs(ps.vx || 0) > Math.abs(ps.vz || 0) * 1.4, ph = now * (side ? .021 : .017) + (sl.charCodeAt(1) || 0), sn = Math.sin(ph), kn = Math.max(0, Math.cos(ph));
+          const side = Math.abs(ps.vx || 0) > Math.abs(ps.vz || 0) * 1.4, ph = ps.ph = (ps.ph == null ? sl.charCodeAt(1) || 0 : ps.ph) + dt * (side ? 5 + ps.mv * 2 : 4 + ps.mv * 1.7), sn = Math.sin(ph), kn = Math.max(0, Math.cos(ph));
           if (side) { const d = Math.sign(ps.vx || 1) * (tOf(sl) === 'A' ? 1 : -1); Object.assign(up, { thighL: [['x', -34 + 10 * sn], ['z', 6 + 12 * d * sn]], shinL: [['x', 44 + 14 * kn]], thighR: [['x', -34 - 10 * sn], ['z', -6 + 12 * d * sn]], shinR: [['x', 44 + 14 * (1 - kn)]] }); up.spine = [...up.spine.filter(x => x[0] !== 'x'), ['x', 22]] } // shuffle sideways, low
           else Object.assign(up, { thighL: [['x', -30 + 48 * sn]], shinL: [['x', 20 + 70 * Math.max(0, -sn)]], thighR: [['x', -30 - 48 * sn]], shinR: [['x', 20 + 70 * Math.max(0, sn)]] }); // run: knees up
-          rr.p.over = up } // running: legs from the run, body leans in, racket ready
+          rr.p.over = mix(pose, up, ps.run) } // running: legs from the run, body leans in, racket ready
         else rr.p.over = pose;
       }
       // the stand: whoever sits out this game cheers from the benches, with a few fans
