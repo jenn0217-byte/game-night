@@ -336,3 +336,12 @@ html:root .bxmash{background:linear-gradient(#F2559A,#C2337A)!important;color:#f
 #gm .xinfo .xpl1{color:#9A5B00!important}
 /* rv10-cyx: Candy Land: the names leave room for the round X in the corner */
 html.upr #tvstage .cytv.cy3 .cyside .cylist{left:132px!important}
+/* spx-p15: Snowball Fight start choices sit side by side (they were one long list) */
+html:root .snopt .snseg{flex-direction:row!important}
+html:root .bxopt button{flex:1}
+/* the X is on the right of every start card: titles start at the left edge, and the Boxing X is no longer half off the screen */
+body[data-ph=setup] #gm h1:first-of-type{padding-left:0!important;padding-right:58px!important}
+html:not(.land):has(.bxtv) body[data-ph=setup] #t3x{transform:none!important}
+@media(orientation:portrait){html.focus:has(.fktv) body:not([data-ph=setup]) #t3x{left:10px!important;right:auto!important;top:calc(100dvh - var(--tvpad) - 46px)!important;bottom:auto!important}
+html.focus #tvstage .pgside{display:none!important}
+html:root #tvstage .snboard{zoom:1.45}}
