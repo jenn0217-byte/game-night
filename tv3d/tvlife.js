@@ -453,7 +453,7 @@ function car3(T, col, name) { /* lfcar-p1 */
   for (const [x, z] of PEGP) add(new T.CylinderGeometry(2, 2, .5, 14), mHole, x, 11.6, z);
   shadowAll(body);
   const pegs = new T.Group(); sc.add(pegs);
-  const nt = txtTex(T, [name], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 22; tag.renderOrder = 5; G.add(tag);
+  const nt = txtTex(T, [name], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 28.5; /* gnlfe-p1: above the head */ tag.renderOrder = 5; G.add(tag);
   const ring = new T.Mesh(new T.TorusGeometry(26, 2.2, 8, 40), new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .9 })); ring.rotation.x = Math.PI / 2; ring.position.y = 1; ring.visible = false; sc.add(ring);
   return { G, body, pegs, tag, ring, n: 0, cols: '' } }
 function pegs3(T, c, cols, popFrom) {
