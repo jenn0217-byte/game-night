@@ -23,7 +23,7 @@ function inField(x, z) { const e = (x / (F.A - .6)) ** 2 + (z / (F.B - .6)) ** 2
 
 function mkKids(st, ctx) {
   const P = st.P, nb = st.bots, H = homes(P.length + nb), K = [];
-  P.forEach((s, i) => K.push({ id: s, bot: 0, name: String((ctx.names || {})[s] || s).slice(0, 14), home: H[i] }));
+  P.forEach((s, i) => K.push({ id: s, bot: 0, cpu: ctx.isBot && ctx.isBot(s) ? 1 : 0 /* snowcpu-p1 a computer player on a seat */, name: String((ctx.names || {})[s] || s).slice(0, 14), home: H[i] }));
   for (let i = 0; i < nb; i++) K.push({ id: 'b' + (i + 1), bot: 1, name: BOTS[i][0], col: BOTS[i][1], home: H[P.length + i] });
   K.forEach(k => { k.wins = 0; k.landed = 0; k.thrown = 0; k.taken = 0; k.outs = 0; k.tgt = null });
   return K;
@@ -73,7 +73,7 @@ const ballPos = b => { const u = Math.min(1, b.t / b.T); return { u, x: b.x0 + (
 function stepBots(st, ctx) {
   const r = ctx.rng || Math.random;
   for (const k of st.kids) {
-    if (!k.bot || k.out) continue; const A = k.ai;
+    if (!(k.bot || k.cpu) || k.out) continue; const A = k.ai;
     if (k.duck && st.t > A.duckTill) k.duck = 0;
     if (!k.duck && (k.ammo === 0 || (k.hits >= 2 && r() < .004))) { // go home and duck to make more
       const dh = Math.hypot(k.x - k.home.x, k.z - k.home.z); if (dh > .6) { A.go = { x: k.home.x, z: k.home.z } } else { k.duck = 1; A.duckTill = st.t + (k.ammo === 0 ? 2.6 : 1.5 + r() * 1.5); A.go = null }
@@ -92,7 +92,7 @@ function step(st, ctx) {
   for (const k of st.kids) {
     if (k.out) { k.vx = k.vz = 0; continue }
     k.stun = Math.max(0, k.stun - DT); k.inv = Math.max(0, k.inv - DT); k.cool = Math.max(0, k.cool - DT);
-    if (!k.bot && now - k.inAt > 1500) { k.mx = k.mz = 0 } // a phone that went quiet stops walking
+    if (!k.bot && !k.cpu && now - k.inAt > 1500) { k.mx = k.mz = 0 } // a phone that went quiet stops walking
     let vx = 0, vz = 0;
     if (!k.duck) { const m = Math.min(1, Math.hypot(k.mx, k.mz)), sp = (k.hold ? F.SPD_HOLD : F.SPD) * (k.stun > 0 ? .4 : 1); if (m > .08) { const n = Math.hypot(k.mx, k.mz); vx = k.mx / n * m * sp; vz = k.mz / n * m * sp } }
     let x = k.x + vx * DT, z = k.z + vz * DT; const hx = x - k.home.x, hz = z - k.home.z, hd = Math.hypot(hx, hz);
@@ -133,7 +133,7 @@ function hit(st, ctx, k, b) {
 }
 function checkEnd(st, ctx) {
   if (st.phase !== 'play') return;
-  const A = alive(st), H = A.filter(k => !k.bot), tUp = st.t >= st.len;
+  const A = alive(st), H = A.filter(k => !k.bot && !k.cpu), tUp = st.t >= st.len;
   if (!(A.length <= 1 || H.length === 0 || tUp)) return;
   let win = null, why = '';
   if (A.length === 1) { win = A[0].id; why = 'last' }
@@ -205,7 +205,7 @@ module.exports = {
       ctx.saved.seen.tvsnow = { W: st.W, bots: st.botsPick }; ctx.persist();
       if (m.a === 'go') {
         st.bots = st.botsPick >= 0 ? Math.min(st.botsPick, 6 - st.P.length) : Math.max(0, Math.min(3, 4 - st.P.length)); // auto: fill to 4 kids
-        st.botsOn = st.bots > 0; st.kids = mkKids(st, ctx); setScores(st); st.maxR = st.W * 2 + 3; startRound(st, ctx);
+        st.kids = mkKids(st, ctx); st.botsOn = st.bots > 0 || st.kids.some(k => k.cpu); setScores(st); st.maxR = st.W * 2 + 3; startRound(st, ctx);
       }
       return;
     }
