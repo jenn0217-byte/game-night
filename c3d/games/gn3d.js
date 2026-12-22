@@ -429,7 +429,7 @@ function pjCull(P) { P.body.updateMatrix(); const M = new T.Matrix4(), I = new T
     M.identity(); for (let q = o; q && q !== P.root; q = q.parent) { if (q.isBone) return; q.updateMatrix(); M.premultiply(q.matrix) } I.copy(M).invert(); c.set(0, .8, 0).applyMatrix4(I); o.boundingSphere = new T.Sphere(c.clone(), 2 / (M.getMaxScaleOnAxis() || 1)); o.frustumCulled = true }) }
 /* pjhid: a hidden character needs no bone work in the scene's own pass (a direct updateMatrixWorld on it still does all of it) */
 let pjPass = 0; function pjHid(r) { let v = r.visible, t = r; while (t.parent) { t = t.parent; if (!t.visible) v = false }
-  if (t.isScene && !t.userData.pjS) { t.userData.pjS = 1; const U = t.updateMatrixWorld; t.updateMatrixWorld = function (f) { pjPass++; try { U.call(this, f) } finally { pjPass-- } } }
+  if (t.isScene && !t.userData.pjS) { t.userData.pjS = 1; const U = t.updateMatrixWorld; t.updateMatrixWorld = function (f) { pjPass++; try { U.call(this, f) } finally { pjPass-- } }; const ob = t.onBeforeRender; t.onBeforeRender = function (r) { if (r && r.info && r.info.render) r.info.render.frame++; return ob.apply(this, arguments) } /* gnskf-p1: bones fresh in every picture, also right after a picture without shadows */ }
   return !v && pjPass > 0 && !(typeof window !== 'undefined' && window.__pjhid === 0) }
 function pjNop() { } // a piece that is not drawn needs no place in the world
 /* far-p1: outlines thinner than a third of a pixel are not drawn on a small far-away character (gn3dgames.js sets farWant from its size on screen) */
