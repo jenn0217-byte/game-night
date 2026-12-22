@@ -160,7 +160,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     W.shadowM = new T.MeshBasicMaterial({ color: 0x23324f, transparent: true, opacity: .22, depthWrite: false }); W.shadowG = new T.CircleGeometry(1, 20);
     W.splatG = new T.CircleGeometry(1, 14); W.puffG = new T.SphereGeometry(.09, 6, 5);
     W.blockM = new T.MeshStandardMaterial({ color: 0xf6fbff, roughness: .9, emissive: 0xb9cfee, emissiveIntensity: .3 });
-    const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; R.setSize(w, h, false); cam.aspect = w / h; frame(cam, w / h); cam.updateProjectionMatrix() };
+    const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; { const b9 = document.getElementById('tvstage') && root.getBoundingClientRect(); if (b9 && b9.width) R.setPixelRatio(Math.max(.4, Math.min(1.5, b9.width / w * Math.min(2.5, window.devicePixelRatio || 1)))) } /* spx-p19 */ R.setSize(w, h, false); cam.aspect = w / h; frame(cam, w / h); cam.updateProjectionMatrix() };
     W.resize = resize; resize(); addEventListener('resize', resize);
     const loop = () => { if (!W || W.R !== R) return; if (!root.isConnected) return dispose(); try { draw() } catch (e) { console.error('tvsnow draw', e) } W.raf = requestAnimationFrame(loop) };
     W.raf = requestAnimationFrame(loop);

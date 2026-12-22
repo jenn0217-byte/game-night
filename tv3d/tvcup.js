@@ -357,11 +357,11 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     row(tg, 0); /* the throwing team is us (player's view, Jen Dec 17): no body in front of the camera */
   }
   function frame(V, tn) {
-    const p = V.p; if (!p || !p.cups) return; const cv = V.cv, dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 100, H = cv.clientHeight || 100;
+    const p = V.p; if (!p || !p.cups) return; const cv = V.cv, W9 = cv.closest('#tvstage') && cv.clientWidth ? Math.max(.25, Math.min(1, Math.ceil(cv.getBoundingClientRect().width / cv.clientWidth * 16) / 16)) : 1 /* spx-p19 the size that is seen */, dpr = Math.min(W9 < 1 ? 2.5 : 2, window.devicePixelRatio || 1) * W9, W = cv.clientWidth || 100, H = cv.clientHeight || 100;
     const dt = Math.min(.05, Math.max(0, (tn - (V.lt || tn)) / 1000)); V.lt = tn;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); V.dirty = 1; V.bg = null }
     const s = W / 100, Hu = H / s; camFor(V.phone, Hu); try { nrCup(V, p, Hu) } catch (e) { console.warn('nrfig', e) }
-    const ls = s * dpr; if (K.CPL.s !== ls) { K.CPL.s = ls; K.CPL.key = 'k' + ls.toFixed(3); K.CPL.m.clear() }
+    const ls = s * dpr; if (K.CPL.s !== ls) { K.CPL.s = ls; const k9 = K.CPL.key = 'k' + ls.toFixed(3), B9 = K.CPL.by || (K.CPL.by = new Map()); if (!B9.has(k9)) { if (B9.size > 3) B9.clear(); B9.set(k9, new Map()) } K.CPL.m = B9.get(k9) } /* spx-p19 */
     // a new ball: fly it from the server's numbers (same cups, same throw, same physics on every screen)
     const Lb = p.last; if (Lb && Lb.k !== V.seen) { const first = V.seen === null; V.seen = Lb.k; if (!(first && p.phase !== 'fly')) V.anim = { L: Lb, sim: K.cpSim(Lb.from, Lb.X, Lb.d, 9), sink: -1 } }
     const A = V.anim; if (!A && !V.dirty) return; V.dirty = 0;
