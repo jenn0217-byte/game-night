@@ -518,3 +518,10 @@ html body .hgtv .hgw:has(.t:nth-child(15)) .t{width:42px;height:60px;font-size:3
 /* wk-p46 */html.tv body #tvstage .bgtv .bgban :is(b,span){color:#fff!important}html.ph.tv body #tvstage .gwtv .gwturn{background:none!important;box-shadow:none!important}html.tv body #tvstage .cqsp.free .who{color:#8A8596!important}
 
 /* wk-p47 */body[data-wait="1"] #tvstage :is(.bwprompt,.sbprompt,.arprompt,.chprompt,.hdprompt,.dtprompt){display:none!important}body[data-wait="1"][data-ph="aim"] #tvstage .fkcall{display:none!important}
+/* spx-p27 */
+#gm .bxpad.bxpad span{font-size:max(14px,calc(11.5px/var(--pz,1)))!important;padding:0 4px}
+#gm .snhd small,#gm .sntg>span,#gm .snstick span,#gm .snduck small,#gm .snthrow span{font-size:max(14px,calc(11.5px/var(--pz,1)))}#gm .sntg button{font-size:max(13px,calc(11px/var(--pz,1)))}
+#gm .bwctl small{font-size:max(12px,calc(11px/var(--pz,1)))}#gm .dthd span,#gm .arhd span{font-size:max(15px,calc(12px/var(--pz,1)))}#gm .dtaim small,#gm .arsight small{font-size:max(13px,calc(11px/var(--pz,1)))}#gm .dtaim small{width:auto;right:12px}#gm .arpad span{font-size:max(15px,calc(12px/var(--pz,1)))}
+html:not(.land) #tvstage .arwind small{font-size:30px}
+/* the controller sat on a cream square on the pink page */
+html body #gm .nes{background:none}#gm .ii .sb button small{letter-spacing:-.2px!important}

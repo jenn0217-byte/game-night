@@ -666,7 +666,7 @@
     else if (S.res && !S.rp && (S.ph === 'after' || S.ph === 'ft') && !S.res.goal) { msg = S.res.txt; sub = S.res.sub || '' }
     if (S.ph === 'pen' && S.pen && !S.pen.kick) { msg = 'Penalty!'; sub = 'Shooter aims on the phone, keeper picks X, A or B' }
     if (S.paused) { msg = 'Paused'; sub = 'Press START on a phone to keep playing' }
-    const nice = t => String(t || '').toLowerCase().replace(/(^|[\s.!?:]+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    const nice = t => { t = String(t || ''); if (/[a-z]{2}/.test(t)) return t; /* spx-p27 */ t = t.toLowerCase().replace(/(^|[.!?:]\s*)([a-z])/g, (m, a, b) => a + b.toUpperCase()); for (const n of [S.M && S.M.my && S.M.my.name, S.M && S.M.op && S.M.op.name]) if (n && !/^you$/i.test(n)) t = t.replace(new RegExp('(^|[^a-z])' + String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'gi'), (m, a) => a + n); return t };
     const me = set('.msg', msg ? `<b>${esc(nice(msg))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}` : ''); me.classList.toggle('on', !!msg);
     const g = S.res && S.res.goal && !S.rp && (S.ph === 'after' || S.ph === 'ft') && S.t - S.res.t < 3.2; const ge = set('.goal', g ? `<b>GOAL!</b><small>${esc(S.res.sub || '')}</small>` : ''); ge.classList.toggle('on', !!g);
     const A = (info.Z.aimInfo(S, 0) || info.Z.aimInfo(S, 1)); const pw = h.querySelector('.pw'); pw.classList.toggle('on', !!(A && S.ph === 'play')); if (A) { pw.querySelector('i').style.width = Math.round(A.p * 100) + '%'; pw.querySelector('i').style.background = A.p > .86 && A.shot ? '#ff5a6a' : '#5fe09a'; set('.pw b', A.shot ? 'Shoot' : A.loft ? 'Cross' : 'Pass') }
