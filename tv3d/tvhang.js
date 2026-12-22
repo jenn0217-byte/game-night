@@ -12,7 +12,7 @@ html.ingame:has(.hgtv) #stage{top:0;padding:0}
 html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv) #bubble{display:none!important}
 .hgtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 30% 20%,#5BB8FF,#2F7FD8 55%,#1D4FA0)}
 .hgtv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.08) 2px,transparent 3px) 0 0/48px 48px}
-.hgtv .cloud{position:absolute;background:#fff;border-radius:999px;opacity:.85;filter:blur(1px)}
+.hgtv .cloud{position:absolute;aspect-ratio:2.05;background:url(art/hang/cloud.webp) center/contain no-repeat;opacity:.95;animation:hgcl 9s ease-in-out infinite alternate}@keyframes hgcl{to{transform:translateX(46px)}}@media(prefers-reduced-motion:reduce){.hgtv .cloud{animation:none}}.hgtv div.cloud{background-color:transparent!important;box-shadow:none!important;border-radius:0}.hgtv div.cloud:before,.hgtv div.cloud:after{display:none!important}html.foc .hgtv div.cloud{display:block}html.foc .hgtv div.cloud:nth-child(1){left:300px!important;top:470px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(2){left:1130px!important;top:440px!important;width:230px!important}html.foc .hgtv div.cloud:nth-child(3){left:560px!important;top:30px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(4){left:-30px!important;top:350px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(5){left:1190px!important;top:50px!important;width:160px!important}/* wk-p22b */
 .hgtv .hgsky{position:absolute;left:60px;top:40px;width:560px;height:620px}
 .hgtv .hgsky svg{width:100%;height:100%;overflow:visible}
 .hgtv .hgfloat{animation:hgf 3.2s ease-in-out infinite alternate}@keyframes hgf{to{transform:translateY(-14px)}}
@@ -57,13 +57,12 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
     for (let i = 0; i < p.POPS; i++) {
       const on = i < left, just = !on && i === left && p.last && (p.last.kind === 'miss' || p.last.kind === 'wrong' || p.last.kind === 'lost');
       if (!on && !just) continue;
-      h += `<g class="${on ? '' : 'pop'}"><path d="M${xs[i]} ${ys[i] + 62} Q ${(xs[i] + 230) / 2 + 10} ${(ys[i] + 420) / 2} 230 430" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
-        <ellipse cx="${xs[i]}" cy="${ys[i]}" rx="52" ry="62" fill="${BAL[i]}" stroke="#2A2035" stroke-width="5"/><ellipse cx="${xs[i] - 18}" cy="${ys[i] - 22}" rx="12" ry="18" fill="#fff" opacity=".55"/>
-        <path d="M${xs[i] - 8} ${ys[i] + 64} l8 -8 l8 8z" fill="${BAL[i]}" stroke="#2A2035" stroke-width="4"/></g>`;
+      h += `<g class="${on ? '' : 'pop'}"><path d="M${xs[i]} ${ys[i] + 76} Q ${(xs[i] + 230) / 2 + 10} ${(ys[i] + 420) / 2} 230 430" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+        <image href="art/hang/b${i}.webp" x="${xs[i] - 58}" y="${ys[i] - 69}" width="116.5" height="151"/></g>`;
     }
     const sink = p.pops * 16, lost = p.pops >= p.POPS;
     return `<svg viewBox="0 0 460 620"><g class="${lost ? '' : 'hgfloat'}" style="transform:translateY(${lost ? 140 : sink}px);transition:transform .8s">${h}
-      <g transform="translate(170 420)"><rect x="0" y="20" width="120" height="96" rx="10" fill="#E5322B" stroke="#2A2035" stroke-width="6"/><rect x="-8" y="0" width="136" height="34" rx="8" fill="#FF4F5E" stroke="#2A2035" stroke-width="6"/><rect x="50" y="0" width="20" height="116" fill="#FFD447" stroke="#2A2035" stroke-width="4"/><path d="M60 0 C 30 -30, 10 -10, 58 2 M62 0 C 90 -30, 110 -10, 62 2" fill="#FFD447" stroke="#2A2035" stroke-width="5"/></g></g></svg>`;
+      <g><image href="art/hang/gift.webp" x="144" y="376" width="173" height="173"/></g></g></svg>`;
   }
   function msg(S, p) {
     const l = p.last || {}; if (p.phase === 'intro') return 'Get ready...';
@@ -82,7 +81,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
     const word = p.board.replace(/[_ ]/g, '');
     const used = p.used.map(c => `<span class="${p.board.includes(c) ? 'y' : 'n'}">${c}</span>`).join('');
     const rows = p.P.map(s => `<div class="hgrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="n">${nm(S, s)}<small>${p.turn === s && p.phase === 'play' ? 'Turn' : isBot(S, s) ? 'computer' : ''}</small></div><div class="p">${p.scores[s]}</div></div>`).join('');
-    paint(el, `<div class="hgtv"><div class="cloud" style="left:120px;top:700px;width:260px;height:80px"></div><div class="cloud" style="left:1300px;top:900px;width:320px;height:90px"></div>
+    paint(el, `<div class="hgtv"><div class="cloud" style="left:70px;top:760px;width:380px"></div><div class="cloud" style="left:640px;top:880px;width:260px;animation-duration:13s"></div><div class="cloud" style="left:1180px;top:850px;width:330px;animation-duration:11s"></div><div class="cloud" style="left:-60px;top:330px;width:250px;opacity:.8"></div><div class="cloud" style="left:470px;top:60px;width:200px;opacity:.75;animation-duration:15s"></div>
       <div class="hgsky">${balloons(p)}</div>
       <div class="hgmain"><div class="hgcat">${esc(p.cat || '')}</div><div class="hgword">${tiles}</div><div class="hgmsg">${msg(S, p)}</div><div class="hgused">${used}</div></div>
       <div class="hgside"><div class="hgban"><b>Hangman</b><span>Phrase ${p.round} of ${p.rounds} · ${p.POPS - p.pops} balloon${p.POPS - p.pops === 1 ? '' : 's'} left</span></div>${rows}</div></div>`);
