@@ -325,16 +325,28 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (phone) { Object.assign(CP.cams.std, PHCAM); K.cpSetH(Hu) }
     else { Object.assign(CP.cams.std, TVCAM); CP.H = Hu; CP.SH = 0; K.cpCam(CP.cams.std); CP.kN = K.cpProj(0, 0, CP.Z0)[2] }
   }
+  /* wk-p33: a short pad used to crop the cups away; this camera fits them all (back row near the top, ball near the bottom) */
+  function padCam(Hu) {
+    const L9 = 86.6, f9 = Math.min(1, Hu / 70), kf = 1.12 * f9, kn = 1.8 * f9, sp = Hu * .64, th = Math.min(1.2, Math.max(.35, Math.asin(Math.min(.95, sp / (L9 * 1.36 * f9))) + .06)), ct = Math.cos(th), st = Math.sin(th);
+    const D = L9 * ct * kf / (kn - kf), u = (L9 * st * kf - sp) / (kn - kf), dz = D * ct + u * st, h = D * st - u * ct;
+    return { Zc: CP.Z0 - dz, Hc: CP.br + h, th, F: kn * D, cy0: Hu * .86 + u * kn + CP.SH };
+  }
+  const padOn = V => V.phone && CP.H < 130;
+  const stdCam = () => { K.cpCam(CP.cams.std); CP.kN = K.cpProj(0, 0, CP.Z0)[2] };
+  const padSet = () => { const c = padCam(CP.H); K.cpCam(c); CP.kcap = 1.12; CP.kN = K.cpProj(0, 0, CP.Z0)[2] };
+  /* sideways reach per swipe angle at depth Z, for the camera that is set now */
+  const reach = Z => { const b = K.cpProj(0, CP.br, CP.Z0), q = K.cpProj(0, CP.CH, Z); return (b[1] - q[1]) / q[2] };
   function mk(host, phone) {
     let V = host.__cp; if (V && V.cv.isConnected) return V;
     const cv = document.createElement('canvas'); host.appendChild(cv); V = host.__cp = { cv, phone, seen: null, anim: null, dirty: 1, lt: 0 };
-    const loop = t => { if (!cv.isConnected) return; try { frame(V, t || performance.now()) } catch (e) { console.warn('cup', e) } requestAnimationFrame(loop) }; requestAnimationFrame(loop);
+    const loop = t => { if (!cv.isConnected) return; try { frame(V, t || performance.now()) } catch (e) { console.warn('cup', e) } if (V.pc) { V.pc = 0; stdCam() } requestAnimationFrame(loop) }; requestAnimationFrame(loop);
     if (phone) {
       let path = null; const pt = e => { const r = cv.getBoundingClientRect(), s = r.width / 100; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s, t: performance.now() } };
       cv.addEventListener('pointerdown', e => { if (!V.can || V.anim) return; path = [pt(e)]; try { cv.setPointerCapture(e.pointerId) } catch (_) { } e.preventDefault() });
       cv.addEventListener('pointermove', e => { if (!path) return; path.push(pt(e)); V.drag = path; V.dirty = 1 });
       const up = e => { if (!path) return; path.push(pt(e)); const P = path; path = null; V.drag = null; V.dirty = 1; if (!V.can || V.anim) return;
         const a = K.cpAim(P); if (!a) { L.toast && L.toast('Flick the ball up toward the cups'); return }
+        if (padOn(V)) { const r0 = reach(a.Z); a.Z = Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, CP.ZC + (a.P - CP.P0 - .17) * 130)); /* the cups are on the pad now, so a swipe that reaches them reaches them */ padSet(); const r1 = reach(a.Z); stdCam(); if (r0 > 0 && r1 > 0) a.X = Math.max(-60, Math.min(60, a.X * r1 / r0)) }
         const z = K.cpAssist(V.p.cups[other(V.p.team)], a.X, a.Z); V.can = false; L.send({ t: 'g', a: 'throw', X: +z.X.toFixed(2), d: +z.Z.toFixed(1) }); L.buzz && L.buzz(12); L.sfx && L.sfx('tap') };
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => { path = null; V.drag = null });
     }
@@ -360,7 +372,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const p = V.p; if (!p || !p.cups) return; const cv = V.cv, W9 = cv.closest('#tvstage') && cv.clientWidth ? Math.max(.25, Math.min(1, Math.ceil(cv.getBoundingClientRect().width / cv.clientWidth * 16) / 16)) : 1 /* spx-p19 the size that is seen */, dpr = Math.min(W9 < 1 ? 2.5 : 2, window.devicePixelRatio || 1) * W9, W = cv.clientWidth || 100, H = cv.clientHeight || 100;
     const dt = Math.min(.05, Math.max(0, (tn - (V.lt || tn)) / 1000)); V.lt = tn;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); V.dirty = 1; V.bg = null }
-    const s = W / 100, Hu = H / s; camFor(V.phone, Hu); try { nrCup(V, p, Hu) } catch (e) { console.warn('nrfig', e) }
+    const s = W / 100, Hu = H / s; camFor(V.phone, Hu); if (padOn(V)) { V.pc = 1; padSet() } try { nrCup(V, p, Hu) } catch (e) { console.warn('nrfig', e) }
     const ls = s * dpr; if (K.CPL.s !== ls) { K.CPL.s = ls; const k9 = K.CPL.key = 'k' + ls.toFixed(3), B9 = K.CPL.by || (K.CPL.by = new Map()); if (!B9.has(k9)) { if (B9.size > 3) B9.clear(); B9.set(k9, new Map()) } K.CPL.m = B9.get(k9) } /* spx-p19 */
     // a new ball: fly it from the server's numbers (same cups, same throw, same physics on every screen)
     const Lb = p.last; if (Lb && Lb.k !== V.seen) { const first = V.seen === null; V.seen = Lb.k; if (!(first && p.phase !== 'fly')) V.anim = { L: Lb, sim: K.cpSim(Lb.from, Lb.X, Lb.d, 9), sink: -1 } }
@@ -387,7 +399,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     }
     // the finger's flick, drawn on the phone while it moves; an arrow over the ball says where to start
     if (V.phone && V.drag && V.drag.length > 1) { const d = V.drag; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(d[0].x, d[0].y); for (const q of d) c.lineTo(q.x, q.y); c.stroke() }
-    if (V.phone && V.can && !A && !V.drag) { const q = K.cpProj(0, CP.br, CP.Z0), y = q[1] - 9 - 2 * Math.sin(tn / 260); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.moveTo(q[0], y - 6); c.lineTo(q[0] - 4, y); c.lineTo(q[0] + 4, y); c.closePath(); c.fill(); V.dirty = 1 }
+    if (V.phone && V.can && !A && !V.drag) { const q = K.cpProj(0, CP.br, CP.Z0), y = q[1] - 5 - 2 * Math.sin(tn / 260); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.moveTo(q[0], y - 6); c.lineTo(q[0] - 4, y); c.lineTo(q[0] + 4, y); c.closePath(); c.fill(); V.dirty = 1 }
   }
   const balls = (n, big) => `<div class="${big ? 'pgballs' : 'pgb'}">${[0, 1].map(i => `<i class="${i < n ? '' : 'u'}"></i>`).join('')}</div>`;
   function side(S, p) {
@@ -421,7 +433,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (!mine) { el.__ck = null; const left = p.cups[myT].filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
       return paint(el, `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. ${left} of your cups left. Watch the TV.</span></div>`) }
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
-    if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pginfo"></div><p class="hs">Flick the ball up toward the cups. The direction aims; a longer, faster flick goes further.</p></div>`) }
+    if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
     const V = mk(el.querySelector('.pgpst'), true); V.p = p; V.S = S; V.can = p.phase === 'aim'; V.dirty = 1;
     const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' /* nrbugs-p1b */} · ${p.cups[other(myT)].filter(Boolean).length} cups to go</span>`;
     if (inf && inf.__h !== ih) { inf.__h = ih; inf.innerHTML = ih }
