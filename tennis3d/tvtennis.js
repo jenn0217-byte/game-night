@@ -601,7 +601,7 @@
         if (q && q.phase === 'serve' && mySrv(q) && !q.toss) return toss(); // a tap still tosses the serve
         res.textContent = 'Swipe up to swing!';
       };
-      pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+      pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', () => { if (!dn) return; dn = null; pad.classList.remove('held'); el.__hold = false; L.g('grip', { on: false }) });
       if (WT) WT.stop(); WT = TM.watch({ can: () => can() && (el.__hold || performance.now() - (el.__relT || 0) < 700), onSwing: go, lo: 250, hi: 1000, thr: 280 });
     }
     const pad = el.querySelector('.tnpad'), b = pad.querySelector('b'), sp = pad.querySelector('span'), serve = p.phase === 'serve' && mySrv(p), mine = serve || (p.phase === 'rally' && myBall(p));
