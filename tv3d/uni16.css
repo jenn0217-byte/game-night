@@ -688,3 +688,9 @@ html:root:root body .bgban:has(.u5lg) span{color:#2A2D3A!important;-webkit-text-
 html:root body .bgban:has(.u5lg) .bgstrip{background:#F2559A!important}
 html.tv:root body .bgban:has(.u5lg){overflow:hidden;padding-bottom:18px!important}
 /* ===== end uni16-p28 */
+
+/* ===== uni16-p30 (uni41) */
+html:root:root body :is(.bglbl,.cylbl,.cxlbl,.hylbl,.lclbl,.sxlbl,.xlbl,.chlbl,.dmpill,.mylab,.mylab2,.pill,.arboard h3,.dtboard h3,.gfboard h3,.sbboard h3,.cqph h4,.cqnb h4,.dmres .h,.cyorow em,.opcard small,.opbar b small,.advcp small,.advend small,.huclock small,.hucd .bar,.hxword .bar,.xsrow.xh,.xsrow .xlie,.fbph .hs,.dgch button small,.tpts small,.mlf4 small,.pvh small,.mkcol span,.plx-later span,.plx-all b,.plx-up small,.catmis b,.mytile small,.hu2who span,.cnlog span,.cnclue span,.brand small,.seat .st,.xn-cups b,.smtoy .hub small,.dgwho span){text-transform:none!important;letter-spacing:.01em!important}
+html.tv:not(.tv3d) .optv .opstage::after{content:'';position:absolute;right:0;top:0;bottom:0;width:260px;background:linear-gradient(90deg,rgba(207,241,241,0),#CFF1F1);pointer-events:none}
+html.tv:not(.tv3d):root body .kotv,html.tv:not(.tv3d):root body:has(.kotv),html.tv:not(.tv3d):root body:has(.kotv) :is(#stage,#app){background:linear-gradient(90deg,#37A1DB 71%,#2B8DCF)!important}
+/* ===== end uni16-p30 */

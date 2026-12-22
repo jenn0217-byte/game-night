@@ -107,7 +107,7 @@
     const show = g.status === 'active' && !P && !G.wait;
     tb.style.opacity = show ? 1 : 0;
     if (show) {
-      const left = Math.max(0, Math.ceil(T.D.clockLeft(G.S, g))), who = n[g.turn], h = `<span>${esc(String(who).toUpperCase())}'S SHOT</span><i class="${left <= 5 ? 'low' : ''}">${left}s</i>`;
+      const left = Math.max(0, Math.ceil(T.D.clockLeft(G.S, g))), who = n[g.turn], h = `<span>${esc(String(who))}'s shot</span><i class="${left <= 5 ? 'low' : ''}">${left}s</i>`;
       if (tb.__h !== h) { tb.__h = h; tb.innerHTML = h; tb.style.background = COL[g.turn][0] + 'E6' }
     }
   }
@@ -297,7 +297,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         bind(el, me, p.todR);
       }
       const ck = el.querySelector('.tkclk'); if (ck && ck.dataset.dl !== String(p.dl)) ck.dataset.dl = p.dl;
-      const w = T.tkWind(g), ws = el.querySelector('.tkwind'), wt = w ? `wind ${w < 0 ? '←' : ''} ${Math.abs(w)} ${w > 0 ? '→' : ''}` : 'no wind'; if (ws.textContent !== wt) ws.textContent = wt;
+      const w = T.tkWind(g), ws = el.querySelector('.tkwind'), wt = w ? `Wind ${w < 0 ? '←' : ''} ${Math.abs(w)} ${w > 0 ? '→' : ''}` : 'no wind'; if (ws.textContent !== wt) ws.textContent = wt;
       el.querySelector('.tkhpa').textContent = `${n[me]} ${pips(me)}`; el.querySelector('.tkhpb').textContent = `${n[o]} ${pips(o)}`;
       const rr = el.querySelector('.tkinfo .tkres'); if (rr.textContent !== res) rr.textContent = res;
       el.querySelector('.tkhpa').style.color = COL[me][0]; el.querySelector('.tkhpb').style.color = COL[o][0];
