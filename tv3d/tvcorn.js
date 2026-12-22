@@ -374,6 +374,7 @@
   }
 
   /* ---------- cameras ---------- */
+  /* gncr-p1 */ if (!window.GNCR && !document.getElementById('gncrjs')) { const q = document.createElement('script'); q.id = 'gncrjs'; q.src = ((document.currentScript && document.currentScript.src) || '/games/').replace(/[^/]*$/, '') + 'gncrowd.js?v=1'; document.head.appendChild(q) }
   function camTo(px, py, pz, lx, ly, lz) { W.camT = [px, py, pz, lx, ly, lz] }
   function camUpdate(dt) {
     const f = W.fly, now = performance.now(), bx = BOXX[W.aim.box || 0] + W.aim.x * .4;
@@ -383,6 +384,7 @@
     else if (W.mode === 'aim') { const Lc = launch(Object.assign({ power: .5 }, W.aim)); if ((window.GN3DG && GN3DG.ready) && W.spr[W.curS] && W.spr[W.curS].visible) { const fx = W.spr[W.curS].position.x, fz = W.spr[W.curS].position.z; for (const k in (W.__g3 || {})) if (k !== W.curS) W.__g3[k].wrap.visible = false; { const C = window.__chC || (W.cam.aspect < 1.1 ? [.78 * clamp(W.cam.aspect, .5, 1), 3.0, 8] /* sp36: same longer lens as the TV, the far board 1.5x bigger; spx-p33 upright phone */ : [1.45, 2.95, 7.2]); /* sp34-corn: further back with a longer lens, the far board shows 1.6x bigger; was [1.55, 2.3, 3.5] */ /* chcam16-p1 */ /* ch14-p1 */ camTo(fx + C[0], C[1], fz + C[2], /* fix9-ch solid-p1b closer: you are the thrower */ fx + C[0] * (W.cam.aspect < 1.1 ? 1 : .6) - (W.cam.aspect < 1.1 && fx > 0 ? .55 : 0), window.__chC ? -1.6 : -1.05, fz - 10) } /* fix6-ch */ } else camTo(bx * .75 + (W.aim.box ? .3 : -.3), 1.6, 2.9, Lc.lx * .5, .35, HZ + .6) } /* gn3dg-p2 over the right shoulder */ // corn-p4
     else if (W.mode === 'fly' && f && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, f.seat) && (!f.rel || now - f.relT < 600)) { for (const k in (W.__g3 || {})) if (k !== f.seat) W.__g3[k].wrap.visible = false } /* gn3dg-p2 hold the over-shoulder camera through the toss, then follow the bag */
     else if (W.mode === 'fly' && f) { const p = f.B.b.position; if (!f.rel || (p.z > -5.2 && !f.cut)) camTo(p.x * .5 + bx * .3, Math.max(1.2, p.y + .5), Math.min(2.3, p.z + 3.0), p.x * .6, Math.max(.2, p.y * .6), p.z - 5); else { f.cut = f.cut || (W.cutNow = true); camTo(1.0, 1.05, FZ + 1.6, 0, .18, HZ + .35) } }
+    else if (W.mode === 'show' && window.GNCR && GNCR.on() && W.showP) { const q = W.showP, u = W.cam.aspect < 1.1 ? 1.5 : 1; camTo(q[0] + .42 * u, q[1] + .62 * u, q[2] + 1.15 * u, q[0], q[1], q[2]) } /* gncr-p1 close-up on the bag */
     else if (W.mode === 'show') camTo(1.0, 1.05, FZ + 1.6, 0, .18, HZ + .35);
     else if (W.mode === 'tally') camTo(0, 2.0, FZ + 1.25, 0, .02, FZ + .15); // the board sits above the tally card
     const T = W.camT; if (!T) return; const k = 1 - Math.pow(.002, dt);
@@ -416,6 +418,7 @@
     W.bulbs.forEach((b, i) => { b.material.color.setHSL(((i * .13 + now / 4000) % 1), .9, .62) });
     camUpdate(dt);
     const w = W.w || 1, h = W.h || 1; W.R.setScissorTest(false); W.R.setViewport(0, 0, w, h); W.R.clear(); ((window.GNB && window.GNB(W.T, W.scene)), W.R.render(W.scene, W.cam));
+    if (window.GNCR) GNCR.frame(W, performance.now()); /* gncr-p1 */
     if (W.mode === 'aim' || W.mode === 'fly') { const pw = Math.round(Math.min(h * .3, w * .3)), ph = Math.round(pw * 4 / 3), /* spx-p1 */ x = w - pw - 28, y = 28; W.pip.aspect = pw / ph; W.pip.updateProjectionMatrix(); W.R.setScissorTest(true); W.R.setScissor(x - 6, y - 6, pw + 12, ph + 12); W.R.setClearColor('#ffffff', 1); W.R.clear(); W.R.setScissor(x, y, pw, ph); W.R.setViewport(x, y, pw, ph); W.R.render(W.scene, W.pip); W.R.setScissorTest(false); W.R.setClearColor('#000000', 0) }
     W.raf = requestAnimationFrame(loop);
   }
@@ -423,7 +426,7 @@
 
   /* ---------- follow the server ---------- */
   function sync(S) {
-    const p = S.pub;
+    const p = S.pub; if (window.GNCR && p.phase !== 'show') GNCR.stop(W); /* gncr-p1 */
     if (p.phase === 'setup') { W.mode = 'setup'; Object.values(W.spr).forEach(s => { s.visible = false }); clearBags(); return }
     const ik = p.inn + ':' + (p.turnSide || 0) + ':' + (p.rnd || 0);
     if (W.innKey !== ik) { W.innKey = ik; clearBags(); W.fly = null } // a new inning: the bags come off the board
@@ -437,7 +440,7 @@
     if (p.phase === 'fly' && p.throw) { if (!W.fly || W.fly.k !== p.throw.k) { people(S); startThrow(S, p.throw) } return }
     if (p.phase === 'show' && p.res) {
       if (W.fly && W.fly.k === p.res.k && !W.fly.done) W.fly.done = true;
-      if (W.showK !== p.res.k || (W.mode !== 'show' && W.mode !== 'cheer')) { W.mode = 'show'; W.showK = p.res.k; const m = p.res.mark, e = p.res.extra;
+      if (W.showK !== p.res.k || (W.mode !== 'show' && W.mode !== 'cheer')) { W.mode = 'show'; W.showK = p.res.k; const m = p.res.mark, e = p.res.extra; { /* gncr-p1 */ const B9 = W.fly && W.fly.B, b9 = B9 && B9.b.position, hole = m === 'cornhole' || m === 'airmail'; W.showP = hole ? [HX, HY + .1, HZ] : m !== 'foul' && m !== 'off' && b9 && Math.abs(b9.x) < 1.3 && b9.z > HZ - 1.3 && b9.z < FZ + 1.3 ? [b9.x, b9.y + .06, b9.z] : null; if (window.GNCR) GNCR.cue(W, hole ? 'win' : m === 'foul' || m === 'off' ? 'sad' : 'clap', p.res.seat, p.P, hole ? 1050 : 1700) }
         clearTimeout(W.chT); if ((m === 'cornhole' || m === 'airmail') && window.GN3DG && GN3DG.ready) W.chT = setTimeout(() => { const q = L.state && L.state.pub; if (!W || W.mode !== 'show' || !q || q.phase !== 'show' || !q.res || q.res.k !== p.res.k) return; const s = p.res.seat; W.mode = 'cheer'; W.cut = true; W.curS = s; for (const g in (W.__g3 || {})) W.__g3[g].wrap.visible = g === s; setFig(L.state, s, 'win', { h: 1.25 }); document.querySelectorAll('.chhud .chmark,.chhud .chreact,.chhud .chextra').forEach(e => e.remove()) }, 1100); /* sp46 a bag in the hole: cut to the thrower */
         if (m === 'cornhole' || m === 'airmail') { try { L.sfx('right'); setTimeout(() => L.confetti && L.confetti(110), 250) } catch (_) { } } else if (e === 'knock') { try { L.sfx('ding') } catch (_) { } } else if (m === 'foul' || m === 'off') { try { L.sfx('wrong') } catch (_) { } } }
       return;

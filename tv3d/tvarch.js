@@ -63,6 +63,7 @@
   /* ---------- the TV ---------- */
   let W = null;
   window.__ar = () => W;
+  /* gncr-p1 */ if (!window.GNCR && !document.getElementById('gncrjs')) { const q = document.createElement('script'); q.id = 'gncrjs'; q.src = ((document.currentScript && document.currentScript.src) || '/games/').replace(/[^/]*$/, '') + 'gncrowd.js?v=1'; document.head.appendChild(q) }
   function build(el, T) {
     const cv = el.querySelector('canvas.arcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
@@ -148,13 +149,13 @@
       if (f.wob) { const w = (now - f.wob) / 1000; if (f.q0 == null) f.q0 = f.m.rotation.x; f.m.rotation.x = f.q0 + Math.sin(w * 70) * .09 * Math.exp(-w * 6) }
       // chase the arrow from behind, then look at the target
       if (!f.hit) { /* gnfol-p1 ease off the aim */ if (!f.c0) f.c0 = [W.camP.clone(), W.camL.clone(), W.fov]; const back = new T.Vector3().subVectors(p, p2).normalize(); W.camP.copy(p).addScaledVector(back, 1.6 + 2.5 * (1 - k)).add(new T.Vector3(.12, .14, 0)); if (!(f.ar.v > 0) && W.camP.z < -W.D + 2.6) W.camP.z = -W.D + 2.6; /* rv10-arc */ W.camL.copy(p2).add(new T.Vector3(0, .04, 0)); const u9 = clamp((now - f.t0) / 480, 0, 1), e9 = u9 * u9 * (3 - 2 * u9); if (e9 < 1) { W.camP.lerpVectors(f.c0[0], W.camP.clone(), e9); W.camL.lerpVectors(f.c0[1], W.camL.clone(), e9) } W.fovT = W.fov = f.c0[2] + (34 - f.c0[2]) * Math.sqrt(e9); W.cam.fov = W.fov; W.cam.updateProjectionMatrix(); W.camT = null }
-      else if (!f.cut) { f.cut = true; if (f.ar.v > 0) camTo([f.ar.x * .3 + .35, TY + .25, -W.D + 2.6], [f.ar.x * .4, TY + Math.max(-.4, f.ar.y * .4), -W.D]); else camTo([.5, TY + .5, -W.D + 5], [0, TY - .6, -W.D]); W.fovT = 34 }
+      else if (!f.cut) { f.cut = true; { /* gncr-p1 */ const S9 = L.state && L.state.pub; if (window.GNCR && S9 && S9.phase === 'fly') GNCR.cue(W, f.ar.v >= 9 ? 'win' : f.ar.v >= 4 ? 'clap' : 'sad', S9.P[S9.cur], S9.P, 1500) } if (f.ar.v > 0 && window.GNCR && GNCR.on()) camTo([f.ar.x * .9 + .16, TY + f.ar.y * .9 + .2, -W.D + 1.55], [f.ar.x * .9 - .16, TY + f.ar.y * .9 - .06, -W.D + .1]); /* close-up on the arrow */ else if (f.ar.v > 0) camTo([f.ar.x * .3 + .35, TY + .25, -W.D + 2.6], [f.ar.x * .4, TY + Math.max(-.4, f.ar.y * .4), -W.D]); else camTo([.5, TY + .5, -W.D + 5], [0, TY - .6, -W.D]); W.fovT = 34 }
       if (f.hit && now - f.wob > 1400) W.fly = null;
     }
     if (W.camT) { W.camP.lerp(W.camT[0], Math.min(1, dt * 3)); W.camL.lerp(W.camT[1], Math.min(1, dt * 3)) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
     try { if (window.GN3DG && W.nrBow) nrBowFrame() } catch (e) { }
-    ((window.GNB && window.GNB(W.T, W.scene)), W.R.render(W.scene, W.cam));
+    ((window.GNB && window.GNB(W.T, W.scene)), W.R.render(W.scene, W.cam)); if (window.GNCR) GNCR.frame(W, performance.now()); /* gncr-p1 */
   }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   function thud(ar) {
@@ -198,7 +199,7 @@
     W.D = p.dist || 20; W.wind = p.wind || 0; W.gripM.color.set(colOf(S, cur)); W.nock.userData.fm.color.set(colOf(S, cur));
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearArrows(); W.seenK = p.k - p.arrows.length }
     if (W.seenK < p.k) { const fresh = p.arrows.filter(a => a.k > W.seenK); fresh.forEach((a, i) => { if (i === fresh.length - 1 && ph === 'fly') shootArrow(S, a); else { const m = arrowMesh(W.T, colOf(S, cur)), hp = hitPoint(W.T, a, W.D); m.position.copy(hp); m.lookAt(hp.clone().add(new W.T.Vector3(0, 0, 1))); W.scene.add(m); W.arrows.push(m) } }); W.seenK = p.k }
-    W.mode = ph; if (p.aim && !W.liveAim) W.aim = { x: p.aim.x, y: p.aim.y };
+    W.mode = ph; if (ph !== 'fly' && window.GNCR) GNCR.stop(W); /* gncr-p1 */ if (p.aim && !W.liveAim) W.aim = { x: p.aim.x, y: p.aim.y };
     if (ph !== 'aim') { W.liveAim = false; W.drawOn = false; W.draw = 0 }
     if (ph === 'setup') camTo([4, 2.6, 6], [0, 1.4, -W.D * .5], !W.camT);
     else if (ph === 'tally' && window.GN3DG && GN3DG.ready) { { const up = W.cam.aspect < 1; camTo(up ? [.5, TY + .1, -W.D + 3.85 / Math.max(.5, W.cam.aspect)] : [.62, TY + .12, -W.D + 3.9], up ? [.5, TY - .22, -W.D] : [.62, TY - .2, -W.D]) } W.fovT = 34 } /* sp34-tally the archer stands beside the target */
