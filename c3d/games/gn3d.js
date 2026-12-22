@@ -391,13 +391,13 @@ function makeMats(L) {
   const tk = L.fab ?? ({ hoodie: 1, zip_hoodie: 1, sweater: 2 }[L.top] || 3); /* hr3 wear-p10 */
   const eU = { uLid: { value: 0 }, uGz: { value: new T.Vector2() } }, eS = new T.Color(skin);
   return {
-    'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(shade(skin, -.02)),
+    'MAT-jen_skin': faceMat(L), 'MAT-body_skin': std(skin, { roughness: .58 }) /* match-p1 */,
     'MAT-mk_hair': std(hair, { roughness: .45 }), 'MAT-jen_brow': std(shade(hair, -.05)),
     'MAT-jen_eye_brown': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'L', eU, eS), 'MAT-jen_eye_brown.R': eyeMat(hexOf(OPT.eyecol, L.eye, 'brown'), 'R', eU, eS),
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
     'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, L.fab == null || L.rib ? 5 : L.fab), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
     'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': fabStd(L.pants || '#2F3D63', { roughness: .8 }, 4), 'MAT-body_jeans_seam': std('#d9a441'),
-    'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7, side: SITSK ? T.DoubleSide : T.FrontSide }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
+    'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7, side: SITSK ? T.DoubleSide : T.FrontSide }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : skin),
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6'), eyeU: eU
   };
 }
