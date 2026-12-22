@@ -399,6 +399,11 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     else if (/DROPPED/.test(t)) lavi(pick([`Slippery out there.`, `The rain wins that one.`]), 'sad', 3000);
     else if (/PUNT/.test(t) && Math.random() < .4) lavi(pick([`Boot it away.`, `Punt. Boring, but smart.`]));
   }
+  /* rv10-cov: never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
+  let covAt = 0, warmT = 0;
+  const warmUp = () => { if (warmT) return; let k = 0; warmT = setInterval(() => { const R = window.RB3D; if ((R && R.warm && R.warm()) || ++k > 60) { clearInterval(warmT); warmT = 0 } }, 400) };
+  const covered = (c, H) => { const R = window.RB3D; if (R && (R.ready || R.failed || !R.on)) return false; const t = performance.now(); if (!covAt || t - covAt > 60000) covAt = t; if (t - covAt > 9000) return false;
+    c.save(); c.fillStyle = '#FFF0F6'; c.fillRect(0, 0, 100, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#E0357F'; c.font = '700 5px Fredoka, sans-serif'; c.fillText('Getting the field ready', 50, H * .46); for (let i = 0; i < 3; i++) { c.globalAlpha = .3 + .7 * Math.max(0, Math.sin(t / 220 - i * .9)); c.beginPath(); c.arc(46.5 + i * 3.5, H * .58, .8, 0, 7); c.fill() } c.restore(); return true };
   function rbDraw(c, S, now, A, dpr, r, p) { // replay frame or the live game, then weather + banners
     const Q = X().Q;
     window.__rbS = S; window.__rbG = G;
@@ -414,6 +419,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
           if (G.rpWant && S.res && !G.rp && S.t - S.res.t > .9 && G.frames && G.frames.length > 30) { G.rpWant = 0; const f = G.frames.slice(-180); G.rp = { f, k: 0, len: f.length / 60, end: snapF(S) } }
           if (!S.res) G.rpWant = 0; return }
         if (host) host.classList.remove('rb3') } }
+    if (covered(c, S.H)) return;
     if (G.rp) { const fr = G.rp.f, k = Math.min(fr.length - 1, Math.floor(G.rp.k / G.rp.len * (fr.length - 1))); restore(S, fr[k]); const res = S.res, ph = S.ph; S.res = null; S.ph = 'live'; Q.draw(c, S, now); S.res = res; S.ph = ph }
     else Q.draw(c, S, now);
     const W = 100, H = S.H; c.save();
@@ -473,6 +479,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     tv(el, S) {
       const p = S.pub, n = names(S);
       if (p.phase === 'setup' || p.phase === 'ready') {
+        if (!window.RB3D && !document.getElementById('rb3d-js')) { const sc = document.createElement('script'); sc.id = 'rb3d-js'; sc.src = './rb3d.js?v=1'; document.head.appendChild(sc) } warmUp();
         G = null; const vs = p.mode === 'vs', WXN = { clear: 'Clear skies', rain: 'Rain: wet ball', snow: 'Snow: slow feet', night: 'Night game' };
         paint(el, `<div class="tsetup"><canvas class="rbprev"></canvas><h1 class="h1">Retro Bowl</h1><p class="sub">${vs ? `${esc(n.p1)} vs ${esc(n.p2)}. One of you throws, the other defends. Swap every drive.` : `${esc(n.p1)} and ${esc(n.p2)} vs the computer. ${esc(n[p.qb])} throws, ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} defends.`}</p><p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? (vs ? 'Coin toss...' : `Today: ${esc(p.opp.name)}`) : 'Pick your uniforms on your phone'}</p>${p.phase === 'ready' && p.wx ? `<p class="sub" style="margin-top:.8rem">${WXN[p.wx] || ''}${!vs && p.opp ? ` · Computer level ${p.opp.lvl}` : ''}</p>` : ''}${recHTML(p, n, 1)}</div>`);
         preview(el.querySelector('.rbprev'), vs ? p.pal.p1 : p.team, vs ? p.pal.p2 : (p.opp ? p.opp.pal : 1)); return;

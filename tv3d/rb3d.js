@@ -9,7 +9,7 @@
   if (window.RB3D) return;
   const off = /[?&]rb3d=0\b/.test(location.search) || /[?&]no3d\b/.test(location.search) || (() => { try { return localStorage.getItem('gn-rb3d') === '0' } catch (_) { return false } })();
   let W = null, loading = null, failed = false;
-  const API = window.RB3D = { on: !off, get ready() { return !!W }, get W() { return W }, err: [] };
+  const API = window.RB3D = { on: !off, get ready() { return !!W }, get failed() { return failed }, warm() { /* rv10-warm */ if (API.on && !failed && !W && !loading && window.GN3DG) loading = build().then(w => { W = w }).catch(e => { failed = true; API.err.push(String(e && e.message || e)); console.warn('3d off', e) }); return !!(W || loading || failed || !API.on) }, get W() { return W }, err: [] };
   API.hit = (x, z) => { if (W) { hitFx(W, x, z, PH); return 1 } }; /* rvw-p4 test hook */
   const FH = 53.3, MID = FH / 2, POST = 3.08, YP = 2.89, XP = 8.96, VS = 1.35, PH = 2.5;
   function gfxBlock(GA) {
@@ -499,7 +499,13 @@
     w.figs.forEach(f => { if (!f.g) return; if (!f.g.userData.fcU) { f.g.userData.fcU = 1; const g = f.g, U = g.updateMatrixWorld; g.updateMatrixWorld = function (x) { if (g.visible) U.call(g, x) } } if (!f.g.visible) return; fcF.s.center.copy(f.g.position); fcF.s.center.y += 1.5; if (!F.intersectsSphere(fcF.s)) f.g.visible = false }) }
   function botsPost(w) { const items = []; w.figs.forEach((f, k) => { if (!f.g.visible || f.seen !== w.frameN) return; const u = f.g.userData; items.push({ key: k, g: f.g, kit: kitM(f.P, f.num), yaw: f.g.rotation.y, fell: !!(u.body && u.body.rotation.x > 1.3), mood: u.cel ? 'win' : u.pose === 'cr' ? 'set' : null, mv: u.mateMv || null }) /* rvw-p6: linemen lean into a set stance */ }); botSwap(w, items, +(window.__botN || 24), PH * 1.04) }
   function figOf(w, key, P, sk, num) { let f = w.figs.get(key); const pk = P.J + P.H + P.W; if (f && f.pk !== pk) { f.g.removeFromParent(); f = null } if (!f) { f = { g: player(w, P, sk, num), pk, yaw: null }; w.sc.add(f.g); w.figs.set(key, f) } f.P = P; f.num = num; f.seen = w.frameN; return f }
+  function wxTick(w, now, dt) { /* rv10: every frame, kick-offs too (it stood still and far away there) */
+    if (w.wxL && w.wxL.visible) { const a = w.wxL.geometry.attributes.position, A = a.array, dy = dt * 26; for (let i = 0; i < A.length; i += 6) { let y = A[i + 1] - dy; if (y < -1) y += 30; A[i + 1] = y; A[i + 4] = y + 1.1 } a.needsUpdate = true; wxAt(w, w.wxL) }
+    if (w.wxP.visible) { const a = w.wxP.geometry.attributes.position, rain = w.wxK === 'rain'; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (rain ? 22 : 2.2); if (y < 0) y += 30; a.setY(i, y) } a.needsUpdate = true; wxAt(w, w.wxP) }
+  }
+  const wxAt = (w, o) => { const p = w.cam.position, e = w.cam.matrixWorld.elements, x = -e[8], z = -e[10], d = Math.hypot(x, z) || 1; o.position.set(p.x + x / d * 22, 0, p.z + z / d * 22) }; /* rv10: the weather is right in front of the camera */
   function wxSet(w, k) {
+    const T = w.T;
     k = k || 'clear'; if (w.wxK === k) return; w.wxK = k; const night = k === 'night';
     w.sc.background = night ? w.skyNight : w.skyDay; w.hemi.intensity = night ? .45 : 1.05; w.hemi.color.set(night ? '#9fb3ff' : '#eef6ff'); w.sun.intensity = night ? 1.6 : 2.5;
     w.lights.forEach(l => l.material.emissiveIntensity = night ? 2.2 : .2); w.fieldK = null;
@@ -508,12 +514,19 @@
       w.glows = w.lights.map(l => { const sp = new T.Sprite(new T.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); sp.scale.setScalar(22); l.add(sp); sp.position.set(0, 0, .6); return sp });
       w.fill = new T.DirectionalLight(0xdfe6ff, 0); w.fill.castShadow = false; w.sc.add(w.fill); w.sc.add(w.fill.target) }
     w.glows.forEach(g => { g.visible = night && !window.__rbGlowOff }); w.fill.intensity = night ? (window.__rbFill || 1.1) : 0; w.hemi.intensity = night ? .7 : 1.05;
-    w.wxP.visible = k === 'snow' || k === 'rain'; w.wxP.material.size = k === 'rain' ? .09 : .16; w.wxP.material.color.set(k === 'rain' ? '#cfe0ff' : '#ffffff'); w.wxP.material.opacity = k === 'rain' ? .55 : .9;
+    w.wxP.visible = k === 'snow' || k === 'rain'; w.wxP.material.size = k === 'rain' ? .11 : .24; w.wxP.material.color.set(k === 'rain' ? '#cfe0ff' : '#ffffff'); w.wxP.material.opacity = k === 'rain' ? .55 : .9;
+    /* rv10-wx: rain falls in streaks under a grey sky, snow under a pale one */
+    if ((k === 'rain' || k === 'snow') && !w['sky_' + k]) w['sky_' + k] = cvs(T, 16, 512, g => { const q = g.createLinearGradient(0, 0, 0, 512), C = k === 'rain' ? ['#5d6b80', '#8d9bb0', '#b9c4d3'] : ['#9fb4cf', '#c9d7e8', '#eef3f9']; q.addColorStop(0, C[0]); q.addColorStop(.55, C[1]); q.addColorStop(1, C[2]); g.fillStyle = q; g.fillRect(0, 0, 16, 512) });
+    if (k === 'rain' && !w.wxL) { const n = 1600, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = Math.random() * 90 - 45, y = Math.random() * 30, z = Math.random() * 60 - 30; a.set([x, y, z, x + .07, y + 1.1, z], i * 6) } const G9 = new T.BufferGeometry(); G9.setAttribute('position', new T.BufferAttribute(a, 3)); w.wxL = new T.LineSegments(G9, new T.LineBasicMaterial({ color: 0xe3edff, transparent: true, opacity: .6, depthWrite: false })); w.wxL.frustumCulled = false; w.sc.add(w.wxL) }
+    if (!w.wxP.material.map) { w.wxP.material.map = cvs(T, 32, 32, g => { const q = g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(.6, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32) }); w.wxP.material.sizeAttenuation = false; w.wxP.material.needsUpdate = true }
+    w.wxP.material.size = Math.max(3, Math.min(9, (w.cv.height || 1080) * .0076)); /* the same small flake near and far: a close one looked like a second ball */
+    w.wxP.renderOrder = 60; if (w.wxL) w.wxL.renderOrder = 60; if (w.wxL) w.wxL.visible = k === 'rain'; if (k === 'rain') w.wxP.visible = false;
+    if (w['sky_' + k]) { w.sc.background = w['sky_' + k]; w.sun.intensity = k === 'rain' ? 1.2 : 1.7; w.hemi.intensity = k === 'rain' ? .95 : 1.1 }
   }
   function draw(w, S, info, now, dt) {
     (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* bots-p1 */
     const { T } = w, R = info, PAL = R.PAL, CUR = R.CUR, GN = window.GN3DG; w.frameN = (w.frameN || 0) + 1;
-    wxSet(w, window.__rbWx || info.wx);
+    wxSet(w, window.__rbWx || info.wx); wxTick(w, now, dt);
     // the field picture follows the end zone teams (redrawn only when they change)
     const ez = [CUR.d, CUR.o], ezn = [S.dpos ? S.M.my.name : S.M.op.name, S.dpos ? S.M.op.name : S.M.my.name], fk = ez.join() + ezn.join() + w.wxK + PAL[CUR.d].J + PAL[CUR.o].J;
     if (w.fieldK !== fk) { w.fieldK = fk; const old = w.field.material.map; w.field.material.map = fieldTex(w, ez, PAL, ezn, w.wxK === 'snow'); w.field.material.needsUpdate = true; if (old) old.dispose() }
@@ -585,7 +598,6 @@
     if (w.routeK !== rk) { w.routeK = rk; w.routes.clear(); if (rk) S.E.forEach(E => { const pts = info.pathOf(E).map(([x, y]) => new T.Vector3(x, .06, y)); if (pts.length < 2) return; const c = new T.CatmullRomCurve3(pts, false, 'catmullrom', .1); const m = new T.Mesh(new T.TubeGeometry(c, 40, .14, 6), new T.MeshBasicMaterial({ color: E.r === 'RB' ? 0x5b8cff : 0x4cdb5a })); w.routes.add(m); const a = new T.Mesh(new T.ConeGeometry(.45, .9, 12), m.material); const n = pts.length, d = pts[n - 1].clone().sub(pts[n - 2]).normalize(); a.position.copy(pts[n - 1]); a.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d); w.routes.add(a) }) }
     const tg = S.aim ? info.Q.tgt(S) : null; if (tg && S.qb) { const n = 24, m4 = new T.Matrix4(), q = S.qb, D = Math.hypot(tg[0] - q.x, tg[1] - q.y); for (let i = 1; i <= n; i++) { const e = i / n; m4.makeTranslation(q.x + (tg[0] - q.x) * e, 1.6 + Math.sin(e * Math.PI) * Math.min(9, D * .22), q.y + (tg[1] - q.y) * e); w.aimDots.setMatrixAt(i - 1, m4) } w.aimDots.count = n; w.aimDots.instanceMatrix.needsUpdate = true; w.aimRing.visible = true; w.aimRing.position.set(tg[0], .05, tg[1]) } else { w.aimDots.count = 0; w.aimRing.visible = false }
     // weather around the camera
-    if (w.wxP.visible) { const a = w.wxP.geometry.attributes.position, rain = w.wxK === 'rain'; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (rain ? 22 : 2.2); if (y < 0) y += 30; a.setY(i, y) } a.needsUpdate = true; w.wxP.position.set(w.camL ? w.camL.x : 60, 0, MID + 8) }
     // broadcast camera from the home stand, following the play left-right (the engine's own camera)
     // rb3d-p1b: camera behind your own player (QB on offense, your defender on defense), Madden-style, following the ball
     const coopD = !S.live && S.dpos, dir = coopD ? -1 : 1, F0 = bp ? { x: bp[0], y: bp[2] } : S.car || S.qb || { x: S.los || 60, y: MID }, mD = coopD && S.uD && (S.D || []).includes(S.uD), F = mD ? { x: (F0.x + S.uD.x) / 2, y: (F0.y + S.uD.y) / 2 } : F0;

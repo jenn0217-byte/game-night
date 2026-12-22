@@ -374,3 +374,14 @@ html.xph body .xpad.xorn .xbau:before{width:24px;height:17px;margin-left:-12px;t
 /* spx-p18 */
 #gm .skpad.g2 b{white-space:nowrap;font-size:33px}
 #gm .pgph .hs{color:#5A4E66!important}
+/* rv10-turn: Retro Bowl and Retro Soccer held upright: a phone that turns, not a tiny copy of the game picture */
+@media(orientation:portrait){
+html:has(#tvstage :is(.rbtv,.rbprev,.rsprev)) body[data-ph=ready] #tvwrap{visibility:hidden}
+html:has(#tvstage :is(.rbtv,.rbprev,.rsprev)) body[data-ph=ready] #gm .waitbox::before{content:"";position:fixed;left:calc(50% - 46px);top:calc(50vh - 220px);box-sizing:border-box;width:92px;height:162px;border:9px solid #2A2D3A;border-radius:22px;background:radial-gradient(circle at 50% 92%,#F2559A 0 6px,transparent 7px),#fff;box-shadow:0 10px 24px rgba(194,51,122,.22);animation:rvturn 2.8s cubic-bezier(.5,0,.2,1) infinite}
+}
+@keyframes rvturn{0%,18%{transform:none}48%,84%{transform:rotate(-90deg)}100%{transform:none}}
+/* rv10-rbset: Retro Bowl setup matches Retro Soccer: five weather buttons in one row, uniforms on a white card */
+#gm .row:has(>[data-a=rb-wx]){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#gm .row>[data-a=rb-wx]{min-width:0!important;min-height:66px;font-size:14px;line-height:1.35;text-transform:capitalize;border-radius:18px}
+#gm .rbsws{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 8px}
+#gm .rbsws button.on{box-shadow:0 0 0 3px #2A2D3A}

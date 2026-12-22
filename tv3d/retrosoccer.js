@@ -120,11 +120,17 @@
     if (r.coopW) line.push(`Team-up wins: ${r.coopW}`);
     return line.length ? `<p class="note" style="text-align:center">${line.join('<br>')}</p>` : '';
   }
+  /* rv10-cov: never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
+  let covAt = 0, warmT = 0;
+  const warmUp = () => { if (warmT) return; let k = 0; warmT = setInterval(() => { const R = window.RS3D; if ((R && R.warm && R.warm()) || ++k > 60) { clearInterval(warmT); warmT = 0 } }, 400) };
+  const covered = (c, H) => { const R = window.RS3D; if (R && (R.ready || R.failed || !R.on)) return false; const t = performance.now(); if (!covAt || t - covAt > 60000) covAt = t; if (t - covAt > 9000) return false;
+    c.save(); c.fillStyle = '#FFF0F6'; c.fillRect(0, 0, 100, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#E0357F'; c.font = '700 5px Fredoka, sans-serif'; c.fillText('Getting the field ready', 50, H * .46); for (let i = 0; i < 3; i++) { c.globalAlpha = .3 + .7 * Math.max(0, Math.sin(t / 220 - i * .9)); c.beginPath(); c.arc(46.5 + i * 3.5, H * .58, .8, 0, 7); c.fill() } c.restore(); return true };
   L.game('retrosoccer', {
     title: 'Retro Soccer', hideHost: false,
     tv(el, S) {
       const p = S.pub, n = names(S);
       if (p.phase === 'setup' || p.phase === 'ready') {
+        warmUp();
         G = null; const vs = p.mode === 'vs';
         paint(el, `<div class="tsetup"><canvas class="rsprev"></canvas><h1 class="h1">Retro Soccer</h1><p class="sub">${big(p) ? (vs ? `${esc(tname(p, n, 0))} vs ${esc(tname(p, n, 1))}. Teammates take turns: each chance goes to the next one.` : `${esc(tname(p, n, 0))} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. Everyone takes turns attacking and defending.`) : vs ? `${esc(n.p1)} vs ${esc(n.p2)}. Whoever has the ball attacks, the other defends.${'' /* tg-p22 rsball */}` : `${esc(n.p1)} and ${esc(n.p2)} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. ${esc(n[p.att])} attacks, ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</p>${big(p) && vs ? teamsHTML(p, n, false) : ''}<p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? 'Kick off...' : 'Pick your kit and weather on your phones'}</p>${recHTML(p, n)}</div>`);
         preview(el.querySelector('.rsprev'), vs ? p.kit.p1 : p.team, vs ? p.kit.p2 : (p.opp ? p.opp.kit : 1)); return;
@@ -144,7 +150,7 @@
             S0.t += dt; X().Z.step(S0, dt); turnOn(S0);
             if (S0.final && !S0.overT) S0.overT = performance.now(); if (S0.overT && performance.now() - S0.overT > (window.__rsHold || 5500) /* rvw-p8: let the win play before results */) S0.over = true;
           }
-          const c = cv.getContext('2d'); c.setTransform(A.k * dpr, 0, 0, A.k * dpr, 0, 0); /* rs3d-p1 */ if (window.RS3D && window.RS3D.frame(el, S0, now, { Z: X().Z, KITS: X().KITS, seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)] })) X().Z.view(S0); else X().Z.draw(c, S0, now);
+          const c = cv.getContext('2d'); c.setTransform(A.k * dpr, 0, 0, A.k * dpr, 0, 0); /* rs3d-p1 */ if (window.RS3D && window.RS3D.frame(el, S0, now, { Z: X().Z, KITS: X().KITS, seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)] })) X().Z.view(S0); else if (!covered(c, S0.H)) X().Z.draw(c, S0, now);
           if (pb.phase === 'play') { watch(S0, pb, names(st)); report(S0, pb); rolesStrip(el, S0, pb, names(st)); if (S0.over && !G.ended) { G.ended = true; finish(S0, pb, names(st)) } }
           requestAnimationFrame(loop);
         };
