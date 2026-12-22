@@ -166,7 +166,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     W.raf = requestAnimationFrame(loop);
     if (window.GN3DG && GN3DG.load) GN3DG.load();
   }
-  function frame(cam, ar) { if (ar < 1.15) { /* sp36 upright phone: the camera stands behind your own player */ const m = (W && W.kids && W.kids[L.seat]) || null, x = Math.max(-9, Math.min(9, m ? m.x : 0)), z = m ? m.z : FB * .8, g = cam.__g || (cam.__g = [x, z]); g[0] += (x - g[0]) * .08; g[1] += (z - g[1]) * .08; cam.fov = 70; cam.position.set(g[0] * .5, 9.4, g[1] + Math.max(8.4, 9.6 / ar)); cam.lookAt(g[0] * .3, 0, g[1] - 4.4); return } cam.fov = 40; const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
+  function frame(cam, ar) { if (ar < 1.15) { /* sp36 upright phone: the camera stands behind your own player */ const m = (W && W.kids && W.kids[L.seat]) || null, x = Math.max(-9, Math.min(9, m ? m.x : 0)), z = m ? m.z : FB * .8, g = cam.__g || (cam.__g = [x, z]); g[0] += (x - g[0]) * .08; g[1] += (z - g[1]) * .08; cam.fov = 78; /* sp50 the players at both sides stay in the picture */ cam.position.set(g[0] * .5, 9.2, g[1] + (ar > .85 ? 10 : 10 + (.85 - ar) * 24)); cam.lookAt(g[0] * .3, 0, g[1] - 4.4); return } cam.fov = 40; const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
   function dispose() { if (!W) return; cancelAnimationFrame(W.raf); removeEventListener('resize', W.resize); try { W.R.dispose() } catch (_) { } W = null }
 
   /* forts, kids and snowmen: (re)built when the line-up changes */

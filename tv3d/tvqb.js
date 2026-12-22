@@ -373,8 +373,8 @@
     const td = W.res && W.res.pts >= 50, bad = W.res && !W.res.pts && !W.sacked;
     let mood = td ? 'cheer' : bad ? 'pout' : W.hiked && !W.ball && !W.res ? 'darthold' : 'happy';
     const yaw = W.res && !W.sacked && W.t - W.res.t > .5 ? 0 : Math.PI / 2;
-    if (mood !== QM.qbm || !QM.qbo || !GN.rec(FW, W.s)) { /* rv10: 3D as soon as it is loaded */ QM.qbm = mood; QM.qbo = G.figs.setFig(W.s, mood, { h: 6.2, yaw }) }
-    const sp = QM.qbo; if (!sp) return false; G.figs.hideAll([W.s]); sp.visible = true; sp.position.set(W.qb.x - .4, 0, W.qb.y - MID); sp.rotation.order = 'YXZ'; sp.rotation.x = 0; sp.rotation.z = 0;
+    if (mood !== QM.qbm || !QM.qbo || QM.qbo.isSprite /* sp50 the flat picture stayed until the snap */ || !GN.rec(FW, W.s)) { /* rv10: 3D as soon as it is loaded */ QM.qbm = mood; let g9 = null; try { g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw }) } catch (e) { } QM.qbo = g9 || G.figs.setFig(W.s, mood, { h: 6.2, yaw }) } /* sp50 straight from the 3D characters, also when they load after this game */
+    const sp = QM.qbo; if (!sp) return false; G.figs.hideAll(sp.isSprite ? [W.s] : []); GN.hideAll(FW, [W.s]); sp.visible = true; sp.position.set(W.qb.x - .4, 0, W.qb.y - MID); sp.rotation.order = 'YXZ'; sp.rotation.x = 0; sp.rotation.z = 0;
     const r = GN.rec(FW, W.s); if (!r) return true; r.yaw = yaw;
     if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }); try { const r2 = GN.rec(FW, W.s); if (r2 && r2.p && r2.p.mixer && !window.__qbhOff) r2.p.mixer.update(.4) } catch (e) { } /* qbhold-p1 */ }
     if (W.sacked && QM.qbAct !== 'down') { QM.qbAct = 'down'; GN.act(FW, W.s, 'down', { then: 'stay' }) }
@@ -430,7 +430,7 @@
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg'); let mh = '';
     if (W.res && W.t - W.res.t < 3.2) { const R0 = W.res, good = R0.pts > 0; mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}</div>` }
-    else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>touch your phone to hike</span></div>`;
+    else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : 'touch the field to hike'}</span></div>`;
     paint(msg, mh);
   }
   /* ---- spx-p8: a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad ---- */
@@ -554,7 +554,7 @@ html.ingame:has(.qbtv) #stage{top:0;padding:0}
       const last = p.last && p.last.s === me && p.phase === 'after' ? p.last : null;
       const title = last ? (last.pts >= 50 ? 'Touchdown! +50' : last.pts ? `Catch! +${last.pts}` : last.txt === 'SACKED!' ? 'Sacked!' : last.txt === 'PICKED OFF!' ? 'Picked off!' : last.txt === 'BROKEN UP!' ? 'Broken up!' : 'Incomplete') : p.kicker ? `${nm(S, p.kicker)} is throwing` : 'Watch the TV';
       const ki = p.kickers.indexOf(p.kicker), mi = p.kickers.indexOf(me);
-      return paint(el, `<div class="qbwait">${L.fig(me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${mi === ki + 1 ? ' · you are next!' : ''}</span></div>`);
+      return paint(el, `<div class="qbwait">${L.fig(last ? me : p.kicker || me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${mi === ki + 1 ? ' · you are next!' : ''}</span></div>`);
     },
     act(a, b) {
       const d = b && b.dataset ? b.dataset : b || {};
