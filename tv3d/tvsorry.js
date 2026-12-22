@@ -222,7 +222,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     { const o = new T.Mesh(new T.BoxGeometry(20.8, .5, 20.8), INK); o.scale.set(1.006, 1.08, 1.006); slab.add(o) }
     boardCanvas(S, c => { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; top.map = t; top.needsUpdate = true; G.ready = true });
     // a card pile on the board's centre
-    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(p.K === 4 ? 2.75 : 2.0, 0, p.K === 4 ? 500 * U - 10 + 2.35 : 452 * U - 10 + 2.3); pile.rotation.y = -.3; scene.add(pile);
+    const pile = new T.Group(); for (let i = 0; i < 6; i++) { const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, .07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02); cd.position.set(.03 * i, .04 + i * .075, -.02 * i); cd.rotation.y = .5 + i * .03; cd.castShadow = true; pile.add(cd) } pile.position.set(p.K === 4 ? 2.75 : 2.2, 0, p.K === 4 ? 500 * U - 10 + 2.35 : 452 * U - 10 + 1.85); pile.rotation.y = -.3; scene.add(pile);
     // pawns: classic Sorry! shape (lathe), toon + outline + gloss, a number on top
     const prof = [[0, 0], [.46, 0], [.5, .06], [.46, .16], [.3, .24], [.22, .5], [.17, .74], [.27, .8], [.27, .86], [.15, .9], [.0, .9]].map(([x, y]) => new T.Vector2(x, y));
     const pawnG = new T.LatheGeometry(prof, 28), headG = new T.SphereGeometry(.27, 24, 16), ringG = new T.RingGeometry(.55, .72, 36);
