@@ -192,7 +192,7 @@
   addEventListener('resize', fit); fit(); start();
   function fit() { // the TV picture is laid out for 1920 wide: scale it to the phone (fit2-p1)
     const C = (window.TV3D_CFG || {})[KEY] || {}, w = innerWidth, h = innerHeight, land = w > h, R = document.documentElement;
-    const big = R.classList.contains('big'), SLIM = !land && !big && (C.slim || []).includes(document.body.dataset.ph); R.classList.toggle('slim', SLIM); let sc, W, H, pad = 0, top = 0, left = 0, rot = '';
+    const big = R.classList.contains('big'), SLIM = !land && !big && (C.slim || []).includes(document.body.dataset.ph) && (!C.slimMe || document.body.dataset.mine === '1'); R.classList.toggle('slim', SLIM); let sc, W, H, pad = 0, top = 0, left = 0, rot = '';
     if (big) { sc = Math.min(h / 1920, w / 1080); W = 1920; H = 1080; left = Math.round((w + 1080 * sc) / 2); top = Math.round((h - 1920 * sc) / 2); rot = ' rotate(90deg)' }
     else if (land && C.ovl) { sc = Math.min(w / 1920, h / 1080); W = 1920; H = 1080; top = Math.round((h - 1080 * sc) / 2); left = Math.round((w - 1920 * sc) / 2) }
     else if (land) { const pw = Math.min(Math.round(w * .38), 320); sc = Math.min((w - pw) / 1920, h / 1080); W = 1920; H = 1080; top = Math.round((h - 1080 * sc) / 2) }
