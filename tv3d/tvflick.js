@@ -573,7 +573,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     const sole = Math.min(wp('footL').y, wp('footR').y) - box0(p).min.y;
     cur = { p, base, bpos, hip, leg, RW, left, right, fq, sole, key: kp.key }; FKC.set(kp.key, { sc, cur });
   }
-  function box0(p) { const b = new T.Box3(); for (const m of Object.values(p.meshes || {})) if (m.visible !== false && /shoe|sneaker|boot|foot/i.test(m.name || '')) b.expandByObject(m); if (!isFinite(b.min.y)) b.setFromObject(p.root); return b }
+  function box0(p) { const b = new T.Box3(); for (const m of Object.values(p.meshes || {})) if (m.visible !== false && /shoe|sneaker|boot|foot/i.test(m.name || '')) { const P = m.geometry && m.geometry.attributes.position; if (!P || !m.isMesh || P.count < 900) b.expandByObject(m); else { /* hit1-p1 */ const v = new T.Vector3(); m.updateWorldMatrix(true, false); for (let i = 0; i < P.count; i += 3) b.expandByPoint(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld)) } } if (!isFinite(b.min.y)) b.setFromObject(p.root); return b }
   function flatFoot(sd) { const f = cur.p.bones['foot' + sd]; if (!f) return; const pw = f.parent.getWorldQuaternion(new T.Quaternion()); f.quaternion.copy(pw.invert().multiply(cur.fq[sd].clone())); f.updateMatrixWorld(true) }
   function stretch(sd, s) { const B = cur.p.bones, fa = B['forearm' + sd], h = B['hand' + sd]; if (!fa || !h) return; fa.position.copy(cur.bpos['forearm' + sd]).multiplyScalar(s); h.position.copy(cur.bpos['hand' + sd]).multiplyScalar(s) }
   function aim(b, c, d) {

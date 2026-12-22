@@ -97,7 +97,7 @@
       const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const g = cv.getContext('2d'); g.font = '900 96px "SW Display", Lilita, Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.lineWidth = 10; g.strokeStyle = k.numLine || 'rgba(0,0,0,.35)'; g.strokeText(String(k.num), 64, 70); g.fillStyle = k.numCol || '#fff'; g.fillText(String(k.num), 64, 70);
       const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; const tb = p.meshes.mk_tee_body; if (!tb.geometry.boundingBox) tb.geometry.computeBoundingBox();
-      p.root.updateMatrixWorld(true); const wb = new T.Box3().setFromObject(tb), w = (wb.max.x - wb.min.x), pl = new T.Mesh(new T.PlaneGeometry(w * .5, w * .5), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      p.root.updateMatrixWorld(true); const wb = fastBox(T, tb), w = (wb.max.x - wb.min.x), pl = new T.Mesh(new T.PlaneGeometry(w * .5, w * .5), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       pl.position.set((wb.min.x + wb.max.x) / 2, wb.min.y + (wb.max.y - wb.min.y) * .55, wb.min.z - .004); pl.rotation.y = Math.PI; p.root.add(pl); const fr = new T.Mesh(new T.PlaneGeometry(w * .42, w * .42), pl.material); fr.position.set((wb.min.x + wb.max.x) / 2, wb.min.y + (wb.max.y - wb.min.y) * .58, wb.max.z + .004); p.root.add(fr); p.root.updateMatrixWorld(true); p.bones.chest.attach(pl); p.bones.chest.attach(fr); r.kitG.num = pl; r.kitG.numF = fr } catch (e) { console.warn('kit num', e && e.message) } }
     if (k.helmet && !r.kitG.helmet) r.kitG.helmet = helmet(p, k);
     /* gnkit-p5: pads are shaped into the jersey (kitMat), no separate ring */
@@ -117,13 +117,37 @@
         c.customProgramCacheKey = () => 'gnhelm' + ok; return c };
       m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); m.onBeforeRender = upd }
   }
-  /* gnkit-p4: football helmet modelled on real ones */
+  /* r3-p1: the helmet's fixed pieces joined per material (off window.__helmj=0) */
+  function helmJoin(T, g) {
+    if (window.__helmj === 0) return; const by = new Map();
+    for (const o of g.children) { const m = o.material; if (!o.isMesh || o.children.length || Array.isArray(m) || !o.geometry.attributes.normal || !o.geometry.attributes.uv) continue;
+      const k = m === g.userData.napeM ? 'nape' : [m.type, m.color.getHex(), m.roughness, m.metalness, m.clearcoat || 0, m.side, m.map ? m.map.uuid : '', m.transparent].join(); if (!by.has(k)) by.set(k, []); by.get(k).push(o) }
+    for (const L of by.values()) { if (L.length < 2) continue; const P = [], N = [], U = [], I = [], v = new T.Vector3(), nm = new T.Matrix3(); let b = 0;
+      for (const o of L) { o.updateMatrix(); nm.getNormalMatrix(o.matrix); const a = o.geometry.attributes, n = a.position.count, ix = o.geometry.index;
+        for (let i = 0; i < n; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(o.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(a.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); U.push(a.uv.getX(i), a.uv.getY(i)) }
+        if (ix) for (let i = 0; i < ix.count; i++) I.push(ix.getX(i) + b); else for (let i = 0; i < n; i++) I.push(i + b); b += n }
+      const G2 = new T.BufferGeometry(); G2.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G2.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G2.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G2.setIndex(I);
+      const j = new T.Mesh(G2, L[0].material); j.renderOrder = L[0].renderOrder; j.castShadow = L[0].castShadow; j.receiveShadow = L[0].receiveShadow; for (const o of L) { g.remove(o); o.geometry.dispose() } g.add(j) } }
+  /* hit1-p1: smallest box round a character piece, from every 3rd point */
+  function fastBox(T, m) { const P = m.geometry && m.geometry.attributes.position; if (!P || !m.isMesh || P.count < 900) return new T.Box3().setFromObject(m); const b = new T.Box3(), v = new T.Vector3(); for (let i = 0; i < P.count; i += 3) b.expandByPoint(m.getVertexPosition(i, v)); return b.applyMatrix4(m.matrixWorld) }
+  const HELMS = new Map(); /* hit1-p1: one helmet model per team, copied for each player (off window.__helm1=0) */
   function helmet(p, k) {
+    if (window.__helm1 === 0) return helmet0(p, k); const T = G.T; if (!p.head || !p.bones.head) return null;
+    try {
+      const hk = [k.helmet, k.mask, k.stripe].join('|'); let t = HELMS.get(hk); if (!t) { t = helmet0(p, k, 1); if (!t) return null; HELMS.set(hk, t) }
+      p.root.updateMatrixWorld(true); const b = fastBox(T, p.head), hw = b.max.x - b.min.x, hh = b.max.y - b.min.y, r = hw * .74, nm = t.userData.napeM.clone(), g = new T.Group();
+      for (const o of t.children) { const c = o.clone(); if (o.material === t.userData.napeM) c.material = nm; g.add(c) }
+      g.userData.napeM = nm; g.userData.hr = 1; g.position.set((b.min.x + b.max.x) / 2, b.min.y + hh * .6, (b.min.z + b.max.z) / 2 - hw * .04); g.rotation.x = -.04; g.scale.setScalar(r);
+      p.root.add(g); p.root.updateMatrixWorld(true); p.bones.head.attach(g); return g;
+    } catch (e) { console.warn('helmet1', e && e.message); return helmet0(p, k) }
+  }
+  /* gnkit-p4: football helmet modelled on real ones */
+  function helmet0(p, k, unit) {
     const T = G.T; if (!p.head || !p.bones.head) return null;
     try {
       p.root.updateMatrixWorld(true); const b = new T.Box3().setFromObject(p.head);
       const hw = b.max.x - b.min.x, hh = b.max.y - b.min.y, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-      const r = hw * .74, SX = [1, 1.02, 1.16], g = new T.Group(), A0 = .9, BROW = .12;
+      const r = unit ? 1 : hw * .74, SX = [1, 1.02, 1.16], g = new T.Group(), A0 = .9, BROW = .12;
       const sm = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) };
       const bottom = a => -0.98 + 0.38 * sm(1.8, 2.7, Math.abs(a)); // jaw guards at the sides, higher at the back of the neck
       const sp = (a, y, s) => { const c = Math.sqrt(Math.max(0, 1 - y * y)); return new T.Vector3(Math.sin(a) * c * r * (s || 1) * SX[0], y * r * SX[1], Math.cos(a) * c * r * (s || 1) * SX[2]) };
@@ -168,7 +192,9 @@
       { const hm = new T.MeshStandardMaterial({ color: '#4A2E1E', roughness: .55 }); g.userData.napeM = hm;
         for (let i = -4; i <= 4; i++) { const a = Math.PI + i * .24, y = bottom(Math.PI) - .02 - Math.abs(i) * .025 + (i % 2 ? .03 : 0), tu = new T.Mesh(new T.SphereGeometry(r * .19, 12, 10), hm);
           tu.position.copy(sp(a, y, .9)); tu.scale.set(1.0, 1.55, .55); tu.lookAt(new T.Vector3(0, tu.position.y, 0)); tu.rotateX(-.25); g.add(tu) } }
+      helmJoin(T, g);
       g.position.set(cx, b.min.y + hh * .6, cz - hw * .04); g.rotation.x = -.04;
+      if (unit) return g; /* hit1-p1 */
       p.root.add(g); p.root.updateMatrixWorld(true); p.bones.head.attach(g); g.userData.hr = r; return g;
     } catch (e) { console.warn('helmet', e && e.message); return null }
   }
