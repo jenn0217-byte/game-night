@@ -25,7 +25,7 @@
         if (!r.wrap.parent || (r.W.alive && !r.W.alive())) { live.delete(r); continue }
         if (!r.wrap.visible) continue; { const R2 = r.W.R || r.W.renderer, d = R2 && R2.domElement; if (d && d.__wasOn) { if (!(now - (d.__pfVt || -1e9) < 300)) { d.__pfVt = now; d.__pfV = d.isConnected && d.getClientRects().length > 0 } if (!d.__pfV) continue } } /* pf-g3vis */ /* fix12-fig */
         r.p.update(dt);
-        const cam = r.W.cam || r.W.camera;
+        const cam = r.W.cam || r.W.camera; { /* far-p1 */ const R3 = r.W.R || r.W.renderer || r.W.Rf; let w = false; if (window.__far !== 0 && cam && cam.isPerspectiveCamera && R3 && R3.domElement && !r.W.cams) { const c = cam.position, p = r.wrap.position, h = 1.05 * r.wrap.scale.y * R3.domElement.height / (2 * Math.max(.1, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z)) * Math.tan(cam.fov * Math.PI / 360)) * cam.zoom; w = h < (r.p.farWant ? 114 : 100) } r.p.farWant = w }
         if (r.yaw != null) r.wrap.rotation.y = r.yaw;
         else if (cam) { const p = r.wrap.position; r.wrap.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) }
       }
