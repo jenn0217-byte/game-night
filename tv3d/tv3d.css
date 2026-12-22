@@ -568,3 +568,20 @@ html.land #gm .turnbox b{font-size:0;line-height:1}html.land #gm .turnbox b::aft
 html.land #gm .turnbox span{font-size:20px;line-height:1.35;max-width:560px;color:#5B4A58;font-weight:600}
 html:root.tv3d body[data-ph=setup] #t3x{left:auto!important;right:10px!important}
 /* /un33-land */
+/* nf22-ph */
+html.slim #tvwrap,html.slim #bighint{visibility:hidden!important}
+html.slim #gm .ddph{justify-content:center;gap:16px;padding:14px 12px}
+html.slim #gm .ddph .wd{font-size:24px}html.slim #gm .ddph .wd b{font-size:36px}
+html.slim #gm .ddph .cvw{width:min(100%,62vh)}
+html.slim #gm .ddph .tools{gap:10px}
+html.slim #gm .ddph .c{width:46px;height:46px}html.slim #gm .ddph .tools:has(.c){display:grid;grid-template-columns:repeat(5,46px);gap:10px 18px}
+html.slim #gm .ddph .z{width:46px;height:46px}html.slim #gm .ddph .z i{zoom:1.25}
+html.slim #gm .ddph .btn2{min-height:46px;font-size:18px}html.slim #gm .ddph .btn2.pk{flex:1 0 100%;min-height:58px;font-size:22px;border-radius:18px;background:#E0317D!important}
+html.slim #gm .ddph .dgsee{width:min(100%,62vh);max-width:none;max-height:none;height:auto;aspect-ratio:1;align-self:center;flex:none}
+html.slim #gm .ddph .wait{flex:none}
+@media (max-height:700px){html.slim #gm .ddph{gap:8px;padding:8px 12px}html.slim #gm .ddph .c{width:36px;height:36px}html.slim #gm .ddph .tools:has(.c){grid-template-columns:repeat(5,36px);gap:6px 18px}html.slim #gm .ddph :is(.cvw,.dgsee){width:min(100%,50vh)}}
+html.slim #gm .ddph .z{width:42px;height:42px}html.slim #gm .ddph .tools:not(:has(.c)){flex-wrap:wrap;gap:8px}html.slim #gm .ddph .btn2.lt{padding:8px 11px;font-size:17px;white-space:nowrap}
+html.slim #gm .ddph .words{gap:14px}html.slim #gm .ddph .words button{padding:22px 20px;font-size:26px}
+@media (orientation:portrait){body[data-ph=place] #gm>.sep{justify-content:center;gap:14px}
+html.tv3d.foc #tvstage .dmrow[style*="--nw:0px"] .dmnm{display:none!important}}
+/* nf22-ph end */

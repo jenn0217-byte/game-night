@@ -192,7 +192,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
   }
   function trainRow(S, tr, G, i, can, fz) {
     const p = S.pub, t = (p.trains[tr] || {}).t || [], open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), c = col(tr);
-    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, fs = Math.min(G.rh * .72, 70), nw = Math.min(G.W * .12, 215);
+    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, PU = document.documentElement.classList.contains('tv3d') && innerHeight > innerWidth && !document.documentElement.classList.contains('big'), fs = Math.min(G.rh * .72, PU ? 104 : 70), nw = PU ? 0 : Math.min(G.W * .12, 215); if (PU && !G.pu) { G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) }) } /* nf22-ph: upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
     const avail = G.W - G.rowsX - fs - nw - G.W * .03 - th * 1.6;
     // tiles from the hub outward; doubles sit crosswise. Older tiles fold into +N when the row is full.
     const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * .14; let sum = 0, from = t.length;
