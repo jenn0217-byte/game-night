@@ -23,13 +23,13 @@
 .tkhead b{font:900 22px system-ui}.tkhead .tkclk{font:900 20px system-ui;min-width:46px;text-align:center;padding:4px 10px;border-radius:999px;background:rgba(127,127,127,.18)}
 .tkhead .tkclk.low{background:#E5352B;color:#fff}
 .tkinfo{display:flex;justify-content:space-between;align-items:center;gap:6px;font:800 14px system-ui}.tkinfo .tkres{font-style:normal;font-weight:900}
-.tkwait .tkdot{width:18px;height:18px;border-radius:50%}.tkwait .tkres{font-style:normal;font:900 26px system-ui;padding:4px 14px;border-radius:999px;background:rgba(127,127,127,.15)}
+.tkwait .tkdot{width:18px;height:18px;border-radius:50%}.tkwait .tkres{font-style:normal;font:600 19px Fredoka,system-ui;padding:6px 16px;border-radius:999px;background:rgba(127,127,127,.15)}
 .tkhps{display:flex;gap:18px;font:800 16px system-ui;margin-top:8px}
 .tkdial{flex:1;min-height:150px;position:relative;touch-action:none;border-radius:22px;background:linear-gradient(180deg,#3A9BE6,#CFEAFB 85%,#3C7A2B 85%)}
 .tkdial canvas{position:absolute;inset:0;width:100%;height:100%}
 .tkpow{display:flex;align-items:center;gap:10px}
-.tkpow button{width:54px;height:54px;border-radius:16px;border:0;font:900 30px system-ui;background:rgba(127,127,127,.2);color:inherit;touch-action:none}
-.tkpow input{flex:1;height:44px;accent-color:var(--tkc)}
+.tkpow button{width:54px;height:54px;border-radius:16px;border:0;font:900 30px system-ui;background:#fff;color:#2A2D3A;box-shadow:0 4px 0 #E3C3D2;touch-action:none}.tkpow button:active{transform:translateY(3px);box-shadow:0 1px 0 #E3C3D2}.tkdial{overflow:hidden}
+.tkpow input{flex:1;min-width:0;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none}.tkpow input::-webkit-slider-runnable-track{height:16px;border-radius:9px;border:2px solid #fff;box-shadow:0 1px 4px rgba(90,10,55,.28);background:linear-gradient(90deg,#FF9CC6,#C2337A) 0/var(--v,50%) 100% no-repeat,#EBD3DF}.tkpow input::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#fff;border:7px solid #F2559A;box-shadow:0 3px 7px rgba(90,10,55,.4)}
 .tkpw{font:900 18px system-ui;text-align:center}
 .tkfire{height:76px;border:0;border-radius:20px;font:900 34px system-ui;color:#fff;background:var(--tkc);box-shadow:0 6px 0 var(--tkd);touch-action:none}
 .tkfire:active,.tkfire.dn{transform:translateY(4px);box-shadow:0 2px 0 var(--tkd)}
@@ -166,8 +166,8 @@
         el.dataset.tkm = ''; const MN = T ? T.TK_MAPN : {};
         const b = (a, v, cur, lab) => `<button class="btn ${cur === v ? '' : 'ghost'}" data-a="${a}" data-v="${v}">${lab}</button>`;
         return paint(el, `<h1 class="h">Tanks</h1><p class="hs">The battlefield is on the TV. Your phone is the cannon.</p>
-          <p class="hs">Map</p><div class="tkpick">${b('tk-map', 'random', p.map, '🎲 Random')}${['tower', 'wall', 'twin', 'mill', 'valley'].map(m => b('tk-map', m, p.map, esc(MN[m] || m))).join('')}</div>
-          <p class="hs">Time of day</p><div class="tkpick k4">${[['random', '🎲'], ['day', '☀️'], ['sunset', '🌅'], ['night', '🌙']].map(([v, i]) => b('tk-tod', v, p.tod, i + ' ' + v)).join('')}</div>
+          <p class="hs">Map</p><div class="tkpick">${b('tk-map', 'random', p.map, 'Random')}${['tower', 'wall', 'twin', 'mill', 'valley'].map(m => b('tk-map', m, p.map, esc(MN[m] || m))).join('')}</div>
+          <p class="hs">Time of day</p><div class="tkpick k4">${[['random', '🎲'], ['day', '☀️'], ['sunset', '🌅'], ['night', '🌙']].map(([v, i]) => b('tk-tod', v, p.tod, '<i class="wxi ' + v + '"></i>' + v[0].toUpperCase() + v.slice(1))).join('')}</div>
           <p class="hs">Who shoots first?</p><div class="tkpick">${['p1', 'p2'].map(s => b('tk-first', s, p.first, esc(n[s]))).join('')}</div>
           <button class="btn pink" data-a="tk-go" style="margin-top:auto">Start</button>`);
       }
@@ -180,7 +180,7 @@
       if (!mine) {
         el.dataset.tkm = 'wait';
         const head = g.status !== 'active' ? (g.winner === me ? 'You won!' : g.winner === 'tie' ? 'A tie!' : `${n[g.winner]} wins`) : p.fly ? (sh && sh.by === me ? 'Shot away!' : 'Incoming!') : `${n[g.turn]} is aiming`;
-        return paint(el, `<div class="waitbox tkwait"><i class="tkdot" style="background:${COL[g.status !== 'active' ? me : p.fly && sh ? sh.by : g.turn][0]}"></i>${'' /* tg-p22 dot */}<b>${esc(head)}</b>${res && !p.fly ? `<em class="tkres">${esc(res)}</em>` : ''}<span>Watch the TV.</span>${hpRow}</div>`);
+        return paint(el, `<div class="waitbox tkwait">${L.fig(g.status !== 'active' ? me : p.fly && sh ? sh.by : g.turn, g.status !== 'active' ? (g.winner === me ? 'cheer' : 'happy') : 'happy')}${'' /* tg-p22 dot */}<b>${esc(head)}</b>${res && !p.fly ? `<em class="tkres">${esc(res)}</em>` : ''}<span>Watch the TV.</span>${hpRow}</div>`);
       }
       if (el.dataset.tkm !== 'aim' || !el.querySelector('.tkc')) {
         el.dataset.tkm = 'aim'; el.__h = null;
@@ -189,7 +189,7 @@
           <div class="tkdial"><canvas></canvas></div><div class="tkpw"></div>
           <div class="tkpow"><button class="tkm" aria-label="less power">−</button><input type="range" min="0" max="100" step="1" aria-label="power"><button class="tkp" aria-label="more power">+</button></div>
           <button class="tkfire">FIRE!</button></div>`;
-        bind(el, me);
+        bind(el, me, p.todR);
       }
       const ck = el.querySelector('.tkclk'); if (ck && ck.dataset.dl !== String(p.dl)) ck.dataset.dl = p.dl;
       const w = T.tkWind(g), ws = el.querySelector('.tkwind'), wt = w ? `wind ${w < 0 ? '←' : ''} ${Math.abs(w)} ${w > 0 ? '→' : ''}` : 'no wind'; if (ws.textContent !== wt) ws.textContent = wt;
@@ -204,7 +204,7 @@
   });
   const hap = ms => { try { navigator.vibrate && navigator.vibrate(ms) } catch (_) { } };
   /* the phone cannon: drag the dial to aim (points the same way as on the TV), power slider with − / +, FIRE! */
-  function bind(el, me) {
+  function bind(el, me, tod) {
     const K = 'tk-aim-' + me; let A = null; try { A = JSON.parse(localStorage.getItem(K) || 'null') } catch (_) { }
     const aim = { ang: A && A.ang >= 0 ? A.ang : me === 'p1' ? 55 : 125, pow: A && A.pow >= 0 ? A.pow : 50 };
     const dial = el.querySelector('.tkdial'), cv = dial.querySelector('canvas'), rng = el.querySelector('input[type=range]'), pw = el.querySelector('.tkpw'), fb = el.querySelector('.tkfire');
@@ -215,17 +215,31 @@
       if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr) }
       const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
       const cx = r.width / 2, cy = r.height * .85, R = Math.min(r.width * .44, r.height * .75), a = aim.ang * Math.PI / 180;
-      c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.setLineDash([4, 6]); c.beginPath(); c.arc(cx, cy, R, Math.PI, 0); c.stroke(); c.setLineDash([]);
-      for (let d = 0; d <= 180; d += 15) { const q = d * Math.PI / 180; c.beginPath(); c.moveTo(cx + Math.cos(q) * R * .93, cy - Math.sin(q) * R * .93); c.lineTo(cx + Math.cos(q) * R, cy - Math.sin(q) * R); c.stroke() }
-      const ex = cx + Math.cos(a) * R, ey = cy - Math.sin(a) * R, gr = c.createLinearGradient(cx, cy, ex, ey); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, '#fff');
-      c.strokeStyle = gr; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx + Math.cos(a) * 26, cy - Math.sin(a) * 26); c.lineTo(ex, ey); c.stroke();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(ex, ey, 13, 0, 7); c.fill();
-      c.strokeStyle = COL[me][1]; c.lineWidth = 9; c.beginPath(); c.moveTo(cx, cy - 10); c.lineTo(cx + Math.cos(a) * 34, cy - 10 - Math.sin(a) * 34); c.stroke();
-      c.fillStyle = COL[me][0]; c.beginPath(); c.arc(cx, cy - 8, 17, Math.PI, 0); c.fill(); c.fillStyle = '#1E1E24'; c.fillRect(cx - 28, cy - 6, 56, 10);
+      /* wk-p30 the pad shows the match's own sky, hills and tank */
+      const W = r.width, H = r.height, gy = cy + 14, nt = tod === 'night', ss = tod === 'sunset', TAU = Math.PI * 2;
+      const sky = c.createLinearGradient(0, 0, 0, gy); (nt ? ['#0C1440', '#27367E', '#5B62B0'] : ss ? ['#5B3F97', '#E8698F', '#FFC58A'] : ['#3D9BE8', '#8CCBF5', '#DDF2FD']).forEach((k, n) => sky.addColorStop(n / 2, k)); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+      if (nt) { c.fillStyle = '#fff'; for (let n = 0; n < 34; n++) { const h1 = Math.sin(n * 127.1 + 3) * 43758.5, h2 = Math.sin(n * 311.7 + 5) * 24634.6, x = (h1 - Math.floor(h1)) * W, y = (h2 - Math.floor(h2)) * gy * .74; c.globalAlpha = .35 + (n % 4) * .18; c.beginPath(); c.arc(x, y, n % 5 ? .9 : 1.6, 0, TAU); c.fill() } c.globalAlpha = 1 }
+      { const mx = me === 'p1' ? W * .16 : W * .84, my = H * .16, g0 = c.createRadialGradient(mx, my, 4, mx, my, 62); g0.addColorStop(0, nt ? 'rgba(255,246,214,.55)' : 'rgba(255,240,170,.75)'); g0.addColorStop(1, 'rgba(255,240,190,0)'); c.fillStyle = g0; c.fillRect(mx - 62, my - 62, 124, 124);
+        c.fillStyle = nt ? '#FFF4D2' : ss ? '#FFE08A' : '#FFE46B'; c.beginPath(); c.arc(mx, my, 17, 0, TAU); c.fill(); if (nt) { c.fillStyle = '#E9D9A9'; for (const q of [[-5, -4, 3.4], [5, 4, 2.6], [3, -7, 1.8]]) { c.beginPath(); c.arc(mx + q[0], my + q[1], q[2], 0, TAU); c.fill() } } }
+      if (!nt) { c.fillStyle = ss ? 'rgba(255,226,214,.55)' : 'rgba(255,255,255,.85)'; for (const q of [[.62, .13, 1], [.36, .3, .7], [.86, .36, .8]]) { const x = W * (me === 'p1' ? q[0] : 1 - q[0]), y = H * q[1], k = q[2] * 13; for (const b of [[-1.5, .25, .75], [-.5, -.2, 1.05], [.7, 0, .9], [1.6, .35, .6]]) { c.beginPath(); c.arc(x + b[0] * k, y + b[1] * k, b[2] * k, 0, TAU); c.fill() } } }
+      const hill = (col, h, f, o) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= W; x += 6) c.lineTo(x, gy - h * (.62 + .38 * Math.sin(x * f + o))); c.lineTo(W, gy); c.fill() };
+      hill(nt ? '#2B3A78' : ss ? '#B4588F' : '#8FC7A6', H * .17, .017, 1); hill(nt ? '#1F3560' : ss ? '#8A4278' : '#62AE74', H * .09, .024, 3.4);
+      { const g1 = c.createLinearGradient(0, gy, 0, H); g1.addColorStop(0, nt ? '#5A4028' : '#8A5A32'); g1.addColorStop(1, nt ? '#2C1D12' : '#5C381D'); c.fillStyle = g1; c.fillRect(0, gy, W, H - gy); c.fillStyle = 'rgba(0,0,0,.16)'; for (let n = 0; n < 16; n++) { c.beginPath(); c.ellipse((n * 61.3 + 14) % W, gy + 16 + (n * 13.7) % Math.max(8, H - gy - 18), 4 + n % 3, 2.4, 0, 0, TAU); c.fill() }
+        c.fillStyle = nt ? '#2F7A45' : '#58B948'; c.beginPath(); c.moveTo(0, gy - 4); c.lineTo(W, gy - 4); for (let x = W; x >= -8; x -= 12) c.quadraticCurveTo(x - 6 + 6, gy + 12, x - 12, gy + 5); c.closePath(); c.fill(); c.fillStyle = nt ? '#46A05E' : '#8BDB6C'; c.fillRect(0, gy - 5, W, 3.5) }
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.lineCap = 'round';
+      for (let d = 0; d <= 180; d += 5) { const q = d * Math.PI / 180, k = d % 45 === 0 ? .9 : d % 15 === 0 ? .94 : .975; c.globalAlpha = d % 15 ? .5 : 1; c.beginPath(); c.moveTo(cx + Math.cos(q) * R * k, cy - Math.sin(q) * R * k); c.lineTo(cx + Math.cos(q) * R, cy - Math.sin(q) * R); c.stroke() } c.globalAlpha = 1;
+      { const n = Math.round(3 + aim.pow / 100 * 9), r0 = 52, step = (R - 18 - r0) / 12; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 4; for (let q = 0; q < n; q++) { const d = r0 + q * step; c.globalAlpha = 1 - q / n * .45; c.beginPath(); c.arc(cx + Math.cos(a) * d, cy - 14 - Math.sin(a) * d, 4.6 - q * .2, 0, TAU); c.fill() } c.globalAlpha = 1;
+        const ex = cx + Math.cos(a) * R, ey = cy - Math.sin(a) * R; c.beginPath(); c.arc(ex, ey, 14, 0, TAU); c.fill(); c.shadowBlur = 0; c.fillStyle = COL[me][0]; c.beginPath(); c.arc(ex, ey, 9, 0, TAU); c.fill() }
+      { const A0 = COL[me][0], A1 = COL[me][1], bx = cx, by = cy - 14, rr = (x, y, w, h, q) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, q) : c.rect(x, y, w, h) };
+        c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(cx, gy - 1, 46, 5, 0, 0, TAU); c.fill();
+        c.save(); c.translate(bx, by); c.rotate(-a); c.fillStyle = '#1E1E24'; rr(4, -7.5, 42, 15, 5); c.fill(); const gb = c.createLinearGradient(0, -6, 0, 6); gb.addColorStop(0, A0); gb.addColorStop(1, A1); c.fillStyle = gb; rr(4, -5.5, 36, 11, 4); c.fill(); c.fillStyle = '#1E1E24'; rr(37, -8.5, 9, 17, 3.5); c.fill(); c.restore();
+        c.fillStyle = '#1E1E24'; c.beginPath(); c.arc(bx, by + 2, 21, Math.PI, 0); c.fill(); const gd = c.createRadialGradient(bx - 7, by - 9, 2, bx, by, 21); gd.addColorStop(0, '#fff'); gd.addColorStop(.28, A0); gd.addColorStop(1, A1); c.fillStyle = gd; c.beginPath(); c.arc(bx, by + 2, 18.4, Math.PI, 0); c.fill();
+        c.fillStyle = '#1E1E24'; rr(cx - 38, by, 76, 13, 6); c.fill(); const gh = c.createLinearGradient(0, by, 0, by + 12); gh.addColorStop(0, A0); gh.addColorStop(1, A1); c.fillStyle = gh; rr(cx - 35.6, by + 2.2, 71.2, 9, 4.4); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; rr(cx - 30, by + 3.6, 34, 2.4, 1.2); c.fill();
+        c.fillStyle = '#26262E'; rr(cx - 43, by + 11, 86, 17, 8.5); c.fill(); for (let q = -2; q <= 2; q++) { c.fillStyle = '#8B8D9A'; c.beginPath(); c.arc(cx + q * 16, by + 19.5, 5.6, 0, TAU); c.fill(); c.fillStyle = '#3A3B46'; c.beginPath(); c.arc(cx + q * 16, by + 19.5, 2.3, 0, TAU); c.fill() } }
       const al = aim.ang > 90 ? 180 - aim.ang : aim.ang; c.fillStyle = '#fff'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 6;
       const sd = aim.ang <= 90 ? 1 : -1; c.fillText(Math.round(al) + '°', cx + Math.cos(a) * R * .6 + sd * Math.sin(a) * 34, cy - Math.sin(a) * R * .6 + sd * Math.cos(a) * 34); c.shadowBlur = 0;
     };
-    const showPow = () => { rng.value = aim.pow; pw.textContent = 'Power ' + aim.pow };
+    const showPow = () => { rng.value = aim.pow; rng.style.setProperty('--v', aim.pow + '%'); pw.textContent = 'Power ' + aim.pow; draw() };
     let id = null;
     const at = e => { const r = dial.getBoundingClientRect(), cx = r.width / 2, cy = r.height * .85, dx = e.clientX - r.left - cx; let dy = cy - (e.clientY - r.top); if (dy < 0) dy = 0; if (Math.hypot(dx, dy) < 8) return; const d = Math.round(Math.max(0, Math.min(180, Math.atan2(dy, dx) * 180 / Math.PI))); if (d !== aim.ang) { aim.ang = d; if (d % 5 === 0) hap(4); draw(); send() } };
     dial.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { dial.setPointerCapture(id) } catch (_) { } at(e) });
