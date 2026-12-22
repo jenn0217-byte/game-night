@@ -537,3 +537,14 @@ html.tv.ingame:not(.tv3d):root body .tsetup:has(>.jgprev){background:#fff;border
 html.tv.ingame:not(.tv3d):root body .tsetup>.jgprev{width:auto!important;height:24rem!important;margin:0!important;box-shadow:0 0 0 .5rem #FFE3EF!important}
 html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev){gap:.7rem!important}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvvs{margin-bottom:.6rem}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvp{zoom:.88}
 /* ===== /uni16-p19 ===== */
+/* ===== uni16-p20 (Dominos on the same wood table as the other board games, Boxing names on cards, no slanted signs) ===== */
+html:root body .bgban{left:32px;clip-path:none;border-radius:26px;border:0!important;padding:14px 40px 16px 32px;box-shadow:0 8px 24px rgba(242,85,154,.35)!important}
+html:root body .dmroot{background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
+html:root body .dmroot::before{display:none}
+html.tv:root body .bxbar .nm{background:#fff;color:#2A2D3A;text-shadow:none;border-radius:999px;padding:4px 20px 5px;font-family:Fredoka,"SW Display",ui-rounded,sans-serif;font-weight:600;font-size:30px;box-shadow:0 4px 12px rgba(60,20,50,.25)}
+html.tv:root body .bxbar .nm i{color:#C2337A!important}
+html:root body .tnpad.tap1{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important}
+html:root body .qbres{transform:translate(-50%,-50%)}
+@keyframes qbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+html:root body :is(.qbset-ban,.sxset-ban,.dmban b){transform:none}
+/* ===== /uni16-p20 ===== */
