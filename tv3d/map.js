@@ -19,3 +19,4 @@ add('tvbowl','Line up on your phone, then hold the big button and bowl','Hold an
 add('tvskee','Hold the big button and roll the ball','Swipe up to roll');
 add('tvdarts','Aim on your phone, then hold the big button and throw','Aim, then swipe up to throw')})();
 /* spx-p8 */(C=>{for(const [k,f] of [["tvcup",[20,0,1180,1080]],["tvhockey",[230,0,1460,1080]]])if(C[k])C[k]=Object.assign({},C[k],{focus:f})})(window.TV3D_CFG||{});
+/* spx-p9 */(T=>{const add=(k,a)=>{if(T[k])T[k]=[...new Set(T[k].concat(a))]};add("tvhockey",["goal","stats"]);add("retrosoccer",["score","say","end"]);add("retrobowl",["score","say","end"]);add("tanks",["say","end"])})(window.TV3D_TVA||{});

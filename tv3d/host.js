@@ -71,7 +71,7 @@
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
-  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["\\bYou[\u2019']s\\b", "Your"], ["([Tt])ouch your phone to hike", "$1ouch the field to hike"], ["Line up on your phone, then", "Line up, then"], ["line up on your phone, then hold the big button and toss", "line up and toss"], [": swipe up on your phone", ": swipe up"], ["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
+  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["\\bYOU.S\\b", "YOUR"], ["\\b(You|YOU) (?:Has|HAS) ", "$1 Have "], ["\\bYou is ", "You are "], ["\\bYou has ", "You have "], ["\\bYou (go|need|take)e?s ", "You $1 "], ["\\bYou (win|pick|score|get|start|roll|draw|play|lead)s ", "You $1 "], ["\\bYou Wins ", "You Win "], ["\\bYou Breaks ", "You Break "], ["\\bYou Kicks ", "You Kick "], ["tap jab \u00b7 swipe up uppercut \u00b7 swipe out hook", "Tap: jab\nSwipe up: uppercut\nSwipe out: hook"], ["\\bYou[\u2019']s\\b", "Your"], ["([Tt])ouch your phone to hike", "$1ouch the field to hike"], ["Line up on your phone, then", "Line up, then"], ["line up on your phone, then hold the big button and toss", "line up and toss"], [": swipe up on your phone", ": swipe up"], ["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
     cScan(); const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
@@ -136,7 +136,7 @@
     const kind = C.coop || won ? 'win' : tie ? 'tie' : 'lose';
     const medal = !C.coop && pl && n > 1 ? `<div class="tvmedal m${Math.min(pl, 4)}">${ORD(pl)}<small>of ${n}</small></div>` : '';
     const rows = !C.coop && sc && n > 1 ? `<div class="tvsc">${SEATS.filter(x => typeof sc[x] === 'number').sort((a, b) => sc[b] - sc[a]).map(x => `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${sc[x]}</b></span>`).join('')}</div>` : '';
-    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc(over.summary || '')}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc((over.summary || '').replace(/\bYou (win|score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
     if (phEl.__h === h) return; paintIf(phEl, h);
     const box = phEl.querySelector('.tvfig'); if (!box || window.__ovOff) return;
     need3d().then(g => { const O = g && g.overlay && g.overlay(box); if (!O) { box.remove(); return }
@@ -214,3 +214,5 @@
 })();
 
 /* spx-p8 */
+
+/* spx-p9 */
