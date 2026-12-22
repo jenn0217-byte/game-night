@@ -791,15 +791,23 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     KS = { key, s, p, sc: sc2, cam: cam2, RW, Hh, anim: 'idle', tl: performance.now() };
     return KS;
   }
+  /* gnfkk-p1: a pose is laid over the clip with a weight, and taken off again before the clip moves on */
+  const KB = ['spine', 'chest', 'head', 'thighL', 'thighR', 'shinL', 'shinR', 'upper_armL', 'upper_armR', 'forearmL', 'forearmR'];
+  function kclean(K) { if (K.base) for (const n in K.base) K.p.bones[n].quaternion.copy(K.base[n]) }
+  function ksave(K) { const B = K.base || (K.base = {}); for (const n of KB) { const b = K.p.bones[n]; if (b) (B[n] || (B[n] = new T.Quaternion())).copy(b.quaternion) } }
+  function kmix(p, w, f) { const q = KB.map(n => p.bones[n] && p.bones[n].quaternion.clone()); f(); if (w < 1) KB.forEach((n, i) => { const b = p.bones[n]; if (b) b.quaternion.copy(q[i].slerp(b.quaternion, w)) }); p.root.updateMatrixWorld(true) }
+  function krot(p, n, x, y, z) { const b = p.bones[n]; if (!b) return; b.parent.updateMatrixWorld(true); const pw = b.parent.getWorldQuaternion(new T.Quaternion()), r = new T.Quaternion().setFromEuler(new T.Euler(x, y, z)); b.quaternion.premultiply(pw.clone().invert().multiply(r).multiply(pw)); b.updateMatrixWorld(true) }
   function kaim(p, b, c, d) { const B = p.bones, b0 = B[b], c0 = B[c]; if (!b0 || !c0) return; b0.updateMatrixWorld(true); const pb = b0.getWorldPosition(new T.Vector3()), pc = c0.getWorldPosition(new T.Vector3()), now = pc.sub(pb).normalize(); const qw = new T.Quaternion().setFromUnitVectors(now, d.clone().normalize()), bw = b0.getWorldQuaternion(new T.Quaternion()), pw = b0.parent.getWorldQuaternion(new T.Quaternion()); b0.quaternion.copy(pw.invert().multiply(qw.multiply(bw))); b0.updateMatrixWorld(true) }
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
   function kpose(K, u) {
     const p = K.p, Vv = (x, y, z) => new T.Vector3(x, y, z), lerp = (a, b, t) => a.clone().lerp(b, t);
     /* seen from behind, screen-right = world -x; the right-footed kicker's kicking leg is the one on screen right */
     const rs = p.bones.thighR && p.bones.thighR.getWorldPosition(new T.Vector3()).x < 0 ? 'R' : 'L', ls = rs === 'R' ? 'L' : 'R', sx = -1;
-    const back = sm(0, .35, u), hit = sm(.35, .5, u), fol = sm(.5, .8, u), rel = sm(.9, 1.7, u);
-    const th0 = Vv(0, -1, 0), thB = Vv(-.35, -.85, -.4), thH = Vv(-.05, -.9, .45), thF = Vv(.45, .15, 1);
-    const sh0 = Vv(0, -1, 0), shB = Vv(-.45, .75, -.5), shH = Vv(-.02, -1, .25), shF = Vv(.4, -.1, .9);
+    const back = sm(0, .35, u), hit = sm(.35, .5, u), fol = sm(.5, .8, u), rel = 0;
+    /* the trunk: opens on the backswing, folds over the ball, leans back as the leg goes up */
+    { const lean = -.10 * back * (1 - hit) + .30 * hit * (1 - fol) - .16 * fol, tw = -.30 * back * (1 - hit) + .28 * hit * (1 - fol * .5), sd = .13 * back; krot(p, 'spine', lean * .55, tw * .5, -sd * .6); krot(p, 'chest', lean * .45, tw * .5, -sd * .4); krot(p, 'head', -lean * .8 + .22 * back * (1 - fol) - .1 * fol, -tw * .7, sd * .8) }
+    const th0 = Vv(0, -1, 0), thB = Vv(-.35, -.85, -.4), thH = Vv(-.05, -.9, .45), thF = Vv(-.5, .02, 1);
+    const sh0 = Vv(0, -1, 0), shB = Vv(-.45, .75, -.5), shH = Vv(-.02, -1, .25), shF = Vv(-.55, .3, .85);
     let th = lerp(th0, thB, back), sh = lerp(sh0, shB, back); th = lerp(th, thH, hit); sh = lerp(sh, shH, hit); th = lerp(th, thF, fol); sh = lerp(sh, shF, fol); th = lerp(th, th0, rel); sh = lerp(sh, sh0, rel);
     kaim(p, 'thigh' + rs, 'shin' + rs, th); kaim(p, 'shin' + rs, 'foot' + rs, sh);
     const pl = back * (1 - rel);
@@ -819,22 +827,24 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       if (FK3.W === W) FK3.wt = nw; if (FK3.S && FK3.S.ball && FK3.S.ball.tx != null) FW.ballX = FK3.S.ball.tx;
       FK3.nW = (FK3.lw !== W ? (FK3.nW || 0) + 1 : FK3.nW || 0); FK3.lw = W;
       const K = kbuild(W.s), now = performance.now(), dt = Math.min(.05, (now - K.tl) / 1000); K.tl = now;
-      const RUN = W.run || 0, kt0 = W.kt ? (now - W.kt) / 1000 : -1, kt = kt0 >= 0 ? kt0 - RUN : -1, res = W.res; /* fkrun-p1: kt = time since the foot met the ball */
+      const RUN = W.run || (W.kt || window.__fkrOff ? 0 : (window.__fkRun ?? .72)) /* gnfkk-p1: wait where the run starts */, kt0 = W.kt ? (now - W.kt) / 1000 : -1, kt = kt0 >= 0 ? kt0 - RUN : -1, res = W.res; /* fkrun-p1: kt = time since the foot met the ball */
       const SW = .275, runup = kt0 >= 0 && kt0 < RUN - SW + .19; /* the backswing (.19 s) starts while the last step lands */
-      let want = 'idle'; if (res && kt > 1.0) want = res.pts ? 'cheer' : 'sulk'; if (res && kt > 2.0) want = 'walk';
+      let want = 'idle'; if (res && kt > .8) want = res.pts ? 'cheer' : 'sulk'; const WO = res && res.pts ? 2.9 : 2.0; if (res && kt > WO) want = 'walk'; /* a goal is cheered longer */
       if (runup) want = 'walk';
-      K.p.root.rotation.y = want === 'walk' ? (runup ? -.55 : Math.PI / 2) : (kt0 >= 0 && kt < .4 ? -.55 * (1 - sm(-.2, .1, kt)) : 0);
+      { const ty = want === 'walk' ? (runup ? -.55 : Math.PI / 2) : want === 'cheer' ? 2.75 : kt0 >= 0 && kt < .45 ? -.5 : kt0 < 0 ? -.3 : 0, d = kt0 >= 0 && kt < .45 ? 16 : 8; K.yw = K.yw == null || K.w0 !== W.kid ? ty : K.yw + (ty - K.yw) * Math.min(1, dt * d); K.w0 = W.kid; K.p.root.rotation.y = K.yw }
       if (K.anim !== want) { K.p.play(want, runup ? { fade: .08 } : undefined); K.anim = want }
-      K.p.mixer.update(runup ? dt * 2.1 : dt); K.p.root.updateMatrixWorld(true);
-      if (runup) { /* jog: lean in, arms pumping from the walk */ K.p.root.rotation.x = .12 } else K.p.root.rotation.x = 0;
-      if (want === 'idle') kpose(K, kt0 >= 0 ? Math.max(0, (kt + SW) / .55) : 0);
+      kclean(K); K.p.mixer.update(runup ? dt * 2.1 : dt); ksave(K); K.p.root.updateMatrixWorld(true);
+      if (runup) { /* jog: lean in, arms pumping from the walk */ K.p.root.rotation.x = .12; K.p.root.updateMatrixWorld(true); kmix(K.p, .6 * sm(0, .15, kt0), () => { const f = new T.Vector3(Math.sin(K.yw), .25, Math.cos(K.yw)); for (const q of ['L', 'R']) kaim(K.p, 'forearm' + q, 'hand' + q, f) }) } else K.p.root.rotation.x = 0;
+      const KU = kt0 >= 0 ? Math.max(0, (kt + SW) / .55) : -1, kw = KU < 0 ? 0 : sm(0, .16, KU) * (1 - sm(1.0, 1.75, KU)), hop = KU > .45 && KU < 1.05 ? Math.sin((KU - .45) / .6 * Math.PI) : 0;
+      if (want === 'idle' && kw > .002) kmix(K.p, kw, () => kpose(K, KU));
+      if (want === 'idle' && kt > .3 && kt < 1.1) krot(K.p, 'head', -.16 * sm(.3, .5, kt), 0, 0); /* watches it fly */
       try { K.p.applyFix && K.p.applyFix() } catch (_) { }
       R.render(K.sc, K.cam);
       /* a step behind and left of the ball; on the kick they step in so the plant foot lands beside the ball */
-      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > 2.0 ? sm(2.0, 3.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 7 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
+      const ru = RUN ? (kt0 >= 0 ? Math.min(1, kt0 / RUN) : 0) : (kt >= 0 ? sm(0, .3, kt / .55) : 0), go = RUN ? ru * (2 - ru) * .55 + .45 * ru : ru, back0 = RUN ? (1 - ru) : 0, off = res && kt > WO ? sm(WO, WO + 1.8, kt) : 0, fy = G0.bY + 5 + 7 * back0 * (window.__fkBK ?? 1) - 3.5 * go + 4 * off; const DX = (window.__fkDX ?? 70) + 22 * (RUN ? 1 : 0); let fx = S.bx - 7 - DX + (14 + DX * .85) * go - 16 * (kt >= 0 ? sm(.42, .95, kt) : 0) - 32 * off; /* fkleft-p1 */ // after reacting they walk off to the left
       const k = FK3.UM * (FK3.KM || 1.65) / K.Hh * FK3.per(fy, H), half = K.RW * k;
       if (!off) fx = Math.max(fx, half * (window.__fkL ?? .5) + 10); /* fkframe-p2 */ c.save(); GFSH(c, fx, fy, K.Hh * .22 * k, K.Hh * .05 * k, .45);
-      c.drawImage(R.domElement, fx - half, fy - (K.Hh * .5 + K.RW) * k, half * 2, half * 2); c.restore();
+      c.drawImage(R.domElement, fx - half, fy - (K.Hh * .5 + K.RW) * k - hop * K.Hh * .055 * k, half * 2, half * 2); c.restore();
       FK3.kickOn = true; return true;
     } catch (e) { console.warn('fk3 kick', e && e.message); FK3.kerr = String(e && e.stack).slice(0, 400); FK3.kickOn = false; return false }
   };
