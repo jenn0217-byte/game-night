@@ -336,18 +336,19 @@
     if (W.roll.live) release(); // the bowler already walked up and swung with the phone: let go right now, from the hand
   }
   function release() {
-    const r = W.roll, b = W.ball; r.rel = true; r.relT = performance.now();
+    const r = W.roll, b = W.ball; stepOn(r.cur, false); r.rel = true; r.relT = performance.now();
     b.type = W.C.Body.DYNAMIC; b.mass = 6.5; b.updateMassProperties();
     const z0 = r.live ? clamp(W.ball.position.z - .05, -.35, .6) : -.35; b.position.set(r.x0 + Math.sin(r.yaw) * .1, BALL_R + .002, z0); b.velocity.set(Math.sin(r.yaw) * r.v, 0, -Math.cos(r.yaw) * r.v);
     b.angularVelocity.set(-r.v / BALL_R * Math.cos(r.yaw), r.spin * 8, -r.v / BALL_R * Math.sin(r.yaw) * 0); b.wakeUp();
     try { L.buzz && L.buzz(10) } catch (_) { } rumble(true, .6);
   }
+  function stepOn(s, on) { const g = window.GN3DG && GN3DG.rec && GN3DG.rec(W, s); if (g) g.step = !!on } // spx-p17 real steps while the bowler moves up
   function stepRoll(dt) {
     const r = W.roll, b = W.ball, now = performance.now(), t = (now - r.t0) / 1000;
     if (!r.rel) { // the run up: four quick steps to the line, the ball swings back and through
-      const k = clamp(t / .95, 0, 1), sw = Math.sin(k * Math.PI * 1.6);
-      r.sp.position.set(r.x0 + .2, Math.abs(Math.sin(k * Math.PI * 4)) * .03, 1.0 - k * .95); void sw;
-      W.armA = k < .15 ? -55 + k / .15 * 55 : 75 * Math.sin((k - .15) / .85 * Math.PI * 1.5); setArm(r.sp.position.x, r.sp.position.z, W.armA, true);
+      const k = clamp(t / .95, 0, 1); if (r.z0 == null) { r.z0 = clamp(r.sp.position.z, .2, 1); r.a0 = clamp(W.armA, -60, 90) } /* spx-p17 on from the walk-up */ stepOn(r.cur, k < .8);
+      r.sp.position.set(r.x0 + .2, Math.abs(Math.sin(k * Math.PI * 4)) * .03, r.z0 + (.05 - r.z0) * k);
+      W.armA = k < .15 ? r.a0 * (1 - k / .15) : 75 * Math.sin((k - .15) / .85 * Math.PI * 1.5); setArm(r.sp.position.x, r.sp.position.z, W.armA, true);
       if (k >= 1) release(); return;
     }
     const n = Math.min(24, Math.round(dt / (1 / 240)));
@@ -376,7 +377,7 @@
     const S = L.state, b = W.ball.position, r = W.roll, now = performance.now();
     if (W.mode === 'setup') { const t = now / 9000; camTo(Math.sin(t) * 1.6, 1.7, 5.5, 0, .3, -18.4) }
     else if (W.mode === 'intro' || W.mode === 'react') camTo(W.bx * .5, .95, W.bz - 2.9, W.bx, .25, W.bz + 1); // the bowler sits in the top half, the score sheet below
-    else if (W.mode === 'aim' && (window.GN3DG && GN3DG.ready) && W.spr[W.curS] && !W.spr[W.curS].isSprite) { const BC = window.__bwC || [1.72, 2.45, -3.4]; const BX = window.__bwX != null ? window.__bwX : .8; camTo(W.bx * .5 + BX, BC[0], (W.bz || 1) + BC[1], W.bx * .5 + BX * .3 + Math.sin(yawOf(W.ang)) * 6, BC[2], -18) } /* bwside16-p1 */ /* nr6-bowlsolid */ /* fix6-bw */ /* gn3dg-p2c closer: your bowler fills more of the screen */
+    else if (W.mode === 'aim' && (window.GN3DG && GN3DG.ready) && W.spr[W.curS] && !W.spr[W.curS].isSprite) { const up = W.cam.aspect < 1; /* spx-p17 upright phone: the whole bowler in the picture, not half */ const BC = window.__bwC || (up ? [2, 3.3, -3.6] : [1.72, 2.45, -3.4]); const BX = window.__bwX != null ? window.__bwX : up ? .6 : .8; camTo(W.bx * .5 + BX, BC[0], (W.bz || 1) + BC[1], W.bx * .5 + BX * .3 + Math.sin(yawOf(W.ang)) * 6, BC[2], -18) } /* bwside16-p1 */ /* nr6-bowlsolid */ /* fix6-bw */ /* gn3dg-p2c closer: your bowler fills more of the screen */
     else if (W.mode === 'aim') camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3); // the bowler and the arm sit in the lower middle, the pins near the top
     else if (W.mode === 'roll' && r) {
       if (r.rel && now - r.relT < 750) camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3); // hold on the bowler for the follow-through, like the Wii, then chase the ball
@@ -403,14 +404,15 @@
     if (!W.roll || W.roll.done || !W.roll.rel) { if (W.mode === 'intro') { const h3 = window.GN3DG && GN3DG.hand(W, W.curS); if (h3) W.ball.position.set(h3.x, Math.max(BALL_R + .01, h3.y - .05), h3.z + .04); else W.ball.position.set(xAt(W.x) + .17, .55, (W.bz || 1) - .05) } /* gn3dg-p2 ball in the 3D hand */ }
     if (W.mode === 'aim' && (!W.roll || W.roll.done)) { // holding the button: walk up and swing with the phone, like the Wii
       const sp = W.curS && W.spr[W.curS], p = W.hold && W.holdT0 ? clamp((now - W.holdT0) / 1000, 0, 1) : 0, st = p * 4, sf = Math.floor(st), sk = st - sf, ez = (sf + (sk < .5 ? 2 * sk * sk : 1 - Math.pow(-2 * sk + 2, 2) / 2)) / 4, x = xAt(W.x) + .2, z = 1.0 - ez * .75; // bowl-p2 four steps
+      stepOn(W.curS, p > 0 && p < 1);
       if (sp) { sp.position.set(x, p < 1 ? Math.sin(sk * Math.PI) * .03 : 0, z); if (sp.isSprite && sp.userData.sy0 == null && sp.scale.y) sp.userData.sy0 = sp.scale.y; if (sp.isSprite && sp.userData.sy0) sp.scale.y = sp.userData.sy0 * (p >= 1 ? .95 : 1 - .02 * Math.sin(sk * Math.PI)) }
       const tgt = W.hold ? (W.live ? clamp(W.armT, -150, 120) : 0) : -55; W.armA += (tgt - W.armA) * (1 - Math.pow(.0004, dt)); setArm(x, z, W.armA, true);
     }
     const rr = W.roll; if (rr && rr.rel && !rr.g3 && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, rr.cur)) { rr.g3 = 1; GN3DG.freeArm(W, rr.cur); GN3DG.act(W, rr.cur, 'bowl', { from: .66, then: 'stay', yaw: Math.PI }) } /* gn3dg-p2 the whole body follows through */
     if (rr && rr.rel && now - rr.relT < 1600) { W.armA += (-125 - W.armA) * (1 - Math.pow(.003, dt)); const sp = W.spr[rr.cur]; if (sp) { const k = clamp((now - rr.relT) / 380, 0, 1), e = 1 - Math.pow(1 - k, 3); if (rr.sz0 == null) { rr.sz0 = sp.position.z; rr.sy0 = sp.scale.y } sp.position.z = rr.sz0 - e * .22; if (sp.isSprite) sp.scale.y = rr.sy0 * (1 - .07 * Math.sin(Math.min(1, (now - rr.relT) / 900) * Math.PI)); setArm(sp.position.x, sp.position.z, W.armA, false) } } // the follow-through (gn3dg-p2: the arm stays straight toward the pins on top of the 3D body clip): the bowler slides and dips, like the Wii (bowl-p2)
     W.armG.visible = W.mode === 'aim' || (W.mode === 'roll' && !!rr && (!rr.rel || now - rr.relT < 1600));
-    if (window.GN3DG && GN3DG.ready) W.armG.visible = false; /* nr6-bowl the old blue stand-in arm never shows with 3D bowlers */
     if (W.arm3) { if (!W.armG.visible && window.GN3DG) { GN3DG.freeArm(W, W.curS); if (rr) GN3DG.freeArm(W, rr.cur); W.arm3 = false } W.armG.visible = false } // gn3dg-p1
+    if (window.GN3DG && GN3DG.ready) W.armG.visible = false; /* nr6-bowl the old blue stand-in arm never shows with 3D bowlers (spx-p17: after the check above, or the 3D arm never swings) */
     W.pins.forEach(p => { if (p.on) { p.m.position.copy(p.b.position); p.m.quaternion.copy(p.b.quaternion) } });
     W.ballM.position.copy(W.ball.position); W.ballM.quaternion.copy(W.ball.quaternion); W.gaze = W.roll && !W.roll.done && W.roll.rel ? W.ball.position : null; /* gngzg-p1 */
     { /* gnrel-p1 out of the hand and down onto the lane */ const q = W.roll, m = W.ballM.position; if (q && q.rel) { if (q.o3 === undefined) { q.o3 = W.hP ? W.hP.clone().sub(m) : null; q.ot = now - dt * 1000; if (q.o3 && (q.o3.length() > 1.6 || q.o3.y < 0)) q.o3 = null; W.hP = null } const k = 1 - (now - q.ot) / 260; if (q.o3 && k > 0) { m.x += q.o3.x * k * k; m.y += q.o3.y * (1 - (1 - k) * (1 - k)) * k; m.z += q.o3.z * k * k } } else if (W.mode === 'aim' || W.mode === 'roll') (W.hP = W.hP || new W.T.Vector3()).copy(m) }

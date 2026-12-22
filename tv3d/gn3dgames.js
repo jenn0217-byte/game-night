@@ -223,7 +223,7 @@
     const r = W && W.__g3 && W.__g3[s]; if (!r || !r.wrap.visible) return null;
     const d = Math.max(-150, Math.min(110, deg)), b = Math.max(0, d) / 90, ov = { upper_armR: [['x', d]], forearmR: [['x', d < 0 ? -10 : -4]] };
     if (b > 0 && !r.act) { ov.spine = [['x', 11 * b]]; ov.chest = [['x', 8 * b]]; ov.head = [['x', -14 * b]]; /* gnlean-p1 */ ov.upper_armL = [['x', -38 * b]]; ov.forearmL = [['x', -20 * b]] } // the body leans in and the other arm reaches out for balance, so the backswing reads from behind
-    r.p.over = ov; if (!r.act) r.p.play(r.p.anim && r.p.anim.startsWith('bowl') ? r.p.anim : 'idle');
+    r.p.over = ov; if (!r.act) r.p.play(r.step ? 'walk' /* spx-p17 */ : r.p.anim && r.p.anim.startsWith('bowl') ? r.p.anim : 'idle');
     r.yaw = Math.PI; r.wrap.rotation.y = Math.PI; // the thrower faces down the lane / toward the board (turn now, so the hand position is right this frame)
     r.p.update(0); r.wrap.updateMatrixWorld(true);
     const hp = r.p.handPos('R'); if (hp) hp.y -= .06 * r.wrap.scale.y * 1.62; return hp;
