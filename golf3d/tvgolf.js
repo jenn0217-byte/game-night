@@ -983,7 +983,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       fringe: '#F0D79E', edge: '#C9A27A', walk: ['#C9A27A', '#B58F68', '#DDB98C'], walkPlank: 1, bg: ['#5FB8F0', '#A9DDF7', '#F4F1DE'], fog: '#CFEFF7', fogN: 30, fogF: 110, hemiG: '#C9B07A', hemiK: 1, sunK: 1,
       ground: { c: '#F2D79C', dots: ['230,196,130', '255,240,205', '214,178,112'] }, map: { bg: '#f4dfa8', felt: '#2e9e6a', sand: '#f7e6b8', water: '#43c4dd', rail: '#9a6a3e', bump: '#c9a27a', house: 'rgba(120,80,40,.9)' } },
     neon: { felt: '#3A2A8C', rail: '#1C1436', cap: '#29E6FF', sand: ['#2A1E4A', '255,63,164', '41,230,255'], flag: '#FF3FA4', tee: ['#1C1436', '#FF3FA4'], glowRail: 1,
-      fringe: '#1A1230', edge: '#FF3FA4', walk: ['#241A40', '#2E2252', '#1C1436'], bg: ['#120A26', '#1E1240', '#2A1650'], fog: '#140B2A', fogN: 22, fogF: 70, hemiG: '#3A2A66', hemiK: .55, sunK: .45,
+      fringe: '#1A1230', edge: '#FF3FA4', walk: ['#241A40', '#2E2252', '#1C1436'], bg: ['#120A26', '#1E1240', '#2A1650'], fog: '#140B2A', fogN: 22, fogF: 70, hemiG: '#5A4A86', hemiK: 1 /* sp53 the player was too dark to see */, sunK: .45,
       ground: { c: '#120C22', grid: '#3B2A7A' }, map: { bg: '#1a1230', felt: '#3a2a8c', sand: '#ff3fa4', water: '#29e6ff', rail: '#29e6ff', bump: '#ffe14a', house: 'rgba(255,63,164,.9)' } },
     dino: { felt: '#4E9E3A', rail: '#8E7C68', cap: '#BFAE96', sand: ['#3A2E2A', '20,14,12', '90,70,60'], flag: '#F59A3A', tee: ['#C9A27A', '#5DBB4C'],
       fringe: '#529C3C', edge: '#A88E74', walk: ['#B48A5E', '#A07A50', '#C49A6C'], bg: ['#6CBCE8', '#BFE6F2', '#EAF3D0'], fog: '#CDE6C2', fogN: 40, fogF: 120, hemiG: '#5A7A3A', hemiK: 1, sunK: 1,
