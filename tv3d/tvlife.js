@@ -735,7 +735,7 @@ function phone(el, S) {
   }
   else if (bdr) body = `<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? 'Your turn is next!' : 'Watch where the car stops.'}</span></div>`;
   else if (!mine) { const t = p.turn; body = `<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : 'Your turn is coming.'}</span></div>` }
-  else if (p.busy) body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(String(p.msg || '').replace(/^\S+ spun \d+\. /, '').replace(new RegExp('^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (?=\\w+(ed|ought|old|ot|aid|on|ook|ent)\\b)'), 'You '))}</span></div>`;
+  else if (p.busy) body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(String(p.msg || '').replace(/^\S+ spun \d+\. /, '').replace(new RegExp('^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (?=\\w+(ed|ought|old|ot|aid|on|ook|ent|ame)\\b)'), 'You ').replace(new RegExp('^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (head|start|keep|skip|retire|go(?=es))e?s '), 'You $1 '))}</span></div>`;
   else if (!v.path) body = `<p class="lfq">Choose your road</p><div class="lfopts"><button class="lfopt" data-a="lf-path" data-v="college"><i>🎓</i><span><b>College</b><small>Borrow $100K. Degree careers pay the most.</small></span></button><button class="lfopt" data-a="lf-path" data-v="career"><i>💼</i><span><b>Career</b><small>Start working right away. No loans.</small></span></button></div>`;
   else if (p.offer) {
     const o = p.offer;
