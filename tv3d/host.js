@@ -14,7 +14,7 @@
   const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, NB));
   const names = {}; SEATS.forEach((s, i) => names[s] = i ? BOTN[i - 1] : (Q.get('name') || 'You'));
   let LV = ['easy', 'normal', 'hard'].includes(Q.get('lv')) ? Q.get('lv') : (localStorage.getItem('tv3d-lv') || 'normal');
-  try { const C = PAR && PAR.CH; if (C && C.get) { window.chars = {}; const v = C.get(Q.get('look') || ME); if (v) window.chars[ME] = JSON.parse(JSON.stringify(v)) } } catch (_) { }
+  try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; const v = C.get(Q.get('look') || ME); if (v) window.chars[ME] = JSON.parse(JSON.stringify(v)) } } catch (_) { }
   window.chars = window.chars || {}; SEATS.slice(1).forEach((s, i) => { if (BOTLOOK[BOTN[i]]) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]) }); window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }

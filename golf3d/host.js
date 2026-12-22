@@ -18,7 +18,7 @@
     ctx.players = P;
   }
   // characters: the phone app's own looks for Jen and Krystal; guests and bots get the shared guest looks
-  try { const C = PAR && PAR.CH; if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
+  try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
   window.chars = window.chars || {}; for (const s of P) { const k = BOTN.indexOf(names[s]); if (k >= 0 && !humans.has(s)) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[k]]) }
   window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
