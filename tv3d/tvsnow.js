@@ -327,7 +327,8 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (el.__s !== sig) { el.__s = sig; el.style.setProperty('--pc', kcol(S, k)); el.classList.toggle('out', out);
       el.innerHTML = `${duck && !out ? '<span class="tag">Packing snow</span>' : ''}<span class="nm">${esc(k.name)}</span>${out ? '<span class="tag">OUT</span>' : `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${'<i></i>'.repeat(o.ammo || 0)}</span>`}` }
     const v = new W.T.Vector3(o.x, out ? .9 : duck ? 1.9 : KH + (o.is3 || k.bot ? .75 : 1.25), o.z).project(W.cam), w = W.root.clientWidth, h = W.root.clientHeight;
-    el.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`;
+    let lx = (v.x + 1) / 2 * w; if (document.documentElement.classList.contains('ph')) { const hw = (el.offsetWidth || 160) / 2 + 12; lx = Math.max(68 + hw, Math.min(w - 68 - hw, lx)) } /* wk-p60 */
+    el.style.transform = `translate(${lx}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`;
   }
   function aimLines(S, ks, now) {
     const T = W.T; W.aim = W.aim || {};
