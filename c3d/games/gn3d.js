@@ -156,6 +156,21 @@ function clothUp(root) { if (!CL2) return; const v = new T.Vector3(), M = new T.
     for (let it = 0; it < 10; it++) { const B = A.slice(); for (const e of E) { const a = 3 * Math.floor(e / 65536), b = 3 * (e % 65536); if (A[a] * A[b] + A[a + 1] * A[b + 1] + A[a + 2] * A[b + 2] < .72) continue; for (let k = 0; k < 3; k++) { B[a + k] += A[b + k]; B[b + k] += A[a + k] } } nrm(B); A = B }
     const R = new Float32Array(c * 3), q = new T.Matrix3().getNormalMatrix(Mi); for (let i = 0; i < c; i++) { const j = 3 * id[i]; v.set(A[j], A[j + 1], A[j + 2]).applyMatrix3(q).normalize(); R[3 * i] = v.x; R[3 * i + 1] = v.y; R[3 * i + 2] = v.z } g.setAttribute('normal', new T.BufferAttribute(R, 3)) }) }
 /* arm2-end */
+/* sitsk-p1: helper joints for skirts and dresses */
+const SITSK = typeof location === 'undefined' || !/[?&]sitsk=0\b/.test(location.search);
+const skSm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
+function sitSkirt(root) { if (!SITSK) return; const by = {}, seen = new Set(), v = new T.Vector3(); root.traverse(o => { if (o.isBone) by[o.name] = o }); if (!by.thighL || !by.thighR || !by.shinL || !by.shinR || by.skFTL) return;
+  for (const s of ['L', 'R']) for (const f of ['F', 'B']) { let up = by['thigh' + s].parent; for (const [n, src] of [['sk' + f + 'T', 'thigh'], ['sk' + f + 'S', 'shin']]) { const q = by[src + s], b = new T.Bone(); b.name = n + s; b.position.copy(q.position); b.quaternion.copy(q.quaternion); b.scale.copy(q.scale); up.add(b); by[b.name] = b; up = b } } root.updateMatrixWorld(true);
+  root.traverse(o => { if (!o.isSkinnedMesh) return; const S = o.skeleton; if (!seen.has(S)) { seen.add(S); const at = n => S.bones.findIndex(b => b.name === n), ok = ['thighL', 'thighR', 'shinL', 'shinR'].map(at); if (ok.some(i => i < 0)) return; ['skFTL', 'skFTR', 'skFSL', 'skFSR', 'skBTL', 'skBTR', 'skBSL', 'skBSR'].forEach((n, k) => { S.bones.push(by[n]); S.boneInverses.push(S.boneInverses[ok[k % 4]].clone()) }); S.init() } });
+  root.traverse(o => { if (!o.isSkinnedMesh || !/mk_(dress_skirt|dress_long_skirt|skirt|long_skirt)$/.test(mname(o)) || o.geometry.userData.sitsk) return; const g = o.geometry, P = g.attributes.position, B = o.skeleton.bones, ix = n => B.findIndex(b => b.name === n), I = ['hips', 'skFTL', 'skFTR', 'skFSL', 'skFSR', 'skBTL', 'skBTR', 'skBSL', 'skBSR'].map(ix); if (I.some(i => i < 0)) return; g.userData.sitsk = 1;
+    const J = new Uint16Array(P.count * 4), W = new Float32Array(P.count * 4), M = o.matrixWorld;
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const bk = skSm(.02, -.03, v.z), t = skSm(.368 - .05 * bk, .315 - .075 * bk, v.y), k = skSm(.235, .165, v.y), l = skSm(-.038, .032, v.x), u = skSm(.075, -.07, v.z), w = [1 - t]; for (const e of [1 - u, u]) w.push(t * e * (1 - k) * l, t * e * (1 - k) * (1 - l), t * e * k * l, t * e * k * (1 - l)); const q = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort((a, b) => w[b] - w[a]).slice(0, 4), sum = q.reduce((a, j) => a + w[j], 0); q.forEach((j, c) => { J[4 * i + c] = I[j]; W[4 * i + c] = w[j] / sum }) }
+    g.setAttribute('skinIndex', new T.BufferAttribute(J, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
+    /* only the outer layer of the cloth, seen from both sides: the ink line of the inner layer came through it */ const X = g.index, N = g.attributes.normal, keep = [], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); if (X && N) { for (let t = 0; t < X.count; t += 3) { const q = [X.getX(t), X.getX(t + 1), X.getX(t + 2)]; a.fromBufferAttribute(P, q[0]).applyMatrix4(M); b.fromBufferAttribute(P, q[1]).applyMatrix4(M); c.fromBufferAttribute(P, q[2]).applyMatrix4(M); const mx = (a.x + b.x + c.x) / 3 + .003, mz = (a.z + b.z + c.z) / 3 - .012; b.sub(a); c.sub(a); b.cross(c); if (b.x * mx + b.z * mz > 0) keep.push(...q) } if (keep.length > X.count * .3) g.setIndex(keep) } }) }
+const SKF = { long: { F: .67, B: .80 }, plain: { F: .57, B: 1.0 }, flare: { F: .47, B: 1.0 } }; // how far the front (lies on the thighs) and the back (tucks under) go along when seated
+function sitHook(B, Q) { const vis = n => Q[n] && Q[n].visible, kf = f => SKF[vis('mk_long_skirt') || vis('mk_dress_long_skirt') ? 'long' : Q.mk_skirt && vis('mk_skirt') && (Q.mk_skirt.userData.flAmt || '0/0') === '0/0' ? 'plain' : 'flare'][f]; if (!B.skFTL || !B.skBTR) return; const up = T.Object3D.prototype.updateMatrix, R = {}; for (const n of ['L', 'R']) { R['T' + n] = B['skFT' + n].quaternion.clone(); R['S' + n] = B['skFS' + n].quaternion.clone() }
+  const bend = n => 2 * Math.acos(Math.min(1, Math.abs(B['thigh' + n].quaternion.dot(R['T' + n])))), sit = () => skSm(.75, 1.2, Math.min(bend('L'), bend('R')));
+  for (const n of ['L', 'R']) for (const f of ['F', 'B']) { const a = B['sk' + f + 'T' + n], b = B['sk' + f + 'S' + n]; a.updateMatrix = function () { const k = sit(); this.quaternion.copy(R['T' + n]).slerp(B['thigh' + n].quaternion, .48 + (kf(f) - .48) * k); up.call(this) }; b.updateMatrix = function () { this.quaternion.copy(R['S' + n]).slerp(B['shin' + n].quaternion, sit() * kf(f)); up.call(this) } } }
 /* twin-p1: the left shoe = the right one mirrored */
 function shoeTwin(root) { const m4 = new T.Matrix4(), a = new T.Vector3(), b = new T.Vector3();
   root.traverse(o => { if (!o.isSkinnedMesh || !/(body_(shoes|soles|outsoles|laces|shoe_seams)|mk_flats)$/.test(mname(o)) || o.geometry.userData.twin) return; const g = o.geometry, A = g.attributes, I = g.index, B = o.skeleton.bones; if (!I || !A.skinIndex) return;
@@ -174,7 +189,7 @@ function prep(g, hg) {
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3(); root.traverse(o => { if (o.isMesh && /mk_body|body_(shoes|soles)|jen_head/.test(mname(o))) box.expandByObject(o) });
   for (const o of headParts) if (/jen_head/.test(o.name)) box.expandByObject(o);
-  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */
+  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */ try { sitSkirt(root) } catch (_) { }
   const clips = {}; for (const a of g.animations) clips[a.name] = a;
   return { root, clips, height: box.max.y - box.min.y, headParts };
 }
@@ -348,7 +363,7 @@ function makeMats(L) {
     'MAT-jen_liner': std('#2b1a16', { roughness: .8 }),
     'MAT-body_hoodie': fabStd(top, null, tk), 'MAT-body_hoodie2': fabStd(top2, null, tk), 'MAT-body_hoodie_line': std(shade(top, -.14)), 'MAT-mk_rib': fabStd(shade(top, -.05), null, L.fab == null || L.rib ? 5 : L.fab), 'MAT-mk_zip': std('#cfd3da', { metalness: .6, roughness: .3 }),
     'MAT-body_white': std('#F4F2EE'), 'MAT-body_jeans': fabStd(L.pants || '#2F3D63', { roughness: .8 }, 4), 'MAT-body_jeans_seam': std('#d9a441'),
-    'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7 }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
+    'MAT-mk_skirt': fabStd(L.pants && L.bottom !== 'jeans' ? L.pants : top, { roughness: .7, side: SITSK ? T.DoubleSide : T.FrontSide }, /dress/.test(L.top) ? 3 : 4), 'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : shade(skin, -.02)),
     'MAT-body_shoe': std(OPT.shoecol[L.shoecol] ? '#' + OPT.shoecol[L.shoecol] : /^[0-9a-f]{6}$/i.test(L.shoecol || '') ? '#' + L.shoecol : '#F4F4F4'), 'MAT-body_sole': std('#FFFFFF'), 'MAT-body_outsole': std('#9aa0aa'), 'MAT-body_lace': std('#FFFFFF'), 'MAT-body_shoe_seam': std('#c7ccd6'), eyeU: eU
   };
 }
@@ -656,7 +671,7 @@ class Person {
       let hb = null; this.body.traverse(o => { if (o.isBone && o.name === 'head') hb = o }); this.body.updateMatrixWorld(true);
       for (const src of A.headParts) { const m = src.clone(); m.matrix.copy(src.matrixWorld); m.matrix.decompose(m.position, m.quaternion, m.scale); this.body.add(m); this.body.updateMatrixWorld(true); if (hb) hb.attach(m) } }
     this.bones = {}; this.meshes = {}; this.outl = [];
-    this.body.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh) { gndep(o); o.frustumCulled = false; this.meshes[mname(o).replace(/^GEO-/, '')] = o } });
+    this.body.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh) { gndep(o); o.frustumCulled = false; this.meshes[mname(o).replace(/^GEO-/, '')] = o } }); try { sitHook(this.bones, this.meshes) } catch (_) { } /* sitsk-p1 */
     const head = this.meshes['jen_head']; if (head) { head.geometry = head.geometry.clone(); this.head = head }
     for (const k in this.meshes) { const m = this.meshes[k], n = (m.material && m.material.name) || ''; if (!INK[n] || !m.isSkinnedMesh && !m.parent) continue;
       const o = m.isSkinnedMesh ? new T.SkinnedMesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m))) : new T.Mesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m)));
