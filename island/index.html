@@ -35,13 +35,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 .joy b{left:30%;top:30%;width:40%;height:40%}
 .btns{right:calc(16px + env(safe-area-inset-right))}
 @media (max-height:420px),(max-width:420px){.btns{transform:scale(.85);transform-origin:bottom right}}
-</style></head><body>
+</style><style>/* isl-u1 */#load{background:linear-gradient(#FFE9F2,#FFD6E7);color:#2A2D3A}#load .lg{height:clamp(56px,17cqh,130px);max-width:86%;margin:0 0 18px;display:block}#load .bar{max-width:420px}#load .bar i{background:#F2559A}</style></head><body>
 <div id="rot"><canvas id="c"></canvas><div id="hud"></div>
 <div class="joy" id="joy"><b></b></div><div class="turn"><button id="btl" aria-label="Turn the view left">⟲</button><button id="btr" aria-label="Turn the view right">⟳</button></div>
 <div class="btns"><button id="ba">A<small id="bal"></small></button><button id="bb">B<small>wave</small></button></div>
 <div class="menu"><button data-p="home" id="bhome" style="display:none"><span>🏠</span>Home</button><button data-p="book"><span>📖</span>Book</button><button data-p="bag"><span>🧺</span>Basket</button><button data-p="map"><span>🗺️</span>Map</button><button data-p="tasks"><span>📋</span>Tasks</button><button data-p="mail"><span>💌</span>Mail</button><button data-p="build"><span>🔨</span>Build</button></div>
 <div id="pan"></div>
-<div id="load"><h1>Lavi Island</h1><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
+<div id="load"><img class="lg" src="../gl/tvisland.svg" alt="Lavi Island"><div id="lt">Getting the island ready…</div><div class="bar"><i id="lb"></i></div></div></div>
 <script src="rules.js?v=2"></script>
 <script type="module">
 const q = new URLSearchParams(window.ISL_Q || location.search); const R0 = window.ISLR; const INAPP = window.parent !== window;

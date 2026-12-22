@@ -265,7 +265,7 @@ function lpMargin(){const M=LP_M;let s=`<rect x="${-M}" y="${-M}" width="${LP_W+
   return s}
 
 const CSS = `
-@font-face{font-family:"LF Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"LF Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"LF Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .lftv{position:absolute;inset:0;background:#3a2a1c;overflow:hidden;font-family:"LF Body",Nunito,system-ui,sans-serif}
 .lf3d{position:absolute;inset:0}.lf3d canvas{display:block;width:100%;height:100%}

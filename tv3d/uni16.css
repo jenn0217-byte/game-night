@@ -579,3 +579,36 @@ html.ph body :is(.lfwait>b,.lfq,.lfopt b){font-family:var(--uni-font)!important;
 @font-face{font-family:"LF Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"LSB Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 /* /pic22-p1 */
+
+/* ===== uni16-p22 (Clue and Life: game badge in the bar, straight signs, same lettering, sentence case) ===== */
+html:root :is(.cqtop,.lftop,.hutop) .t{font-size:0!important;display:flex;align-items:center;gap:1rem;background:none}
+html:root :is(.cqtop,.lftop,.hutop) .t:before{content:"";display:block;height:4rem;width:9.87rem;background:url(../gl/tvclue.svg) left center/contain no-repeat}
+html:root .lftop .t:before{width:21.97rem;background-image:url(../gl/tvlife.svg)}
+html:root .hutop .t:before{width:14.57rem;background-image:url(../gl/headsup.svg)}
+html:root :is(.cqtop,.lftop,.hutop) .t small{margin-left:0!important}
+html:root :is(.cqtop,.lftop) .pill{text-transform:none!important;letter-spacing:0!important}
+html:root .lfmo .band{transform:translateX(-110%)}
+html:root .lfmo .strip{transform:translateX(110%)}
+html:root .lfmo.show .band,html:root .lfmo.show .strip,html:root .lfs2 .band,html:root .lfs2 .strip{transform:none}
+html:root .lfmo .band{top:8.6rem;height:12rem}
+html:root .lfmo .strip{top:20.6rem;background:#C2337A;letter-spacing:.04em}
+html:root .lfs2 .strip{top:17rem;background:#C2337A;letter-spacing:.04em}
+html:root .cqmo .band,html:root .cqmo .band h1,html:root .cqmo .strip{transform:none}
+html:root .cqmo.show .band{animation-name:u22band}
+html:root .cqmo .strip{top:18.75rem;letter-spacing:.04em}
+html:root .cqmo .strip:before{display:none}
+html:root .huband,html:root .huband h1,html:root .hustrip{transform:none}
+html:root .huband{top:7.5rem}
+html:root .hustrip{top:16.9rem;letter-spacing:.04em;text-transform:none}
+html:root .huwc.m{transform:none!important}
+html:root .hupop{transform:none;animation-name:u22pop}
+html:root .dptv .ban,html:root .lpban{transform:translateX(-50%)}
+html:root .dptv .big{transform:translate(-50%,-50%)}
+html:root :is(.tvkh1,.tvkban,.fbc .xrbig,.fbc .pkbig){transform:none}
+html:root .lcbig{transform:translate(-50%,-50%)}
+html:root .wk2 .famtag{transform:translateX(-50%)}
+html:root .jcard.win{transform:scale(1.05)}
+html:root .over.pod.pod1 .podgame,html:root .over.pod .nextup,html:root .nextup{text-transform:none!important;letter-spacing:0!important}
+@keyframes u22band{from{transform:translateX(-110%)}}
+@keyframes u22pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:none}75%{opacity:1}100%{opacity:0}}
+/* ===== /uni16-p22 ===== */
