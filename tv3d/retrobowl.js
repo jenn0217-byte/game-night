@@ -93,7 +93,7 @@
 .nesbtn i{font:900 16px system-ui;font-style:normal;color:#C8102E;position:absolute;right:-12px;bottom:26px}
 .nesbtn small{font:8px PS2P,monospace;color:#fff;min-height:10px;text-align:center;max-width:90px;line-height:1.4}
 .nes.kick .na{box-shadow:0 4px 0 #5e0614,0 0 0 4px #F2559A;animation:rbpulse .8s ease-in-out infinite}
-@keyframes rbpulse{50%{box-shadow:0 4px 0 #5e0614,0 0 0 9px rgba(255,225,74,.3)}}
+@keyframes rbpulse{50%{box-shadow:0 4px 0 #5e0614,0 0 0 9px rgba(255,79,154,.3)}}
 
 #app:has(.nes){max-width:none}
 .sn{display:flex;height:calc(100vh - 146px);height:calc(100dvh - 146px);min-height:190px}
@@ -125,7 +125,7 @@
 .sb small{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:7px PS2P,monospace;text-align:center;line-height:1.3;width:110%;white-space:normal;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 .sb i{display:none}.sb button:disabled+i+small{font-size:13px;color:rgba(255,255,255,.75)}.snL .dpad.off{opacity:.75;filter:none}
 .nes.kick .sb.a button{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 4px #F2559A;animation:rbpulse2 .8s ease-in-out infinite}
-@keyframes rbpulse2{50%{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 9px rgba(255,225,74,.35)}}
+@keyframes rbpulse2{50%{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 0 9px rgba(255,79,154,.35)}}
 .nesbar{margin-bottom:2px}
 
 html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
@@ -275,7 +275,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .ii .play{width:100%;max-width:230px;height:64px;border-radius:8px;box-shadow:0 0 0 3px #bdb6b1,inset 0 0 0 1px rgba(0,0,0,.2)}
 .ii .snss span{font:900 9px system-ui;font-style:normal;letter-spacing:1px;color:#7b7570}
 .nes.flash .iib{animation:rbflash .7s ease-out}
-@keyframes rbflash{0%{box-shadow:0 0 0 6px #F2559A,0 0 30px 10px rgba(255,213,74,.7)}100%{box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #c3bdb8,0 3px 0 #bdb6b1,0 7px 0 #a9a29d,0 16px 22px rgba(60,50,45,.28)}}
+@keyframes rbflash{0%{box-shadow:0 0 0 6px #F2559A,0 0 30px 10px rgba(255,79,154,.7)}100%{box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #c3bdb8,0 3px 0 #bdb6b1,0 7px 0 #a9a29d,0 16px 22px rgba(60,50,45,.28)}}
 .ii .sb button:not(:disabled):active{filter:brightness(1.08)}
 
 .ii .nesM canvas.play{position:static!important;inset:auto;z-index:1;pointer-events:none}
@@ -428,7 +428,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     if (p.wx === 'rain') { c.strokeStyle = 'rgba(200,215,255,.35)'; c.lineWidth = .12; const t = now / 1000; for (let i = 0; i < 90; i++) { const x = ((i * 37.7 + t * 30) % 110) - 5, y = ((i * 13.3 + t * 70) % (H + 10)) - 5; c.beginPath(); c.moveTo(x, y); c.lineTo(x - .8, y + 2.6); c.stroke() } c.fillStyle = 'rgba(40,50,80,.12)'; c.fillRect(0, 0, W, H) }
     if (p.wx === 'snow') { c.fillStyle = 'rgba(255,255,255,.85)'; const t = now / 1000; for (let i = 0; i < 70; i++) { const x = ((i * 41.3 + Math.sin(t + i) * 3 + t * 4) % 104) - 2, y = ((i * 17.9 + t * 9) % (H + 4)) - 2; c.beginPath(); c.arc(x, y, .25 + (i % 3) * .12, 0, 7); c.fill() } }
     if (G.rp) { c.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 0; y < H; y += .8) c.fillRect(0, y, W, .25); const ry = H * 15 / 240 + 2.2; c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(W - 15.5, ry - 1.6, 13.5, 3.2); c.fillStyle = '#E4002B'; c.beginPath(); c.arc(W - 13.8, ry, .7, 0, 7); c.fill(); c.font = '1.5px PS2P,monospace'; c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('REPLAY', W - 12.6, ry + .1) }
-    if (G.ban && performance.now() - G.ban.t < 1400) { c.font = '2.4px PS2P,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = .5; c.strokeStyle = '#000'; c.strokeText(G.ban.txt, W / 2, H * .3); c.fillStyle = '#FFE14A'; c.fillText(G.ban.txt, W / 2, H * .3) }
+    if (G.ban && performance.now() - G.ban.t < 1400) { c.font = '2.4px PS2P,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = .5; c.strokeStyle = '#000'; c.strokeText(G.ban.txt, W / 2, H * .3); c.fillStyle = '#FFB3D4'; c.fillText(G.ban.txt, W / 2, H * .3) }
     c.restore();
     // a big play just ended: show it again, slower
     if (G.rpWant && S.res && !G.rp && S.t - S.res.t > .9 && G.frames && G.frames.length > 30) { G.rpWant = 0; const f = G.frames.slice(-180); G.rp = { f, k: 0, len: f.length / 60, end: snapF(S) } }
@@ -614,7 +614,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     const los = W * .88, sx = (los - 8) / mx, X = d => los - d * sx, Y = y => 4 + (y / 53.3) * (H - 8);
     c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; for (let d = 5; d < mx; d += 5) { c.beginPath(); c.moveTo(X(d), 0); c.lineTo(X(d), H); c.stroke() }
     c.strokeStyle = '#5B8CFF'; c.lineWidth = 2; c.beginPath(); c.moveTo(los, 0); c.lineTo(los, H); c.stroke();
-    rt.forEach(q => { const col = q.r === 'RB' ? '#9CC0FF' : q.s ? '#FFE14A' : '#fff'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
+    rt.forEach(q => { const col = q.r === 'RB' ? '#9CC0FF' : q.s ? '#FFB3D4' : '#fff'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.2; c.lineJoin = 'round'; c.beginPath();
       q.p.forEach(([d, y], i) => i ? c.lineTo(X(d), Y(y)) : c.moveTo(X(d), Y(y))); c.stroke();
       const n = q.p.length; if (n > 1) { const [d1, y1] = q.p[n - 2], [d2, y2] = q.p[n - 1], an = Math.atan2(Y(y2) - Y(y1), X(d2) - X(d1)), ex = X(d2), ey = Y(y2); c.beginPath(); c.moveTo(ex + Math.cos(an) * 6, ey + Math.sin(an) * 6); c.lineTo(ex + Math.cos(an + 2.5) * 6, ey + Math.sin(an + 2.5) * 6); c.lineTo(ex + Math.cos(an - 2.5) * 6, ey + Math.sin(an - 2.5) * 6); c.fill() }
       const [d0, y0] = q.p[0]; c.beginPath(); c.arc(X(d0), Y(y0), 3.5, 0, 7); c.fill(); if (q.t) { c.font = '800 9px system-ui'; c.fillText(q.t, X(d0) + 5, Y(y0) - 4) } });
@@ -655,7 +655,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       c.setLineDash([4, 4]); c.strokeStyle = 'rgba(60,60,70,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(q.px, q.py); c.stroke(); c.setLineDash([]);
       c.strokeStyle = '#D3202E'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(tx, ty); c.stroke();
       const an = Math.atan2(ty - ay, tx - ax); c.fillStyle = '#D3202E'; c.beginPath(); c.moveTo(tx + Math.cos(an) * 11, ty + Math.sin(an) * 11); c.lineTo(tx + Math.cos(an + 2.4) * 12, ty + Math.sin(an + 2.4) * 12); c.lineTo(tx + Math.cos(an - 2.4) * 12, ty + Math.sin(an - 2.4) * 12); c.fill();
-      const bw = r.width * .5, bx = r.width / 2 - bw / 2, by = r.height * .86; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, by, bw, 7); c.fillStyle = k > .85 ? '#D3202E' : '#F2B21B'; c.fillRect(bx, by, bw * k, 7) };
+      const bw = r.width * .5, bx = r.width / 2 - bw / 2, by = r.height * .86; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, by, bw, 7); c.fillStyle = k > .85 ? '#D3202E' : '#FF6FAE'; c.fillRect(bx, by, bw * k, 7) };
     z.addEventListener('pointerdown', e => { kind = z.dataset.k || ''; if (!kind) return; e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id) } catch (_) { } const q = loc(e); hap('tap');
       if (kind === 'stick') { o = q; placeStick(q.px, q.py); z.classList.add('on'); knob.style.transform = ''; z._sv = { x: 0, y: 0 }; L.g('stick', z._sv); clearInterval(z._hb); z._hb = setInterval(() => { if (id != null && z._sv) L.g('stick', z._sv) }, 250) }
       else { p0 = q; z.classList.add('on'); L.g('pad', Object.assign({ k: 'd' }, nrm(q))) } });

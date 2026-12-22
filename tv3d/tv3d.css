@@ -425,3 +425,29 @@ html.land:not(.big):not(.ovl) #tvwrap{background:none}
 html.land #gm .skpad:not(.g2) b{font-size:32px;white-space:nowrap}html.land #gm .skpad:not(.g2) span{font-size:17px}
 html.land body #gm#gm .snduck small{font-size:17px;line-height:1.15}html.land body #gm#gm .snhd small{font-size:17px}html.land body #gm#gm .sntg>span{font-size:15px}html.land body #gm#gm .snthrow span{font-size:17px}html.land body #gm#gm .snstick span{font-size:15px}
 /* gnwrd-p1 */@media (orientation:landscape){html:root:root:root body .bgseg.bgseg.bgseg.bgseg button{font-size:13px!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}}
+/*bn22y-p1*/
+/* bn22y: leftover yellow on game screens -> pink (Jen: no yellow). Last sheet on tv.html and play.html. Off: ?bn22y=0 */
+html:has(#intro:not(.out)) #tb21{visibility:hidden} /* no turn banner on top of the opening screen */
+html body .cntok .on,html body .cntok i.on{background:var(--pink,#FF4F9A)!important;box-shadow:none!important}
+html body .cnside .cnclue.card.v2{box-shadow:0 0 0 .3rem var(--pink,#FF4F9A)!important}
+html body .dgp .rl{background:var(--pink,#FF4F9A)!important;color:#fff!important}
+html body .huspot .hubig{box-shadow:0 0 0 .5rem #fff!important}
+html body .bfdots .n{background:var(--pink,#FF4F9A)!important}
+html body .bfbar>*{background:var(--pink,#FF4F9A)!important}
+html body .fbroot .xstrip .xfill{background:#2A2D3A!important}
+html body .fbroot .xbadge>*:first-child{color:#FFD1E5!important}
+html body .fbroot .xhd .pksc{color:#FFD1E5!important}
+html body .fbc .mlbook{background:#fff!important;border-color:var(--pink,#FF4F9A)!important;box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 10px #FFB3D4!important}
+html body .rb3sb .s0,html body .rb3sb .s1,html body .rs3sb .sc,html body .rs3sb .sc *{color:#fff!important}
+html body .tsc .tlk{background:var(--pink,#FF4F9A)!important;color:#fff!important}
+html.ph body .cqph .cqshow:not(.off),html.ph body .cqph .cqgot .cqcard{background:#fff!important;border-color:var(--pink,#FF4F9A)!important}
+html.ph body .cqph .cqshow.off{background:#fff!important}
+html body .bxhud .bxcard{border-color:var(--pink,#FF4F9A)!important}
+html body .bxhud .bxcard .bxvs{color:#FFD1E5!important}
+html.ph body .tvkph .tvkstart{background:linear-gradient(#FFF0F6,#FFDDEC)!important}
+html.ph body .tvkph .tvkstart b{font:600 28px/1.15 Fredoka,sans-serif!important;color:#B4256A!important;text-shadow:none!important}
+html.ph body .tvkph .tvkstart span{color:#2A2D3A!important;opacity:1!important;text-shadow:none!important}
+html.ph body .tvkph .tvkstart .btn.pink{background:#2A2D3A!important;color:#fff!important;opacity:1!important}
+html.ph body .tvkph .tvkstart .link{color:#B4256A!important;min-height:44px}
+html.ph body .tvkph .mtr .mk{background:var(--pink,#FF4F9A)!important;box-shadow:0 0 0 2px #fff!important}
+/*bn22y-end*/

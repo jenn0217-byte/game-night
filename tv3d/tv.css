@@ -85,7 +85,7 @@ html.tv body{height:100vh;width:100vw;overflow:hidden;color:#fff;
 #intro .ilogo{position:relative;text-align:center;animation:ilogo 2.6s ease both}
 #intro .ilogo .lavi{width:16rem}
 #intro .ilogo b{display:block;font-size:6rem;font-weight:900;letter-spacing:-.03em;color:#fff;text-shadow:0 0 1.4rem rgba(255,79,123,.9),0 0 3rem rgba(255,79,123,.5)}
-#intro .ilogo small{display:block;font-size:1.6rem;font-weight:900;letter-spacing:.5em;color:#FFC83D;margin-top:.4rem}
+#intro .ilogo small{display:block;font-size:1.6rem;font-weight:900;letter-spacing:.5em;color:#FFD1E5;margin-top:.4rem}
 @keyframes ilogo{0%{opacity:0;transform:scale(1.4);filter:blur(1rem)}20%{opacity:1;transform:none;filter:none}80%{opacity:1}100%{opacity:1}}
 #intro.out{animation:iout .6s ease forwards}@keyframes iout{to{opacity:0;visibility:hidden}}
 /* TV board (phone app games shown big) */

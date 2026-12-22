@@ -281,7 +281,7 @@
       const k = Math.min(1, l / (r.width * .5)), tx = ax + dx / l * (30 + 70 * k), ty = ay + dy / l * (30 + 70 * k);
       c.strokeStyle = '#1E8E3E'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(tx, ty); c.stroke();
       const an = Math.atan2(ty - ay, tx - ax); c.fillStyle = '#1E8E3E'; c.beginPath(); c.moveTo(tx + Math.cos(an) * 11, ty + Math.sin(an) * 11); c.lineTo(tx + Math.cos(an + 2.4) * 12, ty + Math.sin(an + 2.4) * 12); c.lineTo(tx + Math.cos(an - 2.4) * 12, ty + Math.sin(an - 2.4) * 12); c.fill();
-      const bw = r.width * .5, bx = r.width / 2 - bw / 2, by = r.height * .86; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, by, bw, 7); c.fillStyle = k > .86 ? '#D3202E' : '#F2B21B'; c.fillRect(bx, by, bw * k, 7) };
+      const bw = r.width * .5, bx = r.width / 2 - bw / 2, by = r.height * .86; c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(bx, by, bw, 7); c.fillStyle = k > .86 ? '#D3202E' : '#FF6FAE'; c.fillRect(bx, by, bw * k, 7) };
     z.addEventListener('pointerdown', e => { kind = z.dataset.k || ''; if (!kind) return; e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id) } catch (_) { } const q = loc(e); hap('tap');
       if (kind === 'stick') { o = q; placeStick(q.px, q.py); z.classList.add('on'); knob.style.transform = ''; z._sv = { x: 0, y: 0 }; L.g('stick', z._sv); clearInterval(z._hb); z._hb = setInterval(() => { if (id != null && z._sv) L.g('stick', z._sv) }, 250) }
       else { p0 = q; z.classList.add('on'); L.g('pad', Object.assign({ k: 'd' }, nrm(q))) } });
