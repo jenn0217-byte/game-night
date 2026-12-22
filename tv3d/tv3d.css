@@ -475,3 +475,36 @@ html body .qbmsg .qbres b{background:none!important;box-shadow:none!important;bo
 /* wk-p41 */@media(min-width:600px){html body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(auto-fit,84px);justify-content:center;gap:10px}}
 
 /* wk-p42 */html body .arsight{position:absolute!important;left:0;top:0;width:200px;height:120px;opacity:0;pointer-events:none;z-index:-1}html body .arpad span{text-wrap:balance}
+/*bn22h*/
+/* "You're up!" pages: the figure gives way so the Ready button and the aim row stay on screen */
+html.ph .waitbox:has(>.btn)>.fig,html.ph .waitbox:has(>.btn)>.fig svg,html.ph .waitbox:has(>.btn)>.fig img{max-height:max(84px,calc(100dvh - 400px))!important}
+html.ph .waitbox:has(>.btn){justify-content:safe center!important;gap:8px}
+html body .fbc .mlbook{justify-content:safe center!important}
+/* side lists: only whole lines show, a line that does not fit is left out */
+html.tv body .cqcase .lns:has(.ln){flex:1 1 0;min-height:0;display:flex;flex-flow:column wrap;align-content:flex-start;overflow:hidden}
+html.tv body .cqcase .ln{width:100%;box-sizing:border-box}
+html.tv body .lfside .lflog{flex-flow:column wrap;align-content:flex-start;-webkit-mask-image:none!important;mask-image:none!important}
+html.tv body .lfside .lflog p{width:100%;box-sizing:border-box}
+html.tv body .lfside .lflog{container-type:size}
+@container (max-height:2.4rem){html.tv body .lfside .lflog p{display:none}}
+/* Clue guess: the faces no longer sit on top of the card names */
+html.tv body .cqmo:has(.watch) .cards{top:23.2rem;transform:scale(.85);transform-origin:50% 0}
+/* Flick Kick with 5 or more players: every row fits (the fifth was cut in half) */
+html.tv .fkside .fkrows:has(.fkrow:nth-child(5)){gap:12px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(5)) .fkrow{padding:10px 22px 10px 14px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(5)) .fkrow .av{width:76px!important;height:76px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(5)) .fkrow .mid b{font-size:36px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(6)){gap:8px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(6)) .fkrow{padding:6px 20px 6px 12px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(6)) .fkrow .av{width:56px!important;height:56px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(6)) .fkrow .mid b{font-size:28px!important}
+html.tv .fkside .fkrows:has(.fkrow:nth-child(6)) .fkrow i{width:26px!important;height:26px!important}
+/* waiting pages on short phones: the words under the figure stay on screen */
+html.ph :is(.waitbox,.cxwait,.sewait,.snwait,.lfwait,.cqwait,.tzwait,.sxwait,.qbwait,.hywait,.fkwait,.bgwait,.hxwait,.cywait,.plwait,.pbwait,.lpp:not(:has(.lprk)))>:is(.fig,svg.fig,.fkfig){max-height:max(84px,calc(100dvh - 400px))}
+html.ph :is(.waitbox,.cxwait,.sewait,.snwait,.lfwait,.cqwait,.tzwait,.sxwait,.qbwait,.hywait,.fkwait,.bgwait,.hxwait,.cywait,.plwait,.pbwait,.lpp)>:is(.fig,.fkfig) :is(svg,img){max-height:inherit}
+/* Hangman: long words fit (the last letters of a 12 letter word were behind the score cards) */
+html body .hgtv .hgw:has(.t:nth-child(10)){gap:6px}
+html body .hgtv .hgw:has(.t:nth-child(10)) .t{width:58px;height:78px;font-size:46px}
+html body .hgtv .hgw:has(.t:nth-child(13)) .t{width:50px;height:70px;font-size:40px}
+html body .hgtv .hgw:has(.t:nth-child(15)) .t{width:42px;height:60px;font-size:34px}
+/*bn22h-end*/
