@@ -39,6 +39,16 @@ export const CFG = {
   mini_tier: { leg: 1, none: 1, undies: 1, skpat: 'mtier', skirt: .016, short: .8, tiers: .005 }, mini_sequin: { leg: 1, none: 1, undies: 1, skpat: 'sparkle', skirt: .004, short: .78 },
   mini_leopard: { leg: 1, none: 1, undies: 1, skpat: 'mleo', skirt: .008, short: .8 },
   baggy_jeans: { leg: 1, none: 1, baggy: 1, jpat: 'denim' }, flare_leggings: { leg: 1, none: 1, flare: 1, jpat: 'legging', hide: 1 },
+  /* wear-p10 */
+  sun_hat:        { bone: 'head', deform: [-.02, .07], clip: { n: [0, .12, 1], p: [0, -.18, .934] } },
+  beret:          { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .957] } },
+  cowboy_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .06, 1], p: [0, -.18, .953] } },
+  flower_crown:   { bone: 'head', deform: [-.03, .08] }, cat_ears: { bone: 'head', deform: [-.03, .08] }, butterfly_clips: { bone: 'head', deform: [-.03, .08] },
+  glasses_star:   { bone: 'head' }, glasses_cateye: { bone: 'head' }, heart_earrings: { bone: 'head', tuck: 1 },
+  pearl_necklace: { bone: 'chest' }, heart_locket: { bone: 'chest' }, cozy_scarf: { bone: 'chest' }, butterfly_wings: { bone: 'chest' },
+  varsity_jacket: { body: 1, pat: 'varsity' }, soccer_jersey: { body: 1, pat: 'soccer' }, striped_tee: { body: 1, pat: 'stripes', none: 1 }, tiedye_tee: { body: 1, pat: 'tiedye', none: 1 }, heart_sweater: { body: 1, pat: 'hearts', none: 1 },
+  flower_dress: { body: 1, none: 1, undies: 1, pat: 'flowers', skirtpat: 1, skirt: .016 }, dotty_dress: { body: 1, none: 1, undies: 1, pat: 'dots', skirtpat: 1, skirt: .022 },
+  mary_janes: { feet: 1 }, combat_boots: { feet: 1, tuck: .15 }, heart_sneakers: { feet: 1 },
   backpack:       { bone: 'chest', drape: { x: .095, top: .595, bot: .385, back: -.18 } },
 };
 const HC = [0, .86, -.005];           // head centre, body (root) space, three axes
@@ -56,7 +66,7 @@ export function captureRest(P) {
   return (P.wearRest = R);
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
-  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=1').then(g => { g.scene.updateMatrixWorld(true); const L = [];
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + '.glb?v=2').then(g => { g.scene.updateMatrixWorld(true); const L = [];
     g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
@@ -101,14 +111,15 @@ function hairFx(P, fx) {
   for (const [src, ms] of groups) {
     const any = fx.clip.length || fx.tuck || fx.drape; if (!any) { for (const m of ms) m.geometry = src; continue }
     const M = rootM(P, ms[0]), Mi = M.clone().invert(); const g = src.clone(); const p = g.attributes.position, v = new T.Vector3(), n = p.count;
-    const W = new Float32Array(n * 3);
+    const W = new Float32Array(n * 3), pony = /Pony/i.test(P.hairK || (P.L || {}).hairstyle || ''), keepP = pony && new Uint8Array(n);
     for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); let { x, y, z } = v;
-      if (fx.tuck) { const ax = Math.abs(x), wx = sm(.08, .125, ax), wy = sm(.62, .70, y) * (1 - sm(.79, .83, y)), zt = -.078; if (z > zt) z += (zt - z) * wx * wy }
+      if (pony && z < -.158) for (const c of fx.clip) { keepP[i] = 1; const nl = Math.hypot(...c.n), d = ((x - c.p[0]) * c.n[0] + (y - c.p[1]) * c.n[1] + (z - c.p[2]) * c.n[2]) / nl + .03; z += .058 * sm(-.13, .02, d) * (1 - sm(-.185, -.158, z)); if (d > 0) { const k = (.028 * (1 - Math.exp(-d / .028)) - d) / nl; x += c.n[0] * k; y += c.n[1] * k; z += c.n[2] * k } }
+      if (fx.tuck) { const ax = Math.abs(x), wx = sm(.08, .125, ax), wy = sm(.50, .70, y) * (1 - sm(.80, .95, y)), zt = -.078; if (z > zt) z += (zt - z) * wx * wy }
       if (fx.drape) { const d = fx.drape, ax = Math.abs(x), wx = 1 - sm(d.x, d.x + .055, ax), wy = 1 - sm(d.top, d.top + .11, y), zt = d.back; if (z < -.02 && z > zt) z += (zt - z) * wx * wy }
       v.set(x, y, z); W[3 * i] = x; W[3 * i + 1] = y; W[3 * i + 2] = z; v.applyMatrix4(Mi); p.setXYZ(i, v.x, v.y, v.z) }
     p.needsUpdate = true;
     if (fx.clip.length) { if (!g.index) { const ix = []; for (let i = 0; i < n; i++) ix.push(i); g.setIndex(ix) } const ix = g.index.array, keep = [];
-      const above = i => { for (const c of fx.clip) { if ((W[3 * i] - c.p[0]) * c.n[0] + (W[3 * i + 1] - c.p[1]) * c.n[1] + (W[3 * i + 2] - c.p[2]) * c.n[2] > .004) return true } return false };
+      const above = i => { if (keepP && keepP[i]) return false; for (const c of fx.clip) { if ((W[3 * i] - c.p[0]) * c.n[0] + (W[3 * i + 1] - c.p[1]) * c.n[1] + (W[3 * i + 2] - c.p[2]) * c.n[2] > .004) return true } return false };
       for (let t = 0; t < ix.length; t += 3) if (!(above(ix[t]) || above(ix[t + 1]) || above(ix[t + 2]))) keep.push(ix[t], ix[t + 1], ix[t + 2]);
       g.setIndex(keep) }
     if (fx.tuck || fx.drape) g.computeVertexNormals();
@@ -171,9 +182,9 @@ function liteTick(P, bone) { const L = liteState(P), v = L.v; bone.getWorldPosit
 export function liteHue(P, h) { const L = liteState(P); L.hue = h; liteSet(P) }
 // ---- outfits (w-body): gn3d swaps the top (sweater / hoodie / tee) and colour; here: add-on parts on the chest, cloth pattern, puffy quilting
 function bodyItem(P, it, parts) { const R = P.wearRest;
-  for (const part of parts) { const bn = /^hip_/.test(part.name) ? 'hips' : 'chest', bone = P.bones[bn], BM = R.bone[bn]; if (!bone || !BM) continue; const inv = BM.clone().invert(); let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
+  for (const part of parts) { const bn = /^hip_/.test(part.name) ? 'hips' : 'chest', bone = P.bones[bn], BM = R.bone[bn]; if (!bone || !BM) continue; const inv = BM.clone().invert(); let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) } else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
     const mm = new T.Mesh(part.geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
-    const o = new T.Mesh(part.geo, outline(.0016)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } }
+    if (/stitch/.test(part.name || '')) continue; const o = new T.Mesh(part.geo, outline(.0016)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } }
 const TOPM = /^MAT-(body_hoodie2?|body_hoodie_line|mk_rib)$/, LEGM = /^MAT-body_jeans$/;
 const PAT = {
   knit: `float rib=.93+.07*sin(q.x*900.); c*=rib; float y=q.y; float d=abs(fract(q.x*26.)-.5)*2.; float band=step(abs(y-.53),.028)*step(abs(y-.53)/.028,1.-d);
@@ -195,7 +206,21 @@ const PAT = {
     c=mix(c,c*.6,.5*clamp(t1+t2,0.,1.)); c=mix(c,vec3(.75,.12,.15),clamp(t3,0.,1.)*.8); c*=sh;`,
   tights: `float L=step(q.y,.315)*step(abs(q.x+.003),.092); float sh=.75+.5*pow(abs(sin(atan(q.x,q.z)*2.)),6.); c=mix(c,vec3(.028,.028,.034)*sh,L);`,
   legging: `c*=.9+.12*pow(abs(sin(atan(q.x,q.z)*2.)),8.);`,
-  leather: `c*=.96;`,
+  leather: `float n=fract(sin(dot(floor(q.xy*620.),vec2(12.9898,78.233)))*43758.5453); c*=.95+.05*n;`,
+  /* wear-p10. pl = soft edge: 1 inside, 0 outside */
+  stripes: `float y=fract(q.y*21.+.1), w=max(fwidth(q.y*21.),.02); float s=smoothstep(.5-w,.5+w,y)-smoothstep(1.-w,1.,y); float ar=step(.104,abs(q.x)); c=mix(c,vec3(.975,.955,.92),s);`,
+  tiedye: `vec2 d=vec2(q.x+.003,q.y-.50); float r=length(d)*(1.+.12*sin(atan(d.y,d.x)*5.)); float a=atan(d.y,d.x)+r*26.; float f=fract(a/6.2832*2.+.12*sin(r*140.)+.05*sin(q.x*310.)*sin(q.y*270.));
+    f=clamp(f,0.,.9999); vec3 k1=c, k2=vec3(1.,.80,.36), k3=vec3(.30,.78,.80), k4=vec3(.60,.42,.92); float g=f*4.; vec3 t=g<1.?mix(k1,k2,smoothstep(.55,1.,g)):g<2.?mix(k2,k3,smoothstep(.55,1.,g-1.)):g<3.?mix(k3,k4,smoothstep(.55,1.,g-2.)):mix(k4,k1,smoothstep(.55,1.,g-3.));
+    c=mix(vec3(.98,.96,.95),t,.86); c=mix(c,vec3(1.,.97,.95),.75*smoothstep(.016,.004,r));`,
+  hearts: `vec2 g=vec2((q.x+.003)*25.,(q.y-.02)*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; float fr=step(-.02,q.z); p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(d)+.02; float h=1.-smoothstep(.42-w,.42+w,d);
+    c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(.392,q.y)*step(q.y,.60));`,
+  dots: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*4.775,q.y*42.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*3.342,q.y*42.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; float d=length(p), w=fwidth(g.y)+.01; c=mix(c,vec3(.99,.97,.94),1.-smoothstep(.25-w,.25+w,d)); float b=step(abs(q.y-.394),.0075); c=mix(c,vec3(.05,.03,.04),b);`,
+  flowers: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*3.183,q.y*28.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*2.228,q.y*28.); vec2 cl=floor(g); vec2 rn=fract(sin(vec2(dot(cl,vec2(12.9,78.2)),dot(cl,vec2(39.3,11.1))))*43758.5); vec2 p=fract(g)-.5-(rn-.5)*.24; float r=length(p), an=atan(p.y,p.x)+rn.x*6.; float w=fwidth(r)+.01;
+    float R=(.30+.09*rn.y)*(.72+.28*abs(cos(an*2.5))); float fl=1.-smoothstep(R-w,R+w,r); vec3 fc=rn.x<.45?vec3(1.,.98,.95):rn.x<.75?vec3(1.,.62,.76):vec3(1.,.86,.45); vec2 l=p-vec2(.30,-.27); float lf=1.-smoothstep(.0,.04,length(l*vec2(1.,2.1)*mat2(.8,.6,-.6,.8))-.11); c=mix(c,vec3(.30,.60,.36),lf); c=mix(c,fc,fl); c=mix(c,vec3(.98,.70,.18),1.-smoothstep(.085-w,.085+w,r));
+    float b=step(abs(q.y-.394),.0065); c=mix(c,vec3(1.,.97,.94),b);`,
+  soccer: `float ar=abs(q.x+.003); float w=.0008; float sd=smoothstep(.062-w,.062+w,ar)*step(ar,.098)*step(q.y,.545); c=mix(c,c*.72,sd); float pin=fract(q.x*62.); c*=1.-.07*step(.5,pin)*(1.-sd); float sl=step(.108,ar)*step(q.y,.527+.0*ar); float hem=step(q.y,.374); float st=smoothstep(.0014,.0006,abs(ar-.0615))*step(q.y,.545); c=mix(c,vec3(.99,.98,.97),clamp(sl+hem+st,0.,1.));`,
+  varsity: `float ar=abs(q.x+.003); float sl=smoothstep(.0985,.0995,ar+.16*(q.y-.56)*step(.50,q.y)); float cf=step(.112,ar)*step(q.y,.402); vec3 b0=c; c=mix(c,vec3(.97,.94,.87),sl*(1.-cf)); float s1=step(abs(q.y-.374),.0030)+step(abs(q.y-.362),.0018); c=mix(c,vec3(.97,.94,.87),clamp(s1,0.,1.)*(1.-step(.112,ar)));
+    float s2=step(abs(q.y-.374),.0045); c=mix(c,vec3(.97,.94,.87),cf*s2);`,
   /* wear-p9 */ undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
   mjean: `float a=atan(q.x+.003,q.z-.01);float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);
     float hy=smoothstep(.312,.302,q.y); float fr=fract(sin(dot(floor(vec2(a*90.,q.y*700.)),vec2(12.9,78.2)))*43758.5); c=mix(c,min(c*1.7+.12,vec3(1.)),hy*(.45+.55*fr));
