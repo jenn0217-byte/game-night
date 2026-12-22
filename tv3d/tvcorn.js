@@ -148,7 +148,8 @@
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.autoClear = false;
     const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.fog = new T.Fog('#cdeeff', 30, 80);
-    const sky = new T.Mesh(new T.SphereGeometry(90, 24, 12), new T.MeshBasicMaterial({ map: skyTex(T), side: T.BackSide, fog: false })); scene.add(sky);
+    const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) { SCN1.sky(T, scene, { r: 170, seed: 12, clouds: 9 }); scene.fog.near = 60; scene.fog.far = 220 }
+    const sky = new T.Mesh(new T.SphereGeometry(90, 24, 12), new T.MeshBasicMaterial({ map: skyTex(T), side: T.BackSide, fog: false })); if (!SCN1) scene.add(sky);
     const cam = new T.PerspectiveCamera(36, 16 / 9, 0.05, 200), pip = new T.PerspectiveCamera(30, .75, 0.05, 30);
     scene.add(new T.HemisphereLight('#ffffff', '#6a8a40', 1.5));
     const sun = new T.DirectionalLight('#fff6e0', 2.6); sun.position.set(4, 9, -1); sun.target.position.set(0, 0, -4); sun.castShadow = true;
@@ -170,7 +171,11 @@
     for (let x = -12; x <= 12; x += .32) { const p = new T.Mesh(new T.BoxGeometry(.12, 1.1, .04), fenceM); p.position.set(x, .55, -14); p.castShadow = true; scene.add(p) }
     for (const y of [.35, .8]) { const r = new T.Mesh(new T.BoxGeometry(24, .08, .04), fenceM); r.position.set(0, y, -14.05); scene.add(r) }
     const trunkM = new T.MeshStandardMaterial({ color: '#8a5a32', roughness: .9 }), leafM = [new T.MeshStandardMaterial({ color: '#3f9a3a', roughness: .9 }), new T.MeshStandardMaterial({ color: '#4fb245', roughness: .9 })];
-    for (const [x, z, s] of [[-6, -16, 1.4], [-3.5, -18, 1.1], [4.5, -16.5, 1.3], [7.5, -13, 1.0], [-8, -9, 1.2], [8.5, -6, 1.3], [-8.5, -2, 1.0], [9, 1, 1.1], [2, -19, 1.2]]) {
+    if (SCN1) { const Q = SCN1.rng(31), tr = [[-6, -16.4, 1.4], [-3.4, -18.4, 1.1], [4.5, -16.9, 1.3], [8.2, -14.5, 1.2], [-9.2, -10, 1.35], [9.6, -7, 1.4], [-9.8, -3, 1.2], [10, 0, 1.2], [1.6, -20, 1.3]].map(([x, z, s], i) => ({ x, z, h: 3.5 * s, k: [0, 2, 0, 1, 0, 0, 1, 0, 2][i] }));
+      for (let i = 0; i < 26; i++) { const a = i / 25 * 2 - 1; tr.push({ x: a * 36, z: -24 - Q() * 11 + Math.abs(a) * 5, h: 4.6 + Q() * 2.6, k: i % 4 === 2 ? 2 : i % 6 === 1 ? 1 : 0 }) } SCN1.trees(T, scene, tr, { near: 22 });
+      const bs = []; for (let i = 0; i < 15; i++) bs.push([-11.5 + i * 1.64 + Q() * .5, -13.45 + Q() * .2, .42 + Q() * .2]); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) bs.push([s * (6.6 + Q() * 1.6), -11.5 + i * 2.6 + Q(), .5 + Q() * .3]); SCN1.bushes(T, scene, bs);
+      const fl = []; for (let i = 0; i < 520; i++) { const s = Q() < .5 ? 1 : -1; fl.push(i < 170 ? [-11 + Q() * 22, -12.9 + Q() * 1.1, .9 + Q() * .7] : [s * (2.5 + Q() * Q() * 8), 1.5 - Q() * 14, .6 + Q() * .7]) } SCN1.flora(T, scene, fl, { flowers: .34 }) }
+    for (const [x, z, s] of SCN1 ? [] : [[-6, -16, 1.4], [-3.5, -18, 1.1], [4.5, -16.5, 1.3], [7.5, -13, 1.0], [-8, -9, 1.2], [8.5, -6, 1.3], [-8.5, -2, 1.0], [9, 1, 1.1], [2, -19, 1.2]]) {
       const t = new T.Mesh(new T.CylinderGeometry(.12 * s, .16 * s, 1.4 * s, 8), trunkM); t.position.set(x, .7 * s, z); t.castShadow = true; scene.add(t);
       for (let k = 0; k < 3; k++) { const b = new T.Mesh(new T.SphereGeometry((.9 - k * .18) * s, 14, 10), leafM[k % 2]); b.position.set(x + (k - 1) * .3 * s, (1.7 + k * .55) * s, z + (k % 2) * .2); b.castShadow = true; scene.add(b) }
     }
@@ -179,7 +184,7 @@
     for (const s of [-1, 1]) for (let i = 0; i <= 24; i++) { const k = i / 24, z = 1.5 + (-9.8 - 1.5) * k, y = 2.95 - Math.sin(k * Math.PI) * .5; const b = new T.Mesh(new T.SphereGeometry(.05, 8, 6), new T.MeshBasicMaterial({ color: ['#ffd84a', '#ff6b9a', '#4fd1c5', '#ffffff'][i % 4] })); b.position.set(s * 3.6, y, z); scene.add(b); bulbs.push(b) }
     const flagCols = ['#1F6BFF', '#FF2D87', '#FFD84A', '#2BB673', '#FF9F1C'];
     for (let i = 0; i < 18; i++) { const k = i / 17, x = -3.6 + 7.2 * k, y = 3.0 - Math.sin(k * Math.PI) * .45; const f = new T.Mesh(new T.ConeGeometry(.09, .22, 3), new T.MeshStandardMaterial({ color: flagCols[i % 5] })); f.rotation.x = Math.PI; f.position.set(x, y - .12, -11.5); scene.add(f) }
-    const cl = cloudTex(T); for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: cl, fog: false, transparent: true, opacity: .95 })); s.scale.set(12, 6, 1); s.position.set(-40 + i * 10, 18 + (i % 3) * 4, -60 + (i % 2) * 10); scene.add(s) }
+    const cl = cloudTex(T); for (let i = 0; i < (SCN1 ? 0 : 9); i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: cl, fog: false, transparent: true, opacity: .95 })); s.scale.set(12, 6, 1); s.position.set(-40 + i * 10, 18 + (i % 3) * 4, -60 + (i % 2) * 10); scene.add(s) }
     const chairs = [['#FF2D87', -3.2, 2.6], ['#FFD84A', 3.2, 2.4], ['#4FA3FF', -3.4, -3], ['#2BB673', 3.4, -4]];
     { /* spx-p7: real folding lawn chairs that stand on the grass (they were a loose seat and back in the air) */
       const fr = new T.MeshStandardMaterial({ color: '#F4F1EE', roughness: .45, metalness: .15 }), tube = (g, x1, y1, z1, x2, y2, z2) => { const a = new T.Vector3(x1, y1, z1), b = new T.Vector3(x2, y2, z2), d = b.clone().sub(a), m = new T.Mesh(new T.CylinderGeometry(.018, .018, d.length(), 8), fr); m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); m.castShadow = true; g.add(m) };

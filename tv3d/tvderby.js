@@ -75,7 +75,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 });
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3d8fe0'); g.addColorStop(.55, '#8fd0ff'); g.addColorStop(1, '#e8f6ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
-    scene.fog = new T.Fog('#cfeaff', 120, 260);
+    scene.fog = new T.Fog('#cfeaff', 120, 260); const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) { SCN1.sky(T, scene, { r: 520, seed: 9, clouds: 11, hills: 0, turn: .2 }); scene.fog.near = 260; scene.fog.far = 900 }
     const cam = new T.PerspectiveCamera(50, 16 / 9, .05, 600);
     scene.add(new T.HemisphereLight('#ffffff', '#4a7a3a', 1.5));
     const sun = new T.DirectionalLight('#fff4dc', 1.7); sun.position.set(-30, 60, 40); scene.add(sun);
@@ -85,6 +85,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     grass.repeat.set(6, 6);
     const ground = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshLambertMaterial({ map: grass })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, -150); scene.add(ground);
     const dirtM = new T.MeshLambertMaterial({ color: '#c8925a' });
+    if (SCN1) { dirtM.color.set('#ffffff'); dirtM.map = C(T, 512, 512, (x, w, h) => { x.fillStyle = '#c58d55'; x.fillRect(0, 0, w, h); const q = SCN1.rng(4); for (let i = 0; i < 90; i++) { const a = q() * w, b = q() * h, r = 20 + q() * 50, g = x.createRadialGradient(a, b, 0, a, b, r), k = q() < .5 ? '176,118,66' : '222,172,116'; g.addColorStop(0, `rgba(${k},.28)`); g.addColorStop(1, `rgba(${k},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2) } SCN1.grain(x, w, h, 5200, ['rgba(120,74,36,.35)', 'rgba(244,206,156,.4)', 'rgba(150,96,50,.3)']) }, true) }
     const diamond = new T.Mesh(new T.PlaneGeometry(29, 29), dirtM); diamond.rotation.set(-Math.PI / 2, 0, Math.PI / 4); diamond.position.set(0, .01, -20.4); scene.add(diamond);
     const inner = new T.Mesh(new T.PlaneGeometry(23.5, 23.5), new T.MeshLambertMaterial({ map: grass })); inner.rotation.set(-Math.PI / 2, 0, Math.PI / 4); inner.position.set(0, .02, -19.4); scene.add(inner);
     const circ = (r, z, y) => { const m = new T.Mesh(new T.CircleGeometry(r, 40), dirtM); m.rotation.x = -Math.PI / 2; m.position.set(0, y || .03, z); scene.add(m); return m };
@@ -95,7 +96,8 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const lineM = new T.MeshBasicMaterial({ color: '#ffffff' });
     for (const s of [-1, 1]) { const len = fenceFt(45) * FT; const l = new T.Mesh(new T.PlaneGeometry(.12, len), lineM); l.rotation.set(-Math.PI / 2, 0, -s * Math.PI / 4); l.position.set(s * len / 2 * Math.SQRT1_2, .04, -len / 2 * Math.SQRT1_2); scene.add(l);
       const box = new T.Mesh(new T.PlaneGeometry(1.2, 1.8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .0 })); scene.add(box) }
-    for (const s of [-1, 1]) { const bx = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1.2, 1.8)), new T.LineBasicMaterial({ color: '#ffffff' })); bx.rotation.x = -Math.PI / 2; bx.position.set(s * .95, .045, .3); scene.add(bx) }
+    if (SCN1) for (const s of [-1, 1]) for (const [w, h, x, z] of [[1.28, .08, 0, -.9], [1.28, .08, 0, .9], [.08, 1.8, -.6, 0], [.08, 1.8, .6, 0]]) { const c = new T.Mesh(new T.PlaneGeometry(w, h), lineM); c.rotation.x = -Math.PI / 2; c.position.set(s * .95 + x, .045, .3 + z); scene.add(c) } /* chalked, not a hair line */
+    for (const s of SCN1 ? [] : [-1, 1]) { const bx = new T.LineSegments(new T.EdgesGeometry(new T.PlaneGeometry(1.2, 1.8)), new T.LineBasicMaterial({ color: '#ffffff' })); bx.rotation.x = -Math.PI / 2; bx.position.set(s * .95, .045, .3); scene.add(bx) }
     // bases
     for (const p of [[19.4, -19.4], [0, -38.8], [-19.4, -19.4]]) { const b = new T.Mesh(new T.BoxGeometry(.38, .08, .38), new T.MeshLambertMaterial({ color: '#fff' })); b.position.set(p[0], .05, p[1]); b.rotation.y = Math.PI / 4; scene.add(b) }
     // outfield wall, warning track and the stands, following the real fence distances
@@ -145,6 +147,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       for (const a of [-58, -95, 58, 95]) { const d = dirV(a), r = rIn(a) + 14, h = 26; const pole = new T.Mesh(new T.CylinderGeometry(.35, .5, h, 10), stepM); pole.position.set(d[0] * r, h / 2, d[1] * r); scene.add(pole);
         const bank = new T.Mesh(new T.BoxGeometry(6, 2.6, .6), new T.MeshBasicMaterial({ color: '#fffbe6' })); bank.position.set(d[0] * r, h + 1.3, d[1] * r); bank.lookAt(0, h, 0); scene.add(bank) }
     }
+    if (SCN1) { const Q = SCN1.rng(6), tr = []; for (const s of [-1, 1]) for (let i = 0; i < 34; i++) { const b = s * (50 + i * 2.1), d = dirV(b), t = Math.min(1, (Math.abs(b) - 47) / 70), e = t * t * (3 - 2 * t), r = fenceFt(45) * FT * (1 - e) + 26 * e + 17 + Q() * 16; tr.push({ x: d[0] * r, z: d[1] * r, h: 11 + Q() * 7, k: i % 4 === 1 ? 2 : i % 7 === 3 ? 1 : 0 }) } SCN1.trees(T, scene, tr, { near: 1 }).forEach(m => { m.castShadow = false }) }
     // a big scoreboard in centre field
     const sbc = document.createElement('canvas'); sbc.width = 512; sbc.height = 256; const sbt = new T.CanvasTexture(sbc); sbt.colorSpace = T.SRGBColorSpace;
     const sb = new T.Mesh(new T.PlaneGeometry(26, 13), new T.MeshBasicMaterial({ map: sbt, toneMapped: false })); sb.position.set(0, 24, -fenceFt(0) * FT - 18); scene.add(sb);
