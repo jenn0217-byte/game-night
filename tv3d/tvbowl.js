@@ -527,7 +527,7 @@
       const r = p.res, resT = r ? (MARK[r.mark] || (r.n === 1 ? '1 pin' : r.n + ' pins')) : '';
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox bwwait">${L.fig(me, 'happy')}<b>You're up!</b><span>Frame ${p.f + 1} of ${p.N}</span><button class="btn pink" data-a="bw-skip">Ready</button>${moRow()}</div>`);
       if (mine && p.phase === 'roll') return paint(el, `<div class="waitbox bwwait"><b>Rolling…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it threw for you' : feel(LAST.bw) || 'Watch the TV')}</span></div>`);
-      if (mine && p.phase === 'show') { if (el.__bwk !== r.k) { el.__bwk = r.k; if (['strike', 'double', 'turkey'].includes(r.mark)) L.buzz && L.buzz([40, 50, 40, 50, 120]); else if (r.mark === 'spare') L.buzz && L.buzz([40, 60, 80]) } return paint(el, `<div class="waitbox bwwait"><b>${esc(resT)}</b>${pinDia(r.left)}<span>${(p.scores[me] || 0)} points</span></div>`) }
+      if (mine && p.phase === 'show') { if (el.__bwk !== r.k) { el.__bwk = r.k; if (['strike', 'double', 'turkey'].includes(r.mark)) L.buzz && L.buzz([40, 50, 40, 50, 120]); else if (r.mark === 'spare') L.buzz && L.buzz([40, 60, 80]) } return paint(el, `<div class="waitbox bwwait"><b>${esc(resT)}</b>${pinDia(r.left)}<span>${(p.scores[me] || 0)} point${((p.scores[me] || 0)) === 1 ? '' : 's'}</span></div>`) }
       return paint(el, `<div class="waitbox bwwait"><b>${nm(S, cur)} is bowling</b>${pinDia(p.phase === 'show' && r ? r.left : p.stand)}<span>${p.phase === 'show' && r ? esc(resT) : `Frame ${p.f + 1} of ${p.N}`}</span><div class="bwlist">${rank}</div></div>`);
     },
     act(a, b) {

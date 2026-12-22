@@ -225,7 +225,7 @@
       <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill y">${nm(S, p.P[0])} presses Start</p></div>`;
     const board = `<div class="dtboard"><h3>${esc(p.label)} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('')}</div>`;
     const darts = `<span class="dtdarts">${[0, 1, 2].map(i => `<i class="${i < p.darts.length ? 'used' : ''}"></i>`).join('')}</span>`;
-    const ban = `<div class="dtban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.mode === '301' ? `${p.left[cur]} to go` : `${p.scores[cur]} points`}</span></div>${darts}</div>`;
+    const ban = `<div class="dtban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.mode === '301' ? `${p.left[cur]} to go` : `${p.scores[cur]} point${(p.scores[cur]) === 1 ? '' : 's'}`}</span></div>${darts}</div>`;
     const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Darts', goal: `${p.label} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`, score: s => valOf(p, s), sub: (s, on) => on ? (p.darts.length < 3 ? `${3 - p.darts.length} ${3 - p.darts.length === 1 ? 'dart' : 'darts'} left` : 'Turn done') : (p.mode === '301' ? 'to go' : 'points'), tag: 'Throwing' }) : ''; /* sbx-p2 shared score panel */
     const last = p.last && p.darts.length ? p.darts[p.darts.length - 1] : null, mood = !last ? 'happy' : last.bust || last.ring === 'out' ? 'sad' : last.ring === 'bull' || last.ring === 'treble' || last.v >= 40 ? 'cheer' : 'happy';
     const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
@@ -271,7 +271,7 @@
       const rank = [...p.P].sort((a, b) => p.mode === '301' ? p.left[a] - p.left[b] : p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 darts</span><button class="btn pink" data-a="dt-skip">Ready</button>${K.motionRow('throw')}</div>`);
       if (p.phase === 'fly' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvdarts' && el.isConnected) this.ph(el, L.state) }, 620) } if (p.phase === 'fly' && last && Date.now() - el.__lt9 < (620) - 15) return paint(el, `<div class="waitbox"><b>Dart away…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
-      if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__dtk !== last.k) { el.__dtk = last.k; if (last.ring === 'bull' || last.ring === 'treble') L.buzz && L.buzz([40, 50, 40, 50, 120]) } const good = last && (last.ring === 'bull' || last.ring === 'treble' || last.ring === 'double' || last.ring === 'obull'); return paint(el, `<div class="waitbox"><div class="dtres">${L.fig(me, good ? 'cheer' : last && (last.ring === 'out' || last.bust) ? 'sad' : 'happy')}</div><b>${esc(last ? (last.ring === 'single' ? 'Single ' + last.v : say(last)) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it threw for you' : feel(last))}</span><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} points`}</span></div>`) }
+      if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__dtk !== last.k) { el.__dtk = last.k; if (last.ring === 'bull' || last.ring === 'treble') L.buzz && L.buzz([40, 50, 40, 50, 120]) } const good = last && (last.ring === 'bull' || last.ring === 'treble' || last.ring === 'double' || last.ring === 'obull'); return paint(el, `<div class="waitbox"><div class="dtres">${L.fig(me, good ? 'cheer' : last && (last.ring === 'out' || last.bust) ? 'sad' : 'happy')}</div><b>${esc(last ? (last.ring === 'single' ? 'Single ' + last.v : say(last)) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it threw for you' : feel(last))}</span><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${(p.scores[me]) === 1 ? '' : 's'}`}</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span><div class="dtlist">${rank}</div></div>`);
     },
     act(a, b) {
@@ -288,7 +288,7 @@
     const p = S.pub, me = L.seat, key = p.round + ':' + p.cur + ':' + p.dart;
     if (el.dataset.dt !== key || !el.querySelector('.dtc')) {
       el.dataset.dt = key; el.__hk = null;
-      el.innerHTML = `<div class="dtc"><div class="dthd"><b>Dart ${p.dart + 1} of 3</b><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} points`}</span></div>
+      el.innerHTML = `<div class="dtc"><div class="dthd"><b>Dart ${p.dart + 1} of 3</b><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${(p.scores[me]) === 1 ? '' : 's'}`}</span></div>
         <div class="dtaim"><canvas></canvas><small>Drag to aim</small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`; // darts-p2
       bind(el, S, me);
     }
