@@ -383,3 +383,31 @@ html.tv:root .over.pod.pod1 :is(.podrest,.podsum,.hls,.nextup){order:2}
 html.ph:root :is(.reshero,.u3cw) .u3c{background:#FFE3EF!important}
 html:root body .fktv i.g30{background:#F2559A!important;color:#fff!important}html:root body .fktv i.g50{background:#A82868!important;color:#fff!important}
 /* ===== /uni16-p8 ===== */
+/* ===== uni16-p9 (Judges + Mystery result cards white like every results card, Clue notebook tab dark like Mystery) ===== */
+html.ph:root body .bfrc:not(.jex){background:#fff!important;border:0!important;border-radius:28px!important;color:#2A2D3A!important;box-shadow:0 8px 22px rgba(60,20,50,.12)!important}
+html.ph:root body .bfrc.good:not(.jex){box-shadow:0 0 0 5px #F2559A,0 10px 24px rgba(242,85,154,.28)!important}
+html.ph:root body .bfrc:not(.jex) .pts{color:#C2337A!important}
+html.ph:root:root body .cqph .cqtabs button.on{background:#2A2D3A!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.ph:root:root body :is(.cyseg,.lcseg,.cxseg,.bgseg,.seseg,.sxseg,.snseg,.hyseg,.qbn,.fkkicks,.tzmode,.bxopt,.hdopt,.tnopt,.hxseg,.dpph .chips,.rkph .rksongs) button{background:#fff!important;color:#2A2D3A!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 10px rgba(60,20,50,.08)!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;min-height:44px}
+html.ph:root:root body :is(.cyseg,.lcseg,.cxseg,.bgseg,.seseg,.sxseg,.snseg,.hyseg,.qbn,.fkkicks,.tzmode,.bxopt,.hdopt,.tnopt,.hxseg,.dpph .chips,.rkph .rksongs) button:is(.on,[aria-pressed=true]){-webkit-text-fill-color:#fff!important;background:#2A2D3A!important;color:#fff!important}
+html.ph:root:root body .dpph :is(.note,.gr,.tapb){font-family:Fredoka,sans-serif!important}
+html.ph:root:root body .lpopts button[data-a=lp-max]{background:#2A2D3A!important;color:#fff!important;border-radius:24px!important;box-shadow:0 3px 10px rgba(60,20,50,.1)!important}
+html.ph:root:root body .lpopts button.no[data-a=lp-max]{background:#fff!important;color:#2A2D3A!important}
+html.ph:root:root body .lpopts button.no[data-a=lp-max] small{color:#5A5F72!important}
+html.ph:root body .tvkset2 .trk button.on{border-color:#fff!important;box-shadow:0 0 0 4px #F2559A!important}
+html.ph:root body .tvkset2 .chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+html.ph:root body .tvkset2 .chips .btn{min-height:50px!important;padding:0 6px!important;font-size:16px!important}
+html.ph:root body .tvkset2 .chips .btn:only-child{grid-column:1/-1}
+html.ph:root body .tvkset2 .hs{margin:10px 0 8px!important}
+html.ph:root body .tvkset2 .trk button{background-origin:border-box!important}
+html.ph:root body .btn[data-a=lc-motion]{background:#fff!important;color:#2A2D3A!important;opacity:1!important}
+html.ph:root:root body .bgseg.bgseg.bgseg button:has(*){border-radius:18px!important}
+html.ph:root:root body .rkph .rksm{background:#fff!important;border:0!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;box-shadow:0 3px 10px rgba(60,20,50,.08)!important}
+html.ph:root:root body .rkph .rksongs.rklist{background:rgba(255,255,255,.45)!important}
+html.ph:root:root body .apph .apgame button:not(.on){background:#fff!important}
+html.ph:root body .dpph svg [stroke="#FFC000"]{stroke:#F2559A}
+html.ph:root:root body .snseg.snseg{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:8px!important}
+html.ph:root:root body .tnopt.tnopt button{padding-left:14px!important;padding-right:14px!important;flex:1 1 auto!important;max-width:none!important;width:auto!important}
+html.ph:root body .hudk.on{box-shadow:0 0 0 4px #F2559A,0 5px 0 rgba(0,0,0,.12)!important;outline:0!important;border-color:#fff!important}
+html.wantland.ph body .main{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
+/* ===== /uni16-p9 ===== */

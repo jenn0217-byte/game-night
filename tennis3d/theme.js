@@ -75,10 +75,10 @@
     let v = 'pink'; try { v = localStorage.getItem('lavi-theme') || 'pink' } catch (_) { } T.set(v); /* uni16ph-p2: phone copy, follows this phone's Colours */
     /* phone app: Settings > Sound and look */
     const hd = [...document.querySelectorAll('h3.sethd')].find(h => /Sound and look/.test(h.textContent));
-    if (hd && !document.getElementById('lthapp')) { const card = hd.nextElementSibling; if (card) card.insertAdjacentHTML('afterbegin', `<div class="setrow" id="lthapp"><div><b>Colours</b><small>The colour of Lavi Games on this phone</small></div></div><div class="setrow lthrow" style="padding-top:0">${sw(T.cur, 'data-lth')}</div>`) }
+    if (hd && !document.getElementById('lthapp')) { const card = hd.nextElementSibling; if (card) card.insertAdjacentHTML('afterbegin', `<div class="setrow" id="lthapp"><div><b>Colors</b><small>The color of Lavi Games on this phone</small></div></div><div class="setrow lthrow" style="padding-top:0">${sw(T.cur, 'data-lth')}</div>`) }
     /* TV phone: ⚙ sheet, host only (next to Timers) */
     const tm = [...document.querySelectorAll('.sheet p.hs')].find(p => /^Timers/.test(p.textContent));
-    if (tm && !document.getElementById('lthtv')) tm.insertAdjacentHTML('beforebegin', `<div id="lthtv" class="lthrow"><p class="hs">Colours on the TV and phones</p>${sw(T.cur, 'data-lthtv')}</div>`);
+    if (tm && !document.getElementById('lthtv')) tm.insertAdjacentHTML('beforebegin', `<div id="lthtv" class="lthrow"><p class="hs">Colors on the TV and phones</p>${sw(T.cur, 'data-lthtv')}</div>`);
   }, 400);
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-lth]'); if (a) { try { localStorage.setItem('lavi-theme', a.dataset.lth) } catch (_) { } T.set(a.dataset.lth); for (const b of document.querySelectorAll('[data-lth]')) b.setAttribute('aria-pressed', b === a); return }
