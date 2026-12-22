@@ -436,3 +436,14 @@ html:root:root body .tztv .tzclock{color:#fff!important}
 html:root:root body .tztv .tzclock.low{color:#FFC2DC!important}
 html:root:root body .tztv .tzmsg .big{color:#F2559A!important;-webkit-text-stroke:12px #fff!important;paint-order:stroke fill;font-family:Fredoka,sans-serif!important;font-weight:700!important}
 /* ===== /uni16-p10 ===== */
+/* ===== uni16-p11 (bigger characters on TV setup cards, white phone menu boxes) ===== */
+html.tv:not(.tv3d):root body :is(.bxcard,.arsetup,.gfsetup,.bwcard,.bwsetup,.bwset,.tncard) .fig{overflow:visible!important}
+html.tv:not(.tv3d):root body :is(.bxcard,.arsetup,.gfsetup,.bwcard,.bwsetup,.bwset,.tncard) .fig>*{transform:translateY(12%) scale(1.6);transform-origin:50% 80%}
+/* phone menu, join and settings: white boxes, brand ink */
+html.ph:root body :is(.p1,.p2,.p3,.p4,.p5,.p6,.p7,.p8)[data-a=seat],html.ph:root body .gbtn{background:#fff!important}
+html.ph:root body :is(.xn-bots,.plx-pc){background:#fff!important}
+html.ph:root body :is(.sheet,#pppause) .btn.ghost{background-color:#FFEFF6!important;color:#2A2D3A!important}
+html.ph:root body #pppause .ppp{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+html.ph:root body .sheet .btn:not(.ghost):not(.red){background:#2A2D3A!important}
+html.tv:not(.tv3d):root body #intro .ilogo small{color:#FFB3D3!important;opacity:1!important}
+/* ===== /uni16-p11 ===== */
