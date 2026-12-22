@@ -42,7 +42,7 @@
 .chsb .sd{width:150px;border-radius:12px;background:#1a1f33;color:#fff;text-align:center;padding:6px 6px 10px;border-top:10px solid var(--sc)}
 .chsb .sd b{display:block;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chsb .sd em{display:block;font-style:normal;font-size:76px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
-.chsb .sd.lead em{color:#ffd84a}
+.chsb .sd.lead em{color:#FFC1DA}
 .chsb .bg{display:flex;gap:5px;justify-content:center;margin-top:6px}.chsb .bg i{width:20px;height:20px;border-radius:5px;background:var(--sc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.chsb .bg i.used{opacity:.18}
 .chsb .tg{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .chlist{position:absolute;right:28px;top:24px;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:20px;background:rgba(26,31,51,.9);color:#fff;min-width:300px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
@@ -50,10 +50,10 @@
 .chlist .chrow .av{width:40px;height:40px}.chlist .chrow em{margin-left:auto;font-style:normal;font-size:34px}.chlist small{font-size:18px;opacity:.8;text-align:center}
 .chprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1c2540;font-size:34px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.3);white-space:nowrap;animation:chup .4s both}
 .chprompt .ph{width:56px;height:84px;border-radius:12px;background:#1c2540;position:relative;flex:none}.chprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:var(--acc,#ff9f1c)}
-.chprompt.go{background:#ffd84a}.chprompt.go .ph{animation:chswing .8s ease-in-out infinite;transform-origin:50% 0}
+.chprompt.go{background:#FFC1DA}.chprompt.go .ph{animation:chswing .8s ease-in-out infinite;transform-origin:50% 0}
 .chmark{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:170px;font-weight:900;letter-spacing:2px;color:#ff9f1c;-webkit-text-stroke:10px #fff;paint-order:stroke fill;text-shadow:0 12px 0 rgba(10,30,80,.3);white-space:nowrap;animation:chmark .7s cubic-bezier(.3,1.7,.5,1) both}
 .chmark.airmail{color:#2f7df6}.chmark.on{color:#2bb673;font-size:120px}.chmark.off,.chmark.foul{color:#6b778f;font-size:110px}
-.chextra{position:absolute;left:50%;top:calc(30% + 120px);transform:translateX(-50%);padding:10px 30px;border-radius:999px;background:#1c2540;color:#ffd84a;font-size:40px;font-weight:900;white-space:nowrap;animation:chup .5s .2s both}
+.chextra{position:absolute;left:50%;top:calc(30% + 120px);transform:translateX(-50%);padding:10px 30px;border-radius:999px;background:#1c2540;color:#FFC1DA;font-size:40px;font-weight:900;white-space:nowrap;animation:chup .5s .2s both}
 .chreact{position:absolute;left:30px;bottom:0;width:230px;height:320px;animation:chpop .5s both}.chreact .fig{width:100%;height:100%}
 .chtally{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);display:flex;align-items:center;gap:26px;padding:18px 34px;border-radius:28px;background:rgba(255,255,255,.96);color:#1c2540;box-shadow:0 12px 34px rgba(0,0,0,.35);animation:chup .45s both}
 .chtally .sd{text-align:center;min-width:180px}.chtally .sd b{display:block;font-size:26px;font-weight:900;color:var(--sc)}.chtally .sd em{display:block;font-style:normal;font-size:64px;font-weight:900;line-height:1.05}

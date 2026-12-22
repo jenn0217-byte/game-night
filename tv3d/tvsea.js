@@ -77,13 +77,13 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
 .setv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#1d4f86,#0d2a4f 70%,#081a33)}
 .setv::before{content:"";position:absolute;inset:-50%;background:repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.035) 0 2px,transparent 2px 60px);animation:sedrift 40s linear infinite}
 @keyframes sedrift{to{transform:translate(120px,60px)}}
-.seban{position:absolute;left:0;top:34px;display:flex;align-items:center;gap:22px;padding:14px 70px 18px 34px;background:linear-gradient(#2b2a4a,#171722);border-left:14px solid #FFD447;box-shadow:inset 0 -5px 0 #FFD447,0 8px 18px rgba(0,0,0,.35);clip-path:polygon(0 0,100% 0,calc(100% - 40px) 100%,0 100%);z-index:2}
+.seban{position:absolute;left:0;top:34px;display:flex;align-items:center;gap:22px;padding:14px 70px 18px 34px;background:linear-gradient(#2b2a4a,#171722);border-left:14px solid #F2559A;box-shadow:inset 0 -5px 0 #F2559A,0 8px 18px rgba(0,0,0,.35);clip-path:polygon(0 0,100% 0,calc(100% - 40px) 100%,0 100%);z-index:2}
 .seban b{font-family:"SW Display",ui-rounded,sans-serif;font-size:48px;font-weight:400;letter-spacing:1px;line-height:1}.seban span{display:block;font-size:22px;font-weight:700;opacity:.9;margin-top:4px}
-.seban .tm{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFD447;min-width:70px;text-align:right}
-.sestrip{position:absolute;left:0;bottom:0;height:7px;background:#FFD447;transition:width .3s linear}
+.seban .tm{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFC1DA;min-width:70px;text-align:right}
+.sestrip{position:absolute;left:0;bottom:0;height:7px;background:#FFC1DA;transition:width .3s linear}
 .serow{position:absolute;left:30px;right:30px;top:170px;bottom:40px;display:flex;justify-content:center;align-items:center;gap:var(--gap,26px)}
 .secard{position:relative;width:var(--cw);display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:28px;background:linear-gradient(#2b2a4a,#1b1a2c);border:4px solid var(--pc);box-shadow:0 12px 30px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s}
-.secard.tgt{transform:scale(1.05);box-shadow:0 0 0 6px var(--sc,#FFD447),0 0 50px var(--sc,#FFD447)}
+.secard.tgt{transform:scale(1.05);box-shadow:0 0 0 6px var(--sc,#F2559A),0 0 50px var(--sc,#F2559A)}
 .secard.out .se-sea{filter:grayscale(.75) brightness(.7)}
 .sehd{display:flex;align-items:center;gap:12px}:root .sehd .av{width:76px!important;height:76px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .sehd .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .sehd b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:38px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -102,11 +102,11 @@ html.ingame:has(.setv) #stage{top:0;padding:0}
 @keyframes sein{from{opacity:0;transform:translateX(-50%) translateY(10px)}}
 .se-boom circle{animation:seboom .6s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes seboom{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.6)}}
 .se-spk circle{animation:sespk .65s cubic-bezier(.2,.7,.4,1) both}@keyframes sespk{0%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y))}}
-.seset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #FFD447;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:760px;z-index:2}
-.seset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:84px;color:#FFD447;text-shadow:0 6px 0 rgba(0,0,0,.45)}
+.seset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:760px;z-index:2}
+.seset h1{margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:84px;color:#FFC1DA;text-shadow:0 6px 0 rgba(0,0,0,.45)}
 .seset p{font-size:28px;font-weight:700;margin:10px 0}.seset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.seset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .seset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .seset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.seset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.seset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.seset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFD447}
+.seset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.seset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.seset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
 /* phone */
 .sep{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
 .sep .sebtns .btn,.sep>.btn{font-size:20px}.sep>.btn:disabled{opacity:1!important;background:#EADFE8!important;color:#6A5A70!important}.semine .se-trk{--th:16px}

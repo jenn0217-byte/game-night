@@ -30,12 +30,12 @@
 .gffig{position:absolute;left:30px;bottom:0;width:330px;height:470px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}.gffig .fig{width:100%;height:100%}
 .gfprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#0d2a1f;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .gfprompt .ph{width:50px;height:76px;border-radius:12px;background:#0d2a1f;position:relative;flex:none}.gfprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#3dd6a0}
-.gfprompt.go{background:#ffd84a}.gfprompt.go .ph{animation:gfswing .9s ease-in-out infinite;transform-origin:50% 0}
-.gfpop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#ffd84a;-webkit-text-stroke:9px #0d2a1f;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.3);white-space:nowrap;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1) both}
+.gfprompt.go{background:#FFC1DA}.gfprompt.go .ph{animation:gfswing .9s ease-in-out infinite;transform-origin:50% 0}
+.gfpop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #0d2a1f;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.3);white-space:nowrap;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .gfpop.small{font-size:110px;color:#fff}.gfpop.big{color:#ff5fa2;font-size:170px}.gfpop.water{color:#7fd0ff;font-size:120px}
 .gftitle{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);text-align:center;color:#fff;animation:gfup2 .5s both}
 .gftitle small{display:block;font-size:34px;font-weight:900;letter-spacing:.15em;opacity:.9;text-shadow:0 3px 0 rgba(0,0,0,.35)}.gftitle b{display:block;font-size:110px;font-weight:900;-webkit-text-stroke:8px #0d2a1f;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3)}
-.gftitle span{display:inline-block;margin-top:8px;padding:8px 26px;border-radius:999px;background:#ffd84a;color:#0d2a1f;font-size:36px;font-weight:900}
+.gftitle span{display:inline-block;margin-top:8px;padding:8px 26px;border-radius:999px;background:#FFC1DA;color:#0d2a1f;font-size:36px;font-weight:900}
 .gfcard{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);background:rgba(246,255,250,.97);border-radius:28px;padding:20px 26px;color:#0d2a1f;box-shadow:0 18px 60px rgba(0,0,0,.4);animation:gfup2 .45s both}
 .gfcard h2{margin:0 0 10px;font-size:40px;text-align:center}.gfcard table{border-collapse:separate;border-spacing:6px 6px;font-size:36px;font-weight:900}
 .gfcard th{font-size:24px;opacity:.65;font-weight:900}.gfcard td{text-align:center;min-width:60px;border-radius:10px;padding:2px 6px}.gfcard td.nm{text-align:left;min-width:220px;display:flex;align-items:center;gap:10px}.gfcard td.nm .av{width:42px;height:42px}
@@ -1470,7 +1470,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     // ------------------------------------------------------------- overlays: the arrival title and the treasure map
     const css = () => { if (document.getElementById('p2css')) return; const st = document.createElement('style'); st.id = 'p2css'; st.textContent = `
       .p2ttl{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;z-index:5;opacity:0}
-      .p2ttl b{display:block;font:900 120px/1 'Lilita One',system-ui;color:#FFE27A;letter-spacing:4px;-webkit-text-stroke:6px #5A2A10;paint-order:stroke fill;text-shadow:0 10px 0 #3A1A08,0 18px 30px rgba(0,0,0,.45)}
+      .p2ttl b{display:block;font:900 120px/1 'Lilita One',system-ui;color:#FFC1DA;letter-spacing:4px;-webkit-text-stroke:6px #5A2A10;paint-order:stroke fill;text-shadow:0 10px 0 #3A1A08,0 18px 30px rgba(0,0,0,.45)}
       .p2ttl span{display:inline-block;margin-top:14px;padding:10px 34px;border-radius:40px;background:#F4DFA8;border:5px solid #5A3A1E;font:900 40px/1.1 'Lilita One',system-ui;color:#5A3A1E}
       @keyframes p2in{0%{opacity:0;transform:scale(.6) translateY(-40px)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
       .p2map{position:absolute;right:26px;bottom:26px;width:380px;padding:16px 18px 14px;border-radius:18px;background:linear-gradient(160deg,#F7E7BE,#E9CF96);border:5px solid #7A5230;box-shadow:0 8px 0 #4A2E18,0 14px 30px rgba(0,0,0,.35);font-family:'Lilita One',system-ui;color:#5A3A1E;z-index:4;transform:rotate(-1.2deg)}
@@ -1478,8 +1478,8 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .p2map .trail{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px;position:relative}
       .p2map .trail:before{content:'';position:absolute;left:10px;right:10px;top:50%;border-top:4px dashed #A0703E}
       .p2map .d{position:relative;width:22px;height:22px;border-radius:50%;background:#F7E7BE;border:4px solid #A0703E;display:grid;place-items:center;font-size:16px;color:#D8282F}
-      .p2map .d.done{background:#A0703E;border-color:#7A5230}.p2map .d.done:after{content:'✕';color:#FFE27A;font-size:14px}
-      .p2map .d.cur{width:34px;height:34px;background:#D8282F;border-color:#FFE27A;box-shadow:0 0 0 4px rgba(216,40,47,.25)}.p2map .d.cur:after{content:'⚓';color:#fff;font-size:18px}
+      .p2map .d.done{background:#A0703E;border-color:#7A5230}.p2map .d.done:after{content:'✕';color:#FFC1DA;font-size:14px}
+      .p2map .d.cur{width:34px;height:34px;background:#D8282F;border-color:#F2559A;box-shadow:0 0 0 4px rgba(216,40,47,.25)}.p2map .d.cur:after{content:'⚓';color:#fff;font-size:18px}
       .p2map .d.x:after{content:'✕';font-size:22px}
       .p2map .g{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:22px}
       .p2map .g i{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF3B0,#FFC83D 55%,#C98A1A);border:2px solid #8A5A12;vertical-align:-3px;margin-right:5px}`; document.head.appendChild(st) };
@@ -1748,9 +1748,9 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .n3ttl b{display:block;font:900 130px/1 'Lilita One',system-ui;letter-spacing:6px;color:#FFF}
       .n3ttl b i{font-style:normal;opacity:.08;text-shadow:0 0 8px #FF3FA4,0 0 22px #FF3FA4,0 0 46px #FF3FA4,0 0 80px #FF3FA4}
       .n3ttl b i.c{text-shadow:0 0 8px #29E6FF,0 0 22px #29E6FF,0 0 46px #29E6FF,0 0 80px #29E6FF}
-      .n3ttl span{display:inline-block;margin-top:18px;padding:10px 34px;border-radius:40px;background:rgba(20,10,40,.8);border:4px solid #29E6FF;box-shadow:0 0 22px #29E6FF;font:900 40px/1.1 'Lilita One',system-ui;color:#FFE14A}
+      .n3ttl span{display:inline-block;margin-top:18px;padding:10px 34px;border-radius:40px;background:rgba(20,10,40,.8);border:4px solid #29E6FF;box-shadow:0 0 22px #29E6FF;font:900 40px/1.1 'Lilita One',system-ui;color:#FFC1DA}
       .n3pan{position:absolute;right:26px;bottom:26px;min-width:330px;padding:14px 18px 12px;border-radius:18px;background:rgba(18,10,40,.88);border:4px solid #FF3FA4;box-shadow:0 0 20px rgba(255,63,164,.7),inset 0 0 18px rgba(41,230,255,.25);font-family:'Lilita One',system-ui;color:#fff;z-index:4}
-      .n3pan h4{margin:0 0 6px;font-size:26px;letter-spacing:2px;text-align:center;color:#FFE14A;text-shadow:0 0 10px #FFB000}
+      .n3pan h4{margin:0 0 6px;font-size:26px;letter-spacing:2px;text-align:center;color:#FFC1DA;text-shadow:0 0 10px #FFB000}
       .n3pan .tg{display:flex;justify-content:center;gap:10px;margin:4px 0 10px;font-size:15px;color:#B9A8FF}
       .n3pan .tg em{width:30px;height:30px;border-radius:50%;border:3px solid #5A4A8C;display:grid;place-items:center;font-style:normal;font-size:18px;color:#5A4A8C}
       .n3pan .tg em.on{border-color:#fff;color:#fff;background:var(--c);box-shadow:0 0 14px var(--c)}
@@ -1758,7 +1758,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .n3pan .g{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:20px;color:#DCD3FF}
       .n3ban{position:absolute;left:0;right:0;top:13%;text-align:center;pointer-events:none;z-index:6}
       .n3ban b{display:block;font:900 110px/1 'Lilita One',system-ui;color:#fff}
-      .n3ban span{display:inline-block;margin-top:10px;font:900 40px/1 'Lilita One',system-ui;color:#FFE14A;text-shadow:0 0 12px #FF8A2A}`; document.head.appendChild(st) };
+      .n3ban span{display:inline-block;margin-top:10px;font:900 40px/1 'Lilita One',system-ui;color:#FFC1DA;text-shadow:0 0 12px #FF8A2A}`; document.head.appendChild(st) };
     const overlay = (W, p, f) => { const root = W.cv && W.cv.parentNode; if (!root) return; css(); const on = p && p.course === NK && p.phase !== 'setup' && !p.over && isN(W.h);
       if (on && p.hi === 0 && N3.ttlG !== (p.gid || p.t0)) { N3.ttlG = p.gid || p.t0; N3.swoop = performance.now(); N3.meter = 0; N3.jk = {}; const ttl = document.createElement('div'); ttl.className = 'n3ttl'; ttl.innerHTML = '<b>' + 'NEON NIGHTS'.split('').map((c, i) => `<i class="${i > 4 ? 'c' : ''}">${c === ' ' ? '&nbsp;' : c}</i>`).join('') + '</b><span>After Hours at the Galaxy Arcade</span>'; root.appendChild(ttl) }
       { const ttl = root.querySelector('.n3ttl'); if (ttl) { const a = (performance.now() - (N3.swoop || 0)) / 1000; if (!on || a > 4.2) ttl.remove(); else { const out = 1 - sstep(3.6, 4.2, a); ttl.querySelectorAll('i').forEach((el, i) => { const on1 = a > .15 + i * .11, fl = a < .15 + i * .11 + .25 ? (Math.sin(a * 70 + i) > 0 ? 1 : .2) : 1; el.style.opacity = (on1 ? fl : .08) * out }); const sp = ttl.querySelector('span'); sp.style.opacity = sstep(1.3, 1.7, a) * out; sp.style.transform = `scale(${.8 + .2 * sstep(1.3, 1.7, a)})` } } }

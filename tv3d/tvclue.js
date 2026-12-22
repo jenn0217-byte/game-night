@@ -180,31 +180,31 @@ const CSS = `
 .cqgot{display:flex;flex-direction:column;align-items:center;gap:6px;background:#2a1a10;color:#FFE9A8;border-radius:18px;padding:14px}.cqgot .cqcard{width:150px}.cqgot .cqcard .cqpf,.cqgot .cqcard .cqwf,.cqgot .cqcard .cqrf{width:130px;height:100px}
 /* clue-p2 phones: the purple Trivia look */
 .cqph{font-family:"CQ Body",Nunito,system-ui,sans-serif;color:#fff}
-html.ph:has(.cqph) .top{background:#F1F0FF;border-bottom-color:#FFD447}
+html.ph:has(.cqph) .top{background:#F1F0FF;border-bottom-color:#F2559A}
 html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a1d7a 0%,#7b3fe0 62%,#f07fb0 100%) fixed !important}
 .cqhd{display:flex;align-items:center;gap:10px;background:#f3f0ff;color:#2A2035;border-radius:16px;padding:6px 10px}
 .cqhd .av{width:40px;height:40px;border-radius:50%;border:3px solid var(--c);overflow:hidden;background:#fff;flex:none}.cqhd .av svg{width:100%;height:100%}
 .cqhd b{display:block;font:18px "CQ Display";font-weight:400}.cqhd small{font-weight:600;font-size:13px;opacity:.65}.cqhd .pw{margin-left:auto}.cqhd .pw svg{height:36px}
 .cqph .cqq{font:28px "CQ Display";font-weight:400;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);margin:6px 0 0}
 .cqph .cqhint{color:#fff;opacity:.9;font-weight:600}
-.cqph .lab{font:16px "CQ Display";letter-spacing:4px;color:#FFD447;text-align:center;margin:6px 0 -2px}
-.cqph .cqtabs button{background:rgba(255,255,255,.16);color:#fff;font-family:"CQ Display";font-weight:400;font-size:17px}.cqph .cqtabs button.on{background:#FFD447;color:#2A2035}
-.cqph .cqbtn{background:#FFD447;color:#2A2035;border-radius:20px;font:24px "CQ Display";font-weight:400;padding:13px;box-shadow:0 6px 0 #B8901C}
-.cqph .cqbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #B8901C}
+.cqph .lab{font:16px "CQ Display";letter-spacing:4px;color:#FFC1DA;text-align:center;margin:6px 0 -2px}
+.cqph .cqtabs button{background:rgba(255,255,255,.16);color:#fff;font-family:"CQ Display";font-weight:400;font-size:17px}.cqph .cqtabs button.on{background:#FFC1DA;color:#2A2035}
+.cqph .cqbtn{background:#FFC1DA;color:#2A2035;border-radius:20px;font:24px "CQ Display";font-weight:400;padding:13px;box-shadow:0 6px 0 #C2337A}
+.cqph .cqbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #C2337A}
 .cqph .cqbtn.pink{background:#E875A5;color:#fff;box-shadow:0 6px 0 #a4436d;font-size:20px}
 .cqph .cqbtn.alt{background:rgba(255,255,255,.18);color:#fff;box-shadow:none;font-size:19px;border:2px solid rgba(255,255,255,.35)}
 .cqph .cqcell{background:#FFF6DA;border:3px solid #E9B934;border-top-width:3px;color:#2A2035;font:14px "CQ Display";font-weight:400;padding:6px 2px 14px}
-.cqph .cqcell.pk{background:#FFD447;outline:none;box-shadow:0 0 0 4px #fff}
+.cqph .cqcell.pk{background:#FFC1DA;outline:none;box-shadow:0 0 0 4px #fff}
 .cqph .cqcell.kn{opacity:.75}
 .cqph .cqcell em{position:absolute;left:0;right:0;top:auto;bottom:1px;font:600 10px "CQ Body";color:#a01818;text-align:center}
-.cqph .cqmini{border:3px solid #FFD447;border-radius:14px}
+.cqph .cqmini{border:3px solid #F2559A;border-radius:14px}
 .cqshows{display:flex;flex-direction:column;gap:10px}
 .cqshow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#FFF6DA;color:#2A2035;border:4px solid #E9B934;border-radius:18px;padding:10px;font:inherit;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .cqshow .ar{width:54px;height:58px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:10px;overflow:hidden}.cqshow .ar svg{max-width:54px;max-height:58px}
 .cqshow b{display:block;font:24px "CQ Display";font-weight:400}.cqshow small{font-weight:600;font-size:14px;color:#5c5870}
 .cqshow.off{opacity:.45;border-color:#bbb;box-shadow:none}.cqshow.off .ar{background:#ddd}
 .cqph .cqnb{background:#FFF6DA;border-radius:14px;overflow:hidden;color:#2A2035}
-.cqph .cqnb .h{display:flex;justify-content:space-between;background:#2A2035;color:#FFD447;font:14px "CQ Display";letter-spacing:3px;padding:5px 12px}
+.cqph .cqnb .h{display:flex;justify-content:space-between;background:#2A2035;color:#FFC1DA;font:14px "CQ Display";letter-spacing:3px;padding:5px 12px}
 .cqph .cqnb button{display:flex;align-items:center;width:100%;border:0;border-bottom:1px solid #eadcb3;background:none;color:#2A2035;border-radius:0;padding:8px 12px;margin:0;font:600 15px "CQ Body";text-align:left}
 .cqph .cqnb button .n{flex:1}.cqph .cqnb button i{font-style:normal;font-weight:700;min-width:0}
 .cqph .cqnb button.kn .n{text-decoration:line-through;color:#999}.cqph .cqnb button i.mine{color:#a01818}.cqph .cqnb button i.seen{color:#1F8A3B}
@@ -212,29 +212,29 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqph .cqnb button[disabled]{opacity:1}
 .cqph .cqwait{color:#fff}.cqph .cqwait b{font:26px "CQ Display";font-weight:400}.cqph .cqwait .av{width:84px;height:84px;display:block;margin:0 auto;border-radius:50%;background:#fff;overflow:hidden}
 .cqph .cqwait .big svg{height:110px}
-.cqph .cqgot{background:#13122a;border:3px solid #FFD447;color:#fff}.cqph .cqgot>b{font:22px "CQ Display";font-weight:400;color:#FFD447}
+.cqph .cqgot{background:#13122a;border:3px solid #F2559A;color:#fff}.cqph .cqgot>b{font:22px "CQ Display";font-weight:400;color:#FFC1DA}
 .cqph .cqcard{background:#FFF6DA;border:3px solid #E9B934;border-top-width:6px;color:#2A2035/* bdn-p16 */}
 /* clue-p2: the 3D TV (Trivia look). 1rem = 16px on a 1920 wide TV. */
 @font-face{font-family:"CQ Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"CQ Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .cqtv{position:absolute;inset:0;background:#3a2418;overflow:hidden;font-family:"CQ Body",Nunito,system-ui,sans-serif;color:#fff}
 .cq3d{position:absolute;inset:0}.cq3d canvas{display:block;width:100%;height:100%}
-.cqload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:2.4rem "CQ Display";color:#FFD447;z-index:4;text-align:center}
+.cqload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:2.4rem "CQ Display";color:#FFC1DA;z-index:4;text-align:center}
 .cqload small{display:block;font:600 1.3rem "CQ Body";color:#d8d0c0;margin-top:.4rem}
-.cqtop{position:absolute;left:0;right:0;top:0;height:5.75rem;display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:0 1.9rem;z-index:20;background:linear-gradient(#23223a,#171722);border-bottom:.25rem solid #FFD447;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4)}
+.cqtop{position:absolute;left:0;right:0;top:0;height:5.75rem;display:flex;align-items:center;justify-content:space-between;gap:1.2rem;padding:0 1.9rem;z-index:20;background:linear-gradient(#23223a,#171722);border-bottom:.25rem solid #F2559A;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4)}
 .cqtop .t{font:2.6rem "CQ Display";color:#fff;letter-spacing:.03em;white-space:nowrap}.cqtop .t small{font:600 1.25rem "CQ Body";color:#B8B5D6;margin-left:.75rem}
-.cqtop .pill{background:#FFD447;color:#2A2035;border-radius:99rem;padding:.6rem 1.9rem;font:2.1rem "CQ Display";box-shadow:0 .3rem 0 #B8901C;max-width:70rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.cqtop .pill{background:#FFC1DA;color:#2A2035;border-radius:99rem;padding:.6rem 1.9rem;font:2.1rem "CQ Display";box-shadow:0 .3rem 0 #C2337A;max-width:70rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
 .cqtop .chip{background:#2f2d4a;border:.12rem solid #4a4870;border-radius:99rem;color:#fff;font:600 1.5rem "CQ Body";padding:.5rem 1.25rem;white-space:nowrap}
-.cqmap{position:absolute;left:1rem;top:6.75rem;width:18.75rem;background:#13122a;border:.25rem solid #FFD447;border-radius:1.4rem;padding:.6rem;z-index:10;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4)}
-.cqmap h4{margin:0 0 .4rem;color:#FFD447;font:1.5rem "CQ Display";font-weight:400;text-align:center}
+.cqmap{position:absolute;left:1rem;top:6.75rem;width:18.75rem;background:#13122a;border:.25rem solid #F2559A;border-radius:1.4rem;padding:.6rem;z-index:10;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4)}
+.cqmap h4{margin:0 0 .4rem;color:#FFC1DA;font:1.5rem "CQ Display";font-weight:400;text-align:center}
 .cqmap .mb{position:relative;width:17rem;aspect-ratio:26/27;border-radius:.75rem;overflow:hidden;margin:0 auto;background:#24453a}
 .cqmap .mb img{width:100%;height:100%;display:block}
 .cqmap .lg{color:#cfcde6;font:600 1.05rem "CQ Body";text-align:center;margin-top:.5rem}
 .cqdot{position:absolute;width:1.1rem;height:1.1rem;border-radius:50%;border:.18rem solid #fff;margin:-.55rem 0 0 -.55rem;box-shadow:0 .1rem .25rem rgba(0,0,0,.6);transition:left .5s,top .5s}
 .cqdot.np{width:.75rem;height:.75rem;margin:-.375rem 0 0 -.375rem;border-width:.12rem;opacity:.8}
-.cqdot.on{width:1.6rem;height:1.6rem;margin:-.8rem 0 0 -.8rem;box-shadow:0 0 0 .25rem #FFD447,0 0 1rem #FFD447;z-index:2}
+.cqdot.on{width:1.6rem;height:1.6rem;margin:-.8rem 0 0 -.8rem;box-shadow:0 0 0 .25rem #F2559A,0 0 1rem #F2559A;z-index:2}
 .cqcase{position:absolute;left:1rem;top:30rem;bottom:13rem;width:18.75rem;background:#13122a;border:.25rem solid #4a4870;border-radius:1.4rem;padding:.75rem .9rem;z-index:10;overflow:hidden;display:flex;flex-direction:column}
-.cqcase h4{margin:0 0 .5rem;color:#FFD447;font:1.5rem "CQ Display";font-weight:400;text-align:center}
+.cqcase h4{margin:0 0 .5rem;color:#FFC1DA;font:1.5rem "CQ Display";font-weight:400;text-align:center}
 .cqcase .ln{font:600 1.06rem "CQ Body";padding:.4rem 0;border-bottom:.06rem solid #2f2d4a;color:#d8d6ef;line-height:1.25}.cqcase .ln b{font-family:"CQ Display";font-weight:400;color:#fff}
 .cqcase .ln:last-child{border:0}.cqcase .ln.nb b.x{color:#7CE08A}
 .cqcase .none{font:600 1.1rem "CQ Body";color:#9a98b8;text-align:center;margin-top:1rem}
@@ -249,10 +249,10 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqres b{font:4rem "CQ Display";color:#C8102E;display:block;line-height:1}
 .cqres small{display:block;font:600 1.25rem "CQ Body";color:#5c5870}
 .cqnext{margin-top:.75rem;background:#13122a;border:.2rem solid #4a4870;border-radius:1.1rem;color:#fff;padding:.75rem 1rem;text-align:left;font:600 1.3rem "CQ Body"}
-.cqnext b{color:#FFD447;font-family:"CQ Display";font-weight:400}.cqnext span{opacity:.75}
+.cqnext b{color:#FFC1DA;font-family:"CQ Display";font-weight:400}.cqnext span{opacity:.75}
 .cqdash{position:absolute;left:.75rem;right:.75rem;bottom:.6rem;height:11rem;display:flex;gap:.75rem;z-index:15}
 .cqpc{flex:1;min-width:0;background:#fff;border-radius:1.4rem;border:.3rem solid var(--c);position:relative;padding:.6rem .6rem .5rem 7rem;box-shadow:0 .4rem 0 rgba(0,0,0,.25);overflow:hidden;transition:transform .35s,box-shadow .35s;color:#2A2035}
-.cqpc.on{transform:translateY(-.9rem);box-shadow:0 0 0 .4rem #FFD447,0 .6rem 1.9rem rgba(255,212,71,.7)}
+.cqpc.on{transform:translateY(-.9rem);box-shadow:0 0 0 .4rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.7)}
 .cqpc.out{opacity:.6;filter:grayscale(.6)}
 .cqpc .face{position:absolute;left:.6rem;top:.6rem;width:5.75rem;height:5.75rem;border-radius:50%;border:.4rem solid var(--c);background:#fff;overflow:hidden}
 .cqpc .face .av,.cqpc .face svg{width:100%;height:100%;display:block}
@@ -266,7 +266,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqfan i{width:1.9rem;height:2.75rem;border-radius:.4rem;background:linear-gradient(135deg,#7a1020,#C8102E);border:.12rem solid #fff;margin-left:-.9rem;box-shadow:0 .12rem .2rem rgba(0,0,0,.3);display:block}
 .cqfan i:nth-child(1){transform:rotate(-12deg)}.cqfan i:nth-child(2){transform:rotate(-4deg)}.cqfan i:nth-child(3){transform:rotate(4deg)}.cqfan i:nth-child(4){transform:rotate(12deg)}
 .cqfan b{font:1.2rem "CQ Display";color:#7a1020;margin-left:.3rem}
-.cqturn{position:absolute;left:.25rem;top:.1rem;z-index:3;background:#FFD447;color:#2A2035;font:1rem "CQ Display";padding:.1rem .6rem;border-radius:99rem}
+.cqturn{position:absolute;left:.25rem;top:.1rem;z-index:3;background:#FFC1DA;color:#2A2035;font:1rem "CQ Display";padding:.1rem .6rem;border-radius:99rem}
 /* moments: suggestion, accusation, picking */
 .cqmo{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .35s}
 .cqmo.show{opacity:1}
@@ -295,12 +295,12 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqwb .p{background:var(--c);border-radius:99rem;padding:.1rem .9rem;display:inline-block;max-width:11rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cqwb .st{display:block;margin-top:.4rem;font:600 1.2rem "CQ Body"}
 .cqwb .mk{position:absolute;left:7rem;top:-.4rem;width:3.1rem;height:3.1rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font:2rem "CQ Display";border:.25rem solid #fff}
-.cqwb.no .mk{background:#555}.cqwb.yes .mk{background:#42C99A}.cqwb.wait{opacity:.45}.cqwb.ask .mk{background:#FFD447;color:#2A2035}
+.cqwb.no .mk{background:#555}.cqwb.yes .mk{background:#42C99A}.cqwb.wait{opacity:.45}.cqwb.ask .mk{background:#FFC1DA;color:#2A2035}
 .cqwb.yes .f{box-shadow:0 0 0 .4rem #42C99A,0 0 1.5rem #42C99A}
-.cqfly{position:absolute;width:6.9rem;height:9.75rem;border-radius:.9rem;background:linear-gradient(135deg,#7a1020,#C8102E);border:.3rem solid #fff;box-shadow:0 .6rem 1.5rem rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:4.4rem "CQ Display";color:#FFD447;right:22rem;bottom:8rem;transform:rotate(14deg);animation:cqfly .9s cubic-bezier(.2,.9,.3,1.1) both}
+.cqfly{position:absolute;width:6.9rem;height:9.75rem;border-radius:.9rem;background:linear-gradient(135deg,#7a1020,#C8102E);border:.3rem solid #fff;box-shadow:0 .6rem 1.5rem rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font:4.4rem "CQ Display";color:#FFC1DA;right:22rem;bottom:8rem;transform:rotate(14deg);animation:cqfly .9s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes cqfly{from{transform:translate(-30rem,6rem) rotate(-30deg) scale(.4);opacity:0}}
 .cqsecret{position:absolute;right:1rem;bottom:1.6rem;background:#13122a;border:.2rem solid #E875A5;color:#fff;font:600 1.4rem "CQ Body";border-radius:1rem;padding:.6rem 1rem;max-width:30rem}
-.cqbig{position:absolute;left:0;right:0;bottom:13.5rem;text-align:center;font:3rem "CQ Display";color:#FFD447;text-shadow:0 .3rem 0 #000}
+.cqbig{position:absolute;left:0;right:0;bottom:13.5rem;text-align:center;font:3rem "CQ Display";color:#FFC1DA;text-shadow:0 .3rem 0 #000}
 .cqbig.no{color:#ff8a8a}
 .cqmo .picks{position:absolute;left:0;right:0;top:24rem;display:flex;justify-content:center;gap:1.4rem}
 .cqsp{width:15.6rem;background:#FFF6DA;border:.4rem solid #E9B934;border-radius:1.4rem;padding:.8rem;color:#2A2035;text-align:center;box-shadow:0 .6rem 0 rgba(0,0,0,.3);position:relative}
@@ -319,7 +319,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqend{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#7c3fd0,#2a1a6b);z-index:40;overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none}
 .cqend.show{opacity:1}
 .cqend .burst{position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 44%,rgba(255,255,255,.07) 0 8deg,transparent 8deg 16deg);animation:cqspin 40s linear infinite}@keyframes cqspin{to{transform:rotate(360deg)}}
-.cqend .go{position:absolute;top:2.1rem;left:0;right:0;text-align:center;font:6.9rem "CQ Display";color:#FFD447;text-shadow:0 .5rem 0 #8a3b00}
+.cqend .go{position:absolute;top:2.1rem;left:0;right:0;text-align:center;font:6.9rem "CQ Display";color:#FFC1DA;text-shadow:0 .5rem 0 #8a3b00}
 .cqend .go small{display:block;font:2.25rem "CQ Display";color:#fff;text-shadow:none;margin-top:-.4rem}
 .cqenv{position:absolute;left:50%;top:15rem;width:73.75rem;margin-left:-36.875rem;height:31.9rem}
 .cqenv .back{position:absolute;left:0;right:0;bottom:0;height:18.75rem;background:#D9B979;border-radius:1.1rem;box-shadow:0 .9rem 0 rgba(0,0,0,.3)}
@@ -336,8 +336,8 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqwin .crown{position:absolute;left:3.6rem;top:-2.9rem;font-size:4rem}
 .cqend.show .cqwin{animation:cqrise .7s 2.8s cubic-bezier(.2,.9,.3,1.2) both}@keyframes cqrise{from{transform:translate(-50%,12rem)}}
 .cqrest,.cqest{position:absolute;top:18.75rem;width:20.6rem;background:rgba(19,18,42,.85);border-radius:1.4rem;padding:1rem;color:#fff;font:600 1.3rem "CQ Body"}
-.cqrest{right:2.5rem;border:.25rem solid #FFD447}.cqest{left:2.5rem;border:.25rem solid #42C99A}
-.cqrest h3,.cqest h3{margin:0 0 .5rem;font:1.75rem "CQ Display";font-weight:400;color:#FFD447}.cqest h3{color:#42C99A}
+.cqrest{right:2.5rem;border:.25rem solid #F2559A}.cqest{left:2.5rem;border:.25rem solid #42C99A}
+.cqrest h3,.cqest h3{margin:0 0 .5rem;font:1.75rem "CQ Display";font-weight:400;color:#FFC1DA}.cqest h3{color:#42C99A}
 .cqrest div{display:flex;justify-content:space-between;gap:.6rem;padding:.4rem 0;border-bottom:.06rem solid #3e3b66}.cqrest .bad{color:#ff9a9a}
 .cqest div{padding:.25rem 0}
 .cqend .hint{position:absolute;right:2.5rem;bottom:1.4rem;font:600 1.3rem "CQ Body";color:#e8defa;opacity:.85}

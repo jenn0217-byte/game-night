@@ -19,34 +19,34 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
 .pztv .wsg svg line.new{animation:pzpop .7s ease-out}
 @keyframes pzpop{0%{stroke-width:90px;opacity:1}100%{stroke-width:58px;opacity:.55}}
 .pztv .pzside{position:absolute;right:56px;top:56px;width:800px;display:flex;flex-direction:column;gap:18px}
-.pztv .pzttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;line-height:1;color:#FFD447;text-shadow:0 6px 0 #10152E}
+.pztv .pzttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;line-height:1;color:#FFC1DA;text-shadow:0 6px 0 #10152E}
 .pztv .pzsub{font-size:30px;font-weight:900;color:#E6ECFF;margin-top:-4px;display:flex;justify-content:space-between}
-.pztv .pzsub b{font-family:"SW Display",ui-rounded,sans-serif;color:#FFD447}
+.pztv .pzsub b{font-family:"SW Display",ui-rounded,sans-serif;color:#FFC1DA}
 .pztv .pzpl{display:flex;flex-wrap:wrap;gap:12px}
 .pztv .pzp{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:40px;background:rgba(10,15,40,.6);border:5px solid var(--pc)}
 :root .pztv .pzp .av{width:60px!important;height:60px!important;border-radius:50%;background:#fff}
 .pztv .pzp b{font-family:"SW Display",ui-rounded,sans-serif;font-size:34px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pztv .pzp span{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFD447;min-width:34px;text-align:right}
+.pztv .pzp span{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFC1DA;min-width:34px;text-align:right}
 .pztv .wsw{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;padding:20px 24px;border-radius:28px;background:rgba(10,15,40,.55)}
 .pztv .wsw div{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;letter-spacing:2px;padding:6px 16px;border-radius:18px;color:#fff}
 .pztv .wsw div.f{background:var(--pc);color:#1E2233;text-decoration:line-through;text-decoration-thickness:4px}
-.pztv .pzmsg{padding:18px 24px;border-radius:26px;background:#10152E;border-bottom:7px solid #FFD447;font-size:34px;font-weight:900;text-align:center}
+.pztv .pzmsg{padding:18px 24px;border-radius:26px;background:#10152E;border-bottom:7px solid #F2559A;font-size:34px;font-weight:900;text-align:center}
 .pztv .xwg{display:grid;gap:8px;padding:22px;border-radius:30px;background:#1E2233;box-shadow:0 14px 0 #0b0f1f,0 34px 60px rgba(0,0,0,.45)}
 .pztv .xwg i{position:relative;width:160px;height:160px;border-radius:12px;background:#FFFDF6;display:grid;place-items:center;font-style:normal;font-family:"SW Display",ui-rounded,sans-serif;font-size:100px;color:var(--pc,#1E2233)}
 .pztv .xwg i.blk{background:transparent}
 .pztv .xwg i.new{animation:pzcell .8s ease-out}
-@keyframes pzcell{0%{transform:scale(1.18);background:#FFE27A}100%{transform:scale(1)}}
+@keyframes pzcell{0%{transform:scale(1.18);background:#FFC1DA}100%{transform:scale(1)}}
 .pztv .xwg i small{position:absolute;left:10px;top:6px;font-family:"SW Body",ui-rounded,sans-serif;font-weight:900;font-size:30px;color:#1E2233}
 .pztv .xwc{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.pztv .xwc h3{margin:0 0 8px;font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFD447}
+.pztv .xwc h3{margin:0 0 8px;font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFC1DA}
 .pztv .xwc div.c{display:flex;gap:12px;align-items:baseline;font-size:30px;font-weight:800;line-height:1.2;padding:8px 12px;border-radius:14px;margin-bottom:6px;background:rgba(0,0,0,.25)}
-.pztv .xwc div.c b{font-family:"SW Display",ui-rounded,sans-serif;font-size:32px;color:#FFD447;min-width:34px}
+.pztv .xwc div.c b{font-family:"SW Display",ui-rounded,sans-serif;font-size:32px;color:#FFC1DA;min-width:34px}
 .pztv .xwc div.c.s{background:var(--pc);color:#1E2233}
 .pztv .xwc div.c.s b{color:#1E2233} /* jf-puz: readable on the pink stage */ .pztv .pzmsg{background:#2A2D3A!important;color:#fff!important;border-bottom-color:#F2559A!important} .pztv .pzsub{color:#B04A7A!important}.pztv .pzsub b{color:#C2337A!important} .pztv .wsw{background:#2A2D3A!important} .pztv .xwc div.c:not(.s){background:#fff!important;color:#2A2D3A!important;box-shadow:0 2px 8px rgba(176,74,122,.14)} .pztv .xwc h3{color:#C2337A!important} 
 /* phone */
 .pzph{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .pzph .pzpill{padding:10px 12px;border-radius:14px;background:#F4F0FA;font-weight:900;text-align:center;font-size:17px;display:flex;justify-content:space-between;gap:8px}
-.pzph .pzpill.go{background:#FFE27A}
+.pzph .pzpill.go{background:#FFC1DA}
 .pzph .wsp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:6px;border-radius:14px;background:#FFFDF6;border:3px solid #1E2233;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
 .pzph .wsp i{aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:clamp(14px,4.6vw,22px);color:#1E2233;border-radius:50%;background:var(--bg,transparent)}
 .pzph .wsp i.sel{background:#FFE070!important}

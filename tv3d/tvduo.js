@@ -16,15 +16,15 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 40% 45%,rgba(255,220,170,.16),rgba(40,20,5,.58) 78%)}
 .dutv .dust{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
 .dutv .duside{position:absolute;right:40px;top:50px;bottom:50px;width:570px;display:flex;flex-direction:column;justify-content:center;gap:30px}/*tvsize-p1*/
-.dutv .duttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:84px;line-height:1;color:#FFD447;text-shadow:0 6px 0 #2A2035}
+.dutv .duttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:84px;line-height:1;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
 .dutv .dusub{font-size:36px;font-weight:900;color:#FFF3DA;margin-top:-6px}
 .dutv .durow{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:28px;background:rgba(30,20,10,.68);border:5px solid transparent;transition:transform .3s}
-.dutv .durow.on{border-color:#FFD447;transform:translateX(-14px);box-shadow:0 0 0 6px rgba(255,212,71,.25)}
+.dutv .durow.on{border-color:#F2559A;transform:translateX(-14px);box-shadow:0 0 0 6px rgba(242,85,154,.25)}
 :root .dutv .durow .av{width:116px!important;height:116px!important;border:5px solid var(--pc)!important;border-radius:50%;background:#fff}
 .dutv .durow b{font-family:"SW Display",ui-rounded,sans-serif;font-size:54px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dutv .durow .tok{width:64px;height:64px;border-radius:50%;background:var(--pc);border:5px solid #2A2035;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:50px;color:#fff;flex:none}
-.dutv .durow .sc{font-family:"SW Display",ui-rounded,sans-serif;font-size:70px;color:#FFD447;min-width:60px;text-align:right}
-.dutv .dumsg{padding:26px 28px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #FFD447;font-size:44px;font-weight:900;text-align:center;line-height:1.2}
+.dutv .durow .sc{font-family:"SW Display",ui-rounded,sans-serif;font-size:70px;color:#FFC1DA;min-width:60px;text-align:right}
+.dutv .dumsg{padding:26px 28px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #F2559A;font-size:44px;font-weight:900;text-align:center;line-height:1.2}
 .dutv .dubd{position:absolute;left:60px;top:40px;width:1250px;height:1000px;display:grid;place-items:center}
 /* connect 4 (bdn-p1): real board = discs fall behind a blue front with round windows */
 .dutv .c4{position:relative;padding:26px;border-radius:44px;background:#1B3F9E;border:7px solid #2A2035;box-shadow:0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);margin-bottom:46px}
@@ -39,7 +39,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 @keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 170px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
 .dutv .c4.won i b:not(.win){filter:brightness(.86) saturate(.6);opacity:.72;transition:filter .4s .7s,opacity .4s .7s}/* wk-p26 */
 .dutv .c4 i b.win{animation:c4win .7s .7s ease-in-out infinite alternate}
-@keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #FFD447,0 0 34px 8px #FFD447}}
+@keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #F2559A,0 0 34px 8px #F2559A}}
 .dutv .c4 i em{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgba(255,255,255,.85);margin:9px;opacity:0;animation:c4last .3s .75s forwards}@keyframes c4last{to{opacity:1}}
 /* tic tac toe (bdn-p1): marks are drawn with a pen stroke */
 .dutv .t3{position:relative;display:grid;grid-template-columns:repeat(3,280px);gap:24px;padding:30px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
@@ -48,7 +48,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duxo{display:block;width:100%;height:100%;overflow:visible}.duxo .o{fill:none;stroke:#2A2035;stroke-width:27;stroke-linecap:round}.duxo .c{fill:none;stroke:currentColor;stroke-width:17;stroke-linecap:round}
 .duxo.new path{stroke-dasharray:1;stroke-dashoffset:1;animation:duxo .26s ease-out forwards}.duxo.new .p2{animation-delay:.24s}.duxo.new .ring{animation-duration:.5s}@keyframes duxo{to{stroke-dashoffset:0}}
 .dutv .t3.won i:not(.win){opacity:.5;transition:opacity .4s .5s}
-.dutv .t3 i.win{animation:t3win .5s .5s ease-in-out infinite alternate}@keyframes t3win{0%{background:#FFE9A0}100%{background:#FFCF3F;transform:scale(1.05)}}
+.dutv .t3 i.win{animation:t3win .5s .5s ease-in-out infinite alternate}@keyframes t3win{0%{background:#FFE9A0}100%{background:#FFC1DA;transform:scale(1.05)}}
 /* super ttt */
 .dutv .u9{position:relative;display:grid;grid-template-columns:repeat(3,300px);gap:20px;padding:24px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
 .dutv .u9 .ub{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:18px;background:#EADFC8;border:5px solid transparent}
@@ -56,12 +56,12 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .u9 .ub.nx{border-color:var(--tc,#FFB21A);background:color-mix(in srgb,var(--tc,#FFB21A) 30%,#FFF7D8);animation:ubnx .8s ease-in-out infinite alternate}@keyframes ubnx{0%{box-shadow:0 0 0 4px color-mix(in srgb,var(--tc,#FFB21A) 30%,transparent)}100%{box-shadow:0 0 0 13px color-mix(in srgb,var(--tc,#FFB21A) 45%,transparent),0 0 34px var(--tc,#FFB21A)}}
 .dutv .u9 .ub i{height:88px;border-radius:10px;background:#fff;display:grid;place-items:center;color:var(--pc)}
 .dutv .u9 .ub i svg{width:68px;height:68px}
-.dutv .u9 .ub i.new{background:#FFE27A}
+.dutv .u9 .ub i.new{background:#FFC1DA}
 .dutv .u9 .ub.done i{opacity:.12}
 .dutv .u9 .ub .big{position:absolute;inset:0;border-radius:14px;display:grid;place-items:center;color:var(--pc);background:color-mix(in srgb,var(--pc) 24%,rgba(255,255,255,.7));font-family:"SW Display",ui-rounded,sans-serif;font-size:200px;line-height:1}
 .dutv .u9 .ub .big svg{width:225px;height:225px}
 .dutv .u9 .ub.just .big{animation:ubbig .6s cubic-bezier(.2,1.6,.4,1)}@keyframes ubbig{0%{transform:scale(1.7) rotate(-8deg);opacity:0}}
-.dutv .u9 .ub.win .big{background:#FFE27A;animation:t3win .5s .5s ease-in-out infinite alternate}
+.dutv .u9 .ub.win .big{background:#FFC1DA;animation:t3win .5s .5s ease-in-out infinite alternate}
 .dutv .u9 .usend{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:14px;border:9px solid var(--tc);box-shadow:0 0 30px var(--tc);pointer-events:none;box-sizing:border-box;opacity:0;z-index:3}
 /* wk-p25 */
 .dutv .t3,.dutv .u9{border:0;padding:34px;background:linear-gradient(170deg,#FFB3D3,#F277AD 60%,#E45A99);box-shadow:inset 0 6px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(160,24,88,.35),0 18px 0 #B92A6E,0 44px 60px rgba(0,0,0,.45)}
@@ -82,11 +82,11 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps .hd{width:540px;text-align:center}
 .dutv .rps .hand{width:480px;height:480px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));border:9px solid #2A2035;box-shadow:0 14px 0 #2A2035;display:grid;place-items:center;font-size:230px}
 .rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}/* bdn-p15 picture and word sit together */.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
-.dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #FFD447}
+.dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #F2559A}
 .dutv .rps .hand.lose{filter:grayscale(.7);opacity:.7}
 .dutv .rps b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;margin-top:22px}
 .dutv .rps small{display:block;font-size:38px;font-weight:900;color:#FFF3DA}
-.dutv .rps .vs{font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFD447;text-shadow:0 6px 0 #2A2035}
+.dutv .rps .vs{font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
 /* rps count (bdn-p1) */
 .dutv .rps .hand.shk{animation:rpsk .46s cubic-bezier(.4,0,.6,1) infinite}@keyframes rpsk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(-14deg)}}
 .dutv .rps .hd:last-child .hand.shk{animation-name:rpsk2}@keyframes rpsk2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(14deg)}}
@@ -96,13 +96,13 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps .hand.lose.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1),rpsl .4s .5s forwards}@keyframes rpsl{to{transform:scale(.8) rotate(10deg)}}
 .dutv .rps .vs{width:340px;text-align:center}
 .dutv .rps .vs.cnt{font-size:96px;animation:rpsc .46s cubic-bezier(.2,1.6,.4,1)}@keyframes rpsc{0%{transform:scale(.3)}}
-.dutv .pips{display:flex;gap:14px;justify-content:center;margin-top:12px}.dutv .pips u{width:34px;height:34px;border-radius:50%;border:5px solid #FFF3DA;box-sizing:border-box}.dutv .pips u.on{background:#FFD447;border-color:#FFD447;box-shadow:0 0 16px #FFD447}
+.dutv .pips{display:flex;gap:14px;justify-content:center;margin-top:12px}.dutv .pips u{width:34px;height:34px;border-radius:50%;border:5px solid #FFF3DA;box-sizing:border-box}.dutv .pips u.on{background:#FFC1DA;border-color:#F2559A;box-shadow:0 0 16px #F2559A}
 /* mancala (bdn-p1): 48 glass stones that really travel from pit to pit */
 .dutv .mc{position:relative;width:1286px;height:640px;border-radius:120px;background:linear-gradient(165deg,#D29A5C,#9A612F 55%,#7A471F);border:7px solid #2A2035;box-shadow:inset 0 10px 0 rgba(255,235,200,.28),0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);box-sizing:border-box}
 .dutv .mc i{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120 78%);box-shadow:inset 0 14px 14px rgba(0,0,0,.5),0 4px 0 rgba(255,230,190,.35);border:6px solid var(--pc);box-sizing:border-box;transition:box-shadow .2s}
 .dutv .mc i.store{border-radius:78px}
 .dutv .mc i.can{animation:mccan .9s ease-in-out infinite alternate}@keyframes mccan{to{box-shadow:inset 0 14px 14px rgba(0,0,0,.5),0 0 0 9px color-mix(in srgb,var(--pc) 45%,transparent),0 0 26px var(--pc)}}
-.dutv .mc i.hit{box-shadow:inset 0 14px 14px rgba(0,0,0,.4),0 0 0 8px #FFD447,0 0 30px #FFD447}
+.dutv .mc i.hit{box-shadow:inset 0 14px 14px rgba(0,0,0,.4),0 0 0 8px #F2559A,0 0 30px #F2559A}
 .dutv .mc .n{position:absolute;transform:translate(-50%,-50%);min-width:66px;padding:2px 12px;border-radius:26px;background:#fff;border:5px solid var(--pc);box-sizing:border-box;font-family:"SW Display",ui-rounded,sans-serif;font-size:46px;line-height:1.1;color:#2A2D3A;text-align:center;z-index:3}
 .dutv .mc .n.st{font-size:66px;min-width:100px}
 .dutv .mc .n.bump{animation:mcb .22s ease-out}@keyframes mcb{50%{transform:translate(-50%,-50%) scale(1.3)}}
@@ -123,7 +123,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .dutwo b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 .duph .dutwo em{font-style:normal;font-size:24px;color:var(--pc);display:inline-grid;place-items:center;min-width:26px}.duph .dutwo em .duxo{width:26px;height:26px;margin:0}.duph .dutwo em u{width:24px;height:24px;border-radius:50%;background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 .duph .dupill{padding:12px 14px;border-radius:16px;background:#F4F0FA;font-weight:900;text-align:center;font-size:18px}
-.duph .dupill.go{background:#FFE27A}
+.duph .dupill.go{background:#FFC1DA}
 .duph .c4p{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px;border-radius:16px;background:#3D7BFF}
 .duph .c4p button{aspect-ratio:1;border-radius:50%;border:0;background:#16224A;padding:0}
 .duph .c4p button b{display:block;width:100%;height:100%;border-radius:50%;background:var(--pc)}
@@ -160,7 +160,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .mcp button,.duph .mcrow i{position:relative;height:128px;border-radius:26px;border:3px solid var(--pc);background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);color:#fff;font-style:normal;font-size:23px;font-weight:900;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center}
 .duph .mcrow i{height:96px;font-size:18px}
 .duph .mcp button.can{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pc)}
-.duph .mcp button.can.again::after{content:"Again!";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 6px;border-radius:9px;background:#FFD447;color:#2A2D3A}
+.duph .mcp button.can.again::after{content:"Again!";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 6px;border-radius:9px;background:#FFC1DA;color:#2A2D3A}
 .duph .mcp button:disabled{opacity:1;filter:saturate(.55) brightness(.92)}
 .duph .mcp .sd,.duph .mcrow .sd{position:absolute;left:4px;right:4px;top:7px;bottom:28px;pointer-events:none}
 .duph .sd u{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,var(--sc) 55%)}

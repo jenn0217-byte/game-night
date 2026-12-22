@@ -288,14 +288,14 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
 .pgtv .pgballs{display:flex;gap:10px;margin-top:12px}
 .pgtv .pgballs i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff 0,#fff 45%,#d9d9d9 80%,#b5b5b5 100%);box-shadow:0 3px 0 rgba(0,0,0,.35)}
 .pgtv .pgballs i.u{opacity:.25}
-.pgtv .pgpop{position:absolute;left:680px;top:600px;transform:translate(-50%,-50%);font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFD447;-webkit-text-stroke:6px #3A2410;paint-order:stroke;text-shadow:0 10px 0 #3A2410;z-index:3;animation:pgpop 1.9s ease-out both;pointer-events:none;white-space:nowrap}
+.pgtv .pgpop{position:absolute;left:680px;top:600px;transform:translate(-50%,-50%);font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFC1DA;-webkit-text-stroke:6px #3A2410;paint-order:stroke;text-shadow:0 10px 0 #3A2410;z-index:3;animation:pgpop 1.9s ease-out both;pointer-events:none;white-space:nowrap}
 @keyframes pgpop{0%{opacity:0;transform:translate(-50%,-40%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-58%)}}
 .pgtv .pgside{position:absolute;left:1380px;right:40px;top:40px;bottom:40px;display:flex;flex-direction:column;gap:14px;z-index:2}
 .pgtv .pgban{background:linear-gradient(180deg,#7A4A22,#4A2A10);border-radius:26px;padding:16px 24px;border-bottom:6px solid #F2D2A6;display:flex;align-items:center;gap:12px}
 .pgtv .pgban div{flex:1}
 .pgtv .pgban b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;line-height:1.05}
 .pgtv .pgban span{display:block;font-size:23px;font-weight:800;color:#F7E3C8;margin-top:6px}
-.pgtv .pgban .pgclock{display:block;margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;background:#fff;color:#2A2035;border-radius:999px;padding:4px 20px;border-bottom:5px solid #FFD447;min-width:66px;text-align:center}
+.pgtv .pgban .pgclock{display:block;margin:0;font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;background:#fff;color:#2A2035;border-radius:999px;padding:4px 20px;border-bottom:5px solid #F2559A;min-width:66px;text-align:center}
 .pgtv .pgteam{border-radius:24px;padding:12px 16px;background:rgba(58,36,16,.9);border:4px solid transparent}
 .pgtv .pgteam.on{border-color:var(--tc)}
 .pgtv .pgteam h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:27px;font-weight:900}

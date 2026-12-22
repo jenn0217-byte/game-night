@@ -269,16 +269,16 @@ const CSS = `
 @font-face{font-family:"LF Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .lftv{position:absolute;inset:0;background:#3a2a1c;overflow:hidden;font-family:"LF Body",Nunito,system-ui,sans-serif}
 .lf3d{position:absolute;inset:0}.lf3d canvas{display:block;width:100%;height:100%}
-.lftop{position:absolute;left:0;right:0;top:0;height:5.75rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.9rem;z-index:20;background:linear-gradient(#23223a,#171722);border-bottom:.25rem solid #FFD447;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4)}
+.lftop{position:absolute;left:0;right:0;top:0;height:5.75rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.9rem;z-index:20;background:linear-gradient(#23223a,#171722);border-bottom:.25rem solid #F2559A;box-shadow:0 .4rem 1.2rem rgba(0,0,0,.4)}
 .lftop .t{font:2.6rem "LF Display";color:#fff;letter-spacing:.03em;white-space:nowrap}.lftop .t small{font:600 1.25rem "LF Body";color:#B8B5D6;margin-left:.75rem}
-.lftop .pill{background:#FFD447;color:#2A2035;border-radius:99rem;padding:.6rem 1.9rem;font:2.1rem "LF Display";box-shadow:0 .3rem 0 #B8901C;max-width:62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lftop .pill{background:#FFC1DA;color:#2A2035;border-radius:99rem;padding:.6rem 1.9rem;font:2.1rem "LF Display";box-shadow:0 .3rem 0 #C2337A;max-width:62rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lftop .chip{background:#2f2d4a;border:.12rem solid #4a4870;border-radius:99rem;color:#fff;font:600 1.5rem "LF Body";padding:.5rem 1.25rem;white-space:nowrap}
-.lfmap{position:absolute;left:1rem;top:6.75rem;width:16.9rem;bottom:13rem;background:#13122a;border:.25rem solid #FFD447;border-radius:1.4rem;padding:.6rem;z-index:10;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);display:flex;flex-direction:column}
-.lfmap h4{margin:0 0 .4rem;color:#FFD447;font:1.5rem "LF Display";text-align:center;font-weight:400}
+.lfmap{position:absolute;left:1rem;top:6.75rem;width:16.9rem;bottom:13rem;background:#13122a;border:.25rem solid #F2559A;border-radius:1.4rem;padding:.6rem;z-index:10;box-shadow:0 .5rem 1.5rem rgba(0,0,0,.4);display:flex;flex-direction:column}
+.lfmap h4{margin:0 0 .4rem;color:#FFC1DA;font:1.5rem "LF Display";text-align:center;font-weight:400}
 .lfmap .mb{position:relative;flex:1;min-height:0;aspect-ratio:400/900;margin:0 auto;border-radius:.75rem;overflow:hidden;max-width:100%}
 .lfmap .mb>svg{position:absolute;inset:0;width:100%;height:100%}
 .lfmap .dot{position:absolute;width:1.4rem;height:1.4rem;border-radius:50%;border:.2rem solid #fff;transform:translate(-50%,-50%);box-shadow:0 .1rem .3rem rgba(0,0,0,.5);transition:left .3s,top .3s}
-.lfmap .dot.on{width:1.9rem;height:1.9rem;box-shadow:0 0 0 .25rem #FFD447,0 .1rem .3rem rgba(0,0,0,.5);z-index:2}
+.lfmap .dot.on{width:1.9rem;height:1.9rem;box-shadow:0 0 0 .25rem #F2559A,0 .1rem .3rem rgba(0,0,0,.5);z-index:2}
 .lfmap .lg{color:#cfcde6;font:600 1.05rem "LF Body";text-align:center;margin-top:.4rem}
 .lfside{position:absolute;right:1.75rem;top:7rem;bottom:13.2rem;overflow:hidden;width:25rem;z-index:10;display:flex;flex-direction:column;align-items:center;gap:.75rem}
 .lfwheel{width:22rem;height:23.4rem;position:relative;filter:drop-shadow(0 .6rem 1rem rgba(0,0,0,.45))}.lfwheel svg{width:100%;height:100%}
@@ -286,12 +286,12 @@ const CSS = `
 .lfnow b{display:block;font:2rem "LF Display";font-weight:400}.lfnow .num{display:block;font:4.4rem "LF Display";color:#E8457B;line-height:1}
 .lfnow span{display:block;font:600 1.35rem "LF Body";color:#5c5870}
 .lfnext{width:100%;background:#13122a;border:.2rem solid #4a4870;border-radius:1.1rem;color:#fff;padding:.7rem 1rem;font:600 1.35rem "LF Body"}
-.lfnext b{color:#FFD447;font:1.4rem "LF Display";font-weight:400}
+.lfnext b{color:#FFC1DA;font:1.4rem "LF Display";font-weight:400}
 .lflog{width:100%;display:flex;flex-direction:column;gap:.35rem;flex:1 1 0;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 .lflog p{margin:0;background:rgba(19,18,42,.78);color:#fff;border-radius:.8rem;padding:.35rem .8rem;font:600 1.1rem "LF Body";border-left:.4rem solid var(--pc)}
 .lfdash{position:absolute;left:.75rem;right:.75rem;bottom:.6rem;height:11.75rem;display:flex;gap:.75rem;z-index:15}
 .lfp{flex:1;min-width:0;background:#fff;border-radius:1.4rem;border:.3rem solid var(--pc);position:relative;padding:.6rem .7rem .5rem 7rem;box-shadow:0 .38rem 0 rgba(0,0,0,.25);transition:transform .35s,box-shadow .35s}
-.lfp.on{transform:translateY(-.9rem);box-shadow:0 0 0 .38rem #FFD447,0 .6rem 1.9rem rgba(255,212,71,.7)}
+.lfp.on{transform:translateY(-.9rem);box-shadow:0 0 0 .38rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.7)}
 .lfp.ret{opacity:.85}
 .lfp>.av{position:absolute;left:.6rem;top:.6rem;width:5.75rem;height:5.75rem;border-radius:50%;border:.38rem solid var(--pc);background:#fff;overflow:hidden}
 .lfp .nm{position:absolute;left:.35rem;top:6.1rem;width:6.3rem;text-align:center;background:var(--pc);color:#fff;border-radius:99rem;font:1.35rem "LF Display";padding:.1rem 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -300,7 +300,7 @@ const CSS = `
 .lfp .tg{font:600 1.05rem "LF Body";border-radius:.6rem;padding:.15rem .5rem;background:#F1EFF5;color:#2A2035;white-space:nowrap}
 .lfp .tg.j{background:#E5F0FF}.lfp .tg.h{background:#FFF1DE}.lfp .tg.l{background:#FFE9F2}.lfp .tg.i{background:#FFE1E1;color:#a3261b}
 .lfp .mini{position:absolute;right:.4rem;bottom:.5rem;width:3rem;height:4.4rem}.lfp .mini svg{width:4.4rem;height:3rem;transform:rotate(-90deg) translate(-.7rem,-.7rem);transform-origin:center}
-.lfp .flag{position:absolute;right:.5rem;top:.4rem;background:#FFD447;color:#2A2035;font:1rem "LF Display";padding:.1rem .6rem;border-radius:99rem}
+.lfp .flag{position:absolute;right:.5rem;top:.4rem;background:#FFC1DA;color:#2A2035;font:1rem "LF Display";padding:.1rem .6rem;border-radius:99rem}
 .lfmo{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .25s}
 .lfmo.show{opacity:1}
 .lfmo .dim{position:absolute;inset:0;background:rgba(20,14,40,.55)}
@@ -324,7 +324,7 @@ const CSS = `
 @keyframes lfin{from{opacity:0}}
 .lfend .burst{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.07) 0 8deg,transparent 8deg 16deg);animation:lfspin 60s linear infinite}
 @keyframes lfspin{to{transform:rotate(360deg)}}
-.lfend .go{position:absolute;top:2.5rem;left:0;right:0;text-align:center;font:6.9rem "LF Display";color:#FFD447;text-shadow:0 .5rem 0 #8a3b00}
+.lfend .go{position:absolute;top:2.5rem;left:0;right:0;text-align:center;font:6.9rem "LF Display";color:#FFC1DA;text-shadow:0 .5rem 0 #8a3b00}
 .lfend .go small{display:block;font:2.25rem "LF Display";color:#fff;text-shadow:none;margin-top:-.3rem}
 .lfend .podium{position:absolute;left:0;right:0;bottom:7.5rem;display:flex;justify-content:center;align-items:flex-end;gap:1.9rem}
 .lfend .lfpod{width:18.75rem;text-align:center}
@@ -333,10 +333,10 @@ const CSS = `
 @keyframes lfrise{from{transform:translateY(40%);opacity:0}}
 .lfend .lfpod .lfblk b{display:block;font:2.75rem "LF Display";font-weight:400}.lfend .lfpod .lfblk span{font:600 1.6rem "LF Body"}.lfend .lfpod .lfblk .tot{display:block;font:2.4rem "LF Display";color:#1F6B30}
 .lfend .lfpod .lfblk i{display:block;font:600 1.25rem "LF Body";color:#6b4e00;font-style:normal;margin-top:.4rem}
-.lfend .rest{position:absolute;right:3.75rem;top:18.75rem;width:22rem;background:rgba(19,18,42,.8);border-radius:1.4rem;border:.25rem solid #FFD447;padding:1rem;color:#fff;font:600 1.5rem "LF Body"}
+.lfend .rest{position:absolute;right:3.75rem;top:18.75rem;width:22rem;background:rgba(19,18,42,.8);border-radius:1.4rem;border:.25rem solid #F2559A;padding:1rem;color:#fff;font:600 1.5rem "LF Body"}
 .lfend .rest div{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid #3e3b66}.lfend .rest div:last-child{border:0}
 .lfend .est{position:absolute;left:3.75rem;top:18.75rem;width:22rem;background:rgba(19,18,42,.8);border-radius:1.4rem;border:.25rem solid #42C99A;padding:1rem;color:#fff;font:600 1.35rem "LF Body"}
-.lfend .est h3{margin:0 0 .4rem;font:1.75rem "LF Display";font-weight:400;color:#42C99A}.lfend .est h3.c{color:#FFD447;margin-top:.8rem}.lfend .est small{display:block;color:#cfcde6;font-size:1.15rem}
+.lfend .est h3{margin:0 0 .4rem;font:1.75rem "LF Display";font-weight:400;color:#42C99A}.lfend .est h3.c{color:#FFC1DA;margin-top:.8rem}.lfend .est small{display:block;color:#cfcde6;font-size:1.15rem}
 .lfend .tip{position:absolute;bottom:2rem;left:0;right:0;text-align:center;color:#fff;font:600 1.4rem "LF Body";opacity:.85}
 /* life-p3: full screen during play (TV design rule): no app header, no Lavi bubble; small join badge only */
 html.ingame:has(.lftv) .tvtop,html.ingame:has(.lftv) #host,html.ingame:has(.lftv) #bubble{display:none!important}
@@ -356,7 +356,7 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfs2 .n.own{background:var(--pc);border-color:#fff}.lfs2 .n.own b{color:#fff;text-shadow:0 .2rem 0 rgba(0,0,0,.3)}
 .lfs2 .n .who{font:600 1.5rem "LF Body";color:#fff;margin-top:.2rem;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
 .lfs2 .n .av{position:absolute;top:-1.6rem;right:-1.2rem;width:4.2rem;height:4.2rem;border-radius:50%;border:.3rem solid #fff;background:#fff;overflow:hidden}
-.lfs2 .n.hit{transform:scale(1.12);box-shadow:0 0 0 .5rem #FFD447,0 0 3rem #FFD447}
+.lfs2 .n.hit{transform:scale(1.12);box-shadow:0 0 0 .5rem #F2559A,0 0 3rem #F2559A}
 .lfs2 .n.miss{opacity:.45}
 .lfs2 .ppl{position:absolute;left:21rem;right:30rem;top:51rem;display:flex;justify-content:center;gap:1.6rem;flex-wrap:wrap}
 .lfs2 .pp{position:relative;display:flex;align-items:center;gap:.6rem;background:#13122a;border:.25rem solid var(--pc);border-radius:99rem;padding:.3rem 1.2rem .3rem .3rem;color:#fff;font:1.7rem "LF Display"}
@@ -364,10 +364,10 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfs2 .pp.ok:after{content:"✓";position:absolute;left:2.4rem;top:-.6rem;width:2rem;height:2rem;border-radius:50%;background:#42C99A;color:#fff;font:1.3rem "LF Display";display:flex;align-items:center;justify-content:center;border:.15rem solid #fff}
 .lfs2 .msg{position:absolute;left:21rem;right:30rem;top:60.5rem;text-align:center;color:#fff;font:600 1.9rem "LF Body"}
 .lfend .lfpod .lfblk em{display:block;font:600 1.05rem "LF Body";color:#5a4300;font-style:normal;margin-top:.2rem;line-height:1.3}
-.lfend .tiebar{position:absolute;top:13.6rem;left:0;right:0;text-align:center}.lfend .tiebar span{display:inline-block;background:#FFD447;color:#2A2035;font:2.4rem "LF Display";padding:.3rem 2rem;border-radius:99rem;box-shadow:0 .3rem 0 #B8901C}
+.lfend .tiebar{position:absolute;top:13.6rem;left:0;right:0;text-align:center}.lfend .tiebar span{display:inline-block;background:#FFC1DA;color:#2A2035;font:2.4rem "LF Display";padding:.3rem 2rem;border-radius:99rem;box-shadow:0 .3rem 0 #C2337A}
 .lfph .lfs2g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .lfph .lfs2g button{position:relative;height:64px;border-radius:16px;border:3px solid #E9B934;background:#FFF6DA;color:#2A2035;font:30px "LF Display"}
-.lfph .lfs2g button.mine{background:#FFD447;border-color:#fff;box-shadow:0 0 0 3px #fff}
+.lfph .lfs2g button.mine{background:#FFC1DA;border-color:#fff;box-shadow:0 0 0 3px #fff}
 .lfph .lfs2g button[disabled]:not(.mine){opacity:.5;background:var(--pc,#ccc);color:#fff;border-color:transparent}
 .lfph .lfs2g button small{position:absolute;left:0;right:0;bottom:2px;font:600 10px "LF Body";white-space:nowrap;overflow:hidden}
 /* phone */
@@ -393,7 +393,7 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfnums button{height:52px;border-radius:14px;border:0;font:inherit;font-size:22px;font-weight:900;background:#fff;color:#1c2540}
 .lfnums button[disabled]{opacity:.3}.lfnums button.pk{background:#FFD60A}
 .lfph{font-family:"LF Body",Nunito,system-ui,sans-serif}
-html.ph:has(.lfph) .top{background:#F1F0FF;border-bottom-color:#FFD447}
+html.ph:has(.lfph) .top{background:#F1F0FF;border-bottom-color:#F2559A}
 html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43208A 0%,#6A2FC4 55%,#E57FB5 100%) fixed !important}
 .lfph .lfq{font:26px "LF Display";font-weight:400;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .lfph .lfhint{color:#fff}
@@ -401,7 +401,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
 .lfph .lfopt b{font-family:"LF Display";font-weight:400;font-size:21px}
 .lfph .lfopt.ghost{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}.lfph .lfopt.ghost small{color:#eee}
 .lfph .lfwait{color:#2A2D3A}/* bdn-p16 */.lfph .lfwait b{font-family:"LF Display";font-weight:400;font-size:26px}
-.lfph .lfsmall{background:#FFD447;color:#2A2035;box-shadow:0 4px 0 #B8901C}
+.lfph .lfsmall{background:#FFC1DA;color:#2A2035;box-shadow:0 4px 0 #C2337A}
 `;
 function css() { if (document.getElementById('lfcss')) return; const st = document.createElement('style'); st.id = 'lfcss'; st.textContent = CSS; document.head.appendChild(st) }
 

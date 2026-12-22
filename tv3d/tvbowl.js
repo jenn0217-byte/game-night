@@ -49,7 +49,7 @@
 .bwmini .bwf{width:76px}.bwmini .bwtot em{font-size:34px}
 .bwprompt{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1c2540;font-size:28px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.3);white-space:nowrap;animation:bwup .4s both}
 .bwprompt .ph{width:56px;height:84px;border-radius:12px;background:#1c2540;position:relative;flex:none}.bwprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:var(--acc,#4fa3ff)}
-.bwprompt.go{background:#ffd84a}.bwprompt.go .ph{animation:bwswing .7s ease-in-out infinite;transform-origin:50% 0}
+.bwprompt.go{background:#FFC1DA}.bwprompt.go .ph{animation:bwswing .7s ease-in-out infinite;transform-origin:50% 0}
 .bwcard{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:rgba(255,255,255,.96);border-radius:22px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;color:#1c2540;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:bwup .45s both;max-width:1820px}
 .bwrow{display:flex;align-items:stretch;gap:4px;border-radius:12px;padding:2px 4px}.bwrow.cur{background:color-mix(in srgb,var(--pc) 22%,transparent)}
 .bwwho{display:flex;align-items:center;gap:10px;width:230px;flex:none}.bwwho .av,.bwban .av{flex:none;overflow:hidden;display:grid}.bwwho .av{width:50px!important;height:50px!important}.bwwho .av>*,.bwban .av>*{width:100%!important;height:100%!important}.bwwho b{font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

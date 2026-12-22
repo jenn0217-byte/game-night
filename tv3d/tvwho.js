@@ -15,13 +15,13 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
 .gwtv .gwst{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
 .gwtv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,220,170,.16),rgba(40,20,5,.6) 78%)}
-.gwtv .gwtitle{position:absolute;left:0;right:0;top:18px;text-align:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:76px;color:#FFD447;text-shadow:0 6px 0 #2A2035}
+.gwtv .gwtitle{position:absolute;left:0;right:0;top:18px;text-align:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:76px;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
 .gwtv .gwturn{position:absolute;left:0;right:0;top:114px;text-align:center;font-size:38px;font-weight:900;color:#FFF3DA;text-shadow:0 3px 0 rgba(0,0,0,.4)}
 .gwtv .gwb{position:absolute;top:170px;width:780px;display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .4s}
 .gwtv .gwb.l{left:60px;align-items:flex-start}.gwtv .gwb.r{right:60px;align-items:flex-end}
 .gwtv .gwb.on{transform:translateY(-6px)}
 .gwtv .gwfr{position:relative;width:100%;padding:26px 24px 34px;border-radius:34px;background:linear-gradient(170deg,color-mix(in srgb,var(--pc) 92%,#fff),color-mix(in srgb,var(--pc) 70%,#000));border:6px solid #2A2035;box-shadow:0 12px 0 #2A2035,0 30px 50px rgba(0,0,0,.45)}
-.gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #2A2035,0 0 0 10px #FFD447,0 30px 50px rgba(0,0,0,.45)}
+.gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #2A2035,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)}
 .gwtv .gwgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 14px}
 .gwtv .gwt{position:relative;height:118px;perspective:500px}
 .gwtv .gwt i{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,#FDFBF5,#E6DFD0);border:4px solid #2A2035;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.4,1.5,.5,1),opacity .45s;display:grid;place-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:48px;color:color-mix(in srgb,var(--pc) 70%,#2A2035)}
@@ -31,9 +31,9 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv .gwwho{display:flex;align-items:center;gap:18px;padding:12px 26px 12px 14px;border-radius:999px;background:rgba(30,20,10,.7);border:4px solid var(--pc)}
 :root .gwtv .gwwho .av{width:96px!important;height:96px!important;border:4px solid var(--pc)!important;border-radius:50%;background:#fff}
 .gwtv .gwwho b{font-family:"SW Display",ui-rounded,sans-serif;font-size:52px}
-.gwtv .gwwho span{font-size:44px;font-weight:900;color:#FFD447;margin-left:14px}
+.gwtv .gwwho span{font-size:44px;font-weight:900;color:#FFC1DA;margin-left:14px}
 .gwtv .gwmid{position:absolute;left:870px;right:870px;top:240px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:750px;box-sizing:border-box;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #FFD447;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:750px;box-sizing:border-box;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #F2559A;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .gwtv .gwq small{display:block;font-size:28px;font-weight:900;color:#CFC3FF}
 .gwtv .gwq b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:50px;line-height:1.1;margin-top:6px}
 .gwtv .gwq .ans{display:inline-block;margin-left:16px;padding:4px 26px;border-radius:18px;font-size:54px;color:#fff;animation:gwpop .5s cubic-bezier(.2,1.6,.4,1)}
