@@ -512,7 +512,7 @@
     },
     ph(el, S) {
       const p = S.pub, me = L.seat, cur = p.P[p.cur], mine = me === cur;
-      if (p.over) { el.dataset.bw = ''; return paint(el, `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span><span>Your score: ${(p.scores && p.scores[me]) || 0}</span></div>`) }
+      if (p.over) { el.dataset.bw = ''; return paint(el, `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`) }
       if (!p.P.includes(me)) { el.dataset.bw = ''; return paint(el, `<div class="waitbox"><b>Watch the TV</b><span>Bowling is on</span></div>`) }
       const moRow = () => motionRow();
       if (p.phase === 'setup') {

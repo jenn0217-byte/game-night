@@ -113,14 +113,15 @@ window.SnowmanStack = function (E) {
       c.drawImage(backdrop(N <= 2 ? 1 : 0), 0, 0);
       const top0 = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top0), lead = tops.length === 1 && top0 > 0 ? tops[0] : null;
       if (lead && G.lead && lead !== G.lead) { const j = G.P.indexOf(lead); pop(G, lead, Ly.cxs[j], 300, 'TAKES THE LEAD!', nameOf(S, lead), '#fff', 36); sfx('ding') } if (lead) G.lead = lead;
+      { /* rv10-edg the plain sky goes on past both sides, before lights and snow (they were smeared into streaks) */ const cv = c.canvas, m = c.getTransform(), ox = Math.ceil(m.e), cw = cv.width, ch = cv.height; if (ox > 0 && ox * 2 < cw) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch); c.restore() } }
       /* candy-cane height gauge on the left, marks at the middle of each ball */
       const every = z > .62 ? 2 : z > .36 ? 5 : 10, maxMark = Math.max(8, Math.ceil((GND - 230) / (Ly.STEP * z)));
       const gTop = Math.max(190, yOf(Ly, z, Math.min(maxMark, Math.floor((GND - 210) / (Ly.STEP * z))) ) - 10), gx = 20;
       c.save(); c.beginPath(); c.roundRect(gx, gTop, 22, GND - 7 - gTop, 11); c.clip(); c.fillStyle = '#fff'; c.fillRect(gx, gTop, 22, GND - 7 - gTop); c.strokeStyle = '#E8443A'; c.lineWidth = 8; for (let y = GND + 10; y > gTop - 30; y -= 22) { c.beginPath(); c.moveTo(gx - 6, y); c.lineTo(gx + 28, y - 26); c.stroke() } c.restore();
       for (let k = every; ; k += every) { const y = yOf(Ly, z, k - 1); if (y < gTop + 8) break; c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; c.setLineDash([6, 6]); c.beginPath(); c.moveTo(56, y); c.lineTo(W - 20, y); c.stroke(); c.setLineDash([]); text(c, String(k), 58, y, 20, '#fff', 'left', 'rgba(0,0,0,.5)') }
       /* string of fairy lights the snowballs hang from */
-      c.strokeStyle = '#2a2a3a'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 33) { const y = LY - 8 + Math.sin(x / 100) * 7; x ? c.lineTo(x, y) : c.moveTo(x, y) } c.stroke();
-      for (let x = 0, i = 0; x <= W; x += 33, i++) { const y = LY + Math.sin(x / 100) * 7, lc = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF'][i % 4], on = lo || (i + Math.floor(t * 2)) % 5 !== 0; if (on && !lo) { c.globalAlpha = .3; c.fillStyle = lc; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); c.globalAlpha = 1 } c.fillStyle = on ? lc : '#55607F'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill() }
+      c.strokeStyle = '#2a2a3a'; c.lineWidth = 3; c.beginPath(); for (let x = -330; x <= W + 330; x += 33) { const y = LY - 8 + Math.sin(x / 100) * 7; x > -330 ? c.lineTo(x, y) : c.moveTo(x, y) } c.stroke();
+      for (let x = -330, i = 0; x <= W + 330; x += 33, i++) { const y = LY + Math.sin(x / 100) * 7, lc = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF'][i % 4], on = lo || (i + Math.floor(t * 2)) % 5 !== 0; if (on && !lo) { c.globalAlpha = .3; c.fillStyle = lc; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); c.globalAlpha = 1 } c.fillStyle = on ? lc : '#55607F'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill() }
       G.P.forEach((s, j) => {
         const sd = G.sides[s], cx = Ly.cxs[j], n = sd.stack.length, col = COL[s], zone = sd.streak >= 3;
         /* IN THE ZONE glow behind the snowman */
@@ -151,7 +152,7 @@ window.SnowmanStack = function (E) {
         {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
         headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 - 6, Math.min(38, pw * .15), '#2A2D3A', 'center', '#fff'); /* fix5-sm2 */
         const tx = x + pw - Math.min(70, pw * .26); text(c, 'points', x + 36 + 28 + (pw - 100) * .3, y + ph - 9, Math.min(14, pw * .06), '#7A6F80', 'center', '#fff'); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#C2337A', 'center', '#fff'); /* fix5-sm */
-        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y - 2; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
+        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 /* rv10-crn */; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
       });
     },
   };

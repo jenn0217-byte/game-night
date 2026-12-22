@@ -95,7 +95,7 @@ window.ChimneyDrop = function (E) {
     },
     draw(c, G, t, dt, S) {
       const top0 = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top0), lead = tops.length === 1 && top0 > 0 ? tops[0] : null;
-      if (lead && G.lead && lead !== G.lead) { const x = this.xOf(G, lead); pop(G, Math.max(140, Math.min(W - 140, x - SW / 2)), laneY(G, lead) - 10, 'TAKES THE LEAD!', nameOf(S, lead), '#FFD34D', 34); sfx('ding') } if (lead) G.lead = lead;
+      if (lead && G.lead && lead !== G.lead) { const x = this.xOf(G, lead); pop(G, Math.max(140, Math.min(W - 140, x - SW / 2)), laneY(G, lead) - 10, 'TAKES THE LEAD!', nameOf(S, lead), '#fff', 34); sfx('ding') } if (lead) G.lead = lead;
       if (dt > 0) { G.fps += (1 / dt - G.fps) * .04; if (!G.lo && t - (G.t0 || (G.t0 = t)) > 3 && G.fps < 42) G.lo = true } const lo = G.lo, T = performance.now() / 1000;
       c.drawImage(sky(), 0, 0);
       /* houses: shared street; dots = who has delivered here this pass */
@@ -132,7 +132,7 @@ window.ChimneyDrop = function (E) {
         headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .36, y + ph / 2 + 2, Math.min(44, pw * .17), '#2A2D3A', 'center', '#fff');
         const gx = x + pw - Math.min(84, pw * .3), gy = y + ph / 2; c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(gx - 13, gy - 12, 26, 26, 4); c.fill(); c.stroke(); c.fillStyle = '#F7C948'; c.fillRect(gx - 3, gy - 12, 6, 26); c.fillRect(gx - 13, gy - 2, 26, 6);
         text(c, String(G.lanes[s].del), gx + 20, gy - 6, 26, '#2A2D3A', 'left', '#fff'); text(c, G.lanes[s].del === 1 ? 'gift' : 'gifts', gx + 20, gy + 16, 14, '#7A6F80', 'left', '#fff'); /* fix5-cd */
-        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y - 2; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
+        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 /* rv10-crn */; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
         if (G.lanes[s].streak >= 3) text(c, 'ON A ROLL ×' + G.lanes[s].streak, x + pw / 2, y + ph + 16, 20, '#7FE3FF', 'center', '#0B1433');
       });
       /* WHOLE STREET moment */

@@ -498,7 +498,7 @@
     ph(el, S) {
       const p = S.pub, me = L.seat, mine = me === p.cur;
       const mySide = (p.sides || []).find(x => x.members.includes(me)), myScore = mySide ? p.score[mySide.id] || 0 : 0;
-      if (p.over) { el.dataset.ch = ''; return paint(el, `<div class="waitbox"><b>${p.over.winner === 'tie' ? 'A tie!' : mySide && mySide.members.includes(p.over.winner) ? (p.mode === 'teams' ? 'Your team won!' : 'You won!') : 'Good game'}</b><span>${esc(p.over.summary)}</span><span>Score: ${myScore}</span></div>`) }
+      if (p.over) { el.dataset.ch = ''; return paint(el, `<div class="waitbox"><b>${p.over.winner === 'tie' ? 'A tie!' : mySide && mySide.members.includes(p.over.winner) ? (p.mode === 'teams' ? 'Your team won!' : 'You won!') : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`) }
       if (!p.P.includes(me)) { el.dataset.ch = ''; return paint(el, `<div class="waitbox"><b>Watch the TV</b><span>Cornhole is on</span></div>`) }
       if (p.phase === 'setup') {
         el.dataset.ch = '';
@@ -514,7 +514,7 @@
       const r = p.res;
       if (p.phase === 'turn' && p.throws && p.throws[0] && p.throws[0].seat === me) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>Inning ${p.inn + 1}</span><button class="btn pink" data-a="ch-skip">Ready</button>${motionRow()}</div>`);
       if (mine && p.phase === 'fly') return paint(el, `<div class="waitbox"><b>In the air…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it tossed for you' : feel(LAST.ch) || 'Watch the TV')}</span></div>`);
-      if (p.phase === 'show' && r && r.seat === me) { if (el.__chk !== r.k) { el.__chk = r.k; if (r.mark === 'cornhole' || r.mark === 'airmail') L.buzz && L.buzz([40, 50, 40, 50, 120]); else if (r.mark === 'on') L.buzz && L.buzz([40]) } return paint(el, `<div class="waitbox"><b>${esc(MARK[r.mark])}</b>${r.extra ? `<span>${esc(EXTRA[r.extra])}</span>` : ''}<span>Score: ${myScore}</span></div>`) }
+      if (p.phase === 'show' && r && r.seat === me) { if (el.__chk !== r.k) { el.__chk = r.k; if (r.mark === 'cornhole' || r.mark === 'airmail') L.buzz && L.buzz([40, 50, 40, 50, 120]); else if (r.mark === 'on') L.buzz && L.buzz([40]) } return paint(el, `<div class="waitbox"><b>${esc(MARK[r.mark])}</b>${r.extra ? `<span>${esc(EXTRA[r.extra])}</span>` : ''}</div>`) }
       const who = p.cur ? `${nm(S, p.cur)} is throwing` : 'Cornhole';
       return paint(el, `<div class="waitbox"><b>${p.phase === 'tally' ? 'End of the inning' : who}</b><span>${p.phase === 'show' && r ? esc(MARK[r.mark]) : `Inning ${p.inn + 1}`}</span><div class="chlist2">${rank}</div></div>`);
     },
