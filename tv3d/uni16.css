@@ -447,3 +447,7 @@ html.ph:root body #pppause .ppp{border-bottom-left-radius:0!important;border-bot
 html.ph:root body .sheet .btn:not(.ghost):not(.red){background:#2A2D3A!important}
 html.tv:not(.tv3d):root body #intro .ilogo small{color:#FFB3D3!important;opacity:1!important}
 /* ===== /uni16-p11 ===== */
+/* ===== uni16-p12 (bigger characters on the Derby, Cornhole, Skee-Ball, Darts TV setup cards) ===== */
+html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig{overflow:visible!important}
+html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig>*{transform:translateY(12%) scale(1.6);transform-origin:50% 80%}
+/* ===== /uni16-p12 ===== */
