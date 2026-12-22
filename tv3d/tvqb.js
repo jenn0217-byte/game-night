@@ -342,7 +342,8 @@
       if (act && st.act !== act) { st.act = act; try { GN.act(W3, key, act, { then: 'stay' }) } catch (e) { } }
       if (!act && st.act) { st.act = null; if (r) { r.act = null; r.p.play(({ happy: 'idle', walk: 'walk', guard: 'guard', win: 'celebrate', cheer: 'cheer', sad: 'sulk' })[mood] || 'idle') } }
       const fx = Math.cos(g.rotation.y), fz = -Math.sin(g.rotation.y);
-      o.position.set(g.position.x + dx * fx, dy, g.position.z + dx * fz); o.rotation.x = act ? 0 : lean;
+      { /* gnqbl-p1 */ const n9 = performance.now(), k9 = st.n9 == null || Math.hypot(g.position.x - st.x9, g.position.z - st.z9) > 3 ? 1 : 1 - Math.exp(-13 * Math.min(.1, (n9 - st.n9) / 1000)), l9 = act ? 0 : lean; st.n9 = n9; st.x9 = g.position.x; st.z9 = g.position.z; st.l9 = (st.l9 || 0) + (l9 - (st.l9 || 0)) * k9; st.d9 = (st.d9 || 0) + (dy - (st.d9 || 0)) * k9 }
+      o.position.set(g.position.x + dx * fx, st.d9, g.position.z + dx * fz); o.rotation.x = st.l9;
       if (r && r.p && r.p.mixer) { r.p.mixer.timeScale = ts; if (!r.__ofs) { r.__ofs = 1; try { r.p.mixer.update(d * .7) } catch (e) { } } }
       return key;
     };
