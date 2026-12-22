@@ -7,7 +7,7 @@
 <div id="tvwrap"><div id="tvstage"></div></div>
 <div id="gm" class="tnph"></div>
 <script>window.GN3D_ROOT = new URL('../c3d/', document.baseURI).href;</script>
-<script src="../tv3d/hold.js"></script><!-- hold-p1 first --><script src="lsk.js"></script><script src="snd21.js?v=1"></script><!-- snd21-p1 --><script src="lib.js"></script><script src="ch.js"></script>
+<script src="../tv3d/hold.js"></script><!-- hold-p1 first --><script>/* mo22-p1 one phone = swipes, no motion */try{window.DeviceMotionEvent=undefined}catch(_){}(function(a){window.addEventListener=function(k){if(k!=='devicemotion')return a.apply(this,arguments)}})(window.addEventListener)</script><script src="lsk.js"></script><script src="snd21.js?v=1"></script><!-- snd21-p1 --><script src="lib.js"></script><script src="ch.js"></script>
 <script>L.fig = (s, mood, cls) => `<div class="fig ${cls || ''} ${s}">${L.full(s, mood || '')}</div>`; L.connect = () => { };</script>
 <script src="swingkit.js"></script><script src="gn3dgames.js"></script><script src="timekit.js"></script><script src="tvtennis.js"></script><script src="tnsrv.js"></script><script src="host.js"></script>
 </body></html>
