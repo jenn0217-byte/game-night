@@ -33,7 +33,7 @@
     partyMini() { }, inParty: () => false, seatsOn: () => true, rng: Math.random,
     after(ms, fn) { const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
     cancel(t) { if (t) { clearTimeout(t); timers.delete(t) } },
-    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report(); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding()) cPop('win') }, 350) } },
+    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report(); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding() && KEY !== 'tvrps') cPop('win') }, 350) } },
     toTV(m) { try { const x = V(); x && x.tvMsg && x.tvMsg(m, tvS()) } catch (e) { console.error(e) } },
     toSeat(s, m) { if (s !== ME) return; try { const x = V(); x && x.phMsg && x.phMsg(m, phS()) } catch (e) { console.error(e) } },
     toAll(m) { ctx.toTV(m); ctx.toSeat(ME, m) }, push() { push() },
@@ -45,7 +45,7 @@
   function phS() { const s = base(); s.me = ME; if (st) s.priv = G.priv ? G.priv(st, ME) : null; return s }
   /* cph-p1 (Dec 21, Nintendo review "celebrate scoring moments"): your own 3D character leaps up beside the picture when YOU score big
      (drawn by the phone app, CPH.celebrate), and the final play stays in view for a beat before the end card. Off: __cphOff on the app. */
-  const HOLD = 1700, CW = { tvbowl: 1, tvderby: 1, tvflick: 1, tvqb: 1, retrosoccer: 1 }, CMIN = { tvskee: 50, tvarch: 9, tvcandy: 12, tvmanc: 4, tvhang: 30 }, C0 = { tanks: 1 } /* wk-p78 */;
+  const HOLD = 1700, CW = { tvbowl: 1, tvderby: 1, tvflick: 1, tvqb: 1, retrosoccer: 1 }, CMIN = { tvskee: 50, tvarch: 9, tvcandy: 12, tvmanc: 4, tvhang: 30 }, C0 = { tanks: 1, tvrps: 1 } /* wk-p78 */;
   let cp = null, cBest = 0, cGain = -1e9, cWord = -1e9, cLast = -1e9; const cApp = () => PAR && PAR.CPH && PAR.CPH.celebrate && !(document.documentElement.classList.contains('xph') && KEY !== 'ornament') /* wk-p28 nobody jumps in front of the snowmen */ ? PAR.CPH : null;
   const holding = () => !!over && !Q.get('duel') && !!cApp() && Date.now() - over.at < HOLD;
   function cPop(w) { const a = cApp(), n = Date.now(); if (!a || n - cLast < 7000 && w !== 'win') return; const e = document.getElementById('tvwrap'), g = tvEl.getBoundingClientRect(), pad = parseFloat(document.documentElement.style.getPropertyValue('--tvpad')) || 0;
