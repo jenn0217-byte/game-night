@@ -500,7 +500,7 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
     return `<div class="${cls}"><svg viewBox="0 0 100 140"><rect x="3" y="3" width="94" height="134" rx="12" fill="#fff" stroke="${k}" stroke-width="3"/>${t === 'd' ? sq(16, 46) + sq(70, 46) : sq(34, 66)}<text x="50" y="${t === 'd' ? 131 : 124}" text-anchor="middle" class="cycn${t === 'd' ? ' dbl' : ''}" fill="${k}">${t === 'd' ? 'Double ' : ''}${CDL.NAME[v]}</text></svg></div>`;
   }
   /* where pawns rest: START spots, or their square (sharing a square: spread out a little) */
-  const START = [[14, 404], [30, 410], [46, 404], [22, 422], [38, 422]];
+  const START = [[14, 405], [3, 405], [25, 405], [8.5, 396], [19.5, 396]]; /* rv10-cy9 */
   const OFF = [[0, 0], [-7, 2], [7, 2], [-3.5, -5], [3.5, -5]];
   function spot(p, s, pos) {
     const a = pos[s]; if (a == null || a < 0) return START[p.P.indexOf(s)] || CDL.START;

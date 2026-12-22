@@ -334,3 +334,5 @@ html:root .bxmash{background:linear-gradient(#F2559A,#C2337A)!important;color:#f
 @media(orientation:portrait){html:root #tvstage :is(.tkturn,.tkmapn){display:none!important}}
 #gm .sb button>i{color:#fff!important}
 #gm .xinfo .xpl1{color:#9A5B00!important}
+/* rv10-cyx: Candy Land: the names leave room for the round X in the corner */
+html.upr #tvstage .cytv.cy3 .cyside .cylist{left:132px!important}
