@@ -313,7 +313,7 @@ export function wear(P, items) {
   if (items.every(it => READY.has(it.id))) { P.wearLoaded = items.map(it => READY.get(it.id)); refit(P); return Promise.resolve(P) }
   return preload(items).then(() => { if (P.wearItems !== items) return P; P.wearLoaded = items.map(it => READY.get(it.id)); refit(P); return P });
 }
-const LIFT = { whiteBun: .012, zepBratzCurls: .007, zepBratzCurlsS: .005 };
+const HPB = .02, LIFT = { whiteBun: .012, zepBratzCurls: .007, zepBratzCurlsS: .005 };
 export function mapOf(P) { captureRest(P); return radiusMap(hairPts(P)) }
 export function refit(P) {
   const R = P.wearRest; if (!P.wearLoaded) return; P.root.updateMatrixWorld(true); for (const o of P.wearObjs || []) o.removeFromParent(); P.wearObjs = [];
@@ -325,7 +325,7 @@ export function refit(P) {
     const off = c.anchor ? anchorOff(curF(), c.anchor) : null; const inv = BM.clone().invert(); const col = c.clip ? bandDelta(DF(), c.clip) : null;
     for (const part of P.wearLoaded[k]) { const nk = /^nk([TK])_/.exec(part.name); if (nk && (nk[1] === 'K') !== P.wearThick) continue; /* neck2-p1 */ const geo = part.geo.clone(); const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)), how = rule && c.rules[rule];
       if (how === 'side') { const sd = /-1$/.test(part.name) ? -1 : 1, o2 = anchorOff(curF(), [sd * 90, -5]); const q = /zepBratz/.test(P.hairK) ? .72 : 1; geo.translate(o2[0] * q, o2[1] * q, o2[2] * q) }
-      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) { const lf = c.clip || c.anchor ? 0 : (LIFT[P.hairK] || 0) * (it.id === 'tiara' ? 2 : 1) /* lift-p1 */, lm = c.deform || [-.03, .08]; deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col) }
+      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) { const lf = c.clip || c.anchor ? 0 : (LIFT[P.hairK] || 0) * (it.id === 'tiara' ? 2 : 1) /* lift-p1 */, lm = it.id === 'headphones' && P.hairK === 'whiteBun' ? [-.03, HPB] /* hpbun-p1 */ : c.deform || [-.03, .08]; deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col) }
       let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
       else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
       if (it.id === 'freckles') { const sk = skinOf(P); if (sk) { mat = mat.clone(); mat.color.copy(sk).multiply(new T.Color(.60, .42, .36)) } }
