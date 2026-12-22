@@ -446,7 +446,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
       return paint(el, `<div class="cxwait">${L.fig(me, won ? 'cheer' : 'happy')}<b>${w === 'tie' ? 'A tie!' : won ? 'Your team wins!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`) }
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Cup Pong is on</span></div>`);
     const myT = teamOf(p, me), mine = p.shooter === me && p.team === myT && (p.phase === 'aim' || p.phase === 'fly');
-    if (!mine) { el.__ck = null; const left = p.cups[myT].filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
+    if (!mine) { el.__ck = null; const left = (p.phase === 'fly' && p.last && p.last.team !== myT && p.last.from || p.cups[myT] /* nf22-cupw: the count waits for the ball */).filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
       return paint(el, `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. ${left} of your cups left. Watch the TV.</span></div>`) }
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
     if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pgpopw pgpp"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
