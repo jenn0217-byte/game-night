@@ -151,6 +151,20 @@ function eyeMat(hex, side, U, skin) { /* gnlive-hook */ const m = new T.MeshStan
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .62, gLd);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1. - gLd;') };
   m.customProgramCacheKey = () => 'gneye1'; return m }
+/* rv10-hair9: smooth hair reads as locks instead of one flat piece: soft partings that widen toward the tips, fine strands, lighter ends. Paint only, same shape, no extra triangles. Off: ?hair9=0 */
+const LK9 = typeof location === 'undefined' || !/[?&]hair9=0\b/.test(location.search), LK9N = 'culturalibrehair01 pLongStraight elvsislandprincesshair midD2 vHalfBuns pBlondeBob toigobluntbob toigobluntbobwithbangs upLayeredFlip'.split(' ');
+function lk9(mat, first) {
+  if (!LK9) return; const U = { value: new T.Matrix4() }, K = { value: 0 }, ob = mat.onBeforeCompile, ck = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey() : ''; mat.userData.lk9 = { U, K };
+  mat.onBeforeCompile = (sh, r) => { if (ob) ob.call(mat, sh, r); sh.uniforms.uHd9 = U; sh.uniforms.uLk9 = K;
+    sh.vertexShader = 'uniform mat4 uHd9; varying vec3 vHd9;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHd9 = (uHd9 * vec4(position, 1.)).xyz;');
+    sh.fragmentShader = 'varying vec3 vHd9; uniform float uLk9;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{ float a9 = atan(vHd9.x, -vHd9.z), y9 = vHd9.y, d9 = smoothstep(.30, -.12, y9), w9 = a9 + d9 * (.09 * sin(y9 * 13. + 3. * sin(a9 * 2.)) + .06 * sin(a9 * 5.));
+  float p9 = abs(sin(w9 * 10.5)), g9 = 1. - smoothstep(0., mix(.10, .42, d9), p9), s9 = sin(w9 * 74.) * .6 + sin(w9 * 131. + 1.7) * .4;
+  float k9 = uLk9 * smoothstep(.36, .20, y9) * mix(.3, 1., smoothstep(.05, -.07, vHd9.z)), m9 = 1. - k9 * (.74 * g9 * mix(.45, 1., d9) - .05 * s9 - .10 * p9 * d9);
+  diffuseColor.rgb = diffuseColor.rgb * pow(vec3(max(m9, .05)), vec3(.95, 1.08, 1.28)) + k9 * .012 * p9; }`) };
+  mat.customProgramCacheKey = () => 'lk9' + ck }
+function lk9on(P, style) { const m = (P.hairM || []).find(o => o.isSkinnedMesh && o.material && o.material.userData && o.material.userData.lk9); if (!m) return; const q = m.material.userData.lk9, i = m.skeleton.bones.findIndex(b => b.name === 'head');
+  if (i < 0) return; q.U.value.multiplyMatrices(m.skeleton.boneInverses[i], m.bindMatrix); q.K.value = LK9N.includes(style) ? 1 : 0 }
 function std(hex, o) { return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(hex), roughness: .62, metalness: 0 }, o || {})) }
 function faceMat(L) { // skin + mouth (lips, line, open fill, teeth) + blush, from the head's own vertex attributes
   const skin = hexOf(OPT.skins, L.skin, 'peach'), m = std(skin, { roughness: .58 });
@@ -594,7 +608,7 @@ class Person {
   setHair(gl) {
     for (const m of this.hairM || []) m.removeFromParent(); this.hairM = [];
     const host = this.meshes['mk_body'] || this.head; if (!host) return; const par = host.parent;
-    const mat = std(hexOf(OPT.haircol, this.L.hair, 'darkbrown'), { roughness: .5, side: T.DoubleSide }); mat.name = 'MAT-hair'; this.mats['MAT-hair'] = mat;
+    const mat = std(hexOf(OPT.haircol, this.L.hair, 'darkbrown'), { roughness: .5, side: T.DoubleSide }); mat.name = 'MAT-hair'; this.mats['MAT-hair'] = mat; lk9(mat);
     gl.scene.traverse(o => { if (!o.isSkinnedMesh) return;
       const bones = o.skeleton.bones.map(b => this.bones[BNM(b.name)]); if (bones.some(b => !b)) return;
       const m = new T.SkinnedMesh(o.geometry, this.gh ? Object.assign(mat, { transparent: true, opacity: .55 }) : mat); m.name = o.name; m.frustumCulled = false;
@@ -604,6 +618,7 @@ class Person {
       /* see-through self: a depth-only twin drawn first, so the ghosted hair shows only its nearest layer (no dark stacked smear) */
       const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false })); tw.frustumCulled = false; tw.renderOrder = 900; tw.userData.hairTw = 1;
       tw.position.copy(m.position); tw.quaternion.copy(m.quaternion); tw.scale.copy(m.scale); par.add(tw); tw.bind(m.skeleton, m.bindMatrix); tw.visible = !!this.gh; this.hairM.push(tw) });
+    lk9on(this, this.hairK);
     this.hairOn = this.hairM.length > 0; const cap = this.meshes['mk_hair_short']; if (cap) cap.visible = !this.hairOn; for (const o of this.outl) if (o.userData.src === cap) o.visible = !this.gh && cap.visible; shareSk(this.body); /* pjoin-p1 */ if (this.onHair) this.onHair() /* wear-p2 */ }
   play(name, opt) {
     const c = clipName(name), m = (meta.clips || {})[c] || {};

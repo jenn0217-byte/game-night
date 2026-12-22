@@ -377,7 +377,7 @@ export async function startIsland(o) {
   let clockOff = 0, lastDay = R.dayKey();
   const now = () => new Date(Date.now() + clockOff);
   const lamps = []; for (const [dx, dz] of [[-3.0, -1.8], [3.0, -1.8], [-3.0, 2.2], [3.0, 2.2]]) { const l = new T.PointLight(0xffc870, 0, 7, 1.6); l.position.set(PLAZA[0] + dx, 1.9, PLAZA[1] + dz); sc.add(l); lamps.push(l) }
-  const SKYS = { m: [0xbfe6f7, 0xfff0d8, 2.2, .85], d: [0x9fd8f0, 0xfff0d8, 2.4, .8], e: [0xf7b98a, 0xffb27a, 1.6, .7], n: [0x1d2650, 0x9fb0ff, .45, .35] };
+  const SKYS = { m: [0xbfe6f7, 0xfff0d8, 2.2, .85], d: [0x9fd8f0, 0xfff0d8, 2.4, .8], e: [0xf7b98a, 0xffb27a, 1.6, .7], n: [0x26336b, 0xb4c2ff, 1.05, .95] }; /* rv10-isl9 moonlight you can see by */
   let sunsetBoost = 0;
   /* isl-fix2 night: stars, a moon, glowing lamps + windows, a living campfire */
   const glowT = cvt(128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,240,200,.75)'); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h) });
@@ -419,7 +419,7 @@ export async function startIsland(o) {
     const c = new T.Color(A[0]).lerp(new T.Color(B[0]), t); const sc2 = new T.Color(A[1]).lerp(new T.Color(B[1]), t);
     if (sunsetBoost > 0) { c.lerp(new T.Color(0xff9a6a), sunsetBoost * .8); sc2.lerp(new T.Color(0xffa060), sunsetBoost) }
     sc.background.copy(c); sc.fog.color.copy(c); sun.color.copy(sc2); sun.intensity = A[2] + (B[2] - A[2]) * t; hemi.intensity = A[3] + (B[3] - A[3]) * t;
-    const night = key[0] === 'n' && key[1] === 'n' ? 1 : key[1] === 'n' ? t : key[0] === 'n' ? 1 - t : 0; for (const l of lamps) l.intensity = night * 3; hemi.color.setHex(0xfff6ea).lerp(NIGHTC, night * .8); hemi.groundColor.setHex(0x6a8a6a).lerp(NIGHTG, night * .8); sc.environmentIntensity = .5 - .38 * night; rend.toneMappingExposure = 1 - .17 * night;
+    const night = key[0] === 'n' && key[1] === 'n' ? 1 : key[1] === 'n' ? t : key[0] === 'n' ? 1 - t : 0; for (const l of lamps) l.intensity = night * 3; hemi.color.setHex(0xfff6ea).lerp(NIGHTC, night * .8); hemi.groundColor.setHex(0x6a8a6a).lerp(NIGHTG, night * .8); sc.environmentIntensity = .5 - .24 * night; rend.toneMappingExposure = 1 + .06 * night;
     if (cam.position.x > 70 && cam.position.x < 450) { const w = 1 - night; sun.color.lerp(new T.Color(0xffd29a), .4 * w); hemi.color.lerp(new T.Color(0xffe6c8), .3 * w); hemi.groundColor.lerp(new T.Color(0x9a7a52), .35 * w); hemi.intensity *= 1 - .14 * w; sun.intensity *= 1 + .06 * w } // isl-q Sunset Isle: warm late-afternoon light, deeper soft shade
     return night;
   }
@@ -595,7 +595,7 @@ export async function startIsland(o) {
   function showHelp(force) { try { if (!force && localStorage.getItem('isl-help1')) return } catch (_) { } if (helpEl) return;
     helpEl = el('ihelp', `<h3>Welcome to Lavi Island!</h3><div class="ihg"><div><b>🕹️</b>Walk with the stick</div><div><b class="ia">A</b>Do what the bubble says: fish, shake trees, dig, sit, pet Lavi</div><div><b class="ib">B</b>Wave, or stop what you are doing</div><div><b>📒</b>Your phone has the basket, book, tasks and mail</div><div><b>🪙</b>Sell at the Lavi Shop for island tokens. Buy furniture and a bigger house</div><div><b>💜</b>Teach Lavi a trick every day</div></div><p>Press <b class="ia">A</b> to play</p>`); helpT = performance.now() + 45000; helpEl.onclick = hideHelp }
   function hideHelp() { if (!helpEl) return; helpEl.remove(); helpEl = null; try { localStorage.setItem('isl-help1', '1') } catch (_) { } }
-  setTimeout(() => showHelp(), 1500);
+  if (!(document.documentElement.classList.contains('tv') && window.L && L.state)) setTimeout(() => showHelp(), 1500); /* rv10-isl9 the TV has just shown its how-to card */
   function catchCard(pl, it, line) { bigCatch(pl, it, line); card.innerHTML = `<div class="icpic">${itemIcon(it)}</div><div class="ictx"><small>${esc(pl.name)} ${it.t === 'fossil' ? 'dug up a' : it.t === 'gem' ? 'found a' : 'caught'}</small><b>${esc(R.nameOf(it))}</b><span>${line || ''}</span></div>`; card.style.display = ''; card.classList.remove('go'); void card.offsetWidth; card.classList.add('go'); cardT = performance.now() + 2800 }
   function bigCatch(pl, it, line) { if (!PL) return; PL.onCatch(pl, it); const fresh = /NEW!/.test(line || ''); const L = it.t === 'fish' ? R.FISH : it.t === 'bug' ? R.BUGS : R.FOSSILS; const D = R.byId(L, it.id); const pr = D ? (it.t === 'fish' ? D[6] : it.t === 'bug' ? D[4] : 999) : 0; const rare = it.t === 'fish' ? pr >= 30 : it.t === 'bug' ? pr >= 22 : true; // isl-pl big moments
     setTimeout(() => { const bk = (st().book || {})[it.t] || {}; const have = Object.keys(bk).length; const nm0 = { fish: 'fish', bug: 'bug', fossil: 'fossil' }[it.t];
