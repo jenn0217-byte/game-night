@@ -374,6 +374,7 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfph{display:flex;flex-direction:column;gap:12px;padding:4px 2px 18px}
 .lfme{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;color:#1c2540;border-left:8px solid var(--pc);box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .lfme .av{width:46px;height:46px}.lfme b{font-size:18px;font-weight:900;display:block}.lfme small{font-size:13px;font-weight:800;color:#55607a}
+/* bc32 */html:root .lfph .lfopt>i{width:54px;flex:none;display:flex;justify-content:center}.lfph .lfme>div{flex:1;min-width:0}.lfph .lfme b{white-space:nowrap;font-size:clamp(14px,calc((min(100vw,430px) - 215px)/var(--bl,10)*1.75),18px)}.lfph .lfme small{white-space:nowrap;overflow:hidden;text-overflow:clip}.lfph .lfme .cash{flex:none}.lfph .lfme .cash.m{font-size:19px}html.tv3d:root .lfph .lfme .av{width:56px!important;height:56px!important;flex:none}
 .lfme .cash{margin-left:auto;font-size:22px;font-weight:900;color:#1a7a3a}
 .lfq{font-size:22px;font-weight:900;text-align:center;margin:6px 0 0}
 .lfhint{font-size:14px;font-weight:700;text-align:center;opacity:.75;margin:0}
@@ -718,7 +719,7 @@ function phone(el, S) {
   if (!v) return paint(el, `<div class="lfph"><div class="lfwait">${L.laviSVG('idle')}<b>Watch the TV</b><span>This game is for the players who started it.</span></div></div>`);
   const mine = p.phase === 'play' && p.turn === me, bsp = p.phase === 'play' && p.busy && p.mv && p.mv.spin && !(p.ev && ['s2w', 'job', 'house', 'retire', 'path'].includes(p.ev.k)) && !(p.offer && p.offer.k === 's2w'), blg = bsp && p.log && p.log[p.log.length - 1], bdr = blg ? blg.s : null; /* bc6-lf */
   if (bdr && ui.pl0 && ui.pl0[me]) v = ui.pl0[me]; else ui.pl0 = JSON.parse(JSON.stringify(p.pl)); const c = v.career;
-  const head = `<div class="lfme" style="--pc:${colOf(S, me)}">${L.av(me)}<div><b>${c ? ico(c[0]) + ' ' + esc(c[0]) : v.path === 'college' ? '🎓 College' : esc(N[me] || '')}</b><small>${/* bc28 */ c ? K(c[1]) + ' pay · ' : ''}${tiles(v)} ${c ? '' : 'Life '}tile${tiles(v) === 1 ? '' : 's'}${v.loans ? ' · IOU ' + K(v.loans) : ''}${v.house ? ' · ' + esc(v.house.n) : ''}</small></div><span class="cash">${lpMoney(v.cash)}</span></div>`;
+  const head = `<div class="lfme" style="--pc:${colOf(S, me)};--bl:${c ? c[0].length + 2 : 9}">${L.av(me)}<div><b>${c ? ico(c[0]) + ' ' + esc(c[0]) : v.path === 'college' ? '🎓 College' : esc(N[me] || '')}</b><small>${/* bc28 */ c ? K(c[1]) + ' pay · ' : ''}${tiles(v)} ${c ? '' : 'Life '}tile${tiles(v) === 1 ? '' : 's'}${v.loans ? ' · IOU ' + K(v.loans) : ''}${v.house && !v.loans && v.cash < 1000 ? ' · ' + esc(v.house.n).replace('Mobile Home', 'Mobile') : ''}</small></div><span class="cash${v.cash >= 1000 ? ' m' : ''}">${lpMoney(v.cash)}</span></div>`;
   let body = '';
   if (p.phase !== 'play') body = `<div class="lfwait">${L.av(me)}<b>Retirement!</b><span>See who retired richest on the TV.</span></div>`;
   else if (p.offer && p.offer.k === 's2w' && !p.offer.done && p.busy) body = `<div class="lfwait">${L.av(p.offer.by)}<b>🎡 Spin to Win!</b><span>Watch the TV. Everyone picks a number in a moment.</span></div>`;
@@ -729,7 +730,7 @@ function phone(el, S) {
   }
   else if (bdr) body = `<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? 'Watch the TV. You are next!' : 'Watch the TV to see where the car stops.'}</span></div>`;
   else if (!mine) { const t = p.turn; body = `<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : 'Watch the TV. Your turn is coming.'}</span></div>` }
-  else if (p.busy) body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(String(p.msg || '').replace(/^\S+ spun \d+\. /, ''))}</span></div>`;
+  else if (p.busy) body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(String(p.msg || '').replace(/^\S+ spun \d+\. /, '').replace(new RegExp('^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (?=\\w+(ed|ought|old|ot|aid|on|ook|ent)\\b)'), 'You '))}</span></div>`;
   else if (!v.path) body = `<p class="lfq">Choose your road</p><div class="lfopts"><button class="lfopt" data-a="lf-path" data-v="college"><i>🎓</i><span><b>College</b><small>Borrow $100K. Degree careers pay the most.</small></span></button><button class="lfopt" data-a="lf-path" data-v="career"><i>💼</i><span><b>Career</b><small>Start working right away. No loans.</small></span></button></div>`;
   else if (p.offer) {
     const o = p.offer;
