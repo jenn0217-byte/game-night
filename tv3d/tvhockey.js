@@ -52,7 +52,7 @@
     for (const s of p.P) { const m = W.M[s], sd = T.side(s); if (!alive(s)) continue; m.bot = !on(s);
       if (m.bot) bot(m, sd, dt);
       const t = zonePt(sd, m.u, m.v); m.tx = t[0]; m.ty = t[1];
-      const px = m.x, py = m.y, k = Math.min(1, dt * (m.bot ? 9 : 24)); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.vx = (m.x - px) / Math.max(dt, 1e-3); m.vy = (m.y - py) / Math.max(dt, 1e-3) }
+      const px = m.x, py = m.y, k = Math.min(1, dt * (m.bot ? 9 : m.drag ? 34 : 24)); m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.vx = (m.x - px) / Math.max(dt, 1e-3); m.vy = (m.y - py) / Math.max(dt, 1e-3) }
     const P = W.pk;
     if (!P.live) { if (now >= W.dropAt && p.phase === 'play') { P.live = true; P.x = T.c[0]; P.y = T.c[1];
         // the puck starts drifting toward whoever just let a goal in (or someone at random at the start)
@@ -212,15 +212,106 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     if (T.K === 2) { const lx = (ox + T.box[0] * sc) / 1920; put(lt, lx * .5, 1.25); put(rt, 1 - lx * .5, -1.25) }
     else { put(lt, .07, 1.1); put(rt, .93, -1.1) }
   }
+/*wk68a*/
+  /* wk-p68 one phone held upright: the table fills the screen, your goal at the bottom, and you drag the mallet itself.
+     Same table, same physics; only the picture and the touch are different. Off: window.__wkOff */
+  const HX = { on: false };
+  const hxOK = p => { try { return !window.__wkOff && !!window.TV3D_CFG && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && p.P.length === 2 && p.P[0] === L.seat && p.phase === 'play' } catch (_) { return false } };
+  const hxRM = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches } catch (_) { return false } })();
+  function hxOff() { if (!HX.on) return; HX.on = false; document.documentElement.classList.remove('hyxon'); try { HX.el.remove() } catch (_) { } HX.el = null }
+  const hxP = (x, y) => [y, 170 - x]; // table spot to picture spot: P[0]'s goal is at the bottom
+  function hxFit() {
+    const w = innerWidth, h = innerHeight, dpr = Math.min(3, window.devicePixelRatio || 1), sat = HX.top || 0, fig = h - sat > 640 ? Math.min(118, (h - sat) * .125) : 0, hud = 64 + sat;
+    const sc = Math.min((w - 10) / 115, (h - hud - fig - 14) / 185), gap = h - hud - fig - 14 - 185 * sc, oy = hud + fig + Math.max(0, gap * .45) + 7.5 * sc, ox = w / 2 - 50 * sc;
+    Object.assign(HX, { w, h, dpr, sc, ox, oy, hud, key: w + 'x' + h + 'x' + dpr }); const cv = HX.cv; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); HX.bg = null;
+    const f = HX.el.querySelector('.hxfig'), room = oy - 7.5 * sc - hud, fh = Math.min(190, room * 1.55); f.style.display = room > 44 ? '' : 'none'; f.style.cssText += `;top:${oy - 7.5 * sc - fh * .8}px;height:${fh}px;width:${fh}px;margin-left:${-fh / 2}px`;
+    const mg = HX.el.querySelector('.hxmsg'); mg.style.top = (oy + 85 * sc) + 'px';
+  }
+  function hxBg(S) { // everything that never moves, drawn once
+    const { w, h, dpr, sc, ox, oy } = HX, p = S.pub, b = document.createElement('canvas'); b.width = HX.cv.width; b.height = HX.cv.height; const c = b.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#6A3FC4'); g.addColorStop(.4, '#B45AD0'); g.addColorStop(1, '#F07FB2'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    g = c.createRadialGradient(w / 2, oy, 10, w / 2, oy, h * .55); g.addColorStop(0, 'rgba(255,225,245,.55)'); g.addColorStop(1, 'rgba(255,225,245,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 26; i++) { const r = 5 + (i * 37 % 17); c.beginPath(); c.arc((i * 83.7) % w, (i * 131.3) % h, r, 0, 7); c.fill() }
+    c.setTransform(dpr * sc, 0, 0, dpr * sc, ox * dpr, oy * dpr); const rr = (x, y, W, H, r) => { c.beginPath(); c.roundRect(x, y, W, H, r) };
+    c.save(); c.shadowColor = 'rgba(60,10,70,.5)'; c.shadowBlur = 26 * dpr; c.shadowOffsetY = 12 * dpr; c.fillStyle = '#B9A7DA'; rr(-7, -6.5, 114, 185, 13); c.fill(); c.restore();
+    g = c.createLinearGradient(-7, 0, 107, 0); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.5, '#F6EEFF'); g.addColorStop(1, '#E7DBF7'); c.fillStyle = g; rr(-7, -7, 114, 184, 13); c.fill(); c.strokeStyle = '#2A2D3A'; c.lineWidth = .9; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.1; rr(-5.3, -5.3, 110.6, 180.6, 11.4); c.stroke();
+    c.fillStyle = '#2A2D3A'; rr(-1.5, -1.5, 103, 173, 7); c.fill();
+    g = c.createLinearGradient(0, 0, 0, 170); g.addColorStop(0, '#E3F2FF'); g.addColorStop(.5, '#FAFDFF'); g.addColorStop(1, '#DDEEFE'); c.fillStyle = g; rr(-.6, -.6, 101.2, 171.2, 6.2); c.fill();
+    c.save(); rr(-.6, -.6, 101.2, 171.2, 6.2); c.clip(); c.fillStyle = 'rgba(70,120,200,.17)'; for (let x = 5; x < 100; x += 6) for (let y = 4; y < 170; y += 6) { c.beginPath(); c.arc(x, y, .38, 0, 7); c.fill() }
+    c.strokeStyle = 'rgba(242,85,154,.7)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(0, 85); c.lineTo(100, 85); c.stroke(); c.lineWidth = 1.1; c.beginPath(); c.arc(50, 85, 16, 0, 7); c.stroke();
+    c.fillStyle = '#FFE3EF'; c.beginPath(); c.arc(50, 85, 15.4, 0, 7); c.fill(); /* a paw in the middle */ c.fillStyle = '#F78DB9'; c.beginPath(); c.ellipse(50, 88.4, 5.4, 4.3, 0, 0, 7); c.fill(); for (const [x, y, r] of [[42.6, 83.6, 2.1], [46.9, 79.6, 2.3], [53.1, 79.6, 2.3], [57.4, 83.6, 2.1]]) { c.beginPath(); c.ellipse(x, y, r, r * 1.25, (x - 50) * .05, 0, 7); c.fill() }
+    p.P.forEach((s, i) => { const col = colOf(S, s), y = i ? 0 : 170; const q = c.createRadialGradient(50, y, 2, 50, y, 40); q.addColorStop(0, col); q.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = .22; c.fillStyle = q; c.fillRect(0, i ? 0 : 128, 100, 42); c.globalAlpha = .75; c.strokeStyle = col; c.lineWidth = 1.2; c.beginPath(); c.arc(50, y, 24, 0, 7); c.stroke(); c.globalAlpha = 1 });
+    g = c.createLinearGradient(0, 0, 100, 110); g.addColorStop(.28, 'rgba(255,255,255,0)'); g.addColorStop(.34, 'rgba(255,255,255,.5)'); g.addColorStop(.42, 'rgba(255,255,255,.5)'); g.addColorStop(.48, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 100, 170);
+    c.strokeStyle = 'rgba(50,80,140,.22)'; c.lineWidth = 2; rr(-.6, -.2, 101.2, 171.2, 6.2); c.stroke(); c.restore(); HX.bg = b;
+  }
+  function hxGoals(c, S, now) { const T = W.T; S.pub.P.forEach((s, i) => { const sd = T.side(s), col = colOf(S, s), gw = sd.gw, y = i ? -7 : 170.2, f = W.fx.find(x => x.on === s && now - x.t < 900), fl = f ? 1 - (now - f.t) / 900 : 0;
+      c.fillStyle = '#2A2D3A'; c.beginPath(); c.roundRect(50 - gw - 1.2, y - .4, gw * 2 + 2.4, 7.6, 2); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(50 - gw, y + .3, gw * 2, 6.2, 1.4); c.fill(); c.fillStyle = 'rgba(20,16,40,.42)'; c.beginPath(); c.roundRect(50 - gw, i ? y + 2.2 : y + .3, gw * 2, 4.3, 1.2); c.fill();
+      if (fl > 0) { c.fillStyle = '#fff'; c.globalAlpha = fl; c.fillRect(50 - gw, y + .3, gw * 2, 6.2); c.globalAlpha = 1 } }) }
+  function hxMal(c, S, s, m) { const [x, y] = hxP(m.x, m.y), col = colOf(S, s), sq = HX.sq && HX.sq.s === s ? Math.max(0, 1 - (performance.now() - HX.sq.t) / 160) : 0, R = MR * (1 + .09 * sq);
+    c.fillStyle = 'rgba(40,30,80,.26)'; c.beginPath(); c.ellipse(x + .8, y + 2.2, R * 1.02, R * .98, 0, 0, 7); c.fill();
+    const gi = window.GNGI ? GNGI.forSeat(S, s, 'mallet', col, colOf) : null; if (gi && gi.st && GNGI.mallet(c, x, y, R, gi.col, gi.st)) return;
+    c.fillStyle = '#2A2D3A'; c.beginPath(); c.arc(x, y, R + .45, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); let g = c.createRadialGradient(x - 2, y - 3, .5, x, y, R); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(0,0,40,.26)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
+    c.fillStyle = 'rgba(0,0,40,.22)'; c.beginPath(); c.arc(x, y + .7, R * .6, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, y - .5, R * .56, 0, 7); c.fill(); g = c.createRadialGradient(x - 1.4, y - 2.2, .2, x, y - .5, R * .6); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.45, 'rgba(255,255,255,.25)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y - .5, R * .56, 0, 7); c.fill() }
+  function hxHud(S) { const p = S.pub, [a, b] = p.P, sc = s => Math.max(0, p.lives - (p.left[s === a ? b : a] ?? p.lives)); const H = HX.el.querySelector('.hxhud');
+    paint(H, [a, b].map((s, i) => `<div class="hxc${i ? ' r' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div><b>${i ? nm(S, s) : 'You'}</b><span>First to ${p.lives}</span></div><i>${sc(s)}</i></div>`).join('')) }
+  function hxMsg(S, now) { const p = S.pub, me = p.P[0], opp = p.P[1]; let m = ''; const f = W.fx.filter(x => now - x.t < GOAL_MS)[0], cd = p.t0 + START_MS - now;
+    if (cd > 0) m = `<div class="n" data-k="${Math.ceil(cd / 1000)}">${Math.ceil(cd / 1000)}</div><p>Drag your mallet</p>`; else if (f) m = `<div class="g" style="--c:${colOf(S, f.by || f.on)}">GOAL!</div><p>${f.on === opp ? 'You scored' : nm(S, opp) + ' scored'}</p>`; else if (W.grow > 0 && W.grow < .1 && W.pk.live) m = '<p class="s">Long rally! The goals are growing</p>'; paint(HX.el.querySelector('.hxmsg'), m);
+    const fg = HX.el.querySelector('.hxfig'); paint(fg, L.fig(opp, f ? (f.on === opp ? 'pout' : 'cheer') : 'happy')); fg.classList.toggle('jump', !!(f && f.on === me)) }
+  function hxDraw(S, now) {
+    const { cv, dpr, sc, ox, oy } = HX, c = cv.getContext('2d'), p = S.pub, t = performance.now(), P = W.pk; if (HX.key !== innerWidth + 'x' + innerHeight + 'x' + Math.min(3, window.devicePixelRatio || 1)) hxFit(); if (!HX.bg) hxBg(S);
+    const f = W.fx[W.fx.length - 1], ga = f ? now - f.t : 9e9, sh = !hxRM && ga < 380 ? (1 - ga / 380) * 5 : 0; c.setTransform(1, 0, 0, 1, sh ? Math.sin(t * .09) * sh * dpr : 0, sh ? Math.cos(t * .11) * sh * dpr : 0); c.drawImage(HX.bg, 0, 0); c.transform(dpr * HX.sc, 0, 0, dpr * HX.sc, HX.ox * dpr, HX.oy * dpr);
+    hxGoals(c, S, now);
+    // sparks and rings: a hit throws a few, a goal throws many
+    const Q = HX.fx, dt = Math.min(.05, (t - (HX.t || t)) / 1000); HX.t = t; if (W.lastHit !== HX.lh) { HX.lh = W.lastHit; if (W.lastHit) { const m = W.M[W.last], [x, y] = hxP((P.x + m.x) / 2, (P.y + m.y) / 2), sp = Math.hypot(P.vx, P.vy); HX.sq = { s: W.last, t }; if (!hxRM && sp > 40) { Q.push({ r: 1, x, y, l: .28, m: .28, c: colOf(S, W.last) }); for (let i = 0; i < Math.min(9, sp / 18); i++) { const a = Math.random() * 7, v = 20 + Math.random() * sp * .35; Q.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .3, m: .3, z: .5 + Math.random() * .7, c: i % 2 ? '#fff' : colOf(S, W.last) }) } } } }
+    if (f && f !== HX.lf) { HX.lf = f; if (!hxRM && ga < 500) { const y0 = f.on === p.P[0] ? 168 : 2, d = f.on === p.P[0] ? -1 : 1, C = [colOf(S, f.by || f.on), '#fff', '#FFC1DA', '#FFD25E']; for (let i = 0; i < 46; i++) { const a = Math.random() * Math.PI, v = 30 + Math.random() * 95; Q.push({ x: 50 + (Math.random() - .5) * 24, y: y0, vx: Math.cos(a) * v, vy: d * Math.sin(a) * v, l: 1, m: 1, z: .8 + Math.random() * 1.2, c: C[i % 4], g: 1, q: Math.random() * 7 }) } } }
+    // trail
+    if (P.live) { const [x, y] = hxP(P.x, P.y), sp = Math.hypot(P.vx, P.vy), tr = HX.tr; tr.push([x, y]); if (tr.length > 9) tr.shift(); if (sp > 55 && !hxRM) { c.lineCap = 'round'; for (let i = 1; i < tr.length; i++) { c.globalAlpha = .34 * i / tr.length * Math.min(1, sp / 140); c.strokeStyle = W.last ? colOf(S, W.last) : '#8FA6D8'; c.lineWidth = PR * 1.8 * i / tr.length; c.beginPath(); c.moveTo(...tr[i - 1]); c.lineTo(...tr[i]); c.stroke() } c.globalAlpha = 1 }
+      c.fillStyle = 'rgba(40,30,80,.28)'; c.beginPath(); c.ellipse(x + .6, y + 1.6, PR, PR * .95, 0, 0, 7); c.fill(); c.fillStyle = '#1D1F2B'; c.beginPath(); c.arc(x, y, PR + .2, 0, 7); c.fill(); const g = c.createRadialGradient(x - 1.3, y - 1.6, .2, x, y, PR); g.addColorStop(0, '#6E7391'); g.addColorStop(.5, '#3A3E52'); g.addColorStop(1, '#262938'); c.fillStyle = g; c.beginPath(); c.arc(x, y, PR - .5, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = .7; c.beginPath(); c.arc(x, y, PR * .56, 0, 7); c.stroke() } else HX.tr.length = 0;
+    for (const s of p.P.slice().reverse()) hxMal(c, S, s, W.M[s]);
+    if (!HX.tch && !p.over) { const m = W.M[p.P[0]], [x, y] = hxP(m.x, m.y), k = (t / 900) % 1; c.strokeStyle = colOf(S, p.P[0]); c.lineWidth = 1; c.globalAlpha = 1 - k; c.beginPath(); c.arc(x, y, MR + 1 + k * 7, 0, 7); c.stroke(); c.globalAlpha = 1 }
+    for (let i = Q.length - 1; i >= 0; i--) { const q = Q[i]; q.l -= dt; if (q.l <= 0) { Q.splice(i, 1); continue } const k = q.l / q.m; c.globalAlpha = Math.min(1, k * 1.6); if (q.r) { c.strokeStyle = q.c; c.lineWidth = 1.2 * k; c.beginPath(); c.arc(q.x, q.y, 3 + (1 - k) * 9, 0, 7); c.stroke(); continue } q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - dt * 2.2; q.vy *= 1 - dt * 2.2; c.fillStyle = q.c; if (q.g) { q.q += dt * 7; c.save(); c.translate(q.x, q.y); c.rotate(q.q); c.fillRect(-q.z, -q.z * .55, q.z * 2, q.z * 1.1); c.restore() } else { c.beginPath(); c.arc(q.x, q.y, q.z, 0, 7); c.fill() } } c.globalAlpha = 1;
+  }
+  function hxOn(S) {
+    if (HX.on && HX.el && HX.el.isConnected && HX.gid === S.pub.gid) return; hxOff();
+    if (!document.getElementById('hx-css')) { const st = document.createElement('style'); st.id = 'hx-css'; st.textContent = `
+html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!important}
+#hyx{position:fixed;inset:0;z-index:45;touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none;background:#8E4BC8;font-family:"SW Display",Fredoka,system-ui,sans-serif}
+#hyx canvas{position:absolute;inset:0;width:100%;height:100%}
+.hxhud{position:absolute;left:62px;right:10px;top:calc(9px + env(safe-area-inset-top,0px));display:grid;grid-template-columns:1fr 1fr;gap:7px;z-index:3;pointer-events:none}
+.hxc{display:flex;align-items:center;gap:6px;height:46px;padding:0 6px 0 5px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2.5px var(--pc),0 3px 8px rgba(50,10,70,.25);color:#2A2D3A;min-width:0}
+.hxc.r{flex-direction:row-reverse;padding:0 5px 0 6px;text-align:right}.hxc>div{flex:1;min-width:0}
+:root .hxc .av{width:34px!important;height:34px!important;flex:none;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--pc);border:0!important;display:grid}:root .hxc .av>*{width:100%!important;height:100%!important;border:0!important}
+.hxc b{display:block;font-weight:600;font-size:15px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hxc span{display:block;font-size:12px;color:#5E6273;white-space:nowrap}
+.hxc i{font-style:normal;font-weight:600;font-size:22px;line-height:32px;min-width:32px;text-align:center;border-radius:10px;background:var(--pc);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);flex:none}
+@media (max-width:350px){.hxc .av{display:none!important}.hxc{padding-left:9px}.hxc.r{padding-right:9px}}
+.hxfig{position:absolute;left:50%;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(#000 78%,transparent 80%);mask-image:linear-gradient(#000 78%,transparent 80%)}
+.hxfig .fig{width:100%!important;height:100%!important;margin:0!important;display:grid;place-items:center}.hxfig .fig img,.hxfig .fig svg,.hxfig .fig canvas{width:100%!important;height:100%!important;object-fit:contain;max-width:none!important}
+.hxfig.jump{animation:hxj .42s ease-in-out 3 alternate}@keyframes hxj{to{transform:translateY(-9px)}}
+.hxmsg{position:absolute;left:0;right:0;z-index:4;text-align:center;pointer-events:none;transform:translateY(-50%)}
+.hxmsg .n,.hxmsg .g{font-weight:600;line-height:1;color:#fff;paint-order:stroke;animation:hypop .4s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 5px 0 rgba(42,20,70,.35))}.hxmsg .n{font-size:112px;-webkit-text-stroke:12px #F2559A}.hxmsg .g{font-size:76px;-webkit-text-stroke:12px var(--c)}
+.hxmsg p{display:inline-block;margin:10px 0 0;padding:7px 18px;border-radius:99px;background:#2A2D3A;color:#fff;font-size:18px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.hxfig.jump,.hxmsg *{animation:none!important}}`; document.head.appendChild(st) }
+    const d = document.createElement('div'); d.id = 'hyx'; d.innerHTML = '<div class="hxfig"></div><canvas></canvas><div class="hxhud"></div><div class="hxmsg"></div>'; document.body.appendChild(d); document.documentElement.classList.add('hyxon');
+    const pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:env(safe-area-inset-top,0px)'; d.appendChild(pr); HX.top = pr.offsetTop || 0; pr.remove();
+    Object.assign(HX, { on: true, el: d, cv: d.querySelector('canvas'), gid: S.pub.gid, fx: [], tr: [], tch: 0, lh: 0, lf: null, t: 0, key: '' });
+    try { ['pout', 'cheer'].forEach(m => L.fig(S.pub.P[1], m)) } catch (_) { }
+    let id = null; const mv = e => { if (!W) return; const m = W.M[L.seat], sd = W.T.side(L.seat); if (!m || !sd) return; const X = (e.clientX - HX.ox) / HX.sc, Y = (e.clientY - 20 - HX.oy) / HX.sc, hw = sd.len / 2 - MR - 2, cl = (v, a, b) => Math.max(a, Math.min(b, v)); m.v = cl((170 - Y - MR - 1) / sd.depth, 0, 1); m.u = cl(-(X - 50) / hw, -1, 1); m.drag = 1; HX.tch = 1 };
+    d.addEventListener('pointerdown', e => { e.preventDefault(); if (id !== null && e.isPrimary === false) return; id = e.pointerId; try { d.setPointerCapture(id) } catch (_) { } mv(e) });
+    d.addEventListener('pointermove', e => { if (e.pointerId === id) { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : null; mv(l && l.length ? l[l.length - 1] : e) } }); const up = e => { if (e.pointerId === id) id = null }; d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+  }
+  function hyx(S, now) { if (!hxOK(S.pub)) { hxOff(); return false } hxOn(S); hxDraw(S, now); hxHud(S); hxMsg(S, now); return true }
+/*wk68z*/
   function frame(el, S) {
     const p = S.pub; if (!p || !p.P) return;
-    if (p.phase === 'setup') { W = null; return paint(el, `<div class="hytv">${setupHTML(S)}</div>`) }
+    if (p.phase === 'setup') { W = null; hxOff(); return paint(el, `<div class="hytv">${setupHTML(S)}</div>`) }
     if (!W || W.gid !== p.gid || !el.querySelector('.hytv.play')) {
       fresh(S); el.__hk = null;
       L.paint(el, `<div class="hytv play"><canvas class="hytbl" width="1920" height="1080"></canvas>${p.P.map(s => `<div class="hymal" data-s="${s}" style="--pc:${colOf(S, s)}">${L.av(s)}</div>`).join('')}${p.P.map(s => `<div class="hyplate" data-s="${s}" style="--pc:${colOf(S, s)}"></div>`).join('')}<div class="hyban"><b>Air Hockey</b><span></span></div><div class="hymsg"></div></div>`);
     }
     const now = L.now(), t = performance.now(), dt = Math.min(.25, (t - (W.tl || t)) / 1000); W.tl = t;
     if (p.phase === 'play') { let left = dt; while (left > 1e-4) { const h = Math.min(.033, left); step(S, h, now); left -= h } } // a slow TV catches up in small steps, so play keeps real speed
+    if (hyx(S, now)) return;
     draw(el, S, now); try { nrHockey(el, S); const O = W.nrO; if (O && O.look && W.view) { if (p.phase === 'play' && !p.over && W.pk && W.pk.live) O.look((W.view.ox + W.pk.x * W.view.sc) / 1920, (W.view.oy + W.pk.y * W.view.sc) / 1080, .5); else O.look(null) } /* gngzg-p1 eyes on the puck */ } catch (e) { console.warn('nrfig', e) }
     el.querySelectorAll('.hyplate').forEach(d => { const s = d.dataset.s; paint(d, plateHTML(S, s)); d.classList.toggle('out', !(p.left[s] > 0)) });
     paint(el.querySelector('.hyban span'), p.P.length === 2 ? `First to ${p.lives}` : `${p.P.filter(s => p.left[s] > 0).length} of ${p.P.length} still in`);

@@ -301,7 +301,7 @@ html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .waitbox:has(>
 @media(max-height:960px) and (orientation:portrait){#gm :is(.chctl,.bwctl){gap:3px}#gm :is(.chctl,.bwctl) button,#gm .chctl button.box{height:36px;font-size:18px;border-radius:12px}#gm .chctl button{height:30px}#gm .chctl button.box{font-size:16px;height:27px;flex:none}#gm .bwctl button{height:44px;font-size:22px}#gm :is(.chctl,.bwctl) small{font-size:12px;line-height:1.05}#gm :is(.chpad,.bwpad) b{font-size:26px}}
 @media(max-height:720px) and (orientation:portrait){#gm .fkpad .ball{transform:scale(.72);transform-origin:50% 100%;bottom:6%}#gm .fkpad .hint{top:27%;font-size:17px}#gm .bwctl{gap:3px}#gm .bwctl button{height:34px;font-size:20px;border-radius:12px}#gm .bwctl small{font-size:11px;line-height:1.1}#gm .chctl{gap:2px}#gm .chctl button,#gm .chctl button.box{height:28px;font-size:16px;border-radius:10px}#gm .chctl small{font-size:10px;line-height:1}#gm .chpad b{font-size:24px}}
 #gm :is(.sbres,.arres)>.fig{margin:0 auto}
-body[data-ph=setup] #t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+body[data-ph=setup] #t3x#t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
 /* spx-p9: the headline font is there for every game */
 @font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 #gm .bxpads{min-height:0}#gm .bxpad span{font-size:14px;line-height:1.35;white-space:pre-line}
