@@ -667,3 +667,24 @@ html:root body .setv .seban.seban{clip-path:none!important;border-radius:0 28px 
 html:root .setv .sestrip{display:none}
 html.tv3d:root body .setv .seban.seban{border-radius:28px!important}
 /* ===== /uni16-p24 ===== */
+/* ===== uni16-p25 (uni38): name signs of Sorry!, QB Toss, Tilt Maze, Air Hockey like every other game: white card, badge, small dark line */
+html:root .tzban b{font-size:40px}
+html:root body .lsb-title:has(.u5lg){background:#fff!important;box-shadow:0 6px 0 rgba(42,45,58,.12)!important;align-items:flex-start!important;border-radius:22px!important;padding:12px 26px!important}
+html:root:root body .lsb-title:has(.u5lg) span{color:#2A2D3A!important;font-weight:600!important;margin-top:6px}
+html:root:root body .lsb-title b.u5lg.u5lg{height:58px!important;width:300px!important;max-width:100%;background-position:left center!important}
+html:root:root body :is(.tzban,.hyban):has(.u5lg){border-radius:22px!important;clip-path:none!important}
+/* ===== /uni16-p25 ===== */
+
+/* ===== uni16-p28 (uni40) */
+html:root body .pzph .xwp i.hi{background:#FFD9E8!important}
+html:root body .pzph .xwl button.on{border-color:#F2559A!important;background:#FFF0F6!important}
+html:root body .pzph .xwl button b{color:#C2337A!important}
+html:root body .pzph .xwin button{background:#2A2D3A!important}
+html:root body .pzph .wsp i.sel{background:#FFC1DA!important}
+html:root:root #gnx{background:#fff!important;border-color:#F2559A!important;color:#C2337A!important;box-shadow:0 4px 10px rgba(42,45,58,.18)!important}
+html:root:root body .fktv i.g50,html:root:root body .fkkey i.g50{background:#E39A12!important;color:#fff!important}
+html:root:root body .bgban:has(.u5lg){background:#fff!important;border-radius:22px!important;padding:12px 26px!important;box-shadow:0 6px 0 rgba(42,45,58,.12)!important}
+html:root:root body .bgban:has(.u5lg) span{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;text-shadow:none!important;font-weight:600!important;opacity:1;margin-top:6px}
+html:root body .bgban:has(.u5lg) .bgstrip{background:#F2559A!important}
+html.tv:root body .bgban:has(.u5lg){overflow:hidden;padding-bottom:18px!important}
+/* ===== end uni16-p28 */

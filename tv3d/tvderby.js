@@ -347,7 +347,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const p = S.pub, me = L.seat, key = 'bat' + p.cur;
     if (el.dataset.hd !== key || !el.querySelector('.hdc')) {
       el.dataset.hd = key; el.__hk = null;
-      el.innerHTML = `<div class="hdc"><div class="hdhd"><b></b><span></span></div><div class="skpad"><b>SWING!</b><span></span></div><div class="hdres"></div><div class="hdmo"></div></div>`;
+      el.innerHTML = `<div class="hdc"><div class="hdhd"><b></b><span></span></div><div class="skpad"><b>Swing!</b><span></span></div><div class="hdres"></div><div class="hdmo"></div></div>`;
       // derby-tv-p2: a swing only counts once the ball is well on its way (35%), so cocking the bat or a nervous wave during
       // the wind-up never uses the pitch up. The swing is caught as it STARTS (not after the follow-through) and sent at once.
       const can = () => { const s = L.state, pt = s && s.pub && s.pub.pitch; return s && s.key === 'tvderby' && s.pub.phase === 'pitch' && pt && s.pub.P[s.pub.cur] === L.seat && L.now() > pt.rel + pt.t * (s.pub.early || .35) && el.__k !== pt.k };
@@ -368,8 +368,8 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       clearTimeout(el.__rt); el.__rt = setTimeout(() => { const r = el.querySelector('.hdres'); if (r) r.textContent = fb(c); if (c.kind === 'hr') L.buzz && L.buzz([40, 50, 40, 50, 150]) }, wait) }
     // derby-tv-p2: the pad says what the pitcher is doing, and buzzes (Android) the moment the ball leaves the hand
     const pt = p.pitch, pad = el.querySelector('.skpad b');
-    if (p.phase === 'pitch' && pt && el.__pk !== pt.k) { el.__pk = pt.k; const r = el.querySelector('.hdres'); if (r) r.textContent = ''; clearTimeout(el.__bz); el.__bz = setTimeout(() => { L.buzz && L.buzz(25); const b = el.querySelector('.skpad b'); if (b) b.textContent = 'SWING!' }, Math.max(0, pt.rel - L.now())) }
-    if (pad) { const want = p.phase === 'pitch' && pt && L.now() < pt.rel ? (el.querySelector('.skpad.ld') ? 'Loaded!' : 'Hold to load') : (el.querySelector('.skpad.ld') ? 'SWING!' : 'Hold & swing!'); if (pad.textContent !== want) pad.textContent = want }
+    if (p.phase === 'pitch' && pt && el.__pk !== pt.k) { el.__pk = pt.k; const r = el.querySelector('.hdres'); if (r) r.textContent = ''; clearTimeout(el.__bz); el.__bz = setTimeout(() => { L.buzz && L.buzz(25); const b = el.querySelector('.skpad b'); if (b) b.textContent = 'Swing!' }, Math.max(0, pt.rel - L.now())) }
+    if (pad) { const want = p.phase === 'pitch' && pt && L.now() < pt.rel ? (el.querySelector('.skpad.ld') ? 'Loaded!' : 'Hold to load') : (el.querySelector('.skpad.ld') ? 'Swing!' : 'Hold & swing!'); if (pad.textContent !== want) pad.textContent = want }
     const mh = el.querySelector('.hdmo'), mr = K.motionRow('swing', 'Tap the big button to swing.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }
 })();

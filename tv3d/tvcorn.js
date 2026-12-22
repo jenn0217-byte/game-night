@@ -600,7 +600,7 @@
         <div class="chpad"><i class="chgrip">${(window.SWK && SWK.GRIP && SWK.GRIP.remote) || ''}</i><div><b></b><span></span></div></div><div class="chmoh"></div></div>`;
       bind(el, S, me);
     }
-    const lb = el.querySelector('.chpad b'), lt = MO.ok ? 'HOLD & SWING' : 'HOLD & SWIPE UP'; if (lb.textContent !== lt) lb.textContent = lt;
+    const lb = el.querySelector('.chpad b'), lt = MO.ok ? 'Hold & swing' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;
     const tip = el.querySelector('.chpad span'), t = MO.ok ? 'Hold the phone like a remote, thumb here, phone up. Swing back, then toss forward underhand and let go. Harder goes farther. Tap the board to aim.' : 'Hold and swipe up to toss. A longer, faster swipe goes farther.';
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.chmoh'), mr = motionRow(); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }

@@ -295,7 +295,7 @@
         <div class="dtaim"><canvas></canvas><small>Drag to aim</small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`; // darts-p2
       bind(el, S, me);
     }
-    const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'HOLD & FLICK' : 'HOLD & SWIPE UP'; if (lb.textContent !== lt) lb.textContent = lt;
+    const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'Hold & flick' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;
     const tip = el.querySelector('.skpad span'), t = K.MO.ok ? 'Pinch the phone like a dart, thumb here. Lift it up, pull back, flick forward and let go. A normal flick hits where you aim.' : 'Hold and swipe up. A medium swipe hits where you aim.'; if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.dtmoh'), mr = K.motionRow('throw'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }

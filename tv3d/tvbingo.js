@@ -105,7 +105,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the pattern and starts on their phone</p></div></div>`;
     const b = p.balls, last = b[b.length - 1];
     const sub = p.phase === 'ready' ? 'Here come the balls' : p.phase === 'check' ? 'Checking the card…' : `${esc(p.patName)} · first to ${p.W}`;
-    const ban = `<div class="bgban"><div><b>GAME ${p.g}</b><span>${sub}</span></div><i class="bgstrip"></i></div>`;
+    const ban = `<div class="bgban"><div><!--bgo-p1--><b>Bingo</b><span>Game ${p.g} · ${sub}</span></div><i class="bgstrip"></i></div>`;
     const left = `<div class="bgleft">${p.phase === 'ready' ? `<span class="bgb empty" style="--s:330px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>` : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => { const nb = window.__bgLast !== last; window.__bgLast = last; return ball(last, 'big' + (nb ? ' bgnew' : '')) })()}<div class="cnt">Ball <em>${b.length}</em> of 75</div>` /* bgcage-p1 */}
       ${b.length > 1 ? `<div class="bgrail"><b>Just called</b>${b.slice(-9, -1).reverse().map(n => ball(n)).join('')}</div>` : ''}</div>`;
     const cl = new Set(b);

@@ -208,7 +208,7 @@
     W.lastPh = ph; W.F.hideAll(); try { nrArch(S) } catch (e) { console.warn('nrfig', e) }
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
-  const windTxt = w => `<div class="arwind"><small>WIND</small><em>${w < -.05 ? '◀' : w > .05 ? '▶' : '·'}</em>${Math.abs(w).toFixed(1)} m/s</div>`;
+  const windTxt = w => `<div class="arwind"><small>Wind</small><em>${w < -.05 ? '◀' : w > .05 ? '▶' : '·'}</em>${Math.abs(w).toFixed(1)} m/s</div>`;
   function hud(S) {
     const p = S.pub, cur = p.P[p.cur];
     if (p.phase === 'setup') return `<div class="arsetup"><h1>Archery</h1><p>3 rounds of 3 arrows: 20 m, 30 m, then 40 m. The wind gets stronger each round.</p>
