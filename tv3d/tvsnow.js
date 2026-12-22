@@ -258,6 +258,26 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     return true;
   }
   const g3 = () => window.GN3DG && GN3DG.ready;
+  /* gnsno-p1: overhand throw, in degrees from standing: cocked back, letting go, followed through */
+  const SNT = { cock: { upper_armR: [-88, -46, 0], forearmR: [-112, 0, 0], handR: [18, 0, 0], upper_armL: [-74, 0, 12], forearmL: [-14, 0, 0], spine: [-9, -18, 0], chest: [-6, -18, 0], neck: [6, 16, 0], head: [2, 18, 0] },
+    let: { upper_armR: [-124, -26, 0], forearmR: [-18, 0, 0], handR: [-14, 0, 0], upper_armL: [-22, 0, 16], forearmL: [-40, 0, 0], spine: [10, 8, 0], chest: [8, 10, 0], neck: [-6, -8, 0], head: [-6, -8, 0] },
+    thru: { upper_armR: [-38, 0, 14], forearmR: [-26, 0, 0], handR: [6, 0, 0], upper_armL: [16, 0, 16], forearmL: [-46, 0, 0], spine: [17, 16, 0], chest: [10, 14, 0], neck: [-12, -12, 0], head: [-10, -12, 0] },
+    rest: { upper_armR: [0, 0, -8], forearmR: [-12, 0, 0], handR: [0, 0, 0], upper_armL: [0, 0, 8], forearmL: [-12, 0, 0], spine: [0, 0, 0], chest: [0, 0, 0], neck: [0, 0, 0], head: [0, 0, 0] } };
+  const snE = u => { u = clamp(u, 0, 1); return u * u * (3 - 2 * u) };
+  function snThrow(k, o, hold, stop, now, dt) {
+    const r = o.is3 && window.GN3DG && GN3DG.rec(W, k.bot ? 'snb' + k.id : k.id), p = r && r.p; o.snHand = null; if (!p || !p.bones) return;
+    const t = o.thr ? now - o.thr : 1e9;
+    if (stop || r.act) { o.thr = 0; o.cock = 0; if (o.snOv && p.over === o.snOv) p.over = null; o.snOv = null; if (o.snB) o.snB.visible = false; return }
+    o.cock = clamp((o.cock || 0) + (hold && t > 420 ? dt / .24 : t > 600 ? -dt / .22 : 0), 0, 1); if (t < 420) o.cock = 0;
+    let a, b, u; if (t < 80) { a = SNT.cock; b = SNT.let; u = clamp(t / 80, 0, 1) } else if (t < 230) { a = SNT.let; b = SNT.thru; u = 1 - Math.pow(1 - (t - 80) / 150, 2) } else if (t < 620) { a = SNT.thru; b = SNT.rest; u = snE((t - 250) / 370) } else { a = SNT.rest; b = SNT.cock; u = snE(o.cock) }
+    if (t >= 620 && o.cock <= 0) { if (o.snOv && p.over === o.snOv) p.over = null; o.snOv = null }
+    else { const ov = o.snOv || (o.snOv = {}); for (const n in a) { const v = i => a[n][i] + (b[n][i] - a[n][i]) * u; ov[n] = [['x', v(0)], ['y', v(1)], ['z', v(2)]] } p.over = ov }
+    const inH = t < 80 || (hold && t > 420 && o.cock > .15); /* the ball sits in the hand until it is let go */
+    if (t < 400 || inH) { const h = p.bones.handR, f = p.bones.forearmR; if (h && f) { const T = W.T, A = h.getWorldPosition(new T.Vector3()), B = f.getWorldPosition(new T.Vector3()); o.snHand = A.add(A.clone().sub(B).setLength(.16)) } }
+    if (inH && !o.snB) { o.snB = new W.T.Mesh(W.ballG, W.ballM); W.scene.add(o.snB) }
+    if (o.snB) { o.snB.visible = !!(inH && o.snHand && (t < 80 || o.ammo > 0)); if (o.snB.visible) o.snB.position.copy(o.snHand) }
+    if (t < 80 && o.snHand) (o.snRel = o.snRel || new W.T.Vector3()).copy(o.snHand);
+  }
   function draw() {
     const S = L.state; if (!S || S.key !== 'tvsnow' || !S.pub) return;
     const T = W.T, now = performance.now(), p = S.pub, ks = p.kids || [], dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now;
@@ -286,7 +306,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
           else if (ob.material) { ob.material.rotation = out ? Math.PI / 2 : o.hitT > now ? Math.sin(now / 30) * .15 : 0; ob.material.opacity = out ? .6 : 1; if (out) ob.position.y = .1 }
         }
       }
-      label(S, k, o, out, duck, hold);
+      snThrow(k, o, hold && live, out || duck || o.hitT > now || !live, now, dt); label(S, k, o, out, duck, hold);
     });
     aimLines(S, ks, now);
     // snowballs, flying in an arc on the server's clock
@@ -294,7 +314,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     for (const [id, b] of W.balls) {
       const u = (sn - b.at) / (b.T * 1000); if (u > 1.15) { removeBall(id); continue } const v = clamp(u, 0, 1);
       const x = b.x0 + (b.x1 - b.x0) * v, z = b.z0 + (b.z1 - b.z0) * v, yy = 1.5 * (1 - v) + 4 * b.h * v * (1 - v);
-      b.m.position.set(x, Math.max(.12, yy), z); b.m.visible = u >= 0; b.s.position.set(x, .035, z); b.s.scale.setScalar(.16 + .1 / (1 + yy * .3)); b.s.visible = u >= 0;
+      b.m.position.set(x, Math.max(.12, yy), z); b.m.visible = u >= 0; { const o = W.kids[b.by], ta = now - b.tv; if (b.thr && o && o.snRel) { if (ta < 80) b.m.visible = false; else if (ta < 300) { const q = 1 - snE((ta - 80) / 220); b.m.position.lerp(o.snRel.clone().add(new T.Vector3((x - b.x0) * .6, 0, (z - b.z0) * .6)), q) } } } b.s.position.set(x, .035, z); b.s.scale.setScalar(.16 + .1 / (1 + yy * .3)); b.s.visible = u >= 0;
     }
     // effects
     for (let i = W.fx.length - 1; i >= 0; i--) { const f = W.fx[i], a = (now - f.t0) / f.len; if (a >= 1) { W.scene.remove(f.o); W.fx.splice(i, 1); continue } f.step(a, dt) }
@@ -330,7 +350,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (!W || W.balls.has(b.id)) return; const T = W.T;
     const m = new T.Mesh(W.ballG, W.ballM), s = new T.Mesh(W.shadowG, W.shadowM); s.rotation.x = -Math.PI / 2; m.visible = s.visible = false; W.scene.add(m); W.scene.add(s);
     W.balls.set(b.id, Object.assign({}, b, { m, s }));
-    const o = W.kids[b.by]; if (o) { o.hop = performance.now() + 380; if (g3()) try { GN3DG.act(W, o.bot ? 'snb' + b.by : b.by, 'dart') } catch (_) { } }
+    const o = W.kids[b.by]; if (o) { if (g3() && !window.__snmOff) { o.thr = performance.now(); const B = W.balls.get(b.id); if (B) { B.thr = 1; B.tv = o.thr } } else o.hop = performance.now() + 380 }
     L.sfx && L.sfx('tap');
   }
   function removeBall(id) { const b = W && W.balls.get(id); if (!b) return; W.scene.remove(b.m); W.scene.remove(b.s); W.balls.delete(id) }
