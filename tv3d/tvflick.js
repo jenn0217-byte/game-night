@@ -452,9 +452,9 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       const S0 = L.state, p = S0 && S0.pub; if (!p || p.phase !== 'aim' || p.kicker !== L.seat || PH.sent === p.kid) return;
       PH.sent = p.kid; { let hi = -1e9, i = w.length - 1; for (const q of w) if (q.y > hi) hi = q.y; while (i > 0 && w[i].y < hi - 1.2) i--; if (i < w.length - 1) { w.splice(0, i); if (w[1].t - w[0].t > 50) w[0].t = w[1].t - 16 } } /* spx-p20 a finger resting on the ball does not slow the kick */ const t0 = w[0].t, step = Math.max(1, Math.ceil(w.length / 40)), out = w.filter((q, i) => i % step === 0 || i === w.length - 1).slice(-40).map(q => ({ x: +q.x.toFixed(2), y: +q.y.toFixed(2), t: Math.round(q.t - t0) }));
       L.g('kick', { w: out }); try { navigator.vibrate && navigator.vibrate(14) } catch (_) { } pad.classList.add('wait'); const h = pad.querySelector('.hint'); if (h) h.textContent = 'Watch the TV!' };
-    pad.addEventListener('pointerdown', e => { e.preventDefault(); const p = L.state && L.state.pub; if (!p || p.phase !== 'aim' || p.kicker !== L.seat || PH.sent === p.kid) return; try { pad.setPointerCapture(e.pointerId) } catch (_) { } PH.sw = [pt(e)]; line() });
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); const p = L.state && L.state.pub; if (!p || p.phase !== 'aim' || p.kicker !== L.seat || PH.sent === p.kid) return; try { pad.setPointerCapture(e.pointerId) } catch (_) { } PH.id = e.pointerId; PH.sw = [pt(e)]; line() });
     pad.addEventListener('pointermove', e => { if (!PH.sw) return; const q = pt(e); PH.sw.push(q); line(); if (PH.sw[0].y - q.y >= 34 && PH.sw.length >= 3) fire() }); // a long swipe kicks right away, like the phone game
-    pad.addEventListener('pointerup', fire); pad.addEventListener('pointercancel', fire);
+    pad.addEventListener('pointerup', e => { if (e.pointerId === PH.id) fire() }); pad.addEventListener('pointercancel', () => { PH.sw = null; line() });
   }
   L.game('tvflick', {
     title: 'Flick Kick', hideHost: true, noBubble: true, noLeadBan: true,

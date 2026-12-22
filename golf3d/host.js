@@ -88,7 +88,7 @@
     const up = e => { if (!pd) return; const f = pd.f; pd = null; knob.style.transform = ''; meter.style.height = '0%';
       if (f < .06) { L.g('hold', { on: 0, seat: c }); return }
       try { L.buzz(18) } catch (_) { } L.g('putt', { speed: Math.round(f * 100) / 100, line: 0, how: 'swipe', seat: c }) };
-    pull.addEventListener('pointerup', up); pull.addEventListener('pointercancel', up);
+    pull.addEventListener('pointerup', up); pull.addEventListener('pointercancel', e => { if (pd) pd.f = 0; up(e) });
     phEl.querySelectorAll('[data-g3t]').forEach(btn => { let iv = 0; const stop = () => clearInterval(iv);
       btn.addEventListener('pointerdown', e => { e.preventDefault(); const k = +btn.dataset.g3t; turn(k * .012); iv = setInterval(() => turn(k * .02), 40) }); btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('pointerleave', stop) });
   }
@@ -119,9 +119,9 @@
       const W = window.__gf && window.__gf(); if (W) W.gpPow = f;
       if (d > 8) { const b = gpBallXY(); if (b) { const a = gpGround(b[0], b[1]), t2 = gpGround(b[0] + dx / d * 80, b[1] + dy / d * 80); if (a && t2) { const hx = t2.x - a.x, hy = -(t2.z - a.z); if (AIM) { AIM.dir = Math.atan2(hx, hy); if (W) { W.dir = AIM.dir; W.liveDir = true } turn(0) } } } }
       if (f > .98 && !GPD.full) { GPD.full = 1; try { L.buzz(10) } catch (_) { } } show(1, f, e.clientX, e.clientY) });
-    const up = e => { if (!GPD) return; const f = GPD.f; GPD = null; show(0, 0); const W = window.__gf && window.__gf(); if (W) W.gpPow = 0;
+    const up = e => { if (!GPD || e.pointerId !== GPD.id) return; const f = GPD.f; GPD = null; show(0, 0); const W = window.__gf && window.__gf(); if (W) W.gpPow = 0;
       if (f < .07 || !AIM) return; try { L.buzz(18) } catch (_) { } try { localStorage.gpTipN = +(localStorage.gpTipN || 0) + 1 } catch (_) { } L.g('putt', { speed: Math.round(Math.min(1, f) * 100) / 100, line: 0, how: 'swipe', seat: AIM.seat }) };
-    addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('pointerup', up); addEventListener('pointercancel', e => { if (GPD && e.pointerId === GPD.id) GPD.f = 0; up(e) });
   }
   function turn(d) { if (!AIM) return; AIM.dir += d; const t = performance.now(); if (t - AIM.sent < 50) { if (!AIM.pend) AIM.pend = setTimeout(() => { AIM.pend = 0; turn(0) }, 55); return } AIM.sent = t; L.g('dir', { v: Math.round(AIM.dir * 1000) / 1000, seat: AIM.seat }) }
   { let sw = null; // slide on the course itself to aim
