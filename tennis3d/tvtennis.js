@@ -612,7 +612,7 @@
     }
     const pad = el.querySelector('.tnpad'), b = pad.querySelector('b'), sp = pad.querySelector('span'), serve = p.phase === 'serve' && mySrv(p), mine = serve || (p.phase === 'rally' && myBall(p));
     const partner = p.phase === 'rally' && p.ball && !mine && SL.some(sl => (p.slots[sl].s === me) && tOf(sl) === tOf(p.ball.to));
-    const tb = serve ? (p.toss ? (K.MO.ok ? 'SWING!' : 'SWIPE UP!') : 'TOSS') : mine ? (K.MO.ok ? 'SWING!' : 'SWIPE UP!') : partner ? "PARTNER'S BALL" : 'GET READY';
+    const tb = serve ? (p.toss ? (K.MO.ok ? 'Swing!' : 'Swipe up!') : 'Toss') : mine ? (K.MO.ok ? 'Swing!' : 'Swipe up!') : partner ? "Partner's ball" : 'Get ready';
     const ts = serve ? (p.toss ? (K.MO.ok ? 'Swing as the ball drops.' : 'Swipe up as the ball drops. Faster swipe = harder serve.') : (K.MO.ok ? 'Press the button to toss the ball up.' : 'Swipe up (or tap) to toss the ball up.')) : mine ? (K.MO.ok ? 'Hold the button and swing! Early = cross court, late = down the line.' : 'Swipe up as it reaches you. Up-left or up-right aims, a fast flick is topspin, swipe down to lob.') : (K.MO.ok ? 'Get ready: swing when the ball reaches you.' : 'Get ready: swipe up when the ball reaches you.');
     if (b.textContent !== tb) b.textContent = tb; if (sp.textContent !== ts) sp.textContent = ts; pad.classList.toggle('mine', !!mine && !serve); pad.classList.toggle('srv', !!serve);
     // buzz when the ball is coming to you, and again just before it arrives

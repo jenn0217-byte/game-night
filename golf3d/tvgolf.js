@@ -2924,7 +2924,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         <div class="skpad"><b></b><span></span></div><div class="skfeel"></div><div class="gfmoh"></div></div>`;
       bind(el, S, me);
     }
-    const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'HOLD & PUTT' : 'HOLD & SWIPE UP'; if (lb.textContent !== lt) lb.textContent = lt;
+    const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'Hold & putt' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;
     const tip = el.querySelector('.skpad span'), t = K.MO.ok ? 'Hold, swing your phone back and through like a putter, let go.' : 'Hold and swipe up. Short swipe = soft putt.'; if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.gfmoh'), mr = K.motionRow('putt'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
   }

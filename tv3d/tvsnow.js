@@ -467,7 +467,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       el.innerHTML = `<div class="snc" style="--pc:${colOf(S, me)}"><div class="snhd"><span class="ht"></span><span class="am"></span><small></small></div>
         <div class="sntg"></div>
         <div class="snmid"><div class="snstick"><em></em><span>WALK</span></div><button class="snduck"><span>DUCK</span><small>In your fort: hide and make snowballs</small></button></div>
-        <div class="snthrow"><b>HOLD & SWING</b><span></span><div class="snmeter"><u></u><i></i></div></div><div class="snfeel"></div><div class="snmoh"></div></div>`;
+        <div class="snthrow"><b>Hold & swing</b><span></span><div class="snmeter"><u></u><i></i></div></div><div class="snfeel"></div><div class="snmoh"></div></div>`;
       bind(el, me);
     }
     const hd = el.querySelector('.snhd');
@@ -478,7 +478,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (tg.__h !== ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, '')) { tg.__h = ts.replace(/\bg[0-9a-z]{1,8}_/g, 'g_').replace(/--chd:[^;"]*;?/g, ''); tg.innerHTML = ts }
     el.__sw = k.sw; const u = el.querySelector('.snmeter u'); u.style.left = (clamp(k.sw - .16, 0, 1) * 100) + '%'; u.style.width = (32) + '%';
     const lt = el.querySelector('.snthrow span'), t = K.MO.ok ? 'Hold, swing your phone forward like a throw, let go' : 'Hold to wind up, let go in the green'; if (lt.textContent !== t) lt.textContent = t;
-    const lb = el.querySelector('.snthrow b'), bt = K.MO.ok ? 'HOLD & SWING' : 'HOLD & LET GO'; if (lb.textContent !== bt) lb.textContent = bt;
+    const lb = el.querySelector('.snthrow b'), bt = K.MO.ok ? 'Hold & swing' : 'Hold & let go'; if (lb.textContent !== bt) lb.textContent = bt;
     el.querySelector('.snthrow').classList.toggle('off', !k.ammo || !!k.duck || p.phase !== 'play');
     el.querySelector('.snduck small').textContent = k.duck ? (k.ammo >= 5 ? 'Full! Let go to throw' : 'Packing snowballs…') : 'In your fort: hide and make snowballs';
     const mh = el.querySelector('.snmoh'), mr = K.motionRow('throw', 'Hold the big button and let go in the green.'); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }

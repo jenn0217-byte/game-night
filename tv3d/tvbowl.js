@@ -633,7 +633,7 @@
         <div class="bwpad"><i class="bwgrip">${BW_GRIP}</i><div><b></b><span></span></div></div><div class="bwmoh"></div></div>`;
       bind(el, S, me);
     }
-    const lb = el.querySelector('.bwpad b'), lt = MO.ok ? 'HOLD & SWING' : 'HOLD & SWIPE UP'; if (lb.textContent !== lt) lb.textContent = lt;
+    const lb = el.querySelector('.bwpad b'), lt = MO.ok ? 'Hold & swing' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;
     const tip = el.querySelector('.bwpad span'), t = MO.ok ? 'Hold the phone like a remote, thumb here. Swing back, then forward, and let go at the bottom. Twist your wrist as you let go to curve.' : 'Hold and swipe up to throw. Bend the end of your swipe to curve.';
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.bwmoh'), mr = motionRow(); if (mh.__h !== mr) { mh.__h = mr; mh.innerHTML = mr }
