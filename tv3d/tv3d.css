@@ -471,3 +471,5 @@ html:not(.land) #gm .sxp:has(.sxgo) .sxgo~*{display:none}
 /* spx-p23 */
 html body .qbmsg .qbres{border-color:#fff!important}html body .qbmsg .qbres:is(.ok,.td){background:linear-gradient(#F86FAF,#DB3E89)!important}
 html body .qbmsg .qbres b{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:#fff!important}html body .qbmsg .qbres em{color:#fff!important;background:none!important}
+
+/* wk-p41 */@media(min-width:600px){html body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(auto-fit,84px);justify-content:center;gap:10px}}
