@@ -134,7 +134,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .u9p .ub button.ok{background:#FFF9D6;box-shadow:inset 0 0 0 2px #FFB21A}
 .duph .u9p .ub .big{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:var(--pc);background:rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
 .duph .rpsp{display:flex;flex-direction:column;gap:12px}
-.duph .rpsp button{height:110px;border-radius:24px;border:4px solid #2A2035;background:#FFF7E8;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}
+.duph .rpsp button{height:110px;border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}.duph .rpsp .rpi{width:80px;height:80px;filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}/* wk-p17b */
 .duph .rpsp button span{font-size:24px}
 .duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}/* wk-p10b */
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
