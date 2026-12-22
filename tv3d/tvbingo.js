@@ -18,7 +18,7 @@
   function nearSet(p, s) { const c = p.cards[s], d = p.daub[s] || '', cl = new Set(p.balls), o = new Set(); if (!c) return o; for (const l of p.lines) { const miss = l.filter(i => !(i === 12 || (d[i] === '1' && cl.has(c[i])))); if (miss.length === 1) l.forEach(i => o.add(i)) } return o }
 
   if (!document.getElementById('bg-css')) { const st = document.createElement('style'); st.id = 'bg-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.bgtv) .tvtop,html.ingame:has(.bgtv) #host,html.ingame:has(.bgtv) #bubble{display:none!important}
 html.ingame:has(.bgtv) #stage{top:0;padding:0}

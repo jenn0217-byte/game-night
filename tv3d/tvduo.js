@@ -9,7 +9,7 @@ var RPSI = { r: '<img class="rpi" src="./art/rps/rock.webp" alt="Rock" draggable
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const CSS = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.dutv) #stage{top:0;padding:0}
 html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv) #bubble{display:none!important}
 .dutv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}

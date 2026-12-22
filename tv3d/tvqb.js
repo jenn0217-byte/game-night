@@ -458,7 +458,7 @@
   }
   window.__qb = () => W; window.__qbG = () => V.G; // for the end-to-end test
   if (!document.getElementById('qb-css')) { const st = document.createElement('style'); st.id = 'qb-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.qbtv) .tvtop,html.ingame:has(.qbtv) #host,html.ingame:has(.qbtv) #bubble{display:none!important}
 html.ingame:has(.qbtv) #stage{top:0;padding:0}

@@ -635,7 +635,7 @@
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   try { const st = document.createElement('style'); st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .rs3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}.rbtv.rs3 #arccv{visibility:hidden}.rbtv.rs3{background:#2f7a2a}
 .rs3hud{position:absolute;inset:0;pointer-events:none;font-family:Fredoka,"SW Body",system-ui,sans-serif;color:#fff}
 .rs3hud .rs3sb{position:absolute;left:28px;top:24px;display:flex;align-items:center;gap:0;height:58px;border-radius:999px;background:#2A2D3A;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden;font-weight:600;font-size:26px}

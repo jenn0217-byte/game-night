@@ -70,7 +70,7 @@ const sbFireSym=`<symbol id="sbFire" overflow="visible"><path d="M0 2.5C-2.4 2.5
   const afloat = (S, t) => { const p = S.pub, V = shown(S); return (p.sizes[t] || p.sizes0).length - (p.sunk[t] || []).filter(sh => !V.sunkHide.has(t + ':' + sh.join(','))).length };
 
   if (!document.getElementById('se-css')) { const st = document.createElement('style'); st.id = 'se-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.setv) .tvtop,html.ingame:has(.setv) #host,html.ingame:has(.setv) #bubble{display:none!important}
 html.ingame:has(.setv) #stage{top:0;padding:0}

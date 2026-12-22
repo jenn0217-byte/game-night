@@ -551,7 +551,7 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
   const sqTxt = v => v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : String(v + 1);
 
   if (!document.getElementById('cy-css')) { const st = document.createElement('style'); st.id = 'cy-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.cytv) .tvtop,html.ingame:has(.cytv) #host,html.ingame:has(.cytv) #bubble{display:none!important}
 html.ingame:has(.cytv) #stage{top:0;padding:0}

@@ -21,7 +21,7 @@
   const face = (S, k) => k.bot ? botFace(k) : L.av(k.id); /* snowbot-p2 */
 
   if (!document.getElementById('sn-css')) { const st = document.createElement('style'); st.id = 'sn-css'; st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.sntv) .tvtop,html.ingame:has(.sntv) #host,html.ingame:has(.sntv) #bubble{display:none!important}
 html.ingame:has(.sntv) #stage{top:0;padding:0}
 .sntv{position:absolute;inset:0;background:#cfe6ff;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}

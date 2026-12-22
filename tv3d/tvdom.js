@@ -40,7 +40,7 @@
 
   /* ---- styles ---- */
   if (!document.getElementById('dm-css')) { const st = document.createElement('style'); st.id = 'dm-css'; st.textContent = `
-@font-face{font-family:"DM Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DM Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"DM Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.dmroot) .tvtop,html.ingame:has(.dmroot) #host,html.ingame:has(.dmroot) #bubble{display:none!important}
 html.ingame:has(.dmroot) #stage{top:0;padding:0}

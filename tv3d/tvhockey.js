@@ -139,7 +139,7 @@
     return `${L.av(s)}<div><b>${nm(S, s)}</b><span class="lv">${left ? Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('') : '<em>OUT</em>'}</span></div>`;
   }
   if (!document.getElementById('hy-css')) { const st = document.createElement('style'); st.id = 'hy-css'; st.textContent = `
-@font-face{font-family:"SW Display";src:url(fonts/LilitaOne.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.hytv) .tvtop,html.ingame:has(.hytv) #host,html.ingame:has(.hytv) #bubble{display:none!important}
 html.ingame:has(.hytv) #stage{top:0;padding:0}
