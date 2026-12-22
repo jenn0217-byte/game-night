@@ -195,8 +195,8 @@
         const st = L.state, p = st && st.pub; if (!p || p.gid !== sim.gid) return;
         const dt = Math.min(.05, (now - sim.last) / 1000); sim.last = now;
         // xmas-p2 adaptive resolution: after 2 s, if frames average over 24 ms, draw at 75% then 50% (remembered per game on this TV)
-        if (sim.q == null) { sim.t0 = now; sim.ft = 16; try { sim.q = +(localStorage.getItem('lavi-tvq-' + key) || 1) || 1 } catch (_) { sim.q = 1 } }
-        else { sim.ft = sim.ft * .94 + Math.min(200, now - sim.pf) * .06; if (now - sim.t0 > 2000 && sim.ft > 24 && sim.q > .5 && now - (sim.qa || 0) > 1500) { sim.q = Math.max(.5, sim.q - .25); sim.qa = now; sim.ft = 16; try { localStorage.setItem('lavi-tvq-' + key, sim.q) } catch (_) { } } }
+        if (sim.q == null) { sim.t0 = now; sim.ft = 16; try { sim.q = Math.min(1, (+(localStorage.getItem('lavi-tvq-' + key) || 1) || 1) + .25) /* spx-p28 */ } catch (_) { sim.q = 1 } }
+        else { sim.ft = sim.ft * .94 + Math.min(60, now - sim.pf) * .06; if (now - sim.t0 > 2000 && sim.ft > 24 && sim.q > .5 && now - (sim.qa || 0) > 1500) { sim.q = Math.max(.5, sim.q - .25); sim.qa = now; sim.ft = 16; try { localStorage.setItem('lavi-tvq-' + key, sim.q) } catch (_) { } } }
         sim.pf = now;
         const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1) * sim.q; if (cv.width !== Math.round(r.width * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d) }
         const c = cv.getContext('2d'), k = Math.min(cv.width / W, cv.height / H); c.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, (cv.height - H * k) / 2);
