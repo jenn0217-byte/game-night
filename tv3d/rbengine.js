@@ -235,7 +235,7 @@ Q.end=function(S,kind,x,extra){if(S.dpos)return this.endD(S,kind,x,extra);const 
     else{S.down++;if(S.down>4){txt='TURNOVER ON DOWNS';sub='';over=1;endK={kind:'downs'}}}
     try{gnFx(ok?'thup':'thunk',{pitch:ok?1:.7})}catch(_){}}
   if(kind==='td')endK={kind:'td'};
-  if(!over&&S.clk<=0&&!S.afterKR){over=1;sub='END OF QUARTER';endK={kind:'clock'}}
+  if(!over&&S.clk<=0&&!S.afterKR){over=1;sub='End of quarter';endK={kind:'clock'}}
   if(endK&&!(kind==='td'))S.lastEnd=endK;if(kind==='td')S.lastEnd={kind:'td'};
   S.over2=S.over2||over;S.res={t:S.t,txt,sub,ok};S.ph='res'};
 Q.next=function(S){if(S.final){S.over=true;return}
@@ -363,7 +363,7 @@ Q.endD=function(S,kind,x,extra){const le=S.snap?S.t-S.snap:0;S.plays++;S.aim=nul
     S.los=nx;if(kind==='gain'&&nx<=S.fd){S.down=1;S.fd=Math.max(10,nx-10);txt='FIRST DOWN';sub=`${S.M.op.name} +${Math.round(g)} yds`;ok=0}
     else{S.down++;if(S.down>4){txt='TURNOVER ON DOWNS';sub='Your ball';ok=1;over=1;endK={kind:'downs'};this.achieve(S,'stop4')}}
     try{gnFx(ok?'thup':'thunk',{pitch:ok?1:.7})}catch(_){}}
-  if(!over&&S.clk<=0){over=1;sub='END OF QUARTER';endK={kind:'clock'}}
+  if(!over&&S.clk<=0){over=1;sub='End of quarter';endK={kind:'clock'}}
   if(endK)S.lastEnd=endK;S.over2=S.over2||over;S.res={t:S.t,txt,sub,ok};S.ph='res'};
 /* ---------- drawing ---------- */
 let WB=null,FBUF=null;
@@ -462,7 +462,7 @@ Q.draw=function(c,S,t){const G=geo(S),V=this.view(S);if(S.dpos){CUR.o=S.M.op.pal
     else if(T0.st==='flip'){band(d,W,'COIN TOSS',`You called ${T0.call==='H'?'heads':'tails'}...`)}
     else if(T0.st==='won')dialog(d,W,`It's ${T0.res==='H'?'heads':'tails'}! You won the toss`,'RECEIVE','KICK');
     else band(d,W,`IT'S ${T0.res==='H'?'HEADS':'TAILS'}`,`${S.M.op.name} won the toss and will receive`)}
-  if(S.ph==='krpre')band(d,W,S.live?(/^\/tv/.test(location.pathname)?`${String(S.M.my.name).toUpperCase()} KICKS OFF`:(VR==='o'?'YOU RECEIVE':'YOU KICK OFF')):'GET READY!'/*nrfix-p1-rbko*/,`${qtr(S)>4?'OVERTIME':qn[qtr(S)-1]+' QUARTER'} · KICKOFF${(S.M.mode==='h2h'||S.live)&&S.M.last?' · '+S.M.last:''}`);
+  if(S.ph==='krpre')band(d,W,S.live?(/^\/tv/.test(location.pathname)?`${String(S.M.my.name).toUpperCase()} KICKS OFF`:(VR==='o'?'YOU RECEIVE':'YOU KICK OFF')):'GET READY!'/*nrfix-p1-rbko*/,`${qtr(S)>4?'Overtime':qn[qtr(S)-1]+' quarter'} · kickoff${(S.M.mode==='h2h'||S.live)&&S.M.last?' · '+S.M.last:''}`);
   if(S.kr&&S.knee&&S.car&&!S.car.go&&S.t-S.knee<1.3)box(d,'Tap to take a knee',W*.46,BH-30,7,'#FFE14A');
   if(S.ph==='cpu'&&S.cpu){const i=Math.min(S.cpu.msgs.length-1,Math.floor((S.t-S.cpu.t0)/1.5));box(d,S.cpu.msgs[i],W*.46,BH*.42,7)}
   if(S.ph==='pre'&&VR==='d'){if(S.t-S.gr<1.4)band(d,W,'DEFENSE',S.kickNote||`${S.live?S.M.my.name:S.M.op.name} ${S.live?'has':'have'} the ball`);else{box(d,`${qn[Math.min(3,S.down-1)]} & ${togo(S)}`,W*.46,BH*.76,7);box(d,S.plays<3?(S.tv?'SWITCH on the phone picks your defender':'Guess run or pass up top. Tap a defender to control him'):'Defense',W/2,BH-30,6,'#FFE14A')}}
