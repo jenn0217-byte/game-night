@@ -169,6 +169,30 @@ function clothUp(root) { if (!CL2) return; const v = new T.Vector3(), M = new T.
     for (let it = 0; it < 10; it++) { const B = A.slice(); for (const e of E) { const a = 3 * Math.floor(e / 65536), b = 3 * (e % 65536); if (A[a] * A[b] + A[a + 1] * A[b + 1] + A[a + 2] * A[b + 2] < .72) continue; for (let k = 0; k < 3; k++) { B[a + k] += A[b + k]; B[b + k] += A[a + k] } } nrm(B); A = B }
     const R = new Float32Array(c * 3), q = new T.Matrix3().getNormalMatrix(Mi); for (let i = 0; i < c; i++) { const j = 3 * id[i]; v.set(A[j], A[j + 1], A[j + 2]).applyMatrix3(q).normalize(); R[3 * i] = v.x; R[3 * i + 1] = v.y; R[3 * i + 2] = v.z } g.setAttribute('normal', new T.BufferAttribute(R, 3)) }) }
 /* arm2-end */
+/* bind-p1: the cut edge of the tank and dress was ragged: neck and armholes follow a smooth line now and get a thin rounded binding */
+function tankBind(root) { root.traverse(o => { if (!o.isSkinnedMesh || !/mk_tank$/.test(mname(o)) || o.geometry.userData.bind) return; const g = o.geometry, A = g.attributes, P = A.position, n = P.count, X = Array.from(g.index.array), M = o.matrixWorld, Mi = new T.Matrix4().copy(M).invert(), v = new T.Vector3(), q = [], key = new Map(), id = [], at = [];
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); q.push([v.x, v.y, v.z]); const k = q[i].map(a => Math.round(a * 2e4)).join(); let j = key.get(k); if (j === undefined) { key.set(k, j = at.length); at.push([]) } id[i] = j; at[j].push(i) }
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], un = a => { const l = Math.hypot(...a) || 1; return a.map(b => b / l) };
+  const ref = p => { const u = Math.max(0, p[1] - BND.y); return [(p[0] + .003) * (u ? .35 : 1), u * 1.3, p[2] - .03] };
+  /* faces that look outward, and the line where they end */ const out = new Set(), own = new Map(); for (let t = 0; t < X.length; t += 3) { const a = q[X[t]], b = q[X[t + 1]], c = q[X[t + 2]], m = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3), N = un(cr(sub(b, a), sub(c, a))); if (dot(N, un(ref(m))) < BND.d) continue; for (let s = 0; s < 3; s++) out.add(id[X[t + s]]); for (let s = 0; s < 3; s++) { const e = id[X[t + s]], f = id[X[t + (s + 1) % 3]]; own.set(e + '_' + f, [e, f]) } }
+  const nx = new Map(); for (const [e, f] of own.values()) if (!own.has(f + '_' + e)) { if (!nx.has(e)) nx.set(e, []); nx.get(e).push(f) }
+  const loops = []; while (nx.size) { const s = nx.keys().next().value, L = []; let c = s; while (nx.has(c)) { L.push(c); const k = nx.get(c), d = k.pop(); if (!k.length) nx.delete(c); c = d } if (L.length > 24) loops.push(L) }
+  const nv = [], nn = [], src = [], ix = [], R = BND.r, S = 8; if (typeof BDBG !== 'undefined') BDBG(loops.map(L => [L.length, ...[0, 1, 2].map(k => [Math.min(...L.map(j => q[at[j][0]][k])).toFixed(3), Math.max(...L.map(j => q[at[j][0]][k])).toFixed(3)].join('..'))]));
+  for (let j = 0; j < at.length; j++) { const p = q[at[j][0]], h = out.has(j) ? 0 : BND.i * Math.max(0, Math.min(1, (p[1] - .5) / .03)); if (!h) continue; const f = un(ref(p)), z = p.map((x, k) => x - f[k] * h); for (const i of at[j]) { v.set(...z).applyMatrix4(Mi); P.setXYZ(i, v.x, v.y, v.z) } } /* the inner layer stays behind the outer one */
+  for (const L of loops) { const C = L.map(j => q[at[j][0]]); if (Math.max(...C.map(p => p[1])) < .5) continue; /* the hem stays */
+    let len = 0; const D = [0]; for (let i = 0; i < C.length; i++) { len += Math.hypot(...sub(C[(i + 1) % C.length], C[i])); D.push(len) } const K = BND.k; let Q = []; for (let i = 0, j = 0; i < K; i++) { const d = i / K * len; while (D[j + 1] < d) j++; const f = (d - D[j]) / (D[j + 1] - D[j] || 1), a = C[j], b = C[(j + 1) % C.length]; Q.push(a.map((x, k) => x + (b[k] - x) * f)) }
+    for (let it = 0; it < BND.it; it++) { const l = it & 1 && it < BND.it - BND.s ? -.515 : .5; Q = Q.map((p, i) => p.map((x, k) => x + l * ((Q[(i + 1) % K][k] + Q[(i + K - 1) % K][k]) / 2 - x))) }
+    const near = p => { let b = 0, d = 1e9; for (let i = 0; i < K; i++) { const c = Q[i], x = c[0] - p[0], y = c[1] - p[1], z = c[2] - p[2], e = x * x + y * y + z * z; if (e < d) { d = e; b = i } } if (d > 2.5e-4) return [p, 1]; let r = null, m = 1e9; for (const i of [b, (b + K - 1) % K]) { const a = Q[i], w = sub(Q[(i + 1) % K], a), t = Math.max(0, Math.min(1, dot(sub(p, a), w) / dot(w, w))), y = a.map((x, k) => x + w[k] * t), e = Math.hypot(...sub(y, p)); if (e < m) { m = e; r = y } } return [r, m] };
+    /* the cloth's own edge goes onto the smooth line */ for (let j = 0; j < at.length; j++) { const p = q[at[j][0]]; if (p[1] < .5) continue; const [y, e] = near(p); if (e > BND.p) continue; const w = e < BND.p * .5 ? 1 : 2 - e / (BND.p * .5), h = out.has(j) ? 0 : BND.i, f = un(ref(p)), z = p.map((x, k) => x + (y[k] - x) * w - f[k] * h); /* the inner layer stays behind the outer one */ for (const i of at[j]) { v.set(...z).applyMatrix4(Mi); P.setXYZ(i, v.x, v.y, v.z) } }
+    const o0 = nv.length; for (let i = 0; i < K; i++) { const p = Q[i], t = un(sub(Q[(i + 1) % K], Q[(i + K - 1) % K])); let u = un(ref(p)); const e = dot(u, t); u = un(u.map((x, k) => x - t[k] * e)); const w = cr(t, u); let b = 0, d = 1e9; for (const j of L) { const h = at[j][0], c = q[h], x = c[0] - p[0], y = c[1] - p[1], z = c[2] - p[2], f = x * x + y * y + z * z; if (f < d) { d = f; b = h } }
+      for (let s = 0; s < S; s++) { const a = s / S * 2 * Math.PI, y = u.map((x, k) => x * Math.cos(a) + w[k] * Math.sin(a)); nv.push(p.map((x, k) => x + u[k] * BND.o + y[k] * R)); nn.push(y); src.push(b) } }
+    for (let i = 0; i < K; i++) for (let s = 0; s < S; s++) { const a = o0 + i * S + s, b = o0 + i * S + (s + 1) % S, c = o0 + ((i + 1) % K) * S + s, d = o0 + ((i + 1) % K) * S + (s + 1) % S; ix.push(a + n, b + n, c + n, b + n, d + n, c + n) } }
+  if (!nv.length) return;
+  const nm = new T.Matrix3().getNormalMatrix(Mi), m = nv.length;
+  for (const k of Object.keys(A)) { const a = A[k], z = a.itemSize, c = new T.BufferAttribute(new a.array.constructor((n + m) * z), z, a.normalized); for (let i = 0; i < n + m; i++) for (let e = 0; e < z; e++) c.setComponent(i, e, a.getComponent(i < n ? i : src[i - n], e)); if (k === 'position' || k === 'normal') for (let i = 0; i < m; i++) { if (k === 'normal') v.set(...nn[i]).applyMatrix3(nm).normalize(); else v.set(...nv[i]).applyMatrix4(Mi); c.setXYZ(n + i, v.x, v.y, v.z) } g.setAttribute(k, c) }
+  g.setIndex(X.concat(ix)); g.boundingSphere = null; g.boundingBox = null; g.userData.bind = 1 }) }
+const BND = { y: .5, d: 0, r: .0036, o: .0004, k: 80, it: 156, s: 16, p: .008, i: .004 };
+/* bind-end */
 /* sitsk-p1: helper joints for skirts and dresses */
 const SITSK = typeof location === 'undefined' || !/[?&]sitsk=0\b/.test(location.search);
 const skSm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) };
@@ -223,7 +247,7 @@ function prep(g, hg) {
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3(); root.traverse(o => { if (o.isMesh && /mk_body|body_(shoes|soles)|jen_head/.test(mname(o))) box.expandByObject(o) });
   for (const o of headParts) if (/jen_head/.test(o.name)) box.expandByObject(o);
-  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */ try { sitSkirt(root) } catch (_) { } try { elbowIn(root) } catch (_) { }
+  root.position.y -= box.min.y; root.updateMatrixWorld(true); clothUp(root); /* cloth2 */ try { tankBind(root) } catch (_) { } try { sitSkirt(root) } catch (_) { } try { elbowIn(root) } catch (_) { }
   const clips = {}; for (const a of g.animations) clips[a.name] = a;
   return { root, clips, height: box.max.y - box.min.y, headParts };
 }
