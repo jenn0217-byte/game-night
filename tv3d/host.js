@@ -58,7 +58,7 @@
   window.__tv3d = { st: () => st, tvS, phS, key: KEY };
   L.seat = ME; L.real = ME; L.off = 0; L.role = 'phone';
   L.send = m => { if (!st || !m) return; const x = Object.assign({}, m); delete x.t; const who = TVA.has(x.a) ? null : ME;
-    try { if (m.t === 'g') G.input(st, who, x, ctx); else if (m.t === 'live' && G.live) G.live(st, who, m, ctx) } catch (e) { console.error(e) } push() };
+    const was = m.t === 'g' && inSetup(); try { if (m.t === 'g') G.input(st, who, x, ctx); else if (m.t === 'live' && G.live) G.live(st, who, m, ctx) } catch (e) { console.error(e) } if (was) qrec(x, was); push() };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
   L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
   // computer players that need to be told what to do (most games play empty seats on their own)
@@ -71,7 +71,7 @@
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
-  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"]]).map(w => [new RegExp(w[0], 'g'), w[1]]);
+  const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch above!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
   function render() {
     cScan(); const T = tvS(); L.state = T; try { V().tv(tvEl, T) } catch (e) { console.error('tv', e) }
@@ -81,6 +81,7 @@
     { /* waitpad-p1: while someone else plays, the pad shrinks so the picture gets bigger */ const pb = P.pub || {}, c = pb.cur != null ? pb.cur : pb.kicker != null ? pb.kicker : pb.turn, who = c == null ? null : ((Array.isArray(pb.P) && pb.P[c]) || c), wt = !over && who != null && who !== ME && document.body.dataset.ph !== 'setup' ? '1' : ''; if ((document.body.dataset.wait || '') !== wt) { document.body.dataset.wait = wt; fit() } }
     if (over) return showOver(P);
     try { V().ph(phEl, P) } catch (e) { console.error('pad', e) }
+    try { if (!qhas && document.body.dataset.ph === 'setup' && phEl.querySelector('[data-a]:not([data-a$=go])')) qhas = true } catch (_) { }
     try { wkHero() } catch (e) { }
     try { words(phEl); words(tvEl) } catch (e) { }
     fboxM(); fitPad(); onceOv();
@@ -135,7 +136,7 @@
     const kind = C.coop || won ? 'win' : tie ? 'tie' : 'lose';
     const medal = !C.coop && pl && n > 1 ? `<div class="tvmedal m${Math.min(pl, 4)}">${ORD(pl)}<small>of ${n}</small></div>` : '';
     const rows = !C.coop && sc && n > 1 ? `<div class="tvsc">${SEATS.filter(x => typeof sc[x] === 'number').sort((a, b) => sc[b] - sc[a]).map(x => `<span class="${x === ME ? 'me' : ''}"><i style="background:${L.pcol[x] || '#ccc'}"></i>${L.esc(names[x] || x)}<b>${sc[x]}</b></span>`).join('')}</div>` : '';
-    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc(over.summary || '')}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow"><button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc(over.summary || '')}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv">📺 Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
     if (phEl.__h === h) return; paintIf(phEl, h);
     const box = phEl.querySelector('.tvfig'); if (!box || window.__ovOff) return;
     need3d().then(g => { const O = g && g.overlay && g.overlay(box); if (!O) { box.remove(); return }
@@ -149,16 +150,28 @@
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-t3]'); if (!b) return; const a = b.dataset.t3; try { L.sfx('tap') } catch (_) { }
-    if (a === 'again') { start(); return }
+    if (a === 'again') { start('again'); return } if (a === 'set') { start('set'); return }
     if (a === 'tv') { try { PAR && PAR.postMessage({ tv3d: 'tv', g: KEY }, '*') } catch (_) { } return }
     if (a === 'quit') { try { PAR && PAR.postMessage({ tv3d: 'close', g: KEY }, '*') } catch (_) { } if (!PAR) history.back(); return }
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !phEl.contains(b)) return; const x = V(); if (x && x.act) { const S = phS(); L.state = S; x.act(b.dataset.a, b, S, e); push() } });
-  function start() {
+  /* rv10-qs: played this game before? Then skip the settings page: last time's choices are put back and the game starts by itself after a
+     short "Same settings as last time" card with a Change settings button. First time, and score duels, still open on the settings page. */
+  const QK = 'tv3d-set-' + KEY, QOK = !Q.get('duel') && Q.get('setup') !== '1'; let qset = null, qmem = {}, qhas = false, qtm = 0;
+  try { const q = JSON.parse(localStorage.getItem(QK) || 'null'); if (q && typeof q === 'object') { qset = q; qhas = !!q._o; delete q._o; qmem = Object.assign({}, q) } } catch (_) { }
+  const inSetup = () => !!st && !st.over && ((G.pub ? G.pub(st) : st.pub) || {}).phase === 'setup';
+  function qrec(m, was) { if (!was || !m || !m.a) return; if (m.a !== 'go') { if (m.a !== 'shuffle' && m.a !== 'side') qmem[m.a] = Object.assign({}, m); return } if (inSetup()) return; qset = Object.assign({}, qmem); try { localStorage.setItem(QK, JSON.stringify(Object.assign({ _o: qhas ? 1 : 0 }, qset))) } catch (_) { } }
+  function qoff() { clearTimeout(qtm); document.body.classList.remove('qs'); const b = document.getElementById('t3qs'); if (b) b.remove() }
+  function qgo() { qoff(); if (!inSetup()) return; try { G.input(st, ME, { a: 'go' }, ctx) } catch (e) { console.error(e) } push() }
+  function qstart(again) { qoff(); if (!qset || !QOK || !inSetup()) return; for (const k of Object.keys(qset)) { try { G.input(st, ME, Object.assign({}, qset[k]), ctx) } catch (e) { console.error(e) } }
+    if (again) { qgo(); return }
+    document.body.classList.add('qs'); const b = document.createElement('div'); b.id = 't3qs'; b.innerHTML = `<p>${qhas ? 'Same settings as last time' : 'Get ready!'}</p><i><u></u></i>${qhas ? '<button type="button" class="tvchip">Change settings</button>' : ''}`;
+    document.body.appendChild(b); const c = b.querySelector('button'); if (c) c.addEventListener('click', () => { qoff(); try { L.sfx('tap') } catch (_) { } push() }); qtm = setTimeout(qgo, qhas ? 2600 : 1500) }
+  function start(mode) {
     for (const t of timers) clearTimeout(t); timers.clear(); over = null; phEl.__h = null; phEl.innerHTML = '';
     st = G.create(ctx, {}); st.gid = Math.random().toString(36).slice(2, 10); st.key = KEY; st.t0 = Date.now();
     try { G.begin && G.begin(st, ctx) } catch (e) { console.error(e) }
-    push();
+    push(); if (mode === 'set') qoff(); else qstart(mode === 'again');
   }
   window.__tv3d.start = start; window.__tv3d.finishNow = w => { try { ctx.finish(w || ME, 'Test finish') } catch (e) { console.error(e) } push() };
   addEventListener('resize', fit); fit(); start();

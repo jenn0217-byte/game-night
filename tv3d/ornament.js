@@ -52,6 +52,15 @@ window.OrnamentToss = function (E) {
   }
   const star = (c, x, y, ro, ri) => { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.closePath() };
   function say(G, s, txt, col, size) { const L2 = G.sp[s], used = L2.filter(p => p.t < .9).map(p => p.row); let row = 0; while (used.includes(row)) row++; L2.push({ s: txt, t: 0, row, col: col || '#fff', size: size || 40 }) }
+  /* rv10-orn: the players' own 3D characters stand by the tree and really throw (flat picture until they are loaded). Off: __orn3Off */
+  function orn3(c, G, s, x, fh, md) {
+    const GN = window.GN3DG, cv = c.canvas, h = cv && cv.parentNode; if (window.__orn3Off || !GN || !GN.overlay || !h || !h.isConnected) return false;
+    const O = h.__ornO || (h.__ornO = GN.overlay(h)); if (!O || !O.on) return false; const a = h.getBoundingClientRect(), b = cv.getBoundingClientRect(); if (!a.width || !b.width) return false;
+    const m = c.getTransform(), px = b.width / cv.width, py = b.height / cv.height, fx = (b.left - a.left + (m.a * x + m.e) * px) / a.width, fy = (b.top - a.top + (m.d * 846 + m.f) * py) / a.height, hh = fh * m.d * py / a.height * 5.44, K = O.k || (O.k = {}), sd = sideOf(G, s), k = [md, fx.toFixed(3), fy.toFixed(3), hh.toFixed(2)].join('|');
+    if (K[s] !== k) { if (!O.place(s, fx, fy, md || 'idle', { h: hh, yaw: sd * .5 })) return false; K[s] = k }
+    if (G.ball && G.ball.s === s && O.tn !== G.n) { O.tn = G.n; O.act(s, 'throw', { yaw: sd * 1.1, then: 'idle' }); try { const r = GN.rec(O.W, s); r.p.mixer.update(.34) } catch (_) { } }
+    return true;
+  }
   function pickBonus(G) { const free = G.hooks.map((h, i) => h.by ? -1 : i).filter(i => i >= 0); G.bonus = free.length ? free[Math.floor(Math.random() * free.length)] : -1 }
   return {
     init(S) {
@@ -108,7 +117,7 @@ window.OrnamentToss = function (E) {
       for (const s of G.P) {
         const x = xOf(G, s), mine = G.turn === s && !G.ball, md = G.mood[s] && G.mood[s].t > T ? G.mood[s].m : lead === s ? 'happy' : '';
         if (mine) { const sg = c.createRadialGradient(x, 830, 20, x, 830, 190); sg.addColorStop(0, 'rgba(255,220,110,.45)'); sg.addColorStop(1, 'rgba(255,220,110,0)'); c.fillStyle = sg; c.beginPath(); c.ellipse(x, 830, 190, 46, 0, 0, 7); c.fill() }
-        figAt(c, s, x, 846, FH, md);
+        orn3(c, G, s, x, FH, md) || figAt(c, s, x, 846, FH, md);
         if (mine) orn(c, x + sideOf(G, s) * (many ? 58 : 70), 700 + Math.sin(t * 5) * 6, 22, COL[s], G.n % 3);
         /* chip */
         const pi = G.P.indexOf(s), nl = Math.ceil(G.P.length / 2), cw = many ? 310 : 348, hx = many ? (pi < nl ? 20 : W - 20 - cw) : s === 'p1' ? 20 : W - 20 - cw, hy = many ? 56 + (pi < nl ? pi : pi - nl) * 104 : 56; /* xmas-p9 chips down each side, clear of the star */ {const gg=c.createLinearGradient(0,hy,0,hy+84);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(hx,hy+6,cw,84,42);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(hx,hy,cw,84,42);c.fill();c.strokeStyle=mine?'#F2559A':COL[s];c.lineWidth=mine?7:4;c.stroke()} /* lsb-p1 uni16-xm */

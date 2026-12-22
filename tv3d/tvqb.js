@@ -360,7 +360,7 @@
     const td = W.res && W.res.pts >= 50, bad = W.res && !W.res.pts && !W.sacked;
     let mood = td ? 'cheer' : bad ? 'pout' : W.hiked && !W.ball && !W.res ? 'darthold' : 'happy';
     const yaw = W.res && !W.sacked && W.t - W.res.t > .5 ? 0 : Math.PI / 2;
-    if (mood !== QM.qbm || !QM.qbo) { QM.qbm = mood; QM.qbo = G.figs.setFig(W.s, mood, { h: 6.2, yaw }) }
+    if (mood !== QM.qbm || !QM.qbo || !GN.rec(FW, W.s)) { /* rv10: 3D as soon as it is loaded */ QM.qbm = mood; QM.qbo = G.figs.setFig(W.s, mood, { h: 6.2, yaw }) }
     const sp = QM.qbo; if (!sp) return false; G.figs.hideAll([W.s]); sp.visible = true; sp.position.set(W.qb.x - .4, 0, W.qb.y - MID); sp.rotation.order = 'YXZ'; sp.rotation.x = 0; sp.rotation.z = 0;
     const r = GN.rec(FW, W.s); if (!r) return true; r.yaw = yaw;
     if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }); try { const r2 = GN.rec(FW, W.s); if (r2 && r2.p && r2.p.mixer && !window.__qbhOff) r2.p.mixer.update(.4) } catch (e) { } /* qbhold-p1 */ }

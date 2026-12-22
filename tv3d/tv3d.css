@@ -273,3 +273,11 @@ body[data-ph=setup] #gm>.dmph .dmopts{display:flex;gap:8px}body[data-ph=setup] #
 @media (max-height:740px){html body #gm .bwpad,html body #gm .chpad{height:136px;flex:none}html body #gm .bwpad span,html body #gm .chpad span{font-size:18px}html body #gm :is(.bwpad,.chpad) :is(.bwgrip,.chgrip){width:70px;height:70px}}
 html body #gm .cyp .sub{font-size:17px!important;opacity:1}html body #gm .cyp .cypdraw{width:min(38vw,150px)}
 html.focus .sxp{max-height:none}html.focus .sxp .hd .sxcard{width:74px;height:98px}html.focus .sxp .hd .sxcard b{font-size:44px}html.focus .sxp .hd .sxcard.S b{font-size:22px}
+/* rv10-qs: the short "Same settings as last time" card */
+body.qs[data-ph=setup] #gm>:not(h1):not(.wkhero){display:none!important}
+body.qs[data-ph=setup] #gm{justify-content:flex-start}
+#t3qs{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 18px;background:#fff;border-radius:24px;box-shadow:0 8px 28px rgba(42,45,58,.16);font-family:"Fredoka",system-ui,sans-serif;animation:qsin .3s cubic-bezier(.2,.9,.3,1.15)}
+#t3qs p{margin:0;font-size:20px;font-weight:600;color:#2A2D3A}#t3qs i{display:block;width:100%;height:10px;border-radius:9px;background:#FCE7F0;overflow:hidden}
+#t3qs u{display:block;height:100%;border-radius:9px;background:var(--pink,#E6177E);transform-origin:0 50%;animation:qsbar 2.6s linear both}#t3qs i:last-child u{animation-duration:1.5s}
+#t3qs .tvchip{flex:none;width:100%;min-height:48px;font-size:17px}
+@keyframes qsbar{from{transform:scaleX(0)}}@keyframes qsin{from{transform:translateY(40px);opacity:0}}
