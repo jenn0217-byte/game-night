@@ -199,7 +199,7 @@ const botTarget = (h, b) => { if (!botVia(h)) return botRoute(h, b) || h.cup; co
 function aim(st, ctx) {
   st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 60000 : 3200 /* sp54 */; st.dl = Date.now() + ms;
   { const h = HS(st)[st.order[st.hi]], b = ballAt(st, s); if (st.aim[s] == null || !ctx.isOn(s)) { const g = botTarget(h, b); st.aim[s] = Math.atan2(g[0] - b[0], g[1] - b[1]) + (ctx.isOn(s) || botVia(h) ? 0 : (Math.random() + Math.random() - 1) * BOTW) } }
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase !== 'aim') return; const h = HS(st)[st.order[st.hi]], b = ballAt(st, s), g = botTarget(h, b), d = Math.hypot(g[0] - b[0], g[1] - b[1]) * (g === h.cup ? 1 : 1.15); putt(st, ctx, { v: (botVia(h) ? Math.sqrt(2 * ROLL * d) : botV(h, b, g) * (g === h.cup ? 1.04 : 1)) * (.9 + (ctx.rng || Math.random)() * .3) }, true) });
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase !== 'aim') return; const h = HS(st)[st.order[st.hi]], b = ballAt(st, s), g = botTarget(h, b), d = Math.hypot(g[0] - b[0], g[1] - b[1]) * (g === h.cup ? 1 : 1.15); putt(st, ctx, { v: (botVia(h) ? Math.sqrt(2 * ROLL * d) : botV(h, b, g) * (g === h.cup ? 1.04 : 1)) * (.9 + (ctx.rng || Math.random)() * .3) }, true) }, s);
 }
 const powerToV = p => .25 + num(p, 0, 1, .4) * 3.6;
 function putt(st, ctx, t, auto) {

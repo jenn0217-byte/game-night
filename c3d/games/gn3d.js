@@ -35,6 +35,7 @@ const FMR = { fEyeY: 4, fEyeGap: 4, fEyeSize: 2, fEyeRot: 2, fBrowY: 6, fBrowGap
 const PLAIN = { eyes: 'round', nose: 'button', mouth: 'smile', brows: 'default', lashes: false, skin: 'peach', eye: 'brown', hair: 'darkbrown', top: 'hoodie', topcol: 'gray', pattern: 'plain', blush: .45, hairstyle: 'pLongStraight', bottom: 'jeans', shoes: 'sneakers', shoecol: 'white', legs: 'bare' };
 /* the 2D maker's hair shapes (ch.js HB_N) -> nearest 3D style; a missing style falls back to the first one in hair.json */
 const HB2 = ['nimxxShort', 'toigobluntbob', 'upLayeredFlip', 'pLongStraight', 'upLongWavyBangs', 'zepBratzCurls', 'whiteBun', 'pWavyBuns', 'vHighPony', 'culturalibrehair01', 'vBobBuns', 'elvsdoublemhbraid', 'creBeatriceCurls', 'midD2', 'elvsfrenchbraidvariation', 'elvsmaxwellhair'];
+const TOP2 = ['tshirt', 'hoodie', 'tshirt', 'sweater', 'tshirt', 'tshirt', 'dress', 'zip_hoodie', 'sweater', 'sweater', 'sweater', 'sweater', 'hoodie', 'sweater', 'long_dress', 'sweater']; // cf1-top the first maker's tops, in its order
 const BOT2 = ['jeans', 'skirt', 'long_skirt'];
 /* the 2D maker's palettes (ch.js), used only to translate an existing 2D character into the nearest 3D choice */
 const SKIN2 = ['#FFEFE4','#FDE2CF','#F7D2B3','#F0C29C','#EDB98A','#DFA676','#D09060','#BC7B4F','#A06640','#8E5A39','#6A3E26','#472A19'];
@@ -59,6 +60,7 @@ export function look(c) {
   if (typeof c.lash === 'number' ? c.lash > 0 : !!c.lashes) L.lashes = true;
   L.pants = idx(PANTS2, c.pc) || '#2F3D63';
   const hb = idx(HB2, c.hb); if (hb) L.hairstyle = hb;
+  if (typeof c.top === 'number' && TOP2[c.top]) L.top = TOP2[c.top]; /* cf1-top a shirt stays a shirt */
   if (typeof c.bot === 'number') L.bottom = BOT2[c.bot % 3] || 'jeans';
   for (const k in x) if (x[k] != null) L[k] = x[k];
   if (!Array.isArray(L.wear)) { const w = wearOf(c); if (w.length) L.wear = w; else delete L.wear } /* wear-p2 */
@@ -487,6 +489,7 @@ function outlineMat(col, w, kd) {
   m.onBeforeCompile = s => { /* fewsh-p1 */ s.uniforms.gnOw = { value: +w.toFixed(4) }; s.vertexShader = 'uniform float gnOw;\n' + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\ntransformed += normalize(objectNormal) * gnOw;').replace('#include <project_vertex>', '#include <project_vertex>\nif (gnOw > .00415) { vec4 b4 = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - gnOw * 5. * length(modelViewMatrix[0].xyz), 1.); gl_Position.z = b4.z / b4.w * gl_Position.w; }') };
   m.customProgramCacheKey = () => 'gnout'; m.userData.gnInk = w; OUT.set(k, m); return m;
 }
+const HINK = typeof location !== 'undefined' && /[?&]hink=1\b/.test(location.search); /* hnoink-p1 */
 const INK = { 'MAT-jen_skin': .0035, 'MAT-body_skin': .003, 'MAT-mk_hair': .004, 'MAT-body_hoodie': .004, 'MAT-body_jeans': .004, 'MAT-body_shoe': .004, 'MAT-body_sole': .0035, 'MAT-mk_rib': .003, 'MAT-mk_skirt': .004, 'MAT-hair': H3 ? .0042 : .004 };
 
 /* which meshes each top / bottom / shoe shows: from body12.json 'outfits' (mirrors set_top/set_bottom/set_shoes in maker_g11.py) */
@@ -740,7 +743,7 @@ class Person {
     this.bones = {}; this.meshes = {}; this.outl = [];
     this.body.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh) { gndep(o); o.frustumCulled = false; this.meshes[mname(o).replace(/^GEO-/, '')] = o } }); try { sitHook(this.bones, this.meshes) } catch (_) { } /* sitsk-p1 */
     const head = this.meshes['jen_head']; if (head) { head.geometry = head.geometry.clone(); this.head = head }
-    for (const k in this.meshes) { const m = this.meshes[k], n = (m.material && m.material.name) || ''; if (!INK[n] || !m.isSkinnedMesh && !m.parent) continue;
+    for (const k in this.meshes) { const m = this.meshes[k], n = (m.material && m.material.name) || ''; if (!INK[n] || !HINK && n === 'MAT-mk_hair' || !m.isSkinnedMesh && !m.parent) continue;
       const o = m.isSkinnedMesh ? new T.SkinnedMesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m))) : new T.Mesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m)));
       if (m.isSkinnedMesh) o.bind(m.skeleton, m.bindMatrix);
       if (m.morphTargetInfluences) { o.morphTargetInfluences = m.morphTargetInfluences; o.morphTargetDictionary = m.morphTargetDictionary }
@@ -896,7 +899,7 @@ class Person {
       const m = new T.SkinnedMesh(o.geometry, this.gh ? Object.assign(mat, { transparent: true, opacity: .55 }) : mat); m.name = o.name; m.frustumCulled = false;
       m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); par.add(m); m.bind(new T.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix); this.hairM.push(m);
       const ol = new T.SkinnedMesh(o.geometry, outlineMat('#2a1d1a', INK['MAT-hair'] / (H3 ? o.scale.x || 1 : 1), gnkind(o))); /* hr3: the hair files are stored in tiny units, so their ink line came out with no width */ gnosh(ol); gndep(m); ol.frustumCulled = false; ol.position.copy(m.position); ol.quaternion.copy(m.quaternion); ol.scale.copy(m.scale);
-      par.add(ol); ol.bind(m.skeleton, m.bindMatrix); ol.visible = !this.gh; if (h3t) ol.removeFromParent(); else this.hairM.push(ol); /* hr3: no ink round loose strands */
+      par.add(ol); ol.bind(m.skeleton, m.bindMatrix); ol.visible = !this.gh; if (h3t || !HINK) ol.removeFromParent(); else this.hairM.push(ol); /* hnoink-p1: no hair style has an ink line */
       /* see-through self: a depth-only twin drawn first, so the ghosted hair shows only its nearest layer (no dark stacked smear) */
       const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false })); if (h3t) { tw.material.onBeforeCompile = sh => { sh.uniforms.uHt = { value: h3t }; sh.vertexShader = 'varying vec2 vHuv;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHuv = uv;'); sh.fragmentShader = 'uniform sampler2D uHt; varying vec2 vHuv;\n#define H3MIN .5\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nfloat a3c = 1.; ' + H3CUT) }; tw.material.customProgramCacheKey = () => 'hr3tw' } tw.frustumCulled = false; tw.renderOrder = 900; tw.userData.hairTw = 1;
       tw.position.copy(m.position); tw.quaternion.copy(m.quaternion); tw.scale.copy(m.scale); par.add(tw); tw.bind(m.skeleton, m.bindMatrix); tw.visible = !!this.gh; this.hairM.push(tw) });

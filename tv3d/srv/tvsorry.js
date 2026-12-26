@@ -62,7 +62,7 @@ function lucky(st, p) { // phone game rule: no pawn out yet -> look a few cards 
 }
 function turn(st, ctx, again) {
   st.phase = 'draw'; st.card = null; st.opts = []; st.sel = -1; st.again = !!again; const s = st.P[st.ti];
-  st.dl = Date.now() + TURN_MS; ctx.cancel(st.tm); st.tm = ctx.after(ctx.isOn(s) ? TURN_MS : 1500, () => draw(st, s, ctx, true));
+  st.dl = Date.now() + TURN_MS; ctx.cancel(st.tm); st.tm = ctx.after(ctx.isOn(s) ? TURN_MS : 1500, () => draw(st, s, ctx, true), s);
 }
 function draw(st, s, ctx, auto) {
   if (st.phase !== 'draw' || st.P[st.ti] !== s) return;
@@ -71,7 +71,7 @@ function draw(st, s, ctx, auto) {
   const real = st.opts.filter(o => !o.skip);
   if (!real.length) { st.phase = 'none'; st.last = { by: s, card: st.card, none: 1, n: ++st.mvN }; ctx.cancel(st.tm); st.dl = Date.now() + 2600; st.tm = ctx.after(2600, () => next(st, ctx, st.card === 2)); return }
   st.phase = 'pick'; st.sel = -1; st.dl = Date.now() + TURN_MS; ctx.cancel(st.tm);
-  st.tm = ctx.after(auto || !ctx.isOn(s) ? 1800 : TURN_MS, () => go(st, s, best(st, s), ctx, true));
+  st.tm = ctx.after(auto || !ctx.isOn(s) ? 1800 : TURN_MS, () => go(st, s, best(st, s), ctx, true), auto ? null : s);
 }
 const best = (st, s) => { let b = -1, bv = -1e9; st.opts.forEach((o, i) => { const v = score(st, s, o); if (v > bv) { bv = v; b = i } }); return b };
 function go(st, s, i, ctx, auto) {

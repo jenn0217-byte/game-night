@@ -21,7 +21,7 @@ module.exports = {
       if (m.a === 'say' && m.text) { ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
       if (st.phase !== 'play') return;
       if (m.a === 'goal' && st.P.includes(m.on) && st.left[m.on] > 0) {
-        st.left[m.on]--; const by = st.P.includes(m.by) && m.by !== m.on ? m.by : null; if (by) { st.goals[by] = (st.goals[by] || 0) + 1; st.scores[by] = st.goals[by] }
+        st.left[m.on]--; const by = st.P.includes(m.by) && m.by !== m.on ? m.by : st.P.length === 2 ? st.P.find(x => x !== m.on) : null; /* an own goal still counts for the other side */ if (by) { st.goals[by] = (st.goals[by] || 0) + 1; st.scores[by] = st.goals[by] }
         st.last = { on: m.on, by, n: (st.last ? st.last.n : 0) + 1, t0: Date.now() };
         if (!st.left[m.on]) st.out.push(m.on);
         const alive = st.P.filter(x => st.left[x] > 0);

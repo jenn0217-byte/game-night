@@ -37,7 +37,7 @@ function trapSpots(st, s) { const L = leader(st, s); if (!L) return []; const o 
 function startTurn(st, ctx) {
   st.phase = 'turn'; const s = st.P[st.ti]; st.dl = Date.now() + TURN_MS; ctx.cancel(st.tm);
   // someone who left the TV, or doesn't draw in time, gets an automatic draw so the game never stalls
-  st.tm = ctx.after(ctx.isOn(s) ? TURN_MS : 1500, () => draw(st, s, ctx, true));
+  st.tm = ctx.after(ctx.isOn(s) ? TURN_MS : 1500, () => draw(st, s, ctx, true), s);
 }
 function firstDraw(st, ctx) {
   const r = rng(ctx); let d = deck(r).filter(c => c !== 'w'), fd = {}, val = {};

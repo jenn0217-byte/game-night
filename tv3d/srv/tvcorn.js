@@ -43,7 +43,7 @@ function aim(st, ctx) {
   st.phase = 'aim'; st.res = null; st.throw = null; st.cur = t.seat; st.curSide = t.side;
   st.aim = Object.assign({ x: 0, ang: 0, box: boxOf(st, t.side) }, (st.aims || {})[t.seat] || {});
   const ms = ctx.isOn(t.seat) ? 45000 : 3200 /* sp54 a computer player doesn't keep you waiting */; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, curThrow(st).seat, true); doThrow(st, ctx, Object.assign({}, st.aim, k === 1 ? { power: .38 + r() * .24, twist: (r() - .5) * .4 } : { power: .58 + (r() - .5) * .3 * k * k, twist: (r() - .5) * .4 * k }), true) } /* pp-p1 lv */ } }); // time ran out: a toss for them, never the same twice
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, curThrow(st).seat, true); doThrow(st, ctx, Object.assign({}, st.aim, k === 1 ? { power: .38 + r() * .24, twist: (r() - .5) * .4 } : { power: .58 + (r() - .5) * .3 * k * k, twist: (r() - .5) * .4 * k }), true) } /* pp-p1 lv */ } }, t.seat); // time ran out: a toss for them, never the same twice
 }
 function doThrow(st, ctx, t, auto) {
   st.k++; const tr = curThrow(st), id = 'b' + st.k;
