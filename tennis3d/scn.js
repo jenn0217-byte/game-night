@@ -1,11 +1,4 @@
-/* scn-p1 (Dec 22): one shared set of outdoor scenery for the sports games, so every venue has the same quality.
-   SCN.sky(T, scene, o)    painted sky dome with real-looking clouds and, if o.hills, soft far hills (one draw)
-   SCN.trees(T, scene, l)  leafy trees and pines, l = [{ x, z, h, k }] k: 0 round, 1 tall, 2 pine (one draw per kind)
-   SCN.flora(T, scene, l)  grass tufts and small flowers, l = [[x, z, scale], ...]
-   SCN.bushes(T, scene, l) round hedges, l = [[x, z, r], ...]
-   SCN.fans(T, group, rows) little people for a stand; the caller moves them through the returned .body matrix
-   SCN.plate(name, cb)     a rendered room picture for the flat games (Cup Pong, Hoops, 8 Ball)
-   Off: window.__scnOff = 1 or ?scn=0 (the games then draw their old scenery). */
+/* one shared set of outdoor scenery for the sports games, so every venue has the same quality. SCN.sky(T, scene, o) painted sky dome with real-looking clouds and, if o.hills, soft far hills (one draw) SCN.trees(T, scene, l) leafy trees and pines, l = [{ x, z, h, k }] k: 0 round, 1 tall, 2 pine (one draw per kind) SCN.flora(T, scene, l) grass tufts and small flowers, l = [[x, z, scale],...] SCN.bushes(T, scene, l) round hedges, l = [[x, z, r],...] SCN.fans(T, group, rows) little people for a stand; the caller moves them through the returned.body matrix SCN.plate(name, cb) a rendered room picture for the flat games (Cup Pong, Hoops, 8 Ball) Off: window.__scnOff = 1 or ?scn=0 (the games then draw their old scenery). */
 (() => {
   if (window.SCN) return;
   const LOW = () => document.documentElement.classList.contains('t3d') || !!window.__tv3dPhone || Math.min(innerWidth, innerHeight) < 500;
@@ -66,7 +59,7 @@
     const m = inst(T, scene, g, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }), list.map(l => [l[0], 0, l[1], l[2], l[2] * (.8 + R() * .5), R() * 6.3, R()]), 'scn-tuft', 0); m.userData.gfinS = 1;
     const fl = list.filter(() => R() < (o.flowers == null ? .3 : o.flowers)); if (!fl.length) return m; const cols = (o.cols || ['#ffffff', '#ff9ec7', '#ffd75e', '#c9a2ff']).map(h => new T.Color(h)), yel = new T.Color('#ffc93a'), pet = []; for (let i = 0; i < 6; i++) { const t = i / 6 * 6.28; pet.push([new T.SphereGeometry(.024, 6, 4), new T.Matrix4().makeScale(1, .35, 1).setPosition(Math.cos(t) * .03, .12, Math.sin(t) * .03), (v, n, k) => k.set('#ffffff')]) }
     const head = join(T, pet), f = hold(new T.InstancedMesh(head, new T.MeshLambertMaterial({ vertexColors: true }), fl.length)), ey = hold(new T.InstancedMesh(new T.SphereGeometry(.02, 6, 4).translate(0, .127, 0), new T.MeshLambertMaterial({ color: yel }), fl.length)), M = new T.Matrix4(); fl.forEach((l, i) => { const s = l[2] * (.8 + R() * .5); M.makeScale(s, s, s).setPosition(l[0] + .05, 0, l[1] + .03); f.setMatrixAt(i, M); ey.setMatrixAt(i, M); f.setColorAt(i, cols[(R() * cols.length) | 0]) }); f.userData.gfinS = ey.userData.gfinS = 1; f.name = 'scn-flower'; scene.add(f, ey); return m }
-  /* a crowd of little people: shirts, faces and hair share one set of positions, so the game moves only .body */
+  /* a crowd of little people: shirts, faces and hair share one set of positions, so the game moves only.body */
   function fans(T, host, n, o) {
     o = o || {}; const R = rng(o.seed || 77), s = LOW() ? 6 : 9, wh = (v, n, k) => k.set('#ffffff'), mk = (parts, pal) => { const m = hold(new T.InstancedMesh(join(T, parts.map(([g, x, y, z, a]) => [g, new T.Matrix4().makeRotationZ(a || 0).setPosition(x, y, z), wh])), new T.MeshLambertMaterial({ vertexColors: true }), n)), c = new T.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(pal[(R() * pal.length) | 0])); m.castShadow = false; m.userData.gfinS = 1; m.frustumCulled = false; host.add(m); return m };
     const body = mk([[new T.CapsuleGeometry(.4, .5, 3, s), 0, -.1, 0], [new T.CapsuleGeometry(.12, .5, 2, 6), -.5, .05, .1, -.35], [new T.CapsuleGeometry(.12, .5, 2, 6), .5, .05, .1, .35]], o.shirts || ['#f2559a', '#3b8cff', '#ffd04a', '#42c99a', '#ffffff', '#ff8a3d', '#8d6bff', '#e8414b', '#2f3f73']),

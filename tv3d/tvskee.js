@@ -1,8 +1,6 @@
-/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* skee-p1 Skee-Ball on the TV, arcade style. TV: a row of glowing arcade lanes (three.js); your lane is in the middle, the
-   ball rolls up the ramp, jumps the hump, lands in the rings and rolls round into its hole. Your character stands at the side. skee-p4: detailed arcade (Dec 3). skee-p5: sharp art, real arcade.
-   Phones: arrows pick where you stand, then hold the button and swing underhand (swipe up with no motion). The server scores. */
-(function () { /* skee-p3 */ /* skee-p2 */
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* Skee-Ball on the TV, arcade style. TV: a row of glowing arcade lanes (three.js); your lane is in the middle, the ball rolls up the ramp, jumps the hump, lands in the rings and rolls round into its hole. Your character stands at the side. detailed arcade. sharp art, real arcade. Phones: arrows pick where you stand, then hold the button and swing underhand (swipe up with no motion). The server scores. */
+(function () {
   const { esc } = L, K = window.SWK; if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -39,7 +37,7 @@
 .sbsetup .ppl{display:flex;gap:16px}.sbsetup .ppl .fig{width:110px;height:150px}.sbsetup .ppl div{text-align:center;font-weight:900;font-size:22px}
 @keyframes sbin{from{transform:translateX(-110%)}}@keyframes sbup{from{transform:translate(-50%,60px);opacity:0}}@keyframes sbup2{from{transform:translate(-50%,-40%);opacity:0}}
 @keyframes sbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes sbswing{0%,100%{transform:rotate(35deg)}50%{transform:rotate(-35deg)}}
-/* phone */
+
 .sbc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;user-select:none;-webkit-user-select:none}
 .sbhd{display:flex;justify-content:space-between;align-items:baseline}.sbhd b{font-size:24px;font-weight:900}.sbhd span{font-size:15px;font-weight:800;opacity:.7}
 .sblane{display:flex;align-items:center;gap:10px}.sblane button{width:64px;height:64px;border-radius:18px;font-size:30px;font-weight:900;border:0;background:#efe2f5;color:#2a1238;box-shadow:0 4px 0 #c9b3d6}
@@ -52,7 +50,7 @@
 .sblist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.sblist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.sblist div b{margin-left:auto}.sblist .av{width:30px;height:30px}
 `; document.head.appendChild(st) }
 
-  /* ---------- the target face, drawn once ---------- */
+  /* the target face, drawn once */
   const TW = .76, TH = .8, TY0 = -.33; // face size (m) and where its bottom edge sits in target y
   function faceCanvas(n) {
     const c = document.createElement('canvas'); c.width = n; c.height = Math.round(n * TH / TW); const x = c.getContext('2d'), k = n / TW;
@@ -70,12 +68,12 @@
     return c;
   }
 
-  /* ---------- the TV ---------- */
+  /* the TV */
   let W = null;
   window.__sb = () => W;
   const AIMC = [0, 1.8, 3.35], AIML = [0, 1.14, -.42]; /* tgt-skee fix5-sk */
   const tgt = (T, tx, ty, lift) => new T.Vector3(O[0] + tx, O[1] + ty * U[1] + (lift || 0) * N[1], O[2] + ty * U[2] + (lift || 0) * N[2]);
-  /* skee-p4 the arcade dressing, in the shared art style. skee-p5: sharp art at true shape, real-arcade room */
+  /* the arcade dressing, in the shared art style. sharp art at true shape, real-arcade room */
   let SK4 = null;
   function sk4(T) {
     if (SK4 && SK4.T === T) return SK4;
@@ -95,7 +93,7 @@
     x.lineWidth = size * .26; x.strokeStyle = '#2a1a33'; x.strokeText('SKEE-BALL', X, Y + size * .06); x.fillStyle = col; x.fillText('SKEE-BALL', X, Y + size * .06);
     x.lineWidth = size * .2; x.strokeText('SKEE-BALL', X, Y); const g = x.createLinearGradient(0, Y - size / 2, 0, Y + size / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ffe9b0'); x.fillStyle = g; x.fillText('SKEE-BALL', X, Y); x.restore() }
   function ballPic(x, X, Y, r) { const g = x.createRadialGradient(X - r * .35, Y - r * .4, r * .1, X, Y, r); g.addColorStop(0, '#fff3dc'); g.addColorStop(.5, '#e9b77c'); g.addColorStop(1, '#a86a32'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.lineWidth = r * .12; x.strokeStyle = '#2a1a33'; x.stroke(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(X - r * .38, Y - r * .4, r * .26, r * .14, -.6, 0, 7); x.fill() }
-  function baseArt(T, C, col) { // long low side of the cabinet base, 2.8 x .66 m
+  function baseArt(T, C, col) { // long low side of the cabinet base, 2.8 x.66 m
     return sharp(T, C, 2.8, .66, (x, w, h) => {
       x.fillStyle = '#2a1650'; x.fillRect(0, 0, w, h); x.fillStyle = col; x.fillRect(0, h * .12, w, h * .76);
       x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(0, h * .16, w, h * .05); x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(0, h * .78, w, h * .06);
@@ -103,7 +101,7 @@
       for (let i = 0; i < 2; i++) { const X = w * (.2 + i * .48); ballPic(x, X - h * .5, h / 2, h * .26); logo(x, X + h * .45, h / 2, h * .3, '#ff3b6b'); star(x, X + h * 1.25, h * .3, h * .08, '#fff', 4) }
     });
   }
-  function hoodArt(T, C, col) { // outside of the hood, 1.2 x .9 m
+  function hoodArt(T, C, col) { // outside of the hood, 1.2 x.9 m
     return sharp(T, C, 1.2, .9, (x, w, h) => {
       const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a1650'); g.addColorStop(.5, col); g.addColorStop(1, '#2a1650'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.globalAlpha = .18; x.fillStyle = '#fff'; for (let i = -h; i < w; i += 90) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.lineTo(i + h + 36, 0); x.lineTo(i + 36, h); x.fill() } x.globalAlpha = 1;
@@ -190,14 +188,14 @@
     const railM = new T.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: main ? .55 : .25, roughness: .4 });
     for (const s of [-1, 1]) { const rail = new T.Mesh(new T.BoxGeometry(.04, .1, 2.75), railM); rail.rotation.x = Math.atan2(.2, 2.7); rail.position.set(s * .27, (laneY(3) + laneY(.28)) / 2 + .04, 1.64); g.add(rail) }
     const hump = new T.Mesh(new T.CylinderGeometry(.07, .07, .5, 24, 1, false, 0, Math.PI), new T.MeshStandardMaterial({ map: wood, roughness: .5 })); hump.rotation.z = Math.PI / 2; hump.position.set(0, .93, .2); hump.scale.set(1, 1, 1.4); g.add(hump);
-    const K4 = sk4(T), cab = K4.toon('#4a2a6e'); // skee-p4 plum cabinets with cel shading
+    const K4 = sk4(T), cab = K4.toon('#4a2a6e'); // plum cabinets with cel shading
     const base = new T.Mesh(new T.BoxGeometry(.62, .8, 2.9), cab); base.position.set(0, .38, 1.62); g.add(base);
     const back = new T.Mesh(new T.BoxGeometry(.9, 1.9, .5), cab); back.position.set(0, .95, -1.02); g.add(back);
     for (const s of [-1, 1]) { const side = new T.Mesh(new T.BoxGeometry(.06, 1.0, 1.25), cab); side.position.set(s * .42, 1.35, -.18); g.add(side); const neon = new T.Mesh(new T.BoxGeometry(.03, .03, 1.25), railM); neon.position.set(s * .42, 1.87, -.18); g.add(neon) }
     const top = new T.Mesh(new T.BoxGeometry(.9, .3, .14), cab); top.position.set(0, 2.05, .35); g.add(top);
     const net = C(T, 128, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(230,220,255,.5)'; x.lineWidth = 2; for (let i = 0; i <= w; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke() } }, true);
     net.repeat.set(6, 6); const cage = new T.Mesh(new T.PlaneGeometry(.84, .9), new T.MeshBasicMaterial({ map: net, transparent: true, depthWrite: false, opacity: .7 })); cage.position.set(0, 1.85, -.25); cage.rotation.x = -Math.PI / 2 + .35; g.add(cage);
-    { // skee-p4/p5 cabinet dressing like a real Skee-Ball machine
+    { // p5 cabinet dressing like a real Skee-Ball machine
       const darkM = K4.toon('#2a1650');
       for (const sx of [-1, 1]) {
         const p = new T.Mesh(new T.PlaneGeometry(2.8, .66), K4.toon('#ffffff', baseArt(T, C, col))); p.position.set(sx * .313, .4, 1.62); p.rotation.y = sx * Math.PI / 2; g.add(p);
@@ -227,7 +225,7 @@
   function build(el, T) {
     const cv = el.querySelector('canvas.sbcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#43205f'); scene.fog = new T.Fog('#43205f', 7, 16); /* rv10-skee9 */
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 }); scene.background = new T.Color('#43205f'); scene.fog = new T.Fog('#43205f', 7, 16);
     const cam = new T.PerspectiveCamera(55, 16 / 9, .02, 40);
     scene.add(new T.HemisphereLight('#ffe9f6', '#5a3378', 1.35));
     const key = new T.DirectionalLight('#fff1dc', 1.6); key.position.set(1.2, 4, 3.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2, bottom: -2 }); scene.add(key);
@@ -237,7 +235,7 @@
     const floor = new T.Mesh(new T.PlaneGeometry(14, 10), new T.MeshStandardMaterial({ map: C(T, 256, 256, (x, w, h) => { x.fillStyle = '#41246b'; x.fillRect(0, 0, w, h); const cols = ['#ff5fa2', '#3dc6f0', '#ffd84a', '#7bd34d', '#a46cff']; for (let i = 0; i < 40; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 3; x.globalAlpha = .55; const X = Math.random() * w, Y = Math.random() * h; x.beginPath(); if (i % 3 === 0) x.arc(X, Y, 6 + Math.random() * 8, 0, 7); else if (i % 3 === 1) { x.moveTo(X, Y); x.lineTo(X + 14, Y + 10); x.lineTo(X + 2, Y + 18) } else { x.moveTo(X, Y); x.quadraticCurveTo(X + 10, Y - 12, X + 20, Y) } x.stroke() } x.globalAlpha = 1 }, true), roughness: .95 }));
     floor.material.map.repeat.set(10, 7); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 3); floor.receiveShadow = true; scene.add(floor);
     // your lane in the middle, neighbours either side for the arcade feel
-    const main = laneGroup(T, C, '#ff5fa2', true); scene.add(main); dressRoom(T, C, scene); // skee-p4
+    const main = laneGroup(T, C, '#ff5fa2', true); scene.add(main); dressRoom(T, C, scene);
     const ncols = ['#3dc6f0', '#ffd84a', '#7bd34d', '#a46cff'];
     [-1.05, 1.05, -2.1, 2.1].forEach((x, i) => { const g = laneGroup(T, C, ncols[i], false); g.position.x = x; scene.add(g) });
     // the target face (canvas) with raised ring walls and the two 100 cups
@@ -249,7 +247,7 @@
     for (const r of [HOLE.r20, HOLE.r30, HOLE.r40, HOLE.r50]) { const t = new T.Mesh(new T.TorusGeometry(r, .007, 8, 80), ridgeM); t.position.copy(tgt(T, 0, 0, .006)); t.quaternion.copy(faceQ); t.castShadow = true; scene.add(t) }
     const cupM = new T.MeshStandardMaterial({ color: '#ffd84a', metalness: .6, roughness: .3, emissive: '#5a4000' });
     for (const s of [-1, 1]) { const t = new T.Mesh(new T.TorusGeometry(HOLE.cup.r + .006, .009, 8, 48), cupM); t.position.copy(tgt(T, s * HOLE.cup.x, HOLE.cup.y, .008)); t.quaternion.copy(faceQ); scene.add(t) }
-    { // skee-p3 the target in real 3D: ring walls standing up from the face, holes as deep cups with lips
+    { // the target in real 3D: ring walls standing up from the face, holes as deep cups with lips
       const up = new T.Vector3(0, 1, 0), qN = new T.Quaternion().setFromUnitVectors(up, faceN.clone().normalize());
       const wallM = new T.MeshStandardMaterial({ color: '#fff6ff', roughness: .25, metalness: .05, side: T.DoubleSide });
       const inkM = new T.MeshBasicMaterial({ color: '#1a0b22', side: T.BackSide });
@@ -298,7 +296,7 @@
       const p = startPos(T, W.lane), pull = W.hold ? clamp((W.arm || 0) / 120, -.5, 1) : 0; W.ball.visible = true;
       W.ball.position.set(p.x, p.y + Math.max(0, pull) * .05, p.z + pull * .12);
     }
-    if ((window.GN3DG && GN3DG.ready) && L.state && L.state.pub && L.state.pub.P) { const s3 = L.state.pub.P[L.state.pub.cur], g = GN3DG.rec(W, s3); if (g && g.wrap.visible) { if (W.mode === 'aim' && !W.roll) { const hp = GN3DG.arm(W, s3, W.hold ? clamp(W.arm || 0, -60, 100) : 0); if (hp) W.ball.position.set(hp.x, hp.y - .03, hp.z) } if (W.cam.position.z < g.wrap.position.z + .7) { g.wrap.visible = false; W.g3hid = s3 } } else if (g && W.g3hid === s3 && W.cam.position.z >= g.wrap.position.z + .7) { g.wrap.visible = true; W.g3hid = null } } /* fix6-sk */ /* gn3dg-p2 the ball is in your hand and your arm follows the phone; the camera never flies through you */
+    if ((window.GN3DG && GN3DG.ready) && L.state && L.state.pub && L.state.pub.P) { const s3 = L.state.pub.P[L.state.pub.cur], g = GN3DG.rec(W, s3); if (g && g.wrap.visible) { if (W.mode === 'aim' && !W.roll) { const hp = GN3DG.arm(W, s3, W.hold ? clamp(W.arm || 0, -60, 100) : 0); if (hp) W.ball.position.set(hp.x, hp.y - .03, hp.z) } if (W.cam.position.z < g.wrap.position.z + .7) { g.wrap.visible = false; W.g3hid = s3 } } else if (g && W.g3hid === s3 && W.cam.position.z >= g.wrap.position.z + .7) { g.wrap.visible = true; W.g3hid = null } } /* fix6-sk */ /* the ball is in your hand and your arm follows the phone; the camera never flies through you */
     const f = W.roll;
     if (f) {
       if (W.seek != null) now = f.t0 + W.seek * 1000; // test hook: hold the roll at a moment
@@ -322,10 +320,10 @@
         if (sink > 0 && !f.sunk) { f.sunk = true; { const q = L.state && L.state.pub, c = q && q.P && q.P[q.cur]; if (c && q.scores) drawSB(q.scores[c] || 0, Math.min(3, q.ball + 1), colOf(L.state, c)) } holeFlash(f.b, now); clack(.25); try { L.sfx(f.b.v >= 50 ? 'win' : f.b.v >= 30 ? 'ding' : 'pop') } catch (_) { } }
         if (sink >= 1) { W.ball.visible = false; if (now - f.t0 > (f.t1 + f.t2 + dur + .9) * 1000) W.roll = null }
       }
-      if (pos) { if (f.o3 && t < .34) { const k = 1 - t / .34, e = k * k * (3 - 2 * k); pos.x += f.o3.x * e; pos.z += f.o3.z * e; pos.y += f.o3.y * (1 - (1 - k) * (1 - k)) + Math.sin(k * Math.PI) * .06 } /* gnrel-p1 from the hand onto the lane */ const d = pos.distanceTo(W.ball.position); W.ball.position.copy(pos); W.ball.rotation.x -= d / BALLR }
+      if (pos) { if (f.o3 && t < .34) { const k = 1 - t / .34, e = k * k * (3 - 2 * k); pos.x += f.o3.x * e; pos.z += f.o3.z * e; pos.y += f.o3.y * (1 - (1 - k) * (1 - k)) + Math.sin(k * Math.PI) * .06 } /* from the hand onto the lane */ const d = pos.distanceTo(W.ball.position); W.ball.position.copy(pos); W.ball.rotation.x -= d / BALLR }
     }
     const fl = W.flash; if (fl.userData.t0) { const k = (now - fl.userData.t0) / 1000; fl.material.opacity = Math.max(0, 1 - k / 1.4) * (.6 + .4 * Math.sin(k * 20)); if (k > 1.4) fl.userData.t0 = 0 }
-    if (f && W.mode === 'roll' && W.ball.visible) { // skee-p3 ride behind the ball, then look at the target as it flies
+    if (f && W.mode === 'roll' && W.ball.visible) { // ride behind the ball, then look at the target as it flies
       const b = W.ball.position, k = clamp((b.z - .3) / 1.2, 0, 1);
       W.camT = [new T.Vector3(b.x * .6 * k, 1.45 + b.y * .2, b.z + .95).lerp(new T.Vector3(0, 1.8, .98), 1 - k), new T.Vector3(b.x * .4 * k, b.y + .13, b.z - .6).lerp(new T.Vector3(0, 1.4, -.45), 1 - k)]; /* sp34-skee: ends close on the rings, clear of the score row */
     }
@@ -350,19 +348,19 @@
     const out = []; for (let i = 0; i <= 8; i++) { const k = i / 8, r = r0 + (rm - r0) * Math.min(1, k * 1.6), a = a0 + da * k; out.push([Math.cos(a) * r, Math.sin(a) * r]) } out[8] = h; return out;
   }
   function startRoll(S, b) {
-    const h3 = W.ball.visible ? W.ball.position.clone() : null; /* gnrel-p1 */ try { const s3 = S.pub.P[S.pub.cur]; if ((window.GN3DG && GN3DG.ready) && GN3DG.rec(W, s3)) GN3DG.act(W, s3, 'roll', { from: .42, then: 'stay', yaw: Math.PI }) } catch (_) { } /* gn3dg-p2 */
+    const h3 = W.ball.visible ? W.ball.position.clone() : null;  try { const s3 = S.pub.P[S.pub.cur]; if ((window.GN3DG && GN3DG.ready) && GN3DG.rec(W, s3)) GN3DG.act(W, s3, 'roll', { from: .42, then: 'stay', yaw: Math.PI }) } catch (_) { }
     const T = W.T, s = S.pub.P[S.pub.cur], a = startPos(T, b.th && b.th.lane);
     W.ball.material.color.set(colOf(S, s)); W.ball.visible = true;
     const land = tgt(T, b.x, b.y, BALLR), sp = clamp(b.th && b.th.speed || .5, 0, 1), path = pathOf(b), len = path.reduce((acc, p, i) => i ? acc + Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1]) : 0, 0);
     if (b.net) land.copy(tgt(T, b.x, .42, BALLR)); // hits the net first
     W.roll = { b, a, hx: a.x + (b.x - a.x) * .45, land, t0: performance.now(), t1: 1.25 - sp * .35, t2: .42, arc: .1 + sp * .08, t3: b.hole === 'h50' || b.v === 100 ? .25 : .35 + len * 1.6, path };
-    { const o = h3 && h3.sub(a); if (o && o.length() < 2.4 && o.y > 0) W.roll.o3 = o } /* gnrel-p1 */ if (b.net) { W.roll.path = [[b.x, .42], [b.x * .8, (.42 + b.y) / 2], ...path]; W.roll.t3 += .25 }
+    { const o = h3 && h3.sub(a); if (o && o.length() < 2.4 && o.y > 0) W.roll.o3 = o }  if (b.net) { W.roll.path = [[b.x, .42], [b.x * .8, (.42 + b.y) / 2], ...path]; W.roll.t3 += .25 }
     try { L.sfx('tap') } catch (_) { }
   }
   function camTo(p, l, snap) { const T = W.T; W.camT = [new T.Vector3(...p), new T.Vector3(...l)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   function sync(S) {
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
-    window.GNWAIT = () => !!(L.state && L.state.key === 'tvskee' && W && W.roll && !(W.roll.sunk || W.roll.done)); /* spx-p2 */ if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k; // a TV that joins late does not replay old balls
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvskee' && W && W.roll && !(W.roll.sunk || W.roll.done));  if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k; // a TV that joins late does not replay old balls
     if (ph === 'roll' && p.last && p.last.k > W.seenK) { W.seenK = p.last.k; startRoll(S, p.last) }
     W.mode = ph; W.lane = (p.lane || {})[cur] || 0;
     if (ph !== 'aim') { W.hold = false }
@@ -372,9 +370,9 @@
     W.fovT = 55; if (ph === 'setup') camTo([.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, .78], [0, 1.36, -.45]);
     else if (ph === 'roll') camTo([0, 1.8, .98], [0, 1.4, -.45]) /* sp34-skee close on the rings */;
-    else if ((window.GN3DG && GN3DG.ready)) { camTo([-.05, 1.9, 5.0], [0, .84, -.3]); W.fovT = ph === 'aim' ? 40 : 55 } /* sp34-skee */ /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* gn3dg-p2 step back so you stand behind the ball, beside the lane */
+    else if ((window.GN3DG && GN3DG.ready)) { camTo([-.05, 1.9, 5.0], [0, .84, -.3]); W.fovT = ph === 'aim' ? 40 : 55 } /* sp34-skee */ /* fix13-sk */ /* fix8-sk */ else camTo(AIMC, AIML); /* step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
-    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* nrskee-p1 solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -1, 0, ph === 'turn' ? 3.1 : 3.3) /* skgh15-p1 */ } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ } /* gn3dg-p2 */
+    if ((window.GN3DG && GN3DG.ready) && cur && (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))) { const g = GN3DG.fig(W, cur, ph === 'turn' ? 'wave' : 'idle', ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* solid */ }); if (g) g.position.set(ph === 'turn' ? -.2 : -1, 0, ph === 'turn' ? 3.1 : 3.3)  } if (ph === 'roll' && window.GN3DG) { clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && window.GN3DG) { W.g3hid = null; GN3DG.hideAll(W) } }, 650) /* fix6-sk2 */ }
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   function hud(S) {
@@ -384,12 +382,12 @@
     const board = `<div class="sbboard"><h3>Skee-Ball · Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('')}</div>`;
     const balls = `<span class="sbballs" style="--pc:${colOf(S, cur)}">${[0, 1, 2].map(i => `<i class="${i < p.balls.length ? 'used' : ''}"></i>`).join('')}</span>`;
     const ban = `<div class="sbban">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.scores[cur]} points</span></div>${balls}</div>`;
-    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Skee-Ball', goal: `Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}`, score: s => p.scores[s], sub: (s, on) => on ? (p.balls.length < 3 ? `${3 - p.balls.length} ${3 - p.balls.length === 1 ? 'ball' : 'balls'} left` : p.phase === 'tally' || p.phase === 'turn' ? 'Turn done' : 'Last ball' /* skdone-p1 */) : 'points', tag: 'Rolling' }) : ''; /* sbx-p2 shared score panel */
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Skee-Ball', goal: `Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}`, score: s => p.scores[s], sub: (s, on) => on ? (p.balls.length < 3 ? `${3 - p.balls.length} ${3 - p.balls.length === 1 ? 'ball' : 'balls'} left` : p.phase === 'tally' || p.phase === 'turn' ? 'Turn done' : 'Last ball' ) : 'points', tag: 'Rolling' }) : ''; /* shared score panel */
     const last = p.balls.length ? p.balls[p.balls.length - 1] : null, done = W && W.roll && W.roll.sunk || W && W.roll && W.roll.done || W && !W.roll;
     const mood = !last || !done ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
-    const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
+    const fig = ''; // the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
-    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : 'Hold the big button and roll the ball' /* spx-p7 */}</div>`;
+    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="sbprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : 'Hold the big button and roll the ball' }</div>`;
     if (p.phase === 'roll' && last) return (SB || ban + board) + fig + (done && !(window.TB21 && last.v > 0 && last.v < 100 && !last.back && !last.net) ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>` : '');
     if (p.phase === 'tally') { const tot = p.balls.reduce((a, b) => a + b.v, 0); return (SB || ban + board) + fig + `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>` }
     return board;
@@ -426,7 +424,7 @@
       const last = p.balls.length ? p.balls[p.balls.length - 1] : null;
       const rank = [...p.P].sort((a, b) => p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s]}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 balls</span><button class="btn pink" data-a="sb-skip">Ready</button>${K.motionRow('roll')}</div>`);
-      if (p.phase === 'roll' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvskee' && el.isConnected) this.ph(el, L.state) }, last.back ? 2250 : 2350) } if (p.phase === 'roll' && last && Date.now() - el.__lt9 < (last.back ? 2250 : 2350) - 15) return paint(el, `<div class="waitbox"><b>Rolling…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
+      if (p.phase === 'roll' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvskee' && el.isConnected) this.ph(el, L.state) }, last.back ? 2250 : 2350) } if (p.phase === 'roll' && last && Date.now() - el.__lt9 < (last.back ? 2250 : 2350) - 15) return paint(el, `<div class="waitbox"><b>Rolling…</b><span>Watch the TV</span></div>`); 
       if (mine && (p.phase === 'roll' || p.phase === 'tally')) { if (last && el.__sbk !== last.k) { el.__sbk = last.k; if (last.v >= 50) L.buzz && L.buzz([40, 50, 40, 50, 120]) } const mood = !last ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy'; return paint(el, `<div class="waitbox"><div class="sbres">${L.fig(me, mood)}</div><b>${esc(last ? (last.back ? 'Rolled back' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it rolled for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span><div class="sblist">${rank}</div></div>`);
     },
@@ -438,7 +436,7 @@
   const feel = b => { if (!b || !b.th || b.th.auto) return ''; const p = b.th.speed; return b.back ? 'Too soft, it did not make the hump' : b.net ? 'Too hard, it hit the net' : p < .45 ? 'A bit soft, it landed low' : p > .66 ? 'A bit hard, it went high' : 'Good power' };
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvskee') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; GV.tvskee.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------- the phone: pick your spot, then swing underhand ---------- */
+  /* the phone: pick your spot, then swing underhand */
   const LANEK = 'sb-lane';
   function controller(el, S) {
     const p = S.pub, me = L.seat, key = p.frame + ':' + p.cur + ':' + p.ball;
@@ -446,7 +444,7 @@
       el.dataset.sb = key; el.__hk = null;
       el.innerHTML = `<div class="sbc" style="--pc:${colOf(S, me)}"><div class="sbhd"><b>Ball ${p.ball + 1} of 3</b><span>${p.scores[me]} points</span></div>
         <div class="sblane"><button data-sbl="-1" aria-label="Move left">◀</button><div class="sbstrip">${[-2, -1, 0, 1, 2].map(v => `<i style="left:${50 + v * 20}%"></i>`).join('')}<em></em></div><button data-sbl="1" aria-label="Move right">▶</button></div>
-        <div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.remote : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="sbmoh"></div></div>`; // skee-p2
+        <div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.remote : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="sbmoh"></div></div>`;
       bind(el, S, me);
     }
     const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'Hold & swing' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;

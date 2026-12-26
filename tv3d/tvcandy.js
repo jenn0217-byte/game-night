@@ -1,13 +1,10 @@
-/* candy-tv-p1 Candy Land on the TV (Dec 2), 2-5 players. TV: the phone game's own Modern Candy Land board, big, with a
-   gingerbread pawn per player (in their color) hopping square by square, gliding on picture cards, climbing the
-   shortcuts, getting stuck in bubble gum; the drawn card flips up on the right with the turn order. Phones: when it's
-   your turn, tap the card pile to draw (and, once a game, drop a gum trap in front of the leader). */
+/* Candy Land on the TV, 2-5 players. TV: the phone game's own Modern Candy Land board, big, with a gingerbread pawn per player (in their color) hopping square by square, gliding on picture cards, climbing the shortcuts, getting stuck in bubble gum; the drawn card flips up on the right with the turn order. Phones: when it's your turn, tap the card pile to draw (and, once a game, drop a gum trap in front of the leader). */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
-  /* ---- board geometry + art: copied as-is from the phone Candy Land (index.html "CANDY LAND" section, Modern board) ---- */
+  /* board geometry + art: copied as-is from the phone Candy Land (index.html "CANDY LAND" section, Modern board) */
   const CDL = (function () {
     const G = {}, ui = { g: {} }, me = 'p1', P = ['p1', 'p2'], PCOL = {}, shuffle = a => a, other = p => p, nameOf = s => s, rnd = () => 0, gnSpeed = () => 1;
 const CDL_COL=['#E8333C','#8E4CC9','#F7C52A','#2F7FDB','#F48A1F','#2EA94E'],CDL_NAME=['Red','Purple','Yellow','Blue','Orange','Green'];
@@ -36,7 +33,7 @@ const CDL_START=[18,398],CDL_CASTLE=[40,46];
 const cdlXY=i=>i==null||i<0?CDL_START:i>=CDL_N?CDL_CASTLE:CDL_SQ[i];
 const f1c=v=>(+v).toFixed(1);
 const cdlCtl=a=>{const [x0,y0]=CDL_SQ[a],[x1,y1]=CDL_SQ[CDL_SHORT[a][0]];return a===4?[(x0+x1)/2-34,(y0+y1)/2-4]:[(x0+x1)/2+6,(y0+y1)/2-14]};
-/* ---------- art ---------- */
+/* art */
 function cdlGinger(col,dark){return `<svg class="cdl-gb" viewBox="0 0 40 46" aria-hidden="true"><ellipse cx="20" cy="43.5" rx="13" ry="2.6" fill="#000" opacity=".22"/><path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="${col}" stroke="${dark}" stroke-width="1.4" stroke-linejoin="round"/><path d="M14.6 6.6a7 7 0 0 1 6-3.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".55"/><circle cx="17.3" cy="9" r="1.2" fill="#2A1A10"/><circle cx="22.7" cy="9" r="1.2" fill="#2A1A10"/><path d="M17.2 12.2q2.8 2 5.6 0" stroke="#2A1A10" stroke-width="1.1" fill="none" stroke-linecap="round"/><circle cx="20" cy="20.4" r="1.3" fill="#fff"/><circle cx="20" cy="25" r="1.3" fill="#fff"/><path d="M7 18.6q1.2 1.4 2.4 0M30.6 18.6q1.2 1.4 2.4 0M11.2 36.4q1.4 1.4 2.8 0M26 36.4q1.4 1.4 2.8 0" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>`}
 const CDL_ICON={
   tree:`<path d="M-1.2 9h2.4V1h-2.4z" fill="#8A5A2E"/><circle cy="-2" r="7.4" fill="#5DBB4A"/><circle cx="-3.6" cy="-3" r="1.7" fill="#8E4CC9"/><circle cx="2.8" cy="-4.4" r="1.7" fill="#8E4CC9"/><circle cx="1.2" cy="1.2" r="1.7" fill="#8E4CC9"/><path d="M-4 6h8" stroke="#D99A55" stroke-width="2.2" stroke-linecap="round"/>`,
@@ -82,7 +79,7 @@ function cdlArt(){if(CDL_ART[CDL_TH])return CDL_ART[CDL_TH];const MOD=CDL_TH==='
   const castle=cdlCastle();
   const title=`<g transform="translate(232,40)"><text text-anchor="middle" font-family="'Bricolage Grotesque',Nunito,sans-serif" font-weight="800" font-size="27" fill="#fff" stroke="#E8333C" stroke-width="6" paint-order="stroke" letter-spacing="1">Candy Land</text><text text-anchor="middle" y="15" font-family="Nunito,sans-serif" font-weight="900" font-size="7" fill="#8E4CC9" letter-spacing="2">FIND THE CANDY CASTLE</text></g>`;
   CDL_ART[CDL_TH]=d.replace('</defs>',CDL_DEFS2+'</defs>')+bg+title+scenery+cut+tr+CDL_LABELS+start+castle;return CDL_ART[CDL_TH]}
-/* ---------- deck: 48 single colors, 12 doubles, 6 picture cards, shuffled and stored in the game ---------- */
+/* deck: 48 single colors, 12 doubles, 6 picture cards, shuffled and stored in the game */
 function cdlDeck(){const d=[];for(let c=0;c<6;c++){for(let k=0;k<8;k++)d.push('c'+c);for(let k=0;k<2;k++)d.push('d'+c)}CDL_PICK.forEach(i=>d.push('p'+i));d.push('w');return shuffle(d)}
 function cdlCard(code,big){if(!code)return `<span class="cdl-card back"><i></i></span>`;const t=code[0],v=+code.slice(1);
   if(t==='w')return `<span class="cdl-card pic swap${big?' big':''}"><svg viewBox="-12 -13 24 26" aria-hidden="true">${CDL_ICON.swap}</svg><small>Sweet Swap</small></span>`;
@@ -90,9 +87,9 @@ function cdlCard(code,big){if(!code)return `<span class="cdl-card back"><i></i><
   return `<span class="cdl-card${big?' big':''}" style="--c:${CDL_COL[v]};--k:${CDL_DARK[v]}"><span class="cdl-sw${t==='d'?' two':''}"><i></i>${t==='d'?'<i></i>':''}</span><small>${t==='d'?'Double '+CDL_NAME[v]:CDL_NAME[v]}</small></span>`}
 const cdlCardName=code=>{const t=code[0],v=+code.slice(1);return t==='w'?'Sweet Swap':t==='p'?CDL_PIC[v][1]:(t==='d'?'double ':'')+CDL_NAME[v].toLowerCase()};
 /* move: next square of that color (twice for a double); no more of that color ahead means you reach the castle */
-/* v24: exact landing. No square of that color ahead means you stay put; the last square (purple) is the castle door */
+/* exact landing. No square of that color ahead means you stay put; the last square (purple) is the castle door */
 function cdlNext(p,c){let q=p+1;while(q<CDL_N&&CDL_C[q]!==c)q++;return q<CDL_N?q:null}
-function cdlMove(pos,code){const t=code[0],v=+code.slice(1);if(t==='p')return v;let p=pos;for(let k=0;k<(t==='d'?2:1);k++){const q=cdlNext(p,v);if(q==null)return CDL_N-1/* cyend-p1 */;p=q}return p}
+function cdlMove(pos,code){const t=code[0],v=+code.slice(1);if(t==='p')return v;let p=pos;for(let k=0;k<(t==='d'?2:1);k++){const q=cdlNext(p,v);if(q==null)return CDL_N-1;p=q}return p}
 const cdlFdU=g=>{if(!g||!g.fd||g.status!=='active'||ui.g.fdSeen||(g.drawN||0)>1)return false;try{if(localStorage.getItem('gn-cdl-fd-'+g.id+'-'+me))return false}catch(e){}return true};
 const CDL_RUSH=[27,76,112];
 const cdlGumG=(g,i)=>{const s0=cdlGum(i);if(s0!=null)return s0;return g&&g.traps&&g.traps[i]!=null&&i>=0&&i<CDL_N?CDL_C[i]:null};
@@ -102,7 +99,7 @@ function cdlFirstDraw(){for(let n=0;n<50;n++){const d=shuffle(cdlDeck().filter(c
 /* traps and trap-placing glow drawn over the cached board */
 function cdlDyn(g){let o='';Object.keys(g.traps||{}).forEach(k=>{const by=g.traps[k];if(by==null)return;const [x,y]=CDL_SQ[+k];o+=`<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="7.6" fill="none" stroke="${PCOL[by]}" stroke-width="1.6"/><g transform="scale(.66)">${CDL_ICON.gumspot}</g></g>`});
   if(ui.g.place&&g.turn===me)cdlTrapSpots(g).forEach(i=>{const [x,y]=CDL_SQ[i];o+=`<circle class="cdl-cand" cx="${f1c(x)}" cy="${f1c(y)}" r="7.4"/>`});return o}
-/* ---------- motion ---------- */
+/* motion */
 let CDL_ANIM={},CDL_BUSY=0;const CDL_HOP=300;
 function cdlK(){const sv=document.querySelector('.gp-cdl svg.cdl-b');if(!sv)return null;const r=sv.getBoundingClientRect(),w=sv.parentElement.getBoundingClientRect();return {k:r.width/CDL_W,ox:r.left-w.left,oy:r.top-w.top}}
 function cdlFit(){const mid=document.querySelector('.gp-cdl .gp-mid'),bw=mid&&mid.querySelector('.cdl-bw');if(!bw)return;const r=mid.getBoundingClientRect();const k=Math.min((r.width-6)/CDL_W,(r.height-4)/CDL_H);bw.style.width=Math.floor(CDL_W*k)+'px';bw.style.height=Math.floor(CDL_H*k)+'px'}
@@ -225,7 +222,7 @@ G.trail={title:'Candy Land',blurb:'Draw color cards and race to the Candy Castle
     patch.mv=mv;patch.stuck=stuck;if(shuf)patch.deck=deck;rplc(g,patch,['mv']);
     await upd(g,patch)}
 };
-/* ---------- v22.2 high-detail scenery: glossy shading, named landmarks set right beside their pink squares ---------- */
+/* high-detail scenery: glossy shading, named landmarks set right beside their pink squares */
 const cdlT=(x,y,s,body,flt)=>`<g transform="translate(${f1c(x)},${f1c(y)})${s&&s!==1?` scale(${s})`:''}"${flt?' filter="url(#cdl-sh)"':''}>${body}</g>`;
 /* shared shading: a white gloss and a soft dark shade laid over any colored shape */
 let CDL_DEFS2=`<radialGradient id="cdl-shine" cx=".34" cy=".28" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -342,7 +339,7 @@ function cdlCastle(){return `<g transform="translate(${CDL_CASTLE[0]+6},${CDL_CA
   <path d="M-8 28V12a8 8 0 0 1 16 0v16z" fill="#B5651D"/><path d="M-8 28V12a8 8 0 0 1 16 0" stroke="#F7C52A" stroke-width="1.4" fill="none"/><path d="M0 4v24" stroke="#8A3B12" stroke-width=".8"/>
   ${[-26,-19,19,26].map((x,i)=>gDrop(x,8,3,CDL_COL[i+1])).join('')}
   ${[[-48,24],[48,24]].map(([x,y])=>`<g transform="translate(${x},${y})">${CDL_SCN.lolly(4.4,'#FF5FA2',8)}</g>`).join('')}</g>`}
-/* ---------- v23 Modern Candy Land: gummy bears, sour straws, cotton candy, fondue, bubble gum, cookies ---------- */
+/* Modern Candy Land: gummy bears, sour straws, cotton candy, fondue, bubble gum, cookies */
 const CDL_PICS={classic:{9:['tree','Gingerbread Plum Tree'],20:['mint','Peppermint Forest'],42:['gum','Gumdrop Mountains'],69:['nut','Peanut Brittle House'],92:['lolly','Lollipop Woods'],102:['ice','Ice Cream Sea']},
   modern:{9:['bear','Gummy Bear Grove'],20:['straw','Sour Straw Forest'],42:['cotton','Cotton Candy Mountains'],69:['cookie','Cookie Cottage'],92:['lolly','Lollipop Woods'],102:['ice','Ice Cream Sea']}};
 const CDL_WORDS={classic:{stuck:'licorice',Stuck:'Licorice',pass:'Gumdrop Pass',sq:'black licorice square'},modern:{stuck:'gum',Stuck:'Bubble gum',pass:'Cotton Candy Pass',sq:'pink bubble gum square'}};
@@ -396,7 +393,6 @@ function cdlSceneryModern(){const S=CDL_SCN,M=CDL_MOD;let o='',L='';
   o+=cdlT(86,314,.92,M.cottonMts(),1);
   o+=cdlT(258,314,.86,M.fondue(),1)+cdlT(318,320,1,S.flower('#F48A1F'))+cdlT(206,322,1,S.grass())+cdlT(222,320,1,S.grass());
   L+=cdlLabel(92,300,'Cotton Candy Mountains')+cdlLabel(258,327,'Chocolate Fondue Swamp');
-  /* gap C: Bubble Gum Patch by the gum square 86, Chocolate Falls, Cookie Cottage beside square 69 */
   o+=cdlT(70,252,.95,M.gumball(),1)+[[92,256,5,9],[106,252,4,12],[118,258,3.4,7],[50,262,3,6]].map(([x,y,r,h])=>cdlT(x,y,1,M.bubble(r,h))).join('');
   o+=cdlT(290,252,1.05,M.cookieHouse(),1);
   L+=cdlLabel(86,268,'Bubble Gum Patch')+cdlLabel(214,266,'Cookie Cottage');
@@ -416,7 +412,7 @@ function cdlSceneryModern(){const S=CDL_SCN,M=CDL_MOD;let o='',L='';
   o+=[[12,250,'#F7C52A',30],[348,300,'#8E4CC9',-30],[12,140,'#2F7FDB',10],[350,212,'#E8333C',20],[120,422,'#F48A1F',-10],[230,424,'#2F7FDB',15]].map(([x,y,c,r])=>cdlT(x,y,1,S.wrap(c,r),1)).join('');
   o+=[30,70,165,200,265,300,336].map((x,i)=>cdlT(x,423,.9,S.flower(['#FF5FA2','#8E4CC9','#2F7FDB','#F48A1F','#E8333C','#2EA94E','#F7C52A'][i]))).join('');
   CDL_LABELS=L;return o}
-/* ---------- v23.1 extras shared by both boards: balloons, hearts, popsicles, candy corn, gingerbread cookies, soft serve ---------- */
+/* extras shared by both boards: balloons, hearts, popsicles, candy corn, gingerbread cookies, soft serve */
 const CDL_X={
   balloon:(c1,c2)=>`<path d="M-3 10l-2 6h10l-2-6" fill="#C98A4B" stroke="#8A5A2E" stroke-width=".5"/><path d="M-4 16h8v4h-8z" fill="#D9A15E"/><path d="M-6 3l3 7M6 3l-3 7" stroke="#8A5A2E" stroke-width=".5"/>
     <circle cy="-6" r="10" fill="${c1}"/><path d="M-10-6a10 10 0 0 0 20 0" fill="${c2}"/><path d="M-3.4-15.4q-2 9 0 18.4M3.4-15.4q2 9 0 18.4" stroke="#fff" stroke-width=".8" fill="none" opacity=".7"/><circle cy="-6" r="10" fill="url(#cdl-shine)"/>`,
@@ -437,7 +433,7 @@ function cdlExtras(mod){const X=CDL_X,S=CDL_SCN;let o='';
     o+=cdlT(262,96,.9,X.gumdropBush())+[[136,374,-15],[244,366,12],[30,316,-8]].map(([x,y,a])=>cdlT(x,y,1,X.gbCookie(a),1)).join('')}
   o+=[[40,410],[96,412],[214,413],[250,411],[320,412],[180,300],[318,296]].map(([x,y])=>cdlT(x,y,1,S.grass())).join('');
   return o}
-/* ---------- v24: richer popsicles, soft serve, peach rings and Cookie Cottage; Sweet Swap card; draw for first; sticky gum; exact castle landing ---------- */
+/* richer popsicles, soft serve, peach rings and Cookie Cottage; Sweet Swap card; draw for first; sticky gum; exact castle landing */
 CDL_DEFS2+=`<linearGradient id="cdl-pop1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
   <linearGradient id="cdl-stick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A06A"/><stop offset=".5" stop-color="#F2D6A2"/><stop offset="1" stop-color="#C9A06A"/></linearGradient>
   <linearGradient id="cdl-serve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DCCB"/><stop offset=".35" stop-color="#FFFDF7"/><stop offset="1" stop-color="#E2D2BE"/></linearGradient>
@@ -481,18 +477,18 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
   <g transform="translate(-4,1) scale(.2)">${'<path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="#FF6FB5" transform="translate(-20,-22)"/>'}</g><g transform="translate(4,1) scale(.2)">${'<path d="M20 2.5a7.4 7.4 0 0 1 5.2 12.6c3.6.4 8.4 1 11 2.4 2.6 1.6 1.8 5-1.2 5.2l-7.6-.6 1.2 7.2 4.8 9.4c1.4 3-2.2 5.2-4.4 3L20 34.4l-9 7.3c-2.2 2.2-5.8 0-4.4-3l4.8-9.4 1.2-7.2-7.6.6c-3 -.2-3.8-3.6-1.2-5.2 2.6-1.4 7.4-2 11-2.4A7.4 7.4 0 0 1 20 2.5z" fill="#2F7FDB" transform="translate(-20,-22)"/>'}</g>`;
 
     cdlUse({ th: 'modern' });
-    return { art: cdlArt, N: CDL_N, W: CDL_W, H: CDL_H, SQ: CDL_SQ, C: CDL_C, PIC: CDL_PIC, SHORT: CDL_SHORT, COL: CDL_COL, DARK: CDL_DARK, NAME: CDL_NAME, ICON: CDL_ICON, xy: cdlXY, ctl: cdlCtl, ginger: cdlGinger, START: CDL_START, CASTLE: CDL_CASTLE, LIC: CDL_LIC /* cy3d-p1 */ };
+    return { art: cdlArt, N: CDL_N, W: CDL_W, H: CDL_H, SQ: CDL_SQ, C: CDL_C, PIC: CDL_PIC, SHORT: CDL_SHORT, COL: CDL_COL, DARK: CDL_DARK, NAME: CDL_NAME, ICON: CDL_ICON, xy: cdlXY, ctl: cdlCtl, ginger: cdlGinger, START: CDL_START, CASTLE: CDL_CASTLE, LIC: CDL_LIC  };
   })();
   const N = CDL.N, K = 1020 / CDL.H; // board drawn 1020px tall on the TV
   const cardName = code => { const t = code[0], v = +code.slice(1); return t === 'w' ? 'Sweet Swap' : t === 'p' ? CDL.PIC[v][1] : (t === 'd' ? 'double ' : '') + CDL.NAME[v].toLowerCase() };
   const dark = c => `color-mix(in srgb,${c} 62%,#000)`;
   const pawnSVG = c => CDL.ginger(c, '#00000066');
-  /* cdl3d-p1: each player's own character stands on the board instead of a gingerbread pawn (gingerbread only if characters can't load) */
+  /* each player's own character stands on the board instead of a gingerbread pawn (gingerbread only if characters can't load) */
   const me3 = s => { try { return window.CH && CH.full ? CH.full(s, 'happy') : '' } catch (_) { return '' } };
   /* a Candy Land card: color squares (one or two), a pink picture card, the Sweet Swap, or the striped back */
   function card(code, big) {
     const cls = 'cycard' + (big ? ' big' : '');
-    if (!code) return `<div class="${cls} back"><svg viewBox="0 0 100 140"><!-- wk-p33 --><rect x="2" y="2" width="96" height="136" rx="13" fill="#fff"/><rect x="8" y="8" width="84" height="124" rx="9" fill="#FFD3E6"/><rect x="9" y="9" width="82" height="122" rx="8" fill="none" stroke="#fff" stroke-width="7"/><rect x="9" y="9" width="82" height="122" rx="8" fill="none" stroke="#F2559A" stroke-width="7" stroke-dasharray="7.6 7.6"/><g fill="#fff" opacity=".75"><circle cx="24" cy="26" r="2.4"/><circle cx="77" cy="30" r="3"/><circle cx="22" cy="78" r="3"/><circle cx="79" cy="80" r="2.4"/></g><path d="M50 76v24" stroke="#2A2D3A" stroke-width="7.6" stroke-linecap="round"/><path d="M50 76v24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="56" r="24.4" fill="#2A2D3A"/><circle cx="50" cy="56" r="22" fill="#fff"/><path d="M50 56Q63.2 48.8 72.0 56.0A22 22 0 0 1 67.8 68.9Q64.9 57.9 50 56" fill="#F2559A"/><path d="M50 56Q60.9 66.3 56.8 76.9A22 22 0 0 1 43.2 76.9Q52.8 70.7 50 56" fill="#F2559A"/><path d="M50 56Q43.6 69.6 32.2 68.9A22 22 0 0 1 28.0 56.0Q36.8 63.2 50 56" fill="#F2559A"/><path d="M50 56Q35.1 54.1 32.2 43.1A22 22 0 0 1 43.2 35.1Q39.1 45.7 50 56" fill="#F2559A"/><path d="M50 56Q47.2 41.3 56.8 35.1A22 22 0 0 1 67.8 43.1Q56.4 42.4 50 56" fill="#F2559A"/><ellipse cx="42" cy="45" rx="7" ry="3.6" fill="#fff" opacity=".7" transform="rotate(-38 42 45)"/><text x="50" y="118" text-anchor="middle" class="cyct" style="font-size:12.5px;fill:#C2347A">Candy Land</text></svg></div>`;
+    if (!code) return `<div class="${cls} back"><svg viewBox="0 0 100 140"><rect x="2" y="2" width="96" height="136" rx="13" fill="#fff"/><rect x="8" y="8" width="84" height="124" rx="9" fill="#FFD3E6"/><rect x="9" y="9" width="82" height="122" rx="8" fill="none" stroke="#fff" stroke-width="7"/><rect x="9" y="9" width="82" height="122" rx="8" fill="none" stroke="#F2559A" stroke-width="7" stroke-dasharray="7.6 7.6"/><g fill="#fff" opacity=".75"><circle cx="24" cy="26" r="2.4"/><circle cx="77" cy="30" r="3"/><circle cx="22" cy="78" r="3"/><circle cx="79" cy="80" r="2.4"/></g><path d="M50 76v24" stroke="#2A2D3A" stroke-width="7.6" stroke-linecap="round"/><path d="M50 76v24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="56" r="24.4" fill="#2A2D3A"/><circle cx="50" cy="56" r="22" fill="#fff"/><path d="M50 56Q63.2 48.8 72.0 56.0A22 22 0 0 1 67.8 68.9Q64.9 57.9 50 56" fill="#F2559A"/><path d="M50 56Q60.9 66.3 56.8 76.9A22 22 0 0 1 43.2 76.9Q52.8 70.7 50 56" fill="#F2559A"/><path d="M50 56Q43.6 69.6 32.2 68.9A22 22 0 0 1 28.0 56.0Q36.8 63.2 50 56" fill="#F2559A"/><path d="M50 56Q35.1 54.1 32.2 43.1A22 22 0 0 1 43.2 35.1Q39.1 45.7 50 56" fill="#F2559A"/><path d="M50 56Q47.2 41.3 56.8 35.1A22 22 0 0 1 67.8 43.1Q56.4 42.4 50 56" fill="#F2559A"/><ellipse cx="42" cy="45" rx="7" ry="3.6" fill="#fff" opacity=".7" transform="rotate(-38 42 45)"/><text x="50" y="118" text-anchor="middle" class="cyct" style="font-size:12.5px;fill:#C2347A">Candy Land</text></svg></div>`;
     const t = code[0], v = +code.slice(1);
     if (t === 'w') return `<div class="${cls}"><svg viewBox="0 0 100 140"><rect x="3" y="3" width="94" height="134" rx="12" fill="#fff" stroke="#E0559A" stroke-width="3"/><g transform="translate(50 60) scale(2.9)">${CDL.ICON.swap}</g><text x="50" y="122" text-anchor="middle" class="cycn">Sweet Swap</text></svg></div>`;
     if (t === 'p') { const p = CDL.PIC[v]; return `<div class="${cls}"><svg viewBox="0 0 100 140"><rect x="3" y="3" width="94" height="134" rx="12" fill="#FFE3F1" stroke="#FF8DC1" stroke-width="3"/><g transform="translate(50 58) scale(3)">${CDL.ICON[p[0]]}</g><text x="50" y="118" text-anchor="middle" class="cycn sm">${esc(p[1].split(' ').slice(0, 2).join(' '))}</text>${p[1].split(' ').length > 2 ? `<text x="50" y="130" text-anchor="middle" class="cycn sm">${esc(p[1].split(' ').slice(2).join(' '))}</text>` : ''}</svg></div>` }
@@ -500,7 +496,7 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
     return `<div class="${cls}"><svg viewBox="0 0 100 140"><rect x="3" y="3" width="94" height="134" rx="12" fill="#fff" stroke="${k}" stroke-width="3"/>${t === 'd' ? sq(16, 46) + sq(70, 46) : sq(34, 66)}<text x="50" y="${t === 'd' ? 131 : 124}" text-anchor="middle" class="cycn${t === 'd' ? ' dbl' : ''}" fill="${k}">${t === 'd' ? 'Double ' : ''}${CDL.NAME[v]}</text></svg></div>`;
   }
   /* where pawns rest: START spots, or their square (sharing a square: spread out a little) */
-  const START = [[14, 405], [3, 405], [25, 405], [8.5, 396], [19.5, 396]]; /* rv10-cy9 */
+  const START = [[14, 405], [3, 405], [25, 405], [8.5, 396], [19.5, 396]];
   const OFF = [[0, 0], [-7, 2], [7, 2], [-3.5, -5], [3.5, -5]];
   function spot(p, s, pos) {
     const a = pos[s]; if (a == null || a < 0) return START[p.P.indexOf(s)] || CDL.START;
@@ -543,7 +539,7 @@ CDL_ICON.swap=`<circle r="11" fill="#FFE3F1"/><path d="M-7-3a7.6 7.6 0 0 1 13-2"
       case 'pic': return [`${mv.boost ? 'Comeback boost! ' : 'Whoosh! '}${esc(CDL.PIC[mv.to][1])}`, 'good'];
       case 'boost': return ['Comeback boost! Free double', 'good'];
       case 'freed': return ['Free from the gum!', 'good'];
-      case 'double': return ['Double hop!', 'good']; /* cyfix2-p1: no extra rx word pop */
+      case 'double': return ['Double hop!', 'good']; /* no extra rx word pop */
       case 'swap': return [`Sweet Swap! ${who} and ${nm(S, mv.with)} trade places`, 'good'];
       case 'lead': return [`Sweet Swap! ${who} is already in front`, 'good'];
     } return null;
@@ -570,7 +566,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
 .cymid{display:flex;align-items:center;gap:28px;min-height:300px}.cyc{flex:none}
 .cycard{width:150px;height:210px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}.cycard svg{width:100%;height:100%;display:block}.cycard.big{width:200px;height:280px}
 .cyct{font:900 15px "SW Display",Nunito,sans-serif;fill:#E0559A}.cycn{font:900 13px "SW Display",Nunito,sans-serif;fill:#5a1d45}.cycn.sm{font-size:10.5px}
-.cytv .cyside .cycn{font-size:17px}.cytv .cyside .cycn.dbl{font-size:13.5px}.cytv .cyside .cycn.sm{font-size:12px} /* cylook3-p1 */
+.cytv .cyside .cycn{font-size:17px}.cytv .cyside .cycn.dbl{font-size:13.5px}.cytv .cyside .cycn.sm{font-size:12px} 
 .cyflip{position:relative;width:200px;height:280px;flex:none;perspective:900px}.cyflip>.cycard{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transition:transform .5s}
 .cyflip>.cycard.back{transform:rotateY(0)}.cyflip>.cycard:not(.back){transform:rotateY(180deg)}.cyflip.up>.cycard.back{transform:rotateY(-180deg)}.cyflip.up>.cycard:not(.back){transform:rotateY(0)}
 .cyflip.go>.cycard{animation:none}.cyflip.go>.cycard.back{animation:cyfb .6s .25s both}.cyflip.go>.cycard:not(.back){animation:cyff .6s .25s both}
@@ -593,7 +589,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
 .cyset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.cyset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.cyset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
 .cyset .fd{display:flex;flex-direction:column;align-items:center;gap:10px}.cyset .fd .cyflip,.cyset .fd .cycard.big{width:130px;height:182px}.cyset .fd.win .cyflip{animation:cyfw .4s 1.6s both}@keyframes cyfw{to{filter:drop-shadow(0 0 22px #FFD447) drop-shadow(0 0 8px #FFD447);transform:scale(1.08)}}
 .cyset .first{font-family:"SW Display",ui-rounded,sans-serif;font-size:54px;color:#FFC1DA;margin-top:16px;animation:cycall .5s 1.6s cubic-bezier(.2,1.6,.4,1) both}
-/* phone */
+
 .cyp{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%}
 .cyp .cywho{font-size:24px;font-weight:900}.cyp .sub{font-size:16px;font-weight:700;opacity:.8}
 .cypdraw{border:0;background:none;padding:0;width:min(52vw,210px);-webkit-tap-highlight-color:transparent}.cypdraw .cycard{width:100%;height:auto;aspect-ratio:100/140}
@@ -603,11 +599,10 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
 .cyp .cycard{width:120px;height:168px}.cyp .cypdraw .cycard{width:100%;height:auto}
 .cyseg{display:flex;gap:6px;margin:6px 0 12px}.cyseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.cyseg button.on{background:#E0559A;color:#fff}
 .cylbl{font-weight:900;font-size:14px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
-.cyord{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:14px auto 0}.cyorow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 rgba(42,45,58,.08);color:#2A2D3A}.cyorow.me{outline:3px solid #E0559A}.cyorow i{width:16px;height:16px;border-radius:50%;background:var(--pc);flex:none}.cyorow b{font-size:17px;font-weight:900}.cyorow span{margin-left:auto;font-size:15px;font-weight:700;opacity:.75}.cyorow em{font-style:normal;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;background:#E0559A;color:#fff;border-radius:999px;padding:3px 9px}.cyorow em.nx{background:#FFD3E8;color:#8a1f57} /* cywait-p1 */
+.cyord{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin:14px auto 0}.cyorow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 0 rgba(42,45,58,.08);color:#2A2D3A}.cyorow.me{outline:3px solid #E0559A}.cyorow i{width:16px;height:16px;border-radius:50%;background:var(--pc);flex:none}.cyorow b{font-size:17px;font-weight:900}.cyorow span{margin-left:auto;font-size:15px;font-weight:700;opacity:.75}.cyorow em{font-style:normal;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;background:#E0559A;color:#fff;border-radius:999px;padding:3px 9px}.cyorow em.nx{background:#FFD3E8;color:#8a1f57} 
 .cywait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.cywait b{font-size:24px}.cywait span{font-size:16px;font-weight:700;opacity:.85}
 `; document.head.appendChild(st) }
 
-  /* ---------------- TV ---------------- */
   function sideHTML(S, ms) {
     const p = S.pub, P = p.P, mv = p.phase === 'move' ? p.mv : null, turn = mv ? mv.by : p.turn, t = mv ? L.now() - mv.t0 : 0;
     const shown = mv && ms && ms.pre ? Object.assign({}, p.pos, ms.pre) : p.pos;
@@ -659,16 +654,16 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       if (ms.st === 'done') { const c = callText(S, mv); if (c && calls.__n !== mv.n) { calls.__n = mv.n; calls.innerHTML = `<div class="cycall ${c[1]}">${c[0]}</div>`; try { L.sfx(c[1] === 'win' ? 'win' : c[1] === 'bad' ? 'wrong' : 'ding') } catch (_) { } setTimeout(() => { if (calls.__n === mv.n) calls.innerHTML = '' }, (p.timing.call || 1100) + 900) }
         else if (!c) try { L.sfx('pop') } catch (_) { } } }
       if (ms.st === 'card' && el.__flip !== mv.n) { el.__flip = mv.n; try { L.sfx('reveal') } catch (_) { } } }
-    else if (calls.innerHTML && p.phase === 'turn') { calls.innerHTML = ''; calls.__n = null } /* cyfix-p1: never into the next turn */
+    else if (calls.innerHTML && p.phase === 'turn') { calls.innerHTML = ''; calls.__n = null } /* never into the next turn */
   }
-  /* cy3d-p1: the board in real 3D (cy3d.js); the flat board stays as the fallback (?cy3d=0) */
+  /* the board in real 3D (cy3d.js); the flat board stays as the fallback (?cy3d=0) */
   if (!window.CY3D && !document.getElementById('cy3d-js')) { const sj = document.createElement('script'); sj.id = 'cy3d-js'; sj.src = './cy3d.js?v=1'; document.head.appendChild(sj) }
   { const st = document.createElement('style'); st.textContent = `.cytv.cy3{background:#ffd9ec}.cytv.cy3::before{display:none}.cy3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cytv.cy3 .cyboard>svg,.cytv.cy3 .cypw{display:none}.cytv.cy3 .cymsg{background:rgba(255,255,255,.94);color:#2A2D3A;border-radius:28px;padding:16px 24px;text-shadow:none;box-shadow:0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban{background:#fff;color:#2A2D3A;border-left-color:#E0559A;box-shadow:inset 0 -5px 0 #FF9CC9,0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban b{color:#C2337A}.cytv.cy3 .cyrow{background:rgba(255,255,255,.94);color:#2A2D3A;box-shadow:0 4px 12px rgba(120,20,70,.14)}.cytv.cy3 .cyrow.on{background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 28%,#fff),#fff);border-color:#E0559A}.cytv.cy3 .cyrow .sq{color:#C2337A}.cytv.cy3 .cymsg{font-size:52px}.cytv.cy3 .cymsg small{font-size:30px;opacity:.85}.cytv.cy3 .cyrow b{font-size:36px}.cytv.cy3 .cyside.many .cymsg{font-size:44px}.cytv.cy3 .cyside{z-index:2}
 .cytv.cy3 .cyside::before{content:"";position:absolute;inset:-36px -48px -30px -40px;background:linear-gradient(90deg,rgba(255,214,232,0),rgba(255,214,232,.25) 18%,rgba(255,200,225,.4));z-index:-1;border-radius:60px 0 0 60px}
 .cytv.cy3 .cyset{z-index:6}
-/* cyfix2-p1 */.cyset{min-width:1120px!important;padding:40px 70px!important}.cyset p{font-size:36px!important}.cyset .ppl>div{font-size:28px!important}.cyset .how{gap:20px!important}.cyset .how div{font-size:29px!important;padding:18px!important}.cyset .how b{font-size:40px!important}.cyset h1{font-size:96px!important}.cypt2 .cymeb{gap:12px}.cyfig.sm{width:86px;height:118px}.cypt2 .cypos .cywho{font-size:28px}.cypt2 .cypdraw{max-width:68vw}
-/* cyfix-p1 */.cyset{background:#fff;color:#2A2D3A;border:6px solid #FF9CC9;box-shadow:0 18px 50px rgba(120,20,70,.25);font-family:Fredoka,Nunito,sans-serif}.cyset h1{color:#C2337A;text-shadow:none}.cyset p{color:#2A2D3A}.cyset .ppl>div{color:#2A2D3A}.cyset .how div{background:#FFE6F1;color:#2A2D3A}.cyset .how b{color:#C2337A}.cyset .first{color:#C2337A}.cyset .fd.win .cyflip{animation-name:cyfw2}@keyframes cyfw2{to{filter:drop-shadow(0 0 22px #FF9CC9) drop-shadow(0 0 8px #E0559A);transform:scale(1.08)}}
+.cyset{min-width:1120px!important;padding:40px 70px!important}.cyset p{font-size:36px!important}.cyset .ppl>div{font-size:28px!important}.cyset .how{gap:20px!important}.cyset .how div{font-size:29px!important;padding:18px!important}.cyset .how b{font-size:40px!important}.cyset h1{font-size:96px!important}.cypt2 .cymeb{gap:12px}.cyfig.sm{width:86px;height:118px}.cypt2 .cypos .cywho{font-size:28px}.cypt2 .cypdraw{max-width:68vw}
+.cyset{background:#fff;color:#2A2D3A;border:6px solid #FF9CC9;box-shadow:0 18px 50px rgba(120,20,70,.25);font-family:Fredoka,Nunito,sans-serif}.cyset h1{color:#C2337A;text-shadow:none}.cyset p{color:#2A2D3A}.cyset .ppl>div{color:#2A2D3A}.cyset .how div{background:#FFE6F1;color:#2A2D3A}.cyset .how b{color:#C2337A}.cyset .first{color:#C2337A}.cyset .fd.win .cyflip{animation-name:cyfw2}@keyframes cyfw2{to{filter:drop-shadow(0 0 22px #FF9CC9) drop-shadow(0 0 8px #E0559A);transform:scale(1.08)}}
 .cypw2{gap:14px}.cypw2 .cywho{font-size:26px}.cymeb{display:flex;align-items:center;gap:16px;justify-content:center;width:100%}.cymeb .cyfig{width:110px;height:150px;display:grid;place-items:end center}.cymeb .cyfig>*{max-width:100%;max-height:100%}.cypos{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .cysq2{display:flex;align-items:center;gap:10px;font-family:"SW Display",Fredoka,ui-rounded,sans-serif;font-size:56px;line-height:1;color:#2A2D3A}.cysq2 i{width:22px;height:22px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pc)}
 .cytrk{position:relative;flex:none;width:88%;height:48px;margin:4px 0 8px}.cytrk .ln{position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#FF6B8A 0 14px,#FFB347 14px 28px,#FFE066 28px 42px,#7BD389 42px 56px,#6FB7FF 56px 70px,#B78CFF 70px 84px)}.cytrk span:not(.me){transform:translateY(-4px)}.cytrk span{position:absolute;top:9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--pc);border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}.cytrk span.me{top:5px;width:28px;height:28px;margin-left:-14px;border-color:#2A2D3A;z-index:2}.cytrk b{position:absolute;top:28px;font-size:12px;font-weight:900;opacity:.7}.cytrk .st{left:0}.cytrk .ca{right:0}
@@ -683,14 +678,14 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       return { s, xy, lift, col: colOf(S, s), moving, stuck: p.stuck[s] != null && !moving, mood, home: !moving && (at == null || at < 0) };
     });
     const traps = {}; Object.keys(p.traps || {}).forEach(k => { traps[k] = { col: colOf(S, p.traps[k]) } });
-    try { window.CY3D.frame(el, S, list, { CDL, focus: turn, phase: p.phase, traps, win: p.phase === 'end' && !!((p.over && p.over.winner) || p.won), wn: (p.over && p.over.winner) || p.won ? String((S.names || {})[(p.over && p.over.winner) || p.won] || (p.over && p.over.winner) || p.won) : '', wc: (p.over && p.over.winner) || p.won ? colOf(S, (p.over && p.over.winner) || p.won) : '' /* cyend-p1 */ /* rvw-p7 */, mv: ms && mv ? { st: ms.st, u: ms.u, left: ms.left, at: ms.at, by: mv.by, with: mv.with, from: mv.from, to: mv.to, via: mv.via, card: mv.card, call, n: mv.n } : null /* mv-p1 */ }) } catch (e) { (window.CY3D.err || []).push('frame ' + e.message) }
+    try { window.CY3D.frame(el, S, list, { CDL, focus: turn, phase: p.phase, traps, win: p.phase === 'end' && !!((p.over && p.over.winner) || p.won), wn: (p.over && p.over.winner) || p.won ? String((S.names || {})[(p.over && p.over.winner) || p.won] || (p.over && p.over.winner) || p.won) : '', wc: (p.over && p.over.winner) || p.won ? colOf(S, (p.over && p.over.winner) || p.won) : ''  , mv: ms && mv ? { st: ms.st, u: ms.u, left: ms.left, at: ms.at, by: mv.by, with: mv.with, from: mv.from, to: mv.to, via: mv.via, card: mv.card, call, n: mv.n } : null  }) } catch (e) { (window.CY3D.err || []).push('frame ' + e.message) }
   }
-  /* cyfix-p1 */ (function rxf() { if (!window.RX || !RX.in) return setTimeout(rxf, 500); if (RX.in.__cy) return; const o = RX.in; RX.in = function (m) { if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') { const t = Date.now(), ok = !RX.__cyLead || t - RX.__cyLead > 25000; m = Object.assign({}, m, { ev: ok ? (m.ev || []).filter(e => e.lead).slice(0, 1) : [] }); if (m.ev.length) RX.__cyLead = t } /* cyfix2-p1 */ return o.call(this, m) }; RX.in.__cy = 1 })();
+   (function rxf() { if (!window.RX || !RX.in) return setTimeout(rxf, 500); if (RX.in.__cy) return; const o = RX.in; RX.in = function (m) { if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') { const t = Date.now(), ok = !RX.__cyLead || t - RX.__cyLead > 25000; m = Object.assign({}, m, { ev: ok ? (m.ev || []).filter(e => e.lead).slice(0, 1) : [] }); if (m.ev.length) RX.__cyLead = t }  return o.call(this, m) }; RX.in.__cy = 1 })();
   L.game('tvcandy', {
     title: 'Candy Land', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
       const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvcandy' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
+       if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     ph(el, S) {
       const p = S.pub, me = L.seat;
@@ -709,10 +704,10 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
         <button class="cypdraw go" data-a="cy-draw" aria-label="Draw a card">${card(null)}</button><div class="sub">Tap the cards to draw</div>
         ${p.canTrap && (p.pos[p.canTrap] ?? -1) >= 0 ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${nm(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`);
       const mv = p.mv, who = p.phase === 'move' && mv ? mv.by : p.turn;
-      const seen = {}, trk = `<div class="cytrk"><i class="ln"></i>${p.P.map(s => { const v = p.pos[s], f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N), kk = Math.round(f * 40), up = seen[kk] = (seen[kk] || 0) + 1; return `<span class="${s === me ? 'me' : ''}" style="left:${(f * 100).toFixed(1)}%;--pc:${colOf(S, s)};transform:translateY(${-(up - 1) * 14}px)"></span>` }).join('')}<b class="st">Start</b><b class="ca">Castle</b></div>`; /* cyfix2-p1 */
+      const seen = {}, trk = `<div class="cytrk"><i class="ln"></i>${p.P.map(s => { const v = p.pos[s], f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N), kk = Math.round(f * 40), up = seen[kk] = (seen[kk] || 0) + 1; return `<span class="${s === me ? 'me' : ''}" style="left:${(f * 100).toFixed(1)}%;--pc:${colOf(S, s)};transform:translateY(${-(up - 1) * 14}px)"></span>` }).join('')}<b class="st">Start</b><b class="ca">Castle</b></div>`;
       return paint(el, `<div class="cyp cypw2"><div class="cywho">${who === me ? 'Watch the TV!' : nm(S, who) + "'s turn"}</div>
         <div class="cymeb"><div class="cyfig">${L.fig(me, who === me ? 'cheer' : 'happy')}</div><div class="cypos"><span class="cysq2"><i style="--pc:${pc}"></i>${sqTxt(sq)}</span><div class="sub">${stuck != null ? `stuck in gum: you need ${CDL.NAME[stuck].toLowerCase()}` : sq >= 0 && sq < N ? `your square · ${N - 1 - sq} to the castle` : 'your square'}</div></div></div>
-        ${trk}${mv && p.phase === 'move' ? `<div class="cyld">${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : nm(S, mv.by)} drew ${cardName(mv.card)}</div></div>` : `${(() => { const i0 = Math.max(0, p.P.indexOf(p.turn)), ord = p.P.slice(i0).concat(p.P.slice(0, i0)); return `<div class="cyord">${ord.map((s, k) => { const v = p.pos[s]; return `<div class="cyorow${s === me ? ' me' : ''}"><i style="--pc:${colOf(S, s)}"></i><b>${s === me ? 'You' : esc(nm(S, s))}</b><span>${v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : 'square ' + (v + 1)}</span>${k === 0 ? '<em>now</em>' : k === 1 ? '<em class="nx">next</em>' : ''}</div>` }).join('')}</div>` })()}<div class="sub" style="margin-top:6px">Your phone buzzes when it's your turn</div>`}</div>`); /* cyfix-p1 */ /* cywait-p1 */
+        ${trk}${mv && p.phase === 'move' ? `<div class="cyld">${card(mv.card)}<div class="sub">${mv.by === me ? 'You' : nm(S, mv.by)} drew ${cardName(mv.card)}</div></div>` : `${(() => { const i0 = Math.max(0, p.P.indexOf(p.turn)), ord = p.P.slice(i0).concat(p.P.slice(0, i0)); return `<div class="cyord">${ord.map((s, k) => { const v = p.pos[s]; return `<div class="cyorow${s === me ? ' me' : ''}"><i style="--pc:${colOf(S, s)}"></i><b>${s === me ? 'You' : esc(nm(S, s))}</b><span>${v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : 'square ' + (v + 1)}</span>${k === 0 ? '<em>now</em>' : k === 1 ? '<em class="nx">next</em>' : ''}</div>` }).join('')}</div>` })()}<div class="sub" style="margin-top:6px">Your phone buzzes when it's your turn</div>`}</div>`);
     },
     act(a, b) {
       const d = b && b.dataset || {};

@@ -1,7 +1,7 @@
-/* g3d-p1 TV mini golf rules (server/games/tvgolf.js) running in the page */
+/* TV mini golf rules (server/games/tvgolf.js) running in the page */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// golf-p1 Mini golf on the TV, Wii style. The phone is the putter: turn your aim with the arrows, then hold the big button
-// and swing the phone like a putter (or swipe up). Real mini golf rules: each player plays the hole out, fewest strokes wins,
+// The phone is the putter: turn your aim with the arrows, then hold the big button
+// swing the phone like a putter (or swipe up). Real mini golf rules: each player plays the hole out, fewest strokes wins
 // 6 strokes at most on a hole, water costs a stroke and you play again from where you were.
 // The server rolls the ball (fixed-step physics on our own 9-hole course) and sends the path, so every screen agrees.
 'use strict';
@@ -21,7 +21,7 @@ const HOLES = [
   { name: 'Volcano', par: 3, felt: [R(-.9, .9, 0, 6)], loops: [box(R(-.9, .9, 0, 6))], tee: [0, .5], cup: [0, 4.5], hills: [[0, 4.5, .11, .42], [0, 4.5, -.035, .09]], bump: [[-.5, 2.4, .12], [.5, 2.4, .12]] },
   { name: 'Grand Finale', par: 4, felt: [R(-.9, .9, 0, 8)], loops: [box(R(-.9, .9, 0, 8))], lines: [[[-.12, 2.5], [.12, 2.5], [.12, 5], [-.12, 5], [-.12, 2.5]]], hills: [[-.5, 3.7, .08, .3]], sand: [R(.2, .9, 3.2, 4.2)], water: [R(-.9, -.35, 5.6, 6.2)], bump: [[-.25, 7.1, .1], [.25, 7.1, .1], [0, 6.75, .1]], tee: [0, .5], cup: [0, 7.4] },
 ];
-// golf-courses-p1: Christmas Village (same pieces: sand = snow drift, water = icy pond, mill = gingerbread house, bumpers = snowmen/presents)
+// Christmas Village (same pieces: sand = snow drift, water = icy pond, mill = gingerbread house, bumpers = snowmen/presents)
 const XMAS = [
   { name: 'Candy Cane Lane', par: 2, felt: [R(-.7, .7, 0, 5.5)], loops: [box(R(-.7, .7, 0, 5.5))], bump: [[-.38, 2.2, .09], [.38, 3.4, .09]], tee: [0, .5], cup: [0, 4.9] },
   { name: 'Snowman Slalom', par: 3, felt: [R(-.9, .9, 0, 6.5)], loops: [box(R(-.9, .9, 0, 6.5))], bump: [[-.4, 2, .14], [.4, 3.2, .14], [-.4, 4.4, .14]], tee: [0, .5], cup: [.3, 5.8] },
@@ -33,21 +33,21 @@ const XMAS = [
   { name: 'Reindeer Run', par: 3, felt: [R(-1, 1, 0, 6.5)], loops: [box(R(-1, 1, 0, 6.5))], lines: [[[-.1, 1.8], [.1, 1.8], [.1, 4.2], [-.1, 4.2], [-.1, 1.8]]], water: [R(.45, 1, 2.4, 3.4)], bump: [[-.55, 3, .1]], tee: [0, .5], cup: [.2, 5.7] },
   { name: 'North Pole Finale', par: 4, felt: [R(-.9, .9, 0, 8.5)], loops: [box(R(-.9, .9, 0, 8.5))], sand: [R(-.9, -.3, 3, 4)], hills: [[.4, 3.5, .08, .3]], water: [R(.35, .9, 5.4, 6)], bump: [[-.25, 7.5, .1], [.25, 7.5, .1], [0, 7.15, .1]], tee: [0, .5], cup: [0, 7.8] },
 ];
-// golf-courses-p5 golf-courses-p4 golf-courses-p3 golf-courses-p2 (Dec 4, Jen 13:42Z "make these all with different holes, obstacles, and full theming"): four new courses, each with its
-// own 9 hole shapes. New obstacle pieces (the ball's roll, bounce, friction and the swing are unchanged):
+// four new courses, each with its
+// own 9 hole shapes. New obstacle pieces (the ball's roll, bounce, friction and the swing are unchanged)
 //   gates  [{a,b,per,open,off}]   a wall segment a-b that is shut for part of each beat (closed when frac(t/per+off) >= open)
 //   movers [{p0,p1,r,per,off}]    a round bumper sliding p0 <-> p1 (eased), or {c,R,r,per,off} circling c
 //   tele   [{a,b,dir,r}]          drop into a (within r) and pop out of b heading dir, keeping most of the speed
 //   boost  [{r,dir,acc}]          a pad that pushes the ball along dir (m/s2)
 //   slick  [R]                    low friction ground (the ball glides about 3x further)
-// Pirate Cove round 2 (Jen Dec 4 15:06Z + 17:08Z): islands in a lagoon joined by planks, the tide, a rocking deck, a cannon that fires the
+// Pirate Cove round 2: islands in a lagoon joined by planks, the tide, a rocking deck, a cannon that fires the
 // ball, barrels rolling off a tower, gold doubloons on every hole. surf = what the green is made of (sand beach or ship deck).
 //   tide  { r: [R], per, low, off }  those areas are water while frac(t/per+off) >= low (high tide); a ball that starts there may leave
 //   tilt  { per, amp, off }          the deck rocks: a sideways push of amp*sin(2pi(t/per+off)) m/s2 (less than the carpet's slowdown)
 //   coins [[x, y]]                   doubloons; the first ball over one takes it (it stays gone for the rest of the hole)
 //   movers saw: 1                    the mover runs p0 -> p1 at an even speed, then starts again at p0 (a barrel rolling down a ramp)
 //   tele fly: s                      the cannon: the ball flies s seconds through the air from a to b
-// golf-courses-p5 (Dec 6, Jen 04:43Z "do this same kind of design and layout to the other mini golf courses"): Pirate Cove round 3.
+// Pirate Cove round 3.
 // Like Dino Valley, the plain rectangles get real shapes (doglegs and L's): Gangplank turns right after the plank, Low Tide is a Z
 // past the tide flats, Barrel Roll hooks left at the barrel tower, Skull Cave turns right out of the cave. Same pieces as round 2.
 const PIRATE = [
@@ -61,8 +61,8 @@ const PIRATE = [
   { name: 'Skull Cave', par: 3, surf: 'sand', felt: [R(-.7, .7, 0, 5.2), R(-.7, 2.6, 5.2, 6.4)], loops: [[[-.7, 0], [.7, 0], [.7, 5.2], [2.6, 5.2], [2.6, 6.4], [-.7, 6.4]]], lines: [[[-.7, 2.4], [-.18, 2.4]], [[.18, 2.4], [.7, 2.4]], [[-.7, 4.6], [-.45, 4.6]], [[-.25, 4.6], [.25, 4.6]], [[.45, 4.6], [.7, 4.6]]], gates: [{ a: [-.18, 2.4], b: [.18, 2.4], per: 2.6, open: .55, off: 0, kind: 'jaw' }], coins: [[0, 1.6], [0, 3.5], [1.2, 5.8]], via: [[0, 5.8]], tee: [0, .5], cup: [2.0, 5.8] },
   { name: 'X Marks the Spot', par: 4, surf: 'sand', felt: [R(-1.4, 1.4, 0, 8)], loops: [box(R(-1.4, 1.4, 0, 8))], lines: [[[-.8, 4.0], [1.4, 4.0]]], tide: { r: [R(-1.4, -.8, 3.6, 4.4)], per: 10, low: .5, off: .25 }, bump: [[-.4, 5.8, .1]], hills: [[0, 7.1, .05, .5]], coins: [[-1.1, 4.0], [.5, 6.4], [-.6, 6.8], [-.9, 2.4]], tee: [0, .5], cup: [0, 7.1] },
 ];
-// golf-courses-p3 (Dec 4, Jen 20:40Z "make those"): Neon Nights round 2, "After Hours at the Galaxy Arcade". Mini golf that plays like pinball.
-// New pieces (only Neon holes use them; every other course rolls bit-for-bit as before):
+// Neon Nights round 2, "After Hours at the Galaxy Arcade". Mini golf that plays like pinball.
+// New pieces (only Neon holes use them; every other course rolls bit-for-bit as before)
 //   kick  [[x, y, r]]                 kickers: a bumper that punches the ball away at 1.5 m/s or more
 //   flips [{p, L, a0, a1, per, off}]  flippers: a bat pivoting at p (length L) that rests at angle a0 and snaps to a1 on its beat
 //                                     (angles like aim: 0 = up the hole, +pi/2 = to the right)
@@ -80,9 +80,8 @@ const NEON = [
   { name: 'Glow Maze', par: 4, felt: [R(-1.4, 1.4, 0, 6.6)], loops: [box(R(-1.4, 1.4, 0, 6.6))], lines: [[[-1.4, 1.8], [.75, 1.8]], [[-.75, 3.3], [1.4, 3.3]], [[-1.4, 4.8], [.75, 4.8]]], targ: [[1.05, 1.8], [-1.05, 3.3], [1.05, 4.8]], via: [[1.05, 1.8], [-1.05, 3.3], [1.05, 4.8]], tee: [-.6, .5], cup: [-.5, 5.9] },
   { name: 'Jackpot', par: 3, felt: [R(-.8, .8, 0, 7.5)], loops: [box(R(-.8, .8, 0, 7.5))], hills: [[0, 7.6, .16, 2.4], [0, 6.6, -.03, .09]], bump: [[-.45, 3.0, .09], [.45, 3.8, .09]], targ: [[-.5, 2.2], [.5, 3.0], [0, 4.6], [-.4, 5.6]], tee: [0, .5], cup: [0, 6.6] },
 ];
-// golf-courses-p4 (Dec 5): Dino Valley round 2, "Expedition Dino Valley". Every hole is its own jungle canyon with a real shape
-// (Jen Dec 5 on Neon: holes side by side, seeing each other = boring; give each its own space and interesting shapes).
-// New pieces (only Dino holes use them; every other course rolls bit-for-bit as before):
+// Dino Valley round 2, "Expedition Dino Valley". Every hole is its own jungle canyon with a real shape
+// New pieces (only Dino holes use them; every other course rolls bit-for-bit as before)
 //   tar   [R]       sticky tar: like sand but stickier (the ball almost stops)
 //   ledge [y, h]    the TV draws everything below y raised by h (an upper rock ledge); the server rolls it flat
 //   cliff 1         the tele is a cliff edge: the ball drops off it and lands on the lower green (drawn a level lower)
@@ -176,7 +175,7 @@ function startHole(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(3200, () => aim(st, ctx));
 }
 const xseg = (p, q, a, b) => { const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); return d(p, q, a) * d(p, q, b) < 0 && d(a, b, p) * d(a, b, q) < 0 };
-/* golfbot-p1 a route for the computer: distance to the cup over a fine grid, around walls, bumpers and water; the next putt goes to the furthest point of it in plain sight */
+/* a route for the computer: distance to the cup over a fine grid, around walls, bumpers and water; the next putt goes to the furthest point of it in plain sight */
 const BOTW = .06; /* how far the aim can be off, so it plays about par and not a hole in one every time */
 const botSeg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(x - a[0] - ex * u, y - a[1] - ey * u) };
 const BG = new WeakMap(); const botGrid = h => { if (BG.has(h)) return BG.get(h); const S = segs(h), D = .06, xs = S.flatMap(q => [q[0][0], q[1][0]]), ys = S.flatMap(q => [q[0][1], q[1][1]]), x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.ceil((Math.max(...xs) - x0) / D) + 1, H = Math.ceil((Math.max(...ys) - y0) / D) + 1;

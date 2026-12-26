@@ -1,10 +1,7 @@
-/* Sled Race v2 (Nov 2026): Mario Kart style on the TV. Each player gets a behind-the-sled 3D view (split screen),
-   3 laps of Candy Cane Mountain. Hold a turn to drift (sparks go blue, orange, pink), let go for a boost.
-   Drive through the glowing presents for an item: Snowball (throw ahead), Coal (drop behind), Candy Rocket (boost),
-   Hot Cocoa (6s super speed, knock the other sled spinning). Candy canes on the track make you a little faster. */
+/* Each player gets a behind-the-sled 3D view (split screen), 3 laps of Candy Cane Mountain. Hold a turn to drift (sparks go blue, orange, pink), let go for a boost. Drive through the glowing presents for an item: Snowball (throw ahead), Coal (drop behind), Candy Rocket (boost), Hot Cocoa (6s super speed, knock the other sled spinning). Candy canes on the track make you a little faster. */
 window.SledRace = function (E) {
-  if (!window.__sl3 && !window.__sl3L) { window.__sl3L = 1; try { const sc = document.createElement('script'); sc.src = (E.sl3Src || './sled3d.js') + '?v=1'; document.head.appendChild(sc) } catch (_) { } } /* sl3-p1 real 3D view */
-  let { W, H } = E; const { headAt } = E, W0 = W, H0 = H, TX = new Map(); /* sl3-p2 W/H grow to the whole screen in 3D */ let VW = W / 2, VH = H; const XS = W / 4; /* xmas-p9: VW/VH change per view when more than 2 race (split screen grid); XS keeps the road's shape */
+  if (!window.__sl3 && !window.__sl3L) { window.__sl3L = 1; try { const sc = document.createElement('script'); sc.src = (E.sl3Src || './sled3d.js') + '?v=1'; document.head.appendChild(sc) } catch (_) { } } /* real 3D view */
+  let { W, H } = E; const { headAt } = E, W0 = W, H0 = H, TX = new Map(); /* W/H grow to the whole screen in 3D */ let VW = W / 2, VH = H; const XS = W / 4; /* VW/VH change per view when more than 2 race (split screen grid); XS keeps the road's shape */
   function text(c, t, x, y, size, col, align, stroke) {
     if (typeof col !== 'string') col = '#fff'; const k = t + '|' + size + '|' + col + '|' + (stroke || '');
     let e = TX.get(k); if (!e) { if (TX.size > 400) TX.clear(); const m = document.createElement('canvas').getContext('2d'); m.font = `900 ${size}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`; const w = Math.ceil(m.measureText(t).width + size * .5), h = Math.ceil(size * 1.5), cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const q = cv.getContext('2d'); q.scale(2, 2); E.text(q, t, w / 2, h / 2, size, col, 'center', stroke); e = { cv, w, h }; TX.set(k, e); if (window.createImageBitmap) createImageBitmap(cv).then(b => e.cv = b).catch(() => { }) }
@@ -14,13 +11,13 @@ window.SledRace = function (E) {
   let DRAW = 140, slowT = 0; // draw distance drops on a slow TV
   const WALL = 1.1; // the snow banks are soft walls: you bump along them instead of plowing into deep snow
   const MAX = SEG * 60, ACC = MAX / 4.2, LAPS = 3, LINE = 8;
-  const sfx = (k, s) => { try { E.sfx && E.sfx(k, s) } catch (_) { } }; /*sbuzz-p1*/
+  const sfx = (k, s) => { try { E.sfx && E.sfx(k, s) } catch (_) { } };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;
   const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; const m = f < 0 ? 0 : 255, a = Math.abs(f); return `rgb(${Math.round(r + (m - r) * a)},${Math.round(g + (m - g) * a)},${Math.round(b + (m - b) * a)})` };
   const ITEMS = { snowball: { n: 'Snowball', e: '❄️', tip: 'throw it ahead' }, coal: { n: 'Coal', e: '⚫', tip: 'drop it behind you' }, rocket: { n: 'Candy Rocket', e: '🚀', tip: 'boost' }, cocoa: { n: 'Hot Cocoa', e: '☕', tip: 'super speed' } };
   const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
 
-  /* ---------- sprite art (drawn once) ---------- */
+  /* sprite art (drawn once) */
   function mk(w, h, f) { const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const c = cv.getContext('2d'); c.scale(2, 2); f(c, w, h); return cv }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h) }
   function pine(seed, lights) {
@@ -54,7 +51,7 @@ window.SledRace = function (E) {
   function bmp(obj, key) { if (!window.createImageBitmap) return; const cv = obj[key]; if (!cv || !cv.getContext) return; createImageBitmap(cv).then(b => { if (obj[key] === cv) obj[key] = b }).catch(() => { }) }
   function chev(dir) { return mk(200, 150, c => { c.fillStyle = '#4A3322'; c.fillRect(40, 100, 10, 50); c.fillRect(150, 100, 10, 50); c.fillStyle = '#fff'; rr(c, 4, 6, 192, 100, 14); c.fill(); c.fillStyle = '#E23B4A'; rr(c, 10, 12, 180, 88, 10); c.fill(); c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const x = 40 + i * 55; c.beginPath(); if (dir > 0) { c.moveTo(x, 24); c.lineTo(x + 30, 56); c.lineTo(x, 88); c.lineTo(x + 16, 88); c.lineTo(x + 46, 56); c.lineTo(x + 16, 24) } else { c.moveTo(x + 46, 24); c.lineTo(x + 16, 56); c.lineTo(x + 46, 88); c.lineTo(x + 30, 88); c.lineTo(x, 56); c.lineTo(x + 30, 24) } c.fill() } }) }
   SPR.chevR = chev(1); SPR.chevL = chev(-1);
-  /* ---------- magical Christmas town art (round 6) ---------- */
+  /* magical Christmas town art */
   const WARM = ['#FFE7A0', '#FFD27A', '#FFC85E'], BULB = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF', '#FF8A3D'];
   function glowRect(c, x, y, w, h, col) { const g = c.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, Math.max(w, h) * 1.4); g.addColorStop(0, 'rgba(255,214,120,.55)'); g.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g; c.fillRect(x - w, y - h, w * 3, h * 3); const g2 = c.createLinearGradient(0, y, 0, y + h); g2.addColorStop(0, '#FFF3C4'); g2.addColorStop(1, col || '#FFC85E'); c.fillStyle = g2; c.fillRect(x, y, w, h) }
   function snowCap(c, pts, th) { c.fillStyle = '#FBFDFF'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1] - th); for (const [x, y] of pts) c.lineTo(x, y - th); for (let i = pts.length - 1; i >= 0; i--) { const [x, y] = pts[i]; c.quadraticCurveTo(x + 6, y + th * .6, x, y + 2) } c.closePath(); c.fill(); c.fillStyle = 'rgba(160,185,230,.45)'; c.beginPath(); for (const [x, y] of pts) c.lineTo(x, y + 3); c.lineTo(pts[pts.length - 1][0], y0(pts) + 7); c.lineTo(pts[0][0], y0(pts) + 7); c.fill() }
@@ -130,7 +127,7 @@ window.SledRace = function (E) {
   /* the rider, drawn once per lean into a picture (detailed art stays cheap on the TV) */
   const RCACHE = new Map();
   function riderBody(col, look, lean) {
-    // a toboggan seen from behind and a little above: the long sled shows past the rider, legs stretch forward on it,
+    // a toboggan seen from behind and a little above: the long sled shows past the rider, legs stretch forward on it
     // arms reach out to hold the side rails. No hair (characters aren't made yet): hat pulled down, scarf up.
     const key = col + lean, hit = RCACHE.get(key); if (hit) return hit;
     const S2 = 2.6, cw = 150 * S2, ch = 200 * S2, cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d'); c.translate(cw / 2, 188 * S2); c.scale(S2, S2); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -164,7 +161,7 @@ window.SledRace = function (E) {
     const out = { cv, ox: cw / 2 / S2, oy: 188, sc: S2 }; RCACHE.set(key, out); if (window.createImageBitmap) createImageBitmap(cv).then(b => out.cv = b).catch(() => { }); return out;
   }
   function rider(c, x, y, w, o) {
-    const pose = (o.lean || 0) < -.45 ? 1 : (o.lean || 0) > .45 ? 2 : 0, s3 = o.seat && !window.__xwarm /* xwarm-p1 */ && window.GN3DG && GN3DG.sled(o.seat, o.col), p3 = s3 && (s3.pose[pose] || s3.pose[0]); /* sled-p1 own 3D character */
+    const pose = (o.lean || 0) < -.45 ? 1 : (o.lean || 0) > .45 ? 2 : 0, s3 = o.seat && !window.__xwarm  && window.GN3DG && GN3DG.sled(o.seat, o.col), p3 = s3 && (s3.pose[pose] || s3.pose[0]); /* own 3D character */
     if (p3) { const k = w / 100; c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = 'rgba(30,40,110,.3)'; c.beginPath(); c.ellipse(0, 1, 60, 11, 0, 0, 7); c.fill();
       c.translate(0, -(o.hop || 0) * 34); if (o.spin) { const cs = Math.cos(o.spin); c.scale(Math.abs(cs) < .15 ? .15 * Math.sign(cs || 1) : cs, 1); c.rotate(Math.sin(o.spin) * .25) }
       if (o.inv) { const g = c.createRadialGradient(0, -70, 10, 0, -70, 110); g.addColorStop(0, 'rgba(255,230,160,.7)'); g.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = g; c.fillRect(-120, -190, 240, 220) }
@@ -188,10 +185,10 @@ window.SledRace = function (E) {
   // falling snow over each view (one path, cheap)
   function snowfall(c, t, d) { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); for (let i = 0; i < 70; i++) { const sp = 40 + (i * 37) % 60, x = ((i * 113.7 + Math.sin(t * .8 + i) * 30 - d.bg * (1 + (i % 3) * .4)) % VW + VW) % VW, y = ((i * 71.3 + t * sp * (1 + d.v / MAX)) % (VH + 20)) - 10, r = 1.2 + (i % 4) * .7; c.moveTo(x + r, y); c.arc(x, y, r, 0, 7) } c.fill() }
   for (const k in SPR) bmp(SPR, k);
-  /* Jen's painted art (round 8). Loads from games/sledart/; the drawn versions above stay as the fallback until each picture arrives. */
+  /* Loads from games/sledart/; the drawn versions above stay as the fallback until each picture arrives. */
   const ARTB = E.artBase || 'games/sledart/', PIC = {};
   const SWAP = { houseR: 'cabin0', houseT: 'cabin1', houseC: 'cabin2', houseP: 'cabin3', shopToy: 'shop0', shopCocoa: 'shop1', shopSweet: 'shop2', bigTree: 'tree0', lolly1: 'candy0', lolly2: 'candy0', lolly3: 'candy0', gum: 'candy1', gcane: 'candy2' };
-  let artOn = 0; const loadArt = () => { /* lazyks-p1 */ if (artOn) return; artOn = 1; for (const f of ['cabin0', 'cabin1', 'cabin2', 'cabin3', 'shop0', 'shop1', 'shop2', 'tree0', 'candy0', 'candy1', 'candy2', 'rider0', 'rider0j', 'rider1', 'rider1j', 'rider2', 'rider2j']) {
+  let artOn = 0; const loadArt = () => {  if (artOn) return; artOn = 1; for (const f of ['cabin0', 'cabin1', 'cabin2', 'cabin3', 'shop0', 'shop1', 'shop2', 'tree0', 'candy0', 'candy1', 'candy2', 'rider0', 'rider0j', 'rider1', 'rider1j', 'rider2', 'rider2j']) {
     const im = new Image(); im.onload = () => { const done = b => { PIC[f] = b; for (const k in SWAP) if (SWAP[k] === f) SPR[k] = b }; if (window.createImageBitmap) createImageBitmap(im).then(done).catch(() => done(im)); else done(im) }; im.src = ARTB + f + '.webp';
   } }; if (window.__sledlz === 0) loadArt();
   const TINT = new Map();
@@ -240,7 +237,7 @@ window.SledRace = function (E) {
     c.restore();
   }
 
-  /* ---------- the track ---------- */
+  /* the track */
   function build(S) {
     const segs = [], last = () => segs.length ? segs[segs.length - 1].p2.w.y : 0;
     const add = (cu, y) => { const n = segs.length; segs.push({ i: n, p1: { w: { y: last(), z: n * SEG }, s: {} }, p2: { w: { y, z: (n + 1) * SEG }, s: {} }, curve: cu, sp: [] }) };
@@ -281,15 +278,15 @@ window.SledRace = function (E) {
     const bb = billboard(`${S.names[((S.pub && S.pub.P) || [])[0]] || S.names.p1} vs ${S.names[((S.pub && S.pub.P) || [])[1]] || S.names.p2}`, 'Lavi Games'), bb2 = billboard('Merry Christmas!', 'Candy Cane Mountain');
     for (const [n, x, img] of [[30, -1.75, bb], [300, 1.8, bb2], [620, -1.8, bb], [900, 1.8, bb2]]) { const o = { k: 'bb', img, x, w: 1.05, solid: true }; segs[n].sp.push(o); bmp(o, 'img') }
     for (const [n, x] of [[335, -.5], [360, .45], [385, -.2]]) put(n, 'snowman', x, .3, 1), segs[n].onroad = 1;
-    for (const n of [60, 150, 300, 470, 610, 760, 880, 1010]) if (segs[n]) segs[n].boxes = [-.66, -.22, .22, .66].map(x => ({ x, gone: {} })); /* sl3-p6 8 rows a lap; gone per seat for every racer */
+    for (const n of [60, 150, 300, 470, 610, 760, 880, 1010]) if (segs[n]) segs[n].boxes = [-.66, -.22, .22, .66].map(x => ({ x, gone: {} })); /* 8 rows a lap; gone per seat for every racer */
     for (let n = 70; n < N - 30; n += 85) { const x = [-.55, 0, .55][Math.floor(r() * 3)], dx = (r() - .5) * .08; for (let k = 0; k < 6; k++) segs[n + k * 2].canes = [{ x: x + dx * k, id: n * 10 + k }] }
     for (let n = 160; n < N; n += 230) if (n < 420 || n >= 560) segs[n].arch = 1;
     for (let n = 432; n < 560; n += 32) segs[n].arch = 2;
     for (const [n, x] of [[100, 0], [255, .45], [420, -.45], [560, 0], [700, .4], [880, -.4], [1060, 0]]) for (let k = 0; k < 4; k++) segs[n + k].pad = x;
-    segs[LINE].line = 1; /* sl3-p2 ramps */ { const free = n => { for (let k = -6; k <= 18; k++) { const q = segs[(n + k + N) % N]; if (Math.abs(q.curve) > 1.2 || q.pad !== undefined || q.boxes || q.canes || q.arch || q.onroad || q.line) return false } return Math.abs(n - LINE) > 60 }; for (const t0 of [188, 440, 790, 1030]) for (let n = t0; n < t0 + 30 && n < N - 30; n++) if (free(n)) { segs[n].ramp = 1; break } } return segs;
+    segs[LINE].line = 1; /* ramps */ { const free = n => { for (let k = -6; k <= 18; k++) { const q = segs[(n + k + N) % N]; if (Math.abs(q.curve) > 1.2 || q.pad !== undefined || q.boxes || q.canes || q.arch || q.onroad || q.line) return false } return Math.abs(n - LINE) > 60 }; for (const t0 of [188, 440, 790, 1030]) for (let n = t0; n < t0 + 30 && n < N - 30; n++) if (free(n)) { segs[n].ramp = 1; break } } return segs;
   }
 
-  /* ---------- game ---------- */
+  /* game */
   const lookOf = n => /krystal/i.test(n || '') ? { hair: '#E9C47E', pony: 1 } : { hair: '#6B4226' };
   function init(S) { if (!window.__xwarm) loadArt();
     const P = (S && S.pub && S.pub.P) || ['p1', 'p2'], names = (S && S.names) || { p1: 'P1', p2: 'P2' }, fill = f => Object.fromEntries(P.map(x => [x, f(x)]));
@@ -297,9 +294,9 @@ window.SledRace = function (E) {
     const tc = segs.reduce((a, s) => a + s.curve, 0) || 1, hk = 2 * Math.PI / tc; let hd = 0, mx = 0, my = 0; const map = []; for (const s of segs) { hd += s.curve * hk; mx += Math.sin(hd); my -= Math.cos(hd); map.push([mx, my]) } const ex = map[N - 1][0], ey = map[N - 1][1]; map.forEach((p, i) => { p[0] -= ex * i / (N - 1); p[1] -= ey * i / (N - 1) });
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [a, b] of map) { x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b) }
     const G = { P, segs, N, LEN, map, mb: [x0, x1, y0, y1], names, col: fill(x => E.colOf(x, names)), look: fill(x => lookOf(names[x])), sc: fill(() => 0), stats: {}, t: 0, haz: [], proj: [], pops: fill(() => []), sides: {}, sky: null, done: 0 };
-    if (P.length > 2 && DRAW > 110) DRAW = 110; /* xmas-p9 more views: a little less draw distance */
-    P.forEach((s, i) => { const back = P.length > 2 ? Math.floor(i / 2) * SEG * .9 : 0; G.sides[s] = { z: back ? LEN - back : 0 /* xmas-p9 starting grid, two by two; a row behind the line starts on the last lap's wrap */, x: P.length > 2 ? (i % 2 ? .62 : -.62) : s === 'p1' ? -.62 : .62 /* sl3-p8 wider grid: riders don't pile up at the start */, v: 0, steer: 0, hold: 0, drift: null, boost: 0, spin: 0, spinA: 0, inv: 0, item: null, roul: 0, canes: 0, got: new Set(), lapN: 0, fin: 0, crashCD: 0, lean: 0, hop: 0, shake: 0, bg: 0, pt: [], place: i + 1, lapZ: -(LINE * SEG - PZ) - back, wraps: back ? -1 : 0 } });
-    stats(G); window.__sled = G; try { window.__sl3 && __sl3.warm() } catch (_) { } /* sl3-p1 */ return G;
+    if (P.length > 2 && DRAW > 110) DRAW = 110; /* more views: a little less draw distance */
+    P.forEach((s, i) => { const back = P.length > 2 ? Math.floor(i / 2) * SEG * .9 : 0; G.sides[s] = { z: back ? LEN - back : 0 /* starting grid, two by two; a row behind the line starts on the last lap's wrap */, x: P.length > 2 ? (i % 2 ? .62 : -.62) : s === 'p1' ? -.62 : .62 /* wider grid: riders don't pile up at the start */, v: 0, steer: 0, hold: 0, drift: null, boost: 0, spin: 0, spinA: 0, inv: 0, item: null, roul: 0, canes: 0, got: new Set(), lapN: 0, fin: 0, crashCD: 0, lean: 0, hop: 0, shake: 0, bg: 0, pt: [], place: i + 1, lapZ: -(LINE * SEG - PZ) - back, wraps: back ? -1 : 0 } });
+    stats(G); window.__sled = G; try { window.__sl3 && __sl3.warm() } catch (_) { }  return G;
   }
   const findSeg = (G, z) => G.segs[Math.floor(z / SEG) % G.N];
   function stats(G) {
@@ -307,7 +304,7 @@ window.SledRace = function (E) {
     for (const s of G.P) { const d = G.sides[s]; st.place[s] = d.place; st.lap[s] = clamp(d.lapN, 1, LAPS); st.item[s] = d.roul > 0 ? '?' : d.item; st.fin[s] = d.fin ? 1 : 0; st.hit[s] = d.hits || 0; st.dr[s] = d.drift ? (d.drift.t >= 2.4 ? 3 : d.drift.t >= 1.5 ? 2 : d.drift.t >= .8 ? 1 : 0) : 0 }
     if (G.sum) st.sum = G.sum; const j = JSON.stringify(st); if (j !== G.statsJ) { G.statsJ = j; G.stats = st }
   }
-  function pop(G, s, txt, col, size) { const lp = G.pops[s][G.pops[s].length - 1]; if (lp && lp.s === txt && lp.t < .6) { lp.t = 0; return } /* tg-p3 pop */ while (G.pops[s].length > 1) G.pops[s].shift() /* tg-p26 pops */; G.pops[s].push({ s: txt, t: 0, col: col || '#FFD24A', size: size || 64 }) }
+  function pop(G, s, txt, col, size) { const lp = G.pops[s][G.pops[s].length - 1]; if (lp && lp.s === txt && lp.t < .6) { lp.t = 0; return } /* pop */ while (G.pops[s].length > 1) G.pops[s].shift() /* pops */; G.pops[s].push({ s: txt, t: 0, col: col || '#FFD24A', size: size || 64 }) }
   function spinOut(G, s, why) { const d = G.sides[s]; if (d.inv > 0 || d.spin > 0 || d.fin) return false; d.spin = .95; d.hits = (d.hits || 0) + 1; d.v *= .35; d.drift = null; d.boost = 0; d.shake = .5; d.lost = Math.min(3, d.canes); d.canes -= d.lost; d.lostT = G.t; sfx('buzz', s); pop(G, s, why || 'SPLAT!', '#FF6B8A'); return true }
   function giveItem(G, s) {
     const d = G.sides[s], lead = d.place === 1, gap = Math.abs(Math.max(...G.P.map(x => G.sides[x].lapZ)) - d.lapZ) / G.LEN;
@@ -318,7 +315,7 @@ window.SledRace = function (E) {
     const d = G.sides[m.s]; if (!d) return;
     if (m.a === 'steer') d.steer = clamp(+m.v || 0, -1, 1);
     if (m.a === 'item' && d.item && !d.fin) {
-      const it = d.item; d.item = null; const byPl = pl => G.P.find(x => G.sides[x].place === pl), o = byPl(d.place - 1) || byPl(d.place + 1) || G.P.find(x => x !== m.s); /* xmas-p9 snowball goes for the sled just ahead */
+      const it = d.item; d.item = null; const byPl = pl => G.P.find(x => G.sides[x].place === pl), o = byPl(d.place - 1) || byPl(d.place + 1) || G.P.find(x => x !== m.s); /* snowball goes for the sled just ahead */
       if (it === 'rocket') { d.boost = Math.max(d.boost, 1.6); sfx('whoosh'); pop(G, m.s, 'ROCKET!', '#FF9A3D') }
       if (it === 'cocoa') { d.inv = 6; sfx('win'); pop(G, m.s, 'HOT COCOA!', '#FFB070') }
       if (it === 'coal') { G.haz.push({ z: (d.z - SEG * 2 + G.LEN) % G.LEN, x: d.x, ttl: 30, by: m.s }); sfx('pop') }
@@ -330,7 +327,7 @@ window.SledRace = function (E) {
     G.t += dt; const L2 = G.LEN;
     const leadZ = Math.max(...G.P.map(x => G.sides[x].lapZ));
     for (const s of G.P) {
-      const d = G.sides[s], o = { lapZ: leadZ }, seg = findSeg(G, d.z + PZ), pct = d.v / MAX, dx = dt * 2 * pct * (d.air > 0 ? .35 : 1); /* sl3-p2 less steering in the air */
+      const d = G.sides[s], o = { lapZ: leadZ }, seg = findSeg(G, d.z + PZ), pct = d.v / MAX, dx = dt * 2 * pct * (d.air > 0 ? .35 : 1); /* less steering in the air */
       let st = d.steer; if (d.fin) st = clamp(-d.x * 2 - seg.curve * .15, -1, 1);
       if (d.spin > 0) { d.spin -= dt; d.spinA += dt * 14; st = 0; if (d.spin <= 0) d.spinA = 0 }
       const off = Math.abs(d.x) > 1.02;
@@ -346,7 +343,7 @@ window.SledRace = function (E) {
       d.x -= dx * pct * seg.curve * (d.drift ? .17 : .3);
       d.lean = lerp(d.lean, d.drift ? d.drift.dir * 1.25 + st * .2 : st, Math.min(1, dt * 8));
       // speed
-      const ahead = d.lapZ < o.lapZ, gap = (o.lapZ - d.lapZ) / L2, rubber = ahead && !d.fin ? Math.min(.12, gap * .6) : 0; /* sl3-p7 pack stays together: trailers catch up, a runaway leader eases off */ let ease = 0; if (!ahead && !d.fin && G.P.length > 1) { const z2 = Math.max(...G.P.filter(x => x !== s).map(x => G.sides[x].lapZ)), g2 = (d.lapZ - z2) / L2; if (g2 > .04) ease = Math.min(.05, (g2 - .04) * .6) }
+      const ahead = d.lapZ < o.lapZ, gap = (o.lapZ - d.lapZ) / L2, rubber = ahead && !d.fin ? Math.min(.12, gap * .6) : 0; /* pack stays together: trailers catch up, a runaway leader eases off */ let ease = 0; if (!ahead && !d.fin && G.P.length > 1) { const z2 = Math.max(...G.P.filter(x => x !== s).map(x => G.sides[x].lapZ)), g2 = (d.lapZ - z2) / L2; if (g2 > .04) ease = Math.min(.05, (g2 - .04) * .6) }
       let top = MAX * (1 + d.canes * .007 + rubber - ease + (d.inv > 0 ? .14 : 0));
       if (d.fin) top = MAX * .45;
       if (off && d.inv <= 0) top = MAX * (d.boost > 0 ? .7 : .38);
@@ -373,7 +370,7 @@ window.SledRace = function (E) {
         else if (ps.onroad) spinOut(G, s, 'BONK!');
         else { d.v = MAX * .16; d.drift = null; d.x += sp.x > d.x ? -.15 : .15; sfx('buzz', s); if (G.t - (d.bonkT || -9) > 2.5) { d.bonkT = G.t; pop(G, s, 'BONK!', '#FF6B8A', 56) } /* fix5-sl2 */ }
       }
-      if (ps.ramp && G.d3 && !d.fin && !(d.air > 0) && d.spin <= 0 && pct > .3 && G.t - (d.rampT || -9) > 1) { d.rampT = G.t; d.airT = .55 + pct * .35; d.air = d.airT; d.trick = 0; d.trickDir = 0; sfx('whoosh', s) } /* sl3-p2 jump */
+      if (ps.ramp && G.d3 && !d.fin && !(d.air > 0) && d.spin <= 0 && pct > .3 && G.t - (d.rampT || -9) > 1) { d.rampT = G.t; d.airT = .55 + pct * .35; d.air = d.airT; d.trick = 0; d.trickDir = 0; sfx('whoosh', s) } /* jump */
       if (d.air > 0) { d.air -= dt; if (!d.trick && Math.abs(d.steer) > .6 && d.airT - d.air > .06 && d.air > .12) { d.trick = 1; d.trickDir = Math.sign(d.steer); d.trickT = G.t; sfx('jingle', s) } if (d.air <= 0) { d.air = 0; d.landT = G.t; d.shake = Math.max(d.shake, .18); sfx('thud', s); if (d.trick) { d.boost = Math.max(d.boost, .9); d.trickOk = G.t; pop(G, s, 'TRICK!', '#7FD3FF', 60); sfx('whoosh', s) } } }
       if (ps.pad !== undefined && !d.fin && Math.abs(ps.pad - d.x) < .22 && d.spin <= 0 && G.t - (d.padT || 0) > .4) { d.padT = G.t; if (d.boost < .8) { d.boost = .8; pop(G, s, 'DASH!', '#FFAE3D', 56); sfx('whoosh', s) } }
       if (ps.boxes) for (const b of ps.boxes) if (G.t > (b.gone[s] || 0) && Math.abs(b.x - d.x) < .2 && !d.fin) { b.gone[s] = G.t + 2.2; if (!d.item && d.roul <= 0) { d.roul = 1.1; sfx('ding', s) } }
@@ -399,7 +396,7 @@ window.SledRace = function (E) {
       if (Math.abs(q) < SEG * .8 && Math.abs(p.x - t.x) < .27) { spinOut(G, p.tg, 'SPLAT!'); p.ttl = 0 }
       if (p.ttl <= 0) G.proj.splice(i, 1);
     }
-    if (!G.done) { const rk = [...G.P].sort((x, y) => { const X = G.sides[x], Y = G.sides[y]; return X.fin && Y.fin ? X.fin - Y.fin : X.fin ? -1 : Y.fin ? 1 : Y.lapZ - X.lapZ }); rk.forEach((x, i) => G.sides[x].place = i + 1); G.rank = rk } /* xmas-p9 places for any number */
+    if (!G.done) { const rk = [...G.P].sort((x, y) => { const X = G.sides[x], Y = G.sides[y]; return X.fin && Y.fin ? X.fin - Y.fin : X.fin ? -1 : Y.fin ? 1 : Y.lapZ - X.lapZ }); rk.forEach((x, i) => G.sides[x].place = i + 1); G.rank = rk } /* places for any number */
     const PTS = [15, 12, 10, 8, 6, 5];
     if (G.done || !G.scT || G.t - G.scT > .5) { G.scT = G.t; for (const s of G.P) { const d = G.sides[s]; G.sc[s] = G.done ? PTS[d.place - 1] || 4 : Math.max(0, Math.min(100, Math.floor(100 * (d.lapZ || 0) / (LAPS * G.LEN)))) } }
     if (!G.done) {
@@ -414,10 +411,10 @@ window.SledRace = function (E) {
     stats(G); G.rep = (G.rep || 0) + dt; if (G.rep > .5) { G.rep = 0; G.report = true }
   }
 
-  /* ---------- drawing ---------- */
+  /* drawing */
   function skyArt() {
     const c0 = document.createElement('canvas'); c0.width = 1600; c0.height = HY + 40; const c = c0.getContext('2d');
-    const g = c.createLinearGradient(0, 0, 0, HY + 40); g.addColorStop(0, '#0d1640'); g.addColorStop(.45, '#1b2a66'); g.addColorStop(.78, '#33508f'); g.addColorStop(1, '#8FA9D6'); /* sled-p3 sky */ c.fillStyle = g; c.fillRect(0, 0, 1600, HY + 40);
+    const g = c.createLinearGradient(0, 0, 0, HY + 40); g.addColorStop(0, '#0d1640'); g.addColorStop(.45, '#1b2a66'); g.addColorStop(.78, '#33508f'); g.addColorStop(1, '#8FA9D6'); /* sky */ c.fillStyle = g; c.fillRect(0, 0, 1600, HY + 40);
     let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 180; i++) { c.globalAlpha = .3 + r() * .7; c.fillStyle = '#fff'; c.beginPath(); c.arc(r() * 1600, r() * HY * .55, r() * 1.8 + .4, 0, 7); c.fill() } c.globalAlpha = 1;
     for (let k = 0; k < 0; k++) { c.globalAlpha = .16; c.strokeStyle = k ? '#FF8FD0' : '#7DFFC8'; c.lineWidth = 26; c.beginPath(); for (let x = -20; x <= 1620; x += 20) c.lineTo(x, 60 + k * 30 + Math.sin(x * Math.PI / 400 + k) * 22); c.stroke() } c.globalAlpha = 1;
@@ -461,12 +458,12 @@ window.SledRace = function (E) {
   function project(p, cx, cy, cz) { const z = p.w.z - cz; p.s.sc = camD / z; p.s.x = VW / 2 + p.s.sc * (-cx) * XS; p.s.y = HY - p.s.sc * (p.w.y - cy) * VH / 2; p.s.w = p.s.sc * RW * XS; p.cz = z }
   function poly(c, x1, y1, w1, x2, y2, w2, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x1 - w1, y1); c.lineTo(x2 - w2, y2); c.lineTo(x2 + w2, y2); c.lineTo(x1 + w1, y1); c.closePath(); c.fill() }
   function view(c, G, s, t, dt, S) {
-    const d = G.sides[s], segs = G.segs, N = G.N; if (!d) return; /* sl3-p3 guard: solo first frame */
+    const d = G.sides[s], segs = G.segs, N = G.N; if (!d) return; /* guard: solo first frame */
     if (!ART.sky) { ART.sky = pano(); bmp(ART, 'sky') }
     const base = findSeg(G, d.z), bp = (d.z % SEG) / SEG, ps = findSeg(G, d.z + PZ), pp = ((d.z + PZ) % SEG) / SEG;
     const py = lerp(ps.p1.w.y, ps.p2.w.y, pp);
-    const D3 = window.__sl3 && __sl3.on ? __sl3.draw(c, G, s, t, dt, { VW, VH, SEG, PZ, MAX, RW, many: G.P.length > 2 }) : false; /* sl3-p1 */
-    G.d3 = !!D3; /* sl3-p2 */ if (D3) sl3over(c, G, s, t, d, D3); else {
+    const D3 = window.__sl3 && __sl3.on ? __sl3.draw(c, G, s, t, dt, { VW, VH, SEG, PZ, MAX, RW, many: G.P.length > 2 }) : false;
+    G.d3 = !!D3;  if (D3) sl3over(c, G, s, t, d, D3); else {
     c.save(); if (d.shake > 0) c.translate(Math.sin(t * 70) * d.shake * 14, Math.cos(t * 57) * d.shake * 8);
     const off = (img, k, y) => { const ox = Math.floor(((d.bg * k) % 1600 + 1600) % 1600), w1 = Math.min(VW, 1600 - ox); c.drawImage(img, ox, 0, w1, img.height, 0, y, w1, img.height); if (w1 < VW) c.drawImage(img, 0, 0, VW - w1, img.height, w1, y, VW - w1, img.height) };
     off(ART.sky, 1.6, 0); moon(c);
@@ -495,7 +492,7 @@ window.SledRace = function (E) {
     }
     // dynamic things bucketed by segment
     const bucket = {}, putB = (z, o) => { const sg = findSeg(G, z), n = (sg.i - base.i + N) % N; if (n >= DRAW) return; o.pp = (z % SEG) / SEG; (bucket[n] = bucket[n] || []).push(o) };
-    const RV = G.P.filter(x => x !== s); let o = RV[0], od = G.sides[o], bzMin = 1e12; for (const x of RV) { let q = d.z - G.sides[x].z; if (q < 0) q += G.LEN; if (q > 0 && q < bzMin && !G.sides[x].fin) { bzMin = q; o = x; od = G.sides[x] } } /* xmas-p9 o = closest sled behind, for the arrow */
+    const RV = G.P.filter(x => x !== s); let o = RV[0], od = G.sides[o], bzMin = 1e12; for (const x of RV) { let q = d.z - G.sides[x].z; if (q < 0) q += G.LEN; if (q > 0 && q < bzMin && !G.sides[x].fin) { bzMin = q; o = x; od = G.sides[x] } } /* o = closest sled behind, for the arrow */
     for (const x of RV) putB(G.sides[x].z + PZ, { k: 'rival', s: x });
     for (const h of G.haz) putB(h.z, { k: 'coal', x: h.x }); for (const p of G.proj) putB(p.z, { k: 'ball', x: p.x });
     for (let n = DRAW - 1; n >= 1; n--) {
@@ -511,7 +508,7 @@ window.SledRace = function (E) {
       if (sg.canes) for (const cn of sg.canes) if (!d.got.has(cn.id)) { const w = .12 * RW * sc * XS, h = w * 120 / 56, X = sg.p1.s.x + sc * cn.x * RW * XS; drawClip(c, SPR.candy, X - w / 2, sg.p1.s.y - h - Math.abs(Math.sin(t * 3 + cn.id)) * h * .15, w, h, clip) }
       if (bucket[n]) for (const it of bucket[n]) {
         const a = sg.p1.s, b = sg.p2.s, sx0 = lerp(a.x, b.x, it.pp), sy0 = lerp(a.y, b.y, it.pp), k = lerp(a.sc, b.sc, it.pp) * RW * XS;
-        if (it.k === 'rival') { const o = it.s, rd = G.sides[o], rw = k * .28, cd = n * SEG + it.pp * SEG - bp * SEG; if (cd < SEG * 2.5) continue; c.globalAlpha = cd < PZ * .8 ? .55 : 1; rider(c, sx0 + rd.x * k, sy0, rw, { ...G.look[o], seat: o, col: G.col[o], lean: rd.lean, t, spin: rd.spinA, hop: rd.hop, inv: rd.inv > 0 }); if (rd.drift) sparks(c, sx0 + rd.x * k, sy0, rw, rd, t); tag(c, G.names[o], G.col[o], sx0 + rd.x * k, sy0 - rw * 1.5, Math.max(30, Math.min(44, rw * .26))) /* sbig-p1 */ }
+        if (it.k === 'rival') { const o = it.s, rd = G.sides[o], rw = k * .28, cd = n * SEG + it.pp * SEG - bp * SEG; if (cd < SEG * 2.5) continue; c.globalAlpha = cd < PZ * .8 ? .55 : 1; rider(c, sx0 + rd.x * k, sy0, rw, { ...G.look[o], seat: o, col: G.col[o], lean: rd.lean, t, spin: rd.spinA, hop: rd.hop, inv: rd.inv > 0 }); if (rd.drift) sparks(c, sx0 + rd.x * k, sy0, rw, rd, t); tag(c, G.names[o], G.col[o], sx0 + rd.x * k, sy0 - rw * 1.5, Math.max(30, Math.min(44, rw * .26)))  }
         if (it.k !== 'rival' && n < 4) continue;
         if (it.k === 'coal') { const w = k * .24; drawClip(c, SPR.coal, sx0 + it.x * k - w / 2, sy0 - w * .62, w, w * .62, clip) }
         if (it.k === 'ball') { const r = k * .065; c.fillStyle = 'rgba(255,255,255,.5)'; for (let j = 1; j < 5; j++) { c.beginPath(); c.arc(sx0 + it.x * k, sy0 - r * 2.2 + j * r * .5, r * (1 - j * .18), 0, 7); c.fill() } c.fillStyle = 'rgba(40,50,120,.25)'; c.beginPath(); c.ellipse(sx0 + it.x * k, sy0, r, r * .3, 0, 0, 7); c.fill(); icon(c, 'snowball', sx0 + it.x * k, sy0 - r * 2.2, r * 1.3) }
@@ -519,7 +516,7 @@ window.SledRace = function (E) {
       c.globalAlpha = 1;
     }
     // rival close behind
-    let bz = (d.z) - od.z; if (bz < 0) bz += G.LEN; if (bz > 0 && bz < SEG * 30 && !od.fin) { const side = od.x < d.x ? -1 : 1; c.globalAlpha = .9; c.fillStyle = G.col[o]; c.beginPath(); const ax = VW / 2 + side * 250, ay = VH * .62; c.moveTo(ax + side * 26, ay); c.lineTo(ax - side * 6, ay - 20); c.lineTo(ax - side * 6, ay + 20); c.fill(); text(c, G.names[o], ax - side * 74, ay, 36, '#fff', 'center', 'rgba(0,0,0,.6)') /* sbig-p1 */; c.globalAlpha = 1 }
+    let bz = (d.z) - od.z; if (bz < 0) bz += G.LEN; if (bz > 0 && bz < SEG * 30 && !od.fin) { const side = od.x < d.x ? -1 : 1; c.globalAlpha = .9; c.fillStyle = G.col[o]; c.beginPath(); const ax = VW / 2 + side * 250, ay = VH * .62; c.moveTo(ax + side * 26, ay); c.lineTo(ax - side * 6, ay - 20); c.lineTo(ax - side * 6, ay + 20); c.fill(); text(c, G.names[o], ax - side * 74, ay, 36, '#fff', 'center', 'rgba(0,0,0,.6)') ; c.globalAlpha = 1 }
     for (const p of G.proj) if (p.tg === s) { let q = (d.z + PZ) - p.z; if (q < 0) q += G.LEN; if (q < SEG * 45) { const bl = Math.floor(t * 8) % 2; c.fillStyle = bl ? '#FF4F7B' : '#fff'; c.beginPath(); c.arc(VW / 2, VH - 26, 22, 0, 7); c.fill(); text(c, '!', VW / 2, VH - 25, 34, bl ? '#fff' : '#FF4F7B') } }
     snowfall(c, t, d);
     // me
@@ -530,33 +527,33 @@ window.SledRace = function (E) {
     if (d.drift) sparks(c, VW / 2 + d.lean * 10, myY, mw, d, t);
     if (d.boost > 0) flames(c, VW / 2 + d.lean * 10, myY, mw, t);
     c.restore();
-    } /* sl3-p1 end of the flat picture */
-    const hs = G.P.length > 2 ? 1.45 : 1, VW0 = VW, VH0 = VH; if (hs !== 1) { c.save(); c.scale(hs, hs); VW /= hs; VH /= hs } /* xmas-p9 bigger HUD in small views */
+    } /* end of the flat picture */
+    const hs = G.P.length > 2 ? 1.45 : 1, VW0 = VW, VH0 = VH; if (hs !== 1) { c.save(); c.scale(hs, hs); VW /= hs; VH /= hs } /* bigger HUD in small views */
     hud(c, G, s, t, S);
     // pops
-    const pl = G.pops[s]; if (D3) pl.length = 0; /* sl3-p1 quiet */ for (let i = pl.length - 1; i >= 0; i--) { const p = pl[i]; p.t += dt; if (p.t > 1.3) { pl.splice(i, 1); continue } const k = p.t < .12 ? p.t / .12 : 1; c.globalAlpha = Math.max(0, Math.min(1, (1.3 - p.t) / .4)); c.save(); c.translate(VW / 2, VH * .3 + (pl.length - 1 - i) * 74 - p.t * 30); c.scale(.6 + .4 * k, .6 + .4 * k); c.rotate(-.05); text(c, p.s, 0, 0, p.size, p.col, 'center', '#1C1B3A'); c.restore(); c.globalAlpha = 1 }
-    // start lights (Mario Kart style) while the TV counts down, then GO
-    const pub = S && S.pub, ready = pub && pub.phase === 'ready', now = window.L && L.now ? L.now() : Date.now(); G.ready = !!ready /* tg-p26 ready */;
+    const pl = G.pops[s]; if (D3) pl.length = 0; /* quiet */ for (let i = pl.length - 1; i >= 0; i--) { const p = pl[i]; p.t += dt; if (p.t > 1.3) { pl.splice(i, 1); continue } const k = p.t < .12 ? p.t / .12 : 1; c.globalAlpha = Math.max(0, Math.min(1, (1.3 - p.t) / .4)); c.save(); c.translate(VW / 2, VH * .3 + (pl.length - 1 - i) * 74 - p.t * 30); c.scale(.6 + .4 * k, .6 + .4 * k); c.rotate(-.05); text(c, p.s, 0, 0, p.size, p.col, 'center', '#1C1B3A'); c.restore(); c.globalAlpha = 1 }
+    // start lights while the TV counts down, then GO
+    const pub = S && S.pub, ready = pub && pub.phase === 'ready', now = window.L && L.now ? L.now() : Date.now(); G.ready = !!ready /* ready */;
     if (ready || G.t < 1.2) {
       const cnt = ready && pub.dl ? Math.ceil((pub.dl - now) / 1000) : 0, go = !ready, lx = VW / 2, ly = G.d3 ? 118 : 250, a = go ? Math.max(0, 1 - Math.max(0, G.t - .6) / .6) : 1;
-      c.save(); if (G.d3) { /* sl3-p4 lights only, 62% size, near the top */ c.translate(lx, ly); c.scale(.62, .62); c.translate(-lx, -ly) } c.globalAlpha = a; c.strokeStyle = '#1C1B3A'; c.lineWidth = 6; c.beginPath(); c.moveTo(lx, -400); c.lineTo(lx, ly - 70); c.stroke();
+      c.save(); if (G.d3) { /* lights only, 62% size, near the top */ c.translate(lx, ly); c.scale(.62, .62); c.translate(-lx, -ly) } c.globalAlpha = a; c.strokeStyle = '#1C1B3A'; c.lineWidth = 6; c.beginPath(); c.moveTo(lx, -400); c.lineTo(lx, ly - 70); c.stroke();
       c.fillStyle = '#1C1B3A'; rr(c, lx - 150, ly - 70, 300, 120, 30); c.fill(); c.lineWidth = 5; c.strokeStyle = '#fff'; c.stroke();
       for (let i = 0; i < 3; i++) { const on = go || cnt <= 3 - i && cnt > 0, col = go ? '#3DD68C' : '#FF4F5E'; c.fillStyle = on ? col : '#3A3A5A'; if (on) { c.shadowColor = col; c.shadowBlur = 30 } c.beginPath(); c.arc(lx - 90 + i * 90, ly - 10, 34, 0, 7); c.fill(); c.shadowBlur = 0 }
       if (!G.d3) text(c, go ? 'GO!' : cnt > 3 || !cnt ? 'Get ready!' : String(cnt), lx, ly + 110, go ? 110 : cnt > 3 || !cnt ? 60 : 96, go ? '#3DD68C' : '#fff', 'center', '#1C1B3A'); c.globalAlpha = 1; c.restore();
     }
-    if (d.fin && G.d3) { /* sl3-p7 no big words at the finish in 3D: the 3D confetti, fireworks and the place badge say it */ }
+    if (d.fin && G.d3) { /* no big words at the finish in 3D: the 3D confetti, fireworks and the place badge say it */ }
     else if (d.fin) { c.fillStyle = 'rgba(28,27,84,.35)'; c.fillRect(0, 0, VW, VH);
       if (d.place === 1) { const ft = G.t - d.fin, CL = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF', '#FF5FB8', '#fff']; for (let i = 0; i < 70; i++) { const sx = (i * 137.5) % VW, sp = 140 + (i * 53) % 160, yy = (ft * sp + (i * 97) % VH) % (VH + 40) - 20, xx = sx + Math.sin(ft * 3 + i) * 18; c.save(); c.translate(xx, yy); c.rotate(ft * 4 + i); c.fillStyle = CL[i % 6]; c.fillRect(-6, -3, 12, 6); c.restore() } } { const ft2 = G.t - d.fin, u2 = Math.min(1, ft2 / .45), sc2 = 1 + .9 * Math.pow(1 - u2, 3) - .14 * Math.sin(u2 * Math.PI), PC = ['#FFD24A', '#E6EEFF', '#F2A65E'][d.place - 1] || '#D8E2FF'; /* nr6-sledmoment */
         c.save(); c.translate(VW / 2, VH * .42); c.scale(sc2, sc2); text(c, ORD[d.place], 0, 0, 200, PC, 'center', '#1C1B3A'); c.restore();
         c.globalAlpha = Math.min(1, Math.max(0, (ft2 - .25) / .3)); text(c, d.place === 1 ? 'You won the race!' : d.place <= 3 && G.P.length > 3 ? 'On the podium!' : 'Nice race!', VW / 2, VH * .58, 48, '#fff', 'center', '#1C1B3A'); c.globalAlpha = 1 } }
     if (hs !== 1) { c.restore(); VW = VW0; VH = VH0 }
   }
-  function sl3over(c, G, s, t, d, D3) { /* sl3-p1 */
-    const tg = (D3.tags || []).filter(q => q.d <= 45 && q.d >= 2.2).sort((a, b) => a.d - b.d).slice(0, 3), box = []; /* sl3-p2 no overlaps */
-    for (const q of tg) { q.sz = Math.round(Math.max(15, Math.min(19, 19 - (q.d - 4) * .15)) * (G.P.length > 2 ? 1.2 : 1)); /* sl3-p11 smaller */ /* sl3-p9 small tags, like Mario Kart */ c.font = `900 ${q.sz}px ui-rounded, Nunito, system-ui, sans-serif`; const w = c.measureText(G.names[q.s] || '').width + q.sz + 10, h = q.sz * 1.6; q.ty = q.y - q.sz * 1.3; for (let it = 0; it < 6; it++) { const hit = box.find(b => Math.abs(b.x - q.x) < (b.w + w) / 2 && Math.abs(b.y - q.ty) < (b.h + h) / 2); if (!hit) break; q.ty = hit.y - (hit.h + h) / 2 - 2 } box.push({ x: q.x, y: q.ty, w, h }) }
+  function sl3over(c, G, s, t, d, D3) {
+    const tg = (D3.tags || []).filter(q => q.d <= 45 && q.d >= 2.2).sort((a, b) => a.d - b.d).slice(0, 3), box = []; /* no overlaps */
+    for (const q of tg) { q.sz = Math.round(Math.max(15, Math.min(19, 19 - (q.d - 4) * .15)) * (G.P.length > 2 ? 1.2 : 1)); /* smaller */  c.font = `900 ${q.sz}px ui-rounded, Nunito, system-ui, sans-serif`; const w = c.measureText(G.names[q.s] || '').width + q.sz + 10, h = q.sz * 1.6; q.ty = q.y - q.sz * 1.3; for (let it = 0; it < 6; it++) { const hit = box.find(b => Math.abs(b.x - q.x) < (b.w + w) / 2 && Math.abs(b.y - q.ty) < (b.h + h) / 2); if (!hit) break; q.ty = hit.y - (hit.h + h) / 2 - 2 } box.push({ x: q.x, y: q.ty, w, h }) }
     for (const q of tg.slice().reverse()) { c.globalAlpha = Math.min(1, (45 - q.d) / 8); tag(c, G.names[q.s], G.col[q.s], q.x, q.ty, q.sz); c.globalAlpha = 1 }
     const RV = G.P.filter(x => x !== s); let o = null, bzMin = 1e12; for (const x of RV) { let q = d.z - G.sides[x].z; if (q < 0) q += G.LEN; if (q > 0 && q < bzMin && !G.sides[x].fin) { bzMin = q; o = x } }
-    if (o && bzMin < SEG * 30 && !d.fin) { const od = G.sides[o], side = od.x < d.x ? -1 : 1; c.globalAlpha = .92; c.fillStyle = G.col[o]; c.beginPath(); const ax = VW / 2 + side * 250, ay = VH * .62; c.moveTo(ax + side * 18, ay); c.lineTo(ax - side * 4, ay - 14); c.lineTo(ax - side * 4, ay + 14); c.fill(); /* sl3-p11 small marker: colour dot + initial, no big name */ c.beginPath(); c.arc(ax - side * 26, ay, 17, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); text(c, ((G.names[o] || '?').replace(/^Bot /, '')[0] || '?').toUpperCase(), ax - side * 26, ay + 1, 20, '#fff', 'center'); c.globalAlpha = 1 }
+    if (o && bzMin < SEG * 30 && !d.fin) { const od = G.sides[o], side = od.x < d.x ? -1 : 1; c.globalAlpha = .92; c.fillStyle = G.col[o]; c.beginPath(); const ax = VW / 2 + side * 250, ay = VH * .62; c.moveTo(ax + side * 18, ay); c.lineTo(ax - side * 4, ay - 14); c.lineTo(ax - side * 4, ay + 14); c.fill(); /* small marker: colour dot + initial, no big name */ c.beginPath(); c.arc(ax - side * 26, ay, 17, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); text(c, ((G.names[o] || '?').replace(/^Bot /, '')[0] || '?').toUpperCase(), ax - side * 26, ay + 1, 20, '#fff', 'center'); c.globalAlpha = 1 }
     for (const p of G.proj) if (p.tg === s) { let q = (d.z + PZ) - p.z; if (q < 0) q += G.LEN; if (q < SEG * 45) { const bl = Math.floor(t * 8) % 2; c.fillStyle = bl ? '#FF4F7B' : '#fff'; c.beginPath(); c.arc(VW / 2, VH - 26, 22, 0, 7); c.fill(); text(c, '!', VW / 2, VH - 25, 34, bl ? '#fff' : '#FF4F7B') } }
   }
   function bank(c, sg, clip, n) {
@@ -615,44 +612,43 @@ window.SledRace = function (E) {
     const e = PL[pl] = { cv, w, h }; if (window.createImageBitmap) createImageBitmap(cv).then(b => e.cv = b).catch(() => { }); return e;
   }
   function hud(c, G, s, t, S) {
-    // same layout in both halves, like Mario Kart: item top-left, candy canes + lap bottom-left, place bottom-right
     const d = G.sides[s], pl = d.place;
-    const bs = G.d3 ? 112 : 128, bx = G.d3 ? 30 : 24, by = G.d3 ? 28 : 22; const em3 = G.d3 && !d.item && !(d.roul > 0); if (G.d3 && em3) { /* sl3-p7 empty slot: deep glass ring in my colour + faint present */ const cx = bx + bs / 2, cy = by + bs / 2, gq = c.createRadialGradient(cx - bs * .12, cy - bs * .16, 4, cx, cy, bs / 2); gq.addColorStop(0, 'rgba(70,86,170,.92)'); gq.addColorStop(1, 'rgba(16,22,62,.92)'); c.fillStyle = gq; c.beginPath(); c.arc(cx, cy, bs / 2 - 4, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 7; c.strokeStyle = '#F2559A'; c.stroke(); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.beginPath(); c.arc(cx, cy, bs / 2 - 13, 0, 7); c.stroke();
+    const bs = G.d3 ? 112 : 128, bx = G.d3 ? 30 : 24, by = G.d3 ? 28 : 22; const em3 = G.d3 && !d.item && !(d.roul > 0); if (G.d3 && em3) { /* empty slot: deep glass ring in my colour + faint present */ const cx = bx + bs / 2, cy = by + bs / 2, gq = c.createRadialGradient(cx - bs * .12, cy - bs * .16, 4, cx, cy, bs / 2); gq.addColorStop(0, 'rgba(70,86,170,.92)'); gq.addColorStop(1, 'rgba(16,22,62,.92)'); c.fillStyle = gq; c.beginPath(); c.arc(cx, cy, bs / 2 - 4, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 7; c.strokeStyle = '#F2559A'; c.stroke(); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.beginPath(); c.arc(cx, cy, bs / 2 - 13, 0, 7); c.stroke();
       c.save(); c.globalAlpha = .38 + .1 * Math.sin(t * 3); c.fillStyle = '#fff'; const u = bs * .16; rr(c, cx - u * 1.3, cy - u * .55, u * 2.6, u * 2, 6); c.fill(); rr(c, cx - u * 1.5, cy - u * 1.1, u * 3, u * .7, 5); c.fill(); c.fillStyle = G.col[s]; c.fillRect(cx - u * .22, cy - u * 1.1, u * .44, u * 2.55); c.strokeStyle = '#fff'; c.lineWidth = u * .3; c.beginPath(); c.ellipse(cx - u * .5, cy - u * 1.35, u * .5, u * .3, -.4, 0, 7); c.ellipse(cx + u * .5, cy - u * 1.35, u * .5, u * .3, .4, 0, 7); c.stroke(); c.restore() }
-    else if (G.d3) { /* sl3-p3 Kart ring */ c.globalAlpha = 1; /* sl3-p4 bright when empty */ const gq = c.createRadialGradient(bx + bs * .4, by + bs * .35, 4, bx + bs / 2, by + bs / 2, bs / 2); gq.addColorStop(0, 'rgba(255,255,255,.95)'); gq.addColorStop(1, em3 ? 'rgba(170,205,255,.9)' : 'rgba(200,215,255,.85)'); c.fillStyle = gq; c.beginPath(); c.arc(bx + bs / 2, by + bs / 2, bs / 2 - 4, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 7; c.strokeStyle = '#F2559A'; c.stroke(); c.globalAlpha = 1 } else { c.fillStyle = 'rgba(12,18,52,.88)'; c.beginPath(); c.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); c.fill(); c.lineWidth = 7; c.strokeStyle = d.item ? '#F2559A' : G.col[s]; c.stroke() } /* tg-p15 */
-    const k = d.roul > 0 ? ['snowball', 'coal', 'rocket', 'cocoa'][Math.floor(t * 14) % 4] : d.item; if (k) icon(c, k, bx + bs / 2, by + bs / 2 + 4, 42); else if (G.d3) { } /* sl3-p2/p3 empty slot, no word */ else text(c, 'ITEM', bx + bs / 2, by + bs / 2 + 2, 32, 'rgba(255,255,255,.6)', 'center') /* tg-p15 label */;
+    else if (G.d3) { /* Kart ring */ c.globalAlpha = 1; /* bright when empty */ const gq = c.createRadialGradient(bx + bs * .4, by + bs * .35, 4, bx + bs / 2, by + bs / 2, bs / 2); gq.addColorStop(0, 'rgba(255,255,255,.95)'); gq.addColorStop(1, em3 ? 'rgba(170,205,255,.9)' : 'rgba(200,215,255,.85)'); c.fillStyle = gq; c.beginPath(); c.arc(bx + bs / 2, by + bs / 2, bs / 2 - 4, 0, 7); c.fill(); c.lineWidth = 12; c.strokeStyle = '#fff'; c.stroke(); c.lineWidth = 7; c.strokeStyle = '#F2559A'; c.stroke(); c.globalAlpha = 1 } else { c.fillStyle = 'rgba(12,18,52,.88)'; c.beginPath(); c.arc(bx + bs / 2, by + bs / 2, bs / 2, 0, 7); c.fill(); c.lineWidth = 7; c.strokeStyle = d.item ? '#F2559A' : G.col[s]; c.stroke() }
+    const k = d.roul > 0 ? ['snowball', 'coal', 'rocket', 'cocoa'][Math.floor(t * 14) % 4] : d.item; if (k) icon(c, k, bx + bs / 2, by + bs / 2 + 4, 42); else if (G.d3) { } /* p3 empty slot, no word */ else text(c, 'ITEM', bx + bs / 2, by + bs / 2 + 2, 32, 'rgba(255,255,255,.6)', 'center') /* label */;
     if (d.item && !d.roul) text(c, 'Tap to use', bx + bs / 2, by + bs + 24, 30, '#fff', 'center', '#1C1B3A');
     // name tag top-right
     c.font = '900 30px ui-rounded, Nunito, system-ui, sans-serif'; const nw = c.measureText(G.names[s]).width + 96, tx0 = G.P.length > 2 ? (VW - nw) / 2 : VW - 24 - nw; /* fix5-sl */ /* un33 */ c.fillStyle = '#fff'; rr(c, tx0, 26, nw, 60, 30); c.fill(); c.lineWidth = 5; c.strokeStyle = G.col[s]; c.stroke(); headAt(c, s, tx0 + 32, 56, 24); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.beginPath(); c.arc(tx0 + 32, 56, 24, 0, 7); c.stroke(); text(c, G.names[s], tx0 + 66, 57, 30, '#2A2D3A', 'left', '#fff');
-    if (G.d3) { /* sl3-p3 Kart-style pill: candy canes + lap, small, bottom-left */ const cf = G.t - (d.caneT || -9) < .25, lf = G.t - (d.lostT || -9) < 1.2, px = 30, py = VH - 84, ph = 58, pw = 300; c.fillStyle = 'rgba(255,255,255,.96)'; rr(c, px, py, pw, ph, 29); c.fill(); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.stroke();
+    if (G.d3) { /* Kart-style pill: candy canes + lap, small, bottom-left */ const cf = G.t - (d.caneT || -9) < .25, lf = G.t - (d.lostT || -9) < 1.2, px = 30, py = VH - 84, ph = 58, pw = 300; c.fillStyle = 'rgba(255,255,255,.96)'; rr(c, px, py, pw, ph, 29); c.fill(); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.stroke();
       c.drawImage(SPR.candy, px + 20, py + 11, 17, 37); text(c, String(d.canes).padStart(2, '0'), px + 48, py + ph / 2 + 1, cf ? 40 : 36, lf || d.canes >= 10 ? '#E23B6A' : '#2A2D3A', 'left', '#fff'); if (lf && d.lost) text(c, `-${d.lost}`, px + 56, py - 18 - (G.t - d.lostT) * 30, 30, '#FF6B8A', 'left', '#1C1B3A');
       c.fillStyle = 'rgba(42,45,58,.18)'; c.fillRect(px + 118, py + 12, 3, ph - 24); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#fff' : '#1C1B3A'; c.fillRect(px + 138 + i * 8, py + ph / 2 - 12 + j * 8, 8, 8) } text(c, `${clamp(d.lapN, 1, LAPS)}/${LAPS}`, px + 172, py + ph / 2 + 1, 36, d.lapN >= LAPS && !d.fin && Math.floor(G.t * 3) % 2 ? '#F2559A' : '#2A2D3A', 'left', '#fff') } else {
     // canes + lap
-    c.save(); c.translate(22, -10); /* nr6-sled */ c.translate(0, VH); c.scale(1.3, 1.3); c.translate(0, -VH); /* sbig-p1 */
+    c.save(); c.translate(22, -10); /* nr6-sled */ c.translate(0, VH); c.scale(1.3, 1.3); c.translate(0, -VH);
     c.fillStyle = 'rgba(12,18,52,.92)'; rr(c, 22, VH - 72, 250, 50, 25); c.fill(); c.lineWidth = 5; c.strokeStyle = G.col[s]; c.stroke(); c.drawImage(SPR.candy, 36, VH - 67, 17, 37); const cf = G.t - (d.caneT || -9) < .25, lf = G.t - (d.lostT || -9) < 1.2; text(c, String(d.canes).padStart(2, '0'), 62, VH - 46, cf ? 38 : 32, lf ? '#FF6B8A' : d.canes >= 10 ? '#FFD24A' : '#fff', 'left'); if (lf && d.lost) text(c, `-${d.lost}`, 70, VH - 92 - (G.t - d.lostT) * 30, 30, '#FF6B8A', 'left', '#1C1B3A');
-    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(124, VH - 64, 3, 34); text(c, 'CANES', 30, VH - 92, 26, '#fff', 'left', '#1C1B3A'); text(c, 'LAP', 142, VH - 92, 26, '#fff', 'left', '#1C1B3A') /* tg-p28 lbl */ /* tg-p26 hudlbl */;
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(124, VH - 64, 3, 34); text(c, 'CANES', 30, VH - 92, 26, '#fff', 'left', '#1C1B3A'); text(c, 'LAP', 142, VH - 92, 26, '#fff', 'left', '#1C1B3A') /* lbl */ /* hudlbl */;
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#fff' : '#1C1B3A'; c.fillRect(142 + i * 7, VH - 57 + j * 7, 7, 7) } text(c, `${clamp(d.lapN, 1, LAPS)}/${LAPS}`, 172, VH - 46, 32, d.lapN >= LAPS && !d.fin && Math.floor(G.t * 3) % 2 ? '#FF5FB8' : '#fff', 'left');
     c.restore(); /* nr6-sled */ }
     // place, bottom-right, bounces when it changes
     if (d.lastPl !== pl) { d.lastPl = pl; d.plT = G.t } const bz = G.t - (d.plT || -9) < .5 ? 1 + Math.sin((G.t - d.plT) / .5 * Math.PI) * .35 : 1;
-    if (!G.ready) { const PI2 = placeImg(pl); c.save(); c.translate(VW - 8 - PI2.w / 2, VH - 30 - 60); c.scale(bz, bz); c.drawImage(PI2.cv, -PI2.w / 2, -PI2.h + 70, PI2.w, PI2.h); c.restore() } /* tg-p26 noplace */
+    if (!G.ready) { const PI2 = placeImg(pl); c.save(); c.translate(VW - 8 - PI2.w / 2, VH - 30 - 60); c.scale(bz, bz); c.drawImage(PI2.cv, -PI2.w / 2, -PI2.h + 70, PI2.w, PI2.h); c.restore() } /* noplace */
     if (false) { c.save(); c.font = '900 128px ui-rounded, Nunito, system-ui, sans-serif'; c.textBaseline = 'alphabetic'; c.textAlign = 'left'; const w1 = c.measureText(String(pl)).width; c.font = '900 54px ui-rounded, Nunito, system-ui, sans-serif'; const suf = ['', 'st', 'nd', 'rd'][pl] || 'th', w2 = c.measureText(suf).width;
     const px = VW - 34 - w1 - w2, py = VH - 30; c.translate(px + (w1 + w2) / 2, py - 50); c.scale(bz, bz); c.translate(-(px + (w1 + w2) / 2), -(py - 50)); c.translate(px, py); c.transform(1, 0, -.16, 1, 0, 0);
     const g = c.createLinearGradient(0, -110, 0, 0); if (pl === 1) { g.addColorStop(0, '#FFF3A0'); g.addColorStop(.5, '#FFD24A'); g.addColorStop(1, '#F59B1D') } else { g.addColorStop(0, '#E8F4FF'); g.addColorStop(1, '#5FB0FF') }
     c.lineWidth = 14; c.strokeStyle = '#1C1B3A'; c.lineJoin = 'round'; c.font = '900 128px ui-rounded, Nunito, system-ui, sans-serif'; c.strokeText(String(pl), 0, 0); c.fillStyle = g; c.fillText(String(pl), 0, 0);
     c.font = '900 54px ui-rounded, Nunito, system-ui, sans-serif'; c.strokeText(suf, w1 + 2, 0); c.fillText(suf, w1 + 2, 0); c.restore() }
-    { const fi = G.d3 ? 4 : VW > 900 ? 30 : 16; c.lineWidth = G.d3 ? 8 : 8; c.strokeStyle = G.col[s]; rr(c, fi, fi, VW - fi * 2, VH - fi * 2, G.d3 ? 10 : 22); c.stroke() } /* sled-p3 frame; sl3-p2 on the edge in 3D */
+    { const fi = G.d3 ? 4 : VW > 900 ? 30 : 16; c.lineWidth = G.d3 ? 8 : 8; c.strokeStyle = G.col[s]; rr(c, fi, fi, VW - fi * 2, VH - fi * 2, G.d3 ? 10 : 22); c.stroke() } /* frame; on the edge in 3D */
     if (!G.d3 && G.t > 1.4 && G.t < 6.5) { c.globalAlpha = Math.max(0, Math.min(1, (6.5 - G.t) / 1.5, (G.t - 1.4) * 3)); text(c, 'Hold a turn to drift, let go to boost', VW / 2, VH * .17, 24, '#fff', 'center', '#1C1B3A') /* bugs2-sl smaller so it clears the ITEM box */; c.globalAlpha = 1 }
   }
-  function draw(c, G, t, dt, S) { const t0 = performance.now(); let bl = 0; /* sl3-p2 bleed */ if (window.__sl3 && __sl3.on && __sl3.ok && !__sl3.dead && window.__slBleed !== 0 && c.getTransform && c.canvas) { const tf = c.getTransform(), k = tf.a || 1, wn = c.canvas.width / k, hn = c.canvas.height / k; if (wn > W0 * 1.01 || hn > H0 * 1.01) { bl = 1; c.save(); c.translate(-tf.e / k, -tf.f / k); W = Math.min(wn, H0 * 2.6); H = hn; VW = W / 2; VH = H } } G.bleed = bl; draw2(c, G, t, dt, S); if (bl) { c.restore(); W = W0; H = H0; VW = W / 2; VH = H } const ms = performance.now() - t0; G.ms = G.ms ? G.ms * .95 + ms * .05 : ms; G.draw = DRAW }
+  function draw(c, G, t, dt, S) { const t0 = performance.now(); let bl = 0; /* bleed */ if (window.__sl3 && __sl3.on && __sl3.ok && !__sl3.dead && window.__slBleed !== 0 && c.getTransform && c.canvas) { const tf = c.getTransform(), k = tf.a || 1, wn = c.canvas.width / k, hn = c.canvas.height / k; if (wn > W0 * 1.01 || hn > H0 * 1.01) { bl = 1; c.save(); c.translate(-tf.e / k, -tf.f / k); W = Math.min(wn, H0 * 2.6); H = hn; VW = W / 2; VH = H } } G.bleed = bl; draw2(c, G, t, dt, S); if (bl) { c.restore(); W = W0; H = H0; VW = W / 2; VH = H } const ms = performance.now() - t0; G.ms = G.ms ? G.ms * .95 + ms * .05 : ms; G.draw = DRAW }
   function draw2(c, G, t, dt, S) {
     if (dt > .026 && dt < .2) { slowT += dt; if (slowT > 1.5 && DRAW > 95) { DRAW = 95; slowT = 0 } } else slowT = Math.max(0, slowT - dt * .5);
-    if (G.P.length > 2) return drawMany(c, G, t, dt, S); /* xmas-p9 */
+    if (G.P.length > 2) return drawMany(c, G, t, dt, S);
     for (const s of G.P.slice(0, 2)) { const ox = s === G.P[0] ? 0 : VW; c.save(); c.beginPath(); c.rect(ox, 0, VW, VH); c.clip(); c.translate(ox, 0); view(c, G, s, t, dt, S); c.restore() }
     c.fillStyle = '#1C1B3A'; c.fillRect(VW - 4, 0, 8, VH);
-    // minimap in the middle, racer heads on it (like Mario Kart)
+    // minimap in the middle, racer heads on it
     if (G.done && !G.endT) G.endT = G.t;
-    if (G.d3 && window.__slMap9 !== 0) { if (G.t > 1.3) for (const k of [0, 1]) mapAt(c, G, VW * (k + .5), 96, 56, 11); return } /* sl3-p9 3D: a small map at the top of each view, not across the middle */
+    if (G.d3 && window.__slMap9 !== 0) { if (G.t > 1.3) for (const k of [0, 1]) mapAt(c, G, VW * (k + .5), 96, 56, 11); return } /* 3D: a small map at the top of each view, not across the middle */
     const R = 112, cx = VW, cy = VH * .5;
     const [x0, x1, y0, y1] = G.mb, sk = (R * 1.7) / Math.max(x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, P = ([a, b]) => [cx + (a - mx) * sk, cy + (b - my) * sk];
     c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < G.N; i += 6) { const [a, b] = P(G.map[i]); i ? c.lineTo(a, b) : c.moveTo(a, b) } c.closePath();
@@ -661,8 +657,7 @@ window.SledRace = function (E) {
     const order = G.P.slice(0, 2).sort((a, b) => G.sides[b].place - G.sides[a].place);
     for (const s of order) { const d = G.sides[s], [a, b] = P(G.map[Math.floor((d.z + PZ) / SEG) % G.N]); c.fillStyle = '#fff'; c.beginPath(); c.arc(a, b, 21, 0, 7); c.fill(); headAt(c, s, a, b, 17); c.lineWidth = 4; c.strokeStyle = G.col[s]; c.beginPath(); c.arc(a, b, 18, 0, 7); c.stroke() }
   }
-  /* xmas-p9 3 to 6 racers: Mario Kart style grid. 3-4 = 2x2, 5-6 = 3x2. Each view is drawn at half size with its own wider
-     frame (the road keeps its shape); a spare cell shows the course map and the standings. */
+  /* 3-4 = 2x2, 5-6 = 3x2. Each view is drawn at half size with its own wider frame (the road keeps its shape); a spare cell shows the course map and the standings. */
   function mapAt(c, G, cx, cy, R, hr) {
     const [x0, x1, y0, y1] = G.mb, sk = (R * 1.7) / Math.max(x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, P2 = ([a, b]) => [cx + (a - mx) * sk, cy + (b - my) * sk];
     c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i < G.N; i += 6) { const [a, b] = P2(G.map[i]); i ? c.lineTo(a, b) : c.moveTo(a, b) } c.closePath();

@@ -1,11 +1,7 @@
-/* snd21-p1 (Dec 21) sound pass. Off: ?snd21=0
-   1. every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and short noise bursts lose their hiss
-   2. three old sound names that played nothing get a kit sound
-   3. the winner music and clapping are level with the rest
-   4. games that were silent apart from music get kit sounds for their moves (TV view and TV games on one phone) */
+/* sound pass. every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and short noise bursts lose their hiss 2. three old sound names that played nothing get a kit sound 3. the winner music and clapping are level with the rest 4. games that were silent apart from music get kit sounds for their moves (TV view and TV games on one phone) */
 (function () {
   if (window.__snd21 || /[?&]snd21=0/.test(location.search)) return; const X = window.__snd21 = { n: 0, last: 0 };
-  /* ---------- 1. limiter + soft noise ---------- */
+  /* 1. limiter + soft noise */
   const AN = window.AudioNode && AudioNode.prototype, OFF = window.OfflineAudioContext || function () { };
   if (AN && !AN.__s21) {
     AN.__s21 = 1; const con = AN.connect, dis = AN.disconnect, GEN = new WeakSet(); let kit = 0; X.kit = v => { kit += v };
@@ -32,14 +28,14 @@
   }
   /* harsh wave shapes become soft ones on every page (the TV page already does this in uni2.js) */
   try { const d = Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type'); if (d && d.set && !OscillatorNode.prototype.__s21) { OscillatorNode.prototype.__s21 = 1; Object.defineProperty(OscillatorNode.prototype, 'type', { configurable: true, enumerable: true, get: d.get, set(v) { d.set.call(this, v === 'square' || v === 'sawtooth' ? 'triangle' : v) } }) } } catch (_) { }
-  /* ---------- 3. winner music + clapping ---------- */
+  /* 3. winner music + clapping */
   const MP = window.HTMLMediaElement && HTMLMediaElement.prototype;
   if (MP) { const p = MP.play; MP.play = function () { if (!this.__s21v && /\/(win|cheer)\.mp3/.test(this.currentSrc || this.src || '')) { this.__s21v = 1; try { this.volume *= .55 } catch (_) { } } return p.apply(this, arguments) } }
-  /* ---------- 2. names ---------- */
+  /* 2. names */
   const K = window.LSK; if (!K) return;
   Object.assign(K.alias, { boop: 'tok', bubble: 'pop', pocket: 'plop' });
   const kp = K.play; K.play = function () { if (X.kit) X.kit(1); try { const r = kp.apply(this, arguments); if (r) X.last = performance.now(); return r } finally { if (X.kit) X.kit(-1) } };
-  /* ---------- 4. moves in the silent games ---------- */
+  /* 4. moves in the silent games */
   if (!document.documentElement.classList.contains('tv')) return; // the TV view and the TV games on one phone
   const say = (k, ms, vol, seat) => setTimeout(() => { try { X.n++; L.sfx(k, { vol: vol || 1, seat }) } catch (_) { } }, ms || 0);
   const n = o => o ? Object.keys(o).length : 0, sum = o => { let t = 0; for (const k in o || {}) t += +o[k] || 0; return t };

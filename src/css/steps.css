@@ -1,0 +1,85 @@
+.wksteps {
+  list-style: none;
+  margin: 6px auto 0;
+  padding: 0;
+  width: 100%;
+  max-width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+}
+.wksteps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 18px;
+  padding: 9px 14px 9px 9px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.wksteps i {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  color: #2a2d3a;
+  display: grid;
+  place-items: center;
+}
+.wksteps svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wksteps svg .f {
+  fill: #e0317d;
+  stroke: none;
+}
+.wksteps svg .p {
+  stroke: #e0317d;
+}
+@media (max-height: 760px) {
+  .wksteps {
+    gap: 6px;
+  }
+  .wksteps li {
+    padding: 5px 12px 5px 6px;
+    font-size: 0.86rem;
+  }
+  .wksteps i {
+    flex-basis: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  .wksteps svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-height: 600px) {
+  .wksteps {
+    display: none;
+  }
+}
+/* start card: the person row was squashed to 38px and cut off the picture */
+#modal .sheet.shvb .withl {
+  height: auto;
+  max-height: none;
+  flex: none;
+}
+#modal .sheet.shvb .withl .prow {
+  flex: none;
+  min-height: 72px;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(224, 49, 125, 0.12);
+  margin: 0 0 4px;
+}

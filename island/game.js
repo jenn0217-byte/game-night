@@ -1,5 +1,5 @@
-// Lavi Island game engine (isl-p1). One engine for the TV (both of you, phones as controllers) and the phone (one of you).
-// The caller owns the save: it gives st() (the folded island state) and send(op) (a change entry to save).
+// Lavi Island game engine. One engine for the TV (both of you, phones as controllers) and the phone (one of you).
+// The caller owns the save: it gives st (the folded island state) and send(op) (a change entry to save).
 import { buildWorld } from './world.js';
 import { softFurn, SOFT, TEX } from './soft.js';
 import { initPlay } from './play.js'; // isl-pl playability
@@ -27,11 +27,8 @@ export async function startIsland(o) {
   const { RoomEnvironment } = await import(o.reURL || ROOT + 'vendor/clue3d/RoomEnvironment.js');
   const { GLTFLoader } = await import(ROOT + 'vendor/clue3d/GLTFLoader.js');
   const BGU = await import(ROOT + 'vendor/clue3d/BufferGeometryUtils.js');
-  const GA = { gfxDs: 1.6, gfxLvl: TV ? 2 : 1, gfxBl: .08 }; /* lavi-finish-p1 */
-  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
-     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
-     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
-     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  const GA = { gfxDs: 1.6, gfxLvl: TV ? 2 : 1, gfxBl: .08 };
+  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
@@ -82,7 +79,7 @@ export async function startIsland(o) {
 
         c += texture2D(tB, vUv).rgb * uBl;
         float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
-        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp, no brightening
         c *= vec3(1.015, 1.0, .985);                            // a touch warm
         vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
         c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
@@ -93,13 +90,13 @@ export async function startIsland(o) {
       main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
       main.isXRRenderTarget = true; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
       aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
-    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
       const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
-    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) ;
       scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
         if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
         const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);
@@ -137,10 +134,10 @@ export async function startIsland(o) {
     GA.gfxLit = () => scene.traverse(o => { if (o.isHemisphereLight) { o.color.set('#eef6ff'); o.groundColor.set('#8fae6a'); o.intensity = 1.45 } if (o.isDirectionalLight && o.castShadow) { o.color.set('#fff0d8'); o.intensity = 2.45; o.shadow.intensity = .62 } });
   };
 
-  const cv = o.canvas; /* islsolo-p1 */ const SOLO = /[?&]solo\b/.test(location.search); let _cw = 0, _ch = 0, _cs = -1e9; const _sz = () => { const n = performance.now(); if (n - _cs > 500) { _cs = n; _cw = cv.clientWidth || cv.width; _ch = cv.clientHeight || cv.height } }, W = () => (_sz(), _cw), H = () => (_sz(), _ch);
+  const cv = o.canvas;  const SOLO = /[?&]solo\b/.test(location.search); let _cw = 0, _ch = 0, _cs = -1e9; const _sz = () => { const n = performance.now(); if (n - _cs > 500) { _cs = n; _cw = cv.clientWidth || cv.width; _ch = cv.clientHeight || cv.height } }, W = () => (_sz(), _cw), H = () => (_sz(), _ch);
   const rend = new T.WebGLRenderer({ canvas: cv, antialias: !SOLO, preserveDrawingBuffer: !!o.keep });
   rend.setPixelRatio(TV ? 1 : Math.min(1.5, window.devicePixelRatio || 1)); rend.setSize(W(), H(), false);
-  rend.outputColorSpace = T.SRGBColorSpace; rend.toneMapping = T.NeutralToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap; rend.shadowMap.autoUpdate = false; let shN = 0; /* islfast-p1 shadows every other frame */
+  rend.outputColorSpace = T.SRGBColorSpace; rend.toneMapping = T.NeutralToneMapping; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap; rend.shadowMap.autoUpdate = false; let shN = 0; /* shadows every other frame */
   const sc = new T.Scene(); try { GA.gfx(rend, T, sc) } catch (e) { console.warn('gfx', e) } const pm = new T.PMREMGenerator(rend); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
   const SKY = new T.Color(0x9fd8f0); sc.background = SKY.clone(); sc.fog = new T.Fog(0x9fd8f0, 34, 80);
   const hemi = new T.HemisphereLight(0xfff6ea, 0x6a8a6a, .8); sc.add(hemi);
@@ -151,7 +148,7 @@ export async function startIsland(o) {
   const { hAt, isl, rd, put, inkify, cvt, PLAZA, HOUSE, SHOP, GARDEN, PIER, CAMP, POND, POND2, LV, C_H, river } = Wd;
   let WATERM = null; sc.traverse(x => { if (!WATERM && x.isMesh && x.material && x.material.transparent && x.material.map && x.material.color && x.material.color.getHex() === 0x52c6dc) WATERM = x.material });
 
-  /* ---------- HUD ---------- */
+  /* HUD */
   const hud = o.hud; hud.classList.add('ihud');
   const el = (cls, html, parent) => { const d = document.createElement('div'); d.className = cls; if (html != null) d.innerHTML = html; (parent || hud).appendChild(d); return d };
   const topL = el('ipill itime'), topR = el('ipill itok'), toast = el('itoast'), lab = {}; toast.style.opacity = 0;
@@ -164,7 +161,7 @@ export async function startIsland(o) {
   function scr(v, vi) { if (vi == null) vi = nearView(v); const c = vi ? cam2 : cam, w = split ? W() / 2 : W(), ox = split ? vi * w : 0; const p = v.clone().project(c); const x = (p.x + 1) / 2 * w; return [ox + x, (1 - p.y) / 2 * H(), p.z < 1 && x > -40 && x < w + 40] }
   const splitBar = el('isplit'); splitBar.style.display = 'none';
 
-  /* ---------- colliders + walking ---------- */
+  /* colliders + walking */
   const SOLID = []; // circles [x,z,r] and boxes [x0,z0,x1,z1]
   const BOX = [];
   const WALK = []; // walkable over water: bridges + pier boxes in a rotated frame [cx,cz,ang,hw,hd,y]
@@ -199,8 +196,8 @@ export async function startIsland(o) {
     return true;
   }
 
-  /* ---------- the house inside (a room far away, same scene) ---------- */
-  const IN = new T.Group(); IN.position.set(300, 0, 0); sc.add(IN); IN.visible = false; IN.matrixWorldAutoUpdate = false; /* islfast-p1 rooms skipped while outside */ const RW = 7, RD = 5.6;
+  /* the house inside (a room far away, same scene) */
+  const IN = new T.Group(); IN.position.set(300, 0, 0); sc.add(IN); IN.visible = false; IN.matrixWorldAutoUpdate = false; /* rooms skipped while outside */ const RW = 7, RD = 5.6;
   const HOUSEB = new T.Box3().setFromObject(Wd.HOUSEG); const DOOR = Wd.HOUSEX && Wd.HOUSEX.door || [HOUSE[0], HOUSEB.max.z + .35];
   const room = { wallM: null, floorM: null, items: new Map(), ver: '' };
   function stripeTex(a, b, dots) { return cvt(512, 512, (g, w, h) => { g.fillStyle = a; g.fillRect(0, 0, w, h); g.fillStyle = b; if (a !== b) for (let i = 0; i < 8; i++) { g.fillRect(i * 64, 0, 26, h); g.fillStyle = '#ffffff55'; g.fillRect(i * 64 + 30, 0, 3, h); g.fillRect(i * 64 + 58, 0, 3, h); g.fillStyle = b } /* isl-r5t pin stripes + paper fibre so walls read as wallpaper */ { const r = (() => { let s = 3; return () => (s = (s * 16807) % 2147483647) / 2147483647 })(); for (let k = 0; k < 2600; k++) { g.fillStyle = r() < .5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.035)'; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 3) } } if (dots) { g.fillStyle = '#fff6'; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.beginPath(); g.arc(x * 64 + 45, y * 64 + 32, 5, 0, 7); g.fill() } } }) }
@@ -337,7 +334,7 @@ export async function startIsland(o) {
     }
   }
 
-  /* ---------- players ---------- */
+  /* players */
   const P = new Map(); // id -> player
   const toon = c => c; // characters come in as {c3} or a saved maker look
   async function addPlayer(id, info) {
@@ -352,7 +349,7 @@ export async function startIsland(o) {
   function removePlayer(id) { const pl = P.get(id); if (!pl) return; sc.remove(pl.p.root); pl.tag.remove(); P.delete(id) }
   function anim(pl, a, opt) { if (pl.anim === a && !opt) return; pl.anim = a; pl.p.play(a, opt) }
 
-  /* ---------- Lavi (sprite flipbook from the Blender rig) ---------- */
+  /* Lavi (sprite flipbook from the Blender rig) */
   const LA = { ok: false };
   try {
     const meta = await (await fetch(HERE + 'lavi/atlas.json?v=2')).json(); const tex = await new T.TextureLoader().loadAsync(HERE + 'lavi/atlas.webp?v=2'); tex.colorSpace = T.SRGBColorSpace; tex.magFilter = T.LinearFilter;
@@ -368,16 +365,16 @@ export async function startIsland(o) {
   const laviBub = el('ibub'); laviBub.style.display = 'none'; let bubT = 0;
   function laviSay(html, ms) { laviBub.innerHTML = html; laviBub.style.display = 'flex'; bubT = performance.now() + (ms || 2200) }
   function setLaviFrame(clip, view, i, mirror) {
-    if (!laviM) return; const M = LA.meta, key = clip + '_' + view, F = M.frames[key]; if (!F) return; const f = F[i % F.length]; // [x,y,w,h]
+    if (!laviM) return; const M = LA.meta, key = clip + '_' + view, F = M.frames[key]; if (!F) return; const f = F[i % F.length];
     const t = laviM.material.map; t.repeat.set(f[2] / M.w, f[3] / M.h); t.offset.set(f[0] / M.w, 1 - (f[1] + f[3]) / M.h);
     const s = M.ppu; laviM.scale.set(f[2] / s * (mirror ? -1 : 1), f[3] / s, 1); laviM.userData.ax = f[4] / s; // foot anchor offset
   }
 
-  /* ---------- day and night ---------- */
+  /* day and night */
   let clockOff = 0, lastDay = R.dayKey();
   const now = () => new Date(Date.now() + clockOff);
   const lamps = []; for (const [dx, dz] of [[-3.0, -1.8], [3.0, -1.8], [-3.0, 2.2], [3.0, 2.2]]) { const l = new T.PointLight(0xffc870, 0, 7, 1.6); l.position.set(PLAZA[0] + dx, 1.9, PLAZA[1] + dz); sc.add(l); lamps.push(l) }
-  const SKYS = { m: [0xbfe6f7, 0xfff0d8, 2.2, .85], d: [0x9fd8f0, 0xfff0d8, 2.4, .8], e: [0xf7b98a, 0xffb27a, 1.6, .7], n: [0x26336b, 0xb4c2ff, 1.05, .95] }; /* rv10-isl9 moonlight you can see by */
+  const SKYS = { m: [0xbfe6f7, 0xfff0d8, 2.2, .85], d: [0x9fd8f0, 0xfff0d8, 2.4, .8], e: [0xf7b98a, 0xffb27a, 1.6, .7], n: [0x26336b, 0xb4c2ff, 1.05, .95] }; /* moonlight you can see by */
   let sunsetBoost = 0;
   /* isl-fix2 night: stars, a moon, glowing lamps + windows, a living campfire */
   const glowT = cvt(128, 128, (c, w, h) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,240,200,.75)'); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h) });
@@ -424,7 +421,7 @@ export async function startIsland(o) {
     return night;
   }
 
-  /* ---------- orchard trees ---------- */
+  /* orchard trees */
   const trees = Wd.TREES.map((p, i) => ({ i, x: p[0], z: p[1], kind: R.ORCH_FRUIT[i], g: null, fruit: [], built: '' }));
   const fruitGeo = (() => { const s = new T.SphereGeometry(.15, 18, 14); const p = s.getAttribute('position'); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / .15, rr = Math.hypot(p.getX(i), p.getZ(i)) / .15; const dip = Math.exp(-rr * rr * 18) * (y > 0 ? .28 : .14); p.setY(i, p.getY(i) * (1 - dip)) } s.computeVertexNormals(); return s })(); /* isl-r5t fruit: dimpled top, stem, leaf and a shine spot */
   const fStemG = new T.CylinderGeometry(.012, .016, .08, 6), fStemM = new T.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .8 }), fLeafG = (() => { const l = new T.SphereGeometry(.05, 10, 6); l.scale(1.6, .25, .8); l.translate(.06, 0, 0); return l })(), fLeafM = new T.MeshStandardMaterial({ color: 0x5fae48, roughness: .6 }), fShG = new T.SphereGeometry(.035, 8, 6), fShM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false });
@@ -452,7 +449,7 @@ export async function startIsland(o) {
     }
   }
 
-  /* ---------- garden plots ---------- */
+  /* garden plots */
   const plots = Wd.PLOTS.map((p, i) => ({ i, x: p[0], z: p[1], g: null, k: '' }));
   const flowerCache = {}; const MOUND = { geo: new T.SphereGeometry(.2, 14, 8, 0, 6.3, 0, Math.PI / 2), mat: new T.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 1 }), hole: new T.CircleGeometry(.035, 10), dark: new T.MeshBasicMaterial({ color: 0x3e2618 }) };
   async function syncPlots(st, day) {
@@ -470,7 +467,7 @@ export async function startIsland(o) {
     }
   }
 
-  /* ---------- pickups: fruit on the ground, beach shells, Lavi's gift ---------- */
+  /* pickups: fruit on the ground, beach shells, Lavi's gift */
   const picks = []; // {t,id,x,z,g,si,tree,col}
   const shellSpots = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283 + .07; const c = Math.cos(a), s = Math.sin(a); const k = Math.pow(Math.pow(Math.abs(c), 2.4) + Math.pow(Math.abs(s), 2.4), -1 / 2.4) * .915; const x = c * Wd.IW * k, z = s * Wd.ID * k; if (hAt(x, z) > -.2 && Math.abs(x - PIER[0]) + Math.abs(z - PIER[1]) > 3) shellSpots.push([x, z]) }
   function pickMesh(t, id, col) {
@@ -521,7 +518,7 @@ export async function startIsland(o) {
   function wish(pl) { wishT = 0; send(pl, { k: 'wish' }); anim(pl, 'cheer', {}); pl.cheerT = 1.4; hint(pl, ''); say(`${pl.name} made a wish ✨ Look on the beach tomorrow`, 3200, '#ffd447'); for (let k = 0; k < 4; k++) fx.push({ d: el('iheart', '✦'), x: pl.x + (k - 1.5) * .3, y: 1.2, z: pl.z, t: -k * .12 }) }
   function dropPick(p) { sc.remove(p.g); const i = picks.indexOf(p); if (i >= 0) picks.splice(i, 1) }
 
-  /* ---------- bugs and butterflies ---------- */
+  /* bugs and butterflies */
   const bugs = []; const BUGZ = [[GARDEN[0], GARDEN[1], 3.5], [14, 14, 4.5], [PLAZA[0], PLAZA[1], 3], [-11, 4, 3], [POND2[0], POND2[1] + 3, 3], [-6, 13, 3]];
   function bugMesh(B) {
     const g = new T.Group(); const col = B[5];
@@ -537,7 +534,7 @@ export async function startIsland(o) {
     const g = bugMesh(B); sc.add(g); bugs.push({ B, g, cx: x, cz: z, r: zone[2] * .5, ph: Math.random() * 6, y0: hAt(x, z), life: 60 + Math.random() * 60, flee: 0 });
   }
 
-  /* ---------- fishing ---------- */
+  /* fishing */
   function waterAt(x, z) { const w = onWalk(x, z); if (w != null) return null; const h = hAt(x, z); if (h > -.12) return null; if (x > 70 && IS) return IS.waterKind(x, z); // isl-s2
     const kind = Math.hypot(x - POND[0], z - POND[1]) < 3 || Math.hypot(x - POND2[0], z - POND2[1]) < 3.4 ? 'pond' : rd(x, z) < 1.4 ? 'river' : 'sea'; return kind }
   function fishSpot(pl) { // water in front of the player, within reach
@@ -595,7 +592,7 @@ export async function startIsland(o) {
   function showHelp(force) { try { if (!force && localStorage.getItem('isl-help1')) return } catch (_) { } if (helpEl) return;
     helpEl = el('ihelp', `<h3>Welcome to Lavi Island!</h3><div class="ihg"><div><b>🕹️</b>Walk with the stick</div><div><b class="ia">A</b>Do what the bubble says: fish, shake trees, dig, sit, pet Lavi</div><div><b class="ib">B</b>Wave, or stop what you are doing</div><div><b>📒</b>Your phone has the basket, book, tasks and mail</div><div><b>🪙</b>Sell at the Lavi Shop for island tokens. Buy furniture and a bigger house</div><div><b>💜</b>Teach Lavi a trick every day</div></div><p>Press <b class="ia">A</b> to play</p>`); helpT = performance.now() + 45000; helpEl.onclick = hideHelp }
   function hideHelp() { if (!helpEl) return; helpEl.remove(); helpEl = null; try { localStorage.setItem('isl-help1', '1') } catch (_) { } }
-  if (!(document.documentElement.classList.contains('tv') && window.L && L.state)) setTimeout(() => showHelp(), 1500); /* rv10-isl9 the TV has just shown its how-to card */
+  if (!(document.documentElement.classList.contains('tv') && window.L && L.state)) setTimeout(() => showHelp(), 1500); /* the TV has just shown its how-to card */
   function catchCard(pl, it, line) { bigCatch(pl, it, line); card.innerHTML = `<div class="icpic">${itemIcon(it)}</div><div class="ictx"><small>${esc(pl.name)} ${it.t === 'fossil' ? 'dug up a' : it.t === 'gem' ? 'found a' : 'caught'}</small><b>${esc(R.nameOf(it))}</b><span>${line || ''}</span></div>`; card.style.display = ''; card.classList.remove('go'); void card.offsetWidth; card.classList.add('go'); cardT = performance.now() + 2800 }
   function bigCatch(pl, it, line) { if (!PL) return; PL.onCatch(pl, it); const fresh = /NEW!/.test(line || ''); const L = it.t === 'fish' ? R.FISH : it.t === 'bug' ? R.BUGS : R.FOSSILS; const D = R.byId(L, it.id); const pr = D ? (it.t === 'fish' ? D[6] : it.t === 'bug' ? D[4] : 999) : 0; const rare = it.t === 'fish' ? pr >= 30 : it.t === 'bug' ? pr >= 22 : true; // isl-pl big moments
     setTimeout(() => { const bk = (st().book || {})[it.t] || {}; const have = Object.keys(bk).length; const nm0 = { fish: 'fish', bug: 'bug', fossil: 'fossil' }[it.t];
@@ -604,7 +601,7 @@ export async function startIsland(o) {
   const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function showOver(pl, html) { pl.over = el('iover', html); pl.overT = performance.now() + 1800 }
 
-  /* ---------- sounds (the app's soft kit when there is one) ---------- */
+  /* sounds (the app's soft kit when there is one) */
   /* isl-fix3 island sounds: soft waves (louder by the shore), birds by day, crickets at night, the campfire crackles near it. Quiet indoors. Follows the app's Sound on/off. */
   const AMB = { on: false, t: 0, nb: 0, nc: 0, nf: 0 };
   function ambStart() { if (AMB.on) return; let A = null; try { A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)()) } catch (_) { } if (!A) return; try { A.resume && A.resume() } catch (_) { } AMB.on = true; AMB.A = A;
@@ -625,7 +622,7 @@ export async function startIsland(o) {
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, ambStart, { once: true, passive: true })); if (window.__gnAC) setTimeout(ambStart, 500);
   function sfx(n) { try { if (window.LSK && LSK.play) LSK.play({ catch: 'win', bite: 'tick', pick: 'pop', buy: 'coin', pet: 'pop', step: '' }[n] || 'pop') } catch (_) { } }
 
-  /* ---------- actions ---------- */
+  /* actions */
   const st = () => o.st();
   const day = () => R.dayKey(now());
   function send(pl, op) { op.id = R.uid(pl.id); op.by = pl.id; op.at = Date.now(); op.day = day(); o.send(op) }
@@ -765,11 +762,11 @@ export async function startIsland(o) {
   }
   function kiteTick(pl, dt) { const b = pl.busy; b.t += dt; const h = new T.Vector3(pl.x, pl.y + 1.0, pl.z); const up = Math.min(1, b.t / 2.5); b.kite.position.set(pl.x - 3 * up + Math.sin(b.t * .7) * .6, pl.y + 1 + 6 * up + Math.sin(b.t * 1.3) * .4, pl.z - 4 * up); b.kite.rotation.z = Math.sin(b.t * 1.1) * .3; b.kite.lookAt(cam.position); b.str.geometry.setFromPoints([h, b.kite.position]); if (pl.anim === 'wave' && b.t > 1.2) anim(pl, 'idle') }
 
-  /* ---------- house: in and out, decorating ---------- */
+  /* house: in and out, decorating */
   let inside = false;
   function goInside(v, tree) {
     const wasTree = inTree; if (v) inTree = !!tree; const toDeck = !v && wasTree; // isl-b1 the treehouse room opens onto the deck
-    inside = v; IN.visible = v; IN.matrixWorldAutoUpdate = v; if (v) IN.updateMatrixWorld(true); /* islfast-p1 */ for (const pl of P.values()) { if (pl.busy && pl.busy.k !== 'deco') { if (pl.busy.k === 'use' && IX) IX.useEnd(pl); pl.busy = null } pl.p.root.rotation.set(0, pl.ry, 0); pl.pick = false; pl.inside = v; const n = [...P.keys()].indexOf(pl.id); pl.y = 0; pl.deck = null;
+    inside = v; IN.visible = v; IN.matrixWorldAutoUpdate = v; if (v) IN.updateMatrixWorld(true);  for (const pl of P.values()) { if (pl.busy && pl.busy.k !== 'deco') { if (pl.busy.k === 'use' && IX) IX.useEnd(pl); pl.busy = null } pl.p.root.rotation.set(0, pl.ry, 0); pl.pick = false; pl.inside = v; const n = [...P.keys()].indexOf(pl.id); pl.y = 0; pl.deck = null;
       if (v && inTree) { pl.x = 300 + TROOM.x - .4 + n * .8; pl.z = TROOM.d / 2 - 1.0; pl.ry = Math.PI } else if (v) { pl.x = 300 - .5 + n * 1.0; pl.z = RD / 2 - 1.5; pl.ry = Math.PI } else if (toDeck) { pl.x = XB.DOOR3[0] - .4 + n * .8; pl.z = XB.DOOR3[1] + .25; pl.ry = 0; pl.deck = 'tree'; pl.y = XB.deckY(pl.x, pl.z) || 0 } else { pl.x = DOOR[0] - .5 + n * 1.0; pl.z = DOOR[1] + .6; pl.ry = 0 } anim(pl, 'idle') }
     lavi.inside = v; lavi.x = v ? (inTree ? 300 + TROOM.x + .9 : 300 + 1.2) : toDeck ? XB.DOOR3[0] + .9 : DOOR[0] + 1.2; lavi.z = v ? (inTree ? TROOM.d / 2 - .9 : RD / 2 - 1.2) : toDeck ? XB.DOOR3[1] + .2 : DOOR[1] + .9;
     const ex = toDeck ? XB.DOOR3 : [DOOR[0], DOOR[1]]; camT.x = v ? 300 + (inTree ? TROOM.x : 0) : ex[0]; camT.z = v ? -.2 : ex[1] + .6; camT.y = toDeck ? XB.deckY(ex[0], ex[1] + .25) || 0 : 0; camD = v ? (inTree ? (TV ? 10 : 8) : (TV ? 12.5 : 9.6)) : (TV ? 10 : 7.4); // cut, no swoop across the sea
@@ -825,7 +822,7 @@ export async function startIsland(o) {
   function decoStore(id) { if (XB && XB.placing()) return XB.store(); if (!deco) return; const pl = deco.pl; if (!deco.fresh) send(pl, { k: 'putaway', u: deco.u }); endDeco(pl) }
   function endDeco(pl) { if (deco) { IN.remove(deco.ring); if (deco.fresh && deco.g) IN.remove(deco.g) } deco = null; if (pl) { pl.busy = null; hint(pl, ''); if (pl.panel === 'moving' || pl.panel === 'decorate') { pl.panel = null; o.unpanel && o.unpanel(pl.id) } } }
 
-  /* ---------- Lavi ---------- */
+  /* Lavi */
   function laviHop() { lavi.hop = .5 }
   function laviAct(id, a) {
     const pl = P.get(id); if (!pl) return; closePanel(id); const day0 = day(), S = st();
@@ -838,14 +835,14 @@ export async function startIsland(o) {
     else if (a === 'treat') { const f = S.bag.find(x => x.t === 'fish'); if (!f) { say('No fish in our basket for a treat.', 2200); return } send(pl, { k: 'lavi', a: 'treat', u: f.u }); laviSay('🐟 nom nom', 2200); hearts(); giveGiftMaybe(pl) }
     if (!S.lavi.gift[day0] && (a === 'pet' || a === 'brush')) setTimeout(() => giveGiftMaybe(pl), 2600);
   }
-  /* isl-fix3 Lavi tricks: 3 lessons, one a day per trick; she gets it wrong in cute ways until she knows it */
+  /* isl-fix3 Lavi tricks: 3 lessons, one a day per trick */
   function teachTrick(pl, t) { const T0 = R.byId(R.TRICKS, t); if (!T0) return; const e = R.trickOf(st(), t);
     if (e.n >= R.TRICK_N) { send(pl, { k: 'trick', a: t }); doTrick(pl, t, true); return }
     if (e.d.includes(day())) { say('Lavi practised that one today. Try again tomorrow!', 2200, '#b98be0'); return }
     send(pl, { k: 'trick', a: t }); const n2 = e.n + 1, ok = n2 >= R.TRICK_N; doTrick(pl, t, ok);
     setTimeout(() => { say(ok ? `Lavi learned <b>${T0[1]}</b>! 🎉` : `${pl.name} is teaching Lavi <b>${T0[1]}</b> · lesson ${n2} of ${R.TRICK_N}`, 2800, '#b98be0'); if (ok) { hearts(); sparkle(lavi.x, lavi.z); sfx('catch') } else laviSay(['😹', '❓', '😺'][n2 % 3], 1500) }, 1300) }
   const TDUR = { sit: 1.4, spin: 1.3, five: 1.2, roll: 1.4, jump: 1.1, zoom: 4 };
-  function doTrick(pl, t, ok) { if (laviM && !lavi.hidden && !!lavi.inside === !!pl.inside && Math.hypot(pl.x - lavi.x, pl.z - lavi.z) > 2) { const fa = pl.ry || 0; let nx = pl.x + Math.sin(fa) * 1.1, nz = pl.z + Math.cos(fa) * 1.1; if (pl.inside ? !inHouse(nx - 300, nz) : !free(nx, nz, pl.y, .15)) { nx = pl.x; nz = pl.z + (pl.inside ? -.8 : .9) } sparkle(lavi.x, lavi.z); lavi.x = nx; lavi.z = nz; lavi.hop = .5 } /* isl-r5 she bounds over first so the trick happens in front of you */ lavi.trick = { id: t, ok, t: 0, dur: ok ? TDUR[t] : 1.4, pl: pl.id }; lavi.camG = Math.max(lavi.camG || 0, (ok ? TDUR[t] : 1.4) + 2.2); lavi.camP = pl.id; lavi.camT = Math.max(lavi.camT || 0, performance.now() + ((ok ? TDUR[t] : 1.4) + 1.6) * 1000); lavi.st = 'follow'; lavi.napT = 0; lavi.h = Math.atan2(pl.x - lavi.x, pl.z - lavi.z); anim(pl, t === 'five' ? 'wave' : 'cheer', {}); pl.cheerT = 1;
+  function doTrick(pl, t, ok) { if (laviM && !lavi.hidden && !!lavi.inside === !!pl.inside && Math.hypot(pl.x - lavi.x, pl.z - lavi.z) > 2) { const fa = pl.ry || 0; let nx = pl.x + Math.sin(fa) * 1.1, nz = pl.z + Math.cos(fa) * 1.1; if (pl.inside ? !inHouse(nx - 300, nz) : !free(nx, nz, pl.y, .15)) { nx = pl.x; nz = pl.z + (pl.inside ? -.8 : .9) } sparkle(lavi.x, lavi.z); lavi.x = nx; lavi.z = nz; lavi.hop = .5 }  lavi.trick = { id: t, ok, t: 0, dur: ok ? TDUR[t] : 1.4, pl: pl.id }; lavi.camG = Math.max(lavi.camG || 0, (ok ? TDUR[t] : 1.4) + 2.2); lavi.camP = pl.id; lavi.camT = Math.max(lavi.camT || 0, performance.now() + ((ok ? TDUR[t] : 1.4) + 1.6) * 1000); lavi.st = 'follow'; lavi.napT = 0; lavi.h = Math.atan2(pl.x - lavi.x, pl.z - lavi.z); anim(pl, t === 'five' ? 'wave' : 'cheer', {}); pl.cheerT = 1;
     if (t === 'zoom' && ok) { lavi.trick.dur = .1; lavi.zoomT = 4; lavi.zx = lavi.x; lavi.zz = lavi.z; laviSay('💨', 1200) } if (ok && t === 'sit') hearts() }
   function trickTick(dt) { const tr = lavi.trick; if (!tr) return null; tr.t += dt; const u = tr.t, o = { roll: 0, hop: 0, mode: 'sit', view: null };
     if (tr.id === 'spin') { if (tr.ok || u < .7) { lavi.h += dt * (tr.ok ? 10.5 : 5); o.mode = 'walk'; lavi.f += dt * 14 } else o.roll = Math.sin((u - .7) * 9) * .25 }
@@ -868,11 +865,11 @@ export async function startIsland(o) {
   function laviTick(dt, night) {
     if (!laviM) return; lavi.t += dt; if (lavi.camG > 0) lavi.camG -= dt; /* isl-r5 trick close-up counts game time */ const pls = [...P.values()]; if (!pls.length) return;
     const near = pls.reduce((a, b) => Math.hypot(b.x - lavi.x, b.z - lavi.z) < Math.hypot(a.x - lavi.x, a.z - lavi.z) ? b : a);
-    let tx = lavi.x, tz = lavi.z, spd = 0, mode = 'sit', yo = 0, free0 = 0, fsp = null, gl = null; // isl-ix yo = height she sits at (cushion, bed, cat tower)
+    let tx = lavi.x, tz = lavi.z, spd = 0, mode = 'sit', yo = 0, free0 = 0, fsp = null, gl = null;
     const curl = lavi.curl && P.get(lavi.curl);
     if (lavi.st === 'yarn' && yarn) { tx = yarn.x; tz = yarn.z; spd = 3.6; mode = 'walk'; if (Math.hypot(tx - lavi.x, tz - lavi.z) < .3 && Math.hypot(yarn.vx, yarn.vz) < .3) { yarn.vx = (Math.random() - .5) * 3; yarn.vz = (Math.random() - .5) * 3; lavi.bats = (lavi.bats || 0) + 1; if (lavi.bats > 3) { lavi.st = 'follow'; lavi.bats = 0; sc.remove(yarn.g); yarn = null; laviSay('😸', 1500) } } }
     else if (lavi.zoomT > 0) { lavi.zoomT -= dt; const a = lavi.t * 3.2; tx = lavi.zx + Math.cos(a) * 2.2; tz = lavi.zz + Math.sin(a) * 2.2; spd = 5.5; mode = 'walk' }
-    else if (curl && curl.busy && curl.busy.s && curl.busy.s.ix && IX && lavi.inside) { const cs = IX.curlSpot(curl); free0 = 1; if (cs) { tx = cs.x; tz = cs.z; const dl = Math.hypot(tx - lavi.x, tz - lavi.z); if (dl < .7 && curl.busy.k === 'sit' && curl.busy.t > .5) { if (lavi.yo !== cs.y) lavi.hop = .5; lavi.x = tx; lavi.z = tz; yo = cs.y; mode = curl.busy.s.ix.kind === 'lie' || curl.busy.t > 6 ? 'nap' : 'sit' } else { spd = 2.2; mode = 'walk' } } else { const s = curl.busy.s; tx = s.ix.stand[0] + Math.cos(s[2]) * .4; tz = s.ix.stand[1] - Math.sin(s[2]) * .4; spd = 2.2; mode = Math.hypot(tx - lavi.x, tz - lavi.z) > .15 ? 'walk' : 'sit' } } // isl-ix she curls up on the cushion next to you, or on the bed
+    else if (curl && curl.busy && curl.busy.s && curl.busy.s.ix && IX && lavi.inside) { const cs = IX.curlSpot(curl); free0 = 1; if (cs) { tx = cs.x; tz = cs.z; const dl = Math.hypot(tx - lavi.x, tz - lavi.z); if (dl < .7 && curl.busy.k === 'sit' && curl.busy.t > .5) { if (lavi.yo !== cs.y) lavi.hop = .5; lavi.x = tx; lavi.z = tz; yo = cs.y; mode = curl.busy.s.ix.kind === 'lie' || curl.busy.t > 6 ? 'nap' : 'sit' } else { spd = 2.2; mode = 'walk' } } else { const s = curl.busy.s; tx = s.ix.stand[0] + Math.cos(s[2]) * .4; tz = s.ix.stand[1] - Math.sin(s[2]) * .4; spd = 2.2; mode = Math.hypot(tx - lavi.x, tz - lavi.z) > .15 ? 'walk' : 'sit' } }
     else if (curl && curl.busy) { const s = curl.busy.s; const side = s ? [Math.cos(s[2]) * .55, -Math.sin(s[2]) * .55] : [.5, 0]; tx = curl.x + side[0]; tz = curl.z + side[1]; spd = 2.2; mode = Math.hypot(tx - lavi.x, tz - lavi.z) > .15 ? 'walk' : 'sit' }
     else if (lavi.inside && lavi.fur && IX && (fsp = IX.catSpot(lavi.fur.u, lavi.fur.it))) { free0 = 1; lavi.fur.t += dt; const da = Math.hypot(fsp.ax - lavi.x, fsp.az - lavi.z); // isl-ix her cat bed, cat tower, scratching post
       if (!lavi.fur.on && da > .2) { tx = fsp.ax; tz = fsp.az; spd = 2.6; mode = 'walk' } else { if (!lavi.fur.on) { lavi.fur.on = 1; lavi.hop = .5; laviSay(fsp.mode === 'nap' ? '😴' : fsp.mode === 'scratch' ? '🐾' : '😸', 1400) } lavi.x = fsp.x; lavi.z = fsp.z; yo = fsp.y; mode = fsp.mode === 'scratch' ? 'sit' : fsp.mode; if (fsp.mode === 'scratch') lavi.hop = Math.max(lavi.hop || 0, .08 * Math.abs(Math.sin(lavi.t * 9))) }
@@ -886,9 +883,8 @@ export async function startIsland(o) {
     const dx = tx - lavi.x, dz = tz - lavi.z, dist = Math.hypot(dx, dz);
     if (spd && dist > .08) { const s = Math.min(dist, spd * dt); const nx = lavi.x + dx / dist * s, nz = lavi.z + dz / dist * s; if (lavi.inside ? inHouse(nx - 300, nz) && (free0 || !IX || !IX.blocks(nx, nz, .1) || IX.blocks(lavi.x, lavi.z, .1)) : (near.deck && XB && XB.deckY(nx, nz) != null) || free(nx, nz, lavi.y, .15) || lavi.zoomT > 0 && hAt(nx, nz) > -.1) { lavi.x = nx; lavi.z = nz } else { lavi.x += dz / dist * s * .6; lavi.z -= dx / dist * s * .6 } lavi.h = Math.atan2(dx, dz) }
     else if (mode === 'walk') mode = 'sit';
-    { const ly0 = lavi.y; const dy = !lavi.inside && near.deck && XB ? XB.deckY(lavi.x, lavi.z) : null; lavi.y = lavi.inside ? yo : dy != null ? dy : groundY(lavi.x, lavi.z); lavi.yo = yo; if (Math.abs(lavi.y - ly0) > 1) lavi.hop = .5 } // isl-b1 she hops up onto the treehouse deck lavi.f += dt * (mode === 'walk' ? Math.min(2.2, Math.max(1, spd / 2.6)) * 12 : 0);
+    { const ly0 = lavi.y; const dy = !lavi.inside && near.deck && XB ? XB.deckY(lavi.x, lavi.z) : null; lavi.y = lavi.inside ? yo : dy != null ? dy : groundY(lavi.x, lavi.z); lavi.yo = yo; if (Math.abs(lavi.y - ly0) > 1) lavi.hop = .5 } // Math.min(2.2, Math.max(1, spd / 2.6)) * 12: 0)
     if (lavi.hop > 0) lavi.hop -= dt; const TR = lavi.zoomT > 0 ? null : trickTick(dt); if (TR) mode = TR.mode;
-    // which view of the sprite: the angle between where she faces and where the camera looks
     let rel = lavi.h - Math.atan2(cam.position.x - lavi.x, cam.position.z - lavi.z); rel = Math.atan2(Math.sin(rel), Math.cos(rel)); const ar = Math.abs(rel);
     const view = 'a' + ((Math.round(rel / (Math.PI / 4)) * (LA.meta.sgn || 1)) % 8 + 8) % 8; const mirror = false;
     if (TR && TR.view) setLaviFrame('sit', TR.view, 0, false); else if (mode === 'walk') setLaviFrame('walk', view, Math.floor(lavi.f), mirror);
@@ -899,7 +895,7 @@ export async function startIsland(o) {
   }
   const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
-  /* ---------- the plaza board shows today's tasks ---------- */
+  /* the plaza board shows today's tasks */
   function drawBoard(S) {
     const t = Wd.BOARD.tex; if (!t) return; const d = day(), T1 = S.tasks[d] || {}, ids = [...P.keys()], T0 = { p: [0, 1, 2].map(i => Math.max(0, ...ids.map(x => (T1[x] || { p: [0, 0, 0] }).p[i]))), c: [0, 1, 2].map(i => ids.length && ids.every(x => (T1[x] || { c: [] }).c[i]) ? 1 : 0) }, L = R.tasksFor(d); const k = d + JSON.stringify(T0); if (drawBoard.k === k) return; drawBoard.k = k;
     const c = t.image.getContext('2d'); c.fillStyle = '#fff4dc'; c.fillRect(0, 0, 512, 360); c.fillStyle = '#e7478f'; c.font = '400 44px Lilita, sans-serif'; c.textAlign = 'center'; c.fillText("Today's tasks", 256, 54);
@@ -907,7 +903,7 @@ export async function startIsland(o) {
     t.needsUpdate = true;
   }
 
-  /* ---------- camera ---------- */
+  /* camera */
   const camT = new T.Vector3(PLAZA[0], 0, PLAZA[1]); let camD = TV ? 15 : 11; const camT2 = new T.Vector3(); let camD2 = 12;
   const zoomOn = (pl, ms) => { pl.zoomT = performance.now() + (ms || 2600) }; // close-up on a catch
   let camYaw = 0, camYawW = 0, camManT = 0; /* isl-cam the view can turn (buttons / Q E) and swings behind a lone walker */
@@ -964,7 +960,7 @@ export async function startIsland(o) {
     sun.position.set(camT.x - 9, camT.y + 18, camT.z + 10); sun.target.position.set(camT.x, camT.y, camT.z);
   }
 
-  /* ---------- isl-b1 building together ---------- */
+  /* isl-b1 building together */
   const teleEl = el('itele'); // the round telescope view
   XB = initBuild({ T, sc, R, Wd, hAt, P, st, send, say, sfx, anim, hint, openPanel, lavi, TV, el, fx, inkify, cvt, WALK, onWalk, hitWorld, day, bagFull, sitDown, useTool, reach, boneOf, reachOnce: (pl, p, d) => { pl.rch = { p: new T.Vector3(...p), t: 0, dur: d || .8 } }, unpanel: id => o.unpanel && o.unpanel(id), sparkle: (x, z) => sparkle(x, z), teleView: on => teleEl.classList.toggle('on', !!on), buzzAll: p => { for (const q of P.values()) o.buzz && o.buzz(q.id, p) } });
   XB.buildRoom(IN, fairy);
@@ -979,7 +975,7 @@ export async function startIsland(o) {
     fade: v => fade.classList.toggle('on', !!v), fog: (n, f) => { sc.fog.near = n; sc.fog.far = f }, camOv: v => { camOv = v || null }, laviM: () => laviM, camCut: (x, z) => { camT.set(x, groundY(x, z), z) } }); // isl-s2
   hud.classList.toggle('itv', !!TV);
 
-  /* ---------- main loop ---------- */
+  /* main loop */
   let last = performance.now(), ver = -1, coinT = 0, raf = 0, bugT = 0, dead = false, lastSt = null;
   function sync(force) {
     const S = st(); const v = o.ver ? o.ver() : 0; if (!force && v === ver) return; ver = v; lastSt = S; const d = day();
@@ -987,7 +983,7 @@ export async function startIsland(o) {
     syncTrees(S, d); syncPlots(S, d); syncShells(S, d); syncDigs(S, d); syncBottle(S, d); syncStars(S, d); drawBoard(S); syncRoom(S); if (PL) PL.sync(S, d); if (IS) IS.sync(S, d); const rt = XB ? XB.sync(S, d) : R.rating(S), mt = S.mats || { wood: 0, stone: 0 };
     topR.innerHTML = `<span class="icoins"><span><span class="ico"></span><b>${R.coinsLeft(S).toLocaleString('en-US')}</b> tokens</span><span>🧺 ${S.bag.length}/${R.BAGMAX}</span><span class="istar" title="Island stars">${'★'.repeat(rt.n)}<em>${'★'.repeat(5 - rt.n)}</em></span><span>🪵 ${mt.wood} 🪨 ${mt.stone}</span></span>`;
   }
-  /* islmerge-p1 scenery that never moves is joined into a few big pieces per area once the island has settled (same look, far fewer things to draw) */
+  /* scenery that never moves is joined into a few big pieces per area once the island has settled (same look, far fewer things to draw) */
   const MRG = { st: 0, t0: 0, snap: null, info: null };
   const MRG_ID = /^(n:(flower_|rock_|grass_|plant_flatTall|plant_bush$|mushroom_|stump_|log$|fence_|path_|lily_|campfire_stones)|f:bench|t:lantern|spring_stones|cave_mouth)/;
   const MRG_UD = /^(id|noink|trunk|merged|frond|name)$/;
@@ -1063,11 +1059,11 @@ export async function startIsland(o) {
     for (const f of fx.slice()) { f.t += dt; const [x, y] = scr(new T.Vector3(f.x, (f.abs ? 0 : lavi.y) + f.y + Math.max(0, f.t) * .6, f.z)); f.d.style.transform = `translate(${x}px,${y}px)`; f.d.style.opacity = f.t < 0 ? 0 : Math.max(0, 1 - f.t / 1.2); if (f.t > 1.2) { f.d.remove(); fx.splice(fx.indexOf(f), 1) } }
     if (toastT && t > toastT) { toast.style.opacity = 0; toastT = 0 } if (helpEl && t > helpT) hideHelp();
     if (cardT && t > cardT) { card.style.display = 'none'; cardT = 0 }
-    caveOnOff(); /* islmerge-p1 */
+    caveOnOff();
     if (split) { const w = W() / 2, h = H(); rend.setScissorTest(true);
       [[cam, camT], [cam2, camT2]].forEach(([c, t], i) => { sun.position.set(t.x - 9, t.y + 18, t.z + 10); sun.target.position.set(t.x, t.y, t.z); sun.target.updateMatrixWorld(); rend.setViewport(i * w, 0, w, h); rend.setScissor(i * w, 0, w, h); rend.shadowMap.needsUpdate = true; rend.render(sc, c) });
       rend.setScissorTest(false); rend.setViewport(0, 0, W(), H()) }
-    else { rend.shadowMap.needsUpdate = !(shN++ & (SOLO ? 3 : 1)); rend.render(sc, cam) } /* islfast-p1 */
+    else { rend.shadowMap.needsUpdate = !(shN++ & (SOLO ? 3 : 1)); rend.render(sc, cam) }
   }
   function nearest0(pl) { if (pl.busy) return null; if ((pl.nT = (pl.nT || 0) + 1) % 6 && pl.nc !== undefined) return pl.nc; pl.nc = nearest(pl); return pl.nc }
   function collect(pl, k) {

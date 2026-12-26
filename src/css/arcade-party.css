@@ -1,0 +1,14 @@
+html.arcparty body {
+  background: #141022;
+}
+html.arcparty header,
+html.arcparty nav,
+html.arcparty #netbar,
+html.arcparty #updbar,
+html.arcparty .gbar,
+html.arcparty .tabbar,
+html.arcparty .cpmenu,
+html.arcparty #toast,
+html.arcparty #splash {
+  display: none !important;
+}

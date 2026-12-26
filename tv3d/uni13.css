@@ -1,4 +1,4 @@
-/* uni13-p1 TV: bigger winner + falling stars and confetti; how-to picture marks; menu info box smaller */
+/* TV: bigger winner + falling stars and confetti; how-to picture marks; menu info box smaller */
 html.tv .over.pod.pod1 .step.s1 .pf{width:24rem!important;height:30.5rem!important}
 html.tv .over.pod .u12stage{width:52rem;height:50rem;margin-left:-26rem}
 .u13fall{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
@@ -12,7 +12,7 @@ html.tv .over.pod .u12stage{width:52rem;height:50rem;margin-left:-26rem}
 html.tv .intro2 .u12p{position:relative}
 html.tv .intro2 .u12p .u12n{left:-1rem;top:auto;bottom:-.4rem;width:5.4rem;height:5.4rem;font-size:3rem;line-height:5.4rem;border:.4rem solid #fff;z-index:2}
 html.tv .intro2 .u12p>svg:not(.u12tro){filter:drop-shadow(0 .6rem .8rem rgba(176,74,122,.12))}
-/* uni13-p1 menu: a smaller info box so the game tiles sit higher and bigger */
+/* menu: a smaller info box so the game tiles sit higher and bigger */
 html.tv[data-scr=menu] .menu2 .hero{min-height:0!important;padding:1.6rem 3rem!important;gap:2.6rem!important}
 html.tv[data-scr=menu] .menu2 .hero .hart{width:13rem!important;height:13rem!important;min-height:0!important;flex:none}
 html.tv[data-scr=menu] .menu2 .hero .hart img.gico,html.tv[data-scr=menu] .menu2 .hero .hart .hic{max-width:11rem;max-height:11rem}

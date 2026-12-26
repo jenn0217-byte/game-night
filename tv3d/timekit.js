@@ -1,9 +1,4 @@
-/* tmk-p1 tmk-p2 Timing kit for the TV timing sports (Home Run Derby, Tennis, Boxing). Builds on swingkit.js (window.SWK) motion samples.
-   A timing game needs WHEN the swing happened, not just how hard: TMK.watch() spots a swing while it's your ball (no button
-   needed, just swing like a bat or racket), finds the moment of peak arm speed (that's when the bat meets the ball) and turns
-   it into server-clock time (L.now), so phone lag and network lag don't change the result. Tap fallback for phones with no
-   motion. TMK.punch() spots a punch (a sharp shove of the phone) for boxing.
-   Also: extra moves (bat, forehand, backhand, serve, jab, hook, uppercut, guard, hit, down, dodge) for the 3D characters. */
+/* Timing kit for the TV timing sports (Home Run Derby, Tennis, Boxing). Builds on swingkit.js (window.SWK) motion samples. A timing game needs WHEN the swing happened, not just how hard: TMK.watch spots a swing while it's your ball (no button needed, just swing like a bat or racket), finds the moment of peak arm speed (that's when the bat meets the ball) and turns it into server-clock time (L.now), so phone lag and network lag don't change the result. Tap fallback for phones with no motion. TMK.punch spots a punch (a sharp shove of the phone) for boxing. Also: extra moves (bat, forehand, backhand, serve, jab, hook, uppercut, guard, hit, down, dodge) for the 3D characters. */
 (function () {
   if (window.TMK) return;
   const K = window.SWK; if (!K) return;
@@ -13,9 +8,7 @@
   let acOn = false;
   function acListen() { if (acOn) return; acOn = true; addEventListener('devicemotion', e => { const a = e.acceleration, G = e.accelerationIncludingGravity || {}; AC.push({ t: now(), x: a && a.x, y: a && a.y, z: a && a.z, gx: G.x, gy: G.y, gz: G.z }); if (AC.length > 400) AC.splice(0, 100) }) }
   const spd = x => Math.hypot(x.a, x.b, x.g);
-  /* tmk-p2 better shared clock. lib.js sets L.off from one ping every 10 s (half the round trip is guessed, so one slow trip
-     through the Funnel can shift the clock by 100+ ms). Here we listen to the same pongs, keep the last ~24 with their round
-     trips, and use the 3 fastest (NTP style): those were the least delayed, so their halves are the most honest. */
+  /* better shared clock. lib.js sets L.off from one ping every 10 s (half the round trip is guessed, so one slow trip through the Funnel can shift the clock by 100+ ms). Here we listen to the same pongs, keep the last ~24 with their round trips, and use the 3 fastest (NTP style): those were the least delayed, so their halves are the most honest. */
   const CK = { s: [] };
   function ckListen() {
     const ws = L.ws; if (!ws || ws.__tmk) return; ws.__tmk = 1;
@@ -28,12 +21,8 @@
     try { Object.defineProperty(L, 'off', { configurable: true, get() { const b = ckBest(); return b && b.n >= 3 ? b.off : raw }, set(v) { raw = v; try { ckListen() } catch (_) { } } }) } catch (_) { } })();
   /* a burst of pings (n, spaced 90 ms) so the clock is good before a timing game starts. Safe to call often. */
   function sync(n) { try { ckListen(); const ws = L.ws; if (!ws || ws.readyState !== 1) return; for (let i = 0; i < (n || 6); i++) setTimeout(() => { try { if (L.ws === ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'ping', c: Date.now() })) } catch (_) { } }, i * 90) } catch (_) { } }
-  /* watch for swings. o: { can() -> bool, onSwing({t: perf ms of peak, at: server ms, pow 0..1, raw deg/s, how:'swing'}), lo, hi, thr } */
-  /* o.early (deg/s, tmk-p2): fire as soon as the arm speed passes this on the way UP, instead of waiting for the swing to end.
-     Real bat swings (Jen's iPhone, Dec 3) go from ~500 deg/s to their peak in 50-130 ms (about 80), and the peak is where the bat
-     meets the ball, so the contact time is the crossing + o.lead (default 75 ms). The message leaves ~0.2 s sooner than before,
-     so the TV shows the bat and the hit right away. o.onPower(pow) follows once the peak is known. Gentle swings that never
-     reach o.early still fire at their peak as before. */
+  /* watch for swings. o: { can -> bool, onSwing({t: perf ms of peak, at: server ms, pow 0..1, raw deg/s, how:'swing'}), lo, hi, thr } */
+  /* o.early (deg/s, ): fire as soon as the arm speed passes this on the way UP, instead of waiting for the swing to end. Real bat swings go from ~500 deg/s to their peak in 50-130 ms (about 80), and the peak is where the bat meets the ball, so the contact time is the crossing + o.lead (default 75 ms). The message leaves ~0.2 s sooner than before, so the TV shows the bat and the hit right away. o.onPower(pow) follows once the peak is known. Gentle swings that never reach o.early still fire at their peak as before. */
   function watch(o) {
     const lo = o.lo || 260, hi = o.hi || 1100, thr = o.thr || 300, early = o.early || 0, lead = o.lead == null ? 75 : o.lead; let last = now(), sw = null, cool = 0, iv;
     const tick = () => {
@@ -98,7 +87,7 @@
     return { stop() { clearInterval(iv) } };
   }
 
-  /* ---------- extra moves for the 3D characters (only used when GN3DG has loaded a body) ---------- */
+  /* extra moves for the 3D characters (only used when GN3DG has loaded a body) */
   const lk = (keys, t) => { if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, v0] = keys[i - 1], [t1, v1] = keys[i], k = (t - t0) / (t1 - t0), e = k * k * (3 - 2 * k); return v0 + (v1 - v0) * e } return keys[keys.length - 1][1] };
   const AD = 68; // arms down from the stand-in's A pose
   const MOVES = {

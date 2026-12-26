@@ -1,12 +1,8 @@
-/* Ornament Toss v2 (Nov 13): rebuilt to the Sled Race / Snowman Stack standard. TV runs the physics; phones send "toss".
-   Rules (same core): take turns, 8 ornaments each, swipe up to toss, land on a hook to hang it. Top hooks 50, middle 25,
-   bottom 10. New: one hook sparkles each turn and counts double; the star on top is worth 100 once; an ornament that
-   drops onto the lowest boughs rests there for 5; two hangs in a row is +10. While you drag on the phone the TV shows
-   a dotted arc of where the toss would go. Miss the tree and it smashes on the floor. */
+/* Ornament Toss v2: rebuilt to the Sled Race / Snowman Stack standard. TV runs the physics; phones send "toss". Rules (same core): take turns, 8 ornaments each, swipe up to toss, land on a hook to hang it. Top hooks 50, middle 25, bottom 10. New: one hook sparkles each turn and counts double; the star on top is worth 100 once; an ornament that drops onto the lowest boughs rests there for 5; two hangs in a row is +10. While you drag on the phone the TV shows a dotted arc of where the toss would go. Miss the tree and it smashes on the floor. */
 window.OrnamentToss = function (E) {
-  const { W, H, COL, text, figAt, headAt } = E, INK = '#16224A', PH = E.ph /* wk-p28 */, TX = PH ? W / 2 : 800, OY = PH ? Math.round((H - 880) * .62) : 0, VX = PH ? .68 : 1;
+  const { W, H, COL, text, figAt, headAt } = E, INK = '#16224A', PH = E.ph , TX = PH ? W / 2 : 800, OY = PH ? Math.round((H - 880) * .62) : 0, VX = PH ? .68 : 1;
   const sfx = k => { try { E.sfx(k) } catch (_) { } }, now = () => performance.now() / 1000;
-  /* xmas-p9 2 to 6 throwers: two keep their old spots; more stand in a row on each side of the tree */
+  /* 2 to 6 throwers: two keep their old spots; more stand in a row on each side of the tree */
   const SX = P => PH ? P.map((s, i) => P.length <= 2 ? [84, W - 84][i] : i % 2 ? W - 84 - (i >> 1) * 70 : 84 + (i >> 1) * 70) : P.length <= 2 ? [230, 1370] : (() => { const nl = Math.ceil(P.length / 2), nr = P.length - nl, a = []; for (let i = 0; i < nl; i++) a.push(nl === 1 ? 230 : 90 + i * 360 / (nl - 1)); for (let i = 0; i < nr; i++) a.push(nr === 1 ? 1370 : 1150 + i * 360 / (nr - 1)); return a })();
   const xOf = (G, s) => G.sx[G.P.indexOf(s)] || 230, sideOf = (G, s) => xOf(G, s) < TX ? 1 : -1;
   let BG = null;
@@ -52,7 +48,7 @@ window.OrnamentToss = function (E) {
   }
   const star = (c, x, y, ro, ri) => { c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? ri : ro, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.closePath() };
   function say(G, s, txt, col, size) { const L2 = G.sp[s], used = L2.filter(p => p.t < .9).map(p => p.row); let row = 0; while (used.includes(row)) row++; L2.push({ s: txt, t: 0, row, col: col || '#fff', size: size || 40 }) }
-  /* rv10-orn: the players' own 3D characters stand by the tree and really throw (flat picture until they are loaded). Off: __orn3Off */
+  /* the players' own 3D characters stand by the tree and really throw (flat picture until they are loaded). Off: __orn3Off */
   function orn3(c, G, s, x, fh, md) {
     const GN = window.GN3DG, cv = c.canvas, h = cv && cv.parentNode; if (window.__orn3Off || !GN || !GN.overlay || !h || !h.isConnected) return false;
     const O = h.__ornO || (h.__ornO = GN.overlay(h)); if (!O || !O.on) return false; const a = h.getBoundingClientRect(), b = cv.getBoundingClientRect(); if (!a.width || !b.width) return false;
@@ -87,8 +83,8 @@ window.OrnamentToss = function (E) {
         const dbl = i === G.bonus, v = h.v * (dbl ? 2 : 1); h.by = b.s; h.at = T; h.kind = b.kind; G.sc[b.s] += v; G.row[b.s]++; G.mood[b.s] = { m: 'cheer', t: T + 1.6 };
         say(G, b.s, (dbl ? 'DOUBLE! +' : '+') + v, '#fff', dbl ? 46 : 42); if (G.row[b.s] >= 2) { G.sc[b.s] += 10; say(G, b.s, G.row[b.s] + ' IN A ROW +10', '#7FE3FF', 34) }
         sfx(h.v === 50 || dbl ? 'win' : 'jingle'); end = true; break }
-      if (!end && b.vy > 0 && py < 716 && b.y >= 716 && Math.abs(b.x - TX) < 290) { G.rest.push({ x: b.x, y: 722, s: b.s, kind: b.kind, at: T }); G.sc[b.s] += 5; G.row[b.s] = 0; G.mood[b.s] = { m: 'happy', t: T + 1.2 }; say(G, b.s, 'ON A BRANCH +5', '#FFFFFF', 40) /* tg-p32 */; sfx('pop'); end = true }
-      if (!end && (b.y > 830 || b.x < -60 || b.x > W + 60)) { G.row[b.s] = 0; G.mood[b.s] = { m: 'pout', t: T + 1.6 }; if (b.x > -60 && b.x < W + 60) { for (let i = 0; i < 16; i++)G.shards.push({ x: b.x, y: Math.min(b.y, 826), vx: (Math.random() - .5) * 520, vy: -Math.random() * 380, t: 0, c: i % 3 ? COL[b.s] : '#fff', r: Math.random() * 6 }); sfx('pop'); say(G, b.s, 'MISSED!', '#fff', 36) /* tg-p19 miss */ } end = true }
+      if (!end && b.vy > 0 && py < 716 && b.y >= 716 && Math.abs(b.x - TX) < 290) { G.rest.push({ x: b.x, y: 722, s: b.s, kind: b.kind, at: T }); G.sc[b.s] += 5; G.row[b.s] = 0; G.mood[b.s] = { m: 'happy', t: T + 1.2 }; say(G, b.s, 'ON A BRANCH +5', '#FFFFFF', 40) ; sfx('pop'); end = true }
+      if (!end && (b.y > 830 || b.x < -60 || b.x > W + 60)) { G.row[b.s] = 0; G.mood[b.s] = { m: 'pout', t: T + 1.6 }; if (b.x > -60 && b.x < W + 60) { for (let i = 0; i < 16; i++)G.shards.push({ x: b.x, y: Math.min(b.y, 826), vx: (Math.random() - .5) * 520, vy: -Math.random() * 380, t: 0, c: i % 3 ? COL[b.s] : '#fff', r: Math.random() * 6 }); sfx('pop'); say(G, b.s, 'MISSED!', '#fff', 36) /* miss */ } end = true }
       if (end) { G.ball = null; G.report = true; { const i0 = G.P.indexOf(G.turn); let nx = null; for (let k = 1; k <= G.P.length; k++) { const c2 = G.P[(i0 + k) % G.P.length]; if (G.left[c2] > 0) { nx = c2; break } } G.turn = nx } pickBonus(G); if (!G.turn) { G.done = 2.2; G.fin = T } }
     },
     draw(c, G, t, dt, S) {
@@ -107,9 +103,9 @@ window.OrnamentToss = function (E) {
         if (h.by) { const age = T - h.at, sw = Math.sin(t * 2 + h.x) * .08 + Math.sin(age * 9) * .5 * Math.max(0, 1 - age / 1.4); c.save(); c.translate(h.x, h.y - 30); c.rotate(sw); c.strokeStyle = '#E6D08A'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 12); c.stroke(); orn(c, 0, 40, 22, COL[h.by], h.kind); c.restore(); return }
         const dbl = i === G.bonus && !!G.turn, col = h.v === 50 ? '#FFD84D' : h.v === 25 ? '#fff' : '#CFE8D6', p = 1 + Math.sin(t * 5 + i) * .05;
         if (dbl) { c.globalAlpha = .35 + Math.sin(t * 8) * .15; c.fillStyle = '#FFD24A'; c.beginPath(); c.arc(h.x, h.y, 44, 0, 7); c.fill(); c.globalAlpha = 1; for (let k = 0; k < 4; k++) { const a = t * 2 + k * Math.PI / 2; c.fillStyle = '#fff'; star(c, h.x + Math.cos(a) * 44, h.y + Math.sin(a) * 44, 8, 3); c.fill() } }
-        c.fillStyle = 'rgba(11,20,51,.88)' /* tg-p19 hook */; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([9, 7]); c.lineDashOffset = -t * 20; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.stroke(); c.setLineDash([]);
+        c.fillStyle = 'rgba(11,20,51,.88)' /* hook */; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([9, 7]); c.lineDashOffset = -t * 20; c.beginPath(); c.arc(h.x, h.y, 27 * p, 0, 7); c.stroke(); c.setLineDash([]);
         c.strokeStyle = '#E6D08A'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(h.x, h.y - 44); c.lineTo(h.x, h.y - 30); c.stroke();
-        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868') /* tg-p19 dbl */;
+        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col); if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868') /* dbl */;
       });
       for (const r of G.rest) orn(c, r.x, r.y, 18, COL[r.s], r.kind, Math.sin(t + r.x) * .1);
       /* throwers */
@@ -120,11 +116,11 @@ window.OrnamentToss = function (E) {
         orn3(c, G, s, x, FH, md) || figAt(c, s, x, 846, FH, md);
         if (mine) orn(c, x + sideOf(G, s) * (many ? 58 : 70), 700 + Math.sin(t * 5) * 6, 22, COL[s], G.n % 3);
         /* chip */
-        const pi = G.P.indexOf(s), nl = Math.ceil(G.P.length / 2), cw = many ? 310 : 348, hx = many ? (pi < nl ? 20 : W - 20 - cw) : s === 'p1' ? 20 : W - 20 - cw, hy = PH ? 60 - OY + (many ? (pi < nl ? pi : pi - nl) * 104 : 0) : many ? 56 + (pi < nl ? pi : pi - nl) * 104 : 56; /* xmas-p9 chips down each side, clear of the star */ {const gg=c.createLinearGradient(0,hy,0,hy+84);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(hx,hy+6,cw,84,42);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(hx,hy,cw,84,42);c.fill();c.strokeStyle=mine?'#F2559A':COL[s];c.lineWidth=mine?7:4;c.stroke()} /* lsb-p1 uni16-xm */
+        const pi = G.P.indexOf(s), nl = Math.ceil(G.P.length / 2), cw = many ? 310 : 348, hx = many ? (pi < nl ? 20 : W - 20 - cw) : s === 'p1' ? 20 : W - 20 - cw, hy = PH ? 60 - OY + (many ? (pi < nl ? pi : pi - nl) * 104 : 0) : many ? 56 + (pi < nl ? pi : pi - nl) * 104 : 56; /* chips down each side, clear of the star */ {const gg=c.createLinearGradient(0,hy,0,hy+84);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(hx,hy+6,cw,84,42);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(hx,hy,cw,84,42);c.fill();c.strokeStyle=mine?'#F2559A':COL[s];c.lineWidth=mine?7:4;c.stroke()} /* uni16-xm */
         headAt(c, s, hx + 42, hy + 42, 31); text(c, String(G.sc[s]), hx + (many ? 120 : 140), hy + 44, many ? 46 : 52, '#2A2D3A', 'center', '#fff');
         for (let k = 0; k < G.per; k++) { const pr = many ? 3 : 4, ox = hx + (many ? cw - 98 : 226) + (k % pr) * 28, oy = hy + 28 + Math.floor(k / pr) * 30; if (k < G.left[s]) orn(c, ox, oy + 4, 9, COL[s], 0); else { c.fillStyle = 'rgba(42,45,58,.14)'; c.beginPath(); c.arc(ox, oy + 4, 9, 0, 7); c.fill() } }
         if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = hx + 42, ky = hy - 6; c.beginPath(); c.moveTo(kx - 22, ky); c.lineTo(kx - 26, ky - 24); c.lineTo(kx - 11, ky - 12); c.lineTo(kx, ky - 30); c.lineTo(kx + 11, ky - 12); c.lineTo(kx + 26, ky - 24); c.lineTo(kx + 22, ky); c.closePath(); c.fill(); c.stroke() }
-        if (mine) { text(c, (S && S.names && S.names[s] !== 'You' ? S.names[s] + "'s toss" : 'Your toss'), many ? Math.min(W - 200, Math.max(200, x)) : hx + cw / 2, many ? 488 : hy + 120, PH ? 46 : 54, '#fff', 'center', '#A82868') /* tg-p24 toss */; const bb = Math.sin(t * 5) * 7; text(c, '▼', x, 566 + bb, 44, '#F2559A', 'center', '#fff') } /* tg-p16 turn */
+        if (mine) { text(c, (S && S.names && S.names[s] !== 'You' ? S.names[s] + "'s toss" : 'Your toss'), many ? Math.min(W - 200, Math.max(200, x)) : hx + cw / 2, many ? 488 : hy + 120, PH ? 46 : 54, '#fff', 'center', '#A82868') /* toss */; const bb = Math.sin(t * 5) * 7; text(c, '▼', x, 566 + bb, 44, '#F2559A', 'center', '#fff') } /* turn */
         const L2 = G.sp[s]; for (const p of L2) { p.t += dt; const a = p.t < .12 ? p.t / .12 : Math.max(0, 1 - (p.t - 1.1) / .4), k2 = p.t < .18 ? 1 + (.18 - p.t) * 2 : 1; c.globalAlpha = a; text(c, p.s, many ? Math.min(W - 170, Math.max(170, x)) : s === 'p1' ? 24 : W - 24, (many ? 400 : 520) + p.row * 54 - Math.min(1, p.t) * 8, p.size * k2 * (many ? .85 : 1), p.col, many ? 'center' : s === 'p1' ? 'left' : 'right', '#A82868') } c.globalAlpha = 1; G.sp[s] = L2.filter(p => p.t < 1.5);
       }
       /* aim guide while the thrower is dragging on the phone */

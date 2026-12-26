@@ -1,24 +1,20 @@
-/* tn3d-p1 3D Tennis on one phone: the TV's Wii-style doubles tennis (grass court, everyone's own 3D character, Lavi the
-   ball girl) runs right here. The TV game's own rules (TN_SRV, wrapped from server/games/tvtennis.js) run in the page; the
-   TV view draws the court; the TV game's own racket pad sits at the bottom (tap as the ball reaches you, swipe up for
-   topspin, down for a lob; serve = press to toss, tap as it drops). You + a computer partner vs two computer players.
-   URL / window.TN3DQ: me=p1&name=Jen&lv=normal&best=3   When the match ends it posts {tn3d:'over', ...} to the phone app. */
+/* The TV game's own rules (TN_SRV, wrapped from server/games/tvtennis.js) run in the page; the TV view draws the court; the TV game's own racket pad sits at the bottom (tap as the ball reaches you, swipe up for topspin, down for a lob; serve = press to toss, tap as it drops). You + a computer partner vs two computer players. */
 (function () {
   'use strict';
   const Q = new URLSearchParams(window.TN3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
-  const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Krystal' : ME === 'p1' ? 'Jen' : 'You') };
+  const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Player 2' : ME === 'p1' ? 'Player 1' : 'You') };
   let LV = ['easy', 'normal', 'hard'].includes(Q.get('lv')) ? Q.get('lv') : (localStorage.getItem('tn3d-lv') || 'normal');
   // characters: the phone app's own look for this player
-  try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2', ME]) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
+  try { const C = PAR && (PAR.CH || PAR.GNCH);  if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2', ME]) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
   window.chars = window.chars || {}; window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
   L.pcol[ME] = cols[ME]; document.documentElement.style.setProperty('--' + ME, cols[ME]);
-  // one phone is the screen AND the racket: no phone-swinging here, the pad is swipe to swing (tnswipe-p1)
+  // one phone is the screen AND the racket: no phone-swinging here, the pad is swipe to swing
   try { const K = window.SWK; K.needPerm = () => false; K.askMotion = () => { }; K.motionRow = () => ''; K.MO.ok = false } catch (_) { }
 
-  /* ---------- the rules, running here (same code as the TV server) ---------- */
+  /* the rules, running here (same code as the TV server) */
   const G = window.TN_SRV, timers = new Set(); let st = null, v = 0, over = null;
   const ctx = {
     names, players: [ME], level: LV, isOn: s => s === ME, isBot: s => s !== ME, lavi() { }, rng: Math.random,
@@ -34,7 +30,7 @@
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
   L.live = L.g;
 
-  /* ---------- screens ---------- */
+  /* screens */
   const tvEl = document.getElementById('tvstage'), phEl = document.getElementById('gm');
   let pq = false;
   function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
@@ -54,7 +50,7 @@
       <p class="tnlab">Match</p><div class="tnrow">${[[1, '1 game'], [3, 'Best of 3'], [5, 'Best of 5']].map(([n, t]) => `<button class="tnchip ${p.bestOf === n ? 'on' : ''}" data-t3="len" data-v="${n}">${t}</button>`).join('')}</div>
       <p class="tnlab">Computer players</p><div class="tnrow">${[['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].map(([k, t]) => `<button class="tnchip ${LV === k ? 'on' : ''}" data-t3="lv" data-v="${k}">${t}</button>`).join('')}</div>
       <div class="tnhow"><b>How to play</b><span>Your player runs to the ball for you. Swipe up on the pad as the ball reaches you. Swipe up-left or up-right to aim, faster for a harder hit. A fast flick is topspin, swipe down for a lob. To serve, swipe up (or tap) to toss the ball up, then swipe up as it drops.</span></div>
-      <button class="btn pink big" data-t3="go">Play</button><div class="tnrow"><button class="tnchip" data-t3="tv"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg><!-- wk-p31 -->Play together on the TV</button><button class="tnchip" data-t3="quit">Back</button></div></div>`);
+      <button class="btn pink big" data-t3="go">Play</button><div class="tnrow"><button class="tnchip" data-t3="tv"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tnchip" data-t3="quit">Back</button></div></div>`);
   }
   function teamOfMe(p) { const sl = ['A0', 'A1', 'B0', 'B1'].find(x => p.slots[x] && p.slots[x].s === ME); return sl ? sl[0] : 'A' }
   function showOver(s) {
@@ -91,7 +87,7 @@
     push();
   }
 
-  /* ---------- a phone screen is tall: pull the camera back and up so the whole court fits ---------- */
+  /* a phone screen is tall: pull the camera back and up so the whole court fits */
   window.TN3D_CAM = (W, look) => {
     const r = W.cam.aspect || 1; if (r >= 1.2 || W.replay) return;
     const want = 2 * Math.atan(Math.tan((44 / 2) * Math.PI / 180) * 1.78) * .68; // the court's width fills the phone

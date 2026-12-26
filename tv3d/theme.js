@@ -1,14 +1,11 @@
-/* theme-p1 + theme-p2 bolder (Jen Dec 18 20:37Z: headings and labels tinted, deeper grounds) (Jen Dec 18): one Colours setting = Pink (Lavi), Green, Blue, Red or Grey.
-   Re-tints every pink in the Lavi Games look (grounds, cards, labels, text, buttons, logos) to the chosen family.
-   Only the Lavi Games look sheets are touched (uni*, lscene), never game art, player colours or characters.
-   TV + phone controllers follow the TV's setting (host picks it in ⚙ on their phone); the phone app keeps its own (Settings > Sound and look). */
+/* bolder: one Colours setting = Pink (Lavi), Green, Blue, Red or Grey. Re-tints every pink in the Lavi Games look (grounds, cards, labels, text, buttons, logos) to the chosen family. Only the Lavi Games look sheets are touched (uni*, lscene), never game art, player colours or characters. TV + phone controllers follow the TV's setting (host picks it in ⚙ on their phone); the phone app keeps its own (Settings > Sound and look). */
 (function () {
   if (window.LTHEME) return;
   const H = document.documentElement;
   const TH = { pink: null, green: { h: 146, s: .8, l: .7 }, blue: { h: 213, s: .92, l: .86 }, red: { h: 357, s: 1.08, l: .92 }, grey: { h: 228, s: .1, l: .78 } };
   const NAMES = [['pink', 'Pink', '#F2559A'], ['green', 'Green', null], ['blue', 'Blue', null], ['red', 'Red', null], ['grey', 'Grey', null]];
   const BASE = 335;
-  const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* theme-p2 headings */
+  const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* headings */
   const T = window.LTHEME = { cur: 'pink', list: NAMES.map(n => n[0]) };
   /* colour maths */
   function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0; const l = (mx + mn) / 2; if (mx !== mn) { const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60 } return [h, s, l] }
@@ -16,7 +13,7 @@
   function shift(r, g, b, t) {
     const [h, s, l] = rgb2hsl(r, g, b); if (!((h >= 280 || h <= 22) && s >= .12)) return null;   /* only the pinks / roses / berries / plums */
     let dh = h - BASE; if (dh > 180) dh -= 360; if (dh < -180) dh += 360;
-    return hsl2rgb(t.h + dh * (t.s < .3 ? 0 : .6), Math.min(1, s * t.s), l < .8 ? l * t.l : 1 - (1 - l) * 1.7);   /* theme-p2: light grounds/tints a bit deeper */
+    return hsl2rgb(t.h + dh * (t.s < .3 ? 0 : .6), Math.min(1, s * t.s), l < .8 ? l * t.l : 1 - (1 - l) * 1.7);   /* light grounds/tints a bit deeper */
   }
   T.color = function (str, name) {   /* '#F2559A' -> theme colour string (or the same) */
     const t = TH[name || T.cur]; if (!t) return str;
@@ -29,13 +26,13 @@
     });
   };
   /* which style sheets are the Lavi Games look */
-  const mine = sh => { const o = sh.ownerNode; if (!o || o.id === 'lthemecss') return false; if (o.href && /\/(uni\d|lscene|sbx|spx|bdn|tv3d\.css|g3d\.css|tn3d\.css)/.test(o.href)) return true; if (o.id && /^(uni|u\d|lscene)/i.test(o.id)) return true; if (o.tagName === 'STYLE' && /uni\d-p1|\.u[3-7][a-z]|#ppnet \.u4|html\.ph:not\(\.phdark\)|#lscene\{/.test((o.textContent || '').slice(0, 400))) return true; if (o.href && /\/(polish|play)\.css/.test(o.href)) return SOME; if (o.href && /\/rx\.css/.test(o.href)) return /\.rx/; if (o.tagName === 'STYLE' && /jf-puz/.test(o.textContent || '')) return /\.pztv \.(pzmsg|pzsub|wsw|xwc)/; /* theme-p3 */ return false };
-  const SOME = /\.btn\.pink|\.chtile\.on|\.chsw\.on|\.chsl\b/; /* theme-p2: Lavi pink controls in the shared phone sheets, never game colours */
+  const mine = sh => { const o = sh.ownerNode; if (!o || o.id === 'lthemecss') return false; if (o.href && /\/(uni\d|lscene|sbx|spx|bdn|tv3d\.css|g3d\.css|tn3d\.css)/.test(o.href)) return true; if (o.id && /^(uni|u\d|lscene)/i.test(o.id)) return true; if (o.tagName === 'STYLE' && /uni\d-p1|\.u[3-7][a-z]|#ppnet \.u4|html\.ph:not\(\.phdark\)|#lscene\{/.test((o.textContent || '').slice(0, 400))) return true; if (o.href && /\/(polish|play)\.css/.test(o.href)) return SOME; if (o.href && /\/rx\.css/.test(o.href)) return /\.rx/; if (o.tagName === 'STYLE' && /jf-puz/.test(o.textContent || '')) return /\.pztv \.(pzmsg|pzsub|wsw|xwc)/;  return false };
+  const SOME = /\.btn\.pink|\.chtile\.on|\.chsw\.on|\.chsl\b/; /* Lavi pink controls in the shared phone sheets, never game colours */
   function walk(rules, out, only) {
     for (const r of rules) {
       if (r.cssRules && r.conditionText !== undefined) { const sub = []; walk(r.cssRules, sub, only); if (sub.length) out.push('@media ' + r.conditionText + '{' + sub.join('') + '}'); continue }
       if (!r.style || !r.selectorText) continue; if (only && !only.test(r.selectorText)) continue;
-      const decl = []; for (let i = 0; i < r.style.length; i++) { const p = r.style[i], v = r.style.getPropertyValue(p); if (!v || !/#|rgb/i.test(v)) continue; const nv = T.color(v); if (nv !== v) decl.push(p + ':' + nv + (r.style.getPropertyPriority(p) ? ' !important' : '')) /* rv10-thm: as strong as the rule it re-colours, so white words stay white */ }
+      const decl = []; for (let i = 0; i < r.style.length; i++) { const p = r.style[i], v = r.style.getPropertyValue(p); if (!v || !/#|rgb/i.test(v)) continue; const nv = T.color(v); if (nv !== v) decl.push(p + ':' + nv + (r.style.getPropertyPriority(p) ? ' !important' : '')) /* as strong as the rule it re-colours, so white words stay white */ }
       if (decl.length) out.push(r.selectorText + '{' + decl.join(';') + '}');
     }
   }
@@ -54,7 +51,7 @@
       const v = e.style.getPropertyValue('--u5l'); const m = v.match(/^url\((["']?)(.*?(?:\/art\/logo\/|gl\/))(?:(?:green|blue|red|grey)\/)?([\w-]+\.svg[^)"']*)\1\)$/); if (!m) continue;
       const nv = 'url(' + m[2] + (TH[T.cur] ? T.cur + '/' : '') + m[3] + ')'; if (nv !== v) e.style.setProperty('--u5l', nv);
     }
-    /* theme-p3: the Lavi Games logo pill (art/logo-pink.webp) in the chosen colour */
+    /* the Lavi Games logo pill (art/logo-pink.webp) in the chosen colour */
     for (const e of document.querySelectorAll('img[src*="/art/logo-"]')) { const s = e.getAttribute('src'), n = s.replace(/\/art\/logo-(pink|green|blue|red|grey)\.webp/, '/art/logo-' + T.cur + '.webp'); if (n !== s) e.setAttribute('src', n) }
   }
   T.set = function (name) { if (!(name in TH) || name === T.cur) return; T.cur = name; H.dataset.ltheme = name; build() };
@@ -72,7 +69,7 @@
   /* where the setting lives */
   const tvSide = () => !!(window.L && (L.role === 'tv' || /\/p\b|play\.html|\/tv/.test(location.pathname)));
   setInterval(() => {
-    let v = 'pink'; try { v = localStorage.getItem('lavi-theme') || 'pink' } catch (_) { } T.set(v); /* uni16ph-p2: phone copy, follows this phone's Colours */
+    let v = 'pink'; try { v = localStorage.getItem('lavi-theme') || 'pink' } catch (_) { } T.set(v); /* phone copy, follows this phone's Colours */
     /* phone app: Settings > Sound and look */
     const hd = [...document.querySelectorAll('h3.sethd')].find(h => /Sound and look/.test(h.textContent));
     if (hd && !document.getElementById('lthapp')) { const card = hd.nextElementSibling; if (card) card.insertAdjacentHTML('afterbegin', `<div class="setrow" id="lthapp"><div><b>Colors</b><small>The color of Lavi Games on this phone</small></div></div><div class="setrow lthrow" style="padding-top:0">${sw(T.cur, 'data-lth')}</div>`) }

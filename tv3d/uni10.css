@@ -1,4 +1,4 @@
-/* uni10-p1 (Jen Dec 19 14:36Z picks 1,3,4: winner screen, sound pill, how-to hands) */
+
 /* 3: the "Press OK for sound" pill sits right after the Lavi Games logo, clear of the player name chips */
 #soundon{left:calc(var(--u10-logo-r,25rem) + 1.2rem)!important;right:auto!important;top:1.7rem!important;bottom:auto!important}
 /* 4: how-to hand pictures */
@@ -29,7 +29,7 @@
 @keyframes u10tilt{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
 @keyframes u10stick{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,0)}75%{transform:translate(-4px,0)}}
 @media (prefers-reduced-motion:reduce){.u10g *{animation:none!important}}
-/* uni10-p1 #1 winner screen: pink 1st block, light + stars behind the winner, a win hop, pink crown */
+/* #1 winner screen: pink 1st block, light + stars behind the winner, a win hop, pink crown */
 html.tv .over.pod .step.s1 .blk{background:linear-gradient(#F66AA8,#DE4288)!important;color:#fff!important}
 html.tv .over.pod .step.s1 .blk>b,html.tv .over.pod .step.s1 .blk>span{color:#fff!important}
 html.tv .over.pod .blk i .ppi path{fill:#FFB3D3}

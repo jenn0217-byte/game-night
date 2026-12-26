@@ -1,7 +1,7 @@
 /* Made by tools/one-phone-rules.js from server/games/tvlife.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// life-p1: The Game of Life on the TV, 2 to 6 players. Same board, spaces, careers, salaries, houses and rules as the phone game
-// (G.life in the phone app), widened from 2 players to everyone at the table. The TV shows the board, the wheel and every car;
+// The Game of Life on the TV, 2 to 6 players. Same board, spaces, careers, salaries, houses and rules as the phone game
+// (G.life in the phone app), widened from 2 players to everyone at the table. The TV shows the board, the wheel and every car
 // each phone is your own controller: flick the wheel, pick careers, salary, houses, stock and insurance.
 'use strict';
 const SP = ['$-5|Buy textbooks', 'L|Make the dean’s list', '$-10|Spring break trip', 'L|Join a study group', '$+5|Part-time job', 'J|Haircut|Hair Stylist|5', 'L|Study abroad', '$+10|Win a scholarship', 'J|New laptop|Computer Designer|10', 'G|Graduation day',
@@ -25,7 +25,7 @@ const TILES = [50, 100, 100, 150, 150, 200, 250, 50, 100, 200, 250, 150, 100, 50
 // how long the TV needs to show a move: spin, drive space by space, then the event card (must match the TV's timings)
 const SPIN_MS = 2400, TILE_MS = 330, CARD_MS = 3000;
 const RIG = String(process.env.LIFE_SPINS || '').split(',').filter(Boolean).map(Number); // test hook only: fixed first spins
-const S2W_PICK_MS = 20000, S2W_SPIN_MS = 1700, S2W_PRIZE = 200, RET_BONUS = [100, 50, 20, 10, 5, 0]; // life-p3
+const S2W_PICK_MS = 20000, S2W_SPIN_MS = 1700, S2W_PRIZE = 200, RET_BONUS = [100, 50, 20, 10, 5, 0];
 
 const money = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocaleString('en-US');
 const degree = v => v.path === 'college' || !!v.degree;
@@ -84,23 +84,23 @@ function lockFor(st, ctx, ms) { st.busy = 1; ctx.cancel(st.busyT); st.busyT = ct
 // a phone that has dropped off (or a player who walked away from a finished choice) never stalls the table: its turn plays itself after a pause
 function auto(st, ctx) {
   ctx.cancel(st.autoT); if (st.phase !== 'play' || st.busy) return;
-  const o = st.offer; if (o && o.k === 's2w') { if (st.P.every(p => (o.picks[p] || []).length >= s2wWant(o, p) || !ctx.isOn(p))) return s2wGo(st, ctx); return } // life-p3
+  const o = st.offer; if (o && o.k === 's2w') { if (st.P.every(p => (o.picks[p] || []).length >= s2wWant(o, p) || !ctx.isOn(p))) return s2wGo(st, ctx); return }
   const s = st.turn; if (ctx.isOn(s)) return;
   st.autoT = ctx.after(7000, () => { if (st.phase !== 'play' || st.busy || st.turn !== s || ctx.isOn(s)) return; st.autoBy = s; botMove(st, s, ctx); st.autoBy = null; if (!st.busy && st.turn === s) auto(st, ctx) }); // rh21-pick job, then salary: the second pick needs the clock too
 }
 function botMove(st, s, ctx) {
   const v = st.pl[s];
   if (!v.path) return act(st, s, { a: 'path', v: ctx.rng() < .5 ? 'college' : 'career' }, ctx);
-  if (st.offer && st.offer.k === 's2w') return; // life-p3 the pick clock handles it
+  if (st.offer && st.offer.k === 's2w') return; // the pick clock handles it
   if (st.offer) { const o = st.offer, n = o.k === 'retire' ? 2 : o.k === 'night' ? 2 : (o.o || []).length; return act(st, s, { a: 'pick', i: o.k === 'house' && v.cash < 20 ? -1 : o.k === 'night' ? 1 : Math.floor(ctx.rng() * Math.max(1, n)) }, ctx) }
   return act(st, s, { a: 'spin' }, ctx);
 }
-// life-p3 Spin to Win (real Life rule): whoever lands picks 2 numbers, everyone else at the table picks 1 on their phone, then the wheel spins
+// Spin to Win (real Life rule): whoever lands picks 2 numbers, everyone else at the table picks 1 on their phone, then the wheel spins
 // until one of the numbers comes up. That player wins $200,000. Nobody waits forever: after 20 s the missing picks are made for them.
 function s2wFree(o) { const used = Object.values(o.picks).flat(); return Array.from({ length: 10 }, (_, k) => k + 1).filter(n => !used.includes(n)) }
 const s2wWant = (o, q) => q === o.by ? 2 : 1;
 function s2wPick(st, q, n, ctx) {
-  const o = st.offer; if (!o || o.k !== 's2w' || o.done || st.busy || !st.P.includes(q)) return; // picks open once the TV has shown the space n = +n; if (!(n >= 1 && n <= 10) || !s2wFree(o).includes(n)) return;
+  const o = st.offer; if (!o || o.k !== 's2w' || o.done || st.busy || !st.P.includes(q)) return; // picks open once the TV has shown the space n = +n; if (!(n >= 1 && n <= 10) || !s2wFree(o).includes(n)) return
   const mine = o.picks[q] = o.picks[q] || []; if (mine.length >= s2wWant(o, q)) return; mine.push(n);
   if (st.P.every(p => (o.picks[p] || []).length >= s2wWant(o, p)) && !st.busy) s2wGo(st, ctx);
 }
@@ -178,7 +178,7 @@ function act(st, s, m, ctx) {
       me.married = 1; let g = 10; const from2 = []; others(st, s).forEach(o => { const v = st.pl[o], a = Math.min(5, Math.max(0, v.cash)); if (a) { v.cash -= a; g += a; from2.push(o) } }); me.cash += g; tile(me, r); again = 1; line = `Got married! Wedding gifts +${money(g)}`; ev.gift = { amt: g, from: from2 };
     }
     else if (q.t === 'H') { offer = { k: 'house', o: dealHouses(st, s, r) }; line = 'Time to buy a house' }
-    else if (q.t === 'R') { me.retired = 1; const place = st.P.filter(o => st.pl[o].retired).length, bon = RET_BONUS[place - 1] || 0; me.retPlace = place; me.cash += bon; ev.place = place; ev.bonus = bon; offer = { k: 'retire' }; line = bon ? `Retired ${['1st', '2nd', '3rd', '4th', '5th', '6th'][place - 1]}: bonus +${money(bon)}` : `Retired with ${money(me.cash)} cash` } // life-p3 the sooner you retire, the bigger the bonus
+    else if (q.t === 'R') { me.retired = 1; const place = st.P.filter(o => st.pl[o].retired).length, bon = RET_BONUS[place - 1] || 0; me.retPlace = place; me.cash += bon; ev.place = place; ev.bonus = bon; offer = { k: 'retire' }; line = bon ? `Retired ${['1st', '2nd', '3rd', '4th', '5th', '6th'][place - 1]}: bonus +${money(bon)}` : `Retired with ${money(me.cash)} cash` } // the sooner you retire, the bigger the bonus
     else if (q.t === 'J') { Object.assign(ev, payTo(q.amt, q.job)); line = `${q.txt}: ${ev.big === 'Free' ? 'free' : '−' + money(q.amt)}` }
     else if (q.t === 'D') { const tx = tax(me); if (!tx) Object.assign(ev, { big: '$0', note: 'No salary, no taxes' }); else Object.assign(ev, payTo(tx, 'Accountant')); line = `Taxes due: ${ev.big}` }
     else if (q.t === 'A') { const has = q.ins === 'car' ? me.carIns : me.homeIns; if (q.ins === 'home' && !me.house) Object.assign(ev, { big: '$0', note: 'No house, no damage' }); else if (has) Object.assign(ev, { big: 'Covered', note: `Your ${q.ins} insurance paid` }); else { me.cash -= q.amt; Object.assign(ev, { big: '−' + money(q.amt), note: `No ${q.ins} insurance` }) } line = `${q.txt}: ${ev.big}` }
@@ -207,7 +207,7 @@ module.exports = {
   begin(st, ctx) { ctx.lavi('talk', `The Game of Life! ${ctx.names[st.turn]} goes first. Pick college or a career on your phone.`); auto(st, ctx) },
   input(st, s, m, ctx) {
     if (!s || st.phase !== 'play' || !st.P.includes(s)) return;
-    if (m.a === 's2w') return s2wPick(st, s, m.n, ctx); // life-p3 everyone at the table picks
+    if (m.a === 's2w') return s2wPick(st, s, m.n, ctx); // everyone at the table picks
     if (st.busy && m.a !== 'stock' && m.a !== 'ins') return; // the TV is still showing the last move
     if (m.a === 'stock' || m.a === 'ins') { if (s !== st.turn) return; return act(st, s, m, ctx) }
     if (s !== st.turn) return;

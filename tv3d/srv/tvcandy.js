@@ -1,10 +1,10 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcandy.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// candy-tv-p1 Candy Land on the TV (Dec 2), 2-5 players. Same board and rules as the phone game (Modern board):
+// Candy Land on the TV, 2-5 players. Same board and rules as the phone game (Modern board)
 // draw a color card and hop to the next square of that color (doubles hop twice), picture cards send you straight to
 // that pink square (even backwards), exact landing on the two shortcuts climbs them, bubble gum squares hold you until
 // you draw their color, star squares (Sugar Rush) draw again, and the last square is the Candy Castle (no color ahead
-// means you stay put). Sweet Swap trades places with whoever is in the lead. Extras (on by default, same as the phone):
+// means you stay put). Sweet Swap trades places with whoever is in the lead. Extras (on by default, same as the phone)
 // one gum trap per player (dropped in front of the leader) and a comeback boost (25+ squares behind = free double).
 // Who goes first: everyone draws a card, the card that goes farthest from START starts.
 'use strict';
@@ -14,12 +14,12 @@ const PICK = Object.keys(PIC).map(Number);
 const GUM = [48, 86, 121], RUSH = [27, 76, 112], SHORT = { 4: 58, 34: 44 };
 const COLN = ['Red', 'Purple', 'Yellow', 'Blue', 'Orange', 'Green'];
 const C = (() => { const c = []; let k = 0; for (let i = 0; i < N; i++) { if (PIC[i]) { c.push(-1); continue } c.push(k % 6); k++ } return c })();
-const WIN_HOLD = 5000; // cyend-p1
+const WIN_HOLD = 5000;
 const TURN_MS = 25000, CARD_MS = 1800, HOP_MS = 300, CUT_MS = 1100, GLIDE_MS = 2600, SWAP_MS = 1300, REST_MS = 800, CALL_MS = 1100, FIRST_MS = 5200;
 function deck(r) { const d = []; for (let c = 0; c < 6; c++) { for (let k = 0; k < 8; k++) d.push('c' + c); for (let k = 0; k < 2; k++) d.push('d' + c) } PICK.forEach(i => d.push('p' + i)); d.push('w');
   for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]] } return d }
 function next(p, c) { let q = p + 1; while (q < N && C[q] !== c) q++; return q < N ? q : null }
-function move(pos, code) { const t = code[0], v = +code.slice(1); if (t === 'p') return v; let p = pos; for (let k = 0; k < (t === 'd' ? 2 : 1); k++) { const q = next(p, v); if (q == null) return N - 1 /* cyend-p1 real rule: no more squares of your colour = Candy Castle */; p = q } return p }
+function move(pos, code) { const t = code[0], v = +code.slice(1); if (t === 'p') return v; let p = pos; for (let k = 0; k < (t === 'd' ? 2 : 1); k++) { const q = next(p, v); if (q == null) return N - 1 /* real rule: no more squares of your colour = Candy Castle */; p = q } return p }
 const cardName = code => { const t = code[0], v = +code.slice(1); return t === 'w' ? 'Sweet Swap' : t === 'p' ? PIC[v] : (t === 'd' ? 'double ' : '') + COLN[v].toLowerCase() };
 const gumAt = (st, i) => i != null && i >= 0 && i < N && (GUM.includes(i) || st.traps[i] != null) ? C[i] : null;
 const rng = ctx => ctx.rng || Math.random;
@@ -52,7 +52,7 @@ function draw(st, s, ctx, auto) {
   const r = rng(ctx); if (st.di >= st.deck.length) { st.deck = deck(r); st.di = 0; st.shuf = (st.shuf || 0) + 1 }
   const from = st.pos[s], L = leader(st, s), mine = st.draws[s] || 0;
   // comeback boost: 25+ squares behind the leader gets a free double (matching the gum color if stuck), at most every 3 of your draws
-  const gap = L ? st.pos[L] - from : 0, behind = st.extras && L && gap >= 20 && mine - (st.boostAt[s] ?? -99) >= 2; /* cyfix-p1 */
+  const gap = L ? st.pos[L] - from : 0, behind = st.extras && L && gap >= 20 && mine - (st.boostAt[s] ?? -99) >= 2;
   const bp = behind && gap >= 40 && st.stuck[s] == null ? PICK.find(i => i > from && i < st.pos[L]) : null;
   const card = behind ? (bp != null ? 'p' + bp : 'd' + (st.stuck[s] != null ? st.stuck[s] : Math.floor(r() * 6))) : st.deck[st.di++];
   const mv = { by: s, from, card, to: from, via: null, auto: !!auto, n: ++st.drawN, t0: Date.now() };
@@ -77,7 +77,7 @@ function draw(st, s, ctx, auto) {
     }
   }
   st.mv = mv; P_scores(st); st.phase = 'move'; ctx.cancel(st.tm); const ms = moveMs(mv); st.dl = Date.now() + ms;
-  st.tm = ctx.after(ms, () => { if (st.pos[s] >= N) { st.phase = 'end'; st.won = s; st.tm = ctx.after(WIN_HOLD, () => end(st, ctx, s)) /* cyend-p1 castle win plays before results */ } else { if (!again) st.ti = (st.ti + 1) % st.P.length; startTurn(st, ctx) } });
+  st.tm = ctx.after(ms, () => { if (st.pos[s] >= N) { st.phase = 'end'; st.won = s; st.tm = ctx.after(WIN_HOLD, () => end(st, ctx, s)) /* castle win plays before results */ } else { if (!again) st.ti = (st.ti + 1) % st.P.length; startTurn(st, ctx) } });
 }
 function P_scores(st) { st.P.forEach(x => { st.scores[x] = st.pos[x] >= N ? N : st.pos[x] + 1 }) }
 function trap(st, s, ctx) {
@@ -100,7 +100,7 @@ module.exports = {
     return { P, phase: 'setup', extras: sv.extras != null ? +!!sv.extras : 1, pos: z(-1), stuck: z(null), traps: {}, trapUsed: z(0), boostAt: {}, draws: {}, rush: {}, cuts: {}, gums: {},
       deck: deck(rng(ctx)), di: 0, drawN: 0, ti: 0, mv: null, fd: null, first: null, lastTrap: null, scores: z(0), dl: 0, opts: o };
   },
-  gone(st, s, ctx) { const p = st.phase, n = st.drawN; if (!(p === 'turn' && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.drawN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => draw(st, s, ctx, true)); return } draw(st, s, ctx, true) }) }, // gonx-p1
+  gone(st, s, ctx) { const p = st.phase, n = st.drawN; if (!(p === 'turn' && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.drawN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => draw(st, s, ctx, true)); return } draw(st, s, ctx, true) }) },
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;
@@ -115,7 +115,7 @@ module.exports = {
   },
   pub(st) {
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, extras: st.extras, pos: st.pos, stuck: st.stuck, traps: st.traps, trapUsed: st.trapUsed, turn: st.P[st.ti], mv: st.mv, dl: st.dl,
-      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, won: st.won || null, podSub: st.phase === 'end' ? 'Squares along the trail' : undefined /* cypod-p1: say what the results numbers are */, scores: st.scores, draws: st.draws,
+      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, won: st.won || null, podSub: st.phase === 'end' ? 'Squares along the trail' : undefined /* say what the results numbers are */, scores: st.scores, draws: st.draws,
       canTrap: st.extras && st.phase === 'turn' && !st.trapUsed[st.P[st.ti]] && trapSpots(st, st.P[st.ti]).length > 0 ? leader(st, st.P[st.ti]) : null,
       timing: { card: CARD_MS, hop: HOP_MS, cut: CUT_MS, glide: GLIDE_MS, swap: SWAP_MS, rest: REST_MS, call: CALL_MS, first: FIRST_MS } };
   },

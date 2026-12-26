@@ -1,0 +1,13 @@
+#view :is(p, small, .tnote, .muted, .sub, [class*='hint'], [class*='note']),
+#modal :is(p, small, .muted, .sub) {
+  text-wrap: balance;
+}
+#modal .shrules .rules :is(h2, .rk) {
+  padding-right: 78px;
+}
+#modal .shrules .rules li {
+  text-wrap: balance;
+}
+#modal .shrules .rules ol > li:first-child {
+  padding-right: 72px;
+}

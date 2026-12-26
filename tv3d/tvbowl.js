@@ -6,14 +6,14 @@
   const { esc } = L;
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const BW_GRIP = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M26 96l9 11-14 2" fill="#ffd84a"/><rect x="46" y="8" width="38" height="74" rx="10" fill="#1c2540"/><rect x="51" y="16" width="28" height="52" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M53 20h12" stroke="#bfe0ff" stroke-width="4"/><path d="M80 52c14 2 18 12 16 26-2 16-14 26-30 26-14 0-22-8-24-18-1-8 2-14 8-16" fill="#f3c9a8"/><path d="M84 62c6 1 8 4 8 8M84 74c6 1 8 4 7 8M82 86c5 1 6 4 5 7" fill="none" stroke-width="3"/><path d="M48 70c-4-12 0-22 10-22 8 0 10 8 8 14l-3 10" fill="#f3c9a8"/><circle cx="62" cy="52" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>'; // bowl-p2 how to hold the phone: like a remote, thumb on the button
+  const BW_GRIP = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M26 96l9 11-14 2" fill="#ffd84a"/><rect x="46" y="8" width="38" height="74" rx="10" fill="#1c2540"/><rect x="51" y="16" width="28" height="52" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M53 20h12" stroke="#bfe0ff" stroke-width="4"/><path d="M80 52c14 2 18 12 16 26-2 16-14 26-30 26-14 0-22-8-24-18-1-8 2-14 8-16" fill="#f3c9a8"/><path d="M84 62c6 1 8 4 8 8M84 74c6 1 8 4 7 8M82 86c5 1 6 4 5 7" fill="none" stroke-width="3"/><path d="M48 70c-4-12 0-22 10-22 8 0 10 8 8 14l-3 10" fill="#f3c9a8"/><circle cx="62" cy="52" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>'; // how to hold the phone: like a remote, thumb on the button
   const PIN = []; for (let r = 0; r < 4; r++) for (let k = 0; k <= r; k++) PIN.push({ x: (k - r / 2) * 0.3048, z: -18.29 - r * 0.2635 }); // pin 1..10
   const LANE_W = 1.054, HALF = LANE_W / 2, GUT = 0.235, FAR = -19.35, BALL_R = 0.108;
   const xAt = x => x * 0.40, yawOf = a => a * 0.055, speedOf = s => 5.9 + s * 3.5; // shared by TV and phone preview
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (s === 'p2' ? '#FF2D87' : '#1F6BFF');
 
-  /* ---------- the score sheet ---------- */
+  /* the score sheet */
   function marks(f, last) {
     if (!f || !f.length) return [];
     if (!last) { if (f[0] === 10) return ['', 'X']; const m = [f[0] ? String(f[0]) : '-']; if (f.length > 1) m.push(f[0] + f[1] === 10 ? '/' : f[1] ? String(f[1]) : '-'); return m }
@@ -70,7 +70,7 @@
 @keyframes bwin{from{transform:translateX(-110%)}}@keyframes bwup{from{transform:translate(-50%,60px);opacity:0}}
 .bwsetup{animation-name:bwup2}@keyframes bwup2{from{transform:translate(-50%,-40%);opacity:0}}
 @keyframes bwmark{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes bwswing{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(35deg)}}
-/* phone */
+
 .bwc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;user-select:none;-webkit-user-select:none}
 .bwhd{display:flex;justify-content:space-between;align-items:baseline}.bwhd b{font-size:24px;font-weight:900}.bwhd span{font-size:15px;font-weight:800;opacity:.7}
 .bwmid{display:flex;gap:10px;flex:1;min-height:120px}
@@ -90,7 +90,7 @@
 .bwfr{display:flex;gap:8px;flex-wrap:wrap}.bwfr .btn{flex:1;min-width:28%}
 `; document.head.appendChild(st) }
 
-  /* ---------- the TV alley ---------- */
+  /* the TV alley */
   let LIBS = null, W = null;
   const libs = () => LIBS || (LIBS = Promise.all([import('../c3d/vendor/three.module.min.js'), import('./vendor/cannon-es.js')]).then(([T, C]) => ({ T, C })));
   window.__bw = () => W;
@@ -109,7 +109,7 @@
       c.fillStyle = 'rgba(60,30,10,.35)'; for (const p of PIN) { c.beginPath(); c.arc(w / 2 + p.x / LANE_W * w, cy(p.z), 4, 0, 7); c.fill() }
     });
   }
-  function headerTex(T) { // bowl-p3 the glowing marquee over the pins
+  function headerTex(T) { // the glowing marquee over the pins
     return canvasTex(T, 1024, 384, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a1f6e'); g.addColorStop(.6, '#5b2a86'); g.addColorStop(1, '#2a1650'); c.fillStyle = g; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 30; i++) { const x = 24 + i * (w - 48) / 29; for (const y of [16, h - 16]) { c.fillStyle = ['#ffd84a', '#ff6bb5', '#5be0ff'][i % 3]; c.shadowColor = c.fillStyle; c.shadowBlur = 14; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill() } } c.shadowBlur = 0;
@@ -155,7 +155,7 @@
     const cv = el.querySelector('canvas.bwcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#16224a'); scene.fog = new T.Fog('#16224a', 26, 60);
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 }); scene.background = new T.Color('#16224a'); scene.fog = new T.Fog('#16224a', 26, 60);
     const cam = new T.PerspectiveCamera(42, 16 / 9, 0.05, 120);
     scene.add(new T.HemisphereLight('#fff4e0', '#5a4a3a', 1.6));
     const sun = new T.DirectionalLight('#ffffff', 2.2); sun.position.set(1.2, 6, -15.5); sun.target.position.set(0, 0, -18.6); sun.castShadow = true;
@@ -166,12 +166,12 @@
     mLane.map.anisotropy = R.capabilities.getMaxAnisotropy();
     const mGut = new T.MeshStandardMaterial({ color: '#d8b34a', metalness: .55, roughness: .35, side: T.DoubleSide }), mCap = new T.MeshStandardMaterial({ color: '#2fb3b0', roughness: .5 });
     const mDark = new T.MeshStandardMaterial({ color: '#0d1024', roughness: .9 }), mKick = new T.MeshStandardMaterial({ color: '#232a4a', roughness: .7 }), mHead = new T.MeshStandardMaterial({ map: headerTex(T), roughness: .6 });
-    const mApp = new T.MeshStandardMaterial({ color: '#efcf9c', roughness: .45 }), mCarpet = new T.MeshStandardMaterial({ map: canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#2a1650'; c.fillRect(0, 0, w, h); const cols = ['#ffd84a', '#ff6bb5', '#5be0ff', '#9b7bff']; c.lineWidth = 4; for (let i = 0; i < 26; i++) { const x = (i * 71) % w, y = (i * 43) % h; c.strokeStyle = c.fillStyle = cols[i % 4]; if (i % 3 === 0) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.stroke(); c.beginPath(); c.ellipse(x, y, 16, 4, -.4, 0, 7); c.stroke() } else if (i % 3 === 1) { c.beginPath(); c.moveTo(x - 12, y); c.quadraticCurveTo(x - 6, y - 10, x, y); c.quadraticCurveTo(x + 6, y + 10, x + 12, y); c.stroke() } else { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, r = k % 2 ? 3 : 8; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.fill() } } }, true), roughness: .95 }); // bowl-p3 cosmic bowling carpet
+    const mApp = new T.MeshStandardMaterial({ color: '#efcf9c', roughness: .45 }), mCarpet = new T.MeshStandardMaterial({ map: canvasTex(T, 256, 256, (c, w, h) => { c.fillStyle = '#2a1650'; c.fillRect(0, 0, w, h); const cols = ['#ffd84a', '#ff6bb5', '#5be0ff', '#9b7bff']; c.lineWidth = 4; for (let i = 0; i < 26; i++) { const x = (i * 71) % w, y = (i * 43) % h; c.strokeStyle = c.fillStyle = cols[i % 4]; if (i % 3 === 0) { c.beginPath(); c.arc(x, y, 9, 0, 7); c.stroke(); c.beginPath(); c.ellipse(x, y, 16, 4, -.4, 0, 7); c.stroke() } else if (i % 3 === 1) { c.beginPath(); c.moveTo(x - 12, y); c.quadraticCurveTo(x - 6, y - 10, x, y); c.quadraticCurveTo(x + 6, y + 10, x + 12, y); c.stroke() } else { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, r = k % 2 ? 3 : 8; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.fill() } } }, true), roughness: .95 }); // cosmic bowling carpet
     mCarpet.map.repeat.set(10, 4);
     const pinG = pinGeo(T), mPin = new T.MeshStandardMaterial({ vertexColors: true, roughness: .25, metalness: 0 });
     const SP = 1.78;
     const mDeck = new T.MeshBasicMaterial({ toneMapped: false, map: canvasTex(T, 256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3b1c6a'); g.addColorStop(.55, '#5a2a8c'); g.addColorStop(1, '#2a1650'); c.fillStyle = g; c.fillRect(0, 0, w, h); const cols = ['#ff6bb5', '#5be0ff', '#ffd84a']; for (let i = 0; i < 3; i++) { c.fillStyle = cols[i]; c.fillRect(0, h * (.62 + i * .07), w, h * .025) } c.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 14; i++) { c.beginPath(); c.arc(Math.random() * w, Math.random() * h * .5, 2 + Math.random() * 3, 0, 7); c.fill() } }) }); /* nr6-bowl */
-    mKick.color.set('#4a2f86'); /* nr6-bowl lighter kickbacks so the pin shot is not a black void */ /* bwpin-p1 */
+    mKick.color.set('#4a2f86'); /* nr6-bowl lighter kickbacks so the pin shot is not a black void */
     const PIN1 = window.__bwPin !== 0;
     const mKickT = new T.MeshStandardMaterial({ roughness: .55, map: canvasTex(T, 512, 128, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5a2a8c'); g.addColorStop(1, '#2f1760'); c.fillStyle = g; c.fillRect(0, 0, w, h);
       const cols = ['#F2559A', '#5be0ff', '#ffd84a']; cols.forEach((cl, i) => { c.fillStyle = cl; c.fillRect(0, h * (.18 + i * .13), w, h * .06) });
@@ -190,7 +190,7 @@
       }
       const deckBack = new T.Mesh(new T.BoxGeometry(SP, 1.6, .1), mDeck); /* nr6-bowl lit masking unit */ deckBack.position.set(0, .4, FAR - .9); g.add(deckBack);
       const pit = new T.Mesh(new T.PlaneGeometry(SP, 1.2), mDark); pit.rotation.x = -Math.PI / 2; pit.position.set(0, -.35, FAR - .45); g.add(pit);
-      for (const s of [-1, 1]) { const kb = new T.Mesh(new T.BoxGeometry(.08, .62, 2.6), PIN1 ? mKickT : mKick); kb.position.set(s * (HALF + GUT + .06), .26, FAR + .4); g.add(kb) } if (PIN1) { const mk = new T.Mesh(new T.BoxGeometry(SP - .06, .62, .12), mMask); mk.position.set(0, 1.55, FAR - .9); g.add(mk); const ls = new T.Mesh(new T.BoxGeometry(SP - .2, .035, .06), mStrip); ls.position.set(0, 1.215, FAR - .82); g.add(ls) } /* bwpin-p1 */
+      for (const s of [-1, 1]) { const kb = new T.Mesh(new T.BoxGeometry(.08, .62, 2.6), PIN1 ? mKickT : mKick); kb.position.set(s * (HALF + GUT + .06), .26, FAR + .4); g.add(kb) } if (PIN1) { const mk = new T.Mesh(new T.BoxGeometry(SP - .06, .62, .12), mMask); mk.position.set(0, 1.55, FAR - .9); g.add(mk); const ls = new T.Mesh(new T.BoxGeometry(SP - .2, .035, .06), mStrip); ls.position.set(0, 1.215, FAR - .82); g.add(ls) }
       const head = new T.Mesh(new T.BoxGeometry(SP - .05, .8, .5), [mDark, mDark, mDark, mDark, mHead, mDark]); head.position.set(0, 1.45, -18.2); g.add(head);
       const app = new T.Mesh(new T.PlaneGeometry(SP, 4.5), mApp); app.rotation.x = -Math.PI / 2; app.position.set(0, -.001, 2.75); app.receiveShadow = true; g.add(app);
       if (k !== 0) for (const p of PIN) { const m = new T.Mesh(pinG, mPin); m.position.set(p.x, .145, p.z); g.add(m) }
@@ -198,11 +198,11 @@
     const carpet = new T.Mesh(new T.PlaneGeometry(14, 6), mCarpet); carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, -.002, 7.5); scene.add(carpet);
     const back = new T.Mesh(new T.PlaneGeometry(14, 5), new T.MeshStandardMaterial({ map: canvasTex(T, 1024, 384, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2fb3b0'); g.addColorStop(1, '#1d7f9a'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 0; i < 18; i++) { c.beginPath(); c.arc(i * 60 + 20, h * .8, 22, 0, 7); c.fill() } c.fillStyle = '#ffd84a'; c.fillRect(0, h * .6, w, 10) }), roughness: .8 }));
     back.position.set(0, 2.5, 10.4); back.rotation.y = Math.PI; scene.add(back);
-    const mWall = new T.MeshStandardMaterial({ roughness: .85, map: canvasTex(T, 512, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24124a'); g.addColorStop(1, '#3b1c6a'); c.fillStyle = g; c.fillRect(0, 0, w, h); const cols = ['#ffd84a', '#ff6bb5', '#5be0ff']; for (let i = 0; i < 9; i++) { const x = 30 + i * 58, y = 50 + (i * 67) % 150, r = 10 + (i % 3) * 7; c.fillStyle = cols[i % 3]; c.globalAlpha = .55; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = .4; c.lineWidth = 3; c.strokeStyle = '#fff'; c.beginPath(); c.ellipse(x, y, r * 1.9, r * .45, -.35, 0, 7); c.stroke() } c.globalAlpha = .7; c.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 89) % w, (i * 53) % h, 1 + (i % 3), 0, 7); c.fill() } c.globalAlpha = 1; c.fillStyle = '#ff6bb5'; c.fillRect(0, h - 26, w, 10); c.fillStyle = '#ffd84a'; c.fillRect(0, h - 12, w, 6) }, true) }); mWall.map.repeat.set(6, 1); // bowl-p3
+    const mWall = new T.MeshStandardMaterial({ roughness: .85, map: canvasTex(T, 512, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#24124a'); g.addColorStop(1, '#3b1c6a'); c.fillStyle = g; c.fillRect(0, 0, w, h); const cols = ['#ffd84a', '#ff6bb5', '#5be0ff']; for (let i = 0; i < 9; i++) { const x = 30 + i * 58, y = 50 + (i * 67) % 150, r = 10 + (i % 3) * 7; c.fillStyle = cols[i % 3]; c.globalAlpha = .55; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.globalAlpha = .4; c.lineWidth = 3; c.strokeStyle = '#fff'; c.beginPath(); c.ellipse(x, y, r * 1.9, r * .45, -.35, 0, 7); c.stroke() } c.globalAlpha = .7; c.fillStyle = '#fff'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 89) % w, (i * 53) % h, 1 + (i % 3), 0, 7); c.fill() } c.globalAlpha = 1; c.fillStyle = '#ff6bb5'; c.fillRect(0, h - 26, w, 10); c.fillStyle = '#ffd84a'; c.fillRect(0, h - 12, w, 6) }, true) }); mWall.map.repeat.set(6, 1);
     for (const s of [-1, 1]) { const wall = new T.Mesh(new T.PlaneGeometry(36, 6), mWall); wall.position.set(s * 5.4, 3, -8); wall.rotation.y = -s * Math.PI / 2; scene.add(wall) }
     const ceil = new T.Mesh(new T.PlaneGeometry(14, 36), new T.MeshStandardMaterial({ color: '#141c3e', roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 4.2, -8); scene.add(ceil);
     for (let z = 2; z > -20; z -= 4) { const st = new T.Mesh(new T.BoxGeometry(9, .04, .18), new T.MeshBasicMaterial({ color: '#fff3d6' })); st.position.set(0, 4.15, z); scene.add(st) }
-    { // bowl-p3 the themed alley: soft cel shading with a lavender shadow, dark outlines, glossy balls, neon
+    { // the themed alley: soft cel shading with a lavender shadow, dark outlines, glossy balls, neon
       const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((col, i) => { gx.fillStyle = col; gx.fillRect(i, 0, 1, 1) });
       const grad = new T.CanvasTexture(gc); grad.minFilter = grad.magFilter = T.NearestFilter; grad.generateMipmaps = false;
       const toon = col => new T.MeshToonMaterial({ color: col, gradientMap: grad }), ink = new T.MeshBasicMaterial({ color: '#2a1a33', side: T.BackSide });
@@ -232,7 +232,7 @@
     const world = new C.World({ gravity: new C.Vec3(0, -9.82, 0) }); world.broadphase = new C.NaiveBroadphase(); world.allowSleep = true; world.solver.iterations = 14;
     const M = { ball: new C.Material('ball'), pin: new C.Material('pin'), lane: new C.Material('lane'), wall: new C.Material('wall') };
     const cm = (a, b, f, r) => world.addContactMaterial(new C.ContactMaterial(a, b, { friction: f, restitution: r }));
-    cm(M.ball, M.lane, .04, .05); cm(M.ball, M.pin, .05, .6); cm(M.pin, M.pin, .1, .7); cm(M.pin, M.lane, .12, .2); // bowl-p2 livelier pins cm(M.pin, M.wall, .2, .45); cm(M.ball, M.wall, .1, .2);
+    cm(M.ball, M.lane, .04, .05); cm(M.ball, M.pin, .05, .6); cm(M.pin, M.pin, .1, .7); cm(M.pin, M.lane, .12, .2); // livelier pins cm(M.pin, M.wall,.2,.45); cm(M.ball, M.wall,.1,.2)
     const box = (hx, hy, hz, x, y, z, mat) => { const b = new C.Body({ mass: 0, material: mat, shape: new C.Box(new C.Vec3(hx, hy, hz)) }); b.position.set(x, y, z); world.addBody(b); return b };
     box(HALF, .05, (0.5 - FAR) / 2 + .2, 0, -.05, (0.5 + FAR) / 2 + .2, M.lane); // lane + pin deck
     for (const s of [-1, 1]) { box(GUT / 2, .05, (0.5 - FAR) / 2, s * (HALF + GUT / 2), -.162, (0.5 + FAR) / 2, M.lane); box(.05, .25, 12, s * (HALF + GUT + .05), .1, -8, M.wall); box(.05, .6, 1.6, s * (HALF + GUT + .05), .4, FAR + .2, M.wall) }
@@ -241,11 +241,11 @@
       const b = new C.Body({ mass: 1.53, material: M.pin, linearDamping: .01, angularDamping: .03, allowSleep: true, sleepSpeedLimit: .06, sleepTimeLimit: .4 });
       b.addShape(new C.Cylinder(.058, .036, .19, 10), new C.Vec3(0, -.05, 0)); b.addShape(new C.Cylinder(.026, .052, .1, 10), new C.Vec3(0, .095, 0)); b.addShape(new C.Sphere(.031), new C.Vec3(0, .19, 0));
       const m = new T.Mesh(pinG, mPin); m.castShadow = true; m.receiveShadow = true; scene.add(m);
-      b.addEventListener('collide', e => { if (!pp.kk) { pp.kk = { ball: e.body === W.ball }; if (e.body === W.ball) try { window.PP && PP.hit('bowl') } catch (_) { } } }); /* pp-p1 hit */ // bowl-p2 kick on the first hit
+      b.addEventListener('collide', e => { if (!pp.kk) { pp.kk = { ball: e.body === W.ball }; if (e.body === W.ball) try { window.PP && PP.hit('bowl') } catch (_) { } } }); /* hit */ // kick on the first hit
       b.addEventListener('collide', e => { try { const v = Math.abs(e.contact.getImpactVelocityAlongNormal()); if (v > .4) clack(v, e.body === W.ball) } catch (_) { } });
       const pp = { b, m, i, on: false }; return pp;
     });
-    world.addEventListener('postStep', () => { for (const p of pins) { const k = p.kk; if (!k || k.done) continue; k.done = true; const v = p.b.velocity, f = k.ball ? 1.25 : 1.18; v.x *= f; v.z *= f; v.y += k.ball ? .42 : .21; p.b.angularVelocity.x += (Math.random() - .5) * 6; p.b.angularVelocity.z += (Math.random() - .5) * 6 } }); // bowl-p2 Wii-style pin action
+    world.addEventListener('postStep', () => { for (const p of pins) { const k = p.kk; if (!k || k.done) continue; k.done = true; const v = p.b.velocity, f = k.ball ? 1.25 : 1.18; v.x *= f; v.z *= f; v.y += k.ball ? .42 : .21; p.b.angularVelocity.x += (Math.random() - .5) * 6; p.b.angularVelocity.z += (Math.random() - .5) * 6 } });
     const ballB = new C.Body({ mass: 6.5, material: M.ball, shape: new C.Sphere(BALL_R), linearDamping: .01, angularDamping: .02, allowSleep: false });
     world.addEventListener('postStep', () => { if (ballB.type !== C.Body.DYNAMIC || ballB.position.z > FAR - .1) return; const v = ballB.velocity; if (v.z > -.6) v.z = ballB.position.z > FAR - .5 ? -.6 : Math.min(v.z, 0); if (v.y > 0) v.y = 0; v.x *= .96; ballB.angularVelocity.scale(.95, ballB.angularVelocity) }); /* sp46 past the pins the ball falls into the pit, it never comes back up the lane */
     const ballM = new T.Mesh(new T.SphereGeometry(BALL_R, 40, 24), new T.MeshPhysicalMaterial({ map: ballTex(T, '#1F6BFF'), roughness: .15, clearcoat: 1, clearcoatRoughness: .05 })); ballM.castShadow = true; scene.add(ballM);
@@ -260,7 +260,7 @@
     return W;
   }
 
-  /* ---------- sound: pins clacking and the ball rumbling, made on the fly ---------- */
+  /* sound: pins clacking and the ball rumbling, made on the fly */
   let lastClack = 0;
   function clack(v, byBall) {
     const a = L.ac && L.ac(); if (!a || L.muted) return; const now = a.currentTime; if (now - lastClack < .018) return; lastClack = now;
@@ -279,7 +279,7 @@
     if (W.rum) { W.rum.g.gain.setTargetAtTime(on ? clamp(level, 0, 1) * .5 : 0, a.currentTime, .08); if (!on) { const r = W.rum; W.rum = null; setTimeout(() => { try { r.s.stop() } catch (_) { } }, 400) } }
   }
 
-  /* ---------- pins: rack, sweep, read which fell ---------- */
+  /* pins: rack, sweep, read which fell */
   function placePin(p) { p.kk = null; const { b } = p, s = PIN[p.i]; b.velocity.setZero(); b.angularVelocity.setZero(); b.position.set(s.x, .145 + .001, s.z); b.quaternion.set(0, 0, 0, 1); b.aabbNeedsUpdate = true; if (!p.on) { W.world.addBody(b); p.on = true } p.m.visible = true; b.wakeUp(); b.sleep() }
   function dropPin(p) { if (p.on) { W.world.removeBody(p.b); p.on = false } p.m.visible = false }
   function rack(stand, instant) {
@@ -289,7 +289,7 @@
   }
   function isDown(p) { if (!p.on) return true; const b = p.b, up = b.quaternion.vmult(new W.C.Vec3(0, 1, 0)); return up.y < .86 || b.position.y < .1 || b.position.z < FAR - .02 || Math.abs(b.position.x) > HALF + .02 }
 
-  /* ---------- the bowler and everyone watching, drawn as the players' own characters ---------- */
+  /* the bowler and everyone watching, drawn as the players' own characters */
   function figTex(S, s, mood) {
     const svg = (() => { try { return CH.full(s, mood) } catch (_) { return '' } })(); if (!svg) return Promise.resolve(null);
     const key = svg.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); let pr = W.tex.get(key);
@@ -299,13 +299,13 @@
     let sp = W.spr[s]; if (sp) return sp;
     const m = new W.T.SpriteMaterial({ transparent: true, depthWrite: false }); sp = new W.T.Sprite(m); sp.center.set(.5, 0); sp.visible = false; sp.renderOrder = 2; W.scene.add(sp); W.spr[s] = sp; return sp;
   }
-  function ghostOf(r) { // the bowler seen from behind while aiming: a see-through shape, like the Wii
+  function ghostOf(r) {
     if (r.g) return r.g; const c = document.createElement('canvas'); c.width = r.c.width; c.height = r.c.height; const x = c.getContext('2d');
     x.drawImage(r.c, 0, 0); x.globalCompositeOperation = 'source-in'; const gr = x.createLinearGradient(0, 0, 0, c.height); gr.addColorStop(0, '#5b6a96'); gr.addColorStop(1, '#2c355a'); x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height);
     const t = new W.T.CanvasTexture(c); t.colorSpace = W.T.SRGBColorSpace; r.g = t; return t;
   }
   function setFig(S, s, mood, opt) {
-    const g3 = window.GN3DG && GN3DG.fig(W, s, mood, opt); if (g3) { const o = W.spr[s]; if (o && o !== g3) o.visible = false; W.spr[s] = g3; return g3 } // gn3dg-p1
+    const g3 = window.GN3DG && GN3DG.fig(W, s, mood, opt); if (g3) { const o = W.spr[s]; if (o && o !== g3) o.visible = false; W.spr[s] = g3; return g3 }
     const ghost = !!(opt && opt.ghost), sp = sprite(s), want = s + mood + (ghost ? 'g' : ''); sp.userData.want = want;
     figTex(S, s, mood).then(r => { if (!r || sp.userData.want !== want) return; sp.material.map = ghost ? ghostOf(r) : r.t; sp.material.needsUpdate = true; const h = opt && opt.h || 1.25; sp.scale.set(h * r.ar, h, 1); sp.visible = true });
     sp.material.opacity = ghost ? .72 : 1; sp.material.depthTest = !ghost;
@@ -314,20 +314,20 @@
   function crowd(S, mode) { // the others: behind the bowler in the intro, off to the right while aiming
     const p = S.pub, cur = p.P[p.cur], rest = p.P.filter(s => s !== cur);
     Object.keys(W.spr).forEach(s => { if (!p.P.includes(s)) W.spr[s].visible = false });
-    if (mode !== 'intro') { rest.forEach(s => { const sp = sprite(s); sp.userData.want = 'off'; sp.visible = false }); return } // nofig-p1 nobody stands beside you while you bowl
+    if (mode !== 'intro') { rest.forEach(s => { const sp = sprite(s); sp.userData.want = 'off'; sp.visible = false }); return } // nobody stands beside you while you bowl
     rest.forEach((s, i) => {
       const sp = setFig(S, s, 'happy', { h: 1.05 });
       if (mode === 'intro') sp.position.set((i - (rest.length - 1) / 2) * .62, 0, 2.9 + (i % 2) * .35);
-      else sp.position.set(1.35 + (i % 4) * .42, 0, .7 + Math.floor(i / 4) * .5 - (i % 2) * .15); // waiting on the next approach, like the Wii
+      else sp.position.set(1.35 + (i % 4) * .42, 0, .7 + Math.floor(i / 4) * .5 - (i % 2) * .15);
     });
   }
 
   function setArm(x, z, deg, ball) { // shoulder at the bowler's right side; deg > 0 is the backswing, < 0 forward and up
-    if (window.GN3DG) { const s3 = W.roll && !W.roll.done ? W.roll.cur : W.curS, hp = GN3DG.arm(W, s3, deg); W.arm3 = !!hp; if (hp) { if (ball) W.ball.position.set(hp.x, Math.max(BALL_R + .01, hp.y), hp.z); return } } // gn3dg-p1 the 3D bowler's own arm
+    if (window.GN3DG) { const s3 = W.roll && !W.roll.done ? W.roll.cur : W.curS, hp = GN3DG.arm(W, s3, deg); W.arm3 = !!hp; if (hp) { if (ball) W.ball.position.set(hp.x, Math.max(BALL_R + .01, hp.y), hp.z); return } } // the 3D bowler's own arm
     const th = -deg * Math.PI / 180, sx = x + .13, sy = .70, sz = z - .03; W.armG.position.set(sx, sy, sz); W.armG.rotation.set(th, 0, 0);
     if (ball) { const L2 = .45; W.ball.position.set(sx, Math.max(BALL_R + .01, sy - Math.cos(th) * L2), sz - Math.sin(th) * L2) }
   }
-  /* ---------- the throw ---------- */
+  /* the throw */
   function startRoll(S, t) {
     const p = S.pub, cur = p.P[p.cur], sp = sprite(cur);
     W.roll = { k: t.k, t0: performance.now(), x0: xAt(t.x), yaw: yawOf(t.ang), v: speedOf(t.speed), spin: t.spin, rel: false, hitT: 0, gutter: false, done: false, sp, cur, live: W.live && t.how === 'swing' && !t.auto };
@@ -343,11 +343,11 @@
     b.angularVelocity.set(-r.v / BALL_R * Math.cos(r.yaw), r.spin * 8, -r.v / BALL_R * Math.sin(r.yaw) * 0); b.wakeUp();
     try { L.buzz && L.buzz(10) } catch (_) { } rumble(true, .6);
   }
-  function stepOn(s, on) { const g = window.GN3DG && GN3DG.rec && GN3DG.rec(W, s); if (g) g.step = !!on } // spx-p17 real steps while the bowler moves up
+  function stepOn(s, on) { const g = window.GN3DG && GN3DG.rec && GN3DG.rec(W, s); if (g) g.step = !!on } // real steps while the bowler moves up
   function stepRoll(dt) {
     const r = W.roll, b = W.ball, now = performance.now(), t = (now - r.t0) / 1000;
     if (!r.rel) { // the run up: four quick steps to the line, the ball swings back and through
-      const k = clamp(t / .95, 0, 1); if (r.z0 == null) { r.z0 = clamp(r.sp.position.z, .2, 1); r.a0 = clamp(W.armA, -60, 90) } /* spx-p17 on from the walk-up */ stepOn(r.cur, k < .8);
+      const k = clamp(t / .95, 0, 1); if (r.z0 == null) { r.z0 = clamp(r.sp.position.z, .2, 1); r.a0 = clamp(W.armA, -60, 90) } /* on from the walk-up */ stepOn(r.cur, k < .8);
       r.sp.position.set(r.x0 + .2, Math.abs(Math.sin(k * Math.PI * 4)) * .03, r.z0 + (.05 - r.z0) * k);
       W.armA = k < .15 ? r.a0 * (1 - k / .15) : 75 * Math.sin((k - .15) / .85 * Math.PI * 1.5); setArm(r.sp.position.x, r.sp.position.z, W.armA, true);
       if (k >= 1) release(); return;
@@ -363,7 +363,7 @@
     if (!r.hitT && (b.position.z < -18.0 || b.position.y < -.2)) r.hitT = r.sim; // physics time, so a slow screen still waits for the pins
     const pinsCalm = W.pins.every(p => !p.on || p.b.sleepState === W.C.Body.SLEEPING || (p.b.velocity.length() < .05 && p.b.angularVelocity.length() < .5));
     const since = r.hitT ? r.sim - r.hitT : 0, all = r.sim;
-    let up9 = 0, calm9 = true; if (r.hitT && since > 1.6 && !pinsCalm) for (const p of W.pins) { if (!p.on || isDown(p)) continue; up9++; if (p.b.sleepState !== W.C.Body.SLEEPING && (p.b.velocity.length() >= .05 || p.b.angularVelocity.length() >= .5)) calm9 = false } /* spx-p18: a fallen pin that still rolls no longer holds up the call (it took up to 4 s after a strike) */
+    let up9 = 0, calm9 = true; if (r.hitT && since > 1.6 && !pinsCalm) for (const p of W.pins) { if (!p.on || isDown(p)) continue; up9++; if (p.b.sleepState !== W.C.Body.SLEEPING && (p.b.velocity.length() >= .05 || p.b.angularVelocity.length() >= .5)) calm9 = false } /* a fallen pin that still rolls no longer holds up the call (it took up to 4 s after a strike) */
     if (!r.done && ((r.hitT && since > 1.6 && (pinsCalm || (calm9 && (!up9 || since > 2.2)))) || since > 5 || all > 10)) finishRoll();
   }
   function finishRoll() {
@@ -373,17 +373,17 @@
     try { L.g('res', { k: r.k, down, gutter: r.gutter ? 1 : 0 }) } catch (_) { }
   }
 
-  /* ---------- cameras ---------- */
+  /* cameras */
   function camTo(px, py, pz, lx, ly, lz, snap) { W.camT = [px, py, pz, lx, ly, lz]; if (snap) { W.camP.set(px, py, pz); W.camL.set(lx, ly, lz) } }
   function camUpdate(dt) {
     const S = L.state, b = W.ball.position, r = W.roll, now = performance.now();
     if (W.mode === 'setup') { const t = now / 9000; camTo(Math.sin(t) * 1.6, 1.7, 5.5, 0, .3, -18.4) }
     else if (W.mode === 'react' && W.cam.aspect >= 1) camTo(W.bx * .5, 1.12, W.bz - 3.55, W.bx, .5, W.bz + 1); // sp34-bowl: room above for the jump
     else if (W.mode === 'intro' || W.mode === 'react') camTo(W.bx * .5, 1.3, W.bz - 2.6 / clamp(W.cam.aspect, .5, .8), W.bx, .62, W.bz + 1); /* sp36: further back upright, the word stands above the head */ // the bowler sits in the top half, the score sheet below
-    else if (W.mode === 'aim' && (window.GN3DG && GN3DG.ready) && W.spr[W.curS] && !W.spr[W.curS].isSprite) { const up = W.cam.aspect < 1; /* spx-p17 upright phone: the whole bowler in the picture, not half */ const BC = window.__bwC || (up ? [2, 3.3, -3.6] : [1.72, 2.45, -3.4]); const BX = window.__bwX != null ? window.__bwX : up ? .6 : .8; camTo(W.bx * .5 + BX, BC[0], (W.bz || 1) + BC[1], W.bx * .5 + BX * .3 + Math.sin(yawOf(W.ang)) * 6, BC[2], -18) } /* bwside16-p1 */ /* nr6-bowlsolid */ /* fix6-bw */ /* gn3dg-p2c closer: your bowler fills more of the screen */
+    else if (W.mode === 'aim' && (window.GN3DG && GN3DG.ready) && W.spr[W.curS] && !W.spr[W.curS].isSprite) { const up = W.cam.aspect < 1; /* upright phone: the whole bowler in the picture, not half */ const BC = window.__bwC || (up ? [2, 3.3, -3.6] : [1.72, 2.45, -3.4]); const BX = window.__bwX != null ? window.__bwX : up ? .6 : .8; camTo(W.bx * .5 + BX, BC[0], (W.bz || 1) + BC[1], W.bx * .5 + BX * .3 + Math.sin(yawOf(W.ang)) * 6, BC[2], -18) }  /* nr6-bowlsolid */ /* fix6-bw */ /* closer: your bowler fills more of the screen */
     else if (W.mode === 'aim') camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3); // the bowler and the arm sit in the lower middle, the pins near the top
     else if (W.mode === 'roll' && r) {
-      if (r.rel && now - r.relT < 750) camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3); // hold on the bowler for the follow-through, like the Wii, then chase the ball
+      if (r.rel && now - r.relT < 750) camTo(W.bx * .5 + .1, 1.85, 4.3, W.bx * .25 + Math.sin(yawOf(W.ang)) * 6, -.9, -18.3);
       else if (!r.rel || b.z > -13.5) camTo(b.x * .7, .95, Math.min(3.6, b.z + 2.8), b.x * .85, .15, b.z - 7);
       else camTo(-.12, .38, -16.35, .02, .2, -18.75);
     }
@@ -404,35 +404,35 @@
       if (k > .55 && !s.done) { s.done = true; s.go() } if (k >= 1) W.sweepT = null;
     }
     if (W.roll && !W.roll.done) stepRoll(dt); else if (W.roll && W.roll.done) { const n = Math.min(8, Math.round(dt / (1 / 240))); for (let i = 0; i < n; i++) W.world.step(1 / 240) }
-    if (!W.roll || W.roll.done || !W.roll.rel) { if (W.mode === 'intro') { const h3 = window.GN3DG && GN3DG.hand(W, W.curS); if (h3) W.ball.position.set(h3.x, Math.max(BALL_R + .01, h3.y - .05), h3.z + .04); else W.ball.position.set(xAt(W.x) + .17, .55, (W.bz || 1) - .05) } /* gn3dg-p2 ball in the 3D hand */ }
-    if (W.mode === 'aim' && (!W.roll || W.roll.done)) { // holding the button: walk up and swing with the phone, like the Wii
-      const sp = W.curS && W.spr[W.curS], p = W.hold && W.holdT0 ? clamp((now - W.holdT0) / 1000, 0, 1) : 0, st = p * 4, sf = Math.floor(st), sk = st - sf, ez = (sf + (sk < .5 ? 2 * sk * sk : 1 - Math.pow(-2 * sk + 2, 2) / 2)) / 4, x = xAt(W.x) + .2, z = 1.0 - ez * .75; // bowl-p2 four steps
+    if (!W.roll || W.roll.done || !W.roll.rel) { if (W.mode === 'intro') { const h3 = window.GN3DG && GN3DG.hand(W, W.curS); if (h3) W.ball.position.set(h3.x, Math.max(BALL_R + .01, h3.y - .05), h3.z + .04); else W.ball.position.set(xAt(W.x) + .17, .55, (W.bz || 1) - .05) } /* ball in the 3D hand */ }
+    if (W.mode === 'aim' && (!W.roll || W.roll.done)) {
+      const sp = W.curS && W.spr[W.curS], p = W.hold && W.holdT0 ? clamp((now - W.holdT0) / 1000, 0, 1) : 0, st = p * 4, sf = Math.floor(st), sk = st - sf, ez = (sf + (sk < .5 ? 2 * sk * sk : 1 - Math.pow(-2 * sk + 2, 2) / 2)) / 4, x = xAt(W.x) + .2, z = 1.0 - ez * .75; // four steps
       stepOn(W.curS, p > 0 && p < 1);
       if (sp) { sp.position.set(x, p < 1 ? Math.sin(sk * Math.PI) * .03 : 0, z); if (sp.isSprite && sp.userData.sy0 == null && sp.scale.y) sp.userData.sy0 = sp.scale.y; if (sp.isSprite && sp.userData.sy0) sp.scale.y = sp.userData.sy0 * (p >= 1 ? .95 : 1 - .02 * Math.sin(sk * Math.PI)) }
       const tgt = W.hold ? (W.live ? clamp(W.armT, -150, 120) : 0) : -55; W.armA += (tgt - W.armA) * (1 - Math.pow(.0004, dt)); setArm(x, z, W.armA, true);
     }
-    const rr = W.roll; if (rr && rr.rel && !rr.g3 && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, rr.cur)) { rr.g3 = 1; GN3DG.freeArm(W, rr.cur); GN3DG.act(W, rr.cur, 'bowl', { from: .66, then: 'stay', yaw: Math.PI }) } /* gn3dg-p2 the whole body follows through */
-    if (rr && rr.rel && now - rr.relT < 1600) { W.armA += (-125 - W.armA) * (1 - Math.pow(.003, dt)); const sp = W.spr[rr.cur]; if (sp) { const k = clamp((now - rr.relT) / 380, 0, 1), e = 1 - Math.pow(1 - k, 3); if (rr.sz0 == null) { rr.sz0 = sp.position.z; rr.sy0 = sp.scale.y } sp.position.z = rr.sz0 - e * .22; if (sp.isSprite) sp.scale.y = rr.sy0 * (1 - .07 * Math.sin(Math.min(1, (now - rr.relT) / 900) * Math.PI)); setArm(sp.position.x, sp.position.z, W.armA, false) } } // the follow-through (gn3dg-p2: the arm stays straight toward the pins on top of the 3D body clip): the bowler slides and dips, like the Wii (bowl-p2)
+    const rr = W.roll; if (rr && rr.rel && !rr.g3 && (window.GN3DG && GN3DG.ready) && GN3DG.rec(W, rr.cur)) { rr.g3 = 1; GN3DG.freeArm(W, rr.cur); GN3DG.act(W, rr.cur, 'bowl', { from: .66, then: 'stay', yaw: Math.PI }) } /* the whole body follows through */
+    if (rr && rr.rel && now - rr.relT < 1600) { W.armA += (-125 - W.armA) * (1 - Math.pow(.003, dt)); const sp = W.spr[rr.cur]; if (sp) { const k = clamp((now - rr.relT) / 380, 0, 1), e = 1 - Math.pow(1 - k, 3); if (rr.sz0 == null) { rr.sz0 = sp.position.z; rr.sy0 = sp.scale.y } sp.position.z = rr.sz0 - e * .22; if (sp.isSprite) sp.scale.y = rr.sy0 * (1 - .07 * Math.sin(Math.min(1, (now - rr.relT) / 900) * Math.PI)); setArm(sp.position.x, sp.position.z, W.armA, false) } }
     W.armG.visible = W.mode === 'aim' || (W.mode === 'roll' && !!rr && (!rr.rel || now - rr.relT < 1600));
-    if (W.arm3) { if (!W.armG.visible && window.GN3DG) { GN3DG.freeArm(W, W.curS); if (rr) GN3DG.freeArm(W, rr.cur); W.arm3 = false } W.armG.visible = false } // gn3dg-p1
-    if (window.GN3DG && GN3DG.ready) W.armG.visible = false; /* nr6-bowl the old blue stand-in arm never shows with 3D bowlers (spx-p17: after the check above, or the 3D arm never swings) */
+    if (W.arm3) { if (!W.armG.visible && window.GN3DG) { GN3DG.freeArm(W, W.curS); if (rr) GN3DG.freeArm(W, rr.cur); W.arm3 = false } W.armG.visible = false }
+    if (window.GN3DG && GN3DG.ready) W.armG.visible = false; /* nr6-bowl the old blue stand-in arm never shows with 3D bowlers ( after the check above, or the 3D arm never swings) */
     W.pins.forEach(p => { if (p.on) { p.m.position.copy(p.b.position); p.m.quaternion.copy(p.b.quaternion) } });
-    W.ballM.position.copy(W.ball.position); W.ballM.quaternion.copy(W.ball.quaternion); W.gaze = W.roll && !W.roll.done && W.roll.rel ? W.ball.position : null; /* gngzg-p1 */
-    { /* gnrel-p1 out of the hand and down onto the lane */ const q = W.roll, m = W.ballM.position; if (q && q.rel) { if (q.o3 === undefined) { q.o3 = W.hP ? W.hP.clone().sub(m) : null; q.ot = now - dt * 1000; if (q.o3 && (q.o3.length() > 1.6 || q.o3.y < 0)) q.o3 = null; W.hP = null } const k = 1 - (now - q.ot) / 260; if (q.o3 && k > 0) { m.x += q.o3.x * k * k; m.y += q.o3.y * (1 - (1 - k) * (1 - k)) * k; m.z += q.o3.z * k * k } } else if (W.mode === 'aim' || W.mode === 'roll') (W.hP = W.hP || new W.T.Vector3()).copy(m) }
+    W.ballM.position.copy(W.ball.position); W.ballM.quaternion.copy(W.ball.quaternion); W.gaze = W.roll && !W.roll.done && W.roll.rel ? W.ball.position : null;
+    { /* out of the hand and down onto the lane */ const q = W.roll, m = W.ballM.position; if (q && q.rel) { if (q.o3 === undefined) { q.o3 = W.hP ? W.hP.clone().sub(m) : null; q.ot = now - dt * 1000; if (q.o3 && (q.o3.length() > 1.6 || q.o3.y < 0)) q.o3 = null; W.hP = null } const k = 1 - (now - q.ot) / 260; if (q.o3 && k > 0) { m.x += q.o3.x * k * k; m.y += q.o3.y * (1 - (1 - k) * (1 - k)) * k; m.z += q.o3.z * k * k } } else if (W.mode === 'aim' || W.mode === 'roll') (W.hP = W.hP || new W.T.Vector3()).copy(m) }
     W.blob.position.set(W.ball.position.x, .003, W.ball.position.z); W.blob.visible = W.ball.position.y < .4 && W.ball.position.y > .05;
     if (W.mode === 'aim') { const yaw = yawOf(W.ang), x = xAt(W.x); W.guide.visible = true; W.guide.position.set(x + Math.sin(yaw) * 3.6, .004, -.6 - Math.cos(yaw) * 3); W.guide.rotation.z = yaw; W.guide.material.opacity = W.hold ? .6 : .32 } else W.guide.visible = false;
     camUpdate(dt);
-    if (W.mode === 'roll' && W.roll && window.GN3DG) { const g = GN3DG.rec(W, W.roll.cur); if (g) g.wrap.visible = !W.roll.rel || performance.now() - W.roll.relT < 760 || W.cam.position.distanceTo(g.wrap.position) > 3.2 } /* spx-p2 */ /* gn3dg-p2 the chase camera never flies through the bowler */
+    if (W.mode === 'roll' && W.roll && window.GN3DG) { const g = GN3DG.rec(W, W.roll.cur); if (g) g.wrap.visible = !W.roll.rel || performance.now() - W.roll.relT < 760 || W.cam.position.distanceTo(g.wrap.position) > 3.2 }  /* the chase camera never flies through the bowler */
     W.R.render(W.scene, W.cam);
     W.raf = requestAnimationFrame(loop);
   }
   function dispose() { try { cancelAnimationFrame(W.raf); rumble(false); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
 
-  /* ---------- follow the server ---------- */
+  /* follow the server */
   function sync(S) {
     const p = S.pub, cur = p.P[p.cur];
     if (p.phase === 'setup') { W.mode = 'setup'; Object.values(W.spr).forEach(s => { s.visible = false }); return }
-    const col = colOf(S, cur), bst = window.GNBALL ? GNBALL.style(cur, 'bowl') : ''; if (W.ballCol !== col + '|' + bst) { W.ballCol = col + '|' + bst; const lk = bst && GNBALL.bowl(W.T, bst, col); /* gnballs-p1 */ if (lk) GNBALL.apply(W.T, W.ballM, lk); else { if (window.GNBALL) GNBALL.apply(W.T, W.ballM, null); W.ballM.material.map = ballTex(W.T, col); W.ballM.material.needsUpdate = true } W.sleeve.material.color.set(col) } W.curS = cur;
+    const col = colOf(S, cur), bst = window.GNBALL ? GNBALL.style(cur, 'bowl') : ''; if (W.ballCol !== col + '|' + bst) { W.ballCol = col + '|' + bst; const lk = bst && GNBALL.bowl(W.T, bst, col);  if (lk) GNBALL.apply(W.T, W.ballM, lk); else { if (window.GNBALL) GNBALL.apply(W.T, W.ballM, null); W.ballM.material.map = ballTex(W.T, col); W.ballM.material.needsUpdate = true } W.sleeve.material.color.set(col) } W.curS = cur;
     W.bx = xAt(W.x); W.bz = 1.0;
     const rk = p.k + ':' + p.cur + ':' + p.f + ':' + p.ball;
     if (p.phase === 'turn' || p.phase === 'aim') {
@@ -444,7 +444,7 @@
       if (p.aim && p.phase === 'aim' && !W.liveAim) { W.x = p.aim.x; W.ang = p.aim.ang }
       W.bx = xAt(W.x);
       if (p.phase === 'turn') { if (W.mode !== 'intro') { W.mode = 'intro'; W.cut = true } setFig(S, cur, (window.GN3DG && GN3DG.ready) ? 'hold' : 'happy', { h: 1.25 }).position.set(W.bx + .02, 0, W.bz); crowd(S, 'intro') }
-      else { if (W.mode !== 'aim') { W.mode = 'aim'; W.cut = true /* sp36: a cut, the camera used to fly through the bowler */ } const sp = setFig(S, cur, 'happy', (window.GN3DG && GN3DG.ready) ? { h: 1.25, yaw: Math.PI, ghost: !!window.__bwGhost } : { ghost: true, h: 1.25 }); /* nr6-bowlsolid */ /* gn3dg-p2 solid bowler from behind */ if (!W.hold) sp.position.set(W.bx + .2, 0, W.bz); crowd(S, 'aim') }
+      else { if (W.mode !== 'aim') { W.mode = 'aim'; W.cut = true /* sp36: a cut, the camera used to fly through the bowler */ } const sp = setFig(S, cur, 'happy', (window.GN3DG && GN3DG.ready) ? { h: 1.25, yaw: Math.PI, ghost: !!window.__bwGhost } : { ghost: true, h: 1.25 }); /* nr6-bowlsolid */ /* solid bowler from behind */ if (!W.hold) sp.position.set(W.bx + .2, 0, W.bz); crowd(S, 'aim') }
       return;
     }
     if (p.phase === 'roll' && p.throw) {
@@ -464,7 +464,7 @@
     if (p.phase === 'end') { W.mode = 'react' }
   }
   function miniCard(S, s) { // the bowler's last few frames, top right
-    const p = S.pub, N = p.N, lo = Math.max(0, Math.min(p.f - 3, N - 5)) /* spx-p8 */, c = (p.cards && p.cards[s]) || [], fr = (p.fr && p.fr[s]) || [];
+    const p = S.pub, N = p.N, lo = Math.max(0, Math.min(p.f - 3, N - 5)) , c = (p.cards && p.cards[s]) || [], fr = (p.fr && p.fr[s]) || [];
     let h = '';
     for (let i = lo; i < Math.min(N, lo + 5); i++) { const last = i === N - 1, m = marks(fr[i], last), live = i === p.f; h += `<div class="bwf ${live ? 'live' : ''}" style="--pc:${colOf(S, s)}"><i>${i + 1}</i><div class="bwb">${Array.from({ length: last ? 3 : 2 }, (_, k) => `<span class="${m[k] === 'X' ? 'x' : m[k] === '/' ? 'sp' : ''}">${m[k] || ''}</span>`).join('')}</div><em>${c[i] != null ? c[i] : ''}</em></div>` }
     return `<div class="bwmini">${h}<div class="bwtot"><em>${(p.scores && p.scores[s]) || 0}</em></div></div>`;
@@ -472,20 +472,20 @@
   function hud(S) {
     const p = S.pub, cur = p.P[p.cur], N = p.N, many = p.P.length > 4;
     if (p.phase === 'setup') {
-      const first = esc((S.names || {})[p.P[0]] || 'Jen');
+      const first = esc((S.names || {})[p.P[0]] || 'Player 1');
       return `<div class="bwsetup"><h1>Bowling</h1><p>${p.P.length === 1 ? 'Bowl a game on your own.' : p.P.length + ' bowlers. Each of you bowls a whole frame, then the next one.'}</p>
         <div class="bwppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div>
         <p class="pill y">${N} frames · ${first} presses Start</p></div>`;
     }
     const f = p.f + 1, ball = p.ball + 1, ban = sm => `<div class="bwban ${sm ? 'sm' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Frame ${f} of ${N}${sm ? ` · Ball ${ball}` : ''}</span></div></div>`;
-    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Bowling', goal: `Frame ${f} of ${N}`, col: colOf, score: s => (p.scores && p.scores[s]) || 0, sub: (s, on) => on ? `Ball ${ball}` : 'points', tag: 'Bowling' }) : ''; /* sbx-p3 shared score panel */
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Bowling', goal: `Frame ${f} of ${N}`, col: colOf, score: s => (p.scores && p.scores[s]) || 0, sub: (s, on) => on ? `Ball ${ball}` : 'points', tag: 'Bowling' }) : ''; /* shared score panel */
     const card = () => `<div class="bwcard ${many ? 'many' : ''}">${p.P.map(s => cardRow(S, s)).join('')}</div>`;
     if (p.phase === 'turn') return (SB || ban(false)) + card();
     if (p.phase === 'end') return card();
     const mini = miniCard(S, cur);
     if (p.phase === 'aim') {
       const hold = W && W.hold;
-      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Bowl it!' : 'Line up on your phone, then hold the big button and bowl' /* spx-p7 */}</div>`;
+      return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + `<div class="bwprompt ${hold ? 'go' : ''}"><span class="bwgrip">${BW_GRIP}</span>${hold ? 'Bowl it!' : 'Line up on your phone, then hold the big button and bowl' }</div>`;
     }
     if (p.phase === 'roll') { const t = p.throw; return (SB || ban(true)) + `<div class="bwpinbox">${pinDia(p.stand)}</div>` + mini + (t && !(t.auto && document.documentElement.classList.contains('tv3d')) ? `<div class="bwspd">${t.auto ? 'Auto throw' : `${Math.round((5.9 + t.speed * 3.5) * 2.237)} mph`}${t.auto ? '' : Math.abs(t.spin) > .15 ? `<small>${t.spin > 0 ? '↶ curve' : 'curve ↷'}</small>` : ''}</div>` : '') }
     if (p.phase === 'show' && p.res) {
@@ -540,7 +540,6 @@
     },
   });
 
-  /* ---------- the phone: motion like a Wii remote, swipe if there is none ---------- */
   const MO = { s: [], ok: false, live: false, asked: false, denied: false };
   const needPerm = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   function moListen() {
@@ -554,20 +553,9 @@
   }
   if (document.documentElement.classList.contains('ph') && !needPerm() && window.isSecureContext) moListen();
   function refresh() { try { const S = L.state; if (S && S.key === 'tvbowl') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; GV.tvbowl.ph(gm, S) } /* keeps the controller (and a hold in progress) as it is */ } } catch (_) { } }
-  /* the swing, read like a Wii remote, whatever way the phone is held.
-     Gravity at the start of the hold tells which way is up in the phone's own frame (phones disagree on its sign, so the
-     side the screen faces is taken as up). Turning about "up" is the arm going left or right (the line). Turning about the level axis
-     the arm first moves on is the backswing and the forward swing (the arm angle the TV bowler copies, and the speed).
-     Turning about the phone's long axis near the release is the wrist twist (the curve). Letting go far from the bottom of the
-     swing costs speed, like letting go of a real ball too early or too late. */
+  /* Gravity at the start of the hold tells which way is up in the phone's own frame (phones disagree on its sign, so the side the screen faces is taken as up). Turning about "up" is the arm going left or right (the line). Turning about the level axis the arm first moves on is the backswing and the forward swing (the arm angle the TV bowler copies, and the speed). Turning about the phone's long axis near the release is the wrist twist (the curve). Letting go far from the bottom of the swing costs speed, like letting go of a real ball too early or too late. */
   const LAST = {};
-  /* bowl-p2: the swing, read the way the phone is held: like a Wii remote (thumb on the button, phone along the forearm),
-     swung underhand. The arm is a pendulum, so it turns about one level axis whatever way the phone sits in the hand:
-     that axis is found from the swing itself (no guessing from the phone's own axes). The swing comes in runs: the backswing,
-     then the forward swing. Speed = how fast the forward swing turns at its fastest (fingers come off a button a little before
-     the arm reaches the bottom, so the samples just after the let-go count too). Spin = turning the wrist about the forearm
-     (the phone's long side) as you let go, like twisting a Wii remote; letting go late, with the arm already rising, gives less.
-     The line is the player's own aim: the swing never pushes the ball sideways by itself. A tap with no swing never throws. */
+  /* The arm is a pendulum, so it turns about one level axis whatever way the phone sits in the hand: that axis is found from the swing itself (no guessing from the phone's own axes). The swing comes in runs: the backswing, then the forward swing. Speed = how fast the forward swing turns at its fastest (fingers come off a button a little before the arm reaches the bottom, so the samples just after the let-go count too). letting go late, with the arm already rising, gives less. The line is the player's own aim: the swing never pushes the ball sideways by itself. A tap with no swing never throws. */
   const BW_POST = 170, BW_LO = 110, BW_HI = 650;
   const BW_IOS = (() => { try { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) } catch (_) { return false } })();
   function bwAxis(win, noLong) { // noLong: leave out turning about the phone's long side (that is the wrist twist when held like a remote)
@@ -602,7 +590,7 @@
     const d0 = gs ? (BW_IOS ? gs : gs.map(v => -v)) : [0, 1, 0], dd = d0[0] * ax[0] + d0[1] * ax[1] + d0[2] * ax[2];
     const down = [0, Math.abs(d0[1]) > .35 ? Math.sign(d0[1]) : 1, 0]; void dd; // the forearm = the phone's long side, top end towards the fingers (flipped if the phone is held the other way up), pointing to the hand: at the bottom of the swing the phone feels gravity plus the swing along it (iPhones report it the other way round)
     let tw = 0; for (let i = 1; i < ws.length; i++) { const x = ws[i]; if (x.t < now - 260 || x.t > now + BW_POST) continue; tw += (x.b * down[0] + x.g * down[1] + x.a * down[2]) * clamp((x.t - ws[i - 1].t) / 1000, 0, .1) }
-    const twv = Math.abs(tw) < 14 ? 0 : clamp((Math.abs(tw) - 14) / 60, 0, 1) * Math.sign(tw) * (late ? .55 : 1); // + = turned to the right
+    const twv = Math.abs(tw) < 14 ? 0 : clamp((Math.abs(tw) - 14) / 60, 0, 1) * Math.sign(tw) * (late ? .55 : 1); // = turned to the right
     return { speed: clamp((pk - BW_LO) / (BW_HI - BW_LO), 0, 1) * (late ? .88 : 1), spin: -twv, late, raw: Math.round(pk), tw: Math.round(tw), how: 'swing' };
   }
   function armNow(H) { // the live arm angle for the TV bowler: + = back, - = forward and up. The first big run is the backswing.
@@ -613,7 +601,7 @@
     let a = 0; for (let i = 1; i < sig.length; i++) a += sig[i].s * sg * clamp((sig[i].t - sig[i - 1].t) / 1000, 0, .1);
     return Math.round(a);
   }
-  window.__bwSwing = { MO, readSwing, armNow, bwAxis, bwLobes }; // for the self-test (bowl-p2)
+  window.__bwSwing = { MO, readSwing, armNow, bwAxis, bwLobes }; // for the self-test
   const mph = sp => Math.round((5.9 + sp * 3.5) * 2.237);
   const feel = t => !t ? '' : `${mph(t.speed)} mph${Math.abs(t.spin) > .12 ? ` · curves ${t.spin > 0 ? 'left' : 'right'}` : ' · straight'}${t.late ? ' · let go a bit late' : ''}`;
   function motionRow() {
@@ -666,17 +654,17 @@
       if (!hold || e.pointerId !== hold.id) return; const H = hold; hold = null; pad.classList.remove('dn');
       if (cancel) { clearInterval(H.iv); L.g('hold', { on: 0 }); return }
       const now = performance.now();
-      const finish = () => { // bowl-p2: the arm keeps swinging for a moment after the thumb lifts, so that counts too
+      const finish = () => { // the arm keeps swinging for a moment after the thumb lifts, so that counts too
         clearInterval(H.iv);
         const win = MO.s.filter(x => x.t >= H.t0 - 150 && x.t <= now + BW_POST + 25);
         let t = MO.ok && win.length > 4 ? readSwing(win, now, H) : null;
         if (!t) {
-          const P = window.SWK && SWK.fromRest ? SWK.fromRest(H.pts) : H.pts /* spx-p20 */, a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
+          const P = window.SWK && SWK.fromRest ? SWK.fromRest(H.pts) : H.pts , a = P[0], z = P[P.length - 1], dy = a.y - z.y, dt = Math.max(30, z.t - a.t);
           if (dy > 60) { const m = P[Math.floor(P.length * .55)], s0 = (m.x - a.x) / Math.max(20, a.y - m.y), s1 = (z.x - m.x) / Math.max(20, m.y - z.y); t = { speed: clamp((dy / dt - .35) / 1.9, 0, 1), spin: clamp(-(s1 - s0) * 1.4, -1, 1), how: 'swipe' } }
         }
         if (!t) { thrown = false; pad.classList.remove('off'); L.g('hold', { on: 0 }); L.toast && L.toast(MO.ok ? 'Swing your arm back, then forward, and let go at the bottom' : 'Hold and swipe up to throw', 2600); return }
         LAST.bw = t;
-        try { if (t.how === 'swing') ((d) => setTimeout(() => L.g('dbg', d), 600))(/* lagfix-p1 throw first, swing log after */ { r: t, s: win.filter(x => x.t >= H.t0 - 300).slice(-120).map(x => [Math.round(x.t - H.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g), x.gx == null ? null : Math.round(x.gx * 10) / 10, x.gx == null ? null : Math.round(x.gy * 10) / 10, x.gx == null ? null : Math.round(x.gz * 10) / 10]), rel: Math.round(now - H.t0), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { } // the raw swing (with the let-go time), to tune against real phones
+        try { if (t.how === 'swing') ((d) => setTimeout(() => L.g('dbg', d), 600))(/* throw first, swing log after */ { r: t, s: win.filter(x => x.t >= H.t0 - 300).slice(-120).map(x => [Math.round(x.t - H.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g), x.gx == null ? null : Math.round(x.gx * 10) / 10, x.gx == null ? null : Math.round(x.gy * 10) / 10, x.gx == null ? null : Math.round(x.gz * 10) / 10]), rel: Math.round(now - H.t0), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { } // the raw swing (with the let-go time), to tune against real phones
         thrown = true; pad.classList.add('off'); L.buzz && L.buzz([20, 30, 60]); try { L.sfx('pop') } catch (_) { }
         L.g('throw', { speed: Math.round(t.speed * 100) / 100, spin: Math.round(t.spin * 100) / 100, how: t.how, x: aim.x, ang: aim.ang });
       };

@@ -1,0 +1,31 @@
+/* Sorry!: pressed states set on touch-down */
+:is(#view, .navclone) .rpw.rhpr .rhsq {
+  animation: none;
+  transform: translateY(-3.5px) scale(1.32);
+}
+:is(#view, .navclone) .rpw.rhpr .rhring {
+  animation: none;
+  opacity: 1;
+  fill: rgba(255, 214, 10, 0.95);
+}
+.rhhit.rhpr {
+  fill: rgba(255, 255, 255, 0.3);
+}
+.rhdock .rhpr {
+  filter: brightness(0.9);
+}
+.rhcenter .rhdeck.rhpr {
+  filter: brightness(1.12);
+}
+/* Clue: the pick sheet after a pick (removed when idle) */
+.gp-sheet.kqpkx {
+  display: none !important;
+}
+/* Clue: the board svg keeps one touch-action (it flipped auto / none with data-act and the browser restyled all 411 art elements under it on every roll and move); the top rect blocks panning while a move can be made, as before */
+#clue-svg,
+#clue-svg[data-act='clue-tap'] {
+  touch-action: manipulation;
+}
+#clue-svg .kqhit {
+  touch-action: none;
+}

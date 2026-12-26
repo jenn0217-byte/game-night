@@ -1,0 +1,437 @@
+/* Blush ground, Lavi Ink main buttons, Fredoka letters, the all-pink logo. Fonts are inside the page. Game boards keep their own art. */
+:root {
+  --display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --body: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --uni-ink: #2a2d3a;
+  --uni-pink: #f2559a;
+  --uni-rose: #b04a7a;
+  --uni-gold: #e8a317;
+  --uni-blush: radial-gradient(ellipse 130% 70% at 50% 0%, #fff6fa 0%, #ffe9f2 50%, #ffdcea 100%);
+}
+html {
+  font-synthesis-weight: none;
+}
+/* Blush behind every page that isn't a game board (was white, sky on Play) */
+html:not(.dark) body:not(.ingame),
+html:not(.dark) body:not(.ingame):has(#view .gnsky) {
+  background: var(--uni-blush) fixed !important;
+}
+/* the pink logo in the header and on the splash */
+.top .brand {
+  font-size: 0 !important;
+  gap: 0 !important;
+}
+.top .brand .d {
+  display: none !important;
+}
+.top .brand::before {
+  content: '';
+  display: block;
+  width: 128px;
+  height: 33px;
+  background: var(--uni-logo) left center/contain no-repeat;
+}
+#splash .splbrand {
+  font-size: 0 !important;
+}
+#splash .splbrand .d {
+  display: none !important;
+}
+#splash .splbrand::before {
+  content: '';
+  display: block;
+  width: 220px;
+  height: 56px;
+  background: var(--uni-logo) center/contain no-repeat;
+}
+/* one main button: Lavi Ink pill with white letters (was candy yellow) */
+.btn:not(.ghost):not([data-act='vb-go']) {
+  background: var(--uni-ink);
+  color: #fff;
+}
+#view .btn.wgbtn {
+  background: var(--uni-ink) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 0 rgba(42, 45, 58, 0.22) !important;
+}
+.btn.ghost {
+  background: #fff;
+  color: var(--uni-ink);
+}
+.btn {
+  font-family: var(--body);
+  font-weight: 700;
+}
+[data-act='vb-go'] {
+  border-radius: 999px !important;
+  box-shadow: 0 3px 0 rgba(42, 45, 58, 0.16) !important;
+  font-weight: 700 !important;
+}
+/* end-of-game card: white on a Blush veil, ink letters, gold plate + crown for the winner */
+.chres {
+  background: rgba(255, 226, 238, 0.78) !important;
+}
+.chrescard {
+  background: #fff !important;
+  box-shadow:
+    0 10px 0 rgba(42, 45, 58, 0.05),
+    0 22px 50px rgba(176, 74, 122, 0.25) !important;
+  padding: 18px 12px 12px !important;
+}
+.chrescap {
+  font: 700 2rem/1.05 var(--display) !important;
+  color: var(--uni-ink) !important;
+  text-shadow: none;
+}
+.chrescap.lose {
+  color: var(--uni-ink) !important;
+}
+.chrescard small,
+.chrescard .chresline {
+  color: var(--uni-rose) !important;
+}
+.chrespair > div {
+  position: relative;
+  color: var(--uni-ink) !important;
+}
+.chrespair > div > span {
+  display: block;
+  width: 88%;
+  margin-top: -30px;
+  padding: 7px 4px 9px;
+  border-radius: 12px 12px 4px 4px;
+  text-align: center;
+  font: 700 1.1rem var(--display);
+  background: #fce8f0;
+  color: var(--uni-ink);
+}
+.chres:not(.tie) .chrespair > div:first-child > span,
+.chres.tie .chrespair > div > span {
+  background: linear-gradient(#f4b73a, var(--uni-gold));
+  color: #fff;
+  padding-bottom: 16px;
+}
+.chres:not(.tie) .chrespair > div:first-child::before {
+  content: '';
+  position: absolute;
+  top: 13%;
+  left: 50%;
+  width: 46px;
+  height: 30px;
+  margin-left: -23px;
+  z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 30'%3E%3Cpath d='M3 27 L6 6 L15 16 L23 2 L31 16 L40 6 L43 27 Z' fill='%23E8A317'/%3E%3Ccircle cx='23' cy='3' r='2.6' fill='%23F2559A'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.chresbtns .btn.ghost {
+  background: #f3f1f6 !important;
+  color: var(--uni-ink) !important;
+}
+/* phone app: one system with the TV. Same tokens as uni2-phone. */
+:root {
+  --u3-lvpt: url(gi/22fd935bac2e9d.webp?v=1);
+  --u3-ink: #2a2d3a;
+  --u3-pink: #f2559a;
+  --u3-rose: #b04a7a;
+  --u3-gold: #e8a317;
+  --u3-card: 0 4px 14px rgba(176, 74, 122, 0.14), 0 1px 3px rgba(42, 45, 58, 0.06);
+  --u3-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+/* 10. one banner style for every game's status pill: waiting = white, your turn = pink, win = gold, lose = ink */
+#view
+  :is(
+    .tcap,
+    .wgcap,
+    .c4-cap,
+    .rhcap,
+    .mtcap,
+    .dcap,
+    .sgcap,
+    .kcap,
+    .icap,
+    .fcap,
+    .kqcap,
+    .twcap,
+    .sb-cap,
+    .gp-pill,
+    .sb-pill,
+    .fpill
+  ) {
+  font-family: var(--body, 'Fredoka'), system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  background: #fff !important;
+  color: var(--u3-ink) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: var(--u3-card) !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+}
+#view
+  :is(
+    .tcap,
+    .wgcap,
+    .c4-cap,
+    .rhcap,
+    .mtcap,
+    .dcap,
+    .sgcap,
+    .kcap,
+    .icap,
+    .fcap,
+    .kqcap,
+    .twcap,
+    .sb-cap,
+    .gp-pill,
+    .sb-pill,
+    .fpill
+  ):is(.go, .mine, .me) {
+  background: var(--u3-pink) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(242, 85, 154, 0.35) !important;
+}
+#view
+  :is(.tcap, .wgcap, .c4-cap, .rhcap, .mtcap, .dcap, .sgcap, .kcap, .icap, .fcap, .kqcap, .twcap, .sb-cap):is(.win) {
+  background: var(--u3-gold) !important;
+  color: #fff !important;
+  font-size: 1.05rem !important;
+  padding: 10px 20px !important;
+  box-shadow: 0 6px 18px rgba(232, 163, 23, 0.35) !important;
+}
+#view
+  :is(.tcap, .wgcap, .c4-cap, .rhcap, .mtcap, .dcap, .sgcap, .kcap, .icap, .fcap, .kqcap, .twcap, .sb-cap):is(.lose) {
+  background: var(--u3-ink) !important;
+  color: #fff !important;
+  font-size: 1rem !important;
+  padding: 10px 18px !important;
+}
+#view
+  :is(.tcap, .wgcap, .c4-cap, .rhcap, .mtcap, .dcap, .sgcap, .kcap, .icap, .fcap, .kqcap, .twcap, .sb-cap):is(.tie) {
+  background: #fff !important;
+  color: var(--u3-ink) !important;
+  font-size: 1rem !important;
+  padding: 10px 18px !important;
+}
+#view :is(.tcap, .wgcap, .c4-cap, .twcap):is(.sent) {
+  background: #fff !important;
+  color: var(--u3-pink) !important;
+}
+#view .wi-pill.go {
+  background: var(--u3-pink) !important;
+  color: #fff !important;
+}
+/* 2. results: the coin pill matches the TV's + coins chip; the end card keeps gold for 1st */
+.gss-pill.gnw {
+  background: #fff3d6 !important;
+  color: var(--u3-ink) !important;
+  border: 0 !important;
+  font-weight: 700 !important;
+}
+.chrescap.win {
+  color: #b97c06 !important;
+}
+.chres .chresbtns .btn:not(.ghost) {
+  background: var(--u3-ink) !important;
+  color: #fff !important;
+}
+/* 3. how to play: Lavi pointing, numbered ink dots, ink Got it */
+.rules {
+  position: relative;
+}
+.rules .rk {
+  color: var(--u3-rose) !important;
+  font-weight: 700 !important;
+  padding-right: 80px;
+}
+.rules h2 {
+  padding-right: 80px;
+}
+.rules::before {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  width: 86px;
+  height: 107px;
+  background: var(--u3-lvpt) center/contain no-repeat;
+  pointer-events: none;
+}
+.rules ol {
+  list-style: none !important;
+  padding-left: 0 !important;
+  counter-reset: u3s;
+}
+.rules ol li {
+  counter-increment: u3s;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.rules ol li::before {
+  content: counter(u3s);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--u3-ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font: 700 0.85rem/1 var(--body, 'Fredoka');
+  margin-top: -1px;
+}
+.rules [data-act='close'] {
+  background: var(--u3-ink) !important;
+  color: #fff !important;
+}
+/* 4. one game tile style (same as the TV menu): white, no outline, soft pink shadow */
+.t3 {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  box-shadow: var(--u3-card) !important;
+}
+.t3 b {
+  font-family: var(--body, 'Fredoka') !important;
+  font-weight: 600 !important;
+  color: var(--u3-ink) !important;
+}
+.t3 .t3m {
+  color: var(--u3-rose) !important;
+  font-weight: 600 !important;
+}
+.t3:active {
+  transform: scale(0.96);
+}
+/* 7. one leave sheet: same as the TV controls (Keep playing first, in ink) */
+#gnxs {
+  background: rgba(42, 45, 58, 0.38) !important;
+}
+#gnxs .gnxc {
+  color: var(--u3-ink) !important;
+  border-radius: 28px 28px 0 0 !important;
+}
+#gnxs .gnxc b {
+  font: 700 24px var(--display, 'Fredoka') !important;
+}
+#gnxs .gnxc p {
+  color: var(--u3-rose) !important;
+  font-weight: 600 !important;
+  margin: 0 0 6px !important;
+}
+#gnxs .gnxc {
+  flex-direction: column;
+}
+#gnxs [data-gx='stay'] {
+  order: 2;
+  background: var(--u3-ink) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+#gnxs [data-gx='leave'] {
+  order: 3;
+  background: #f3f1f6 !important;
+  color: var(--u3-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* 9. one transition: the pink logo panel sweeps across when a game opens or closes */
+#u3wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 100050;
+  background: var(--u3-pink);
+  display: none;
+  place-items: center;
+  pointer-events: none;
+}
+#u3wipe i {
+  width: min(70vw, 300px);
+  aspect-ratio: 3.9/1;
+  background: var(--uni-logo) center/contain no-repeat;
+}
+#u3wipe.go {
+  display: grid;
+  animation: u3sweep 0.62s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+#u3wipe.go i {
+  animation: u3logo 0.62s ease both;
+}
+@keyframes u3sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  38%,
+  50% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes u3logo {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  40%,
+  52% {
+    opacity: 1;
+    transform: none;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #u3wipe.go {
+    animation: none;
+    display: none;
+  }
+}
+/* 5. your turn: a little pop when the pill turns pink */
+.u3pop {
+  animation: u3pop 0.45s var(--u3-bounce) both;
+}
+@keyframes u3pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* the Shop row: one white card like the rest of home (the coin keeps its gold) */
+.gnshoprow {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: var(--u3-card) !important;
+  color: var(--u3-ink) !important;
+}
+.gnshoprow b {
+  color: var(--u3-ink) !important;
+}
+.gnshoprow small,
+.gnshoprow .gnshc {
+  color: var(--u3-rose) !important;
+}
+.gnshoprow .gnshnew {
+  background: var(--u3-pink) !important;
+  color: #fff !important;
+}
+.gnshoprow i {
+  color: var(--u3-ink) !important;
+}
+/* the invite screen shows the real 3D Lavi waving (was the old flat winking head) */
+.land .biglogo {
+  background: url(gi/6fe01a67624f2f.webp?v=1) center/contain no-repeat !important;
+  width: 132px !important;
+  height: 162px !important;
+  filter: none !important;
+}

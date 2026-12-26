@@ -1,0 +1,161 @@
+/* Sorry!: tabletop, tray, no clipping at the board edge */
+.rhscene {
+  position: relative;
+  isolation: isolate;
+}
+.rhscene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(95% 52% at 50% 50%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 72%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 26px);
+}
+.rhscene .rhmid {
+  position: relative;
+  z-index: 2;
+}
+.rhscene .rhmid::before {
+  content: '';
+  position: absolute;
+  left: var(--tl, 0);
+  top: var(--tt, 0);
+  width: var(--tw, 100%);
+  height: var(--th, 100%);
+  border-radius: 22px;
+  background: #2b2350;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.1),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+:is(#view, .navclone) .rhscene .rhmid .raceb {
+  overflow: visible;
+  box-shadow: none;
+  flex: none;
+}
+:is(#view, .navclone) .rhscene .raceb > svg {
+  overflow: visible;
+}
+.rhscene .rhmid.bzrow > .bzbtns {
+  right: var(--bzr, 10px);
+  bottom: var(--bzb, 8px);
+}
+.rhscene .rhdock.rhfloat .rhsplit {
+  left: var(--chl, 14px);
+  margin-bottom: var(--chb, 4px);
+}
+/* HUD and dock never change height (the board moved at game end) */
+.rhscene .rhhud {
+  height: 72px;
+  box-sizing: border-box;
+}
+.rhscene .rhdock {
+  height: 60px;
+  box-sizing: border-box;
+  justify-content: center;
+}
+@media (max-height: 600px) {
+  .rhscene .rhhud {
+    height: 60px;
+    padding-top: 2px;
+  }
+  .rhscene .rhdock {
+    height: 52px;
+  }
+  .rhscene .rhav b {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .rhscene .rhcap {
+    font-size: 11px;
+  }
+  .rhscene .rhdots i {
+    width: 8px;
+    height: 8px;
+  }
+}
+/* tall phones: larger players and button, so the tray sits between them without wide empty bands */
+@media (min-height: 700px) {
+  .rhscene .rhhud {
+    height: 94px;
+  }
+  .rhscene .rhpf {
+    width: 54px;
+    height: 54px;
+  }
+  .rhscene .rhav {
+    width: 72px;
+    gap: 2px;
+  }
+  .rhscene .rhav b {
+    font-size: 0.8rem;
+    max-width: 72px;
+  }
+  .rhscene .rhdots i {
+    width: 10px;
+    height: 10px;
+  }
+  .rhscene .rhcap {
+    margin-top: 17px;
+    font-size: 0.8rem;
+    padding: 9px 16px;
+  }
+  .rhscene .rhcap.won,
+  .rhscene .rhcap.lost {
+    margin-top: 12px;
+  }
+  .rhscene .rhdock {
+    height: 66px;
+  }
+  .rhscene .rhbar {
+    min-height: 58px;
+  }
+  .rhscene .rhbar .rhgo {
+    min-height: 58px;
+    font-size: 1.06rem;
+  }
+  .rhscene .rhdock .row .btn {
+    min-height: 54px;
+  }
+  .rhscene .rhhud .rhsplit.rhsphud {
+    margin-top: 10px;
+  }
+}
+/* readable card text */
+.rhsub {
+  font-size: max(11px, 2.9cqw);
+  line-height: 1.12;
+  margin-top: 4%;
+  padding: 0 5%;
+  text-wrap: balance;
+}
+.rhdeck .rhcnt {
+  font-size: max(11px, 2.8cqw);
+}
+.rharc b.rhsor {
+  display: inline-block;
+  font-size: 5.6cqw;
+  letter-spacing: -0.02em;
+  transform: rotate(-6deg);
+  margin-bottom: 4%;
+  color: #fff;
+}
+.rhsub.rhsubs {
+  margin-top: 9%;
+  font-size: max(11px, 3.1cqw);
+  color: #3a3d44;
+}
+/* the pawn the yellow button will move */
+.rpw.pk .rhring {
+  fill: rgba(255, 214, 10, 0.96);
+  stroke: #141414;
+  stroke-width: 1.5;
+}
+.rhbar .btn.ghost.rhsm[data-act='race-list'] {
+  white-space: nowrap;
+}

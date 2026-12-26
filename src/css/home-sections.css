@@ -1,0 +1,70 @@
+/* phone home: two sections (the Play a game button replaces the "Pick your first game" card) */
+#view > .gnfirst {
+  display: none !important;
+}
+/* shop: the first featured item is one big card, the rest are bigger, two to a row */
+.gnw-sbody .gnw-row {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+}
+.gnw-sbody .gnw-row .gnw-it {
+  padding: 14px 10px 12px !important;
+}
+.gnw-sbody .gnw-row .gnw-it .gnw-wpi,
+.gnw-sbody .gnw-row .gnw-it .gnw-wpi img {
+  width: 118px !important;
+  height: 118px !important;
+}
+.gnw-sbody .gnw-row .gnw-it > b {
+  font-size: 17px !important;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child {
+  grid-column: 1/-1;
+  display: grid !important;
+  grid-template-columns: 150px 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 14px;
+  align-items: center;
+  text-align: left !important;
+  padding: 16px !important;
+  background: linear-gradient(135deg, #ffd6e8, #fff1f7) !important;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > .gnw-wp {
+  grid-row: 1/4;
+  width: 150px;
+  height: 150px;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child .gnw-wpi,
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child .gnw-wpi img {
+  width: 150px !important;
+  height: 150px !important;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > b {
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+  align-self: end;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child::before {
+  content: 'This week\2019s pick';
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: 34px;
+  font:
+    700 12px Fredoka,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c2337a;
+}
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > button,
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > small,
+.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > :not(.gnw-wp):not(b) {
+  justify-self: start;
+}
+html.dark .gnw-sbody .gnw-row.u13hero .gnw-it:first-child {
+  background: linear-gradient(135deg, #5a2b44, #33262e) !important;
+}
+html.dark .gnw-sbody .gnw-row.u13hero .gnw-it:first-child::before {
+  color: #ff9cc8;
+}

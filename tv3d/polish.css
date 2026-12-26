@@ -1,4 +1,4 @@
-/* ===== polish layer: themes, intro, menu hero, podium, lead banner, tutorials, landscape pads ===== */
+/* polish layer: themes, intro, menu hero, podium, lead banner, tutorials, landscape pads */
 html.tv body{background:radial-gradient(120rem 60rem at 15% -10%,var(--bg1,#26263a) 0%,transparent 62%),radial-gradient(90rem 50rem at 110% 110%,var(--bg2,#2a1f2e) 0%,transparent 60%),#121217;transition:background .8s}
 html.tv body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0}
 html[data-pat=dots] body:before{background:radial-gradient(circle,#fff 2px,transparent 2.5px) 0 0/3.2rem 3.2rem}
@@ -115,7 +115,7 @@ html.gameover #gf{filter:blur(.6rem);opacity:.35}
 .myhead .h2{margin-right:0}
 .spf{width:16rem;height:20rem}.huf{width:16rem;height:20rem}.mlf{width:12rem;height:15rem}.cnf{width:8rem;height:10rem;flex:none}
 .tsc .tfig+b{display:block;font-size:2rem;font-weight:900}
-/* v3.1 UI review fixes */
+
 .mstrip{padding-right:16rem}
 html.ingame #host{left:29rem;transform:none;top:.25rem;width:6rem}
 html.ingame #host.away{transform:translateY(-120%)}
@@ -138,7 +138,7 @@ html.ingame #bubble{max-width:44rem}
 html.phdark .tm b{color:var(--phink,#fff)}html.phdark .tm{color:rgba(255,255,255,.65)}
 .huhead{top:58px}
 
-/* ---- design review pass (Nov 13): podium fits on one TV screen, highlights readable and clear of Lavi ---- */
+
 .over.pod{justify-content:flex-start;gap:1.1rem;padding:6.6rem 0 1.4rem}
 .over.pod>*{flex-shrink:0}
 .over.pod .podt{font-size:4.6rem;line-height:1.05}
@@ -163,7 +163,7 @@ html.phdark .tm b{color:var(--phink,#fff)}html.phdark .tm{color:rgba(255,255,255
 @keyframes catmisdim{to{opacity:.45}}
 /* podium highlights: the delayed pop-in restarted on every repaint and left them stuck at 40% size */
 .over.pod .hl{animation:none}
-/* Jen's sticker art (public/art): trivia categories, Mystery places and ways, Codenames mission map */
+
 .ticon{width:1.35em;height:1.35em;object-fit:contain;vertical-align:-.3em;filter:drop-shadow(0 .12em 0 rgba(0,0,0,.25))}
 .pill .ticon{width:1.6em;height:1.6em;vertical-align:-.45em;margin:-.3em .15em -.3em -.2em}
 .tcard i .ticon{width:9rem;height:9rem}
@@ -202,14 +202,13 @@ html.phdark .tm b{color:var(--phink,#fff)}html.phdark .tm{color:rgba(255,255,255
 .over.pod .blk i{top:auto;bottom:calc(100% + 15.5rem);left:50%;transform:translateX(-50%);font-size:4.2rem;z-index:2}
 .over.pod .s1 .blk i{bottom:calc(100% + 22.5rem)}
 
-/* tg-p1 crown */ .over.pod .s1 .blk i{bottom:calc(100% + 17.4rem)} .over.pod .podt{position:relative;z-index:3}
+/* crown */ .over.pod .s1 .blk i{bottom:calc(100% + 17.4rem)} .over.pod .podt{position:relative;z-index:3}
 
-/* tg-p3 sound */ html.ingame #soundon span{display:inline}html.ingame #soundon{font-size:1.4rem}
-/* tg-p10 */ .over.pod .nextup{font-size:2rem;opacity:.85;letter-spacing:.08em}.mylog{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 5rem),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 5rem),transparent)}.mycase span{color:#4A4E63}
-/* tg-p12 podium */ .over.pod .s1 .blk{height:15rem}.over.pod .s2 .blk{height:10.5rem}.over.pod .blk{justify-content:flex-start;padding-top:1.3rem;gap:.2rem;box-shadow:inset 0 -.6rem 0 rgba(0,0,0,.12),0 1.2rem 2.4rem rgba(0,0,0,.35)}.over.pod .blk span{line-height:1}.over.pod .podium{position:relative;padding:0 3rem}.over.pod .podium::after{content:'';position:absolute;left:0;right:0;bottom:-.8rem;height:.8rem;border-radius:.8rem;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
-/* tg-p16 */ html.wantland.ph body:has(.xsled):after{display:none}
-/* GN_MII_TV_AVSIZE (Nov 27, Jen: "keep the faces/circle the same size", "review how tv displays the circles/characters"):
-   three sizes only on the TV: header/list chips 3.6rem, player circles 5.2rem, spotlight 12rem; in-game player figures one size (14.4x18rem). */
+/* sound */ html.ingame #soundon span{display:inline}html.ingame #soundon{font-size:1.4rem}
+ .over.pod .nextup{font-size:2rem;opacity:.85;letter-spacing:.08em}.mylog{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 5rem),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 5rem),transparent)}.mycase span{color:#4A4E63}
+/* podium */ .over.pod .s1 .blk{height:15rem}.over.pod .s2 .blk{height:10.5rem}.over.pod .blk{justify-content:flex-start;padding-top:1.3rem;gap:.2rem;box-shadow:inset 0 -.6rem 0 rgba(0,0,0,.12),0 1.2rem 2.4rem rgba(0,0,0,.35)}.over.pod .blk span{line-height:1}.over.pod .podium{position:relative;padding:0 3rem}.over.pod .podium::after{content:'';position:absolute;left:0;right:0;bottom:-.8rem;height:.8rem;border-radius:.8rem;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+ html.wantland.ph body:has(.xsled):after{display:none}
+/* three sizes only on the TV: header/list chips 3.6rem, player circles 5.2rem, spotlight 12rem; in-game player figures one size (14.4x18rem). */
 html.tv .av{width:5.2rem!important;height:5.2rem!important;border:.3rem solid #fff;box-sizing:content-box;background:#fff}
 html.tv :is(.pchip,.cnlog,.log,.mylog,.rec,.iready,.hwho,.hu2tot,.jgwho,.ta em,.bfo em,.madlibs .bfwho,.mlf4) .av{width:3.6rem!important;height:3.6rem!important;border-width:.2rem}
 html.tv :is(.av.big,.dgpick .av,.tsc .av){width:12rem!important;height:12rem!important;border-width:.4rem}
@@ -217,7 +216,7 @@ html.tv .pchip.p1 .av,html.tv .bfwho.p1 .av,html.tv .jcard.v2 .jwho .av{border-c
 html.tv .pchip.p2 .av,html.tv .bfwho.p2 .av,html.tv .jcard.v2 .jwho.p2 .av{border-color:var(--p2)}
 html.tv .tsc .tfig,html.tv .triv.tv3 .tsc .tfig,html.tv .bfdesk .fig{width:14.4rem!important;height:18rem!important}
 
-/* GN_TV_HOME (Nov 27): TV menu in the same look as the phone home. White page, one dark card, big tiles in rows. */
+/* TV menu in the same look as the phone home. White page, one dark card, big tiles in rows. */
 html.tv{--gn-card:#111114;--gn-card-ink:#fff;--gn-card-sub:rgba(255,255,255,.7);--gn-acc:#111114;--gn-line:#ECECF1;--gn-tint:#F2F2F5}
 html.tv[data-scr=menu] body{background:#fff!important;color:#111114}
 html.tv[data-scr=menu] .tvtop{color:#111114}
@@ -266,7 +265,7 @@ html.ph .glist.gtiles .gt.sea{box-shadow:none}
 html.ph .gt .n{background:#111114;color:#fff}
 html.ph .tabs{background:#F2F2F5}
 html.ph .chip{background:#F2F2F5}
-/* GN_TV_FUN (Nov 27): some of the stats "fun" style on the TV menu and phone remote (Jen OK'd home-fun-mockup.png). Menu only, games untouched. */
+/* some of the stats "fun" style on the TV menu and phone remote. Menu only, games untouched. */
 @font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2) format('woff2')}
 html.tv{--gn-card:#1B2033;--gn-acc:#1B2033;--gn-line:#EEF1F6;--gn-fun:'Fredoka',var(--font)}
 html.tv[data-scr=menu] body{background:linear-gradient(180deg,#9AD8FF 0,#D9F1FF 15rem,#fff 30rem) no-repeat,#fff!important;color:#1B2033}
@@ -289,97 +288,97 @@ html.ph .glist.gtiles .gt{border:2px solid #EEF1F6;border-radius:20px;box-shadow
 html.ph .glist.gtiles .gt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(27,32,51,.09)}
 html.ph .glist.gtiles .gt.sea{box-shadow:0 5px 0 rgba(27,32,51,.09)}
 @media (prefers-reduced-motion:reduce){html.ph .glist.gtiles .gt{transition:none}}
-/* tg-p20 bubble */ html.ingame:has(#soundon) #bubble{max-width:31rem}
-/* tg-p20 chips */ .over.pod .hls:has(.hl:nth-child(3)){max-width:100rem;flex-wrap:nowrap}.over.pod .hls:has(.hl:nth-child(3)) .hl{max-width:31rem;font-size:1.5rem;min-width:0}
-/* tg-p20 cnlog */ .cnside .cnlog span:nth-child(n+2){display:none}
-/* tg-p20 coop */ .over.pod .podium:not(:has(.step.s2)) .blk{height:6.5rem;min-height:0}
+/* bubble */ html.ingame:has(#soundon) #bubble{max-width:31rem}
+/* chips */ .over.pod .hls:has(.hl:nth-child(3)){max-width:100rem;flex-wrap:nowrap}.over.pod .hls:has(.hl:nth-child(3)) .hl{max-width:31rem;font-size:1.5rem;min-width:0}
+/* cnlog */ .cnside .cnlog span:nth-child(n+2){display:none}
+/* coop */ .over.pod .podium:not(:has(.step.s2)) .blk{height:6.5rem;min-height:0}
 
-/* tg-p22 huflash */ .hu3>.huflash{top:79%;margin:-7rem 0 0 -24rem;width:48rem;height:14rem}.hu3>.huflash b{font-size:6.5rem}.hu3>.huflash span{font-size:2.4rem}
+/* huflash */ .hu3>.huflash{top:79%;margin:-7rem 0 0 -24rem;width:48rem;height:14rem}.hu3>.huflash b{font-size:6.5rem}.hu3>.huflash span{font-size:2.4rem}
 
-/* tg-p22 cnph */ .cnph.v2 button{font-size:13.5px;letter-spacing:-.01em}.cnph.v2 button.lg{font-size:11px;letter-spacing:-.03em}.cnhead .chip{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+/* cnph */ .cnph.v2 button{font-size:13.5px;letter-spacing:-.01em}.cnph.v2 button.lg{font-size:11px;letter-spacing:-.03em}.cnhead .chip{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 
-/* tg-p22 big */ .tsetup>.pill.y{font-size:2.6rem;padding:1rem 2.4rem}.tsetup>.sub{font-size:2.4rem}.jghud .pill{font-size:2.3rem;padding:.6rem 1.6rem}
+/* big */ .tsetup>.pill.y{font-size:2.6rem;padding:1rem 2.4rem}.tsetup>.sub{font-size:2.4rem}.jghud .pill{font-size:2.3rem;padding:.6rem 1.6rem}
 
-/* tg-p22 tpick */ .tmain{grid-template-columns:24rem minmax(0,1fr) 24rem}.tpick .tcards{gap:1.4rem}.tpick .tcard{width:19rem;height:22rem}
+/* tpick */ .tmain{grid-template-columns:24rem minmax(0,1fr) 24rem}.tpick .tcards{gap:1.4rem}.tpick .tcard{width:19rem;height:22rem}
 
-/* tg-p22 host */ html.ingame #host{width:5.3rem;top:.2rem}
+/* host */ html.ingame #host{width:5.3rem;top:.2rem}
 
-/* tg-p22 hlwrap */ .over.pod .hls .hl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+/* hlwrap */ .over.pod .hls .hl b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 
-/* tg-p23 mylog */ .mylog span{font-size:1.9rem;line-height:1.25}.mylog .av{width:4rem;height:4rem}.mylog div:nth-child(n+5){display:none}.mymini span{font-size:1.75rem}
+/* mylog */ .mylog span{font-size:1.9rem;line-height:1.25}.mylog .av{width:4rem;height:4rem}.mylog div:nth-child(n+5){display:none}.mymini span{font-size:1.75rem}
 
-/* tg-p24 huflash */ .hu3>.huflash{top:14%;margin:-6rem 0 0 -24rem;height:12rem}
+/* huflash */ .hu3>.huflash{top:14%;margin:-6rem 0 0 -24rem;height:12rem}
 
-/* tg-p24 jgchip */ .jgopts .chip{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.25)}.jgopts .chip.dark{background:var(--ink);color:#fff}
+/* jgchip */ .jgopts .chip{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.25)}.jgopts .chip.dark{background:var(--ink);color:#fff}
 
-/* tg-p24 cnread */ .mk3 em{font-size:1.6rem}.mk3 img{width:3.2rem;height:3.2rem}.cnlog span{font-size:2rem;opacity:1;text-transform:uppercase}.cnlog .av{width:3.2rem;height:3.2rem}.cnclue.wait span{font-size:2.2rem}
+/* cnread */ .mk3 em{font-size:1.6rem}.mk3 img{width:3.2rem;height:3.2rem}.cnlog span{font-size:2rem;opacity:1;text-transform:uppercase}.cnlog .av{width:3.2rem;height:3.2rem}.cnclue.wait span{font-size:2.2rem}
 
-/* tg-p24 jgnote */ .jgopts .note{font-size:15px;font-weight:800;color:var(--ink);opacity:.9}
+/* jgnote */ .jgopts .note{font-size:15px;font-weight:800;color:var(--ink);opacity:.9}
 
-/* tg-p24 jgmiss */ @keyframes jgshake{0%,100%{transform:none}20%{transform:translateX(-1.2rem)}40%{transform:translateX(1.2rem)}60%{transform:translateX(-.8rem)}80%{transform:translateX(.6rem)}}.jgmiss canvas{animation:jgshake .5s ease-out;box-shadow:0 0 0 .6rem #FF5A4A,0 0 3rem rgba(255,90,74,.6)}
+/* jgmiss */ @keyframes jgshake{0%,100%{transform:none}20%{transform:translateX(-1.2rem)}40%{transform:translateX(1.2rem)}60%{transform:translateX(-.8rem)}80%{transform:translateX(.6rem)}}.jgmiss canvas{animation:jgshake .5s ease-out;box-shadow:0 0 0 .6rem #FF5A4A,0 0 3rem rgba(255,90,74,.6)}
 
-/* tg-p24 dgw */ .dgword .dgw{display:inline-flex;flex-wrap:nowrap;gap:inherit}
+/* dgw */ .dgword .dgw{display:inline-flex;flex-wrap:nowrap;gap:inherit}
 
-/* tg-p24 cnby */ :has(> .mk3)::after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(110,80,30,.32);pointer-events:none;z-index:1}.cnside:has(.cnclue.wait) .cnlog{display:none}.cnclue.wait span{font-size:1.9rem}
+/* cnby */ :has(> .mk3)::after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(110,80,30,.32);pointer-events:none;z-index:1}.cnside:has(.cnclue.wait) .cnlog{display:none}.cnclue.wait span{font-size:1.9rem}
 
-/* tg-p25 hurule */ .hu3c .sub{font-size:2.2rem!important;line-height:1.3;opacity:1!important;max-width:44rem}.hurule{font-size:2rem;font-weight:900;color:var(--yellow);margin:.4rem 0 0}
+/* hurule */ .hu3c .sub{font-size:2.2rem!important;line-height:1.3;opacity:1!important;max-width:44rem}.hurule{font-size:2rem;font-weight:900;color:var(--yellow);margin:.4rem 0 0}
 
-/* tg-p25 dglong */ .dgword.long b{width:2.4rem!important;height:3.8rem!important;font-size:2.3rem!important}.dgword.long .sp{width:2rem!important}.dgwbox{overflow:hidden}
+/* dglong */ .dgword.long b{width:2.4rem!important;height:3.8rem!important;font-size:2.3rem!important}.dgword.long .sp{width:2rem!important}.dgwbox{overflow:hidden}
 
-/* tg-p25 dgbig */ .dgg span{font-size:2.1rem!important;padding:.6rem 1.3rem!important}.dghint{font-size:2.1rem!important;opacity:1!important}.dgword b{border-bottom-width:.65rem!important}.dgword .sp{width:3.2rem!important}.dgtools button{gap:2px}.dgtools button small{font-size:11px;font-weight:900;line-height:1}
+/* dgbig */ .dgg span{font-size:2.1rem!important;padding:.6rem 1.3rem!important}.dghint{font-size:2.1rem!important;opacity:1!important}.dgword b{border-bottom-width:.65rem!important}.dgword .sp{width:3.2rem!important}.dgtools button{gap:2px}.dgtools button small{font-size:11px;font-weight:900;line-height:1}
 
-/* tg-p25 mlfill */ .ml .bfdesk.lv p{font-size:2.7rem!important;opacity:1!important}
+/* mlfill */ .ml .bfdesk.lv p{font-size:2.7rem!important;opacity:1!important}
 
-/* tg-p27 hurule */ .hu3c .sub{font-size:1.9rem!important}.hu3c .hurule{display:inline;font-size:inherit;margin:0;color:var(--yellow)}
+/* hurule */ .hu3c .sub{font-size:1.9rem!important}.hu3c .hurule{display:inline;font-size:inherit;margin:0;color:var(--yellow)}
 
-/* tg-p27 cnwait */ .cnclue.wait span{font-size:1.6rem!important;text-transform:none!important;color:#2A2140!important;letter-spacing:0!important}
+/* cnwait */ .cnclue.wait span{font-size:1.6rem!important;text-transform:none!important;color:#2A2140!important;letter-spacing:0!important}
 
-/* tg-p28 mylog */ .mylog{-webkit-mask-image:none!important;mask-image:none!important}.mylog div:nth-child(n+4){display:none}
+/* mylog */ .mylog{-webkit-mask-image:none!important;mask-image:none!important}.mylog div:nth-child(n+4){display:none}
 
-/* tg-p29 mlst */ .ml .bfdesk .bfst{font-size:2.2rem!important;opacity:1!important}
+/* mlst */ .ml .bfdesk .bfst{font-size:2.2rem!important;opacity:1!important}
 
-/* tg-p29 dg */ .dgtools button.on small{color:#fff}.dgtools button{height:52px!important;font-size:16px!important}.dgwbox p.dghint{font-size:2.5rem!important}.dgside .dgg span{font-size:2.3rem!important}
+/* dg */ .dgtools button.on small{color:#fff}.dgtools button{height:52px!important;font-size:16px!important}.dgwbox p.dghint{font-size:2.5rem!important}.dgside .dgg span{font-size:2.3rem!important}
 
-/* tg-p29 cn */ .bfchips{flex-wrap:wrap!important;row-gap:4px}html.tv .mk3 em{font-size:1.5rem!important;line-height:1.1}
+/* cn */ .bfchips{flex-wrap:wrap!important;row-gap:4px}html.tv .mk3 em{font-size:1.5rem!important;line-height:1.1}
 
-/* tg-p31 wrap */ .xinfo{white-space:nowrap}.bfrc .h{text-wrap:balance}
+/* wrap */ .xinfo{white-space:nowrap}.bfrc .h{text-wrap:balance}
 
-/* tg-p33 cnby */ html.tv .mk3{position:relative}html.tv .mk3 em{position:absolute;left:.3rem;right:.3rem;top:.3rem;font-size:1.25rem!important;line-height:1.1;text-align:center}
+/* cnby */ html.tv .mk3{position:relative}html.tv .mk3 em{position:absolute;left:.3rem;right:.3rem;top:.3rem;font-size:1.25rem!important;line-height:1.1;text-align:center}
 
-/* tg-p36 cn */ html.tv .mk3 em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.35rem!important}html.tv .mk3 em small{display:block;font-size:.82em;font-weight:800;opacity:.8;overflow:hidden;text-overflow:ellipsis}.cnclue .cngl{grid-column:1/-1;font-style:normal;font-size:2rem;font-weight:800;opacity:.85;margin-top:.4rem}.cnclue em.cnbest{grid-column:1/-1;font-size:2rem;background:none;color:inherit;text-align:left;padding:0;min-width:0;margin-top:.4rem}html.tv .cnside .sub{font-size:2.2rem!important}html.tv .cnmis{font-size:2.2rem!important}.cnnum{flex-wrap:wrap!important}.cnnum .chip{min-width:44px!important;min-height:44px!important;font-size:18px!important}
+/* cn */ html.tv .mk3 em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.35rem!important}html.tv .mk3 em small{display:block;font-size:.82em;font-weight:800;opacity:.8;overflow:hidden;text-overflow:ellipsis}.cnclue .cngl{grid-column:1/-1;font-style:normal;font-size:2rem;font-weight:800;opacity:.85;margin-top:.4rem}.cnclue em.cnbest{grid-column:1/-1;font-size:2rem;background:none;color:inherit;text-align:left;padding:0;min-width:0;margin-top:.4rem}html.tv .cnside .sub{font-size:2.2rem!important}html.tv .cnmis{font-size:2.2rem!important}.cnnum{flex-wrap:wrap!important}.cnnum .chip{min-width:44px!important;min-height:44px!important;font-size:18px!important}
 
-/* tg-p36 jg */ html.tv .jgwho{font-size:26px!important}html.tv .jgwho .av{width:44px;height:44px}
+/* jg */ html.tv .jgwho{font-size:26px!important}html.tv .jgwho .av{width:44px;height:44px}
 
-/* tg-p36 hu */ html.tv .hu3c>.sub{font-size:2.4rem!important;line-height:1.3}
+/* hu */ html.tv .hu3c>.sub{font-size:2.4rem!important;line-height:1.3}
 
-/* tg-p36 dg */ html.tv .dgg span:not(.r):not(.c){color:#E8E8F0;opacity:1}
+/* dg */ html.tv .dgg span:not(.r):not(.c){color:#E8E8F0;opacity:1}
 
-/* tg-p36 pod */ .over.pod:has(.hls .hl){gap:.8rem;padding-top:5.6rem}.over.pod:has(.hls .hl) .step .pf{width:12.5rem;height:16rem}.over.pod:has(.hls .hl) .step.s1 .pf{width:15rem;height:19rem}
+/* pod */ .over.pod:has(.hls .hl){gap:.8rem;padding-top:5.6rem}.over.pod:has(.hls .hl) .step .pf{width:12.5rem;height:16rem}.over.pod:has(.hls .hl) .step.s1 .pf{width:15rem;height:19rem}
 
-/* tg-p37 my */ .town .mybd{z-index:4}
+/* my */ .town .mybd{z-index:4}
 
-/* tg-p38 hl */ .over.pod .hls .hl b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:22rem}
+/* hl */ .over.pod .hls .hl b{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:22rem}
 
-/* tg-p38 cnby */ html.tv .mk3 em{position:absolute!important;top:50%!important;transform:translateY(-50%);right:calc(100% + .4rem)!important;left:auto!important;background:#E9D7AE;border-radius:99px;padding:.15rem .7rem;box-shadow:0 .2rem 0 #B79C6A;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}html.tv .mk3:not(.p2) em{right:auto!important;left:calc(100% + .4rem)!important}html.tv .mk3 em small{display:none}
+/* cnby */ html.tv .mk3 em{position:absolute!important;top:50%!important;transform:translateY(-50%);right:calc(100% + .4rem)!important;left:auto!important;background:#E9D7AE;border-radius:99px;padding:.15rem .7rem;box-shadow:0 .2rem 0 #B79C6A;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}html.tv .mk3:not(.p2) em{right:auto!important;left:calc(100% + .4rem)!important}html.tv .mk3 em small{display:none}
 
-/* tg-p38 dgg */ .dgside .dgg{flex-direction:row!important;flex-wrap:wrap;align-content:flex-start;flex:none!important}
+/* dgg */ .dgside .dgg{flex-direction:row!important;flex-wrap:wrap;align-content:flex-start;flex:none!important}
 
-/* tg-p38 hucase */ .hu3 .huwords span,.hurecap span{text-transform:lowercase}
+/* hucase */ .hu3 .huwords span,.hurecap span{text-transform:lowercase}
 
-/* tg-p39 hl1 */ .over.pod .hls .hl:only-child b{max-width:64rem!important;white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+/* hl1 */ .over.pod .hls .hl:only-child b{max-width:64rem!important;white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
 
-/* rvfix-p1 blind review fixes */
+
 .intro2{background:radial-gradient(80rem 50rem at 25% 60%,color-mix(in srgb,var(--ha) 45%,transparent),transparent 70%),#0c0c10}
 .s3 .blk{height:6.5rem;background:linear-gradient(#F2C29B,#D9935E)}.s4 .blk{height:4.5rem;background:#D5D3DE}.s5 .blk{height:3.5rem;background:#D5D3DE}.step.s3{animation-delay:.3s}.step.s4{animation-delay:.4s}
 .over.pod .s3 .blk span,.over.pod .s4 .blk span{font-size:2.6rem}.over.pod .s4 .blk,.over.pod .s3 .blk{min-height:0}
 html:has(.over.pod) #bubble{display:none}
 
-/* rvfix-p1b timer seconds on party strips */ .xstrip>.xsec{position:absolute;right:34px;top:50%;transform:translateY(-50%);font:900 46px/1 "FB Display","Lilita One",ui-rounded,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);letter-spacing:0;z-index:1}.xstrip>.xsec.low{color:#FFD447}.xstrip>i.xfill{font-size:0;color:transparent}
+/* timer seconds on party strips */ .xstrip>.xsec{position:absolute;right:34px;top:50%;transform:translateY(-50%);font:900 46px/1 "FB Display","Lilita One",ui-rounded,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);letter-spacing:0;z-index:1}.xstrip>.xsec.low{color:#FFD447}.xstrip>i.xfill{font-size:0;color:transparent}
 
-/* trivfix-p1 */ .triv .thead .trush{position:static;transform:none;left:auto;top:auto;font-size:2.5vh;padding:.7vh 1.8vw;box-shadow:0 .4vh 0 #1a1a1a;border-width:.35vh}
+ .triv .thead .trush{position:static;transform:none;left:auto;top:auto;font-size:2.5vh;padding:.7vh 1.8vw;box-shadow:0 .4vh 0 #1a1a1a;border-width:.35vh}
 html:has(.triv) #bubble{display:none}
 
-/* trivfix-p2 (Jen 19:08Z 'trivia looks a bit cluttered'): calmer stage, one timer, quiet locked-in ticks, smaller pop-ups */
+/* calmer stage, one timer, quiet locked-in ticks, smaller pop-ups */
 .triv.tv3{background:linear-gradient(rgba(14,12,28,.78),rgba(14,12,28,.86)),#14121C url(art/bg-gameshow.webp) center/cover!important}
 .triv .tqbar{display:none}
 .tpc .tlk{font-size:0!important;padding:0!important;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;top:-1rem!important;left:auto;right:.6rem}.tpc .tlk:after{content:'\2713';font-size:1.2rem;font-weight:900}
@@ -409,7 +408,7 @@ html.ingame #soundon{left:1rem;right:auto;top:auto;bottom:1rem;font-size:1rem;pa
 /* bugs2-tz Tilt Maze GO! is solid and outlined over the maze walls */
 .tzmsg .big{-webkit-text-stroke:10px #2A2035;paint-order:stroke fill;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}
 
-/* idl-p1 (Dec 7): small idle motion on the TV games that sit still while people use their phones (blind review round 2) */
+/* small idle motion on the TV games that sit still while people use their phones */
 @keyframes idlbob{0%,100%{translate:0 0}50%{translate:0 -8px}}
 @keyframes idlsea{0%,100%{filter:brightness(1) saturate(1)}50%{filter:brightness(1.12) saturate(1.15)}}
 @keyframes idlspin{to{rotate:360deg}}
@@ -438,8 +437,7 @@ html.ingame #soundon{left:1rem;right:auto;top:auto;bottom:1rem;font-size:1rem;pa
 .cqsp.free:nth-child(2n){animation-delay:-1.4s}.cqsp.free:nth-child(3n){animation-delay:-.7s}
 @media (prefers-reduced-motion:reduce){.secard,.se-sea,.dbrow,.wp .fig,.cqsp,.dbpaper::before{animation:none!important}}
 
-/* fix4-p1 (Dec 7 round 4): the souvenir photo sits bottom-left, clear of every podium place; the remote hint reads like a hint, not debug text;
-   Rhythm Rock uses the whole screen so the name plates are not cut off */
+/* the souvenir photo sits bottom-left, clear of every podium place; the remote hint reads like a hint, not debug text; Rhythm Rock uses the whole screen so the name plates are not cut off */
 #rplpol{left:1.6vw!important;right:auto!important;top:auto!important;bottom:3vh!important;width:10.5vw!important}
 #remhint{font-size:1.35vw!important;padding:.7vh 1.4vw!important;border-radius:99px!important;background:rgba(10,12,30,.72)!important;color:#fff!important}
 #remhint b{color:#FFD447}
@@ -491,4 +489,4 @@ html.ingame:has(.rktv) #stage{top:0!important;padding:0!important}
 /* fix6-hdp */ .hdprompt{left:auto!important;right:5%!important;transform:none!important}.hdpitch{top:300px!important}
 /* fix9-hdp */ .hdpop,.hddist,.hdperf{left:62%!important}
 /* fix8-chp */ .chprompt{bottom:auto!important;top:110px!important}
-#rplpol{bottom:7vh!important}/*polfit-p1*/
+#rplpol{bottom:7vh!important}

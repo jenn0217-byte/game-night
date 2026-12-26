@@ -1,5 +1,4 @@
-/* loopnet-p1 (bug day Dec 22): one error while drawing a frame used to end a game's drawing loop, so the picture stood still for good.
-   Now the same loop simply gets its next frame. Only for functions that already ran as a loop, and it gives up after 10 s of errors in a row. Off: ?loopnet=0 */
+/* one error while drawing a frame used to end a game's drawing loop, so the picture stood still for good. Now the same loop simply gets its next frame. Only for functions that already ran as a loop, and it gives up after 10 s of errors in a row. */
 (function () {
   'use strict';
   if (window.__LOOPNET || /[?&]loopnet=0/.test(location.search)) return;

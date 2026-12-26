@@ -1,14 +1,11 @@
-/* hockey-tv-p1 Air Hockey on the TV (Dec 2), 2-5 players. The TV runs the table: puck physics (same feel as the phone
-   Air Hockey: puck 4.4, mallet 7.2, 0.92 rail bounce, same hit math), goals and lives; each phone is a pad you drag
-   your mallet on. 2 players: the long table, first to 7. 3-5 players: one side of the table each, a goal in every
-   side, lose a life per goal, last one standing wins. A seat that leaves the TV is played by the computer. */
+/* Air Hockey on the TV, 2-5 players. The TV runs the table: puck physics (same feel as the phone Air Hockey: puck 4.4, mallet 7.2, 0.92 rail bounce, same hit math), goals and lives; each phone is a pad you drag your mallet on. 2 players: the long table, first to 7. 3-5 players: one side of the table each, a goal in every side, lose a life per goal, last one standing wins. A seat that leaves the TV is played by the computer. */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const MR = 7.2, PR = 4.4, FR = .9935, VMAX = 205, START_MS = 3000, GOAL_MS = 1800;
-  /* ---------------- table geometry ---------------- */
+  /* table geometry */
   // sides in drawing order; each: a, b (ends), len, u (unit along), n (unit inward), mid, owner seat or null, goal half-width, zone depth
   function table(P) {
     const K = P.length, sides = [];
@@ -28,7 +25,7 @@
     const dist = MR + 1 + v * sd.depth, hw = Math.max(3, sd.len / 2 - MR - 2 - (Number.isFinite(sd.tanHalf) ? dist / sd.tanHalf : 0));
     return [sd.mid[0] + sd.u[0] * u * hw + sd.n[0] * dist, sd.mid[1] + sd.u[1] * u * hw + sd.n[1] * dist];
   }
-  /* ---------------- simulation (TV only) ---------------- */
+  /* simulation (TV only) */
   let W = null; // the live table
   function fresh(S) {
     const p = S.pub, T = table(p.P), M = {};
@@ -36,7 +33,7 @@
     W = { gid: p.gid, T, M, akey: p.P.join(','), pk: { x: T.c[0], y: T.c[1], vx: 0, vy: 0, live: false }, last: null, lastHit: 0, goalAt: 0, goalOn: null, dropAt: p.t0 + START_MS, fx: [], stats: { fast: 0, fastBy: null, saves: {} }, still: 0, sent: {}, lastSfx: 0 };
     return W;
   }
-  function sfx(k, seat) { const n = performance.now(); if (n - W.lastSfx < 70 && k !== 'goal') return; W.lastSfx = n; if (k === 'hit') try { window.PP && PP.hit('puck') } catch (_) { } /* pp-p1 hit */ try { L.sfx(k === 'hit' ? 'hit' : k === 'wall' ? 'tok' : k === 'goal' ? 'score' : k, { seat }) } catch (_) { } } /* lsk-p1 kit sounds; the mallet's player feels the hit */
+  function sfx(k, seat) { const n = performance.now(); if (n - W.lastSfx < 70 && k !== 'goal') return; W.lastSfx = n; if (k === 'hit') try { window.PP && PP.hit('puck') } catch (_) { } /* hit */ try { L.sfx(k === 'hit' ? 'hit' : k === 'wall' ? 'tok' : k === 'goal' ? 'score' : k, { seat }) } catch (_) { } } /* kit sounds; the mallet's player feels the hit */
   function hit(P, m) { const dx = P.x - m.x, dy = P.y - m.y, d = Math.hypot(dx, dy), R = MR + PR; if (d >= R || d < 1e-6) return false; const nx = dx / d, ny = dy / d; P.x = m.x + nx * R; P.y = m.y + ny * R;
     const rvx = P.vx - m.vx, rvy = P.vy - m.vy, vn = rvx * nx + rvy * ny; if (vn < 0) { P.vx -= 1.9 * vn * nx; P.vy -= 1.9 * vn * ny } P.vx += m.vx * .35; P.vy += m.vy * .35; const sp = Math.hypot(P.vx, P.vy); if (sp > VMAX) { P.vx *= VMAX / sp; P.vy *= VMAX / sp } return true }
   function step(S, dt, now) {
@@ -86,7 +83,7 @@
     if (!inside(T, P.x, P.y)) { P.x = T.c[0]; P.y = T.c[1]; P.vx = P.vy = 0 }
   }
   function inside(T, x, y) { return T.sides.every(sd => (x - sd.a[0]) * sd.n[0] + (y - sd.a[1]) * sd.n[1] > -PR * 3) }
-  /* bn22-hybot the computer plays like a person: it guards with a little delay and the odd misread (more when a rally drags on), lines up behind the puck and shoots at a goal */
+  /* the computer plays like a person: it guards with a little delay and the odd misread (more when a rally drags on), lines up behind the puck and shoots at a goal */
   function bot(m, sd, dt) {
     const P = W.pk, lv = { easy: [5, .42, .5], hard: [9, .16, .95] }[((L.state || {}).settings || {}).level] || [7, .28, .75], A = m.ai || (m.ai = { e: 0, inb: false, tg: null });
     const rx = P.x - sd.mid[0], ry = P.y - sd.mid[1], along = rx * sd.u[0] + ry * sd.u[1], dist = rx * sd.n[0] + ry * sd.n[1], vn = P.vx * sd.n[0] + P.vy * sd.n[1], va = P.vx * sd.u[0] + P.vy * sd.u[1];
@@ -110,15 +107,15 @@
     try { L.sfx('ding'); setTimeout(() => { try { L.sfx('pop') } catch (_) { } }, 180) } catch (_) { }
     L.g('stats', { v: W.stats }); L.g('goal', { on, by });
   }
-  /* ---------------- drawing ---------------- */
+  /* drawing */
   function draw(el, S, now) {
     const cv = el.querySelector('canvas.hytbl'), c = cv.getContext('2d'), p = S.pub, T = W.T, alive = s => (p.left[s] || 0) > 0;
-    const [x0, y0, x1, y1] = T.box, bw = x1 - x0, bh = y1 - y0, sc = Math.min((T.K === 2 && !window.__nrfOff && window.GN3DG && GN3DG.on ? 1430 : 1680) / bw /*nrfig-p1 room for the players at the ends*/, (T.K === 2 ? 930 : 860) / bh), ox = 960 - (x0 + bw / 2) * sc, oy = (T.K === 2 ? 560 : 580) - (y0 + bh / 2) * sc; /* tgt-hockey */
+    const [x0, y0, x1, y1] = T.box, bw = x1 - x0, bh = y1 - y0, sc = Math.min((T.K === 2 && !window.__nrfOff && window.GN3DG && GN3DG.on ? 1430 : 1680) / bw /* room for the players at the ends */, (T.K === 2 ? 930 : 860) / bh), ox = 960 - (x0 + bw / 2) * sc, oy = (T.K === 2 ? 560 : 580) - (y0 + bh / 2) * sc; /* tgt-hockey */
     W.view = { sc, ox, oy }; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 1920, 1080); c.setTransform(sc, 0, 0, sc, ox, oy);
     const poly = () => { c.beginPath(); T.V.forEach((v, i) => i ? c.lineTo(v[0], v[1]) : c.moveTo(v[0], v[1])); c.closePath() };
     // rails, then the ice
-    c.save(); c.shadowColor = 'rgba(150,40,90,.32)'; c.shadowBlur = 40; c.shadowOffsetY = 16; poly(); c.lineJoin = 'round'; c.lineWidth = 15; c.strokeStyle = '#FFFFFF'; c.stroke(); c.restore(); /* hy14-p1 white rail */
-    for (const sd of T.sides.slice().sort((a, b) => !!b.owner - !!a.owner) /* spx-p8: plain rails last, so no colour hooks round a corner */) { c.beginPath(); c.moveTo(sd.a[0], sd.a[1]); c.lineTo(sd.b[0], sd.b[1]); c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = sd.owner ? (alive(sd.owner) ? colOf(S, sd.owner) : '#B9B6C2') : '#F2A7C8'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke() } /* hy14-p1 gloss */
+    c.save(); c.shadowColor = 'rgba(150,40,90,.32)'; c.shadowBlur = 40; c.shadowOffsetY = 16; poly(); c.lineJoin = 'round'; c.lineWidth = 15; c.strokeStyle = '#FFFFFF'; c.stroke(); c.restore(); /* white rail */
+    for (const sd of T.sides.slice().sort((a, b) => !!b.owner - !!a.owner) /* plain rails last, so no colour hooks round a corner */) { c.beginPath(); c.moveTo(sd.a[0], sd.a[1]); c.lineTo(sd.b[0], sd.b[1]); c.lineWidth = 7; c.lineCap = 'round'; c.strokeStyle = sd.owner ? (alive(sd.owner) ? colOf(S, sd.owner) : '#B9B6C2') : '#F2A7C8'; c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.6)'; c.stroke() } /* gloss */
     poly(); const g = c.createRadialGradient(T.c[0], T.c[1], 5, T.c[0], T.c[1], bw * .7); g.addColorStop(0, '#FAFDFF'); g.addColorStop(1, '#DCEBFA'); c.fillStyle = g; c.fill();
     c.save(); poly(); c.clip(); c.fillStyle = 'rgba(31,107,255,.08)'; for (let x = x0 + 4; x < x1; x += 7) for (let y = y0 + 4; y < y1; y += 7) { c.beginPath(); c.arc(x, y, .4, 0, 7); c.fill() }
     // center circle, zone lines in each player's color
@@ -130,18 +127,18 @@
       c.strokeStyle = col; c.globalAlpha = .45; c.lineWidth = 1; c.beginPath(); c.arc(sd.mid[0], sd.mid[1], sd.gw + 4, Math.atan2(sd.n[1], sd.n[0]) - Math.PI / 2, Math.atan2(sd.n[1], sd.n[0]) + Math.PI / 2); c.stroke(); c.globalAlpha = 1 }
     c.restore();
     // goal mouths: dark slots in the rail
-    for (const sd of T.sides) { if (!sd.owner || !alive(sd.owner)) continue; const a = sd.len / 2 - sd.gw, b = sd.len / 2 + sd.gw; c.beginPath(); c.moveTo(sd.a[0] + sd.u[0] * a, sd.a[1] + sd.u[1] * a); c.lineTo(sd.a[0] + sd.u[0] * b, sd.a[1] + sd.u[1] * b); c.lineWidth = 8.5; c.lineCap = 'butt'; c.strokeStyle = colOf(S, sd.owner); c.stroke(); c.strokeStyle = 'rgba(42,45,58,.4)'; c.stroke(); c.lineWidth = 1.6; c.setLineDash([.7, 1.5]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.stroke(); c.setLineDash([]); /* hy14-p1 goal in the player's colour + net */ for (const t of [a, b]) { c.beginPath(); c.arc(sd.a[0] + sd.u[0] * t, sd.a[1] + sd.u[1] * t, 2.6, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = colOf(S, sd.owner); c.stroke() } }
+    for (const sd of T.sides) { if (!sd.owner || !alive(sd.owner)) continue; const a = sd.len / 2 - sd.gw, b = sd.len / 2 + sd.gw; c.beginPath(); c.moveTo(sd.a[0] + sd.u[0] * a, sd.a[1] + sd.u[1] * a); c.lineTo(sd.a[0] + sd.u[0] * b, sd.a[1] + sd.u[1] * b); c.lineWidth = 8.5; c.lineCap = 'butt'; c.strokeStyle = colOf(S, sd.owner); c.stroke(); c.strokeStyle = 'rgba(42,45,58,.4)'; c.stroke(); c.lineWidth = 1.6; c.setLineDash([.7, 1.5]); c.strokeStyle = 'rgba(255,255,255,.4)'; c.stroke(); c.setLineDash([]); /* goal in the player's colour + net */ for (const t of [a, b]) { c.beginPath(); c.arc(sd.a[0] + sd.u[0] * t, sd.a[1] + sd.u[1] * t, 2.6, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = colOf(S, sd.owner); c.stroke() } }
     // puck (with a short trail when it's fast)
     const P = W.pk; if (P.live) { const sp = Math.hypot(P.vx, P.vy); if (sp > 60) { c.globalAlpha = .18; c.fillStyle = '#1E2233'; for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(P.x - P.vx * .012 * k, P.y - P.vy * .012 * k, PR * (1 - k * .15), 0, 7); c.fill() } c.globalAlpha = 1 }
-      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(P.x + .6, P.y + 1, PR, PR * .9, 0, 0, 7); c.fill(); c.fillStyle = '#2A2D3A'; c.beginPath(); c.arc(P.x, P.y, PR, 0, 7); c.fill(); c.strokeStyle = '#F2559A'; /* hy14-p1 */ c.lineWidth = .6; c.beginPath(); c.arc(P.x, P.y, PR * .6, 0, 7); c.stroke() }
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(P.x + .6, P.y + 1, PR, PR * .9, 0, 0, 7); c.fill(); c.fillStyle = '#2A2D3A'; c.beginPath(); c.arc(P.x, P.y, PR, 0, 7); c.fill(); c.strokeStyle = '#F2559A';  c.lineWidth = .6; c.beginPath(); c.arc(P.x, P.y, PR * .6, 0, 7); c.stroke() }
     // mallet bodies (faces are HTML on top)
-    for (const s of p.P) { if (!alive(s)) continue; const m = W.M[s], col = colOf(S, s); { const gi = window.GNGI ? GNGI.forSeat(S, s, 'mallet', col, colOf) : null; if (gi && gi.st && GNGI.mallet(c, m.x, m.y, MR, gi.col, gi.st)) continue } /* gigame-p1 */ c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(m.x + .8, m.y + 1.4, MR, MR * .9, 0, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(m.x, m.y, MR, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(m.x, m.y, MR * .8, 0, 7); c.fill() }
+    for (const s of p.P) { if (!alive(s)) continue; const m = W.M[s], col = colOf(S, s); { const gi = window.GNGI ? GNGI.forSeat(S, s, 'mallet', col, colOf) : null; if (gi && gi.st && GNGI.mallet(c, m.x, m.y, MR, gi.col, gi.st)) continue }  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(m.x + .8, m.y + 1.4, MR, MR * .9, 0, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(m.x, m.y, MR, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(m.x, m.y, MR * .8, 0, 7); c.fill() }
     // DOM: faces on the mallets, name plates by each goal
     const X = x => ox + x * sc, Y = y => oy + y * sc;
     el.querySelectorAll('.hymal').forEach(d => { const s = d.dataset.s, m = W.M[s]; d.style.transform = `translate(${X(m.x).toFixed(1)}px,${Y(m.y).toFixed(1)}px)`; d.style.opacity = alive(s) ? 1 : 0; d.classList.toggle('bot', !!m.bot) });
     let oi = 0; el.querySelectorAll('.hyplate').forEach(d => { const sd = T.side(d.dataset.s); if (!sd) { d.style.left = '170px'; d.style.top = (190 + 84 * oi++) + 'px'; return } const off = Math.abs(sd.n[0]) * d.offsetWidth / 2 + Math.abs(sd.n[1]) * d.offsetHeight / 2 + 22; /* fix5-hy */ let x = X(sd.mid[0]) - sd.n[0] * off, y = Y(sd.mid[1]) - sd.n[1] * off;
       // a plate under the table would sit behind the app's bottom banner: put it beside that side's left end instead
-      if (y > 900) { x = Math.max(X(sd.a[0]), X(sd.b[0])) + d.offsetWidth / 2 + (T.K > 2 ? 58 : 22); y = Y(sd.mid[1]) - (T.K > 2 ? 12 : 150) /* fix5-hy2, spx-p7: beside your own goal, on the side where you stand */ } { const w = d.offsetWidth, h = d.offsetHeight; if (x - w / 2 < 8 || x + w / 2 > 1912) { const o2 = Math.abs(sd.n[0]) * w / 2 + Math.abs(sd.n[1]) * h / 2 + 40; x = X(sd.mid[0]) + sd.n[0] * o2; y = Y(sd.mid[1]) + sd.n[1] * o2 - (Math.abs(sd.n[0]) > .5 ? 230 : 0); x = Math.max(8 + w / 2, Math.min(1912 - w / 2, x)); y = Math.max(8 + h / 2, Math.min(1072 - h / 2, y)) } } /* jf-hyplate */ d.style.left = x.toFixed(0) + 'px'; d.style.top = y.toFixed(0) + 'px' });
+      if (y > 900) { x = Math.max(X(sd.a[0]), X(sd.b[0])) + d.offsetWidth / 2 + (T.K > 2 ? 58 : 22); y = Y(sd.mid[1]) - (T.K > 2 ? 12 : 150) /* fix5-hy2, beside your own goal, on the side where you stand */ } { const w = d.offsetWidth, h = d.offsetHeight; if (x - w / 2 < 8 || x + w / 2 > 1912) { const o2 = Math.abs(sd.n[0]) * w / 2 + Math.abs(sd.n[1]) * h / 2 + 40; x = X(sd.mid[0]) + sd.n[0] * o2; y = Y(sd.mid[1]) + sd.n[1] * o2 - (Math.abs(sd.n[0]) > .5 ? 230 : 0); x = Math.max(8 + w / 2, Math.min(1912 - w / 2, x)); y = Math.max(8 + h / 2, Math.min(1072 - h / 2, y)) } }  d.style.left = x.toFixed(0) + 'px'; d.style.top = y.toFixed(0) + 'px' });
   }
   function plateHTML(S, s) {
     const p = S.pub, left = p.left[s] || 0;
@@ -156,7 +153,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
 .hytv canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .hymal{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:2;will-change:transform;transition:opacity .4s}
 :root .hymal .av{width:64px!important;height:64px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc),0 4px 10px rgba(0,0,0,.35);border:0!important;box-sizing:border-box}:root .hymal .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.hymal.bot::after{display:none;content:"";/* rv10-hcp */position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:900 15px "SW Body",sans-serif;background:#0B1B33;padding:1px 8px;border-radius:9px}
+.hymal.bot::after{display:none;content:"";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:900 15px "SW Body",sans-serif;background:#0B1B33;padding:1px 8px;border-radius:9px}
 .hyplate{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:rgba(6,18,43,.82);border:4px solid var(--pc);z-index:3;white-space:nowrap}
 :root .hyplate .av{width:52px!important;height:52px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;border:0!important;box-sizing:border-box}:root .hyplate .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .hyplate b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:28px;line-height:1}.hyplate .lv{display:flex;gap:5px;margin-top:5px}.hyplate .lv i{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.2)}.hyplate .lv i.on{background:#FFC1DA;box-shadow:0 0 6px #F2559A}
@@ -172,7 +169,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
 .hyset p{font-size:28px;font-weight:700;margin:10px 0}.hyset .ppl{display:flex;justify-content:center;gap:26px;margin:22px 0}.hyset .ppl>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .hyset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .hyset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .hyset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.hyset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.hyset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
-/* phone */
+
 .hyp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
 .hyhd{display:flex;flex-direction:column;align-items:center;gap:8px}.hyp .hyt{font-size:22px;font-weight:900}.hyp .sub{font-size:15px;font-weight:700;opacity:.8}
 .hypad{position:relative;width:100%;height:min(62vh,520px);border-radius:26px;background:linear-gradient(#EAF4FF,#D3E6FA);box-shadow:inset 0 0 0 6px var(--pc);touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -194,8 +191,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
       <div class="how"><div><b>Drag</b>Move your finger on your phone to move your mallet</div><div><b>Guard</b>Keep the puck out of the goal on your side</div><div><b>Shoot</b>Hit the puck hard into someone else's goal</div></div>
       <p style="margin-top:20px;opacity:.85">${nm(S, p.P[0])} starts the game on their phone</p></div>`;
   }
-  /* nrfig-p1: each player's own 3D character stands behind their goal in a ready crouch, cheers when they score, sulks when
-     scored on, and celebrates at the end. 3-5 players: the characters line the left and right of the screen. Off: window.__nrfOff */
+  /* each player's own 3D character stands behind their goal in a ready crouch, cheers when they score, sulks when scored on, and celebrates at the end. 3-5 players: the characters line the left and right of the screen. Off: window.__nrfOff */
   function nrHockey(el, S) {
     if (window.__nrfOff || !window.GN3DG || !GN3DG.overlay || !W || !W.view) return; const host = el.querySelector('.hytv.play'); if (!host) return;
     const O = W.nrO || (W.nrO = GN3DG.overlay(host)); if (!O || !O.on) return;
@@ -204,7 +200,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     const key = p.P.map(s => s + alive(s)).join() + '|' + (p.over ? 'e' + win : ''); if (W.nrK === key) return; W.nrK = key;
     const { sc, ox } = W.view, lt = [], rt = [];
     for (const s of p.P) { const sd = T.side(s); ((ox + sd.mid[0] * sc) < 960 ? lt : rt).push(s) }
-    for (const q of [lt, rt]) q.sort((a, b) => T.side(a).mid[1] - T.side(b).mid[1]); /* spx-p7: each player stands level with their own goal, never inside a neighbour */
+    for (const q of [lt, rt]) q.sort((a, b) => T.side(a).mid[1] - T.side(b).mid[1]); /* each player stands level with their own goal, never inside a neighbour */
     const md = s => p.over ? (win === s ? 'win' : 'sad') : alive(s) ? 'guard' : 'sad';
     if (p.over) p.P.forEach(s => O.stop(s));
     const put = (arr, fx, yaw) => arr.forEach((s, i) => { const n = arr.length, fy = n === 1 ? .965 : n > 2 ? .38 + .585 * i / (n - 1) : .52 + .44 * i / (n - 1);
@@ -212,9 +208,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     if (T.K === 2) { const lx = (ox + T.box[0] * sc) / 1920; put(lt, lx * .5, 1.25); put(rt, 1 - lx * .5, -1.25) }
     else { put(lt, .07, 1.1); put(rt, .93, -1.1) }
   }
-/*wk68a*/
-  /* wk-p68 one phone held upright: the table fills the screen, your goal at the bottom, and you drag the mallet itself.
-     Same table, same physics; only the picture and the touch are different. Off: window.__wkOff */
+  /* one phone held upright: the table fills the screen, your goal at the bottom, and you drag the mallet itself. Same table, same physics; only the picture and the touch are different. Off: window.__wkOff */
   const HX = { on: false };
   const hxOK = p => { try { return !window.__wkOff && !!window.TV3D_CFG && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && p.P.length === 2 && p.P[0] === L.seat && p.phase === 'play' } catch (_) { return false } };
   const hxRM = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches } catch (_) { return false } })();
@@ -301,7 +295,6 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
     d.addEventListener('pointermove', e => { if (e.pointerId === id) { const l = e.getCoalescedEvents ? e.getCoalescedEvents() : null; mv(l && l.length ? l[l.length - 1] : e) } }); const up = e => { if (e.pointerId === id) id = null }; d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
   }
   function hyx(S, now) { if (!hxOK(S.pub)) { hxOff(); return false } hxOn(S); hxDraw(S, now); hxHud(S); hxMsg(S, now); return true }
-/*wk68z*/
   function frame(el, S) {
     const p = S.pub; if (!p || !p.P) return;
     if (p.phase === 'setup') { W = null; hxOff(); return paint(el, `<div class="hytv">${setupHTML(S)}</div>`) }
@@ -312,11 +305,11 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
     const now = L.now(), t = performance.now(), dt = Math.min(.25, (t - (W.tl || t)) / 1000); W.tl = t;
     if (p.phase === 'play') { let left = dt; while (left > 1e-4) { const h = Math.min(.033, left); step(S, h, now); left -= h } } // a slow TV catches up in small steps, so play keeps real speed
     if (hyx(S, now)) return;
-    draw(el, S, now); try { nrHockey(el, S); const O = W.nrO; if (O && O.look && W.view) { if (p.phase === 'play' && !p.over && W.pk && W.pk.live) O.look((W.view.ox + W.pk.x * W.view.sc) / 1920, (W.view.oy + W.pk.y * W.view.sc) / 1080, .5); else O.look(null) } /* gngzg-p1 eyes on the puck */ } catch (e) { console.warn('nrfig', e) }
+    draw(el, S, now); try { nrHockey(el, S); const O = W.nrO; if (O && O.look && W.view) { if (p.phase === 'play' && !p.over && W.pk && W.pk.live) O.look((W.view.ox + W.pk.x * W.view.sc) / 1920, (W.view.oy + W.pk.y * W.view.sc) / 1080, .5); else O.look(null) } /* eyes on the puck */ } catch (e) { console.warn('nrfig', e) }
     el.querySelectorAll('.hyplate').forEach(d => { const s = d.dataset.s; paint(d, plateHTML(S, s)); d.classList.toggle('out', !(p.left[s] > 0)) });
     paint(el.querySelector('.hyban span'), p.P.length === 2 ? `First to ${p.lives}` : `${p.P.filter(s => p.left[s] > 0).length} of ${p.P.length} still in`);
     try { const hv = el.querySelector('.hytv.play'); if (window.SBX && SBX.on() && hv && p.P.length === 2) { hv.classList.add('sbxon'); SBX.room(el, 'hockey'); const [a, b] = p.P, sc = s => Math.max(0, p.lives - (p.left[s === a ? b : a] ?? p.lives));
-      SBX.paint(el, { title: 'Air Hockey', goal: `First to ${p.lives}`, players: [a, b].map(s => ({ av: L.av(s), name: nm(S, s), col: colOf(S, s), sub: `${Math.max(0, p.lives - sc(s))} more to win`, score: sc(s) })) }, 1) } } catch (e) { console.warn('sbx', e) } /* sbx-p1 shared score panel + game room */
+      SBX.paint(el, { title: 'Air Hockey', goal: `First to ${p.lives}`, players: [a, b].map(s => ({ av: L.av(s), name: nm(S, s), col: colOf(S, s), sub: `${Math.max(0, p.lives - sc(s))} more to win`, score: sc(s) })) }, 1) } } catch (e) { console.warn('sbx', e) } /* shared score panel + game room */
     // messages: countdown, GOAL!, who is out
     let msg = '';
     const f = W.fx.filter(x => now - x.t < GOAL_MS)[0];
@@ -330,7 +323,7 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
     title: 'Air Hockey', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
       const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvhockey' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
+       if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     tvMsg(m) { if (m.t !== 'hyin' || !W || !W.M[m.s]) return; const k = W.M[m.s]; k.u = m.u; k.v = m.v; k.at = performance.now() },
     ph(el, S) {

@@ -1,12 +1,12 @@
 /* Made by tools/one-phone-rules.js from server/games/draw.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// Scribble Party (was Draw and Guess), rebuilt Nov 29 as our Drawful-style party game for 2 to 8 phones. Lavi hosts.
+// Scribble Party (was Draw and Guess), rebuilt as our Drawful-style party game for 2 to 8 phones. Lavi hosts.
 // Matched to real Drawful 2 footage (YouTube pkSQYhz9n8k): everyone gets their own weird prompt and two colours and
-// draws at the same time on their phone (~90 s, ends when all are in). Then each drawing shows on the TV, one at a time:
+// draws at the same time on their phone (~90 s, ends when all are in). Then each drawing shows on the TV, one at a time
 // everyone except the artist writes a fake title (~40 s), then everyone picks the real title from the fakes (~30 s).
 // Reveal: only the fakes somebody picked, fewest pickers first (who fell for it, then whose fake it was), then the actual
 // title and who found it, then the summary of every title with its points. Two rounds; round 2 is worth double.
-// Points (Drawful 2 guide, Nov 29): 500 for each player your fake fools, 500 for finding the actual title, and the artist gets 1000 for each
+// Points: 500 for each player your fake fools, 500 for finding the actual title, and the artist gets 1000 for each
 // player who found it (Drawful rules). Small games get Lavi's own titles mixed in so there are always 4+ choices.
 'use strict';
 const CARD = [0, 7000, 7000], DRAW = 90000, COLLECT = 1800, SHOW = 3200, WRITE = 40000, PICK = 30000;
@@ -28,7 +28,7 @@ function prompts(st, ctx, n) {
   const out = shuf(ctx, pool).slice(0, n); for (const q of out) { st.used.add(q); ctx.saved.seen.drawfib.push(q) } ctx.persist(); return out;
 }
 function round(st, ctx) {
-  st.round++; st.ink = {}; /* nrlive-p1 */ st.phase = 'round'; st.dl = Date.now() + CARD[st.round];
+  st.round++; st.ink = {};  st.phase = 'round'; st.dl = Date.now() + CARD[st.round];
   ctx.lavi('happy', st.round === 1 ? pick(ctx, ['Round one. Everyone gets something weird to draw. Then you make up fake titles for each other\'s drawings.', 'Round one. Draw your prompt, then fool everyone with fake titles.'])
     : 'Round two. A new drawing each, and everything is worth double.', { quiet: false });
   st.timer = ctx.after(CARD[st.round], () => drawAll(st, ctx));
@@ -165,7 +165,7 @@ module.exports = {
   begin(st, ctx) { round(st, ctx) },
   input(st, s, m, ctx) {
     if (!st.P.includes(s)) return;
-    if (st.phase === 'draw' && m.a === 'ink') { (st.ink = st.ink || {})[s] = Math.max(0, Math.min(400, m.n | 0)); return } /* nrlive-p1: line count only */
+    if (st.phase === 'draw' && m.a === 'ink') { (st.ink = st.ink || {})[s] = Math.max(0, Math.min(400, m.n | 0)); return } /* line count only */
     if (['draw', 'collect'].includes(st.phase) && m.a === 'art' && !st.art[s]) {
       st.art[s] = cleanArt(m.strokes);
       if (st.phase === 'draw' && allDrawn(st, ctx)) { ctx.cancel(st.timer); ctx.cancel(st.warn); gallery(st, ctx) }
@@ -206,7 +206,7 @@ module.exports = {
     return {
       gid: st.gid, over: st.over, phase: ph, round: st.round, rounds: ROUNDS, dl: st.dl, t0: st.t0, players: st.P, mult: st.round,
       scores: rev ? st.was : st.scores, was: ph === 'tally' ? st.was : null,
-      drew: ['draw', 'collect'].includes(ph) ? st.P.filter(s => st.art[s]) : null, ink: ph === 'draw' ? (st.ink || {}) : null, /* nrlive-p1 */
+      drew: ['draw', 'collect'].includes(ph) ? st.P.filter(s => st.art[s]) : null, ink: ph === 'draw' ? (st.ink || {}) : null,
       di: per ? st.di : null, dn: per ? st.dn : null, artist: per ? st.artist : null, artId: per ? st.artId : null,
       wrote: ph === 'write' ? st.P.filter(s => st.fake[s]) : null,
       picked: ph === 'pick' ? st.P.filter(s => st.picks[s] != null) : null,

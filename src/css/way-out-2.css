@@ -1,0 +1,51 @@
+body:has(#kwL) #gnx {
+  left: calc(8px + env(safe-area-inset-left, 0px)) !important;
+  top: 8px !important;
+}
+body:has(#kwL) .cpstage.arcstage .cpmenu {
+  left: calc(60px + env(safe-area-inset-left, 0px)) !important;
+  top: 12px !important;
+  width: 36px;
+  height: 36px;
+}
+#kwL {
+  padding-top: 58px !important;
+}
+#kwW.on svg {
+  filter: drop-shadow(0 0 12px rgba(242, 85, 154, 0.65)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+.kwb.it.has {
+  background: linear-gradient(#ff8fc0, #e8458f) !important;
+  color: #fff !important;
+}
+.kwb.drf.dn {
+  background: linear-gradient(#2fb980, #12714a) !important;
+  box-shadow:
+    0 0 22px rgba(60, 220, 150, 0.7),
+    0 2px 0 rgba(0, 0, 0, 0.35) !important;
+}
+#kwL .kwb.it small,
+#kwL .kwb small,
+#kwR .kwb small {
+  font-size: 11px;
+  line-height: 1.1;
+  opacity: 1;
+}
+#kwR .kwb.drf b {
+  font-size: clamp(17px, 2.7vw, 24px);
+  letter-spacing: 0.01em;
+}
+.kws.go svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  margin-right: 5px;
+}
+@media (orientation: portrait) {
+  body:has(#tn3d) #gnx {
+    top: calc(66px + env(safe-area-inset-top, 0px)) !important;
+  }
+}
+body:has(#kvturn) :is(#gnx, #gnxs) {
+  z-index: 2147483600 !important;
+}

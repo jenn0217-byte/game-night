@@ -1,5 +1,4 @@
-/* hang-tv-p1 Hangman on the TV (Dec 3), the real drawing (wk-p87), 1-6 players. TV: the phrase as letter tiles, the category, the gallows
-   (a wrong guess draws the next part), the letters tried, and everyone's points. Phones: on your turn pick a letter or solve. */
+/* Hangman on the TV, the real drawing, 1-6 players. TV: the phrase as letter tiles, the category, the gallows (a wrong guess draws the next part), the letters tried, and everyone's points. Phones: on your turn pick a letter or solve. */
 (function () {
   const { esc } = L;
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
@@ -7,12 +6,12 @@
   const isBot = (S, s) => !!(S.seats && S.seats[s] && S.seats[s].bot);
   const BAL = ['#FF4F7B', '#FFB627', '#3FC1FF', '#7ED957', '#B57BFF', '#FF7A3D'];
   const CSS = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.hgtv) #stage{top:0;padding:0}
 html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv) #bubble{display:none!important}
 .hgtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 30% 20%,#5BB8FF,#2F7FD8 55%,#1D4FA0)}
 .hgtv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.08) 2px,transparent 3px) 0 0/48px 48px}
-.hgtv .cloud{position:absolute;aspect-ratio:2.05;background:url(art/hang/cloud.webp) center/contain no-repeat;opacity:.95;animation:hgcl 9s ease-in-out infinite alternate}@keyframes hgcl{to{transform:translateX(46px)}}@media(prefers-reduced-motion:reduce){.hgtv .cloud{animation:none}}.hgtv div.cloud{background-color:transparent!important;box-shadow:none!important;border-radius:0}.hgtv div.cloud:before,.hgtv div.cloud:after{display:none!important}html.foc .hgtv div.cloud{display:block}html.foc .hgtv div.cloud:nth-child(1){left:300px!important;top:470px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(2){left:1130px!important;top:440px!important;width:230px!important}html.foc .hgtv div.cloud:nth-child(3){left:560px!important;top:30px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(4){left:-30px!important;top:350px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(5){left:1190px!important;top:50px!important;width:160px!important}/* wk-p22b */
+.hgtv .cloud{position:absolute;aspect-ratio:2.05;background:url(art/hang/cloud.webp) center/contain no-repeat;opacity:.95;animation:hgcl 9s ease-in-out infinite alternate}@keyframes hgcl{to{transform:translateX(46px)}}@media(prefers-reduced-motion:reduce){.hgtv .cloud{animation:none}}.hgtv div.cloud{background-color:transparent!important;box-shadow:none!important;border-radius:0}.hgtv div.cloud:before,.hgtv div.cloud:after{display:none!important}html.foc .hgtv div.cloud{display:block}html.foc .hgtv div.cloud:nth-child(1){left:300px!important;top:470px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(2){left:1130px!important;top:440px!important;width:230px!important}html.foc .hgtv div.cloud:nth-child(3){left:560px!important;top:30px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(4){left:-30px!important;top:350px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(5){left:1190px!important;top:50px!important;width:160px!important}
 .hgtv .hgsky{position:absolute;left:60px;top:40px;width:560px;height:620px}
 .hgtv .hgsky svg{width:100%;height:100%;overflow:visible}
 .hgtv .hgfloat{animation:hgf 3.2s ease-in-out infinite alternate}@keyframes hgf{to{transform:translateY(-14px)}}
@@ -39,7 +38,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgtv .hgrow .n{flex:1;font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hgtv .hgrow .n small{display:block;font-size:16px;color:#FFE7A8}
 .hgtv .hgrow .p{font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;color:#FFC1DA}
 .hgtv .hgclock{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.hgtv .hgclock i{display:block;height:100%;background:#FFC1DA;transform-origin:left}
-/* phone */
+
 .hgph{display:flex;flex-direction:column;gap:12px}
 .hgph h1.h{font-size:clamp(24px,8vw,36px)!important;line-height:1.15!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:100%!important} /* pf-hang */
 .hgph .pw{font-family:ui-monospace,monospace;font-size:24px;font-weight:900;letter-spacing:4px;text-align:center;word-break:break-word;background:#fff;border-radius:14px;padding:10px}
@@ -51,9 +50,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 `;
   if (!document.getElementById('hgcss')) { const st = document.createElement('style'); st.id = 'hgcss'; st.textContent = CSS; document.head.appendChild(st) }
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
-/*wk87a*/
-/* wk-p87 Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head, body, arms, legs.
-   m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won', tight = a shorter picture for small spaces */
+/* Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head, body, arms, legs. m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won', tight = a shorter picture for small spaces */
 function hgDraw(m, prev, state, cls) {
   prev = prev == null ? m : prev; const lost = state === 'lost', won = state === 'won', W = '#FFFFFF', T = '#F1D3A2';
   const ln = (d, c, w) => `<path pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/><path class="hgd-g" d="${d}" stroke="${c}" stroke-width="${w * .55}" stroke-dasharray="19 3 31 2 11 4" transform="translate(${w * .42} ${w * -.36})" opacity=".55"/>`;
@@ -79,11 +76,8 @@ const HGD_CSS = `.hgd{overflow:visible}.hgd-r{transform-box:view-box;transform-o
 .hgtv::after{content:"";position:absolute;inset:0;border:16px solid #C98F55;box-shadow:inset 0 0 0 4px #8A5A33,inset 0 8px 24px 4px rgba(0,0,0,.35);pointer-events:none}
 .hgtv .hgsky{top:110px;height:800px;left:70px}
 .hgtv .t{box-shadow:0 6px 0 rgba(0,0,0,.35)!important}`;document.head.appendChild(e)}
-/*wk87z*/
   const drawing = p => { const l = p.last || {}, k = /^(miss|wrong|lost)$/.test(l.kind || ''); return hgDraw(p.pops, k ? p.pops - 1 : p.pops, p.pops >= p.POPS ? 'lost' : (p.phase === 'end' || p.phase === 'done') && p.won ? 'won' : '') };
-/*wk71a*/
-  /* wk-p71 one phone held upright: the chalkboard drawing gets the whole screen (wk-p87), both players stand in front of it, and the letters sit under the phrase.
-     Rules and turns are untouched, only the picture. Off: window.__wkOff */
+  /* one phone held upright: the chalkboard drawing gets the whole screen, both players stand in front of it, and the letters sit under the phrase. Rules and turns are untouched, only the picture. Off: window.__wkOff */
   const GX = { el: null, S: null, k: -1 };
   const gxE = p => p.phase === 'end' || p.phase === 'done';
   const gxOK = p => { try { return !window.__wkOff && !!window.TV3D_CFG && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && p.P[0] === L.seat && (p.phase === 'play' || (GX.el || !p.over) && (gxE(p))) } catch (_) { return false } };
@@ -163,7 +157,6 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
     if (fresh && !first && gxE(p) && p.won && !gxRM) { const C = ['#F2559A', '#FFFFFF', '#FFC1DA', '#4FA3FF', '#7ED957', '#B57BFF']; const e = GX.el.querySelector('.gxcf'); e.innerHTML = [...Array(44)].map((_, i) => `<i style="left:${(i * 37.7) % 100}%;background:${C[i % 6]};--dx:${(i * 53 % 90) - 45}px;animation-delay:${(i * 29 % 90) / 100}s"></i>`).join(''); clearTimeout(GX.ct); GX.ct = setTimeout(() => { e.innerHTML = '' }, 4200) }
   }
   addEventListener('resize', () => { try { const a = document.activeElement; if (GX.S && !(a && a.tagName === 'INPUT')) hgx(GX.S) } catch (_) { } });
-/*wk71z*/
   function msg(S, p) {
     const l = p.last || {}; if (p.phase === 'intro') return 'Get ready...';
     if (l.kind === 'hit') return `${nm(S, l.by)}: ${l.n} ${l.c}${l.n > 1 ? "'s" : ''}! +${l.pts}`;
@@ -176,7 +169,7 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
   function tv(el, S) {
     const p = S.pub; if (!p) return; try { hgx(S) } catch (e) { console.error('hgx', e); gxOff() }
     const words = p.board.split(' '); let idx = 0;
-    const fresh = p.last && p.last.kind === 'hit' && (el.__hgk !== p.last.k ? (el.__hgk = p.last.k, el.__hgt = Date.now(), true) : Date.now() - el.__hgt < 520) ? p.last.c : null /* hgnew-p1 */, lost = p.phase === 'end' && !p.won;
+    const fresh = p.last && p.last.kind === 'hit' && (el.__hgk !== p.last.k ? (el.__hgk = p.last.k, el.__hgt = Date.now(), true) : Date.now() - el.__hgt < 520) ? p.last.c : null , lost = p.phase === 'end' && !p.won;
     const tiles = words.map(w => `<div class="hgw">${w.split('').map(c => { const real = c !== '_'; const t = `<div class="t ${real ? (lost && !p.used.includes(c) ? 'miss' : '') : 'h'} ${real && c === fresh ? 'new' : ''}">${real ? c : ''}</div>`; idx++; return t }).join('')}</div>`).join('');
     const word = p.board.replace(/[_ ]/g, '');
     const used = p.used.map(c => `<span class="${p.board.includes(c) ? 'y' : 'n'}">${c}</span>`).join('');
@@ -190,8 +183,8 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
     const p = S.pub, me = L.seat;
     if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Hangman is on</span></div>`);
-    const board = `<div class="pw hgpw">${/* rv10-hgw */ p.board.split(' ').filter(Boolean).map(w => `<span>${[...w].map(c => c === '_' ? '<i></i>' : `<i class="on">${esc(c)}</i>`).join('')}</span>`).join('')}</div>`;
-    const keys = live => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : live ? '' : 'w'}" ${u || !live ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join(''); /* bdn-p15 the letters stay in view while you wait */
+    const board = `<div class="pw hgpw">${ p.board.split(' ').filter(Boolean).map(w => `<span>${[...w].map(c => c === '_' ? '<i></i>' : `<i class="on">${esc(c)}</i>`).join('')}</span>`).join('')}</div>`;
+    const keys = live => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => { const u = p.used.includes(c); return `<button class="${u ? (p.board.includes(c) ? 'y' : 'n') : live ? '' : 'w'}" ${u || !live ? 'disabled' : `data-a="hg" data-c="${c}"`}>${c}</button>` }).join(''); /* the letters stay in view while you wait */
     if (p.phase !== 'play' || p.turn !== me) return paint(el, `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left</p>${board}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`);
     const kb = keys(true);
     paint(el, `<div class="hgph"><h1 class="h">Your turn!</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left</p>${board}<div class="kb">${kb}</div>

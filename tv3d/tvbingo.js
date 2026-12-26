@@ -1,7 +1,4 @@
-/* bingo-tv-p1 Bingo on the TV (Dec 2), 2-5 players. TV: the caller. Big ball, the called board (B I N G O x 15),
-   everyone's card as a mini map along the bottom, and a big BINGO! moment with the winning card. Lavi reads every ball.
-   Phones: your own card (same cards, colors and patterns as the phone Bingo), tap called numbers to daub them
-   (or turn on auto-mark), tap BINGO when the pattern is done. */
+/* Bingo on the TV, 2-5 players. TV: the caller. Big ball, the called board (B I N G O x 15), everyone's card as a mini map along the bottom, and a big BINGO! moment with the winning card. Lavi reads every ball. Phones: your own card (same cards, colors and patterns as the phone Bingo), tap called numbers to daub them (or turn on auto-mark), tap BINGO when the pattern is done. */
 (function () {
   const { esc } = L;
   const COL = ['#FF3B5C', '#FF9F1C', '#2BB673', '#1F8BFF', '#9B5CFF'], LET = 'BINGO';
@@ -71,7 +68,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
 .bgsq.hot{background:#FFF2B8;box-shadow:inset 0 0 0 3px #FFC21A;animation:bghot 1s ease-in-out infinite alternate}@keyframes bghot{to{box-shadow:inset 0 0 0 5px #FFC21A}}
 .bgsq.nr{box-shadow:inset 0 0 0 3px var(--pc)}.bgsq.win{background:#FFC1DA}.bgsq.win .dab{background:#e8590c}
 .bgsq.no{animation:bgno .35s}@keyframes bgno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-/* phone */
+
 .bgp{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
 .bgp .top{display:flex;align-items:center;gap:12px}.bgp .top .bgb{--s:78px}.bgp .top .info{flex:1;display:flex;flex-direction:column;gap:2px}.bgp .top .info b{font-size:20px;font-weight:900;white-space:nowrap}.bgp .top .info span{white-space:nowrap;font-size:14px;font-weight:700;opacity:.75}
 .bgp .top .nd{font-weight:900;font-size:16px;padding:6px 12px;border-radius:999px;background:rgba(127,127,127,.14)}.bgp .top .nd.h{background:#FFC1DA;color:#2a1a00}
@@ -94,7 +91,6 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
     return `<div class="bgcard" style="--pc:${colOf(S, s)};${o.style || ''}"><div class="hd">${hd}</div><div class="gr">${sq}</div></div>`;
   }
 
-  /* ---------------- TV ---------------- */
   function tvHTML(S) {
     const p = S.pub, P = p.P;
     const pat = `<span class="pat">${patIcon(p.pat)}${esc(p.patName)}</span>`;
@@ -105,8 +101,8 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       <p style="margin-top:20px;opacity:.85">${nm(S, P[0])} picks the pattern and starts on their phone</p></div></div>`;
     const b = p.balls, last = b[b.length - 1];
     const sub = p.phase === 'ready' ? 'Here come the balls' : p.phase === 'check' ? 'Checking the card…' : `${esc(p.patName)} · first to ${p.W}`;
-    const ban = `<div class="bgban"><div><!--bgo-p1--><b>Bingo</b><span>Game ${p.g} · ${sub}</span></div><i class="bgstrip"></i></div>`;
-    const left = `<div class="bgleft">${p.phase === 'ready' ? `<span class="bgb empty" style="--s:330px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>` : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => { const nb = window.__bgLast !== last; window.__bgLast = last; return ball(last, 'big' + (nb ? ' bgnew' : '')) })()}<div class="cnt">Ball <em>${b.length}</em> of 75</div>` /* bgcage-p1 */}
+    const ban = `<div class="bgban"><div><b>Bingo</b><span>Game ${p.g} · ${sub}</span></div><i class="bgstrip"></i></div>`;
+    const left = `<div class="bgleft">${p.phase === 'ready' ? `<span class="bgb empty" style="--s:330px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>` : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => { const nb = window.__bgLast !== last; window.__bgLast = last; return ball(last, 'big' + (nb ? ' bgnew' : '')) })()}<div class="cnt">Ball <em>${b.length}</em> of 75</div>` }
       ${b.length > 1 ? `<div class="bgrail"><b>Just called</b>${b.slice(-9, -1).reverse().map(n => ball(n)).join('')}</div>` : ''}</div>`;
     const cl = new Set(b);
     const board = `<div class="bgboard">${LET.split('').map((x, r) => `<div class="bgrow" style="--c:${COL[r]}"><b>${x}</b>${Array.from({ length: 15 }, (_, k) => { const n = r * 15 + k + 1; return `<i class="${cl.has(n) ? 'on' : ''}${n === last ? ' new' : ''}">${n}</i>` }).join('')}</div>`).join('')}</div>`;
@@ -136,7 +132,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       const draw = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvbingo' || !el.isConnected) return false; const p = S2.pub;
         // caller: a ding and Lavi reads the ball; a fanfare on BINGO
         const nb = p.balls ? p.balls.length : 0, k = p.g + ':' + nb;
-        if (el.__ball !== k) { const first = el.__ball == null; el.__ball = k; if (!first && nb && p.phase === 'call') { const n = p.balls[nb - 1]; try { (window.__bgSeq && document.querySelector('#stage .bgcage.has3d')) ? window.__bgSeq() : L.sfx('ding') } catch (_) { } /* bgcage-p3 */ try { L.say(letter(n) + ' ' + n) } catch (_) { } } }
+        if (el.__ball !== k) { const first = el.__ball == null; el.__ball = k; if (!first && nb && p.phase === 'call') { const n = p.balls[nb - 1]; try { (window.__bgSeq && document.querySelector('#stage .bgcage.has3d')) ? window.__bgSeq() : L.sfx('ding') } catch (_) { }  try { L.say(letter(n) + ' ' + n) } catch (_) { } } }
         const ns = (p.shout || []).length + ':' + p.g; if (el.__sh !== ns) { const first = el.__sh == null; el.__sh = ns; if (!first && p.shout && p.shout.length) { try { L.sfx('win') } catch (_) { } } }
         const sig = S2.v + ':' + (p.phase === 'call' ? '' : p.dl ? Math.ceil((p.dl - L.now()) / 1000) : ''); if (el.__sig !== sig) { el.__sig = sig; tvPaint(el, S2) }
         const sb = el.querySelector('.bgstrip'); if (sb) { const ms = { slow: 8000, normal: 6000, fast: 4500 }[p.speed] || 6000; sb.style.width = (p.phase === 'call' ? Math.max(0, Math.min(100, (p.dl - L.now()) / ms * 100)) : 0).toFixed(1) + '%' } return true };
@@ -158,7 +154,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       const b = p.balls, last = b[b.length - 1], nd = p.need[me], sent = p.shout.includes(me), ready = nd === 0 && !sent && (p.phase === 'call' || p.phase === 'check');
       if (p.phase === 'gend') { const W = p.gres ? p.gres.win : [], mine = W.includes(me);
         return paint(el, `<div class="bgwait">${L.fig(me, mine ? 'cheer' : 'happy')}<b>${mine ? (W.length > 1 ? 'Shared BINGO!' : 'BINGO! You got it!') : W.map(s => nm(S, s)).join(' and ') + ' got BINGO'}</b><span>You have ${p.wins[me] || 0} of ${p.W} bingo${p.W === 1 ? '' : 's'}</span><span>${p.last ? 'That\'s the match!' : 'New cards coming…'}</span></div>`) }
-      const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!' /* bdn-p15 */ : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${nd === 0 ? 'BINGO!' : nd === 1 ? 'One to go!' : nd + ' to go'}</span></div>`;
+      const top = `<div class="top">${p.phase === 'ready' ? `<span class="bgb empty"><span>…</span></span>` : ball(last)}<div class="info"><b>${p.phase === 'ready' ? 'New card!'  : `Ball ${b.length} of 75`}</b><span>${esc(p.patName)} · ★ ${p.wins[me] || 0} of ${p.W}</span></div><span class="nd ${nd <= 1 ? 'h' : ''}">${nd === 0 ? 'BINGO!' : nd === 1 ? 'One to go!' : nd + ' to go'}</span></div>`;
       return paint(el, `<div class="bgp">${top}${cardHTML(p, me, S, { act: 'bg-d', nr: nearSet(p, me) })}
         <button class="bgshout ${sent ? 'sent' : ready ? 'ready' : ''}" ${ready ? 'data-a="bg-bingo"' : 'disabled'}>${sent ? 'BINGO! ✓' : 'BINGO!'}</button>
         <label class="bgauto"><input type="checkbox" data-a="bg-auto" ${pv.auto ? 'checked' : ''}> Auto-mark my numbers</label></div>`);
@@ -176,9 +172,9 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
     },
   });
 })();
-;(function(){try{if(document.getElementById('uni8-tvbingo'))return;var st=document.createElement('style');st.id='uni8-tvbingo';st.textContent='html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}html.tv .bgpc:not(.won){background:#fff!important;color:#2A2D3A!important}html.tv .bgpc .st,html.tv .bgpc .nd.h{color:#E0357F!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
-;(function(){try{if(document.getElementById('uni8-bgcage'))return;var st=document.createElement('style');st.id='uni8-bgcage';st.textContent=".bgleft{top:150px!important}.bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* bgcage-p1 */
-;(function(){ /* bgcage-p2 v2: real 3D bingo cage in the game's look (pink wire barrel, white glossy stand), balls match the big ball, each new ball rolls down a chute into the big ball */
+;(function(){try{if(document.getElementById('uni8-tvbingo'))return;var st=document.createElement('style');st.id='uni8-tvbingo';st.textContent='html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}html.tv .bgpc:not(.won){background:#fff!important;color:#2A2D3A!important}html.tv .bgpc .st,html.tv .bgpc .nd.h{color:#E0357F!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('uni8-bgcage'))return;var st=document.createElement('style');st.id='uni8-bgcage';st.textContent=".bgleft{top:150px!important}.bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";(document.head||document.documentElement).appendChild(st)}catch(_){}})();
+;(function(){ /* real 3D bingo cage in the game's look (pink wire barrel, white glossy stand), balls match the big ball, each new ball rolls down a chute into the big ball */
 try{
 if(window.__bgc3Init||window.__bgcage3===0)return;window.__bgc3Init=1;
 var W=420,H=300,G=null,started=false,COL=['#FF3B5C','#FF9F1C','#2BB673','#1F8BFF','#9B5CFF'];
@@ -188,8 +184,7 @@ st.textContent='.bgcage.has3d{width:420px;height:300px;margin-bottom:-52px}.bgca
  +'@keyframes bgout{0%{transform:translate(0,-195px) scale(.11);opacity:0}6%{opacity:1}65%{transform:translate(0,10px) scale(1.04)}82%{transform:translate(0,-5px) scale(.99)}100%{transform:none;opacity:1}}';
 (document.head||document.documentElement).appendChild(st);
 
-/* bgcage-p3 sound: soft glass notes step down with the ball in the chute, then a bell chord when the big ball lands.
-   Sine/triangle only, lowpassed (Lavi Sound Kit rules). __bgSeq(A,t0,out) also renders offline for the preview video. */
+/* sound: soft glass notes step down with the ball in the chute, then a bell chord when the big ball lands. Sine/triangle only, lowpassed (Lavi Sound Kit rules). __bgSeq(A,t0,out) also renders offline for the preview video. */
 var DUR=1.4,LAND=1.35+1.1*.65;
 window.__bgSeq=function(A,t0,out){try{
  if(!A){if(window.LSK&&LSK.muted&&LSK.muted())return;A=(window.LSK&&LSK.ac&&LSK.ac())||window.__gnAC||(window.__gnAC=new(window.AudioContext||window.webkitAudioContext)());if(A.state==='suspended')A.resume()}
@@ -287,6 +282,4 @@ function watch(){
 }
 new MutationObserver(watch).observe(document.documentElement,{childList:true,subtree:true});watch();
 }catch(e){console.warn('bgcage3',e)}
-})(); /* bgcage-p2 bgcage-p3 */
-/* bdn-p2 */
-/* ptc-p1 */
+})();

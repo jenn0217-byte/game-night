@@ -1,0 +1,475 @@
+/* Sea Battle */
+.sb-big i.sb-face {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  display: block;
+  font-size: 0;
+  box-shadow:
+    0 0 0 3px var(--c),
+    0 3px 8px rgba(0, 30, 80, 0.35);
+}
+.sb-big i.sb-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sb-big.on i.sb-face {
+  box-shadow:
+    0 0 0 3px var(--c),
+    0 0 0 6px #ffd60a,
+    0 3px 8px rgba(0, 30, 80, 0.35);
+}
+.sb-gridwrap {
+  will-change: transform;
+}
+#sea-main.gp16.fog .sb-dead.sb-deadx {
+  opacity: 0.95;
+}
+#sea-main .sb-pill {
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+#sea-main .sb-pill.fire {
+  position: relative;
+  width: 62%;
+  max-width: 290px;
+  font-size: 1.25rem;
+  letter-spacing: 0.03em;
+  box-shadow:
+    0 4px 0 #7e0820,
+    0 6px 14px rgba(0, 20, 60, 0.3);
+}
+#sea-main .sb-pill.pick {
+  width: 76%;
+  max-width: 320px;
+}
+#sea-main .sb-pill.go {
+  width: 52%;
+  max-width: 240px;
+}
+#sea-main .sb-pill.ghost {
+  min-width: 96px;
+}
+#sea-main .sb-shuf {
+  width: 48px;
+  height: 48px;
+}
+#sea-main .sb-shuf svg {
+  width: 24px;
+  height: 24px;
+}
+#sea-main .sb-rb {
+  width: 44px;
+  height: 44px;
+  top: 6px;
+}
+#sea-main .sb-rb.l {
+  left: 6px;
+}
+#sea-main .sb-rb.r {
+  right: 6px;
+}
+#sea-main .sb-handle {
+  width: 44px;
+  height: 44px;
+  margin-top: -5px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#sea-main .sb-handle::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.22) 55%,
+    rgba(255, 255, 255, 0.12)
+  );
+  box-shadow:
+    0 1px 4px rgba(0, 30, 80, 0.3),
+    inset 0 0 6px rgba(255, 255, 255, 0.35);
+}
+#sea-main .sb-handle.l {
+  left: -1px;
+}
+#sea-main .sb-handle.r {
+  right: -1px;
+}
+#sea-main .sb-pill.fire::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 16px;
+  border: 3px solid #ffd60a;
+  opacity: 0;
+  pointer-events: none;
+  animation: sbpulse 1.15s cubic-bezier(0.2, 0.7, 0.3, 1) 4;
+}
+#sea-main .sb-pill.fire {
+  animation: none;
+}
+#sea-main .xhair {
+  animation: none;
+}
+@keyframes sbpulse {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.13);
+  }
+}
+#sea-main .sb-pill.fire.busy::after {
+  animation: none;
+  opacity: 0;
+}
+#sea-main .sb-pill.fire.in {
+  animation: sbfin 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+}
+@keyframes sbfin {
+  from {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+}
+#sea-main .sb-pill.fire.fired {
+  animation: sbfired 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+@keyframes sbfired {
+  0% {
+    transform: scale(0.88);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.xhair.lock .xh-in {
+  animation: sblock 0.34s ease-in-out infinite alternate;
+}
+@keyframes sblock {
+  to {
+    transform: scale(0.78);
+  }
+}
+#sea-main .sb-track svg {
+  max-height: 30px;
+}
+#sea-main .sb-big {
+  z-index: 1;
+}
+.sb-warm {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 32px;
+  height: 32px;
+  margin: 0 0 0 -16px;
+  z-index: -1;
+  pointer-events: none;
+}
+.sb-warm svg {
+  display: block;
+}
+@media (max-height: 600px) {
+  #sea-main .sb-track.auto {
+    display: none;
+  }
+  #sea-main .sb-pill {
+    font-size: 1rem;
+  }
+  #sea-main .sb-pill.fire {
+    font-size: 1.15rem;
+  }
+  #sea-main .sb-rb {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sea-main .sb-pill.fire::after {
+    animation: none;
+    opacity: 0.9;
+    transform: none;
+  }
+  .xhair.lock .xh-in {
+    animation: none;
+  }
+  #sea-main .sb-pill.fire.in,
+  #sea-main .sb-pill.fire.fired {
+    animation: none;
+  }
+}
+/* Sea Battle */
+/* Sea Battle CG1 */
+#sea-main .sb-top {
+  position: relative;
+}
+#sea-main .sb-top .sb-handle {
+  position: absolute;
+  top: 50%;
+  margin-top: -22px;
+  width: 44px;
+  height: 44px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  padding: 0;
+}
+#sea-main .sb-top .sb-handle.r {
+  left: calc(50% + var(--sbf, 64px) / 2 + 16px);
+  right: auto;
+}
+#sea-main .sb-top .sb-handle.l {
+  right: calc(50% + var(--sbf, 64px) / 2 + 16px);
+  left: auto;
+}
+#sea-main .sb-top .sb-handle::after {
+  display: none;
+}
+#sea-main .sb-top .sb-handle svg {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1px 1px rgba(0, 30, 80, 0.45));
+}
+#sea-main .sb-top .sb-handle:active::before {
+  transform: scale(0.9);
+}
+#sea-main .sb-big i.sb-face {
+  width: var(--sbf, 64px);
+  height: var(--sbf, 64px);
+}
+#sea-main .sb-big small {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 2;
+}
+#sea-main .sb-pills {
+  height: var(--sbph, 68px);
+  gap: 8px;
+}
+#sea-main .sb-pill {
+  height: var(--sbpl, 52px);
+}
+#sea-main .sb-pills .sb-cap {
+  position: static;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 136px);
+  align-self: center;
+}
+#sea-main .sb-pills .sb-cap:only-child {
+  max-width: calc(100% - 24px);
+}
+#sea-main .sb-box.won,
+#sea-main .sb-box.lost {
+  background: #111114;
+  font: 800 1.4rem/1 var(--display);
+  letter-spacing: 0.06em;
+  padding: 14px 26px;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.75),
+    0 8px 22px rgba(0, 30, 90, 0.4);
+  animation: sbboxpop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+#sea-main .sb-box.sent {
+  animation: sbboxpop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes sbboxpop {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sea-main .sb-box.won,
+  #sea-main .sb-box.lost,
+  #sea-main .sb-box.sent {
+    animation: none;
+  }
+}
+#sea-main .sb-box.won {
+  color: #ffd60a;
+}
+#sea-main .sb-box.lost {
+  color: #ff5a4f;
+}
+#sea-main .sb-pill.sb-again {
+  width: 52%;
+  max-width: 240px;
+  letter-spacing: 0.03em;
+}
+#sea-main .sb-title.warn {
+  color: #ffe27a;
+}
+#sea-main .sb-track small {
+  background: rgba(6, 28, 66, 0.82);
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1;
+  padding: 4px 10px;
+  border-radius: 99px;
+  text-shadow: none;
+  letter-spacing: 0.02em;
+}
+.sb-mfleet .sb-track small {
+  font-size: 0.75rem;
+  background: rgba(6, 28, 66, 0.6);
+  padding: 3px 9px;
+  border-radius: 99px;
+  text-shadow: none;
+}
+.hs-sea:not(#_) body.ingame #toast {
+  top: var(--sbtoast, 68px);
+}
+:is(#view.gnstg, #gnwarmv):not(.gs1) #sea-main .sb-ships {
+  display: none;
+}
+:is(#view.gnstg, #gnwarmv):not(.gs2) #sea-main .sb-face svg {
+  display: none;
+}
+.gp-sheet.sb-helpsh {
+  touch-action: pan-y;
+}
+.gp-sheet.sb-helpsh h3 {
+  padding: 0 44px;
+}
+.sb-grab {
+  flex: none;
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: #d5d5db;
+  margin: -6px auto -2px;
+  touch-action: none;
+}
+.sb-x {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #55555e;
+  touch-action: manipulation;
+}
+.sb-x::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #efeff3;
+}
+.sb-x svg {
+  position: relative;
+  width: 13px;
+  height: 13px;
+}
+.sb-x:active::before {
+  background: #e2e2e8;
+}
+@media (max-height: 600px) {
+  #sea-main .sb-big i.sb-face {
+    width: var(--sbf, 46px);
+    height: var(--sbf, 46px);
+  }
+  #sea-main .sb-pills {
+    height: var(--sbph, 50px);
+  }
+  #sea-main .sb-pill {
+    height: var(--sbpl, 44px);
+  }
+  .gp-sheet.sb-helpsh {
+    max-height: calc(100% - 16px);
+    gap: 6px;
+    padding-top: 10px;
+  }
+  .sb-helpsh ol {
+    font-size: 0.78rem;
+    line-height: 1.26;
+    gap: 3px;
+  }
+  .sb-helpsh .btn {
+    min-height: 44px;
+  }
+  .sb-legend {
+    padding: 3px 6px 4px;
+  }
+  .sb-legend svg {
+    max-height: 38px;
+  }
+  .sb-tog {
+    min-height: 50px;
+    padding: 9px 12px;
+  }
+}
+/* Sea Battle CG1 look */
+/* Sea Battle */
+#sea-main .sb-pill.fire::after {
+  border-color: rgba(255, 255, 255, 0.95);
+}
+#sea-main .sb-pill.sbpickw {
+  background: #cc93aa;
+  color: #3a2030;
+  width: 76%;
+  max-width: 320px;
+  opacity: 0;
+}
+/* Sea Battle look */
+#sea-main.gp16 .sb-fog {
+  background:
+    radial-gradient(34% 9% at 20% 14%, rgba(255, 255, 255, 0.26), transparent 72%),
+    radial-gradient(30% 8% at 68% 9%, rgba(255, 255, 255, 0.2), transparent 72%),
+    radial-gradient(38% 10% at 58% 30%, rgba(255, 255, 255, 0.17), transparent 72%),
+    radial-gradient(30% 9% at 16% 42%, rgba(255, 255, 255, 0.22), transparent 72%),
+    radial-gradient(34% 10% at 82% 50%, rgba(255, 255, 255, 0.23), transparent 72%),
+    radial-gradient(32% 9% at 38% 63%, rgba(255, 255, 255, 0.18), transparent 72%),
+    radial-gradient(28% 8% at 76% 76%, rgba(255, 255, 255, 0.22), transparent 72%),
+    radial-gradient(34% 10% at 24% 86%, rgba(255, 255, 255, 0.24), transparent 72%),
+    radial-gradient(22% 7% at 54% 47%, rgba(255, 255, 255, 0.14), transparent 72%),
+    radial-gradient(16% 5% at 88% 28%, rgba(255, 255, 255, 0.2), transparent 72%),
+    radial-gradient(18% 5% at 46% 94%, rgba(255, 255, 255, 0.2), transparent 72%),
+    radial-gradient(40% 60% at 0% 50%, rgba(255, 255, 255, 0.16), transparent 75%),
+    radial-gradient(40% 60% at 100% 50%, rgba(255, 255, 255, 0.16), transparent 75%),
+    linear-gradient(rgba(215, 232, 250, 0.08), rgba(215, 232, 250, 0.1));
+}
+#sea-main .sb-pill.go,
+#sea-main .sb-shuf,
+#sea-main .sb-pill.sb-again {
+  background: #3e7d6b;
+}
+#sea-main .sb-title {
+  height: var(--sbf, 64px);
+  box-sizing: border-box;
+}
+@media (min-aspect-ratio: 1/2.4) and (max-aspect-ratio: 1/2) {
+  #sea-main .sb-track svg {
+    max-height: 44px;
+  }
+  #sea-main .sb-track small {
+    font-size: 0.9rem;
+    padding: 5px 12px;
+  }
+}

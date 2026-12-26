@@ -1,0 +1,78 @@
+/* Sorry!: split chips never take layout space. No strip under the board: they sit in the HUD row in place of the turn pill */
+.rhcapx {
+  display: none !important;
+}
+.rhhud .rhsplit.rhsphud {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  margin-top: 2px;
+  justify-content: center;
+}
+.rhhud .rhsphud .opt {
+  padding: 8px 6px;
+  min-width: 44px;
+  min-height: 44px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+@media (max-height: 600px) {
+  .rhhud .rhsplit.rhsphud {
+    margin-top: 1px;
+  }
+}
+/* floating chips share the strip with up to three zoom buttons */
+.rhdock.rhfloat .rhsplit {
+  gap: 5px;
+}
+.rhdock.rhfloat .rhsplit .opt {
+  padding: 8px 9px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+/* solid (same tone as before on the purple strip) so they stay readable over a zoomed-in board */
+.rhdock.rhfloat .rhsplit .opt:not([aria-pressed='true']) {
+  background: #5b5391;
+}
+/* Sorry!: the HUD avatar keeps its own layer, so a reaction moves a ready picture and nothing else is redrawn */
+.rhav .rhpf {
+  will-change: transform;
+}
+/* a mood picture lies over the everyday face while a reaction plays */
+.rhpf {
+  position: relative;
+}
+.rhpf > .rhmf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.rhpf:has(> .rhmf) .chava {
+  opacity: 0;
+}
+#rhfw {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  opacity: 0.012;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 1;
+}
+#rhfw > .rhmf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Sorry!: hidden copy of the BUMP! / SWAP! label so its font size is ready before the first bump */
+.rhwarm2 .rhban,
+.rhwarm2 .rhban span {
+  animation: none !important;
+}

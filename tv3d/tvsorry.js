@@ -1,16 +1,14 @@
-/* sorry-tv-p1 Sorry! on the TV (Dec 2), 2-5 players. TV: the big board (classic square for 2-4, five sides for 5),
-   everyone's pawns in their color with numbers, the card that was drawn, slides, bumps flying back to Start.
-   Phones: Draw a card, then pick a move from the list (the best one is already picked) and tap Move. */
+/* Sorry! on the TV, 2-5 players. TV: the big board (classic square for 2-4, five sides for 5), everyone's pawns in their color with numbers, the card that was drawn, slides, bumps flying back to Start. Phones: Draw a card, then pick a move from the list (the best one is already picked) and tap Move. */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
-  const sxUp = a => 0; /* sxup-p1 words read straight across on the TV */
+  const sxUp = a => 0; /* words read straight across on the TV */
   const HOME = 105, SPL = 15, NEUTRAL = ['#F2B705', '#4CAF50', '#0FA3A3', '#7B3FE4', '#FF7A00'];
   const CARD = { 1: ['1', 'Move 1 or start a pawn', '#E91E63'], 2: ['2', 'Move 2 or start a pawn. Draw again!', '#FF7A00'], 3: ['3', 'Move 3 or start a pawn', '#B5179E'], 4: ['4', 'Move 4 backward', '#2EAF4A'], 5: ['5', 'Move 5', '#00A8C8'],
     7: ['7', 'Move 7 or split it between two pawns', '#1E88E5'], 8: ['8', 'Move 8', '#3F51B5'], 10: ['10', 'Move 10 or back 1', '#8E3FD0'], 11: ['11', 'Move 11 or swap places', '#E91E63'], 12: ['12', 'Move 12', '#FF5722'], S: ['Sorry!', 'From Start, take a pawn’s place and send it home', '#111114'] };
-  /* ---------- board geometry: K sides of 16 units; side s owns its corner cell (j=0) and 14 edge cells; 15 squares a side ---------- */
+  /* board geometry: K sides of 16 units; side s owns its corner cell (j=0) and 14 edge cells; 15 squares a side */
   const G = {};
   function geo(K) {
     if (G[K]) return G[K];
@@ -61,7 +59,7 @@
       const col = sideCol(S, p, sd);
       // safety zone + home + start
       for (let k = 0; k < 5; k++) { const c = g.at(sd, 2.5, 1.5 + k); h += `<rect x="${(c[0] - w * .46).toFixed(1)}" y="${(c[1] - w * .46).toFixed(1)}" width="${(w * .92).toFixed(1)}" height="${(w * .92).toFixed(1)}" rx="${w * .12}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5" transform="rotate(${ang(g, sd)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})"/>` }
-      const hm = g.at(sd, 2.5, 7.75), stt = g.at(sd, 4.5, 2.75); const up9 = -g.S[sd].u[1] > .5, lb = 1.45 + .36 + Math.abs(g.S[sd].n[0]) * .72, hy = hm[1] + w * .16, sx9 = stt[0] + g.S[sd].n[0] * w * lb, sy = stt[1] + g.S[sd].n[1] * w * lb + w * .14; /* rv10-slab */
+      const hm = g.at(sd, 2.5, 7.75), stt = g.at(sd, 4.5, 2.75); const up9 = -g.S[sd].u[1] > .5, lb = 1.45 + .36 + Math.abs(g.S[sd].n[0]) * .72, hy = hm[1] + w * .16, sx9 = stt[0] + g.S[sd].n[0] * w * lb, sy = stt[1] + g.S[sd].n[1] * w * lb + w * .14;
       h += `<circle cx="${hm[0].toFixed(1)}" cy="${hm[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="4"/><text x="${hm[0].toFixed(1)}" y="${hy.toFixed(1)}" class="sxlab" style="font-size:${w * .56}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${hm[0].toFixed(1)} ${hy.toFixed(1)})">HOME</text>`;
       h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${sx9.toFixed(1)}" y="${sy.toFixed(1)}" class="sxlab" style="font-size:${w * .5}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${sx9.toFixed(1)} ${sy.toFixed(1)})">START</text>`;
       // slides: s*15+1 -> +4 and +9 -> +13
@@ -105,7 +103,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxset p{font-size:28px;font-weight:700;margin:10px 0}.sxset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.sxset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .sxset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .sxset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .sxset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.sxset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.sxset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
-/* sorry3d-p1 */
+
 .sxtv canvas.sx3d{position:absolute;left:0;top:0;width:1140px;height:1080px}
 .sxtv.play{background:radial-gradient(ellipse at 30% 45%,#3a6fc9,#1b3f86 55%,#0d2150)}
 .sxfx{position:absolute;left:0;top:0;width:1140px;height:1080px;pointer-events:none;z-index:4}
@@ -134,11 +132,11 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
 .sxside{left:1196px!important;right:48px!important}
 .sxside .sxcard span{font-size:23px}.sxmsg{font-size:44px}.sxmsg small{font-size:27px;opacity:1}.sxmsg .sxdoes{font-size:31px;line-height:1.2;color:#D81E6A}
 .sxside .lsb-chip.up{transform:scale(1.03);transform-origin:left center}
-/* phone */
+
 .sxp{display:flex;flex-direction:column;gap:10px;width:100%}
 .sxp .hd{display:flex;align-items:center;gap:12px}.sxp .hd b{font-size:22px;font-weight:900;flex:1}.sxp .hd span{font-size:14px;font-weight:800;opacity:.75}
 .sxp .sxcard{width:96px;height:130px;border-width:6px;border-radius:14px;padding:4px;gap:2px}.sxp .sxcard b{font-size:54px}.sxp .sxcard.S b{font-size:26px}.sxp .sxcard span{font-size:10px}
-.sxdraw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:inherit;font-weight:900;font-size:20px;color:inherit;margin:10px auto}/* rv10-sxb */.sxdraw .sxcard.back b{font-size:42px}.sxdraw .sxcard{width:170px;height:232px;animation:sxwig 1s ease-in-out infinite alternate}@keyframes sxwig{to{transform:rotate(3deg) scale(1.03)}}
+.sxdraw{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:inherit;font-weight:900;font-size:20px;color:inherit;margin:10px auto}.sxdraw .sxcard.back b{font-size:42px}.sxdraw .sxcard{width:170px;height:232px;animation:sxwig 1s ease-in-out infinite alternate}@keyframes sxwig{to{transform:rotate(3deg) scale(1.03)}}
 .sxopts{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;padding:2px}
 .sxopt{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:16px;text-align:left;background:rgba(127,127,127,.13);color:inherit}
 .sxopt.on{background:var(--pc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}.sxopt i{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:#fff;background:var(--pc);box-shadow:0 0 0 2px #fff}
@@ -163,7 +161,6 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
   }
   const lead = o => o.swap ? o.swap[0] : o.moves && o.moves.length ? o.moves[0][0] : 0;
 
-  /* ---------------- TV ---------------- */
   function sideHTML(S) {
     const p = S.pub, P = p.P, who = p.turn, secs = (p.phase === 'draw' || p.phase === 'pick') ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0, lt = p.last;
     let m = '';
@@ -176,9 +173,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
       <div class="sxmid">${cardHTML(c, c != null ? 'flip' : '')}<div class="sxmsg">${m}</div></div>
       <div class="lsb-col-list">${P.map(s => `<div class="lsb-chip ${s === who && p.phase !== 'anim' || p.phase === 'anim' && lt && lt.by === s ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><span class="pz">${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</span><em>${p.pawns[s].filter(v => v === HOME).length}</em></div>`).join('')}</div>`;
   }
-  /* ---------------- sorry3d-p1 (Dec 7): the board is a real 3D game board on a table, tilted toward the TV, with
-     chunky toon pawns (outlined, glossy), a ghost pawn for the picked move, pawns hopping square to square and flying
-     back to Start when bumped, and a big SORRY! slam with the bumped player's face. Rules and phones unchanged. ---------------- */
+  /* the board is a real 3D game board on a table, tilted toward the TV, with chunky toon pawns (outlined, glossy), a ghost pawn for the picked move, pawns hopping square to square and flying back to Start when bumped, and a big SORRY! slam with the bumped player's face. Rules and phones unchanged. */
   const V3 = { ld: null };
   const loadT = () => V3.ld || (V3.ld = (window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js')));
   const U = 1 / 50; // svg px -> world units (the board is 20 x 20)
@@ -205,7 +200,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
   function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
   function build3(el, T, S) {
     const cv = el.querySelector('canvas.sx3d'), p = S.pub;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1140, 1080, false); R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio( (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1140, 1080, false); R.outputColorSpace = T.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1140 / 1080, .5, 200);
     scene.add(new T.HemisphereLight('#ffffff', '#6a5a8a', 1.2));
     const sun = new T.DirectionalLight('#fff3dc', 2.0); sun.position.set(-12, 30, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 5, far: 80 }); scene.add(sun);
@@ -232,18 +227,18 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     function pawn(col, i, ghost, st) {
       const g = new T.Group(), m = ghost ? new T.MeshToonMaterial({ color: col, gradientMap: grad, transparent: true, opacity: .45, depthWrite: false }) : toon(col);
       const body = new T.Mesh(pawnG, m); body.scale.setScalar(1.45); body.castShadow = false; g.add(body);
-      const head = new T.Mesh(headG, m); head.position.y = 1.45 * 1.08; head.scale.setScalar(1.45); head.castShadow = false; g.add(head); if (!ghost) { const bl = new T.Mesh(blobG, blobM); bl.rotation.x = -Math.PI / 2; bl.position.y = .025; bl.renderOrder = 1; g.add(bl); g.userData.bl = bl } /* rv10-sx9 */
+      const head = new T.Mesh(headG, m); head.position.y = 1.45 * 1.08; head.scale.setScalar(1.45); head.castShadow = false; g.add(head); if (!ghost) { const bl = new T.Mesh(blobG, blobM); bl.rotation.x = -Math.PI / 2; bl.position.y = .025; bl.renderOrder = 1; g.add(bl); g.userData.bl = bl }
       if (!ghost) { outl(body, 1.07); outl(head, 1.1);
         const gl = new T.Mesh(new T.SphereGeometry(.07, 10, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .85 })); gl.position.set(-.16, 1.45 * 1.08 + .2, .14); g.add(gl);
         const nd = new T.Mesh(new T.CircleGeometry(.24, 24), new T.MeshBasicMaterial({ map: NT[i % 4], transparent: true })); nd.rotation.x = -Math.PI / 2; nd.position.y = 1.45 * 1.08 + .4; g.add(nd) }
       const ring = new T.Mesh(ringG, new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .95, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = .03; ring.visible = !!ghost; g.add(ring); g.userData.ring = ring;
-      if (st && !ghost && window.GNGI) try { GNGI.pawnDeco(T, g, col, st, toon, outl) } catch (_) { } /* gigame-p1 */
+      if (st && !ghost && window.GNGI) try { GNGI.pawnDeco(T, g, col, st, toon, outl) } catch (_) { }
       scene.add(g); return g;
     }
     const pw = {}; p.P.forEach(s => p.pawns[s].forEach((v, i) => { pw[s + i] = (g => pawn(g.col, i, false, g.st))(window.GNGI ? GNGI.forSeat(S, s, 'pawn', colOf(S, s), colOf, true) : { col: colOf(S, s), st: '' }) }));
     const ghosts = []; for (let i = 0; i < 4; i++) { const g = pawn('#ffffff', i, true); g.visible = false; ghosts.push(g) }
     // camera: looking down the board toward the TV, slight angle
-    const cy = (p.K === 4 ? 500 : 452) * U - 10; const SC = window.__sxCam || [31, 20, 35.5]; cam.position.set(0, SC[0], cy + SC[1]); cam.lookAt(0, 0, cy + 1.5); cam.fov = SC[2]; /* sxtilt16-p1 */ /* sxbig */ cam.updateProjectionMatrix();
+    const cy = (p.K === 4 ? 500 : 452) * U - 10; const SC = window.__sxCam || [31, 20, 35.5]; cam.position.set(0, SC[0], cy + SC[1]); cam.lookAt(0, 0, cy + 1.5); cam.fov = SC[2];  /* sxbig */ cam.updateProjectionMatrix();
     const G = { T, R, scene, cam, pw, ghosts, ready: false, pawn, v: new T.Vector3() };
     return G;
   }
@@ -271,7 +266,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     const over = {}; let moveEnd = MV0;
     if (lt && lt.steps && t < 6000) {
       lt.steps.forEach(st => { const pts = path(p, st), dur = st.jump ? 700 : Math.max(1, pts.length - 1) * 160 + (st.to !== st.land && st.land != null ? 450 : 0); moveEnd = Math.max(moveEnd, MV0 + dur);
-        /* gnsry-p1 */ const sld = !st.jump && st.to !== st.land && st.land != null && pts.length > 1, nh = pts.length - 1 - (sld ? 1 : 0), tt = Math.max(0, t - MV0), hopT = nh * 160, onS = sld && tt >= hopT, u = Math.min(1, tt / dur), f = st.jump ? u * (pts.length - 1) : onS ? nh + Math.min(1, (tt - hopT) / (dur - hopT)) : Math.min(nh, tt / 160), k = Math.min(pts.length - 2, Math.floor(f)), r = f - k;
+         const sld = !st.jump && st.to !== st.land && st.land != null && pts.length > 1, nh = pts.length - 1 - (sld ? 1 : 0), tt = Math.max(0, t - MV0), hopT = nh * 160, onS = sld && tt >= hopT, u = Math.min(1, tt / dur), f = st.jump ? u * (pts.length - 1) : onS ? nh + Math.min(1, (tt - hopT) / (dur - hopT)) : Math.min(nh, tt / 160), k = Math.min(pts.length - 2, Math.floor(f)), r = f - k;
         const A = xy(p, st.p, pts[Math.max(0, k)], st.i), B = xy(p, st.p, pts[Math.min(pts.length - 1, k + 1)], st.i), e = st.jump || onS ? (r < .5 ? 2 * r * r : 1 - Math.pow(-2 * r + 2, 2) / 2) : r, dl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, aft = (t - MV0 - dur) / 260, go = tt > 0 && u < 1;
         over[st.p + st.i] = { x: A[0] + (B[0] - A[0]) * e, y: A[1] + (B[1] - A[1]) * e, lift: st.jump ? Math.sin(u * Math.PI) * 60 : onS ? 0 : Math.sin(r * Math.PI) * 22 * (u < 1 ? 1 : 0), dx: (B[0] - A[0]) / dl, dy: (B[1] - A[1]) / dl, tilt: !go ? 0 : onS ? -.3 * Math.sin(Math.PI * Math.min(1, r * 1.15)) : st.jump ? .32 * Math.cos(u * Math.PI) * Math.sin(u * Math.PI) * 2 : .13, sq: aft > 0 && aft < 1 ? 1 - .2 * Math.sin(aft * Math.PI) * (1 - aft * .4) : go && !onS ? (st.jump ? 1 + .12 * Math.sin(u * Math.PI) : .84 + .24 * Math.sin(r * Math.PI)) : 1 } });
       (lt.bumped || []).forEach(b => { const u = Math.max(0, Math.min(1, (t - moveEnd) / 650)), A = xy(p, b.p, b.from, b.i), B = xy(p, b.p, -1, b.i); const aft = (t - moveEnd - 650) / 280; over[b.p + b.i] = { sq: aft > 0 && aft < 1 ? 1 - .26 * Math.sin(aft * Math.PI) * (1 - aft * .4) : 1, x: A[0] + (B[0] - A[0]) * u, y: A[1] + (B[1] - A[1]) * u, lift: Math.sin(u * Math.PI) * 150, spin: u < 1 && u > 0 ? u * Math.PI * 4 : 0 } });
@@ -303,7 +298,7 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     title: 'Sorry!', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
       const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvsorry' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
+       if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     ph(el, S) {
       const p = S.pub, me = L.seat;
@@ -336,5 +331,5 @@ html.ingame:has(.sxtv) #stage{top:0;padding:0}
     },
   });
 })();
-;(function(){try{if(document.getElementById('uni8-tvsorry'))return;var st=document.createElement('style');st.id='uni8-tvsorry';st.textContent='html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
+;(function(){try{if(document.getElementById('uni8-tvsorry'))return;var st=document.createElement('style');st.id='uni8-tvsorry';st.textContent='html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
 ;(function(){try{if(document.getElementById('bdn-sorry-ph'))return;var st=document.createElement('style');st.id='bdn-sorry-ph';st.textContent=`html:not(.tv) .sxp{padding-top:10px}html:not(.tv) .sxp .sxgo{color:#fff!important}html:not(.tv) .sxp .hd .sxcard{overflow:hidden;flex:none}html:not(.tv) .sxp .hd .sxcard span{display:none}html:not(.tv) .sxp .hd .sxcard b{margin:auto;flex:none}.sxside:has(.lsb-chip:nth-child(4)) .sxcard.back b{font-size:38px!important}html:not(.tv) .sxp .hd span{font-size:16px;opacity:1}html:not(.tv) .sxopt{font-size:18px}`;(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* bdn-sorry-ph */

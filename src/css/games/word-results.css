@@ -1,0 +1,208 @@
+.sheet:has(.wgform) {
+  max-height: calc(100% - 6px);
+}
+.wgform {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sheet .wsstart {
+  position: sticky;
+  bottom: calc(-22px - env(safe-area-inset-bottom, 0px));
+  margin-bottom: calc(-22px - env(safe-area-inset-bottom, 0px));
+  margin-inline: -18px;
+  padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  box-shadow: 0 -10px 14px -8px rgba(0, 0, 0, 0.12);
+  z-index: 2;
+}
+@media (max-height: 440px) {
+  .sheet:has(.wgform) > h2,
+  .sheet:has(.wgform)::before,
+  .wgform > .sub {
+    display: none;
+  }
+  .sheet:has(.wgform) {
+    gap: 10px;
+    padding-top: 14px;
+  }
+  .wgform {
+    gap: 9px;
+  }
+}
+.hgsolo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  padding: 13px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--surface);
+}
+.hgsolo b {
+  font: 800 1.05rem var(--display);
+}
+.hgsolo span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+.hgsolo.wsmode span {
+  color: inherit;
+  opacity: 0.85;
+}
+.wdin {
+  font: 800 1.3rem var(--display) !important;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.wdin::placeholder {
+  letter-spacing: 0.02em;
+  font: 700 1rem var(--body);
+  color: #b9b9c2;
+  text-transform: none;
+}
+.wdmeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: -4px;
+}
+.wdtiles {
+  display: flex;
+  gap: 5px;
+}
+.wdtiles i {
+  width: 30px;
+  height: 32px;
+  border-radius: 7px;
+  border: 2px dashed #cfcbdc;
+  display: grid;
+  place-items: center;
+  font: 800 1rem/1 var(--display);
+  font-style: normal;
+  color: #2a1b5c;
+}
+.wdtiles i.on {
+  border: 2px solid #2a1b5c;
+  background: #fff;
+  animation: wgbump 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wdmsg {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #8a84a3;
+}
+.wdmsg.bad {
+  color: #c62020;
+}
+.wdmsg.ok {
+  color: #0e8a4a;
+}
+input.wdin.shake {
+  animation: wdshake 0.4s;
+  border-color: #e02525 !important;
+}
+@keyframes wdshake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.wdsheet.kbup {
+  background: #fff;
+  position: fixed;
+  top: 8px;
+  left: 4%;
+  right: 4%;
+  transform: none;
+  z-index: 30;
+  padding: 12px;
+  gap: 8px;
+}
+.wdsheet.kbup p {
+  display: none;
+}
+.wgw .wgrow {
+  flex-wrap: nowrap;
+}
+.wgw .wgrow .wgjoin {
+  flex: 2 1 0;
+  line-height: 1.15;
+  padding: 9px 12px;
+}
+.wgw .wgrow .wgjoin ~ .btn.ghost {
+  flex: 1 1 0;
+  padding: 9px 10px;
+}
+
+.sheet .wsstart .btn {
+  min-height: 48px;
+}
+.sheet .wsstart .btn:first-child {
+  flex: 1;
+}
+
+/* Know Me results: compact two-column table that scrolls inside its panel */
+.kc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  border-radius: 9px;
+  padding: 4px 7px;
+  min-width: 0;
+}
+.kc.p1 {
+  background: var(--p1-soft);
+}
+.kc.p2 {
+  background: var(--p2-soft);
+}
+.kc.g {
+  background: var(--soft);
+}
+.kc b {
+  font-weight: 900;
+}
+.kc.p1 b {
+  color: var(--p1);
+}
+.kc.p2 b {
+  color: var(--p2);
+}
+.kc i {
+  font-style: normal;
+  font-weight: 900;
+}
+.kc i.ok {
+  color: var(--good);
+}
+.kc i.no {
+  color: var(--bad);
+}
+.kc small {
+  flex-basis: 100%;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.kc.g small {
+  flex-basis: auto;
+}

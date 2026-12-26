@@ -143,7 +143,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .snL .dlab{position:absolute;bottom:9%;left:0;right:0;text-align:center;font:8px PS2P,monospace;color:#55555c;pointer-events:none}
 .nesM .neshint{font:800 12px system-ui;color:#55555c;line-height:1.35;padding:0 10px}
 
-/* ---- cartoon skin ---- */
+/* cartoon skin */
 .sn{position:relative;padding-top:14px;--ink:#26262e}
 .shb{position:absolute;top:2px;width:26%;height:34px;background:linear-gradient(#cfcfd6,#a9a9b3);border:3px solid var(--ink);border-bottom:0;border-radius:22px 22px 0 0;z-index:0;display:flex;justify-content:center;padding-top:5px;box-shadow:inset 0 3px 0 rgba(255,255,255,.6)}
 .shb.l{left:9%;transform:rotate(-4deg)}.shb.r{right:9%;transform:rotate(4deg)}.shb b{font:9px PS2P,monospace;color:#7d7d88}
@@ -178,7 +178,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .sb button:disabled+i+small{font-size:13px}
 .nesbar{border:3px solid var(--ink,#26262e)}
 
-/* ---- retro pocket skin ---- */
+/* retro pocket skin */
 .ii{position:relative;padding-top:12px;display:flex}
 .ii .iib{flex:1;position:relative;display:grid;grid-template-columns:31% 1fr 35%;align-items:center;gap:0;padding:14px 18px 16px;
   background:linear-gradient(170deg,#efebe8 0%,#e3dfdc 45%,#d6d1cd 100%);border-radius:18px 18px 70px 18px;
@@ -252,7 +252,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 .ii .tri{left:22px;bottom:14px}
 .ii .snss{bottom:2px}
 
-/* ---- feel pass ---- */
+/* feel pass */
 .ii .stk{width:74%;top:47%!important}
 .ii .stk .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 45%,#d9d4d0 0 40%,#c9c3be 41% 62%,#b8b2ad 63%);box-shadow:inset 0 4px 8px rgba(0,0,0,.28),0 2px 0 #fff}
 .ii .stk .ring::after{content:'';position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,#2a2a2d,#141416 70%);box-shadow:inset 0 3px 6px rgba(0,0,0,.8)}
@@ -300,7 +300,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 `; document.head.appendChild(st) } catch (_) { }
 
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
-  const names = st => (st && st.names) || L.names || { p1: 'Jen', p2: 'Krystal' };
+  const names = st => (st && st.names) || L.names || { p1: 'Player 1', p2: 'Player 2' };
   function roles(S, p) {
     if (S.live) { const off = S.persp === 0 ? 'p1' : 'p2'; return { o: off, d: off === 'p1' ? 'p2' : 'p1' } }
     const qb = p.qb || 'p1', df = qb === 'p1' ? 'p2' : 'p1'; return S.dpos ? { o: null, d: df } : { o: qb, d: null };
@@ -347,7 +347,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       rt: S.ph === 'pre' && !S.kr && S.E && R0.pathOf ? S.E.map(q => ({ t: q.tg || '', r: q.r, s: q.star ? 1 : 0, p: R0.pathOf(q).map(([x, y]) => [Math.round((S.los - x) * 2) / 2, Math.round(y * 2) / 2]) })) : null,
       cr: S.car && S.ph === 'live' ? 1 : 0, res: S.res && S.t - S.res.t < 1.9 ? String(S.res.txt || '') : '' };
   }
-  /* ===== round 2 features: play picker + defense guess, stats for records, replays, Lavi commentary, weather ===== */
+  /* features: play picker + defense guess, stats for records, replays, Lavi commentary, weather */
   const PLAYBOOK = [
     ['SLANTS', 'pass', ['slant', 'slant', 'in', 'drag', 'flat']], ['DEEP SHOT', 'pass', ['go', 'post', 'corner', 'seam', 'wheel']],
     ['CURL FLAT', 'pass', ['curl', 'out', 'curl', 'curl', 'flat']], ['CROSSERS', 'pass', ['in', 'post', 'drag', 'out', 'angle']],
@@ -399,15 +399,15 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     else if (/DROPPED/.test(t)) lavi(pick([`Slippery out there.`, `The rain wins that one.`]), 'sad', 3000);
     else if (/PUNT/.test(t) && Math.random() < .4) lavi(pick([`Boot it away.`, `Punt. Boring, but smart.`]));
   }
-  /* rv10-cov: never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
+  /* never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
   let covAt = 0, warmT = 0;
   const warmUp = () => { if (warmT) return; let k = 0; warmT = setInterval(() => { const R = window.RB3D; if ((R && R.warm && R.warm()) || ++k > 60) { clearInterval(warmT); warmT = 0 } }, 400) };
   const covered = (c, H) => { const R = window.RB3D; if (R && (R.ready || R.failed || !R.on)) return false; const t = performance.now(); if (!covAt || t - covAt > 60000) covAt = t; if (t - covAt > 9000) return false;
     c.save(); c.fillStyle = '#FFF0F6'; c.fillRect(0, 0, 100, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#E0357F'; c.font = '700 5px Fredoka, sans-serif'; c.fillText('Getting the field ready', 50, H * .46); for (let i = 0; i < 3; i++) { c.globalAlpha = .3 + .7 * Math.max(0, Math.sin(t / 220 - i * .9)); c.beginPath(); c.arc(46.5 + i * 3.5, H * .58, .8, 0, 7); c.fill() } c.restore(); return true };
-  function rbDraw(c, S, now, A, dpr, r, p) { // replay frame or the live game, then weather + banners
+  function rbDraw(c, S, now, A, dpr, r, p) {
     const Q = X().Q;
     window.__rbS = S; window.__rbG = G;
-    /* rb3d-p1 */ if (!window.RB3D && !document.getElementById('rb3d-js')) { const sc = document.createElement('script'); sc.id = 'rb3d-js'; sc.src = './rb3d.js?v=1'; document.head.appendChild(sc) }
+     if (!window.RB3D && !document.getElementById('rb3d-js')) { const sc = document.createElement('script'); sc.id = 'rb3d-js'; sc.src = './rb3d.js?v=1'; document.head.appendChild(sc) }
     { const R3 = window.RB3D, host = c.canvas.parentNode, ok = R3 && !['intro', 'lobby', 'count'].includes(S.ph) && R3.want();
       if (host) host.classList.toggle('rb3', !!ok);
       if (ok) { const RX = X(); let res, ph, done = false; S.__3d = 1;
@@ -539,7 +539,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
           <p class="hs">Weather</p><div class="row" style="flex-wrap:wrap">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="btn ${p.wx === w ? '' : 'ghost'}" style="flex:1;min-width:0;padding:8px 2px" data-a="rb-wx" data-v="${w}"><i class="wxi ${w}"></i>${w[0].toUpperCase() + w.slice(1)}</button>`).join('')}</div>
           ${recHTML(p, n)}<button class="btn pink" data-a="rb-go" style="margin-top:auto">Start</button>`);
       }
-      if (p.phase === 'ready') { el.dataset.rbm = ''; return paint(el, /* wk-p31 */ `<div class="waitbox turnbox"><svg class="turnph" viewBox="0 0 200 200" aria-hidden="true"><path d="M150 34a78 78 0 0 1 22 82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M156 104l15 18 17-16" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 166a78 78 0 0 1-22-82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M44 96L29 78 12 94" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="tph"><rect x="66" y="42" width="68" height="116" rx="14" fill="#2A2D3A"/><rect x="73" y="52" width="54" height="94" rx="6" fill="#58B948"/><path d="M73 64h54M73 81h54M73 117h54M73 134h54" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="100" cy="99" rx="9" ry="14" fill="#8A4B22" stroke="#fff" stroke-width="1.6"/><path d="M100 92v14M97 95h6M97 99h6M97 103h6" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="152" r="2.4" fill="#fff"/></g></svg><b>Best with your phone sideways</b><span>${p.mode === 'vs' ? 'Coin toss on the TV. Whoever has the ball drags to throw, the other plays defense.' : `${esc(n[p.qb])} throws. ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} plays defense.`}</span></div>`) }
+      if (p.phase === 'ready') { el.dataset.rbm = ''; return paint(el,  `<div class="waitbox turnbox"><svg class="turnph" viewBox="0 0 200 200" aria-hidden="true"><path d="M150 34a78 78 0 0 1 22 82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M156 104l15 18 17-16" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 166a78 78 0 0 1-22-82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M44 96L29 78 12 94" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="tph"><rect x="66" y="42" width="68" height="116" rx="14" fill="#2A2D3A"/><rect x="73" y="52" width="54" height="94" rx="6" fill="#58B948"/><path d="M73 64h54M73 81h54M73 117h54M73 134h54" fill="none" stroke="#fff" stroke-width="2.6"/><ellipse cx="100" cy="99" rx="9" ry="14" fill="#8A4B22" stroke="#fff" stroke-width="1.6"/><path d="M100 92v14M97 95h6M97 99h6M97 103h6" stroke="#fff" stroke-width="1.5"/><circle cx="100" cy="152" r="2.4" fill="#fff"/></g></svg><b>Best with your phone sideways</b><span>${p.mode === 'vs' ? 'Coin toss on the TV. Whoever has the ball drags to throw, the other plays defense.' : `${esc(n[p.qb])} throws. ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} plays defense.`}</span></div>`) }
       const lv = p.live || {}, role = lv.o === me ? 'o' : lv.d === me ? 'd' : null, I = lv.i || {}, ko = lv.kk === 'ko';
       const mode = role === 'o' && !ko ? (lv.dlg && lv.ph === 'pre' ? 'dlg-' + lv.dlg : lv.kst ? 'kick-' + lv.kst : lv.knee ? 'knee' : 'pad') : role === 'd' ? (ko && lv.kst ? 'kick-' + lv.kst : ko ? 'watch' : 'def') : 'watch';
       const col = i => (I.pc && I.pc[i] ? I.pc[i] : R && R.PAL[i] ? R.PAL[i] : { J: '#555', H: '#777' }), myPal = role === 'd' ? I.dpal : I.opal, mc = accent(col(myPal == null ? 0 : myPal));
@@ -597,7 +597,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
   /* haptics: Android vibrates; iPhone (iOS 18+) ticks through a hidden switch toggle */
   let hsw = null;
   function hap(kind) {
-    if (window.GN_HAP) { GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light'); return } /* xmas-p7 */
+    if (window.GN_HAP) { GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light'); return }
     const pat = { tick: 6, tap: 10, mid: 22, big: [35, 50, 35, 50, 60] }[kind] || 10;
     try { if (navigator.vibrate) { navigator.vibrate(pat); return } } catch (_) { }
     try {

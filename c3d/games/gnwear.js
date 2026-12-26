@@ -1,16 +1,9 @@
-/* gnwear.js  (wear-p1)  shop wearables on the gn3d 3D characters.
-   Items are GLBs made in our 3D style, modelled on the live character (body v1.2 + approved hair) in body space.
-   This file fits them to each player's own hair:
-   - hats grow/shrink with the hair under them (hair radius map), or move as one piece (bows, party hat)
-   - hair under a crowned hat is hidden (cap, chef hat), hair is tucked behind the ears for earrings,
-     and long hair drapes over a backpack
-   - colour choice: materials named *_main take the player's chosen colour, *_shade a darker version of it
-   gn3d.js (wear-p2) loads this itself: a look's wear list ([{ id:'cap', color:'#e4507e' }, ...]) comes from c3.wear or the saved shop (c.shop.wear w-* slots). */
+/* gnwear.js shop wearables on the gn3d 3D characters. Items are GLBs made in our 3D style, modelled on the live character (body v1.2 + approved hair) in body space. This file fits them to each player's own hair: - hats grow/shrink with the hair under them (hair radius map), or move as one piece (bows, party hat) - hair under a crowned hat is hidden (cap, chef hat), hair is tucked behind the ears for earrings, and long hair drapes over a backpack - colour choice: materials named *_main take the player's chosen colour, *_shade a darker version of it gn3d.js loads this itself: a look's wear list ([{ id:'cap', color:'#e4507e' },...]) comes from c3.wear or the saved shop (c.shop.wear w-* slots). */
 let T = null, LD = null, BASE = '', REF = null;
 const cache = new Map(), READY = new Map();
 export const CFG = {
   cap:            { bone: 'head', deform: [-.02, .07], clip: { n: [0, .17, 1], p: [0, -.18, .932] } },
-  beanie:         { bone: 'head', deform: [-.02, .07], clip: { n: [0, .16, 1], p: [0, -.18, .924] } }, /* wear-p8 */
+  beanie:         { bone: 'head', deform: [-.02, .07], clip: { n: [0, .16, 1], p: [0, -.18, .924] } },
   bucket_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .14, 1], p: [0, -.18, .93] } },
   freckles:       { bone: 'head' },
   face_gems:      { bone: 'head' },
@@ -33,13 +26,12 @@ export const CFG = {
   holiday_sweater: { body: 1, pat: 'knit', none: 1 }, pajamas: { body: 1, pat: 'plaid', legs: 1 }, chef_coat: { body: 1 }, puffer: { body: 1, pat: 'quilt', push: .009 },
   superhero: { body: 1, pat: 'web', legs: 1, legpat: 0, cuffs: 1 }, denim_jacket: { body: 1, pat: 'denim' }, moto_jacket: { body: 1, pat: 'leather' }, graphic_tee: { body: 1 }, bunny_slippers: { feet: 1 }, ice_skates: { feet: 1 }, gold_sneakers: { feet: 1 }, fluffy_slides: { feet: 1 },
   party_dress: { body: 1, undies: 1, pat: 'sparkle', skirtpat: 1, skirt: .022 }, pleated_skirt: { leg: 1, none: 1, undies: 1, skpat: 'pleat', skirt: .008, pleats: .0045 },
-  /* wear-p9 mini skirts */ mini_jean: { leg: 1, none: 1, undies: 1, skpat: 'mjean', skirt: .003, short: .8, hem: 'fray' }, mini_lace: { leg: 1, none: 1, undies: 1, skpat: 'mlace', skirt: .012, short: .8, hem: 'scallop' },
+  /* mini skirts */ mini_jean: { leg: 1, none: 1, undies: 1, skpat: 'mjean', skirt: .003, short: .8, hem: 'fray' }, mini_lace: { leg: 1, none: 1, undies: 1, skpat: 'mlace', skirt: .012, short: .8, hem: 'scallop' },
   mini_tennis: { leg: 1, none: 1, undies: 1, skpat: 'mten', skirt: .012, pleats: .0045, short: .8 }, mini_leather: { leg: 1, none: 1, undies: 1, skpat: 'mlea', skirt: .002, short: .78 },
   mini_wrap: { leg: 1, none: 1, undies: 1, skpat: 'mwrap', skirt: .008, short: .8, hem: 'wrap' }, mini_cargo: { leg: 1, none: 1, undies: 1, skpat: 'mcargo', skirt: .004, short: .8 },
   mini_tier: { leg: 1, none: 1, undies: 1, skpat: 'mtier', skirt: .016, short: .8, tiers: .005 }, mini_sequin: { leg: 1, none: 1, undies: 1, skpat: 'sparkle', skirt: .004, short: .78 },
   mini_leopard: { leg: 1, none: 1, undies: 1, skpat: 'mleo', skirt: .008, short: .8 },
   baggy_jeans: { leg: 1, none: 1, baggy: 1, jpat: 'denim' }, flare_leggings: { leg: 1, none: 1, flare: 1, jpat: 'legging', hide: 1 },
-  /* wear-p10 */
   sun_hat:        { bone: 'head', deform: [-.02, .07], clip: { n: [0, .12, 1], p: [0, -.18, .934] } },
   beret:          { bone: 'head', deform: [-.02, .07], clip: { n: [0, .10, 1], p: [0, -.18, .957] } },
   cowboy_hat:     { bone: 'head', deform: [-.02, .07], clip: { n: [0, .06, 1], p: [0, -.18, .953] } },
@@ -66,11 +58,11 @@ export function captureRest(P) {
   return (P.wearRest = R);
 }
 function loadItem(id) { if (CFG[id] && CFG[id].none) { READY.set(id, []); return Promise.resolve([]) }
-  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket|moto_j|cowboy_b/.test(id) /* boot2-p1 */ ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
-    g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name.replace(/([LR])\.?\d{3}$/, '$1') /* seat-p1 */, geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
+  if (!cache.has(id)) cache.set(id, LD.loadAsync(BASE + id + (/necklace|locket|moto_j|cowboy_b/.test(id)  ? '.glb?v=4' : '.glb?v=3')).then(g => { g.scene.updateMatrixWorld(true); const L = [];
+    g.scene.traverse(o => { if (o.isMesh) { const geo = o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); L.push({ name: o.name.replace(/([LR])\.?\d{3}$/, '$1') , geo, mat: o.material }) } }); READY.set(id, L); return L }).catch(() => { READY.set(id, []); return [] }));
   return cache.get(id);
 }
-// ---- hair radius map (max radius per az/el bin from the head centre) ----
+// hair radius map (max radius per az/el bin from the head centre)
 function sph(x, y, z) { const dx = x - HC[0], dy = y - HC[1], dz = z - HC[2], r = Math.hypot(dx, dy, dz); return [r, Math.atan2(dx, dz) * 180 / Math.PI, Math.asin(dy / r) * 180 / Math.PI] }
 function hairPts(P) { const out = [], v = new T.Vector3(); const R = P.wearRest;
   const add = (g, M) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); out.push(v.x, v.y, v.z) } };
@@ -96,7 +88,7 @@ function bandDelta(D, clip) { const n = new T.Vector3(...b2t(clip.n)).normalize(
       if ((x - p[0]) * n.x + (y - p[1]) * n.y + (z - p[2]) * n.z > 0) { eb = el; break } }
     let mx = -1; for (let e = 0; e < NE; e++) { const el = EL0 + e * DE; if (el >= eb - 12 && el <= eb + 6) mx = Math.max(mx, D[e][a]) } col[a] = mx }
   let c = Array.from(col); for (let it = 0; it < 10; it++) c = c.map((x, a) => (2 * x + c[(a + 1) % AZ] + c[(a - 1 + AZ) % AZ]) / 4); c.mean = c.reduce((s, x) => s + x, 0) / AZ; return c }
-// ---- fits on item geometry (root space) ----
+// fits on item geometry (root space)
 function deform(geo, D, lim, col) { const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const [r, az, el] = sph(x, y, z);
     let d; if (col) { const fa = ((az % 360) + 360) % 360 / 5, j = Math.floor(fa) % AZ, u = fa - Math.floor(fa); d = col[j] * (1 - u) + col[(j + 1) % AZ] * u; const w = sm(15, 60, el); d = d * (1 - w) + Math.max(0, col.mean) * w } else d = hR(D, az, el); d = Math.max(lim[0], Math.min(lim[1], d)); const k = d / r;
@@ -104,7 +96,7 @@ function deform(geo, D, lim, col) { const p = geo.attributes.position;
 function anchorOff(cur, an) { const mxOf = M => { let mx = 0; for (let da = -15; da <= 15; da += 5) for (let de = -15; de <= 15; de += 5) mx = Math.max(mx, hR(M, an[0] + da, Math.min(89, an[1] + de))); return mx };
   const d = Math.max(-.03, mxOf(cur) - mxOf(REF)), a = an[0] * Math.PI / 180, e = an[1] * Math.PI / 180; return [Math.sin(a) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(a) * Math.cos(e) * d] }
 const b2t = a => [a[0], a[2], -a[1]];
-// ---- fits on the hair (bind space of each hair mesh) ----
+// fits on the hair (bind space of each hair mesh)
 function hairFx(P, fx) {
   const groups = new Map();
   for (const m of P.hairM || []) { const src = m.userData.wearSrc || m.geometry; m.userData.wearSrc = src; if (!groups.has(src)) groups.set(src, []); groups.get(src).push(m) }
@@ -129,7 +121,7 @@ const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
 function skinOf(P) { for (const n in P.meshes || {}) { const m = P.meshes[n]; if (/head/i.test(n) && m && m.material && m.material.color && !/hair|eye|brow|lash/i.test(n)) return m.material.color } return null }
 function outline(w) { const m = new T.MeshLambertMaterial({ color: 0, emissive: new T.Color('#2a1d1a'), side: T.BackSide });
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(objectNormal) * ${w.toFixed(4)};`) }; m.customProgramCacheKey = () => 'gnwo' + w; return m }
-// ---- shoes: each part rides its own foot (or shin, for boot shafts); the character's own shoes are hidden
+// shoes: each part rides its own foot (or shin, for boot shafts); the character's own shoes are hidden
 const jeansOn = P => !!(P.meshes && P.meshes.body_jeans && P.meshes.body_jeans.visible);
 const SHOE_MESHES = ['body_shoes', 'body_soles', 'body_outsoles', 'body_laces', 'body_shoe_seams', 'mk_hightop_shaft', 'mk_boot_shaft', 'mk_flats'];
 export function hideShoes(P) { if (!P || !P.meshes) return; const off = !!P.wearFeet;
@@ -172,7 +164,7 @@ function feetItem(P, it, parts) { const R = P.wearRest, J = jeansOn(P);
     const mm = new T.Mesh(part.geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
     if (lite && /lite_led[LR]$/.test(part.name)) mm.onBeforeRender = () => liteTick(P, bone);
     if (!(mat.emissiveIntensity > 1)) { const o = new T.Mesh(part.geo, outline(.0018)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } }
-// ---- light-up sneakers: the soles change colour as the feet move (walk, run, jump) and flash brighter on each step
+// light-up sneakers: the soles change colour as the feet move (walk, run, jump) and flash brighter on each step
 function liteState(P) { return P.wearLite || (P.wearLite = { hue: .53, boost: 0, mats: {}, last: new Map(), v: new T.Vector3() }) }
 function liteMat(P, m) { const L = liteState(P), k = m.name; if (!L.mats[k]) { const c = m.clone(); c.userData.base = m.emissiveIntensity || 1; L.mats[k] = c; liteSet(P) } return L.mats[k] }
 function liteSet(P) { const L = P.wearLite; if (!L) return; for (const k in L.mats) { const m = L.mats[k], dot = /dot/.test(k);
@@ -181,7 +173,7 @@ function liteTick(P, bone) { const L = liteState(P), v = L.v; bone.getWorldPosit
   if (o) { const d = Math.min(.2, v.distanceTo(o)); L.hue += d * 1.1; L.boost = Math.min(1, L.boost * .93 + d * 30); o.copy(v) } else L.last.set(bone, v.clone());
   liteSet(P) }
 export function liteHue(P, h) { const L = liteState(P); L.hue = h; liteSet(P) }
-// ---- outfits (w-body): gn3d swaps the top (sweater / hoodie / tee) and colour; here: add-on parts on the chest, cloth pattern, puffy quilting
+// outfits (w-body): gn3d swaps the top (sweater / hoodie / tee) and colour; here: add-on parts on the chest, cloth pattern, puffy quilting
 function bodyItem(P, it, parts) { const R = P.wearRest;
   for (const part of parts) { const bn = /^hip_/.test(part.name) ? 'hips' : 'chest', bone = P.bones[bn], BM = R.bone[bn]; if (!bone || !BM) continue; const inv = BM.clone().invert(); let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) } else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
     const mm = new T.Mesh(part.geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
@@ -208,24 +200,24 @@ const PAT = {
   tights: `float L=step(q.y,.315)*step(abs(q.x+.003),.092); float sh=.75+.5*pow(abs(sin(atan(q.x,q.z)*2.)),6.); c=mix(c,vec3(.028,.028,.034)*sh,L);`,
   legging: `c*=.9+.12*pow(abs(sin(atan(q.x,q.z)*2.)),8.);`,
   leather: `float n=fract(sin(dot(floor(q.xy*620.),vec2(12.9898,78.233)))*43758.5453); c*=.95+.05*n;`,
-  /* wear-p10. pl = soft edge: 1 inside, 0 outside */
+  /* pl = soft edge: 1 inside, 0 outside */
   stripes: `float y=fract(q.y*21.+.1), w=max(fwidth(q.y*21.),.02); float s=smoothstep(.5-w,.5+w,y)-smoothstep(1.-w,1.,y); float ar=step(.104,abs(q.x)); c=mix(c,vec3(.975,.955,.92),s);`,
   tiedye: `vec2 d=vec2(q.x+.003,q.y-.50); float r=length(d)*(1.+.12*sin(atan(d.y,d.x)*5.)); float a=atan(d.y,d.x)+r*26.; float f=fract(a/6.2832*2.+.12*sin(r*140.)+.05*sin(q.x*310.)*sin(q.y*270.));
     f=clamp(f,0.,.9999); vec3 k1=c, k2=vec3(1.,.80,.36), k3=vec3(.30,.78,.80), k4=vec3(.60,.42,.92); float g=f*4.; vec3 t=g<1.?mix(k1,k2,smoothstep(.55,1.,g)):g<2.?mix(k2,k3,smoothstep(.55,1.,g-1.)):g<3.?mix(k3,k4,smoothstep(.55,1.,g-2.)):mix(k4,k1,smoothstep(.55,1.,g-3.));
     c=mix(vec3(.98,.96,.95),t,.86); c=mix(c,vec3(1.,.97,.95),.75*smoothstep(.016,.004,r));`,
-  hearts: `vec2 g=vec2(atan(q.x+.003,q.z-.026)*1.9099+.5,(q.y-.02)*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(g.y)*2.6+.02; float h=1.-smoothstep(.42-w,.42+w,d); c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(9.9,ro)*step(ro,13.1));`, /* hearts2-p1 */
+  hearts: `vec2 g=vec2(atan(q.x+.003,q.z-.026)*1.9099+.5,(q.y-.02)*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(g.y)*2.6+.02; float h=1.-smoothstep(.42-w,.42+w,d); c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(9.9,ro)*step(ro,13.1));`,
   heartsSl: `float ar=abs(q.x+.003); vec2 g=vec2(atan(ar-.09-.35*(.5-q.y),q.z-.006)*.9549,(q.y-.02-.2*(ar-.12))*25.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; p*=2.6; p.y+=.12; float x=abs(p.x), e=p.y-.62*sqrt(max(x,0.))*.9; float d=x*x+e*e*1.25; float w=fwidth(g.y)*2.6+.02; float h=1.-smoothstep(.42-w,.42+w,d); c*=.94+.06*sin(q.x*900.); c=mix(c,vec3(.985,.955,.94),h*step(8.9,ro)*step(ro,14.1));`,
   heartsCf: `c*=.94+.06*sin(q.x*900.);`,
   dots: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*4.775,q.y*42.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*3.342,q.y*42.); float ro=floor(g.y); g.x+=.5*mod(ro,2.); vec2 p=fract(g)-.5; float d=length(p), w=fwidth(g.y)+.01; c=mix(c,vec3(.99,.97,.94),1.-smoothstep(.25-w,.25+w,d)); float b=step(abs(q.y-.394),.0075); c=mix(c,vec3(.05,.03,.04),b);`,
   flowers: `vec2 g=vec2(atan(q.x+.003,q.z-.01)*3.183,q.y*28.); if(q.y>.392) g=vec2(atan(q.x+.003,q.z-.005)*2.228,q.y*28.); vec2 cl=floor(g); vec2 rn=fract(sin(vec2(dot(cl,vec2(12.9,78.2)),dot(cl,vec2(39.3,11.1))))*43758.5); vec2 p=fract(g)-.5-(rn-.5)*.24; float r=length(p), an=atan(p.y,p.x)+rn.x*6.; float w=fwidth(r)+.01;
     float R=(.30+.09*rn.y)*(.72+.28*abs(cos(an*2.5))); float fl=1.-smoothstep(R-w,R+w,r); vec3 fc=rn.x<.45?vec3(1.,.98,.95):rn.x<.75?vec3(1.,.62,.76):vec3(1.,.86,.45); vec2 l=p-vec2(.30,-.27); float lf=1.-smoothstep(.0,.04,length(l*vec2(1.,2.1)*mat2(.8,.6,-.6,.8))-.11); c=mix(c,vec3(.30,.60,.36),lf); c=mix(c,fc,fl); c=mix(c,vec3(.98,.70,.18),1.-smoothstep(.085-w,.085+w,r));
     float b=step(abs(q.y-.394),.0065); c=mix(c,vec3(1.,.97,.94),b);`,
-  varsity: `float s1=step(abs(q.y-.374),.0030)+step(abs(q.y-.362),.0018); c=mix(c,vec3(.97,.94,.87),clamp(s1,0.,1.));`, /* vars2-p1: every piece its own colour */
+  varsity: `float s1=step(abs(q.y-.374),.0030)+step(abs(q.y-.362),.0018); c=mix(c,vec3(.97,.94,.87),clamp(s1,0.,1.));`, /* every piece its own colour */
   varsitySl: `float d=abs(q.x+.003)-.061-.365*(q.y-.50); float w=fwidth(d); c=mix(c,vec3(.97,.94,.87),smoothstep(-w,w,d));`,
   varsityCf: `float d=abs(q.y-.372-.2*(abs(q.x+.003)-.14)); float w=fwidth(d); c=mix(c,vec3(.97,.94,.87),1.-smoothstep(.0045-w,.0045+w,d));`,
   soccer: `float ar=abs(q.x+.003)-max(0.,q.y-.495)*.9; float w=.0008; float sd=smoothstep(.062-w,.062+w,ar); c=mix(c,c*.72,sd); float pin=fract(q.x*62.); c*=1.-.07*step(.5,pin)*(1.-sd); float hem=step(q.y,.374); float st=smoothstep(.0014,.0006,abs(ar-.0615)); c=mix(c,vec3(.99,.98,.97),clamp(hem+st,0.,1.));`,
   soccerSl: `float ar=abs(q.x+.003); c*=1.-.07*step(.5,fract(q.x*62.)); float d=q.y-.509-.33*(ar-.055); float w=fwidth(d); c=mix(c,vec3(.99,.98,.97),1.-smoothstep(.0065-w,.0065+w,d));`,
-  /* wear-p9 */ undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
+   undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
   mjean: `float a=atan(q.x+.003,q.z-.01);float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);
     float hy=smoothstep(.312,.302,q.y); float fr=fract(sin(dot(floor(vec2(a*90.,q.y*700.)),vec2(12.9,78.2)))*43758.5); c=mix(c,min(c*1.7+.12,vec3(1.)),hy*(.45+.55*fr));
     float wb=step(.371,q.y); c=mix(c,c*.86,wb); float st=step(abs(q.y-.3715),.0007)*step(.42,fract(a*44.));
@@ -256,7 +248,7 @@ const PAT = {
   mleo: `float a=atan(q.x+.003,q.z-.01);vec2 uv=vec2(a*3.4,q.y*36.); vec2 cl=floor(uv); vec2 o=vec2(fract(sin(dot(cl,vec2(12.9,78.2)))*43758.5),fract(sin(dot(cl,vec2(39.3,11.1)))*24634.6))*.4-.2;
     vec2 p=fract(uv)-.5-o; float pa=atan(p.y,p.x); float d=length(p*vec2(1.,1.25))*(1.+.12*sin(pa*2.+cl.x*1.7)); float gap=step(.22,fract(pa*.477+o.x*3.));
     float ring=smoothstep(.29,.26,d)*smoothstep(.14,.18,d)*gap; float core=smoothstep(.18,.14,d); c=mix(c,c*.72,core); c=mix(c,vec3(.16,.11,.08),ring);` };
-/* cov-p1 */ const COV = `{ float ar=abs(q.x+.003); float k=step(.40+.2*max(0.,ar-.10),q.y)*step(.384,q.y)*step(q.y,.60)*(1.-step(ar,.062)*step(.545,q.y)); c=mix(c,uCov,k); }`;
+ const COV = `{ float ar=abs(q.x+.003); float k=step(.40+.2*max(0.,ar-.10),q.y)*step(.384,q.y)*step(q.y,.60)*(1.-step(ar,.062)*step(.545,q.y)); c=mix(c,uCov,k); }`;
 function patMat(m, key, M) { const c = m.clone(); c.userData.patSrc = m; const cv = /^cov_(\w*)_([0-9a-f]{6})$/.exec(key), uC = cv && { value: new T.Color(parseInt(cv[2], 16)) }; if (cv) key = 'cov_' + cv[1]; const code = cv ? (PAT[cv[1]] ? '{ ' + PAT[cv[1]] + ' }' : '') + COV : PAT[key]; const uM = { value: M || new T.Matrix4() };
   if (key === 'leather') { c.roughness = .42; c.metalness = .06 } if (key === 'plaid' || key === 'denim') { c.roughness = .92; c.metalness = 0 }
   if (code) { c.onBeforeCompile = sh => { sh.uniforms.uPatM = uM; if (uC) sh.uniforms.uCov = uC; sh.vertexShader = 'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPatPos = (uPatM * vec4(position, 1.0)).xyz;');
@@ -269,9 +261,9 @@ function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).fin
   for (const n in P.meshes) { const m = P.meshes[n], mat = m.material; if (!mat || Array.isArray(mat)) continue; const src = mat.userData.patSrc || mat, nm = m.userData.mat0 || src.name || '';
     let want = c && c.pat && (TOPM.test(nm) || (c.legs && c.legpat !== 0 && LEGM.test(nm))) ? c.pat : null;
     if (!want && SKM.test(nm)) want = c && c.skirtpat ? c.pat : (c2 && c2.skpat) || null;
-    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies) || SKN.some(k => P.meshes[k] && P.meshes[k].visible)) && !(c && c.legs)) want = 'undies'; /* wear-p9: shorts under minis */
+    if (!want && nm === 'MAT-body_skin' && c2 && c2.tights) want = 'tights'; if (!want && nm === 'MAT-body_skin' && ((c2 && c2.undies) || (c && c.undies) || SKN.some(k => P.meshes[k] && P.meshes[k].visible)) && !(c && c.legs)) want = 'undies'; /* shorts under minis */
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
-    if (want === 'varsity' || want === 'soccer' || want === 'hearts') want = /_sleeves$/.test(n) ? want + 'Sl' : want !== 'soccer' && /cuffs|rib_collar/.test(n) && (want === 'hearts' || /cuffs/.test(n)) ? want + 'Cf' : want; /* vars2-p1 */
+    if (want === 'varsity' || want === 'soccer' || want === 'hearts') want = /_sleeves$/.test(n) ? want + 'Sl' : want !== 'soccer' && /cuffs|rib_collar/.test(n) && (want === 'hearts' || /cuffs/.test(n)) ? want + 'Cf' : want;
     if (nm === 'MAT-body_skin') { const b = ['mk_sweater_body', 'body_hoodie'].map(k => P.meshes[k]).find(b => b && b.visible && b.material && b.material.color), sl = ['mk_crew_sleeves', 'body_sleeves'].some(k => P.meshes[k] && P.meshes[k].visible); if (b && sl) want = 'cov_' + (want || '') + '_' + b.material.color.getHexString() }
     if (want) { if (mat.userData.patKey !== want) { const pm = patMat(src, want, rootM(P, m)); pm.userData.patKey = want; m.material = pm } } else if (mat.userData.patSrc) m.material = src }
   for (const n of ['body_jeans_seams', 'body_jeans_pockets', 'body_jeans_cuffs']) { const m = P.meshes[n]; if (!m) continue; const hide = !!(((c && c.legs && (n !== 'body_jeans_cuffs' || c.cuffs)) || (c2 && c2.hide && !(c && c.legs))) && !(n === 'body_jeans_cuffs' && P.wearTuck));
@@ -279,7 +271,7 @@ function outfitFx(P) { if (!P.meshes) return; const it = (P.wearItems || []).fin
     for (const o of P.outl || []) if (o.userData.src === m) o.visible = m.visible }
   puff(P, c && c.push || 0); SKX = c && c.skirt ? null : (c2 && (c2.short || c2.hem || c2.tiers) ? c2 : null); skirtFlare(P, (c && c.skirt) || (c2 && c2.skirt) || 0, (c && c.skirt) ? 0 : (c2 && c2.pleats) || 0);
   jeansTuck(P, P.wearFeet && P.wearTuck && jeansOn(P) ? P.wearTuck : 0) }
-let SKX = null; /* wear-p9 */
+let SKX = null;
 function skirtFlare(P, amt, pl) {   // party dress / pleated skirt: the skirt stands out more toward the hem
   for (const n of ['mk_dress_skirt', 'mk_skirt', 'mk_dress_long_skirt']) { const m = P.meshes[n]; if (!m) continue; const src = m.userData.flSrc || m.geometry; m.userData.flSrc = src;
     const X = n === 'mk_skirt' ? SKX : null, fk = amt + '/' + (pl || 0) + (X ? '/' + [X.short, X.hem, X.tiers] : ''); if ((m.userData.flAmt || '0/0') === fk) continue; m.userData.flAmt = fk; let g = src;
@@ -306,7 +298,7 @@ function puff(P, amt) {   // puffer: the top swells out between the quilting lin
     P.root.traverse(o => { if (o.isMesh && (o === m || o.userData.src === m)) o.geometry = g }) } }
 const thickTop = P => ['body_hoodie', 'mk_sweater_body'].some(k => P.meshes && P.meshes[k] && P.meshes[k].visible);
 export function afterLook(P) { if (P.wearLoaded && P.wearThick !== thickTop(P) && P.wearItems.some(it => /necklace|locket/.test(it.id))) return refit(P); if (P.wearFeet) hideShoes(P); outfitFx(P) }
-// ---- public: put items on a person (call right after G.make), re-fits by itself when the hair changes ----
+// public: put items on a person (call right after G.make), re-fits by itself when the hair changes
 export function preload(items) { return Promise.all((items || []).filter(it => CFG[it.id]).map(it => loadItem(it.id))) }
 export function wear(P, items) {
   if (!REF) return Promise.resolve(P); captureRest(P); items = (items || []).filter(it => CFG[it.id]); P.wearItems = items; P.onHair = () => refit(P);
@@ -317,21 +309,21 @@ const BNB = [.038, .012], HPB = .02, LIFT = { whiteBun: .012, zepBratzCurls: .00
 export function mapOf(P) { captureRest(P); return radiusMap(hairPts(P)) }
 export function refit(P) {
   const R = P.wearRest; if (!P.wearLoaded) return; P.root.updateMatrixWorld(true); for (const o of P.wearObjs || []) o.removeFromParent(); P.wearObjs = [];
-  /* wearlz-p1 */ let cur_ = null, D_ = null; const curF = () => cur_ || (cur_ = radiusMap(hairPts(P))), DF = () => D_ || (D_ = deltaMap(curF())); const fx = { clip: [], tuck: 0, drape: null };
+   let cur_ = null, D_ = null; const curF = () => cur_ || (cur_ = radiusMap(hairPts(P))), DF = () => D_ || (D_ = deltaMap(curF())); const fx = { clip: [], tuck: 0, drape: null };
   P.wearFeet = P.wearItems.some(it => CFG[it.id] && CFG[it.id].feet); P.wearJeans = jeansOn(P); P.wearThick = thickTop(P);
   P.wearTuck = Math.max(0, ...P.wearItems.map(it => (CFG[it.id] && CFG[it.id].tuck) || 0)); hideShoes(P); outfitFx(P);
   P.wearItems.forEach((it, k) => { const c = CFG[it.id]; if (!c) return; if (c.feet) { feetItem(P, it, P.wearLoaded[k]); return } if (c.body) { bodyItem(P, it, P.wearLoaded[k]); return } const bone = P.bones[c.bone], BM = R.bone[c.bone]; if (!bone || !BM) return;
-    if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) }); if (c.tuck) fx.tuck = 1; const hd = P.meshes && P.meshes.body_hood, pk = it.id === 'backpack' ? (hd && hd.visible ? .020 : .042) : 0; /* pack-p1 */ if (c.drape) fx.drape = pk ? Object.assign({}, c.drape, { back: c.drape.back + pk * .5 }) : c.drape;
+    if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) }); if (c.tuck) fx.tuck = 1; const hd = P.meshes && P.meshes.body_hood, pk = it.id === 'backpack' ? (hd && hd.visible ? .020 : .042) : 0;  if (c.drape) fx.drape = pk ? Object.assign({}, c.drape, { back: c.drape.back + pk * .5 }) : c.drape;
     const off = c.anchor ? anchorOff(curF(), c.anchor) : null; const inv = BM.clone().invert(); const col = c.clip ? bandDelta(DF(), c.clip) : null;
-    for (const part of P.wearLoaded[k]) { const nk = /^nk([TK])_/.exec(part.name); if (nk && (nk[1] === 'K') !== P.wearThick) continue; /* neck2-p1 */ const geo = part.geo.clone(); const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)), how = rule && c.rules[rule];
+    for (const part of P.wearLoaded[k]) { const nk = /^nk([TK])_/.exec(part.name); if (nk && (nk[1] === 'K') !== P.wearThick) continue;  const geo = part.geo.clone(); const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)), how = rule && c.rules[rule];
       if (how === 'side') { const sd = /-1$/.test(part.name) ? -1 : 1, o2 = anchorOff(curF(), [sd * 90, -5]); const q = /zepBratz/.test(P.hairK) ? .72 : 1; geo.translate(o2[0] * q, o2[1] * q, o2[2] * q) }
-      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) { const lf = c.clip || c.anchor ? 0 : (LIFT[P.hairK] || 0) * (it.id === 'tiara' ? 2 : P.hairK === 'whiteBun' && /_ears$/.test(it.id) ? 1.8 : 1) /* lift-p1 */, lm = /^(headphones|cat_ears|bunny_ears)$/.test(it.id) && P.hairK === 'whiteBun' ? [-.03, HPB + (it.id === 'headphones' ? 0 : BNB[1])] /* hpbun-p1, bunback-p1 */ : c.deform || [-.03, .08]; deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col); if (it.id === 'flower_crown' && P.hairK === 'whiteBun') { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - HC[0], z = p.getZ(i) - HC[2], r = Math.hypot(x, z) || 1, w = BNB[0] * sm(.05, -.09, z); p.setX(i, HC[0] + x * (1 + w / r)); p.setZ(i, HC[2] + z * (1 + w / r)) } p.needsUpdate = true; geo.computeVertexNormals() } }
+      else if (off && how !== 'deform') geo.translate(off[0], off[1], off[2]); else if (c.deform || how) { const lf = c.clip || c.anchor ? 0 : (LIFT[P.hairK] || 0) * (it.id === 'tiara' ? 2 : P.hairK === 'whiteBun' && /_ears$/.test(it.id) ? 1.8 : 1) , lm = /^(headphones|cat_ears|bunny_ears)$/.test(it.id) && P.hairK === 'whiteBun' ? [-.03, HPB + (it.id === 'headphones' ? 0 : BNB[1])]  : c.deform || [-.03, .08]; deform(geo, lf ? DF().map(r => r.map(x => x + lf)) : DF(), lf ? [lm[0], lm[1] + lf] : lm, col); if (it.id === 'flower_crown' && P.hairK === 'whiteBun') { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - HC[0], z = p.getZ(i) - HC[2], r = Math.hypot(x, z) || 1, w = BNB[0] * sm(.05, -.09, z); p.setX(i, HC[0] + x * (1 + w / r)); p.setZ(i, HC[2] + z * (1 + w / r)) } p.needsUpdate = true; geo.computeVertexNormals() } }
       if (pk) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) if (p.getZ(i) < -.083) p.setZ(i, p.getZ(i) + pk); p.needsUpdate = true }
       let mat = part.mat; if (it.color && /_main$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color) }
       else if (it.color && /_shade$/.test(mat.name || '')) { mat = mat.clone(); mat.color.set(it.color).multiplyScalar(.55) }
       if (it.id === 'freckles') { const sk = skinOf(P); if (sk) { mat = mat.clone(); mat.color.copy(sk).multiply(new T.Color(.60, .42, .36)) } }
       if (mat.transparent) mat.depthWrite = false;
       const mm = new T.Mesh(geo, mat); mm.matrixAutoUpdate = false; mm.matrix.copy(inv); mm.frustumCulled = false; bone.add(mm); P.wearObjs.push(mm);
-      if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) { /* wear-p8b: no ink line on fine stitching */ const o = new T.Mesh(geo, outline(c.ol || .0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
+      if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) { /* no ink line on fine stitching */ const o = new T.Mesh(geo, outline(c.ol || .0022)); o.matrixAutoUpdate = false; o.matrix.copy(inv); o.frustumCulled = false; bone.add(o); P.wearObjs.push(o) } } });
   hairFx(P, fx);
 }

@@ -60,10 +60,10 @@ textarea.field{min-height:110px;resize:none;line-height:1.3}
 .sheet>div{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:520px;margin:0 auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 a.btn{text-decoration:none}
 
-/* overnight pass (Nov 14): answer buttons use the empty lower half of the phone, bigger to tap */
+/* overnight pass: answer buttons use the empty lower half of the phone, bigger to tap */
 .ans button{min-height:clamp(64px,12.5vh,112px);font-size:clamp(18px,2.6vh,22px)}
 
-/* multi-p1 guests, player counts, line-up, watching */
+/* guests, player counts, line-up, watching */
 .top .av{border-color:var(--pc,var(--ink))}
 .gbtn{grid-column:1/-1;border-radius:22px;background:var(--cream);min-height:64px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px dashed var(--line)}
 .gbtn b{font-size:19px;font-weight:900}.gbtn small{font-size:12px;color:var(--mute);font-weight:800}
@@ -78,7 +78,7 @@ a.btn{text-decoration:none}
 .line .av{width:28px;height:28px;border:2px solid var(--pc,var(--ink))}
 .line.vs i{font-style:normal;font-weight:900;color:var(--mute);font-size:13px;padding:0 2px}
 
-/* multi-p2 character maker for friends' profiles (same styles as the phone app's maker) */
+/* character maker for friends' profiles (same styles as the phone app's maker) */
 .chsave{margin-left:auto;padding:8px 16px;min-height:0}
 .chsave:disabled{opacity:.45}
 #chx{display:flex;flex-direction:column;gap:12px;padding-bottom:30px}
@@ -109,7 +109,7 @@ a.btn{text-decoration:none}
 .chsl{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;font-size:13px;font-weight:700}
 .chsl input{width:100%;accent-color:#FF4F8B}
 .chnote{font-size:13px;color:#6B7189;margin:0}
-/* multi-p2 saved friends (Mii-style) on the "Who's playing?" screen, the maker, and the list in Settings */
+/* saved friends on the "Who's playing?" screen, the maker, and the list in Settings */
 .friends{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
 .fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .fbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border-radius:16px;border:3px solid var(--pc);background:#fff;font:800 14px var(--body,system-ui);color:var(--ink,#1E2233);min-width:0}
@@ -127,7 +127,7 @@ a.btn{text-decoration:none}
 .frow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow small{color:#8A8796;font-weight:700}
 .frow em{font-style:normal;font-size:12px;font-weight:800;color:#2FB874}
 
-/* xmas-p5 game preview card */
+/* game preview card */
 .pv{position:fixed;inset:0;z-index:50;background:rgba(20,16,30,.45);display:flex;align-items:flex-end;justify-content:center;animation:pvIn .18s ease-out}
 .pvc{width:100%;max-width:520px;background:#fff;color:#1d1d1f;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
 .pvh{display:flex;align-items:center;gap:12px}.pvh .ic{font-size:44px;line-height:1}.pvh b{display:block;font-size:24px;font-weight:900;line-height:1.1}.pvh small{color:#7a7480;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
@@ -135,8 +135,8 @@ a.btn{text-decoration:none}
 .pvc .btn{width:100%;min-height:54px;font-size:19px}.pvc .btn[disabled]{opacity:.55}
 @keyframes pvIn{from{opacity:0}to{opacity:1}}
 
-/* tg-p1 hero */ .reshero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 6px;text-align:center;animation:rhin .5s cubic-bezier(.3,1.4,.5,1) both}.reshero .rhfig{width:150px;height:190px}.reshero .rhfig svg{width:100%;height:100%}.reshero b{font-size:30px;font-weight:900;line-height:1.1}.reshero.win b{color:#E0A800}.reshero.lose{opacity:.95}.rhsc{font-size:18px;font-weight:800;color:var(--mute)}.rhsc i{font-style:normal;font-size:22px;color:var(--ink)}.rhsc i.p1{color:var(--p1,#3E8EF7)}.rhsc i.p2{color:var(--p2,#FF5FA8)}#gm:has(.reshero) .waitbox>b{display:none}#gm:has(.reshero) .waitbox{flex:none;padding-top:4px}@keyframes rhin{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
-/* multi-p3 a friend picks their colour in the character maker */
+/* hero */ .reshero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 12px 6px;text-align:center;animation:rhin .5s cubic-bezier(.3,1.4,.5,1) both}.reshero .rhfig{width:150px;height:190px}.reshero .rhfig svg{width:100%;height:100%}.reshero b{font-size:30px;font-weight:900;line-height:1.1}.reshero.win b{color:#E0A800}.reshero.lose{opacity:.95}.rhsc{font-size:18px;font-weight:800;color:var(--mute)}.rhsc i{font-style:normal;font-size:22px;color:var(--ink)}.rhsc i.p1{color:var(--p1,#3E8EF7)}.rhsc i.p2{color:var(--p2,#FF5FA8)}#gm:has(.reshero) .waitbox>b{display:none}#gm:has(.reshero) .waitbox{flex:none;padding-top:4px}@keyframes rhin{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
+/* a friend picks their colour in the character maker */
 .mkcol{display:flex;flex-direction:column;gap:8px;padding:4px 0 12px}
 .mkcol span{font-weight:800;font-size:14px;color:#7a7480;text-transform:uppercase;letter-spacing:.06em}
 .mksw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
@@ -146,15 +146,15 @@ a.btn{text-decoration:none}
 .mksw .sw.tk{opacity:.28;cursor:not-allowed}
 .btn[data-a=mk-edit]{background:var(--pc);color:#fff}
 
-/* xmas-p6 sticker icons */
+/* sticker icons */
 img.gico{display:inline-block;width:1.3em;height:1.3em;object-fit:contain;vertical-align:middle;user-select:none;-webkit-user-drag:none}
 .gt .ic img.gico{width:1.45em;height:1.45em}
 
-/* tg-p22 won */ .reshero.win b{color:#A86A00}
+/* won */ .reshero.win b{color:#A86A00}
 
-/* bots-p1 computer players row on the Play card */
+/* computer players row on the Play card */
 .pvbots{display:flex;align-items:center;gap:10px;background:#F4F0FA;border-radius:16px;padding:8px 12px;font-weight:800}
 .pvbots .pvbl{flex:1;font-size:15px}.pvbots .chip{min-width:44px;min-height:44px;font-size:22px;border-radius:50%;padding:0}.pvbots .chip[disabled]{opacity:.35}.pvbots b{min-width:22px;text-align:center;font-size:20px}.pvbots small{color:#7a7480;font-size:13px;min-width:62px;text-align:right}
 
-/* c3wait-p1 face circle while the 3D picture is coming */.who button .f{position:relative}.who button .f:has(>svg[data-c3w])::before,.who button .f:has(>svg[data-c3k])::before{content:attr(data-i);position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:44px;line-height:1;color:#fff;background:var(--pc,#9aa0b5);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);animation:c3wp 1.2s ease-in-out infinite alternate}.who button.p1 .f{--pc:var(--p1)}.who button.p2 .f{--pc:var(--p2)}@keyframes c3wp{to{opacity:.65;transform:scale(.95)}}
+/* face circle while the 3D picture is coming */.who button .f{position:relative}.who button .f:has(>svg[data-c3w])::before,.who button .f:has(>svg[data-c3k])::before{content:attr(data-i);position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:44px;line-height:1;color:#fff;background:var(--pc,#9aa0b5);box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);animation:c3wp 1.2s ease-in-out infinite alternate}.who button.p1 .f{--pc:var(--p1)}.who button.p2 .f{--pc:var(--p2)}@keyframes c3wp{to{opacity:.65;transform:scale(.95)}}
 /* nr6-cxwait */ .cxwait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:8px 16px 20px}.cxwait b{font-size:24px;font-weight:900}.cxwait span{font-size:16px;font-weight:700;opacity:.85}.cxwait>svg,.cxwait>img,.cxwait>canvas,.cxwait>.fig,.cxwait>div:first-child{max-height:34vh;max-width:70vw}.cxwait>.fig svg,.cxwait>.fig img,.cxwait>.fig canvas{max-height:34vh;width:auto}

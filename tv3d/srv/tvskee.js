@@ -1,11 +1,11 @@
 /* Made by tools/one-phone-rules.js from server/games/tvskee.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// skee-p1 Skee-Ball on the TV, arcade style. The phone is the ball: pick your spot with the arrows, then hold the button and
+// Skee-Ball on the TV, arcade style. The phone is the ball: pick your spot with the arrows, then hold the button and
 // swing underhand like rolling a ball up the lane (or swipe up). Real arcade rules: 9 balls (3 turns of 3), rings score
 // 10 / 20 / 30 / 40 / 50 from the outside in, and the two small cups in the top corners score 100.
 // The server decides where each ball lands (spot + swing + a little bounce), so every screen agrees.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 // target face, metres: x right, y up the slope, (0,0) = middle of the 50 ring
 const HOLE = { r50: .055, r40: .12, r30: .185, r20: .25, cup: { x: .26, y: .31, r: .05 }, w: .34, lo: -.3, hi: .4 };
@@ -16,10 +16,9 @@ function scoreAt(x, y) {
   if (r <= HOLE.r20) return { v: 20, hole: 'h20' }; return { v: 10, hole: 'h10' };
 }
 const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) };
-/* where the ball lands: power .55 is the middle (50 ring); weaker lands lower, harder higher; under .2 it never gets over the
-   hump and rolls back (0); over the top it bounces off the back net and drops into a low ring. Spot + line move it sideways. */
+/* where the ball lands: power.55 is the middle (50 ring); weaker lands lower, harder higher; under.2 it never gets over the hump and rolls back (0); over the top it bounces off the back net and drops into a low ring. Spot + line move it sideways. */
 function land(t, rng) {
-  const p = num(t.speed, 0, 1, .5), sd = (t.auto ? .09 : t.how === 'swipe' ? .06 : .055) * (t.lv || 1); /* pp-p1 lv */
+  const p = num(t.speed, 0, 1, .5), sd = (t.auto ? .09 : t.how === 'swipe' ? .06 : .055) * (t.lv || 1); /* lv */
   if (p < .2) return { back: true, x: 0, y: HOLE.lo - .2 };
   let x = num(t.lane, -2, 2, 0) * .085 + num(t.line, -1, 1, 0) * .26 + gauss(rng) * sd, y = (p - .55) * 1.05 + gauss(rng) * sd * .9, net = false;
   if (y > HOLE.hi) { net = true; y = .12 + rng() * .14; x = x * .6 } // off the back net, drops into the rings
@@ -33,11 +32,11 @@ function turn(st, ctx) {
 }
 function aim(st, ctx) {
   st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); roll(st, ctx, { speed: .55 + (r() - .5) * .3 * k, line: (r() - .5) * .3 * k }, true) /* pp-p1 lv */ } }, s);
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); roll(st, ctx, { speed: .55 + (r() - .5) * .3 * k, line: (r() - .5) * .3 * k }, true) /* lv */ } }, s);
 }
 function roll(st, ctx, t, auto) {
   const s = st.P[st.cur], r = ctx.rng || Math.random;
-  const th = { speed: num(t.speed, 0, 1, .5), line: num(t.line, -1, 1, 0), rel: num(t.rel, -200, 200, 0), how: auto ? 'auto' : t.how === 'swipe' ? 'swipe' : 'swing', auto: !!auto, lane: st.lane[s] || 0 }; th.lv = ppLv(ctx, s, auto); if (!auto && th.lv < 1) { th.line *= th.lv; th.speed = .55 + (th.speed - .55) * th.lv } /* pp-p1 lv */
+  const th = { speed: num(t.speed, 0, 1, .5), line: num(t.line, -1, 1, 0), rel: num(t.rel, -200, 200, 0), how: auto ? 'auto' : t.how === 'swipe' ? 'swipe' : 'swing', auto: !!auto, lane: st.lane[s] || 0 }; th.lv = ppLv(ctx, s, auto); if (!auto && th.lv < 1) { th.line *= th.lv; th.speed = .55 + (th.speed - .55) * th.lv } /* lv */
   const pt = land(th, r), sc = pt.back ? { v: 0, hole: 'back' } : scoreAt(pt.x, pt.y); st.k++;
   const b = { k: st.k, x: pt.x, y: pt.y, back: !!pt.back, net: !!pt.net, v: sc.v, hole: sc.hole, th };
   st.balls.push(b); st.last = b; st.scores[s] += b.v; (st.rolls[s] = st.rolls[s] || []).push(b.v);
@@ -70,7 +69,7 @@ module.exports = {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
     return { P, phase: 'setup', frames: 3, frame: 0, cur: 0, ball: 0, balls: [], k: 0, scores: z(0), rolls: {}, lane: z(0), hundreds: {}, fifties: {}, bestTurn: {}, last: null, dl: 0, opts: o };
   },
-  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

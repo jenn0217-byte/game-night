@@ -1,12 +1,12 @@
-// gnitems3d.js (round 3, Dec 3) - shop game looks as PREMIUM Blender renders (Cycles, the approved Santa-sack kit:
+// gnitems3d.js - shop game looks as PREMIUM Blender renders (Cycles, the approved Santa-sack kit
 // pkit.py), recoloured on the phone. Each colourable item ships two renders per finish: W (player-colour parts in mid grey
 // #BCBCBB) and K (those parts black). Light is linear in the base colour, so in linear light
 //     result = K + (W - K) * colour / grey          (exact for diffuse, clear coat and metal)
 // Glitter and Glow are drawn on top of the glossy render. Gold items are one fixed render.
-//   const I3 = await import('./items3d/gnitems3d.js'); await I3.init({base:'./items3d/r3/'});
+// const I3 = await import('./items3d/gnitems3d.js'); await I3.init({base:'./items3d/r3/'})
 //   await I3.snapshot('gb-galaxy',{col:'#FF6FB5',fin:'glossy',size:144,noTee:true}) -> dataURL
-//   I3.view(canvas,'gb-galaxy',{col,fin}) -> {set(col,fin), dispose()}   (big still picture in the picker)
-// Same API as the round-2 three.js version (init / snapshot / view / ITEMS / FIXED / FINISHES); yaw/pitch are ignored:
+// view(canvas,'gb-galaxy',{col,fin}) -> {set(col,fin), dispose} (big still picture in the picker)
+// Same API as the round-2 three.js version (init / snapshot / view / ITEMS / FIXED / FINISHES); yaw/pitch are ignored
 // in-game pictures use their own camera (golf from above without the tee, Connect 4 face on).
 let BASE = './items3d/r3/', ready = null;
 const imgCache = new Map(), snapCache = new Map();

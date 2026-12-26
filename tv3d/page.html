@@ -2,15 +2,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#FCE7F0"><title>Lavi Games</title>
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tv.css"><link rel="stylesheet" href="games.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="pp.css"><link rel="stylesheet" href="uni2.css"><link rel="stylesheet" href="uni3.css"><link rel="stylesheet" href="uni10.css"><link rel="stylesheet" href="uni11.css"><link rel="stylesheet" href="uni12.css"><link rel="stylesheet" href="uni13.css"><link rel="stylesheet" href="uni14.css"><link rel="stylesheet" href="uni15.css"><link rel="stylesheet" href="tv3d.css">
-<link rel="stylesheet" href="sbx.css"><!-- sbx-p1: the TV score panel -->
-<!-- uni16ph-p2 --><link rel="stylesheet" href="uni16.css?v=3"><script src="theme.js?v=1"></script><!-- /uni16ph-p2 -->
+<link rel="stylesheet" href="sbx.css"><!-- the TV score panel -->
+<link rel="stylesheet" href="uni16.css?v=3"><script src="theme.js?v=1"></script>
 </head><body>
 <div id="tvwrap"><div id="tvstage"></div></div>
 <div id="app"><div class="main" id="gm"></div></div>
 <script>window.GN3D_ROOT = new URL('../c3d/', document.baseURI).href;</script>
-<script src="hold.js"></script><!-- hold-p1 first --><script src="keep.js"></script><script src="badge.js"></script><!-- un34 --><script src="gfin.js"></script><script src="scn.js"></script><!-- gfin-p1 --><script src="map.js"></script><script>/* mo22-p1 one phone = swipes, no motion */try{window.DeviceMotionEvent=undefined}catch(_){}(function(a){window.addEventListener=function(k){if(k!=='devicemotion')return a.apply(this,arguments)}})(window.addEventListener)</script><script src="lsk.js"></script><script src="snd21.js?v=1"></script><!-- snd21-p1 --><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- nrimp-p1: the TV hit moments (stars, sparks, hit-stop) on the phone too -->
+<script src="hold.js"></script><!-- first --><script src="keep.js"></script><script src="badge.js"></script><!-- un34 --><script src="gfin.js"></script><script src="scn.js"></script><script src="map.js"></script><script>/* one phone = swipes, no motion */try{window.DeviceMotionEvent=undefined}catch(_){}(function(a){window.addEventListener=function(k){if(k!=='devicemotion')return a.apply(this,arguments)}})(window.addEventListener)</script><script src="lsk.js"></script><script src="snd21.js?v=1"></script><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- the TV hit moments (stars, sparks, hit-stop) on the phone too -->
 <script>L.fig = (s, mood, cls) => `<div class="fig ${cls || ''} ${s}">${L.full(s, mood || '')}</div>`; L.connect = () => { };</script>
 <script>(function(){var g=new URLSearchParams(window.TV3DQ||location.search).get('g')||'tvbowl',M=window.TV3D_MAP||{},L0=(M[g]||[g]).map(function(f){return f+'.js'}).concat(['srv/'+g+'.js','srv/bots.js','host.js']);
-/* par-p1 */L0.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+(window.TV3D_V?'?v='+TV3D_V:'');s.onerror=function(){console.error('load',f)};document.body.appendChild(s)})})();</script>
-<script src="loopnet.js"></script><!-- loopnet-p1 -->
+L0.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+(window.TV3D_V?'?v='+TV3D_V:'');s.onerror=function(){console.error('load',f)};document.body.appendChild(s)})})();</script>
+<script src="loopnet.js"></script>
 </body></html>

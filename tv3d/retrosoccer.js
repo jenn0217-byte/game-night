@@ -7,7 +7,7 @@
   let G = null;
   window.__rsG = () => G;
   const X = () => window.RSX;
-  const names = st => (st && st.names) || L.names || { p1: 'Jen', p2: 'Krystal' };
+  const names = st => (st && st.names) || L.names || { p1: 'Player 1', p2: 'Player 2' };
   function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
   try { const st = document.createElement('style'); st.textContent = `.rstv{position:absolute;inset:0;background:#2E8F1E}.rstv canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   .rstv .rbroles{position:absolute;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1.2vw;font:800 1.6vh system-ui;color:#fff}
@@ -15,9 +15,9 @@
   .rsprev{width:min(70vw,900px);aspect-ratio:16/7;border-radius:18px;image-rendering:pixelated;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .rsteams{display:flex;gap:12px;justify-content:center;margin:.6rem 0;flex-wrap:wrap}.rsteam{flex:1;min-width:120px;max-width:340px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;border:4px solid var(--tc);background:rgba(255,255,255,.08)}.rsteam b{font-weight:900}.rsteam span{font-weight:800;font-size:1.3em}.rsteam .btn{padding:6px 10px}
   .rskits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rskits button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccd}.rskits button.on{box-shadow:0 0 0 3px #1E2233}.rskits button:disabled{opacity:.25}`; document.head.appendChild(st) } catch (_) { }
-  if (!window.RS3D && !document.getElementById('rs3d-js')) { const sj = document.createElement('script'); sj.id = 'rs3d-js'; sj.src = './rs3d.js?v=1'; document.head.appendChild(sj) } /* rs3d-p1 */
+  if (!window.RS3D && !document.getElementById('rs3d-js')) { const sj = document.createElement('script'); sj.id = 'rs3d-js'; sj.src = './rs3d.js?v=1'; document.head.appendChild(sj) }
   /* which team a seat plays for, and what it does right now */
-  // rs5-p1: 2-5 players. Teams come from the server (p.side); each team's chances go to the next teammate in turn.
+  // 2-5 players. Teams come from the server (p.side); each team's chances go to the next teammate in turn.
   const Ps = p => (p && p.P) || ['p1', 'p2'];
   function teamOf(p, seat) { return p.mode === 'vs' ? (p.side && (p.side[seat] === 0 || p.side[seat] === 1) ? p.side[seat] : seat === 'p1' ? 0 : 1) : 0 }
   const mem = (p, t) => Ps(p).filter(s => teamOf(p, s) === t);
@@ -57,7 +57,7 @@
     return { gid: p.gid, S, last: performance.now(), stickAt: [0, 0], sig: '', res: null, ended: false, st: Object.fromEntries(Ps(p).map(s => [s, { gl: 0, far: 0, tk: 0 }])), hl: [], sayAt: 0, tkSeen: null, turn: { a: [0, 0], d: [0, 0] }, ch: null, so: [-1, -1], sk: [-1, -1] };
   }
   function lavi(text, mood, gap) { const t = performance.now(); if (t - (G.sayAt || 0) < (gap || 6000)) return; G.sayAt = t; L.g('say', { text, mood: mood || 'happy' }) }
-  function tname(p, n, t) { const m = mem(p, t).map(s => n[s] || s); return m.length < 2 ? (m[0] || '') : m.length === 2 && m.join(' & ').length < 19 ? m.join(' & ') : m[0] + "'s team" /* rv10-tm5: fits the score bar */ }
+  function tname(p, n, t) { const m = mem(p, t).map(s => n[s] || s); return m.length < 2 ? (m[0] || '') : m.length === 2 && m.join(' & ').length < 19 ? m.join(' & ') : m[0] + "'s team" /* fits the score bar */ }
   // a new chance: the next teammate on each side is up (3+ players)
   function turnOn(S) {
     // a shootout runs inside one chance: every kick moves both sides on to the next teammate
@@ -120,7 +120,7 @@
     if (r.coopW) line.push(`Team-up wins: ${r.coopW}`);
     return line.length ? `<p class="note" style="text-align:center">${line.join('<br>')}</p>` : '';
   }
-  /* rv10-cov: never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
+  /* never show the old flat picture while the 3D stadium loads: start it early, cover the wait (9 s at most) */
   let covAt = 0, warmT = 0;
   const warmUp = () => { if (warmT) return; let k = 0; warmT = setInterval(() => { const R = window.RS3D; if ((R && R.warm && R.warm()) || ++k > 60) { clearInterval(warmT); warmT = 0 } }, 400) };
   const covered = (c, H) => { const R = window.RS3D; if (R && (R.ready || R.failed || !R.on)) return false; const t = performance.now(); if (!covAt || t - covAt > 60000) covAt = t; if (t - covAt > 9000) return false;
@@ -132,7 +132,7 @@
       if (p.phase === 'setup' || p.phase === 'ready') {
         warmUp();
         G = null; const vs = p.mode === 'vs';
-        paint(el, `<div class="tsetup"><canvas class="rsprev"></canvas><h1 class="h1">Retro Soccer</h1><p class="sub">${big(p) ? (vs ? `${esc(tname(p, n, 0))} vs ${esc(tname(p, n, 1))}. Teammates take turns: each chance goes to the next one.` : `${esc(tname(p, n, 0))} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. Everyone takes turns attacking and defending.`) : vs ? `${esc(n.p1)} vs ${esc(n.p2)}. Whoever has the ball attacks, the other defends.${'' /* tg-p22 rsball */}` : `${esc(n.p1)} and ${esc(n.p2)} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. ${esc(n[p.att])} attacks, ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</p>${big(p) && vs ? teamsHTML(p, n, false) : ''}<p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? 'Kick off...' : 'Pick your kit and weather on your phones'}</p>${recHTML(p, n)}</div>`);
+        paint(el, `<div class="tsetup"><canvas class="rsprev"></canvas><h1 class="h1">Retro Soccer</h1><p class="sub">${big(p) ? (vs ? `${esc(tname(p, n, 0))} vs ${esc(tname(p, n, 1))}. Teammates take turns: each chance goes to the next one.` : `${esc(tname(p, n, 0))} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. Everyone takes turns attacking and defending.`) : vs ? `${esc(n.p1)} vs ${esc(n.p2)}. Whoever has the ball attacks, the other defends.${'' /* rsball */}` : `${esc(n.p1)} and ${esc(n.p2)} vs ${p.opp ? esc(p.opp.name) : 'the computer'}. ${esc(n[p.att])} attacks, ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</p>${big(p) && vs ? teamsHTML(p, n, false) : ''}<p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? 'Kick off...' : 'Pick your kit and weather on your phones'}</p>${recHTML(p, n)}</div>`);
         preview(el.querySelector('.rsprev'), vs ? p.kit.p1 : p.team, vs ? p.kit.p2 : (p.opp ? p.opp.kit : 1)); return;
       }
       if (!el.querySelector('#arccv')) { el.innerHTML = `<div class="rbtv"><canvas id="arccv"></canvas><div class="rbroles"></div></div>`; el.__h = null }
@@ -148,9 +148,9 @@
             [0, 1].forEach(t => { if (S0.stk[t] && performance.now() - G.stickAt[t] > 900) S0.stk[t] = null });
             if (S0.ph === 'intro') X().Z.nextChance(S0); turnOn(S0);
             S0.t += dt; X().Z.step(S0, dt); turnOn(S0);
-            if (S0.final && !S0.overT) S0.overT = performance.now(); if (S0.overT && performance.now() - S0.overT > (window.__rsHold || 5500) /* rvw-p8: let the win play before results */) S0.over = true;
+            if (S0.final && !S0.overT) S0.overT = performance.now(); if (S0.overT && performance.now() - S0.overT > (window.__rsHold || 5500) /* let the win play before results */) S0.over = true;
           }
-          const c = cv.getContext('2d'); c.setTransform(A.k * dpr, 0, 0, A.k * dpr, 0, 0); /* rs3d-p1 */ if (window.RS3D && window.RS3D.frame(el, S0, now, { Z: X().Z, KITS: X().KITS, seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)] })) X().Z.view(S0); else if (!covered(c, S0.H)) X().Z.draw(c, S0, now);
+          const c = cv.getContext('2d'); c.setTransform(A.k * dpr, 0, 0, A.k * dpr, 0, 0);  if (window.RS3D && window.RS3D.frame(el, S0, now, { Z: X().Z, KITS: X().KITS, seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)] })) X().Z.view(S0); else if (!covered(c, S0.H)) X().Z.draw(c, S0, now);
           if (pb.phase === 'play') { watch(S0, pb, names(st)); report(S0, pb); rolesStrip(el, S0, pb, names(st)); if (S0.over && !G.ended) { G.ended = true; finish(S0, pb, names(st)) } }
           requestAnimationFrame(loop);
         };
@@ -192,7 +192,7 @@
           <p class="hs">Weather</p><div class="row" style="flex-wrap:wrap">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="btn ${p.wx === w ? '' : 'ghost'}" style="flex:1;min-width:0;padding:8px 2px" data-a="rs-wx" data-v="${w}"><i class="wxi ${w}"></i>${w[0].toUpperCase() + w.slice(1)}</button>`).join('')}</div>
           ${recHTML(p, n)}${me === Ps(p)[0] ? '<button class="btn pink" data-a="rs-go" style="margin-top:auto">Start</button>' : `<p class="note" style="margin-top:auto">${esc(n[Ps(p)[0]] || '')} starts the match.</p>`}`);
       }
-      if (p.phase === 'ready') { el.dataset.rsm = ''; return paint(el, /* wk-p31 */ `<div class="waitbox turnbox"><svg class="turnph" viewBox="0 0 200 200" aria-hidden="true"><path d="M150 34a78 78 0 0 1 22 82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M156 104l15 18 17-16" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 166a78 78 0 0 1-22-82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M44 96L29 78 12 94" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="tph"><rect x="66" y="42" width="68" height="116" rx="14" fill="#2A2D3A"/><rect x="73" y="52" width="54" height="94" rx="6" fill="#58B948"/><path d="M73 99h54M100 88a11 11 0 1 1 0 22 11 11 0 0 1 0-22M86 52v10h28V52M86 146v-10h28v10" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="100" cy="152" r="2.4" fill="#fff"/></g></svg><b>Best with your phone sideways</b><span>${big(p) ? 'Teammates take turns. Your phone wakes up when it is your turn: attack with the pad on the left, defend with the stick.' : p.mode === 'vs' ? 'Whoever has the ball attacks: drag on the left to pass or shoot. The other defends with the stick.' : `${esc(n[p.att])} attacks. ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</span></div>`) }
+      if (p.phase === 'ready') { el.dataset.rsm = ''; return paint(el,  `<div class="waitbox turnbox"><svg class="turnph" viewBox="0 0 200 200" aria-hidden="true"><path d="M150 34a78 78 0 0 1 22 82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M156 104l15 18 17-16" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 166a78 78 0 0 1-22-82" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round"/><path d="M44 96L29 78 12 94" fill="none" stroke="#F2559A" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g class="tph"><rect x="66" y="42" width="68" height="116" rx="14" fill="#2A2D3A"/><rect x="73" y="52" width="54" height="94" rx="6" fill="#58B948"/><path d="M73 99h54M100 88a11 11 0 1 1 0 22 11 11 0 0 1 0-22M86 52v10h28V52M86 146v-10h28v10" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="100" cy="152" r="2.4" fill="#fff"/></g></svg><b>Best with your phone sideways</b><span>${big(p) ? 'Teammates take turns. Your phone wakes up when it is your turn: attack with the pad on the left, defend with the stick.' : p.mode === 'vs' ? 'Whoever has the ball attacks: drag on the left to pass or shoot. The other defends with the stick.' : `${esc(n[p.att])} attacks. ${esc(n[p.att === 'p1' ? 'p2' : 'p1'])} defends.`}</span></div>`) }
       const lv = p.live || {}, t = teamOf(p, me);
       const rl = !lv.ph ? 'watch' : lv.rl ? (lv.rl[me] || 'watch') : (() => { const at = lv.at; if (lv.ph === 'pen' && lv.pen) { const kt = lv.pen.t; if (p.mode === 'coop') return kt === 0 ? (me === p.att ? 'kick' : 'watch') : (me === p.att ? 'watch' : 'keep'); return kt === t ? 'kick' : 'keep' } if (p.mode === 'coop') { if (at === 0) return me === p.att ? 'att' : 'watch'; return me === p.att ? 'watch' : 'def' } return at === t ? 'att' : 'def' })();
       const live = lv.ph === 'play' || lv.ph === 'pen' || lv.ph === 'pre', mode = live ? rl : 'watch';
@@ -243,7 +243,7 @@
   });
   let hsw = null, wake = null;
   function hap(kind) {
-    if (window.GN_HAP) { GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light'); return } /* xmas-p7 */
+    if (window.GN_HAP) { GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light'); return }
     const pat = { tick: 6, tap: 10, mid: 22, big: [35, 50, 35, 50, 60] }[kind] || 10;
     try { if (navigator.vibrate) { navigator.vibrate(pat); return } } catch (_) { }
     try {

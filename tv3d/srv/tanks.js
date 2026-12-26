@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tanks.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// Tanks: GamePigeon-style artillery. The TV runs the battlefield (same engine as the phone app, tkengine.js, generated);
+// The TV runs the battlefield (same engine as the phone app, tkengine.js, generated)
 // phones are the controllers: aim dial, power slider with − / +, Fire!. 3 hits wins. 20 second shot clock.
 'use strict';
 const MAPS = ['random', 'tower', 'wall', 'twin', 'mill', 'valley'], TODS = ['random', 'day', 'sunset', 'night'];
@@ -9,7 +9,7 @@ module.exports = {
   key: 'tanks', title: 'Tanks', icon: '💥', cat: 'Party', blurb: 'Aim, set the power, Fire! The battlefield is on the TV, your phone is the cannon. Mind the wind. 3 hits wins.',
   create(ctx, o) {
     const sv = ctx.saved.seen.tk || {};
-    return { phase: 'setup', map: sv.map || 'random', tod: sv.tod || 'random', first: sv.first === 'p2' ? 'p2' : 'p1', g: null, fly: 0, dl: 0, aim: null, opts: o, lv: ctx.level || 'normal' /* bn22-tklv */ };
+    return { phase: 'setup', map: sv.map || 'random', tod: sv.tod || 'random', first: sv.first === 'p2' ? 'p2' : 'p1', g: null, fly: 0, dl: 0, aim: null, opts: o, lv: ctx.level || 'normal'  };
   },
   input(st, s, m, ctx) {
     if (!s) { // the TV reports

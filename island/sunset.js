@@ -46,7 +46,7 @@ export function cIsl(x, z) { const u = x - CX, v = z - CZ; return Math.hypot(u /
 export function cHAt(x, z) { const u = x - CX, v = z - CZ; let h = 0; const pd = Math.hypot(u - CPOOL[0], v - CPOOL[1]); if (pd < CPOOL[2] + .5) h -= .7 * sst(CPOOL[2] + .5, CPOOL[2] - .3, pd); return h }
 export function waterKind(x, z) { if (x > 450) return 'cave'; const u = x - SX, v = z - SZ; if (Math.hypot(u - LAG[0], v - LAG[1]) < LAG[2] + .5) return 'lagoon'; for (const [tu, tv, tr] of TIDE) if (Math.hypot(u - tu, v - tv) < tr + .3) return 'tide'; return 'isle' }
 
-/* ---------- drawing ---------- */
+/* drawing */
 export async function dressSunset(E) {
   const { T, sc, WORLD, put, inkify, cvt, BGU, hAt } = E; const out = { ticks: [] }; const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .8 }, o || {}));
   const rnd = (() => { let s = 91; return () => (s = (s * 16807) % 2147483647) / 2147483647 })();
@@ -73,7 +73,7 @@ export async function dressSunset(E) {
     else if (sl > .55 && h > .15 && h < HH - .55) k.lerp(R3, .35); else if (sl > .55 && h >= HH - .55) k.lerp(new T.Color(0x3f8a3c), .5); /* isl-q hilltop dips stay grassy (no red smears) */
     if (h > HH - .25 && sl < .5) k.copy(TOP).lerp(G2, n * .6);
     { const pdp = pathD(u, v) + .12 * Math.sin(u * 3.1 + v * 2.3); if (h > .02 && h < HH - .5 && sl < .5 && pdp < .75) { k.lerp(new T.Color(0xe8d2a0), Math.min(1, (.75 - pdp) * 3.2)); if (pdp < .5) k.multiplyScalar(.97 + .05 * Math.sin(u * 9) * Math.sin(v * 8)) } } // sandy paths
-    if (d <= .8 && h > .02 && h < .3 && sl < .4) k.lerp(new T.Color(0x4f9a40), Math.max(0, Math.sin(u * .9 + 1) * Math.sin(v * 1.1) - .55) * .6); // darker grass patches
+    if (d <= .8 && h > .02 && h < .3 && sl < .4) k.lerp(new T.Color(0x4f9a40), Math.max(0, Math.sin(u * .9 + 1) * Math.sin(v * 1.1) - .55) * .6);
     { const eh = Math.hypot((u - HILL[0]) / HILL[2], (v - HILL[1]) / HILL[3]); if (eh > 1.0 && eh < 1.3 && h < .6 && h > .02) k.multiplyScalar(.8 + .2 * Math.min(1, (eh - 1.0) / .3)) } // isl-q soft shade where the cliff meets the grass
     if (h < -.4) k.lerp(new T.Color(0x2f9fbc), Math.min(1, (-.4 - h) / .44)); // deep water fades into the sea floor
     { const pd = Math.hypot(u - SPOND[0], v - SPOND[1]) - SPOND[2]; if (pd < 1.1 && h > HH - 1.0) { k.copy(TOP).lerp(G2, n * .6); if (pd < .25) k.lerp(new T.Color(0xa8a290), Math.min(1, (.25 - pd) * 3)) } } // hill pond banks
@@ -217,7 +217,7 @@ export async function dressSunset(E) {
     await Promise.all(jobs) }
   /* rocks that block the hill slope until the steps are built */
   { const g = new T.Group(); const rm = M(0xb07a55, { roughness: .95 }); for (let i = 0; i < 5; i++) { const r = new T.Mesh(rockI(.36 + (i % 2) * .12, i * 3.3, 2), rm); r.position.set(SX + RAMP.u1 - .2 + (i % 2) * .4, .3, SZ + RAMP.v0 + .3 + i * (RAMP.v1 - RAMP.v0 - .6) / 4); r.rotation.set(i, i * 1.7, 0); r.castShadow = true; g.add(r) } sc.add(g); inkify(g); out.blockG = g; out.block = [SX + RAMP.u1, SZ + (RAMP.v0 + RAMP.v1) / 2] }
-  /* ---------- the cave room (far away) — isl-s2d detailed cave ---------- */
+  /* the cave room (far away) — isl-s2d detailed cave */
   { const cg = new T.Group(); cg.position.set(CX, 0, CZ); sc.add(cg); out.caveG = cg; const kk = new T.Color();
     const nz = (x, y, z) => Math.sin(x * 1.7 + Math.sin(z * 1.3) * 1.5) * .5 + Math.sin(z * 2.3 - y * 1.1 + Math.sin(x * .9)) * .3 + Math.sin(x * 4.1 + y * 3.7 - z * 2.9) * .2; // soft rock noise -1..1
     const R0 = CAVE_R + 1.7, ZS = .84, HC = 7.0; /* isl-q taller dome so the player camera fits */ // wall foot radius, z squash, ceiling height

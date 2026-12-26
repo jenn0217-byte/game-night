@@ -1,11 +1,8 @@
-/* clue-p2 (3D dollhouse mansion, Dec 1) on top of clue-p1. Clue on the TV, 2 to 6 players.
-   TV: the phone Clue's mansion board, big, with every pawn (and its player's face) and weapon; players on the left, dice and what just
-   happened on the right; each suggestion plays as a scene: the three cards, who couldn't show, who showed. Phones: pick a suspect,
-   roll, tap where to go, suggest, show a card, keep notes, accuse. The server (server/games/tvclue.js) keeps the rules and the secrets. */
+/* on top of. Clue on the TV, 2 to 6 players. TV: the phone Clue's mansion board, big, with every pawn (and its player's face) and weapon; players on the left, dice and what just happened on the right; each suggestion plays as a scene: the three cards, who couldn't show, who showed. Phones: pick a suspect, roll, tap where to go, suggest, show a card, keep notes, accuse. The server (server/games/tvclue.js) keeps the rules and the secrets. */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
-/* ---- Clue board geometry + move finder: copied unchanged from the phone Clue (test build v108) ---- */
+/* Clue board geometry + move finder: copied unchanged from the phone Clue (test build v108) */
 const CLUE_THEMES={
   manor:{label:'Classic Mansion',s:['Miss Scarlet','Colonel Mustard','Mrs. White','Mr. Green','Mrs. Peacock','Professor Plum'],w:['Candlestick','Knife','Lead Pipe','Revolver','Rope','Wrench'],r:['Study','Hall','Lounge','Library','Dining Room','Billiard Room','Conservatory','Ballroom','Kitchen']},
   apt:{label:'Our Apartment',s:['The Cat','The Neighbor','The Landlord','Grandma','The Delivery Driver','The Robot Vacuum'],w:['Frying Pan','Phone Charger','Throw Pillow','Hot Sauce','TV Remote','Scented Candle'],r:['Home Office','Living Room','Balcony','Closet','Kitchen','Lavi’s Corner','Mermaid Bathroom','Gothic Bedroom','Retro Bedroom']}
@@ -39,7 +36,7 @@ function kqReach(pos,roll,blocked){roll=Math.max(1,Math.min(12,roll|0));const bk
   if(pos[0]==='r'){cur=+pos.slice(1);ROOMS[cur].doors.forEach(([r,c])=>{const i=r*BC+c;if(free(i))dfs(i,1)})}
   else{const [r,c]=pos.slice(1).split('_').map(Number);dfs(r*BC+c,0)}
   const out={cells,rooms};if(KQ_RC.size>40)KQ_RC.clear();KQ_RC.set(key,out);return out}
-/* ---- Clue art: copied unchanged from the phone Clue (test build v108): floors, furniture, plaques, pawns, weapons ---- */
+/* Clue art: copied unchanged from the phone Clue (test build v108): floors, furniture, plaques, pawns, weapons */
 const CAT={s:'Suspects',w:'Weapons',r:'Rooms'},CAT1={s:'Suspect',w:'Weapon',r:'Room'};
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const cn=(g,id)=>esc(g.cats[id[0]][+id.slice(1)]);
@@ -96,7 +93,7 @@ function kqFurn(kind,w,h){const cx=w/2,top=13,mid=top+(h-top)/2;
 let KQ_ART={};
 function kqPlq(g,i){const R=ROOMS[i],w=R.w*CU,nm=cn(g,'r'+i).toUpperCase(),ws=nm.split(' ');
   let ln=[nm];if(ws.length>1&&(w-8)/(nm.length*.64)<8.6)ln=[ws.slice(0,-1).join(' '),ws[ws.length-1]];else if(ws.length===1&&nm.length>=10&&(w-8)/(nm.length*.64)<8.6){const h=Math.ceil(nm.length/2);ln=[nm.slice(0,h)+'-',nm.slice(h)]}
-  const L=Math.max(...ln.map(t=>t.length)),fs=Math.min(9.6,(w-8)/(L*.64)),pad=fs*.3,lh=fs*1.02,ph=pad*2+lh*ln.length,pw=Math.min(w-3,L*fs*.75+6);/* Georgia bold capitals are about .75 em wide: a line that would touch the plaque border is set to an exact width */
+  const L=Math.max(...ln.map(t=>t.length)),fs=Math.min(9.6,(w-8)/(L*.64)),pad=fs*.3,lh=fs*1.02,ph=pad*2+lh*ln.length,pw=Math.min(w-3,L*fs*.75+6);/* Georgia bold capitals are about.75 em wide: a line that would touch the plaque border is set to an exact width */
   return {ln,fs,pad,lh,ph,pw,tl:t=>t.length*fs*.75>pw-4.5?f1(pw-4.5):0,y0:1.6,bot:1.6+ph}}
 const cellXY=k=>{const [r,c]=k.split('_').map(Number);return [CPAD+c*CU+CU/2,CPAD+r*CU+CU/2]};
 const roomMid=i=>{const R=ROOMS[i];return [CPAD+R.c*CU+R.w*CU/2,CPAD+R.r*CU+R.h*CU/2]};
@@ -115,7 +112,7 @@ function kqTex(kd,w,h){const [a,b,t]=kqFloor(kd);let o='';
   return o}
 /* a single room as a picture (cards, scene) */
 function kqRoomPic(g,i){const R=ROOMS[i],w=R.w*CU,h=R.h*CU,kd=ckind(g,i);return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="kq-rpic" aria-hidden="true">${(window.GNART||{})['cr_'+kd]?`<image href="${GNART['cr_'+kd]}" x="-2" y="-2" width="${w+4}" height="${h+4}" preserveAspectRatio="xMidYMid slice"/>`:`<rect width="${w}" height="${h}" fill="${kqFloor(kd)[0]}"/>${kqTex(kd,w,h)}<rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(kd,w,h)}`}</svg>`}
-/* ---------- clue-p1: the TV and the phones ---------- */
+/* the TV and the phones */
 const G0 = { theme: 'manor', cats: { s: CLUE_THEMES.manor.s, w: CLUE_THEMES.manor.w, r: CLUE_THEMES.manor.r } };
 const nm = (S, s) => esc((S.names || {})[s] || s);
 const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || ({ p1: '#1F6BFF', p2: '#FF2D87', p3: '#22A653', p4: '#F5821F', p5: '#8E44C9', p6: '#16B2C6' })[s] || '#E5322B';
@@ -150,14 +147,14 @@ function spots(p) { // where every pawn and weapon sits, in board units (pawns l
   return out;
 }
 const ownerOf = (p, sid) => p.P.find(q => p.who[q] === sid);
-/* wk-p61 */const cqPic = c => { try { if (!document.documentElement.classList.contains('ph') || !V || !V.t3) return ''; const u = c[0] === 'r' ? (V.roomPh[c] || (V.roomPh[c] = roomPhoto(+c.slice(1)))) : V.photos[c]; return u ? `<img class="cqimg ${c[0]}" src="${u}" alt="">` : '' } catch (_) { return '' } };
+const cqPic = c => { try { if (!document.documentElement.classList.contains('ph') || !V || !V.t3) return ''; const u = c[0] === 'r' ? (V.roomPh[c] || (V.roomPh[c] = roomPhoto(+c.slice(1)))) : V.photos[c]; return u ? `<img class="cqimg ${c[0]}" src="${u}" alt="">` : '' } catch (_) { return '' } };
 const cardArt = c => cqPic(c) || (c[0] === 's' ? `<span class="cqpf" style="--c:${SUS_COL[+c.slice(1)]}">${kqPawn(SUS_COL[+c.slice(1)])}</span>` : c[0] === 'w' ? `<span class="cqwf">${kqWpnArt(+c.slice(1), G0)}</span>` : `<span class="cqrf">${kqRoomPic(G0, +c.slice(1))}</span>`);
 const cardH = (c, extra) => `<span class="cqcard ${c[0]} ${extra || ''}" style="--band:${c[0] === 's' ? SUS_COL[+c.slice(1)] : c[0] === 'w' ? '#8C939C' : kqFloor(ckind(G0, +c.slice(1)))[1]}"><small>${CAT1[c[0]]}</small>${cardArt(c)}<b>${esc(cname(c))}</b></span>`;
 const back = `<span class="cqcard back"><i>?</i></span>`;
 const dieH = n => `<span class="cqdie">${Array.from({ length: 9 }, (_, i) => `<i class="${(PIPS[n] || []).includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
 
 const CSS = `
-/* phone */
+
 .cqph{display:flex;flex-direction:column;gap:10px;padding:2px 0 18px}
 .cqtabs{display:flex;gap:8px}.cqtabs button{flex:1;border:0;border-radius:14px;padding:10px;font:inherit;font-weight:900;font-size:15px;background:rgba(0,0,0,.08);color:inherit}.cqtabs button.on{background:#2a1a10;color:#E2B84A}
 .cqq{font-size:21px;font-weight:900;text-align:center;margin:4px 0 0}.cqhint{font-size:14px;font-weight:700;text-align:center;opacity:.75;margin:0}
@@ -179,7 +176,7 @@ const CSS = `
 .cqnb button i{font-style:normal;margin-left:auto;font-weight:900;min-width:70px;text-align:right}.cqnb button.mine{background:#DFF5E3}.cqnb button.seen{background:#E3EEFF}.cqnb button.x{opacity:.5;text-decoration:line-through}.cqnb button.q i{color:#c07a00}
 .cqwait{text-align:center;padding:14px 6px}.cqwait .av{width:64px;height:64px}.cqwait b{display:block;font-size:20px;font-weight:900;margin-top:6px}.cqwait span{display:block;font-size:15px;font-weight:700;opacity:.8;margin-top:4px}
 .cqgot{display:flex;flex-direction:column;align-items:center;gap:6px;background:#2a1a10;color:#FFE9A8;border-radius:18px;padding:14px}.cqgot .cqcard{width:150px}.cqgot .cqcard .cqpf,.cqgot .cqcard .cqwf,.cqgot .cqcard .cqrf{width:130px;height:100px}
-/* clue-p2 phones: the purple Trivia look */
+/* phones: the purple Trivia look */
 .cqph{font-family:"CQ Body",Nunito,system-ui,sans-serif;color:#fff}
 html.ph:has(.cqph) .top{background:#F1F0FF;border-bottom-color:#F2559A}
 html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a1d7a 0%,#7b3fe0 62%,#f07fb0 100%) fixed !important}
@@ -214,8 +211,8 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqph .cqwait{color:#fff}.cqph .cqwait b{font:26px "CQ Display";font-weight:400}.cqph .cqwait .av{width:84px;height:84px;display:block;margin:0 auto;border-radius:50%;background:#fff;overflow:hidden}
 .cqph .cqwait .big svg{height:110px}
 .cqph .cqgot{background:#13122a;border:3px solid #F2559A;color:#fff}.cqph .cqgot>b{font:22px "CQ Display";font-weight:400;color:#FFC1DA}
-.cqph .cqcard{background:#FFF6DA;border:3px solid #E9B934;border-top-width:6px;color:#2A2035/* bdn-p16 */}
-/* clue-p2: the 3D TV (Trivia look). 1rem = 16px on a 1920 wide TV. */
+.cqph .cqcard{background:#FFF6DA;border:3px solid #E9B934;border-top-width:6px;color:#2A2035}
+/* the 3D TV (Trivia look). 1rem = 16px on a 1920 wide TV. */
 @font-face{font-family:"CQ Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"CQ Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .cqtv{position:absolute;inset:0;background:#3a2418;overflow:hidden;font-family:"CQ Body",Nunito,system-ui,sans-serif;color:#fff}
@@ -309,7 +306,7 @@ html.ph:has(.cqph),html.ph:has(.cqph) body{background:linear-gradient(180deg,#3a
 .cqsp h3{margin:.3rem 0;font:1.75rem "CQ Display";font-weight:400;line-height:1.05;min-height:3.7rem;display:flex;align-items:center;justify-content:center}
 .cqsp .who{display:flex;align-items:center;justify-content:center;gap:.4rem;font:1.3rem "CQ Display";min-height:3.6rem}
 .cqsp .who .f{width:3.4rem;height:3.4rem;border-radius:50%;overflow:hidden;border:.25rem solid var(--c);background:#fff}.cqsp .who .f .av,.cqsp .who .f svg{width:100%;height:100%}
-/* rv10-cq9 */.cqmo:has(.picks) .dim{background:rgba(60,24,48,.74)!important}.cqtv:has(.cqmo.show .picks) :is(.cqres,.cqnext){visibility:hidden}
+.cqmo:has(.picks) .dim{background:rgba(60,24,48,.74)!important}.cqtv:has(.cqmo.show .picks) :is(.cqres,.cqnext){visibility:hidden}
 .cqsp .who .f{display:block;flex:none;box-sizing:border-box}.cqsp .who .f .av{display:block!important;width:100%!important;height:100%!important;border:0!important;box-shadow:none!important;margin:0!important}.cqsp .who .f .av>*{display:block!important;width:100%!important;height:100%!important;margin:0!important}
 .cqmo .picks~.foot{left:50%;right:auto;bottom:14.6rem;transform:translateX(-50%);white-space:nowrap;padding:.7rem 2.2rem;border-radius:99rem;background:#fff;color:#2A2D3A;font-size:2.1rem;box-shadow:0 .4rem 1.4rem rgba(40,10,30,.35)}
 .cqsp .pic>svg{height:92%!important;width:auto!important}html.tv .cqdash.cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm{width:max-content!important;min-width:7.1rem;max-width:11.5rem!important;padding:.1rem .7rem!important;box-sizing:border-box}
@@ -347,7 +344,7 @@ html.ingame:has(.cqtv) #stage{top:0;padding:0}
 html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;opacity:.85}
 `;
 function css() { if (document.getElementById('cqcss2')) return; const st = document.createElement('style'); st.id = 'cqcss2'; st.textContent = CSS; document.head.appendChild(st) }
-/* ---------- clue-p2 TV: the approved 3D dollhouse mansion (Blender rooms), Trivia-style moments, the envelope at the end ---------- */
+/* TV: the approved 3D dollhouse mansion (Blender rooms), Trivia-style moments, the envelope at the end */
 const RK = ['study', 'hall', 'lounge', 'library', 'dining', 'billiard', 'cons', 'ball', 'kitchen'];
 const SLOTS = {"study":[[6.22,-1.23,40,1.25],[5.62,-1.98,0,1.25],[5.28,-1.12,0,1.25],[4.78,-2.38,0,1.25],[2.02,-2.22,10,1.25],[1.83,-1.28,20,1.25],[1.58,-3.08,0,1.25],[1.08,-2.08,0,1.25],[6.38,-3.28,50,1.03],[4.48,-0.62,0,1.25],[0.78,-1.08,120,1.25],[0.62,-2.92,60,1.25]],"hall":[[2.98,-3.48,0,1.25],[2.98,-4.42,0,1.25],[3.92,-3.48,0,1.25],[2.98,-2.53,0,1.25],[2.02,-3.48,0,1.25],[3.92,-4.42,0,1.25],[3.92,-2.53,0,1.25],[2.98,-5.38,0,1.25],[2.02,-4.42,0,1.25],[2.98,-1.58,0,1.25],[2.02,-2.53,0,1.25],[1.08,-3.48,0,1.25]],"lounge":[[2.18,-2.92,0,1.25],[4.88,-2.98,0,1.25],[3.48,-1.62,0,1.25],[2.08,-3.88,60,1.25],[1.23,-2.98,30,1.25],[4.93,-3.92,0,1.25],[5.78,-3.22,40,1.25],[5.72,-2.28,10,1.25],[1.23,-2.02,40,1.25],[4.68,-0.88,0,1.25],[2.33,-0.88,0,1.25],[5.62,-1.28,0,1.25]],"library":[[4.23,-3.32,0,1.25],[0.73,-2.33,90,1.25],[0.88,-1.38,60,1.25],[1.62,-2.02,10,1.25],[1.72,-0.98,0,1.25],[2.38,-3.53,60,1.25],[3.32,-3.53,0,1.25],[3.42,-0.92,0,1.25],[4.12,-1.52,80,1.25],[4.48,-2.43,40,1.25],[5.03,-1.33,0,1.25],[5.38,-2.72,60,1.25]],"dining":[[3.98,-1.98,0,1.25],[3.98,-5.22,0,1.25],[4.93,-1.98,0,1.25],[3.03,-1.98,0,1.25],[3.82,-1.03,0,1.25],[4.93,-5.22,0,1.25],[3.03,-5.22,0,1.25],[0.98,-3.48,10,1.25],[1.58,-2.78,0,1.25],[1.58,-4.38,0,1.25],[2.08,-1.98,0,1.25],[5.88,-1.92,0,1.25]],"billiard":[[3.62,-0.73,0,1.25],[1.23,-3.53,60,1.25],[4.38,-3.53,0,1.25],[5.32,-3.53,50,1.25],[0.78,-2.72,90,1.25],[4.82,-2.68,50,1.25],[1.33,-1.98,30,1.25],[5.38,-1.92,60,1.25],[0.62,-1.38,80,1.25],[4.38,-1.28,30,1.25],[1.88,-1.23,0,1.25],[2.82,-1.23,0,1.25]],"cons":[[4.12,-1.92,0,1.25],[2.22,-1.78,0,1.25],[3.98,-0.98,0,1.25],[4.88,-1.38,0,1.25],[1.38,-1.38,160,1.25],[3.12,-1.42,0,1.25],[1.12,-2.28,20,1.25],[5.08,-2.33,60,1.25],[3.78,-3.32,20,1.25],[2.38,-3.32,140,1.25]],"ball":[[3.98,-2.98,0,1.25],[3.98,-3.92,0,1.25],[4.93,-2.98,0,1.25],[3.98,-2.02,0,1.25],[4.93,-3.92,0,1.25],[5.88,-2.98,0,1.25],[3.08,-4.18,0,1.25],[3.22,-1.48,70,1.25],[5.88,-3.92,0,1.25],[6.82,-2.98,0,1.25],[1.62,-3.92,0,1.25],[6.82,-3.92,0,1.25]],"kitchen":[[2.98,-4.08,0,1.25],[2.98,-1.88,0,1.25],[4.32,-2.98,40,1.25],[1.48,-2.98,40,1.25],[3.92,-3.98,0,1.25],[4.03,-2.08,0,1.25],[2.02,-1.92,0,1.25],[1.08,-2.12,0,1.25],[4.88,-4.03,0,1.25],[4.62,-1.38,0,1.25],[1.62,-1.08,0,1.25],[5.18,-4.93,30,1.25]]}; // open-floor spots per room (blender/slots.py): [x, y room-local in squares, weapon turn in degrees, weapon scale]
 const U = 10, BM = 1, PXC = 40; // 3D units per square, border squares, board picture pixels per square
@@ -445,7 +442,7 @@ async function world(V) {
   const tex = new T.CanvasTexture(boardPic([])); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = R.capabilities.getMaxAnisotropy();
   const top = new T.Mesh(new T.PlaneGeometry(bw, bh), mat3(T, '#ffffff', { map: tex, roughness: .85 })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; sc.add(top);
   const ld = new GL.GLTFLoader(); ld.setMeshoptDecoder(MO.MeshoptDecoder); const l = V.root.querySelector('.cqload small'); let nd = 0;
-  await Promise.all(RK.map(async k => { try { if (!GLBP[k]) GLBP[k] = ld.loadAsync('./art/clue3d/' + k + '.glb?v=2') /* cluefast-p1 */.then(g => g.scene); const g = (await GLBP[k]).clone(); const i = RK.indexOf(k), Rm = ROOMS[i]; g.scale.setScalar(U); g.position.set(WX(Rm.c), .05, WZ(Rm.r)); shadow3(g); sc.add(g) } catch (e) { console.warn('room', k, e) } if (l) l.textContent = `Unpacking the rooms (${++nd} of 9)` }));
+  await Promise.all(RK.map(async k => { try { if (!GLBP[k]) GLBP[k] = ld.loadAsync('./art/clue3d/' + k + '.glb?v=2') .then(g => g.scene); const g = (await GLBP[k]).clone(); const i = RK.indexOf(k), Rm = ROOMS[i]; g.scale.setScalar(U); g.position.set(WX(Rm.c), .05, WZ(Rm.r)); shadow3(g); sc.add(g) } catch (e) { console.warn('room', k, e) } if (l) l.textContent = `Unpacking the rooms (${++nd} of 9)` }));
   if (!V.root.isConnected) { R.dispose(); return }
   ROOMS.forEach((_, i) => sc.add(plaque3(T, i)));
   /* the cellar: the case envelope on a little stand */
@@ -475,7 +472,7 @@ async function world(V) {
 }
 function resize3(V) { const t = V.t3; if (!t) return; const w = t.host.clientWidth, h = t.host.clientHeight; if (!w) return; if (t.w === w && t.h === h) return; t.w = w; t.h = h; t.R.setSize(w, h, false); t.cam.aspect = w / h;
   const rem = w / 120; t.vo = [(1.25) * rem, (2.75) * rem]; t.cam.setViewOffset(w, h, t.vo[0], t.vo[1], w, h); t.cam.updateProjectionMatrix(); V.dirty = 1 }
-/* ---------- moving pieces ---------- */
+/* moving pieces */
 function where(p, k) { return k[0] === 's' ? p.tok[k] : (p.wpn || {})[k] }
 function placeFor(k, loc) { // world x, z, turn, scale for a piece at a location (room spots are shared out so nothing overlaps)
   if (!loc) return null;
@@ -527,7 +524,7 @@ function tick(now) {
   const walking = V.walk && now < V.walk.until ? V.walk : null;
   if (p.phase !== 'play') { look = [0, 10]; mode = 'all' }
   else if (V.focusRoom != null) { const Q = ROOMS[V.focusRoom]; look = [WX(Q.c) + Q.w * U / 2 + 14, WZ(Q.r) + Q.h * U / 2]; dist = .62; mode = 'room' }
-  else { dist = window.__cqD ?? .74; /* cqcam-p1 closer */ const k = walking ? walking.k : p.who[p.turn], o = obj[k]; look = o ? [o.position.x - 8, o.position.z - 6] : [0, 0] }
+  else { dist = window.__cqD ?? .74; /* closer */ const k = walking ? walking.k : p.who[p.turn], o = obj[k]; look = o ? [o.position.x - 8, o.position.z - 6] : [0, 0] }
   const C = V.cam || (V.cam = { x: look[0], z: look[1], d: dist, m: mode }), snapCut = C.m !== mode && (mode === 'room' || C.m === 'room'); C.m = mode;
   const k = snapCut ? 1 : 1 - Math.pow(.0025, Math.min(60, now - (C.t || now)) / 1000); C.t = now;
   const nx = C.x + (look[0] - C.x) * k, nz = C.z + (look[1] - C.z) * k, nd = C.d + (dist - C.d) * k; const moving = Math.abs(nx - C.x) + Math.abs(nz - C.z) + Math.abs(nd - C.d) > .01; C.x = nx; C.z = nz; C.d = nd;
@@ -544,10 +541,10 @@ function roomPhoto(ri) { // a fresh close photo of one room, with whatever is st
   c.position.set(x + 8 * k, 74 * k, z + 76 * k); c.lookAt(x, 0, z - 2); const vis = t.ring.visible; t.ring.visible = false; Object.values(t.tags).forEach(g => g.visible = false);
   const u = V.snap(t.sc, c, 640, 440); t.ring.visible = vis; Object.values(t.tags).forEach(g => g.visible = true); V.dirty = 1; return u }
 
-/* ---------- the panels around the board ---------- */
+/* the panels around the board */
 const PIP9 = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const die3 = (n, cls) => `<div class="cqdie3 ${cls || ''}">${(PIP9[n] || []).map(i => `<i style="grid-area:${(i / 3 | 0) + 1}/${i % 3 + 1}"></i>`).join('')}</div>`;
-/* cqdice-p1: a real cube, face n toward you, turned a little so three sides show */
+/* a real cube, face n toward you, turned a little so three sides show */
 const CQF = { 1: '', 6: 'rotateY(180deg)', 2: 'rotateY(-90deg)', 5: 'rotateY(90deg)', 3: 'rotateX(-90deg)', 4: 'rotateX(90deg)' };
 const cqFace = (k, n) => `<div class="cqf cqf${k}">${(PIP9[n] || []).map(i => `<i style="grid-area:${(i / 3 | 0) + 1}/${i % 3 + 1}"></i>`).join('')}</div>`;
 const die3c = (n, cls, j) => `<div class="cqcube3 ${cls || ''}" style="--tx:${j ? 9 : -9}deg"><div class="cqcb" style="--to:${CQF[n] || ''}">${[1, 2, 3, 4, 5, 6].map(k => cqFace(k, k)).join('')}</div></div>`;
@@ -587,12 +584,12 @@ function hud(S) {
   { const lines = []; const ev = [...(p.log || []).map(e => ({ n: e.n, t: 's', e })), ...(p.accs || []).map(a => ({ n: 1000 + a.n, t: 'a', e: a }))];
     (p.log || []).slice(-4).reverse().forEach(e => { const [a, b, c] = e.ask; lines.push(`<div class="ln"><b>${nm(S, e.by)}</b> asked ${esc(short(a))} + ${esc(short(b))} + ${esc(short(c))}. ${e.from ? `<b>${esc(nameOf(S, e.from))}</b> showed a card.` : e.none ? '<b>Nobody</b> could show one!' : p.pending && p.pending.n === e.n ? `<b>${nm(S, p.pending.from)}</b> is picking a card…` : 'Waiting…'}</div>`) });
     (p.accs || []).filter(a => !a.ok && !cqHush(p, a.by)).slice(-2).forEach(a => lines.unshift(`<div class="ln"><b>${nm(S, a.by)}</b> accused ${esc(short(a.ask[0]))} + ${esc(short(a.ask[1]))} + ${esc(short(a.ask[2]))}. <b style="color:#ff8a8a">Wrong!</b></div>`));
-    paint(R0.querySelector('.cqcase .lns'), lines.slice(0, 5).join('') || '<div class="cqq3"><div><i>?</i><b>Who</b></div><div><i>?</i><b>With what</b></div><div><i>?</i><b>Where</b></div></div><div class="none">No suggestions yet. Walk into a room to make one.</div>' /* cqdice-p1 */) }
+    paint(R0.querySelector('.cqcase .lns'), lines.slice(0, 5).join('') || '<div class="cqq3"><div><i>?</i><b>Who</b></div><div><i>?</i><b>With what</b></div><div><i>?</i><b>Where</b></div></div><div class="none">No suggestions yet. Walk into a room to make one.</div>' ) }
   /* dice, what the roll means, who is next */
   if (p.phase === 'play') {
     const s = p.turn, me = p.who[s], here = p.tok[me]; if (p.dice && p.rollN !== V.rollK) { V.rollK = p.rollN; V.lastDice = { d: p.dice, by: s, n: p.rollN, fresh: 1 }; try { L.sfx('pop') } catch (_) { } }
     const LD = V.lastDice, dk = LD ? LD.n + ':' + (LD.by === s ? 1 : 0) : 'none', dEl = R0.querySelector('.cqdice');
-    if (dEl.__k !== dk) { const fresh = dEl.__k && LD && LD.by === s && dEl.__k.split(':')[0] !== String(LD.n); dEl.__k = dk; dEl.innerHTML = window.__cqDice3 === 0 ? (LD ? LD.d.map(d => die3(d, LD.by !== s ? 'idle' : fresh ? 'roll' : '')).join('') : die3(5, 'idle') + die3(2, 'idle')) : (LD ? LD.d.map((d, j) => die3c(d, LD.by !== s ? 'idle' : fresh ? 'roll' : '', j)).join('') : die3c(5, 'idle', 0) + die3c(2, 'idle', 1)) /* cqdice-p1 */ }
+    if (dEl.__k !== dk) { const fresh = dEl.__k && LD && LD.by === s && dEl.__k.split(':')[0] !== String(LD.n); dEl.__k = dk; dEl.innerHTML = window.__cqDice3 === 0 ? (LD ? LD.d.map(d => die3(d, LD.by !== s ? 'idle' : fresh ? 'roll' : '')).join('') : die3(5, 'idle') + die3(2, 'idle')) : (LD ? LD.d.map((d, j) => die3c(d, LD.by !== s ? 'idle' : fresh ? 'roll' : '', j)).join('') : die3c(5, 'idle', 0) + die3c(2, 'idle', 1))  }
     let res;
     const bl = new Set(Object.keys(p.tok).filter(k => k !== me && p.tok[k][0] === 'x').map(k => p.tok[k]));
     if (p.step === 'roll') { const pas = here[0] === 'r' && PASSAGE[+here.slice(1)] != null; res = `${nm(S, s)}'s turn<b style="font-size:3rem">Roll!</b><small>${pas ? `Or take the secret passage to the ${esc(RN(PASSAGE[+here.slice(1)]))}` : 'Tap Roll on your phone'}</small>` }
@@ -615,7 +612,7 @@ function hud(S) {
         <div class="cqfan">${'<i></i>'.repeat(Math.min(4, nc))}${nc ? `<b>${nc}</b>` : ''}</div></div>` }).join('')) }
   moments(S);
 }
-/* ---------- big moments over the board ---------- */
+/* big moments over the board */
 const ccH = (cat, img, name, extra, fit) => `<div class="cqcc ${extra || ''}"><div class="cat">${cat}</div><div class="pic">${img ? `<img class="${fit ? 'fit' : ''}" src="${img}" alt="">` : ''}</div><h2>${esc(name)}</h2></div>`;
 const cardFor = (c, extra) => c[0] === 's' ? ccH('SUSPECT', V.photos[c], cname(c), extra, 1) : c[0] === 'w' ? ccH('WEAPON', V.photos[c], cname(c), extra, 1) : ccH('ROOM', V.roomPh[c] || (V.roomPh[c] = roomPhoto(+c.slice(1))), cname(c), extra);
 function showMo(h, key) { if (V.moK !== key) { V.moK = key; V.mo.innerHTML = h; V.mo.__h = h; V.mo.classList.remove('show'); void V.mo.offsetWidth } else if (V.mo.__h !== h) { patchMo(h) } V.mo.classList.add('show') }
@@ -656,7 +653,7 @@ function moments(S) {
       return } }
   hideMo();
 }
-/* ---------- CASE CLOSED: the envelope opens ---------- */
+/* CASE CLOSED: the envelope opens */
 function endScreen(S) {
   const p = S.pub, R = p.reveal; if (!R) return; const key = 'end' + (R.by || '') + R.sol.s + R.sol.w + R.sol.r; if (V.endK === key) return; V.endK = key;
   const sol = R.sol, w = R.by, tn = p.tn || {}, solv = [sol.s, sol.w, sol.r];
@@ -672,7 +669,7 @@ function endScreen(S) {
   void V.end.offsetWidth; V.end.classList.add('show'); try { L.sfx('reveal'); setTimeout(() => { try { L.sfx(w ? 'win' : 'lose') } catch (_) { } }, 2600) } catch (_) { }
 }
 
-/* ---------- phone (clue-p2: purple Trivia look; same buttons and rules as clue-p1) ---------- */
+/* phone ( purple Trivia look; same buttons and rules as ) */
 const ui = { tab: 'play', s: null, w: null, acc: null, sure: false, key: '', nbr: false };
 function known(pv) { const k = {}; (pv.hand || []).forEach(c => k[c] = 'mine'); Object.keys(pv.seen || {}).forEach(c => { if (!k[c]) k[c] = 'seen' }); return k }
 function grid(cat, sel, act, K, opts) { const ids = (cat === 'r' ? CLUE_THEMES.manor.r : CLUE_THEMES.manor[cat]).map((_, i) => cat + i);
@@ -752,10 +749,10 @@ L.game('tvclue', {
 });
 })();
 
-;(function(){try{if(document.getElementById('read-p1-tvclue'))return;var st=document.createElement('style');st.id='read-p1-tvclue';st.textContent='html.tv .cqmap .lg{font-size:22px!important}html.tv .lns .none{font-size:23px!important;line-height:1.3!important}html.tv .cqres small{font-size:26px!important}html.tv .cqnext,.cqnext b{font-size:26px!important}html.tv .cqpc .cqtag{font-size:21px!important}html.tv .cqpc .nm{font-size:26px!important}html.tv .cqpc .cqturn{font-size:19px!important}html.tv .cqsp .who{font-size:24px!important}';document.head.appendChild(st)}catch(_){}})(); /* read-p1 */
-;(function(){try{if(document.getElementById('uni8-tvclue'))return;var st=document.createElement('style');st.id='uni8-tvclue';st.textContent='html.tv .cqtop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .cqtop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .cqtop .t small{color:#8A7F8C!important}html.tv .cqtop .pill,html.tv .cqtop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .cqtop .chip,html.tv .cqtop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .cqtop .hchip b{color:#C23A78!important}html.tv .cqmap,html.tv .cqcase,html.tv .cqnext,html.tv .cqsecret{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .cqmap h4,html.tv .cqcase h4,html.tv .cqnext b{color:#C23A78!important}html.tv .cqmap .lg,html.tv .cqcase .none{color:#6B6573!important}html.tv .cqcase .ln{color:#4A4552!important;border-bottom-color:#F6E3EC!important}html.tv .cqcase .ln b{color:#2A2D3A!important}html.tv .cqcase .ln.nb b.x{color:#1F9D55!important}html.tv .cqmo .band{background:#F2559A!important}html.tv .cqmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .cqmo .strip:before{background:#C23A78!important}html.tv .cqmo .dim{background:rgba(60,24,48,.45)!important}html.tv .cqcc,html.tv .cqsp,html.tv .cqres{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.tv .cqtop .pill.gold,html.tv .cqturn{background:#F2559A!important;color:#fff!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
-;(function(){try{if(document.getElementById('cqcam-p1'))return;var st=document.createElement('style');st.id='cqcam-p1';st.textContent='html.tv .cqcase h4,html.tv .cqmap h4{font-size:26px!important}html.tv .cqcase .ln{font-size:23px!important;line-height:1.3!important}html.tv .cqcase .none,html.tv .cqmap .lg{font-size:22px!important}html.tv .cqnext b,html.tv .cqnext{font-size:27px!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* cqcam-p1 */
-;(function(){try{if(document.getElementById('uni8-cqdice'))return;var st=document.createElement('style');st.id='uni8-cqdice';st.textContent=".cqdice{perspective:60rem;gap:2.2rem!important;min-height:9rem!important;align-items:center}.cqcube3{width:7rem;height:7rem;transform:rotate(var(--tx));filter:drop-shadow(0 .9rem .6rem rgba(42,45,58,.28))}.cqcb{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(24deg) var(--to)}.cqcube3.roll .cqcb{animation:cqtumble 1.1s cubic-bezier(.2,.75,.3,1) both}.cqcube3.roll+.cqcube3.roll .cqcb{animation-duration:1.25s}@keyframes cqtumble{0%{transform:translateY(-5rem) rotateX(400deg) rotateY(-300deg) rotateZ(90deg)}60%{transform:translateY(.4rem) rotateX(-30deg) rotateY(36deg) var(--to)}80%{transform:translateY(-.5rem) rotateX(-20deg) rotateY(22deg) var(--to)}100%{transform:rotateX(-22deg) rotateY(24deg) var(--to)}}.cqf{position:absolute;inset:0;background:linear-gradient(145deg,#FFFFFF,#F4EFEA);border-radius:1.3rem;box-shadow:inset 0 0 0 .2rem #E9E2DA;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1rem;backface-visibility:hidden}.cqf i{width:1.35rem;height:1.35rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF5A7A,#C8102E 70%);align-self:center;justify-self:center}.cqf1{transform:translateZ(3.5rem)}.cqf6{transform:rotateY(180deg) translateZ(3.5rem)}.cqf2{transform:rotateY(90deg) translateZ(3.5rem)}.cqf5{transform:rotateY(-90deg) translateZ(3.5rem)}.cqf3{transform:rotateX(90deg) translateZ(3.5rem)}.cqf4{transform:rotateX(-90deg) translateZ(3.5rem)}.cqcube3.idle{opacity:.7}.cqq3{display:flex;flex-direction:column;gap:1rem;margin:1rem .2rem 1.2rem}.cqq3>div{display:flex;align-items:center;gap:1rem;background:#FFF1F7;border-radius:1.2rem;padding:.9rem 1.1rem;box-shadow:inset 0 0 0 .2rem #FFD0E3}.cqq3 i{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:1rem;background:#F2559A;color:#fff;font:400 2.4rem 'CQ Display',Fredoka,sans-serif;font-style:normal;box-shadow:0 .3rem 0 #C2337A}.cqq3 b{font:400 2rem 'CQ Display',Fredoka,sans-serif;color:#2A2D3A}";(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* cqdice-p1 */
+;(function(){try{if(document.getElementById('read-p1-tvclue'))return;var st=document.createElement('style');st.id='read-p1-tvclue';st.textContent='html.tv .cqmap .lg{font-size:22px!important}html.tv .lns .none{font-size:23px!important;line-height:1.3!important}html.tv .cqres small{font-size:26px!important}html.tv .cqnext,.cqnext b{font-size:26px!important}html.tv .cqpc .cqtag{font-size:21px!important}html.tv .cqpc .nm{font-size:26px!important}html.tv .cqpc .cqturn{font-size:19px!important}html.tv .cqsp .who{font-size:24px!important}';document.head.appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('uni8-tvclue'))return;var st=document.createElement('style');st.id='uni8-tvclue';st.textContent='html.tv .cqtop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .cqtop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .cqtop .t small{color:#8A7F8C!important}html.tv .cqtop .pill,html.tv .cqtop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .cqtop .chip,html.tv .cqtop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .cqtop .hchip b{color:#C23A78!important}html.tv .cqmap,html.tv .cqcase,html.tv .cqnext,html.tv .cqsecret{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .cqmap h4,html.tv .cqcase h4,html.tv .cqnext b{color:#C23A78!important}html.tv .cqmap .lg,html.tv .cqcase .none{color:#6B6573!important}html.tv .cqcase .ln{color:#4A4552!important;border-bottom-color:#F6E3EC!important}html.tv .cqcase .ln b{color:#2A2D3A!important}html.tv .cqcase .ln.nb b.x{color:#1F9D55!important}html.tv .cqmo .band{background:#F2559A!important}html.tv .cqmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .cqmo .strip:before{background:#C23A78!important}html.tv .cqmo .dim{background:rgba(60,24,48,.45)!important}html.tv .cqcc,html.tv .cqsp,html.tv .cqres{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.tv .cqtop .pill.gold,html.tv .cqturn{background:#F2559A!important;color:#fff!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('cqcam-p1'))return;var st=document.createElement('style');st.id='cqcam-p1';st.textContent='html.tv .cqcase h4,html.tv .cqmap h4{font-size:26px!important}html.tv .cqcase .ln{font-size:23px!important;line-height:1.3!important}html.tv .cqcase .none,html.tv .cqmap .lg{font-size:22px!important}html.tv .cqnext b,html.tv .cqnext{font-size:27px!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('uni8-cqdice'))return;var st=document.createElement('style');st.id='uni8-cqdice';st.textContent=".cqdice{perspective:60rem;gap:2.2rem!important;min-height:9rem!important;align-items:center}.cqcube3{width:7rem;height:7rem;transform:rotate(var(--tx));filter:drop-shadow(0 .9rem .6rem rgba(42,45,58,.28))}.cqcb{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(24deg) var(--to)}.cqcube3.roll .cqcb{animation:cqtumble 1.1s cubic-bezier(.2,.75,.3,1) both}.cqcube3.roll+.cqcube3.roll .cqcb{animation-duration:1.25s}@keyframes cqtumble{0%{transform:translateY(-5rem) rotateX(400deg) rotateY(-300deg) rotateZ(90deg)}60%{transform:translateY(.4rem) rotateX(-30deg) rotateY(36deg) var(--to)}80%{transform:translateY(-.5rem) rotateX(-20deg) rotateY(22deg) var(--to)}100%{transform:rotateX(-22deg) rotateY(24deg) var(--to)}}.cqf{position:absolute;inset:0;background:linear-gradient(145deg,#FFFFFF,#F4EFEA);border-radius:1.3rem;box-shadow:inset 0 0 0 .2rem #E9E2DA;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1rem;backface-visibility:hidden}.cqf i{width:1.35rem;height:1.35rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF5A7A,#C8102E 70%);align-self:center;justify-self:center}.cqf1{transform:translateZ(3.5rem)}.cqf6{transform:rotateY(180deg) translateZ(3.5rem)}.cqf2{transform:rotateY(90deg) translateZ(3.5rem)}.cqf5{transform:rotateY(-90deg) translateZ(3.5rem)}.cqf3{transform:rotateX(90deg) translateZ(3.5rem)}.cqf4{transform:rotateX(-90deg) translateZ(3.5rem)}.cqcube3.idle{opacity:.7}.cqq3{display:flex;flex-direction:column;gap:1rem;margin:1rem .2rem 1.2rem}.cqq3>div{display:flex;align-items:center;gap:1rem;background:#FFF1F7;border-radius:1.2rem;padding:.9rem 1.1rem;box-shadow:inset 0 0 0 .2rem #FFD0E3}.cqq3 i{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:1rem;background:#F2559A;color:#fff;font:400 2.4rem 'CQ Display',Fredoka,sans-serif;font-style:normal;box-shadow:0 .3rem 0 #C2337A}.cqq3 b{font:400 2rem 'CQ Display',Fredoka,sans-serif;color:#2A2D3A}";(document.head||document.documentElement).appendChild(st)}catch(_){}})();
 ;(function(){try{if(document.getElementById('bdn-clue-css'))return;var st=document.createElement('style');st.id='bdn-clue-css';st.textContent=`html:not(.tv) .cqmini .clit{fill:#FF4F9A;fill-opacity:.82;stroke:#fff;stroke-width:3;animation:bdnlit .8s ease-in-out infinite alternate}html:not(.tv) .cqmini .croom{fill:#FF4F9A;fill-opacity:.28;stroke:#fff;stroke-width:6;animation:bdnroom .8s ease-in-out infinite alternate}@keyframes bdnroom{to{stroke:#FF4F9A;fill-opacity:.5}}
 html:not(.tv) .cqph .lab{color:#8A3A60!important;text-shadow:none!important}
 html:not(.tv) .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #E3C9D6!important}

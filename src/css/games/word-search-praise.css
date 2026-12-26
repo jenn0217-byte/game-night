@@ -1,0 +1,94 @@
+/* praise beat */
+:is(#view, .navclone) .wsc #ws-board {
+  position: relative;
+}
+.wsj-pr {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  padding: 5px 12px 6px;
+  border-radius: 99px;
+  background: var(--p1c, #ff2d87);
+  color: #fff;
+  font: 900 15px/1 var(--display, system-ui);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 2.5px #fff;
+  opacity: 0;
+}
+.wsj-pr.p2 {
+  background: var(--p2c, #2b7bff);
+}
+/* tray: the dark tray hugs its chips (the big empty dark box read as unfinished); same drawing as before, it only no longer stretches to the bottom (the felt shows below it) */
+:is(#view, .navclone) .wsc .wstray {
+  flex: 0 0 auto;
+  margin-bottom: auto;
+}
+/* a chip answers a tap, so it gets a 44 px tall hit area (behind every chip, so a visible chip always wins) */
+:is(#view, .navclone) .wsc .wschips {
+  isolation: isolate;
+}
+:is(#view, .navclone) .wsc .wschips li::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 44px;
+  margin-top: -22px;
+  z-index: -1;
+}
+/* under Reduce Motion the app's 0.01 ms transitions still held the chip words hidden for a frame at GO (a visibility transition starts at hidden): the chips never transition */
+:is(#view, .navclone) .wsc .wschips li,
+:is(#view, .navclone) .wsc .wschips li span {
+  transition: none !important;
+}
+/* short screens (375x560): tighter HUD and page padding, bigger chip text with less padding, so the board gets the room (the fit measures all of these live) */
+@media (max-height: 620px) {
+  :is(#view, .navclone) .wgw.ws.wsc {
+    padding: 4px 10px 6px;
+    gap: 6px;
+  }
+  :is(#view, .navclone) .wsc .wghud {
+    height: 72px;
+  }
+  :is(#view, .navclone) .wsc .wgmid {
+    gap: 2px;
+  }
+  :is(#view, .navclone) .wsc .wsmid,
+  :is(#view, .navclone) .wsc .wgcap {
+    height: 28px;
+    line-height: 28px;
+  }
+  :is(#view, .navclone) .wsc #ws-mid.wsmid.wsb-pv {
+    line-height: 28px;
+  }
+  :is(#view, .navclone) .wsc .wgcap.res,
+  :is(#view, .navclone) .wsc[data-e] .wgmid > .wgcap.res {
+    height: 28px;
+    line-height: 28px;
+  }
+  :is(#view, .navclone) .wsc[data-e] .wgmid > .wsmeta.wssay {
+    height: 28px;
+    line-height: 28px;
+  }
+  :is(#view, .navclone) .wsc #ws-mid.wsmid.wse-two {
+    line-height: 13px;
+    padding: 1px 10px;
+  }
+  :is(#view, .navclone) .wsc .wgav em {
+    margin-top: 2px;
+  }
+  :is(#view, .navclone) .wsc .wschips li {
+    min-height: calc(23px * var(--cs));
+    font-size: calc(13px * var(--cs));
+    padding: 0 calc(5px * var(--cs));
+    letter-spacing: 0;
+  }
+  :is(#view, .navclone) .wsc .wschips {
+    gap: calc(4px * var(--cs)) !important;
+  }
+}

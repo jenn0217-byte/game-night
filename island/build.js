@@ -1,10 +1,7 @@
-/* Lavi Island building together (isl-b1): things you place outside (paths, fences, garden furniture),
-   wood + stone to find, shared projects built over days (treehouse with a room, rope bridge + lookout, slide,
-   gazebo, lighthouse, greenhouse), picnics and the island stars.
-   outModel() is pure (the shop pictures use it too); initBuild(E) hooks into the running game. */
+/* Lavi Island building together (isl-b1): things you place outside (paths, fences, garden furniture), wood + stone to find, shared projects built over days (treehouse with a room, rope bridge + lookout, slide, gazebo, lighthouse, greenhouse), picnics and the island stars. outModel is pure (the shop pictures use it too); initBuild(E) hooks into the running game. */
 import { rbox, canopy } from './soft.js';
 
-/* ---------- outdoor things: procedural, cute, base at y 0, front faces +z ---------- */
+/* outdoor things: procedural, cute, base at y 0, front faces +z */
 // where you sit on them (local x, z, turn, kind) and what blocks walking (local circles x, z, r)
 export const OUTSEAT = { umbrella: [0, 2.1, 4.2].map(a => [Math.cos(a) * .67, Math.sin(a) * .67, -a - Math.PI / 2, 'chair']), obench: [[-.3, .12, 0, 'bench'], [.3, .12, 0, 'bench']], ptable: [[-.35, .62, Math.PI, 'bench'], [.35, .62, Math.PI, 'bench'], [-.35, -.62, 0, 'bench'], [.35, -.62, 0, 'bench']], swing: [[-.25, .05, 0, 'swing'], [.25, .05, 0, 'swing']], hammock: [[-.62, 0, 0, 'hammock']] };
 export const OUTFP = { obench: [[-.45, -.05, .3], [.45, -.05, .3]], glight: [[0, 0, .18]], fbed: [[-.35, 0, .35], [.35, 0, .35]], ptable: [[-.5, 0, .45], [.5, 0, .45]], planter: [[0, 0, .38]], swing: [[-.85, 0, .2], [.85, 0, .2]], arch: [[-.75, 0, .15], [.75, 0, .15]], birdbath: [[0, 0, .3]], hammock: [[-1.15, 0, .15], [1.15, 0, .15]], lantern: [[-1.2, 0, .12], [1.2, 0, .12]], opond: [[0, 0, .95]], umbrella: [[0, 0, .55]], statue: [[0, 0, .55]], fwhite: 'fence', fwoodo: 'fence', hedge: 'hedge' };
@@ -57,7 +54,7 @@ export function outModel(T, id, col) {
 }
 
 
-/* ---------- the building game ---------- */
+/* the building game */
 export const DECKY = 2.35; // treehouse floor height: a bit over two of you tall
 export const TROOM = { x: 80, w: 4.4, d: 3.6 }; // the treehouse room, inside the house group (local x 80 = far from the house)
 export function initBuild(E) {
@@ -89,7 +86,7 @@ export function initBuild(E) {
     const bd = new T.Mesh(new T.BoxGeometry(.9, .5, .05), [plankM, plankM, plankM, plankM, new T.MeshStandardMaterial({ map: t }), plankM]); bd.position.y = .85; bd.castShadow = true; g.add(bd); g.userData.board = bd; inkify(g, .01); return g }
   function signTex(g, txt, sub) { const bd = g.userData.board; const t = cvt(320, 180, (c, w, h) => { c.fillStyle = '#fff4dc'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c8915c'; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, h - 10); c.fillStyle = '#4a3560'; c.textAlign = 'center'; c.font = '600 44px Fredoka, sans-serif'; c.fillText(txt, w / 2, 76); c.font = '500 30px Fredoka, sans-serif'; c.fillStyle = '#8e63d2'; c.fillText(sub || '', w / 2, 128) }); bd.material[4].map = t; bd.material[4].needsUpdate = true }
 
-  /* ===== placed outdoor things ===== */
+  /* placed outdoor things */
   const outM = new Map(); let outSeats = [], glowMats = [], swings = [], birds = [];
   const rot = (o, lx, lz) => { const a = -(o.a != null ? o.a * Math.PI / 4 : (o.r || 0) * Math.PI / 2), ca = Math.cos(a), sa = Math.sin(a); return [o.x + lx * ca + lz * sa, o.z - lx * sa + lz * ca, a] };
   function blockFor(o) { const fp = OUTFP[o.it]; if (!fp) return []; if (fp === 'fence') return [-.5, -.25, 0, .25, .5].map(x => [...rot(o, x, 0).slice(0, 2), .13]); if (fp === 'hedge') return [-.35, 0, .35].map(x => [...rot(o, x, 0).slice(0, 2), .25]); return fp.map(([x, z, r]) => [...rot(o, x, z).slice(0, 2), r]) }
@@ -107,7 +104,7 @@ export function initBuild(E) {
     for (const b of projSol) OSOL.push(b) }
   api.blocks = (x, z, r) => { for (const [cx, cz, cr] of OSOL) if ((x - cx) ** 2 + (z - cz) ** 2 < (cr + r) ** 2) return true; return false };
 
-  /* ===== placing outside (like decorating inside, with a ring on the grass) ===== */
+  /* placing outside (like decorating inside, with a ring on the grass) */
   let pd = null; // {pl, u, it, col, x, z, r, g, ring, fresh}
   const ringM = () => { const m = new T.Mesh(new T.RingGeometry(.62, .72, 40), new T.MeshBasicMaterial({ color: 0xe7478f, transparent: true, opacity: .9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = 5; sc.add(m); return m };
   function siteHit(x, z, rad) { for (const [k, c] of Object.entries(SITES)) { const r0 = k === 'treehouse' ? 4.2 : k === 'bridge' ? 2.4 : k === 'slide' ? 2.2 : k === 'lighthouse' ? 2.4 : 2.6; if (Math.hypot(x - c[0], z - c[1]) < r0 + rad) return true } for (const c of Object.values(SIGN)) if (Math.hypot(x - c[0], z - c[1]) < .7 + rad) return true; for (const c of RES) if (Math.hypot(x - c[0], z - c[1]) < c[2] + rad) return true; return false }
@@ -136,7 +133,7 @@ export function initBuild(E) {
   api.camFocus = () => pd ? [pd.x, pd.z] : null;
   function placeTick(dt) { if (!pd) return; const g = OUTGRID(pd.it), x = snap(pd.x, g), z = snap(pd.z, g), y = yAt(x, z); pd.ring.position.set(x, y + .04, z); if ((pd.hT = (pd.hT || 0) - dt) < 0) { pd.hT = .15; pd.ok = canPut(x, z, pd.it, pd.r); pd.ring.material.color.set(pd.ok ? 0xe7478f : 0xff4040) } if (pd.g) { pd.g.position.set(x, y, z); pd.g.rotation.y = -pd.r * Math.PI / 4 } }
 
-  /* ===== isl-s2 Sunset Isle buildings + the windmill ===== */
+  /* isl-s2 Sunset Isle buildings + the windmill */
   const bambooT = E.cvt(256, 128, (c, w, h) => { c.fillStyle = '#d8c07a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 16; i++) { const x = i * 16; const gr = c.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#a88e4e'); gr.addColorStop(.25, '#e8d496'); gr.addColorStop(.7, '#cdb26a'); gr.addColorStop(1, '#8e7640'); c.fillStyle = gr; c.fillRect(x, 0, 16, h); c.fillStyle = 'rgba(120,96,48,.8)'; const ny = (i * 37) % 60 + 20; c.fillRect(x + 1, ny, 14, 3); c.fillRect(x + 1, ny + 64, 14, 3) } }); bambooT.wrapS = bambooT.wrapT = T.RepeatWrapping; bambooT.repeat.set(3, 1); // isl-s2d bamboo stalks
   const strawT = E.cvt(256, 128, (c, w, h) => { c.fillStyle = '#e2bd6a'; c.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) { const y0 = r * 16; c.fillStyle = 'rgba(150,110,40,.35)'; c.fillRect(0, y0 + 13, w, 3); for (let i = 0; i < 90; i++) { const x = (i * 29 + r * 13) % w; c.strokeStyle = ['#f2d488', '#c99a48', '#d8ae58', '#f6e0a0'][i % 4]; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y0); c.lineTo(x + ((i % 5) - 2), y0 + 15); c.stroke() } } }); strawT.wrapS = strawT.wrapT = T.RepeatWrapping; strawT.repeat.set(3, 2); // layered thatch
   const strawM = M(0xffffff, { roughness: 1, map: strawT }), strawD = M(0xc99a48, { roughness: 1 }), bambooM = M(0xffffff, { map: bambooT }), bambooD = M(0xb09a58), tealM = M(0x42c99a), coralM = M(0xff8a5c), canvasM = M(0xfff4e6);
@@ -187,7 +184,7 @@ export function initBuild(E) {
       if (s >= 1) { const tw = new T.Mesh(new T.CylinderGeometry(.75, 1.15, 3.2, 16), M(0xfff4e6)); tw.position.set(x, y0 + 1.6, z); g.add(tw); for (let i = 0; i < 3; i++) { const bd = new T.Mesh(new T.TorusGeometry(.98 - i * .13, .03, 6, 24), M(0xc8915c)); bd.rotation.x = Math.PI / 2; bd.position.set(x, y0 + .5 + i * 1.05, z); g.add(bd) } B(g, .62, .95, .08, .03, M(0x2f8a80), x, y0 + .48, z + 1.06); for (const a of [-.5, .5]) B(g, .3, .36, .06, .02, M(0x7cc3ee, { roughness: .2 }), x + Math.sin(a) * .88, y0 + 2.1, z + Math.cos(a) * .88, 0, a); const cap = new T.Mesh(new T.ConeGeometry(1.0, .95, 16), M(0xe7478f)); cap.position.set(x, y0 + 3.65, z); g.add(cap); sol.push([x, z, 1.15]) }
       if (s >= 2) { const hub = new T.Group(); hub.position.set(x, y0 + 2.8, z + .95); for (let i = 0; i < 4; i++) { const arm = new T.Group(); arm.rotation.z = i * Math.PI / 2; B(arm, .08, 1.6, .06, .02, M(0x9a6a44), 0, .8, 0); B(arm, .42, 1.2, .03, .02, canvasM, .22, 1.0, .02); for (let k = 0; k < 4; k++) B(arm, .46, .035, .05, .01, M(0x9a6a44), .22, .48 + k * .34, .05); B(arm, .035, 1.2, .05, .01, M(0x9a6a44), .43, 1.0, .05); hub.add(arm) } Sp(hub, .14, M(0xffd447), 0, 0, .05); g.add(hub); g.userData.sails = hub } }
   }
-  /* ===== wood + stone to find each day ===== */
+  /* wood + stone to find each day */
   const woodSpots = [], stoneSpots = [];
   { for (let i = 0; i < 36; i++) { const a = (i + .5) / 36 * 6.283; const c = Math.cos(a), s = Math.sin(a); const k = Math.pow(Math.pow(Math.abs(c), 2.4) + Math.pow(Math.abs(s), 2.4), -1 / 2.4) * .875; const x = c * Wd.IW * k, z = s * Wd.ID * k; if (yAt(x, z) > -.05 && yAt(x, z) < .6 && !E.hitWorld(x, z, .5, true) && !siteHit(x, z, .5) && Math.hypot(x - Wd.PIER[0], z - Wd.PIER[1]) > 4) woodSpots.push([x, z]) }
     for (let i = 0; i < 14; i++) { const a = (i + .3) / 14 * 6.283, x = 120 + Math.cos(a) * 22 * .84, z = Math.sin(a) * 16 * .84; if (yAt(x, z) > -.05 && yAt(x, z) < .6 && !E.hitWorld(x, z, .5, true) && !siteHit(x, z, .5) && Math.hypot(x - 99, z - 4) > 4) woodSpots.push([x, z]) } // isl-s2 driftwood on Sunset Isle too
@@ -205,7 +202,7 @@ export function initBuild(E) {
   api.mats = () => { const S = st(); return S.mats || { wood: 0, stone: 0 } };
   api.matSpots = () => ({ wood: woodSpots.length, stone: stoneSpots.length, today: matObjs.map(o => ({ m: o.m, x: o.x, z: o.z })) });
 
-  /* ===== projects ===== */
+  /* projects */
   const PJ = {}; // id -> {g, stage, sign}
   const root = new T.Group(); sc.add(root);
   const bigOak = oak(sc, TH[0], TH[1] - .2, 6.1, .5); bigOak.userData.id = 'tree_big';
@@ -301,7 +298,7 @@ export function initBuild(E) {
   function celebrate(id, s) { const D = R.byId(R.PROJ, id); const P0 = R.projOf(st(), id); const c = SITES[id]; const what = P0.done ? `The ${D[1].toLowerCase()} is finished! 🎉` : `${D[4][s - 1][2]} built for the ${D[1].toLowerCase()}! ✨`; say(what + (P0.done ? '' : ' The next part can start tomorrow.'), 4200, '#42c99a'); sfx('buy'); for (let k = 0; k < 10; k++) { const d = el('iheart', ['✦', '★', '♥'][k % 3]); d.style.color = ['#ffd447', '#e7478f', '#7cc3ee'][k % 3]; fx.push({ d, t: -k * .08, x: c[0] + (Math.random() - .5) * 3, y: 2 + Math.random() * 2, z: c[1] + (Math.random() - .5) * 3 }) } for (const pl of P.values()) if (!pl.busy && !pl.inside && Math.hypot(pl.x - c[0], pl.z - c[1]) < 9) { anim(pl, 'celebrate', {}); pl.cheerT = 2 } }
   api.projAt = (pl) => { for (const D of R.PROJ) { const [sx, sz] = SIGN[D[0]]; if (PJ[D[0]] && PJ[D[0]].sg && Math.hypot(pl.x - sx, pl.z - sz) < 1.3) return D[0] } return null };
 
-  /* ===== treehouse deck, rope bridge, lookout, slide ===== */
+  /* treehouse deck, rope bridge, lookout, slide */
   const done = id => R.projOf(st(), id).done;
   function deckAt(x, z) { // walkable up top? returns y or null
     const dT = Math.hypot(x - TH[0], z - TH[1]); if (dT < 2.0 && dT > .62 && !(Math.abs(x - CAB.x) < CAB.w / 2 + .15 && Math.abs(z - CAB.z) < CAB.d / 2 + .15)) return thY + DECKY;
@@ -351,8 +348,8 @@ export function initBuild(E) {
   api.camView = () => { for (const pl of P.values()) if (pl.view) return pl.view; return null };
   api.ghFlower = (pl) => { if (E.bagFull()) return; const r = R.seeded('gh' + E.day()); const F = R.FLOWERS[Math.floor(r() * R.FLOWERS.length)]; const cols = Object.keys(R.FCOL); const col = cols[Math.floor(r() * cols.length)]; send(pl, { k: 'catch', t: 'flower', it: F[0], col, gh: 1 }); anim(pl, 'cheer', {}); pl.cheerT = 1.2; sfx('catch'); say(`A ${col} ${F[1].toLowerCase()} bloomed in the greenhouse 🌸`, 2400, '#e7478f') };
 
-  /* ===== picnics ===== */
-  let picnic = null; // {u, g, t}
+  /* picnics */
+  let picnic = null;
   api.picnic = (pl, n) => { const S = st(), d = E.day(); const spot = n.at === 'gazebo' ? { x: GZ[0], z: GZ[1], it: 'gazebo', r: 0 } : (S.out || []).find(o => o.u === n.at); if (!spot) return;
     const had = S.pic && S.pic[d] && S.pic[d][pl.id], fruit = S.bag.find(x => x.t === 'fruit');
     if (!had && !fruit) { say('Bring some fruit for a picnic! Shake a tree first 🍎', 2600, '#e7478f'); return }
@@ -368,14 +365,14 @@ export function initBuild(E) {
     for (const [x, z, c] of [[.18, -.28, 0xffb3d1], [-.15, -.3, 0xffd447]]) { const cup = new T.Mesh(new T.CylinderGeometry(.05, .04, .12, 12), M(c)); cup.position.set(x, .06, z); g.add(cup); const st0 = new T.Mesh(new T.CylinderGeometry(.006, .006, .12, 4), whiteM); st0.position.set(x + .02, .16, z); st0.rotation.z = .2; g.add(st0) }
     g.traverse(k => { if (k.isMesh) k.castShadow = true }); inkify(g, .006); return g }
 
-  /* ===== island stars ===== */
+  /* island stars */
   let lastStars = null;
   function syncStars(S) { const r = R.rating(S); if (lastStars == null) { lastStars = r.n; return r } if (r.n > lastStars) { const n0 = lastStars; lastStars = r.n; const pl = [...P.values()][0]; for (let n = n0 + 1; n <= r.n; n++) if (pl && !(S.starp || {})[n]) send(pl, { k: 'starprize', n }); starParty(r.n) } else lastStars = r.n; return r }
   function starParty(n) { const pz = R.STARPRIZE[n]; say(`<b>Our island has ${n} stars!</b> ${'★'.repeat(n)} ${pz ? `Gift: ${pz[0]} tokens + ${R.byId(R.FURN, pz[1])[1]} · ` : ''}New things in the Lavi Shop`, 5200, '#ffd447'); sfx('buy'); E.buzzAll && E.buzzAll([40, 60, 40, 60, 120]);
     for (const pl of P.values()) { if (!pl.busy) { anim(pl, 'celebrate', {}); pl.cheerT = 2.2 } for (let k = 0; k < 14; k++) { const d = el('iheart', ['★', '✦', '♥'][k % 3]); d.style.color = ['#ffd447', '#e7478f', '#7cc3ee', '#42c99a'][k % 4]; fx.push({ d, t: -k * .07, x: pl.x + (Math.random() - .5) * 2.5, y: 1 + Math.random() * 1.5, z: pl.z + (Math.random() - .5) * 2.5 }) } } }
   api.rating = () => R.rating(st());
 
-  /* ===== every frame ===== */
+  /* every frame */
   api.tick = (dt, night, t) => { placeTick(dt); riseTick(dt); flyTick(dt); { const wmg = PJ.windmill && PJ.windmill.g; if (wmg && wmg.userData.sails) wmg.userData.sails.rotation.z -= dt * .8; const hg = PJ.hut && PJ.hut.g; if (hg) hg.traverse(k => { if (k.isLight && k.userData.nightL) k.intensity = night * k.userData.nightL }) } /* isl-s2 */ for (const m of glowMats) m.emissiveIntensity = (m.userData.lu && !lightOn(m.userData.lu)) ? 0 : .5 + night * 1.6; for (const o of matObjs) o.g.userData.ring.material.opacity = .25 + Math.sin(t / 300) * .15;
     const tt = t / 1000; for (const b of birds) { b.position.y = .84 + Math.max(0, Math.sin(tt * 3.1)) * .05; b.rotation.y = Math.sin(tt * .7) * .8 }
     for (const sw of swings) { let a = Math.sin(tt * 1.3) * .04; for (const pl of P.values()) { const b = pl.busy; if (b && b.s && b.s[5] === sw.u && b.k === 'sit') { a = Math.sin((b.t || 0) * 2.2) * .32; b.t = (b.t || 0) + dt; const piv = sw.k.getWorldPosition(new T.Vector3()); const L = 1.42; const ry = b.s[2]; const off = Math.sin(a) * L, up = (1 - Math.cos(a)) * L; pl.p.root.position.set(pl.x + Math.sin(ry) * off, pl.y + up + .02, pl.z + Math.cos(ry) * off); pl.p.root.position.y = yAt(pl.x, pl.z) + .02 + up; void piv } } sw.k.rotation.x = -a }

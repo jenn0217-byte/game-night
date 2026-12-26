@@ -1,7 +1,4 @@
-/* swk-p1 + swk-look + swk-p2 (grip-based reader, Dec 3) Swing kit for the TV motion games (darts, skee-ball, archery, mini golf). Built from TV bowling (bowl-p1) and the
-   motion lessons in shared-lessons.md: read the swing from gravity (any grip), hold-the-button-and-swing, swipe when there is
-   no motion sensor, tell the player what was read, stream the arm to the TV, save real swings for tuning.
-   Also the 3D bits every TV game shares: three.js loader, canvas/SVG textures, the players' own characters as sprites. */
+/* swk-look + Swing kit for the TV motion games (darts, skee-ball, archery, mini golf). Built from TV bowling and the motion lessons in shared-lessons.md: read the swing from gravity (any grip), hold-the-button-and-swing, swipe when there is no motion sensor, tell the player what was read, stream the arm to the TV, save real swings for tuning. Also the 3D bits every TV game shares: three.js loader, canvas/SVG textures, the players' own characters as sprites. */
 (function () {
   if (window.SWK) return;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -14,8 +11,7 @@
 .skmo{font-size:14px;font-weight:800;text-align:center;opacity:.8}.skmo.on{opacity:1;color:#fff;background:#2bb673;border-radius:12px;padding:6px 10px}.skmo button{margin-top:4px}
 .skfeel{font-size:15px;font-weight:800;text-align:center;min-height:20px;opacity:.85}
 
-/* swk-look (Dec 1): one sports look for all six TV swing games, from Jen's Nov 30 inspiration (Trivia look family):
-   full screen, navy + gold cards, player-colour face rings, yellow prompt pill, Lilita One numbers. Each game keeps its own scene. */
+/* Each game keeps its own scene. */
 @font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) .tvtop,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #host,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #bubble{display:none!important}
@@ -45,7 +41,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
 .chsb .sd b{font-family:"SW Display",ui-rounded,sans-serif;font-weight:400}
 `; document.head.appendChild(st) }
 
-  /* ---------- motion ---------- */
+  /* motion */
   const MO = { s: [], ok: false, live: false, asked: false, denied: false }, subs = new Set();
   const needPerm = () => typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
   const changed = () => subs.forEach(f => { try { f() } catch (_) { } });
@@ -72,9 +68,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     return out;
   }
   function armNow(H) { if (!MO.ok) return null; const tr = track(MO.s.filter(x => x.t >= H.t0 - 40), upOf(H.t0)); return tr.length ? Math.round(tr[tr.length - 1].arm) : null }
-  /* the last forward swing before letting go: arm speed (0-1), sideways line (-1 left .. 1 right), wrist twist (spin), and
-     where the arm was at the let-go (rel, degrees; 0 = the bottom/middle of the swing). lo/hi = the arm speeds (deg/s) that
-     map to 0 and 1, so a dart flick and a bowling swing can use their own ranges. */
+  /* the last forward swing before letting go: arm speed (0-1), sideways line (-1 left.. 1 right), wrist twist (spin), and where the arm was at the let-go (rel, degrees; 0 = the bottom/middle of the swing). lo/hi = the arm speeds (deg/s) that map to 0 and 1, so a dart flick and a bowling swing can use their own ranges. */
   function readSwing(win, now, H, o) {
     o = o || {}; const lo = o.lo || 120, hi = o.hi || 520;
     const up = upOf(H.t0), tr = track(win.filter(x => x.t >= H.t0 - 40), up); if (tr.length < 5) return null;
@@ -101,14 +95,8 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     return '';
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-skmo]')) askMotion(true) });
-  /* hold the pad, swing, let go. o: { game, onHold(H), onArm(deg), onThrow(t, H), onFail(), lo, hi, noRel, swipeMin } */
-  /* swk-p2 (from bowl-p2): the swing, read the way the phone is held: like a Wii remote (thumb on the button, phone along the forearm),
-     swung underhand. The arm is a pendulum, so it turns about one level axis whatever way the phone sits in the hand:
-     that axis is found from the swing itself (no guessing from the phone's own axes). The swing comes in runs: the backswing,
-     then the forward swing. Speed = how fast the forward swing turns at its fastest (fingers come off a button a little before
-     the arm reaches the bottom, so the samples just after the let-go count too). Spin = turning the wrist about the forearm
-     (the phone's long side) as you let go, like twisting a Wii remote; letting go late, with the arm already rising, gives less.
-     The line is the player's own aim: the swing never pushes the ball sideways by itself. A tap with no swing never throws. */
+  /* hold the pad, swing, let go. o: { game, onHold(H), onArm(deg), onThrow(t, H), onFail, lo, hi, noRel, swipeMin } */
+  /* The arm is a pendulum, so it turns about one level axis whatever way the phone sits in the hand: that axis is found from the swing itself (no guessing from the phone's own axes). The swing comes in runs: the backswing, then the forward swing. Speed = how fast the forward swing turns at its fastest (fingers come off a button a little before the arm reaches the bottom, so the samples just after the let-go count too). letting go late, with the arm already rising, gives less. The line is the player's own aim: the swing never pushes the ball sideways by itself. A tap with no swing never throws. */
   const BW_POST = 170;
   const BW_IOS = (() => { try { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) } catch (_) { return false } })();
   function bwAxis(win, noLong) { // noLong: leave out turning about the phone's long side (that is the wrist twist when held like a remote)
@@ -144,7 +132,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     const d0 = gs ? (BW_IOS ? gs : gs.map(v => -v)) : [0, 1, 0], dd = d0[0] * ax[0] + d0[1] * ax[1] + d0[2] * ax[2];
     const down = [0, Math.abs(d0[1]) > .35 ? Math.sign(d0[1]) : 1, 0]; void dd; // the forearm = the phone's long side, top end towards the fingers (flipped if the phone is held the other way up), pointing to the hand: at the bottom of the swing the phone feels gravity plus the swing along it (iPhones report it the other way round)
     let tw = 0; for (let i = 1; i < ws.length; i++) { const x = ws[i]; if (x.t < now - 260 || x.t > now + BW_POST) continue; tw += (x.b * down[0] + x.g * down[1] + x.a * down[2]) * clamp((x.t - ws[i - 1].t) / 1000, 0, .1) }
-    const twv = Math.abs(tw) < 14 ? 0 : clamp((Math.abs(tw) - 14) / 60, 0, 1) * Math.sign(tw) * (late ? .55 : 1); // + = turned to the right
+    const twv = Math.abs(tw) < 14 ? 0 : clamp((Math.abs(tw) - 14) / 60, 0, 1) * Math.sign(tw) * (late ? .55 : 1); // = turned to the right
     return { speed: clamp((pk - BW_LO) / (BW_HI - BW_LO), 0, 1) * (late && !o.noLate ? .88 : 1), spin: -twv, line: 0, rel: 0, late, raw: Math.round(pk), tw: Math.round(tw), how: 'swing' };
   }
   function armNow2(H, src) { // the live arm angle for the TV thrower: + = back, - = forward and up. The first big run is the backswing. src = another sample buffer (a game with its own listener)
@@ -155,7 +143,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     let a = 0; for (let i = 1; i < sig.length; i++) a += sig[i].s * sg * clamp((sig[i].t - sig[i - 1].t) / 1000, 0, .1);
     return Math.round(a);
   }
-  const GRIP = { remote: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M26 96l9 11-14 2" fill="#ffd84a"/><rect x="46" y="8" width="38" height="74" rx="10" fill="#1c2540"/><rect x="51" y="16" width="28" height="52" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M53 20h12" stroke="#bfe0ff" stroke-width="4"/><path d="M80 52c14 2 18 12 16 26-2 16-14 26-30 26-14 0-22-8-24-18-1-8 2-14 8-16" fill="#f3c9a8"/><path d="M84 62c6 1 8 4 8 8M84 74c6 1 8 4 7 8M82 86c5 1 6 4 5 7" fill="none" stroke-width="3"/><path d="M48 70c-4-12 0-22 10-22 8 0 10 8 8 14l-3 10" fill="#f3c9a8"/><circle cx="62" cy="52" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>', dart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 30C46 14 74 14 92 26" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M30 30C46 14 74 14 92 26" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M84 18l12 9-14 5" fill="#ffd84a"/><g transform="rotate(-18 60 70)"><rect x="18" y="56" width="80" height="34" rx="9" fill="#1c2540"/><rect x="26" y="61" width="62" height="24" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M30 66h12" stroke="#bfe0ff" stroke-width="4"/></g><path d="M34 98c-6-8-4-20 6-24 8-3 14 2 14 10l-2 12c-2 8-12 10-18 2z" fill="#f3c9a8"/><path d="M40 52c4-8 14-10 20-4 4 4 2 10-4 12l-12 4c-6 2-8-6-4-12z" fill="#f3c9a8"/><circle cx="74" cy="62" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>' }; // swk-p2 how to hold the phone
+  const GRIP = { remote: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M22 20C6 52 8 86 34 106" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M26 96l9 11-14 2" fill="#ffd84a"/><rect x="46" y="8" width="38" height="74" rx="10" fill="#1c2540"/><rect x="51" y="16" width="28" height="52" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M53 20h12" stroke="#bfe0ff" stroke-width="4"/><path d="M80 52c14 2 18 12 16 26-2 16-14 26-30 26-14 0-22-8-24-18-1-8 2-14 8-16" fill="#f3c9a8"/><path d="M84 62c6 1 8 4 8 8M84 74c6 1 8 4 7 8M82 86c5 1 6 4 5 7" fill="none" stroke-width="3"/><path d="M48 70c-4-12 0-22 10-22 8 0 10 8 8 14l-3 10" fill="#f3c9a8"/><circle cx="62" cy="52" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>', dart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><g stroke="#2a1a33" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 30C46 14 74 14 92 26" fill="none" stroke="#ffd84a" stroke-width="7"/><path d="M30 30C46 14 74 14 92 26" fill="none" stroke="#2a1a33" stroke-width="2" stroke-dasharray="0 9"/><path d="M84 18l12 9-14 5" fill="#ffd84a"/><g transform="rotate(-18 60 70)"><rect x="18" y="56" width="80" height="34" rx="9" fill="#1c2540"/><rect x="26" y="61" width="62" height="24" rx="5" fill="#4fa3ff" stroke-width="2"/><path d="M30 66h12" stroke="#bfe0ff" stroke-width="4"/></g><path d="M34 98c-6-8-4-20 6-24 8-3 14 2 14 10l-2 12c-2 8-12 10-18 2z" fill="#f3c9a8"/><path d="M40 52c4-8 14-10 20-4 4 4 2 10-4 12l-12 4c-6 2-8-6-4-12z" fill="#f3c9a8"/><circle cx="74" cy="62" r="3" fill="#fff" stroke="none" opacity=".7"/></g></svg>' }; // how to hold the phone
   function pad(el, o) {
     let hold = null, used = false;
     el.addEventListener('pointerdown', e => { e.preventDefault(); if (used || (o.can && !o.can())) return; try { el.setPointerCapture(e.pointerId) } catch (_) { } if (needPerm() && !MO.ok && !MO.asked) askMotion();
@@ -166,7 +154,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       if (!hold || e.pointerId !== hold.id) return; const H = hold; hold = null; el.classList.remove('dn');
       if (cancel) { clearInterval(H.iv); o.onHold && o.onHold(false); return }
       const now = performance.now();
-      if (o.v2 && MO.ok && !H.post) { H.post = true; used = true; el.classList.add('off'); setTimeout(() => { H.post = false; finish(H, now) }, BW_POST); return } // swk-p2 the arm keeps going a moment after the thumb lifts
+      if (o.v2 && MO.ok && !H.post) { H.post = true; used = true; el.classList.add('off'); setTimeout(() => { H.post = false; finish(H, now) }, BW_POST); return } // the arm keeps going a moment after the thumb lifts
       finish(H, now);
     };
     const finish = (H, now) => {
@@ -175,7 +163,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       let t = MO.ok && win.length > 4 ? (o.v2 ? readSwing2(win, now, H, o) : readSwing(win, now, H, o)) : null;
       if (!t || t.speed < .02 && t.how === 'swing') t = readSwipe(H.pts, { min: o.swipeMin }) || (t && t.speed >= .02 ? t : null);
       if (!t) { used = false; el.classList.remove('off'); o.onHold && o.onHold(false); L.toast && L.toast(MO.ok ? (o.v2 ? (o.hint || 'Hold with the phone up, swing back, then forward, and let go') : 'Swing your arm forward while you hold, then let go') : 'Hold and swipe up', 2600); return }
-      try { if (t.how === 'swing') ((d) => setTimeout(() => L.g('dbg', d), 600))(/* lagfix-p1 throw first, swing log after */ { g: o.game, r: t, rel: Math.round(now - H.t0), s: win.filter(x => x.t >= H.t0 - 300).slice(o.v2 ? -120 : -90).map(x => [Math.round(x.t - H.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g), x.gx == null ? null : Math.round(x.gx * 10) / 10, x.gx == null ? null : Math.round(x.gy * 10) / 10, x.gx == null ? null : Math.round(x.gz * 10) / 10]), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { }
+      try { if (t.how === 'swing') ((d) => setTimeout(() => L.g('dbg', d), 600))(/* throw first, swing log after */ { g: o.game, r: t, rel: Math.round(now - H.t0), s: win.filter(x => x.t >= H.t0 - 300).slice(o.v2 ? -120 : -90).map(x => [Math.round(x.t - H.t0), Math.round(x.a), Math.round(x.b), Math.round(x.g), x.gx == null ? null : Math.round(x.gx * 10) / 10, x.gx == null ? null : Math.round(x.gy * 10) / 10, x.gx == null ? null : Math.round(x.gz * 10) / 10]), ua: navigator.userAgent.slice(0, 80) }) } catch (_) { }
       if (o.once !== false) { used = true; el.classList.add('off') } L.buzz && L.buzz([20, 30, 60]);
       o.onThrow(t, H);
     };
@@ -183,7 +171,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     return { reset() { used = false; el.classList.remove('off') } };
   }
 
-  /* ---------- 3D: three.js, textures, the players' characters ---------- */
+  /* 3D: three.js, textures, the players' characters */
   let LIBS = null;
   const libs = (phys) => LIBS || (LIBS = Promise.all([import('./vendor/three.module.min.js'), phys === false ? null : import('./vendor/cannon-es.js')]).then(([T, C]) => ({ T, C })));
   function canvasTex(T, w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping } return t }

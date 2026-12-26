@@ -1,12 +1,4 @@
-/* Keeps a one-phone game through a refresh or a closed tab.
-   The rules only depend on what goes into them: taps, timers, the clock and the dice. Those are written down in order,
-   and after a refresh the same list is played through the rules again, which gives back exactly the same game.
-     const keep = LaviKeep('tvbowl');
-     keep.on('tap', m => G.input(st, ME, m, ctx));   what each kind of event does
-     keep.do('tap', m);                              write it down, then do it
-     keep.after(ms, fn), keep.cancel(id)             timers that survive too
-     keep.out(fn)                                    drawing and sound: real clock and dice, silent while catching up
-     keep.start(head) / keep.resume(stateOf) / keep.end() */
+/* Keeps a one-phone game through a refresh or a closed tab. The rules only depend on what goes into them: taps, timers, the clock and the dice. Those are written down in order, and after a refresh the same list is played through the rules again, which gives back exactly the same game. const keep = LaviKeep('tvbowl'); keep.on('tap', m => G.input(st, ME, m, ctx)); what each kind of event does keep.do('tap', m); write it down, then do it keep.after(ms, fn), keep.cancel(id) timers that survive too keep.out(fn) drawing and sound: real clock and dice, silent while catching up keep.start(head) / keep.resume(stateOf) / keep.end */
 (function () {
   'use strict';
   const SLOT = 'lavi-keep', MAX_AGE = 30 * 60e3, MAX_SIZE = 600e3, SAVE_EVERY = 1500;

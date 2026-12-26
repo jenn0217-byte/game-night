@@ -1,7 +1,7 @@
 /* Made by tools/one-phone-rules.js from server/games/tvdg.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// tvdg-p1 (Dec 21, Jen: "i want both of them, on both devices"): the phone's Draw & Guess (Draw Something style) on the TV.
-// Two players take turns: the drawer picks a word and draws it on their phone, the drawing appears on the TV as it is drawn,
+// the phone's Draw & Guess (Draw Something style) on the TV.
+// Two players take turns: the drawer picks a word and draws it on their phone, the drawing appears on the TV as it is drawn
 // the other player spells the word from letter tiles on their phone. Keep the streak alive. Team game: you play together.
 // A computer player fills the other seat for one person (it draws simple pictures and guesses).
 'use strict';
@@ -83,6 +83,5 @@ const tvdg = {
   _t: { CLIP, W, letters },
 };
 module.exports = [tvdg];
-/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvdg"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvdg"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvdg"})||module.exports})();

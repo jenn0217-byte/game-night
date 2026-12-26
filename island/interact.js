@@ -1,4 +1,4 @@
-// isl-ix: the body really uses the furniture. Seats are measured on each model (cushion height by a ray, backrest, seat front),
+// isl-ix: the body really uses the furniture. Seats are measured on each model (cushion height by a ray, backrest, seat front)
 // people sit back on deep sofas with legs out, dangle on chairs, lie down on beds / bunk / hammock, take a bath, and use
 // things (TV, radio, lamps, fridge, stove, sink, washer, fish tank, books, laptop, desk, plants). Furniture blocks walking.
 // Lavi uses her cat bed, cat tower and scratching post. One person per seat spot.
@@ -76,7 +76,7 @@ export function initIX(E) {
     else c = [[0, lb.z1 + .3], [0, lb.z1 + .55], [0, lb.z1 + .8]];
     for (const [lx, lz] of c) { const w = toW(I, m, lx, lz); if (!api.blocks(w[0], w[1], .12, b => b.u === I.u) && E.inHouse(w[0], w[1])) return w }
     const w = toW(I, m, c[0][0], c[0][1]); return E.inHouse(w[0], w[1]) ? w : [pl.x, pl.z] }
-  // ---- seat / lie pose each frame ----
+  // seat / lie pose each frame
   const _q = new T.Quaternion(), _qy = new T.Quaternion(), _qx = new T.Quaternion(), _e = new T.Euler(), Y = new T.Vector3(0, 1, 0), X = new T.Vector3(1, 0, 0);
   function lieQuat(ry, tilt) { _qy.setFromAxisAngle(Y, ry); _qx.setFromAxisAngle(X, -(Math.PI / 2 - (tilt || .1))); return _qy.clone().multiply(_qx) }
   function seatTarget(s) { const ix = s.ix; if (ix.kind === 'lie') { const L = .86, tilt = .1; const fx = Math.sin(s[2]), fz = Math.cos(s[2]); // the head lands on the pillow, feet toward the foot end
@@ -93,7 +93,7 @@ export function initIX(E) {
     pl.x = tg.x + (st[0] - tg.x) * u; pl.z = tg.z + (st[1] - tg.z) * u; const gy = s.ix.gy || 0; r.position.set(pl.x, gy + (tg.y - gy) * (1 - u) + Math.sin(u * Math.PI) * (s.ix.up ? .3 : .05), pl.z);
     const away = Math.atan2(st[0] - tg.x, st[1] - tg.z); if (tg.q) { _qy.setFromAxisAngle(Y, away); r.quaternion.copy(tg.q).slerp(_qy, u); pl.ry = away } else { pl.ry = s[2]; r.rotation.set(0, s[2], 0) }
     if (u > .3 && pl.anim !== 'walk') anim(pl, 'walk'); if (u >= 1) { r.rotation.set(0, pl.ry, 0); pl.busy = null; anim(pl, 'idle') } };
-  // ---- arms and legs fitted to the furniture, after the clip ----
+  // arms and legs fitted to the furniture, after the clip
   const _v = new T.Vector3(), _v2 = new T.Vector3();
   api.poseTick = (pl) => { const b = pl.busy; if (!b || !pl.p.root.visible) return; const s = b.s, ix = s && s.ix; if (!ix) return; const fwd = new T.Vector3(Math.sin(s[2]), 0, Math.cos(s[2])); const w = b.k === 'sit' ? ease(Math.min(1, b.t / .42)) : b.k === 'rise' ? 1 - ease(Math.min(1, b.t / .3)) : 1; if (w <= 0) return;
     if (b.k === 'sit' || (b.k === 'rise' && ix.kind !== 'lie')) { if (ix.kind === 'lie') { // hands rest on the tummy
@@ -102,7 +102,7 @@ export function initIX(E) {
       if (ix.legs === 'out') { const lap = E.boneOf(pl, 'hips'); if (lap) { const t = lap.getWorldPosition(new T.Vector3()).add(fwd.clone().multiplyScalar(.13)).add(new T.Vector3(0, .05, 0)); const r = new T.Vector3(-fwd.z, 0, fwd.x); E.reach(pl, 'R', t.clone().add(r.clone().multiplyScalar(-.05)), w * .7); E.reach(pl, 'L', t.clone().add(r.multiplyScalar(.05)), w * .7) } } }
     if (b.k === 'use') usePose(pl, b, w) };
   api.poseUse = (pl) => { const b = pl.busy; if (b && b.k === 'use') usePose(pl, b, 1) };
-  // ---- using things ----
+  // using things
   api.useBegin = (pl, s) => { const ix = s.ix, m = room.items.get(ix.u); if (!m) return; const I = infoOf(ix.u, m); const k = I.use.kind; const dur = { toggle: 1.0, lamp: .9, snack: 2.8, cook: 3.4, sandwich: 2.8, wash: 2.6, laundry: 3.2, feed: 2.4, read: 5, type: 4, write: 4, water: 1.6, lavi: 1.0, coat: 1.4 }[k] || 1.5;
     pl.busy = { k: 'use', s, t: 0, dur, kind: k, u: ix.u }; pl.x = s.ix.stand[0]; pl.z = s.ix.stand[1]; pl.ry = s[2]; anim(pl, 'idle'); E.hint(pl, '<i>B</i> Stop');
     const hp = handPoint(I, m); const nm = pl.name;
@@ -139,7 +139,7 @@ export function initIX(E) {
     if (k === 'paper') { const p = new T.Mesh(new T.BoxGeometry(.22, .005, .28), M(0xfffaf0)); g.add(p); const pc = new T.Mesh(new T.CylinderGeometry(.008, .008, .14, 6), M(0xffd447)); pc.rotation.z = 1.2; pc.position.set(.05, .02, .02); g.add(pc); g.position.copy(at); g.position.y += .01 }
     if (k === 'pan') { const p = new T.Mesh(new T.CylinderGeometry(.14, .12, .04, 20), M(0x3a3a46)); g.add(p); const h = new T.Mesh(new T.BoxGeometry(.2, .02, .03), M(0x3a3a46)); h.position.x = .22; g.add(h); const c = new T.Mesh(new T.CylinderGeometry(.11, .11, .04, 20), M(0xf2b45a)); c.position.y = .04; c.visible = false; g.add(c); g.userData.cake = c; g.position.copy(at); g.position.y += .02 }
     E.inkify(g, .004); E.sc.add(g); return g }
-  // ---- lights, TV, radio, firefly jar: shown on the furniture itself ----
+  // lights, TV, radio, firefly jar: shown on the furniture itself
   const night = () => E.night();
   function isOn(u, it) { if (on[u] != null) return on[u]; return /lamp/.test(it) ? night() > .45 : false }
   api.isOn = isOn;
@@ -161,11 +161,11 @@ export function initIX(E) {
   function drawTV(L, t) { const g = L.cv.getContext('2d'), w = 128, h = 96; const k = Math.floor(t / 4) % 3; g.fillStyle = ['#7cc3ee', '#ffd6e8', '#c9f2c7'][k]; g.fillRect(0, 0, w, h); g.fillStyle = '#7cd35a'; g.fillRect(0, h * .72, w, h * .28);
     const x = (t * 30) % (w + 40) - 20; g.fillStyle = '#fff'; g.beginPath(); g.arc(x, h * .55 - Math.abs(Math.sin(t * 6)) * 12, 9, 0, 7); g.fill(); g.fillStyle = '#ffb3d1'; g.beginPath(); g.arc(x - 6, h * .5 - Math.abs(Math.sin(t * 6)) * 12, 3, 0, 7); g.arc(x + 6, h * .5 - Math.abs(Math.sin(t * 6)) * 12, 3, 0, 7); g.fill();
     g.fillStyle = '#ffd447'; g.beginPath(); g.arc(w * .82, h * .2, 9, 0, 7); g.fill(); for (let i = 0; i < 3; i++) { g.fillStyle = '#fff'; g.beginPath(); g.arc(((t * 12 + i * 50) % (w + 30)) - 15, 14 + i * 9, 7, 0, 7); g.fill() } L.tx.needsUpdate = true }
-  // ---- little effects ----
+  // little effects
   function bubbles(x, y, z, n) { for (let i = 0; i < n; i++) { const d = el('iheart', '○'); d.style.color = '#bfe8ff'; fx.push({ d, t: -i * .05, x: x + (Math.random() - .5) * .3, z: z + (Math.random() - .5) * .2, y }) } }
   function puff(x, y, z) { const d = el('iheart', '☁'); d.style.color = '#ffffff'; fx.push({ d, t: 0, x, z, y }) }
   let actx = null; function melody() { try { if (window.LSK && window.LSK.muted) return; actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const n = [523, 659, 784, 659, 698, 880, 784, 523]; n.forEach((f, i) => { const o = actx.createOscillator(), gn = actx.createGain(); o.type = 'sine'; o.frequency.value = f; gn.gain.setValueAtTime(0, actx.currentTime + i * .22); gn.gain.linearRampToValueAtTime(.05, actx.currentTime + i * .22 + .03); gn.gain.linearRampToValueAtTime(0, actx.currentTime + i * .22 + .2); o.connect(gn); gn.connect(actx.destination); o.start(actx.currentTime + i * .22); o.stop(actx.currentTime + i * .22 + .22) }) } catch (e) { } }
-  // ---- Lavi and her furniture ----
+  // Lavi and her furniture
   api.catSpot = (u, it) => { const m = room.items.get(u); if (!m) return null; const I = infoOf(u, m); const [cx, cz] = toW(I, m, (I.lb.x0 + I.lb.x1) / 2, (I.lb.z0 + I.lb.z1) / 2);
     if (it === 'catbed') { const ys = 0; return { x: cx, z: cz, y: Math.max(.06, (I.lb.y0 + .1)), mode: 'nap', ax: cx, az: cz + (I.lb.z1 - I.lb.z0) / 2 + .2 } }
     if (it === 'cattower') { const top = I.lb.y1; const [tx, tz] = toW(I, m, -.2 * I.sc, 0); return { x: tx, z: tz, y: top - .02, mode: 'sit', ax: cx, az: cz + .5 } }

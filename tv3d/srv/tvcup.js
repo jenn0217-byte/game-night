@@ -1,21 +1,19 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcup.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// cup-tv-p1 Cup Pong on the TV (Dec 4), 1-6 players. Same table, cups and ball flight as the phone game (model copied by build_cup.py).
+// Cup Pong on the TV, 1-6 players. Same table, cups and ball flight as the phone game (model copied by build_cup.py).
 // Two teams (1 v 1, or the group split in two; solo plays the computer). Each turn the team's next thrower gets 2 balls and flicks them
 // on their phone; the server flies each ball with the phone's physics, so the TV and every phone see the same shot. Sink both = balls
 // back. Re-racks at 6 and 3 cups like the phone. First team to clear the other rack wins. After 12 rounds each, most cups sunk wins
 // (ties share it). The TV watches from behind the thrower, like the phone.
 'use strict';
 const M = (function(){var module={exports:{}},exports=module.exports;
-/* cup-tv-p1 Cup Pong rules model copied from the phone by build/build_cup.py. Do not edit by hand. */
+/* Cup Pong rules model copied from the phone by build/build_cup.py. Do not edit by hand. */
 'use strict';
 const cur=()=>null;
 const CP={F:213.6296,Dc:47.6644,Hc:93.5198,th:.8942,ct:Math.cos(.8942),st:Math.sin(.8942),cy:101.46,cy0:101.4597,H:185,SH:0,
   R:3.4369,S:7.3534,ZB:66.5428,rb:2.05,CH:9.513,br:1.5,TW:27.2,TWo:28.154,TL:76.3406,TLo:77.397,ZN:-70,g:450,Z0:-10.27,FL:-76,flip:false,
   kN:2.2176,P0:.52,GAIN:150,ZC:58,AX:-.5811,AZ:.5495};
-/* v31 cameras. std: the throwing view (fitted to Jen's screenshots). rep: GamePigeon's replay view of the other player's turn, fitted
-   (19 points, residual 0.12) to a GamePigeon replay frame: the same lens placed behind YOUR end of the table, looking up the table at
-   the thrower. Both live in your own world: the rack you throw at is at +Z, your own rack is its mirror at -Z (cpM). */
+/* Both live in your own world: the rack you throw at is at +Z, your own rack is its mirror at -Z (cpM). */
 CP.cams={std:{Zc:-47.6644,Hc:93.5198,th:.8942,F:213.6296,cy0:101.4597},rep:{Zc:-116.02,Hc:95.635,th:.886,F:206.56,cy0:86.251}};
 CP.MZ=CP.ZN+CP.TL;CP.kcap=1.12;
 const cpM=(x,z)=>[-x,CP.MZ-z];
@@ -23,13 +21,12 @@ function cpCam(c){CP.Dc=-c.Zc;CP.Hc=c.Hc;CP.th=c.th;CP.ct=Math.cos(c.th);CP.st=M
 function cpCamMix(a,b,u){const m=k=>a[k]+(b[k]-a[k])*u;return {Zc:m('Zc'),Hc:m('Hc'),th:m('th'),F:m('F'),cy0:m('cy0')}}
 const CPPOS={};
 function cpPos(n){if(CPPOS[n])return CPPOS[n].map(q=>q.slice());const out=[],S=CP.S,RZ=S*.866,ZB=CP.ZB,tri=rows=>{let z=ZB;rows.forEach(k=>{for(let i=0;i<k;i++)out.push([(i-(k-1)/2)*S,z]);z-=RZ})};
-  if(n===10)tri([4,3,2,1]);else if(n===6){/* GamePigeon sets the 6-cup triangle about half a row forward (measured on the clip) */tri([3,2,1]);out.forEach(q=>q[1]-=3.0)}else if(n===4)tri([1,2,1]);else if(n===3){/* GamePigeon sets the 3-cup triangle 4.7 further forward (measured twice: last-cup screenshot and replay frame) */tri([2,1]);out.forEach(q=>q[1]-=4.7)}else if(n===2){out.push([0,ZB],[0,ZB-S])}else for(let i=0;i<n;i++)out.push([0,ZB-2-i*S]);CPPOS[n]=out;return out.map(q=>q.slice())}
+  if(n===10)tri([4,3,2,1]);else if(n===6){tri([3,2,1]);out.forEach(q=>q[1]-=3.0)}else if(n===4)tri([1,2,1]);else if(n===3){tri([2,1]);out.forEach(q=>q[1]-=4.7)}else if(n===2){out.push([0,ZB],[0,ZB-S])}else for(let i=0;i<n;i++)out.push([0,ZB-2-i*S]);CPPOS[n]=out;return out.map(q=>q.slice())}
 const cpLeft=a=>(a||[]).filter(Boolean).length;
 const cpRack=()=>[1,1,1,1,1,1,1,1,1,1];
-/* automatic re-racks like GamePigeon: a new triangle at 6 left and at 3 left; otherwise cups stay where they are */
+/* otherwise cups stay where they are */
 function cpRerack(a){const left=cpLeft(a),n=a.length;for(const k of [6,3])if(left===k&&n>k)return Array(k).fill(1);return a}
 function cpSim(cups,a,d,v){const P=cpPos(cups.length),nv=(v||0)>=4,n7=(v||0)>=8,n9=(v||0)>=9,CH=n7?CP.CH:(v||0)>=6?12:(v||0)>=5?16:13,grav=n9?530:n7?CP.g:nv?400:330,
-  /* v9: GamePigeon's arc, fitted to a tracked GamePigeon throw (19 frames, error under 1%): 0.80s to the back row, apex at 62% of the flight */
   T=n9?.617+Math.max(0,d-CP.Z0)/420:n7?.74+Math.max(0,d-CP.Z0)/420:nv?.72+Math.max(0,d-CP.Z0)/1400:.5+Math.max(0,d-CP.Z0)/900,Y0=CP.br,
   b={x:0,y:Y0,z:CP.Z0,vx:a/T,vy:(CH-Y0+.5*grav*T*T)/T,vz:(d-CP.Z0)/T};
   return {b,P,cups:cups.slice(),t:0,done:false,made:-1,inT:0,in0:null,rims:0,bounces:0,T,nv,CH,land:-1,alpha:1,
@@ -84,7 +81,7 @@ const HITS = new Map();
 function find(cups) { const key = cups.join(''); if (HITS.has(key)) return HITS.get(key); const hits = []; if (HITS.size > 200) HITS.clear(); HITS.set(key, hits); for (let X = -44; X <= 44; X += 2) for (let d = M.CP.Z0 + 12; d <= M.CP.TL + 16; d += 1.5) { if (fly(cups, X, d).made >= 0) hits.push({ X, d }) } return hits }
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) };
 function plan(cups, wob) {
-  let t = null; /* cupq-p1 */ const NX = 45, ND = Math.floor((M.CP.TL + 16 - M.CP.Z0 - 12) / 1.5) + 1;
+  let t = null;  const NX = 45, ND = Math.floor((M.CP.TL + 16 - M.CP.Z0 - 12) / 1.5) + 1;
   if (!HITS.has(cups.join(''))) for (let i = 0; i < 900 && !t; i++) { const X = -44 + 2 * Math.floor(Math.random() * NX), d = M.CP.Z0 + 12 + 1.5 * Math.floor(Math.random() * ND); if (fly(cups, X, d).made >= 0) t = { X, d } }
   if (!t) { const H = find(cups); t = H.length ? H[Math.floor(Math.random() * H.length)] : { X: gauss() * 15, d: M.CP.Z0 + 40 } }
   return { X: +Math.max(-60, Math.min(60, t.X + gauss() * wob[0])).toFixed(2), d: +Math.max(M.CP.Z0 + 12, Math.min(M.CP.TL + 16, t.d + gauss() * wob[1])).toFixed(1) };
@@ -93,7 +90,7 @@ function fly(cups, X, d) { const s = M.cpSim(cups, X, d, 9); let n = 0; while (!
 function arm(st, ctx) {
   ctx.cancel(st.tm); const s = st.shooter, k = ++st.k, cpu = s === 'cpu', self = cpu || (!ctx.isOn(s) && !(ctx.isBot && ctx.isBot(s)));
   if (self) { st.dl = null; st.tm = ctx.after(1800 + Math.random() * 900, () => { if (st.phase !== 'aim' || st.shooter !== s || st.k !== k) return;
-    const w = !cpu ? 1 : ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .6 : 1 /* cpulv-p1 */, t = plan(st.cups[other(st.team)], cpu ? [3.6 * w, 3 * w] : [7, 6]); shoot(st, s, t.X, t.d, ctx) }); return }
+    const w = !cpu ? 1 : ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .6 : 1 , t = plan(st.cups[other(st.team)], cpu ? [3.6 * w, 3 * w] : [7, 6]); shoot(st, s, t.X, t.d, ctx) }); return }
   const t = THROW_MS * ctx.tmul; st.dl = Date.now() + t;
   st.tm = ctx.after(t, () => { if (st.phase === 'aim' && st.shooter === s && st.k === k) shoot(st, s, 0, M.CP.Z0 + 14, ctx, true) });
 }
@@ -116,7 +113,6 @@ function shoot(st, s, X, d, ctx, timeout) {
     startTurn(st, nx, ctx);
   });
 }
-// GamePigeon-style automatic re-rack: a fresh triangle at 6 left and at 3 left
 function rerack(st, t) { const a = st.cups[t], b = M.cpRerack(a); if (b === a) return null; st.cups[t] = b; return { t, n: b.length, k: st.k } }
 const nm = (ctx, s) => s === 'cpu' ? 'The computer' : ctx.names[s] || s;
 const teamName = (st, ctx, t) => st.T[t].map(s => nm(ctx, s)).join(' and ');
@@ -131,6 +127,5 @@ function end(st, ctx) {
 }
 module.exports._t = { find, plan, fly, M };
 
-/* spx-p2 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvcup"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvcup"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvcup"})||module.exports})();

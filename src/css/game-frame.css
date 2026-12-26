@@ -1,0 +1,286 @@
+/* full-screen game frame */
+body.ingame .top {
+  display: none;
+}
+body.ingame .wrap {
+  padding-block: 8px 10px;
+  gap: 8px;
+}
+body.ingame #view {
+  gap: 10px;
+}
+.bar h1 {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.25rem;
+}
+.bar .pill {
+  flex: none;
+}
+.drawer {
+  flex: none;
+}
+.drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--surface);
+}
+.drawer > summary::-webkit-details-marker {
+  display: none;
+}
+.drawer[open] > summary {
+  position: fixed;
+  z-index: 31;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: max(14px, env(safe-area-inset-right, 0px));
+}
+.drawer[open] > summary::after {
+  content: '  \2715';
+}
+.drawer .dbody {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(560px, 100%);
+  bottom: 0;
+  max-height: 82vh;
+  overflow: auto;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);
+  padding: 14px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: up 0.3s var(--ease) both;
+}
+.dgrab {
+  width: 40px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--sunk);
+  align-self: center;
+  flex: none;
+}
+.sheetpanel {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: min(560px, 100%);
+  bottom: 0;
+  z-index: 20;
+  max-height: 62vh;
+  overflow: auto;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.18) !important;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  animation: up 0.3s var(--ease) both;
+}
+.actionbar {
+  display: flex;
+  gap: 10px;
+}
+.actionbar .btn {
+  flex: 1;
+}
+.cvwrap.felt {
+  background: #d3d3d8;
+  border-radius: 12px;
+}
+.ocean {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+#sea-main {
+  width: 100%;
+  margin-inline: auto;
+}
+.seg {
+  display: flex;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+  padding: 8px 6px;
+  font-weight: 900;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.seg button.on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.ocean rect[data-act] {
+  cursor: crosshair;
+}
+.bomb {
+  animation: bomb 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes bomb {
+  from {
+    transform: translateY(-40px) scale(2.2);
+    opacity: 0.3;
+  }
+  88% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 0;
+  }
+}
+.appear {
+  animation: appear 0.3s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.fire {
+  animation: flick 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes flick {
+  to {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+}
+.led {
+  display: flex;
+  justify-content: space-around;
+  background: #111;
+  border-radius: 14px;
+  padding: 12px;
+}
+.led span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.led small {
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+.led b {
+  font-family: 'Courier New', monospace;
+  color: #ff3b30;
+  font-size: 2.4rem;
+}
+body.ingame #toast {
+  bottom: auto;
+  top: 6px;
+  margin-top: 0;
+  font-size: 0.82rem;
+  padding: 8px 14px;
+  animation-name: toastdown;
+  background: rgba(17, 17, 20, 0.88);
+  text-align: center;
+}
+@keyframes toastdown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+/* iOS layer */
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+html.ingame,
+html.ingame body {
+  overflow: hidden;
+  height: 100%;
+}
+.phoneinfo {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 800;
+  margin: 0;
+  word-break: break-word;
+}
+/* practice mode */
+.pill.swap {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.prac {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: 1.5px dashed var(--hair);
+  background: var(--soft);
+  padding: 12px 14px;
+  color: var(--ink);
+}
+.prac div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.prac span {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.prac i {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 1.2rem;
+}
+.prac.on {
+  border: 0;
+  background: var(--pop);
+  flex-wrap: wrap;
+}
+.prac.on span {
+  color: var(--pop-ink);
+  opacity: 0.8;
+}
+.prac.on .btn {
+  flex: none;
+  padding: 9px 14px;
+  background: var(--surface);
+}
+.pill.practice {
+  background: var(--pop);
+  color: var(--pop-ink);
+}
+.pill.practice .dot {
+  background: var(--pop-ink);
+}

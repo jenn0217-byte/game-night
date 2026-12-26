@@ -1,4 +1,4 @@
-// Sunset Isle at play (isl-s2): the boat between the islands, the waterfall cave (crystals, chest, pool),
+// Sunset Isle at play (isl-s2): the boat between the islands, the waterfall cave (crystals, chest, pool)
 // the hot spring, the juice bar, the hut porch, the lookout view, beach shells and bugs over there.
 import { SX, SZ, CX, CZ, CAVE_R, SPRING, LAG, where, waterKind } from './sunset.js';
 export function initIsle(E) {
@@ -12,7 +12,7 @@ export function initIsle(E) {
   const done = id => R.projOf(st(), id).done;
   api.where = pl => where((pl || [...P.values()][0] || { x: 0 }).x);
   api.waterKind = waterKind;
-  /* ---------- the boat ---------- */
+  /* the boat */
   const BS = 1.3; // boat scale: room for four
   const boat = new T.Group(); const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .7 }, o || {}));
   { const L0 = 3.3, W0 = 1.35; const shape = new T.Shape(); shape.moveTo(0, L0 / 2); shape.quadraticCurveTo(W0 / 2 + .05, L0 / 4, W0 / 2, -L0 / 2 + .2); shape.quadraticCurveTo(W0 / 2 - .05, -L0 / 2, 0, -L0 / 2); shape.quadraticCurveTo(-W0 / 2 + .05, -L0 / 2, -W0 / 2, -L0 / 2 + .2); shape.quadraticCurveTo(-W0 / 2 - .05, L0 / 4, 0, L0 / 2);
@@ -54,7 +54,7 @@ export function initIsle(E) {
       pls.forEach((p, i) => { p.busy = null; p.x = m.sx - f2[0] * (.4 + i * .9); p.z = m.sz - f2[1] * (.4 + i * .9); p.y = E.groundY(p.x, p.z); p.ry = m.ry + Math.PI; anim(p, 'idle') });
       lavi.x = m.sx - f2[0] * 1.9; lavi.z = m.sz - f2[1] * 1.9; E.camOv(null); E.fog(34, 80); E.camCut(m.sx, m.sz); setTimeout(() => E.fade(false), 140);
       say(atHome ? 'Home on Lavi Island 🏡' : 'Welcome to Sunset Isle! 🌴 Walk up to the waterfall', 3400, '#42c99a') }, 380) } }
-  /* ---------- the cave ---------- */
+  /* the cave */
   const MOUTH = SUN.mouth, EXIT = SUN.exit;
   function cave(v) { const pls = [...P.values()]; if (pls.some(p => p.busy)) { say('Wait until everyone is free', 1600); return } E.fade(true); sfx('pick');
     setTimeout(() => { pls.forEach((p, i) => { if (v) { p.x = CX - .5 + i * 1.0; p.z = CZ + CAVE_R * .82 - 1.5; p.ry = Math.PI } else { p.x = MOUTH[0] - .5 + i * 1.0; p.z = MOUTH[1] + .7; p.ry = 0 } p.y = E.groundY(p.x, p.z); anim(p, 'idle') });
@@ -62,11 +62,11 @@ export function initIsle(E) {
       if (v) say(api.caveNew() ? 'The waterfall cave ✨ Crystals glow in here' : 'The waterfall cave ✨', 3000, '#b98be0') }, 380) }
   api.caveNew = () => { const S = st(), d = E.day(); return !((S.chest || {})[d]) || gemsLeft(S, d) > 0 };
   function gemsLeft(S, d) { const taken = (S.gems || {})[d] || []; return SUN.crystals.length - taken.length }
-  /* ---------- the hot spring ---------- */
+  /* the hot spring */
   function soak(pl) { const sx = SX + SPRING[0], sz = SZ + SPRING[1], r = SPRING[2] * .5; const used = [...P.values()].filter(q => q !== pl && q.busy && q.busy.s && q.busy.s[3] === 'spring').map(q => Math.atan2(q.z - sz, q.x - sx));
     let a = Math.atan2(pl.z - sz, pl.x - sx); for (const u of used) if (Math.abs(Math.atan2(Math.sin(a - u), Math.cos(a - u))) < .9) a = u + 1.4; const x = sx + Math.cos(a) * r, z = sz + Math.sin(a) * r;
     E.sitDown(pl, [x, z, Math.atan2(x - sx, z - sz), 'spring', -.02]); send(pl, { k: 'soak' }); setTimeout(() => { say(`${pl.name} is soaking in the hot spring… ahh ♨️`, 2600, '#7fd8d0'); E.hearts() }, 900) }
-  /* ---------- what A does over here ---------- */
+  /* what A does over here */
   api.acts = pl => { if (ride) return { k: 'none', txt: '' }; const w = where(pl.x), S = st(), d = E.day();
     if (w === 'home') { if (dd(pl, HOME.sx, HOME.sz) < 1.4 && atHome) return { k: 'isl', a: 'sail', txt: 'Sail to Sunset Isle ⛵' }; return null }
     if (w === 'cave') { if (dd(pl, EXIT[0], EXIT[1]) < 1.2) return { k: 'isl', a: 'caveout', txt: 'Go out' };
@@ -89,7 +89,7 @@ export function initIsle(E) {
     if (n.a === 'gem') { if (E.bagFull()) return; const id = R.gemsFor(d, SUN.crystals.length)[n.i]; const G = R.byId(R.GEMS, id); const fresh = !((S.book.gem || {})[id]); send(pl, { k: 'catch', t: 'gem', it: id, gi: n.i }); anim(pl, 'cheer', {}); pl.cheerT = 1.4; sfx('catch'); E.holdUp(pl, G[3], 'gem'); E.zoomOn(pl, 2400); E.catchCard(pl, { t: 'gem', id }, fresh ? '<em>NEW!</em> Into the basket' : 'Into the basket'); return }
     if (n.a === 'juice') { send(pl, { k: 'juice' }); anim(pl, 'cheer', {}); pl.cheerT = 1.4; sfx('pick'); const J = ['mango 🥭', 'pineapple 🍍', 'strawberry 🍓', 'coconut 🥥', 'watermelon 🍉']; say(`${pl.name} had a ${J[Math.floor(Math.random() * J.length)]} juice!`, 2400, '#ff8a5c'); E.sparkle(pl.x, pl.z); return }
     if (n.a === 'view') { const Lo = E.XB.SITES.lookout, y = hAt(Lo[0], Lo[1]); pl.busy = { k: 'isview', t: 0 }; anim(pl, 'idle'); E.camOv({ p: [Lo[0] + 3, y + 4.2, Lo[1] + 3.5], t: [40, 0, 8] }); E.fog(120, 360); say('You can see Lavi Island from up here! 🏝️', 3600, '#7cc3ee'); hint(pl, ''); return } };
-  /* ---------- each day: shells on the beach, crystals, the chest, the hill rocks ---------- */
+  /* each day: shells on the beach, crystals, the chest, the hill rocks */
   const shellSpots = []; for (let i = 0; i < 30; i++) { const a = (i + .4) / 30 * 6.283; for (const k of [.9, .88, .92]) { const x = SX + Math.cos(a) * 22 * k, z = SZ + Math.sin(a) * 16 * k; if (hAt(x, z) > -.15 && hAt(x, z) < .3 && Math.hypot(x - AWAY.x, z - AWAY.z) > 3) { shellSpots.push([x, z]); break } } }
   let sDay = '', blocked = null;
   const BLK = [[SUN.block[0] - .1, SUN.block[1] - .55, .45], [SUN.block[0] + .1, SUN.block[1], .45], [SUN.block[0] - .1, SUN.block[1] + .55, .45]];
@@ -98,7 +98,7 @@ export function initIsle(E) {
     const tk = (S.gems || {})[d] || []; SUN.crystals.forEach((c, i) => { const on = !tk.includes(i); c.g.scale.setScalar(on ? 1 : .55); c.m.opacity = on ? .92 : .45 });
     const op = !!(S.chest || {})[d]; SUN.chest.coins.visible = op; SUN.chest.lid.rotation.x = op ? -1.9 : 0;
     const bl = !R.projOf(S, 'steps').done; if (bl !== blocked) { blocked = bl; SUN.blockG.visible = bl; for (const c of BLK) { const i = E.SOLID.findIndex(q => q[0] === c[0] && q[1] === c[1]); if (bl && i < 0) E.SOLID.push(c); if (!bl && i >= 0) E.SOLID.splice(i, 1) } } };
-  /* ---------- bugs over here ---------- */
+  /* bugs over here */
   const ZONES = [[SX - 8, SZ + 6, 3.5], [SX - 2, SZ + 5, 3], [SX + 6, SZ + 4, 3.5], [SX - 12, SZ - 3, 3], [SX + 12, SZ - 6, 3], [SX - 2, SZ - 9, 3]], BEACH = [[SX + 14, SZ + 9, 2.4], [SX - 15, SZ + 10, 2.4], [SX + 17, SZ - 7, 2.2]];
   api.bugPick = (L, B0) => { const w = api.where(); if (w === 'cave') return null; if (w === 'home') { const H = L.filter(b => !b[6]); return H.length ? { B: H[Math.floor(Math.random() * H.length)] } : null }
     const S2 = L.filter(b => b[6] === 'S' || /^(bfy|bfw|bee|lady|cricket|moth|dragon)$/.test(b[0])); if (!S2.length) return null; const B = S2[Math.floor(Math.random() * S2.length)]; const Z = B[0] === 'hermit' ? BEACH : ZONES; return { B, zone: Z[Math.floor(Math.random() * Z.length)] } };

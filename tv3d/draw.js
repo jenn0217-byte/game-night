@@ -1,8 +1,4 @@
-/* Draw and Guess: our Drawful-style party game, 2 to 8 phones (Nov 29 rebuild).
-   Look follows the real game's frames (paper with faint doodles, typewriter "what is it?", the drawing sitting
-   in the middle of the TV, fake titles scattered around it, a timer running along the bottom, crayon lines
-   while everyone draws) in our own art and fonts, plus our TV family pieces: join badge, head rings with
-   checks, Miis reacting, podium. Full screen during play (no app bar, no Lavi bubble). */
+/* Draw and Guess: our Drawful-style party game, 2 to 8 phones. Full screen during play (no app bar, no Lavi bubble). */
 (function () {
   const { esc, paint } = L;
   const AW = 800; // drawing space from the phones
@@ -51,7 +47,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .yhd .yring{width:134px;height:134px;border-radius:50%;border:6px solid var(--ink);background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.12)}
 .dwc .yhd .av{width:118px;height:118px;position:relative}.dwc .yhd .av svg{width:100%;height:100%}
 .dwc .yhd span{font-family:"DW Hand";font-size:32px;line-height:1}
-.dwc .yhd.ywait .yring{opacity:.7;filter:grayscale(.45);animation:ydw 1.3s ease-in-out infinite}.dwc .yhd.ywait:nth-child(2n) .yring{animation-delay:-.65s}.dwc .yhd.ywait:after{content:'✏️';position:absolute;top:-10px;right:-14px;font-size:40px;animation:ydp .45s ease-in-out infinite alternate}.dwc .yhd.ywait:nth-child(2n):after{animation-delay:-.2s}@keyframes ydw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-5px)}}@keyframes ydp{to{transform:translate(-8px,7px) rotate(-14deg)}}/* idle-p1 */.dwc .yhd.ywait span{opacity:.55}
+.dwc .yhd.ywait .yring{opacity:.7;filter:grayscale(.45);animation:ydw 1.3s ease-in-out infinite}.dwc .yhd.ywait:nth-child(2n) .yring{animation-delay:-.65s}.dwc .yhd.ywait:after{content:'✏️';position:absolute;top:-10px;right:-14px;font-size:40px;animation:ydp .45s ease-in-out infinite alternate}.dwc .yhd.ywait:nth-child(2n):after{animation-delay:-.2s}@keyframes ydw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-5px)}}@keyframes ydp{to{transform:translate(-8px,7px) rotate(-14deg)}}.dwc .yhd.ywait span{opacity:.55}
 .dwc .yhd .ychk{position:absolute;top:-6px;right:-8px;width:50px;height:50px;border-radius:50%;background:var(--mus);color:var(--ink);font-family:"DW Display";font-size:32px;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
 .dwc .yhd .ypen2{position:absolute;top:-10px;left:-12px;font-size:40px;transform:rotate(-20deg)}
 .dwc .yhd.ypop{animation:ywjump .7s cubic-bezier(.3,1.6,.5,1)}.dwc .yhd.ypop .ychk{animation:ywstamp .45s .15s both}
@@ -69,7 +65,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .ymarks i{position:absolute;top:0;font-style:normal;font-family:"DW Type";font-size:24px;color:#7c7366;transform:translateX(-50%)}
 .dwc .ymarks i:before{content:"";position:absolute;left:50%;top:-10px;width:3px;height:9px;background:#9b9183}
 .dwc .ycray{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.dwc .ybig,.dwc .ysub{position:relative;z-index:2} /* nrlive-p1: title above the crayon lines */
+.dwc .ybig,.dwc .ysub{position:relative;z-index:2} /* title above the crayon lines */
 .dwc .ymarks i{color:#4a4038!important;font-weight:700;opacity:1!important}
 .dwc .yinkp{position:relative;width:150px;height:118px;margin:0 auto 10px;background:#fffdf8;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.12),0 0 0 4px var(--ic);transform:rotate(-2deg)}
 .dwc .yinkp svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
@@ -135,7 +131,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .lvav{display:inline-block;width:100%;height:100%}.dwc .lvav svg{width:100%;height:100%}
 .dwc.ystill .yt,.dwc.ystill .ytag,.dwc.ystill .yrow,.dwc.ystill .ybig,.dwc.ystill .ycard,.dwc.ystill .ybt,.dwc.ystill .yhd.ypop{animation:none}
 .dwc.ystill .yart.yan path,.dwc.ystill .ycray path,.dwc.ystill .yul path{animation:none;stroke-dashoffset:0}
-/* v2 after the first 4-player test: bigger type, fill the height */
+/* after the first 4-player test: bigger type, fill the height */
 .dwc .ymid{padding:46px 0 18px}
 .dwc .ysub{margin-top:18px}
 .dwc .ybig{font-size:210px}
@@ -199,7 +195,6 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 `; document.head.appendChild(st) }
 
   const PL = p => p.players || [], nm = (S, s) => s === 'lavi' ? 'Lavi' : esc(S.names[s] || '');
-  // Mii markup is cached so a repaint gives the same HTML (no restarted animations when Lavi talks)
   const FC = {}, memo = (k, f) => FC[k] || (FC[k] = f());
   const fig = (s, mood) => memo('f' + s + (mood || '') + (L.names ? L.names[s] : ''), () => s === 'lavi' ? `<span class="lvav">${L.laviSVG(mood === 'cheer' ? 'cheer' : mood === 'shocked' ? 'shock' : 'smug')}</span>` : L.full(s, mood));
   const av = s => memo('a' + s, () => s === 'lavi' ? `<span class="av"><span class="lvav">${L.laviSVG('smug')}</span></span>` : L.av(s));
@@ -213,7 +208,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
   const badge = (S, p) => `<div class="ybadge"><small>${esc(String(S.join || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''))}</small><b>ROUND ${p.round || 1}${p.di ? ' · ' + p.di + '/' + p.dn : ''}</b></div>`;
   const ul = () => `<svg class="yul" viewBox="0 0 600 22" preserveAspectRatio="none"><path pathLength="1" d="M6 14 C 120 4, 220 20, 330 10 S 520 6, 594 12"/></svg>`;
   const heads = (S, p, list, done, nw, artist, cls) => `<div class="yheads ${cls || (list.length > 5 ? 'ymany' : '')}">${list.map(s => `<div class="yhd ${s === artist ? '' : done.includes(s) ? (nw.has(s) ? 'ypop' : '') : 'ywait'}"><div class="yring">${av(s)}</div>${s === artist ? '<b class="ypen2">✏️</b>' : done.includes(s) ? '<b class="ychk">✓</b>' : ''}<span>${nm(S, s)}</span></div>`).join('')}</div>`;
-  /* nrlive-p1: a little sketch pad over each player that fills with scribbles as they draw (count of lines only, never the drawing) */
+  /* a little sketch pad over each player that fills with scribbles as they draw (count of lines only, never the drawing) */
   const inkSeen = {};
   function inkHeads(p, h, list, done) {
     if (window.__nrlOff || !p.ink || p.phase !== 'draw') return h;
@@ -423,7 +418,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) { if (k.p.length >= MAXP || this.total > MAXT) break; const [x, y] = pt(ev); const lx = k.p[k.p.length - 2], ly = k.p[k.p.length - 1]; if (Math.abs(x - lx) + Math.abs(y - ly) < 4) continue; k.p.push(x, y); this.total += 2 }
         this.drawLast();
       });
-      const up = () => { if (!down) return; down = false; this.save(); try { const n = this.strokes.length, t = Date.now(); if (n !== this.inkN && t - (this.inkT || 0) > 450) { this.inkN = n; this.inkT = t; L.g('ink', { n }) } } catch (_) { } /* nrlive-p1 */ };
+      const up = () => { if (!down) return; down = false; this.save(); try { const n = this.strokes.length, t = Date.now(); if (n !== this.inkN && t - (this.inkT || 0) > 450) { this.inkN = n; this.inkT = t; L.g('ink', { n }) } } catch (_) { }  };
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       cv.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     },

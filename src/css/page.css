@@ -1,0 +1,244 @@
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  padding: 0;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: #fff;
+  color: #000;
+}
+img {
+  max-width: 100%;
+}
+[hidden]:not([hidden='until-found' i]) {
+  display: none !important;
+}
+#gisl {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #bfe6f7;
+}
+#gisl iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+#gisl .g3dload {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #4a3560;
+  z-index: 2;
+  background: linear-gradient(#bfe6f7, #ffe9f2);
+  font-weight: 700;
+}
+#gisl .g3dload b {
+  font-size: 34px;
+  color: #e7478f;
+}
+.gnshoprow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 3px solid #f2a93b;
+  background: linear-gradient(#fff6d6, #ffe7f1);
+  color: #5a3a12;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.gnshoprow:active {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+.gnshoprow .gnshic {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.gnshoprow .gnshic svg {
+  width: 38px;
+  height: 38px;
+}
+.gnshoprow .gnshtx {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gnshoprow b {
+  font-size: 20px;
+  color: #c46a0c;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.gnshoprow small {
+  font-size: 13px;
+  opacity: 0.9;
+  line-height: 1.25;
+}
+.gnshoprow .gnshc {
+  font-weight: 800;
+  color: #8a5a10;
+}
+.gnshoprow i {
+  font-style: normal;
+  font-size: 28px;
+  color: #f2a93b;
+}
+.gnshoprow .gnshnew {
+  display: none;
+  font:
+    800 11px Fredoka,
+    Nunito,
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  background: #ff7ab6;
+  color: #fff;
+  border-radius: 9px;
+  padding: 2px 7px;
+  letter-spacing: 0.03em;
+}
+.gnshoprow.dot .gnshnew {
+  display: inline-block;
+}
+#g3d {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #1b1938;
+}
+#g3d iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+#g3d .g3dload {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  z-index: 2;
+  background: #1b1938;
+  font-weight: 700;
+}
+#g3d .g3dload b {
+  font-size: 34px;
+  color: #ffd447;
+}
+.g3dbig {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  margin: 6px 0 4px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 3px solid #ffd447;
+  background: linear-gradient(#2d2a5c, #1b1938);
+  color: #fff;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  font: inherit;
+}
+.g3dbig .g3dic {
+  font-size: 34px;
+  line-height: 1;
+}
+.g3dbig .g3dtx {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.g3dbig b {
+  font-size: 20px;
+  color: #ffd447;
+}
+.g3dbig small {
+  font-size: 13px;
+  opacity: 0.9;
+  line-height: 1.25;
+}
+.g3dbig i {
+  font-style: normal;
+  font-size: 28px;
+  color: #ffd447;
+}
+.g3dor {
+  margin: 8px 0 2px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+#tn3d {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #1b1938;
+}
+#tn3d iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+#tn3d .g3dload {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #fff;
+  z-index: 2;
+  background: #1b1938;
+  font-weight: 700;
+}
+#tn3d .g3dload b {
+  font-size: 34px;
+  color: #ffd447;
+}
+.g3dbig.tn3dtv {
+  background: linear-gradient(#3b3680, #24214d);
+  border-color: #9d94ff;
+  margin-top: 10px;
+}
+.g3dbig.tn3dtv b,
+.g3dbig.tn3dtv i {
+  color: #d8d3ff;
+}

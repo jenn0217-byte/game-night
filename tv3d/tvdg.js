@@ -1,5 +1,4 @@
-/* tvdg-p1 (Dec 21): Draw & Guess on the TV. TV: the drawing big on a paper sheet as it is drawn, the two players at the side.
-   Phones: the drawer picks a word and draws, the guesser spells it from letter tiles (same look as the phone game). */
+/* Draw & Guess on the TV. TV: the drawing big on a paper sheet as it is drawn, the two players at the side. Phones: the drawer picks a word and draws, the guesser spells it from letter tiles (same look as the phone game). */
 (function () {
   const { esc } = L, TITLE = 'Doodle Duo';
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
@@ -35,7 +34,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 .ddtv .gal{position:absolute;inset:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;align-content:center}
 .ddtv .gal figure{margin:0;background:#FFFDF6;border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(42,45,58,.2);text-align:center}
 .ddtv .gal svg{width:100%;aspect-ratio:1}.ddtv .gal figcaption{font-size:30px;font-weight:900}
-/* phone */
+
 .ddph{display:flex;flex-direction:column;gap:10px;padding:10px 12px;height:100%;box-sizing:border-box;font-family:"Fredoka",system-ui,sans-serif;color:#2A2D3A}
 .ddph .pill{align-self:center;background:#2A2D3A;color:#fff;border-radius:999px;padding:6px 16px;font-weight:600}
 .ddph .pill.go{background:#C2337A}
@@ -66,7 +65,6 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
   if (!document.getElementById('dgtvcss')) { const st = document.createElement('style'); st.id = 'dgtvcss'; st.textContent = CSS; document.head.appendChild(st) }
   function fit(el) { const g = el.querySelector('.ddtv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
   addEventListener('resize', () => { const g = document.querySelector('.ddtv'); g && fit(g.parentNode) });
-  /* ---------- TV ---------- */
   function tv(el, S) { const p = S.pub; if (!p) return;
     if (p.phase === 'end' && p.gal) { paint(el, `<div class="ddtv"><div class="st"><div class="gal">${p.gal.slice(-8).map(d => `<figure>${svgArt(d.a)}<figcaption>${esc(d.w.toUpperCase())}${d.ok ? ' ✓' : ''}<br><small>by ${nm(S, d.by)}</small></figcaption></figure>`).join('')}</div></div></div>`); return fit(el) }
     const dr = p.drawer, gs = p.guesser;
@@ -78,7 +76,6 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     let bl = ''; if (p.len) { let k = 0; const W = p.phase === 'result' && p.last ? p.last.word.toUpperCase().replace(/[^A-Z ]/g, '') : ''; bl = `<div class="blanks">${p.len.map((x, i) => x ? `<i>${W ? esc(W.replace(/ /g, '')[k++] || '') : (p.hint[k++] || '')}</i>` : '<i class="sp"></i>').join('')}</div>` }
     const row = (s, role) => `<div class="row ${(p.phase === 'draw' || p.phase === 'pick') && s === dr || p.phase === 'guess' && s === gs ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${role}</span></div>`;
     paint(el, `<div class="ddtv"><div class="st"><div class="paper">${paper}</div>${bl}<div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div></div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div><div class="msg ${cls}">${msg}</div></div></div></div>`); fit(el) }
-  /* ---------- phone ---------- */
   const D = { k: null, strokes: [], cur: null, c: 0, s: 1, fill: [], fk: null, sentAt: 0 };
   function cvDraw(cv) { const x = cv.getContext('2d'), r = cv.width / 800; x.clearRect(0, 0, cv.width, cv.height); x.lineCap = x.lineJoin = 'round';
     for (const k of D.strokes.concat(D.cur ? [D.cur] : [])) { x.strokeStyle = k.c; x.lineWidth = k.w * r; x.beginPath(); x.moveTo(k.p[0] * r, k.p[1] * r); for (let i = 2; i < k.p.length; i += 2) x.lineTo(k.p[i] * r, k.p[i + 1] * r); if (k.p.length === 2) x.lineTo(k.p[0] * r + .1, k.p[1] * r + .1); x.stroke() } }
@@ -121,4 +118,4 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 })();
 
 /* rh21-cls own class names: they clashed with another game played on the same phone */
-;(function(){try{if(document.getElementById('ptc-dg'))return;var st=document.createElement('style');st.id='ptc-dg';st.textContent='.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* ptc-p1 */
+;(function(){try{if(document.getElementById('ptc-dg'))return;var st=document.createElement('style');st.id='ptc-dg';st.textContent='.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();

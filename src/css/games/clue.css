@@ -1,0 +1,181 @@
+.gp-clue.kq .gp-av b,
+.gp-clue.kq .gp-av small {
+  font-size: 11px;
+  line-height: 1.05;
+}
+.gp-clue.kq .gp-av small {
+  color: #fff;
+  font-weight: 800;
+}
+.gp-clue.kq .gp-mid {
+  margin-top: 6px;
+}
+.gp-clue.kq .gp-pill b {
+  letter-spacing: 0.04em;
+}
+.gp-clue.kq .gp-pill.kqwon {
+  background: #ffd60a;
+  color: #111;
+}
+.gp-clue.kq .gp-pill.kqwon,
+.gp-clue.kq .gp-pill.kqlost {
+  animation: kqpill 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes kqpill {
+  from {
+    transform: translateX(-50%) scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+#clue-svg[data-act='clue-tap'] {
+  touch-action: none;
+}
+.kqlitg {
+  animation: kqlitin 0.28s ease-out both;
+}
+.gp-clue.kq .cb .clit {
+  stroke-width: 1.8;
+}
+.kqpv {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.kqpv > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kqpv .kqpvo {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke-width: 2.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kqpvo 0.16s ease-out both;
+}
+.kqpv .kqpvc {
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.kqpv .kqpvp {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: kqpvp 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.45));
+}
+.kqpv .kqpvr {
+  fill: rgba(255, 255, 255, 0.42);
+  stroke-width: 4;
+  animation: kqpvo 0.16s ease-out both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes kqpvo {
+  from {
+    transform: scale(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes kqpvp {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.kqrip.kqmiss {
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-color: rgba(255, 255, 255, 0.6);
+  border-width: 2px;
+  animation-duration: 0.4s;
+}
+/* envelope: one look until the reveal */
+.kq-env.kq2 .kq-envelope {
+  animation: kqshake 0.5s ease-in-out 0.45s;
+  transition: translate 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.kq-env.kq2.open .kq-flap {
+  animation: kqflap 0.6s ease-in both;
+}
+.kq-env.kq2.open .kq-seal {
+  animation: kqseal 0.35s ease-in both;
+}
+.kq-env.kq2.rv.shut .kq-envelope {
+  translate: 0 -56px;
+}
+.kq-env.kq2 .kq-sc-line {
+  animation-delay: 0.2s;
+}
+.kq-env.kq2 .kq-verdict {
+  animation: kqv 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.kq-env.kq2 .kq-vsub {
+  animation: cfade 0.4s ease 0.25s both;
+}
+.kq-env.kq2 .kq-env-in > small {
+  animation: cfade 0.4s ease 0.7s both;
+}
+.kq-env.kq2 .kq-env-cards .ccard {
+  transition: box-shadow 0.25s ease-out;
+}
+.kq-vbox {
+  min-height: 4.9em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.kq-wait {
+  margin: 8px 0 0;
+  font: 900 0.9rem var(--body);
+  color: #8a7a5a;
+  display: flex;
+  align-items: center;
+}
+.kqchars.kqant .kqch > span {
+  animation: kqant 0.4s ease-in-out infinite alternate;
+}
+@keyframes kqant {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kqchars.kqant .kqch > span,
+  .kq-env.kq2 .kq-envelope,
+  .kqpv * {
+    animation: none;
+  }
+  .gp-clue.kq .gp-pill.kqwon,
+  .gp-clue.kq .gp-pill.kqlost {
+    animation: none;
+  }
+}
+@media (max-height: 600px) {
+  .kq-vbox {
+    min-height: 4.2em;
+    gap: 3px;
+  }
+  .kq-wait {
+    margin-top: 4px;
+  }
+}

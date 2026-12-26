@@ -1,0 +1,2 @@
+# GitHub Pages: only the app itself is part of the website
+exclude: [README.md, package.json, package-lock.json, tests, tools, src]

@@ -1,11 +1,4 @@
-/* gn3dg-p1 + gn3dg-p2 (Dec 7): the players' own 3D characters inside the TV games. p2 = Jen's frozen shared body v1 + maker parts (gn3d-p2).
-   Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or ?no3d), every call here
-   returns null and the game draws its usual 2D character picture. Loaded after swingkit.js (LAVI_FILES).
-   GN3DG.fig(W, seat, mood, opt)  -> a three.js Group standing at its position (feet at y=0), or null. opt: { h, ghost, yaw, lite }
-   GN3DG.arm(W, seat, deg)        -> world position of the right hand after posing the throwing arm (deg > 0 back, < 0 forward), or null
-   GN3DG.act(W, seat, name, o)    -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad' ... ; o.release(p) fires when the hand lets go
-   GN3DG.kart(seat)               -> { back: canvas, face(mood): canvas } pictures of the driver for the 2D Kart engine, or null
-   GN3DG.sled(seat)               -> { pose: [straight, left, right] } pictures of the rider on a sled (each null until made), or null (sled-p1) */
+/* Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or ?no3d), every call here returns null and the game draws its usual 2D character picture. Loaded after swingkit.js (LAVI_FILES). GN3DG.fig(W, seat, mood, opt) -> a three.js Group standing at its position (feet at y=0), or null. opt: { h, ghost, yaw, lite } GN3DG.arm(W, seat, deg) -> world position of the right hand after posing the throwing arm (deg > 0 back, < 0 forward), or null GN3DG.act(W, seat, name, o) -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad'...; o.release(p) fires when the hand lets go GN3DG.kart(seat) -> { back: canvas, face(mood): canvas } pictures of the driver for the 2D Kart engine, or null GN3DG.sled(seat) -> { pose: [straight, left, right] } pictures of the rider on a sled (each null until made), or null */
 (function () {
   if (window.GN3DG) return;
   const off = /[?&]no3d\b/.test(location.search) || (() => { try { return localStorage.getItem('gn-no3d') === '1' } catch (_) { return false } })();
@@ -24,9 +17,9 @@
       for (const r of live) {
         if (!r.wrap.parent || (r.W.alive && !r.W.alive())) { live.delete(r); continue }
         if (!r.wrap.visible) continue; { const R2 = r.W.R || r.W.renderer, d = R2 && R2.domElement; if (d && d.__wasOn) { if (!(now - (d.__pfVt || -1e9) < 300)) { d.__pfVt = now; d.__pfV = d.isConnected && d.getClientRects().length > 0 } if (!d.__pfV) continue } } /* pf-g3vis */ /* fix12-fig */
-        /* gngzg-p1 */ { const z = r.W.gaze; r.p.gazeAt = z ? (typeof z === 'function' ? z(r) : z) : null }
+         { const z = r.W.gaze; r.p.gazeAt = z ? (typeof z === 'function' ? z(r) : z) : null }
         r.p.update(dt);
-        const cam = r.W.cam || r.W.camera; { /* far-p1 */ const R3 = r.W.R || r.W.renderer || r.W.Rf; let w = false; if (window.__far !== 0 && cam && cam.isPerspectiveCamera && R3 && R3.domElement && !r.W.cams) { const c = cam.position, p = r.wrap.position, h = 1.05 * r.wrap.scale.y * R3.domElement.height / (2 * Math.max(.1, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z)) * Math.tan(cam.fov * Math.PI / 360)) * cam.zoom; w = h < (r.p.farWant ? 114 : 100) } r.p.farWant = w }
+        const cam = r.W.cam || r.W.camera; {  const R3 = r.W.R || r.W.renderer || r.W.Rf; let w = false; if (window.__far !== 0 && cam && cam.isPerspectiveCamera && R3 && R3.domElement && !r.W.cams) { const c = cam.position, p = r.wrap.position, h = 1.05 * r.wrap.scale.y * R3.domElement.height / (2 * Math.max(.1, Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z)) * Math.tan(cam.fov * Math.PI / 360)) * cam.zoom; w = h < (r.p.farWant ? 114 : 100) } r.p.farWant = w }
         if (r.yaw != null) r.wrap.rotation.y = r.yaw;
         else if (cam) { const p = r.wrap.position; r.wrap.rotation.y = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) }
       }
@@ -39,31 +32,30 @@
   function rec(W, s, opt) {
     if (!G || !W || !W.scene) return null;
     const m = W.__g3 || (W.__g3 = {}); let r = m[s];
-    const ch0 = opt && opt.char ? opt.char : charOf(s); /* gnbot-p1: bots pass their own character */
-    const kit = opt && opt.kit, L0 = G.look(ch0), LK = kit ? kitLook(L0, kit) : L0; /* gnkit-p1 */
+    const ch0 = opt && opt.char ? opt.char : charOf(s); /* bots pass their own character */
+    const kit = opt && opt.kit, L0 = G.look(ch0), LK = kit ? kitLook(L0, kit) : L0;
     const key = JSON.stringify(LK) + (kit ? JSON.stringify(kit) : '');
     if (r && r.key !== key) { r.p.setLook(LK); r.key = key }
     if (!r) {
-      const p = G.make(ch0, { lite: !!(opt && opt.lite), look: kit ? LK : null /* bots1-p1 dressed once */ }), wrap = new G.T.Group(); wrap.add(p.root); W.scene.add(wrap);
+      const p = G.make(ch0, { lite: !!(opt && opt.lite), look: kit ? LK : null /* dressed once */ }), wrap = new G.T.Group(); wrap.add(p.root); W.scene.add(wrap);
       if (kit) p.setLook(LK);
       r = m[s] = { p, wrap, W, yaw: null, key, act: null }; live.add(r);
     }
-    /* kitonce-p1 */ const hm = r.p.hairM || [], kd = r.kitD; if (kit && kd && kd.k === key && kd.l === r.p.lk && kd.h === r.p.hairM && kd.n === hm.length && kd.m === (hm[0] && hm[0].material)) { if (kit.helmet) for (const m of hm) m.visible = false }
-    else if (kit) { const w0 = r.wrap, P0 = w0.position.clone(), S0 = w0.scale.clone(), R0 = w0.rotation.clone(), V0 = w0.visible; w0.position.set(0, 0, 0); w0.scale.set(1, 1, 1); w0.rotation.set(0, 0, 0); w0.updateMatrixWorld(true); /* kitid-p1 */ try { kitApply(r, kit); if (kit.helmet) helmHair(r) } finally { w0.position.copy(P0); w0.scale.copy(S0); w0.rotation.copy(R0); w0.visible = V0; w0.updateMatrixWorld(true) } const h2 = r.p.hairM || []; r.kitD = { k: key, l: r.p.lk, h: r.p.hairM, n: h2.length, m: h2[0] && h2[0].material } }
+     const hm = r.p.hairM || [], kd = r.kitD; if (kit && kd && kd.k === key && kd.l === r.p.lk && kd.h === r.p.hairM && kd.n === hm.length && kd.m === (hm[0] && hm[0].material)) { if (kit.helmet) for (const m of hm) m.visible = false }
+    else if (kit) { const w0 = r.wrap, P0 = w0.position.clone(), S0 = w0.scale.clone(), R0 = w0.rotation.clone(), V0 = w0.visible; w0.position.set(0, 0, 0); w0.scale.set(1, 1, 1); w0.rotation.set(0, 0, 0); w0.updateMatrixWorld(true);  try { kitApply(r, kit); if (kit.helmet) helmHair(r) } finally { w0.position.copy(P0); w0.scale.copy(S0); w0.rotation.copy(R0); w0.visible = V0; w0.updateMatrixWorld(true) } const h2 = r.p.hairM || []; r.kitD = { k: key, l: r.p.lk, h: r.p.hairM, n: h2.length, m: h2[0] && h2[0].material } }
     return r;
   }
-  /* gnkit-p1: game outfits. opt.kit = { shirt, shorts, socks, boots, num, helmet, mask, stripe, pants } -> your own character in the team kit
-     (tee in the team colour, shorts cut from the jeans, socks, boots/cleats, number on the back, football helmet). Face, hair and skin stay yours. */
+  /* game outfits. opt.kit = { shirt, shorts, socks, boots, num, helmet, mask, stripe, pants } -> your own character in the team kit (tee in the team colour, shorts cut from the jeans, socks, boots/cleats, number on the back, football helmet). Face, hair and skin stay yours. */
   const KEEP = /^w-(gl|frk|gems|hoops|stars)/, KM = new WeakMap(), KS = new WeakMap();
   function kitLook(L, k) {
     const o = Object.assign({}, L, { top: 'tshirt', topHex: k.shirt || '#2A62E8', pattern: k.sleeve ? 'two_tone' : 'plain', bottom: 'jeans', pants: k.shorts || k.pants || '#F2F2EE', shoes: 'sneakers', shoecol: String(k.boots || '#2A2A30').replace('#', '') });
     if (k.sleeve) o.topcol2 = null; o.wear = (L.wear || []).filter(w => w && KEEP.test(w.id || '')); if (!o.wear.length) o.wear = []; return o;
   }
-  function kitMat(m, k, part, H) { /* gnkit-p3 */
+  function kitMat(m, k, part, H) {
     const kk = part + JSON.stringify(k); if (!m || KM.get(m) === kk) return m; const src = KS.get(m) || m, c = src.clone(); KS.set(c, src); KM.set(c, kk); const T = G.T;
     const knee = !!k.knee, cut = H.y0 + H.h * (k.pants ? .17 : knee ? .225 : .335), sock = H.y0 + H.h * (knee ? .232 : .215), top = sock - H.h * .028, wb = H.y0 + H.h * .50;
     const U = { uCut: { value: cut }, uSock: { value: sock }, uTop: { value: top }, uWb: { value: wb }, uSockC: { value: new T.Color(k.socks || '#F2F2EE') }, uTopC: { value: new T.Color(k.sockTop || k.socks || '#F2F2EE') },
-      uSideC: { value: new T.Color(k.side || '#F2F2EE') }, uTrimC: { value: new T.Color(k.trim || '#FFFFFF') }, uCx: { value: H.cx || 0 }, uEx: { value: H.ex || 1 }, uCz: { value: H.cz || 0 }, uHh: { value: H.h || 1 }, uY0: { value: H.y0 || 0 }, uSdOn: { value: k.side ? 1 : 0 }, uTpOn: { value: k.sockTop ? 1 : 0 }, uSlv: { value: k.stripes ? 2 : k.trim ? 1 : 0 }, uPan: { value: k.panels ? 1 : 0 } }; /* gnkitkey-p2 */
+      uSideC: { value: new T.Color(k.side || '#F2F2EE') }, uTrimC: { value: new T.Color(k.trim || '#FFFFFF') }, uCx: { value: H.cx || 0 }, uEx: { value: H.ex || 1 }, uCz: { value: H.cz || 0 }, uHh: { value: H.h || 1 }, uY0: { value: H.y0 || 0 }, uSdOn: { value: k.side ? 1 : 0 }, uTpOn: { value: k.sockTop ? 1 : 0 }, uSlv: { value: k.stripes ? 2 : k.trim ? 1 : 0 }, uPan: { value: k.panels ? 1 : 0 } };
     const padOn = k.pads && (part === 'shirt' || part === 'sleeve' || part === 'trim') ? 1 : 0;
     const sideOn = k.side ? 1 : 0, topOn = k.sockTop ? 1 : 0;
     let frag = '';
@@ -79,12 +71,12 @@
       sh.vertexShader = 'varying float vKY; varying float vKX; varying float vKN; uniform float uCx;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vKY = transformed.y; vKX = transformed.x - uCx; vKN = normalize(objectNormal).x * sign(vKX);');
       sh.fragmentShader = 'varying float vKY; varying float vKX; varying float vKN; uniform float uCut, uSock, uTop, uWb, uEx, uSdOn, uTpOn, uSlv, uPan; uniform vec3 uSockC, uTopC, uSideC, uTrimC;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + frag);
     };
-    c.customProgramCacheKey = () => 'gnkit5-' + padOn + part + frag.length ; /* gnkitkey-p1 */ c.needsUpdate = true; return c;
+    c.customProgramCacheKey = () => 'gnkit5-' + padOn + part + frag.length ;  c.needsUpdate = true; return c;
   }
   function kitApply(r, k) {
     const p = r.p, T = G.T; if (r.kitLk === p.lk + '|' + JSON.stringify(k)) return; r.kitLk = p.lk + '|' + JSON.stringify(k);
-    const sk = p.meshes.mk_body; if (!sk) return; if (!sk.geometry.boundingBox) sk.geometry.computeBoundingBox(); const bb = sk.geometry.boundingBox, H = { y0: bb.min.y, h: bb.max.y - bb.min.y , cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, y1: bb.max.y, ex: 1 }; /* gnkit-p5 */
-    for (const n of ['body_jeans_pockets', 'body_jeans_seams']) { const m = p.meshes[n]; if (m) m.visible = false } /* gnkit-p3: no jeans pockets/stitching on sports kit */
+    const sk = p.meshes.mk_body; if (!sk) return; if (!sk.geometry.boundingBox) sk.geometry.computeBoundingBox(); const bb = sk.geometry.boundingBox, H = { y0: bb.min.y, h: bb.max.y - bb.min.y , cx: (bb.min.x + bb.max.x) / 2, cz: (bb.min.z + bb.max.z) / 2, y1: bb.max.y, ex: 1 };
+    for (const n of ['body_jeans_pockets', 'body_jeans_seams']) { const m = p.meshes[n]; if (m) m.visible = false } /* no jeans pockets/stitching on sports kit */
     { const sl = p.meshes.mk_tee_sleeves; if (sl) { if (!sl.geometry.boundingBox) sl.geometry.computeBoundingBox(); const sb = sl.geometry.boundingBox; const H2 = Object.assign({}, H, { ex: Math.max(sb.max.x - H.cx, H.cx - sb.min.x) }); sl.material = kitMat(sl.material, k, 'sleeve', H2) }
       const tb0 = p.meshes.mk_tee_body; if (tb0) tb0.material = kitMat(tb0.material, k, 'shirt', H); const co = p.meshes.mk_tee_collar; if (co && (k.trim || k.collar)) co.material = kitMat(co.material, Object.assign({}, k, { trim: k.collar || k.trim }), 'trim', H) }
     if (!k.pants) for (const n of ['body_jeans', 'body_jeans_cuffs', 'body_jeans_pockets', 'body_jeans_seams']) { const m = p.meshes[n]; if (m) m.material = kitMat(m.material, k, 'cut', H) }
@@ -100,15 +92,15 @@
       p.root.updateMatrixWorld(true); const wb = fastBox(T, tb), w = (wb.max.x - wb.min.x), pl = new T.Mesh(new T.PlaneGeometry(w * .5, w * .5), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
       pl.position.set((wb.min.x + wb.max.x) / 2, wb.min.y + (wb.max.y - wb.min.y) * .55, wb.min.z - .004); pl.rotation.y = Math.PI; p.root.add(pl); const fr = new T.Mesh(new T.PlaneGeometry(w * .42, w * .42), pl.material); fr.position.set((wb.min.x + wb.max.x) / 2, wb.min.y + (wb.max.y - wb.min.y) * .58, wb.max.z + .004); p.root.add(fr); p.root.updateMatrixWorld(true); p.bones.chest.attach(pl); p.bones.chest.attach(fr); r.kitG.num = pl; r.kitG.numF = fr } catch (e) { console.warn('kit num', e && e.message) } }
     if (k.helmet && !r.kitG.helmet) r.kitG.helmet = helmet(p, k);
-    /* gnkit-p5: pads are shaped into the jersey (kitMat), no separate ring */
+    /* pads are shaped into the jersey (kitMat), no separate ring */
   }
-  /* gnkit-p2: the helmet replaces the hair (Jen Dec 19): hair under the helmet is not drawn (only very long hair below the shoulders would show) */
+  /* the helmet replaces the hair: hair under the helmet is not drawn (only very long hair below the shoulders would show) */
   function helmHair(r) {
     const g = r.kitG && r.kitG.helmet, p = r.p; if (!g) return; const T = G.T;
     if (!r.hU) r.hU = { uHInv: { value: new T.Matrix4() }, uHR: { value: g.userData.hr || .1 } };
     const U = r.hU, upd = () => { g.updateWorldMatrix(true, false); U.uHInv.value.copy(g.matrixWorld).invert() };
-    { const hm = g.userData.napeM, h0 = (p.hairM || [])[0], src = h0 && h0.material && (Array.isArray(h0.material) ? h0.material[0] : h0.material); if (hm && src && !hm.color.equals(src.color)) hm.color.copy(src.color) } /* gnkit-p6 */
-    for (const m of p.hairM || []) m.visible = false; /* gnbot-p1: hair under a helmet is not drawn at all (faster with many players) */
+    { const hm = g.userData.napeM, h0 = (p.hairM || [])[0], src = h0 && h0.material && (Array.isArray(h0.material) ? h0.material[0] : h0.material); if (hm && src && !hm.color.equals(src.color)) hm.color.copy(src.color) }
+    for (const m of p.hairM || []) m.visible = false; /* hair under a helmet is not drawn at all (faster with many players) */
     for (const m of p.hairM || []) { if (!m.material || m.userData.helm === g) continue; m.userData.helm = g;
       const one = mt => { const c = mt.clone(), ob = mt.onBeforeCompile, ok = mt.customProgramCacheKey ? mt.customProgramCacheKey() : '';
         c.onBeforeCompile = (sh, ren) => { if (ob) ob.call(mt, sh, ren); Object.assign(sh.uniforms, U);
@@ -117,7 +109,7 @@
         c.customProgramCacheKey = () => 'gnhelm' + ok; return c };
       m.material = Array.isArray(m.material) ? m.material.map(one) : one(m.material); m.onBeforeRender = upd }
   }
-  /* r3-p1: the helmet's fixed pieces joined per material (off window.__helmj=0) */
+  /* the helmet's fixed pieces joined per material (off window.__helmj=0) */
   function helmJoin(T, g) {
     if (window.__helmj === 0) return; const by = new Map();
     for (const o of g.children) { const m = o.material; if (!o.isMesh || o.children.length || Array.isArray(m) || !o.geometry.attributes.normal || !o.geometry.attributes.uv) continue;
@@ -128,9 +120,9 @@
         if (ix) for (let i = 0; i < ix.count; i++) I.push(ix.getX(i) + b); else for (let i = 0; i < n; i++) I.push(i + b); b += n }
       const G2 = new T.BufferGeometry(); G2.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G2.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); G2.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G2.setIndex(I);
       const j = new T.Mesh(G2, L[0].material); j.renderOrder = L[0].renderOrder; j.castShadow = L[0].castShadow; j.receiveShadow = L[0].receiveShadow; for (const o of L) { g.remove(o); o.geometry.dispose() } g.add(j) } }
-  /* hit1-p1: smallest box round a character piece, from every 3rd point */
+  /* smallest box round a character piece, from every 3rd point */
   function fastBox(T, m) { const P = m.geometry && m.geometry.attributes.position; if (!P || !m.isMesh || P.count < 900) return new T.Box3().setFromObject(m); const b = new T.Box3(), v = new T.Vector3(); for (let i = 0; i < P.count; i += 3) b.expandByPoint(m.getVertexPosition(i, v)); return b.applyMatrix4(m.matrixWorld) }
-  const HELMS = new Map(); /* hit1-p1: one helmet model per team, copied for each player (off window.__helm1=0) */
+  const HELMS = new Map(); /* one helmet model per team, copied for each player (off window.__helm1=0) */
   function helmet(p, k) {
     if (window.__helm1 === 0) return helmet0(p, k); const T = G.T; if (!p.head || !p.bones.head) return null;
     try {
@@ -141,7 +133,7 @@
       p.root.add(g); p.root.updateMatrixWorld(true); p.bones.head.attach(g); return g;
     } catch (e) { console.warn('helmet1', e && e.message); return helmet0(p, k) }
   }
-  /* gnkit-p4: football helmet modelled on real ones */
+  /* football helmet modelled on real ones */
   function helmet0(p, k, unit) {
     const T = G.T; if (!p.head || !p.bones.head) return null;
     try {
@@ -171,7 +163,7 @@
       // bottom edge trim
       { const pts = []; for (let i = 0; i <= 40; i++) { const a = A0 + (Math.PI * 2 - 2 * A0) * i / 40; const aa = a > Math.PI ? a - Math.PI * 2 : a; const y = bottom(aa) + .02; const f = Math.abs(aa) > 2.2 ? 1 + .07 * sm(-.3, -.62, y) : 1; pts.push(sp(aa, y, f * 1.0)) } tube(pts, r * .035, rub) }
       // centre stripe front to back, vent slots, ear holes, star on each side
-      for (const [ph, tl] of [[Math.PI / 2, Math.acos(BROW + .1)], [Math.PI * 1.5, Math.PI * .66]] /* gnkit-p6: stops above the back edge */) { const sg = new T.SphereGeometry(1.012, 4, 40, ph - .085, .17, 0, tl), P = sg.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (ph > 3 && y < -.3) { const f = 1 + .07 * sm(-.3, -.62, y); x *= f; z *= f } P.setXYZ(i, x * r * SX[0], y * r * SX[1], z * r * SX[2]) } sg.computeVertexNormals(); g.add(new T.Mesh(sg, white)) }
+      for (const [ph, tl] of [[Math.PI / 2, Math.acos(BROW + .1)], [Math.PI * 1.5, Math.PI * .66]] /* stops above the back edge */) { const sg = new T.SphereGeometry(1.012, 4, 40, ph - .085, .17, 0, tl), P = sg.attributes.position; for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i); if (ph > 3 && y < -.3) { const f = 1 + .07 * sm(-.3, -.62, y); x *= f; z *= f } P.setXYZ(i, x * r * SX[0], y * r * SX[1], z * r * SX[2]) } sg.computeVertexNormals(); g.add(new T.Mesh(sg, white)) }
       for (const sx of [-1, 1]) {
         const eh = new T.Mesh(new T.CircleGeometry(r * .1, 18), rub), ring = new T.Mesh(new T.RingGeometry(r * .1, r * .14, 18), new T.MeshStandardMaterial({ color: dk })); const ep = sp(sx * Math.PI / 2, -.28, 1.012); eh.position.copy(ep); ring.position.copy(ep); eh.lookAt(ep.clone().multiplyScalar(2)); ring.lookAt(ep.clone().multiplyScalar(2)); g.add(eh, ring) }
       const decal = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.translate(64, 64); x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 6; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 24 : 56; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) } x.closePath(); x.stroke(); x.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t })();
@@ -188,17 +180,17 @@
       // chin strap + cup under the chin
       { const cup = new T.Vector3(0, -r * .98, r * .8); for (const sx of [-1, 1]) tube([sp(sx * 1.05, -.72, 1.0), sp(sx * .85, -.98, .95), cup.clone().add(new T.Vector3(sx * r * .16, 0, 0))], r * .03, strapM);
         const cg = new T.Mesh(new T.SphereGeometry(r * .17, 16, 10, 0, Math.PI * 2, Math.PI * .45, Math.PI * .55), strapM); cg.scale.set(1.0, .7, .75); cg.position.copy(cup); g.add(cg) }
-      /* gnkit-p6: hair at the nape, below the back of the helmet */
+      /* hair at the nape, below the back of the helmet */
       { const hm = new T.MeshStandardMaterial({ color: '#4A2E1E', roughness: .55 }); g.userData.napeM = hm;
         for (let i = -4; i <= 4; i++) { const a = Math.PI + i * .24, y = bottom(Math.PI) - .02 - Math.abs(i) * .025 + (i % 2 ? .03 : 0), tu = new T.Mesh(new T.SphereGeometry(r * .19, 12, 10), hm);
           tu.position.copy(sp(a, y, .9)); tu.scale.set(1.0, 1.55, .55); tu.lookAt(new T.Vector3(0, tu.position.y, 0)); tu.rotateX(-.25); g.add(tu) } }
       helmJoin(T, g);
       g.position.set(cx, b.min.y + hh * .6, cz - hw * .04); g.rotation.x = -.04;
-      if (unit) return g; /* hit1-p1 */
+      if (unit) return g;
       p.root.add(g); p.root.updateMatrixWorld(true); p.bones.head.attach(g); g.userData.hr = r; return g;
     } catch (e) { console.warn('helmet', e && e.message); return null }
   }
-  /* gnkit-p3: football shoulder pads under the jersey: a rounded yoke over both shoulders with a neck hole, in the jersey colour, number on each pad */
+  /* football shoulder pads under the jersey: a rounded yoke over both shoulders with a neck hole, in the jersey colour, number on each pad */
   function pads(p, k) {
     const T = G.T, tb = p.meshes.mk_tee_body, ch = p.bones.chest; if (!tb || !ch) return null;
     try {
@@ -213,7 +205,7 @@
       p.root.add(g); p.root.updateMatrixWorld(true); ch.attach(g); return g;
     } catch (e) { console.warn('pads', e && e.message); return null }
   }
-  /* gnreact-p1: face for a mood: [mouth, eyes, brows] ('' = the player's own) */
+  /* face for a mood: [mouth, eyes, brows] ('' = the player's own) */
   const FACEM = { win: ['grin', 'wide', ''], cheer: ['grin', 'wide', ''], clap: ['happy', '', ''], proud: ['grin', '', ''], smug: ['smirk', '', ''], sitcheer: ['grin', 'wide', ''],
     sad: ['oh', 'droopy', 'worried'], pout: ['straight', 'droopy', 'worried'], cry: ['oh', 'droopy', 'worried'], shocked: ['oh', 'wide', 'worried'], angry: ['straight', '', 'angry'] };
   function react(P, mood) {
@@ -241,15 +233,15 @@
     if (opt && 'prop' in opt) r.p.prop(opt.prop);
     if (opt && 'gloves' in opt) r.p.gloves(opt.gloves);
     if (!r.act) r.p.play(MOOD[mood] || 'idle');
-    try { if (!window.__reactOff) react(r.p, mood) } catch (e) { } /* gnreact-p1 */
+    try { if (!window.__reactOff) react(r.p, mood) } catch (e) { }
     r.wrap.visible = true;
     return r.wrap;
   }
   function arm(W, s, deg) {
     const r = W && W.__g3 && W.__g3[s]; if (!r || !r.wrap.visible) return null;
     const d = Math.max(-150, Math.min(110, deg)), b = Math.max(0, d) / 90, ov = { upper_armR: [['x', d]], forearmR: [['x', d < 0 ? -10 : -4]] };
-    if (b > 0 && !r.act) { ov.spine = [['x', 11 * b]]; ov.chest = [['x', 8 * b]]; ov.head = [['x', -14 * b]]; /* gnlean-p1 */ ov.upper_armL = [['x', -38 * b]]; ov.forearmL = [['x', -20 * b]] } // the body leans in and the other arm reaches out for balance, so the backswing reads from behind
-    r.p.over = ov; if (!r.act) r.p.play(r.step ? 'walk' /* spx-p17 */ : r.p.anim && r.p.anim.startsWith('bowl') ? r.p.anim : 'idle');
+    if (b > 0 && !r.act) { ov.spine = [['x', 11 * b]]; ov.chest = [['x', 8 * b]]; ov.head = [['x', -14 * b]];  ov.upper_armL = [['x', -38 * b]]; ov.forearmL = [['x', -20 * b]] } // the body leans in and the other arm reaches out for balance, so the backswing reads from behind
+    r.p.over = ov; if (!r.act) r.p.play(r.step ? 'walk'  : r.p.anim && r.p.anim.startsWith('bowl') ? r.p.anim : 'idle');
     r.yaw = Math.PI; r.wrap.rotation.y = Math.PI; // the thrower faces down the lane / toward the board (turn now, so the hand position is right this frame)
     r.p.update(0); r.wrap.updateMatrixWorld(true);
     const hp = r.p.handPos('R'); if (hp) hp.y -= .06 * r.wrap.scale.y * 1.62; return hp;
@@ -265,22 +257,21 @@
   }
   function hideAll(W, keep) { const m = W && W.__g3; if (!m) return; for (const s in m) if (!keep || !keep.includes(s)) m[s].wrap.visible = false }
   /* Kart: the 2D race engine draws pictures, so it gets pictures of the 3D driver (made once per look) */
-  const KC = new Map(), img = cv => { const i = new Image(); i.src = cv.toDataURL('image/png'); return i }; // the engine waits for .complete like its SVG pictures
+  const KC = new Map(), img = cv => { const i = new Image(); i.src = cv.toDataURL('image/png'); return i }; // the engine waits for.complete like its SVG pictures
   function kart(seat) {
     if (!G) return null; const c = charOf(seat), k = JSON.stringify(G.look(c)); if (KC.has(k)) return KC.get(k);
     const v = { back: img(G.snapshot(c, { w: 172, h: 194, anim: 'drive', yaw: Math.PI, el: .35, frame: 'back', bot: .06 })), faces: {}, face(m) { return this.faces[m] || (this.faces[m] = img(G.snapshot(c, { w: 132, h: 132, frame: 'head', anim: /cheer|celebrate/.test(MOOD[m]) ? 'cheer' : MOOD[m] === 'sulk' ? 'sulk' : 'idle', t: .3 }))) } };
     KC.set(k, v); return v;
   }
-  /* sled-p1: Sled Race draws pictures too, so it gets the rider's own 3D character on a sled, seen from behind (3 lean poses, made once per look) */
+  /* Sled Race draws pictures too, so it gets the rider's own 3D character on a sled, seen from behind (3 lean poses, made once per look) */
   function sledPic(G, c, lean, o) {
   o = o || {}; const T = G.T, w = o.w || 240, h = o.h || 240;
   const R = sledPic.R || (sledPic.R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })); R.outputColorSpace = T.SRGBColorSpace; R.setSize(w, h, false); R.setClearColor(0, 0);
   const sc = new T.Scene(); G.lights(sc);
   const p = G.make(c); G.people.delete(p); p.shadow && (p.shadow.visible = false);
   p.play(o.anim||'drive',{fade:0}); p.update(.001); p.mixer.update(o.t != null ? o.t : .2); if (p.over) p.applyOver();
-  const bh = o.col ? beanie(G, p, o.col) : null; /* sled-p2 knit hat in the player's colour */
+  const bh = o.col ? beanie(G, p, o.col) : null; /* knit hat in the player's colour */
   const H = G.height, rig = new T.Group(); rig.add(p.root); sc.add(rig);
-  // where she sits: lowest point of the hips/legs
   p.root.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(p.root);
   const seatY = (o.seat != null ? o.seat : .02) * H;
   const L0 = .62 * H, hp = (p.bones.hips || p.root).getWorldPosition(new T.Vector3());
@@ -303,7 +294,7 @@
   rig.updateMatrixWorld(true); const box = new T.Box3().setFromObject(rig);
   const cam = new T.PerspectiveCamera(30, w / h, .05, 50), cy = (box.min.y + box.max.y) / 2, tn = Math.tan(15 * Math.PI / 180), hh = (box.max.y - box.min.y) / 2 * .9, d = hh / tn * Math.max(1, h / w), el = o.el != null ? o.el : .62;
   cam.position.set(0, cy + d * el, box.min.z - d); cam.lookAt(0, cy, 0);
-  if (bh) tuck(G, p, bh, R); /* sled-p3 hair tucked under the hat */
+  if (bh) tuck(G, p, bh, R); /* hair tucked under the hat */
   R.render(sc, cam); const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(R.domElement, 0, 0);
   p.dispose(); return out;
 }
@@ -355,9 +346,7 @@
     };
   }
   wrapSWK(); if (!window.SWK) document.addEventListener('DOMContentLoaded', wrapSWK);
-  /* nrfig-p1 (Dec 21, Jen: "player should be playing all sports"): the players' own 3D characters standing beside a 2D game
-     (8 Ball, Air Hockey, Cup Pong). A see-through 3D layer over the game's canvas; figures are placed by screen fraction.
-     O = GN3DG.overlay(hostEl) -> { place(seat, fx, fy, mood, opt) (fx,fy = where the feet go, 0..1 of the host), act(seat, name, o), hide(keep), on } */
+  /* the players' own 3D characters standing beside a 2D game (8 Ball, Air Hockey, Cup Pong). A see-through 3D layer over the game's canvas; figures are placed by screen fraction. O = GN3DG.overlay(hostEl) -> { place(seat, fx, fy, mood, opt) (fx,fy = where the feet go, 0..1 of the host), act(seat, name, o), hide(keep), on } */
   function overlay(host) {
     if (off || !host) return null;
     if (host.__nrO) return host.__nrO;
@@ -376,7 +365,7 @@
       O.place = (s, fx, fy, mood, opt) => { if (!size()) return null; const o = Object.assign({ h: 1.25 }, opt || {}); const f = fig(W, s, mood, o); if (!f) return null;
         cam.updateMatrixWorld(); rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) f.position.set(v.x, v.y, 0); f.userData.nrs = s; return f };
       O.act = (s, name, o) => act(W, s, name, o);
-      O.look = (fx, fy, hy) => { if (fx == null || !w0) { W.gaze = null; return } rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) W.gaze = { x: v.x, y: hy == null ? v.y : hy, z: 1.3 } }; /* gngzg-p1 everyone looks at a point of the picture */
+      O.look = (fx, fy, hy) => { if (fx == null || !w0) { W.gaze = null; return } rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam); if (rc.ray.intersectPlane(pl, v)) W.gaze = { x: v.x, y: hy == null ? v.y : hy, z: 1.3 } }; /* everyone looks at a point of the picture */
       O.hide = keep => hideAll(W, keep); O.stop = s => stop(W, s);
       O.on = true;
       const loop = () => { if (!cv.isConnected) { R.dispose(); return } requestAnimationFrame(loop); if (!size()) return; R.render(scene, cam) };

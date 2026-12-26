@@ -1,0 +1,4 @@
+/* zoom buttons answer on touch-up (no double-tap wait) */
+.bzbtns button {
+  touch-action: manipulation;
+}

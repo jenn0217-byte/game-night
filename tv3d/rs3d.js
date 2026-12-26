@@ -1,25 +1,18 @@
-/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* rs3d-p1 (Dec 18): Retro Soccer on the TV in real 3D (a Mario Strikers / FIFA broadcast look instead of pixel sprites).
-   The match engine (rsengine.js) is untouched: it still runs every player, the ball, the camera and the rules. Here we only draw
-   what it says: a 3D stadium (striped grass, lines, nets, stands with a crowd, ad boards, floodlights), toy footballers in the team
-   kits, and each human player's OWN 3D character as their team's star (fixed shirt: forwards first). Lavi Games HUD on top
-   (score, clock, messages, aim line in 3D, power bar, mini-map). Off switch: ?rs3d=0 (or localStorage gn-rs3d=0). */
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* Retro Soccer on the TV in real 3D (a Mario Strikers / FIFA broadcast look instead of pixel sprites). The match engine (rsengine.js) is untouched: it still runs every player, the ball, the camera and the rules. Here we only draw what it says: a 3D stadium (striped grass, lines, nets, stands with a crowd, ad boards, floodlights), toy footballers in the team kits, and each human player's OWN 3D character as their team's star (fixed shirt: forwards first). Lavi Games HUD on top (score, clock, messages, aim line in 3D, power bar, mini-map). Off switch: ?rs3d=0 (or localStorage gn-rs3d=0). */
 (function () {
   if (window.RS3D) return;
   const off = /[?&]rs3d=0\b/.test(location.search) || /[?&]no3d\b/.test(location.search) || (() => { try { return localStorage.getItem('gn-rs3d') === '0' } catch (_) { return false } })();
   let W = null, loading = null, failed = false;
-  const API = window.RS3D = { on: !off, get ready() { return !!W }, get failed() { return failed }, warm() { /* rv10-warm */ if (API.on && !failed && !W && !loading && window.GN3DG) loading = build().then(w => { W = w }).catch(e => { failed = true; API.err.push(String(e && e.message || e)); console.warn('3d off', e) }); return !!(W || loading || failed || !API.on) }, get W() { return W }, err: [] };
+  const API = window.RS3D = { on: !off, get ready() { return !!W }, get failed() { return failed }, warm() {  if (API.on && !failed && !W && !loading && window.GN3DG) loading = build().then(w => { W = w }).catch(e => { failed = true; API.err.push(String(e && e.message || e)); console.warn('3d off', e) }); return !!(W || loading || failed || !API.on) }, get W() { return W }, err: [] };
   const L = 105, WD = 68, MID = WD / 2, GW = 7.32, G0 = MID - GW / 2, G1 = MID + GW / 2, GH = 2.44;
   const VS = 1.45; // heights drawn 1.45x (toy proportions: players, goal and the ball's height all together, so the ball still goes over or under the bar right)
   const PH = 2.55; // player height on screen (m)
   function gfxBlock(GA) {
-  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
-     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
-     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
-     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
-    /* gfwatch-p1 */ const GW = { s: 0, t0: 0, n: 0, b: 0, f: -1, no: 0, k: 'gfw-' + (((window.L && L.state && L.state.key) || '') || location.search.slice(0, 24)), pr: 0 }; { const ph = document.documentElement.classList.contains('t3d') || !!window.__tv3dPhone || (innerWidth < 900 && innerHeight > innerWidth); GW.s = ph ? 1 : 0; try { GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0)) } catch (_) { } const tk = () => { GW.no++; requestAnimationFrame(tk) }; requestAnimationFrame(tk) } window.__gfwS = GW;
+     const GW = { s: 0, t0: 0, n: 0, b: 0, f: -1, no: 0, k: 'gfw-' + (((window.L && L.state && L.state.key) || '') || location.search.slice(0, 24)), pr: 0 }; { const ph = document.documentElement.classList.contains('t3d') || !!window.__tv3dPhone || (innerWidth < 900 && innerHeight > innerWidth); GW.s = ph ? 1 : 0; try { GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0)) } catch (_) { } const tk = () => { GW.no++; requestAnimationFrame(tk) }; requestAnimationFrame(tk) } window.__gfwS = GW;
     const gwOn = () => window.__gfw !== 0, gwFrame = () => { if (GW.f === GW.no) return; GW.f = GW.no; GW.n++; const nw = performance.now(); if (!GW.b) GW.b = nw; if (nw - GW.b < 7000 || document.hidden) { GW.t0 = nw; GW.n = 0 } else if (nw - GW.t0 > 3000) { const f = GW.n * 1000 / (nw - GW.t0); if (nw - GW.t0 < 5000 && f < 40 && gwOn() && (GW.s < 3 || (GW.s < 4 && f < 24))) { GW.s++; GW.b = nw - 5500; try { sessionStorage.setItem(GW.k, GW.s) } catch (_) { } } GW.t0 = nw; GW.n = 0 }
       const s = gwOn() ? GW.s : 0; if (s >= 3 && !GW.pr) { GW.pr = R.getPixelRatio(); R.setPixelRatio(Math.max(.5, GW.pr * .82)) } else if (s < 3 && GW.pr) { R.setPixelRatio(GW.pr); GW.pr = 0 }
       R.shadowMap.autoUpdate = s < 2; if (s >= 2) R.shadowMap.needsUpdate = !(GW.no & 1) || !GW.sh; GW.sh = 1 };
@@ -70,7 +63,7 @@
 
         c += texture2D(tB, vUv).rgb * uBl;
         float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
-        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp, no brightening
         c *= vec3(1.015, 1.0, .985);                            // a touch warm
         vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
         c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
@@ -81,13 +74,13 @@
       main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
       main.isXRRenderTarget = true; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
       aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
-    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
-      /* pjrim-p1 */ if (!Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) m.userData.gfRimF = rimify; const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
+       if (!Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) m.userData.gfRimF = rimify; const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
-    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) ;
       scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
         if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
         const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);
@@ -129,16 +122,16 @@
     const G = await window.GN3DG.load(); if (!G) throw new Error('no 3D');
     const T = G.T; const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
     const cv = document.createElement('canvas'); cv.className = 'rs3dcv'; cv.width = 1920; cv.height = 1080;
-    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
+    const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio( (e => { if (!e) return 1; const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); R.setSize(1920, 1080, false);
     R.outputColorSpace = T.SRGBColorSpace; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-    const sc = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
+    const sc = Object.assign(new T.Scene(), {  __aw: 1 }); const pm = new T.PMREMGenerator(R); sc.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .5;
     const hemi = new T.HemisphereLight(0xeef6ff, 0x5d7a45, 1.05); sc.add(hemi);
     const sun = new T.DirectionalLight(0xfff0da, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const shc = sun.shadow.camera; shc.left = -38; shc.right = 38; shc.top = 26; shc.bottom = -26; shc.near = 1; shc.far = 160; sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3; sun.shadow.intensity = .6; sc.add(sun); sc.add(sun.target);
     const cam = new T.PerspectiveCamera(24, 16 / 9, .5, 600);
     const w = { G, T, R, sc, scene: sc, cv, cam, sun, hemi, figs: [], t: performance.now(), alive: () => cv.isConnected, camP: null, camL: null };
     stadium(w); ballMake(w); aimMake(w); fxMake(w);
-    try { const GA = { gfxDs: 4, gfxLvl: 2, gfxBl: .12 }; gfxBlock(GA); GA.gfx(R, T, sc); w.GA = GA /* rvw-p9 gfnow */ } catch (e) { API.err.push('gfx ' + e.message) }
+    try { const GA = { gfxDs: 4, gfxLvl: 2, gfxBl: .12 }; gfxBlock(GA); GA.gfx(R, T, sc); w.GA = GA /* gfnow */ } catch (e) { API.err.push('gfx ' + e.message) }
     return w;
   }
   function cvs(T, w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t }
@@ -150,8 +143,8 @@
     const MX = 14, MY = 12, TW = L + MX * 2, TH = WD + MY * 2, PX = 28;
     const grass = (snow) => cvs(T, Math.round(TW * PX), Math.round(TH * PX), (g, Wd, H) => {
       const x = v => (v + MX) * PX, y = v => (v + MY) * PX;
-      g.fillStyle = snow ? '#4f9147' : '#25752a'; /* rvw-p7 deeper */ /* rvw-p1: snow pitch stays green */ g.fillRect(0, 0, Wd, H);
-      for (let i = 0; i < 20; i++) { g.fillStyle = snow ? (i % 2 ? '#5a9d52' : '#4f9147') : (i % 2 ? '#2f8a32' : '#216a27') /* rvw-p7: deeper green, clearer mowing stripes */; g.fillRect(x(i * L / 20), y(-2), L / 20 * PX + 1, (WD + 4) * PX) }
+      g.fillStyle = snow ? '#4f9147' : '#25752a'; /* deeper */ /* snow pitch stays green */ g.fillRect(0, 0, Wd, H);
+      for (let i = 0; i < 20; i++) { g.fillStyle = snow ? (i % 2 ? '#5a9d52' : '#4f9147') : (i % 2 ? '#2f8a32' : '#216a27') /* deeper green, clearer mowing stripes */; g.fillRect(x(i * L / 20), y(-2), L / 20 * PX + 1, (WD + 4) * PX) }
       if (snow) for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(255,255,255,${.15 + Math.random() * .3})`; g.beginPath(); g.arc(Math.random() * Wd, Math.random() * H, 1 + Math.random() * 2.2, 0, 7); g.fill() }
       for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,40,0'},${.025 + Math.random() * .035})`; g.fillRect(Math.random() * Wd, Math.random() * H, 2 + Math.random() * 5, 2 + Math.random() * 5) }
       g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = .14 * PX; g.lineCap = 'round';
@@ -166,7 +159,7 @@
       g.beginPath(); g.arc(x(L / 2), y(MID), .25 * PX, 0, 7); g.fill();
     });
     w.grassDay = grass(0); w.grassSnow = null; w.mkSnow = () => w.grassSnow || (w.grassSnow = grass(1));
-    const pitch = new T.Mesh(new T.PlaneGeometry(TW, TH), new T.MeshStandardMaterial({ map: w.grassDay, roughness: .92, color: window.__rsPitchK || '#d6e0cf' /* rvw-p7: calmer, deeper green from far */ })); pitch.rotation.x = -Math.PI / 2; pitch.position.set(L / 2, 0, MID); pitch.receiveShadow = true; sc.add(pitch); w.pitch = pitch;
+    const pitch = new T.Mesh(new T.PlaneGeometry(TW, TH), new T.MeshStandardMaterial({ map: w.grassDay, roughness: .92, color: window.__rsPitchK || '#d6e0cf' /* calmer, deeper green from far */ })); pitch.rotation.x = -Math.PI / 2; pitch.position.set(L / 2, 0, MID); pitch.receiveShadow = true; sc.add(pitch); w.pitch = pitch;
     const apron = new T.Mesh(new T.PlaneGeometry(TW + 60, TH + 60), M('#2f7a2a', { roughness: 1 })); apron.rotation.x = -Math.PI / 2; apron.position.set(L / 2, -.02, MID); apron.receiveShadow = true; sc.add(apron);
     // ad boards (Lavi Games) round the pitch
     const adTex = cvs(T, 2048, 128, (g, Wd, H) => { const cols = ['#ff6fae', '#2A2D3A', '#7ec8ff', '#ffd447', '#9b6bff']; for (let i = 0; i < 4; i++) { g.fillStyle = cols[i % 5]; g.fillRect(i * Wd / 4, 0, Wd / 4, H); g.fillStyle = i % 5 === 3 ? '#2A2D3A' : '#fff'; g.font = '66px "SW Display", Lilita, Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LAVI GAMES', (i + .5) * Wd / 4, H / 2 + 4) } });
@@ -207,8 +200,7 @@
     w.wxP = new T.Points(pg, new T.PointsMaterial({ color: 0xffffff, size: .22, transparent: true, opacity: .85, depthWrite: false })); w.wxP.visible = false; w.wxP.frustumCulled = false; sc.add(w.wxP);
   }
   // a toy footballer (big round head, kit shirt + shorts + socks, boots), moved by code
-  /* bots-p1 (Dec 19): bot players drawn like little versions of our own characters (big head, real face, hair styles,
-     open-face helmet in football), and a name tag + colour ring over each of you, so you can always find yourself. */
+  /* bot players drawn like little versions of our own characters (big head, real face, hair styles, open-face helmet in football), and a name tag + colour ring over each of you, so you can always find yourself. */
   const BOT_HAIR = ['#2b1d16', '#5a3825', '#8a5a33', '#c98b4a', '#e6c27a', '#1d1d24', '#a0482a'];
   function toyHead(T, o) {
     const s = o.s, head = new T.Group(), M = (c, r, x) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: r == null ? .5 : r }, x || {}));
@@ -266,9 +258,7 @@
     ring.rotation.x = -Math.PI / 2; ring.renderOrder = 2; w.sc.add(tag); w.sc.add(ring); m = wrap.userData.youM = { k: nm + col, tag, ring, size: size || 1.7 }; return m;
   }
   function youPlace(m, wrap, top, on) { m.tag.visible = m.ring.visible = !!on; if (!on) return; const p = wrap.position; m.tag.position.set(p.x, top, p.z); m.tag.scale.set(m.size * m.tag.userData.ar * .55, m.size * .55, 1); m.ring.position.set(p.x, .045, p.z) }
-  /* gnbot-p1 (Jen Dec 19 "characters should be just like us"): bots near the camera are full 3D characters made in the same maker as yours,
-     with a random face, skin and hair (light hair styles only, to keep the frame fast), in the team kit, at the same height as you.
-     Far bots keep the small toy stand-in (tiny on screen anyway). */
+  /* bots near the camera are full 3D characters made in the same maker as yours, with a random face, skin and hair (light hair styles only, to keep the frame fast), in the team kit, at the same height as you. Far bots keep the small toy stand-in (tiny on screen anyway). */
   const LIGHT_HB = [0, 2, 4, 5, 6];
   function botChar(key) {
     let base = {}; try { base = window.CH && window.CH.get ? window.CH.get('p3') : {} } catch (_) { }
@@ -277,8 +267,8 @@
     return Object.assign({}, base, { skin: r(10), hb: LIGHT_HB[r(5)], hf: r(12), hc: r(11), eye: r(8), ec: r(5), nose: r(6), mouth: r(8), brow: r(6), lash: r(2), freck: r(4) === 0 ? 1 : 0, c3: null, wear: [] });
   }
   // items: [{ key, g (toy group), kit, yaw, fell, mood }]; n = how many full characters
-  const LITE = () => !!(window.__lite || /[?&]lite=1/.test(location.search)); /* rvw-p5: ?lite=1 for the PC speed check: 8 full bots, plain fans */
-  /* gnkck-p1: falls take a moment, legs kick, the passer's arm throws (picture only) */
+  const LITE = () => !!(window.__lite || /[?&]lite=1/.test(location.search)); /* ?lite=1 for the PC speed check: 8 full bots, plain fans */
+  /* falls take a moment, legs kick, the passer's arm throws (picture only) */
   function fallK(w, key, tgt, x, y) { if (window.__gnkckOff) return tgt; const M = w.fallM || (w.fallM = new Map()), n = performance.now(); let o = M.get(key); if (!o) M.set(key, o = { u: 0, g: 0, x, y, t: n });
     const dt = Math.max(0, Math.min(.1, (n - o.t) / 1000)); o.t = n; if (Math.hypot(x - o.x, y - o.y) > 2.5) o.u = tgt ? 1 : 0; o.x = x; o.y = y;
     if (tgt) { if (o.u < .3 || tgt * o.g > 0) o.g = tgt; o.u = Math.min(1, o.u + dt / .2) } else o.u = Math.max(0, o.u - dt / .34);
@@ -299,22 +289,22 @@
         else if (A.kind === 'throw') { const K = keyAt(THR, e), k = Math.min(1, Math.max(0, (e + .08) / .06)) * Math.min(1, Math.max(0, (.5 - e) / .16)); if (k <= 0) return; lean(B.spine, .2 * k * Math.max(0, Math.min(1, e / .12))); aim(B.upper_armR, B.forearmR, out * (.35 + K[0]), K[1], K[2], k); aim(B.forearmR, B.handR, out * K[3], K[4], K[5], k); aim(B.upper_armL, B.forearmL, -out * .6, -.35, .6 - 1.6 * Math.max(0, Math.min(1, e / .2)), k * .7) }
       }) };
     w.sc.onAfterRender = function () { for (let i = saved.length - 1; i >= 0; i--) saved[i][0].quaternion.copy(saved[i][1]); saved = []; w.acts9.clear(); if (prevA) prevA.apply(this, arguments) } }
-  /* gnfce-p1: a body turns to where it wants to face (about a sixth of a second); a cut or a new spot is not eased. Off: window.__gnfceOff */
+  /* a body turns to where it wants to face (about a sixth of a second); a cut or a new spot is not eased. Off: window.__gnfceOff */
   function turnTo(u, y, x, z) { const n = performance.now(), dt = (n - (u.fcT || 0)) / 1000; if (!window.__gnfceOff && u.fcY != null && dt < .4 && Math.hypot(x - u.fcX, z - u.fcZ) < 2) { let d = y - u.fcY; d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2; const m = 13 * dt; y = u.fcY + Math.max(-m, Math.min(m, d * (1 - Math.exp(-15 * dt)))) } u.fcY = y; u.fcT = n; u.fcX = x; u.fcZ = z; return y }
   function botSwap(w, items, n, h) { for (const it of items) { const p = it.g.position; it.yaw = it.g.rotation.y = turnTo(it.g.userData, it.yaw, p.x, p.z) } if (LITE()) n = Math.min(n, 8);
     const GN = window.GN3DG; if (!GN || !GN.ready || window.__botOff) { for (const s of (w.botSeen || [])) { const r = GN && GN.rec(w, s); if (r) r.wrap.visible = false } w.botSeen = new Set(); return }
     const cp = w.cam.position, prev = w.botSeen || new Set();
     for (const it of items) { it.seat = 'bt' + it.key; it.d = it.g.position.distanceToSquared(cp) * (prev.has(it.seat) ? .7 : 1) } // a little stickiness so no one flickers between the two
-    items.sort((a, b) => a.d - b.d); const used = new Set(); let b1 = window.__bots1 === 0 ? 99 : 1; const has = it => w.__g3 && w.__g3[it.seat], pend = b1 === 1 && items.slice(0, n).some(it => !has(it)); /* bots1-p1: one new character per picture, the simple figure stands in until then */
-    if (!w.botPre && window.__botPreOff !== 1 && w.fxT0 && performance.now() - w.fxT0 > 1200) { const t0 = performance.now(), wait = items.slice(0, 40).some(it => !has(it)); if (!wait || window.__bots1 === 0) w.botPre = 1; /* rvw-p9 botpre: build every bot's full character once near kick-off (hidden), so none is built mid-goal */
+    items.sort((a, b) => a.d - b.d); const used = new Set(); let b1 = window.__bots1 === 0 ? 99 : 1; const has = it => w.__g3 && w.__g3[it.seat], pend = b1 === 1 && items.slice(0, n).some(it => !has(it)); /* one new character per picture, the simple figure stands in until then */
+    if (!w.botPre && window.__botPreOff !== 1 && w.fxT0 && performance.now() - w.fxT0 > 1200) { const t0 = performance.now(), wait = items.slice(0, 40).some(it => !has(it)); if (!wait || window.__bots1 === 0) w.botPre = 1; /* botpre: build every bot's full character once near kick-off (hidden), so none is built mid-goal */
       for (let i = n; i < items.length && i < 40; i++) { const it = items[i]; if (!has(it) && (pend || b1-- <= 0)) break; if (has(it) && window.__bots1 !== 0) continue; try { const o = GN.fig(w, it.seat, 'idle', { h, yaw: it.yaw, kit: it.kit, char: botChar(it.seat) }); if (!o) continue; o.userData.gfNow = 1; o.userData.fig = 1; if (w.GA && w.GA.gfxLook) try { w.GA.gfxLook({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }) } catch (e) { } const r = GN.rec(w, it.seat); if (r && r.wrap) r.wrap.visible = false; else o.visible = false } catch (e) { } }
       w.botPreMs = Math.round(performance.now() - t0) }
     for (let i = 0; i < items.length && i < n; i++) { const it = items[i], gp = it.g.position, u = it.g.userData; if (!has(it) && b1-- <= 0) continue;
       const tn = performance.now(); if (u.bp && Math.hypot(gp.x - u.bp.x, gp.z - u.bp.z) > .015) u.mvT = tn; const mv = tn - (u.mvT || -999) < 140; u.bp = { x: gp.x, z: gp.z };
       let o = null; try { o = GN.fig(w, it.seat, it.mv ? (it.mv === 'cheer' ? 'cheer' : it.mv === 'hop' ? 'win' : 'happy') : it.mood && it.mood !== 'set' ? it.mood : (mv ? 'walk' : 'idle'), { h, yaw: it.yaw, kit: it.kit, char: botChar(it.seat) }) } catch (e) { }
-      if (!o) continue; if (!o.userData.gfNow) { o.userData.gfNow = 1; o.userData.fig = 1; if (w.GA && w.GA.gfxLook && window.__gfNowOff !== 1) try { w.GA.gfxLook({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }) } catch (e) { } } /* rvw-p9 gfnow: rim look on a new bot at once, no second shader build */ used.add(it.seat); it.g.visible = false; o.visible = true; const st = it.mood === "set" && !mv; o.rotation.order = "YXZ"; const fa9 = fallK(w, it.seat, it.fell ? it.tilt || 1.3 : 0, gp.x, gp.z); o.position.set(gp.x, fa9 ? .2 * Math.min(1.25, Math.abs(fa9)) : st ? -.08 : 0, gp.z); o.rotation.x = fa9 || (st ? .26 : 0);
-      const r = GN.rec(w, it.seat); if (r && r.wrap) { if (it.mv) { poseHook(w); w.poses.set(r.wrap, it.mv === 'cheer' ? null : it.mv); if (it.mv === 'hop' || it.mv === 'up') o.position.y += Math.abs(Math.sin(performance.now() / 230 + it.key * 1.7)) * (it.mv === 'hop' ? .4 : .16); (w.botMv || (w.botMv = new Set())).add(r.wrap) } else if (w.botMv && w.botMv.has(r.wrap)) { w.botMv.delete(r.wrap); if (w.poses) w.poses.delete(r.wrap) } } /* rvw-p9: bots can do their own win move too */
-      if (r && r.p && r.p.mixer) { r.p.mixer.timeScale = mv ? 1.8 : 1; if (!r.__ofs) { r.__ofs = 1; try { r.p.mixer.update(Math.random() * 3) } catch (e) { } } } } /* rvw-p6: idles out of step, so the team doesn't move as one */
+      if (!o) continue; if (!o.userData.gfNow) { o.userData.gfNow = 1; o.userData.fig = 1; if (w.GA && w.GA.gfxLook && window.__gfNowOff !== 1) try { w.GA.gfxLook({ fog: w.sc.fog, traverse: fn => o.traverse(fn) }) } catch (e) { } } /* gfnow: rim look on a new bot at once, no second shader build */ used.add(it.seat); it.g.visible = false; o.visible = true; const st = it.mood === "set" && !mv; o.rotation.order = "YXZ"; const fa9 = fallK(w, it.seat, it.fell ? it.tilt || 1.3 : 0, gp.x, gp.z); o.position.set(gp.x, fa9 ? .2 * Math.min(1.25, Math.abs(fa9)) : st ? -.08 : 0, gp.z); o.rotation.x = fa9 || (st ? .26 : 0);
+      const r = GN.rec(w, it.seat); if (r && r.wrap) { if (it.mv) { poseHook(w); w.poses.set(r.wrap, it.mv === 'cheer' ? null : it.mv); if (it.mv === 'hop' || it.mv === 'up') o.position.y += Math.abs(Math.sin(performance.now() / 230 + it.key * 1.7)) * (it.mv === 'hop' ? .4 : .16); (w.botMv || (w.botMv = new Set())).add(r.wrap) } else if (w.botMv && w.botMv.has(r.wrap)) { w.botMv.delete(r.wrap); if (w.poses) w.poses.delete(r.wrap) } } /* bots can do their own win move too */
+      if (r && r.p && r.p.mixer) { r.p.mixer.timeScale = mv ? 1.8 : 1; if (!r.__ofs) { r.__ofs = 1; try { r.p.mixer.update(Math.random() * 3) } catch (e) { } } } } /* idles out of step, so the team doesn't move as one */
     for (const s of prev) if (!used.has(s)) { const r = GN.rec(w, s); if (r) r.wrap.visible = false }
     w.botSeen = used;
   }
@@ -322,8 +312,7 @@
   function hueOf(T, c) { const o = {}; new T.Color(c).getHSL(o); return o }
   function farCol(T, a, b, alts) { const A = hueOf(T, a), d = c => { const B = hueOf(T, c), dh = Math.min(Math.abs(A.h - B.h), 1 - Math.abs(A.h - B.h)); return dh + Math.abs(A.l - B.l) * .5 }; if (d(b) > .14) return b; let best = b, bd = -1; for (const c of alts) { const v = d(c); if (v > bd) { bd = v; best = c } } return best }
   function pcolOf(seat) { const L = window.L || {}; return (L.pcol && L.pcol[seat]) || null }
-  /* rvw-p3 (Jen Dec 19 picks 6, 9, 1, 5): brighter stands, fans with heads who bob and jump, team banners on the stand fronts,
-     fireworks, and an orbiting close-up camera helper. Shared by Retro Soccer and Retro Bowl. Off: window.__fansOff = 1 */
+  /* brighter stands, fans with heads who bob and jump, team banners on the stand fronts, fireworks, and an orbiting close-up camera helper. Shared by Retro Soccer and Retro Bowl. Off: window.__fansOff = 1 */
   const FAN_SKIN = ['#F6D2B8', '#EFB88C', '#D69A62', '#B47A4E', '#8D5A3B', '#6B3F26'];
   function fansUp(w) {
     const T = w.T; if (w.fans) return; w.fans = []; const seatA = new T.Color('#3a4a6a').getHex(), seatB = new T.Color('#34435f').getHex(), wall = new T.Color('#2A2D3A').getHex();
@@ -332,19 +321,19 @@
       if ((h === seatA || h === seatB) && o.geometry && o.geometry.parameters && o.geometry.parameters.depth === 1.6) { o.material = o.material.clone(); o.material.color.set(h === seatA ? SEAT[0] : SEAT[1]) }
       else if (h === wall && o.geometry && o.geometry.parameters && o.geometry.parameters.depth === .8 && o.parent && o.parent.children.some(c => c.isInstancedMesh)) { o.material = o.material.clone(); o.material.color.set('#ff7fb8') } });
     const list = []; w.sc.traverse(o => { if (o.isInstancedMesh && o.geometry && o.geometry.type === 'CapsuleGeometry') list.push(o) });
-    for (const im of list) { try { const gp = im.geometry.parameters; if (gp && gp.capSegments > 2 && !window.__fanHiPoly) im.geometry = new T.CapsuleGeometry(gp.radius, gp.length, 2, 6) /* rvw-p9 lighter crowd */ } catch (e) { } const n = im.count, base = new Float32Array(n * 3), ph = new Float32Array(n);
-      const heads = new T.InstancedMesh(new T.SphereGeometry(.21, 8, 6) /* rvw-p9 lighter */, new T.MeshStandardMaterial({ roughness: .6 }), n);
+    for (const im of list) { try { const gp = im.geometry.parameters; if (gp && gp.capSegments > 2 && !window.__fanHiPoly) im.geometry = new T.CapsuleGeometry(gp.radius, gp.length, 2, 6) /* lighter crowd */ } catch (e) { } const n = im.count, base = new Float32Array(n * 3), ph = new Float32Array(n);
+      const heads = new T.InstancedMesh(new T.SphereGeometry(.21, 8, 6) /* lighter */, new T.MeshStandardMaterial({ roughness: .6 }), n);
       for (let i = 0; i < n; i++) { im.getMatrixAt(i, m4); m4.decompose(v, q, s); base[i * 3] = v.x; base[i * 3 + 1] = v.y; base[i * 3 + 2] = v.z; ph[i] = Math.random() * 6.28;
         m4.makeTranslation(v.x, v.y + .52, v.z); heads.setMatrixAt(i, m4); heads.setColorAt(i, col.set(FAN_SKIN[(Math.random() * FAN_SKIN.length) | 0])) }
-      heads.count = n; heads.instanceMatrix.needsUpdate = true; im.parent.add(heads); const sz = new Float32Array(n).map(() => .8 + Math.random() * .38); /* rvw-p6: grown-ups and kids */ w.fans.push({ im, heads, base, ph, n, sz }) }
+      heads.count = n; heads.instanceMatrix.needsUpdate = true; im.parent.add(heads); const sz = new Float32Array(n).map(() => .8 + Math.random() * .38); /* grown-ups and kids */ w.fans.push({ im, heads, base, ph, n, sz }) }
   }
-  /* rvw-p9: make the confetti cannons and firework sparks once, 2 s in, and build their shaders then, so the first goal/touchdown does not stutter (the PC showed a 150-320 ms hitch when they were first made) */
-  /* warmsl-p1: the same shaders, a few per picture instead of all in one */
+  /* make the confetti cannons and firework sparks once, 2 s in, and build their shaders then, so the first goal/touchdown does not stutter (the PC showed a 150-320 ms hitch when they were first made) */
+  /* the same shaders, a few per picture instead of all in one */
   function warmList(w) { const seen = new Set(), q = []; w.sc.traverse(o => { if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const g = o.geometry || {}, a = g.attributes || {}, mp = (g.morphAttributes || {}).position;
       const k = [].concat(o.material).map(m => m.uuid).join() + '|' + [o.isSkinnedMesh, o.isInstancedMesh, !!o.instanceColor, o.receiveShadow, !!a.color, !!a.tangent, mp ? mp.length : 0, o.type].join(); if (seen.has(k)) return; seen.add(k); q.push(o) }); w.fxQ = q }
   function warmStep(w) { const t0 = performance.now(); try { do { const b = w.fxQ.splice(0, 3).filter(o => { while (o.parent) o = o.parent; return o === w.sc }); if (b.length) w.R.compile({ traverse(f) { b.forEach(f) }, traverseVisible() { } }, w.cam, w.sc) } while (w.fxQ.length && performance.now() - t0 < 5) } catch (e) { w.fxQ = [] } if (!w.fxQ.length) { w.fxQ = null; w.fxProg = w.R.info.programs.length } }
   function warmFx(w) { if (w.fxQ) return warmStep(w); if (w.fxWarm || window.__warmOff) return; if (!w.fxT0) { w.fxT0 = performance.now(); return } if (performance.now() - w.fxT0 < 2000) return; w.fxWarm = 1; const T = w.T;
-    try { cfPool(w, 'cf', new T.PlaneGeometry(.32, .2), 1600); cfPool(w, 'cs', new T.PlaneGeometry(.09, 1.1), 300); fwBurst(w, new T.Vector3(0, -400, 0), ['#ffffff'], 1, .01, .05); const C = [w.cf.im, w.cs.im]; C.forEach(m => { m.count = 1; m.setMatrixAt(0, new T.Matrix4().makeTranslation(0, -400, 0)); m.setColorAt(0, new T.Color('#ffffff')) }); const hid = []; w.sc.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } }); /* hidden things (net flash, fireworks, spare characters) too: compile() skips hidden objects */ try { if (window.__warmsl === 0) w.R.compile(w.sc, w.cam); else warmList(w) } finally { hid.forEach(o => { o.visible = false }) } C.forEach(m => { m.count = 0 }); w.fxProg = w.R.info.programs.length } catch (e) { } }
+    try { cfPool(w, 'cf', new T.PlaneGeometry(.32, .2), 1600); cfPool(w, 'cs', new T.PlaneGeometry(.09, 1.1), 300); fwBurst(w, new T.Vector3(0, -400, 0), ['#ffffff'], 1, .01, .05); const C = [w.cf.im, w.cs.im]; C.forEach(m => { m.count = 1; m.setMatrixAt(0, new T.Matrix4().makeTranslation(0, -400, 0)); m.setColorAt(0, new T.Color('#ffffff')) }); const hid = []; w.sc.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true } }); /* hidden things (net flash, fireworks, spare characters) too: compile skips hidden objects */ try { if (window.__warmsl === 0) w.R.compile(w.sc, w.cam); else warmList(w) } finally { hid.forEach(o => { o.visible = false }) } C.forEach(m => { m.count = 0 }); w.fxProg = w.R.info.programs.length } catch (e) { } }
   function fansTick(w, now, hype) { try { warmFx(w) } catch (e) { }
     if (!w.fans || window.__fansOff) return; w.fanF = (w.fanF || 0) + 1; if (!hype && w.fanF % 2) return; const m4 = w.fanM || (w.fanM = new w.T.Matrix4());
     const t = now / 1000, amp = hype ? .55 : .07, sp = hype ? 9 : 3.2;
@@ -377,22 +366,21 @@
   // close-up: a camera that circles slowly round a spot at chest height (goals, touchdowns, wins)
   function orbitCam(T, c, t, r, h, a0) { const a = (a0 || 0) + t * .55; return { P: new T.Vector3(c.x + Math.sin(a) * r, h, c.z + Math.cos(a) * r), L: new T.Vector3(c.x, 1.15, c.z) } }
   // during a close-up, anyone standing right in front of the camera steps out of the picture
-  function hideNear(w, R, keep, skip, mg, wide) { const cp = w.cam.position, list = []; let pv = null; if (wide === 'edge') { w.cam.updateMatrixWorld(); pv = new w.T.Vector3(); wide = false } /* rvw-p6 edge mode: near players cut by the frame edge step out */ Object.values(w.__g3 || {}).forEach(r => r && r.wrap && list.push(r.wrap)); const F = w.figs; if (F) (F.forEach ? F : []).forEach(f => f && f.g && list.push(f.g));
+  function hideNear(w, R, keep, skip, mg, wide) { const cp = w.cam.position, list = []; let pv = null; if (wide === 'edge') { w.cam.updateMatrixWorld(); pv = new w.T.Vector3(); wide = false } /* edge mode: near players cut by the frame edge step out */ Object.values(w.__g3 || {}).forEach(r => r && r.wrap && list.push(r.wrap)); const F = w.figs; if (F) (F.forEach ? F : []).forEach(f => f && f.g && list.push(f.g));
     const kd = keep ? Math.hypot(keep.x - cp.x, keep.z - cp.z) : 0, ka = keep ? Math.atan2(keep.x - cp.x, keep.z - cp.z) : 0;
     for (const o of list) { if (!o.visible) continue; const p = o.position; if (keep && Math.hypot(p.x - keep.x, p.z - keep.z) < (skip || .4)) continue; const d = Math.hypot(p.x - cp.x, p.z - cp.z);
       if (d < R) { o.visible = false; continue }
       if (pv && d < 16) { pv.set(p.x, 1.2, p.z).project(w.cam); if (Math.abs(pv.x) > .8 && pv.z < 1) { o.visible = false; continue } }
       if (keep && d < kd - (mg || .8)) { let da = Math.abs(Math.atan2(p.x - cp.x, p.z - cp.z) - ka); if (da > Math.PI) da = 2 * Math.PI - da; if (da < (wide ? .75 : Math.atan2(1.6, d) + .12)) o.visible = false } } }
-  /* rvw-p4 (Jen Dec 19 17:20Z picks 1, 5, 7, 8): fans that look like people (hair, arms that go up), close-up grass texture,
-     tackle hits (dust, stars, a little shake), confetti and a trophy for the winner */
+  /* fans that look like people (hair, arms that go up), close-up grass texture, tackle hits (dust, stars, a little shake), confetti and a trophy for the winner */
   function mergeGeo(T, list) { const parts = list.map(g => g.index ? g.toNonIndexed() : g); const n = parts.reduce((a, g) => a + g.attributes.position.count, 0), out = new T.BufferGeometry();
     for (const k of ['position', 'normal']) { const arr = new Float32Array(n * 3); let o = 0; parts.forEach(g => { arr.set(g.attributes[k].array, o); o += g.attributes[k].array.length }); out.setAttribute(k, new T.BufferAttribute(arr, 3)) } return out }
   const FAN_HAIR = ['#2b1d16', '#5a3825', '#8a5a33', '#c98b4a', '#e6c27a', '#1d1d24', '#a0482a', '#d9d4cc'];
   function fansPlus(w) { if (LITE()) return; // call after fansUp: hair on every head, arms at the sides or up in the air
     const T = w.T; if (!w.fans || w.fansP) return; w.fansP = 1; const m4 = new T.Matrix4(), col = new T.Color();
-    const hairG = new T.SphereGeometry(.225, 8, 4, 0, Math.PI * 2, 0, Math.PI * .55); /* rvw-p9 lighter */
+    const hairG = new T.SphereGeometry(.225, 8, 4, 0, Math.PI * 2, 0, Math.PI * .55); /* lighter */
     const arm = (a) => { const c = new T.CapsuleGeometry(.065, .34, 1, 5); c.translate(0, .2, 0); const l = c.clone().rotateZ(a).translate(-.2, .16, 0), r = c.clone().rotateZ(-a).translate(.2, .16, 0); return mergeGeo(T, [l, r]) };
-    const downG = arm(Math.PI * .92), upG = arm(.38), oneG = (() => { const c = new T.CapsuleGeometry(.065, .34, 1, 5); c.translate(0, .2, 0); return mergeGeo(T, [c.clone().rotateZ(Math.PI * .92).translate(-.2, .16, 0), c.clone().rotateZ(-.15).translate(.2, .16, 0)]) })(); /* rvw-p6: a third pose, one arm waving */
+    const downG = arm(Math.PI * .92), upG = arm(.38), oneG = (() => { const c = new T.CapsuleGeometry(.065, .34, 1, 5); c.translate(0, .2, 0); return mergeGeo(T, [c.clone().rotateZ(Math.PI * .92).translate(-.2, .16, 0), c.clone().rotateZ(-.15).translate(.2, .16, 0)]) })(); /* a third pose, one arm waving */
     for (const F of w.fans) { const n = F.n, hair = new T.InstancedMesh(hairG, new T.MeshStandardMaterial({ roughness: .6 }), n), dn = new T.InstancedMesh(downG, new T.MeshStandardMaterial({ roughness: .7 }), n), up = new T.InstancedMesh(upG, dn.material, n), one = new T.InstancedMesh(oneG, dn.material, n);
       for (let i = 0; i < n; i++) { const b = F.base; m4.makeTranslation(b[i * 3], b[i * 3 + 1] + .56, b[i * 3 + 2]); hair.setMatrixAt(i, m4); hair.setColorAt(i, col.set(FAN_HAIR[(Math.random() * FAN_HAIR.length) | 0]));
         F.im.getColorAt(i, col); dn.setColorAt(i, col); up.setColorAt(i, col); one.setColorAt(i, col); (F.cols || (F.cols = new Float32Array(n * 3))).set([col.r, col.g, col.b], i * 3); m4.makeTranslation(b[i * 3], b[i * 3 + 1], b[i * 3 + 2]); dn.setMatrixAt(i, m4); up.setMatrixAt(i, m4); one.setMatrixAt(i, m4) }
@@ -401,7 +389,7 @@
     for (const F of w.fans) { if (!F.hair) continue; F.up.visible = true; F.dn.visible = true; F.one.visible = true; const n = F.n, cn = [0, 0, 0];
       for (let i = 0; i < n; i++) { F.im.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); const pz = hype ? (i % 3 === 0 ? 2 : 1) : (F.up0[i] && Math.sin(now / 900 + i) > .3 ? F.up0[i] : 0), z = F.sz ? F.sz[i] : 1;
         m4.makeScale(z, z, z).setPosition(v.x, v.y + .56 * z, v.z); F.hair.setMatrixAt(i, m4); m4.makeScale(z, z, z).setPosition(v.x, v.y, v.z);
-        { const M = pz === 0 ? F.dn : pz === 1 ? F.up : F.one, j = pz === 0 ? cn[0]++ : pz === 1 ? cn[1]++ : cn[2]++; M.setMatrixAt(j, m4); M.instanceColor.array.set(F.cols.subarray(i * 3, i * 3 + 3), j * 3) } } /* rvw-p9: each arm pose draws only its own fans (was all fans x3, hidden ones at scale 0) */
+        { const M = pz === 0 ? F.dn : pz === 1 ? F.up : F.one, j = pz === 0 ? cn[0]++ : pz === 1 ? cn[1]++ : cn[2]++; M.setMatrixAt(j, m4); M.instanceColor.array.set(F.cols.subarray(i * 3, i * 3 + 3), j * 3) } } /* each arm pose draws only its own fans (was all fans x3, hidden ones at scale 0) */
       F.dn.count = cn[0]; F.up.count = cn[1]; F.one.count = cn[2]; F.hair.instanceMatrix.needsUpdate = F.dn.instanceMatrix.needsUpdate = F.up.instanceMatrix.needsUpdate = F.one.instanceMatrix.needsUpdate = true; F.dn.instanceColor.needsUpdate = F.up.instanceColor.needsUpdate = F.one.instanceColor.needsUpdate = true } }
   // grass you can see up close: a tiled blade texture multiplied over the field (world space, so it never stretches)
   function grassTex(T) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256);
@@ -414,7 +402,7 @@
         .replace('#include <map_fragment>', '#include <map_fragment>\n{ float gr = step(diffuseColor.r * 1.25, diffuseColor.g); vec3 gt = texture2D(gD, vGW.xz * gS).rgb * 2.0; vec3 gt2 = texture2D(gD, vGW.xz * gS * .23 + .37).rgb * 2.0; diffuseColor.rgb *= mix(vec3(1.0), gt * mix(vec3(1.0), gt2, .5), gK * gr); }') };
     mat.customProgramCacheKey = () => 'gd1'; mat.needsUpdate = true }
   // tackle: a puff of dust, a ring of stars over the head, a small camera shake
-  function hitFx(w, x, z, h) { const cp = w.cam.position, k = Math.min(3, Math.max(1, Math.hypot(cp.x - x, cp.z - z) / 9)); /* rvw-p5: far hits pop bigger + a white ring */
+  function hitFx(w, x, z, h) { const cp = w.cam.position, k = Math.min(3, Math.max(1, Math.hypot(cp.x - x, cp.z - z) / 9)); /* far hits pop bigger + a white ring */
     const T = w.T, R = (w.hitR = w.hitR || []); const m = new T.Mesh(new T.RingGeometry(.55, .8, 40), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, toneMapped: false, side: 2 })); m.position.set(x, (h || 2.6) * .55, z); m.userData = { t: performance.now(), k }; w.sc.add(m); R.push(m);
     for (let j = 1; j < k; j++) { fwBurst(w, new T.Vector3(x, .3, z), ['#e9dcc4', '#d7c4a2', '#ffffff'], 20, .9 * k, .7); fwBurst(w, new T.Vector3(x, (h || 2.6) * .95, z), ['#ffd447', '#ffffff', '#ffe98a'], 14, .8 * k, .9) } fwBurst(w, new w.T.Vector3(x, .3, z), ['#e9dcc4', '#d7c4a2', '#ffffff'], 34, .9, .7); fwBurst(w, new w.T.Vector3(x, (h || 2.6) * .95, z), ['#ffd447', '#ffffff', '#ffe98a'], 22, .8, .9); w.shakeT = performance.now() }
   function shakeCam(w) { if (w.hitR && w.hitR.length) { const now = performance.now(); w.hitR = w.hitR.filter(m => { const e = (now - m.userData.t) / 380; if (e >= 1) { w.sc.remove(m); m.geometry.dispose(); m.material.dispose(); return false } m.lookAt(w.cam.position); m.scale.setScalar((1 + e * 3) * m.userData.k); m.material.opacity = 1 - e; return true }) } if (!w.shakeT) return; const e = (performance.now() - w.shakeT) / 1000; if (e > .35) { w.shakeT = 0; return } const a = (1 - e / .35) * .14; w.cam.position.x += Math.sin(e * 90) * a; w.cam.position.y += Math.cos(e * 77) * a * .7 }
@@ -423,13 +411,13 @@
   function confetti(w, at, cols, n) { const T = w.T, C = cfPool(w, 'cf', new T.PlaneGeometry(.32, .2), 1600);
     for (let i = 0; i < n; i++) C.P.push({ p: new T.Vector3(at.x + (Math.random() - .5) * 14, at.y + Math.random() * 5, at.z + (Math.random() - .5) * 14), v: new T.Vector3((Math.random() - .5) * 1.2, -1 - Math.random(), (Math.random() - .5) * 1.2), r: new T.Euler(Math.random() * 6, Math.random() * 6, 0), c: new T.Color(cols[i % cols.length]), l: 6 });
     if (C.P.length > C.max) C.P.splice(0, C.P.length - C.max) }
-  /* rvw-p5: confetti cannons + streamers (big and bright in daylight, like Nintendo's party moments) */
+  /* confetti cannons + streamers */
   function cannon(w, from, dir, cols, n) { const T = w.T, C = cfPool(w, 'cf', new T.PlaneGeometry(.32, .2), 1600), S = cfPool(w, 'cs', new T.PlaneGeometry(.09, 1.1), 300);
     for (let i = 0; i < n; i++) { const st = i % 6 === 0, Q = st ? S : C, sp = 7 + Math.random() * 7, sd = (Math.random() - .5) * .5;
       Q.P.push({ p: new T.Vector3(from.x, from.y, from.z), v: new T.Vector3((dir.x + sd * dir.z) * sp, 11 + Math.random() * 7, (dir.z - sd * dir.x) * sp), g: 1, r: new T.Euler(Math.random() * 6, Math.random() * 6, 0), c: new T.Color(cols[i % cols.length]), l: 7 }) }
     [C, S].forEach(Q => { if (Q.P.length > Q.max) Q.P.splice(0, Q.P.length - Q.max) }) }
   function party(w, c, cols, n) { if (window.__cannonOff) return; const cp = w.cam.position; let vx = c.x - cp.x, vz = c.z - cp.z; const L = Math.hypot(vx, vz) || 1; vx /= L; vz /= L; /* two cannons either side of the subject, a little behind, firing in over them */
-    for (const sg of [-1, 1]) { const BKc = window.__cnBack || 4.2, SDc = window.__cnSide || 3.6; const ox = c.x + vz * sg * SDc + vx * BKc, oz = c.z - vx * sg * SDc + vz * BKc, dx = c.x + vx * (BKc + 3) - ox, dz = c.z + vz * (BKc + 3) - oz, /* rvw-p8: further back and firing away from the camera */ dl = Math.hypot(dx, dz) || 1; cannon(w, { x: ox, y: .4, z: oz }, { x: dx / dl * .35, z: dz / dl * .35 }, cols, n || 70) /* behind the subject, mostly up, so it never covers a face */ } }
+    for (const sg of [-1, 1]) { const BKc = window.__cnBack || 4.2, SDc = window.__cnSide || 3.6; const ox = c.x + vz * sg * SDc + vx * BKc, oz = c.z - vx * sg * SDc + vz * BKc, dx = c.x + vx * (BKc + 3) - ox, dz = c.z + vz * (BKc + 3) - oz, /* further back and firing away from the camera */ dl = Math.hypot(dx, dz) || 1; cannon(w, { x: ox, y: .4, z: oz }, { x: dx / dl * .35, z: dz / dl * .35 }, cols, n || 70) /* behind the subject, mostly up, so it never covers a face */ } }
   function confettiTick(w, dt, now) { const T = w.T, m4 = new T.Matrix4(), q = new T.Quaternion(), one = new T.Vector3(1, 1, 1);
     for (const Q of [w.cf, w.cs]) { if (!Q) continue; let n = 0;
       for (const o of Q.P) { o.l -= dt; if (o.l <= 0 || o.p.y < .02) continue; if (o.g) { o.v.y -= 9 * dt; o.v.multiplyScalar(Math.max(0, 1 - 1.8 * dt)); if (o.v.y < -1.6) o.v.y = -1.6 } o.p.addScaledVector(o.v, dt); o.p.x += Math.sin(now / 300 + n) * dt * .6; o.r.x += dt * 4; o.r.y += dt * 3; q.setFromEuler(o.r); m4.compose(o.p, q, one); Q.im.setMatrixAt(n, m4); Q.im.setColorAt(n, o.c); n++ }
@@ -439,8 +427,7 @@
     const prof = [[0, 0], [.42, 0], [.42, .1], [.2, .16], [.1, .3], [.08, .6], [.16, .7], [.44, .9], [.52, 1.35], [.48, 1.38], [.38, 1.0], [0, .86]].map(([x, y]) => new T.Vector2(x, y));
     g.add(new T.Mesh(new T.LatheGeometry(prof, 40), gold)); for (const sx of [-1, 1]) { const h = new T.Mesh(new T.TorusGeometry(.2, .045, 10, 24, Math.PI * 1.2), gold); h.position.set(sx * .5, 1.12, 0); h.rotation.z = sx > 0 ? -Math.PI * .6 : Math.PI * 1.6; g.add(h) }
     const st = new T.Mesh(new T.BoxGeometry(.7, .26, .7), new T.MeshStandardMaterial({ color: '#2A2D3A', roughness: .5 })); st.position.y = -.13; g.add(st); g.traverse(o => { if (o.isMesh) o.castShadow = true }); return g }
-  /* rvw-p8: win and lose moves. Each player gets their own: winners cheer, fist-pump, arms up or hop; losers clap, hands on hips or hang their head.
-     Arms are aimed in world space before each draw and put back after, so it never adds up (same as the Bowl trophy hold). */
+  /* win and lose moves. Each player gets their own: winners cheer, fist-pump, arms up or hop; losers clap, hands on hips or hang their head. Arms are aimed in world space before each draw and put back after, so it never adds up (same as the Bowl trophy hold). */
   const MOVES = { win: ['up', 'pump', 'hop', 'cheer'], lose: ['clap', 'hips', 'clap', 'hang'] };
   function moveOf(seat, won) { const L2 = MOVES[won ? 'win' : 'lose'], k = (window.__moveK || 0) + String(seat || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0); return L2[k % L2.length] }
   function poseHook(w) { if (w.poseHk) return; w.poseHk = 1; w.poses = new Map(); const T = w.T, prev = w.sc.onBeforeRender, prevA = w.sc.onAfterRender;
@@ -450,25 +437,25 @@
         const aim = (b, child, dirL) => { if (!b || !child) return; w.poseSaved.push([b, b.quaternion.clone()]); const p0 = new T.Vector3(), p1 = new T.Vector3(); b.getWorldPosition(p0); child.getWorldPosition(p1); const d = p1.sub(p0).normalize(), t = dirL.clone().applyQuaternion(gq).normalize();
           const qw = new T.Quaternion().setFromUnitVectors(d, t), bq = new T.Quaternion(), pq = new T.Quaternion(); b.getWorldQuaternion(bq); if (b.parent) b.parent.getWorldQuaternion(pq); b.quaternion.copy(pq.invert().multiply(qw.multiply(bq))); b.updateMatrixWorld(true) };
         const k = Math.sin(now / 95) * .5 + .5, s2 = Math.sin(now / 260);
-        for (const sd of ['L', 'R']) { const u = B['upper_arm.' + sd], f = B['forearm.' + sd], h = B['hand.' + sd]; let out = (sd === 'L' ? -1 : 1) * (window.__outS || 1); if (u && !window.__outFixed) { const pu = new T.Vector3(); u.getWorldPosition(pu); g.worldToLocal(pu); if (Math.abs(pu.x) > .01) out = Math.sign(pu.x) } /* rvw-p9: which side each arm is on, read from the shoulder itself (Candy figures are mirrored vs the football kit) */
+        for (const sd of ['L', 'R']) { const u = B['upper_arm.' + sd], f = B['forearm.' + sd], h = B['hand.' + sd]; let out = (sd === 'L' ? -1 : 1) * (window.__outS || 1); if (u && !window.__outFixed) { const pu = new T.Vector3(); u.getWorldPosition(pu); g.worldToLocal(pu); if (Math.abs(pu.x) > .01) out = Math.sign(pu.x) } /* which side each arm is on, read from the shoulder itself (Candy figures are mirrored vs the football kit) */
           if (kind === 'clap') { aim(u, f, new T.Vector3(out * .15, -.8, .55)); aim(f, h, new T.Vector3(-out * (.24 + .2 * k), .55, 1)) }
           else if (kind === 'hips') { aim(u, f, new T.Vector3(out * .95, -.6, -.12)); aim(f, h, new T.Vector3(-out * .75, -.6, .05)) }
           else if (kind === 'hang') { aim(u, f, new T.Vector3(out * .12, -1, .05)); aim(f, h, new T.Vector3(out * .05, -1, .1)) }
           else if (kind === 'up') { const wv = .12 * s2 * out; aim(u, f, new T.Vector3(out * (.75 + wv), .7, .25)); aim(f, h, new T.Vector3(out * (.35 + wv), 1, .15)) }
           else if (kind === 'pump') { if (sd === 'R') { const p = Math.max(0, Math.sin(now / 210)); aim(u, f, new T.Vector3(out * .55, .35 + .45 * p, .45)); aim(f, h, new T.Vector3(out * .2, 1, .2)) } else { aim(u, f, new T.Vector3(.2, -.9, .2)); aim(f, h, new T.Vector3(.05, -.6, .8)) } } }
-        if (kind === 'hips') { const sw = Math.sin(now / 650), sp = B['spine.'], hd = B['head.'] || B['neck.']; if (sp) { w.poseSaved.push([sp, sp.quaternion.clone()]); sp.rotateZ(.09 * sw); sp.rotateY(.12 * Math.sin(now / 1300)); sp.updateMatrixWorld(true) } if (hd) { w.poseSaved.push([hd, hd.quaternion.clone()]); hd.rotateZ(-.16 * sw); hd.rotateX(-.06); hd.updateMatrixWorld(true) } } /* rvw-p9: hands on hips with a weight shift and a head tilt, not a statue */
+        if (kind === 'hips') { const sw = Math.sin(now / 650), sp = B['spine.'], hd = B['head.'] || B['neck.']; if (sp) { w.poseSaved.push([sp, sp.quaternion.clone()]); sp.rotateZ(.09 * sw); sp.rotateY(.12 * Math.sin(now / 1300)); sp.updateMatrixWorld(true) } if (hd) { w.poseSaved.push([hd, hd.quaternion.clone()]); hd.rotateZ(-.16 * sw); hd.rotateX(-.06); hd.updateMatrixWorld(true) } } /* hands on hips with a weight shift and a head tilt, not a statue */
         if (kind === 'hang') { const hd = B['head.'] || B['neck.']; if (hd) { w.poseSaved.push([hd, hd.quaternion.clone()]); hd.rotateX(.35); hd.updateMatrixWorld(true) } }
         g.updateMatrixWorld(true) }) };
     w.sc.onAfterRender = function () { if (prevA) prevA.apply(this, arguments); if (w.poseSaved) { for (let i = w.poseSaved.length - 1; i >= 0; i--) w.poseSaved[i][0].quaternion.copy(w.poseSaved[i][1]); w.poseSaved = null } } }
   /* set a player's move for this frame: g = their GN wrap; returns the mood clip to play under it and a hop height */
   function winMove(w, g, seat, won, now) { poseHook(w); const mv = moveOf(seat, won); if (g) w.poses.set(g, mv === 'cheer' ? null : mv); return { mood: won ? (mv === 'cheer' ? 'cheer' : mv === 'hop' ? 'win' : 'happy') : mv === 'hang' ? 'sad' : 'happy', hop: won && (mv === 'hop' || mv === 'up') ? Math.abs(Math.sin(now / 230 + (seat || '').length)) * (mv === 'hop' ? .45 : .18) : 0, mv } }
   function movesClear(w) { if (w.poses) w.poses.clear() }
-  /* rvw-p8 hit-pause: on a goal or touchdown the picture holds still for a split second with a white flash, then a short shake (like Strikers) */
+  /* hit-pause: on a goal or touchdown the picture holds still for a split second with a white flash, then a short shake (like Strikers) */
   function hitStop(w, host, now, key) { if (window.__hsOff) return false; if (!w.hsInit) { w.hsInit = 1; w.hsKey = key } if (key && key !== w.hsKey) { w.hsKey = key; { w.hsT = now + (window.__hsMs || 260); w.hsShake = 1;
       try { let fl = host.querySelector(':scope>.lvflash'); if (!fl) { fl = document.createElement('div'); fl.className = 'lvflash'; fl.style.cssText = 'position:absolute;inset:0;z-index:25;pointer-events:none;background:#fff;opacity:0'; host.appendChild(fl) } fl.animate([{ opacity: .75 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' }) } catch (e) { } } }
     if (w.hsT && now < w.hsT) return true; if (w.hsShake) { w.hsShake = 0; w.shakeT = now } return false }
 
-  /* rvw-p7: one shared win look for Soccer, Bowl and Candy Land: a Blush ribbon with the winner's name, a small white score pill under it */
+  /* one shared win look for Soccer, Bowl and Candy Land: a Blush ribbon with the winner's name, a small white score pill under it */
   function winRibbon(host, on, title, sub, col) { if (!host) return; let r = host.querySelector(':scope>.lvwin');
     if (!document.getElementById('lvwin-css')) { const st = document.createElement('style'); st.id = 'lvwin-css'; st.textContent = '.lvwin{position:absolute;left:50%;top:6%;z-index:30;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transform:translate(-50%,0) scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .25s;font-family:"SW Display",Lilita,ui-rounded,sans-serif}.lvwin.on{transform:translate(-50%,0) scale(1);opacity:1}.lvwin .rb{position:relative;display:flex;align-items:center;gap:20px;padding:12px 56px 14px;border-radius:22px;background:linear-gradient(#FF8CC2,#E8559C);color:#fff;font-size:62px;line-height:1;white-space:nowrap;text-shadow:0 4px 0 rgba(150,30,90,.35);box-shadow:0 10px 0 #B8397A,0 16px 30px rgba(42,45,58,.3)}.lvwin .rb::before,.lvwin .rb::after{content:"";position:absolute;top:22px;width:56px;height:100%;background:#C9447F;z-index:-1}.lvwin .rb::before{left:-38px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22px 50%)}.lvwin .rb::after{right:-38px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,calc(100% - 22px) 50%);transform:scaleX(-1)}.lvwin .rb i{font-style:normal;font-size:40px;color:#fff;opacity:.95}.lvwin .rb .dot{width:30px;height:30px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px rgba(42,45,58,.45);flex:none}.lvwin small{font-family:Fredoka,"SW Body",ui-rounded,sans-serif;font-weight:600;font-size:26px;color:#2A2D3A;background:#fff;border-radius:999px;padding:6px 26px;box-shadow:0 6px 16px rgba(42,45,58,.2);margin-top:8px}'; document.head.appendChild(st) }
     if (!on) { if (r) r.classList.remove('on'); return }
@@ -488,7 +475,7 @@
     const torso = P(new T.CapsuleGeometry(.3 * s, .42 * s, 6, 14), shirt, 0, 1.38 * s, 0); torso.scale.set(1, 1, .72);
     if (num != null && !gk) { const t = cvs(T, 128, 128, g2 => { g2.font = '84px "SW Display", Lilita, sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillStyle = kit[1] === kit[0] ? '#fff' : kit[1]; g2.fillText(String(num), 64, 70) }); const pl = new T.Mesh(new T.PlaneGeometry(.36 * s, .36 * s), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); pl.position.set(0, 1.42 * s, -.23 * s); pl.rotation.y = Math.PI; body.add(pl) }
     for (const sx of [-1, 1]) { const sh = new T.Group(); sh.position.set(sx * .36 * s, 1.62 * s, 0); body.add(sh); P(new T.CapsuleGeometry(.09 * s, .22 * s, 4, 8), shirt, 0, -.14 * s, 0, sh); P(new T.CapsuleGeometry(.075 * s, .2 * s, 4, 8), gk ? M('#7ed957') : skin, 0, -.4 * s, 0, sh); sh.rotation.z = sx * .18; arms.push(sh) }
-    const head = toyHead(T, { s, skin: sk, hair: hr, hairStyle: ((num || 0) * 5 + (kit[0].length)) % 6, eye: ['#5a3a22', '#3b6fb6', '#3f8a4f', '#2b2b2b'][(num || 0) % 4] }); head.position.set(0, 2.0 * s, 0); body.add(head); /* bots-p1 */
+    const head = toyHead(T, { s, skin: sk, hair: hr, hairStyle: ((num || 0) * 5 + (kit[0].length)) % 6, eye: ['#5a3a22', '#3b6fb6', '#3f8a4f', '#2b2b2b'][(num || 0) % 4] }); head.position.set(0, 2.0 * s, 0); body.add(head);
     const sh = new T.Mesh(new T.CircleGeometry(.5 * s, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .0 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .02; g.add(sh);
     g.userData = { body, legs, arms, head, ph: Math.random() * 6, gk };
     return g;
@@ -520,8 +507,8 @@
     S.P.forEach((p, k) => { const f = { i: p.i, seat: star[p.i] || null, g: null, own: null, num: k % 11 + 1 }; if (!f.seat) { f.g = footballer(w, KTf(p), p.sk, p.hr, p.r === 'G', k % 11 + 1); sc.add(f.g) } w.figs.push(f) });
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  /* gnbot-p1: team colours (your team = your colour) + full-character bots near the camera */
-  /* gnkit-p3: soccer kit details: white (or dark on a light shirt) collar, cuffs and side panels, team-colour stripe on the shorts, white sock tops */
+  /* team colours (your team = your colour) + full-character bots near the camera */
+  /* soccer kit details: white (or dark on a light shirt) collar, cuffs and side panels, team-colour stripe on the shorts, white sock tops */
   const sockKit = (k, num) => { const lt = (() => { const v = parseInt(String(k[0]).slice(1), 16); return ((v >> 16 & 255) * .3 + (v >> 8 & 255) * .59 + (v & 255) * .11) / 255 > .78 })(), tr = lt ? '#2A2D3A' : '#FFFFFF'; return { shirt: k[0], shorts: k[1], socks: k[2], boots: '#1b1b1f', num, trim: tr, collar: tr, panels: 1, side: k[1] === k[0] ? tr : k[0], sockTop: k[2] === '#FFFFFF' || k[2] === '#F2F2EE' ? k[0] : '#FFFFFF' } };
   let KTV = null; const KTf = p => (KTV && KTV[p.t]) || p.kit;
   function teamKits(S, info) {
@@ -531,12 +518,12 @@
     KTV = [[a, '#F2F2EE', a], b === k1[0] && !s1 ? k1 : [b, '#F2F2EE', b]];
     const K2 = K.slice(); K2[M.my.kit] = KTV[0]; K2[M.op.kit] = KTV[1]; return Object.assign({}, info, { KITS: K2 });
   }
-  /* figcull-p1: a toy player whose body and shadow are both outside the picture is not drawn */ const fcF = {}; function figCull(w) { if (window.__figcull === 0 || !w.figs) return; const { T, cam } = w, F = fcF.f || (fcF.f = new T.Frustum(), fcF.m = new T.Matrix4(), fcF.s = new T.Sphere(new T.Vector3(), 6), fcF.f); cam.updateMatrixWorld(); F.setFromProjectionMatrix(fcF.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  /* a toy player whose body and shadow are both outside the picture is not drawn */ const fcF = {}; function figCull(w) { if (window.__figcull === 0 || !w.figs) return; const { T, cam } = w, F = fcF.f || (fcF.f = new T.Frustum(), fcF.m = new T.Matrix4(), fcF.s = new T.Sphere(new T.Vector3(), 6), fcF.f); cam.updateMatrixWorld(); F.setFromProjectionMatrix(fcF.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     w.figs.forEach(f => { if (!f.g) return; if (!f.g.userData.fcU) { f.g.userData.fcU = 1; const g = f.g, U = g.updateMatrixWorld; g.updateMatrixWorld = function (x) { if (g.visible) U.call(g, x) } } if (!f.g.visible) return; fcF.s.center.copy(f.g.position); fcF.s.center.y += 1.5; if (!F.intersectsSphere(fcF.s)) f.g.visible = false }) }
   function botsPost(w, S) { const items = [], cel = S.cel && S.ph === 'after' && S.t - S.cel.t < 3;
     w.figs.forEach(f => { if (!f.g || !f.g.visible || !f.p) return; const p = f.p, k = KTf(p), gk = p.r === 'G';
       items.push({ key: f.i, g: f.g, kit: gk ? { shirt: '#2E2E2E', shorts: '#2E2E2E', socks: '#444444', boots: '#1b1b1f' } : sockKit(k, f.num), yaw: f.g.rotation.y, fell: p.sl > 0 || p.rsl || p.dn > 0, tilt: p.sl > 0 || p.rsl ? -1.2 : 0, mood: cel ? (p.t === S.cel.team ? 'win' : 'sad') : null }) });
-    botSwap(w, items, +(window.__botN || 14) /* rvw-p9: 14 nearest are full characters (the rest are off screen in the closer camera) */ /* rvw-p4: every bot is a full character */, PH * 1.04) }
+    botSwap(w, items, +(window.__botN || 14) /* 14 nearest are full characters (the rest are off screen in the closer camera) */ /* every bot is a full character */, PH * 1.04) }
   function animFig(f, p, S, dt, now) {
     const u = f.g.userData, sp = Math.hypot(p.vx || 0, p.vy || 0), run = Math.min(1, sp / 6);
     u.ph += dt * (4 + sp * 1.6); const sw = Math.sin(u.ph) * .9 * run;
@@ -548,8 +535,8 @@
     // celebrate: arms up
     if (S.cel && S.ph === 'after' && p.t === S.cel.team && S.t - S.cel.t < 2.6) { u.arms[0].rotation.x = -2.6 + Math.sin(now / 120) * .3; u.arms[1].rotation.x = -2.6 - Math.sin(now / 120) * .3; u.body.position.y = Math.abs(Math.sin(now / 180)) * .4 }
   }
-  /* rvw-p3: in a close-up the star of it turns to the camera */
-  /* gnkck-p1: who struck the ball just now */
+  /* in a close-up the star of it turns to the camera */
+  /* who struck the ball just now */
   function kickSee(w, S, now) { const B = S.ball, P = S.P; if (!B || B.kt == null || S._rp) { if (w.kk9) w.kk9 = null; if (B) w.kt9 = B.kt; return }
     if (B.kt !== w.kt9) { const first = w.kt9 === undefined && S.t - B.kt > .3; w.kt9 = B.kt; const c = P[B.kp], v = Math.hypot(B.vx || 0, B.vy || 0); if (!first && c && !(B.o >= 0) && !(c.sl > 0) && !(c.dn > 0) && v > 3 && Math.hypot(c.x - B.x, c.y - B.y) < 3.5) w.kk9 = { k: B.kp, t: now, head: c.jump === B.kt, yaw: Math.atan2(B.vx, B.vy), pw: Math.max(.45, Math.min(1, v / 22)) } }
     if (w.kk9 && now - w.kk9.t > 520) w.kk9 = null }
@@ -569,7 +556,7 @@
     w.lights.forEach(l => l.material.emissiveIntensity = night ? 2.2 : .2);
     w.pitch.material.map = k === 'snow' ? w.mkSnow() : w.grassDay; w.pitch.material.needsUpdate = true;
     w.wxP.visible = k === 'snow' || k === 'rain'; w.wxP.material.size = k === 'rain' ? .09 : .24; w.wxP.material.color.set(k === 'rain' ? '#cfe0ff' : '#ffffff'); w.wxP.material.opacity = k === 'rain' ? .55 : .9;
-    /* rv10-wx: rain falls in streaks under a grey sky, snow under a pale one */
+    /* rain falls in streaks under a grey sky, snow under a pale one */
     if ((k === 'rain' || k === 'snow') && !w['sky_' + k]) w['sky_' + k] = cvs(T, 16, 512, g => { const q = g.createLinearGradient(0, 0, 0, 512), C = k === 'rain' ? ['#5d6b80', '#8d9bb0', '#b9c4d3'] : ['#9fb4cf', '#c9d7e8', '#eef3f9']; q.addColorStop(0, C[0]); q.addColorStop(.55, C[1]); q.addColorStop(1, C[2]); g.fillStyle = q; g.fillRect(0, 0, 16, 512) });
     if (k === 'rain' && !w.wxL) { const n = 1600, a = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = Math.random() * 90 - 45, y = Math.random() * 30, z = Math.random() * 60 - 30; a.set([x, y, z, x + .07, y + 1.1, z], i * 6) } const G9 = new T.BufferGeometry(); G9.setAttribute('position', new T.BufferAttribute(a, 3)); w.wxL = new T.LineSegments(G9, new T.LineBasicMaterial({ color: 0xe3edff, transparent: true, opacity: .6, depthWrite: false })); w.wxL.frustumCulled = false; w.sc.add(w.wxL) }
     if (!w.wxP.material.map) { w.wxP.material.map = cvs(T, 32, 32, g => { const q = g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(.6, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 32, 32) }); w.wxP.material.sizeAttenuation = false; w.wxP.material.needsUpdate = true }
@@ -578,7 +565,7 @@
     if (w['sky_' + k]) { w.sc.background = w['sky_' + k]; w.sun.intensity = k === 'rain' ? 1.2 : 1.7; w.hemi.intensity = k === 'rain' ? .95 : 1.1 }
   }
   const winT = S => S.liveRes ? S.liveRes.w : (S.M.sc[0] > S.M.sc[1] ? 0 : S.M.sc[1] > S.M.sc[0] ? 1 : S.pens ? (S.pens.k[0] > S.pens.k[1] ? 0 : 1) : -1);
-  /* rvw-p9: celebration crowd: team-mates run in beside the scorer/winner, opponents step back */
+  /* celebration crowd: team-mates run in beside the scorer/winner, opponents step back */
   function celPos(w, S, now) { const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over); let C = null, tm = -1, key = '';
     if (window.__rsCrowdOff) { w.celD = null; return } if (celOn && S.P[S.cel.i]) { C = S.P[S.cel.i]; tm = S.cel.team; key = 'g' + S.cel.t } else if (fin && w.finP) { C = w.finP; tm = winT(S) === -1 ? C.t : winT(S); key = 'f' } if (!C) { w.celD = null; w.celKey = ''; return }
     if (w.celKey !== key) { w.celKey = key; w.celT0 = now; w.celS = new Map(); const cx = w.camP ? w.camP.x : C.x, cz = w.camP ? w.camP.z : C.y + 9, a0 = Math.atan2(cx - C.x, cz - C.y);
@@ -586,7 +573,7 @@
       mates.forEach(([p, k], j) => { const sd = j % 2 ? -1 : 1, a = a0 + sd * (1.25 + .55 * Math.floor(j / 2)), r = 1.75 + .35 * Math.floor(j / 2); w.celS.set(k, { x0: p.x, y0: p.y, tx: C.x + Math.sin(a) * r, ty: C.y + Math.cos(a) * r, mate: 1, d: .12 + j * .18 }) });
       S.P.forEach((p, k) => { if (p.off || p.t === tm || w.celS.has(k)) return; const dx = p.x - C.x, dy = p.y - C.y, d = Math.hypot(dx, dy), R = 5.5; if (d < R) { const ux = d > .01 ? dx / d : 1, uy = d > .01 ? dy / d : 0; w.celS.set(k, { x0: p.x, y0: p.y, tx: C.x + ux * R, ty: C.y + uy * R, d: 0 }) } }) }
     const e = (now - w.celT0) / 1000; w.celD = new Map(); w.celS.forEach((o, k) => { const span = o.mate ? Math.max(.6, Math.hypot(o.tx - o.x0, o.ty - o.y0) / 7.5) : .7, f = Math.min(1, Math.max(0, (e - o.d) / span)), q = f * f * (3 - 2 * f); w.celD.set(k, { x: o.x0 + (o.tx - o.x0) * q, y: o.y0 + (o.ty - o.y0) * q, run: f > 0 && f < 1, yaw: Math.atan2(o.tx - o.x0, o.ty - o.y0), mate: o.mate, done: f >= 1 }) }) }
-  /* gnsep-p1: bodies never stand inside each other; the one with the ball keeps the spot, the others ease aside */
+  /* bodies never stand inside each other; the one with the ball keeps the spot, the others ease aside */
   function sepTick(w, S, dt) { const O = w.sepO || (w.sepO = new Map()), P = S.P, n = P.length, A = w.sepA || (w.sepA = []), R = 1.25, hold = S.ball && S.ball.o;
     for (let i = 0; i < n; i++) { const a = A[i] || (A[i] = { x: 0, y: 0 }); a.x = a.y = 0 }
     if (!window.__gnsepOff && !(w.celD && w.celD.size)) for (let i = 0; i < n; i++) { const p = P[i]; if (p.off || p.sl > 0 || p.rsl || p.dn > 0) continue; for (let j = i + 1; j < n; j++) { const q = P[j]; if (q.off || q.sl > 0 || q.rsl || q.dn > 0) continue; let dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy); if (d >= R) continue; if (d < .05) { const g = i * 2.4 + j; dx = Math.cos(g); dy = Math.sin(g); d = 1; var k = R } else k = R - d;
@@ -594,14 +581,14 @@
     const e = 1 - Math.exp(-7 * Math.min(.1, dt || .016)); for (let i = 0; i < n; i++) { let o = O.get(i); if (!o) O.set(i, o = { x: 0, y: 0 }); const m = Math.hypot(A[i].x, A[i].y), c = m > 1.3 ? 1.3 / m : 1; o.x += (A[i].x * c - o.x) * e; o.y += (A[i].y * c - o.y) * e } }
   const sepOf = (w, k) => w.sepO && w.sepO.get(k) || { x: 0, y: 0 };
   function draw(w, S, info, now, dt) {
-    (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* bots-p1 */
+    (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false });
     const { T } = w; figsFor(w, S, info); wxSet(w, S); wxTick(w, now, dt); try { celPos(w, S, now) } catch (e) { w.celD = null }
     const GN = window.GN3DG; sepTick(w, S, dt); kickSee(w, S, now);
     S.P.forEach((p0, k) => { const f = w.figs[k]; if (!f) return; const vis = !p0.off; const cd = w.celD && w.celD.get(k); const p = cd ? Object.assign(Object.create(p0), { x: cd.x, y: cd.y, vx: cd.run ? 4 : 0, vy: 0 }) : Object.assign(Object.create(p0), { x: p0.x + sepOf(w, k).x, y: p0.y + sepOf(w, k).y });
       if (f.seat) { let o = null; const moving = Math.hypot(p.vx || 0, p.vy || 0) > .6; let mood = moving ? 'walk' : 'idle';
-        if (S.cel && S.ph === 'after' && S.t - S.cel.t < 3) mood = p.t === S.cel.team ? 'win' : 'sad'; let wm = null; if (S.final) { const wt = winT(S); mood = wt === p.t ? 'win' : wt === -1 ? 'idle' : 'sad'; if (wt !== -1 && (S.ph === 'ft' || S.over)) { wm = { won: wt === p.t, mv: moveOf(f.seat, wt === p.t) }; mood = wm.won ? (wm.mv === 'cheer' ? 'cheer' : wm.mv === 'hop' ? 'win' : 'happy') : wm.mv === 'hang' ? 'sad' : 'happy' } } /* rvw-p8 own win/lose moves */ else if ((p.sl > 0 || p.rsl || p.dn > 0) && mood !== 'win') mood = 'shocked'; /* rvw-p3 */ if (cd && cd.run) mood = 'walk';
-        try { o = GN && GN.fig(w, f.seat, mood, { h: PH * 1.04, yaw: turnTo(f, yawCel(w, S, f, p, k), p.x, p.y), kit: sockKit(KTf(p), f.num) }) /* gnkit-p1 + p3 */ } catch (e) { if (API.err.length < 6) API.err.push('fig ' + e.message) }
-        if (o) { const ym = youMark(T, o, f.seat, w, window.__rsTag || 1.4); if (!(w.youMs || (w.youMs = [])).includes(ym)) w.youMs.push(ym); o.visible = vis; o.position.set(p.x, 0, p.y); youPlace(ym, o, PH * 1.04 + 1.15, vis); /* bots-p1 */ o.userData.fig = 1; const r = GN.rec(w, f.seat); if (r && r.p && r.p.mixer) r.p.mixer.timeScale = moving ? clamp(Math.hypot(p.vx, p.vy) / 2.2, 1, 2.6) : 1;
+        if (S.cel && S.ph === 'after' && S.t - S.cel.t < 3) mood = p.t === S.cel.team ? 'win' : 'sad'; let wm = null; if (S.final) { const wt = winT(S); mood = wt === p.t ? 'win' : wt === -1 ? 'idle' : 'sad'; if (wt !== -1 && (S.ph === 'ft' || S.over)) { wm = { won: wt === p.t, mv: moveOf(f.seat, wt === p.t) }; mood = wm.won ? (wm.mv === 'cheer' ? 'cheer' : wm.mv === 'hop' ? 'win' : 'happy') : wm.mv === 'hang' ? 'sad' : 'happy' } } /* own win/lose moves */ else if ((p.sl > 0 || p.rsl || p.dn > 0) && mood !== 'win') mood = 'shocked';  if (cd && cd.run) mood = 'walk';
+        try { o = GN && GN.fig(w, f.seat, mood, { h: PH * 1.04, yaw: turnTo(f, yawCel(w, S, f, p, k), p.x, p.y), kit: sockKit(KTf(p), f.num) })  } catch (e) { if (API.err.length < 6) API.err.push('fig ' + e.message) }
+        if (o) { const ym = youMark(T, o, f.seat, w, window.__rsTag || 1.4); if (!(w.youMs || (w.youMs = [])).includes(ym)) w.youMs.push(ym); o.visible = vis; o.position.set(p.x, 0, p.y); youPlace(ym, o, PH * 1.04 + 1.15, vis);  o.userData.fig = 1; const r = GN.rec(w, f.seat); if (r && r.p && r.p.mixer) r.p.mixer.timeScale = moving ? clamp(Math.hypot(p.vx, p.vy) / 2.2, 1, 2.6) : 1;
           const rw = r && r.wrap; if (wm && rw) { const M2 = winMove(w, rw, f.seat, wm.won, performance.now()); o.position.y = M2.hop } else if (rw && w.poses) w.poses.delete(rw);
           const sl = p.sl > 0 || p.rsl, dn = p.dn > 0 && !sl; o.rotation.x = 0; o.rotation.z = 0; const fa9 = fallK(w, 'o' + k, sl ? -1.2 : dn ? 1.3 : 0, p.x, p.y); if (fa9) { o.rotation.order = 'YXZ'; o.rotation.x = fa9; o.position.y = .2 * Math.min(1.25, Math.abs(fa9)) } } }
       else if (f.g) { f.p = p; f.g.visible = vis; if (!vis) return; f.g.position.set(p.x, 0, p.y); f.g.rotation.y = yawCel(w, S, f, p, k); animFig(f, p, S, dt, now) } });
@@ -620,18 +607,18 @@
     if (w.confP.length) { const m4 = new T.Matrix4(), q = new T.Quaternion(); let n = 0; w.confP.forEach(o => { o.v.y -= 6 * dt; o.v.multiplyScalar(1 - 1.4 * dt); o.p.addScaledVector(o.v, dt); o.r.x += dt * 5; o.r.y += dt * 3; if (o.p.y < 0) return; q.setFromEuler(o.r); m4.compose(o.p, q, new T.Vector3(1, 1, 1)); w.conf.setMatrixAt(n, m4); w.conf.setColorAt(n, o.c); n++ }); w.conf.count = n; w.conf.instanceMatrix.needsUpdate = true; if (w.conf.instanceColor) w.conf.instanceColor.needsUpdate = true; if (!n) w.confP = [] }
     // weather drift around the camera
     // camera: a TV broadcast camera from the main stand, following the engine's own camera
-    /* rvw-p3: stadium life (fans, banners), kick trail + puffs, net flash, fireworks, close-ups on goals, a low slow-motion replay camera, a win celebration */
-    if (!w.clouds && !window.__rsCloudOff) { w.clouds = []; const cm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: .25 }), sg = new T.SphereGeometry(1, 14, 10); /* rvw-p6: puffy clouds round the sky */
+    /* stadium life (fans, banners), kick trail + puffs, net flash, fireworks, close-ups on goals, a low slow-motion replay camera, a win celebration */
+    if (!w.clouds && !window.__rsCloudOff) { w.clouds = []; const cm = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: .25 }), sg = new T.SphereGeometry(1, 14, 10); /* puffy clouds round the sky */
       for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + Math.random() * .3, r = 120 + Math.random() * 40, g = new T.Group(); for (let k = 0; k < 6; k++) { const m = new T.Mesh(sg, cm); const sc = 5 + Math.random() * 4; m.scale.set(sc * 1.3, sc * .8, sc); m.position.set((k - 2.5) * 6 + Math.random() * 3, Math.random() * 3 - Math.abs(k - 2.5) * 1.2, Math.random() * 4); g.add(m) } g.position.set(L / 2 + Math.cos(a) * r, 34 + Math.random() * 16, WD / 2 + Math.sin(a) * r); g.lookAt(L / 2, g.position.y, WD / 2); w.sc.add(g); w.clouds.push(g) } }
     if (w.clouds) w.clouds.forEach((g, i) => { g.visible = w.wxK !== 'night'; const a = Math.atan2(g.position.z - WD / 2, g.position.x - L / 2) + dt * .004, r = Math.hypot(g.position.z - WD / 2, g.position.x - L / 2); g.position.x = L / 2 + Math.cos(a) * r; g.position.z = WD / 2 + Math.sin(a) * r });
-    if (!w.fans) { try { fansUp(w); fansPlus(w) } catch (e) { w.fans = w.fans || []; API.err.push('fans ' + e.message) } try { grassDetail(T, w.pitch.material, .9, .8) } catch (e) { } } /* rvw-p4 people-like fans, grass up close */
+    if (!w.fans) { try { fansUp(w); fansPlus(w) } catch (e) { w.fans = w.fans || []; API.err.push('fans ' + e.message) } try { grassDetail(T, w.pitch.material, .9, .8) } catch (e) { } } /* people-like fans, grass up close */
     { const K = info.KITS, M = S.M, ink = c => (hueOf(T, c).l > .62 ? '#2A2D3A' : '#ffffff'), tm = [[M.my.name, K[M.my.kit][0]], [M.op.name, K[M.op.kit][0]]].sort((x, y) => String(x[0]) < String(y[0]) ? -1 : 1);
       const fz = -9 - 10 * 1.6 + .5, sx0 = -12 - 8 * 1.6 + .5, sx1 = L + 12 + 8 * 1.6 - .5, hy = 10 * .9 + 2.6, sy = 8 * .9 + 2.6;
       try { banners(w, [[-4, fz, L + 4, fz, hy, 0], [sx0, MID - WD / 2, sx0, MID + WD / 2, sy, Math.PI / 2], [sx1, MID - WD / 2, sx1, MID + WD / 2, sy, -Math.PI / 2]], tm.map(([name, c1]) => ({ name, c1, c2: ink(c1) }))) } catch (e) { if (API.err.length < 8) API.err.push('ban ' + e.message) } }
     const celOn = S.cel && S.ph === 'after' && !S.rp && S.t - S.cel.t < 3.2, fin = S.final && (S.ph === 'ft' || S.over), hype = celOn || fin;
-    fansTick(w, now, hype); fansPlusTick(w, now, hype); bannersTick(w, now); if (celOn || S.rp || fin) (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* rvw-p8: no rings under feet in close-ups either */ /* rvw-p4: no name tags over the close-up */
+    fansTick(w, now, hype); fansPlusTick(w, now, hype); bannersTick(w, now); if (celOn || S.rp || fin) (w.youMs || []).forEach(m => { m.tag.visible = m.ring.visible = false }); /* no rings under feet in close-ups either */ /* no name tags over the close-up */
     if (S.cel && w.goalFor !== S.cel.t) { w.goalFor = S.cel.t; w.goalX = B.x < L / 2 ? 0 : L; w.goalY = B.y; w.flashT = now; w.fwN = 0 }
-    /* rvw-p5 confetti cannons by the scorer / the winners */ if (celOn && S.P[S.cel.i] && w.cnT !== S.cel.t && S.t - S.cel.t > .5) { w.cnT = S.cel.t; const C = S.P[S.cel.i], kt = info.KITS[S.cel.team ? S.M.op.kit : S.M.my.kit]; try { party(w, { x: C.x, z: C.y }, [kt[0], kt[1], '#ffffff', '#ffd447', '#ff6fae']) } catch (e) { } }
+    /* confetti cannons by the scorer / the winners */ if (celOn && S.P[S.cel.i] && w.cnT !== S.cel.t && S.t - S.cel.t > .5) { w.cnT = S.cel.t; const C = S.P[S.cel.i], kt = info.KITS[S.cel.team ? S.M.op.kit : S.M.my.kit]; try { party(w, { x: C.x, z: C.y }, [kt[0], kt[1], '#ffffff', '#ffd447', '#ff6fae']) } catch (e) { } }
     if (fin && w.finP && w.finT && now - w.finT > (window.__rsCnDelay || 1600) && (!w.cnF || now - w.cnF > 1800)) { w.cnF = now; try { party(w, { x: w.finP.x, z: w.finP.y }, ['#ffffff', '#ffd447', '#ff6fae', '#7ec8ff', '#9be37a'], 60) } catch (e) { } } if (!fin) w.cnF = 0;
     if (celOn || fin) { const e = celOn ? S.t - S.cel.t : (now - (w.finT || (w.finT = now))) / 1000, gx = celOn ? w.goalX : L / 2; if (e > (w.fwN || 0) * .65 && (w.fwN || 0) < (fin ? 40 : 4)) { w.fwN = (w.fwN || 0) + 1; const kt = info.KITS[(celOn ? S.cel.team : Math.max(0, winT(S))) ? S.M.op.kit : S.M.my.kit]; fwBurst(w, new T.Vector3(gx + (Math.random() - .5) * 30, 16 + Math.random() * 6, MID + (Math.random() - .5) * 30), [kt[0], kt[1], '#ffffff', '#ffd447']) } } else if (!S.final) w.finT = 0;
     fwTick(w, dt); confettiTick(w, dt, now);
@@ -647,8 +634,8 @@
     if (S.rp && !window.__rsRpOff) { // low camera by the goal, following the ball in slow motion
       const gx = w.goalX != null ? w.goalX : (B.x < L / 2 ? 0 : L), sd = gx ? 1 : -1; P = new T.Vector3(gx - sd * 1.5, 2.3, G1 + 10); Lk = new T.Vector3(B.x * .6 + gx * .4, 1, B.y); kk = 1 - Math.pow(.02, dt) }
     else if (celOn && S.P[S.cel.i] && !window.__rsCloseOff) { const C = S.P[S.cel.i], f = w.figs[S.cel.i], yw = f ? yawOf(f, C) : 0, o = orbitCam(T, { x: C.x, z: C.y }, S.t - S.cel.t, 9, 3.1, -.45); P = o.P; Lk = o.L; Lk.y = 2.3; kk = 1 - Math.pow(.01, dt); w.closeOn = { x: C.x, z: C.y } }
-    else if (fin && !window.__rsCloseOff) { const wt = winT(S); let c = null; S.P.forEach((p, k) => { const f = w.figs[k]; if (!c && f && f.seat && (wt === -1 || p.t === wt) && !p.off) c = p }); w.finP = c; if (c) { const tt = (now - w.finT) / 1000, ac = Math.atan2(L / 2 - c.x, MID - c.y) + Math.sin(tt * .45) * .55, rr = window.__rsFinR || 7.5; P = new T.Vector3(c.x + Math.sin(ac) * rr, 2.3, c.y + Math.cos(ac) * rr); Lk = new T.Vector3(c.x, 1.75, c.y); /* rvw-p8: swing on the pitch side of the winner, never squashed against the stand */ kk = 1 - Math.pow(.01, dt); w.closeOn = { x: c.x, z: c.y } } }
-    if (!P) { const zoom = (S.ph === 'pen' ? .78 : 1) * (window.__rsZoom || .63); /* rvw-p9: players bigger in play */ /* rvw-p6: closer + lower */ /* rvw-p1: closer, players bigger */
+    else if (fin && !window.__rsCloseOff) { const wt = winT(S); let c = null; S.P.forEach((p, k) => { const f = w.figs[k]; if (!c && f && f.seat && (wt === -1 || p.t === wt) && !p.off) c = p }); w.finP = c; if (c) { const tt = (now - w.finT) / 1000, ac = Math.atan2(L / 2 - c.x, MID - c.y) + Math.sin(tt * .45) * .55, rr = window.__rsFinR || 7.5; P = new T.Vector3(c.x + Math.sin(ac) * rr, 2.3, c.y + Math.cos(ac) * rr); Lk = new T.Vector3(c.x, 1.75, c.y); /* swing on the pitch side of the winner, never squashed against the stand */ kk = 1 - Math.pow(.01, dt); w.closeOn = { x: c.x, z: c.y } } }
+    if (!P) { const zoom = (S.ph === 'pen' ? .78 : 1) * (window.__rsZoom || .63); /* players bigger in play */ /* closer + lower */ /* closer, players bigger */
       const tx = S.cam.x, ty = S.cam.y; P = new T.Vector3(tx, (window.__rsH || 14) * zoom, ty + 39 * zoom); Lk = new T.Vector3(tx, .6, ty + 1.5) }
     { const fv = (w.closeOn || S.rp) ? 34 : 24; if (w.cam.fov !== fv) { w.cam.fov = fv; w.cam.updateProjectionMatrix() } }
     if (!w.camP || window.__rsSnap) { w.camP = P.clone(); w.camL = Lk.clone() } w.camP.lerp(P, kk); w.camL.lerp(Lk, kk);
@@ -657,10 +644,10 @@
     w.sun.position.set(w.camL.x - 30, 60, w.camL.z + 25); w.sun.target.position.copy(w.camL);
     try { botsPost(w, S) } catch (e) { if (API.err.length < 8) API.err.push('bots ' + e.message) }
     try { kickPost(w, S, now) } catch (e) { if (API.err.length < 8) API.err.push('kick ' + e.message) }
-    if (w.closeOn || S.rp) try { hideNear(w, S.rp ? 3 : 6.5, w.closeOn || { x: S.ball.x, z: S.ball.y }, w.closeOn ? .12 : .4, w.closeOn ? .35 : .8, w.closeOn ? true : 'edge') /* rvw-p6: replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* rvw-p5: in a close-up anyone nearer the camera than the scorer steps out */ } catch (e) { } /* rvw-p4: nobody between the replay camera and the ball */ /* rvw-p3 */
-    /* nf22-ballx: held upright the phone shows the middle of the picture, so the picture slides to keep the ball in view */ { const D9 = document.documentElement, on9 = D9.classList.contains('tv3d') && !D9.classList.contains('land') && !D9.classList.contains('big'), lim = on9 ? parseFloat(D9.style.getPropertyValue('--vx')) || 0 : 0; let x9 = 0; if (lim > 40 && w.ball) { const v9 = w.ball.position.clone().project(w.cam); if (v9.z < 1) x9 = Math.max(-lim, Math.min(lim, -v9.x * 960 * .8)) } w.sx9 = w.sx9 == null ? x9 : w.sx9 + (x9 - w.sx9) * .06; const t9 = Math.abs(w.sx9) > 1 ? `translateX(${w.sx9.toFixed(1)}px)` : ''; if (w.cv.style.transform !== t9) w.cv.style.transform = t9 } figCull(w); window.GNB && window.GNB(w.T, w.sc); /* nf22-wide: a long phone held sideways gets a wider picture, no dark strips */ if (document.documentElement.classList.contains('tv3d')) { const a9 = w.cv.clientHeight ? Math.max(16 / 9, w.cv.clientWidth / w.cv.clientHeight) : 0; if (a9 && Math.abs(a9 - w.cam.aspect) > .01) { w.R.setSize(Math.round(1080 * a9), 1080, false); w.cam.aspect = a9; w.cam.updateProjectionMatrix() } } w.R.render(w.sc, w.cam);
+    if (w.closeOn || S.rp) try { hideNear(w, S.rp ? 3 : 6.5, w.closeOn || { x: S.ball.x, z: S.ball.y }, w.closeOn ? .12 : .4, w.closeOn ? .35 : .8, w.closeOn ? true : 'edge') /* replay: near players at the frame edge step out: anyone nearer than the ball steps out, so nobody is cut at the edge */ /* in a close-up anyone nearer the camera than the scorer steps out */ } catch (e) { } /* nobody between the replay camera and the ball */
+    /* held upright the phone shows the middle of the picture, so the picture slides to keep the ball in view */ { const D9 = document.documentElement, on9 = D9.classList.contains('tv3d') && !D9.classList.contains('land') && !D9.classList.contains('big'), lim = on9 ? parseFloat(D9.style.getPropertyValue('--vx')) || 0 : 0; let x9 = 0; if (lim > 40 && w.ball) { const v9 = w.ball.position.clone().project(w.cam); if (v9.z < 1) x9 = Math.max(-lim, Math.min(lim, -v9.x * 960 * .8)) } w.sx9 = w.sx9 == null ? x9 : w.sx9 + (x9 - w.sx9) * .06; const t9 = Math.abs(w.sx9) > 1 ? `translateX(${w.sx9.toFixed(1)}px)` : ''; if (w.cv.style.transform !== t9) w.cv.style.transform = t9 } figCull(w); window.GNB && window.GNB(w.T, w.sc); /* a long phone held sideways gets a wider picture, no dark strips */ if (document.documentElement.classList.contains('tv3d')) { const a9 = w.cv.clientHeight ? Math.max(16 / 9, w.cv.clientWidth / w.cv.clientHeight) : 0; if (a9 && Math.abs(a9 - w.cam.aspect) > .01) { w.R.setSize(Math.round(1080 * a9), 1080, false); w.cam.aspect = a9; w.cam.updateProjectionMatrix() } } w.R.render(w.sc, w.cam);
   }
-  /* ---------- Lavi Games HUD (DOM, Fredoka/Lilita) ---------- */
+  /* Lavi Games HUD (DOM, Fredoka/Lilita) */
   function hud(host, S, info, now) {
     let h = host.querySelector('.rs3hud'); if (!h) { h = document.createElement('div'); h.className = 'rs3hud'; h.innerHTML = '<div class="rs3sb"><span class="clk"></span><span class="t0"></span><b class="sc"></b><span class="t1"></span></div><div class="msg"></div><div class="goal"></div><div class="pw"><i></i><b></b></div><canvas class="mm" width="220" height="142"></canvas><div class="tip"></div>'; host.appendChild(h) }
     const M = S.M, K = info.KITS, k0 = K[M.my.kit], k1 = K[M.op.kit], set = (sel, html) => { const e = h.querySelector(sel); if (e.__h !== html) { e.__h = html; e.innerHTML = html } return e };
@@ -672,14 +659,14 @@
     else if (S.res && !S.rp && (S.ph === 'after' || S.ph === 'ft') && !S.res.goal) { msg = S.res.txt; sub = S.res.sub || '' }
     if (S.ph === 'pen' && S.pen && !S.pen.kick) { msg = 'Penalty!'; sub = 'Shooter aims on the phone, keeper picks X, A or B' }
     if (S.paused) { msg = 'Paused'; sub = 'Press START on a phone to keep playing' }
-    const nice = t => { t = String(t || ''); if (/[a-z]{2}/.test(t)) return t; /* spx-p27 */ t = t.toLowerCase().replace(/(^|[.!?:]\s*)([a-z])/g, (m, a, b) => a + b.toUpperCase()); for (const n of [S.M && S.M.my && S.M.my.name, S.M && S.M.op && S.M.op.name]) if (n && !/^you$/i.test(n)) t = t.replace(new RegExp('(^|[^a-z])' + String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'gi'), (m, a) => a + n); return t };
+    const nice = t => { t = String(t || ''); if (/[a-z]{2}/.test(t)) return t;  t = t.toLowerCase().replace(/(^|[.!?:]\s*)([a-z])/g, (m, a, b) => a + b.toUpperCase()); for (const n of [S.M && S.M.my && S.M.my.name, S.M && S.M.op && S.M.op.name]) if (n && !/^you$/i.test(n)) t = t.replace(new RegExp('(^|[^a-z])' + String(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z])', 'gi'), (m, a) => a + n); return t };
     const me = set('.msg', msg ? `<b>${esc(nice(msg))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}` : ''); me.classList.toggle('on', !!msg);
     const g = S.res && S.res.goal && !S.rp && (S.ph === 'after' || S.ph === 'ft') && S.t - S.res.t < 3.2; const ge = set('.goal', g ? `<b>GOAL!</b><small>${esc(S.res.sub || '')}</small>` : ''); ge.classList.toggle('on', !!g);
     const A = (info.Z.aimInfo(S, 0) || info.Z.aimInfo(S, 1)); const pw = h.querySelector('.pw'); pw.classList.toggle('on', !!(A && S.ph === 'play')); if (A) { pw.querySelector('i').style.width = Math.round(A.p * 100) + '%'; pw.querySelector('i').style.background = A.p > .86 && A.shot ? '#ff5a6a' : '#5fe09a'; set('.pw b', A.shot ? 'Shoot' : A.loft ? 'Cross' : 'Pass') }
     const tip = S.ph === 'play' && S.tip ? S.tip.txt : S.pop && S.t - S.pop.t < 2.5 ? S.pop.txt : ''; const te = set('.tip', tip ? esc(nice(tip)) : ''); te.classList.toggle('on', !!tip);
     // mini-map
-    { const fin = S.final && (S.ph === 'ft' || S.over), M = S.M, wt = fin ? winT(S) : -1; const t = !fin ? '' : wt === -1 ? "It's a tie!" : (wt ? M.op.name : M.my.name) + ' wins!'; try { winRibbon(h, !!fin && !window.__winOff, t, fin ? `${M.my.name} ${M.sc[0]} - ${M.sc[1]} ${M.op.name}${S.pens ? ` (pens ${S.pens.k[0]}-${S.pens.k[1]})` : ''}` : '') } catch (e) { } h.classList.toggle('won', !!fin) } /* rvw-p7 shared win ribbon */
-    { const W3 = API.W || W; let ub = false; if (W3 && W3.ball && W3.cam) { const v = W3.ball.position.clone().project(W3.cam); ub = v.z < 1 && v.x > (h.classList.contains('cls') ? .58 : .64) && v.y > (h.classList.contains('cls') ? .12 : .22) } /* rv10-mm2 rv10-mm: the small map steps aside when the ball (a corner kick) is under it */ h.classList.toggle('cls', !!(ub || S.rp || (W3 && W3.closeOn) || S.ph === 'ft')) } /* rvw-p5: no mini map over close-ups and the replay */
+    { const fin = S.final && (S.ph === 'ft' || S.over), M = S.M, wt = fin ? winT(S) : -1; const t = !fin ? '' : wt === -1 ? "It's a tie!" : (wt ? M.op.name : M.my.name) + ' wins!'; try { winRibbon(h, !!fin && !window.__winOff, t, fin ? `${M.my.name} ${M.sc[0]} - ${M.sc[1]} ${M.op.name}${S.pens ? ` (pens ${S.pens.k[0]}-${S.pens.k[1]})` : ''}` : '') } catch (e) { } h.classList.toggle('won', !!fin) } /* shared win ribbon */
+    { const W3 = API.W || W; let ub = false; if (W3 && W3.ball && W3.cam) { const v = W3.ball.position.clone().project(W3.cam); ub = v.z < 1 && v.x > (h.classList.contains('cls') ? .58 : .64) && v.y > (h.classList.contains('cls') ? .12 : .22) } /* the small map steps aside when the ball (a corner kick) is under it */ h.classList.toggle('cls', !!(ub || S.rp || (W3 && W3.closeOn) || S.ph === 'ft')) } /* no mini map over close-ups and the replay */
     const mm = h.querySelector('.mm'), c = mm.getContext('2d'), mw = 220, mh = 142; c.clearRect(0, 0, mw, mh); c.fillStyle = 'rgba(42,45,58,.72)'; c.beginPath(); c.roundRect(0, 0, mw, mh, 14); c.fill();
     const X = x => 10 + x / L * (mw - 20), Y = y => 10 + y / WD * (mh - 20); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.strokeRect(10, 10, mw - 20, mh - 20); c.beginPath(); c.moveTo(mw / 2, 10); c.lineTo(mw / 2, mh - 10); c.stroke();
     S.P.forEach(p => { if (p.off) return; c.fillStyle = K[p.t ? M.op.kit : M.my.kit][0]; c.beginPath(); c.arc(X(p.x), Y(p.y), 4, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.stroke() }); c.fillStyle = '#fff'; c.beginPath(); c.arc(X(S.ball.x), Y(S.ball.y), 4.5, 0, 7); c.fill(); c.strokeStyle = '#2A2D3A'; c.stroke();
@@ -687,7 +674,7 @@
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   try { const st = document.createElement('style'); st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .rs3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}.rbtv.rs3 #arccv{visibility:hidden}.rbtv.rs3{background:#2f7a2a}
 .rs3hud{position:absolute;inset:0;pointer-events:none;font-family:Fredoka,"SW Body",system-ui,sans-serif;color:#fff}
 .rs3hud .rs3sb{position:absolute;left:28px;top:24px;display:flex;align-items:center;gap:0;height:58px;border-radius:999px;background:#2A2D3A;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden;font-weight:600;font-size:26px}
@@ -703,14 +690,14 @@
 .rs3hud .tip{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(42,45,58,.9);border-radius:999px;padding:10px 28px;font-size:26px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap}.rs3hud .tip.on{opacity:1}`; document.head.appendChild(st) } catch (_) { }
   API.frame = function (el, S, now, info) {
     if (!API.on || failed) return false;
-    if (S.final && S.ph === 'ft' && S.rp && !window.__rsKeepRp) S.rp = null; /* rvw-p8: the win takes over from a running replay */
+    if (S.final && S.ph === 'ft' && S.rp && !window.__rsKeepRp) S.rp = null; /* the win takes over from a running replay */
     if (!W) { if (!loading && window.GN3DG) loading = build().then(w => { W = w }).catch(e => { failed = true; API.err.push(String(e && e.message || e)); console.warn('rs3d off', e) }); return false }
     const host = el.querySelector('.rbtv'); if (!host || !S || !S.P || !S.M) return false;
     if (S.ph === 'lobby' || S.ph === 'count') return false;
     if (W.cv.parentNode !== host) { host.insertBefore(W.cv, host.firstChild); host.classList.add('rs3'); W.figKey = null; W.camP = null }
     const dt = Math.min(.05, (now - W.t) / 1000); W.t = now;
     try { info = teamKits(S, info) } catch (e) { }
-    try { if (hitStop(W, host, now, S.cel && S.cel.t)) { W.R.render(W.sc, W.cam); return true } } catch (e) { } /* rvw-p8 hit-pause */
+    try { if (hitStop(W, host, now, S.cel && S.cel.t)) { W.R.render(W.sc, W.cam); return true } } catch (e) { } /* hit-pause */
     try { draw(W, S, info, now, dt); hud(host, S, info, now) } catch (e) { if (API.err.length < 8) API.err.push('draw ' + (e && e.stack || e).toString().slice(0, 300)); return false }
     return true;
   };

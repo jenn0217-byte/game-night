@@ -1,0 +1,48 @@
+@media (max-width: 350px) {
+  .archud .sbxa {
+    display: none !important;
+  }
+  .archud .sbxt {
+    padding: 0 2px;
+  }
+  :is(.tcap, .icap, .sgcap):is(.go, .wait, .sent, .lose) {
+    letter-spacing: 0 !important;
+    white-space: normal !important;
+    font-size: 0.72rem !important;
+    line-height: 1.12 !important;
+    padding: 6px 10px !important;
+    border-radius: 15px !important;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sgcap:is(.go, .wait) {
+    font-size: 0.66rem !important;
+    padding: 5px 8px !important;
+  }
+  .sgdoc b {
+    font-size: 0.78rem !important;
+    white-space: normal !important;
+    line-height: 1.05;
+  }
+}
+@media (min-width: 351px) and (max-width: 385px) {
+  .archud .sbxa {
+    zoom: 0.76;
+  }
+  .archud .sbxc {
+    gap: 5px !important;
+  }
+  .archud .sbxt b {
+    font-size: 12.5px !important;
+    letter-spacing: -0.01em;
+  }
+}
+@media (min-width: 351px) and (max-width: 365px) {
+  .archud .sbxt b {
+    font-size: 11.5px !important;
+  }
+  .archud .sbxc {
+    padding: 5px !important;
+    gap: 4px !important;
+  }
+}

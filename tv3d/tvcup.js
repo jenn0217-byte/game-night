@@ -1,12 +1,10 @@
-/* cup-tv-p1 kit: the phone's Cup Pong table, cups, ball flight and room, copied by build/build_cup.py. Do not edit by hand. */
+/* kit: the phone's Cup Pong table, cups, ball flight and room, copied by build/build_cup.py. Do not edit by hand. */
 (function(){
 const cur=()=>null;
 const CP={F:213.6296,Dc:47.6644,Hc:93.5198,th:.8942,ct:Math.cos(.8942),st:Math.sin(.8942),cy:101.46,cy0:101.4597,H:185,SH:0,
   R:3.4369,S:7.3534,ZB:66.5428,rb:2.05,CH:9.513,br:1.5,TW:27.2,TWo:28.154,TL:76.3406,TLo:77.397,ZN:-70,g:450,Z0:-10.27,FL:-76,flip:false,
   kN:2.2176,P0:.52,GAIN:150,ZC:58,AX:-.5811,AZ:.5495};
-/* v31 cameras. std: the throwing view (fitted to Jen's screenshots). rep: GamePigeon's replay view of the other player's turn, fitted
-   (19 points, residual 0.12) to a GamePigeon replay frame: the same lens placed behind YOUR end of the table, looking up the table at
-   the thrower. Both live in your own world: the rack you throw at is at +Z, your own rack is its mirror at -Z (cpM). */
+/* Both live in your own world: the rack you throw at is at +Z, your own rack is its mirror at -Z (cpM). */
 CP.cams={std:{Zc:-47.6644,Hc:93.5198,th:.8942,F:213.6296,cy0:101.4597},rep:{Zc:-116.02,Hc:95.635,th:.886,F:206.56,cy0:86.251}};
 CP.MZ=CP.ZN+CP.TL;CP.kcap=1.12;
 const cpM=(x,z)=>[-x,CP.MZ-z];
@@ -15,8 +13,7 @@ function cpCamMix(a,b,u){const m=k=>a[k]+(b[k]-a[k])*u;return {Zc:m('Zc'),Hc:m('
 function cpSetH(H){CP.H=H;CP.SH=Math.max(0,178-H);cpCam(CP.cams.std);CP.kN=cpProj(0,0,CP.Z0)[2];
   const P=cpPos(10);CP.ZC=P.reduce((t,q)=>t+q[1],0)/P.length}
 function cpView(){cpCam(CP.cams.std)}
-/* cup colours stay with the player on both phones, as in GamePigeon: Jen (p1) blue, Krystal (p2) red */
-/* each player picks a cup colour (GamePigeon offers several); it is stored in the game so both phones agree. Defaults: Jen blue, Krystal red */
+/* each player picks a cup colour; it is stored in the game so both phones agree. */
 const CPCOLS={b:['Blue','#1C3BA7'],r:['Red','#CC0B09'],k:['Black','#3A3A3A'],p:['Pink','#E8559A'],v:['Purple','#7A3BD6'],g:['Green','#1E9E4A'],o:['Orange','#F07A1A'],y:['Yellow','#F2C21A']};
 function cpCol(p,g){g=g||cur();const k=g&&g.col&&g.col[p];if(CPCOLS[k])return k;let kr=p==='p2';try{if(typeof gcKry==='function'){const a=gcKry('p1'),b=gcKry('p2');if(a||b)kr=gcKry(p)}}catch(_){}return kr?'p':'b'}
 function cpProj(X,Y,Z){const dz=Z+CP.Dc,dy=Y-CP.Hc,dep=dz*CP.ct-dy*CP.st,up=dy*CP.ct+dz*CP.st,k=CP.F/dep;return [50+X*k,CP.cy-up*k,k]}
@@ -24,10 +21,10 @@ const cpK=(Z,Y)=>CP.F/((Z+CP.Dc)*CP.ct-((Y||0)-CP.Hc)*CP.st);
 /* rack layouts, rims touching (2R apart, rows 2R*sin60 apart), back row near the far edge */
 const CPPOS={};
 function cpPos(n){if(CPPOS[n])return CPPOS[n].map(q=>q.slice());const out=[],S=CP.S,RZ=S*.866,ZB=CP.ZB,tri=rows=>{let z=ZB;rows.forEach(k=>{for(let i=0;i<k;i++)out.push([(i-(k-1)/2)*S,z]);z-=RZ})};
-  if(n===10)tri([4,3,2,1]);else if(n===6){/* GamePigeon sets the 6-cup triangle about half a row forward (measured on the clip) */tri([3,2,1]);out.forEach(q=>q[1]-=3.0)}else if(n===4)tri([1,2,1]);else if(n===3){/* GamePigeon sets the 3-cup triangle 4.7 further forward (measured twice: last-cup screenshot and replay frame) */tri([2,1]);out.forEach(q=>q[1]-=4.7)}else if(n===2){out.push([0,ZB],[0,ZB-S])}else for(let i=0;i<n;i++)out.push([0,ZB-2-i*S]);CPPOS[n]=out;return out.map(q=>q.slice())}
+  if(n===10)tri([4,3,2,1]);else if(n===6){tri([3,2,1]);out.forEach(q=>q[1]-=3.0)}else if(n===4)tri([1,2,1]);else if(n===3){tri([2,1]);out.forEach(q=>q[1]-=4.7)}else if(n===2){out.push([0,ZB],[0,ZB-S])}else for(let i=0;i<n;i++)out.push([0,ZB-2-i*S]);CPPOS[n]=out;return out.map(q=>q.slice())}
 const cpLeft=a=>(a||[]).filter(Boolean).length;
 const cpRack=()=>[1,1,1,1,1,1,1,1,1,1];
-/* automatic re-racks like GamePigeon: a new triangle at 6 left and at 3 left; otherwise cups stay where they are */
+/* otherwise cups stay where they are */
 function cpRerack(a){const left=cpLeft(a),n=a.length;for(const k of [6,3])if(left===k&&n>k)return Array(k).fill(1);return a}
 const cpSeen=new Set();
 function cpSeenLoad(id){try{const s=JSON.parse(localStorage.getItem('gn-cup-seen-'+id)||'[]');s.forEach(x=>cpSeen.add(x))}catch(_){}}
@@ -35,7 +32,6 @@ function cpSeenAdd(id,sid){cpSeen.add(sid);try{const k='gn-cup-seen-'+id,s=JSON.
 /* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
    v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */
 function cpSim(cups,a,d,v){const P=cpPos(cups.length),nv=(v||0)>=4,n7=(v||0)>=8,n9=(v||0)>=9,CH=n7?CP.CH:(v||0)>=6?12:(v||0)>=5?16:13,grav=n9?530:n7?CP.g:nv?400:330,
-  /* v9: GamePigeon's arc, fitted to a tracked GamePigeon throw (19 frames, error under 1%): 0.80s to the back row, apex at 62% of the flight */
   T=n9?.617+Math.max(0,d-CP.Z0)/420:n7?.74+Math.max(0,d-CP.Z0)/420:nv?.72+Math.max(0,d-CP.Z0)/1400:.5+Math.max(0,d-CP.Z0)/900,Y0=CP.br,
   b={x:0,y:Y0,z:CP.Z0,vx:a/T,vy:(CH-Y0+.5*grav*T*T)/T,vz:(d-CP.Z0)/T};
   return {b,P,cups:cups.slice(),t:0,done:false,made:-1,inT:0,in0:null,rims:0,bounces:0,T,nv,CH,land:-1,alpha:1,
@@ -71,16 +67,14 @@ function cpWhy(sim){const c=sim.cross||{x:sim.b.x,z:sim.b.z},P=sim.P;let best=nu
   if(!best)return 'MISS';const dx=c.x-best[0],dz=c.z-best[1];return Math.abs(dz)*.8>Math.abs(dx)?(dz>0?'LONG':'SHORT'):(dx>0?'RIGHT':'LEFT')}
 let CPHINT=null;const cpHintOn=()=>{if(CPHINT==null){try{CPHINT=localStorage.getItem('gn-hint-cup')!=='1'}catch(_){CPHINT=true}}return CPHINT};
 const cpHintDone=()=>{if(CPHINT===false)return;CPHINT=false;try{localStorage.setItem('gn-hint-cup','1')}catch(_){}};
-/* ---- offscreen layers: everything static is painted once per size, per frame only moving things are drawn ---- */
+/* offscreen layers: everything static is painted once per size, per frame only moving things are drawn */
 const CPL={m:new Map(),key:''};
 function cpLayer(key,w,h,paint){const ck=CPL.key+'|'+key;let L=CPL.m.get(key);if(L&&L.ck===ck)return L;
   const s=CPL.s,cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil(w*s));cv.height=Math.max(1,Math.ceil(h*s));const c=cv.getContext('2d');if(c){c.scale(s,s);paint(c)}
   L={cv,w,h,ck};CPL.m.set(key,L);if(CPL.m.size>40){const first=CPL.m.keys().next().value;CPL.m.delete(first)}return L}
 function cpScale(cv){const s=cv.s*cv.dpr,key=`${CP.H}|${s.toFixed(3)}`;if(CPL.key!==key){CPL.key=key;CPL.s=s;CPL.m.clear()}}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{CPL.m.clear()});
-/* GamePigeon's room, sampled from Jen's screenshots (Display P3 converted to sRGB), one sample per screen pixel of her phone (1/12.06 unit), flat stretches averaged.
-   gap: wall column between panels from gy 29.0; panel: column through a panel from gy 34.6 (chair rail, top bevel, field, bottom bevel, base rail, baseboard, floor edge);
-   bl/br: horizontal profile across the middle panel's left and right bevels at gy 43; floorAO: the floor from the black baseboard line down. */
+/* panel: column through a panel from gy 34.6 (chair rail, top bevel, field, bottom bevel, base rail, baseboard, floor edge); bl/br: horizontal profile across the middle panel's left and right bevels at gy 43; floorAO: the floor from the black baseboard line down. */
 const CPGP={u:0.08291873963515754,gapY0:29.0,panelY0:34.6,blX0:20.7,brX0:76.8,floorY0:59.0,stripeDark:'#654526',stripeLight:'#9C7C5C',
   gap:[["9C7D5D",4],["9B7C5C",3],["9A7C5C",2],["9A7B5B",1],["997B5B",1],["987A5B",1],["98795A",1],["977959",1],["957859",1],["947758",1],["937657",1],["917456",1],["907355",1],["8E7254",1],["8E7154",1],["8A6F52",1],["886D50",1],["866C4F",1],["846A4D",1],["81684C",1],["7F664A",1],["7D634A",1],["735C43",1],["5E482B",1],["5C351A",1],["634127",1],["5E4329",1],["55391E",1],["4C2A11",1],["341502",1],["1B0500",1],["130001",1],["1A0200",1],["230601",1],["2E1000",1],["3B1E04",1],["472A0C",1],["4F3215",1],["55381A",1],["593D1F",1],["5D4123",1],["533618",1],["280A00",1],["3D2003",1],["533719",1],["4E3114",1],["3A1E06",1],["260A00",1],["220601",1],["2E1200",1],["371B03",1],["402509",1],["46290E",1],["3F2206",1],["361A01",1],["3B1E01",1],["402300",1],["432600",1],["472A01",1],["4C2F05",1],["533509",1],["5B3C0E",1],["5D3D11",1],["5F3E12",2],["5B3B0F",1],["5C3C10",1],["5D3D10",1],["5E3D11",3],["5E3D10",5],["5D3D0F",9],["5C3D0F",4],["5C3C0F",2],["5C3C10",2],["5B3C0F",4],["5B3C10",18],["5B3B0F",1],["5A3B0F",32],["5A3B0E",3],["5A3B0F",11],["5B3B0F",1],["5B3C10",1],["5B3B10",1],["5A3B0F",22],["5A3B0E",7],["5B3C0E",4],["5C3C0E",3]],
   panel:[["5A390F",1],["593910",3],["583910",1],["583810",1],["57380F",1],["56370E",1],["55360E",1],["54350D",1],["53350E",1],["553811",1],["50330D",1],["4C2F08",1],["452A04",1],["432702",1],["492E0B",1],["54371B",1],["5B4022",1],["573B1E",1],["492D12",1],["301501",1],["190100",1],["180100",1],["290B01",1],["351901",1],["482D11",1],["503317",1],["5A3E21",1],["4D3115",1],["391D04",1],["462D12",1],["4B3117",1],["2F1908",1],["210701",1],["2D1501",1],["3A2004",1],["3E2304",1],["381D02",1],["381A00",1],["3F2202",1],["452805",1],["482C07",1],["4C2E09",1],["503009",1],["52340D",1],["56380E",1],["51330C",1],["52350C",1],["54360D",1],["55360D",1],["55370E",1],["56380E",4],["55370E",1],["55370D",5],["55370E",2],["55380E",1],["56380E",6],["56380F",10],["56380E",25],["56380F",2],["57380F",1],["57390F",2],["573910",2],["583910",3],["583A11",1],["583910",4],["583A10",1],["583A11",3],["583A10",2],["583910",2],["583A10",2],["593A10",2],["593B10",1],["5A3B10",4],["593B0F",1],["593A0F",6],["583A0F",2],["58390E",1],["57390E",12],["57380E",1],["56380E",3],["55370D",2],["54360D",4],["53350D",3],["52340D",2],["52340C",1],["51340C",1],["51330C",4],["50320C",1],["50320B",2],["4F310B",1],["4F310A",2],["4E300A",1],["4E3009",1],["4E2F09",1],["4D2F08",2],["4C2F07",1],["4C2E07",1],["4B2E07",1],["4B2E06",2],["4A2E06",2],["492D06",1],["492D07",1],["482C07",1],["472B07",1],["482D08",1],["492E0B",1],["462A09",1],["432607",1],["44280A",1],["45290B",1],["3C1F04",1],["2C0E01",1],["200401",1],["3E2309",1],["4D3116",1],["381C02",1],["4F341B",1],["5B3F22",1],["53361A",1],["44280B",1],["311401",1],["200401",1],["180100",1],["2D1302",1],["482E12",1],["593D20",1],["513619",1],["361A02",1],["321700",1],["3D2203",1],["391E01",1],["3F2403",1],["412704",1],["422804",1],["3D2202",1],["3D2302",3],["3E2402",1],["3D2302",1],["3D2301",2],["3C2201",2],["3C2101",1],["3D2202",1],["3C2201",3],["3C2101",1],["391E01",1],["3A1F03",1],["4D3315",1],["54391B",1],["43280B",1],["321701",1],["220601",1],["180100",2],["1E0200",1],["220601",1],["280C01",1],["2A1001",1],["311601",1],["371C00",1],["3A1F03",1],["402408",1],["472D11",1],["4D3116",1],["52371A",1],["583D20",1],["4A2F13",1],["371C05",1],["220701",1],["150001",1],["130001",1],["140001",1],["150001",2],["170001",1],["190101",2],["190201",1],["1A0201",1],["1B0301",1],["1C0300",1],["1E0400",1],["200501",2],["210701",1],["220901",1],["230900",1],["1E0300",1],["010101",2],["423828",1],["4C412E",1],["564A36",1],["60513B",1]],
@@ -91,11 +85,11 @@ const CPGP={u:0.08291873963515754,gapY0:29.0,panelY0:34.6,blX0:20.7,brX0:76.8,fl
   red:[[0.0,"7F0304"],[0.0455,"7F0304"],[0.0909,"7F0304"],[0.125,"7F0304"],[0.1705,"7F0304"],[0.2159,"7F0304"],[0.2614,"8B0404"],[0.3068,"940605"],[0.3523,"9B0506"],[0.3864,"A10706"],[0.4318,"A70507"],[0.4773,"AB0507"],[0.5227,"B20707"],[0.5682,"B60708"],[0.6136,"BB0709"],[0.6477,"BE0807"],[0.6932,"C20808"],[0.7386,"C40A09"],[0.7841,"C80A0B"],[0.8295,"CA090A"],[0.875,"CC0B09"],[0.9091,"CC0B09"],[0.9545,"CC0B09"],[1.0,"C80A0B"]],blue:[[0.0,"0C2266"],[0.0396,"0C2266"],[0.0891,"0C2266"],[0.1287,"0C2266"],[0.1782,"0C2266"],[0.2178,"0C2266"],[0.2574,"0D236C"],[0.3069,"102977"],[0.3465,"122A7C"],[0.396,"142C80"],[0.4356,"152F86"],[0.4752,"15318C"],[0.5248,"163390"],[0.5644,"183494"],[0.604,"193697"],[0.6535,"1A379B"],[0.6931,"1A389E"],[0.7426,"1B3AA0"],[0.7822,"1C3BA2"],[0.8218,"1C3BA4"],[0.8713,"1C3BA6"],[0.9109,"1C3BA7"],[0.9604,"1D3CA7"],[1.0,"1C3BA5"]]};
 /* expand a run-length profile into [y,color] rows (y in units from y0) */
 function cpRows(rl,y0){const u=CPGP.u,out=[];let y=y0;for(const [h,n] of rl){out.push([y,n*u,'#'+h]);y+=n*u}return out}
-/* room + table: every band and bevel is painted from the sampled GamePigeon profiles above; vertical edges lean toward the vanishing point 273 units down */
+/* vertical edges lean toward the vanishing point 273 units down */
 function cpBg(wp,hp){const cv=document.createElement('canvas');cv.width=wp;cv.height=hp;const c=cv.getContext('2d');if(!c)return cv;const s=wp/100;c.scale(s,s);const H=CP.H,SH=CP.SH,u=CPGP.u;
   const poly=pts=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath()};
   const Y=gy=>gy-SH,lean=(x,gyRef,gy)=>50+(x-50)*(273-gy)/(273-gyRef);
-  /* floor: flat laminate in screen space (GamePigeon's floor is a flat picture): planks 7.2 tall, staggered, light grain */
+  /* floor: flat laminate in screen space: planks 7.2 tall, staggered, light grain */
   c.fillStyle='#F1D4A0';c.fillRect(0,0,100,H);
   {let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,PT=['#F2D6A4','#F0D19C','#F3D8A8','#EFCF99','#F1D3A0','#F4DAAC'];
     for(let r=0,gy=56;gy<H+SH+8;gy+=7.2,r++){const off=(r%2?5.5:0)+rn()*3;for(let x=-14+off;x<104;){const L=18+rn()*20;c.fillStyle=PT[Math.floor(rn()*PT.length)];c.fillRect(x,Y(gy),L,7.2);
@@ -123,7 +117,6 @@ function cpBg(wp,hp){const cv=document.createElement('canvas');cv.width=wp;cv.he
       c.transform(1,0,kx,1,x00-kx*Y(gyA),0);let x=side<0?0:-wd;for(const [h,n] of rl){c.fillStyle='#'+h;c.fillRect(x-.01,Y(gyA),n*u+.02,gyB-gyA);x+=n*u}c.restore()};
     strip(CPGP.bl,x0,bw,-1);strip(CPGP.br,x1,bwr,1)};
   panel(-14.8,16.75);panel(21.4,80.0);panel(83.1,116);
-  /* table: border, felt with GamePigeon's vignette (screen space), centre line */
   const P=(X,Z)=>{const p=cpProj(X,0,Z);return [p[0],p[1]]},quad=(x0,x1,z0,z1)=>poly([P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1)]);
   quad(-CP.TWo,CP.TWo,CP.ZN,CP.TLo);c.fillStyle='#FFFFFF';c.fill();
   c.save();quad(-CP.TW,CP.TW,CP.ZN,CP.TL);c.clip();c.fillStyle='#009D69';c.fillRect(-1,-1,102,H+2);
@@ -133,10 +126,7 @@ function cpBg(wp,hp){const cv=document.createElement('canvas');cv.width=wp;cv.he
   c.restore();
   quad(-.4,.4,CP.ZN,CP.TL);c.fillStyle='#FFFFFF';c.fill();
   return cv}
-/* the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact screen-space version for the
-   throwing view). Measured from the GamePigeon replay frame: table top 2.57 thick, floor 27.8 below the top, legs 3.06 square at
-   x +-19.7 on each end, a crossbar 15.2 below the top. The wall sits at Z 96.9; each wall band and panel is the cpBg one moved onto
-   that plane, so the glide ends on the same picture. */
+/* the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact screen-space version for the throwing view). The wall sits at Z 96.9; each wall band and panel is the cpBg one moved onto that plane, so the glide ends on the same picture. */
 const CPW={Zw:96.892,Yf:-27.79,tk:2.573,LX:19.65,LW:3.06,YC:-15.21};
 function cpProjC(c,X,Y,Z){const ct=Math.cos(c.th),st=Math.sin(c.th),dz=Z-c.Zc,dy=Y-c.Hc,dep=dz*ct-dy*st,up=dy*ct+dz*st,k=c.F/dep;return [50+X*k,c.cy0-up*k,k,dep]}
 let CPWY=null;
@@ -164,7 +154,6 @@ function cpRoom3(c){const H=CP.H,P=(X,Y,Z)=>{const p=cpProj(X,Y,Z);return [p[0],
   for(const w of cpWallList()){poly([P(w.x0,w.y1,Zw),P(w.x1,w.y1,Zw),P(w.x1,w.y0,Zw),P(w.x0,w.y0,Zw)]);c.fillStyle=w.col;c.fill()}
   /* floor: light planks running along the table */
   const z0=zcam+8;poly([P(-400,Yf,z0),P(400,Yf,z0),P(400,Yf,Zw),P(-400,Yf,Zw)]);c.fillStyle='#F3D39F';c.fill();
-  /* laminate like GamePigeon's replay floor: planks 7 wide along the table, staggered ends, warm tints and grain */
   {let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,PT=['#F2D6A4','#F0D19C','#F3D8A8','#EFCF99','#F1D3A0','#F4DAAC','#F3D7A6'];
     for(let x=-77,col=0;x<77;x+=7,col++){let z=z0-rn()*40;while(z<Zw){const L=26+rn()*30,z1=Math.min(Zw,z+L);poly([P(x,Yf,z),P(x+7,Yf,z),P(x+7,Yf,z1),P(x,Yf,z1)]);c.fillStyle=PT[Math.floor(rn()*PT.length)];c.fill();
         for(let k=0;k<3;k++){const gx=x+.8+rn()*5.4,w=.05+rn()*.12;poly([P(gx,Yf,z),P(gx+w,Yf,z),P(gx+w+(rn()-.5)*.6,Yf,z1),P(gx+(rn()-.5)*.6,Yf,z1)]);c.fillStyle=`rgba(190,140,80,${.05+rn()*.09})`;c.fill()}
@@ -197,9 +186,6 @@ const CPN=28,CPC=[...Array(CPN)].map((_,i)=>[Math.cos(i/CPN*Math.PI*2),Math.sin(
 const cpRing=(X,Y,Z,r,up)=>CPC.map(([a,b])=>{const p=cpProj(X+a*r,Y,Z+b*r);return [p[0],p[1]-(up||0)]});
 /* the cup's shadow on the table: hull of its base and its rim pushed along the light */
 function cpCupShadow(X,Z){return cpHull(cpRing(X,0,Z,CP.rb).concat(cpRing(X+CP.AX*CP.CH,0,Z+CP.AZ*CP.CH,CP.R)))}
-/* GamePigeon cup, measured on the lone cup in Jen's screenshot: body gradient sampled across it (CPGP.red / CPGP.blue), a white lip
-   of constant thickness on screen (0.35 units), inside white on the left fading to light grey, with the near-right inner wall a flat
-   darker grey (#929292) behind a curved edge, and a soft contact shadow around the base. */
 /* body gradients: red and blue are the sampled ones; the others take the red cup's light-to-dark shape and tint it */
 const CPCOL={r:CPGP.red.map(([u,h])=>[u,'#'+h]),b:CPGP.blue.map(([u,h])=>[u,'#'+h])};
 {const lum=CPGP.red.map(([u,h])=>[u,parseInt(h.slice(0,2),16)/204]);for(const k in CPCOLS){if(CPCOL[k])continue;const c=CPCOLS[k][1],R=parseInt(c.slice(1,3),16),G=parseInt(c.slice(3,5),16),B=parseInt(c.slice(5,7),16);
@@ -225,24 +211,17 @@ function cpCup(c,X,Z,up,alpha,shadow,col){up=up||0;if(alpha!=null)c.globalAlpha=
   c.save();c.beginPath();c.ellipse(tx,ty,irx,iry,0,0,Math.PI*2);c.clip();c.beginPath();c.ellipse(tx-irx*.26,ty-iry*.06,irx*1.02,iry*1.0,0,0,Math.PI*2);c.rect(tx-irx-2,ty-iry-2,irx*2+4,iry*2+4);c.fillStyle='#929292';c.fill('evenodd');c.restore();
   if(alpha!=null)c.globalAlpha=1;
   return {tx,ty,rx:irx,ry:iry}}
-function cpBallSprite(){return cpLayer('ball3',16,16,c=>{/* GamePigeon's ball: white, lit from the upper left, a soft grey toward the lower right */const gr=c.createRadialGradient(6.2,5.6,.5,7.4,7.4,9.4);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.55,'#FEFEFE');gr.addColorStop(.8,'#EDEDED');gr.addColorStop(1,'#C9C9C9');c.fillStyle=gr;c.beginPath();c.arc(8,8,8,0,Math.PI*2);c.fill()})}
+function cpBallSprite(){return cpLayer('ball3',16,16,c=>{const gr=c.createRadialGradient(6.2,5.6,.5,7.4,7.4,9.4);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.55,'#FEFEFE');gr.addColorStop(.8,'#EDEDED');gr.addColorStop(1,'#C9C9C9');c.fillStyle=gr;c.beginPath();c.arc(8,8,8,0,Math.PI*2);c.fill()})}
 function cpGraySprite(){return cpLayer('ball-g',16,16,c=>{const gr=c.createRadialGradient(10,7,.5,9,8,9);gr.addColorStop(0,'#AAACAA');gr.addColorStop(.65,'#A4A6A4');gr.addColorStop(1,'#6F7A71');c.fillStyle=gr;c.beginPath();c.arc(8,8,8,0,Math.PI*2);c.fill()})}
 const cpBallR=k=>CP.br*Math.min(k,CP.kN*CP.kcap);
-/* GamePigeon's ball keeps a steady size: true perspective, capped a little above its size at rest */
 function cpBall(c,X,Y,Z,alpha,gray){const p=cpProj(X,Y,Z),r=cpBallR(p[2]),S=gray?cpGraySprite():cpBallSprite();if(alpha!=null)c.globalAlpha=alpha;c.drawImage(S.cv,p[0]-r,p[1]-r,2*r,2*r);if(alpha!=null)c.globalAlpha=1;return r}
 /* hard shadow of the ball on the table, pushed along the light by its height */
-function cpBallShadow(c,X,Y,Z,a){/* gncup-p1 */a*=1-.45*Math.min(1,Y/60);Y=Y/(1+Y/12);const p=cpProj(X+CP.AX*Y,0,Z+CP.AZ*Y),r=cpBallR(p[2]);
-  /* measured on GamePigeon's resting ball: a dark blob just left and below the ball, about its own size, with a faint wider halo */
+function cpBallShadow(c,X,Y,Z,a){a*=1-.45*Math.min(1,Y/60);Y=Y/(1+Y/12);const p=cpProj(X+CP.AX*Y,0,Z+CP.AZ*Y),r=cpBallR(p[2]);
   const cx=p[0]-r*.45,cy=p[1]+r*.35,g=c.createRadialGradient(cx,cy,r*.5,cx,cy,r*1.5);g.addColorStop(0,`rgba(0,0,0,${(a*1.05).toFixed(3)})`);g.addColorStop(.6,`rgba(0,0,0,${(a*.9).toFixed(3)})`);g.addColorStop(.8,`rgba(0,0,0,${(a*.25).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');
   c.save();c.translate(cx,cy);c.scale(1,.8);c.translate(-cx,-cy);c.fillStyle=g;c.beginPath();c.arc(cx,cy,r*1.5,0,7);c.fill();c.restore()}
-/* GamePigeon's pickup of a made cup, timed frame by frame on two clips (same in both): 0.3s still, up 2.2 cup-widths in 0.23s,
-   settle to 1.7 in 0.13s, hover 0.1s, drift left about one cup-width in 0.2s, then flung off to the right, accelerating. The shadow
-   stays on the table until the fling. Screen units, scaled by the cup's width on screen, so it reads the same near or far. */
+/* The shadow stays on the table until the fling. Screen units, scaled by the cup's width on screen, so it reads the same near or far. */
 const CPK={a:.4,b:.57,c:.7,d:.83,e:1.03,f:1.1,end:1.25};
-/* GamePigeon's pickup, re-measured frame by frame (F3 314-340, 30fps; w = the cup's rim width on screen):
-   0.40s still after the ball drops in; up 1.4w in 0.17s (the cup grows ~8%, it comes nearer the camera); settles to 1.0w in 0.13s;
-   hovers 0.13s; drifts left 0.68w in 0.2s leaning 4 degrees left; holds 0.07s; then flung right at ~1w per frame, leaning 11 degrees
-   right, rising slightly, gone in 0.13s. The shadow stays on the table until the fling. */
+/* w = the cup's rim width on screen): 0.40s still after the ball drops in; up 1.4w in 0.17s (the cup grows ~8%, it comes nearer the camera); settles to 1.0w in 0.13s; hovers 0.13s; drifts left 0.68w in 0.2s leaning 4 degrees left; holds 0.07s; then flung right at ~1w per frame, leaning 11 degrees right, rising slightly, gone in 0.13s. The shadow stays on the table until the fling. */
 function cpSinkPose(t,w){const eo=u=>1-Math.pow(1-u,3),io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,K=CPK;
   if(t<K.a)return {up:0,dx:0,sh:1,sc:t<.16?1-.07*Math.sin(Math.PI*t/.16):1,lean:0};
   if(t<K.b){const u=eo((t-K.a)/(K.b-K.a));return {up:1.4*w*u,dx:0,sh:1,sc:1+.08*u,lean:0}}
@@ -256,15 +235,12 @@ function cpSinkDraw(c,X,Z,t,col){const a=cpProj(X-CP.R,CP.CH,Z),b=cpProj(X+CP.R,
   /* scale and lean about the cup's base point on screen */
   const bp=cpProj(X,0,Z),cx=bp[0]+p.dx,cy=bp[1]-p.up;c.save();c.translate(cx,cy);c.scale(p.sc,p.sc);c.rotate(p.lean*Math.PI/180);c.translate(-bp[0],-bp[1]);
   const r=cpCup(c,X,Z,0,1,false,col);c.restore();return r}
-/* GamePigeon's words (measured on the clips): white heavy rounded letters with a dark outline, just below the middle of the screen.
-   Widths in screen units: Balls Back 33, REDEMPTION 52.8 */
+/* Widths in screen units: Balls Back 33, REDEMPTION 52.8 */
 const CPBW={'Balls Back':33,'REDEMPTION':52.8,'OVERTIME':45};
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 window.CPKIT={CP,CPCOLS,CPGP,CPW,CPK,CPC,CPL,cpCam,cpCamMix,cpSetH,cpProj,cpProjC,cpK,cpPos,cpLeft,cpRack,cpRerack,cpSim,cpAim,cpAssist,cpLayer,cpScale,cpBg,cpRoom3,cpCup,cpCupShadow,cpBall,cpBallShadow,cpSinkPose,cpSinkDraw,cpM,cpWallList};
 })();
-/* cup-tv-p1 Cup Pong on the TV (Dec 4). TV: the phone's GamePigeon-style table seen from behind the thrower, wide enough to show both
-   racks; every ball flies with the phone's own physics from the server's numbers. Phones: on your turn the phone shows the same table
-   up close and you flick the ball up the screen (direction aims, length and speed set the distance), exactly like the phone game. */
+/* Cup Pong on the TV. every ball flies with the phone's own physics from the server's numbers. Phones: on your turn the phone shows the same table up close and you flick the ball up the screen (direction aims, length and speed set the distance), exactly like the phone game. */
 (function () {
   const { esc } = L, K = window.CPKIT, CP = K.CP;
   const COL = { A: 'r', B: 'b' }, HEX = { A: '#D42A22', B: '#2050C8' }, TNAME = { A: 'Red team', B: 'Blue team' };
@@ -325,7 +301,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (phone) { Object.assign(CP.cams.std, PHCAM); K.cpSetH(Hu) }
     else { Object.assign(CP.cams.std, TVCAM); CP.H = Hu; CP.SH = 0; K.cpCam(CP.cams.std); CP.kN = K.cpProj(0, 0, CP.Z0)[2] }
   }
-  /* wk-p33: a short pad used to crop the cups away; this camera fits them all (back row near the top, ball near the bottom) */
+  /* a short pad used to crop the cups away; this camera fits them all (back row near the top, ball near the bottom) */
   function padCam(Hu) {
     const L9 = 86.6, f9 = Math.min(1, Hu / 70), kf = 1.12 * f9, kn = 1.8 * f9, sp = Hu * .64, th = Math.min(1.2, Math.max(.35, Math.asin(Math.min(.95, sp / (L9 * 1.36 * f9))) + .06)), ct = Math.cos(th), st = Math.sin(th);
     const D = L9 * ct * kf / (kn - kf), u = (L9 * st * kf - sp) / (kn - kf), dz = D * ct + u * st, h = D * st - u * ct;
@@ -352,9 +328,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     }
     return V;
   }
-  /* nrfig-p1: the players' own 3D characters at the table: the other team stands at the far corners
-     behind their cups (the camera is the thrower's own eyes, so the thrower has no body here). Sunk = cheer / sulk.
-     The end: the winners celebrate. Off: window.__nrfOff */
+  /* the players' own 3D characters at the table: the other team stands at the far corners behind their cups (the camera is the thrower's own eyes, so the thrower has no body here). Sunk = cheer / sulk. The end: the winners celebrate. Off: window.__nrfOff */
   function nrCup(V, p, Hu) {
     if (window.__nrfOff || V.phone || !window.GN3DG || !GN3DG.overlay) return; const O = V.nrO || (V.nrO = GN3DG.overlay(V.cv.parentNode)); if (!O || !O.on) return;
     const team = p.team, tg = other(team), done = p.phase === 'done', lA = p.cups.A.filter(Boolean).length, lB = p.cups.B.filter(Boolean).length, win = !done ? null : lB < lA ? 'A' : lA < lB ? 'B' : 'tie';
@@ -366,9 +340,9 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const row = (t, sd) => { (p.T[t] || []).forEach((s, i) => { const k = sd ? i : Math.floor(i / 2), sx = sd || (i % 2 ? -1 : 1); at(sx * (CP.TW + 26 + 20 * k), CP.TL + 24 + 12 * k, s, false, md(t)) }) };
     if (done) { O.hide(); row('A', -1); row('B', 1); return }
     O.hide(p.T[tg]);
-    row(tg, 0); /* the throwing team is us (player's view, Jen Dec 17): no body in front of the camera */
+    row(tg, 0); /* the throwing team is us: no body in front of the camera */
   }
-  /* scn-p1: the rendered room, drawn with this same camera (the old painting stays for any other shape of screen). Off: window.__scnOff */
+  /* the rendered room, drawn with this same camera (the old painting stays for any other shape of screen). Off: window.__scnOff */
   /* any other phone shape: the same room from flat pictures of its floor, wall and table, laid down strip by strip for the camera that is set */
   function scnPad(V, x) {
     const im = SCN.plate('cup-pad', () => { V.bg = null; V.dirty = 1 }); if (!im) return false; const FL = -76, P = K.cpProj;
@@ -385,11 +359,11 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (V.phone) x.drawImage(im, 0, -CP.SH, 100, 200); else { x.drawImage(im, 0, 0, 141.176, 79.412); const h = V.cv.closest('.pgtv'); if (h) h.style.background = `#6b4a2c url(${im.src}) 0 0/1920px 1080px no-repeat` }
     return true }
   function frame(V, tn) {
-    const p = V.p; if (!p || !p.cups) return; const cv = V.cv, W9 = cv.closest('#tvstage') && cv.clientWidth ? Math.max(.25, Math.min(1, Math.ceil(cv.getBoundingClientRect().width / cv.clientWidth * 16) / 16)) : 1 /* spx-p19 the size that is seen */, dpr = Math.min(W9 < 1 ? 2.5 : 2, window.devicePixelRatio || 1) * W9, W = cv.clientWidth || 100, H = cv.clientHeight || 100;
+    const p = V.p; if (!p || !p.cups) return; const cv = V.cv, W9 = cv.closest('#tvstage') && cv.clientWidth ? Math.max(.25, Math.min(1, Math.ceil(cv.getBoundingClientRect().width / cv.clientWidth * 16) / 16)) : 1 /* the size that is seen */, dpr = Math.min(W9 < 1 ? 2.5 : 2, window.devicePixelRatio || 1) * W9, W = cv.clientWidth || 100, H = cv.clientHeight || 100;
     const dt = Math.min(.05, Math.max(0, (tn - (V.lt || tn)) / 1000)); V.lt = tn;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); V.dirty = 1; V.bg = null }
     const s = W / 100, Hu = H / s; camFor(V.phone, Hu); if (padOn(V)) { V.pc = 1; padSet() } try { nrCup(V, p, Hu) } catch (e) { console.warn('nrfig', e) }
-    const ls = s * dpr; if (K.CPL.s !== ls) { K.CPL.s = ls; const k9 = K.CPL.key = 'k' + ls.toFixed(3), B9 = K.CPL.by || (K.CPL.by = new Map()); if (!B9.has(k9)) { if (B9.size > 3) B9.clear(); B9.set(k9, new Map()) } K.CPL.m = B9.get(k9) } /* spx-p19 */
+    const ls = s * dpr; if (K.CPL.s !== ls) { K.CPL.s = ls; const k9 = K.CPL.key = 'k' + ls.toFixed(3), B9 = K.CPL.by || (K.CPL.by = new Map()); if (!B9.has(k9)) { if (B9.size > 3) B9.clear(); B9.set(k9, new Map()) } K.CPL.m = B9.get(k9) }
     // a new ball: fly it from the server's numbers (same cups, same throw, same physics on every screen)
     const Lb = p.last; if (Lb && Lb.k !== V.seen) { const first = V.seen === null; V.seen = Lb.k; if (!(first && p.phase !== 'fly')) V.anim = { L: Lb, sim: K.cpSim(Lb.from, Lb.X, Lb.d, 9), sink: -1 } }
     const A = V.anim; if (!A && !V.dirty) return; V.dirty = 0;
@@ -399,7 +373,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     let b = null, inCup = false;
     if (A) { const S = A.sim; if (!S.done) S.step(dt); b = S.b;
       if (S.done) { if (S.made >= 0) { if (A.sink < 0) A.sink = 0; A.sink += dt; inCup = A.sink > 0; if (A.sink > K.CPK.end + .1) { V.anim = null; V.dirty = 1 } } else { A.out = (A.out || 0) + dt; if (A.out > .35) { V.anim = null; V.dirty = 1 } } } }
-    { const O = V.nrO; if (O && O.look) { if (b && !inCup && p.phase !== 'done') { const f = K.cpProj(b.x, Math.max(0, b.y), b.z); O.look(f[0] / 100, f[1] / Hu) } else O.look(null) } } /* gngzg-p1 eyes on the ball */
+    { const O = V.nrO; if (O && O.look) { if (b && !inCup && p.phase !== 'done') { const f = K.cpProj(b.x, Math.max(0, b.y), b.z); O.look(f[0] / 100, f[1] / Hu) } else O.look(null) } } /* eyes on the ball */
     const items = [];
     cupsT.forEach((v, i) => { if (v) items.push({ z: P[i][1], X: P[i][0], col: COL[tg], sink: A && A.sink >= 0 && A.sim.made === i ? A.sink : null, made: A && A.sim.made === i && A.sink < 0 }) });
     if (!V.phone) { const own = p.cups[team], Q = K.cpPos(own.length); own.forEach((v, i) => { if (v) { const m = K.cpM(Q[i][0], Q[i][1]); items.push({ z: m[1], X: m[0], col: COL[team] }) } }) }
@@ -430,8 +404,8 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const key = 'cp:' + p.gid;
     if (el.__ck !== key || !el.querySelector('.pgtv')) { el.__ck = key; L.paint(el, `<div class="pgtv"><div class="pgstage"></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`) }
     const set = (sel, h) => { const n = el.querySelector(sel); if (n && n.__h !== h) { n.__h = h; n.innerHTML = h } };
-    const Lb = p.last, sh = p.shooter, w9 = () => { const q = L.state && L.state.pub, v = V9(), l = q && q.last; return !!(L.state && L.state.key === 'tvcup' && q && q.phase === 'fly' && l && l.made >= 0 && v && (v.seen !== l.k || (v.anim && v.anim.sink < 0))) }, V9 = () => el.__v9; window.GNWAIT = w9; /* spx-p2 the news waits until the ball drops in */
-    const cap = p.phase === 'done' ? `<b>Game over</b>` : `<b>${nm(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball' /* nrbugs-p1 */}</span>${balls(p.balls, 1)}`;
+    const Lb = p.last, sh = p.shooter, w9 = () => { const q = L.state && L.state.pub, v = V9(), l = q && q.last; return !!(L.state && L.state.key === 'tvcup' && q && q.phase === 'fly' && l && l.made >= 0 && v && (v.seen !== l.k || (v.anim && v.anim.sink < 0))) }, V9 = () => el.__v9; window.GNWAIT = w9; /* the news waits until the ball drops in */
+    const cap = p.phase === 'done' ? `<b>Game over</b>` : `<b>${nm(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball' }</span>${balls(p.balls, 1)}`;
     set('.pgcap', cap); const wait = w9(); set('.pgsw', side(S, wait ? Object.assign({}, p, { cups: Object.assign({}, p.cups, { [other(Lb.team)]: Lb.from }), by: Object.assign({}, p.by, { [sh]: Math.max(0, (p.by[sh] || 0) - 1) }) }) : p)); if (wait) { clearTimeout(el.__t9); el.__t9 = setTimeout(() => { if (L.state && L.state.key === 'tvcup' && el.isConnected) tv(el, L.state) }, 60) }
     let pop = '';
     if (p.rerack && p.phase === 'aim') pop = `<div class="pgpop" data-k="r${p.rerack.k}">RE-RACK!</div>`;
@@ -446,14 +420,14 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
       return paint(el, `<div class="cxwait">${L.fig(me, won ? 'cheer' : 'happy')}<b>${w === 'tie' ? 'A tie!' : won ? 'Your team wins!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`) }
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Cup Pong is on</span></div>`);
     const myT = teamOf(p, me), mine = p.shooter === me && p.team === myT && (p.phase === 'aim' || p.phase === 'fly');
-    if (!mine) { el.__ck = null; const left = (p.phase === 'fly' && p.last && p.last.team !== myT && p.last.from || p.cups[myT] /* nf22-cupw: the count waits for the ball */).filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
+    if (!mine) { el.__ck = null; const left = (p.phase === 'fly' && p.last && p.last.team !== myT && p.last.from || p.cups[myT] /* the count waits for the ball */).filter(Boolean).length, mates = p.T[myT].filter(s => s !== me);
       return paint(el, `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. ${left} of your cups left. Watch the TV.</span></div>`) }
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];
     if (el.__ck !== key || !el.querySelector('.pgph')) { el.__ck = key; el.__hk = null; L.paint(el, `<div class="pgph"><h1 class="h">Your throw</h1><div class="pgpst"></div><div class="pgpopw pgpp"></div><div class="pginfo"></div><p class="hs">Flick the ball toward a cup. A longer, faster flick goes further.</p></div>`) }
     const V = mk(el.querySelector('.pgpst'), true); V.p = p; V.S = S; V.can = p.phase === 'aim'; V.dirty = 1;
-    const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' /* nrbugs-p1b */} · ${p.cups[other(myT)].filter(Boolean).length} cup${p.cups[other(myT)].filter(Boolean).length === 1 ? '' : 's'} to go</span>`;
+    const inf = el.querySelector('.pginfo'), ih = `${balls(p.balls)}<span>${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'Last ball' } · ${p.cups[other(myT)].filter(Boolean).length} cup${p.cups[other(myT)].filter(Boolean).length === 1 ? '' : 's'} to go</span>`;
     if (inf && inf.__h !== ih) { inf.__h = ih; inf.innerHTML = ih }
-    { /* nf22-cup: the pad fills the phone on your throw, so it says the big words itself */ const Lb = p.last, w = el.querySelector('.pgpp'), fl = Lb && p.phase === 'fly' && Lb.made >= 0; clearTimeout(el.__t8);
+    { /* the pad fills the phone on your throw, so it says the big words itself */ const Lb = p.last, w = el.querySelector('.pgpp'), fl = Lb && p.phase === 'fly' && Lb.made >= 0; clearTimeout(el.__t8);
       const say = h => { if (w && w.isConnected && w.__h !== h) { w.__h = h; w.innerHTML = h } };
       if (fl) { const go = () => { if (V.seen === Lb.k && !(V.anim && V.anim.sink < 0)) say(`<div class="pgpop">${Lb.from.filter(Boolean).length === 1 ? 'LAST CUP!' : 'SUNK!'}</div>`); else el.__t8 = setTimeout(go, 60) }; go() }
       else say(p.phase === 'aim' && p.bb && Lb ? '<div class="pgpop">BALLS BACK!</div>' : p.phase === 'aim' && p.rerack ? '<div class="pgpop">RE-RACK!</div>' : '') }

@@ -1,0 +1,16 @@
+// Makes scripts and styles small. A mistake in a source file stops the build with the file's name.
+'use strict';
+const terser = require('terser'), lightningcss = require('lightningcss');
+
+async function minifyScript(code, name) {
+  try {
+    const out = await terser.minify(code, { compress: { passes: 1 }, mangle: true, format: { comments: false } });
+    return out.code.replace(/<\/script/gi, '<\\/script');
+  } catch (e) { throw new Error(`${name}, line ${e.line}: ${e.message}`) }
+}
+
+function minifyStyle(code, name) {
+  const out = lightningcss.transform({ filename: name, code: Buffer.from(code), minify: true, errorRecovery: true });
+  return out.code.toString();
+}
+module.exports = { minifyScript, minifyStyle };

@@ -1,5 +1,5 @@
 import { SX, SZ, SPRING, MOUTH, TIDE } from './sunset.js';
-// Lavi Island playability (isl-pl): Lavi's first day, the island map, weekly goals + events, things to do together,
+// Lavi Island playability (isl-pl): Lavi's first day, the island map, weekly goals + events, things to do together
 // animal visitors, the island story (museum, café, flower show), the sell box and bigger moments.
 export function initPlay(E) {
   const { T, sc, R, P, st, send, say, sfx, anim, hint, openPanel, lavi, el, fx, inkify, TV, Wd, hAt } = E;
@@ -22,7 +22,7 @@ export function initPlay(E) {
   // a bobbing pink arrow that points at the next thing to do
   const arrow = new T.Group(); { const c = new T.Mesh(new T.ConeGeometry(.22, .45, 16), M(0xe7478f, { emissive: 0xe7478f, emissiveIntensity: .35 })); c.rotation.x = Math.PI; arrow.add(c); const r = new T.Mesh(new T.TorusGeometry(.45, .05, 8, 32), M(0xffd447, { emissive: 0xffd447, emissiveIntensity: .4 })); r.rotation.x = Math.PI / 2; r.position.y = -1.35; arrow.add(r); inkify(arrow, .008); arrow.visible = false; sc.add(arrow) }
 
-  /* ===== 1. Lavi's first day ===== */
+  /* 1. Lavi's first day */
   const tutBar = el('ipill itut'); tutBar.style.display = 'none'; let tutSent = false, tutTarget = null;
   function tutStep(S) { if (S.tut) return -1; for (let i = 0; i < R.TUT.length; i++) if (!R.tutDone(S, R.TUT[i][0])) return i; return R.TUT.length }
   function tutWhere(k) {
@@ -41,7 +41,7 @@ export function initPlay(E) {
   }
   api.tutTarget = () => tutTarget;
 
-  /* ===== 3. weekly goals + events ===== */
+  /* 3. weekly goals + events */
   const evBar = el('ipill ievt'); evBar.style.display = 'none'; const evSaid = {};
   function eventTick(S) {
     const d = day(), e = R.eventFor(d);
@@ -51,7 +51,7 @@ export function initPlay(E) {
     for (const [dd, E2] of Object.entries(S.ev || {})) if (dd < d && !(S.evc || {})[dd] && Object.keys(E2).length && first() && !evSaid['p' + dd]) { evSaid['p' + dd] = 1; const e2 = R.eventFor(dd); const best = Math.max(...Object.values(E2)); const win = Object.keys(E2).filter(k => E2[k] === best).map(nm).join(' and '); send(first(), { k: 'evprize', d: dd }); setTimeout(() => say(`🏆 ${e2 ? e2.name : 'Contest'} winner: ${win}! (${e2 && e2.k === 'fish' ? best + ' cm' : best + ' caught'}) +200 tokens. Everyone else +60.`, 6000, '#ffb400'), 1500) }
   }
 
-  /* ===== 4a. carry big furniture together ===== */
+  /* 4a. carry big furniture together */
   api.carryNear = (pl) => { const dc = E.deco(); if (!dc || dc.out || dc.pl === pl || dc.helper || !dc.g) return null; const x = 300 + dc.x, z = dc.z; if (Math.hypot(pl.x - x, pl.z - z) > 1.9) return null; return { k: 'pl', a: 'carry', txt: 'Help carry' } };
   function carryTick() {
     const dc = E.deco(); for (const pl of P.values()) if (pl.busy && pl.busy.k === 'carry' && (!dc || dc.helper !== pl.id)) { pl.busy = null; anim(pl, 'idle'); hint(pl, '') }
@@ -68,7 +68,7 @@ export function initPlay(E) {
   };
   api.carryLeave = (pl) => { const dc = E.deco(); if (dc && dc.helper === pl.id) dc.helper = null; pl.busy = null; anim(pl, 'idle'); hint(pl, '') };
 
-  /* ===== 4b. fishing race ===== */
+  /* 4b. fishing race */
   const RACE = [PIER[0] - 2.2, PIER[1] - .6]; let race = null; const raceSign = sign(RACE[0], RACE[1], -.45, 'Fishing race', '60 seconds · most fish wins');
   E.addSolid(RACE[0], RACE[1], .2);
   function raceStart(pl) { if (race) return; race = { t: 0, dur: 60, sc: {} }; for (const p of P.values()) race.sc[p.id] = 0; say(`🎣 Fishing race! Most fish in 60 seconds wins. Go!`, 3000, '#7cc3ee'); sfx('buy') }
@@ -78,7 +78,7 @@ export function initPlay(E) {
       for (const k of win) { const p = P.get(k); if (p) { anim(p, 'celebrate', {}); p.cheerT = 2.2; burst(p.x, p.y + 1.6, p.z, 16) } } if (best > 0 && first()) send(first(), { k: 'race', w: w || (ids.length === 1 ? ids[0] : null), all: ids }); sfx('buy') } }
   api.onCatch = (pl, it) => { if (race && it.t === 'fish') { race.sc[pl.id] = (race.sc[pl.id] || 0) + 1 } };
 
-  /* ===== 4c. hide and seek with Lavi ===== */
+  /* 4c. hide and seek with Lavi */
   let seek = null;
   api.seekStart = (pl) => { if (seek || pl.inside) { say('Hide and seek is played outside.', 1800); return } const S = E.solids().filter(s => s[2] >= .4 && s[2] < .7); const c = S.filter(s => { const d = dist(pl, s[0], s[1]); return d > 6 && d < 16 && hAt(s[0], s[1]) > -.05 && Wd.isl(s[0], s[1]) < .8 });
     if (!c.length) { say('No good hiding places near here', 1600); return } const s = c[Math.floor(Math.random() * c.length)]; const a = Math.atan2(s[0] - pl.x, s[1] - pl.z); seek = { x: s[0] + Math.sin(a) * .75, z: s[1] + Math.cos(a) * .75, t: 0, hid: false, by: pl.id, nT: 3 };
@@ -89,7 +89,7 @@ export function initPlay(E) {
     if (seek.t > 150) { seek = null; lavi.hidden = false; lavi.hop = .5; say('Lavi got bored of hiding and came out 😹', 2400, '#b98be0') } }
   function seekFound(pl) { if (!seek) return; seek = null; lavi.hidden = false; lavi.hop = .5; E.laviSay('😸', 1800); burst(lavi.x, gy(lavi.x, lavi.z) + .8, lavi.z, 16, ['♥', '✦']); anim(pl, 'celebrate', {}); pl.cheerT = 2; sfx('catch'); say(`${pl.name} found Lavi! 💜`, 2400, '#e7478f'); send(pl, { k: 'seek' }) }
 
-  /* ===== 4d. room tour + rating ===== */
+  /* 4d. room tour + rating */
   let tour = null; const tourCard = el('itour'); tourCard.style.display = 'none';
   function rateRoom() {
     const items = [...E.room.items.values()].filter(m => m.g && m.g.visible); const S = st(); const F = m => R.byId(R.FURN, m.it) || [];
@@ -105,7 +105,7 @@ export function initPlay(E) {
     if (Math.random() < dt * 6) { const its = [...E.room.items.values()]; const m = its[Math.floor(Math.random() * its.length)]; if (m && m.g) { const d = el('iheart', '✦'); d.style.color = '#ffd447'; fx.push({ abs: 1, d, t: 0, x: m.g.position.x + E.IN.position.x, z: m.g.position.z, y: 1.1 }) } }
     if (tour.t >= tour.dur) { const r = tour.r; E.camOv(null); tourCard.innerHTML = `<b>${r.good}</b><div class="tst">${'★'.repeat(r.stars)}<span>${'★'.repeat(5 - r.stars)}</span></div>${r.tips.map(t => `<div class="ttip">💡 ${t}</div>`).join('')}<small>Room rating · ${r.n} things</small>`; tourCard.style.display = ''; tourCard.classList.remove('go'); void tourCard.offsetWidth; tourCard.classList.add('go'); setTimeout(() => tourCard.style.display = 'none', 6500); send(tour.pl, { k: 'tour', n: r.stars }); if (r.stars >= 4) burst(300, 1.6, 0, 20); sfx('buy'); tour = null } }
 
-  /* ===== 5. animal visitors ===== */
+  /* 5. animal visitors */
   const SPEC = { bunny: { c: 0xfff4ea, ear: 'long', tail: 'puff', snout: 0xffe7ef }, bunny2: { c: 0xf7d9e6, ear: 'long', tail: 'puff', snout: 0xfff4f8 }, fox: { c: 0xf28a3c, ear: 'point', tail: 'fox', snout: 0xfff4ea }, fox2: { c: 0xd2553a, ear: 'point', tail: 'fox', snout: 0xfff4ea }, bear: { c: 0xa8754f, ear: 'round', tail: 'none', snout: 0xe8cba4 }, bear2: { c: 0xe0a35a, ear: 'round', tail: 'none', snout: 0xfbe2bd }, duck: { c: 0xffd84a, ear: 'none', tail: 'duck', snout: 0xff9a3a, beak: 1 }, hedgehog: { c: 0xf2d3b0, ear: 'tiny', tail: 'none', snout: 0xfff0dd, spikes: 0x8a5a3c } };
   function animal(id) { const s = SPEC[id] || SPEC.bunny, g = new T.Group(), body = M(s.c, { roughness: .7 }), white = M(s.snout, { roughness: .7 }), dark = M(0x2a1c38, { roughness: .3 }), pink = M(0xff9cbc);
     const sp = (r, m, x, y, z, sx, sy, sz) => { const e = new T.Mesh(new T.SphereGeometry(r, 20, 14), m); e.position.set(x, y, z); e.scale.set(sx || 1, sy || 1, sz || 1); g.add(e); return e };
@@ -138,7 +138,7 @@ export function initPlay(E) {
     send(pl, { k: 'vgive', us: have.slice(0, V.n).map(i => i.u) }); vis.jump = 1.2; burst(vis.x, gy(vis.x, vis.z) + 1, vis.z, 16); anim(pl, 'cheer', {}); pl.cheerT = 1.4; sfx('buy');
     const F = R.byId(R.FURN, V.gift); say(`${V.name}: Yay, thank you! Here is a ${F ? F[1].toLowerCase() : 'gift'} for your house 🎁 (+${V.pay} tokens)`, 4200, '#42c99a') }
 
-  /* ===== 6. the island story: museum, café, flower show ===== */
+  /* 6. the island story: museum, café, flower show */
   const SITE = { museum: [-.8, 13.4, Math.PI], cafe: [6.4, 15.6, Math.PI], show: [17.2, 5.6, Math.PI] }; const SB = {}, stSign = {};
   E.reserve && E.reserve(Object.values(SITE).map(s => [s[0], s[1], 2.2]));
   function museum() { const g = new T.Group(), wall = M(0xfff1de), trim = M(0xfffcf6), stone = M(0xe8dccb), roof = M(0xef8fa4), dark = M(0x8a5a3c), gold = M(0xffd447, { metalness: .3, roughness: .4 }), glass = M(0x9fd8f0, { roughness: .15 }); // isl-r4 a proper little museum
@@ -188,12 +188,12 @@ export function initPlay(E) {
   function cocoa(pl) { if (pl.mug) return; const g = new T.Group(); const c = new T.Mesh(new T.CylinderGeometry(.045, .038, .09, 14), M(0xffffff)); g.add(c); const t = new T.Mesh(new T.CylinderGeometry(.04, .04, .01, 14), M(0x8a5a3c)); t.position.y = .042; g.add(t); inkify(g, .004); sc.add(g); pl.mug = { g, t: 0 }; say(`${pl.name} got a hot cocoa ☕`, 2000, '#c18a55'); sfx('pick'); send(pl, { k: 'cocoa' }) }
   function showFlower(pl) { const S = st(), d = day(); const D = ((S.fshow || {})[d] || {})[pl.id]; if (D) { say('Come back tomorrow with another flower 🌸', 2200); return } const fl = S.bag.find(i => i.t === 'flower'); if (!fl) { say('Bring a flower from the garden to show 🌸', 2400); return } send(pl, { k: 'fshow', u: fl.u }); setTimeout(() => { const r = (((st().fshow || {})[d] || {})[pl.id] || {}).rb; if (!r) return; const RB = { blue: ['🥇 Blue ribbon', 60], red: ['🥈 Red ribbon', 40], yellow: ['🥉 Yellow ribbon', 25] }[r]; say(`${pl.name}'s ${fl.col || ''} flower won a <b>${RB[0]}</b>! +${RB[1]} tokens`, 3000, '#e7478f'); anim(pl, 'cheer', {}); pl.cheerT = 1.4; burst(pl.x, pl.y + 1.6, pl.z, 10, ['✿', '❀']); sfx('buy') }, 350) }
 
-  /* ===== 7. the sell box by the house ===== */
+  /* 7. the sell box by the house */
   const SBX = [Wd.MAILBOX[0] + 1.6, Wd.MAILBOX[1] - .3]; { const g = new T.Group(); const box = new T.Mesh(new T.BoxGeometry(.62, .44, .46), M(0xc18a55)); box.position.y = .22; g.add(box); const lid = new T.Mesh(new T.BoxGeometry(.68, .07, .52), M(0xa8744c)); lid.position.y = .47; g.add(lid); for (const x of [-.31, .31]) { const s = new T.Mesh(new T.BoxGeometry(.04, .46, .48), M(0x8a5a3c)); s.position.set(x, .23, 0); g.add(s) }
     const tex = E.cvt(256, 128, (c, W, H) => { c.fillStyle = '#fff4dc'; c.fillRect(0, 0, W, H); c.fillStyle = '#4a3560'; c.font = '400 54px Lilita, sans-serif'; c.textAlign = 'center'; c.fillText('Sell box', W / 2, 76); c.font = '40px sans-serif'; c.fillText('🪙', W / 2, 120) }); const lb = new T.Mesh(new T.PlaneGeometry(.42, .21), new T.MeshBasicMaterial({ map: tex })); lb.position.set(0, .25, .232); g.add(lb);
     g.position.set(SBX[0], gy(SBX[0], SBX[1]), SBX[1]); g.rotation.y = -.3; inkify(g, .006); sc.add(g); E.addSolid(SBX[0], SBX[1], .3) }
 
-  /* ===== what A does here (outside) ===== */
+  /* what A does here (outside) */
   api.acts = (pl) => {
     if (dist(pl, SBX[0], SBX[1]) < 1.1) return { k: 'pl', a: 'sellbox', txt: 'Sell box' };
     if (seek && seek.hid && dist(pl, seek.x, seek.z) < 1.5) return { k: 'pl', a: 'found', txt: 'Found you!' };
@@ -218,7 +218,7 @@ export function initPlay(E) {
     if (tutTarget && !lv.inside) { const tx = tutTarget[0], tz = tutTarget[1], dp = dist(near, tx, tz); if (dp < 4) { const a = Math.atan2(near.x - tx, near.z - tz); const gx = tx + Math.sin(a) * 1.1, gz = tz + Math.cos(a) * 1.1; return { x: gx, z: gz, spd: dist(lv, gx, gz) > .2 ? 3 : 0, mode: dist(lv, gx, gz) > .2 ? 'walk' : 'sit' } } const dl = dist(lv, near.x, near.z); const dx = tx - near.x, dz = tz - near.z, L = Math.hypot(dx, dz) || 1; const gx = near.x + dx / L * 2.4, gz = near.z + dz / L * 2.4; if (dl > 4.5) return null; return { x: gx, z: gz, spd: dist(lv, gx, gz) > .25 ? 3.4 : 0, mode: dist(lv, gx, gz) > .25 ? 'walk' : 'sit' } }
     return null };
 
-  /* ===== 2. the island map ===== */
+  /* 2. the island map */
   let mapImg = null, mapT = 0, mapW = ''; const MBH = { x0: -35, x1: 35, z0: -26, z1: 26, cx: 0, cz: 0 }, MBS = { x0: SX - 26, x1: SX + 26, z0: SZ - 19.3, z1: SZ + 19.3, cx: SX, cz: SZ }; let MB = MBH; // isl-s2: Sunset Isle has its own map
   const onSunset = () => { const p0 = [...P.values()][0]; return !!p0 && p0.x > 70 };
   function mapPic() { const w = onSunset() ? 's' : 'h'; if (w !== mapW) { mapImg = null; mapW = w } if (mapImg && now() - mapT < 120000) return mapImg; const W = 720, H = Math.round(W * (MB.z1 - MB.z0) / (MB.x1 - MB.x0)); const cam = new T.OrthographicCamera(MB.x0 - MB.cx, MB.x1 - MB.cx, -(MB.z0 - MB.cz), -(MB.z1 - MB.cz), .1, 200); cam.position.set(MB.cx, 80, MB.cz); cam.up.set(0, 0, -1); cam.lookAt(MB.cx, 0, MB.cz);
@@ -252,11 +252,11 @@ export function initPlay(E) {
     return { img: mapPic(), marks: mk, ready } }
   api.mapData = mapData;
 
-  /* ===== 8. big moments ===== */
+  /* 8. big moments */
   const bigCard = el('ibigc'); bigCard.style.display = 'none'; let bigT = 0;
   api.bigMoment = (title, sub, icon) => { bigCard.innerHTML = `<div class="bgi">${icon || '🏆'}</div><b>${title}</b><span>${sub || ''}</span>`; bigCard.style.display = ''; bigCard.classList.remove('go'); void bigCard.offsetWidth; bigCard.classList.add('go'); bigT = now() + 5200; sfx('buy'); for (const p of outside()) burst(p.x, p.y + 1.8, p.z, 22); E.laviHop && E.laviHop(); E.laviSay && E.laviSay('🎉', 2000) };
 
-  /* ===== the frame ===== */
+  /* the frame */
   api.sync = (S, d) => { tutTick(S); eventTick(S) };
   api.tick = (dt, t) => { const S = st(); raceTick(dt); seekTick(dt); tourTick(dt); carryTick(); visTick(dt, S); storyTick(dt, S); if (bigT && now() > bigT) { bigCard.style.display = 'none'; bigT = 0 }
     if (tutTarget && !E.inside()) { const p = first(); const near = p && dist(p, tutTarget[0], tutTarget[1]) < 2.2; arrow.visible = !near; arrow.position.set(tutTarget[0], gy(tutTarget[0], tutTarget[1]) + 1.9 + Math.sin(t / 300) * .15, tutTarget[1]); arrow.rotation.y = t / 700 } else arrow.visible = false;

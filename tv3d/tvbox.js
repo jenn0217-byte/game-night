@@ -1,8 +1,5 @@
-/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* box-tv-p1 Boxing on the TV, Wii Sports style (three.js). TV: split screen, each half seen from behind that player's own
-   gloves looking at the other boxer (your own body is left out of your half, like the Wii). Every punch winds up, then lands;
-   the TV shows the tell so the other person can guard or dodge. Phones: two big glove pads, dodge arrows, a MASH button when
-   you're down. The server runs the fight; this file only shows it. */
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* TV: split screen, each half seen from behind that player's own gloves looking at the other boxer. Every punch winds up, then lands; the TV shows the tell so the other person can guard or dodge. Phones: two big glove pads, dodge arrows, a MASH button when you're down. The server runs the fight; this file only shows it. */
 (function () {
   const { esc } = L, K = window.SWK, TM = window.TMK; if (!K || !TM) return;
   const { paint, clamp, colOf } = K;
@@ -11,7 +8,7 @@
   let W = null;
 
   if (!document.getElementById('bx-css')) { const st = document.createElement('style'); st.id = 'bx-css'; st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 .bxtv{position:absolute;inset:0;background:#120a14;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}
 .bxtv canvas.bxcv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bxhud{position:absolute;inset:0;pointer-events:none}
@@ -32,7 +29,7 @@
 .bxclock small{display:block;font:400 18px "SW Display",ui-rounded,sans-serif;letter-spacing:.16em;color:#FFC1DA}.bxclock b{font:400 50px "SW Display",ui-rounded,sans-serif;font-variant-numeric:tabular-nums}
 .bxfx{position:absolute;top:24%;transform:translate(-50%,-50%);font:400 90px "SW Display",ui-rounded,sans-serif;white-space:nowrap;-webkit-text-stroke:7px #171722;paint-order:stroke fill;animation:bxpop .45s cubic-bezier(.2,1.6,.4,1) both}
 .bxfx.a{left:25%}.bxfx.b{left:75%}.bxfx.counter{color:#FFC1DA;font-size:120px}.bxfx.dodge{color:#7fd8ff}.bxfx.block{color:#ddd;font-size:70px}.bxfx.break{color:#FF9CC8}
-.bxcount{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;animation:bxpop .3s both}.bxcount.a{left:25%}.bxcount.b{left:75%}/* gnbox-p1 */.dptv .bxcount,.bxcount.bxcount{left:50%;top:80%;display:flex;align-items:center;justify-content:center;gap:34px;white-space:nowrap}.bxcount.bxcount b{font-size:300px}.bxcount.bxcount span{display:none}
+.bxcount{position:absolute;top:50%;transform:translate(-50%,-50%);text-align:center;animation:bxpop .3s both}.bxcount.a{left:25%}.bxcount.b{left:75%}.dptv .bxcount,.bxcount.bxcount{left:50%;top:80%;display:flex;align-items:center;justify-content:center;gap:34px;white-space:nowrap}.bxcount.bxcount b{font-size:300px}.bxcount.bxcount span{display:none}
 .bxcount b{display:block;font:400 260px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:12px #171722;paint-order:stroke fill;line-height:1}
 .bxcount span{font:400 44px "SW Display",ui-rounded,sans-serif;color:#FFC1DA;-webkit-text-stroke:5px #171722;paint-order:stroke fill}
 .bxbig{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:bxpop .5s cubic-bezier(.2,1.6,.4,1) both}
@@ -47,7 +44,7 @@
 .bxbr span.now{background:#FFC1DA;color:#171722}.bxbr span.done{opacity:.6}.bxbr .av{width:40px;height:40px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--pc,#fff);background:#fff}.bxbr .av>*{width:100%!important;height:100%!important}
 .bxtip{position:absolute;bottom:30px;transform:translateX(-50%);padding:10px 26px;border-radius:999px;background:#fff;color:#171722;border:4px solid #F2559A;font-size:34px;font-weight:700;white-space:nowrap;box-shadow:0 8px 0 #C2337A}.bxtip.a{left:25%}.bxtip.b{left:75%}
 @keyframes bxpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes bxup{from{transform:translate(-50%,-40%);opacity:0}}
-/* phone */
+
 .bxc{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none}
 .bxhd{display:flex;justify-content:space-between;align-items:center;gap:8px}.bxhd b{font-size:20px;font-weight:900}.bxhd .mhp{flex:1;height:14px;border-radius:999px;background:#e9e2ea;overflow:hidden}.bxhd .mhp i{display:block;height:100%;background:#2bb673;transition:width .2s}
 .bxdg{display:flex;gap:8px}.bxdg button{flex:1;height:54px;border-radius:16px;border:0;font-size:18px;font-weight:900;background:#e9eef7;color:#1b2a4a;box-shadow:0 4px 0 #b9c4d8}.bxdg button:active{transform:translateY(3px);box-shadow:0 1px 0 #b9c4d8}
@@ -61,29 +58,29 @@
 .bxlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.bxlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.bxlist div b{margin-left:auto}.bxlist .av{width:30px;height:30px}
 `; document.head.appendChild(st) }
 
-  /* ---------- the ring ---------- */
+  /* the ring */
   function build(el, T) {
     const cv = el.querySelector('canvas.bxcv'), C = K.canvasTex;
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.toneMapping = T.ACESFilmicToneMapping; R.setScissorTest(true);
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 }); scene.background = new T.Color('#140b18'); scene.fog = new T.Fog('#140b18', 9, 26);
     scene.add(new T.HemisphereLight('#ffe9f6', '#2a1238', 1.1)); const spot = new T.SpotLight('#fff3dc', 60, 20, .7, .5); spot.position.set(0, 9, 0); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
     const key = new T.DirectionalLight('#ffffff', window.GFIN ? 1.5 : .9); key.position.set(3, 6, 4); scene.add(key);
-    try { window.GFIN && GFIN(T, R, scene, { ds: 1, env: .3, night: 1, cast: 1, maxR: 6, fin: 0, once: 1, bb: .3, inten: .8, sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: .02 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
-    const floor = new T.Mesh(new T.BoxGeometry(6.4, .5, 6.4), new T.MeshLambertMaterial({ map: C(T, 512, 512, (x, w, h) => { x.fillStyle = '#2f5fb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a6fd0'; x.fillRect(24, 24, w - 48, h - 48); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, 110, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.3)'; x.font = '900 64px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; /* rvfix-p1 star, reads the same from both corners */ x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 34 : 80, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + r * Math.cos(an), h / 2 + r * Math.sin(an)) } x.closePath(); x.fill() }) }));
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1, env: .3, night: 1, cast: 1, maxR: 6, fin: 0, once: 1, bb: .3, inten: .8, sun: { light: key, w: 4.4, h: 4.4, at: [0, 0, 0], dist: 9, deep: 8, nb: .02 } }) } catch (e) { console.warn('gfin', e) }
+    const floor = new T.Mesh(new T.BoxGeometry(6.4, .5, 6.4), new T.MeshLambertMaterial({ map: C(T, 512, 512, (x, w, h) => { x.fillStyle = '#2f5fb8'; x.fillRect(0, 0, w, h); x.fillStyle = '#3a6fd0'; x.fillRect(24, 24, w - 48, h - 48); x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 10; x.beginPath(); x.arc(w / 2, h / 2, 110, 0, 7); x.stroke(); x.fillStyle = 'rgba(255,255,255,.3)'; x.font = '900 64px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; /* star, reads the same from both corners */ x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 34 : 80, an = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + r * Math.cos(an), h / 2 + r * Math.sin(an)) } x.closePath(); x.fill() }) }));
     floor.position.y = -.25; scene.add(floor);
     const apron = new T.Mesh(new T.BoxGeometry(7.2, .9, 7.2), new T.MeshLambertMaterial({ color: '#1b1a2c' })); apron.position.y = -.7; scene.add(apron);
     const postM = [new T.MeshLambertMaterial({ color: '#e5322b' }), new T.MeshLambertMaterial({ color: '#3d7bff' }), new T.MeshLambertMaterial({ color: '#e9eef7' })], ropeM = new T.MeshLambertMaterial({ color: '#ffffff' });
     const cs = [[-3, -3], [3, -3], [3, 3], [-3, 3]];
     cs.forEach((c, i) => { const p = new T.Mesh(new T.CylinderGeometry(.08, .08, 1.6, 10), postM[i === 0 ? 0 : i === 2 ? 1 : 2]); p.position.set(c[0], .8, c[1]); scene.add(p) });
     for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; for (const y of [.5, .9, 1.3]) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), r = new T.Mesh(new T.CylinderGeometry(.025, .025, len, 6), ropeM); r.position.set((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2); r.rotation.set(Math.PI / 2, 0, 0); r.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); r.rotation.order = 'YXZ'; r.rotation.set(Math.PI / 2, Math.atan2(b[0] - a[0], b[1] - a[1]), 0); scene.add(r) } }
-    const crowd = C(T, 1024, 256, (x, w, h) => { /* bxcrowd15-p1 rows of little fans: shirts, heads, hair, a few waving arms */ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a2350'); g.addColorStop(1, '#1d1230'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    const crowd = C(T, 1024, 256, (x, w, h) => { /* rows of little fans: shirts, heads, hair, a few waving arms */ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a2350'); g.addColorStop(1, '#1d1230'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       const sh = ['#ff5fa2', '#3dc6f0', '#ffd84a', '#7bd34d', '#ffffff', '#ff8a3d', '#a46cff', '#F2559A', '#5fd0c0'], sk = ['#F6D2B8', '#E8B48F', '#C98A62', '#8D5A3B', '#5E3B26'], hr = ['#2b1a12', '#5a3418', '#a0642a', '#e2c07a', '#1a1a1a', '#7a2a1a'];
       for (let r = 0; r < 6; r++) { const y = 20 + r * 40, sc = .8 + r * .06; for (let i = 0; i < 34; i++) { const X = i * 30.5 + (r % 2) * 15 + (Math.random() - .5) * 6, c = sh[(Math.random() * sh.length) | 0];
         x.globalAlpha = .55 + r * .07; x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(X - 10 * sc, y + 10 * sc, 20 * sc, 18 * sc, 6 * sc) : x.rect(X - 10 * sc, y + 10 * sc, 20 * sc, 18 * sc); x.fill();
         if (Math.random() < .18) { x.strokeStyle = c; x.lineWidth = 4 * sc; x.lineCap = 'round'; x.beginPath(); x.moveTo(X + 8 * sc, y + 13 * sc); x.lineTo(X + 14 * sc, y - 2 * sc); x.stroke() }
         x.fillStyle = sk[(Math.random() * sk.length) | 0]; x.beginPath(); x.arc(X, y + 4 * sc, 7.5 * sc, 0, 7); x.fill(); x.fillStyle = hr[(Math.random() * hr.length) | 0]; x.beginPath(); x.arc(X, y + 2 * sc, 7.8 * sc, Math.PI * 1.05, Math.PI * 1.95); x.fill() } } x.globalAlpha = 1 }, true);
     crowd.repeat.set(3, 2); const ring = new T.Mesh(new T.CylinderGeometry(14, 16, 9, 40, 1, true), new T.MeshBasicMaterial({ map: crowd, side: T.BackSide })); ring.position.y = 2.5; scene.add(ring);
-    if (window.SCN && SCN.on()) { /* scn-p1: a rendered crowd, dimmed so the boxers stand out. Off: window.__scnOff */ const put = im => { const c = document.createElement('canvas'); c.width = 2048; c.height = 594; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2048, 594); const g = x.createLinearGradient(0, 0, 0, 594); g.addColorStop(0, '#4b3f78'); g.addColorStop(.55, '#8679b4'); g.addColorStop(1, '#a093cc'); x.globalCompositeOperation = 'multiply'; x.fillStyle = g; x.fillRect(0, 0, 2048, 594);
+    if (window.SCN && SCN.on()) { /* a rendered crowd, dimmed so the boxers stand out. Off: window.__scnOff */ const put = im => { const c = document.createElement('canvas'); c.width = 2048; c.height = 594; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 2048, 594); const g = x.createLinearGradient(0, 0, 0, 594); g.addColorStop(0, '#4b3f78'); g.addColorStop(.55, '#8679b4'); g.addColorStop(1, '#a093cc'); x.globalCompositeOperation = 'multiply'; x.fillStyle = g; x.fillRect(0, 0, 2048, 594);
       const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 1); t.anisotropy = 8; ring.material.map = t; ring.material.needsUpdate = true; crowd.dispose() }, im = SCN.plate('arena', put); if (im) put(im) }
     // flashes on the crowd
     const glove = col => { const m = new T.Mesh(new T.SphereGeometry(.15, 18, 14), new T.MeshStandardMaterial({ color: col, roughness: .35, metalness: .05, emissive: '#000000' })); m.scale.set(1, .9, 1.2); const cuff = new T.Mesh(new T.CylinderGeometry(.08, .08, .1, 12), new T.MeshLambertMaterial({ color: '#2b2a4a' })); cuff.rotation.x = Math.PI / 2; cuff.position.z = .14; m.add(cuff); scene.add(m); return m };
@@ -94,17 +91,17 @@
   }
   const dz = i => i === 0 ? 1 : -1; // fighter a stands at +z facing -z; b at -z facing +z
   /* where a glove is: fighter i, hand 'L'|'R', given the fighter's current moves */
-  function box3(f, s, i, t, now, down, rc, ph) { // gn3dg-p2: pick the clip for one boxer from the fight log
+  function box3(f, s, i, t, now, down, rc, ph) { // pick the clip for one boxer from the fight log
     const B = W.b3 || (W.b3 = {}), b = B[s] || (B[s] = {}), go = (k, n, o) => { if (b.k === k) return; b.k = k; GN3DG.act(W, s, n, Object.assign({ then: 'guard' }, o || {})) };
     if (ph === 'result' && f.res) return go('res' + f.id, f.res.w === s ? 'celebrate' : 'sulk', { then: 'stay' });
     if (down) return go('down' + (f.down.k || f.down.t0), 'down', { then: 'stay' }); /* fix6-bx9 */
-    if (f.down) return go('dw' + (f.down.k || f.down.t0), 'cheer'); /* gnbox-p1 the one still standing */ if (b.k && b.k.startsWith('dw')) b.k = '';
+    if (f.down) return go('dw' + (f.down.k || f.down.t0), 'cheer'); /* the one still standing */ if (b.k && b.k.startsWith('dw')) b.k = '';
     const a = f.acts.filter(x => x.s === s && ['jab', 'hook', 'upper'].includes(x.type)).pop(); const sa = b.sa || (b.sa = {}); if (a && !sa[a.k]) sa[a.k] = now; /* the TV often hears of a punch only as it lands, so time it from when the TV first sees it */ if (a && (t < a.land + 300 && t > a.t0 - 60 || now - sa[a.k] < 450)) return go('p' + a.k, a.type + '_' + (a.h === 'L' ? 'L' : 'R')); /* fix6-bx5b punch first */
     const pr = W.__g3 && W.__g3[s]; if (rc && !(b.k && b.k[0] === 'p' && pr && pr.act)) return go('hit' + rc.t, 'hit'); /* a punch already flying finishes */
     const dg = f.dodge[s]; if (dg && dg.until > t) return go('dg' + dg.until, dg.d === 'R' ? 'dodge_R' : 'dodge_L');
     /* fix6-bx5 */     if (!b.k || b.k === 'res' || b.k.startsWith('down') || b.k.startsWith('hit') && !rc || b.k.startsWith('dg') && !(dg && dg.until > t)) { b.k = 'g'; GN3DG.act(W, s, 'guard', { then: 'guard' }) }
   }
-  /* gnbox-p1 down on the floor: legs out, leaning on the hands, head going round; then up again. The other boxer steps back meanwhile */
+  /* down on the floor: legs out, leaning on the hands, head going round; then up again. The other boxer steps back meanwhile */
   function knock3(f, s, i, z, g, t, now, down) {
     const r = W.__g3 && W.__g3[s], K = (W.kn = W.kn || {})[s] || (W.kn[s] = { e: 0, b: 0, t: now }), h = Math.min(.05, (now - K.t) / 1000); K.t = now; if (!r) return;
     K.e = clamp(K.e + (down ? h / .55 : -h / .45), 0, 1); K.b = clamp(K.b + (f.down && !down ? h / .7 : -h / .5), 0, 1); const e = K.e * K.e * (3 - 2 * K.e), b = K.b * K.b * (3 - 2 * K.b);
@@ -140,9 +137,9 @@
       const s = ids[i], z = dz(i), dg = f.dodge[s], dgo = dg && dg.until > t ? (dg.d === 'L' ? -1 : dg.d === 'R' ? 1 : 0) * .45 * (i === 0 ? 1 : -1) : 0;
       W.dx = W.dx || [0, 0]; W.dx[i] += (dgo - W.dx[i]) * .35;
       const down = f.down && f.down.s === s, rc = W.react[s] && (now - W.react[s].t) < 380 ? W.react[s] : null, kb = rc ? Math.sin((now - rc.t) / 380 * Math.PI) * rc.a : 0;
-      const g = W.F.setFig(s, down ? 'sad' : (window.GN3DG && GN3DG.ready) ? 'guard' : 'happy', (window.GN3DG && GN3DG.ready) ? /* fix6-bx6 */ { h: 1.72, yaw: i === 0 ? Math.PI : 0, gloves: colOf(S, s) } : { h: 1.72, yaw: i === 0 ? Math.PI : 0 }); if (g && !g.isSprite && (window.GN3DG && GN3DG.ready)) box3(f, s, i, t, now, down, rc, p.phase); /* gn3dg-p2 */
+      const g = W.F.setFig(s, down ? 'sad' : (window.GN3DG && GN3DG.ready) ? 'guard' : 'happy', (window.GN3DG && GN3DG.ready) ? /* fix6-bx6 */ { h: 1.72, yaw: i === 0 ? Math.PI : 0, gloves: colOf(S, s) } : { h: 1.72, yaw: i === 0 ? Math.PI : 0 }); if (g && !g.isSprite && (window.GN3DG && GN3DG.ready)) box3(f, s, i, t, now, down, rc, p.phase);
       if (g) { if (!g.isSprite && (window.GN3DG && GN3DG.ready)) { const pk = W.b3 && W.b3[s] && W.b3[s].k, pr = W.__g3 && W.__g3[s], lg = pk && pk[0] === 'p' && pr && pr.act ? .16 : 0; W.lg = W.lg || {}; W.lg[s] = (W.lg[s] || 0) + (lg - (W.lg[s] || 0)) * .3; g.position.set(W.dx[i] - .12 * z + Math.sin(now / 520 + i * 2) * .07, Math.abs(Math.sin(now / 260 + i)) * .035, z * (.5 /* fix10-bxd */ + kb * .2 - W.lg[s] * 1.5 + Math.sin(now / 700 + i) * .03) /* fix8-bx2 */) } /* fix6-bx fix6-bx7 bounce fix6-bx8 step into the punch */ else g.position.set(W.dx[i], 0, z * (GAP + .3 + kb * .3)); if (g.isSprite) { g.material.rotation = down ? (i === 0 ? 1 : -1) * Math.min(1.45, (now - (W.fall[s] || now)) / 300) : kb * .12 * (i === 0 ? 1 : -1); if (down) g.position.y = -.05 } }
-      if (g && !g.isSprite && window.GN3DG && GN3DG.ready) knock3(f, s, i, z, g, t, now, down); /* gnbox-p1 */
+      if (g && !g.isSprite && window.GN3DG && GN3DG.ready) knock3(f, s, i, z, g, t, now, down);
       figs.push(g);
       const gl = W.gl[s] || (W.gl[s] = { L: W.glove(colOf(S, s)), R: W.glove(colOf(S, s)) });
       for (const hd of ['L', 'R']) { const q = glovePos(f, i, hd, t, f.guard[s], W.dx[i]); if (down) { q[1] = .25; q[2] = z * (GAP + .6) + (hd === 'L' ? .2 : -.2) } gl[hd].position.set(q[0], q[1], q[2]); gl[hd].rotation.y = i === 0 ? 0 : Math.PI; gl[hd].material.emissive.set(f.counter[s] > t ? '#6a5000' : '#000000') }
@@ -154,30 +151,30 @@
     { const g3 = (window.GN3DG && GN3DG.ready) && figs[0] && !figs[0].isSprite && figs[1] && !figs[1].isSprite, fd = f.down && W.fall[f.down.s], el = fd ? (now - W.fall[f.down.s]) / 1000 : 0;
       /* fix14-dg slow motion on a dodge */ const sl = W.slow && now - W.slow.t < 650; if (W.__g3) for (const s2 of ids) { const r2 = W.__g3[s2]; if (r2 && r2.p.mixer) r2.p.mixer.timeScale = sl ? .3 : 1 }
       { const md = document.querySelector('.bxmid'); if (md && md.style.visibility) md.style.visibility = '' }
-      if (g3 && (fd && el > .35 || window.__BXSIDE)) { /* fix14-ko ringside side shot while the count runs, like Wii */
+      if (g3 && (fd && el > .35 || window.__BXSIDE)) {
         const cam = W.cams[0], sd = f.down ? (f.down.s === f.a ? 1 : -1) : 0, dol = Math.min(el, 5) * .1;
-        /* gnbox-p1 both heads in the picture */ cam.aspect = w / h; cam.fov = cam.aspect < 1.15 ? 72 : 56; cam.updateProjectionMatrix(); cam.position.set(2.95 - dol * .3, 1.25, -sd * .1); cam.lookAt(0, 1.05, -sd * .22); const md = document.querySelector('.bxmid'); if (md) md.style.visibility = 'hidden';
+        /* both heads in the picture */ cam.aspect = w / h; cam.fov = cam.aspect < 1.15 ? 72 : 56; cam.updateProjectionMatrix(); cam.position.set(2.95 - dol * .3, 1.25, -sd * .1); cam.lookAt(0, 1.05, -sd * .22); const md = document.querySelector('.bxmid'); if (md) md.style.visibility = 'hidden';
         for (const s2 of ids) { const r2 = W.__g3 && W.__g3[s2]; if (r2) r2.p.ghost(false); if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false }
         figs.forEach(g => g && (g.visible = true)); W.R.setViewport(0, 0, w, h); W.R.setScissor(0, 0, w, h); W.R.render(W.scene, cam); cam.fov = 58; cam.updateProjectionMatrix();
         for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true } return } }
-    /* gfin-p1: no scenery joining in Boxing, it made the see-through player solid dark */ 
+    /* no scenery joining in Boxing, it made the see-through player solid dark */ 
     // two halves, each from behind that boxer, looking at the other one; your own body stays out of your half (gloves only)
-    const solo = solo9(S, f); { const e9 = W.cv.closest('.bxtv'); if (e9 && e9.dataset.solo !== String(solo)) e9.dataset.solo = solo } /* rv10-bsolo */
+    const solo = solo9(S, f); { const e9 = W.cv.closest('.bxtv'); if (e9 && e9.dataset.solo !== String(solo)) e9.dataset.solo = solo }
     for (let i = 0; i < 2; i++) {
       if (solo >= 0 && i !== solo) continue;
       const vw = solo >= 0 ? w : Math.ceil(w / 2), cam = W.cams[i], z = dz(i), x0 = i === 0 || solo >= 0 ? 0 : Math.floor(w / 2), shake = W.shake && W.shake[i] && now - W.shake[i] < 250 ? (Math.random() - .5) * .06 : 0;
       cam.aspect = vw / h; cam.fov = W.slow && W.slow.i === i && now - W.slow.t < 650 ? (solo >= 0 && vw > h ? 42 : 52) : solo >= 0 && vw > h ? 47 : 58; cam.updateProjectionMatrix(); /* fix14-dgc */
-      const c3 = (window.GN3DG && GN3DG.ready) && figs[1 - i] && !figs[1 - i].isSprite; /* gn3dg-p2b closer camera: the other boxer fills the view, Wii style */ if (c3) { cam.position.set(W.dx[i] + .3 * z + shake, 1.92 + shake, z * 2.05); /* bxcam15-p1 */ cam.lookAt(W.dx[1 - i] * .5, 1.1, -z * .5) /* fix10-bx right in front */ /* fix8-bx straight behind and above your boxer: the other boxer's face shows over your head */ } /* fix6-bx2 over your own shoulder */ else { cam.position.set(W.dx[i] * .6 + .12 * (i === 0 ? 1 : -1) + shake, 1.62 + shake, z * (GAP + 1.45)); cam.lookAt(W.dx[1 - i] * .5, 1.25, -z * GAP) }
+      const c3 = (window.GN3DG && GN3DG.ready) && figs[1 - i] && !figs[1 - i].isSprite;  if (c3) { cam.position.set(W.dx[i] + .3 * z + shake, 1.92 + shake, z * 2.05);  cam.lookAt(W.dx[1 - i] * .5, 1.1, -z * .5) /* fix10-bx right in front */ /* fix8-bx straight behind and above your boxer: the other boxer's face shows over your head */ } /* fix6-bx2 over your own shoulder */ else { cam.position.set(W.dx[i] * .6 + .12 * (i === 0 ? 1 : -1) + shake, 1.62 + shake, z * (GAP + 1.45)); cam.lookAt(W.dx[1 - i] * .5, 1.25, -z * GAP) }
       if (figs[i]) figs[i].visible = !!c3; if (figs[1 - i]) figs[1 - i].visible = true; /* fix6-bx3 you stay in your own half */
-      if (c3 && W.__g3) for (const [s2, v] of [[ids[i], .5], [ids[1 - i], 1]]) { const r = W.__g3[s2]; if (r) r.p.ghost(v < 1, .16 /* fix14-gh */); if (r.p.gl) for (const m of r.p.gl) if (!m.userData.ol) { const o = new W.T.Mesh(m.geometry, new W.T.MeshBasicMaterial({ color: '#1d1030', side: W.T.BackSide })); o.scale.setScalar(1.13); m.add(o); m.userData.ol = 1 } } /* fix8-bxgh */ /* fix7-bx see-through you, like Wii */
+      if (c3 && W.__g3) for (const [s2, v] of [[ids[i], .5], [ids[1 - i], 1]]) { const r = W.__g3[s2]; if (r) r.p.ghost(v < 1, .16 /* fix14-gh */); if (r.p.gl) for (const m of r.p.gl) if (!m.userData.ol) { const o = new W.T.Mesh(m.geometry, new W.T.MeshBasicMaterial({ color: '#1d1030', side: W.T.BackSide })); o.scale.setScalar(1.13); m.add(o); m.userData.ol = 1 } } /* fix8-bxgh */
       if (c3) { for (const s2 of ids) if (W.gl[s2]) W.gl[s2].L.visible = W.gl[s2].R.visible = false } else
-      if (figs[1 - i] && !figs[1 - i].isSprite) { const o = W.gl[ids[1 - i]], me = W.gl[ids[i]]; if (o) o.L.visible = o.R.visible = false; if (me) { me.L.visible = me.R.visible = true; for (const gg of [me.L, me.R]) { gg.position.x = W.dx[i] + (gg.position.x - W.dx[i]) * 1.9; gg.position.y -= .3; gg.scale.setScalar(.7) } } } /* gn3dg-p2 the other boxer wears their own gloves; yours sit low and wide so you can see them */
+      if (figs[1 - i] && !figs[1 - i].isSprite) { const o = W.gl[ids[1 - i]], me = W.gl[ids[i]]; if (o) o.L.visible = o.R.visible = false; if (me) { me.L.visible = me.R.visible = true; for (const gg of [me.L, me.R]) { gg.position.x = W.dx[i] + (gg.position.x - W.dx[i]) * 1.9; gg.position.y -= .3; gg.scale.setScalar(.7) } } } /* the other boxer wears their own gloves; yours sit low and wide so you can see them */
       W.R.setViewport(x0, 0, vw, h); W.R.setScissor(x0, 0, vw, h); W.R.render(W.scene, cam);
     }
     figs.forEach(g => g && (g.visible = true));
     for (const s of ids) if (W.gl[s]) { W.gl[s].L.visible = W.gl[s].R.visible = true; W.gl[s].L.scale.setScalar(1); W.gl[s].R.scale.setScalar(1) }
   }
-  function thump(v) { if (v >= .5) try { window.PP && PP.hit('punch', v) } catch (_) { } /* pp-p1 hit */ try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, n); o.frequency.exponentialRampToValueAtTime(50, n + .12); g.gain.setValueAtTime(.5 * v, n); g.gain.exponentialRampToValueAtTime(.001, n + .16); o.connect(g).connect(a.destination); o.start(n); o.stop(n + .18);
+  function thump(v) { if (v >= .5) try { window.PP && PP.hit('punch', v) } catch (_) { } /* hit */ try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, n); o.frequency.exponentialRampToValueAtTime(50, n + .12); g.gain.setValueAtTime(.5 * v, n); g.gain.exponentialRampToValueAtTime(.001, n + .16); o.connect(g).connect(a.destination); o.start(n); o.stop(n + .18);
     const b = a.createBuffer(1, Math.floor(a.sampleRate * .05), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 4); const s = a.createBufferSource(); s.buffer = b; const gg = a.createGain(); gg.gain.value = .5 * v; s.connect(gg).connect(a.destination); s.start(n) } catch (_) { } }
   function bell() { try { const a = L.ac && L.ac(); if (!a || L.muted) return; const n = a.currentTime; for (const fr of [880, 1320, 2210]) { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = fr; g.gain.setValueAtTime(.18, n); g.gain.exponentialRampToValueAtTime(.001, n + 1.6); o.connect(g).connect(a.destination); o.start(n); o.stop(n + 1.7) } } catch (_) { } }
   function sync(S) {
@@ -213,7 +210,7 @@
       <div class="bxppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
     if (!f) return '';
     const bar = (s, c) => { const hp = f.hp[s], mx = f.max[s]; return `<div class="bxbar ${c}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="in"><div class="nm">${nm(S, s)}<i>${'★'.repeat(f.kd[s])}</i></div><div class="bxhp"><u style="width:${mx}%"></u><b class="${hp < 30 ? 'low' : hp < 60 ? 'mid' : ''}" style="width:${hp}%"></b></div></div></div>` };
-    const top = `<div class="bxmid"></div>` + bar(f.a, 'a') + bar(f.b, 'b') + `<div class="bxclock"><small>Round ${f.round} of ${f.rounds}</small><b>${ph === 'fight' ? clock(f.rEnd - t) : ph === 'down' ? clock(f.down.pause) : clock(/* spx-p18 the full time before a round */p.mode === 'fight' ? 60000 : 75000)}</b></div>`;
+    const top = `<div class="bxmid"></div>` + bar(f.a, 'a') + bar(f.b, 'b') + `<div class="bxclock"><small>Round ${f.round} of ${f.rounds}</small><b>${ph === 'fight' ? clock(f.rEnd - t) : ph === 'down' ? clock(f.down.pause) : clock(/* the full time before a round */p.mode === 'fight' ? 60000 : 75000)}</b></div>`;
     if (ph === 'intro') return top + `<div class="bxcard"><div class="bxvs"><div>${L.fig(f.a, 'happy')}${nm(S, f.a)}</div><em>VS</em><div>${L.fig(f.b, 'happy')}${nm(S, f.b)}</div></div>${bracket(S, p)}</div>`;
     if (ph === 'bell') return top + `<div class="bxbig"><b>ROUND ${f.round}</b><span>Get ready!</span></div>`;
     if (ph === 'down') { const d = f.down, c = d.s === f.a ? 'a' : 'b', n = Math.min(10, Math.max(1, Math.floor((t - d.t0) / 1000))); return top + `<div class="bxcount ${c}"><b>${d.tko ? 'T.K.O.' : n}</b><span>${d.tko ? 'Three knockdowns!' : 'Mash your phone to get up!'}</span></div>` }
@@ -255,7 +252,7 @@
   });
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvbox') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; gm.dataset.bx = ''; GV.tvbox.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------- the phone is your gloves ---------- */
+  /* the phone is your gloves */
   let PW = null, LW = null;
   function gloves(el, S) {
     const p = S.pub, me = L.seat, f = p.f, down = f.down && f.down.s === me, key = down ? 'down' : 'fight';
