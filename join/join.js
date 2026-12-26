@@ -1,0 +1,124 @@
+/* The first screens of Lavi Games: welcome, log in, create account. Uses acct.js; the app hands over what it knows in ready(). */
+(function () {
+  'use strict';
+  const A = window.LaviAcct, PIC = 'join/', esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let app = null, box = null, spareKey = null;
+  const LOGO = '<span class="lj-logo"><img src="' + PIC + 'lavi.webp" alt="">Lavi Games</span>';
+  const field = (id, label, attr, hint) => `<label class="lj-f" for="lj-${id}">${label}</label><input class="lj-i" id="lj-${id}" ${attr} aria-describedby="lj-${id}-h"><p class="lj-h" id="lj-${id}-h">${hint || ''}</p>`;
+  const NAMEBOX = field('user', 'Username', 'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="15" enterkeyhint="next"');
+  const passBox = (id, label, fresh) => field(id, label, `type="password" autocomplete="${fresh ? 'new-password' : 'current-password'}" maxlength="64" enterkeyhint="go"`, fresh ? 'At least 8 letters or numbers' : '');
+  const err = '<p class="lj-err" role="alert"></p>';
+
+  function show(html, cls) {
+    if (!box) { box = document.createElement('div'); box.id = 'lj'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Lavi Games'); document.body.appendChild(box) }
+    box.onclick = null; box.className = cls || ''; box.innerHTML = html; box.scrollTop = 0; document.documentElement.classList.add('lj-on');
+  }
+  function close() { if (box) box.remove(); box = null; document.documentElement.classList.remove('lj-on') }
+  const $ = s => box.querySelector(s), val = id => ($('#lj-' + id) || {}).value || '';
+  function hint(id, text, bad) { const h = $('#lj-' + id + '-h'); if (h) { h.textContent = text; h.className = 'lj-h' + (bad ? ' bad' : text && id === 'user' ? ' good' : '') } }
+
+  /* Runs one button at a time and shows what went wrong in plain words */
+  async function submit(work) {
+    const b = $('.lj-go'), e = $('.lj-err'), label = b.textContent; if (b.disabled) return;
+    b.disabled = true; b.textContent = 'One moment…'; e.textContent = '';
+    try { await work() } catch (x) { if (box && box.contains(b)) { b.disabled = false; b.textContent = label; e.textContent = x.message || 'That didn’t work. Try again.' } }
+  }
+  const onSubmit = f => { $('form').addEventListener('input', () => { $('.lj-err').textContent = '' }); $('form').addEventListener('submit', e => { e.preventDefault(); submit(f) }) };
+
+  function welcome(note) {
+    show(`<div class="lj-top">${LOGO}<img class="lj-crew" src="${PIC}crew.webp" alt=""></div>
+      <div class="lj-card"><h1>Welcome to Lavi Games</h1>${note ? `<p class="lj-note">${esc(note)}</p>` : ''}<button class="lj-b" data-lj="login">Log in</button><button class="lj-b soft" data-lj="new">Create account</button><p class="lj-s">You need an invite to create one.</p></div>`);
+  }
+  function needInvite() {
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="welcome" aria-label="Back"></button><h1>Create account</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}one.webp" alt=""></div>
+      <div class="lj-card"><h2>Open your invite first</h2><p class="lj-note">Tap the link a friend sent you, and you can make your account there. No link yet? Ask someone who plays to send you one.</p><button class="lj-b" data-lj="welcome">OK</button></div>`);
+  }
+  function login(back) {
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="${back || 'welcome'}" aria-label="Back"></button><h1>Log in</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
+      <form class="lj-card" novalidate>${NAMEBOX}${passBox('pass', 'Password')}${err}<button class="lj-b lj-go">Log in</button><button type="button" class="lj-link" data-lj="forgot">Forgot your password?</button></form>`);
+    onSubmit(async () => {
+      const s = await A.login(val('user'), val('pass'));
+      if (!s.pkey) { if (!app) throw new Error('Open your invite link once more to finish making this account.'); s.pkey = await app.newKey(s.u); await A.finish(s, { pkey: s.pkey, name: app.name() }); await app.retire(s.pkey, s.u) }
+      if (app) await app.moveInvite(s.pkey);
+      ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me'].forEach(k => localStorage.removeItem(k)); try { sessionStorage.removeItem('gn-active') } catch (_) { }
+      try { localStorage.setItem('gn-tour-' + s.pkey, '1') } catch (_) { }
+      location.hash = 'p=' + s.pkey; location.reload();
+    });
+    $('#lj-user').focus();
+  }
+  function forgot() {
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Forgot your password?</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
+      <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People and send you a new link. It opens your games with them again, and you pick a new username and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
+  }
+  function create(opt) {
+    opt = opt || {}; const fresh = opt.fresh;
+    show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO : ''}<img class="lj-one" src="${PIC}one.webp" alt=""></div>
+      <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Pick a username'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone. Your games, coins and character stay the same.</p>'}
+      ${fresh ? field('name', 'Your name', `autocomplete="given-name" autocapitalize="words" maxlength="12" enterkeyhint="next" value="${esc(app.name())}"`) : ''}${NAMEBOX}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">Create account</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
+    let t = 0, n = 0; $('#lj-user').addEventListener('input', () => {
+      clearTimeout(t); const u = val('user'), bad = A.nameProblem(u), my = ++n; hint('user', '');
+      if (u) t = setTimeout(async () => { if (bad) return hint('user', bad, 1); try { const x = await A.taken(u); if (my === n && box) hint('user', x ? 'Someone already has that username.' : 'Yours if you want it', x) } catch (_) { } }, 450);
+    });
+    onSubmit(async () => {
+      const name = fresh ? val('name').trim() : app.name(); if (!name) throw new Error('Type your name first.');
+      const bad = A.nameProblem(val('user')); if (bad) { hint('user', bad, 1); throw new Error('Pick a different username.') } if (A.passProblem(val('pass'))) throw new Error(A.passProblem(val('pass')));
+      const u = A.clean(val('user')); if (await A.taken(u)) throw new Error('Someone already has that username.');
+      if (name !== app.name()) await app.setName(name);
+      spareKey = spareKey || await app.newKey(u); await A.create(u, val('pass'), { pkey: spareKey, name }); await app.retire(spareKey, u); spareKey = null;
+      app.done(); if (fresh) look(); else close();
+    });
+  }
+  /* Four ready-made characters, so a new player is in within a tap. Everything can be changed later. */
+  const LOOKS = [{'hairstyle': 'elvsmaxwellhair', 'hair': 'chestnut', 'top': 'hoodie', 'topcol': 'black', 'eye': 'hazel', 'skin': 'amber'}, {'hairstyle': 'pLongStraight', 'hair': 'darkbrown', 'top': 'hoodie', 'topcol': 'white', 'eye': 'green', 'skin': 'warm_beige'}, {'hairstyle': 'pBlondeBob', 'hair': 'copper', 'top': 'hoodie', 'topcol': 'sky', 'eye': 'blue', 'skin': 'rosy'}, {'hairstyle': 'elvsmaxwellhair', 'hair': 'black', 'top': 'hoodie', 'topcol': 'teal', 'eye': 'brown', 'skin': 'deep'}];
+  function look(pick) {
+    const n = pick || 0;
+    show(`<div class="lj-bar lj-in"><h1>Hi ${esc(app.name())}, pick a look</h1></div><div class="lj-look"><div class="lj-big"><img src="${PIC}look${n + 1}.webp" alt=""></div><div class="lj-four" role="group" aria-label="Looks">${LOOKS.map((_, i) => `<button data-ljlook="${i}" aria-label="Look ${i + 1}" aria-pressed="${i === n}"><img src="${PIC}look${i + 1}.webp" alt=""></button>`).join('')}</div>
+      <button class="lj-b plain" data-ljgo="edit">Change hair, face and clothes</button><span class="lj-gap"></span><button class="lj-b" data-ljgo="play">Start playing</button></div>`);
+    box.onclick = e => {
+      const p = e.target.closest('[data-ljlook]'), g = e.target.closest('[data-ljgo]');
+      if (p) { const i = +p.dataset.ljlook; look(i); $(`[data-ljlook="${i}"]`).focus() }
+      else if (g) { close(); app.setLook(LOOKS[n], g.dataset.ljgo === 'edit') }
+    };
+  }
+  function password() {
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Change password</h1></div><form class="lj-card alone" novalidate>${passBox('old', 'Password now')}${passBox('pass', 'New password', true)}${err}<button class="lj-b lj-go">Save</button></form>`);
+    onSubmit(async () => { await A.changePassword(val('old'), val('pass')); close(); app.toast('Password changed') });
+  }
+  function logout() {
+    A.forget(); ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me'].forEach(k => localStorage.removeItem(k)); try { sessionStorage.removeItem('gn-active') } catch (_) { }
+    location.href = location.pathname + location.search;
+  }
+  const GO = { login: () => login(), 'login-invite': () => login('create'), create: () => create({ fresh: 1, by: app && app.by() }), new: needInvite, welcome: () => welcome(), forgot, close, password, logout, add: addFriend, account: () => create() };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-lj]'); if (!b) return; e.preventDefault(); e.stopPropagation(); GO[b.dataset.lj]() }, true);
+
+  /* Friends by username. An ask waits in the other player's private inbox; their yes comes back to ours. */
+  let inbox = [];
+  async function checkInbox() {
+    if (!A.me() || !app) return; let list; try { list = await A.asks() } catch (_) { return }
+    for (const a of list.filter(a => a.yes)) { if (await app.gotYes(a)) app.toast(a.name + ' said yes. You can play now.'); await A.dropAsk(a.id).catch(() => { }) }
+    const had = inbox.length; inbox = list.filter(a => !a.yes && a.room);
+    if (inbox.length > had) app.toast(inbox[inbox.length - 1].name + ' wants to play with you. Open People to answer.');
+    if (inbox.length || had) app.redraw();
+  }
+  async function answer(id, yes) {
+    const a = inbox.find(x => x.id === id); if (!a) return; inbox = inbox.filter(x => x !== a); app.redraw();
+    try { if (yes) { await app.accept(a); await A.ask(a.u, { name: app.name(), room: a.room, yes: 1 }); app.toast('You and ' + a.name + ' can play now.') } await A.dropAsk(id) }
+    catch (x) { inbox.push(a); app.redraw(); app.toast(x.message) }
+  }
+  function addFriend() {
+    show(`<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Add a friend</h1></div><form class="lj-card alone" novalidate>${field('user', 'Their username', 'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="send"', 'They get to say yes or no.')}${err}<button class="lj-b lj-go">Ask to play</button></form>`);
+    onSubmit(async () => { const u = A.clean(val('user')); if (A.nameProblem(u)) throw new Error('Type their username.'); if (await app.playsWith(u)) throw new Error('You already play with ' + u + '.'); const room = await app.newFriendKey(u); const to = await A.ask(u, { name: app.name(), room }); close(); app.toast('Asked ' + to.name + '. You’ll see them here when they say yes.') });
+    $('#lj-user').focus();
+  }
+  function people() {
+    if (!A.me()) return '';
+    return '<button class="pinv" data-lj="add"><span>@</span><div><b>Add by username</b><small>For friends who already play.</small></div></button>' + (inbox.length ? '<h2 class="hs">Wants to play with you</h2><div class="plist lj-asks">' + inbox.map(a => `<div class="prow"><div class="ptx"><b>${esc(a.name)}</b><small>${esc(a.u)}</small></div><button class="btn sm" data-ljask="${esc(a.id)}" data-yes="1">Yes</button><button class="btn ghost sm" data-ljask="${esc(a.id)}">No</button></div>`).join('') + '</div>' : '');
+  }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ljask]'); if (b) { e.preventDefault(); e.stopPropagation(); answer(b.dataset.ljask, !!b.dataset.yes) } }, true);
+
+  /* called once the app knows who is on this phone */
+  function ready(a) { app = a; if (a.isNew() && !A.me()) create({ fresh: 1, by: a.by() }); checkInbox(); document.addEventListener('visibilitychange', () => document.hidden || checkInbox()) }
+  const settings = () => { const m = A.me(); return m ? `<b>${esc(m.u)}</b>|<button class="btn ghost" data-lj="password">Change password</button>` : 'Not picked yet|<button class="btn ghost" data-lj="account">Pick one</button>' };
+
+  window.LaviJoin = { welcome, ready, settings, people, checkInbox, signedIn: () => !!A.me() };
+})();
