@@ -27,15 +27,15 @@
   for (const s of P) { L.pcol[s] = cols[s]; document.documentElement.style.setProperty('--' + s, cols[s]) }
 
   /* ---------- the rules, running here (same code as the TV server) ---------- */
-  const G = window.GOLF_SRV, timers = new Set(); let st = null, v = 0, over = null;
+  const G = window.GOLF_SRV, keep = window.LaviKeep('golf'), KEPT = () => ({ st, over }); let st = null, v = 0, over = null;
   const ctx = {
     saved: { seen: (() => { try { return JSON.parse(localStorage.getItem('g3d-seen') || '{}') } catch (_) { return {} } })() },
     persist() { try { localStorage.setItem('g3d-seen', JSON.stringify(ctx.saved.seen)) } catch (_) { } },
     names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: () => .25 + Math.random() * .2 /* gpgolf-p2: bots putt about par */,
-    after(ms, fn, who) { if (who && who === ME) { Promise.resolve().then(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
-    cancel(t) { clearTimeout(t); timers.delete(t) },
-    finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report() },
-    toTV(m) { try { GV.tvgolf.tvMsg(m, S()) } catch (_) { } },
+    after(ms, fn, who) { if (who && who === ME) { keep.later(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; return keep.after(ms, () => { if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }) },
+    cancel(t) { keep.cancel(t) },
+    finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; keep.done(); if (!keep.replaying) keep.out(report) },
+    toTV(m) { keep.out(() => { try { GV.tvgolf.tvMsg(m, S()) } catch (_) { } }) },
     toSeat() { }, toAll() { }, push() { push() },
   };
   cast();
@@ -44,14 +44,14 @@
   window.__g3d = { st: () => st, S, P, names };
 
   /* inputs from the TV game's phone code (L.g) go straight into the rules */
-  L.send = m => { if (!st || !m || m.t !== 'g') return; const seat = m.seat || cur(); const x = Object.assign({}, m); delete x.t; G.input(st, seat, x, ctx); if (x.a !== 'dir' && x.a !== 'hold') push() };
+  L.send = m => { if (!st || !m || m.t !== 'g') return; const seat = m.seat || cur(); const x = Object.assign({}, m); delete x.t; keep.do('tap', [seat, x]); if (x.a !== 'dir' && x.a !== 'hold') push() };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
   L.live = L.g;
 
   /* ---------- screens ---------- */
   const tvEl = document.getElementById('tvstage'), phEl = document.getElementById('gm');
   let pq = false;
-  function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
+  function push() { v++; if (pq || keep.replaying) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   function render() {
     const s = S(); L.state = s; L.seat = s.me;
     try { GV.tvgolf.tv(tvEl, s) } catch (e) { console.error('tv', e) }
@@ -156,23 +156,25 @@
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-g3]'); if (!b) return; const a = b.dataset.g3; try { L.sfx('tap') } catch (_) { }
-    if (a === 'course') G.input(st, P[0], { a: 'course', v: b.dataset.v }, ctx);
-    if (a === 'holes') G.input(st, P[0], { a: 'holes', v: +b.dataset.v }, ctx);
+    if (a === 'course') keep.do('tap', [P[0], { a: 'course', v: b.dataset.v }]);
+    if (a === 'holes') keep.do('tap', [P[0], { a: 'holes', v: +b.dataset.v }]);
     if (a === 'bots') { NB = +b.dataset.v; try { localStorage.setItem('g3d-bots', NB) } catch (_) { } const keep = { n: st.n, course: st.course }; cast(); start(keep); return }
-    if (a === 'go') { try { SWK.askMotion && SWK.askMotion() } catch (_) { } G.input(st, P[0], { a: 'go' }, ctx) }
-    if (a === 'skip') G.input(st, cur(), { a: 'skip' }, ctx);
+    if (a === 'go') { try { SWK.askMotion && SWK.askMotion() } catch (_) { } keep.do('tap', [P[0], { a: 'go' }]) }
+    if (a === 'skip') keep.do('tap', [cur(), { a: 'skip' }]);
     if (a === 'again') { start({ n: st.n, course: st.course }); return }
-    if (a === 'quit') { try { PAR && PAR.postMessage({ g3d: 'close' }, '*') } catch (_) { } if (!PAR) history.back(); return }
+    if (a === 'quit') { try { PAR && (keep.end(), PAR.postMessage({ g3d: 'close' }, '*')) } catch (_) { } if (!PAR) history.back(); return }
     push();
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && GV.tvgolf.act) { GV.tvgolf.act(b.dataset.a, b); push() } });
 
-  function start(keep) {
-    for (const t of timers) clearTimeout(t); timers.clear(); over = null; phEl.__h = null; phEl.__key = null;
-    st = Object.assign({ gid: Math.random().toString(36).slice(2, 10), key: 'tvgolf', t0: Date.now() }, G.create(ctx, keep || { n: +Q.get('n') || undefined, course: Q.get('course') || undefined }));
-    st.t0 = Date.now(); push();
+  keep.on('tap', ([s, m]) => G.input(st, s, m, ctx));
+  keep.on('start', h => { ctx.saved.seen = JSON.parse(h.seen); st = Object.assign({ gid: h.gid, key: 'tvgolf' }, G.create(ctx, h.opts)); st.t0 = Date.now() });
+  function start(opts) {
+    over = null; phEl.__h = null; phEl.__key = null;
+    keep.start({ gid: Math.random().toString(36).slice(2, 10), bots: NB, seen: JSON.stringify(ctx.saved.seen), opts: opts || { n: +Q.get('n') || undefined, course: Q.get('course') || undefined } }, KEPT); push();
   }
-  start();
+  const kept = Q.get('keep') === '1' && window.LaviKeep.last('golf'); if (kept) { NB = kept.bots; cast() } /* a refresh in the middle of a round */
+  window.__g3d.kept = !!kept && keep.resume(KEPT); if (window.__g3d.kept) push(); else start();
   addEventListener('resize', fit); fit();
   function fit() { // the TV view is laid out for 1920 wide; scale it to the phone and keep the real pixel count low
     const w = innerWidth, h = innerHeight, land = w > h, sc = land ? w / 1920 : w / 1080; const W = land ? 1920 : 1080, H = Math.round(h / sc);

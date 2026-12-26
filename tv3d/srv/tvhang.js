@@ -1,8 +1,8 @@
-/* tv3d-p1 TV rules (server/games/tvhang.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvhang.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// hang-tv-p1 Hangman on the TV (Dec 3), 1-6 players : six wrong guesses finish the drawing.
+// hang-tv-p1 Hangman on the TV (Dec 3), 1-6 players, balloon version like the phone game: six balloons, every wrong guess pops one.
 // A hidden phrase and its category show on the TV. Take turns on your phone: pick a letter (10 points for each time it shows up, and you go again)
-// or solve the whole phrase (50 points plus 10 for each letter still hidden). A wrong letter or a wrong solve draws the next part and passes the turn.
+// or solve the whole phrase (50 points plus 10 for each letter still hidden). A wrong letter or a wrong solve pops a balloon and passes the turn.
 // Six pops and the phrase floats away. Most points after all the phrases wins (ties share it). Solo: save as many phrases as you can.
 'use strict';
 const BANK = (function(){var module={exports:{}},exports=module.exports;
@@ -13,8 +13,8 @@ const TURN_MS = 40000, NEXT_MS = 5200, POPS = 6;
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
 const hidden = st => [...new Set(st.word.replace(/ /g, ''))].filter(c => !st.used.includes(c));
 module.exports = {
-  key: 'tvhang', title: 'Hangman', icon: '✏️', cat: 'Party', min: 1, max: 6,
-  blurb: 'Guess the phrase one letter at a time before the hangman is drawn. Take turns on your phones.',
+  key: 'tvhang', title: 'Hangman', icon: '🎈', cat: 'Party', min: 1, max: 6,
+  blurb: 'Guess the phrase one letter at a time before all six balloons pop. Take turns on your phones.',
   create(ctx, o) {
     const P = (ctx.players || ['p1']).slice(0, 6);
     return { P, phase: 'intro', rounds: ctx.pick3(3, 5, 7), round: 0, scores: Object.fromEntries(P.map(s => [s, 0])), saved: 0, used: [], pops: 0, word: '', cat: '', turn: P[0], k: 0, last: null, log: [], opts: o };
@@ -69,7 +69,7 @@ function roundWon(st, s, bonus, ctx, solved) {
 }
 function roundLost(st, ctx) {
   ctx.cancel(st.tm); st.phase = 'end'; st.k++; st.last = { k: st.k, kind: 'lost' }; st.log.push({ w: st.word, by: null });
-  ctx.lavi('smug', `Out of guesses. It was ${st.word.toLowerCase()}.`); st.tm = ctx.after(NEXT_MS, () => next(st, ctx));
+  ctx.lavi('smug', `Pop. All gone. It was ${st.word.toLowerCase()}.`); st.tm = ctx.after(NEXT_MS, () => next(st, ctx));
 }
 function end(st, ctx) {
   st.phase = 'done'; const P = st.P, nm = s => ctx.names[s] || s;

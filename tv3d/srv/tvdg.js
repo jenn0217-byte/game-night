@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvdg.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvdg.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // tvdg-p1 (Dec 21, Jen: "i want both of them, on both devices"): the phone's Draw & Guess (Draw Something style) on the TV.
 // Two players take turns: the drawer picks a word and draws it on their phone, the drawing appears on the TV as it is drawn,

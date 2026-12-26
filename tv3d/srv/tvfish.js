@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvfish.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvfish.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // fish-tv-p1 Go Fish on the TV (Dec 3), 1-6 players. Same rules as the phone game: on your turn pick a card from your hand
 // and a player to ask. If they have that rank they hand over every one and you go again. If not, Go Fish: draw from the pond,
@@ -15,7 +15,7 @@ module.exports = {
     let P = (ctx.players || ['p1']).slice(0, 6); if (P.length === 1) P = [P[0], 'cpu'];
     const deck = shuffle(RANKS.flatMap(r => SUITS.map(s => r + s)), ctx.rng), n = P.length <= 3 ? 7 : 5, hands = {}, books = {};
     for (const s of P) { hands[s] = deck.splice(0, n); books[s] = [] }
-    const st = { P, hands, deck, books, turn: P[0], phase: 'play', k: 0, last: null, asked: {}, opts: o };
+    const st = { P, hands, deck, books, turn: P[0], phase: 'play', k: 0, last: null, asked: {}, refused: {}, opts: o };
     for (const s of P) lay(st, s);
     return st;
   },
@@ -53,6 +53,7 @@ function ask(st, s, to, r, ctx) {
   if (!st.hands[s].some(c => rankOf(c) === r) || to === s || !st.P.includes(to) || !st.hands[to].length) return;
   ctx.cancel(st.tm); st.k++; (st.asked[s] = st.asked[s] || {})[r] = st.k;
   const give = st.hands[to].filter(c => rankOf(c) === r), L = { k: st.k, by: s, to, r, got: give.length };
+  if (!give.length) (st.refused[to] = st.refused[to] || {})[r] = st.k;
   if (give.length) { st.hands[to] = st.hands[to].filter(c => rankOf(c) !== r); st.hands[s].push(...give); L.again = 1; L.cards = give }
   else if (st.deck.length) { const d = st.deck.shift(); st.hands[s].push(d); L.fished = 1; L.fishCard = d; if (rankOf(d) === r) L.again = L.lucky = 1 }
   else L.empty = 1;
@@ -73,7 +74,8 @@ function arm(st, ctx) {
 }
 // a decent ask: someone who asked for a rank I hold probably still has it; otherwise the rank I hold most, from whoever holds most cards
 function pickAsk(st, s, smart) {
-  const mine = st.hands[s].map(rankOf), opp = others(st, s); if (!mine.length || !opp.length) return null;
+  let mine = st.hands[s].map(rankOf); const opp = others(st, s); if (!mine.length || !opp.length) return null;
+  if (Math.random() < smart) { const fresh = mine.filter(r => !opp.every(o => st.k - ((st.refused[o] || {})[r] || -99) < 6)); if (fresh.length) mine = fresh } // they just said no to that rank
   if (Math.random() < smart) for (const o of opp) { const a = st.asked[o] || {}; const r = mine.find(x => a[x]); if (r) return { to: o, r } }
   const c = {}; for (const r of mine) c[r] = (c[r] || 0) + 1; const best = Object.keys(c).sort((a, b) => c[b] - c[a]);
   const r = Math.random() < smart ? best[0] : mine[Math.floor(Math.random() * mine.length)];

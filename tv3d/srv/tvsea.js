@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvsea.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvsea.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // sea-tv-p1 Sea Battle on the TV (Dec 2), 2-5 players. Everyone hides a fleet; every volley each player secretly picks
 // 3 shots on any rivals' seas from their phone, then the TV fires them all one by one (splash, hit, sunk). A fleet that is
@@ -7,7 +7,7 @@
 'use strict';
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const FLEETS = { 7: [3, 2, 2, 1, 1], 8: [4, 3, 2, 2, 1, 1], 10: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1] };
-const SPV = 3, AIM_MS = 30000, PLACE_MS = 90000 /* wk-p73 */, MAXV = 60, shotMs = st => st.P.length > 3 ? 700 : 950;
+const SPV = 3, AIM_MS = 30000, PLACE_MS = 45000, PLACE_ONE_PHONE_MS = 90000, MAXV = 60, shotMs = st => st.P.length > 3 ? 700 : 950;
 function fleet(n, r) {
   const sizes = FLEETS[n];
   for (;;) {
@@ -30,23 +30,26 @@ const around = (cells, n) => { const o = new Set(); cells.forEach(x => { const a
 const alive = st => st.P.filter(s => !st.out[s]);
 // cells nobody needs to shoot: already shot, or next to a sunk ship (ships never touch)
 function known(st, t) { const k = new Set(Object.keys(st.marks[t]).map(Number)); (st.sunkCells[t] || []).forEach(s => around(s, st.n).forEach(x => k.add(x))); return k }
-function autoPicks(st, s, r) { // a sensible shot for a phone that ran out of time: finish a burning ship first, else a random open cell
+const lined = (hits, c, n) => +[1, -1, n, -n].some(d => hits.includes(c + d));
+function autoPicks(st, s, r, level) { // a sensible shot for a phone that ran out of time: finish a burning ship first, else a random open cell
   const P = st.picks[s] = st.picks[s] || [], rivals = alive(st).filter(x => x !== s); if (!rivals.length) return;
   let guard = 0;
   while (P.length < SPV && guard++ < 50) {
     let pick = null;
-    for (const t of rivals) { // next to a hit that isn't sunk yet
+    if (!(level === 'easy' && r() < .85)) for (const t of rivals) { // next to a hit that isn't sunk yet
       const K = known(st, t), hits = Object.keys(st.marks[t]).map(Number).filter(c => st.marks[t][c] === 1 && !(st.sunkCells[t] || []).some(sh => sh.includes(c)));
-      for (const h of hits) { const a = Math.floor(h / st.n), b = h % st.n; for (const [i, j] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const a2 = a + i, b2 = b + j, c = a2 * st.n + b2; if (a2 >= 0 && a2 < st.n && b2 >= 0 && b2 < st.n && !K.has(c) && !P.some(p => p.t === t && p.c === c)) { pick = { t, c }; break } } if (pick) break }
+      if (level === 'hard') hits.sort((a, b) => lined(hits, b, st.n) - lined(hits, a, st.n)); // two hits in a row: carry on along that line
+      for (const h of hits) { const a = Math.floor(h / st.n), b = h % st.n; const ways = [[0, 1], [1, 0], [0, -1], [-1, 0]]; if (level === 'hard') ways.sort((p, q) => +hits.includes(h - q[0] * st.n - q[1]) - +hits.includes(h - p[0] * st.n - p[1])); for (const [i, j] of ways) { const a2 = a + i, b2 = b + j, c = a2 * st.n + b2; if (a2 >= 0 && a2 < st.n && b2 >= 0 && b2 < st.n && !K.has(c) && !P.some(p => p.t === t && p.c === c)) { pick = { t, c }; break } } if (pick) break }
       if (pick) break;
     }
-    if (!pick) { const t = rivals[Math.floor(r() * rivals.length)], K = known(st, t), open = []; for (let c = 0; c < st.n * st.n; c++) if (!K.has(c) && !P.some(p => p.t === t && p.c === c)) open.push(c); if (open.length) pick = { t, c: open[Math.floor(r() * open.length)] } }
+    if (!pick) { const t = rivals[Math.floor(r() * rivals.length)], K = known(st, t), open = []; for (let c = 0; c < st.n * st.n; c++) if (!K.has(c) && !P.some(p => p.t === t && p.c === c)) open.push(c); const every2 = level === 'hard' ? open.filter(c => (Math.floor(c / st.n) + c % st.n) % 2 === 0) : [], from = every2.length ? every2 : open; /* hard: no ship hides from every second square */ if (from.length) pick = { t, c: from[Math.floor(r() * from.length)] } }
     if (pick) P.push(pick); else break;
   }
 }
 function place(st, ctx) {
-  st.phase = 'place'; st.dl = Date.now() + PLACE_MS; st.ready = {};
-  ctx.cancel(st.tm); st.tm = ctx.after(PLACE_MS, () => aim(st, ctx));
+  const ms = ctx.onePhone ? PLACE_ONE_PHONE_MS : PLACE_MS;
+  st.phase = 'place'; st.dl = Date.now() + ms; st.ready = {};
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => aim(st, ctx));
 }
 function aim(st, ctx) {
   st.volley++; st.phase = 'aim'; st.picks = {}; st.locked = {}; st.reveal = null;
@@ -56,10 +59,10 @@ function aim(st, ctx) {
 function resolve(st, ctx) {
   if (st.phase !== 'aim') return;
   const r = ctx.rng || Math.random, A = alive(st);
-  A.forEach(s => { if ((st.picks[s] || []).length < SPV) autoPicks(st, s, r) });
+  A.forEach(s => { if ((st.picks[s] || []).length < SPV) autoPicks(st, s, r, ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal') });
   // interleave: everyone's 1st shot, then everyone's 2nd...
   const order = []; for (let k = 0; k < SPV; k++) A.forEach(s => { const p = (st.picks[s] || [])[k]; if (p) order.push({ by: s, t: p.t, c: p.c, auto: !st.locked[s] }) });
-  if (st.P.length === 2) order.sort((a, b) => st.P.indexOf(a.by) - st.P.indexOf(b.by)); /* wk-p73 one phone: your three shots, then theirs */
+  if (ctx.onePhone && st.P.length === 2) order.sort((a, b) => st.P.indexOf(a.by) - st.P.indexOf(b.by)); // one phone: your three shots, then theirs
   const out = [], sunkNow = new Set();
   for (const o of order) {
     const t = o.t, m = st.marks[t]; if (m[o.c] != null) { out.push(Object.assign(o, { r: m[o.c], dup: 1 })); continue }
@@ -98,6 +101,9 @@ module.exports = {
     return { P, phase: 'setup', n: FLEETS[sv.n] ? +sv.n : (P.length > 3 ? 7 : 8), volley: 0, fleet: {}, marks: z(() => ({})), sunkCells: z(() => []), out: {}, ready: {}, picks: {}, locked: {},
       shots: {}, hits: {}, sank: {}, scores: z(0), reveal: null, dl: 0, opts: o };
   },
+  gone(st, s, ctx) { if (!st.P.some(x => ctx.isOn(x))) return; // gonx-p1 the others don't wait for someone who left
+    if (st.phase === 'place' && st.P.every(x => st.ready[x] || !ctx.isOn(x))) { ctx.cancel(st.tm); st.dl = Date.now() + 1200; st.tm = ctx.after(1200, () => aim(st, ctx)) }
+    else if (st.phase === 'aim' && alive(st).every(x => st.locked[x] || !ctx.isOn(x)) && st.dl - Date.now() > 800) { ctx.cancel(st.tm); st.dl = Date.now() + 800; st.tm = ctx.after(800, () => resolve(st, ctx)) } },
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;
@@ -110,9 +116,14 @@ module.exports = {
     }
     if (st.phase === 'place') {
       if (m.a === 'shuf' && !st.ready[s]) st.fleet[s] = fleet(st.n, r);
-      /* wk-p73 drag a ship or turn it: same rules as the shuffle, never touching */
-      if (m.a === 'mv' && !st.ready[s]) { const F = st.fleet[s], n = st.n, i = m.i | 0, l = F[i] && F[i].length, r = m.r | 0, c = m.c | 0, h = !!m.h; if (!l || r < 0 || c < 0 || r + (h ? 1 : l) > n || c + (h ? l : 1) > n) return;
-        const to = Array.from({ length: l }, (_, k) => h ? r * n + c + k : (r + k) * n + c); if (F.some((sh, k) => k !== i && sh.some(x => to.some(y => Math.abs(Math.floor(x / n) - Math.floor(y / n)) < 2 && Math.abs(x % n - y % n) < 2)))) return; F[i] = to; return }
+      if (m.a === 'mv' && !st.ready[s]) { // drag a ship or turn it: same rules as the shuffle, ships never touch
+        const F = st.fleet[s], n = st.n, i = m.i | 0, len = F[i] && F[i].length, r = m.r | 0, c = m.c | 0, across = !!m.h;
+        if (!len || r < 0 || c < 0 || r + (across ? 1 : len) > n || c + (across ? len : 1) > n) return;
+        const to = Array.from({ length: len }, (_, k) => across ? r * n + c + k : (r + k) * n + c);
+        const near = (x, y) => Math.abs(Math.floor(x / n) - Math.floor(y / n)) < 2 && Math.abs(x % n - y % n) < 2;
+        if (F.some((ship, k) => k !== i && ship.some(x => to.some(y => near(x, y))))) return;
+        F[i] = to; return;
+      }
       if (m.a === 'ready') { st.ready[s] = 1; if (st.P.every(x => st.ready[x] || !ctx.isOn(x))) { ctx.cancel(st.tm); st.dl = Date.now() + 1200; st.tm = ctx.after(1200, () => aim(st, ctx)) } }
       return;
     }

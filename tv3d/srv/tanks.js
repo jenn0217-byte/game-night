@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tanks.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tanks.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // Tanks: GamePigeon-style artillery. The TV runs the battlefield (same engine as the phone app, tkengine.js, generated);
 // phones are the controllers: aim dial, power slider with − / +, Fire!. 3 hits wins. 20 second shot clock.

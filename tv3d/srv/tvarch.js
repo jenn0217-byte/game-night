@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvarch.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvarch.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // arch-p1 Archery on the TV, Wii Resort style. The phone is the bow: hold the big button to draw (it takes about a second
 // to reach full draw), slide your finger or tilt the phone to move the sight, let go to shoot. Real target: 10 rings,
@@ -25,7 +25,7 @@ function turn(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(2200, () => aim(st, ctx));
 }
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: -windDrift(st.wind, ROUNDS[st.round].d) * .9, y: 0 }; shoot(st, ctx, { draw: k < 1 ? .98 : .9 + (ctx.rng || Math.random)() * .1 }, true) } /* pp-p1 lv */ }, s);
 }
 function shoot(st, ctx, t, auto) {
@@ -65,6 +65,7 @@ module.exports = {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
     return { P, phase: 'setup', rounds: ROUNDS.length, round: 0, cur: 0, arrow: 0, arrows: [], k: 0, scores: z(0), wind: 0, aim: null, tens: {}, xs: {}, bestEnd: {}, last: null, dl: 0, opts: o };
   },
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvwho.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvwho.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // tvwho-p1 Guess Who? on the TV (Dec 16, Jen: "guess who needs to actually have people guess and then answer themselves";
 // "for tv, it should show the backs of both sides but doesn't let tv show their characters, just how many left").

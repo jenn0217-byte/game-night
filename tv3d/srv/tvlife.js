@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvlife.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvlife.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // life-p1: The Game of Life on the TV, 2 to 6 players. Same board, spaces, careers, salaries, houses and rules as the phone game
 // (G.life in the phone app), widened from 2 players to everyone at the table. The TV shows the board, the wheel and every car;
@@ -214,8 +214,8 @@ module.exports = {
     act(st, s, m, ctx);
   },
   gone(st, s, ctx) { auto(st, ctx) }, // rh21-gone a phone that drops in the middle of its own turn starts the auto-play clock (the game waited forever)
-  pub(st) {
-    return { phase: st.phase, P: st.P, pl: st.pl, turn: st.turn, offer: st.offer, again: st.again, spin: st.spin, spinId: st.spinId, mv: st.mv, ev: st.ev, sx: st.sx, paid: st.paid, msg: st.msg, log: st.log.slice(-8), busy: st.busy, fin: st.fin, final: st.final, best: st.best, autoBy: st.autoBy || null, buy: st.buy || null };
+  pub(st) { // rh21-over the TV and phones never heard that the game was over: no results, no Play again
+    return { gid: st.gid, over: st.over, scores: st.over && st.final ? Object.fromEntries(Object.entries(st.final).map(([k, v]) => [k, Math.round(v * 1000)])) : undefined, phase: st.phase, P: st.P, pl: st.pl, turn: st.turn, offer: st.offer, again: st.again, spin: st.spin, spinId: st.spinId, mv: st.mv, ev: st.ev, sx: st.sx, paid: st.paid, msg: st.msg, log: st.log.slice(-8), busy: st.busy, fin: st.fin, final: st.final, best: st.best, autoBy: st.autoBy || null, buy: st.buy || null };
   },
   _t: { SP, net, act, end, dealJobs, dealSal, dealHouses, finishNotes, money }, // for the self-test
 };

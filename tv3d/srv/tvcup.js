@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvcup.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvcup.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // cup-tv-p1 Cup Pong on the TV (Dec 4), 1-6 players. Same table, cups and ball flight as the phone game (model copied by build_cup.py).
 // Two teams (1 v 1, or the group split in two; solo plays the computer). Each turn the team's next thrower gets 2 balls and flicks them
@@ -93,7 +93,7 @@ function fly(cups, X, d) { const s = M.cpSim(cups, X, d, 9); let n = 0; while (!
 function arm(st, ctx) {
   ctx.cancel(st.tm); const s = st.shooter, k = ++st.k, cpu = s === 'cpu', self = cpu || (!ctx.isOn(s) && !(ctx.isBot && ctx.isBot(s)));
   if (self) { st.dl = null; st.tm = ctx.after(1800 + Math.random() * 900, () => { if (st.phase !== 'aim' || st.shooter !== s || st.k !== k) return;
-    const t = plan(st.cups[other(st.team)], cpu ? [3.6, 3] : [7, 6]); shoot(st, s, t.X, t.d, ctx) }); return }
+    const w = !cpu ? 1 : ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .6 : 1 /* cpulv-p1 */, t = plan(st.cups[other(st.team)], cpu ? [3.6 * w, 3 * w] : [7, 6]); shoot(st, s, t.X, t.d, ctx) }); return }
   const t = THROW_MS * ctx.tmul; st.dl = Date.now() + t;
   st.tm = ctx.after(t, () => { if (st.phase === 'aim' && st.shooter === s && st.k === k) shoot(st, s, 0, M.CP.Z0 + 14, ctx, true) });
 }
@@ -131,6 +131,6 @@ function end(st, ctx) {
 }
 module.exports._t = { find, plan, fly, M };
 
-(window.TV3D_MODS=window.TV3D_MODS||{})["tvcup"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvcup"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvcup"})||module.exports})();
-
 /* spx-p2 */
+
+(window.TV3D_MODS=window.TV3D_MODS||{})["tvcup"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvcup"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvcup"})||module.exports})();

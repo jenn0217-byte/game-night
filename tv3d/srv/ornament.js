@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/ornament.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/xmas.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // Christmas on the TV: four action games. The TV runs the physics (it's the screen you watch); phones send taps and swipes.
 // The TV reports scores back here, and says when the game is over.
@@ -24,7 +24,7 @@ function simGame(def) {
 module.exports = [
   simGame({ key: 'ornament', title: 'Ornament Toss', icon: '🎄', min: 2, max: 6, blurb: 'Swipe up on your phone to toss ornaments onto the tree. Higher hooks score more, and the star is worth 100.' }),
   simGame({ key: 'chimney', title: 'Chimney Drop', icon: '🎅', min: 2, max: 6, secs: 45, blurb: 'Tap to drop presents from your sleigh. Land them in the chimneys.' }),
-  simGame({ key: 'snowman', title: 'Snowman Stack', icon: '⛄', min: 2, max: 6, secs: 60, blurb: 'Tap to drop snowballs. Build the tallest snowman without it toppling.', tie: st => st.stats && st.stats.b && st.stats.b.p1 !== st.stats.b.p2 ? (st.stats.b.p1 > st.stats.b.p2 ? 'p1' : 'p2') : null, sum: (st, ctx) => st.tieW ? `Tied on points. ${ctx.names[st.tieW]} built the taller snowman (${st.stats.b[st.tieW]} tall)` : st.stats && st.stats.b ? `Tallest snowman: ${ctx.names.p1} ${st.stats.b.p1}, ${ctx.names.p2} ${st.stats.b.p2}` /* tg-p4 */ : `${st.scores.p1} to ${st.scores.p2}` } /* tg-p28 tiesum */),
+  simGame({ key: 'snowman', title: 'Snowman Stack', icon: '⛄', min: 2, max: 6, secs: 60, blurb: 'Tap to drop snowballs. Build the tallest snowman without it toppling.', tie: st => st.stats && st.stats.b && st.stats.b.p1 !== st.stats.b.p2 ? (st.stats.b.p1 > st.stats.b.p2 ? 'p1' : 'p2') : null, sum: (st, ctx) => st.tieW ? `Tied on points. ${ctx.names[st.tieW]} built the taller snowman (${st.stats.b[st.tieW]} tall)` : st.stats && st.stats.b ? (st.stats.b.p1 === st.stats.b.p2 ? `${ctx.names.p1} ${st.scores.p1} points, ${ctx.names.p2} ${st.scores.p2}` : `Tallest snowman: ${ctx.names.p1} ${st.stats.b.p1}, ${ctx.names.p2} ${st.stats.b.p2}`) : `${st.scores.p1} to ${st.scores.p2}` } /* tg-p28 tiesum */),
   simGame({ key: 'sled', title: 'Sled Race', icon: '🛷', min: 2, max: 6, sumN: st => (st.stats && st.stats.sum) || 'Race over', secs: 0, blurb: '3 laps of Candy Cane Mountain. Drift for boosts, grab presents for items.', sum: st => (st.stats && st.stats.sum) || `${st.scores.p1} to ${st.scores.p2}` }),
 ];
 

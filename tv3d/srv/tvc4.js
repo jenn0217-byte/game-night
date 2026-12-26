@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvc4.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvduo.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // tvduo-p1 (Dec 16, Jen: "i want every game to be able to handle both"): five small 2-player games that were phone-only,
 // now on the TV too. Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors, Mancala. The TV shows the board big,

@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvcorn.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvcorn.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // corn-p1 Cornhole on the TV, Wii Sports style. The TV runs the boards and the bags (three.js + cannon-es) and reports where
 // every bag ended up; phones are the bag: line up, then hold the button and swing the phone underhand (or swipe up).
@@ -42,9 +42,10 @@ function aim(st, ctx) {
   const t = curThrow(st); if (!t) return tally(st, ctx);
   st.phase = 'aim'; st.res = null; st.throw = null; st.cur = t.seat; st.curSide = t.side;
   st.aim = Object.assign({ x: 0, ang: 0, box: boxOf(st, t.side) }, (st.aims || {})[t.seat] || {});
-  const ms = ctx.isOn(t.seat) ? 45000 : 3200 /* sp54 a computer player doesn't keep you waiting */; st.dl = Date.now() + ms;
+  const ms = ctx.isOn(t.seat) ? 45000 : ctx.onePhone ? 3200 : 7000; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, curThrow(st).seat, true); doThrow(st, ctx, Object.assign({}, st.aim, k === 1 ? { power: .38 + r() * .24, twist: (r() - .5) * .4 } : { power: .58 + (r() - .5) * .3 * k * k, twist: (r() - .5) * .4 * k }), true) } /* pp-p1 lv */ } }, t.seat); // time ran out: a toss for them, never the same twice
 }
+const tKey = st => st.P.length > 3 ? 'target4' : 'target'; // dr5-p1 a big group keeps its own choice
 function doThrow(st, ctx, t, auto) {
   st.k++; const tr = curThrow(st), id = 'b' + st.k;
   st.throw = { k: st.k, id, side: tr.side, seat: tr.seat, n: st.bags.filter(b => b.side === tr.side).length, x: num(t.x, -1, 1, 0), ang: num(t.ang, -1, 1, 0), box: +t.box === 1 ? 1 : 0, power: num(t.power, 0, 1, .5), twist: num(t.twist, -1, 1, 0), auto: !!auto, how: t.how === 'swipe' ? 'swipe' : 'swing' }; { const T = st.throw; if (!auto && ppLv(ctx, tr.seat, auto) < 1) { T.power = .58 + (T.power - .58) * .65; T.ang *= .6; T.twist *= .6; T.help = 1 } } /* pp-p1 lv */
@@ -128,14 +129,15 @@ function end(st, ctx) {
 function defMode(n, sv) { if (n === 1) return 'solo'; if (n === 2) return 'duel'; if (sv.mode === 'teams' || sv.mode === 'ffa') return sv.mode; return n % 2 ? 'ffa' : 'teams' }
 module.exports = {
   key: 'tvcorn', title: 'Cornhole', icon: '🎯', cat: 'Sports', min: 1, max: 8,
-  blurb: 'Wii-style cornhole on the TV. Swing your phone underhand to toss the bag. In the hole is 3, on the board is 1. First to 21.',
+  blurb: 'Wii-style cornhole on the TV. Swing your phone underhand to toss the bag. In the hole is 3, on the board is 1. First to 21, or 11 with 4 or more.',
   hideHost: true,
   create(ctx, o) {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), sv = ctx.saved.seen.tvcorn || {};
     const st = { P, mode: defMode(P.length, sv), teams: P.map((s, i) => i % 2), phase: 'setup', k: 0, inn: 0, rnd: 0, first: 0, turnSide: 0, bags: [], throws: [], ti: 0, aims: {}, stats: {}, four: {}, scores: {}, score: {}, dl: 0, best: sv.best || 0 };
-    st.target = TARGETS.includes(+o.target) ? +o.target : TARGETS.includes(sv.target) ? sv.target : 21;
+    st.target = TARGETS.includes(+o.target) ? +o.target : TARGETS.includes(sv[tKey(st)]) ? sv[tKey(st)] : st.P.length > 3 ? 11 : 21; /* dr5-p1 */
     st.sides = makeSides(st, ctx); return st;
   },
+  gone(st, s, ctx) { const cur = () => (curThrow(st) || {}).seat; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { // the TV reports
       if (m.a === 'res' && st.phase === 'fly' && +m.k === st.k) result(st, ctx, Array.isArray(m.bags) ? m.bags.slice(0, 20) : []);
@@ -145,7 +147,7 @@ module.exports = {
     if (m.a === 'dbg') { try { const f = require('path').join(__dirname, '..', '..', 'data', 'swings.log'), fs = require('fs'); if (!fs.existsSync(f) || fs.statSync(f).size < 2e6) fs.appendFileSync(f, JSON.stringify({ at: new Date().toISOString(), g: 'corn', seat: s, r: m.r, ua: String(m.ua || '').slice(0, 80), s: Array.isArray(m.s) ? m.s.slice(0, 120) : [] }) + '\n') } catch (_) { } return } // corn-p2 real swings for tuning
     if (st.phase === 'setup') {
       if (s !== st.P[0]) return;
-      if (m.a === 'target' && TARGETS.includes(+m.v)) { st.target = +m.v; ctx.saved.seen.tvcorn = Object.assign(ctx.saved.seen.tvcorn || {}, { target: st.target }); ctx.persist() }
+      if (m.a === 'target' && TARGETS.includes(+m.v)) { st.target = +m.v; ctx.saved.seen.tvcorn = Object.assign(ctx.saved.seen.tvcorn || {}, { [tKey(st)]: st.target }); ctx.persist() }
       if (m.a === 'mode' && st.P.length >= 3 && ['teams', 'ffa'].includes(m.v)) { st.mode = m.v; ctx.saved.seen.tvcorn = Object.assign(ctx.saved.seen.tvcorn || {}, { mode: st.mode }); ctx.persist() }
       if (m.a === 'shuffle' && st.mode === 'teams') { const idx = st.P.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(ctx.rng() * (i + 1));[idx[i], idx[j]] = [idx[j], idx[i]] } st.teams = st.P.map((_, i) => idx.indexOf(i) % 2) }
       if (m.a === 'swap' && st.mode === 'teams') { const i = st.P.indexOf(String(m.seat)); if (i >= 0) { st.teams[i] = 1 - st.teams[i]; if (st.teams.every(v => v === st.teams[0])) st.teams[i] = 1 - st.teams[i] } }

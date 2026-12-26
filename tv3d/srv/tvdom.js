@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvdom.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvdom.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // dom-tv-p1: Dominos (Mexican Train) on the TV, 2 to 8 players. Same rules as the phone game (G.mtrain), widened to everyone at the table:
 // double-twelve set, the round's double in the hub (12, then 11, ...), one train per player plus the shared Mexican Train.
@@ -94,6 +94,8 @@ function auto(st, ctx) {
 }
 function botMove(st, p, ctx) {
   const L = legal(st, p);
+  const lv = ctx.isBot && ctx.isBot(p) ? ctx.level : 'normal';
+  if (L.length && lv === 'easy' && ctx.rng() < .6) return play(st, p, L[Math.floor(ctx.rng() * L.length)], ctx); // easy: any tile that fits
   if (L.length) { const own = L.filter(m => m.tr === p), d = L.filter(m => { const [a, b] = T(m.s); return a === b }); const pick = d[0] || own.sort((x, y) => pips([y.s]) - pips([x.s]))[0] || L.sort((x, y) => pips([y.s]) - pips([x.s]))[0]; return play(st, p, pick, ctx) }
   if (st.bone.length && !st.drew) return draw(st, p, ctx);
   return pass(st, p, ctx);

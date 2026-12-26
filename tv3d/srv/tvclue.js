@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvclue.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvclue.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // clue-p2 (3D TV: per-player turn count, longer envelope reveal) on clue-p1: Clue on the TV, 2 to 6 players. Same mansion board, cards and move rules as the phone Clue; real Clue table rules for more players.
 'use strict';
@@ -185,7 +185,7 @@ module.exports = {
   pub(st) {
     return { phase: st.phase, P: st.P, who: st.who, order: st.order, tok: st.tok, wpn: st.wpn, turn: st.turn, step: st.step, roll: st.roll, dice: st.dice, rollN: st.rollN || 0, ndice: st.ndice, out: st.out,
       sug: st.sug, pending: st.pending ? { by: st.pending.by, from: st.pending.from, n: st.pending.n } : null, log: st.log.map(e => ({ by: e.by, ask: e.ask, from: e.from, pass: e.pass, none: e.none, n: e.n })), accs: st.accs, feed: st.feed.slice(-6),
-      moved: st.moved, shownN: st.shownN || 0, ncards: Object.fromEntries(st.P.map(s => [s, (st.hands[s] || []).length])), wit: st.wit.length, reveal: st.reveal, winner: st.winner, tn: st.tn || {}, pulledIn: st.pulledIn, sugIn: st.sugIn };
+      moved: st.moved, shownN: st.shownN || 0, ncards: Object.fromEntries(st.P.map(s => [s, (st.hands[s] || []).length])), wit: st.wit.length, reveal: st.reveal, winner: st.winner, scores: st.over && st.over.winner === 'tie' ? Object.fromEntries(st.P.map(q => [q, 0])) : undefined /* rh21-none nobody solved it is not a tie with crowns */, gid: st.gid, over: st.over, /* rh21-over the TV and phones never heard that the game was over: no results screen, no Play again */ tn: st.tn || {}, pulledIn: st.pulledIn, sugIn: st.sugIn };
   },
   priv(st, s) {
     const R = st.phase === 'play' && st.turn === s && st.step === 'move' ? reachOf(st, s) : null, last = st.log[st.log.length - 1];

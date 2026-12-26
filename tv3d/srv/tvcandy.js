@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvcandy.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvcandy.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // candy-tv-p1 Candy Land on the TV (Dec 2), 2-5 players. Same board and rules as the phone game (Modern board):
 // draw a color card and hop to the next square of that color (doubles hop twice), picture cards send you straight to
@@ -100,6 +100,7 @@ module.exports = {
     return { P, phase: 'setup', extras: sv.extras != null ? +!!sv.extras : 1, pos: z(-1), stuck: z(null), traps: {}, trapUsed: z(0), boostAt: {}, draws: {}, rush: {}, cuts: {}, gums: {},
       deck: deck(rng(ctx)), di: 0, drawN: 0, ti: 0, mv: null, fd: null, first: null, lastTrap: null, scores: z(0), dl: 0, opts: o };
   },
+  gone(st, s, ctx) { const p = st.phase, n = st.drawN; if (!(p === 'turn' && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.drawN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => draw(st, s, ctx, true)); return } draw(st, s, ctx, true) }) }, // gonx-p1
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;
@@ -114,7 +115,7 @@ module.exports = {
   },
   pub(st) {
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, extras: st.extras, pos: st.pos, stuck: st.stuck, traps: st.traps, trapUsed: st.trapUsed, turn: st.P[st.ti], mv: st.mv, dl: st.dl,
-      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, won: st.won || null, scores: st.scores, draws: st.draws,
+      fd: st.fd, first: st.first, lastTrap: st.lastTrap, left: st.deck.length - st.di, won: st.won || null, podSub: st.phase === 'end' ? 'Squares along the trail' : undefined /* cypod-p1: say what the results numbers are */, scores: st.scores, draws: st.draws,
       canTrap: st.extras && st.phase === 'turn' && !st.trapUsed[st.P[st.ti]] && trapSpots(st, st.P[st.ti]).length > 0 ? leader(st, st.P[st.ti]) : null,
       timing: { card: CARD_MS, hop: HOP_MS, cut: CUT_MS, glide: GLIDE_MS, swap: SWAP_MS, rest: REST_MS, call: CALL_MS, first: FIRST_MS } };
   },

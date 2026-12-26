@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/retrobowl.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/retrobowl.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // Retro Bowl: pixel football. The TV runs the game (same engine as the phone app's QB Toss); phones are controllers.
 // vs: one of you has the ball, the other plays defense, swap every drive. coop: both of you vs a computer team.
@@ -38,7 +38,7 @@ module.exports = {
       ctx.saved.seen.rb = { mode: st.mode, pal: st.pal, team: st.team, qb: st.qb, wx: st.wx }; ctx.persist();
       if (m.a === 'go') {
         const pool = CPU.filter(t => t[1] !== st.team), t = pool[Math.floor(Math.random() * pool.length)];
-        st.opp = { name: t[0], pal: t[1], lvl: st.lvl }; if (st.wx === 'random') { const r = Math.random(); st.wx = r < .5 ? 'clear' : r < .67 ? 'rain' : r < .84 ? 'snow' : 'night' }
+        st.opp = { name: t[0], pal: t[1], lvl: st.lvl }; st.cpu = ctx.isBot && ctx.isBot('p2') ? ctx.level : null; if (st.wx === 'random') { const r = Math.random(); st.wx = r < .5 ? 'clear' : r < .67 ? 'rain' : r < .84 ? 'snow' : 'night' }
         if (st.mode === 'coop') ctx.lavi('happy', `Team up, level ${st.lvl} of 5. ${t[0]} awaits.`); st.seed = Math.floor(Math.random() * 1e9) + 1; st.phase = 'ready'; st.dl = Date.now() + 3500;
         ctx.after(3500, () => { st.phase = 'play'; st.t0 = Date.now() });
       }
@@ -46,7 +46,7 @@ module.exports = {
     }
     if (st.phase === 'play' && /^(pad|stick|jump|switch|run|tap|dlg|play|guess|pause)$/.test(m.a)) ctx.toTV({ t: 'rbin', s, a: m.a, k: m.k, x: m.x, y: m.y, v: m.v });
   },
-  pub(st) { return { rec: st.rec, wx: st.wx, lvl: st.lvl, phase: st.phase, mode: st.mode, pal: st.pal, team: st.team, qb: st.qb, opp: st.opp, seed: st.seed, live: st.live, scores: st.mode === 'vs' ? st.scores : undefined, line: st.line, gid: st.gid, over: st.over, dl: st.dl, t0: st.t0 } },
+  pub(st) { return { cpu: st.cpu, rec: st.rec, wx: st.wx, lvl: st.lvl, phase: st.phase, mode: st.mode, pal: st.pal, team: st.team, qb: st.qb, opp: st.opp, seed: st.seed, live: st.live, scores: st.mode === 'vs' ? st.scores : undefined, line: st.line, gid: st.gid, over: st.over, dl: st.dl, t0: st.t0 } },
 };
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["retrobowl"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["retrobowl"]=[].concat(module.exports).find(function(x){return x&&x.key==="retrobowl"})||module.exports})();
