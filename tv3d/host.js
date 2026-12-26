@@ -31,7 +31,7 @@
     names, get players() { return SEATS.slice() }, isHost: s => s === ME, real: s => s, lab: s => s,
     bank: n => (window.TV3D_BANK || {})[n] || [], isOn: s => s === ME || (SEATS.includes(s) && !!((window.TV3D_BOTS || {})[KEY] || {}).wait), /* bots-p1: party games wait for a bot like a person */ isBot: s => s !== ME, cu: () => 1, get level() { return LV }, len: 'quick', tmul: 1, pick3: (q) => q,
     partyMini() { }, inParty: () => false, seatsOn: () => true, rng: Math.random,
-    after(ms, fn) { const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
+    after(ms, fn, who) { if (who && who === ME) { Promise.resolve().then(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
     cancel(t) { if (t) { clearTimeout(t); timers.delete(t) } },
     finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report(); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding() && KEY !== 'tvrps') cPop('win') }, 350) } },
     toTV(m) { try { const x = V(); x && x.tvMsg && x.tvMsg(m, tvS()) } catch (e) { console.error(e) } },

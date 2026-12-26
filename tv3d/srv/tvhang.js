@@ -44,7 +44,7 @@ function next(st, ctx) {
 function arm(st, ctx, ms) { // turn clock; a seat with no phone guesses a common letter after a short wait
   ctx.cancel(st.tm); const s = st.turn, k = st.k, away = !ctx.isOn(s) && !(ctx.isBot && ctx.isBot(s));
   const t = ms || (away ? 2500 : TURN_MS * ctx.tmul); st.dl = Date.now() + t;
-  st.tm = ctx.after(t, () => { if (st.phase === 'play' && st.turn === s && st.k === k) { const c = 'ETAOINSRHLDCUMPGBYFWKVXZJQ'.split('').find(x => !st.used.includes(x)); guess(st, s, c, ctx) } });
+  st.tm = ctx.after(t, () => { if (st.phase === 'play' && st.turn === s && st.k === k) { const c = 'ETAOINSRHLDCUMPGBYFWKVXZJQ'.split('').find(x => !st.used.includes(x)); guess(st, s, c, ctx) } }, s);
 }
 const pass = st => { st.turn = st.P[(st.P.indexOf(st.turn) + 1) % st.P.length] };
 function guess(st, s, c, ctx) {

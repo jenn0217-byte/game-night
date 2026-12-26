@@ -32,7 +32,7 @@
     saved: { seen: (() => { try { return JSON.parse(localStorage.getItem('g3d-seen') || '{}') } catch (_) { return {} } })() },
     persist() { try { localStorage.setItem('g3d-seen', JSON.stringify(ctx.saved.seen)) } catch (_) { } },
     names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: () => .25 + Math.random() * .2 /* gpgolf-p2: bots putt about par */,
-    after(ms, fn) { if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
+    after(ms, fn, who) { if (who && who === ME) { Promise.resolve().then(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
     cancel(t) { clearTimeout(t); timers.delete(t) },
     finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report() },
     toTV(m) { try { GV.tvgolf.tvMsg(m, S()) } catch (_) { } },

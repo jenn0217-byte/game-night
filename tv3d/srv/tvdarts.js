@@ -30,7 +30,7 @@ function turn(st, ctx) {
 }
 function aim(st, ctx) {
   st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* pp-p1 lv */ } });
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* pp-p1 lv */ } }, s);
 }
 function doThrow(st, ctx, t, auto) {
   const s = st.P[st.cur], r = ctx.rng || Math.random, a = st.aim || { x: 0, y: 0 };

@@ -69,7 +69,7 @@ function ask(st, s, to, r, ctx) {
 function arm(st, ctx) {
   ctx.cancel(st.tm); const s = st.turn, k = st.k, auto = s === 'cpu' || (!ctx.isOn(s) && !(ctx.isBot && ctx.isBot(s)));
   const t = auto ? (s === 'cpu' ? 1800 : 2500) : TURN_MS * ctx.tmul; st.dl = Date.now() + t;
-  st.tm = ctx.after(t, () => { if (st.phase === 'play' && st.turn === s && st.k === k && !st.busy) { const m = pickAsk(st, s, s === 'cpu' ? .8 : .3); if (m) ask(st, s, m.to, m.r, ctx) } });
+  st.tm = ctx.after(t, () => { if (st.phase === 'play' && st.turn === s && st.k === k && !st.busy) { const m = pickAsk(st, s, s === 'cpu' ? .8 : .3); if (m) ask(st, s, m.to, m.r, ctx) } }, s);
 }
 // a decent ask: someone who asked for a rank I hold probably still has it; otherwise the rank I hold most, from whoever holds most cards
 function pickAsk(st, s, smart) {
