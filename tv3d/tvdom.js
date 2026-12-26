@@ -1,14 +1,11 @@
-/* dom-tv-p1 Dominos (Mexican Train) on the TV, 2 to 8 players.
-   TV: the hub with the round's double, one train per player plus the shared Mexican Train (gold), train markers that pop up
-   when a train opens, the players along the bottom. Phone: your hand (drag tiles to plan, linked tiles get numbers),
-   tap a tile, then tap a glowing train (or drag the tile onto it). Same tiles and pips as the phone game. */
+/* Dominos (Mexican Train) on the TV, 2 to 8 players. TV: the hub with the round's double, one train per player plus the shared Mexican Train (gold), train markers that pop up when a train opens, the players along the bottom. Phone: your hand (drag tiles to plan, linked tiles get numbers), tap a tile, then tap a glowing train (or drag the tile onto it). Same tiles and pips as the phone game. */
 (function () {
   const esc = L.esc, paint = L.paint;
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const col = s => s === 'mx' ? '#F2A900' : (L.pcol && L.pcol[s]) || '#888';
   const T = s => s.split('-').map(Number);
   const MX = '#F2A900';
-  /* ---- the phone game's tiles, verbatim (pips, colours, face) ---- */
+  /* the phone game's tiles, verbatim (pips, colours, face) */
   const MT_COL = ['#B9B9C0', '#29A9EE', '#2DB34A', '#E5322B', '#8B5A2B', '#1F4FD8', '#E8A800', '#C2185B', '#00897B', '#6A1B9A', '#F57C00', '#455A64', '#111114'];
   const MT_PIP = (() => { const g3 = [.25, .5, .75], g4 = [.2, .4, .6, .8], c = (x, y) => [x, y]; const P = [[], [c(.5, .5)], [c(.27, .27), c(.73, .73)], [c(.27, .27), c(.5, .5), c(.73, .73)],
     [c(.27, .27), c(.73, .27), c(.27, .73), c(.73, .73)], [c(.27, .27), c(.73, .27), c(.5, .5), c(.27, .73), c(.73, .73)]];
@@ -32,13 +29,13 @@
   const endOf = (p, tr) => { const t = (p.trains[tr] || {}).t || []; return t.length ? t[t.length - 1][1] : p.eng };
   const trName = (S, tr, me) => tr === 'mx' ? 'Mexican Train' : tr === me ? 'Your train' : nm(S, tr) + '’s train';
 
-  /* ---- sounds (the TV is the main speaker): soft clack, train toot ---- */
+  /* sounds (the TV is the main speaker): soft clack, train toot */
   function clack(dbl) { try { const a = L.ac(); if (!a || L.muted) return; const t0 = a.currentTime;
     [0, dbl ? .07 : null].forEach(dt => { if (dt == null) return; const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .05, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
       n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2300; f.Q.value = 1.6; const g = a.createGain(); g.gain.value = .7; n.connect(f).connect(g).connect(a.destination); n.start(t0 + dt) }) } catch (_) { } }
-  function toot() { try { const a = L.ac(); if (!a || L.muted) return; const t = a.currentTime; [0, .32].forEach(d => [392, 494].forEach(f => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * 2; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.06, t + d + .02); /* sndsoft-p1 chime, was honk */ g.gain.exponentialRampToValueAtTime(.0001, t + d + .26); o.connect(lp).connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .3) })) } catch (_) { } }
+  function toot() { try { const a = L.ac(); if (!a || L.muted) return; const t = a.currentTime; [0, .32].forEach(d => [392, 494].forEach(f => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * 2; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.06, t + d + .02); /* chime, was honk */ g.gain.exponentialRampToValueAtTime(.0001, t + d + .26); o.connect(lp).connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .3) })) } catch (_) { } }
 
-  /* ---- styles ---- */
+  /* styles */
   if (!document.getElementById('dm-css')) { const st = document.createElement('style'); st.id = 'dm-css'; st.textContent = `
 @font-face{font-family:"DM Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 @font-face{font-family:"DM Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
@@ -80,7 +77,7 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmrow .dmtrk{position:relative;flex:1;height:100%;display:flex;align-items:center}
 .dmrow .dmtrk:before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(var(--th)*.5);transform:translateY(-50%);border-radius:99px;background:var(--c);opacity:.28}
 .dmrow svg.dmtrain{position:relative;overflow:visible}
-.dmrow .dmlocow{position:absolute;left:calc(var(--fs)*-.46);top:calc(var(--fs)*.46);transform-origin:50% 100%;z-index:2;line-height:0}.dmrow .dmlocow svg{width:calc(var(--fs)*.74);height:auto}/* rv10-dlo */
+.dmrow .dmlocow{position:absolute;left:calc(var(--fs)*-.46);top:calc(var(--fs)*.46);transform-origin:50% 100%;z-index:2;line-height:0}.dmrow .dmlocow svg{width:calc(var(--fs)*.74);height:auto}
 .dmrow .dmlocow.up{animation:dmup .7s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes dmup{0%{transform:translateY(60%) scale(.3);opacity:0}100%{transform:none;opacity:1}}
 .dmend{position:relative;flex:0 0 auto;margin-left:.6vw;min-width:calc(var(--th)*.9);height:calc(var(--th)*.9);border-radius:99px;background:var(--c);color:#fff;font:400 calc(var(--th)*.56)/calc(var(--th)*.9) "DM Display";text-align:center;padding:0 .6vw;box-shadow:0 .4vh 0 rgba(0,0,0,.3);text-shadow:0 .2vh 0 rgba(0,0,0,.35)}
@@ -124,9 +121,9 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
 .dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#F2559A;transform-origin:0 50%}
 .dmsetup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:3}
 .dmsetup .dmbig{display:flex;gap:2vw;align-items:center}
-/* rv10-dm9 */html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
+html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
 .dmsetup p{margin:0;font:600 3vh/1.3 "DM Body";text-align:center;max-width:60vw}
-/* ---------- phone ---------- */
+
 .dmph{display:flex;flex-direction:column;gap:10px;min-height:100%;padding-bottom:10px;-webkit-user-select:none;user-select:none}
 .dmph .dmstat{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .dmph .dmpill{font:800 15px/1 var(--body,system-ui);padding:9px 14px;border-radius:99px;background:#eceaf2;color:#3b3550;letter-spacing:.03em;text-transform:uppercase}
@@ -175,7 +172,6 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
 .dmph .dmopts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 `; document.head.appendChild(st) }
 
-  /* ================= TV ================= */
   const seen = {}; // last-move ids the TV has already animated
   function fresh(id) { if (id == null) return false; const t = seen[id] || (seen[id] = performance.now()); return performance.now() - t < 1500 }
   let lastBan = '', lastId = null, lastOpen = {};
@@ -194,13 +190,13 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
     return ev ? '' : `${nm(S, p.turn)}’s turn`;
   }
   function rowsLayout(el, n) {
-    const DE = document.documentElement, XR = DE.classList.contains('tv3d') && innerHeight > innerWidth && !DE.classList.contains('big') ? .8 : 1 /* nf22-xroom: room for the X under the last train on an upright phone */, W = el.clientWidth || 1600, H = (el.clientHeight || 800) * XR, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
+    const DE = document.documentElement, XR = DE.classList.contains('tv3d') && innerHeight > innerWidth && !DE.classList.contains('big') ? .8 : 1 /* room for the X under the last train on an upright phone */, W = el.clientWidth || 1600, H = (el.clientHeight || 800) * XR, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
     const rh = Math.min((H - pad * 2) / n, H * (XR < 1 ? .3 : .2)), top = (H - rh * n) / 2;
     return { W, H: H / XR, hubD, hubX, hubY: H / 2 - hubD / 2, rowsX, rh, top };
   }
   function trainRow(S, tr, G, i, can, fz) {
     const p = S.pub, t = (p.trains[tr] || {}).t || [], open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), c = col(tr);
-    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, PU = document.documentElement.classList.contains('tv3d') && innerHeight > innerWidth && !document.documentElement.classList.contains('big'), fs = Math.min(G.rh * .72, PU ? 104 : 70), nw = PU ? 0 : Math.min(G.W * .12, 215); if (PU && !G.pu) { G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) }) } /* nf22-ph: upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
+    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, PU = document.documentElement.classList.contains('tv3d') && innerHeight > innerWidth && !document.documentElement.classList.contains('big'), fs = Math.min(G.rh * .72, PU ? 104 : 70), nw = PU ? 0 : Math.min(G.W * .12, 215); if (PU && !G.pu) { G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) }) } /* upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
     const avail = G.W - G.rowsX - fs - nw - G.W * .03 - th * 1.6;
     // tiles from the hub outward; doubles sit crosswise. Older tiles fold into +N when the row is full.
     const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * .14; let sum = 0, from = t.length;
@@ -240,7 +236,7 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
       <div class="dmres"><span></span><span class="h">Player</span><span class="h" style="text-align:right">Round</span><span class="h" style="text-align:right">Total</span>${rows}</div>
       ${R.until ? `<div class="dmbar"><i data-bar="${R.until - 14000},${R.until}"></i></div>` : ''}</div></div>`;
   }
-  /* gndom-p1 tiles travel: hand -> train, pile -> hand */
+  /* tiles travel: hand -> train, pile -> hand */
   function dmFly(el, p, l) {
     try {
       const root = el.querySelector('.dmroot'); if (!root || !root.animate || window.__gnDomOff) return;
@@ -278,7 +274,6 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
     if (p.trains) for (const s of p.P) lastOpen[s] = !!(p.trains[s] && p.trains[s].open);
   }
 
-  /* ================= phone ================= */
   const PH = { sel: null, sort: (() => { try { return localStorage.getItem('gn-dm-sort') || 'num' } catch (_) { return 'num' } })(), drag: null, swallow: 0 };
   const ordKey = S => 'gn-dm-ord-' + S.pub.gid + '-' + L.seat + '-' + S.pub.round;
   function getOrd(S) { try { return JSON.parse(localStorage.getItem(ordKey(S)) || 'null') } catch (_) { return null } }
@@ -310,7 +305,7 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
     const trs = [me, 'mx', ...p.P.filter(q => q !== me)];
     const chips = trs.map(tr => { const c = col(tr), open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), can = selTr.has(tr), avail = tr === me || tr === 'mx' || open;
       return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : nm(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>` }).join('');
-    const TL = hand.length > 14 ? 66 : hand.length <= 12 && innerHeight > 760 ? 94 : 76 /* bdn-p15 */, nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
+    const TL = hand.length > 14 ? 66 : hand.length <= 12 && innerHeight > 760 ? 94 : 76 , nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
     const tiles = order.map(s => { const ch = chain.get(s), ok = myTurn && canPlay.has(s);
       return `<button class="dmh${ok ? ' ok' : myTurn ? ' no' : ''}${s === sel ? ' sel' : ''}${ch ? ' ch' : ''}${ch && ch.flip ? ' flip' : ''}${s === nt ? ' newt' : ''}" data-s="${s}" data-a="dm-t" aria-label="${s.replace('-', ' and ')}">${tileSVG(s, TL)}${ch ? `<i>${ch.n}</i>` : ''}</button>` }).join('');
     const act = noPlay ? `<div class="dmact">${p.bone && !p.drew ? `<button class="btn pink" data-a="dm-draw">PICK UP A TILE</button>` : `<button class="btn pink" data-a="dm-pass">PASS</button>`}</div>` : '';
@@ -386,4 +381,3 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
     },
   });
 })();
-/* bdn-p2 */

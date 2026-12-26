@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvhang.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// hang-tv-p1 Hangman on the TV (Dec 3), 1-6 players, balloon version like the phone game: six balloons, every wrong guess pops one.
+// Hangman on the TV, 1-6 players, balloon version like the phone game: six balloons, every wrong guess pops one.
 // A hidden phrase and its category show on the TV. Take turns on your phone: pick a letter (10 points for each time it shows up, and you go again)
 // or solve the whole phrase (50 points plus 10 for each letter still hidden). A wrong letter or a wrong solve pops a balloon and passes the turn.
 // Six pops and the phrase floats away. Most points after all the phrases wins (ties share it). Solo: save as many phrases as you can.

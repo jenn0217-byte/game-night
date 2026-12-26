@@ -1,0 +1,48 @@
+/* every game's player circle is 44px and the face fills it the same way */
+:root {
+  --gnav: 44px;
+}
+.c4-av,
+.rhpf,
+.gp-av > i,
+.iav > i,
+.sgav > i,
+.fring,
+.tring,
+.dring,
+.wgav .ring,
+.kav {
+  width: var(--gnav) !important;
+  height: var(--gnav) !important;
+  min-width: var(--gnav);
+  padding: 0 !important;
+  box-sizing: content-box !important;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.kav {
+  display: block;
+  margin: 0 auto 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 3px 8px rgba(0, 0, 0, 0.22);
+}
+:is(.c4-av, .rhpf, .gp-av > i, .iav > i, .sgav > i, .fring, .tring, .dring, .wgav .ring, .kav)
+  :is(.chava, .chface, svg),
+.fring > b,
+.tring > b {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50%;
+}
+.wgav .ring {
+  overflow: visible;
+}
+.wgav .ring > i.chface {
+  overflow: hidden;
+}

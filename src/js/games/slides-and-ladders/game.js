@@ -1,0 +1,539 @@
+/* SLIDES & LADDERS */
+const SL_JUMP = {
+  1: 38,
+  4: 14,
+  9: 31,
+  21: 42,
+  28: 84,
+  36: 44,
+  51: 67,
+  71: 91,
+  80: 100,
+  16: 6,
+  47: 26,
+  49: 11,
+  56: 53,
+  62: 19,
+  64: 60,
+  87: 24,
+  93: 73,
+  95: 75,
+  98: 78,
+};
+/* layouts: 1 = classic (all saved games), 2 = tidy board with no crossing pieces (new games default). g.quick: spins count double and reaching 100 wins */
+const SLQ = [2, 3, 5, 8, 11, 12]; /* rv10: quick spinner, odd and even */
+const SL_LAYOUTS = {
+  1: SL_JUMP,
+  2: {
+    11: 30,
+    15: 35,
+    21: 39,
+    32: 50,
+    56: 66,
+    63: 83,
+    71: 89,
+    80: 62,
+    13: 28,
+    18: 4,
+    27: 7,
+    37: 24,
+    38: 23,
+    69: 53,
+    77: 64,
+    86: 75,
+    93: 67,
+  },
+};
+const slJ = g => SL_LAYOUTS[(g && g.lay) || 1] || SL_JUMP;
+const slXY = n => {
+  const i = n - 1,
+    row = Math.floor(i / 10),
+    col = row % 2 ? 9 - (i % 10) : i % 10;
+  return [16 + col * 32, 304 - row * 32];
+};
+G.slides = {
+  title: 'Chutes and Ladders',
+  blurb: 'Spin, climb ladders, slide down. Land exactly on 100.',
+  modal() {
+    const o = ui.opt.slides || (ui.opt.slides = { lay: '2', len: 'full' });
+    return `<h2>New Chutes and Ladders</h2><p class="sub">Spin and move. Land at the bottom of a ladder to climb, or the top of a slide to go down. You go first.</p>
+    <div class="field"><span class="lbl">Board</span>${optChips(
+      'slides',
+      'lay',
+      [
+        ['2', 'Easy to read'],
+        ['1', 'Classic'],
+      ],
+      o.lay,
+    )}</div>
+    <div class="field"><span class="lbl">Length</span>${optChips(
+      'slides',
+      'len',
+      [
+        ['full', 'Full game'],
+        ['quick', 'Quick game'],
+      ],
+      o.len,
+    )}<p class="sub" style="margin:6px 0 0">${o.len === 'quick' ? 'Quick: the spinner has bigger numbers (2 to 12) and reaching 100 wins. About 15 spins each.' : 'Full: land exactly on 100 to win. About 30 spins each.'}</p></div>${startRow('slides')}`;
+  },
+  async start() {
+    const o = ui.opt.slides || { lay: '2', len: 'full' };
+    const x = { pos: { p1: 0, p2: 0 }, turn: me, spin: null, msg: '' };
+    if (o.lay === '2') x.lay = 2;
+    if (o.len === 'quick') x.quick = 1;
+    await create(base('slides', x));
+  },
+  myMove: g => g.status === 'active' && g.turn === me,
+  sub: g => {
+    const m = g.mv,
+      o = other(me);
+    if (g.status === 'active' && g.turn === me && m && m.by === o) {
+      return m.to > m.land
+        ? `${nameOf(o)} climbed to ${m.to} · you’re on ${g.pos[me] || 'start'}`
+        : m.to < m.land
+          ? `${nameOf(o)} slid to ${m.to} · you’re on ${g.pos[me] || 'start'}`
+          : `${nameOf(o)} is on ${m.to} · you’re on ${g.pos[me] || 'start'}`;
+    }
+    return `You’re on ${g.pos[me] || 'start'}`;
+  },
+  view(g) {
+    const can = g.status === 'active' && g.turn === me,
+      opp = other(me),
+      m = g.mv;
+    const A = slBoardArt((g && g.lay) || 1);
+    const board = `<div class="slbw"><svg class="slb" viewBox="0 0 320 352" role="img" aria-label="Slides and Ladders board">${A}</svg><div class="slpawns">${P.map(p => `<div class="slpw ${p}${g.status === 'active' && g.turn === p ? ' turn' : ''}" id="slpw-${p}"><i>${ava(p)}</i></div>`).join('')}</div></div>`;
+    const theirs =
+      m && m.by === opp && can
+        ? m.to > m.land
+          ? `${nm(opp)} climbed to ${m.to} · your turn`
+          : m.to < m.land
+            ? `${nm(opp)} slid to ${m.to} · your turn`
+            : m.land === m.from
+              ? `${nm(opp)} spun ${g.quick ? SLQ[m.s - 1] : m.s} · your turn`
+              : `${nm(opp)} moved to ${m.to} · your turn`
+        : null;
+    const pill = g.status === 'done' ? '' : can ? theirs || 'Your turn: tap the spinner' : `Waiting for ${nm(opp)}`;
+    const top = `<div class="gp-top">${gpAv(me, 'You', g.pos[me] ? 'on ' + g.pos[me] : 'start', can)}<div class="gp-pill${can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), g.pos[opp] ? 'on ' + g.pos[opp] : 'start', g.status === 'active' && g.turn === opp)}</div>`;
+    const wedges = SL_WC.map((c, k) => {
+      const a0 = k * 60 - 90,
+        a1 = a0 + 60,
+        Pt = (a, r) => [50 + r * Math.cos((a * Math.PI) / 180), 50 + r * Math.sin((a * Math.PI) / 180)],
+        [x0, y0] = Pt(a0, 46),
+        [x1, y1] = Pt(a1, 46),
+        [tx, ty] = Pt(a0 + 30, 32);
+      return `<path d="M50 50L${x0.toFixed(2)} ${y0.toFixed(2)}A46 46 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}"/><text x="${tx.toFixed(1)}" y="${(ty + 6).toFixed(1)}" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" font-family="Nunito,Arial,sans-serif">${g.quick ? SLQ[k] : k + 1}</text>`;
+    }).join('');
+    const spinner = `<button class="slspin${can ? '' : ' idle'}" ${can ? 'data-act="slides-spin" aria-label="Spin"' : 'disabled aria-label="Spinner"'}><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="slspg" cx=".5" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#3A0A2A" stop-opacity=".22"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="#E45A99"/><circle cx="50" cy="50" r="48" fill="#fff"/>${wedges}<circle cx="50" cy="50" r="46" fill="url(#slspg)"/><circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-width="3.4"/><g class="slarrow" id="sl-disc" style="transform:rotate(${slRest(g.spin)}deg)"><path d="M50 10L58 32H42Z" fill="#1A1A1E"/><rect x="46" y="30" width="8" height="26" rx="4" fill="#1A1A1E"/></g><circle cx="50" cy="50" r="11" fill="#1A1A1E"/><circle cx="50" cy="50" r="8" fill="#fff"/></svg></button>`;
+    const bot =
+      g.status === 'done'
+        ? `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="slides-again">Play again</button><button class="gp-x" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`
+        : `<div class="gp-bot slbot">${spinner}</div>`;
+    const cap =
+      g.status === 'done'
+        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="sl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won'}</div>`
+        : '';
+    return `${head('Chutes and Ladders')}<div class="gp gp-sl">${top}<div class="gp-mid">${board}${cap}</div>${bot}</div>`;
+  },
+  after(g) {
+    const sc = document.querySelector('#view .gp-sl');
+    if (!sc) return;
+    gpFit(sc);
+    slFit();
+    const id = g.id || 'x',
+      key = g.spinN || 0;
+    let seen = SL_SEEN[id];
+    if (seen == null) {
+      let ls = null;
+      try {
+        ls = localStorage.getItem('gn-sl-seen-' + id);
+      } catch (e) {
+        report(e);
+      }
+      seen = ls == null || isNaN(+ls) ? (g.mv && g.mv.by !== me && g.turn === me ? key - 1 : key) : +ls;
+    }
+    const A = SL_ANIM[id];
+    if (key > seen && g.mv && !(A && A.key === key)) {
+      SL_ANIM[id] = {
+        t0: performance.now(),
+        key,
+        a0: slRest(A ? A.spin : ui.g.slSpinPrev),
+        a1: slRest(g.spin) + 360 * 3,
+        spin: g.spin,
+        mv: g.mv,
+        done: false,
+      };
+    }
+    SL_SEEN[id] = key;
+    try {
+      localStorage.setItem('gn-sl-seen-' + id, String(key));
+    } catch (e) {
+      report(e);
+    }
+    const B = SL_ANIM[id];
+    if (B && B.key === key && !B.done) slRun(g, B);
+    else slPlace(g);
+    if (g.status === 'active' && g.turn === me && !ui.g.slHinted && gpOnce('gn-sl-hint')) {
+      ui.g.slHinted = 1;
+      sc.insertAdjacentHTML('beforeend', '<div class="gp-hint">Tap the spinner to take your turn</div>');
+      setTimeout(() => {
+        const e = sc.querySelector('.gp-hint');
+        if (e) e.remove();
+      }, 3000);
+    }
+  },
+  async act(a, t, g) {
+    if (a === 'slides-start' || a === 'slides-again') return this.start();
+    if (a === 'slides-help') {
+      openModal('rules-slides');
+      return;
+    }
+    if (a !== 'slides-spin' || !g || g.turn !== me || g.status !== 'active') return;
+    const A = SL_ANIM[g.id];
+    if (A && !A.done) return;
+    const J = slJ(g),
+      s = 1 + rnd(6),
+      step = g.quick ? SLQ[s - 1] : s;
+    const from = g.pos[me] || 0;
+    let p = from,
+      msg,
+      land = from;
+    const tgt = g.quick ? Math.min(100, p + step) : p + step;
+    if (tgt > 100) msg = `${nameOf(me)} spun ${step}. Needs exactly ${100 - p}`;
+    else {
+      p = tgt;
+      land = tgt;
+      msg = `${nameOf(me)} spun ${step}`;
+      if (J[p]) {
+        const to = J[p];
+        msg += to > p ? ` and climbed a ladder to ${to}!` : ` and slid down to ${to}`;
+        p = to;
+      }
+    }
+    ui.g.slSpinPrev = g.spin;
+    const patch = {
+      pos: { [me]: p },
+      spin: s,
+      msg,
+      turn: other(me),
+      spinN: (g.spinN || 0) + 1,
+      mv: { by: me, from, s, land, to: p },
+    };
+    if (p === 100) {
+      patch.status = 'done';
+      patch.winner = me;
+    }
+    await upd(g, patch);
+  },
+};
+const SL_WC = ['#F2437F', '#FF8C3A', '#F2B21B', '#2DB67C', '#2E86EE', '#9257DB'],
+  SL_SEEN = {},
+  SL_ANIM = {},
+  SL_SPIN_MS = 1600,
+  SL_HOP_MS = 380,
+  SL_RIDE_MS = 2000;
+const slRest = v => (v ? (v - 1) * 60 + 30 : 0);
+/* pawn spot in board units (320 x 352; start strip at the bottom) */
+function slAt(n, p, pos) {
+  if (!n) return [p === 'p1' ? 22 : 48, 336];
+  const [x, y] = slXY(n);
+  const o = pos && pos.p1 === pos.p2 && pos.p1 ? (p === 'p1' ? -6 : 6) : 0;
+  return [x + o, y + (o ? 2 : 0)];
+}
+/* slide geometry: S-curve cubic from top square to bottom square, shared by the art and the ride */
+function slSlide(f, t) {
+  const [x1, y1] = slXY(f),
+    [x2, y2] = slXY(t),
+    dx = x2 - x1,
+    dy = y2 - y1,
+    L = Math.hypot(dx, dy),
+    nx = -dy / L,
+    ny = dx / L,
+    k = Math.min(30, L * 0.3) * (f % 2 ? 1 : -1);
+  const c1 = [x1 + dx * 0.28 + nx * k, y1 + dy * 0.28 + ny * k],
+    c2 = [x1 + dx * 0.72 - nx * k, y1 + dy * 0.72 - ny * k];
+  return {
+    d: `M${x1} ${y1}C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${x2} ${y2}`,
+    at: u => {
+      const v = 1 - u;
+      return [
+        v * v * v * x1 + 3 * v * v * u * c1[0] + 3 * v * u * u * c2[0] + u * u * u * x2,
+        v * v * v * y1 + 3 * v * v * u * c1[1] + 3 * v * u * u * c2[1] + u * u * u * y2,
+      ];
+    },
+  };
+}
+function slCurve(f, t) {
+  if (t > f) {
+    const [x1, y1] = slXY(f),
+      [x2, y2] = slXY(t);
+    return u => [x1 + (x2 - x1) * u, y1 + (y2 - y1) * u];
+  }
+  return slSlide(f, t).at;
+}
+/* flat vector board, built once per layout */
+let SL_ART = {}; /* modelled look: pillowy squares, tube chutes, turned-wood ladders */
+const SL_SLC = [
+  ['#FF6F9F', '#E0357F', '#8E1650'],
+  ['#5AA6FF', '#2E77E6', '#173F96'],
+  ['#B685F7', '#8A4FD8', '#4B2391'],
+  ['#4FD6B4', '#1FA988', '#0B5F4B'],
+  ['#FF9A5C', '#EE6A24', '#93380A'],
+];
+function slBoardArt(lay) {
+  lay = lay || 1;
+  if (SL_ART[lay]) return SL_ART[lay];
+  const J = SL_LAYOUTS[lay] || SL_JUMP;
+  let sq = '',
+    num = '';
+  const PAL = ['#FFD0DF', '#FFE9B8', '#C9E6FA', '#D2F0C6', '#FFDDBD', '#E6D6F8', '#FFF5D4', '#C6F0E7'];
+  for (let n = 1; n <= 100; n++) {
+    const [x, y] = slXY(n),
+      i = n - 1,
+      row = Math.floor(i / 10),
+      col = row % 2 ? 9 - (i % 10) : i % 10;
+    sq += `<rect x="${x - 15.2}" y="${y - 14.6}" width="30.4" height="30.4" rx="5" fill="#B9577F" fill-opacity=".34"/><rect x="${x - 15.2}" y="${y - 15.4}" width="30.4" height="29.6" rx="5" fill="${n === 100 ? 'url(#slgold)' : PAL[(row * 3 + col * 5 + row * col) % PAL.length]}"/><rect x="${x - 15.2}" y="${y - 15.4}" width="30.4" height="29.6" rx="5" fill="url(#slsq)"/>`;
+    num += `<text x="${x - 12.6}" y="${y - 6}" class="slnum">${n}</text>`;
+  }
+  {
+    const [x, y] = slXY(100);
+    let st = '';
+    for (let j = 0; j < 10; j++) {
+      const a = -Math.PI / 2 + (j * Math.PI) / 5,
+        q = j % 2 ? 3.4 : 7.6;
+      st += (j ? 'L' : 'M') + (x + 2 + q * Math.cos(a)).toFixed(1) + ' ' + (y + 3 + q * Math.sin(a)).toFixed(1);
+    }
+    num += `<path d="${st}Z" fill="#fff" stroke="#D98A00" stroke-width="1.4" stroke-linejoin="round"/>`;
+  }
+  let lad = '',
+    sld = '',
+    k = 0;
+  const f1 = v => v.toFixed(1);
+  for (const [f0, t] of Object.entries(J)) {
+    const f = +f0;
+    if (t > f) {
+      let [x1, y1] = slXY(f),
+        [x2, y2] = slXY(t);
+      const dx = x2 - x1,
+        dy = y2 - y1,
+        L = Math.hypot(dx, dy),
+        ux = dx / L,
+        uy = dy / L,
+        nx = -uy * 5.6,
+        ny = ux * 5.6;
+      x1 -= ux * 7;
+      y1 -= uy * 7;
+      x2 += ux * 7;
+      y2 += uy * 7;
+      const LL = L + 14;
+      const rl = q => `M${f1(x1 + nx * q)} ${f1(y1 + ny * q)}L${f1(x2 + nx * q)} ${f1(y2 + ny * q)}`,
+        rails = rl(1) + rl(-1);
+      let rg = '',
+        nl = '';
+      const kk = Math.max(3, Math.round(LL / 9.5));
+      for (let j = 1; j < kk; j++) {
+        const px = x1 + ((x2 - x1) * j) / kk,
+          py = y1 + ((y2 - y1) * j) / kk;
+        rg += `M${f1(px + nx)} ${f1(py + ny)}L${f1(px - nx)} ${f1(py - ny)}`;
+        nl += `<circle cx="${f1(px + nx)}" cy="${f1(py + ny)}" r=".75"/><circle cx="${f1(px - nx)}" cy="${f1(py - ny)}" r=".75"/>`;
+      }
+      lad += `<g fill="none" stroke-linecap="round"><path d="${rg}" stroke="#6E3A16" stroke-width="4.2"/><path d="${rg}" stroke="#C98243" stroke-width="2.8"/><path d="${rg}" stroke="#F3C48A" stroke-width=".9" transform="translate(-.3 -.7)"/><path d="${rails}" stroke="#6E3A16" stroke-width="5.4"/><path d="${rails}" stroke="#DD9A56" stroke-width="3.9"/><path d="${rails}" stroke="#FFE0B0" stroke-width="1.1" transform="translate(-.8 -.6)"/><g fill="#7A431B" stroke="none">${nl}</g></g>`;
+    } else {
+      const S = slSlide(f, t),
+        [ex, ey] = slXY(t),
+        [sx, sy] = slXY(f),
+        [c1, c2, c3] = SL_SLC[k++ % SL_SLC.length];
+      const p0 = S.at(0),
+        p1 = S.at(0.05),
+        q0 = S.at(1),
+        q1 = S.at(0.95),
+        ang2 = (Math.atan2(q0[1] - q1[1], q0[0] - q1[0]) * 180) / Math.PI;
+      let off = q => {
+        let d = '';
+        for (let j = 0; j <= 22; j++) {
+          const u = 0.03 + (j / 22) * 0.94,
+            a = S.at(u),
+            b = S.at(Math.min(1, u + 0.01)),
+            c = S.at(Math.max(0, u - 0.01)),
+            tx = b[0] - c[0],
+            ty = b[1] - c[1],
+            m = Math.hypot(tx, ty) || 1;
+          d += (j ? 'L' : 'M') + f1(a[0] - (ty / m) * q) + ' ' + f1(a[1] + (tx / m) * q);
+        }
+        return d;
+      };
+      sld +=
+        `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${S.d}" stroke="${c3}" stroke-width="16.4"/><path d="${S.d}" stroke="${c1}" stroke-width="14.4"/><path d="${S.d}" stroke="${c3}" stroke-opacity=".55" stroke-width="9.6"/><path d="${S.d}" stroke="${c2}" stroke-width="8.2" transform="translate(.4 .7)"/><path d="${S.d}" stroke="${c1}" stroke-opacity=".75" stroke-width="3.2" transform="translate(.6 1)"/><path d="${off(5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><path d="${off(-5.9)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/></g>` +
+        `<g transform="translate(${ex} ${ey}) rotate(${ang2.toFixed(1)})"><path d="M-3-8.2Q10-13 11.4 0Q10 13-3 8.2Z" fill="${c3}"/><path d="M-3-7.2Q9-11.6 10.2 0Q9 11.6-3 7.2Z" fill="${c1}"/><path d="M-4-4.2Q6.4-7.4 7.2 0Q6.4 7.4-4 4.2Z" fill="${c2}"/></g>` +
+        `<g transform="translate(${sx} ${sy})"><circle r="11.4" fill="${c3}"/><circle r="10.3" fill="${c1}"/><circle r="10.3" fill="url(#slring)"/><circle r="6.9" fill="${c3}"/><circle r="6.1" cy=".7" fill="#1B0E2A" fill-opacity=".62"/><path d="M-7.9-3.7A8.7 8.7 0 0 1-1.6-8.5" stroke="#fff" stroke-opacity=".9" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>`;
+    }
+  }
+  const strip = `<rect x="0" y="324" width="320" height="28" rx="10" fill="#fff" fill-opacity=".9"/><rect x="0" y="324" width="320" height="28" rx="10" fill="url(#slsq)"/><text x="80" y="341.6" class="slstart">START</text><path d="M120 338h18m-4.5-4.5l4.5 4.5-4.5 4.5" stroke="#E0357F" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  SL_ART[lay] =
+    `<defs><linearGradient id="slsq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#A33A6C" stop-opacity=".07"/></linearGradient><linearGradient id="slgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE071"/><stop offset="1" stop-color="#FFB21A"/></linearGradient><linearGradient id="slring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><linearGradient id="slfr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3D3"/><stop offset="1" stop-color="#E45A99"/></linearGradient><filter id="slsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.6" stdDeviation="2" flood-color="#5A1238" flood-opacity=".38"/></filter></defs><rect x="0" y="0" width="320" height="320" rx="6" fill="#F49BC0"/>${sq}<g filter="url(#slsh)">${lad}${sld}</g>${num}${strip}`;
+  return SL_ART[lay];
+}
+/* board scale + pawn placement (pawns are HTML, moved with CSS transforms) */
+function slK() {
+  const sv = document.querySelector('.gp-sl svg.slb');
+  if (!sv) return null;
+  const r = sv.getBoundingClientRect(),
+    w = sv.parentElement.getBoundingClientRect();
+  return { k: r.width / 320, ox: r.left - w.left, oy: r.top - w.top };
+}
+function slFit() {
+  const mid = document.querySelector('.gp-sl .gp-mid'),
+    bw = mid && mid.querySelector('.slbw');
+  if (!bw) return;
+  const r = mid.getBoundingClientRect();
+  const k = Math.min((r.width - 26) / 320, (r.height - 30) / 352);
+  bw.style.width = Math.floor(320 * k) + 'px';
+  bw.style.height = Math.floor(352 * k) + 'px';
+}
+function slSet(p, x, y, extra) {
+  const el = document.getElementById('slpw-' + p),
+    K = slK();
+  if (!el || !K) return;
+  el.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-50%)${extra || ''}`;
+}
+function slPlace(g) {
+  P.forEach(p => {
+    const [x, y] = slAt(g.pos[p], p, g.pos);
+    slSet(p, x, y);
+  });
+}
+function slRun(g, A) {
+  const disc = document.getElementById('sl-disc'),
+    mv = A.mv,
+    p = mv.by,
+    o = other(p);
+  const hops = mv.land > mv.from ? mv.land - mv.from : 0,
+    ride = mv.to !== mv.land,
+    T1 = SL_SPIN_MS + 450,
+    T2 = T1 + hops * SL_HOP_MS,
+    TP = T2 + (ride ? 500 : 0),
+    T3 = TP + (ride ? SL_RIDE_MS : 0),
+    END = T3 + 250;
+  const easeOut = u => 1 - Math.pow(1 - u, 4),
+    io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+  let popped = false,
+    hinted = false;
+  {
+    const [ox, oy] = slAt(g.pos[o], o, {});
+    slSet(o, ox, oy);
+  }
+  const tick = now => {
+    const t = (now - A.t0) * gnSpeed();
+    const el = document.getElementById('slpw-' + p);
+    if (!el || !el.isConnected) {
+      A.done = true;
+      return;
+    }
+    if (disc && disc.isConnected) {
+      const u = Math.min(1, t / SL_SPIN_MS),
+        ang = A.a0 + (A.a1 - A.a0) * easeOut(u);
+      disc.style.transform = `rotate(${ang}deg)`;
+      const slot = Math.floor(ang / 60);
+      if (A.rk != null && slot !== A.rk && u < 1) {
+        try {
+          gnFx('ratchet');
+        } catch (e) {
+          report(e);
+        }
+      }
+      A.rk = slot;
+    }
+    let x,
+      y,
+      lift = 0;
+    if (t < T1) {
+      [x, y] = slAt(mv.from, p, {});
+    } else if (t < T2) {
+      const s = (t - T1) / SL_HOP_MS,
+        k = Math.floor(s),
+        u = s - k;
+      const [ax, ay] = slAt(mv.from + k, p, {}),
+        [bx, by] = slAt(mv.from + k + 1, p, {});
+      const e = k === hops - 1 ? 1 - Math.pow(1 - u, 2) : u;
+      x = ax + (bx - ax) * e;
+      y = ay + (by - ay) * e;
+      lift = Math.sin(u * Math.PI) * 5;
+      if (A.hk !== k) {
+        A.hk = k;
+        try {
+          gnFx('note', { pitch: 1 + k * 0.07 });
+        } catch (e) {
+          report(e);
+        }
+      }
+    } else if (t < TP) {
+      [x, y] = slAt(mv.land, p, {});
+      if (!popped) {
+        popped = true;
+        slGlow(mv.land, mv.to > mv.land ? '#2DB34A' : '#E5322B');
+      }
+    } else if (t < T3) {
+      const u = (t - TP) / SL_RIDE_MS,
+        up = mv.to > mv.land,
+        c = slCurve(mv.land, mv.to);
+      [x, y] = c(io(u));
+      try {
+        if (up) {
+          const r = Math.floor(io(u) * 7);
+          if (A.rr !== r) {
+            A.rr = r;
+            gnFx('tok', { pitch: 1 + r * 0.05 });
+          }
+        } else if (!A.wh) {
+          A.wh = 1;
+          gnFx('whoosh');
+        }
+      } catch (e) {
+        report(e);
+      }
+      if (!popped) {
+        popped = true;
+        slGlow(mv.land, up ? '#2DB34A' : '#E5322B');
+      }
+    } else {
+      [x, y] = slAt(mv.to, p, g.pos);
+      if (!hinted) {
+        hinted = true;
+        slGlow(mv.to, PCOL[p]);
+      }
+    }
+    slSet(p, x, y, lift ? ` translateY(${(-lift).toFixed(1)}px) scale(1.06)` : '');
+    if (t < END) requestAnimationFrame(tick);
+    else {
+      A.done = true;
+      if (disc && disc.isConnected) disc.style.transform = `rotate(${slRest(g.spin)}deg)`;
+      slPlace(g);
+      if (g.status === 'done') {
+        const c = document.getElementById('sl-cap');
+        if (c) c.classList.add('show');
+      }
+      if (g.status === 'active' && g.turn === me && p !== me) {
+        const pill = document.querySelector('.gp-sl .gp-pill');
+        if (pill) pill.classList.add('go');
+      }
+    }
+  };
+  {
+    const c = document.getElementById('sl-cap');
+    if (c) c.classList.remove('show');
+  }
+  requestAnimationFrame(tick);
+}
+/* one calm landing glow on a square */
+function slGlow(n, col) {
+  const bw = document.querySelector('.gp-sl .slbw'),
+    K = slK();
+  if (!bw || !K || !n) return;
+  const [x, y] = slXY(n);
+  const d = document.createElement('div');
+  d.className = 'slglow';
+  d.style.setProperty('--c', col);
+  d.style.transform = `translate(${(K.ox + (x - 16) * K.k).toFixed(1)}px,${(K.oy + (y - 16) * K.k).toFixed(1)}px)`;
+  d.style.width = d.style.height = (32 * K.k).toFixed(1) + 'px';
+  bw.appendChild(d);
+  setTimeout(() => d.remove(), 900);
+}

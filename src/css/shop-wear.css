@@ -1,0 +1,57 @@
+.gnw-wp {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 4px;
+  cursor: pointer;
+}
+.gnw-wpi,
+.gnw-wbig {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 40%, #fff 0, #f3eef9 70%);
+  overflow: hidden;
+}
+.gnw-wim {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gnw-wbig {
+  width: min(300px, 70vw);
+  height: min(300px, 70vw);
+  margin: 8px auto;
+}
+.gnw-wsp {
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 34px auto;
+  border-radius: 50%;
+  border: 3px solid #d9cfe8;
+  border-top-color: #9b6bff;
+  animation: gnwsp 1s linear infinite;
+}
+.gnw-wbig .gnw-wsp {
+  margin-top: 44%;
+}
+@keyframes gnwsp {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gnw-wp .gni3-b {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+}
+.gni3-c.gnw-orig {
+  background: conic-gradient(#e4507e, #ffd23f, #2ec4b6, #9b6bff, #e4507e);
+}
+.gni3-c.gnw-orig i {
+  font-size: 9px;
+}

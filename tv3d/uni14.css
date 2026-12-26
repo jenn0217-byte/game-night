@@ -1,4 +1,4 @@
-/* uni14-p1 TV: ring of big stars round the winner, bigger name block; how-to cards fill the card; menu tile row clear */
+/* TV: ring of big stars round the winner, bigger name block; how-to cards fill the card; menu tile row clear */
 .u14ring{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none;z-index:0}
 .u14ring i{position:absolute;width:var(--s,4.4rem);height:var(--s,4.4rem);margin:calc(var(--s,4.4rem)/-2) 0 0 calc(var(--s,4.4rem)/-2);transform:translate(var(--x),var(--y));animation:u14tw 1.8s ease-in-out var(--w,0s) infinite both}
 .u14ring i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.2rem rgba(255,255,255,.9))}

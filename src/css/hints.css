@@ -1,0 +1,12 @@
+.m3hint {
+  top: 8px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: 8px !important;
+  transform: none !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body:has(.chsave) .chfig {
+  height: clamp(210px, 31vh, 300px) !important;
+}

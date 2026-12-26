@@ -1,0 +1,105 @@
+.setme .setfig {
+  width: 104px;
+  height: 148px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--gn-pink, #f2559a) 10%, transparent),
+    color-mix(in srgb, var(--gn-pink, #f2559a) 24%, transparent)
+  );
+}
+.setme .setfig svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 152px !important;
+  max-width: none !important;
+  transform: translate(-50%, -52%);
+}
+.proffig {
+  width: 96px;
+  height: 132px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--gn-pink, #f2559a) 10%, transparent),
+    color-mix(in srgb, var(--gn-pink, #f2559a) 24%, transparent)
+  );
+}
+.proffig svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 136px !important;
+  max-width: none !important;
+  transform: translate(-50%, -52%);
+}
+html.dark body .gp-sheet.profsheet {
+  background: #1c1e27 !important;
+  color: #f4f2f8 !important;
+}
+html.dark .profsheet :is(h3, b) {
+  color: #f4f2f8 !important;
+}
+html.dark .profsheet :is(.sub, small, .profstats span) {
+  color: #b9bdcb !important;
+}
+html.dark .profsheet :is(.profstats div, .ach:not(.ok)) {
+  background: #2a2d3a !important;
+}
+html.dark .profsheet .profcoins > * {
+  background: #2a2d3a !important;
+  color: #f4f2f8 !important;
+}
+.profsheet .proftop {
+  gap: 16px;
+  text-align: left;
+}
+.profsheet .proftop h3,
+.profsheet .proftop .sub {
+  text-align: left;
+}
+.profsheet .ach:not(.ok) {
+  opacity: 1;
+  filter: none;
+}
+.profsheet .ach:not(.ok) i {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.profsheet .ach.ok {
+  background: color-mix(in srgb, var(--gn-pink, #f2559a) 18%, var(--surface)) !important;
+}
+.profsheet .ach small {
+  font-size: 0.66rem;
+}
+.profsheet .profcoins > * {
+  background: var(--soft) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--ink) !important;
+}
+#view .setcard .btn.ghost {
+  background: color-mix(in srgb, var(--ink) 8%, transparent) !important;
+  border-radius: 99px !important;
+  padding: 8px 14px !important;
+}
+#view .setme .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 350px) {
+  #hsearch {
+    padding-right: 2px !important;
+  }
+  .surp svg {
+    display: none !important;
+  }
+  .chtab {
+    font-size: 11px !important;
+    letter-spacing: -0.02em;
+  }
+}

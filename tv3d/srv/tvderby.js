@@ -1,18 +1,18 @@
 /* Made by tools/one-phone-rules.js from server/games/tvderby.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// derby-tv-p1 derby-tv-p2 Home Run Derby on the TV, Wii Sports batting style. Each player takes a full turn at the plate (10 pitches by
+// Each player takes a full turn at the plate (10 pitches by
 // default) while everyone watches; most home runs wins, total home run distance breaks a tie, and a dead heat is a real tie.
 // The phone is the bat: swing it like a bat when the ball reaches the plate (no motion sensor: tap the big button).
-// Timing is judged on the SERVER CLOCK at the moment the bat meets the ball (the phone sends the time of its swing peak),
+// Timing is judged on the SERVER CLOCK at the moment the bat meets the ball (the phone sends the time of its swing peak)
 // minus a TV display allowance, so phone lag and TV lag do not turn every swing "late". Early pulls to left field, late goes right.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const LAT = 80;        // ms: the TV shows the ball a little late (HDMI, Fire TV), so people swing a little late
-const WIN = 200;       // ms either side of perfect that still makes contact (derby-tv-p2: a bit kinder, Wii-like)
+const WIN = 200;       // ms either side of perfect that still makes contact
 const PERF = 55;       // ms either side that is a "perfect" barrel
 const EARLY = .35;     // a swing before the ball is 35% of the way to the plate is a practice wave: ignored, the pitch is not used up
-const CALMAX = 120;    // derby-tv-p2: each batter's own timing allowance (TV + phone + reaction lag), learned from their swings, capped
+const CALMAX = 120;    // each batter's own timing allowance (TV + phone + reaction lag), learned from their swings, capped
 const WINDUP = 1700;   // pitcher's windup before the ball leaves the hand
 /* pitch list for one turn: starts gentle, gets trickier. t = ms from the hand to the plate */
 const PT = {
@@ -63,23 +63,23 @@ function windup(st, ctx) {
   ctx.cancel(st.tm);
   // a player whose phone is gone still gets their turn played out (auto swing, so the game never stalls)
   const s = st.P[st.cur];
-  if (!ctx.isOn(s) || st.auto[s]) { const k = ppLv(ctx, s, true), off = (r() - .5) * 170 * k; st.tm = ctx.after(rel + t + off - now + LAT, () => swing(st, ctx, s, { at: st.pitch.at + off + LAT, pow: k < 1 ? .75 + r() * .2 : .5 + r() * .4, how: 'auto' })); /* pp-p1 lv */ return }
+  if (!ctx.isOn(s) || st.auto[s]) { const k = ppLv(ctx, s, true), off = (r() - .5) * 170 * k; st.tm = ctx.after(rel + t + off - now + LAT, () => swing(st, ctx, s, { at: st.pitch.at + off + LAT, pow: k < 1 ? .75 + r() * .2 : .5 + r() * .4, how: 'auto' })); /* lv */ return }
   st.tm = ctx.after(rel + t + WIN + LAT + 450 - now, () => { if (st.phase === 'pitch' && !st.swung) result(st, ctx, { kind: 'take', off: null }) });
 }
 function swing(st, ctx, s, m) {
   if (st.phase !== 'pitch' || st.swung || s !== st.P[st.cur]) return;
   const p = st.pitch, at = num(m.at, p.rel - 5000, p.at + 5000, Date.now());
-  if (at < p.rel + p.t * EARLY) return; // derby-tv-p2: a wave before the ball is well on its way does not count (and does not use the pitch up)
+  if (at < p.rel + p.t * EARLY) return; // a wave before the ball is well on its way does not count (and does not use the pitch up)
   st.swung = { at, pow: num(m.pow, 0, 1, .6), how: m.how === 'tap' ? 'tap' : m.how === 'auto' ? 'auto' : 'swing' };
-  // derby-tv-p2: the batter's own learned allowance (starts from what their phone remembers from earlier games)
+  // the batter's own learned allowance (starts from what their phone remembers from earlier games)
   st.cal = st.cal || {}; st.ncal = st.ncal || {};
   if (st.cal[s] == null) st.cal[s] = num(m.cal, -CALMAX, CALMAX, 0);
-  const raw = at - LAT - p.at, cal = st.swung.how === 'auto' ? 0 : st.cal[s], off = (raw - cal) * (st.swung.how !== 'auto' ? ppLv(ctx, s, false) : 1); /* pp-p1 lv */
+  const raw = at - LAT - p.at, cal = st.swung.how === 'auto' ? 0 : st.cal[s], off = (raw - cal) * (st.swung.how !== 'auto' ? ppLv(ctx, s, false) : 1); /* lv */
   // learn: only from real attempts near the ball (not wild waves), slowly, and capped so it helps lag, not bad swings
   if (st.swung.how !== 'auto' && Math.abs(raw) <= 320) { st.ncal[s] = (st.ncal[s] || 0) + 1; const k = st.ncal[s] < 3 ? .35 : .2; st.cal[s] = Math.round(Math.max(-CALMAX, Math.min(CALMAX, cal + (raw - cal) * k))) }
   st.swung.off = off; st.swung.raw = raw;
   // a motion swing is sent the moment it starts; its power follows ~0.1 s later ('swpow'). Wait for it briefly, never long.
-  // ...but never past the moment the ball reaches the bat on the TV (then the first guess of power is used)
+  // but never past the moment the ball reaches the bat on the TV (then the first guess of power is used)
   const hold = Math.min(140, p.at + Math.max(-WIN, Math.min(WIN, off)) - 25 - Date.now());
   if (m.early && st.swung.how === 'swing' && hold > 0) { ctx.cancel(st.tm); st.tm = ctx.after(hold, () => decide(st, ctx)); return }
   decide(st, ctx);
@@ -90,7 +90,7 @@ function decide(st, ctx) {
   const c = contact(off, st.swung.pow, st.swung.how, ctx.rng || Math.random);
   c.how = st.swung.how; c.pow = Math.round(st.swung.pow * 100) / 100; c.raw = Math.round(raw); c.cal = st.cal[s];
   if (c.kind === 'miss') c.late = off > 0;
-  // derby-tv-p2: decide NOW (no waiting for the ball), so the TV can turn the ball around the moment the bat meets it.
+  // decide NOW (no waiting for the ball), so the TV can turn the ball around the moment the bat meets it.
   // show = server time the bat meets the ball on the TV picture; the TV keeps the ball coming until then.
   c.show = Math.round(p.at + Math.max(-WIN, Math.min(WIN, off)));
   result(st, ctx, c);
@@ -103,7 +103,7 @@ function result(st, ctx, c) {
   try { require('fs').appendFileSync(require('path').join(__dirname, '..', '..', 'data', 'throws.log'), JSON.stringify({ at: new Date().toISOString(), g: 'derby', seat: s, c }) + '\n') } catch (_) { }
   st.n++; st.dl = 0; ctx.cancel(st.tm);
   const ms = c.kind === 'hr' ? 5200 : c.kind === 'hit' || c.kind === 'pop' ? 3600 : c.kind === 'foul' ? 2800 : 2000;
-  const ahead = st.pitch ? Math.max(0, (c.show || st.pitch.at) - Date.now()) : 0; // derby-tv-p2: an early swing is decided early, but the show starts at the plate
+  const ahead = st.pitch ? Math.max(0, (c.show || st.pitch.at) - Date.now()) : 0; // an early swing is decided early, but the show starts at the plate
   st.tm = ctx.after(ms + ahead, () => windup(st, ctx));
 }
 function tally(st, ctx) { st.phase = 'tally'; st.pitch = null; st.dl = Date.now() + 4200; ctx.cancel(st.tm); st.tm = ctx.after(4200, () => next(st, ctx)) }
@@ -135,7 +135,7 @@ module.exports = {
       if (m.a === 'go') turn(st, ctx); return;
     }
     if (s !== st.P[st.cur]) return;
-    if (st.phase === 'turn' && m.a === 'ready') { if (st.dl - Date.now() <= 400) return; /* dready-p1: a second tap must not start the wait again */ ctx.cancel(st.tm); st.tm = ctx.after(400, () => windup(st, ctx)); st.dl = Date.now() + 400; return }
+    if (st.phase === 'turn' && m.a === 'ready') { if (st.dl - Date.now() <= 400) return; /* a second tap must not start the wait again */ ctx.cancel(st.tm); st.tm = ctx.after(400, () => windup(st, ctx)); st.dl = Date.now() + 400; return }
     if (m.a === 'grip') { ctx.toTV({ t: 'skin', a: 'grip', on: !!m.on, sw: !!m.sw }); return }
     if (m.a === 'swing') swing(st, ctx, s, m);
     if (m.a === 'swpow' && st.phase === 'pitch' && st.swung && !st.swung.done && st.pitch && +m.k === st.pitch.k) { st.swung.pow = num(m.pow, 0, 1, st.swung.pow); ctx.cancel(st.tm); decide(st, ctx) }

@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsea.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// sea-tv-p1 Sea Battle on the TV (Dec 2), 2-5 players. Everyone hides a fleet; every volley each player secretly picks
+// Sea Battle on the TV, 2-5 players. Everyone hides a fleet; every volley each player secretly picks
 // 3 shots on any rivals' seas from their phone, then the TV fires them all one by one (splash, hit, sunk). A fleet that is
 // all sunk is out; the last fleet afloat wins. Same ship rules as the phone game (ships never touch, even at the corners).
 // Ties: fleets sunk in the same volley share their place; if the last ones go down together it's a tie.
@@ -101,7 +101,7 @@ module.exports = {
     return { P, phase: 'setup', n: FLEETS[sv.n] ? +sv.n : (P.length > 3 ? 7 : 8), volley: 0, fleet: {}, marks: z(() => ({})), sunkCells: z(() => []), out: {}, ready: {}, picks: {}, locked: {},
       shots: {}, hits: {}, sank: {}, scores: z(0), reveal: null, dl: 0, opts: o };
   },
-  gone(st, s, ctx) { if (!st.P.some(x => ctx.isOn(x))) return; // gonx-p1 the others don't wait for someone who left
+  gone(st, s, ctx) { if (!st.P.some(x => ctx.isOn(x))) return; // the others don't wait for someone who left
     if (st.phase === 'place' && st.P.every(x => st.ready[x] || !ctx.isOn(x))) { ctx.cancel(st.tm); st.dl = Date.now() + 1200; st.tm = ctx.after(1200, () => aim(st, ctx)) }
     else if (st.phase === 'aim' && alive(st).every(x => st.locked[x] || !ctx.isOn(x)) && st.dl - Date.now() > 800) { ctx.cancel(st.tm); st.dl = Date.now() + 800; st.tm = ctx.after(800, () => resolve(st, ctx)) } },
   input(st, s, m, ctx) {

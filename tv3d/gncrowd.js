@@ -1,7 +1,4 @@
-/* gncr-p1 crowd reaction after a throw (Darts, Archery, Cornhole): a small framed picture, bottom left, with the
-   thrower and the other players' own 3D characters in front of a stand of fans who jump, clap or slump.
-   GNCR.cue(W, 'win'|'clap'|'sad', thrower, players, ms) starts it; GNCR.frame(W, now) draws it after the game's own picture.
-   Off: ?gncr=0 or window.__gncrOff */
+/* crowd reaction after a throw (Darts, Archery, Cornhole): a small framed picture, bottom left, with the thrower and the other players' own 3D characters in front of a stand of fans who jump, clap or slump. GNCR.cue(W, 'win'|'clap'|'sad', thrower, players, ms) starts it; GNCR.frame(W, now) draws it after the game's own picture. __gncrOff */
 (() => {
   if (window.GNCR) return;
   const OFF = /[?&]gncr=0/.test(location.search), on = () => !OFF && !window.__gncrOff, L = () => window.L;

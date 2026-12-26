@@ -1,0 +1,162 @@
+:root {
+  --t-screen: 0.3s;
+}
+#view.enter > *:nth-child(n + 5) {
+  animation-delay: 0.08s;
+}
+/* phone home: 2x2 big icon buttons, each its own colour */
+.u10trio.u12g {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+}
+.u10trio.u12g > button {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 12px 12px !important;
+  min-height: 78px !important;
+  text-align: left !important;
+  border-radius: 22px !important;
+}
+.u10trio.u12g > button:nth-child(1) {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+.u10trio.u12g > button:nth-child(2) {
+  background: #ffe2d2 !important;
+}
+.u10trio.u12g > button:nth-child(3) {
+  background: #d3f1e3 !important;
+}
+.u10trio.u12g > button:nth-child(4) {
+  background: #e7deff !important;
+}
+.u10trio.u12g :is(.u12ic, .gnshic, .islic, .chpf) {
+  width: 54px !important;
+  height: 54px !important;
+  flex: none;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  display: grid !important;
+  place-items: center !important;
+  font-size: 36px !important;
+}
+.u10trio.u12g .u12ic {
+  background: transparent;
+}
+.u10trio.u12g .u12ic svg {
+  width: 50px;
+  height: 50px;
+}
+.u10trio.u12g .gnshic svg {
+  width: 42px !important;
+  height: 42px !important;
+}
+.u10trio.u12g .chpf :is(svg, img) {
+  width: 46px !important;
+  height: 50px !important;
+}
+.u10trio.u12g :is(.u12tx, .gnshtx, .isltx, .chprompt > span:not(.chpf)) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  min-width: 0;
+}
+.u10trio.u12g b {
+  font-size: 17px !important;
+  line-height: 1.15 !important;
+  font-weight: 700 !important;
+}
+.u10trio.u12g > button:nth-child(1) b {
+  color: #fff !important;
+}
+.u10trio.u12g .u12tx b {
+  white-space: nowrap;
+}
+html.dark .u10trio.u12g > button:nth-child(1) {
+  background: #c2337a !important;
+}
+html.dark .u10trio.u12g > button:nth-child(2) {
+  background: #4a3430 !important;
+}
+html.dark .u10trio.u12g > button:nth-child(3) {
+  background: #27443a !important;
+}
+html.dark .u10trio.u12g > button:nth-child(4) {
+  background: #3a3350 !important;
+}
+html.dark .u10trio.u12g :is(.gnshic, .islic, .chpf) {
+  background: rgba(255, 255, 255, 0.1);
+}
+html.dark .u10trio.u12g > button:not(:nth-child(1)) b {
+  color: #f4eef6 !important;
+}
+.u10trio.u12g .chpf {
+  overflow: hidden;
+  border-radius: 50% !important;
+}
+.u10trio.u12g .chpf svg.u12face {
+  width: 54px !important;
+  height: 54px !important;
+}
+/* maker held sideways: character on the left, choices on the right */
+@media (orientation: landscape) and (max-height: 620px) {
+  .wrap:has(#chx) {
+    max-width: min(100%, 980px) !important;
+  }
+  .wrap:has(#chx) > :first-child:not(#view) {
+    display: none !important;
+  }
+  #chx.m3 {
+    display: grid !important;
+    grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: start;
+  }
+  #chx > .chstage {
+    grid-column: 1;
+    grid-row: 1/4;
+    position: sticky;
+    top: 8px;
+    height: calc(100vh - 150px) !important;
+    min-height: 180px;
+    margin: 0 !important;
+  }
+  #chx > .chstage canvas.m3c {
+    width: 100% !important;
+    height: calc(100% - 22px) !important;
+  }
+  #chx > .chtabs {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0 !important;
+  }
+  #chx > .chbtns {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0 0 6px !important;
+    justify-content: flex-start !important;
+  }
+  #chx > .chbtns .btn {
+    padding: 8px 14px !important;
+    min-height: 0 !important;
+    font-size: 14px !important;
+    flex: none !important;
+    width: auto !important;
+  }
+  #chx > .chpanel {
+    grid-column: 2;
+    grid-row: 3;
+    padding-bottom: 16px;
+  }
+  .u10done {
+    left: max(16px, calc(50vw - 474px)) !important;
+    right: auto !important;
+    transform: none !important;
+    width: calc(min(100vw, 980px) * 0.42 - 26px) !important;
+    bottom: 10px !important;
+  }
+}

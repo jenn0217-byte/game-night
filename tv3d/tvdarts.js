@@ -1,8 +1,5 @@
-/* darts-p3: detailed pub cabinet (Dec 3). darts-p1 Darts on the TV, Wii style. TV: a pub wall with a real-size board (three.js), seen from the oche; your character
-   stands at the side, the reticle shows where you are aiming, the dart flies from your hand and sticks. Phones: drag on the
-   little board to aim, then hold the button and flick the phone forward like a dart (swipe up if there is no motion). Not too
-   hard, not too soft: a weak flick drops low, a hard one flies high. Uses the swing kit (swk-p1). The server decides the score. */
-(function () { /* darts-p2 */
+/* detailed pub cabinet. TV: a pub wall with a real-size board (three.js), seen from the oche; your character stands at the side, the reticle shows where you are aiming, the dart flies from your hand and sticks. Phones: drag on the little board to aim, then hold the button and flick the phone forward like a dart (swipe up if there is no motion). Not too hard, not too soft: a weak flick drops low, a hard one flies high. Uses the swing kit. The server decides the score. */
+(function () {
   const { esc } = L, K = window.SWK; if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -37,17 +34,17 @@
 .dtsetup .ppl{display:flex;gap:16px}.dtsetup .ppl .fig{width:110px;height:150px}.dtsetup .ppl div{text-align:center;font-weight:900;font-size:22px}
 @keyframes dtin{from{transform:translateX(-110%)}}@keyframes dtup{from{transform:translate(-50%,60px);opacity:0}}@keyframes dtup2{from{transform:translate(-50%,-40%);opacity:0}}
 @keyframes dtpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes dtflick{0%,100%{transform:rotate(25deg)}50%{transform:rotate(-30deg)}}
-/* phone */
+
 .dtc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;user-select:none;-webkit-user-select:none}
 .dthd{display:flex;justify-content:space-between;align-items:baseline}.dthd b{font-size:24px;font-weight:900}.dthd span{font-size:15px;font-weight:800;opacity:.7}
 .dtaim{position:relative;flex:1;min-height:170px;border-radius:20px;overflow:hidden;background:#123222;touch-action:none}.dtaim canvas{position:absolute;inset:0;width:100%;height:100%}
 .dtaim small{position:absolute;left:12px;bottom:10px;width:56px;line-height:1.2;text-align:left;color:#fff;font-size:13px;font-weight:800;opacity:.8;pointer-events:none}
 .dtc .skpad{--sk1:#2bb673;--sk2:#17824e;--sk3:#0d5a35}
-.dtres{width:150px;margin:0 auto 6px}.dtmodes{display:flex;flex-direction:column;gap:8px}.dtmodes .btn{display:block;text-align:left;font-size:20px;height:auto!important;border-radius:24px!important;padding:12px 22px!important}.dtmodes .btn small{display:block;font-size:14px!important;line-height:1.25;opacity:.9;font-weight:700;margin-top:3px}:root:root:root .dtmodes .btn:not(.ghost) small{color:#fff!important;-webkit-text-fill-color:#fff!important}/* spx-p3 */
+.dtres{width:150px;margin:0 auto 6px}.dtmodes{display:flex;flex-direction:column;gap:8px}.dtmodes .btn{display:block;text-align:left;font-size:20px;height:auto!important;border-radius:24px!important;padding:12px 22px!important}.dtmodes .btn small{display:block;font-size:14px!important;line-height:1.25;opacity:.9;font-weight:700;margin-top:3px}:root:root:root .dtmodes .btn:not(.ghost) small{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .dtlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.dtlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.dtlist div b{margin-left:auto}.dtlist .av{width:30px;height:30px}
 `; document.head.appendChild(st) }
 
-  /* ---------- the board, drawn once ---------- */
+  /* the board, drawn once */
   function boardCanvas(n) {
     const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), k = n / 2 / BR.edge, C = n / 2; x.translate(C, C);
     x.fillStyle = '#141414'; x.beginPath(); x.arc(0, 0, BR.edge * k, 0, 7); x.fill();
@@ -63,20 +60,20 @@
     return c;
   }
 
-  /* ---------- the TV ---------- */
+  /* the TV */
   let W = null;
-  const AIMC = [.05, BY + .03, 1.05]; // darts-p4 closer: bigger board // where the thrower's eyes are while aiming
+  const AIMC = [.05, BY + .03, 1.05]; // closer: bigger board // where the thrower's eyes are while aiming
   window.__dt = () => W;
-  /* gncr-p1 */ if (!window.GNCR && !document.getElementById('gncrjs')) { const q = document.createElement('script'); q.id = 'gncrjs'; q.src = ((document.currentScript && document.currentScript.src) || '/games/').replace(/[^/]*$/, '') + 'gncrowd.js?v=1'; document.head.appendChild(q) }
+   if (!window.GNCR && !document.getElementById('gncrjs')) { const q = document.createElement('script'); q.id = 'gncrjs'; q.src = ((document.currentScript && document.currentScript.src) || '/games/').replace(/[^/]*$/, '') + 'gncrowd.js?v=1'; document.head.appendChild(q) }
   function build(el, T) {
     const cv = el.querySelector('canvas.dtcv');
     const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.1;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#10231b'); scene.fog = new T.Fog('#10231b', 7, 16);
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 }); scene.background = new T.Color('#10231b'); scene.fog = new T.Fog('#10231b', 7, 16);
     const cam = new T.PerspectiveCamera(38, 16 / 9, .02, 40);
     scene.add(new T.HemisphereLight('#fff1dc', '#3a2a1a', 1.3));
     const spot = new T.SpotLight('#fff3dc', 24, 6, .55, .45, 1.2); spot.position.set(0, 2.9, 1.1); spot.target.position.set(0, BY, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); scene.add(spot, spot.target); scene.userData.spot = spot; /* sp42-lt */
     const C = K.canvasTex;
-    const wall = new T.Mesh(new T.PlaneGeometry(9, 4.2), new T.MeshStandardMaterial({ map: C(T, 256, 256, (x, w, h) => { // darts-p3 green damask
+    const wall = new T.Mesh(new T.PlaneGeometry(9, 4.2), new T.MeshStandardMaterial({ map: C(T, 256, 256, (x, w, h) => { // green damask
       x.fillStyle = '#1f5a40'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.10)'; for (let i = 0; i < w; i += 64) x.fillRect(i + 60, 0, 4, h);
       const dm = (X, Y) => { x.save(); x.translate(X, Y); x.fillStyle = 'rgba(255,214,120,.16)'; x.beginPath(); x.moveTo(0, -40); x.bezierCurveTo(26, -26, 22, -2, 8, 6); x.bezierCurveTo(24, 14, 22, 34, 0, 44); x.bezierCurveTo(-22, 34, -24, 14, -8, 6); x.bezierCurveTo(-22, -2, -26, -26, 0, -40); x.fill();
         x.fillStyle = 'rgba(255,214,120,.22)'; x.beginPath(); x.arc(0, 4, 7, 0, 7); x.fill(); x.restore() };
@@ -88,7 +85,7 @@
     floor.material.map.repeat.set(6, 6); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 2.9); floor.receiveShadow = true; scene.add(floor);
     const oche = new T.Mesh(new T.BoxGeometry(1.2, .02, .05), new T.MeshStandardMaterial({ color: '#d9b24a', metalness: .6, roughness: .3 })); oche.position.set(0, .01, OCHE); scene.add(oche);
     // the cabinet doors and the board
-    { // darts-p3 a real pub cabinet, outlined, soft cel shading with a lavender shadow
+    { // a real pub cabinet, outlined, soft cel shading with a lavender shadow
       const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((c, i) => { gx.fillStyle = c; gx.fillRect(i, 0, 1, 1) });
       const grad = new T.CanvasTexture(gc); grad.minFilter = grad.magFilter = T.NearestFilter; grad.generateMipmaps = false;
       const toon = (col, map) => new T.MeshToonMaterial({ color: col, gradientMap: grad, map: map || null }), ink = new T.MeshBasicMaterial({ color: '#2a1a33', side: T.BackSide });
@@ -108,7 +105,7 @@
       // doors swung open with chalkboards (Cricket on the left, Count-Up on the right) and chalk trays
       const chalkTex = left => C(T, 256, 512, (x, w, h) => { x.fillStyle = '#273430'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 40; i++) x.fillRect((i * 67) % w, (i * 113) % h, 40, 3);
         x.strokeStyle = x.fillStyle = 'rgba(245,245,235,.85)'; x.lineWidth = 3; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 44px "Fredoka", ui-rounded, system-ui';
-        if (left) { /* rvfix-p1 301 board */ x.fillText('DARTS', w / 2, 44); /* fix4-dt */ x.beginPath(); x.moveTo(20, 80); x.lineTo(w - 20, 80); x.stroke(); const dood = (t1, t2) => { x.font = '800 30px "Fredoka", ui-rounded, system-ui'; for (const r of [70, 50, 30, 10]) { x.beginPath(); x.arc(w / 2, 250, r, 0, 7); x.stroke() } x.beginPath(); x.moveTo(w / 2 - 80, 250); x.lineTo(w / 2 + 80, 250); x.moveTo(w / 2, 170); x.lineTo(w / 2, 330); x.stroke(); x.fillText(t1, w / 2, 390); x.fillText(t2, w / 2, 430) }; /* dchalk-p1 */ dood('Aim for', 'the bull!') } else if (false) { x.fillText('CRICKET', w / 2, 44); x.beginPath(); x.moveTo(w / 2 - 40, 80); x.lineTo(w / 2 - 40, h - 30); x.moveTo(w / 2 + 40, 80); x.lineTo(w / 2 + 40, h - 30); x.stroke(); x.font = '800 34px "Fredoka", ui-rounded, system-ui';
+        if (left) { /* 301 board */ x.fillText('DARTS', w / 2, 44); /* fix4-dt */ x.beginPath(); x.moveTo(20, 80); x.lineTo(w - 20, 80); x.stroke(); const dood = (t1, t2) => { x.font = '800 30px "Fredoka", ui-rounded, system-ui'; for (const r of [70, 50, 30, 10]) { x.beginPath(); x.arc(w / 2, 250, r, 0, 7); x.stroke() } x.beginPath(); x.moveTo(w / 2 - 80, 250); x.lineTo(w / 2 + 80, 250); x.moveTo(w / 2, 170); x.lineTo(w / 2, 330); x.stroke(); x.fillText(t1, w / 2, 390); x.fillText(t2, w / 2, 430) };  dood('Aim for', 'the bull!') } else if (false) { x.fillText('CRICKET', w / 2, 44); x.beginPath(); x.moveTo(w / 2 - 40, 80); x.lineTo(w / 2 - 40, h - 30); x.moveTo(w / 2 + 40, 80); x.lineTo(w / 2 + 40, h - 30); x.stroke(); x.font = '800 34px "Fredoka", ui-rounded, system-ui';
           ['20', '19', '18', '17', '16', '15', 'B'].forEach((t, i) => { const y = 110 + i * 54; x.fillText(t, w / 2, y); const mk = (X, n) => { x.beginPath(); if (n > 0) { x.moveTo(X - 12, y - 12); x.lineTo(X + 12, y + 12) } if (n > 1) { x.moveTo(X + 12, y - 12); x.lineTo(X - 12, y + 12) } if (n > 2) { x.moveTo(X + 16, y); x.arc(X, y, 16, 0, 7) } x.stroke() }; mk(w / 2 - 82, [3, 2, 3, 1, 0, 2, 1][i]); mk(w / 2 + 82, [1, 3, 0, 2, 3, 1, 0][i]) }) }
         else { /* fix5-dt */ x.font = '800 34px "Fredoka", ui-rounded, system-ui'; x.fillText('Good', w / 2, 400); x.fillText('luck!', w / 2, 444); x.beginPath(); x.moveTo(60, 470); x.lineTo(w - 60, 470); x.stroke() }
         x.strokeStyle = '#6b4a2a'; x.lineWidth = 14; x.strokeRect(0, 0, w, h) });
@@ -143,7 +140,7 @@
     const board = new T.Mesh(new T.CylinderGeometry(BR.edge * MM * 1.02, BR.edge * MM * 1.02, .04, 96), new T.MeshStandardMaterial({ color: '#111', roughness: .9 }));
     board.rotation.x = Math.PI / 2; board.position.set(0, BY, .05); board.receiveShadow = true; scene.add(board);
     const face = new T.Mesh(new T.CircleGeometry(BR.edge * MM, 128), new T.MeshStandardMaterial({ map: btex, roughness: .8, toneMapped: false })); face.position.set(0, BY, .0705); face.receiveShadow = true; scene.add(face);
-    { // darts-p3 the metal wire spider: ring wires and the 20 radial wires, slightly raised
+    { // the metal wire spider: ring wires and the 20 radial wires, slightly raised
       const wire = new T.MeshStandardMaterial({ color: '#d8dce4', metalness: .9, roughness: .3 });
       for (const r of [BR.bull, BR.obull, BR.t0, BR.t1, BR.d0, BR.d1]) { const t = new T.Mesh(new T.TorusGeometry(r * MM, .0009, 6, 120), wire); t.position.set(0, BY, .0715); scene.add(t) }
       for (let i = 0; i < 20; i++) { const a = (i + .5) * Math.PI / 10 + Math.PI / 2, r0 = BR.obull * MM, r1 = BR.d1 * MM, L2 = r1 - r0; const w2 = new T.Mesh(new T.CylinderGeometry(.0008, .0008, L2, 5), wire); w2.position.set(Math.cos(a) * (r0 + L2 / 2), BY + Math.sin(a) * (r0 + L2 / 2), .0715); w2.rotation.z = a - Math.PI / 2; scene.add(w2) }
@@ -160,7 +157,7 @@
     W.hand = dartMesh(T, '#ffffff'); W.hand.visible = false; scene.add(W.hand);
     W.raf = requestAnimationFrame(loop); return W;
   }
-  function dartGi(T, S, s) { const own = colOf(S, s), g = window.GNGI ? GNGI.forSeat(S, s, 'dart', own, colOf) : { st: '', col: own }, m = dartMesh(T, g.col); if (g.st) GNGI.dartFlights(T, m, g.col, g.st); return m } /* gigame-p1 */
+  function dartGi(T, S, s) { const own = colOf(S, s), g = window.GNGI ? GNGI.forSeat(S, s, 'dart', own, colOf) : { st: '', col: own }, m = dartMesh(T, g.col); if (g.st) GNGI.dartFlights(T, m, g.col, g.st); return m }
   function dartMesh(T, col) {
     const g = new T.Group(), m1 = new T.MeshStandardMaterial({ color: '#c9ccd4', metalness: .9, roughness: .25 }), m2 = new T.MeshStandardMaterial({ color: col, roughness: .5, side: T.DoubleSide });
     const tip = new T.Mesh(new T.ConeGeometry(.0022, .035, 8), m1); tip.rotation.x = -Math.PI / 2; tip.position.z = -.0175; g.add(tip);
@@ -174,23 +171,22 @@
     if (!W) return; W.raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (now - (W.last || now)) / 1000); W.last = now; const T = W.T; { const sp = W.scene.userData.spot; if (sp) { if (W.spI == null) W.spI = sp.intensity; const g = W.spDim ? W.spI * .22 : W.spI; sp.intensity += (g - sp.intensity) * Math.min(1, dt * 6) } }
     const r = W.cv.getBoundingClientRect(); if (r.width && (W.cv.width !== Math.round(r.width * W.R.getPixelRatio()) || W.cv.height !== Math.round(r.height * W.R.getPixelRatio()))) { W.R.setSize(r.width, r.height, false); W.cam.aspect = r.width / r.height; /* sp49 upright picture: the board keeps its width, the wall fills the rest */ if (!W.fv0) W.fv0 = W.cam.fov; W.cam.fov = W.cam.aspect < 1.17 ? 2 * Math.atan(Math.tan(W.fv0 * Math.PI / 360) * 1.17 / W.cam.aspect) * 180 / Math.PI : W.fv0; W.cam.updateProjectionMatrix() }
-    // reticle eases to the aim, with a small hand wobble like the Wii pointer
     W.aimV.x += (W.aim.x - W.aimV.x) * Math.min(1, dt * 12); W.aimV.y += (W.aim.y - W.aimV.y) * Math.min(1, dt * 12);
     const wob = W.mode === 'aim' ? .004 : 0, t = now / 1000;
     W.ret.position.set(W.aimV.x * .2 + Math.sin(t * 2.3) * wob, BY + W.aimV.y * .2 + Math.cos(t * 1.9) * wob, .08); W.ret.visible = W.mode === 'aim';
     // the dart in your hand (bottom right), pulled back while you hold, following the arm
     if (W.hand.visible) { const pull = W.hold ? clamp((W.arm || 0) / 90, -.6, 1) : 0; W.hand.position.set(AIMC[0] + .085, AIMC[1] - .075 - pull * .012, AIMC[2] - .5 + pull * .05); W.hand.lookAt(W.ret.position.x, W.ret.position.y + .05, -2); }
     // a dart in flight
-    const f = W.fly; if (f) { const k = clamp((now - f.t0) / f.dur, 0, 1), e = k; const p = f.a.clone().lerp(f.b, e); p.y += Math.sin(e * Math.PI) * f.arc; f.m.position.copy(p); const p2 = f.a.clone().lerp(f.b, Math.min(1, e + .02)); p2.y += Math.sin(Math.min(1, e + .02) * Math.PI) * f.arc; if (k < 1) f.m.lookAt(p.clone().multiplyScalar(2).sub(p2)); if (k >= 1 && !f.hit) { f.hit = true; f.m.position.copy(f.b); f.wob = now; thunk(f.d); /* gncr-p1 close-up on the dart */ if (window.GNCR && GNCR.on() && L.state && L.state.pub.phase === 'fly') { const far = Math.hypot(f.b.x, f.b.y - BY) > .24, S9 = L.state.pub; camTo(f.b.x * .92 + .07, BY + (f.b.y - BY) * .92 + .035, far ? .74 : .47, f.b.x * .92, BY + (f.b.y - BY) * .92, .04); W.camQ = 1; GNCR.cue(W, f.d.bust || f.d.ring === 'out' ? 'sad' : f.d.ring === 'bull' || f.d.ring === 'treble' || f.d.v >= 40 ? 'win' : 'clap', S9.P[S9.cur], S9.P, 1500) } } if (f.wob) { const w = (now - f.wob) / 1000; /* gnfol-p1 */ if (f.q0 == null) f.q0 = f.m.rotation.x; f.m.rotation.x = f.q0 + Math.sin(w * 75) * .1 * Math.exp(-w * 7) } if (f.hit && now - f.wob > 600) W.fly = null }
+    const f = W.fly; if (f) { const k = clamp((now - f.t0) / f.dur, 0, 1), e = k; const p = f.a.clone().lerp(f.b, e); p.y += Math.sin(e * Math.PI) * f.arc; f.m.position.copy(p); const p2 = f.a.clone().lerp(f.b, Math.min(1, e + .02)); p2.y += Math.sin(Math.min(1, e + .02) * Math.PI) * f.arc; if (k < 1) f.m.lookAt(p.clone().multiplyScalar(2).sub(p2)); if (k >= 1 && !f.hit) { f.hit = true; f.m.position.copy(f.b); f.wob = now; thunk(f.d); /* close-up on the dart */ if (window.GNCR && GNCR.on() && L.state && L.state.pub.phase === 'fly') { const far = Math.hypot(f.b.x, f.b.y - BY) > .24, S9 = L.state.pub; camTo(f.b.x * .92 + .07, BY + (f.b.y - BY) * .92 + .035, far ? .74 : .47, f.b.x * .92, BY + (f.b.y - BY) * .92, .04); W.camQ = 1; GNCR.cue(W, f.d.bust || f.d.ring === 'out' ? 'sad' : f.d.ring === 'bull' || f.d.ring === 'treble' || f.d.v >= 40 ? 'win' : 'clap', S9.P[S9.cur], S9.P, 1500) } } if (f.wob) { const w = (now - f.wob) / 1000;  if (f.q0 == null) f.q0 = f.m.rotation.x; f.m.rotation.x = f.q0 + Math.sin(w * 75) * .1 * Math.exp(-w * 7) } if (f.hit && now - f.wob > 600) W.fly = null }
     // camera
     if (W.camT) { W.camP.lerp(W.camT[0], Math.min(1, dt * (W.camQ ? 7 : 3.2))); W.camL.lerp(W.camT[1], Math.min(1, dt * (W.camQ ? 7 : 3.2))) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
-    W.R.render(W.scene, W.cam); if (window.GNCR) GNCR.frame(W, performance.now()); /* gncr-p1 */
+    W.R.render(W.scene, W.cam); if (window.GNCR) GNCR.frame(W, performance.now());
   }
   function camTo(px, py, pz, lx, ly, lz, snap) { const T = W.T; W.camT = [new T.Vector3(px, py, pz), new T.Vector3(lx, ly, lz)]; if (snap) { W.camP.copy(W.camT[0]); W.camL.copy(W.camT[1]) } }
   function thunk(d) {
     try { const a = L.ac && L.ac(); if (a && !L.muted) { const now = a.currentTime, b = a.createBuffer(1, Math.floor(a.sampleRate * .08), a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 4); const s = a.createBufferSource(); s.buffer = b; const fl = a.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 900; const g = a.createGain(); g.gain.value = .6; s.connect(fl).connect(g).connect(a.destination); s.start(now) } } catch (_) { }
-    try { window.PP && PP.hit('dart') } catch (_) { } /* pp-p1 hit */ try { if (d && (d.ring === 'bull' || d.ring === 'treble')) L.sfx('win'); else if (d && d.ring === 'double') L.sfx('ding'); else if (d && (d.ring === 'out' || d.bust)) L.sfx('wrong') } catch (_) { }
+    try { window.PP && PP.hit('dart') } catch (_) { } /* hit */ try { if (d && (d.ring === 'bull' || d.ring === 'treble')) L.sfx('win'); else if (d && d.ring === 'double') L.sfx('ding'); else if (d && (d.ring === 'out' || d.bust)) L.sfx('wrong') } catch (_) { }
   }
   function clearDarts() { for (const d of W.darts) W.scene.remove(d); W.darts = [] }
   function throwDart(S, d) {
@@ -200,12 +196,12 @@
     try { L.sfx('whoosh') } catch (_) { }
   }
   function sync(S) {
-    window.GNWAIT = () => !!(L.state && L.state.key === 'tvdarts' && W && W.fly && (!W.fly.hit || performance.now() - (W.fly.wob || 0) < 420)); /* spx-p2 gnfol-p1 */
+    window.GNWAIT = () => !!(L.state && L.state.key === 'tvdarts' && W && W.fly && (!W.fly.hit || performance.now() - (W.fly.wob || 0) < 420));
     const p = S.pub, cur = p.P[p.cur], ph = p.phase;
     if (W.turnKey !== p.round + ':' + p.cur) { W.turnKey = p.round + ':' + p.cur; clearDarts(); W.seenK = p.k - p.darts.length }
     // darts already thrown this turn (after a reload) appear stuck
     if (W.seenK < p.k) { const fresh = p.darts.filter(d => d.k > W.seenK); fresh.forEach((d, i) => { if (i === fresh.length - 1 && ph === 'fly') throwDart(S, d); else { const m = dartGi(W.T, S, cur); m.position.set(bx(d.x), BY + bx(d.y), .12); W.scene.add(m); W.darts.push(m) } }); W.seenK = p.k }
-    W.mode = ph === 'aim' ? 'aim' : ph; if (ph !== 'fly') { W.camQ = 0; window.GNCR && GNCR.stop(W) } /* gncr-p1 */
+    W.mode = ph === 'aim' ? 'aim' : ph; if (ph !== 'fly') { W.camQ = 0; window.GNCR && GNCR.stop(W) }
     if (p.aim && !W.liveAim) { W.aim = { x: p.aim.x, y: p.aim.y } }
     W.hand.visible = ph === 'aim'; if (ph === 'aim') { W.hand.userData.m2.color.set(colOf(S, cur)) }
     if (ph !== 'aim') { W.liveAim = false; W.hold = false }
@@ -218,9 +214,9 @@
     W.F.hideAll();
     W.spDim = !!(window.GN3DG && GN3DG.ready && ph === 'tally' && cur);
     if (window.GN3DG && GN3DG.ready && ph === 'tally' && cur) { const tt = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0), g = GN3DG.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: .58, yaw: -.25 }); if (g) { const D = window.__dtTal || [.53, .12, 1.25]; g.position.set(D[0], D[2], D[1]) } }
-    if (window.GN3DG && ph === 'setup' && cur) { const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 }); if (g) { const D = window.__dtSet || [-1.6, .3]; g.position.set(D[0], 0, D[1]) } } // gn3dg-p1 dtset16-p1
+    if (window.GN3DG && ph === 'setup' && cur) { const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 }); if (g) { const D = window.__dtSet || [-1.6, .3]; g.position.set(D[0], 0, D[1]) } }
     if ((window.GN3DG && GN3DG.ready) && cur && ph === 'aim' && p.darts.length === 0) { const bk = p.round + ':' + p.cur, now = performance.now(); if (W.g3beat !== bk) { W.g3beat = bk; W.g3T = now }
-      if (now - W.g3T < 1500 && W.cam.aspect >= 1.2 /* sp36: upright on a phone only the hair showed */) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* gn3dg-p2 step up to the oche */
+      if (now - W.g3T < 1500 && W.cam.aspect >= 1.2 /* sp36: upright on a phone only the hair showed */) { const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true /* fix7-dt */ }); if (g) { g.position.set(-.38, 0, OCHE + .08); camTo(.12, 1.45, OCHE + 1.3, /* fix8-dt */ -.08, BY - .1, 0, now - W.g3T < 60); W.hand.visible = false; clearTimeout(W.g3to); W.g3to = setTimeout(() => { if (W && L.state && L.state.key === 'tvdarts') sync(L.state) }, 1520 - (now - W.g3T)) } } } /* step up to the oche */
   }
   function dispose() { try { cancelAnimationFrame(W.raf); W.R.dispose(); W.R.forceContextLoss && W.R.forceContextLoss() } catch (_) { } W = null }
   const valOf = (p, s) => p.mode === '301' ? p.left[s] : p.scores[s];
@@ -231,11 +227,11 @@
     const board = `<div class="dtboard"><h3>${esc(p.label)} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('')}</div>`;
     const darts = `<span class="dtdarts">${[0, 1, 2].map(i => `<i class="${i < p.darts.length ? 'used' : ''}"></i>`).join('')}</span>`;
     const ban = `<div class="dtban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>${p.mode === '301' ? `${p.left[cur]} to go` : `${p.scores[cur]} point${(p.scores[cur]) === 1 ? '' : 's'}`}</span></div>${darts}</div>`;
-    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Darts', goal: `${p.label} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`, score: s => valOf(p, s), sub: (s, on) => on ? (p.darts.length < 3 ? `${3 - p.darts.length} ${3 - p.darts.length === 1 ? 'dart' : 'darts'} left` : 'Turn done') : (p.mode === '301' ? 'to go' : 'points'), tag: 'Throwing' }) : ''; /* sbx-p2 shared score panel */
+    const SB = window.SBX && SBX.on() ? SBX.turn(S, { title: 'Darts', goal: `${p.label} · Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`, score: s => valOf(p, s), sub: (s, on) => on ? (p.darts.length < 3 ? `${3 - p.darts.length} ${3 - p.darts.length === 1 ? 'dart' : 'darts'} left` : 'Turn done') : (p.mode === '301' ? 'to go' : 'points'), tag: 'Throwing' }) : ''; /* shared score panel */
     const last = p.last && p.darts.length ? p.darts[p.darts.length - 1] : null, mood = !last ? 'happy' : last.bust || last.ring === 'out' ? 'sad' : last.ring === 'bull' || last.ring === 'treble' || last.v >= 40 ? 'cheer' : 'happy';
-    const fig = ''; // nofig-p1 the player is the character: nobody stands beside the lane
+    const fig = ''; // the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
-    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="dtprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : 'Aim on your phone, then hold the big button and throw' /* spx-p7 */}</div>`;
+    if (p.phase === 'aim') return (SB || ban + board) + fig + `<div class="dtprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Throw!' : 'Aim on your phone, then hold the big button and throw' }</div>`;
     if (p.phase === 'fly' && last) return (SB || ban + board) + fig + (W && W.fly && !W.fly.hit || window.TB21 && p.mode !== '301' && !last.bust && last.ring === 'single' ? '' : `<div class="dtpop ${last.ring === 'bull' ? 'bull' : last.bust ? 'bust' : last.ring === 'single' || last.ring === 'out' ? 'small' : ''}">${esc(say(last))}</div>`);
     if (p.phase === 'tally') { const tot = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0); return (SB || ban + board) + fig + `<div class="dttally">${p.darts.map(d => `<span><small>${esc(d.ring === 'single' ? 'single' : d.ring === 'out' ? 'miss' : d.ring === 'obull' ? 'bull' : d.ring)}</small>${d.bust ? '✗' : d.v}</span>`).join('')}<b>${p.bust ? 'BUST' : tot}</b></div>` }
     return board;
@@ -275,7 +271,7 @@
       const last = p.darts.length ? p.darts[p.darts.length - 1] : null;
       const rank = [...p.P].sort((a, b) => p.mode === '301' ? p.left[a] - p.left[b] : p.scores[b] - p.scores[a]).map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${valOf(p, s)}</b></div>`).join('');
       if (mine && p.phase === 'turn') return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>You're up!</b><span>3 darts</span><button class="btn pink" data-a="dt-skip">Ready</button>${K.motionRow('throw')}</div>`);
-      if (p.phase === 'fly' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvdarts' && el.isConnected) this.ph(el, L.state) }, 620) } if (p.phase === 'fly' && last && Date.now() - el.__lt9 < (620) - 15) return paint(el, `<div class="waitbox"><b>Dart away…</b><span>Watch the TV</span></div>`); /* spx-p2 */ 
+      if (p.phase === 'fly' && last && el.__lk9 !== last.k) { el.__lk9 = last.k; el.__lt9 = Date.now(); clearTimeout(el.__l9); el.__l9 = setTimeout(() => { if (L.state && L.state.key === 'tvdarts' && el.isConnected) this.ph(el, L.state) }, 620) } if (p.phase === 'fly' && last && Date.now() - el.__lt9 < (620) - 15) return paint(el, `<div class="waitbox"><b>Dart away…</b><span>Watch the TV</span></div>`); 
       if (mine && (p.phase === 'fly' || p.phase === 'tally')) { if (last && el.__dtk !== last.k) { el.__dtk = last.k; if (last.ring === 'bull' || last.ring === 'treble') L.buzz && L.buzz([40, 50, 40, 50, 120]) } const good = last && (last.ring === 'bull' || last.ring === 'treble' || last.ring === 'double' || last.ring === 'obull'); return paint(el, `<div class="waitbox"><div class="dtres">${L.fig(me, good ? 'cheer' : last && (last.ring === 'out' || last.bust) ? 'sad' : 'happy')}</div><b>${esc(last ? (last.ring === 'single' ? 'Single ' + last.v : say(last)) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it threw for you' : feel(last))}</span><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${(p.scores[me]) === 1 ? '' : 's'}`}</span></div>`) }
       return paint(el, `<div class="waitbox"><b>${nm(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span><div class="dtlist">${rank}</div></div>`);
     },
@@ -288,13 +284,13 @@
   const feel = d => { if (!d || !d.th || d.th.auto) return ''; const t = d.th, p = t.speed; return `${p < .3 ? 'Too soft, it dropped' : p > .8 ? 'Too hard, it flew high' : 'Good power'}${Math.abs(t.line) > .2 ? (t.line > 0 ? ' · pulled right' : ' · pulled left') : ''}` };
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvdarts') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; GV.tvdarts.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------- the phone: aim on a little board, then flick ---------- */
+  /* the phone: aim on a little board, then flick */
   function controller(el, S) {
     const p = S.pub, me = L.seat, key = p.round + ':' + p.cur + ':' + p.dart;
     if (el.dataset.dt !== key || !el.querySelector('.dtc')) {
       el.dataset.dt = key; el.__hk = null;
       el.innerHTML = `<div class="dtc"><div class="dthd"><b>Dart ${p.dart + 1} of 3</b><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${(p.scores[me]) === 1 ? '' : 's'}`}</span></div>
-        <div class="dtaim"><canvas></canvas><small>Drag to aim</small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`; // darts-p2
+        <div class="dtaim"><canvas></canvas><small>Drag to aim</small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`;
       bind(el, S, me);
     }
     const lb = el.querySelector('.skpad b'), lt = K.MO.ok ? 'Hold & flick' : 'Hold & swipe up'; if (lb.textContent !== lt) lb.textContent = lt;

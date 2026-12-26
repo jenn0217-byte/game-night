@@ -1,7 +1,7 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsorry.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// sorry-tv-p1 Sorry! on the TV (Dec 2), 2-5 players. Same rules and deck as the phone Sorry! (1-3 start a pawn, 2 draws
-// again, 4 back, 7 split, 10 forward or back 1, 11 forward or swap, 12, Sorry! takes a pawn's place; slides, safety zone,
+// Sorry! on the TV, 2-5 players. Same rules and deck as the phone Sorry! (1-3 start a pawn, 2 draws
+// again, 4 back, 7 split, 10 forward or back 1, 11 forward or swap, 12, Sorry! takes a pawn's place; slides, safety zone
 // bump to Start; a stuck player gets the phone game's lucky start card). 2-4 players use the classic square board
 // (4 sides of 15); 5 players use a 5-sided board (5 sides of 15, every side built the same way).
 // Turn: draw on your phone, the TV shows the card, pick a move on your phone (a second tap moves). First to get all their
@@ -45,7 +45,7 @@ function options(st, p) {
   }
   onBoard.forEach(i => F(i, card)); return out;
 }
-// how far along a pawn is (0 start .. 65 home), for the computer's choice and the standings
+// how far along a pawn is (0 start.. 65 home), for the computer's choice and the standings
 const prog = (st, p, v) => v === -1 ? 0 : v === HOME ? 66 : v >= 100 ? 60 + (v - 100) : 1 + ((v - exit(st, p) + st.N) % st.N) * 60 / st.N;
 function score(st, p, o) { // simple helper for an automatic move: home > bump/sorry > safety > progress
   if (o.skip) return -999; let pw = st.pawns, sc = 0;
@@ -82,7 +82,7 @@ function go(st, s, i, ctx, auto) {
   const before = {}; st.P.forEach(q => before[q] = st.pawns[q].slice()); let notes = [], steps = [];
   if (o.swap) { const [a, q, j] = o.swap, x = st.pawns[s][a], y = st.pawns[q][j]; st.pawns[s][a] = y; st.pawns[q][j] = x; const r = apply(st, st.pawns, s, a, y); st.pawns = r.pw; notes = r.notes; steps.push({ p: s, i: a, from: x, to: y, jump: 1 }, { p: q, i: j, from: y, to: x, jump: 1 }) }
   else for (const [a, d] of o.moves) { const from = st.pawns[s][a], r = apply(st, st.pawns, s, a, d); st.pawns = r.pw; notes = notes.concat(r.notes); steps.push({ p: s, i: a, from, to: d, land: d, jump: o.sorry || o.start ? 1 : 0, n: (o.parts || [])[steps.length] || 0 }); if (r.pw[s][a] !== d) steps[steps.length - 1].to = r.pw[s][a] }
-  // a Sorry! card's target is bumped by apply() too: count and list each bumped pawn once
+  // a Sorry! card's target is bumped by apply too: count and list each bumped pawn once
   if (o.sorry && !notes.some(n => n.bump === o.sorry[0] && n.j === o.sorry[1])) notes.push({ bump: o.sorry[0], j: o.sorry[1] });
   notes.filter(n => n.bump).forEach(n => { if (n.bump !== s) st.bumps[s] = (st.bumps[s] || 0) + 1 });
   st.slides[s] = (st.slides[s] || 0) + notes.filter(n => n.slide).length;
@@ -110,7 +110,7 @@ module.exports = {
     return { P, K, N: K * SPL, np, side: Object.fromEntries(P.map((s, i) => [s, sides[i]])), phase: 'setup', pawns: z(() => Array(np).fill(-1)), deck: deck(ctx.rng || Math.random), card: null, opts: [], sel: -1,
       ti: 0, mvN: 0, drawn: 0, last: null, miss: {}, bumps: {}, slides: {}, scores: z(0), dl: 0, opts0: o };
   },
-  gone(st, s, ctx) { const p = st.phase, n = st.mvN; if (!((p === 'draw' || p === 'pick') && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.mvN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true)); return } p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true) }) }, // gonx-p1
+  gone(st, s, ctx) { const p = st.phase, n = st.mvN; if (!((p === 'draw' || p === 'pick') && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.mvN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true)); return } p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true) }) },
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

@@ -1,7 +1,4 @@
-/* imp-p1 (Dec 7): impact moments on the TV for every game, from the blind review ("hits show a word, not hit-stop, sparks or shake").
-   Watches for a callout word appearing (DOM text in #stage, or fillText on a visible game canvas) and adds:
-   a short hit-stop (rAF held ~80 ms), a burst of sparks/confetti at the word, a shockwave ring, and a small stage shake.
-   Big moments (K.O., STRIKE!, HOME RUN!, BULLSEYE!, GOAL! ...) get more; small hits (POW!, BONK! ...) get a little. */
+/* Watches for a callout word appearing (DOM text in #stage, or fillText on a visible game canvas) and adds: a short hit-stop (rAF held ~80 ms), a burst of sparks/confetti at the word, a shockwave ring, and a small stage shake. Big moments (K.O., STRIKE!, HOME RUN!, BULLSEYE!, GOAL!...) get more; small hits (POW!, BONK!...) get a little. */
 (function () {
   if (window.IMP || !document.documentElement.classList.contains('tv')) return;
   const BIG = ['K.O.!', 'T.K.O.!', 'STRIKE!', 'TURKEY!', 'BULLSEYE', 'HOME RUN!', 'GOAL!', 'TOP BINS!', 'TOUCHDOWN!', 'HOLE IN ONE!', 'JACKPOT', 'BINGO!',
@@ -77,7 +74,7 @@
   const lastDraw = new Map();
   const wrap = P => { const o = P.fillText; P.fillText = function (t, a, b) { try { canvasWord(this, t, a, b) } catch (_) { } return o.apply(this, arguments) } };
   function canvasWord(ctx, t, a, b) {
-    if (typeof t !== 'string' || t.length < 3 || t.length > 60) return; const tr = tierOf(t); if (!tr) return; if (t === 'TIMBER!' && window.L && L.state && L.state.key === 'snowman') return; /* arcbug-p1 a fall is not a win */
+    if (typeof t !== 'string' || t.length < 3 || t.length > 60) return; const tr = tierOf(t); if (!tr) return; if (t === 'TIMBER!' && window.L && L.state && L.state.key === 'snowman') return; /* a fall is not a win */
     const c = ctx.canvas; if (!c || !c.isConnected || c.width < 300 || c.id === 'impfx') return;
     const now = performance.now(), key = t, prev = lastDraw.get(key); lastDraw.set(key, now);
     if (prev && now - prev < 900) return;

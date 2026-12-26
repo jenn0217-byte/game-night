@@ -1,4 +1,4 @@
-/* The first screens of Lavi Games: welcome, log in, create account. Uses acct.js; the app hands over what it knows in ready(). */
+/* The first screens of Lavi Games: welcome, log in, create account. Uses acct.js; the app hands over what it knows in ready. */
 (function () {
   'use strict';
   const A = window.LaviAcct, PIC = 'join/', esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

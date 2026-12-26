@@ -1,0 +1,41 @@
+html body #splash {
+  background: linear-gradient(180deg, #fff0f6, #ffd6e7) !important;
+}
+html body #splash .splbrand {
+  color: #c2337a !important;
+}
+html.dark body #splash .splbrand {
+  color: #fff !important;
+}
+html body #splash .splin::after {
+  content: '';
+  display: block;
+  width: 180px;
+  height: 8px;
+  margin-top: 22px;
+  border-radius: 4px;
+  background:
+    linear-gradient(#f2559a, #f2559a) 0 0/40% 100% no-repeat,
+    rgba(242, 85, 154, 0.2);
+  animation: m2bar 1.1s ease-in-out infinite alternate;
+}
+@keyframes m2bar {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      100% 0,
+      0 0;
+  }
+}
+html.dark body #splash {
+  background: #1e1a1f !important;
+}
+@media (prefers-color-scheme: dark) {
+  html:not(.light) body #splash {
+    background: #1e1a1f !important;
+  }
+}

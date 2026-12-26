@@ -1,0 +1,190 @@
+/* #4 maker: big rounded tabs with icons, one swipeable row */
+.chtabs.m3tabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 8px !important;
+  padding: 4px 2px 10px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  grid-template-columns: none !important;
+}
+.chtabs.m3tabs::-webkit-scrollbar {
+  display: none;
+}
+.chtabs.m3tabs .chtab {
+  flex: none !important;
+  width: 76px !important;
+  height: 72px !important;
+  min-height: 0 !important;
+  border-radius: 22px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  font:
+    600 13px/1.1 Fredoka,
+    ui-rounded,
+    system-ui,
+    sans-serif !important;
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  box-shadow:
+    0 2px 8px rgba(176, 74, 122, 0.12),
+    0 1px 2px rgba(42, 45, 58, 0.06) !important;
+}
+.chtabs.m3tabs .chtab svg.u11ti {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chtabs.m3tabs .chtab.on {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.dark .chtabs.m3tabs .chtab {
+  background: #24262e !important;
+  color: #f4f4f7 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+html.dark .chtabs.m3tabs .chtab.on {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+/* #5 shop: each item on its own soft coloured tile, a bigger price */
+.gnw-sh {
+  background: #fff !important;
+}
+.gnw-sh .gnw-it {
+  border: 0 !important;
+  border-radius: 22px !important;
+  box-shadow: none !important;
+  background: var(--u11t, #ffe9f2) !important;
+  padding-bottom: 12px !important;
+}
+.gnw-sh .gnw-it:nth-child(5n + 1) {
+  --u11t: #ffe6f0;
+}
+.gnw-sh .gnw-it:nth-child(5n + 2) {
+  --u11t: #eee8ff;
+}
+.gnw-sh .gnw-it:nth-child(5n + 3) {
+  --u11t: #e3f5ec;
+}
+.gnw-sh .gnw-it:nth-child(5n + 4) {
+  --u11t: #e5f1fc;
+}
+.gnw-sh .gnw-it:nth-child(5n + 5) {
+  --u11t: #ffeedf;
+}
+.gnw-sh .gnw-it .gnw-wpi,
+.gnw-sh .gnw-it .gnw-gp,
+.gnw-sh .gnw-it .gnw-wp {
+  background: transparent !important;
+}
+.gnw-sh .gnw-it > b {
+  font-size: 15px !important;
+  color: #2a2d3a !important;
+}
+.gnw-sh .gnw-it .gnw-sb {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  padding: 7px 16px !important;
+  min-height: 40px !important;
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 6px rgba(42, 45, 58, 0.1) !important;
+}
+.gnw-sh .gnw-it .gnw-sb svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.gnw-sh .gnw-it .gnw-need {
+  font-size: 12.5px !important;
+  color: #4a4e60 !important;
+}
+html.dark .gnw-sh {
+  background: #17181d !important;
+}
+html.dark .gnw-sh .gnw-it:nth-child(5n + 1) {
+  --u11t: #3a2230;
+}
+html.dark .gnw-sh .gnw-it:nth-child(5n + 2) {
+  --u11t: #2c2840;
+}
+html.dark .gnw-sh .gnw-it:nth-child(5n + 3) {
+  --u11t: #1f3329;
+}
+html.dark .gnw-sh .gnw-it:nth-child(5n + 4) {
+  --u11t: #1f2c3b;
+}
+html.dark .gnw-sh .gnw-it:nth-child(5n + 5) {
+  --u11t: #3a2b1f;
+}
+html.dark .gnw-sh .gnw-it > b {
+  color: #f4f4f7 !important;
+}
+html.dark .gnw-sh .gnw-it .gnw-need {
+  color: #c9cad3 !important;
+}
+html.dark .gnw-sh .gnw-it .gnw-sb {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+/* #7 home: a light "Pick your first game" card, one row of picks */
+#view .gnfirst {
+  background: #fff !important;
+  border: 1.5px solid #ffd3e6 !important;
+  box-shadow: 0 2px 10px rgba(176, 74, 122, 0.08) !important;
+  color: #2a2d3a !important;
+}
+#view .gnfirst .hsay b {
+  color: #c2337a !important;
+}
+#view .gnfirst .hsay span {
+  color: #4a4e60 !important;
+}
+html.dark #view .gnfirst {
+  background: #1e1f25 !important;
+  border-color: rgba(242, 85, 154, 0.35) !important;
+}
+html.dark #view .gnfirst .hsay b {
+  color: #ffc9e0 !important;
+}
+html.dark #view .gnfirst .hsay span {
+  color: #c9cad3 !important;
+}
+.gnw-sh .gnw-chip {
+  background: #fff !important;
+  border: 1.5px solid #ffd3e6 !important;
+  box-shadow: none !important;
+  color: #2a2d3a !important;
+}
+.gnw-sh .gnw-mk {
+  background: #fff0f6 !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+}
+html.dark .gnw-sh .gnw-chip {
+  background: #24262e !important;
+  border-color: rgba(242, 85, 154, 0.35) !important;
+  color: #f4f4f7 !important;
+}
+html.dark .gnw-sh .gnw-mk {
+  background: #2a1f27 !important;
+  color: #f4f4f7 !important;
+}
+html.dark .gnw-sh .gnw-it,
+html.dark #view .gnw-sh .gnw-it {
+  background: var(--u11t) !important;
+  border: 0 !important;
+}

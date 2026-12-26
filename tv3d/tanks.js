@@ -4,7 +4,7 @@
   const { esc, paint } = L;
   const X = () => window.TKX, VH = 96; // the TV shows 96 game units of height; extra width becomes more sky and ground
   const kSeat = () => /krystal/i.test((L.names && L.names.p1) || '') ? 'p1' : 'p2', PINK = ['#FF4F9A', '#B0235F'], BLUE = ['#2B74C4', '#18477F'];
-  const COL = { get p1() { return kSeat() === 'p1' ? PINK : BLUE }, get p2() { return kSeat() === 'p2' ? PINK : BLUE } }; // Krystal is always pink
+  const COL = { get p1() { return kSeat() === 'p1' ? PINK : BLUE }, get p2() { return kSeat() === 'p2' ? PINK : BLUE } };
   const names = S => (S && S.names) || L.names || { p1: 'P1', p2: 'P2' };
   const sNow = () => Date.now() + (L.off || 0);
   let G = null;
@@ -95,7 +95,7 @@
     say(win === 'tie' ? 'Both tanks down. A tie!' : `${n[win]} wins! Boom.`, 'cheer');
     setTimeout(() => {
       const hl = ['p1', 'p2'].map(s => ({ s, t: 'Hits', v: `${G.st[s].hit} of ${G.st[s].n} shots` }));
-      L.g('end', { winner: win, summary: (win === 'tie' ? `A tie, ${G.st.p1.hit} hits each` : `${n[win]} wins ${G.st[win].hit} hits to ${G.st[win === 'p1' ? 'p2' : 'p1'].hit}`) + ` on ${T.TK_MAPN[g.map] || 'the battlefield'}.`, hl }) /* tg-p30 sum */;
+      L.g('end', { winner: win, summary: (win === 'tie' ? `A tie, ${G.st.p1.hit} hits each` : `${n[win]} wins ${G.st[win].hit} hits to ${G.st[win === 'p1' ? 'p2' : 'p1'].hit}`) + ` on ${T.TK_MAPN[g.map] || 'the battlefield'}.`, hl }) /* sum */;
     }, 3200);
   }
   function overlay(el, S, F) {
@@ -111,7 +111,7 @@
       if (tb.__h !== h) { tb.__h = h; tb.innerHTML = h; tb.style.background = COL[g.turn][0] + 'E6' }
     }
   }
-  /* bn22-tkbot the computer aims for real: tries angles and powers with the real shell flight (a few per frame), then a bit of hand wobble that shrinks as it finds the range */
+  /* the computer aims for real: tries angles and powers with the real shell flight (a few per frame), then a bit of hand wobble that shrinks as it finds the range */
   function botAim(g) {
     const B = G.bot || (G.bot = { n: {} }), T = X(), me = g.turn, o = me === 'p1' ? 'p2' : 'p1', key = g.n + ':' + me;
     if (B.key !== key) { const M = T.tkMap(g), tx = M.X[o], face = tx > M.X[me], L0 = []; for (let a = face ? 8 : 92; a <= (face ? 88 : 172); a += 2) for (let p = 6; p <= 100; p += 3) L0.push([a, p]); Object.assign(B, { key, L: L0, i: 0, best: null, bv: 1e9, t0: Date.now(), wait: 1900 + Math.random() * 1500, tx, face, M, go: null }) }
@@ -138,8 +138,7 @@
     G.raf = requestAnimationFrame(t => tick(el, cv, t));
   }
 
-  /* wk-p78 one phone held upright: one tall battlefield instead of a small picture plus a second scene. Drag on it to aim, both characters ride in their tanks,
-     the camera moves in where the shell lands. Rules untouched, only the picture. Off: window.__wkOff */
+  /* one phone held upright: one tall battlefield instead of a small picture plus a second scene. Drag on it to aim, both characters ride in their tanks, the camera moves in where the shell lands. Rules untouched, only the picture. Off: window.__wkOff */
   const TP = { el: null, raf: 0, cam: { x: 50, y: 200, z: 1.12 }, aim: null, pv: null, im: {}, mood: {}, n: -1 };
   const tpOK = S => { try { const p = S.pub, o = L.seat === 'p1' ? 'p2' : 'p1'; return !window.__wkOff && !!window.TV3D_CFG && !!X() && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && !!((S.seats || {})[o] || {}).bot && (p.phase === 'ready' || p.phase === 'play' || p.phase === 'end' && !!TP.el && (!p.over || Date.now() - p.over.at < 1700)) } catch (_) { return false } };
   const tpRM = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches } catch (_) { return false } })();
@@ -241,7 +240,6 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     TP.iv = setInterval(() => { try { const S = L.state; if (!TP.el) return; if (!S || S.key !== 'tanks' || !tpOK(S)) tpOff(); else { d.style.setProperty('--d', tpD() + 'px'); tpHud(S) } } catch (e) { console.error('tkx', e); window.__wkOff = 1; tpOff() } }, 120);
     TP.raf = requestAnimationFrame(tpLoop);
   }
-  /* end wk-p78 */
   L.game('tanks', {
     title: 'Tanks', hideHost: false,
     tv(el, S) {
@@ -279,13 +277,13 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       if (p.phase === 'ready' || !p.g) { el.dataset.tkm = ''; return paint(el, `<div class="waitbox"><b>Look at the TV</b><span>${esc(n[p.first])} shoots first.</span></div>`) }
       const g = p.g, mine = g.status === 'active' && g.turn === me && !p.fly;
       const pips = s => '●'.repeat(T.tkHp(g, s)) + '○'.repeat(3 - T.tkHp(g, s));
-      const sh = g.shot, res = sh && !p.fly ? (sh.by === me ? (sh.dmg && sh.dmg[o] ? 'Your shot hit!' : 'Your last shot missed.') /* tg-p30 res */ : (sh.dmg && sh.dmg[me] ? `${n[o]} hit you!` : `${n[o]} missed.`)) : '';
+      const sh = g.shot, res = sh && !p.fly ? (sh.by === me ? (sh.dmg && sh.dmg[o] ? 'Your shot hit!' : 'Your last shot missed.') /* res */ : (sh.dmg && sh.dmg[me] ? `${n[o]} hit you!` : `${n[o]} missed.`)) : '';
       if (sh && !p.fly && el.__k !== sh.k) { el.__k = sh.k; if (sh.by !== me && sh.dmg && sh.dmg[me]) hap([60, 40, 120]); else if (sh.by === me && sh.dmg && sh.dmg[o]) hap([25, 30, 25]) }
       const hpRow = `<div class="tkhps"><span style="color:${COL[me][0]}">${esc(n[me])} ${pips(me)}</span><span style="color:${COL[o][0]}">${esc(n[o])} ${pips(o)}</span></div>`;
       if (!mine) {
         el.dataset.tkm = 'wait';
         const head = g.status !== 'active' ? (g.winner === me ? 'You won!' : g.winner === 'tie' ? 'A tie!' : `${n[g.winner]} wins`) : p.fly ? (sh && sh.by === me ? 'Shot away!' : 'Incoming!') : `${n[g.turn]} is aiming`;
-        return paint(el, `<div class="waitbox tkwait">${L.fig(g.status !== 'active' ? me : p.fly && sh ? sh.by : g.turn, g.status !== 'active' ? (g.winner === me ? 'cheer' : 'happy') : 'happy')}${'' /* tg-p22 dot */}<b>${esc(head)}</b>${res && !p.fly ? `<em class="tkres">${esc(res)}</em>` : ''}<span>Watch the TV.</span>${hpRow}</div>`);
+        return paint(el, `<div class="waitbox tkwait">${L.fig(g.status !== 'active' ? me : p.fly && sh ? sh.by : g.turn, g.status !== 'active' ? (g.winner === me ? 'cheer' : 'happy') : 'happy')}${'' /* dot */}<b>${esc(head)}</b>${res && !p.fly ? `<em class="tkres">${esc(res)}</em>` : ''}<span>Watch the TV.</span>${hpRow}</div>`);
       }
       if (el.dataset.tkm !== 'aim' || !el.querySelector('.tkc')) {
         el.dataset.tkm = 'aim'; el.__h = null;
@@ -320,7 +318,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr) }
       const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, r.width, r.height);
       const cx = r.width / 2, cy = r.height * .85, R = Math.min(r.width * .44, r.height * .75), a = aim.ang * Math.PI / 180;
-      /* wk-p30 the pad shows the match's own sky, hills and tank */
+      /* the pad shows the match's own sky, hills and tank */
       const W = r.width, H = r.height, gy = cy + 14, nt = tod === 'night', ss = tod === 'sunset', TAU = Math.PI * 2;
       const sky = c.createLinearGradient(0, 0, 0, gy); (nt ? ['#0C1440', '#27367E', '#5B62B0'] : ss ? ['#5B3F97', '#E8698F', '#FFC58A'] : ['#3D9BE8', '#8CCBF5', '#DDF2FD']).forEach((k, n) => sky.addColorStop(n / 2, k)); c.fillStyle = sky; c.fillRect(0, 0, W, H);
       if (nt) { c.fillStyle = '#fff'; for (let n = 0; n < 34; n++) { const h1 = Math.sin(n * 127.1 + 3) * 43758.5, h2 = Math.sin(n * 311.7 + 5) * 24634.6, x = (h1 - Math.floor(h1)) * W, y = (h2 - Math.floor(h2)) * gy * .74; c.globalAlpha = .35 + (n % 4) * .18; c.beginPath(); c.arc(x, y, n % 5 ? .9 : 1.6, 0, TAU); c.fill() } c.globalAlpha = 1 }

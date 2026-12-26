@@ -2,16 +2,15 @@
 'use strict';
 const L = window.L = {};
 L.esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// xmas-p6 sticker icons: Jen's sticker art for each TV game (public/art/ic-<key>), emoji only when a game has none
-L.STK = { tvadv: 'svg' /* adv-p1 */, tvisland: 'svg' /* isl-p1 */, tvdance: 'svg' /* dp-p1 */, tvlaser: 'svg' /* lc-p1 */, tvcup: 'svg' /* tvgames-p1 */, tvjenga: 'svg' /* tvgames-p1 */, tvop: 'svg' /* tvgames-p1 */, tvknock: 'svg' /* tvgames-p1 */, tvword: 'svg' /* tvgames-p1 */, tvgin: 'svg' /* tvgames-p1 */, tvice: 'svg' /* tvgames-p1 */, tvfish: 'svg' /* tvgames-p1 */, tvsimon: 'svg' /* tvgames-p1 */, tvdots: 'svg' /* tvgames-p1 */, tvhang: 'svg' /* tvgames-p1 */, tvmemory: 'svg' /* tvgames-p1 */, tvarcade: 'svg' /* arcparty-p1 */, tvtilt: 'svg' /* tilt-tv-p1 */, tvhockey: 'svg' /* hockey-tv-p1 */, tvqb: 'svg' /* qb-tv-p1 */, tvflick: 'svg' /* flick-tv-p1 */, tvcandy: 'svg' /* candy-tv-p1 */, tvsorry: 'svg' /* sorry-tv-p1 */, tvchutes: 'svg' /* chutes-tv-p1 */, tvbingo: 'svg' /* bingo-tv-p1 */, tvsea: 'svg' /* sea-tv-p1 */, tvbox: 'svg' /* timing-tvbox */, tvtennis: 'svg' /* timing-tvtennis */, tvderby: 'svg' /* timing-tvderby */, tvsnow: 'svg' /* snow-tv-p1 */, tvkart: 'svg' /* tvkart-p1 */, tvclue: 'svg' /* clue-p1 */, tvgolf: 'svg' /* swall-tvgolf */, tvarch: 'svg' /* swall-tvarch */, tvskee: 'svg' /* swall-tvskee */, tvdarts: 'svg' /* swall-tvdarts */, tvcorn: 'svg' /* swall-tvcorn */, tvbowl: 'svg' /* swall-tvbowl */, tvlife: 'svg' /* life-p1 */, tvrock: 'svg' /* tvrock-p1 */, tvdom: 'svg' /* dom-tv-p1 */, tanks: 'svg', bluff: 'webp', cats: 'webp', chimney: 'webp', codenames: 'webp', draw: 'webp', headsup: 'svg', jigsaw: 'webp', judges: 'webp', madlibs: 'webp', mystery: 'webp', ornament: 'webp', retrobowl: 'svg', retrosoccer: 'svg', sled: 'webp', snowman: 'webp', spooky: 'webp', trivia: 'webp' };
+L.STK = { tvadv: 'svg' , tvisland: 'svg' , tvdance: 'svg' , tvlaser: 'svg' , tvcup: 'svg' , tvjenga: 'svg' , tvop: 'svg' , tvknock: 'svg' , tvword: 'svg' , tvgin: 'svg' , tvice: 'svg' , tvfish: 'svg' , tvsimon: 'svg' , tvdots: 'svg' , tvhang: 'svg' , tvmemory: 'svg' , tvarcade: 'svg' , tvtilt: 'svg' , tvhockey: 'svg' , tvqb: 'svg' , tvflick: 'svg' , tvcandy: 'svg' , tvsorry: 'svg' , tvchutes: 'svg' , tvbingo: 'svg' , tvsea: 'svg' , tvbox: 'svg' /* timing-tvbox */, tvtennis: 'svg' /* timing-tvtennis */, tvderby: 'svg' /* timing-tvderby */, tvsnow: 'svg' , tvkart: 'svg' , tvclue: 'svg' , tvgolf: 'svg' /* swall-tvgolf */, tvarch: 'svg' /* swall-tvarch */, tvskee: 'svg' /* swall-tvskee */, tvdarts: 'svg' /* swall-tvdarts */, tvcorn: 'svg' /* swall-tvcorn */, tvbowl: 'svg' /* swall-tvbowl */, tvlife: 'svg' , tvrock: 'svg' , tvdom: 'svg' , tanks: 'svg', bluff: 'webp', cats: 'webp', chimney: 'webp', codenames: 'webp', draw: 'webp', headsup: 'svg', jigsaw: 'webp', judges: 'webp', madlibs: 'webp', mystery: 'webp', ornament: 'webp', retrobowl: 'svg', retrosoccer: 'svg', sled: 'webp', snowman: 'webp', spooky: 'webp', trivia: 'webp' };
 L.icon = g => g && L.STK[g.key] ? `<img class="gico" src="/art/ic-${g.key}.${L.STK[g.key]}" alt="" draggable="false">` : (g && g.icon) || '';
 L.$ = (s, r) => (r || document).querySelector(s);
 L.$$ = (s, r) => [...(r || document).querySelectorAll(s)];
-L.names = { p1: 'Jen', p2: 'Krystal' };
+L.names = { p1: 'Player 1', p2: 'Player 2' };
 L.other = s => s === 'p1' ? 'p2' : 'p1';
 L.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
 
-/* ---------- holiday look (same calendar as Lavi TV: Halloween all October, Christmas all December, others the 2 days before) ---------- */
+/* holiday look (same calendar as Lavi TV: Halloween all October, Christmas all December, others the 2 days before) */
 L.holiday = (() => {
   const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
   if (m === 10) return 'hal'; if (m === 12 && day <= 31) return 'xmas';
@@ -19,63 +18,63 @@ L.holiday = (() => {
   if (near(2, 14)) return 'val'; if (near(1, 1)) return 'ny'; if (near(7, 4)) return 'jul'; if (near(3, 17)) return 'stp';
   return '';
 })();
-window.LAVI_HOL = ''; /* pod-p1 no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows */
+window.LAVI_HOL = ''; /* no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows */
 
-/* ---------- xmas-p3 player colours from the phone app's picker (chars.cols). Krystal (p2) defaults to pink, Jen (p1) to blue; same pick -> Krystal keeps it ---------- */
+/* player colours from the phone app's picker (chars.cols). */
 L.pcol = { p1: '#3E8EF7', p2: '#FF5FA8' };
 (function () {
-  const D = { p1: '#3E8EF7', p2: '#FF5FA8' }, TV = { '#FF2D87': '#FF5FA8', '#1F6BFF': '#3E8EF7', '#5D2C14': '#A0582E', '#1C1C22': '#5E5E6B', '#560891': '#9B4DE0' } /* xmas-p8 dark lift */, GC8 = ['#FF2D87', '#1F6BFF', '#5D2C14', '#1C1C22', '#FFE81A', '#138613', '#66F5FF', '#560891'] /* xmas-p8 colour-blind-safe set */, OK = GC8.concat(['#E5322B', '#F5821F', '#F7C51E', '#22A653', '#16B2C6', '#8E44C9']);
+  const D = { p1: '#3E8EF7', p2: '#FF5FA8' }, TV = { '#FF2D87': '#FF5FA8', '#1F6BFF': '#3E8EF7', '#5D2C14': '#A0582E', '#1C1C22': '#5E5E6B', '#560891': '#9B4DE0' } /* dark lift */, GC8 = ['#FF2D87', '#1F6BFF', '#5D2C14', '#1C1C22', '#FFE81A', '#138613', '#66F5FF', '#560891'] /* colour-blind-safe set */, OK = GC8.concat(['#E5322B', '#F5821F', '#F7C51E', '#22A653', '#16B2C6', '#8E44C9']);
   const tint = h => { const n = parseInt(h.slice(1), 16), m = c => Math.round(c + (255 - c) * .8); return 'rgb(' + m(n >> 16) + ',' + m(n >> 8 & 255) + ',' + m(n & 255) + ')' };
   let last = '';
   L.applyCols = function (ch) {
-    const c = Object.assign({}, (ch && ch.cols) || {}); for (const s of ['p1', 'p2']) { const v = ch && ch[s] ? ch[s].gcol : null; if (v != null && v !== '' && !c[s]) c[s] = (typeof v === 'number' || /^[0-7]$/.test(v)) ? GC8[+v] /* xmas-p8 num */ : ({ '#FF7A00': '#F5821F', '#F2B705': '#F7C51E', '#12A150': '#22A653', '#0FA3A3': '#16B2C6', '#7B3FE4': '#8E44C9' })[String(v).toUpperCase()] || v } /* xmas-p6 gcol; multi: the server's cols already follow game seats and Krystal-keeps rule, so they win */ /* xmas-p7 gcol num */ const ok = v => typeof v === 'string' && OK.includes(v.toUpperCase()) ? v.toUpperCase() : null;
+    const c = Object.assign({}, (ch && ch.cols) || {}); for (const s of ['p1', 'p2']) { const v = ch && ch[s] ? ch[s].gcol : null; if (v != null && v !== '' && !c[s]) c[s] = (typeof v === 'number' || /^[0-7]$/.test(v)) ? GC8[+v] /* num */ : ({ '#FF7A00': '#F5821F', '#F2B705': '#F7C51E', '#12A150': '#22A653', '#0FA3A3': '#16B2C6', '#7B3FE4': '#8E44C9' })[String(v).toUpperCase()] || v } /* gcol */ /* gcol num */ const ok = v => typeof v === 'string' && OK.includes(v.toUpperCase()) ? v.toUpperCase() : null;
     const k2 = ok(c.p2) || '#FF2D87'; let k1 = ok(c.p1) || '#1F6BFF'; if (k1 === k2) k1 = k2 === '#1F6BFF' ? '#FF2D87' : '#1F6BFF';
     const col = { p1: TV[k1] || k1, p2: TV[k2] || k2 }, st = document.documentElement.style;
-    for (const s of ['p3', 'p4', 'p5', 'p6', 'p7', 'p8']) { const v = ok(c[s]); if (v && L.pcol[s] !== v) { L.pcol[s] = v; st.setProperty('--' + s, v); st.setProperty('--' + s + 'l', tint(v)) } } // multi-p1 guest colours
+    for (const s of ['p3', 'p4', 'p5', 'p6', 'p7', 'p8']) { const v = ok(c[s]); if (v && L.pcol[s] !== v) { L.pcol[s] = v; st.setProperty('--' + s, v); st.setProperty('--' + s + 'l', tint(v)) } } // guest colours
     const key = col.p1 + col.p2; if (key === last) return; last = key;
     for (const s of ['p1', 'p2']) { L.pcol[s] = col[s]; if (col[s] === D[s]) { st.removeProperty('--' + s); st.removeProperty('--' + s + 'l') } else { st.setProperty('--' + s, col[s]); st.setProperty('--' + s + 'l', tint(col[s])) } }
   };
 })();
-/* ---------- connection with automatic reconnect, server clock offset ---------- */
+/* connection with automatic reconnect, server clock offset */
 L.state = null; L.off = 0; L.seat = null; L.real = null; L.handlers = [];
 L.now = () => Date.now() + L.off;
 L.connect = function (role, onState, onOther) {
-  L.role = role; // lsk-p1
+  L.role = role;
   let ws, tries = 0, pingT;
   const open = () => {
-    clearTimeout(L.__rt); if (ws && ws.readyState < 2) { ws.onclose = null; ws.onmessage = null; try { ws.close() } catch (_) { } } /* onesock-p1 one live connection only */
+    clearTimeout(L.__rt); if (ws && ws.readyState < 2) { ws.onclose = null; ws.onmessage = null; try { ws.close() } catch (_) { } } /* one live connection only */
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     L.ws = ws; const mine = ws;
     ws.onopen = () => {
       tries = 0; L.online = true; document.documentElement.classList.remove('offline');
       const sv = role === 'phone' ? JSON.parse(localStorage.getItem('lavi-seat') || 'null') : null;
-      ws.send(JSON.stringify({ t: 'hello', role, seat: sv && sv.seat, token: sv && sv.token, same: 1 })); /* lagfix-p1 */
-      // xmas-p4 watchdog: ping every 10 s; no pong within 6 s means the link is dead, so drop it and reconnect now
+      ws.send(JSON.stringify({ t: 'hello', role, seat: sv && sv.seat, token: sv && sv.token, same: 1 }));
+      // watchdog: ping every 10 s; no pong within 6 s means the link is dead, so drop it and reconnect now
       const ping = () => { if (ws.readyState !== 1) return; const me = ws; me.send(JSON.stringify({ t: 'ping', c: Date.now() })); clearTimeout(L.__pw); L.__pw = setTimeout(() => { if (L.ws !== me || me.readyState !== 1) return; me.onclose = null; try { me.close() } catch (_) { } L.online = false; document.documentElement.classList.add('offline'); clearInterval(pingT); open() }, 6000) };
       L.__ping = ping; ping(); clearInterval(pingT); pingT = setInterval(ping, 10000);
     };
     ws.onmessage = e => {
-      if (L.ws !== mine) return; /* onesock-p1 */
+      if (L.ws !== mine) return;
       const m = JSON.parse(e.data);
-      if (m.t === 'fx') { L.fxIn(m); return } // lsk-p1
-      if (m.t === 'rx') { try { window.RX && RX.in && RX.in(m) } catch (_) { } return } // rx-p1 character reactions
+      if (m.t === 'fx') { L.fxIn(m); return }
+      if (m.t === 'rx') { try { window.RX && RX.in && RX.in(m) } catch (_) { } return } // character reactions
       if (m.t === 'pong') { clearTimeout(L.__pw); const rtt = Date.now() - m.c; L.off = m.now + rtt / 2 - Date.now(); return }
-      if (m.t === 'state' && m.same) { const o = L.state || {}; for (const k of m.same) m[k] = o[k]; delete m.same } // lagfix-p1 parts that did not change
-      if (m.t === 'state') { if (!L.state) L.off = m.now - Date.now(); L.state = m; if (m.names) L.names = m.names; window.LAVI_NAMES = L.names; window.chars = m.chars || {}; window.CHREAL = (m.chars && m.chars.real) || null; L.applyCols(window.chars); if (role === 'phone') L.seat = m.me !== undefined && L.real ? m.me : L.real; onState(m); return } // multi-p1 L.seat = this phone's seat in the game (null = watching), L.real = who you are
+      if (m.t === 'state' && m.same) { const o = L.state || {}; for (const k of m.same) m[k] = o[k]; delete m.same } // parts that did not change
+      if (m.t === 'state') { if (!L.state) L.off = m.now - Date.now(); L.state = m; if (m.names) L.names = m.names; window.LAVI_NAMES = L.names; window.chars = m.chars || {}; window.CHREAL = (m.chars && m.chars.real) || null; L.applyCols(window.chars); if (role === 'phone') L.seat = m.me !== undefined && L.real ? m.me : L.real; onState(m); return } // L.seat = this phone's seat in the game (null = watching), L.real = who you are
       if (m.t === 'you') { L.real = m.seat; if (!m.seat) L.seat = null; else if (!(L.state && L.state.match)) L.seat = m.seat; if (m.seat && m.token) localStorage.setItem('lavi-seat', JSON.stringify({ seat: m.seat, token: m.token })); if (!m.seat && !m.token) { } onOther && onOther(m); if (L.state) onState(L.state); return }
       onOther && onOther(m);
     };
-    ws.onclose = () => { if (L.ws !== mine) return; /* onesock-p1 */ L.online = false; document.documentElement.classList.add('offline'); clearInterval(pingT); clearTimeout(L.__rt); L.__rt = setTimeout(open, Math.min(4000, 400 * (++tries))) };
+    ws.onclose = () => { if (L.ws !== mine) return;  L.online = false; document.documentElement.classList.add('offline'); clearInterval(pingT); clearTimeout(L.__rt); L.__rt = setTimeout(open, Math.min(4000, 400 * (++tries))) };
   };
   open();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && ws) { if (ws.readyState > 1) open(); else L.__ping && L.__ping() } }); // xmas-p4 recheck on unlock
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ws) { if (ws.readyState > 1) open(); else L.__ping && L.__ping() } }); // recheck on unlock
   addEventListener('online', () => { if (ws && ws.readyState > 1) open(); else L.__ping && L.__ping() });
 };
 L.send = m => { if (L.ws && L.ws.readyState === 1) L.ws.send(JSON.stringify(m)) };
 L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
 L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
 
-/* ---------- painting: only replace HTML that changed, keep what you are typing ---------- */
+/* painting: only replace HTML that changed, keep what you are typing */
 L.paint = function (el, html) {
   if (!el) return false;
   if (el.__h === html) return false;
@@ -94,12 +93,12 @@ L.paint = function (el, html) {
   requestAnimationFrame(tick);
 })();
 
-/* ---------- characters ---------- */
+/* characters */
 L.head = (seat, mood) => { try { return window.CH ? CH.mini(seat, mood) : '' } catch (_) { return '' } };
 L.full = (seat, mood) => { try { return window.CH ? CH.full(seat, mood) : '' } catch (_) { return '' } };
 L.av = (seat, extra) => `<span class="av ${extra || ''}">${L.head(seat)}</span>`;
 
-/* ---------- Lavi: our white cat, drawn here (plain white, no grey patches) ---------- */
+/* Lavi: our white cat, drawn here */
 L.laviSVG = function (mood, hat) {
   mood = mood || 'idle';
   const eyesOpen = `<g class="lv-eyes"><ellipse cx="78" cy="92" rx="11" ry="${mood === 'sad' ? 9 : 13}" fill="#7FC8A9"/><ellipse cx="122" cy="92" rx="11" ry="${mood === 'sad' ? 9 : 13}" fill="#7FC8A9"/><ellipse cx="79" cy="94" rx="4" ry="10" fill="#1d1d1f"/><ellipse cx="121" cy="94" rx="4" ry="10" fill="#1d1d1f"/><circle cx="82" cy="87" r="3.2" fill="#fff"/><circle cx="125" cy="87" r="3.2" fill="#fff"/></g>`;
@@ -118,7 +117,7 @@ L.laviSVG = function (mood, hat) {
     crown: `<g transform="translate(100 30)"><path d="M-34 14 L-38 -18 L-18 0 L0 -26 L18 0 L38 -18 L34 14 Z" fill="#FFC83D" stroke="#1d1d1f" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-26" r="5" fill="#FF4F7B" stroke="#1d1d1f" stroke-width="2"/></g>`,
     judge: `<g transform="translate(100 40)"><path d="M-50 4 Q-54 -30 0 -36 Q54 -30 50 4 Q40 -8 30 4 Q20 -8 10 4 Q0 -8 -10 4 Q-20 -8 -30 4 Q-40 -8 -50 4 Z" fill="#F4F1EA" stroke="#1d1d1f" stroke-width="3" stroke-linejoin="round"/></g>`,
   };
-  if (hat === 'auto' && L.state && L.state.key === 'tvadv') hat = ''; /* adv-p1 */ const h = hat === 'auto' && L.state && L.state.key === 'tvlaser' ? '' /* lc-p1 */ : hat === 'auto' ? (L.holiday === 'hal' || L.holiday === 'val' ? L.holiday : '') /* pod-p2 no Santa hat */ : hat;
+  if (hat === 'auto' && L.state && L.state.key === 'tvadv') hat = '';  const h = hat === 'auto' && L.state && L.state.key === 'tvlaser' ? ''  : hat === 'auto' ? (L.holiday === 'hal' || L.holiday === 'val' ? L.holiday : '') /* no Santa hat */ : hat;
   const body = mood === 'nap'
     ? `<ellipse cx="100" cy="182" rx="78" ry="34" fill="#fff" stroke="#1d1d1f" stroke-width="4"/><path d="M30 186 Q20 150 60 160" fill="none" stroke="#1d1d1f" stroke-width="4"/><path class="lv-tail" d="M170 190 Q205 180 186 150" fill="none" stroke="#1d1d1f" stroke-width="13" stroke-linecap="round"/><path class="lv-tail" d="M170 190 Q205 180 186 150" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>`
     : `<path class="lv-tail" d="M150 196 Q200 196 192 140 Q188 118 172 120" fill="none" stroke="#1d1d1f" stroke-width="15" stroke-linecap="round"/><path class="lv-tail" d="M150 196 Q200 196 192 140 Q188 118 172 120" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
@@ -143,7 +142,7 @@ L.laviSVG = function (mood, hat) {
   </svg>`;
 };
 
-/* ---------- sounds (synthesized, nothing to download) ---------- */
+/* sounds (synthesized, nothing to download) */
 let AC = null; L.muted = localStorage.getItem('lavi-mute') === '1';
 const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)() } catch (_) { } if (AC && AC.state === 'suspended') AC.resume(); return AC };
 L.ac = ac;
@@ -155,22 +154,20 @@ function tone(f, d, type, vol, t0, slide) {
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .02);
 }
 function noise(d, vol, t0, hp) { const a = ac(); if (!a || L.muted) return; const t = a.currentTime + (t0 || 0); const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < ch.length; i++)ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length); const s = a.createBufferSource(); s.buffer = b; const f = a.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 800; const g = a.createGain(); g.gain.value = vol || .2; s.connect(f).connect(g).connect(a.destination); s.start(t) }
-/* lsk-p1 every sound plays from the Lavi Sound Kit (lsk.js): one soft set across all games, TV and phones.
-   On the TV a hit or score also goes to the server, which buzzes the phone of the player who made it. */
+/* every sound plays from the Lavi Sound Kit (lsk.js): one soft set across all games, TV and phones. On the TV a hit or score also goes to the server, which buzzes the phone of the player who made it. */
 L.sfx = function (k, o) {
   o = o || {};
   if (window.LSK) { LSK.ac = ac; LSK.muted = () => L.muted; LSK.play(k, o) }
   try { if (L.role === 'tv' && window.LSK && L.state && L.state.screen === 'game') { const lv = LSK.lv[LSK.name(k)]; if (lv === 'medium' || lv === 'heavy' || lv === 'burst') L.fxOut(k, o.seat) } } catch (_) { }
 };
 L.fxOut = (k, seat) => { const n = performance.now(); if (n - (L.__fxT || 0) < 110) return; L.__fxT = n; L.send({ t: 'fx', k: LSK.name(k), seat: seat || null }) };
-/* lsk-p1 phone: a buzz for a hit/score that happened on the TV (skipped if this phone just buzzed for it itself) */
+/* phone: a buzz for a hit/score that happened on the TV (skipped if this phone just buzzed for it itself) */
 L.fxIn = m => { try { const H = window.GN_HAP; if (!H || !window.LSK || window.GN_BUZZ === false) return; if (performance.now() - (H.lastAt || 0) < 450) return; const lv = LSK.lv[LSK.name(m.k)]; if (lv) H.play(lv) } catch (_) { } };
 
-/* ---------- Lavi does not talk out loud (Jen, Dec 3: the voice sounded too AI). Her lines show in the speech bubble only.
-   L.say keeps its shape so callers keep their pace: onEnd fires after a reading pause, onStart never fires. ---------- */
+/* Lavi does not talk out loud. Her lines show in the speech bubble only. L.say keeps its shape so callers keep their pace: onEnd fires after a reading pause, onStart never fires. */
 L.say = function (text, onStart, onEnd) { if (!text) return; try { speechSynthesis.cancel() } catch (_) { } if (onEnd) setTimeout(onEnd, 2500 + String(text).length * 45) };
 
-/* ---------- confetti ---------- */
+/* confetti */
 L.confetti = function (n) {
   const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
   const W = c.width = innerWidth, H = c.height = innerHeight, x = c.getContext('2d');
@@ -181,18 +178,17 @@ L.confetti = function (n) {
 };
 L.buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms || 20) } catch (_) { } };
 
-/* ---------- game registry (each game file adds TV and phone views) ---------- */
+/* game registry (each game file adds TV and phone views) */
 window.GV = {};
 L.game = (key, v) => { GV[key] = v };
 
-/* ---------- Lavi is the sprite sheet Jen made (public/art/lavi-*.webp), not the code-drawn cat. Same call, returns the picture. ---------- */
+/* Same call, returns the picture. */
 L.laviSVGold = L.laviSVG;
 L.laviSVG = function (mood, hat) {
   mood = mood || 'idle';
-  if (hat === 'auto' && L.state && L.state.key === 'tvadv') hat = ''; /* adv-p1 */ const h = hat === 'auto' && L.state && L.state.key === 'tvlaser' ? '' /* lc-p1 */ : hat === 'auto' ? (L.holiday === 'hal' ? L.holiday : '') /* pod-p2 no Santa hat */ : hat;
+  if (hat === 'auto' && L.state && L.state.key === 'tvadv') hat = '';  const h = hat === 'auto' && L.state && L.state.key === 'tvlaser' ? ''  : hat === 'auto' ? (L.holiday === 'hal' ? L.holiday : '') /* no Santa hat */ : hat;
   const byMood = { idle: 'sit', happy: 'laugh', cheer: 'cheer', smug: 'smug', judge: 'smug', talk: 'talk', shock: 'shocked', shocked: 'shocked', sad: 'sad', nap: 'sleep', sleep: 'sleep', point: 'point', laugh: 'laugh' };
   const calm = mood === 'idle' || mood === 'happy' || mood === 'talk' || mood === 'judge';
-  // Jen's second pose sheet (Nov 14): each game's host pose while Lavi is just sitting there
   const themed = mood === 'idle' && h !== 'judge' ? ({ mystery: 'detective', madlibs: 'read', draw: 'artist', codenames: 'spy', headsup: 'phone', trivia: 'think', bluff: 'card', jigsaw: 'peek' })[document.documentElement.dataset.theme] : null;
   const pose = themed || (h === 'judge' ? 'judge' : h === 'xmas' && calm ? 'santa' : h === 'hal' && calm ? 'witch' : byMood[mood] || 'sit');
   return `<img class="lavi lvp lv-${mood}" src="/art/lavi-${pose}.webp?v=3" alt="Lavi" draggable="false">`;

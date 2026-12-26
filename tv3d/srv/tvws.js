@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvpuz.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// tvpuz-p1 (Dec 16, Jen: "i want every game to be able to handle both"): Word Search and Crossword on the TV.
+// Word Search and Crossword on the TV.
 // Word Search: one big grid on the TV, everyone races on their own phone (drag across a word), most words wins.
 // Crossword: The Mini (5x5) solved together. Pick a clue on your phone and type the answer; right answers fill in on the TV.
 'use strict';
@@ -8,7 +8,7 @@ const D = {"WS":{"food":["Food",["TACOS","SUSHI","PASTA","BURGER","RAMEN","WAFFL
 const nmOf = (ctx, s) => (ctx.names || {})[s] || s;
 function fin(st, ctx, w, sum, hl) { if (st.phase === 'end') return; st.phase = 'end'; st.win = w; if (st.tm) ctx.cancel(st.tm); ctx.finish(w, sum, hl || []) }
 function best(st) { const P = st.P, sc = st.scores, top = Math.max(...P.map(s => sc[s])), lead = P.filter(s => sc[s] === top); return lead.length === 1 ? lead[0] : 'tie' }
-/* ---------- Word Search ---------- */
+/* Word Search */
 const N = 12, DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1]];
 function wsMake(r, theme) {
   const keys = Object.keys(D.WS), k = theme && D.WS[theme] ? theme : keys[Math.floor(r() * keys.length)], [label, all] = D.WS[k];
@@ -45,7 +45,7 @@ const tvws = {
   pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, theme: st.theme, n: N, grid: st.grid, words: st.words, found: st.found, last: st.last, hint: st.hint || null, miss: st.miss, dl: st.dl, k: st.k, scores: st.scores } },
   _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const w = best(st), n = Object.keys(st.found).length; if (st.P.length === 1) return fin(st, ctx, n ? w : 'coop-lose', `Time! You found ${n} of ${st.words.length} words`); fin(st, ctx, w, w === 'tie' ? `Time! ${n} of ${st.words.length} words found. A tie` : `Time! ${nmOf(ctx, w)} found the most words (${st.scores[w]})`) }, lineCells, N },
 };
-/* ---------- Crossword (The Mini, solved together) ---------- */
+/* Crossword (The Mini, solved together) */
 function xwMake(r) { const rows = D.XW[Math.floor(r() * D.XW.length)], R = rows.length, C = rows[0].length, words = [];
   for (let y = 0; y < R; y++) { let x = 0; while (x < C) { if (rows[y][x] === '#') { x++; continue } const s = x; while (x < C && rows[y][x] !== '#') x++; if (x - s >= 2) words.push({ w: rows[y].slice(s, x), r: y, c: s, d: 0 }) } }
   for (let x = 0; x < C; x++) { let y = 0; while (y < R) { if (rows[y][x] === '#') { y++; continue } const s = y; let w = ''; while (y < R && rows[y][x] !== '#') { w += rows[y][x]; y++ } if (w.length >= 2) words.push({ w, r: s, c: x, d: 1 }) } }
@@ -75,6 +75,5 @@ const tvxw = {
   _t: { timeUp(st, ctx) { if (st.phase !== 'play') return; const n = Object.keys(st.solved).length, b = best(st); fin(st, ctx, st.P.length === 1 && !n ? 'coop-lose' : b, `Time! ${n} of ${st.words.length} words filled in${b === 'tie' || st.P.length === 1 ? '' : `. ${nmOf(ctx, b)} filled in the most`}`) } },
 };
 module.exports = [tvws, tvxw];
-/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvpuz"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvws"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvws"})||module.exports})();

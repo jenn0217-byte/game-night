@@ -1,18 +1,18 @@
 /* Made by tools/one-phone-rules.js from server/games/tvduo.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// tvduo-p1 (Dec 16, Jen: "i want every game to be able to handle both"): five small 2-player games that were phone-only,
-// now on the TV too. Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors, Mancala. The TV shows the board big,
+// five small 2-player games that were phone-only
+// now on the TV too. Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors, Mancala. The TV shows the board big
 // the phones are the controls. A computer player fills the other seat for one person.
 'use strict';
 const nmOf = (ctx, s) => (ctx.names || {})[s] || s;
 function base(ctx, extra) { const r = ctx.rng || Math.random, P = (ctx.players || ['p1', 'p2']).slice(0, 2); return Object.assign({ P, phase: 'play', turn: P[Math.floor(r() * 2)], k: 0, last: null, scores: Object.fromEntries(P.map(s => [s, 0])) }, extra) }
 const oth = (st, s) => st.P.find(x => x !== s);
 function fin(st, ctx, w, sum, hl) { if (st.phase === 'end') return; st.phase = 'end'; st.win = w; ctx.finish(w, sum, hl || []) }
-// bdn-p1: the winning move stays on the board for a moment (line glows, seeds finish dropping) before the results come up
+// the winning move stays on the board for a moment (line glows, seeds finish dropping) before the results come up
 function hold(st, ctx, ms, w, sum) { if (st.phase !== 'play') return; st.phase = 'won'; st.win = w; ctx.after(ms, () => fin(st, ctx, w, sum)) }
 const LINES3 = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 const line3 = (b, who) => LINES3.find(l => l.every(i => b[i] === who)) || null;
-/* ---------- Connect 4 ---------- */
+/* Connect 4 */
 const C4W = 7, C4H = 6;
 function c4drop(b, c) { for (let r = C4H - 1; r >= 0; r--) if (!b[r * C4W + c]) return r * C4W + c; return -1 }
 function c4win(b, i) { const who = b[i], r0 = Math.floor(i / C4W), c0 = i % C4W; for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) { const cells = [i];
@@ -30,7 +30,7 @@ const tvc4 = {
   pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, win: st.win || null, k: st.k, scores: st.scores } },
   _t: { c4drop, c4win, C4W, C4H },
 };
-/* ---------- Tic Tac Toe (best of 5, first to 3, like the phone) ---------- */
+/* Tic Tac Toe (best of 5, first to 3, like the phone) */
 const tvttt = {
   key: 'tvttt', title: 'Tic Tac Toe', icon: '❌', cat: 'Board', min: 2, max: 2, hideHost: true,
   blurb: 'Three in a row. Best of five games, first to three. Tap your square on your phone.',
@@ -45,7 +45,7 @@ const tvttt = {
   pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, last: st.last, line: st.line || null, g: st.g, wins: st.wins, mark: st.mark, win: st.win || null, res: st.res || null, pause: !!st.pause, k: st.k, scores: st.scores } },
   _t: { line3 },
 };
-/* ---------- Super Tic Tac Toe ---------- */
+/* Super Tic Tac Toe */
 function uSmall(st, b) { const sb = st.b.slice(b * 9, b * 9 + 9); for (const s of st.P) if (line3(sb, s)) return s; return sb.every(Boolean) ? 'tie' : null }
 function uLegal(st) { const all = []; for (let b = 0; b < 9; b++) { if (st.sw[b]) continue; if (st.nb != null && st.nb !== b) continue; for (let c = 0; c < 9; c++) if (!st.b[b * 9 + c]) all.push(b * 9 + c) } return all }
 const tvuttt = {
@@ -61,7 +61,7 @@ const tvuttt = {
   pub(st) { return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, turn: st.turn, b: st.b, sw: st.sw, nb: st.nb, last: st.last, line: st.line || null, win: st.win || null, mark: st.mark, k: st.k, scores: st.scores, podSub: st.over ? 'Score = small boards won' : undefined /* nrbugs-uttt */ } },
   _t: { uLegal, uSmall },
 };
-/* ---------- Rock Paper Scissors (first to 3) ---------- */
+/* Rock Paper Scissors (first to 3) */
 const BEATS = { r: 's', p: 'r', s: 'p' };
 const tvrps = {
   key: 'tvrps', title: 'Rock Paper Scissors', icon: '✊', cat: 'Party', min: 2, max: 2, hideHost: true,
@@ -76,7 +76,7 @@ const tvrps = {
       st.at = Date.now() + 1900; if (w && st.wins[w] >= 3) { ctx.after(4700, () => fin(st, ctx, w, `${nmOf(ctx, w)} wins ${st.wins[w]} to ${st.wins[oth(st, w)]}`)); return }
       ctx.after(4800, () => { if (st.phase !== 'play') return; st.rd++; st.pick = {}; st.show = null; st.k++; st.dl = Date.now() + 20000; ctx.cancel(st.tm); st.tm = ctx.after(20000, () => tvrps._t.reveal(st, ctx)) }) }, BEATS },
 };
-/* ---------- Mancala (Kalah, 4 seeds) ---------- */
+/* Mancala (Kalah, 4 seeds) */
 // pits 0-5 = first player's row, 6 = their store; 7-12 = second player's row, 13 = their store
 function mSow(b, side, pit) { b = b.slice(); const own = side ? 13 : 6, skip = side ? 6 : 13; let i = (side ? 7 : 0) + pit, n = b[i]; if (!n) return null; b[i] = 0; let cap = 0;
   while (n) { i = (i + 1) % 14; if (i === skip) continue; b[i]++; n-- }

@@ -1,4 +1,4 @@
-// Lavi Island rules (isl-p1): catalog, daily things and the change-entry reducer.
+// Lavi Island rules: catalog, daily things and the change-entry reducer.
 // Shared by the TV server (node), the TV page and the phone page. Plain script: no imports.
 (function (root) {
   'use strict';
@@ -135,11 +135,11 @@
   function rating(st) { let p = 0; for (const o of st.out || []) { const F = byId(FURN, o.it); p += F && /^@o:p/.test(F[2]) ? .5 : F && /^@o:(fwhite|fwoodo|hedge)/.test(F[2]) ? .7 : 3 }
     p += Object.keys(st.plots || {}).length * 1.5; p += Math.min(40, (st.placed || []).length * 1.2); for (const D of PROJ) { const P = (st.proj || {})[D[0]]; if (P) p += P.s * 8 + (P.s >= D[4].length ? 6 : 0) } p += Object.keys(st.unl || {}).length * 2;
     let n = 1; STARS.forEach((t, i) => { if (p >= t) n = i + 1 }); return { n, p: Math.round(p), next: STARS[n] == null ? null : STARS[n] } }
-  /* isl-fix3 Lavi tricks: 3 lessons each, one lesson per trick a day. She already knows Sit pretty. */
+  /* isl-fix3 Lavi tricks: 3 lessons each, one lesson per trick a day. */
   const TRICKS = [['sit', 'Sit pretty', '🐾'], ['spin', 'Spin', '🌀'], ['five', 'High five', '✋'], ['roll', 'Roll over', '🙃'], ['jump', 'Big jump', '⬆️'], ['zoom', 'Zoomies', '💨']];
   const TRICK_N = 3, ROOM2X = 6.7, RW2 = 6;
   function trickOf(st, id) { const e = (st.tricks || {})[id]; return { n: id === 'sit' ? TRICK_N : (e ? e.n : 0), d: e ? e.d : [] } }
-  // Jen Dec 11 21:26Z "only island tokens": the island has its own tokens, separate from the arcade coins. Prices: an evening of fishing buys a sofa.
+  // Prices: an evening of fishing buys a sofa.
   const r10 = n => Math.max(10, Math.round(n / 20) * 10);
   FURN.forEach(f => { if (f[3]) f[3] = r10(f[3]) }); UNLOCKS.forEach(u => u[2] = r10(u[2])); WALLS.forEach(w => { if (w[4]) w[4] = r10(w[4]) }); FLOORS.forEach(w => { if (w[4]) w[4] = r10(w[4]) });
   FISH.forEach(f => f[6] = Math.max(3, Math.round(f[6] / 5))); BUGS.forEach(b => b[4] = Math.max(3, Math.round(b[4] / 5))); SHELLS.forEach(x => x[2] = Math.max(2, Math.round(x[2] / 5))); FOSSILS.forEach(x => x[2] = Math.max(5, Math.round(x[2] / 10))); STARBIT[2] = 30; FRUIT.forEach(x => x[2] = 2);
@@ -179,7 +179,7 @@
   const GIFTS = [['feather', 'Blue feather'], ['leaf', 'Shiny leaf'], ['button', 'Lost button'], ['ribbon', 'Pink ribbon'], ['pebble', 'Heart pebble'], ['bell', 'Little bell'], ['yarnbit', 'Yarn scrap'], ['seashell', 'Tiny shell'], ['flowerp', 'Pressed flower'], ['acorn', 'Acorn'], ['marble', 'Glass marble'], ['sock', 'Odd sock']];
   function giftFor(day) { const r = seeded('gift' + day); return GIFTS[Math.floor(r() * GIFTS.length)] }
 
-  /* ===== isl-pl playability: weekly goals, events, first day, visitors, island story ===== */
+  /* isl-pl playability: weekly goals, events, first day, visitors, island story */
   function weekKey(day) { const d = new Date(day + 'T12:00:00'); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return dayKey(d) }
   const WGOALS = [['fish', 'Catch {n} fish', [8, 12]], ['bug', 'Catch {n} bugs', [6, 10]], ['fruit', 'Pick {n} fruit', [12, 20]], ['shell', 'Find {n} shells', [8, 12]], ['fossil', 'Dig up {n} fossils', [3, 5]], ['flower', 'Grow and pick {n} flowers', [3, 5]], ['sold', 'Sell {n} things', [20, 30]], ['newkind', 'Find {n} new kinds for the book', [2, 3]], ['picnic', 'Have {n} picnics', [2, 3]], ['visitor', 'Help {n} visitors', [2, 3]], ['race', 'Have {n} fishing races', [2]], ['seek', 'Find Lavi {n} times in hide and seek', [2, 3]]];
   function goalsFor(wk) { const r = seeded('wgoal' + wk); const pool = WGOALS.slice(); const out = []; while (out.length < 3) { const g = pool.splice(Math.floor(r() * pool.length), 1)[0]; const n = g[2][Math.floor(r() * g[2].length)]; out.push({ k: g[0], n, txt: g[1].replace('{n}', n), pay: 90 + out.length * 30 }) } return out }
@@ -207,7 +207,7 @@
   // tasks are the same for everyone that day; each person does their own
   const tk = (st, day, by) => { const D = st.tasks[day] = st.tasks[day] || {}; return D[by] = D[by] || { p: [0, 0, 0], c: [0, 0, 0] } };
   function taskProg(st, day, k, n, by) { const T = tk(st, day, by); tasksFor(day).forEach((t, i) => { if (t.k === k) T.p[i] = Math.min(t.n, T.p[i] + (n || 1)) }) }
-  // island tokens (Jen Dec 11 21:26Z: only island tokens, not the arcade coins): one shared purse for the island. The ledger keeps who earned (+) and spent (-);
+  // island tokens: one shared purse for the island. The ledger keeps who earned (+) and spent (-)
   // each person can earn up to DAYCAP a day; everyone starts with START tokens.
   function ledger(st, by, n, at, day) { if (!n) return 0; st.led.push([at || 0, by, n, day || '']); if (st.led.length > 3000) st.led.splice(0, st.led.length - 3000); return n }
   function paidToday(st, by, day) { let t = 0; for (const l of st.led) if (l[1] === by && l[3] === day && l[2] > 0) t += l[2]; return t }
@@ -216,7 +216,7 @@
   const START = 100;
   function tokens(st) { let t = START; for (const l of st.led) t += l[2]; return t } // unclamped
   function coinsLeft(st) { return Math.max(0, tokens(st)) }
-  // apply one change entry. Every entry: {id, by, at, day, k, ...}. Returns false if it was not applied.
+  // apply one change entry. Every entry: {id, by, at, day, k,...}. Returns false if it was not applied.
   function apply(st, op) {
     if (!op || !op.id || st.ids.includes(op.id)) return false;
     const day = op.day || dayKey(new Date(op.at || Date.now())); let ok = true;

@@ -1,4 +1,4 @@
-/*tennis*/
+/* tennis */
 /* 18. Tennis: white score bar and prompt, pink action button (grey while you wait) */
 html body .tnbar{background:#fff!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
 html body .tnbar .sc{color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
@@ -8,7 +8,7 @@ html body .tnpill,html body .tnpill.go{background:#fff!important;color:#2A2D3A!i
 html body :is(.tnpad.srv,.tnpad.mine){background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important}
 html.tn3d body :is(.tnset,.tnover) .tnchip.on{background:#2A2D3A!important;border-color:#2A2D3A!important;color:#fff!important}
 html.tn3d body :is(.tnset,.tnover) .btn.pink{background:#C2337A!important;color:#fff!important}
-/* ===== uni16-p5 (Dec 22): third look. One font, no gold, navy or cream leftovers, one style for big buttons ===== */
+/* third look. One font, no gold, navy or cream leftovers, one style for big buttons */
 /* big action buttons: Lavi Pink like the swing games. Help buttons: white */
 html.ph body .bxpad,html.ph body .tkfire{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important;font-family:Fredoka,ui-rounded,sans-serif!important}
 html.ph body .bxpad.dn,html.ph body .tkfire:active,html.ph body .tkfire.dn{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
@@ -113,10 +113,10 @@ html.tv body .advset .how b{color:#FF9CC6!important}
 html.tv body :is(.advcp,.advtop .tk){border-color:#F2559A!important;color:#fff!important}
 html.tv body .advcp small{color:#FFC2DB!important}
 html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!important}
-/* ===== /uni16-p5 ===== */
 
-/* pic22-p1 one picture font behind every game font */
-/* rv10-swb */@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+
+/* one picture font behind every game font */
+@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Nunito";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Fredoka";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"Lilita";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
@@ -139,4 +139,4 @@ html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!impor
 @font-face{font-family:"HU Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"LF Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
 @font-face{font-family:"LSB Body";src:url(fonts/lavipic.woff2?v=1) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+200D,U+FE0F,U+2190-21FF,U+2300-23FF,U+25A0-27BF,U+2B00-2BFF,U+1F000-1FAFF}
-/* /pic22-p1 */
+

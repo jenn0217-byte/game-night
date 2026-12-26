@@ -1,10 +1,10 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsnow.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// snow-tv-p1 Snowball Fight on the TV (Dec 2). Everyone for themselves on one big snowy field: each player has their own
+// Snowball Fight on the TV. Everyone for themselves on one big snowy field: each player has their own
 // snow fort around the field, phones are the controllers. Move with the stick, hold the big button and swing the phone
-// overhand like a Wii remote to throw (no motion: hold to wind up, let go). Hold DUCK inside your fort to hide and pack
+// Hold DUCK inside your fort to hide and pack
 // more snowballs. Three hits and you're out. Last kid standing wins the round; first to 2 rounds (1-3, host picks) wins.
-// Computer players (our own characters, snowbot-p3) fill in when only a few play. The SERVER runs the whole fight (30 steps a second) so every screen agrees;
+// Computer players (our own characters, ) fill in when only a few play. The SERVER runs the whole fight (30 steps a second) so every screen agrees
 // the TV draws it from small snapshots, phones get their hearts/snowballs from the normal state.
 'use strict';
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
@@ -23,7 +23,7 @@ function inField(x, z) { const e = (x / (F.A - .6)) ** 2 + (z / (F.B - .6)) ** 2
 
 function mkKids(st, ctx) {
   const P = st.P, nb = st.bots, H = homes(P.length + nb), K = [];
-  P.forEach((s, i) => K.push({ id: s, bot: 0, cpu: ctx.isBot && ctx.isBot(s) ? 1 : 0 /* snowcpu-p1 a computer player on a seat */, name: String((ctx.names || {})[s] || s).slice(0, 14), home: H[i] }));
+  P.forEach((s, i) => K.push({ id: s, bot: 0, cpu: ctx.isBot && ctx.isBot(s) ? 1 : 0 /* a computer player on a seat */, name: String((ctx.names || {})[s] || s).slice(0, 14), home: H[i] }));
   for (let i = 0; i < nb; i++) K.push({ id: 'b' + (i + 1), bot: 1, name: BOTS[i][0], col: BOTS[i][1], home: H[P.length + i] });
   K.forEach(k => { k.wins = 0; k.landed = 0; k.thrown = 0; k.taken = 0; k.outs = 0; k.tgt = null });
   return K;
@@ -81,7 +81,7 @@ function stepBots(st, ctx) {
     if (!A.go && !k.duck && r() < .012) { const a = r() * Math.PI * 2, rr = r() * F.ZONE * .85; A.go = { x: k.home.x + Math.cos(a) * rr, z: k.home.z + Math.sin(a) * rr } }
     if (A.go) { const dx = A.go.x - k.x, dz = A.go.z - k.z, d = Math.hypot(dx, dz); if (d < .25) { A.go = null; k.mx = k.mz = 0 } else { k.mx = dx / d * .75; k.mz = dz / d * .75 } } else { k.mx = k.mz = 0 }
     if (st.t > A.next && !k.duck && k.ammo > 0 && k.stun <= 0) {
-      const t = targetOf(st, k); if (t) { const d = Math.hypot(t.x - k.x, t.z - k.z); k.hold = 1; if (st.t > A.next + .55) { throwBall(st, ctx, k, ideal(d) + gauss(r) * .15 * (ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .55 : 1) /* cpulv-p1 */, 'auto'); A.next = st.t + (1.9 + r() * 1.8) * (ctx.level === 'easy' ? 1.35 : ctx.level === 'hard' ? .8 : 1) } }
+      const t = targetOf(st, k); if (t) { const d = Math.hypot(t.x - k.x, t.z - k.z); k.hold = 1; if (st.t > A.next + .55) { throwBall(st, ctx, k, ideal(d) + gauss(r) * .15 * (ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .55 : 1) , 'auto'); A.next = st.t + (1.9 + r() * 1.8) * (ctx.level === 'easy' ? 1.35 : ctx.level === 'hard' ? .8 : 1) } }
     }
   }
 }
@@ -161,7 +161,7 @@ function startRound(st, ctx) {
 }
 function startSim(st, ctx) {
   stopSim(st); st.ranAt = Date.now(); let lastV = st.ver, snapN = 0;
-  if (st.hbT) ctx.cancel(st.hbT); /* bn22-snow: a pause or a stall of 3 s no longer ends the fight for good, the beat starts it again */
+  if (st.hbT) ctx.cancel(st.hbT); /* a pause or a stall of 3 s no longer ends the fight for good, the beat starts it again */
   st.hb = Date.now(); const beat = () => { st.hb = Date.now(); st.hbT = ctx.after(1000, beat); if (!st.iv && st.phase === 'play' && !st.over) st.iv = setInterval(tick, DT * 1000) }; st.hbT = ctx.after(1000, beat);
   st.iv = setInterval(tick, DT * 1000);
   function tick() {
@@ -228,6 +228,5 @@ module.exports = {
   _t: { F, ideal, homes, step, throwBall, ballPos, startRound, checkEnd, end, mkKids, resetKid },
 };
 
-/* spx-p2 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvsnow"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvsnow"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvsnow"})||module.exports})();

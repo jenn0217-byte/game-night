@@ -1,5 +1,4 @@
-/* tvwho-p1 Guess Who? on the TV (Dec 16). TV: both boards from the back, only how many faces each player still has up,
-   the question and the answer. Phones: your own 24 faces and your secret person, ask (list or your own words), answer YES/NO. */
+/* Guess Who? on the TV. TV: both boards from the back, only how many faces each player still has up, the question and the answer. Phones: your own 24 faces and your secret person, ask (list or your own words), answer YES/NO. */
 (function () {
   const { esc } = L;
   const CAST = [[50,"Leo"],[51,"Maya"],[52,"Walt"],[53,"Zuri"],[54,"Rory"],[55,"Mei"],[56,"Gloria"],[57,"Jack"],[58,"Ruby"],[59,"Marcus"],[60,"Skye"],[61,"Frank"],[62,"Lily"],[63,"Andre"],[64,"Rosa"],[65,"Tyler"],[66,"Imani"],[67,"Hank"],[68,"Grace"],[69,"Mateo"],[70,"Nia"],[71,"Abe"],[72,"Jasmine"],[73,"Charlie"]], QS = ["Is your person a woman?", "Is your person a man?", "Do they wear glasses?", "Do they wear a hat?", "Do they have a beard?", "Are they bald?", "Do they wear earrings?", "Do they have blue eyes?", "Do they have black hair?", "Do they have brown hair?", "Do they have blond hair?", "Do they have red hair?", "Do they have white hair?", "Is their hair long?", "Is their hair curly?", "Do they wear their hair in a bun?"], SQ = ["Woman?", "Man?", "Glasses?", "Hat?", "Beard?", "Bald?", "Earrings?", "Blue eyes?", "Black hair?", "Brown hair?", "Blond hair?", "Red hair?", "White hair?", "Long hair?", "Curly hair?", "Hair in a bun?"], SHEET = [["Person",[[0,"Woman?"],[1,"Man?"]]],["Face",[[2,"Glasses?"],[3,"Hat?"],[4,"Beard?"],[6,"Earrings?"],[7,"Blue eyes?"]]],["Hair",[[8,"Black?"],[9,"Brown?"],[10,"Blond?"],[11,"Red?"],[12,"White?"],[5,"Bald?"],[13,"Long?"],[14,"Curly?"],[15,"Bun?"]]]];
@@ -9,7 +8,7 @@
   const qL = x => x && x.t ? esc(x.t) : esc(QS[x.q] || ''), qS = x => x && x.t ? esc(x.t) : esc(SQ[x.q] || '');
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const CSS = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.gwtv) #stage{top:0;padding:0}
 html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv) #bubble{display:none!important}
 .gwtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
@@ -50,7 +49,7 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv .gwend img{width:300px;height:330px;object-fit:cover;border-radius:24px;border:8px solid var(--pc);background:#fff;box-shadow:0 14px 0 #2A2035}
 .gwtv .gwend b{display:block;font-size:36px;margin-top:14px}
 .gwtv .gwend small{display:block;font-size:26px;font-weight:800;color:#CFC3FF}
-/* phone */
+
 .gwph{display:flex;flex-direction:column;gap:10px;padding-bottom:96px}
 .gwph .gwtop{display:flex;align-items:center;gap:12px}
 .gwph .gwme{display:flex;align-items:center;gap:10px;flex:1}
@@ -143,4 +142,3 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
   }
   L.game('tvwho', { title: 'Guess Who?', hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });
 })();
-/* bdn-p2 */

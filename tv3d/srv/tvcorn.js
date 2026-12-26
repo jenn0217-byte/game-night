@@ -1,12 +1,12 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcorn.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// corn-p1 Cornhole on the TV, Wii Sports style. The TV runs the boards and the bags (three.js + cannon-es) and reports where
+// The TV runs the boards and the bags (three.js + cannon-es) and reports where
 // every bag ended up; phones are the bag: line up, then hold the button and swing the phone underhand (or swipe up).
 // Real rules: 4 bags each per inning, throws alternate, in the hole = 3, on the board = 1, cancellation scoring, first to 21.
-// A bag that hits the ground first is a foul. Bags knock each other on and off the board. 1 to 8 players:
+// A bag that hits the ground first is a foul. Bags knock each other on and off the board. 1 to 8 players
 // 1 = solo practice (5 innings), 2 = head to head, 3+ = two teams (players take turns) or everyone for themselves.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const TARGETS = [11, 15, 21];
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const TEAM = [{ id: 'A', name: 'Blue team', col: '#1F6BFF' }, { id: 'B', name: 'Pink team', col: '#FF2D87' }];
@@ -43,18 +43,18 @@ function aim(st, ctx) {
   st.phase = 'aim'; st.res = null; st.throw = null; st.cur = t.seat; st.curSide = t.side;
   st.aim = Object.assign({ x: 0, ang: 0, box: boxOf(st, t.side) }, (st.aims || {})[t.seat] || {});
   const ms = ctx.isOn(t.seat) ? 45000 : ctx.onePhone ? 3200 : 7000; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, curThrow(st).seat, true); doThrow(st, ctx, Object.assign({}, st.aim, k === 1 ? { power: .38 + r() * .24, twist: (r() - .5) * .4 } : { power: .58 + (r() - .5) * .3 * k * k, twist: (r() - .5) * .4 * k }), true) } /* pp-p1 lv */ } }, t.seat); // time ran out: a toss for them, never the same twice
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, curThrow(st).seat, true); doThrow(st, ctx, Object.assign({}, st.aim, k === 1 ? { power: .38 + r() * .24, twist: (r() - .5) * .4 } : { power: .58 + (r() - .5) * .3 * k * k, twist: (r() - .5) * .4 * k }), true) } /* lv */ } }, t.seat); // time ran out: a toss for them, never the same twice
 }
-const tKey = st => st.P.length > 3 ? 'target4' : 'target'; // dr5-p1 a big group keeps its own choice
+const tKey = st => st.P.length > 3 ? 'target4' : 'target'; // a big group keeps its own choice
 function doThrow(st, ctx, t, auto) {
   st.k++; const tr = curThrow(st), id = 'b' + st.k;
-  st.throw = { k: st.k, id, side: tr.side, seat: tr.seat, n: st.bags.filter(b => b.side === tr.side).length, x: num(t.x, -1, 1, 0), ang: num(t.ang, -1, 1, 0), box: +t.box === 1 ? 1 : 0, power: num(t.power, 0, 1, .5), twist: num(t.twist, -1, 1, 0), auto: !!auto, how: t.how === 'swipe' ? 'swipe' : 'swing' }; { const T = st.throw; if (!auto && ppLv(ctx, tr.seat, auto) < 1) { T.power = .58 + (T.power - .58) * .65; T.ang *= .6; T.twist *= .6; T.help = 1 } } /* pp-p1 lv */
+  st.throw = { k: st.k, id, side: tr.side, seat: tr.seat, n: st.bags.filter(b => b.side === tr.side).length, x: num(t.x, -1, 1, 0), ang: num(t.ang, -1, 1, 0), box: +t.box === 1 ? 1 : 0, power: num(t.power, 0, 1, .5), twist: num(t.twist, -1, 1, 0), auto: !!auto, how: t.how === 'swipe' ? 'swipe' : 'swing' }; { const T = st.throw; if (!auto && ppLv(ctx, tr.seat, auto) < 1) { T.power = .58 + (T.power - .58) * .65; T.ang *= .6; T.twist *= .6; T.help = 1 } } /* lv */
   st.bags.push({ id, side: tr.side, seat: tr.seat, st: 'fly', air: 0 });
   st.phase = 'fly'; st.dl = 0;
   ctx.cancel(st.tm); st.tm = ctx.after(25000, () => { if (st.phase === 'fly') result(st, ctx, guess(st), true) }); // the TV went quiet
 }
 function guess(st) { // only if the TV never answers: a fair landing from how close the throw was
-  const t = st.throw, off = Math.abs(t.power - .58) * 3 /* corn-p2 */ + Math.abs(t.ang * .8 + t.twist * .2), r = (st.k * 7919 % 100) / 100;
+  const t = st.throw, off = Math.abs(t.power - .58) * 3  + Math.abs(t.ang * .8 + t.twist * .2), r = (st.k * 7919 % 100) / 100;
   const s = off < .12 && r < .35 ? 'in' : off < .5 && r < .7 ? 'on' : 'off';
   return st.bags.map(b => ({ id: b.id, st: b.id === t.id ? s : b.st }));
 }
@@ -134,17 +134,17 @@ module.exports = {
   create(ctx, o) {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), sv = ctx.saved.seen.tvcorn || {};
     const st = { P, mode: defMode(P.length, sv), teams: P.map((s, i) => i % 2), phase: 'setup', k: 0, inn: 0, rnd: 0, first: 0, turnSide: 0, bags: [], throws: [], ti: 0, aims: {}, stats: {}, four: {}, scores: {}, score: {}, dl: 0, best: sv.best || 0 };
-    st.target = TARGETS.includes(+o.target) ? +o.target : TARGETS.includes(sv[tKey(st)]) ? sv[tKey(st)] : st.P.length > 3 ? 11 : 21; /* dr5-p1 */
+    st.target = TARGETS.includes(+o.target) ? +o.target : TARGETS.includes(sv[tKey(st)]) ? sv[tKey(st)] : st.P.length > 3 ? 11 : 21;
     st.sides = makeSides(st, ctx); return st;
   },
-  gone(st, s, ctx) { const cur = () => (curThrow(st) || {}).seat; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
+  gone(st, s, ctx) { const cur = () => (curThrow(st) || {}).seat; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { // the TV reports
       if (m.a === 'res' && st.phase === 'fly' && +m.k === st.k) result(st, ctx, Array.isArray(m.bags) ? m.bags.slice(0, 20) : []);
       return;
     }
     if (!st.P.includes(s)) return;
-    if (m.a === 'dbg') { try { const f = require('path').join(__dirname, '..', '..', 'data', 'swings.log'), fs = require('fs'); if (!fs.existsSync(f) || fs.statSync(f).size < 2e6) fs.appendFileSync(f, JSON.stringify({ at: new Date().toISOString(), g: 'corn', seat: s, r: m.r, ua: String(m.ua || '').slice(0, 80), s: Array.isArray(m.s) ? m.s.slice(0, 120) : [] }) + '\n') } catch (_) { } return } // corn-p2 real swings for tuning
+    if (m.a === 'dbg') { try { const f = require('path').join(__dirname, '..', '..', 'data', 'swings.log'), fs = require('fs'); if (!fs.existsSync(f) || fs.statSync(f).size < 2e6) fs.appendFileSync(f, JSON.stringify({ at: new Date().toISOString(), g: 'corn', seat: s, r: m.r, ua: String(m.ua || '').slice(0, 80), s: Array.isArray(m.s) ? m.s.slice(0, 120) : [] }) + '\n') } catch (_) { } return } // real swings for tuning
     if (st.phase === 'setup') {
       if (s !== st.P[0]) return;
       if (m.a === 'target' && TARGETS.includes(+m.v)) { st.target = +m.v; ctx.saved.seen.tvcorn = Object.assign(ctx.saved.seen.tvcorn || {}, { [tKey(st)]: st.target }); ctx.persist() }
@@ -159,7 +159,7 @@ module.exports = {
     if (st.phase === 'turn' && m.a === 'skip') return aim(st, ctx);
     if (st.phase !== 'aim') return;
     if (m.a === 'aim') { st.aim = { x: num(m.x, -1, 1, 0), ang: num(m.ang, -1, 1, 0), box: +m.box === 1 ? 1 : 0 }; st.aims[s] = st.aim; ctx.toTV({ t: 'chin', a: 'aim', x: st.aim.x, ang: st.aim.ang, box: st.aim.box }); return }
-    if (m.a === 'hold') { ctx.toTV(Object.assign({ t: 'chin', a: 'hold', on: !!m.on }, m.arm != null ? { arm: num(m.arm, -240, 240, 0) } : {})); return } // corn-p3 arm = the live swing angle, for the TV thrower
+    if (m.a === 'hold') { ctx.toTV(Object.assign({ t: 'chin', a: 'hold', on: !!m.on }, m.arm != null ? { arm: num(m.arm, -240, 240, 0) } : {})); return } // arm = the live swing angle, for the TV thrower
     if (m.a === 'throw') doThrow(st, ctx, Object.assign({}, st.aim || {}, { power: m.power, twist: m.twist, how: m.how }, m.x != null ? { x: m.x } : {}, m.ang != null ? { ang: m.ang } : {}, m.box != null ? { box: m.box } : {}));
   },
   pub(st) {

@@ -1,10 +1,10 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbowl.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// bowl-p1 Bowling on the TV, Wii Sports style. The TV runs the lane and the pins (three.js + cannon-es physics) and reports
+// The TV runs the lane and the pins (three.js + cannon-es physics) and reports
 // which pins fell; phones are the ball: move, turn, then hold the button and swing the phone (or swipe up). 1 to 8 players.
 // Real ten-pin scoring: strikes, spares, the last frame gets bonus balls. Each player bowls a whole frame, then the next player.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const FRAMES = [3, 5, 10];
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const ALL = () => Array(10).fill(true);
@@ -54,10 +54,10 @@ function aim(st, ctx) {
   if (st.phase !== 'turn' && st.phase !== 'show') return;
   st.phase = 'aim'; st.res = null; st.throw = null; const s = st.P[st.cur];
   const ms = ctx.isOn(s) ? 60000 : ctx.onePhone ? 3200 : 7000; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, s, true), a = Object.assign({ x: 0, ang: 0 }, st.aim || {}), sp = (r() - .5) * .4 * Math.min(1, k); if (k !== 1) a.ang = Math.max(-1, Math.min(1, (.12 - a.x * .45 - sp * .25) / .9 + (r() - .5) * (k < 1 ? .05 : .5))); doThrow(st, ctx, Object.assign(a, { speed: k < 1 ? .6 + r() * .1 : .4 + r() * .3, spin: sp }), true) } /* pp-p1 lv */ } }, s); // time ran out: a throw for them, never the same twice
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, s, true), a = Object.assign({ x: 0, ang: 0 }, st.aim || {}), sp = (r() - .5) * .4 * Math.min(1, k); if (k !== 1) a.ang = Math.max(-1, Math.min(1, (.12 - a.x * .45 - sp * .25) / .9 + (r() - .5) * (k < 1 ? .05 : .5))); doThrow(st, ctx, Object.assign(a, { speed: k < 1 ? .6 + r() * .1 : .4 + r() * .3, spin: sp }), true) } /* lv */ } }, s); // time ran out: a throw for them, never the same twice
 }
 function doThrow(st, ctx, t, auto) {
-  st.k++; st.throw = { k: st.k, x: num(t.x, -1, 1, 0), ang: num(t.ang, -1, 1, 0), speed: num(t.speed, 0, 1, .5), spin: num(t.spin, -1, 1, 0), auto: !!auto, how: t.how === 'swipe' ? 'swipe' : 'swing' }; { const lv = ppLv(ctx, st.P[st.cur], auto), T = st.throw; if (!auto && lv < 1) { const c = T.x * .45 + T.ang * .9 + T.spin * .25; T.ang = Math.max(-1, Math.min(1, T.ang - (c - .12) * .4 / .9)); T.speed = T.speed + (.6 - T.speed) * .3; T.help = 1 } } /* pp-p1 lv */
+  st.k++; st.throw = { k: st.k, x: num(t.x, -1, 1, 0), ang: num(t.ang, -1, 1, 0), speed: num(t.speed, 0, 1, .5), spin: num(t.spin, -1, 1, 0), auto: !!auto, how: t.how === 'swipe' ? 'swipe' : 'swing' }; { const lv = ppLv(ctx, st.P[st.cur], auto), T = st.throw; if (!auto && lv < 1) { const c = T.x * .45 + T.ang * .9 + T.spin * .25; T.ang = Math.max(-1, Math.min(1, T.ang - (c - .12) * .4 / .9)); T.speed = T.speed + (.6 - T.speed) * .3; T.help = 1 } } /* lv */
   st.phase = 'roll'; st.dl = 0; st.aim = null;
   try { require('fs').appendFileSync(require('path').join(__dirname, '..', '..', 'data', 'throws.log'), JSON.stringify(Object.assign({ at: new Date().toISOString(), g: 'bowl', seat: st.P[st.cur] }, st.throw)) + '\n') } catch (_) { } // what each throw was, to check swings on real phones
   ctx.cancel(st.tm); st.tm = ctx.after(30000, () => { if (st.phase === 'roll') result(st, ctx, guess(st), true) }); // the TV went quiet: a fair guess
@@ -79,7 +79,7 @@ function result(st, ctx, down, fake) {
   else if (fresh && isSplit(st.stand)) mark = 'split';
   if (mark === 'strike' || mark === 'double' || mark === 'turkey') { st.stk[s] = (st.stk[s] || 0) + 1; st.run[s] = (st.run[s] || 0) + 1; st.bestRun[s] = Math.max(st.bestRun[s] || 0, st.run[s]) } else st.run[s] = 0;
   if (mark === 'spare') st.spr[s] = (st.spr[s] || 0) + 1;
-  if (mark === 'strike' && st.run[s] >= 2) mark = st.run[s] === 2 ? 'double' : st.run[s] === 3 ? 'turkey' : 'strike'; // Wii calls 2 in a row a Double, 3 a Turkey
+  if (mark === 'strike' && st.run[s] >= 2) mark = st.run[s] === 2 ? 'double' : st.run[s] === 3 ? 'turkey' : 'strike';
   st.res = { k: st.k, n, mark, left: st.stand.slice(), fake: !!fake, run: st.run[s] || 0 };
   st.scores[s] = total(st.fr[s], st.N); st.cards[s] = card(st.fr[s], st.N);
   st.phase = 'show'; st.gutter = 0;
@@ -116,7 +116,7 @@ module.exports = {
     const N = FRAMES.includes(+o.frames) ? +o.frames : FRAMES.includes(sv.frames) ? sv.frames : ctx.pick3(3, 5, 10);
     return { P, N, phase: 'setup', fr: z(() => []), cards: z(() => []), scores: z(() => 0), stk: {}, spr: {}, run: {}, bestRun: {}, cur: 0, f: 0, ball: 0, stand: ALL(), k: 0, aim: null, throw: null, res: null, dl: 0, opts: o, best: sv.best || 0 };
   },
-  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { // the TV reports
       if (m.a === 'res' && st.phase === 'roll' && +m.k === st.k) { st.gutter = m.gutter ? 1 : 0; result(st, ctx, Array.isArray(m.down) ? m.down.slice(0, 10) : []) }

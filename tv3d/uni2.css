@@ -1,13 +1,11 @@
-/* uni2-p1 Lavi Games one look v2 (Dec 17). Jen's brand picks: Blush grounds, Lavi Ink main buttons, Fredoka letters,
-   the all-pink logo with the real 3D Lavi. Loaded LAST on the TV screen and the TV phone controls. Game scenes keep their
-   own art; this evens out the shared screens (header, lobby, menu, results, phone controls, loading card). */
+/* Lavi Games one look v2. Loaded LAST on the TV screen and the TV phone controls. Game scenes keep their own art; this evens out the shared screens (header, lobby, menu, results, phone controls, loading card). */
 @font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2?v=1) format('woff2')}
 :root{--uni-ink:#2A2D3A;--uni-ink2:#4A4E60;--uni-pink:#F2559A;--uni-rose:#B04A7A;--uni-gold:#E8A317;--uni-mist:#EEF0F5;
   --uni-blush:radial-gradient(ellipse 120% 90% at 50% 25%,#FFF6FA 0%,#FFE9F2 45%,#FFDCEA 100%);
   --uni-font:'Fredoka',ui-rounded,system-ui,sans-serif;--font:var(--uni-font);--gn-fun:var(--uni-font)}
 html{font-synthesis-weight:none}
 body{font-family:var(--uni-font)}
-/* ---------- TV ---------- */
+
 /* header: the pink logo in place of the old head + text */
 html.tv .brand{font-size:0!important;gap:0!important}
 html.tv .brand .lh{display:none!important}
@@ -58,7 +56,7 @@ html.tv .over:not(.pod){background:rgba(255,236,244,.9)!important}
 .cqload small{font:600 2rem var(--uni-font)!important;color:var(--uni-rose)!important}
 @keyframes uniBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-.8rem)}}
 @keyframes uniDots{0%,100%{opacity:.45}50%{opacity:1}}
-/* ---------- TV phone controls ---------- */
+/* TV phone controls */
 html.ph:not(.phdark),html.ph:not(.phdark) body{background:var(--uni-blush) fixed!important;color:var(--uni-ink)!important}
 html.ph:not(.phdark) body{background-attachment:fixed!important}
 html.ph h1,html.ph h2,html.ph h3{font-family:var(--uni-font);font-weight:700}

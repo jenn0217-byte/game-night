@@ -1,9 +1,4 @@
-/* gnb-p1: joins still scenery in a 3D TV game into a few big meshes, so a slow TV computer has far fewer things to draw.
-   Use: GNB(T, scene) once per frame just before rendering. Nothing about the picture or the game changes:
-   - only plain, solid, unskinned meshes that have not moved or changed for a while are joined (colours are baked per point);
-   - the originals stay in the scene (layers off, so they are not drawn) and are compared with the joined copy EVERY frame; the moment
-     one moves, hides, changes look or leaves, it is cut out of the joined mesh and draws itself again in that same frame.
-   Off: window.__gnb = 0 or ?gnb=0 */
+/* joins still scenery in a 3D TV game into a few big meshes, so a slow TV computer has far fewer things to draw. Use: GNB(T, scene) once per frame just before rendering. Nothing about the picture or the game changes: - only plain, solid, unskinned meshes that have not moved or changed for a while are joined (colours are baked per point); - the originals stay in the scene (layers off, so they are not drawn) and are compared with the joined copy EVERY frame; the moment one moves, hides, changes look or leaves, it is cut out of the joined mesh and draws itself again in that same frame. Off: window.__gnb = 0 or ?gnb=0 */
 (() => {
   if (window.GNB) return;
   const OFF = /[?&]gnb=0/.test(location.search), HID = 1 << 30, WAIT = 1500, STILL = 2000, AGAIN = 8000, MINB = 2, ID = new WeakMap(); let idn = 0;

@@ -1,0 +1,195 @@
+/* bots, Word Duel (you pick the bot's word, it picks yours; both guess) */
+(() => {
+  const B = VB.B,
+    pk = VB.pickR;
+  const LIST = () =>
+    (Array.isArray(WD_PICK) ? WD_PICK : String(WD_PICK).split(/[\s,]+/))
+      .map(w => String(w).toUpperCase())
+      .filter(w => /^[A-Z]{5}$/.test(w));
+  const fb = (gs, t) => {
+    const r = Array(5).fill(0),
+      left = {};
+    for (let i = 0; i < 5; i++) {
+      if (gs[i] === t[i]) r[i] = 2;
+      else left[t[i]] = (left[t[i]] || 0) + 1;
+    }
+    for (let i = 0; i < 5; i++)
+      if (!r[i] && left[gs[i]]) {
+        r[i] = 1;
+        left[gs[i]]--;
+      }
+    return r.join('');
+  };
+  B.wordle = {
+    think: 1500,
+    noCands: true,
+    also: g => {
+      try {
+        return !!G.wordle.myMove(g);
+      } catch (_) {
+        return false;
+      }
+    },
+    pick(g, c, lv) {
+      if (g.solo) return null;
+      if (g.status === 'setting') {
+        const w = pk(LIST());
+        return {
+          fn: async gg => {
+            const patch = { secret: { [me]: w } };
+            if (gg.secret && gg.secret[other(me)]) patch.status = 'active';
+            await store.update(gg.id, patch);
+          },
+        };
+      }
+      if (g.status !== 'active') return null;
+      const st = wStat(g, me),
+        T = String(g.secret[other(me)] || '').toUpperCase();
+      if (st.done || !T) return null;
+      let cand = LIST();
+      for (const x of st.gs) {
+        const f = fb(x, T);
+        cand = cand.filter(w => fb(x, w) === f);
+      }
+      cand = cand.filter(w => !st.gs.includes(w));
+      let w;
+      if (lv === 'easy' && Math.random() < 0.45) w = pk(LIST().filter(x => !st.gs.includes(x)));
+      else w = pk(cand);
+      if (!w) w = pk(LIST().filter(x => !st.gs.includes(x)));
+      if (!w) return null;
+      if (lv === 'hard' && st.gs.length >= 4 && !cand.length)
+        w = st.gs.length >= 5 && lv !== 'easy' && Math.random() < (lv === 'hard' ? 0.6 : 0.3) ? T : w || pk(LIST());
+      return {
+        fn: async gg => {
+          const arr = [...wStat(gg, me).gs, w],
+            ng = { ...gg, guesses: { ...gg.guesses, [me]: arr } },
+            patch = { guesses: { [me]: arr } },
+            a1 = wStat(ng, me),
+            a2 = wStat(ng, other(me));
+          if (a1.done && a2.done) {
+            patch.status = 'done';
+            patch.winner = a1.score === a2.score ? 'tie' : a1.score < a2.score ? me : other(me);
+          }
+          await store.update(gg.id, patch);
+        },
+      };
+    },
+  };
+})();
+
+/* bots, Word Search, Jenga, Operation */
+(() => {
+  const B = VB.B,
+    pk = VB.pickR;
+  /* Word Search. Race: the bot finds one word every so often (Easy ~22s, Medium ~14s, Hard ~9s), on its own steady clock.
+   Speed: the bot waits for your time, then posts its own (Easy slower, Medium close, Hard usually faster). */
+  const WSI = { easy: [19000, 8000], med: [12000, 5000], hard: [7500, 3500] };
+  B.ws = {
+    steady: true,
+    noCands: true,
+    think: 1500,
+    jitter: 0,
+    wait: g => {
+      try {
+        return g.mode !== 'speed' && wsCountdown(g);
+      } catch (_) {
+        return false;
+      }
+    },
+    pick(g, c, lv) {
+      const op = other(me),
+        I = WSI[lv] || WSI.med;
+      B.ws.think = I[0] + Math.random() * I[1];
+      if (g.mode === 'speed') {
+        const t = g.times || {},
+          o = t[op] || {},
+          mt = t[me] || {};
+        if (mt.end || !o.end) return null;
+        const f = { easy: [1.25, 1.7], med: [0.9, 1.15], hard: [0.72, 0.92] }[lv] || [0.9, 1.15],
+          dur = Math.max(20000, Math.round((o.end - o.start) * (f[0] + Math.random() * (f[1] - f[0])))),
+          end = now();
+        const sf = {};
+        g.words.forEach(p => (sf[p.w] = 1));
+        return { fn: gg => upd(gg, { sf: { [me]: sf }, times: { [me]: { start: end - dur, end } } }) };
+      }
+      if (wsTimed(g) && !g.endsAt) {
+        const r = g.ready || {};
+        if (r[me]) return null;
+        return { a: 'ws-ready', ds: {} };
+      }
+      if (wsOver(g)) return null;
+      const f = wsF(g),
+        left = g.words.filter(p => !f[p.w]);
+      if (!left.length) return null;
+      const w = pk(left).w;
+      return {
+        fn: async gg => {
+          const f2 = wsF(gg);
+          if (f2[w] || gg.status !== 'active') return;
+          await upd(gg, { found: { [w]: me }, ft: { [w]: { [me]: now() } } });
+          const g2 = games.find(x => x.id === gg.id) || gg,
+            p = wsEndPatch(g2);
+          if (p) await upd(g2, p);
+        },
+      };
+    },
+  };
+
+  /* Jenga: Easy pulls any legal block, Medium a safer one, Hard the safest. The bot's pull can still topple the tower (same odds as yours, a bit more on Easy). */
+  B.tower = {
+    think: 1500,
+    noCands: true,
+    wait: g => {
+      const st = ui.g.tw;
+      return !!(st && st.id === g.id && st.phase && st.phase !== 'idle');
+    },
+    pick(g, c, lv) {
+      const t = g.tower,
+        L = [];
+      for (let lv2 = 0; lv2 < t.length; lv2++)
+        for (let i = 0; i < 3; i++) {
+          try {
+            if (twCan(t, lv2, i)) L.push({ lv: lv2, i, r: twRiskOf(t, lv2, i, g.moves) });
+          } catch (e) {
+            report(e);
+          }
+        }
+      if (!L.length) return null;
+      L.sort((a, b) => a.r - b.r);
+      let m;
+      if (lv === 'hard') m = L[Math.floor(Math.random() * Math.min(2, L.length))];
+      else if (lv === 'med') m = L[Math.floor(Math.random() * Math.max(1, Math.ceil(L.length * 0.4)))];
+      else m = pk(L);
+      const fail = Math.random() < twFail(m.r) * (lv === 'easy' ? 1.6 : lv === 'hard' ? 0.85 : 1);
+      return {
+        fn: async gg => {
+          if (gg.status !== 'active' || gg.turn !== me) return;
+          if (fail) {
+            await upd(gg, { status: 'done', winner: other(me), last: { by: me, lv: m.lv, i: m.i } });
+            return;
+          }
+          const nx = twNext(gg.tower, m.lv, m.i);
+          await upd(gg, { tower: nx.nt, moves: gg.moves + 1, turn: other(me), last: { by: me, lv: m.lv, i: m.i } });
+        },
+      };
+    },
+  };
+
+  /* Operation: the bot's steady hand. Chance to get the piece out clean: Easy 55%, Medium 72%, Hard 86%, a little lower for small pieces. */
+  B.surgeon = {
+    think: 2200,
+    noCands: true,
+    pick(g, c, lv) {
+      if (!g.card) return null;
+      const A = AIL[g.card.i] || {},
+        base = { easy: 0.55, med: 0.72, hard: 0.86 }[lv] || 0.72;
+      const ok = Math.random() < Math.max(0.2, Math.min(0.95, base + ((A.s || 0.55) - 0.55) * 0.6));
+      return {
+        fn: async gg => {
+          if (gg.status !== 'active' || gg.turn !== me) return;
+          await G.surgeon.result(gg, ok);
+        },
+      };
+    },
+  };
+})();

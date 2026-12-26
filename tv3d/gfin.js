@@ -1,14 +1,4 @@
-/* gfin-p1 (Dec 21): one shared graphics finish for the 3D TV games, so they look like one set.
-   GFIN(T, R, scene, opt): call once, right after the scene's lights are made. It gives a game
-   - real sun shadows where it had none (opt.sun) and characters that cast them;
-   - soft see-through shadows instead of black ones (opt.inten, default .62);
-   - a small sky-and-ground reflection so plastic, wood and gloves shine a little (opt.env, 0 = none);
-   - soft contact shading, a light glow and smooth edges (gfx_block, the Mini Golf finish; opt.fin 0 = none).
-   opt: { ds: scale of the world against metres, env, night, fin, inten, bl, ao, cast: 1 = everything solid casts and receives,
-          maxR: biggest thing that casts, people: 0 = characters keep only their round shadow, once: 1 = shadows drawn once per frame for split screens,
-          sun: { light, w, h, at:[x,y,z], map, bias, nb } }
-   Watches the speed: under ~42 fps the contact shading goes, then the whole screen pass.
-   Off: ?gfin=0 or window.__gfin = 0. Nothing about play, cameras or layout changes. */
+/* one shared graphics finish for the 3D TV games, so they look like one set. GFIN(T, R, scene, opt): call once, right after the scene's lights are made. It gives a game - real sun shadows where it had none (opt.sun) and characters that cast them; - soft see-through shadows instead of black ones (opt.inten, default.62); - a small sky-and-ground reflection so plastic, wood and gloves shine a little (opt.env, 0 = none); - soft contact shading, a light glow and smooth edges (gfx_block, the Mini Golf finish; opt.fin 0 = none). opt: { ds: scale of the world against metres, env, night, fin, inten, bl, ao, cast: 1 = everything solid casts and receives, maxR: biggest thing that casts, people: 0 = characters keep only their round shadow, once: 1 = shadows drawn once per frame for split screens, sun: { light, w, h, at:[x,y,z], map, bias, nb } } Watches the speed: under ~42 fps the contact shading goes, then the whole screen pass. __gfin = 0. Nothing about play, cameras or layout changes. */
 (() => {
   if (window.GFIN) return;
   const OFF = /[?&]gfin=0/.test(location.search);
@@ -22,7 +12,7 @@
     const pan = (x, y, z, w, h, v) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(v, v, v * .94), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) };
     pan(-4, 7, 4, 4, 3, night ? 6 : 9); pan(6, 4, 2, 2, 4, night ? 3 : 4); pan(0, 3, -8, 6, 1.2, night ? 2 : 3);
     const pm = new T.PMREMGenerator(R), t = pm.fromScene(s, .03).texture; pm.dispose(); s.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose() } }); return t }
-  /* soft round shadows on the ground for far scenery the sun's own shadow does not reach (one cheap draw): list = [[x, z, radius], ...] */
+  /* soft round shadows on the ground for far scenery the sun's own shadow does not reach (one cheap draw): list = [[x, z, radius],...] */
   let sdT = null; /* soft edge for the round shadow under a character */
   function softDisc(T) {
     if (sdT) return sdT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 31);
@@ -66,10 +56,7 @@
       const hold = !!S.sun && S.drawn && (S.nosh || !on); if (O.once || hold) { R.shadowMap.autoUpdate = false; if (hold) R.shadowMap.needsUpdate = false; else if (fno !== lastF) R.shadowMap.needsUpdate = true } else if (S.sun) R.shadowMap.autoUpdate = true; lastF = fno; S.drawn = true;
       GA.gfxLvl = !on || !O.fin || phone ? 0 : window.__gfinLvl != null ? +window.__gfinLvl : 2 - slow; return r2(sc, cam) };
     GA.gfxDs = O.ds; if (O.bl != null) GA.gfxBl = O.bl; GA.gfxAO = O.ao;
-  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
-     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
-     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
-     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => { const v = window.__gfx; if (GA.gfxLvl === 0) return 0; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
@@ -120,7 +107,7 @@
 
         c += texture2D(tB, vUv).rgb * uBl;
         float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
-        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp, no brightening
         c *= vec3(1.015, 1.0, .985);                            // a touch warm
         vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
         c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
@@ -131,13 +118,13 @@
       main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
       main.isXRRenderTarget = true; main.texture.generateMipmaps = false; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
       aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
-    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
       const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
-    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) ;
       scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
         if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
         const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);

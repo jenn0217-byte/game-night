@@ -1,0 +1,29 @@
+/* shell (Sea Battle) */
+.bar.gbar.tint:not(.lt) .back,
+.bar.gbar.tint:not(.lt) .hq {
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+}
+.bar .nudge.nudge-slot {
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: none;
+  background: none;
+}
+.bar.gbar .herepill b {
+  font: inherit;
+  color: inherit;
+}
+.bar.gbar .herepill {
+  font-size: 12px;
+}
+@media (min-width: 401px) {
+  .bar.gbar:has(.nudge) .herepill {
+    gap: 5px;
+    padding: 4px 8px;
+    margin-right: 6px;
+  }
+  .bar.gbar:has(.nudge) .herepill b {
+    display: inline;
+  }
+}

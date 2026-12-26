@@ -1,8 +1,8 @@
 /* Made by tools/one-phone-rules.js from server/games/tvclue.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// clue-p2 (3D TV: per-player turn count, longer envelope reveal) on clue-p1: Clue on the TV, 2 to 6 players. Same mansion board, cards and move rules as the phone Clue; real Clue table rules for more players.
+// (3D TV: per-player turn count, longer envelope reveal) on Clue on the TV, 2 to 6 players. Same mansion board, cards and move rules as the phone Clue; real Clue table rules for more players.
 'use strict';
-/* ---- Clue board geometry + move finder: copied unchanged from the phone Clue (test build v108) ---- */
+/* Clue board geometry + move finder: copied unchanged from the phone Clue (test build v108) */
 const CLUE_THEMES={
   manor:{label:'Classic Mansion',s:['Miss Scarlet','Colonel Mustard','Mrs. White','Mr. Green','Mrs. Peacock','Professor Plum'],w:['Candlestick','Knife','Lead Pipe','Revolver','Rope','Wrench'],r:['Study','Hall','Lounge','Library','Dining Room','Billiard Room','Conservatory','Ballroom','Kitchen']},
   apt:{label:'Our Apartment',s:['The Cat','The Neighbor','The Landlord','Grandma','The Delivery Driver','The Robot Vacuum'],w:['Frying Pan','Phone Charger','Throw Pillow','Hot Sauce','TV Remote','Scented Candle'],r:['Home Office','Living Room','Balcony','Closet','Kitchen','Lavi’s Corner','Mermaid Bathroom','Gothic Bedroom','Retro Bedroom']}
@@ -37,7 +37,7 @@ function kqReach(pos,roll,blocked){roll=Math.max(1,Math.min(12,roll|0));const bk
   else{const [r,c]=pos.slice(1).split('_').map(Number);dfs(r*BC+c,0)}
   const out={cells,rooms};if(KQ_RC.size>40)KQ_RC.clear();KQ_RC.set(key,out);return out}
 
-/* ---------- clue-p1: the rules, 2 to 6 players (real Clue: disprove clockwise, first player who can must show one card) ---------- */
+/* the rules, 2 to 6 players (real Clue: disprove clockwise, first player who can must show one card) */
 const TH = CLUE_THEMES.manor, ROOMID = i => 'r' + i;
 const ALLC = [...TH.s.map((_, i) => 's' + i), ...TH.w.map((_, i) => 'w' + i), ...TH.r.map((_, i) => 'r' + i)];
 const nmC = c => ({ s: TH.s, w: TH.w, r: TH.r })[c[0]][+c.slice(1)];
@@ -84,7 +84,7 @@ function auto(st, ctx) {
   const isB = ctx.isBot && ctx.isBot(who);
   st.autoT = ctx.after(isB ? 1800 : st.phase === 'pick' ? 12000 : 7000, () => { st.autoK = null; if (ctx.isOn(who)) return; bot(st, who, ctx); auto(st, ctx) });
 }
-// bn22-clue what a computer player knows: its own cards, the cards it was shown, and its own suggestions nobody could answer
+// what a computer player knows: its own cards, the cards it was shown, and its own suggestions nobody could answer
 function opens(st, s) {
   const no = new Set([...(st.hands[s] || []), ...Object.keys(st.seen[s] || {})]), yes = {};
   for (const e of st.log) if (e.by === s && e.none) for (const c of e.ask) if (!(st.hands[s] || []).includes(c)) yes[c[0]] = c;

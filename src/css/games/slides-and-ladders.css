@@ -1,0 +1,178 @@
+.gp {
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)))
+    calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+}
+@keyframes gpmsg {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  15%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes gpwin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+@keyframes gphint {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px);
+  }
+}
+.gp-sheet {
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+.gp-sl {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 2px, transparent 3px) 0 0/40px 40px,
+    radial-gradient(ellipse at 30% 30%, #3fa35a, #1f6b3a 65%, #123f24);
+} /* TV felt */
+.gp-sl .gp-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slbw {
+  position: relative;
+  border-radius: 14px;
+  background: #fff;
+  padding: 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+}
+.slbw svg.slb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.slb .slnum {
+  font:
+    900 8.4px 'Fredoka',
+    Nunito,
+    Arial,
+    sans-serif;
+  fill: #3a2a1a;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+}
+.slb .slstart {
+  font:
+    900 9px Nunito,
+    Arial,
+    sans-serif;
+  fill: #1a1a1e;
+  letter-spacing: 0.6px;
+}
+.slpawns {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slpw {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--p1);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  border: 2.5px solid #fff;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  transform: translate(-100px, -100px);
+}
+.slpw.p2 {
+  background: var(--p2);
+}
+.slpw i {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 0.8rem;
+  color: #fff;
+  line-height: 1;
+}
+.slpw.turn {
+  box-shadow:
+    0 0 0 3px rgba(255, 214, 10, 0.9),
+    0 4px 10px rgba(0, 0, 0, 0.32),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.slglow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 3px var(--c),
+    0 0 14px 4px var(--c);
+  pointer-events: none;
+  animation: slglow 0.9s ease-out both;
+}
+@keyframes slglow {
+  0% {
+    opacity: 0;
+    transform-origin: center;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.gp-sl .gp-bot.slbot {
+  height: 118px;
+}
+.slspin {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s;
+}
+.slspin svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.slspin:not(.idle):active {
+  transform: scale(0.94);
+}
+.slspin.idle {
+  opacity: 0.75;
+}
+.slarrow {
+  transform-origin: 50px 50px;
+  transform-box: view-box;
+  will-change: transform;
+}
+.gp-sl .gp-msg.win,
+.gp-sl .gp-msg.lose {
+  opacity: 0;
+  animation: none;
+}
+.gp-sl .gp-msg.show {
+  opacity: 1;
+  animation: gpwin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}

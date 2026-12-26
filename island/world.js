@@ -1,13 +1,13 @@
-// Lavi Island world (isl-p1): terrain, water, buildings, nature and detail props. Built from the approved round 3 mock-up.
+// Lavi Island world: terrain, water, buildings, nature and detail props. Built from the approved round 3 mock-up.
 import { canopy } from './soft.js'; // isl-r5t
 import { sIsl, sHAt, cIsl, cHAt, dressSunset } from './sunset.js'; // isl-s2 Sunset Isle + the waterfall cave
 export async function buildWorld(env){
 const {T,sc,BGU,GLTFLoader}=env; const USED=new Set(); const BOARD={}; const PLOTS=[], TREES=[], MAILBOX=[];
 const INKW=.014;const INK=new T.MeshBasicMaterial({color:0x2a1c38,side:T.BackSide});
 INK.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*OUTW;').replace('void main() {','uniform float OUTW;\nvoid main() {');s.uniforms.OUTW={value:.012}};
-const INKG=new WeakMap(); function inkify(root,w){ root.updateMatrixWorld(true); const adds=[]; root.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh&&!o.userData.noink){ /* isink-p1 one outline shell per source geometry */ const sg=o.geometry, pv=sg.getAttribute('position').version; let ce=INKG.get(sg); let g=ce&&ce.v===pv?ce.g:null; if(!g){ g=new T.BufferGeometry(); g.setAttribute('position',sg.getAttribute('position').clone()); if(sg.index)g.setIndex(sg.index.clone()); g=BGU.mergeVertices(g,1e-3); g.computeVertexNormals(); INKG.set(sg,{v:pv,g}) }
+const INKG=new WeakMap(); function inkify(root,w){ root.updateMatrixWorld(true); const adds=[]; root.traverse(o=>{ if(o.isMesh&&!o.isSkinnedMesh&&!o.userData.noink){ /* one outline shell per source geometry */ const sg=o.geometry, pv=sg.getAttribute('position').version; let ce=INKG.get(sg); let g=ce&&ce.v===pv?ce.g:null; if(!g){ g=new T.BufferGeometry(); g.setAttribute('position',sg.getAttribute('position').clone()); if(sg.index)g.setIndex(sg.index.clone()); g=BGU.mergeVertices(g,1e-3); g.computeVertexNormals(); INKG.set(sg,{v:pv,g}) }
   const s=new T.Vector3(); o.getWorldScale(s); const m=INK.clone(); const ww=(w||INKW)/Math.max(.0001,(s.x+s.y+s.z)/3); m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*'+ww.toFixed(5)+';')}; const h=new T.Mesh(g,m); h.userData.noink=1; adds.push([o,h]); o.castShadow=true; o.receiveShadow=true }}); adds.forEach(([o,h])=>o.add(h)); return root }
-/* islfast-p2 join pieces that never move into one mesh per look (outlines too) */
+/* join pieces that never move into one mesh per look (outlines too) */
 function staticMerge(g,keep,prot){ try{ g.updateMatrixWorld(true); const inv=new T.Matrix4().copy(g.matrixWorld).invert(); const B=new Map(), kill=[];
   const ok=o=>o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.morphTargetInfluences&&o.geometry&&o.geometry.attributes.position&&!Object.keys(o.geometry.morphAttributes||{}).length&&!o.renderOrder&&o.visible&&o.geometry.drawRange.count===Infinity;
   const mk=m=>prot.has(m)?m.uuid:[m.type,m.color&&m.color.getHex(),m.emissive&&m.emissive.getHex(),m.emissiveIntensity,m.roughness,m.metalness,m.map&&m.map.uuid,m.side,m.transparent,m.opacity,m.depthWrite,m.depthTest,m.alphaTest,m.vertexColors,m.flatShading,m.toneMapped,m.fog,m.blending,m.polygonOffset,m.onBeforeCompile?String(m.onBeforeCompile):''].join('|');
@@ -27,7 +27,7 @@ function staticMerge(g,keep,prot){ try{ g.updateMatrixWorld(true); const inv=new
   g.updateMatrixWorld(true); g.userData.merged=[kill.length,out.length] }catch(e){ console.warn('staticMerge',e) } return g }
 
 
-/* ---------- model loading ---------- */
+/* model loading */
 const LD=new GLTFLoader(); const cache={};
 const MB=new URL('./m/',import.meta.url).href; const KP=env.KP||{n:MB+'n/',f:MB+'f/',h:MB+'h/',t:MB+'t/',s:MB+'s/'};
 /* isl-fix2 soft round trees, pines and bushes (built here) instead of the blocky low-poly ones */
@@ -95,8 +95,8 @@ async function put(id,o){ o=o||{}; const r=await model(id); const g=new T.Group(
   g.userData.id=id; g.position.set(o.x||0,(o.y!=null?o.y:hAt(o.x||0,o.z||0)),o.z||0); g.rotation.y=o.ry||0; (o.parent||sc).add(g); if(o.ink!==false) inkify(g,o.iw); return g }
 const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
 
-/* ---------- island ground ---------- */
-/* ---------- BIG island (round 2): 64 x 46, three levels ---------- */
+/* island ground */
+/* BIG island: 64 x 46, three levels */
 const IW=32, ID=23, MIDZ=-5.8, HIGHZ=-13.4, HIGHX=-7, LV=1.0;
 const C_H=1.05; // character height
 const river=[[-14.6,-13.0],[-14.4,-9.5],[-13.6,-6.4],[-13.4,-4.6],[-12.0,0],[-9.6,5.0],[-10.6,10.0],[-15.5,16.0],[-19.5,24.5]];
@@ -121,7 +121,7 @@ const GS=(()=>{try{return new URLSearchParams(location.search).get('grass')||win
 function gnoise(x,z){ return .5+.25*Math.sin(x*.23+Math.sin(z*.17)*2.1)*Math.cos(z*.19+x*.05)+.15*Math.sin(x*.71+z*.53)*Math.sin(z*.67-x*.31)+.1*Math.sin(x*1.9+Math.cos(z*1.3)) }
 function colAt(x,z,h,slope){ const d=isl(x,z); let c;
   if(d>.88) c=new T.Color(0xf3e2b3); else c=new T.Color(0x86cf6b).lerp(new T.Color(0x6cbc5c),.5+.5*Math.sin(x*.9+Math.cos(z*.7)*2)*Math.sin(z*.6));
-  if(GS&&d<=.88){ const n=gnoise(x,z); c=new T.Color(0x47953f).lerp(new T.Color(0x7dc257),Math.min(1,Math.max(0,n))); { const n2=.5+.5*Math.sin(x*2.3+Math.sin(z*1.9)*1.6)*Math.sin(z*2.1-x*.7), hs=Math.sin(x*12.9898+z*78.233)*43758.5453, hr=hs-Math.floor(hs); c.lerp(n2>.5?new T.Color(0x9ad668):new T.Color(0x3f8a3a),Math.abs(n2-.5)*.5); c.multiplyScalar(.95+hr*.1) } /* isl-r5t clover patches + speckle so the grass is not one flat green */ let pm=9; for(const p of PATHS) pm=Math.min(pm,segd(x,z,p[0],p[1])); pm=Math.min(pm,Math.hypot(x-PLAZA[0],z-PLAZA[1])-3.0); c.lerp(new T.Color(0xb3d47e),sst(1.5,.6,pm)*.55) } /* softer, deeper grass with lighter worn edges by the paths */
+  if(GS&&d<=.88){ const n=gnoise(x,z); c=new T.Color(0x47953f).lerp(new T.Color(0x7dc257),Math.min(1,Math.max(0,n))); { const n2=.5+.5*Math.sin(x*2.3+Math.sin(z*1.9)*1.6)*Math.sin(z*2.1-x*.7), hs=Math.sin(x*12.9898+z*78.233)*43758.5453, hr=hs-Math.floor(hs); c.lerp(n2>.5?new T.Color(0x9ad668):new T.Color(0x3f8a3a),Math.abs(n2-.5)*.5); c.multiplyScalar(.95+hr*.1) }  let pm=9; for(const p of PATHS) pm=Math.min(pm,segd(x,z,p[0],p[1])); pm=Math.min(pm,Math.hypot(x-PLAZA[0],z-PLAZA[1])-3.0); c.lerp(new T.Color(0xb3d47e),sst(1.5,.6,pm)*.55) } /* softer, deeper grass with lighter worn edges by the paths */
   if(h<-.2 && d<.9) c=new T.Color(0x9bc7b6);
   if(Math.hypot(x-PLAZA[0],z-PLAZA[1])<3.6) c=new T.Color(0xe6d6b4);
   for(const p of PATHS){ if(segd(x,z,p[0],p[1])<.62 && h>-.1) c=new T.Color(0xdcc69c) }
@@ -258,7 +258,7 @@ function cottage(){ const [cx]=HOUSE, X0=-.2, X1=4.2, Z0=-4.3, Z1=.08; const HW=
   g.position.y=by; g.updateMatrixWorld(true);
   win(-1.4,PL+1.3,FZ,0,1); win(1.4,PL+1.3,FZ,0,1); win(-HW,PL+1.3,0,-Math.PI/2,1); win(HW,PL+1.3,0,Math.PI/2,1); win(-1.1,PL+1.3,-HD,Math.PI,0); win(1.1,PL+1.3,-HD,Math.PI,0);
   sc.add(g); g.updateMatrixWorld(true); HOUSEX.wins=HOUSEX.wins.map(v=>v.applyMatrix4(new T.Matrix4()).toArray()); inkify(g,.012);
-  HOUSEX.mats={roof:[roofM],ridge:ridgeM,wall:[sideM,gableM],door:[doorM,doorS],shut:[shutM],slat:slatM}; HOUSEX.box=[X0-.12,Z0-.12,X1+.12,Z1+.1]; HOUSEX.door=[cx,Z1+.35]; HOUSEX.fz=Z1; HOUSEX.solid=[[cx-1.0+.0,(Z0+Z1)/2+FZ+.75,.1],[cx+1.0,(Z0+Z1)/2+FZ+.75,.1]]; staticMerge(g,new Set([DOORG]),new Set(Object.values(HOUSEX.mats).flat())); /* islfast-p2 */
+  HOUSEX.mats={roof:[roofM],ridge:ridgeM,wall:[sideM,gableM],door:[doorM,doorS],shut:[shutM],slat:slatM}; HOUSEX.box=[X0-.12,Z0-.12,X1+.12,Z1+.1]; HOUSEX.door=[cx,Z1+.35]; HOUSEX.fz=Z1; HOUSEX.solid=[[cx-1.0+.0,(Z0+Z1)/2+FZ+.75,.1],[cx+1.0,(Z0+Z1)/2+FZ+.75,.1]]; staticMerge(g,new Set([DOORG]),new Set(Object.values(HOUSEX.mats).flat()));
   for(let i=0;i<6;i++){ const p=new T.Mesh(new T.SphereGeometry(.2,12,10),new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.7,roughness:1,depthWrite:false})); p.userData.ph=i/6; sc.add(p); SMOKE.push(p) }
   return g }
 function houseColors(e){ e=e||{}; const M=HOUSEX.mats; if(!M) return; const set=(L,c)=>L.forEach(m=>m.color.set(c)); set(M.roof,e.roof||'#ef7f86'); M.ridge.color.set(e.roof||'#ef7f86').multiplyScalar(.75); set(M.wall,e.wall||'#fff4e6'); set(M.door,e.door||'#2f8a80'); set(M.shut,e.shut||'#8fd1c0'); M.slat.color.set(e.shut||'#8fd1c0').multiplyScalar(.82) }
@@ -299,7 +299,7 @@ function shopStall(){ const [sx,sz]=SHOP; const g=new T.Group(); g.position.set(
   const cb=new T.Group(); cb.position.set(1.3,0,1.45); cb.rotation.y=-.35; g.add(cb); for(const s of [-1,1]){ const pn=new T.Mesh(new T.BoxGeometry(.6,.78,.04),[dark,dark,dark,dark,M(0xffffff,{map:chalk}),M(0xffffff,{map:chalk})]); pn.position.set(0,.4,s*.12); pn.rotation.x=-s*.16; pn.rotation.y=s>0?0:Math.PI; cb.add(pn) }
   sc.add(g); g.updateMatrixWorld(true); inkify(g,.011);
   const bb=new T.Box3(); for(const [x,z] of [[-2.2,-.85],[1.5,-.85],[-2.2,.8],[1.5,.8]]) bb.expandByPoint(new T.Vector3(x,0,z).applyMatrix4(g.matrixWorld));
-  HOUSEX.shopBox=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]; HOUSEX.shopLamps=lmats; staticMerge(g,new Set(),new Set(lmats)); /* islfast-p2 */ return g }
+  HOUSEX.shopBox=[bb.min.x,bb.min.z,bb.max.x,bb.max.z]; HOUSEX.shopLamps=lmats; staticMerge(g,new Set(),new Set(lmats));  return g }
 
 /* sizes in character heights (C_H = 1.05): see the sizing chart */
 const SZ={house:3.1, door:1.35, shop:2.9, tree:3.4, pine:3.6, palm:3.8, bush:.75, flower:.4, fence:.55, lamp:1.9, bench:.72, rock:.45};
@@ -313,7 +313,7 @@ async function dressIsland(){
   jobs.push(put('f:bench',{h:SZ.bench*C_H,x:PLAZA[0]-4.2,z:PLAZA[1]+.4,ry:Math.PI/2,tint:{wood:'#c18a55'}}));
   jobs.push(put('f:bench',{h:SZ.bench*C_H,x:PLAZA[0]+4.2,z:PLAZA[1]+.4,ry:-Math.PI/2,tint:{wood:'#c18a55'}}));
   // bridges
-  // isl-r4 real little plank bridges: planks with gaps, side beams, posts, rails and rope swags (walk surface stays at y .05)
+  // isl-r4 real little plank bridges: planks with gaps, side beams, posts, rails and rope swags (walk surface stays at y.05)
   function woodBridge(x,z,a,L){ const g=new T.Group(); const W=1.5; const wood=new T.MeshStandardMaterial({color:0xc18a55,roughness:.8}), dk=new T.MeshStandardMaterial({color:0x8a5a3c,roughness:.85}), rope=new T.MeshStandardMaterial({color:0xe9d6ae,roughness:.9});
     const n=Math.round(L/.2); for(let i=0;i<n;i++){ const pl=new T.Mesh(new T.BoxGeometry(.17,.06,W*(.96+((i*37)%5)*.008)),wood); pl.position.set(-L/2+.1+i*L/n,.06+((i*13)%3)*.004,0); pl.rotation.y=((i*29)%7-3)*.006; pl.castShadow=pl.receiveShadow=true; g.add(pl) }
     for(const sz of [-1,1]){ const bm=new T.Mesh(new T.BoxGeometry(L+.2,.12,.12),dk); bm.position.set(0,0,sz*(W/2-.04)); g.add(bm);
@@ -352,7 +352,7 @@ async function dressIsland(){
   await Promise.all(jobs);
 }
 
-/* ---------- round 3: detail pass ---------- */
+/* detail pass */
 let BOOKG=null,FRIDGEG=null,HOUSEG=null, SHOPG=null;
 function cvt(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 function inst(geo,mat,list,shadow){ const m=new T.InstancedMesh(geo,mat,list.length); const o=new T.Object3D(); list.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(p[5]||0,p[3]||0,p[6]||0);const s=p[4]||1;o.scale.set(s,(p[7]||1)*s,s);o.updateMatrix();m.setMatrixAt(i,o.matrix); if(p[8]!=null) m.setColorAt(i,new T.Color(p[8]))}); m.castShadow=!!shadow; m.receiveShadow=true; if(m.instanceColor)m.instanceColor.needsUpdate=true; sc.add(m); return m }
@@ -441,7 +441,7 @@ async function detailIsland(){
   await Promise.all(jobs);
 }
 
-/* ---------- small procedural props ---------- */
+/* small procedural props */
 function fishMesh(col,len){ const g=new T.Group(); const m=new T.MeshStandardMaterial({color:col,roughness:.35}); const b=new T.Mesh(new T.SphereGeometry(.5,24,16),m); b.scale.set(1,.42,.26); g.add(b);
   const tl=new T.Mesh(new T.ConeGeometry(.26,.38,4),m); tl.rotation.z=Math.PI/2; tl.scale.set(1,1,.25); tl.position.x=-.6; g.add(tl);
   const fin=new T.Mesh(new T.ConeGeometry(.12,.3,3),new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(.8)})); fin.position.set(-.05,.24,0); fin.scale.z=.2; g.add(fin);

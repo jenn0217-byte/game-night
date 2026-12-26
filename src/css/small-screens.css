@@ -1,0 +1,87 @@
+.sfturn {
+  display: none;
+}
+@media (orientation: portrait) {
+  .sfstage .sfturn:not(.off) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border: 0;
+    margin: 0;
+    padding: 24px;
+    background: rgba(18, 36, 64, 0.82);
+    color: #fff;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+}
+.sfturn b {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+.sfturn small {
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.85;
+  max-width: 16em;
+}
+.sfph {
+  width: 54px;
+  height: 92px;
+  border: 5px solid #fff;
+  border-radius: 12px;
+  position: relative;
+  margin-bottom: 12px;
+  animation: sfrot 2.2s ease-in-out infinite;
+}
+.sfph::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: 14px;
+  height: 4px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: #fff;
+}
+@keyframes sfrot {
+  0%,
+  25% {
+    transform: rotate(0);
+  }
+  55%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sfph {
+    animation: none;
+    transform: rotate(-90deg);
+  }
+}
+.cpstage > [data-act='cup-menu'],
+.cpstage > [data-act='hoops-menu'],
+.ahstage > .cpmenu {
+  top: auto !important;
+  right: auto !important;
+  left: calc(6px + env(safe-area-inset-left, 0px)) !important;
+  bottom: calc(25px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 44px !important;
+  height: 44px !important;
+  z-index: 5;
+}
+.sfov .sfnote {
+  font-family: var(--body), system-ui, sans-serif !important;
+  font-weight: 700 !important;
+}

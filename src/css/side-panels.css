@@ -1,0 +1,25 @@
+:is(#wkside, #wkside2) {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  background: linear-gradient(#fff6fa, #ffdcea);
+  color: #2a2d3a;
+  font-family: Fredoka, Nunito, sans-serif;
+}
+:is(#wkside, #wkside2) b {
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+}
+:is(#wkside, #wkside2) span {
+  display: block;
+  margin-top: 6px;
+  font:
+    700 16px Nunito,
+    sans-serif;
+  color: #8a4468;
+}

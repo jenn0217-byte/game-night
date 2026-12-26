@@ -1,0 +1,457 @@
+.gp-clue .gp-pill .kqtip {
+  display: inline-block;
+  animation: kqtip 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+@keyframes kqtip {
+  from {
+    transform: scale(0.82);
+    opacity: 0;
+  }
+}
+.cpk2.kqseen {
+  position: relative;
+}
+.cpk2.dim.kqseen i,
+.kqsh .cprow .cpk2.dim.kqseen i {
+  opacity: 1;
+  filter: none;
+}
+.cpk2.dim.kqseen small {
+  color: #333;
+  text-decoration: none;
+}
+.cpk2.dim.kqseen.on small {
+  color: #1b8e3e;
+}
+.cpk2 .kqck {
+  position: absolute;
+  top: -2px;
+  left: calc(50% + 9px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1b2a44;
+  color: #fff;
+  font:
+    900 11px/18px system-ui,
+    -apple-system,
+    sans-serif;
+  font-style: normal;
+  text-align: center;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 1px 3px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+  pointer-events: none;
+}
+.kq-scene .kq-sc-in {
+  animation: kqpop94 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) var(--t, 0ms) both;
+}
+@keyframes kqpop94 {
+  from {
+    transform: translateY(14px) scale(0.95);
+    opacity: 0.55;
+  }
+}
+.kq-sc-c {
+  animation: kqin94 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.3) calc(var(--d) + var(--t, 0ms)) both;
+}
+@keyframes kqin94 {
+  from {
+    transform: translateY(-12px) rotate(-3deg) scale(0.9);
+  }
+}
+.kq-scene .kq-sc-line {
+  animation-delay: calc(0.3s + var(--t, 0ms));
+}
+.kq-scene .kq-sc-st {
+  animation-delay: calc(0.5s + var(--t, 0ms));
+}
+.kq-scene .kq-sc-in > small {
+  animation-delay: calc(0.75s + var(--t, 0ms));
+}
+/* 4: the back hides itself half way through the flip; resting state is face up */
+.creveal .cflip.one > .cback,
+.kqsh .flipin .cflip > .cback,
+.kq-env-cards .cflip.kqf > .cback {
+  visibility: hidden;
+  animation-name: kqcb94 !important;
+}
+.creveal .cflip.one > .ccard,
+.kqsh .flipin .cflip > .ccard,
+.kq-env-cards .cflip.kqf > .ccard {
+  animation-name: kqcf94 !important;
+}
+@keyframes kqcb94 {
+  0% {
+    transform: rotateY(0);
+    visibility: visible;
+  }
+  49% {
+    visibility: visible;
+  }
+  50% {
+    transform: rotateY(90deg);
+    visibility: hidden;
+  }
+  100% {
+    transform: rotateY(180deg);
+    visibility: hidden;
+  }
+}
+@keyframes kqcf94 {
+  0% {
+    transform: rotateY(-180deg);
+    visibility: hidden;
+  }
+  49% {
+    visibility: hidden;
+  }
+  50% {
+    transform: rotateY(-90deg);
+    visibility: visible;
+  }
+  100% {
+    transform: rotateY(0);
+    visibility: visible;
+  }
+}
+.crv-in p.kqcap {
+  margin: 4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fbf6e6;
+  color: #1b2a44;
+  font: 800 15px/1.2 var(--body, system-ui);
+  padding: 9px 16px 9px 10px;
+  border-radius: 99px;
+  box-shadow:
+    0 0 0 2px #c9a23a,
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.crv-in p.kqcap b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #1b8e3e;
+  color: #fff;
+  font:
+    900 13px/1 system-ui,
+    -apple-system,
+    sans-serif;
+}
+.crv-in small.kqtapx {
+  opacity: 1;
+  font: 700 13px var(--body, system-ui);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+/* 8: "+" hides when the board fills the area (inline kqzd from clueFit) */
+.kq-dl-in p.kqwline {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  opacity: 0.95;
+}
+.kq-dl-in p.kqwline b {
+  color: #8a1e1e;
+}
+/* no delay, overlays never start fully transparent */
+.creveal,
+.kq-scene,
+.kq-env,
+.kq-deal {
+  animation-name: kqdim96 !important;
+  animation-delay: 0s !important;
+}
+@keyframes kqdim96 {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.creveal .crv-in {
+  animation-delay: 0s !important;
+}
+.kqsh .btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+.kqsh .btn.cgo[aria-disabled='true'] {
+  opacity: 1;
+  background: #9cc9a9;
+  box-shadow: none;
+}
+.kqsh .btn.danger[aria-disabled='true'] {
+  opacity: 0.45;
+}
+.cpk2.kqpk[aria-disabled='true'] {
+  cursor: default;
+}
+/* no "+" in Clue */
+.gp-clue > .gp-mid > .bzbtns > button:first-child {
+  display: none !important;
+}
+.gp-clue > .gp-mid {
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* picker labels */
+.kqsh .cpk2 small {
+  font-size: 11.5px !important;
+  line-height: 1.12;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  letter-spacing: -0.01em;
+}
+/* the last row clears the sticky bar */
+.gp-sheet.kqsh.acc {
+  scroll-padding-bottom: 80px;
+}
+.gp-sheet.kqsh.acc > .cprow:last-of-type {
+  margin-bottom: 10px;
+}
+/* small text */
+.kqwit h4 span {
+  font-size: 11px !important;
+  padding: 3px 9px;
+}
+.kqsimple .padsec h4 .kqleft {
+  font-size: 11px !important;
+}
+.kq-envelope em {
+  font-size: 11px !important;
+}
+.kq-dl-tip {
+  font-size: 0.8rem !important;
+}
+.ccard.kqc > small {
+  font-size: max(11px, 0.62rem) !important;
+}
+.kq-env-cards .ccard b,
+.kq-env-cards .ccard b.lg {
+  font-size: 11px !important;
+  line-height: 1.05;
+}
+.kqsimple .kqwhy {
+  font-size: 11px !important;
+}
+.kq-dl-c .ccard b,
+.kq-dl-c .ccard b.lg,
+.kq-sc-c .ccard b,
+.kq-sc-c .ccard b.lg,
+.cardbtn .ccard b,
+.cardbtn .ccard b.lg,
+.cardset .ccard b,
+.cardset .ccard b.lg {
+  font-size: 11.5px !important;
+  line-height: 1.05 !important;
+  white-space: normal !important;
+  overflow-wrap: normal !important;
+}
+.cpk2.kqpk em {
+  font-size: 11.5px !important;
+}
+.kqcards .kqwnote,
+.kqcards .kqwnote b,
+.cardsp .kqwnote,
+.cardsp .kqwnote b {
+  font-size: 12px !important;
+}
+.gp-clue.kq .gp-av b,
+.gp-clue.kq .gp-av small {
+  font-size: 11.5px !important;
+}
+/* case file header */
+.kqcase .kqcfh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 0 0;
+}
+.kqcase .kqcfh h3 {
+  margin: 0;
+}
+.kqcase .kqx,
+.kqcfh .kqx {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: #f1ecdd;
+  color: #333;
+  font:
+    900 18px/1 system-ui,
+    -apple-system,
+    sans-serif;
+}
+/* fade while more help is below */
+.gp-sheet.kqhelp > .row.gphf {
+  position: sticky;
+}
+.gp-sheet.kqhelp > .row.gphf::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 100%;
+  height: 56px;
+  pointer-events: none;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 88%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.gp-sheet.kqhelp.kqmore > .row.gphf::before {
+  opacity: 1;
+}
+/* faces + presence */
+.gp-clue .gp-av .cav.kqav {
+  position: relative;
+}
+.gp-clue .gp-av .kqhere {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 2px #fff;
+  animation: herepulse 1.6s ease-in-out infinite;
+}
+.gp-clue .gp-av .cav.kqface .chava {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gp-clue .gp-av .cav.kqm {
+  animation: kqhop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes kqhop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* deal from a deck under the cards */
+.kq-dl-c {
+  animation-name: kqdeal96 !important;
+  animation-duration: 0.42s !important;
+}
+@keyframes kqdeal96 {
+  from {
+    transform: translateY(46px) rotate(var(--r, 0deg)) scale(0.86);
+  }
+}
+.kq-dl-in {
+  animation-name: kqdlin96 !important;
+  animation-duration: 0.3s !important;
+}
+@keyframes kqdl96t {
+  from {
+    opacity: 0;
+  }
+}
+.kq-deal .kq-dl-tip {
+  animation: kqdl96t 0.3s ease 0.62s both;
+}
+@keyframes kqdlin96 {
+  from {
+    transform: translateY(22px) scale(0.96);
+  }
+}
+@media (min-height: 641px) {
+  .kq-dl-c .ccard {
+    width: 100px;
+    height: 142px;
+  }
+}
+.kq-env.kq2 .kq-envelope {
+  animation: kqshake 0.42s ease-in-out 0.08s;
+}
+.kq-env-cards .cflip.kqf > .ccard,
+.kq-env-cards .cflip.kqf > .cback {
+  animation-duration: 0.42s !important;
+  animation-delay: calc(var(--d) + 0.35s) !important;
+}
+/* brighter targets, route */
+.gp-clue.kq .cb .clit {
+  fill: #fff;
+  stroke: var(--kqpc, #0b63f6);
+  stroke-width: 2.2;
+}
+@keyframes kqlit2 {
+  from {
+    transform: scale(0.84);
+    fill: #fff6c8;
+  }
+  to {
+    transform: scale(1.08);
+    fill: #fff;
+  }
+}
+.kqpv .kqroute {
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 6;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 1.5px #fff);
+}
+.kq-roll .kq-dice {
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.kq-roll.kqland .kq-dice {
+  transform: scale(var(--kqds, 0.42));
+}
+.kq-roll.kqland .kq-rcap {
+  transform: translateY(-14px) scale(0.85);
+}
+/* Clue: sticker weapons */
+.kq-wfr {
+  background: radial-gradient(circle at 50% 38%, #fffdf5 0, #f3e7c9 60%, #c9b98f 135%) !important;
+}
+.kq-wfr .kqwg.kqwc {
+  width: 84%;
+  height: 84%;
+  filter: drop-shadow(0 3px 2px rgba(60, 40, 20, 0.38)) !important;
+}
+:is(#view, .navclone) .gp-clue.kq .cwp {
+  background: none !important;
+  box-shadow: none !important;
+  width: 20px;
+  height: 20px;
+}
+:is(#view, .navclone) .gp-clue.kq .cwp .kqwg.kqwc {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 1.6px 1.2px rgba(0, 0, 0, 0.55)) !important;
+}
+.cprow .cpk2.kqw i .kqwg.kqwc {
+  width: 38px;
+  height: 38px;
+}
+/* Clue perf */
+.kq-scene,
+.kq-env {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgba(6, 12, 8, 0.8) !important;
+}

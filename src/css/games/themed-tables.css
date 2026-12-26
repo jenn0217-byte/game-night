@@ -1,0 +1,251 @@
+html:not(#z1):not(#z2) .tsc.chalk:not(.utsc) {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.5) 50%, transparent 50%) 0 0/56px 56px,
+    linear-gradient(rgba(255, 255, 255, 0.5) 50%, transparent 50%) 0 0/56px 56px,
+    #7cc4f0 !important;
+  box-shadow: none !important;
+}
+html:not(#z1):not(#z2) .tsc.chalk:not(.utsc)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 130%22%3E%3Cellipse cx=%2280%22 cy=%2298%22 rx=%2274%22 ry=%2224%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cellipse cx=%2280%22 cy=%2280%22 rx=%2272%22 ry=%2242%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%2280%22 cy=%2278%22 rx=%2254%22 ry=%2229%22 fill=%22%23FFE3EE%22/%3E%3Ccircle cx=%2254%22 cy=%2268%22 r=%2225%22 fill=%22%23E0A35B%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M38.5 59.25A18.0 18.0 0 0 1 56.5 50.5%22 fill=%22none%22 stroke=%22%23FFD9A0%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2244.0%22 cy=%2260.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2261.5%22 cy=%2256.75%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2265.25%22 cy=%2273.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2251.5%22 cy=%2270.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2245.25%22 cy=%2280.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2259.0%22 cy=%2283.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%22103%22 cy=%2272%22 r=%2225%22 fill=%22%23E0A35B%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M87.5 63.25A18.0 18.0 0 0 1 105.5 54.5%22 fill=%22none%22 stroke=%22%23FFD9A0%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2293.0%22 cy=%2264.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%22110.5%22 cy=%2260.75%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%22114.25%22 cy=%2277.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%22100.5%22 cy=%2274.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2294.25%22 cy=%2284.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%22108.0%22 cy=%2287.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2278%22 cy=%2248%22 r=%2225%22 fill=%22%23E0A35B%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M62.5 39.25A18.0 18.0 0 0 1 80.5 30.5%22 fill=%22none%22 stroke=%22%23FFD9A0%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2268.0%22 cy=%2240.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2285.5%22 cy=%2236.75%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2289.25%22 cy=%2253.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2275.5%22 cy=%2250.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2269.25%22 cy=%2260.5%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3Ccircle cx=%2283.0%22 cy=%2263.0%22 r=%223.2%22 fill=%22%235A3018%22/%3E%3C/svg%3E')
+      left 10px bottom 14px/124px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 100%22%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(0 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(45 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(90 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(135 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(180 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(225 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(270 42 46)%22/%3E%3Cellipse cx=%2242%22 cy=%2221.2%22 rx=%2210.4%22 ry=%2216.8%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(315 42 46)%22/%3E%3Ccircle cx=%2242%22 cy=%2246%22 r=%2212.8%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%223%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(0 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(45 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(90 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(135 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(180 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(225 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(270 90 66)%22/%3E%3Cellipse cx=%2290%22 cy=%2248.64%22 rx=%227.28%22 ry=%2211.76%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22 transform=%22rotate(315 90 66)%22/%3E%3Ccircle cx=%2290%22 cy=%2266%22 r=%228.96%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%223%22/%3E%3C/svg%3E')
+      left 46% bottom 8px/74px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 110 150%22%3E%3Cellipse cx=%2258%22 cy=%22136%22 rx=%2240%22 ry=%2210%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cpath d=%22M70 44L88 6%22 stroke=%22%23F2559A%22 stroke-width=%229%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M22 40H88L80 134Q55 142 30 134Z%22 fill=%22%23fff%22 fill-opacity=%22.85%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M26 62H84L78 128Q55 135 32 128Z%22 fill=%22%23FFD94A%22/%3E%3Crect x=%2238%22 y=%2270%22 width=%2218%22 height=%2218%22 rx=%224%22 fill=%22%23fff%22 opacity=%22.7%22 transform=%22rotate(-12 47 79)%22/%3E%3Crect x=%2256%22 y=%2288%22 width=%2217%22 height=%2217%22 rx=%224%22 fill=%22%23fff%22 opacity=%22.6%22 transform=%22rotate(14 64 96)%22/%3E%3Ccircle cx=%2224%22 cy=%2238%22 r=%2220%22 fill=%22%23FFE98A%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M24 22V54M8 38H40M13 27L35 49M35 27L13 49%22 stroke=%22%23fff%22 stroke-width=%223%22/%3E%3Cpath d=%22M34 74L38 116%22 stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22 opacity=%22.8%22/%3E%3C/svg%3E')
+      right 14px bottom 14px/78px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 110%22%3E%3Cellipse cx=%2276%22 cy=%2292%22 rx=%2262%22 ry=%2212%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cg transform=%22translate(48 56) rotate(-18) scale(1.05)%22%3E%3Cpath d=%22M0 34C-30 16-32-14-12-18C-4-20 4-20 12-18C32-14 30 16 0 34Z%22 fill=%22%23F2415F%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-12-20L0-8L12-20L6-24L0-34L-6-24Z%22 fill=%22%235FBE5E%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%22-12%22 cy=%22-4%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%2210%22 cy=%22-3%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%22-9%22 cy=%2212%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%229%22 cy=%2213%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cpath d=%22M-17-8Q-19 0-15 8%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22 opacity=%22.7%22/%3E%3C/g%3E%3Cg transform=%22translate(102 60) rotate(14) scale(1.15)%22%3E%3Cpath d=%22M0 34C-30 16-32-14-12-18C-4-20 4-20 12-18C32-14 30 16 0 34Z%22 fill=%22%23F2415F%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-12-20L0-8L12-20L6-24L0-34L-6-24Z%22 fill=%22%235FBE5E%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cellipse cx=%22-12%22 cy=%22-4%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%2210%22 cy=%22-3%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%22-9%22 cy=%2212%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cellipse cx=%229%22 cy=%2213%22 rx=%222%22 ry=%223%22 fill=%22%23FFE98A%22/%3E%3Cpath d=%22M-17-8Q-19 0-15 8%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22 opacity=%22.7%22/%3E%3C/g%3E%3C/svg%3E')
+      right 96px bottom 6px/84px no-repeat;
+}
+html:not(#z1):not(#z2) .tsc.utsc {
+  background: repeating-linear-gradient(115deg, #bdefd9 0 26px, #e3faf0 26px 52px) !important;
+  box-shadow: none !important;
+}
+html:not(#z1):not(#z2) .tsc.utsc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 130 160%22%3E%3Cellipse cx=%2266%22 cy=%22146%22 rx=%2252%22 ry=%2210%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cpath d=%22M20 52Q14 60 14 74V130Q14 148 34 148H96Q116 148 116 130V74Q116 60 110 52Z%22 fill=%22%23fff%22 fill-opacity=%22.8%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2234%22 cy=%22132%22 r=%2213%22 fill=%22%23F2559A%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2230%22 cy=%22128%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2261%22 cy=%22133%22 r=%2213%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2257%22 cy=%22129%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2288%22 cy=%22132%22 r=%2213%22 fill=%22%234FC3FF%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2284%22 cy=%22128%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22102%22 cy=%22112%22 r=%2213%22 fill=%22%235EDB8A%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2298%22 cy=%22108%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2275%22 cy=%22111%22 r=%2213%22 fill=%22%23FF7A5C%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2271%22 cy=%22107%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2248%22 cy=%22110%22 r=%2213%22 fill=%22%23B58CFF%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2244%22 cy=%22106%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2228%22 cy=%22107%22 r=%2213%22 fill=%22%235EDB8A%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2224%22 cy=%22103%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2236%22 cy=%2288%22 r=%2213%22 fill=%22%234FC3FF%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2232%22 cy=%2284%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2262%22 cy=%2289%22 r=%2213%22 fill=%22%23F2559A%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2258%22 cy=%2285%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%2290%22 cy=%2290%22 r=%2213%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%222.5%22/%3E%3Ccircle cx=%2286%22 cy=%2286%22 r=%223.5%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Crect x=%2220%22 y=%2230%22 width=%2290%22 height=%2224%22 rx=%229%22 fill=%22%23F2559A%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2265%22 cy=%2220%22 r=%2211%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M24 72V120%22 stroke=%22%23fff%22 stroke-width=%226%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3C/svg%3E')
+      left 14px bottom 12px/84px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 120%22%3E%3Cellipse cx=%2276%22 cy=%22104%22 rx=%2262%22 ry=%229%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cg transform=%22translate(52 44) rotate(-20)%22%3E%3Cpath d=%22M-24 0L-46-16L-42 0L-46 16ZM24 0L46-16L42 0L46 16Z%22 fill=%22%234FC3FF%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%2225%22 fill=%22%234FC3FF%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-12-20Q6 0-12 20M8-23Q26 0 8 23%22 stroke=%22%23fff%22 stroke-width=%226%22 fill=%22none%22/%3E%3Cpath d=%22M-17-8Q-14-15-7-18%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(98 80) rotate(12)%22%3E%3Cpath d=%22M-24 0L-46-16L-42 0L-46 16ZM24 0L46-16L42 0L46 16Z%22 fill=%22%23FF7A5C%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle r=%2225%22 fill=%22%23FF7A5C%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-12-20Q6 0-12 20M8-23Q26 0 8 23%22 stroke=%22%23fff%22 stroke-width=%226%22 fill=%22none%22/%3E%3Cpath d=%22M-17-8Q-14-15-7-18%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E')
+      left 46% bottom 10px/98px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 150%22%3E%3Cpath d=%22M62 78L84 142%22 stroke=%22%23fff%22 stroke-width=%2213%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M62 78L84 142%22 stroke=%22%232A2D3A%22 stroke-width=%223%22 opacity=%22.25%22/%3E%3Ccircle cx=%2256%22 cy=%2250%22 r=%2244%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M56 50C56 38 74 38 74 52C74 72 40 72 38 50C36 22 78 16 90 44%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2210%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M24 40Q30 22 46 16%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%226%22 stroke-linecap=%22round%22 opacity=%22.8%22/%3E%3C/svg%3E')
+      right 16px bottom 10px/76px no-repeat;
+}
+html:not(#z1):not(#z2) .dots-sc {
+  background:
+    repeating-linear-gradient(90deg, rgba(150, 96, 40, 0.16) 0 2px, transparent 2px 64px),
+    linear-gradient(180deg, #f6d8a6, #e9bf82) !important;
+  box-shadow: none !important;
+}
+html:not(#z1):not(#z2) .dots-sc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 160%22%3E%3Cg transform=%22translate(48 84) rotate(-14)%22%3E%3Crect x=%22-9%22 y=%22-62%22 width=%2218%22 height=%22104%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Crect x=%22-9%22 y=%22-76%22 width=%2218%22 height=%2216%22 rx=%225%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-9 42L0 68L9 42Z%22 fill=%22%23FFE3B8%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-3.500 59L0 68L3.500 59Z%22 fill=%22%232A2D3A%22/%3E%3Cpath d=%22M-3-56V38%22 stroke=%22%23fff%22 stroke-width=%224%22 opacity=%22.6%22/%3E%3C/g%3E%3Cg transform=%22translate(82 82) rotate(6)%22%3E%3Crect x=%22-9%22 y=%22-62%22 width=%2218%22 height=%22104%22 fill=%22%234FC3FF%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Crect x=%22-9%22 y=%22-76%22 width=%2218%22 height=%2216%22 rx=%225%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-9 42L0 68L9 42Z%22 fill=%22%23FFE3B8%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-3.500 59L0 68L3.500 59Z%22 fill=%22%231F6BFF%22/%3E%3Cpath d=%22M-3-56V38%22 stroke=%22%23fff%22 stroke-width=%224%22 opacity=%22.6%22/%3E%3C/g%3E%3Cg transform=%22translate(114 84) rotate(22)%22%3E%3Crect x=%22-9%22 y=%22-62%22 width=%2218%22 height=%22104%22 fill=%22%235EDB8A%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Crect x=%22-9%22 y=%22-76%22 width=%2218%22 height=%2216%22 rx=%225%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-9 42L0 68L9 42Z%22 fill=%22%23FFE3B8%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-3.500 59L0 68L3.500 59Z%22 fill=%22%23228B4E%22/%3E%3Cpath d=%22M-3-56V38%22 stroke=%22%23fff%22 stroke-width=%224%22 opacity=%22.6%22/%3E%3C/g%3E%3C/svg%3E')
+      left 8px bottom 8px/98px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 130 90%22%3E%3Cellipse cx=%2268%22 cy=%2276%22 rx=%2256%22 ry=%229%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cg transform=%22rotate(-9 65 45)%22%3E%3Crect x=%2212%22 y=%2220%22 width=%22106%22 height=%2246%22 rx=%2210%22 fill=%22%23FF9CC6%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M50 20H108Q118 20 118 30V56Q118 66 108 66H50Z%22 fill=%22%234F8BFF%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M62 32H104%22 stroke=%22%23fff%22 stroke-width=%226%22 stroke-linecap=%22round%22 opacity=%22.7%22/%3E%3C/g%3E%3C/svg%3E')
+      left 47% bottom 10px/92px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 120%22%3E%3Cpolygon points=%2239.2,14.7 52.8,33.2 75.6,31.3 62.2,49.9 71.1,71.0 49.2,64.0 31.9,78.9 31.8,56.0 12.2,44.1 34.0,37.0%22 fill=%22%23FFC93C%22 stroke=%22%23fff%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%2239.2,14.7 52.8,33.2 75.6,31.3 62.2,49.9 71.1,71.0 49.2,64.0 31.9,78.9 31.8,56.0 12.2,44.1 34.0,37.0%22 fill=%22%23FFC93C%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpolygon points=%22112.9,44.9 116.3,63.4 133.9,70.2 117.4,79.2 116.3,98.0 102.7,85.0 84.4,89.9 92.6,72.9 82.3,57.0 101.0,59.5%22 fill=%22%23F2559A%22 stroke=%22%23fff%22 stroke-width=%229%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%22112.9,44.9 116.3,63.4 133.9,70.2 117.4,79.2 116.3,98.0 102.7,85.0 84.4,89.9 92.6,72.9 82.3,57.0 101.0,59.5%22 fill=%22%23F2559A%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3C/svg%3E')
+      right 8px bottom 12px/98px no-repeat;
+}
+html:not(#z1):not(#z2) .dots-sc > * {
+  position: relative;
+  z-index: 1;
+}
+html:not(#z1):not(#z2) .dots-sc .dots::before {
+  box-shadow:
+    0 5px 0 #c9a36b,
+    0 16px 26px rgba(90, 50, 10, 0.28);
+}
+html:not(#z1):not(#z2) .tsc.mxsc {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(190, 135, 60, 0.3) 0 1.5px, transparent 2px) 0 0/26px 26px,
+    radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.75) 0 1.5px, transparent 2px) 0 0/34px 34px,
+    linear-gradient(180deg, #fbe7bc, #f2d193) !important;
+  box-shadow: none !important;
+}
+html:not(#z1):not(#z2) .tsc.mxsc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 130 130%22%3E%3Cpolygon points=%2273.1,12.6 83.2,47.5 118.3,57.2 88.2,77.6 89.9,113.9 61.1,91.6 27.1,104.5 39.4,70.2 16.7,41.8 53.1,43.0%22 fill=%22%23FF9A5C%22 stroke=%22none%22 stroke-linejoin=%22round%22/%3E%3Cpolygon points=%2273.1,12.6 83.2,47.5 118.3,57.2 88.2,77.6 89.9,113.9 61.1,91.6 27.1,104.5 39.4,70.2 16.7,41.8 53.1,43.0%22 fill=%22%23FF9A5C%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2265%22 cy=%2266%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2268%22 cy=%2242%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2288%22 cy=%2258%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2280%22 cy=%2282%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2252%22 cy=%2284%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2243%22 cy=%2260%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2256%22 cy=%2256%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3Ccircle cx=%2275%22 cy=%2270%22 r=%224%22 fill=%22%23FFD9B0%22/%3E%3C/svg%3E')
+      left 4px bottom 34px/58px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 130 110%22%3E%3Cellipse cx=%2266%22 cy=%2296%22 rx=%2250%22 ry=%229%22 fill=%22%232A1830%22 opacity=%22.2%22/%3E%3Cpath d=%22M66 98C30 96 8 66 14 40C24 36 26 22 40 22C48 10 58 14 66 10C74 14 84 10 92 22C106 22 108 36 118 40C124 66 102 96 66 98Z%22 fill=%22%23FFB5CF%22 stroke=%22%232A2D3A%22 stroke-width=%224%22 stroke-linejoin=%22round%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M66 94V16M60 94L38 28M72 94L94 28M54 92L20 46M78 92L112 46%22 stroke=%22%23E0709F%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E')
+      right 4px bottom 36px/56px no-repeat,
+    url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 preserveAspectRatio=%22none%22 viewBox=%220 0 400 90%22%3E%3Cpath d=%22M0 34Q50 4 100 30T200 28T300 32T400 26V90H0Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M0 46Q50 18 100 42T200 40T300 44T400 38V90H0Z%22 fill=%22%237FD6EE%22/%3E%3Cpath d=%22M0 68Q50 44 100 64T200 62T300 66T400 60V90H0Z%22 fill=%22%234FBFE4%22/%3E%3Cpath d=%22M60 66q18-10 34 0M230 78q18-10 34 0M320 60q16-8 30 0%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22 opacity=%22.8%22/%3E%3C/svg%3E')
+      center bottom -8px / max(100%, 420px) 52px no-repeat;
+}
+html:not(#z1):not(#z2) .mxsc > * {
+  position: relative;
+  z-index: 1;
+}
+@media (min-height: 700px) {
+  html:not(#z1):not(#z2) .mxsc:not(:has(.mxfoot.on)) .mxbw {
+    margin-bottom: 26px;
+  }
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) {
+  --tbf: clamp(58px, 20vw, 82px);
+}
+@media (max-height: 640px) {
+  html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) {
+    --tbf: 54px;
+  }
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tav, .dav) {
+  width: calc(var(--tbf) + 10px);
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .dav em {
+  max-width: calc(var(--tbf) + 14px);
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .tnm {
+  max-width: calc(var(--tbf) + 14px);
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring, .dring) {
+  width: var(--tbf) !important;
+  height: var(--tbf) !important;
+  margin-top: 5px;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring > b, .dring) {
+  overflow: hidden;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .tring {
+  overflow: visible !important;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .tring > b {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring, .dring) .chava {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.thud, .dhud) {
+  padding: 0 4px;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .tmk {
+  width: 27px;
+  height: 27px;
+  font-size: 1rem;
+  right: -5px;
+  bottom: -3px;
+  z-index: 3;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .dsc {
+  background: #fff;
+  border-radius: 99px;
+  padding: 3px 12px;
+  margin-top: 3px;
+}
+html:not(#z1):not(#z2)
+  :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc)
+  :is(.tav, .dav).on
+  :is(.tring, .dring) {
+  animation: tbturn 1.5s ease-in-out infinite;
+}
+@keyframes tbturn {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2.5deg);
+  }
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring, .dring)[data-tm='cheer'] {
+  animation: tbhop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 3 !important;
+}
+@keyframes tbhop {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-10px) scale(1.12);
+  }
+}
+html:not(#z1):not(#z2)
+  :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc)
+  :is(.tring, .dring):is([data-tm='shocked'], [data-tm='pout']) {
+  animation: tbshk 0.4s ease-in-out 2 !important;
+}
+@keyframes tbshk {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-5px) rotate(-5deg);
+  }
+  75% {
+    transform: translateX(5px) rotate(5deg);
+  }
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring, .dring)[data-tm='smug'] {
+  animation: tbnod 0.6s ease-in-out 2 !important;
+}
+@keyframes tbnod {
+  50% {
+    transform: scale(1.1) rotate(5deg);
+  }
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tnm, .dav em) {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  border-radius: 99px;
+  padding: 2px 9px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tnote, .dmid small) {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  border-radius: 12px;
+  padding: 3px 9px;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tnote, .dmid small):empty {
+  display: none !important;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tcap, .dcap):not(.go, .win) {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) .tpips {
+  background: rgba(42, 45, 58, 0.62);
+  border-radius: 99px;
+  padding: 4px 7px;
+  margin-top: 2px;
+}
+@media (max-height: 700px) {
+  html:not(#z1):not(#z2) :is(.tsc.chalk, .tsc.utsc, .dots-sc)::before {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(#z1):not(#z2) :is(.tsc.chalk:not(.utsc), .tsc.utsc, .tsc.mxsc, .dots-sc) :is(.tring, .dring) {
+    animation: none !important;
+  }
+}

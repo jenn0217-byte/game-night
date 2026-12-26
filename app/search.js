@@ -25,7 +25,7 @@
     return best;
   }
 
-  /* games: [[key, "title and other names"], ...]; gives back the keys of the closest games, best first */
+  /* games: [[key, "title and other names"],...]; gives back the keys of the closest games, best first */
   window.LaviFind = function (query, games) {
     const typed = words(query); if (!typed.length) return [];
     const joined = typed.join('');

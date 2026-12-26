@@ -1,0 +1,326 @@
+.hv-tsc body.ingame #view {
+  min-height: 0;
+}
+.tsc {
+  flex: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  margin-inline: -16px;
+  margin-bottom: -10px;
+  padding: 8px 10px 10px;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, #2e7d9a, #1f5f78);
+  touch-action: manipulation;
+}
+/* HUD: two small round avatars in the top corners with the series pips right under, turn pill in the middle */
+.thud {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+.tav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 66px;
+  flex: none;
+}
+.tring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pc);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.3s;
+}
+.tav.p1 .tring {
+  --pc: var(--p1c, #ff2d87);
+}
+.tav.p2 .tring {
+  --pc: var(--p2c, #1f6bff);
+}
+.tring b {
+  font-family: var(--display);
+  font-size: 1.2rem;
+  color: #fff;
+}
+.tmk {
+  position: absolute;
+  right: -7px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #1f5f78;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 0.76rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.tav.on .tring {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #ffd60a,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.tring.twon {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #ffd60a,
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.tring.tchamp::before {
+  content: '♛';
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.15rem;
+  color: #ffd60a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.tnm {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  max-width: 66px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+.tpips {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+}
+.tpips i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+.tpips.p1 i.on {
+  background: var(--p1c, #ff2d87);
+  box-shadow: 0 0 0 2px #fff;
+}
+.tpips.p2 i.on {
+  background: var(--p2c, #1f6bff);
+  box-shadow: 0 0 0 2px #fff;
+}
+.tmid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-top: 6px;
+  text-align: center;
+}
+.tcap {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  border-radius: 99px;
+  padding: 7px 14px;
+  font: 900 0.78rem/1.1 var(--body);
+  letter-spacing: 0.04em;
+}
+.tcap.go {
+  background: #ffd60a;
+  color: #3a2e00;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  animation: tpop 0.3s var(--ease) both;
+}
+.tcap.sent {
+  background: #2bd46f;
+  color: #fff;
+  animation: tin 0.25s ease-out both;
+}
+.tcap.win {
+  background: #ffd60a;
+  color: #3a2e00;
+  font-family: var(--display);
+  font-size: 1rem;
+  padding: 8px 16px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  animation: tpop 0.45s var(--ease) 0.5s both;
+}
+.tcap.lose {
+  background: #ff5a5a;
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1rem;
+  padding: 8px 16px;
+  animation: tpop 0.45s var(--ease) 0.5s both;
+}
+.tcap.big {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+  font-size: 0.82rem;
+}
+@keyframes tpop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes tin {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.tnote {
+  font-weight: 800;
+  max-width: 100%;
+}
+.tnote.opp {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  padding: 3px 10px;
+}
+/* board: as big a square as fits */
+.tbw {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+  padding: 6px 0;
+}
+.tbd {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+.tsv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tgl {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 7;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.2));
+}
+.tm path,
+.tm circle {
+  stroke-width: 14;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+}
+.tm.p1 path,
+.tm.p1 circle {
+  stroke: var(--p1c, #ff2d87);
+}
+.tm.p2 path,
+.tm.p2 circle {
+  stroke: var(--p2c, #1f6bff);
+}
+/* the newest piece draws itself in: 350ms (X: two 175ms strokes, O: one 350ms sweep) */
+.tm.fresh path {
+  stroke-dashoffset: 1;
+  animation: tdraw 0.175s linear forwards var(--d, 0s);
+}
+.tm.fresh circle {
+  stroke-dashoffset: 1;
+  animation: tdraw 0.35s ease-out forwards;
+}
+@keyframes tdraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.tm.w path,
+.tm.w circle {
+  stroke: #ffd60a;
+}
+.tm.lastopp path,
+.tm.lastopp circle {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+.tstrike {
+  stroke: #ffd60a;
+  stroke-width: 12;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+.tstrike.fresh {
+  stroke-dashoffset: 1;
+  animation: tdraw 0.4s ease-out 0.35s forwards;
+}
+.tcells {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.tcell {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 14px;
+  transition: background 0.12s;
+}
+.tcell:not(:disabled):active {
+  background: rgba(255, 255, 255, 0.12);
+}
+.tfoot {
+  display: flex;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+.tfoot .btn {
+  flex: 1;
+  min-height: 46px;
+}
+.tfoot .btn.ghost {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  box-shadow: none;
+}
+.tfoot .wgjoin {
+  background: #ffd60a !important;
+  color: #3a2e00 !important;
+  line-height: 1.15;
+  flex: 2 1 0;
+  padding: 9px 12px;
+}
+.tfoot .btn:not(.wgjoin) {
+  white-space: nowrap;
+}

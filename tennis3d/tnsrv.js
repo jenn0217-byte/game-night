@@ -1,20 +1,19 @@
-/* tn3d-p1 TV tennis rules (server/games/tvtennis.js) running in the page */
+/* TV tennis rules (server/games/tvtennis.js) running in the page */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// tennis-tv-p1 + tnw-p1 (Dec 15) Tennis on the TV, Wii Sports style: DOUBLES on a sunny grass court.
 // Two players a side. Players run to the ball on their own; you only swing your phone like a racket as the ball reaches
-// you (no motion sensor: tap, or swipe up for topspin and down for a lob). Swing early and the ball goes cross-court,
+// you (no motion sensor: tap, or swipe up for topspin and down for a lob). Swing early and the ball goes cross-court
 // late and it goes down the line. A swing far outside the window misses, a scrappy one can hit the net.
 // Serving: flick the phone up to toss (optional), then swing as the ball drops. Good timing = a faster serve, way off =
 // a fault (second serve, two faults lose the point). Swinging without a toss gives a safe serve.
-// Who plays (tnw-p1):
-//   1 person  : you + a computer partner vs two computer players. You control both players on your side, like Wii.
-//   2 people  : "Against each other" (each with a computer partner, split screen) or "Same team" (you two vs computers).
-//   3 people  : two vs one + a computer partner.   4 people: two vs two.
+// Who plays
+// 1 person: you + a computer partner vs two computer players.
+// 2 people: "Against each other" (each with a computer partner, split screen) or "Same team" (you two vs computers).
+// 3 people: two vs one + a computer partner. 4 people: two vs two.
 //   5-6 people: two vs two, and everyone rotates in each game. Most games won wins.
 // A side's player that no one holds is played by the computer. Timing is judged on the server clock (see tvderby.js).
 'use strict';
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
-const LAT = 0, /* tn3d-p1 one phone: no phone-to-TV lag */ SERVE_WAIT = 9000, TOSS_PEAK = 760, TOSS_WIN = 380;
+const LAT = 0, /* one phone: no phone-to-TV lag */ SERVE_WAIT = 9000, TOSS_PEAK = 760, TOSS_WIN = 380;
 const winOf = (spd, shots) => Math.round((230 - 70 * spd) * Math.max(.6, 1 - Math.max(0, (shots || 0) - 6) * .03)); // ms either side
 const flight = (spd, kind) => kind === 'lob' ? 1900 : kind === 'smash' ? 720 : kind === 'volley' ? Math.round(1150 - 450 * spd) : Math.round(1500 - 620 * spd);
 const PTS = ['0', '15', '30', '40'];
@@ -106,7 +105,7 @@ function swing(st, ctx, s, m) {
   let spd = kind === 'lob' ? .2 : kind === 'smash' ? 1 : Math.min(1, .25 + (how === 'tap' ? .45 : pow * .6) + (1 - q) * .2 + (kind === 'top' ? .1 : 0));
   if (b.kind === 'smash' || b.kind === 'serve' && b.spd > .85) spd = Math.min(spd, .55); // you only just get a racket on those
   const near = teamOf(hitter) === 'A';
-  const tx = (near ? -1 : 1) * (off / W) * .95, am = typeof m.aim === 'number' && isFinite(m.aim) ? Math.max(-1, Math.min(1, m.aim)) * (near ? 1 : -1) : null; /* tnswipe-p1 swipe aims */
+  const tx = (near ? -1 : 1) * (off / W) * .95, am = typeof m.aim === 'number' && isFinite(m.aim) ? Math.max(-1, Math.min(1, m.aim)) * (near ? 1 : -1) : null; /* swipe aims */
   const x1 = Math.max(-.92, Math.min(.92, am == null ? tx + (r() - .5) * .12 : am * .8 + tx * .2 + (r() - .5) * .08));
   // who on the other side takes it: lobs go deep to the back player, hard flat balls mostly to the back, soft ones either
   const ot = other(teamOf(hitter)), back = ot + (st.role[ot + '0'] === 'back' ? '0' : '1'), front = mate(back);

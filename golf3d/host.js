@@ -1,38 +1,34 @@
-/* g3d-p1 3D Mini Golf on one phone: the TV mini golf (same courses, rules and 3D look) runs right here, no TV needed.
-   The TV game's own rules module (GOLF_SRV, wrapped from server/games/tvgolf.js) runs in the page; the TV view draws the
-   course; touch controls on the same screen take the place of the phone remote. Solo, vs bots, or pass-and-play.
-   URL: index.html?me=p1&name=Jen&bots=1&pass=Mom,Ann&course=pirate&n=6  (all optional)
-   When the round ends it posts {g3d:'over', ...} to the phone app (parent window) and to window.opener. */
+/* 3D Mini Golf on one phone: the TV mini golf (same courses, rules and 3D look) runs right here, no TV needed. The TV game's own rules module (GOLF_SRV, wrapped from server/games/tvgolf.js) runs in the page; the TV view draws the course; touch controls on the same screen take the place of the phone remote. Solo, vs bots, or pass-and-play. */
 (function () {
   'use strict';
   const Q = new URLSearchParams(window.G3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
   const ME = /^p[1-8]$/.test(Q.get('me') || '') ? Q.get('me') : 'p1';
-  const PASS = (Q.get('pass') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3), BOTN = ['Mochi', 'Pickles', 'Waffles']; /* rv10-golf9 same computer players and looks as every other game */
+  const PASS = (Q.get('pass') || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 3), BOTN = ['Mochi', 'Pickles', 'Waffles']; /* same computer players and looks as every other game */
   const BOTLOOK = {"Mochi":{"skin":3,"face":3,"fw":0.95,"blush":1,"blc":0,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":11,"hc":9,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":2,"ec":5,"es":1.02,"ey":0,"eg":23,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":2,"ns":1,"ny":0,"mouth":5,"lc":3,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":15,"tc2":9,"bot":0,"pc":4,"shoe":14,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Pickles":{"skin":9,"face":2,"fw":0.94,"blush":0,"blc":1,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":3,"hc":2,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":4,"es":1.06,"ey":0,"eg":23,"et":0,"shadow":0,"brow":2,"bw":1,"by":0,"bc":-1,"nose":3,"ns":1,"ny":0,"mouth":5,"lc":2,"ms":1,"my":0,"fh":3,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":10,"tc2":6,"bot":0,"pc":9,"shoe":11,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Waffles":{"skin":2,"face":5,"fw":0.98,"blush":1,"blc":3,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":5,"hf":7,"hc":5,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":8,"es":1.04,"ey":0,"eg":25,"et":0,"shadow":0,"brow":1,"bw":1,"by":0,"bc":-1,"nose":4,"ns":1,"ny":0,"mouth":1,"lc":7,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":1,"tc2":10,"bot":0,"pc":9,"shoe":1,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0}};
   let NB = Math.max(0, Math.min(3, Q.get('bots') != null ? +Q.get('bots') || 0 : +(localStorage.getItem('g3d-bots') || 1)));
-  const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Krystal' : ME === 'p1' ? 'Jen' : 'You') }, humans = new Set([ME]); let P = [ME];
-  function cast() { // you, anyone passing the phone, then the bots (bots never take Jen's or Krystal's seat, so never their look)
+  const names = { [ME]: Q.get('name') || (ME === 'p2' ? 'Player 2' : ME === 'p1' ? 'Player 1' : 'You') }, humans = new Set([ME]); let P = [ME];
+  function cast() { // you, anyone passing the phone, then the bots
     const free = ['p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME); P = [ME];
     for (const n of PASS) { const s = free.shift(); P.push(s); names[s] = n; humans.add(s) }
     for (let i = 0; i < NB && P.length < 4; i++) { const s = free.shift(); P.push(s); names[s] = BOTN[i]; if (window.chars) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]) }
     ctx.players = P;
   }
-  // characters: the phone app's own looks for Jen and Krystal; guests and bots get the shared guest looks
-  try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
+  // guests and bots get the shared guest looks
+  try { const C = PAR && (PAR.CH || PAR.GNCH);  if (C && C.get) { window.chars = {}; for (const s of ['p1', 'p2']) { try { const v = C.get(s); if (v) window.chars[s] = JSON.parse(JSON.stringify(v)) } catch (_) { } } } } catch (_) { }
   window.chars = window.chars || {}; for (const s of P) { const k = BOTN.indexOf(names[s]); if (k >= 0 && !humans.has(s)) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[k]]) }
   window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
   try { const pc = Q.get('col'); if (pc && /^#[0-9a-f]{6}$/i.test(pc)) cols[ME] = pc } catch (_) { }
-  /* wk-p63 */if (ME === 'p1' || ME === 'p2') { const o = cols[ME === 'p1' ? 'p2' : 'p1']; if (o && String(o).toLowerCase() !== String(cols[ME]).toLowerCase()) { cols.p3 = L.pcol.p3 = o; document.documentElement.style.setProperty('--p3', o) } }
+  if (ME === 'p1' || ME === 'p2') { const o = cols[ME === 'p1' ? 'p2' : 'p1']; if (o && String(o).toLowerCase() !== String(cols[ME]).toLowerCase()) { cols.p3 = L.pcol.p3 = o; document.documentElement.style.setProperty('--p3', o) } }
   for (const s of P) { L.pcol[s] = cols[s]; document.documentElement.style.setProperty('--' + s, cols[s]) }
 
-  /* ---------- the rules, running here (same code as the TV server) ---------- */
+  /* the rules, running here (same code as the TV server) */
   const G = window.GOLF_SRV, keep = window.LaviKeep('golf'), KEPT = () => ({ st, over }); let st = null, v = 0, over = null;
   const ctx = {
     saved: { seen: (() => { try { return JSON.parse(localStorage.getItem('g3d-seen') || '{}') } catch (_) { return {} } })() },
     persist() { try { localStorage.setItem('g3d-seen', JSON.stringify(ctx.saved.seen)) } catch (_) { } },
-    names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: () => .25 + Math.random() * .2 /* gpgolf-p2: bots putt about par */,
-    after(ms, fn, who) { if (who && who === ME) { keep.later(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; return keep.after(ms, () => { if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }) },
+    names, players: P, isOn: s => humans.has(s), isBot: s => !humans.has(s), lavi() { }, rng: () => .25 + Math.random() * .2 /* bots putt about par */,
+    after(ms, fn, who) { if (who && who === ME) { keep.later(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* nobody is waiting on one phone: your turn never plays itself */ if (ms === 6000) ms = 1700; /* bots putt sooner */ const gid = st && st.gid; return keep.after(ms, () => { if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }) },
     cancel(t) { keep.cancel(t) },
     finish(w, sum, hl) { if (st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; keep.done(); if (!keep.replaying) keep.out(report) },
     toTV(m) { keep.out(() => { try { GV.tvgolf.tvMsg(m, S()) } catch (_) { } }) },
@@ -48,7 +44,7 @@
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
   L.live = L.g;
 
-  /* ---------- screens ---------- */
+  /* screens */
   const tvEl = document.getElementById('tvstage'), phEl = document.getElementById('gm');
   let pq = false;
   function push() { v++; if (pq || keep.replaying) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
@@ -93,8 +89,7 @@
     phEl.querySelectorAll('[data-g3t]').forEach(btn => { let iv = 0; const stop = () => clearInterval(iv);
       btn.addEventListener('pointerdown', e => { e.preventDefault(); const k = +btn.dataset.g3t; turn(k * .012); iv = setInterval(() => turn(k * .02), 40) }); btn.addEventListener('pointerup', stop); btn.addEventListener('pointercancel', stop); btn.addEventListener('pointerleave', stop) });
   }
-  /* gpgolf-p1: GamePigeon-style putting on the phone. Pull back anywhere on the course and let go: the shot goes the other way,
-     the longer the pull the harder (dotted line + power ring show it). Off: window.__gp = 0 (old aim buttons + pull knob). */
+  /* Pull back anywhere on the course and let go: the shot goes the other way, the longer the pull the harder (dotted line + power ring show it). Off: window.__gp = 0 (old aim buttons + pull knob). */
   const GP = () => window.__gp != null ? !!+window.__gp : true;
   let GPD = null;
   try { if (GP()) document.documentElement.classList.add('gpm') } catch (e) {}

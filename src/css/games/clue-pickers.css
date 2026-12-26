@@ -1,0 +1,25 @@
+/* clue pickers: fixed columns, long names on two lines */
+.kqsh .cprow {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.kqsh .cprow.big {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.kqsh .cpk2 small {
+  white-space: normal;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.gp-sheet.kqsh.acc > .row:last-child {
+  position: sticky;
+  bottom: calc(-14px - env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  background: inherit;
+  margin: 0 -14px calc(-14px - env(safe-area-inset-bottom, 0px));
+  padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 14px -12px rgba(0, 0, 0, 0.35);
+}

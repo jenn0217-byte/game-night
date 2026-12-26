@@ -1,0 +1,729 @@
+/* long words: slots shrink so the longest word fits the panel; words wrap as whole words */
+.hangp .slots {
+  container-type: inline-size;
+  width: 100%;
+  justify-content: center;
+  column-gap: clamp(8px, 4cqw, 14px);
+}
+.hangp .slots .w {
+  gap: 4px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.hangp .slot {
+  width: clamp(14px, calc((100cqw - (var(--L) - 1) * 4px) / var(--L)), 24px);
+  font-size: clamp(0.8rem, calc((100cqw - (var(--L) - 1) * 4px) / var(--L) * 0.9), 1.35rem);
+  min-height: clamp(24px, 7cqw, 34px);
+  flex: none;
+}
+.hv-wgwhang.hv-wgwhang body.ingame #view {
+  min-height: 0;
+}
+@keyframes wgres {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* hangman: chalkboard scene */
+.wgw.hang {
+  background: linear-gradient(180deg, #2c8c6e, #1b6650);
+  gap: 8px;
+  --kh: 52px;
+}
+.wgcap.go {
+  animation: wgres 0.3s var(--ease) both;
+}
+/* reaction line: swaps in for a second after a guess (one 250ms fade) */
+.wgcap.say.bad {
+  background: #ff5a5a;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+@keyframes hgsay {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.hgmeter {
+  display: flex;
+  gap: 5px;
+}
+.hgmeter i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.hgmeter i.on {
+  background: #ff5a5a;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.hgboard {
+  flex: 1 1 0;
+  min-height: 112px;
+  position: relative;
+  border-radius: 18px;
+  padding: 0;
+  display: flex;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+.hgslate {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, #2a4a3d, #1e3a2f);
+  border: 6px solid #f6efe0;
+}
+.hang-svg.hgscene {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: block;
+}
+.hgscene .chalk {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hgscene .thin {
+  stroke-width: 1.6;
+  opacity: 0.5;
+}
+.hgscene .dim {
+  display: none;
+}
+.hgscene .fill {
+  fill: #ffffff;
+  stroke: none;
+}
+.hgscene .gal {
+  stroke: #d9c9a6;
+  filter: none !important;
+}
+.hgscene .gal .thin {
+  display: none;
+}
+.hgscene .fig {
+  stroke: #ffffff;
+}
+.hgscene .hp.part path,
+.hgscene .hp.part circle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hgdraw 0.4s ease-out var(--dl, 0s) forwards;
+}
+.hgscene .hp.part .fill {
+  animation: none;
+}
+@keyframes hgdraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hgscene.lost .fig {
+  stroke: #ff8a8a;
+  transform-origin: 131px 32px;
+  animation: hgswing 1.6s ease-in-out infinite;
+}
+@keyframes hgswing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.hgscene.won .fig {
+  animation: hgjump 0.6s var(--ease) 2;
+}
+@keyframes hgjump {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.hghint {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  color: #fff;
+  font: 800 0.78rem var(--body);
+  opacity: 0.9;
+  max-width: 46%;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.hghint b {
+  color: #ffe14d;
+}
+/* first-time hint capsule (once per phone) */
+.hghelp {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  max-width: 50%;
+  text-align: right;
+  color: #fff3da;
+  font: 800 0.72rem/1.3 var(--body);
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+  padding: 5px 9px;
+  animation: hgsay 0.3s ease-out both;
+}
+.hgmiss {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 34%;
+  color: #f3f1e6;
+}
+.hgmiss small {
+  font: 900 0.62rem var(--body);
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+  width: 100%;
+}
+.hgmiss s {
+  font: 800 1.05rem var(--display);
+  color: #ff9c9c;
+  text-decoration: none;
+  position: relative;
+}
+.hgmiss s::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 2px;
+  background: #ff9c9c;
+  transform: rotate(-20deg);
+}
+.hgtray {
+  display: none;
+}
+/* letter tiles: the newest letters flip in, 300ms each, staggered 60ms */
+.wgw .hgslots {
+  flex: none;
+  container-type: inline-size;
+  width: 100%;
+  justify-content: center;
+  column-gap: clamp(8px, 4cqw, 14px);
+  row-gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.wgw .hgslots .w {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.wgw .hgslots .slot {
+  --s: var(--fs, clamp(18px, calc((100cqw - (var(--L) - 1) * 4px) / var(--L)), 34px));
+  width: var(--s);
+  height: calc(var(--s) * 1.18);
+  min-height: 0;
+  border: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font: 800 calc(var(--s) * 0.62)/1 var(--display);
+  color: #1e3a2f;
+  background: rgba(0, 0, 0, 0.2);
+  flex: none;
+  transition: background 0.3s;
+}
+.wgw .hgslots .slot.on,
+.wgw .hgslots .slot.peek {
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+.wgw .hgslots .slot.peek {
+  opacity: 0.6;
+  color: #6b7f75;
+}
+.wgw .hgslots .slot.sym {
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.wgw .hgslots .slot.fresh {
+  animation: hgflip 0.3s ease-out calc(var(--j, 0) * 60ms) both;
+}
+@keyframes hgflip {
+  0% {
+    transform: perspective(200px) rotateX(-90deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.wgw.hang .kb {
+  flex: none;
+  gap: 6px;
+  margin-inline: -5px;
+}
+.wgw.hang .kb .kr {
+  gap: 3px;
+}
+.hgnote {
+  margin: 0;
+  text-align: center;
+  color: #fff3da;
+  font-weight: 800;
+  font-size: 0.82rem;
+  flex: none;
+}
+.wgw.hang .kb.ro .key {
+  pointer-events: none;
+}
+.wgw.hang .kb.ro .key:disabled:not(.hit):not(.miss) {
+  opacity: 0.8;
+}
+.wgw.hang .key.last {
+  outline: 3px solid #ffd60a;
+  outline-offset: 1px;
+  animation: hglast 0.5s ease-out;
+}
+@keyframes hglast {
+  0% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
+.wgw.hang .wgrow {
+  margin-top: 0;
+}
+.wgw.hang .wgav {
+  position: relative;
+}
+.wgw.hang .wgav small {
+  position: absolute;
+  top: 33px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.wgw.hang .wgav small u {
+  text-decoration: none;
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #ffd60a;
+  color: #3a2e00;
+  font: 900 0.58rem/1.4 var(--body);
+  letter-spacing: 0.08em;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* setup sheet: one step (type, Send); live counter; Send pinned to the bottom of the sheet */
+.hgmeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-top: -6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.hgcount {
+  font-variant-numeric: tabular-nums;
+  background: var(--soft);
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+.hgcount.bad {
+  background: #ffe1e1;
+  color: #c62020;
+}
+.hgprev {
+  flex: 1;
+  min-width: 0;
+}
+.hgprev b {
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+.hgwarn {
+  width: 100%;
+  color: #9a6a00;
+}
+.hgwarn.bad {
+  color: #c62020;
+}
+input.shake {
+  animation: hgshake 0.4s;
+  border-color: #e02525 !important;
+}
+@keyframes hgshake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+.sheet .wsstart {
+  bottom: calc(-22px - env(safe-area-inset-bottom, 0px));
+  margin-bottom: calc(-22px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+}
+/* what the guesser tried while the setter was away: one line */
+.hgsince {
+  background: rgba(0, 0, 0, 0.28);
+  border-radius: 12px;
+  padding: 8px 10px;
+  line-height: 1.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hgsince b {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 7px;
+  font: 800 0.9rem/1.5 var(--display);
+  margin: 0 1px;
+}
+.hgsince b.y {
+  background: #19b35a;
+  color: #fff;
+}
+.hgsince b.n {
+  background: #e02525;
+  color: #fff;
+}
+
+/* waiting for the other player's word: show the board, greyed */
+.wwait {
+  opacity: 0.45;
+}
+.wwait .wt {
+  background: var(--sunk);
+  border-color: var(--sunk);
+}
+.wmine {
+  display: flex;
+  gap: 3px;
+}
+.wmine i {
+  font-style: normal;
+  width: 24px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.wt.shake {
+  animation: wshake 0.35s ease-in-out;
+}
+@keyframes wshake {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+.hv-wgwwd.hv-wgwwd body.ingame #view {
+  min-height: 0;
+}
+.wgw {
+  flex: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-inline: -16px;
+  margin-bottom: -10px;
+  padding: 8px 10px 10px;
+  border-radius: 22px 22px 0 0;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1e8a6a, #0f5e49);
+}
+.wghud {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+  color: #fff;
+}
+.wgav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 72px;
+  flex: none;
+}
+.wgav .ring {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--c, #fff),
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.wgav.p1 {
+  --c: var(--p1c, #ff2d87);
+}
+.wgav.p2 {
+  --c: var(--p2c, #1f6bff);
+}
+.wgav .ring i {
+  font-style: normal;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--c);
+}
+.wgav .ring .sc {
+  position: absolute;
+  right: -12px;
+  bottom: -6px;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--c);
+  color: #fff;
+  font: 900 0.9rem/24px var(--display);
+  text-align: center;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.25),
+    0 0 0 2px #fff;
+}
+.wgav .ring.bump {
+  animation: wgbump 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes wgbump {
+  30% {
+    transform: scale(1.28);
+  }
+  60% {
+    transform: scale(0.94);
+  }
+}
+.wgav em {
+  font-style: normal;
+  font-weight: 900;
+  font-size: 0.78rem;
+  margin-top: 4px;
+  max-width: 72px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.wgav small {
+  font-size: 0.66rem;
+  font-weight: 800;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.wgmid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding-top: 4px;
+}
+.wgcap {
+  display: inline-block;
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font: 900 0.78rem/1.1 var(--body);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wgcap.timer {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+.wgcap.res {
+  font-family: var(--display);
+  font-size: 1rem;
+  padding: 8px 16px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  animation: wgres 0.45s var(--ease) both;
+}
+.wgcap.res.win {
+  background: linear-gradient(#ffe14d, #ffc400);
+  color: #4a3300;
+}
+.wgcap.res.lose {
+  background: linear-gradient(#ff5a5a, #d92b2b);
+}
+.wgcap.res.tie {
+  background: linear-gradient(#fff, #e4e4ea);
+  color: #222;
+}
+@keyframes wgres {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+.wgmid .prog {
+  width: 100%;
+  height: 9px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+@keyframes wgpop {
+  0% {
+    transform: translate(-50%, -30%) scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -110%) scale(1);
+    opacity: 0;
+  }
+}
+.wgrow {
+  margin-top: auto;
+}
+.wgbtn {
+  background: #ffd60a !important;
+  color: #3a2e00 !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2) !important;
+  border: 0;
+}
+
+/* keyboard as chunky tiles */
+.wgw.wd .kb {
+  flex: none;
+  gap: 6px;
+  margin-inline: -4px;
+}
+.wgw .kb .kr {
+  gap: 4px;
+}
+.wgw .key {
+  height: var(--kh, 48px);
+  max-width: 40px;
+  border-radius: 10px;
+  font: 800 1.1rem var(--display);
+  color: #2a1b5c;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.12s ease-out,
+    box-shadow 0.12s ease-out,
+    background 0.2s,
+    color 0.2s;
+}
+.wgw .key:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.wgw .key.hit {
+  background: linear-gradient(#5be08f, #19b35a);
+  color: #fff;
+  box-shadow:
+    0 4px 0 #0e7a3a,
+    0 5px 5px rgba(0, 0, 0, 0.25);
+}
+.wgw .key.miss {
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+.wgw.hang .key:disabled:not(.hit):not(.miss) {
+  opacity: 0.6;
+}
+
+.wgcap.go {
+  background: #ffd60a;
+  color: #3a2e00;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.wgcap.say {
+  animation: wdsay 0.25s ease-out both;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  padding: 6px 16px;
+}
+.wgcap.say.hit {
+  background: #2bd46f;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+.wgcap.say.meh {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+}
+@keyframes wdsay {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.wdhelp {
+  flex: none;
+  align-self: center;
+  max-width: 92%;
+  text-align: center;
+  color: #fff;
+  font: 800 0.74rem/1.3 var(--body);
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  padding: 5px 10px;
+  margin-bottom: -2px;
+  animation: wdsay 0.3s ease-out both;
+}

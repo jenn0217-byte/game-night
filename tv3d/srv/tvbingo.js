@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbingo.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// bingo-tv-p1 Bingo on the TV (Dec 2), 2-5 players. Same cards and win patterns as the phone Bingo (any line, four corners,
+// Bingo on the TV, 2-5 players. Same cards and win patterns as the phone Bingo (any line, four corners
 // big X, blackout). The TV is the caller: it draws a ball every few seconds and says it out loud. Everyone daubs their own card
 // on their phone (or turns on auto-daub) and taps BINGO when the pattern is done. Everyone who calls BINGO on the same ball
 // shares that game (like a bingo hall splitting the pot). First to 1, 2 or 3 bingos (host picks) wins; reaching it together is a tie.

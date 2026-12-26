@@ -1,4 +1,4 @@
-/* uni15-p1 TV (round 15, Dec 20) */
+
 /* 1 winner: whole podium + caption + "next" line fit on screen */
 html.tv .over.pod.pod1 .step.s1 .pf{width:22rem!important;height:27.5rem!important}
 html.tv .over.pod.pod1 .step.s1 .blk{padding-top:.7rem!important;padding-bottom:1.1rem!important}
@@ -23,6 +23,6 @@ html.tv[data-scr=menu] .menu2 .mrow .mt2{transition:transform .25s cubic-bezier(
 html.tv[data-scr=menu] .menu2 .mrow .mt2.on{transform:translateY(-1rem) scale(1.1)!important;box-shadow:0 0 0 .45rem #fff,0 0 0 .95rem #F2559A,0 2rem 3.2rem rgba(194,51,122,.32)!important;z-index:3}
 html.tv[data-scr=menu] .menu2 .mstrip{-webkit-mask:linear-gradient(#000 calc(100% - 6.5rem),transparent calc(100% - 3rem))!important;mask:linear-gradient(#000 calc(100% - 6.5rem),transparent calc(100% - 3rem))!important}
 
-/* jf-hero: idle menu Lavi stands on her own (no empty pink square), inside her box */
+
 html.tv[data-scr=menu] .menu2 .hero.idle .hart{background:none!important}
 html.tv[data-scr=menu] .menu2 .hero.idle .hlv{width:11rem!important}

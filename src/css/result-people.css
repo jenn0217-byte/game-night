@@ -1,0 +1,88 @@
+.wkpod {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin-top: auto;
+  position: relative;
+  z-index: 1;
+}
+.wkpod i {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-style: normal;
+  width: 138px;
+}
+.wkpod b {
+  --h: min(26vh, 225px);
+  display: block;
+  width: 100%;
+  height: var(--h);
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.wkpod b > * {
+  position: absolute !important;
+  left: 50%;
+  bottom: calc(var(--h) * -0.354 - 9px);
+  height: calc(var(--h) * 1.885) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%);
+  overflow: visible;
+  animation: none !important;
+}
+.wkpod u {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 18px 18px 10px 10px;
+  background: linear-gradient(#fff, #ffe3ef);
+  color: #c81e68;
+  font:
+    700 34px Fredoka,
+    Nunito,
+    sans-serif;
+  box-shadow:
+    inset 0 -6px 0 rgba(224, 49, 125, 0.16),
+    0 8px 18px rgba(0, 0, 0, 0.18);
+  height: 44px;
+}
+.wkpod .w u {
+  height: 84px;
+  font-size: 46px;
+  background: linear-gradient(#ff8dc1, #e0317d);
+  color: #fff;
+}
+.wkpod .t u {
+  height: 64px;
+  font-size: 40px;
+  background: linear-gradient(#ff8dc1, #e0317d);
+  color: #fff;
+}
+.wk6d h3 {
+  position: relative;
+  z-index: 1;
+}
+@media (max-height: 700px) {
+  .wkpod b {
+    --h: 21vh;
+  }
+  .wkpod u {
+    height: 30px;
+    font-size: 24px;
+  }
+  .wkpod .w u {
+    height: 56px;
+    font-size: 34px;
+  }
+  .wkpod .t u {
+    height: 44px;
+    font-size: 30px;
+  }
+}

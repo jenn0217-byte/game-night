@@ -1,0 +1,342 @@
+/* dom28 */
+/* both: messages sit in the header strip, never on the status pill / result banner below it */
+body.ingame.gn-mt #toast {
+  bottom: auto !important;
+  font-size: 0.8rem;
+}
+/* both: one way to play again. While the character card is up, the Play again row waits; no "Clear from list" */
+body.gn-chres #view .mtwrap .row {
+  visibility: hidden;
+}
+#view .mtwrap .row [data-act='archive'] {
+  display: none;
+}
+/* Dominos: small labels at least 11 px, buttons at least 32 px, points never cut */
+.mtside .mtcnt {
+  font-size: 11px !important;
+}
+.mtside small {
+  font-size: max(11px, 0.7rem) !important;
+}
+.mtbonel {
+  font-size: 11px !important;
+  letter-spacing: 0.06em !important;
+}
+.mttools .mtplanbtn,
+.mttools .mtsortbtn {
+  min-height: 44px;
+}
+.mttools .mtpts {
+  flex: none !important;
+  overflow: visible !important;
+  font-size: max(11px, 0.72rem);
+}
+.mtzb button {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 22px !important;
+}
+.mtzb button.fit {
+  font-size: 17px !important;
+}
+@media (max-width: 400px) {
+  .mttools .mtpts {
+    display: none;
+  }
+}
+.mthud .mtmid small {
+  font-size: max(11px, 0.68rem) !important;
+}
+/* toasts: one line on the top edge of the table, clear of the title, chat and ? buttons */
+body.ingame.gn-mt #toast {
+  text-overflow: ellipsis;
+}
+/* rack tiles: the tap area reaches into the gaps (44 px wide and tall) without moving the tiles */
+.mtrow > .mth {
+  padding: 6px 4px !important;
+  margin: -6px -4px !important;
+  background-clip: content-box;
+}
+.mtrow > .mth:first-child {
+  margin-left: auto !important;
+}
+.mtrow > .mth:last-child {
+  margin-right: auto !important;
+}
+.mtrow {
+  gap: 4px;
+}
+/* plan tiles 44 px tall; the plan row scrolls instead of clipping "ends on N" and the number badges */
+.mtpt {
+  min-height: 44px;
+}
+.mtprow {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding-top: 9px !important;
+  padding-right: 6px;
+  scrollbar-width: none;
+}
+.mtprow::-webkit-scrollbar {
+  display: none;
+}
+.mtpend {
+  white-space: nowrap;
+}
+.mttable {
+  min-height: 160px;
+}
+/* their tile drops onto the train with a little settle (was a 14 px slide) */
+.mtpiece.new {
+  animation: mtin2 0.42s cubic-bezier(0.3, 1.25, 0.5, 1) both !important;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes mtin2 {
+  0% {
+    transform: translate(var(--ox), var(--oy)) scale(1.35);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+.mtfly svg {
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35));
+}
+/* the board that ended the round: nothing to tap while it shows */
+.mtholding .mttools,
+.mtholding .mtact {
+  visibility: hidden;
+}
+.mtholding .mtpiece.theirs-last .mtg > rect:nth-child(2),
+.mtholding .mtpiece.new .mtg > rect:nth-child(2) {
+  stroke: #ffd60a;
+  stroke-width: 2.4;
+}
+.mtcap.mtfin {
+  animation: pop 0.4s var(--ease, ease-out) both;
+}
+.mtpbtns .btn {
+  min-height: 44px !important;
+}
+.chresline {
+  display: block;
+  margin-top: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+.mth .mtpn,
+.mtpt i {
+  font-size: 12px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  line-height: 18px !important;
+  border-radius: 9px !important;
+}
+.mtslottop {
+  pointer-events: none;
+}
+@media (max-height: 600px) {
+  .mtrow > .mth {
+    padding: 3px 4px !important;
+    margin: -3px -4px !important;
+  }
+}
+.mth.sel {
+  transform: translateY(-14px) scale(1.06) !important;
+}
+.mtact.mtact-up {
+  background: none !important;
+  padding: 2px 0 6px !important;
+}
+.mttable.mtsel .mtzoom {
+  visibility: hidden;
+}
+@media (max-height: 600px) {
+  .mtrow {
+    padding-top: 6px !important;
+  }
+  .mtrack {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+.mtprow.mtfade {
+  -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, #000 82%, transparent);
+}
+.mtpt {
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-height: 600px) {
+  .mtwrap.mtplanning .mttable {
+    min-height: 90px !important;
+  }
+}
+/* rework: drag to plan, choose the train, train goes up */
+.mtrack .mth {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.mtrow.mtscroll .mth {
+  touch-action: pan-x;
+}
+.mth[aria-disabled='true'] {
+  cursor: grab;
+}
+.mth.mtdragsrc {
+  opacity: 0.22 !important;
+  transform: none !important;
+}
+.mtdrag {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: center;
+}
+.mtdrag svg {
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.4));
+}
+.mtins {
+  position: fixed;
+  z-index: 59;
+  width: 4px;
+  border-radius: 2px;
+  background: #ffd60a;
+  box-shadow:
+    0 0 0 2px rgba(42, 33, 0, 0.35),
+    0 0 10px rgba(255, 214, 10, 0.8);
+  pointer-events: none;
+}
+body.mtdragging,
+body.mtdragging * {
+  cursor: grabbing !important;
+}
+.mtspoke.mtdrop .mtslot rect {
+  stroke-width: 4 !important;
+  filter: drop-shadow(0 0 6px #ffd60a);
+}
+.mtspoke.mtdrop .mtslot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* the plan: linked tiles from your train's end carry a number */
+.mth.mtch .mtchn {
+  background: #2e9e57;
+}
+.mttools .mthint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 800 max(11px, 0.72rem)/1.2 var(--body, system-ui);
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+}
+.mttools .mthint.on {
+  color: #7ce3a1;
+}
+.mtlocoup {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mtdrag.snap {
+  transition: transform 0.12s ease-out;
+}
+/* linked tiles turn so the matching numbers meet, like a train */
+.mth.mtflip .mtile {
+  transform: rotate(180deg);
+}
+/* short phones float the tools / PICK UP row on the table's bottom edge */
+.mttable > .mtfloat {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  margin: 0 !important;
+  z-index: 3;
+  pointer-events: none;
+  background: none !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+}
+.mttable > .mtfloat > * {
+  pointer-events: auto;
+}
+.mttable > .mttools.mtfloat {
+  justify-content: space-between;
+}
+.mttable > .mtact.mtfloat {
+  justify-content: center;
+}
+.mtshort .mttools .mthint,
+.mtshort .mttools .mtpts {
+  display: none !important;
+}
+.mttable > .mttools.mtfloat .mtsortbtn,
+.mttable > .mttools.mtfloat .mtzb button {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+/* the toast covers the status line, not the board ends */
+body.ingame.gn-mt #toast {
+  top: var(--mtTop, 64px) !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-align: center;
+  line-height: 1.2;
+  padding: 7px 12px !important;
+}
+/* while you choose a train (or drag a tile) the floating buttons step aside, so they never cover a glowing end */
+.mttable.mtsel > .mttools.mtfloat,
+body.mtdragging .mttable > .mttools.mtfloat {
+  visibility: hidden;
+}
+.mtrow:not(.mtscroll) {
+  overflow: visible !important;
+}
+.mtslot.can .mtslotn {
+  fill: #fff !important;
+  stroke: rgba(0, 0, 0, 0.35) !important;
+  stroke-width: 2px !important;
+}
+.mtslot.can rect {
+  stroke: #ffd60a !important;
+  stroke-width: 4px !important;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 10, 0.95));
+}
+body.ingame.gn-mt #toast {
+  width: var(--mtW, auto);
+  max-width: var(--mtW, calc(100% - 168px)) !important;
+  min-height: var(--mtH, 0px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body.ingame.gn-mt #toast[hidden] {
+  display: none !important;
+}
+.mtlocodown {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+@media (max-height: 600px) {
+  .mtrack {
+    padding-bottom: max(6px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

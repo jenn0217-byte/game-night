@@ -1,5 +1,5 @@
-// Lavi Island phone panels (isl-p1): shop, book, basket + mailbox, tasks, Lavi, seeds, decorating.
-// panel(el, name, data, ctx) draws into el. ctx: { st(), me, names{id:name}, root, op(partialOp), act(kind, args), close() }
+// Lavi Island phone panels: shop, book, basket + mailbox, tasks, Lavi, seeds, decorating.
+// panel(el, name, data, ctx) draws into el. ctx: { st, me, names{id:name}, root, op, act(kind, args), close }
 const R = window.ISLR;
 const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -38,7 +38,7 @@ const tok = n => n == null ? '' : `<span class="ico"></span>${Number(n).toLocale
 const swBg = c => c ? c : 'repeating-linear-gradient(45deg,#d9b48a 0 6px,#c49a6c 6px 12px)'; // '' = as it comes
 const swatches = (list, cur, x, extra) => `<div class="isw">${list.map(c => `<span data-x="${x}" data-v="${c}" ${extra || ''} class="${(cur || '') === c ? 'on' : ''}" style="background:${swBg(c)}" title="${c ? '' : 'As it comes'}"></span>`).join('')}</div>`;
 export function panel(el, name, data, ctx) {
-  const st = ctx.st(), me = ctx.me, coins = ctx.coins ? ctx.coins() : null, poor = n => coins != null && coins < n, nm = id => (ctx.names && ctx.names[id]) || (id === 'p1' ? 'Jen' : id === 'p2' ? 'Krystal' : id === 'garden' ? 'the garden' : id || '');
+  const st = ctx.st(), me = ctx.me, coins = ctx.coins ? ctx.coins() : null, poor = n => coins != null && coins < n, nm = id => (ctx.names && ctx.names[id]) || (id === 'p1' ? 'Player 1' : id === 'p2' ? 'Player 2' : id === 'garden' ? 'the garden' : id || '');
   el.__v = el.__v || {}; const V = el.__v; if (V.name !== name) { el.__v = { name }; } const S = el.__v;
   const H = (title, tabs, body, foot) => {
     el.innerHTML = `<div class="ipanel"><div class="ih"><h2>${title}</h2><span style="font:600 16px Fredoka">${coins == null ? '' : tok(coins) + ' tokens'}</span><button class="ix" data-x="close">✕</button></div>${tabs ? `<div class="itabs">${tabs.map(([k, t]) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>` : ''}<div class="ib">${body}</div>${foot ? `<div class="ifoot">${foot}</div>` : ''}</div>`;

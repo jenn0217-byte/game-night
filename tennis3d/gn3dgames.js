@@ -1,11 +1,4 @@
-/* gn3dg-p1 + gn3dg-p2 (Dec 7): the players' own 3D characters inside the TV games. p2 = Jen's frozen shared body v1 + maker parts (gn3d-p2).
-   Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or ?no3d), every call here
-   returns null and the game draws its usual 2D character picture. Loaded after swingkit.js (LAVI_FILES).
-   GN3DG.fig(W, seat, mood, opt)  -> a three.js Group standing at its position (feet at y=0), or null. opt: { h, ghost, yaw, lite }
-   GN3DG.arm(W, seat, deg)        -> world position of the right hand after posing the throwing arm (deg > 0 back, < 0 forward), or null
-   GN3DG.act(W, seat, name, o)    -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad' ... ; o.release(p) fires when the hand lets go
-   GN3DG.kart(seat)               -> { back: canvas, face(mood): canvas } pictures of the driver for the 2D Kart engine, or null
-   GN3DG.sled(seat)               -> { pose: [straight, left, right] } pictures of the rider on a sled (each null until made), or null (sled-p1) */
+/* Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or ?no3d), every call here returns null and the game draws its usual 2D character picture. Loaded after swingkit.js (LAVI_FILES). GN3DG.fig(W, seat, mood, opt) -> a three.js Group standing at its position (feet at y=0), or null. opt: { h, ghost, yaw, lite } GN3DG.arm(W, seat, deg) -> world position of the right hand after posing the throwing arm (deg > 0 back, < 0 forward), or null GN3DG.act(W, seat, name, o) -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad'...; o.release(p) fires when the hand lets go GN3DG.kart(seat) -> { back: canvas, face(mood): canvas } pictures of the driver for the 2D Kart engine, or null GN3DG.sled(seat) -> { pose: [straight, left, right] } pictures of the rider on a sled (each null until made), or null */
 (function () {
   if (window.GN3DG) return;
   const off = /[?&]no3d\b/.test(location.search) || (() => { try { return localStorage.getItem('gn-no3d') === '1' } catch (_) { return false } })();
@@ -60,7 +53,7 @@
   function arm(W, s, deg) {
     const r = W && W.__g3 && W.__g3[s]; if (!r || !r.wrap.visible) return null;
     const d = Math.max(-150, Math.min(110, deg)), b = Math.max(0, d) / 90, ov = { upper_armR: [['x', d]], forearmR: [['x', d < 0 ? -10 : -4]] };
-    if (b > 0 && !r.act) { ov.spine = [['x', 11 * b]]; ov.chest = [['x', 8 * b]]; ov.head = [['x', -14 * b]]; /* gnlean-p1 */ ov.upper_armL = [['x', -38 * b]]; ov.forearmL = [['x', -20 * b]] } // the body leans in and the other arm reaches out for balance, so the backswing reads from behind
+    if (b > 0 && !r.act) { ov.spine = [['x', 11 * b]]; ov.chest = [['x', 8 * b]]; ov.head = [['x', -14 * b]];  ov.upper_armL = [['x', -38 * b]]; ov.forearmL = [['x', -20 * b]] } // the body leans in and the other arm reaches out for balance, so the backswing reads from behind
     r.p.over = ov; if (!r.act) r.p.play(r.p.anim && r.p.anim.startsWith('bowl') ? r.p.anim : 'idle');
     r.yaw = Math.PI; r.wrap.rotation.y = Math.PI; // the thrower faces down the lane / toward the board (turn now, so the hand position is right this frame)
     r.p.update(0); r.wrap.updateMatrixWorld(true);
@@ -77,22 +70,21 @@
   }
   function hideAll(W, keep) { const m = W && W.__g3; if (!m) return; for (const s in m) if (!keep || !keep.includes(s)) m[s].wrap.visible = false }
   /* Kart: the 2D race engine draws pictures, so it gets pictures of the 3D driver (made once per look) */
-  const KC = new Map(), img = cv => { const i = new Image(); i.src = cv.toDataURL('image/png'); return i }; // the engine waits for .complete like its SVG pictures
+  const KC = new Map(), img = cv => { const i = new Image(); i.src = cv.toDataURL('image/png'); return i }; // the engine waits for.complete like its SVG pictures
   function kart(seat) {
     if (!G) return null; const c = charOf(seat), k = JSON.stringify(G.look(c)); if (KC.has(k)) return KC.get(k);
     const v = { back: img(G.snapshot(c, { w: 172, h: 194, anim: 'drive', yaw: Math.PI, el: .35, frame: 'back', bot: .06 })), faces: {}, face(m) { return this.faces[m] || (this.faces[m] = img(G.snapshot(c, { w: 132, h: 132, frame: 'head', anim: /cheer|celebrate/.test(MOOD[m]) ? 'cheer' : MOOD[m] === 'sulk' ? 'sulk' : 'idle', t: .3 }))) } };
     KC.set(k, v); return v;
   }
-  /* sled-p1: Sled Race draws pictures too, so it gets the rider's own 3D character on a sled, seen from behind (3 lean poses, made once per look) */
+  /* Sled Race draws pictures too, so it gets the rider's own 3D character on a sled, seen from behind (3 lean poses, made once per look) */
   function sledPic(G, c, lean, o) {
   o = o || {}; const T = G.T, w = o.w || 240, h = o.h || 240;
   const R = sledPic.R || (sledPic.R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })); R.outputColorSpace = T.SRGBColorSpace; R.setSize(w, h, false); R.setClearColor(0, 0);
   const sc = new T.Scene(); G.lights(sc);
   const p = G.make(c); G.people.delete(p); p.shadow && (p.shadow.visible = false);
   p.play(o.anim||'drive',{fade:0}); p.update(.001); p.mixer.update(o.t != null ? o.t : .2); if (p.over) p.applyOver();
-  const bh = o.col ? beanie(G, p, o.col) : null; /* sled-p2 knit hat in the player's colour */
+  const bh = o.col ? beanie(G, p, o.col) : null; /* knit hat in the player's colour */
   const H = G.height, rig = new T.Group(); rig.add(p.root); sc.add(rig);
-  // where she sits: lowest point of the hips/legs
   p.root.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(p.root);
   const seatY = (o.seat != null ? o.seat : .02) * H;
   const L0 = .62 * H, hp = (p.bones.hips || p.root).getWorldPosition(new T.Vector3());
@@ -115,7 +107,7 @@
   rig.updateMatrixWorld(true); const box = new T.Box3().setFromObject(rig);
   const cam = new T.PerspectiveCamera(30, w / h, .05, 50), cy = (box.min.y + box.max.y) / 2, tn = Math.tan(15 * Math.PI / 180), hh = (box.max.y - box.min.y) / 2 * .9, d = hh / tn * Math.max(1, h / w), el = o.el != null ? o.el : .62;
   cam.position.set(0, cy + d * el, box.min.z - d); cam.lookAt(0, cy, 0);
-  if (bh) tuck(G, p, bh, R); /* sled-p3 hair tucked under the hat */
+  if (bh) tuck(G, p, bh, R); /* hair tucked under the hat */
   R.render(sc, cam); const out = document.createElement('canvas'); out.width = w; out.height = h; out.getContext('2d').drawImage(R.domElement, 0, 0);
   p.dispose(); return out;
 }

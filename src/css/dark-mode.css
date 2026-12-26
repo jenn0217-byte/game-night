@@ -1,0 +1,238 @@
+/* phone app polish. Part 1: Dark mode matches the new look. Grounds are neutral charcoal (no navy), cards use the dark surface instead of white, labels stay readable. */
+html.dark body:not(.ingame):has(#view .gnsky) {
+  background:
+    linear-gradient(180deg, #25262d 0, #1a1b20 170px, var(--bg) 330px) no-repeat,
+    var(--bg) !important;
+}
+html.dark body:not(.ingame) {
+  background-color: var(--bg) !important;
+}
+html.dark
+  :is(
+    .gnshoprow,
+    .islrow,
+    .t3,
+    .surp,
+    label.sfield,
+    .gss-play,
+    .gss-face,
+    .gss-ef,
+    .gnw-a,
+    .gnw-d,
+    .gnw-gn,
+    .wsmode,
+    .opt,
+    .gnwk,
+    .setcard
+  ) {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  border-color: var(--hair) !important;
+}
+html.dark :is(.gnshoprow, .islrow) :is(b, strong, h3) {
+  color: var(--ink) !important;
+}
+html.dark .btn.ghost {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+  border-color: var(--hair) !important;
+}
+html.dark :is(.btn:not(.ghost):not([data-act='vb-go']), .showbtn) {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18) !important;
+}
+html.dark .lthsw button,
+html.phdark .lthsw button {
+  color: var(--ink, #f2f2f5) !important;
+}
+html.dark #toast {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+html.dark
+  :is(.gnshoprow, .islrow, .t3, .surp, .gss-play, .gnw-a, .gnw-d, .gnw-gn, .wsmode, .opt, .gnwk, .gss, .gnw)
+  :is(b, strong, h3, h4) {
+  color: var(--ink) !important;
+}
+html.dark :is(.wsmode, .opt, .gnw-a, .gnw-d, .gnw-gn, .gss) :is(span, small, p):not([class*='pill']) {
+  color: var(--muted) !important;
+}
+html.dark b.gss-lv {
+  color: #1b1c22 !important;
+}
+html.dark .bothsh .bsin {
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6) !important;
+}
+html.dark .bothsh h3 {
+  color: var(--ink) !important;
+}
+html.dark .bothsh .link {
+  color: var(--muted) !important;
+}
+html.dark .bothsh {
+  background: rgba(0, 0, 0, 0.6) !important;
+}
+/* shop sheet: follows the app's Dark setting (was system dark only, in navy) */
+html.dark .gnw-sh {
+  background: var(--bg) !important;
+  color: var(--ink) !important;
+}
+html.dark .gnw-shd {
+  border-color: var(--hair) !important;
+}
+html.dark :is(.gnw-shd h2, .gnw-sbody h3, .gnw-it > b) {
+  color: var(--ink) !important;
+}
+html.dark .gnw-sbody :is(p, small):not(.gnw-mk) {
+  color: var(--muted) !important;
+}
+html.dark .gnw-it {
+  background: var(--surface) !important;
+  border-color: var(--hair) !important;
+  box-shadow: none !important;
+}
+html.dark .gnw-it.locked {
+  background: var(--soft) !important;
+}
+html.dark .gnw-it.own {
+  border-color: #2e9a68 !important;
+}
+html.dark .gnw-wpi {
+  background: var(--sunk) !important;
+}
+html.dark .gnw-mk {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+}
+html.dark .gnw-chip {
+  background: var(--soft) !important;
+  border-color: var(--hair) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+html.dark .gnw-sb {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+html.dark .gnw-sb.on {
+  background: #1f6e4a !important;
+  color: #fff !important;
+}
+html.dark .gnw-sb.buy.sure {
+  background: var(--u3-pink, #f2559a) !important;
+  color: #fff !important;
+}
+/* character maker stage: soft Blush (follows the Colours set), was pale blue */
+.chstage {
+  background: radial-gradient(circle at 50% 30%, #fff 0, #ffe3ee 72%) !important;
+  box-shadow: 0 6px 14px rgba(120, 30, 70, 0.1) !important;
+}
+html.dark .chstage {
+  background: radial-gradient(circle at 50% 30%, #34353f 0, #1f2026 72%) !important;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4) !important;
+}
+html.dark .chstage :is(span, small, p, label) {
+  color: var(--muted) !important;
+}
+html.dark .chpill:not(.on):not(.dk) {
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+}
+/* first open + home hero: brand look (Blush ground, Lavi Pink hero card instead of the dark navy-ink card) */
+.shhello {
+  background: linear-gradient(180deg, #ffe3ee 0, #fff4f8 260px, #fff 520px) !important;
+}
+.shhello .gnhin {
+  background: #fff !important;
+  box-shadow: inset 0 0 0 1.5px #f4c6d9 !important;
+}
+.shhello .gnhin:focus {
+  box-shadow: inset 0 0 0 2px #f2559a !important;
+}
+.gnhgo:disabled {
+  opacity: 1 !important;
+  background: #f3d3e1 !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.gnfirst {
+  background: linear-gradient(160deg, #de4288 0, #c2337a 100%) !important;
+  color: #fff !important;
+  box-shadow:
+    0 6px 0 #9e2763,
+    0 14px 30px rgba(194, 51, 122, 0.22) !important;
+}
+.gnfirst .hsay > span {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+.gnfirst .gncta {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 4px 0 rgba(120, 20, 70, 0.25) !important;
+}
+html.dark .shhello {
+  background: var(--bg) !important;
+}
+html.dark .shhello .gnhin {
+  background: var(--soft) !important;
+  box-shadow: inset 0 0 0 1.5px var(--hair) !important;
+}
+html.dark .gnhgo:disabled {
+  background: #3a2a33 !important;
+  color: #9a8a92 !important;
+}
+html.dark .gnfirst {
+  background: linear-gradient(160deg, #3a2531 0, #2a1c25 100%) !important;
+  box-shadow: 0 6px 0 #1a1217 !important;
+}
+/* readability (all 5 colours): small grey words a step darker so they.5:1 */
+html:not(.dark) .tabbar .tabb:not(.on) {
+  color: #50515c !important;
+}
+html:not(.dark) :is(.gnw-sub2, .gnw small, .gnwk small) {
+  color: #555b70 !important;
+}
+html:not(.dark) em.lk {
+  color: #686e84 !important;
+}
+html:not(.dark) :is(.gnw-ah small, .gnw-need) {
+  color: #555b70 !important;
+}
+/* stats "me" card: Lavi Pink like the home hero (was purple-blue) */
+.gss-me {
+  background: linear-gradient(160deg, #de4288 0, #c2337a 100%) !important;
+  box-shadow:
+    0 5px 0 #9e2763,
+    0 10px 24px rgba(194, 51, 122, 0.2) !important;
+}
+.gss-me .gss-mt span,
+.gss-me small {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+html.dark .gss-me {
+  background: linear-gradient(160deg, #4a2a3c 0, #33202c 100%) !important;
+  box-shadow: 0 5px 0 #1a1217 !important;
+}
+/* dark + any colour: headings and tile labels use a light tint of the colour (the deep tint is for light grounds) */
+html.dark:root:root:root :is(.mrh, .htx .h1, .gcat, h1.gnhi, #view h2.hs, h3.sethd, #view > h1, .tut .h, .sheet h2.h) {
+  color: #ffc9e0 !important;
+}
+html.dark em.t3m {
+  color: #f7a9cb !important;
+}
+html.dark :is(.gnshoprow small, .gnshc) {
+  color: #f7a9cb !important;
+}
+html.dark :is(.gnw-ah small, .gnw-sub2) {
+  color: var(--muted) !important;
+}
+html[data-ltheme='green']:not(.dark) :is(.gss-me, .gnfirst) {
+  background: linear-gradient(160deg, #1f8a55 0, #17774a 100%) !important;
+  box-shadow: 0 5px 0 #0f5a37 !important;
+}
+html:not(.dark) :is(.gss-me small, .gnfirst .gnsur) {
+  font-weight: 700 !important;
+}

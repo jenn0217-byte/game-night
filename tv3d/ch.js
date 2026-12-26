@@ -1,6 +1,6 @@
 /* Characters: copied from the phone app (CH module) by tools/build.py. Do not edit here. */
 (function(){const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nameOf=p=>(window.LAVI_NAMES||{p1:'Jen',p2:'Krystal'})[p]||p;const holiday=()=>window.LAVI_HOL||'';
+const nameOf=p=>(window.LAVI_NAMES||{p1: 'Player 1', p2: 'Player 2'})[p]||p;const holiday=()=>window.LAVI_HOL||'';
 const CH=(()=>{
 const SKIN=['#FFEFE4','#FDE2CF','#F7D2B3','#F0C29C','#EDB98A','#DFA676','#D09060','#BC7B4F','#A06640','#8E5A39','#6A3E26','#472A19'];
 const HAIRC=['#1F1A17','#3A2418','#4A2E1F','#7B4A2A','#9B5B32','#B5763C','#E0B46A','#F3DD9A','#C2452D','#E2683A','#A3A3A8','#F4F4F4','#EE73AC','#B04A8C','#7064E0','#36A7C9','#2DBE8C'];
@@ -17,13 +17,13 @@ const SHADOW=[null,'#C3A6FF','#FF8FB8','#7FB8E6','#E8B26A','#6E5A4E','#2DBE8C'];
 const BASE={skin:4,face:0,fw:1,blush:1,blc:0,freck:0,mole:0,dimp:0,paint:0,hb:2,hf:4,hc:3,flip:0,streak:0,hacc:0,haccc:0,
  eye:2,ec:1,es:1,ey:0,eg:24,et:4,shadow:0,brow:2,bw:1,by:0,bc:-1,nose:0,ns:1,ny:0,mouth:0,lc:2,ms:1,my:0,fh:0,
  gl:0,gc:0,ear:1,nring:0,top:1,tc:0,tc2:14,bot:0,pc:0,shoe:16,h:1,b:1,hat:0,hatc:0,win:'cheer',lose:'pout'};
-const JEN={...BASE};
-const KRY={...BASE,skin:2,face:2,freck:1,hb:9,hf:1,hc:6,flip:1,streak:1,eye:6,ec:3,es:1.05,ey:-2,eg:25,et:2,shadow:1,brow:0,by:-2,nose:2,mouth:4,lc:3,gl:1,gc:4,ear:2,top:3,tc:2,bot:2,pc:3,h:.95,b:.95,hat:0,win:'smug',lose:'angry'};
+const LOOK_1={...BASE};
+const LOOK_2={...BASE,skin:2,face:2,freck:1,hb:9,hf:1,hc:6,flip:1,streak:1,eye:6,ec:3,es:1.05,ey:-2,eg:25,et:2,shadow:1,brow:0,by:-2,nose:2,mouth:4,lc:3,gl:1,gc:4,ear:2,top:3,tc:2,bot:2,pc:3,h:.95,b:.95,hat:0,win:'smug',lose:'angry'};
 
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<0?v*(1+f):v+(255-v)*f)));return '#'+[m(r),m(g),m(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};
 const CAP=`M38 104 Q36 40 100 38 Q164 40 162 104Z`;
 
-/* ---- Mii-style pass (Nov 27): soft vinyl shading. Gradient ids are unique per picture, so many avatars on one screen never mix colours ---- */
+/* Gradient ids are unique per picture, so many avatars on one screen never mix colours */
 let GDL=[],GPF='',GCNT=0;
 function GBEGIN(){GDL=[];GPF='GQZ_';GCNT++}
 /* ids come from a hash of the picture itself (svgWrap swaps GQZ_ for it): the same picture gives the same markup on every render, so view diffing / fast paths still match */
@@ -34,7 +34,7 @@ function GR(kind,c){if(!GPF||!c||c[0]!=='#')return c;const id=GPF+kind+c.slice(1
  else if(kind==='hair')s=`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c,.16)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.14)}"/></linearGradient>`;
  else s=`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c,-.16)}"/><stop offset=".38" stop-color="${shade(c,.1)}"/><stop offset="1" stop-color="${shade(c,-.22)}"/></linearGradient>`;
  GDL.push({id,s})}return `url(#${id})`}
-/* ---- hair: back style (length and shape) ---- */
+/* hair: back style (length and shape) */
 const HB_N=['Short','Bob','Shoulder','Long','Wavy','Curly','Top bun','Space buns','High pony','Side pony','Pigtails','Braids','Afro','Shag','Locs','Mullet'];
 function hairBack(p,c){const d0=shade(c,-.18),d=GR('hair',d0),cap=`<path d="${CAP}" fill="${d}"/>`;switch(p.hb){
  case 0:return '';
@@ -55,7 +55,7 @@ function hairBack(p,c){const d0=shade(c,-.18),d=GR('hair',d0),cap=`<path d="${CA
  case 13:return `<path d="M34 110 Q30 34 100 32 Q170 34 166 110 L172 150 L160 140 L168 184 L150 168 L150 196 L130 176 L70 176 L50 196 L50 168 L32 184 L40 140 L28 150Z" fill="${d}"/>`;
  case 14:{let s=cap;for(let i=0;i<10;i++){const x=36+i*14.2,len=150+((i*37)%30);s+=`<rect x="${x-6}" y="70" width="12" height="${len}" rx="6" fill="${i%2?d:shade(d0,.07)}"/>`}return s}
  case 15:return cap+`<path d="M44 120 L40 196 Q70 206 80 186 L120 186 Q130 206 160 196 L156 120Z" fill="${d}"/>`;}}
-/* ---- hair: bangs / front ---- */
+/* hair: bangs / front */
 const HF_N=['Slicked','Blunt','Side swept','Curtain','Choppy','Wispy','Pixie','Curly fringe','Buzz','Side shave','Spiky','Middle part'];
 function hairFront(p,c){c=GR('hair',c);const sh=`<path d="M70 50 Q92 40 118 45" stroke="#fff" stroke-opacity=".28" stroke-width="5" fill="none" stroke-linecap="round"/>`;let f;switch(p.hf){
  case 0:f=`<path d="M38 106 Q40 40 100 38 Q160 40 162 106 Q150 62 100 60 Q50 62 38 106Z" fill="${c}"/>`;break;
@@ -80,7 +80,7 @@ function hairAcc(p){const c=ACC[p.haccc];switch(p.hacc){
  case 4:return `<g transform="translate(140 54) rotate(18)"><path d="M0 0 L-22 -13 L-22 13Z M0 0 L22 -13 L22 13Z" fill="${c}"/><circle r="6" fill="${shade(c,-.2)}"/></g>`;
  case 5:return `<ellipse cx="100" cy="34" rx="20" ry="9" fill="${c}"/>`;}return ''}
 
-/* ---- face ---- */
+/* face */
 const FACE_N=['Round','Oval','Heart','Square','Long','Chubby'];
 function face(p,skin){skin=GR('skin',skin);const t=`transform="translate(100 112) scale(${p.fw} 1) translate(-100 -112)"`;let f;switch(p.face){
  case 0:f=`<ellipse cx="100" cy="112" rx="62" ry="64" fill="${skin}"/>`;break;
@@ -99,7 +99,7 @@ function paint(p){switch(p.paint){
  case 4:return [-1,1].map(s=>`<g stroke="#3A2A2A" stroke-width="1.6" stroke-linecap="round"><path d="M${100+s*28} 150 l${s*20} -4 M${100+s*28} 154 l${s*20} 2"/></g>`).join('');
  case 5:return `<g transform="translate(${100+p.eg+16} 152)" fill="none" stroke-width="2.4"><path d="M-9 0 A9 9 0 0 1 9 0" stroke="#FF4F4F"/><path d="M-6.5 0 A6.5 6.5 0 0 1 6.5 0" stroke="#FFC93C"/><path d="M-4 0 A4 4 0 0 1 4 0" stroke="#3D7BFF"/></g>`;}return ''}
 
-/* ---- eyes ---- */
+/* eyes */
 const EYE_N=['Dot','Big','Lashes','Sleepy','Smiley','Wide','Cat eye','Sparkle'];
 function eye(p,s,mood,skin){const c=EYEC[p.ec],dk='#22182A';let st=p.eye;
  if(mood==='cheer')st=4;if(mood==='sleepy')st=-1;if(mood==='cry')st=-2;if(mood==='shocked')st=-3;if(mood==='smug')st=-4;
@@ -170,7 +170,7 @@ function earrings(p,ex){const xs=[100-ex,100+ex];switch(p.ear){
  case 1:return xs.map(x=>`<circle cx="${x}" cy="134" r="3.6" fill="#FFC93C"/>`).join('');
  case 2:return xs.map(x=>`<circle cx="${x}" cy="142" r="8" fill="none" stroke="#FFC93C" stroke-width="2.8"/>`).join('');
  case 3:return xs.map(x=>`<path d="M${x} 132 L${x} 146" stroke="#FFC93C" stroke-width="2"/><path d="M${x} 146 l-5 8 h10Z" fill="#FF4F8B"/>`).join('');}return ''}
-const HAT_N=['None','Beanie','Cap','Santa','Crown','Cowboy','Cat ears','Flower crown','Beret','Elf','Top hat','Party hat','Bunny ears','Reindeer antlers','Tiara','Headphones','Pirate hat','Wizard hat','Chef hat','Halo'];/* GNUNLOCK art (Dec 2): 10+ are shop items */
+const HAT_N=['None','Beanie','Cap','Santa','Crown','Cowboy','Cat ears','Flower crown','Beret','Elf','Top hat','Party hat','Bunny ears','Reindeer antlers','Tiara','Headphones','Pirate hat','Wizard hat','Chef hat','Halo'];/* art: 10+ are shop items */
 const PREM={hat:10,top:8,shs:1};function GNLK(k,i,p){if(!(k in PREM)||i<PREM[k])return 0;try{if(window.GNLOCK)return window.GNLOCK(k,i)?1:0}catch(_){}return p&&(p[k]||0)===i?0:2}
 function hat(p){if(!p.hat)return '';const c0=CLOTH[p.hatc],c=GR('hair',c0),d=shade(c0,-.2),l=shade(c0,.25);switch(p.hat){
  case 1:return `<path d="M34 92 Q34 20 100 18 Q166 20 166 92Z" fill="${c}"/><rect x="30" y="76" width="140" height="22" rx="11" fill="${l}"/><circle cx="100" cy="16" r="12" fill="${l}"/>`;
@@ -215,11 +215,11 @@ function head(p,mood,part){const skin=SKIN[p.skin],hc=HAIRC[p.hc],ex=earX(p),fl=
  const fhc=shade(hc,-.1);
  return `${part==='front'?'':back}${ears}${earrings(p,ex)}${face(p,skin)}${flush}${blush}${fr}${mole}${dimp}${paint(p)}${facialHair(p,fhc)}${eye(p,-1,mood,skin)}${eye(p,1,mood,skin)}${brow(p,-1,mood,p.bc<0?shade(hc,-.15):HAIRC[p.bc])}${brow(p,1,mood,p.bc<0?shade(hc,-.15):HAIRC[p.bc])}${nose(p,skin)}${nring}${mouth(p,mood)}${glasses(p)}<g ${fl}>${hairFront(p,hc)}</g>${hairAcc(p)}${hat(p)}${fx}`}
 
-/* ---- body (Mii-style pass, Nov 27): a rounded little person. Soft vinyl shading, round mitten hands, short pill legs, rounded shoes ---- */
+/* body: a rounded little person. Soft vinyl shading, round mitten hands, short pill legs, rounded shoes */
 const TOP_N=['Tee','Hoodie','Striped','Holiday','Overalls','Jersey','Dress','Jacket','Snowflake sweater','Holiday sweater','Pajamas','Chef coat','Puffer jacket','Tuxedo','Princess gown','Superhero'];
 const SHOE_N=['Sneakers','High-tops','Rain boots','Bunny slippers','Light-ups','Cowboy boots','Elf shoes','Ice skates','Gold sneakers','Snow boots'];
 const TFIX={11:'#FAFAF7',13:'#2A2E3A'};
-/* shoe styles (Dec 2): s = -1 left foot, 1 right foot */
+/* shoe styles: s = -1 left foot, 1 right foot */
 function shoeArt(p,s,b,L2,shoe,sg){const fx=100+s*12*b,w=15*b,st=p.shs||0;
  const dome=(f,y0,ww)=>`<path d="M${fx-(ww||w)} ${L2+7} Q${fx-(ww||w)} ${y0} ${fx} ${y0} Q${fx+(ww||w)} ${y0} ${fx+(ww||w)} ${L2+7}Z" fill="${f}"/>`;
  const shaft=(f,top,rx)=>`<rect x="${fx-11.5*b}" y="${top}" width="${23*b}" height="${L2+4-top}" rx="${rx==null?6*b:rx}" fill="${f}"/>`;
@@ -305,7 +305,7 @@ function bColl(p,c,ac){const t=p.top,c2=CLOTH[p.tc2];
  return ''}
 function svgWrap(vb,inner,attrs){let body=GDEFS()+inner;const h=GHASH(vb+body);body=body.split('GQZ_').join('g'+h.toString(36)+'_');
  attrs=attrs.replace('--chd:@',`--chd:-${(h%9*.61).toFixed(2)}s`);return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`}
-function svgFull(p,mood,pose){const s=svgFull2D(p,mood,pose);try{return window.C3D?C3D.swap(s,p,pose||mood,'full'):s}catch(_){return s}} /* ch3d-p1 */
+function svgFull(p,mood,pose){const s=svgFull2D(p,mood,pose);try{return window.C3D?C3D.swap(s,p,pose||mood,'full'):s}catch(_){return s}}
 function svgFull2D(p,mood,pose){GBEGIN();const bd=body(p,pose||mood);const pm=pose||mood,top=Math.min(pm==='cheer'||pm==='shocked'||pm==='cry'?-6:0,HTOP[p.hat]==null?0:HTOP[p.hat]-4);
  const inner=`<g class="chall"><g class="chhd">${head(p,mood,'back')}</g>${bd.svg}<g class="chhd">${head(p,mood,'front')}</g></g>`;
  return svgWrap(`0 ${top} 200 ${bd.H-top}`,inner,`role="img" aria-label="Character, ${mood}" data-ch="live" data-chm="${pm||'happy'}" style="--chd:@"`)}
@@ -314,10 +314,9 @@ function svgHead(p,mood,vb='14 2 172 194'){GBEGIN();const inner=head(p,mood||'')
 const BIMG=new Map();
 function svgBustImg(p,mood){const s=svgBust(p,mood),c3m=/\sdata-c3([kw])="([^"]+)"/.exec(s.slice(0,s.indexOf('>'))),c3k=c3m&&c3m[2],c3p=/<image href="(\/c3p\/[^"]+)"/.exec(s);let u=c3p?c3p[1]:BIMG.get(s);/* rh21-face a picture inside a blob can't load another file: show the server's picture itself */if(!u){try{u=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))}catch(_){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}if(BIMG.size>400)BIMG.clear();BIMG.set(s,u)}
  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img"${c3k?` data-c3${c3m[1]}="${c3k}"`:''}><image href="${u}" width="100" height="100"/></svg>`}
-function svgBust(p,mood){const s=svgBust2D(p,mood);try{return window.C3D?C3D.swap(s,p,mood,'bust'):s}catch(_){return s}} /* ch3d-p1 */
+function svgBust(p,mood){const s=svgBust2D(p,mood);try{return window.C3D?C3D.swap(s,p,mood,'bust'):s}catch(_){return s}}
 function svgBust2D(p,mood){GBEGIN();const inner=bust(p,mood||'');return svgWrap(bustVB(p),inner,`aria-hidden="true" data-ch="bust" style="--chd:@"`)}
 
-/* ---- Mii-style editing (Nov 27): +/- buttons instead of fiddly sliders, face close-up while editing face parts ---- */
 const ADJ={es:['Size','Smaller','Bigger'],ey:['Up / down','Up','Down'],eg:['Spacing','Closer','Farther'],et:['Tilt','Tilt in','Tilt out'],fw:['Width','Narrower','Wider'],
  bw:['Thickness','Thinner','Thicker'],by:['Up / down','Up','Down'],ns:['Size','Smaller','Bigger'],ny:['Up / down','Up','Down'],ms:['Size','Smaller','Bigger'],my:['Up / down','Up','Down'],h:['Height','Shorter','Taller'],b:['Build','Slimmer','Wider']};
 function adjRows(p,sl){return '<div class="chadj">'+sl.map(([k,n,a,b])=>{const v=+p[k],L=ADJ[k]||[n,'Less','More'],f=Math.max(0,Math.min(1,(v-a)/(b-a)));
@@ -335,7 +334,7 @@ if(typeof document!=='undefined'){
 .chstep:active{transform:scale(.96);background:#F4F5F9}.chstep:disabled{opacity:.4;cursor:default}
 html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #34353F}html.dark .chmeter{background:#34353F}
 .chbig.chzoom{animation:chzin .25s cubic-bezier(.22,1,.36,1)}@keyframes chzin{from{transform:scale(.85);opacity:.4}}
-/* Mii-style life (Nov 27 round 4): breathe, blink, head tilt; hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
+/* hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
 @media (prefers-reduced-motion:no-preference){
 :is(.chbig,.chres svg,#splash svg,html.tv svg)[data-ch] .cheye{transform-box:fill-box;transform-origin:center;animation:chblink 4.4s infinite;animation-delay:var(--chd,0s)}
 :is(.chbig,.chres svg,#splash svg,html.tv svg)[data-ch="live"] .chall{transform-box:view-box;transform-origin:100px 330px;animation:chbreathe 3.2s ease-in-out infinite;animation-delay:var(--chd,0s)}
@@ -370,11 +369,11 @@ const TABS={
 
 function tileVB(pt,p){if(pt.zoom)return `${100-p.eg-28} ${70+p.ey} ${2*p.eg+56} ${112}`;if(pt.zoomCheek)return '60 110 100 70';if(pt.k==='hb')return '-4 -6 208 260';return '14 2 172 194'}
 
-/* ---- app glue: saved characters, editor screen, result moment ---- */
-const ROSTER={p1:JEN,p2:KRY};
-// multi-p1 a game seat can be a guest: look up who really sits there (window.CHREAL), guests get the plain figure in their seat colour
+/* app glue: saved characters, editor screen, result moment */
+const ROSTER={p1:LOOK_1,p2:LOOK_2};
+// a game seat can be a guest: look up who really sits there (window.CHREAL), guests get the plain figure in their seat colour
 const GUEST={p3:{skin:6,hb:0,hf:3,hc:1,tc:5,top:0},p4:{skin:2,hb:1,hf:2,hc:6,tc:3,top:5},p5:{skin:9,hb:12,hf:7,hc:0,tc:10,top:0},p6:{skin:3,hb:8,hf:5,hc:8,tc:7,top:1},p7:{skin:5,hb:0,hf:10,hc:4,tc:4,top:0},p8:{skin:1,hb:4,hf:11,hc:10,tc:2,top:5}};
-const get=p=>{const r=(window.CHREAL&&window.CHREAL[p])||p;return ROSTER[r]?Object.assign({},BASE,ROSTER[r],(window.chars&&window.chars[p])||{}):Object.assign({},BASE,GUEST[r]||GUEST.p3,{win:'cheer',lose:'pout'},(window.chars&&window.chars[p])||{})}; // multi-p2 a saved friend's own character
+const get=p=>{const r=(window.CHREAL&&window.CHREAL[p])||p;return ROSTER[r]?Object.assign({},BASE,ROSTER[r],(window.chars&&window.chars[p])||{}):Object.assign({},BASE,GUEST[r]||GUEST.p3,{win:'cheer',lose:'pout'},(window.chars&&window.chars[p])||{})}; // a saved friend's own character
 const look=d=>Object.assign({},BASE,GUEST.p3,{win:'cheer',lose:'pout'},d||{});
 const seas=c=>{try{if(typeof holiday==='function'&&holiday()==='xmas'&&!c.hat){c.hat=3}}catch(_){}return c};
 const mini=(p,mood)=>svgBustImg(seas(get(p)),mood||'');
@@ -396,13 +395,13 @@ function panel(){const p=E.d,t=TABS[E.tab];let h='';
   if(pt.note)h+=`<p class="chnote">${pt.note}</p>`;
  }return h}
 function stage(){const fz=/^(face|eyes|brows|nose|mouth|extras)$/.test(E.tab);return (fz?svgHead(E.d,E.mood==='happy'?'':E.mood,'16 6 168 190'):svgFull(E.d,E.mood)).replace('<svg ',`<svg class="chbig chm-${E.mood}${fz?' chzoom':''}" `)}
-function repaint(){const v=document.getElementById('chx');if(!v)return;if(v.classList.contains('m3')){try{MK3D.paint()}catch(_){}const sv=document.querySelector('[data-act=ch-save]');if(sv){sv.disabled=!E.dirty;if(E.dirty)sv.textContent='Save'}return} /* mk3d-p1b */E.snap=JSON.stringify(E.d);
+function repaint(){const v=document.getElementById('chx');if(!v)return;if(v.classList.contains('m3')){try{MK3D.paint()}catch(_){}const sv=document.querySelector('[data-act=ch-save]');if(sv){sv.disabled=!E.dirty;if(E.dirty)sv.textContent='Save'}return} E.snap=JSON.stringify(E.d);
  v.querySelector('.chstage .chfig').innerHTML=stage();
  v.querySelector('.chmoods').innerHTML=MOODS.map(([k,n])=>`<button type="button" class="chchip ${E.mood===k?'on':''}" data-chmood="${k}">${n}</button>`).join('');
  v.querySelector('.chtabs').innerHTML=Object.entries(TABS).map(([k,t])=>`<button type="button" class="chtab ${E.tab===k?'on':''}" data-chtab="${k}">${t.n}</button>`).join('');
  v.querySelector('.chpanel').innerHTML=panel();
  const sv=document.querySelector('[data-act=ch-save]');if(sv){sv.disabled=!E.dirty;if(E.dirty)sv.textContent='Save'}}
-function view(){const s=view2D();try{if(window.MK3D&&MK3D.ready()){MK3D.open(E.d);return s.replace(/<div id="chx">[\s\S]*$/,MK3D.html())}}catch(_){}return s} /* mk3d-p1b */
+function view(){const s=view2D();try{if(window.MK3D&&MK3D.ready()){MK3D.open(E.d);return s.replace(/<div id="chx">[\s\S]*$/,MK3D.html())}}catch(_){}return s}
 function view2D(){if(!E.d)open(me||'p1');
  return `<div class="bar"><button class="back" data-act="ch-back">←</button><h1>Your character</h1><button class="btn chsave" data-act="ch-save" ${E.dirty?'':'disabled'}>Save</button></div>
  <div id="chx"><div class="chstage"><div class="chfig"></div><div class="chmoods"></div></div>
@@ -444,5 +443,5 @@ return {look,rand:()=>{if(!E.d)E.d=look();rand();return E.d},vb,img,drawHead,pre
 })();
 window.CH=CH;})();
 
-/* GNUNLOCK styles */
+/* styles */
 (function(){if(typeof document==='undefined')return;const st=document.createElement('style');st.textContent=".chtile.chlk{position:relative}.chtile.chlk svg{opacity:.55;filter:grayscale(.5)}.chlkb{position:absolute;right:3px;top:3px;font-style:normal;font-size:13px;line-height:1}.chchip.chlk{opacity:.7;border-style:dashed}\n@media (prefers-reduced-motion:no-preference){:is(.chbig,.chres svg,html.tv svg) .chlite{animation:chlite 1.1s steps(2) infinite}@keyframes chlite{50%{opacity:.35}}}";(document.head||document.documentElement).appendChild(st)})();

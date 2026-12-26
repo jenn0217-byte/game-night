@@ -1,12 +1,9 @@
-/* gnb-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* life-p1 The Game of Life on the TV, 2 to 6 players.
-   TV: the same board, wheel and cars as the phone game, big, with a camera that follows whoever is driving; every player's card on the left;
-   the wheel, whose turn and what just happened on the right; an event card pops up on each space. Phones: flick the wheel, pick careers,
-   salaries, houses, stock and insurance. The server (server/games/tvlife.js) keeps the rules. */
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* The Game of Life on the TV, 2 to 6 players. TV: the same board, wheel and cars as the phone game, big, with a camera that follows whoever is driving; every player's card on the left; the wheel, whose turn and what just happened on the right; an event card pops up on each space. Phones: flick the wheel, pick careers, salaries, houses, stock and insurance. The server (server/games/tvlife.js) keeps the rules. */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, lfi(h)) };
-/* ---- board art: copied unchanged from the phone game (G.life in the phone app, test build v108) so the TV board is the same board ---- */
+/* board art: copied unchanged from the phone game (G.life in the phone app, test build v108) so the TV board is the same board */
 const PCOL={p1:'#FF2D87',p2:'#1F6BFF'};
 function whoMix(a,b,t){const p=(h,k)=>parseInt(h.substr(k,2),16);return '#'+[1,3,5].map(k=>Math.round(p(a,k)+(p(b,k)-p(a,k))*t).toString(16).padStart(2,'0')).join('')}
 function crPath(P){let d=`M${P[0][0]} ${P[0][1]}`;const segs=[];
@@ -35,7 +32,7 @@ const LP_COLLEGE=[['Doctor',100],['Lawyer',90],['Engineer',80],['Veterinarian',8
 const LP_CAREER=[['Salesperson',50],['Hair Stylist',40],['Mechanic',45],['Police Officer',55],['Entertainer',60],['Pro Athlete',70],['Chef',45],['Pilot',65]];
 const LP_DEGJOBS=LP_COLLEGE.map(c=>c[0]),LP_JOBS=LP_CAREER.map(c=>c[0]);
 const LP_SAL_DEG=[50,60,70,80,90,100,110,120],LP_SAL=[30,40,50,60,70,80,90];
-/* v26: each career pays in its own real-world range (thousands a year); 3 salary cards are dealt from it, in $5K steps */
+/* each career pays in its own real-world range (thousands a year); 3 salary cards are dealt from it, in $5K steps */
 const LP_PAY={Doctor:[95,120],Lawyer:[85,115],Engineer:[75,100],Veterinarian:[70,95],Accountant:[60,85],'Computer Designer':[70,95],Teacher:[45,65],Journalist:[50,75],
   Salesperson:[40,65],'Hair Stylist':[30,50],Mechanic:[35,60],'Police Officer':[45,70],Entertainer:[40,80],'Pro Athlete':[60,90],Chef:[35,55],Pilot:[55,85]};
 const lpDegree=v=>v.path==='college'||!!v.degree;
@@ -62,7 +59,7 @@ const LP_POS=Array.from({length:80},(_,i)=>i<10?LP_BR.at(16+i*LP_STB):LP_MAIN.at
 const lpXY=i=>i==null||i<0?LP_START:LP_POS[Math.max(0,Math.min(79,i))];
 const lpCarXY=v=>v.pos==null?LP_START:v.pos===9&&v.path==='career'?LP_OFFICE:lpXY(v.pos);
 const LP_WC=['#8E44C9','#E2399B','#E8312F','#F5821F','#F7C51E','#8CCB3F','#22A653','#16B2C6','#2A6BDB','#5B3DBA'];
-/* wk-p34 one drawn icon set for this game (jobs, houses, cards, choices). Off: window.__lfiOff */
+/* one drawn icon set for this game (jobs, houses, cards, choices). Off: window.__lfiOff */
 const LFI={"🩺":"<path fill=\"none\" d=\"M8 4v7a5.5 5.5 0 0 0 11 0V4\" stroke-width=\"3\"/><path fill=\"none\" d=\"M13.5 16.5V21a5.5 5.5 0 0 0 11 0v-2\" stroke-width=\"3\"/><circle cx=\"24.5\" cy=\"16\" r=\"3.6\" fill=\"#F2559A\"/>","⚖":"<path fill=\"none\" d=\"M16 5v21M7 9h18\" stroke-width=\"2.6\"/><path fill=\"#F6B73C\" d=\"M2.5 18h9q-.6 4-4.5 4t-4.5-4z\"/><path fill=\"#F6B73C\" d=\"M20.5 18h9q-.6 4-4.5 4t-4.5-4z\"/><path fill=\"none\" d=\"M7 9L3 18M7 9l4 9M25 9l-4 9M25 9l4 9\"/><path fill=\"#A9693A\" d=\"M10 25h12v3.5H10z\"/><circle cx=\"16\" cy=\"6\" r=\"2.4\" fill=\"#F6B73C\"/>","📐":"<path fill=\"#4C9BF0\" d=\"M5 4v24h24z\"/><path fill=\"#fff\" d=\"M10.5 16.5v6.5H17z\"/><path fill=\"none\" d=\"M5 9h3M5 14h2.4M5 19h3M10 28v-2.4M15 28v-3M20 28v-2.4\"/>","🐾":"<ellipse cx=\"6.5\" cy=\"14\" rx=\"3\" ry=\"4\" fill=\"#F2559A\"/><ellipse cx=\"12.5\" cy=\"8\" rx=\"3\" ry=\"4\" fill=\"#F2559A\"/><ellipse cx=\"19.5\" cy=\"8\" rx=\"3\" ry=\"4\" fill=\"#F2559A\"/><ellipse cx=\"25.5\" cy=\"14\" rx=\"3\" ry=\"4\" fill=\"#F2559A\"/><path fill=\"#F2559A\" d=\"M16 14.5c4.5 0 8 5 8 8.5q0 4-4 4-2 0-4-1-2 1-4 1-4 0-4-4c0-3.5 3.5-8.5 8-8.5z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M12.5 20q1-2.5 3-3\"/>","🧮":"<rect x=\"6\" y=\"3\" width=\"20\" height=\"26\" rx=\"4\" fill=\"#C9CFDB\"/><rect x=\"9.5\" y=\"6.5\" width=\"13\" height=\"6\" rx=\"1.5\" fill=\"#CFEFD9\"/><circle cx=\"11\" cy=\"17\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"11\" cy=\"22\" r=\"1.7\" fill=\"#F2559A\"/><circle cx=\"16\" cy=\"17\" r=\"1.7\" fill=\"#F2559A\"/><circle cx=\"16\" cy=\"22\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"21\" cy=\"17\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"21\" cy=\"22\" r=\"1.7\" fill=\"#F2559A\"/><path fill=\"none\" d=\"M11 26.5h10\"/>","💻":"<rect x=\"6\" y=\"6\" width=\"20\" height=\"15\" rx=\"2.5\" fill=\"#2A2D3A\"/><rect x=\"8.5\" y=\"8.5\" width=\"15\" height=\"10\" rx=\"1\" fill=\"#8CC6FF\"/><path fill=\"#C9CFDB\" d=\"M2.5 22h27l-2 5h-23z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M11 15l3-4\"/>","🍎":"<path fill=\"#E5503C\" d=\"M16 11c-3-3-11-2-11 6 0 6 4 12 8 12 1.5 0 2-.8 3-.8s1.5.8 3 .8c4 0 8-6 8-12 0-8-8-9-11-6z\"/><path fill=\"none\" d=\"M16 11q0-4 2-7\" stroke-width=\"2.4\"/><path fill=\"#3FB56B\" d=\"M18 7q3-5 8-3-2 5-8 3z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M9 18q0-4 3-4.5\"/>","📰":"<path fill=\"#fff\" d=\"M4 6h20v20a3 3 0 0 0 3 2H7a3 3 0 0 1-3-3z\"/><path fill=\"#C9CFDB\" d=\"M24 12h4.5v13a3 3 0 0 1-2 3q-2.5-.5-2.5-3z\"/><rect x=\"7\" y=\"9.5\" width=\"7\" height=\"6.5\" rx=\"1\" fill=\"#F2559A\"/><path fill=\"none\" d=\"M17 10.5h4M17 14.5h4M7.5 19.5h13M7.5 23.5h13\"/>","💼":"<rect x=\"3\" y=\"10\" width=\"26\" height=\"17\" rx=\"3.5\" fill=\"#A9693A\"/><path fill=\"none\" d=\"M12 10V7.5Q12 5 14.5 5h3Q20 5 20 7.5V10\" stroke-width=\"2.6\"/><path fill=\"none\" d=\"M3 17.5h26\"/><rect x=\"13.5\" y=\"15.5\" width=\"5\" height=\"4.5\" rx=\"1\" fill=\"#F6B73C\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M6.5 13.5h6\"/>","✂":"<path fill=\"none\" d=\"M11.5 20.5L24 4.5M20.5 20.5L8 4.5\" stroke-width=\"3.2\"/><circle cx=\"9\" cy=\"24\" r=\"4.4\" fill=\"#F2559A\"/><circle cx=\"23\" cy=\"24\" r=\"4.4\" fill=\"#F2559A\"/><circle cx=\"9\" cy=\"24\" r=\"1.7\" fill=\"#fff\"/><circle cx=\"23\" cy=\"24\" r=\"1.7\" fill=\"#fff\"/>","🔧":"<path fill=\"#C9CFDB\" d=\"M20 3.5a8 8 0 0 0-7 10.5L4 23a3.6 3.6 0 0 0 5 5l9-9A8 8 0 0 0 28.5 9.5l-5 4-4.5-1-1-4.5z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M8 23l7-7\"/>","🚓":"<rect x=\"13\" y=\"5\" width=\"6\" height=\"4\" rx=\"1.5\" fill=\"#E5503C\"/><path fill=\"#fff\" d=\"M9 9h14l3 8H6z\"/><path fill=\"#8CC6FF\" d=\"M10.5 11h11l1.5 5H9z\"/><rect x=\"3\" y=\"16\" width=\"26\" height=\"8\" rx=\"3\" fill=\"#4C9BF0\"/><circle cx=\"8\" cy=\"20\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"24\" cy=\"20\" r=\"1.6\" fill=\"#fff\"/><circle cx=\"9\" cy=\"25\" r=\"3\" fill=\"#2A2D3A\"/><circle cx=\"23\" cy=\"25\" r=\"3\" fill=\"#2A2D3A\"/>","🎤":"<path fill=\"#C9CFDB\" d=\"M12.5 15L20 22.5 8.5 29.5 5 26z\"/><circle cx=\"20\" cy=\"11.5\" r=\"8\" fill=\"#F2559A\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M16 10q1-3.5 4.5-4\"/><path fill=\"none\" d=\"M14 17.5l6-6\"/>","🏅":"<path fill=\"#4C9BF0\" d=\"M9 3h6l3 9h-5z\"/><path fill=\"#F2559A\" d=\"M23 3h-6l-3 9h5z\"/><circle cx=\"16\" cy=\"20\" r=\"9\" fill=\"#F6B73C\"/><path fill=\"#fff\" d=\"M16 14.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z\"/>","🍳":"<rect x=\"22\" y=\"20\" width=\"8\" height=\"4\" rx=\"2\" fill=\"#2A2D3A\"/><circle cx=\"14\" cy=\"16\" r=\"11.5\" fill=\"#4A4F60\"/><path fill=\"#fff\" d=\"M9 11q4-4 8-1 6-1 5.5 5-1 6-6.5 6-6 3-8-2-1-5 1-8z\"/><circle cx=\"14.5\" cy=\"15\" r=\"3.6\" fill=\"#F6B73C\"/>","✈":"<path fill=\"#fff\" d=\"M14 4q2-2.5 4 0l1 8 10 6.5v3.5l-10-3-.7 6 3.2 2.5V30L16 28.5 10.5 30v-2.5l3.2-2.5-.7-6-10 3v-3.5L13 12z\"/><path fill=\"#F2559A\" d=\"M3 18.5L13 12v7L3 22zM29 18.5L19 12v7l10 3z\"/>","🚐":"<path fill=\"#F2559A\" d=\"M3 9q0-2.5 2.5-2.5h15q2 0 3.5 2.5l4 6.5q1 1 1 3V23H3z\"/><path fill=\"#CBE6FF\" d=\"M6 9.5h6v6H6zM14.5 9.5H20q1.5 0 2.5 2l2 4h-10z\"/><circle cx=\"9\" cy=\"24\" r=\"3.2\" fill=\"#2A2D3A\"/><circle cx=\"23\" cy=\"24\" r=\"3.2\" fill=\"#2A2D3A\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M5.5 19h5\"/>","🏠":"<path fill=\"#fff\" d=\"M6 15h20v13H6z\"/><rect x=\"13\" y=\"20\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#F2559A\"/><path fill=\"#F2559A\" d=\"M16 4L3 16h26z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M9 13l6-5.5\"/>","🏡":"<path fill=\"#FFF1D6\" d=\"M6 15h20v13H6z\"/><rect x=\"13\" y=\"20\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#3FB56B\"/><path fill=\"#E5503C\" d=\"M16 4L3 16h26z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M9 13l6-5.5\"/><path fill=\"#3FB56B\" d=\"M22 28q-1-6 4-7 5 1 4 7z\"/>","🏘":"<path fill=\"#fff\" d=\"M3 17h13v11H3z\"/><path fill=\"#4C9BF0\" d=\"M9.5 8L1.5 17.5h16z\"/><path fill=\"#FFF1D6\" d=\"M15 18h13v10H15z\"/><path fill=\"#F2559A\" d=\"M21.5 9.5L13 18.5h17z\"/><rect x=\"19.5\" y=\"22\" width=\"4\" height=\"6\" rx=\"1\" fill=\"#A9693A\"/><rect x=\"6\" y=\"21\" width=\"4\" height=\"4\" rx=\"1\" fill=\"#8CC6FF\"/>","🌾":"<path fill=\"#FFF1D6\" d=\"M7 14h18v14H7z\"/><path fill=\"#E5503C\" d=\"M16 4L5 9v7h22V9z\"/><rect x=\"7\" y=\"15\" width=\"18\" height=\"13\" rx=\"1\" fill=\"#E5503C\"/><path fill=\"#fff\" d=\"M12 18h8v10h-8z\"/><path fill=\"none\" d=\"M12 18l8 10M20 18l-8 10\"/><rect x=\"14\" y=\"8.5\" width=\"4\" height=\"4\" rx=\"1\" fill=\"#fff\"/>","🏰":"<path fill=\"#E9C7F2\" d=\"M5 12h22v16H5z\"/><path fill=\"#C98BDD\" d=\"M3 13l5-9 5 9zM19 13l5-9 5 9z\"/><path fill=\"#F2559A\" d=\"M11 12l5-6 5 6z\"/><path fill=\"#A9693A\" d=\"M12.5 28v-5a3.5 3.5 0 0 1 7 0v5z\"/><rect x=\"7\" y=\"17\" width=\"3\" height=\"4\" rx=\"1\" fill=\"#8CC6FF\"/><rect x=\"22\" y=\"17\" width=\"3\" height=\"4\" rx=\"1\" fill=\"#8CC6FF\"/>","🏖":"<path fill=\"#FFE0A0\" d=\"M2 28q7-8 14-6 8-2 14 6z\"/><path fill=\"none\" d=\"M17 11l-3 15\" stroke-width=\"2.6\"/><path fill=\"#F2559A\" d=\"M5 14Q8 3 19 4.5 29 7 28 18z\"/><path fill=\"#fff\" d=\"M12.5 15.8Q13 7 19 4.5 22 9 20.5 17z\"/><circle cx=\"27\" cy=\"5\" r=\"2.6\" fill=\"#F6B73C\"/>","🏛":"<path fill=\"#fff\" d=\"M4 12L16 4l12 8z\"/><rect x=\"6\" y=\"12\" width=\"20\" height=\"12\" rx=\"0\" fill=\"#FFF1D6\"/><rect x=\"7\" y=\"13\" width=\"3.4\" height=\"10.5\" rx=\"1\" fill=\"#fff\"/><rect x=\"14.3\" y=\"13\" width=\"3.4\" height=\"10.5\" rx=\"1\" fill=\"#fff\"/><rect x=\"21.6\" y=\"13\" width=\"3.4\" height=\"10.5\" rx=\"1\" fill=\"#fff\"/><rect x=\"3\" y=\"24\" width=\"26\" height=\"4\" rx=\"1.5\" fill=\"#C9CFDB\"/><circle cx=\"16\" cy=\"9\" r=\"1.6\" fill=\"#F2559A\"/>","🏚":"<path fill=\"#D8DCE6\" d=\"M6 15h20v13H6z\"/><rect x=\"13\" y=\"20\" width=\"6\" height=\"8\" rx=\"1\" fill=\"#6F7487\"/><path fill=\"#8B90A3\" d=\"M16 4L3 16h26z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M9 13l6-5.5\"/><path fill=\"none\" d=\"M20 16.5l3 3-2 2 3 3M9 17l2 3\"/><path fill=\"#4C9BF0\" d=\"M25 2q3 4 0 5.5-3-1.5 0-5.5z\"/>","🧾":"<path fill=\"#fff\" d=\"M6 3h20v26l-3.3-2.5L19.3 29 16 26.5 12.7 29l-3.4-2.5L6 29z\"/><path fill=\"none\" d=\"M10 9h12M10 13.5h12M10 18h6\"/><path fill=\"none\" d=\"M20 17v5\" stroke=\"#F2559A\" stroke-width=\"2.6\"/>","🚗":"<path fill=\"#F2559A\" d=\"M8 8.5Q8.8 6.5 11 6.5h10q2.2 0 3 2L26 15q3 .8 3 4v4.5H3V19q0-3.2 3-4z\"/><path fill=\"#CBE6FF\" d=\"M10 9.5h12l1.5 5.5h-15z\"/><circle cx=\"8\" cy=\"19\" r=\"1.9\" fill=\"#fff\"/><circle cx=\"24\" cy=\"19\" r=\"1.9\" fill=\"#fff\"/><rect x=\"5\" y=\"23\" width=\"5\" height=\"4.5\" rx=\"1.5\" fill=\"#2A2D3A\"/><rect x=\"22\" y=\"23\" width=\"5\" height=\"4.5\" rx=\"1.5\" fill=\"#2A2D3A\"/>","📦":"<path fill=\"#E0A86A\" d=\"M4 10l12-6 12 6v14l-12 6-12-6z\"/><path fill=\"#F2C893\" d=\"M4 10l12-6 12 6-12 6z\"/><path fill=\"none\" d=\"M16 16v14\"/><path fill=\"#F2559A\" d=\"M9 7.5l12 6v4l3-1.5V12L12 6z\"/>","🏍":"<circle cx=\"7\" cy=\"22\" r=\"5\" fill=\"#2A2D3A\"/><circle cx=\"25\" cy=\"22\" r=\"5\" fill=\"#2A2D3A\"/><circle cx=\"7\" cy=\"22\" r=\"1.8\" fill=\"#C9CFDB\"/><circle cx=\"25\" cy=\"22\" r=\"1.8\" fill=\"#C9CFDB\"/><path fill=\"#F2559A\" d=\"M6 14l6-1 3 2h6l-2-5h4l4 10-4 .5-2-3-4 5h-6l-3-5z\"/><path fill=\"none\" d=\"M19 10l-2-3h5\" stroke-width=\"2.6\"/>","🌙":"<path fill=\"#F6B73C\" d=\"M20 4a12 12 0 1 0 8 16A10.5 10.5 0 0 1 20 4z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M8 18q0-5 4-8\"/><path fill=\"#fff\" d=\"M25 6l.9 2 2.1.9-2.1.9-.9 2.2-.9-2.2-2.1-.9 2.1-.9z\"/>","🎡":"<path fill=\"#2A2D3A\" d=\"M13 26h6l1.5 3.5h-9z\"/><circle cx=\"16\" cy=\"15\" r=\"12\" fill=\"#fff\"/><g stroke-width=\"1\"><path fill=\"#F2559A\" d=\"M16 15V4.5A10.5 10.5 0 0 1 25.1 9.75z\"/><path fill=\"#F6B73C\" d=\"M16 15l9.1-5.25a10.5 10.5 0 0 1 0 10.5z\"/><path fill=\"#3FB56B\" d=\"M16 15l9.1 5.25A10.5 10.5 0 0 1 16 25.5z\"/><path fill=\"#4C9BF0\" d=\"M16 15v10.5a10.5 10.5 0 0 1-9.1-5.25z\"/><path fill=\"#9B6BE0\" d=\"M16 15l-9.1 5.25a10.5 10.5 0 0 1 0-10.5z\"/><path fill=\"#E5503C\" d=\"M16 15L6.9 9.75A10.5 10.5 0 0 1 16 4.5z\"/></g><circle cx=\"16\" cy=\"15\" r=\"2.8\" fill=\"#fff\"/>","🎉":"<path fill=\"#F2559A\" d=\"M4 28L11 10l11 11z\"/><path fill=\"none\" d=\"M7.5 19l5.5 5.5M9.5 14l8 8\" stroke=\"#fff\" stroke-width=\"2\"/><path fill=\"none\" d=\"M18 11q0-5 4-6M21 14q4-4 8-1\"/><circle cx=\"27\" cy=\"7\" r=\"2\" fill=\"#F6B73C\"/><circle cx=\"15\" cy=\"5\" r=\"2\" fill=\"#4C9BF0\"/><circle cx=\"27\" cy=\"20\" r=\"2\" fill=\"#3FB56B\"/>","🎓":"<path fill=\"#4A4F60\" d=\"M7 15v7q4 4 9 4t9-4v-7z\"/><path fill=\"#2A2D3A\" d=\"M16 6L2 13l14 7 14-7z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M8 12.5l7-3.5\"/><path fill=\"none\" d=\"M27 14.5V22\" stroke=\"#F2559A\" stroke-width=\"2.4\"/><circle cx=\"27\" cy=\"23.5\" r=\"2.2\" fill=\"#F2559A\"/>","🌄":"<rect x=\"3\" y=\"5\" width=\"26\" height=\"22\" rx=\"4\" fill=\"#BFE3FF\"/><circle cx=\"21\" cy=\"12\" r=\"4\" fill=\"#F6B73C\"/><path fill=\"#6CC98A\" d=\"M3 23q6-9 13-3 6-6 13 0v3q0 4-4 4H7q-4 0-4-4z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M8 20.5q2-2 4-1.5\"/>","🌅":"<rect x=\"3\" y=\"5\" width=\"26\" height=\"22\" rx=\"4\" fill=\"#FFD3B0\"/><path fill=\"#F6B73C\" d=\"M9 18a7 7 0 0 1 14 0z\"/><path fill=\"none\" d=\"M16 8v-.5M8 11l-.5-.5M24 11l.5-.5\"/><path fill=\"#4C9BF0\" d=\"M3 18h26v5q0 4-4 4H7q-4 0-4-4z\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M9 22.5h5M18 24h4\"/>","💰":"<path fill=\"#D9A15B\" d=\"M12 9h8q8 7 8 13t-6 6H10q-6 0-6-6 0-6 8-13z\"/><path fill=\"#D9A15B\" d=\"M11 4h10l-2 5h-6z\"/><path fill=\"none\" d=\"M11.5 9h9\" stroke=\"#F2559A\" stroke-width=\"2.6\"/><path fill=\"none\" d=\"M19 16q-6-2-6 1.2 0 1.8 3 2.2t3 2.2q0 3-6 1.2M16 13.5v12\" stroke=\"#fff\" stroke-width=\"2.2\"/>","💵":"<rect x=\"2.5\" y=\"8\" width=\"27\" height=\"16\" rx=\"3\" fill=\"#5CC583\"/><rect x=\"5.5\" y=\"11\" width=\"21\" height=\"10\" rx=\"1.5\" fill=\"#D9F5E2\"/><circle cx=\"16\" cy=\"16\" r=\"4\" fill=\"#5CC583\"/><path fill=\"none\" d=\"M17.5 14.8q-3-1-3 .5t1.6.8q1.5.2 1.5 1.2 0 1.2-3 .4\" stroke=\"#fff\" stroke-width=\"1.3\"/>","💸":"<path fill=\"#fff\" d=\"M9 11Q3 11 2 5q7 0 10 5zM23 11q6 0 7-6-7 0-10 5z\"/><rect x=\"5\" y=\"10\" width=\"22\" height=\"14\" rx=\"3\" fill=\"#5CC583\"/><rect x=\"8\" y=\"13\" width=\"16\" height=\"8\" rx=\"1.5\" fill=\"#D9F5E2\"/><circle cx=\"16\" cy=\"17\" r=\"3.2\" fill=\"#5CC583\"/><path fill=\"none\" d=\"M12 27v2M20 27v2M16 27v3\"/>","👶":"<path fill=\"#FFB3D3\" d=\"M8 17h16l-2 9q-1 3-6 3t-6-3z\"/><circle cx=\"16\" cy=\"12\" r=\"8\" fill=\"#FFD9B8\"/><path fill=\"none\" d=\"M16 4q3 1 1 3.4\"/><g fill=\"#2A2D3A\" stroke=\"none\"><circle cx=\"13\" cy=\"12\" r=\"1.2\"/><circle cx=\"19\" cy=\"12\" r=\"1.2\"/></g><path fill=\"none\" d=\"M13.6 15.2q2.4 2 4.8 0\"/>","💍":"<circle cx=\"16\" cy=\"20.5\" r=\"8.5\" fill=\"#F6B73C\"/><circle cx=\"16\" cy=\"20.5\" r=\"5\" fill=\"#fff\"/><path fill=\"#A9DBFF\" d=\"M11 4h10l3 4-8 7-8-7z\"/><path fill=\"none\" d=\"M8 8h16M13 8l3 6 3-6\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M12.5 6h2\"/>","👑":"<path fill=\"#F6B73C\" d=\"M4 25L2.5 9.5l7 5.5L16 5l6.5 10 7-5.5L28 25z\"/><circle cx=\"16\" cy=\"20\" r=\"2.2\" fill=\"#F2559A\"/><circle cx=\"9\" cy=\"20.5\" r=\"1.5\" fill=\"#4C9BF0\"/><circle cx=\"23\" cy=\"20.5\" r=\"1.5\" fill=\"#4C9BF0\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M6.5 15.5l.6 5\"/>","🔑":"<circle cx=\"10\" cy=\"11\" r=\"7\" fill=\"#F6B73C\"/><circle cx=\"10\" cy=\"11\" r=\"2.6\" fill=\"#fff\"/><path fill=\"none\" d=\"M15 16l12 12M22 23l3.5-3.5M18.5 19.5l2.5-2.5\" stroke-width=\"6\"/><path fill=\"none\" d=\"M15 16l12 12M22 23l3.5-3.5M18.5 19.5l2.5-2.5\" stroke=\"#F6B73C\" stroke-width=\"2.8\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M6 10q1-3 3.5-3.5\"/>","🛋":"<path fill=\"#F2559A\" d=\"M6 15V11q0-4 4-4h12q4 0 4 4v4z\"/><path fill=\"#FFB3D3\" d=\"M8 16h16v6H8z\"/><path fill=\"#F2559A\" d=\"M2.5 17a3 3 0 0 1 6 0v4h15v-4a3 3 0 0 1 6 0v7q0 1.5-1.5 1.5H4q-1.5 0-1.5-1.5z\"/><path fill=\"none\" d=\"M7 25.5V28M25 25.5V28\"/>","📈":"<rect x=\"3\" y=\"4\" width=\"26\" height=\"24\" rx=\"4\" fill=\"#fff\"/><path fill=\"none\" d=\"M8 22l5-6 4 3 7-9\" stroke=\"#3FB56B\" stroke-width=\"3.2\"/><path fill=\"none\" d=\"M18.5 9.5H24.5v6\" stroke=\"#3FB56B\" stroke-width=\"3.2\"/>","🥈":"<path fill=\"#F2559A\" d=\"M9 3h5l4 9h-5z\"/><path fill=\"#4C9BF0\" d=\"M23 3h-5l-4 9h5z\"/><circle cx=\"16\" cy=\"20\" r=\"9\" fill=\"#DCE1EA\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M10.5 19q.6-3.5 4-4.5\"/><path fill=\"none\" d=\"M13.5 18q.5-2.5 2.7-2.5 2.5 0 2.3 2.3-.2 1.5-4.9 6h5.3\"/>","🥉":"<path fill=\"#F2559A\" d=\"M9 3h5l4 9h-5z\"/><path fill=\"#4C9BF0\" d=\"M23 3h-5l-4 9h5z\"/><circle cx=\"16\" cy=\"20\" r=\"9\" fill=\"#E3A070\"/><path fill=\"none\" stroke=\"#fff\" stroke-width=\"1.8\" opacity=\".75\" d=\"M10.5 19q.6-3.5 4-4.5\"/><path fill=\"none\" d=\"M13.5 16h5l-3 3.3q3.3.2 3 2.6-.8 2.8-5 1.3\"/>"};
 const LFRE=new RegExp('('+Object.keys(LFI).join('|')+')\uFE0F?','gu');
 const lfi=h=>window.__lfiOff?h:String(h).replace(LFRE,(_,k)=>`<svg class="lfi" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#2A2D3A" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${LFI[k]}</g></svg>`);
@@ -71,7 +68,7 @@ const LP_ICON={Doctor:'🩺',Lawyer:'⚖️',Engineer:'📐',Veterinarian:'🐾'
 const LP_SHORT={'Computer Designer':'Designer','Police Officer':'Police','Hair Stylist':'Stylist','Pro Athlete':'Athlete',Veterinarian:'Vet',Salesperson:'Sales',/* ft21-job */Journalist:'Reporter'};
 const lpMoney=k=>(k<0?'−':'')+'$'+(Math.abs(k)*1000).toLocaleString('en-US');
 const GP_MAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
-/* ---------- the board, drawn once ---------- */
+/* the board, drawn once */
 /* distance to the nearest road, on a 6-unit grid (cheap scatter checks) */
 const LP_DG=(()=>{const S=6,cw=Math.ceil(LP_W/S)+1,ch=Math.ceil(LP_H/S)+1,D=new Float32Array(cw*ch).fill(999);
   for(const P of [LP_MAIN,LP_BR,LP_CR])for(const [px,py] of P.pts){const x0=Math.max(0,Math.floor((px-72)/S)),x1=Math.min(cw-1,Math.ceil((px+72)/S)),y0=Math.max(0,Math.floor((py-72)/S)),y1=Math.min(ch-1,Math.ceil((py+72)/S));
@@ -165,7 +162,7 @@ function lpBuildBoard(){LP_PLACED.length=0;let bg='',props=[],top='';
   props.sort((a,b)=>a[0]-b[0]);
   return bg+roads+props.map(p=>p[1]).join('')+top}
 let LP_STATIC=null;
-/* ---------- pieces ---------- */
+/* pieces */
 /* a message without the spin number or the pay days passed, for the one-line pill */
 function lpPillFade(){const pl=document.getElementById('lp-pill');if(!pl)return;pl.classList.remove('dim');void pl.offsetWidth;clearTimeout(lpPillFade.t);lpPillFade.t=setTimeout(()=>{if(pl.isConnected)pl.classList.add('dim')},3600)}
 const lpShort=m=>String(m||'').replace(/^\S+ spun \d+\. /,'').replace(/ \(.*\)$/,'');
@@ -197,12 +194,12 @@ function lpWheel(can,ang){const r=52,W=Array.from({length:10},(_,k)=>{const a0=(
    +`<g class="lp-wh" id="lp-wh" style="transform:rotate(${(ang||0).toFixed(1)}deg)">${W}${sep}</g>`
    +`<circle r="17" fill="#000" opacity=".2" cy="1.5"/><circle r="16" fill="#fff"/><circle r="16" fill="none" stroke="#C9CCD4" stroke-width="1.4"/><circle r="11" id="lp-hubc" fill="${can?'#F2559A':'#EEF0F3'}"/><text y="3.4" id="lp-hub" text-anchor="middle" font-size="8.6" font-weight="900" fill="${can?'#fff':'#9A9DA6'}" font-family="Nunito,sans-serif">SPIN</text>`
    +`<g class="lp-flap" id="lp-ptr"><path d="M0-44L-6.4-61Q0-67 6.4-61Z" fill="#E0243A"/><path d="M0-44L-6.4-61Q-3-64 0-64Z" fill="#fff" opacity=".22"/><circle cy="-60" r="2.6" fill="#2B2D35"/></g></svg>`}
-/* ---------- life-p1: the TV and phone for 2 to 6 players ---------- */
+/* the TV and phone for 2 to 6 players */
 const nm = (S, s) => esc((S.names || {})[s] || s);
 const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || ({ p1: '#1F6BFF', p2: '#FF2D87', p3: '#22A653', p4: '#F5821F', p5: '#8E44C9', p6: '#16B2C6' })[s] || '#E5322B';
 const lookOf = (S, s) => { const c = colOf(S, s); return { car: c, me: c, sp: '#FFD43B' } };
 const SPIN_MS = 2400, TILE_MS = 330, CARD_MS = 3000; // same as the server
-const S2W_PICK_MS = 20000, S2W_SPIN_MS = 1700; // life-p3 same as the server
+const S2W_PICK_MS = 20000, S2W_SPIN_MS = 1700; // same as the server
 const WHY = { start: 'Pick a career', grad: 'Graduation! Pick a career', fired: 'You’re fired! Pick a new career', crisis: 'Mid-life crisis! Pick a new career', night: 'Night school! Pick a career' };
 const PAYR = { Doctor: [95, 120], Lawyer: [85, 115], Engineer: [75, 100], Veterinarian: [70, 95], Accountant: [60, 85], 'Computer Designer': [70, 95], Teacher: [45, 65], Journalist: [50, 75],
   Salesperson: [40, 65], 'Hair Stylist': [30, 50], Mechanic: [35, 60], 'Police Officer': [45, 70], Entertainer: [40, 80], 'Pro Athlete': [60, 90], Chef: [35, 55], Pilot: [55, 85] };
@@ -215,9 +212,7 @@ const K = k => '$' + Math.round(k) + 'K';
 const mk0 = () => ({ pos: null, path: null });
 const carXY = v => v.pos == null ? LP_START : v.pos === 9 && v.path === 'career' ? LP_OFFICE : lpXY(v.pos);
 
-/* ---------- life-p2 (Nov 30): Jen's approved look. The real board lies on a table in 3D (buildings, trees, mountains, cars with pegs),
-   the camera follows whoever is driving. Trivia-style banners for life moments, a whole-road map, the big spinner, a dashboard per player,
-   and a podium at retirement. The rules and the phone flow are unchanged (server/games/tvlife.js). ---------- */
+/* The real board lies on a table in 3D (buildings, trees, mountains, cars with pegs), the camera follows whoever is driving. Trivia-style banners for life moments, a whole-road map, the big spinner, a dashboard per player, and a podium at retirement. The rules and the phone flow are unchanged (server/games/tvlife.js). */
 /* the board once more, but split: a flat picture (grass, roads, spaces) for the table top, and a list of things that stand up in 3D */
 function lpBuild3D(){LP_PLACED.length=0;LP_OCC=1;let bg='',props=[],top='';const P3=[];
   bg+=`<rect width="${LP_W}" height="${LP_H}" fill="#7CC657"/>`;
@@ -338,7 +333,7 @@ const CSS = `
 .lfend .est{position:absolute;left:3.75rem;top:18.75rem;width:22rem;background:rgba(19,18,42,.8);border-radius:1.4rem;border:.25rem solid #42C99A;padding:1rem;color:#fff;font:600 1.35rem "LF Body"}
 .lfend .est h3{margin:0 0 .4rem;font:1.75rem "LF Display";font-weight:400;color:#42C99A}.lfend .est h3.c{color:#FFC1DA;margin-top:.8rem}.lfend .est small{display:block;color:#cfcde6;font-size:1.15rem}
 .lfend .tip{position:absolute;bottom:2rem;left:0;right:0;text-align:center;color:#fff;font:600 1.4rem "LF Body";opacity:.85}
-/* life-p3: full screen during play (TV design rule): no app header, no Lavi bubble; small join badge only */
+/* full screen during play (TV design rule): no app header, no Lavi bubble; small join badge only */
 html.ingame:has(.lftv) .tvtop,html.ingame:has(.lftv) #host,html.ingame:has(.lftv) #bubble{display:none!important}
 html.ingame:has(.lftv) #stage{top:0;padding:0}
 html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;opacity:.85}
@@ -370,7 +365,7 @@ html.ingame:has(.lftv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 .lfph .lfs2g button.mine{background:#FFC1DA;border-color:#fff;box-shadow:0 0 0 3px #fff}
 .lfph .lfs2g button[disabled]:not(.mine){opacity:.5;background:var(--pc,#ccc);color:#fff;border-color:transparent}
 .lfph .lfs2g button small{position:absolute;left:0;right:0;bottom:2px;font:600 10px "LF Body";white-space:nowrap;overflow:hidden}
-/* phone */
+
 .lfph{display:flex;flex-direction:column;gap:12px;padding:4px 2px 18px}
 .lfme{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 12px;color:#1c2540;border-left:8px solid var(--pc);box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .lfme .av{width:46px;height:46px}.lfme b{font-size:18px;font-weight:900;display:block}.lfme small{font-size:13px;font-weight:800;color:#55607a}
@@ -402,12 +397,12 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
 .lfph .lfopt{background:#FFF6DA;border:3px solid #E9B934;box-shadow:0 4px 0 rgba(0,0,0,.3)}
 .lfph .lfopt b{font-family:"LF Display";font-weight:400;font-size:21px}
 .lfph .lfopt.ghost{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}.lfph .lfopt.ghost small{color:#eee}
-.lfph .lfwait{color:#2A2D3A}/* bdn-p16 */.lfph .lfwait b{font-family:"LF Display";font-weight:400;font-size:26px}
+.lfph .lfwait{color:#2A2D3A}.lfph .lfwait b{font-family:"LF Display";font-weight:400;font-size:26px}
 .lfph .lfsmall{background:#FFC1DA;color:#2A2035;box-shadow:0 4px 0 #C2337A}
 `;
 function css() { if (document.getElementById('lfcss')) return; const st = document.createElement('style'); st.id = 'lfcss'; st.textContent = CSS; document.head.appendChild(st) }
 
-/* ---------- the 3D world ---------- */
+/* the 3D world */
 let T3 = null; const T3P = () => T3 || (T3 = import('../c3d/vendor/three.module.min.js'));
 const WX = x => x - LP_W / 2, WZ = y => y - LP_H / 2;
 function txtTex(T, lines, o) { // a small canvas picture of text, for signs and name tags
@@ -439,11 +434,11 @@ function prop3(T, o) {
   shadowAll(G); G.position.set(WX(o.x), 0, WZ(o.y)); return G }
 /* a Game of Life car: open top, six peg holes, people pegs in it, the player's name above */
 const PEGP = [[.5, -4.3], [.5, 4.3], [-6, -4.3], [-6, 4.3], [-12.5, -4.3], [-12.5, 4.3]];
-function car3(T, col, name) { /* lfcar-p1 */
+function car3(T, col, name) {
   const G = new T.Group(), body = new T.Group(), sc = new T.Group(); sc.scale.setScalar(.64); G.add(sc); sc.add(body);
   const C = new T.Color(col), sh = k => { const c = C.clone(); c.offsetHSL(0, 0, -k); return c }, lt = k => { const c = C.clone(); c.offsetHSL(0, 0, k); return c };
   const gl = c => new T.MeshStandardMaterial({ color: c, roughness: .32, metalness: .05 });
-  const m = gl(C), mIn = gl(lt(.06)), dk = C.getHSL({}).l < .42, mFl = new T.MeshStandardMaterial({ color: dk ? lt(.13) : sh(.12), roughness: .5 }), mHole = new T.MeshStandardMaterial({ color: dk ? sh(.04) : sh(.32), roughness: .6 }); /* lfcar15-p1 dark colours: lighter floor */
+  const m = gl(C), mIn = gl(lt(.06)), dk = C.getHSL({}).l < .42, mFl = new T.MeshStandardMaterial({ color: dk ? lt(.13) : sh(.12), roughness: .5 }), mHole = new T.MeshStandardMaterial({ color: dk ? sh(.04) : sh(.32), roughness: .6 }); /* dark colours: lighter floor */
   const chrome = new T.MeshStandardMaterial({ color: '#F4F4F8', roughness: .2, metalness: .6 }), tyre = new T.MeshStandardMaterial({ color: '#34343E', roughness: .7 }), hub = new T.MeshStandardMaterial({ color: '#FFFFFF', roughness: .3 });
   const add = (geo, mm, x, y, z, p) => { const me = new T.Mesh(geo, mm); me.position.set(x, y, z); (p || body).add(me); return me };
   const rr = (w, d, h, r, mm, x, y, z, bev) => { const s = new T.Shape(), a = w / 2 - r, c = d / 2 - r; s.absarc(a, c, r, 0, Math.PI / 2); s.absarc(-a, c, r, Math.PI / 2, Math.PI); s.absarc(-a, -c, r, Math.PI, 1.5 * Math.PI); s.absarc(a, -c, r, 1.5 * Math.PI, 2 * Math.PI);
@@ -461,15 +456,15 @@ function car3(T, col, name) { /* lfcar-p1 */
   for (const [x, z] of PEGP) add(new T.CylinderGeometry(2, 2, .5, 14), mHole, x, 11.6, z);
   shadowAll(body);
   const pegs = new T.Group(); sc.add(pegs);
-  const nt = txtTex(T, [String(name).replace(/^Bot (?=.)/, '')], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 28.5; /* gnlfe-p1: above the head */ tag.renderOrder = 5; G.add(tag);
+  const nt = txtTex(T, [String(name).replace(/^Bot (?=.)/, '')], { fs: 46, bg: col, edge: '#ffffff' }); const tag = new T.Sprite(new T.SpriteMaterial({ map: nt.t, depthTest: false })); tag.scale.set(nt.w / nt.h * 6.6, 6.6, 1); tag.position.y = 28.5; /* above the head */ tag.renderOrder = 5; G.add(tag);
   const ring = new T.Mesh(new T.TorusGeometry(26, 2.2, 8, 40), new T.MeshBasicMaterial({ color: '#FFD447', transparent: true, opacity: .9 })); ring.rotation.x = Math.PI / 2; ring.position.y = 1; ring.visible = false; sc.add(ring);
   return { G, body, pegs, tag, ring, n: 0, cols: '' } }
 function pegs3(T, c, cols, popFrom) {
   const now = performance.now(); while (c.pegs.children.length > cols.length) c.pegs.remove(c.pegs.children[c.pegs.children.length - 1]);
-  cols.forEach((col, k) => { let p = c.pegs.children[k]; if (!p) { p = new T.Group(); const m = mat(T, col); const m2 = new T.MeshStandardMaterial({ color: col, roughness: .3 }); const st = new T.Mesh(new T.CapsuleGeometry(2.1, 4.2, 4, 12), m2); st.position.y = 4.2; const hd = new T.Mesh(new T.SphereGeometry(2.7, 16, 12), m2); hd.position.y = 9.2; /* lfcar-p1 */ p.add(st, hd); shadowAll(p); p.position.set(PEGP[k][0], 11.5, PEGP[k][1]); c.pegs.add(p); p.userData.popAt = k >= popFrom ? Infinity : 0 }
+  cols.forEach((col, k) => { let p = c.pegs.children[k]; if (!p) { p = new T.Group(); const m = mat(T, col); const m2 = new T.MeshStandardMaterial({ color: col, roughness: .3 }); const st = new T.Mesh(new T.CapsuleGeometry(2.1, 4.2, 4, 12), m2); st.position.y = 4.2; const hd = new T.Mesh(new T.SphereGeometry(2.7, 16, 12), m2); hd.position.y = 9.2;  p.add(st, hd); shadowAll(p); p.position.set(PEGP[k][0], 11.5, PEGP[k][1]); c.pegs.add(p); p.userData.popAt = k >= popFrom ? Infinity : 0 }
     p.children.forEach(x => x.material.color.set(col)) }) }
 function pegCols(S, s, v) { const L0 = lookOf(S, s), n = Math.min(6, 1 + v.married + v.kids), out = []; for (let k = 0; k < n; k++) out.push(k === 0 ? L0.me : k === 1 && v.married ? '#FF7DB8' : ((k + (s === 'p1' ? 0 : 1)) % 2 ? '#5C9BFF' : '#FF7DB8')); return out }
-/* lfmerge-p1: bake static board scenery into one mesh per material look */
+/* bake static board scenery into one mesh per material look */
 function lfMerge(T, PG) {
   PG.updateMatrixWorld(true); const B = new Map(), kill = [];
   PG.traverse(m => { if (!m.isMesh || Array.isArray(m.material)) return; const a = m.material;
@@ -497,14 +492,14 @@ async function world(V) {
   const top = new T.Mesh(new T.PlaneGeometry(LP_W + 2 * LP_M, LP_H + 2 * LP_M), new T.MeshLambertMaterial({ map: tex })); top.rotation.x = -Math.PI / 2; top.receiveShadow = true; sc.add(top);
   const img = new Image(); img.onload = () => { g.drawImage(img, 0, 0, cv.width, cv.height); tex.needsUpdate = true; V.dirty = 1 };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-LP_M} ${-LP_M} ${LP_W + 2 * LP_M} ${LP_H + 2 * LP_M}" width="${(LP_W + 2 * LP_M) * K2}" height="${(LP_H + 2 * LP_M) * K2}">${lpMargin()}${LB.flat}</svg>`);
-  { const PG = new T.Group(); LB.P3.forEach(o => PG.add(prop3(T, o))); sc.add(PG); try { lfMerge(T, PG) } catch (e) { console.warn('lfmerge', e) } } /*lfmerge-p1*/
+  { const PG = new T.Group(); LB.P3.forEach(o => PG.add(prop3(T, o))); sc.add(PG); try { lfMerge(T, PG) } catch (e) { console.warn('lfmerge', e) } }
   /* the Start spinner-stand and sea edge: a little plastic bridge over the college road for the real-game feel */
   const cam = new T.PerspectiveCamera(36, 16 / 9, 5, 3000);
   V.t3 = { T, R, sc, cam, cars: {}, host }; V.dirty = 1; resize3(V) }
 function resize3(V) { const t = V.t3; if (!t) return; const w = t.host.clientWidth, h = t.host.clientHeight; if (!w) return; if (t.w === w && t.h === h) return; t.w = w; t.h = h; t.R.setSize(w, h, false); t.cam.aspect = w / h;
   /* keep the driver in the middle of the open space between the map, the wheel and the dashboards */
   const rem = w / 120; t.cam.setViewOffset(w, h, (25 + 1.75 - 16.9 - 1) * rem / 2, (11.75 + .6 - 5.75) * rem / 2, w, h); t.cam.updateProjectionMatrix() }
-function rider3(S, now) { /* gn3dg-p2: the player's own 3D character sits in the driver seat; rides while moving, cheers on good cards */
+function rider3(S, now) { /* the player's own 3D character sits in the driver seat; rides while moving, cheers on good cards */
   const t = V.t3; if (!t || !(window.GN3DG && GN3DG.ready)) return; t.W = t.W || { scene: t.sc, cam: t.cam, alive: () => !!(V && V.t3 === t && V.root.isConnected) }; const A = V.anim, p = S.pub;
   for (const s in t.cars) { const c = t.cars[s]; if (!p.P.includes(s)) continue;
     const m = A && !A.done && A.s === s && now >= A.T0 ? 'ride' : V.rm && V.rm.s === s && now < V.rm.until ? V.rm.m : 'sit';
@@ -517,7 +512,6 @@ function syncCars(S) {
     const cols = pegCols(S, s, v), key = cols.join(','); if (c.cols !== key) { const had = c.cols ? c.cols.split(',').length : cols.length; c.cols = key; pegs3(T, c, cols, had) }
     c.ring.visible = p.phase === 'play' && (p.busy && p.log && p.log.length ? p.log[p.log.length - 1].s : p.turn) === s; if (c.rider) { c.rm = null; const pg = c.pegs.children[0]; if (pg) pg.visible = false } }); rider3(S, performance.now()) }
 function poseCar(c, x, y, a, lift) { c.G.position.set(WX(x), lift || 0, WZ(y)); c.G.rotation.y = -a }
-/* ---------- TV ---------- */
 let V = null; window.__lfV = () => V; window.__lfD = () => ({ LP_MAIN, LP_BR, LP_CR, LP_W, LP_H });
 function build(el, S) {
   if (!LB) LB = lpBuild3D();
@@ -556,8 +550,8 @@ function tagsClear(t, now) {
 function setCar(s, x, y, a, lift) { V.pos[s] = [x, y, a]; const c = V.t3 && V.t3.cars[s]; if (c) poseCar(c, x, y, a, (lift || 0) * 2) }
 function parkAll(S, skip, roll) { const roll0 = performance.now(); if (!roll && V.roll && roll0 - V.rollT < 450) roll = 1; /* bc6-lf */ // cars sharing a space sit side by side
   const p = S.pub, groups = {};
-  p.P.forEach(s => { if (s === skip) return; const v = p.pl[s], k = v.pos == null || v.pos < 0 ? 'st' : /* rv10-lf9 */ v.pos === 9 && v.path === 'career' ? 'of' : v.pos; (groups[k] = groups[k] || []).push(s) });
-  Object.values(groups).forEach(g => { const cols = Math.min(3, g.length); g.forEach((s, i) => { const [x, y, a] = carXY(p.pl[s]), r = Math.floor(i / cols), n = Math.min(cols, g.length - r * cols), off = (i % cols - (n - 1) / 2) * 40 + (r % 2) * 20; const o0 = V.pos[s], X = x + off, Y = y + r * 34; if (roll && o0 && Math.hypot(o0[0] - X, o0[1] - Y) < 120) { (V.roll = V.roll || {})[s] = [o0.slice(), [X, Y, a], roll0]; V.rollT = roll0 } else { if (V.roll) delete V.roll[s]; setCar(s, X, Y, a) } }) }); /* life-p3 cars on one space spread across the screen (left-right, then a staggered row nearer the TV), so no car hides another */
+  p.P.forEach(s => { if (s === skip) return; const v = p.pl[s], k = v.pos == null || v.pos < 0 ? 'st' :  v.pos === 9 && v.path === 'career' ? 'of' : v.pos; (groups[k] = groups[k] || []).push(s) });
+  Object.values(groups).forEach(g => { const cols = Math.min(3, g.length); g.forEach((s, i) => { const [x, y, a] = carXY(p.pl[s]), r = Math.floor(i / cols), n = Math.min(cols, g.length - r * cols), off = (i % cols - (n - 1) / 2) * 40 + (r % 2) * 20; const o0 = V.pos[s], X = x + off, Y = y + r * 34; if (roll && o0 && Math.hypot(o0[0] - X, o0[1] - Y) < 120) { (V.roll = V.roll || {})[s] = [o0.slice(), [X, Y, a], roll0]; V.rollT = roll0 } else { if (V.roll) delete V.roll[s]; setCar(s, X, Y, a) } }) }); /* cars on one space spread across the screen (left-right, then a staggered row nearer the TV), so no car hides another */
 }
 function focus(S) { const p = S.pub, s = p.turn, v = p.pl[s]; const [x, y] = carXY(v); return [x, y - 20] }
 function call(txt, cls) { const d = document.createElement('div'); d.className = 'lfcall ' + (cls || ''); d.textContent = txt; V.root.appendChild(d); setTimeout(() => d.remove(), 1700) }
@@ -588,7 +582,7 @@ function cardFor(S, ev) {
   return { k, mood, html: `<div class="fig">${L.full(s, mood)}</div><div class="h">${h}</div><div class="ic">${ic}</div><div class="t">${esc(t)}</div>${big ? `<div class="big">${esc(big)}</div>` : ''}${nt ? `<div class="nt">${esc(nt)}</div>` : ''}<div class="nt">${nm(S, s)}</div>` };
 }
 function showCard(S, ev) {
-  const c = cardFor(S, ev); if (!c) return; if (ev.s) V.rm = { s: ev.s, m: c.mood === 'cheer' ? 'sitcheer' : 'sit', until: performance.now() + 4000 }; /* gn3dg-p2 */ const box = document.createElement('div'); box.innerHTML = lfi(c.html);
+  const c = cardFor(S, ev); if (!c) return; if (ev.s) V.rm = { s: ev.s, m: c.mood === 'cheer' ? 'sitcheer' : 'sit', until: performance.now() + 4000 };  const box = document.createElement('div'); box.innerHTML = lfi(c.html);
   const q = k => { const e = box.querySelector(k); return e ? e.textContent : '' }, s = ev.s, who = (S.names || {})[s] || s;
   const h = q('.h'), t = q('.t'), big = q('.big'), nts = [...box.querySelectorAll('.nt')].map(e => e.textContent).filter(x => x && x !== who), ic = q('.ic');
   const title = ev.k === 'sq' && LP_SP[ev.i] && LP_SP[ev.i].t === 'M' ? `${who} is getting married!` : ev.k === 'retire' ? `${who} retired!` : ev.k === 's2w' ? `${who} wins $200,000!` : `${who}: ${t}`;
@@ -597,7 +591,7 @@ function showCard(S, ev) {
   V.mo.innerHTML = `<div class="dim"></div><div class="band"><h1>${esc(title)}</h1></div><div class="strip">${esc(h)}</div><div class="cards"><div class="cc"><div class="fig">${L.full(s, /−|lose|FIRED/.test(c.html) ? 'lose' : 'cheer')}</div><div class="ic">${lfi(ic)}</div><h2>${esc(t)}</h2>${big ? `<div class="big">${esc(big)}</div>` : ''}${gifts}${nts.map(n => `<p>${esc(n)}</p>`).join('')}</div></div>`;
   void V.mo.offsetWidth; V.mo.classList.add('show'); clearTimeout(V.cardT); V.cardT = setTimeout(() => V && V.mo.classList.remove('show'), CARD_MS - 150); V.cam.tz = 1.25;
   try { L.sfx(/−/.test(c.html) ? 'wrong' : 'ding') } catch (_) { } }
-/* life-p3 Spin to Win: the ten numbers with whoever picked them, a draining pick clock, then the big wheel spins until someone's number comes up */
+/* Spin to Win: the ten numbers with whoever picked them, a draining pick clock, then the big wheel spins until someone's number comes up */
 function s2wPaint(S) {
   const p = S.pub, el = V.el.querySelector('.lfs2'), A = V.s2, o = p.offer && p.offer.k === 's2w' ? p.offer : null, N = S.names || {};
   const on = !!A || (!!o && p.phase === 'play' && (!V.anim || V.anim.done) && !V.mo.classList.contains('show'));
@@ -623,7 +617,7 @@ function s2wTick(now) {
     if (hit) setTimeout(() => { if (!V || V.s2 !== A) return; V.s2 = null; s2wPaint(S); showCard(S, Object.assign({}, A.ev, { s: A.ev.win })) }, 1100) }
 }
 function startMove(S) {
-  V.spun = null; // life-p3 never show the last driver's number while the next one drives
+  V.spun = null; // never show the last driver's number while the next one drives
   const p = S.pub, mv = p.mv, s = mv.by, a = Object.assign(mk0(), mv.from), b = mv.to, v = p.pl[s];
   const xs = [V.pos[s] || carXY(a)], xsI = [null]; const s0 = a.pos == null ? (b.path === 'career' ? 10 : 0) : a.pos + 1;
   if (a.pos == null && b.path === 'career' && b.pos === 9) { xs.push(LP_OFFICE); xsI.push(null) } else for (let i = s0; i <= b.pos; i++) { xs.push(lpXY(i)); xsI.push(i) }
@@ -637,7 +631,7 @@ function startMove(S) {
 function tick(now, dt) {
   const S = L.state; if (!S || S.key !== 'tvlife' || !V) return; const A = V.anim, C = V.cam;
   if (V.t3 && !V.t3.synced) { V.t3.synced = 1; syncCars(S); Object.keys(V.pos).forEach(s => setCar(s, ...V.pos[s])) }
-  s2wTick(now); // life-p3
+  s2wTick(now);
   if (V.roll) for (const s of Object.keys(V.roll)) { const [f, g, t0] = V.roll[s], u = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - u, 3); let da = g[2] - f[2]; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; if (!(A && !A.done && A.s === s && A.pk && now >= A.T0 && A.n > 0)) setCar(s, f[0] + (g[0] - f[0]) * e, f[1] + (g[1] - f[1]) * e, f[2] + da * e); if (u >= 1) delete V.roll[s] } /* bc6-lf */
   if (A && !A.done) {
     if (A.spin) {
@@ -661,11 +655,11 @@ function tick(now, dt) {
       const f = focus(S); C.tx = f[0]; C.ty = f[1];
     }
   } else if (!A || A.done) { const f = focus(S); C.tx = f[0]; C.ty = f[1]; if (V.t3) Object.values(V.t3.cars).forEach(c => c.pegs.children.forEach(pg => { if (pg.userData.popAt === Infinity && !(V.anim && !V.anim.done)) pg.userData.popAt = now + 300 })) }
-  { const Z3 = (window.GN3DG && GN3DG.ready) ? 1.75 : 1; if (!V.mo.classList.contains('show') && C.tz > Z3) C.tz = Z3; if (Z3 > 1 && !V.mo.classList.contains('show') && (!A || A.done) && C.tz < Z3) C.tz = Z3 } /* gn3dg-p2c closer on the board between moves so the riders read on a TV */
-  if (S.pub && S.pub.offer && S.pub.offer.k === 's2w' && !V.s2 && !V.root.classList.contains('s2on') && (!A || A.done) && !V.mo.classList.contains('show')) s2wPaint(S); // life-p3
+  { const Z3 = (window.GN3DG && GN3DG.ready) ? 1.75 : 1; if (!V.mo.classList.contains('show') && C.tz > Z3) C.tz = Z3; if (Z3 > 1 && !V.mo.classList.contains('show') && (!A || A.done) && C.tz < Z3) C.tz = Z3 } /* closer on the board between moves so the riders read on a TV */
+  if (S.pub && S.pub.offer && S.pub.offer.k === 's2w' && !V.s2 && !V.root.classList.contains('s2on') && (!A || A.done) && !V.mo.classList.contains('show')) s2wPaint(S);
   if (window.__lfCam) { const q = window.__lfCam; C.x = C.tx = q[0]; C.y = C.ty = q[1]; C.z = C.tz = q[2] || 1 }
-  rider3(S, now); /* gn3dg-p2 */
-  const cd = V.cdt || dt, kk = 1 - Math.exp(-cd / 260); /* rv10-life: the camera keeps up with the driver on a slow screen too */ C.x += (C.tx - C.x) * kk; C.y += (C.ty - C.y) * kk; C.z += (C.tz - C.z) * (1 - Math.exp(-dt / 600)); camApply(now);
+  rider3(S, now);
+  const cd = V.cdt || dt, kk = 1 - Math.exp(-cd / 260); /* the camera keeps up with the driver on a slow screen too */ C.x += (C.tx - C.x) * kk; C.y += (C.ty - C.y) * kk; C.z += (C.tz - C.z) * (1 - Math.exp(-dt / 600)); camApply(now);
   if (V.dots) V.dots.forEach(([el, s]) => { const P0 = V.pos[s]; if (P0) { el.style.left = (P0[0] / LP_W * 100).toFixed(2) + '%'; el.style.top = (P0[1] / LP_H * 100).toFixed(2) + '%' } });
 }
 /* bc6-lf: while the wheel spins and the car drives, nobody's money, tiles or news give the result away */
@@ -675,7 +669,7 @@ function plates(S) {
   const lgb = p.busy && p.log && p.log[p.log.length - 1], drv = lgb ? lgb.s : p.turn, bpl = bcHold(p) && V.pl0 ? V.pl0 : (V.plT = 0, V.pl0 = JSON.parse(JSON.stringify(p.pl))); if (bpl === V.pl0 && !V.plT && bcHold(p)) V.plT = performance.now(); /* bc6-lf */
   const h = p.P.map(s => {
     const v = bpl[s] || p.pl[s], on = p.phase === 'play' && drv === s, c = v.career;
-    const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : v.path /*nf22-lf*/ ? 'Picking a career' : 'Choosing a road'}</span>`];
+    const bits = [c ? `<span class="tg j">${ico(c[0])} ${esc(short(c[0]))} · ${K(c[1])}</span>` : `<span class="tg">${v.path === 'college' ? '🎓 In college' : v.path  ? 'Picking a career' : 'Choosing a road'}</span>`];
     if (v.house) bits.push(`<span class="tg h">${LP_ICON[v.house.n] || '🏠'} ${esc(v.house.n)}</span>`);
     if (tiles(v)) bits.push(`<span class="tg l">★ ${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'}</span>`); if (v.loans) bits.push(`<span class="tg i">IOU ${K(v.loans)}</span>`); if (v.stock) bits.push(`<span class="tg">📈 ${v.stock}</span>`);
     return `<div class="lfp ${on ? 'on' : ''} ${v.retired ? 'ret' : ''}" style="--pc:${colOf(S, s)}">${on ? '<span class="flag">Turn</span>' : v.retired ? '<span class="flag">Retired</span>' : ''}${L.av(s)}<div class="nm">${nm(S, s).replace(/^Bot (?=.)/, "")}</div><div class="cash ${v.cash < 0 ? 'neg' : ''}">${lpMoney(v.cash)}</div><div class="row">${bits.join('')}</div><div class="mini">${lpCarSvg(s, v, lookOf(S, s))}</div></div>`;
@@ -686,7 +680,7 @@ function plates(S) {
 function side(S) {
   const p = S.pub, lg = (p.log || [])[(p.log || []).length - 1], s = p.busy && lg ? lg.s : p.turn, v = p.pl[s], o = p.offer, who = String((S.names || {})[p.turn] || p.turn).replace(/^Bot (?=.)/, ''), bcb = !!(S.seats && S.seats[p.turn] && S.seats[p.turn].bot) || /^Bot ./.test((S.names || {})[p.turn] || ''); /* bc6-lf a computer player has no phone */
   const what = p.phase !== 'play' ? 'Everyone has retired' : !v.path ? 'College or career?' : o ? ({ career: WHY[o.why] || 'Pick a career', salary: 'Pick a salary', house: 'Buy a house?', night: 'Night school?', retire: 'Where to retire?', s2w: 'Spin to Win! Pick numbers' })[o.k] : p.again ? 'Spin again!' : 'Spin the wheel';
-  const s2b = p.busy && p.ev && p.ev.k === 's2w'; // life-p3 Spin to Win is spinning
+  const s2b = p.busy && p.ev && p.ev.k === 's2w'; // Spin to Win is spinning
   const pill = p.phase !== 'play' ? 'Everyone has retired!' : s2b ? 'Spin to Win! Watch the wheel' : p.busy ? `${String((S.names || {})[s] || s).replace(/^Bot (?=.)/, '')}${({ job: ': new career!', house: ': new house!', retire: ' is retiring!' })[p.ev && p.ev.k] || ' is driving…'}`.replace(/^You is /, 'You are ') /* bc6-lf: the server has already moved on to the next player */ : !p.pl[p.turn].path ? `${who}: college or career?` : o && o.k === 's2w' ? 'Spin to Win! Everyone pick a number on your phone' : o ? `${who}: ${what.replace(/^You’re/, 'you’re')}${/pick/i.test(what) ? (bcb ? '' : ' on your phone') : bcb ? '' : ' Choose on your phone'}` : bcb ? `${who} is about to spin` : `${who}'s turn · Spin on your phone!`;
   paint(V.el.querySelector('#lfpill'), esc(pill)); const done = p.P.filter(q => p.pl[q].retired).length;
   paint(V.el.querySelector('#lfchip'), `${p.P.length} players${done ? ' · ' + done + ' retired' : ''}`);
@@ -702,7 +696,7 @@ function endView(S) {
   if (e) return; e = document.createElement('div'); e.className = 'lfend';
   const rows = p.P.slice().sort((a, b) => p.final[b] - p.final[a]), N = S.names || {};
   const sub = v => [v.career ? short(v.career[0]) : '', v.house ? v.house.n : '', v.kids ? v.kids + (v.kids === 1 ? ' kid' : ' kids') : ''].filter(Boolean).join(' · ');
-  const place = s => 1 + rows.filter(q => p.final[q] > p.final[s]).length, MEDP = { 1: '👑 1st', 2: '🥈 2nd', 3: '🥉 3rd' }; // life-p3 a tie shares the place
+  const place = s => 1 + rows.filter(q => p.final[q] > p.final[s]).length, MEDP = { 1: '👑 1st', 2: '🥈 2nd', 3: '🥉 3rd' }; // a tie shares the place
   const order = [1, 0, 2].filter(i => rows[i]), H = { 0: 20.6, 1: 15.6, 2: 12.5 }, MED = rows.map(s => MEDP[place(s)] || place(s) + 'th');
   const tops = rows.filter(s => place(s) === 1), tie = tops.length > 1;
   const brk = v => { const tv = (v.tiles || []).reduce((a, b) => a + b, 0); return [`Cash ${lpMoney(v.cash)}`, v.house ? `House sold ${lpMoney(v.house.sale)}` : '', tiles(v) ? `${tiles(v)} Life tile${tiles(v) === 1 ? '' : 's'} ${lpMoney(tv)}` : '', v.loans ? `Loans −${lpMoney(Math.round(v.loans * 1.25))}` : ''].filter(Boolean).join(' · ') };
@@ -717,7 +711,6 @@ function endView(S) {
 }
 
 
-/* ---------- phone ---------- */
 const ui = { pick: null, buy: false, spunAt: 0, wang: 0 };
 function phone(el, S) {
   const p = S.pub, me = L.seat, N = S.names || {}; let v = p.pl[me];
@@ -728,7 +721,7 @@ function phone(el, S) {
   let body = '';
   if (p.phase !== 'play') body = `<div class="lfwait">${L.av(me)}<b>Retirement!</b><span>See who retired richest on the TV.</span></div>`;
   else if (p.offer && p.offer.k === 's2w' && !p.offer.done && p.busy) body = `<div class="lfwait">${L.av(p.offer.by)}<b>🎡 Spin to Win!</b><span>Everyone picks a number in a moment.</span></div>`;
-  else if (p.offer && p.offer.k === 's2w' && !p.offer.done) { // life-p3 everyone at the table picks
+  else if (p.offer && p.offer.k === 's2w' && !p.offer.done) { // everyone at the table picks
     const o = p.offer, own = {}; Object.entries(o.picks || {}).forEach(([q, a]) => a.forEach(n => own[n] = q)); const want = o.by === me ? 2 : 1, have = (o.picks[me] || []).length;
     body = `<p class="lfq">🎡 Spin to Win! $200,000</p><p class="lfhint">${have >= want ? 'Locked in. Watch the TV!' : o.by === me ? `You landed here: pick ${want - have} number${want - have === 1 ? '' : 's'}` : 'Pick a number. If the wheel lands on it, you win.'}</p>
       <div class="lfs2g">${Array.from({ length: 10 }, (_, k) => { const n = k + 1, q = own[n]; return `<button data-a="lf-s2w" data-n="${n}" class="${q === me ? 'mine' : ''}" style="--pc:${q ? colOf(S, q) : '#ccc'}" ${q || have >= want ? 'disabled' : ''}>${n}${q && q !== me ? `<small>${esc(N[q] || q)}</small>` : ''}</button>` }).join('')}</div>`;
@@ -766,11 +759,11 @@ L.game('tvlife', {
     syncCars(S);
     plates(S); side(S);
     const mk = p.mv ? p.mv.k : 0;
-    if (V.mvk === null) { V.mvk = mk; V.evk = p.ev ? p.ev.k + ':' + p.ev.n : null; V.s2k = p.ev && p.ev.k === 's2w' ? p.ev.n : null; /* life-p3 no replay after a TV reload */ parkAll(S); const f = focus(S); Object.assign(V.cam, { x: f[0], y: f[1], tx: f[0], ty: f[1] }) }
+    if (V.mvk === null) { V.mvk = mk; V.evk = p.ev ? p.ev.k + ':' + p.ev.n : null; V.s2k = p.ev && p.ev.k === 's2w' ? p.ev.n : null; /* no replay after a TV reload */ parkAll(S); const f = focus(S); Object.assign(V.cam, { x: f[0], y: f[1], tx: f[0], ty: f[1] }) }
     else if (mk !== V.mvk) { V.mvk = mk; startMove(S) }
     else if (!V.anim || V.anim.done) parkAll(S);
     if (p.ev && ['job', 'house', 'retire'].includes(p.ev.k) && V.evk !== p.ev.k + ':' + p.ev.n) { V.evk = p.ev.k + ':' + p.ev.n; showCard(S, p.ev) }
-    if (p.ev && p.ev.k === 's2w' && V.s2k !== p.ev.n) { V.s2k = p.ev.n; V.s2 = { ev: p.ev, t0: performance.now() + 300, k: -1 } } // life-p3
+    if (p.ev && p.ev.k === 's2w' && V.s2k !== p.ev.n) { V.s2k = p.ev.n; V.s2 = { ev: p.ev, t0: performance.now() + 300, k: -1 } }
     s2wPaint(S);
     if (p.buy && V.buyk !== p.buy.at) { if (V.buyk != null) call(p.buy.k === 'stock' ? `${(S.names || {})[p.buy.s]} bought stock: lucky ${p.buy.n}` : `${(S.names || {})[p.buy.s]} bought ${p.buy.k} insurance`, 'gold'); V.buyk = p.buy.at }
     endView(S);
@@ -780,7 +773,7 @@ L.game('tvlife', {
     const d = b.dataset, re = () => phone(document.getElementById('gm'), L.state);
     if (a === 'lf-path') L.g('path', { v: d.v });
     if (a === 'lf-pick') L.g('pick', { i: +d.i });
-    if (a === 'lf-s2w') { L.g('s2w', { n: +d.n }); try { L.buzz && L.buzz(15) } catch (_) { } } // life-p3
+    if (a === 'lf-s2w') { L.g('s2w', { n: +d.n }); try { L.buzz && L.buzz(15) } catch (_) { } }
     if (a === 'lf-spin') doSpin(document.getElementById('gm'));
     if (a === 'lf-buy') { ui.buy = true; ui.pick = null; re() }
     if (a === 'lf-buyx') { ui.buy = false; re() }
@@ -792,8 +785,8 @@ L.game('tvlife', {
 });
 })();
 
-;(function(){try{if(document.getElementById('read-p1-tvlife'))return;var st=document.createElement('style');st.id='read-p1-tvlife';st.textContent='html.tv .lfmap .lg{font-size:21px!important}html.tv .lfnow{font-size:26px!important}html.tv .lfnext,.lfnext b{font-size:26px!important}html.tv .lflog{font-size:22px!important;line-height:1.3!important}html.tv .lfp .tg{font-size:21px!important}html.tv .lfp .nm{font-size:26px!important}html.tv .lfp .flag{font-size:19px!important}';document.head.appendChild(st)}catch(_){}})(); /* read-p1 */
-;(function(){try{if(document.getElementById('uni8-tvlife'))return;var st=document.createElement('style');st.id='uni8-tvlife';st.textContent='html.tv .lftop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .lftop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .lftop .t small{color:#8A7F8C!important}html.tv .lftop .pill,html.tv .lftop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .lftop .chip,html.tv .lftop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .lftop .hchip b{color:#C23A78!important}html.tv .lfmap,html.tv .lfnext{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .lfmap h4,html.tv .lfnext b{color:#C23A78!important}html.tv .lfmap .lg{color:#6B6573!important}html.tv .lfnow{background:#fff!important;border-color:#F2559A!important}html.tv .lfnow .num{color:#F2559A!important}html.tv .lflog p{background:rgba(255,255,255,.94)!important;color:#2A2D3A!important}html.tv .lfp{background:#fff!important;color:#2A2D3A!important}html.tv .lfp.on{box-shadow:0 0 0 .38rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.55)!important}html.tv .lfp .flag{background:#F2559A!important;color:#fff!important}html.tv .lfmo .band{background:#F2559A!important}html.tv .lfmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfs2 .band{background:#F2559A!important}html.tv .lfs2 .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfmo .dim,html.tv .lfs2 .dim{background:rgba(60,24,48,.42)!important}html.tv .lfmo .cc,html.tv .lfs2 .n:not(.own){background:#fff!important;border-color:#F2559A!important}html.tv .lfs2 .n.hit{box-shadow:0 0 0 .5rem #F2559A,0 0 3rem #F2559A!important}html.tv .lfs2 .pp{background:#fff!important;color:#2A2D3A!important}html.tv .lfs2 .n .who{color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
+;(function(){try{if(document.getElementById('read-p1-tvlife'))return;var st=document.createElement('style');st.id='read-p1-tvlife';st.textContent='html.tv .lfmap .lg{font-size:21px!important}html.tv .lfnow{font-size:26px!important}html.tv .lfnext,.lfnext b{font-size:26px!important}html.tv .lflog{font-size:22px!important;line-height:1.3!important}html.tv .lfp .tg{font-size:21px!important}html.tv .lfp .nm{font-size:26px!important}html.tv .lfp .flag{font-size:19px!important}';document.head.appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('uni8-tvlife'))return;var st=document.createElement('style');st.id='uni8-tvlife';st.textContent='html.tv .lftop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .lftop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .lftop .t small{color:#8A7F8C!important}html.tv .lftop .pill,html.tv .lftop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .lftop .chip,html.tv .lftop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .lftop .hchip b{color:#C23A78!important}html.tv .lfmap,html.tv .lfnext{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .lfmap h4,html.tv .lfnext b{color:#C23A78!important}html.tv .lfmap .lg{color:#6B6573!important}html.tv .lfnow{background:#fff!important;border-color:#F2559A!important}html.tv .lfnow .num{color:#F2559A!important}html.tv .lflog p{background:rgba(255,255,255,.94)!important;color:#2A2D3A!important}html.tv .lfp{background:#fff!important;color:#2A2D3A!important}html.tv .lfp.on{box-shadow:0 0 0 .38rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.55)!important}html.tv .lfp .flag{background:#F2559A!important;color:#fff!important}html.tv .lfmo .band{background:#F2559A!important}html.tv .lfmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfs2 .band{background:#F2559A!important}html.tv .lfs2 .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfmo .dim,html.tv .lfs2 .dim{background:rgba(60,24,48,.42)!important}html.tv .lfmo .cc,html.tv .lfs2 .n:not(.own){background:#fff!important;border-color:#F2559A!important}html.tv .lfs2 .n.hit{box-shadow:0 0 0 .5rem #F2559A,0 0 3rem #F2559A!important}html.tv .lfs2 .pp{background:#fff!important;color:#2A2D3A!important}html.tv .lfs2 .n .who{color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
 ;(function(){try{if(document.getElementById('bdn-life'))return;var st=document.createElement('style');st.id='bdn-life';st.textContent=`html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp{padding-left:8.4rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp>.av{width:7rem!important;height:7rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .nm{top:7.5rem!important;width:7.6rem!important;font-size:29px!important}

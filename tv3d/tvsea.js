@@ -1,14 +1,11 @@
-/* sea-tv-p1 Sea Battle on the TV (Dec 2), 2-5 players. TV: every player's sea side by side, GamePigeon-style water and the
-   phone game's own ship drawings; each volley the TV fires everyone's shots one by one (splash, fire, sunk). Phones: hide your
-   fleet (shuffle until you like it), then each volley tap 3 cells on any rivals' seas and press FIRE. */
+/* Sea Battle on the TV, 2-5 players. each volley the TV fires everyone's shots one by one (splash, fire, sunk). Phones: hide your fleet (shuffle until you like it), then each volley tap 3 cells on any rivals' seas and press FIRE. */
 (function () {
   const { esc } = L;
   let SN = 8;
   const sbHoriz = cells => cells.length < 2 || cells[1] - cells[0] === 1;
-  /* ---- ship + mark drawings copied from the phone Sea Battle (index.html "SEA BATTLE (GamePigeon style)"), SB_N -> SN ---- */
+  /* ship + mark drawings copied from the phone Sea Battle, SB_N -> SN */
 const SB_HL={1:8.2,2:15.9,3:28.5,4:37.2},SB_HW={1:1.85,2:2.75,3:3.45,4:4.2};
 function sbSprite(L,o={}){L=Math.min(L,4);const W=L*10,hy=SB_HW[L],bt=L===1?3.2:L===2?4.5:5.5,s=(W-SB_HL[L])/2,cy=5;
-  /* v16: GamePigeon hulls: the big ships taper to a point at both ends, the small boats have a pointed bow and a rounded stern */
   const hull=(k=1)=>{const h=hy*k,a=s+(1-k)*2,b=W-s-(1-k)*2.6,t=bt*k;
     if(L>=3){const st=t*.85;return `M${a} ${cy}Q${a+st*.35} ${cy-h} ${a+st} ${cy-h}L${b-t} ${cy-h}Q${b-1.2} ${cy-h*.72} ${b} ${cy}Q${b-1.2} ${cy+h*.72} ${b-t} ${cy+h}L${a+st} ${cy+h}Q${a+st*.35} ${cy+h} ${a} ${cy}Z`}
     return `M${a} ${cy-h+1.4}Q${a} ${cy-h} ${a+1.8} ${cy-h}L${b-t} ${cy-h}Q${b-1.2} ${cy-h*.72} ${b} ${cy}Q${b-1.2} ${cy+h*.72} ${b-t} ${cy+h}L${a+1.8} ${cy+h}Q${a} ${cy+h} ${a} ${cy+h-1.4}Z`};
@@ -30,14 +27,13 @@ function sbShip(cells,o={}){const L=cells.length,h=sbHoriz(cells),r=Math.floor(c
   const tr=h?`translate(${c*10} ${r*10})`:`translate(${c*10} ${(r+L)*10}) rotate(-90)`;return `<g transform="${tr}">${sbSprite(L,o)}</g>`}
 /* marks (static: nothing loops on the board) */
 const sbXY=i=>[(i%SN)*10+5,Math.floor(i/SN)*10+5];
-/* v15: a hit on a ship that is still afloat burns (static flame + smoke wisp, nothing loops); a sunk ship's cells are charred */
+/* a hit on a ship that is still afloat burns (static flame + smoke wisp, nothing loops); a sunk ship's cells are charred */
 function sbHitMark(i,burn){const [x,y]=sbXY(i);return `<g class="sb-hit" data-m="${i}"><circle cx="${x}" cy="${y}" r="4" fill="#2A1408" opacity=".28"/><circle cx="${x}" cy="${y}" r="2.85" fill="#E3301C" stroke="#fff" stroke-width=".55"/><circle cx="${x}" cy="${y}" r="2" fill="none" stroke="#8E1408" stroke-width=".3" opacity=".6"/><use href="#sbFire" transform="translate(${x} ${(y-.2).toFixed(2)}) scale(.82)"/></g>`}
 function sbMissMark(i,auto){const [x,y]=sbXY(i);return auto?`<g class="sb-miss auto" data-m="${i}"><circle cx="${x}" cy="${y}" r=".9" fill="#fff" opacity=".72"/></g>`:`<g class="sb-miss" data-m="${i}"><circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#fff" stroke-width=".3" opacity=".6"/><circle cx="${x+.2}" cy="${y+.3}" r="1.6" fill="#0A3A78" opacity=".3"/><circle cx="${x}" cy="${y}" r="1.55" fill="#fff"/><circle cx="${x+.35}" cy="${y+.4}" r=".9" fill="#D9E6F4"/><circle cx="${(x-.1).toFixed(2)}" cy="${(y-.1).toFixed(2)}" r=".95" fill="#fff"/></g>`}
 const sbDeadMark=i=>{const [x,y]=sbXY(i);return `<g class="sb-dead sb-deadx" data-m="${i}"><path d="M${x-1.5} ${y-1.5}l3 3M${x+1.5} ${y-1.5}l-3 3" stroke="#E3301C" stroke-width=".95" stroke-linecap="round"/></g>`};
 const SB_GRADS=`<linearGradient id="sbHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26594C"/><stop offset=".42" stop-color="#357867"/><stop offset=".58" stop-color="#2D6A5B"/><stop offset="1" stop-color="#1F4C41"/></linearGradient><linearGradient id="sbHullS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11302A"/><stop offset=".5" stop-color="#16352E"/><stop offset="1" stop-color="#0B211D"/></linearGradient><linearGradient id="sbDeck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>`;
 const sbFireSym=`<symbol id="sbFire" overflow="visible"><path d="M0 2.5C-2.4 2.5 -3 .4 -2.1 -1.2C-1.6 -.2 -.9 0 -.8 -.6C-1 -2.2 -.2 -3.6 .9 -4.4C.8 -3 1.7 -2.4 2.2 -1.4C2.6 -.6 3 .8 2.2 1.7C1.6 2.3 .8 2.5 0 2.5Z" fill="#FF4A1C"/><path d="M0 2.3C-1.5 2.3 -1.9 1 -1.3 -.1C-.9 .5 -.4 .5 -.3 0C-.4 -1.1 .2 -2 .9 -2.6C.9 -1.6 1.5 -1.1 1.7 -.4C2 .4 1.7 1.3 1.2 1.8C.8 2.1 .4 2.3 0 2.3Z" fill="#FFB21A"/><path d="M0 2.1C-.8 2.1 -1 1.3 -.6 .7C-.3 1 0 1 .1 .6C.1 0 .4 -.5 .8 -.8C.9 -.1 1.2 .3 1.2 .8C1.2 1.6 .6 2.1 0 2.1Z" fill="#FFF1A8"/></symbol>`;
 
-  /* ---------------------------------------------------------------- */
   const paint = (el, h) => { const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bg[0-9a-z]{1,8}_/g, 'g_'); if (el.__hk === hk && el.firstChild) return false; el.__hk = hk; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -107,7 +103,7 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
 .seset p{font-size:28px;font-weight:700;margin:10px 0}.seset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.seset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
 :root .seset .ppl .av{width:84px!important;height:84px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .seset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .seset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.seset .how div{background:rgba(255,255,255,.08);border-radius:20px;padding:14px;font-size:21px;font-weight:700}.seset .how b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;color:#FFC1DA}
-/* phone */
+
 .sep{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
 .sep .sebtns .btn,.sep>.btn{font-size:20px}.sep>.btn:disabled{opacity:1!important;background:#EADFE8!important;color:#6A5A70!important}.semine .se-trk{--th:16px}
 .sep .se-sea{border-radius:12px;box-shadow:0 6px 18px rgba(10,40,90,.25)}
@@ -121,7 +117,6 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
 .seseg{display:flex;gap:6px}.seseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.seseg button.on{background:#2B89DC;color:#fff}
 `; document.head.appendChild(st) }
 
-  /* ---------------- TV ---------------- */
   function tvHTML(S) {
     const p = S.pub, P = p.P, n = P.length;
     if (p.phase === 'setup') return `<div class="setv"><div class="seset"><h1>Sea Battle</h1><p>Hide your fleet. Hunt everyone else's. Last fleet afloat wins.</p>
@@ -142,16 +137,14 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
       else if (p.phase === 'aim') foot = out ? '<div class="sefoot">&nbsp;</div>' : p.locked[s] ? '<div class="sefoot ok">✓ Locked in</div>' : `<div class="sefoot">Aiming ${Array.from({ length: p.spv }, (_, i) => `<i class="sd ${i < (p.npick[s] || 0) ? 'on' : ''}"></i>`).join('')}</div>`;
       else foot = `<div class="sefoot">${afloat(S, s)} ship${afloat(S, s) === 1 ? '' : 's'} afloat</div>`;
       let fx = '';
-      if (isT) { SN = p.n; const [x, y] = sbXY(cur.c), col = colOf(S, cur.by); fx = shotT < p.shotMs * .5 ? `<g><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>${/* gnbrd-p1 the shot flies in */ `<g transform="translate(${x} ${y})" class="gnshot" style="--t:${Math.round(p.shotMs * .5)}ms;--dl:-${Math.max(0, Math.round(shotT))}ms;--sx:${x > SN * 5 ? -34 : 34}px"><ellipse class="sh" rx="2.6" ry="1.7" fill="#06264f"/><g class="bl"><circle r="2.7" fill="#20233A" stroke="#fff" stroke-width=".5"/><circle cx="-.9" cy="-1" r=".75" fill="#fff" opacity=".75"/></g></g>`}` : (cur.r ? `<g class="se-boom"><circle cx="${x}" cy="${y}" r="11" fill="#FF6A2B" opacity=".9"/><circle cx="${x}" cy="${y}" r="7" fill="#FFD447"/></g><g class="se-spk">${Array.from({ length: 10 }, (_, k) => `<circle cx="${x}" cy="${y}" r="${k % 2 ? 1.3 : 1.9}" fill="${k % 3 ? '#FFB21A' : '#fff'}" style="--x:${(Math.cos(k * .63) * 15).toFixed(1)}px;--y:${(Math.sin(k * .63) * 15).toFixed(1)}px"/>`).join('')}</g>` : `<g class="se-boom"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#DDF1FF" stroke-width="1.4"/></g><g class="se-spk">${Array.from({ length: 8 }, (_, k) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff" style="--x:${((k - 3.5) * 2.4).toFixed(1)}px;--y:${(-13 + Math.abs(k - 3.5) * 2).toFixed(1)}px"/>`).join('')}</g>`) }
+      if (isT) { SN = p.n; const [x, y] = sbXY(cur.c), col = colOf(S, cur.by); fx = shotT < p.shotMs * .5 ? `<g><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>${/* the shot flies in */ `<g transform="translate(${x} ${y})" class="gnshot" style="--t:${Math.round(p.shotMs * .5)}ms;--dl:-${Math.max(0, Math.round(shotT))}ms;--sx:${x > SN * 5 ? -34 : 34}px"><ellipse class="sh" rx="2.6" ry="1.7" fill="#06264f"/><g class="bl"><circle r="2.7" fill="#20233A" stroke="#fff" stroke-width=".5"/><circle cx="-.9" cy="-1" r=".75" fill="#fff" opacity=".75"/></g></g>`}` : (cur.r ? `<g class="se-boom"><circle cx="${x}" cy="${y}" r="11" fill="#FF6A2B" opacity=".9"/><circle cx="${x}" cy="${y}" r="7" fill="#FFD447"/></g><g class="se-spk">${Array.from({ length: 10 }, (_, k) => `<circle cx="${x}" cy="${y}" r="${k % 2 ? 1.3 : 1.9}" fill="${k % 3 ? '#FFB21A' : '#fff'}" style="--x:${(Math.cos(k * .63) * 15).toFixed(1)}px;--y:${(Math.sin(k * .63) * 15).toFixed(1)}px"/>`).join('')}</g>` : `<g class="se-boom"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#DDF1FF" stroke-width="1.4"/></g><g class="se-spk">${Array.from({ length: 8 }, (_, k) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff" style="--x:${((k - 3.5) * 2.4).toFixed(1)}px;--y:${(-13 + Math.abs(k - 3.5) * 2).toFixed(1)}px"/>`).join('')}</g>`) }
       const pop = isT && shotT >= p.shotMs * .5 ? `<div class="sepop ${cur.sunk ? 'sunk' : cur.r ? 'hit' : 'miss'}">${cur.out ? 'FLEET SUNK!' : cur.sunk ? 'SUNK!' : cur.r ? 'HIT!' : cur.dup ? 'ALREADY HIT' : 'SPLASH'}</div>` : '';
       const fire = isT ? `<div class="sefire" style="--sc:${colOf(S, cur.by)}${shotT >= p.shotMs * .5 ? ';animation:none' : ''}">${L.av(cur.by)}${nm(S, cur.by)} fires at ${cellName(cur.c)}</div>` : '';
       return `<div class="secard ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div></div>${water(sea(S, s, { fx, labels: n <= 3 }), n <= 3)}${foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
     }).join('');
     return `<div class="setv">${ban}<div class="serow">${cards}</div></div>`;
   }
-/*wk73a*/
-  /* wk-p73 one phone held upright: a full-screen sea. The rival's sea fills the page, you stand on deck with your own fleet's chart, shots fly from your deck and
-     splash or burn. Before the game you can drag your ships and tap to turn them. Rules untouched, only the picture. Off: window.__wkOff */
+  /* one phone held upright: a full-screen sea. The rival's sea fills the page, you stand on deck with your own fleet's chart, shots fly from your deck and splash or burn. Before the game you can drag your ships and tap to turn them. Rules untouched, only the picture. Off: window.__wkOff */
   const SX = { el: null, S: null, f: null, tab: null, P: [], raf: 0, k: -1, dr: null };
   const sxE = p => p.phase === 'end' || p.phase === 'done';
   const sxOK = p => { try { return !window.__wkOff && !!window.TV3D_CFG && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && p.P[0] === L.seat && (/^(place|aim|reveal)$/.test(p.phase) || sxE(p) && (!!SX.el || !p.over)) } catch (_) { return false } };
@@ -265,7 +258,6 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
     sxShots(S);
   }
   addEventListener('resize', () => { try { if (SX.S && L.state && L.state.key === 'tvsea') { if (SX.el) SX.el.querySelector('.sxb').__hk = null; sex(L.state) } } catch (_) { } });
-/*wk73z*/
   L.game('tvsea', {
     title: 'Sea Battle', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
@@ -317,4 +309,3 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
   // phones follow the TV's reveal: repaint while a volley is firing
   setInterval(() => { try { const S = L.state; if (!S || S.key !== 'tvsea' || !S.pub || S.pub.phase !== 'reveal' || document.documentElement.classList.contains('tv')) return; const el = document.getElementById('gm'); if (el) GV.tvsea.ph(el, S) } catch (_) { } }, 300);
 })();
-/* bdn-p2 */

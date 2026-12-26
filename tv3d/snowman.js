@@ -1,14 +1,8 @@
-/* Snowman Stack snow-p3 (Dec 2): new look Jen approved (round 3). One shared snowy yard, every player's snowman side by side,
-   snowballs swing on ropes from one string of lights, candy-cane height gauge, score pills along the top, name badge at each base,
-   3D parts (games/snowart/: ball, head, arms, hat0-6, scarf0-6 in player colours). Same rules as v2:
-   tap to drop the swinging snowball. Land it on the one below to grow the snowman. Clip the edge and the whole snowman comes
-   down (TIMBER). Miss completely and the ball just splats in the yard (you only lose time). A PERFECT drop is worth an extra half.
-   Three PERFECTs in a row puts you IN THE ZONE: PERFECT is easier to hit and counts double until you slip.
-   Tallest (with PERFECT bonus) after 60 s wins. When snowmen get tall the whole yard zooms out so everyone stays on screen. */
+/* One shared snowy yard, every player's snowman side by side, snowballs swing on ropes from one string of lights, candy-cane height gauge, score pills along the top, name badge at each base, 3D parts (games/snowart/: ball, head, arms, hat0-6, scarf0-6 in player colours). Same rules as tap to drop the swinging snowball. Land it on the one below to grow the snowman. Clip the edge and the whole snowman comes down (TIMBER). Miss completely and the ball just splats in the yard (you only lose time). A PERFECT drop is worth an extra half. Three PERFECTs in a row puts you IN THE ZONE: PERFECT is easier to hit and counts double until you slip. Tallest (with PERFECT bonus) after 60 s wins. When snowmen get tall the whole yard zooms out so everyone stays on screen. */
 window.SnowmanStack = function (E) {
-  const { W, H, COL, text, headAt, snow, flakes } = E, INK = '#16224A', PH = E.ph /* wk-p28 */, GND = PH ? H - 128 : 810, LY = PH ? 158 : 145;
+  const { W, H, COL, text, headAt, snow, flakes } = E, INK = '#16224A', PH = E.ph , GND = PH ? H - 128 : 810, LY = PH ? 158 : 145;
   const sfx = k => { try { E.sfx(k) } catch (_) { } };
-  /* ---------- art ---------- */
+  /* art */
   const ART = E.snowBase || 'games/snowart/', SLED = E.artBase || 'games/sledart/', PIC = {};
   const PCOL = ['#3E7BFA', '#F2559A', '#9B5CFF', '#F59A23', '#2FB36A', '#E8443A', '#F5C518'];
   function pic(f, base) { if (f in PIC) return PIC[f]; PIC[f] = null; const im = new Image(); im.onload = () => { PIC[f] = im; BGC = null }; im.src = (base || ART) + f + '.webp'; return null }
@@ -19,7 +13,7 @@ window.SnowmanStack = function (E) {
   /* plain ball fallback (before the art loads) */
   function ballFb(c, x, y, r) { const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); g.addColorStop(0, '#fff'); g.addColorStop(.6, '#EEF5FF'); g.addColorStop(1, '#BCD3EE'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill() }
   function ball(c, x, y, r, rot, f) { if (!img(c, f || 'ball', x - r, y - r, r * 2, rot)) ballFb(c, x, y, r) }
-  /* ---------- backdrop (cached) ---------- */
+  /* backdrop (cached) */
   let BGC = null, BGN = 0;
   function backdrop(n2) {
     if (BGC && BGN === n2) return BGC; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const q = cv.getContext('2d'), sx = W / 1920, sy = H / 960;
@@ -37,14 +31,14 @@ window.SnowmanStack = function (E) {
     q.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 40; i++) { q.beginPath(); q.arc((i * 137) % W, GND - 10 + (i * 53) % 70, 1.4 + i % 3, 0, 7); q.fill() }
     BGN = n2; return BGC = cv;
   }
-  /* ---------- layout ---------- */
+  /* layout */
   const lay = G => { const N = G.P.length, R = PH ? (N > 2 ? 34 : 50) : N > 5 ? 34 : 40, colW = PH ? (W - 80) / N : N <= 2 ? 580 : 1420 / N, cxs = G.P.map((s, j) => PH ? 80 + colW * (j + .5) : N <= 2 ? [550, 1130][j] : 100 + colW * (j + .5)); return { N, R, D: R * 2, STEP: R * 1.6, colW, cxs } };
   const ampW = (Ly, n) => Math.min(Ly.R * 4, Ly.colW * .36) * Math.min(1, .45 + n * .06);
   const stackTop = (Ly, z, n) => GND - z * (n * Ly.STEP + Ly.R * 1.55); /* screen y of the hat top for n balls (n>=1) */
   function ropeLen(Ly, z, n) { const a = ampW(Ly, n) * z, lmin = a * 1.12 + 26, lmax = a * 1.25 + 70, avail = stackTop(Ly, z, Math.max(1, n)) - 34 - LY - Ly.R * z * 1.1; return Math.max(lmin, Math.min(lmax, avail)) }
   function zoomFor(G, Ly) { let nm = 1; for (const s of G.P) { const sd = G.sides[s]; if (!sd.fall) nm = Math.max(nm, sd.stack.length + 1) } for (let z = 1; z > .22; z -= .02) { const a = ampW(Ly, nm) * z, lmin = a * 1.12 + 26; if (stackTop(Ly, z, nm) - 34 - LY - Ly.R * z * 1.1 >= lmin) return z } return .22 }
   const yOf = (Ly, z, i) => GND - z * (Ly.R + i * Ly.STEP);
-  /* ---------- helpers ---------- */
+  /* helpers */
   function puff(sd, x, y, n, pow) { for (let i = 0; i < n; i++) { const a = Math.PI + Math.random() * Math.PI; sd.puffs.push({ x, y, vx: Math.cos(a) * (60 + Math.random() * 200) * pow, vy: Math.sin(a) * (40 + Math.random() * 150) * pow, t: 0, r: 4 + Math.random() * 8 }) } }
   const nameOf = (S, s) => (S && S.names && S.names[s]) || '';
   function pop(G, s, x, y, str, sub, col, size) { y = Math.max(200, Math.min(GND - 150, y)); const near = () => G.pops.some(p => p.s === s && p.t < 1 && Math.abs(p.y - y) < 76); let k = 0, d = -76; while (near() && k++ < 8) { y += d; if (y < 200) { y = 200; d = 76 } } G.pops.push({ s, x, y, txt: str, sub, col: col || '#FFD34D', size: size || 44, t: 0 }) }
@@ -52,7 +46,7 @@ window.SnowmanStack = function (E) {
   /* one snowman: balls, arms, head, scarf, hat (mockup proportions, B = ball width) */
   function snowman(c, s, cx, Ly, z, stack, look) {
     const n = stack.length; if (!n) return; const B = Ly.D * z, STEP = Ly.STEP * z, ai = artIdx(s);
-    const sqOf = b => b.sq > 0 && b.sq <= .28 ? Math.sin(Math.PI * b.sq / .28) : 0; /* gnxms-p1 the landing runs down the stack ball by ball */ for (let k = 0; k < n - 1; k++) { const b = stack[k], q = sqOf(b) * (b.sa || 1), x = cx + b.dx * z, y = GND - B / 2 - k * STEP; if (q) { c.save(); c.translate(x, y + B / 2); c.scale(1 + q * .07, 1 - q * .1); ball(c, 0, -B / 2, B / 2); c.restore() } else ball(c, x, y, B / 2) }
+    const sqOf = b => b.sq > 0 && b.sq <= .28 ? Math.sin(Math.PI * b.sq / .28) : 0; /* the landing runs down the stack ball by ball */ for (let k = 0; k < n - 1; k++) { const b = stack[k], q = sqOf(b) * (b.sa || 1), x = cx + b.dx * z, y = GND - B / 2 - k * STEP; if (q) { c.save(); c.translate(x, y + B / 2); c.scale(1 + q * .07, 1 - q * .1); ball(c, 0, -B / 2, B / 2); c.restore() } else ball(c, x, y, B / 2) }
     const hb = stack[n - 1], hdx = hb.dx * z, hq = sqOf(hb), hy = GND - B - (n - 1) * STEP + hq * B * .09;
     if (n >= 2) { const adx = stack[n - 2].dx * z; img(c, 'arms', cx - B + adx, hy + STEP * .95, B * 2, n >= 5 ? Math.sin(Date.now() / 260) * .05 : 0) }
     if (!img(c, 'head', cx - B / 2 + hdx, hy, B)) ballFb(c, cx + hdx, hy + B / 2, B / 2);
@@ -73,7 +67,7 @@ window.SnowmanStack = function (E) {
       sd.ball = { dx: dxw, y: by, vy: 0, rot: 0 }; sfx('whoosh');
     },
     step(G, dt, S) {
-      S0 = S; if (PH) { const L0 = lay(G); for (const s of G.P) { /* wk-p28 the computer player waits for its spot, and slips now and then */ const sd = G.sides[s], w = sd.want; if (!w || sd.ball || sd.fall) continue; w.t += dt; const n = sd.stack.length, off = Math.sin(sd.ph) * ampW(L0, n) - (n ? sd.stack[n - 1].dx : 0); if (Math.abs(off) < L0.R * (n ? Math.max(.08, w.e - (w.t > 1.6 ? 9 : 0) + (w.t > 1.6 ? 9 : 0)) : .5)) { sd.want = null; this.input(G, { a: 'drop', s, go: 1 }) } } }
+      S0 = S; if (PH) { const L0 = lay(G); for (const s of G.P) { /* the computer player waits for its spot, and slips now and then */ const sd = G.sides[s], w = sd.want; if (!w || sd.ball || sd.fall) continue; w.t += dt; const n = sd.stack.length, off = Math.sin(sd.ph) * ampW(L0, n) - (n ? sd.stack[n - 1].dx : 0); if (Math.abs(off) < L0.R * (n ? Math.max(.08, w.e - (w.t > 1.6 ? 9 : 0) + (w.t > 1.6 ? 9 : 0)) : .5)) { sd.want = null; this.input(G, { a: 'drop', s, go: 1 }) } } }
       G.sayT = Math.max(0, G.sayT - dt); const Ly = lay(G);
       const zt = zoomFor(G, Ly); G.z += (zt - G.z) * Math.min(1, dt * 3);
       G.P.forEach((s, j) => {
@@ -113,7 +107,7 @@ window.SnowmanStack = function (E) {
       c.drawImage(backdrop(N <= 2 ? 1 : 0), 0, 0);
       const top0 = Math.max(...G.P.map(x => G.sc[x])), tops = G.P.filter(x => G.sc[x] === top0), lead = tops.length === 1 && top0 > 0 ? tops[0] : null;
       if (lead && G.lead && lead !== G.lead) { const j = G.P.indexOf(lead); pop(G, lead, Ly.cxs[j], 300, 'TAKES THE LEAD!', nameOf(S, lead), '#fff', 36); sfx('ding') } if (lead) G.lead = lead;
-      { /* rv10-edg the plain sky goes on past both sides, before lights and snow (they were smeared into streaks) */ const cv = c.canvas, m = c.getTransform(), ox = Math.ceil(m.e), cw = cv.width, ch = cv.height; if (ox > 0 && ox * 2 < cw) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch); c.restore() } }
+      { /* the plain sky goes on past both sides, before lights and snow (they were smeared into streaks) */ const cv = c.canvas, m = c.getTransform(), ox = Math.ceil(m.e), cw = cv.width, ch = cv.height; if (ox > 0 && ox * 2 < cw) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch); c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch); c.restore() } }
       /* candy-cane height gauge on the left, marks at the middle of each ball */
       const every = z > .62 ? 2 : z > .36 ? 5 : 10, maxMark = Math.max(8, Math.ceil((GND - 230) / (Ly.STEP * z)));
       const gTop = Math.max(190, yOf(Ly, z, Math.min(maxMark, Math.floor((GND - 210) / (Ly.STEP * z))) ) - 10), gx = 20;
@@ -149,10 +143,10 @@ window.SnowmanStack = function (E) {
       const avail = W - (PH ? 150 : 200), gap = 14, pw = Math.min(300, (avail - gap * (N - 1)) / N), ph = 66;
       G.P.forEach((s, i) => {
         const x = 24 + i * (pw + gap), y = 30, col = COL[s], sd = G.sides[s];
-        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* lsb-p1 uni16-xm */
-        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 + 1, Math.min(44, pw * .18), '#2A2D3A', 'center', '#fff'); /* rv10-p34 */
+        {const gg=c.createLinearGradient(0,y,0,y+ph);gg.addColorStop(0,'#ffffff');gg.addColorStop(1,'#FFF3F8');c.fillStyle='rgba(20,5,30,.28)';c.beginPath();c.roundRect(x,y+6,pw,ph,ph/2);c.fill();c.fillStyle=gg;c.beginPath();c.roundRect(x,y,pw,ph,ph/2);c.fill();c.strokeStyle=col;c.lineWidth=5;c.stroke();c.fillStyle=col;c.beginPath();c.arc(x+36,y+ph/2,30,0,7);c.fill()} /* uni16-xm */
+        headAt(c, s, x + 36, y + ph / 2, 25); text(c, String(G.sc[s]), x + 36 + 28 + (pw - 100) * .3, y + ph / 2 + 1, Math.min(44, pw * .18), '#2A2D3A', 'center', '#fff');
         const tx = x + pw - Math.min(70, pw * .26); text(c, (sd.fall ? 0 : sd.stack.length) + ' tall', tx, y + ph / 2 + 1, Math.min(24, pw * .1), '#C2337A', 'center', '#fff'); /* fix5-sm */
-        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 /* rv10-crn */; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
+        if (lead === s) { c.fillStyle = '#FFD24A'; c.strokeStyle = INK; c.lineWidth = 3; const kx = x + 36, ky = y + 15 ; c.beginPath(); c.moveTo(kx - 18, ky); c.lineTo(kx - 22, ky - 20); c.lineTo(kx - 9, ky - 10); c.lineTo(kx, ky - 24); c.lineTo(kx + 9, ky - 10); c.lineTo(kx + 22, ky - 20); c.lineTo(kx + 18, ky); c.closePath(); c.fill(); c.stroke() }
       });
     },
   };

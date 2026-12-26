@@ -1,0 +1,116 @@
+:root {
+  --pplogo: url('gi/fca3f5414711d8.svg?v=1');
+}
+.brand .d,
+.splbrand .d,
+#splash .splbrand .d,
+.biglogo {
+  background: var(--pplogo) center/contain no-repeat !important;
+  box-shadow: none !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+.brand .d i,
+.splbrand .d i,
+.biglogo i {
+  display: none !important;
+}
+.brand .d {
+  width: 34px !important;
+  height: 34px !important;
+}
+.splbrand .d {
+  width: 46px !important;
+  height: 46px !important;
+}
+.biglogo {
+  width: 96px !important;
+  height: 96px !important;
+  filter: drop-shadow(0 6px 10px rgba(27, 32, 51, 0.18));
+}
+.biglogo.sm {
+  width: 48px !important;
+  height: 48px !important;
+  filter: none;
+}
+.land {
+  background: linear-gradient(180deg, #ffe6f1 0%, #e3f2ff 100%);
+  border-radius: 28px;
+  padding: 30px 18px 24px;
+  margin: 20px 6px 0;
+  box-shadow: 0 10px 30px rgba(27, 32, 51, 0.08);
+}
+.land h2 {
+  color: #1c2035;
+}
+.land .sub {
+  color: #4a4f66;
+}
+html.gnbig body:not(.ingame) #view,
+html.gnbig body:not(.ingame) #modal {
+  zoom: 1.14;
+}
+.ppic {
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  display: inline-block;
+}
+.ppbig {
+  display: flex;
+  gap: 6px;
+}
+.ppbig button.on {
+  background: var(--ink, #111114);
+  color: #fff;
+}
+#ppcred {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(20, 22, 34, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#ppcred > div {
+  background: #fff;
+  border-radius: 26px 26px 0 0;
+  max-width: 520px;
+  width: 100%;
+  max-height: 86vh;
+  overflow: auto;
+  padding: 24px 22px calc(22px + env(safe-area-inset-bottom));
+  text-align: center;
+  box-sizing: border-box;
+}
+#ppcred img {
+  width: 84px;
+  height: 84px;
+}
+#ppcred h2 {
+  font: 800 1.6rem var(--display);
+  margin: 6px 0 10px;
+}
+#ppcred h4 {
+  margin: 14px 0 2px;
+  font: 800 0.8rem var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #e0457b;
+}
+#ppcred p {
+  margin: 2px 0;
+  color: #3a3f55;
+  font-weight: 600;
+}
+#ppcred .ppthanks {
+  margin-top: 16px;
+  font-weight: 800;
+  color: #1c2035;
+}
+#ppcred button {
+  margin-top: 18px;
+  width: 100%;
+}

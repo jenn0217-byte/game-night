@@ -1,0 +1,121 @@
+/* shared score panel (phone arcade games) */
+#archud.sbxp {
+  left: calc(104px + env(safe-area-inset-left, 0px));
+  right: 10px;
+  top: 10px;
+  transform: none;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  display: flex;
+  gap: 6px;
+  white-space: normal;
+  font-family: var(--display, inherit);
+}
+#archud.sbxp .sbxc {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  color: #2a2d3a;
+  border-radius: 16px;
+  padding: 5px 6px;
+  box-shadow: 0 4px 12px rgba(40, 20, 60, 0.25);
+}
+#archud.sbxp .sbxc.r {
+  flex-direction: row-reverse;
+}
+#archud.sbxp .sbxc.r .sbxt {
+  text-align: right;
+}
+#archud.sbxp .sbxc.r .sbxs {
+  margin-left: 0;
+  margin-right: auto;
+}
+#archud.sbxp .sbxc.on {
+  box-shadow:
+    0 0 0 3px #f2559a,
+    0 4px 12px rgba(242, 85, 154, 0.4);
+}
+#archud.sbxp .sbxa {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid var(--c);
+  overflow: hidden;
+  background: #fff;
+  display: grid;
+  box-sizing: border-box;
+}
+#archud.sbxp .sbxa .chava,
+#archud.sbxp .sbxa svg,
+#archud.sbxp .sbxa img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+#archud.sbxp .sbxt {
+  min-width: 0;
+}
+#archud.sbxp .sbxt b {
+  display: block;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#archud.sbxp .sbxt small {
+  display: block;
+  font-weight: 600;
+  font-size: 10px;
+  color: #7a6f80;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#archud.sbxp .sbxt b {
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  #archud.sbxp .sbxc:has(.sx) .sbxa {
+    display: none;
+  }
+  #archud.sbxp .sbxc:has(.sx) {
+    padding-inline: 9px 6px;
+  }
+  #archud.sbxp .sbxs.sx {
+    font-size: 12.5px;
+  }
+  #archud.sbxp .sbxc.on:has(+ .r),
+  #archud.sbxp .sbxc.on + .r {
+    flex: 1 1 auto;
+  }
+  #archud.sbxp .sbxc.r .sbxs {
+    min-width: 22px;
+  }
+  #archud.sbxp .sbxc.on:has(.sx) + .r .sbxa {
+    display: none;
+  }
+  #archud.sbxp .sbxc.on:has(.sx) + .r {
+    padding-inline: 6px 9px;
+  }
+}
+#archud.sbxp .sbxs {
+  margin-left: auto;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 900;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: none;
+}

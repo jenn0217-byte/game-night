@@ -1,0 +1,134 @@
+.shvb .vbbox {
+  margin: 12px 0 6px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--surface2, rgba(127, 127, 127, 0.1));
+}
+.shvb .vbhd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shvb .vbhd .pc {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+}
+.shvb .vbhd .pc img,
+.shvb .vbhd .pc svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.shvb .vbhd .ptx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.shvb .vbhd b {
+  font: 800 1.05rem var(--display, inherit);
+}
+.shvb .vbhd small,
+.shvb .ptx small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.shvb .withl .ptx {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.shvb .vblv {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.shvb .vblv.one {
+  grid-template-columns: 1fr;
+}
+.shvb .vbl {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  font: 800 1rem var(--display, inherit);
+  color: #fff;
+  cursor: pointer;
+}
+.shvb .vbl.easy {
+  background: #2bb673;
+}
+.shvb .vbl.med {
+  background: #1f8bff;
+}
+.shvb .vbl.hard {
+  background: #e5484d;
+}
+.shvb .vbl:active {
+  transform: scale(0.96);
+}
+body.vbon [data-act='switch'],
+body.vbon .nudge {
+  display: none !important;
+}
+.vbstrip {
+  margin: 10px 0 4px;
+}
+.vbstrip .vbst {
+  display: block;
+  font: 800 0.95rem var(--display, inherit);
+  margin: 0 2px 6px;
+}
+.vbstrip .vbsl {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.vbstrip .vbsg {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink, #1a1a1e);
+  color: var(--surface, #fff);
+  font: 800 0.92rem var(--display, inherit);
+  cursor: pointer;
+}
+.vbstrip .vbsg small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.sheet h2 .vbtag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #1f8bff;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.sheet .vbnote {
+  margin: 2px 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--surface2, rgba(127, 127, 127, 0.1));
+  font-size: 0.86rem;
+  font-weight: 700;
+  opacity: 0.85;
+}

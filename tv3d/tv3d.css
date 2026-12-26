@@ -1,4 +1,4 @@
-/* tv3d-p1 the TV game on one phone */
+/* the TV game on one phone */
 html.tv3d,html.tv3d body{margin:0;height:100%;overflow:hidden;background:#FCE7F0;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 #tvwrap{position:fixed;left:0;right:0;top:0;bottom:var(--tvpad,0);overflow:hidden}
 #tvstage{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -26,7 +26,7 @@ html.big #tvwrap{bottom:0;z-index:40;background:#2A2D3A}
 html.big #gm{visibility:hidden}
 #bighint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:#2A2D3A;color:#fff;font:600 14px Fredoka,system-ui,sans-serif;padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
 html.land #tvwrap{right:min(38vw,320px);bottom:0;background:#2A2D3A}
-/* ovl-p1: sideways games (Retro Soccer): the TV picture fills the phone, the controller's stick and buttons sit on top of it */
+/* sideways games (Retro Soccer): the TV picture fills the phone, the controller's stick and buttons sit on top of it */
 html.ovl.land #tvwrap{right:0;bottom:0;background:#2A2D3A}
 html.ovl.land body:not([data-ph=setup]):not([data-ph=over]) #gm{inset:0;width:auto;height:auto;background:transparent!important;pointer-events:none}
 html.ovl.land body:not([data-ph=setup]):not([data-ph=over]) #gm>*{zoom:1}
@@ -43,17 +43,17 @@ html.ovl.land #gm .iib::before,html.ovl.land #gm .iib::after,html.ovl.land #gm .
 html.ovl.land #gm .snL{transform:scale(.6)!important;transform-origin:0 100%}
 html.ovl.land #gm .snR{transform:scale(.6)!important;transform-origin:100% 100%}
 
-/* once-p1 */ html.once #gm .c4p,html.once #gm .mcrow{display:none!important} html.once #gm .t3p,html.once #gm .u9p,html.once #gm .mcp{height:0!important;min-height:0!important;padding:0!important;border:0!important;flex:none!important} html.once #gm .u9p .ub,html.once #gm .c4c button{display:grid} html.once #gm .c4c{height:0;margin:0} html.once #tvstage .duside{visibility:hidden}
+ html.once #gm .c4p,html.once #gm .mcrow{display:none!important} html.once #gm .t3p,html.once #gm .u9p,html.once #gm .mcp{height:0!important;min-height:0!important;padding:0!important;border:0!important;flex:none!important} html.once #gm .u9p .ub,html.once #gm .c4c button{display:grid} html.once #gm .c4c{height:0;margin:0} html.once #tvstage .duside{visibility:hidden}
 html.once #tvwrap{background:#5a3a22}
 html.once #gm .u9p .ub{height:0!important;min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0!important}
-html.focus #tvwrap{background:linear-gradient(180deg,#A5682F 0,#C27C45 6%,#C27C45 88%,#A9672F 100%)}html.focus .sx3d{border-radius:0!important;box-shadow:none!important}/* nf22-wood */
-/* upright-p1: Retro Soccer held upright: the controller lies flat under the picture instead of turning sideways */
+html.focus #tvwrap{background:linear-gradient(180deg,#A5682F 0,#C27C45 6%,#C27C45 88%,#A9672F 100%)}html.focus .sx3d{border-radius:0!important;box-shadow:none!important}
+/* Retro Soccer held upright: the controller lies flat under the picture instead of turning sideways */
 html.ovl:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .nes{position:relative!important;left:auto!important;top:auto!important;width:100%!important;height:100%!important;transform:none!important;padding:4px 8px!important;z-index:1!important}
 html.ovl:not(.land) #gm .nes .sn{height:100%!important}
 html.ovl:not(.land) #gm .nes .ii .snL,html.ovl:not(.land) #gm .nes .ii .snR{width:min(160px,40vw)!important}
 html.ovl:not(.land) #gm .tabs,html.ovl:not(.land) #gm .tri,html.ovl:not(.land) #gm .nesM,html.ovl:not(.land) #gm .grill,html.ovl:not(.land) #gm .sndisc~*:not(button):not([data-a]){display:none!important}
 
-/* ov-p1 results moment */
+/* results moment */
 .tvover .tvfig{position:relative;height:min(36vh,300px);margin:-6px -8px 0;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
 .tvover.lose .tvfig{background:radial-gradient(ellipse at 50% 92%,rgba(80,90,120,.15),rgba(80,90,120,0) 60%),linear-gradient(#F6F7FB,#E9ECF5)}
 .tvover .tvmedal{align-self:center;margin-top:-34px;position:relative;z-index:2;width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 22px/1 "Fredoka",sans-serif;color:#fff;border:4px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
@@ -67,14 +67,14 @@ html.ovl:not(.land) #gm .tabs,html.ovl:not(.land) #gm .tri,html.ovl:not(.land) #
 .tvover .tvsc i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tvover .tvsc b{font-weight:700}
 
-/* nrx-p1 */
+
 #t3x{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:9000;width:44px;height:44px;padding:0;border-radius:50%;background:#fff;border:2.5px solid #F2559A;color:#C2337A;display:grid;place-items:center;box-shadow:0 3px 10px rgba(120,40,90,.22);cursor:pointer;-webkit-tap-highlight-color:transparent}
 #t3x[hidden]{display:none!important}#t3x svg{width:20px;height:20px}#t3x:active{transform:scale(.92)}
 #t3xs{position:fixed;inset:0;z-index:9001;background:rgba(28,22,52,.5);display:flex;align-items:flex-end;justify-content:center}
 .t3xc{background:#fff;color:#2A2D3A;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;text-align:center;font-family:"Fredoka",system-ui,sans-serif}
 .t3xc b{font:600 24px "Fredoka",sans-serif}.t3xc p{margin:0 0 4px}
 
-/* wkset-p1 setup sheets: even gaps when the game paints its rows straight into the sheet, readable Start, brand chips */
+/* setup sheets: even gaps when the game paints its rows straight into the sheet, readable Start, brand chips */
 #gm .btn.pink{background:#E0317D;color:#fff}
 body[data-ph=setup] #gm:has(>:nth-child(2)){padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom));gap:12px}
 body[data-ph=setup] #gm:has(>:nth-child(2))>*{padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}
@@ -96,7 +96,7 @@ body[data-ph=setup] #gm>div:not(.rskits):not(.wkhero) button:not(.on):not(.btn):
 html.once #gm .mcb{display:block!important;height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html.once #gm :is(.mcb .st,.mcarr){display:none!important}
 #gm .lfwait b,#gm .lfwait span{color:#2A2D3A!important}
-/* spx-p1 sports check on the phone (Dec 21) */
+/* sports check on the phone */
 .sbxa{grid-template:100%/100%}
 #tvstage .sbxw.fit{transform:scale(var(--sbk,.86))}
 #tvstage .bwtot em,#tvstage .bwtot em.u4h{color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -129,7 +129,7 @@ html :is(.hdopt,.bxopt,.fkkicks,.qbn,.snseg,.hyseg,.tnopt) button.on{background:
 .bwhud:has(>.bwcard)>.bwmini{display:none}
 #tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.gfprompt,.hdprompt,.snprompt){border-color:#F2559A!important;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(42,45,58,.25)!important}#tvstage :is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.hdprompt).go{background:linear-gradient(180deg,#F86AA6,#E2468A)!important;color:#fff!important;border-color:#fff!important}
 
-/* foc-p1 (Dec 21): board games on one phone frame the board, not the whole TV layout; the score strip moves under it */
+/* board games on one phone frame the board, not the whole TV layout; the score strip moves under it */
 html.foc .gqtv .gqside{left:114px;right:auto;width:1152px;top:850px;bottom:auto;flex-direction:row;gap:16px}
 html.foc .gqtv .gqban,html.foc .gqtv .gqhint{display:none}
 html.foc .gqtv .gqrow{flex:1;min-width:0;transform:none}
@@ -171,7 +171,7 @@ html.foc .bgtv .bgppl:has(.bgpc:nth-child(4)) .nd{font-size:20px}
 /* the end card is always full size, even after a game whose pad was shrunk to fit */
 body[data-ph=over] #gm>*{zoom:1}
 html.foc .rps .vs.cnt{font-size:66px;position:relative;z-index:2}html.foc:has(.hgtv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}html.foc .hgtv .hgsky{left:170px;width:360px}
-/* cupfoc-p1: Cup Pong on one phone: the table fills the width, the score cards sit in a strip under it */
+/* Cup Pong on one phone: the table fills the width, the score cards sit in a strip under it */
 html.focus #tvstage:has(.pgtv){overflow:visible}html.focus .pgtv{overflow:visible!important}
 html.focus #tvwrap:has(.pgtv){background:#FCE7F0}
 html.focus .pgtv .pgside{left:150px!important;right:auto!important;top:1080px!important;bottom:auto!important;width:1090px!important;height:220px!important;flex-direction:row;align-items:stretch;gap:18px;padding:20px 22px;box-sizing:border-box;background:none!important;box-shadow:none!important}
@@ -181,8 +181,8 @@ html.focus .pgtv .pgteam h3{font-size:38px}html.focus .pgtv .pgteam h3 em{font-s
 html.focus .pgtv .pgrow .n{font-size:36px}html.focus .pgtv .pgrow .n small{font-size:26px}
 html.focus .pgtv .pgcap{left:190px!important}html.focus .pgtv .pgcap{white-space:nowrap}html.focus .pgtv .pgcap b{font-size:66px}html.focus .pgtv .pgcap span{font-size:36px}
 html.focus:has(.pgtv) #t3x{left:auto!important;right:8px!important;top:8px!important;bottom:auto!important}
-/* bxx-p1 */html:not(.land):has(.bxtv) #t3x{transform:translateY(-40px)!important}
-/* cyfoc-p1 Candy Land on one phone: the picture fills the top, its signs stay inside the part you can see */
+html:not(.land):has(.bxtv) #t3x{transform:translateY(-40px)!important}
+/* Candy Land on one phone: the picture fills the top, its signs stay inside the part you can see */
 html.upr #tvstage .cytv.cy3 .cyside{left:var(--vx)!important;right:var(--vx)!important}
 html.upr #tvstage .cytv.cy3 .cyside .cyban{display:none}
 html.upr #tvstage .cytv.cy3 .cyside .cymid{left:140px;right:20px;max-width:none;justify-content:flex-end}
@@ -195,7 +195,7 @@ html.upr:has(.cytv) #t3x{left:8px!important;top:8px!important;right:auto!importa
 #tvstage .cytv.cy3 .cypw{display:block!important;visibility:hidden!important;width:1px!important;height:1px!important;overflow:hidden;will-change:auto}
 html.upr #tvstage .cytv.cy3 .cyside .cyflip{position:absolute!important;visibility:hidden!important;width:1px!important;height:1px!important;overflow:hidden}
 html.upr #tvstage .cytv.cy3 .cyside .cymid{justify-content:center}
-/* rem-p1 Clue + Life on one phone: their TV signs are sized in rem, which a phone made 5x too small; then keep them inside the visible part */
+/* Clue + Life on one phone: their TV signs are sized in rem, which a phone made 5x too small; then keep them inside the visible part */
 html.tv.tv3d:has(#tvstage :is(.cqtv,.lftv)){font-size:16px!important}
 html.upr #tvstage :is(.cqtop,.cqdash,.lftop,.lfdash,.cqmo,.lfmo,.lfs2){left:var(--vx)!important;right:var(--vx)!important}
 html.upr #tvstage :is(.cqmo,.lfmo,.lfs2){overflow:hidden}
@@ -225,30 +225,30 @@ html.upr #tvstage .cqmo .picks{gap:.5rem;padding:0 .5rem}html.upr #tvstage .cqmo
 html.upr #tvstage .cqmo .band h1{font-size:3.1rem;padding:0 2rem}html.upr #tvstage .cqmo .cards{transform:scale(.76);transform-origin:50% 0;top:24rem;gap:1.6rem}
 html.upr #tvstage .lfdash:has(>:nth-child(3)) .lfp .row{display:none!important}
 html.upr #tvstage .lfdash:has(>:nth-child(3)):not(:has(>:nth-child(4))) .lfp .cash{margin-top:1.9rem}
-/* spx-p5 no yellow: the held swing button and the picked option are pink in every sport */
+/* no yellow: the held swing button and the picked option are pink in every sport */
 html :is(.skpad,.bwpad,.chpad,.arpad).dn,html .tnpad.srv{background:linear-gradient(#F2559A,#D93380)!important;color:#fff!important;box-shadow:0 3px 0 #A81F5C!important}
 html :is(.skpad,.bwpad,.chpad,.arpad).dn *,html .tnpad.srv *{color:#fff!important}
 html :is(.bxopt,.tnopt,.hdopt) button.on{background:#F2559A!important;color:#fff!important;box-shadow:0 0 0 3px #A81F5C!important}
-/* rv10-p1: the round X never covers the setup title */
+/* the round X never covers the setup title */
 body[data-ph=setup] #gm h1:first-of-type{padding-left:58px!important;min-height:44px;display:flex;align-items:center}
-/* bgfit-p1 Bingo pad fits: Auto-daub never cut off (short screens only) */
+/* Bingo pad fits: Auto-daub never cut off (short screens only) */
 @media(max-height:835px){#gm .bgp{gap:6px;padding-bottom:max(10px,env(safe-area-inset-bottom))}#gm .bgp .top .bgb{--s:58px}#gm .bgp .bgcard{width:90%;margin:0 auto;box-sizing:border-box}#gm .bgp .bgshout{padding-top:10px;padding-bottom:10px}#gm .bgp .bgauto{flex:none;padding:2px 0 4px}}
 @media(max-height:750px){#gm .bgp .bgcard{width:76%}}
 @media(max-height:685px){#gm .bgp .bgcard{width:70%}}
-/* rv10-p3: Super Tic Tac Toe: the hidden small board keeps no stray X or O on the pad */
+/* Super Tic Tac Toe: the hidden small board keeps no stray X or O on the pad */
 html.once #gm .duph .u9p .ub .big{opacity:0!important}
-/* rv10-p5: the TV score panel is readable on one phone held upright: bigger names, no fine print */
+/* the TV score panel is readable on one phone held upright: bigger names, no fine print */
 @media (orientation:portrait){html:not(.land) #tvstage .sbx.two .sbxm small{display:none}html:not(.land) #tvstage .sbx.two .sbxt b{font-size:38px}html:not(.land) #tvstage .sbx.two .sbxt small{font-size:29px;color:#5E5366;margin-top:3px}html:not(.land) #tvstage .sbx.two .sbxm b{font-size:34px}html:not(.land) #tvstage .sbxg{font-size:27px;bottom:-28px}
 html:not(.land) #tvstage .bwmini{zoom:1.5}#gm .waitbox.bwwait span{font-size:26px!important}#gm .skpad span{font-size:23px;line-height:1.3}#gm .bwpad span{font-size:22px}#gm .bwctl small,#gm .bwhd span,#gm .hdhd span,#gm .sbhd span{font-size:20px;opacity:.9}}
-/* rv10-p4: Home Run Derby: pitch marks on the right, so the round X has its own corner */
+/* Home Run Derby: pitch marks on the right, so the round X has its own corner */
 #tvstage .hdballs.sbxballs{left:auto!important;right:28px!important}#tvstage .sbxw:has(.many)~.hdballs.sbxballs{top:128px} /* sp54 under the score row */
-/* wk-p10b Rock Paper Scissors + Go Fish on one phone */
+/* Rock Paper Scissors + Go Fish on one phone */
 html.foc .dutv .rps{gap:0!important}html.foc .dutv .rps .hd{width:470px}html.foc .dutv .rps .hand{width:430px;height:430px}
 html.foc .dutv .rps .vs{width:170px;font-size:110px;color:#fff}html.foc .dutv .rps .vs.cnt{position:absolute;left:0;right:0;top:-34px;width:auto;font-size:118px;line-height:1;z-index:3}
 html.foc .dutv .rps{position:relative;padding-top:92px}html.foc .dutv .rps b{font-size:74px}html.foc .dutv .rps small{font-size:46px;font-weight:600}
 html.foc .dutv .rps:has(.cnt){gap:170px!important}html.foc .dutv:has(.rps) :is(.duttl,.dusub){display:none!important}
 html.foc .dutv .dumsg:not(.duside .dumsg){font-size:52px!important}
-/* rv10-p7: one phone: no print under 11 px, the round X on a free corner, waiting pictures you can see */
+/* one phone: no print under 11 px, the round X on a free corner, waiting pictures you can see */
 @media (orientation:portrait){html:not(.land) #tvstage .gqtv .gqrow .n small,html:not(.land) #tvstage .hgtv .hgrow .n small{font-size:37px!important;line-height:1.15}html:not(.land) #tvstage .gqtv .gqrow .n{font-size:42px!important}html:not(.land) #tvstage .gqtv .gqrow .bk small{font-size:36px!important}
 html:not(.land) #tvstage .cqres small{display:none!important}html:not(.land) #tvstage .cqres{font-size:2.5rem}
 html:not(.land) #tvstage .cqmo .foot{display:none!important}
@@ -257,9 +257,9 @@ html:not(.land) #tvstage .pgrow .n small,html:not(.land) #tvstage .pgteam h3 sma
 html.foc:has(.rps) #tvstage .duttl,html.foc:has(.rps) #tvstage .duttl+*{visibility:hidden}
 html.foc:has(.rps) #gm .duph{min-height:0;justify-content:flex-start}html.foc:has(.rps) #gm .duph .dubox{margin:6px 0 0}}
 #gm .cxwait>.fig:first-child,#gm .cxwait>:is(svg,img,canvas):first-child{height:26vh!important;width:auto!important;max-width:70vw;display:block}#gm .cxwait>.fig:first-child :is(svg,img,canvas){height:100%!important;width:auto!important;max-height:none!important}
-/* wk-p11b Life: the debt line was cut in half on the player cards (it is on your own card below) */
+/* Life: the debt line was cut in half on the player cards (it is on your own card below) */
 html.upr #tvstage .lfp .row>:nth-child(n+2){display:none!important}
-/* wk-p12b */
+
 @media (min-height:740px){html body .dmph .dmhand:not(:has(.dmh:nth-child(16))){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px}
 html body .dmph .dmhand:not(:has(.dmh:nth-child(9))){grid-template-columns:repeat(4,minmax(0,1fr))}
 html body .dmph .dmhand:not(:has(.dmh:nth-child(16))) .dmh .dmtile{width:100%;height:auto}}
@@ -273,7 +273,7 @@ body[data-ph=setup] #gm>.dmph .dmopts{display:flex;gap:8px}body[data-ph=setup] #
 @media (max-height:740px){html body #gm .bwpad,html body #gm .chpad{height:136px;flex:none}html body #gm .bwpad span,html body #gm .chpad span{font-size:18px}html body #gm :is(.bwpad,.chpad) :is(.bwgrip,.chgrip){width:70px;height:70px}}
 html body #gm .cyp .sub{font-size:17px!important;opacity:1}html body #gm .cyp .cypdraw{width:min(38vw,150px)}
 html.focus .sxp{max-height:none}html.focus .sxp .hd .sxcard{width:74px;height:98px}html.focus .sxp .hd .sxcard b{font-size:44px}html.focus .sxp .hd .sxcard.S b{font-size:22px}
-/* rv10-qs: the short "Same settings as last time" card */
+/* the short "Same settings as last time" card */
 body.qs[data-ph=setup] #gm>:not(h1):not(.wkhero){display:none!important}
 body.qs[data-ph=setup] #gm{justify-content:flex-start}
 #t3qs{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 18px;background:#fff;border-radius:24px;box-shadow:0 8px 28px rgba(42,45,58,.16);font-family:"Fredoka",system-ui,sans-serif;animation:qsin .3s cubic-bezier(.2,.9,.3,1.15)}
@@ -281,7 +281,7 @@ body.qs[data-ph=setup] #gm{justify-content:flex-start}
 #t3qs u{display:block;height:100%;border-radius:9px;background:var(--pink,#E6177E);transform-origin:0 50%;animation:qsbar 2.6s linear both}#t3qs i:last-child u{animation-duration:1.5s}
 #t3qs .tvchip{flex:none;width:100%;min-height:48px;font-size:17px}
 @keyframes qsbar{from{transform:scaleX(0)}}@keyframes qsin{from{transform:translateY(40px);opacity:0}}
-/* spx-p8: faces fill their rings on any screen size, Cup Pong caption and small print, Hoops round ribbon, 8 Ball prompt */
+/* faces fill their rings on any screen size, Cup Pong caption and small print, Hoops round ribbon, 8 Ball prompt */
 html:root .sbxa>.av{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box!important}
 html:root .pgcap b{color:#fff!important;-webkit-text-stroke:6px #3A2410!important;paint-order:stroke fill;text-shadow:0 5px 0 #3A2410!important}
 html:root .pgtv .pgteam h3{font-size:31px}html:root .pgtv .pgteam h3 em{font-size:44px}html:root .pgtv .pgteam h3 em small{font-size:22px}
@@ -302,21 +302,21 @@ html:not(.land) body:not([data-ph=setup]):not([data-ph=over]) #gm .waitbox:has(>
 @media(max-height:720px) and (orientation:portrait){#gm .fkpad .ball{transform:scale(.72);transform-origin:50% 100%;bottom:6%}#gm .fkpad .hint{top:27%;font-size:17px}#gm .bwctl{gap:3px}#gm .bwctl button{height:34px;font-size:20px;border-radius:12px}#gm .bwctl small{font-size:11px;line-height:1.1}#gm .chctl{gap:2px}#gm .chctl button,#gm .chctl button.box{height:28px;font-size:16px;border-radius:10px}#gm .chctl small{font-size:10px;line-height:1}#gm .chpad b{font-size:24px}}
 #gm :is(.sbres,.arres)>.fig{margin:0 auto}
 body[data-ph=setup] #t3x#t3x{left:auto!important;right:10px!important;top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
-/* spx-p9: the headline font is there for every game */
+/* the headline font is there for every game */
 @font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
 #gm .bxpads{min-height:0}#gm .bxpad span{font-size:14px;line-height:1.35;white-space:pre-line}
-/* spx-p10: the space around the picture takes the colour of the game, not the brown table */
+/* the space around the picture takes the colour of the game, not the brown table */
 html.focus #tvwrap:has(.xcv){background:#D3DFF3}
 html.focus #tvwrap:has(.hytbl){background:#F9DCE6}
 #gm .dtmodes{flex:none}#gm .dtmodes .btn{height:auto!important;min-height:0;flex:none;padding:12px 18px;line-height:1.25;border-radius:22px!important}
 #gm .dtmodes .btn small{color:inherit!important}
-/* spx-p11: start card titles in the shared bold letters (some were thin) */
+/* start card titles in the shared bold letters (some were thin) */
 html:root :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup) h1{font-family:var(--uni-font,Fredoka,sans-serif)!important;font-weight:700!important}
 /* the Start button always stays in view; on a short screen the who-plays card makes room */
 body[data-ph=setup] #gm .btn[data-a$="-go"]{position:sticky;bottom:0;z-index:5;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.12),0 12px 0 16px #FCE7F0!important}
 @media(max-height:560px){body[data-ph=setup] #gm>.wkhero{display:none}}
-html:root [class$=ban] .tm{color:#C2337A!important} /* spx-p11 Snowball clock was yellow on white */
-/* spx-p12: the score panel is readable on an upright phone: tiny lines go, names, scores and the round get bigger */
+html:root [class$=ban] .tm{color:#C2337A!important} /* Snowball clock was yellow on white */
+/* the score panel is readable on an upright phone: tiny lines go, names, scores and the round get bigger */
 @media(orientation:portrait){html:root #tvstage .sbx .sbxt small,html:root #tvstage .sbx .sbxg{display:none!important}
 html:root #tvstage .sbx .sbxt b{font-size:42px}html:root #tvstage .sbx .sbxs{font-size:56px}
 html:root #tvstage .sbx .sbxm{padding:8px 22px}html:root #tvstage .sbx .sbxm b{font-size:36px}html:root #tvstage .sbx .sbxm small{font-size:31px;font-weight:600;color:#fff;white-space:normal;max-width:340px;text-align:center;line-height:1.05}
@@ -324,19 +324,19 @@ html:root #tvstage .pgcap span{display:none}html:root #tvstage .hytv.play .sub{f
 html:root #tvstage .sbx.many .sbxt b{font-size:34px}html:root #tvstage .sbx:not(.many){zoom:1.12}html:root #tvstage:has(.hytv) .sbx:not(.many){zoom:1.16}}
 @media(max-height:760px) and (orientation:portrait){#gm .chpad{text-align:left;height:76px;min-height:0;flex:none;padding-top:6px;padding-bottom:6px}#gm .chpad :is(small,span,p){font-size:13px!important;line-height:1.15!important;text-align:left!important}}
 .tvover .tvmedal.m1,.tvover .tvmedal.m2{color:#3A2A10}.tvover .tvmedal small{opacity:1}
-/* spx-p13: the Boxing get-up button is pink, not yellow */
+/* the Boxing get-up button is pink, not yellow */
 html:root .bxmash{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
 @media(orientation:portrait){html:root #tvstage .bxbar>.av{flex:none!important;width:70px!important;height:70px!important}html:root #tvstage .bxbar .in{min-width:0;flex:1}html:root #tvstage .bxbar .nm{font-size:36px!important}html:root #tvstage .bxclock small{font-size:26px!important;letter-spacing:.04em!important}}
 /* Boxing on a short phone: the words fit on the gloves */
 @media(max-height:850px) and (orientation:portrait){#gm .bxc{gap:6px}#gm .bxc .bxdg button{height:42px;font-size:16px}#gm .bxc .bxpad{gap:1px}#gm .bxc .bxpad b{font-size:21px;line-height:1.05}#gm .bxc .bxpad span{font-size:12.5px;line-height:1.16;padding:0 4px}#gm .bxc .bxinfo{margin:0;line-height:1.1}#gm .bxc .bxmo:empty{display:none}}
-/* spx-p14: Tanks in the shared letters; its tiny lines on the picture repeat the words below, so they go; readable button letters and place */
+/* Tanks in the shared letters; its tiny lines on the picture repeat the words below, so they go; readable button letters and place */
 #gm :is(.tkhead,.tkinfo,.tkpw,.tkpow button,.tkfire,.tkclk),#gm .tkhead b{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:700!important}
 @media(orientation:portrait){html:root #tvstage :is(.tkturn,.tkmapn){display:none!important}}
 #gm .sb button>i{color:#fff!important}
 #gm .xinfo .xpl1{color:#9A5B00!important}
-/* rv10-cyx: Candy Land: the names leave room for the round X in the corner */
+/* Candy Land: the names leave room for the round X in the corner */
 html.upr #tvstage .cytv.cy3 .cyside .cylist{left:132px!important}
-/* spx-p15: Snowball Fight start choices sit side by side (they were one long list) */
+/* Snowball Fight start choices sit side by side (they were one long list) */
 html:root .snopt .snseg{flex-direction:row!important}
 html:root .bxopt button{flex:1}
 /* the X is on the right of every start card: titles start at the left edge, and the Boxing X is no longer half off the screen */
@@ -346,7 +346,7 @@ html:not(.land):has(.bxtv) body[data-ph=setup] #t3x{transform:none!important}
 html.focus #tvstage .pgside{display:none!important}
 html:root #tvstage .snboard{zoom:1.45}}
 
-/* wk-p26 */
+
 html.once #tvwrap:has(.dutv){background:radial-gradient(ellipse at 50% 50%,rgba(255,220,170,.14),rgba(40,20,5,.52) 82%),url(art/mm/wood_mid.webp) center/cover,#8A5530}
 html.once #tvstage .dutv{background:none!important;overflow:visible}html.once #tvstage .dutv::before{display:none}html.once #tvstage:has(.dutv){overflow:visible}
 @media(min-height:760px){html.focus #tvstage .pgtv .pgside{display:flex!important}} /* they fit now (round 15 hid them) */ html.focus .pgtv .pgside{left:36px!important;width:1150px!important;height:162px!important;top:1082px!important;padding:4px 0 8px!important}
@@ -354,11 +354,11 @@ html.focus .pgtv .pgteam{padding:8px 20px!important;overflow:hidden}html.focus #
 html.focus #tvstage .pgteam .pgrow{padding:0!important;margin:2px 0 0!important}html:root.focus #tvstage .pgteam .pgrow .av,html:root.focus #tvstage .pgteam .pgrow .cpu{width:58px!important;height:58px!important}
 html.foc .dutv .rps:has(.vs.cnt){padding-top:112px}html.foc #tvstage .dutv .rps .vs.cnt{top:0}
 html:not(.land) #tvstage .tsetup:has(.tkprev)>:not(.tkprev){display:none!important}html:not(.land) #tvstage .tsetup .tkprev{width:1560px;height:878px;margin:0}
-/* rv10-x10: the title box ends before the right corner, so the app can put its round X there and not on the title */
+/* the title box ends before the right corner, so the app can put its round X there and not on the title */
 body[data-ph=setup] #gm h1:first-of-type{padding-right:0!important;width:fit-content!important;max-width:calc(100% - 62px)!important}
-/* rv10-pond: Go Fish: readable count under the pond on a phone */
+/* Go Fish: readable count under the pond on a phone */
 #tvstage .gqpond .lab{font-size:40px!important;padding:6px 20px!important}
-/* wk-p28 Ornament Toss, Chimney Drop, Snowman Stack on an upright phone */
+/* Ornament Toss, Chimney Drop, Snowman Stack on an upright phone */
 html.xph .xcv{inset:0!important;height:100%!important;border-radius:0!important}
 html.xph #tvstage .xhud{top:44px!important;right:26px!important}html.xph #tvstage .xhud .timer{font:600 58px/1 Fredoka,sans-serif!important;color:#C2337A!important;background:#fff!important;min-width:104px;height:104px;padding:0!important;border-radius:52px!important;display:grid!important;place-items:center;box-shadow:0 6px 0 rgba(20,5,30,.28)!important;border:0!important}
 html.xph body .xpad{min-height:0!important;gap:4px!important;padding:8px 10px 12px;border-radius:26px!important}
@@ -369,29 +369,29 @@ html.xph body .xpad.xsnow .xball{width:96px;height:96px;background:url(games/sno
 html.xph body .xpad.xorn .xbau{width:78px!important;height:78px!important;flex:0 0 78px!important;margin-top:18px!important;box-shadow:inset -7px -9px 14px rgba(0,0,40,.3),0 7px 8px rgba(90,10,55,.3)!important;background:radial-gradient(circle at 33% 28%,#fff 0,#fff 7%,rgba(255,255,255,0) 26%),var(--pc,#FF5FA8)!important}
 html.xph body .xpad.xorn .xbau:before{width:24px;height:17px;margin-left:-12px;top:-13px;border-radius:5px;background:linear-gradient(90deg,#B98A22,#F3D77E 45%,#B98A22)}
 
-/* wk-p28f */
+
 @media (orientation:landscape) and (max-height:520px){html:not(.xph) body .xpad.xsnow .xball{width:76px;height:76px;flex:0 0 76px;background:url(games/snowart/ball.webp) center/contain no-repeat;box-shadow:none}html:not(.xph) body .xpad.xchim .xgift{width:76px;height:76px;flex:0 0 76px;background:url(games/chimart/present0.webp) center/contain no-repeat;box-shadow:none;border-radius:0}html:not(.xph) body .xpad.xchim .xgift:before,html:not(.xph) body .xpad.xchim .xgift:after{display:none}}
-/* spx-p18 */
+
 #gm .skpad.g2 b{white-space:nowrap;font-size:33px}
 #gm .pgph .hs{color:#5A4E66!important}
-/* rv10-turn: Retro Bowl and Retro Soccer held upright: a phone that turns, not a tiny copy of the game picture */
+/* Retro Bowl and Retro Soccer held upright: a phone that turns, not a tiny copy of the game picture */
 @media(orientation:portrait){
 html:has(#tvstage :is(.rbtv,.rbprev,.rsprev)) body[data-ph=ready] #tvwrap{visibility:hidden}
 html:has(#tvstage :is(.rbtv,.rbprev,.rsprev)) body[data-ph=ready] #gm .waitbox::before{content:"";position:fixed;left:calc(50% - 46px);top:calc(50vh - 220px);box-sizing:border-box;width:92px;height:162px;border:9px solid #2A2D3A;border-radius:22px;background:radial-gradient(circle at 50% 92%,#F2559A 0 6px,transparent 7px),#fff;box-shadow:0 10px 24px rgba(194,51,122,.22);animation:rvturn 2.8s cubic-bezier(.5,0,.2,1) infinite}
 }
 @keyframes rvturn{0%,18%{transform:none}48%,84%{transform:rotate(-90deg)}100%{transform:none}}
-/* rv10-rbset: Retro Bowl setup matches Retro Soccer: five weather buttons in one row, uniforms on a white card */
+/* Retro Bowl setup matches Retro Soccer: five weather buttons in one row, uniforms on a white card */
 #gm .row:has(>[data-a=rb-wx]){display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 #gm .row>[data-a=rb-wx]{min-width:0!important;min-height:66px;font-size:14px;line-height:1.35;text-transform:capitalize;border-radius:18px}
 #gm .rbsws{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:8px;background:#fff;border-radius:18px;padding:10px 8px}
 #gm .rbsws button.on{box-shadow:0 0 0 3px #2A2D3A}
 
 .wxi{display:block;width:34px;height:34px;margin:0 auto 3px;background:center/contain no-repeat}#gm .btn:has(.wxi){display:block;font-size:13px;line-height:1.1;border-radius:20px}.wxi.random{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect x=%227%22 y=%227%22 width=%2226%22 height=%2226%22 rx=%227%22 fill=%22%23F2559A%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22/%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%222.600%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2226%22 cy=%2214%22 r=%222.600%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%222.600%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2214%22 cy=%2226%22 r=%222.600%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2226%22 cy=%2226%22 r=%222.600%22 fill=%22%23fff%22/%3E%3C/svg%3E")}.wxi.clear{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(0 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(45 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(90 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(135 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(180 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(225 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(270 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(315 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%228.500%22 fill=%22%23FFD447%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22/%3E%3C/svg%3E")}.wxi.rain{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M11 27a7 7 0 0 1-.6-14 10 10 0 0 1 19-1.500A7.800 7.800 0 0 1 30 27z%22 fill=%22%23DCE8F7%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M13 30l-1.500 5%22 stroke=%22%232F8BEA%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M21 30l-1.500 5%22 stroke=%22%232F8BEA%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M29 30l-1.500 5%22 stroke=%22%232F8BEA%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}.wxi.snow{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M11 27a7 7 0 0 1-.6-14 10 10 0 0 1 19-1.500A7.800 7.800 0 0 1 30 27z%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%2212%22 cy=%2232%22 r=%222.200%22 fill=%22%238FD0FF%22 stroke=%22%232A2D3A%22 stroke-width=%221%22/%3E%3Ccircle cx=%2220%22 cy=%2235%22 r=%222.200%22 fill=%22%238FD0FF%22 stroke=%22%232A2D3A%22 stroke-width=%221%22/%3E%3Ccircle cx=%2228%22 cy=%2232%22 r=%222.200%22 fill=%22%238FD0FF%22 stroke=%22%232A2D3A%22 stroke-width=%221%22/%3E%3C/svg%3E")}.wxi.night{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M9 10l1 2.600 2.600 1-2.600 1L9 17.200 8 14.600l-2.600-1 2.600-1z%22 fill=%22%23fff%22 stroke=%22%232A2D3A%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M27.500 27.500A12.500 12.500 0 0 1 18 6.800 13.500 13.500 0 1 0 34 24.500a12.500 12.500 0 0 1-6.500 3z%22 fill=%22%23FFE9A8%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}.wxi.sunset{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M9 27a11 11 0 0 1 22 0z%22 fill=%22%23FF8A4C%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M4 27h32M9 32.500h22%22 stroke=%22%23C2347A%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 6v5M8.500 11.500l3 3M31.500 11.500l-3 3%22 stroke=%22%23F5A623%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E")}.wxi.day{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(0 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(45 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(90 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(135 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(180 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(225 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(270 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M20 4.500v4.500%22 transform=%22rotate(315 20 20)%22 stroke=%22%23F5A623%22 stroke-width=%223.200%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%228.500%22 fill=%22%23FFD447%22 stroke=%22%232A2D3A%22 stroke-width=%222.400%22/%3E%3C/svg%3E")}
-/* wk-p31 turn-your-phone page */
+/* turn-your-phone page */
 .turnph{display:none}#gm .waitbox.turnbox::before{display:none!important;content:none!important}html:not(.land) #gm .turnbox{position:fixed;inset:0;z-index:4;background:radial-gradient(circle at 50% 36%,#fff,#FFE3EF 70%);justify-content:center;gap:14px;padding:30px 34px 60px}html:not(.land) #gm .turnbox .turnph{display:block;width:230px;height:230px;margin-bottom:8px}html:not(.land) #gm .turnbox b{font-size:29px;line-height:1.1}html:not(.land) #gm .turnbox span{font-size:17px;line-height:1.4;max-width:320px}
 .turnph .tph{transform-origin:100px 100px;animation:turnph 2.6s cubic-bezier(.5,0,.2,1) infinite}@keyframes turnph{0%,22%{transform:rotate(0)}48%,82%{transform:rotate(90deg)}100%{transform:rotate(0)}}@media (prefers-reduced-motion:reduce){.turnph .tph{animation:none;transform:rotate(90deg)}}
 
-/* wk-p33 */
+
 @media(orientation:portrait) and (min-height:740px){
 html.focus:has(.fktv.play) body:not([data-ph=setup]) #t3x{left:10px!important;top:calc(84vw + 16px)!important;bottom:auto!important}
 html.focus .fktv.play .fkside{padding-top:34px!important;gap:20px}
@@ -404,14 +404,14 @@ html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow .av{width:136px
 html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow .mid{zoom:1.35}
 html.focus .fkside .fkrows:not(:has(.fkrow:nth-child(3))) .fkrow em{font-size:84px}
 }
-/* /wk-p33 */
-/* rv10-wset: start cards on the little TV picture are white and pink like on the TV, no yellow pills */
+
+/* start cards on the little TV picture are white and pink like on the TV, no yellow pills */
 html body .pill.y{background:#F2559A!important;color:#fff!important}
 html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset){background:linear-gradient(#fff,#FFF0F6)!important;color:#2A2D3A!important;border-color:#F7B6D2!important}
 html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) :is(h1,.how b){color:#E0357F!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) .how div{background:#FFE6F0!important;color:#2A2D3A!important}html body :is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup,.fkset,.hyset,.tzset,.sxset,.seset,.snset,.cxset,.bgset,.qbset,.hdset,.cyset) p:not(.pill){color:#2A2D3A!important}
 html body :is(.hyset,.fkset)>p:last-child{background:#F2559A!important;color:#fff!important}
-/* spx-p20 */
+
 #gm .skpad.g2 b{white-space:normal;font-size:26px;line-height:1.05}#gm .skpad.g2>div{min-width:0}
 @media(orientation:portrait){#gm .chbags{height:0;margin:0;align-items:flex-start;gap:4px;justify-content:flex-start;position:relative;z-index:3;transform:translate(9px,13px)}#gm .chbags i{width:17px;height:17px;border-radius:5px;flex:none;box-shadow:0 0 0 1.5px #fff}}
 @media(min-height:741px) and (max-height:960px) and (orientation:portrait){#gm .chpad{height:110px;min-height:0;flex:none;text-align:left}#gm .chpad :is(b,span){text-align:left}#gm .chpad span{font-size:16px;line-height:1.15}#gm .chctl button{height:auto!important;flex:1 1 0;min-height:32px;font-size:19px}#gm .chctl button.box{flex:0 0 34px!important;height:34px!important}#gm .chctl .two{flex:1 1 0}}
@@ -420,13 +420,13 @@ html.land #gm :is(.skpad.g2,.chpad,.bwpad,.arpad) b{font-size:19px!important;lin
 html.land #gm .chhd{align-items:center}html.land #gm .chhd b{font-size:17px;white-space:nowrap}html.land #gm .chhd span{font-size:12px;white-space:nowrap}html.land #gm .chbags{height:0;margin:0;align-items:flex-start;gap:4px;justify-content:flex-start;position:relative;z-index:3;transform:translate(9px,13px)}html.land #gm .chbags i{width:15px;height:15px;border-radius:4px;flex:none;box-shadow:0 0 0 1.5px #fff}
 html.land #gm .chctl button.box{flex:0 0 34px;height:34px;font-size:13px;white-space:nowrap;padding:0 4px}html.land #gm .chctl small{font-size:12px}
 @media(max-width:760px) and (orientation:landscape){html.land #gm :is(.skpad.g2,.chpad,.bwpad,.arpad) b{font-size:15.5px!important;letter-spacing:0}html.land #gm :is(.skpad.g2,.chpad,.bwpad){gap:7px;padding:0 9px}html.land body #gm#gm .chc .chhd b{font-size:19px!important}html.land body #gm#gm .chc .chhd span{font-size:14px!important;letter-spacing:0}html.land body #gm#gm .chc .chctl button.box{font-size:14.5px!important;letter-spacing:0;padding:0 2px}html.land #gm .arhd b{font-size:16px;white-space:nowrap}html.land #gm .arhd span{white-space:nowrap;font-size:12px}}
-/* spx-p21 */
+
 html.land:not(.big):not(.ovl) #tvwrap{background:none}
 html.land #gm .skpad:not(.g2) b{font-size:32px;white-space:nowrap}html.land #gm .skpad:not(.g2) span{font-size:17px}
 html.land body #gm#gm .snduck small{font-size:17px;line-height:1.15}html.land body #gm#gm .snhd small{font-size:17px}html.land body #gm#gm .sntg>span{font-size:15px}html.land body #gm#gm .snthrow span{font-size:17px}html.land body #gm#gm .snstick span{font-size:15px}
-/* gnwrd-p1 */@media (orientation:landscape){html:root:root:root body .bgseg.bgseg.bgseg.bgseg button{font-size:13px!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}}
-/*bn22y-p1*/
-/* bn22y: leftover yellow on game screens -> pink (Jen: no yellow). Last sheet on tv.html and play.html. Off: ?bn22y=0 */
+@media (orientation:landscape){html:root:root:root body .bgseg.bgseg.bgseg.bgseg button{font-size:13px!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}}
+
+/* bn22y: leftover yellow on game screens -> pink. Last sheet on tv.html and play.html. */
 html:has(#intro:not(.out)) #tb21{visibility:hidden} /* no turn banner on top of the opening screen */
 html body .cntok .on,html body .cntok i.on{background:var(--pink,#FF4F9A)!important;box-shadow:none!important}
 html body .cnside .cnclue.card.v2{box-shadow:0 0 0 .3rem var(--pink,#FF4F9A)!important}
@@ -450,9 +450,9 @@ html.ph body .tvkph .tvkstart span{color:#2A2D3A!important;opacity:1!important;t
 html.ph body .tvkph .tvkstart .btn.pink{background:#2A2D3A!important;color:#fff!important;opacity:1!important}
 html.ph body .tvkph .tvkstart .link{color:#B4256A!important;min-height:44px}
 html.ph body .tvkph .mtr .mk{background:var(--pink,#FF4F9A)!important;box-shadow:0 0 0 2px #fff!important}
-/*bn22y-end*/
 
-/* wk-p38 */
+
+
 @media(orientation:portrait) and (max-height:780px){
 html:not(.land) #gm .sep:has([data-a=se-fire]){gap:7px}
 html:not(.land) #gm .sep:has([data-a=se-fire])>.btn~*{display:none}
@@ -467,15 +467,15 @@ html:not(.land) #gm .sxp:has(.sxgo) .sxopt{padding:7px 10px;flex:none}
 html:not(.land) #gm .sxp:has(.sxgo) .sxgo{min-height:44px;padding:8px;flex:none}
 html:not(.land) #gm .sxp:has(.sxgo) .sxgo~*{display:none}
 }
-/* /wk-p38 */
-/* spx-p23 */
+
+
 html body .qbmsg .qbres{border-color:#fff!important}html body .qbmsg .qbres:is(.ok,.td){background:linear-gradient(#F86FAF,#DB3E89)!important}
 html body .qbmsg .qbres b{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:#fff!important}html body .qbmsg .qbres em{color:#fff!important;background:none!important}
 
-/* wk-p41 */@media(min-width:600px){html body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(auto-fit,84px);justify-content:center;gap:10px}}
+@media(min-width:600px){html body .dmph .dmhand.dmhand:not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(auto-fit,84px);justify-content:center;gap:10px}}
 
-/* wk-p42 */html body .arsight{position:absolute!important;left:0;top:0;width:200px;height:120px;opacity:0;pointer-events:none;z-index:-1}html body .arpad span{text-wrap:balance}
-/*bn22h*/
+html body .arsight{position:absolute!important;left:0;top:0;width:200px;height:120px;opacity:0;pointer-events:none;z-index:-1}html body .arpad span{text-wrap:balance}
+/* bn22h */
 /* "You're up!" pages: the figure gives way so the Ready button and the aim row stay on screen */
 html.ph .waitbox:has(>.btn)>.fig,html.ph .waitbox:has(>.btn)>.fig svg,html.ph .waitbox:has(>.btn)>.fig img{max-height:max(84px,calc(100dvh - 400px))!important}
 html.ph .waitbox:has(>.btn){justify-content:safe center!important;gap:8px}
@@ -507,18 +507,18 @@ html body .hgtv .hgw:has(.t:nth-child(10)){gap:6px}
 html body .hgtv .hgw:has(.t:nth-child(10)) .t{width:58px;height:78px;font-size:46px}
 html body .hgtv .hgw:has(.t:nth-child(13)) .t{width:50px;height:70px;font-size:40px}
 html body .hgtv .hgw:has(.t:nth-child(15)) .t{width:42px;height:60px;font-size:34px}
-/*bn22h-end*/
 
-/* wk-p43 */html body :is(p,small,.hint,[class*=sub],[class*=hint],[class*=tip],[class*=note]){text-wrap:balance}
 
-/* wk-p44 */html body #t3xs .t3xc .btn.pink{background:#E0317D!important;color:#fff!important}html body #t3xs .t3xc .tvchip+.tvchip{margin-top:8px}html body #t3xs .wkhow{text-align:left;max-height:88vh;overflow:auto}html body #t3xs .wkhow>b{display:block;font-size:22px;margin-bottom:10px}html body #t3xs .wkhow ol{list-style:none;margin:0 0 16px;padding:0;counter-reset:h}html body #t3xs .wkhow li{counter-increment:h;position:relative;padding:3px 0 7px 38px;font:600 16px/1.35 Fredoka,Nunito,sans-serif;color:#2A2D3A;text-wrap:pretty}html body #t3xs .wkhow li::before{content:counter(h);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:#2A2D3A;color:#fff;font:700 14px/26px Fredoka,sans-serif;text-align:center}
+html body :is(p,small,.hint,[class*=sub],[class*=hint],[class*=tip],[class*=note]){text-wrap:balance}
 
-/* wk-p45 */html.tv3d.land body .duph :is(.t3p,.u9p){width:min(100%,calc(100vh - 124px));margin-inline:auto;box-sizing:border-box}html.tv3d.land body .duph :is(.c4c,.c4p){width:min(100%,calc((100vh - 178px)*1.16));margin-inline:auto;box-sizing:border-box}
+html body #t3xs .t3xc .btn.pink{background:#E0317D!important;color:#fff!important}html body #t3xs .t3xc .tvchip+.tvchip{margin-top:8px}html body #t3xs .wkhow{text-align:left;max-height:88vh;overflow:auto}html body #t3xs .wkhow>b{display:block;font-size:22px;margin-bottom:10px}html body #t3xs .wkhow ol{list-style:none;margin:0 0 16px;padding:0;counter-reset:h}html body #t3xs .wkhow li{counter-increment:h;position:relative;padding:3px 0 7px 38px;font:600 16px/1.35 Fredoka,Nunito,sans-serif;color:#2A2D3A;text-wrap:pretty}html body #t3xs .wkhow li::before{content:counter(h);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:#2A2D3A;color:#fff;font:700 14px/26px Fredoka,sans-serif;text-align:center}
 
-/* wk-p46 */html.tv body #tvstage .bgtv .bgban :is(b,span){color:#fff!important}html.ph.tv body #tvstage .gwtv .gwturn{background:none!important;box-shadow:none!important}html.tv body #tvstage .cqsp.free .who{color:#8A8596!important}
+html.tv3d.land body .duph :is(.t3p,.u9p){width:min(100%,calc(100vh - 124px));margin-inline:auto;box-sizing:border-box}html.tv3d.land body .duph :is(.c4c,.c4p){width:min(100%,calc((100vh - 178px)*1.16));margin-inline:auto;box-sizing:border-box}
 
-/* wk-p47 */body[data-wait="1"] #tvstage :is(.bwprompt,.sbprompt,.arprompt,.chprompt,.hdprompt,.dtprompt){display:none!important}body[data-wait="1"][data-ph="aim"] #tvstage .fkcall{display:none!important}
-/* spx-p27 */
+html.tv body #tvstage .bgtv .bgban :is(b,span){color:#fff!important}html.ph.tv body #tvstage .gwtv .gwturn{background:none!important;box-shadow:none!important}html.tv body #tvstage .cqsp.free .who{color:#8A8596!important}
+
+body[data-wait="1"] #tvstage :is(.bwprompt,.sbprompt,.arprompt,.chprompt,.hdprompt,.dtprompt){display:none!important}body[data-wait="1"][data-ph="aim"] #tvstage .fkcall{display:none!important}
+
 #gm .bxpad.bxpad span{font-size:max(14px,calc(11.5px/var(--pz,1)))!important;padding:0 4px}
 #gm .snhd small,#gm .sntg>span,#gm .snstick span,#gm .snduck small,#gm .snthrow span{font-size:max(14px,calc(11.5px/var(--pz,1)))}#gm .sntg button{font-size:max(13px,calc(11px/var(--pz,1)))}
 #gm .bwctl small{font-size:max(12px,calc(11px/var(--pz,1)))}#gm .dthd span,#gm .arhd span{font-size:max(15px,calc(12px/var(--pz,1)))}#gm .dtaim small,#gm .arsight small{font-size:max(13px,calc(11px/var(--pz,1)))}#gm .dtaim small{width:auto;right:12px}#gm .arpad span{font-size:max(15px,calc(12px/var(--pz,1)))}
@@ -526,8 +526,8 @@ html:not(.land) #tvstage .arwind small{font-size:30px}
 /* the controller sat on a cream square on the pink page */
 html body #gm .nes{background:none}#gm .ii .sb button small{letter-spacing:-.2px!important}
 
-/* wk-p49 */@media(max-width:350px) and (orientation:portrait){html.tv3d:root body #gm .duph>h1{display:none!important}html.tv3d:root body #gm .duph .dutwo>div{gap:5px!important;padding-right:5px!important}html.tv3d:root body #gm .duph .dutwo .av{width:28px!important;height:28px!important}html.tv3d:root body #gm .duph .dutwo b{font-size:14.5px!important}html.tv3d:root body #gm .duph .dutwo em{min-width:20px}html.tv3d:root body #gm .snc .snstick{max-height:166px;flex:none;width:166px}html.tv3d:root body #gm .snc .snthrow{height:128px}html.tv3d:root body #gm .nes{margin-left:-11px!important;margin-right:-11px!important;width:calc(100% + 22px)!important;max-width:none!important;box-sizing:border-box!important}html.tv3d:root body #gm .nesbar{font-size:8.5px!important;letter-spacing:0!important;gap:7px!important;padding-left:8px!important;padding-right:8px!important}}
-/*bn22m*/
+@media(max-width:350px) and (orientation:portrait){html.tv3d:root body #gm .duph>h1{display:none!important}html.tv3d:root body #gm .duph .dutwo>div{gap:5px!important;padding-right:5px!important}html.tv3d:root body #gm .duph .dutwo .av{width:28px!important;height:28px!important}html.tv3d:root body #gm .duph .dutwo b{font-size:14.5px!important}html.tv3d:root body #gm .duph .dutwo em{min-width:20px}html.tv3d:root body #gm .snc .snstick{max-height:166px;flex:none;width:166px}html.tv3d:root body #gm .snc .snthrow{height:128px}html.tv3d:root body #gm .nes{margin-left:-11px!important;margin-right:-11px!important;width:calc(100% + 22px)!important;max-width:none!important;box-sizing:border-box!important}html.tv3d:root body #gm .nesbar{font-size:8.5px!important;letter-spacing:0!important;gap:7px!important;padding-left:8px!important;padding-right:8px!important}}
+/* bn22m */
 /* words you could not read: white on white */
 html.tv body .gfban :is(b,span,small){-webkit-text-fill-color:#2A2D3A!important}
 html.tv body .hufph div{text-shadow:0 .1rem .3rem rgba(40,15,30,.7)}
@@ -546,19 +546,19 @@ html body .sntg button.on{text-shadow:0 1px 2px rgba(30,20,50,.75),0 0 3px rgba(
 html.tv body .snban .tm.tm{color:#C2337A!important;-webkit-text-fill-color:#C2337A!important}
 /* Bingo on one phone: the resting BINGO! button was white on pale grey */
 html body .bgshout:not(.ready):not(.sent){color:#7D7494!important}
-/*bn22m-end*/
 
-/* wk-p50 */html.upr #tvstage .cqmo:has(.watch) .cqcc{height:25.2rem}html.upr #tvstage .cqmo:has(.watch) .cqcc h2{font-size:2.45rem}html.upr #tvstage .cqmo:has(.watch) .cqsecret{display:none!important}html.upr #tvstage .cqwb{width:15rem}html.upr #tvstage .cqwb .mk{left:9rem}html.upr #tvstage .cqwb .st{font-size:1.75rem;font-weight:600}html.tv3d body #gm .cqshows{gap:8px}html.tv3d body #gm .cqshows .cqshow{padding:5px 10px!important}html.tv3d body #gm .cqshows .cqshow .ar{width:44px;height:46px}html.tv3d body #gm .cqshows .cqshow b{font-size:20px}html.tv3d body #gm .cqshows .cqshow.off{order:2}
-/* spx-p28 */
+
+html.upr #tvstage .cqmo:has(.watch) .cqcc{height:25.2rem}html.upr #tvstage .cqmo:has(.watch) .cqcc h2{font-size:2.45rem}html.upr #tvstage .cqmo:has(.watch) .cqsecret{display:none!important}html.upr #tvstage .cqwb{width:15rem}html.upr #tvstage .cqwb .mk{left:9rem}html.upr #tvstage .cqwb .st{font-size:1.75rem;font-weight:600}html.tv3d body #gm .cqshows{gap:8px}html.tv3d body #gm .cqshows .cqshow{padding:5px 10px!important}html.tv3d body #gm .cqshows .cqshow .ar{width:44px;height:46px}html.tv3d body #gm .cqshows .cqshow b{font-size:20px}html.tv3d body #gm .cqshows .cqshow.off{order:2}
+
 /* Chimney Drop, Snowman Stack, Ornament Toss: the grey score line took half of the pad, now a readable line and a big button */
 #gm:has(>.xpad)>.tm{flex:none!important;font-size:max(20px,calc(19px/var(--pz,1)))!important;font-weight:700;color:#2A2D3A!important;padding:6px 0 10px;text-align:center}
-/* wk-p56 */html.tv3d body #gm .bwwait .bwlist{display:none!important}
-/* wk-p58 */html.tv3d.ph #tvstage .dmrow .dmnm,html.tv3d.ph .dmroot .dmrow .dmwho .dmnm{font-size:46px!important;font-weight:600}
-/* wk-p59 */html.tv3d.ph #tvstage .gqrow .gqbooks{display:none!important}
-/* wk-p60 */@media (orientation:portrait){html.tv3d.ph:not(.land) #tvstage .snfeed{left:86px;top:176px}html.tv3d.ph:not(.land) #tvstage .snfeed div{font-size:46px;padding:8px 24px;gap:12px}html.tv3d.ph:not(.land) #tvstage .snfeed div:not(:last-child){display:none}html.tv3d.ph:not(.land) #tvstage .snfeed .ko,html.tv3d.ph:not(.land) #tvstage .snfeed .ko *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.tv3d.ph:not(.land) #tvstage .snlab .nm{font-size:44px;padding:6px 20px 8px}html.tv3d.ph:not(.land) #tvstage .snlab .tag{font-size:36px}html.tv3d.ph:not(.land) #tvstage .snlab :is(.ht,.am){display:none}html.tv3d.ph:not(.land) #tvstage .snlab.out{opacity:.8}html.tv3d.ph:not(.land) #tvstage .snban{left:86px!important}}
-/* wk-p61 */html.tv3d body #gm .cqph .cqcard{background:#fff!important;border:3px solid #F2559A!important;border-radius:14px!important;padding:8px!important;text-align:center;box-sizing:border-box}html.tv3d body #gm .cqph .cqcard>*{display:block;margin:2px auto}html.tv3d body #gm .cqph .cqcard *{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important}html.tv3d body #gm .cqph .cqimg{display:block;object-fit:cover;border-radius:10px}html.tv3d body #gm .cqph .cqimg.w,html.tv3d body #gm .cqph .cqimg.s{object-fit:contain}html.tv3d body #gm .cqph .cqgot .cqcard{width:190px}html.tv3d body #gm .cqph .cqgot .cqimg{width:168px;height:126px}html.tv3d body #gm .cqph .cqhand .cqimg{width:100%;height:74px}html.tv3d body #gm .cqph .cqshow .ar .cqimg{width:100%;height:100%}html.tv3d body #gm .cqph .cqgot{background:#fff!important;border:3px solid #F2559A!important;box-shadow:0 6px 18px rgba(194,58,120,.14)}html.tv3d body #gm .cqph .cqgot>b{color:#C23A78!important}html.tv3d body #gm .cqph .cqgot>small{color:#6B4A5C!important}html.tv3d body #gm .sntg{padding:8px 6px!important}html.tv3d.ph:not(.land) body #tvstage .snlab .nm{font-size:42px!important}
-/* wk-p62 */html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist){gap:10px;max-width:none;margin-top:14px}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist)>div{background:#fff;border-radius:22px;padding:8px 22px 8px 10px;gap:16px;box-shadow:0 4px 14px rgba(194,58,120,.12);color:#2A2D3A!important;opacity:1}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist) .av{width:56px!important;height:56px!important;flex:none;border-radius:50%;overflow:hidden}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist) .av>*{width:100%!important;height:100%!important}@media (orientation:portrait){html.tv3d.ph #tvstage .hdpop.hr b{font-size:136px}}
-/* un33-land */
+html.tv3d body #gm .bwwait .bwlist{display:none!important}
+html.tv3d.ph #tvstage .dmrow .dmnm,html.tv3d.ph .dmroot .dmrow .dmwho .dmnm{font-size:46px!important;font-weight:600}
+html.tv3d.ph #tvstage .gqrow .gqbooks{display:none!important}
+@media (orientation:portrait){html.tv3d.ph:not(.land) #tvstage .snfeed{left:86px;top:176px}html.tv3d.ph:not(.land) #tvstage .snfeed div{font-size:46px;padding:8px 24px;gap:12px}html.tv3d.ph:not(.land) #tvstage .snfeed div:not(:last-child){display:none}html.tv3d.ph:not(.land) #tvstage .snfeed .ko,html.tv3d.ph:not(.land) #tvstage .snfeed .ko *{color:#fff!important;-webkit-text-fill-color:#fff!important}html.tv3d.ph:not(.land) #tvstage .snlab .nm{font-size:44px;padding:6px 20px 8px}html.tv3d.ph:not(.land) #tvstage .snlab .tag{font-size:36px}html.tv3d.ph:not(.land) #tvstage .snlab :is(.ht,.am){display:none}html.tv3d.ph:not(.land) #tvstage .snlab.out{opacity:.8}html.tv3d.ph:not(.land) #tvstage .snban{left:86px!important}}
+html.tv3d body #gm .cqph .cqcard{background:#fff!important;border:3px solid #F2559A!important;border-radius:14px!important;padding:8px!important;text-align:center;box-sizing:border-box}html.tv3d body #gm .cqph .cqcard>*{display:block;margin:2px auto}html.tv3d body #gm .cqph .cqcard *{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important}html.tv3d body #gm .cqph .cqimg{display:block;object-fit:cover;border-radius:10px}html.tv3d body #gm .cqph .cqimg.w,html.tv3d body #gm .cqph .cqimg.s{object-fit:contain}html.tv3d body #gm .cqph .cqgot .cqcard{width:190px}html.tv3d body #gm .cqph .cqgot .cqimg{width:168px;height:126px}html.tv3d body #gm .cqph .cqhand .cqimg{width:100%;height:74px}html.tv3d body #gm .cqph .cqshow .ar .cqimg{width:100%;height:100%}html.tv3d body #gm .cqph .cqgot{background:#fff!important;border:3px solid #F2559A!important;box-shadow:0 6px 18px rgba(194,58,120,.14)}html.tv3d body #gm .cqph .cqgot>b{color:#C23A78!important}html.tv3d body #gm .cqph .cqgot>small{color:#6B4A5C!important}html.tv3d body #gm .sntg{padding:8px 6px!important}html.tv3d.ph:not(.land) body #tvstage .snlab .nm{font-size:42px!important}
+html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist){gap:10px;max-width:none;margin-top:14px}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist)>div{background:#fff;border-radius:22px;padding:8px 22px 8px 10px;gap:16px;box-shadow:0 4px 14px rgba(194,58,120,.12);color:#2A2D3A!important;opacity:1}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist) .av{width:56px!important;height:56px!important;flex:none;border-radius:50%;overflow:hidden}html.tv3d body #gm :is(.sblist,.hdlist,.arlist,.dtlist) .av>*{width:100%!important;height:100%!important}@media (orientation:portrait){html.tv3d.ph #tvstage .hdpop.hr b{font-size:136px}}
+
 html.ovl.land:has(#tvstage .tsetup) #tvwrap{background:linear-gradient(#FFF6FA,#FFDCEA)}
 html.ovl.land:has(#tvstage .tsetup) #tvstage .tsetup{visibility:hidden}
 html.ovl.land:has(#tvstage .tsetup) body[data-ph=setup] #gm{left:0!important;right:0!important;width:auto!important;padding-left:max(60px,calc(50vw - 300px))!important;padding-right:max(60px,calc(50vw - 300px))!important;box-sizing:border-box!important}
@@ -567,8 +567,8 @@ html.land #gm .turnbox .turnph{display:none}
 html.land #gm .turnbox b{font-size:0;line-height:1}html.land #gm .turnbox b::after{content:"Get ready!";font-size:40px;color:#2A2D3A}
 html.land #gm .turnbox span{font-size:20px;line-height:1.35;max-width:560px;color:#5B4A58;font-weight:600}
 html:root.tv3d body[data-ph=setup] #t3x{left:auto!important;right:10px!important}
-/* /un33-land */
-/* nf22-ph */
+
+
 @media (orientation:portrait) and (min-height:700px){html:not(.big) #gm .hgph{gap:14px}html:not(.big) #gm .hgph .pw{font-size:clamp(24px,8vw,34px)!important;padding:14px 10px!important}html:not(.big) #gm .hgph .kb{gap:8px}html:not(.big) #gm .hgph .kb button{min-height:min(7.9vh,72px)!important;font-size:27px!important;border-radius:16px}}
 @media (orientation:portrait) and (min-height:800px){html:not(.big) #gm .hgph .kb button{min-height:9.4vh!important;font-size:30px!important}html:not(.big) #gm .hgph .pw{padding:22px 10px!important}}
 html.slim #tvwrap,html.slim #bighint{visibility:hidden!important}
@@ -594,7 +594,7 @@ html.slim #gm .pgph .pginfo{order:2;padding:12px 16px 2px;font-size:18px}html.sl
 html.slim #gm .pgpp{position:absolute;left:0;right:0;top:34%;z-index:3;text-align:center;pointer-events:none}
 html.slim #gm .pgpp .pgpop{position:static;transform:none;display:inline-block;font:600 44px/1 "Fredoka",sans-serif;color:#fff;background:#E0317D;border-radius:24px;padding:16px 28px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:nfpop 1.7s ease-out both}@keyframes nfpop{0%{scale:.3;opacity:0}12%{scale:1.12;opacity:1}20%,82%{scale:1;opacity:1}100%{scale:.9;opacity:0}}
 @media (max-height:700px){html.slim #gm .pgph .h{display:none}}
-/* nf22-mc: Mancala stands upright on a phone held upright: your pits run down the left side into your store at the bottom */
+/* Mancala stands upright on a phone held upright: your pits run down the left side into your store at the bottom */
 @media (orientation:portrait){html.tv3d:not(.big) #tvstage .dutv .mc{transform:rotate(90deg);box-shadow:inset 10px 0 0 rgba(255,235,200,.28),16px 0 0 #2A2035,30px 0 60px rgba(0,0,0,.45)}
 html.tv3d:not(.big) #tvstage .dutv .mc .n{transform:translate(-50%,-50%) rotate(-90deg);animation:none}
 html.tv3d:not(.big) #tvstage .dutv .mclab{visibility:hidden}
@@ -603,10 +603,10 @@ html.foc body[data-ph=guess] #gm .ddph .dgsee{display:none!important}
 html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait b{font-size:34px}html.foc body:is([data-ph=guess],[data-ph=result]) #gm .ddph .wait span{font-size:18px}
 @media (orientation:portrait){html.tv3d:not(.big) #tvstage .qbcam{transform:scale(.62);transform-origin:0 0}}
 html.tv3d.land #tvstage .rs3sb{margin-left:120px}html.tv3d:not(.land):not(.big) body:not([data-ph=setup]):not([data-ph=over]) #tvstage .rs3sb{display:none!important}
-/* nf22-dm6: 11 or more dominoes stand six in a row, so the whole hand fits */
+/* 11 or more dominoes stand six in a row, so the whole hand fits */
 @media (max-width:599px) and (min-height:740px){html.tv3d:not(.land):root body .dmph .dmhand.dmhand:has(.dmh:nth-child(11)):not(:has(.dmh:nth-child(16))){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 4px}}
 .bgp .top .nd.h{background:#E0317D!important;color:#fff!important;font-size:17px!important;padding:9px 15px!important;animation:bgndp .55s ease-in-out infinite alternate}.bgp .bgsq.nr:not(.hot){background:#fff!important;box-shadow:none!important;outline:3px dashed #E0317D;outline-offset:-3px;animation:bgnrp .7s ease-in-out infinite alternate}@keyframes bgndp{to{transform:scale(1.08)}}@keyframes bgnrp{from{transform:scale(.95)}to{transform:scale(1.04)}}
-/* nf22-sn: Snowball Fight, words and faces you can read at a glance */
+/* Snowball Fight, words and faces you can read at a glance */
 @media (min-width:360px) and (min-height:700px){html.tv3d:not(.land):root body #gm .sntg button{flex:1 1 0;min-width:0;font-size:max(16px,calc(13px/var(--pz,1)));padding:8px 4px}
 html.tv3d #gm .sntg button{position:relative}html.tv3d #gm .sntg button.lock::after{position:absolute;right:7px;top:5px}
 html.tv3d:not(.land):root body #gm .snc .sntg button .av{width:52px!important;height:52px!important}
@@ -614,7 +614,7 @@ html.tv3d:not(.land):root body #gm .snc .snduck{font-size:max(30px,calc(24px/var
 html.tv3d:not(.land):root body #gm .snc .snduck small,html.tv3d:not(.land):root body #gm .snc .snthrow span{font-size:max(18px,calc(14.5px/var(--pz,1)));line-height:1.15}
 html.tv3d:not(.land):root body #gm .snc .snthrow b{font-size:max(40px,calc(32px/var(--pz,1)))}
 html.tv3d:not(.land):root body #gm .snc .snhd small{font-size:max(17px,calc(14px/var(--pz,1)))}}
-/* nf22-ph end */
+
 /* sp36 phone sports: while the ball is on its way or the result shows, only two short lines stand under the picture */
 html:not(.land) body[data-idle="1"]:not([data-ph=setup]) #gm :is(.fig,.arres,.skres,.dtres){display:none!important}body[data-idle="1"] #gm .qbpad.wait{display:none!important}
 #tvstage .sbxw~.bwmark.low.low{top:20%}html:root:not(.land) #tvstage:has(.sntv) .snboard{zoom:.84;gap:8px;bottom:18px;left:56%}
@@ -628,7 +628,7 @@ html:not(.land) #gm .snmid{align-items:center}html:not(.land) #gm .snstick{flex:
 @media (max-aspect-ratio:1/1){html body .bxtv .bxhud .bxcard:has(.bxvs),html body .bxtv .bxcard:has(.bxvs){background:#fff!important;border-color:#F2559A!important;transform:translate(-50%,-50%) scale(1.45)!important}html:root body .bxtv .bxcard .bxvs{color:#2A2D3A!important}html:root body .bxtv .bxcard .bxvs em{color:#E22D79!important}}
 /* u35-go */
 html:root.tv3d body[data-ph=setup] #gm :is(button.go,button.start,.gobtn,button[data-a$="-go"],button[data-a$="-start"]):not([aria-pressed]){background:#2A2D3A!important;border-color:transparent!important;color:#fff!important}
-/* /u35-go */
+
 /* sp38 Derby turn and score cards: white like every other card */
 html:root body :is(.hdup,.hdtally){background:#fff!important;color:#2A2D3A!important;border-color:#F2559A!important;box-shadow:0 1rem 2.4rem rgba(0,0,0,.18)!important}html:root body .hdup .fig{width:230px;height:230px}html:root body .hdtally .fig{width:260px;height:260px}html:root body .hdtally h2{color:#E0357F!important;-webkit-text-stroke:0!important;text-shadow:none!important}html:root body :is(.hdup,.hdtally) :is(b,span,p){color:#2A2D3A!important;text-shadow:none!important}html:root body .hdtally .row i.hr{background:#F2559A!important;color:#fff!important}@media (max-aspect-ratio:1/1){html:root body :is(.hdup,.hdtally){top:38%!important;transform:translate(-50%,-50%) scale(1.25)!important}}
 
@@ -639,11 +639,11 @@ html:root body :is(.hdup,.hdtally){background:#fff!important;color:#2A2D3A!impor
 html:root:not(.land) body #tvstage .hdtally{width:max-content;max-width:1000px;box-sizing:border-box}html:root:not(.land) body #tvstage .hdtally h2{white-space:nowrap}html:root:not(.land) body #tvstage .hdtally .row{flex-wrap:wrap;justify-content:center;max-width:680px}
 html:root:not(.land) body #tvstage .chtally .sd{min-width:120px}html:root:not(.land) body #tvstage .chtally{zoom:1.6;width:max-content;max-width:640px;bottom:100px;background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important;box-shadow:0 1rem 2rem rgba(0,0,0,.18)!important}html:root:not(.land) body #tvstage .chtally :is(.mid,.mid *,span){color:#2A2D3A!important}
 
-/* wk-p91 a sent game has the same number of turns for both */html.t3duel :is(.bwfr,.hdopt),html.t3duel .hs:has(+:is(.bwfr,.hdopt)){display:none!important}
+/* a sent game has the same number of turns for both */html.t3duel :is(.bwfr,.hdopt),html.t3duel .hs:has(+:is(.bwfr,.hdopt)){display:none!important}
 /* sp56 Boxing's end-of-fight card on an upright phone: its words were white and pale pink on the white card */
 @media (max-aspect-ratio:1/1){html:root body .bxtv .bxcard:has(.bxvs)>h1{color:#E22D79!important;-webkit-text-stroke:0!important;text-shadow:none!important}html:root body .bxtv .bxcard:has(.bxvs)>p{color:#2A2D3A!important;text-shadow:none!important}}
-/* rv10-p34: Archery, Derby on one phone: while the computer plays, the scores stand in the picture already; the list below pushed the words out and was cut off */
+/* Archery, Derby on one phone: while the computer plays, the scores stand in the picture already; the list below pushed the words out and was cut off */
 .waitbox :is(.arlist,.hdlist,.sblist,.dtlist){display:none!important}
-html.t3duel .bxopt,html.t3duel .hs:has(+.bxopt){display:none!important}/* wk-p92 */
+html.t3duel .bxopt,html.t3duel .hs:has(+.bxopt){display:none!important}
 
-/* nf22-gf: Go Fish, a hand of 8 or fewer uses bigger cards on a tall phone */@media (min-height:780px) and (orientation:portrait){html.foc #gm .gqhand:not(:has(>:nth-child(9))){--cw:78px!important}}
+/* Go Fish, a hand of 8 or fewer uses bigger cards on a tall phone */@media (min-height:780px) and (orientation:portrait){html.foc #gm .gqhand:not(:has(>:nth-child(9))){--cw:78px!important}}

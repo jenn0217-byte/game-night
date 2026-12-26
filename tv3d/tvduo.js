@@ -1,21 +1,20 @@
-/* rpsart-p1: Rock Paper Scissors uses the same rock / paper / scissors pictures as the phone game */
+/* Rock Paper Scissors uses the same rock / paper / scissors pictures as the phone game */
 var RPSI = { r: '<img class="rpi" src="./art/rps/rock.webp" alt="Rock" draggable="false">', p: '<img class="rpi" src="./art/rps/paper.webp" alt="Paper" draggable="false">', s: '<img class="rpi" src="./art/rps/scissors.webp" alt="Scissors" draggable="false">' };
-/* bdn-p1 (Dec 21): real Connect 4 front, pen-stroke X and O, Super TTT send-off, RPS count-in, Mancala stones that travel */
-/* tvduo-p1 Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors and Mancala on the TV (Dec 16).
-   TV: the board big on a wooden table, the two players at the side. Phones: the controls. */
+/* real Connect 4 front, pen-stroke X and O, Super TTT send-off, RPS count-in, Mancala stones that travel */
+/* Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors and Mancala on the TV. TV: the board big on a wooden table, the two players at the side. Phones: the controls. */
 (function () {
   const { esc } = L;
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const CSS = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.dutv) #stage{top:0;padding:0}
 html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv) #bubble{display:none!important}
 .dutv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
 .dutv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 40% 45%,rgba(255,220,170,.16),rgba(40,20,5,.58) 78%)}
 .dutv .dust{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
-.dutv .duside{position:absolute;right:40px;top:50px;bottom:50px;width:570px;display:flex;flex-direction:column;justify-content:center;gap:30px}/*tvsize-p1*/
+.dutv .duside{position:absolute;right:40px;top:50px;bottom:50px;width:570px;display:flex;flex-direction:column;justify-content:center;gap:30px}
 .dutv .duttl{font-family:"SW Display",ui-rounded,sans-serif;font-size:84px;line-height:1;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
 .dutv .dusub{font-size:36px;font-weight:900;color:#fff;margin-top:-6px}
 .dutv .durow{display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:28px;background:rgba(30,20,10,.68);border:5px solid transparent;transition:transform .3s}
@@ -26,7 +25,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .durow .sc{font-family:"SW Display",ui-rounded,sans-serif;font-size:70px;color:#FFC1DA;min-width:60px;text-align:right}
 .dutv .dumsg{padding:26px 28px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #F2559A;font-size:44px;font-weight:900;text-align:center;line-height:1.2}
 .dutv .dubd{position:absolute;left:60px;top:40px;width:1250px;height:1000px;display:grid;place-items:center}
-/* connect 4 (bdn-p1): real board = discs fall behind a blue front with round windows */
+/* connect 4: real board = discs fall behind a blue front with round windows */
 .dutv .c4{position:relative;padding:26px;border-radius:44px;background:#1B3F9E;border:7px solid #2A2035;box-shadow:0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);margin-bottom:46px}
 .dutv .c4::before,.dutv .c4::after{content:"";position:absolute;bottom:-62px;width:150px;height:66px;background:linear-gradient(180deg,#2B5FE0,#173A94);border:7px solid #2A2035;border-radius:0 0 26px 26px;z-index:-1}.dutv .c4::before{left:70px}.dutv .c4::after{right:70px}
 .dutv .c4d,.dutv .c4f{display:grid;grid-template-columns:repeat(7,136px);grid-auto-rows:136px}
@@ -38,11 +37,11 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .c4d i b.new{animation:c4drop var(--dt,.6s) linear}
 #dufx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}#dufx .w{position:absolute;white-space:nowrap;line-height:1;font-family:"SW Display",Fredoka,ui-rounded,sans-serif;font-weight:600;color:var(--pc);-webkit-text-stroke:.2em #fff;paint-order:stroke;filter:drop-shadow(0 .06em .08em rgba(42,45,58,.45))}
 @keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 170px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
-.dutv .c4.won i b:not(.win){filter:brightness(.86) saturate(.6);opacity:.72;transition:filter .4s .7s,opacity .4s .7s}/* wk-p26 */
+.dutv .c4.won i b:not(.win){filter:brightness(.86) saturate(.6);opacity:.72;transition:filter .4s .7s,opacity .4s .7s}
 .dutv .c4 i b.win{animation:c4win .7s .7s ease-in-out infinite alternate}
 @keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #F2559A,0 0 34px 8px #F2559A}}
 .dutv .c4 i em{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgba(255,255,255,.85);margin:9px;opacity:0;animation:c4last .3s .75s forwards}@keyframes c4last{to{opacity:1}}
-/* tic tac toe (bdn-p1): marks are drawn with a pen stroke */
+/* tic tac toe: marks are drawn with a pen stroke */
 .dutv .t3{position:relative;display:grid;grid-template-columns:repeat(3,280px);gap:24px;padding:30px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
 .dutv .t3 i{height:280px;border-radius:26px;background:#F3E8D2;box-shadow:inset 0 7px 0 rgba(90,60,20,.12);display:grid;place-items:center;color:var(--pc)}
 .dutv .t3 i svg{width:210px;height:210px}
@@ -64,7 +63,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .u9 .ub.just .big{animation:ubbig .6s cubic-bezier(.2,1.6,.4,1)}@keyframes ubbig{0%{transform:scale(1.7) rotate(-8deg);opacity:0}}
 .dutv .u9 .ub.win .big{background:#FFC1DA;animation:t3win .5s .5s ease-in-out infinite alternate}
 .dutv .u9 .usend{position:absolute;left:0;top:0;width:88px;height:88px;border-radius:14px;border:9px solid var(--tc);box-shadow:0 0 30px var(--tc);pointer-events:none;box-sizing:border-box;opacity:0;z-index:3}
-/* wk-p25 */
+
 .dutv .t3,.dutv .u9{border:0;padding:34px;background:linear-gradient(170deg,#FFB3D3,#F277AD 60%,#E45A99);box-shadow:inset 0 6px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(160,24,88,.35),0 18px 0 #B92A6E,0 44px 60px rgba(0,0,0,.45)}
 .dutv .u9{padding:26px}
 .dutv .t3 i{background:linear-gradient(180deg,#F3E1EC,#FFFBFD 55%);box-shadow:inset 0 12px 16px rgba(130,40,90,.26),inset 0 -4px 0 #fff,0 3px 0 rgba(255,255,255,.6)}
@@ -82,13 +81,13 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps{display:flex;gap:120px;align-items:center}
 .dutv .rps .hd{width:540px;text-align:center}
 .dutv .rps .hand{width:480px;height:480px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));border:9px solid #2A2035;box-shadow:0 14px 0 #2A2035;display:grid;place-items:center;font-size:230px}
-.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}/* bdn-p15 picture and word sit together */.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
+.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}/* picture and word sit together */.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
 .dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #F2559A}
 .dutv .rps .hand.lose{filter:grayscale(.7);opacity:.7}
 .dutv .rps b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:66px;margin-top:22px}
 .dutv .rps small{display:block;font-size:38px;font-weight:900;color:#FFF3DA}
 .dutv .rps .vs{font-family:"SW Display",ui-rounded,sans-serif;font-size:130px;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
-/* rps count (bdn-p1) */
+/* rps count */
 .dutv .rps .hand.shk{animation:rpsk .46s cubic-bezier(.4,0,.6,1) infinite}@keyframes rpsk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(-14deg)}}
 .dutv .rps .hd:last-child .hand.shk{animation-name:rpsk2}@keyframes rpsk2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(14deg)}}
 .dutv .rps .hand.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1)}@keyframes rpsp{0%{transform:scale(.55)}}
@@ -98,7 +97,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .rps .vs{width:340px;text-align:center}
 .dutv .rps .vs.cnt{font-size:96px;animation:rpsc .46s cubic-bezier(.2,1.6,.4,1)}@keyframes rpsc{0%{transform:scale(.3)}}
 .dutv .pips{display:flex;gap:14px;justify-content:center;margin-top:12px}.dutv .pips u{width:34px;height:34px;border-radius:50%;border:5px solid #FFF3DA;box-sizing:border-box}.dutv .pips u.on{background:#FFC1DA;border-color:#F2559A;box-shadow:0 0 16px #F2559A}
-/* mancala (bdn-p1): 48 glass stones that really travel from pit to pit */
+/* mancala: 48 glass stones that really travel from pit to pit */
 .dutv .mc{position:relative;width:1286px;height:640px;border-radius:120px;background:linear-gradient(165deg,#D29A5C,#9A612F 55%,#7A471F);border:7px solid #2A2035;box-shadow:inset 0 10px 0 rgba(255,235,200,.28),0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);box-sizing:border-box}
 .dutv .mc i{position:absolute;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120 78%);box-shadow:inset 0 14px 14px rgba(0,0,0,.5),0 4px 0 rgba(255,230,190,.35);border:6px solid var(--pc);box-sizing:border-box;transition:box-shadow .2s}
 .dutv .mc i.store{border-radius:78px}
@@ -113,7 +112,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .mclab{display:flex;align-items:center;gap:18px;padding:10px 26px 10px 12px;border-radius:60px;background:var(--pc);color:#fff;font-size:42px;font-weight:900;align-self:flex-start;border:5px solid #fff;box-shadow:0 8px 0 rgba(30,20,10,.45);transition:transform .3s,box-shadow .3s;text-shadow:0 2px 0 rgba(0,0,0,.3)}/* bc5-mc */html.tv:not(.tv3d) .mcw{transform:scale(.965);transform-origin:0 50%}.mclab:not(.on){box-shadow:none;border-color:rgba(255,255,255,.55)}
 .dutv .mclab.r{align-self:flex-end}.dutv .mclab.on{opacity:1;transform:scale(1.06)}
 :root .dutv .mclab .av{width:74px!important;height:74px!important;border-radius:50%;background:#fff;border:0!important}
-/* phone */
+
 .duend{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center}.duend b{font-size:30px;font-weight:900}.duend span{font-size:17px;opacity:.8}
 .duph{display:flex;flex-direction:column;gap:14px;align-items:stretch;min-height:calc(100dvh - 128px)}
 .duph .dubox{display:flex;flex-direction:column;gap:14px;margin:auto 0}
@@ -149,9 +148,9 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .u9p .ub button.ok{background:#FFF9D6;box-shadow:inset 0 0 0 2px #FFB21A}
 .duph .u9p .ub .big{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:var(--pc);background:rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
 .duph .rpsp{display:flex;flex-direction:column;gap:12px}
-.duph .rpsp button{height:110px;border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}.duph .rpsp .rpi{width:80px;height:80px;filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}/* wk-p17b */
+.duph .rpsp button{height:110px;border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}.duph .rpsp .rpi{width:80px;height:80px;filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}
 .duph .rpsp button span{font-size:24px}
-.duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}/* wk-p10b */
+.duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .duph .mcb{display:grid;grid-template-columns:50px 1fr 50px;gap:7px;padding:12px 9px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
 .duph .mcb .st{border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);border:3px solid var(--pc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;font-size:25px}
@@ -172,7 +171,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
   function fit(el) { const g = el.querySelector('.dutv'); if (g && g.clientWidth) g.style.setProperty('--gs', Math.min(g.clientWidth / 1920, g.clientHeight / 1080).toFixed(4)) }
   addEventListener('resize', () => { const g = document.querySelector('.dutv'); g && fit(g.parentNode) });
   const TT = { tvc4: 'Connect 4', tvttt: 'Tic Tac Toe', tvuttt: 'Super Tic Tac Toe', tvrps: 'Rock Paper Scissors', tvmanc: 'Mancala' };
-  // bdn-p1: X and O as pen strokes (new ones draw themselves)
+  // X and O as pen strokes (new ones draw themselves)
   const xo = (m, nw) => m === 'X' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o" pathLength="1" d="M18 18L82 82"/><path class="o p2" pathLength="1" d="M82 18L18 82"/><path class="c" pathLength="1" d="M18 18L82 82"/><path class="c p2" pathLength="1" d="M82 18L18 82"/><path class="h" fill="none" d="M17 14.5L35 32.5M80 14.5L63 31.5"/></svg>`
     : m === 'O' ? `<svg class="duxo ${nw ? 'new' : ''}" viewBox="0 0 100 100"><path class="o ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="c ring" pathLength="1" d="M50 14A36 36 0 1 0 50.1 14"/><path class="h" fill="none" d="M17.5 38A35 35 0 0 1 41 15.2"/></svg>` : '';
   const sfx = (k, ms) => setTimeout(() => { try { L.sfx && L.sfx(k) } catch (_) { } }, ms || 0);
@@ -194,7 +193,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
   const wonMsg = (S, p, t) => p.win === 'tie' ? 'It’s a tie!' : p.win ? `${nm(S, p.win)} ${t}` : '';
   const turnMsg = (S, p) => p.phase === 'play' ? `${nm(S, p.turn)}’s turn` : '';
   function wrap(el, inner) { paint(el, `<div class="dutv"><div class="dust">${inner}</div></div>`); fit(el) }
-  /* ---------- Mancala board (bdn-p1): stones keep their identity and are moved one by one ---------- */
+  /* Mancala board: stones keep their identity and are moved one by one */
   const MC = (() => { const SC = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'], PW = 136, PH = 218;
     const at = i => i === 13 ? { x: 38, y: 60, w: 150, h: 506 } : i === 6 ? { x: 1084, y: 60, w: 150, h: 506 } : i < 6 ? { x: 206 + i * 145, y: 336, w: PW, h: PH } : { x: 206 + (12 - i) * 145, y: 72, w: PW, h: PH };
     const spot = (i, k) => { const r = at(i), st = i === 6 || i === 13; let x, y; if (st) { const c = k % 3, w = Math.floor(k / 3); x = r.x + 26 + c * 33 + (w % 2) * 6; y = r.y + 400 - (w % 13) * 27 - (k > 38 ? 13 : 0) } else { const a = k * 2.4 + i, d = k ? 16 + (k % 7) * 5.6 : 4; x = r.x + r.w / 2 - 25 + Math.cos(a) * d; y = r.y + 78 + Math.sin(a) * d * 1.25 } return `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)` };
@@ -226,7 +225,6 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
       if (p.phase !== 'play') { setTimeout(() => { if (!alive()) return; for (let j = 0; j < 6; j++) { toStore(j, 6); toStore(7 + j, 13) } }, t + 100); t += 900 }
       setTimeout(() => { if (alive()) { const S2 = L.state; finish(el, S2 && S2.pub && S2.pub.gid === p.gid ? S2 : S, p, M) } }, t) }
     return { tv(el, S, p) { let M = el.__mc; if (!M || M.gid !== p.gid || !el.contains(M.root)) { el.__hk = null; el.__h = null; M = make(el, S, p) } step(el, S, p, M) } } })();
-  /* ---------- TV ---------- */
   const TV = {
     tvc4(el, S, p) { const win = new Set(p.line || []), lr = p.last == null ? 0 : Math.floor(p.last / 7), dt = (.42 + lr * .07).toFixed(2);
       let go = 0; onMove(el, p, () => { go = 1; sfx('clack', dt * 620); sfx('tok', dt * 880); if (p.win && p.win !== 'tie') sfx('strike', 750) });
@@ -247,7 +245,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
       // the square you played flies out and becomes the next board, so the rule explains itself
       if (moved && p.nb != null && p.phase === 'play' && p.last != null) { const u = el.querySelector('.u9'), fly = u && u.querySelector('.usend'), ubs = u && u.querySelectorAll('.ub'); if (fly && ubs) { const a = ubs[Math.floor(p.last / 9)], c = a.querySelectorAll('i')[p.last % 9], d = ubs[p.nb];
         const x0 = a.offsetLeft + a.clientLeft + c.offsetLeft, y0 = a.offsetTop + a.clientTop + c.offsetTop;
-        /* rv10-uttt: a small filled square flies over and opens up on the next board only when it gets there */ const mx = d.offsetLeft + d.offsetWidth / 2 - 44, my = d.offsetTop + d.offsetHeight / 2 - 44, T = (x, y) => `translate(${x}px,${y}px)`, sm = { width: '88px', height: '88px', background: 'color-mix(in srgb,var(--tc) 45%,transparent)' };
+        /* a small filled square flies over and opens up on the next board only when it gets there */ const mx = d.offsetLeft + d.offsetWidth / 2 - 44, my = d.offsetTop + d.offsetHeight / 2 - 44, T = (x, y) => `translate(${x}px,${y}px)`, sm = { width: '88px', height: '88px', background: 'color-mix(in srgb,var(--tc) 45%,transparent)' };
         fly.animate([{ opacity: 1, transform: T(x0, y0), ...sm }, { opacity: 1, transform: T(x0, y0), ...sm, offset: .25 }, { opacity: 1, transform: T(mx, my), ...sm, offset: .7 }, { opacity: 0, transform: T(d.offsetLeft, d.offsetTop), width: d.offsetWidth + 'px', height: d.offsetHeight + 'px', background: 'transparent' }], { duration: 950, easing: 'ease-in-out' }) } } },
     tvrps(el, S, p) { const H = RPSI, id = p.gid + ':' + p.rd, now = Date.now();
       // rock, paper, scissors, shoot! three shakes with the words, then both hands open
@@ -264,8 +262,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
       wrap(el, `<div class="dubd" style="width:1920px;left:0;top:120px;height:800px"><div class="rps" style="gap:60px">${hand(p.P[0])}${vs}${hand(p.P[1])}</div></div><div style="position:absolute;left:0;right:0;top:40px;text-align:center"><div class="duttl" style="font-size:96px">Rock Paper Scissors</div><div class="dusub">First to 3 wins</div></div><div class="dumsg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:1000px">${msg}</div>`) },
     tvmanc(el, S, p) { MC.tv(el, S, p) },
   };
-  /* ---------- phone ---------- */
-  // the three hands stay on the page the whole round, yours lit once you picked (wk-p10b)
+  // the three hands stay on the page the whole round, yours lit once you picked
   const rpsRow = (p, me) => { const mine = p.locked[me] || !!p.show, k0 = p.show ? p.show[me] : p.locked[me] && RPK.id === p.gid + ':' + p.rd ? RPK.v : ''; return `<div class="rpsp ${k0 ? 'lk' : ''}">${[['r', RPSI.r, 'Rock'], ['p', RPSI.p, 'Paper'], ['s', RPSI.s, 'Scissors']].map(([k, e, t]) => `<button class="${k === k0 ? 'on' : ''}" data-a="du" data-v='{"a":"pick","v":"${k}"}' ${mine ? 'disabled' : ''}>${e}<span>${t}</span></button>`).join('')}</div>` }, RPK = { id: '', v: '' };
   const PH = {
     tvc4(S, p, me, my) { const full = c => !!p.b[c];
@@ -287,8 +284,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
   };
   // both players at a glance on the phone: face, name, disc or mark, score
   const two = (S, p, key, me) => `<div class="dutwo">${[me, p.P.find(x => x !== me)].map(s => { const i = p.P.indexOf(s), v = key === 'tvc4' ? '<u></u>' : key === 'tvttt' ? p.wins[s] : key === 'tvuttt' ? p.scores[s] : key === 'tvrps' ? p.wins[s] - (p.show && p.show.w === s && (p.at || 0) > L.now() ? 1 : 0) : p.b[i ? 13 : 6]; return `<div class="${key !== 'tvrps' && p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${s === me ? 'You' : nm(S, s)}</b><em>${v}</em></div>` }).join('')}</div>`;
-  /* wk-p81 Rock Paper Scissors on one phone held upright: the whole screen is the table. Your pick sits on your plate, theirs waits under a lid,
-     three beats, the lid flies off and the winner really crushes, covers or cuts. Rules untouched, no characters on the table. Off: window.__wkOff */
+  /* Rock Paper Scissors on one phone held upright: the whole screen is the table. Your pick sits on your plate, theirs waits under a lid, three beats, the lid flies off and the winner really crushes, covers or cuts. Rules untouched, no characters on the table. Off: window.__wkOff */
   const RX = { el: null, iv: 0, id: '', run: '', done: '', tm: [], v: '' };
   const rxOK = S => { try { const p = S.pub, o = p.P.find(x => x !== L.seat); return !window.__wkOff && S.key === 'tvrps' && !!window.TV3D_CFG && !/\/tv/.test(location.pathname) && innerHeight > innerWidth * 1.15 && !!((S.seats || {})[o] || {}).bot && (p.over ? !!RX.el && Date.now() - p.over.at < 1700 : p.phase === 'play') } catch (_) { return false } };
   const rxRM = (() => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches } catch (_) { return false } })();
@@ -369,7 +365,6 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
     d.querySelector('.rpqd').addEventListener('click', e => { const b = e.target.closest('button'), p = L.state && L.state.pub; if (!b || !p || p.show || p.locked[L.seat] || RX.v) return; e.stopPropagation(); const id = p.gid + ':' + p.rd; RPK.id = id; RPK.v = b.dataset.k; rxPick(b.dataset.k, id); L.sfx('pop'); L.buzz && L.buzz(15); d.querySelector('.rpqd').classList.add('lk'); b.classList.add('on'); L.g('pick', { v: b.dataset.k }) });
     RX.iv = setInterval(() => { try { const S = L.state; if (!RX.el) return; if (!S || S.key !== 'tvrps' || !rxOK(S)) rxOff(); else rxHud(S) } catch (e) { console.error('rpx', e); window.__wkOff = 1; rxOff() } }, 150);
   }
-  /* end wk-p81 */
   function mk(key) {
     return {
       title: TT[key], hideHost: true, noBubble: true, noLeadBan: true,

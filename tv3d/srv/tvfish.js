@@ -1,8 +1,8 @@
 /* Made by tools/one-phone-rules.js from server/games/tvfish.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// fish-tv-p1 Go Fish on the TV (Dec 3), 1-6 players. Same rules as the phone game: on your turn pick a card from your hand
-// and a player to ask. If they have that rank they hand over every one and you go again. If not, Go Fish: draw from the pond,
-// and if you fish up the rank you asked for, go again. Four of a kind is a book. Most books wins (ties share it). Solo plays a computer.
+// Go Fish on the TV, 1-6 players. Same rules as the phone game: on your turn pick a card from your hand
+// a player to ask. If they have that rank they hand over every one and you go again. If not, Go Fish: draw from the pond
+// if you fish up the rank you asked for, go again. Four of a kind is a book. Most books wins (ties share it). Solo plays a computer.
 'use strict';
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['S', 'H', 'D', 'C'];
 const TURN_MS = 40000, STEP_MS = 1600;

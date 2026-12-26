@@ -1,4 +1,4 @@
-/* tvpuz-p1 Word Search and Crossword on the TV (Dec 16). TV: the puzzle big. Phones: your own grid / the clues. */
+/* Word Search and Crossword on the TV. TV: the puzzle big. Phones: your own grid / the clues. */
 (function () {
   const { esc } = L;
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
@@ -42,8 +42,8 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
 .pztv .xwc div.c{display:flex;gap:12px;align-items:baseline;font-size:30px;font-weight:800;line-height:1.2;padding:8px 12px;border-radius:14px;margin-bottom:6px;background:rgba(0,0,0,.25)}
 .pztv .xwc div.c b{font-family:"SW Display",ui-rounded,sans-serif;font-size:32px;color:#FFC1DA;min-width:34px}
 .pztv .xwc div.c.s{background:var(--pc);color:#1E2233}
-.pztv .xwc div.c.s b{color:#1E2233} /* jf-puz: readable on the pink stage */ .pztv .pzmsg{background:#2A2D3A!important;color:#fff!important;border-bottom-color:#F2559A!important} .pztv .pzsub{color:#B04A7A!important}.pztv .pzsub b{color:#C2337A!important} .pztv .wsw{background:#2A2D3A!important} .pztv .xwc div.c:not(.s){background:#fff!important;color:#2A2D3A!important;box-shadow:0 2px 8px rgba(176,74,122,.14)} .pztv .xwc h3{color:#C2337A!important} 
-/* phone */
+.pztv .xwc div.c.s b{color:#1E2233} /* readable on the pink stage */ .pztv .pzmsg{background:#2A2D3A!important;color:#fff!important;border-bottom-color:#F2559A!important} .pztv .pzsub{color:#B04A7A!important}.pztv .pzsub b{color:#C2337A!important} .pztv .wsw{background:#2A2D3A!important} .pztv .xwc div.c:not(.s){background:#fff!important;color:#2A2D3A!important;box-shadow:0 2px 8px rgba(176,74,122,.14)} .pztv .xwc h3{color:#C2337A!important} 
+
 .pzph{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .pzph .pzpill{padding:10px 12px;border-radius:14px;background:#F4F0FA;font-weight:900;text-align:center;font-size:17px;display:flex;justify-content:space-between;gap:8px}
 .pzph .pzpill.go{background:#FFC1DA}
@@ -76,7 +76,6 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   const left = dl => { const s = Math.max(0, Math.ceil((dl - (L.now ? L.now() : Date.now())) / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` };
   setInterval(() => { document.querySelectorAll('[data-pzdl]').forEach(e => { e.textContent = left(+e.dataset.pzdl) }) }, 500);
   const players = (S, p) => `<div class="pzpl">${p.P.map(s => `<div class="pzp" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`).join('')}</div>`;
-  /* ---------- TV ---------- */
   function tvWs(el, S, p) { const n = p.n, Z = 72, ctr = i => [(i % n) * Z + Z / 2, Math.floor(i / n) * Z + Z / 2];
     const lines = p.words.filter(w => p.found[w.w]).map(w => { const [x1, y1] = ctr(w.cells[0]), [x2, y2] = ctr(w.cells[w.cells.length - 1]); return `<line class="${p.last && p.last.w === w.w ? 'new' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colOf(S, p.found[w.w])}"/>` }).join('') + (p.hint && p.phase === 'play' ? (([hx, hy]) => `<circle class="wshint" cx="${hx}" cy="${hy}" r="32"/>`)(ctr(p.hint.i)) : '') + (p.phase === 'end' ? p.words.filter(w => !p.found[w.w]).map(w => { const [x1, y1] = ctr(w.cells[0]), [x2, y2] = ctr(w.cells[w.cells.length - 1]); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B9B2C6"/>` }).join('') : '');
     const cells = p.grid.split('').map(c => `<i>${c}</i>`).join('');
@@ -94,7 +93,6 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
     paint(el, `<div class="pztv xw"><div class="pzst"><div class="pzbd"><div class="xwg" style="grid-template-columns:repeat(${p.C},160px)">${cells}</div></div>
       <div class="pzside"><div><div class="pzttl">Crossword</div><div class="pzsub"><span>Solve it together · ${solved} of ${p.words.length}</span>${p.phase === 'play' ? `<b data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div></div>${players(S, p)}
       <div class="xwc"><div><h3>Across</h3>${p.words.filter(w => !w.d).map(clue).join('')}</div><div><h3>Down</h3>${p.words.filter(w => w.d).map(clue).join('')}</div></div>${msg ? `<div class="pzmsg">${msg}</div>` : ''}</div></div></div>`); fit(el) }
-  /* ---------- phone ---------- */
   let drag = null; const X = { pick: null, txt: '' };
   function phWs(S, p, me) { const own = {}; p.words.forEach(w => { if (p.found[w.w]) w.cells.forEach(i => own[i] = colOf(S, p.found[w.w])) });
     const mine = p.scores[me] || 0, nf = Object.keys(p.found).length;
@@ -141,5 +139,5 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   }
   for (const k of Object.keys(TT)) L.game(k, mk(k));
 })();
-;(function(){try{if(document.getElementById('uni8-tvpuz'))return;var st=document.createElement('style');st.id='uni8-tvpuz';st.textContent='html.tv .pztv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* uni8-p1 */
-;(function(){try{if(document.getElementById('ptc-puz'))return;var st=document.createElement('style');st.id='ptc-puz';st.textContent='.pztv .wshint{fill:none;stroke:#F2559A;stroke-width:7px;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pzph .wsp i.hnt{box-shadow:inset 0 0 0 3px #F2559A}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})(); /* ptc-p1 */
+;(function(){try{if(document.getElementById('uni8-tvpuz'))return;var st=document.createElement('style');st.id='uni8-tvpuz';st.textContent='html.tv .pztv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();
+;(function(){try{if(document.getElementById('ptc-puz'))return;var st=document.createElement('style');st.id='ptc-puz';st.textContent='.pztv .wshint{fill:none;stroke:#F2559A;stroke-width:7px;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pzph .wsp i.hnt{box-shadow:inset 0 0 0 3px #F2559A}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';(document.head||document.documentElement).appendChild(st)}catch(_){}})();

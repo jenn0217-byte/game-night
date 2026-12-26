@@ -1,10 +1,4 @@
-/* tennis-tv-p1 + tnw-p1 (Dec 15) Tennis on the TV, Wii Sports style: doubles on a sunny grass court (three.js).
-   TV: the court from behind your side (split screen when two people play against each other). Every player is their own
-   3D character with a racket in the hand; they run to the ball on their own and swing when the phone says so.
-   Lavi (the real 3D Lavi, rendered to pictures from her rig) sits by the umpire chair, trots out for stray balls, picks
-   them up in her mouth, carries them to the basket and sits back down. She never speaks.
-   Phones: the racket. Hold the big button and swing as the ball reaches you (no motion: tap, swipe up for topspin,
-   down for a lob). Serve: press to toss the ball up, swing as it drops. The server judges the timing on its own clock. */
+/* TV: the court from behind your side (split screen when two people play against each other). Every player is their own 3D character with a racket in the hand; they run to the ball on their own and swing when the phone says so. Lavi (the real 3D Lavi, rendered to pictures from her rig) sits by the umpire chair, trots out for stray balls, picks them up in her mouth, carries them to the basket and sits back down. Phones: the racket. Hold the big button and swing as the ball reaches you (no motion: tap, swipe up for topspin, down for a lob). Serve: press to toss the ball up, swing as it drops. The server judges the timing on its own clock. */
 (function () {
   const { esc } = L, K = window.SWK, TM = window.TMK; if (!K || !TM) return;
   const { paint, clamp, colOf } = K;
@@ -69,7 +63,7 @@
 .tnlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.tnlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.tnlist div b{margin-left:auto}.tnlist .av{width:30px;height:30px}
 `; document.head.appendChild(st) }
 
-  /* ---------- poses (degrees about the body's own axes, as gn3d's Person.over) ---------- */
+  /* poses (degrees about the body's own axes, as gn3d's Person.over) */
   const P0 = {
     ready: { spine: [['x', 14]], upper_armR: [['z', -35], ['x', -40]], forearmR: [['x', -40]], upper_armL: [['z', 35], ['x', -40]], forearmL: [['x', -40]] },
     readyL: { thighL: [['x', -25]], thighR: [['x', -25]], shinL: [['x', 30]], shinR: [['x', 30]] },
@@ -91,14 +85,13 @@
     return o;
   }
   const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-  function track(keys, t) { // keys: [[time, pose], ...] sorted
+  function track(keys, t) { // keys: [[time, pose],...] sorted
     if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i]; return mix(a, b, ease((t - t0) / (t1 - t0))) } return keys[keys.length - 1][1];
   }
-  /* tnw-p2 full-body swings: shoulders and hips turn, weight shifts back then forward, the free arm balances, the wrist lags
-     and snaps, follow-through over the shoulder, then back to the bouncy ready stance. Keys in seconds, 0 = racket meets ball. */
+  /* full-body swings: shoulders and hips turn, weight shifts back then forward, the free arm balances, the wrist lags and snaps, follow-through over the shoulder, then back to the bouncy ready stance. Keys in seconds, 0 = racket meets ball. */
   const K_ = o => o; // readability
-  const LEG = (a, b, c, d) => ({ thighL: [['x', a]], shinL: [['x', b]], thighR: [['x', c]], shinR: [['x', d]] }); // tnmoves-p1
-  const SW2 = /* tnmoves-p2 */ {
+  const LEG = (a, b, c, d) => ({ thighL: [['x', a]], shinL: [['x', b]], thighR: [['x', c]], shinR: [['x', d]] });
+  const SW2 =  {
   ready: {"hips": [["y", 0]], "spine": [["x", 16], ["y", 0]], "chest": [["y", 0]], "upper_armR": [["z", -12], ["x", -38]], "forearmR": [["x", -62]], "handR": [["x", -55]], "upper_armL": [["z", 14], ["x", -34]], "forearmL": [["x", -70], ["z", -35]], "handL": [["x", 0]], "thighL": [["x", -28]], "shinL": [["x", 34]], "thighR": [["x", -28]], "shinR": [["x", 34]]},
   fhPrep: {"hips": [["y", -45]], "spine": [["x", 12], ["y", -25]], "chest": [["y", -15]], "upper_armR": [["z", -40], ["x", 30]], "forearmR": [["x", -110]], "handR": [["x", -40]], "upper_armL": [["x", -80], ["y", -35]], "forearmL": [["x", -30]], "handL": [["x", 0]], "thighL": [["x", -18]], "shinL": [["x", 24]], "thighR": [["x", -38]], "shinR": [["x", 50]]},
   fhLoad: {"hips": [["y", -38]], "spine": [["x", 12], ["y", -20]], "chest": [["y", -12]], "upper_armR": [["z", -45], ["x", 35]], "forearmR": [["x", -90]], "handR": [["x", -20]], "upper_armL": [["x", -75], ["y", -25]], "forearmL": [["x", -30]], "handL": [["x", 0]], "thighL": [["x", -24]], "shinL": [["x", 30]], "thighR": [["x", -42]], "shinR": [["x", 54]]},
@@ -114,7 +107,7 @@
   volPrep: {"hips": [["y", -10]], "spine": [["x", 20], ["y", -15]], "chest": [["y", -5]], "upper_armR": [["z", -45], ["y", -10], ["x", -20]], "forearmR": [["x", -70]], "handR": [["x", -60]], "upper_armL": [["z", 15], ["x", -45]], "forearmL": [["x", -60]], "handL": [["x", 0]], "thighL": [["x", -45]], "shinL": [["x", 56]], "thighR": [["x", -40]], "shinR": [["x", 50]]},
   volHit: {"hips": [["y", 0]], "spine": [["x", 22], ["y", 0]], "chest": [["y", 0]], "upper_armR": [["z", -50], ["y", 30], ["x", -30]], "forearmR": [["x", -40]], "handR": [["x", -50]], "upper_armL": [["z", 20], ["x", -40]], "forearmL": [["x", -60]], "handL": [["x", 0]], "thighL": [["x", -55]], "shinL": [["x", 60]], "thighR": [["x", -25]], "shinR": [["x", 40]]},
 };
-  const RDY = SW2.ready; // tnmoves-p1: relaxed ready, both hands at the racket
+  const RDY = SW2.ready; // relaxed ready, both hands at the racket
   const SWINGS = { // time 0 = the ball leaves the racket
     fh: [[-.75, RDY], [-.42, SW2.fhPrep], [-.12, SW2.fhLoad], [0, SW2.fhHit], [.24, SW2.fhFin], [.5, SW2.fhFin], [.95, RDY]],
     bh: [[-.75, RDY], [-.42, SW2.bhPrep], [-.1, mix(SW2.bhPrep, SW2.bhHit, .4)], [0, SW2.bhHit], [.24, SW2.bhFin], [.5, SW2.bhFin], [.95, RDY]],
@@ -122,12 +115,9 @@
     sv: [[-.9, RDY], [-.55, SW2.svTroph], [-.14, SW2.svDrop], [0, SW2.svHit], [.26, SW2.svFin], [.55, SW2.svFin], [1.0, RDY]],
   };
 
-  /* ---------- the court ---------- */
-  const GA = { gfxDs: 2.4, gfxLvl: document.documentElement.classList.contains('tn3d') && !window.__gfxTV ? 1 : 2 }; /* lavi-finish-p1 */
-  /* gfx-p2 (Mini Golf graphics pass, Dec 18): a screen finish on top of the same 3D scene, nothing in the course changes.
-     Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots,
-     smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette).
-     Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  /* the court */
+  const GA = { gfxDs: 2.4, gfxLvl: document.documentElement.classList.contains('tn3d') && !window.__gfxTV ? 1 : 2 };
+  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
@@ -178,7 +168,7 @@
 
         c += texture2D(tB, vUv).rgb * uBl;
         float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, uSat);
-        c = max(c, 0.); c = c + (c - .5) * .06; // crisp: no brightening (Jen Dec 18 20:37Z "blurry and way too light")
+        c = max(c, 0.); c = c + (c - .5) * .06; // crisp, no brightening
         c *= vec3(1.015, 1.0, .985);                            // a touch warm
         vec2 q = vUv - .5; c *= mix(1., smoothstep(.95, .25, length(q * vec2(1.1, 1.))), .22 * uDim); // soft vignette
         c += (h12(gl_FragCoord.xy) - .5) / 255.;               // no banding in the sky
@@ -189,13 +179,13 @@
       main = new T.WebGLRenderTarget(w, h, { type: HF, samples: 4, depthBuffer: true }); main.depthTexture = new T.DepthTexture(w, h); main.depthTexture.type = T.FloatType;
       main.isXRRenderTarget = true; main.texture.colorSpace = T.SRGBColorSpace; /* three then draws exactly as on screen (same tone + colour, glows blend the same), just into our picture */
       aoT = mk(w >> 1, h >> 1, { type: T.UnsignedByteType }); b1 = mk(w >> 2, h >> 2); b2 = mk(w >> 2, h >> 2); b3 = mk(w >> 3, h >> 3); c1 = mk(w >> 2, h >> 2); c2 = mk(w >> 2, h >> 2) };
-    // a soft rim of light around characters (the Nintendo toy look), and optional no-outline look (window.__gfxInk = 0)
+    // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => { if (m.userData.gfRim || /hair|brow|lash/i.test(m.name || '') || m.side === T.BackSide || m.transparent || m.alphaTest > 0 || m.alphaMap ||  !(m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial || m.isMeshToonMaterial)) return; m.userData.gfRim = 1;
       const ob = m.onBeforeCompile; m.onBeforeCompile = function (p, r) { if (ob) ob.call(this, p, r); if (p.fragmentShader.indexOf(RIM) < 0) return;
         p.fragmentShader = p.fragmentShader.replace(RIM, 'outgoingLight += vec3(1., .96, .9) * pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 3.2) * .3;\n' + RIM) };
       const ck = m.customProgramCacheKey; m.customProgramCacheKey = function () { return (ck ? ck.call(this) : '') + 'gfrim1' }; m.needsUpdate = true };
-    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) /* Jen Dec 18 15:23Z picked Nintendo style, no outlines */;
+    GA.gfxLook = scn => { const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < .3), ink = night ? 1 : (window.__gfxInk != null ? +window.__gfxInk : 0) ;
       scn.traverse(o => { if (!o.isMesh) return; let f = o; while (f && !f.userData.fig) f = f.parent;
         if (f && window.__gfxRim !== 0 && !/hair|brow|lash|liner|eye/i.test((o.name || '') + ' ' + (o.parent && o.parent.name || ''))) [].concat(o.material).forEach(m => m && rimify(m));
         const isInk = o.userData.ink || (o.material && !Array.isArray(o.material) && o.material.side === T.BackSide && o.material.color && o.material.color.getHSL({}).l < .3);
@@ -240,7 +230,7 @@
     const sc = new T.Scene(); try { GA.gfx(R, T, sc) } catch (e) { console.warn('gfx', e) }
     sc.add(new T.HemisphereLight(0xffffff, 0x6a8a4a, 1.25));
     const sun = new T.DirectionalLight(0xfff4e0, 2.4); sun.position.set(-10, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -16; shc.right = 16; shc.top = 20; shc.bottom = -20; shc.near = 1; shc.far = 60; sun.shadow.bias = -.0004; sc.add(sun);
-    const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) SCN1.sky(T, sc, { r: 170, seed: 21, clouds: 10, hills: 1 });
+    const SCN1 = window.SCN && SCN.on() ? SCN : null;  if (SCN1) SCN1.sky(T, sc, { r: 170, seed: 21, clouds: 10, hills: 1 });
     const sky = new T.Mesh(new T.SphereGeometry(120, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: C(8, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3d8fe0'); gr.addColorStop(.45, '#8fcaf5'); gr.addColorStop(.52, '#e6f6ff'); gr.addColorStop(1, '#e6f6ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) })); if (!SCN1) sc.add(sky);
     const cloud = C(512, 256, g => { g.fillStyle = '#fff'; for (const [x, y, r] of [[130, 160, 70], [220, 120, 90], [320, 150, 75], [400, 170, 55], [260, 180, 80]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } });
     for (const [x, y, z, s] of SCN1 ? [] : [[-40, 26, -90, 40], [30, 32, -95, 50], [70, 22, -80, 34], [-80, 30, -60, 40], [40, 28, 90, 44], [-50, 24, 85, 38]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s / 2), new T.MeshBasicMaterial({ map: cloud, transparent: true, opacity: .92, depthWrite: false, fog: false })); m.position.set(x, y, z); m.lookAt(0, y, 0); sc.add(m) }
@@ -266,7 +256,7 @@
     const leaf = [0x3e9a3a, 0x4aa845, 0x358a33, 0x55b04a].map(c => new T.MeshStandardMaterial({ color: c, roughness: .8 })), trunk = new T.MeshStandardMaterial({ color: 0x7a5236 });
     let rs = 7; const rnd = () => ((rs = (rs * 16807) % 2147483647) / 2147483647);
     const tree = (x, z, s) => { const g = new T.Group(); const t = new T.Mesh(new T.CylinderGeometry(.25 * s, .35 * s, 2.2 * s, 8), trunk); t.position.y = 1.1 * s; g.add(t); for (const [dx, dy, dz, r] of [[0, 3.2, 0, 1.6], [.9, 2.6, .3, 1.1], [-.9, 2.7, -.2, 1.2], [0, 4.2, 0, 1.1]]) { const b = new T.Mesh(new T.IcosahedronGeometry(r * s, 2), leaf[(rnd() * 4) | 0]); b.position.set(dx * s, dy * s, dz * s); g.add(b) } g.position.set(x, 0, z); sc.add(g) };
-    if (SCN1) { /* scn-p1: two rows of full trees, clipped hedges behind the walls, a crowd on the bench */
+    if (SCN1) { /* two rows of full trees, clipped hedges behind the walls, a crowd on the bench */
       const Q = SCN1.rng(19), tr = [], bs = [], K = i => i % 5 === 2 ? 2 : i % 7 === 4 ? 1 : 0; for (const s of [-1, 1]) { for (let i = 0; i < 17; i++) tr.push({ x: -36 + i * 4.5 + Q() * 1.6, z: s * (GL / 2 + 4.2 + Q() * 2.4), h: 6.4 + Q() * 2.2, k: K(i) }); for (let i = 0; i < 15; i++) tr.push({ x: -38 + i * 5.4 + Q() * 2, z: s * (GL / 2 + 10 + Q() * 4), h: 8.6 + Q() * 2.6, k: K(i + 3) }); for (let i = 0; i < 20; i++) bs.push([-GW / 2 - 6 + i * (GW + 12) / 19 + Q() * .4, s * (GL / 2 + 1.1 + Q() * .3), .85 + Q() * .3]) }
       for (const s of [-1, 1]) for (let i = 0; i < 12; i++) tr.push({ x: s * (GW / 2 + (s > 0 ? 4.6 : 9) + Q() * 3), z: -24 + i * 4.4 + Q() * 1.6, h: 6.6 + Q() * 2.6, k: K(i + 1) }); for (let i = 0; i < 14; i++) bs.push([GW / 2 + 1.1 + Q() * .3, -GL / 2 + i * GL / 13, .8 + Q() * .3]);
       SCN1.trees(T, sc, tr, { near: 1 }).forEach(m => { m.castShadow = false }); SCN1.bushes(T, sc, bs);
@@ -286,7 +276,7 @@
     const ballM = new T.MeshStandardMaterial({ color: 0xdcf542, roughness: .6, emissive: 0x2a3300 });
     const basket = new T.Mesh(new T.CylinderGeometry(.28, .22, .4, 16, 1, true), new T.MeshStandardMaterial({ color: 0x8a8a8a, metalness: .6, roughness: .3, side: T.DoubleSide, wireframe: true })); basket.position.set(CW / 2 + 2.4, .2, 4.6); sc.add(basket);
     const pile = []; for (let i = 0; i < 12; i++) { const b = new T.Mesh(new T.SphereGeometry(.07, 14, 10), ballM); b.position.set(CW / 2 + 2.4 + (rnd() - .5) * .3, .3 + (i > 6 ? .1 : 0) + rnd() * .06, 4.6 + (rnd() - .5) * .3); b.visible = i < 6; sc.add(b); pile.push(b) }
-    const racket = col => { const g = new T.Group(), fr = new T.MeshStandardMaterial({ color: new T.Color(col), roughness: .3, metalness: .25 }), hm = new T.MeshStandardMaterial({ color: 0x2a2a3a, roughness: .55 }); /* tnmoves-p1 chunkier tennis racket */
+    const racket = col => { const g = new T.Group(), fr = new T.MeshStandardMaterial({ color: new T.Color(col), roughness: .3, metalness: .25 }), hm = new T.MeshStandardMaterial({ color: 0x2a2a3a, roughness: .55 }); /* chunkier tennis racket */
       const h = new T.Mesh(new T.CylinderGeometry(.026, .03, .22, 8), hm); h.position.y = .1; g.add(h);
       const cap = new T.Mesh(new T.CylinderGeometry(.034, .034, .025, 8), fr); cap.position.y = -.005; g.add(cap);
       for (const sx of [-1, 1]) { const th = new T.Mesh(new T.CylinderGeometry(.016, .018, .17, 8), fr); th.position.set(sx * .045, .28, 0); th.rotation.z = -sx * .42; g.add(th) }
@@ -303,7 +293,7 @@
     W.raf = requestAnimationFrame(loop); return W;
   }
 
-  /* ---------- Lavi, the ball girl: pictures of the 3D Lavi from her rig (art/tennis/lavi.json), never speaks ---------- */
+  /* Lavi, the ball girl: pictures of the 3D Lavi from her rig (art/tennis/lavi.json), never speaks */
   function lavi(T) {
     const LV = W.lv = { ok: false, x: CW / 2 + .95, z: 5.25, post: [CW / 2 + .95, 5.25], bin: [CW / 2 + 2.4, 5.1], q: [], mode: 'sit', hd: -Math.PI / 2 /* faces the court */, t: 0, fr: 'sl100' };
     fetch('./art/tennis/lavi.json?v=1').then(r => r.json()).then(j => {
@@ -311,7 +301,6 @@
         tx.colorSpace = T.SRGBColorSpace; tx.repeat.set(1 / j.cols, 1 / j.rows); tx.magFilter = T.LinearFilter;
         const m = new T.SpriteMaterial({ map: tx, transparent: true, alphaTest: .3 }), sp = new T.Sprite(m), hh = j.h * j.upp, ww = j.w * j.upp;
         sp.center.set(.5, j.foot / j.h); sp.scale.set(ww, hh, 1); W.sc.add(sp); LV.sp = sp; LV.tx = tx;
-        /* tnw-p3 shadow shaped like her: her own picture laid flat on the grass, black, stretched away from the sun like the players' shadows */
         const sh = new T.Group(), sg = new T.PlaneGeometry(ww, hh); sg.translate(0, hh / 2 - j.foot * j.upp, 0);
         const sm = new T.Mesh(sg, new T.MeshBasicMaterial({ map: tx, color: 0x000000, transparent: true, opacity: .34, alphaTest: .3, depthWrite: false }));
         const sd = new T.Vector3(-10, 22, 12).normalize(); sm.rotation.x = -Math.PI / 2; sm.scale.y = Math.hypot(sd.x, sd.z) / sd.y; sm.position.y = .014; sh.add(sm);
@@ -352,7 +341,7 @@
     return [clamp(x, -GW / 2 + .7, GW / 2 - .7), clamp(z, -GL / 2 + .7, GL / 2 - .7)];
   }
 
-  /* ---------- play ---------- */
+  /* play */
   const zOf = (p, sl, d) => sgn(tOf(sl)) * (d == null ? 1 : d) * ZB;
   function at(p, b, t) { // ball position at server time t: out of the racket, a bounce in the other half, up to hitting height
     const z0 = zOf(p, b.from, b.d0), z1 = zOf(p, b.to, b.d1), x0 = b.x0 * XW, x1 = b.x1 * XW;
@@ -389,7 +378,7 @@
     const r = W.cv.getBoundingClientRect(), pr = W.R.getPixelRatio(); if (r.width && (W.cv.width !== Math.round(r.width * pr) || W.cv.height !== Math.round(r.height * pr))) W.R.setSize(r.width, r.height, false);
     const S = L.state, p = S && S.key === 'tvtennis' && S.pub; let t = L.now();
     const live = p && p.slots && p.phase !== 'setup' && p.phase !== 'end';
-    const rp = W.replay; // a slow replay of the last winner: draw from the recording
+    const rp = W.replay;
     if (live) {
       let b = p.ball && t >= p.ball.t0 ? p.ball : p.prev; if (p.phase === 'serve' || p.phase === 'intro' || p.phase === 'fault') b = null;
       if (p.phase === 'point' && p.last && p.last.ball && W.ptK === p.last.k) b = p.last.ball;
@@ -404,10 +393,10 @@
       }
       for (const sl of SL) {
         const hm = home(p, sl); if (!W.pos[sl]) W.pos[sl] = hm.slice();
-        const ps = W.pos[sl], tgt = tx && tx[0] === sl ? [tx[1], hm[1]] : hm, ch = !!(tx && tx[0] === sl); /* gnfol-p1: speed up, run, slow down */
+        const ps = W.pos[sl], tgt = tx && tx[0] === sl ? [tx[1], hm[1]] : hm, ch = !!(tx && tx[0] === sl); /* speed up, run, slow down */
         const dX = tgt[0] - ps[0], dZ = tgt[1] - ps[1], far = Math.hypot(dX, dZ), wS = Math.min(ch ? 9.5 : 5.6, far * 7) / Math.max(far, .001), aK = Math.min(1, dt * (ch ? 14 : 7)); ps.vx = (ps.vx || 0) + (dX * wS - (ps.vx || 0)) * aK; ps.vz = (ps.vz || 0) + (dZ * wS - (ps.vz || 0)) * aK; ps[0] += ps.vx * dt; ps[1] += ps.vz * dt; ps.mv = Math.hypot(ps.vx, ps.vz); ps.run = (ps.run || 0) + (clamp((ps.mv - .3) / 1.6, 0, 1) - (ps.run || 0)) * Math.min(1, dt * 14);
       }
-      for (const t of ['A', 'B']) { const [a, b2] = SL.filter(x => tOf(x) === t), pa = W.pos[a], pb = W.pos[b2]; if (!pa || !pb) continue; // tnmoves-p1: teammates keep a gap
+      for (const t of ['A', 'B']) { const [a, b2] = SL.filter(x => tOf(x) === t), pa = W.pos[a], pb = W.pos[b2]; if (!pa || !pb) continue; // teammates keep a gap
         const ddx = pb[0] - pa[0], ddz = pb[1] - pa[1], d = Math.hypot(ddx, ddz), MIN = 1.3; if (d < MIN) { const mv = tx && tx[0] === a ? pb : tx && tx[0] === b2 ? pa : pb, sg = mv === pb ? 1 : -1, ux = d > .01 ? ddx / d : 1; mv[0] += sg * ux * (MIN - d); if (d < .01) mv[0] += sg * MIN } }
       for (const sl of SL) {
         const rr = fig(p, sl), s = p.slots[sl] && p.slots[sl].s; if (!rr) continue;
@@ -426,7 +415,7 @@
         else if (p.phase === 'serve' && sl === p.server) pose = p.toss ? track(SWINGS.sv, -.75 + clamp((t - p.toss) / 1000, 0, .6)) : mix(rdy, SW2.svTroph, .35);
         if (pose === rdy && W.rel && W.rel[sl]) { const k = (now - W.rel[sl].t) / 400; if (k < 1) pose = mix(W.rel[sl].p, rdy, ease(k)) } // ease back instead of snapping
         W.last2 = W.last2 || {}; if (pose !== rdy) { W.rel = W.rel || {}; W.rel[sl] = { t: now, p: pose } }
-        const moving = ps.run > .03, want = 'idle'; /* tnmoves-p1: legs are driven below (run / side step) */
+        const moving = ps.run > .03, want = 'idle'; /* legs are driven below (run / side step) */
         if (rr.p.anim !== want) rr.p.play(want);
         if (moving) { const up = {}; for (const n in pose) if (!/^(thigh|shin|foot)/.test(n)) up[n] = pose[n]; up.spine = [...(up.spine || []).filter(x => x[0] !== 'x'), ['x', 16]];
           const side = Math.abs(ps.vx || 0) > Math.abs(ps.vz || 0) * 1.4, ph = ps.ph = (ps.ph == null ? sl.charCodeAt(1) || 0 : ps.ph) + dt * (side ? 5 + ps.mv * 2 : 4 + ps.mv * 1.7), sn = Math.sin(ph), kn = Math.max(0, Math.cos(ph));
@@ -477,7 +466,7 @@
       setTimeout(() => { if (W) pock(b.kind === 'smash' || b.kind === 'top' || b.how === 'ace' ? 1.3 : 1) }, wait);
     }
     if (p.phase === 'point' && p.last && W.ptK !== p.last.k) {
-      W.ptK = p.last.k; const l = p.last; try { L.sfx(l.game ? 'win' : l.how === 'miss' && l.why === 'none' ? 'ding' : 'score' /* mus22-p1 */) } catch (_) { }
+      W.ptK = p.last.k; const l = p.last; try { L.sfx(l.game ? 'win' : l.how === 'miss' && l.why === 'none' ? 'ding' : 'score' ) } catch (_) { }
       if (l.how === 'miss' && l.why && l.why !== 'none' && l.ball) W.sw[l.ball.to] = { k: 'fh', t: performance.now(), lead: l.why === 'early' ? -.2 : .2 };
       const st = stray(p, l); if (st && W.lv) setTimeout(() => { if (!W) return; W.stray.position.set(st[0], .1, st[1]); W.stray.visible = true; if (W.lv.q.length < 2) W.lv.q.push(st) }, 900);
       if (l.how === 'miss' && l.why === 'none' && l.shots >= 3 && l.ball && !p.split) { // a clean winner: slow replay close to the hitter
@@ -570,7 +559,7 @@
   });
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvtennis') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; gm.dataset.tn = ''; GV.tvtennis.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------- the phone is the racket: hold the button and swing (no motion: swipe, tnswipe-p1) ---------- */
+  /* the phone is the racket: hold the button and swing (no motion: swipe, ) */
   let WT = null;
   function racket(el, S) {
     const p = S.pub, me = L.seat, myBall = q => q.ball && q.ctrl && q.ctrl[q.ball.to] === me, mySrv = q => q.ctrl && q.ctrl[q.server] === me;
@@ -580,13 +569,13 @@
       const pad = el.querySelector('.tnpad'), res = el.querySelector('.tnres');
       const can = () => { const s = L.state; if (!s || s.key !== 'tvtennis') return false; const q = s.pub; if (q.phase === 'serve') return mySrv(q) && !!q.toss && el.__sv !== q.toss; return q.phase === 'rally' && myBall(q) && el.__k !== q.ball.k && L.now() > q.ball.t0 + 200 };
       const go = sw => { const q = L.state.pub; if (q.phase === 'serve') el.__sv = q.toss; else el.__k = q.ball.k; L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how, aim: sw.aim }); L.buzz && L.buzz([25, 20, 50]); res.textContent = sw.how === 'top' ? 'Topspin!' : sw.how === 'lob' ? 'Lob!' : sw.how === 'tap' ? 'Swing!' : sw.aim != null && Math.abs(sw.aim) > .25 ? `Swing ${sw.aim < 0 ? 'left' : 'right'}! ${Math.round(sw.pow * 100)}% power` : `Swing! ${Math.round(sw.pow * 100)}% power` };
-      let dn = null; /* tnswipe-p1: swipe to swing (Jen Dec 20 "i like the swiping to swing better") */
+      let dn = null; /* swipe to swing */
       const SWD = 26, cl = (v, a, b) => Math.max(a, Math.min(b, v));
       const streak = (dx, dy) => { try { const r = pad.getBoundingClientRect(), k = document.createElement('i'); k.className = 'tnstreak'; const ln = Math.min(160, Math.hypot(dx, dy) * 2.2 + 40); k.style.cssText = `left:${dn.x - r.left}px;top:${dn.y - r.top}px;width:${ln}px;transform:rotate(${Math.atan2(dy, dx)}rad)`; pad.appendChild(k); setTimeout(() => k.remove(), 420) } catch (_) { } };
       const toss = () => { L.g('toss', { at: L.now() }); L.buzz && L.buzz(15); res.textContent = 'Ball up! Swipe up as it drops' };
       const fire = e => { // the swipe crossed the line: that moment is the hit
         const d = dn; if (!d || d.done) return; d.done = 1;
-        const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(16, performance.now() - (d.t0 || d.t)), v = Math.hypot(e.clientX - (d.t0 ? d.x0 : d.x), e.clientY - (d.t0 ? d.y0 : d.y)) / ms /* spx-p20 a waiting thumb does not weaken the hit */, q = L.state && L.state.pub;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y, ms = Math.max(16, performance.now() - (d.t0 || d.t)), v = Math.hypot(e.clientX - (d.t0 ? d.x0 : d.x), e.clientY - (d.t0 ? d.y0 : d.y)) / ms /* a waiting thumb does not weaken the hit */, q = L.state && L.state.pub;
         if (q && q.phase === 'serve' && mySrv(q) && !q.toss) { d.toss = 1; streak(dx, dy); return toss() }
         if (d.toss || !can()) return; streak(dx, dy);
         const lob = dy > 0 && dy >= Math.abs(dx) * .8, pow = cl(.3 + v * .45, .3, 1), aim = !lob && Math.abs(dx) > 16 ? cl(dx / Math.max(28, -dy), -1, 1) : null;

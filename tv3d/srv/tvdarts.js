@@ -1,14 +1,14 @@
 /* Made by tools/one-phone-rules.js from server/games/tvdarts.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// darts-p1 Darts on the TV, Wii style. The phone is the dart: drag to aim, then hold the button and flick the phone forward
+// The phone is the dart: drag to aim, then hold the button and flick the phone forward
 // (or swipe up). Real board: 20 at the top, doubles on the outer ring, trebles on the inner ring, 25 outer bull, 50 bullseye.
 // Games: Count-Up (rounds of 3 darts, highest total wins) or 301 (first to exactly zero; go under zero and the turn is a bust).
 // The server decides where each dart lands (aim + how the throw was read + a little shake), so every screen agrees.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const R = { bull: 6.35, obull: 15.9, t0: 99, t1: 107, d0: 162, d1: 170, edge: 225 }; // mm from the centre
-const roundsFor = (mode, P) => mode === 'count' && P.length > 3 ? 5 : MODES[mode].rounds; /* dr5-p1 */
+const roundsFor = (mode, P) => mode === 'count' && P.length > 3 ? 5 : MODES[mode].rounds;
 const MODES = { count: { label: 'Count-Up', rounds: 8 }, '301': { label: '301', start: 301, rounds: 10 } };
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 function scoreAt(x, y) { // x right, y up, mm
@@ -22,7 +22,7 @@ const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); r
    line pushes it sideways, a sloppy release (far from the middle of the flick) and swipes shake a little more. */
 function land(t, rng) {
   const ax = num(t.ax, -1.2, 1.2, 0) * 200, ay = num(t.ay, -1.2, 1.2, 0) * 200, p = num(t.speed, 0, 1, .55);
-  const pe = p - .55, dy = (Math.abs(pe) < .22 ? 0 : pe - Math.sign(pe) * .22) * 300 /* darts-p2 a wide good band */, dx = num(t.line, -1, 1, 0) * 90, sloppy = (t.auto ? 34 : t.how === 'swipe' ? 15 : 10 + Math.min(14, Math.abs(num(t.rel, -200, 200, 0)) / 8)) * Math.pow(t.lv || 1, (t.lv || 1) > 1 ? 2.5 : 1); /* pp-p1 lv */
+  const pe = p - .55, dy = (Math.abs(pe) < .22 ? 0 : pe - Math.sign(pe) * .22) * 300 /* a wide good band */, dx = num(t.line, -1, 1, 0) * 90, sloppy = (t.auto ? 34 : t.how === 'swipe' ? 15 : 10 + Math.min(14, Math.abs(num(t.rel, -200, 200, 0)) / 8)) * Math.pow(t.lv || 1, (t.lv || 1) > 1 ? 2.5 : 1); /* lv */
   return { x: Math.round((ax + dx + gauss(rng) * sloppy) * 10) / 10, y: Math.round((ay + dy + gauss(rng) * sloppy) * 10) / 10 };
 }
 function turn(st, ctx) {
@@ -31,11 +31,11 @@ function turn(st, ctx) {
 }
 function aim(st, ctx) {
   st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* pp-p1 lv */ } }, s);
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* lv */ } }, s);
 }
 function doThrow(st, ctx, t, auto) {
   const s = st.P[st.cur], r = ctx.rng || Math.random, a = st.aim || { x: 0, y: 0 };
-  const th = { speed: num(t.speed, 0, 1, .55), line: num(t.line, -1, 1, 0), rel: num(t.rel, -200, 200, 0), how: auto ? 'auto' : t.how === 'swipe' ? 'swipe' : 'swing', auto: !!auto, ax: a.x, ay: a.y }; th.lv = ppLv(ctx, s, auto); if (!auto && th.lv < 1) { th.line *= th.lv; th.speed = .55 + (th.speed - .55) * th.lv } /* pp-p1 lv */
+  const th = { speed: num(t.speed, 0, 1, .55), line: num(t.line, -1, 1, 0), rel: num(t.rel, -200, 200, 0), how: auto ? 'auto' : t.how === 'swipe' ? 'swipe' : 'swing', auto: !!auto, ax: a.x, ay: a.y }; th.lv = ppLv(ctx, s, auto); if (!auto && th.lv < 1) { th.line *= th.lv; th.speed = .55 + (th.speed - .55) * th.lv } /* lv */
   const pt = land(th, r), sc = scoreAt(pt.x, pt.y); st.k++;
   let v = sc.v, bust = false;
   if (st.mode === '301') { const left = st.left[s] - v; if (left < 0) { bust = true; v = 0 } else st.left[s] = left }
@@ -76,7 +76,7 @@ module.exports = {
     const sv = (ctx.saved.seen || {}).tvdarts || {}, mode = MODES[o.mode] ? o.mode : MODES[sv.mode] ? sv.mode : 'count';
     return { P, mode, rounds: roundsFor(mode, P), phase: 'setup', cur: 0, round: 0, dart: 0, darts: [], k: 0, scores: z(0), left: z(MODES['301'].start), bulls: {}, tons: {}, best: {}, aimOf: {}, aim: null, last: null, dl: 0, opts: o };
   },
-  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

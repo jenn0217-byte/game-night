@@ -1,0 +1,49 @@
+.wi-own {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 2px;
+}
+.wi-own input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid #d9d2f0;
+}
+.wi-ans .wi-askq {
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+  margin: 6px 0 12px;
+  color: #2e2a55;
+}
+.wi-ansme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.wi-ansme .wi-mini {
+  width: 64px;
+}
+.wi-ansme small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.wi-ansb {
+  display: flex;
+  gap: 10px;
+}
+.wi-ansb .gp-btn {
+  flex: 1;
+  font-size: 20px;
+  padding: 14px;
+}
+.wi-ansb .wi-yes {
+  background: #22a45d;
+  color: #fff;
+}

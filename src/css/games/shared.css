@@ -1,0 +1,223 @@
+/* one frame, one motion system */
+:root {
+  --t-tap: 0.12s;
+  --t-ui: 0.24s;
+  --t-screen: 0.38s;
+  --t-moment: 0.7s;
+  --e-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --e-land: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+#view.zoomin {
+  animation: gnzoom2 var(--t-screen) var(--e-move) both;
+}
+@keyframes gnzoom2 {
+  from {
+    clip-path: circle(24px at var(--zx) var(--zy));
+  }
+  to {
+    clip-path: circle(150% at var(--zx) var(--zy));
+  }
+}
+#view.slidein {
+  animation: slidein2 var(--t-screen) var(--e-move) both;
+}
+@keyframes slidein2 {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+#view.slideback {
+  animation: slideback2 var(--t-screen) var(--e-move) both;
+}
+@keyframes slideback2 {
+  from {
+    transform: translateX(-24%);
+  }
+  to {
+    transform: none;
+  }
+}
+#view.navtop {
+  position: relative;
+  z-index: 6;
+  background: var(--bg, #fff);
+  min-height: 100vh;
+}
+#navsnap {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+#navsnap.fwd {
+  z-index: 5;
+}
+#navsnap.back {
+  z-index: 7;
+  box-shadow: -12px 0 30px rgba(0, 0, 0, 0.18);
+  animation: snapout var(--t-screen) var(--e-move) forwards;
+}
+@keyframes snapout {
+  to {
+    transform: translateX(100%);
+  }
+}
+.gnsent {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  transform: translate(-50%, -50%);
+  z-index: 40;
+  background: #fff;
+  color: #111114;
+  border-radius: 99px;
+  padding: 8px 16px;
+  font: 900 0.82rem var(--body);
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  animation: gnsent 1.05s var(--e-land) both;
+}
+.gnsent b {
+  color: #34c759;
+}
+@keyframes gnsent {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%) scale(0.96);
+  }
+}
+/* game bar takes the game's own color */
+.bar.gbar.tint {
+  background: var(--tint);
+  color: #fff;
+  margin: -8px -16px -10px;
+  padding: calc(8px + 2px) 16px 8px;
+  position: relative;
+  z-index: 2;
+}
+.bar.gbar.tint h1 {
+  color: #fff;
+}
+.bar.gbar.tint.lt,
+.bar.gbar.tint.lt h1 {
+  color: #1e2233;
+}
+.bar.gbar.tint.lt .back,
+.bar.gbar.tint.lt .hq {
+  background: rgba(30, 34, 51, 0.1);
+  color: #1e2233;
+}
+.bar.gbar.tint.lt .pill,
+.bar.gbar.tint.lt .herepill {
+  background: rgba(30, 34, 51, 0.1);
+  color: #1e2233;
+}
+.bar.gbar.tint .back,
+.bar.gbar.tint .hq {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: 0;
+}
+.bar.gbar.tint .pill {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-color: transparent;
+}
+.bar.gbar.tint .herepill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.bar.gbar.tint + * {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+html.gtinted,
+html.gtinted body {
+  background: var(--gtint);
+}
+/* readable help lines */
+.tnote {
+  font-size: 0.86rem !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  line-height: 1.3;
+}
+/* messages always drop from the top, never over a button */
+html body #toast {
+  bottom: auto;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  animation-name: toastdown;
+}
+/* one disabled look: same button, quieter, never muddy */
+:is(#view, .navclone) .tsc .btn:disabled,
+:is(#view, .navclone) .tsc .btn[disabled],
+:is(#view, .navclone) .tkbar .btn[disabled] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.22) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: none !important;
+}
+.btn,
+.pill,
+.tkw,
+.rpsb,
+.gcard,
+.t3 {
+  transition: transform var(--t-tap) var(--e-move);
+}
+.btn:not(:disabled):active,
+.tkw:not(:disabled):active {
+  transform: scale(0.96);
+}
+/* no accidental selection, callouts or double-tap zoom in games */
+body.ingame #view {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+:is(body.ingame #view, .navclone.nvg) input,
+:is(body.ingame #view, .navclone.nvg) textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+button,
+a,
+[data-act] {
+  touch-action: manipulation;
+}
+/* Memory Match backs: bold and easy to see */
+.mmb {
+  background:
+    radial-gradient(circle at 25% 25%, #ff7aa8 0 3px, transparent 3.5px) 0 0/14px 14px,
+    radial-gradient(circle at 75% 75%, #ffd60a 0 3px, transparent 3.5px) 0 0/14px 14px,
+    #2b2d42 !important;
+  border: 3px solid #fff !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #navsnap {
+    display: none;
+  }
+  .gnsent {
+    animation-duration: 0.01s;
+  }
+}
+
+.bgshout:disabled {
+  color: rgba(255, 255, 255, 0.85);
+}

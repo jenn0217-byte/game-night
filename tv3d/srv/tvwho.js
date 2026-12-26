@@ -1,6 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvwho.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// tvwho-p1 Guess Who? on the TV (Dec 16, Jen: "guess who needs to actually have people guess and then answer themselves";
 // "for tv, it should show the backs of both sides but doesn't let tv show their characters, just how many left").
 // 2 players. Each phone holds its own board of 24 faces and its secret person. On your turn ask a question (from the list or
 // typed), the other player answers YES or NO on their own phone, then you flip down faces. Guess right to win, wrong loses.
@@ -60,6 +59,5 @@ module.exports = {
   },
   _t: { CAST, QS, truth, other },
 };
-/* ptc-p1 */
 
 (window.TV3D_MODS=window.TV3D_MODS||{})["tvwho"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvwho"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvwho"})||module.exports})();

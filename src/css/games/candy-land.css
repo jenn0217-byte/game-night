@@ -1,0 +1,646 @@
+/* candy land: toy board, gingerbread pawns, big card flips, hops */
+.gp-cdl {
+  background: radial-gradient(120% 90% at 50% 30%, #ffd6ea 0, #f7a8cf 60%, #e98bbe 100%);
+}
+.gp-cdl .gp-mid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.cdl-bw {
+  position: relative;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #ff5fa2,
+    0 14px 28px rgba(120, 20, 70, 0.35);
+}
+.cdl-bw svg.cdl-b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+}
+.cdl-pawns {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cdl-pw:has(.cdl-c3) {
+  width: 34px;
+  height: 56px;
+}
+.cdl-c3 {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cdl-c3 svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.cdl-c3::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 20px;
+  height: 7px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: var(--tc);
+  border: 1.5px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.cdl-pw.stuck .cdl-c3 svg {
+  animation: cdlwob 1.2s ease-in-out infinite;
+}
+.cdl-tok {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 45%), var(--tc);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+.cdl-pp.dim .cdl-tok {
+  opacity: 0.3;
+}
+.cdl-pw {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 28px;
+  will-change: transform;
+  transform: translate(-100px, -100px);
+  z-index: 2;
+}
+.cdl-pw .cdl-gb {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.cdl-pw.turn {
+  z-index: 3;
+}
+.cdl-pw.turn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 20px;
+  height: 6px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: var(--pc);
+  opacity: 0.75;
+  animation: cdlring 1s ease-in-out infinite alternate;
+}
+@keyframes cdlring {
+  to {
+    transform: scale(1.35);
+    opacity: 0.35;
+  }
+}
+.cdl-pw.stuck .cdl-gb {
+  animation: cdlwob 1.2s ease-in-out infinite;
+}
+@keyframes cdlwob {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+.gp-cdl .gp-av .cdl-av {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #fff6fb;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.gp-cdl .gp-av .cdl-av .cdl-gb {
+  width: 70%;
+  height: 78%;
+  margin-top: 4px;
+}
+/* bottom bar: deck, last card, draw */
+.cdl-deck {
+  position: relative;
+  width: 46px;
+  height: 62px;
+  flex: none;
+}
+.cdl-deck .cdl-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 62px;
+}
+.cdl-deck .cdl-card:nth-child(2) {
+  transform: translate(2px, -2px);
+}
+.cdl-deck .cdl-card:nth-child(3) {
+  transform: translate(4px, -4px);
+}
+.cdl-deck b {
+  position: absolute;
+  right: -8px;
+  bottom: -6px;
+  background: #fff;
+  color: #c2185b;
+  border-radius: 99px;
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 1px 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.cdl-last {
+  width: 46px;
+  height: 62px;
+  flex: none;
+}
+.cdl-last .cdl-card {
+  width: 46px;
+  height: 62px;
+}
+.cdl-draw {
+  flex: 1 1 auto;
+  max-width: 150px;
+}
+/* cards */
+.cdl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 56px;
+  height: 76px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.22),
+    inset 0 0 0 2px #fff,
+    inset 0 0 0 3.5px #ffb6d9;
+  padding: 4px;
+}
+.cdl-card.back {
+  background: repeating-linear-gradient(45deg, #ff5fa2 0 5px, #ff8dc1 5px 10px);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 2.5px #fff;
+}
+.cdl-card.back i {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+}
+.cdl-sw {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+.cdl-sw i {
+  display: block;
+  width: 26px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--c);
+  box-shadow: inset 0 -3px 0 var(--k);
+}
+.cdl-sw.two i {
+  height: 14px;
+}
+.cdl-card small {
+  font-size: 0.44rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #555;
+  line-height: 1.05;
+  text-align: center;
+}
+.cdl-card.pic svg {
+  width: 30px;
+  height: 30px;
+}
+.cdl-last .cdl-card .cdl-sw i {
+  width: 22px;
+  height: 16px;
+}
+.cdl-last .cdl-card .cdl-sw.two i {
+  height: 11px;
+}
+.cdl-card.big {
+  width: 150px;
+  height: 204px;
+  border-radius: 18px;
+  gap: 12px;
+  padding: 14px;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 5px #fff,
+    inset 0 0 0 9px #ffb6d9;
+}
+.cdl-card.big .cdl-sw {
+  gap: 10px;
+}
+.cdl-card.big .cdl-sw i {
+  width: 96px;
+  height: 78px;
+  border-radius: 14px;
+  box-shadow: inset 0 -8px 0 var(--k);
+}
+.cdl-card.big .cdl-sw.two i {
+  height: 52px;
+}
+.cdl-card.big small {
+  font: 800 1.05rem var(--display);
+  color: #222;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cdl-card.big.pic svg {
+  width: 100px;
+  height: 100px;
+}
+/* the big card flip */
+.cdl-show {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  z-index: 9;
+  pointer-events: none;
+  background: rgba(80, 10, 45, 0.28);
+  animation: cdlfade 1.7s ease var(--t, 0ms) both;
+}
+@keyframes cdlfade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.cdl-flip {
+  position: relative;
+  width: 150px;
+  height: 204px;
+  perspective: 700px;
+  animation: cdlrise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--t, 0ms) both;
+}
+@keyframes cdlrise {
+  from {
+    transform: translateY(160px) scale(0.4);
+  }
+}
+.cdl-flip > .cdl-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.cdl-flip > .cdl-card.back {
+  border-radius: 18px;
+  animation: cdlB 0.45s ease-in calc(0.4s + var(--t, 0ms)) both;
+}
+.cdl-flip > .cdl-card.big {
+  animation: cdlF 0.45s ease-out calc(0.4s + var(--t, 0ms)) both;
+}
+@keyframes cdlF {
+  from {
+    transform: rotateX(-180deg);
+  }
+  to {
+    transform: rotateX(0);
+  }
+}
+@keyframes cdlB {
+  from {
+    transform: rotateX(0);
+  }
+  to {
+    transform: rotateX(180deg);
+  }
+}
+.cdl-show > b {
+  font: 800 1.05rem var(--display);
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(80, 0, 40, 0.6);
+  animation: cdlfade2 0.3s ease calc(0.8s + var(--t, 0ms)) both;
+}
+@keyframes cdlfade2 {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.cdl-call {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  background: #fff;
+  color: #c2185b;
+  font: 800 1.15rem var(--display);
+  padding: 10px 18px;
+  border-radius: 99px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  animation: cdlcall 2.3s ease both;
+  pointer-events: none;
+}
+.cdl-call.lic {
+  background: #1a1416;
+  color: #fff;
+}
+.cdl-call.cut {
+  background: linear-gradient(90deg, #e8333c, #f48a1f, #f7c52a, #2ea94e, #2f7fdb, #8e4cc9);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+@keyframes cdlcall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.7);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  20% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -70%);
+  }
+}
+.cdl-conf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9;
+}
+.cdl-conf i {
+  position: absolute;
+  top: -10px;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  animation: cdlconf 2.6s cubic-bezier(0.3, 0.6, 0.5, 1) both;
+}
+@keyframes cdlconf {
+  to {
+    transform: translate(var(--x), 110vh) rotate(var(--r));
+  }
+}
+.gp-cdl .gp-msg.win,
+.gp-cdl .gp-msg.lose {
+  opacity: 0;
+  animation: none;
+}
+.gp-cdl .gp-msg.show {
+  opacity: 1;
+  animation: gpwin 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+/* pawn picker + help */
+.cdl-pick .cdl-pawns {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  pointer-events: auto;
+}
+.cdl-pp {
+  border: 0;
+  background: #fff0f7;
+  border-radius: 16px;
+  padding: 10px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cdl-pp .cdl-gb {
+  width: 44px;
+  height: 52px;
+}
+.cdl-pp small {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #333;
+}
+.cdl-pp em {
+  font-style: normal;
+  font-size: 0.55rem;
+  font-weight: 900;
+  color: #fff;
+  background: #8a8a90;
+  border-radius: 99px;
+  padding: 1px 6px;
+}
+.cdl-pp.dim .cdl-gb {
+  opacity: 0.3;
+}
+.cdl-pp:active {
+  transform: scale(0.95);
+}
+.cdl-help ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: #33333a;
+}
+.cdl-help ol b {
+  color: #c2185b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdl-show,
+  .cdl-flip,
+  .cdl-flip > *,
+  .cdl-call,
+  .cdl-conf i {
+    animation-duration: 0.01s !important;
+  }
+}
+.cdl-call.gumc {
+  background: #ff7fc0;
+  color: #fff;
+}
+/* draw for first, swap card */
+.cdl-fd {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  background: rgba(80, 10, 45, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  animation: cfade 0.25s ease both;
+}
+.cdl-fd-in {
+  width: min(360px, 100%);
+  background: #fff6fb;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 3px #ff5fa2,
+    0 18px 40px rgba(0, 0, 0, 0.4);
+  padding: 16px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.cdl-fd-in h3 {
+  margin: 0;
+  font: 800 1.3rem var(--display);
+  color: #c2185b;
+}
+.cdl-fd-in p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #6b4a5a;
+  line-height: 1.35;
+}
+.cdl-fd-cards {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+}
+.cdl-fd-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.cdl-fd-c .cdl-flip {
+  width: 108px;
+  height: 147px;
+  animation: cdlrise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) var(--d) both;
+}
+.cdl-fd-c .cdl-flip > .cdl-card.back {
+  animation: cdlB 0.45s ease-in calc(var(--d) + 0.4s) both;
+}
+.cdl-fd-c .cdl-flip > .cdl-card.big {
+  animation: cdlF 0.45s ease-out calc(var(--d) + 0.4s) both;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  gap: 8px;
+}
+.cdl-fd-c .cdl-card.big .cdl-sw i {
+  width: 66px;
+  height: 52px;
+}
+.cdl-fd-c .cdl-card.big .cdl-sw.two i {
+  height: 34px;
+}
+.cdl-fd-c .cdl-card.big small {
+  font-size: 0.82rem;
+}
+.cdl-fd-c .cdl-card.big.pic svg {
+  width: 70px;
+  height: 70px;
+}
+.cdl-fd-c b {
+  font-size: 0.85rem;
+  color: #333;
+}
+.cdl-fd-res {
+  font: 800 1.2rem var(--display) !important;
+  color: #1b8e3e !important;
+  animation: cfade 0.4s ease 2s both;
+}
+.cdl-fd-in > small {
+  font-size: 0.7rem;
+  color: #9a7a8a;
+  font-weight: 800;
+  animation: cfade 0.4s ease 2.3s both;
+}
+.cdl-card.swap {
+  background: linear-gradient(160deg, #fff0f7, #f3e8ff);
+}
+/* gum trap, sugar rush */
+.gp-cdl .cdl-bot .cdl-trapb {
+  flex: none;
+  min-width: 0;
+  width: 62px;
+  height: 52px;
+  padding: 0;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  color: #c2185b;
+  background: #ffe3f1;
+}
+.gp-cdl .cdl-bot .cdl-trapb.on {
+  background: #c2185b;
+  color: #fff;
+}
+.gp-cdl .gp-bot.cdl-bot {
+  padding: 0 56px;
+  gap: 10px;
+}
+.cdl-cand {
+  fill: rgba(255, 127, 192, 0.45);
+  stroke: #fff;
+  stroke-width: 1.4;
+  animation: kqlit 0.8s ease-in-out infinite alternate;
+  cursor: pointer;
+}
+@keyframes kqlit {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.gp-cdl .cdl-bot .cdl-draw {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 150px;
+  padding: 0 10px;
+}

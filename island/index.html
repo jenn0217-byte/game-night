@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 #pan{position:absolute;inset:0;z-index:60;display:none}
 .ihud .itime{font-size:14px!important}.ihud .itok{font-size:14px!important}
 @media (min-width:900px){.joy,.btns{transform:scale(1.2);transform-origin:bottom left}.btns{transform-origin:bottom right}}
-/* isl-side (Dec 11 Jen: phone sideways): always drawn sideways; an upright phone gets the whole view turned 90 deg */
+/* isl-side: always drawn sideways; an upright phone gets the whole view turned 90 deg */
 #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;container-type:size}
 @media (orientation:portrait){#rot{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
 .menu{right:auto;left:50%;transform:translateX(-50%);top:calc(10px + 6.5cqh);flex-direction:row}
@@ -51,7 +51,7 @@ const lb = document.getElementById('lb'); const prog = p => lb.style.width = p +
 const { makeStore } = await import('./store.js?v=2'); const { panel } = await import('./ui.js?v=2'); const { startIsland } = await import('./game.js?v=7');
 let cfg = {}; try { cfg = JSON.parse(q.get('cfg') || '{}') } catch (_) { }
 const me = q.get('me') || cfg.me || 'p1';
-const names = cfg.names || { p1: 'Jen', p2: 'Krystal' };
+const names = cfg.names || { p1: 'Player 1', p2: 'Player 2' };
 const looks = { p1: { hairstyle: 'pLongStraight', hair: 'darkbrown', topcol: 'purple', top: 'hoodie', skin: 'peach' }, p2: { hairstyle: 'upLongWavyBangs', hair: 'brown', topcol: 'pink', top: 'sweater', skin: 'fair', lashes: true } };
 const coins = () => R0.coinsLeft(store.st()); // the island's own tokens, one shared purse
 const store = makeStore({ me, room: cfg.room || q.get('room'), key: cfg.key || q.get('key') });

@@ -1,0 +1,1149 @@
+/* c4dom cloud */
+/* both: messages sit in the header strip, never on the status pill / result banner below it */
+body.ingame.gn-c4 #toast {
+  bottom: auto !important;
+  font-size: 0.8rem;
+  padding: 8px 14px;
+  line-height: 1.25;
+}
+/* both: one way to play again. While the character card is up, the Play again row waits; no "Clear from list" */
+body.gn-chres #view .c4scene .row {
+  visibility: hidden;
+}
+#view .c4scene .row [data-act='archive'] {
+  display: none;
+}
+
+/* Connect 4: the status pill was painted dark by a shared text rule (YOU WON/YOU LOST read as black on black) */
+.c4scene .c4-hud .c4-cap {
+  color: #fff !important;
+}
+.c4scene .c4-hud .c4-cap.go {
+  color: #111 !important;
+}
+.c4scene .c4-hud .c4-cap.sent {
+  color: #0e3a7a !important;
+}
+.c4scene .c4-hud .c4-cap.win {
+  color: #ffd60a !important;
+}
+.c4scene .c4-hud .c4-cap.lose {
+  color: #ff5a4f !important;
+}
+/* Connect 4: names never under 11 px */
+.c4-side small {
+  font-size: max(11px, 0.72rem) !important;
+}
+@media (max-height: 600px) {
+  .c4-side small {
+    font-size: 11px !important;
+  }
+}
+/* Connect 4: when a player's colour is blue, the board turns navy so blue discs stand out */
+.c4rig.c4alt .c4frame #c4body stop:first-child {
+  stop-color: #34405e;
+}
+.c4rig.c4alt .c4frame #c4body stop:last-child {
+  stop-color: #1e2740;
+}
+.c4rig.c4alt .c4frame path[fill='#1849A8'] {
+  fill: #182036;
+}
+.c4rig.c4alt .c4frame #c4rim stop:first-child {
+  stop-color: #05070e;
+}
+.c4rig.c4alt .c4frame #c4rim stop:last-child {
+  stop-color: #8e9bbb;
+}
+.c4rig.c4alt .c4back {
+  background: #0d1322 !important;
+}
+.c4scene.c4altbg {
+  background: radial-gradient(120% 70% at 50% 20%, #ffffff, #e6e9f2) !important;
+}
+
+/* aim answers in the same frame: ghost, glow and landing marker appear at once (they still slide between columns) */
+.c4ghost.on {
+  transition: left 0.06s linear !important;
+  opacity: 1;
+}
+.c4land.on {
+  transition: none !important;
+}
+.c4glow.on {
+  transition: left 0.06s linear !important;
+}
+/* landing marker in the aiming player's own colour */
+.c4land.p1 {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--p1c, #ff2d87) 38%, transparent) 0 52%,
+    transparent 54%
+  ) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p1c, #ff2d87) 60%, transparent) inset !important;
+}
+.c4land.p2 {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--p2c, #1f6bff) 38%, transparent) 0 52%,
+    transparent 54%
+  ) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p2c, #1f6bff) 60%, transparent) inset !important;
+}
+.c4rig.c4alt .c4land.p1,
+.c4rig.c4alt .c4land.p2 {
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.75) inset,
+    0 0 0 6px color-mix(in srgb, var(--p1c, #ff2d87) 0%, transparent) inset !important;
+}
+/* disc counts readable on the light scene */
+.c4scene .c4-side b {
+  color: #2a3147 !important;
+  text-shadow: none !important;
+}
+/* the board doesn't jump when the game ends: the Play again row's space is kept during play */
+/* (r2 #1) the Play again row floats in space kept from the start, so the board never resizes when the game ends */
+.c4scene {
+  position: relative;
+  padding-bottom: 66px !important;
+}
+.c4scene > .row {
+  position: absolute !important;
+  left: 16px;
+  right: 16px;
+  bottom: 8px;
+  margin: 0 !important;
+}
+/* loser's discs: lighter dim so pink stays pink on navy */
+.c4d.dim {
+  opacity: 0.78 !important;
+  filter: saturate(0.7) brightness(0.92);
+}
+/* tall phones: spend spare height on bigger faces and status instead of blank space */
+@media (min-height: 700px) and (min-width: 390px) {
+  .c4-hud {
+    height: 104px !important;
+    padding-top: 12px !important;
+  }
+  .c4-side {
+    width: 66px !important;
+  }
+  .c4-side small {
+    font-size: 0.8rem !important;
+    max-width: 66px !important;
+  }
+  .c4-side b {
+    font-size: 0.82rem !important;
+  }
+  .c4-cap {
+    margin-top: 14px !important;
+  }
+}
+@media (max-width: 389px) {
+  .c4scene .c4-cap {
+    letter-spacing: 0.02em !important;
+    padding: 8px 10px !important;
+    font-size: max(11px, 0.72rem) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gnconf {
+    display: none !important;
+  }
+}
+body.ingame.gn-c4 #toast {
+  top: var(--c4Top, 64px) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100% - 24px);
+}
+.c4scene .c4-cap.c4wait {
+  visibility: hidden;
+}
+.c4scene .c4-cap.c4show {
+  animation: c4capin 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes c4capin {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+/* Hangman rework */
+/* balloons: spring sink per pop, hop on a hit, drop on the last pop */
+.hgb {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hgscene:not(.hgbal).hghit .fig {
+    animation: hghop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .hgslate.hgshake {
+    animation: hgshake 0.3s ease-out;
+  }
+  .hgslate.hgshake.big {
+    animation: hgshake 0.42s ease-out;
+  }
+  .hgslate.hgcheer {
+    animation: hgcheer 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .wgw .hgslots.hgwave .slot:not(.sym) {
+    animation: hgwave 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--k, 0) * 45ms) both;
+  }
+  .wgw.hang .wgrow.hgrowin {
+    animation: hgrowin 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  }
+}
+@keyframes hgsink {
+  from {
+    transform: translateY(var(--y0));
+  }
+  to {
+    transform: translateY(var(--y1));
+  }
+}
+@keyframes hghop {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-7px) scale(0.96, 1.05);
+  }
+  70% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hgdrop {
+  from {
+    transform: translateY(-46px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes hgsquash {
+  0% {
+    transform: scale(1.12, 0.86);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hgdust {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0.6;
+    transform: none;
+  }
+}
+.hgdust {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes hgshake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-5px) rotate(-0.6deg);
+  }
+  45% {
+    transform: translateX(4px) rotate(0.5deg);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes hgcheer {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hgwave {
+  0% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-9px) scale(1.12);
+    background: #ffc1da;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes hgrowin {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+/* sparkle burst on a solve (inside the board, never over the word) */
+.hgburst {
+  position: absolute;
+  left: 62%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.hgburst b {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  background: #ffe14d;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: hgspark 0.9s cubic-bezier(0.2, 0.8, 0.4, 1) both;
+}
+.hgburst b:nth-child(2n) {
+  background: #fff;
+  width: 8px;
+  height: 8px;
+}
+.hgburst b:nth-child(1) {
+  --a: 0deg;
+}
+.hgburst b:nth-child(2) {
+  --a: 36deg;
+}
+.hgburst b:nth-child(3) {
+  --a: 72deg;
+}
+.hgburst b:nth-child(4) {
+  --a: 108deg;
+}
+.hgburst b:nth-child(5) {
+  --a: 144deg;
+}
+.hgburst b:nth-child(6) {
+  --a: 180deg;
+}
+.hgburst b:nth-child(7) {
+  --a: 216deg;
+}
+.hgburst b:nth-child(8) {
+  --a: 252deg;
+}
+.hgburst b:nth-child(9) {
+  --a: 288deg;
+}
+.hgburst b:nth-child(10) {
+  --a: 324deg;
+}
+@keyframes hgspark {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-70px) scale(1);
+    opacity: 0;
+  }
+}
+/* key: squash on touch, before the save comes back */
+.wgw.hang .key.prs {
+  transform: translateY(2px) scale(0.88, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.05s;
+}
+/* blanks: easy to count (chalk underline), never a dark ghost tile */
+.wgw .hgslots .slot:not(.on):not(.peek):not(.sym) {
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 -3px 0 rgba(246, 239, 224, 0.85);
+}
+/* small text up to 11px */
+.hgmiss small {
+  font-size: 11px;
+}
+.wgw.hang .wgav small u {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+/* one Play again: the done row hides while the character card is up */
+body.hgon.hgcard .wgw.hang .wgrow {
+  visibility: hidden;
+}
+/* character card for Hangman: dim fades, card springs in solid, leaves by sliding (never see-through over the board) */
+body.hgon .chres {
+  animation: hgdimin 0.25s ease-out both;
+}
+body.hgon .chres .chrescard {
+  animation: hgcardin 0.45s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+}
+body.hgon .chres.out {
+  opacity: 1;
+  transition: none;
+  animation: hgdimout 0.3s ease-in both;
+}
+body.hgon .chres.out .chrescard {
+  animation: hgcardout 0.3s ease-in both;
+}
+@keyframes hgdimin {
+  from {
+    background-color: rgba(20, 22, 35, 0);
+  }
+}
+@keyframes hgdimout {
+  to {
+    background-color: rgba(20, 22, 35, 0);
+  }
+}
+@keyframes hgcardin {
+  from {
+    transform: translateY(60px) scale(0.8);
+  }
+}
+@keyframes hgcardout {
+  to {
+    transform: translateY(110vh);
+  }
+}
+@keyframes hgback {
+  from {
+    transform: scale(0);
+  }
+}
+/* loss: the letters they missed land in red, fully opaque (they were greyed by.peek) */
+.wgw .hgslots .slot.rv {
+  opacity: 1;
+  background: #ffe1e1;
+  color: #d7263d !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+/* HUD avatars at the end: winner hops with a gold ring, loser droops */
+@media (prefers-reduced-motion: no-preference) {
+  .wgw.hang .wgav.hgw .ring {
+    animation: hgavw 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s 2 both;
+  }
+  .wgw.hang .wgav.hgl .ring {
+    animation: hgavl 0.5s ease-out 0.3s both;
+  }
+}
+.wgw.hang .wgav.hgw .ring {
+  box-shadow:
+    0 0 0 3px #ffd60a,
+    0 0 14px rgba(255, 214, 10, 0.7),
+    0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.wgw.hang .wgav.hgl .ring {
+  filter: saturate(0.6);
+  transform: translateY(2px) rotate(-6deg);
+}
+@keyframes hgavw {
+  40% {
+    transform: translateY(-8px) scale(1.08);
+  }
+}
+@keyframes hgavl {
+  from {
+    transform: none;
+  }
+}
+.wgw .hgslots .w {
+  flex-wrap: nowrap;
+}
+/* loss reveal: the blank tile stays (count and shape of the word never drop out); only the letter and the tint come in */
+.wgw .hgslots .slot.rv {
+  animation: hgrvin 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  animation-delay: calc(0.25s + var(--i) * var(--rvs, 0.14s));
+}
+@keyframes hgrvin {
+  0% {
+    -webkit-text-fill-color: transparent;
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 -3px 0 rgba(246, 239, 224, 0.85);
+    transform: none;
+  }
+  50% {
+    transform: scale(1.14);
+  }
+  100% {
+    -webkit-text-fill-color: #d7263d;
+    transform: none;
+  }
+}
+
+/* MANCALA 10 */
+:is(#view, .navclone) .tsc.mxsc {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #fff7ea 0, #f6e7cf 100%) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.mxsc .thud {
+  flex: 0 0 auto;
+}
+.mxsc .tnote {
+  min-height: 1.25em;
+  color: #5b4630 !important;
+  font-weight: 800;
+}
+.mxsc .mxcap.tie {
+  background: #7b5cff !important;
+  color: #fff !important;
+}
+.mxsc .tring.mxhop {
+  animation: mxhop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes mxhop {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-9px) scale(1.12);
+  }
+  60% {
+    transform: translateY(0) scale(0.96);
+  }
+  100% {
+    transform: none;
+  }
+}
+.mxsc1.bump {
+  animation: mxbump 0.32s ease-out;
+}
+.mxbw {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 4px 10px 6px;
+  container-type: size;
+}
+.mxbd {
+  --g: 6px;
+  position: relative;
+  width: min(100cqw, 68cqh, 460px);
+  height: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1.25fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.25fr);
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 10px 16px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, #e9c690, #ddb277);
+  border: 4px solid #a8713c;
+  box-shadow:
+    0 6px 0 #8a5a2e,
+    0 12px 18px rgba(90, 55, 20, 0.25),
+    inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.mxbd::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  bottom: 13%;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(138, 90, 46, 0.25);
+  border-radius: 2px;
+}
+.mxp,
+.mxst {
+  position: relative;
+  border: 0;
+  background: none;
+  padding: calc(var(--g) / 2) 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mxst {
+  grid-column: 1/3;
+  padding: 4px 18px;
+}
+.mxo {
+  position: absolute;
+  inset: calc(var(--g) / 2) 4px;
+  border-radius: 50%;
+  background: radial-gradient(120% 90% at 50% 70%, #d9a86c 0, #c48f55 60%, #b27d45 100%);
+  box-shadow:
+    inset 0 5px 0 rgba(90, 50, 15, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+  transition: transform 0.12s;
+}
+.mxst .mxo {
+  inset: 4px 6px;
+  border-radius: 44%/50%;
+}
+.mxp.p1 .mxo,
+.mxst.p1 .mxo {
+  --oc: var(--p1c, #ff2d87);
+}
+.mxp.p2 .mxo,
+.mxst.p2 .mxo {
+  --oc: var(--p2c, #1f6bff);
+}
+.mxp .mxo {
+  box-shadow:
+    inset 0 5px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 2.5px color-mix(in srgb, var(--oc) 45%, transparent);
+}
+.mxst .mxo {
+  box-shadow:
+    inset 0 6px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 3px color-mix(in srgb, var(--oc) 60%, transparent);
+}
+.mxs {
+  position: absolute;
+  inset: 0;
+}
+.mxs i {
+  position: absolute;
+  width: min(3.2cqh, 7.2cqw, 22px);
+  height: min(2.9cqh, 6.5cqw, 20px);
+  min-width: 10px;
+  min-height: 9px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset -2px -3px 0 rgba(0, 0, 0, 0.18),
+    0 1.5px 0 rgba(70, 40, 10, 0.35);
+}
+.mxs i::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 18%;
+  width: 30%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+.mxst .mxs i {
+  width: min(2.7cqh, 6cqw, 19px);
+  height: min(2.45cqh, 5.4cqw, 17px);
+}
+.mxs i.nw {
+  animation: mxnew 0.26s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes mxnew {
+  0% {
+    transform: translate(-50%, -120%) scale(0.4);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+.mxn {
+  position: absolute;
+  top: 50%;
+  min-width: 24px;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 11px;
+  text-align: center;
+  font: 900 14px/22px var(--body, system-ui);
+  color: #fff;
+  background: var(--oc, #8a5a2e);
+  transform: translateY(-50%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  z-index: 2;
+  pointer-events: none;
+}
+.mxp.p1 .mxn,
+.mxst.p1 .mxn {
+  --oc: var(--p1c, #ff2d87);
+}
+.mxp.p2 .mxn,
+.mxst.p2 .mxn {
+  --oc: var(--p2c, #1f6bff);
+}
+.mxp:nth-child(even) .mxn {
+  left: -12px;
+}
+.mxp:nth-child(odd) .mxn {
+  right: -12px;
+}
+.mxst .mxn {
+  left: -8px;
+  min-width: 32px;
+  height: 28px;
+  line-height: 28px;
+  border-radius: 14px;
+  font-size: 18px;
+}
+.mxst small {
+  position: absolute;
+  right: 26px;
+  bottom: 7px;
+  font: 800 11px/1 var(--body, system-ui);
+  color: #fff;
+  background: color-mix(in srgb, var(--oc, #8a5a2e) 85%, #000);
+  padding: 3px 7px;
+  border-radius: 8px;
+  z-index: 2;
+  pointer-events: none;
+  max-width: 72%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mxst.p1 small {
+  --oc: var(--p1c, #ff2d87);
+}
+.mxst.p2 small {
+  --oc: var(--p2c, #1f6bff);
+}
+.mxst.opp small {
+  bottom: auto;
+  top: 7px;
+}
+.mxn.bump {
+  animation: mxbump 0.3s ease-out;
+}
+@keyframes mxbump {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.3;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.mxp.ok {
+  cursor: pointer;
+}
+.mxp.ok .mxo {
+  box-shadow:
+    inset 0 5px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 3.5px var(--oc),
+    0 0 12px 2px color-mix(in srgb, var(--oc) 55%, transparent);
+}
+.mxp.ok .mxo::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2.5px solid var(--oc);
+  opacity: 0;
+  animation: mxring 1.8s ease-out infinite;
+  pointer-events: none;
+}
+.mxbd.anim .mxo::after {
+  animation: none !important;
+  display: none;
+}
+@keyframes mxring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+.mxp.ok:active .mxo,
+.mxp.mxpress .mxo {
+  transform: scale(0.9);
+}
+.mxp.last .mxo {
+  box-shadow:
+    inset 0 5px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 2.5px #fff;
+}
+.mxp.lift .mxo {
+  animation: mxsq 0.22s ease-out;
+}
+.mxp.hit .mxo {
+  animation: mxsq 0.2s ease-out;
+}
+@keyframes mxsq {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.92, 0.86);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.mxst.glow .mxo {
+  animation: mxglow 0.45s ease-out;
+}
+@keyframes mxglow {
+  0% {
+    filter: brightness(1.25);
+  }
+  100% {
+    filter: none;
+  }
+}
+.mxp.capt .mxo {
+  box-shadow:
+    inset 0 5px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 4px #ffd23f,
+    0 0 16px 4px rgba(255, 210, 63, 0.8) !important;
+  animation: mxsq 0.25s ease-out;
+}
+.mxst.again .mxo,
+.mxst.won .mxo {
+  box-shadow:
+    inset 0 6px 0 rgba(90, 50, 15, 0.35),
+    0 0 0 4px #ffd23f,
+    0 0 18px 5px rgba(255, 210, 63, 0.75) !important;
+}
+#mxfly {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.mxhand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 40px;
+  margin: -20px 0 0 -22px;
+  will-change: transform;
+}
+.mxhand i {
+  position: absolute;
+  width: 17px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset -2px -3px 0 rgba(0, 0, 0, 0.18),
+    0 3px 3px rgba(70, 40, 10, 0.35);
+}
+.mxhand i::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 18%;
+  width: 30%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+}
+.mxhand.up {
+  filter: drop-shadow(0 6px 4px rgba(70, 40, 10, 0.3));
+}
+.mxhand b {
+  position: absolute;
+  right: -12px;
+  top: -12px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: #2a2035;
+  color: #fff;
+  font: 900 12px/20px var(--body, system-ui);
+  text-align: center;
+}
+.mxpop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 900 20px/1 var(--display, var(--body, system-ui));
+  color: #fff;
+  background: #2a2035;
+  padding: 6px 12px;
+  border-radius: 14px;
+  white-space: nowrap;
+  animation: mxpop 1.25s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+.mxpop.cap {
+  background: #ffb43a;
+  color: #2a2035;
+}
+.mxpop.again {
+  background: #36c5b0;
+}
+.mxpop.win {
+  background: #ffd23f;
+  color: #2a2035;
+}
+.mxpop.tie {
+  background: #7b5cff;
+}
+@keyframes mxpop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -60%) scale(1.12);
+  }
+  30% {
+    transform: translate(-50%, -60%) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -75%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -90%);
+  }
+}
+.mxfoot {
+  flex: 0 0 auto;
+  min-height: 56px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px 6px;
+  visibility: hidden;
+}
+.mxfoot.on {
+  visibility: visible;
+  animation: mxin 0.3s ease-out;
+}
+body.mxcard .mxfoot {
+  visibility: hidden !important;
+}
+@keyframes mxin {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-height: 600px) {
+  .mxbd {
+    padding: 6px 14px;
+    border-width: 3px;
+  }
+  .mxfoot {
+    min-height: 0;
+    padding: 0;
+  }
+  .mxfoot.on {
+    min-height: 48px;
+    padding: 0 12px 6px;
+  }
+  .mxbw {
+    padding: 2px 8px 4px;
+  }
+  .mxbd {
+    grid-template-rows: minmax(0, 1.05fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.05fr);
+  }
+  .mxsc .tnote {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mxp.ok .mxo::after {
+    animation: none;
+  }
+}
+body.ingame.mxon #toast {
+  top: calc(8px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+}
+/* result card: springs in solid, only the dim fades (no see-through card over the board) */
+body.mxon > .chres:not(.chgone) {
+  animation: mxdim 0.28s ease-out both !important;
+}
+body.mxon > .chres:not(.chgone) .chrescard {
+  animation: mxcardin 0.44s cubic-bezier(0.22, 1.3, 0.42, 1) both !important;
+}
+@keyframes mxdim {
+  from {
+    background-color: rgba(20, 22, 35, 0);
+  }
+}
+@keyframes mxcardin {
+  0% {
+    transform: translateY(40px) scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+/* readable labels on cream, quiet capsule */
+.mxsc .tnm {
+  color: #5b4630 !important;
+  text-shadow: none !important;
+  font-weight: 800;
+}
+.mxsc .tav.p1 .mxsc1 {
+  background: var(--p1c, #ff2d87) !important;
+  color: #fff !important;
+}
+.mxsc .tav.p2 .mxsc1 {
+  background: var(--p2c, #1f6bff) !important;
+  color: #fff !important;
+}
+.mxfoot .btn.ghost {
+  color: #5b4630 !important;
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 2px 0 rgba(138, 90, 46, 0.35) !important;
+}
+.mxsc .mxcap {
+  animation: none !important;
+}
+.mxsc .mxcap.mxnew {
+  animation: mxcapin 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both !important;
+}
+@keyframes mxcapin {
+  0% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: none;
+  }
+}
+body.mxprac #toast {
+  display: none !important;
+}
+body.ingame.mxon #toast {
+  max-width: calc(100% - 200px) !important;
+}
+/* 7 invite sheet */
+.invq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.invq small {
+  color: var(--mut, #6b6b75);
+  font-size: 13px;
+  text-align: center;
+}
+.invqi svg {
+  width: 168px;
+  height: 168px;
+  display: block;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.invqe {
+  width: 168px;
+  height: 168px;
+  border: 2px dashed rgba(0, 0, 0, 0.14);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--mut, #6b6b75);
+  font-size: 14px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+.btn.invsh {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  margin-bottom: 8px;
+}
+.btn.invsh svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.btn.invsh.wait {
+  opacity: 0.7;
+}
+.invfine {
+  margin-top: 10px;
+  text-align: center;
+}
+@media (max-height: 700px) {
+  .invqi svg,
+  .invqe {
+    width: 132px;
+    height: 132px;
+  }
+}
+.landc .gnlandh {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--mut, #6b6b75);
+  font-weight: 500;
+  margin: -2px 0 10px;
+} /* AIR HOCKEY v2 */
+.ahstage .cpmenu,
+.ahstage .cpq {
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  width: 40px;
+  height: 40px;
+}
+.ahstage .cpmenu {
+  left: 10px;
+}
+.ahstage .cpq {
+  right: 10px;
+}
+.ahstage .cpmenu::after,
+.ahstage .cpq::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.ahwrap {
+  background: #fbe2ee !important;
+}
+body.ahcard .ahstage .cpdone {
+  visibility: hidden;
+}
+.ahstage .cpdone {
+  animation-delay: 2.1s;
+}
+.ahstage .cpdone {
+  bottom: auto;
+  top: 57%;
+}

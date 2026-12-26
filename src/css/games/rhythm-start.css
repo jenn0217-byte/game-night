@@ -1,0 +1,73 @@
+.arccard.ac2.rkfit,
+.arccard.rkfit {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.arccard.rkfit > * {
+  flex-shrink: 0;
+}
+.arccard.rkfit .arcplay {
+  position: sticky;
+  bottom: 2px;
+  z-index: 3;
+}
+.rkfit .field.rksong {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin: 0 auto;
+}
+.rkfit .field.rksong .opts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 4px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.14);
+}
+.rkfit .field.rksong .opts.rkmore {
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent);
+}
+.rkfit .field.rksong .opt {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+.rkfit .rkhint {
+  font: 800 0.72rem var(--body, system-ui);
+  color: rgba(255, 255, 255, 0.8);
+  text-align: center;
+  margin-top: -2px;
+}
+.rk-tight .rkfit .arcico,
+.rk-tight .rkfit .acburst {
+  display: none;
+}
+.rk-tight .rkfit h3 {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+.rk-tight2 .rkfit .achow:not(.rksong):not(.rkownline),
+.rk-tight2 .rkfit .arcsc2 {
+  display: none;
+}
+.rk-tight3 .rkfit .acblurb {
+  display: none;
+}
+.rk-tight3 .rkfit h3 {
+  font-size: 1.2rem;
+}

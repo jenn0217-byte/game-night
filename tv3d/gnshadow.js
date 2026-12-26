@@ -1,8 +1,4 @@
-/* gnsh-p1: a shadow is only drawn when you could see it. Three.js draws everything inside the sun's box into the shadow picture, also
-   things behind the camera whose shadow falls behind the camera too. This skips a piece only when the piece AND the whole path its shadow
-   takes (len units along the sunlight) are outside every camera that looks at the scene. The picture stays the same.
-   Use: GNSH(renderer, sunLight, { len, m, cams }) before rendering, every frame is fine (it only sets up once).
-   m: spare edge, part of the sun box's width (a camera that moved further than half of it gets fresh shadows). cams: function -> cameras, when several views share one shadow picture. Off: window.__gnsh = 0 */
+/* a shadow is only drawn when you could see it. Three.js draws everything inside the sun's box into the shadow picture, also things behind the camera whose shadow falls behind the camera too. This skips a piece only when the piece AND the whole path its shadow takes (len units along the sunlight) are outside every camera that looks at the scene. The picture stays the same. Use: GNSH(renderer, sunLight, { len, m, cams }) before rendering, every frame is fine (it only sets up once). m: spare edge, part of the sun box's width (a camera that moved further than half of it gets fresh shadows). cams: function -> cameras, when several views share one shadow picture. Off: window.__gnsh = 0 */
 (() => {
   if (window.GNSH) return; const DONE = new WeakSet(), info = window.__gnshI = { seen: 0, cut: 0, force: 0 };
   window.GNSH = (R, L, opt) => {

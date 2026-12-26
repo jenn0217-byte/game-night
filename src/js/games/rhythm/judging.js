@@ -1,0 +1,46 @@
+function rhJudge(S, lane) {
+  let best = null,
+    bd = 1;
+  for (const n of S.notes) {
+    if (n.s || n.l !== lane) continue;
+    const d = Math.abs(n.t - S.t);
+    if (d < bd) {
+      bd = d;
+      best = n;
+    }
+    if (n.t - S.t > 0.4) break;
+  }
+  if (!best || bd > 0.22) {
+    S.combo = 0;
+    S.bad = S.t;
+    return null;
+  }
+  const g = bd < 0.07 ? ['PERFECT', 300, '#FFD60A'] : bd < 0.14 ? ['GREAT', 150, '#7FE3FF'] : ['GOOD', 50, '#fff'];
+  best.s = 1;
+  S.combo++;
+  S.maxc = Math.max(S.maxc || 0, S.combo);
+  const m = Math.min(2, 1 + S.combo / 20);
+  S.score += Math.round(g[1] * m);
+  S.lastG = { g: g[0], col: g[2], t: S.t };
+  return best;
+}
+arcDefine('dance', {
+  title: 'Arrow Dance',
+  blurb: 'Tap the arrows on the beat. Keep the combo going.',
+  c1: '#3A0CA3',
+  c2: '#7209B7',
+  icon: arcIco(
+    '#7209B7',
+    '<text x="10" y="17" font-size="10" fill="#FF7DB8" text-anchor="middle" font-weight="900">←</text><text x="19" y="17" font-size="10" fill="#7FE3FF" text-anchor="middle" font-weight="900">↓</text><text x="28" y="17" font-size="10" fill="#FFD60A" text-anchor="middle" font-weight="900">↑</text><text x="19" y="31" font-size="10" fill="#B8F5C8" text-anchor="middle" font-weight="900">→</text>',
+  ),
+});
+arcDefine('rock', {
+  title: 'Rhythm Rock',
+  blurb: 'Hit the notes as they reach the line. Play the whole song!',
+  c1: '#FF4D6D',
+  c2: '#590D22',
+  icon: arcIco(
+    '#C9184A',
+    '<path d="M12 6L4 32h30L26 6z" fill="#1E1E2A"/><path d="M15 6l-4 26M19 6v26M23 6l4 26" stroke="#555" stroke-width=".6"/><circle cx="10" cy="27" r="2.6" fill="#2BD96B"/><circle cx="16" cy="18" r="2.2" fill="#FF3B30"/><circle cx="22" cy="12" r="1.8" fill="#FFD60A"/><path d="M6 28h26" stroke="#fff" stroke-width="1.2"/>',
+  ),
+});

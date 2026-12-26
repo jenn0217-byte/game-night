@@ -1,0 +1,102 @@
+#gnx {
+  position: fixed;
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  z-index: 100001;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: rgba(28, 22, 52, 0.78);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#gnx[hidden] {
+  display: none !important;
+}
+#gnx svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+#gnx:active {
+  transform: scale(0.92);
+}
+#gnxs {
+  position: fixed;
+  inset: 0;
+  z-index: 100002;
+  background: rgba(28, 22, 52, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: gnxf 0.16s ease-out;
+}
+.gnxc {
+  background: #fff;
+  color: #1c1634;
+  width: 100%;
+  max-width: 520px;
+  box-sizing: border-box;
+  border-radius: 26px 26px 0 0;
+  padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  animation: gnxu 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.gnxc b {
+  font-size: 21px;
+}
+.gnxc p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  opacity: 0.75;
+}
+.gnxc .btn {
+  width: 100%;
+}
+@keyframes gnxf {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gnxu {
+  from {
+    transform: translateY(40px);
+  }
+}
+/* game action buttons in Lavi Ink, not yellow (brand: no yellow Start buttons) */
+.gp-btn:not(.ghost):not(.red),
+.bgcall:not(:disabled),
+.mtdraw,
+.hxbtn:not(.p),
+.wgbtn,
+.wgjoin,
+.tfoot .wgjoin,
+.ffoot .wgjoin,
+#updbar button,
+#undobar button,
+#gnclr button {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  border-color: #2a2d3a !important;
+  box-shadow:
+    0 4px 0 #14161e,
+    0 8px 16px rgba(0, 0, 0, 0.18) !important;
+  text-shadow: none !important;
+}
+.gp-btn:not(.ghost):not(.red):active,
+.bgcall:active,
+.mtdraw:active,
+.hxbtn:not(.p):active,
+.wgbtn:active {
+  box-shadow: 0 1px 0 #14161e !important;
+}

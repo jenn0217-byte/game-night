@@ -1,6 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbox.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// box-tv-p1 Boxing on the TV, Wii Sports style: two people in the ring, each seen from behind their own boxer on their half
 // of the TV. Phones are your gloves: tap the left or right half to jab with that hand, swipe up for an uppercut, swipe sideways
 // for a hook, hold both halves to guard. With motion on, hold a half and punch the air with your phone. Tilt your phone hard
 // (or tap the small arrows) to dodge; a punch thrown right after a good dodge is a COUNTER: double damage and it can't be blocked.
@@ -29,7 +28,7 @@ function bell(st, ctx) {
   st.tm = ctx.after(st.roundMs, () => roundEnd(st, ctx));
   bots(st, ctx);
 }
-const cpuB = (st, ctx, s) => !!(st.bot && st.bot[s]) || !!(ctx.isBot && ctx.isBot(s)); /* cpulv-p1 the Computer players setting */
+const cpuB = (st, ctx, s) => !!(st.bot && st.bot[s]) || !!(ctx.isBot && ctx.isBot(s)); /* the Computer players setting */
 function bots(st, ctx) { // a boxer whose phone is gone keeps fighting on their own, so a fight always finishes
   const f = st.f, r = ctx.rng || Math.random; ctx.cancel(st.bt);
   st.bt = ctx.after(650 + r() * 650, () => {
@@ -142,7 +141,7 @@ function end(st, ctx, w) {
   const place = {}; if (w === 'tie') st.pool.forEach(s => place[s] = 1); else place[w] = 1;
   const outs = [...st.out].sort((a, b) => b.rnd - a.rnd); let p = Object.keys(place).length + 1, i = 0;
   while (i < outs.length) { const r = outs[i].rnd, same = outs.filter(o => o.rnd === r); same.forEach(o => place[o.s] = p); p += same.length; i += same.length }
-  st.place = place; if (st.mode === 'bracket') { st.reach = Object.fromEntries(P.map(s => [s, st.rnd])); st.out.forEach(o => { st.reach[o.s] = o.rnd - 1 }); st.scores = st.reach } // bn22-box
+  st.place = place; if (st.mode === 'bracket') { st.reach = Object.fromEntries(P.map(s => [s, st.rnd])); st.out.forEach(o => { st.reach[o.s] = o.rnd - 1 }); st.scores = st.reach }
   const f = st.f, sum = st.mode === 'fight' ? (w === 'tie' ? 'A draw on the judges\' cards' : `${N(w)} wins by ${f.res.how === 'Decision' ? 'decision' : f.res.how}`) : w === 'tie' ? `${N(st.pool[0])} and ${N(st.pool[1])} drew the final` : `${N(w)} is the champion`;
   const hl = []; const most = (o, t) => { const k = P.filter(s => o[s]).sort((a, b) => o[b] - o[a])[0]; if (k) hl.push({ s: k, t, v: String(o[k]) }) };
   most(st.kdGiven, 'Knockdowns'); most(st.landedAll, 'Punches landed'); most(st.countersAll, 'Counters');

@@ -1,0 +1,37 @@
+.bothsh {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(20, 16, 40, 0.45);
+}
+.bothsh .bsin {
+  width: min(520px, 100%);
+  background: #fff;
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+}
+.bothsh h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: #2e2a55;
+}
+.bothsh .g3dbig {
+  margin: 0 0 10px;
+}
+.bothsh .link {
+  display: block;
+  margin: 4px auto 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  color: #6d5dfc;
+  padding: 10px;
+}
+.bothtv {
+  margin-top: 4px;
+}

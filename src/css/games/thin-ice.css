@@ -1,0 +1,593 @@
+/* thin ice: tray sits straight on the page (no white card), blocks visibly drop into the water */
+:is(#view, .navclone) .icebox {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  flex: none;
+}
+:is(#view, .navclone) .icebox .ice.tap:active {
+  fill: #fff;
+}
+.icecount {
+  text-align: center;
+  margin: 0;
+}
+.icedrop .ice.gone {
+  animation: icefall2 0.75s cubic-bezier(0.5, 0, 0.9, 0.5) var(--d, 0s) both;
+  fill: #ddf2ff;
+}
+@keyframes icefall2 {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(3px) scale(0.97);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px) scale(0.55);
+    opacity: 0;
+  }
+}
+.icesplash {
+  fill: none;
+  stroke: #bfe6fa;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: icesplash 0.6s ease-out calc(var(--d, 0s) + 0.45s) both;
+}
+@keyframes icesplash {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+.icelast {
+  fill: none;
+  stroke: #ffd60a;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+  animation: iceblink 1.4s ease-in-out 2;
+}
+@keyframes iceblink {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icedrop .ice.gone,
+  .icesplash {
+    animation-duration: 0.01s;
+  }
+}
+.icecount {
+  align-self: center;
+  background: var(--soft);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-weight: 900;
+  color: var(--ink);
+}
+/* Don’t Break the Ice: square toy tray scene that fills the screen */
+.icest {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 260px;
+  overflow: hidden;
+  background: linear-gradient(#6fb4ec 0 55%, #cfe0f5 55%);
+}
+.icesvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.icesvg .ihit {
+  cursor: pointer;
+}
+.icesvg .ihit:active {
+  fill: rgba(255, 214, 10, 0.28);
+}
+.ihud {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.iav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 56px;
+}
+.iav i {
+  font-style: normal;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: #fff;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 40, 90, 0.3);
+}
+.iav.p1 i {
+  background: linear-gradient(
+    color-mix(in srgb, var(--p1c, #ff2d87) 79%, #fff),
+    color-mix(in srgb, var(--p1c, #ff2d87) 85%, #000)
+  );
+}
+.iav.p2 i {
+  background: linear-gradient(
+    color-mix(in srgb, var(--p2c, #1f6bff) 79%, #fff),
+    color-mix(in srgb, var(--p2c, #1f6bff) 83%, #000)
+  );
+}
+.iav span {
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #0b2a4f;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 99px;
+  padding: 1px 8px;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iav.on i {
+  animation: iavp 1.2s ease-in-out infinite;
+}
+@keyframes iavp {
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(255, 214, 10, 0.85),
+      0 3px 8px rgba(0, 40, 90, 0.3);
+  }
+}
+.icap {
+  margin-top: 8px;
+  font-weight: 900;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  border-radius: 99px;
+  padding: 8px 14px;
+  box-shadow: 0 3px 10px rgba(0, 30, 70, 0.22);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icap.wait {
+  background: rgba(10, 30, 60, 0.78);
+  color: #fff;
+}
+.icap.win {
+  background: #ffd60a;
+  color: #111;
+  font-size: 1rem;
+  animation: pop 0.45s var(--ease) both;
+}
+.icap.lose {
+  background: #ff3b30;
+  color: #fff;
+  font-size: 0.95rem;
+}
+.ifoot {
+  position: absolute;
+  z-index: 2;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.ichip {
+  background: rgba(255, 255, 255, 0.92);
+  color: #3a2410;
+  font-weight: 900;
+  font-size: 0.8rem;
+  border-radius: 99px;
+  padding: 7px 12px;
+  box-shadow: 0 2px 6px rgba(60, 30, 0, 0.2);
+}
+.ichip.n {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  background: #1a6fdf;
+  color: #fff;
+  font-size: 1.05rem;
+}
+.ichip.n small {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+.ipop {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 24%;
+  transform: translate(-50%, -50%);
+  font-weight: 900;
+  font-size: 1.5rem;
+  color: #fff;
+  -webkit-text-stroke: 1.5px #0a3f8f;
+  text-shadow: 0 3px 0 #0a3f8f;
+  pointer-events: none;
+}
+.ipop.big {
+  font-size: 2.2rem;
+  color: #bfe6ff;
+}
+.icebar {
+  flex: none;
+}
+.icebar .row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.icebar .row .btn {
+  flex: 1;
+}
+/* iPhone: one calm animation per event, transform/opacity only, time-boxed */
+@keyframes ifall {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(96px);
+    opacity: 0;
+  }
+}
+.irub.new {
+  animation: irub 0.3s ease-out var(--d, 0s) both;
+}
+@keyframes irub {
+  0% {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* the whole sheet + figure drop together, once */
+.isheet.plunge .iplg {
+  animation: iplg 0.5s cubic-bezier(0.55, 0, 0.9, 0.5) 0.25s both;
+}
+@keyframes iplg {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(3px) rotate(-0.8deg);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(140px) rotate(3deg);
+    opacity: 0;
+  }
+}
+.ipengdown {
+  opacity: 0;
+  animation: ipd 0.3s ease-out 0.85s both;
+}
+@keyframes ipd {
+  to {
+    opacity: 1;
+  }
+}
+/* mallet: resting on the table; one tap onto the block */
+.imallet {
+  transform: translate(var(--mx), var(--my));
+}
+.ihitcrack {
+  fill: none;
+  stroke: #4a86b8;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: ihc 0.16s ease-out 0.2s forwards;
+  pointer-events: none;
+}
+@keyframes ihc {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.iflash {
+  opacity: 0;
+  animation: ifl 0.22s ease-out 0.2s both;
+  pointer-events: none;
+}
+@keyframes ifl {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.ishard {
+  opacity: 0;
+  animation: ishd 0.5s cubic-bezier(0.2, 0.6, 0.4, 1) 0.21s both;
+}
+@keyframes ishd {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 22px)) rotate(200deg);
+  }
+}
+.ishd {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ishdf 0.55s cubic-bezier(0.45, 0, 0.9, 0.6) var(--d, 0s) both;
+}
+@keyframes ishdf {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  15% {
+    transform: translate(calc(var(--dx) * 0.3), -4px) rotate(calc(var(--rot) * 0.2));
+  }
+  88% {
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.42);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.42);
+    opacity: 0;
+  }
+}
+.imallet .imr {
+  transform: rotate(var(--mr, 0deg));
+  transform-origin: 0 0;
+}
+.imallet.rest {
+  pointer-events: none;
+}
+.imallet.swing .imr {
+  transform-origin: 17px 25px;
+  animation: iswing 0.25s cubic-bezier(0.4, 0, 1, 0.7) both;
+}
+@keyframes iswing {
+  0% {
+    transform: rotate(-50deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+.ipop {
+  animation: ipop 1s ease-out 0.35s both;
+}
+@keyframes ipop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+}
+.ipop.big {
+  animation-delay: 0.8s;
+}
+.icest {
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  border-radius: 0;
+  box-shadow: none;
+}
+.icest .ihud {
+  left: max(10px, calc(50% - 330px));
+  right: max(10px, calc(50% - 330px));
+}
+.wkics {
+  position: absolute;
+  inset: auto max(0px, calc(50% - 330px)) 6px;
+  height: var(--wkh, 150px);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 1;
+}
+.wkic {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 0.52;
+  transform-origin: 50% 100%;
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.wkic::before {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -3px;
+  height: 9%;
+  border-radius: 50%;
+  background: rgba(60, 95, 145, 0.32);
+}
+.wkic i {
+  position: absolute;
+  left: 50%;
+  bottom: -37.5%;
+  height: 172%;
+  aspect-ratio: 200/348;
+  transform: translateX(-50%);
+}
+.wkic i :is(svg, img) {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.wkic:not(.on):not(.win) {
+  transform: scale(0.88);
+}
+.wkic.on {
+  animation: wkicb 1.1s ease-in-out infinite alternate;
+}
+@keyframes wkicb {
+  to {
+    transform: translateY(-3%) scale(1.02);
+  }
+}
+.wkic.win {
+  animation: wkicw 0.4s ease-out infinite alternate;
+}
+@keyframes wkicw {
+  to {
+    transform: translateY(-10%);
+  }
+}
+.icest .ifoot {
+  justify-content: center;
+  left: 27%;
+  right: 27%;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.icest .icol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.ipeng image {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.icest.w1 .ipeng image {
+  animation: wkisw 1.5s ease-in-out infinite alternate;
+}
+.icest.w2 .ipeng image {
+  animation: wkisw 0.55s ease-in-out infinite alternate;
+}
+@keyframes wkisw {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wkic,
+  .icest .ipeng image {
+    animation: none !important;
+  }
+}
+.icap.sent {
+  background: #34c759;
+  color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iplg,
+  .irub.new,
+  .imallet .imr,
+  .ipop {
+    animation-duration: 0.01s !important;
+  }
+}
+/* cracks warn about weak blocks; last hole outlined for the opener */
+.icrack {
+  fill: none;
+  stroke: #6f9cc0;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.icrack.deep {
+  stroke: #4a7fa8;
+  stroke-width: 1.5;
+}
+.ilasthole {
+  fill: none;
+  stroke: #ffd60a;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+  animation: iceblink 1.4s ease-in-out 3;
+}
+.icap.go {
+  background: #ffd60a;
+  color: #111;
+}
+.icol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.ichip.tip {
+  background: rgba(10, 30, 60, 0.8);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 5px 10px;
+}
+.hs-ice:not(#_) body.ingame #toast {
+  top: 120px;
+  margin-top: 0;
+}

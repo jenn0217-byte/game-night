@@ -1,0 +1,986 @@
+.wkk2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  margin: 12px auto 0;
+}
+.wkk2 button {
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: #2a2d3a;
+  font: 600 16px/1.2 var(--uni-font, Fredoka, sans-serif);
+  padding: 10px 8px;
+  min-height: 56px;
+  box-shadow: 0 4px 12px rgba(90, 20, 0, 0.22);
+  cursor: pointer;
+}
+.wkk2 button:active {
+  transform: scale(0.96);
+}
+.wkk2 small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6e5a66;
+  margin-top: 2px;
+}
+.arcsc:has(.wkk2) .acblurb {
+  display: none;
+}
+.arcsc:has(.wkk2) .wksteps {
+  gap: 6px;
+}
+.arcsc:has(.wkk2) .wksteps li {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+@media (max-height: 760px) {
+  .arcsc:has(.wkk2) .arcsc2 {
+    display: none;
+  }
+}
+html body #view .m5g {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 0;
+}
+html body #view .m5t {
+  appearance: none;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 9px 2px 8px;
+  border-radius: 18px;
+  background: #fff;
+  color: #2a2d3a;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(176, 74, 122, 0.12);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+}
+html body #view .m5t:active {
+  transform: scale(0.95);
+}
+html body #view .m5t:focus-visible {
+  outline: 3px solid #2a2d3a;
+  outline-offset: 2px;
+}
+html body #view .m5t .m5p {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+html body #view .m5t .m5p > :is(svg, img) {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 11px;
+  object-fit: contain;
+  margin: 0 !important;
+}
+html body #view .m5t .m5az {
+  font: 700 17px/40px var(--uni-font, Fredoka, sans-serif);
+  font-style: normal;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #ffe3ef;
+  color: #b2336f;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+html body #view .m5t b {
+  max-width: 70px;
+  font-size: 12.5px;
+  line-height: 1.12;
+  font-weight: 700;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+html body #view .m5t.on {
+  background: #c93a80;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(201, 58, 128, 0.35);
+}
+html body #view .m5t.on .m5az {
+  background: #fff;
+}
+html body #view > .m5home {
+  display: block;
+  margin: 6px 0 0;
+}
+html body #view > .m5home .hs {
+  font-size: 19px !important;
+  margin: 8px 0 8px !important;
+}
+html body #view > .m5home .qph {
+  margin: 14px 0 0 !important;
+}
+html body #view > .m5home > .tiles3,
+html body #view > .tiles3 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+html body #view > .m5home > .tiles3 > .t3,
+html body #view > .tiles3 > .t3:not(.edit) {
+  padding: 9px 3px 8px !important;
+  min-height: 0 !important;
+  border-radius: 16px !important;
+  gap: 4px !important;
+}
+html body #view .tiles3 > .t3:not(.edit) > :is(svg, img):not(.gncrown) {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 14px !important;
+  margin: 0 auto !important;
+}
+html body #view .tiles3 > .t3:not(.edit) > b {
+  font-size: 12.5px !important;
+  line-height: 1.15 !important;
+}
+html body #view .t3 > .t3m.t3m {
+  font-size: 12px !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-weight: 600 !important;
+  color: #6e5a66 !important;
+}
+html body #view > .tiles3:has(> .t3.edit) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+html body #view > h2.m5h,
+html body #view > .m5h .hs {
+  font-size: 19px !important;
+  margin: 12px 0 6px !important;
+}
+html body #view > .srow.m5sr {
+  margin-bottom: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding-top: 2px !important;
+}
+html body #view > .srow.m5sr .sfield {
+  background: #fff !important;
+}
+html body #view .m5ed {
+  display: block;
+  margin: 14px auto 4px !important;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+html body #view .m5done {
+  min-height: 44px;
+  padding: 8px 22px;
+}
+html body #view > .u10trio.u12g > .u12new {
+  display: none !important;
+}
+html body #view > .u10trio.u12g {
+  order: 5;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  margin: 16px 0 4px !important;
+}
+html body #view > .u10trio.u12g > .gnshoprow {
+  display: none !important;
+}
+html body #view > .u10trio.u12g > button {
+  flex-direction: row !important;
+  justify-content: center !important;
+  padding: 8px 6px !important;
+  gap: 6px !important;
+}
+html body #view > .u10trio.u12g :is(.gnshic, .islic, .chpf) {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  flex: 0 0 34px !important;
+  font-size: 22px !important;
+  line-height: 34px !important;
+}
+html body #view > .gnwk {
+  order: 6;
+}
+body.m5shop > .gnw-ov {
+  bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+  background: #ffeaf2;
+  animation: none;
+}
+html body.m5shop > .gnw-ov > .gnw-sh {
+  max-height: none !important;
+  height: 100%;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none;
+  background: #ffeaf2 !important;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+html.dark body.m5shop > .gnw-ov,
+html.dark body.m5shop > .gnw-ov > .gnw-sh {
+  background: #17181d !important;
+}
+body.m5shop > .gnw-ov .gnw-x[data-gnshx] {
+  display: none !important;
+}
+body.m5shop > .gnw-ov .gnw-sbody {
+  background: #ffeaf2;
+}
+html.dark body.m5shop > .gnw-ov .gnw-sbody {
+  background: #17181d;
+}
+body.m5shop > .gnw-ov .gni3-dt {
+  border-radius: 0 !important;
+}
+body.m5shop .tabbar {
+  z-index: 9001 !important;
+}
+html body #view > .tabbar {
+  order: 9;
+}
+html.dark body #view .m5t {
+  background: var(--surface, #2a2529);
+  color: #fff;
+}
+html.dark body #view .m5t.on {
+  background: #c93a80;
+}
+html.dark body #view .t3 > .t3m.t3m {
+  color: #d9c6d0 !important;
+}
+html.dark body #view > .srow.m5sr .sfield {
+  background: var(--surface, #2a2529) !important;
+}
+@media (min-width: 600px) {
+  html body #view > .m5home > .tiles3,
+  html body #view > .tiles3 {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+  html body #view .m5g {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #view .m5t {
+    transition: none;
+  }
+}
+/* moving 3D Lavi on the result card and the home hello */
+@keyframes lvpwin {
+  0.00% {
+    background-position: 40% 0%;
+  }
+  1.26% {
+    background-position: 60% 0%;
+  }
+  2.51% {
+    background-position: 80% 0%;
+  }
+  3.86% {
+    background-position: 100% 0%;
+  }
+  5.21% {
+    background-position: 0% 25%;
+  }
+  6.55% {
+    background-position: 20% 25%;
+  }
+  7.90% {
+    background-position: 0% 25%;
+  }
+  9.25% {
+    background-position: 100% 0%;
+  }
+  10.59% {
+    background-position: 80% 0%;
+  }
+  11.94% {
+    background-position: 100% 0%;
+  }
+  13.29% {
+    background-position: 0% 25%;
+  }
+  14.63% {
+    background-position: 20% 25%;
+  }
+  15.98% {
+    background-position: 0% 25%;
+  }
+  17.32% {
+    background-position: 100% 0%;
+  }
+  18.67% {
+    background-position: 80% 0%;
+  }
+  20.02% {
+    background-position: 100% 0%;
+  }
+  21.36% {
+    background-position: 0% 25%;
+  }
+  22.71% {
+    background-position: 20% 25%;
+  }
+  24.06% {
+    background-position: 0% 25%;
+  }
+  25.40% {
+    background-position: 100% 0%;
+  }
+  26.75% {
+    background-position: 80% 0%;
+  }
+  28.10% {
+    background-position: 100% 0%;
+  }
+  29.44% {
+    background-position: 0% 25%;
+  }
+  30.79% {
+    background-position: 20% 25%;
+  }
+  32.14% {
+    background-position: 0% 25%;
+  }
+  33.48% {
+    background-position: 100% 0%;
+  }
+  34.83% {
+    background-position: 60% 0%;
+  }
+  36.09% {
+    background-position: 40% 0%;
+  }
+  37.34% {
+    background-position: 0% 0%;
+  }
+  42.01% {
+    background-position: 20% 0%;
+  }
+  43.99% {
+    background-position: 0% 0%;
+  }
+  48.29% {
+    background-position: 100% 25%;
+  }
+  49.34% {
+    background-position: 80% 25%;
+  }
+  50.38% {
+    background-position: 60% 25%;
+  }
+  51.42% {
+    background-position: 40% 25%;
+  }
+  52.46% {
+    background-position: 40% 25%;
+  }
+  53.50% {
+    background-position: 60% 25%;
+  }
+  54.54% {
+    background-position: 80% 25%;
+  }
+  55.58% {
+    background-position: 100% 25%;
+  }
+  56.62% {
+    background-position: 80% 25%;
+  }
+  57.67% {
+    background-position: 60% 25%;
+  }
+  58.71% {
+    background-position: 40% 25%;
+  }
+  59.75% {
+    background-position: 40% 25%;
+  }
+  60.79% {
+    background-position: 60% 25%;
+  }
+  61.83% {
+    background-position: 80% 25%;
+  }
+  62.87% {
+    background-position: 100% 25%;
+  }
+  63.91% {
+    background-position: 80% 25%;
+  }
+  64.96% {
+    background-position: 60% 25%;
+  }
+  66.00% {
+    background-position: 40% 25%;
+  }
+  67.04% {
+    background-position: 40% 25%;
+  }
+  68.08% {
+    background-position: 60% 25%;
+  }
+  69.12% {
+    background-position: 80% 25%;
+  }
+  70.16% {
+    background-position: 100% 25%;
+  }
+  71.20% {
+    background-position: 80% 25%;
+  }
+  72.24% {
+    background-position: 60% 25%;
+  }
+  73.29% {
+    background-position: 40% 25%;
+  }
+  74.33% {
+    background-position: 40% 25%;
+  }
+  75.37% {
+    background-position: 60% 25%;
+  }
+  76.41% {
+    background-position: 80% 25%;
+  }
+  77.45% {
+    background-position: 100% 25%;
+  }
+  78.49% {
+    background-position: 80% 25%;
+  }
+  79.53% {
+    background-position: 60% 25%;
+  }
+  80.57% {
+    background-position: 40% 25%;
+  }
+  81.62% {
+    background-position: 40% 25%;
+  }
+  82.66% {
+    background-position: 60% 25%;
+  }
+  83.70% {
+    background-position: 80% 25%;
+  }
+  84.74% {
+    background-position: 0% 0%;
+  }
+  93.72% {
+    background-position: 20% 0%;
+  }
+  95.69% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+@keyframes lvptie {
+  0.00% {
+    background-position: 0% 0%;
+  }
+  5.38% {
+    background-position: 20% 0%;
+  }
+  7.74% {
+    background-position: 0% 0%;
+  }
+  12.90% {
+    background-position: 60% 100%;
+  }
+  14.62% {
+    background-position: 80% 100%;
+  }
+  16.34% {
+    background-position: 100% 100%;
+  }
+  37.85% {
+    background-position: 80% 100%;
+  }
+  39.57% {
+    background-position: 60% 100%;
+  }
+  41.29% {
+    background-position: 100% 25%;
+  }
+  42.58% {
+    background-position: 80% 25%;
+  }
+  43.87% {
+    background-position: 60% 25%;
+  }
+  45.16% {
+    background-position: 40% 25%;
+  }
+  46.45% {
+    background-position: 40% 25%;
+  }
+  47.74% {
+    background-position: 60% 25%;
+  }
+  49.03% {
+    background-position: 80% 25%;
+  }
+  50.32% {
+    background-position: 100% 25%;
+  }
+  51.61% {
+    background-position: 80% 25%;
+  }
+  52.90% {
+    background-position: 60% 25%;
+  }
+  54.19% {
+    background-position: 40% 25%;
+  }
+  55.48% {
+    background-position: 40% 25%;
+  }
+  56.77% {
+    background-position: 60% 25%;
+  }
+  58.06% {
+    background-position: 80% 25%;
+  }
+  59.35% {
+    background-position: 100% 25%;
+  }
+  60.65% {
+    background-position: 80% 25%;
+  }
+  61.94% {
+    background-position: 60% 25%;
+  }
+  63.23% {
+    background-position: 40% 25%;
+  }
+  64.52% {
+    background-position: 40% 25%;
+  }
+  65.81% {
+    background-position: 60% 25%;
+  }
+  67.10% {
+    background-position: 80% 25%;
+  }
+  68.39% {
+    background-position: 100% 25%;
+  }
+  69.68% {
+    background-position: 80% 25%;
+  }
+  70.97% {
+    background-position: 60% 25%;
+  }
+  72.26% {
+    background-position: 40% 25%;
+  }
+  73.55% {
+    background-position: 40% 25%;
+  }
+  74.84% {
+    background-position: 60% 25%;
+  }
+  76.13% {
+    background-position: 80% 25%;
+  }
+  77.42% {
+    background-position: 0% 0%;
+  }
+  92.47% {
+    background-position: 20% 0%;
+  }
+  94.84% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+@keyframes lvplose {
+  0.00% {
+    background-position: 0% 50%;
+  }
+  1.87% {
+    background-position: 20% 50%;
+  }
+  3.74% {
+    background-position: 40% 50%;
+  }
+  5.61% {
+    background-position: 60% 50%;
+  }
+  16.51% {
+    background-position: 100% 50%;
+  }
+  18.37% {
+    background-position: 80% 50%;
+  }
+  20.24% {
+    background-position: 100% 50%;
+  }
+  22.11% {
+    background-position: 60% 50%;
+  }
+  23.98% {
+    background-position: 0% 75%;
+  }
+  25.85% {
+    background-position: 20% 75%;
+  }
+  27.72% {
+    background-position: 0% 75%;
+  }
+  29.59% {
+    background-position: 60% 50%;
+  }
+  31.45% {
+    background-position: 60% 50%;
+  }
+  39.24% {
+    background-position: 40% 50%;
+  }
+  40.95% {
+    background-position: 20% 50%;
+  }
+  42.67% {
+    background-position: 0% 50%;
+  }
+  44.38% {
+    background-position: 0% 0%;
+  }
+  49.05% {
+    background-position: 20% 0%;
+  }
+  50.76% {
+    background-position: 0% 0%;
+  }
+  54.50% {
+    background-position: 40% 75%;
+  }
+  55.56% {
+    background-position: 60% 75%;
+  }
+  56.62% {
+    background-position: 0% 100%;
+  }
+  57.68% {
+    background-position: 20% 100%;
+  }
+  58.74% {
+    background-position: 40% 100%;
+  }
+  59.79% {
+    background-position: 20% 100%;
+  }
+  60.85% {
+    background-position: 0% 100%;
+  }
+  61.91% {
+    background-position: 100% 75%;
+  }
+  62.97% {
+    background-position: 80% 75%;
+  }
+  64.03% {
+    background-position: 100% 75%;
+  }
+  65.09% {
+    background-position: 0% 100%;
+  }
+  66.15% {
+    background-position: 20% 100%;
+  }
+  67.21% {
+    background-position: 40% 100%;
+  }
+  68.27% {
+    background-position: 20% 100%;
+  }
+  69.32% {
+    background-position: 0% 100%;
+  }
+  70.38% {
+    background-position: 100% 75%;
+  }
+  71.44% {
+    background-position: 80% 75%;
+  }
+  72.50% {
+    background-position: 100% 75%;
+  }
+  73.56% {
+    background-position: 0% 100%;
+  }
+  74.62% {
+    background-position: 20% 100%;
+  }
+  75.68% {
+    background-position: 40% 100%;
+  }
+  76.74% {
+    background-position: 20% 100%;
+  }
+  77.80% {
+    background-position: 0% 100%;
+  }
+  78.85% {
+    background-position: 100% 75%;
+  }
+  79.91% {
+    background-position: 80% 75%;
+  }
+  80.97% {
+    background-position: 100% 75%;
+  }
+  82.03% {
+    background-position: 0% 100%;
+  }
+  83.09% {
+    background-position: 60% 75%;
+  }
+  84.15% {
+    background-position: 40% 75%;
+  }
+  85.21% {
+    background-position: 0% 0%;
+  }
+  94.55% {
+    background-position: 20% 0%;
+  }
+  96.26% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+@keyframes lvphi {
+  0.00% {
+    background-position: 0% 0%;
+  }
+  8.55% {
+    background-position: 30.769% 0%;
+  }
+  9.19% {
+    background-position: 38.462% 0%;
+  }
+  9.84% {
+    background-position: 61.538% 0%;
+  }
+  10.48% {
+    background-position: 69.231% 0%;
+  }
+  11.13% {
+    background-position: 76.923% 0%;
+  }
+  11.77% {
+    background-position: 69.231% 0%;
+  }
+  12.42% {
+    background-position: 61.538% 0%;
+  }
+  13.06% {
+    background-position: 53.846% 0%;
+  }
+  13.71% {
+    background-position: 46.154% 0%;
+  }
+  14.36% {
+    background-position: 53.846% 0%;
+  }
+  15.00% {
+    background-position: 61.538% 0%;
+  }
+  15.65% {
+    background-position: 69.231% 0%;
+  }
+  16.29% {
+    background-position: 76.923% 0%;
+  }
+  16.94% {
+    background-position: 69.231% 0%;
+  }
+  17.58% {
+    background-position: 61.538% 0%;
+  }
+  18.23% {
+    background-position: 53.846% 0%;
+  }
+  18.88% {
+    background-position: 46.154% 0%;
+  }
+  19.52% {
+    background-position: 53.846% 0%;
+  }
+  20.17% {
+    background-position: 61.538% 0%;
+  }
+  20.81% {
+    background-position: 69.231% 0%;
+  }
+  21.46% {
+    background-position: 76.923% 0%;
+  }
+  22.10% {
+    background-position: 69.231% 0%;
+  }
+  22.75% {
+    background-position: 61.538% 0%;
+  }
+  23.40% {
+    background-position: 53.846% 0%;
+  }
+  24.04% {
+    background-position: 46.154% 0%;
+  }
+  24.69% {
+    background-position: 53.846% 0%;
+  }
+  25.33% {
+    background-position: 61.538% 0%;
+  }
+  25.98% {
+    background-position: 38.462% 0%;
+  }
+  26.62% {
+    background-position: 30.769% 0%;
+  }
+  27.27% {
+    background-position: 0% 0%;
+  }
+  44.36% {
+    background-position: 7.692% 0%;
+  }
+  45.40% {
+    background-position: 0% 0%;
+  }
+  47.68% {
+    background-position: 15.385% 0%;
+  }
+  48.25% {
+    background-position: 23.077% 0%;
+  }
+  48.82% {
+    background-position: 15.385% 0%;
+  }
+  49.39% {
+    background-position: 0% 0%;
+  }
+  49.96% {
+    background-position: 15.385% 0%;
+  }
+  50.53% {
+    background-position: 23.077% 0%;
+  }
+  51.10% {
+    background-position: 15.385% 0%;
+  }
+  51.67% {
+    background-position: 0% 0%;
+  }
+  65.91% {
+    background-position: 84.615% 0%;
+  }
+  66.96% {
+    background-position: 92.308% 0%;
+  }
+  68.00% {
+    background-position: 100% 0%;
+  }
+  78.45% {
+    background-position: 92.308% 0%;
+  }
+  79.49% {
+    background-position: 84.615% 0%;
+  }
+  80.54% {
+    background-position: 0% 0%;
+  }
+  96.68% {
+    background-position: 7.692% 0%;
+  }
+  97.72% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+.chrescard > .lvp {
+  display: none;
+}
+html.lvpok .chres .chrescard > .lvp {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 9px);
+  width: 104px;
+  height: 129px;
+  margin-left: -52px;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: inset(-40px -20px 0);
+}
+.chrescard > .lvp > i {
+  display: block;
+  width: 104px;
+  height: 129px;
+  background: url(lvm/p1.webp) 0 0/600% 500% no-repeat;
+  transform-origin: 50% 100%;
+}
+.chrescard > .lvp.win > i {
+  animation:
+    lvpwin 5.57s step-end 0.35s infinite,
+    lvpup 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.12s both;
+}
+.chrescard > .lvp.tie > i {
+  animation:
+    lvptie 4.65s step-end 0.35s infinite,
+    lvpup 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.12s both;
+}
+.chrescard > .lvp.lose > i {
+  animation:
+    lvplose 6.42s step-end 0.35s infinite,
+    lvpup 0.5s ease-out 0.12s both;
+}
+@keyframes lvpup {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+html.lvhok h1.gnhi::after {
+  background: url(lvm/h1.webp) 0 0/1400% 100% no-repeat;
+  animation: lvphi 10.53s step-end infinite;
+}
+@media (max-height: 600px) {
+  html.lvpok .chres .chrescard > .lvp {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrescard > .lvp > i {
+    animation: none !important;
+  }
+  html.lvhok h1.gnhi::after {
+    animation: none;
+  }
+}

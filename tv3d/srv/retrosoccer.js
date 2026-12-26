@@ -2,7 +2,7 @@
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // Retro Soccer: pixel football (soccer). The TV runs the match (same engine as the phone app's Retro Soccer); phones are controllers.
 // vs: two teams, whoever has the chance attacks, the other defends. coop: everyone vs a computer team.
-// rs5-p1 (Dec 2): 2-5 players. With 3+ the players split into two teams (p1 can move people between them) and each
+// 2-5 players. With 3+ the players split into two teams (p1 can move people between them) and each
 // chance goes to the next teammate in turn; in team-up everyone takes turns attacking and defending. 2 players play as before.
 'use strict';
 const CPU = [['Harbor Town', 1], ['Pine Hill', 4], ['Red Rock', 6], ['Kingsport', 3], ['Westfield', 8], ['Northgate', 2], ['Riverside', 5], ['Ashford', 9], ['Lakeview', 7]];

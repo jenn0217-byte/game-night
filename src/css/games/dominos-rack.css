@@ -1,0 +1,166 @@
+/* rack */
+.mtrack {
+  flex: none;
+  position: relative;
+  margin: 0 -10px;
+  padding: 10px 10px calc(6px + var(--pb, 0px));
+  background: linear-gradient(180deg, #2b2b30, #121214);
+  border-top: 3px solid #3a3a40;
+  box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mtrow {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding-bottom: 5px;
+  border-bottom: 5px solid #050506;
+  box-shadow: 0 2px 0 #3a3a40;
+}
+.mth {
+  border: 0;
+  background: none;
+  padding: 0;
+  line-height: 0;
+  border-radius: 6px;
+  transition:
+    transform 0.15s var(--ease),
+    filter 0.2s;
+}
+.mth .mtile {
+  width: calc(var(--tw) + 3px);
+  height: auto;
+  display: block;
+}
+.mtrack.can .mth.no {
+  filter: brightness(0.8);
+}
+.mth.ok {
+  transform: translateY(-3px);
+}
+.mth.ok .mtile {
+  filter: drop-shadow(0 0 4px rgba(255, 214, 10, 0.95));
+}
+.mth.sel {
+  transform: translateY(-9px);
+}
+.mth.sel .mtile {
+  filter: drop-shadow(0 0 0 #ffd60a) drop-shadow(0 0 6px #ffd60a);
+}
+.mth:active:not(:disabled) {
+  transform: translateY(-6px) scale(0.97);
+}
+.mth:disabled {
+  cursor: default;
+}
+.mtlip {
+  display: none;
+}
+.mtact {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 0 0 calc(8px + var(--pb, 0px));
+  margin: -6px -10px 0;
+  background: #121214;
+}
+.mtrack:has(+ .mtact) {
+  padding-bottom: 6px;
+}
+.mtact .row {
+  width: 100%;
+  padding: 0 10px;
+}
+.mtdraw {
+  background: #ffd60a;
+  color: #2a2100;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  padding: 12px 28px;
+}
+.mtmid small b.mtlast {
+  color: #fff;
+  font-weight: 900;
+}
+.mtsee .mtseeall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 10px;
+  margin: 8px 0 12px;
+  border-radius: 14px;
+  background: #7a5032;
+  max-height: 46vh;
+  overflow: auto;
+}
+.mtsee .mtseeh {
+  padding: 2px;
+  border-radius: 6px;
+  background: #151517;
+  line-height: 0;
+}
+.mtsee .mtslotc {
+  font: 900 0.9rem var(--display);
+  color: #fff;
+  border: 1.5px dashed rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-style: normal;
+}
+.mtspoke[data-act='mtrain-see'] {
+  cursor: pointer;
+}
+html.hs-mt,
+.hs-mt body {
+  background: linear-gradient(180deg, var(--bg) 50%, #121214 50%);
+}
+.mtpiece.theirs-last .mtg > rect:nth-child(2) {
+  stroke: #ffd60a;
+  stroke-width: 1.8;
+}
+.mtwrap {
+  box-shadow: inset 0 0 70px rgba(30, 12, 0, 0.38);
+}
+.mtrs table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mtrs th,
+.mtrs td {
+  padding: 6px;
+  border-bottom: 1px solid var(--hair);
+  text-align: center;
+}
+.mtrs th:first-child {
+  text-align: left;
+}
+.gcard .ago {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.bar .nudge {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #34c759;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(52, 199, 89, 0.35);
+  flex: none;
+}
+.bar .nudge svg {
+  width: 20px;
+  height: 20px;
+}
+.bar .nudge + .pill {
+  margin-left: 0;
+}

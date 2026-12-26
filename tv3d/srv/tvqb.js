@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvqb.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// qb-tv-p1 QB Toss on the TV (Dec 2), 2-5 players. A passing challenge in the phone QB Toss's Retro Bowl look: one big
+// QB Toss on the TV, 2-5 players. A passing challenge in the phone QB Toss's Retro Bowl look: one big
 // field on the TV, players take turns at quarterback. Touch your phone to hike, drag to move the target on the TV, let go
 // to throw. A catch scores the yards gained (receivers run after the catch until tackled), a touchdown scores 50.
 // Everyone gets 3, 5 or 8 throws (p1 picks, remembered); the defense gets tighter each round. A tie at the top goes to
@@ -17,7 +17,7 @@ module.exports = {
     return { P, phase: 'setup', n: THROWS.includes(sv.n) ? sv.n : 5, round: 0, sd: 0, kickers: [], ki: 0, kicker: null, kid: 0, t0: 0, shot: null, auto: false, last: null,
       dl: 0, scores: z(0), hist: z(null), tds: z(0), long: z(0), picks: z(0), opts: o };
   },
-  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => hike(st, ctx, true)); return } hike(st, ctx, true) }) }, // gonx-p1
+  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => hike(st, ctx, true)); return } hike(st, ctx, true) }) },
   input(st, s, m, ctx) {
     if (!s) { // the TV reports how the play went
       if (m.a === 'res' && (st.phase === 'play') && +m.kid === st.kid) result(st, ctx, +m.pts || 0, String(m.txt || '').slice(0, 20), +m.yds || 0);

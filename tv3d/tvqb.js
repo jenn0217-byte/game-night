@@ -1,18 +1,14 @@
-/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* qb-tv-p1 QB Toss on the TV (Dec 2), 2-5 players: a passing challenge in the phone QB Toss's Retro Bowl look (same
-   pixel players, palettes and route shapes as the phone game, v112). One big field on the TV; players take turns at
-   quarterback. Touch the phone to hike, drag to move the target on the TV, let go to throw. Three receivers run routes
-   against man coverage and a safety; a catch scores the yards gained (they run after the catch until tackled), a
-   touchdown scores 50. The TV runs the play (all in yards) and reports the result to the server. */
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* QB Toss on the TV, 2-5 players: a passing challenge in the phone QB Toss's Retro Bowl look (same pixel players, palettes and route shapes as the phone game, v112). One big field on the TV; players take turns at quarterback. Touch the phone to hike, drag to move the target on the TV, let go to throw. Three receivers run routes against man coverage and a safety; a catch scores the yards gained (they run after the catch until tackled), a touchdown scores 50. The TV runs the play (all in yards) and reports the result to the server. */
 (function () {
   const { esc } = L;
   const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
-  /* ---- field geometry: yards. X downfield from the line of scrimmage, Y across (0 = top sideline). Pixel buffer 480x270, x4 on the TV ---- */
+  /* field geometry: yards. X downfield from the line of scrimmage, Y across (0 = top sideline). Pixel buffer 480x270, x4 on the TV */
   const BW = 480, BH = 270, SC = 4, FH = 53.3, MID = FH / 2, GZ = 35, XMIN = -14, XS = 7.68, FY0 = 44, YS = 4, SACK_T = 6.2;
   const PX = x => (x - XMIN) * XS, PY = y => FY0 + y * YS;
-  /* ---- pixel players from the phone QB Toss (BODY/LEGS/CROUCH, 9 px wide) ---- */
+  /* pixel players from the phone QB Toss (BODY/LEGS/CROUCH, 9 px wide) */
   const BODY = ["...OOOO..", "..OLHHhO.", ".OLHHHhhO", "OMMHHHhhO", "OMSsHHhO.", ".OSsSOO..", "..OJJDO..", ".OJJJJDO.", "OSJjjJDSO", "OsJJJJDsO", ".OJJJJDO.", ".OWWWWwO."];
   const LEGS = { st: [".OWWOWwO.", ".OWO.OwO.", ".OKO.OKO.", ".OKO.OKO.", "OBBO.OBBO"], ra: [".OWWWwO..", "OWWO.OwO.", "OKO...OKO", "OKO...OBB", "BBO......"], rb: ["..OWWwO..", "..OWwO...", "..OKKO...", "..OKKO...", ".OBBBO..."] };
   const CROUCH = BODY.slice(0, 11).concat(["OWWWWWwwO", "OWO...OwO", "OBBO..OBO"]);
@@ -45,9 +41,9 @@
     const s = size / 8, w = o.width * s; c.drawImage(o, al === 'l' ? x : al === 'r' ? x - w : x - w / 2, y - 6 * s, w, 12 * s);
   }
   function banner(c, str, y, col, bg) { const w = Math.min(440, str.length * 10 + 36); c.fillStyle = '#000'; c.fillRect(240 - w / 2 - 2, y - 15, w + 4, 30); c.fillStyle = bg || '#1B1A3A'; c.fillRect(240 - w / 2, y - 13, w, 26); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(240 - w / 2, y - 13, w, 3); ptext(c, str, 240, y + 1, 16, col || '#FFD21F') }
-  /* ---- soft sounds only ---- */
+  /* soft sounds only */
   function snd(k) {
-    if (window.LSK && L.sfx) { L.sfx({ hike: 'tap', throw: 'throw', catch: 'hit', td: 'strike', no: 'miss', tackle: 'bighit' }[k] || k); return } // lsk-p1
+    if (window.LSK && L.sfx) { L.sfx({ hike: 'tap', throw: 'throw', catch: 'hit', td: 'strike', no: 'miss', tackle: 'bighit' }[k] || k); return }
     try { const A = L.ac && L.ac(); if (!A || L.muted) return;
       const tone = (f, d, vol, t0, type, slide) => { const t = A.currentTime + (t0 || 0), o = A.createOscillator(), g = A.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(A.destination); o.start(t); o.stop(t + d + .03) };
       if (k === 'hike') { tone(520, .07, .14, 0, 'triangle'); tone(390, .09, .12, .09, 'triangle') }
@@ -58,7 +54,7 @@
       else if (k === 'tackle') tone(170, .16, .3, 0, 'sine', 90);
     } catch (_) { }
   }
-  /* ---------------- the play (TV only) ---------------- */
+  /* the play (TV only) */
   let W = null;
   const rngOf = (gid, kid) => { let h = 2166136261; for (const ch of String(gid) + ':qb:' + kid) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) } let s = h >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } };
   const pathOf = p => { const sg = p.y0 < MID ? 1 : -1; let x = p.x0, y = p.y0; const pts = [[x, y]]; for (const [f, i] of p.rt) { x += f; y += i * sg; pts.push([x, y]) } return pts };
@@ -133,8 +129,7 @@
     if (!out && dd <= .8 && W.r() < .25 + W.lv * .02) return finish(0, 'PICKED OFF!', 0);
     finish(0, !out && dd <= 1.9 ? 'BROKEN UP!' : 'INCOMPLETE', 0);
   }
-  /* ---------------- drawing: qb3d-p1 (Dec 7) real 3D field in the house look (toon shading, soft outlines, chunky
-     players, the quarterback is the player's own character). Same play, same yards, same rules as before. ---------------- */
+  /* drawing: real 3D field in the house look (toon shading, soft outlines, chunky players, the quarterback is the player's own character). Same play, same yards, same rules as before. */
   const V = { T: null, ld: null, el: null };
   const loadT = () => V.ld || (V.ld = (window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js')));
   const FX0 = GZ - 112, FX1 = GZ + 12, GZ2 = GZ - 100; /* qbfull: whole 100-yard field + both end zones */ // field texture covers these yards
@@ -169,8 +164,8 @@
   function grad3(T) { const gc = document.createElement('canvas'); gc.width = 3; gc.height = 1; const gx = gc.getContext('2d'); ['#8f84b8', '#d9d2ee', '#ffffff'].forEach((cc, i) => { gx.fillStyle = cc; gx.fillRect(i, 0, 1, 1) }); const g = new T.CanvasTexture(gc); g.minFilter = g.magFilter = T.NearestFilter; g.generateMipmaps = false; return g }
   function build(el, T) {
     const cv = el.querySelector('canvas.qbc');
-    const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio(/* phpr-p1 */ (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 }); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380); const SCN1 = window.SCN && SCN.on() ? SCN : null; /* scn-p1 */ if (SCN1) { SCN1.sky(T, scene, { r: 460, seed: 17, clouds: 10, hills: 1 }); scene.fog.near = 320; scene.fog.far = 900 }
+    const Rr = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); Rr.setPixelRatio( (e => { if (!e) return Math.min(1.5, devicePixelRatio || 1); const r = e.getBoundingClientRect(); return Math.max(.5, Math.min(1, Math.max(r.width, r.height) * Math.min(2, devicePixelRatio || 1) / 1920)) })(document.getElementById('tvstage'))); Rr.setSize(1920, 1080, false); Rr.outputColorSpace = T.SRGBColorSpace; Rr.shadowMap.enabled = true; Rr.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 }); scene.background = new T.Color('#9fd3ff'); scene.fog = new T.Fog('#bfe3ff', 220, 380); const SCN1 = window.SCN && SCN.on() ? SCN : null;  if (SCN1) { SCN1.sky(T, scene, { r: 460, seed: 17, clouds: 10, hills: 1 }); scene.fog.near = 320; scene.fog.far = 900 }
     const cam = new T.PerspectiveCamera(37, 16 / 9, .5, 500);
     scene.add(new T.HemisphereLight('#ffffff', '#5a7a4a', 1.25));
     const sun = new T.DirectionalLight('#fff1d6', 2.1); sun.position.set(-30, 70, 45); sun.castShadow = true; sun.shadow.mapSize.set(4096, 2048); if (document.getElementById('tvstage')) sun.shadow.mapSize.set(2048, 1024);
@@ -240,7 +235,7 @@
     void drk;
   }
   function pose(g, q, mode, face, t, ph) {
-    const u = g.userData, run = mode === 'run', fr = t * 11 + (ph || 0); u.mode = mode; /* qbppl-p1 */
+    const u = g.userData, run = mode === 'run', fr = t * 11 + (ph || 0); u.mode = mode;
     g.position.set(q.x, 0, q.y - MID); g.rotation.set(0, 0, 0); u.b.position.y = 0; u.b.rotation.set(0, 0, 0); u.up.rotation.set(0, 0, 0); u.arms[0].rotation.set(0, 0, 0); u.arms[1].rotation.set(0, 0, 0);
     let yaw = face; if (run && (Math.abs(q.vx) + Math.abs(q.vy)) > .4) yaw = Math.atan2(-(q.vy || 0), q.vx || 0); g.rotation.y = yaw;
     const sw = run ? Math.sin(fr) * .8 : 0; u.legs[0].rotation.z = sw; u.legs[1].rotation.z = -sw; u.arms[0].rotation.z = -sw * .8; u.arms[1].rotation.z = sw * .8;
@@ -249,7 +244,7 @@
     if (mode === 'dn') { g.rotation.set(0, yaw, 0); u.b.rotation.z = -Math.PI / 2 + .1; u.b.position.y = .6 }
     if (mode === 'up') { u.arms[0].rotation.x = -2.6; u.arms[1].rotation.x = 2.6; u.b.position.y = Math.abs(Math.sin(t * 7)) * .9 }
   }
-  /* qbppl-p1: everyone on the field is one of our characters (made in the same maker as yours), in team kit */
+  /* everyone on the field is one of our characters (made in the same maker as yours), in team kit */
   const QBP_HB = [0, 2, 4, 5, 6];
   function qbBotChar(key) {
     let base = {}; try { base = window.CH && window.CH.get ? window.CH.get('p3') : {} } catch (_) { }
@@ -259,7 +254,7 @@
   }
   function qbPeople(G, S0, H) {
     const GN = window.GN3DG; if (window.__qbpOff || !GN || !GN.ready || !G.figs) { if (G.qbpOn) { G.ppl.all.forEach(g => g.visible = true); G.qbpOn = 0 } return }
-    const col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { /* far-p1 */ T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
+    const col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = {  T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = { shirt: col, shorts: '#f2f2f2', socks: '#f2f2f2', boots: '#1b1b1f', numCol: '#ffffff', helmet: col, mask: '#e9e9ee', stripe: '#ffffff', knee: 1, pads: 1, side: col, stripes: 1, trim: '#FFFFFF' };
     const KD = { shirt: '#2f3440', shorts: '#c9ced4', socks: '#2f3440', boots: '#1b1b1f', numCol: '#E8C547', helmet: '#3a3f4b', mask: '#e9e9ee', stripe: '#E8C547', knee: 1, pads: 1, side: '#E8C547', stripes: 1, trim: '#E8C547' };
     const td = W.res && W.res.pts >= 50;
@@ -281,7 +276,7 @@
     G.figs.hideAll(keep.filter(Boolean)); G.qbpOn = 1;
   }
 
-  /* qbmove-p1: real moves for everyone on the field */
+  /* real moves for everyone on the field */
   const QM = { st: {} };
   function qmAim(T, r, b, c, dl) { const B = r.p.bones, b0 = B[b], c0 = B[c]; if (!b0 || !c0) return; const qW = r.wrap.getWorldQuaternion(new T.Quaternion()), d = dl.clone().applyQuaternion(qW).normalize();
     b0.updateMatrixWorld(true); const pb = b0.getWorldPosition(new T.Vector3()), pc = c0.getWorldPosition(new T.Vector3()), now = pc.sub(pb).normalize();
@@ -290,10 +285,10 @@
     if (!r || !r.p || !r.p.bones || k <= 0) return; const V = (x, y, z) => new T.Vector3(x, y, z);
     if (kind === 'reach') for (const sd of ['L', 'R']) { const sx = sd === 'L' ? 1 : -1; qmAim(T, r, 'upper_arm' + sd, 'forearm' + sd, V(sx * .25, .35 + .5 * k, 1).lerp(V(sx * .7, -1, .1), 1 - k)); qmAim(T, r, 'forearm' + sd, 'hand' + sd, V(sx * .1, .55 * k, 1)) }
     if (kind === 'wrap') for (const sd of ['L', 'R']) { const sx = sd === 'L' ? 1 : -1; qmAim(T, r, 'upper_arm' + sd, 'forearm' + sd, V(sx * .45, -.1, 1)); qmAim(T, r, 'forearm' + sd, 'hand' + sd, V(-sx * .7, -.1, .7)) }
-    if (kind === 'tuck') { qmAim(T, r, 'upper_armR', 'forearmR', V(-.1, -1, .28)); qmAim(T, r, 'forearmR', 'handR', V(.62, .28, .75)) } /* qbhold-p1 cradle */
+    if (kind === 'tuck') { qmAim(T, r, 'upper_armR', 'forearmR', V(-.1, -1, .28)); qmAim(T, r, 'forearmR', 'handR', V(.62, .28, .75)) } /* cradle */
   }
 
-  function qbHold(G) { /* qbhold-p1: the ball in their hands */
+  function qbHold(G) { /* the ball in their hands */
     const T = G.T, GN = window.GN3DG, BL = G.ball, B = W.ball; if (window.__qbhOff || !GN || !QM.W3 || !BL) return; BL.rotation.x = 0; BL.rotation.z = 0;
     const V = () => new T.Vector3(), hand = (r, sd) => { const Bn = r && r.p && r.p.bones; if (!Bn || !Bn['hand' + sd]) return null; const h = Bn['hand' + sd].getWorldPosition(V()), f = Bn['forearm' + sd] ? Bn['forearm' + sd].getWorldPosition(V()) : null; return f ? h.clone().addScaledVector(h.clone().sub(f).normalize(), .28) : h };
     const recW = q => { const i = W.wr.indexOf(q); return i < 0 ? null : GN.rec(QM.W3, 'qw' + i) };
@@ -316,7 +311,7 @@
   }
   function qbPeople2(G, S0, H, now) {
     const GN = window.GN3DG; if (window.__qbmOff || window.__qbpOff || !GN || !GN.ready || !G.figs) return false;
-    const T = G.T, col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = { /* far-p1 */ T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
+    const T = G.T, col = colOf(S0, W.s), P = G.ppl, W3 = G.figW || (G.figW = {  T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = { shirt: col, shorts: '#f2f2f2', socks: '#f2f2f2', boots: '#1b1b1f', numCol: '#ffffff', helmet: col, mask: '#e9e9ee', stripe: '#ffffff', knee: 1, pads: 1, side: col, stripes: 1, trim: '#FFFFFF' };
     const KD = { shirt: '#2f3440', shorts: '#c9ced4', socks: '#2f3440', boots: '#1b1b1f', numCol: '#E8C547', helmet: '#3a3f4b', mask: '#e9e9ee', stripe: '#E8C547', knee: 1, pads: 1, side: '#E8C547', stripes: 1, trim: '#E8C547' };
     if (QM.kid !== W.kid) { QM.kid = W.kid; QM.st = {}; QM.tk = null; QM.qbAct = 0 }
@@ -326,7 +321,7 @@
     if (W.downAt != null && W.car && !QM.tk) { let bd = 1e9; [...W.db, W.saf].forEach((d, i) => { const dd = Math.hypot(d.x - W.car.x, d.y - W.car.y); if (dd < bd) { bd = dd; QM.tk = d } }) }
     // the receiver the ball is going to (nearest to where it lands)
     let tgt = null; if (B && !B.done && !W.res) { let bd = 1e9; for (const q of W.wr) { const dd = Math.hypot(q.x - B.tx, q.y - B.ty); if (dd < bd) { bd = dd; tgt = q } } }
-    let b1 = window.__bots1 === 0 ? 99 : 1; /* hit1-p1: one new full player per picture */
+    let b1 = window.__bots1 === 0 ? 99 : 1; /* one new full player per picture */
     const one = (g, q, key, kit, num, d, side) => {
       if (!(W3.__g3 && W3.__g3[key]) && b1-- <= 0) { g.visible = true; return null }
       const u = g.userData, moving = (Math.abs(q.vx || 0) + Math.abs(q.vy || 0)) > .5 && W.hiked && !(W.res && rp > .4);
@@ -344,7 +339,7 @@
       if (W.car === q && !W.res) { const since = W.t - W.caughtAt; arms.push([key, since < .25 ? 'reach' : 'tuck', since < .25 ? 1 - since / .25 : 1]) }
       const st = QM.st[key] || (QM.st[key] = {});
       let o = null, yaw = g.rotation.y + Math.PI / 2 + yawAdd;
-      { /* gnqyw-p1 */ const n = performance.now(), dt = st.ny == null ? 0 : Math.min(.1, (n - st.ny) / 1000); if (st.yw == null) st.yw = yaw; else { let e = (yaw - st.yw) % (Math.PI * 2); if (e > Math.PI) e -= Math.PI * 2; if (e < -Math.PI) e += Math.PI * 2; st.yw += e * (1 - Math.exp(-11 * dt)) } st.ny = n; yaw = st.yw;
+      {  const n = performance.now(), dt = st.ny == null ? 0 : Math.min(.1, (n - st.ny) / 1000); if (st.yw == null) st.yw = yaw; else { let e = (yaw - st.yw) % (Math.PI * 2); if (e > Math.PI) e -= Math.PI * 2; if (e < -Math.PI) e += Math.PI * 2; st.yw += e * (1 - Math.exp(-11 * dt)) } st.ny = n; yaw = st.yw;
         if (side === 'line') { if (st.px == null || Math.hypot(g.position.x - st.px, g.position.z - st.pz) > 5) { st.px = g.position.x; st.pz = g.position.z } else { const k = 1 - Math.exp(-14 * dt); st.px += (g.position.x - st.px) * k; st.pz += (g.position.z - st.pz) * k; g.position.x = st.px; g.position.z = st.pz } } }
       if (mood !== st.mood || !st.o) { st.mood = mood; try { o = GN.fig(W3, key, mood, { h: H, yaw, kit: Object.assign({ num }, kit), char: qbBotChar(key) }) } catch (e) { } st.o = o } else o = st.o;
       if (!o) { g.visible = true; return null } g.visible = false; o.visible = true; o.rotation.order = 'YXZ';
@@ -352,7 +347,7 @@
       if (act && st.act !== act) { st.act = act; try { GN.act(W3, key, act, { then: 'stay' }) } catch (e) { } }
       if (!act && st.act) { st.act = null; if (r) { r.act = null; r.p.play(({ happy: 'idle', walk: 'walk', guard: 'guard', win: 'celebrate', cheer: 'cheer', sad: 'sulk' })[mood] || 'idle') } }
       const fx = Math.cos(g.rotation.y), fz = -Math.sin(g.rotation.y);
-      { /* gnqbl-p1 */ const n9 = performance.now(), k9 = st.n9 == null || Math.hypot(g.position.x - st.x9, g.position.z - st.z9) > 3 ? 1 : 1 - Math.exp(-13 * Math.min(.1, (n9 - st.n9) / 1000)), l9 = act ? 0 : lean; st.n9 = n9; st.x9 = g.position.x; st.z9 = g.position.z; st.l9 = (st.l9 || 0) + (l9 - (st.l9 || 0)) * k9; st.d9 = (st.d9 || 0) + (dy - (st.d9 || 0)) * k9 }
+      {  const n9 = performance.now(), k9 = st.n9 == null || Math.hypot(g.position.x - st.x9, g.position.z - st.z9) > 3 ? 1 : 1 - Math.exp(-13 * Math.min(.1, (n9 - st.n9) / 1000)), l9 = act ? 0 : lean; st.n9 = n9; st.x9 = g.position.x; st.z9 = g.position.z; st.l9 = (st.l9 || 0) + (l9 - (st.l9 || 0)) * k9; st.d9 = (st.d9 || 0) + (dy - (st.d9 || 0)) * k9 }
       o.position.set(g.position.x + dx * fx, st.d9, g.position.z + dx * fz); o.rotation.x = st.l9;
       if (r && r.p && r.p.mixer) { r.p.mixer.timeScale = ts; if (!r.__ofs) { r.__ofs = 1; try { r.p.mixer.update(d * .7) } catch (e) { } } }
       return key;
@@ -376,7 +371,7 @@
     if (mood !== QM.qbm || !QM.qbo || QM.qbo.isSprite /* sp50 the flat picture stayed until the snap */ || !GN.rec(FW, W.s)) { /* rv10: 3D as soon as it is loaded */ QM.qbm = mood; let g9 = null; try { g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw }) } catch (e) { } QM.qbo = g9 || G.figs.setFig(W.s, mood, { h: 6.2, yaw }) } /* sp50 straight from the 3D characters, also when they load after this game */
     const sp = QM.qbo; if (!sp) return false; G.figs.hideAll(sp.isSprite ? [W.s] : []); GN.hideAll(FW, [W.s]); sp.visible = true; sp.position.set(W.qb.x - .4, 0, W.qb.y - MID); sp.rotation.order = 'YXZ'; sp.rotation.x = 0; sp.rotation.z = 0;
     const r = GN.rec(FW, W.s); if (!r) return true; r.yaw = yaw;
-    if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }); try { const r2 = GN.rec(FW, W.s); if (r2 && r2.p && r2.p.mixer && !window.__qbhOff) r2.p.mixer.update(.4) } catch (e) { } /* qbhold-p1 */ }
+    if (W.ball && QM.qbAct !== 'throw' && !W.res) { QM.qbAct = 'throw'; GN.act(FW, W.s, 'throw', { yaw: Math.PI / 2, then: 'idle' }); try { const r2 = GN.rec(FW, W.s); if (r2 && r2.p && r2.p.mixer && !window.__qbhOff) r2.p.mixer.update(.4) } catch (e) { }  }
     if (W.sacked && QM.qbAct !== 'down') { QM.qbAct = 'down'; GN.act(FW, W.s, 'down', { then: 'stay' }) }
     return true;
   }
@@ -391,9 +386,9 @@
     W.db.forEach((q, i) => pose(P.db[i], q, !W.hiked ? 'st' : mv(q) ? 'run' : 'st', Math.PI, t, i * 3));
     pose(P.saf, W.saf, !W.hiked ? 'st' : mv(W.saf) ? 'run' : 'st', Math.PI, t, 5);
     // the quarterback: the player's own character (sprite), or a jersey figure if the kit isn't there
-    if (G.figs && qbQB(G, S0)) { /* qbmove-p1 */ } else if (G.figs) { const mood = W.sacked ? 'pout' : W.res && W.res.pts >= 50 ? 'cheer' : W.res && !W.res.pts ? 'pout' : 'happy', sp = G.figs.setFig(W.s, mood, { h: 6.2 }); G.figs.hideAll([W.s]); sp.position.set(W.qb.x - .4, W.sacked ? -1.2 : 0, W.qb.y - MID); if (sp && sp.material) sp.material.rotation = W.sacked ? 1.3 : 0; else if (sp) sp.rotation.z = W.sacked ? 1.3 : 0 /* fix5-qb3 */ }
+    if (G.figs && qbQB(G, S0)) {  } else if (G.figs) { const mood = W.sacked ? 'pout' : W.res && W.res.pts >= 50 ? 'cheer' : W.res && !W.res.pts ? 'pout' : 'happy', sp = G.figs.setFig(W.s, mood, { h: 6.2 }); G.figs.hideAll([W.s]); sp.position.set(W.qb.x - .4, W.sacked ? -1.2 : 0, W.qb.y - MID); if (sp && sp.material) sp.material.rotation = W.sacked ? 1.3 : 0; else if (sp) sp.rotation.z = W.sacked ? 1.3 : 0 /* fix5-qb3 */ }
     else pose(P.qb, W.qb, W.sacked ? 'dn' : 'st', 0, t, 0);
-    if (!qbPeople2(G, S0, 6.2 * .94, now)) qbPeople(G, S0, 6.2 * .94); /* qbppl-p1 + qbmove-p1 */
+    if (!qbPeople2(G, S0, 6.2 * .94, now)) qbPeople(G, S0, 6.2 * .94);
     // the ball
     const B = W.ball, BL = G.ball, fb = BL.userData.fb; let bx, by, bz, show = true;
     if (B && !W.car && !(B.done && W.res)) { const e = Math.min(1, B.t / B.dur); bx = B.x0 + (B.tx - B.x0) * e; bz = B.y0 + (B.ty - B.y0) * e - MID; by = 3.2 + Math.sin(e * Math.PI) * Math.min(10, 2 + B.d * .26) - e * 1.2; fb.rotation.x = t * 22; BL.rotation.y = Math.atan2(-(B.ty - B.y0), B.tx - B.x0) }
@@ -409,7 +404,7 @@
     G.ghost.visible = !!(B && !B.done); if (G.ghost.visible) G.ghost.position.set(B.tx, .05, B.ty - MID);
     // crowd bobs, jumps on a touchdown
     const hype = W.res && W.res.pts >= 50 && W.t - W.res.t < 4 ? 1 : W.res && W.res.pts > 0 && W.t - W.res.t < 2 ? .5 : 0;
-    if (G.fanY && G.fan.name === 'scn-fans') { if (hype || (G.fanN = (G.fanN || 0) + 1) % 2) { const a9 = G.fan.instanceMatrix.array, w9 = t * (hype ? 12 : 2); for (let i = 0; i < G.FAN.length; i++) { const f = G.FAN[i], s9 = Math.sin(w9 + f.ph); a9[i * 16 + 13] = f.y + (s9 > 0 ? s9 * (hype ? 1 : f.a) : 0) } G.fan.instanceMatrix.needsUpdate = true } } /* scn-p1: only their height changes */
+    if (G.fanY && G.fan.name === 'scn-fans') { if (hype || (G.fanN = (G.fanN || 0) + 1) % 2) { const a9 = G.fan.instanceMatrix.array, w9 = t * (hype ? 12 : 2); for (let i = 0; i < G.FAN.length; i++) { const f = G.FAN[i], s9 = Math.sin(w9 + f.ph); a9[i * 16 + 13] = f.y + (s9 > 0 ? s9 * (hype ? 1 : f.a) : 0) } G.fan.instanceMatrix.needsUpdate = true } } /* only their height changes */
     else for (let i = 0; i < G.FAN.length; i++) { G.fanY = 1; const f = G.FAN[i]; G.v.set(f.x, f.y + Math.max(0, Math.sin(t * (hype ? 12 : 2) + f.ph)) * (hype ? 1 : f.a), f.z); G.m4.compose(G.v, G.q, G.sc); G.fan.setMatrixAt(i, G.m4) } G.fan.instanceMatrix.needsUpdate = true;
     // confetti
     if (W.res && W.res.pts >= 50 && !W.cf) { W.cf = 1; G.cfP = []; for (let i = 0; i < G.CF; i++) G.cfP.push({ x: GZ + Math.random() * 10, y: 14 + Math.random() * 8, z: (Math.random() - .5) * 40, vx: (Math.random() - .5) * 6, vy: -4 - Math.random() * 4, r: Math.random() * 6, rs: 2 + Math.random() * 6, t0: t }) }
@@ -418,15 +413,15 @@
     // camera: high on the near sideline, panning gently with the play
     const fx = W.car ? W.car.x : B ? (B.x0 + (B.tx - B.x0) * Math.min(1, B.t / B.dur)) : W.hiked ? Math.max(W.qb.x + 10, Math.min(28, W.aim.x)) : 10;
     const up36 = document.documentElement.classList.contains('upr'), want = up36 ? W.qb.x + 13 /* sp36 upright phone: only the middle third is seen, so it stands over the play and the receivers */ : -15; /* qbwide: whole field, fixed */ G.camX += (want - G.camX) * (up36 ? .12 : .05);
-    { const mom = !window.__qbmOff && (W.car || W.sacked || (B && !B.done && B.t > B.dur * .55) || (window.__qbhCam && W.hiked)) && !(W.res && W.t - W.res.t > 3.2); /* qbmove-p1: close-up on the moment */
+    { const mom = !window.__qbmOff && (W.car || W.sacked || (B && !B.done && B.t > B.dur * .55) || (window.__qbhCam && W.hiked)) && !(W.res && W.t - W.res.t > 3.2); /* close-up on the moment */
       const qc = window.__qbhCam && !W.car && !B, tx = W.car ? W.car.x : (W.sacked || qc) ? W.qb.x : B ? B.tx : -15, tz = (W.car ? W.car.y : (W.sacked || qc) ? W.qb.y : B ? B.ty : MID) - MID;
       const k = G.qmK = (G.qmK || 0) + ((mom ? 1 : 0) - (G.qmK || 0)) * .06, cx = G.qmX = G.qmX == null ? tx : G.qmX + (tx - G.qmX) * .12, cz = G.qmZ = G.qmZ == null ? tz : G.qmZ + (tz - G.qmZ) * .12;
       /* sp34-qb: before the snap the camera stands by the line of scrimmage (players big), it swings out to the whole field on the hike */
       const pre = !W.hiked && !W.res && W.ol && W.ol[1] && !window.__qbhCam ? 1 : 0; G.preK = G.preK == null ? pre : G.preK + (pre - G.preK) * (pre ? .05 : .13);
-      const Q9 = qbNear(T, G, B); /* qbnear-p1 */ if (Q9) { const e = G.preK * (1 - k), ox = W.ol ? W.ol[1].x : 0; G.cam.position.copy(Q9.p).lerp(Q9.a.set(cx + 13, 9.5, cz + 21), k).lerp(Q9.b.set(ox + 4, 24, 42), e); G.cam.lookAt(Q9.l.lerp(Q9.a.set(cx - 1, 2.6, cz), k).lerp(Q9.b.set(ox + 3, 2, 0), e)) } else {
+      const Q9 = qbNear(T, G, B);  if (Q9) { const e = G.preK * (1 - k), ox = W.ol ? W.ol[1].x : 0; G.cam.position.copy(Q9.p).lerp(Q9.a.set(cx + 13, 9.5, cz + 21), k).lerp(Q9.b.set(ox + 4, 24, 42), e); G.cam.lookAt(Q9.l.lerp(Q9.a.set(cx - 1, 2.6, cz), k).lerp(Q9.b.set(ox + 3, 2, 0), e)) } else {
       const L3 = (a, b) => a + (b - a) * k; G.cam.position.set(L3(G.camX, cx + 13), L3(70, 9.5), L3(86, cz + 21)); { const e = G.preK * (1 - k); if (e > .002) G.cam.position.lerp(new T.Vector3((W.ol ? W.ol[1].x : 0) + 4, 24, 42), e); G.cam.lookAt(L3(G.camX, cx - 1) + e * ((W.ol ? W.ol[1].x : 0) + 3 - L3(G.camX, cx - 1)), L3(0, 2.6) + e * 2, L3(-6, cz) * (1 - e)) } /* in front of the runner: faces, chasers behind */ } }
     if (QM.arms && QM.arms.length) { G.scene.updateMatrixWorld(true); for (const [key, kind, kk] of QM.arms) { try { qmArms(T, GN3DG.rec(QM.W3, key), kind, kk) } catch (e) { } } }
-    try { qbHold(G) } catch (e) { } /* qbhold-p1 */
+    try { qbHold(G) } catch (e) { }
     window.GNB && window.GNB(T, G.scene); G.R.render(G.scene, G.cam);
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg'); let mh = '';
@@ -434,7 +429,7 @@
     else if (!W.hiked && p.phase === 'aim') mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : 'touch the field to hike'}</span></div>`;
     paint(msg, mh);
   }
-  /* ---- qbnear-p1: the camera keeps the quarterback, the receivers and the target just inside the picture, then follows the ball ---- */
+  /* the camera keeps the quarterback, the receivers and the target just inside the picture, then follows the ball */
   const QN = { off: /[?&]qbnear=0/.test(location.search) };
   function qbNear(T, G, B) {
     if (QN.off || window.__qbnOff) return null;
@@ -444,7 +439,7 @@
     else if (!B && !W.res && !W.car) { man(W.qb, 3); W.wr.forEach(q => { man(q, 3); if (W.hiked) add(q.x + 6, q.y, 0) }); if (W.hiked && W.aimOn) man(W.aim, 3) }
     if (P.length || !C.c) {
       if (!P.length) man(W.qb, 14);
-      // the picture is 37 degrees high; an upright phone sees only the middle of it (--vx = pixels cut off each side)
+      // the picture is 37 degrees high; an upright phone sees only the middle of it ( vx = pixels cut off each side)
       const R = document.documentElement, vx = R.classList.contains('upr') ? parseFloat(R.style.getPropertyValue('--vx')) || 0 : 0, tv = Math.tan(37 * Math.PI / 360), th = tv * 16 / 9 * (1 - vx / 960), S = Math.sin(.6), K = Math.cos(.6);
       const fit = (u, lo, hi) => { let a = -1e9, b = 1e9; for (const q of P) { const d = -q[1] * S - q[2] * K, v = u ? q[1] * K - q[2] * S : q[0]; a = Math.max(a, v - hi * d); b = Math.min(b, v + lo * d) } return [a, b, lo, hi, (a - b) / (lo + hi)] };
       const X = fit(0, th * .92, th * .92), Y = fit(1, tv * .82, tv * .7), D = Math.max(44, Math.min(112, Math.max(X[4], Y[4]))), mid = F => (F[0] - F[3] * D + F[1] + F[2] * D) / 2, w = [mid(X), mid(Y), D];
@@ -452,7 +447,7 @@
     }
     const [x, y, D] = C.c, S = Math.sin(.6), K = Math.cos(.6); C.p.set(x, y * K + D * S, -y * S + D * K); C.l.set(x, y * K, -y * S); return C;
   }
-  /* ---- spx-p8: a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad ---- */
+  /* a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad */
   function qbCam(el, S0, G) {
     const GN = window.GN3DG, box = el.querySelector('.qbtv.play'); if (window.__qbcOff || !GN || !GN.overlay || !GN.ready || !box) return;
     let h = box.querySelector('.qbcam'); if (!h) { h = document.createElement('div'); h.className = 'qbcam'; h.innerHTML = '<i></i><b></b>'; box.appendChild(h) }
@@ -463,7 +458,7 @@
       if (st === 'throw') { O.act(s, 'throw', { yaw, then: 'idle' }); const r = GN.rec(O.W, s); if (r) r.p.mixer.update(.25), r.p.t += .25 } else if (st === 'hit') O.act(s, 'hit', { yaw, then: 'idle' }) }
     const r = GN.rec(O.W, s); if (!r) return; if (!h.__b && G.ball) { h.__b = G.ball.clone(); O.W.scene.add(h.__b) } const b = h.__b; if (!b) return;
     b.visible = !R0 && (!W.ball || r.p.anim === 'throw' && r.p.t < r.p.at); const hp = b.visible && GN.hand(O.W, s, 'R'); if (hp) { b.position.set(hp.x + .12, hp.y + .12, hp.z + .12); b.scale.setScalar(1); b.rotation.set(0, -.5, .5) } }
-  /* ---- HUD: the shared Lavi scoreboard (lsb-p1 look) ---- */
+  /* HUD: the shared Lavi scoreboard (look) */
   function hudHTML(S0) {
     const p = S0.pub, now = L.now(), left = p.phase === 'aim' && p.dl ? Math.max(0, Math.ceil((p.dl - now) / 1000)) : null;
     const sub = p.sd ? `Sudden death${p.sd > 1 ? ' ' + p.sd : ''}` : `Throw ${p.round} of ${p.n}`;
@@ -488,7 +483,7 @@
     const t = performance.now(), rdt = (t - (W.tl || t)) / 1000, dt = Math.min(.033, rdt); W.tl = t;
     // the play runs on the server's clock from the snap, in small steps (so a slow TV frame rate can't slow the play down)
     if (!W.hiked && (p.phase === 'play' || p.phase === 'after') && p.t0 && p.kid === W.kid) { W.hiked = true; W.t = 0; snd('hike') }
-    if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; if ((L.now() - p.t0) / 1000 - W.t < .6) need = Math.min(need, Math.max(.012, rdt * 1.7)); /* gnqyw-p1: catches up over a few pictures, no jump at the snap */ while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
+    if (W.hiked) { let need = Math.min(.3, (L.now() - p.t0) / 1000 - W.t), n = 0; if ((L.now() - p.t0) / 1000 - W.t < .6) need = Math.min(need, Math.max(.012, rdt * 1.7)); /* catches up over a few pictures, no jump at the snap */ while (need > 1e-4 && n++ < 20) { const h = Math.min(.02, need); step(S0, h); need -= h } }
     if (V.G) { draw(el, S0); try { qbCam(el, S0, V.G) } catch (e) { window.__qbcOff = 1; console.warn('qb close-up', e && e.message) } }
   }
   window.__qb = () => W; window.__qbG = () => V.G; // for the end-to-end test
@@ -516,7 +511,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
 :root .qbset .ppl .av{width:96px!important;height:96px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 6px var(--pc),0 8px 0 4px rgba(0,0,0,.3);border:0!important;box-sizing:border-box}:root .qbset .ppl .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .qbset .how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}.qbset .how div{background:#fff7e3;color:#2a2340;border:4px solid #e8c766;border-radius:20px;padding:16px;font-size:22px;font-weight:600}.qbset .how b{display:block;font-family:"SW Display",sans-serif;font-weight:400;font-size:38px;color:#E8414B}
 .qbset-go{margin-top:22px!important;color:#FFC1DA}
-/* phone */
+
 .qbp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
 .qbhd2{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.qbp .qbt{font-size:22px;font-weight:900}.qbp .sub{font-size:15px;font-weight:700;opacity:.8}
 .qbpad{position:relative;width:100%;height:min(62vh,520px);border-radius:22px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:repeating-linear-gradient(90deg,#306C08 0 34px,#377C08 34px 68px);box-shadow:inset 0 0 0 6px var(--pc)}
@@ -527,7 +522,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
 .qbn{display:flex;gap:8px;width:100%}.qbn button{flex:1;border:0;border-radius:14px;padding:14px 4px;font:inherit;font-weight:900;font-size:17px;background:rgba(127,127,127,.15);color:inherit}.qbn button.on{background:#1B6E2A;color:#fff}
 .qbwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.qbwait b{font-size:24px}.qbwait span{font-size:16px;font-weight:700;opacity:.85}
 `; document.head.appendChild(st) }
-  /* ---------------- phone: touch to hike, drag to aim (like a trackpad), let go to throw ---------------- */
+  /* phone: touch to hike, drag to aim (like a trackpad), let go to throw */
   const PH = { kid: 0, hiked: false, aim: null, start: null, moved: 0, thrown: 0, sent: 0, timer: null };
   const AXX = 50, AXY = FH; // a full pad drag moves the target 50 yards downfield / all the way across
   function sendAim() { PH.timer = null; PH.sent = performance.now(); if (PH.aim) L.live('a', { x: +PH.aim.x.toFixed(2), y: +PH.aim.y.toFixed(2) }) }
@@ -549,7 +544,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
     title: 'QB Toss', hideHost: true, noBubble: true, noLeadBan: true,
     tv(el, S) {
       const run = () => { const S2 = L.state; if (!S2 || S2.key !== 'tvqb' || !el.isConnected) { el.__raf = 0; return } el.__rt = performance.now(); if (S2.pub) frame(el, S2); el.__raf = requestAnimationFrame(run) };
-      /* raf1-p1 */ if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
+       if (el.__raf && performance.now() - el.__rt < 700) return; cancelAnimationFrame(el.__raf); run();
     },
     tvMsg(m) { if (m.t !== 'qbin' || !W || m.kid !== W.kid) return; W.aim = { x: m.x, y: m.y }; W.aimOn = true },
     ph(el, S) {

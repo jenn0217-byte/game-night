@@ -1,0 +1,41 @@
+/* Lavi waves next to the hello on home */
+h1.gnhi {
+  position: relative;
+  padding-right: 84px;
+  min-height: 44px;
+}
+h1.gnhi::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: -24px;
+  width: 70px;
+  height: 86px;
+  background: url(gi/6fe01a67624f2f.webp?v=1) center bottom/contain no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(42, 45, 58, 0.16));
+  transform-origin: 50% 100%;
+  animation: t3wave 3.2s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes t3wave {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+  86% {
+    transform: rotate(-4deg);
+  }
+  93% {
+    transform: rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1.gnhi::after {
+    animation: none;
+  }
+}
+.u12ic svg path {
+  fill: var(--t3play, #e0428c) !important;
+  stroke: var(--t3play, #e0428c) !important;
+}

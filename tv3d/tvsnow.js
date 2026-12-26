@@ -1,10 +1,6 @@
-/* arn22-p1 */if(!window.ARN22)window.ARN22=(id,n)=>{if(window.__arnOff)return 0;if(window.__arn!=null)return window.__arn%n;let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)%n};
-/* gnb3-p1 */ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
-/* snow-tv-p1 Snowball Fight on the TV (Dec 2). One big snowy field (three.js), a snow fort for every player round the edge,
-   the players' own characters (3D when the 3D characters are on, else their character picture), computer snowmen to fill in.
-   The server runs the fight; the TV draws it from snapshots (15 a second, smoothed) and throw/hit events.
-   Phones: stick to walk, hold DUCK in your fort to hide and pack snowballs, hold the big button and swing overhand to throw
-   (no motion: hold to wind up, let go in the green). Tap a face to pick who you aim at. */
+if(!window.ARN22)window.ARN22=(id,n)=>{if(window.__arnOff)return 0;if(window.__arn!=null)return window.__arn%n;let h=2166136261;for(const c of String(id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)%n};
+ if (typeof document !== 'undefined' && document.documentElement.classList.contains('tv') && !window.GNB && !window.__gnbL) { window.__gnbL = 1; const s = document.createElement('script'); s.src = './gnbatch.js?v=1'; document.head.appendChild(s) }
+/* Snowball Fight on the TV. One big snowy field (three.js), a snow fort for every player round the edge, the players' own characters (3D when the 3D characters are on, else their character picture), computer snowmen to fill in. The server runs the fight; the TV draws it from snapshots (15 a second, smoothed) and throw/hit events. Phones: stick to walk, hold DUCK in your fort to hide and pack snowballs, hold the big button and swing overhand to throw (no motion: hold to wind up, let go in the green). Tap a face to pick who you aim at. */
 (function () {
   const { esc } = L, K = window.SWK; if (!K) return;
   const { paint, clamp, colOf } = K;
@@ -13,16 +9,16 @@
   const kcol = (S, k) => k.bot ? k.col : colOf(S, k.id);
   const HEART = (n, of) => Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
   const SNOWMAN = c => `<svg viewBox="0 0 64 64" class="snman"><circle cx="32" cy="44" r="17" fill="#fff" stroke="#c9d9ee" stroke-width="2"/><circle cx="32" cy="20" r="12" fill="#fff" stroke="#c9d9ee" stroke-width="2"/><circle cx="28" cy="18" r="2" fill="#223"/><circle cx="36" cy="18" r="2" fill="#223"/><path d="M32 22 l9 2 -9 2z" fill="#ff8a1f"/><path d="M19 30 q13 7 26 0 v5 q-13 7 -26 0z" fill="${c}"/><rect x="22" y="2" width="20" height="9" rx="2" fill="#2a2a3a"/><rect x="18" y="10" width="28" height="3" rx="1.5" fill="#2a2a3a"/></svg>`;
-  /* snowbot-p2: a computer player's face = its 3D character's head, made once (snowman until then) */
+  /* a computer player's face = its 3D character's head, made once (snowman until then) */
   const SNBF = {};
   const botFace = k => { const id = k.id, u = SNBF[id];
     if (typeof u === 'string') return `<span class="av snbot snb3" data-snb="${id}"><img src="${u}" alt=""></span>`;
     if (!u && !window.__snbOff && window.GN3DG && GN3DG.ready && GN3DG.G && GN3DG.G.portrait) { SNBF[id] = 1; try { Promise.resolve(GN3DG.G.portrait(snbChar(k), 160)).then(url => { if (!url) return; SNBF[id] = url; document.querySelectorAll(`[data-snb="${id}"]`).forEach(e => { e.classList.add('snb3'); e.innerHTML = `<img src="${url}" alt="">` }) }).catch(() => { SNBF[id] = 0 }) } catch (_) { SNBF[id] = 0 } }
     return `<span class="av snbot" data-snb="${id}">${SNOWMAN(k.col)}</span>` };
-  const face = (S, k) => k.bot ? botFace(k) : L.av(k.id); /* snowbot-p2 */
+  const face = (S, k) => k.bot ? botFace(k) : L.av(k.id);
 
   if (!document.getElementById('sn-css')) { const st = document.createElement('style'); st.id = 'sn-css'; st.textContent = `
-/* swfont-p2 */@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.sntv) .tvtop,html.ingame:has(.sntv) #host,html.ingame:has(.sntv) #bubble{display:none!important}
 html.ingame:has(.sntv) #stage{top:0;padding:0}
 .sntv{position:absolute;inset:0;background:#cfe6ff;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}
@@ -51,7 +47,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snboard .st{font-family:"SW Display",ui-rounded,sans-serif;color:#FFC1DA;font-size:30px}
 .snboard .ht{display:flex;gap:2px}.snboard .ht i{width:16px;height:15px;clip-path:path("M8 15 L1 8 A4 4 0 0 1 8 2.5 A4 4 0 0 1 15 8Z")}
 .snbot{background:#e8f3ff!important}.snman{width:100%;height:100%}.snb3{background:#fff!important;overflow:hidden}.snb3 img{width:100%;height:100%;object-fit:cover;display:block}
-.snfeed{position:absolute;left:34px;top:150px;transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px} /* sngnd15-p1 out of the middle */
+.snfeed{position:absolute;left:34px;top:150px;transform:none;display:flex;flex-direction:column;align-items:flex-start;gap:6px} /* out of the middle */
 .snfeed div{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);color:#2A2D3A;box-shadow:0 4px 12px rgba(42,45,58,.18);padding:6px 16px;border-radius:999px;font-size:22px;font-weight:700;animation:snin .3s both}
 .snfeed div b{color:var(--pc)}.snfeed div.ko{background:#c8264f}
 .snprompt{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;color:#171722;border:4px solid #F2559A;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(0,0,0,.35);border-radius:999px;padding:14px 34px;font-size:28px;font-weight:700;white-space:nowrap}
@@ -74,7 +70,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snfeed div{animation-name:snin2}@keyframes snin2{from{opacity:0;transform:translateY(-10px)}}
 @keyframes snpop{from{opacity:0;transform:scale(1.6)}}
 @keyframes snup{0%{opacity:0;margin-top:20px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-50px}}
-/* phone */
+
 .snc{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 90px);padding:4px 2px 10px;user-select:none;-webkit-user-select:none;touch-action:none}
 .snc.hit{animation:snred .45s}@keyframes snred{0%{box-shadow:inset 0 0 0 400px rgba(255,40,80,.35)}100%{box-shadow:inset 0 0 0 400px rgba(255,40,80,0)}}
 .snhd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900}
@@ -95,7 +91,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snduck.dn{transform:translateY(4px);box-shadow:0 2px 0 #22679c;background:linear-gradient(#5fbff0,#2a7fc4)}
 .snthrow{position:relative;height:150px;border-radius:26px;background:linear-gradient(#ff6fa5,#e0407a);box-shadow:0 7px 0 #a42a59;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
 .snthrow b{font-size:32px;font-weight:900;letter-spacing:1px;position:relative}.snthrow span{font-size:14px;font-weight:800;opacity:.92;text-align:center;padding:0 12px;position:relative}
-.snthrow.dn{/*gnsn2-p1*/background:linear-gradient(#e0407a,#c22f66);color:#fff;box-shadow:0 3px 0 #8a2149;transform:translateY(4px)}
+.snthrow.dn{background:linear-gradient(#e0407a,#c22f66);color:#fff;box-shadow:0 3px 0 #8a2149;transform:translateY(4px)}
 .snthrow.off{opacity:.45}
 .snmeter{position:absolute;left:14px;right:14px;bottom:12px;height:14px;border-radius:7px;background:rgba(0,0,0,.22);overflow:hidden}
 .snmeter u{position:absolute;top:0;bottom:0;background:rgba(80,230,140,.8);text-decoration:none}.snmeter i{position:absolute;left:0;top:0;bottom:0;background:#fff;width:0}
@@ -105,28 +101,28 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snseg{display:flex;gap:6px}.snseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:16px;background:rgba(127,127,127,.15);color:inherit}.snseg button.on{background:#3c9be0;color:#fff}
 `; document.head.appendChild(st) }
 
-  /* ---------------- TV: the 3D field ---------------- */
+  /* TV: the 3D field */
   let W = null; const FA = 12.5, FB = 7.1, KH = 2.95 /* sp35: bigger players */; // field half sizes (same as the server) and how tall the characters stand
   function build(root, T) {
     const cv = root.querySelector('canvas.sncv'), R = new T.WebGLRenderer({ canvas: cv, antialias: true });
     R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.outputColorSpace = T.SRGBColorSpace;
-    const scene = Object.assign(new T.Scene(), { /* aw-p1 */ __aw: 1 });
+    const scene = Object.assign(new T.Scene(), {  __aw: 1 });
     scene.background = K.canvasTex(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7fb6ef'); g.addColorStop(.55, '#cfe6ff'); g.addColorStop(1, '#eef6ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog(0xdcebfb, 38, 80);
     const cam = new T.PerspectiveCamera(40, 16 / 9, .5, 200);
     scene.add(new T.HemisphereLight(0xeaf5ff, 0x9fb4d6, 1.25));
     const sun = new T.DirectionalLight(window.GFIN ? 0xfff9f0 : 0xfff2dc, window.GFIN ? 2.0 : 1.35); sun.position.set(-10, 20, 12); scene.add(sun);
-    try { window.GFIN && GFIN(T, R, scene, { ds: 1.6, env: .12, hm: 1, cast: 1, maxR: 9, inten: .75, fin: 0, sun: { light: sun, w: 24, h: 20, at: [0, 0, -2], dist: 40, deep: 38, nb: .05 } }) } catch (e) { console.warn('gfin', e) } /* gfin-p1 */
+    try { window.GFIN && GFIN(T, R, scene, { ds: 1.6, env: .12, hm: 1, cast: 1, maxR: 9, inten: .75, fin: 0, sun: { light: sun, w: 24, h: 20, at: [0, 0, -2], dist: 40, deep: 38, nb: .05 } }) } catch (e) { console.warn('gfin', e) }
     W = { T, R, scene, cam, root, kids: {}, balls: new Map(), fx: [], snaps: [], labs: {}, fort: '', forts: [], spr: {} };
     W.F = K.figs(W);
     // snow ground: soft blue speckles + a trampled field in the middle
     const snowTex = K.canvasTex(T, 512, 512, (x, w, h) => { x.fillStyle = '#f4f9ff'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${150 + Math.random() * 60 | 0},${180 + Math.random() * 40 | 0},235,${Math.random() * .16})`; const r = Math.random() * 3 + .5; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, r, 0, 7); x.fill() } }, true);
     snowTex.repeat.set(14, 14);
-    const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({ map: snowTex, emissive: 0xdfeaff, emissiveMap: snowTex, emissiveIntensity: .3 /* spx-p7 white snow, not grey */ })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-    const fieldTex = K.canvasTex(T, 512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .1, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(236,244,255,.9)'); g.addColorStop(.85, 'rgba(240,247,255,.7)'); /* sngnd15-p1 */ g.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,150,200,${Math.random() * .12})`; x.fillRect(Math.random() * w, Math.random() * h, 6, 2) } /* sngnd15-p1 footprint trails + sparkle */ for (let t = 0; t < 14; t++) { let px = w / 2 + (Math.random() - .5) * w * .7, py = h / 2 + (Math.random() - .5) * h * .7; const a0 = Math.random() * 7; for (let k = 0; k < 9; k++) { const a = a0 + Math.sin(k * .7 + t) * .5, side = k % 2 ? 1 : -1; px += Math.cos(a) * 13; py += Math.sin(a) * 13; x.save(); x.translate(px - Math.sin(a) * 4 * side, py + Math.cos(a) * 4 * side); x.rotate(a); x.fillStyle = 'rgba(110,150,205,.22)'; x.beginPath(); x.ellipse(0, 0, 4.6, 2.6, 0, 0, 7); x.fill(); x.restore() } } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.5 + Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, Math.random() * 1.6 + .4, 0, 7); x.fill() } });
+    const ground = new T.Mesh(new T.PlaneGeometry(160, 160), new T.MeshLambertMaterial({ map: snowTex, emissive: 0xdfeaff, emissiveMap: snowTex, emissiveIntensity: .3 /* white snow, not grey */ })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    const fieldTex = K.canvasTex(T, 512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .1, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(236,244,255,.9)'); g.addColorStop(.85, 'rgba(240,247,255,.7)');  g.addColorStop(1, 'rgba(244,249,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(120,150,200,${Math.random() * .12})`; x.fillRect(Math.random() * w, Math.random() * h, 6, 2) } /* footprint trails + sparkle */ for (let t = 0; t < 14; t++) { let px = w / 2 + (Math.random() - .5) * w * .7, py = h / 2 + (Math.random() - .5) * h * .7; const a0 = Math.random() * 7; for (let k = 0; k < 9; k++) { const a = a0 + Math.sin(k * .7 + t) * .5, side = k % 2 ? 1 : -1; px += Math.cos(a) * 13; py += Math.sin(a) * 13; x.save(); x.translate(px - Math.sin(a) * 4 * side, py + Math.cos(a) * 4 * side); x.rotate(a); x.fillStyle = 'rgba(110,150,205,.22)'; x.beginPath(); x.ellipse(0, 0, 4.6, 2.6, 0, 0, 7); x.fill(); x.restore() } } for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(255,255,255,${.5 + Math.random() * .5})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, Math.random() * 1.6 + .4, 0, 7); x.fill() } });
     const field = new T.Mesh(new T.CircleGeometry(1, 64), new T.MeshLambertMaterial({ map: fieldTex, emissive: 0xdfeaff, emissiveMap: fieldTex, emissiveIntensity: .3, transparent: true, depthWrite: false })); field.rotation.x = -Math.PI / 2; field.scale.set(FA + 2, FB + 1.9, 1); field.position.y = .01; scene.add(field);
     // frozen pond in the middle (just for looks; snowballs skid on it)
-    /* spx-p7: ice with a light edge, skate marks and a shine, instead of one flat blue circle */
+    /* ice with a light edge, skate marks and a shine, instead of one flat blue circle */
     const iceTex = K.canvasTex(T, 512, 512, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, w * .08, w / 2, h / 2, w / 2); g.addColorStop(0, '#8cc6ee'); g.addColorStop(.7, '#a9d8f6'); g.addColorStop(1, '#e4f5ff'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.lineCap = 'round'; for (let i = 0; i < 26; i++) { x.strokeStyle = `rgba(255,255,255,${.25 + Math.random() * .4})`; x.lineWidth = 1 + Math.random() * 1.6; x.beginPath(); const a = Math.random() * 7, q = 60 + Math.random() * 130, cx = w * (.3 + Math.random() * .4), cy = h * (.3 + Math.random() * .4); x.arc(cx, cy, q, a, a + .5 + Math.random() * 1.3); x.stroke() }
       x.fillStyle = 'rgba(255,255,255,.28)'; for (const [a, b] of [[.18, .1], [.34, .045]]) { x.beginPath(); x.moveTo(w * a, h); x.lineTo(w * (a + b), h); x.lineTo(w * (a + b + .38), 0); x.lineTo(w * (a + .38), 0); x.fill() } });
@@ -138,7 +134,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = Math.random() * 6; scene.add(g) };
     for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2 + Math.random() * .08; if (Math.sin(a) > .55) continue; const r = 1.22 + Math.random() * .35; tree(Math.cos(a) * (FA + 2) * r, Math.sin(a) * (FB + 1.9) * r - (Math.sin(a) < 0 ? 2 : 0), .9 + Math.random() * .7) }
     for (let i = 0; i < 26; i++) { const a = -Math.PI * (.05 + Math.random() * .9); tree(Math.cos(a) * (28 + Math.random() * 14), Math.sin(a) * (18 + Math.random() * 10) - 4, 1.2 + Math.random()) }
-    /* spx-p7: one soft rolling snowdrift all the way round (was 40 egg shapes), blue in the hollows, plus lamps, a bench and a sled */
+    /* one soft rolling snowdrift all the way round (was 40 egg shapes), blue in the hollows, plus lamps, a bench and a sled */
     const snowM = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0xdfeaff, emissiveIntensity: .24 });
     const drift = (rx, rz, wide, tall, seed) => { const N = 176, M = 9, P = [], C = [], I = [], c0 = new T.Color('#c3d8f2'), c1 = new T.Color('#ffffff'), cc = new T.Color();
       for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, n = Math.sin(a * 7 + seed) * .5 + Math.sin(a * 13 + seed * 2.3) * .32 + Math.sin(a * 23 + seed * 3.1) * .18, hh = tall * (1 + n * .42), ww = wide * (1 + n * .2);
@@ -179,13 +175,13 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     W.shadowM = new T.MeshBasicMaterial({ color: 0x23324f, transparent: true, opacity: .22, depthWrite: false }); W.shadowG = new T.CircleGeometry(1, 20);
     W.splatG = new T.CircleGeometry(1, 14); W.puffG = new T.SphereGeometry(.09, 6, 5);
     W.blockM = new T.MeshStandardMaterial({ color: 0xf6fbff, roughness: .9, emissive: 0xb9cfee, emissiveIntensity: .3 });
-    const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; { const b9 = document.getElementById('tvstage') && root.getBoundingClientRect(); if (b9 && b9.width) R.setPixelRatio(Math.max(.4, Math.min(1.5, b9.width / w * Math.min(2.5, window.devicePixelRatio || 1)))) } /* spx-p19 */ R.setSize(w, h, false); cam.aspect = w / h; frame(cam, w / h); cam.updateProjectionMatrix() };
+    const resize = () => { const w = root.clientWidth || innerWidth, h = root.clientHeight || innerHeight; { const b9 = document.getElementById('tvstage') && root.getBoundingClientRect(); if (b9 && b9.width) R.setPixelRatio(Math.max(.4, Math.min(1.5, b9.width / w * Math.min(2.5, window.devicePixelRatio || 1)))) }  R.setSize(w, h, false); cam.aspect = w / h; frame(cam, w / h); cam.updateProjectionMatrix() };
     W.resize = resize; resize(); addEventListener('resize', resize);
     const loop = () => { if (!W || W.R !== R) return; if (!root.isConnected) return dispose(); try { draw() } catch (e) { console.error('tvsnow draw', e) } W.raf = requestAnimationFrame(loop) };
     W.raf = requestAnimationFrame(loop);
     if (window.GN3DG && GN3DG.load) GN3DG.load();
   }
-  function frame(cam, ar) { if (ar < 1.15) { /* sp36 upright phone: the camera stands behind your own player */ const m = (W && W.kids && W.kids[L.seat]) || null, x = Math.max(-9, Math.min(9, m ? m.x : 0)), z = m ? m.z : FB * .8, g = cam.__g || (cam.__g = [x, z]); g[0] += (x - g[0]) * .08; g[1] += (z - g[1]) * .08; cam.fov = 78; /* sp50 the players at both sides stay in the picture */ cam.position.set(g[0] * .5, 9.2, g[1] + (ar > .85 ? 10 : 10 + (.85 - ar) * 24)); cam.lookAt(g[0] * .3, 0, g[1] - 4.4); return } cam.fov = 40; const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* spx-p7 closer */ }
+  function frame(cam, ar) { if (ar < 1.15) { /* sp36 upright phone: the camera stands behind your own player */ const m = (W && W.kids && W.kids[L.seat]) || null, x = Math.max(-9, Math.min(9, m ? m.x : 0)), z = m ? m.z : FB * .8, g = cam.__g || (cam.__g = [x, z]); g[0] += (x - g[0]) * .08; g[1] += (z - g[1]) * .08; cam.fov = 78; /* sp50 the players at both sides stay in the picture */ cam.position.set(g[0] * .5, 9.2, g[1] + (ar > .85 ? 10 : 10 + (.85 - ar) * 24)); cam.lookAt(g[0] * .3, 0, g[1] - 4.4); return } cam.fov = 40; const k = Math.max(1, 1.78 / ar); cam.position.set(0, 15.8 * k, 15.6 * k); cam.lookAt(0, 0, .75) /* closer */ }
   function dispose() { if (!W) return; cancelAnimationFrame(W.raf); removeEventListener('resize', W.resize); try { W.R.dispose() } catch (_) { } W = null }
 
   /* forts, kids and snowmen: (re)built when the line-up changes */
@@ -239,7 +235,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     return [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + df * u, u < .5 ? A[3] : B[3], B[4]];
   }
 
-  /* snmove-p1: moves for the 3D people. mood picks the looping clip; one-shots (hit flinch, knocked down) play on change */
+  /* moves for the 3D people. mood picks the looping clip; one-shots (hit flinch, knocked down) play on change */
   function snm(W, seat, o, out, duck, now) {
     if (window.__snmOff || !window.GN3DG) return null;
     const r = GN3DG.rec(W, seat); if (!r) return null;
@@ -255,7 +251,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (duck && !out) ob.position.y = -.18 + Math.abs(Math.sin(now / 160)) * .03; else if (out) ob.position.y = 0;
     return true;
   }
-  /* snowbot-p1: computer players drawn as our own 3D characters (snowman only while 3D loads). Off: window.__snbOff */
+  /* computer players drawn as our own 3D characters (snowman only while 3D loads). Off: window.__snbOff */
   const SNB_HB = [0, 2, 4, 5, 6];
   function snbChar(k) {
     let base = {}; try { base = window.CH && window.CH.get ? window.CH.get('p3') : {} } catch (_) { }
@@ -267,7 +263,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
   function snb3(k, o, x, y, z, out, walk, now) {
     const GN = window.GN3DG, seat = 'snb' + k.id;
     if (window.__snbOff || !GN || !GN.ready) { if (o.snb) { o.snb.visible = false; o.snb = null } if (o.snow) o.snow.visible = true; return false }
-    const duck = !!(o.fl & 2), mood = snmMood(out, duck, o.hitT > now, walk); /* snmove-p1 */
+    const duck = !!(o.fl & 2), mood = snmMood(out, duck, o.hitT > now, walk);
     if (mood !== o.mood || !o.snb) { o.mood = mood; let ob = null; try { ob = GN.fig(W, seat, mood, { h: KH, yaw: Math.PI / 2 - o.face, char: o.snbC || (o.snbC = snbChar(k)) }) } catch (e) { }
       if (!ob) { if (o.snow) o.snow.visible = true; return false } o.snb = ob; o.is3 = true }
     if (o.snow) o.snow.visible = false;
@@ -277,7 +273,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     return true;
   }
   const g3 = () => window.GN3DG && GN3DG.ready;
-  /* gnsno-p1: overhand throw, in degrees from standing: cocked back, letting go, followed through */
+  /* overhand throw, in degrees from standing: cocked back, letting go, followed through */
   const SNT = { cock: { upper_armR: [-88, -46, 0], forearmR: [-112, 0, 0], handR: [18, 0, 0], upper_armL: [-74, 0, 12], forearmL: [-14, 0, 0], spine: [-9, -18, 0], chest: [-6, -18, 0], neck: [6, 16, 0], head: [2, 18, 0] },
     let: { upper_armR: [-124, -26, 0], forearmR: [-18, 0, 0], handR: [-14, 0, 0], upper_armL: [-22, 0, 16], forearmL: [-40, 0, 0], spine: [10, 8, 0], chest: [8, 10, 0], neck: [-6, -8, 0], head: [-6, -8, 0] },
     thru: { upper_armR: [-38, 0, 14], forearmR: [-26, 0, 0], handR: [6, 0, 0], upper_armL: [16, 0, 16], forearmL: [-46, 0, 0], spine: [17, 16, 0], chest: [10, 14, 0], neck: [-12, -12, 0], head: [-10, -12, 0] },
@@ -312,12 +308,12 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       let y = duck ? -.5 : 0; if (o.hop > now) y += Math.sin((1 - (o.hop - now) / 380) * Math.PI) * .25;
       o.pile.children.forEach((b, j) => { b.visible = j < (o.ammo || 0) });
       o.sh.position.set(x, .03, z); o.sh.visible = !out;
-      if (k.bot && snb3(k, o, x, y, z, out, walk, now)) { /* snowbot-p1 */ } else if (k.bot) {
+      if (k.bot && snb3(k, o, x, y, z, out, walk, now)) {  } else if (k.bot) {
         const g = o.snow; g.position.set(x, out ? -.1 : y + (walk ? Math.abs(Math.sin(now / 120)) * .08 : 0), z); g.rotation.set(out ? -1.35 : 0, Math.PI / 2 - o.face, 0);
         const A = g.userData.arms; A[0].rotation.x = 0; A[1].rotation.x = hold ? -2.3 : (o.hop > now ? .9 : Math.sin(now / 300) * .1);
         if (o.hitT > now) g.rotation.z = Math.sin(now / 30) * .18;
       } else {
-        const mood = o.is3 || g3() ? snmMood(out, duck, o.hitT > now, walk) : (out ? 'sad' : o.hitT > now ? 'sad' : walk ? 'walk' : 'happy'); /* snmove-p1 */
+        const mood = o.is3 || g3() ? snmMood(out, duck, o.hitT > now, walk) : (out ? 'sad' : o.hitT > now ? 'sad' : walk ? 'walk' : 'happy');
         if (mood !== o.mood || !o.obj || (o.is3 !== !!g3())) { o.mood = mood; o.is3 = !!g3(); o.obj = W.F.setFig(k.id, mood, { h: KH, yaw: Math.PI / 2 - o.face }) }
         const ob = o.obj; if (ob) {
           ob.position.set(x, out ? 0 : y, z);
@@ -346,7 +342,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (el.__s !== sig) { el.__s = sig; el.style.setProperty('--pc', kcol(S, k)); el.classList.toggle('out', out);
       el.innerHTML = `${duck && !out ? '<span class="tag">Packing snow</span>' : ''}<span class="nm">${esc(k.name)}</span>${out ? '<span class="tag">Out</span>' : `<span class="ht">${HEART(3 - k.hits, 3)}</span><span class="am">${'<i></i>'.repeat(o.ammo || 0)}</span>`}` }
     const v = new W.T.Vector3(o.x, out ? .9 : duck ? 1.9 : KH + (o.is3 || k.bot ? .75 : 1.25), o.z).project(W.cam), w = W.root.clientWidth, h = W.root.clientHeight;
-    let lx = (v.x + 1) / 2 * w; if (document.documentElement.classList.contains('ph')) { const hw = (el.offsetWidth || 160) / 2 + 12; lx = Math.max(68 + hw, Math.min(w - 68 - hw, lx)) } /* wk-p60 */
+    let lx = (v.x + 1) / 2 * w; if (document.documentElement.classList.contains('ph')) { const hw = (el.offsetWidth || 160) / 2 + 12; lx = Math.max(68 + hw, Math.min(w - 68 - hw, lx)) }
     el.style.transform = `translate(${lx}px,${(1 - v.y) / 2 * h}px) translate(-50%,-100%)`;
   }
   function aimLines(S, ks, now) {
@@ -388,7 +384,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     d.className = 'snpop' + (ko ? ' ko' : ''); d.textContent = text; d.style.left = ((v.x + 1) / 2 * W.root.clientWidth) + 'px'; d.style.top = ((1 - v.y) / 2 * W.root.clientHeight) + 'px'; h.appendChild(d); setTimeout(() => d.remove(), 1300);
   }
 
-  /* ---------------- TV: the HUD ---------------- */
+  /* TV: the HUD */
   const secs = p => p.dl ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0;
   function hud(S) {
     const p = S.pub, ks = p.kids || [];
@@ -441,7 +437,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (m.e === 'hit' || m.e === 'out') {
         const o = W.kids[m.v]; if (b) removeBall(m.id);
         if (o) { o.hitT = performance.now() + 450; puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out'); pop(o.x + 1.5, 1.7, o.z + .4 /* sp35: beside the player, not over the name and hearts */, m.e === 'out' ? 'OUT!' : 'SPLAT!', m.e === 'out') }
-        L.sfx && L.sfx(m.e === 'out' ? 'right' : 'hit' /* mus22-p1 */);
+        L.sfx && L.sfx(m.e === 'out' ? 'right' : 'hit' );
       }
     },
     ph(el, S) {
@@ -478,7 +474,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
   });
   K.on(() => { try { const S = L.state; if (S && S.key === 'tvsnow') { const gm = document.getElementById('gm'); if (gm) { gm.__hk = null; GV.tvsnow.ph(gm, S) } } } catch (_) { } });
 
-  /* ---------------- the phone: stick, duck, throw ---------------- */
+  /* the phone: stick, duck, throw */
   function controller(el, S, k) {
     const p = S.pub, me = L.seat, key = 'r' + p.round;
     if (el.dataset.sn !== key || !el.querySelector('.snc')) {

@@ -1,0 +1,519 @@
+.kqsimple .prow.kqrow {
+  display: flex !important;
+  align-items: center;
+  height: 42px;
+}
+.kqsimple .prow.kqrow .kqpm {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+}
+.kqsimple .prow.kqrow .nm {
+  flex: 1;
+  font-size: 1rem;
+}
+.kqsimple .kqwhy {
+  font: 700 0.68rem var(--body, Nunito, sans-serif);
+  color: #8a7e66;
+  font-style: italic;
+  white-space: nowrap;
+}
+.kqsimple .prow.kqrow .box {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #8a1e1e;
+  border-radius: 6px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #b0302a;
+  background: #fff;
+}
+.kqsimple .prow.kqrow.out .box {
+  background: #f1e9d2;
+  color: #b0302a;
+}
+.kqsimple .prow.kqrow.chk .box {
+  background: #2e9e5b;
+  border-color: #2e9e5b;
+  color: #fff;
+}
+.kqsimple .prow.kqrow.chk .nm {
+  color: #1f7a44;
+}
+.kqsimple .padsec h4 {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+}
+.kqsimple .padsec h4 .kqleft {
+  font: 900 0.62rem var(--body, Nunito, sans-serif);
+  letter-spacing: 0.06em;
+  color: #8a1e1e;
+  text-transform: none;
+}
+.kqsimple .padhead span {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.kqlitg {
+  animation: kqlitin 0.35s ease-out both;
+}
+@keyframes kqlitin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.csheet.acc .kqwarn {
+  margin: 10px 0 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fcebd0;
+  border: 2px solid #e0a33a;
+  color: #7a4b12;
+  font: 700 0.82rem var(--body, Nunito, sans-serif);
+  line-height: 1.35;
+  text-align: left;
+}
+.csheet.acc .kqwarn b {
+  color: #8a1e1e;
+}
+/* in-game toast clears the game bar instead of overlapping the title/avatar (every game). Dominos keeps its own lower offset via the higher-specificity:has(#tw-stage) rule. */
+body.ingame #toast {
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+/* shared round corner buttons meet the 44px tap-target minimum */
+.gp-c {
+  width: 44px !important;
+  height: 44px !important;
+}
+/* draw deck lifts off the board with a soft shadow + a subtle top sheen (was flat) */
+.rhdeck.live {
+  box-shadow:
+    0 1cqw 2.2cqw rgba(43, 35, 80, 0.38),
+    0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.22);
+}
+.rhdeck.live::before {
+  box-shadow: inset 0 0.5cqw 0.9cqw rgba(255, 255, 255, 0.35);
+}
+.rhdeck.live .rhtap {
+  text-shadow:
+    0 0.4cqw 0 rgba(0, 0, 0, 0.55),
+    0 0 1.4cqw rgba(255, 255, 255, 0.4);
+}
+/* a pawn colour taken by the other player reads as clearly locked, not just a pale pawn */
+.cdl-pp.dim {
+  background: #e7e5ec;
+  opacity: 0.7;
+}
+.cdl-pp.dim .cdl-gb {
+  opacity: 0.35;
+  filter: grayscale(0.5);
+}
+.cdl-pp.dim small {
+  color: #8a8a90;
+}
+/* ground the spinner in a soft dock tucked under the board so it isn't an orphan floating on blue */
+.gp-sl .slbot {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  margin: 2px 14px 0;
+  height: 112px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+/* shared board +/- zoom buttons meet the 44px tap-target minimum (Clue, Sorry!, Candy Land, Chutes & Ladders) */
+.bzbtns button {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 44px;
+}
+.bzbtns .fit {
+  font-size: 18px;
+}
+/* Dominos tools-row zoom buttons meet the 44px tap-target minimum */
+.mtzb button {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 44px;
+}
+.mtzb button.fit {
+  font-size: 17px;
+}
+/* "Make an accusation instead" link gets a 44px tap target (was 27px) */
+.kq .link.cacc,
+.kqsh .link.cacc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+/* 44px minimum tap targets on the shared game header */
+.bar.gbar .back,
+.bar .back {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+}
+.bar .hq {
+  width: 44px !important;
+  height: 44px !important;
+}
+.bar .pill[data-act='switch'] {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+.bar .nudge {
+  width: 44px !important;
+  height: 44px !important;
+}
+/* long titles fit at 375-402 wide instead of ending in an ellipsis */
+.bar.gbar h1 {
+  font-size: clamp(0.92rem, 4.7vw, 1.25rem);
+}
+@media (max-width: 400px) {
+  .bar.gbar .herepill {
+    font-size: 0;
+    gap: 0;
+    padding: 6px;
+    margin-right: 4px;
+  }
+  .bar.gbar {
+    gap: 6px;
+  }
+}
+/* result-row text link is a real 44px target */
+.gp-res .gp-x {
+  min-width: 88px;
+  padding: 22px 10px 6px;
+  margin: -18px 0 -2px;
+  position: relative;
+}
+/* in-game toast is solid so nothing shows through it */
+body.ingame #toast {
+  background: #1e2233;
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+/* 44px tap targets in the Clue cards / notes / log sheet */
+.kqcards .kqtabs .kqtab {
+  min-height: 44px;
+}
+.kqcards .kqtabs .kqx {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+/* each note row is a full 44px target */
+.kqsimple .kqrow .kqpm {
+  min-height: 44px;
+}
+/* reachable squares and rooms are unmistakable */
+.gp-clue.kq .cb .clit {
+  fill: #fff;
+  opacity: 1;
+  stroke: #0b63f6;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kqlit2 0.8s ease-in-out infinite alternate;
+}
+.gp-clue.kq .cb .croom {
+  fill: rgba(255, 255, 255, 0.3);
+  stroke: #fff;
+  stroke-width: 3.2;
+  animation: kqroom2 0.8s ease-in-out infinite alternate;
+}
+@keyframes kqlit2 {
+  from {
+    transform: scale(0.8);
+    fill: #dcebff;
+  }
+  to {
+    transform: scale(1.06);
+    fill: #fff;
+  }
+}
+@keyframes kqroom2 {
+  from {
+    fill: rgba(255, 255, 255, 0.14);
+    stroke-opacity: 0.65;
+  }
+  to {
+    fill: rgba(255, 255, 255, 0.36);
+    stroke-opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-clue.kq .cb .clit,
+  .gp-clue.kq .cb .croom {
+    animation: none;
+  }
+}
+/* Sorry!: 44px chips (split row was 40px, All-moves list 36px) */
+.rhsplit .opt {
+  min-height: 44px;
+  min-width: 44px;
+}
+/* Sorry!: movable pawns are obvious (yellow pulsing ring + small bob); while a move plays the deck and Draw wait */
+.rhring {
+  fill: rgba(255, 214, 10, 0.62);
+  stroke: #fff;
+  stroke-width: 2;
+  animation: rhring2 0.8s ease-in-out infinite alternate;
+}
+@keyframes rhring2 {
+  from {
+    transform: scale(0.82);
+    opacity: 0.75;
+  }
+  to {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+.rpw.mv .rhsq {
+  animation: rhbob2 0.8s ease-in-out infinite alternate;
+}
+@keyframes rhbob2 {
+  from {
+    transform: scale(1.18);
+  }
+  to {
+    transform: translateY(-2.4px) scale(1.18);
+  }
+}
+.rhscene.rhbusy .rhcap.go {
+  background: rgba(10, 5, 40, 0.55);
+  color: #fff;
+}
+.rhscene.rhbusy .rhdeck.live {
+  box-shadow:
+    0 0.6cqw 0 #16123a,
+    0 2cqw 3cqw rgba(0, 0, 0, 0.3);
+}
+.rhscene.rhbusy .rhdeck .rhtap {
+  opacity: 0;
+}
+.rhscene.rhbusy .rhbar .rhgo {
+  opacity: 0.45;
+}
+.rhdeck .rhtap,
+.rhbar .rhgo {
+  transition: opacity 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rhring,
+  .rpw.mv .rhsq {
+    animation: none;
+  }
+}
+/* Sorry!: zoom buttons off the track, BUMP!/SWAP! as a pill, floating split chips */
+.rhmid.bzrow > .bzbtns {
+  flex-direction: row;
+  bottom: 8px;
+  top: auto;
+  right: 10px;
+}
+.rhmid.bzcol > .bzbtns {
+  right: var(--bzg, 4px);
+  bottom: 8px;
+}
+/* no free strip (short phones): pinch or double tap zooms, only the fit button shows once zoomed */
+.rhmid.bznone > .bzbtns button:not(.fit) {
+  display: none;
+}
+.rhban.bump,
+.rhban.swap {
+  background: none;
+}
+.rhdock.rhfloat {
+  position: relative;
+}
+.rhdock.rhfloat .rhsplit {
+  position: absolute;
+  left: 14px;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: 4px;
+  z-index: 3;
+  justify-content: flex-start;
+  gap: 6px;
+}
+/* standard help sheet tap targets (shared; Clue uses its own sheet). Dots stay 32px, the hit box is 44px. */
+#modal:has(.rules) .gcsw {
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  background-clip: content-box !important;
+  border: 0;
+  box-shadow: none;
+}
+#modal:has(.rules) .gcsw.on {
+  box-shadow: inset 0 0 0 3px #111;
+}
+.rules .rres {
+  min-height: 44px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-height: 600px) {
+  .rules {
+    gap: 8px;
+  }
+  .rules ol {
+    gap: 4px;
+    font-size: 0.88rem;
+    line-height: 1.26;
+  }
+  .rules h2 {
+    font-size: 1.15rem;
+  }
+}
+/* Sorry!: hidden card face that readies the card font */
+.rhwarm {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+/* Sorry!: the win / lose caption and the end buttons wait for the last pawn, then pop in */
+.rhscene.rhbusy .rhcap.won,
+.rhscene.rhbusy .rhcap.lost {
+  visibility: hidden;
+  animation: none;
+}
+.rhcap.lost {
+  animation: pop 0.45s var(--ease) both;
+}
+.rhscene.rhbusy:has(.rhcap.won, .rhcap.lost) .rhdock {
+  opacity: 0;
+  transition: none;
+}
+.rhdock {
+  transition: opacity 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rhcap.won,
+  .rhcap.lost {
+    animation: none;
+  }
+}
+/* Sorry!: the HUD win / lose caption steps aside while the result card (same words) is up */
+.hs-chres body .rhcap.won,
+.hs-chres body .rhcap.lost,
+.hs-toast:not(#_) body .rhcap.won,
+.hs-toast:not(#_) body .rhcap.lost {
+  visibility: hidden;
+}
+/* Sorry!: All-moves sheet: only the list scrolls, Close stays on screen at every size */
+:is(#view, .navclone) .rhscene ~ .actp {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+:is(#view, .navclone) .rhscene ~ .actp > .lbl,
+:is(#view, .navclone) .rhscene ~ .actp > .btn {
+  flex: 0 0 auto;
+}
+:is(#view, .navclone) .rhscene ~ .actp > .btn {
+  margin-top: 8px;
+}
+/* Sorry!: your turn to draw: deck and last card step apart so the deck (TAP) is visible */
+.rhcenter .rhdeck,
+.rhcenter .rhpile {
+  transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rhcenter:has(.rhdeck.live):has(.rhcard.old) .rhdeck {
+  translate: -51% 0;
+}
+.rhcenter:has(.rhdeck.live):has(.rhcard.old) .rhpile {
+  translate: 51% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rhcenter .rhdeck,
+  .rhcenter .rhpile {
+    transition: none;
+  }
+}
+.kqrip {
+  position: fixed;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  pointer-events: none;
+  z-index: 60;
+  animation: kqrip 0.5s ease-out both;
+}
+@keyframes kqrip {
+  from {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.kqbot .gp-btn.ghost {
+  min-width: 44px;
+}
+.kqsh .cpk2 small {
+  margin-top: 6px;
+  position: relative;
+}
+@media (max-height: 600px) {
+  .kq-env {
+    padding: 6px 16px;
+  }
+  .kq-env .kq-env-in {
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .kq-env .kqchars {
+    zoom: 0.78;
+  }
+  .kq-env .kq-envwrap {
+    zoom: 0.86;
+  }
+}
+/* shared start sheet: action row always visible, 44px chips, 44px swatch hit area */
+#modal .sheet > .row:last-child {
+  position: sticky;
+  bottom: calc(-22px - env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  padding: 10px 0 calc(22px + env(safe-area-inset-bottom, 0px));
+  margin: -10px 0 calc(-22px - env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  box-shadow: 0 -10px 12px -8px rgba(0, 0, 0, 0.12);
+}
+#modal .sheet .opts > button {
+  min-height: 44px;
+}
+#modal .sheet .gcsw {
+  position: relative;
+}
+#modal .sheet .gcsw::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}

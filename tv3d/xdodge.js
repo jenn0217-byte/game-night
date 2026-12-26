@@ -1,6 +1,4 @@
-/* nrx-p1 (Dec 21, Nintendo review: "the X button covers HUD items in Golf, Bowling, Cup Pong and Soccer"):
-   keeps the round X off the game's own HUD. It looks under each spot (inside same-page frames too) and
-   moves the X to the first corner where nothing (a name, a face, a score) sits under it. */
+/* keeps the round X off the game's own HUD. It looks under each spot (inside same-page frames too) and moves the X to the first corner where nothing (a name, a face, a score) sits under it. */
 window.GNXD = window.GNXD || function (X, spotsFn) {
   const SP0 = [{ l: 10, t: 10 }, { l: 10, t: 64 }, { r: 10, t: 10 }, { l: 10, b: 72 }, { r: 10, b: 72 }];
   const TXT = /^(IMG|SVG|svg|BUTTON|INPUT|A|LABEL|B|I|SPAN|SMALL|P|H1|H2|H3|H4|STRONG|EM|path|circle|rect|text|use|g)$/;

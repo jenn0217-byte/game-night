@@ -66,7 +66,7 @@
     const s = session(u, await post(AUTH('accounts:signUp'), { email: mail(u), password: pass, returnSecureToken: true }));
     await claim(s, person); return s;
   }
-  /* returns { u, uid, token, pkey }; pkey is null if making the account was cut off half way, and finish() completes it */
+  /* returns { u, uid, token, pkey }; pkey is null if making the account was cut off half way, and finish completes it */
   async function login(u, pass) {
     if (nameProblem(u) || !pass) throw new AcctError('wrong');
     const j = await post(AUTH('accounts:signInWithPassword'), { email: mail(u), password: pass, returnSecureToken: true });

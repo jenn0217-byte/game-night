@@ -1,0 +1,120 @@
+/* WS cloud passes */
+.chres.wsres .chrescard {
+  animation: wsCardIn 0.42s cubic-bezier(0.22, 1.25, 0.42, 1) both;
+}
+@keyframes wsCardIn {
+  0% {
+    opacity: 1;
+    transform: translateY(18px) scale(0.84);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chres.wsres .chrescard {
+    animation: none;
+  }
+}
+/* the bar title never cuts off ("Word Se..." at 375 and 390 wide): it scales with the room left beside the buttons */
+.bar.gbar.wsbar h1 {
+  font-size: min(1.18rem, calc((100vw - 284px) * 0.162));
+  text-overflow: clip;
+  letter-spacing: -0.01em;
+}
+/* no Resign flag in the HUD after my speed round is done (CSS too, in case a targeted render skips the view) */
+:is(#view, .navclone) .wsc .wgmid .wsflagh {
+  display: none !important;
+}
+/* spare height on tall screens is shared above the board and below the tray, instead of one bare strip of felt at the bottom */
+/* the ready / waiting card is solid, so the warm-up layers under it never show through */
+:is(#view, .navclone) .wsc .wsover {
+  background: #fffaee;
+}
+/* chips on small phones: at least 26 px tall, and the tick badge never sits on the next chip */
+:is(#view, .navclone) .wsc .wschips {
+  column-gap: max(12px, calc(8px * var(--cs))) !important;
+}
+:is(#view, .navclone) .wsc .wschips li {
+  min-height: max(26px, calc(25px * var(--cs)));
+}
+:is(#view, .navclone) .wsc .wschips li.p1::after,
+:is(#view, .navclone) .wsc .wschips li.p2::after {
+  right: -3px;
+  top: -7px;
+}
+
+/* praise in the HUD capsule (player colour, small spring pop) */
+:is(#view, .navclone) .wsc #ws-mid.wsmid.wsprz {
+  background: var(--p1c, #ff2d87);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+  animation: wsPrz 0.42s cubic-bezier(0.22, 1.45, 0.42, 1) both;
+}
+:is(#view, .navclone) .wsc #ws-mid.wsmid.wsprz.p2 {
+  background: var(--p2c, #2b7bff);
+}
+@keyframes wsPrz {
+  from {
+    transform: scale(0.72);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#view, .navclone) .wsc #ws-mid.wsmid.wsprz {
+    animation: none;
+  }
+}
+/* the hint ring's glow on an edge letter stays on the paper (it spilled onto the wood frame) */
+.wgw.ws .ws-board .ws-svg {
+  clip-path: inset(-9px round 10px);
+}
+/* P21b: the spare height goes to the word tray, not to empty felt: the board sits a fixed gap under the HUD and the tray reaches down to the bottom, its rows spread evenly (only tall screens have spare height to give) */
+:is(#view, .navclone) .wsc .wstray {
+  flex: 1 1 auto;
+  margin-bottom: 0 !important;
+}
+/* the layout stays put at the end of a game too (the board jumped 21-80 px when the tray stopped growing) */
+:is(#view, .navclone) .wsc .wsarea {
+  margin-top: 0 !important;
+}
+:is(#view, .navclone) .wsc .wstray > .wschips {
+  flex: 1 1 auto;
+  align-content: space-evenly;
+}
+/* a Q with a clear tail */
+.wgw.ws .cell .wsq {
+  font-style: normal;
+  font-family: Fredoka, system-ui, sans-serif;
+  font-weight: 900;
+}
+/* a used hint (still tappable to show the ring again) looks used */
+.wgw.ws .wshint.wsagain {
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.86);
+  box-shadow: none;
+}
+/* while the staged-open cover is up, the live ready card does not play its own scale-in under the cover's copy (the two never lined up mid cross-fade) */
+#view .wsover.wsnoin {
+  animation: none !important;
+}
+/* the result card is solid from its first frame (it springs in, P5); only the dim behind it fades */
+.chres.wsres {
+  animation: wsDim 0.25s ease-out;
+}
+@keyframes wsDim {
+  from {
+    background-color: rgba(20, 22, 35, 0);
+  }
+}
+.chres.wsres.wsrhold .chrescard {
+  visibility: hidden;
+}

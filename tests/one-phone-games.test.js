@@ -1,0 +1,40 @@
+// Every game that runs on one phone: it opens, takes some taps without an error, and is still there after a refresh.
+'use strict';
+const { test, before, after } = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const { start } = require('./helpers/app');
+
+const RULES = path.join(__dirname, '../tv3d/srv');
+const ONLY = (process.env.GAMES || '').split(',').filter(Boolean); // GAMES=tvbowl,tvgin npm test: just these
+const GAMES = fs.readdirSync(RULES).map(f => f.replace('.js', '')).filter(k => !/bots$/i.test(k) && (!ONLY.length || ONLY.includes(k)));
+
+const LANES = 3; // browsers side by side
+let apps; before(async () => { apps = await Promise.all(Array.from({ length: LANES }, start)) }); after(() => Promise.all(apps.map(app => app.close())));
+
+/* taps whatever can be tapped, Start first, and drags up as in the throwing games */
+async function playABit(page, taps) {
+  for (let i = 0; i < taps; i++) {
+    await page.evaluate(n => {
+      const all = [...document.querySelectorAll('#gm button, #gm [data-a], #t3qs')].filter(b => b.offsetWidth && !b.disabled);
+      const pick = all.find(b => /go$/.test(b.dataset.a || '')) || all[n * 7 % all.length]; if (pick) pick.click();
+    }, i);
+    await page.mouse.move(195, 740); await page.mouse.down(); await page.mouse.move(205, 560, { steps: 3 }); await page.mouse.up();
+    await page.waitForTimeout(150);
+  }
+}
+const ready = page => page.waitForFunction(() => window.__tv3d && window.__tv3d.st());
+
+test('one-phone games', { concurrency: LANES }, async t => {
+  const waiting = [...GAMES];
+  await Promise.all(apps.map(async app => {
+    for (let key; (key = waiting.shift());) await t.test(key, () => check(app, key));
+  }));
+});
+
+async function check(app, key) {
+  const page = await app.game(key); await ready(page); await playABit(page, 10);
+  const over = await page.evaluate(() => !!window.__tv3d.st().over);
+  await page.goto('about:blank'); await page.goto(app.gameUrl(key, true)); await ready(page);
+  if (!over) assert.ok(await page.evaluate(() => window.__tv3d.kept), 'the game was lost in the refresh');
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+}

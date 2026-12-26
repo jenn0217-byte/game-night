@@ -1,11 +1,11 @@
 /* Made by tools/one-phone-rules.js from server/games/tvarch.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// arch-p1 Archery on the TV, Wii Resort style. The phone is the bow: hold the big button to draw (it takes about a second
-// to reach full draw), slide your finger or tilt the phone to move the sight, let go to shoot. Real target: 10 rings,
-// gold 10 in the middle (the very centre is an X), white 1 on the outside. 3 rounds of 3 arrows each, at 20 m, 30 m and 40 m,
+// The phone is the bow: hold the big button to draw (it takes about a second
+// to reach full draw), slide your finger or tilt the phone to move the sight, let go to shoot. Real target: 10 rings
+// gold 10 in the middle (the very centre is an X), white 1 on the outside. 3 rounds of 3 arrows each, at 20 m, 30 m and 40 m
 // with more wind each round. A half-drawn arrow drops short. The server decides where each arrow lands, so every screen agrees.
 'use strict';
-/* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
+/* lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) ; return !auto && L === 'easy' ? .7 : 1 };
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 const RING = .061, FACE = .61; // 122 cm face: each ring 6.1 cm wide
 const ROUNDS = [{ d: 20, wind: 1.2 }, { d: 30, wind: 2.2 }, { d: 40, wind: 3.2 }];
@@ -15,9 +15,9 @@ const gauss = r => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); r
    dropping short if it was not fully drawn, plus a little hand shake that grows with distance. */
 const windDrift = (w, d) => w * d / 40 * .1;
 function land(t, rd, rng) {
-  const d = rd.d, draw = num(t.draw, 0, 1, 1), sd = (t.auto ? .3 : t.how === 'drag' ? .034 : .038) * d / 20 * (t.lv || 1) + (draw < .9 ? .05 : 0); /* pp-p1 lv */
+  const d = rd.d, draw = num(t.draw, 0, 1, 1), sd = (t.auto ? .3 : t.how === 'drag' ? .034 : .038) * d / 20 * (t.lv || 1) + (draw < .9 ? .05 : 0); /* lv */
   const drop = draw >= .97 ? 0 : (1 - draw) * (1.4 + d / 20);
-  return { x: Math.round((num(t.ax, -3, 3, 0) + windDrift(rd.windNow, d) * (!t.auto && t.lv < 1 ? .6 : 1) /* pp-p1 lv */ + gauss(rng) * sd) * 1000) / 1000, y: Math.round((num(t.ay, -3, 3, 0) - drop + gauss(rng) * sd) * 1000) / 1000 };
+  return { x: Math.round((num(t.ax, -3, 3, 0) + windDrift(rd.windNow, d) * (!t.auto && t.lv < 1 ? .6 : 1) /* lv */ + gauss(rng) * sd) * 1000) / 1000, y: Math.round((num(t.ay, -3, 3, 0) - drop + gauss(rng) * sd) * 1000) / 1000 };
 }
 function newWind(st, rng) { const rd = ROUNDS[st.round]; const s = rng() < .5 ? -1 : 1; st.wind = Math.round(s * (rd.wind * (.5 + rng() * .5)) * 10) / 10 }
 function turn(st, ctx) {
@@ -26,11 +26,11 @@ function turn(st, ctx) {
 }
 function aim(st, ctx) {
   st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
-  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: -windDrift(st.wind, ROUNDS[st.round].d) * .9, y: 0 }; shoot(st, ctx, { draw: k < 1 ? .98 : .9 + (ctx.rng || Math.random)() * .1 }, true) } /* pp-p1 lv */ }, s);
+  ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: -windDrift(st.wind, ROUNDS[st.round].d) * .9, y: 0 }; shoot(st, ctx, { draw: k < 1 ? .98 : .9 + (ctx.rng || Math.random)() * .1 }, true) } /* lv */ }, s);
 }
 function shoot(st, ctx, t, auto) {
   const s = st.P[st.cur], r = ctx.rng || Math.random, a = st.aim || { x: 0, y: 0 }, rd = Object.assign({}, ROUNDS[st.round], { windNow: st.wind });
-  const th = { draw: num(t.draw, 0, 1, 1), how: auto ? 'auto' : t.how === 'drag' ? 'drag' : 'tilt', auto: !!auto, ax: a.x, ay: a.y }; th.lv = ppLv(ctx, s, auto); /* pp-p1 lv */
+  const th = { draw: num(t.draw, 0, 1, 1), how: auto ? 'auto' : t.how === 'drag' ? 'drag' : 'tilt', auto: !!auto, ax: a.x, ay: a.y }; th.lv = ppLv(ctx, s, auto); /* lv */
   const pt = land(th, rd, r), sc = scoreAt(pt.x, pt.y); st.k++;
   const ar = { k: st.k, x: pt.x, y: pt.y, v: sc.v, X: sc.x, th, wind: st.wind, d: rd.d };
   st.arrows.push(ar); st.last = ar; st.scores[s] += ar.v;
@@ -65,7 +65,7 @@ module.exports = {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
     return { P, phase: 'setup', rounds: ROUNDS.length, round: 0, cur: 0, arrow: 0, arrows: [], k: 0, scores: z(0), wind: 0, aim: null, tens: {}, xs: {}, bestEnd: {}, last: null, dl: 0, opts: o };
   },
-  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

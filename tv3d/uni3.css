@@ -1,13 +1,11 @@
-/* uni3-p1 Lavi Games, one system (Dec 17, Jen picked all 10 ideas). Loaded after uni2.css on the TV and the TV phone
-   controls. Same tokens as uni2: Blush grounds, Lavi Ink #2A2D3A, Lavi Pink #F2559A, Rose #B04A7A, Trophy Gold #E8A317
-   (1st place only), Fredoka; Lilita One only for big in-game moments on the TV. Game scenes keep their own art. */
+/* Lavi Games, one system. Loaded after uni2.css on the TV and the TV phone controls. Same tokens as uni2: Blush grounds, Lavi Ink #2A2D3A, Lavi Pink #F2559A, Rose #B04A7A, Trophy Gold #E8A317 (1st place only), Fredoka; Lilita One only for big in-game moments on the TV. Game scenes keep their own art. */
 @font-face{font-family:'Lilita One';src:url(fonts/LilitaOne.woff2) format('woff2');font-display:swap}
 :root{--u3-ink:#2A2D3A;--u3-pink:#F2559A;--u3-rose:#B04A7A;--u3-gold:#E8A317;--u3-white:#fff;
   --u3-card:0 .25em .9em rgba(176,74,122,.14),0 .08em .2em rgba(42,45,58,.06);
   --u3-ease:cubic-bezier(.22,1,.36,1);--u3-bounce:cubic-bezier(.34,1.36,.64,1)}
 
-/* ========== 10. one in-game banner style ========== */
-/* the shared TV scoreboard and title plates (lsb-p1): Lavi Ink with a pink edge instead of navy and yellow */
+/* 10. one in-game banner style */
+/* the shared TV scoreboard and title plates: Lavi Ink with a pink edge instead of navy and yellow */
 :root{--lsb-navy1:#3A3E52;--lsb-navy2:#2A2D3A;--lsb-gold:#F2559A}
 /* status pills: your turn = pink, waiting = white, win = gold, lose = ink */
 html.ph :is(.dupill,.lppill,.pzpill,.dmpill,.tnpill,.chpill,.hpill,.tkturn,.lpturn,.gwturn,.iturn){font-family:var(--uni-font)!important;font-weight:700!important;background:#fff!important;color:var(--u3-ink)!important;border:0!important;border-radius:999px!important;box-shadow:var(--u3-card)!important;text-shadow:none!important;letter-spacing:.01em!important}
@@ -29,7 +27,7 @@ html.tv :is(.gfpop,.bwmark,.chmark,.hdpop,.sbpop,.dtpop,.arpop,.tnpop,.sepop,.xp
 #u3toast.on{transform:translate(-50%,0);opacity:1}
 #u3toast.gold{background:var(--u3-gold);box-shadow:0 8px 22px rgba(232,163,23,.35)}
 
-/* ========== 5. one waiting / your-turn screen on the phone controls ========== */
+/* 5. one waiting / your-turn screen on the phone controls */
 html.ph :is(.waitbox,.cxwait,.sewait,.snwait,.lfwait,.cqwait,.tzwait,.sxwait,.qbwait,.hywait,.fkwait,.bgwait,.hxwait,.cywait,.plwait,.pbwait){font-family:var(--uni-font)}
 html.ph :is(.waitbox,.cxwait,.sewait,.snwait,.lfwait,.cqwait,.tzwait,.sxwait,.qbwait,.hywait,.fkwait,.bgwait,.hxwait,.cywait,.plwait,.pbwait) > b{font-weight:700!important;color:var(--u3-ink)!important;letter-spacing:-.01em}
 html.ph :is(.waitbox,.cxwait,.sewait,.snwait,.lfwait,.cqwait,.tzwait,.sxwait,.qbwait,.hywait,.fkwait,.bgwait,.hxwait,.cywait,.plwait,.pbwait) > span{color:var(--u3-rose)!important;font-weight:600!important;opacity:1!important}
@@ -41,7 +39,7 @@ html.ph .u3me svg,html.ph .u3me img{width:100%;height:100%;display:block}
 html.ph img.lavi.u3gone{display:none!important}
 html.ph .u3turn{display:inline-flex;align-items:center;gap:8px;margin:6px auto 0;padding:8px 18px;border-radius:999px;background:var(--u3-pink);color:#fff;font:700 16px/1 var(--uni-font)}
 
-/* ========== 3. one how-to-play card ========== */
+/* 3. one how-to-play card */
 /* TV: Blush ground, one white card: Lavi pointing, the game, numbered steps in ink, the phone move */
 html.tv .intro2{background:var(--uni-blush)!important;color:var(--u3-ink)!important;grid-template-columns:1fr!important;justify-content:center!important;align-items:center!important;padding:5rem 7rem!important}
 html.tv .intro2 .itx{grid-column:1!important;position:relative;width:min(118rem,100%);margin:0 auto;background:#fff;border-radius:4rem;padding:4.2rem 24rem 3.4rem 30rem;box-shadow:0 1.6rem 4.4rem rgba(176,74,122,.18);min-height:46rem}
@@ -65,7 +63,7 @@ html.ph .tut [data-a=intro-ok]{background:var(--u3-ink)!important;color:#fff!imp
 html.ph .tut .hs{color:var(--u3-rose)!important;font-weight:700}
 html.ph .tut .u3lvs{width:76px;height:auto;vertical-align:-14px;margin-right:4px}
 
-/* ========== 2. one results moment ========== */
+/* 2. one results moment */
 /* TV: the header goes Blush with the results (it kept the game's dark band before) */
 html.tv:has(#stage .over.pod) .tvtop,html.tv:has(.over.pod) .tvtop{background:transparent!important}
 html.tv:has(.over.pod) body{background:var(--uni-blush)!important}
@@ -86,7 +84,7 @@ html.ph .u3cw{text-align:center;margin:0 0 10px}
 html.ph :is(.reshero,.u3cw) .u3c{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:6px 14px 6px 8px;border-radius:999px;background:#FFF3D6;color:var(--u3-ink);font:700 18px/1 var(--uni-font);font-variant-numeric:tabular-nums;animation:u3cin .5s var(--u3-bounce) .3s both}
 html.ph .reshero.win::before{content:"";display:block;width:64px;height:40px;margin:-4px auto -8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -30 80 50'%3E%3Cpath d='M-34 14 L-38 -18 L-18 0 L0 -26 L18 0 L38 -18 L34 14 Z' fill='%23E8A317'/%3E%3C/svg%3E") center/contain no-repeat}
 
-/* ========== 4. one game tile style (TV menu, phone controls) ========== */
+/* 4. one game tile style (TV menu, phone controls) */
 html.tv .mt2{background:#fff!important;border-radius:3rem!important;box-shadow:0 .6rem 1.8rem rgba(176,74,122,.14),0 .15rem .4rem rgba(42,45,58,.06)!important;color:var(--u3-ink)!important}
 html.tv .mt2 b{font-family:var(--uni-font)!important;font-weight:600!important;color:var(--u3-ink)!important}
 html.tv .mt2.on{box-shadow:0 0 0 .55rem #fff,0 0 0 1.05rem var(--u3-pink),0 1.8rem 3.4rem rgba(176,74,122,.28)!important}
@@ -95,7 +93,7 @@ html.ph .gt b{font-family:var(--uni-font)!important;font-weight:600!important}
 html.ph .gt.sel,html.ph .gt.on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--u3-pink)!important;background:#fff!important;color:var(--u3-ink)!important}
 html.ph .gt .n{background:var(--u3-pink)!important;color:#fff!important}
 
-/* ========== 7. one pause / leave sheet ========== */
+/* 7. one pause / leave sheet */
 #pppause .ppp{background:#fff!important;color:var(--u3-ink)!important;border-radius:3rem!important;box-shadow:0 2rem 5rem rgba(176,74,122,.25)!important;font-family:var(--uni-font)}
 #pppause{background:rgba(255,220,234,.72)!important;backdrop-filter:none!important}
 #pppause .ppph small{color:var(--u3-rose)!important;font-weight:700}
@@ -110,7 +108,7 @@ html.ph .gt .n{background:var(--u3-pink)!important;color:#fff!important}
 #u3leave .u3lc button.gh{background:#F3F1F6;color:var(--u3-ink)}
 @keyframes u3fade{from{opacity:0}}@keyframes u3up{from{transform:translateY(100%)}}
 
-/* ========== 9. one screen transition: a pink panel with the logo sweeps across ========== */
+/* 9. one screen transition: a pink panel with the logo sweeps across */
 #ppwipe{background:var(--u3-pink)!important;clip-path:none!important}
 #ppwipe .pplogo{width:auto!important;height:auto!important;max-width:44rem;filter:none}
 #ppwipe.cover{display:grid!important;transform:translateX(0)}
@@ -120,7 +118,7 @@ html.ph .gt .n{background:var(--u3-pink)!important;color:#fff!important}
 @keyframes u3logo{0%,20%{opacity:0;transform:scale(.9)}40%,55%{opacity:1;transform:none}80%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#ppwipe.cover.reveal{animation:ppfade .3s reverse both!important}}
 
-/* ========== 8. Lavi hosts loading, how to play and results only ========== */
+/* 8. Lavi hosts loading, how to play and results only */
 html.tv[data-scr=game] #host{opacity:0!important;pointer-events:none}
 html.tv[data-scr=game]:has(.over.pod) #host{opacity:1!important}
 /* leftovers in yellow: the focus ring on tiles, the playlist hero pill, the "press OK for sound" pill */

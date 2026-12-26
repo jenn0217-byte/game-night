@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-rules.js from server/games/tvflick.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
-// flick-tv-p1 Flick Kick on the TV (Dec 2), 2-5 players. A penalty shootout: the goal and the Blender keeper are big on
+// Flick Kick on the TV, 2-5 players. A penalty shootout: the goal and the Blender keeper are big on
 // the TV, players take turns, swiping up on their phone to shoot (same swipe as the phone Flick Kick). Goal 10, top
 // corner 30, through the gold target 50. Everyone gets 3, 5 or 10 kicks (p1 picks, remembered); the keeper gets quicker
 // as the rounds go. A tie at the top goes to sudden death (one kick each, up to 3 times), then it stays a tie.
@@ -17,7 +17,7 @@ module.exports = {
     return { P, phase: 'setup', n: KICKS.includes(sv.n) ? sv.n : 5, round: 0, sd: 0, kickers: [], ki: 0, kicker: null, kid: 0, shot: null, last: null,
       dl: 0, scores: z(0), hist: z(null), bins: z(0), bulls: z(0), saves: 0, opts: o };
   },
-  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => kick(st, ctx, autoSwipe(ctx, st.kicker), true)); return } kick(st, ctx, autoSwipe(ctx, st.kicker), true) }) }, // gonx-p1
+  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => kick(st, ctx, autoSwipe(ctx, st.kicker), true)); return } kick(st, ctx, autoSwipe(ctx, st.kicker), true) }) },
   input(st, s, m, ctx) {
     if (!s) { // the TV reports how the shot went
       if (m.a === 'res' && st.phase === 'shot' && +m.kid === st.kid) result(st, ctx, +m.pts || 0, String(m.txt || '').slice(0, 20));

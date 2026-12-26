@@ -1,0 +1,141 @@
+/* pink winner (brand: 1st is Lavi pink, not gold) */
+.chres:not(.tie) .chrespair > div:first-child > span,
+.chres.tie .chrespair > div > span {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+}
+.chres:not(.tie) .chrespair > div:first-child::before {
+  filter: hue-rotate(295deg) saturate(1.6) brightness(1.02);
+}
+.chres .chrescap.win,
+html .chres .chrescap.win {
+  color: #c2337a !important;
+}
+/* result card: feet stand on the step with a soft shadow, the winner jumps and gets the crown, the other one slumps */
+.chres .chrespair > div > svg {
+  position: relative;
+  top: 27px;
+  z-index: 1;
+  transform-origin: 50% 94%;
+}
+.chres .chrespair > div > span {
+  position: relative;
+}
+.chres .chrespair > div > span::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 74px;
+  height: 13px;
+  margin-left: -37px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(42, 45, 58, 0.42), rgba(42, 45, 58, 0));
+}
+.chres:not(.tie) .chrespair > div:first-child::before {
+  top: calc(13% + 30px) !important;
+  animation: rvcrown 0.62s cubic-bezier(0.5, 0, 0.75, 0.6) 1.25s both;
+}
+.chres:not(.tie) .chrespair > div:first-child > svg,
+.chres.tie .chrespair > div > svg {
+  animation:
+    rvjump 0.6s cubic-bezier(0.3, 0.1, 0.4, 1) 0.15s 2,
+    rvnod 0.5s ease-out 1.66s 1,
+    rvidle 2.6s ease-in-out 2.2s infinite;
+}
+.chres:not(.tie) .chrespair > div:first-child > span::before,
+.chres.tie .chrespair > div > span::before {
+  animation: rvshade 0.6s cubic-bezier(0.3, 0.1, 0.4, 1) 0.15s 2;
+}
+.chres:not(.tie) .chrespair > div:last-child > svg {
+  animation:
+    rvslump 0.7s cubic-bezier(0.4, 0, 0.3, 1) 0.5s both,
+    rvsigh 3.4s ease-in-out 1.3s infinite;
+}
+@keyframes rvjump {
+  0%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: scale(1.06, 0.9);
+  }
+  48% {
+    transform: translateY(-34px) scale(0.97, 1.04);
+  }
+  82% {
+    transform: none;
+  }
+  90% {
+    transform: scale(1.05, 0.93);
+  }
+}
+@keyframes rvshade {
+  0%,
+  14%,
+  82%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  48% {
+    transform: scale(0.6);
+    opacity: 0.45;
+  }
+}
+@keyframes rvcrown {
+  0% {
+    transform: translateY(-58px) rotate(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  66% {
+    transform: translateY(2px) rotate(3deg);
+  }
+  82% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes rvnod {
+  35% {
+    transform: scale(1.03, 0.96);
+  }
+}
+@keyframes rvidle {
+  50% {
+    transform: scale(1.008, 0.985);
+  }
+}
+@keyframes rvslump {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(0.99, 1.02);
+  }
+  100% {
+    transform: rotate(-3deg) scale(1.02, 0.95);
+  }
+}
+@keyframes rvsigh {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1.02, 0.95);
+  }
+  50% {
+    transform: rotate(-1.5deg) scale(1.01, 0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chres .chrespair > div > svg,
+  .chres .chrespair > div::before,
+  .chres .chrespair > div > span::before {
+    animation: none !important;
+  }
+}

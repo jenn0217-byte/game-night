@@ -1,0 +1,125 @@
+/* 4 home: the warm-up layers (prebuilt game screen / sheet) stay painted but can never be seen */
+#gnwarmv {
+  opacity: 0.003 !important;
+}
+#modal.gnwarmm {
+  opacity: 0.003 !important;
+}
+/* 5 shop: word packs get a drawn cover (no emoji); rides and balls stand on a little stage with a shadow */
+.gnw-bp.u15c {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  display: flex !important;
+  height: auto !important;
+  min-height: 0 !important;
+  width: auto !important;
+  margin: 0 auto 6px !important;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0 2px;
+}
+.u15cov {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow:
+    0 8px 14px -6px rgba(120, 40, 90, 0.45),
+    inset 0 -5px 0 rgba(0, 0, 0, 0.12),
+    inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.u15cov::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  height: 30%;
+  border-radius: 18px 18px 40px 40px;
+  background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+.u15cov .u15g {
+  width: 70px;
+  height: 70px;
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  padding: 5px;
+  gap: 1px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
+}
+.u15cov .u15g i {
+  font:
+    800 11.5px/1 Fredoka,
+    system-ui,
+    sans-serif;
+  font-style: normal;
+  color: #2b2433;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+}
+.u15cov .u15g i.h {
+  background: var(--c1);
+  color: #fff;
+}
+.gnw-gi3 .gnw-gp {
+  position: relative;
+}
+.gnw-gi3 .gnw-gp::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -2px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 40, 80, 0.28), rgba(110, 40, 80, 0));
+  z-index: 0;
+}
+.gnw-gi3 .gnw-gp img {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 3px rgba(90, 30, 70, 0.25)) saturate(1.08);
+}
+/* 6 maker: icons instead of emoji/glyphs; sideways, the colour help line fits on screen */
+.u15i {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+  margin-right: 5px;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #chx.m3 .m3panel .gcesw {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  #chx.m3 .m3panel .chnote {
+    font-size: 12px !important;
+    line-height: 1.3 !important;
+    margin-top: 6px !important;
+  }
+  #chx.m3 .m3panel {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+}
+/* 7 the close button: white with a pink ring (no dark circle), same look everywhere */
+#gnx {
+  background: #fff !important;
+  border: 2.5px solid #f2559a !important;
+  color: #c2337a !important;
+  box-shadow: 0 3px 10px rgba(120, 40, 90, 0.22) !important;
+}
+#gnx svg,
+#gnx svg * {
+  stroke: #c2337a !important;
+}

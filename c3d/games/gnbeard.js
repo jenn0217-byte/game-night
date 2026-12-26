@@ -1,6 +1,4 @@
-/* Beards and mustaches for the 3D characters.
-   A beard is a thin second skin: the part of the head that would grow hair is copied, pushed out along its own
-   normals and given the hair color. Everything is measured in the head's own space (meters, chin at 0, mouth at .052). */
+/* Beards and mustaches for the 3D characters. A beard is a thin second skin: the part of the head that would grow hair is copied, pushed out along its own normals and given the hair color. Everything is measured in the head's own space (meters, chin at 0, mouth at.052). */
 const MOUTH_Y = .052, LIP_HALF_WIDTH = .04;
 
 const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t) };

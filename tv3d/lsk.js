@@ -1,8 +1,4 @@
-/* lsk-p1 Lavi Sound Kit (Dec 6). ONE soft sound set for every game, on the phone app, the TV and the TV phone controllers.
-   Built on the voices Jen picked Nov 28 (bubble, wood knock, glass chime): only sine/triangle tones, a soft lowpass on
-   everything, and no water, splash, spin, ratchet, square or sawtooth sounds.
-   API: LSK.play(name, {vol, pitch, at, ac}) ; LSK.lv[name] = haptic level for that sound (light/medium/heavy/burst/win/lose)
-        LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto the kit. LSK.names lists every sound. */
+/* Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone controllers. API: LSK.play(name, {vol, pitch, at, ac}); LSK.lv[name] = haptic level for that sound (light/medium/heavy/burst/win/lose) LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto the kit. LSK.names lists every sound. */
 (function () {
   if (window.LSK) return;
   const K = window.LSK = { vol: 1, muted: () => false };
@@ -34,7 +30,7 @@
   const wood = (A, o, t, p, big, v) => { const d = big ? .12 : .075; tone(A, o, t, 330 * p, 250 * p, d, (v || 1) * .8, 'sine', .003); tone(A, o, t, 660 * p, 520 * p, d * .8, (v || 1) * .2, 'sine', .003) };
   const glass = (A, o, t, p, v, d) => { d = d || .3; tone(A, o, t, 1318 * p, 0, d, (v || 1) * .32, 'sine', .003); tone(A, o, t, 1976 * p, 0, d * .6, (v || 1) * .1, 'sine', .003) };
   const thump = (A, o, t, p, v) => { tone(A, o, t, 150 * p, 55 * p, .3, (v || 1) * .95, 'sine', .005); tone(A, o, t, 900 * p, 420 * p, .05, (v || 1) * .22, 'triangle', .002) };
-  /* mus22-p1 a warm chord held under the big moments */
+  /* a warm chord held under the big moments */
   const pad = (A, o, t, fs, d, v) => fs.forEach((f, i) => { tone(A, o, t, f, 0, d, v, 'sine', .05); tone(A, o, t, f * 1.004, 0, d, v * .6, 'triangle', .07) });
   const notes = (A, o, t, fs, gap, d, v, type) => fs.forEach((f, i) => tone(A, o, t + i * gap, f, 0, d, v, type || 'triangle', .008));
   /* the sounds. Each: (A, out, t, pitch) */
@@ -72,7 +68,7 @@
     strike: (A, o, t, p) => { thump(A, o, t, p * 1.1, .65); [1, 1.26, 1.5, 2, 2.52].forEach((m, i) => glass(A, o, t + .07 + i * .075, m * p, .8, .45)); pad(A, o, t + .1, [262, 523, 659, 784].map(f => f * p), .95, .06) },
     miss: (A, o, t, p) => bubble(A, o, t, .7 * p, 1, .45),
     wrong: (A, o, t, p) => { tone(A, o, t, 392 * p, 330 * p, .2, .22); tone(A, o, t + .16, 330 * p, 262 * p, .3, .2) },
-    buzz: (A, o, t, p) => { /* sndsoft-p1 soft uh-oh */ tone(A, o, t, 349 * p, 330 * p, .22, .26, 'sine', .02); tone(A, o, t + .2, 294 * p, 262 * p, .36, .26, 'sine', .02) },
+    buzz: (A, o, t, p) => { /* soft uh-oh */ tone(A, o, t, 349 * p, 330 * p, .22, .26, 'sine', .02); tone(A, o, t + .2, 294 * p, 262 * p, .36, .26, 'sine', .02) },
     reveal: (A, o, t, p) => { tone(A, o, t, 330 * p, 660 * p, .45, .2); glass(A, o, t + .3, p, .5, .3) },
     drum: (A, o, t, p) => { for (let i = 0; i < 16; i++) wood(A, o, t + i * .06, (.5 + (i % 2) * .05) * p, 0, .12 + i * .02) },
     jingle: (A, o, t, p) => [1, 1.12, 1.33, 1.5].forEach((m, i) => glass(A, o, t + i * .07, 1.2 * m * p, .55, .3)),
@@ -83,7 +79,7 @@
     spooky: (A, o, t, p) => { tone(A, o, t, 220 * p, 110 * p, 1.4, .22, 'sine', .2); tone(A, o, t + .1, 330 * p, 160 * p, 1.2, .1, 'triangle', .2) },
     scream: (A, o, t, p) => { tone(A, o, t, 700 * p, 1300 * p, .35, .2, 'triangle', .02); tone(A, o, t + .3, 1300 * p, 900 * p, .25, .12, 'triangle', .01) },
   };
-  /* haptic level for each sound (GN_HAP levels) */
+  /* haptic level for each sound (levels) */
   K.lv = { tap: 'light', select: 'light', tick: 'light', clock: 'light', beep: 'light', note: 'light', drop: 'light', miss: 'light', flick: 'light',
     start: 'medium', join: 'medium', turn: 'medium', pop: 'medium', throw: 'medium', swish: 'medium', roll: 'light', tok: 'light', clack: 'medium', hit: 'medium', thud: 'medium',
     rim: 'medium', bounce: 'medium', plop: 'medium', ding: 'medium', coin: 'medium', wrong: 'medium', reveal: 'medium', jingle: 'medium', tie: 'medium', meow: 'light',
@@ -95,7 +91,7 @@
   K.names = Object.keys(S);
   K.has = k => !!(S[k] || S[K.alias[k]]);
   K.name = k => S[k] ? k : K.alias[k] || null;
-  /* mus22-p1 scores in a row climb a gentle scale; knocks are never exactly the same twice */
+  /* scores in a row climb a gentle scale; knocks are never exactly the same twice */
   const RUN = { coin: 1, ding: 1, score: 1 }, STEP = [1, 1.122, 1.26, 1.335, 1.498], VARY = { hit: 1, tok: 1, clack: 1, thud: 1, bighit: 1, drop: 1, throw: 1, flick: 1, plop: 1, bounce: 1 }; let runN = 0, runT = 0;
   const shape = (n, p, now) => { if (RUN[n]) { runN = now - runT < 2200 ? Math.min(4, runN + 1) : 0; runT = now; return p * STEP[runN] } return VARY[n] ? p * (.965 + Math.random() * .07) : p };
   let lastK = '', lastT = 0;

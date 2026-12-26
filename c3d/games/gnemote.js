@@ -1,5 +1,5 @@
 // gnemote.js: shop victory moves (emotes) for the 3D characters, built as animation clips on top of the idle pose.
-// Each move = keyframes of bone turns in degrees about the BODY axes (x = lateral, y = up, z = forward),
+// Each move = keyframes of bone turns in degrees about the BODY axes (x = lateral, y = up, z = forward)
 // plus hips lift (h, in body units) / hips slide (zb = forward). install(G, P) once after the first person exists.
 const D = Math.PI / 180;
 // keyframe: [time 0..1, { bone: [x, y, z] }, { h, zb, xb }]
@@ -35,7 +35,7 @@ const M = {
   drive_moto: { sec: 1, k: [[0, { ...DM, ...GRIP }, {}], [1, { ...DM, ...GRIP }, {}]] },
   drive_scooter: { sec: 1, k: [[0, { ...DS, ...GRIP }, {}], [1, { ...DS, ...GRIP }, {}]] },
 
-  /* wk-p67 Rhythm Rock: playing the guitar. slots (t = slot x .2): 1 strum up, 2 strum down, 3 sway left, 4 sway right, 5 lean back (streak), 6 jump kick, 7 wrong note, 8 win */
+  /* Rhythm Rock: playing the guitar. slots (t = slot x.2): 1 strum up, 2 strum down, 3 sway left, 4 sway right, 5 lean back (streak), 6 jump kick, 7 wrong note, 8 win */
   rock_set: { sec: 1.6, hcr: 0, k: (() => {
     const AL = { upper_armL: [-44, 0, 36], forearmL: [-44, 0, 46] }, AR = { upper_armR: [-22, 0, -30], forearmR: [-60, 58, 0] }, AR2 = { upper_armR: [-22, 0, -26], forearmR: [-44, 56, 0] };
     const ST = { thighL: [-14, 0, 14], thighR: [-14, 0, -14], shinL: [24, 0, 0], shinR: [24, 0, 0], footL: [-10, 0, -8], footR: [-10, 0, 8] };
@@ -46,8 +46,7 @@ const M = {
       [{ ...AL, ...AR2, ...ST, spine: [12, 0, 6], head: [16, 0, 16], thighL: [-6, 0, 2], thighR: [-6, 0, -2], shinL: [10, 0, 0], shinR: [10, 0, 0] }, { h: -.004 }],
       [{ ...AL, upper_armR: [-36, 0, -112], forearmR: [0, 0, -8], ...ST, spine: [-6, 0, 0], head: [-10, 0, 0] }, { h: -.006 }]];
     return P.map((p, i) => [i / 8, p[0], p[1]]) })() },
-/* /wk-p67 */
-  /* wk-p9 Arrow Dance poses: even slots = groove rest, odd slots = the pose (see wk-p9 in index.html) */
+  /* Arrow Dance poses: even slots = groove rest, odd slots = the pose (see in index.html) */
   dance_set: { sec: 3.2, hcr: 0, k: (() => {
     const F = o => { const r = {}; for (const b in o) { const v = o[b], m = b.endsWith('L') ? b.slice(0, -1) + 'R' : b.endsWith('R') ? b.slice(0, -1) + 'L' : b; r[m] = [v[0], -v[1], -v[2]] } return r };
     const REST = { upper_armL: [-10, 0, 26], upper_armR: [-10, 0, -26], forearmL: [-64, 0, 0], forearmR: [-64, 0, 0], thighL: [-16, 0, 8], thighR: [-16, 0, -8], shinL: [30, 0, 0], shinR: [30, 0, 0], footL: [-14, 0, 0], footR: [-14, 0, 0] };
