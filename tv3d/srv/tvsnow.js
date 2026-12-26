@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvsnow.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvsnow.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // snow-tv-p1 Snowball Fight on the TV (Dec 2). Everyone for themselves on one big snowy field: each player has their own
 // snow fort around the field, phones are the controllers. Move with the stick, hold the big button and swing the phone
@@ -81,7 +81,7 @@ function stepBots(st, ctx) {
     if (!A.go && !k.duck && r() < .012) { const a = r() * Math.PI * 2, rr = r() * F.ZONE * .85; A.go = { x: k.home.x + Math.cos(a) * rr, z: k.home.z + Math.sin(a) * rr } }
     if (A.go) { const dx = A.go.x - k.x, dz = A.go.z - k.z, d = Math.hypot(dx, dz); if (d < .25) { A.go = null; k.mx = k.mz = 0 } else { k.mx = dx / d * .75; k.mz = dz / d * .75 } } else { k.mx = k.mz = 0 }
     if (st.t > A.next && !k.duck && k.ammo > 0 && k.stun <= 0) {
-      const t = targetOf(st, k); if (t) { const d = Math.hypot(t.x - k.x, t.z - k.z); k.hold = 1; if (st.t > A.next + .55) { throwBall(st, ctx, k, ideal(d) + gauss(r) * .15, 'auto'); A.next = st.t + 1.9 + r() * 1.8 } }
+      const t = targetOf(st, k); if (t) { const d = Math.hypot(t.x - k.x, t.z - k.z); k.hold = 1; if (st.t > A.next + .55) { throwBall(st, ctx, k, ideal(d) + gauss(r) * .15 * (ctx.level === 'easy' ? 1.6 : ctx.level === 'hard' ? .55 : 1) /* cpulv-p1 */, 'auto'); A.next = st.t + (1.9 + r() * 1.8) * (ctx.level === 'easy' ? 1.35 : ctx.level === 'hard' ? .8 : 1) } }
     }
   }
 }
@@ -160,16 +160,18 @@ function startRound(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(3200, () => { st.phase = 'play'; st.t0 = Date.now(); st.dl = st.t0 + st.len * 1000 / SIMX; st.ver++; startSim(st, ctx) });
 }
 function startSim(st, ctx) {
-  stopSim(st); let lastV = st.ver, snapN = 0;
-  st.hb = Date.now(); const beat = () => { st.hb = Date.now(); st.hbT = ctx.after(1000, beat) }; st.hbT = ctx.after(1000, beat);
-  st.iv = setInterval(() => {
-    if (st.over || st.phase !== 'play') return stopSim(st); const late = Date.now() - st.hb; /* spx-p10 */
-    if (late > 3000) { if (!st.wk) { st.wk = Date.now(); st.dl += late } else if (Date.now() - st.wk > 2500) { st.wk = 0; return stopSim(st) } return } st.wk = 0;
-    const n9 = Math.max(1, Math.min(5, Math.round((Date.now() - (st.at9 || 0)) / (DT * 1000)))); st.at9 = Date.now(); /* a slow phone keeps full game speed */ // the game was closed or moved on
-    try { for (let i = 0; i < SIMX * n9; i++) { if (st.phase === 'play') step(st, ctx) } } catch (e) { console.error('tvsnow', e) }
+  stopSim(st); st.ranAt = Date.now(); let lastV = st.ver, snapN = 0;
+  if (st.hbT) ctx.cancel(st.hbT); /* bn22-snow: a pause or a stall of 3 s no longer ends the fight for good, the beat starts it again */
+  st.hb = Date.now(); const beat = () => { st.hb = Date.now(); st.hbT = ctx.after(1000, beat); if (!st.iv && st.phase === 'play' && !st.over) st.iv = setInterval(tick, DT * 1000) }; st.hbT = ctx.after(1000, beat);
+  st.iv = setInterval(tick, DT * 1000);
+  function tick() {
+    if (ctx.paused && ctx.paused()) { st.hb = Date.now(); return }
+    if (Date.now() - st.hb > 3000 || st.over || st.phase !== 'play') return stopSim(st); // the game was closed or moved on
+    const behind = Math.max(1, Math.min(5, Math.round((Date.now() - (st.ranAt || 0)) / (DT * 1000)))); st.ranAt = Date.now(); // a slow device still plays at full speed
+    try { for (let i = 0; i < SIMX * behind; i++) { if (st.phase === 'play') step(st, ctx) } } catch (e) { console.error('tvsnow', e) }
     if (++snapN % 2 === 0) ctx.toTV({ t: 'sbf', ts: Date.now(), tt: +st.t.toFixed(2), k: st.kids.map(k => [+k.x.toFixed(2), +k.z.toFixed(2), +k.face.toFixed(2), (k.hold ? 1 : 0) | (k.duck ? 2 : 0) | (k.out ? 4 : 0) | (k.stun > 0 ? 8 : 0) | (k.moving ? 16 : 0), k.ammo]) });
     if (st.ver !== lastV && st.phase === 'play') { lastV = st.ver; ctx.push() }
-  }, DT * 1000);
+  }
 }
 function stopSim(st) { if (st.iv) { clearInterval(st.iv); st.iv = null } }
 function end(st, ctx) {
@@ -226,6 +228,6 @@ module.exports = {
   _t: { F, ideal, homes, step, throwBall, ballPos, startRound, checkEnd, end, mkKids, resetKid },
 };
 
-(window.TV3D_MODS=window.TV3D_MODS||{})["tvsnow"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvsnow"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvsnow"})||module.exports})();
-
 /* spx-p2 */
+
+(window.TV3D_MODS=window.TV3D_MODS||{})["tvsnow"]=module.exports;(window.TV3D_SRV=window.TV3D_SRV||{})["tvsnow"]=[].concat(module.exports).find(function(x){return x&&x.key==="tvsnow"})||module.exports})();

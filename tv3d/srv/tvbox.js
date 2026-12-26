@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvbox.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvbox.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // box-tv-p1 Boxing on the TV, Wii Sports style: two people in the ring, each seen from behind their own boxer on their half
 // of the TV. Phones are your gloves: tap the left or right half to jab with that hand, swipe up for an uppercut, swipe sideways
@@ -29,6 +29,7 @@ function bell(st, ctx) {
   st.tm = ctx.after(st.roundMs, () => roundEnd(st, ctx));
   bots(st, ctx);
 }
+const cpuB = (st, ctx, s) => !!(st.bot && st.bot[s]) || !!(ctx.isBot && ctx.isBot(s)); /* cpulv-p1 the Computer players setting */
 function bots(st, ctx) { // a boxer whose phone is gone keeps fighting on their own, so a fight always finishes
   const f = st.f, r = ctx.rng || Math.random; ctx.cancel(st.bt);
   st.bt = ctx.after(650 + r() * 650, () => {
@@ -37,6 +38,8 @@ function bots(st, ctx) { // a boxer whose phone is gone keeps fighting on their 
       if (ctx.isOn(s) && !st.bot[s]) continue;
       if (f.down && f.down.s === s) { if (r() < .7 - .2 * f.kd[s]) for (let i = 0; i < 3; i++) mash(st, ctx, s); continue }
       if (st.phase !== 'fight') continue;
+      const lv = cpuB(st, ctx, s) ? ctx.level : ''; if (lv === 'easy' && r() < .2) continue; // easy: stands there now and then
+      if (lv === 'hard' && r() < .3) ctx.after(330, () => { if (st.f === f) punch(st, ctx, s, { h: r() < .5 ? 'L' : 'R', type: 'jab' }) }); // hard: follows up with a second punch
       const x = r(); if (x < .62) punch(st, ctx, s, { h: r() < .5 ? 'L' : 'R', type: x < .4 ? 'jab' : x < .53 ? 'hook' : 'upper' });
       else if (x < .8) { f.guard[s] = true; ctx.after(700, () => { if (st.f === f) f.guard[s] = false }) } else dodge(st, ctx, s, { d: r() < .5 ? 'L' : 'R' });
     }

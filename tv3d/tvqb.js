@@ -83,10 +83,10 @@
     // the defender nearest the landing spot breaks on the ball a moment later
     W.hawk = Math.hypot(W.saf.x - x, W.saf.y - y) < 9 ? W.saf : null; // only the safety breaks on the ball; the cornerbacks stay on their man
   }
-  function autoThrow() { // nobody at the phone: throw to the most open receiver, leading him
+  function autoThrow(lv) { // nobody at the phone: throw to the most open receiver, leading him
     let best = null, bs = -1; for (const q of W.wr) { const sep = Math.min(...[...W.db, W.saf].map(d => Math.hypot(d.x - q.x, d.y - q.y))) + q.x * .05; if (sep > bs) { bs = sep; best = q } }
     let tx = best.x, ty = best.y; for (let k = 0; k < 4; k++) { const dur = .38 + Math.hypot(tx - W.qb.x, ty - W.qb.y) / 40, [nx, ny] = posOn(best, best.d + best.sp * dur); tx = nx; ty = ny }
-    throwTo(tx + (W.r() - .5) * 1.4, ty + (W.r() - .5) * 1.4);
+    const off = { easy: 8, hard: .5 }[lv] || 3; throwTo(tx + (W.r() - .5) * off, ty + (W.r() - .5) * off);
   }
   function finish(pts, txt, yds) { if (W.res) return; W.res = { pts, txt, yds, t: W.t }; snd(pts >= 50 ? 'td' : pts ? 'tackle' : 'no'); if (!W.sent) { W.sent = true; L.g('res', { kid: W.kid, pts, txt, yds }) } }
   function step(S0, dt) {
@@ -94,7 +94,7 @@
     if (W.res && W.t - W.res.t > 4) return;
     W.t += dt; const lv = W.lv;
     if (p.shot && p.shot.kid === W.kid && !W.ball) throwTo(p.shot.x, p.shot.y);
-    if (p.auto && !W.ball && W.t >= W.autoT) autoThrow();
+    if (p.auto && !W.ball && W.t >= W.autoT) autoThrow(p.lv);
     // receivers run their routes; the one the ball is coming to drifts toward it
     for (const q of W.wr) { if (W.car === q) continue; const px = q.x, py = q.y; q.d += q.sp * dt; let [x, y] = posOn(q, q.d);
       if (W.ball && !W.res && W.ball.t > W.ball.dur * .45) { const B = W.ball, dd = Math.hypot(B.tx - x, B.ty - y); if (dd < 4.5) { const k = Math.min(1, (1 - dd / 4.5) * .9); x += (B.tx - x) * k * .5; y += (B.ty - y) * k * .5 } }

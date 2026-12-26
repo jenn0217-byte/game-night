@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvws.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvpuz.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // tvpuz-p1 (Dec 16, Jen: "i want every game to be able to handle both"): Word Search and Crossword on the TV.
 // Word Search: one big grid on the TV, everyone races on their own phone (drag across a word), most words wins.

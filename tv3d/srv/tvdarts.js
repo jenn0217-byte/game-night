@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvdarts.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvdarts.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // darts-p1 Darts on the TV, Wii style. The phone is the dart: drag to aim, then hold the button and flick the phone forward
 // (or swipe up). Real board: 20 at the top, doubles on the outer ring, trebles on the inner ring, 25 outer bull, 50 bullseye.
@@ -8,6 +8,7 @@
 /* pp-p1 lv */ const ppLv = (ctx, s, auto) => { const L = (ctx && ctx.level) || 'normal'; if (ctx && ctx.isBot && ctx.isBot(s)) return L === 'hard' ? .45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1) /* fair-p1 */; return !auto && L === 'easy' ? .7 : 1 };
 const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const R = { bull: 6.35, obull: 15.9, t0: 99, t1: 107, d0: 162, d1: 170, edge: 225 }; // mm from the centre
+const roundsFor = (mode, P) => mode === 'count' && P.length > 3 ? 5 : MODES[mode].rounds; /* dr5-p1 */
 const MODES = { count: { label: 'Count-Up', rounds: 8 }, '301': { label: '301', start: 301, rounds: 10 } };
 const num = (v, lo, hi, d) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d };
 function scoreAt(x, y) { // x right, y up, mm
@@ -29,7 +30,7 @@ function turn(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(2200, () => aim(st, ctx));
 }
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); if (k < 1) st.aim = { x: 0, y: .515 }; doThrow(st, ctx, { speed: .55 + (r() - .5) * .2 * k, line: (r() - .5) * .3 * k, how: 'auto' }, true) /* pp-p1 lv */ } }, s);
 }
 function doThrow(st, ctx, t, auto) {
@@ -73,14 +74,15 @@ module.exports = {
   create(ctx, o) {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
     const sv = (ctx.saved.seen || {}).tvdarts || {}, mode = MODES[o.mode] ? o.mode : MODES[sv.mode] ? sv.mode : 'count';
-    return { P, mode, rounds: MODES[mode].rounds, phase: 'setup', cur: 0, round: 0, dart: 0, darts: [], k: 0, scores: z(0), left: z(MODES['301'].start), bulls: {}, tons: {}, best: {}, aimOf: {}, aim: null, last: null, dl: 0, opts: o };
+    return { P, mode, rounds: roundsFor(mode, P), phase: 'setup', cur: 0, round: 0, dart: 0, darts: [], k: 0, scores: z(0), left: z(MODES['301'].start), bulls: {}, tons: {}, best: {}, aimOf: {}, aim: null, last: null, dl: 0, opts: o };
   },
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;
     if (st.phase === 'setup') {
       if (s !== st.P[0]) return;
-      if (m.a === 'mode' && MODES[m.v]) { st.mode = m.v; st.rounds = MODES[m.v].rounds; ctx.saved.seen.tvdarts = Object.assign(ctx.saved.seen.tvdarts || {}, { mode: m.v }); ctx.persist() }
+      if (m.a === 'mode' && MODES[m.v]) { st.mode = m.v; st.rounds = roundsFor(m.v, st.P); ctx.saved.seen.tvdarts = Object.assign(ctx.saved.seen.tvdarts || {}, { mode: m.v }); ctx.persist() }
       if (m.a === 'go') turn(st, ctx);
       return;
     }

@@ -311,7 +311,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     const cfg = p.mode === 'vs' ? { mode: 'quick' } : { mode: 'quick', myName: `${n.p1} & ${n.p2}`, myPal: p.team, op: { name: p.opp.name, pal: p.opp.pal, off: p.opp.lvl || 3, def: p.opp.lvl || 3 } };
     R.setARS({ k: Math.max(1, cv.getBoundingClientRect().width) / 100, qbm: cfg }); Q.init(S); S.tv = 1; S.toss = null; S.wx = null;
     if (p.mode === 'vs') {
-      S.live = 1; S.persp = 0; S.M.my = { name: n.p1, pal: p.pal.p1 }; S.M.op = { name: n.p2, pal: p.pal.p2, off: 3, def: 3 }; S.M.playoff = true; S.M.mode = 'live';
+      S.live = 1; S.persp = 0; S.M.my = { name: n.p1, pal: p.pal.p1 }; const cpuDef = { easy: 1, hard: 5 }[p.cpu] || 3; S.M.op = { name: n.p2, pal: p.pal.p2, off: 3, get def() { return S.persp ? 6 - cpuDef : cpuDef } }; /* the defense on the field: the computer's, or yours when it has the ball */ S.M.playoff = true; S.M.mode = 'live';
       S.ros = R.DEFROS(); S.ros.QB.n = n.p1; S.ros2 = R.DEFROS(); S.ros2.QB.n = n.p2; Q.liveKick(S);
     } else { S.M.first = S.rnd() < .5 ? 0 : 1; S.M.label = ''; Q.startPoss(S) }
     return { gid: p.gid, S, last: performance.now(), stick: null, sig: '', scSig: '', rolesSig: '', ended: false, res: null, st: { p1: { td: 0, pick: 0, sack: 0, lp: 0, lr: 0 }, p2: { td: 0, pick: 0, sack: 0, lp: 0, lr: 0 } }, frames: [], plays: null, sel: 0, guess: null };

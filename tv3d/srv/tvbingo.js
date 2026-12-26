@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvbingo.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvbingo.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // bingo-tv-p1 Bingo on the TV (Dec 2), 2-5 players. Same cards and win patterns as the phone Bingo (any line, four corners,
 // big X, blackout). The TV is the caller: it draws a ball every few seconds and says it out loud. Everyone daubs their own card

@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvskee.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvskee.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // skee-p1 Skee-Ball on the TV, arcade style. The phone is the ball: pick your spot with the arrows, then hold the button and
 // swing underhand like rolling a ball up the lane (or swipe up). Real arcade rules: 9 balls (3 turns of 3), rings score
@@ -32,7 +32,7 @@ function turn(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(2000, () => aim(st, ctx));
 }
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : 2800 /* sp54 */; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 45000 : ctx.onePhone ? 2800 : 5000; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; const k = ppLv(ctx, s, true); roll(st, ctx, { speed: .55 + (r() - .5) * .3 * k, line: (r() - .5) * .3 * k }, true) /* pp-p1 lv */ } }, s);
 }
 function roll(st, ctx, t, auto) {
@@ -70,6 +70,7 @@ module.exports = {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 8), z = v => Object.fromEntries(P.map(s => [s, v]));
     return { P, phase: 'setup', frames: 3, frame: 0, cur: 0, ball: 0, balls: [], k: 0, scores: z(0), rolls: {}, lane: z(0), hundreds: {}, fifties: {}, bestTurn: {}, last: null, dl: 0, opts: o };
   },
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

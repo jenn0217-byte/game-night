@@ -50,7 +50,7 @@
     const p = st.pub, R = X(), Z = R.Z, n = names(st), vs = p.mode === 'vs';
     const S = { W: 100, H: 56.25, rnd: rng(p.seed || 1), score: 0, t: 0, over: false, fx: [] };
     const lvl = (p.opp && p.opp.lvl) || 2;
-    const cfg = vs ? { mode: 'vs', tv: 1, wx: p.wxNow || 'clear', my: { name: tname(p, n, 0), kit: p.kit.p1, str: 3 }, op: { name: tname(p, n, 1), kit: p.kit.p2, str: 3 } }
+    const cfg = vs ? { mode: 'vs', tv: 1, wx: p.wxNow || 'clear', my: { name: tname(p, n, 0), kit: p.kit.p1, str: 3 }, op: { name: tname(p, n, 1), kit: p.kit.p2, str: { easy: 1, hard: 5 }[p.cpu] || 3 } }
       : { mode: 'coop', tv: 1, wx: p.wxNow || 'clear', my: { name: tname(p, n, 0), kit: p.team, str: 3 }, op: { name: p.opp.name, kit: p.opp.kit, str: Math.min(5, 1 + lvl) } };
     R.setARS({ k: Math.max(1, cv.getBoundingClientRect().width) / 100, rsm: cfg }); Z.init(S); S.wx = cfg.wx; S.stk = [null, null];
     if (vs) S.hum = [1, 1]; else S.hum = [1, 0];

@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvbowl.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvbowl.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // bowl-p1 Bowling on the TV, Wii Sports style. The TV runs the lane and the pins (three.js + cannon-es physics) and reports
 // which pins fell; phones are the ball: move, turn, then hold the button and swing the phone (or swipe up). 1 to 8 players.
@@ -53,7 +53,7 @@ function turn(st, ctx) {
 function aim(st, ctx) {
   if (st.phase !== 'turn' && st.phase !== 'show') return;
   st.phase = 'aim'; st.res = null; st.throw = null; const s = st.P[st.cur];
-  const ms = ctx.isOn(s) ? 60000 : 3200 /* sp54 */; st.dl = Date.now() + ms;
+  const ms = ctx.isOn(s) ? 60000 : ctx.onePhone ? 3200 : 7000; st.dl = Date.now() + ms;
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase === 'aim') { const r = ctx.rng || Math.random; { const k = ppLv(ctx, s, true), a = Object.assign({ x: 0, ang: 0 }, st.aim || {}), sp = (r() - .5) * .4 * Math.min(1, k); if (k !== 1) a.ang = Math.max(-1, Math.min(1, (.12 - a.x * .45 - sp * .25) / .9 + (r() - .5) * (k < 1 ? .05 : .5))); doThrow(st, ctx, Object.assign(a, { speed: k < 1 ? .6 + r() * .1 : .4 + r() * .3, spin: sp }), true) } /* pp-p1 lv */ } }, s); // time ran out: a throw for them, never the same twice
 }
 function doThrow(st, ctx, t, auto) {
@@ -116,6 +116,7 @@ module.exports = {
     const N = FRAMES.includes(+o.frames) ? +o.frames : FRAMES.includes(sv.frames) ? sv.frames : ctx.pick3(3, 5, 10);
     return { P, N, phase: 'setup', fr: z(() => []), cards: z(() => []), scores: z(() => 0), stk: {}, spr: {}, run: {}, bestRun: {}, cur: 0, f: 0, ball: 0, stand: ALL(), k: 0, aim: null, throw: null, res: null, dl: 0, opts: o, best: sv.best || 0 };
   },
+  gone(st, s, ctx) { const cur = () => st.P[st.cur]; if (st.phase !== 'aim' || cur() !== s) return; const k = st.k; ctx.after(9000, () => { if (st.phase === 'aim' && cur() === s && st.k === k && !ctx.isOn(s)) { st.phase = 'turn'; aim(st, ctx) } }) }, /* spx-p29 the phone dropped on its own turn */
   input(st, s, m, ctx) {
     if (!s) { // the TV reports
       if (m.a === 'res' && st.phase === 'roll' && +m.k === st.k) { st.gutter = m.gutter ? 1 : 0; result(st, ctx, Array.isArray(m.down) ? m.down.slice(0, 10) : []) }

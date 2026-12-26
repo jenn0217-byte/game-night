@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvsorry.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvsorry.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // sorry-tv-p1 Sorry! on the TV (Dec 2), 2-5 players. Same rules and deck as the phone Sorry! (1-3 start a pawn, 2 draws
 // again, 4 back, 7 split, 10 forward or back 1, 11 forward or swap, 12, Sorry! takes a pawn's place; slides, safety zone,
@@ -71,9 +71,12 @@ function draw(st, s, ctx, auto) {
   const real = st.opts.filter(o => !o.skip);
   if (!real.length) { st.phase = 'none'; st.last = { by: s, card: st.card, none: 1, n: ++st.mvN }; ctx.cancel(st.tm); st.dl = Date.now() + 2600; st.tm = ctx.after(2600, () => next(st, ctx, st.card === 2)); return }
   st.phase = 'pick'; st.sel = -1; st.dl = Date.now() + TURN_MS; ctx.cancel(st.tm);
-  st.tm = ctx.after(auto || !ctx.isOn(s) ? 1800 : TURN_MS, () => go(st, s, best(st, s), ctx, true), auto ? null : s);
+  st.tm = ctx.after(auto || !ctx.isOn(s) ? 1800 : TURN_MS, () => go(st, s, best(st, s, ctx), ctx, true), auto ? null : s);
 }
-const best = (st, s) => { let b = -1, bv = -1e9; st.opts.forEach((o, i) => { const v = score(st, s, o); if (v > bv) { bv = v; b = i } }); return b };
+const best = (st, s, ctx) => {
+  const lv = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'hard', slip = { easy: .65, normal: .2 }[lv] || 0; // the computer doesn't always see its best move
+  const can = st.opts.map((o, i) => o.skip ? -1 : i).filter(i => i >= 0); if (can.length && slip && ctx.rng() < slip) return can[Math.floor(ctx.rng() * can.length)];
+   let b = -1, bv = -1e9; st.opts.forEach((o, i) => { const v = score(st, s, o); if (v > bv) { bv = v; b = i } }); return b };
 function go(st, s, i, ctx, auto) {
   if (st.phase !== 'pick' || st.P[st.ti] !== s) return; const o = st.opts[i]; if (!o) return;
   const before = {}; st.P.forEach(q => before[q] = st.pawns[q].slice()); let notes = [], steps = [];
@@ -107,6 +110,7 @@ module.exports = {
     return { P, K, N: K * SPL, np, side: Object.fromEntries(P.map((s, i) => [s, sides[i]])), phase: 'setup', pawns: z(() => Array(np).fill(-1)), deck: deck(ctx.rng || Math.random), card: null, opts: [], sel: -1,
       ti: 0, mvN: 0, drawn: 0, last: null, miss: {}, bumps: {}, slides: {}, scores: z(0), dl: 0, opts0: o };
   },
+  gone(st, s, ctx) { const p = st.phase, n = st.mvN; if (!((p === 'draw' || p === 'pick') && st.P[st.ti] === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.mvN !== n || st.P[st.ti] !== s) return; if (ctx.isOn(s)) { st.dl = Date.now() + TURN_MS; st.tm = ctx.after(TURN_MS, () => p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true)); return } p === 'draw' ? draw(st, s, ctx, true) : go(st, s, best(st, s), ctx, true) }) }, // gonx-p1
   input(st, s, m, ctx) {
     if (!s) { if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 120)); return }
     if (!st.P.includes(s)) return;

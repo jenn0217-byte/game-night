@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvqb.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvqb.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // qb-tv-p1 QB Toss on the TV (Dec 2), 2-5 players. A passing challenge in the phone QB Toss's Retro Bowl look: one big
 // field on the TV, players take turns at quarterback. Touch your phone to hike, drag to move the target on the TV, let go
@@ -9,7 +9,7 @@
 const THROWS = [3, 5, 8], AIM_MS = 20000, OFF_MS = 1500, PLAY_MS = 16000, AFTER_MS = 3000, SD_MAX = 3;
 module.exports = {
   key: 'tvqb', title: 'QB Toss', icon: '🏈', cat: 'Sports', min: 2, max: 5, hideHost: true,
-  blurb: 'Take turns at quarterback on the TV. Hike, drag to aim, let go to throw. Hit receivers in stride for big yards.',
+  blurb: 'Take turns at quarterback on the TV. Tap to start, drag to aim, let go to throw. Hit receivers in stride for big yards.',
   THROWS, AIM_MS,
   create(ctx, o) {
     const P = (ctx.players || ['p1', 'p2']).slice(0, 5), z = v => Object.fromEntries(P.map(s => [s, v]));
@@ -17,6 +17,7 @@ module.exports = {
     return { P, phase: 'setup', n: THROWS.includes(sv.n) ? sv.n : 5, round: 0, sd: 0, kickers: [], ki: 0, kicker: null, kid: 0, t0: 0, shot: null, auto: false, last: null,
       dl: 0, scores: z(0), hist: z(null), tds: z(0), long: z(0), picks: z(0), opts: o };
   },
+  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => hike(st, ctx, true)); return } hike(st, ctx, true) }) }, // gonx-p1
   input(st, s, m, ctx) {
     if (!s) { // the TV reports how the play went
       if (m.a === 'res' && (st.phase === 'play') && +m.kid === st.kid) result(st, ctx, +m.pts || 0, String(m.txt || '').slice(0, 20), +m.yds || 0);
@@ -36,7 +37,7 @@ module.exports = {
   live(st, s, m, ctx) { if (m.a === 'a' && st.phase === 'play' && s === st.kicker && !st.shot) ctx.toTV({ t: 'qbin', kid: st.kid, x: +(+m.x || 0).toFixed(2), y: +(+m.y || 0).toFixed(2) }) },
   pub(st) {
     return { gid: st.gid, over: st.over, phase: st.phase, P: st.P, n: st.n, throws: THROWS, round: st.round, sd: st.sd, kickers: st.kickers, kicker: st.kicker, kid: st.kid,
-      level: level(st), t0: st.t0, shot: st.shot, auto: st.auto, last: st.last, dl: st.dl, aimMs: AIM_MS, scores: st.scores, hist: st.hist };
+      level: level(st), t0: st.t0, shot: st.shot, auto: st.auto, lv: st.lv, last: st.last, dl: st.dl, aimMs: AIM_MS, scores: st.scores, hist: st.hist };
   },
 };
 // how tight the coverage is, 0-9: grows with the rounds, top in sudden death
@@ -59,7 +60,7 @@ function next(st, ctx) {
 }
 // the snap: the TV runs the play; auto = nobody is there, so the TV throws for them
 function hike(st, ctx, auto) {
-  st.phase = 'play'; st.t0 = Date.now(); st.auto = !!auto; st.dl = 0;
+  st.phase = 'play'; st.t0 = Date.now(); st.auto = !!auto; st.lv = auto && ctx.isBot && ctx.isBot(st.kicker) ? ctx.level : 'normal'; st.dl = 0;
   ctx.cancel(st.tm); st.tm = ctx.after(PLAY_MS, () => result(st, ctx, 0, 'INCOMPLETE', 0)); // the TV never answered
 }
 function result(st, ctx, pts, txt, yds) {

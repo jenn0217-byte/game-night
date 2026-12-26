@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvderby.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvderby.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // derby-tv-p1 derby-tv-p2 Home Run Derby on the TV, Wii Sports batting style. Each player takes a full turn at the plate (10 pitches by
 // default) while everyone watches; most home runs wins, total home run distance breaks a tie, and a dead heat is a real tie.

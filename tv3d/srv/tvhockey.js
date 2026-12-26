@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvhockey.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvhockey.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // hockey-tv-p1 Air Hockey on the TV (Dec 2), 2-5 players. The TV runs the table (puck physics, mallets, goals) and
 // reports lives and the result here; phones are the mallets (drag your finger on your phone's pad, the same way the

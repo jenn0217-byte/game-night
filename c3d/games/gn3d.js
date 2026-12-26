@@ -9,6 +9,7 @@
      const p = G.make(char); scene.add(p.root); p.play('bowl', { release, done }); each frame G.tick(dt)
      G.look(char) -> the 3D look; G.snapshot(char, o) -> canvas; G.portrait(char) -> dataURL
    Saved characters are never rewritten: look() READS the 2D fields (+ c.c3 when the 3D maker saves its own choices). */
+import { BEARDS, setBeard } from './gnbeard.js';
 const R0 = (typeof window !== 'undefined' && window.GN3D_ROOT) || '/'; // gn3d-p3 the phone app serves everything from ./c3d/
 let V = R0 + 'vendor/', BASE = R0 + 'char/body12.glb?v=1', META = R0 + 'char/body12.json?v=1', HAIRD = R0 + 'char/hair/';
 let HAIRS = [], hairGl = new Map();
@@ -19,6 +20,7 @@ const OPT = {
   eyes: ['round', 'big', 'almond', 'sleepy', 'small', 'droopy', 'cat', 'wide'],
   noses: ['button', 'dot', 'pointed', 'upturned', 'potato', 'wide', 'long', 'hooked'],
   mouths: ['smile', 'grin', 'happy', 'small', 'straight', 'smirk', 'oh'],
+  beards: BEARDS,
   brows: ['default', 'thin', 'thick', 'straight', 'arched', 'angry', 'worried', 'short'],
   tops: ['hoodie', 'zip_hoodie', 'sweater', 'tshirt', 'tank', 'dress', 'long_dress'],
   bottoms: ['jeans', 'skirt', 'long_skirt'], shoes: ['sneakers', 'high_tops', 'boots', 'flats'], patterns: ['plain', 'stripes', 'two_tone'],
@@ -792,6 +794,7 @@ class Person {
         const a = g.attributes[src] || g.attributes[src.toLowerCase()]; g.setAttribute(dst, a ? a : new T.BufferAttribute(new Float32Array(g.attributes.position.count), 1)) } }
     this.faceMove(L); // face-p1 Wii-style moving of eyes, brows, nose, mouth
     if (this.head && !(typeof window !== 'undefined' && window.__NORESHADE)) reshade(this.head); // face-p1
+    setBeard(T, this, L, hexOf(OPT.haircol, L.hair, 'darkbrown'));
   }
   faceMove(L) {
     const h = this.head; if (!h) return; const g = h.geometry, PA = g.attributes.position, n = PA.count;

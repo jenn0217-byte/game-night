@@ -1,4 +1,4 @@
-/* tv3d-p1 TV rules (server/games/tvflick.js) running in the page */
+/* Made by tools/one-phone-rules.js from server/games/tvflick.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(){throw new Error('no fs')};
 // flick-tv-p1 Flick Kick on the TV (Dec 2), 2-5 players. A penalty shootout: the goal and the Blender keeper are big on
 // the TV, players take turns, swiping up on their phone to shoot (same swipe as the phone Flick Kick). Goal 10, top
@@ -17,6 +17,7 @@ module.exports = {
     return { P, phase: 'setup', n: KICKS.includes(sv.n) ? sv.n : 5, round: 0, sd: 0, kickers: [], ki: 0, kicker: null, kid: 0, shot: null, last: null,
       dl: 0, scores: z(0), hist: z(null), bins: z(0), bulls: z(0), saves: 0, opts: o };
   },
+  gone(st, s, ctx) { const p = st.phase, n = st.kid; if (!(p === 'aim' && st.kicker === s)) return; if (!(st.dl - Date.now() > 8000)) return; st.dl = Date.now() + 8000; ctx.cancel(st.tm); st.tm = ctx.after(8000, () => { if (st.phase !== p || st.kid !== n) return; if (ctx.isOn(s)) { st.dl = Date.now() + AIM_MS; st.tm = ctx.after(AIM_MS, () => kick(st, ctx, autoSwipe(ctx, st.kicker), true)); return } kick(st, ctx, autoSwipe(ctx, st.kicker), true) }) }, // gonx-p1
   input(st, s, m, ctx) {
     if (!s) { // the TV reports how the shot went
       if (m.a === 'res' && st.phase === 'shot' && +m.kid === st.kid) result(st, ctx, +m.pts || 0, String(m.txt || '').slice(0, 20));
@@ -60,11 +61,15 @@ function next(st, ctx) {
   st.kicker = st.kickers[st.ki]; st.kid++; st.phase = 'aim'; st.shot = null;
   const on = ctx.isOn ? ctx.isOn(st.kicker) !== false : true;
   st.dl = Date.now() + (on ? AIM_MS : OFF_MS);
-  ctx.cancel(st.tm); st.tm = ctx.after(on ? AIM_MS : OFF_MS, () => { if (st.phase === 'aim') kick(st, ctx, autoSwipe(ctx), true) });
+  ctx.cancel(st.tm); st.tm = ctx.after(on ? AIM_MS : OFF_MS, () => { if (st.phase === 'aim') kick(st, ctx, autoSwipe(ctx, st.kicker), true) });
 }
 // a made-up swipe for a player who didn't kick in time (or left the TV): a fair straight-ish shot
-function autoSwipe(ctx) {
-  const r = ctx.rng || Math.random, dx = (r() - .5) * 30, len = 30 + r() * 25, curve = (r() - .5) * 8, n = 8, w = [];
+function autoSwipe(ctx, s) {
+  const r = ctx.rng || Math.random, lv = ctx.isBot && s && ctx.isBot(s) ? ctx.level : 'normal', side = r() < .5 ? -1 : 1;
+  // easy: soft kicks near the keeper, and some over the bar; hard: into the corners, now and then just over the keeper
+  const dx = lv === 'easy' ? side * r() * 10 : lv === 'hard' ? side * (18 + r() * 12) : (r() - .5) * 30;
+  const len = lv === 'easy' ? (r() < .4 ? 68 : 28 + r() * 10) : lv === 'hard' ? 44 + r() * 17 : 30 + r() * 25;
+  const curve = (r() - .5) * 8, n = 8, w = [];
   for (let i = 0; i < n; i++) { const k = i / (n - 1); w.push({ x: 50 + dx * k + Math.sin(k * Math.PI) * curve, y: 150 - len * k, t: Math.round(k * (120 + r() * 120)) }) }
   return w;
 }

@@ -1,4 +1,4 @@
-/* tv3d-p1 TV bots (server/bots.js) */
+/* Made by tools/one-phone-rules.js from server/bots.js. Do not edit here. */
 (function(){var module={exports:{}},exports=module.exports,process={env:{}},require=function(p){var m=/games\/(\w+)\.js/.exec(p);if(m&&window.TV3D_MODS&&window.TV3D_MODS[m[1]])return window.TV3D_MODS[m[1]];throw new Error('tv3d: no '+p)};
 /* bots-p1 per-game computer players ("Bot Mochi" and friends) so every TV game runs with 1 to 5 people.
    The server calls bot(state, seat, api) about every 400 ms for each bot seat while a game runs. api.send(msg) sends exactly
@@ -14,6 +14,7 @@ function after(st, s, tag, lo, hi) { // true once, lo..hi ms after this tag is f
   if (!T.has(k)) { if (T.size > 4000) T.clear(); T.set(k, now + lo + Math.random() * (hi - lo)); return false }
   const t = T.get(k); if (t && now >= t) { T.set(k, 0); return true } return false;
 }
+const lvX = (b, easy, hard) => { const l = b && b.ctx && b.ctx.level; return l === 'easy' ? easy : l === 'hard' ? hard : 1 }; /* cpulv-p1 the Computer players setting: how far off a shot may be */
 const FUNNY = ['A very confused goose', 'Grandma, but faster', 'Socks with sandals', 'A suspicious amount of cheese', 'My cat, obviously', 'Sir Fluffington the Third', 'Free samples at Costco', 'A tiny hat for a horse', 'Way too much glitter', 'An emotional support potato', 'Crocs, but fancy', 'The loud uncle', 'Ranch on everything', 'A nap that lasts a week', 'Yelling at the printer', 'One more episode', 'A haunted toaster', 'Dancing like nobody is watching', 'Spaghetti, but crunchy', 'A raccoon in a trench coat'];
 const TITLES = ['A sad snowman', 'Lavi at the beach', 'Pizza party', 'Grandpa skiing', 'A dancing tree', 'Cat in a box', 'Lost sock', 'A very fancy duck', 'Robot birthday', 'Hot cocoa spill'];
 const WORDS = { noun: ['pickle', 'trampoline', 'banana', 'sock', 'goose', 'toaster', 'snowman', 'cupcake'], plural: ['pickles', 'llamas', 'socks', 'meatballs', 'elves', 'cupcakes'], verb: ['wiggle', 'yeet', 'tiptoe', 'sneeze', 'moonwalk', 'gallop'], ing: ['wiggling', 'sneezing', 'moonwalking', 'galloping'], past: ['wiggled', 'yeeted', 'sneezed', 'galloped'], adj: ['soggy', 'sparkly', 'grumpy', 'fluffy', 'enormous', 'sticky'], adv: ['loudly', 'sneakily', 'gracefully', 'angrily'], num: ['42', '7', '1,000', '3'], place: ['Costco', 'the moon', "Grandma's attic", 'the North Pole'], name: ['Gary', 'Sir Fluffington', 'Aunt Linda', 'Santa'], food: ['meatloaf', 'fruitcake', 'ranch', 'spaghetti'], animal: ['possum', 'llama', 'penguin', 'goat'], body: ['elbow', 'nose', 'left knee', 'big toe'], sound: ['BOING', 'meep', 'splat', 'honk'], color: ['beige', 'hot pink', 'neon green'], other: ['spaghetti', 'a damp sock', 'Tuesday', 'yikes'] };
@@ -74,6 +75,8 @@ function cnAI(st, s, b) {
 const smart = n => Math.random() < n; // how often a bot gets a quiz question right
 const others = (st, s, list) => list.map((c, i) => [c, i]).filter(([c]) => c.kind !== s);
 
+const byLevel = (b, easy, normal, hard) => { const l = b && b.ctx && b.ctx.level; return l === 'easy' ? easy : l === 'hard' ? hard : normal }; // one value per difficulty
+const PQ = new WeakMap(); /* poolq-p1 */
 module.exports = {
   trivia: { wait: true, bot(st, s, b) {
     if (st.phase === 'pickcat' && st.picker === s && after(st, s, 'cat' + st.n, 1500, 3500)) return b.send({ a: 'cat', v: R(st.choices) });
@@ -84,6 +87,7 @@ module.exports = {
     if (st.phase === 'open' && st.picks[s] == null && after(st, s, 'ans' + st.n, 2500, 11000)) return b.send({ a: 'ans', i: smart(.55) ? st.a : Math.floor(Math.random() * 4) });
     if (st.phase === 'scare' && st.scare && st.scare[s] && st.scare[s].res == null && after(st, s, 'mg' + st.n, 3000, 8000)) return b.send({ a: 'mg', ok: Math.random() < .5 });
   } },
+  tvodd: { wait: true, bot(st, s, b) { require('./games/tvodd.js').bot(st, s, b) } }, // tvodd-p1 the thinking lives with the game
   judges: { wait: true, bot(st, s, b) {
     if (st.phase === 'answer' && !st.ans[s] && after(st, s, 'ans' + st.n, 6000, 20000)) return b.send({ a: 'ans', text: R(FUNNY) });
   } },
@@ -109,7 +113,7 @@ module.exports = {
   draw: { wait: true, bot(st, s, b) {
     if (['draw', 'collect'].includes(st.phase) && !st.art[s] && after(st, s, 'd' + st.round, 8000, 20000)) return b.send({ a: 'art', strokes: scribble() });
     if (st.phase === 'write' && s !== st.artist && !st.fake[s] && after(st, s, 'w' + st.round + st.artist, 4000, 12000)) return b.send({ a: 'fake', text: R(TITLES) + (Math.random() < .5 ? '' : ' ' + R(['at night', 'on vacation', 'in space', 'with friends'])) });
-    if (st.phase === 'pick' && s !== st.artist && st.picks[s] == null && st.ch && after(st, s, 'p' + st.round + st.artist, 3000, 8000)) { const ok = others(st, s, st.ch); if (ok.length) return b.send({ a: 'pick', i: R(ok)[1] }) }
+    if (st.phase === 'pick' && s !== st.artist && st.picks[s] == null && st.ch && after(st, s, 'p' + st.round + st.artist, 3000, 8000)) { const ok = others(st, s, st.ch); const tr = ok.find(([c]) => c.kind === 'truth'); if (tr && smart(byLevel(b, 0, .15, .5))) return b.send({ a: 'pick', i: tr[1] }); if (ok.length) return b.send({ a: 'pick', i: R(ok)[1] }) }
   } },
   // Bingo: daub called numbers a beat after the ball, shout BINGO when the card is done (the server checks it)
   tvbingo: { bot(st, s, b) {
@@ -179,9 +183,9 @@ module.exports = {
   tvhang: { bot(st, s, b) {
     if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'h' + st.k, 1800, 4200)) return;
     const left = [...new Set(st.word.replace(/ /g, ''))].filter(c => !st.used.includes(c));
-    if (left.length <= 2 && smart(.6)) return b.send({ a: 'solve', v: st.word });
+    if (left.length <= byLevel(b, 1, 2, 4) && smart(byLevel(b, .4, .6, .85))) return b.send({ a: 'solve', v: st.word });
     const order = 'EAOTIRNSLHDCUMPGBYFWKVXZJQ'.split('').filter(c => !st.used.includes(c));
-    return b.send({ a: 'letter', v: smart(.8) ? order[Math.floor(Math.random() * Math.min(5, order.length))] : R(order) });
+    return b.send({ a: 'letter', v: smart(byLevel(b, .45, .8, .95)) ? order[Math.floor(Math.random() * Math.min(byLevel(b, 8, 5, 3), order.length))] : R(order) });
   } },
   // Dots and Boxes: closes a box when it can, else avoids giving one away (same brain as the TV's own computer seat)
   tvdots: { bot(st, s, b) {
@@ -198,7 +202,7 @@ module.exports = {
   // Go Fish: remembers who asked for what (same brain as the TV's own computer seat)
   tvfish: { bot(st, s, b) {
     if (st.phase !== 'play' || st.turn !== s || st.busy || !after(st, s, 'f' + st.k, 1500, 3200)) return;
-    const m = require('./games/tvfish.js')._t.pickAsk(st, s, .7); if (m) b.send({ a: 'ask', to: m.to, r: m.r });
+    const m = require('./games/tvfish.js')._t.pickAsk(st, s, byLevel(b, .25, .7, 1)); if (m) b.send({ a: 'ask', to: m.to, r: m.r });
   } },
   // Don't Break the Ice: tests blocks on a copy of the tray and taps one that rarely drops the penguin
   tvice: { bot(st, s, b) {
@@ -224,47 +228,52 @@ module.exports = {
     const done = new Set(st.asked.filter(x => x.by === s).map(x => x.q)); let best = [], bv = 1e9;
     W.QS.forEach((q, qi) => { if (done.has(qi)) return; const y = alive.filter(i => W.CAST[st.cast[i]][2][qi]).length, n = alive.length - y; if (!y || !n) return; const v = Math.abs(y - n); if (v < bv) { bv = v; best = [qi] } else if (v === bv) best.push(qi) });
     if (!best.length) return b.send({ a: 'guess', i: alive[0] || 0 });
+    if (smart(byLevel(b, .7, .25, 0))) { const useful = W.QS.map((_, qi) => qi).filter(qi => { const y = alive.filter(i => W.CAST[st.cast[i]][2][qi]).length; return !done.has(qi) && y && y < alive.length }); if (useful.length) best = useful } // not always the sharpest question
     b.send({ a: 'ask', q: best[Math.floor(Math.random() * best.length)] });
   } },
   // tvduo-p1 computer players for the five small 2-player games
   tvc4: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 900, 2200)) return;
     const D = require('./games/tvduo.js')[0]._t, o = st.P.find(x => x !== s), cols = [...Array(7).keys()].filter(c => D.c4drop(st.b, c) >= 0);
     const wins = who => cols.find(c => { const b2 = st.b.slice(), i = D.c4drop(b2, c); b2[i] = who; return D.c4win(b2, i) });
-    let c = wins(s); if (c == null) c = wins(o);
+    let c = wins(s); if (c == null && smart(byLevel(b, .45, 1, 1))) c = wins(o);
     if (c == null) { const safe = cols.filter(c => { const b2 = st.b.slice(); b2[D.c4drop(b2, c)] = s; const j = D.c4drop(b2, c); if (j < 0) return true; b2[j] = o; return !D.c4win(b2, j) }); const pool = safe.length ? safe : cols; pool.sort((x, y) => Math.abs(x - 3) - Math.abs(y - 3) + (Math.random() - .5) * 1.5); c = pool[0] }
     b.send({ a: 'drop', c }) } },
   tvttt: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || st.pause || !after(st, s, 'm' + st.k, 800, 1800)) return;
     const L = require('./games/tvduo.js')[1]._t.line3, o = st.P.find(x => x !== s), free = [...Array(9).keys()].filter(i => !st.b[i]);
     const hit = who => free.find(i => { const b2 = st.b.slice(); b2[i] = who; return L(b2, who) });
-    let i = hit(s); if (i == null && Math.random() < .85) i = hit(o); if (i == null && !st.b[4]) i = 4;
+    let i = hit(s); if (i == null && smart(byLevel(b, .45, .85, 1))) i = hit(o); if (i == null && !st.b[4] && smart(byLevel(b, .5, 1, 1))) i = 4;
     if (i == null) { const cn = free.filter(x => [0, 2, 6, 8].includes(x)); i = R(cn.length && Math.random() < .7 ? cn : free) }
     b.send({ a: 'mark', i }) } },
   tvuttt: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 900, 2000)) return;
     const T = require('./games/tvduo.js')[2]._t, L = require('./games/tvduo.js')[1]._t.line3, o = st.P.find(x => x !== s), legal = T.uLegal(st); if (!legal.length) return;
     const wonSmall = (i, who) => { const sb = st.b.slice(Math.floor(i / 9) * 9, Math.floor(i / 9) * 9 + 9); sb[i % 9] = who; return L(sb, who) };
-    let i = legal.find(x => wonSmall(x, s)); if (i == null) i = legal.find(x => wonSmall(x, o));
-    if (i == null) { const ok = legal.filter(x => st.sw[x % 9] == null && !st.b.slice((x % 9) * 9, (x % 9) * 9 + 9).some((v, j) => !v && (() => { const sb = st.b.slice((x % 9) * 9, (x % 9) * 9 + 9); sb[j] = o; return L(sb, o) })())); i = R(ok.length ? ok : legal) }
+    let i = smart(byLevel(b, .5, 1, 1)) ? legal.find(x => wonSmall(x, s)) : null; if (i == null && smart(byLevel(b, .4, 1, 1))) i = legal.find(x => wonSmall(x, o));
+    if (i == null) { const ok = legal.filter(x => st.sw[x % 9] == null && !st.b.slice((x % 9) * 9, (x % 9) * 9 + 9).some((v, j) => !v && (() => { const sb = st.b.slice((x % 9) * 9, (x % 9) * 9 + 9); sb[j] = o; return L(sb, o) })())); i = R(ok.length && smart(byLevel(b, .35, 1, 1)) ? ok : legal) }
     b.send({ a: 'mark', i }) } },
   tvrps: { bot(st, s, b) { if (st.phase !== 'play' || st.show || st.pick[s] || !after(st, s, 'r' + st.rd, 1500, 5000)) return; b.send({ a: 'pick', v: R(['r', 'p', 's']) }) } },
   tvmanc: { bot(st, s, b) { const sw = st.last ? st.last.n * 190 + (st.last.cap ? 700 : 0) : 0; /* bdn-p1 wait for the seeds */ if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 1100 + sw, 2200 + sw)) return;
     const M = require('./games/tvduo.js')[4]._t, side = st.P.indexOf(s), own = side ? 13 : 6; let best = -1, bv = -1e9;
-    for (let p = 0; p < 6; p++) { const r = M.mSow(st.b, side, p); if (!r) continue; const v = (r.again ? 6 : 0) + r.cap * 1.5 + (r.b[own] - st.b[own]) + Math.random(); if (v > bv) { bv = v; best = p } }
+    for (let p = 0; p < 6; p++) { const r = M.mSow(st.b, side, p); if (!r) continue; const v = (r.again ? 6 : 0) + r.cap * 1.5 + (r.b[own] - st.b[own]) + Math.random() * byLevel(b, 9, 1, .2); if (v > bv) { bv = v; best = p } }
     if (best >= 0) b.send({ a: 'sow', i: best }) } },
   // tvpuz-p1 computer players: find a word / fill in a clue every so often, like a person
-  tvws: { bot(st, s, b) { if (st.phase !== 'play') return; const n = Object.keys(st.found).length; if (!after(st, s, 'w' + n, 9000, 22000)) return;
+  tvws: { bot(st, s, b) { if (st.phase !== 'play') return; const n = Object.keys(st.found).length; if (!after(st, s, 'w' + n, byLevel(b, 16000, 9000, 5000), byLevel(b, 34000, 22000, 13000))) return;
     const left = st.words.filter(x => !st.found[x.w]); if (!left.length) return; const w = R(left); b.send({ a: 'find', s: w.cells[0], e: w.cells[w.cells.length - 1] }) } },
   tvxw: { bot(st, s, b) { if (st.phase !== 'play') return; const n = Object.keys(st.solved).length; if (!after(st, s, 'x' + n, 12000, 26000)) return;
     const left = st.words.filter(x => st.solved[x.id] == null); if (!left.length) return; const w = R(left); b.send({ a: 'solve', id: w.id, txt: Math.random() < .8 ? w.w : 'OOPS' }) } },
   // tvsport-p1 Hoops: the computer shoots about once a second on its turn, mostly on target (Ping Pong's computer paddle runs on the TV)
   tvhoops: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || !st.live || Date.now() < (st.restAt || 0) + 250) return; if (!after(st, s, 'h' + st.k, 500, 1300)) return;
-    const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; b.send({ a: 'shot', ang: Math.atan((50 - st.rest) / 111.1) + g() * .14, p: 1 + g() * .35 }) } },
+    const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; const w = lvX(b, 1.4, .82); b.send({ a: 'shot', ang: Math.atan((50 - st.rest) / 111.1) + g() * .14 * w, p: 1 + g() * .35 * w }) } },
   // tvbar-p1 plx-p1 8 Ball: the computer lines up a ghost-ball shot at one of its balls (tries each pocket on the phone game's own physics), a little off on purpose
-  tvpool: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s || Date.now() < (st.busy || 0)) return; if (!after(st, s, 'p' + st.k, 1400, 2600)) return;
+  tvpool: { bot(st, s, b) { if (st.phase !== 'play' || st.turn !== s) return; /* poolq-p1 the shots are tried in small steps (12 ms), started as soon as it is its turn */
+    let J = PQ.get(st); if (!J || J.k !== st.k || J.s !== s) { J = { k: st.k, s, out: null }; PQ.set(st, J); const it = module.exports.tvpool.think(st, s, lvX(b, 3, .4)), step = () => { const t0 = performance.now(); try { let r; do { r = it.next(); if (r.done) { J.out = r.value || { ang: Math.random() * 6.28, pow: .5, sp: [0, 0] }; return } } while (performance.now() - t0 < 12) } catch (e) { console.error('pool bot', e); J.out = { ang: Math.random() * 6.28, pow: .5, sp: [0, 0] }; return } if (PQ.get(st) === J) setTimeout(step, 10) }; setTimeout(step, 1) }
+    if (Date.now() < (st.busy || 0)) return; if (after(st, s, 'p' + st.k, 1400, 2600)) J.go = 1; if (!J.go || !J.out) return; b.send({ a: 'shot', ...J.out }) },
+  *think(st, s, w = 1) {
     const T = require('./games/tvbar.js')[0]._t, K = T.PLK(); if (!K) return; const balls = st.balls.filter(x => !x.in), cue = balls.find(x => x.n === 0); if (!cue) return;
     const g = st.grp[s], left = g ? balls.filter(x => x.n && x.n !== 8 && T.ptype(x.n) === g).length : 1, want = n => n !== 0 && (g ? (left ? n !== 8 && T.ptype(n) === g : n === 8) : n !== 8);
+    /* plbrk-p1 the rack still stands together: break it hard */ { const o = balls.filter(x => x.n), xs = o.map(x => x.x), ys = o.map(x => x.y); if (o.length === 15 && Math.max(...xs) - Math.min(...xs) < K.PL.r * 12 && Math.max(...ys) - Math.min(...ys) < K.PL.r * 12) { const h = o.slice().sort((a, c) => Math.hypot(a.x - cue.x, a.y - cue.y) - Math.hypot(c.x - cue.x, c.y - cue.y))[0]; let bk = null; for (let i = 0; i < 9; i++) { const ang = Math.atan2(h.y - cue.y, h.x - cue.x) + (Math.random() - .5) * .05, r = T.poolPlay(st.balls.map(x => ({ ...x })), ang, 1, [0, 0]), sc = (r.pk.includes(0) || r.pk.includes(8) ? -5 : 0) + Math.random(); if (!bk || sc > bk.sc) bk = { ang, sc }; yield } return { ang: bk.ang, pow: 1, sp: [0, 0] } } }
     let best = null; for (const t of balls.filter(x => want(x.n))) for (const [px, py] of K.POCKETS) { const ux = px - t.x, uy = py - t.y, d = Math.hypot(ux, uy) || 1, gx = t.x - ux / d * K.PL.r * 2, gy = t.y - uy / d * K.PL.r * 2, ang = Math.atan2(gy - cue.y, gx - cue.x);
-      for (const pow of [.3, .5, .7]) { const r = T.poolPlay(st.balls.map(x => ({ ...x })), ang, pow, [0, 0]), ok = r.pk.includes(t.n) && !r.pk.includes(0) && (t.n === 8 || !r.pk.includes(8)) && r.first != null && want(r.first); const sc = (ok ? 10 : 0) + (r.first != null && want(r.first) ? 2 : 0) - (r.pk.includes(0) ? 8 : 0) - (r.pk.includes(8) && t.n !== 8 ? 20 : 0) + Math.random(); if (!best || sc > best.sc) best = { sc, ang, pow } } }
-    if (!best) best = { ang: Math.random() * 6.28, pow: .5 }; b.send({ a: 'shot', ang: best.ang + (Math.random() - .5) * .03, pow: best.pow, sp: [0, 0] }) } },
+      for (const pow of [.3, .5, .7]) { const r = T.poolPlay(st.balls.map(x => ({ ...x })), ang, pow, [0, 0]), ok = r.pk.includes(t.n) && !r.pk.includes(0) && (t.n === 8 || !r.pk.includes(8)) && r.first != null && want(r.first); const sc = (ok ? 10 : 0) + (r.first != null && want(r.first) ? 2 : 0) - (r.pk.includes(0) ? 8 : 0) - (r.pk.includes(8) && t.n !== 8 ? 20 : 0) + Math.random(); if (!best || sc > best.sc) best = { sc, ang, pow }; yield } }
+    if (!best) best = { ang: Math.random() * 6.28, pow: .5 }; return { ang: best.ang + (Math.random() - .5) * .03 * w, pow: best.pow, sp: [0, 0] } } },
   // tvbar-p1 Paintball: the computer moves somewhere it can shoot from and fires toward the other player, sometimes it just ducks
   tvpaint: { bot(st, s, b) { if (st.phase !== 'play' || (st.plan && st.plan[s]) || Date.now() < (st.busy || 0)) return; if (!after(st, s, 'r' + st.rd, 1200, 3000)) return;
     const P = require('./games/tvbar.js')[1]._t, o = st.P.find(x => x !== s), op = st.pos[o], cells = P.reach(st, st.pos[s], 2); let best = null;
@@ -286,13 +295,21 @@ module.exports = {
   } },
   tvcup: { bot(st, s, b) {
     if (st.phase !== 'aim' || st.shooter !== s || !after(st, s, 'c' + st.k, 1500, 3500)) return;
-    const G = require('./games/tvcup.js')._t, t = G.plan(st.cups[st.team === 'A' ? 'B' : 'A'], [5, 4.5]); b.send({ a: 'throw', X: t.X, d: t.d });
+    const G = require('./games/tvcup.js')._t, w = lvX(b, 1.5, .6), t = G.plan(st.cups[st.team === 'A' ? 'B' : 'A'], [5 * w, 4.5 * w]); b.send({ a: 'throw', X: t.X, d: t.d });
   } },
   // Christmas action games run on the TV; a bot taps like a person would and the TV decides what each tap does
+  tvrock: { bot(st, s, b) { // bn22-rkbot plays the notes that are due in the next moment, like a decent (not perfect) guitarist; plain timers, so a note does not send the whole state to every phone
+    if ((st.phase !== 'play' && st.phase !== 'ready') || !st.sc[s] || !st.notes) return;
+    const G = require('./games/tvrock.js'), P = st.sc[s], C = (st.charts && st.charts[P.d]) || st.notes, B = st.rkB || (st.rkB = {}), t = (Date.now() - st.t0) / 1000, hit = { easy: .7, hard: .94 }[b.ctx.level] || .84;
+    if (B[s] == null) B[s] = 0;
+    while (B[s] < C.length && C[B[s]].t < t + .6) { const i = B[s]++, ms = (C[i].t - t) * 1000, off = Math.max(-150, Math.min(150, (Math.random() + Math.random() + Math.random() - 1.5) * 110)); if (ms < -300) continue;
+      const ok = Math.random() < hit; setTimeout(() => { if (st.phase === 'play' && !st.over) G.live(st, s, ok ? { a: 'h', i, d: off } : { a: 'm', i }, b.ctx) }, Math.max(1, ms + (ok ? off : 260))) }
+  } },
   ornament: { bot(st, s, b) { if (st.phase === 'play' && after(st, s, 'o' + Math.floor(Date.now() / 2500), 300, 2200)) b.send({ a: 'toss', x: (Math.random() - .5) * .6, y: -(.55 + Math.random() * .45) }) } },
   chimney: { bot(st, s, b) { if (st.phase === 'play' && after(st, s, 'c' + Math.floor(Date.now() / 1400), 100, 1300)) b.send({ a: 'drop' }) } },
   snowman: { bot(st, s, b) { if (st.phase === 'play' && after(st, s, 's' + Math.floor(Date.now() / 2600), 200, 2400)) b.send({ a: 'drop' }) } },
 };
 module.exports._t = { after, wordFor, scribble };
+module.exports.tvsnack = { wait: true, bot(st, s, b) { require('./games/tvsnack.js')._t.bot(st, s, b.send, after, b.ctx && b.ctx.level) } }; // msn-p1
 
 window.TV3D_BOTS=module.exports})();

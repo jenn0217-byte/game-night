@@ -13,7 +13,8 @@
   const BOTLOOK = {"Mochi":{"skin":3,"face":3,"fw":0.95,"blush":1,"blc":0,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":11,"hc":9,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":2,"ec":5,"es":1.02,"ey":0,"eg":23,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":2,"ns":1,"ny":0,"mouth":5,"lc":3,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":15,"tc2":9,"bot":0,"pc":4,"shoe":14,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Pickles":{"skin":9,"face":2,"fw":0.94,"blush":0,"blc":1,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":3,"hc":2,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":4,"es":1.06,"ey":0,"eg":23,"et":0,"shadow":0,"brow":2,"bw":1,"by":0,"bc":-1,"nose":3,"ns":1,"ny":0,"mouth":5,"lc":2,"ms":1,"my":0,"fh":3,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":10,"tc2":6,"bot":0,"pc":9,"shoe":11,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Waffles":{"skin":2,"face":5,"fw":0.98,"blush":1,"blc":3,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":5,"hf":7,"hc":5,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":0,"ec":8,"es":1.04,"ey":0,"eg":25,"et":0,"shadow":0,"brow":1,"bw":1,"by":0,"bc":-1,"nose":4,"ns":1,"ny":0,"mouth":1,"lc":7,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":1,"tc2":10,"bot":0,"pc":9,"shoe":1,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Noodle":{"skin":2,"face":3,"fw":0.98,"blush":1,"blc":1,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":4,"hf":6,"hc":1,"flip":1,"streak":0,"hacc":0,"haccc":0,"eye":5,"ec":4,"es":0.96,"ey":0,"eg":24,"et":0,"shadow":0,"brow":0,"bw":1,"by":0,"bc":-1,"nose":3,"ns":1,"ny":0,"mouth":6,"lc":4,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":3,"tc2":11,"bot":0,"pc":4,"shoe":8,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Biscuit":{"skin":3,"face":2,"fw":0.93,"blush":0,"blc":2,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":0,"hf":1,"hc":4,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":4,"ec":0,"es":0.93,"ey":0,"eg":27,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":4,"ns":1,"ny":0,"mouth":7,"lc":2,"ms":1,"my":0,"fh":1,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":2,"tc2":0,"bot":0,"pc":6,"shoe":12,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Pepper":{"skin":11,"face":2,"fw":0.94,"blush":0,"blc":2,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":3,"hf":10,"hc":8,"flip":0,"streak":0,"hacc":0,"haccc":0,"eye":3,"ec":5,"es":0.99,"ey":0,"eg":26,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":5,"ns":1,"ny":0,"mouth":1,"lc":2,"ms":1,"my":0,"fh":3,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":1,"tc2":8,"bot":0,"pc":4,"shoe":4,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0},"Ziggy":{"skin":8,"face":3,"fw":1.07,"blush":0,"blc":2,"freck":0,"mole":0,"dimp":0,"paint":0,"hb":1,"hf":0,"hc":3,"flip":1,"streak":0,"hacc":0,"haccc":0,"eye":4,"ec":4,"es":0.93,"ey":0,"eg":23,"et":0,"shadow":0,"brow":4,"bw":1,"by":0,"bc":-1,"nose":1,"ns":1,"ny":0,"mouth":1,"lc":6,"ms":1,"my":0,"fh":0,"gl":0,"gc":0,"ear":0,"nring":0,"top":0,"tc":3,"tc2":9,"bot":0,"pc":5,"shoe":0,"h":1,"b":1,"hat":0,"hatc":0,"win":"cheer","lose":"pout","ew":1,"bs":1,"bg":0,"bt":0,"mw":1,"gs":1,"gy":0}};
   const SEATS = [ME].concat(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].filter(s => s !== ME).slice(0, NB));
   const names = {}; SEATS.forEach((s, i) => names[s] = i ? BOTN[i - 1] : (Q.get('name') || 'You'));
-  let LV = ['easy', 'normal', 'hard'].includes(Q.get('lv')) ? Q.get('lv') : (localStorage.getItem('tv3d-lv') || 'normal');
+  const KEPT0 = Q.get('keep') === '1' && window.LaviKeep.last(KEY); /* a refresh in the middle of a game */
+  let LV = KEPT0 ? KEPT0.lv : ['easy', 'normal', 'hard'].includes(Q.get('lv')) ? Q.get('lv') : (localStorage.getItem('tv3d-lv') || 'normal');
   try { const C = PAR && (PAR.CH || PAR.GNCH); /* wk-p54 */ if (C && C.get) { window.chars = {}; const v = C.get(Q.get('look') || ME); if (v) window.chars[ME] = JSON.parse(JSON.stringify(v)) } } catch (_) { }
   window.chars = window.chars || {}; SEATS.slice(1).forEach((s, i) => { if (BOTLOOK[BOTN[i]]) window.chars[s] = Object.assign({}, BOTLOOK[BOTN[i]]) }); window.CHREAL = null; L.names = window.LAVI_NAMES = names; try { L.applyCols(window.chars) } catch (_) { }
   const cols = { p1: L.pcol.p1, p2: L.pcol.p2, p3: '#FFB020', p4: '#2DBE8C', p5: '#8B5CF6', p6: '#36A7C9', p7: '#C2452D', p8: '#6B7189' };
@@ -24,18 +25,18 @@
   // which inputs come from the TV picture (pins down, bags landed...): read from the rules' "if (!s)" block
   const TVA = new Set((window.TV3D_TVA || {})[KEY] || []);
 
-  const timers = new Set(); let st = null, v = 0, over = null;
-  const saved = { seen: {}, settings: { level: LV, len: 'quick' }, record: {} };
+  const keep = window.LaviKeep(KEY), KEPT = () => ({ st, over }); let st = null, v = 0, over = null;
+  let saved = { seen: {}, settings: { level: LV, len: 'quick' }, record: {} };
   const ctx = {
-    bank: null, saved, persist() { }, rid: () => Math.random().toString(36).slice(2, 8), lavi() { }, lights() { }, ollama: async () => null, relay() { }, blob() { },
+    bank: null, get saved() { return saved }, persist() { }, rid: () => Math.random().toString(36).slice(2, 8), lavi() { }, lights() { }, ollama: async () => null, relay() { }, blob() { },
     names, get players() { return SEATS.slice() }, isHost: s => s === ME, real: s => s, lab: s => s,
-    bank: n => (window.TV3D_BANK || {})[n] || [], isOn: s => s === ME || (SEATS.includes(s) && !!((window.TV3D_BOTS || {})[KEY] || {}).wait), /* bots-p1: party games wait for a bot like a person */ isBot: s => s !== ME, cu: () => 1, get level() { return LV }, len: 'quick', tmul: 1, pick3: (q) => q,
-    partyMini() { }, inParty: () => false, seatsOn: () => true, rng: Math.random,
-    after(ms, fn, who) { if (who && who === ME) { Promise.resolve().then(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ const gid = st && st.gid; const t = setTimeout(() => { timers.delete(t); if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }, ms); timers.add(t); return t },
-    cancel(t) { if (t) { clearTimeout(t); timers.delete(t) } },
-    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; report(); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding() && KEY !== 'tvrps') cPop('win') }, 350) } },
-    toTV(m) { try { const x = V(); x && x.tvMsg && x.tvMsg(m, tvS()) } catch (e) { console.error(e) } },
-    toSeat(s, m) { if (s !== ME) return; try { const x = V(); x && x.phMsg && x.phMsg(m, phS()) } catch (e) { console.error(e) } },
+    bank: n => (window.TV3D_BANK || {})[n] || [], isOn: s => s === ME || (SEATS.includes(s) && !!((window.TV3D_BOTS || {})[KEY] || {}).wait), /* bots-p1: party games wait for a bot like a person */ isBot: s => s !== ME, cu: () => 1, get level() { return LV }, onePhone: true, len: 'quick', tmul: 1, pick3: (q) => q,
+    partyMini() { }, inParty: () => false, seatsOn: () => true, rng: () => Math.random(),
+    after(ms, fn, who) { if (who && who === ME) { keep.later(() => { if (st && typeof st.dl === 'number') st.dl = Date.now() + 9e6 }); return 0 } /* cf1-turn nobody is waiting on one phone: your turn never plays itself */ const gid = st && st.gid; return keep.after(ms, () => { if (!st || st.gid !== gid) return; try { fn() } catch (e) { console.error(e) } push() }) },
+    cancel(t) { keep.cancel(t) },
+    finish(w, sum, hl) { if (!st || st.over) return; st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) }; keep.done(); if (keep.replaying) return; keep.out(report); if (holding()) { setTimeout(push, HOLD + 30); if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME))) setTimeout(() => { if (holding() && KEY !== 'tvrps') cPop('win') }, 350) } },
+    toTV(m) { keep.out(() => { try { const x = V(); x && x.tvMsg && x.tvMsg(m, tvS()) } catch (e) { console.error(e) } }) },
+    toSeat(s, m) { if (s !== ME) return; keep.out(() => { try { const x = V(); x && x.phMsg && x.phMsg(m, phS()) } catch (e) { console.error(e) } }) },
     toAll(m) { ctx.toTV(m); ctx.toSeat(ME, m) }, push() { push() },
   };
   const seatsO = () => Object.fromEntries(SEATS.map(s => [s, { on: true, name: names[s], col: cols[s], bot: s !== ME }]));
@@ -58,18 +59,22 @@
   window.__tv3d = { st: () => st, tvS, phS, key: KEY };
   L.seat = ME; L.real = ME; L.off = 0; L.role = 'phone';
   L.send = m => { if (!st || !m) return; const x = Object.assign({}, m); delete x.t; const who = TVA.has(x.a) ? null : ME;
-    const was = m.t === 'g' && inSetup(); try { if (m.t === 'g') G.input(st, who, x, ctx); else if (m.t === 'live' && G.live) G.live(st, who, m, ctx) } catch (e) { console.error(e) } if (was) qrec(x, was); push() };
+    const was = m.t === 'g' && inSetup(); try { if (m.t === 'g') keep.do('tap', [who, x]); else if (m.t === 'live' && G.live) keep.do('live', [who, m]) } catch (e) { console.error(e) } if (was) qrec(x, was); push() };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
   L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
   // computer players that need to be told what to do (most games play empty seats on their own)
   const BOT = (window.TV3D_BOTS || {})[KEY]; const BF = BOT && (BOT.bot || (typeof BOT === 'function' && BOT));
-  if (BF) setInterval(() => { if (!st || st.over) return; let any = false; for (const s of SEATS.slice(1)) { try { BF(st, s, { send: m => { any = true; G.input(st, s, Object.assign({ t: 'g' }, m), ctx) }, ctx, bots: SEATS.slice(1), now: Date.now() }) } catch (e) { console.error('bot', e) } } if (any) push() }, 400);
-  setInterval(() => { if (G.tick && st && !st.over) { try { if (G.tick(st, ctx)) push() } catch (e) { console.error(e) } } }, 250);
+  keep.on('tap', ([who, m]) => G.input(st, who, m, ctx)); keep.on('live', ([who, m]) => G.live(st, who, m, ctx));
+  keep.on('tick', () => { if (G.tick && G.tick(st, ctx)) push() });
+  keep.on('bots', () => { let any = false; for (const s of SEATS.slice(1)) { try { BF(st, s, { send: m => { any = true; G.input(st, s, Object.assign({ t: 'g' }, m), ctx) }, ctx, bots: SEATS.slice(1), now: Date.now() }) } catch (e) { console.error('bot', e) } } if (any) push() });
+  keep.on('start', h => { saved = JSON.parse(h.saved); st = G.create(ctx, {}); st.gid = h.gid; st.key = KEY; st.t0 = Date.now(); try { G.begin && G.begin(st, ctx) } catch (e) { console.error(e) } });
+  if (BF) setInterval(() => { if (st && !st.over) keep.do('bots') }, 400);
+  if (G.tick) setInterval(() => { if (st && !st.over) keep.do('tick') }, 250);
 
   /* ---------- screens ---------- */
   const tvEl = document.getElementById('tvstage'), phEl = document.getElementById('gm');
   let pq = false;
-  function push() { v++; if (pq) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
+  function push() { v++; if (pq || keep.replaying) return; pq = true; requestAnimationFrame(() => { pq = false; render() }) }
   /* words-p1: the TV game's words, said for one phone (no "on the TV", no phone swings) */
   const WORDS = ((((window.TV3D_CFG || {})[KEY] || {}).words) || []).concat([["\\bYou (starts the game on their phone|presses Start)", "Press Start to play"], ["\\bYou picks? the rounds and starts? on their phone", "Pick the rounds, then press Start"], ["\\bYou picks? (the [a-z ]+?|how many [a-z ]+?) and starts? on their phone", "Pick $1, then press Start"], ["\\bYOU.S\\b", "YOUR"], ["\\b(You|YOU) (?:Has|HAS) ", "$1 Have "], ["\\bYou is ", "You are "], ["\\bYou has ", "You have "], ["\\bYou (go|need|take)e?s ", "You $1 "], ["\\bYou (win|pick|score|get|start|roll|draw|play|lead|kick|break|attack|defend|receive|throw|lose|shoot)s\\b", "You $1"] /* spx-p27 */, ["\\bYou Wins ", "You Win "], ["\\bYou Breaks ", "You Break "], ["\\bYou Kicks ", "You Kick "], ["tap jab \u00b7 swipe up uppercut \u00b7 swipe out hook", "Tap: jab\nSwipe up: uppercut\nSwipe out: hook"], ["\\bYou[\u2019']s\\b", "Your"], ["Draw a card on your phone", "Draw a card"], ["([Tt])ouch your phone to hike", "$1ouch the field to hike"], ["Line up on your phone, then", "Line up, then"], ["line up on your phone, then hold the big button and toss", "line up and toss"], [": swipe up on your phone", ": swipe up"], ["Motion is off for this site, so swipe up instead\\.", ""], ["\\(Moving the phone needs the https link\\.\\)", ""], [" (is|are) on the TV([.!])", " $1 at the top$2"] /* wkset-p1 */, [" on the TV([.!])", "$1"], ["Watch the TV[!.]?", "Watch the game!"], ["Look at the TV[!.]?", "Look above!"], ["\\bYou's\\b", "Your"] /* rv10 */]).map(w => [new RegExp(w[0], 'g'), w[1]]);
   function words(root) { const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const t = n.nodeValue; if (t.length < 4 || n.__w === t) continue; let u = t; for (const [re, r] of WORDS) u = u.replace(re, r); if (u !== t) n.nodeValue = u; n.__w = u } }
@@ -171,7 +176,7 @@
     const b = e.target.closest('[data-t3]'); if (!b) return; const a = b.dataset.t3; try { L.sfx('tap') } catch (_) { }
     if (a === 'again') { start('again'); return } if (a === 'set') { start('set'); return }
     if (a === 'tv') { try { PAR && PAR.postMessage({ tv3d: 'tv', g: KEY }, '*') } catch (_) { } return }
-    if (a === 'quit') { try { PAR && PAR.postMessage({ tv3d: 'close', g: KEY }, '*') } catch (_) { } if (!PAR) history.back(); return }
+    if (a === 'quit') { try { PAR && (keep.end(), PAR.postMessage({ tv3d: 'close', g: KEY }, '*')) } catch (_) { } if (!PAR) history.back(); return }
   });
   document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || !phEl.contains(b)) return; const x = V(); if (x && x.act) { const S = phS(); L.state = S; x.act(b.dataset.a, b, S, e); push() } });
   /* rv10-qs: played this game before? Then skip the settings page: last time's choices are put back and the game starts by itself after a
@@ -181,19 +186,19 @@
   const inSetup = () => !!st && !st.over && ((G.pub ? G.pub(st) : st.pub) || {}).phase === 'setup';
   function qrec(m, was) { if (!was || !m || !m.a) return; if (m.a !== 'go') { if (m.a !== 'shuffle' && m.a !== 'side') qmem[m.a] = Object.assign({}, m); return } if (inSetup()) return; qset = Object.assign({}, qmem); try { localStorage.setItem(QK, JSON.stringify(Object.assign({ _o: qhas ? 1 : 0 }, qset))) } catch (_) { } }
   function qoff() { clearTimeout(qtm); document.body.classList.remove('qs'); const b = document.getElementById('t3qs'); if (b) b.remove() }
-  function qgo() { qoff(); if (!inSetup()) return; try { G.input(st, ME, { a: 'go' }, ctx) } catch (e) { console.error(e) } push() }
-  function qstart(again) { qoff(); if (!qset || !QOK || !inSetup()) return; for (const k of Object.keys(qset)) { try { G.input(st, ME, Object.assign({}, qset[k]), ctx) } catch (e) { console.error(e) } }
+  function qgo() { qoff(); if (!inSetup()) return; keep.do('tap', [ME, { a: 'go' }]); push() }
+  function qstart(again) { qoff(); if (!qset || !QOK || !inSetup()) return; for (const k of Object.keys(qset)) keep.do('tap', [ME, Object.assign({}, qset[k])]);
     if (again) { qgo(); return }
     document.body.classList.add('qs'); const b = document.createElement('div'); b.id = 't3qs'; b.innerHTML = `<p>${qhas ? 'Same settings as last time' : 'Get ready!'}</p><i><u></u></i>${qhas ? '<button type="button" class="tvchip">Change settings</button>' : ''}`;
     document.body.appendChild(b); const c = b.querySelector('button'); if (c) c.addEventListener('click', () => { qoff(); try { L.sfx('tap') } catch (_) { } push() }); qtm = setTimeout(qgo, qhas ? 2600 : 1500) }
   function start(mode) {
-    for (const t of timers) clearTimeout(t); timers.clear(); over = null; phEl.__h = null; phEl.innerHTML = '';
-    st = G.create(ctx, {}); st.gid = Math.random().toString(36).slice(2, 10); st.key = KEY; st.t0 = Date.now();
-    try { G.begin && G.begin(st, ctx) } catch (e) { console.error(e) }
+    over = null; phEl.__h = null; phEl.innerHTML = '';
+    keep.start({ gid: Math.random().toString(36).slice(2, 10), saved: JSON.stringify(saved), lv: LV, q: Q.toString() }, KEPT); if (Q.get('duel')) keep.done(); /* a sent score is one run, it can't be opened twice */
     push(); if (mode === 'set') qoff(); else qstart(mode === 'again');
   }
   window.__tv3d.start = start; window.__tv3d.finishNow = w => { try { ctx.finish(w || ME, 'Test finish') } catch (e) { console.error(e) } push() };
-  addEventListener('resize', fit); fit(); start();
+  addEventListener('resize', fit); fit();
+  window.__tv3d.kept = !!KEPT0 && keep.resume(KEPT); if (window.__tv3d.kept) push(); else start();
   function fit() { // the TV picture is laid out for 1920 wide: scale it to the phone (fit2-p1)
     const C = (window.TV3D_CFG || {})[KEY] || {}, w = innerWidth, h = innerHeight, land = w > h, R = document.documentElement;
     const big = R.classList.contains('big'), SLIM = !land && !big && (C.slim || []).includes(document.body.dataset.ph) && (!C.slimMe || document.body.dataset.mine === '1'); R.classList.toggle('slim', SLIM); let sc, W, H, pad = 0, top = 0, left = 0, rot = '';
@@ -229,7 +234,7 @@
       const d = document.createElement('div'); d.id = 't3xs'; d.innerHTML = '<div class="t3xc" role="dialog" aria-label="Leave this game"><b>Leave this game?</b><p>You\u2019ll go back to home.</p><button class="btn pink big" data-t3x="leave">Leave game</button>' + (HOW ? '<button class="tvchip" data-t3x="how">How to play</button>' : '') + '<button class="tvchip" data-t3x="stay">Keep playing</button></div>';
       document.body.appendChild(d); X.hidden = true;
       d.addEventListener('click', ev => { const b = ev.target.closest('[data-t3x]'); if (!b && ev.target !== d) return; ev.stopPropagation(); if (b && b.dataset.t3x === 'how') { const c = d.firstChild; c.setAttribute('aria-label', 'How to play'); c.classList.add('wkhow'); c.innerHTML = '<b>' + HOW[0] + '</b><ol>' + HOW.slice(1).map(x => '<li>' + x + '</li>').join('') + '</ol><button class="btn pink big" data-t3x="stay">Got it</button>'; return } d.remove();
-        if (b && b.dataset.t3x === 'leave') { try { PAR && PAR.postMessage({ tv3d: 'close', g: KEY }, '*') } catch (_) { } if (!PAR) history.back() } }) });
+        if (b && b.dataset.t3x === 'leave') { try { PAR && (keep.end(), PAR.postMessage({ tv3d: 'close', g: KEY }, '*')) } catch (_) { } if (!PAR) history.back() } }) });
   })();
 })();
 
