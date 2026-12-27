@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/tvflick.js. Do not edit here. */
-if (!window.ARN22)
-  window.ARN22 = (id, n) => {
+if (!window.stadiumPicture)
+  window.stadiumPicture = (id, n) => {
     let h = 2166136261;
     for (const c of String(id)) {
       h ^= c.charCodeAt(0);
@@ -12,7 +12,7 @@ if (!window.ARN22)
     return (h >>> 0) % n;
   };
 (function () {
-  window.GFSH = function (c, x, y, rx, ry, op) {
+  window.flickShadow = function (c, x, y, rx, ry, op) {
     c.save();
     c.translate(x, y);
     c.scale(rx * 1.25, ry * 1.35);
@@ -91,8 +91,8 @@ if (!window.ARN22)
     toast = () => {},
     gnImpact = () => {};
   /* soft sounds only: a low thump for the kick, bright chimes for goals */
-  window.__fkSnd = (k, pw) => {
-    if (window.LSK && L.sfx) {
+  window.flickSounds = (k, pw) => {
+    if (window.SoundKit && L.sfx) {
       L.sfx(
         {
           touch: 'tap',
@@ -150,38 +150,6 @@ if (!window.ARN22)
   };
   const FKX = (function () {
     const FK = { n: 0 };
-    const FKO = new Map();
-    function fkOrange(sp) {
-      if (!sp || !sp.ok) return sp;
-      let o = FKO.get(sp);
-      if (o) return o;
-      try {
-        const cv = document.createElement('canvas');
-        cv.width = sp.img.naturalWidth || sp.w;
-        cv.height = sp.img.naturalHeight || sp.h;
-        const x = cv.getContext('2d');
-        x.drawImage(sp.img, 0, 0, cv.width, cv.height);
-        const d = x.getImageData(0, 0, cv.width, cv.height),
-          p = d.data;
-        for (let i = 0; i < p.length; i += 4) {
-          const R0 = p[i],
-            G0 = p[i + 1],
-            B0 = p[i + 2];
-          if (G0 > R0 + 18 && G0 > B0 + 8) {
-            const l = G0 / 255;
-            p[i] = Math.min(255, 90 + l * 200);
-            p[i + 1] = Math.round(40 + l * 95);
-            p[i + 2] = Math.round(l * 25);
-          }
-        }
-        x.putImageData(d, 0, 0);
-        o = { img: cv, w: sp.w, h: sp.h, ok: true };
-      } catch (_) {
-        o = sp;
-      }
-      FKO.set(sp, o);
-      return o;
-    }
 
     function fkG(H) {
       const gT = H * 0.17,
@@ -261,11 +229,11 @@ if (!window.ARN22)
       c.fillStyle = 'rgba(0,0,0,.25)';
       for (const y of [sT + (sB - sT) * 0.33, sT + (sB - sT) * 0.66]) c.fillRect(0, y, 100, 0.5);
       /* the rendered stand over the painted one */
-      const SCF = window.SCN ? SCN : null,
+      const SCF = window.SceneryPainter ? SceneryPainter : null,
         sim =
           SCF &&
           SCF.plate('stand', () => {
-            window.__fkRe = 1;
+            window.flickReduced = 1;
           });
       if (sim) {
         const yB = H * 0.332,
@@ -280,7 +248,7 @@ if (!window.ARN22)
         c.fillRect(0, 0, 100, yB);
       }
       /* arenas: 0 stadium, 1 beach, 2 city rooftop at dusk */
-      const TH = ARN22((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3);
+      const TH = stadiumPicture((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3);
       if (TH === 1) {
         const yB = H * 0.332,
           sea = H * 0.2;
@@ -500,12 +468,7 @@ if (!window.ARN22)
       /* ad boards */
       const aY = H * 0.33,
         aH = H * 0.03;
-      const ADS = [
-        ['#FFD60A', '#111', 'LAVI'],
-        ['#E63946', '#fff', 'LAVI GAMES'],
-        ['#3A86FF', '#fff', 'KICK!'],
-        ['#111', '#FFD60A', 'LAVI'],
-      ];
+
       {
         const INK = '#2A2035',
           bw = 12.5;
@@ -810,7 +773,7 @@ if (!window.ARN22)
       c.restore();
     }
     function fkBall(c, x, y, r, rot) {
-      const sp = window.GNSP && GNSP.keeper3;
+      const sp = window.SportScenery && SportScenery.keeper3;
       if (sp && sp.ok) {
         c.save();
         c.translate(x, y);
@@ -872,7 +835,7 @@ if (!window.ARN22)
         '<rect x="6" y="7" width="26" height="13" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M6 7l26 13M32 7L6 20" stroke="rgba(255,255,255,.3)" stroke-width=".6"/><circle cx="19" cy="29" r="4.2" fill="#fff"/><path d="M19 25l2 2.4-2 2.4-2-2.4z" fill="#1E2233"/>',
       ),
       /*
-       * FK3+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a
+       * FlickKick3d+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a
        * contact moment, keeper in front of the net and dives to the ball, target hits burst
        */
       init(S) {
@@ -893,11 +856,7 @@ if (!window.ARN22)
       down(S, p) {
         /* the score pill sits over the canvas: a tap there explains scoring */
         if (p.y < 11 && p.x > 18 && p.x < 82) {
-          try {
-            toast('Goal 10 · top corner 30 · gold target 50');
-          } catch (error) {
-            report(error);
-          }
+          toast('Goal 10 · top corner 30 · gold target 50');
           fkSnd('touch');
           return;
         }
@@ -941,7 +900,7 @@ if (!window.ARN22)
         const h = Math.max(-0.05, Math.min(1.35, (sp - 2) / 6 + (len - 15) / 110));
         const tx =
           S.bx +
-          ((b.x - a.x) / Math.max(6, a.y - b.y)) * (G.bY - G.gB) * 0.9 * (window.__fkXS || 1) +
+          ((b.x - a.x) / Math.max(6, a.y - b.y)) * (G.bY - G.gB) * 0.9 * (window.flickStretch || 1) +
           S.wind * 2.2 -
           curve * 0.4;
         S.ball = {
@@ -958,11 +917,7 @@ if (!window.ARN22)
         };
         S.kfx = { t: performance.now(), x: S.bx, y: G.bY, pw: S.ball.pw };
         fkSnd('kick', S.ball.pw);
-        try {
-          navigator.vibrate && navigator.vibrate(14);
-        } catch (error) {
-          report(error);
-        }
+        navigator.vibrate && navigator.vibrate(14);
       },
       /* keeper: decides once, dives so his glove meets the ball (save) or stretches and just misses */
       plan(S, B) {
@@ -1069,11 +1024,7 @@ if (!window.ARN22)
               S.burst = { t: performance.now(), x: cx, y: G.gT + 7, c: ['#F2559A', '#FFFFFF'], n: '30' };
             }
             fkSnd(tg ? 'bull' : corner ? 'bins' : 'goal');
-            try {
-              gnImpact(pts >= 30 ? 'win' : 'light');
-            } catch (error) {
-              report(error);
-            }
+            gnImpact(pts >= 30 ? 'win' : 'light');
           } else if (gx > G.gL - 1 && gx < G.gR + 1 && gy > G.gT - 1.5 && gy < G.gT + 1) {
             txt = 'CROSSBAR!';
             fkSnd('bar');
@@ -1137,10 +1088,10 @@ if (!window.ARN22)
       draw(c, S) {
         const H = S.H,
           tf = c.getTransform(),
-          key = tf.a + '|' + H + '|' + ARN22((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3),
+          key = tf.a + '|' + H + '|' + stadiumPicture((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3),
           now = performance.now();
-        if (window.__fkRe) {
-          window.__fkRe = 0;
+        if (window.flickReduced) {
+          window.flickReduced = 0;
           FK.key = '';
         }
         if (!FK.bg || FK.key !== key) {
@@ -1210,7 +1161,9 @@ if (!window.ARN22)
           return [
             x,
             gy - lift * (1 - e * 0.3),
-            window.FK3 && FK3.on && FK3.UM ? (2.6 - 1.35 * e) * (FK3.BS || 1) : 7 - 3.4 * e,
+            window.FlickKick3d && FlickKick3d.on && FlickKick3d.UM
+              ? (2.6 - 1.35 * e) * (FlickKick3d.BS || 1)
+              : 7 - 3.4 * e,
             B.y0 + (G.gB - B.y0) * e,
           ];
         };
@@ -1298,7 +1251,7 @@ if (!window.ARN22)
               c.fill();
             });
           c.globalAlpha = al;
-          GFSH(c, x, gy + r * 0.5, r * 0.9, r * 0.3, 0.42 * al);
+          flickShadow(c, x, gy + r * 0.5, r * 0.9, r * 0.3, 0.42 * al);
           /* contact: squash on the boot, stretch as it leaves */
           const kt = (now - (S.kfx ? S.kfx.t : -1e9)) / 1000;
           let sx = 1,
@@ -1347,8 +1300,8 @@ if (!window.ARN22)
         /* keeper (FK4: jointed, animated) */
         {
           const air = Math.max(0, G.gB - 2 - K.hy - 8);
-          const fsh = window.FK3 && FK3.sh;
-          GFSH(
+          const fsh = window.FlickKick3d && FlickKick3d.sh;
+          flickShadow(
             c,
             fsh ? fsh[0] : K.hx,
             fsh ? fsh[1] : G.gB,
@@ -1356,7 +1309,7 @@ if (!window.ARN22)
             1.1,
             0.42,
           );
-          if (window.FK3) FK3.gy = G.gB;
+          if (window.FlickKick3d) FlickKick3d.gy = G.gB;
           kDraw(c, K.P, K.hx, K.hy, K.mood, K.look, now);
         }
         /* wall */
@@ -1387,7 +1340,7 @@ if (!window.ARN22)
             c.ellipse(K.x, K.y + 2, 4 + e * (9 + K.pw * 5), 2 + e * (3.5 + K.pw * 2), 0, 0, 7);
             c.stroke();
             c.fillStyle = ['#7BD389', '#F6D795', '#B9C6FF'][
-              ARN22((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3)
+              stadiumPicture((window.L && L.state && L.state.pub && L.state.pub.gid) || 0, 3)
             ];
             for (let i = 0; i < 6; i++) {
               const a = Math.PI * (0.15 + i * 0.14),
@@ -1431,12 +1384,17 @@ if (!window.ARN22)
             c.restore();
           }
         }
-        if (!(window.FK3 && FK3.kick)) this.word37(c, S, H, now);
+        if (!(window.FlickKick3d && FlickKick3d.kick)) this.word37(c, S, H, now);
         if (!B && !S.over && !S.wait) {
           const on = !!S.sw,
-            r0 = window.FK3 && FK3.on && FK3.UM ? (on ? 2.9 : 2.6) * (FK3.BS || 1) : on ? 7.7 : 7,
+            r0 =
+              window.FlickKick3d && FlickKick3d.on && FlickKick3d.UM
+                ? (on ? 2.9 : 2.6) * (FlickKick3d.BS || 1)
+                : on
+                  ? 7.7
+                  : 7,
             q0 = r0 / 7;
-          GFSH(c, S.bx + 0.8 * q0, G.bY + 6 * q0, 6.2 * q0, 1.8 * q0, 0.5);
+          flickShadow(c, S.bx + 0.8 * q0, G.bY + 6 * q0, 6.2 * q0, 1.8 * q0, 0.5);
           if (on) {
             c.save();
             c.globalAlpha = 0.35 + 0.15 * Math.sin(now / 90);
@@ -1846,7 +1804,7 @@ if (!window.ARN22)
       return false;
     }
     function kDraw(c, P, hx, hy, mood, look, t) {
-      if (window.FK3 && FK3.draw(c, P, hx, hy, mood, kRig(P))) return;
+      if (window.FlickKick3d && FlickKick3d.draw(c, P, hx, hy, mood, kRig(P))) return;
       if (!(GKok > 0)) {
         gkLoad();
         return kDrawV(c, P, hx, hy, mood, look, t);
@@ -2254,47 +2212,9 @@ if (!window.ARN22)
       }
       return { P, hx, hy, mood, look: s };
     }
-    /* FK3 sounds: the soft bubble / wood / chime family (voices), no samples */
+    /* FlickKick3d sounds: the soft bubble / wood / chime family (voices), no samples */
     function fkSnd(k, pw) {
-      return window.__fkSnd && window.__fkSnd(k, pw);
-      try {
-        if (window.GN_SND && GN_SND.muted) return;
-        const MT = window.GN_MT;
-        if (!MT || !MT.V) return;
-        const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-        if (A.state === 'suspended') A.resume();
-        const go = (v, p, big, vol, dl) => {
-          const out = A.createGain();
-          out.gain.value = vol;
-          out.connect(A.destination);
-          MT.V[v](A, out, A.currentTime + 0.002 + (dl || 0), p, big);
-          window.__gnSndT = performance.now();
-        };
-        if (k === 'touch') go('bubble', 1.05, 0, 0.12);
-        else if (k === 'kick') {
-          const p = pw || 0.5;
-          go('wood', 0.72 - p * 0.08, 1, 0.42 + p * 0.12);
-          go('bubble', 0.8 + p * 0.15, 0, 0.1, 0.012);
-        } else if (k === 'goal') {
-          go('wood', 0.62, 1, 0.3);
-          go('glass', 1, 1, 0.32, 0.05);
-        } else if (k === 'bins') {
-          go('wood', 0.62, 1, 0.3);
-          go('glass', 1, 1, 0.34, 0.04);
-          go('glass', 1.19, 1, 0.3, 0.16);
-        } else if (k === 'bull') {
-          go('wood', 0.62, 1, 0.3);
-          go('glass', 1, 1, 0.34, 0.03);
-          go('glass', 1.19, 1, 0.32, 0.13);
-          go('glass', 1.26, 1, 0.3, 0.24);
-        } else if (k === 'save') go('wood', 0.92, 1, 0.4);
-        else if (k === 'bar') {
-          go('glass', 0.8, 0, 0.3);
-          go('wood', 1.1, 0, 0.25);
-        } else if (k === 'miss') go('bubble', 0.78, 1, 0.2);
-      } catch (error) {
-        report(error);
-      }
+      return window.flickSounds && window.flickSounds(k, pw);
     }
 
     return { FKGAME, FK, fkG, fkBall, fkStatic };
@@ -2305,7 +2225,7 @@ if (!window.ARN22)
     K = 1080 / H,
     SW = Math.round(100 * K),
     PH_H = 160; // PH_H: a phone's game height, so aiming feels the same as on the phone
-  window.__fkXS = PH_H / H;
+  window.flickStretch = PH_H / H;
   let W = null;
   const seedOf = (gid, kid) => {
     let h = 2166136261;
@@ -2355,8 +2275,8 @@ if (!window.ARN22)
     c.setTransform(K, 0, 0, K, 0, 0);
     S.res = [];
     FKGAME.draw(c, S);
-    if (window.FK3 && FK3.kick) {
-      FK3.kick(c, W, S, H, fkG(H));
+    if (window.FlickKick3d && FlickKick3d.kick) {
+      FlickKick3d.kick(c, W, S, H, fkG(H));
       FKGAME.word37(c, S, H, performance.now());
     }
   }
@@ -2365,7 +2285,6 @@ if (!window.ARN22)
     const f = el.querySelector('.fkfig');
     if (!f || !W) return;
     const S = W.S,
-      G = fkG(H),
       kt = W.kt ? (performance.now() - W.kt) / 1000 : -1;
     const x = S.bx * K - 440,
       y = 1036,
@@ -2436,7 +2355,7 @@ if (!window.ARN22)
     const mood = W.res ? (W.res.pts ? 'cheer' : 'pout') : '';
     paint(
       el.querySelector('.fkfw'),
-      W.s && !(window.FK3 && FK3.kickOn)
+      W.s && !(window.FlickKick3d && FlickKick3d.kickOn)
         ? `<div class="fkfig" style="--pc:${colOf(S0, W.s)}">${L.fig(W.s, mood, 'fkf')}</div>`
         : '',
     );
@@ -2444,7 +2363,7 @@ if (!window.ARN22)
     paint(el.querySelector('.fkmsg'), msgHTML(S0));
     paint(el.querySelector('.fkside'), boardHTML(S0));
   }
-  window.__fk = () => W; // for the end-to-end test
+  // for the end-to-end test
   if (!document.getElementById('fk-css')) {
     const st = document.createElement('style');
     st.id = 'fk-css';
@@ -2643,11 +2562,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
           .slice(-40)
           .map(q => ({ x: +q.x.toFixed(2), y: +q.y.toFixed(2), t: Math.round(q.t - t0) }));
       L.g('kick', { w: out });
-      try {
-        navigator.vibrate && navigator.vibrate(14);
-      } catch (error) {
-        report(error);
-      }
+      navigator.vibrate && navigator.vibrate(14);
       pad.classList.add('wait');
       flyBall(pad, w);
       const h = pad.querySelector('.hint');
@@ -2657,11 +2572,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       e.preventDefault();
       const p = L.state && L.state.pub;
       if (!p || p.phase !== 'aim' || p.kicker !== L.seat || PH.sent === p.kid) return;
-      try {
-        pad.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(pad, e.pointerId);
       PH.id = e.pointerId;
       PH.sw = [pt(e)];
       line();
@@ -2733,7 +2644,6 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         hist = p.hist[me] || [],
         round = p.sd ? 'Sudden death' : `Round ${p.round} of ${p.n}`;
       if (mine && (p.phase === 'aim' || p.phase === 'shot')) {
-        const left = p.dl ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0;
         const head = `<div class="fkt">Your kick! · ${p.scores[me]} ${p.scores[me] === 1 ? 'point' : 'points'}</div><div class="sub">${round} · ${p.phase === 'aim' ? 'swipe faster to go higher' : 'Watch the TV!'}</div>`;
         if (el.querySelector('.fkpad') && el.__kid === p.kid) {
           paint(el.querySelector('.fkhd2'), head);
@@ -2800,8 +2710,8 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
  * keeper shows until 3D is ready.
  */
 (function () {
-  if (window.FK3) return;
-  const FK3 = (window.FK3 = { on: !/[?&]no3d\b/.test(location.search), w: 0 });
+  if (window.FlickKick3d) return;
+  const FlickKick3d = (window.FlickKick3d = { on: !/[?&]no3d\b/.test(location.search), w: 0 });
   const GOALIE = {
     c3: {
       top: 'tshirt',
@@ -2824,7 +2734,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       blush: 0.3,
     },
   };
-  FK3.GOALIE = GOALIE;
+  FlickKick3d.GOALIE = GOALIE;
   /* the keeper is the next player's own character in keeper kit (a computer player made like ours when you play alone) */
   const FKK_HB = [0, 2, 4, 5, 6];
   function fkBot(base, key) {
@@ -2861,7 +2771,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     try {
       const st = window.L && L.state,
         P = (st && st.pub && st.pub.P) || [],
-        k = FK3.W && FK3.W.s;
+        k = FlickKick3d.W && FlickKick3d.W.s;
       if (!k || P.length < 2) return null;
       const i = P.indexOf(k);
       return P[(i + 1) % P.length];
@@ -2875,7 +2785,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     try {
       if (ks) ch = CH.get(ks);
       else {
-        const k = (FK3.W && FK3.W.s) || 'p1';
+        const k = (FlickKick3d.W && FlickKick3d.W.s) || 'p1';
         ch = fkBot(CH.get(k) || {}, 'fkkeep' + ((window.L && L.state && L.state.pub && L.state.pub.k) || 1));
       }
     } catch (error) {
@@ -2906,7 +2816,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     loading = false,
     N = 512;
   function load() {
-    if (!window.GN3DG) {
+    if (!window.GamePlayers3d) {
       if (!document.querySelector('script[data-fk3]')) {
         const sc = document.createElement('script');
         sc.src = './gn3dgames.js';
@@ -2918,9 +2828,9 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     }
     if (G || loading) return;
     loading = true;
-    Promise.resolve(GN3DG.load && GN3DG.load())
+    Promise.resolve(GamePlayers3d.load && GamePlayers3d.load())
       .then(g => {
-        g = g || GN3DG.G;
+        g = g || GamePlayers3d.G;
         if (!g) return;
         G = g;
         T = g.T;
@@ -3010,7 +2920,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     const wq = ch.getWorldQuaternion(new T.Quaternion()).invert();
     pl.quaternion.copy(wq);
     ch.add(pl);
-    FK3.numZ = front;
+    FlickKick3d.numZ = front;
   }
   function build(kp) {
     kp = kp || fkKeeper();
@@ -3164,7 +3074,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     b0.quaternion.copy(pw.invert().multiply(qz.multiply(bw)));
     b0.updateMatrixWorld(true);
   }
-  const AZ = (FK3.AZ = 0.45);
+  const AZ = (FlickKick3d.AZ = 0.45);
   const dir = (a, z) => new T.Vector3(Math.sin(a), -Math.cos(a), z || 0);
   const V = (x, y, z) => new T.Vector3(x, y, z);
   /* which move this frame is, from the 2D keeper's state */
@@ -3343,9 +3253,9 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       leg(Rs, P.lR, 0.15, -0.1);
     } else if (M === 'hold') {
       /* stand save: ball held up in both gloves, then brought in */
-      for (const [sd, sg, a] of [
-        [Ls, -1, P.aL],
-        [Rs, 1, P.aR],
+      for (const [sd, a] of [
+        [Ls, P.aL],
+        [Rs, P.aR],
       ]) {
         stretch(sd, 1.35);
         aim('upper_arm' + sd, 'forearm' + sd, dir(a[0], 0.35));
@@ -3375,12 +3285,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     }
     cur.p.root.updateMatrixWorld(true);
   }
-  function hands3() {
-    const B = cur.p.bones,
-      a = B['hand' + cur.left].getWorldPosition(new T.Vector3()),
-      b = B['hand' + cur.right].getWorldPosition(new T.Vector3());
-    return a.add(b).multiplyScalar(0.5).sub(cur.hip);
-  }
+
   /* draw at the 2D keeper's hip; returns false to let the old keeper draw */
   function armsTo(tgt) {
     for (const [sd, sg] of [
@@ -3417,7 +3322,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
    * loose ball; after a goal he walks back into the net for it; at the next kick he walks back to the
    * middle instead of jumping there. z = metres in front of the line (negative = in the net).
    */
-  const FW = (FK3.FW = {
+  const FW = (FlickKick3d.FW = {
     on: false,
     x: null,
     z: 0,
@@ -3432,15 +3337,15 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     rot: 0,
   });
   const DPM = 0.0605; // pitch depth fraction per metre (the penalty spot, 11 m, is at.665 of the drawn pitch)
-  FK3.zy = (z, H) => {
+  FlickKick3d.zy = (z, H) => {
     const gB = H * 0.5,
       sp = H * 1.05 - gB,
       d = z * DPM;
     return d >= 0 ? gB + sp * Math.pow(d, 1.25) : gB - sp * 0.55 * Math.pow(-d, 1.25);
   };
-  FK3.zs = z => 1 + 1.6 * z * DPM;
+  FlickKick3d.zs = z => 1 + 1.6 * z * DPM;
   function freeCtl(hx, P, mood, now, H) {
-    const W = FK3.W,
+    const W = FlickKick3d.W,
       dt = Math.min(0.05, (now - (FW.tl || now)) / 1000);
     FW.tl = now;
     if (FW.x == null) FW.x = hx;
@@ -3451,11 +3356,11 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     const kt = W && W.kt ? (now - W.kt) / 1000 : -1;
     /* the result comes from the game's own flash (S.flash = {txt, pts, t}); it lands ~3.5 s after the kick, so the
        chase / net fetch runs on into the next player's aim time, and the step-out starts after it */
-    const fl = FK3.S && FK3.S.flash;
+    const fl = FlickKick3d.S && FlickKick3d.S.flash;
     if (fl && fl.t !== FW.ft) {
       FW.ft = fl.t;
       const sv = /SAVED/.test(fl.txt || ''),
-        bx = FK3.S.ball && FK3.S.ball.tx != null ? FK3.S.ball.tx : FW.ballX;
+        bx = FlickKick3d.S.ball && FlickKick3d.S.ball.tx != null ? FlickKick3d.S.ball.tx : FW.ballX;
       FW.post =
         sv && FW.lastRot
           ? { k: 'chase', x: Math.max(12, Math.min(88, FW.x + Math.sign(FW.lastRot) * 14)), z: 3.4, t: now }
@@ -3522,8 +3427,8 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     FW.mv += ((sp > 0.15 ? 1 : 0) - FW.mv) * Math.min(1, dt * 8);
     FW.ph += sp * dt * (jog ? 7 : 6.5);
   }
-  FK3.draw = function (c, P, hx, hy, mood, J) {
-    if (!FK3.on) return false;
+  FlickKick3d.draw = function (c, P, hx, hy, mood, J) {
+    if (!FlickKick3d.on) return false;
     if (!G) {
       load();
       return false;
@@ -3534,21 +3439,21 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         if (!cur || cur.key !== kp.key) build(kp);
       }
       const nowT = performance.now(),
-        Hc = FK3.gy ? FK3.gy * 2 : 84;
+        Hc = FlickKick3d.gy ? FlickKick3d.gy * 2 : 84;
       freeCtl(hx, P, mood, nowT, Hc);
       if (FW.on === true) {
         const Pst = { rot: 0, aL: [-1.2, -0.62], aR: [1.2, 0.62], lL: [-0.6, 0.08], lR: [0.6, -0.08] };
         pose(Pst, 'focus');
         R.render(sc, cam);
-        const k = ((FK3.UM * (FK3.GKM || 1.88)) / (G.height || 1.04)) * FK3.zs(FW.z),
+        const k = ((FlickKick3d.UM * (FlickKick3d.GKM || 1.88)) / (G.height || 1.04)) * FlickKick3d.zs(FW.z),
           half = cur.RW * k,
           h = cur.hip;
         const sole = Math.min(W3('footL').y, W3('footR').y) - cur.sole,
-          fy = FK3.zy(FW.z, Hc),
+          fy = FlickKick3d.zy(FW.z, Hc),
           rr = FW.rot * FW.rise * FW.rise;
-        FK3.sh = [FW.x, fy];
-        FK3.last = { mode: 'walk', x: FW.x, z: FW.z, mv: FW.mv };
-        FK3.cv = R.domElement;
+        FlickKick3d.sh = [FW.x, fy];
+        FlickKick3d.last = { mode: 'walk', x: FW.x, z: FW.z, mv: FW.mv };
+        FlickKick3d.cv = R.domElement;
         c.save();
         c.translate(FW.x, fy);
         c.rotate(rr);
@@ -3556,11 +3461,9 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         c.restore();
         return true;
       }
-      FK3.sh = null;
+      FlickKick3d.sh = null;
       pose(P, mood);
-      const KZ = FK3.KZ || 1.3,
-        KL = FK3.KL || { TH: 3.6, SH: 3.8 },
-        k = (FK3.UM * (FK3.GKM || 1.88)) / (G.height || 1.04),
+      const k = (FlickKick3d.UM * (FlickKick3d.GKM || 1.88)) / (G.height || 1.04),
         half = cur.RW * k;
       /* standing catch / hold: feet stay planted, both gloves reach to where the ball is (the 2D glove spot) */
       if (J && (cur.mode === 'catch' || cur.mode === 'hold')) {
@@ -3573,7 +3476,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       }
       R.render(sc, cam);
       const reach = cur.mode === 'dive' || cur.mode === 'high' || cur.mode === 'catch' ? 1 : 0;
-      FK3.w += (reach - FK3.w) * 0.3;
+      FlickKick3d.w += (reach - FlickKick3d.w) * 0.3;
       let sx = 0,
         sy = 0;
       if (J) {
@@ -3583,7 +3486,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         const fy = fb + (sole - h.y) * k;
         let gx = 0,
           gy = fy;
-        if (FK3.w > 0.01) {
+        if (FlickKick3d.w > 0.01) {
           const m2 = [(J.armL[2][0] + J.armR[2][0]) / 2, (J.armL[2][1] + J.armR[2][1]) / 2],
             gl = W3('middle1' + cur.left)
               .add(W3('middle1' + cur.right))
@@ -3591,18 +3494,17 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
           gx = m2[0] - (gl.x - h.x) * k;
           gy = m2[1] + (gl.y - h.y) * k;
         }
-        const wy = cur.mode === 'catch' ? 0 : FK3.w;
-        sx = gx * FK3.w;
+        const wy = cur.mode === 'catch' ? 0 : FlickKick3d.w;
+        sx = gx * FlickKick3d.w;
         sy = fy + (gy - fy) * wy;
         /* a jump can't go higher than the 2D keeper's own hop: past that the gloves fall short of a ball that's over the bar */
         if (cur.mode === 'high' && sy < fy - 2.5) sy = fy - 2.5;
         /* ground: after a dive he lands ON the grass (lowest part of the body touches it) and never sinks into it */
-        const G0 = FK3.gy;
+        const G0 = FlickKick3d.gy;
         if (G0 != null) {
           const r = P.rot || 0,
             cs = Math.cos(r),
-            sn = Math.sin(r),
-            hd = cur.p.bones.head;
+            sn = Math.sin(r);
           const pts = [
             ['footL', 0],
             ['footR', 0],
@@ -3634,14 +3536,14 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
           sy += d * cs;
         }
       }
-      FK3.last = { mode: cur.mode, sx, sy, w: FK3.w };
-      FK3.cv = R.domElement;
+      FlickKick3d.last = { mode: cur.mode, sx, sy, w: FlickKick3d.w };
+      FlickKick3d.cv = R.domElement;
       c.save();
       if (FW.z > 0.02 && J) {
-        const Hc2 = FK3.gy ? FK3.gy * 2 : 84,
+        const Hc2 = FlickKick3d.gy ? FlickKick3d.gy * 2 : 84,
           fb = hy + Math.max(J.legL[2][1], J.legR[2][1]) + 1.05,
-          q = FK3.zs(FW.z);
-        c.translate(hx, FK3.zy(FW.z, Hc2));
+          q = FlickKick3d.zs(FW.z);
+        c.translate(hx, FlickKick3d.zy(FW.z, Hc2));
         c.scale(q, q);
         c.translate(-hx, -fb);
       }
@@ -3652,19 +3554,19 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       return true;
     } catch (e) {
       console.warn('fk3', e && e.message);
-      FK3.err = String(e && e.stack).slice(0, 400);
-      FK3.on = false;
+      FlickKick3d.err = String(e && e.stack).slice(0, 400);
+      FlickKick3d.on = false;
       return false;
     }
   };
   /*
    * real sizes: the goal is 7.32 x 2.44 m = 90 x 27.7 units, so 1 m = 11.35 units on the goal line;
-   * nearer the camera things grow like the pitch lines (FK3.per). Keeper 1.88 m, ball 22 cm, kicker
+   * nearer the camera things grow like the pitch lines (FlickKick3d.per). Keeper 1.88 m, ball 22 cm, kicker
    * 1.32 m so their head stays below the goal and never hides the keeper or a target, standing a step behind and left of the ball.
    */
-  FK3.UM = 11.35;
-  FK3.BS = 1.75; /* ball drawn 1.75x real size so it reads right next to our big-headed characters */
-  FK3.per = (y, H) => {
+  FlickKick3d.UM = 11.35;
+  FlickKick3d.BS = 1.75; /* ball drawn 1.75x real size so it reads right next to our big-headed characters */
+  FlickKick3d.per = (y, H) => {
     const gB = H * 0.5,
       d = Math.max(0, Math.min(1.2, (y - gB) / (H * 1.05 - gB)));
     return 1 + 1.6 * Math.pow(d, 0.8);
@@ -3808,8 +3710,8 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
     kaim(p, 'forearm' + rs, 'hand' + rs, Vv(sx * 0.4, -0.8, -0.3 * arm));
   }
   /* c: the TV canvas (game units), W: the TV round state, S: the shot sim, G0: the goal frame (fkG) */
-  FK3.kick = function (c, W, S, H, G0) {
-    if (!FK3.on || !W || !W.s) return false;
+  FlickKick3d.kick = function (c, W, S, H, G0) {
+    if (!FlickKick3d.on || !W || !W.s) return false;
     if (!G) {
       load();
       return false;
@@ -3822,17 +3724,23 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
       }
       /* the TV can hold a second, idle copy of this game (it never gets the kick): keep the copy that is really playing */
       const nw = performance.now(),
-        pw = FK3.W,
-        keep = pw && pw !== W && pw.kid === W.kid && (pw.kt || pw.res) && !(W.kt || W.res) && nw - (FK3.wt || 0) < 400;
+        pw = FlickKick3d.W,
+        keep =
+          pw &&
+          pw !== W &&
+          pw.kid === W.kid &&
+          (pw.kt || pw.res) &&
+          !(W.kt || W.res) &&
+          nw - (FlickKick3d.wt || 0) < 400;
       if (!keep) {
-        FK3.W = W;
-        FK3.S = S;
-        FK3.wt = nw;
-      } else if (pw === W) FK3.wt = nw;
-      if (FK3.W === W) FK3.wt = nw;
-      if (FK3.S && FK3.S.ball && FK3.S.ball.tx != null) FW.ballX = FK3.S.ball.tx;
-      FK3.nW = FK3.lw !== W ? (FK3.nW || 0) + 1 : FK3.nW || 0;
-      FK3.lw = W;
+        FlickKick3d.W = W;
+        FlickKick3d.S = S;
+        FlickKick3d.wt = nw;
+      } else if (pw === W) FlickKick3d.wt = nw;
+      if (FlickKick3d.W === W) FlickKick3d.wt = nw;
+      if (FlickKick3d.S && FlickKick3d.S.ball && FlickKick3d.S.ball.tx != null) FW.ballX = FlickKick3d.S.ball.tx;
+      FlickKick3d.nW = FlickKick3d.lw !== W ? (FlickKick3d.nW || 0) + 1 : FlickKick3d.nW || 0;
+      FlickKick3d.lw = W;
       const K = kbuild(W.s),
         now = performance.now(),
         dt = Math.min(0.05, (now - K.tl) / 1000);
@@ -3902,33 +3810,29 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         fy = G0.bY + 4 + 2 * back0 - 2.5 * go + 3 * off;
       const DX = 70 + 22 * (RUN ? 1 : 0);
       let fx = S.bx - 6 - DX + (14 + DX * 0.85) * go - 16 * (kt >= 0 ? sm(0.42, 0.95, kt) : 0) - 32 * off; // after reacting they walk off to the left
-      const k = ((FK3.UM * (FK3.KM || 1.32)) / K.Hh) * FK3.per(fy, H),
+      const k = ((FlickKick3d.UM * (FlickKick3d.KM || 1.32)) / K.Hh) * FlickKick3d.per(fy, H),
         half = K.RW * k;
       if (!off) fx = Math.max(fx, half * 0.5 + 10);
       c.save();
-      GFSH(c, fx, fy, K.Hh * 0.22 * k, K.Hh * 0.05 * k, 0.45);
+      flickShadow(c, fx, fy, K.Hh * 0.22 * k, K.Hh * 0.05 * k, 0.45);
       c.drawImage(R.domElement, fx - half, fy - (K.Hh * 0.5 + K.RW) * k - hop * K.Hh * 0.055 * k, half * 2, half * 2);
       c.restore();
-      FK3.kickOn = true;
+      FlickKick3d.kickOn = true;
       return true;
     } catch (e) {
       console.warn('fk3 kick', e && e.message);
-      FK3.kerr = String(e && e.stack).slice(0, 400);
-      FK3.kickOn = false;
+      FlickKick3d.kerr = String(e && e.stack).slice(0, 400);
+      FlickKick3d.kickOn = false;
       return false;
     }
   };
   if (/[?&]tv\b/.test(location.search) || /\/tv\b/.test(location.pathname)) setTimeout(load, 300);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvflick')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvflick';
-    st.textContent =
-      'html.tv .fktv{background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkside{color:#2A2D3A!important;background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkhd{background:#fff!important;border-left-color:#F2559A!important;box-shadow:0 .4rem 1rem rgba(194,58,120,.12)}html.tv .fkrow{background:#fff!important;box-shadow:0 .3rem 0 rgba(194,58,120,.1)}html.tv .fkrow.up{background:#fff!important}html.tv .fkrow em{color:#C23A78!important}html.tv .fkside i.e{border-color:rgba(42,45,58,.22)!important}html.tv .fkkey{color:#2A2D3A!important;opacity:1!important}html.tv .fkup{color:#fff!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvflick')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvflick';
+  st.textContent =
+    'html.tv .fktv{background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkside{color:#2A2D3A!important;background:linear-gradient(#FFF6FA,#FFDCEA)!important}html.tv .fkhd{background:#fff!important;border-left-color:#F2559A!important;box-shadow:0 .4rem 1rem rgba(194,58,120,.12)}html.tv .fkrow{background:#fff!important;box-shadow:0 .3rem 0 rgba(194,58,120,.1)}html.tv .fkrow.up{background:#fff!important}html.tv .fkrow em{color:#C23A78!important}html.tv .fkside i.e{border-color:rgba(42,45,58,.22)!important}html.tv .fkkey{color:#2A2D3A!important;opacity:1!important}html.tv .fkup{color:#fff!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();

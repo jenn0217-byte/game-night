@@ -34,7 +34,7 @@
     while (cups.length < 8) cups.push('<span class="home-cup lk">🏆</span>');
     let fig = '';
     try {
-      const id = localStorage.getItem('gn2-me');
+      const id = Saved.get('gn2-me');
       fig = window.GNCH && id ? GNCH.full(id, 'happy') : '';
     } catch (e) {
       report(e);
@@ -44,14 +44,14 @@
     d.setAttribute('role', 'button');
     d.setAttribute('aria-label', 'Trophies, see all');
     d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophies<small>${ok.length} of ${as.length || 38}</small></h3><div class="home-row">${cups.slice(0, 4).join('')}</div><div class="home-row">${cups.slice(4, 8).join('')}</div></div>`;
-    if (window.TRS && !TRS.off && window.GNWAL && GNWAL.S && TRS.cardIn(d, fig));
+    if (window.TrophyRoom && window.Wallet && Wallet.S && TrophyRoom.cardIn(d, fig));
     else
       d.addEventListener('click', () => {
         const h = [...v.querySelectorAll('h2.gnw-ah')].find(e => /Achievements/.test(e.textContent));
         if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     {
-      const q = window.TRS && !TRS.off && st.querySelector(':scope>.gss-week');
+      const q = window.TrophyRoom && st.querySelector(':scope>.gss-week');
       (q || st).after(d);
     }
     v.querySelectorAll('.gnw-d').forEach(r => {
@@ -67,11 +67,11 @@
     NB = null;
   function whoosh() {
     try {
-      if (window.GN_SND && GN_SND.muted) return;
+      if (SoundState.muted) return;
       if (!AC) {
         AC = new (window.AudioContext || window.webkitAudioContext)();
         try {
-          GN_SND.acs.push(AC);
+          SoundState.acs.push(AC);
         } catch (e) {
           report(e);
         }
@@ -187,5 +187,4 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm);
   else arm();
-  window.GNM3 = { deco, whoosh };
 })();

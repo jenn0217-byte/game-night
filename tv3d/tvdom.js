@@ -11,7 +11,7 @@
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const col = s => (s === 'mx' ? '#F2A900' : (L.pcol && L.pcol[s]) || '#888');
   const T = s => s.split('-').map(Number);
-  const MX = '#F2A900';
+
   /* the phone game's tiles, verbatim (pips, colours, face) */
   const MT_COL = [
     '#B9B9C0',
@@ -302,8 +302,7 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
     lastOpen = {};
   function banner(S, ev) {
     const p = S.pub,
-      l = p.last,
-      me = null;
+      l = p.last;
     if (p.phase === 'setup') return 'Get ready';
     if (p.phase === 'rend') return p.rend.out ? `${nm(S, p.rend.out)} went out!` : 'Blocked! Nobody can play';
     if (p.phase === 'end') return 'Game over';
@@ -507,13 +506,12 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
             ],
             { duration: 780 },
           );
-        if (l.dbl && window.IMP && IMP.burst)
-          setTimeout(() => IMP.burst(f.left + f.width / 2, f.top + f.height / 2, 2), 540); // a double lands with a bang
+        if (l.dbl && window.ImpactFx && ImpactFx.burst)
+          setTimeout(() => ImpactFx.burst(f.left + f.width / 2, f.top + f.height / 2, 2), 540); // a double lands with a bang
         const c = n.cloneNode(true);
         c.removeAttribute('class');
         c.removeAttribute('style');
-        const b = n.getBBox(),
-          g = n.ownerSVGElement,
+        const g = n.ownerSVGElement,
           q = n.querySelectorAll('rect')[2].getBBox(),
           z = f.width / k / q.width,
           defs = g && g.querySelector('defs');
@@ -561,15 +559,28 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       rendKey = key;
       // a screen that joins later goes straight to the card
       rendAt = R.until - L.now() < 11000 ? 0 : Date.now();
-      if (rendAt) setTimeout(() => L.state && L.state.key === 'tvdom' && L.state.pub.phase === 'rend' && tvView(el, L.state), CARD_MS + 30);
+      if (rendAt)
+        setTimeout(
+          () => L.state && L.state.key === 'tvdom' && L.state.pub.phase === 'rend' && tvView(el, L.state),
+          CARD_MS + 30,
+        );
     }
     if (Date.now() - rendAt >= CARD_MS) return true;
     setTimeout(
-      () => L.moment(
-        R.out
-          ? { key: `dom:${key}`, seat: R.out, word: `${(S.names || {})[R.out] || ''} is out!`, note: 'Everyone else counts their dots', x: 50, y: 50, ms: 2000 }
-          : { key: `dom:${key}`, word: 'Blocked!', note: 'Nobody can play', tone: 'plain', x: 50, y: 50, ms: 2000 },
-      ),
+      () =>
+        L.moment(
+          R.out
+            ? {
+                key: `dom:${key}`,
+                seat: R.out,
+                word: `${(S.names || {})[R.out] || ''} is out!`,
+                note: 'Everyone else counts their dots',
+                x: 50,
+                y: 50,
+                ms: 2000,
+              }
+            : { key: `dom:${key}`, word: 'Blocked!', note: 'Nobody can play', tone: 'plain', x: 50, y: 50, ms: 2000 },
+        ),
       650,
     );
     return false;
@@ -620,7 +631,16 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
         dmFly(el, p, l);
         if (l.kind === 'play') clack(l.dbl);
         if (l.kind === 'play' && p.phase === 'play' && p.counts[l.by] === 1)
-          L.moment({ key: `last:${p.gid}:${l.id}`, seat: l.by, word: 'One tile left!', note: (S.names || {})[l.by], x: 50, y: 50, ms: 1500, tone: 'plain' });
+          L.moment({
+            key: `last:${p.gid}:${l.id}`,
+            seat: l.by,
+            word: 'One tile left!',
+            note: (S.names || {})[l.by],
+            x: 50,
+            y: 50,
+            ms: 1500,
+            tone: 'plain',
+          });
         if (l.kind === 'pass') toot();
         if (l.kind === 'draw') L.sfx('whoosh');
       }
@@ -631,26 +651,18 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
   const PH = {
     sel: null,
     sort: (() => {
-      try {
-        return localStorage.getItem('gn-dm-sort') || 'num';
-      } catch (_) {
-        return 'num';
-      }
+      return Saved.get('gn-dm-sort') || 'num';
     })(),
     drag: null,
     swallow: 0,
   };
   const ordKey = S => 'gn-dm-ord-' + S.pub.gid + '-' + L.seat + '-' + S.pub.round;
   function getOrd(S) {
-    try {
-      return JSON.parse(localStorage.getItem(ordKey(S)) || 'null');
-    } catch (_) {
-      return null;
-    }
+    return Saved.json(ordKey(S), null);
   }
   function setOrd(S, a) {
     try {
-      localStorage.setItem(ordKey(S), JSON.stringify(a));
+      Saved.set(ordKey(S), JSON.stringify(a));
     } catch (error) {
       report(error);
     }
@@ -781,8 +793,9 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
           return Math.min(144, byWidth, byHeight);
         }),
       ),
-      TL = !L.onePhone ? Math.floor(largest) :
-        hand.length > 14
+      TL = !L.onePhone
+        ? Math.floor(largest)
+        : hand.length > 14
           ? 66
           : innerHeight > 760 && !document.documentElement.classList.contains('tv3d')
             ? hand.length <= 8
@@ -1014,8 +1027,8 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       if (a === 'dm-sort') {
         PH.sort = PH.sort === 'num' ? 'tot' : 'num';
         try {
-          localStorage.setItem('gn-dm-sort', PH.sort);
-          localStorage.removeItem(ordKey(S));
+          Saved.set('gn-dm-sort', PH.sort);
+          Saved.remove(ordKey(S));
         } catch (error) {
           report(error);
         }

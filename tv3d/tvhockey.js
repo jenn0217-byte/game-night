@@ -128,11 +128,7 @@
       } catch (error) {
         report(error);
       }
-    /* hit */ try {
-      L.sfx(k === 'hit' ? 'hit' : k === 'wall' ? 'tok' : k === 'goal' ? 'score' : k, { seat });
-    } catch (error) {
-      report(error);
-    }
+    /* hit */ L.sfx(k === 'hit' ? 'hit' : k === 'wall' ? 'tok' : k === 'goal' ? 'score' : k, { seat });
   } /* kit sounds; the mallet's player feels the hit */
   function hit(P, m) {
     const dx = P.x - m.x,
@@ -445,18 +441,10 @@
     W.dropAt = now + GOAL_MS;
     W.fx.push({ k: 'goal', on, by, t: now });
     W.last = W.prev = null;
-    try {
-      L.sfx('ding');
-      setTimeout(() => {
-        try {
-          L.sfx('pop');
-        } catch (error) {
-          report(error);
-        }
-      }, 180);
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('ding');
+    setTimeout(() => {
+      L.sfx('pop');
+    }, 180);
     L.g('stats', { v: W.stats });
     L.g('goal', { on, by });
   }
@@ -471,7 +459,8 @@
       bw = x1 - x0,
       bh = y1 - y0,
       sc = Math.min(
-        (T.K === 2 && window.GN3DG && GN3DG.on ? 1430 : 1680) / bw /* room for the players at the ends */,
+        (T.K === 2 && window.GamePlayers3d && GamePlayers3d.on ? 1430 : 1680) /
+          bw /* room for the players at the ends */,
         (T.K === 2 ? 930 : 860) / bh,
       ),
       ox = 960 - (x0 + bw / 2) * sc,
@@ -674,8 +663,8 @@
       const m = W.M[s],
         col = colOf(S, s);
       {
-        const gi = window.GNGI ? GNGI.forSeat(S, s, 'mallet', col, colOf) : null;
-        if (gi && gi.st && GNGI.mallet(c, m.x, m.y, MR, gi.col, gi.st)) continue;
+        const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, colOf) : null;
+        if (gi && gi.st && GameItems.mallet(c, m.x, m.y, MR, gi.col, gi.st)) continue;
       }
       c.fillStyle = 'rgba(0,0,0,.22)';
       c.beginPath();
@@ -798,10 +787,10 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
    * and right of the screen
    */
   function nrHockey(el, S) {
-    if (!window.GN3DG || !GN3DG.overlay || !W || !W.view) return;
+    if (!window.GamePlayers3d || !GamePlayers3d.overlay || !W || !W.view) return;
     const host = el.querySelector('.hytv.play');
     if (!host) return;
-    const O = W.nrO || (W.nrO = GN3DG.overlay(host));
+    const O = W.nrO || (W.nrO = GamePlayers3d.overlay(host));
     if (!O || !O.on) return;
     const p = S.pub,
       T = W.T,
@@ -854,13 +843,13 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
   /*
    * one phone held upright: the table fills the screen, your goal at the bottom, and you drag the
    * mallet itself. Same table, same physics; only the picture and the touch are different. Off:
-   * window.__wkOff
+   * window.plainTables
    */
   const HX = { on: false };
   const hxOK = p => {
     try {
       return (
-        !window.__wkOff &&
+        !window.plainTables &&
         !!window.TV3D_CFG &&
         !/\/tv/.test(location.pathname) &&
         innerHeight > innerWidth * 1.15 &&
@@ -873,11 +862,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     }
   };
   const hxRM = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   function hxOff() {
     if (!HX.on) return;
@@ -1086,8 +1071,8 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     c.beginPath();
     c.ellipse(x + 0.8, y + 2.2, R * 1.02, R * 0.98, 0, 0, 7);
     c.fill();
-    const gi = window.GNGI ? GNGI.forSeat(S, s, 'mallet', col, colOf) : null;
-    if (gi && gi.st && GNGI.mallet(c, x, y, R, gi.col, gi.st)) return;
+    const gi = window.GameItems ? GameItems.forSeat(S, s, 'mallet', col, colOf) : null;
+    if (gi && gi.st && GameItems.mallet(c, x, y, R, gi.col, gi.st)) return;
     c.fillStyle = '#2A2D3A';
     c.beginPath();
     c.arc(x, y, R + 0.45, 0, 7);
@@ -1154,7 +1139,7 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
     fg.classList.toggle('jump', !!(f && f.on === me));
   }
   function hxDraw(S, now) {
-    const { cv, dpr, sc, ox, oy } = HX,
+    const { cv, dpr } = HX,
       c = cv.getContext('2d'),
       p = S.pub,
       t = performance.now(),
@@ -1387,11 +1372,7 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
       e.preventDefault();
       if (id !== null && e.isPrimary === false) return;
       id = e.pointerId;
-      try {
-        d.setPointerCapture(id);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(d, id);
       mv(e);
     });
     d.addEventListener('pointermove', e => {
@@ -1559,7 +1540,7 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
     pad.appendChild(say);
     L.buzz && L.buzz(mine ? [20, 40, 20, 40, 60] : 90);
   }
-  window.__hy = () => W; // for the end-to-end test
+  // for the end-to-end test
   L.game('tvhockey', {
     title: 'Air Hockey',
     hideHost: true,
@@ -1659,11 +1640,7 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
       };
       pad.addEventListener('pointerdown', e => {
         e.preventDefault();
-        try {
-          pad.setPointerCapture(e.pointerId);
-        } catch (error) {
-          report(error);
-        }
+        L.holdPointer(pad, e.pointerId);
         mv(e);
       });
       pad.addEventListener('pointermove', e => {

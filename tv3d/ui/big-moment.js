@@ -36,9 +36,7 @@ html.tv3d #big-moment{z-index:46}
   const picture = () => {
     const box = L.onePhone && document.getElementById('tvwrap'),
       r = box && getComputedStyle(box).visibility !== 'hidden' && box.getBoundingClientRect();
-    return r && r.width > 50 && r.height > 50
-      ? r
-      : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+    return r && r.width > 50 && r.height > 50 ? r : { left: 0, top: 0, width: innerWidth, height: innerHeight };
   };
   L.moment = function ({ key, seat, word, note, tone = 'good', x = 50, y = 50, ms = 2200 }) {
     if (key && key === lastKey) return;
@@ -71,10 +69,10 @@ html.tv3d #big-moment{z-index:46}
     if (wide > room) sign.style.setProperty('--fs', (size * room) / wide + 'px');
     const half = sign.offsetWidth / 2 + 14;
     sign.style.setProperty('--x', Math.min(Math.max(middle, half), innerWidth - half) + 'px');
-    if (tone === 'good' && window.IMP && IMP.burst) {
+    if (tone === 'good' && window.ImpactFx && ImpactFx.burst) {
       const box = sign.getBoundingClientRect(); // from both ends, so the words stay readable
-      IMP.burst(box.left, box.top + box.height / 2, 2);
-      IMP.burst(box.right, box.top + box.height / 2, 2);
+      ImpactFx.burst(box.left, box.top + box.height / 2, 2);
+      ImpactFx.burst(box.right, box.top + box.height / 2, 2);
     }
     timer = setTimeout(() => {
       if (sign) sign.className += ' leaving';

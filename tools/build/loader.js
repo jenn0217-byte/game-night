@@ -51,10 +51,10 @@
     }, 0);
   };
 
-  window.loadFigures = () => window.__lzok.then(() => import((window.GN3D_ROOT || '/') + 'games/gn3d.js'));
+  window.loadFigures = () => window.__lzok.then(() => import((window.models3dRoot || '/') + 'games/gn3d.js'));
 
   addEventListener('load', () => setTimeout(() => {
-    if (!navigator.serviceWorker || !window.GN_FB) return;
+    if (!navigator.serviceWorker || !window.firebaseTools) return;
     navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({ gnKeep: location.href.split('#')[0] }) }).catch(e => console.warn('keep page', e));
   }, 1500));
 

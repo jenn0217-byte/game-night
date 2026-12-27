@@ -169,7 +169,7 @@ async function sendGamesLater(page, waiting) {
   const splitter = new Splitter(waiting.js);
   page = page.replace(/<script>([^]*?)<\/script>/g, (all, code) => code.length > BIG_SCRIPT ? `<script>${splitter.split(code)}</script>` : all);
   const styles = splitStyles(page, waiting.css);
-  page = styles.page.split('import((window.GN3D_ROOT||"/")+"games/gn3d.js")').join('loadFigures()'); // 3D starts once the page is complete
+  page = styles.page.split('import((window.models3dRoot||"/")+"games/gn3d.js")').join('loadFigures()'); // 3D starts once the page is complete
 
   splitter.later.forEach(text => new Function('return ' + text)); // each has to work by itself
   const packs = pack(splitter.later), id = md5(packs.join(BETWEEN)).slice(0, 10);

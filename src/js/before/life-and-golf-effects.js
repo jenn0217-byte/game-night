@@ -1,251 +1,38 @@
 /* sounds, reactions and end beats for Life and Mini Golf */
-window.LG_END = {};
-window.MG_RES = {};
-window.LP_MOVER = { p: null, u: 0 };
-window.lgFx = function (k, o) {
-  try {
-    if (window.GN_SND && GN_SND.muted) return;
-  } catch (e) {
-    report(e);
-  }
-  o = o || {};
-  const nowp = performance.now();
-  window.__lgT = window.__lgT || {};
-  const gap = { wall: 55, bump: 70, step: 40, cup: 120 }[k] || 0;
-  if (gap && nowp - (__lgT[k] || 0) < gap) return;
-  __lgT[k] = nowp;
-  if (window.LSK) {
-    const n =
-      {
-        putt: 'hit',
-        wall: 'tok',
-        bump: 'thud',
-        cup: 'score',
-        splash: 'plop',
-        spin: 'tick',
-        hub: 'tok',
-        step: 'tap',
-        land: 'tok',
-        pay: 'coin',
-        cash: 'coin',
-        loss: 'miss',
-        sparkle: 'jingle',
-        baby: 'select',
-        bells: 'jingle',
-        stop: 'tok',
-        house: 'ding',
-        deal: 'flick',
-        choose: 'select',
-        retire: 'ding',
-        win: 'win',
-        lose: 'lose',
-        tie: 'tie',
-      }[k] || k;
-    if (LSK.has(n)) {
-      const v = Math.min(1, (o.v || 4) / 6),
-        sc = { hit: 0.5 + 0.5 * v, tok: Math.min(1, (o.v || 1) / 3.5) * 0.8 + 0.2, thud: 0.5 + 0.5 * v }[n];
-      LSK.play(n, { vol: (o.vol != null ? o.vol : 1) * (sc || 1), pitch: o.pitch });
-      return;
-    }
-  }
-  try {
-    const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-    if (A.state === 'suspended') A.resume();
-    const t = A.currentTime;
-    const out = A.createGain();
-    out.gain.value = o.vol != null ? o.vol : 1;
-    out.connect(A.destination);
-    const p = o.pitch || 1;
-    const tone = (f, f2, d, type, vol, at) => {
-      at = at || 0;
-      const os = A.createOscillator(),
-        g = A.createGain();
-      os.type = type || 'sine';
-      os.frequency.setValueAtTime(f * p, t + at);
-      if (f2) os.frequency.exponentialRampToValueAtTime(f2 * p, t + at + d);
-      g.gain.setValueAtTime(0.0001, t + at);
-      g.gain.linearRampToValueAtTime(vol || 0.1, t + at + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0006, t + at + d);
-      os.connect(g).connect(out);
-      os.start(t + at);
-      os.stop(t + at + d + 0.03);
-    };
-    const NB = window.__lgNB || (window.__lgNB = {});
-    const noise = (d, f, q, vol, at, type) => {
-      at = at || 0;
-      const n = Math.max(1, Math.floor(A.sampleRate * d)),
-        kk = n + '|' + ((Math.random() * 3) | 0);
-      let b = NB[kk];
-      if (!b) {
-        b = NB[kk] = A.createBuffer(1, n, A.sampleRate);
-        const ch = b.getChannelData(0);
-        for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
-      }
-      const s = A.createBufferSource();
-      s.buffer = b;
-      const fl = A.createBiquadFilter();
-      fl.type = type || 'bandpass';
-      fl.frequency.value = f;
-      fl.Q.value = q || 1;
-      const g = A.createGain();
-      g.gain.value = vol || 0.2;
-      s.connect(fl).connect(g).connect(out);
-      s.start(t + at);
-    };
-    const v = Math.min(1, (o.v || 4) / 6);
-    switch (k) {
-      /* mini golf */
-      case 'putt':
-        noise(0.035, 3200, 2.2, 0.1 + 0.22 * v);
-        tone(1250, 760, 0.05, 'triangle', 0.05 + 0.07 * v);
-        tone(260, 180, 0.06, 'sine', 0.06 + 0.06 * v);
-        break;
-      case 'wall': {
-        const a = Math.min(1, (o.v || 1) / 3.5);
-        noise(0.03, 2300, 2.6, 0.05 + 0.2 * a);
-        tone(700, 520, 0.035, 'triangle', 0.02 + 0.06 * a);
-        break;
-      }
-      case 'bump':
-        tone(210, 560, 0.12, 'sine', 0.16);
-        tone(560, 300, 0.16, 'sine', 0.07, 0.09);
-        noise(0.03, 1500, 2, 0.08);
-        break;
-      case 'cup':
-        tone(600, 420, 0.05, 'triangle', 0.08);
-        tone(470, 330, 0.06, 'triangle', 0.07, 0.06);
-        tone(380, 300, 0.07, 'triangle', 0.06, 0.12);
-        tone(180, 110, 0.16, 'sine', 0.2, 0.17);
-        noise(0.06, 900, 1.5, 0.15, 0.17);
-        break;
-      case 'splash':
-        noise(0.4, 1100, 0.6, 0.26);
-        noise(0.22, 3400, 1, 0.12, 0.05);
-        tone(420, 180, 0.18, 'sine', 0.05);
-        break;
-      /* life */
-      case 'spin': {
-        noise(0.25, 2400, 0.8, 0.05, 0, 'highpass');
-        const T = (o.d || 2400) / 1000,
-          key = 'spin' + T;
-        let rb = NB[key];
-        if (!rb) {
-          const sr = A.sampleRate,
-            n = Math.floor(sr * (T + 0.05));
-          rb = NB[key] = A.createBuffer(1, n, sr);
-          const ch = rb.getChannelData(0),
-            N = 32;
-          for (let k = 1; k <= N; k++) {
-            const at = T * (1 - Math.pow(1 - k / N, 1 / 3)),
-              f = 2300 - (700 * k) / N,
-              a = 0.22 + 0.2 * (1 - k / N),
-              i0 = Math.floor(at * sr),
-              L = Math.floor(0.016 * sr);
-            for (let i = 0; i < L && i0 + i < n; i++) {
-              const e = Math.pow(1 - i / L, 3);
-              ch[i0 + i] +=
-                a *
-                e *
-                (Math.sign(Math.sin((2 * Math.PI * f * (1 - (0.3 * i) / L) * i) / sr)) * 0.6 +
-                  (Math.random() * 2 - 1) * 0.4);
-            }
-          }
-        }
-        const bs = A.createBufferSource();
-        bs.buffer = rb;
-        const g2 = A.createGain();
-        g2.gain.value = 0.35;
-        bs.connect(g2).connect(out);
-        bs.start(t);
-        break;
-      }
-      case 'hub':
-        tone(880, 0, 0.09, 'triangle', 0.08);
-        tone(1320, 0, 0.14, 'triangle', 0.07, 0.06);
-        break;
-      case 'step':
-        tone(520, 600, 0.045, 'triangle', 0.06);
-        noise(0.02, 2600, 3, 0.03);
-        break;
-      case 'land':
-        tone(330, 220, 0.11, 'sine', 0.14);
-        noise(0.05, 700, 1.2, 0.12);
-        break;
-      case 'pay':
-        noise(0.04, 5200, 3, 0.1);
-        tone(1568, 0, 0.09, 'square', 0.035, 0.03);
-        tone(2093, 0, 0.22, 'triangle', 0.07, 0.09);
-        tone(1046, 0, 0.24, 'triangle', 0.05, 0.09);
-        break;
-      case 'cash':
-        tone(988, 0, 0.09, 'triangle', 0.08);
-        tone(1319, 0, 0.2, 'triangle', 0.08, 0.08);
-        noise(0.04, 5500, 3, 0.06, 0.02);
-        break;
-      case 'loss':
-        tone(392, 370, 0.14, 'triangle', 0.09);
-        tone(311, 290, 0.24, 'triangle', 0.09, 0.13);
-        break;
-      case 'sparkle':
-        [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, 0, 0.18, 'sine', 0.06, i * 0.055));
-        break;
-      case 'baby':
-        tone(880, 1320, 0.09, 'sine', 0.09);
-        tone(1175, 1760, 0.12, 'sine', 0.08, 0.11);
-        tone(1568, 0, 0.2, 'triangle', 0.05, 0.22);
-        break;
-      case 'bells':
-        [1047, 1319, 1568, 1319, 1568, 2093].forEach((f, i) => {
-          tone(f, 0, 0.5, 'sine', 0.06, i * 0.12);
-          tone(f * 2.01, 0, 0.3, 'sine', 0.02, i * 0.12);
-        });
-        break;
-      case 'stop':
-        tone(196, 150, 0.16, 'square', 0.05);
-        tone(220, 0, 0.1, 'triangle', 0.08);
-        break;
-      case 'house':
-        tone(150, 90, 0.14, 'sine', 0.2);
-        noise(0.06, 600, 1.3, 0.14);
-        tone(784, 0, 0.16, 'triangle', 0.06, 0.12);
-        tone(1047, 0, 0.24, 'triangle', 0.06, 0.2);
-        break;
-      case 'deal':
-        noise(0.07, 4200, 1.2, 0.08);
-        noise(0.07, 4600, 1.2, 0.07, 0.14);
-        break;
-      case 'choose':
-        tone(660, 990, 0.08, 'triangle', 0.08);
-        break;
-      case 'retire':
-        [523, 659, 784, 1047].forEach((f, i) => tone(f, 0, 0.3, 'triangle', 0.07, i * 0.09));
-        break;
-      /* shared end beats */
-      case 'win':
-        [523, 659, 784].forEach((f, i) => tone(f, 0, 0.18, 'triangle', 0.1, i * 0.1));
-        [1047, 1319].forEach(f => tone(f, 0, 0.6, 'triangle', 0.08, 0.32));
-        tone(2093, 0, 0.5, 'sine', 0.03, 0.32);
-        noise(0.3, 6000, 1, 0.05, 0.32, 'highpass');
-        break;
-      case 'lose':
-        [392, 349, 311].forEach((f, i) => tone(f, f * 0.97, 0.28, 'triangle', 0.08, i * 0.17));
-        tone(233, 220, 0.55, 'triangle', 0.08, 0.51);
-        break;
-      case 'tie':
-        tone(523, 0, 0.2, 'triangle', 0.08);
-        tone(523, 0, 0.35, 'triangle', 0.08, 0.2);
-        break;
-    }
-  } catch (e) {
-    report(e);
-  }
+window.EndMoments = {};
+
+window.LifeMover = { p: null, u: 0 };
+/* the sounds of Life: [kit sound, its volume] */
+const LIFE_SOUNDS = {
+  hub: ['tok', 0.43],
+  stop: ['tok', 0.43],
+  land: ['tok', 0.43],
+  step: ['tap', 1],
+  pay: ['coin', 1],
+  cash: ['coin', 1],
+  loss: ['miss', 1],
+  sparkle: ['jingle', 1],
+  bells: ['jingle', 1],
+  baby: ['select', 1],
+  choose: ['select', 1],
+  house: ['ding', 1],
+  retire: ['ding', 1],
+  deal: ['flick', 1],
+  win: ['win', 1],
+  lose: ['lose', 1],
+  tie: ['tie', 1],
 };
+const STEP_GAP = 40; // ms: a pawn that runs does not rattle
+let lastStep = -Infinity;
+function lgFx(name, { pitch } = {}) {
+  const now = performance.now();
+  if (name === 'step' && now - lastStep < STEP_GAP) return;
+  if (name === 'step') lastStep = now;
+  const [sound, vol] = LIFE_SOUNDS[name];
+  SoundKit.play(sound, { vol, pitch });
+}
 window.lgBuzz = function (ms) {
-  try {
-    navigator.vibrate && navigator.vibrate(typeof ms === 'number' ? Math.max(22, ms) : ms);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(typeof ms === 'number' ? Math.max(22, ms) : ms);
 };
 /* a player's plate (Life) hops or droops, and their face pops out with the matching look */
 window.lgReact = function (p, mood, face, ms) {
@@ -307,22 +94,18 @@ window.lgPillSwap = function () {
   try {
     const pl = document.querySelector('#view .lp-pill');
     if (!pl) return;
-    if (window.LP_MOVER && LP_MOVER.p && LP_MOVER.u > performance.now()) {
+    if (window.LifeMover && LifeMover.p && LifeMover.u > performance.now()) {
       pl.classList.add('dim');
       clearTimeout(lgPillSwap.mv);
       lgPillSwap.mv = setTimeout(
         () => {
           const q = document.querySelector('#view .lp-pill');
-          if (q && !(LP_MOVER.u > performance.now() && LP_MOVER.p)) {
+          if (q && !(LifeMover.u > performance.now() && LifeMover.p)) {
             q.classList.remove('dim');
-            try {
-              lgPillSwap.t = q.textContent;
-            } catch (e) {
-              report(e);
-            }
+            lgPillSwap.t = q.textContent;
           } else lgPillSwap();
         },
-        Math.max(60, LP_MOVER.u - performance.now() + 40),
+        Math.max(60, LifeMover.u - performance.now() + 40),
       );
     }
     const t = pl.textContent;
@@ -340,16 +123,15 @@ window.lgFitTitle = function () {
   try {
     const h = document.querySelector('#view .gbar h1');
     if (!h) return;
-    const bar = h.parentNode,
-      key = innerWidth + '|' + h.textContent;
-    window.__lgTF = window.__lgTF || {};
-    const c = __lgTF[key];
+    const key = innerWidth + '|' + h.textContent;
+    window.lifeFaces = window.lifeFaces || {};
+    const c = lifeFaces[key];
     if (c != null) {
       if (c) h.style.fontSize = c + 'px';
       return;
     }
     if (h.scrollWidth <= h.clientWidth + 1) {
-      __lgTF[key] = 0;
+      lifeFaces[key] = 0;
       return;
     }
     let fs = parseFloat(getComputedStyle(h).fontSize),
@@ -359,7 +141,7 @@ window.lgFitTitle = function () {
       h.style.fontSize = fs + 'px';
       n++;
     }
-    __lgTF[key] = fs;
+    lifeFaces[key] = fs;
   } catch (e) {
     report(e);
   }

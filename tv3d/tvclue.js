@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -211,9 +211,8 @@ if (
     return out;
   }
   /* Clue art: copied unchanged from the phone Clue (test build v108): floors, furniture, plaques, pawns, weapons */
-  const CAT = { s: 'Suspects', w: 'Weapons', r: 'Rooms' },
-    CAT1 = { s: 'Suspect', w: 'Weapon', r: 'Room' };
-  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+  const CAT1 = { s: 'Suspect', w: 'Weapon', r: 'Room' };
+
   const cn = (g, id) => esc(g.cats[id[0]][+id.slice(1)]);
   const WPN = {
     0: [
@@ -267,19 +266,7 @@ if (
       ['M0-.8v-1.2M0-2.4c-.9-.8-.2-1.8 0-2.2c.2.4.9 1.4 0 2.2', 0.8],
     ],
   });
-  const wpnMetal = i => {
-    const P2 = WPN[i] || WPN[2],
-      L = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
-    return (
-      P2.map(([d, w]) => `<path d="${d}" ${L} stroke="#2A2E36" stroke-width="${f1(w + 1.1)}"/>`).join('') +
-      P2.map(([d, w]) => `<path d="${d}" ${L} stroke="#C9CFD7" stroke-width="${w}"/>`).join('') +
-      P2.map(
-        ([d, w]) =>
-          `<path d="${d}" ${L} stroke="#fff" stroke-width="${f1(w * 0.36)}" opacity=".85" transform="translate(-.22,-.22)"/>`,
-      ).join('')
-    );
-  };
-  const wGlyph = (i, g) => kqWpnArt(i, g);
+
   /* a glossy pawn, side view, for cards, pickers and avatars */
   function kqPawn(col) {
     const o = 'stroke="#000" stroke-opacity=".32" stroke-width=".8"';
@@ -405,7 +392,7 @@ if (
     }
     return '';
   }
-  let KQ_ART = {};
+
   function kqPlq(g, i) {
     const R = ROOMS[i],
       w = R.w * CU,
@@ -438,14 +425,7 @@ if (
       bot: 1.6 + ph,
     };
   }
-  const cellXY = k => {
-    const [r, c] = k.split('_').map(Number);
-    return [CPAD + c * CU + CU / 2, CPAD + r * CU + CU / 2];
-  };
-  const roomMid = i => {
-    const R = ROOMS[i];
-    return [CPAD + R.c * CU + (R.w * CU) / 2, CPAD + R.r * CU + (R.h * CU) / 2];
-  };
+
   const KQ_WCOL = {
     0: ['#E8A317', '#8A5A10'],
     1: ['#9FB4CC', '#4A5566'],
@@ -477,7 +457,7 @@ if (
     );
   }
   function kqTex(kd, w, h) {
-    const [a, b, t] = kqFloor(kd);
+    const [, b, t] = kqFloor(kd);
     let o = '';
     if (t === 'plank')
       for (let y = 5; y < h; y += 5) o += `<path d="M0 ${y - 0.4}H${w}" stroke="${b}" stroke-width=".5"/>`;
@@ -497,7 +477,7 @@ if (
       w = R.w * CU,
       h = R.h * CU,
       kd = ckind(g, i);
-    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="kq-rpic" aria-hidden="true">${(window.GNART || {})['cr_' + kd] ? `<image href="${GNART['cr_' + kd]}" x="-2" y="-2" width="${w + 4}" height="${h + 4}" preserveAspectRatio="xMidYMid slice"/>` : `<rect width="${w}" height="${h}" fill="${kqFloor(kd)[0]}"/>${kqTex(kd, w, h)}<rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(kd, w, h)}`}</svg>`;
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" class="kq-rpic" aria-hidden="true">${(window.GameArt || {})['cr_' + kd] ? `<image href="${GameArt['cr_' + kd]}" x="-2" y="-2" width="${w + 4}" height="${h + 4}" preserveAspectRatio="xMidYMid slice"/>` : `<rect width="${w}" height="${h}" fill="${kqFloor(kd)[0]}"/>${kqTex(kd, w, h)}<rect width="${w}" height="${h}" fill="url(#kq-wall)"/>${kqFurn(kd, w, h)}`}</svg>`;
   }
   /* the TV and the phones */
   const G0 = { theme: 'manor', cats: { s: CLUE_THEMES.manor.s, w: CLUE_THEMES.manor.w, r: CLUE_THEMES.manor.r } };
@@ -631,9 +611,6 @@ if (
         : `<span class="cqrf">${kqRoomPic(G0, +c.slice(1))}</span>`);
   const cardH = (c, extra) =>
     `<span class="cqcard ${c[0]} ${extra || ''}" style="--band:${c[0] === 's' ? SUS_COL[+c.slice(1)] : c[0] === 'w' ? '#8C939C' : kqFloor(ckind(G0, +c.slice(1)))[1]}"><small>${CAT1[c[0]]}</small>${cardArt(c)}<b>${esc(cname(c))}</b></span>`;
-  const back = `<span class="cqcard back"><i>?</i></span>`;
-  const dieH = n =>
-    `<span class="cqdie">${Array.from({ length: 9 }, (_, i) => `<i class="${(PIPS[n] || []).includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
 
   const CSS = `
 
@@ -1416,7 +1393,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
   }
 
   let V = null;
-  window.__cqV = () => V;
+
   function build(el) {
     el.innerHTML = `<div class="cqtv"><div class="cq3d"></div><div class="cqload">Setting up the mansion… <small>Unpacking the rooms</small></div>
    <div class="cqtop"><div class="t">Clue<small id="cqturnn">Lavi Games</small></div><div class="pill" id="cqpill"></div><div class="chip" id="cqchip"></div></div>
@@ -1963,7 +1940,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     }
     if (moving || V.anims.length || V.dirty || mo) {
       V.dirty = 0;
-      if (window.GNB) window.GNB(t.T, t.sc, CLC);
+      if (window.batchDrawing) window.batchDrawing(t.T, t.sc, CLC);
       t.R.render(t.sc, t.cam);
     }
     if (walking !== V.wasWalking) {
@@ -1995,8 +1972,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 
   /* the panels around the board */
   const PIP9 = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  const die3 = (n, cls) =>
-    `<div class="cqdie3 ${cls || ''}">${(PIP9[n] || []).map(i => `<i style="grid-area:${((i / 3) | 0) + 1}/${(i % 3) + 1}"></i>`).join('')}</div>`;
+
   /* a real cube, face n toward you, turned a little so three sides show */
   const CQF = {
     1: '',
@@ -2018,7 +1994,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     return SUS_START.includes(v) ? 'Start' : 'Hallway';
   };
   const nameOf = (S, s) => (s === 'wit' ? 'The Witness' : nm(S, s));
-  const faceH = (S, s) => (s === 'wit' ? `<span class="av">${kqPawn('#888')}</span>` : L.av(s));
+
   function nextUp(p) {
     const live = p.order.filter(s => !p.out[s]),
       i = p.order.indexOf(p.turn);
@@ -2115,10 +2091,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
         const [who, what, where] = e.ask;
         return `<div class="case-note ${tone}"><div class="by" style="--c:${colOf(S, e.by)}">${L.av(e.by)}<b>${nm(S, e.by)}</b></div><div class="three"><i>${kqPawn(SUS_COL[+who.slice(1)])}</i><i>${kqWpnArt(+what.slice(1), G0)}</i><u>${esc(cname(where))}</u></div><div class="end">${end}</div></div>`;
       };
-      const ev = [
-        ...(p.log || []).map(e => ({ n: e.n, t: 's', e })),
-        ...(p.accs || []).map(a => ({ n: 1000 + a.n, t: 'a', e: a })),
-      ];
+
       (p.log || [])
         .slice(-4)
         .reverse()
@@ -2156,11 +2129,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
       if (p.dice && p.rollN !== V.rollK) {
         V.rollK = p.rollN;
         V.lastDice = { d: p.dice, by: s, n: p.rollN, fresh: 1 };
-        try {
-          L.sfx('pop');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('pop');
       }
       const LD = V.lastDice,
         dk = LD ? LD.n + ':' + (LD.by === s ? 1 : 0) : 'none',
@@ -2307,12 +2276,9 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     V.endK = null;
     if (p.phase === 'pick') {
       const taken = new Set(Object.values(p.who));
-      if (V.pickN != null && taken.size > V.pickN)
-        try {
-          L.sfx('pop');
-        } catch (error) {
-          report(error);
-        }
+      if (V.pickN != null && taken.size > V.pickN) {
+        L.sfx('pop');
+      }
       V.pickN = taken.size;
       return showMo(
         `<div class="dim"></div><div class="band"><h1>Who will you be?</h1></div><div class="strip gold"><span>Pick on your phone</span></div>
@@ -2336,18 +2302,10 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
       V.accK = A.n;
       V.accUntil = now + 7000;
       V.accShow = A;
-      try {
-        L.sfx('drum');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('drum');
       setTimeout(() => {
         if (V && V.S) {
-          try {
-            L.sfx(V.accShow && V.accShow.ok ? 'win' : 'wrong');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx(V.accShow && V.accShow.ok ? 'win' : 'wrong');
           hud(V.S);
         }
       }, 2300);
@@ -2372,11 +2330,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
         V.sugAt = now;
         V.focusRoom = +sg.ask[2].slice(1);
         delete V.roomPh[sg.ask[2]];
-        try {
-          L.sfx('whoosh');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('whoosh');
       }
       if (p.step === 'after' && !V.sugDone) V.sugDone = now;
       if (p.step !== 'after') V.sugDone = 0;
@@ -2472,18 +2426,10 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     ${w ? `<div class="cqwin" style="--c:${colOf(S, w)}"><div class="f">${L.av(w)}</div><div class="crown">👑</div><div><b>${nm(S, w)} wins!</b><span>${esc(SN(+p.who[w].slice(1)))}${tn[w] ? ` · solved it on turn ${tn[w]}` : ''}</span></div></div>` : ''}`;
     void V.end.offsetWidth;
     V.end.classList.add('show');
-    try {
-      L.sfx('reveal');
-      setTimeout(() => {
-        try {
-          L.sfx(w ? 'win' : 'lose');
-        } catch (error) {
-          report(error);
-        }
-      }, 2600);
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('reveal');
+    setTimeout(() => {
+      L.sfx(w ? 'win' : 'lose');
+    }, 2600);
   }
 
   /* phone ( purple Trivia look; same buttons and rules as ) */
@@ -2594,9 +2540,6 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
         body = `${sh ? `<div class="cqgot"><b>${sh.from === 'wit' ? 'The Witness' : esc(N[sh.from] || '')} showed you</b>${cardH(sh.card)}<small>Crossed off in your notebook</small></div>` : p.sug && p.log[p.log.length - 1].none ? `<div class="cqgot"><b>Nobody could prove you wrong!</b><small>Maybe you're onto something…</small></div>` : ''}<button class="cqbtn" data-a="cq-end">End turn</button><button class="cqbtn pink" data-a="cq-accuse">Make an accusation</button>`;
       }
     }
-    const hd = p.who[me]
-      ? `<div class="cqhd" style="--c:${colOf(S, me)}">${L.av(me)}<div><b>${esc(N[me] || me)}</b><small>Clue · ${esc(myS)}</small></div><span class="pw">${kqPawn(SUS_COL[+p.who[me].slice(1)])}</span></div>`
-      : '';
     const strip =
       p.phase === 'play' && ui.tab === 'play' && !ui.acc && !pv.canShow && p.step !== 'suggest' ? handStrip(pv, K) : '';
     paint(el, `<div class="cqph">${tabs}${body}${strip}</div>`);
@@ -2670,11 +2613,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
       if (a === 'cq-pick') L.g('pick', { s: d.c });
       if (a === 'cq-roll') {
         L.g('roll');
-        try {
-          L.buzz && L.buzz(25);
-        } catch (error) {
-          report(error);
-        }
+        L.buzz && L.buzz(25);
       }
       if (a === 'cq-passage') L.g('passage');
       if (a === 'cq-stay') L.g('stay');
@@ -2725,11 +2664,7 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
         ui.acc = null;
         ui.sure = false;
       }
-      try {
-        L.sfx('pop');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('pop');
     },
   });
 })();
@@ -2762,59 +2697,42 @@ html.ph .cqmini .pal{position:absolute;width:5.4%;transform:translate(-50%,-78%)
   document.head.appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('readable-tvclue-style')) return;
-    var st = document.createElement('style');
-    st.id = 'readable-tvclue-style';
-    st.textContent =
-      'html.tv .cqmap .lg{font-size:22px!important}html.tv .lns .none{font-size:23px!important;line-height:1.3!important}html.tv .cqres small{font-size:26px!important}html.tv .cqnext,.cqnext b{font-size:26px!important}html.tv .cqpc .cqtag{font-size:21px!important}html.tv .cqpc .nm{font-size:26px!important}html.tv .cqpc .cqturn{font-size:19px!important}html.tv .cqsp .who{font-size:24px!important}';
-    document.head.appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('readable-tvclue-style')) return;
+  var st = document.createElement('style');
+  st.id = 'readable-tvclue-style';
+  st.textContent =
+    'html.tv .cqmap .lg{font-size:22px!important}html.tv .lns .none{font-size:23px!important;line-height:1.3!important}html.tv .cqres small{font-size:26px!important}html.tv .cqnext,.cqnext b{font-size:26px!important}html.tv .cqpc .cqtag{font-size:21px!important}html.tv .cqpc .nm{font-size:26px!important}html.tv .cqpc .cqturn{font-size:19px!important}html.tv .cqsp .who{font-size:24px!important}';
+  document.head.appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvclue')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvclue';
-    st.textContent =
-      'html.tv .cqtop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .cqtop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .cqtop .t small{color:#8A7F8C!important}html.tv .cqtop .pill,html.tv .cqtop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .cqtop .chip,html.tv .cqtop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .cqtop .hchip b{color:#C23A78!important}html.tv .cqmap,html.tv .cqcase,html.tv .cqnext,html.tv .cqsecret{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .cqmap h4,html.tv .cqcase h4,html.tv .cqnext b{color:#C23A78!important}html.tv .cqmap .lg,html.tv .cqcase .none{color:#6B6573!important}html.tv .cqcase .ln{color:#4A4552!important;border-bottom-color:#F6E3EC!important}html.tv .cqcase .ln b{color:#2A2D3A!important}html.tv .cqcase .ln.nb b.x{color:#1F9D55!important}html.tv .cqmo .band{background:#F2559A!important}html.tv .cqmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .cqmo .strip:before{background:#C23A78!important}html.tv .cqmo .dim{background:rgba(60,24,48,.45)!important}html.tv .cqcc,html.tv .cqsp,html.tv .cqres{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.tv .cqtop .pill.gold,html.tv .cqturn{background:#F2559A!important;color:#fff!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvclue')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvclue';
+  st.textContent =
+    'html.tv .cqtop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .cqtop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .cqtop .t small{color:#8A7F8C!important}html.tv .cqtop .pill,html.tv .cqtop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .cqtop .chip,html.tv .cqtop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .cqtop .hchip b{color:#C23A78!important}html.tv .cqmap,html.tv .cqcase,html.tv .cqnext,html.tv .cqsecret{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .cqmap h4,html.tv .cqcase h4,html.tv .cqnext b{color:#C23A78!important}html.tv .cqmap .lg,html.tv .cqcase .none{color:#6B6573!important}html.tv .cqcase .ln{color:#4A4552!important;border-bottom-color:#F6E3EC!important}html.tv .cqcase .ln b{color:#2A2D3A!important}html.tv .cqcase .ln.nb b.x{color:#1F9D55!important}html.tv .cqmo .band{background:#F2559A!important}html.tv .cqmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .cqmo .strip:before{background:#C23A78!important}html.tv .cqmo .dim{background:rgba(60,24,48,.45)!important}html.tv .cqcc,html.tv .cqsp,html.tv .cqres{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.tv .cqtop .pill.gold,html.tv .cqturn{background:#F2559A!important;color:#fff!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('clue-camera-style')) return;
-    var st = document.createElement('style');
-    st.id = 'clue-camera-style';
-    st.textContent =
-      'html.tv .cqcase h4,html.tv .cqmap h4{font-size:26px!important}html.tv .cqcase .ln{font-size:23px!important;line-height:1.3!important}html.tv .cqcase .none,html.tv .cqmap .lg{font-size:22px!important}html.tv .cqnext b,html.tv .cqnext{font-size:27px!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('clue-camera-style')) return;
+  var st = document.createElement('style');
+  st.id = 'clue-camera-style';
+  st.textContent =
+    'html.tv .cqcase h4,html.tv .cqmap h4{font-size:26px!important}html.tv .cqcase .ln{font-size:23px!important;line-height:1.3!important}html.tv .cqcase .none,html.tv .cqmap .lg{font-size:22px!important}html.tv .cqnext b,html.tv .cqnext{font-size:27px!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-cqdice')) return;
-    var st = document.createElement('style');
-    st.id = 'look-cqdice';
-    st.textContent =
-      ".cqdice{perspective:60rem;gap:2.2rem!important;min-height:9rem!important;align-items:center}.cqcube3{width:7rem;height:7rem;transform:rotate(var(--tx));filter:drop-shadow(0 .9rem .6rem rgba(42,45,58,.28))}.cqcb{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(24deg) var(--to)}.cqcube3.roll .cqcb{animation:cqtumble 1.1s cubic-bezier(.2,.75,.3,1) both}.cqcube3.roll+.cqcube3.roll .cqcb{animation-duration:1.25s}@keyframes cqtumble{0%{transform:translateY(-5rem) rotateX(400deg) rotateY(-300deg) rotateZ(90deg)}60%{transform:translateY(.4rem) rotateX(-30deg) rotateY(36deg) var(--to)}80%{transform:translateY(-.5rem) rotateX(-20deg) rotateY(22deg) var(--to)}100%{transform:rotateX(-22deg) rotateY(24deg) var(--to)}}.cqf{position:absolute;inset:0;background:linear-gradient(145deg,#FFFFFF,#F4EFEA);border-radius:1.3rem;box-shadow:inset 0 0 0 .2rem #E9E2DA;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1rem;backface-visibility:hidden}.cqf i{width:1.35rem;height:1.35rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF5A7A,#C8102E 70%);align-self:center;justify-self:center}.cqf1{transform:translateZ(3.5rem)}.cqf6{transform:rotateY(180deg) translateZ(3.5rem)}.cqf2{transform:rotateY(90deg) translateZ(3.5rem)}.cqf5{transform:rotateY(-90deg) translateZ(3.5rem)}.cqf3{transform:rotateX(90deg) translateZ(3.5rem)}.cqf4{transform:rotateX(-90deg) translateZ(3.5rem)}.cqcube3.idle{opacity:.7}.cqq3{display:flex;flex-direction:column;gap:1rem;margin:1rem .2rem 1.2rem}.cqq3>div{display:flex;align-items:center;gap:1rem;background:#FFF1F7;border-radius:1.2rem;padding:.9rem 1.1rem;box-shadow:inset 0 0 0 .2rem #FFD0E3}.cqq3 i{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:1rem;background:#F2559A;color:#fff;font:400 2.4rem 'Lavi Display',Fredoka,sans-serif;font-style:normal;box-shadow:0 .3rem 0 #C2337A}.cqq3 b{font:400 2rem 'Lavi Display',Fredoka,sans-serif;color:#2A2D3A}";
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-cqdice')) return;
+  var st = document.createElement('style');
+  st.id = 'look-cqdice';
+  st.textContent =
+    ".cqdice{perspective:60rem;gap:2.2rem!important;min-height:9rem!important;align-items:center}.cqcube3{width:7rem;height:7rem;transform:rotate(var(--tx));filter:drop-shadow(0 .9rem .6rem rgba(42,45,58,.28))}.cqcb{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(24deg) var(--to)}.cqcube3.roll .cqcb{animation:cqtumble 1.1s cubic-bezier(.2,.75,.3,1) both}.cqcube3.roll+.cqcube3.roll .cqcb{animation-duration:1.25s}@keyframes cqtumble{0%{transform:translateY(-5rem) rotateX(400deg) rotateY(-300deg) rotateZ(90deg)}60%{transform:translateY(.4rem) rotateX(-30deg) rotateY(36deg) var(--to)}80%{transform:translateY(-.5rem) rotateX(-20deg) rotateY(22deg) var(--to)}100%{transform:rotateX(-22deg) rotateY(24deg) var(--to)}}.cqf{position:absolute;inset:0;background:linear-gradient(145deg,#FFFFFF,#F4EFEA);border-radius:1.3rem;box-shadow:inset 0 0 0 .2rem #E9E2DA;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1rem;backface-visibility:hidden}.cqf i{width:1.35rem;height:1.35rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF5A7A,#C8102E 70%);align-self:center;justify-self:center}.cqf1{transform:translateZ(3.5rem)}.cqf6{transform:rotateY(180deg) translateZ(3.5rem)}.cqf2{transform:rotateY(90deg) translateZ(3.5rem)}.cqf5{transform:rotateY(-90deg) translateZ(3.5rem)}.cqf3{transform:rotateX(90deg) translateZ(3.5rem)}.cqf4{transform:rotateX(-90deg) translateZ(3.5rem)}.cqcube3.idle{opacity:.7}.cqq3{display:flex;flex-direction:column;gap:1rem;margin:1rem .2rem 1.2rem}.cqq3>div{display:flex;align-items:center;gap:1rem;background:#FFF1F7;border-radius:1.2rem;padding:.9rem 1.1rem;box-shadow:inset 0 0 0 .2rem #FFD0E3}.cqq3 i{display:grid;place-items:center;width:3.6rem;height:3.6rem;border-radius:1rem;background:#F2559A;color:#fff;font:400 2.4rem 'Lavi Display',Fredoka,sans-serif;font-style:normal;box-shadow:0 .3rem 0 #C2337A}.cqq3 b{font:400 2rem 'Lavi Display',Fredoka,sans-serif;color:#2A2D3A}";
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('bdn-clue-css')) return;
-    var st = document.createElement('style');
-    st.id = 'bdn-clue-css';
-    st.textContent = `html.ph .cqmini .clit{fill:#FF4F9A;fill-opacity:.82;stroke:#fff;stroke-width:3;animation:bdnlit .8s ease-in-out infinite alternate}html.ph .cqmini .croom{fill:#FF4F9A;fill-opacity:.28;stroke:#fff;stroke-width:6;animation:bdnroom .8s ease-in-out infinite alternate}@keyframes bdnroom{to{stroke:#FF4F9A;fill-opacity:.5}}
+  if (document.getElementById('bdn-clue-css')) return;
+  var st = document.createElement('style');
+  st.id = 'bdn-clue-css';
+  st.textContent = `html.ph .cqmini .clit{fill:#FF4F9A;fill-opacity:.82;stroke:#fff;stroke-width:3;animation:bdnlit .8s ease-in-out infinite alternate}html.ph .cqmini .croom{fill:#FF4F9A;fill-opacity:.28;stroke:#fff;stroke-width:6;animation:bdnroom .8s ease-in-out infinite alternate}@keyframes bdnroom{to{stroke:#FF4F9A;fill-opacity:.5}}
 html.ph .cqph .lab{color:#8A3A60!important;text-shadow:none!important}
 html.ph .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #E3C9D6!important}
 html.ph .cqph .cqgot{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.ph .cqph .cqgot>b{color:#C23A78!important}html.ph .cqph .cqgot>small{color:#6B4A5C!important}
@@ -2827,8 +2745,5 @@ html.tv .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .face{width:6.6rem!important
 html.tv .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm{top:7.1rem!important;width:7.1rem!important;font-size:28px!important}
 html.tv .cqdash:not(:has(.cqpc:nth-child(4))) .cqpc .sus{font-size:2.2rem!important}
 html.tv .cqdash:not(:has(.cqpc:nth-child(4))) .cqpc .cqtag{font-size:25px!important}`;
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  (document.head || document.documentElement).appendChild(st);
 })(); /* bdn-clue-css */

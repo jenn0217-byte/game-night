@@ -2,7 +2,7 @@
   const R = ARC.rock;
   if (!R) return;
   const BG = new Image();
-  if ((window.GNART || {}).bg_rock) BG.src = GNART.bg_rock;
+  if ((window.GameArt || {}).bg_rock) BG.src = GameArt.bg_rock;
   R.rules = [
     'Highest score wins',
     'Tap the colored fret when its note reaches the line.',

@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNSH &&
-  !window.__gnshL
+  !window.softShadows &&
+  !window.shadowsLoading
 ) {
-  window.__gnshL = 1;
+  window.shadowsLoading = 1;
   const s = document.createElement('script');
   s.src = './gnshadow.js?v=1';
   document.head.appendChild(s);
@@ -13,10 +13,10 @@ if (
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -24,7 +24,7 @@ if (
 /*
  * Candy Land on the TV as a real 3D candy world. The game, its rules and the right-hand panel are
  * untouched: tvcandy.js still works out where every pawn is (board units, 0..360 x 0..432) and hands
- * that to CY3D.frame each frame. Here the board is built in three.js: raised glossy candy squares on
+ * that to CandyScene3d.frame each frame. Here the board is built in three.js: raised glossy candy squares on
  * an icing path, 3D landmarks (gummy bears, sour straws, cotton candy mountains, cookie cottage,
  * lollipop woods, ice cream sea, the Candy Castle), and each player's own 3D character walking and
  * hopping square to square. The camera follows whoever is moving. Off switch: ?cy3d=0 (or
@@ -32,21 +32,17 @@ if (
  * haze.
  */
 (function () {
-  if (window.CY3D) return;
+  if (window.CandyScene3d) return;
   const off =
     /[?&]cy3d=0\b/.test(location.search) ||
     /[?&]no3d\b/.test(location.search) ||
     (() => {
-      try {
-        return localStorage.getItem('gn-cy3d') === '0';
-      } catch (_) {
-        return false;
-      }
+      return Saved.get('gn-cy3d') === '0';
     })();
   let W = null,
     loading = null,
     failed = false;
-  (window.__glk = window.__glk || []).push({
+  (window.lookQueue = window.lookQueue || []).push({
     k: 'cy3d',
     cv: () => W && W.cv,
     drop() {
@@ -61,12 +57,12 @@ if (
       }
     },
   });
-  window.__glkT =
-    window.__glkT ||
+  window.lookTimer =
+    window.lookTimer ||
     setInterval(() => {
       const n = performance.now(),
         a = [];
-      for (const e of window.__glk) {
+      for (const e of window.lookQueue) {
         let c = null;
         try {
           c = e.cv();
@@ -85,14 +81,10 @@ if (
       const o = a[0];
       if (n - o.t < 2e4 || o.cv().isConnected) return;
       o.t = 0;
-      (window.__glkL = window.__glkL || []).push(o.k);
-      try {
-        o.drop();
-      } catch (error) {
-        report(error);
-      }
+      (window.lookLoading = window.lookLoading || []).push(o.k);
+      o.drop();
     }, 3000);
-  const API = (window.CY3D = {
+  const API = (window.CandyScene3d = {
     on: !off,
     get ready() {
       return !!W;
@@ -114,7 +106,7 @@ if (
      * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact
      * shading in corners and under things (screen-space ambient occlusion), a gentle glow on the
      * brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a
-     * touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading
+     * touch more colour, soft vignette). Knob window.sceneLook: 0 = off (old look), 1 = light (no shading
      * pass), 2 = full. Default: 2 on the TV, 1 on the phone.
      */
     GA.gfx = function (R, T, scene) {
@@ -132,11 +124,7 @@ if (
       {
         const ph = innerWidth < 900 && innerHeight > innerWidth;
         GW.s = ph ? 1 : 0;
-        try {
-          GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0));
-        } catch (error) {
-          report(error);
-        }
+        GW.s = Math.max(GW.s, +(Visit.get(GW.k) || 0));
         const tk = () => {
           if (R.__gone) return;
           GW.no++;
@@ -144,7 +132,7 @@ if (
         };
         requestAnimationFrame(tk);
       }
-      window.__gfwS = GW;
+      window.lookWarmWidth = GW;
       const gwOn = () => true,
         gwFrame = () => {
           if (GW.f === GW.no) return;
@@ -160,11 +148,7 @@ if (
             if (nw - GW.t0 < 5000 && f < 40 && gwOn() && (GW.s < 3 || (GW.s < 4 && f < 24))) {
               GW.s++;
               GW.b = nw - 5500;
-              try {
-                sessionStorage.setItem(GW.k, GW.s);
-              } catch (error) {
-                report(error);
-              }
+              Visit.set(GW.k, GW.s);
             }
             GW.t0 = nw;
             GW.n = 0;
@@ -180,7 +164,7 @@ if (
           /* cy3d halves its own shadows */
         };
       const lvl = () => {
-        const v = window.__gfx;
+        const v = window.sceneLook;
         return v != null
           ? +v
           : GA.gfxLvl != null
@@ -371,7 +355,7 @@ if (
         c1 = mk(w >> 2, h >> 2);
         c2 = mk(w >> 2, h >> 2);
       };
-      // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
+      // a soft rim of light around characters, and optional no-outline look (window.outlineAmount = 0)
       const RIM = '#include <opaque_fragment>';
       const rimify = m => {
         if (
@@ -404,7 +388,7 @@ if (
       };
       GA.gfxLook = scn => {
         const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < 0.3),
-          ink = night ? 1 : window.__gfxInk != null ? +window.__gfxInk : 0;
+          ink = night ? 1 : window.outlineAmount != null ? +window.outlineAmount : 0;
         scn.traverse(o => {
           if (!o.isMesh) return;
           let f = o;
@@ -436,10 +420,10 @@ if (
         if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest()))
           return r0(sc, cam); /* split screens keep the plain look */
         try {
-          if (!GA._g3 && GA.gfx3 && window.__gf) {
+          if (!GA._g3 && GA.gfx3 && window.currentWorld) {
             GA._g3 = 1;
             try {
-              GA.gfx3(R, T, sc, window.__gf());
+              GA.gfx3(R, T, sc, window.currentWorld());
             } catch (e) {
               console.warn('gfx3', e);
             }
@@ -530,7 +514,7 @@ if (
             GA.gfxErr = 1;
             console.warn('gfx', e);
           }
-          window.__gfx = 0;
+          window.sceneLook = 0;
           R.setRenderTarget(null);
           r0(sc, cam);
         }
@@ -729,12 +713,9 @@ if (
       mv,
     };
   }
-  function movesClear(w) {
-    if (w.poses) w.poses.clear();
-  }
 
   async function build(CDL) {
-    const G = await window.GN3DG.load();
+    const G = await window.GamePlayers3d.load();
     if (!G) throw new Error('no 3D');
     const T = G.T;
     const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
@@ -808,7 +789,7 @@ if (
     world(w);
     try {
       const GA = { gfxDs: 3, gfxLvl: 2, gfxBl: 0.12 };
-      window.__CY_GA = GA;
+
       gfxBlock(GA);
       GA.gfx(R, T, sc);
       if (!cbo) {
@@ -885,13 +866,7 @@ if (
       );
     const mats = {};
     const tm = c => mats[c] || (mats[c] = toy(c));
-    const add = (o, x, y, z) => {
-      o.position.set(x, y || 0, z);
-      o.castShadow = true;
-      o.receiveShadow = true;
-      sc.add(o);
-      return o;
-    };
+
     const grp = (x, z, s, r) => {
       const g = new T.Group();
       g.position.set(X(x), 0, Z(z));
@@ -900,13 +875,7 @@ if (
       sc.add(g);
       return g;
     };
-    const put = (g, mesh, x, y, z) => {
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      g.add(mesh);
-      return mesh;
-    };
+
     // ground: a big frosted cake board on a soft candy meadow
     const ground = cvs(T, 2048, 2048, (g, S) => {
       const gr = g.createRadialGradient(S / 2, S / 2, S * 0.1, S / 2, S / 2, S * 0.7);
@@ -1955,8 +1924,7 @@ if (
     );
   }
   function mergeGeo(T, list) {
-    let n = 0,
-      ni = 0;
+    let n = 0;
     list.forEach(g => {
       g = g.index ? g.toNonIndexed() : g;
       n += g.attributes.position.count;
@@ -2228,8 +2196,7 @@ if (
         b.repeat.set(n, 3.2);
         return toy('#ffffff', { map: t, bumpMap: b, bumpScale: 2.5, roughness: 0.32, clearcoat: 0.6 });
       },
-      choc = toy('#7a4a2e', { roughness: 0.45 }),
-      glass = toy('#8fd3ff', { roughness: 0.12, clearcoat: 1, emissive: '#000000' });
+      choc = toy('#7a4a2e', { roughness: 0.45 });
     const P = 0.28; // everything sits on a frosting plinth
     // frosting plinth with a scalloped edge and steps
     S(new T.Mesh(rbox(T, 7.6, P, 5.6, 0.12), cream), 0, P / 2, 0.2);
@@ -2388,13 +2355,13 @@ if (
       S(new T.Mesh(new T.TorusGeometry(r * 1.05, 0.07, 8, 32), cream), px, Y + 0.1, pz).rotation.x = Math.PI / 2;
       S(new T.Mesh(new T.CylinderGeometry(r * 1.2, r * 1.04, 0.32, 32), cream), px, Y + h + 0.08, pz);
       for (let i = 0; i < 14; i++) {
-        const a = (i / 14) * Math.PI * 2,
-          d = S(
-            new T.Mesh(new T.CapsuleGeometry(0.06, 0.06 + (((i * 31) % 5) / 5) * 0.22, 4, 8), icing),
-            px + Math.cos(a) * r * 1.16,
-            Y + h - 0.14,
-            pz + Math.sin(a) * r * 1.16,
-          );
+        const a = (i / 14) * Math.PI * 2;
+        S(
+          new T.Mesh(new T.CapsuleGeometry(0.06, 0.06 + (((i * 31) % 5) / 5) * 0.22, 4, 8), icing),
+          px + Math.cos(a) * r * 1.16,
+          Y + h - 0.14,
+          pz + Math.sin(a) * r * 1.16,
+        );
       }
       S(new T.Mesh(flare(r * 1.42, r * 2.7), rm(roof, r)), px, Y + h + 0.24, pz);
       S(new T.Mesh(new T.TorusGeometry(r * 1.005, 0.035, 8, 40), gold), px, Y + h * 0.4, pz).rotation.x = Math.PI / 2;
@@ -2612,133 +2579,7 @@ if (
     g.userData.bulbs = bulbs;
     return g;
   }
-  function castle(T, sc, x, z, toy, M) {
-    const g = new T.Group();
-    g.position.set(x, 0.15, z);
-    sc.add(g);
-    const S = (m, px, py, pz) => {
-      m.position.set(px, py, pz);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      g.add(m);
-      return m;
-    };
-    S(new T.Mesh(rbox(T, 5.2, 2.6, 3.4, 0.2), toy('#ffd3e8')), 0, 1.3, 0);
-    for (let i = -2; i <= 2; i++) S(new T.Mesh(rbox(T, 0.7, 0.5, 0.7, 0.08), toy('#ffd3e8')), i * 1.1, 2.85, 1.35);
-    const tower = (px, pz, h, r, roof) => {
-      S(new T.Mesh(new T.CylinderGeometry(r, r * 1.05, h, 28), toy('#ffc2dd')), px, h / 2, pz);
-      S(new T.Mesh(new T.ConeGeometry(r * 1.35, r * 2.6, 28), toy(roof)), px, h + r * 1.3, pz);
-      S(new T.Mesh(new T.SphereGeometry(0.16, 12, 10), toy('#ffd447')), px, h + r * 2.65, pz);
-      const flag = new T.Mesh(new T.PlaneGeometry(0.6, 0.36), M('#ff5fa2', { side: 2 }));
-      S(new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.8), M('#ffffff')), px, h + r * 2.9, pz);
-      S(flag, px + 0.3, h + r * 2.9 + 0.22, pz);
-    };
-    tower(-2.6, -0.8, 4.2, 0.85, '#8E4CC9');
-    tower(2.6, -0.8, 4.2, 0.85, '#2F7FDB');
-    tower(0, -1.2, 5.6, 1.05, '#E8333C');
-    tower(-2.6, 1.4, 3.2, 0.65, '#F48A1F');
-    tower(2.6, 1.4, 3.2, 0.65, '#2EA94E');
-    S(new T.Mesh(rbox(T, 1.3, 1.7, 0.2, 0.5), toy('#c98a4b')), 0, 0.85, 1.72);
-    for (let i = 0; i < 14; i++)
-      S(
-        new T.Mesh(
-          new T.SphereGeometry(0.13, 10, 8),
-          toy(['#E8333C', '#2F7FDB', '#F7C52A', '#2EA94E', '#8E4CC9'][i % 5]),
-        ),
-        -2.4 + i * 0.37,
-        2.35,
-        1.72,
-      );
-    for (let k = 0; k < 2; k++) {
-      const w = new T.Mesh(rbox(T, 0.8, 1, 0.1, 0.35), M('#7ec8ff', { roughness: 0.2, metalness: 0.1 }));
-      S(w, (k ? 1 : -1) * 1.5, 1.6, 1.72);
-      (g.userData.win = g.userData.win || []).push(w);
-    }
-    /* party lights that switch on for the winner */
-    const bulbs = [];
-    for (let i = 0; i < 22; i++) {
-      const a = i / 22,
-        m = new T.Mesh(
-          new T.SphereGeometry(0.12, 10, 8),
-          new T.MeshBasicMaterial({
-            color: ['#ff5fa2', '#ffd447', '#7ec8ff', '#9be37a', '#c58cff'][i % 5],
-            toneMapped: false,
-          }),
-        );
-      m.position.set(-2.6 + a * 5.2, 2.72 + Math.sin(a * Math.PI) * 0.25, 1.8);
-      m.visible = false;
-      g.add(m);
-      bulbs.push(m);
-    }
-    /* bigger bulbs, a ring of lights round the tall tower, light beams and a glowing star so the win shows in daylight */
-    bulbs.forEach(m => (m.geometry = new T.SphereGeometry(0.2, 12, 10)));
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2,
-        m = new T.Mesh(
-          new T.SphereGeometry(0.17, 10, 8),
-          new T.MeshBasicMaterial({
-            color: ['#ff5fa2', '#ffd447', '#7ec8ff', '#9be37a', '#c58cff'][i % 5],
-            toneMapped: false,
-          }),
-        );
-      m.position.set(Math.cos(a) * 1.12, 5.6, -1.2 + Math.sin(a) * 1.12);
-      m.visible = false;
-      g.add(m);
-      bulbs.push(m);
-    }
-    const beams = [];
-    [
-      ['#ff7fc0', -0.5],
-      ['#ffe27a', 0],
-      ['#9fd8ff', 0.5],
-    ].forEach(([c, a], i) => {
-      const geo = new T.CylinderGeometry(0.5, 2.2, 22, 24, 1, true);
-      geo.translate(0, 11, 0);
-      const m = new T.Mesh(
-        geo,
-        new T.MeshBasicMaterial({
-          color: c,
-          transparent: true,
-          opacity: 0.26,
-          blending: T.AdditiveBlending,
-          depthWrite: false,
-          side: 2,
-          toneMapped: false,
-        }),
-      );
-      m.position.set((i - 1) * 2.6, 3, -0.8);
-      m.rotation.z = a;
-      m.userData.a0 = a;
-      m.visible = false;
-      g.add(m);
-      beams.push(m);
-    });
-    const glowS = new T.Mesh(
-      new T.SphereGeometry(0.55, 20, 16),
-      new T.MeshBasicMaterial({ color: '#fff2a8', transparent: true, opacity: 0.9, toneMapped: false }),
-    );
-    glowS.position.set(0, 5.6 + 1.05 * 2.65 + 0.25, -1.2);
-    glowS.visible = false;
-    g.add(glowS);
-    const halo = new T.Mesh(
-      new T.SphereGeometry(1.1, 20, 16),
-      new T.MeshBasicMaterial({
-        color: '#ffd447',
-        transparent: true,
-        opacity: 0.3,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    );
-    halo.position.copy(glowS.position);
-    halo.visible = false;
-    g.add(halo);
-    g.userData.beams = beams;
-    g.userData.glow = [glowS, halo];
-    g.userData.bulbs = bulbs;
-    return g;
-  }
+
   function props(T, toy, M, tm) {
     const put = (g, m, x, y, z) => {
       m.position.set(x, y, z);
@@ -2974,7 +2815,7 @@ if (
         }
         sprinkles(g, sp, ['#2F7FDB', '#F7C52A', '#2EA94E', '#E8333C', '#ffffff', '#FF5FA2']);
         put(g, new T.Mesh(sph(0.19), gummy('#E8333C')), 0, 2.08, 0);
-        const st = put(
+        put(
           g,
           new T.Mesh(
             taperTube(
@@ -3740,7 +3581,7 @@ if (
           s.rotation.z = (a * Math.PI) / 180;
           g.add(s);
           cols.forEach((c, i) => {
-            const m = put(s, new T.Mesh(new T.BoxGeometry(0.13, h, 0.5), toy(c)), -0.2 + i * 0.13, h / 2, 0);
+            put(s, new T.Mesh(new T.BoxGeometry(0.13, h, 0.5), toy(c)), -0.2 + i * 0.13, h / 2, 0);
           });
           put(s, new T.Mesh(new T.BoxGeometry(0.54, 0.05, 0.52), M('#ffffff', { roughness: 0.9 })), 0, h + 0.02, 0);
         });
@@ -3860,7 +3701,7 @@ if (
         put(g, new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.6), M('#ff6fb5')), 0, 0.3, 0);
       },
       cookieHouse(g) {
-        /* a proper gingerbread cottage */ window.__cyCH = g;
+        /* a proper gingerbread cottage */
         const gtex = cvs(T, 128, 128, q => {
           q.fillStyle = '#c47f43';
           q.fillRect(0, 0, 128, 128);
@@ -3887,8 +3728,7 @@ if (
         gbm.wrapS = gbm.wrapT = T.RepeatWrapping;
         gbm.repeat.set(2, 2);
         const gb = toy('#ffffff', { map: gtex, bumpMap: gbm, bumpScale: 3, roughness: 0.7, clearcoat: 0.05 }),
-          /* baked dough */ ic = toy('#ffffff', { roughness: 0.28, clearcoat: 0.6 }),
-          cr = toy('#fff4ea');
+          /* baked dough */ ic = toy('#ffffff', { roughness: 0.28, clearcoat: 0.6 });
         put(g, new T.Mesh(rbox(T, 2.8, 1.7, 2.2, 0.1), gb), 0, 0.85, 0);
         const roof = new T.Shape();
         roof.moveTo(-1.85, 0);
@@ -4000,7 +3840,7 @@ if (
         }
         // gumdrops along the ridge, a peppermint in the gable, door + windows with icing frames
         for (let k = 0; k < 7; k++) {
-          const d = put(
+          put(
             g,
             new T.Mesh(
               new T.SphereGeometry(0.15, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
@@ -4119,7 +3959,7 @@ if (
         roof.lineTo(0, 1.5);
         roof.lineTo(1.8, 0);
         roof.lineTo(-1.8, 0);
-        const rm = put(
+        put(
           g,
           new T.Mesh(
             new T.ExtrudeGeometry(roof, { depth: 2.6, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08 }),
@@ -4230,7 +4070,7 @@ if (
         g.add(boat);
         put(boat, new T.Mesh(new T.ConeGeometry(0.5, 1.6, 20), toy('#e2a24c')), 0, 0.3, 0).rotation.z = Math.PI / 2;
         put(boat, new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 1.4), M('#fff')), 0, 1, 0);
-        const sail = put(boat, new T.Mesh(new T.PlaneGeometry(0.7, 0.8), M('#ff8dc1', { side: 2 })), 0.35, 1.1, 0);
+        put(boat, new T.Mesh(new T.PlaneGeometry(0.7, 0.8), M('#ff8dc1', { side: 2 })), 0.35, 1.1, 0);
       },
       worms(g) {
         if (CO) return this.worms2(g);
@@ -4518,8 +4358,8 @@ if (
   }
   // where everyone is: list of { s, xy:[x,y], lift, col, turn, stuck, mood, moving }
   function place(w, list, focus, phase, traps, dt, mvI) {
-    const { T, G } = w,
-      GN = window.GN3DG;
+    const { T } = w,
+      GN = window.GamePlayers3d;
     const now = performance.now();
     const SPR = {};
     {
@@ -5010,7 +4850,7 @@ if (
             .project(cam);
         return { a, h, z: p.z, d: c.distanceTo(v.set(p.x, y + 0.8, p.z)) };
       });
-    let hid = 0;
+
     L.forEach((g, i) => {
       const sp = w.lmS[i],
         dc = sp.center.distanceTo(c);
@@ -5037,9 +4877,7 @@ if (
         if (sc2.z < 1 && top.y < -0.12) hide = true;
       } /* big pieces in the near foreground (bottom of the picture) step aside */
       g.visible = !hide;
-      if (hide) hid++;
     });
-    if (window.__cyUBdbg) window.__cyUBdbg = { n: L.length, hid, figs: figs.length };
   }
   function camera(w, target, mode, dt, aspect) {
     const { T, cam } = w;
@@ -5084,18 +4922,6 @@ if (
       while (da > Math.PI) da -= 2 * Math.PI;
       while (da < -Math.PI) da += 2 * Math.PI;
       w.camAz += da * (1 - Math.pow(0.003, dt));
-      if (window.__mvDbg) {
-        const q = w.people && Object.values(w.people).find(p => p.f && w.mvYaw === p.yaw);
-        window.__mvDbg = {
-          a0,
-          az,
-          camAz: w.camAz,
-          s,
-          cam: [w.camP.x - target.x, w.camP.z - target.z],
-          fr: q && q.f.rotation.y,
-          fr2: q && q.f.parent && q.f.parent.rotation && q.f.parent.rotation.y,
-        };
-      }
       const ty = w.TOP + (target.y - w.TOP) * 0.45;
       P = new T.Vector3(target.x + Math.sin(w.camAz) * 5.0, ty + 2.7, target.z + Math.cos(w.camAz) * 5.0);
       Lk = new T.Vector3(target.x + Math.sin(a0) * 0.9, ty + 0.95, target.z + Math.cos(a0) * 0.9);
@@ -5103,11 +4929,7 @@ if (
       const sp = w.swapD || 4;
       P = new T.Vector3(target.x + 0.3, target.y + 2.5 + sp * 0.26, target.z + 4.1 + sp * 0.42);
       /* closer */ Lk = new T.Vector3(target.x, target.y + 1.2, target.z);
-    } else if (mode === 'ride') {
-      P = new T.Vector3(target.x + 0.45, target.y + 4.2, target.z + 6.2);
-      Lk = new T.Vector3(target.x, target.y + 0.8, target.z - 0.8);
-    } /* ride along while walking */
-    else {
+    } else {
       // the player stands low in the picture, the land ahead fills the rest
       P = new T.Vector3(target.x + 0.5, target.y + 5.4, target.z + 7.6);
       Lk = new T.Vector3(target.x, target.y + 0.9, target.z - 1.7);
@@ -5305,40 +5127,10 @@ if (
     }
   }
   // the card that was just drawn flips big in the middle of the board, then flies into its place in the side panel
-  function bigCard(el, now) {
-    const side = el.querySelector('.cyside'),
-      fl = side && side.querySelector('.cyflip.go[data-n]');
-    if (!fl) return;
-    const n = fl.getAttribute('data-n');
-    if (W.cardN === n) return;
-    const first = W.cardN === undefined;
-    W.cardN = n;
-    if (first && fl.closest('.cyset')) return;
-    const host = el.querySelector('.cytv');
-    if (!host) return;
-    host.querySelectorAll('.cy3big').forEach(x => x.remove());
-    window.__cyBigN = (window.__cyBigN || 0) + 1;
-    const box = document.createElement('div');
-    box.className = 'cy3big';
-    box.innerHTML = `<div class="cyflip go">${fl.innerHTML}</div>`;
-    host.appendChild(box);
-    const hr = host.getBoundingClientRect(),
-      k = hr.width / (host.offsetWidth || hr.width),
-      tr = fl.getBoundingClientRect(),
-      br = box.getBoundingClientRect();
-    const dx = (tr.left + tr.width / 2 - (br.left + br.width / 2)) / k,
-      dy = (tr.top + tr.height / 2 - (br.top + br.height / 2)) / k,
-      sc = tr.width / (br.width * 1.7);
-    box.style.setProperty('--dx', dx.toFixed(1) + 'px');
-    box.style.setProperty('--dy', dy.toFixed(1) + 'px');
-    box.style.setProperty('--sc', sc.toFixed(3));
-    box.classList.add('go');
-    setTimeout(() => box.remove(), 2450);
-  }
-  try {
-    {
-      const st = document.createElement('style');
-      st.textContent = `/* corner HUD like the Switch party games; the board fills the TV */
+
+  {
+    const st = document.createElement('style');
+    st.textContent = `/* corner HUD like the Switch party games; the board fills the TV */
 .cytv.cy3 .cyside{left:0!important;right:0!important;top:0!important;bottom:0!important;display:block!important;pointer-events:none}.cytv.cy3 .cyside::before{display:none}
 .cytv.cy3 .cyside .cyban{position:absolute;left:26px;top:20px;padding:8px 22px 9px;border-left-width:10px;border-radius:22px}.cytv.cy3 .cyside .cyban b{font-size:32px}.cytv.cy3 .cyside .cyban span{font-size:17px;margin-top:2px}
 .cytv.cy3 .cyside .cymid{position:absolute;right:26px;top:20px;min-height:0;gap:14px;max-width:600px;align-items:center}
@@ -5353,23 +5145,18 @@ if (
 .cytv.cy3 .cyside .cymsg{font-size:48px;padding:14px 28px}.cytv.cy3 .cyside .cymsg small{font-size:28px}.cytv.cy3 .cyside .cymid{max-width:760px}
 .cytv.cy3 .cyside .cylist{top:134px;gap:10px}.cytv.cy3 .cyside .cyrow{min-width:320px;padding:5px 22px 5px 6px}:root .cytv.cy3 .cyside .cyrow .av{width:62px!important;height:62px!important}.cytv.cy3 .cyside .cyrow b,.cytv.cy3 .cyside .cyrow .sq{font-size:36px}.cytv.cy3 .cyside .cyrow .tag{font-size:20px}
 .cytv.cy3 .cyside.many .cyrow b,.cytv.cy3 .cyside.many .cyrow .sq{font-size:32px}:root .cytv.cy3 .cyside.many .cyrow .av{width:54px!important;height:54px!important}`}`;
-      document.head.appendChild(st);
-    }
-  } catch (error) {
-    report(error);
+    document.head.appendChild(st);
   }
-  try {
+  {
     const st = document.createElement('style');
     st.textContent =
       '.cy3left{position:absolute;z-index:6;transform:translate(-50%,-100%);min-width:58px;height:58px;padding:0 10px;border-radius:29px;background:#fff;border:5px solid #E0559A;color:#2A2D3A;font:700 34px Fredoka,sans-serif;display:none;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(120,20,70,.22);pointer-events:none}.cy3left.pop{animation:cy3lp .28s ease-out}@keyframes cy3lp{0%{transform:translate(-50%,-100%) scale(1.35)}100%{transform:translate(-50%,-100%) scale(1)}}.cytv.cy3won .cycalls{display:none!important}html:has(.cy3won) .rxc{display:none!important}.cytv .lvwin{left:73.5%;top:16.5%;zoom:1.12}.cytv.cy3won .cymid{visibility:hidden}/* ribbon in the turn card place */.cy3big{position:absolute;left:31%;top:50%;width:200px;height:280px;z-index:7;pointer-events:none;transform:translate(-50%,-50%) scale(1)}.cy3big.go{animation:cy3bg 2.3s ease-in-out both}@keyframes cy3bg{0%{transform:translate(-50%,-50%) scale(.35) rotate(-8deg);opacity:0}12%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg);opacity:1}20%{transform:translate(-50%,-50%) scale(1);opacity:1}78%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--sc));opacity:.9}}.cy3big .cyflip{width:200px!important;height:280px!important;transform:scale(1.7);transform-origin:50% 50%;filter:drop-shadow(0 18px 30px rgba(42,45,58,.35))}.cy3big .cyflip>.cycard{transition:none}';
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
   API.frame = function (el, S, list, info) {
     if (!API.on || failed) return false;
     if (!W) {
-      if (!loading && window.GN3DG)
+      if (!loading && window.GamePlayers3d)
         loading = build(info.CDL)
           .then(w => {
             W = w;
@@ -5467,13 +5254,13 @@ if (
         return out;
       };
       const snap = o => o.matrixWorld.elements.map(x => x.toFixed(4)).join(',') + '#' + mk(o.material);
-      if (!window.GNB && window.__pfBatch !== 0 && !PB.d1 && pbE > 1500 && PB.f >= 8) {
+      if (!window.batchDrawing && window.oldBatchingOn !== 0 && !PB.d1 && pbE > 1500 && PB.f >= 8) {
         PB.d1 = 1;
         PB.f1 = PB.f;
         PB.s = new Map();
         for (const o of cand()) PB.s.set(o, snap(o));
       }
-      if (window.__pfBatch !== 0 && PB.s && pbE > 4000 && PB.f >= PB.f1 + 8) {
+      if (window.oldBatchingOn !== 0 && PB.s && pbE > 4000 && PB.f >= PB.f1 + 8) {
         const ok = cand().filter(o => PB.s.get(o) === snap(o));
         PB.s = null;
         const B = new Map();
@@ -5540,7 +5327,6 @@ if (
           for (const o of L) o.visible = false;
           PB.m.push({ M, L, s: L.map(snap) });
         }
-        window.__pfBatchN = PB.m.reduce((a, b) => a + b.L.length, 0) + ' meshes -> ' + PB.m.length;
       }
       if (PB.m && PB.f % 60 === 0)
         PB.m = PB.m.filter(b => {
@@ -5551,8 +5337,7 @@ if (
           return false;
         });
     } catch (e) {
-      window.__pfBatchErr = String((e && e.stack) || e).slice(0, 300);
-      window.__pfBatch = 0;
+      window.oldBatchingOn = 0;
     }
     API.W = W; /* debug hook */
     W.winOn = !!info.win;
@@ -5654,8 +5439,8 @@ if (
     } catch (error) {
       report(error);
     }
-    if (window.GNSH) window.GNSH(W.R, W.sun, { len: 30, m: 0.1 });
-    if (window.GNB) window.GNB(W.T, W.sc);
+    if (window.softShadows) window.softShadows(W.R, W.sun, { len: 30, m: 0.1 });
+    if (window.batchDrawing) window.batchDrawing(W.T, W.sc);
     W.R.render(W.sc, W.cam);
     return true;
   };

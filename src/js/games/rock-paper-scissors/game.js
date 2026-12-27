@@ -5,7 +5,7 @@ const RPS_E0 = { r: '✊', p: '✋', s: '✌️' },
     {},
     {
       get: (_, k) => {
-        const u = (window.GNART || {})['rps_' + { r: 'rock', p: 'paper', s: 'scissors' }[k]];
+        const u = (window.GameArt || {})['rps_' + { r: 'rock', p: 'paper', s: 'scissors' }[k]];
         return u ? `<img src="${u}" alt="" draggable="false">` : RPS_E0[k];
       },
     },
@@ -111,16 +111,12 @@ G.rps = {
       }
     }
     if (document.querySelector('.rpshand.shoot')) {
-      try {
-        gnFx('whoosh', { vol: 0.5 });
-        setTimeout(() => {
-          gnFx('clack');
-          const h = (g.hist || []).slice(-1)[0];
-          if (h && h.w === me) gnImpact('light');
-        }, 420);
-      } catch (e) {
-        report(e);
-      }
+      gnFx('whoosh', { vol: 0.5 });
+      setTimeout(() => {
+        gnFx('clack');
+        const h = (g.hist || []).slice(-1)[0];
+        if (h && h.w === me) gnImpact('light');
+      }, 420);
     }
   },
   async act(a, t, g) {
@@ -133,11 +129,7 @@ G.rps = {
     }
     if (!g || g.status !== 'active') return;
     if (a === 'rps-pick' && !g['pk' + me]) {
-      try {
-        gnFx('pop');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
       await store.update(g.id, { ['pk' + me]: t.dataset.k });
     }
   },

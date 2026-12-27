@@ -20,8 +20,7 @@
   const run = () => {
     raf = 0;
     try {
-      const v = V(),
-        n = v && v.firstElementChild;
+      const v = V();
       const e = v && [...v.children].find(x => /(^|\s)(tsc|gp|[a-z]+-sc)(\s|$)/.test(x.className || ''));
       if (innerWidth < 600 || !e || !document.body.classList.contains('ingame')) {
         if (el || bg) clear();

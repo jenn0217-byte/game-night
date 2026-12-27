@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -21,28 +21,24 @@ if (
  * localStorage gn-rb3d=0).
  */
 (function () {
-  if (window.RB3D) return;
+  if (window.RetroBowl3d) return;
   const off =
     /[?&]rb3d=0\b/.test(location.search) ||
     /[?&]no3d\b/.test(location.search) ||
     (() => {
-      try {
-        return localStorage.getItem('gn-rb3d') === '0';
-      } catch (_) {
-        return false;
-      }
+      return Saved.get('gn-rb3d') === '0';
     })();
   let W = null,
     loading = null,
     failed = false;
-  (window.__glk = window.__glk || []).push({
+  (window.lookQueue = window.lookQueue || []).push({
     k: 'rb3d',
     cv: () => W && W.cv,
     drop() {
       const R = W.R;
       W = null;
       loading = null;
-      window.__helms && window.__helms.clear();
+      window.helmetModels && window.helmetModels.clear();
       try {
         R.dispose();
         R.forceContextLoss();
@@ -51,12 +47,12 @@ if (
       }
     },
   });
-  window.__glkT =
-    window.__glkT ||
+  window.lookTimer =
+    window.lookTimer ||
     setInterval(() => {
       const n = performance.now(),
         a = [];
-      for (const e of window.__glk) {
+      for (const e of window.lookQueue) {
         let c = null;
         try {
           c = e.cv();
@@ -75,14 +71,10 @@ if (
       const o = a[0];
       if (n - o.t < 2e4 || o.cv().isConnected) return;
       o.t = 0;
-      (window.__glkL = window.__glkL || []).push(o.k);
-      try {
-        o.drop();
-      } catch (error) {
-        report(error);
-      }
+      (window.lookLoading = window.lookLoading || []).push(o.k);
+      o.drop();
     }, 3000);
-  const API = (window.RB3D = {
+  const API = (window.RetroBowl3d = {
     on: !off,
     get ready() {
       return !!W;
@@ -91,7 +83,7 @@ if (
       return failed;
     },
     warm() {
-      if (API.on && !failed && !W && !loading && window.GN3DG)
+      if (API.on && !failed && !W && !loading && window.GamePlayers3d)
         loading = build()
           .then(w => {
             W = w;
@@ -118,7 +110,6 @@ if (
     MID = FH / 2,
     POST = 3.08,
     YP = 2.89,
-    XP = 8.96,
     VS = 1.35,
     PH = 2.5;
   function gfxBlock(GA) {
@@ -126,7 +117,7 @@ if (
      * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact
      * shading in corners and under things (screen-space ambient occlusion), a gentle glow on the
      * brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a
-     * touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading
+     * touch more colour, soft vignette). Knob window.sceneLook: 0 = off (old look), 1 = light (no shading
      * pass), 2 = full. Default: 2 on the TV, 1 on the phone.
      */
     GA.gfx = function (R, T, scene) {
@@ -144,11 +135,7 @@ if (
       {
         const ph = innerWidth < 900 && innerHeight > innerWidth;
         GW.s = ph ? 1 : 0;
-        try {
-          GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0));
-        } catch (error) {
-          report(error);
-        }
+        GW.s = Math.max(GW.s, +(Visit.get(GW.k) || 0));
         const tk = () => {
           if (R.__gone) return;
           GW.no++;
@@ -156,7 +143,7 @@ if (
         };
         requestAnimationFrame(tk);
       }
-      window.__gfwS = GW;
+      window.lookWarmWidth = GW;
       const gwOn = () => true,
         gwFrame = () => {
           if (GW.f === GW.no) return;
@@ -172,11 +159,7 @@ if (
             if (nw - GW.t0 < 5000 && f < 40 && gwOn() && (GW.s < 3 || (GW.s < 4 && f < 24))) {
               GW.s++;
               GW.b = nw - 5500;
-              try {
-                sessionStorage.setItem(GW.k, GW.s);
-              } catch (error) {
-                report(error);
-              }
+              Visit.set(GW.k, GW.s);
             }
             GW.t0 = nw;
             GW.n = 0;
@@ -194,7 +177,7 @@ if (
           GW.sh = 1;
         };
       const lvl = () => {
-        const v = window.__gfx;
+        const v = window.sceneLook;
         return v != null
           ? +v
           : GA.gfxLvl != null
@@ -385,7 +368,7 @@ if (
         c1 = mk(w >> 2, h >> 2);
         c2 = mk(w >> 2, h >> 2);
       };
-      // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
+      // a soft rim of light around characters, and optional no-outline look (window.outlineAmount = 0)
       const RIM = '#include <opaque_fragment>';
       const rimify = m => {
         if (
@@ -417,7 +400,7 @@ if (
       };
       GA.gfxLook = scn => {
         const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < 0.3),
-          ink = night ? 1 : window.__gfxInk != null ? +window.__gfxInk : 0;
+          ink = night ? 1 : window.outlineAmount != null ? +window.outlineAmount : 0;
         scn.traverse(o => {
           if (!o.isMesh) return;
           let f = o;
@@ -449,10 +432,10 @@ if (
         if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest()))
           return r0(sc, cam); /* split screens keep the plain look */
         try {
-          if (!GA._g3 && GA.gfx3 && window.__gf) {
+          if (!GA._g3 && GA.gfx3 && window.currentWorld) {
             GA._g3 = 1;
             try {
-              GA.gfx3(R, T, sc, window.__gf());
+              GA.gfx3(R, T, sc, window.currentWorld());
             } catch (e) {
               console.warn('gfx3', e);
             }
@@ -534,7 +517,7 @@ if (
             GA.gfxErr = 1;
             console.warn('gfx', e);
           }
-          window.__gfx = 0;
+          window.sceneLook = 0;
           R.setRenderTarget(null);
           r0(sc, cam);
         }
@@ -556,7 +539,7 @@ if (
     };
   }
   async function build() {
-    const G = await window.GN3DG.load();
+    const G = await window.GamePlayers3d.load();
     if (!G) throw new Error('no 3D');
     const T = G.T;
     const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
@@ -639,23 +622,6 @@ if (
     t.anisotropy = 8;
     return t;
   }
-  function sky(T, night) {
-    return cvs(T, 16, 512, g => {
-      const gr = g.createLinearGradient(0, 0, 0, 512);
-      if (night) {
-        gr.addColorStop(0, '#060a22');
-        gr.addColorStop(0.6, '#18214a');
-        gr.addColorStop(1, '#2d2c55');
-      } else {
-        gr.addColorStop(0, '#5aa8f0');
-        gr.addColorStop(0.55, '#a9d4ff');
-        gr.addColorStop(1, '#e6f3ff');
-      }
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 16, 512);
-    });
-  }
-
   function sky(T, night) {
     return cvs(T, 16, 512, g => {
       const gr = g.createLinearGradient(0, 0, 0, 512);
@@ -1018,7 +984,7 @@ if (
    * open-face helmet in football), and a name tag + colour ring over each of you, so you can always
    * find yourself.
    */
-  const BOT_HAIR = ['#2b1d16', '#5a3825', '#8a5a33', '#c98b4a', '#e6c27a', '#1d1d24', '#a0482a'];
+
   function toyHead(T, o) {
     const s = o.s,
       head = new T.Group(),
@@ -1185,7 +1151,7 @@ if (
     sp.userData.ar = 512 / 176;
     return sp;
   }
-  // tag + ring on a player's own character (wrap = GN3DG.fig group). size in world metres.
+  // tag + ring on a player's own character (wrap = GamePlayers3d.fig group). size in world metres.
   function youMark(T, wrap, seat, w, size) {
     const L = window.L || {},
       nm = ((L.state && L.state.names) || L.names || {})[seat] || '',
@@ -1360,7 +1326,6 @@ if (
         if (!g.visible || !g.parent) return;
         g.getWorldQuaternion(qg);
         const e = A.e,
-          sd = 'R',
           out = (() => {
             const u = B.upper_armR || B.thighR;
             if (!u) return 1;
@@ -1422,7 +1387,7 @@ if (
       it.yaw = it.g.rotation.y = turnTo(it.g.userData, it.yaw, p.x, p.z);
     }
     if (LITE()) n = Math.min(n, 8);
-    const GN = window.GN3DG;
+    const GN = window.GamePlayers3d;
     if (!GN || !GN.ready) {
       for (const s of w.botSeen || []) {
         const r = GN && GN.rec(w, s);
@@ -1588,7 +1553,7 @@ if (
   /*
    * brighter stands, fans with heads who bob and jump, team banners on the stand fronts, fireworks,
    * and an orbiting close-up camera helper. Shared by Retro Soccer and Retro Bowl. Off:
-   * window.__fansOff = 1
+   * window.fansStill = 1
    */
   const FAN_SKIN = ['#F6D2B8', '#EFB88C', '#D69A62', '#B47A4E', '#8D5A3B', '#6B3F26'];
   function fansUp(w) {
@@ -1772,7 +1737,7 @@ if (
     } catch (error) {
       report(error);
     }
-    if (!w.fans || window.__fansOff) return;
+    if (!w.fans || window.fansStill) return;
     w.fanF = (w.fanF || 0) + 1;
     if (!hype && w.fanF % 2) return;
     const m4 = w.fanM || (w.fanM = new w.T.Matrix4());
@@ -2036,7 +2001,7 @@ if (
     }
   }
   function fansPlusTick(w, now, hype) {
-    if (!w.fans || !w.fansP || window.__fansOff || (!hype && w.fanF % 2)) return;
+    if (!w.fans || !w.fansP || window.fansStill || (!hype && w.fanF % 2)) return;
     const m4 = w.fanM2 || (w.fanM2 = new w.T.Matrix4()),
       v = new w.T.Vector3();
     for (const F of w.fans) {
@@ -2555,8 +2520,6 @@ if (
       pants = M(P.W, 0.5),
       sock = M(P.K || P.J, 0.6),
       skin = M(sk, 0.5),
-      hel = M(P.H, 0.22, { metalness: 0.15 }),
-      mask = M(P.M || '#ddd', 0.3),
       boot = M('#1b1b1f', 0.35);
     const Pm = (geo, mat, x, y, z, par) => {
       const m = new T.Mesh(geo, mat);
@@ -2656,9 +2619,7 @@ if (
   function armsHook(w) {
     if (w.armsHk) return;
     w.armsHk = 1;
-    const prev = w.sc.onBeforeRender,
-      q = new w.T.Quaternion(),
-      ax = new w.T.Vector3();
+    const prev = w.sc.onBeforeRender;
     w.sc.onBeforeRender = function () {
       if (prev) prev.apply(this, arguments);
       w.armsSaved = [];
@@ -2955,7 +2916,7 @@ if (
       R = info,
       PAL = R.PAL,
       CUR = R.CUR,
-      GN = window.GN3DG;
+      GN = window.GamePlayers3d;
     w.frameN = (w.frameN || 0) + 1;
     wxSet(w, info.wx);
     wxTick(w, now, dt);
@@ -3221,7 +3182,6 @@ if (
       return { x: m.x0 + (sx - m.x0) * ee, y: m.y0 + (sy - m.y0) * ee, vx: e < 1 ? 6 : 0, vy: 0, k: m.k };
     };
     (S.O || []).forEach((p, i) => {
-      const isO = !!(oSeat && p === S.car && false);
       const f = figOf(
         w,
         'O' + i,
@@ -3627,7 +3587,7 @@ if (
         );
       });
       {
-        const GN2 = window.GN3DG,
+        const GN2 = window.GamePlayers3d,
           wsd =
             wp &&
             seats.find((s2, i) => {
@@ -3749,7 +3709,7 @@ if (
     }
     w.sun.target.position.copy(w.camL);
     figCull(w);
-    window.GNB && window.GNB(w.T, w.sc);
+    window.batchDrawing && window.batchDrawing(w.T, w.sc);
     /* a long phone held sideways gets a wider picture, no dark strips */ if (
       document.documentElement.classList.contains('tv3d')
     ) {
@@ -3894,7 +3854,7 @@ if (
     const pe = set('.pop', S.pop ? `<b>${esc(nice(S.pop.head || 'New record!'))}</b>${esc(S.pop.txt)}` : '');
     pe.classList.toggle('on', !!S.pop);
   }
-  try {
+  {
     const st = document.createElement('style');
     st.textContent = `
 .rb3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}.rbtv.rb3 #arccv{visibility:hidden}.rbtv.rb3{background:#2f7a2a}
@@ -3913,14 +3873,12 @@ if (
 .rb3hud .km{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:520px;height:30px;border-radius:999px;background:#ff5a6a;border:5px solid #2A2D3A;opacity:0;overflow:visible;box-shadow:0 6px 16px rgba(0,0,0,.3)}.rb3hud .km.on{opacity:1}.rb3hud .km .g{position:absolute;top:0;bottom:0;background:#5fe09a}.rb3hud .km .m{position:absolute;top:-12px;width:8px;height:44px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #2A2D3A}
 .rb3hud .pop{position:absolute;left:28px;bottom:100px;background:#fff;color:#2A2D3A;border-radius:20px;padding:10px 20px;font-size:22px;font-weight:600;opacity:0;transition:opacity .2s;border:4px solid #5fe09a}.rb3hud .pop.on{opacity:1}.rb3hud .pop b{display:block;font-family:"Lavi Display",sans-serif;font-weight:400;color:#2f9a55}`;
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
   // tvdraw: is 3D ready to draw this frame? (loads it the first time)
   API.want = function () {
     if (!API.on || failed) return false;
     if (!W) {
-      if (!loading && window.GN3DG)
+      if (!loading && window.GamePlayers3d)
         loading = build()
           .then(w => {
             W = w;

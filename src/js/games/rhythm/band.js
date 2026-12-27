@@ -1,6 +1,6 @@
 /* Rhythm Rock band: real public-domain songs played by a built-in band (no files, all made on the fly) */
 (() => {
-  if (window.RKE) return;
+  if (window.RhythmEngine) return;
   const NI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   const mid = s => {
     const m = /^([A-G])([#b]?)(\d)$/.exec(s);
@@ -932,7 +932,6 @@
     if (key[0] === 'P' || key[0] === 'M') {
       const mute = key[0] === 'M',
         dur = mute ? 0.28 : 2,
-        f = hz(m),
         y = new Float32Array(Math.floor(sr * dur));
       [
         [0, 1],
@@ -1134,5 +1133,5 @@
       for (const n of P.notes) play(X, 'L' + n.m, t0 + n.t, 0.85 * (song.lv || 1), 'ld', n.d, 1);
     return { buf: await C.startRendering(), P };
   }
-  window.RKE = { SONGS, build, bufs, mixer, play, evPlay, render, MINGAP };
+  window.RhythmEngine = { SONGS, build, bufs, mixer, play, evPlay, render, MINGAP };
 })();

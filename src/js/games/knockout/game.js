@@ -182,11 +182,7 @@ G.knock = {
           A[i] ? [Math.round(A[i][0] * 100) / 100, Math.round(A[i][1] * 100) / 100] : [0, 0],
         );
       if (!Object.keys(A).length && !confirm2('knock')) return;
-      try {
-        gnFx('pop');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
       const ng = { ...g, ['a' + me]: arr },
         p = koResolve(ng);
       if (S) S.aims = {};
@@ -263,11 +259,7 @@ TCVD.knock = {
     }
     const k = (Math.min(1, len / 28) * KO.VMAX) / len;
     S.aims[D.i] = [dx * k, dy * k];
-    try {
-      gnFx('tick');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tick');
   },
   draw(c, S, t) {
     const g = S.g,
@@ -295,7 +287,7 @@ TCVD.knock = {
       ce = this.m(S, 50, 50);
     IceFloe.floe(c, 0, ce[0], ce[1], R, '#3AA6E0', t);
     if (S.br && !IceFloe.breakOff(c, 0, ce[0], ce[1], 1, S.br, performance.now())) S.br = null;
-    const PI = window.GNART || {},
+    const PI = window.GameArt || {},
       pgImg = k => {
         TCVD.knock._im = TCVD.knock._im || {};
         let i = TCVD.knock._im[k];
@@ -388,7 +380,7 @@ TCVD.knock = {
         ang = Math.atan2(v[1] * s * IceFloe.TILT, v[0] * s);
       IceFloe.arrow(c, X, Y, ang, KO.PR + L, 0.95, col, KO.PR * 0.6);
     };
-    if (window.__wkKoWater) __wkKoWater(c, S, t, puck);
+    if (window.knockoutWater) knockoutWater(c, S, t, puck);
     if (P) {
       const el = Math.max(0, (performance.now() - P.t0) / 1000),
         ff = el / (KO.DT * 2),
@@ -446,12 +438,8 @@ TCVD.knock = {
       const hs = (F.hit || []).filter(s => s / 2 <= fi).length;
       if (hs > P.hits) {
         P.hits = hs;
-        if (window.__wkKoHit) __wkKoHit(S, P, f, F[Math.max(0, Math.min(NF, fi) - 2)]);
-        try {
-          gnFx('clack', { vol: 0.7 });
-        } catch (e) {
-          report(e);
-        }
+        if (window.knockoutCrash) knockoutCrash(S, P, f, F[Math.max(0, Math.min(NF, fi) - 2)]);
+        gnFx('clack', { vol: 0.7 });
       }
       P.r.order.forEach(([p, i], k) => {
         let q = f[k];
@@ -477,7 +465,7 @@ TCVD.knock = {
           }
         } else puck(q[0], q[1], p, 1, 1, mo);
       });
-      if (window.__wkKoTop) __wkKoTop(c, S, P, ff);
+      if (window.knockoutTopLayer) knockoutTopLayer(c, S, P, ff);
       if (performance.now() < P.t0) {
         const pop = 1 - Math.pow(1 - Math.min(1, (performance.now() - P.t0 + KO.REVEAL) / 400), 3);
         for (const [p, aims] of [
@@ -492,11 +480,7 @@ TCVD.knock = {
       if (fi >= F.length + 24) {
         S.play = null;
         if (P.R > g.R) S.br = { t: performance.now(), R0: P.R, R1: g.R };
-        try {
-          gnFx('swish', { vol: 0.5 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('swish', { vol: 0.5 });
       }
       return;
     }
@@ -560,7 +544,7 @@ document.addEventListener(
     const b = e.target.closest && e.target.closest('[data-act=new]');
     if (!b || b.dataset.k !== 'knock') return;
     const K = TCVD.knock,
-      A = window.GNART || {};
+      A = window.GameArt || {};
     K._im = K._im || {};
     for (const k of ['pg_stand_p', 'pg_stand_b'])
       if (!K._im[k] && A[k]) {

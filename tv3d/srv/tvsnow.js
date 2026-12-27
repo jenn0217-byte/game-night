@@ -503,7 +503,7 @@ function startSim(st, ctx) {
   let lastV = st.ver,
     snapN = 0;
   if (st.hbT)
-    ctx.cancel(st.hbT); /* a pause or a stall of 3 s no longer ends the fight for good, the beat starts it again */
+    ctx.cancel(st.hbT); /* a pause or a stall of 3 s does not end the fight for good, the beat starts it again */
   st.hb = Date.now();
   const beat = () => {
     st.hb = Date.now();

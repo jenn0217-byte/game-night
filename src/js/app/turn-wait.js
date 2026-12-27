@@ -6,7 +6,7 @@
  * checks: Table Canvas games (TCV), bowling/archery replays, Sea Battle replay, finite CSS animations
  * inside #view.
  */
-const GNTW = {
+const TurnWait = {
   id: null,
   prev: null,
   t0: 0,
@@ -23,7 +23,7 @@ const GNTW = {
       return !!(A && !A.done);
     },
     pool: g => {
-      const st = GNTW.cvSt(g);
+      const st = TurnWait.cvSt(g);
       return !!(st && st.sim);
     },
     memory: g => !!(ui.g && ui.g.mmMiss && Date.now() < ui.g.mmMiss.until),
@@ -67,11 +67,7 @@ const GNTW = {
     } catch (e) {
       report(e);
     }
-    try {
-      if (g.type === 'battle' && ui.g && ui.g.rp) return true;
-    } catch (e) {
-      report(e);
-    }
+    if (g.type === 'battle' && ui.g && ui.g.rp) return true;
     try {
       const f = this.extra[g.type];
       if (f && f(g)) return true;
@@ -158,12 +154,8 @@ const GNTW = {
     if (dg && g.status === 'active' && g.turn === me)
       setTimeout(
         () => {
-          try {
-            const c = cur();
-            if (c && c.id === was && c.turn === me && c.status === 'active') gnSfx('ding');
-          } catch (e) {
-            report(e);
-          }
+          const c = cur();
+          if (c && c.id === was && c.turn === me && c.status === 'active') gnSfx('ding');
         },
         quick ? 0 : 60,
       );
@@ -183,12 +175,8 @@ const GNTW = {
       const id = this.id;
       this.stop();
       setTimeout(() => {
-        try {
-          const c = cur();
-          if (c && c.id === id && c.turn === me && c.status === 'active') gnSfx('ding');
-        } catch (e) {
-          report(e);
-        }
+        const c = cur();
+        if (c && c.id === id && c.turn === me && c.status === 'active') gnSfx('ding');
       }, 0);
       return g;
     }
@@ -200,7 +188,7 @@ const GNTW = {
   document.addEventListener(
     ev,
     e => {
-      if (!GNTW.id) return;
+      if (!TurnWait.id) return;
       const v = document.getElementById('view'),
         t = e.target;
       if (!v || !t || !t.closest || !v.contains(t)) return;
@@ -210,7 +198,7 @@ const GNTW = {
        */
       if (!(t.tagName === 'CANVAS' || t.tagName === 'canvas' || t.closest('#cv-host,#tcvhost,.tcvhost'))) return;
       const g = cur();
-      if (!GNTW.on(g) || !GNTW.mask) return;
+      if (!TurnWait.on(g) || !TurnWait.mask) return;
       e.stopPropagation();
       if (e.cancelable && ev !== 'touchstart') e.preventDefault();
     },
@@ -221,18 +209,18 @@ const GNTW = {
 document.addEventListener(
   'pointerdown',
   e => {
-    if (!GNTW.id || !GNTW.mask) return;
+    if (!TurnWait.id || !TurnWait.mask) return;
     const v = document.getElementById('view'),
       t = e.target;
     if (!v || !t || !v.contains(t)) return;
-    if (performance.now() - GNTW.t0 > 1200)
+    if (performance.now() - TurnWait.t0 > 1200)
       setTimeout(() => {
-        if (GNTW.id) GNTW.end(false);
+        if (TurnWait.id) TurnWait.end(false);
       }, 0);
   },
   true,
 );
-window.GNTW = GNTW;
+window.TurnWait = TurnWait;
 
 const GNSTL = {
   q: '.tcap,.fpill,.fhelp,.dab,.fcard,.dcap,.fcap,.icap,.gp-sheet,.mtpiece.new,.fmsg small,.lp-pill',
@@ -307,7 +295,7 @@ function plainRender() {
     ae = document.activeElement,
     fid = ae && ae.id && v.contains(ae) ? ae.id : null,
     pos = fid ? ae.selectionStart : null;
-  const g = GNTW.view(cur());
+  const g = TurnWait.view(cur());
   let stl = null;
   try {
     stl = GNSTL.snap(v);
@@ -333,7 +321,7 @@ function plainRender() {
     document.documentElement.classList.add('ingame');
     {
       const T = G[g.type],
-        M = T.morph && window.gnMorph && window.gnMorph.begin ? window.gnMorph : null;
+        M = T.morph && window.morphInto && window.morphInto.begin ? window.morphInto : null;
       if (!M) v.innerHTML = T.view(g);
       else {
         const can = v.__mg === g.id,
@@ -562,16 +550,16 @@ document.addEventListener('click', async e => {
       return;
     case 'ch-back': {
       const E = CH.editing();
-      if (E.dirty && !window.__gnW && !window.__chKeep) {
+      if (E.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
         gnKeepAsk();
         return;
       }
-      window.__chKeep = 0;
+      window.leaveWithoutAsking = 0;
       if (E.dirty) {
         const d = CH.save();
         store.setChar(me, d);
-        if (window.__gnW) {
-          window.__gnW = 0;
+        if (window.skippedWelcome) {
+          window.skippedWelcome = 0;
           gnSaved();
           return;
         }
@@ -585,8 +573,8 @@ document.addEventListener('click', async e => {
     case 'ch-save': {
       const d = CH.save();
       await gnSoon(store.setChar(me, d));
-      if (window.__gnW) {
-        window.__gnW = 0;
+      if (window.skippedWelcome) {
+        window.skippedWelcome = 0;
         gnSaved();
         return;
       }
@@ -600,11 +588,7 @@ document.addEventListener('click', async e => {
     }
     case 'dark': {
       const on = !document.documentElement.classList.contains('dark');
-      try {
-        localStorage.setItem('gn-dark', on ? 'on' : 'off');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-dark', on ? 'on' : 'off');
       gnDark();
       render();
       return;
@@ -625,11 +609,7 @@ document.addEventListener('click', async e => {
       await wpTurnOn();
       return;
     case 'wp-x':
-      try {
-        localStorage.setItem('gn-wp-x', '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-wp-x', '1');
       render();
       return;
     case 'wp-test': {
@@ -661,31 +641,20 @@ document.addEventListener('click', async e => {
     }
     case 'set-hc': {
       const on = t.dataset.v === 'on';
-      try {
-        localStorage.setItem('gn-hc', on ? '1' : '0');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-hc', on ? '1' : '0');
       document.documentElement.classList.toggle('hc', on);
       render();
       return;
     }
     case 'set-fast':
-      try {
-        localStorage.setItem('gn-fast', t.dataset.v === 'on' ? '1' : '0');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-fast', t.dataset.v === 'on' ? '1' : '0');
       render();
       return;
     case 'set-buzz':
       gnBuzz(t.dataset.v === 'on');
-      if (t.dataset.v === 'on')
-        try {
-          navigator.vibrate(30);
-        } catch (e) {
-          report(e);
-        }
+      if (t.dataset.v === 'on') {
+        navigator.vibrate(30);
+      }
       render();
       return;
     case 'set-snd':
@@ -694,27 +663,19 @@ document.addEventListener('click', async e => {
       return;
     case 'set-mus':
       try {
-        GNMUS.set(t.dataset.v);
+        MenuMusic.set(t.dataset.v);
       } catch (e) {
         report(e);
       }
       render();
       return;
     case 'set-dark':
-      try {
-        localStorage.setItem('gn-dark', t.dataset.v);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-dark', t.dataset.v);
       gnDark();
       render();
       return;
     case 'set-hol':
-      try {
-        localStorage.setItem('gn-hol', t.dataset.v);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-hol', t.dataset.v);
       render();
       return;
     case 'set-editlist':
@@ -735,9 +696,9 @@ document.addEventListener('click', async e => {
       render();
       return;
     case 'mute':
-      gnMute(!GN_SND.muted);
-      if (!GN_SND.muted) gnSfx('ding');
-      toast(GN_SND.muted ? 'Sound and vibration off' : 'Sound and vibration on');
+      gnMute(!SoundState.muted);
+      if (!SoundState.muted) gnSfx('ding');
+      toast(SoundState.muted ? 'Sound and vibration off' : 'Sound and vibration on');
       renderChips();
       return;
     case 'home-edit':
@@ -773,19 +734,11 @@ document.addEventListener('click', async e => {
       const k = t.dataset.k || null;
       if (!k || k === window.GN_ROOM) {
         ui.roomF = k;
-        try {
-          sessionStorage.setItem('gn-roomf', k || '');
-        } catch (e) {
-          report(e);
-        }
+        Visit.set('gn-roomf', k || '');
         render();
         return;
       }
-      try {
-        sessionStorage.setItem('gn-roomf', k);
-      } catch (e) {
-        report(e);
-      }
+      Visit.set('gn-roomf', k);
       roomSwitch(k, { tab: 'play' });
       return;
     }
@@ -894,7 +847,7 @@ document.addEventListener('click', async e => {
       return;
     case 'tour-done':
       try {
-        localStorage.setItem('gn-tour-' + ui.tour.pk, '1');
+        Saved.set('gn-tour-' + ui.tour.pk, '1');
       } catch (e) {
         report(e);
       }
@@ -903,7 +856,7 @@ document.addEventListener('click', async e => {
       return;
     case 'tour-game': {
       try {
-        localStorage.setItem('gn-tour-' + ui.tour.pk, '1');
+        Saved.set('gn-tour-' + ui.tour.pk, '1');
       } catch (e) {
         report(e);
       }
@@ -972,11 +925,7 @@ document.addEventListener('click', async e => {
     }
     case 'cat':
       catSel = t.dataset.c;
-      try {
-        localStorage.setItem('gn2-cat', catSel);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn2-cat', catSel);
       render();
       return;
     case 'res-all':
@@ -1124,7 +1073,7 @@ document.addEventListener('click', async e => {
       }
       me = t.dataset.p;
       try {
-        localStorage.setItem('gn2-me', me);
+        Saved.set('gn2-me', me);
         const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
         if (rr) {
           rr.seat = me;

@@ -1,10 +1,6 @@
 (function () {
   var R = document.documentElement;
-  try {
-    if (localStorage.getItem('gn-bigtext') === '1') R.classList.add('gnbig');
-  } catch (e) {
-    report(e);
-  }
+  if (Saved.get('gn-bigtext') === '1') R.classList.add('gnbig');
   var C = [
     ['Made by', ['Jen']],
     ['Lavi', ['3D cat model by JonasDichelle (Blend Swap 18519, CC-BY 4.0)']],
@@ -30,11 +26,7 @@
       if (t.dataset.ppbig != null) {
         var b = t.dataset.ppbig === '1';
         R.classList.toggle('gnbig', b);
-        try {
-          localStorage.setItem('gn-bigtext', b ? '1' : '0');
-        } catch (e) {
-          report(e);
-        }
+        Saved.set('gn-bigtext', b ? '1' : '0');
         var p = t.parentNode;
         [].forEach.call(p.children, function (x) {
           x.classList.toggle('on', x === t);

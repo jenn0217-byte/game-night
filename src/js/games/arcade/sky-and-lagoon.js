@@ -3,25 +3,13 @@
   if (window.skySkinReady) return;
   window.skySkinReady = 1;
   const RM = () => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return GN_RM;
   };
   const fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     buzz = m => {
-      try {
-        navigator.vibrate(m);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(m);
     };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, k) => {
@@ -132,13 +120,13 @@
     return v;
   };
   const wrapY = (y, m) => ((y % m) + m) % m;
-  window.__wkSky = function (c, S, t) {
+  window.hopperSky = function (c, S, t) {
     const H = S.H,
       up = -S.top + (S.top0 || 0),
       h = Math.max(0, up);
     S._dt = tick(S, t);
-    const ZN = window.__zn && __zn.on.hopper,
-      SK = ZN ? __zn.sky : SKY;
+    const ZN = window.ArcadeScenery && ArcadeScenery.on.hopper,
+      SK = ZN ? ArcadeScenery.sky : SKY;
     let i = 0;
     while (i < SK.length - 2 && h > SK[i + 1][0]) i++;
     const A = SK[i],
@@ -200,7 +188,7 @@
         c.fill();
       }
     }
-    if (ZN) __zn.hop(c, S, t, h);
+    if (ZN) ArcadeScenery.hop(c, S, t, h);
     /* clouds, three depths */
     const v = cloud(),
       m = H + 44;
@@ -283,12 +271,12 @@
       }
     };
   }
-  window.__wkHopFx = (c, S) => parts(c, S, S._dt || 0.016, S.top);
-  window.__wkHopSq = S => {
+  window.hopperEffects = (c, S) => parts(c, S, S._dt || 0.016, S.top);
+  window.hopperSquash = S => {
     const e = S._sq == null ? 1 : (S.t - S._sq) / 0.16;
     return e >= 1 || e < 0 ? 0 : Math.sin(e * Math.PI);
   };
-  window.__wkPill = pill;
+  window.scorePill = pill;
 
   /* Bubble Shooter */
   /* modelled pictures; null until one is ready, so the old drawing shows meanwhile */
@@ -308,7 +296,7 @@
         if (!done) {
           done = 1;
           try {
-            for (const n in window.GNART || {}) if (L[k].test(n)) __gip(n);
+            for (const n in window.GameArt || {}) if (L[k].test(n)) gamePicture(n);
           } catch (e) {
             report(e);
           }
@@ -318,11 +306,11 @@
     }
   })();
   const PIC = {};
-  window.__wkPic = n => {
-    const u = (window.GNART || {})[n];
+  window.arcadePicture = n => {
+    const u = (window.GameArt || {})[n];
     if (!u) return null;
     let o = PIC[n];
-    if (!o) o = PIC[n] = __gip(n);
+    if (!o) o = PIC[n] = gamePicture(n);
     return o.complete && o.naturalWidth ? o : null;
   };
   let lag = null,
@@ -354,12 +342,12 @@
     };
     br(x, y, -Math.PI / 2, s * 0.5, s * 0.16);
   };
-  window.__wkLagoon = function (c, S) {
+  window.drawLagoon = function (c, S) {
     const H = S.H,
       k = ARS.k * ARS.dpr,
-      C1 = __wkPic('wk_cor1'),
-      C2 = __wkPic('wk_cor2'),
-      ST = __wkPic('wk_star'),
+      C1 = arcadePicture('wk_cor1'),
+      C2 = arcadePicture('wk_cor2'),
+      ST = arcadePicture('wk_star'),
       id = H.toFixed(1) + '|' + k.toFixed(2) + (C1 && C2 && ST ? 'p' : '');
     if (lk !== id) {
       lk = id;
@@ -450,7 +438,7 @@
         p = ((t * Math.abs(sp) + i * 61) % L) - 16,
         x = sp > 0 ? p : 100 - p,
         y = H * y0 + Math.sin(t * 1.5 + i) * 1.5,
-        FP = __wkPic('wk_fish');
+        FP = arcadePicture('wk_fish');
       c.save();
       if (FP) {
         c.globalAlpha = 0.92;
@@ -486,7 +474,7 @@
       c.restore();
     }
   };
-  window.__wkBubFx = (c, S, t) => parts(c, S, tick(S, t || performance.now()));
+  window.bubbleEffects = (c, S, t) => parts(c, S, tick(S, t || performance.now()));
   const U = ARC.bubble;
   if (U) {
     const l0 = U.land;
@@ -525,12 +513,8 @@
       'Pop with every shot to build a streak for extra points.',
       'The ceiling drops every 6 shots. It wobbles right before it does.',
     ];
-    try {
-    } catch (e) {
-      report(e);
-    }
   }
-  window.__wkBubOff = S => {
+  window.bubbleOffset = S => {
     let x = 0;
     if (S._shk2) {
       S._shk2 *= 0.86;
@@ -540,7 +524,7 @@
     if (!RM() && !S.ball && S.shots > 0 && (BUB.SHOTS - S.shots) % 6 === 5) x += Math.sin((S.t || 0) * 26) * 0.32;
     return x;
   };
-  window.__wkBubLow = S => {
+  window.bubbleLowest = S => {
     let y = 0;
     for (let r = S.g.length - 1; r >= 0 && !y; r--) if (S.g[r].some(v => v != null)) y = bubXY(S, r, 0)[1];
     return y > S.H - 26 - bubR() * 4.4;
@@ -550,16 +534,15 @@
    * rainbow bubble for a streak, tap the next bubble to swap.
    */
   if (U) {
-    const K = 2,
-      W82 = [
-        ['aaaaaaaaa', 'abbaabba', 'abbbbbbba', 'abbbbbba', 'aabbbbbaa', 'ccabbacc', 'cccabaccc'],
-        ['aabbccdda', 'abbccdda', 'ddaabbccd', 'daabbccd', 'ccddaabbc', 'cddaabbc', 'bbccddaab'],
-        ['aaaabaaaa', 'aaabbaaa', 'abbbbbbba', 'aabbbbaa', 'aabbcbbaa', 'ddccccdd', 'dddcccddd'],
-        ['aaaaaaaaa', 'bbbbbbbb', 'bccccccca', 'bcdddddc', 'bcdeeedcb', '.cdeedc.', '..cdedc..'],
-        ['abcabcabc', 'abbccabb', 'ab.bc.ab.', 'ab.cc.ab', 'dd.dd.dd.', 'ed.de.ed', 'e..e..e..'],
-        ['aaaaaaaaa', 'abaaaaba', 'abbacabba', 'abbccbba', 'ddbcccbdd', '.ddbbdd.', '...ddd...'],
-        ['aabbaabba', 'ccddccdd', 'ccddccddc', 'aabbaabb', 'aabbaabba', 'eeddeedd', 'eeddeedde'],
-      ];
+    const W82 = [
+      ['aaaaaaaaa', 'abbaabba', 'abbbbbbba', 'abbbbbba', 'aabbbbbaa', 'ccabbacc', 'cccabaccc'],
+      ['aabbccdda', 'abbccdda', 'ddaabbccd', 'daabbccd', 'ccddaabbc', 'cddaabbc', 'bbccddaab'],
+      ['aaaabaaaa', 'aaabbaaa', 'abbbbbbba', 'aabbbbaa', 'aabbcbbaa', 'ddccccdd', 'dddcccddd'],
+      ['aaaaaaaaa', 'bbbbbbbb', 'bccccccca', 'bcdddddc', 'bcdeeedcb', '.cdeedc.', '..cdedc..'],
+      ['abcabcabc', 'abbccabb', 'ab.bc.ab.', 'ab.cc.ab', 'dd.dd.dd.', 'ed.de.ed', 'e..e..e..'],
+      ['aaaaaaaaa', 'abaaaaba', 'abbacabba', 'abbccbba', 'ddbcccbdd', '.ddbbdd.', '...ddd...'],
+      ['aabbaabba', 'ccddccdd', 'ccddccddc', 'aabbaabb', 'aabbaabba', 'eeddeedd', 'eeddeedde'],
+    ];
     const lvl = S => {
       const w = S.wv,
         rn = S.rnd,
@@ -680,7 +663,7 @@
       }
       return b == null ? bubColors(S)[0] || 0 : b;
     };
-    const sim = (window.__wkBubSim = (S, a) => {
+    const sim = (S, a) => {
       const R = bubR();
       let x = 50,
         y = S.H - 12,
@@ -711,8 +694,8 @@
       if (!q) return { P, q: null, g: [] };
       const col = S.cur === 5 ? wild(S, q) : S.cur;
       return { P, q, g: group(S, q[0], q[1], col) };
-    });
-    window.__wkAim = (c, S, sx, sy, R) => {
+    };
+    window.bubbleAim = (c, S, sx, sy, R) => {
       const a = Math.max(-Math.PI + 0.17, Math.min(-0.17, Math.atan2(S.aim.y - sy, S.aim.x - sx))),
         key = a.toFixed(4) + S.shots + S.cur + S.top,
         M = S._sm && S._sm.key === key ? S._sm : (S._sm = Object.assign(sim(S, a), { key })),
@@ -862,7 +845,7 @@
     };
     /* the rainbow bubble's picture */
     const rb = () => {
-      const K = window.__bubSpr || (window.__bubSpr = {});
+      const K = window.bubbleSprites || (window.bubbleSprites = {});
       if (K[5]) return;
       const sp = (K[5] = document.createElement('canvas'));
       sp.width = sp.height = 96;
@@ -902,7 +885,7 @@
       q.fill();
     };
     const fish = (c, x, y, w, dir, rot, al) => {
-      const P = __wkPic('wk_fish');
+      const P = arcadePicture('wk_fish');
       c.save();
       c.globalAlpha = al == null ? 1 : al;
       c.translate(x, y);
@@ -922,7 +905,7 @@
       }
       c.restore();
     };
-    window.__wkFishIn = (c, S, x, y, R, v) => {
+    window.bubbleFish = (c, S, x, y, R, v) => {
       const g = c.createRadialGradient(x - R * 0.3, y - R * 0.35, 0, x, y, R * 0.86);
       g.addColorStop(0, 'rgba(255,255,255,.98)');
       g.addColorStop(1, 'rgba(214,241,255,.94)');
@@ -939,9 +922,9 @@
       c.fill();
     };
     /* each wave has its own light: day, sunset, night with glowing jellyfish */
-    const g0 = window.__wkLagoon,
+    const g0 = window.drawLagoon,
       TN = [null, ['rgba(255,176,120,.5)', 'rgba(255,120,170,.42)'], ['rgba(24,28,110,.72)', 'rgba(58,24,120,.6)']];
-    window.__wkLagoon = (c, S) => {
+    window.drawLagoon = (c, S) => {
       g0(c, S);
       const T = TN[(S.wv || 0) % 3];
       if (!T || S.wv == null) return;
@@ -1006,7 +989,7 @@
         T = S.t || 0;
       /* six lights on the ceiling: how many shots until it drops */ if (!S.over) {
         const u = (BUB.SHOTS - S.shots) % 6,
-          y = S.top - 1.5 + (window.GNBUB ? GNBUB.gy(S) : 0);
+          y = S.top - 1.5 + (window.BubbleMotion ? BubbleMotion.gy(S) : 0);
         c.fillStyle = '#fff';
         c.beginPath();
         c.roundRect(37, y - 1.9, 26, 3.8, 1.9);
@@ -1159,11 +1142,11 @@
       return shell;
     };
     const ARS_K = () => {
-      const A = window.__ars && window.__ars();
+      const A = window.arcadeState && window.arcadeState();
       return A && A.k ? A.k * A.dpr : 6;
     };
     const lowGlow = (c, S) => {
-      if (S.over || !__wkBubLow(S)) return;
+      if (S.over || !bubbleLowest(S)) return;
       const a = RM() ? 0.3 : 0.22 + 0.16 * Math.sin((S.t || 0) * 7);
       for (const [x0, x1] of [
         [0, 16],
@@ -1191,7 +1174,7 @@
       if (S.wv == null) return;
       const H = S.H,
         T = S.t || 0,
-        top = S.top + (window.GNBUB ? GNBUB.gy(S) : 0);
+        top = S.top + (window.BubbleMotion ? BubbleMotion.gy(S) : 0);
       if (top > 3.4) {
         const sh = shells(),
           hh = top - 3;
@@ -1215,7 +1198,7 @@
       if (!S.over) {
         const has = S.cur === 5 || S.nxt === 5,
           n = has ? 3 : (S._cb || 0) % 3,
-          K = window.__bubSpr && window.__bubSpr[5];
+          K = window.bubbleSprites && window.bubbleSprites[5];
         for (let i = 0; i < 3; i++) {
           c.fillStyle = i < n ? '#FF5C9E' : '#F3DCE6';
           c.beginPath();
@@ -1287,14 +1270,10 @@
       'Pop three shots in a row for a rainbow bubble. It matches any color.',
       'The ceiling drops every 6 shots. Clear the board and the next wave comes.',
     ];
-    try {
-    } catch (e) {
-      report(e);
-    }
   }
 
   /* Rhythm Rock: moving stage lights, a cheering crowd, sparks on every hit */
-  window.__wkRockBg = function (c, S) {
+  window.rockStageLights = function (c, S) {
     const H = S.H,
       b = ((S.t || 0) * (S.bpm || 120)) / 60,
       pu = RM() ? 0.4 : Math.pow(1 - (((b % 1) + 1) % 1), 2),
@@ -1321,11 +1300,11 @@
       c.fill();
     }
     c.restore();
-    if (window.__wkRockStage)
+    if (window.rockStagePicture)
       try {
-        __wkRockStage(c, S);
+        rockStagePicture(c, S);
       } catch (e) {
-        window.__wkRockStage = null;
+        window.rockStagePicture = null;
         console.warn('rock stage', e);
       }
     const y0 = H * 0.36 + 3.5;
@@ -1358,7 +1337,7 @@
     c.fillStyle = g;
     c.fillRect(0, y0 + 3, 100, H - y0);
   };
-  window.__wkRockFx = function (c, S, R, CO, t) {
+  window.rockStageEffects = function (c, S, R, CO, t) {
     const f = S.flash;
     if (f && f !== S._fl) {
       S._fl = f;

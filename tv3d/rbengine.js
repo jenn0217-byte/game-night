@@ -1,44 +1,27 @@
 /* Made by tools/one-phone-screens.js from public/games/rbengine.js. Do not edit here. */
 /* Do not edit here. */
 (function () {
-  try {
+  {
     const st = document.createElement('style');
-    st.textContent =
-      "";
+    st.textContent = '';
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
   const ARC = { qb: {} },
-    RULES = {},
-    G = { qb: { view() {}, act() {}, myMove() {}, sub() {} } };
+    RULES = {};
   let ARS = { k: 1 };
   const me = 'p1',
     other = s => (s === 'p1' ? 'p2' : 'p1'),
-    nameOf = s => (window.L && L.names && L.names[s]) || s,
-    esc = s => String(s);
+    nameOf = s => (window.L && L.names && L.names[s]) || s;
   const FXM = { tok: 'tick', whoosh: 'whoosh', thup: 'pop', clunk: 'ding', thunk: 'buzz', beep: 'tick' };
   const gnFx = k => {
-      try {
-        const n = FXM[k];
-        if (n && window.L && L.sfx) L.sfx(n);
-      } catch (error) {
-        report(error);
-      }
+      const n = FXM[k];
+      if (n && window.L && L.sfx) L.sfx(n);
     },
     gnImpact = k => {
-      try {
-        L.sfx(k === 'win' ? 'right' : 'buzz');
-      } catch (error) {
-        report(error);
-      }
-    },
-    gnSfx = () => {};
-  const store = {},
-    toast = () => {},
-    render = () => {},
-    games = [];
-  window.RBX = {
+      L.sfx(k === 'win' ? 'right' : 'buzz');
+    };
+  const store = {};
+  window.RetroBowlEngine = {
     setARS: o => {
       ARS = o;
     },
@@ -77,18 +60,10 @@
     };
     const LSJ = (k, d) => ({
       get() {
-        try {
-          return JSON.parse(localStorage.getItem(k) || 'null') || d();
-        } catch (_) {
-          return d();
-        }
+        return Saved.json(k, d());
       },
       set(o) {
-        try {
-          localStorage.setItem(k, JSON.stringify(o));
-        } catch (error) {
-          report(error);
-        }
+        Saved.set(k, JSON.stringify(o));
       },
     });
     const LS = LSJ('gn-qb-rec', () => ({})),
@@ -565,12 +540,7 @@
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const ST = (S, k) => (S.dpos && k !== 'DEF' ? (S.M && S.M.op.off) || 3 : (S.ros && S.ros[k] && S.ros[k].s) || 3);
     Q.init = function (S) {
-      let cfg = null;
-      try {
-        cfg = ARS && ARS.qbm;
-      } catch (error) {
-        report(error);
-      }
+      let cfg = ARS && ARS.qbm;
       cfg = cfg || { mode: 'quick' };
       S.cfg = cfg;
       const o = other(me);
@@ -860,11 +830,7 @@
         S.res = { t: S.t, txt: P.txt, sub: P.sub, ok: 0 };
         S.cpuRes = 1;
         S.ph = 'res';
-        try {
-          gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
       }
     };
     /* the kickoff return */
@@ -902,11 +868,7 @@
       S.dlg = null;
       S.knee = null;
       S.lastF = null;
-      try {
-        gnFx('thup');
-      } catch (error) {
-        report(error);
-      }
+      gnFx('thup');
     };
     /* one offensive play */
     Q.setup = function (S) {
@@ -1030,11 +992,7 @@
         if (inB(w, BTN(V.W, 1)) || (S.t - S.gr > 0.6 && w.by > 60)) {
           S.ph = 'toss';
           S.toss = { st: 'call', t: S.t };
-          try {
-            gnFx('tok');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('tok');
         }
         return;
       }
@@ -1048,11 +1006,7 @@
           T.res = S.rnd() < 0.5 ? 'H' : 'T';
           T.st = 'flip';
           T.t = S.t;
-          try {
-            gnFx('tok');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('tok');
         } else if (T.st === 'won') {
           this.afterToss(S, i === 0 ? 0 : 1);
         }
@@ -1074,11 +1028,7 @@
           const i = ptHit(w, V.W, 2);
           if (i >= 0) {
             S.gs = i ? 'pass' : 'run';
-            try {
-              gnFx('tok');
-            } catch (error) {
-              report(error);
-            }
+            gnFx('tok');
             return;
           }
         }
@@ -1095,11 +1045,7 @@
           if (b != null) {
             S.uPick = b;
             S.uD = S.D[b];
-            try {
-              gnFx('tok');
-            } catch (error) {
-              report(error);
-            }
+            gnFx('tok');
           }
           return;
         }
@@ -1120,11 +1066,7 @@
         const i = ptHit(w, V.W, 3);
         if (i >= 0) {
           this.applyPlay(S, i);
-          try {
-            gnFx('tok');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('tok');
           return;
         }
       }
@@ -1154,20 +1096,12 @@
           S.snap = S.t;
           S.hoff = S.t;
           S.run = 1;
-          try {
-            gnFx('tok');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('tok');
           return;
         }
         S.ph = 'live';
         S.snap = S.t;
-        try {
-          gnFx('tok');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('tok');
       }
       if (S.ph !== 'live' || S.car || S.kr) return;
       if (!S.ball && !S.hoff) S.aim = { a: w, b: w };
@@ -1222,19 +1156,11 @@
         if (Math.abs(dyb) > Math.abs(dxb) && Math.abs(dyb) > 9) {
           R.ss = { t: S.t, d: Math.sign(dyb) };
           R.go = 1;
-          try {
-            gnFx('whoosh', { vol: 0.3 });
-          } catch (error) {
-            report(error);
-          }
+          gnFx('whoosh', { vol: 0.3 });
         } else if (dxb < -9) {
           R.dive = S.t;
           R.go = 1;
-          try {
-            gnFx('whoosh', { vol: 0.4 });
-          } catch (error) {
-            report(error);
-          }
+          gnFx('whoosh', { vol: 0.4 });
         } else if (dxb > 9) {
           R.slow = S.t;
         }
@@ -1249,12 +1175,9 @@
       const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
       S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25 };
       S.thrown = S.t;
-      if (!S.tv)
-        try {
-          gnImpact('light');
-        } catch (error) {
-          report(error);
-        }
+      if (!S.tv) {
+        gnImpact('light');
+      }
       let best = null,
         bd = 1e9;
       S.E.forEach(R => {
@@ -1265,11 +1188,7 @@
         }
       });
       S.ball.who = bd < 8 ? best : null;
-      try {
-        gnFx('whoosh', { vol: 0.5 });
-      } catch (error) {
-        report(error);
-      }
+      gnFx('whoosh', { vol: 0.5 });
     };
     /* kicking: tap for direction, tap for power */
     Q.kTap = function (S, e) {
@@ -1280,20 +1199,12 @@
         K.off = e && e.ko != null ? e.ko : this.kOff(S);
         K.st = 'pow';
         K.t1 = S.t;
-        try {
-          gnFx('tok');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('tok');
       } else if (K.st === 'pow') {
         K.p = e && e.kp != null ? e.kp : this.kPow(S);
         K.st = 'fly';
         K.t2 = S.t;
-        try {
-          gnFx('thup');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('thup');
         if (K.kind === 'punt' || K.kind === 'ko') this.kFar(S);
         else this.kResolve(S);
       }
@@ -1301,7 +1212,7 @@
     /* punts and kickoffs: power sets the distance (past the green zone = shanked), direction off-center costs distance */
     Q.kFar = function (S) {
       const K = S.kk,
-        [g0, g1] = this.kZone(S),
+        [, g1] = this.kZone(S),
         q = clamp(1 - Math.abs(K.off || 0) / 7, 0, 1),
         over = K.p > g1 + 0.02;
       let d;
@@ -1427,12 +1338,8 @@
             if (g >= 20) this.achieve(S, 'run20');
           }
         }
-        try {
-          gnFx('clunk');
-          gnImpact('win');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('clunk');
+        gnImpact('win');
       } else if (kind === 'kr' || kind === 'tb') {
         const nx = kind === 'tb' ? 85 : Math.round(clamp(x, 12, 105));
         S.los = nx;
@@ -1453,21 +1360,13 @@
         txt = 'INTERCEPTED!';
         over = 1;
         endK = { kind: 'int', x: S.los };
-        try {
-          gnFx('thunk', { pitch: 0.6 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx('thunk', { pitch: 0.6 });
       } else if (kind === 'fum') {
         txt = 'FUMBLE!';
         sub = 'Turnover';
         over = 1;
         endK = { kind: 'fum', x };
-        try {
-          gnFx('thunk', { pitch: 0.6 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx('thunk', { pitch: 0.6 });
       } else if (kind === 'punt') {
         txt = 'PUNT';
         sub = S.puntD ? `${S.puntD} YARDS` : '';
@@ -1534,11 +1433,7 @@
             endK = { kind: 'downs' };
           }
         }
-        try {
-          gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
       }
       if (kind === 'td') endK = { kind: 'td' };
       if (!over && S.clk <= 0 && !S.afterKR) {
@@ -1784,11 +1679,7 @@
           if (P.punt) return this.end(S, 'punt');
           S.ph = 'live';
           S.snap = S.t;
-          try {
-            gnFx('tok');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('tok');
         }
         this.camStep(S, dt);
         return;
@@ -1854,11 +1745,7 @@
               S.knee = S.t;
               S.car.wait = 1;
             }
-            try {
-              gnFx('thup');
-            } catch (error) {
-              report(error);
-            }
+            gnFx('thup');
           }
         } else if (S.car) {
           this.blocks(S);
@@ -2021,11 +1908,7 @@
             if (!S.dpos) this.record(S, 'pass', air, 'Longest pass (air)');
             if (!S.dpos && air >= 30) this.achieve(S, 'pass30');
             if (!S.dpos && air >= 50) this.achieve(S, 'pass50');
-            try {
-              gnFx('thup');
-            } catch (error) {
-              report(error);
-            }
+            gnFx('thup');
             if (best.x <= 10) return this.end(S, 'td', 10);
           } else if (S.dpos) return this.end(S, 'inc', S.los, dd < 2.4 ? 'BROKEN UP!' : 'INCOMPLETE');
           else if (dd < 1 && S.rnd() < 0.28) return this.end(S, 'int', S.los);
@@ -2174,11 +2057,7 @@
       const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
       S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25, who: best };
       S.thrown = S.t;
-      try {
-        gnFx('whoosh', { vol: 0.45 });
-      } catch (error) {
-        report(error);
-      }
+      gnFx('whoosh', { vol: 0.45 });
     };
     Q.endD = function (S, kind, x, extra) {
       const le = S.snap ? S.t - S.snap : 0;
@@ -2217,11 +2096,7 @@
         sub = xp ? '+7' : '+6, extra point missed';
         over = 1;
         endK = { kind: 'td' };
-        try {
-          gnFx('thunk', { pitch: 0.6 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx('thunk', { pitch: 0.6 });
       } else if (kind === 'int') {
         txt = 'INTERCEPTED!';
         sub = 'Your ball';
@@ -2229,23 +2104,15 @@
         over = 1;
         endK = { kind: 'int', x: x || S.los };
         this.achieve(S, 'pick1');
-        try {
-          gnFx('clunk');
-          gnImpact('win');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('clunk');
+        gnImpact('win');
       } else if (kind === 'fum') {
         txt = 'FUMBLE RECOVERED!';
         sub = 'Your ball';
         ok = 1;
         over = 1;
         endK = { kind: 'fum', x };
-        try {
-          gnFx('clunk');
-        } catch (error) {
-          report(error);
-        }
+        gnFx('clunk');
       } else if (kind === 'punt') {
         txt = `${OPN} PUNT`;
         sub = 'Your ball';
@@ -2272,11 +2139,7 @@
           sub = Math.round(-g) + ' YDS';
           ok = 1;
           this.achieve(S, 'sack1');
-          try {
-            gnFx('clunk');
-          } catch (error) {
-            report(error);
-          }
+          gnFx('clunk');
         } else if (kind === 'inc') {
           txt = extra || 'INCOMPLETE';
           ok = 1;
@@ -2302,11 +2165,7 @@
             this.achieve(S, 'stop4');
           }
         }
-        try {
-          gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
-        } catch (error) {
-          report(error);
-        }
+        gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
       }
       if (!over && S.clk <= 0) {
         over = 1;
@@ -2958,7 +2817,7 @@
         kickHud(d, S, V.W);
       }
       const W = V.W;
-      const OPN = String(S.M.op.name).toUpperCase();
+
       if (S.ph === 'intro') {
         d.fillStyle = '#2B63D9';
         d.fillRect(0, 0, W, BH);
@@ -3180,21 +3039,9 @@
       } while (p === S.M.op.pal);
       m.pal = p;
       CUR.o = p;
+      gnFx('tok');
       try {
-        gnFx('tok');
-      } catch (error) {
-        report(error);
-      }
-      try {
-        if (S.M.mode === 'season') {
-          const SV = SVS.get();
-          if (SV) {
-            SV.team.pal = p;
-            const T0 = SV.lg.find(x => x.id === 0);
-            if (T0) T0.pal = p;
-            SVS.set(SV);
-          }
-        } else UNI.set({ p });
+        if (S.M.mode !== 'season') UNI.set({ p });
       } catch (error) {
         report(error);
       }
@@ -3666,48 +3513,7 @@
       }
       qbApply(S, z);
     }
-    function qbStop(S) {
-      const N = S && S.net;
-      if (!N) return;
-      try {
-        N.unsub && N.unsub();
-      } catch (error) {
-        report(error);
-      }
-      try {
-        N.my && N.my.set({ qb: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {});
-      } catch (error) {
-        report(error);
-      }
-      S.net = null;
-    }
-    async function liveDone(g, m, S) {
-      const role = S.net ? S.net.role : m.role,
-        r = S.liveRes;
-      qbStop(S);
-      if (!r) return;
-      const o = other(me),
-        hostWho = role === 'host' ? me : o,
-        guestWho = role === 'host' ? o : me;
-      const win = r.h > r.g ? hostWho : guestWho,
-        mine = win === me;
-      try {
-        gnSfx(mine ? 'win' : 'lose');
-      } catch (error) {
-        report(error);
-      }
-      if (role !== 'host') return;
-      try {
-        const gg = games.find(x => x.id === g.id) || g,
-          L = JSON.parse(JSON.stringify(gg.qbl || { w: {} }));
-        L.w = L.w || {};
-        L.w[win] = (L.w[win] || 0) + 1;
-        L.last = { [hostWho]: r.h, [guestWho]: r.g, at: Date.now() };
-        await store.update(g.id, { qbl: L });
-      } catch (e) {
-        console.error(e);
-      }
-    }
+
     /* lobby screen (sideways, like NEXT GAME) */
     {
       const dr0 = Q.draw;
@@ -3791,17 +3597,6 @@
       if (h) h.style.display = 'none';
     }
     /* menu pieces */
-    const swatch = (cur, act) =>
-      `<div class="qbsw" style="margin-top:4px;gap:5px">${PAL.map((p, i) => `<button class="${cur === i ? 'on' : ''}" style="width:26px;height:26px;border-width:2px;background:linear-gradient(135deg,${p.H} 50%,${p.J} 50%)" data-act="${act}" data-c="${i}" aria-label="${p.n}"></button>`).join('')}</div>`;
-    function liveBox(g) {
-      const o = other(me),
-        L = g && g.qbl,
-        w = (L && L.w) || {};
-      let rec = '';
-      if (L && (w[me] || w[o]))
-        rec = `<span>Live wins: ${esc(nameOf(me))} ${w[me] || 0} · ${esc(nameOf(o))} ${w[o] || 0}</span>`;
-      return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. One of you has the ball, the other plays defense.</span>${rec}${`<small style="margin-top:6px">Weather</small><div class="qbsw" style="gap:6px">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="${WXK.get().w === w ? 'on' : ''}" style="width:auto;height:auto;border-radius:12px;padding:5px 9px;font:800 .72rem var(--body);background:#fff" data-act="qb-wx" data-w="${w}">${{ random: '🎲', clear: '☀️', rain: '🌧️', snow: '❄️', night: '🌙' }[w]} ${w}</button>`).join('')}</div>`}<small style="margin-top:6px">Your uniform</small>${swatch(UNI.get().p, 'qb-uni')}<button class="btn arcplay" data-act="qb-live">▶ Play live</button></div>`;
-    }
 
     /* plays, guesses, weather and replays in the phone game (the TV has its own copy, so all of this skips S.tv) */
     const PBOOK = [
@@ -3949,11 +3744,7 @@
                 q.sp = (q.sp || 6) * 1.14;
               });
               S.readT = S.t;
-              try {
-                gnFx('clunk');
-              } catch (error) {
-                report(error);
-              }
+              gnFx('clunk');
             }
           }
         }
@@ -4046,17 +3837,17 @@
       }
     }
 
-    window.RBX.Q = Q;
-    window.RBX.PAL = PAL;
-    window.RBX.CPU = CPU;
-    window.RBX.DEFROS = DEFROS;
-    window.RBX.abbr = abbr;
-    window.RBX.myPts = myPts;
-    window.RBX.opPts = opPts;
-    window.RBX.hostPts = hostPts;
-    window.RBX.spr = spr;
-    window.RBX.CUR = CUR;
-    window.RBX.pathOf = pathOf;
-    window.RBX.RT = RT;
+    window.RetroBowlEngine.Q = Q;
+    window.RetroBowlEngine.PAL = PAL;
+    window.RetroBowlEngine.CPU = CPU;
+    window.RetroBowlEngine.DEFROS = DEFROS;
+    window.RetroBowlEngine.abbr = abbr;
+    window.RetroBowlEngine.myPts = myPts;
+    window.RetroBowlEngine.opPts = opPts;
+    window.RetroBowlEngine.hostPts = hostPts;
+    window.RetroBowlEngine.spr = spr;
+    window.RetroBowlEngine.CUR = CUR;
+    window.RetroBowlEngine.pathOf = pathOf;
+    window.RetroBowlEngine.RT = RT;
   })();
 })();

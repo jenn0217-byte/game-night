@@ -56,33 +56,22 @@ document.addEventListener('click', e => {
   else if (g) ui.wgFrom = g.id;
   openModal('new-hang');
   const el = document.getElementById('hang-word');
-  if (el)
-    try {
-      el.focus({ preventScroll: true });
-    } catch (e) {
-      report(e);
-    }
+  if (el) {
+    el.focus({ preventScroll: true });
+  }
 });
 /* first-time hint capsule: shown once per phone, never again */
 let HGHINT = null;
 const hgHintOn = () => {
   if (HGHINT == null) {
-    try {
-      HGHINT = localStorage.getItem('gn-hint-hang') !== '1';
-    } catch (_) {
-      HGHINT = true;
-    }
+    HGHINT = Saved.get('gn-hint-hang') !== '1';
   }
   return HGHINT;
 };
 const hgHintDone = () => {
   if (HGHINT === false) return;
   HGHINT = false;
-  try {
-    localStorage.setItem('gn-hint-hang', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-hang', '1');
 };
 const HG_IN = 'autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="send"';
 const HANG_MAX = 40;
@@ -109,7 +98,7 @@ function hangCheck(raw) {
 }
 function hangPrev(raw) {
   const c = hangCheck(raw);
-  return `<span class="hgcount${c.bad ? ' bad' : ''}">${c.w.length}/${HANG_MAX}</span><span class="hgprev">${c.w ? `${window.GNVB && GNVB.pend && GNVB.pend.k === 'hang' ? 'The computer' : nm(other(me || 'p1'))} will guess: <b>${esc(c.w)}</b>` : 'Letters, spaces, hyphens and apostrophes.'}</span>${c.msg ? `<span class="hgwarn${c.bad ? ' bad' : ''}">${esc(c.msg)}</span>` : ''}`;
+  return `<span class="hgcount${c.bad ? ' bad' : ''}">${c.w.length}/${HANG_MAX}</span><span class="hgprev">${c.w ? `${window.BotGames && BotGames.pend && BotGames.pend.k === 'hang' ? 'The computer' : nm(other(me || 'p1'))} will guess: <b>${esc(c.w)}</b>` : 'Letters, spaces, hyphens and apostrophes.'}</span>${c.msg ? `<span class="hgwarn${c.bad ? ' bad' : ''}">${esc(c.msg)}</span>` : ''}`;
 }
 document.addEventListener('input', e => {
   if (e.target.id === 'hang-word') {
@@ -236,7 +225,7 @@ G.hang = {
   modal() {
     const o = ui.opt.hang;
     const solo =
-      window.GNVB && GNVB.pend && GNVB.pend.k === 'hang'
+      window.BotGames && BotGames.pend && BotGames.pend.k === 'hang'
         ? `<button type="button" class="wsmode on hgsolo" data-act="hang-solo"><b>Guess the computer’s word</b><span>The computer hides a random word or phrase. You guess it.</span></button><p class="sub" style="margin:0">Or pick a word for the computer to guess:</p>`
         : practice
           ? `<button type="button" class="wsmode on hgsolo" data-act="hang-solo"><b>Guess a mystery phrase</b><span>The phone hides a random phrase for you.</span></button><p class="sub" style="margin:0">Or pick one for the other side:</p>`
@@ -245,7 +234,7 @@ G.hang = {
     <label class="f"><span>Word or phrase for ${nm(other(me || 'p1'))}</span><input type="text" id="hang-word" data-opt="hang.word" maxlength="60" ${HG_IN} value="${esc(o.word)}" placeholder="pumpkin spice"></label>
     <div class="hgmeta" id="hang-meta" aria-live="polite">${hangPrev(o.word)}</div>
     <label class="f"><span>Hint (optional)</span><input type="text" id="hang-hint" data-opt="hang.hint" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" value="${esc(o.hint)}" placeholder="Fall"></label>
-    <button type="button" class="link" data-act="hang-rand" style="align-self:flex-start">Give me a random one</button><div class="row wsstart"><button class="btn" data-act="hang-start">${window.GNVB && GNVB.pend && GNVB.pend.k === 'hang' ? 'Start game' : 'Send to ' + nm(other(me || 'p1'))}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
+    <button type="button" class="link" data-act="hang-rand" style="align-self:flex-start">Give me a random one</button><div class="row wsstart"><button class="btn" data-act="hang-start">${window.BotGames && BotGames.pend && BotGames.pend.k === 'hang' ? 'Start game' : 'Send to ' + nm(other(me || 'p1'))}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
   },
   async start() {
     const o = ui.opt.hang;
@@ -315,12 +304,7 @@ G.hang = {
     /* setter opening the game later: what the guesser tried since this phone last looked, in one line */
     let since = '';
     if (iSet && !done && !g.solo) {
-      let sn = 0;
-      try {
-        sn = +(localStorage.getItem('gn2-hang-seen-' + g.id) || 0);
-      } catch (e) {
-        report(e);
-      }
+      let sn = +(Saved.get('gn2-hang-seen-' + g.id) || 0);
       const nw = [...(g.guesses || '')].slice(sn);
       if (nw.length && sn < (g.guesses || '').length)
         since = `<p class="hgnote hgsince">${nm(guesser)} guessed ${nw.map(L => `<b class="${g.word.includes(L) ? 'y' : 'n'}">${L}</b>`).join(' ')}</p>`;
@@ -359,11 +343,7 @@ G.hang = {
       const n = (g.guesses || '').length;
       clearTimeout(ui.g.hgSeenT);
       ui.g.hgSeenT = setTimeout(() => {
-        try {
-          localStorage.setItem('gn2-hang-seen-' + g.id, String(n));
-        } catch (e) {
-          report(e);
-        }
+        Saved.set('gn2-hang-seen-' + g.id, String(n));
       }, 1500);
     }
     const gs = g.guesses || '',
@@ -413,7 +393,7 @@ G.hang = {
     }
     if (a === 'hang-solo') {
       const [w, h] = HANG_BANK[rnd(HANG_BANK.length)];
-      const vb = !!(window.GNVB && GNVB.pend && GNVB.pend.k === 'hang');
+      const vb = !!(window.BotGames && BotGames.pend && BotGames.pend.k === 'hang');
       await create(
         base(
           'hang',

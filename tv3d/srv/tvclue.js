@@ -322,7 +322,7 @@ function auto(st, ctx) {
           : null;
   const key =
     who + '|' + st.phase + '|' + (st.step || '') + '|' + (st.pending ? st.pending.n : '') + '|' + (st.turns || 0);
-  if (who && st.autoK === key) return; /* other players' taps no longer restart a computer player's clock */
+  if (who && st.autoK === key) return; /* other players' taps do not restart a computer player's clock */
   ctx.cancel(st.autoT);
   st.autoK = who ? key : null;
   if (!who) return;

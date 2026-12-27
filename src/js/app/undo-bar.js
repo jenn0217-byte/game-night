@@ -10,12 +10,8 @@
     }
   };
   const idOf = r => {
-    try {
-      const m = r && r.querySelector('.rmain[data-act=open][data-id]');
-      return m ? m.dataset.id : null;
-    } catch (_) {
-      return null;
-    }
+    const m = r && r.querySelector('.rmain[data-act=open][data-id]');
+    return m ? m.dataset.id : null;
   };
   document.addEventListener(
     'click',
@@ -86,11 +82,7 @@
       );
       a.onfinish = () => rmP.call(el);
       setTimeout(() => {
-        try {
-          rmP.call(el);
-        } catch (e) {
-          report(e);
-        }
+        rmP.call(el);
       }, 320);
     } catch (_) {
       try {
@@ -117,21 +109,17 @@
       }
   }).observe(document.body, { childList: true });
   /* a Home render during the 5 s rebuilds the list: put the same bar (same Undo button and timer) back in its place */
-  try {
-    around(render, (next, ...args) => {
-      const out = next(...args);
-      try {
-        const el = held;
-        if (el) {
-          if (el.__cl || !A || performance.now() - A.t > 5600) held = null;
-          else if (!el.isConnected && !place(el)) held = null;
-        }
-      } catch (e) {
-        report(e);
+  around(render, (next, ...args) => {
+    const out = next(...args);
+    try {
+      const el = held;
+      if (el) {
+        if (el.__cl || !A || performance.now() - A.t > 5600) held = null;
+        else if (!el.isConnected && !place(el)) held = null;
       }
-      return out;
-    });
-  } catch (e) {
-    report(e);
-  }
+    } catch (e) {
+      report(e);
+    }
+    return out;
+  });
 })();

@@ -11,8 +11,8 @@
 (function () {
   const { esc, paint } = L;
   let G = null;
-  window.__rsG = () => G;
-  const X = () => window.RSX;
+
+  const X = () => window.RetroSoccerEngine;
   const names = st => (st && st.names) || L.names || { p1: 'Player 1', p2: 'Player 2' };
   function rng(seed) {
     let a = seed >>> 0;
@@ -24,7 +24,7 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  try {
+  {
     const st = document.createElement('style');
     st.textContent = `.rstv{position:absolute;inset:0;background:#2E8F1E}.rstv canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   .rstv .rbroles{position:absolute;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1.2vw;font:800 1.6vh system-ui;color:#fff}
@@ -33,10 +33,8 @@
   .rsteams{display:flex;gap:12px;justify-content:center;margin:.6rem 0;flex-wrap:wrap}.rsteam{flex:1;min-width:120px;max-width:340px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;border:4px solid var(--tc);background:rgba(255,255,255,.08)}.rsteam b{font-weight:900}.rsteam span{font-weight:800;font-size:1.3em}.rsteam .btn{padding:6px 10px}
   .rskits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rskits button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccd}.rskits button.on{box-shadow:0 0 0 3px #1E2233}.rskits button:disabled{opacity:.25}`;
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
-  if (!window.RS3D && !document.getElementById('rs3d-js')) {
+  if (!window.RetroSoccer3d && !document.getElementById('rs3d-js')) {
     const sj = document.createElement('script');
     sj.id = 'rs3d-js';
     sj.src = './rs3d.js?v=1';
@@ -269,7 +267,6 @@
   };
   function sendPlay(S, p) {
     const R = X(),
-      n = names(L.state),
       K = R.KITS,
       M = S.M,
       sel = i => (S.P[i] ? S.P[i].nm : '');
@@ -354,7 +351,7 @@
     try {
       const R = X();
       if (!R) return;
-      const r = cv.getBoundingClientRect();
+
       cv.width = 420;
       cv.height = 184;
       const c = cv.getContext('2d');
@@ -441,7 +438,7 @@
     if (warmT) return;
     let k = 0;
     warmT = setInterval(() => {
-      const R = window.RS3D;
+      const R = window.RetroSoccer3d;
       if ((R && R.warm && R.warm()) || ++k > 60) {
         clearInterval(warmT);
         warmT = 0;
@@ -449,7 +446,7 @@
     }, 400);
   };
   const covered = (c, H) => {
-    const R = window.RS3D;
+    const R = window.RetroSoccer3d;
     if (R && (R.ready || R.failed || !R.on)) return false;
     const t = performance.now();
     if (!covAt || t - covAt > 60000) covAt = t;
@@ -560,8 +557,8 @@
           const c = cv.getContext('2d');
           c.setTransform(A.k * dpr, 0, 0, A.k * dpr, 0, 0);
           if (
-            window.RS3D &&
-            window.RS3D.frame(el, S0, now, {
+            window.RetroSoccer3d &&
+            window.RetroSoccer3d.frame(el, S0, now, {
               Z: X().Z,
               KITS: X().KITS,
               seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)],
@@ -627,11 +624,7 @@
       if (rl === 'keep' && m.a === 'dive' && S.pen && !S.pen.kick && S.pen.dv == null) {
         const v = +m.v;
         S.pen.dv = v < 0 ? -1 : v > 0 ? 1 : 0;
-        try {
-          L.sfx('tick');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('tick');
       }
     },
     ph(el, S) {
@@ -843,18 +836,14 @@
   let hsw = null,
     wake = null;
   function hap(kind) {
-    if (window.GN_HAP) {
-      GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light');
+    if (window.PhoneBuzz) {
+      PhoneBuzz.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light');
       return;
     }
     const pat = { tick: 6, tap: 10, mid: 22, big: [35, 50, 35, 50, 60] }[kind] || 10;
-    try {
-      if (navigator.vibrate) {
-        navigator.vibrate(pat);
-        return;
-      }
-    } catch (error) {
-      report(error);
+    if (navigator.vibrate) {
+      navigator.vibrate(pat);
+      return;
     }
     try {
       if (!hsw) {
@@ -892,11 +881,7 @@
     if (document.querySelector('.nes')) keepAwake();
   });
   const rotd = () => {
-    try {
-      return matchMedia('(orientation: portrait)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(orientation: portrait)').matches;
   };
   function helpHTML(m) {
     const rows =
@@ -925,11 +910,7 @@
     const fire = k => {
       const m = mode();
       hap('tap');
-      try {
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('tick');
       if (m === 'att') {
         if (k === 'a') L.g('shoot');
         if (k === 'b') L.g('drib');
@@ -1042,11 +1023,7 @@
       if (!kind) return;
       e.preventDefault();
       id = e.pointerId;
-      try {
-        z.setPointerCapture(id);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(z, id);
       const q = loc(e);
       hap('tap');
       if (kind === 'stick') {

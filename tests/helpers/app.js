@@ -47,7 +47,7 @@ async function start() {
     /* the app itself, on its Home page */
     async open(options) {
       const page = await phone('/index.html#k=testroom1234', options);
-      await page.waitForFunction(() => window.LaviNav && window.LaviFind && window.GNTV3D && window.GNG3D && document.querySelector('.tabbar'));
+      await page.waitForFunction(() => window.LaviNav && window.LaviFind && window.OnePhoneGames && window.GolfOnPhone && document.querySelector('.tabbar'));
       return page;
     },
     /* one game by itself; keep: as after a refresh */

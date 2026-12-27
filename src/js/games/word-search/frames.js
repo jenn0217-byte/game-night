@@ -1,16 +1,12 @@
-/* Word Search: frames that fit at 4x CPU */
+/* Word Search: drawing spread over frames, so slower phones stay smooth */
 (() => {
-  const WSH = (window.WSH = window.WSH || {}),
-    WSC = (window.WSC = window.WSC || {}),
-    WSE = (window.WSE = window.WSE || {});
+  const WordSearchHud = (window.WordSearchHud = window.WordSearchHud || {}),
+    WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
+    WordSearchFaces = (window.WordSearchFaces = window.WordSearchFaces || {});
   const P = () => performance.now(),
     q = s => document.querySelector(s),
     RM = () => {
-      try {
-        return !!GN_RM;
-      } catch (_) {
-        return false;
-      }
+      return !!GN_RM;
     };
   const scene = () => q('#view>.wgw.ws.wsc');
   const nf = fn => {
@@ -23,11 +19,11 @@
     requestAnimationFrame(go);
     setTimeout(go, 90);
   };
-  WSH.n = {};
-  WSH.t = [];
+  WordSearchHud.n = {};
+  WordSearchHud.t = [];
   const cnt = k => {
-    WSH.n[k] = (WSH.n[k] || 0) + 1;
-    if (k !== 'ga' && WSH.t.length < 400) WSH.t.push([k, Math.round(P() * 10) / 10]);
+    WordSearchHud.n[k] = (WordSearchHud.n[k] || 0) + 1;
+    if (k !== 'ga' && WordSearchHud.t.length < 400) WordSearchHud.t.push([k, Math.round(P() * 10) / 10]);
   };
 
   /* 1. getAnimations without a style flush, for the elements whose animations are all made by element.animate */
@@ -83,7 +79,7 @@
     };
     if (ga0)
       Element.prototype.getAnimations = function (o) {
-        if (!o && !WSH.nativeAnims && fast(this)) {
+        if (!o && !WordSearchHud.nativeAnims && fast(this)) {
           const s = AN.get(this),
             out = [];
           if (s)
@@ -96,7 +92,7 @@
         }
         return ga0.apply(this, arguments);
       };
-    WSH.ga0 = ga0;
+    WordSearchHud.ga0 = ga0;
   } catch (e) {
     report(e);
   }
@@ -109,9 +105,14 @@
     if (RM() || document.hidden) return;
     const midEl = w.querySelector('.wgmid');
     if (!midEl || midEl.__hMid != null || midEl.querySelector('#ws-mid')) return;
-    if (Object.keys(wsOwn(g)).length || WSC.colVars() !== ui.g.wscCols || WSC.head() !== ui.g.wscHead) return;
-    const own = WSC.scan(g).own,
-      H = WSC.playHud(g, own);
+    if (
+      Object.keys(wsOwn(g)).length ||
+      WordSearchLayout.colVars() !== ui.g.wscCols ||
+      WordSearchLayout.head() !== ui.g.wscHead
+    )
+      return;
+    const own = WordSearchLayout.scan(g).own,
+      H = WordSearchLayout.playHud(g, own);
     if (!H || !H.mid) return;
     midEl.innerHTML = H.mid;
     midEl.__hMid = H.mid;
@@ -200,12 +201,12 @@
     requestAnimationFrame(loop);
   }
   /* frame 0 (called by the render in place of lift): only what the eye needs; frame +1: the lift itself */
-  WSH.lift = function (g, w, lift0) {
+  WordSearchHud.lift = function (g, w, lift0) {
     try {
       if (w.__hgo) return true;
       const pb = document.getElementById('ws-bpre'),
         pc = document.getElementById('ws-pre'),
-        GO = WSH.go,
+        GO = WordSearchHud.go,
         el = GO && GO.id === g.id ? P() - GO.t : 1e9;
       const paper = pb && pb.querySelector(':scope>.ws-paper');
       if (
@@ -217,9 +218,9 @@
         !paper ||
         !w.contains(pb) ||
         ui.g.hGoRel === undefined ||
-        !WSC.activeOf(g) ||
-        WSC.colVars() !== ui.g.wscCols ||
-        WSC.head() !== ui.g.wscHead ||
+        !WordSearchLayout.activeOf(g) ||
+        WordSearchLayout.colVars() !== ui.g.wscCols ||
+        WordSearchLayout.head() !== ui.g.wscHead ||
         Object.keys(wsOwn(g)).length
       )
         return lift0(g, w);
@@ -242,11 +243,7 @@
       paper.appendChild(d);
       setTimeout(
         () => {
-          try {
-            d.remove();
-          } catch (e) {
-            report(e);
-          }
+          d.remove();
         },
         Math.max(0, 830 - el),
       );
@@ -299,13 +296,9 @@
         pc.style.animationDelay = `-${Math.round(el)}ms`;
         pc.__hrip = 1;
         setTimeout(() => {
-          try {
-            pc.classList.remove('wsrip');
-            pc.style.animationDelay = '';
-            pc.__hrip = 0;
-          } catch (e) {
-            report(e);
-          }
+          pc.classList.remove('wsrip');
+          pc.style.animationDelay = '';
+          pc.__hrip = 0;
         }, 540 - el);
       }
       const G0 = ui.g;
@@ -319,18 +312,18 @@
         } catch (e) {
           report(e);
         }
-        WSH.split = 1;
+        WordSearchHud.split = 1;
         try {
           ok = document.getElementById('ws-bpre') === pb && w.dataset.st !== 'play' && !!lift0(g2, w);
         } catch (e) {
           report(e);
         }
-        WSH.split = 0;
+        WordSearchHud.split = 0;
         cnt('go1');
         if (!ok) {
           try {
             if (w.dataset.st !== 'play') {
-              WSC.force = 1;
+              WordSearchLayout.force = 1;
               render();
             }
           } catch (e) {
@@ -347,7 +340,7 @@
     }
   };
   /* frame +2: the chips turn face up */
-  WSH.chips = function (g, chips) {
+  WordSearchHud.chips = function (g, chips) {
     if (RM()) return false;
     const G0 = ui.g;
     G0.hFlipHold = 1;
@@ -363,7 +356,7 @@
       try {
         if (G0.wseGo) {
           G0.wseGo = P();
-          if (WSE.flip) WSE.flip();
+          if (WordSearchFaces.flip) WordSearchFaces.flip();
         }
       } catch (e) {
         report(e);
@@ -374,7 +367,7 @@
   };
 
   /* 3. time's up: no extra render of the play screen; the result comes with the store's echo */
-  WSH.endRender = function (c) {
+  WordSearchHud.endRender = function (c) {
     const id = c && c.id,
       G0 = ui.g;
     let n = 0;
@@ -402,7 +395,7 @@
     };
     nf(chk);
   };
-  WSH.oneEndRender = 1;
+  WordSearchHud.oneEndRender = 1;
 
   /* 4. a Word Search render carries the screen only: the shell's bookkeeping follows one frame later */
   const BK = {};
@@ -410,7 +403,7 @@
   const bookkeeping = { achCheck, gnBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
     BK[n] = around(bookkeeping[n], next => {
-      if (WSH.bk) {
+      if (WordSearchHud.bk) {
         (bkQ || (bkQ = new Set())).add(n);
         return;
       }
@@ -421,17 +414,17 @@
   around(render, (next, ...args) => {
     let ws = false;
     try {
-      ws = route.screen === 'game' && !ui.navDir && !ui.enter && !!scene() && !(window.GNSTG && GNSTG.run);
+      ws = route.screen === 'game' && !ui.navDir && !ui.enter && !!scene() && !(window.StagedOpen && StagedOpen.run);
     } catch (e) {
       report(e);
     }
     if (!ws) return next(...args);
-    WSH.hotT = P();
-    WSH.bk = 1;
+    WordSearchHud.hotT = P();
+    WordSearchHud.bk = 1;
     try {
       return next(...args);
     } finally {
-      WSH.bk = 0;
+      WordSearchHud.bk = 0;
       if (bkQ) {
         const Q = bkQ;
         bkQ = null;
@@ -450,27 +443,15 @@
    * 5. the letter grid is a keyed range of the diff render: when its markup has not changed since the
    * last full render the 100-144 letters are neither parsed nor compared
    */
-  const view0 = G.ws.view;
-  G.ws.view = function (g) {
-    let h = view0.apply(this, arguments);
-    try {
-      if (window.gnMkX && typeof h === 'string' && !WSH.noKey) {
-        const a = h.indexOf('<div class="ws-cells" id="ws-');
-        if (a >= 0) {
-          const e = h.indexOf('</div>', a),
-            d = h.indexOf('<div', a + 5);
-          if (e > a && (d < 0 || d > e)) {
-            const seg = h.slice(a, e + 6),
-              k = window.gnMkX('wsg', seg, 1);
-            if (k !== seg) h = h.slice(0, a) + k + h.slice(e + 6);
-          }
-        }
-      }
-    } catch (e) {
-      report(e);
-    }
-    return h;
-  };
+  wsOnHtml(html => {
+    if (!window.markPiece || WordSearchHud.noKey) return html;
+    const from = html.indexOf('<div class="ws-cells" id="ws-');
+    if (from < 0) return html;
+    const to = html.indexOf('</div>', from) + 6,
+      inner = html.indexOf('<div', from + 5);
+    if (to < 6 || (inner >= 0 && inner < to)) return html;
+    return html.slice(0, from) + window.markPiece('wsg', html.slice(from, to), 1) + html.slice(to);
+  });
   G.ws.presheet = true;
   G.ws.prerules = true;
   /*
@@ -482,7 +463,7 @@
       const w = scene(),
         st = w && w.dataset.st;
       if (!w || !(st === 'ready' || st === 'spre' || st === 'play')) return false;
-      return !WSE.quiet || WSE.quiet();
+      return !WordSearchFaces.quiet || WordSearchFaces.quiet();
     } catch (_) {
       return false;
     }
@@ -490,8 +471,7 @@
 
   /*
    * 6. HUD faces (about 45 SVG shapes each) change in frames of their own: one face per frame, and
-   * not in the two frames after a render or a lift (they used to land in the same frame as the
-   * end-of-game render by chance)
+   * not in the two frames after a render or a lift
    */
   const FQ = new Map();
   let fraf = 0,
@@ -500,7 +480,7 @@
     fraf = 0;
     if (!FQ.size) return;
     const t = P();
-    if (t - (WSH.hotT || 0) < 30 && ++fwait < 7) {
+    if (t - (WordSearchHud.hotT || 0) < 30 && ++fwait < 7) {
       fraf = 1;
       requestAnimationFrame(faceTick);
       return;
@@ -515,7 +495,7 @@
       try {
         if (fc.isConnected && (fc.dataset.m || '') === m) {
           fc.innerHTML = html;
-          WSH.faceT = P();
+          WordSearchHud.faceT = P();
         }
       } catch (e) {
         report(e);
@@ -527,7 +507,7 @@
       requestAnimationFrame(faceTick);
     }
   }
-  WSH.face = function (fc, html, m) {
+  WordSearchHud.face = function (fc, html, m) {
     try {
       if (document.hidden || !fc || !fc.isConnected) {
         fc.innerHTML = html;
@@ -548,25 +528,14 @@
   addEventListener(
     'pointerup',
     () => {
-      try {
-        if (route.screen === 'game' && scene()) WSH.hotT = P();
-      } catch (e) {
-        report(e);
-      }
+      if (route.screen === 'game' && scene()) WordSearchHud.hotT = P();
     },
     true,
   );
 
   /* after every Word Search render */
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    const r = after0.apply(this, arguments);
-    try {
-      const w = scene();
-      if (w && w.dataset.st === 'cd' && g && w.dataset.gid === g.id) cdWatch();
-    } catch (e) {
-      report(e);
-    }
-    return r;
-  };
+  wsOnDraw(g => {
+    const w = scene();
+    if (w && w.dataset.st === 'cd' && g && w.dataset.gid === g.id) cdWatch();
+  });
 })();

@@ -69,7 +69,7 @@
       );
     }
   }
-  window.__rkFit = rkFit;
+
   for (const k of ['rock', 'dance']) {
     const T = G[k];
     if (!T || T.__rkfit) continue;
@@ -83,18 +83,10 @@
         report(e);
       }
       setTimeout(() => {
-        try {
-          rkFit();
-        } catch (e) {
-          report(e);
-        }
+        rkFit();
       }, 300);
       setTimeout(() => {
-        try {
-          rkFit();
-        } catch (e) {
-          report(e);
-        }
+        rkFit();
       }, 1200);
       return r;
     };
@@ -103,11 +95,7 @@
   const re = () => {
     clearTimeout(rt);
     rt = setTimeout(() => {
-      try {
-        rkFit();
-      } catch (e) {
-        report(e);
-      }
+      rkFit();
     }, 120);
   };
   addEventListener('resize', re);
@@ -189,53 +177,40 @@ function achCheck() {
     if (
       g0 &&
       g0.status === 'done' &&
-      (window.__achN = (window.__achN || 0) + 1) < 100 &&
-      (performance.now() - (window.__lgBeat || -1e9) < 3200 ||
-        (g0.type === 'life' && LG_END[g0.id] !== 2) ||
+      (window.achievementTries = (window.achievementTries || 0) + 1) < 100 &&
+      (performance.now() - (window.lifeLastMoment || -1e9) < 3200 ||
+        (g0.type === 'life' && EndMoments[g0.id] !== 2) ||
         document.querySelector('body>.chres'))
     ) {
-      clearTimeout(window.__achT);
-      window.__achT = setTimeout(achCheck, 1200);
+      clearTimeout(window.achievementTimer);
+      window.achievementTimer = setTimeout(achCheck, 1200);
       return;
     }
-    window.__achN = 0;
+    window.achievementTries = 0;
   }
   try {
     const c = cur();
-    if (c && c.status === 'done' && window.__resHold && window.__resHold(c)) {
-      clearTimeout(window.__achT);
-      window.__achT = setTimeout(achCheck, 700);
+    if (c && c.status === 'done' && window.holdResultCard && window.holdResultCard(c)) {
+      clearTimeout(window.achievementTimer);
+      window.achievementTimer = setTimeout(achCheck, 700);
       return;
     }
   } catch (e) {
     report(e);
   }
-  let seen = null;
-  try {
-    seen = JSON.parse(localStorage.getItem('gn-ach-' + me) || 'null');
-  } catch (e) {
-    report(e);
-  }
+  let seen = Saved.json('gn-ach-' + me, null);
   const now = achFor(me)
     .filter(a => a.ok)
     .map(a => a.id);
   if (seen === null) {
-    try {
-      localStorage.setItem('gn-ach-' + me, JSON.stringify(now));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-ach-' + me, JSON.stringify(now));
     return;
   }
   const fresh = now.filter(id => !seen.includes(id));
   if (fresh.length) {
     const a = ACH.find(x => x[0] === fresh[0]);
-    gnAchSay(`${a[1]} Achievement: ${a[2]}!`);
-    try {
-      localStorage.setItem('gn-ach-' + me, JSON.stringify(now));
-    } catch (e) {
-      report(e);
-    }
+    sayAchievement(`${a[1]} Achievement: ${a[2]}!`);
+    Saved.set('gn-ach-' + me, JSON.stringify(now));
   }
 }
 /* profile card */
@@ -255,14 +230,14 @@ function profSheet(p) {
     got = A.filter(a => a.ok).length;
   return `<div class="cpdim" data-act="prof-x"></div><div class="gp-sheet profsheet"><div class="proftop"><div class="proffig">${CH.full(p, 'happy')}</div><div><h3>${esc(nameOf(p))}</h3><p class="sub">${p === me ? 'You' : 'Your opponent'} · ${got} of ${ACH.length} badges</p></div></div>
    <div class="profstats"><div><b>${w.length}</b><span>wins</span></div><div><b>${lw}</b><span>losses</span></div><div><b>${st.cur}</b><span>streak now</span></div><div><b>${st.best}</b><span>best streak</span></div></div>
-   ${p === me && window.GNWAL && !practice ? `<div class="profcoins">${GNWAL.chip()}</div>` : ''}<p class="proffacts">${fav ? `Most played: <b>${titleOf(fav[0])}</b>` : ''}${best ? ` · Best game: <b>${titleOf(best[0])}</b> (${best[1]} win${best[1] === 1 ? '' : 's'})` : ''}</p>
+   ${p === me && window.Wallet && !practice ? `<div class="profcoins">${Wallet.chip()}</div>` : ''}<p class="proffacts">${fav ? `Most played: <b>${titleOf(fav[0])}</b>` : ''}${best ? ` · Best game: <b>${titleOf(best[0])}</b> (${best[1]} win${best[1] === 1 ? '' : 's'})` : ''}</p>
    <div class="achgrid">${A.map(a => `<div class="ach${a.ok ? ' ok' : ''}" title="${esc(a.d)}"><i>${a.ic}</i><b>${esc(a.t)}</b><small>${esc(a.d)}</small></div>`).join('')}</div>
    <div class="row">${p === me ? '<button class="btn ghost" data-act="chars">Edit my character</button>' : ''}<button class="btn" data-act="prof-x">Done</button></div></div>`;
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('.chava');
   if (!a || e.target.closest('button[data-act],a,[data-act=chars]')) return;
-  const ring = a.closest('[class]');
+
   let p = null;
   for (let el = a; el && el !== document.body; el = el.parentElement) {
     const c = el.className && el.className.baseVal === undefined ? el.className : '';
@@ -278,12 +253,7 @@ document.addEventListener('click', e => {
 });
 /* holiday looks */
 function holiday() {
-  let m = 'auto';
-  try {
-    m = localStorage.getItem('gn-hol') || 'auto';
-  } catch (e) {
-    report(e);
-  }
+  let m = Saved.get('gn-hol') || 'auto';
   if (m === 'off') return null;
   if (typeof HOL !== 'undefined' && HOL[m]) return m;
   const d = new Date(),
@@ -350,7 +320,7 @@ function netBar() {
   let b = document.getElementById('netbar');
   const msg = NET.off
     ? 'Offline · your moves will send when you’re back'
-    : !shared && !practice && window.GN_FB && !store.db && NET.tried
+    : !shared && !practice && window.firebaseTools && !store.db && NET.tried
       ? 'Reconnecting…'
       : '';
   if (!msg) {
@@ -390,12 +360,12 @@ function navSnap(...args) {
 }
 function plainNavSnap() {
   const v = document.getElementById('view');
-  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches || !v.firstElementChild) return null;
+  if (!v || GN_RM || !v.firstElementChild) return null;
   const r = v.getBoundingClientRect(),
     w = document.createElement('div');
   w.id = 'navsnap';
   let c;
-   if (!document.body.classList.contains('ingame') && v.children.length > 2) {
+  if (!document.body.classList.contains('ingame') && v.children.length > 2) {
     c = v.cloneNode(false);
     c.removeAttribute('id');
     c.className = 'navclone';
@@ -465,11 +435,7 @@ function gnSent() {
     }
   }
   document.body.appendChild(el);
-  try {
-    navigator.vibrate && navigator.vibrate(10);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(10);
   setTimeout(() => el.remove(), 1100);
 }
 function gnColorOf(el) {
@@ -540,12 +506,8 @@ function navSlide(dir) {
   const v = document.getElementById('view');
   const zf = ui.zoomFrom;
   ui.zoomFrom = null;
-  if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-   if (
-    v.classList.contains('slidein') ||
-    v.classList.contains('slideback') ||
-    v.classList.contains('zoomin')
-  ) {
+  if (!v || GN_RM) return;
+  if (v.classList.contains('slidein') || v.classList.contains('slideback') || v.classList.contains('zoomin')) {
     v.classList.remove('slidein', 'slideback', 'zoomin');
     void v.offsetWidth;
   }
@@ -597,18 +559,10 @@ function navSlide(dir) {
 function viewSettings() {
   const F = homePrefs(),
     dk = (() => {
-      try {
-        return localStorage.getItem('gn-dark') || 'auto';
-      } catch (_) {
-        return 'auto';
-      }
+      return Saved.get('gn-dark') || 'auto';
     })(),
     hl = (() => {
-      try {
-        return localStorage.getItem('gn-hol') || 'auto';
-      } catch (_) {
-        return 'auto';
-      }
+      return Saved.get('gn-hol') || 'auto';
     })();
   const seg = (act, cur, opts) =>
     `<div class="segc">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
@@ -621,14 +575,14 @@ function viewSettings() {
   <h3 class="sethd">Sound and look</h3><div class="setcard">${row(
     'Sound',
     'Clicks, turn chime, win and lose tunes',
-    seg('set-snd', GN_SND.muted ? 'off' : 'on', [
+    seg('set-snd', SoundState.muted ? 'off' : 'on', [
       ['on', 'On'],
       ['off', 'Off'],
     ]),
   )}${row(
     'Music',
     'A song on the menus and one that fits each game',
-    seg('set-mus', window.GNMUS ? GNMUS.mode() : 'on', [
+    seg('set-mus', window.MenuMusic ? MenuMusic.mode() : 'on', [
       ['on', 'On'],
       ['menu', 'Menus only'],
       ['off', 'Off'],
@@ -636,7 +590,7 @@ function viewSettings() {
   )}${row(
     'Vibration',
     'Taps on big moments (sinks, strikes, wins)',
-    seg('set-buzz', window.GN_BUZZ ? 'on' : 'off', [
+    seg('set-buzz', window.buzzOn ? 'on' : 'off', [
       ['on', 'On'],
       ['off', 'Off'],
     ]),
@@ -688,11 +642,11 @@ function viewSettings() {
       : row('Hidden games', 'None', '')
   }</div>
   <h3 class="sethd">Notifications</h3><div class="setcard">${row('Lock-screen alerts', 'Coming soon', `<span class="setpill">Soon</span>`)}</div>
-  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ?  row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
+  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ? row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
 }
 
 /* hosted copy only: the app saves itself on the phone so it opens instantly; a new version shows a small reload bar */
-if (window.GN_FB && 'serviceWorker' in navigator && location.protocol === 'https:') {
+if (window.firebaseTools && 'serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data === 'gn-updated' && !document.getElementById('updbar')) {
@@ -765,18 +719,9 @@ if (window.GN_FB && 'serviceWorker' in navigator && location.protocol === 'https
     try {
       const v = await newest();
       if (!(v > +GN_VER)) return false;
-      let done = 0;
-      try {
-        done = +sessionStorage.getItem('gn-upd') || 0;
-      } catch (e) {
-        report(e);
-      }
+      let done = +Visit.get('gn-upd') || 0;
       if (safe() && done !== v) {
-        try {
-          sessionStorage.setItem('gn-upd', String(v));
-        } catch (e) {
-          report(e);
-        }
+        Visit.set('gn-upd', String(v));
         try {
           store.flushAll();
         } catch (e) {
@@ -830,7 +775,7 @@ function gnBadge() {
 function homePrefs() {
   let f = { fav: [], hide: [] };
   try {
-    f = JSON.parse(localStorage.getItem('gn-home-prefs') || 'null') || f;
+    f = JSON.parse(Saved.get('gn-home-prefs') || 'null') || f;
   } catch (e) {
     report(e);
   }
@@ -839,11 +784,7 @@ function homePrefs() {
   return f;
 }
 function homePrefsSet(f) {
-  try {
-    localStorage.setItem('gn-home-prefs', JSON.stringify(f));
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-home-prefs', JSON.stringify(f));
 }
 function renderChips() {
   const c = $('#chips'),

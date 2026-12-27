@@ -377,12 +377,7 @@ function wk88Draw(c, st, now) {
     st.w88 = null;
     return;
   }
-  let rm = false;
-  try {
-    rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  } catch (e) {
-    report(e);
-  }
+  let rm = GN_RM;
   c.save();
   if (w.ok && a < 0.75 && !rm) {
     const e = 1 - (1 - a / 0.75) * (1 - a / 0.75);
@@ -791,45 +786,25 @@ function poolCapsule(c, x, y, txt, gold) {
   c.textAlign = 'left';
 }
 const poolSeenGet = id => {
-  try {
-    return localStorage.getItem('gn-pool-seen-' + id);
-  } catch (_) {
-    return null;
-  }
+  return Saved.get('gn-pool-seen-' + id);
 };
 const poolSeenSet = (id, sid) => {
-  try {
-    localStorage.setItem('gn-pool-seen-' + id, sid);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-pool-seen-' + id, sid);
 };
 function poolAimPref() {
-  try {
-    return localStorage.getItem('gn2-pool-aim') || 'long';
-  } catch (_) {
-    return 'long';
-  }
+  return Saved.get('gn2-pool-aim') || 'long';
 }
 let PLHINT = null;
 const poolHintOn = () => {
   if (PLHINT == null) {
-    try {
-      PLHINT = localStorage.getItem('gn-hint-pool') !== '1';
-    } catch (_) {
-      PLHINT = true;
-    }
+    PLHINT = Saved.get('gn-hint-pool') !== '1';
   }
   return PLHINT;
 };
 const poolHintDone = () => {
   if (PLHINT === false) return;
   PLHINT = false;
-  try {
-    localStorage.setItem('gn-hint-pool', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-pool', '1');
 };
 /* ux: is a table point on the cue stick (behind the cue ball along the aim line)? */
 function poolOnStick(cue, aim, tx, ty) {
@@ -1434,12 +1409,8 @@ G.pool = {
           d.t0 = now;
           st.drops.push(d);
           wk88Drop(st, d, cur(), now);
-          try {
-            setTimeout(() => gnFx('clunk', { vol: 0.9 }), 150);
-            navigator.vibrate(d.n === 8 ? 40 : 22);
-          } catch (e) {
-            report(e);
-          }
+          setTimeout(() => gnFx('clunk', { vol: 0.9 }), 150);
+          navigator.vibrate(d.n === 8 ? 40 : 22);
         }
         if (st.sim.done) {
           const s = st.sim;
@@ -1580,12 +1551,8 @@ G.pool = {
         const pw = st.power;
         if (pw > 0.04) {
           st.strike = { t0: performance.now(), pow: pw, from: pw };
-          try {
-            gnFx('clack', { pitch: 0.8 + pw * 0.4, vol: 0.5 + pw * 0.6 });
-            if (pw > 0.8) setTimeout(() => gnImpact('light'), 110);
-          } catch (e) {
-            report(e);
-          }
+          gnFx('clack', { pitch: 0.8 + pw * 0.4, vol: 0.5 + pw * 0.6 });
+          if (pw > 0.8) setTimeout(() => gnImpact('light'), 110);
         } else st.power = 0;
       } else if (m === 'gear') {
         const al = poolAimPref();
@@ -1882,7 +1849,7 @@ G.pool = {
     if (a === 'pool-start' || a === 'pool-again') return this.start();
     if (a === 'pool-aim') {
       try {
-        localStorage.setItem('gn2-pool-aim', t.dataset.v);
+        Saved.set('gn2-pool-aim', t.dataset.v);
       } catch (e) {
         report(e);
       }

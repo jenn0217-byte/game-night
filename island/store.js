@@ -1,6 +1,6 @@
 // Lavi Island save: every change is its own small entry (who, what, when). The island is all entries folded in order.
 // Backends: Firestore (the family room the phone app and the TV already share) or this device only (localStorage) when there is no room.
-const R = window.ISLR;
+const R = window.IslandRules;
 export function makeStore(o) {
   const me = o.me || 'p1',
     room = o.room,

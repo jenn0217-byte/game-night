@@ -69,7 +69,7 @@ if (/[?&]arcparty=/.test(location.search)) {
     const fit = () => {
       const cv = document.getElementById('arccv'),
         host = cv && cv.parentElement;
-      if (host && window.__arcRemount && Math.abs(host.clientWidth - cv.clientWidth) > 1) __arcRemount();
+      if (host && window.remountArcade && Math.abs(host.clientWidth - cv.clientWidth) > 1) remountArcade();
     };
     for (const ms of [60, 300, 900, 2000]) setTimeout(fit, ms);
     return;

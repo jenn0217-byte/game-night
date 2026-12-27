@@ -1,9 +1,8 @@
 /* Made by tools/one-phone-screens.js from public/ui/sounds.js. Do not edit here. */
 /*
- * sound pass. every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and
- * short noise bursts lose their hiss 2. three old sound names that played nothing get a kit sound 3.
- * the winner music and clapping are level with the rest 4. games that were silent apart from music
- * get kit sounds for their moves (TV view and TV games on one phone)
+ * Every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and short noise bursts lose
+ * their hiss. Three sound names play a sound from the kit, the winner music and clapping are as loud as the rest,
+ * and games that only had music get kit sounds for their moves.
  */
 (function () {
   const X = (window.soundCount = { n: 0, last: 0 });
@@ -108,17 +107,13 @@
     MP.play = function () {
       if (!this.softVolume && /\/(win|cheer)\.mp3/.test(this.currentSrc || this.src || '')) {
         this.softVolume = 1;
-        try {
-          this.volume *= 0.55;
-        } catch (error) {
-          report(error);
-        }
+        this.volume *= 0.55;
       }
       return p.apply(this, arguments);
     };
   }
   /* 2. names */
-  const K = window.LSK;
+  const K = window.SoundKit;
   if (!K) return;
   Object.assign(K.alias, { boop: 'tok', bubble: 'pop', pocket: 'plop' });
   const kp = K.play;
@@ -136,12 +131,8 @@
   if (!document.documentElement.classList.contains('tv')) return; // the TV view and the TV games on one phone
   const say = (k, ms, vol, seat) =>
     setTimeout(() => {
-      try {
-        X.n++;
-        L.sfx(k, { vol: vol || 1, seat });
-      } catch (error) {
-        report(error);
-      }
+      X.n++;
+      L.sfx(k, { vol: vol || 1, seat });
     }, ms || 0);
   const n = o => (o ? Object.keys(o).length : 0),
     sum = o => {
@@ -302,11 +293,7 @@
     const q = P;
     P = c;
     if (c.over && q.over) return;
-    try {
-      const f = EV[S.key];
-      if (f) f(c, q);
-    } catch (error) {
-      report(error);
-    }
+    const f = EV[S.key];
+    if (f) f(c, q);
   }, 70);
 })();

@@ -34,16 +34,8 @@
     }
   };
   const gcNope = el => {
-    try {
-      gnFx('tok');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      navigator.vibrate && navigator.vibrate(12);
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tok');
+    navigator.vibrate(12);
     try {
       if (el && el.animate && !GN_RM)
         el.animate(
@@ -93,20 +85,16 @@
   document.addEventListener(
     'click',
     e => {
-      try {
-        const b = e.target && e.target.closest && e.target.closest('[data-chk=gcol]');
-        if (b && gcTheirs(b.dataset.chv)) {
-          e.stopImmediatePropagation();
-          e.preventDefault();
-          b.classList.add('theirs');
-          gcNope(b);
-          return;
-        }
-        if (e.target.closest && e.target.closest('.chsw,.chtile,.gcsw,[data-act=chars],[data-act=rules]'))
-          setTimeout(gcMark, 0);
-      } catch (e) {
-        report(e);
+      const b = e.target && e.target.closest && e.target.closest('[data-chk=gcol]');
+      if (b && gcTheirs(b.dataset.chv)) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        b.classList.add('theirs');
+        gcNope(b);
+        return;
       }
+      if (e.target.closest && e.target.closest('.chsw,.chtile,.gcsw,[data-act=chars],[data-act=rules]'))
+        setTimeout(gcMark, 0);
     },
     true,
   );
@@ -132,11 +120,7 @@
         gk74 = k;
         if (ch) {
           gcApply();
-          try {
-            if (ui.g) ui.g.wscHtml = null;
-          } catch (e) {
-            report(e);
-          }
+          if (ui.g) ui.g.wscHtml = null;
         }
       }
     } catch (e) {
@@ -161,32 +145,23 @@
 
   let tt74 = 0;
   around(toast, (next, ...args) => {
-    const [m] = args;
     const r = next(...args);
-     requestAnimationFrame(() => {
-      try {
-        const t = document.getElementById('toast');
-        if (t && !t.hidden) {
-          if (document.body.classList.contains('ingame')) t.style.top = '';
-          else {
-            let b = 0;
-            for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
-              const q = e.getBoundingClientRect();
-              if (q.height > 0 && q.bottom > b && q.bottom < innerHeight * 0.4) b = q.bottom;
-            }
-            t.style.top = b > 0 ? Math.round(b + 6) + 'px' : '';
+    requestAnimationFrame(() => {
+      const t = document.getElementById('toast');
+      if (t && !t.hidden) {
+        if (document.body.classList.contains('ingame')) t.style.top = '';
+        else {
+          let b = 0;
+          for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
+            const q = e.getBoundingClientRect();
+            if (q.height > 0 && q.bottom > b && q.bottom < innerHeight * 0.4) b = q.bottom;
           }
-          clearTimeout(tt74);
-          tt74 = setTimeout(() => {
-            try {
-              if (t.hidden) t.style.top = '';
-            } catch (e) {
-              report(e);
-            }
-          }, 2700);
+          t.style.top = b > 0 ? Math.round(b + 6) + 'px' : '';
         }
-      } catch (e) {
-        report(e);
+        clearTimeout(tt74);
+        tt74 = setTimeout(() => {
+          if (t.hidden) t.style.top = '';
+        }, 2700);
       }
     });
     return r;
@@ -195,44 +170,40 @@
   document.addEventListener(
     'click',
     e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      const b = t.closest('[data-act],button'),
+        a = b && !b.disabled ? b.dataset.act || 'btn' : '';
+      let sn = null;
+      const inGame = document.body.classList.contains('ingame'),
+        face = !b && t.closest('.chava');
+      if (face) sn = ['tick', { pitch: 1.2, vol: 0.8 }];
+      else if (!a) return;
+      else if (a === 'tab') sn = ['tick', { pitch: b.classList.contains('on') ? 0.9 : 1.05, vol: 0.85 }];
+      else if (a === 'open') sn = ['pop', { vol: 0.65 }];
+      else if (a === 'prof-x' || a === 'prof') sn = ['tick', { pitch: 0.8 }];
+      else if (a === 'switch') sn = ['tick', { vol: 0.8 }];
+      else if (inGame && t.closest('#modal') && /^(who|me-|names|cancel)/.test(a)) sn = ['tick', { pitch: 0.8 }];
+      else if (!inGame && !t.closest('#modal') && t.closest('.wrap')) sn = ['tick', { vol: 0.8 }];
+      if (!sn) return;
+      const t0 = performance.now(),
+        go = () => {
+          if (SoundState.lastAt >= t0) return;
+          try {
+            gnFx(sn[0], sn[1]);
+          } catch (e) {
+            report(e);
+          }
+        };
       try {
-        const t = e.target;
-        if (!t || !t.closest) return;
-        const b = t.closest('[data-act],button'),
-          a = b && !b.disabled ? b.dataset.act || 'btn' : '';
-        let sn = null;
-        const inGame = document.body.classList.contains('ingame'),
-          face = !b && t.closest('.chava');
-        if (face) sn = ['tick', { pitch: 1.2, vol: 0.8 }];
-        else if (!a) return;
-        else if (a === 'tab') sn = ['tick', { pitch: b.classList.contains('on') ? 0.9 : 1.05, vol: 0.85 }];
-        else if (a === 'open') sn = ['pop', { vol: 0.65 }];
-        else if (a === 'prof-x' || a === 'prof') sn = ['tick', { pitch: 0.8 }];
-        else if (a === 'switch') sn = ['tick', { vol: 0.8 }];
-        else if (inGame && t.closest('#modal') && /^(who|me-|names|cancel)/.test(a)) sn = ['tick', { pitch: 0.8 }];
-        else if (!inGame && !t.closest('#modal') && t.closest('.wrap')) sn = ['tick', { vol: 0.8 }];
-        if (!sn) return;
-        const t0 = performance.now(),
-          go = () => {
-            if ((window.__gnSndT || 0) >= t0) return;
-            try {
-              gnFx(sn[0], sn[1]);
-            } catch (e) {
-              report(e);
-            }
-          };
-        try {
-          const c = new MessageChannel();
-          c.port1.onmessage = () => {
-            c.port1.close();
-            go();
-          };
-          c.port2.postMessage(0);
-        } catch (_) {
-          setTimeout(go, 0);
-        }
-      } catch (e) {
-        report(e);
+        const c = new MessageChannel();
+        c.port1.onmessage = () => {
+          c.port1.close();
+          go();
+        };
+        c.port2.postMessage(0);
+      } catch (_) {
+        setTimeout(go, 0);
       }
     },
     true,

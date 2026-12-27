@@ -17,12 +17,8 @@ function gpAv(p, lab, sub, on, inner) {
   return `<div class="gp-av ${p}${on ? ' on' : ''}"><i>${inner || ava(p)}</i><b>${lab}</b>${sub != null ? `<small>${sub}</small>` : ''}</div>`;
 }
 function gpOnce(key) {
-  try {
-    if (localStorage.getItem(key) === '1') return false;
-    localStorage.setItem(key, '1');
-  } catch (e) {
-    report(e);
-  }
+  if (Saved.get(key) === '1') return false;
+  Saved.set(key, '1');
   return true;
 }
 function wgFitModal() {

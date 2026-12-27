@@ -1,21 +1,21 @@
 /* Made by tools/one-phone-screens.js from public/games/timekit.js. Do not edit here. */
 /*
  * Timing kit for the TV timing sports (Home Run Derby, Tennis, Boxing). Builds on swingkit.js
- * (window.SWK) motion samples. A timing game needs WHEN the swing happened, not just how hard:
- * TMK.watch spots a swing while it's your ball (no button needed, just swing like a bat or racket),
+ * (window.SwingKit) motion samples. A timing game needs WHEN the swing happened, not just how hard:
+ * TimingKit.watch spots a swing while it's your ball (no button needed, just swing like a bat or racket),
  * finds the moment of peak arm speed (that's when the bat meets the ball) and turns it into
  * server-clock time (L.now), so phone lag and network lag don't change the result. Tap fallback for
- * phones with no motion. TMK.punch spots a punch (a sharp shove of the phone) for boxing. Also: extra
+ * phones with no motion. TimingKit.punch spots a punch (a sharp shove of the phone) for boxing. Also: extra
  * moves (bat, forehand, backhand, serve, jab, hook, uppercut, guard, hit, down, dodge) for the 3D
  * characters.
  */
 (function () {
-  if (window.TMK) return;
-  const K = window.SWK;
+  if (window.TimingKit) return;
+  const K = window.SwingKit;
   if (!K) return;
   const clamp = K.clamp,
     now = () => performance.now();
-  // serve the samples: SWK keeps ~600 rotation samples ({t, a, b, g, gx, gy, gz}); we also keep linear acceleration for punches
+  // serve the samples: SwingKit keeps ~600 rotation samples ({t, a, b, g, gx, gy, gz}); we also keep linear acceleration for punches
   const AC = [];
   let acOn = false;
   function acListen() {
@@ -97,11 +97,7 @@
       if (!ws || ws.readyState !== 1) return;
       for (let i = 0; i < (n || 6); i++)
         setTimeout(() => {
-          try {
-            if (L.ws === ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'ping', c: Date.now() }));
-          } catch (error) {
-            report(error);
-          }
+          if (L.ws === ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'ping', c: Date.now() }));
         }, i * 90);
     } catch (error) {
       report(error);
@@ -352,7 +348,7 @@
     };
   }
 
-  /* extra moves for the 3D characters (only used when GN3DG has loaded a body) */
+  /* extra moves for the 3D characters (only used when GamePlayers3d has loaded a body) */
   const lk = (keys, t) => {
     if (t <= keys[0][0]) return keys[0][1];
     for (let i = 1; i < keys.length; i++)
@@ -855,8 +851,8 @@
   MOVES.dodge_B = MOVES.dodge_L;
   let added = false;
   function addMoves() {
-    if (added || !window.GN3DG || !GN3DG.on) return;
-    const p = GN3DG.load();
+    if (added || !window.GamePlayers3d || !GamePlayers3d.on) return;
+    const p = GamePlayers3d.load();
     if (p && p.then)
       p.then(g => {
         if (g && g.ANIMS && !added) {
@@ -867,13 +863,13 @@
   }
   addMoves();
   document.addEventListener('DOMContentLoaded', addMoves);
-  /* figure helper for these games: 3D body when there is one, else the 2D picture as a sprite (via SWK.figs) */
+  /* figure helper for these games: 3D body when there is one, else the 2D picture as a sprite (via SwingKit.figs) */
   const act3 = (W, s, name, o) => {
     try {
-      return !!(window.GN3DG && GN3DG.ready && GN3DG.act(W, s, name, o));
+      return !!(window.GamePlayers3d && GamePlayers3d.ready && GamePlayers3d.act(W, s, name, o));
     } catch (_) {
       return false;
     }
   };
-  window.TMK = { watch, tapPad, punchWatch, leanWatch, act3, MOVES, sync, clock: ckBest };
+  window.TimingKit = { watch, tapPad, punchWatch, leanWatch, act3, MOVES, sync, clock: ckBest };
 })();

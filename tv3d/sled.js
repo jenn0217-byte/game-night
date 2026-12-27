@@ -475,8 +475,7 @@ window.SledRace = function (E) {
   SPR.chevR = chev(1);
   SPR.chevL = chev(-1);
   /* magical Christmas town art */
-  const WARM = ['#FFE7A0', '#FFD27A', '#FFC85E'],
-    BULB = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF', '#FF8A3D'];
+  const BULB = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF', '#FF8A3D'];
   function glowRect(c, x, y, w, h, col) {
     const g = c.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, Math.max(w, h) * 1.4);
     g.addColorStop(0, 'rgba(255,214,120,.55)');
@@ -489,25 +488,7 @@ window.SledRace = function (E) {
     c.fillStyle = g2;
     c.fillRect(x, y, w, h);
   }
-  function snowCap(c, pts, th) {
-    c.fillStyle = '#FBFDFF';
-    c.beginPath();
-    c.moveTo(pts[0][0], pts[0][1] - th);
-    for (const [x, y] of pts) c.lineTo(x, y - th);
-    for (let i = pts.length - 1; i >= 0; i--) {
-      const [x, y] = pts[i];
-      c.quadraticCurveTo(x + 6, y + th * 0.6, x, y + 2);
-    }
-    c.closePath();
-    c.fill();
-    c.fillStyle = 'rgba(160,185,230,.45)';
-    c.beginPath();
-    for (const [x, y] of pts) c.lineTo(x, y + 3);
-    c.lineTo(pts[pts.length - 1][0], y0(pts) + 7);
-    c.lineTo(pts[0][0], y0(pts) + 7);
-    c.fill();
-  }
-  const y0 = pts => pts[0][1];
+
   function bulbs(c, x0, y0b, x1, y1b, n, sag) {
     c.strokeStyle = '#2B2B3A';
     c.lineWidth = 1.5;
@@ -1196,7 +1177,7 @@ window.SledRace = function (E) {
   }
   function rider(c, x, y, w, o) {
     const pose = (o.lean || 0) < -0.45 ? 1 : (o.lean || 0) > 0.45 ? 2 : 0,
-      s3 = o.seat && !window.__xwarm && window.GN3DG && GN3DG.sled(o.seat, o.col),
+      s3 = o.seat && !window.sledWarmingUp && window.GamePlayers3d && GamePlayers3d.sled(o.seat, o.col),
       p3 = s3 && (s3.pose[pose] || s3.pose[0]); /* own 3D character */
     if (p3) {
       const k = w / 100;
@@ -1491,165 +1472,6 @@ window.SledRace = function (E) {
     c.restore();
   }
   /* back-view rider on a wooden sled. unit: sled is 100 wide, origin on the snow */
-  function riderOld(c, x, y, w, o) {
-    const k = w / 100,
-      col = o.col,
-      t = o.t;
-    c.save();
-    c.translate(x, y);
-    c.scale(k, k);
-    c.fillStyle = 'rgba(40,50,120,.28)';
-    c.beginPath();
-    c.ellipse(0, 2, 62, 11, 0, 0, 7);
-    c.fill();
-    c.translate(0, -(o.hop || 0) * 34);
-    if (o.spin) {
-      const cs = Math.cos(o.spin);
-      c.scale(Math.abs(cs) < 0.15 ? 0.15 * Math.sign(cs || 1) : cs, 1);
-      c.rotate(Math.sin(o.spin) * 0.25);
-    }
-    c.rotate((o.lean || 0) * 0.1);
-    if (o.inv) {
-      const g = c.createRadialGradient(0, -70, 10, 0, -70, 110);
-      g.addColorStop(0, 'rgba(255,230,160,.7)');
-      g.addColorStop(1, 'rgba(255,180,90,0)');
-      c.fillStyle = g;
-      c.fillRect(-120, -190, 240, 220);
-    }
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
-    c.strokeStyle = '#C42A3A';
-    c.lineWidth = 7;
-    for (const sx of [-36, 36]) {
-      c.beginPath();
-      c.moveTo(sx, -18);
-      c.lineTo(sx, -6);
-      c.quadraticCurveTo(sx, 3, sx + Math.sign(sx) * 10, -1);
-      c.stroke();
-    }
-    c.fillStyle = '#A8672F';
-    rr(c, -50, -30, 100, 18, 6);
-    c.fill();
-    c.fillStyle = '#C98444';
-    rr(c, -48, -29, 96, 6, 3);
-    c.fill();
-    c.strokeStyle = '#7A4520';
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.moveTo(-17, -26);
-    c.lineTo(-17, -13);
-    c.moveTo(17, -26);
-    c.lineTo(17, -13);
-    c.stroke();
-    c.translate(0, 10);
-    const lx = (o.lean || 0) * 7,
-      g = c.createLinearGradient(-34, 0, 34, 0);
-    g.addColorStop(0, shade(col, 0.2));
-    g.addColorStop(0.6, col);
-    g.addColorStop(1, shade(col, -0.32));
-    // arms out to the sled sides, behind the body edge
-    c.strokeStyle = shade(col, -0.15);
-    c.lineWidth = 13;
-    c.beginPath();
-    c.moveTo(-22 + lx, -80);
-    c.quadraticCurveTo(-44, -66, -45, -42);
-    c.moveTo(22 + lx, -80);
-    c.quadraticCurveTo(44, -66, 45, -42);
-    c.stroke();
-    c.fillStyle = '#fff';
-    for (const sx of [-45, 45]) {
-      c.beginPath();
-      c.arc(sx, -40, 8, 0, 7);
-      c.fill();
-    }
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(-33, -36);
-    c.quadraticCurveTo(-38, -72, -20 + lx, -88);
-    c.quadraticCurveTo(lx, -95, 20 + lx, -88);
-    c.quadraticCurveTo(38, -72, 33, -36);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.85)';
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(-34, -50);
-    c.quadraticCurveTo(0, -45, 34, -50);
-    c.stroke();
-    c.strokeStyle = 'rgba(0,0,0,.12)';
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(lx * 0.6, -86);
-    c.lineTo(0, -38);
-    c.stroke();
-    const fl = Math.sin(t * 15),
-      fl2 = Math.sin(t * 15 + 1.3),
-      sd = -(o.lean || 0) * 12;
-    c.fillStyle = '#FFD24A';
-    c.beginPath();
-    c.moveTo(6 + lx, -88);
-    c.quadraticCurveTo(24 + sd, -82 + fl * 5, 36 + sd * 1.5, -72 + fl2 * 7);
-    c.lineTo(39 + sd * 1.5, -63 + fl2 * 7);
-    c.quadraticCurveTo(24 + sd, -73 + fl * 5, 6 + lx, -79);
-    c.closePath();
-    c.fill();
-    c.fillStyle = '#FFD24A';
-    rr(c, -19 + lx, -95, 38, 12, 6);
-    c.fill();
-    const hx = lx * 1.3,
-      hc = o.hair || '#5A3A22';
-    c.fillStyle = hc;
-    c.beginPath();
-    c.ellipse(hx, -100, 18, 10, 0, 0, 7);
-    c.fill();
-    if (o.pony) {
-      const sw = Math.sin(t * 9) * 4 - (o.lean || 0) * 6;
-      c.beginPath();
-      c.moveTo(hx + 6, -104);
-      c.quadraticCurveTo(hx + 26 + sw, -92, hx + 18 + sw * 1.5, -66);
-      c.quadraticCurveTo(hx + 12 + sw, -80, hx - 2, -98);
-      c.fill();
-      c.strokeStyle = '#FF5FA8';
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(hx + 10, -100);
-      c.quadraticCurveTo(hx + 22 + sw, -88, hx + 17 + sw * 1.5, -72);
-      c.stroke();
-    } else {
-      c.beginPath();
-      c.moveTo(hx - 17, -102);
-      c.quadraticCurveTo(hx - 20, -84, hx - 14, -74);
-      c.lineTo(hx + 14, -74);
-      c.quadraticCurveTo(hx + 20, -84, hx + 17, -102);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = 'rgba(0,0,0,.15)';
-      c.lineWidth = 1.5;
-      c.beginPath();
-      c.moveTo(hx - 5, -98);
-      c.lineTo(hx - 6, -76);
-      c.moveTo(hx + 5, -98);
-      c.lineTo(hx + 6, -76);
-      c.stroke();
-    }
-    c.fillStyle = shade(col, -0.25);
-    c.beginPath();
-    c.arc(hx, -110, 19, Math.PI, 0);
-    c.lineTo(19 + hx, -104);
-    c.lineTo(-19 + hx, -104);
-    c.fill();
-    c.fillStyle = 'rgba(255,255,255,.25)';
-    c.beginPath();
-    c.arc(hx - 6, -118, 6, 0, 7);
-    c.fill();
-    c.fillStyle = '#fff';
-    rr(c, -20 + hx, -108, 40, 10, 5);
-    c.fill();
-    c.beginPath();
-    c.arc(hx - lx * 0.5, -132, 8, 0, 7);
-    c.fill();
-    c.restore();
-  }
 
   /* the track */
   function build(S) {
@@ -1818,7 +1640,7 @@ window.SledRace = function (E) {
   /* game */
   const lookOf = n => (/krystal/i.test(n || '') ? { hair: '#E9C47E', pony: 1 } : { hair: '#6B4226' });
   function init(S) {
-    if (!window.__xwarm) loadArt();
+    if (!window.sledWarmingUp) loadArt();
     const P = (S && S.pub && S.pub.P) || ['p1', 'p2'],
       names = (S && S.names) || { p1: 'P1', p2: 'P2' },
       fill = f => Object.fromEntries(P.map(x => [x, f(x)]));
@@ -1912,7 +1734,7 @@ window.SledRace = function (E) {
       };
     });
     stats(G);
-    window.__sled = G;
+
     try {
       window.Sled3D && Sled3D.warm();
     } catch (error) {
@@ -2122,7 +1944,7 @@ window.SledRace = function (E) {
       }
       if (d.wallCD > 0) d.wallCD -= dt;
       // race progress: lap N starts when the sled crosses the line
-      const raw = (d.wraps || 0) * L2 + d.z;
+
       if (d.zPrev !== undefined && d.z < d.zPrev - L2 / 2) d.wraps = (d.wraps || 0) + 1;
       d.zPrev = d.z;
       const lz = (d.wraps || 0) * L2 + d.z - (LINE * SEG - PZ);
@@ -3185,8 +3007,7 @@ window.SledRace = function (E) {
       b = sg.p2.s;
     if (!a.sc || !b.sc || b.y >= a.y) return;
     const hA = (a.sc * 110 * VH) / 2,
-      hB = (b.sc * 110 * VH) / 2,
-      shade = 1 - Math.min(0.5, n / DRAW);
+      hB = (b.sc * 110 * VH) / 2;
     if (a.y - hA > clip) return;
     for (const sd of [-1, 1]) {
       const i0 = 1.14 * sd,
@@ -3220,9 +3041,9 @@ window.SledRace = function (E) {
   function mip(img, s) {
     const key = '__m' + s;
     if (img[key]) return img[key];
-    ((w = Math.max(1, Math.round(img.width / s))),
-      (h = Math.max(1, Math.round(img.height / s))),
-      (cv = document.createElement('canvas')));
+    const w = Math.max(1, Math.round(img.width / s)),
+      h = Math.max(1, Math.round(img.height / s)),
+      cv = document.createElement('canvas');
     cv.width = w;
     cv.height = h;
     cv.getContext('2d').drawImage(img, 0, 0, w, h);

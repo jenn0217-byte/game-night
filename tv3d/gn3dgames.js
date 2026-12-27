@@ -2,24 +2,20 @@
 /*
  * Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or
  * ?no3d), every call here returns null and the game draws its usual 2D character picture. Loaded
- * after swingkit.js (LAVI_FILES). GN3DG.fig(W, seat, mood, opt) -> a three.js Group standing at its
- * position (feet at y=0), or null. opt: { h, ghost, yaw, lite } GN3DG.arm(W, seat, deg) -> world
+ * after swingkit.js (LAVI_FILES). GamePlayers3d.fig(W, seat, mood, opt) -> a three.js Group standing at its
+ * position (feet at y=0), or null. opt: { h, ghost, yaw, lite } GamePlayers3d.arm(W, seat, deg) -> world
  * position of the right hand after posing the throwing arm (deg > 0 back, < 0 forward), or null
- * GN3DG.act(W, seat, name, o) -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad'...; o.release(p)
- * fires when the hand lets go GN3DG.kart(seat) -> { back: canvas, face(mood): canvas } pictures of
- * the driver for the 2D Kart engine, or null GN3DG.sled(seat) -> { pose: [straight, left, right] }
+ * GamePlayers3d.act(W, seat, name, o) -> plays 'bowl' | 'toss' | 'dart' | 'cheer' | 'sad'...; o.release(p)
+ * fires when the hand lets go GamePlayers3d.kart(seat) -> { back: canvas, face(mood): canvas } pictures of
+ * the driver for the 2D Kart engine, or null GamePlayers3d.sled(seat) -> { pose: [straight, left, right] }
  * pictures of the rider on a sled (each null until made), or null
  */
 (function () {
-  if (window.GN3DG) return;
+  if (window.GamePlayers3d) return;
   const off =
     /[?&]no3d\b/.test(location.search) ||
     (() => {
-      try {
-        return localStorage.getItem('gn-no3d') === '1';
-      } catch (_) {
-        return false;
-      }
+      return Saved.get('gn-no3d') === '1';
     })();
   let G = null,
     loading = null;
@@ -242,8 +238,7 @@
       uPan: { value: k.panels ? 1 : 0 },
     };
     const padOn = k.pads && (part === 'shirt' || part === 'sleeve' || part === 'trim') ? 1 : 0;
-    const sideOn = k.side ? 1 : 0,
-      topOn = k.sockTop ? 1 : 0;
+
     let frag = '';
     if (part === 'cut')
       frag = ' if (vKY < uCut) discard; if (uSdOn > 0.5 && vKN > 0.955 && vKY < uWb) diffuseColor.rgb = uSideC;';
@@ -440,9 +435,9 @@
       m.onBeforeRender = upd;
     }
   }
-  /* the helmet's fixed pieces joined per material (off window.__helmj=0) */
+  /* the helmet's fixed pieces joined per material (off window.helmetReady=0) */
   function helmJoin(T, g) {
-    if (window.__helmj === 0) return;
+    if (window.helmetReady === 0) return;
     const by = new Map();
     for (const o of g.children) {
       const m = o.material;
@@ -522,7 +517,7 @@
     return b.applyMatrix4(m.matrixWorld);
   }
   const HELMS = new Map();
-  window.__helms =
+  window.helmetModels =
     HELMS; /* helmets remember the stage they were made for */ /* one helmet model per team, copied for each player (off window.sharedHelmets=0) */
   function helmet(p, k) {
     if (window.sharedHelmets === 0) return helmet0(p, k);
@@ -827,74 +822,7 @@
    * football shoulder pads under the jersey: a rounded yoke over both shoulders with a neck hole, in
    * the jersey colour, number on each pad
    */
-  function pads(p, k) {
-    const T = G.T,
-      tb = p.meshes.mk_tee_body,
-      ch = p.bones.chest;
-    if (!tb || !ch) return null;
-    try {
-      p.root.updateMatrixWorld(true);
-      const wb = new T.Box3().setFromObject(tb),
-        sl = p.meshes.mk_tee_sleeves ? new T.Box3().setFromObject(p.meshes.mk_tee_sleeves) : wb;
-      const w = wb.max.x - wb.min.x,
-        d = wb.max.z - wb.min.z,
-        h = wb.max.y - wb.min.y,
-        R = w * 0.74;
-      const prof = [
-        [0.26, 0.1],
-        [0.42, 0.155],
-        [0.66, 0.17],
-        [0.86, 0.14],
-        [0.98, 0.06],
-        [1.01, -0.04],
-        [0.97, -0.12],
-        [0.9, -0.16],
-      ].map(([x, y]) => new T.Vector2(x * R, y * R));
-      const mat = new T.MeshStandardMaterial({ color: k.shirt, roughness: 0.55, side: T.DoubleSide });
-      const geo = new T.LatheGeometry(prof, 48);
-      const m = new T.Mesh(geo, mat);
-      m.scale.set(1.0, 1, (d / w) * 1.12);
-      const g = new T.Group();
-      g.add(m);
-      g.position.set((wb.min.x + wb.max.x) / 2, wb.max.y - R * 0.17, (wb.min.z + wb.max.z) / 2 - d * 0.02);
-      if (k.num != null) {
-        const cv = document.createElement('canvas');
-        cv.width = cv.height = 96;
-        const x = cv.getContext('2d');
-        x.font = '900 70px "Lavi Display", Fredoka, sans-serif';
-        x.textAlign = 'center';
-        x.textBaseline = 'middle';
-        x.fillStyle = k.numCol || '#fff';
-        x.fillText(String(k.num), 48, 52);
-        const tx = new T.CanvasTexture(cv);
-        tx.colorSpace = T.SRGBColorSpace;
-        for (const sx of [-1, 1]) {
-          const pl = new T.Mesh(
-            new T.PlaneGeometry(R * 0.36, R * 0.36),
-            new T.MeshStandardMaterial({
-              map: tx,
-              transparent: true,
-              depthWrite: false,
-              polygonOffset: true,
-              polygonOffsetFactor: -3,
-            }),
-          );
-          pl.position.set(sx * R * 0.7, R * 0.16, 0);
-          pl.rotation.set(-Math.PI / 2 + 0.55, 0, 0);
-          pl.rotation.order = 'YXZ';
-          pl.rotation.y = sx * -0.5;
-          g.add(pl);
-        }
-      }
-      p.root.add(g);
-      p.root.updateMatrixWorld(true);
-      ch.attach(g);
-      return g;
-    } catch (e) {
-      console.warn('pads', e && e.message);
-      return null;
-    }
-  }
+
   /* face for a mood: [mouth, eyes, brows] ('' = the player's own) */
   const FACEM = {
     win: ['grin', 'wide', ''],
@@ -1101,7 +1029,7 @@
     rig.add(p.root);
     sc.add(rig);
     p.root.updateMatrixWorld(true);
-    const bb = new T.Box3().setFromObject(p.root);
+
     const seatY = (o.seat != null ? o.seat : 0.02) * H;
     const L0 = 0.62 * H,
       hp = (p.bones.hips || p.root).getWorldPosition(new T.Vector3());
@@ -1328,9 +1256,9 @@
     });
     return v;
   }
-  /* darts, skee-ball and archery use SWK.figs: same calls, 3D when ready */
+  /* darts, skee-ball and archery use SwingKit.figs: same calls, 3D when ready */
   function wrapSWK() {
-    const K = window.SWK;
+    const K = window.SwingKit;
     if (!K || K.figures3D) return;
     K.figures3D = 1;
     const f2 = K.figs;
@@ -1355,11 +1283,11 @@
     };
   }
   wrapSWK();
-  if (!window.SWK) document.addEventListener('DOMContentLoaded', wrapSWK);
+  if (!window.SwingKit) document.addEventListener('DOMContentLoaded', wrapSWK);
   /*
    * the players' own 3D characters standing beside a 2D game (8 Ball, Air Hockey, Cup Pong). A
    * see-through 3D layer over the game's canvas; figures are placed by screen fraction. O =
-   * GN3DG.overlay(hostEl) -> { place(seat, fx, fy, mood, opt) (fx,fy = where the feet go, 0..1 of the
+   * GamePlayers3d.overlay(hostEl) -> { place(seat, fx, fy, mood, opt) (fx,fy = where the feet go, 0..1 of the
    * host), act(seat, name, o), hide(keep), on }
    */
   function overlay(host) {
@@ -1456,7 +1384,7 @@
       });
     return O;
   }
-  window.GN3DG = {
+  window.GamePlayers3d = {
     overlay,
     load,
     fig,

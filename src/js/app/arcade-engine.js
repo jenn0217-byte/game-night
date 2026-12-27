@@ -1,8 +1,10 @@
 /* ARCADE ENGINE: score-attack games. Same seed for both, each plays on their own time, higher score wins. */
 const ARC = {};
 let ARS = null;
-window.__ars = () => ARS;
-window.__arc = ARC;
+/* the key of the arcade game that is being played, for scripts outside the app's own scope */
+window.arcadePlaying = () => (ARS ? ARS.key : '');
+window.arcadeState = () => ARS;
+window.ArcadeGames = ARC;
 function arcRng(seed) {
   let s = seed >>> 0 || 1;
   return () => {
@@ -48,7 +50,7 @@ function arcDefine(key, d) {
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${r[o].score.toLocaleString()}. Beat it!`;
       else msg = 'You both get the same level. Higher score wins.';
       return `${head(d.title)}<div class="tsc arcsc" style="--ac1:${d.c1};--ac2:${d.c2}"><div class="thud">${tttAv(me, 'You', '', !r[me] && g.status === 'active', '')}<div class="tmid"><span class="tcap${!r[me] && g.status === 'active' ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && g.status === 'active', '')}</div>
-        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.__wkSteps && __wkSteps(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
+        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
         <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(o)}</div></div>
         ${g.status === 'active' && !r[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}
         ${''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
@@ -142,25 +144,21 @@ function wkEnd(g, d, r, o, msg) {
 }
 const WKUP = /^(dots|gin|memory|pool|simon|slides|tower|surgeon|ice|knock|paint|wordle|hoops|pong)$/;
 function wkUp() {
-  try {
-    const g = route.screen === 'game' ? cur() : null,
-      on =
-        !!g &&
-        WKUP.test(g.type) &&
-        innerWidth > innerHeight &&
-        innerHeight < 520 &&
-        matchMedia('(pointer:coarse)').matches;
-    let e = document.getElementById('wkside2');
-    if (on && !e) {
-      e = document.createElement('div');
-      e.id = 'wkside2';
-      e.innerHTML =
-        '<svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true"><g fill="none" stroke="#E0317D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 74a44 44 0 0 1 14-42M20 30l13 1-1 13"/><path d="M102 46a44 44 0 0 1-14 42M100 90l-13-1 1-13"/></g><rect x="40" y="24" width="40" height="72" rx="9" fill="#2A2D3A"/><rect x="45" y="32" width="30" height="54" rx="3" fill="#FF8DC1"/><circle cx="60" cy="91" r="2.4" fill="#fff"/></svg><div><b>Turn your phone upright</b><span>This game is played with the phone standing up.</span></div>';
-      document.body.appendChild(e);
-    } else if (!on && e) e.remove();
-  } catch (e) {
-    report(e);
-  }
+  const g = route.screen === 'game' ? cur() : null,
+    on =
+      !!g &&
+      WKUP.test(g.type) &&
+      innerWidth > innerHeight &&
+      innerHeight < 520 &&
+      matchMedia('(pointer:coarse)').matches;
+  let e = document.getElementById('wkside2');
+  if (on && !e) {
+    e = document.createElement('div');
+    e.id = 'wkside2';
+    e.innerHTML =
+      '<svg viewBox="0 0 120 120" width="104" height="104" aria-hidden="true"><g fill="none" stroke="#E0317D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 74a44 44 0 0 1 14-42M20 30l13 1-1 13"/><path d="M102 46a44 44 0 0 1-14 42M100 90l-13-1 1-13"/></g><rect x="40" y="24" width="40" height="72" rx="9" fill="#2A2D3A"/><rect x="45" y="32" width="30" height="54" rx="3" fill="#FF8DC1"/><circle cx="60" cy="91" r="2.4" fill="#fff"/></svg><div><b>Turn your phone upright</b><span>This game is played with the phone standing up.</span></div>';
+    document.body.appendChild(e);
+  } else if (!on && e) e.remove();
 }
 addEventListener('resize', () => setTimeout(wkUp, 60));
 setInterval(wkUp, 700);
@@ -201,7 +199,7 @@ function arcMount(g) {
   let w = host.clientWidth || 360,
     h = Math.max(Math.round(w * 1.4), Math.round(vh - host.getBoundingClientRect().top));
   const dpr = Math.min(2, devicePixelRatio || 1);
-  window.__arcRemount = () => {
+  window.remountArcade = () => {
     try {
       if (ARS && document.getElementById('arccv') === cv) arcMount(g);
     } catch (e) {
@@ -211,7 +209,7 @@ function arcMount(g) {
   {
     let F = null;
     try {
-      F = ARS.key === 'kart' && window.__ktFit && __ktFit();
+      F = ARS.key === 'kart' && window.kartFitScreen && kartFitScreen();
     } catch (e) {
       report(e);
     }
@@ -234,8 +232,8 @@ function arcMount(g) {
     ARS.S.t0 = performance.now();
   } else ARS.S.H = ARS.H;
   const pt = e => {
-    if (cv.__rot && window.__kwPt) {
-      const q = __kwPt(e, cv);
+    if (cv.__rot && window.kartPointer) {
+      const q = kartPointer(e, cv);
       return { x: q[0] * 100, y: q[1] * ARS.H };
     }
     const r = cv.getBoundingClientRect();
@@ -303,7 +301,7 @@ function arcMount(g) {
         c.setLineDash([]);
         console.error('game draw', e);
       }
-      if (window.__wkAmb) __wkAmb(c.canvas, t);
+      if (window.arcadeGlow) arcadeGlow(c.canvas, t);
       for (const f of S.fx) {
         const e = (t - f.t) / 700;
         if (e > 1) continue;
@@ -402,11 +400,7 @@ async function arcFinish(g) {
     patch.status = 'done';
     patch.winner = sc > r[o].score ? me : sc < r[o].score ? o : 'tie';
   } else patch.turn = o;
-  try {
-    gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
-  } catch (e) {
-    report(e);
-  }
+  gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
   await store.update(g.id, patch);
   render();
 }

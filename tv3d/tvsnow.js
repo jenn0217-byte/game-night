@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/tvsnow.js. Do not edit here. */
-if (!window.ARN22)
-  window.ARN22 = (id, n) => {
+if (!window.stadiumPicture)
+  window.stadiumPicture = (id, n) => {
     let h = 2166136261;
     for (const c of String(id)) {
       h ^= c.charCodeAt(0);
@@ -14,10 +14,10 @@ if (!window.ARN22)
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -32,7 +32,7 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK;
+    K = window.SwingKit;
   if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, id) => {
@@ -50,10 +50,10 @@ if (
     const id = k.id,
       u = SNBF[id];
     if (typeof u === 'string') return `<span class="av snbot snb3" data-snb="${id}"><img src="${u}" alt=""></span>`;
-    if (!u && window.GN3DG && GN3DG.ready && GN3DG.G && GN3DG.G.portrait) {
+    if (!u && window.GamePlayers3d && GamePlayers3d.ready && GamePlayers3d.G && GamePlayers3d.G.portrait) {
       SNBF[id] = 1;
       try {
-        Promise.resolve(GN3DG.G.portrait(snbChar(k), 160))
+        Promise.resolve(GamePlayers3d.G.portrait(snbChar(k), 160))
           .then(url => {
             if (!url) return;
             SNBF[id] = url;
@@ -183,12 +183,12 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     scene.fog = new T.Fog(0xdcebfb, 38, 80);
     const cam = new T.PerspectiveCamera(40, 16 / 9, 0.5, 200);
     scene.add(new T.HemisphereLight(0xeaf5ff, 0x9fb4d6, 1.25));
-    const sun = new T.DirectionalLight(window.GFIN ? 0xfff9f0 : 0xfff2dc, window.GFIN ? 2.0 : 1.35);
+    const sun = new T.DirectionalLight(window.finishLook ? 0xfff9f0 : 0xfff2dc, window.finishLook ? 2.0 : 1.35);
     sun.position.set(-10, 20, 12);
     scene.add(sun);
     try {
-      window.GFIN &&
-        GFIN(T, R, scene, {
+      window.finishLook &&
+        finishLook(T, R, scene, {
           ds: 1.6,
           env: 0.12,
           hm: 1,
@@ -491,7 +491,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     }
     /* arenas: 0 snowy park, 1 moonlit village, 2 crystal valley */
     {
-      const TH = ARN22((L.state && L.state.pub && L.state.pub.gid) || 0, 3);
+      const TH = stadiumPicture((L.state && L.state.pub && L.state.pub.gid) || 0, 3);
       W.arn = TH;
       const lights = o => {
         if (o.isHemisphereLight) {
@@ -699,7 +699,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       W.raf = requestAnimationFrame(loop);
     };
     W.raf = requestAnimationFrame(loop);
-    if (window.GN3DG && GN3DG.load) GN3DG.load();
+    if (window.GamePlayers3d && GamePlayers3d.load) GamePlayers3d.load();
   }
   function frame(cam, ar) {
     if (ar < 1.15) {
@@ -945,13 +945,13 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 
   /* moves for the 3D people. mood picks the looping clip; one-shots (hit flinch, knocked down) play on change */
   function snm(W, seat, o, out, duck, now) {
-    if (!window.GN3DG) return null;
-    const r = GN3DG.rec(W, seat);
+    if (!window.GamePlayers3d) return null;
+    const r = GamePlayers3d.rec(W, seat);
     if (!r) return null;
     if (out && !o.snmOut) {
       o.snmOut = 1;
       try {
-        GN3DG.act(W, seat, 'down', { then: 'stay' });
+        GamePlayers3d.act(W, seat, 'down', { then: 'stay' });
       } catch (error) {
         report(error);
       }
@@ -960,7 +960,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (!out && o.hitT > now && o.snmHit !== o.hitT) {
       o.snmHit = o.hitT;
       try {
-        GN3DG.act(W, seat, 'hit_body', { then: duck ? 'sit' : 'idle' });
+        GamePlayers3d.act(W, seat, 'hit_body', { then: duck ? 'sit' : 'idle' });
       } catch (error) {
         report(error);
       }
@@ -1015,7 +1015,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       wear: [],
     });
     try {
-      const L0 = GN3DG.G.look(ch);
+      const L0 = GamePlayers3d.G.look(ch);
       return {
         c3: Object.assign({}, L0, {
           top: 'hoodie',
@@ -1030,7 +1030,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     }
   }
   function snb3(k, o, x, y, z, out, walk, now) {
-    const GN = window.GN3DG,
+    const GN = window.GamePlayers3d,
       seat = 'snb' + k.id;
     if (!GN || !GN.ready) {
       if (o.snb) {
@@ -1070,7 +1070,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     }
     return true;
   }
-  const g3 = () => window.GN3DG && GN3DG.ready;
+  const g3 = () => window.GamePlayers3d && GamePlayers3d.ready;
   /* overhand throw, in degrees from standing: cocked back, letting go, followed through */
   const SNT = {
     cock: {
@@ -1123,7 +1123,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     return u * u * (3 - 2 * u);
   };
   function snThrow(k, o, hold, stop, now, dt) {
-    const r = o.is3 && window.GN3DG && GN3DG.rec(W, k.bot ? 'snb' + k.id : k.id),
+    const r = o.is3 && window.GamePlayers3d && GamePlayers3d.rec(W, k.bot ? 'snb' + k.id : k.id),
       p = r && r.p;
     o.snHand = null;
     if (!p || !p.bones) return;
@@ -1330,7 +1330,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       W.cam.updateProjectionMatrix();
       W.cam.updateMatrixWorld();
     }
-    window.GNB && window.GNB(W.T, W.scene);
+    window.batchDrawing && window.batchDrawing(W.T, W.scene);
     W.R.render(W.scene, W.cam);
   }
   function label(S, k, o, out, duck, hold) {
@@ -1757,7 +1757,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         const gm = document.getElementById('gm');
         if (gm) {
           gm.__hk = null;
-          GV.tvsnow.ph(gm, S);
+          GameViews.tvsnow.ph(gm, S);
         }
       }
     } catch (error) {
@@ -1872,11 +1872,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     st.addEventListener('pointerdown', e => {
       e.preventDefault();
       sid = e.pointerId;
-      try {
-        st.setPointerCapture(sid);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(st, sid);
       at(e);
     });
     st.addEventListener('pointermove', e => {
@@ -1902,11 +1898,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     dk.addEventListener('pointerdown', e => {
       e.preventDefault();
       did = e.pointerId;
-      try {
-        dk.setPointerCapture(did);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(dk, did);
       dk.classList.add('dn');
       L.g('duck', { on: 1 });
       L.buzz && L.buzz(12);
@@ -1929,11 +1921,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         L.buzz && L.buzz(8);
         return;
       }
-      try {
-        pad.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(pad, e.pointerId);
       if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
       H = { id: e.pointerId, t0: performance.now() };
       pad.classList.add('dn');
@@ -1971,10 +1959,4 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     pad.addEventListener('pointerup', e => end(e));
     pad.addEventListener('pointercancel', e => end(e, true));
   }
-  window.__sn = {
-    tri,
-    get W() {
-      return W;
-    },
-  };
 })();

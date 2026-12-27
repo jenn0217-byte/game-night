@@ -4,30 +4,18 @@
 let DTHINT = null;
 const dtHintOn = () => {
   if (DTHINT == null) {
-    try {
-      DTHINT = localStorage.getItem('gn-hint-dots') !== '1';
-    } catch (_) {
-      DTHINT = true;
-    }
+    DTHINT = Saved.get('gn-hint-dots') !== '1';
   }
   return DTHINT;
 };
 const dtHintDone = () => {
   if (DTHINT === false) return;
   DTHINT = false;
-  try {
-    localStorage.setItem('gn-hint-dots', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-dots', '1');
 };
 const dtLS = (k, v) => {
-  try {
-    if (v === undefined) return localStorage.getItem(k);
-    localStorage.setItem(k, v);
-  } catch (e) {
-    report(e);
-  }
+  if (v === undefined) return Saved.get(k);
+  Saved.set(k, v);
   return null;
 };
 const dtCount = g => {
@@ -246,11 +234,7 @@ G.dots = {
       const el = document.querySelector(`#view .ln[data-k="${sides[0][0]}"]`);
       if (!el) return;
       el.classList.add('pv');
-      try {
-        gnFx('tick');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tick');
       setTimeout(() => {
         el.classList.remove('pv');
         el.click();

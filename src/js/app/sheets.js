@@ -4,28 +4,22 @@
   around(renderModal, (next, ...args) => {
     let st = 0,
       had = null;
-    try {
+    {
       const m = document.getElementById('modal'),
         sh = m && !m.hidden ? m.querySelector('.sheet') : null;
       if (sh && ui.modal && ui.modal === last) {
         had = 1;
         st = sh.scrollTop;
       }
-    } catch (e) {
-      report(e);
     }
     const r = next(...args);
-    try {
-      last = ui.modal || null;
-      if (had && ui.modal) {
-        const sh = document.querySelector('#modal .sheet');
-        if (sh) {
-          sh.classList.add('gnstay');
-          if (st) sh.scrollTop = st;
-        }
+    last = ui.modal || null;
+    if (had && ui.modal) {
+      const sh = document.querySelector('#modal .sheet');
+      if (sh) {
+        sh.classList.add('gnstay');
+        if (st) sh.scrollTop = st;
       }
-    } catch (e) {
-      report(e);
     }
     return r;
   });

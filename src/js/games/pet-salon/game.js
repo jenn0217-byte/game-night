@@ -59,31 +59,20 @@ arcDefine('salon', {
       return;
     }
     P.prog += d / (need === 3 ? 8 : need === 0 ? 140 : 110);
-    if (Math.random() < 0.3)
-      try {
-        gnFx('plip', { pitch: 1 + P.prog, vol: 0.25 });
-      } catch (e) {
-        report(e);
-      }
+    if (Math.random() < 0.3) {
+      gnFx('plip', { pitch: 1 + P.prog, vol: 0.25 });
+    }
     if (P.prog >= 1) {
       P.prog = 0;
       P.i++;
-      try {
-        gnFx('pop');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
       if (P.i >= P.steps.length) {
         const tm = S.t - P.t0,
           tip = Math.round(20 + P.steps.length * 8 + Math.max(0, 30 - tm * 2.5));
         S.score += tip;
         S.done++;
         arcPop(S, '+$' + tip, 50, S.H * 0.3, '#FFD60A', true);
-        try {
-          gnImpact('light');
-        } catch (e) {
-          report(e);
-        }
+        gnImpact('light');
         S.leaving = { k: P, t: S.t };
         this.newPet(S);
       }
@@ -217,11 +206,7 @@ arcDefine('salon', {
       const i = Math.max(0, Math.min(3, Math.floor(p.x / 25)));
       if (S.tool !== i) S.tpop = S.t;
       S.tool = i;
-      try {
-        gnFx('tick');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tick');
       return;
     }
     S.rub = p;

@@ -1,13 +1,7 @@
 /* Made by tools/one-phone-screens.js from public/ch.js. Do not edit here. */
 /* Characters: copied from the phone app (CH module) by tools/build.py. Do not edit here. */
 (function () {
-  const esc = x =>
-    String(x == null ? '' : x).replace(
-      /[&<>"']/g,
-      c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-    );
-  const nameOf = p => (window.LAVI_NAMES || { p1: 'Player 1', p2: 'Player 2' })[p] || p;
-  const holiday = () => window.LAVI_HOL || '';
+  const holiday = () => window.holidayNow || '';
   const CH = (() => {
     const SKIN = [
       '#FFEFE4',
@@ -183,12 +177,10 @@
 
     /* Gradient ids are unique per picture, so many avatars on one screen never mix colours */
     let GDL = [],
-      GPF = '',
-      GCNT = 0;
+      GPF = '';
     function GBEGIN() {
       GDL = [];
       GPF = 'GQZ_';
-      GCNT++;
     }
     /*
      * ids come from a hash of the picture itself (svgWrap swaps GQZ_ for it): the same picture gives
@@ -689,7 +681,7 @@
     function GNLK(k, i, p) {
       if (!(k in PREM) || i < PREM[k]) return 0;
       try {
-        if (window.GNLOCK) return window.GNLOCK(k, i) ? 1 : 0;
+        if (window.isLockedItem) return window.isLockedItem(k, i) ? 1 : 0;
       } catch (error) {
         report(error);
       }
@@ -1087,8 +1079,7 @@
         `<rect x="${x}" y="${y0}" width="${21 * b}" height="${y1 - y0}" rx="${9 * b}" fill="${fill}"/>`;
       let legs;
       const bot = dress ? 2 : p.bot,
-        bc = dress ? tg : GR('pants', pc),
-        bcf = dress ? c : pc;
+        bc = dress ? tg : GR('pants', pc);
       const lx1 = 100 - 22 * b,
         lx2 = 100 + 1 * b;
       const hips = `<rect x="${100 - wx + 2}" y="${T2 - 12}" width="${2 * wx - 4}" height="${22 * h}" rx="${10 * b}" fill="${bc}"/>`;
@@ -1283,11 +1274,6 @@
         v = Math.round(v / s) * s;
         v = +Math.min(mx, Math.max(a, v)).toFixed(3);
         setv(k, v);
-        try {
-          gnSfx('tap');
-        } catch (error) {
-          report(error);
-        }
       });
       const st = document.createElement('style');
       st.id = 'gn-mii-ed';
@@ -1463,7 +1449,7 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
 
     /* app glue: saved characters, editor screen, result moment */
     const ROSTER = { p1: LOOK_1, p2: LOOK_2 };
-    // a game seat can be a guest: look up who really sits there (window.CHREAL), guests get the plain figure in their seat colour
+    // a game seat can be a guest: look up who really sits there (window.realCharacters), guests get the plain figure in their seat colour
     const GUEST = {
       p3: { skin: 6, hb: 0, hf: 3, hc: 1, tc: 5, top: 0 },
       p4: { skin: 2, hb: 1, hf: 2, hc: 6, tc: 3, top: 5 },
@@ -1473,7 +1459,7 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
       p8: { skin: 1, hb: 4, hf: 11, hc: 10, tc: 2, top: 5 },
     };
     const get = p => {
-      const r = (window.CHREAL && window.CHREAL[p]) || p;
+      const r = (window.realCharacters && window.realCharacters[p]) || p;
       return ROSTER[r]
         ? Object.assign({}, BASE, ROSTER[r], (window.chars && window.chars[p]) || {})
         : Object.assign(
@@ -1612,7 +1598,7 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
       if (!v) return;
       if (v.classList.contains('m3')) {
         try {
-          MK3D.paint();
+          CharacterModel.paint();
         } catch (error) {
           report(error);
         }
@@ -1644,9 +1630,9 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
     function view() {
       const s = view2D();
       try {
-        if (window.MK3D && MK3D.ready()) {
-          MK3D.open(E.d);
-          return s.replace(/<div id="chx">[\s\S]*$/, MK3D.html());
+        if (window.CharacterModel && CharacterModel.ready()) {
+          CharacterModel.open(E.d);
+          return s.replace(/<div id="chx">[\s\S]*$/, CharacterModel.html());
         }
       } catch (error) {
         report(error);
@@ -1654,7 +1640,7 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
       return s;
     }
     function view2D() {
-      if (!E.d) open(me || 'p1');
+      if (!E.d) open('p1');
       return `<div class="bar"><button class="back" data-act="ch-back">←</button><h1>Your character</h1><button class="btn chsave" data-act="ch-save" ${E.dirty ? '' : 'disabled'}>Save</button></div>
  <div id="chx"><div class="chstage"><div class="chfig"></div><div class="chmoods"></div></div>
  <div class="chbtns"><button type="button" class="btn" data-chrand="1">🎲 Random</button><button type="button" class="btn ghost" data-chundo="1">↶ Undo</button></div>
@@ -1779,64 +1765,7 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
         repaint();
       }
     });
-    /* the result moment: once per finished game, both characters with their win / lose faces */
-    const LAUNCH = 1793386000000;
-    function resultMoment(g) {
-      try {
-        if (
-          !g ||
-          g.status !== 'done' ||
-          !(g.winner === 'p1' || g.winner === 'p2') ||
-          (g.updatedAt || 0) < LAUNCH ||
-          practice
-        )
-          return;
-        const key = 'gn-chres-' + g.id;
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(key, '1');
-        const w = g.winner,
-          l = w === 'p1' ? 'p2' : 'p1',
-          W = get(w),
-          L = get(l),
-          mineWon = w === me;
-        const o = document.createElement('div');
-        o.className = 'chres';
-        o.setAttribute('role', 'dialog');
-        o.setAttribute('aria-label', 'Result');
-        o.innerHTML = `<div class="chrescard"><b class="chrescap ${mineWon ? 'win' : 'lose'}">${mineWon ? 'YOU WON!' : esc(nameOf(w)).toUpperCase() + ' WON!'}</b><div class="chrespair"><div>${svgFull(W, W.win || 'cheer').replace('<svg ', `<svg class="chm-${W.win || 'cheer'}" `)}<span>${esc(nameOf(w))}</span></div><div>${svgFull(L, L.lose || 'pout').replace('<svg ', `<svg class="chm-${L.lose || 'pout'}" `)}<span>${esc(nameOf(l))}</span></div></div><div class="chresbtns"><button class="btn" data-act="rematch" data-id="${g.id}">Rematch</button><button class="btn ghost" type="button">Close</button></div></div>`;
-        o.addEventListener('click', () => o.remove());
-        /*
-         * the moment: a beat on the final move, then the card; confetti and a win tap for the winner,
-         * a quiet card for the loser
-         */
-        setTimeout(() => {
-          document.body.appendChild(o);
-          try {
-            gnSfx(mineWon ? 'win' : 'lose');
-          } catch (error) {
-            report(error);
-          }
-          if (mineWon) {
-            try {
-              gnImpact('win');
-            } catch (error) {
-              report(error);
-            }
-            try {
-              gnConfetti();
-            } catch (error) {
-              report(error);
-            }
-          }
-          setTimeout(() => {
-            if (o.isConnected) o.classList.add('out');
-            setTimeout(() => o.remove(), 400);
-          }, 6500);
-        }, 400);
-      } catch (error) {
-        report(error);
-      }
-    }
+
     const IMG = {};
     function img(p, mood) {
       const c = get(p),
@@ -1895,7 +1824,6 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
       view,
       paint: repaint,
       open,
-      resultMoment,
       editing: () => E,
       save: () => {
         E.dirty = false;
@@ -1914,8 +1842,8 @@ html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #3
     '.chtile.chlk{position:relative}.chtile.chlk svg{opacity:.55;filter:grayscale(.5)}.chlkb{position:absolute;right:3px;top:3px;font-style:normal;font-size:13px;line-height:1}.chchip.chlk{opacity:.7;border-style:dashed}\n@media (prefers-reduced-motion:no-preference){:is(.chbig,.chres svg,html.tv svg) .chlite{animation:chlite 1.1s steps(2) infinite}@keyframes chlite{50%{opacity:.35}}}';
   (document.head || document.documentElement).appendChild(st);
 })();
-window.__svgEmb =
-  window.__svgEmb ||
+window.embedPictures =
+  window.embedPictures ||
   function (e, s) {
     const put = x => {
         e.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x);

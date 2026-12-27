@@ -4,20 +4,12 @@
  * pack neither runs away nor whips past, and a slower, readable item roulette. Settings are saved on
  * the phone in gn-kart-set.
  */
-window.__kk = (() => {
+window.KartArt = (() => {
   const get = k => {
-      try {
-        return localStorage.getItem(k);
-      } catch (_) {
-        return null;
-      }
+      return Saved.get(k);
     },
     put = (k, v) => {
-      try {
-        localStorage.setItem(k, v);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(k, v);
     };
   const set = { cam: 1, gas: 0, w: 1 };
   try {
@@ -50,7 +42,7 @@ window.__kk = (() => {
   /* chips top right (under the map) and pedals bottom right (above the place number) */
   const lay = (S, VH, VW) => {
     const u = {},
-      q = window.__kvq && __kvq() && VW > VH * 1.2,
+      q = window.kartWordsHidden && kartWordsHidden() && VW > VH * 1.2,
       cx = q ? VW - 80 : VW - 128,
       w = q ? 72 : 112,
       h = q ? 26 : 40,
@@ -62,7 +54,7 @@ window.__kk = (() => {
     }
     if (S.G && S.G.cd > 0) u.kart = [cx, y0 + st * 2, w, h];
     if (racing(S)) {
-      if (!(window.__ktMode && __ktMode())) u.brk = [VW - 72, VH - 205, 42];
+      if (!(window.kartMode && kartMode())) u.brk = [VW - 72, VH - 205, 42];
       if (set.gas) u.ped = [VW - 72, VH - 305, 42];
     }
     return u;
@@ -159,26 +151,17 @@ window.__kk = (() => {
     }
     if (h) {
       save();
-      try {
-        KA.sfx('tap');
-      } catch (e) {
-        report(e);
-      }
-      try {
-        navigator.vibrate && navigator.vibrate(8);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(8);
     }
     return !!h;
   };
   /* pedals: their own finger, so you can hold BRAKE or GAS and steer with the other thumb */
   const at = e => {
     const cv = e.target,
-      A = window.__ars && window.__ars();
+      A = window.arcadeState && window.arcadeState();
     if (!cv || cv.id !== 'arccv' || !A || A.key !== 'kart' || !A.S || !A.S.G) return null;
-    if (cv.__rot && window.__kwPt) {
-      const q = __kwPt(e, cv);
+    if (cv.__rot && window.kartPointer) {
+      const q = kartPointer(e, cv);
       return [q[0] * (K.VW || 540), q[1] * (K.VH || 960)];
     }
     const r = cv.getBoundingClientRect();
@@ -202,11 +185,7 @@ window.__kk = (() => {
       } catch (e) {
         report(e);
       }
-      try {
-        navigator.vibrate && navigator.vibrate(w === 'brk' ? 14 : 6);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(w === 'brk' ? 14 : 6);
     },
     true,
   );

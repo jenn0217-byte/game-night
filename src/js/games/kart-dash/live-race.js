@@ -55,11 +55,7 @@
           if (done) return;
           done = true;
           setTimeout(() => {
-            try {
-              un && un();
-            } catch (e) {
-              report(e);
-            }
+            un && un();
           }, 0);
           const d = s.exists ? s.data() : null;
           if (d && d.kl && d.host && !d.bye && !d.go0 && Math.abs(nowMs() - d.at) < 6000)
@@ -217,15 +213,11 @@
     else if (e.k === 'shell') E.KM.throwShell(G, fake, 'shell', e.dir === -1 ? -1 : 1);
     else if (e.k === 'red') {
       /* the red shell goes for the first kart ahead of them: if that is me, it's the red warning */
-      let first = null,
-        best = 1e12;
+      let best = 1e12;
       for (const C of G.cpu) {
         if (C.rem) continue;
         const q = C.wraps * L2 + C.z - e.tot;
-        if (q > 0 && q < best) {
-          best = q;
-          first = C;
-        }
+        if (q > 0 && q < best) best = q;
       }
       if (dz > 0 && dz < best && e.dir !== -1) {
         if (!G.inc && !G.fin) G.inc = { t: Math.min(1.9, 0.6 + dz / (E.MAX * 2)) };
@@ -368,7 +360,7 @@
     if (!N.wait && !N.solo) {
       c.save();
       c.fillStyle = N.lost ? '#FFB84A' : '#3DD68C';
-      const g = (window.__kk && __kk.ui && __kk.ui.gas) || [VW - 130, VH * 0.22, 116, 40],
+      const g = (window.KartArt && KartArt.ui && KartArt.ui.gas) || [VW - 130, VH * 0.22, 116, 40],
         y = g[1] + g[3] + 10;
       c.beginPath();
       c.roundRect(g[0], y, g[2], 30, 15);

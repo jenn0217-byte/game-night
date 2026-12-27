@@ -9,9 +9,9 @@ function ppPath(id, p) {
   return 'live/' + id + '_' + p;
 }
 function ppSnd(k, pm) {
-  if (GN_SND.muted) return;
+  if (SoundState.muted) return;
   try {
-    const A = window.__sfAC || (window.__sfAC = new (window.AudioContext || window.webkitAudioContext)()),
+    const A = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
       t = A.currentTime,
       o = A.createOscillator(),
       g = A.createGain();
@@ -26,11 +26,7 @@ function ppSnd(k, pm) {
   } catch (e) {
     report(e);
   }
-  try {
-    navigator.vibrate && navigator.vibrate(k === 'miss' ? 60 : 12);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(k === 'miss' ? 60 : 12);
 }
 /* my paddle is at y=PY in my own view; in p1's frame p2's paddle is at H-PY */
 const ppMyY = () => (me === 'p1' ? PP.PY : PP.H - PP.PY);

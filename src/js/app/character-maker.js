@@ -7,8 +7,8 @@
  */
 (function () {
   'use strict';
-  const TH = (window.GN3D_ROOT || '/') + 'char/thumbs/',
-    E = () => (window.CHE ? window.CHE() : CH.editing()); // the phone app keeps CH private: its view sets window.CHE
+  const TH = (window.models3dRoot || '/') + 'char/thumbs/',
+    E = () => (window.makerEditor ? window.makerEditor() : CH.editing()); // the phone app keeps CH private: its view sets window.makerEditor
   let openD = null,
     G = null,
     loading = null,
@@ -22,10 +22,8 @@
     drag = null,
     pk = '',
     hist = [],
-    zoomT = 0,
     zoom = 0,
-    last = 0,
-    built = 0;
+    last = 0;
   const can = (() => {
     try {
       if (/[?&]no3d/.test(location.search)) return false;
@@ -39,7 +37,7 @@
     if (!can) return Promise.resolve(null);
     return (
       loading ||
-      (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js')
+      (loading = import((window.models3dRoot || '/') + 'games/gn3d.js')
         .then(m => m.init())
         .then(g => {
           G = g;
@@ -166,7 +164,7 @@
   };
   const ownW = id => {
     try {
-      if (window.GNOWN) return !!window.GNOWN(id);
+      if (window.ownsItem) return !!window.ownsItem(id);
     } catch (e) {
       report(e);
     }
@@ -185,11 +183,7 @@
     dirty();
     rebuild();
     repanel();
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   const OFF = {
     top: 'body',
@@ -534,11 +528,7 @@
     rebuild();
     repanel();
     hello();
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   /* Random: your skin stays, hair is mostly natural, clothes come from sets that go together */
   const SETS = [
@@ -593,7 +583,7 @@
   }
   const hello = () => {
     try {
-      if (P && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (P && !GN_RM) {
         const p = P;
         p.play('wave', {
           done: () => {
@@ -657,7 +647,7 @@
       '<path d="M12 3c-5 0-9 3.6-9 8.2 0 3 2.4 4.8 5 4.8h1.6c1 0 1.7.9 1.4 1.9-.4 1.4.6 3.1 2.3 3.1 4.6 0 7.7-4 7.7-8.8C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="11" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',
   };
   const lastIn = {},
-    groups = () => GRP.filter(g => g[0] !== 'color' || window.CHPANEL),
+    groups = () => GRP.filter(g => g[0] !== 'color' || window.makerPanel),
     grpOf = t => groups().find(g => g[2].includes(t)) || groups()[0];
   const SUBN = { face: 'Skin', top: 'Tops', hats: 'Hats', extras: 'Glasses & more' };
   function groupTabs() {
@@ -699,11 +689,7 @@
   function goNext() {
     const g = nextG();
     if (g) goTab(lastIn[g[0]] || g[2][0]);
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   function backLbl() {
     const b = document.querySelector('#chx.m3 .maker-back');
@@ -747,7 +733,12 @@
       a = q(p),
       b = q(t.content),
       id = e => e.tagName + JSON.stringify(e.dataset) + (e.tagName === 'P' ? e.textContent : '');
-    if (tab !== 'color' && p.dataset.makerFor === tab && a.length === b.length && a.every((e, i) => id(e) === id(b[i]))) {
+    if (
+      tab !== 'color' &&
+      p.dataset.makerFor === tab &&
+      a.length === b.length &&
+      a.every((e, i) => id(e) === id(b[i]))
+    ) {
       a.forEach((e, i) => {
         if (e.className !== b[i].className) e.className = b[i].className;
         if (e.disabled !== b[i].disabled) e.disabled = b[i].disabled;
@@ -988,7 +979,7 @@
   );
   const TABS = {
     looks: { n: 'Looks', parts: () => [{ skinrow: 1 }, { ready: 1 }] },
-    color: { n: 'Color', host: 1, parts: () => [{ host: 'color' }] }, // the phone app's own game-colour picker (window.CHPANEL), shown only there
+    color: { n: 'Color', host: 1, parts: () => [{ host: 'color' }] }, // the phone app's own game-colour picker (window.makerPanel), shown only there
     hair: {
       n: 'Hair',
       head: 1,
@@ -1149,7 +1140,7 @@
       if (pt.ready) h += readyTiles();
       if (pt.host) {
         try {
-          h += window.CHPANEL(pt.host);
+          h += window.makerPanel(pt.host);
         } catch (e) {
           report(e);
         }
@@ -1210,7 +1201,7 @@
         bottom: ['top', 'bottoms'],
         shoes: ['shoe', 'shoes'],
       }[tab];
-      if (q && window.GNWAL && !window.__gnW)
+      if (q && window.Wallet && !window.skippedWelcome)
         h += `<button type="button" class="maker-shop" data-maker-shop="${q[0]}">See more ${q[1]} in the shop</button>`;
     }
     return h;
@@ -1266,7 +1257,9 @@
     const moved = K.some(k => Math.round(+L[k] || 0));
     return (
       `<div class="maker-pad m3padL">${left}</div><div class="maker-pad m3padR">${right}</div>` +
-      (moved ? `<button type="button" class="maker-preset" data-maker-mvreset="${K.join(',')}">Reset ${nm}</button>` : '')
+      (moved
+        ? `<button type="button" class="maker-preset" data-maker-mvreset="${K.join(',')}">Reset ${nm}</button>`
+        : '')
     );
   }
   function hint() {
@@ -1304,11 +1297,7 @@
       rebuild();
     } // fast: re-shape the face in place
     repads();
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
     return true;
   }
   let hold = null;
@@ -1359,7 +1348,9 @@
     const fz = Math.max(0, zoom - 1) / 0.32,
       cy = H * (0.56 + 0.21 * zoom) - H * 0.085 * fz,
       dist =
-        H * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); /* bigger character */ // fz: extra close-up on the face for moving parts
+        H *
+        (2.35 - 1.05 * zoom) *
+        (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); /* bigger character */ // fz: extra close-up on the face for moving parts
     const cy2 = cy + H * (window.shopFaceDrop || 0) * (1 - Math.min(1, zoom));
     cam.position.set(0, cy2 + H * 0.04, dist);
     cam.lookAt(0, cy2, 0);
@@ -1434,7 +1425,7 @@
           report(e);
         }
       R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-       R.debug.checkShaderErrors = false;
+      R.debug.checkShaderErrors = false;
       R.__mfw = 1;
       R.outputColorSpace = T.SRGBColorSpace;
       R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -1555,11 +1546,7 @@
     }
     rebuild();
     repanel();
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   function rand() {
     hist.push(snap());
@@ -1633,7 +1620,7 @@
       undo();
     }
   });
-  window.MK3D = {
+  window.CharacterModel = {
     can,
     load,
     ready: () => !!G, // 3D maker usable now (module loaded)

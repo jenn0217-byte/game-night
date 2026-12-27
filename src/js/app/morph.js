@@ -1,4 +1,4 @@
-/* gnMorph v2 + gnMkX keyed ranges */
+/* morphInto v2 + markPiece keyed ranges */
 (function () {
   const keep = n =>
     n.nodeType === 1 &&
@@ -186,7 +186,7 @@
   let LIVE = new Map(),
     NEXT = null,
     STUB = false;
-  window.gnMorph = function (root, html, prep) {
+  window.morphInto = function (root, html, prep) {
     const t = document.createElement('template');
     t.innerHTML = html;
     if (prep) prep(t.content);
@@ -200,20 +200,20 @@
     kids(root, t.content);
   };
   /* render calls begin(canMorph) before the view is built and end(applied) after the page was updated */
-  window.gnMorph.begin = function (can) {
+  window.morphInto.begin = function (can) {
     NEXT = new Map();
     STUB = !!can;
   };
-  window.gnMorph.end = function (ok) {
+  window.morphInto.end = function (ok) {
     LIVE = ok && NEXT ? NEXT : new Map();
     NEXT = null;
     STUB = false;
   };
-  /* gnMkX(key, html[, inner[, lazy]]): key must be unique in the view and made of letters, digits and "-". inner=1 puts
+  /* markPiece(key, html[, inner[, lazy]]): key must be unique in the view and made of letters, digits and "-". inner=1 puts
      the comments just inside html's outer element (for elements layoutGame moves into the drawer). lazy=1: the piece is
      not on screen right now (closed drawer), so whatever is live is kept even if html changed; it is brought up to
      date on the first render with lazy off. A key nested inside a lazy piece must be lazy too. */
-  window.gnMkX = function (key, html, inner, lazy) {
+  window.markPiece = function (key, html, inner, lazy) {
     if (!NEXT) return html;
     html = String(html);
     const o = '<!--mk:' + key + '-->',

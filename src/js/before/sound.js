@@ -1,0 +1,165 @@
+/*
+ * Sound. One mute switch and one audio context for the whole app, and the two calls every game uses:
+ *
+ *   gnFx(name, { vol, pitch })   something happened in the game (the ball bounced, a card landed)
+ *   gnSfx(name)                  a moment of the app itself (a tap, a game starting, a win)
+ *
+ * The names are those of the Lavi Sound Kit (sound/sound-kit.js). A few games have softer voices for
+ * some of them (sound/soft-voices.js), and four sounds are recordings.
+ */
+window.SoundState = { muted: Saved.get('gn-mute') === '1', acs: [], context: null, lastAt: 0 };
+
+/* every audio context is noted, so that mute also silences the games that make their own sounds */
+for (const name of ['AudioContext', 'webkitAudioContext']) {
+  const Context = window[name];
+  if (!Context) continue;
+  window[name] = class extends Context {
+    constructor(...args) {
+      super(...args);
+      SoundState.acs.push(this);
+      if (SoundState.muted) this.suspend();
+    }
+  };
+}
+
+/* the audio context that all games share, made for the first sound */
+function sharedAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!SoundState.context) SoundState.context = new Context();
+  if (SoundState.context.state === 'suspended' && !SoundState.muted) SoundState.context.resume();
+  return SoundState.context;
+}
+
+function gnMute(on) {
+  SoundState.muted = on;
+  Saved.set('gn-mute', on ? '1' : '0');
+  for (const context of SoundState.acs) if (context.state !== 'closed') on ? context.suspend() : context.resume();
+}
+
+/* how a game sound feels in the hand; the ones not named here are only heard */
+const FX_BUZZ = {
+  tick: 'light',
+  tok: 'light',
+  tap: 'light',
+  plip: 'light',
+  beep: 'light',
+  note: 'light',
+  thwip: 'light',
+  whoosh: 'medium',
+  pop: 'medium',
+  thunk: 'medium',
+  clack: 'medium',
+  clunk: 'medium',
+  clank: 'medium',
+  thup: 'medium',
+  coin: 'medium',
+  boing: 'medium',
+  swish: 'medium',
+  splash: 'medium',
+  ding: 'medium',
+  crunch: 'heavy',
+  win: 'win',
+};
+const SFX_BUZZ = { tap: 8, ding: [12, 40, 12], win: [20, 40, 20, 40, 60] };
+const WIN_WAIT = 350; // ms: the result card's win tune gets this long to take the place of the short win sound
+const DING_GAP = 300;
+
+function gnFx(name, options = {}) {
+  const buzz = FX_BUZZ[name],
+    faint = buzz === 'light' && options.vol != null && options.vol < 0.5;
+  if (buzz && !faint && !options.nohap) PhoneBuzz.play(buzz);
+  if (SoftVoices.leavesOut(name)) return;
+  SoundState.lastAt = performance.now();
+  if (SoundState.muted || SoftVoices.menuTapPlayed(name) || SoftVoices.playFor(name, options)) return;
+  if (Recordings.has(name)) Recordings.play(name, options);
+  else SoundKit.play(name, options);
+}
+
+function gnSfx(name) {
+  if (name !== 'win') return playSfx(name);
+  if (WinTune.isPlaying()) return;
+  setTimeout(() => {
+    if (!WinTune.isPlaying()) playSfx('win');
+  }, WIN_WAIT);
+}
+function playSfx(name) {
+  const now = performance.now();
+  if (name === 'ding') {
+    if (now - playSfx.lastDing < DING_GAP) return;
+    playSfx.lastDing = now;
+  }
+  SoundState.lastAt = now;
+  navigator.vibrate(SFX_BUZZ[name] || 30);
+  if (SoundState.muted || (name === 'tap' && SoftVoices.tapPlayed())) return;
+  SoundKit.play(name);
+}
+playSfx.lastDing = -Infinity;
+
+/*
+ * Recordings: files in snd/, fetched and unpacked once and then played from memory. Until a file is there,
+ * play() returns false and the caller can use another sound.
+ */
+const Recordings = (() => {
+  const files = {
+    jet: { file: 'jet.wav', vol: 0.3 }, // Sea Battle: the plane
+    bell: { file: 'bell.wav', vol: 0.5 }, // Word Search: time is up
+    sting: { file: 'sting.mp3', vol: 0.42 }, // Clue: a suggestion
+    winTune: { file: 'win.mp3', vol: 0.85 }, // the result card of a won game
+  };
+  const has = name => Object.hasOwn(files, name);
+
+  async function load(name) {
+    const entry = files[name];
+    if (entry.asked) return;
+    entry.asked = true;
+    try {
+      const answer = await fetch(`snd/${entry.file}`);
+      if (!answer.ok) throw new Error(`snd/${entry.file}: ${answer.status}`);
+      entry.sound = await sharedAudio().decodeAudioData(await answer.arrayBuffer());
+    } catch (e) {
+      entry.asked = false; // offline: the next touch tries again
+      report(e);
+    }
+  }
+
+  function play(name, { vol = 1, pitch = 1 } = {}) {
+    const { sound, vol: loudness } = files[name];
+    if (!sound) {
+      load(name);
+      return false;
+    }
+    const audio = sharedAudio(),
+      source = audio.createBufferSource(),
+      gain = audio.createGain();
+    source.buffer = sound;
+    source.playbackRate.value = pitch;
+    gain.gain.value = loudness * vol;
+    source.connect(gain).connect(audio.destination);
+    source.start();
+    return true;
+  }
+  const loadAll = () => Object.keys(files).forEach(load);
+  return { has, loadAll, play, ready: name => !!files[name].sound };
+})();
+
+/* phones allow sound from the first touch on */
+for (const type of ['pointerdown', 'touchend', 'keydown']) {
+  document.addEventListener(type, () => Recordings.loadAll(), {
+    capture: true,
+    once: true,
+    passive: true,
+  });
+}
+
+/* a won game's result card plays the Lavi Games win tune, the same as on the big screen */
+const WinTune = (() => {
+  const LENGTH = 2500,
+    GAP = 4000; // never twice in a row
+  let startedAt = -Infinity;
+  const isPlaying = () => performance.now() - startedAt < LENGTH;
+  function play() {
+    if (SoundState.muted || performance.now() - startedAt < GAP) return;
+    if (Recordings.play('winTune')) startedAt = performance.now();
+  }
+  return { play, isPlaying };
+})();

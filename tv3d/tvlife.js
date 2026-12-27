@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -86,7 +86,7 @@ if (
     };
     return { d, L, at, pts };
   }
-  const pathNear = (path, x, y) => path.pts.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - y)), 1e9);
+
   const LP_SP = [
     '$-5|Buy textbooks',
     'L|Make the dean’s list',
@@ -179,117 +179,11 @@ if (
       txt: f[1] || (t === 'P' ? 'Pay Day' : t === 'D' ? 'Taxes due' : ''),
     };
   });
-  const LP_COLLEGE = [
-    ['Doctor', 100],
-    ['Lawyer', 90],
-    ['Engineer', 80],
-    ['Veterinarian', 80],
-    ['Accountant', 70],
-    ['Computer Designer', 80],
-    ['Teacher', 50],
-    ['Journalist', 60],
-  ];
-  const LP_CAREER = [
-    ['Salesperson', 50],
-    ['Hair Stylist', 40],
-    ['Mechanic', 45],
-    ['Police Officer', 55],
-    ['Entertainer', 60],
-    ['Pro Athlete', 70],
-    ['Chef', 45],
-    ['Pilot', 65],
-  ];
-  const LP_DEGJOBS = LP_COLLEGE.map(c => c[0]),
-    LP_JOBS = LP_CAREER.map(c => c[0]);
-  const LP_SAL_DEG = [50, 60, 70, 80, 90, 100, 110, 120],
-    LP_SAL = [30, 40, 50, 60, 70, 80, 90];
+
   /* each career pays in its own real-world range (thousands a year); 3 salary cards are dealt from it, in $5K steps */
-  const LP_PAY = {
-    Doctor: [95, 120],
-    Lawyer: [85, 115],
-    Engineer: [75, 100],
-    Veterinarian: [70, 95],
-    Accountant: [60, 85],
-    'Computer Designer': [70, 95],
-    Teacher: [45, 65],
-    Journalist: [50, 75],
-    Salesperson: [40, 65],
-    'Hair Stylist': [30, 50],
-    Mechanic: [35, 60],
-    'Police Officer': [45, 70],
-    Entertainer: [40, 80],
-    'Pro Athlete': [60, 90],
-    Chef: [35, 55],
-    Pilot: [55, 85],
-  };
-  const lpDegree = v => v.path === 'college' || !!v.degree;
-  const lpTax = v => (v.career ? Math.max(5, Math.round((v.career[1] * 0.2) / 5) * 5) : 0);
-  const lpHomeIns = h => (h ? Math.max(10, Math.round((h.buy * 0.15) / 5) * 5) : 0);
-  const LP_HOUSES = [
-    ['Mobile Home', 40],
-    ['Starter Home', 60],
-    ['Condo', 75],
-    ['Split-Level', 90],
-    ['Farmhouse', 110],
-    ['Log Cabin', 130],
-    ['Victorian', 150],
-    ['Beach House', 200],
-    ['Mansion', 300],
-  ];
-  const LP_TILES = [50, 100, 100, 150, 150, 200, 250, 50, 100, 200, 250, 150, 100, 50, 200];
+
   /* each Life tile is a life achievement; the name comes from its value and how many of that value you already hold */
-  const LP_TILE_NAMES = {
-    50: ['Learned to bake bread', 'Ran a 5K', 'Planted a tree', 'Read 100 books', 'Learned to knit'],
-    100: [
-      'Adopted a rescue dog',
-      'Learned a new language',
-      'Volunteered all summer',
-      'Built a treehouse',
-      'Saved a stranger’s cat',
-    ],
-    150: ['Climbed a mountain', 'Ran a marathon', 'Started a book club', 'Fostered kittens', 'Painted a mural'],
-    200: ['Wrote a novel', 'Opened a bakery', 'Won a science prize', 'Coached a winning team', 'Built a school'],
-    250: [
-      'Won the Nobel Prize',
-      'Cured a disease',
-      'Saved the rainforest',
-      'Became an astronaut',
-      'Won an Olympic gold',
-    ],
-  };
-  const lpTileNames = tiles => {
-    const seen = {};
-    return (tiles || []).map(v => {
-      const L = LP_TILE_NAMES[v] || ['Life achievement'],
-        k = (seen[v] = (seen[v] || 0) + 1);
-      return L[(k - 1) % L.length];
-    });
-  };
-  const lpNet = pl =>
-    pl.cash +
-    (pl.house ? pl.house.sale : 0) +
-    (pl.tiles || []).reduce((a, b) => a + b, 0) -
-    Math.round(pl.loans * 1.25);
-  const lpK = v => lpMoney(v);
-  const lpRepay = pl => {
-    if (!pl.loans || !pl.career) return 0;
-    const r = Math.min(
-      pl.loans,
-      Math.floor(pl.career[1] / 2 / 10) * 10 || 10,
-      Math.floor(Math.max(0, pl.cash) / 10) * 10,
-    );
-    if (r > 0) {
-      pl.cash -= r;
-      pl.loans -= r;
-    }
-    return r;
-  };
-  const lpFix = pl => {
-    while (pl.cash < 0) {
-      pl.cash += 20;
-      pl.loans += 20;
-    }
-  };
+
   /* world: 400 x 900, start at the bottom, retire at the top */
   const LP_W = 400,
     LP_H = 900;
@@ -352,7 +246,7 @@ if (
     i < 10 ? LP_BR.at(16 + i * LP_STB) : LP_MAIN.at(18 + (i - 10) * LP_STM),
   );
   const lpXY = i => (i == null || i < 0 ? LP_START : LP_POS[Math.max(0, Math.min(79, i))]);
-  const lpCarXY = v => (v.pos == null ? LP_START : v.pos === 9 && v.path === 'career' ? LP_OFFICE : lpXY(v.pos));
+
   const LP_WC = [
     '#8E44C9',
     '#E2399B',
@@ -463,8 +357,7 @@ if (
     Journalist: 'Reporter',
   };
   const lpMoney = k => (k < 0 ? '−' : '') + '$' + (Math.abs(k) * 1000).toLocaleString('en-US');
-  const GP_MAP =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>';
+
   /* the board, drawn once */
   /* distance to the nearest road, on a 6-unit grid (cheap scatter checks) */
   const LP_DG = (() => {
@@ -668,187 +561,18 @@ if (
     return `<g transform="translate(${x},${y})"><ellipse cx="1.5" cy="1" rx="5" ry="1.8" fill="#1E5A1A" opacity=".3"/><rect x="-1.1" y="-14" width="2.2" height="14" fill="#7A4A26"/><rect x="${-w / 2}" y="-25" width="${w}" height="12" rx="3" fill="${c}"/><rect x="${-w / 2}" y="-25" width="${w}" height="12" rx="3" fill="none" stroke="#000" stroke-opacity=".2"/><text y="-16.6" text-anchor="middle" font-size="7" font-weight="900" fill="${ink || '#fff'}" font-family="Lavi Text,sans-serif" letter-spacing=".4">${lab}</text></g>`;
   };
   /* a signpost (start gates, finish) */
-  const lpPost = (x0, y0, lab, c, ink) => {
-    const at = lpNear(x0, y0, 14, 20, 28) || [x0, y0];
-    const x = at[0],
-      y = at[1];
-    LP_PLACED.push([x, y - 12, 16]);
-    const w = lab.length * 4.6 + 12;
-    return `<g transform="translate(${lpF(x)},${lpF(y)})"><ellipse cx="1.5" cy="1" rx="5" ry="1.8" fill="#1E5A1A" opacity=".3"/><rect x="-1.1" y="-16" width="2.2" height="16" fill="#7A4A26"/><rect x="${-w / 2}" y="-27" width="${w}" height="12" rx="3" fill="${c}"/><rect x="${-w / 2}" y="-27" width="${w}" height="12" rx="3" fill="none" stroke="#000" stroke-opacity=".2"/><text y="-18.6" text-anchor="middle" font-size="7" font-weight="900" fill="${ink || '#fff'}" font-family="Lavi Text,sans-serif" letter-spacing=".4">${lab}</text></g>`;
-  };
-  function lpBuildBoard() {
-    LP_PLACED.length = 0;
-    let bg = '',
-      props = [],
-      top = '';
-    /* ground: grass with soft hills */
-    bg += `<rect width="${LP_W}" height="${LP_H}" fill="#7CC657"/>`;
-    for (let k = 0; k < 26; k++) {
-      const x = lpRnd() * LP_W,
-        y = 60 + lpRnd() * (LP_H - 60),
-        r = 30 + lpRnd() * 60;
-      bg += `<ellipse cx="${lpF(x)}" cy="${lpF(y)}" rx="${lpF(r)}" ry="${lpF(r * 0.55)}" fill="${lpRnd() < 0.5 ? '#86CE60' : '#72BC4E'}"/>`;
-    }
-    for (let k = 0; k < 160; k++) {
-      const x = lpRnd() * LP_W,
-        y = 60 + lpRnd() * (LP_H - 60);
-      bg += `<path d="M${lpF(x)} ${lpF(y)}l1.2-3 1.2 3" stroke="#5FA83F" stroke-width=".9" fill="none"/>`;
-    }
-    /* the sea and beach at the top (retirement coast) */
-    bg += `<path d="M0 0H${LP_W}V46Q360 58 330 40T250 36 170 28 90 40 0 32Z" fill="#F3DFA2"/><path d="M0 0H${LP_W}V34Q360 46 330 28T250 24 170 16 90 28 0 20Z" fill="#43A8EC"/><path d="M0 28Q90 22 170 12" stroke="#fff" stroke-width="1.4" opacity=".55" fill="none"/>`;
-    /* road beds: shadow, white curb, cream plastic */
-    const road = (p, w) =>
-      `<path d="${p.d}" stroke="#2D5A1F" stroke-opacity=".3" stroke-width="${w + 10}" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,4)"/><path d="${p.d}" stroke="#FFFFFF" stroke-width="${w + 8}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${p.d}" stroke="#EADFC3" stroke-width="${w + 2}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    let roads = road(LP_CR, 22) + road(LP_BR, 34) + road(LP_MAIN, 34);
-    for (let s = 14; s < LP_CR.L - 8; s += 17) {
-      const [x, y, a] = LP_CR.at(s);
-      roads += `<path d="M-3-4.4L2 0L-3 4.4" transform="translate(${lpF(x)},${lpF(y)}) rotate(${lpF((a * 180) / Math.PI)})" stroke="#D9479C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`;
-    }
-    roads += `<g transform="translate(${LP_START[0]},${LP_START[1]})"><circle r="15" fill="#fff"/><circle r="12" fill="#27A85A"/><path d="M-5-6v12M-5-6h9l-2 3 2 3h-9" stroke="#fff" stroke-width="1.6" fill="#fff" stroke-linejoin="round"/></g>`;
-    roads += LP_SP.map(lpSquare).join('');
-    /* landmarks first (they get the best spots), then stops and gates */
-    const land = (k, i, r, h, dx, dy) => {
-      const [x, y] = lpXY(i);
-      const at = lpNear(x + (dx || 0), y + (dy || 0), r, 22, h);
-      if (!at) return;
-      LP_PLACED.push([at[0], at[1] - r * 0.7, r]);
-      props.push([at[1], `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_BLD[k]()}</g>`]);
-    };
-    LP_PLACED.push([LP_START[0], LP_START[1], 20]);
-    top += [
-      [9, 'GRADUATE'],
-      [22, 'GET MARRIED'],
-      [35, 'BUY A HOUSE'],
-      [79, 'RETIRE'],
-    ]
-      .map(([i, l]) => lpStopSign(i, l))
-      .join('');
-    top += lpSign(24, 842, 'START', '#27A85A');
-    top += lpSign(98, 848, 'COLLEGE ↓', '#2F86DE');
-    top += lpSign(196, 842, 'CAREER ↑', '#D9479C');
-    land('college', 4, 30, 44, 0, -40);
-    land('office', 10, 16, 60, -60, -20);
-    land('chapel', 22, 18, 62, 0, -30);
-    land('villa', 76, 30, 34, 0, 30);
-    /* a neighbourhood around the house stop */
-    {
-      const [hx, hy] = lpXY(35);
-      const cols = ['#E5322B', '#2F86DE', '#8E44C9', '#F28A2E'];
-      for (let k = 0; k < 4; k++) {
-        const at = lpNear(hx + (k - 1.5) * 26, hy - 34, 12, 22, 22);
-        if (at) {
-          LP_PLACED.push([at[0], at[1] - 8, 12]);
-          props.push([
-            at[1],
-            `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_PROP.house(1.05, cols[k])}</g>`,
-          ]);
-        }
-      }
-    }
-    /* palms on the beach */
-    for (const px of [40, 120, 210, 300, 370]) {
-      const at = [px + lpRnd() * 20 - 10, 58 + lpRnd() * 8];
-      if (lpFree(at[0], at[1], 8, 22)) {
-        LP_PLACED.push([at[0], at[1] - 8, 8]);
-        props.push([at[1], `<g transform="translate(${lpF(at[0])},${lpF(at[1])})">${LP_BLD.palm()}</g>`]);
-      }
-    }
-    /* scatter: mountains and ponds in the big gaps, then houses, trees, bushes, flowers */
-    const scatter = (n, r, mk, tries, h) => {
-      for (let k = 0, t = 0; k < n && t < (tries || n * 40); t++) {
-        const x = lpRnd() * LP_W,
-          y = 70 + lpRnd() * (LP_H - 70);
-        if (!lpFree(x, y, r, 0, h)) continue;
-        LP_PLACED.push([x, y - r * 0.6, r]);
-        props.push([y, `<g transform="translate(${lpF(x)},${lpF(y)})">${mk()}</g>`]);
-        k++;
-      }
-    };
-    scatter(3, 30, () => LP_PROP.mount(0.9 + lpRnd() * 0.3), 400, 36);
-    scatter(4, 24, () => LP_PROP.pond(0.9 + lpRnd() * 0.25), 400);
-    const hc = ['#E5322B', '#2F86DE', '#8E44C9', '#F28A2E', '#27A85A', '#D9479C'];
-    scatter(9, 12, () => LP_PROP.house(0.9 + lpRnd() * 0.2, hc[Math.floor(lpRnd() * hc.length)]), 400, 22);
-    const tc = ['#2E9A3E', '#3BAA48', '#278A36', '#4DB34A'];
-    scatter(
-      46,
-      9,
-      () =>
-        lpRnd() < 0.35
-          ? LP_PROP.pine(0.85 + lpRnd() * 0.3)
-          : LP_PROP.tree(0.8 + lpRnd() * 0.35, tc[Math.floor(lpRnd() * tc.length)]),
-      2400,
-      26,
-    );
-    scatter(30, 7, () => LP_PROP.bush(0.8 + lpRnd() * 0.3), 2000);
-    scatter(50, 4, () => LP_PROP.flowers(1), 3000);
-    props.sort((a, b) => a[0] - b[0]);
-    return bg + roads + props.map(p => p[1]).join('') + top;
-  }
-  let LP_STATIC = null;
+
   /* pieces */
   /* a message without the spin number or the pay days passed, for the one-line pill */
-  function lpPillFade() {
-    const pl = document.getElementById('lp-pill');
-    if (!pl) return;
-    pl.classList.remove('dim');
-    void pl.offsetWidth;
-    clearTimeout(lpPillFade.t);
-    lpPillFade.t = setTimeout(() => {
-      if (pl.isConnected) pl.classList.add('dim');
-    }, 3600);
-  }
-  const lpShort = m =>
-    String(m || '')
-      .replace(/^\S+ spun \d+\. /, '')
-      .replace(/ \(.*\)$/, '');
+
   /* plastic minivan seen from above, facing +x: six peg holes, people pegs with a highlight */
   const lpShade = (c, t) => (whoMix ? whoMix(c, '#000000', t) : c);
-  const LP_VANS = [
-    ['Pink', '#FF2D87'],
-    ['Blue', '#1F6BFF'],
-    ['Red', '#E5322B'],
-    ['Purple', '#8E44C9'],
-    ['Green', '#22A653'],
-    ['Yellow', '#F7C51E'],
-    ['Orange', '#F5821F'],
-    ['Teal', '#16B2C6'],
-    ['Black', '#34363F'],
-    ['White', '#F4F4F7'],
-  ];
-  const LP_PEGS = [
-    ['Pink', '#FF7DB8'],
-    ['Blue', '#5C9BFF'],
-    ['Purple', '#B07CFF'],
-    ['Yellow', '#FFD43B'],
-    ['Green', '#4CD07A'],
-    ['Orange', '#FF9B45'],
-    ['Red', '#FF5A5A'],
-    ['Teal', '#3FD6E0'],
-    ['White', '#FFFFFF'],
-  ];
+
   const lpLookDef = p => {
-    let kr = p === 'p2';
-    try {
-      if (typeof gcKry === 'function') {
-        const a = gcKry('p1'),
-          b = gcKry('p2');
-        if (a || b) kr = gcKry(p);
-      }
-    } catch (error) {
-      report(error);
-    }
+    const kr = p === 'p2';
     return { car: PCOL[p], me: kr ? '#FF7DB8' : '#5C9BFF', sp: kr ? '#5C9BFF' : '#FF7DB8' };
   };
-  const lpLook = (g, p) => Object.assign(lpLookDef(p), (g && g['look_' + p]) || {});
-  const lpSaved = () => {
-    try {
-      const v = JSON.parse(localStorage.getItem('gn-lp-look') || 'null');
-      if (v && v.car && v.me && v.sp) return v;
-    } catch (error) {
-      report(error);
-    }
-    return null;
-  };
+
   const lpCarSvg = (p, v, L) => {
     L = L || lpLookDef(p);
     const n = Math.min(6, 1 + v.married + v.kids),
@@ -974,8 +698,7 @@ if (
     'Teacher',
     'Journalist',
   ];
-  const net = v =>
-    v.cash + (v.house ? v.house.sale : 0) + (v.tiles || []).reduce((a, b) => a + b, 0) - Math.round(v.loans * 1.25);
+
   const tiles = v => (v.tiles || []).length;
   const ico = j => LP_ICON[j] || '💼',
     short = j => LP_SHORT[j] || j;
@@ -1691,13 +1414,12 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     return { G, body, pegs, tag, ring, n: 0, cols: '' };
   }
   function pegs3(T, c, cols, popFrom) {
-    const now = performance.now();
     while (c.pegs.children.length > cols.length) c.pegs.remove(c.pegs.children[c.pegs.children.length - 1]);
     cols.forEach((col, k) => {
       let p = c.pegs.children[k];
       if (!p) {
         p = new T.Group();
-        const m = mat(T, col);
+
         const m2 = new T.MeshStandardMaterial({ color: col, roughness: 0.3 });
         const st = new T.Mesh(new T.CapsuleGeometry(2.1, 4.2, 4, 12), m2);
         st.position.y = 4.2;
@@ -1791,7 +1513,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     sun.shadow.bias = -0.0006;
     sc.add(sun);
     try {
-      !L.onePhone && window.GFIN && GFIN(T, R, sc, { ds: 40, env: 0.16 });
+      !L.onePhone && window.finishLook && finishLook(T, R, sc, { ds: 40, env: 0.16 });
     } catch (e) {
       console.warn('gfin', e);
     }
@@ -1875,7 +1597,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
   function rider3(S, now) {
     /* the player's own 3D character sits in the driver seat; rides while moving, cheers on good cards */
     const t = V.t3;
-    if (!t || !(window.GN3DG && GN3DG.ready)) return;
+    if (!t || !(window.GamePlayers3d && GamePlayers3d.ready)) return;
     t.W = t.W || { scene: t.sc, cam: t.cam, alive: () => !!(V && V.t3 === t && V.root.isConnected) };
     const A = V.anim,
       p = S.pub;
@@ -1886,7 +1608,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         A && !A.done && A.s === s && now >= A.T0 ? 'ride' : V.rm && V.rm.s === s && now < V.rm.until ? V.rm.m : 'sit';
       if (c.rm === m && c.rider && c.rider.parent === c.pegs.parent) continue;
       c.rm = m;
-      const g = GN3DG.fig(t.W, s, m, { h: 21, yaw: Math.PI / 2 });
+      const g = GamePlayers3d.fig(t.W, s, m, { h: 21, yaw: Math.PI / 2 });
       if (!g) continue;
       const hs = c.pegs.parent;
       if (g.parent !== hs) hs.add(g);
@@ -1935,8 +1657,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     c.G.rotation.y = -a;
   }
   let V = null;
-  window.__lfV = () => V;
-  window.__lfD = () => ({ LP_MAIN, LP_BR, LP_CR, LP_W, LP_H });
+
   function build(el, S) {
     if (!LB) LB = lpBuild3D();
     el.innerHTML = `<div class="lftv"><div class="lf3d"></div><div class="lftop"><div class="t">The Game of Life<small>Lavi Games</small></div><div class="pill" id="lfpill"></div><div class="chip" id="lfchip"></div></div>
@@ -2046,7 +1767,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     } catch (error) {
       report(error);
     }
-    (window.GNB && window.GNB(t.T, t.sc), t.R.render(t.sc, t.cam));
+    (window.batchDrawing && window.batchDrawing(t.T, t.sc), t.R.render(t.sc, t.cam));
   }
   /* a name tag slides sideways to stay clear of the road map and the wheel, as long as its car can be seen */
   function tagsClear(t, now) {
@@ -2416,11 +2137,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     if (V.wh) V.wh.style.transform = `rotate(${V.ang.toFixed(1)}deg)`;
     const slot = Math.floor(V.ang / 36);
     if (A.rk != null && slot !== A.rk) {
-      try {
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('tick');
     }
     A.rk = slot;
     if (u >= 1 && !A.shown) {
@@ -2441,11 +2158,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         m.textContent = hit
           ? `${n}! ${(S.names || {})[A.ev.win] || A.ev.win} wins!`
           : `${n}… ${tile && tile.classList.contains('own') ? '' : 'nobody has it. '}Spin again!`;
-      try {
-        L.sfx(hit ? 'ding' : 'pop');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx(hit ? 'ding' : 'pop');
       if (hit)
         setTimeout(() => {
           if (!V || V.s2 !== A) return;
@@ -2544,11 +2257,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         if (V.wh) V.wh.style.transform = `rotate(${ang.toFixed(1)}deg)`;
         const slot = Math.floor(ang / 36);
         if (A.rk != null && slot !== A.rk) {
-          try {
-            L.sfx('tick');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('tick');
         }
         A.rk = slot;
         if (V.ptr) {
@@ -2593,19 +2302,11 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         const at = Math.round(s);
         if (at > 0 && !A.fired[at]) {
           A.fired[at] = 1;
-          try {
-            L.sfx('tick');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('tick');
           const sq = A.xsI[at];
           if (sq != null && A.paid.includes(sq) && at < A.n) {
             call('PAY DAY +' + lpMoney(A.sal), 'pay');
-            try {
-              L.sfx('ding');
-            } catch (error) {
-              report(error);
-            }
+            L.sfx('ding');
           }
         }
       }
@@ -2643,7 +2344,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         );
     }
     {
-      const Z3 = window.GN3DG && GN3DG.ready ? 1.75 : 1;
+      const Z3 = window.GamePlayers3d && GamePlayers3d.ready ? 1.75 : 1;
       if (!V.mo.classList.contains('show') && C.tz > Z3) C.tz = Z3;
       if (Z3 > 1 && !V.mo.classList.contains('show') && (!A || A.done) && C.tz < Z3) C.tz = Z3;
     } /* closer on the board between moves so the riders read on a TV */
@@ -2914,11 +2615,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
      .join(' · ')}</div>`;
     V.root.appendChild(e);
     const t0 = performance.now();
-    try {
-      L.sfx('win');
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('win');
     const up = now => {
       if (!e.isConnected) return;
       const u = Math.max(0, Math.min(1, (now - t0) / 2400)),
@@ -2934,9 +2631,10 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
   function lifeSoFar(S, me, v) {
     const p = S.pub,
       N = S.names || {},
-      family = [v.married ? 'Married' : v.kids ? '' : 'Just you', v.kids ? v.kids + (v.kids === 1 ? ' kid' : ' kids') : ''].filter(
-        Boolean,
-      ),
+      family = [
+        v.married ? 'Married' : v.kids ? '' : 'Just you',
+        v.kids ? v.kids + (v.kids === 1 ? ' kid' : ' kids') : '',
+      ].filter(Boolean),
       facts = [
         ['Family', family.join(', ')],
         ['Home', v.house ? esc(v.house.n) : 'Renting'],
@@ -3004,27 +2702,33 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         return `<button data-a="lf-s2w" data-n="${n}" class="${q === me ? 'mine' : ''}" style="--pc:${q ? colOf(S, q) : '#ccc'}" ${q || have >= want ? 'disabled' : ''}>${n}${q && q !== me ? `<small>${esc(N[q] || q)}</small>` : ''}</button>`;
       }).join('')}</div>`;
     } else if (bdr)
-      body = besideLife(`<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? (L.onePhone ? 'Your turn is next!' : 'Watch the TV. You are next!') : 'Watch the TV to see where the car stops.'}</span></div>`);
+      body = besideLife(
+        `<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? (L.onePhone ? 'Your turn is next!' : 'Watch the TV. You are next!') : 'Watch the TV to see where the car stops.'}</span></div>`,
+      );
     else if (!mine) {
       const t = p.turn;
-      body = besideLife(`<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : L.onePhone ? 'Your turn is coming.' : 'Watch the TV. Your turn is coming.'}</span></div>`);
+      body = besideLife(
+        `<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : L.onePhone ? 'Your turn is coming.' : 'Watch the TV. Your turn is coming.'}</span></div>`,
+      );
     } else if (p.busy)
-      body = besideLife(`<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(
-        String(p.msg || '')
-          .replace(/^\S+ spun \d+\. /, '')
-          .replace(
-            new RegExp(
-              '^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (?=\\w+(ed|ought|old|ot|aid|on|ook|ent|ame)\\b)',
+      body = besideLife(
+        `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(
+          String(p.msg || '')
+            .replace(/^\S+ spun \d+\. /, '')
+            .replace(
+              new RegExp(
+                '^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (?=\\w+(ed|ought|old|ot|aid|on|ook|ent|ame)\\b)',
+              ),
+              'You ',
+            )
+            .replace(
+              new RegExp(
+                '^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (head|start|keep|skip|retire|go(?=es))e?s ',
+              ),
+              'You $1 ',
             ),
-            'You ',
-          )
-          .replace(
-            new RegExp(
-              '^' + String(N[me] || '~').replace(/[^\w ]/g, '.') + ' (head|start|keep|skip|retire|go(?=es))e?s ',
-            ),
-            'You $1 ',
-          ),
-      )}</span></div>`);
+        )}</span></div>`,
+      );
     else if (!v.path)
       body = `<p class="lfq">Choose your road</p><div class="lfopts"><button class="lfopt" data-a="lf-path" data-v="college"><i>🎓</i><span><b>College</b><small>Borrow $100K. Degree careers pay the most.</small></span></button><button class="lfopt" data-a="lf-path" data-v="career"><i>💼</i><span><b>Career</b><small>Start working right away. No loans.</small></span></button></div>`;
     else if (p.offer) {
@@ -3069,11 +2773,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     ui.wang += 720 + Math.random() * 360;
     const g = el.querySelector('.lfwheelb .lp-wh');
     if (g) g.style.transform = `rotate(${ui.wang.toFixed(1)}deg)`;
-    try {
-      L.buzz && L.buzz(25);
-    } catch (error) {
-      report(error);
-    }
+    L.buzz && L.buzz(25);
     setTimeout(() => L.g('spin'), 250);
   }
 
@@ -3131,11 +2831,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
       if (a === 'lf-pick') L.g('pick', { i: +d.i });
       if (a === 'lf-s2w') {
         L.g('s2w', { n: +d.n });
-        try {
-          L.buzz && L.buzz(15);
-        } catch (error) {
-          report(error);
-        }
+        L.buzz && L.buzz(15);
       }
       if (a === 'lf-spin') doSpin(document.getElementById('gm'));
       if (a === 'lf-buy') {
@@ -3161,77 +2857,53 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         L.g('ins', { k: d.k });
         setTimeout(re, 300);
       }
-      try {
-        L.sfx('pop');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('pop');
     },
   });
 })();
 
 (function () {
-  try {
-    if (document.getElementById('readable-tvlife-style')) return;
-    var st = document.createElement('style');
-    st.id = 'readable-tvlife-style';
-    st.textContent =
-      'html.tv .lfmap .lg{font-size:21px!important}html.tv .lfnow{font-size:26px!important}html.tv .lfnext,.lfnext b{font-size:26px!important}html.tv .lflog{font-size:22px!important;line-height:1.3!important}html.tv .lfp .tg{font-size:21px!important}html.tv .lfp .nm{font-size:26px!important}html.tv .lfp .flag{font-size:19px!important}';
-    document.head.appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('readable-tvlife-style')) return;
+  var st = document.createElement('style');
+  st.id = 'readable-tvlife-style';
+  st.textContent =
+    'html.tv .lfmap .lg{font-size:21px!important}html.tv .lfnow{font-size:26px!important}html.tv .lfnext,.lfnext b{font-size:26px!important}html.tv .lflog{font-size:22px!important;line-height:1.3!important}html.tv .lfp .tg{font-size:21px!important}html.tv .lfp .nm{font-size:26px!important}html.tv .lfp .flag{font-size:19px!important}';
+  document.head.appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvlife')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvlife';
-    st.textContent =
-      'html.tv .lftop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .lftop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .lftop .t small{color:#8A7F8C!important}html.tv .lftop .pill,html.tv .lftop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .lftop .chip,html.tv .lftop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .lftop .hchip b{color:#C23A78!important}html.tv .lfmap,html.tv .lfnext{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .lfmap h4,html.tv .lfnext b{color:#C23A78!important}html.tv .lfmap .lg{color:#6B6573!important}html.tv .lfnow{background:#fff!important;border-color:#F2559A!important}html.tv .lfnow .num{color:#F2559A!important}html.tv .lflog p{background:rgba(255,255,255,.94)!important;color:#2A2D3A!important}html.tv .lfp{background:#fff!important;color:#2A2D3A!important}html.tv .lfp.on{box-shadow:0 0 0 .38rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.55)!important}html.tv .lfp .flag{background:#F2559A!important;color:#fff!important}html.tv .lfmo .band{background:#F2559A!important}html.tv .lfmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfs2 .band{background:#F2559A!important}html.tv .lfs2 .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfmo .dim,html.tv .lfs2 .dim{background:rgba(60,24,48,.42)!important}html.tv .lfmo .cc,html.tv .lfs2 .n:not(.own){background:#fff!important;border-color:#F2559A!important}html.tv .lfs2 .n.hit{box-shadow:0 0 0 .5rem #F2559A,0 0 3rem #F2559A!important}html.tv .lfs2 .pp{background:#fff!important;color:#2A2D3A!important}html.tv .lfs2 .n .who{color:#2A2D3A!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvlife')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvlife';
+  st.textContent =
+    'html.tv .lftop{background:linear-gradient(#FFFFFF,#FFF0F6)!important;border-bottom:.25rem solid #FFD6E7!important;box-shadow:0 .4rem 1.2rem rgba(194,58,120,.12)!important}html.tv .lftop .t{color:#2A2D3A!important;text-shadow:none!important}html.tv .lftop .t small{color:#8A7F8C!important}html.tv .lftop .pill,html.tv .lftop .hpill{background:#F2559A!important;color:#fff!important;box-shadow:0 .3rem 0 #C23A78!important}html.tv .lftop .chip,html.tv .lftop .hchip{background:#FFF0F6!important;border-color:#FFD6E7!important;color:#2A2D3A!important}html.tv .lftop .hchip b{color:#C23A78!important}html.tv .lfmap,html.tv .lfnext{background:#fff!important;border-color:#FFD6E7!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.12),0 1rem 2rem rgba(0,0,0,.12)!important}html.tv .lfmap h4,html.tv .lfnext b{color:#C23A78!important}html.tv .lfmap .lg{color:#6B6573!important}html.tv .lfnow{background:#fff!important;border-color:#F2559A!important}html.tv .lfnow .num{color:#F2559A!important}html.tv .lflog p{background:rgba(255,255,255,.94)!important;color:#2A2D3A!important}html.tv .lfp{background:#fff!important;color:#2A2D3A!important}html.tv .lfp.on{box-shadow:0 0 0 .38rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.55)!important}html.tv .lfp .flag{background:#F2559A!important;color:#fff!important}html.tv .lfmo .band{background:#F2559A!important}html.tv .lfmo .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfs2 .band{background:#F2559A!important}html.tv .lfs2 .band h1{color:#fff!important;text-shadow:0 .3rem 0 #C23A78!important}html.tv .lfmo .dim,html.tv .lfs2 .dim{background:rgba(60,24,48,.42)!important}html.tv .lfmo .cc,html.tv .lfs2 .n:not(.own){background:#fff!important;border-color:#F2559A!important}html.tv .lfs2 .n.hit{box-shadow:0 0 0 .5rem #F2559A,0 0 3rem #F2559A!important}html.tv .lfs2 .pp{background:#fff!important;color:#2A2D3A!important}html.tv .lfs2 .n .who{color:#2A2D3A!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('bdn-life')) return;
-    var st = document.createElement('style');
-    st.id = 'bdn-life';
-    st.textContent = `html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp{padding-left:8.4rem!important}
+  if (document.getElementById('bdn-life')) return;
+  var st = document.createElement('style');
+  st.id = 'bdn-life';
+  st.textContent = `html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp{padding-left:8.4rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp>.av{width:7rem!important;height:7rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .nm{top:7.5rem!important;width:7.6rem!important;font-size:29px!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .cash{font-size:3.6rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .tg{font-size:26px!important;padding:.25rem .8rem!important}
 html.tv .lfdash:not(:has(.lfp:nth-child(4))) .lfp .flag{font-size:26px!important;padding:.15rem 1rem!important}
 html:not(.tv) .lfph .lfhint{color:#6B4A5C!important;opacity:1!important;font-size:16px!important}`;
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('life-tags-css')) return;
-    var st = document.createElement('style');
-    st.id = 'life-tags-css';
-    st.textContent =
-      'html.tv:root body .lfside .lfnow.road-question,html.tv:root body .lfside .lfnext.road-question{display:none!important}';
-    document.head.appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('life-tags-css')) return;
+  var st = document.createElement('style');
+  st.id = 'life-tags-css';
+  st.textContent =
+    'html.tv:root body .lfside .lfnow.road-question,html.tv:root body .lfside .lfnext.road-question{display:none!important}';
+  document.head.appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('life-board-css')) return;
-    var st = document.createElement('style');
-    st.id = 'life-board-css';
-    st.textContent =
-      'html.tv:root:root .lfend{background:radial-gradient(circle at 50% 42%,#FF9CC8,#F2559A 55%,#D83A82)}html.tv:root:root .lfend .burst{background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.13) 0 8deg,transparent 8deg 16deg)}html.tv:root:root .lfend .go{color:#fff;text-shadow:0 .4rem 0 #A8215F}html.tv:root:root .lfend .go small{color:#fff;font-size:2.1rem;margin-top:.1rem}html.tv:root:root .lfend :is(.est,.rest){background:#fff;border:0;color:#2A2D3A;box-shadow:0 .5rem 0 rgba(150,20,85,.35),0 1.2rem 2.4rem rgba(120,10,60,.25);padding:1.2rem 1.3rem}html.tv:root:root .lfend .est :is(h3,h3.c){color:#C23A78}html.tv:root:root .lfend .est small{color:#5C6072}html.tv:root:root .lfend .rest div{border-color:#FFD6E7}html.tv:root:root .lfend .rest .tot{color:#1F6B30}html.tv:root:root .lfend .tip{color:#fff;opacity:1;text-shadow:0 .15rem .4rem rgba(120,10,60,.45)}html.tv:root:root .lfend .lfpod .av{box-shadow:0 0 0 .35rem #fff,0 .6rem 1.2rem rgba(120,10,60,.3)}html.tv:root:root .lfend .lfpod .lfblk span{color:#2A2D3A}html.tv:root:root .lfend .lfpod .lfblk .tot{color:#1F6B30}html.tv:not(.tv3d):root:root .lfend .lfpod .lfblk em{font-size:1.24rem}html.tv:not(.tv3d):root:root .lfend .podium{zoom:1.22;bottom:4.4rem}html.tv:not(.tv3d):root:root .lfend .tip{bottom:1.3rem;font-size:1.6rem}html.tv:root:root .lfend .lfpod .lfblk{background:linear-gradient(#fff,#ffd6e8);box-shadow:0 .5rem 0 #c2337a}html.tv:root:root .lfend .lfpod .lfblk :is(i,em){color:#6B3A55}html.tv3d.upr:root:root .lfend .go{top:9rem;font-size:4.9rem}html.tv3d.upr:root:root .lfend .podium{zoom:1.32;bottom:4rem}html.tv3d.upr:root:root .lfend .podium:has(.lfpod:nth-child(3)){zoom:.9;bottom:7rem}html.tv3d.upr:root:root .lfend .tip{bottom:1.2rem;font-size:1.6rem}html.tv3d.upr:root:root .lfend .podium:has(.lfpod:nth-child(3)) .lfpod .lfblk em{display:none}html.tv:not(.tv3d):root:root .lfend .est{left:1.6rem;width:21.5rem;top:17rem}html.tv:not(.tv3d):root:root .lfend .rest{right:1.6rem;width:21.5rem;top:17rem}';
-    document.head.appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('life-board-css')) return;
+  var st = document.createElement('style');
+  st.id = 'life-board-css';
+  st.textContent =
+    'html.tv:root:root .lfend{background:radial-gradient(circle at 50% 42%,#FF9CC8,#F2559A 55%,#D83A82)}html.tv:root:root .lfend .burst{background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.13) 0 8deg,transparent 8deg 16deg)}html.tv:root:root .lfend .go{color:#fff;text-shadow:0 .4rem 0 #A8215F}html.tv:root:root .lfend .go small{color:#fff;font-size:2.1rem;margin-top:.1rem}html.tv:root:root .lfend :is(.est,.rest){background:#fff;border:0;color:#2A2D3A;box-shadow:0 .5rem 0 rgba(150,20,85,.35),0 1.2rem 2.4rem rgba(120,10,60,.25);padding:1.2rem 1.3rem}html.tv:root:root .lfend .est :is(h3,h3.c){color:#C23A78}html.tv:root:root .lfend .est small{color:#5C6072}html.tv:root:root .lfend .rest div{border-color:#FFD6E7}html.tv:root:root .lfend .rest .tot{color:#1F6B30}html.tv:root:root .lfend .tip{color:#fff;opacity:1;text-shadow:0 .15rem .4rem rgba(120,10,60,.45)}html.tv:root:root .lfend .lfpod .av{box-shadow:0 0 0 .35rem #fff,0 .6rem 1.2rem rgba(120,10,60,.3)}html.tv:root:root .lfend .lfpod .lfblk span{color:#2A2D3A}html.tv:root:root .lfend .lfpod .lfblk .tot{color:#1F6B30}html.tv:not(.tv3d):root:root .lfend .lfpod .lfblk em{font-size:1.24rem}html.tv:not(.tv3d):root:root .lfend .podium{zoom:1.22;bottom:4.4rem}html.tv:not(.tv3d):root:root .lfend .tip{bottom:1.3rem;font-size:1.6rem}html.tv:root:root .lfend .lfpod .lfblk{background:linear-gradient(#fff,#ffd6e8);box-shadow:0 .5rem 0 #c2337a}html.tv:root:root .lfend .lfpod .lfblk :is(i,em){color:#6B3A55}html.tv3d.upr:root:root .lfend .go{top:9rem;font-size:4.9rem}html.tv3d.upr:root:root .lfend .podium{zoom:1.32;bottom:4rem}html.tv3d.upr:root:root .lfend .podium:has(.lfpod:nth-child(3)){zoom:.9;bottom:7rem}html.tv3d.upr:root:root .lfend .tip{bottom:1.2rem;font-size:1.6rem}html.tv3d.upr:root:root .lfend .podium:has(.lfpod:nth-child(3)) .lfpod .lfblk em{display:none}html.tv:not(.tv3d):root:root .lfend .est{left:1.6rem;width:21.5rem;top:17rem}html.tv:not(.tv3d):root:root .lfend .rest{right:1.6rem;width:21.5rem;top:17rem}';
+  document.head.appendChild(st);
 })();

@@ -124,22 +124,14 @@ const MTZ = {};
 function mtZ(g) {
   if (!MTZ[g.id]) {
     let z = null;
-    try {
-      z = JSON.parse(localStorage.getItem('gn-mt-z-' + g.id) || 'null');
-    } catch (e) {
-      report(e);
-    }
+    z = Saved.json('gn-mt-z-' + g.id, null);
     MTZ[g.id] = z && z.s ? z : { s: 1, x: 0, y: 0 };
   }
   return MTZ[g.id];
 }
 function mtZSave(g) {
   MTZ[g.id].user = true;
-  try {
-    localStorage.setItem('gn-mt-z-' + g.id, JSON.stringify(MTZ[g.id]));
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-mt-z-' + g.id, JSON.stringify(MTZ[g.id]));
 }
 /* until you zoom yourself, the table frames whatever has been played so short trains are big and readable */
 function mtZAuto(g) {
@@ -310,12 +302,7 @@ function mtZBind(g) {
 }
 const mtPlanK = g => 'gn-mt-plan-' + g.id + '-' + me + '-' + (g.round || 0);
 function mtPlan(g) {
-  let a = [];
-  try {
-    a = JSON.parse(localStorage.getItem(mtPlanK(g)) || '[]');
-  } catch (e) {
-    report(e);
-  }
+  let a = Saved.json(mtPlanK(g), []);
   const hand = new Set(g.hands[me] || []);
   let cur = mtEnd(g, me);
   const out = [];
@@ -334,7 +321,7 @@ function mtPlan(g) {
 }
 const mtPlanSet = (g, arr) => {
   try {
-    localStorage.setItem(mtPlanK(g), JSON.stringify(arr));
+    Saved.set(mtPlanK(g), JSON.stringify(arr));
   } catch (e) {
     report(e);
   }
@@ -374,18 +361,10 @@ function mtPlanPanel(g, P) {
     <div class="mtpbtns"><button class="btn ghost" data-act="mtrain-pauto">Plan it for me</button><button class="btn ghost" data-act="mtrain-pclear">Clear</button><button class="btn" data-act="mtrain-plan">Done</button></div></div>`;
 }
 const mtSeen = id => {
-  try {
-    return localStorage.getItem('gn-mt-seen-' + id + '-' + me);
-  } catch (_) {
-    return null;
-  }
+  return Saved.get('gn-mt-seen-' + id + '-' + me);
 };
 const mtSeenSet = (id, v) => {
-  try {
-    localStorage.setItem('gn-mt-seen-' + id + '-' + me, v);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-mt-seen-' + id + '-' + me, v);
 };
 /*
  * Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number
@@ -562,7 +541,7 @@ function mtSnake(t, ar, L) {
 function mtFit(g, o) {
   const trs = [o, 'mx', me],
     T = tr => (g.trains[tr] || {}).t || [];
-  for (let L = MT_L; L >= (window.__mtLmin || 40); L -= 2) {
+  for (let L = MT_L; L >= (window.dominoSmallestTile || 40); L -= 2) {
     const A = mtAreas(o, L),
       lays = {};
     let ok = true;
@@ -575,7 +554,7 @@ function mtFit(g, o) {
     }
     if (ok) return { L, lays, hid: {} };
   }
-  const L = window.__mtLmin || 40,
+  const L = window.dominoSmallestTile || 40,
     A = mtAreas(o, L),
     lays = {},
     hid = {};
@@ -736,14 +715,10 @@ G.mtrain = {
       planning = !!ui.g.mtPlan && g.status === 'active',
       nextP = PL.list[0] && PL.list[0].s;
     if (ui.g.mtSort == null) {
-      try {
-        ui.g.mtSort = localStorage.getItem('gn-mt-sort') || 'tot';
-      } catch (_) {
-        ui.g.mtSort = 'tot';
-      }
+      ui.g.mtSort = Saved.get('gn-mt-sort') || 'tot';
     }
     const byNum = ui.g.mtSort === 'num',
-      hand = (window.__mtOrd || ((g, h) => h))(
+      hand = (window.dominoHandOrder || ((g, h) => h))(
         g,
         (g.hands[me] || []).slice().sort((x, y) => {
           const [a, b] = mtT(x),
@@ -861,11 +836,7 @@ G.mtrain = {
     }
     if (a === 'mtrain-sort') {
       ui.g.mtSort = ui.g.mtSort === 'num' ? 'tot' : 'num';
-      try {
-        localStorage.setItem('gn-mt-sort', ui.g.mtSort);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-mt-sort', ui.g.mtSort);
       render();
       return;
     }
@@ -879,11 +850,7 @@ G.mtrain = {
         z.y = 0;
         mtZSave(g);
         z.user = false;
-        try {
-          localStorage.removeItem('gn-mt-z-' + g.id);
-        } catch (e) {
-          report(e);
-        }
+        Saved.remove('gn-mt-z-' + g.id);
         render();
         return;
       } else {
@@ -948,11 +915,7 @@ G.mtrain = {
       if (!fits.length) return;
       ui.g.mtSel = { id: g.id, s };
       render();
-      try {
-        navigator.vibrate && navigator.vibrate(8);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(8);
       return;
     }
     if (a === 'mtrain-play') {
@@ -980,8 +943,8 @@ G.mtrain = {
   },
 };
 setTimeout(() => {
-  const prev = window.__resHold;
-  window.__resHold = g =>
+  const prev = window.holdResultCard;
+  window.holdResultCard = g =>
     g && g.type === 'mtrain' ? !!(g.rend && mtSeen(g.id + '-r') !== String(g.rend.round)) : prev ? prev(g) : false;
 }, 0);
 setTimeout(() => {
@@ -1003,7 +966,7 @@ setTimeout(() => {
       z.y = 0;
       z.user = false;
       try {
-        localStorage.removeItem('gn-mt-z-' + g.id);
+        Saved.remove('gn-mt-z-' + g.id);
       } catch (e) {
         report(e);
       }
@@ -1084,11 +1047,7 @@ async function mtPlay(g, m) {
   ui.g.mtSel = null;
   ui.g.mtNew = null;
   ui.g.mtMine = id;
-  try {
-    navigator.vibrate && navigator.vibrate(dbl ? [12, 30, 12] : 10);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(dbl ? [12, 30, 12] : 10);
   const patch = {
     hands: { [me]: hand },
     trains: { [m.tr]: tr },

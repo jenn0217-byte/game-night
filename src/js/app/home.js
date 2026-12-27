@@ -122,49 +122,24 @@ function cat2Keys(c) {
   };
   return (by[c] || []).filter(k => G[k]);
 }
-let homeTab = 'play';
-try {
-  homeTab = localStorage.getItem('gn2-tab') || 'play';
-} catch (e) {
-  report(e);
-}
+let homeTab = Saved.get('gn2-tab') || 'play';
 if (!['play', 'new', 'stats', 'people'].includes(homeTab)) homeTab = 'play';
-try {
-  ui.roomF = sessionStorage.getItem('gn-roomf') || null;
-} catch (e) {
-  report(e);
-}
+ui.roomF = Visit.get('gn-roomf') || null;
 function setTab(t) {
   homeTab = t;
-  try {
-    localStorage.setItem('gn2-tab', t);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn2-tab', t);
 }
 /* while you were away: the time this phone last looked at the app */
 let AWAY_FROM = 0,
   BACK_AT = Date.now();
-try {
-  AWAY_FROM = +localStorage.getItem('gn2-seen-at') || 0;
-} catch (e) {
-  report(e);
-}
+AWAY_FROM = +Saved.get('gn2-seen-at') || 0;
 const awaySave = () => {
-  try {
-    localStorage.setItem('gn2-seen-at', String(now()));
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn2-seen-at', String(now()));
 };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) awaySave();
   else {
-    try {
-      AWAY_FROM = +localStorage.getItem('gn2-seen-at') || AWAY_FROM;
-    } catch (e) {
-      report(e);
-    }
+    AWAY_FROM = +Saved.get('gn2-seen-at') || AWAY_FROM;
     BACK_AT = Date.now();
     ui.awayX = 0;
     if (route.screen === 'home') render();
@@ -304,11 +279,7 @@ function gnSentPop(n) {
       if (e.target.closest('.g4px') || e.target.closest('.g4pp')) bye();
     });
     document.body.appendChild(d);
-    try {
-      gnSfx('ding');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('ding');
     setTimeout(() => {
       if (d.isConnected) bye();
     }, 10000);
@@ -343,14 +314,10 @@ function gnResRow(g) {
 /* new-player welcome: shows once, before the character exists */
 const gnWelKey = () => 'gn-welcomed-' + (me || '');
 function gnNeedWelcome() {
-  try {
-    if (!me || practice) return false;
-    if (!window.__gnCharsLoaded) return false;
-    if (window.chars && window.chars[me]) return false;
-    return localStorage.getItem(gnWelKey()) !== '1';
-  } catch (_) {
-    return false;
-  }
+  if (!me || practice) return false;
+  if (!window.charactersLoaded) return false;
+  if (window.chars && window.chars[me]) return false;
+  return Saved.get(gnWelKey()) !== '1';
 }
 function gnWelcome() {
   const st = [
@@ -363,21 +330,12 @@ function gnWelcome() {
   <div class="wb"><button class="gncta" data-act="chars" data-gnw="1">Make my player</button><small>Pick your color, look and name. Takes a minute.</small><button class="wskip" data-gnwskip="1">Not now</button></div></section>`;
 }
 function gnSaved() {
-  try {
-    localStorage.setItem(gnWelKey(), '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set(gnWelKey(), '1');
   const o = document.createElement('div');
   o.className = 'gnsaved';
   o.setAttribute('role', 'status');
   o.innerHTML = `<div class="sc">${CH.full(me, 'happy')}</div><h1>Looking good, ${esc(nm(me))}!</h1><p>You're all set. Taking you to Lavi Games…</p><svg class="ck" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>`;
   document.body.appendChild(o);
-  try {
-    GN_SND && GN_SND.play && GN_SND.play('win');
-  } catch (e) {
-    report(e);
-  }
   setTimeout(() => {
     route = { screen: 'home', id: null };
     homeTab = 'play';
@@ -389,10 +347,10 @@ function gnSaved() {
 }
 /* avatar menu in the header */
 function gnMenuHtml() {
-  const open = !!window.__gnmOpen;
+  const open = !!window.homeMenuOpen;
   return `<button class="gnme" data-gnm="1" aria-label="Menu" aria-expanded="${open}">${ava(me)}${gnRing()}${practice ? '<i class="gnprac" title="Against the computer"></i>' : ''}</button>
   <div class="gnmenu" ${open ? '' : 'hidden'}><div class="gnmh">${practice ? 'Playing against the computer' : shared ? 'Playing as ' + esc(nm(me)) : 'Playing as ' + esc(nm(me)) + ' · this phone only'}</div>
-  <button data-act="chars">${GNI.people}Your character</button><button data-act="mute">${GN_SND.muted ? GNI.mute + 'Sound is off' : GNI.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${GNI.swap}Switch player</button>` : ''}<button data-act="settings">${GNI.gear}Settings</button></div>`;
+  <button data-act="chars">${GNI.people}Your character</button><button data-act="mute">${SoundState.muted ? GNI.mute + 'Sound is off' : GNI.snd + 'Sound is on'}</button>${practice ? `<button data-act="switch">${GNI.swap}Switch player</button>` : ''}<button data-act="settings">${GNI.gear}Settings</button></div>`;
 }
 document.addEventListener(
   'click',
@@ -400,26 +358,22 @@ document.addEventListener(
     const m = e.target.closest('[data-gnm]');
     const inMenu = e.target.closest('.gnmenu');
     if (m) {
-      window.__gnmOpen = !window.__gnmOpen;
+      window.homeMenuOpen = !window.homeMenuOpen;
       const mm = document.querySelector('.gnmenu');
-      if (mm) mm.hidden = !window.__gnmOpen;
-      m.setAttribute('aria-expanded', window.__gnmOpen);
+      if (mm) mm.hidden = !window.homeMenuOpen;
+      m.setAttribute('aria-expanded', window.homeMenuOpen);
       return;
     }
-    if (window.__gnmOpen && (!inMenu || e.target.closest('[data-act]'))) {
-      window.__gnmOpen = false;
+    if (window.homeMenuOpen && (!inMenu || e.target.closest('[data-act]'))) {
+      window.homeMenuOpen = false;
       const mm = document.querySelector('.gnmenu');
       if (mm) mm.hidden = true;
       const mb = document.querySelector('.gnme');
       if (mb) mb.setAttribute('aria-expanded', 'false');
     }
-    if (e.target.closest('[data-gnw]')) window.__gnW = 1;
+    if (e.target.closest('[data-gnw]')) window.skippedWelcome = 1;
     if (e.target.closest('[data-gnwskip]')) {
-      try {
-        localStorage.setItem(gnWelKey(), '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(gnWelKey(), '1');
       render();
       scrollTo(0, 0);
     }
@@ -448,14 +402,14 @@ function gnWelStyle(on) {
  */
 const GNH = { seat: null, col: null };
 function gnHelloHtml() {
-  window.__gnHelloOn = 0;
+  window.welcomeShowing = 0;
   if (me || practice) return '';
-  if (!window.__gnCharsLoaded) {
+  if (!window.charactersLoaded) {
     clearTimeout(GNH.t);
     GNH.t = setTimeout(() => {
       if (ui.modal === 'who' && !me) renderModal();
     }, 400);
-    window.__gnHelloOn = 1;
+    window.welcomeShowing = 1;
     return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><p class="gnhwait">Getting things ready…</p></div>`;
   }
   const C = window.chars || {},
@@ -477,7 +431,7 @@ function gnHelloHtml() {
       sel = i === GNH.col;
     return `<button type="button" class="gnhsw${sel ? ' on' : ''}${t ? ' tk' : ''}" style="--c:${c}" data-gnhc="${i}" aria-label="${GCOLN[i]}${t ? ', taken by ' + on : ''}" aria-pressed="${sel}"${t ? ' disabled' : ''}>${t ? `<i>${oi}</i>` : ''}</button>`;
   }).join('');
-  window.__gnHelloOn = 1;
+  window.welcomeShowing = 1;
   return `<div class="gnhello"><img class="wl" src="${GN_LAVI_WAVE}" alt="Lavi"><h1>Welcome to Lavi Games</h1><p class="ws">Games for the whole family.</p>
  <label class="gnhl" for="gnhn">Your name</label><input id="gnhn" class="gnhin" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" placeholder="Type your name" value="${v}">
  <p class="gnhl">Your color</p><div class="gnhsws">${sw}</div><p class="gnhnote">${GCOLN[GNH.col]} shows on your pieces and scores in every game.${taken >= 0 ? ` ${GCOLN[taken]} is taken by ${on}.` : ''}</p>
@@ -515,11 +469,7 @@ document.addEventListener(
     if (t.disabled) return;
     if (t.dataset.gnhc != null) {
       GNH.col = +t.dataset.gnhc;
-      try {
-        gnSfx('tap');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('tap');
       renderModal();
       const i = document.getElementById('gnhn');
       if (i && !GNH.name) i.focus();
@@ -529,8 +479,8 @@ document.addEventListener(
     if (!nmv || !GNH.seat) return;
     me = GNH.seat;
     try {
-      localStorage.setItem('gn2-me', me);
-      localStorage.setItem('gn-welcomed-' + me, '1');
+      Saved.set('gn2-me', me);
+      Saved.set('gn-welcomed-' + me, '1');
       const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
       if (rr) {
         rr.seat = me;
@@ -552,7 +502,7 @@ document.addEventListener(
     } catch (e) {
       report(e);
     }
-    window.__gnW = 1;
+    window.skippedWelcome = 1;
     CH.open(me);
     const E = CH.editing();
     if (E && E.d) {
@@ -586,18 +536,14 @@ function gnHi() {
 
 /*
  * level ring on your own avatar, level line, this week's race, crowns on game icons. Needs stats step
- * 1 (window.GNSTATS); without it nothing shows. Phone home shows only you.
+ * 1 (window.PlayerStats); without it nothing shows. Phone home shows only you.
  */
 const GNCRW =
   '<svg class="gncrown" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6.5l5 4.2L12 2l5 8.7 5-4.2-2.2 10.8H4.2z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6.3" r="1.7" fill="#FFC21A"/><circle cx="12" cy="1.9" r="1.7" fill="#FFC21A"/><circle cx="22" cy="6.3" r="1.7" fill="#FFC21A"/></svg>';
 const GNTRO =
   '<svg class="gntro" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5.2a5 5 0 0 1-10 0z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 5.5H3.8a3.3 3.3 0 0 0 3.6 4.6M17 5.5h3.2a3.3 3.3 0 0 1-3.6 4.6" fill="none" stroke="#C98A00" stroke-width="1.6" stroke-linecap="round"/><path d="M12 13.7v3.3M8.3 20.5h7.4l-.8-3.5H9.1z" fill="#C98A00" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 function gnSt() {
-  try {
-    return (!practice && me && window.GNSTATS) || null;
-  } catch (_) {
-    return null;
-  }
+  return (!practice && me && window.PlayerStats) || null;
 }
 function gnRing() {
   const S = gnSt();
@@ -622,7 +568,7 @@ function gnRace() {
     if (v && v.games) {
       const rem = v.need ? Math.max(0, v.need - v.into) : 0,
         n = Math.max(1, Math.ceil(rem / 15));
-      h += `<p class="gnlvl">Level ${v.L} · ${v.need ? `${n} ${n === 1 ? 'game' : 'games'} to level ${v.L + 1}` : esc(v.title || 'Legend')}${window.GNWAL ? GNWAL.chip() : ''}</p>`;
+      h += `<p class="gnlvl">Level ${v.L} · ${v.need ? `${n} ${n === 1 ? 'game' : 'games'} to level ${v.L + 1}` : esc(v.title || 'Legend')}${window.Wallet ? Wallet.chip() : ''}</p>`;
     }
     const w = S.week();
     if (w && w.list && w.list.length > 1) {
@@ -635,7 +581,7 @@ function gnRace() {
           : `${w.toFirst + 1} ${w.toFirst + 1 === 1 ? 'win' : 'wins'} to #1`;
       h += `<button class="gnwk" data-act="tab" data-t="stats">${GNTRO}<span><b>This week</b> · ${any ? `you’re #${w.rank}` : 'first win takes #1'}</span>${any ? `<em>${tag}</em>` : ''}</button>`;
     }
-    if (window.GNWAL && GNWAL.dayHome && v && v.games) h += GNWAL.dayHome();
+    if (window.Wallet && Wallet.dayHome && v && v.games) h += Wallet.dayHome();
   } catch (e) {
     report(e);
   }
@@ -701,18 +647,14 @@ function gnCrowns() {
 /* old games fold away on the phone home. Hiding is this phone only and never deletes; history, stats and coins keep counting. */
 const OLDG_MS = 7 * 864e5;
 function oldgHid() {
-  try {
-    return JSON.parse(localStorage.getItem('gn-oldhide') || '{}') || {};
-  } catch (_) {
-    return {};
-  }
+  return Saved.json('gn-oldhide', {});
 }
 function oldgSetHid(id, on) {
   try {
     const m = oldgHid();
     if (on) m[id] = now();
     else delete m[id];
-    localStorage.setItem('gn-oldhide', JSON.stringify(m));
+    Saved.set('gn-oldhide', JSON.stringify(m));
   } catch (e) {
     report(e);
   }
@@ -732,7 +674,7 @@ function oldgOld(g) {
 }
 function oldgSentTxt(g) {
   try {
-    if (!(window.__oldgNew || []).includes(g.id)) return '';
+    if (!(window.newlySentGames || []).includes(g.id)) return '';
     return `<b class="oldgnew">${esc(nameOf(g.by))} ${g.rematchOf ? 'wants to play again' : 'sent you this'}</b>`;
   } catch (_) {
     return '';
@@ -741,7 +683,7 @@ function oldgSentTxt(g) {
 function oldgResNew(g) {
   if (practice) return true;
   try {
-    if (window.gnDoneSeen && gnDoneSeen()[g.id]) return false;
+    if (window.finishedSeen && finishedSeen()[g.id]) return false;
   } catch (e) {
     report(e);
   }
@@ -776,11 +718,7 @@ document.addEventListener(
     else if (t.dataset.oldg === 's') ui.oldgShow = !ui.oldgShow;
     else if (t.dataset.oldgh) oldgSetHid(t.dataset.oldgh, 1);
     else if (t.dataset.oldgu) oldgSetHid(t.dataset.oldgu, 0);
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
     render();
   },
   true,

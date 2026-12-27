@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -18,8 +18,8 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK,
-    TM = window.TMK;
+    K = window.SwingKit,
+    TM = window.TimingKit;
   if (!K || !TM) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -109,7 +109,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       x.fillRect(0, 0, w, h);
     });
     scene.fog = new T.Fog('#cfeaff', 120, 260);
-    const SCN1 = window.SCN ? SCN : null;
+    const SCN1 = window.SceneryPainter ? SceneryPainter : null;
     if (SCN1) {
       SCN1.sky(T, scene, { r: 520, seed: 9, clouds: 11, hills: 0, turn: 0.2 });
       scene.fog.near = 260;
@@ -121,8 +121,8 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     sun.position.set(-30, 60, 40);
     scene.add(sun);
     try {
-      window.GFIN &&
-        GFIN(T, R, scene, {
+      window.finishLook &&
+        finishLook(T, R, scene, {
           ds: 1.4,
           env: 0.12,
           hm: 0.95,
@@ -300,7 +300,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       },
       true,
     );
-    if (window.GFIN) {
+    if (window.finishLook) {
       /* real little fans instead of coloured dots */
       const cv = document.createElement('canvas');
       cv.width = 2048;
@@ -350,7 +350,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       crowd.image = cv;
       crowd.needsUpdate = true;
     }
-    crowd.repeat.set(window.GFIN ? 0.2 : 2, window.GFIN ? 0.25 : 1);
+    crowd.repeat.set(window.finishLook ? 0.2 : 2, window.finishLook ? 0.25 : 1);
     crowd.anisotropy = 4;
     const standM = new T.MeshLambertMaterial({ map: crowd }),
       roofM = new T.MeshLambertMaterial({ color: '#e9eef7' });
@@ -362,8 +362,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         a1 = A0 + ((A1 - A0) * (i + 1)) / N,
         am = (a0 + a1) / 2;
       const r0 = fenceFt(Math.min(45, Math.abs(a0))) * FT,
-        r1 = fenceFt(Math.min(45, Math.abs(a1))) * FT,
-        rm = (r0 + r1) / 2;
+        r1 = fenceFt(Math.min(45, Math.abs(a1))) * FT;
       const p0 = dirV(a0).map(v => v * r0),
         p1 = dirV(a1).map(v => v * r1),
         len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 0.05,
@@ -386,7 +385,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       for (let k = 0; k < 4; k++) {
         const s = seg(new T.BoxGeometry(len, 2.6, 3.2), standM, 3 + k * 3.2, 3.4 + k * 2.6);
         s.rotation.x = 0;
-        if (window.GFIN) {
+        if (window.finishLook) {
           const uv = s.geometry.attributes.uv;
           for (let q = 0; q < uv.count; q++) uv.setXY(q, uv.getX(q) + i, uv.getY(q) + ((i * 3 + k) % 4));
         }
@@ -602,7 +601,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     W.raf = requestAnimationFrame(loop);
     return W;
   }
-  const v3 = a => new W.T.Vector3(a[0], a[1], a[2]);
+
   function drawSB(S) {
     const p = S.pub,
       x = W.sbc.getContext('2d'),
@@ -1451,7 +1450,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
   ];
   function hdReg() {
     if (hdReg.ok) return;
-    const G = window.GN3DG && GN3DG.G;
+    const G = window.GamePlayers3d && GamePlayers3d.G;
     if (!G || !G.T || !G.clip || !G.clip('idle')) return;
     const T = G.T;
     for (const c of HDSW) {
@@ -1547,11 +1546,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       startFly(pd.c, pitchPos(p.pitch, pd.show));
       if (pd.c.kind === 'hr')
         setTimeout(() => {
-          try {
-            L.sfx('win');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('win');
         }, 700);
     }
     // the HUD pops the result on that same frame (not on the next 150 ms repaint)
@@ -1801,7 +1796,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       const v = String(W.fly.ft || 0);
       if (dEl.textContent !== v) dEl.textContent = v;
     }
-    if (window.GNB) window.GNB(W.T, W.scene);
+    if (window.batchDrawing) window.batchDrawing(W.T, W.scene);
     W.R.render(W.scene, W.cam);
   }
   function crack(v) {
@@ -1915,13 +1910,13 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     [0.55, 2.3, 6.2],
     [-0.2, 1.1, -18],
   ]; /* mirrored when the 3D batter stands in the other box */
-  window.__hdW = () => {
+  window.mirrorBatter = () => {
     const q = L.state && L.state.key === 'tvderby' && L.state.pub,
       l = q && q.last;
     return !!(W && q && q.phase === 'result' && l && l.kind === 'hr' && !(W.fly && W.fly.c.k === l.k && W.fly.landed));
   }; /* the home run counts when it clears the wall */
   function sync(S) {
-    window.GNWAIT = window.__hdW;
+    window.resultDelay = window.mirrorBatter;
     const p = S.pub,
       cur = p.P[p.cur],
       ph = p.phase;
@@ -1930,7 +1925,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     // figures: the batter at the plate, the next one up pitching
     const pitcher = p.P.length > 1 ? p.P[(p.cur + 1) % p.P.length] : cur === 'p1' ? 'p2' : 'p1';
     if (ph !== 'setup' && ph !== 'end') {
-      const g3b = window.GN3DG && GN3DG.ready,
+      const g3b = window.GamePlayers3d && GamePlayers3d.ready,
         bt = W.F.setFig(
           cur,
           g3b ? 'batready' : 'happy',
@@ -1998,11 +1993,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       camTo(BATCAM[0], BATCAM[1], true);
       W.fovSnap = 1;
       if (W.bx3) TM.act3(W, cur, 'batready', { then: 'batready' });
-      try {
-        L.sfx('whoosh');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('whoosh');
     }
     if (ph === 'result' && p.last && p.last.k > W.seenK) {
       W.seenK = p.last.k;
@@ -2012,31 +2003,23 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         else {
           if (!W.swingT) W.swingT = performance.now();
           startFly(c, p.pitch ? pitchPos(p.pitch, p.pitch.at) : PLATE);
-          if (c.kind === 'hr' && window.GN3DG && GN3DG.ready)
+          if (c.kind === 'hr' && window.GamePlayers3d && GamePlayers3d.ready)
             setTimeout(() => {
               if (W) TM.act3(W, cur, 'celebrate', { then: 'batready' });
             }, 900);
           if (c.kind === 'hr')
             setTimeout(() => {
-              try {
-                L.sfx('win');
-              } catch (error) {
-                report(error);
-              }
+              L.sfx('win');
             }, 700);
         }
       } else {
         W.missK = c.k;
-        if (c.kind === 'miss' && window.GN3DG && GN3DG.ready)
+        if (c.kind === 'miss' && window.GamePlayers3d && GamePlayers3d.ready)
           setTimeout(() => {
             if (W) TM.act3(W, cur, 'sulk', { then: 'batready' });
           }, 700);
         if (c.kind === 'miss' && !W.swingT) W.swingT = performance.now();
-        try {
-          L.sfx(c.kind === 'take' ? 'pop' : 'wrong');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx(c.kind === 'take' ? 'pop' : 'wrong');
       }
     }
     if (ph === 'turn' || ph === 'tally' || ph === 'setup' || ph === 'end') {
@@ -2047,7 +2030,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       W.ring.visible = false;
     }
     {
-      const on = CLOSE() && window.GN3DG && GN3DG.ready && (ph === 'pitch' || ph === 'result');
+      const on = CLOSE() && window.GamePlayers3d && GamePlayers3d.ready && (ph === 'pitch' || ph === 'result');
       if (on && !W.closeOn) W.fovSnap = 1;
       W.closeOn = on;
     }
@@ -2093,7 +2076,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       return `<div class="hdsetup"><h1>Home Run Derby</h1><p>${p.pitches} pitches each. Swing your phone like a bat when the ball reaches the plate. Early pulls to the left, late goes right. Most home runs wins.</p>
       <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill">${nm(S, p.P[0])} presses Start</p></div>`;
     const board = `<div class="hdboard"><h3>Home runs</h3>${p.P.map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><b>${p.hr[s] || 0}</b></div>`).join('')}</div>`;
-    const balls = `<div class="hdballs">${Array.from({ length: p.pitches }, (_, i) => (p.res[i] && !(i === p.res.length - 1 && window.__hdW()) ? chip(p.res[i]) : `<i class="${i === p.n ? 'now' : ''}"></i>`)).join('')}</div>`;
+    const balls = `<div class="hdballs">${Array.from({ length: p.pitches }, (_, i) => (p.res[i] && !(i === p.res.length - 1 && window.mirrorBatter()) ? chip(p.res[i]) : `<i class="${i === p.n ? 'now' : ''}"></i>`)).join('')}</div>`;
     const ban = `<div class="hdban${ph === 'turn' ? ' in' : ''}" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches} · ${p.hr[cur] || 0} home run${p.hr[cur] === 1 ? '' : 's'}</span>${balls}</div></div>`;
     const SB = window.ScorePanel
       ? ScorePanel.turn(S, {
@@ -2291,7 +2274,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         if (gm) {
           gm.__hk = null;
           gm.dataset.hd = '';
-          GV.tvderby.ph(gm, S);
+          GameViews.tvderby.ph(gm, S);
         }
       }
     } catch (error) {
@@ -2341,11 +2324,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         );
       };
       const cal = () => {
-        try {
-          return +localStorage.getItem('hd-cal-' + L.seat) || 0;
-        } catch (_) {
-          return 0;
-        }
+        return +Saved.get('hd-cal-' + L.seat) || 0;
       };
       const go = sw => {
         const s = L.state;
@@ -2373,7 +2352,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         });
         const up = e => {
           if (!dn || e.pointerId !== dn.id) return;
-          const d = dn;
+
           dn = null;
           pad.classList.remove('dn', 'ld');
           const s = L.state;
@@ -2403,12 +2382,9 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
       el.__rk = p.last.k;
       const c = p.last,
         wait = Math.max(0, Math.max(p.pitch ? p.pitch.at : 0, c.show || 0) - L.now());
-      if (c.cal != null && c.how === 'swing')
-        try {
-          localStorage.setItem('hd-cal-' + me, String(c.cal));
-        } catch (error) {
-          report(error);
-        }
+      if (c.cal != null && c.how === 'swing') {
+        Saved.set('hd-cal-' + me, String(c.cal));
+      }
       clearTimeout(el.__rt);
       el.__rt = setTimeout(() => {
         const r = el.querySelector('.hdres');

@@ -156,11 +156,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
   /* cards travel. A layer inside the TV picture, so it scales with it; the next repaint clears it */
   const CF = {
     still: () => {
-      try {
-        return matchMedia('(prefers-reduced-motion: reduce)').matches;
-      } catch (_) {
-        return false;
-      }
+      return matchMedia('(prefers-reduced-motion: reduce)').matches;
     },
     at(root, e, s, r) {
       const R = root.getBoundingClientRect(),

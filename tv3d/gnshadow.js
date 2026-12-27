@@ -4,16 +4,16 @@
  * the shadow picture, also things behind the camera whose shadow falls behind the camera too. This
  * skips a piece only when the piece AND the whole path its shadow takes (len units along the
  * sunlight) are outside every camera that looks at the scene. The picture stays the same. Use:
- * GNSH(renderer, sunLight, { len, m, cams }) before rendering, every frame is fine (it only sets up
+ * softShadows(renderer, sunLight, { len, m, cams }) before rendering, every frame is fine (it only sets up
  * once). m: spare edge, part of the sun box's width (a camera that moved further than half of it gets
  * fresh shadows). cams: function -> cameras, when several views share one shadow picture. Off:
- * window.__gnsh = 0
+ * window.softShadowsOn = 0
  */
 (() => {
-  if (window.GNSH) return;
+  if (window.softShadows) return;
   const DONE = new WeakSet(),
-    info = (window.__gnshI = { seen: 0, cut: 0, force: 0 });
-  window.GNSH = (R, L, opt) => {
+    info = { seen: 0, cut: 0, force: 0 };
+  window.softShadows = (R, L, opt) => {
     if (!R || !L || !L.shadow || DONE.has(L)) return;
     DONE.add(L);
     opt = opt || {};
@@ -22,7 +22,6 @@
       base = sh.getFrustum(),
       len = opt.len || 60;
     let cams = [],
-      sp = null,
       dx = 0,
       dy = 0,
       dz = 0,
@@ -137,7 +136,10 @@
         if (!A.includes(L)) return;
         const go = SM.autoUpdate || SM.needsUpdate;
         on =
-          window.__gnsh !== 0 && !!cam && (cam.isPerspectiveCamera || cam.isOrthographicCamera) && !cam.isArrayCamera;
+          window.softShadowsOn !== 0 &&
+          !!cam &&
+          (cam.isPerspectiveCamera || cam.isOrthographicCamera) &&
+          !cam.isArrayCamera;
         if (!on) return;
         if (!go && !covered(cam)) {
           SM.needsUpdate = true;
@@ -151,13 +153,12 @@
         }
       } catch (e) {
         on = false;
-        window.__gnshErr = String((e && e.stack) || e).slice(0, 300);
       }
     });
   };
-  window.GNSHs = (R, sc, opt) => {
+  window.softShadowsSimple = (R, sc, opt) => {
     const u = sc.userData;
     if (!u.gnshL || !u.gnshL.parent) u.gnshL = sc.children.find(o => o.isDirectionalLight && o.castShadow);
-    if (u.gnshL) window.GNSH(R, u.gnshL, opt);
+    if (u.gnshL) window.softShadows(R, u.gnshL, opt);
   }; // finds the scene's sun
 })();

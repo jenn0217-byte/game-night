@@ -23,7 +23,7 @@ arcDefine('hopper', {
   ];
 })();
 /*
- * Sky Hopper v3: fewer pads that never overlap, spacing widens slowly but always reachable, bigger
+ * Sky Hopper: fewer pads that never overlap, spacing widens slowly but always reachable, bigger
  * pup with a halo, clean top bar with a big height number, best-height lines (yours and the other
  * player's), pad types added gradually (moving, crumbling, vanishing), springs, propeller hat and
  * jetpack, stomp or shoot monsters (tap to shoot).
@@ -34,7 +34,7 @@ arcDefine('hopper', {
   const IC = {},
     im = k => {
       if (!IC[k]) {
-        IC[k] = __gip(k);
+        IC[k] = gamePicture(k);
       }
       const i = IC[k];
       return i.complete && i.naturalWidth ? i : null;
@@ -58,10 +58,7 @@ arcDefine('hopper', {
     'Springs, the propeller hat and the jetpack launch you.',
     'Blue pads slide, brown ones crumble, faded ones vanish after one bounce.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
+
   const free = (S, x, y) => !S.cl.some(q => Math.abs(q.y - y) < 8 && Math.abs(q.x - x) < PW + 3);
   function gen(S) {
     while (S.lastY > S.top - 30) {
@@ -83,7 +80,7 @@ arcDefine('hopper', {
         else if (lvl > 350 && r2 < 0.16) q.pu = 'dj_hat';
         else if (lvl > 1400 && r2 < 0.18) q.pu = 'dj_jet';
       }
-      if (window.__wkHopGen) __wkHopGen(S, q, gap, lvl);
+      if (window.hopperNewLedge) hopperNewLedge(S, q, gap, lvl);
       S.cl.push(q);
       if (lvl > 500 && S.rnd() < 0.22) {
         const bx = x + (x < 50 ? 1 : -1) * (32 + S.rnd() * 12),
@@ -109,11 +106,7 @@ arcDefine('hopper', {
     S.mon = [];
     S.shots = [];
     S.hold = null;
-    try {
-      S.best = +localStorage.getItem('gn-hop-best') || 0;
-    } catch (_) {
-      S.best = 0;
-    }
+    S.best = +Saved.get('gn-hop-best') || 0;
     try {
       const g = games.find(x => x.id === ARS.gid),
         o = g && g.res && g.res[other(me)];
@@ -138,11 +131,7 @@ arcDefine('hopper', {
     S.hold = null;
     if (h && !h.mv && S.t - h.t < 0.22 && !S.over) {
       S.shots.push({ x: S.p.x, y: S.p.y - PUP * 0.8 });
-      try {
-        gnFx('pop', { pitch: 1.5, vol: 0.4 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop', { pitch: 1.5, vol: 0.4 });
     }
   };
   D.step = function (S, dt) {
@@ -175,11 +164,7 @@ arcDefine('hopper', {
         if (py <= q.y && P.y >= q.y && Math.abs(P.x - q.x) < PW / 2 + 2) {
           if (q.k === 'r') {
             q.broke = 1;
-            try {
-              gnFx('crunch', { vol: 0.4 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('crunch', { vol: 0.4 });
             continue;
           }
           P.y = q.y;
@@ -187,26 +172,15 @@ arcDefine('hopper', {
           P.vy = onS ? -138 : q.k === 'c' ? -116 : -82;
           if (q.k === 'c') {
             q.tT = S.t;
-            try {
-              gnFx('boing', { pitch: 0.85 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('boing', { pitch: 0.85 });
           }
           if (q.k === 'v') q.gone = 1;
           if (onS) {
             q.sprT = S.t;
-            try {
-              gnFx('boing', { pitch: 1.1 });
-            } catch (e) {
-              report(e);
-            }
-          } else
-            try {
-              gnFx('note', { pitch: 1.2 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('boing', { pitch: 1.1 });
+          } else {
+            gnFx('note', { pitch: 1.2 });
+          }
         }
       }
     for (const q of S.cl) {
@@ -218,11 +192,7 @@ arcDefine('hopper', {
         P.fly = q.pu === 'dj_jet' ? 2.2 : 2.8;
         q.pu = null;
         arcPop(S, P.fk === 'dj_jet' ? 'JETPACK!' : 'PROPELLER!', P.x, P.y - S.top - 18, '#1F6BFF');
-        try {
-          gnFx('whoosh');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh');
       }
     }
     for (const s of S.shots) s.y -= 230 * dt;
@@ -239,11 +209,7 @@ arcDefine('hopper', {
           m.dead = 1;
           S.score += 50;
           arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
-          try {
-            gnFx('pop');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('pop');
         }
       if (m.dead) continue;
       if (Math.abs(P.x - m.x) < 8 && Math.abs(P.y - (m.y - 4)) < 8) {
@@ -252,21 +218,13 @@ arcDefine('hopper', {
           if (!P.fly) P.vy = -110;
           S.score += 50;
           arcPop(S, '+50', m.x, m.y - S.top - 12, '#FFD21F');
-          try {
-            gnFx('pop');
-          } catch (e) {
-            report(e);
-          }
-        } else if (window.__wkHopSave && __wkHopSave(S)) {
+          gnFx('pop');
+        } else if (window.hopperBubblePop && hopperBubblePop(S)) {
           m.dead = 1;
         } else {
           S.over = true;
           arcPop(S, 'GOT YOU!', 50, H * 0.4, '#E0202E', true);
-          try {
-            gnFx('thunk');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thunk');
         }
       }
     }
@@ -280,27 +238,19 @@ arcDefine('hopper', {
     S.cl = S.cl.filter(q => q.y < S.top + H + 12);
     S.mon = S.mon.filter(m => m.y < S.top + H + 20);
     gen(S);
-    if (P.y > S.top + H + 8 && !S.over && !(window.__wkHopSave && __wkHopSave(S, 1))) {
+    if (P.y > S.top + H + 8 && !S.over && !(window.hopperBubblePop && hopperBubblePop(S, 1))) {
       S.over = true;
-      try {
-        gnFx('whoosh');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('whoosh');
     }
     if (S.over && S.hi > S.best) {
-      try {
-        localStorage.setItem('gn-hop-best', String(S.hi));
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-hop-best', String(S.hi));
     }
   };
   D.draw = function (c, S, t) {
     const H = S.H,
-      WK = !!window.__wkSky,
+      WK = !!window.hopperSky,
       off = -S.top % 6;
-    if (WK) __wkSky(c, S, t);
+    if (WK) hopperSky(c, S, t);
     else {
       c.fillStyle = '#FBF6E6';
       c.fillRect(0, 0, 100, H);
@@ -346,7 +296,7 @@ arcDefine('hopper', {
       const y = q.y - S.top + (q.fy || 0);
       if (y < -10 || y > H + 10) continue;
       if (q.k === 'c') {
-        __wkHopTramp(c, S, q, y);
+        hopperTrampoline(c, S, q, y);
         continue;
       }
       const pi = im(q.k === 'b' ? 'dj_blue' : q.k === 'r' ? 'dj_brown' : 'dj_green');
@@ -389,7 +339,7 @@ arcDefine('hopper', {
         spr(c, q.pu, q.x - 4, y - 1 + b, 8);
       }
     }
-    if (window.__wkHopStars) __wkHopStars(c, S);
+    if (window.hopperStars) hopperStars(c, S);
     for (const m of S.mon) {
       const y = m.y - S.top;
       if (y < -20 || y > H + 20) continue;
@@ -407,9 +357,9 @@ arcDefine('hopper', {
     const P = S.p,
       px = P.x,
       py = P.y - S.top + 1;
-    if (WK) __wkHopFx(c, S);
+    if (WK) hopperEffects(c, S);
     if (WK) {
-      const q = __wkHopSq(S) * 0.2;
+      const q = hopperSquash(S) * 0.2;
       c.save();
       c.translate(px, py);
       c.scale(1 + q, 1 - q);
@@ -443,8 +393,8 @@ arcDefine('hopper', {
       );
     if (WK) {
       c.restore();
-      if (window.__wkHopTop) __wkHopTop(c, S, px, py);
-      if (S.hi < 30 && !S.over) __wkPill(c, 'Hold and slide to steer · tap to shoot', H * 0.92);
+      if (window.hopperTopLayer) hopperTopLayer(c, S, px, py);
+      if (S.hi < 30 && !S.over) scorePill(c, 'Hold and slide to steer · tap to shoot', H * 0.92);
       return;
     }
     /* clean top bar with a big height number */

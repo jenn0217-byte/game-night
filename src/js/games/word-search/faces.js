@@ -1,32 +1,20 @@
 /* Word Search: big moments, a tray that never moves, faces that react */
 (() => {
-  const WSA = (window.WSA = window.WSA || {}),
-    WSC = (window.WSC = window.WSC || {}),
-    WSE = (window.WSE = window.WSE || {});
+  const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
+    WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
+    WordSearchFaces = (window.WordSearchFaces = window.WordSearchFaces || {});
   const P = () => performance.now(),
     q = s => document.querySelector(s),
     RM = () => {
-      try {
-        return !!GN_RM;
-      } catch (_) {
-        return false;
-      }
+      return !!GN_RM;
     };
   const fx = (k, o) => {
-    try {
-      if (!document.hidden) gnFx(k, o);
-    } catch (e) {
-      report(e);
-    }
+    if (!document.hidden) gnFx(k, o);
   };
   const buzz = p => {
-    try {
-      const ua = navigator.userActivation;
-      if (ua && !ua.hasBeenActive) return;
-      if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
-    } catch (e) {
-      report(e);
-    }
+    const ua = navigator.userActivation;
+    if (ua && !ua.hasBeenActive) return;
+    if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
   const scene = () => q('#view>.wgw.ws.wsc');
   const at = (an, el) => {
@@ -112,7 +100,7 @@
   function grabReady(g) {
     if (ui.g.wseGhost != null) return;
     const w = scene();
-    if (!w || w.dataset.gid !== g.id || w.dataset.st !== 'ready' || WSC.stOf(g) !== 'cd') return;
+    if (!w || w.dataset.gid !== g.id || w.dataset.st !== 'ready' || WordSearchLayout.stOf(g) !== 'cd') return;
     const o = w.querySelector('.wsover');
     if (!o) return;
     const c = o.cloneNode(true);
@@ -124,28 +112,17 @@
     c.setAttribute('aria-hidden', 'true');
     ui.g.wseGhost = c;
   }
-  const view0 = G.ws.view;
-  G.ws.view = function (g) {
-    let done = false;
-    try {
-      done = g.status === 'done';
-      if (done && FOOT_OK) {
-        const C = ui.g.wscFit;
-        if (C && C.gid === g.id && C.csD !== C.cs) C.csD = C.cs;
-      }
-    } catch (e) {
-      report(e);
-    }
-    let h = view0.call(this, g);
-    try {
-      if (done) h = doneFix(g, h);
-      else grabReady(g);
-    } catch (e) {
-      report(e);
-    }
-    return h;
+  WordSearchStart.settleFit = g => {
+    if (g.status !== 'done' || !FOOT_OK) return;
+    const fit = ui.g.wscFit;
+    if (fit && fit.gid === g.id) fit.csD = fit.cs;
   };
-  /* the fit keeps one chip size for the whole game (the buttons no longer need room in the tray) */
+  wsOnHtml((html, g) => {
+    if (g.status === 'done') return doneFix(g, html);
+    grabReady(g);
+    return html;
+  });
+  /* the fit keeps one chip size for the whole game */
   {
     around(wsFit, (next, ...args) => {
       let g = null;
@@ -168,11 +145,7 @@
             if (w) {
               w.style.setProperty('--cs', C.cs);
               w.removeAttribute('data-nc');
-              try {
-                w.__vs = null;
-              } catch (e) {
-                report(e);
-              }
+              w.__vs = null;
             }
           }
         }
@@ -199,7 +172,7 @@
       fc = av && av.querySelector('.chface');
     if (!fc) return;
     if ((fc.dataset.m || '') !== m) {
-      if (window.WSH && WSH.face) WSH.face(fc, faceHtml(p, m), m);
+      if (window.WordSearchHud && WordSearchHud.face) WordSearchHud.face(fc, faceHtml(p, m), m);
       else fc.innerHTML = faceHtml(p, m);
       if (m) fc.dataset.m = m;
       else delete fc.dataset.m;
@@ -316,58 +289,46 @@
   }
   /* D's clock: `ws-lowtime` fires at 30 and at 10..1 whole seconds left */
   addEventListener('ws-lowtime', e => {
-    try {
-      const left = e.detail && e.detail.left,
-        g = cur();
-      if (!g || g.type !== 'ws') return;
-      const low = left <= 10;
-      if (low && !ui.g.wseLow) {
+    const left = e.detail && e.detail.left,
+      g = cur();
+    if (!g || g.type !== 'ws') return;
+    const low = left <= 10;
+    if (low && !ui.g.wseLow) {
+      ui.g.wseLow = 1;
+      base(g);
+      move('p1', 'jolt');
+      move('p2', 'jolt');
+    }
+  });
+  /* the same from this side, in case the event is missed (reload in the last seconds): a look every half second */
+  setInterval(() => {
+    if (route.screen !== 'game') return;
+    const g = cur();
+    if (!g || g.type !== 'ws' || g.status !== 'active' || g.mode === 'speed' || !(g.timer > 0) || !g.endsAt) return;
+    const left = g.endsAt - now();
+    if (left > 0 && left <= 10000) {
+      const r = document.getElementById('ws-ring');
+      if (r && !r.classList.contains('low10')) r.classList.add('low10');
+      if (!ui.g.wseLow) {
         ui.g.wseLow = 1;
         base(g);
         move('p1', 'jolt');
         move('p2', 'jolt');
       }
-    } catch (e) {
-      report(e);
-    }
-  });
-  /* the same from this side, in case the event is missed (reload in the last seconds): a look every half second */
-  setInterval(() => {
-    try {
-      if (route.screen !== 'game') return;
-      const g = cur();
-      if (!g || g.type !== 'ws' || g.status !== 'active' || g.mode === 'speed' || !(g.timer > 0) || !g.endsAt) return;
-      const left = g.endsAt - now();
-      if (left > 0 && left <= 10000) {
-        const r = document.getElementById('ws-ring');
-        if (r && !r.classList.contains('low10')) r.classList.add('low10');
-        if (!ui.g.wseLow) {
-          ui.g.wseLow = 1;
-          base(g);
-          move('p1', 'jolt');
-          move('p2', 'jolt');
-        }
-      }
-    } catch (e) {
-      report(e);
     }
   }, 500);
   /* my miss: a pout and a head shake */
-  try {
-    if (typeof wsbMiss === 'function') {
-      around(wsbMiss, (next, ...args) => {
-        const r = next(...args);
-        try {
-          if (me) react(me, 'pout', 760, 'no');
-        } catch (e) {
-          report(e);
-        }
-        return r;
-      });
-      WSE.missHook = 1;
-    }
-  } catch (e) {
-    report(e);
+  if (typeof wsbMiss === 'function') {
+    around(wsbMiss, (next, ...args) => {
+      const r = next(...args);
+      try {
+        if (me) react(me, 'pout', 760, 'no');
+      } catch (e) {
+        report(e);
+      }
+      return r;
+    });
+    WordSearchFaces.missHook = 1;
   }
 
   /* the board's own effects layer (banner, shade, flash) */
@@ -485,38 +446,6 @@
         { duration: 300, easing: 'ease-out' },
       );
   }
-  /*
-   * the shell's own win tap shakes the whole view (HUD included) and flashes it under the card: Word
-   * Search keeps the vibration only
-   */
-  try {
-    const gi0 = gnImpact;
-    gnImpact = function (kind, el) {
-      try {
-        if (!el && (kind === 'win' || kind === 'soft') && route.screen === 'game') {
-          const c = cur();
-          if (c && c.type === 'ws' && scene()) {
-            try {
-              navigator.vibrate(kind === 'win' ? [20, 40, 60] : 24);
-            } catch (e) {
-              report(e);
-            }
-            return;
-          }
-        }
-      } catch (e) {
-        report(e);
-      }
-      return gi0.apply(this, arguments);
-    };
-    try {
-      window.gnImpact = gnImpact;
-    } catch (e) {
-      report(e);
-    }
-  } catch (e) {
-    report(e);
-  }
 
   /* find: letter wave, score roll, capsule through white */
   const WKF = [
@@ -589,107 +518,103 @@
   }
 
   /* miss: a decaying shake (2.5 cycles over 360 ms), then the fade */
-  try {
-    {
-      const MS = 600,
-        SH = 360;
-      wsbMissApply = function () {
-        const st = ui.g && ui.g.wsbMiss;
-        if (!st) return;
-        const el = performance.now() - st.t0;
-        if (el >= MS) {
-          ui.g.wsbMiss = null;
-          return;
-        }
-        const l = wsDragLine();
-        if (!l) return;
-        const G0 = st.geo;
-        if (l.getAnimations)
-          l.getAnimations().forEach(a => {
-            a.onfinish = a.oncancel = null;
-            a.cancel();
-          });
-        l.setAttribute('x1', G0.x1);
-        l.setAttribute('y1', G0.y1);
-        l.setAttribute('x2', G0.x2);
-        l.setAttribute('y2', G0.y2);
-        l.setAttribute('visibility', 'visible');
-        const col = st.kind === 'miss' ? '#FF9C8C' : '#FFC078',
-          done = () => {
-            if (l.isConnected) l.setAttribute('visibility', 'hidden');
-            if (ui.g.wsbMiss === st) ui.g.wsbMiss = null;
-          };
-        if (!l.animate) {
-          setTimeout(done, MS - el);
-          return;
-        }
-        const a = st.amp,
-          tr = x => `translate(${x.toFixed(3)}px,0px)`,
-          S = SH / MS;
-        const kf = GN_RM
-          ? [
-              { stroke: col, opacity: 1 },
-              { stroke: col, opacity: 1, offset: S },
-              { stroke: col, opacity: 0 },
-            ]
-          : [
-              { stroke: col, opacity: 1, transform: tr(0), easing: 'ease-out' },
-              { transform: tr(a), offset: S * 0.1, easing: 'ease-in-out' },
-              { transform: tr(-a * 0.78), offset: S * 0.3, easing: 'ease-in-out' },
-              { transform: tr(a * 0.52), offset: S * 0.5, easing: 'ease-in-out' },
-              { transform: tr(-a * 0.3), offset: S * 0.7, easing: 'ease-in-out' },
-              { transform: tr(a * 0.12), offset: S * 0.88, easing: 'ease-in-out' },
-              { stroke: col, opacity: 1, transform: tr(0), offset: S, easing: 'ease-in' },
-              { stroke: col, opacity: 0, transform: tr(0) },
-            ];
-        const an = l.animate(kf, { duration: MS, easing: 'linear' });
-        an.currentTime = el;
-        an.onfinish = done;
-        if (st.cells && el < 620)
-          for (const i of st.cells) {
-            const ce = document.querySelector(`#ws-grid .cell[data-i="${i}"]`);
-            if (ce && ce.animate) {
-              const O = 'rgba(255,138,0,0)',
-                I = 'rgba(255,138,0,.6)';
-              const c2 = ce.animate(
-                [
-                  { backgroundColor: O, borderRadius: '32%' },
-                  { backgroundColor: I, borderRadius: '32%', offset: 0.2 },
-                  { backgroundColor: O, borderRadius: '32%', offset: 0.5 },
-                  { backgroundColor: I, borderRadius: '32%', offset: 0.7 },
-                  { backgroundColor: O, borderRadius: '32%' },
-                ],
-                { duration: 620, easing: 'ease-out' },
-              );
-              c2.currentTime = el;
-            }
-          }
-        if (st.kind === 'found' && st.w && el < 360) {
-          const fl = document.querySelector(`#ws-board .hl[data-w="${st.w}"]`),
-            chip = document.querySelector(`#ws-chips li[data-w="${st.w}"]`);
-          if (fl && fl.animate) {
-            const sw = parseFloat(getComputedStyle(fl).strokeWidth) || 0.84;
-            const a2 = fl.animate(
-              GN_RM
-                ? [{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }]
-                : [{ strokeWidth: sw }, { strokeWidth: sw * 1.16, offset: 0.3 }, { strokeWidth: sw }],
-              { duration: 360, easing: 'ease-out' },
+  {
+    const MS = 600,
+      SH = 360;
+    wsbMissApply = function () {
+      const st = ui.g && ui.g.wsbMiss;
+      if (!st) return;
+      const el = performance.now() - st.t0;
+      if (el >= MS) {
+        ui.g.wsbMiss = null;
+        return;
+      }
+      const l = wsDragLine();
+      if (!l) return;
+      const G0 = st.geo;
+      if (l.getAnimations)
+        l.getAnimations().forEach(a => {
+          a.onfinish = a.oncancel = null;
+          a.cancel();
+        });
+      l.setAttribute('x1', G0.x1);
+      l.setAttribute('y1', G0.y1);
+      l.setAttribute('x2', G0.x2);
+      l.setAttribute('y2', G0.y2);
+      l.setAttribute('visibility', 'visible');
+      const col = st.kind === 'miss' ? '#FF9C8C' : '#FFC078',
+        done = () => {
+          if (l.isConnected) l.setAttribute('visibility', 'hidden');
+          if (ui.g.wsbMiss === st) ui.g.wsbMiss = null;
+        };
+      if (!l.animate) {
+        setTimeout(done, MS - el);
+        return;
+      }
+      const a = st.amp,
+        tr = x => `translate(${x.toFixed(3)}px,0px)`,
+        S = SH / MS;
+      const kf = GN_RM
+        ? [
+            { stroke: col, opacity: 1 },
+            { stroke: col, opacity: 1, offset: S },
+            { stroke: col, opacity: 0 },
+          ]
+        : [
+            { stroke: col, opacity: 1, transform: tr(0), easing: 'ease-out' },
+            { transform: tr(a), offset: S * 0.1, easing: 'ease-in-out' },
+            { transform: tr(-a * 0.78), offset: S * 0.3, easing: 'ease-in-out' },
+            { transform: tr(a * 0.52), offset: S * 0.5, easing: 'ease-in-out' },
+            { transform: tr(-a * 0.3), offset: S * 0.7, easing: 'ease-in-out' },
+            { transform: tr(a * 0.12), offset: S * 0.88, easing: 'ease-in-out' },
+            { stroke: col, opacity: 1, transform: tr(0), offset: S, easing: 'ease-in' },
+            { stroke: col, opacity: 0, transform: tr(0) },
+          ];
+      const an = l.animate(kf, { duration: MS, easing: 'linear' });
+      an.currentTime = el;
+      an.onfinish = done;
+      if (st.cells && el < 620)
+        for (const i of st.cells) {
+          const ce = document.querySelector(`#ws-grid .cell[data-i="${i}"]`);
+          if (ce && ce.animate) {
+            const O = 'rgba(255,138,0,0)',
+              I = 'rgba(255,138,0,.6)';
+            const c2 = ce.animate(
+              [
+                { backgroundColor: O, borderRadius: '32%' },
+                { backgroundColor: I, borderRadius: '32%', offset: 0.2 },
+                { backgroundColor: O, borderRadius: '32%', offset: 0.5 },
+                { backgroundColor: I, borderRadius: '32%', offset: 0.7 },
+                { backgroundColor: O, borderRadius: '32%' },
+              ],
+              { duration: 620, easing: 'ease-out' },
             );
-            a2.currentTime = el;
-          }
-          if (chip && chip.animate && !GN_RM) {
-            const a3 = chip.animate(
-              [{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.3 }, { transform: 'scale(1)' }],
-              { duration: 360, easing: 'ease-out' },
-            );
-            a3.currentTime = el;
+            c2.currentTime = el;
           }
         }
-      };
-      WSE.missShake = 1;
-    }
-  } catch (e) {
-    report(e);
+      if (st.kind === 'found' && st.w && el < 360) {
+        const fl = document.querySelector(`#ws-board .hl[data-w="${st.w}"]`),
+          chip = document.querySelector(`#ws-chips li[data-w="${st.w}"]`);
+        if (fl && fl.animate) {
+          const sw = parseFloat(getComputedStyle(fl).strokeWidth) || 0.84;
+          const a2 = fl.animate(
+            GN_RM
+              ? [{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }]
+              : [{ strokeWidth: sw }, { strokeWidth: sw * 1.16, offset: 0.3 }, { strokeWidth: sw }],
+            { duration: 360, easing: 'ease-out' },
+          );
+          a2.currentTime = el;
+        }
+        if (chip && chip.animate && !GN_RM) {
+          const a3 = chip.animate(
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.3 }, { transform: 'scale(1)' }],
+            { duration: 360, easing: 'ease-out' },
+          );
+          a3.currentTime = el;
+        }
+      }
+    };
+    WordSearchFaces.missShake = 1;
   }
 
   /* status pill: messages that do not fit get smaller, then wrap to two lines */
@@ -728,17 +653,13 @@
         report(e);
       }
       const r = msg1.call(this, html, cls, ms);
-      try {
-        const G0 = ui.g;
-        setTimeout(
-          () => {
-            if (ui.g === G0) waitSync();
-          },
-          (ms || 0) + 50,
-        );
-      } catch (e) {
-        report(e);
-      }
+      const G0 = ui.g;
+      setTimeout(
+        () => {
+          if (ui.g === G0) waitSync();
+        },
+        (ms || 0) + 50,
+      );
       return r;
     });
   }
@@ -767,11 +688,7 @@
     }
   }
   document.addEventListener('pointerup', () => {
-    try {
-      if (route.screen === 'game' && scene()) waitSync();
-    } catch (e) {
-      report(e);
-    }
+    if (route.screen === 'game' && scene()) waitSync();
   });
 
   /* GO: the face-down chips flip to their words */
@@ -835,12 +752,12 @@
     }
   }
 
-  WSE.flip = () => flipApply();
+  WordSearchFaces.flip = () => flipApply();
   /*
    * the last word: is the result still open? Only when I claimed that word a moment ago and losing it
    * to the other phone would change who wins
    */
-  WSE.steady = g => {
+  WordSearchFaces.steady = g => {
     try {
       if (!g || g.mode === 'speed' || g.resigned) return 200;
       const sd = ui.g.wsbSnd;
@@ -854,10 +771,10 @@
   };
   /* the shell asks every 400 ms whether the card may come: ask every frame instead, so the card lands when the beat ends */
   {
-    const hold0 = WSA.hold;
+    const hold0 = WordSearchStart.hold;
     let armed = null;
     if (hold0)
-      WSA.hold = function (g) {
+      WordSearchStart.hold = function (g) {
         const r = hold0.apply(this, arguments);
         if (r && g && g.id && armed !== g.id) {
           armed = g.id;
@@ -901,23 +818,14 @@
       if (ui.g !== G0 || G0.wseBtn) return;
       const card = !!q('body>.chres'),
         el = P() - t0;
-      let seen = false;
-      try {
-        seen = !!localStorage.getItem('gn-chres-' + id) || !!localStorage.getItem('gn-chres-' + me + id);
-      } catch (e) {
-        report(e);
-      }
+      let seen = !!Saved.get('gn-chres-' + id) || !!Saved.get('gn-chres-' + me + id);
       if (seen && !seenAt) seenAt = P();
       if ((card && el > 150) || (practice && el > 650) || (seenAt && !card && P() - seenAt > 650) || el > 3200) {
         G0.wseBtn = 1;
         const w = scene();
         if (w && w.dataset.gid === id && w.dataset.e) {
           w.dataset.btn = '1';
-          try {
-            w.__vs = null;
-          } catch (e) {
-            report(e);
-          }
+          w.__vs = null;
           G0.wscHtml = null;
         }
         return;
@@ -961,11 +869,7 @@
       );
     }
     soon(170, () => {
-      try {
-        gnSparkle(document.getElementById('ws-board'), 12);
-      } catch (e) {
-        report(e);
-      }
+      gnSparkle(document.getElementById('ws-board'), 12);
     });
   }
   function endStart(g) {
@@ -1014,8 +918,8 @@
   }
   /* time's up: banner across the board, the grid dims, both faces are startled, then the result */
   {
-    const tu0 = WSA.timeUp;
-    WSA.timeUp = function (g) {
+    const tu0 = WordSearchStart.timeUp;
+    WordSearchStart.timeUp = function (g) {
       const first = !!g && !(ui.g.wseTup && ui.g.wseTup.id === g.id);
       let r;
       try {
@@ -1039,17 +943,9 @@
   }
 
   /* after every render */
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    const fresh = (ui.g.fresh || []).slice();
-    const r = after0.apply(this, arguments);
-    try {
-      post(g, fresh);
-    } catch (e) {
-      report(e);
-    }
-    return r;
-  };
+  wsOnDraw((g, fresh) => {
+    post(g, fresh);
+  });
   function post(g, fresh) {
     const w = scene();
     if (!w || w.dataset.gid !== g.id) return;
@@ -1065,11 +961,7 @@
         if (b) {
           b.appendChild(gh);
           setTimeout(() => {
-            try {
-              gh.remove();
-            } catch (e) {
-              report(e);
-            }
+            gh.remove();
           }, 240);
         }
       } else if (st !== 'ready' && st !== 'cd') ui.g.wseGhost = 0;
@@ -1098,7 +990,7 @@
       };
       requestAnimationFrame(loop);
     }
-    const active = st === 'play' && WSC.activeOf && WSC.activeOf(g);
+    const active = st === 'play' && WordSearchLayout.activeOf && WordSearchLayout.activeOf(g);
     if (active && prev && prev !== 'play' && (prev === 'cd' || prev === 'ready' || prev === 'spre')) {
       ui.g.wseGo = P();
       soon(120, () => {
@@ -1116,10 +1008,7 @@
       roll(g, f.f);
     }
     rollApply();
-    try {
-    } catch (e) {
-      report(e);
-    }
+
     if (fresh.length) {
       const G0 = ui.g;
       setTimeout(() => {
@@ -1145,25 +1034,25 @@
 
 /* Word Search: no Home render between the start sheet and the game, warm-ups moved out of interactions */
 (() => {
-  const WSE = (window.WSE = window.WSE || {});
+  const WordSearchFaces = (window.WordSearchFaces = window.WordSearchFaces || {});
   const P = () => performance.now();
   /* 1. wait for the new game before leaving Home */
 
   const go2 = instead(go, function (id) {
     try {
       if (route.screen === 'home' && !games.find(x => x.id === id) && ui.modal === 'new-ws') {
-        if (WSE.goWait === id) return;
-        WSE.goWait = id;
+        if (WordSearchFaces.goWait === id) return;
+        WordSearchFaces.goWait = id;
         const t0 = P(),
           self = this,
           args = arguments;
         const poll = () => {
-          if (WSE.goWait !== id) return;
+          if (WordSearchFaces.goWait !== id) return;
           if (!games.find(x => x.id === id) && P() - t0 < 2500) {
             setTimeout(poll, 8);
             return;
           }
-          WSE.goWait = null;
+          WordSearchFaces.goWait = null;
           go2.apply(self, args);
         };
         setTimeout(poll, 0);
@@ -1178,7 +1067,7 @@
 
   around(render, (next, ...args) => {
     try {
-      if (WSE.goWait && route.screen === 'home') return;
+      if (WordSearchFaces.goWait && route.screen === 'home') return;
     } catch (e) {
       report(e);
     }
@@ -1200,19 +1089,19 @@
     },
     true,
   );
-  WSE.quiet = () => {
+  WordSearchFaces.quiet = () => {
     try {
       if (drag || ui.modal) return false;
       const w = document.querySelector('#view>.wgw.ws.wsc');
       if (!w) return false;
       const st = w.dataset.st;
-      if (st !== WSE.qSt) {
-        WSE.qSt = st;
-        WSE.qT = P();
+      if (st !== WordSearchFaces.qSt) {
+        WordSearchFaces.qSt = st;
+        WordSearchFaces.qT = P();
       }
       return (
         P() - touchT > 400 &&
-        P() - (WSE.qT || 0) > (st === 'play' ? 2500 : 700) &&
+        P() - (WordSearchFaces.qT || 0) > (st === 'play' ? 2500 : 700) &&
         (st === 'ready' || st === 'spre' || st === 'play') &&
         !document.querySelector('body>.chres')
       );
@@ -1243,7 +1132,7 @@
     }
     if (jobs.length) jt = setTimeout(pump, ok ? 200 : 300);
   }
-  WSE.job = fn => {
+  WordSearchFaces.job = fn => {
     jobs.push(fn);
     if (!jt) jt = setTimeout(pump, 200);
   };
@@ -1251,7 +1140,7 @@
   function measureWarm() {
     if (mwarm) return;
     mwarm = 1;
-    WSE.job(() => {
+    WordSearchFaces.job(() => {
       const c = document.createElement('canvas').getContext('2d');
       c.font = '800 12px Fredoka, system-ui, sans-serif';
       c.measureText('WARM');
@@ -1270,48 +1159,37 @@
     return r;
   });
   let fw = null;
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    const r = after0.apply(this, arguments);
-    try {
-      const w = document.querySelector('#view>.wgw.ws.wsc'),
-        st = w && w.dataset.st;
-      if (st && st !== WSE.qSt) {
-        WSE.qSt = st;
-        WSE.qT = P();
-      }
-    } catch (e) {
-      report(e);
+  wsOnDraw(() => {
+    const w = document.querySelector('#view>.wgw.ws.wsc'),
+      st = w && w.dataset.st;
+    if (st && st !== WordSearchFaces.qSt) {
+      WordSearchFaces.qSt = st;
+      WordSearchFaces.qT = P();
     }
-    try {
-      const pc = document.getElementById('ws-pre');
-      if (pc && !pc.__wseW && pc.firstElementChild && pc.firstElementChild.animate) {
-        pc.__wseW = 1;
-        pc.firstElementChild.animate(
-          [{ transform: 'translateX(0px)' }, { transform: 'translateX(.02px)' }, { transform: 'translateX(0px)' }],
-          { duration: 220, easing: 'ease-out' },
-        );
-      }
-    } catch (e) {
-      report(e);
+  });
+  wsOnDraw(() => {
+    const pc = document.getElementById('ws-pre');
+    if (pc && !pc.__wseW && pc.firstElementChild && pc.firstElementChild.animate) {
+      pc.__wseW = 1;
+      pc.firstElementChild.animate(
+        [{ transform: 'translateX(0px)' }, { transform: 'translateX(.02px)' }, { transform: 'translateX(0px)' }],
+        { duration: 220, easing: 'ease-out' },
+      );
     }
-    try {
-      if (fw !== ui.g) {
-        fw = ui.g;
-        const G0 = ui.g,
-          C = () => G0.wsbFace || (G0.wsbFace = {});
-        for (const p of ['p1', 'p2'])
-          for (const m of ['cheer', 'shocked', 'pout', CH.get(p).win || 'cheer', CH.get(p).lose || 'pout'])
-            WSE.job(() => {
-              if (ui.g !== G0) return;
-              const k = p + '|' + m,
-                c = C();
-              if (!c[k]) c[k] = CH.mini(p, m);
-            });
-      }
-    } catch (e) {
-      report(e);
+  });
+  wsOnDraw(g => {
+    if (fw !== ui.g) {
+      fw = ui.g;
+      const G0 = ui.g,
+        C = () => G0.wsbFace || (G0.wsbFace = {});
+      for (const p of ['p1', 'p2'])
+        for (const m of ['cheer', 'shocked', 'pout', CH.get(p).win || 'cheer', CH.get(p).lose || 'pout'])
+          WordSearchFaces.job(() => {
+            if (ui.g !== G0) return;
+            const k = p + '|' + m,
+              c = C();
+            if (!c[k]) c[k] = CH.mini(p, m);
+          });
     }
-    return r;
-  };
+  });
 })();

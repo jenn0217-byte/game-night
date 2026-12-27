@@ -1,17 +1,15 @@
 /*
  * Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone
- * controllers. API: LSK.play(name, {vol, pitch, at, ac}); LSK.lv[name] = haptic level for that sound
- * (light/medium/heavy/burst/win/lose) LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
- * the kit. LSK.names lists every sound.
+ * controllers. API: SoundKit.play(name, {vol, pitch, at, ac}); SoundKit.lv[name] = haptic level for that sound
+ * (light/medium/heavy/burst/win/lose) SoundKit.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
+ * the kit. SoundKit.names lists every sound.
  */
 (function () {
-  if (window.LSK) return;
-  const K = (window.LSK = { vol: 1, muted: () => false });
+  if (window.SoundKit) return;
+  const K = (window.SoundKit = { vol: 1, muted: () => false });
   const getAC = () => {
     try {
-      return (
-        (K.ac && K.ac()) || window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)())
-      );
+      return (K.ac && K.ac()) || sharedAudio();
     } catch (_) {
       return null;
     }
@@ -441,57 +439,6 @@
   };
 })();
 
-/* phone: gnFx / gnSfx play the Lavi Sound Kit, the same soft set as the TV */
-(() => {
-  const K = window.LSK;
-  if (!K) return;
-  K.ac = () => window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-  K.muted = () => {
-    try {
-      return GN_SND.muted;
-    } catch (_) {
-      return false;
-    }
-  };
-  const oFx = window.gnFx,
-    oSfx = window.gnSfx;
-  if (oFx)
-    window.gnFx = gnFx = function (k, o) {
-      if (!K.has(k)) return oFx.apply(this, arguments);
-      o = o || {};
-      window.__gnSndT = performance.now();
-      K.play(k, { vol: o.vol, pitch: o.pitch });
-    };
-  if (oSfx)
-    window.gnSfx = gnSfx = function (k) {
-      if (k === 'tap' && undefined > performance.now()) return;
-      if (k === 'ding') {
-        const t = performance.now();
-        if (t - (window.__gnDingT || -1e9) < 300) return;
-        window.__gnDingT = t;
-      }
-      if (!K.has(k)) return oSfx.apply(this, arguments);
-      window.__gnSndT = performance.now();
-      try {
-        navigator.vibrate &&
-          navigator.vibrate(k === 'tap' ? 8 : k === 'ding' ? [12, 40, 12] : k === 'win' ? [20, 40, 20, 40, 60] : 30);
-      } catch (e) {
-        report(e);
-      }
-      K.play(k);
-    };
-  /* buzz strength per sound comes from the kit too; ratchet (muted outside Clue) no longer buzzes */
-  try {
-    const F = window.GN_FXL;
-    if (F) {
-      for (const k in F) {
-        const n = K.name(k);
-        if (n && K.lv[n]) F[k] = K.lv[n];
-      }
-      delete F.ratchet;
-    }
-  } catch (e) {
-    report(e);
-  }
-  window.__gnLSK = 1;
-})();
+/* the phone app's own audio and mute switch */
+SoundKit.ac = sharedAudio;
+SoundKit.muted = () => SoundState.muted;

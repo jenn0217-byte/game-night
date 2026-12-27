@@ -67,7 +67,7 @@
   T2P.tvtennis = 'tennis';
   T2P.tvisland = 'isl';
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const TT = () => (window.GNTV && GNTV._T) || {};
+  const TT = () => (window.TvLink && TvLink._T) || {};
   function title(k) {
     try {
       return (__G()[k] || {}).title || k;
@@ -76,11 +76,7 @@
     }
   }
   function __G() {
-    try {
-      return G;
-    } catch (_) {
-      return {};
-    }
+    return G;
   }
   /* 1) phone start sheet: "<Game> on the TV" */
   function addTv() {
@@ -98,19 +94,15 @@
     if (cl) cl.insertAdjacentHTML('beforebegin', b);
     else sh.insertAdjacentHTML('beforeend', b);
   }
-  try {
-    around(renderModal, (next, ...args) => {
-      const o = next(...args);
-      try {
-        addTv();
-      } catch (e) {
-        report(e);
-      }
-      return o;
-    });
-  } catch (e) {
-    report(e);
-  }
+  around(renderModal, (next, ...args) => {
+    const o = next(...args);
+    try {
+      addTv();
+    } catch (e) {
+      report(e);
+    }
+    return o;
+  });
   /* 2) the "On the TV" row: ask where */
   function close() {
     const o = document.querySelector('.bothsh');
@@ -134,33 +126,25 @@
       if (!b) return;
       const a = b.dataset.both;
       close();
-      if (a === 'tv') GNTV.open(tk);
-      else if (a === 'ph') GNBOTH.phone(tk);
+      if (a === 'tv') TvLink.open(tk);
+      else if (a === 'ph') PhoneOrTv.phone(tk);
     });
     document.body.appendChild(d);
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   function phone(tk) {
     const pk = T2P[tk];
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
-    if (tk === 'headsup' && window.GNHU) {
-      GNHU.open();
+    gnSfx('start');
+    if (tk === 'headsup' && window.HeadsUpSheet) {
+      HeadsUpSheet.open();
       return;
     }
-    if (pk === 'tennis' && window.GNTN3D) {
-      GNTN3D.open();
+    if (pk === 'tennis' && window.TennisOnPhone) {
+      TennisOnPhone.open();
       return;
     }
-    if (pk === 'isl' && window.GNISL) {
-      GNISL.open();
+    if (pk === 'isl' && window.IslandGame) {
+      IslandGame.open();
       return;
     }
     if (pk && __G()[pk]) {
@@ -176,19 +160,10 @@
     const T = TT();
     if (!T.url) return;
     if (T.st === 'off') {
-      try {
-        toast('The TV is off right now. Turn it on to play this here.');
-      } catch (e) {
-        report(e);
-      }
+      toast('The TV is off right now. Turn it on to play this here.');
       return;
     }
-    let seat = null;
-    try {
-      seat = me === 'p1' || me === 'p2' ? me : null;
-    } catch (e) {
-      report(e);
-    }
+    let seat = me === 'p1' || me === 'p2' ? me : null;
     const u = new URL('/solo', T.url);
     if (seat) u.searchParams.set('seat', seat);
     u.searchParams.set('game', tk);
@@ -207,5 +182,5 @@
     },
     true,
   );
-  window.GNBOTH = { ask, phone, P2T, T2P };
+  window.PhoneOrTv = { ask, phone, P2T, T2P };
 })();

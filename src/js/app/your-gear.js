@@ -9,7 +9,7 @@
   const PIC = {};
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   function row(g, lbl) {
-    const G = window.GNGEAR;
+    const G = window.GearRow;
     if (!G) return '';
     const L = G.list(g);
     if (!L.length) return '';
@@ -29,7 +29,7 @@
   function fill(root) {
     for (const im of root.querySelectorAll('img[data-gearpic]:not([src])')) {
       const id = im.dataset.gearpic;
-      (PIC[id] ? Promise.resolve(PIC[id]) : window.GNGEAR.pic(id).then(u => (PIC[id] = u)))
+      (PIC[id] ? Promise.resolve(PIC[id]) : window.GearRow.pic(id).then(u => (PIC[id] = u)))
         .then(u => {
           im.src = u;
         })
@@ -42,7 +42,6 @@
     try {
       const sh = document.querySelector('#modal .sheet');
       if (!sh || sh.querySelector('.gearbox')) return;
-      const md = sh.closest('#modal').dataset.k || '';
       const k = sh.dataset.gk || '';
       const key =
         k ||
@@ -86,17 +85,13 @@
       e.preventDefault();
       const g = b.dataset.gear,
         id = b.dataset.gid;
-      window.GNGEAR.set(g, id);
+      window.GearRow.set(g, id);
       b.parentNode.querySelectorAll('[data-gear]').forEach(x => {
         const on = x === b;
         x.classList.toggle('on', on);
         x.setAttribute('aria-pressed', on);
       });
-      try {
-        gnSfx('tap');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('tap');
     },
     true,
   );

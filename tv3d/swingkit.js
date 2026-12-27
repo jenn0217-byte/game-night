@@ -7,7 +7,7 @@
  * three.js loader, canvas/SVG textures, the players' own characters as sprites.
  */
 (function () {
-  if (window.SWK) return;
+  if (window.SwingKit) return;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   if (!document.getElementById('swk-css')) {
     const st = document.createElement('style');
@@ -409,11 +409,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     el.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (used || (o.can && !o.can())) return;
-      try {
-        el.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(el, e.pointerId);
       if (needPerm() && !MO.ok && !MO.asked) askMotion();
       hold = { id: e.pointerId, t0: performance.now(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
       el.classList.add('dn');
@@ -664,7 +660,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       return { yaw: dot(w, q), pitch: dot(w, r) };
     };
   }
-  window.SWK = {
+  window.SwingKit = {
     turner,
     fromRest,
     MO,

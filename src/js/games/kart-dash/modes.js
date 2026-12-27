@@ -26,7 +26,7 @@
   };
   K.mode = () => {
     try {
-      const v = localStorage.getItem(LS);
+      const v = Saved.get(LS);
       return MODES.find(m => m.id === v) || MODES[0];
     } catch (_) {
       return MODES[0];
@@ -62,12 +62,7 @@
   K.init = (S, G) => {
     if (!S.tt) return;
     const trk = window.KartTracks ? KartTracks.cur.id : 'sunny';
-    let best = null;
-    try {
-      best = JSON.parse(localStorage.getItem(GH + trk) || 'null');
-    } catch (e) {
-      report(e);
-    }
+    let best = Saved.json(GH + trk, null);
     G.tt = { trk, best, rec: [], last: -1 };
     const C = G.cpu[0];
     G.cpu = [C];
@@ -120,7 +115,7 @@
       if (!T.best || tm < T.best.t) {
         T.rec.push([Math.round(d.tot + E.PZ), +d.x.toFixed(2)]);
         try {
-          localStorage.setItem(GH + T.trk, JSON.stringify({ t: +tm.toFixed(2), p: T.rec }));
+          Saved.set(GH + T.trk, JSON.stringify({ t: +tm.toFixed(2), p: T.rec }));
         } catch (e) {
           report(e);
         }
@@ -163,7 +158,7 @@
         P.r++;
         S.trkId = MODES.find(m => m.id === P.cup).cup[P.r];
         try {
-          window.__arc.kart.init(S);
+          window.ArcadeGames.kart.init(S);
         } catch (e) {
           console.warn(e);
         }
@@ -280,7 +275,7 @@
           c.fillStyle = '#BFD4FF';
           c.fillText(e[1] + ' pts', x, base - h - 12);
           if (ri === 0) {
-            const TR = window.__kIt && __kIt.trophy;
+            const TR = window.kartItems && kartItems.trophy;
             if (TR && TR.complete && TR.naturalWidth) {
               const th = 70,
                 tw = (th * TR.naturalWidth) / TR.naturalHeight;
@@ -316,7 +311,7 @@
     if (!r || px < r[0] || px > r[0] + r[2] || py < r[1] || py > r[1] + r[3]) return false;
     const i = (MODES.indexOf(K.mode()) + 1) % MODES.length;
     try {
-      localStorage.setItem(LS, MODES[i].id);
+      Saved.set(LS, MODES[i].id);
     } catch (e) {
       report(e);
     }
@@ -324,7 +319,7 @@
     S.tt = 0;
     S.trkId = undefined;
     try {
-      window.__arc.kart.init(S);
+      window.ArcadeGames.kart.init(S);
     } catch (e) {
       console.warn(e);
     }

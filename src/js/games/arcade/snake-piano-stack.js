@@ -3,25 +3,13 @@
   if (window.snakeSkinReady) return;
   window.snakeSkinReady = 1;
   const RM = () => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return GN_RM;
   };
   const fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     buzz = m => {
-      try {
-        navigator.vibrate(m);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(m);
     };
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, k) => {
@@ -157,10 +145,7 @@
       'Every fifth apple is golden: 30 points.',
       'The hedge and your own tail end the run.',
     ];
-    try {
-    } catch (e) {
-      report(e);
-    }
+
     const rows = S => Math.max(12, Math.floor((S.H - OY - 13) / (100 / (CO + 1))));
     N.hud = S => (S.go ? `${S.sn.length} long` : 'Swipe!');
     N.init = function (S) {
@@ -377,7 +362,7 @@
         dt = tick(S, t),
         T = t / 1000,
         H = S.H;
-      if (window.__zn && __zn.on.snake) __zn.snake(c, S, t, R, garden);
+      if (window.ArcadeScenery && ArcadeScenery.on.snake) ArcadeScenery.snake(c, S, t, R, garden);
       else
         c.drawImage(
           still(S, 'snake', g => garden(g, H, R)),
@@ -388,7 +373,7 @@
         );
       c.save();
       shaken(c, S, dt);
-      if (window.__wkSnkSky) __wkSnkSky(c, S, T);
+      if (window.snakeSky) snakeSky(c, S, T);
       /* apple */
       const [ax, ay0] = at(S, S.ap),
         bt = Math.max(0, Math.min(1, (t - S.apT) / 320)),
@@ -455,8 +440,6 @@
           return at(S, [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]);
         });
       const col = mine(),
-        dark = mix(col, '#1B1233', 0.42),
-        lite = mix(col, '#FFFFFF', 0.45),
         pts = [],
         n = P.length;
       for (let i = 0; i < n - 1; i++) {
@@ -616,7 +599,7 @@
           star(c, P[0][0] + Math.cos(a) * cs * 0.95, P[0][1] - cs * 0.75 + Math.sin(a) * cs * 0.3, 1.35, e * 3);
         }
       }
-      if (window.__wkSnkTop) __wkSnkTop(c, S, cs, T);
+      if (window.snakeTopLayer) snakeTopLayer(c, S, cs, T);
       parts(c, S, dt);
       if (!S.go) {
         const y = OY + R * cs * 0.68,
@@ -664,10 +647,7 @@
       'Miss one or tap an empty lane and the song ends.',
       'It keeps getting faster. 50, 100 and 150 tiles earn a star.',
     ];
-    try {
-    } catch (e) {
-      report(e);
-    }
+
     const topOf = (S, i) => S.H - S.TH * (i + 1) + S.y - S.TH * 1.2;
     P.hud = S => (S.score >= 150 ? '3 stars' : S.score >= 100 ? '2 stars' : S.score >= 50 ? '1 star' : 'Star at 50');
     P.down = function (S, p) {
@@ -732,10 +712,7 @@
         'Miss one or tap an empty lane and the song ends.',
         'It keeps getting faster. 50, 100 and 150 tiles earn a star.',
       ];
-      try {
-      } catch (e) {
-        report(e);
-      }
+
       P.how =
         'Dark tiles slide down four lanes. Tap each one before it reaches the bottom. Hold the long ones. It speeds up.';
       const KB = 17,
@@ -816,7 +793,7 @@
           lv = Math.floor(S.score / 50) % 4,
           FY = H * 0.74;
         LEN(S, 0);
-        if (window.__zn && __zn.on.piano) __zn.piano(c, S, t, FY);
+        if (window.ArcadeScenery && ArcadeScenery.on.piano) ArcadeScenery.piano(c, S, t, FY);
         else
           c.drawImage(
             still(S, 'pianoB' + lv, g => {
@@ -1131,10 +1108,7 @@
       'A perfect drop keeps the full size and scores 2 extra.',
       'Four perfect drops in a row make the slab grow again.',
     ];
-    try {
-    } catch (e) {
-      report(e);
-    }
+
     const ini = K.init;
     K.init = function (S) {
       ini.call(this, S);
@@ -1252,7 +1226,7 @@
         S.cam = S._c0 * (1 - k);
       }
       drawCity(c, H, S.cam * HT * SC * 0.8);
-      window.__wkHigh && __wkHigh(c, S, H, t);
+      window.stackHeightMark && stackHeightMark(c, S, H, t);
       c.save();
       shaken(c, S, dt);
       const base = H * 0.74,
@@ -1321,7 +1295,7 @@
             }
           }
       }
-      window.__wkBest && __wkBest(c, S, P0);
+      window.stackBestLine && stackBestLine(c, S, P0);
       const lo = Math.max(0, Math.floor(S.cam) - 9);
       for (let i = lo; i < n; i++)
         box(S.b[i], i, {
@@ -1385,11 +1359,7 @@
     {
       const bk = 'gnStackBest',
         best = () => {
-          try {
-            return +localStorage.getItem(bk) || 0;
-          } catch (_) {
-            return 0;
-          }
+          return +Saved.get(bk) || 0;
         };
       const d83 = K.down;
       K.down = function (S) {
@@ -1402,12 +1372,9 @@
           fx('chime', { vol: 0.7, pitch: 1.25 });
           burst(S, 50, S.H * 0.4, 26, ['#FF8FBE', '#fff', '#8FD8FF'], 46, { s: 1, l: 1 });
         }
-        if (S.over && n > S.bst)
-          try {
-            localStorage.setItem(bk, n);
-          } catch (e) {
-            report(e);
-          }
+        if (S.over && n > S.bst) {
+          Saved.set(bk, n);
+        }
       };
       const lerp = (a, b, k) => a + (b - a) * k,
         cl = x => Math.max(0, Math.min(1, x));
@@ -1728,8 +1695,8 @@
           c.stroke();
         },
       };
-      window.__wkHigh = (c, S, H, t) => {
-        const rm = window.__wkRm,
+      window.stackHeightMark = (c, S, H, t) => {
+        const rm = GN_RM,
           h = S.cam,
           T = rm ? 0 : t / 1000,
           n = cl((h - 9) / 14),
@@ -1788,7 +1755,7 @@
         }
       };
       /* your best height: a dashed line behind the tower with a tag */
-      window.__wkBest = (c, S, P0) => {
+      window.stackBestLine = (c, S, P0) => {
         if (S.bst == null) S.bst = best();
         if (S.bst < 5) return;
         const y = P0(15, S.bst, 15)[1];

@@ -424,7 +424,7 @@ function cdlArt() {
     const [x, y] = CDL_SQ[i];
     if (pic) {
       const a = !MOD && CDL_PICART[pic[0]],
-        u = a && (window.GNART || {})[a[0]];
+        u = a && (window.GameArt || {})[a[0]];
       tr += u
         ? `<image href="${u}" x="${f1c(x - 8)}" y="${f1c(y - 8 * a[1])}" width="16" height="${f1c(16 * a[1])}"/>`
         : `<g transform="translate(${f1c(x)},${f1c(y)}) scale(.62)">${CDL_ICON[pic[0]]}</g>`;
@@ -443,14 +443,14 @@ function cdlArt() {
   /* start gate and the Candy Castle */
   const start = `<g transform="translate(${CDL_START[0]},${CDL_START[1]})" filter="url(#cdl-sh)"><path d="M-12-30v39M12-30v39" stroke="#fff" stroke-width="3"/><path d="M-12-30v39M12-30v39" stroke="#E8333C" stroke-width="3" stroke-dasharray="2.4 2.4"/><rect x="-17" y="-40" width="34" height="12" rx="6" fill="#fff" stroke="#E8333C" stroke-width="1.2"/><text y="-31" text-anchor="middle" font-size="7.4" font-weight="900" font-family="Nunito,sans-serif" fill="#E8333C" letter-spacing=".4">START</text></g>`;
   const castle =
-    !MOD && (window.GNART || {}).cl_castle
+    !MOD && (window.GameArt || {}).cl_castle
       ? ''
       : cdlImg('cl_castle', CDL_CASTLE[0] + 14, CDL_CASTLE[1] + 44, 104, 1) || cdlCastle();
   const title = `<g transform="translate(232,40)"><text text-anchor="middle" font-family="'Fredoka',Nunito,sans-serif" font-weight="800" font-size="27" fill="#fff" stroke="#E8333C" stroke-width="6" paint-order="stroke" letter-spacing="1">Candy Land</text><text text-anchor="middle" y="15" font-family="Nunito,sans-serif" font-weight="900" font-size="7" fill="#8E4CC9" letter-spacing="2">Find the Candy Castle</text></g>`;
   CDL_ART[CDL_TH] =
     d.replace('</defs>', CDL_DEFS2 + CDL_OL + '</defs>') +
     bg +
-    (CDL_TH === 'classic' && (window.GNART || {}).cl_castle ? '' : title) +
+    (CDL_TH === 'classic' && (window.GameArt || {}).cl_castle ? '' : title) +
     scenery +
     cut +
     tr +
@@ -478,7 +478,7 @@ const CDL_PICART = {
 };
 const cdlPicImg = (k, w) => {
   const a = CDL_PICART[k],
-    u = a && (window.GNART || {})[a[0]];
+    u = a && (window.GameArt || {})[a[0]];
   if (u) return `<img src="${u}" alt="" style="width:${w};height:auto;display:block">`;
   const v = {
     tree: ['-26 -42 52 62', () => CDL_SCN.plumTree()],
@@ -534,11 +534,7 @@ function cdlMove(pos, code) {
 }
 const cdlFdU = g => {
   if (!g || !g.fd || g.status !== 'active' || ui.g.fdSeen || (g.drawN || 0) > 1) return false;
-  try {
-    if (localStorage.getItem('gn-cdl-fd-' + g.id + '-' + me)) return false;
-  } catch (e) {
-    report(e);
-  }
+  if (Saved.get('gn-cdl-fd-' + g.id + '-' + me)) return false;
   return true;
 };
 const CDL_RUSH = [27, 76, 112];
@@ -780,11 +776,7 @@ function cdlRun(g, A) {
         lift = pl.kind === 'hop' ? Math.sin(u * Math.PI) * 7 : 2;
         if (A.hk !== k) {
           A.hk = k;
-          try {
-            gnFx('note', { pitch: 1 + k * 0.06 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('note', { pitch: 1 + k * 0.06 });
         }
       } else if (cut && t < T2) {
         const u = io((t - T1) / 1100);
@@ -793,11 +785,7 @@ function cdlRun(g, A) {
         if (!A.rb) {
           A.rb = 1;
           el.classList.add('cdlrbw');
-          try {
-            gnFx('whoosh');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('whoosh');
           setTimeout(() => el.classList.remove('cdlrbw'), 1300);
         }
       } else {
@@ -832,12 +820,8 @@ function cdlRun(g, A) {
 function cdlLand(g, mv) {
   const sc = document.querySelector('.gp-cdl .gp-mid');
   if (!sc) return;
-  try {
-    gnSparkle(document.getElementById('cdl-pw-' + mv.by), 12);
-    gnFx('pop');
-  } catch (e) {
-    report(e);
-  }
+  gnSparkle(document.getElementById('cdl-pw-' + mv.by), 12);
+  gnFx('pop');
   if (g.status === 'done' && mv.to >= CDL_N) {
     const c = document.getElementById('cdl-cap');
     if (c) c.classList.add('show');
@@ -1042,21 +1026,13 @@ G.trail = {
       key = g.drawN || 0;
     const LS = 'gn-cdl-seen-' + id + '-' + me;
     let seen = null;
-    try {
-      const v = localStorage.getItem(LS);
-      if (v != null) seen = +v;
-    } catch (e) {
-      report(e);
-    }
+    const v = Saved.get(LS);
+    if (v != null) seen = +v;
     if (seen == null) seen = g.mv && g.mv.by !== me ? key - 1 : key;
     const A = CDL_ANIM[id];
     if (key > seen && g.mv && !(A && A.key === key))
       CDL_ANIM[id] = { t0: performance.now(), key, mv: g.mv, done: false };
-    try {
-      localStorage.setItem(LS, String(key));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set(LS, String(key));
     const B = CDL_ANIM[id];
     if (B && B.key === key && !B.done) cdlRun(g, B);
     else {
@@ -1094,11 +1070,7 @@ G.trail = {
     if (!g || !g.cl) return;
     cdlUse(g);
     if (a === 'trail-fdok') {
-      try {
-        localStorage.setItem('gn-cdl-fd-' + g.id + '-' + me, '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-cdl-fd-' + g.id + '-' + me, '1');
       ui.g.fdSeen = 1;
       render();
       return;

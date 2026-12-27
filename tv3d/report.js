@@ -13,3 +13,5 @@ window.report = error => {
   problems.push({ what, times: 1, stack: (error && error.stack) || '' });
   console.debug('[Lavi Games]', error);
 };
+addEventListener('error', ({ error, message }) => report(error || message));
+addEventListener('unhandledrejection', ({ reason }) => report(reason));

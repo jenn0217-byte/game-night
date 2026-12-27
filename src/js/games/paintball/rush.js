@@ -189,7 +189,7 @@
         while (q.length) {
           const i = q.shift();
           if (await kGet(i)) continue;
-          if (!G) G = window.GN3DM ? await window.GN3DM() : null;
+          if (!G) G = window.Models3d ? await window.Models3d() : null;
           if (!G) {
             fail = true;
             return;
@@ -243,7 +243,7 @@
       ready: i => !!F[i],
     };
   })();
-  window.__prm = PRM;
+
   const prImg = (i, mood) => {
     if (typeof CH === 'undefined' || !CH.npc || !CH.svgFull) return null;
     const v = (window.C3D && C3D.ver) || 0;
@@ -274,7 +274,7 @@
     return 'rgb(' + m(n >> 16) + ',' + m((n >> 8) & 255) + ',' + m(n & 255) + ')';
   };
   const splat = (c, x, y, r, col, seed) => {
-    const T = window.gnTint && gnTint('paint3', col);
+    const T = window.tintedSprite && tintedSprite('paint3', col);
     if (T) {
       c.save();
       c.translate(x, y);
@@ -306,7 +306,7 @@
     },
     PRO = {};
   const prArt = n => {
-    const u = (window.GNART || {})[n];
+    const u = (window.GameArt || {})[n];
     if (!u) return null;
     let o = PRO[n];
     if (!o) {
@@ -606,11 +606,7 @@
           });
       }
       if (mine) o.cd = 0.3;
-      try {
-        gnFx('thwip', { vol: mine ? 0.45 : 0.25, pitch: mine ? 1.2 : 0.8 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thwip', { vol: mine ? 0.45 : 0.25, pitch: mine ? 1.2 : 0.8 });
     },
     spawn(S) {
       const cap = !S.en.some(e => e.cap) && S.n % 3 === 0;
@@ -797,12 +793,8 @@
             S.tri = 7;
             ppop(S, 'TRIPLE SHOT!', P.x, P.y - 12, '#E3D0FF', true);
           }
-          try {
-            gnFx('note', { pitch: 1.4 });
-            gnImpact('light');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('note', { pitch: 1.4 });
+          gnImpact('light');
         }
       }
       S.pu = S.pu.filter(u => u.x > -9);
@@ -852,19 +844,11 @@
                   });
                 if (e.cap) S.pu.push({ x: cl(e.x, 8, 92), y: cl(e.y, 28, H - 12), k: PUS[S.pn++ % 3], t: 0 });
 
-                try {
-                  gnFx('pop');
-                  gnImpact('light');
-                } catch (e) {
-                  report(e);
-                }
+                gnFx('pop');
+                gnImpact('light');
               } else {
                 ppop(S, 'ONE MORE!', e.x, e.y - 12, '#fff');
-                try {
-                  gnFx('tick');
-                } catch (e) {
-                  report(e);
-                }
+                gnFx('tick');
               }
               break;
             }
@@ -876,11 +860,7 @@
             P.inv = 1;
             S.shk = 0.2;
             ppop(S, 'BLOCKED!', P.x, P.y - 12, '#BFE4FF', true);
-            try {
-              gnFx('clank', { vol: 0.5 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('clank', { vol: 0.5 });
             continue;
           }
           S.shk = 0.35;
@@ -890,12 +870,8 @@
           S.flash = 0.4;
           S.sp.push({ x: P.x, y: P.y, r: 4, col, seed: P.x, t: 0 });
           if (S.lives > 0) ppop(S, S.lives > 0 ? 'SPLAT!' : 'OUT!', P.x, P.y - 13, '#fff', true);
-          try {
-            gnFx('clank');
-            gnImpact('heavy');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('clank');
+          gnImpact('heavy');
         }
       }
       S.balls = S.balls.filter(b => !b.dead);
@@ -924,7 +900,7 @@
         c.fillRect(0, 21 + (i * (H - 21)) / 12, 100, (H - 21) / 12 + 0.2);
       }
 
-      if (window.__zn && __zn.on.paint) __zn.turf(c, S, t, H, prTurf);
+      if (window.ArcadeScenery && ArcadeScenery.on.paint) ArcadeScenery.turf(c, S, t, H, prTurf);
       else c.drawImage(prTurf(H), 0, 21, 100, H - 21);
       c.lineJoin = 'round';
       c.strokeStyle = '#C9306F';
@@ -969,7 +945,7 @@
         }
       } else {
         const g = c.createLinearGradient(0, 8, 0, 22),
-          zb = window.__zn && __zn.on.paint ? __zn.bar(S, 1) : '';
+          zb = window.ArcadeScenery && ArcadeScenery.on.paint ? ArcadeScenery.bar(S, 1) : '';
         g.addColorStop(0, zb || '#2E8A52');
         g.addColorStop(1, zb || '#267A47');
         c.fillStyle = g;
@@ -1181,7 +1157,7 @@
               if (e.out) c.rotate(e.out * 2);
               const bob = e.vx || e.vy ? Math.sin(t / 70 + e.x) * 0.4 : 0;
               {
-                const b9 = window.__wkBox ? __wkBox(i3) : null,
+                const b9 = window.figureBox ? figureBox(i3) : null,
                   ly = b9 ? Math.max(0, ((i3._h - b9[1]) * w) / 200) : 0;
                 c.drawImage(i3, -w / 2, -h + bob + ly, w, h);
               }
@@ -1299,7 +1275,7 @@
             if (oh) {
               const md = S.flash > 0 ? 'cry' : S.combo > 3 ? 'cheer' : 'happy',
                 im = sfImgBB(me, md),
-                bb = im && window.__wkBox ? __wkBox(im) : null,
+                bb = im && window.figureBox ? figureBox(im) : null,
                 by = P.y + 1 + (P.mv > 0.1 ? Math.sin(t / 70) * 0.4 : 0);
               if (bb) {
                 const k = 9.6 / (bb[1] - bb[0]);
@@ -1377,11 +1353,11 @@
           c.stroke();
           c.restore();
         }
-        const zn = window.__zn && __zn.on.paint;
-        if (zn) __zn.air(c, S, t, PTOP);
+        const zn = window.ArcadeScenery && ArcadeScenery.on.paint;
+        if (zn) ArcadeScenery.air(c, S, t, PTOP);
         const g = c.createLinearGradient(0, 0, 0, PTOP);
-        g.addColorStop(0, zn ? __zn.bar(S, 0) : '#1F6A43');
-        g.addColorStop(1, zn ? __zn.bar(S, 1) : '#2E8A52');
+        g.addColorStop(0, zn ? ArcadeScenery.bar(S, 0) : '#1F6A43');
+        g.addColorStop(1, zn ? ArcadeScenery.bar(S, 1) : '#2E8A52');
         c.fillStyle = g;
         c.fillRect(0, 0, 100, PTOP);
         c.fillStyle = 'rgba(255,255,255,.28)';

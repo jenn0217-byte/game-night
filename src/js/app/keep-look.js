@@ -16,8 +16,8 @@ function gnKeepAsk() {
       return;
     }
     box.remove();
-    if (button.dataset.ck === '1') window.__chKeep = 1;
-    else if (window.CHE) CHE().dirty = false;
+    if (button.dataset.ck === '1') window.leaveWithoutAsking = 1;
+    else if (window.makerEditor) makerEditor().dirty = false;
     const back = document.querySelector('[data-act=ch-back]');
     if (back) back.click();
   };

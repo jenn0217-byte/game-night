@@ -1,12 +1,12 @@
 /* Made by tools/one-phone-screens.js from public/ui/scenery.js. Do not edit here. */
 /*
  * Scenery shared by the sports games, so every venue looks the same quality.
- *   SCN.sky(T, scene, o)       sky dome with clouds, and soft far hills with o.hills
- *   SCN.trees(T, scene, list)  [{ x, z, h, k }], k: 0 round, 1 tall, 2 pine
- *   SCN.flora(T, scene, list)  grass tufts and small flowers, [[x, z, scale], ...]
- *   SCN.bushes(T, scene, list) round hedges, [[x, z, r], ...]
- *   SCN.fans(T, group, rows)   people in a stand; move them through the returned body matrix
- *   SCN.plate(name, cb)        a rendered room picture for the flat games (Cup Pong, Hoops, 8 Ball)
+ *   SceneryPainter.sky(T, scene, o)       sky dome with clouds, and soft far hills with o.hills
+ *   SceneryPainter.trees(T, scene, list)  [{ x, z, h, k }], k: 0 round, 1 tall, 2 pine
+ *   SceneryPainter.flora(T, scene, list)  grass tufts and small flowers, [[x, z, scale], ...]
+ *   SceneryPainter.bushes(T, scene, list) round hedges, [[x, z, r], ...]
+ *   SceneryPainter.fans(T, group, rows)   people in a stand; move them through the returned body matrix
+ *   SceneryPainter.plate(name, cb)        a rendered room picture for the flat games (Cup Pong, Hoops, 8 Ball)
  */
 (() => {
   const LOW = () => Math.min(innerWidth, innerHeight) < 500;
@@ -380,14 +380,13 @@
           ];
     return join(T, [trunk(0.42, 0.04, 0.062), ...lumps(T, L, det, 17 + kind, green)]);
   };
-  const GE = new Map(),
-    leafM = (T, o) =>
-      new T.MeshStandardMaterial(
-        Object.assign(
-          { color: new T.Color(1.28, 1.24, 1.1), map: tex(T, leafCv(), 1), vertexColors: true, roughness: 0.92 },
-          o || {},
-        ),
-      );
+  const leafM = (T, o) =>
+    new T.MeshStandardMaterial(
+      Object.assign(
+        { color: new T.Color(1.28, 1.24, 1.1), map: tex(T, leafCv(), 1), vertexColors: true, roughness: 0.92 },
+        o || {},
+      ),
+    );
   function inst(T, scene, geo, mat, list, name, sh) {
     /* list = [x, y, z, sx, sy, turn, tint 0..1] */
     const m = hold(new T.InstancedMesh(geo, mat, list.length)),
@@ -625,5 +624,5 @@
     if (cb && p.q.length < 9) p.q.push(cb);
     return null;
   }
-  window.SCN = { sky, trees, bushes, flora, fans, grain, plate, rng };
+  window.SceneryPainter = { sky, trees, bushes, flora, fans, grain, plate, rng };
 })();

@@ -1,12 +1,12 @@
 /*
  * shop game items. Styles drawn in each game's own look, always in the player's colour so you can
- * still tell whose bag / dart / pawn / mallet it is. window.GNGI.style(seatChar, game) -> style id or
+ * still tell whose bag / dart / pawn / mallet it is. window.GameItems.style(seatChar, game) -> style id or
  * ''. Games: corn (bags: paw, check), dart (flights: flame, star), pawn (Sorry! pawns: crown, cat),
  * dice (Lavi Party: galaxy), mallet (Air Hockey: neon, swirl). Karts live in the kart sprite sets
  * (buggy, scooter, hotdog).
  */
 (function () {
-  const G = (window.GNGI = {});
+  const G = (window.GameItems = {});
   G.STYLES = {
     corn: ['paw', 'check'],
     dart: ['flame', 'star'],

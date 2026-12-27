@@ -1,110 +1,89 @@
 /* shell: confetti behind the result card, card fades out, sheets close by a tap outside or a swipe down */
 (() => {
   const P = () => performance.now();
-  /* confetti from behind the card */
-  try {
-    const c0 = gnConfetti;
-    gnConfetti = function (n) {
-      const r = c0.apply(this, arguments);
-      try {
-        const card = document.querySelector('body>.chres:not(.chgone)'),
-          cv = document.body.lastElementChild;
-        if (card && cv && cv !== card && cv.classList && cv.classList.contains('gnconf')) {
-          cv.classList.add('behind');
-          card.insertBefore(cv, card.firstChild);
-        }
-      } catch (e) {
-        report(e);
-      }
-      return r;
-    };
-    try {
-      window.gnConfetti = gnConfetti;
-    } catch (e) {
-      report(e);
-    }
-  } catch (e) {
-    report(e);
+  /* a new result card plays the win tune and buzzes for a win, a loss or a tie */
+  function announce(card) {
+    if (!card.classList || !card.classList.contains('chres')) return;
+    const caption = card.querySelector('.chrescap'),
+      result = ['win', 'lose'].find(kind => caption && caption.classList.contains(kind));
+    if (result === 'win') WinTune.play();
+    setTimeout(() => PhoneBuzz.play(result || 'medium'), 30);
   }
+  new MutationObserver(changes => changes.forEach(({ addedNodes }) => addedNodes.forEach(announce))).observe(
+    document.body,
+    { childList: true },
+  );
   /* the result card fades out instead of vanishing */
-  try {
-    const sync0 = window.__chresSync;
-    window.__chresSync = function (o) {
-      const r = sync0 ? sync0.apply(this, arguments) : undefined;
-      try {
-        if (o && o.addEventListener && !o.__fade) {
-          o.__fade = 1;
-          o.addEventListener('click', e => {
-            try {
-              if (o.isConnected || o.__gone) return;
-              o.__gone = 1;
-              let hold = false,
-                old = null;
+  const sync0 = window.syncCharacterRow;
+  window.syncCharacterRow = function (o) {
+    const r = sync0 ? sync0.apply(this, arguments) : undefined;
+    if (o && o.addEventListener && !o.__fade) {
+      o.__fade = 1;
+      o.addEventListener('click', e => {
+        try {
+          if (o.isConnected || o.__gone) return;
+          o.__gone = 1;
+          let hold = false,
+            old = null;
+          try {
+            const c = cur();
+            old = c && c.id;
+            hold =
+              !!(e.target && e.target.closest && e.target.closest('[data-act=rematch]')) &&
+              !!c &&
+              c.type === 'ws' &&
+              !!document.querySelector('#view>.wgw.ws.wsc');
+          } catch (e) {
+            report(e);
+          }
+          o.classList.add('chgone');
+          o.style.animation = 'none';
+          o.style.pointerEvents = 'none';
+          o.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(o);
+          const t0 = P(),
+            out = () => {
               try {
-                const c = cur();
-                old = c && c.id;
-                hold =
-                  !!(e.target && e.target.closest && e.target.closest('[data-act=rematch]')) &&
-                  !!c &&
-                  c.type === 'ws' &&
-                  !!document.querySelector('#view>.wgw.ws.wsc');
-              } catch (e) {
-                report(e);
-              }
-              o.classList.add('chgone');
-              o.style.animation = 'none';
-              o.style.pointerEvents = 'none';
-              o.setAttribute('aria-hidden', 'true');
-              document.body.appendChild(o);
-              const t0 = P(),
-                out = () => {
-                  try {
-                    if (!o.animate || GN_RM) {
-                      o.remove();
-                      return;
-                    }
-                    const a = o.animate([{ opacity: 1 }, { opacity: 0 }], {
-                      duration: 150,
-                      easing: 'cubic-bezier(.4,0,1,1)',
-                      fill: 'forwards',
-                    });
-                    a.onfinish = a.oncancel = () => o.remove();
-                    setTimeout(() => o.remove(), 260);
-                  } catch (_) {
-                    o.remove();
-                  }
-                };
-              if (!hold) {
-                out();
-                return;
-              }
-              const wait = () => {
-                let sw = false;
-                try {
-                  const w = document.querySelector('#view>.wgw.ws.wsc');
-                  sw = !w || w.dataset.gid !== old || route.screen !== 'game';
-                } catch (_) {
-                  sw = true;
+                if (!o.animate || GN_RM) {
+                  o.remove();
+                  return;
                 }
-                if (sw || P() - t0 > 500) out();
-                else requestAnimationFrame(wait);
-              };
-              requestAnimationFrame(wait);
-            } catch (_) {
-              try {
+                const a = o.animate([{ opacity: 1 }, { opacity: 0 }], {
+                  duration: 150,
+                  easing: 'cubic-bezier(.4,0,1,1)',
+                  fill: 'forwards',
+                });
+                a.onfinish = a.oncancel = () => o.remove();
+                setTimeout(() => o.remove(), 260);
+              } catch (_) {
                 o.remove();
-              } catch (__) {}
+              }
+            };
+          if (!hold) {
+            out();
+            return;
+          }
+          const wait = () => {
+            let sw = false;
+            try {
+              const w = document.querySelector('#view>.wgw.ws.wsc');
+              sw = !w || w.dataset.gid !== old || route.screen !== 'game';
+            } catch (_) {
+              sw = true;
             }
-          });
+            if (sw || P() - t0 > 500) out();
+            else requestAnimationFrame(wait);
+          };
+          requestAnimationFrame(wait);
+        } catch (_) {
+          try {
+            o.remove();
+          } catch (__) {}
         }
-      } catch (e) {
-        report(e);
-      }
-      return r;
-    };
-  } catch (e) {
-    report(e);
-  }
+      });
+    }
+    return r;
+  };
   /* sheets: tap outside the start sheet, swipe the grabber down */
   const closable = () => !!ui.modal && (ui.modal.indexOf('new-') === 0 || ui.modal.indexOf('rules-') === 0);
   function slideOut(sh, from) {
@@ -112,11 +91,7 @@
       if (sh.__out) return;
       sh.__out = 1;
     }
-    try {
-      gnFx('tick', { pitch: 0.7 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tick', { pitch: 0.7 });
     const fin = () => {
       try {
         if (closable()) closeModal();
@@ -160,7 +135,7 @@
     a.onfinish = fin;
     setTimeout(fin, 260);
   }
-  window.__gnSlideOut = slideOut;
+  window.slideSheetOut = slideOut;
   /* a tap on the dimmed area: pointer events, because iPhone Safari sends no click to a plain element */
   let od = null;
   document.addEventListener(
@@ -180,15 +155,11 @@
   document.addEventListener(
     'pointerup',
     e => {
-      try {
-        const o = od;
-        od = null;
-        if (!o || !e.target || e.target.id !== 'modal' || !ui.modal || ui.modal.indexOf('new-') !== 0) return;
-        if (Math.hypot(e.clientX - o.x, e.clientY - o.y) < 12 && P() - o.t < 600)
-          slideOut(document.querySelector('#modal .sheet'), 0);
-      } catch (e) {
-        report(e);
-      }
+      const o = od;
+      od = null;
+      if (!o || !e.target || e.target.id !== 'modal' || !ui.modal || ui.modal.indexOf('new-') !== 0) return;
+      if (Math.hypot(e.clientX - o.x, e.clientY - o.y) < 12 && P() - o.t < 600)
+        slideOut(document.querySelector('#modal .sheet'), 0);
     },
     true,
   );
@@ -196,18 +167,14 @@
   document.addEventListener(
     'pointerdown',
     e => {
-      try {
-        sw = null;
-        if (!closable()) return;
-        const sh = e.target.closest && e.target.closest('#modal .sheet');
-        if (!sh || sh.scrollTop > 0) return;
-        if (e.target.closest('button,select,input,textarea,a,[data-act]')) return;
-        const r = sh.getBoundingClientRect();
-        if (e.clientY - r.top > 56) return;
-        sw = { sh, y: e.clientY, id: e.pointerId, t: P(), dy: 0, on: 0 };
-      } catch (e) {
-        report(e);
-      }
+      sw = null;
+      if (!closable()) return;
+      const sh = e.target.closest && e.target.closest('#modal .sheet');
+      if (!sh || sh.scrollTop > 0) return;
+      if (e.target.closest('button,select,input,textarea,a,[data-act]')) return;
+      const r = sh.getBoundingClientRect();
+      if (e.clientY - r.top > 56) return;
+      sw = { sh, y: e.clientY, id: e.pointerId, t: P(), dy: 0, on: 0 };
     },
     true,
   );
@@ -255,33 +222,25 @@
     { passive: false },
   );
   /* Word Search help sheet: mark it, and show a fade where a list still scrolls */
-  try {
-    around(renderModal, (next, ...args) => {
-      const r = next(...args);
-      try {
-        if (ui.modal === 'rules-ws') {
-          const sh = document.querySelector('#modal .sheet');
-          if (sh) {
-            sh.classList.add('wsr');
-            const cue = () => {
-              sh.querySelectorAll('ol,ul').forEach(l => {
-                const more = l.scrollHeight > l.clientHeight + 2 && l.scrollTop + l.clientHeight < l.scrollHeight - 2;
-                l.classList.toggle('wsmore', more);
-                if (!l.__cue) {
-                  l.__cue = 1;
-                  l.addEventListener('scroll', cue, { passive: true });
-                }
-              });
-            };
-            requestAnimationFrame(cue);
-          }
-        }
-      } catch (e) {
-        report(e);
+  around(renderModal, (next, ...args) => {
+    const r = next(...args);
+    if (ui.modal === 'rules-ws') {
+      const sh = document.querySelector('#modal .sheet');
+      if (sh) {
+        sh.classList.add('wsr');
+        const cue = () => {
+          sh.querySelectorAll('ol,ul').forEach(l => {
+            const more = l.scrollHeight > l.clientHeight + 2 && l.scrollTop + l.clientHeight < l.scrollHeight - 2;
+            l.classList.toggle('wsmore', more);
+            if (!l.__cue) {
+              l.__cue = 1;
+              l.addEventListener('scroll', cue, { passive: true });
+            }
+          });
+        };
+        requestAnimationFrame(cue);
       }
-      return r;
-    });
-  } catch (e) {
-    report(e);
-  }
+    }
+    return r;
+  });
 })();

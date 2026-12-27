@@ -1,12 +1,12 @@
 /* Word Search rules and flow */
 (() => {
-  const WSA = (window.WSA = window.WSA || {});
-  const gated = (WSA.gated = g => !!g && g.mode !== 'speed' && (g.timer > 0 || !!g.gate));
+  const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {});
+  const gated = (WordSearchStart.gated = g => !!g && g.mode !== 'speed' && (g.timer > 0 || !!g.gate));
   window.wsGoAt = g =>
     g && g.mode !== 'speed' ? g.startAt || (g.timer > 0 && g.endsAt ? g.endsAt - g.timer * 1000 : 0) : 0;
-  const startPatch = (WSA.startPatch = (g, at) =>
+  const startPatch = (WordSearchStart.startPatch = (g, at) =>
     g.timer > 0 ? { startAt: at, endsAt: at + g.timer * 1000 } : { startAt: at });
-  WSA.waiting = g => gated(g) && !wsGoAt(g);
+  WordSearchStart.waiting = g => gated(g) && !wsGoAt(g);
 
   /* who owns a word: the earliest claim; a claim stamped at or after the bell never counts */
   wsF = function (g) {
@@ -48,7 +48,7 @@
   };
   wsCheckEnd = function (g) {
     if (!me || !g) return;
-    /* keep the raw found map equal to the resolved owners (a slower claim used to overwrite it) */
+    /* keep the raw found map equal to the resolved owners (a slower claim may come in later) */
     try {
       if (g.mode !== 'speed' && g.ft) {
         const f = wsF(g),
@@ -69,11 +69,7 @@
         if (n && ui.g.fixKey !== k) {
           ui.g.fixKey = k;
           setTimeout(() => {
-            try {
-              store.update(g.id, { found: fix });
-            } catch (e) {
-              report(e);
-            }
+            store.update(g.id, { found: fix });
           }, 0);
         }
       }
@@ -96,40 +92,36 @@
   };
   wsFinish = async function (g) {
     try {
-      WSA.timeUp && WSA.timeUp(g);
+      WordSearchStart.timeUp && WordSearchStart.timeUp(g);
     } catch (e) {
       report(e);
     }
     const p = wsEndPatch(games.find(x => x.id === g.id) || g);
     if (p) return store.update(g.id, p);
   };
-  /* a timed race ends on time from any screen (both phones on Home used to leave it running for ever) */
+  /* a timed race ends on time from any screen (also when both phones are on Home) */
   const ENDED = {};
   setInterval(() => {
-    try {
-      if (!me) return;
-      const c = cur();
-      for (const g of games) {
-        if (!g || g.type !== 'ws' || g.status !== 'active' || g.archived || !wsOver(g)) continue;
-        if (c && c.id === g.id && now() - g.endsAt < 3000) continue;
-        if (ENDED[g.id] && Date.now() - ENDED[g.id] < 5000) continue;
-        ENDED[g.id] = Date.now();
-        const p = wsEndPatch(g);
-        if (p) store.update(g.id, p);
-      }
-      /* list card of a race without a timer: same live line and Ready highlight as the timed one */
-      if (route.screen === 'home')
-        document.querySelectorAll('#view .gcard[data-id]').forEach(el => {
-          const g = games.find(x => x.id === el.dataset.id);
-          if (!g || g.type !== 'ws' || g.status !== 'active' || g.timer > 0 || !gated(g)) return;
-          const sb = el.querySelector('.sb'),
-            txt = G.ws.sub(g);
-          if (sb && sb.textContent !== txt) sb.textContent = txt;
-          el.classList.toggle('wsready', !wsGoAt(g) && !!(g.ready || {})[other(me)] && !(g.ready || {})[me]);
-        });
-    } catch (e) {
-      report(e);
+    if (!me) return;
+    const c = cur();
+    for (const g of games) {
+      if (!g || g.type !== 'ws' || g.status !== 'active' || g.archived || !wsOver(g)) continue;
+      if (c && c.id === g.id && now() - g.endsAt < 3000) continue;
+      if (ENDED[g.id] && Date.now() - ENDED[g.id] < 5000) continue;
+      ENDED[g.id] = Date.now();
+      const p = wsEndPatch(g);
+      if (p) store.update(g.id, p);
     }
+    /* list card of a race without a timer: same live line and Ready highlight as the timed one */
+    if (route.screen === 'home')
+      document.querySelectorAll('#view .gcard[data-id]').forEach(el => {
+        const g = games.find(x => x.id === el.dataset.id);
+        if (!g || g.type !== 'ws' || g.status !== 'active' || g.timer > 0 || !gated(g)) return;
+        const sb = el.querySelector('.sb'),
+          txt = G.ws.sub(g);
+        if (sb && sb.textContent !== txt) sb.textContent = txt;
+        el.classList.toggle('wsready', !wsGoAt(g) && !!(g.ready || {})[other(me)] && !(g.ready || {})[me]);
+      });
   }, 1000);
 
   /* hints: one per player per game, the same word again for free until it is found */
@@ -139,7 +131,7 @@
       : p === me && ui.g.myHint && ui.g.myHint.id === g.id
         ? ui.g.myHint
         : null; /* myHint: my own pick, until the store echoes it (a fast second tap must not pick a second word) */
-  WSA.hintState = g => {
+  WordSearchStart.hintState = g => {
     const h = hintOf(g, me);
     if (!h) return 'new';
     const own = wsOwn(g);
@@ -181,10 +173,10 @@
     'ANAL ANUS ARSE ASS BOOB BUTT BITCH BONER CLIT COCK COON CRAP CUM CUNT DAMN DICK DILDO DYKE FAG FAP FART FUC FUK FCK FUX HELL HOE HOMO JAP JIZZ KKK KIKE KUNT LEZ MILF NAZI NIG NUDE ORGY PEE PEDO PENIS PISS POO PORN PRICK PUBE PUSSY PUSY QUEEF RAPE SEX SHAT SHIT SHYT SLUT SMUT SPIC SUCK SUK TARD TIT TURD TWAT VAG WANK WHORE WOP XXX'.split(
       ' ',
     );
-  WSA.BAD = BAD;
+  WordSearchStart.BAD = BAD;
   const rev = w => w.split('').reverse().join('');
   /* two listed words clash when one can be read inside the other, forwards or backwards */
-  const clash = (WSA.clash = (a, b) => {
+  const clash = (WordSearchStart.clash = (a, b) => {
     const [l, s] = a.length >= b.length ? [a, b] : [b, a];
     return l.includes(s) || l.includes(rev(s));
   });
@@ -240,30 +232,8 @@
       .sort((x, y) => x - y)
       .join(',');
   /* cells that break a rule: a listed word readable somewhere else, or a rude word that is not just part of one listed word */
-  function wsViolations(g, n, placed) {
-    const lines = linesOf(n),
-      strs = lines.map(l => {
-        let s = '';
-        for (const i of l) s += g[i] || '.';
-        return s;
-      }),
-      bad = [];
-    const sets = placed.map(p => {
-        const a = [];
-        for (let i = 0; i < p.w.length; i++) a.push((p.r + p.dr * i) * n + p.c + p.dc * i);
-        return a;
-      }),
-      keys = sets.map(keyOf);
-    placed.forEach((p, j) => {
-      for (const o of occur(strs, lines, p.w)) if (keyOf(o) !== keys[j]) bad.push(o);
-    });
-    for (const b of BAD)
-      for (const o of occur(strs, lines, b)) {
-        if (!sets.some(ps => o.every(i => ps.includes(i)))) bad.push(o);
-      }
-    return bad;
-  }
-  WSA.violations = (letters, n, placed) => wsViolations(letters.split(''), n, placed);
+  let violations;
+  WordSearchStart.violations = (letters, n, placed) => violations(letters.split(''), n, placed);
 
   /* Word Search: wider blocklist, direction quota, Q X Z in the filler */
   (() => {
@@ -316,11 +286,11 @@
       }
       return bad;
     }
-    wsViolations = scan;
+    violations = scan;
     const FILL = 'EEEEEEEEAAAAAAIIIIIIOOOOOORRRRRRTTTTTTNNNNNNSSSSSSLLLLCCCCUUUDDDPPPMMMHHHGGBBFFYYWWKKVVJXZQ';
     const isDiag = p => p.dr !== 0 && p.dc !== 0,
       isBack = p => p.dc < 0 || (p.dc === 0 && p.dr < 0);
-    WSA.q73 = { isDiag, isBack, FILL, scan };
+    WordSearchStart.q73 = { isDiag, isBack, FILL, scan };
     makeSearch = function (words, n, dcount, decoy) {
       /* never keep a word that can be read inside another listed word (the longer one stays) */
       const list = [];
@@ -583,11 +553,7 @@
       el.classList.remove('shake');
       void el.offsetWidth;
       el.classList.add('shake');
-      try {
-        gnFx('tok', { pitch: 0.8 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tok', { pitch: 0.8 });
       try {
         el.scrollIntoView({ block: 'nearest' });
       } catch (e) {
@@ -596,19 +562,13 @@
     }
     return true;
   }
-  WSA.cnote = cnote;
+  WordSearchStart.cnote = cnote;
   document.addEventListener('input', e => {
     if (e.target && e.target.id === 'ws-custom') {
       ui.opt.ws.custom = e.target.value;
       cnote();
     }
   });
-  const modal0 = G.ws.modal;
-  G.ws.modal = function () {
-    const h = modal0.apply(this, arguments);
-    setTimeout(() => cnote(), 0);
-    return h;
-  };
 
   /* start: clean word list, a grid that holds every word, the Ready gate on every race */
   G.ws.start = async function () {
@@ -640,10 +600,10 @@
       }
       n = Math.min(15, n);
     } else {
-      const keys = Object.keys(WS_THEMES).filter(k => k !== 'custom' && !(window.__wsLocked && __wsLocked(k))),
+      const keys = Object.keys(WS_THEMES).filter(k => k !== 'custom' && !(window.isThemeLocked && isThemeLocked(k))),
         last = ui.wsLastTheme;
       let th = o.theme;
-      if (th === 'auto' || !WS_THEMES[th] || (window.__wsLocked && __wsLocked(th))) {
+      if (th === 'auto' || !WS_THEMES[th] || (window.isThemeLocked && isThemeLocked(th))) {
         const pool = keys.filter(k => k !== last);
         th = pool[rnd(pool.length)];
         auto = true;
@@ -692,7 +652,7 @@
   };
   G.ws.resume = true;
   /* handles for the test probes (tools/fix_ws_a_*.py) */
-  WSA.t = {
+  WordSearchStart.t = {
     make: (w, n, d, k) => makeSearch(w, n, d, k),
     DIFF: WS_DIFF,
     THEMES: WS_THEMES,
@@ -729,18 +689,14 @@
         if (h && h.getAttribute('visibility') === 'visible') {
           const k = (ui.g.hintKeep = { el: h, until: performance.now() + 3200 });
           setTimeout(() => {
-            try {
-              if (ui.g.hintKeep !== k) return;
-              ui.g.hintKeep = null;
-              if (k.el.isConnected) k.el.setAttribute('visibility', 'hidden');
-            } catch (e) {
-              report(e);
-            }
+            if (ui.g.hintKeep !== k) return;
+            ui.g.hintKeep = null;
+            if (k.el.isConnected) k.el.setAttribute('visibility', 'hidden');
           }, 3260);
         }
         if (ui.g.hintNew) {
           ui.g.hintNew = 0;
-          if (g.mode === 'speed' && window.WSJ9 && WSJ9.once('gn-ws-hinttip2'))
+          if (g.mode === 'speed' && window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip2'))
             wsMsg('+10 seconds. Look for the ring', '', 2200);
         }
       } catch (e) {
@@ -752,7 +708,7 @@
   function hintUi(g) {
     const b = document.querySelector('#view .wshint');
     if (b) {
-      const st = WSA.hintState(g),
+      const st = WordSearchStart.hintState(g),
         sp = b.querySelector('span'),
         label = st === 'spent' || st === 'again' ? 'Used' : st === 'new' && g.mode === 'speed' ? 'Hint +10s' : 'Hint';
       b.classList.toggle('wsagain', st === 'again');
@@ -772,11 +728,7 @@
     if (g.mode !== 'speed' && g.status === 'active') {
       if (oh && ui.g.ohInit && ui.g.ohSeen !== oh.at) {
         wsMsg(`${nm(op)} used a hint`, 'hintmsg ' + op, 2200);
-        try {
-          gnFx('tick', { pitch: 0.9 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 0.9 });
       }
       ui.g.ohSeen = oh ? oh.at : 0;
       ui.g.ohInit = 1;
@@ -791,25 +743,19 @@
       } else ui.g.penAt = 0;
     }
   }
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    /* both tapped Ready at the same moment: either phone writes the same start time */
-    try {
-      const r = g.ready || {};
-      if (g.status === 'active' && WSA.waiting(g) && r.p1 && r.p2 && ui.g.wsGo !== g.id) {
-        ui.g.wsGo = g.id;
-        store.update(g.id, startPatch(g, Math.max(r.p1, r.p2) + WS_CD));
-      }
-    } catch (e) {
-      report(e);
-    }
-    const r0 = after0.call(this, g);
-    try {
-      hintUi(g);
-    } catch (e) {
-      report(e);
-    }
-    return r0;
+  /* both tapped Ready at the same moment: either phone writes the same start time */
+  WordSearchStart.startTogether = g => {
+    const r = g.ready || {};
+    if (g.status !== 'active' || !WordSearchStart.waiting(g) || !r.p1 || !r.p2 || ui.g.wsGo === g.id) return;
+    ui.g.wsGo = g.id;
+    store.update(g.id, startPatch(g, Math.max(r.p1, r.p2) + WS_CD));
+  };
+  wsOnDraw(hintUi);
+  /* Home counts like the game's clock, on the second */
+  const clockOf = g => {
+    if (!(g.endsAt > 0)) return fmt(wsLeft(g));
+    const left = Math.min(g.timer, Math.ceil(Math.max(0, g.endsAt - now()) / 1000));
+    return Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   };
   G.ws.sub = function (g) {
     const t = WS_THEMES[g.theme]?.label || '';
@@ -826,7 +772,7 @@
         return `${t} · ${g.timer > 0 ? '3-minute race' : 'race'}, tap Ready`;
       }
       if (now() < at) return 'Race starting now!';
-      if (g.timer > 0 && !wsOver(g)) return `⏱ ${fmt(wsLeft(g))} left · ${c.p1 + c.p2}/${g.words.length} found`;
+      if (g.timer > 0 && !wsOver(g)) return `⏱ ${clockOf(g)} left · ${c.p1 + c.p2}/${g.words.length} found`;
     }
     return `${t} · ${c.p1 + c.p2}/${g.words.length} found`;
   };
@@ -849,8 +795,8 @@
       try {
         const F = window.firebase,
           ok =
-            window.GN_FB &&
-            !window.GN_FB.mock &&
+            window.firebaseTools &&
+            !window.firebaseTools.mock &&
             F &&
             F.firestore &&
             F.firestore.FieldValue &&
@@ -878,7 +824,7 @@
           return;
         }
         const off = Math.round(ms - (t0 + t1) / 2);
-        if (Math.abs(off) < 864e5) window.GN_CLK = Math.abs(off) < 150 ? 0 : off;
+        if (Math.abs(off) < 864e5) window.clockOffset = Math.abs(off) < 150 ? 0 : off;
       } catch (_) {
         if (tries < 3) setTimeout(go, 5000);
       }

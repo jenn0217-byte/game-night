@@ -23,7 +23,7 @@ test('Back closes one step at a time and never leaves the app from inside', asyn
 
 test('Back leaves a full screen game', async () => {
   const page = await app.open();
-  await page.evaluate(() => window.GNTV3D.open('ttt'));
+  await page.evaluate(() => window.OnePhoneGames.open('ttt'));
   await page.waitForSelector('#tv3d iframe'); await settled(page);
   await page.evaluate(() => history.back());
   await page.waitForSelector('#tv3d', { state: 'detached' });
@@ -54,17 +54,17 @@ test('a beard can be picked and is saved', async () => {
 test('a one-phone game is still there after a refresh, and forgotten after leaving it', async () => {
   const page = await app.open();
   const running = () => page.locator('#tv3d iframe').first().contentFrame().locator('body').evaluate(() => window.__tv3d && window.__tv3d.st() && { id: window.__tv3d.st().gid, kept: !!window.__tv3d.kept }).catch(() => null);
-  await page.evaluate(() => window.GNTV3D.open('ttt'));
+  await page.evaluate(() => window.OnePhoneGames.open('ttt'));
   const first = await until(running, 'the game'); await page.waitForTimeout(1500);
   await page.reload();
   const again = await until(running, 'the same game', 25000);
   assert.deepEqual(again, { id: first.id, kept: true });
-  await page.evaluate(() => window.GNTV3D.close());
+  await page.evaluate(() => window.OnePhoneGames.close());
   await until(() => page.evaluate(() => !localStorage.getItem('lavi-keep')), 'the game is forgotten');
 });
 
 test('the Colours setting reaches the whole Lavi Games look', async () => {
   const page = await app.open();
-  const rules = await page.evaluate(() => { window.LTHEME.set('blue'); return document.getElementById('lthemecss').sheet.cssRules.length });
+  const rules = await page.evaluate(() => { window.LaviColors.set('blue'); return document.getElementById('lthemecss').sheet.cssRules.length });
   assert.ok(rules > 150, `only ${rules} rules turned blue`);
 });

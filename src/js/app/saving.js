@@ -1,5 +1,5 @@
 /* create-if-absent on one doc (called from fbDb's doc wrapper) */
-window.gnFsCreate = function (fs, d, x) {
+window.createDocIfAbsent = function (fs, d, x) {
   if (fs && typeof fs.runTransaction === 'function')
     return fs.runTransaction(tx =>
       tx.get(d).then(s => {
@@ -15,11 +15,7 @@ window.gnFsCreate = function (fs, d, x) {
       if (done) return;
       done = true;
       setTimeout(() => {
-        try {
-          un && un();
-        } catch (e) {
-          report(e);
-        }
+        un && un();
       }, 0);
       if (ex) {
         ok(false);
@@ -42,9 +38,9 @@ window.gnFsCreate = function (fs, d, x) {
   });
 };
 (() => {
-  const GNR = (window.gnRm = {});
+  const RoomPresence = (window.RoomPresence = {});
   /* probes read where this phone is */
-  GNR.dbg = () => {
+  RoomPresence.dbg = () => {
     let g = null;
     try {
       g = cur();
@@ -74,7 +70,7 @@ window.gnFsCreate = function (fs, d, x) {
     return true;
   };
   const alive = x => !!x && x.status !== 'done' && !x.archived && !(x.arch && (x.arch.p1 || x.arch.p2));
-  GNR.idFor = from => {
+  RoomPresence.idFor = from => {
     for (let n = 0; n < 60; n++) {
       const id = from + 'r' + (n || ''),
         x = games.find(g => g.id === id);
@@ -83,8 +79,8 @@ window.gnFsCreate = function (fs, d, x) {
     }
     return { id: from + 'r' + Date.now().toString(36), open: false };
   };
-  GNR.make = async function (from, doc) {
-    const s = GNR.idFor(from);
+  RoomPresence.make = async function (from, doc) {
+    const s = RoomPresence.idFor(from);
     if (s.open) return { id: s.id, made: false };
     let made = true;
     try {
@@ -92,29 +88,25 @@ window.gnFsCreate = function (fs, d, x) {
     } catch (e) {
       made = true;
     }
-    GNR.last = { id: s.id, made, from, t: Date.now() };
+    RoomPresence.last = { id: s.id, made, from, t: Date.now() };
     return { id: s.id, made };
   };
   /* the other player's rematch won the race: open it as soon as it is in the list (nothing of mine was written) */
-  GNR.join = function (id, from) {
+  RoomPresence.join = function (id, from) {
     const t0 = performance.now();
-    GNR.want = id;
+    RoomPresence.want = id;
     const tick = () => {
-      if (GNR.want !== id) return;
+      if (RoomPresence.want !== id) return;
       const g = games.find(x => x.id === id);
       if (g) {
-        GNR.want = null;
+        RoomPresence.want = null;
         if (route.screen === 'game' && route.id !== from && route.id !== id) return;
         if (!(route.screen === 'game' && route.id === id)) go(id);
         return;
       }
       if (performance.now() - t0 > 9000) {
-        GNR.want = null;
-        try {
-          toast('Couldn’t open the next game. Try again.');
-        } catch (e) {
-          report(e);
-        }
+        RoomPresence.want = null;
+        toast('Couldn’t open the next game. Try again.');
         return;
       }
       setTimeout(tick, 30);
@@ -123,13 +115,9 @@ window.gnFsCreate = function (fs, d, x) {
   };
 
   /* cleared is per player. arch.<seat> on the doc; the old shared flag still hides a game for both */
-  window.gnAx = function (g, seat) {
-    try {
-      const s = seat || me;
-      if (g && g.arch && s && g.arch[s]) g.archived = true;
-    } catch (e) {
-      report(e);
-    }
+  window.isArchived = function (g, seat) {
+    const s = seat || me;
+    if (g && g.arch && s && g.arch[s]) g.archived = true;
     return g;
   };
   {
@@ -178,11 +166,7 @@ window.gnFsCreate = function (fs, d, x) {
     }
     if (games.length) stInit = 1;
     if (hit) {
-      try {
-        gnSfx('ding');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('ding');
     }
   }
   /* a result I have looked at (its done screen) never badges again, whatever is written to that game later (a rematch link) */
@@ -191,14 +175,10 @@ window.gnFsCreate = function (fs, d, x) {
   const sdGet = () => {
     if (SD && SDme === me) return SD;
     SDme = me;
-    try {
-      SD = JSON.parse(localStorage.getItem('gn-seen-done-' + me) || '{}') || {};
-    } catch (_) {
-      SD = {};
-    }
+    SD = Saved.json('gn-seen-done-' + me, {});
     return SD;
   };
-  window.gnDoneSeen = sdGet;
+  window.finishedSeen = sdGet;
   function sdMark(g) {
     try {
       if (!g || g.status !== 'done' || practice || !me) return;
@@ -207,7 +187,7 @@ window.gnFsCreate = function (fs, d, x) {
       m[g.id] = 1;
       const ks = Object.keys(m);
       if (ks.length > 200) for (const k of ks.slice(0, ks.length - 150)) delete m[k];
-      localStorage.setItem('gn-seen-done-' + me, JSON.stringify(m));
+      Saved.set('gn-seen-done-' + me, JSON.stringify(m));
     } catch (e) {
       report(e);
     }
@@ -223,7 +203,7 @@ window.gnFsCreate = function (fs, d, x) {
       return next(...args);
     });
   }
-  window.gnLive = function () {
+  window.isLiveNow = function () {
     try {
       if (practice || !me || !LIVE.length) return null;
       const o = other(me),
@@ -252,7 +232,7 @@ window.gnFsCreate = function (fs, d, x) {
       return null;
     }
   };
-  window.gnDoneN = function () {
+  window.finishedCount = function () {
     try {
       if (practice || !me) return 0;
       let n = 0;
@@ -276,27 +256,19 @@ window.gnFsCreate = function (fs, d, x) {
   document.addEventListener(
     'click',
     e => {
-      try {
-        const b = e.target && e.target.closest && e.target.closest('[data-act=live-x]');
-        if (!b) return;
-        e.stopPropagation();
-        e.preventDefault();
-        LIVE.length = 0;
-        try {
-          gnFx('tick', { pitch: 0.9 });
-        } catch (e) {
-          report(e);
-        }
-        render();
-      } catch (e) {
-        report(e);
-      }
+      const b = e.target && e.target.closest && e.target.closest('[data-act=live-x]');
+      if (!b) return;
+      e.stopPropagation();
+      e.preventDefault();
+      LIVE.length = 0;
+      gnFx('tick', { pitch: 0.9 });
+      render();
     },
     true,
   );
 
   /* Settings names the colour each player has picked */
-  window.gnColN = function (p) {
+  window.colorNameOf = function (p) {
     try {
       const c = String(PCOL[p] || '').toUpperCase(),
         i = GCOLS.findIndex(x => String(x).toUpperCase() === c);
@@ -310,24 +282,19 @@ window.gnFsCreate = function (fs, d, x) {
   /* outside games the toast sits on the title row (it dropped in under the header, on top of the first row of content) */
   {
     around(toast, (next, ...args) => {
-      const [m] = args;
       const r = next(...args);
       requestAnimationFrame(() => {
-        try {
-          const t = document.getElementById('toast');
-          if (t && !t.hidden && !document.body.classList.contains('ingame')) {
-            let q = null;
-            for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
-              const b = e.getBoundingClientRect();
-              if (b.height > 0 && b.bottom < innerHeight * 0.4 && (!q || b.bottom > q.bottom)) q = b;
-            }
-            if (q) {
-              const h = t.offsetHeight || 40;
-              t.style.top = Math.max(4, Math.round(q.top + (q.height - h) / 2)) + 'px';
-            }
+        const t = document.getElementById('toast');
+        if (t && !t.hidden && !document.body.classList.contains('ingame')) {
+          let q = null;
+          for (const e of document.querySelectorAll('.wrap>header.top,#view>.bar')) {
+            const b = e.getBoundingClientRect();
+            if (b.height > 0 && b.bottom < innerHeight * 0.4 && (!q || b.bottom > q.bottom)) q = b;
           }
-        } catch (e) {
-          report(e);
+          if (q) {
+            const h = t.offsetHeight || 40;
+            t.style.top = Math.max(4, Math.round(q.top + (q.height - h) / 2)) + 'px';
+          }
         }
       });
       return r;
@@ -341,51 +308,47 @@ window.gnFsCreate = function (fs, d, x) {
   document.addEventListener(
     'click',
     e => {
-      try {
-        const b = e.target && e.target.closest && e.target.closest('#modal .opt[data-act=opt]');
-        if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
-        const row = b.parentElement,
-          old = row && row.querySelector('.opt[aria-pressed=true]');
-        if (!old) return;
-        const cs = x => {
-            const s = getComputedStyle(x);
-            return { backgroundColor: s.backgroundColor, color: s.color };
-          },
-          A = cs(old),
-          B = cs(b),
-          f = b.dataset.f,
-          k = b.dataset.k,
-          v1 = b.dataset.v,
-          v0 = old.dataset.v;
-        const run = () => {
-          try {
-            if (GN_RM) return;
-            const q = v =>
-              [...document.querySelectorAll('#modal .opt[data-act=opt]')].find(
-                x => x.dataset.k === k && x.dataset.f === f && x.dataset.v === v,
-              );
-            const n1 = q(v1),
-              n0 = q(v0);
-            if (n1 && n1.getAttribute('aria-pressed') === 'true' && n1.animate)
-              n1.animate([B, cs(n1)], { duration: 120, easing: 'ease-out' });
-            if (n0 && n0.getAttribute('aria-pressed') !== 'true' && n0.animate)
-              n0.animate([A, cs(n0)], { duration: 120, easing: 'ease-out' });
-          } catch (e) {
-            report(e);
-          }
-        };
+      const b = e.target && e.target.closest && e.target.closest('#modal .opt[data-act=opt]');
+      if (!b || b.disabled || b.getAttribute('aria-pressed') === 'true') return;
+      const row = b.parentElement,
+        old = row && row.querySelector('.opt[aria-pressed=true]');
+      if (!old) return;
+      const cs = x => {
+          const s = getComputedStyle(x);
+          return { backgroundColor: s.backgroundColor, color: s.color };
+        },
+        A = cs(old),
+        B = cs(b),
+        f = b.dataset.f,
+        k = b.dataset.k,
+        v1 = b.dataset.v,
+        v0 = old.dataset.v;
+      const run = () => {
         try {
-          const c = new MessageChannel();
-          c.port1.onmessage = () => {
-            c.port1.close();
-            run();
-          };
-          c.port2.postMessage(0);
-        } catch (_) {
-          setTimeout(run, 0);
+          if (GN_RM) return;
+          const q = v =>
+            [...document.querySelectorAll('#modal .opt[data-act=opt]')].find(
+              x => x.dataset.k === k && x.dataset.f === f && x.dataset.v === v,
+            );
+          const n1 = q(v1),
+            n0 = q(v0);
+          if (n1 && n1.getAttribute('aria-pressed') === 'true' && n1.animate)
+            n1.animate([B, cs(n1)], { duration: 120, easing: 'ease-out' });
+          if (n0 && n0.getAttribute('aria-pressed') !== 'true' && n0.animate)
+            n0.animate([A, cs(n0)], { duration: 120, easing: 'ease-out' });
+        } catch (e) {
+          report(e);
         }
-      } catch (e) {
-        report(e);
+      };
+      try {
+        const c = new MessageChannel();
+        c.port1.onmessage = () => {
+          c.port1.close();
+          run();
+        };
+        c.port2.postMessage(0);
+      } catch (_) {
+        setTimeout(run, 0);
       }
     },
     true,

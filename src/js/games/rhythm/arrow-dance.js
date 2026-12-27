@@ -2,7 +2,7 @@
   const D = ARC.dance;
   if (!D) return;
   const BG = new Image();
-  if ((window.GNART || {}).bg_dance) BG.src = GNART.bg_dance;
+  if ((window.GameArt || {}).bg_dance) BG.src = GameArt.bg_dance;
   D.rules = [
     'Highest score wins',
     'Tap a lane when its arrow reaches the gray arrow at the bottom.',
@@ -113,7 +113,7 @@
   ];
   const PENTA = [0, 3, 5, 7, 10, 12, 15, 17];
   function makeSong(S) {
-    if (window.__dnRK && window.__dnRK(S)) return;
+    if (window.drawBandRow && window.drawBandRow(S)) return;
     const R = S.rnd,
       song = SONGS[Math.floor(R() * SONGS.length)],
       b = 60 / song.bpm,
@@ -265,9 +265,8 @@
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   function audio() {
     try {
-      if (GN_SND.muted) return null;
-      const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-      if (A.state === 'suspended') A.resume();
+      if (SoundState.muted) return null;
+      const A = sharedAudio();
       return A;
     } catch (_) {
       return null;
@@ -479,7 +478,7 @@
   function dnMe2(c, S, t, h, y, al) {
     let im = null;
     try {
-      im = WKD.get(CH.get(me));
+      im = DanceSteps.get(CH.get(me));
     } catch (e) {
       report(e);
     }
@@ -515,7 +514,7 @@
       md = S.pick ? (k % 4 < 2 ? 'happy' : 'cheer') : mis ? 'shocked' : hot || k % 4 === 3 ? 'cheer' : 'happy',
       im = sfImgBB(me, md);
     if (!im) return;
-    const B = window.__wkBox ? __wkBox(im) : [0, im._h],
+    const B = window.figureBox ? figureBox(im) : [0, im._h],
       z = h / Math.max(1, B[1] - B[0]),
       up = Math.abs(Math.sin(Math.PI * f)),
       sd = k % 2 ? 1 : -1,
@@ -559,12 +558,7 @@
     c.font = mgFont(3.2, 800);
     c.fillStyle = '#fff';
     c.fillText(S.bpm + ' BPM · pick your level', 50, H * 0.16 + 8);
-    let pref = 'BEGINNER';
-    try {
-      pref = localStorage.getItem('gn-dance-diff') || 'BEGINNER';
-    } catch (e) {
-      report(e);
-    }
+    let pref = Saved.get('gn-dance-diff') || 'BEGINNER';
     [
       ['BEGINNER', 'One arrow at a time, on the beat', 'You can’t fail', H * 0.34, '#3FE08A'],
       ['BASIC', 'More arrows and green hold arrows', 'Misses drain your life', H * 0.66, '#FF5A5A'],
@@ -595,11 +589,7 @@
     if (S.pick) {
       if (p.y < S.H * 0.2 || p.y > S.H * 0.6) return;
       const d = p.y < S.H * 0.39 ? 'BEGINNER' : 'BASIC';
-      try {
-        localStorage.setItem('gn-dance-diff', d);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-dance-diff', d);
       dnDiff(S, d);
       S.pick = 0;
       S.t = -2.5;
@@ -633,12 +623,9 @@
         });
       }
     }
-    if (!audio())
-      try {
-        r ? gnFx('pop', { vol: 0.4, pitch: 1 + l * 0.12 }) : gnFx('tick', { vol: 0.25 });
-      } catch (e) {
-        report(e);
-      }
+    if (!audio()) {
+      r ? gnFx('pop', { vol: 0.4, pitch: 1 + l * 0.12 }) : gnFx('tick', { vol: 0.25 });
+    }
   };
   D.up = function (S, p) {
     if (S.res) return;
@@ -695,12 +682,9 @@
       bi = Math.floor(S.t / b);
     if (bi !== S.bi && S.t > 0) {
       S.bi = bi;
-      if (!A)
-        try {
-          gnFx(bi % 2 ? 'tok' : 'thunk', { vol: 0.35, pitch: bi % 4 === 0 ? 0.8 : 1 });
-        } catch (e) {
-          report(e);
-        }
+      if (!A) {
+        gnFx(bi % 2 ? 'tok' : 'thunk', { vol: 0.35, pitch: bi % 4 === 0 ? 0.8 : 1 });
+      }
     }
     for (const n of S.notes) {
       if (n.s) continue;
@@ -759,11 +743,7 @@
                   ? 'C'
                   : 'D';
     S.res = { at: performance.now(), clear, gr, pct, fc: clear && !S.jc.MISS && !S.jc.NG };
-    try {
-      gnFx(clear ? 'win' : 'lose');
-    } catch (e) {
-      report(e);
-    }
+    gnFx(clear ? 'win' : 'lose');
   }
   D.hud = S => (S.pick ? 'Get ready' : S.combo > 2 ? `${S.combo} combo` : `${Math.max(0, Math.ceil(S.len - S.t))}s`);
   const JCOL = {
@@ -1216,11 +1196,7 @@
     const rm = () =>
       RM85 ??
       (RM85 = (() => {
-        try {
-          return matchMedia('(prefers-reduced-motion:reduce)').matches;
-        } catch (_) {
-          return false;
-        }
+        return GN_RM;
       })());
     const O = (w, h, f) => {
       const k = ARS.k * ARS.dpr,
@@ -1594,12 +1570,7 @@
       c.textBaseline = 'middle';
       c.fillStyle = '#fff';
       c.fillText('How do you want to dance?', 50, H * 0.125 + 10.5);
-      let pref = 'BEGINNER';
-      try {
-        pref = localStorage.getItem('gn-dance-diff') || 'BEGINNER';
-      } catch (e) {
-        report(e);
-      }
+      let pref = Saved.get('gn-dance-diff') || 'BEGINNER';
       [
         ['BEGINNER', 'One arrow at a time.|You can’t fail.', [1]],
         ['BASIC', 'More arrows, and|long ones to hold.', [0, 2, 3]],

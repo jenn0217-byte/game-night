@@ -1679,5 +1679,5 @@
     uid,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
-  else root.ISLR = API;
+  else root.IslandRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);

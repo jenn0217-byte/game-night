@@ -5,13 +5,9 @@
 (() => {
   const ON = { snake: 1, hopper: 1, piano: 1, paint: 1 };
   const RM = () => {
-      try {
-        return matchMedia('(prefers-reduced-motion:reduce)').matches;
-      } catch (_) {
-        return false;
-      }
+      return GN_RM;
     },
-    Z = (window.__zn = { on: ON });
+    Z = (window.ArcadeScenery = { on: ON });
   const lg = (g, x0, y0, x1, y1, ...s) => {
     const q = g.createLinearGradient(x0, y0, x1, y1);
     s.forEach((c, i) => q.addColorStop(i / (s.length - 1), c));
@@ -143,11 +139,7 @@
     if (S._zn !== id) {
       S._zn = id;
       arcPop(S, name, 50, y, '#fff', true);
-      try {
-        gnFx('chime', { vol: 0.45, pitch: 1.1 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('chime', { vol: 0.45, pitch: 1.1 });
     }
   };
   const px = () => ARS.k * ARS.dpr;
@@ -365,8 +357,8 @@
       OY + h[1] * cs + cs / 2,
     );
   };
-  const sky0 = window.__wkSnkSky;
-  window.__wkSnkSky = (c, S, T) => {
+  const sky0 = window.snakeSky;
+  window.snakeSky = (c, S, T) => {
     if (!ON.snake) return sky0 && sky0(c, S, T);
     if (RM()) return;
     const z = snakeZone(S.n || 0);

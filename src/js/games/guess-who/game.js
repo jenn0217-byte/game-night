@@ -156,7 +156,7 @@ const WHO_ART = [
 ];
 WHO_ART.forEach((a, k) => {
   const u = 'pp' + String(k).padStart(2, '0');
-  if (!(window.GNART || {})[u]) return;
+  if (!(window.GameArt || {})[u]) return;
   WHO_ALL.push({
     id: WHO_ALL.length,
     name: a[7],
@@ -329,9 +329,9 @@ function whoFace(c) {
   const i = c.id,
     n = i;
   if (WHO_FACE_CACHE[i]) return WHO_FACE_CACHE[i];
-  if (c.img && (window.GNART || {})[c.img])
+  if (c.img && (window.GameArt || {})[c.img])
     return (WHO_FACE_CACHE[i] =
-      `<img class="wi-img" src="${GNART[c.img]}" alt="" draggable="false" style="background:radial-gradient(circle at 50% 35%,#fff 0,${c.bg} 70%)">`);
+      `<img class="wi-img" src="${GameArt[c.img]}" alt="" draggable="false" style="background:radial-gradient(circle at 50% 35%,#fff 0,${c.bg} 70%)">`);
   const f = c.sex === 'f',
     H = WHO_HAIR[c.hair],
     Hd = whoMix(H, '#000000', 0.3),
@@ -703,11 +703,7 @@ G.who = {
         ui.g.guess = true;
         ui.g.guessPick = id;
         ui.g.whoSheet = false;
-        try {
-          navigator.vibrate && navigator.vibrate(12);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate(12);
         render();
       }, 550);
     });
@@ -733,11 +729,7 @@ G.who = {
       const i = +t.dataset.i,
         mine = { ...((g.down && g.down[me]) || {}) },
         d = !!mine[i];
-      try {
-        gnFx('clack', { pitch: d ? 1.15 : 1 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clack', { pitch: d ? 1.15 : 1 });
       /* flip it right away under the finger, then save */
       mine[i] = d ? 0 : 1;
       t.classList.toggle('down', !d);
@@ -795,11 +787,7 @@ G.who = {
       const inp = document.getElementById('whoown'),
         tx = ((inp && inp.value) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
       if (tx.length < 3) {
-        try {
-          toast('Type a question first');
-        } catch (e) {
-          report(e);
-        }
+        toast('Type a question first');
         return;
       }
       const q = /\?$/.test(tx) ? tx : tx + '?';

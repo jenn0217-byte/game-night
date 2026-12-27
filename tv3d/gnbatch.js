@@ -1,15 +1,15 @@
 /* Made by tools/one-phone-screens.js from public/games/gnbatch.js. Do not edit here. */
 /*
  * joins still scenery in a 3D TV game into a few big meshes, so a slow TV computer has far fewer
- * things to draw. Use: GNB(T, scene) once per frame just before rendering. Nothing about the picture
+ * things to draw. Use: batchDrawing(T, scene) once per frame just before rendering. Nothing about the picture
  * or the game changes: - only plain, solid, unskinned meshes that have not moved or changed for a
  * while are joined (colours are baked per point); - the originals stay in the scene (layers off, so
  * they are not drawn) and are compared with the joined copy EVERY frame; the moment one moves, hides,
  * changes look or leaves, it is cut out of the joined mesh and draws itself again in that same frame.
- * Off: window.__gnb = 0 or ?gnb=0
+ * Off: window.batchingOn = 0 or ?gnb=0
  */
 (() => {
-  if (window.GNB) return;
+  if (window.batchDrawing) return;
   const HID = 1 << 30,
     WAIT = 1500,
     STILL = 2000,
@@ -353,7 +353,7 @@
     const g = o.geometry;
     return g.attributes.position.count;
   };
-  window.GNB = (T, sc, opt) => {
+  window.batchDrawing = (T, sc, opt) => {
     let S = ST.get(sc);
     const now = performance.now();
     if (!S) {
@@ -371,10 +371,10 @@
           f: 0,
         }),
       );
-      window.__gnbS = (window.__gnbS || []).filter(r => r.deref());
-      window.__gnbS.push(new WeakRef(S));
+      window.batchedScenes = (window.batchedScenes || []).filter(r => r.deref());
+      window.batchedScenes.push(new WeakRef(S));
     }
-    if (window.__gnb === 0) {
+    if (window.batchingOn === 0) {
       if (S.B.length) {
         for (const b of S.B) drop(S, sc, b);
         S.B = [];
@@ -396,7 +396,7 @@
             S.B.splice(i, 1);
             continue;
           }
-          let gone = 0;
+
           for (const r of b.R) {
             if (r.x) continue;
             const o = r.o;
@@ -410,7 +410,6 @@
               !sameLive(r.mt, r.lv)
             ) {
               cut(S, b, r);
-              gone++;
             } else {
               const v = r.q.v && o.visible;
               if (v === !!r.h) show(S, b, r, v);
@@ -476,22 +475,9 @@
       S.t = now + (S.rn < 4 ? 2500 : AGAIN);
       S.todo = [...G].filter(([, L]) => L.length >= MINB);
     } catch (e) {
-      window.__gnbErr = String((e && e.stack) || e).slice(0, 400);
-      window.__gnb = 0;
+      window.batchingOn = 0;
       for (const b of S.B) drop(S, sc, b);
       S.B = [];
     }
   };
-  window.GNBinfo = () =>
-    (window.__gnbS || [])
-      .map(r => r.deref())
-      .filter(S => S && S.B.length)
-      .slice(-1)
-      .map(S => ({
-        joined: S.B.reduce((a, b) => a + b.n, 0),
-        into: S.B.length,
-        cuts: S.cuts,
-        tog: S.tog || 0,
-        tris: S.B.reduce((a, b) => (a + b.M.geometry.index.count / 3) | 0, 0),
-      }));
 })();

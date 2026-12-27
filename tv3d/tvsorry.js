@@ -173,8 +173,7 @@
     for (const side of [-1, 1])
       h += `<rect x="${g.cx + side * w * 1.2 - w * 0.86}" y="${g.cy + w * 0.02}" width="${w * 1.72}" height="${w * 2.42}" rx="${w * 0.2}" fill="#fff" fill-opacity=".7" stroke="#E0243A" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="7 6"/>`;
     g.cells.forEach((c, i) => {
-      const sd = Math.floor(i / SPL),
-        j = i % SPL;
+      const j = i % SPL;
       h += `<polygon points="${c.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="${j === 0 ? '#EFE7D2' : '#FFFFFF'}" stroke="#B9AE95" stroke-width="2"/>`;
     });
     for (let sd = 0; sd < p.K; sd++) {
@@ -186,8 +185,7 @@
       }
       const hm = g.at(sd, 2.5, 7.75),
         stt = g.at(sd, 4.66, 2.8);
-      const up9 = -g.S[sd].u[1] > 0.5,
-        lb = 1.62 + 0.36 + Math.abs(g.S[sd].n[0]) * 0.72,
+      const lb = 1.62 + 0.36 + Math.abs(g.S[sd].n[0]) * 0.72,
         hy = hm[1] + w * 0.16,
         sx9 = stt[0] + g.S[sd].n[0] * w * lb,
         sy = stt[1] + g.S[sd].n[1] * w * lb + w * 0.14;
@@ -402,7 +400,9 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
    */
   const V3 = { ld: null };
   const loadT = () =>
-    V3.ld || (V3.ld = window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js'));
+    V3.ld ||
+    (V3.ld =
+      window.SwingKit && SwingKit.libs ? SwingKit.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js'));
   const U = 1 / 50; // svg px -> world units (the board is 20 x 20)
   function boardCanvas(S, done) {
     const p = S.pub,
@@ -635,7 +635,11 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
       }
       const k = Math.min(1, (performance.now() - drawnAt) / 620),
         e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      drawn.position.set(-cardX + 2 * cardX * e, 0.05 + 0.42 * (1 - e) + Math.sin(k * Math.PI) * 4.2, midZ + Math.sin(k * Math.PI) * 1.2);
+      drawn.position.set(
+        -cardX + 2 * cardX * e,
+        0.05 + 0.42 * (1 - e) + Math.sin(k * Math.PI) * 4.2,
+        midZ + Math.sin(k * Math.PI) * 1.2,
+      );
       drawn.rotation.set(0, 0.05, Math.PI * e);
       drawn.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.5);
     };
@@ -711,7 +715,14 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
               opacity: 0.45,
               depthWrite: false,
             })
-          : new T.MeshPhysicalMaterial({ color: col, roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.18, envMap: shine, envMapIntensity: 0.5 });
+          : new T.MeshPhysicalMaterial({
+              color: col,
+              roughness: 0.34,
+              clearcoat: 0.8,
+              clearcoatRoughness: 0.18,
+              envMap: shine,
+              envMapIntensity: 0.5,
+            });
       const body = new T.Mesh(pawnG, m);
       body.scale.setScalar(1.45);
       body.castShadow = !ghost;
@@ -755,9 +766,9 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
       ring.visible = !!ghost;
       g.add(ring);
       g.userData.ring = ring;
-      if (st && !ghost && window.GNGI)
+      if (st && !ghost && window.GameItems)
         try {
-          GNGI.pawnDeco(T, g, col, st, toon, outl);
+          GameItems.pawnDeco(T, g, col, st, toon, outl);
         } catch (error) {
           report(error);
         }
@@ -768,7 +779,7 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
     p.P.forEach(s =>
       p.pawns[s].forEach((v, i) => {
         pw[s + i] = (g => pawn(g.col, i, false, g.st))(
-          window.GNGI ? GNGI.forSeat(S, s, 'pawn', colOf(S, s), colOf, true) : { col: colOf(S, s), st: '' },
+          window.GameItems ? GameItems.forSeat(S, s, 'pawn', colOf(S, s), colOf, true) : { col: colOf(S, s), st: '' },
         );
       }),
     );
@@ -981,11 +992,21 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
           g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * 0.12);
         }
       });
-      G.showCard(p.phase === 'draw' ? (lt ? lt.card : null) : p.card, p.phase === 'draw' ? G.cardKey : (G.cardKey = p.gid + ':' + p.left));
+      G.showCard(
+        p.phase === 'draw' ? (lt ? lt.card : null) : p.card,
+        p.phase === 'draw' ? G.cardKey : (G.cardKey = p.gid + ':' + p.left),
+      );
       const dots = [];
       if (o && !o.swap && !o.skip)
         (o.moves || []).forEach(([i, d], k) => {
-          const way = path(p, { p: p.turn, i, from: p.pawns[p.turn][i], to: d, n: (o.parts || [])[k], jump: !!o.sorry || !!o.start });
+          const way = path(p, {
+            p: p.turn,
+            i,
+            from: p.pawns[p.turn][i],
+            to: d,
+            n: (o.parts || [])[k],
+            jump: !!o.sorry || !!o.start,
+          });
           way.slice(1, -1).forEach(v => dots.push(xy(p, p.turn, v, i)));
         });
       G.steps.forEach((m, k) => {
@@ -1011,12 +1032,9 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
       const first = el.__lastN == null;
       el.__lastN = lt.n;
       el.__fx = { n: lt.n, done: {}, first };
-      if (!first)
-        try {
-          L.sfx('tap');
-        } catch (error) {
-          report(error);
-        }
+      if (!first) {
+        L.sfx('tap');
+      }
     }
     const fx = el.__fx;
     if (fx && lt && fx.n === lt.n && t < 6000) {
@@ -1040,11 +1058,7 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
           pop('b', lt.card === 'S' ? 'SORRY!' : 'BUMP!', xy(p, s0.p, s0.to, s0.i));
           if (!fx.done.bs) {
             fx.done.bs = 1;
-            try {
-              L.sfx('pop');
-            } catch (error) {
-              report(error);
-            }
+            L.sfx('pop');
             if (!fx.first) {
               const sl = el.querySelector('.sxslam');
               if (sl) {
@@ -1063,11 +1077,7 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
           pop('s', 'SLIDE!', xy(p, s0.p, s0.to, s0.i));
           if (!fx.done.ss) {
             fx.done.ss = 1;
-            try {
-              L.sfx('reveal');
-            } catch (error) {
-              report(error);
-            }
+            L.sfx('reveal');
           }
         } else if (lt.steps.some(x => x.to === HOME)) {
           if (!fx.done.hs) {
@@ -1083,11 +1093,7 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
                 y: 46,
                 ms: 1700,
               });
-            try {
-              L.sfx('right');
-            } catch (error) {
-              report(error);
-            }
+            L.sfx('right');
           }
         }
       }
@@ -1182,14 +1188,26 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
               ? `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}`
               : '';
       const home = p.pawns[me].filter(v => v === HOME).length,
-        line = p.phase === 'anim' && lt ? (lt.bumped && lt.bumped.length ? `${lt.bumped.map(b => (b.p === me ? 'You' : nm(S, b.p))).join(' and ')} back to Start!` : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))) : p.phase === 'draw' ? 'Drawing a card' : p.phase === 'pick' ? 'Picking a move' : 'No move with that card';
+        line =
+          p.phase === 'anim' && lt
+            ? lt.bumped && lt.bumped.length
+              ? `${lt.bumped.map(b => (b.p === me ? 'You' : nm(S, b.p))).join(' and ')} back to Start!`
+              : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))
+            : p.phase === 'draw'
+              ? 'Drawing a card'
+              : p.phase === 'pick'
+                ? 'Picking a move'
+                : 'No move with that card';
       if (L.onePhone)
         return paint(
           el,
           `<div class="sxwatch"><div class="sxnow">${cardHTML(p.phase === 'draw' ? null : p.card)}<div><b>${txt}</b><span>${line}</span></div></div>
           <div class="sxrace">${p.P.map(s => `<div class="${s === p.turn ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${s === me ? 'You' : nm(S, s)}</span><em>${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</em></div>`).join('')}</div></div>`,
         );
-      return paint(el, `<div class="sxwait"><b>${txt}</b>${mapHTML(S)}<span>${line} · ${home} of ${p.np} home</span></div>`);
+      return paint(
+        el,
+        `<div class="sxwait"><b>${txt}</b>${mapHTML(S)}<span>${line} · ${home} of ${p.np} home</span></div>`,
+      );
     },
     act(a, b) {
       const d = (b && b.dataset) || {};
@@ -1206,7 +1224,7 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
           el.__sxSel = +d.i;
           el.__sxSelK = S.pub.dl;
           el.__hk = null;
-          GV.tvsorry.ph(el, S);
+          GameViews.tvsorry.ph(el, S);
         }
         L.g('sel', { i: +d.i });
       }
@@ -1218,25 +1236,17 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
   });
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvsorry')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvsorry';
-    st.textContent =
-      'html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvsorry')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvsorry';
+  st.textContent =
+    'html.tv .sxtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('bdn-sorry-ph')) return;
-    var st = document.createElement('style');
-    st.id = 'bdn-sorry-ph';
-    st.textContent = `html:not(.tv) .sxp{padding-top:10px}html:not(.tv) .sxp .sxgo{color:#fff!important}html:not(.tv) .sxp .hd .sxcard{overflow:hidden;flex:none}html:not(.tv) .sxp .hd .sxcard span{display:none}html:not(.tv) .sxp .hd .sxcard b{margin:auto;flex:none}.sxside:has(.lsb-chip:nth-child(4)) .sxcard.back b{font-size:38px!important}html:not(.tv) .sxp .hd span{font-size:16px;opacity:1}html:not(.tv) .sxopt{font-size:18px}`;
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('bdn-sorry-ph')) return;
+  var st = document.createElement('style');
+  st.id = 'bdn-sorry-ph';
+  st.textContent = `html:not(.tv) .sxp{padding-top:10px}html:not(.tv) .sxp .sxgo{color:#fff!important}html:not(.tv) .sxp .hd .sxcard{overflow:hidden;flex:none}html:not(.tv) .sxp .hd .sxcard span{display:none}html:not(.tv) .sxp .hd .sxcard b{margin:auto;flex:none}.sxside:has(.lsb-chip:nth-child(4)) .sxcard.back b{font-size:38px!important}html:not(.tv) .sxp .hd span{font-size:16px;opacity:1}html:not(.tv) .sxopt{font-size:18px}`;
+  (document.head || document.documentElement).appendChild(st);
 })(); /* bdn-sorry-ph */

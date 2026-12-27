@@ -1,7 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/tvcup.js. Do not edit here. */
 /* kit: the phone's Cup Pong table, cups, ball flight and room, copied by build/build_cup.py. Do not edit by hand. */
 (function () {
-  const cur = () => null;
   const CP = {
     F: 213.6296,
     Dc: 47.6644,
@@ -65,9 +64,7 @@
     const P = cpPos(10);
     CP.ZC = P.reduce((t, q) => t + q[1], 0) / P.length;
   }
-  function cpView() {
-    cpCam(CP.cams.std);
-  }
+
   /* each player picks a cup colour; it is stored in the game so both phones agree. */
   const CPCOLS = {
     b: ['Blue', '#1C3BA7'],
@@ -79,22 +76,7 @@
     o: ['Orange', '#F07A1A'],
     y: ['Yellow', '#F2C21A'],
   };
-  function cpCol(p, g) {
-    g = g || cur();
-    const k = g && g.col && g.col[p];
-    if (CPCOLS[k]) return k;
-    let kr = p === 'p2';
-    try {
-      if (typeof gcKry === 'function') {
-        const a = gcKry('p1'),
-          b = gcKry('p2');
-        if (a || b) kr = gcKry(p);
-      }
-    } catch (error) {
-      report(error);
-    }
-    return kr ? 'p' : 'b';
-  }
+
   function cpProj(X, Y, Z) {
     const dz = Z + CP.Dc,
       dy = Y - CP.Hc,
@@ -142,26 +124,7 @@
     for (const k of [6, 3]) if (left === k && n > k) return Array(k).fill(1);
     return a;
   }
-  const cpSeen = new Set();
-  function cpSeenLoad(id) {
-    try {
-      const s = JSON.parse(localStorage.getItem('gn-cup-seen-' + id) || '[]');
-      s.forEach(x => cpSeen.add(x));
-    } catch (error) {
-      report(error);
-    }
-  }
-  function cpSeenAdd(id, sid) {
-    cpSeen.add(sid);
-    try {
-      const k = 'gn-cup-seen-' + id,
-        s = JSON.parse(localStorage.getItem(k) || '[]');
-      s.push(sid);
-      localStorage.setItem(k, JSON.stringify(s.slice(-16)));
-    } catch (error) {
-      report(error);
-    }
-  }
+
   /* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
    v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */
   function cpSim(cups, a, d, v) {
@@ -359,44 +322,7 @@
     }
     return { X, Z };
   }
-  function cpWhy(sim) {
-    const c = sim.cross || { x: sim.b.x, z: sim.b.z },
-      P = sim.P;
-    let best = null,
-      bd = 1e9;
-    P.forEach((q, i) => {
-      if (!sim.cups[i]) return;
-      const d = Math.hypot(q[0] - c.x, q[1] - c.z);
-      if (d < bd) {
-        bd = d;
-        best = q;
-      }
-    });
-    if (!best) return 'MISS';
-    const dx = c.x - best[0],
-      dz = c.z - best[1];
-    return Math.abs(dz) * 0.8 > Math.abs(dx) ? (dz > 0 ? 'LONG' : 'SHORT') : dx > 0 ? 'RIGHT' : 'LEFT';
-  }
-  let CPHINT = null;
-  const cpHintOn = () => {
-    if (CPHINT == null) {
-      try {
-        CPHINT = localStorage.getItem('gn-hint-cup') !== '1';
-      } catch (_) {
-        CPHINT = true;
-      }
-    }
-    return CPHINT;
-  };
-  const cpHintDone = () => {
-    if (CPHINT === false) return;
-    CPHINT = false;
-    try {
-      localStorage.setItem('gn-hint-cup', '1');
-    } catch (error) {
-      report(error);
-    }
-  };
+
   /* offscreen layers: everything static is painted once per size, per frame only moving things are drawn */
   const CPL = { m: new Map(), key: '' };
   function cpLayer(key, w, h, paint) {
@@ -1668,17 +1594,8 @@
     return r;
   }
   /* Widths in screen units: Balls Back 33, REDEMPTION 52.8 */
-  const CPBW = { 'Balls Back': 33, REDEMPTION: 52.8, OVERTIME: 45 };
-  function rrect(c, x, y, w, h, r) {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.arcTo(x + w, y, x + w, y + h, r);
-    c.arcTo(x + w, y + h, x, y + h, r);
-    c.arcTo(x, y + h, x, y, r);
-    c.arcTo(x, y, x + w, y, r);
-    c.closePath();
-  }
-  window.CPKIT = {
+
+  window.CupPongRules = {
     CP,
     CPCOLS,
     CPGP,
@@ -1720,7 +1637,7 @@
  */
 (function () {
   const { esc } = L,
-    K = window.CPKIT,
+    K = window.CupPongRules,
     CP = K.CP;
   const COL = { A: 'r', B: 'b' },
     HEX = { A: '#D42A22', B: '#2050C8' },
@@ -1809,7 +1726,7 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
       CP.kN = K.cpProj(0, 0, CP.Z0)[2];
     }
   }
-  /* a short pad used to crop the cups away; this camera fits them all (back row near the top, ball near the bottom) */
+  /* fits them all (back row near the top, ball near the bottom) */
   function padCam(Hu) {
     const L9 = 86.6,
       f9 = Math.min(1, Hu / 70),
@@ -1873,11 +1790,7 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
         if (!V.can || V.anim) return;
         V.pid = e.pointerId;
         path = [pt(e)];
-        try {
-          cv.setPointerCapture(e.pointerId);
-        } catch (error) {
-          report(error);
-        }
+        L.holdPointer(cv, e.pointerId);
         e.preventDefault();
       });
       cv.addEventListener('pointermove', e => {
@@ -1927,8 +1840,8 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
    * / sulk. The end: the winners celebrate
    */
   function nrCup(V, p, Hu) {
-    if (V.phone || !window.GN3DG || !GN3DG.overlay) return;
-    const O = V.nrO || (V.nrO = GN3DG.overlay(V.cv.parentNode));
+    if (V.phone || !window.GamePlayers3d || !GamePlayers3d.overlay) return;
+    const O = V.nrO || (V.nrO = GamePlayers3d.overlay(V.cv.parentNode));
     if (!O || !O.on) return;
     const done = p.phase === 'done',
       team = !done && V.anim ? V.anim.L.team : p.team /* the players change sides together with the cups */,
@@ -1983,7 +1896,7 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
    * strip by strip for the camera that is set
    */
   function scnPad(V, x) {
-    const im = SCN.plate('cup-pad', () => {
+    const im = SceneryPainter.plate('cup-pad', () => {
       V.bg = null;
       V.dirty = 1;
     });
@@ -2027,10 +1940,10 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
     return true;
   }
   function scnRoom(V, x, Hu) {
-    if (!window.SCN) return false;
+    if (!window.SceneryPainter) return false;
     if (V.phone && (Hu > 199 || Math.abs(CP.F - 213.6296) > 0.01)) return scnPad(V, x);
     if (!V.phone && (Hu > 79.7 || CP.F !== 140)) return false;
-    const im = SCN.plate(V.phone ? 'cup-ph' : 'cup-tv', () => {
+    const im = SceneryPainter.plate(V.phone ? 'cup-ph' : 'cup-tv', () => {
       V.bg = null;
       V.dirty = 1;
     });
@@ -2299,7 +2212,7 @@ html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
         );
       },
       V9 = () => el.gameView;
-    window.GNWAIT = w9; /* the news waits until the ball drops in */
+    window.resultDelay = w9; /* the news waits until the ball drops in */
     const cap =
       p.phase === 'done'
         ? `<b>Game over</b>`

@@ -1,6 +1,6 @@
 // Lavi Island phone panels: shop, book, basket + mailbox, tasks, Lavi, seeds, decorating.
 // panel(el, name, data, ctx) draws into el. ctx: { st, me, names{id:name}, root, op, act(kind, args), close }
-const R = window.ISLR;
+const R = window.IslandRules;
 const hex = c => '#' + (c >>> 0).toString(16).padStart(6, '0');
 const esc = s =>
   String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

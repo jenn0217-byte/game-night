@@ -23,18 +23,10 @@ const AR = {
 };
 const AR_SEEN = {
   get(id) {
-    try {
-      return localStorage.getItem('gn-arch-seen-' + id);
-    } catch (_) {
-      return null;
-    }
+    return Saved.get('gn-arch-seen-' + id);
   },
   set(id, sid) {
-    try {
-      localStorage.setItem('gn-arch-seen-' + id, sid);
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-arch-seen-' + id, sid);
   },
 };
 const arZ = di => [2.6, 3.3, 4][di] || 2.6;
@@ -903,53 +895,37 @@ function arBgFor(cv, di) {
 }
 function arPrewarm(cv, di) {
   setTimeout(() => {
-    try {
-      if (cv.alive) arBgFor(cv, di);
-    } catch (e) {
-      report(e);
-    }
+    if (cv.alive) arBgFor(cv, di);
   }, 0);
 }
 const arPopPx = di => arR(di) * 0.42 * arZ(di) * 1.15;
 function arWarm(cv) {
-  try {
-    const c = cv.ctx;
-    if (!c) return;
-    c.save();
-    c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
-    c.globalAlpha = 0;
-    for (let di = 0; di < 3; di++) {
-      c.font = `900 ${arPopPx(di).toFixed(2)}px Nunito,sans-serif`;
-      c.lineWidth = 1;
-      c.strokeText('+0123456789LEFTRIGHTHOW', -500, -500);
-      c.fillText('+0123456789LEFTRIGHTHOW', -500, -500);
-    }
-    c.font = '900 2.6px Nunito,sans-serif';
-    c.strokeText('WIND', -500, -500);
-    c.setLineDash([0.9, 0.7]);
-    c.beginPath();
-    c.arc(-500, -500, 2, 0, 6.28);
-    c.stroke();
-    c.setLineDash([]);
-    c.restore();
-    arVignette(cv);
-  } catch (e) {
-    report(e);
+  const c = cv.ctx;
+  if (!c) return;
+  c.save();
+  c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
+  c.globalAlpha = 0;
+  for (let di = 0; di < 3; di++) {
+    c.font = `900 ${arPopPx(di).toFixed(2)}px Nunito,sans-serif`;
+    c.lineWidth = 1;
+    c.strokeText('+0123456789LEFTRIGHTHOW', -500, -500);
+    c.fillText('+0123456789LEFTRIGHTHOW', -500, -500);
   }
+  c.font = '900 2.6px Nunito,sans-serif';
+  c.strokeText('WIND', -500, -500);
+  c.setLineDash([0.9, 0.7]);
+  c.beginPath();
+  c.arc(-500, -500, 2, 0, 6.28);
+  c.stroke();
+  c.setLineDash([]);
+  c.restore();
+  arVignette(cv);
 }
 const arHintSeen = () => {
-    try {
-      return localStorage.getItem('gn-hint-archery') === '1';
-    } catch (_) {
-      return true;
-    }
+    return Saved.get('gn-hint-archery') === '1';
   },
   arHintDone = () => {
-    try {
-      localStorage.setItem('gn-hint-archery', '1');
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-hint-archery', '1');
   };
 const arMissWord = (x, y) => (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'LEFT' : 'RIGHT') : y < 0 ? 'HIGH' : 'LOW');
 G.archery = {
@@ -957,11 +933,6 @@ G.archery = {
   blurb: 'Sets of 3 arrows. Read the wind, first to 6 set points.',
   modal() {
     return `<h2>New Archery</h2><p class="sub">Hold to aim, let go to shoot. 3 arrows each per set, first to 6 set points.</p>${startRow('archery')}`;
-  },
-  async start() {
-    await create(
-      base('archery', { sets: [arNewSet(1, me)], pts: { p1: 0, p2: 0 }, turn: me, lastShot: null, msg: '' }),
-    );
   },
   myMove: g => g.status === 'active' && g.turn === me,
   sub(g) {
@@ -1085,11 +1056,7 @@ G.archery = {
           if (patch.turn !== me || patch.status === 'done') st.sentPending = true;
         }
         arHintDone();
-        try {
-          navigator.vibrate && navigator.vibrate(sc >= 9 ? [10, 30, 10] : 12);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate(sc >= 9 ? [10, 30, 10] : 12);
         upd(g, patch);
       },
     };

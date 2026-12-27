@@ -9,7 +9,7 @@
   const ran = new WeakSet(),
     bad = new WeakMap(),
     src = new Set() /* loops written as t => tick(t) are a new function every frame: known by their text, 20 tries */,
-    N = (window.__LOOPNET = { saved: 0 });
+    N = { saved: 0 };
   let again = null; // functions asked for again while a frame runs
   function put() {
     const under = window.requestAnimationFrame;

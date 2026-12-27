@@ -2,11 +2,7 @@
 const CH_B = { d0: 100, d1: 132, w: 12, hd: 124, hr: 3.4 };
 /* a soft bean bag landing buzzes the phone, no screen flash or shake */
 function chBuzz(k) {
-  try {
-    navigator.vibrate(k === 'win' ? [20, 40, 60] : 18);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(k === 'win' ? [20, 40, 60] : 18);
 }
 function chThrow(pow, aim, rnd) {
   /* field: d = distance out, x = left/right. returns path keyframes and the resting spot */
@@ -15,7 +11,6 @@ function chThrow(pow, aim, rnd) {
   let d = land,
     x = lx,
     res = 'ground',
-    slid = 0,
     SL = 0;
   const onB = (d, x) => d >= CH_B.d0 && d <= CH_B.d1 && Math.abs(x) <= CH_B.w;
   if (onB(land, lx)) {
@@ -24,7 +19,6 @@ function chThrow(pow, aim, rnd) {
     /* a bean bag grips, it doesn't skate */ SL = slide;
     for (let s = 0; s < slide; s += 0.25) {
       d += 0.25;
-      slid = s;
       if (Math.hypot(d - CH_B.hd, x) < CH_B.hr) {
         res = 'hole';
         d = CH_B.hd;
@@ -172,9 +166,6 @@ function chRound(bags) {
 G.cornhole = {
   title: 'Cornhole',
   blurb: 'Swipe to toss. Hole is 3, board is 1. First to 21.',
-  async start() {
-    await create(base('cornhole', { sc: { p1: 0, p2: 0 }, bags: [], rd: 1, turn: me, first: me, lastRd: null }));
-  },
   myMove: g => g.status === 'active' && g.turn === me,
   sub: g => `${nameOf('p1')} ${g.sc.p1} · ${nameOf('p2')} ${g.sc.p2} · to 21`,
   view(g) {
@@ -442,11 +433,7 @@ TCVD.cornhole = {
         x = B.land[1] + (B.rest[1] - B.land[1]) * e;
         if (!P.th) {
           P.th = 1;
-          try {
-            gnFx('thup');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thup');
         }
       }
       if (!(B.res === 'hole' && el > fly + sl * 0.8)) bag(d, x, B.p, hgt, '');
@@ -461,13 +448,9 @@ TCVD.cornhole = {
           B.res === 'hole' ? '#FFD60A' : '#fff',
           B.res === 'hole',
         );
-        try {
-          if (B.res === 'hole') {
-            gnFx('clunk');
-            chBuzz('win');
-          }
-        } catch (e) {
-          report(e);
+        if (B.res === 'hole') {
+          gnFx('clunk');
+          chBuzz('win');
         }
         if (g.lastRd && !g.bags.length && g.lastRd.k && g.lastRd.bags.some(b => b.k === B.k)) {
           setTimeout(() => {
@@ -641,7 +624,7 @@ TCVD.cornhole = {
     c.lineTo(g4[0] + 1.6, g4[1] + 0.4);
     c.lineTo(g3[0] - 1.6, g3[1] + 0.4);
     c.fill();
-    const bs = window.GNSP && GNSP.corn0;
+    const bs = window.SportScenery && SportScenery.corn0;
     if (bs && bs.ok) {
       const k = bs.w / 678,
         rowD = r => (r <= 64 ? 132 - ((r - 3) / 61) * 8 : 124 - ((r - 64) / 261) * 24),
@@ -753,7 +736,7 @@ TCVD.cornhole = {
     c.stroke();
   };
   D.bag = function (c, X, Y, r, col, rot, flat) {
-    const T = window.gnTint && gnTint(flat ? 'corn2' : 'corn1', col);
+    const T = window.tintedSprite && tintedSprite(flat ? 'corn2' : 'corn1', col);
     if (T) {
       c.save();
       c.translate(X, Y);
@@ -800,7 +783,7 @@ TCVD.cornhole = {
     const g = S.g,
       H = S.H;
     const tf = c.getTransform(),
-      key = tf.a + '|' + H + '|' + PCOL.p1 + PCOL.p2 + '|' + (window.GNSPV || 0);
+      key = tf.a + '|' + H + '|' + PCOL.p1 + PCOL.p2 + '|' + (window.pictureVersion || 0);
     if (!CH2.bg || CH2.key !== key) {
       const o = document.createElement('canvas');
       o.width = Math.round(100 * tf.a);
@@ -840,12 +823,8 @@ TCVD.cornhole = {
           xx = pu.from[1] + (b.rest[1] - pu.from[1]) * q;
         if (e > 0 && !pu._s) {
           pu._s = 1;
-          try {
-            gnFx('thup', { vol: 0.6 });
-            chBuzz('light');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thup', { vol: 0.6 });
+          chBuzz('light');
         }
         if (!(b.res === 'hole' && e > 0.85)) bag(dd, xx, b.p, 0, '', (1 - e) * 0.4);
         if (e >= 1 && !pu._p) {
@@ -853,12 +832,8 @@ TCVD.cornhole = {
           const [X, Y] = this.P(S, b.rest[0], b.rest[1]);
           if (b.res === 'hole') {
             tcvPop(S, 'KNOCKED IN! +3', X, Y - 10, '#FFD60A', true);
-            try {
-              gnFx('clunk');
-              chBuzz('win');
-            } catch (e) {
-              report(e);
-            }
+            gnFx('clunk');
+            chBuzz('win');
           } else if (b.res === 'ground') tcvPop(S, 'KNOCKED OFF', X, Y - 10, '#fff');
         }
         continue;
@@ -886,13 +861,9 @@ TCVD.cornhole = {
         x = B.land[1] + (B.rest[1] - B.land[1]) * e;
         if (!P.th) {
           P.th = 1;
-          try {
-            gnFx('thup');
-            gnFx('thunk', { pitch: 0.55, vol: 0.45 });
-            chBuzz('light');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thup');
+          gnFx('thunk', { pitch: 0.55, vol: 0.45 });
+          chBuzz('light');
         }
         hgt = e < 0.18 ? Math.sin((e / 0.18) * Math.PI) * 1.6 : 0;
         d = B.land[0] + (B.rest[0] - B.land[0]) * (1 - Math.pow(1 - e, 3));
@@ -910,13 +881,9 @@ TCVD.cornhole = {
           B.res === 'hole' ? '#FFD60A' : '#fff',
           B.res === 'hole',
         );
-        try {
-          if (B.res === 'hole') {
-            gnFx('clunk');
-            chBuzz('win');
-          }
-        } catch (e) {
-          report(e);
+        if (B.res === 'hole') {
+          gnFx('clunk');
+          chBuzz('win');
         }
         if (g.lastRd && !g.bags.length && g.lastRd.k && g.lastRd.bags.some(b => b.k === B.k)) {
           setTimeout(() => {
@@ -999,19 +966,11 @@ TCVD.cornhole = {
     }
     S.sw = null;
     if (pl.pow < 0.12) {
-      try {
-        gnFx('tok', { vol: 0.4 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tok', { vol: 0.4 });
       return;
     }
     S.tossOut = { pow: pl.pow, aim: pl.aim };
-    try {
-      gnFx('whoosh', { vol: 0.45 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('whoosh', { vol: 0.45 });
     G.cornhole.act('cornhole-toss', null, S.g);
   };
   D.aimDraw = function (c, S, t) {

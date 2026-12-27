@@ -12,7 +12,7 @@ window.ChimneyDrop = function (E) {
     INK = '#16224A',
     PH = E.ph,
     GROUND = H - (PH ? 118 : 46),
-    GV = PH ? 1100 : 700,
+    GRAVITY = PH ? 1100 : 700,
     CF = PH ? 0.35 : 1,
     BON = PH ? 15 : 30,
     LAST = 10; /* seconds left when the final rush starts */
@@ -357,7 +357,7 @@ window.ChimneyDrop = function (E) {
       const P = (S && S.pub && S.pub.P) || ['p1', 'p2'],
         fill = f => Object.fromEntries(P.map(x => [x, f()]));
       SW = PH || P.length > 4 ? 178 : P.length > 3 ? 210 : 236;
-      const G = (window.__chim = {
+      const G = {
         P,
         lanes: {},
         sc: fill(() => 0),
@@ -380,7 +380,7 @@ window.ChimneyDrop = function (E) {
           v: 30 + Math.random() * 45,
           p: Math.random() * 100,
         })),
-      });
+      };
       for (const s of P) G.lanes[s] = { pres: [], fx: [], trail: [], houses: clone(G.street), streak: 0, del: 0, n: 0 };
       G.stats = statsOf(G);
       return G;
@@ -431,7 +431,7 @@ window.ChimneyDrop = function (E) {
             y0 = laneY(G, s) + SW * 0.5;
           for (const h of ln.houses) {
             if (h.done) continue;
-            const at = px + Math.sqrt((2 * Math.max(1, h.ct - y0)) / GV) * G.v * CF;
+            const at = px + Math.sqrt((2 * Math.max(1, h.ct - y0)) / GRAVITY) * G.v * CF;
             if (at > h.cx - w.e && at < h.cx + w.e + 6) {
               ln.want = null;
               this.input(G, { a: 'drop', s, go: 1 });
@@ -454,7 +454,7 @@ window.ChimneyDrop = function (E) {
       for (const s of G.P) {
         const ln = G.lanes[s];
         for (const p of ln.pres) {
-          p.vy += GV * dt;
+          p.vy += GRAVITY * dt;
           p.x += G.v * CF * dt;
           p.y += p.vy * dt;
           p.r += dt * 3;
@@ -681,7 +681,7 @@ window.ChimneyDrop = function (E) {
             py = y + SW * 0.5,
             vy = 0;
           for (let i = 0; i < 40; i++) {
-            vy += GV * 0.03;
+            vy += GRAVITY * 0.03;
             px += G.v * CF * 0.03;
             py += vy * 0.03;
             if (py > GROUND) break;

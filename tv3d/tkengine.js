@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/tkengine.js. Do not edit here. */
-if (!window.ARN22)
-  window.ARN22 = (id, n) => {
+if (!window.stadiumPicture)
+  window.stadiumPicture = (id, n) => {
     let h = 2166136261;
     for (const c of String(id)) {
       h ^= c.charCodeAt(0);
@@ -13,33 +13,17 @@ if (!window.ARN22)
   };
 /* Do not edit here. */
 (function () {
-  const G = {},
-    TCVD = {},
-    TCV = { S: null },
+  const TCVD = {},
     me = 'p1',
     other = s => (s === 'p1' ? 'p2' : 'p1'),
     nameOf = s => (window.L && L.names && L.names[s]) || s,
-    nm = nameOf,
     hereIn = () => true;
   const GN_SND = {
     get muted() {
-      try {
-        return !!(window.L && L.muted);
-      } catch (_) {
-        return false;
-      }
+      return !!(window.L && L.muted);
     },
   };
-  const FXM = { tok: 'tick', tick: 'tick' },
-    gnFx = k => {
-      try {
-        const n = FXM[k];
-        if (n && window.L && L.sfx) L.sfx(n);
-      } catch (error) {
-        report(error);
-      }
-    },
-    gnImpact = () => {};
+  const gnImpact = () => {};
   function tcvRng(seed) {
     let s = seed >>> 0 || 1;
     return () => {
@@ -176,7 +160,7 @@ if (!window.ARN22)
     M.top = M.by1 + (name === 'mill' ? 13 : 0);
     return (TKC[key] = M);
   }
-  const tkGround = (g, x) => tkMap(g).ground(x);
+
   function tkBlades(g) {
     const M = tkMap(g);
     if (M.name !== 'mill') return null;
@@ -290,7 +274,7 @@ if (!window.ARN22)
   function tkSnd(k, dur) {
     try {
       if (GN_SND.muted) return null;
-      const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+      const A = window.soundContext || (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
       if (A.state === 'suspended') A.resume();
       const t = A.currentTime;
       const noise = (len, f0, f1, gain) => {
@@ -369,70 +353,7 @@ if (!window.ARN22)
     gh: {},
     tT: Date.now(),
   });
-  G.tanks = {
-    title: 'Tanks',
-    blurb: 'Aim, set the power, Fire! Mind the wind, and knock the stone down.',
-    async start() {
-      await create(base('tanks', tkNewGame(me)));
-    },
-    myMove: g => g.status === 'active' && g.turn === me,
-    sub: g =>
-      `${TK_MAPN[tkMapName(g)]} · ${nameOf('p1')} ${tkHp(g, 'p1')} · ${nameOf('p2')} ${tkHp(g, 'p2')} hits left`,
-    view(g) {
-      const can = g.status === 'active' && g.turn === me,
-        opp = other(me);
-      const cap = tcvCap(g, can ? 'YOUR SHOT' : null),
-        note =
-          g.status === 'done'
-            ? `${tkHp(g, me)} to ${tkHp(g, opp)} · ${TK_MAPN[tkMapName(g)]}`
-            : can
-              ? 'Drag to aim, set the power, tap Fire!'
-              : `${nm(opp)} is aiming…`;
-      return tcvShell(g, 'Tanks', 'tksc', cap, note, can, g.status === 'active' && g.turn === opp, tcvFoot(g, 'tanks'));
-    },
-    after(g) {
-      wgRmToast(g);
-      tcvMount(g, TCVD.tanks);
-    },
-    async act(a, t, g) {
-      if (a === 'tanks-start') return this.start();
-      if (!g) return;
-      if (a === 'tanks-again') {
-        await wgRematch(g, () => create(base('tanks', tkNewGame(other(g.by)))));
-        return;
-      }
-      if (a === 'tanks-fire' && g.status === 'active' && g.turn === me) {
-        const S = TCV.S;
-        if (!S || S.play || S.firing) return;
-        S.firing = 1;
-        const ang = Math.round(S.ang),
-          pow = Math.round(S.pow);
-        try {
-          localStorage.setItem('gn-tk-aim', JSON.stringify({ a: me === 'p2' ? 180 - ang : ang, p: pow }));
-        } catch (error) {
-          report(error);
-        }
-        const { r, patch } = tkApply(g, me, ang, pow),
-          k = patch.shot.k;
-        S.play = {
-          k,
-          by: me,
-          shots: r.shots,
-          dmg: r.dmg,
-          imps: r.imps,
-          hitObs: r.hitObs,
-          t0: performance.now(),
-          pre: { ...g },
-        };
-        S.seenK = k;
-        try {
-          await upd(g, patch);
-        } finally {
-          S.firing = 0;
-        }
-      }
-    },
-  };
+
   /* one shot: what changes in the game (the phone app and the TV both use this) */
   function tkApply(g, by, ang, pow) {
     const r = tkFire(g, by, ang, pow),
@@ -474,12 +395,7 @@ if (!window.ARN22)
   TCVD.tanks = {
     init(S, g) {
       S.seenK = g.shot ? g.shot.k : 0;
-      let L = null;
-      try {
-        L = JSON.parse(localStorage.getItem('gn-tk-aim') || 'null');
-      } catch (error) {
-        report(error);
-      }
+      let L = Saved.json('gn-tk-aim', null);
       const sa = L ? L.a : 55;
       S.ang = me === 'p2' ? 180 - sa : sa;
       S.pow = L ? L.p : 50;
@@ -530,76 +446,6 @@ if (!window.ARN22)
     hit(p, B, pad) {
       return p.x > B.x - pad && p.x < B.x + B.w + pad && p.y > B.y - pad && p.y < B.y + B.h + pad;
     },
-    down(S, p) {
-      const g = S.g;
-      if (!g) return;
-      const U = this.ui(S);
-      if (g.shot && !S.play && this.hit(p, U.rep, 2)) {
-        this.replay(S, g);
-        try {
-          gnFx('tok');
-        } catch (error) {
-          report(error);
-        }
-        return;
-      }
-      if (g.status !== 'active' || g.turn !== me || S.play) return;
-      if (this.hit(p, U.fire, 2.5)) {
-        S.drag = { k: 'fire' };
-        return;
-      }
-      for (const [k, d] of [
-        ['minus', -1],
-        ['plus', 1],
-      ])
-        if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 4.2) {
-          S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + d));
-          S.drag = { k: 'rep', d, t: performance.now(), n: 0 };
-          try {
-            gnFx('tick', { pitch: 1.2 });
-          } catch (error) {
-            report(error);
-          }
-          return;
-        }
-      if (p.y > U.sl.y - 7 && p.x > U.sl.x0 - 3 && p.x < U.sl.x1 + 3) {
-        S.drag = { k: 'pow' };
-        this.move(S, p);
-        return;
-      }
-      S.drag = { k: 'aim' };
-      this.move(S, p);
-    },
-    move(S, p) {
-      const D = S.drag;
-      if (!D) return;
-      const U = this.ui(S);
-      if (D.k === 'pow') {
-        S.pow = Math.max(0, Math.min(100, Math.round(((p.x - U.sl.x0) / (U.sl.x1 - U.sl.x0)) * 100)));
-        return;
-      }
-      if (D.k === 'aim') {
-        const g = S.g,
-          M = tkMap(g),
-          wx = M.X[me],
-          gy = M.ground(wx) + 2.6,
-          sx = this.sx(wx),
-          sy = S.H - gy;
-        let dx = p.x - sx,
-          dy = sy - p.y;
-        if (dy < 0) dy = 0;
-        if (Math.hypot(dx, dy) < 2) return;
-        const sa = Math.max(0, Math.min(180, (Math.atan2(dy, dx) * 180) / Math.PI));
-        S.ang = this.scrAng(Math.round(sa));
-      }
-    },
-    up(S, p) {
-      const D = S.drag;
-      S.drag = null;
-      if (!D) return;
-      const U = this.ui(S);
-      if (D.k === 'fire' && this.hit(p, U.fire, 2.5)) G.tanks.act('tanks-fire', null, S.g);
-    },
     live(S, g) {
       let on = false;
       try {
@@ -629,25 +475,6 @@ if (!window.ARN22)
         c.x += dt * 1.6 * c.s;
         if (c.x > 135) c.x = -45;
       });
-      const D = S.drag;
-      if (D && D.k === 'rep') {
-        const e = performance.now() - D.t;
-        if (e > 420) {
-          const n = Math.floor((e - 420) / 70);
-          if (n > D.n) {
-            D.n = n;
-            S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + D.d));
-          }
-        }
-      }
-      const g = S.g;
-      if (g && !S.tv && g.status === 'active' && g.turn === me && !S.play && !S.firing) {
-        const L = this.clockLeft(S, g);
-        if (L != null && L <= 0 && S.autoK !== g.n) {
-          S.autoK = g.n;
-          G.tanks.act('tanks-fire', null, g);
-        }
-      }
     },
     drawObs(c, S, M, brk, PAL, N, mx, Y, BL, t) {
       for (const o of M.obs) {
@@ -861,18 +688,13 @@ if (!window.ARN22)
         P = S.play,
         mx = x => this.sx(x),
         Y = y => H - y,
-        G0 = P ? P.pre : g,
         TV = !!S.tv,
         XL = -(S.ext || 0),
         XR = 100 + (S.ext || 0);
       const TOD = (() => {
           if (g.tod) return g.tod;
-          try {
-            const f = localStorage.getItem('gn-tk-tod');
-            if (f) return f;
-          } catch (error) {
-            report(error);
-          }
+          const f = Saved.get('gn-tk-tod');
+          if (f) return f;
           let h = 0;
           for (const ch of String(g.id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
           return ['night', 'day', 'sunset'][h % 3];
@@ -918,8 +740,8 @@ if (!window.ARN22)
               ink: '#FFFFFF',
             };
       /* arenas: 0 meadow, 1 desert (day, sunset), 2 moon (night) */ const TH = N
-        ? ARN22(g.seed, 2) * 2
-        : ARN22(g.seed, 2);
+        ? stadiumPicture(g.seed, 2) * 2
+        : stadiumPicture(g.seed, 2);
       if (TH === 1)
         Object.assign(
           PAL,
@@ -1841,17 +1663,10 @@ if (!window.ARN22)
               }
               tkSnd('boom');
               if (P.hitObs) tkSnd('stone');
-              try {
-                gnImpact('medium');
-              } catch (error) {
-                report(error);
+              gnImpact('medium');
+              if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
+                navigator.vibrate && navigator.vibrate([40, 30, 70]);
               }
-              if (!TV && P.dmg && P.dmg[me] && P.by !== me)
-                try {
-                  navigator.vibrate && navigator.vibrate([40, 30, 70]);
-                } catch (error) {
-                  report(error);
-                }
               S.bits = [];
               const pb = new Set(P.pre.br || []);
               for (const k of g.br || [])
@@ -1960,5 +1775,18 @@ if (!window.ARN22)
     },
   };
 
-  window.TKX = { TK, TK_MAPS, TK_MAPN, tkMap, tkFire, tkApply, tkWind, tkHp, tkPre, tkNewGame, tkSnd, D: TCVD.tanks };
+  window.TanksEngine = {
+    TK,
+    TK_MAPS,
+    TK_MAPN,
+    tkMap,
+    tkFire,
+    tkApply,
+    tkWind,
+    tkHp,
+    tkPre,
+    tkNewGame,
+    tkSnd,
+    D: TCVD.tanks,
+  };
 })();

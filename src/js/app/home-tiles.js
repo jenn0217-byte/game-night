@@ -81,11 +81,7 @@
             h.remove();
           }
         };
-        try {
-          navigator.vibrate && navigator.vibrate(12);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate(12);
         if (s && !s.disabled) {
           s.click();
           setTimeout(back, 450);

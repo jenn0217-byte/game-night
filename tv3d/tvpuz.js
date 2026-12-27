@@ -179,12 +179,9 @@ html.tv .pztv.ws .pzttl{color:#C2337A;text-shadow:none;font-size:66px;white-spac
           e.__sy = 1;
           u = 1;
         }
-      if (u)
-        try {
-          pzTk();
-        } catch (error) {
-          report(error);
-        }
+      if (u) {
+        pzTk();
+      }
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (error) {
     report(error);
@@ -725,26 +722,18 @@ html.tv .pztv.ws .pzttl{color:#C2337A;text-shadow:none;font-size:66px;white-spac
   L.game('tvxw', G_XW);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvpuz')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvpuz';
-    st.textContent =
-      'html.tv .pztv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvpuz')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvpuz';
+  st.textContent =
+    'html.tv .pztv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('ptc-puz')) return;
-    var st = document.createElement('style');
-    st.id = 'ptc-puz';
-    st.textContent =
-      '.pztv .wshint,.pzph .wshint{fill:none;stroke:#F2559A;stroke-width:.1;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('ptc-puz')) return;
+  var st = document.createElement('style');
+  st.id = 'ptc-puz';
+  st.textContent =
+    '.pztv .wshint,.pzph .wshint{fill:none;stroke:#F2559A;stroke-width:.1;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();

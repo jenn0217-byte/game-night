@@ -232,7 +232,7 @@ const WS_PACK = {
   bx_hero: 'bp-adv',
   bx_safari: 'bp-adv',
 };
-const wsLocked = (window.__wsLocked = k => !!WS_PACK[k] && !(window.GNOWN && GNOWN(WS_PACK[k])));
+const wsLocked = (window.isThemeLocked = k => !!WS_PACK[k] && !(window.ownsItem && ownsItem(WS_PACK[k])));
 WS_GROUPS.push([
   'Bonus packs',
   {
@@ -881,9 +881,6 @@ function wsCountsView(g) {
   });
   return c;
 }
-const wsInit = p => esc((nameOf(p) || '?').trim().charAt(0).toUpperCase() || '?');
-const wsAv = (p, val, sub) =>
-  `<div class="wgav ${p}${p === me ? ' me' : ''}" data-p="${p}"><span class="ring"><i class="chface">${CH.mini(p)}</i><b class="sc">${val}</b></span><em>${p === me ? 'You' : nm(p)}</em>${sub ? `<small>${sub}</small>` : ''}</div>`;
 /* fit by measurement: the scene gets the real height under the header, the board the largest square that is left */
 function wsFit(...args) {
   return throughSteps(wsFit, plainWsFit, args);
@@ -958,7 +955,7 @@ function plainWsDot(i, n) {
   d.setAttribute('cy', Math.floor(i / n) + 0.5);
   d.setAttribute('visibility', 'visible');
 }
-async function wsTry(g, s, e) {
+async function wsTry(g, s, e, { silent } = {}) {
   if (wsOver(g)) {
     wsFadeDrag();
     wsMsg('TIME’S UP', 'wsn', 1500);
@@ -984,16 +981,8 @@ async function wsTry(g, s, e) {
     wsNear(g, s, e, own);
     return;
   }
-  try {
-    navigator.vibrate && navigator.vibrate(20);
-  } catch (e) {
-    report(e);
-  }
-  try {
-    localStorage.setItem('gn2-ws-guide', '1');
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(20);
+  Saved.set('gn2-ws-guide', '1');
   (ui.g.pend || (ui.g.pend = {}))[hit.w] = now();
   if (g.mode !== 'speed') (ui.g.claims || (ui.g.claims = {}))[hit.w] = now();
   const total = g.words.length,
@@ -1018,7 +1007,7 @@ async function wsTry(g, s, e) {
   }
   /* The capsule settles into my colour and the chip ticks within the same frame as the finger lifting. */
   const rc = ui.g.rc || 0;
-  const done = upd(g, patch);
+  const done = upd(g, patch, { silent });
   if ((ui.g.rc || 0) === rc) render();
   await done;
 }
@@ -1059,11 +1048,7 @@ function wsLost(g) {
       delete cl[w];
       delete p[w];
       wsMsg(`${nm(o)} got <b>${esc(w)}</b> first!`, 'opp lost ' + o, 2800);
-      try {
-        navigator.vibrate && navigator.vibrate([20, 40, 20]);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate([20, 40, 20]);
     } else if (now() - cl[w] > 12000) delete cl[w];
   }
 }
@@ -1074,302 +1059,55 @@ function wsRing(g) {
     s = Math.ceil(left / 1000);
   return `<span class="wsring${left <= 30000 ? ' low' : ''}" id="ws-ring" data-end="${g.endsAt || ''}" data-total="${T}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="trk"/><circle cx="20" cy="20" r="16" class="arc" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - left / T)).toFixed(2)}"/></svg><b>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}</b></span>`;
 }
-function wsReadyRow(g) {
-  const r = g.ready || {},
-    op = other(me);
-  const st = p =>
-    `<span class="wsrd ${p}${r[p] ? ' on' : ''}"><i>${wsInit(p)}</i>${p === me ? 'You' : nm(p)}<b>${r[p] ? 'Ready ✓' : 'Not yet'}</b></span>`;
-  return `<div class="wsrdrow">${st(me)}${st(op)}</div>`;
+/* A Word Search on the screen is the work of several files. Each adds its own part here, and they run in the order the
+   files load: wsOnHtml parts change the screen's HTML before it is shown, wsOnDraw parts run once it is there.
+   finds = the words found since the last draw: { p: where, f: finder, prev: owner before }. */
+const wsHtmlParts = [],
+  wsDrawParts = [];
+const wsOnHtml = part => wsHtmlParts.push(part);
+const wsOnDraw = (part, { whileOpening = false } = {}) => wsDrawParts.push({ part, whileOpening });
+/* a new game opens a piece per frame (app/staged-open.js); most parts wait until all of it is there */
+function wsIsOpening() {
+  const run = window.StagedOpen && StagedOpen.run;
+  if (!run || !run.inGo || run.k !== 'ws') return false;
+  run.aft = 1; // draw again at the end
+  return true;
 }
-function wsModeCard(v, title, note) {
-  return `<button class="wsmode" data-act="ws-play" data-v="${v}"><b>${title}</b><span>${note}</span></button>`;
-}
-G.ws = {
-  title: 'Word Search',
-  blurb: 'Race for hidden words. 50 themes or your own, four levels.',
-  modal() {
-    const o = ui.opt.ws;
-    if (!o.init) {
-      o.init = 1;
-      o.theme = 'auto';
-      o.diff = 'med';
-    }
-    if (!WS_DIFF[o.diff]) o.diff = 'med';
-    if (o.theme !== 'auto' && !WS_THEMES[o.theme]) o.theme = 'auto';
-    if (wsLocked(o.theme)) o.theme = 'auto';
-    const opt = (v, l) =>
-      `<option value="${v}"${o.theme === v ? ' selected' : ''}>${wsLocked(v) ? '🔒 ' : ''}${esc(l)}${wsLocked(v) ? ' (Shop)' : ''}</option>`;
-    const sel = `<select id="ws-theme" class="wssel" data-opt="ws.theme" aria-label="Theme">${opt('auto', 'Surprise me')}${WS_GROUPS.map(
-      ([gname, t]) =>
-        `<optgroup label="${esc(gname)}">${Object.entries(t)
-          .map(([k, [l]]) => opt(k, l))
-          .join('')}</optgroup>`,
-    ).join('')}<optgroup label="Your words">${opt('custom', 'Write your own')}</optgroup></select>`;
-    setTimeout(() => {
-      const el = document.getElementById('ws-theme');
-      if (el && !el.dataset.on) {
-        el.dataset.on = 1;
-        el.addEventListener('change', () => {
-          if (wsLocked(el.value)) {
-            el.value = 'auto';
-            ui.opt.ws.theme = 'auto';
-            try {
-              window.GNWAL && GNWAL.shopOpen && GNWAL.shopOpen();
-            } catch (e) {
-              report(e);
-            }
-            return;
-          }
-          ui.opt.ws.theme = el.value;
-          if ((el.value === 'custom') !== ui.wsCustomShown) renderModal();
-        });
-      }
-    }, 0);
-    ui.wsCustomShown = o.theme === 'custom';
-    return `<h2>Word Search</h2>
-    <div class="field"><span class="lbl">Theme</span><div class="wsselw">${sel}<i aria-hidden="true">▾</i></div></div>
-    ${o.theme === 'custom' ? `<label class="f"><span>Words to hide, separated by commas</span><textarea id="ws-custom" data-opt="ws.custom" placeholder="tacos, beach, movie night" autocapitalize="off" autocorrect="off" spellcheck="false">${esc(o.custom)}</textarea></label><p class="wscnote" id="ws-cnote" aria-live="polite"></p>` : ''}
-    <div class="field"><span class="lbl">Difficulty</span>${optChips(
-      'ws',
-      'diff',
-      Object.entries(WS_DIFF).map(([k, s]) => [k, s.label]),
-      o.diff,
-    )}<p class="sub">${WS_DIFF[o.diff].note}</p></div>
-    <div class="field"><span class="lbl">Race timer</span>${optChips(
-      'ws',
-      'timer',
-      Object.entries(WS_TIMERS).map(([k, s]) => [k, s.label]),
-      o.timer,
-    )}</div>
-    <div class="field"><span class="lbl">Tap one to play</span><div class="wsmodes">${wsModeCard('race', o.timer === '3' ? 'Race · 3 min' : 'Race', 'Same grid, live. Most words wins.')}${wsModeCard('speed', 'Speed', 'Your own copy, any time. Fastest wins.')}</div></div>
-    <div class="row wsstart"><button class="btn ghost" data-act="close">Cancel</button></div>`;
-  },
-  async start() {
-    const o = ui.opt.ws;
-    if (!WS_DIFF[o.diff]) o.diff = 'med';
-    const D = WS_DIFF[o.diff],
-      sz = { n: D.n, k: D.k };
-    let list,
-      n = sz.n,
-      theme = o.theme,
-      auto = false;
-    if (o.theme === 'custom') {
-      list = [
-        ...new Set(
-          o.custom
-            .split(/[\n,]+/)
-            .map(s => s.toUpperCase().replace(/[^A-Z]/g, ''))
-            .filter(s => s.length >= 3 && s.length <= 15),
-        ),
-      ].slice(0, 15);
-      if (list.length < 3) {
-        toast('Add at least 3 words, 3 to 15 letters each.');
-        return;
-      }
-      n = Math.min(15, Math.max(n, ...list.map(w => w.length)));
-    } else {
-      const keys = Object.keys(WS_THEMES).filter(k => k !== 'custom' && !wsLocked(k)),
-        last = ui.wsLastTheme;
-      let th = o.theme;
-      if (th === 'auto' || !WS_THEMES[th] || wsLocked(th)) {
-        const pool = keys.filter(k => k !== last);
-        th = pool[rnd(pool.length)];
-        auto = true;
-      }
-      ui.wsLastTheme = th;
-      theme = th;
-      list = shuffle(WS_THEMES[th].w.split(' ').filter(w => w.length <= n)).slice(0, sz.k);
-    }
-    const s = makeSearch(list, n, D.d, D.decoy);
-    if (!s) {
-      toast('Those words didn’t fit. Try a bigger grid.');
-      return;
-    }
-    if (s.words.length < list.length) toast(`${list.length - s.words.length} word(s) didn’t fit and were left out.`);
-    const timer = o.mode === 'race' ? (WS_TIMERS[o.timer] || WS_TIMERS.off).s : 0;
-    await create(
-      base('ws', {
-        theme,
-        auto,
-        size: o.diff,
-        diff: o.diff,
-        mode: o.mode,
-        timer,
-        endsAt: null,
-        ready: {},
-        custom: o.theme === 'custom' ? o.custom : '',
-        n,
-        letters: s.letters,
-        words: s.words,
-        found: {},
-        ft: {},
-        sf: { p1: {}, p2: {} },
-        times: { p1: {}, p2: {} },
-      }),
-    );
-  },
-  live: g => g.status === 'active' && g.mode !== 'speed',
-  myMove: g => g.status === 'active' && (g.mode === 'speed' ? !(g.times && g.times[me] && g.times[me].end) : true),
-  sub(g) {
-    const t = WS_THEMES[g.theme]?.label || '';
-    if (g.mode === 'speed') return `${t} · speed round`;
-    const c = wsCounts(g),
-      op = other(me),
-      r = g.ready || {};
-    if (wsTimed(g) && g.status === 'active' && !g.endsAt) {
-      if (r[op] && !r[me]) return `${nameOf(op)} is ready! Tap to join the race`;
-      if (r[me]) return `3-minute race · waiting for ${nameOf(op)}`;
-      return `${t} · 3-minute race, tap Ready`;
-    }
-    if (wsTimed(g) && g.status === 'active' && wsCountdown(g)) return `Race starting now!`;
-    if (wsTimed(g) && g.status === 'active' && !wsOver(g))
-      return `⏱ ${fmt(wsLeft(g))} left · ${c.p1 + c.p2}/${g.words.length} found`;
-    return `${t} · ${c.p1 + c.p2}/${g.words.length} found`;
-  },
-  view(g) {
-    const n = g.n,
-      speed = g.mode === 'speed',
-      own = wsOwn(g),
-      total = g.words.length,
-      done = g.status === 'done';
-    const meta = `${WS_THEMES[g.theme]?.label || ''} · ${WS_DIFF[g.diff]?.label || ''} · ${n}×${n}`;
-    const t = g.times || {},
-      mt = t[me] || {},
-      ot = t[other(me)] || {},
-      dur = x => (x && x.end ? fmt(x.end - x.start) : null),
-      op = other(me);
-    const wrap = (hud, area, foot) =>
-      `${head('Word Search')}<div class="wgw ws">${hud}<div class="wsarea">${area}</div>${foot}</div>`;
-    const blank = (id, over) =>
-      `<div class="ws-board pre" style="--n:${n}"><div class="ws-paper"><div class="ws-cells" id="${id}"></div></div>${over}</div>`;
-    /* pre-round screens: grid stays hidden (blank paper) until the clock runs */
-    if (!done && speed && !mt.start) {
-      const hud = `<div class="wghud">${wsAv(me, 0)}<div class="wgmid"><span class="wgcap">Speed round</span></div>${wsAv(op, ot.end ? dur(ot) : '–', ot.end ? 'finished' : ot.start ? 'playing' : 'not started')}</div>`;
-      return wrap(
-        hud,
-        blank(
-          'ws-pre',
-          `<div class="wsover"><h3>Speed round</h3><p class="m">${meta}</p><p>Your own copy, your own clock. ${ot.end ? `${nm(op)} finished in ${dur(ot)}.` : ot.start ? `${nm(op)} is playing now.` : `${nm(op)} hasn’t started yet.`}</p><button class="btn wgbtn" data-act="ws-go">Start my clock</button></div>`,
-        ),
-        '',
-      );
-    }
-    if (!done && wsTimed(g) && !g.endsAt) {
-      const r = g.ready || {};
-      const hud = `<div class="wghud">${wsAv(me, 0, r[me] ? 'ready' : '')}<div class="wgmid"><span class="wgcap${r[me] ? '' : ' go'}">${r[me] ? `Waiting for ${nm(op)}...` : 'Tap ready'}</span></div>${wsAv(op, 0, r[op] ? 'ready' : '')}</div>`;
-      const btn = r[me]
-        ? `<p class="wswait">Waiting for ${nm(op)}…</p><button class="btn ghost wsany" data-act="ws-clock">Start anyway</button>`
-        : `<button class="btn wgbtn" data-act="ws-ready">I’m ready</button>`;
-      return wrap(
-        hud,
-        blank(
-          'ws-pre',
-          `<div class="wsover"><h3>3-minute race</h3><p class="m">${meta}</p><p>${total} hidden words. Both tap Ready, then 3-2-1.</p>${wsReadyRow(g)}${btn}</div>`,
-        ),
-        '',
-      );
-    }
-    if (!done && wsCountdown(g)) {
-      const k = Math.ceil((g.endsAt - wsT(g) - now()) / 1000);
-      const hud = `<div class="wghud">${wsAv(me, 0)}<div class="wgmid"><span class="wgcap go">Get ready</span></div>${wsAv(op, 0)}</div>`;
-      return wrap(
-        hud,
-        blank(
-          'ws-pre',
-          `<div class="wscd"><b id="ws-cd" data-at="${g.endsAt - wsT(g)}">${Math.max(1, k)}</b><span>${total} words · 3 minutes</span></div>`,
-        ),
-        '',
-      );
-    }
-    const active = !done && !(speed && mt.end) && !wsOver(g);
-    const hintBtn = active
-      ? `<button class="wshint" data-act="ws-hint" aria-label="Hint"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 0-3.2 10c.6.5.9 1.1.9 1.8V15h4.6v-.7c0-.7.3-1.3.9-1.8A5.5 5.5 0 0 0 10 2.5z" fill="currentColor"/><rect x="7.6" y="16" width="4.8" height="1.8" rx=".9" fill="currentColor"/></svg><span>Hint</span></button>`
-      : '';
-    const om = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null;
-    let firstTip = false;
+function wsFinishHtml(g, html) {
+  for (const part of wsHtmlParts) {
     try {
-      firstTip = active && !Object.keys(own).length && !localStorage.getItem('gn2-ws-guide');
+      html = part(html, g);
     } catch (e) {
       report(e);
     }
-    /* HUD: You on the left, opponent on the right, status capsule + clock + hint in the middle */
-    let hud;
-    if (speed) {
-      const mine = Object.keys(own).length,
-        oc = Object.keys((g.sf || {})[op] || {}).length;
-      let mid;
-      if (done) {
-        const w = g.winner;
-        ui.g.doneT0 = ui.g.doneT0 || now();
-        mid = `<span class="wgcap res ${w === 'tie' ? 'tie' : w === me ? 'win' : 'lose'}" style="animation-delay:-${Math.min(450, now() - ui.g.doneT0)}ms">${w === 'tie' ? 'Tie game' : w === me ? 'You won!' : nm(w) + ' won'}</span>`;
-      } else if (mt.end) mid = `<span class="wgcap">${ot.end ? 'Finished' : 'Waiting for ' + nm(op) + '...'}</span>`;
-      else {
-        const base = firstTip ? 'Drag across a word' : `${mine} of ${total} found`;
-        mid = `<span class="wsmid${om ? ' ' + om.cls : ''}" id="ws-mid" data-base="${base}"${om ? ` style="animation-delay:-${Math.min(300, now() - om.t0)}ms"` : ''}>${om ? om.html : base}</span><div class="wsmidrow"><span class="wgcap timer" id="ws-timer" data-start="${mt.start}">${fmt(now() - mt.start)}</span>${hintBtn}</div>`;
-      }
-      hud = `<div class="wghud">${wsAv(me, mine, mt.end ? dur(mt) : `of ${total}`)}<div class="wgmid">${mid}</div>${wsAv(op, oc, ot.end ? dur(ot) : ot.start ? 'playing' : 'not started')}</div>`;
-    } else {
-      const c = wsCountsView(g);
-      let mid;
-      if (done) {
-        const w = g.winner;
-        ui.g.doneT0 = ui.g.doneT0 || now();
-        mid = `<span class="wgcap res ${w === 'tie' ? 'tie' : w === me ? 'win' : 'lose'}" style="animation-delay:-${Math.min(450, now() - ui.g.doneT0)}ms">${w === 'tie' ? 'Tie game' : w === me ? 'You won!' : nm(w) + ' won'}</span><span class="wsmeta">${g.resigned ? (g.resigned === me ? 'You' : nm(g.resigned)) + ' resigned' : c[me] + ' to ' + c[op]}</span>`;
-      } else {
-        const base = firstTip ? 'Drag across a word' : `${c.p1 + c.p2} of ${total} found`;
-        mid = `<span class="wsmid${om ? ' ' + om.cls : ''}" id="ws-mid" data-base="${base}"${om ? ` style="animation-delay:-${Math.min(300, now() - om.t0)}ms"` : ''}>${om ? om.html : base}</span><div class="wsmidrow">${wsTimed(g) ? wsRing(g) : `<div class="prog"><i class="${me}" style="width:${(c[me] / total) * 100}%"></i><i class="${op}" style="width:${(c[op] / total) * 100}%"></i></div>`}${hintBtn}</div>`;
-      }
-      hud = `<div class="wghud">${wsAv(me, c[me])}<div class="wgmid">${mid}</div>${wsAv(op, c[op])}</div>`;
+  }
+  return html;
+}
+function wsFinishDraw(g, finds, opening) {
+  for (const { part, whileOpening } of wsDrawParts) {
+    if (opening && !whileOpening) continue;
+    try {
+      part(g, finds);
+    } catch (e) {
+      report(e);
     }
-    /* board: cream paper, capsules under the letters, letters on top (no tiles, nothing animates on them) */
-    const tint = {};
-    g.words.forEach(p => {
-      const f = own[p.w];
-      if (!f) return;
-      for (let i = 0; i < p.w.length; i++) {
-        const id = (p.r + p.dr * i) * n + p.c + p.dc * i;
-        if (!tint[id]) tint[id] = f;
-      }
-    });
-    let cells = '';
-    for (let i = 0; i < n * n; i++)
-      cells += `<span class="cell${tint[i] ? ' f' + tint[i] : ''}" data-i="${i}">${g.letters[i] === 'Q' ? '<i class="wsq">Q</i>' : g.letters[i]}</span>`;
-    const seen = ui.g.seen || (ui.g.seen = {}),
-      init = ui.g.seenInit;
-    ui.g.fresh = [];
-    const ln = (p, cls) =>
-      `<line class="hl ${cls}" data-w="${p.w}" x1="${p.c + 0.5}" y1="${p.r + 0.5}" x2="${p.c + p.dc * (p.w.length - 1) + 0.5 + (p.w.length === 1 ? 0.001 : 0)}" y2="${p.r + p.dr * (p.w.length - 1) + 0.5}"/>`;
-    const lines = g.words
-      .map(p => {
-        const f = own[p.w];
-        if (!f) return done && !speed ? ln(p, 'gone') : '';
-        const prev = seen[p.w];
-        seen[p.w] = f;
-        if (init && prev !== f) ui.g.fresh.push({ p, f, prev });
-        return ln(p, f);
-      })
-      .join('');
-    ui.g.seenInit = true;
-    const st0 = active ? ui.g.wsStart : null;
-    if (!active) ui.g.wsStart = null;
-    const board = `<div class="ws-board" id="ws-board" style="--n:${n}"><div class="ws-paper"><svg class="ws-svg" viewBox="0 0 ${n} ${n}" preserveAspectRatio="none" aria-hidden="true">${lines}<circle id="ws-hint" class="hl-hint" r=".46" cx="0" cy="0" visibility="hidden"/><circle id="ws-dot" class="hl-dot" r=".43" cx="${st0 != null ? (st0 % n) + 0.5 : 0}" cy="${st0 != null ? Math.floor(st0 / n) + 0.5 : 0}" visibility="${st0 != null ? 'visible' : 'hidden'}"/><line id="ws-drag" class="hl drag" x1="0" y1="0" x2="0" y2="0" visibility="hidden"/></svg><div class="ws-cells" id="ws-grid">${cells}</div></div></div>`;
-    /* every word visible at once, in a stable order so a found chip ticks in place */
-    const chips = `<ul class="words wschips${g.words.length > 9 ? ' many' : ''}" id="ws-chips">${g.words
-      .map(p => {
-        const f = own[p.w] || (done && !speed ? 'gone' : '');
-        return `<li class="${f}" data-w="${p.w}">${p.w}</li>`;
-      })
-      .join('')}</ul>`;
-    const tip =
-      active && practice && !speed ? `<p class="wstip">Drag across a word. Tap ⇄ to play ${nm(op)}’s side.</p>` : '';
-    const foot = done
-      ? doneRow(g)
-          .replace('class="row"', 'class="row wgrow"')
-          .replace(/<button class="btn" data-act="ws-again">[^<]*<\/button>/, m => wgAgain(g, m))
-      : '';
-    return wrap(hud, board, chips + tip + foot);
-  },
+  }
+}
+
+G.ws = {
+  title: 'Word Search',
+  blurb: 'Race for hidden words. 50 themes or your own, four levels.',
+  live: g => g.status === 'active' && g.mode !== 'speed',
+  myMove: g => g.status === 'active' && (g.mode === 'speed' ? !(g.times && g.times[me] && g.times[me].end) : true),
+
   after(g) {
+    const finds = (ui.g.fresh || []).slice(),
+      opening = wsIsOpening();
+    if (!opening) this.drawn(g);
+    wsFinishDraw(g, finds, opening);
+  },
+  drawn(g) {
+    WordSearchStart.startTogether(g);
     ui.g.rc = (ui.g.rc || 0) + 1;
     wsCheckEnd(g);
     wsFit();
@@ -1488,7 +1226,8 @@ G.ws = {
           an.oncancel = hide;
         } else setTimeout(hide, 1800);
       }
-      if (window.WSJ9 && WSJ9.once('gn-ws-hinttip1')) wsMsg('Starts at the green ring', '', 2000);
+      if (window.WordSearchTimings && WordSearchTimings.once('gn-ws-hinttip1'))
+        wsMsg('Starts at the green ring', '', 2000);
     }
   },
 };
@@ -1501,18 +1240,10 @@ G.ws = {
 const WSB_PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
 const wsbRate = i => Math.min(1.5, 0.75 * Math.pow(2, WSB_PENT[Math.max(0, Math.min(i, WSB_PENT.length - 1))] / 12));
 function wsbNote(i, vol) {
-  try {
-    gnFx('pop', { pitch: wsbRate(i), vol: vol == null ? 0.85 : vol });
-  } catch (e) {
-    report(e);
-  }
+  gnFx('pop', { pitch: wsbRate(i), vol: vol == null ? 0.85 : vol });
 }
 function wsbBuzz(p) {
-  try {
-    navigator.vibrate && navigator.vibrate(p);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(p);
 }
 function wsCellAt(d, x, y) {
   const n = d.n,
@@ -1617,7 +1348,7 @@ function wsbPop(d, i) {
       easing: 'ease-out',
     });
 }
-/* live preview: the status pill carries the traced letters; green when they spell a hidden word */
+/* the status pill carries the traced letters; green when they spell a hidden word */
 function wsbPv(d) {
   const el = d.mid || (d.mid = document.getElementById('ws-mid'));
   if (!el) return;
@@ -1836,11 +1567,7 @@ function plainWsbMiss(d, geo, r, txt) {
               : '';
   if (html) wsMsg(html, 'wsn wsb-bad', kind === 'miss' ? 800 : 1300);
   else wsbPvOff();
-  try {
-    gnFx('tok', { pitch: kind === 'miss' ? 0.8 : kind === 'found' ? 1.2 : 1, vol: 1.25 });
-  } catch (e) {
-    report(e);
-  }
+  gnFx('tok', { pitch: kind === 'miss' ? 0.8 : kind === 'found' ? 1.2 : 1, vol: 1.25 });
   wsbBuzz(kind === 'miss' ? [30, 40, 30] : [20, 30, 20]);
   ui.g.wsbMiss = { geo, kind, w, cells: r && r.cells, amp: 6 / d.pitch, t0: performance.now() };
   wsbMissApply();
@@ -1860,16 +1587,7 @@ function wsbClaim(g, d, geo, r) {
   }
   ui.g.wsbSnap = { w: r.w.p.w, geo, t: performance.now() };
   wsMsg('<b>' + esc(r.w.p.w) + '</b>', 'wsb-pv hit', 900);
-  const o = gnSfx;
-  try {
-    gnSfx = function (k) {
-      if (k === 'tap') return;
-      return o.apply(this, arguments);
-    };
-    wsTry(g, ids[0], ids[ids.length - 1]);
-  } finally {
-    gnSfx = o;
-  }
+  wsTry(g, ids[0], ids[ids.length - 1], { silent: true });
 }
 function wsbRelease(g, d, s, e, geo, txt) {
   if (wsOver(g)) {
@@ -1992,11 +1710,7 @@ function endDrag(e) {
       if (d.end === d.start && !(r && r.kind === 'hit')) {
         wsFadeDrag();
         wsbPvOff();
-        try {
-          gnFx('tick', { vol: 0.8 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { vol: 0.8 });
       } else if (wsOver(g)) {
         wsbPvOff();
         wsTry(g, d.start, d.end);
@@ -2017,11 +1731,7 @@ function endDrag(e) {
         ui.g.wsStart = null;
         wsDot(null);
         wsbPvOff();
-        try {
-          gnFx('tick', { vol: 0.8 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { vol: 0.8 });
       } else {
         hide();
         ui.g.wsStart = null;
@@ -2044,37 +1754,22 @@ document.addEventListener('pointercancel', endDrag);
 document.addEventListener('lostpointercapture', endDrag);
 /* a render in the middle of a miss animation re-creates the capsule: put the animation back */
 {
-  const wsbAfter0 = G.ws.after;
-  G.ws.after = function (g) {
-    const r = wsbAfter0.apply(this, arguments);
+  wsOnDraw(() => {
     wsbMissApply();
-    return r;
-  };
+  });
 }
 /* Word Search: find moment, hint ring, avatars */
 (() => {
   const T = () => performance.now(),
     PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19],
     RM = () => {
-      try {
-        return GN_RM;
-      } catch (_) {
-        return false;
-      }
+      return GN_RM;
     };
   const fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     buzz = p => {
-      try {
-        navigator.vibrate && navigator.vibrate(p);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(p);
     };
   const q = s => document.querySelector(s);
   const at = (an, el) => {
@@ -2126,12 +1821,8 @@ document.addEventListener('lostpointercapture', endDrag);
               mi = Math.floor((L - 1) / 2),
               mid = q(`#ws-grid .cell[data-i="${(p.r + p.dr * mi) * n + p.c + p.dc * mi}"]`),
               chip = q(`#ws-chips li[data-w="${p.w}"]`);
-            try {
-              gnSparkle(mid, 8);
-              gnSparkle(chip, 5);
-            } catch (e) {
-              report(e);
-            }
+            gnSparkle(mid, 8);
+            gnSparkle(chip, 5);
           }, 0),
         );
     }
@@ -2187,7 +1878,7 @@ document.addEventListener('lostpointercapture', endDrag);
       const again = ln.__wsbT === a.t0;
       ln.__wsbT = a.t0;
       if (!a.col) {
-        const hc = window.WSJ && WSJ.hl ? WSJ.hl(ln) : null;
+        const hc = window.WordSearchJobs && WordSearchJobs.hl ? WordSearchJobs.hl(ln) : null;
         if (hc) {
           a.col = hc[0];
           a.sw = hc[1];
@@ -2203,7 +1894,7 @@ document.addEventListener('lostpointercapture', endDrag);
         at(
           mk(
             ln.animate(
-              (window.WSJ9 && WSJ9.ramp('rgb(255,224,112)', col, 'stroke')) || [
+              (window.WordSearchTimings && WordSearchTimings.ramp('rgb(255,224,112)', col, 'stroke')) || [
                 { stroke: 'rgb(255,224,112)' },
                 { stroke: col },
               ],
@@ -2241,7 +1932,7 @@ document.addEventListener('lostpointercapture', endDrag);
         });
       if (!cagain && el < 160) {
         if (!a.cbg) {
-          const kc = window.WSK && WSK.chip ? WSK.chip(chip) : null;
+          const kc = window.WordSearchTouch && WordSearchTouch.chip ? WordSearchTouch.chip(chip) : null;
           if (kc) {
             a.cbg = kc[0];
             a.cfg = kc[1];
@@ -2252,7 +1943,7 @@ document.addEventListener('lostpointercapture', endDrag);
           }
         }
         {
-          const K = window.WSJ9 && WSJ9.chipKF('#FFF4DC', '#4A2C12', a.cbg, a.cfg);
+          const K = window.WordSearchTimings && WordSearchTimings.chipKF('#FFF4DC', '#4A2C12', a.cbg, a.cfg);
           if (K) {
             at(mk(chip.animate(K[0], { duration: 160, easing: 'ease-out' })), el);
             at(mk(chip.animate(K[1], { duration: 160, easing: 'ease-out' })), el);
@@ -2324,7 +2015,7 @@ document.addEventListener('lostpointercapture', endDrag);
       if (t >= s.until) {
         delete M[p];
         if (fc && fc.dataset.m) {
-          if (window.WSH && WSH.face) WSH.face(fc, face(p), '');
+          if (window.WordSearchHud && WordSearchHud.face) WordSearchHud.face(fc, face(p), '');
           else fc.innerHTML = face(p);
           delete fc.dataset.m;
         }
@@ -2332,7 +2023,7 @@ document.addEventListener('lostpointercapture', endDrag);
       }
       if (!fc) continue;
       if (fc.dataset.m !== s.m) {
-        if (window.WSH && WSH.face) WSH.face(fc, face(p, s.m), s.m);
+        if (window.WordSearchHud && WordSearchHud.face) WordSearchHud.face(fc, face(p, s.m), s.m);
         else fc.innerHTML = face(p, s.m);
         fc.dataset.m = s.m;
       }
@@ -2455,10 +2146,7 @@ document.addEventListener('lostpointercapture', endDrag);
     hintApply();
   }
   /* wrappers */
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    const fresh = (ui.g.fresh || []).slice();
-    const r = after0.apply(this, arguments);
+  wsOnDraw((g, fresh) => {
     const F = ui.g.wsbF || (ui.g.wsbF = {}),
       t = T();
     fresh.forEach(({ p, f, prev }) => {
@@ -2493,8 +2181,7 @@ document.addEventListener('lostpointercapture', endDrag);
     }
     moods();
     hintApply();
-    return r;
-  };
+  });
   const act0 = G.ws.act;
   const shown = h => !!h && h.getAttribute('visibility') === 'visible';
   G.ws.act = function (a, t, g) {
@@ -2558,9 +2245,9 @@ setInterval(() => {
 /* clocks tick once a second (no transitions on the ring) */
 setInterval(() => {
   const el = document.getElementById('ws-timer');
-  if (el && !(window.WSD && WSD.clock)) el.textContent = fmt(now() - +el.dataset.start);
+  if (el && !(window.WordSearchDraw && WordSearchDraw.clock)) el.textContent = fmt(now() - +el.dataset.start);
   const ring = document.getElementById('ws-ring');
-  if (ring && ring.dataset.end && !(window.WSD && WSD.clock)) {
+  if (ring && ring.dataset.end && !(window.WordSearchDraw && WordSearchDraw.clock)) {
     const T = +ring.dataset.total,
       left = Math.max(0, +ring.dataset.end - now()),
       C = 2 * Math.PI * 16,

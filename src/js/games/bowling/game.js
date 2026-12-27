@@ -195,28 +195,16 @@ function bowlScore(rolls, N) {
   return { fr, mk, tot };
 }
 const bowlSeenGet = id => {
-  try {
-    return localStorage.getItem('gn-bowl-seen-' + id);
-  } catch (_) {
-    return null;
-  }
+  return Saved.get('gn-bowl-seen-' + id);
 };
 const bowlSeenSet = (id, sid) => {
-  try {
-    localStorage.setItem('gn-bowl-seen-' + id, sid);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-bowl-seen-' + id, sid);
 };
 let BWHINT = null;
 const bowlHintDone = () => {
   if (BWHINT === false) return;
   BWHINT = false;
-  try {
-    localStorage.setItem('gn-hint-bowl', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-bowl', '1');
 };
 const BOARD = x => 10 + (x * 40) / 39;
 /*
@@ -610,8 +598,8 @@ function bowlBallSprite(col0, refl) {
     y = R,
     r = R - 1;
   if (String(col0).startsWith('3d|')) {
-    /* GNI3 real 3D ball */ const q = String(col0).split('|'),
-      im = window.GNI3S && GNI3S(q[1], q[2], q[3], GNI3O.bowl);
+    /* itemPictures real 3D ball */ const q = String(col0).split('|'),
+      im = window.itemPicture && itemPicture(q[1], q[2], q[3], itemSpin.bowl);
     if (!im) return bowlBallSprite(q[2] + '|' + q[1].slice(3), refl);
     const s = N * 1.1;
     c.drawImage(im, (N - s) / 2, (N - s) / 2, s, s);
@@ -1221,18 +1209,6 @@ G.bowl = {
   modal() {
     return `<h2>New Bowling</h2><p class="sub">Five frames each. Drag the ball to aim, swipe up to bowl.</p>${startRow('bowl')}`;
   },
-  async start(n) {
-    await create(
-      base('bowl', {
-        n: n || ui.opt.bowl.n || 5,
-        rolls: { p1: [], p2: [] },
-        pins: Array(10).fill(1),
-        turn: me,
-        lastShot: null,
-        msg: '',
-      }),
-    );
-  },
   myMove: g => g.status === 'active' && g.turn === me,
   sub(g) {
     const p = bowlPos(g.rolls[me] || [], g.n),
@@ -1462,14 +1438,10 @@ G.bowl = {
         kind = 'gutter';
       } else if (k === 0) t = '0 PINS';
       else t = `${k} PIN${k === 1 ? '' : 'S'}!`;
-      try {
-        if (kind === 'strike' || kind === 'double' || kind === 'turkey') {
-          gnImpact('heavy');
-          navigator.vibrate([30, 40, 60]);
-        } else if (kind === 'spare') gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+      if (kind === 'strike' || kind === 'double' || kind === 'turkey') {
+        gnImpact('heavy');
+        navigator.vibrate([30, 40, 60]);
+      } else if (kind === 'spare') gnImpact('light');
       return {
         txt: t,
         col,
@@ -1655,12 +1627,9 @@ G.bowl = {
                 ? 'Gutter ball'
                 : 'Miss'
               : `${k} pin${k === 1 ? '' : 's'}`;
-        if (strike)
-          try {
-            navigator.vibrate && navigator.vibrate([20, 40, 20]);
-          } catch (e) {
-            report(e);
-          }
+        if (strike) {
+          navigator.vibrate([20, 40, 20]);
+        }
         const ls0 = g.lastShot,
           prevShot =
             prev.ball > 1 && ls0 && ls0.by === me
@@ -1899,11 +1868,11 @@ G.bowl = {
         showBall = (pl && !pl.gone && by > -8) || live,
         gut = pl && pl.run.gutter && by < 170;
       const _bp = pl ? pl.byP : me,
-        _b3 = window.GNGL3 && GNGL3(_bp, 'bowl');
+        _b3 = window.wornGlove3d && wornGlove3d(_bp, 'bowl');
       const ballCol =
-        _b3 && GNI3P(_bp, 'bowl', GNI3O.bowl)
+        _b3 && playerItemPicture(_bp, 'bowl', itemSpin.bowl)
           ? ['3d', _b3.id, _b3.c, _b3.f].join('|')
-          : (PCOL[_bp] || '#333') + (window.GNGL ? GNGL(_bp, 'bowl') : '');
+          : (PCOL[_bp] || '#333') + (window.wornGlove ? wornGlove(_bp, 'bowl') : '');
       const bp = bwP(bx, by, 0),
         br = 4.2 * A * bp[2],
         bcy = bp[1] - br * (gut ? 0.55 : 1);

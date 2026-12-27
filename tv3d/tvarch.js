@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -18,7 +18,7 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK;
+    K = window.SwingKit;
   if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -120,8 +120,8 @@ if (
 
   /* the TV */
   let W = null;
-  window.__ar = () => W;
-  if (!window.GNCR && !document.getElementById('gncrjs')) {
+
+  if (!window.CrowdReactions && !document.getElementById('gncrjs')) {
     const q = document.createElement('script');
     q.id = 'gncrjs';
     q.src =
@@ -147,7 +147,7 @@ if (
       x.fillRect(0, 0, w, h);
     });
     scene.fog = new T.Fog('#cdeeff', 40, 160);
-    const SCN1 = window.SCN ? SCN : null;
+    const SCN1 = window.SceneryPainter ? SceneryPainter : null;
     if (SCN1) {
       SCN1.sky(T, scene, { r: 260, seed: 5, clouds: 10, turn: 0.5 });
       scene.fog.near = 90;
@@ -168,7 +168,7 @@ if (
     scene.add(sun, sun.target);
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN(T, R, scene, { ds: 1.4, env: 0.16, hm: 1, cast: 1 });
+        window.finishLook && finishLook(T, R, scene, { ds: 1.4, env: 0.16, hm: 1, cast: 1 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -239,7 +239,7 @@ if (
     }
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN.blobs(T, scene, scene.userData.gfB, [0.8, -0.6], 0.5);
+        window.finishLook && finishLook.blobs(T, scene, scene.userData.gfB, [0.8, -0.6], 0.5);
       } catch (error) {
         report(error);
       }
@@ -357,7 +357,9 @@ if (
     // the reticle on the target plane
     const ret = new T.Group(),
       flat = (color, order) =>
-        Object.assign(new T.MeshBasicMaterial({ color, depthTest: false, transparent: true, toneMapped: false }), { order });
+        Object.assign(new T.MeshBasicMaterial({ color, depthTest: false, transparent: true, toneMapped: false }), {
+          order,
+        });
     const sightRim = flat('#ffffff', 6),
       sightM = flat('#F2559A', 7);
     const part = (geo, m, x, y, turn) => {
@@ -626,10 +628,10 @@ if (
         f.cut = true;
         {
           const S9 = L.state && L.state.pub;
-          if (window.GNCR && S9 && S9.phase === 'fly')
-            GNCR.cue(W, f.ar.v >= 9 ? 'win' : f.ar.v >= 4 ? 'clap' : 'sad', S9.P[S9.cur], S9.P, 1500);
+          if (window.CrowdReactions && S9 && S9.phase === 'fly')
+            CrowdReactions.cue(W, f.ar.v >= 9 ? 'win' : f.ar.v >= 4 ? 'clap' : 'sad', S9.P[S9.cur], S9.P, 1500);
         }
-        if (f.ar.v > 0 && window.GNCR && GNCR.on())
+        if (f.ar.v > 0 && window.CrowdReactions && CrowdReactions.on())
           camTo(
             [f.ar.x * 0.9 + 0.16, TY + f.ar.y * 0.9 + 0.2, -W.D + 1.55],
             [f.ar.x * 0.9 - 0.16, TY + f.ar.y * 0.9 - 0.06, -W.D + 0.1],
@@ -648,12 +650,12 @@ if (
     W.cam.position.copy(W.camP);
     W.cam.lookAt(W.camL);
     try {
-      if (window.GN3DG && W.nrBow) nrBowFrame();
+      if (window.GamePlayers3d && W.nrBow) nrBowFrame();
     } catch (error) {
       report(error);
     }
-    (window.GNB && window.GNB(W.T, W.scene), W.R.render(W.scene, W.cam));
-    if (window.GNCR) GNCR.frame(W, performance.now());
+    (window.batchDrawing && window.batchDrawing(W.T, W.scene), W.R.render(W.scene, W.cam));
+    if (window.CrowdReactions) CrowdReactions.frame(W, performance.now());
   }
   function camTo(p, l, snap) {
     const T = W.T;
@@ -684,13 +686,9 @@ if (
     } catch (error) {
       report(error);
     }
-    try {
-      if (ar && ar.v >= 10) L.sfx('win');
-      else if (ar && ar.v >= 8) L.sfx('ding');
-      else if (ar && ar.v === 0) L.sfx('wrong');
-    } catch (error) {
-      report(error);
-    }
+    if (ar && ar.v >= 10) L.sfx('win');
+    else if (ar && ar.v >= 8) L.sfx('ding');
+    else if (ar && ar.v === 0) L.sfx('wrong');
   }
   function clearArrows() {
     for (const m of W.arrows) W.scene.remove(m);
@@ -712,11 +710,7 @@ if (
       b = hitPoint(T, ar, W.D);
     W.fly = { m, a, b, ar, t0: performance.now(), dur: 900 + W.D * 18, arc: (0.25 * W.D) / 20 };
     W.drawOn = false;
-    try {
-      L.sfx('whoosh');
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('whoosh');
   }
   /*
    * on the "your turn" view the archer is your own 3D character at the shooting line, side-on, bow up
@@ -766,18 +760,18 @@ if (
     return b;
   }
   function nrArch(S) {
-    if (!window.GN3DG || !GN3DG.fig || !W) return;
+    if (!window.GamePlayers3d || !GamePlayers3d.fig || !W) return;
     const p = S.pub,
       cur = p.P[p.cur],
       T = W.T;
     if (p.phase !== 'turn') {
-      GN3DG.hideAll(W);
+      GamePlayers3d.hideAll(W);
       if (W.nrBow) W.nrBow.visible = false;
-      if (p.phase === 'tally' && GN3DG.ready && cur) {
+      if (p.phase === 'tally' && GamePlayers3d.ready && cur) {
         const tt = p.arrows.reduce((a, b) => a + b.v, 0),
-          r1 = GN3DG.rec(W, cur);
+          r1 = GamePlayers3d.rec(W, cur);
         if (r1 && r1.p.over === NRBOW) r1.p.over = null;
-        const g = GN3DG.fig(W, cur, tt < 9 ? 'sad' : tt >= 26 ? 'win' : 'cheer', { h: 1.62, yaw: 0 });
+        const g = GamePlayers3d.fig(W, cur, tt < 9 ? 'sad' : tt >= 26 ? 'win' : 'cheer', { h: 1.62, yaw: 0 });
         if (g) {
           g.position.set(W.cam.aspect < 1 ? 1.12 : 1.45, 0, -W.D + 0.45);
           const fl = W.scene.userData.fill;
@@ -793,14 +787,14 @@ if (
     p.P.forEach((s, i) => {
       const me = s === cur;
       if (!me) {
-        const r0 = GN3DG.rec(W, s);
+        const r0 = GamePlayers3d.rec(W, s);
         if (r0) r0.wrap.visible = false;
         return;
       }
-      const g = GN3DG.fig(W, s, 'idle', { h: 1.62, yaw: me ? Math.PI / 2 : Math.PI * 0.9 });
+      const g = GamePlayers3d.fig(W, s, 'idle', { h: 1.62, yaw: me ? Math.PI / 2 : Math.PI * 0.9 });
       if (!g) return;
       any = true;
-      const r = GN3DG.rec(W, s);
+      const r = GamePlayers3d.rec(W, s);
       if (me) {
         g.position.set(0, 0, 0.15);
         r.p.over = NRBOW;
@@ -844,13 +838,13 @@ if (
       if (W && W.nrBow) W.nrBow.visible = false;
       return;
     }
-    const hp = GN3DG.hand(W, W.nrBowS, 'L');
+    const hp = GamePlayers3d.hand(W, W.nrBowS, 'L');
     if (!hp) return;
     W.nrBow.position.copy(hp);
     W.nrBow.quaternion.copy(W.nrBowG.quaternion).multiply(W.nrBowQ);
   }
   function sync(S) {
-    window.GNWAIT = () =>
+    window.resultDelay = () =>
       !!(
         L.state &&
         L.state.key === 'tvarch' &&
@@ -887,7 +881,7 @@ if (
       W.seenK = p.k;
     }
     W.mode = ph;
-    if (ph !== 'fly' && window.GNCR) GNCR.stop(W);
+    if (ph !== 'fly' && window.CrowdReactions) CrowdReactions.stop(W);
     if (p.aim && !W.liveAim) W.aim = { x: p.aim.x, y: p.aim.y };
     if (ph !== 'aim') {
       W.liveAim = false;
@@ -895,7 +889,7 @@ if (
       W.draw = 0;
     }
     if (ph === 'setup') camTo([4, 2.6, 6], [0, 1.4, -W.D * 0.5], !W.camT);
-    else if (ph === 'tally' && window.GN3DG && GN3DG.ready) {
+    else if (ph === 'tally' && window.GamePlayers3d && GamePlayers3d.ready) {
       {
         const up = W.cam.aspect < 1;
         camTo(
@@ -964,7 +958,7 @@ if (
       : ''; /* shared score panel */
     const last = p.arrows.length ? p.arrows[p.arrows.length - 1] : null,
       hit = !W || !W.fly || W.fly.hit;
-    const mood = !last || !hit ? 'happy' : last.v === 0 || last.v <= 4 ? 'sad' : last.v >= 9 ? 'cheer' : 'happy';
+
     const fig = ''; // the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + windTxt(p.wind) + fig;
     if (p.phase === 'aim') {
@@ -1162,7 +1156,7 @@ if (
         const gm = document.getElementById('gm');
         if (gm) {
           gm.__hk = null;
-          GV.tvarch.ph(gm, S);
+          GameViews.tvarch.ph(gm, S);
         }
       }
     } catch (error) {
@@ -1184,9 +1178,7 @@ if (
       bind(el, S, me);
     }
     const tip = el.querySelector('.arpad span'),
-      t = K.MO.ok
-        ? 'Tilt your phone or slide your finger to aim'
-        : 'Slide your finger to aim';
+      t = K.MO.ok ? 'Tilt your phone or slide your finger to aim' : 'Slide your finger to aim';
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.armoh'),
       mr = K.motionRow('aim', 'Slide your finger on the button to aim.');
@@ -1330,11 +1322,7 @@ if (
     pad.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (hold) return;
-      try {
-        pad.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(pad, e.pointerId);
       if (K.needPerm() && !K.MO.ok && !K.MO.asked) K.askMotion();
       hold = { id: e.pointerId, t0: performance.now(), x: e.clientX, y: e.clientY, d: 0 };
       pad.classList.add('dn');

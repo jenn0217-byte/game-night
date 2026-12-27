@@ -1,29 +1,22 @@
 // Puts src/ together into the one page that players download: node tools/build.js [out file]
 'use strict';
 const fs = require('fs'), path = require('path');
+const { read, listed, joinFiles, appScript } = require('./build/join');
 const { minifyScript, minifyStyle } = require('./build/minify');
 const { sendGamesLater } = require('./build/later');
 
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src');
-const read = file => fs.readFileSync(path.join(SRC, file), 'utf8');
+const ROOT = path.join(__dirname, '..');
 
-/* The files of the app share one scope: src/app-files.txt lists them in the order they run.
-   Files under before/ run before that scope opens. */
-function appScript() {
-  const files = read('app-files.txt').split('\n').filter(Boolean);
-  const join = list => list.map(name => read(`js/${name}.js`)).join('');
-  const early = files.filter(name => name.startsWith('before/')), app = files.filter(name => !name.startsWith('before/'));
-  return `${join(early)}(function(){${join(app)}})();\n`;
-}
+const script = file => (file.endsWith('.txt') ? joinFiles(listed('js/' + file)) : read('js/' + file));
 
-/* <!-- css x.css -->, <!-- js x.js --> and <!-- app --> in src/index.html become the files they name */
+/* <!-- css x.css -->, <!-- js x.js --> and <!-- app --> in src/index.html become the files they name; x.txt is a list of files */
 async function assemble() {
   const parts = read('index.html').split(/<!-- (css|js|app)(?: (\S+))? -->\n/);
   let page = parts[0];
   for (let i = 1; i < parts.length; i += 3) {
     const [kind, file, after] = [parts[i], parts[i + 1], parts[i + 2]];
     if (kind === 'css') page += `<style data-css="${file}">${minifyStyle(read('css/' + file), file)}</style>`;
-    else page += `<script>${await minifyScript(kind === 'app' ? appScript() : read('js/' + file), file || 'app')}</script>`;
+    else page += `<script>${await minifyScript(kind === 'app' ? appScript() : script(file), file || 'app')}</script>`;
     page += after;
   }
   return page;

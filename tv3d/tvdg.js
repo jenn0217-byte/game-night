@@ -179,8 +179,24 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     if (p.phase === 'result' && p.last)
       L.moment(
         p.last.ok
-          ? { key: `${p.gid}:${p.k}`, seat: p.last.by, word: 'Got it!', note: p.streak > 1 ? `${p.streak} in a row` : `It is ${p.last.word}`, x: 27, y: 88, ms: 3000 }
-          : { key: `${p.gid}:${p.k}`, word: 'So close!', note: `It was ${p.last.word}`, tone: 'bad', x: 27, y: 88, ms: 3000 },
+          ? {
+              key: `${p.gid}:${p.k}`,
+              seat: p.last.by,
+              word: 'Got it!',
+              note: p.streak > 1 ? `${p.streak} in a row` : `It is ${p.last.word}`,
+              x: 27,
+              y: 88,
+              ms: 3000,
+            }
+          : {
+              key: `${p.gid}:${p.k}`,
+              word: 'So close!',
+              note: `It was ${p.last.word}`,
+              tone: 'bad',
+              x: 27,
+              y: 88,
+              ms: 3000,
+            },
       );
   }
   /* the drawing arrives a few times a second: the new bit of each line is drawn on, so it looks like a moving pen */
@@ -197,13 +213,10 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
       let start = 0;
       for (let j = 2; j < had; j += 2) start += Math.hypot(k.p[j] - k.p[j - 2], k.p[j + 1] - k.p[j - 1]);
       const full = path.getTotalLength();
-      path.animate(
-        [
-          { strokeDasharray: `${start} ${full + 9}` },
-          { strokeDasharray: `${full} ${full + 9}` },
-        ],
-        { duration: 330, easing: 'linear' },
-      );
+      path.animate([{ strokeDasharray: `${start} ${full + 9}` }, { strokeDasharray: `${full} ${full + 9}` }], {
+        duration: 330,
+        easing: 'linear',
+      });
     });
   }
   const D = { k: null, strokes: [], cur: null, c: 0, s: 1, fill: [], fk: null, sentAt: 0 };
@@ -443,14 +456,10 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 
 /* own class names: they clashed with another game played on the same phone */
 (function () {
-  try {
-    if (document.getElementById('ptc-dg')) return;
-    var st = document.createElement('style');
-    st.id = 'ptc-dg';
-    st.textContent =
-      '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .bk button{height:clamp(46px,7.4vh,66px)}.ddph .words button{padding:clamp(14px,2.6vh,24px) 18px}.ddph .row3 .btn2,.ddph .own .btn2{padding:clamp(10px,1.7vh,16px) 16px}.ddph .dgsee.sm{width:min(100%,38vh)}.ddph .wait.tall{min-height:56vh}.ddph .wait .fig{height:min(34vh,280px);justify-self:center}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('ptc-dg')) return;
+  var st = document.createElement('style');
+  st.id = 'ptc-dg';
+  st.textContent =
+    '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .bk button{height:clamp(46px,7.4vh,66px)}.ddph .words button{padding:clamp(14px,2.6vh,24px) 18px}.ddph .row3 .btn2,.ddph .own .btn2{padding:clamp(10px,1.7vh,16px) 16px}.ddph .dgsee.sm{width:min(100%,38vh)}.ddph .wait.tall{min-height:56vh}.ddph .wait .fig{height:min(34vh,280px);justify-self:center}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
+  (document.head || document.documentElement).appendChild(st);
 })();

@@ -1,7 +1,7 @@
 /* Word Search: one fixed layout, the person's colours, faces on the ready screen */
 (() => {
-  const WSA = (window.WSA = window.WSA || {}),
-    WSC = (window.WSC = {});
+  const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
+    WordSearchLayout = (window.WordSearchLayout = {});
   const P = () => performance.now();
   /* colours: everything is derived from the colour the person picked */
   const hex = c => {
@@ -58,7 +58,7 @@
     }
     return (COLC[c] = { fill: rgb(fill), ink: rgb(ink), txt: rgb(txt), deep: rgb(mix(fill, BLACK, 0.38)) });
   }
-  WSC.cols = cols;
+  WordSearchLayout.cols = cols;
   /* a found letter can sit where the two players' capsules cross: its ink must read there too */
   const PAIR = {};
   function pairTxt(c1, c2) {
@@ -107,7 +107,8 @@
   const BULB =
     '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5a5.5 5.5 0 0 0-3.2 10c.6.5.9 1.1.9 1.8V15h4.6v-.7c0-.7.3-1.3.9-1.8A5.5 5.5 0 0 0 10 2.5z" fill="currentColor"/><rect x="7.6" y="16" width="4.8" height="1.8" rx=".9" fill="currentColor"/></svg>';
   const metaOf = g => `${WS_THEMES[g.theme]?.label || ''} · ${WS_DIFF[g.diff]?.label || ''}`;
-  const durOf = x => (x && x.end ? (WSA.ten ? WSA.ten(x.end - x.start) : fmt(x.end - x.start)) : null);
+  const durOf = x =>
+    x && x.end ? (WordSearchStart.ten ? WordSearchStart.ten(x.end - x.start) : fmt(x.end - x.start)) : null;
 
   /* the two faces with their state, used by the ready card and the Speed start card */
   const vsRow = (g, stat) => {
@@ -144,16 +145,16 @@
     const C = ensureFit(g),
       ok = !!C && C.gid === g.id;
     const fs = ok ? `height:${C.H}px;--B:${C.B}px;--cs:${done ? C.csD || 1 : C.cs};` : '',
-      hd = WSC.head(),
+      hd = WordSearchLayout.head(),
       cv = colVars();
     ui.g.wscHead = hd;
     ui.g.wscCols = cv;
     /* the class never changes (the shell reads it for the bar colour); state goes in data attributes */
     return (ui.g.wscHtml = `${hd}<div class="wgw ws wsc" data-gid="${g.id}" data-st="${st}"${done && ok && !C.csD ? ' data-nc="1"' : ''} style="${fs}${cv}">${hud}<div class="wsarea">${board}</div><div class="wstray">${tray}</div></div>`);
   }
-  WSC.colVars = colVars;
+  WordSearchLayout.colVars = colVars;
   /* the shared game bar; the "here" word gets its own element so narrow phones can hide it (it was 0 px text) */
-  WSC.head = () => head('Word Search').replace('</i>here</span>', '</i><b>here</b></span>');
+  WordSearchLayout.head = () => head('Word Search').replace('</i>here</span>', '</i><b>here</b></span>');
   /* who owns what on screen, which letters are tinted, which finds are new since the last look */
   function scan(g) {
     const n = g.n,
@@ -181,11 +182,11 @@
     ui.g.wscTint = tint;
     return { own, tint };
   }
-  WSC.scan = scan;
-  WSC.stOf = g => {
+  WordSearchLayout.scan = scan;
+  WordSearchLayout.stOf = g => {
     const speed = g.mode === 'speed',
       mt = (g.times || {})[me] || {},
-      gated = !!(WSA.gated && WSA.gated(g)),
+      gated = !!(WordSearchStart.gated && WordSearchStart.gated(g)),
       at = gated ? wsGoAt(g) : 0;
     return g.status === 'done'
       ? 'done'
@@ -197,17 +198,18 @@
             ? 'cd'
             : 'play';
   };
-  WSC.activeOf = g => g.status === 'active' && !(g.mode === 'speed' && ((g.times || {})[me] || {}).end) && !wsOver(g);
-  WSC.lineAttrs = p => ({
+  WordSearchLayout.activeOf = g =>
+    g.status === 'active' && !(g.mode === 'speed' && ((g.times || {})[me] || {}).end) && !wsOver(g);
+  WordSearchLayout.lineAttrs = p => ({
     x1: String(p.c + 0.5),
     y1: String(p.r + 0.5),
     x2: String(p.c + p.dc * (p.w.length - 1) + 0.5 + (p.w.length === 1 ? 0.001 : 0)),
     y2: String(p.r + p.dr * (p.w.length - 1) + 0.5),
   });
-  WSC.baseOf = (g, own) => {
+  WordSearchLayout.baseOf = (g, own) => {
     let firstTip = false;
     try {
-      firstTip = WSC.activeOf(g) && !Object.keys(own).length && !localStorage.getItem('gn2-ws-guide');
+      firstTip = WordSearchLayout.activeOf(g) && !Object.keys(own).length && !Saved.get('gn2-ws-guide');
     } catch (e) {
       report(e);
     }
@@ -225,12 +227,12 @@
       t = g.times || {},
       mt = t[me] || {},
       ot = t[op] || {},
-      active = WSC.activeOf(g);
+      active = WordSearchLayout.activeOf(g);
     const hintBtn = active
       ? `<button class="wshint" data-act="ws-hint" aria-label="Hint">${BULB}<span>Hint</span></button>`
       : '';
     const om = ui.g.oppMsg && ui.g.oppMsg.until > now() ? ui.g.oppMsg : null,
-      base = WSC.baseOf(g, own);
+      base = WordSearchLayout.baseOf(g, own);
     const cap = `<span class="wsmid${om ? ' ' + om.cls : ''}" id="ws-mid" data-base="${base}"${om ? ` style="animation-delay:-${Math.min(300, now() - om.t0)}ms"` : ''}>${om ? om.html : base}</span>`;
     if (speed) {
       const mine = Object.keys(own).length,
@@ -259,7 +261,7 @@
         `<div class="wsmidrow">${wsTimed(g) ? wsRing(g) : `<div class="prog"><i class="${me}" style="width:${pw[me]}"></i><i class="${op}" style="width:${pw[op]}"></i></div>`}${hintBtn}</div>`,
     };
   }
-  WSC.playHud = playHud;
+  WordSearchLayout.playHud = playHud;
   function doneMid(g) {
     const w = g.winner,
       op = other(me),
@@ -271,8 +273,8 @@
       `<span class="wsmeta">${g.resigned ? (g.resigned === me ? 'You' : nm(g.resigned)) + ' resigned' : c[me] + ' to ' + c[op]}</span>`
     );
   }
-  WSC.doneMid = doneMid;
-  G.ws.view = function (g) {
+  WordSearchLayout.doneMid = doneMid;
+  const screenOf = g => {
     const n = g.n,
       speed = g.mode === 'speed',
       done = g.status === 'done',
@@ -281,9 +283,9 @@
     const t = g.times || {},
       mt = t[me] || {},
       ot = t[op] || {};
-    const gated = !!(WSA.gated && WSA.gated(g)),
+    const gated = !!(WordSearchStart.gated && WordSearchStart.gated(g)),
       at = gated ? wsGoAt(g) : 0;
-    const st = WSC.stOf(g);
+    const st = WordSearchLayout.stOf(g);
     const hudOf = (a, mid, b) => `<div class="wghud">${a}<div class="wgmid">${mid}</div>${b}</div>`;
     /* before the start: the real grid is in the page already, under an opaque cover */
     if (st === 'ready' || st === 'cd' || st === 'spre') {
@@ -328,15 +330,11 @@
     }
     /* the grid (playing, finished my Speed copy, time up, done) */
     /* the board that waited under the cover becomes the live board: same nodes, only the cover goes */
-    try {
-      const pb = document.getElementById('ws-bpre');
-      if (pb && pb.closest('#view')) {
-        pb.id = 'ws-board';
-        const pc = document.getElementById('ws-pre');
-        if (pc) pc.id = 'ws-grid';
-      }
-    } catch (e) {
-      report(e);
+    const pb = document.getElementById('ws-bpre');
+    if (pb && pb.closest('#view')) {
+      pb.id = 'ws-board';
+      const pc = document.getElementById('ws-pre');
+      if (pc) pc.id = 'ws-grid';
     }
     const { own, tint } = scan(g),
       active = !done && !(speed && mt.end) && !wsOver(g);
@@ -350,7 +348,7 @@
     for (let i = 0; i < n * n; i++)
       cells += `<span class="cell${tint[i] ? ' f' + tint[i] : ''}" data-i="${i}">${g.letters[i] === 'Q' ? '<i class="wsq">Q</i>' : g.letters[i]}</span>`;
     const ln = (p, cls) => {
-      const a = WSC.lineAttrs(p);
+      const a = WordSearchLayout.lineAttrs(p);
       return `<line class="hl ${cls}" data-w="${p.w}" x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}"/>`;
     };
     const lines = g.words
@@ -364,11 +362,6 @@
     let foot = '';
     if (done) {
       const r = wgRematchOf(g);
-      let nmS = '';
-      if (r && r.by !== me) {
-        const s = nameOf(r.by);
-        nmS = s.length <= 9 ? esc(s) + '’s ' : '';
-      }
       const main = !r
         ? `<button class="btn wgbtn" data-act="ws-again">Play again</button>`
         : r.by === me
@@ -384,6 +377,10 @@
       chipsHtml(g, own, done && !speed ? 'gone' : '') + foot,
       done,
     );
+  };
+  G.ws.view = g => {
+    WordSearchStart.settleFit(g);
+    return wsFinishHtml(g, screenOf(g));
   };
 
   /* fit: measured once per game and screen size; after that the view writes the numbers itself */
@@ -405,8 +402,8 @@
     mcv.font = geo.font;
     return g.words.map(
       p =>
-        mcv.measureText(window.WSJ9 ? WSJ9.disp(p.w, g) : p.w).width +
-        geo.ls * (window.WSJ9 ? WSJ9.disp(p.w, g) : p.w).length +
+        mcv.measureText(window.WordSearchTimings ? WordSearchTimings.disp(p.w, g) : p.w).width +
+        geo.ls * (window.WordSearchTimings ? WordSearchTimings.disp(p.w, g) : p.w).length +
         geo.padX,
     );
   }
@@ -460,7 +457,7 @@
       C.key = key;
       C.gid = g.id;
       C.est = 1;
-      WSC.ests = (WSC.ests || 0) + 1;
+      WordSearchLayout.ests = (WordSearchLayout.ests || 0) + 1;
       return (ui.g.wscFit = C);
     } catch (_) {
       return null;
@@ -476,25 +473,21 @@
       if (C0.est && !C0.chk) {
         C0.chk = 1;
         setTimeout(() => {
-          try {
-            const g2 = cur(),
-              w = document.querySelector('#view .wgw.ws.wsc'),
-              ul = w && w.querySelector('#ws-chips'),
-              tr = w && w.querySelector('.wstray');
-            if (!g2 || g2.id !== g.id || !ul || !tr || ui.g.wscFit !== C0 || drag) return;
-            if (
-              (ul.offsetHeight && ul.offsetHeight > tr.clientHeight - TPAD + 1 + (g2.status === 'done' ? -FOOT : 0)) ||
-              tr.getBoundingClientRect().bottom >
-                w.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(w).paddingBottom) || 0) + 1
-            ) {
-              const k = geoKey();
-              if (GEO[k]) GEO[k].bad = 1;
-              ui.g.wscFit = null;
-              WSC.estBad = (WSC.estBad || 0) + 1;
-              render();
-            }
-          } catch (e) {
-            report(e);
+          const g2 = cur(),
+            w = document.querySelector('#view .wgw.ws.wsc'),
+            ul = w && w.querySelector('#ws-chips'),
+            tr = w && w.querySelector('.wstray');
+          if (!g2 || g2.id !== g.id || !ul || !tr || ui.g.wscFit !== C0 || drag) return;
+          if (
+            (ul.offsetHeight && ul.offsetHeight > tr.clientHeight - TPAD + 1 + (g2.status === 'done' ? -FOOT : 0)) ||
+            tr.getBoundingClientRect().bottom >
+              w.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(w).paddingBottom) || 0) + 1
+          ) {
+            const k = geoKey();
+            if (GEO[k]) GEO[k].bad = 1;
+            ui.g.wscFit = null;
+            WordSearchLayout.estBad = (WordSearchLayout.estBad || 0) + 1;
+            render();
           }
         }, 420);
       }
@@ -562,12 +555,8 @@
      * the diff render remembers the last style string the view wrote; these numbers were set behind
      * its back, so make it write the next one
      */
-    try {
-      w.__vs = null;
-    } catch (e) {
-      report(e);
-    }
-    WSC.fits = (WSC.fits || 0) + 1;
+    w.__vs = null;
+    WordSearchLayout.fits = (WordSearchLayout.fits || 0) + 1;
   };
 
   /*
@@ -575,18 +564,14 @@
    * measure and tint again once they do
    */
   addEventListener('load', () => {
-    try {
-      for (const k in GEO) delete GEO[k];
-      gbarTint.__m = null;
-      const g = cur();
-      if (g && g.type === 'ws' && document.querySelector('#view .wgw.ws')) {
-        ui.g.wscFit = null;
-        ui.g.wscHtml = null;
-        WSC.force = 1;
-        render();
-      }
-    } catch (e) {
-      report(e);
+    for (const k in GEO) delete GEO[k];
+    gbarTint.__m = null;
+    const g = cur();
+    if (g && g.type === 'ws' && document.querySelector('#view .wgw.ws')) {
+      ui.g.wscFit = null;
+      ui.g.wscHtml = null;
+      WordSearchLayout.force = 1;
+      render();
     }
   });
 
@@ -597,6 +582,13 @@
     '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19.5 4.5h9v6h-9z" fill="#FF5A5A" stroke="#1B1B1F" stroke-width="3" stroke-linejoin="round"/><path d="M36.5 13.5l3.5-3.5" stroke="#1B1B1F" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="28" r="15.5" fill="#fff" stroke="#1B1B1F" stroke-width="3"/><path d="M24 28V16.5A11.5 11.5 0 0 1 34.6 23.5z" fill="#FF5A5A"/><path d="M24 28V17.5M24 28l7.5-3.6" stroke="#1B1B1F" stroke-width="3" stroke-linecap="round"/><path d="M13.5 24a11 11 0 0 1 5-8" fill="none" stroke="#BFE9FF" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const card = (v, ic, title, note, tag) =>
     `<button class="wsmode ${v}" data-act="ws-play" data-v="${v}"><i class="wsmi">${ic}</i><b>${title}</b><span>${note}</span>${tag ? `<em>${tag}</em>` : ''}</button>`;
+  /* what a level means for your own words */
+  const OWN_WORDS = {
+    easy: 'Your words, across and down only.',
+    med: 'Your words, with diagonals.',
+    hard: 'Your words, across, down and diagonal.',
+    expert: 'Your words, with fake starts.',
+  };
   G.ws.modal = function () {
     const o = ui.opt.ws;
     if (!o.init) {
@@ -624,7 +616,7 @@
             el.value = 'auto';
             ui.opt.ws.theme = 'auto';
             try {
-              window.GNWAL && GNWAL.shopOpen && GNWAL.shopOpen();
+              window.Wallet && Wallet.shopOpen && Wallet.shopOpen();
             } catch (e) {
               report(e);
             }
@@ -634,11 +626,7 @@
           if ((el.value === 'custom') !== ui.wsCustomShown) renderModal();
         });
       }
-      try {
-        WSA.cnote && WSA.cnote();
-      } catch (e) {
-        report(e);
-      }
+      WordSearchStart.cnote && WordSearchStart.cnote();
     }, 0);
     ui.wsCustomShown = o.theme === 'custom';
     return `<div class="wsxh"><h2>Word Search</h2><button class="wsx" data-act="close" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
@@ -649,20 +637,20 @@
       'diff',
       Object.entries(WS_DIFF).map(([k, s]) => [k, s.label]),
       o.diff,
-    )}<p class="sub wsdnote">${WS_DIFF[o.diff].note}</p></div>
-    <div class="field"><span class="lbl">Race timer</span>${optChips(
+    )}<p class="sub wsdnote">${o.theme === 'custom' ? OWN_WORDS[o.diff] : WS_DIFF[o.diff].note}</p></div>
+    <div class="field"><span class="lbl">Timer (Race only)</span>${optChips(
       'ws',
       'timer',
       Object.entries(WS_TIMERS).map(([k, s]) => [k, s.label]),
       o.timer,
     )}</div>
-    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', IC_RACE, 'Race', 'Same grid, live. Most words wins.', o.timer === '3' ? '3 min' : 'No limit')}${card('speed', IC_SPEED, 'Speed', 'Your own copy, any time. Fastest wins.', '')}</div></div>`;
+    <div class="field wsmf"><span class="lbl">Tap one to play</span><div class="wsmodes">${card('race', IC_RACE, 'Race', 'Same grid, live. Most words wins.', o.timer === '3' ? '3 min' : 'No limit')}${card('speed', IC_SPEED, 'Speed', 'Your own copy, any time. Fastest wins.', 'Own clock')}</div></div>`;
   };
 })();
 
 /* Word Search: diff render, targeted find update, GO without a rebuild, warm-ups */
 (() => {
-  const WSC = (window.WSC = window.WSC || {});
+  const WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {});
   const P = () => performance.now();
   G.ws.morph = true;
   const NS = 'http://www.w3.org/2000/svg';
@@ -712,13 +700,9 @@
       } catch (e) {
         report(e);
       }
-      try {
-        achCheck();
-        netBar();
-        gnBadge();
-      } catch (e) {
-        report(e);
-      }
+      achCheck();
+      netBar();
+      gnBadge();
     }, 260);
   }
 
@@ -727,8 +711,8 @@
       !!w &&
       w.dataset.st === 'play' &&
       g.status === 'active' &&
-      WSC.stOf(g) === 'play' &&
-      WSC.activeOf(g) &&
+      WordSearchLayout.stOf(g) === 'play' &&
+      WordSearchLayout.activeOf(g) &&
       !!document.getElementById('ws-mid') &&
       !!document.querySelector('#view .wshint') &&
       !!ui.g.wscFit &&
@@ -736,13 +720,13 @@
     );
   }
   function fast(g, w) {
-    if (WSC.colVars() !== ui.g.wscCols || WSC.head() !== ui.g.wscHead) return false;
+    if (WordSearchLayout.colVars() !== ui.g.wscCols || WordSearchLayout.head() !== ui.g.wscHead) return false;
     const svg = w.querySelector('.ws-svg'),
       grid = document.getElementById('ws-grid'),
       chips = document.getElementById('ws-chips');
     if (!svg || !grid || !chips) return false;
     const prevT = ui.g.wscTint || {},
-      { own, tint } = WSC.scan(g),
+      { own, tint } = WordSearchLayout.scan(g),
       n = g.n;
     /* capsules, in word order */
     const have = {};
@@ -757,7 +741,7 @@
       if (f) {
         if (!l) {
           const e = document.createElementNS(NS, 'line'),
-            a = WSC.lineAttrs(p);
+            a = WordSearchLayout.lineAttrs(p);
           e.setAttribute('class', 'hl ' + f);
           e.setAttribute('data-w', p.w);
           e.setAttribute('x1', a.x1);
@@ -788,7 +772,7 @@
       }
     });
     /* HUD: scores, progress, the text the status capsule falls back to */
-    const H = WSC.playHud(g, own);
+    const H = WordSearchLayout.playHud(g, own);
     for (const p of ['p1', 'p2']) {
       const a = w.querySelector(`.wgav[data-p="${p}"]`);
       if (!a) continue;
@@ -824,7 +808,7 @@
         dot.setAttribute('visibility', 'visible');
       } else if (dot.getAttribute('visibility') !== 'hidden') dot.setAttribute('visibility', 'hidden');
     }
-    WSC.fastN = (WSC.fastN || 0) + 1;
+    WordSearchLayout.fastN = (WordSearchLayout.fastN || 0) + 1;
     G.ws.after(g);
     settle();
     return true;
@@ -835,10 +819,15 @@
     const pb = document.getElementById('ws-bpre'),
       pc = document.getElementById('ws-pre');
     if (!pb || !pc || !w.contains(pb)) return false;
-    if (!WSC.activeOf(g) || WSC.colVars() !== ui.g.wscCols || WSC.head() !== ui.g.wscHead) return false;
+    if (
+      !WordSearchLayout.activeOf(g) ||
+      WordSearchLayout.colVars() !== ui.g.wscCols ||
+      WordSearchLayout.head() !== ui.g.wscHead
+    )
+      return false;
     if (Object.keys(wsOwn(g)).length) return false; /* words already found (I came late): build the real view */
-    const { own } = WSC.scan(g),
-      H = WSC.playHud(g, own),
+    const { own } = WordSearchLayout.scan(g),
+      H = WordSearchLayout.playHud(g, own),
       midEl = w.querySelector('.wgmid'),
       chips = document.getElementById('ws-chips');
     if (!midEl || !chips) return false;
@@ -846,9 +835,9 @@
     pc.id = 'ws-grid';
     pb.classList.remove('pre');
     for (const e of [...pb.children]) if (!e.classList.contains('ws-paper')) e.remove();
-    if (midEl.__hMid != null && midEl.querySelector('#ws-mid') && window.gnMorph) {
+    if (midEl.__hMid != null && midEl.querySelector('#ws-mid') && window.morphInto) {
       try {
-        if (midEl.__hMid !== H.mid) window.gnMorph(midEl, H.mid);
+        if (midEl.__hMid !== H.mid) window.morphInto(midEl, H.mid);
       } catch (_) {
         midEl.innerHTML = H.mid;
       }
@@ -864,12 +853,12 @@
       if (sc && sc.textContent !== v) sc.textContent = v;
       if (sm && sm.textContent !== sb) sm.textContent = sb;
     }
-    if (!(window.WSH && WSH.split && WSH.chips && WSH.chips(g, chips))) {
+    if (!(window.WordSearchHud && WordSearchHud.split && WordSearchHud.chips && WordSearchHud.chips(g, chips))) {
       chips.classList.remove('blank');
       chips.removeAttribute('aria-hidden');
     }
     w.dataset.st = 'play';
-    WSC.liftN = (WSC.liftN || 0) + 1;
+    WordSearchLayout.liftN = (WordSearchLayout.liftN || 0) + 1;
     G.ws.after(g);
     settle();
     return true;
@@ -878,10 +867,10 @@
   /* the end: the result capsule lands first; the tray (buttons, smaller chips) and the shell follow in the next frame */
   function endHud(g, w) {
     const midEl = w.querySelector('.wgmid');
-    if (!midEl || !WSC.doneMid) return false;
-    const { own } = WSC.scan(g);
-    midEl.innerHTML = WSC.doneMid(g);
-    const H = WSC.playHud(g, own);
+    if (!midEl || !WordSearchLayout.doneMid) return false;
+    const { own } = WordSearchLayout.scan(g);
+    midEl.innerHTML = WordSearchLayout.doneMid(g);
+    const H = WordSearchLayout.playHud(g, own);
     for (const p of ['p1', 'p2']) {
       const sc = w.querySelector(`.wgav[data-p="${p}"] .sc`),
         v = String(H.sc[p]);
@@ -889,7 +878,7 @@
     }
     w.dataset.st = 'done1';
     ui.g.wscHtml = null;
-    WSC.endN = (WSC.endN || 0) + 1;
+    WordSearchLayout.endN = (WordSearchLayout.endN || 0) + 1;
     G.ws.after(g);
     return true;
   }
@@ -917,8 +906,8 @@
     /* a new Word Search game on the same scene: no slide, the scene is patched to the new game */
     const v = document.getElementById('view'),
       w = v && v.querySelector(':scope>.wgw.ws.wsc');
-    const id = WSC.swap;
-    WSC.swap = null;
+    const id = WordSearchLayout.swap;
+    WordSearchLayout.swap = null;
     if (!w || route.screen !== 'game' || route.id !== id) return;
     ui.enter = false;
     ui.navDir = 0;
@@ -940,7 +929,7 @@
   addEventListener('orientationchange', onRsz);
   if (window.visualViewport) visualViewport.addEventListener('resize', onRsz);
   function decide(sync) {
-    if (WSC.swap) {
+    if (WordSearchLayout.swap) {
       try {
         swapPrep();
       } catch (e) {
@@ -958,13 +947,13 @@
     const w = scene(g);
     if (!w) return render0();
     /* a real resize is always a full render (the fit is made again) */
-    if (rsz || WSC.force) {
+    if (rsz || WordSearchLayout.force) {
       rsz = 0;
-      WSC.force = 0;
+      WordSearchLayout.force = 0;
       return full();
     }
     const live = w.dataset.st,
-      next = WSC.stOf(g);
+      next = WordSearchLayout.stOf(g);
     if (live === 'play' && next === 'play' && fastOk(g, w)) {
       if (sync && ran) {
         later();
@@ -1006,7 +995,7 @@
         ran = 0;
       });
       try {
-        if (window.WSH && WSH.lift ? WSH.lift(g, w, lift) : lift(g, w)) return;
+        if (window.WordSearchHud && WordSearchHud.lift ? WordSearchHud.lift(g, w, lift) : lift(g, w)) return;
       } catch (e) {
         report(e);
       }
@@ -1024,7 +1013,7 @@
           nextFrame(() => {
             ran = 0;
           });
-          WSC.sameN = (WSC.sameN || 0) + 1;
+          WordSearchLayout.sameN = (WordSearchLayout.sameN || 0) + 1;
           G.ws.after(g);
           try {
             CH.resultMoment(g);
@@ -1067,23 +1056,23 @@
     } catch (e) {
       report(e);
     }
-    if (!fromWs || WSC.swapGo === id) {
-      WSC.swap = fromWs && WSC.swapGo === id ? id : null;
-      WSC.swapGo = null;
+    if (!fromWs || WordSearchLayout.swapGo === id) {
+      WordSearchLayout.swap = fromWs && WordSearchLayout.swapGo === id ? id : null;
+      WordSearchLayout.swapGo = null;
       try {
         return next(...args);
       } finally {
-        WSC.swap = null;
+        WordSearchLayout.swap = null;
       }
     }
     /* from one Word Search game to the next: wait until the new game is in the list (its first snapshot may still be on
      the way), then swap in the next frame, so the tap frame only carries the tap */
-    if (WSC.wait && WSC.wait.id === id) return;
+    if (WordSearchLayout.wait && WordSearchLayout.wait.id === id) return;
     const old = c.id,
       t0 = P();
-    WSC.wait = { id, old };
+    WordSearchLayout.wait = { id, old };
     const poll = () => {
-      const w = WSC.wait;
+      const w = WordSearchLayout.wait;
       if (!w || w.id !== id) return;
       const g2 = games.find(x => x.id === id);
       if (!g2 && P() - t0 < 2500) {
@@ -1091,8 +1080,8 @@
         return;
       }
       nextFrame(() => {
-        if (WSC.wait !== w) return;
-        WSC.wait = null;
+        if (WordSearchLayout.wait !== w) return;
+        WordSearchLayout.wait = null;
         if (!(route.screen === 'game' && route.id === old)) return;
         try {
           const og = games.find(x => x.id === old);
@@ -1101,7 +1090,7 @@
         } catch (e) {
           report(e);
         }
-        if (g2 && g2.type === 'ws') WSC.swapGo = id;
+        if (g2 && g2.type === 'ws') WordSearchLayout.swapGo = id;
         go(id);
       });
     };
@@ -1109,33 +1098,23 @@
   });
 
   /* after: my own capsule settles from the drag capsule's full strength; warm-up once */
-  const after0 = G.ws.after;
-  G.ws.after = function (g) {
-    const fresh = (ui.g.fresh || []).slice();
-    const r = after0.apply(this, arguments);
-    try {
-      for (const { p, f, prev } of fresh) {
-        if (f !== me || prev || GN_RM) continue;
-        const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
-        if (ln && ln.animate && !ln.__wscO) {
-          ln.__wscO = 1;
-          const an = ln.animate([{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.3 }, { strokeOpacity: 0.4 }], {
-            duration: 300,
-            easing: 'ease-out',
-          });
-          an.__wsb = 1;
-        }
+  wsOnDraw((g, fresh) => {
+    for (const { p, f, prev } of fresh) {
+      if (f !== me || prev || GN_RM) continue;
+      const ln = document.querySelector(`#ws-board .hl[data-w="${p.w}"]`);
+      if (ln && ln.animate && !ln.__wscO) {
+        ln.__wscO = 1;
+        const an = ln.animate([{ strokeOpacity: 1 }, { strokeOpacity: 1, offset: 0.3 }, { strokeOpacity: 0.4 }], {
+          duration: 300,
+          easing: 'ease-out',
+        });
+        an.__wsb = 1;
       }
-    } catch (e) {
-      report(e);
     }
-    try {
-      warmSoon();
-    } catch (e) {
-      report(e);
-    }
-    return r;
-  };
+  });
+  wsOnDraw(() => {
+    warmSoon();
+  });
 
   /* warm-up: first paints happen before play, not in the first drag / first find / GO */
   let warmed = 0;
@@ -1151,7 +1130,7 @@
         warmed = 0;
         return;
       }
-      if (window.WSE && WSE.quiet && !WSE.quiet()) {
+      if (window.WordSearchFaces && WordSearchFaces.quiet && !WordSearchFaces.quiet()) {
         setTimeout(warm, 350);
         return;
       }
@@ -1272,14 +1251,10 @@
               { duration: 260, easing: 'linear' },
             );
             setTimeout(() => {
-              try {
-                if (!drag && dl.style.opacity) {
-                  dl.setAttribute('visibility', 'hidden');
-                  dl.style.opacity = '';
-                } else dl.style.opacity = '';
-              } catch (e) {
-                report(e);
-              }
+              if (!drag && dl.style.opacity) {
+                dl.setAttribute('visibility', 'hidden');
+                dl.style.opacity = '';
+              } else dl.style.opacity = '';
             }, 300);
           }
         } catch (e) {
@@ -1287,11 +1262,7 @@
         }
       });
       setTimeout(() => {
-        try {
-          d.remove();
-        } catch (e) {
-          report(e);
-        }
+        d.remove();
       }, 1100);
       /* the result card's two characters: build each pose once (the first build is several times slower than the next) */
       let wi = 0;
@@ -1299,35 +1270,27 @@
         for (const k of ['win', 'lose', 'tie'])
           setTimeout(
             () => {
-              try {
-                const t = document.createElement('template'),
-                  c = CH.get(p);
-                t.innerHTML = CH.svgFull(
-                  { ...c, tcx: PCOL[p] },
-                  k === 'tie' ? 'happy' : c[k] || (k === 'win' ? 'cheer' : 'pout'),
-                );
-              } catch (e) {
-                report(e);
-              }
+              const t = document.createElement('template'),
+                c = CH.get(p);
+              t.innerHTML = CH.svgFull(
+                { ...c, tcx: PCOL[p] },
+                k === 'tie' ? 'happy' : c[k] || (k === 'win' ? 'cheer' : 'pout'),
+              );
             },
             420 + wi++ * 70,
           );
       /* a 2D canvas context is slow the first time (the win confetti makes one) */
       setTimeout(() => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = c.height = 8;
-          const x = c.getContext('2d');
-          x.save();
-          x.translate(4, 4);
-          x.rotate(0.3);
-          x.fillStyle = '#FF2D87';
-          x.fillRect(-2, -2, 4, 4);
-          x.restore();
-          WSC.cv = c;
-        } catch (e) {
-          report(e);
-        }
+        const c = document.createElement('canvas');
+        c.width = c.height = 8;
+        const x = c.getContext('2d');
+        x.save();
+        x.translate(4, 4);
+        x.rotate(0.3);
+        x.fillStyle = '#FF2D87';
+        x.fillRect(-2, -2, 4, 4);
+        x.restore();
+        WordSearchLayout.cv = c;
       }, 700);
     } catch (e) {
       report(e);

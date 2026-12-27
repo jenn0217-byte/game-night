@@ -89,7 +89,6 @@ export function outModel(T, id, col) {
     tint = def => M(c || def);
   const wood = tint(0xc8915c),
     woodD = M(new T.Color(col || 0xc8915c).multiplyScalar(0.8)),
-    white = M(0xfffaf2),
     leaf = M(0x6cbf5a),
     leafD = M(0x4fa64a),
     stoneM = M(0xc9c3b8, { roughness: 0.95 }),
@@ -507,9 +506,9 @@ export function outModel(T, id, col) {
 export const DECKY = 2.35; // treehouse floor height: a bit over two of you tall
 export const TROOM = { x: 80, w: 4.4, d: 3.6 }; // the treehouse room, inside the house group (local x 80 = far from the house)
 export function initBuild(E) {
-  const { T, sc, R, Wd, hAt, P, st, send, say, sfx, anim, hint, openPanel, lavi, TV, el, fx, inkify, cvt } = E;
+  const { T, sc, R, Wd, hAt, P, st, send, say, sfx, anim, hint, openPanel, lavi, el, fx, inkify, cvt } = E;
   const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85 }, o || {}));
-  const now = () => performance.now();
+
   const api = {};
   const OSOL = [];
   let projSol = [];
@@ -829,7 +828,7 @@ export function initBuild(E) {
       if (siteHit(px, pz, pr * 0.5)) return false;
       if (Math.abs(px - Wd.GARDEN[0]) < 4.5 && Math.abs(pz - Wd.GARDEN[1]) < 3.3)
         return false; /* not on the flower plots */
-      for (const [u, m] of outM) {
+      for (const [u] of outM) {
         if (pd && u === pd.u) continue;
         const q = (st().out || []).find(v => v.u === u);
         if (!q) continue;
@@ -1055,7 +1054,6 @@ export function initBuild(E) {
     bambooM = M(0xffffff, { map: bambooT }),
     bambooD = M(0xb09a58),
     tealM = M(0x42c99a),
-    coralM = M(0xff8a5c),
     canvasM = M(0xfff4e6);
   function thatch(par, x, y, z, r, h, n) {
     for (let k = 0; k < (n || 3); k++) {

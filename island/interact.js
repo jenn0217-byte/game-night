@@ -321,12 +321,7 @@ export function initIX(E) {
             : 'Sit',
     };
   };
-  function toWdir(m, lx, lz) {
-    const a = m.g.rotation.y,
-      c = Math.cos(a),
-      s = Math.sin(a);
-    return [-(lx * c + lz * s), -(-lx * s + lz * c)];
-  }
+
   function toggleTxt(I) {
     const v = isOn(I.u, I.it);
     return I.use.kind === 'lamp'
@@ -374,10 +369,8 @@ export function initIX(E) {
     return E.inHouse(w[0], w[1]) ? w : [pl.x, pl.z];
   }
   // seat / lie pose each frame
-  const _q = new T.Quaternion(),
-    _qy = new T.Quaternion(),
+  const _qy = new T.Quaternion(),
     _qx = new T.Quaternion(),
-    _e = new T.Euler(),
     Y = new T.Vector3(0, 1, 0),
     X = new T.Vector3(1, 0, 0);
   function lieQuat(ry, tilt) {
@@ -480,8 +473,7 @@ export function initIX(E) {
     }
   };
   // arms and legs fitted to the furniture, after the clip
-  const _v = new T.Vector3(),
-    _v2 = new T.Vector3();
+
   api.poseTick = pl => {
     const b = pl.busy;
     if (!b || !pl.p.root.visible) return;
@@ -955,7 +947,7 @@ export function initIX(E) {
   let actx = null;
   function melody() {
     try {
-      if (window.LSK && window.LSK.muted) return;
+      if (window.SoundKit && window.SoundKit.muted) return;
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       const n = [523, 659, 784, 659, 698, 880, 784, 523];
       n.forEach((f, i) => {
@@ -980,7 +972,6 @@ export function initIX(E) {
     const I = infoOf(u, m);
     const [cx, cz] = toW(I, m, (I.lb.x0 + I.lb.x1) / 2, (I.lb.z0 + I.lb.z1) / 2);
     if (it === 'catbed') {
-      const ys = 0;
       return {
         x: cx,
         z: cz,

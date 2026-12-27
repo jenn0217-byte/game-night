@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -20,21 +20,17 @@ if (
  * gn-rs3d=0).
  */
 (function () {
-  if (window.RS3D) return;
+  if (window.RetroSoccer3d) return;
   const off =
     /[?&]rs3d=0\b/.test(location.search) ||
     /[?&]no3d\b/.test(location.search) ||
     (() => {
-      try {
-        return localStorage.getItem('gn-rs3d') === '0';
-      } catch (_) {
-        return false;
-      }
+      return Saved.get('gn-rs3d') === '0';
     })();
   let W = null,
     loading = null,
     failed = false;
-  (window.__glk = window.__glk || []).push({
+  (window.lookQueue = window.lookQueue || []).push({
     k: 'rs3d',
     cv: () => W && W.cv,
     drop() {
@@ -49,12 +45,12 @@ if (
       }
     },
   });
-  window.__glkT =
-    window.__glkT ||
+  window.lookTimer =
+    window.lookTimer ||
     setInterval(() => {
       const n = performance.now(),
         a = [];
-      for (const e of window.__glk) {
+      for (const e of window.lookQueue) {
         let c = null;
         try {
           c = e.cv();
@@ -73,14 +69,10 @@ if (
       const o = a[0];
       if (n - o.t < 2e4 || o.cv().isConnected) return;
       o.t = 0;
-      (window.__glkL = window.__glkL || []).push(o.k);
-      try {
-        o.drop();
-      } catch (error) {
-        report(error);
-      }
+      (window.lookLoading = window.lookLoading || []).push(o.k);
+      o.drop();
     }, 3000);
-  const API = (window.RS3D = {
+  const API = (window.RetroSoccer3d = {
     on: !off,
     get ready() {
       return !!W;
@@ -89,7 +81,7 @@ if (
       return failed;
     },
     warm() {
-      if (API.on && !failed && !W && !loading && window.GN3DG)
+      if (API.on && !failed && !W && !loading && window.GamePlayers3d)
         loading = build()
           .then(w => {
             W = w;
@@ -121,7 +113,7 @@ if (
      * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact
      * shading in corners and under things (screen-space ambient occlusion), a gentle glow on the
      * brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a
-     * touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading
+     * touch more colour, soft vignette). Knob window.sceneLook: 0 = off (old look), 1 = light (no shading
      * pass), 2 = full. Default: 2 on the TV, 1 on the phone.
      */
     GA.gfx = function (R, T, scene) {
@@ -139,11 +131,7 @@ if (
       {
         const ph = innerWidth < 900 && innerHeight > innerWidth;
         GW.s = ph ? 1 : 0;
-        try {
-          GW.s = Math.max(GW.s, +(sessionStorage.getItem(GW.k) || 0));
-        } catch (error) {
-          report(error);
-        }
+        GW.s = Math.max(GW.s, +(Visit.get(GW.k) || 0));
         const tk = () => {
           if (R.__gone) return;
           GW.no++;
@@ -151,7 +139,7 @@ if (
         };
         requestAnimationFrame(tk);
       }
-      window.__gfwS = GW;
+      window.lookWarmWidth = GW;
       const gwOn = () => true,
         gwFrame = () => {
           if (GW.f === GW.no) return;
@@ -167,11 +155,7 @@ if (
             if (nw - GW.t0 < 5000 && f < 40 && gwOn() && (GW.s < 3 || (GW.s < 4 && f < 24))) {
               GW.s++;
               GW.b = nw - 5500;
-              try {
-                sessionStorage.setItem(GW.k, GW.s);
-              } catch (error) {
-                report(error);
-              }
+              Visit.set(GW.k, GW.s);
             }
             GW.t0 = nw;
             GW.n = 0;
@@ -189,7 +173,7 @@ if (
           GW.sh = 1;
         };
       const lvl = () => {
-        const v = window.__gfx;
+        const v = window.sceneLook;
         return v != null
           ? +v
           : GA.gfxLvl != null
@@ -380,7 +364,7 @@ if (
         c1 = mk(w >> 2, h >> 2);
         c2 = mk(w >> 2, h >> 2);
       };
-      // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
+      // a soft rim of light around characters, and optional no-outline look (window.outlineAmount = 0)
       const RIM = '#include <opaque_fragment>';
       const rimify = m => {
         if (
@@ -413,7 +397,7 @@ if (
       };
       GA.gfxLook = scn => {
         const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < 0.3),
-          ink = night ? 1 : window.__gfxInk != null ? +window.__gfxInk : 0;
+          ink = night ? 1 : window.outlineAmount != null ? +window.outlineAmount : 0;
         scn.traverse(o => {
           if (!o.isMesh) return;
           let f = o;
@@ -445,10 +429,10 @@ if (
         if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest()))
           return r0(sc, cam); /* split screens keep the plain look */
         try {
-          if (!GA._g3 && GA.gfx3 && window.__gf) {
+          if (!GA._g3 && GA.gfx3 && window.currentWorld) {
             GA._g3 = 1;
             try {
-              GA.gfx3(R, T, sc, window.__gf());
+              GA.gfx3(R, T, sc, window.currentWorld());
             } catch (e) {
               console.warn('gfx3', e);
             }
@@ -530,7 +514,7 @@ if (
             GA.gfxErr = 1;
             console.warn('gfx', e);
           }
-          window.__gfx = 0;
+          window.sceneLook = 0;
           R.setRenderTarget(null);
           r0(sc, cam);
         }
@@ -551,9 +535,9 @@ if (
         });
     };
   }
-  const hsl = (T, c) => new T.Color(c);
+
   async function build() {
-    const G = await window.GN3DG.load();
+    const G = await window.GamePlayers3d.load();
     if (!G) throw new Error('no 3D');
     const T = G.T;
     const { RoomEnvironment } = await import('./vendor/clue3d/RoomEnvironment.js');
@@ -982,7 +966,7 @@ if (
    * open-face helmet in football), and a name tag + colour ring over each of you, so you can always
    * find yourself.
    */
-  const BOT_HAIR = ['#2b1d16', '#5a3825', '#8a5a33', '#c98b4a', '#e6c27a', '#1d1d24', '#a0482a'];
+
   function toyHead(T, o) {
     const s = o.s,
       head = new T.Group(),
@@ -1149,7 +1133,7 @@ if (
     sp.userData.ar = 512 / 176;
     return sp;
   }
-  // tag + ring on a player's own character (wrap = GN3DG.fig group). size in world metres.
+  // tag + ring on a player's own character (wrap = GamePlayers3d.fig group). size in world metres.
   function youMark(T, wrap, seat, w, size) {
     const L = window.L || {},
       nm = ((L.state && L.state.names) || L.names || {})[seat] || '',
@@ -1324,7 +1308,6 @@ if (
         if (!g.visible || !g.parent) return;
         g.getWorldQuaternion(qg);
         const e = A.e,
-          sd = 'R',
           out = (() => {
             const u = B.upper_armR || B.thighR;
             if (!u) return 1;
@@ -1386,7 +1369,7 @@ if (
       it.yaw = it.g.rotation.y = turnTo(it.g.userData, it.yaw, p.x, p.z);
     }
     if (LITE()) n = Math.min(n, 8);
-    const GN = window.GN3DG;
+    const GN = window.GamePlayers3d;
     if (!GN || !GN.ready) {
       for (const s of w.botSeen || []) {
         const r = GN && GN.rec(w, s);
@@ -1552,7 +1535,7 @@ if (
   /*
    * brighter stands, fans with heads who bob and jump, team banners on the stand fronts, fireworks,
    * and an orbiting close-up camera helper. Shared by Retro Soccer and Retro Bowl. Off:
-   * window.__fansOff = 1
+   * window.fansStill = 1
    */
   const FAN_SKIN = ['#F6D2B8', '#EFB88C', '#D69A62', '#B47A4E', '#8D5A3B', '#6B3F26'];
   function fansUp(w) {
@@ -1736,7 +1719,7 @@ if (
     } catch (error) {
       report(error);
     }
-    if (!w.fans || window.__fansOff) return;
+    if (!w.fans || window.fansStill) return;
     w.fanF = (w.fanF || 0) + 1;
     if (!hype && w.fanF % 2) return;
     const m4 = w.fanM || (w.fanM = new w.T.Matrix4());
@@ -2000,7 +1983,7 @@ if (
     }
   }
   function fansPlusTick(w, now, hype) {
-    if (!w.fans || !w.fansP || window.__fansOff || (!hype && w.fanF % 2)) return;
+    if (!w.fans || !w.fansP || window.fansStill || (!hype && w.fanF % 2)) return;
     const m4 = w.fanM2 || (w.fanM2 = new w.T.Matrix4()),
       v = new w.T.Vector3();
     for (const F of w.fans) {
@@ -2089,54 +2072,7 @@ if (
     mat.needsUpdate = true;
   }
   // tackle: a puff of dust, a ring of stars over the head, a small camera shake
-  function hitFx(w, x, z, h) {
-    const cp = w.cam.position,
-      k = Math.min(3, Math.max(1, Math.hypot(cp.x - x, cp.z - z) / 9)); /* far hits pop bigger + a white ring */
-    const T = w.T,
-      R = (w.hitR = w.hitR || []);
-    const m = new T.Mesh(
-      new T.RingGeometry(0.55, 0.8, 40),
-      new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false, toneMapped: false, side: 2 }),
-    );
-    m.position.set(x, (h || 2.6) * 0.55, z);
-    m.userData = { t: performance.now(), k };
-    w.sc.add(m);
-    R.push(m);
-    for (let j = 1; j < k; j++) {
-      fwBurst(w, new T.Vector3(x, 0.3, z), ['#e9dcc4', '#d7c4a2', '#ffffff'], 20, 0.9 * k, 0.7);
-      fwBurst(w, new T.Vector3(x, (h || 2.6) * 0.95, z), ['#ffd447', '#ffffff', '#ffe98a'], 14, 0.8 * k, 0.9);
-    }
-    fwBurst(w, new w.T.Vector3(x, 0.3, z), ['#e9dcc4', '#d7c4a2', '#ffffff'], 34, 0.9, 0.7);
-    fwBurst(w, new w.T.Vector3(x, (h || 2.6) * 0.95, z), ['#ffd447', '#ffffff', '#ffe98a'], 22, 0.8, 0.9);
-    w.shakeT = performance.now();
-  }
-  function shakeCam(w) {
-    if (w.hitR && w.hitR.length) {
-      const now = performance.now();
-      w.hitR = w.hitR.filter(m => {
-        const e = (now - m.userData.t) / 380;
-        if (e >= 1) {
-          w.sc.remove(m);
-          m.geometry.dispose();
-          m.material.dispose();
-          return false;
-        }
-        m.lookAt(w.cam.position);
-        m.scale.setScalar((1 + e * 3) * m.userData.k);
-        m.material.opacity = 1 - e;
-        return true;
-      });
-    }
-    if (!w.shakeT) return;
-    const e = (performance.now() - w.shakeT) / 1000;
-    if (e > 0.35) {
-      w.shakeT = 0;
-      return;
-    }
-    const a = (1 - e / 0.35) * 0.14;
-    w.cam.position.x += Math.sin(e * 90) * a;
-    w.cam.position.y += Math.cos(e * 77) * a * 0.7;
-  }
+
   // confetti: flat paper squares that flutter down
   function cfPool(w, key, geo, max) {
     const T = w.T;
@@ -2149,23 +2085,7 @@ if (
     }
     return w[key];
   }
-  function confetti(w, at, cols, n) {
-    const T = w.T,
-      C = cfPool(w, 'cf', new T.PlaneGeometry(0.32, 0.2), 1600);
-    for (let i = 0; i < n; i++)
-      C.P.push({
-        p: new T.Vector3(
-          at.x + (Math.random() - 0.5) * 14,
-          at.y + Math.random() * 5,
-          at.z + (Math.random() - 0.5) * 14,
-        ),
-        v: new T.Vector3((Math.random() - 0.5) * 1.2, -1 - Math.random(), (Math.random() - 0.5) * 1.2),
-        r: new T.Euler(Math.random() * 6, Math.random() * 6, 0),
-        c: new T.Color(cols[i % cols.length]),
-        l: 6,
-      });
-    if (C.P.length > C.max) C.P.splice(0, C.P.length - C.max);
-  }
+
   /* confetti cannons + streamers */
   function cannon(w, from, dir, cols, n) {
     const T = w.T,
@@ -2246,47 +2166,7 @@ if (
     }
   }
   // a gold trophy
-  function trophy(T) {
-    const g = new T.Group(),
-      gold = new T.MeshStandardMaterial({
-        color: '#f2c641',
-        metalness: 0.85,
-        roughness: 0.22,
-        emissive: '#5a3c00',
-        emissiveIntensity: 0.25,
-      });
-    const prof = [
-      [0, 0],
-      [0.42, 0],
-      [0.42, 0.1],
-      [0.2, 0.16],
-      [0.1, 0.3],
-      [0.08, 0.6],
-      [0.16, 0.7],
-      [0.44, 0.9],
-      [0.52, 1.35],
-      [0.48, 1.38],
-      [0.38, 1.0],
-      [0, 0.86],
-    ].map(([x, y]) => new T.Vector2(x, y));
-    g.add(new T.Mesh(new T.LatheGeometry(prof, 40), gold));
-    for (const sx of [-1, 1]) {
-      const h = new T.Mesh(new T.TorusGeometry(0.2, 0.045, 10, 24, Math.PI * 1.2), gold);
-      h.position.set(sx * 0.5, 1.12, 0);
-      h.rotation.z = sx > 0 ? -Math.PI * 0.6 : Math.PI * 1.6;
-      g.add(h);
-    }
-    const st = new T.Mesh(
-      new T.BoxGeometry(0.7, 0.26, 0.7),
-      new T.MeshStandardMaterial({ color: '#2A2D3A', roughness: 0.5 }),
-    );
-    st.position.y = -0.13;
-    g.add(st);
-    g.traverse(o => {
-      if (o.isMesh) o.castShadow = true;
-    });
-    return g;
-  }
+
   /*
    * win and lose moves. Each player gets their own: winners cheer, fist-pump, arms up or hop; losers
    * clap, hands on hips or hang their head. Arms are aimed in world space before each draw and put
@@ -2437,9 +2317,7 @@ if (
       mv,
     };
   }
-  function movesClear(w) {
-    if (w.poses) w.poses.clear();
-  }
+
   /*
    * hit-pause: on a goal or touchdown the picture holds still for a split second with a white flash,
    * then a short shake (like Strikers)
@@ -2519,7 +2397,6 @@ if (
       shorts = M(gk ? '#2E2E2E' : kit[1], 0.55),
       socks = M(gk ? '#444' : kit[2], 0.6),
       skin = M(sk, 0.5),
-      hair = M(hr, 0.45),
       boot = M('#1b1b1f', 0.35);
     const P = (geo, mat, x, y, z, par) => {
       const m = new T.Mesh(geo, mat);
@@ -2689,7 +2566,7 @@ if (
   }
   // keep one figure per engine player; the human stars use their own character
   function figsFor(w, S, info) {
-    const { T, sc } = w;
+    const { sc } = w;
     const key = S.P.map(p => KTf(p).join() + p.sk + p.hr + p.r).join('|') + '/' + JSON.stringify(info.seats);
     if (w.figKey === key) return;
     w.figKey = key;
@@ -3177,7 +3054,7 @@ if (
     } catch (e) {
       w.celD = null;
     }
-    const GN = window.GN3DG;
+    const GN = window.GamePlayers3d;
     sepTick(w, S, dt);
     kickSee(w, S, now);
     S.P.forEach((p0, k) => {
@@ -3592,8 +3469,6 @@ if (
       kk = 1 - Math.pow(0.02, dt);
     } else if (celOn && S.P[S.cel.i]) {
       const C = S.P[S.cel.i],
-        f = w.figs[S.cel.i],
-        yw = f ? yawOf(f, C) : 0,
         o = orbitCam(T, { x: C.x, z: C.y }, S.t - S.cel.t, 9, 3.1, -0.45);
       P = o.P;
       Lk = o.L;
@@ -3696,7 +3571,7 @@ if (
       if (w.cv.style.transform !== t9) w.cv.style.transform = t9;
     }
     figCull(w);
-    window.GNB && window.GNB(w.T, w.sc);
+    window.batchDrawing && window.batchDrawing(w.T, w.sc);
     /* a long phone held sideways gets a wider picture, no dark strips */ if (
       document.documentElement.classList.contains('tv3d')
     ) {
@@ -3858,7 +3733,7 @@ if (
   }
   const esc = s =>
     String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  try {
+  {
     const st = document.createElement('style');
     st.textContent = `
 .rs3dcv{position:absolute;inset:0;width:100%;height:100%;display:block}.rbtv.rs3 #arccv{visibility:hidden}.rbtv.rs3{background:#2f7a2a}
@@ -3875,14 +3750,12 @@ if (
 .rs3hud .mm{position:absolute;right:28px;top:24px;width:220px;height:142px;transition:opacity .3s}.rs3hud.cls .mm{opacity:0}
 .rs3hud .tip{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(42,45,58,.9);border-radius:999px;padding:10px 28px;font-size:26px;font-weight:600;opacity:0;transition:opacity .2s;white-space:nowrap}.rs3hud .tip.on{opacity:1}`;
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
   API.frame = function (el, S, now, info) {
     if (!API.on || failed) return false;
     if (S.final && S.ph === 'ft' && S.rp) S.rp = null; /* the win takes over from a running replay */
     if (!W) {
-      if (!loading && window.GN3DG)
+      if (!loading && window.GamePlayers3d)
         loading = build()
           .then(w => {
             W = w;

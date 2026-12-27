@@ -98,7 +98,9 @@
       lo = Math.max(0, Math.min(p.f - 3, p.N - 5));
     let h = '';
     for (let i = lo; i < Math.min(p.N, lo + 5); i++)
-      h += `<li class="${i === p.f ? 'live' : ''}"><i>${i + 1}</i><b>${marks(fr[i], i === p.N - 1).filter(Boolean).join(' ')}</b><em>${c[i] != null ? c[i] : ''}</em></li>`;
+      h += `<li class="${i === p.f ? 'live' : ''}"><i>${i + 1}</i><b>${marks(fr[i], i === p.N - 1)
+        .filter(Boolean)
+        .join(' ')}</b><em>${c[i] != null ? c[i] : ''}</em></li>`;
     return `<div class="bwmine"><small>Your frames</small><ol>${h}</ol><p>Total <b>${(p.scores && p.scores[me]) || 0}</b></p></div>`;
   }
   const pinDia = stand =>
@@ -191,7 +193,6 @@
       T,
       C,
     })));
-  window.__bw = () => W;
 
   function canvasTex(T, w, h, draw, rep) {
     const c = document.createElement('canvas');
@@ -470,7 +471,8 @@
     scene.add(sun, sun.target);
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN(T, R, scene, { ds: 1.2, env: 0, hm: 1, night: 1, inten: 0.75, fin: 0, bb: 1.1 });
+        window.finishLook &&
+          finishLook(T, R, scene, { ds: 1.2, env: 0, hm: 1, night: 1, inten: 0.75, fin: 0, bb: 1.1 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -565,7 +567,14 @@
           c.fillStyle = col;
           c.fillRect(0, h * (0.66 + i * 0.05), w, h * 0.014);
         }
-        for (const [x, y, r] of [[60, 210, 13], [150, 270, 8], [352, 262, 8], [450, 205, 13], [110, 330, 6], [404, 332, 6]]) {
+        for (const [x, y, r] of [
+          [60, 210, 13],
+          [150, 270, 8],
+          [352, 262, 8],
+          [450, 205, 13],
+          [110, 330, 6],
+          [404, 332, 6],
+        ]) {
           c.fillStyle = 'rgba(255,255,255,.85)';
           c.beginPath();
           for (let k = 0; k < 10; k++) {
@@ -939,21 +948,14 @@
       b.addEventListener('collide', e => {
         if (!pp.kk) {
           pp.kk = { ball: e.body === W.ball };
-          if (e.body === W.ball)
-            try {
-              window.PP && PP.hit('bowl');
-            } catch (error) {
-              report(error);
-            }
+          if (e.body === W.ball) {
+            window.PP && PP.hit('bowl');
+          }
         }
       }); /* hit */ // kick on the first hit
       b.addEventListener('collide', e => {
-        try {
-          const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
-          if (v > 0.4) clack(v, e.body === W.ball);
-        } catch (error) {
-          report(error);
-        }
+        const v = Math.abs(e.contact.getImpactVelocityAlongNormal());
+        if (v > 0.4) clack(v, e.body === W.ball);
       });
       const pp = { b, m, i, on: false };
       return pp;
@@ -1138,11 +1140,7 @@
         const r = W.rum;
         W.rum = null;
         setTimeout(() => {
-          try {
-            r.s.stop();
-          } catch (error) {
-            report(error);
-          }
+          r.s.stop();
         }, 400);
       }
     }
@@ -1234,7 +1232,7 @@
     return t;
   }
   function setFig(S, s, mood, opt) {
-    const g3 = window.GN3DG && GN3DG.fig(W, s, mood, opt);
+    const g3 = window.GamePlayers3d && GamePlayers3d.fig(W, s, mood, opt);
     if (g3) {
       const o = W.spr[s];
       if (o && o !== g3) o.visible = false;
@@ -1282,9 +1280,9 @@
 
   function setArm(x, z, deg, ball) {
     // shoulder at the bowler's right side; deg > 0 is the backswing, < 0 forward and up
-    if (window.GN3DG) {
+    if (window.GamePlayers3d) {
       const s3 = W.roll && !W.roll.done ? W.roll.cur : W.curS,
-        hp = GN3DG.arm(W, s3, deg);
+        hp = GamePlayers3d.arm(W, s3, deg);
       W.arm3 = !!hp;
       if (hp) {
         if (ball) W.ball.position.set(hp.x, Math.max(BALL_R + 0.01, hp.y), hp.z);
@@ -1326,11 +1324,7 @@
     if (!W.world.bodies.includes(W.ball)) W.world.addBody(W.ball);
     W.guide.visible = false;
     W.mode = 'roll';
-    try {
-      L.sfx('whoosh');
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('whoosh');
     if (W.roll.live) release(); // the bowler already walked up and swung with the phone: let go right now, from the hand
   }
   function release() {
@@ -1347,15 +1341,11 @@
     b.velocity.set(Math.sin(r.yaw) * r.v, 0, -Math.cos(r.yaw) * r.v);
     b.angularVelocity.set((-r.v / BALL_R) * Math.cos(r.yaw), r.spin * 8, (-r.v / BALL_R) * Math.sin(r.yaw) * 0);
     b.wakeUp();
-    try {
-      L.buzz && L.buzz(10);
-    } catch (error) {
-      report(error);
-    }
+    L.buzz && L.buzz(10);
     rumble(true, 0.6);
   }
   function stepOn(s, on) {
-    const g = window.GN3DG && GN3DG.rec && GN3DG.rec(W, s);
+    const g = window.GamePlayers3d && GamePlayers3d.rec && GamePlayers3d.rec(W, s);
     if (g) g.step = !!on;
   } // real steps while the bowler moves up
   function stepRoll(dt) {
@@ -1387,11 +1377,7 @@
       }
       if (!r.gutter && Math.abs(b.position.x) > HALF + 0.03 && b.position.y < BALL_R - 0.02 && z > -18.3) {
         r.gutter = true;
-        try {
-          L.sfx('wrong');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('wrong');
       }
       W.world.step(1 / 240);
       r.sim = (r.sim || 0) + 1 / 240;
@@ -1418,7 +1404,7 @@
           (p.b.velocity.length() >= 0.05 || p.b.angularVelocity.length() >= 0.5)
         )
           calm9 = false;
-      } /* a fallen pin that still rolls no longer holds up the call (it took up to 4 s after a strike) */
+      } /* a fallen pin that still rolls no longer holds up the call */
     if (!r.done && ((r.hitT && since > 1.6 && (pinsCalm || (calm9 && (!up9 || since > 2.2)))) || since > 5 || all > 10))
       finishRoll();
   }
@@ -1451,8 +1437,7 @@
     W.cam.aspect >= 1; /* longer lens on a wide screen: the pins look bigger, the bowler keeps their size */
   function camUpdate(dt) {
     let fov = 42;
-    const S = L.state,
-      b = W.ball.position,
+    const b = W.ball.position,
       r = W.roll,
       now = performance.now();
     if (W.camM !== W.mode) {
@@ -1466,7 +1451,13 @@
     else if (W.mode === 'intro' || W.mode === 'react')
       if (L.onePhone) camTo(W.bx * 0.5, 1.3, W.bz - 2.6 / clamp(W.cam.aspect, 0.5, 0.8), W.bx, 0.62, W.bz + 1);
       else camTo(W.bx * 0.5, 0.95, W.bz - 2.9, W.bx, 0.25, W.bz + 1);
-    else if (W.mode === 'aim' && window.GN3DG && GN3DG.ready && W.spr[W.curS] && !W.spr[W.curS].isSprite) {
+    else if (
+      W.mode === 'aim' &&
+      window.GamePlayers3d &&
+      GamePlayers3d.ready &&
+      W.spr[W.curS] &&
+      !W.spr[W.curS].isSprite
+    ) {
       const up = W.cam.aspect < 1;
       /* upright phone: the whole bowler in the picture, not half */ const BC = up
         ? [2, 3.3, -3.6]
@@ -1488,7 +1479,7 @@
     } else if (W.mode === 'aim')
       camTo(W.bx * 0.5 + 0.1, 1.85, 4.3, W.bx * 0.25 + Math.sin(yawOf(W.ang)) * 6, -0.9, -18.3);
     else if (W.mode === 'roll' && r) {
-      if (CLOSE() && window.GN3DG && GN3DG.ready && (!r.rel || now - r.relT < 750)) {
+      if (CLOSE() && window.GamePlayers3d && GamePlayers3d.ready && (!r.rel || now - r.relT < 750)) {
         fov = CLF;
         const q = CLA;
         camTo(W.bx * 0.5 + q[0], q[1], q[2], W.bx * 0.5 + q[3] + Math.sin(yawOf(W.ang)) * 5, q[4], -18);
@@ -1586,7 +1577,7 @@
     }
     if (!W.roll || W.roll.done || !W.roll.rel) {
       if (W.mode === 'intro') {
-        const h3 = window.GN3DG && GN3DG.hand(W, W.curS);
+        const h3 = window.GamePlayers3d && GamePlayers3d.hand(W, W.curS);
         if (h3) W.ball.position.set(h3.x, Math.max(BALL_R + 0.01, h3.y - 0.05), h3.z + 0.04);
         else W.ball.position.set(xAt(W.x) + 0.17, 0.55, (W.bz || 1) - 0.05);
       } /* ball in the 3D hand */
@@ -1612,10 +1603,10 @@
       setArm(x, z, W.armA, true);
     }
     const rr = W.roll;
-    if (rr && rr.rel && !rr.g3 && window.GN3DG && GN3DG.ready && GN3DG.rec(W, rr.cur)) {
+    if (rr && rr.rel && !rr.g3 && window.GamePlayers3d && GamePlayers3d.ready && GamePlayers3d.rec(W, rr.cur)) {
       rr.g3 = 1;
-      GN3DG.freeArm(W, rr.cur);
-      GN3DG.act(W, rr.cur, 'bowl', { from: 0.66, then: 'stay', yaw: Math.PI });
+      GamePlayers3d.freeArm(W, rr.cur);
+      GamePlayers3d.act(W, rr.cur, 'bowl', { from: 0.66, then: 'stay', yaw: Math.PI });
     } /* the whole body follows through */
     if (rr && rr.rel && now - rr.relT < 1600) {
       W.armA += (-125 - W.armA) * (1 - Math.pow(0.003, dt));
@@ -1648,14 +1639,14 @@
     } /* the winner jumps up alone: the last bowler stood right behind them, face over face */
     W.armG.visible = W.mode === 'aim' || (W.mode === 'roll' && !!rr && (!rr.rel || now - rr.relT < 1600));
     if (W.arm3) {
-      if (!W.armG.visible && window.GN3DG) {
-        GN3DG.freeArm(W, W.curS);
-        if (rr) GN3DG.freeArm(W, rr.cur);
+      if (!W.armG.visible && window.GamePlayers3d) {
+        GamePlayers3d.freeArm(W, W.curS);
+        if (rr) GamePlayers3d.freeArm(W, rr.cur);
         W.arm3 = false;
       }
       W.armG.visible = false;
     }
-    if (window.GN3DG && GN3DG.ready)
+    if (window.GamePlayers3d && GamePlayers3d.ready)
       W.armG.visible = false; /* the old blue stand-in arm never shows with 3D bowlers ( after the check above, or the 3D arm never swings) */
     W.pins.forEach(p => {
       if (p.on) {
@@ -1695,8 +1686,8 @@
       W.guide.material.opacity = W.hold ? 0.6 : 0.32;
     } else W.guide.visible = false;
     camUpdate(dt);
-    if (W.mode === 'roll' && W.roll && window.GN3DG) {
-      const g = GN3DG.rec(W, W.roll.cur);
+    if (W.mode === 'roll' && W.roll && window.GamePlayers3d) {
+      const g = GamePlayers3d.rec(W, W.roll.cur);
       if (g)
         g.wrap.visible =
           !W.roll.rel || performance.now() - W.roll.relT < 760 || W.cam.position.distanceTo(g.wrap.position) > 3.2;
@@ -1728,13 +1719,13 @@
       return;
     }
     const col = colOf(S, cur),
-      bst = window.GNBALL ? GNBALL.style(cur, 'bowl') : '';
+      bst = window.BallMaker ? BallMaker.style(cur, 'bowl') : '';
     if (W.ballCol !== col + '|' + bst) {
       W.ballCol = col + '|' + bst;
-      const lk = bst && GNBALL.bowl(W.T, bst, col);
-      if (lk) GNBALL.apply(W.T, W.ballM, lk);
+      const lk = bst && BallMaker.bowl(W.T, bst, col);
+      if (lk) BallMaker.apply(W.T, W.ballM, lk);
       else {
-        if (window.GNBALL) GNBALL.apply(W.T, W.ballM, null);
+        if (window.BallMaker) BallMaker.apply(W.T, W.ballM, null);
         W.ballM.material.map = ballTex(W.T, col);
         W.ballM.material.needsUpdate = true;
       }
@@ -1779,18 +1770,24 @@
           W.mode = 'intro';
           W.cut = true;
         }
-        setFig(S, cur, window.GN3DG && GN3DG.ready ? 'hold' : 'happy', { h: 1.25 }).position.set(W.bx + 0.02, 0, W.bz);
+        setFig(S, cur, window.GamePlayers3d && GamePlayers3d.ready ? 'hold' : 'happy', { h: 1.25 }).position.set(
+          W.bx + 0.02,
+          0,
+          W.bz,
+        );
         crowd(S, 'intro');
       } else {
         if (W.mode !== 'aim') {
           W.mode = 'aim';
-          W.cut = true; /* a cut, the camera used to fly through the bowler */
+          W.cut = true; /* a cut, so the camera does not fly through the bowler */
         }
         const sp = setFig(
           S,
           cur,
           'happy',
-          window.GN3DG && GN3DG.ready ? { h: 1.25, yaw: Math.PI, ghost: false } : { ghost: true, h: 1.25 },
+          window.GamePlayers3d && GamePlayers3d.ready
+            ? { h: 1.25, yaw: Math.PI, ghost: false }
+            : { ghost: true, h: 1.25 },
         );
         /* solid bowler from behind */ if (!W.hold) sp.position.set(W.bx + 0.2, 0, W.bz);
         crowd(S, 'aim');
@@ -1846,37 +1843,21 @@
           });
         }, 1500);
         if (['strike', 'double', 'turkey'].includes(m)) {
-          try {
-            L.sfx('right');
-            setTimeout(() => L.confetti && L.confetti(120), 300);
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('right');
+          setTimeout(() => L.confetti && L.confetti(120), 300);
         } else if (m === 'spare') {
-          try {
-            L.sfx('ding');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('ding');
         } else if (m === 'gutter') {
-          try {
-            L.sfx('lose');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('lose');
         } else if (!m && p.res.n >= 7) {
-          try {
-            L.sfx('ding');
-            setTimeout(() => {
-              const e = document.querySelector('.bwmark');
-              if (e && window.IMP) {
-                const q = e.getBoundingClientRect();
-                IMP.hit(q.left + q.width / 2, q.top + q.height / 2, 1, e);
-              }
-            }, 120);
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('ding');
+          setTimeout(() => {
+            const e = document.querySelector('.bwmark');
+            if (e && window.ImpactFx) {
+              const q = e.getBoundingClientRect();
+              ImpactFx.hit(q.left + q.width / 2, q.top + q.height / 2, 1, e);
+            }
+          }, 120);
         }
       }
       return;
@@ -2173,7 +2154,7 @@
         const gm = document.getElementById('gm');
         if (gm) {
           gm.__hk = null;
-          GV.tvbowl.ph(gm, S);
+          GameViews.tvbowl.ph(gm, S);
         } /* keeps the controller (and a hold in progress) as it is */
       }
     } catch (error) {
@@ -2329,7 +2310,7 @@
     for (let i = 1; i < sig.length; i++) a += sig[i].s * sg * clamp((sig[i].t - sig[i - 1].t) / 1000, 0, 0.1);
     return Math.round(a);
   }
-  window.__bwSwing = { MO, readSwing, armNow, bwAxis, bwLobes }; // for the self-test
+  window.bowlingSwing = { MO, readSwing, armNow, bwAxis, bwLobes }; // for the self-test
   const mph = sp => Math.round((5.9 + sp * 3.5) * 2.237);
   const feel = t =>
     !t
@@ -2374,12 +2355,7 @@
   }
   function bind(el, S, me) {
     const K = 'bw-aim-' + me;
-    let A = null;
-    try {
-      A = JSON.parse(localStorage.getItem(K) || 'null');
-    } catch (error) {
-      report(error);
-    }
+    let A = Saved.json(K, null);
     const aim = { x: A && Number.isFinite(A.x) ? A.x : 0, ang: A && Number.isFinite(A.ang) ? A.ang : 0 };
     const cv = el.querySelector('.bwlane canvas'),
       pad = el.querySelector('.bwpad'),
@@ -2399,11 +2375,7 @@
       }
       sentAt = t;
       L.g('aim', { x: aim.x, ang: aim.ang });
-      try {
-        localStorage.setItem(K, JSON.stringify(aim));
-      } catch (error) {
-        report(error);
-      }
+      Saved.set(K, JSON.stringify(aim));
     };
     const draw = () => {
       // the lane from above: where the ball starts and where a straight ball ends up
@@ -2550,11 +2522,7 @@
     pad.addEventListener('pointerdown', e => {
       e.preventDefault();
       if (thrown) return;
-      try {
-        pad.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(pad, e.pointerId);
       if (needPerm() && !MO.ok && !MO.asked) askMotion();
       hold = { id: e.pointerId, t0: performance.now(), pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
       pad.classList.add('dn');
@@ -2587,7 +2555,7 @@
         const win = MO.s.filter(x => x.t >= H.t0 - 150 && x.t <= now + BW_POST + 25);
         let t = MO.ok && win.length > 4 ? readSwing(win, now, H) : null;
         if (!t) {
-          const P = window.SWK && SWK.fromRest ? SWK.fromRest(H.pts) : H.pts,
+          const P = window.SwingKit && SwingKit.fromRest ? SwingKit.fromRest(H.pts) : H.pts,
             a = P[0],
             z = P[P.length - 1],
             dy = a.y - z.y,
@@ -2638,11 +2606,7 @@
         thrown = true;
         pad.classList.add('off');
         L.buzz && L.buzz([20, 30, 60]);
-        try {
-          L.sfx('pop');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('pop');
         L.g('throw', {
           speed: Math.round(t.speed * 100) / 100,
           spin: Math.round(t.spin * 100) / 100,

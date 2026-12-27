@@ -3,22 +3,13 @@ const BZ_SEL = { clue: '.cbw', race: '.raceb', trail: '.cdl-bw', slides: '.slbw'
   BZS = {};
 function bzZ(id) {
   if (!BZS[id]) {
-    let z = null;
-    try {
-      z = JSON.parse(localStorage.getItem('gn-bz-' + id) || 'null');
-    } catch (e) {
-      report(e);
-    }
+    let z = Saved.json('gn-bz-' + id, null);
     BZS[id] = z && z.s ? z : { s: 1, x: 0, y: 0 };
   }
   return BZS[id];
 }
 function bzSave(id) {
-  try {
-    localStorage.setItem('gn-bz-' + id, JSON.stringify(BZS[id]));
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-bz-' + id, JSON.stringify(BZS[id]));
 }
 function bzClamp(z, w, h) {
   z.s = Math.max(1, Math.min(3, z.s));
@@ -50,12 +41,7 @@ function boardZoom(g) {
   };
   /* buttons and double-tap ease (time-based CSS transition), not under Reduce Motion */
   const BZTR = 'transform .22s cubic-bezier(.22,.8,.3,1)';
-  let rm = false;
-  try {
-    rm = GN_RM;
-  } catch (e) {
-    report(e);
-  }
+  let rm = GN_RM;
   if (!rm && !el._bzI) {
     el._bzI = 1;
     el.style.transition = BZTR;
@@ -199,7 +185,7 @@ function boardZoom(g) {
   box.addEventListener('dblclick', e => {
     if (e.target.closest('.bzbtns')) return;
     if (e.target.closest('[data-act$="-tap"]')) return;
-    if (performance.now() - (window.__bzAct || 0) < 700) return;
+    if (performance.now() - (window.boardTouchedAt || 0) < 700) return;
     const r = box.getBoundingClientRect();
     if (z.s > 1.05) {
       z.s = 1;

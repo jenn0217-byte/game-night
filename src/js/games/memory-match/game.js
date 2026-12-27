@@ -1,9 +1,9 @@
 /* MEMORY MATCH (take turns flipping two; a match scores and you go again) */
 const MM_FACES = ['🍓', '🐙', '🌵', '🦊', '🍩', '🚀', '🌈', '🐢', '🎈', '🍉', '🦄', '🌻', '🐝', '🎸', '🍕'];
 const MM_PICS = Array.from({ length: 24 }, (_, i) => 'mm' + String(i).padStart(2, '0')).filter(
-  k => (window.GNART || {})[k],
+  k => (window.GameArt || {})[k],
 );
-const mmFace = f => ((window.GNART || {})[f] ? `<img src="${GNART[f]}" alt="" draggable="false">` : f);
+const mmFace = f => ((window.GameArt || {})[f] ? `<img src="${GameArt[f]}" alt="" draggable="false">` : f);
 function mmDeal(n) {
   n = [6, 8, 10].includes(+n) ? +n : 10;
   const picks = shuffle((MM_PICS.length >= n ? MM_PICS : MM_FACES).slice()).slice(0, n);
@@ -18,7 +18,7 @@ function mmOpt() {
   if (!ui.opt.memory) {
     let o = { n: '8', peek: '1' };
     try {
-      const v = JSON.parse(localStorage.getItem('gn-mm-opt') || 'null');
+      const v = JSON.parse(Saved.get('gn-mm-opt') || 'null');
       if (v && MM_SIZES[v.n]) o = { n: String(v.n), peek: v.peek === '0' ? '0' : '1' };
     } catch (e) {
       report(e);
@@ -33,19 +33,14 @@ function mmPeekOn(g) {
   if (!g.peek || g.status !== 'active') return false;
   let t = MM_PEEKED.get(g.id);
   if (t == null) {
-    /* one peek per game, also after a reload */ let a = [];
-    try {
-      a = JSON.parse(localStorage.getItem('gn-mm-peeked') || '[]');
-    } catch (e) {
-      report(e);
-    }
+    /* one peek per game, also after a reload */ let a = Saved.json('gn-mm-peeked', []);
     if (!Array.isArray(a)) a = [];
     if (a.includes(g.id)) t = 0;
     else {
       t = Date.now() + MM_PEEK_MS;
       a.push(g.id);
       try {
-        localStorage.setItem('gn-mm-peeked', JSON.stringify(a.slice(-40)));
+        Saved.set('gn-mm-peeked', JSON.stringify(a.slice(-40)));
       } catch (e) {
         report(e);
       }
@@ -78,11 +73,7 @@ G.memory = {
   },
   async start() {
     const o = mmOpt();
-    try {
-      localStorage.setItem('gn-mm-opt', JSON.stringify(o));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-mm-opt', JSON.stringify(o));
     const x = { cards: mmDeal(o.n), got: {}, up: [], turn: me, miss: null };
     if (o.peek === '1') x.peek = 1;
     await create(base('memory', x));
@@ -200,11 +191,7 @@ G.memory = {
       up = g.up || [],
       got = g.got || {};
     if (got[i] || up.includes(i) || up.length >= 2) return;
-    try {
-      gnFx('thwip', { vol: 0.6 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thwip', { vol: 0.6 });
     if (!up.length) {
       ui.g.mmMiss = null;
       await upd(g, { up: [i], miss: null });
@@ -214,12 +201,8 @@ G.memory = {
     if (g.cards[i] === g.cards[j]) {
       const ng = { ...got, [i]: me, [j]: me },
         patch = { got: ng, up: [], miss: null, lastPair: { by: me, k: Date.now() } };
-      try {
-        gnFx('pop');
-        gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
+      gnImpact('light');
       if (Object.keys(ng).length === g.cards.length) {
         const c = p => Object.values(ng).filter(x => x === p).length;
         patch.status = 'done';

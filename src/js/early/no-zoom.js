@@ -1,5 +1,5 @@
 /*
- * no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on buttons
+ * no accidental zoom on phones. Double-tap and pinch do not zoom the page; fast taps on buttons
  * still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade
  * Party).
  */
@@ -49,35 +49,31 @@
     doc.addEventListener(
       'touchend',
       function (e) {
-        try {
-          if (e.touches && e.touches.length) return;
-          var t = e.changedTouches && e.changedTouches[0];
-          if (!t) return;
-          var now = Date.now(),
-            el = e.target;
-          var quick = now - last < 380 && Math.abs(t.clientX - lx) < 45 && Math.abs(t.clientY - ly) < 45;
-          last = now;
-          lx = t.clientX;
-          ly = t.clientY;
-          if (!quick || !e.cancelable || !el || !el.closest) return;
-          if (el.closest('input,textarea,select,[contenteditable],canvas,iframe')) return; // games and typing keep their own touches
-          if (w.getComputedStyle(el).touchAction === 'none') return;
-          e.preventDefault();
-          last = 0; // stops the zoom; give the tap its click back
-          el.dispatchEvent(
-            new w.MouseEvent('click', {
-              bubbles: true,
-              cancelable: true,
-              view: w,
-              clientX: t.clientX,
-              clientY: t.clientY,
-              screenX: t.screenX,
-              screenY: t.screenY,
-            }),
-          );
-        } catch (e) {
-          report(e);
-        }
+        if (e.touches && e.touches.length) return;
+        var t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        var now = Date.now(),
+          el = e.target;
+        var quick = now - last < 380 && Math.abs(t.clientX - lx) < 45 && Math.abs(t.clientY - ly) < 45;
+        last = now;
+        lx = t.clientX;
+        ly = t.clientY;
+        if (!quick || !e.cancelable || !el || !el.closest) return;
+        if (el.closest('input,textarea,select,[contenteditable],canvas,iframe')) return; // games and typing keep their own touches
+        if (w.getComputedStyle(el).touchAction === 'none') return;
+        e.preventDefault();
+        last = 0; // stops the zoom; give the tap its click back
+        el.dispatchEvent(
+          new w.MouseEvent('click', {
+            bubbles: true,
+            cancelable: true,
+            view: w,
+            clientX: t.clientX,
+            clientY: t.clientY,
+            screenX: t.screenX,
+            screenY: t.screenY,
+          }),
+        );
       },
       { passive: false, capture: true },
     );
@@ -85,12 +81,8 @@
       doc.addEventListener(
         n,
         function (e) {
-          try {
-            if (w.visualViewport && w.visualViewport.scale > 1.02) return;
-            e.preventDefault();
-          } catch (e) {
-            report(e);
-          }
+          if (w.visualViewport && w.visualViewport.scale > 1.02) return;
+          e.preventDefault();
         },
         { passive: false },
       );
@@ -121,12 +113,7 @@
     doc.addEventListener(
       'dblclick',
       function (e) {
-        try {
-          if (!(e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]')))
-            e.preventDefault();
-        } catch (e) {
-          report(e);
-        }
+        if (!(e.target && e.target.closest && e.target.closest('input,textarea,[contenteditable]'))) e.preventDefault();
       },
       { passive: false },
     );
@@ -139,11 +126,7 @@
           if (f.__nzf) continue;
           f.__nzf = 1;
           f.addEventListener('load', function () {
-            try {
-              guard(this.contentWindow);
-            } catch (e) {
-              report(e);
-            }
+            guard(this.contentWindow);
           });
           try {
             if (f.contentDocument && f.contentDocument.readyState !== 'uninitialized') guard(f.contentWindow);

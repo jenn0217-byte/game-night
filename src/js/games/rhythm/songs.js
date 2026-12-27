@@ -1,10 +1,10 @@
 /* Rhythm Rock: real songs with a band; your hits play the melody */
 (() => {
   const R = ARC.rock,
-    E = window.RKE;
+    E = window.RhythmEngine;
   if (!R || !E) return;
   const BG = new Image();
-  if ((window.GNART || {}).bg_rock) BG.src = GNART.bg_rock;
+  if ((window.GameArt || {}).bg_rock) BG.src = GameArt.bg_rock;
   const CO = ['#2BD94A', '#FF2E2E', '#FFD21F', '#2E7BFF', '#FF8A1F'],
     CD = ['#0E7A22', '#9A0A0A', '#A87F00', '#0A3E9A', '#A84800'];
   R.blurb = 'Real songs, full band. Hit the notes and you play the melody!';
@@ -18,16 +18,10 @@
     'Every 10 notes in a row adds 1x, up to 4x. A miss drops it back.',
     'Miss too many and the crowd boos you off stage.',
   ];
-  const muted = () => {
-    try {
-      return !!GN_SND.muted;
-    } catch (_) {
-      return false;
-    }
-  };
+  const muted = () => SoundState.muted;
   const ac = () => {
     try {
-      return window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+      return sharedAudio();
     } catch (_) {
       return null;
     }
@@ -75,12 +69,7 @@
       }
     }
     const iv = setInterval(() => {
-      let live = false;
-      try {
-        live = ARS && ARS.S === S && !!document.getElementById('arccv');
-      } catch (e) {
-        report(e);
-      }
+      let live = ARS && ARS.S === S && !!document.getElementById('arccv');
       if (live && !S.over) return;
       clearInterval(iv);
       const X = S.X;
@@ -95,11 +84,7 @@
         report(e);
       }
       setTimeout(() => {
-        try {
-          X.m.disconnect();
-        } catch (e) {
-          report(e);
-        }
+        X.m.disconnect();
       }, 2500);
     }, 150);
   };
@@ -163,11 +148,7 @@
   function buzz(S) {
     const X = S.X;
     if (!X || muted()) {
-      try {
-        gnFx('clank', { vol: 0.2 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clank', { vol: 0.2 });
       return;
     }
     try {
@@ -235,11 +216,7 @@
       if (S.t > 25) {
         S.over = true;
         S.failed = 1;
-        try {
-          gnFx('thunk', { vol: 0.5 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('thunk', { vol: 0.5 });
       }
     }
     if (S.t > S.len) S.over = true;
@@ -254,7 +231,7 @@
       g.addColorStop(1, '#10002B');
       c.fillStyle = g;
       c.fillRect(0, 0, 100, H);
-      if (window.__wkRockBg) __wkRockBg(c, S);
+      if (window.rockStageLights) rockStageLights(c, S);
     }
     /* highway */
     const tl = this.geo(S, 1, -0.62),
@@ -326,7 +303,7 @@
       const [x, y] = this.geo(S, 0, l),
         pr = S.press && S.press[0] === l && S.t - S.press[1] < 0.12,
         fl = S.flash && S.flash[0] === l && S.t - S.flash[1] < 0.16;
-      const FR = window.__wkPic && __wkPic('wk_fret' + l);
+      const FR = window.arcadePicture && arcadePicture('wk_fret' + l);
       if (FR) {
         const u2 = 4.45;
         c.drawImage(FR, x - 1.85 * u2, y - 1.05 * u2 + (pr ? 0.35 : 0), 3.7 * u2, 2.1 * u2);
@@ -375,12 +352,12 @@
       if (u > 1 || u < -0.12 || n.s === 1) continue;
       const [x, y, w0] = this.geo(S, Math.max(-0.12, u), n.l),
         miss = n.s === 2,
-        w = window.__wkRockBg ? w0 * 1.2 : w0;
+        w = window.rockStageLights ? w0 * 1.2 : w0;
       c.fillStyle = 'rgba(0,0,0,.45)';
       c.beginPath();
       c.ellipse(x, y + 1.1 * w, 6.6 * w, 3 * w, 0, 0, 7);
       c.fill();
-      const GP = !miss && window.__wkPic && __wkPic('wk_gem' + n.l);
+      const GP = !miss && window.arcadePicture && arcadePicture('wk_gem' + n.l);
       if (GP) {
         const u2 = 4.75 * w;
         c.drawImage(GP, x - 1.5 * u2, y - 1.02 * u2, 3 * u2, 1.9 * u2);
@@ -408,7 +385,7 @@
       c.ellipse(x, y, 6.6 * w, 3 * w, 0, Math.PI * 1.1, Math.PI * 1.9);
       c.stroke();
     }
-    if (window.__wkRockFx) __wkRockFx(c, S, R, CO, t);
+    if (window.rockStageEffects) rockStageEffects(c, S, R, CO, t);
     /* rock meter */
     const mx = 10.5,
       my = H * 0.42,
@@ -485,14 +462,14 @@
 
 /* Arrow Dance on the Rhythm Rock songs + song picker on both cards */
 (() => {
-  const E = window.RKE,
+  const E = window.RhythmEngine,
     RK = ARC.rock,
     D = ARC.dance;
   if (!E || !RK || !D) return;
   D.blurb = 'Real songs, full band. Hit the arrows on the beat and you dance the tune!';
   if (G.dance) G.dance.blurb = D.blurb;
 
-  /* the Arrow Dance engine builds its chart in makeSong; __dnRK swaps in the chosen Rhythm Rock song */
+  /* the Arrow Dance engine builds its chart in makeSong; drawBandRow swaps in the chosen Rhythm Rock song */
   const pickIdx = S => {
     try {
       const g = cur();
@@ -503,7 +480,7 @@
     }
     return Math.floor(S.rnd() * E.SONGS.length);
   };
-  window.__dnRK = function (S) {
+  window.drawBandRow = function (S) {
     try {
       const song = E.SONGS[pickIdx(S)],
         P = E.build(song),
@@ -527,19 +504,13 @@
       return false;
     }
   };
-  const muted = () => {
-    try {
-      return !!GN_SND.muted;
-    } catch (_) {
-      return false;
-    }
-  };
+  const muted = () => SoundState.muted;
   const s0 = D.step;
   D.step = function (S, dt) {
     s0.call(this, S, dt);
     const K = S.rk;
     if (!K || S.pick) return;
-    const A = window.__gnAC;
+    const A = SoundState.context;
     if (!S.X && A && S.A0 != null) {
       try {
         const X = E.mixer(A, null, K.P.spb0);
@@ -566,11 +537,7 @@
             report(e);
           }
           setTimeout(() => {
-            try {
-              X.m.disconnect();
-            } catch (e) {
-              report(e);
-            }
+            X.m.disconnect();
           }, 2500);
         }, 150);
       } catch (_) {
@@ -673,11 +640,7 @@
       b.closest('.opts')
         .querySelectorAll('.opt')
         .forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      try {
-        gnFx('pop');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
       try {
         await store.update(g.id, { song: i });
       } catch (e) {

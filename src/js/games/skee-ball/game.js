@@ -1,29 +1,4 @@
 /* Skee Ball */
-arcDefine('skee', {
-  title: 'Skee-Ball',
-  blurb: 'Roll up the ramp into the rings. 9 balls.',
-  c1: '#B5179E',
-  c2: '#560BAD',
-  rings(S) {
-    const cx = 50,
-      cy = S.H * 0.3;
-    return {
-      cx,
-      cy,
-      rs: [
-        [5, 50],
-        [10, 40],
-        [15, 30],
-        [20, 20],
-        [26, 10],
-      ],
-      cups: [
-        [16, S.H * 0.12],
-        [84, S.H * 0.12],
-      ],
-    };
-  },
-});
 
 /*
  * You stand at the end of a long cork lane that climbs to the hump; nested rings sit higher toward
@@ -220,7 +195,7 @@ arcDefine('skee', {
     c.stroke();
   }
   function ball(c, x, y, r, rot, a) {
-    const sp = window.GNSP && GNSP.skee1;
+    const sp = window.SportScenery && SportScenery.skee1;
     if (sp && sp.ok) {
       c.save();
       c.globalAlpha = a == null ? 1 : a;
@@ -259,7 +234,7 @@ arcDefine('skee', {
     c.restore();
   }
   function staticArt(c, G) {
-    const { VH, cx, tT, tB, lT, lB, tw } = G;
+    const { VH, cx, lT, lB } = G;
     arcadeRoom(c, G);
     /* our cabinet: dark side panels with a blue neon strip down the lane */
     for (const sd of [-1, 1]) {
@@ -282,7 +257,7 @@ arcDefine('skee', {
       c.stroke();
       c.shadowBlur = 0;
     }
-    const sp = window.GNSP && GNSP.skee0;
+    const sp = window.SportScenery && SportScenery.skee0;
     if (sp && sp.ok) {
       c.drawImage(sp.img, G.sx, G.sy, SW, G.sh);
       for (const h of G.holes) skHole(c, G, h);
@@ -326,7 +301,7 @@ arcDefine('skee', {
     }
     for (let i = 0; i < 8; i++) {
       const v = 0.08 + i * 0.1,
-        { y, w } = G.L(v);
+        { y } = G.L(v);
       c.fillStyle = 'rgba(255,240,210,.55)';
       c.beginPath();
       c.moveTo(cx, y - 6 * (1 - v * 0.6));
@@ -490,7 +465,7 @@ arcDefine('skee', {
     }
     c.globalAlpha = 1;
     /* neighbour Skee-Ball lanes, dimmed, peeking in at both sides */
-    const sp = window.GNSP && GNSP.skee0;
+    const sp = window.SportScenery && SportScenery.skee0;
     for (const s of [-1, 1]) {
       const nx = cx + s * (SW + 8),
         ny = G.sy + 18,
@@ -619,12 +594,8 @@ arcDefine('skee', {
       S.ret = 0;
       S.tix = [];
       S.hist = [];
-      try {
-        const h = document.getElementById('archud');
-        if (h) h.style.visibility = 'hidden';
-      } catch (e) {
-        report(e);
-      }
+      const h = document.getElementById('archud');
+      if (h) h.style.visibility = 'hidden';
     },
     hud: S => `ball ${Math.min(9, S.n + 1)} of 9`,
     down(S, p) {
@@ -646,11 +617,7 @@ arcDefine('skee', {
       const pw = Math.max(0.1, Math.min(1.12, v / 46)),
         ang = Math.max(-0.95, Math.min(0.95, ((b.x - a.x) / Math.max(4, a.y - b.y)) * 1.4));
       S.ball = { ph: 'roll', t: 0, pw, ang, j: (S.rnd() - 0.5) * 0.06, u: 0, v: 0, rot: 0 };
-      try {
-        gnFx('whoosh', { vol: 0.45 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('whoosh', { vol: 0.45 });
     },
     step(S, dt) {
       S.ret = Math.max(0, S.ret - dt);
@@ -692,11 +659,7 @@ arcDefine('skee', {
         if (B.t >= 0.46) {
           B.ph = 'bounce';
           B.t = 0;
-          try {
-            gnFx('clunk');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('clunk');
         }
       } else if (B.ph === 'bounce') {
         if (B.t >= 0.2) {
@@ -707,11 +670,7 @@ arcDefine('skee', {
         if (B.t >= B.dT) {
           B.ph = 'drop';
           B.t = 0;
-          try {
-            gnFx('thunk', { vol: 0.5, pitch: 1.2 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thunk', { vol: 0.5, pitch: 1.2 });
         }
       } else if (B.ph === 'drop') {
         if (B.t >= SKDT) this.land(S, B.pts, B.hx, B.hy);
@@ -721,12 +680,8 @@ arcDefine('skee', {
       S.score += pts;
       S.hist.push(pts);
       arcPop(S, pts ? '+' + pts : '0', x / 5.4, (y / S.G.VH) * S.H - 6, pts >= 50 ? '#FF9CC8' : '#fff', pts >= 50);
-      try {
-        if (pts >= 50) gnImpact(pts >= 100 ? 'win' : 'light');
-        if (!pts) gnFx('thunk');
-      } catch (e) {
-        report(e);
-      }
+      if (pts >= 50) gnImpact(pts >= 100 ? 'win' : 'light');
+      if (!pts) gnFx('thunk');
       if (pts >= 30) S.tix.push({ t: 0, n: pts >= 100 ? 6 : pts >= 50 ? 3 : 1 });
       S.ball = null;
       S.n++;
@@ -740,7 +695,7 @@ arcDefine('skee', {
       t /= 1000;
       if (!S.G || S.G.VH !== VH) S.G = geo(VH);
       const G = S.G;
-      const kk = cv.width + 'x' + cv.height + (window.GNSPV || 0);
+      const kk = cv.width + 'x' + cv.height + (window.pictureVersion || 0);
       if (!SK.bg || SK.key !== kk) {
         const o = document.createElement('canvas');
         o.width = cv.width;
@@ -825,8 +780,7 @@ arcDefine('skee', {
           L = G.L(v),
           x = G.cx + B.u * L.w,
           s = lerp(1, 0.32, Math.pow(v, 0.8)),
-          r = 34 * s,
-          y = L.y - r - (v < 0.05 ? 48 * (1 - v / 0.05) : 0) * 0;
+          r = 34 * s;
         c.fillStyle = 'rgba(60,30,10,.3)';
         c.beginPath();
         c.ellipse(x, L.y - 2, r * 1.05, r * 0.3, 0, 0, 7);
@@ -962,20 +916,20 @@ arcDefine('skee', {
     props6: ['gi/eabb845089f2e0.webp?v=1', 128, 111],
     props7: ['gi/3b7efbfbb0ef5d.webp?v=1', 128, 128],
   };
-  const S = (window.GNSP = {});
+  const S = (window.SportScenery = {});
   for (const k in D) {
     const [u, w, h] = D[k],
       im = new Image(),
       o = { img: im, w, h, ok: false };
     im.onload = () => {
       o.ok = true;
-      window.GNSPV = (window.GNSPV || 0) + 1;
+      window.pictureVersion = (window.pictureVersion || 0) + 1;
     };
     im.src = u;
     S[k] = o;
   }
   /* tinted copy of a white sprite, cached per colour */
-  window.gnTint = function (k, col) {
+  window.tintedSprite = function (k, col) {
     const o = S[k];
     if (!o || !o.ok) return null;
     o.t = o.t || {};

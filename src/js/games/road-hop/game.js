@@ -68,18 +68,10 @@ arcDefine('roadhop', {
     return `rgb(${r},${g},${b})`;
   };
   const LSN = (k, d) => {
-      try {
-        return +localStorage.getItem(k) || d;
-      } catch (_) {
-        return d;
-      }
+      return +Saved.get(k) || d;
     },
     LSS = (k, v) => {
-      try {
-        localStorage.setItem(k, String(v));
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(k, String(v));
     };
   R.how =
     'Tap to hop forward. Swipe left, right or back to hop that way. Dodge the cars, trucks and trains, ride the logs and lily pads across the water, grab stars. Five stars make a bubble that saves you once. Keep moving or the eagle gets you.';
@@ -489,7 +481,7 @@ arcDefine('roadhop', {
     /* a star, five make a bubble */ const p = P(S, x, y + 0.5, 0.5 + Math.sin(t / 260 + x) * 0.06),
       q = P(S, x, y + 0.5, 0.12),
       r = 3.6,
-      im = window.__wkPic && __wkPic('wk_gstar');
+      im = window.arcadePicture && arcadePicture('wk_gstar');
     c.fillStyle = 'rgba(20,30,20,.22)';
     c.beginPath();
     c.ellipse(q[0], q[1], r * 0.62, r * 0.26, 0, 0, 7);
@@ -586,12 +578,8 @@ arcDefine('roadhop', {
     S.face = 2;
     S.cb = Math.min(S.camY, S.pr);
     say80(S, 'Saved!', '#fff');
-    try {
-      gnFx('pop', { pitch: 0.8 });
-      navigator.vibrate(30);
-    } catch (e) {
-      report(e);
-    }
+    gnFx('pop', { pitch: 0.8 });
+    navigator.vibrate(30);
   };
   function bub80(c, S, x, y, z, t) {
     const p = P(S, x, y + 0.42, z + 1.12),
@@ -619,7 +607,7 @@ arcDefine('roadhop', {
   R.hud = S => (S.shield ? 'bubble on' : `best ${Math.max(S.top || 0, S.score)}`);
   function hud80(c, S, t) {
     const H = S.H,
-      im = window.__wkPic && __wkPic('wk_gstar');
+      im = window.arcadePicture && arcadePicture('wk_gstar');
     /* five stars fill, then the bubble */
     const w = S.shield ? 56 : 41,
       x0 = 50 - w / 2,
@@ -846,7 +834,7 @@ arcDefine('roadhop', {
       for (const f in RHV)
         for (const n of ['s', 'h'])
           if (hit) {
-            const c = await __gnKeep.get(k, 'rh' + n + f);
+            const c = await KeptPictures.get(k, 'rh' + n + f);
             if (c) o[n + f] = c;
             else hit = 0;
           }
@@ -854,7 +842,7 @@ arcDefine('roadhop', {
         o.ok = 1;
         return;
       }
-      const G3 = window.GN3DM ? await window.GN3DM() : null;
+      const G3 = window.Models3d ? await window.Models3d() : null;
       if (!G3) {
         RHX = true;
         return;
@@ -868,7 +856,7 @@ arcDefine('roadhop', {
         ]) {
           const im = G3.snapshot({ c3: G3.look(JSON.parse(k)) }, { w: 260, h: 280, anim: an, t: tt, yaw: RHV[f] });
           o[n + f] = im;
-          __gnKeep.put(k, 'rh' + n + f, im);
+          KeptPictures.put(k, 'rh' + n + f, im);
           await new Promise(r => setTimeout(r, 20));
         }
       }
@@ -977,7 +965,6 @@ arcDefine('roadhop', {
     return L.type === 'grass' && !!L.trees[c];
   };
   R.startHop = function (S, m) {
-    const L0 = this.lane(S, S.pr);
     let x0 = S.px,
       x1 = S.px + m[0],
       r1 = S.pr + m[1];
@@ -996,11 +983,7 @@ arcDefine('roadhop', {
     S.hop = { x0, x1, r0: S.pr, r1, t: 0, d: 0.13 };
     S.idle = 0;
     S.started = 1;
-    try {
-      gnFx('tick', { pitch: 1.4 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tick', { pitch: 1.4 });
   };
   R.land = function (S) {
     const H = S.hop;
@@ -1027,17 +1010,10 @@ arcDefine('roadhop', {
       if (S.coins % 5 === 0) {
         S.shield = 1;
         say80(S, 'Bubble!', '#fff');
-        try {
-          gnFx('ding', { pitch: 1.4 });
-        } catch (e) {
-          report(e);
-        }
-      } else
-        try {
-          gnFx('ding');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('ding', { pitch: 1.4 });
+      } else {
+        gnFx('ding');
+      }
     }
     if (L.type === 'grass') S.lg = [Math.round(S.px), S.pr];
     if (L.type !== 'river') bit80(S, 4, S.px, S.pr + 0.4, 0.12, [B80[bi80(S.pr)].g[1], '#fff'], 1.6);
@@ -1046,18 +1022,10 @@ arcDefine('roadhop', {
         b1 = bi80(S.pr);
       if (b0 !== b1) {
         say80(S, B80[b1].n);
-        try {
-          gnFx('pop');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('pop');
       } else if (S.top0 > 3 && S.pr === S.top0 + 1) {
         say80(S, 'New best!');
-        try {
-          gnFx('ding', { pitch: 1.3 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('ding', { pitch: 1.3 });
       }
       S.best = S.pr;
       S.score = S.best;
@@ -1074,14 +1042,10 @@ arcDefine('roadhop', {
     S.dead = { k, t: S.t, x: S.px, r: S.pr };
     S.q = [];
     S.hop = null;
-    try {
-      if (k === 'car' || k === 'train') {
-        gnFx('thunk');
-        gnImpact('heavy');
-      } else gnFx('swish');
-    } catch (e) {
-      report(e);
-    }
+    if (k === 'car' || k === 'train') {
+      gnFx('thunk');
+      gnImpact('heavy');
+    } else gnFx('swish');
     if (k === 'water')
       for (let i = 0; i < 14; i++)
         S.parts.push({
@@ -1117,11 +1081,7 @@ arcDefine('roadhop', {
         L.warn = (!!L.train && (L.tdir > 0 ? L.train.x < -WD : L.train.x > WD)) || (!L.train && L.next < 1.3);
         if (L.warn && !L.dinged && Math.abs(r - S.pr) < 6) {
           L.dinged = 1;
-          try {
-            gnFx('ding', { pitch: 0.7 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('ding', { pitch: 0.7 });
         }
         if (!L.warn) L.dinged = 0;
       }

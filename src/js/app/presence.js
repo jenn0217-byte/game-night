@@ -51,23 +51,15 @@ function hereStart() {
     hereBeat();
   });
   addEventListener('pagehide', () => {
-    try {
-      store.db.doc('here/' + me).set({ at: 0, gid: null });
-    } catch (e) {
-      report(e);
-    }
+    store.db.doc('here/' + me).set({ at: 0, gid: null });
   });
 }
 const hereNow = () => !!(HERE.opp && HERE.opp.at && Date.now() - HERE.opp.at < 50000 && !practice);
 const hereIn = gid => hereNow() && HERE.opp.gid === gid;
 const newId = () => 'g' + now().toString(36) + Math.random().toString(36).slice(2, 6);
 const cur = () => (route.screen === 'game' ? games.find(x => x.id === route.id) : null);
-const upd = (g, patch) => {
-  try {
-    gnSfx('tap');
-  } catch (e) {
-    report(e);
-  }
+const upd = (g, patch, { silent } = {}) => {
+  if (!silent) gnSfx('tap');
   return store.update(g.id, patch);
 };
 function base(type, extra) {
@@ -112,11 +104,11 @@ async function plainCreate(doc) {
     if (og && doc && og.type === doc.type) doc.rematchOf = from;
     else from = null;
   }
-  if (from && window.gnRm) {
-    const R = await gnRm.make(from, doc);
+  if (from && window.RoomPresence) {
+    const R = await RoomPresence.make(from, doc);
     id = R.id;
     if (!R.made) {
-      gnRm.join(id, from);
+      RoomPresence.join(id, from);
       return;
     }
   } else await store.create(id, doc);

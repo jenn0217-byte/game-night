@@ -41,8 +41,8 @@ function drawCity(c, H, up) {
   c.beginPath();
   c.arc(50, sy, 26, 0, 7);
   c.fill();
-  const CP = window.__wkPic && __wkPic('wk_cloud'),
-    ct = (window.__wkRm ??= matchMedia('(prefers-reduced-motion:reduce)').matches) ? 0 : performance.now() / 1000;
+  const CP = window.arcadePicture && arcadePicture('wk_cloud'),
+    ct = GN_RM ? 0 : performance.now() / 1000;
   if (CP)
     for (const [x, y, w, a] of [
       [2, 0.42, 34, 0.95],

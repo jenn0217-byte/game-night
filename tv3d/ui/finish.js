@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/ui/finish.js. Do not edit here. */
 /*
- * one shared graphics finish for the 3D TV games, so they look like one set. GFIN(T, R, scene, opt):
+ * one shared graphics finish for the 3D TV games, so they look like one set. finishLook(T, R, scene, opt):
  * call once, right after the scene's lights are made. It gives a game - real sun shadows where it had
  * none (opt.sun) and characters that cast them; - soft see-through shadows instead of black ones
  * (opt.inten, default.62); - a small sky-and-ground reflection so plastic, wood and gloves shine a
@@ -9,7 +9,7 @@
  * inten, bl, ao, cast: 1 = everything solid casts and receives, maxR: biggest thing that casts,
  * people: 0 = characters keep only their round shadow, once: 1 = shadows drawn once per frame for
  * split screens, sun: { light, w, h, at:[x,y,z], map, bias, nb } } Watches the speed: under ~42 fps
- * the contact shading goes, then the whole screen pass. __gfin = 0. Nothing about play, cameras or
+ * the contact shading goes, then the whole screen pass. golfFinishOn = 0. Nothing about play, cameras or
  * layout changes.
  */
 (() => {
@@ -131,7 +131,7 @@
     scene.add(im);
     return im;
   }
-  window.GFIN = function (T, R, scene, opt) {
+  window.finishLook = function (T, R, scene, opt) {
     if (!T || !R || !scene) return;
     const O = Object.assign(
         { ds: 1, env: 0.16, hm: 0.82, bl: 0.06, ao: 0.42, fin: 1, inten: 0.62, people: 1, maxR: 7, bb: 0.75 },
@@ -140,13 +140,9 @@
       GA = {},
       phone = PHONE();
     slow = 0;
-    try {
-      slow = +(sessionStorage.getItem(KEY('gfin-slow')) || 0);
-    } catch (error) {
-      report(error);
-    }
+    slow = +(Visit.get(KEY('gfin-slow')) || 0);
     const S = { on: true, saved: [], blobs: [] },
-      isOn = () => window.__gfin == null || +window.__gfin !== 0;
+      isOn = () => window.golfFinishOn == null || +window.golfFinishOn !== 0;
     try {
       if (O.sun && O.sun.light) {
         const s = O.sun,
@@ -254,7 +250,7 @@
         if (o.geometry.boundingSphere.radius * Math.max(v3.x, v3.y, v3.z) <= O.maxR * O.ds) o.castShadow = true;
       });
     };
-    /* before/after switch: puts the old light back while window.__gfin = 0 */
+    /* before/after switch: puts the old light back while window.golfFinishOn = 0 */
     const flip = on => {
       S.on = on;
       lights.forEach(([l, i0]) => {
@@ -280,11 +276,7 @@
       if (S.env) scene.environment = on ? S.env : null;
     };
     /* slow device: the shadows this kit added go off again, the soft round ones stay */
-    try {
-      S.nosh = !!sessionStorage.getItem(KEY('gfin-nosh'));
-    } catch (error) {
-      report(error);
-    }
+    S.nosh = !!Visit.get(KEY('gfin-nosh'));
     flip(true);
     let lastF = -1,
       t0 = 0,
@@ -315,21 +307,13 @@
             const f = (n * 1000) / (nw - t0);
             if (t0 && nw - t0 < 4500 && n > 12 && f < 42 && slow < 2 && GA.gfxLvl > 0 && !document.hidden) {
               slow++;
-              try {
-                sessionStorage.setItem(KEY('gfin-slow'), slow);
-              } catch (error) {
-                report(error);
-              }
+              Visit.set(KEY('gfin-slow'), slow);
             }
             if (t0 && nw - t0 < 6000 && n > 2 && S.sun && !S.nosh && !document.hidden && GA.gfxLvl === 0) {
               S.low = f < 34 ? (S.low || 0) + 1 : 0;
               if (S.low > 1) {
                 S.nosh = true;
-                try {
-                  sessionStorage.setItem(KEY('gfin-nosh'), 1);
-                } catch (error) {
-                  report(error);
-                }
+                Visit.set(KEY('gfin-nosh'), 1);
                 flip(true);
               }
             }
@@ -356,13 +340,13 @@
      * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact
      * shading in corners and under things (screen-space ambient occlusion), a gentle glow on the
      * brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a
-     * touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading
+     * touch more colour, soft vignette). Knob window.sceneLook: 0 = off (old look), 1 = light (no shading
      * pass), 2 = full. Default: 2 on the TV, 1 on the phone.
      */
     GA.gfx = function (R, T, scene) {
       if (!R.capabilities.isWebGL2) return;
       const lvl = () => {
-        const v = window.__gfx;
+        const v = window.sceneLook;
         if (GA.gfxLvl === 0) return 0;
         return v != null
           ? +v
@@ -508,7 +492,7 @@
         c1 = mk(w >> 2, h >> 2);
         c2 = mk(w >> 2, h >> 2);
       };
-      // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
+      // a soft rim of light around characters, and optional no-outline look (window.outlineAmount = 0)
       const RIM = '#include <opaque_fragment>';
       const rimify = m => {
         if (
@@ -540,7 +524,7 @@
       };
       GA.gfxLook = scn => {
         const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < 0.3),
-          ink = night ? 1 : window.__gfxInk != null ? +window.__gfxInk : 0;
+          ink = night ? 1 : window.outlineAmount != null ? +window.outlineAmount : 0;
         scn.traverse(o => {
           if (!o.isMesh) return;
           let f = o;
@@ -571,18 +555,18 @@
         if (sc !== scene || R.getRenderTarget() !== null || !L || GA.gfxBad || (R.getScissorTest && R.getScissorTest()))
           return r0(sc, cam); /* split screens keep the plain look */
         try {
-          if (!GA._g3 && GA.gfx3 && window.__gf) {
+          if (!GA._g3 && GA.gfx3 && window.currentWorld) {
             GA._g3 = 1;
             try {
-              GA.gfx3(R, T, sc, window.__gf());
+              GA.gfx3(R, T, sc, window.currentWorld());
             } catch (e) {
               console.warn('gfx3', e);
             }
           }
-          if (!GA._g4 && GA.gfx4 && window.__gf) {
+          if (!GA._g4 && GA.gfx4 && window.currentWorld) {
             GA._g4 = 1;
             try {
-              GA.gfx4(R, T, sc, window.__gf());
+              GA.gfx4(R, T, sc, window.currentWorld());
             } catch (e) {
               console.warn('gfx4', e);
             }
@@ -707,7 +691,7 @@
       }
     r2 = R.render;
     R.render = outer;
-    if (window.GFINS && window.GFINS.length > 4) window.GFINS.shift();
+    if (window.finishedLooks && window.finishedLooks.length > 4) window.finishedLooks.shift();
   };
-  window.GFIN.blobs = blobs;
+  window.finishLook.blobs = blobs;
 })();

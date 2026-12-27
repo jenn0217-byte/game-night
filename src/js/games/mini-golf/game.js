@@ -889,11 +889,7 @@ function mgSim(hole, from, vx, vy, ma, ph) {
 const mgN = g => g.n || 5;
 const mgTot = (g, p) => ((g.card && g.card[p]) || []).reduce((a, b) => a + (+b || 0), 0);
 const mgSeen = id => {
-  try {
-    return localStorage.getItem('gn-golf2-seen-' + id + '-' + me);
-  } catch (_) {
-    return null;
-  }
+  return Saved.get('gn-golf2-seen-' + id + '-' + me);
 };
 const mgPlayKey = pl => (pl ? pl.by + ':' + pl.hole + ':' + (pl.shots || []).length : '');
 /*
@@ -923,7 +919,7 @@ function mgSeenJ0(g) {
   const J = Math.min(mgDone(g, me), mgDone(g, other(me)));
   let v = null;
   try {
-    v = localStorage.getItem('gn-golf3-seenj-' + g.id + '-' + me);
+    v = Saved.get('gn-golf3-seenj-' + g.id + '-' + me);
   } catch (e) {
     report(e);
   }
@@ -935,7 +931,7 @@ function mgSeenJ0(g) {
 }
 const mgSeenJSet = (g, j) => {
   try {
-    localStorage.setItem('gn-golf3-seenj-' + g.id + '-' + me, String(j));
+    Saved.set('gn-golf3-seenj-' + g.id + '-' + me, String(j));
   } catch (e) {
     report(e);
   }
@@ -2828,7 +2824,7 @@ const MGCV = {
   H: 186,
   init(cv, g) {
     cv.stMe = me;
-    const st = (cv.st = {
+    cv.st = {
       cam: { mode: 'over', s: 12, cx: 0, cy: 0, yc: 90, snap: true },
       queue: [],
       hole: g.hole || 0,
@@ -2856,7 +2852,7 @@ const MGCV = {
       jr: null,
       jrLast: null,
       planO: 0,
-    });
+    };
     this.plan(cv, g, true);
     if (!cv.mgPtr) {
       cv.mgPtr = true;
@@ -3257,15 +3253,11 @@ const MGCV = {
           st.sink = { t0: T, by: st.simBy };
           st.pos = Q && mgHole(g.holes[st.hole]).cup.slice();
           st.camBall = st.pos;
-          try {
-            navigator.vibrate && navigator.vibrate(25);
-            gnFx('clunk');
-            if (st.simBy === me) {
-              gnImpact('light');
-              gnConfetti(36);
-            }
-          } catch (e) {
-            report(e);
+          navigator.vibrate(25);
+          gnFx('clunk');
+          if (st.simBy === me) {
+            gnImpact('light');
+            gnConfetti(36);
           }
         } else st.cam.mode = st.rp ? 'follow' : 'over';
         const fn = st.onDone;
@@ -3952,19 +3944,14 @@ function mgFit(g) {
 /* bowling sounds. Rolling rumble (filtered noise), release thud, a clatter per pin as it falls. */
 const bwSnd = {
   ac() {
-    if (GN_SND.muted) return null;
-    const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-    if (A.state === 'suspended') A.resume();
+    if (SoundState.muted) return null;
+    const A = sharedAudio();
     return A;
   },
   roll(TR, sp) {
     const A = this.ac();
-    try {
-      gnFx('thunk', { pitch: 0.45, vol: 0.8 });
-      gnImpact('light');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thunk', { pitch: 0.45, vol: 0.8 });
+    gnImpact('light');
     if (!A) return;
     const t = A.currentTime,
       len = TR + 0.15,
@@ -4021,22 +4008,14 @@ const bwSnd = {
       const k = Object.keys(pl.falls || {}).length;
       if (k) {
         this.crash(k);
-        try {
-          gnFx('clank', { pitch: 0.7, vol: 0.5 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('clank', { pitch: 0.7, vol: 0.5 });
       }
     }
     for (const i in pl.falls || {}) {
       const fl = pl.falls[i];
       if (!S.pins[i] && t1 >= fl.t0) {
         S.pins[i] = 1;
-        try {
-          gnFx(Math.random() < 0.5 ? 'clack' : 'tok', { pitch: 0.8 + Math.random() * 0.6, vol: 0.45 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx(Math.random() < 0.5 ? 'clack' : 'tok', { pitch: 0.8 + Math.random() * 0.6, vol: 0.45 });
       }
     }
   },

@@ -100,11 +100,7 @@
           if (done) return;
           done = 1;
           setTimeout(() => {
-            try {
-              un && un();
-            } catch (e) {
-              report(e);
-            }
+            un && un();
           }, 0);
           const d = s.exists ? s.data() : null;
           if (!d || !d.p || !(d.t > 0) || G !== S.G) return;

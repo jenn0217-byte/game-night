@@ -3,7 +3,7 @@
    phones are the cannons: aim dial, power slider with − / +, FIRE!. 3 hits wins, 20 second shot clock, wind. */
 (function () {
   const { esc, paint } = L;
-  const X = () => window.TKX,
+  const X = () => window.TanksEngine,
     VH = 96; // the TV shows 96 game units of height; extra width becomes more sky and ground
   const kSeat = () => (/krystal/i.test((L.names && L.names.p1) || '') ? 'p1' : 'p2'),
     PINK = ['#FF4F9A', '#B0235F'],
@@ -19,8 +19,8 @@
   const names = S => (S && S.names) || L.names || { p1: 'P1', p2: 'P2' };
   const sNow = () => Date.now() + (L.off || 0);
   let G = null;
-  window.__tkG = () => G;
-  try {
+
+  {
     const st = document.createElement('style');
     st.textContent = `
 .tktv{position:absolute;inset:0;background:#07083A;overflow:hidden}
@@ -50,8 +50,6 @@
 .tkpick{display:flex;flex-wrap:wrap;gap:8px}.tkpick .btn{flex:1;min-width:30%;padding:10px 6px}.tkpick.k4 .btn{min-width:20%;font-size:14px}
 `;
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
 
   /* draw one frame of the battlefield into a canvas, filling its whole width */
@@ -74,8 +72,7 @@
     return { k, ext: S.ext, w: r.width, h: r.height };
   }
   function previewG(p) {
-    const T = X(),
-      map = p.phase === 'ready' ? p.mapR : p.map === 'random' ? 'tower' : p.map,
+    const map = p.phase === 'ready' ? p.mapR : p.map === 'random' ? 'tower' : p.map,
       tod = p.phase === 'ready' ? p.todR : p.tod === 'random' ? 'day' : p.tod;
     return {
       id: 'prev',
@@ -147,7 +144,7 @@
     const St = { g, tv: 1, tvAim: p.aim && p.aim.s === g.turn ? { ang: p.aim.ang, pow: p.aim.pow } : null };
     T.D.init(St, g);
     try {
-      if (L.ac) window.__gnAC = L.ac();
+      if (L.ac) window.soundContext = L.ac();
     } catch (error) {
       report(error);
     }
@@ -211,8 +208,7 @@
     if (G.ended) return;
     G.ended = true;
     sendRound(0);
-    const win = g.winner,
-      sc = `${T.tkHp(g, 'p1')}–${T.tkHp(g, 'p2')}`;
+    const win = g.winner;
     say(win === 'tie' ? 'Both tanks down. A tie!' : `${n[win]} wins! Boom.`, 'cheer');
     setTimeout(() => {
       const hl = ['p1', 'p2'].map(s => ({ s, t: 'Hits', v: `${G.st[s].hit} of ${G.st[s].n} shots` }));
@@ -359,7 +355,7 @@
   /*
    * one phone held upright: one tall battlefield instead of a small picture plus a second scene. Drag
    * on it to aim, both characters ride in their tanks, the camera moves in where the shell lands.
-   * Rules untouched, only the picture. Off: window.__wkOff
+   * Rules untouched, only the picture. Off: window.plainTables
    */
   const TP = { el: null, raf: 0, cam: { x: 50, y: 200, z: 1.12 }, aim: null, pv: null, im: {}, mood: {}, n: -1 };
   const tpOK = S => {
@@ -367,7 +363,7 @@
       const p = S.pub,
         o = L.seat === 'p1' ? 'p2' : 'p1';
       return (
-        !window.__wkOff &&
+        !window.plainTables &&
         !!window.TV3D_CFG &&
         !!X() &&
         !/\/tv/.test(location.pathname) &&
@@ -382,11 +378,7 @@
     }
   };
   const tpRM = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   function tpOff() {
     if (!TP.el) return;
@@ -477,7 +469,6 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
   /* far hills and a line of trees, so the tall sky has a horizon */
   function tpBg(c, o) {
     const { N, SS, XL, XR, Y, M } = o,
-      lo = 30,
       hi = Math.max(M.ground(M.X.p1), M.ground(M.X.p2)),
       sd = 7;
     const hill = (col, base, h, f, ph) => {
@@ -540,8 +531,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       o = w.by === 'p1' ? 'p2' : 'p1',
       M = T.tkMap(g),
       im = w.r.imps[0],
-      mine = w.by === L.seat,
-      n = names(L.state);
+      mine = w.by === L.seat;
     if (w.r.dmg[o]) {
       TP.mood[w.by] = 'cheer';
       TP.mood[o] = 'pout';
@@ -765,12 +755,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       TP.fired = 0;
       TP.lk = 0;
       if (!TP.aim) {
-        let A = null;
-        try {
-          A = JSON.parse(localStorage.getItem('tk-aim-' + me) || 'null');
-        } catch (error) {
-          report(error);
-        }
+        let A = Saved.json('tk-aim-' + me, null);
         TP.aim = { ang: A && A.ang >= 0 ? A.ang : me === 'p1' ? 55 : 125, pow: A && A.pow >= 0 ? A.pow : 50 };
       }
       G.S.tvAim = { ...TP.aim };
@@ -801,11 +786,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     }
     TP.sa = t;
     L.g('aim', { ang: TP.aim.ang, pow: TP.aim.pow });
-    try {
-      localStorage.setItem('tk-aim-' + L.seat, JSON.stringify(TP.aim));
-    } catch (error) {
-      report(error);
-    }
+    Saved.set('tk-aim-' + L.seat, JSON.stringify(TP.aim));
   }
   function tpOn() {
     if (TP.el && TP.el.isConnected) return;
@@ -830,11 +811,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     TP.fired = 0;
     TP.last = 0;
     TP.cam = { x: 50, y: 200, z: 1.12 };
-    try {
-      TP.used = localStorage.getItem('gn-tanks-aimed') === '1';
-    } catch (error) {
-      report(error);
-    }
+    TP.used = Saved.get('gn-tanks-aimed') === '1';
     d.addEventListener('scroll', () => {
       if (d.scrollTop || d.scrollLeft) d.scrollTop = d.scrollLeft = 0;
     });
@@ -862,11 +839,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
       id = e.pointerId;
-      try {
-        cv.setPointerCapture(id);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(cv, id);
       at(e);
     });
     cv.addEventListener('pointermove', e => {
@@ -922,12 +895,8 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       tpSend(1);
       TP.fired = 1;
       hap([30, 40, 60]);
-      try {
-        localStorage.setItem('gn-tanks-aimed', '1');
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
+      Saved.set('gn-tanks-aimed', '1');
+      L.sfx('tick');
       TP.used = true;
       TP.mood = {};
       L.g('fire', { ang: TP.aim.ang, pow: TP.aim.pow });
@@ -943,7 +912,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         }
       } catch (e) {
         console.error('tkx', e);
-        window.__wkOff = 1;
+        window.plainTables = 1;
         tpOff();
       }
     }, 120);
@@ -1104,21 +1073,12 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     },
   });
   const hap = ms => {
-    try {
-      navigator.vibrate && navigator.vibrate(ms);
-    } catch (error) {
-      report(error);
-    }
+    navigator.vibrate && navigator.vibrate(ms);
   };
   /* the phone cannon: drag the dial to aim (points the same way as on the TV), power slider with − / +, FIRE! */
   function bind(el, me, tod) {
     const K = 'tk-aim-' + me;
-    let A = null;
-    try {
-      A = JSON.parse(localStorage.getItem(K) || 'null');
-    } catch (error) {
-      report(error);
-    }
+    let A = Saved.json(K, null);
     const aim = { ang: A && A.ang >= 0 ? A.ang : me === 'p1' ? 55 : 125, pow: A && A.pow >= 0 ? A.pow : 50 };
     const dial = el.querySelector('.tkdial'),
       cv = dial.querySelector('canvas'),
@@ -1139,11 +1099,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       }
       sentAt = t;
       L.g('aim', { ang: aim.ang, pow: aim.pow });
-      try {
-        localStorage.setItem(K, JSON.stringify(aim));
-      } catch (error) {
-        report(error);
-      }
+      Saved.set(K, JSON.stringify(aim));
     };
     const draw = () => {
       const r = dial.getBoundingClientRect(),
@@ -1424,11 +1380,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     dial.addEventListener('pointerdown', e => {
       e.preventDefault();
       id = e.pointerId;
-      try {
-        dial.setPointerCapture(id);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(dial, id);
       at(e);
     });
     dial.addEventListener('pointermove', e => {
@@ -1487,16 +1439,8 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       if (fb.disabled) return;
       fb.disabled = true;
       hap([30, 40, 60]);
-      try {
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
-      try {
-        localStorage.setItem(K, JSON.stringify(aim));
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('tick');
+      Saved.set(K, JSON.stringify(aim));
       L.g('fire', { ang: aim.ang, pow: aim.pow });
     });
     showPow();

@@ -120,7 +120,7 @@
     ],
   };
   /* top and bottom of the drawn person inside its picture, measured once */
-  window.__wkBox = im => {
+  window.figureBox = im => {
     if (im._bx) return im._bx;
     const H = im._h | 0;
     let t = 0,
@@ -149,7 +149,7 @@
     }
     return (im._bx = [t, b]);
   };
-  window.__wkSteps = k =>
+  window.arcadeHowTo = k =>
     !S[k]
       ? ''
       : '<ul class="wksteps">' +

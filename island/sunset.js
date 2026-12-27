@@ -112,7 +112,7 @@ export function waterKind(x, z) {
 
 /* drawing */
 export async function dressSunset(E) {
-  const { T, sc, WORLD, put, inkify, cvt, BGU, hAt } = E;
+  const { T, sc, WORLD, put, inkify, cvt, BGU } = E;
   const out = { ticks: [] };
   const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o || {}));
   const rnd = (() => {
@@ -799,7 +799,7 @@ export async function dressSunset(E) {
     const [hu, hv, hr] = SPRING;
     const g = new T.Group();
     g.position.set(SX + hu, sHAt(SX + hu, SZ + hv), SZ + hv);
-    const sm = M(0xc9bfb3, { roughness: 0.9 });
+
     const spM = [0xcfc4b4, 0xb8ab9a, 0xa89c8e, 0xd8cebe, 0x9a8e84].map(
       c => new T.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: false }),
     );
@@ -1457,9 +1457,7 @@ export async function dressSunset(E) {
       );
       /* the home island's soft leafy clumps, not spiky cones */ const m4 = new T.Matrix4(),
         q = new T.Quaternion(),
-        e2 = new T.Euler(),
-        cA = new T.Color(0x5fb34a),
-        cB = new T.Color(0x8ac858);
+        e2 = new T.Euler();
       let n = 0;
       for (let t = 0; t < 6000 && n < 700; t++) {
         const u = (rnd2() - 0.5) * S_IW * 1.7,

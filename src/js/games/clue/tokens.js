@@ -46,7 +46,7 @@ function kqAptPawn(i) {
 }
 {
   around(cluePortrait, (next, ...args) => {
-    const [g, i] = args;
+    const [, i] = args;
     const r = next(...args);
     if (r || !KQ_APROP[i]) return r;
     const col = SUS_COL[i];

@@ -298,12 +298,9 @@ html:root:root .gwsh .gwyn .btn.yes{background:#1E8E4E!important;color:#fff!impo
       `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${stamp}${q}</div></div>`,
     );
     fit(el);
-    if (fell)
-      try {
-        L.sfx('pop');
-      } catch (error) {
-        report(error);
-      }
+    if (fell) {
+      L.sfx('pop');
+    }
   }
   const U = { guess: false, pick: null, sheet: false, own: '' };
   function ph(el, S) {

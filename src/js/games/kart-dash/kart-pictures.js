@@ -1,4 +1,4 @@
-window.GNK3D = {
+window.KartPictureKit = {
   yaws: [-28, -21, -14, -7, 0, 7, 14, 21, 28],
   ph: [0, 1],
   W: 300,
@@ -609,11 +609,11 @@ window.GNK3D = {
  * real 3D riders for Kart Dash. Each racer's own character is drawn seated in their vehicle, rendered
  * once per race (9 turn angles) from the same camera as the vehicle art, with the vehicle drawn
  * depth-only so its parts in front (wheel, bars, body) hide the rider correctly. The kart engine
- * draws the result over the vehicle frame. GNRIDE.get(char, veh, yaw) -> {cv, x, y, w, h} in
+ * draws the result over the vehicle frame. KartRides.get(char, veh, yaw) -> {cv, x, y, w, h} in
  * vehicle-frame pixels (640x550 render space) or null while it is made.
  */
 (function () {
-  const R = (window.GNRIDE = {});
+  const R = (window.KartRides = {});
   const S = 0.6,
     RS = 0.5,
     PT = 200,
@@ -629,7 +629,7 @@ window.GNK3D = {
     scooter: { seat: [1.0, -0.2], clip: 'drive_scooter' },
   };
   const YAWS = [-28, -21, -14, -7, 0, 7, 14, 21, 28];
-  const root = () => window.GN3D_ROOT || '/';
+  const root = () => window.models3dRoot || '/';
   let G = null,
     T = null,
     ready = null,
@@ -645,8 +645,8 @@ window.GNK3D = {
   function boot() {
     if (ready) return ready;
     ready = (async () => {
-      G = window.GN3DM
-        ? await window.GN3DM()
+      G = window.Models3d
+        ? await window.Models3d()
         : await import('/games/gn3d.js').then(m => (m.canWebGL() ? m.init() : null));
       if (!G) throw new Error('no 3D');
       T = G.T;
@@ -848,7 +848,7 @@ window.GNK3D = {
  * wraps seamlessly. ?k3d=0 turns it all off (old art) for comparison.
  */
 (function () {
-  const K = window.GNK3D;
+  const K = window.KartPictureKit;
   if (!K) return;
   try {
     if (/[?&]k3d=0/.test(location.search)) return;
@@ -950,7 +950,7 @@ window.GNK3D = {
   }
   E.SGN = 1;
   /*
-   * which set this racer drives: o.veh ('' kart, 'car', 'truck', 'moto'; a leading '|' from GNGL is
+   * which set this racer drives: o.veh ('' kart, 'car', 'truck', 'moto'; a leading '|' from wornGlove is
    * fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer
    * racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars.
    */
@@ -1044,10 +1044,10 @@ window.GNK3D = {
     }
   };
   E.sets = () => Object.keys(SETS);
-  /* draw this racer's own 3D character in the seat (GNRIDE renders it from the vehicle art's camera) */
+  /* draw this racer's own 3D character in the seat (KartRides renders it from the vehicle art's camera) */
   E.rider = function (c, o, ch) {
     try {
-      if (!window.GNRIDE || !ch) return false;
+      if (!window.KartRides || !ch) return false;
       const S = E.pick(o);
       if (!S || !S.vb) return false;
       let v = o.veh;
@@ -1055,7 +1055,7 @@ window.GNK3D = {
       v = String(v || '').replace(/^\|/, '') || 'kart';
       if (!SETS[v]) return false;
       if (!ok(S.IM[yawOf(S, o, c) + '_' + S.ph[0]])) return false;
-      const r = GNRIDE.get(ch, v, yawOf(S, o, c));
+      const r = KartRides.get(ch, v, yawOf(S, o, c));
       if (!r) return false;
       const k = 146 / K.kw,
         s = S.s * k;
@@ -1065,7 +1065,7 @@ window.GNK3D = {
       return false;
     }
   };
-  /* 3D backdrops, one per track (GNK3D.panos[id]); the sky gradient comes from the track's own colours */
+  /* 3D backdrops, one per track (KartPictureKit.panos[id]); the sky gradient comes from the track's own colours */
   const PANOS = K.panos || (K.pano ? { sunny: K.pano } : {}),
     PI = new Proxy(
       {},

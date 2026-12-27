@@ -156,11 +156,7 @@
     q = 1;
     queueMicrotask(() => {
       q = 0;
-      try {
-        pass();
-      } catch (e) {
-        report(e);
-      }
+      pass();
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();

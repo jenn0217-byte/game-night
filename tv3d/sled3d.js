@@ -3,10 +3,10 @@ if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
   !(window.L && L.onePhone) &&
-  !window.GNSH &&
-  !window.__gnshL
+  !window.softShadows &&
+  !window.shadowsLoading
 ) {
-  window.__gnshL = 1;
+  window.shadowsLoading = 1;
   const s = document.createElement('script');
   s.src = './gnshadow.js?v=1';
   document.head.appendChild(s);
@@ -29,11 +29,7 @@ if (
   'use strict';
   if (window.Sled3D) return;
   const V = (window.Sled3D = { on: true, ok: false, err: '', stats: {} });
-  try {
-    if (localStorage.getItem('gn-sl3') === '0') V.on = false;
-  } catch (error) {
-    report(error);
-  }
+  if (Saved.get('gn-sl3') === '0') V.on = false;
   const K = (V.K = {
     U: 1 / 500,
     wid: 1.15,
@@ -73,9 +69,9 @@ if (
   V.boot = function () {
     if (boot || dead || !V.on) return boot;
     boot = (async () => {
-      const g = window.GN3DM
-        ? await window.GN3DM()
-        : await import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m => (m.canWebGL() ? m.init() : null));
+      const g = window.Models3d
+        ? await window.Models3d()
+        : await import((window.models3dRoot || '/') + 'games/gn3d.js').then(m => (m.canWebGL() ? m.init() : null));
       if (!g) throw new Error('no 3D');
       G3 = g;
       T = g.T;
@@ -368,14 +364,7 @@ if (
   }
 
   /* small helpers */
-  const colOf = h => {
-    try {
-      if (window.KartTracks && KartTracks.col) return KartTracks.col(h);
-    } catch (error) {
-      report(error);
-    }
-    return h;
-  };
+
   const C3 = h => {
     const c = new T.Color();
     try {
@@ -403,10 +392,10 @@ if (
   };
   const std = (col, o) =>
     new T.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.62, metalness: 0 }, o || {}));
-  const lam = (col, o) => new T.MeshLambertMaterial(Object.assign({ color: col }, o || {}));
-  /* a little figure's plain pieces with the same surface joined into one, colour per point (off window.__sljoin=0) */
+
+  /* a little figure's plain pieces with the same surface joined into one, colour per point (off window.sledPiecesJoined=0) */
   function joinFig(g) {
-    if (window.__sljoin === 0) return;
+    if (window.sledPiecesJoined === 0) return;
     const by = new Map();
     for (const o of g.children) {
       const m = o.material;
@@ -689,8 +678,7 @@ if (
       uv = [],
       col = [],
       idx = [];
-    const o = tmpAt(),
-      SEG = 1;
+    const o = tmpAt();
     let dist = 0,
       lp = null;
     for (let k = 0; k < n; k++) {
@@ -1265,29 +1253,7 @@ if (
       ))
     );
   }
-  function winTex(seed) {
-    const k = 'win' + seed;
-    return (
-      TX[k] ||
-      (TX[k] = tex(
-        mkCanvas(128, 128, (c, w, h) => {
-          c.fillStyle = '#FFE08A';
-          c.fillRect(0, 0, w, h);
-          const g = c.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.7);
-          g.addColorStop(0, '#FFF6C8');
-          g.addColorStop(1, '#FFB347');
-          c.fillStyle = g;
-          c.fillRect(0, 0, w, h);
-          c.fillStyle = '#5A3A22';
-          c.fillRect(w / 2 - 4, 0, 8, h);
-          c.fillRect(0, h / 2 - 4, w, 8);
-          c.strokeStyle = '#5A3A22';
-          c.lineWidth = 10;
-          c.strokeRect(0, 0, w, h);
-        }),
-      ))
-    );
-  }
+
   function signTex(txt, bg) {
     const k = 'sg' + txt + bg;
     return (
@@ -1313,36 +1279,10 @@ if (
   const PROTO = {};
   const SN = '#F6F9FF',
     SNB = '#DDE6F8';
-  function snowCap(L, r, y, h) {
-    L.push([new T.ConeGeometry(r, h, 9, 1), M4(0, y, 0, 1), SN]);
-  }
+
   // rounder trees: a cone with soft branch lobes that droop at the hem (smooth shaded, not faceted)
   // rounded, lumpy mountains: radial bumps + soft ridges, smooth shading; sc = how much of the mountain this piece is (1 = whole,.46 = snow cap)
-  function mtn(w, h, seed, sc) {
-    const g = new T.ConeGeometry(w, h, 22, 8),
-      P = g.attributes.position,
-      k1 = 2 + (seed % 3),
-      k2 = 5 + (seed % 4),
-      ph = seed * 1.7;
-    for (let i = 0; i < P.count; i++) {
-      const x = P.getX(i),
-        y = P.getY(i),
-        z = P.getZ(i),
-        rad = Math.hypot(x, z);
-      if (rad < 1e-6) continue;
-      const a = Math.atan2(z, x),
-        t = ((h / 2 - y) / h) * sc,
-        f =
-          1 +
-          0.16 * Math.sin(k1 * a + ph) * t +
-          0.07 * Math.sin(k2 * a + ph * 2 + t * 6) +
-          0.1 * Math.sqrt(t) * (1 - t);
-      P.setXYZ(i, x * f, y + (1 - t) * 0, z * f);
-    }
-    g.deleteAttribute('normal');
-    g.computeVertexNormals();
-    return g;
-  }
+
   function mtn2(w, h, seed, rock, snowA) {
     /* soft rounded peaks with ridges and a painted snowline */
     rock =
@@ -1469,8 +1409,7 @@ if (
       glow = null; // emissive parts get their own mesh; glow = [[x,y,z,size,col]]
     if (/^pine/.test(k)) {
       const v = +k[4] || 1,
-        hh = [1.7, 2.1, 1.5][v - 1],
-        G1 = ['#1E6E4E', '#24805A', '#1A5F45'][v - 1];
+        hh = [1.7, 2.1, 1.5][v - 1];
       L.push([cy(0.08, 0.5, 6), M4(0, 0.25, 0, 1), '#6B4226']);
       {
         /* fuller pine: 5 drooping tiers of branch tips, darker inside, snow resting on each tier, a tip */ const GA = [
@@ -1772,8 +1711,7 @@ if (
       s.renderOrder = -20;
       s.frustumCulled = false;
       const sg = new T.BufferGeometry(),
-        sp = [],
-        ss = [];
+        sp = [];
       const r = rnd(5);
       for (let i = 0; i < 700; i++) {
         const u = r() * TAU,
@@ -1971,8 +1909,7 @@ if (
       root.add(p);
     }
     // start line + finish gantry
-    const o = tmpAt(),
-      o2 = tmpAt();
+    const o = tmpAt();
     for (let i = 0; i < N; i++) {
       const s = segs[i];
       if (!s.line) continue;
@@ -2253,8 +2190,7 @@ if (
           Mx = new T.Matrix4(),
           q = new T.Quaternion(),
           e = new T.Euler(),
-          s1 = new T.Vector3(1, 1, 1),
-          FC = ['#FF4F7B', '#4FA3FF', '#FFC83D', '#3DD68C'];
+          s1 = new T.Vector3(1, 1, 1);
         PL.forEach(([p, h, sd, i], n) => {
           e.set(0, h + (sd > 0 ? Math.PI : 0) + 0.4, 0);
           q.setFromEuler(e);
@@ -2465,56 +2401,7 @@ if (
       ))
     );
   }
-  function iceRoadTex() {
-    return (
-      TX.icr ||
-      (TX.icr = tex(
-        mkCanvas(512, 1024, (c, w, h) => {
-          const r = rnd(67);
-          const g = c.createLinearGradient(0, 0, w, 0);
-          g.addColorStop(0, '#4A7EC2');
-          g.addColorStop(0.5, '#6494D0');
-          g.addColorStop(1, '#4A7EC2');
-          /* darker ice: the lane stands out from the snow */ /* deeper ice so the lane stands out */ c.fillStyle = g;
-          c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 30; i++) {
-            const x = r() * w,
-              y = r() * h,
-              rr = 40 + r() * 130,
-              q = c.createRadialGradient(x, y, 1, x, y, rr);
-            q.addColorStop(0, r() < 0.5 ? 'rgba(70,130,200,.3)' : 'rgba(255,255,255,.22)');
-            q.addColorStop(1, 'rgba(0,0,0,0)');
-            c.fillStyle = q;
-            c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-          }
-          c.strokeStyle = 'rgba(255,255,255,.22)';
-          c.lineWidth = 1;
-          for (let k = 0; k < 7; k++) /* soft hairline cracks, not scribbles */ {
-            let x = r() * w,
-              y = r() * h;
-            c.beginPath();
-            c.moveTo(x, y);
-            for (let j = 0; j < 5; j++) {
-              x += (r() - 0.5) * 90;
-              y += (r() - 0.5) * 90;
-              c.lineTo(x, y);
-            }
-            c.stroke();
-          }
-          for (let k = 0; k < 14; k++) {
-            const x0 = w * (0.15 + r() * 0.7);
-            c.strokeStyle = 'rgba(255,255,255,.18)';
-            c.lineWidth = 4;
-            c.beginPath();
-            c.moveTo(x0, 0);
-            c.lineTo(x0 + (r() - 0.5) * 40, h);
-            c.stroke();
-          }
-        }),
-        true,
-      ))
-    );
-  }
+
   function snowRoadTex() {
     /* groomed packed snow: corduroy, sled tracks, cool shading at the edges */ return (
       TX.snr ||
@@ -2943,8 +2830,7 @@ if (
   function buildExtras6(G, X, TR, root) {
     const N = G.N,
       segs = G.segs,
-      o = tmpAt(),
-      hw = TR.hw;
+      o = tmpAt();
     W.birds = [];
     W.balloons = [];
     W.crowd = null;
@@ -3803,12 +3689,7 @@ if (
       ]);
     Lr.push([new T.BoxGeometry(W2 * 1.1, 0.016 * H, 0.034 * H), M4(0, seatY + 0.03 * H, -Ls * 0.5, 1), '#F2C94C']);
     /* one clean shape: no pole/flag, no top strip */
-    const rope = new T.CatmullRomCurve3([
-      new T.Vector3(-W2 * 0.5, seatY + 0.09 * H, Ls * 0.55),
-      new T.Vector3(-W2 * 0.25, seatY + 0.2 * H, Ls * 0.3),
-      new T.Vector3(W2 * 0.25, seatY + 0.2 * H, Ls * 0.3),
-      new T.Vector3(W2 * 0.5, seatY + 0.09 * H, Ls * 0.55),
-    ]);
+
     SLED_ROPE = {
       a: [-W2 * 0.5, seatY + 0.09 * H + 0.09 * H, Ls * 0.55],
       b: [W2 * 0.5, seatY + 0.09 * H + 0.09 * H, Ls * 0.55],
@@ -4225,7 +4106,7 @@ if (
   }
   const RIG = new Map();
   let emoP = null;
-  const emoMod = () => emoP || (emoP = import((window.GN3D_ROOT || '/') + 'games/gnemote.js?v=1').catch(() => null));
+  const emoMod = () => emoP || (emoP = import((window.models3dRoot || '/') + 'games/gnemote.js?v=1').catch(() => null));
   function racerRig(s, ch, col, chKey) {
     let R = RIG.get(s);
     if (R && R.chKey !== chKey) {
@@ -4453,7 +4334,7 @@ if (
   /* soft sled sound: a low snow hiss that follows speed (lowpassed, quiet), off when muted or not racing */
   let SND = null;
   function sound(G, X) {
-    if (window.__xwarm) return;
+    if (window.sledWarmingUp) return;
     const L0 = window.L;
     if (!L0 || !L0.ac) return;
     const a = L0.ac();
@@ -5330,7 +5211,7 @@ if (
             )); /* a phone playing alone: lighter picture */
       const tf = c.getTransform ? c.getTransform() : { a: 1, b: 0 },
         sk = Math.hypot(tf.a, tf.b) || 1,
-        pr = K.res * sk * (coarse ? 0.62 : 1) * (window.__slQ || 1);
+        pr = K.res * sk * (coarse ? 0.62 : 1) * (window.sledQuality || 1);
       const w = Math.max(64, Math.round(VW * pr)),
         h = Math.max(64, Math.round(VH * pr));
       if (ren.domElement.width !== w || ren.domElement.height !== h) ren.setSize(w, h, false);
@@ -5456,7 +5337,7 @@ if (
       SUN.castShadow = !!K.shd;
       // one phone shows only your half, so the other half is not drawn
       if (!L.onePhone || s === 'p1' || !document.querySelector('.focus')) {
-        if (window.GNSH) window.GNSH(ren, SUN, { len: 60 });
+        if (window.softShadows) window.softShadows(ren, SUN, { len: 60 });
         if (FIN && lv) FIN.render(scene, cam, lv, night);
         else ren.render(scene, cam);
         c.drawImage(ren.domElement, 0, 0, VW, VH);

@@ -62,7 +62,6 @@ const actLog = (st, x) => {
   return a;
 };
 function startFight(st, ctx) {
-  const f = st.f;
   st.phase = 'intro';
   st.dl = Date.now() + 3500;
   ctx.cancel(st.tm);

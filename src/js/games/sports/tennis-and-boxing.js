@@ -8,11 +8,7 @@ arcDefine('tennis', {
     '#2B9348',
     '<path d="M8 4h22l6 30H2z" fill="#4A9E3F"/><path d="M19 4v30M5 19h28" stroke="#fff" stroke-width=".8"/><circle cx="26" cy="12" r="2.6" fill="#E9FF70"/><ellipse cx="12" cy="27" rx="4" ry="5" fill="none" stroke="#FF2D87" stroke-width="1.4"/>',
   ),
-  serve(S) {
-    S.ball = { dir: 1, x0: S.cpu, tx: 30 + S.rnd() * 40, t: 0, dur: S.score > 0 ? 1.5 : 1.9, hit: 0 };
-    S.rally = 0;
-    S.wait = 0;
-  },
+
   geo(S, u) {
     /* u 0 far baseline, 1 near */ const H = S.H,
       top = H * 0.2,
@@ -113,7 +109,7 @@ const WII = (() => {
   const IC = {};
   const img = k => {
     if (!IC[k]) {
-      IC[k] = __gip(k);
+      IC[k] = gamePicture(k);
     }
     const i = IC[k];
     return i.complete && i.naturalWidth ? i : null;

@@ -161,9 +161,19 @@ html .hgtv .hgword .hgw .t{width:var(--t);height:calc(var(--t)*1.28);font-size:c
       key = `${p.gid}:${p.k}`,
       name = (S.names || {})[l.by] || '';
     if (l.kind === 'solved' || l.kind === 'done')
-      L.moment({ key, seat: l.by, word: l.kind === 'solved' ? 'Solved it!' : 'Got it!', note: `${name} +${l.pts}`, x: 56, y: 10.5, ms: 3600 });
-    else if (l.kind === 'lost') L.moment({ key, word: 'Out of guesses!', note: 'Here is the answer', tone: 'bad', x: 56, y: 10.5, ms: 3600 });
-    else if (l.kind === 'hit' && l.n > 2) L.moment({ key, seat: l.by, word: `${l.n} ${l.c}’s!`, note: `+${l.pts}`, x: 56, y: 10.5, ms: 1500 });
+      L.moment({
+        key,
+        seat: l.by,
+        word: l.kind === 'solved' ? 'Solved it!' : 'Got it!',
+        note: `${name} +${l.pts}`,
+        x: 56,
+        y: 10.5,
+        ms: 3600,
+      });
+    else if (l.kind === 'lost')
+      L.moment({ key, word: 'Out of guesses!', note: 'Here is the answer', tone: 'bad', x: 56, y: 10.5, ms: 3600 });
+    else if (l.kind === 'hit' && l.n > 2)
+      L.moment({ key, seat: l.by, word: `${l.n} ${l.c}’s!`, note: `+${l.pts}`, x: 56, y: 10.5, ms: 1500 });
     else if (/^(miss|wrong)$/.test(l.kind || '') && p.POPS - p.pops === 1)
       L.moment({ key, word: 'Last guess!', note: 'One more miss ends it', tone: 'bad', x: 56, y: 10.5, ms: 1900 });
   }
@@ -179,14 +189,14 @@ html .hgtv .hgword .hgw .t{width:var(--t);height:calc(var(--t)*1.28);font-size:c
   /*
    * one phone held upright: the chalkboard drawing gets the whole screen, both players stand in front
    * of it, and the letters sit under the phrase. Rules and turns are untouched, only the picture.
-   * Off: window.__wkOff
+   * Off: window.plainTables
    */
   const GX = { el: null, S: null, k: -1 };
   const gxE = p => p.phase === 'end' || p.phase === 'done';
   const gxOK = p => {
     try {
       return (
-        !window.__wkOff &&
+        !window.plainTables &&
         !!window.TV3D_CFG &&
         !/\/tv/.test(location.pathname) &&
         innerHeight > innerWidth * 1.15 &&
@@ -198,11 +208,7 @@ html .hgtv .hgword .hgw .t{width:var(--t);height:calc(var(--t)*1.28);font-size:c
     }
   };
   const gxRM = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   function gxOff() {
     if (!GX.el) return;
@@ -487,12 +493,8 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
     }
   }
   addEventListener('resize', () => {
-    try {
-      const a = document.activeElement;
-      if (GX.S && !(a && a.tagName === 'INPUT')) hgx(GX.S);
-    } catch (error) {
-      report(error);
-    }
+    const a = document.activeElement;
+    if (GX.S && !(a && a.tagName === 'INPUT')) hgx(GX.S);
   });
   function msg(S, p) {
     const l = p.last || {};

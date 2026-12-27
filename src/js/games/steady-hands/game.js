@@ -203,21 +203,13 @@ function sgInside(A, x, y, tol) {
 const SGV = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, cache: null, ck: '' };
 const SGK = { top: 98, tray: 54 };
 const sgLS = (k, v) => {
-  try {
-    if (v === undefined) return localStorage.getItem(k);
-    localStorage.setItem(k, v);
-  } catch (e) {
-    report(e);
-  }
+  if (v === undefined) return Saved.get(k);
+  Saved.set(k, v);
   return null;
 };
 let sgAC = null;
 function sgSnd(kind) {
-  try {
-    if (GN_SND.muted) return;
-  } catch (e) {
-    report(e);
-  }
+  if (SoundState.muted) return;
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -674,7 +666,7 @@ function sgShape(c, A, mode, sc) {
 let sgBear = null,
   sgBear0 = 0;
 const SGBEAR = () => {
-  const u = (window.GNART || {}).op_bear;
+  const u = (window.GameArt || {}).op_bear;
   if (!u || sgBear0) return null;
   if (!sgBear) {
     const rd = () => {
@@ -1095,16 +1087,12 @@ function sgBoard(W, H, dpr) {
   c.lineJoin = 'round';
   c.strokeStyle = '#fff';
   c.lineWidth = 1.8;
-  try {
-    c.font = mgFont(6, 900);
-  } catch (_) {
-    c.font = '900 6px Fredoka,sans-serif';
-  }
+  c.font = mgFont(6, 900);
   c.strokeText('Operation', 0, -0.4);
   c.fillStyle = '#E63E86';
   c.fillText('Operation', 0, -0.4);
   c.restore();
-  const tol = sgTol(k);
+
   AIL.forEach(A => {
     c.save();
     c.translate(A.p[0][0], A.p[0][1]);
@@ -1640,11 +1628,7 @@ function sgBind(cv) {
         report(e);
       }
       drag = { sg: 1 };
-      try {
-        navigator.vibrate && navigator.vibrate(6);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(6);
     }
   });
   cv.addEventListener('pointermove', e => {
@@ -1668,17 +1652,9 @@ function sgBind(cv) {
         st.drag = null;
         st.done = true;
         sgSnd('ok');
-        try {
-          gnFx('pop');
-          gnConfetti(40);
-        } catch (e) {
-          report(e);
-        }
-        try {
-          navigator.vibrate && navigator.vibrate(20);
-        } catch (e) {
-          report(e);
-        }
+        gnFx('pop');
+        gnConfetti(40);
+        navigator.vibrate(20);
         sgLS('gn2-sg-ok', '1');
         {
           const e = sgGeo();
@@ -1704,11 +1680,7 @@ function sgBind(cv) {
         st.buzz = performance.now();
         st.done = true;
         sgSnd('buzz');
-        try {
-          navigator.vibrate && navigator.vibrate([80, 40, 140]);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate([80, 40, 140]);
         const c0 = A.p[0];
         setTimeout(() => {
           if (ui.g.sg === st)
@@ -1735,11 +1707,7 @@ function sgBind(cv) {
       if (ui.needRender) {
         ui.needRender = false;
         setTimeout(() => {
-          try {
-            render();
-          } catch (e) {
-            report(e);
-          }
+          render();
         }, 60);
       }
     }
@@ -1829,7 +1797,7 @@ function sgMount(g) {
     requestAnimationFrame(sgLoop);
   }
 }
-window.__sg = { V: SGV, geo: sgGeo, AIL, SG, st: () => ui.g.sg };
+
 G.surgeon = {
   title: 'Operation',
   blurb: 'Pull out the funny ailments without touching the sides.',

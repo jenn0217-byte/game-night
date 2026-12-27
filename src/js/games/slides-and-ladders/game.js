@@ -146,12 +146,7 @@ G.slides = {
       key = g.spinN || 0;
     let seen = SL_SEEN[id];
     if (seen == null) {
-      let ls = null;
-      try {
-        ls = localStorage.getItem('gn-sl-seen-' + id);
-      } catch (e) {
-        report(e);
-      }
+      let ls = Saved.get('gn-sl-seen-' + id);
       seen = ls == null || isNaN(+ls) ? (g.mv && g.mv.by !== me && g.turn === me ? key - 1 : key) : +ls;
     }
     const A = SL_ANIM[id];
@@ -167,11 +162,7 @@ G.slides = {
       };
     }
     SL_SEEN[id] = key;
-    try {
-      localStorage.setItem('gn-sl-seen-' + id, String(key));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-sl-seen-' + id, String(key));
     const B = SL_ANIM[id];
     if (B && B.key === key && !B.done) slRun(g, B);
     else {
@@ -359,9 +350,7 @@ function slBoardArt(lay) {
         [ex, ey] = slXY(t),
         [sx, sy] = slXY(f),
         [c1, c2, c3] = SL_SLC[k++ % SL_SLC.length];
-      const p0 = S.at(0),
-        p1 = S.at(0.05),
-        q0 = S.at(1),
+      const q0 = S.at(1),
         q1 = S.at(0.95),
         ang2 = (Math.atan2(q0[1] - q1[1], q0[0] - q1[0]) * 180) / Math.PI;
       let off = q => {
@@ -492,11 +481,7 @@ function slRun(g, A) {
       disc.style.transform = `rotate(${ang}deg)`;
       const slot = Math.floor(ang / 60);
       if (A.rk != null && slot !== A.rk && u < 1) {
-        try {
-          gnFx('ratchet');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('ratchet');
       }
       A.rk = slot;
     }
@@ -519,11 +504,7 @@ function slRun(g, A) {
       lift = Math.sin(u * Math.PI) * 5;
       if (A.hk !== k) {
         A.hk = k;
-        try {
-          gnFx('note', { pitch: 1 + k * 0.07 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('note', { pitch: 1 + k * 0.07 });
       }
     } else if (t < TP) {
       [x, y] = slAt(mv.land, p, {});
@@ -537,19 +518,15 @@ function slRun(g, A) {
         up = mv.to > mv.land,
         c = slCurve(mv.land, mv.to);
       [x, y] = c(io(u));
-      try {
-        if (up) {
-          const r = Math.floor(io(u) * 7);
-          if (A.rr !== r) {
-            A.rr = r;
-            gnFx('tok', { pitch: 1 + r * 0.05 });
-          }
-        } else if (!A.wh) {
-          A.wh = 1;
-          gnFx('whoosh');
+      if (up) {
+        const r = Math.floor(io(u) * 7);
+        if (A.rr !== r) {
+          A.rr = r;
+          gnFx('tok', { pitch: 1 + r * 0.05 });
         }
-      } catch (e) {
-        report(e);
+      } else if (!A.wh) {
+        A.wh = 1;
+        gnFx('whoosh');
       }
       if (!popped) {
         popped = true;

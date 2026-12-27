@@ -31,7 +31,7 @@
    */
   const PV = (() => {
       try {
-        for (const t of Object.keys(localStorage)) /^c3d[345678]:/.test(t) && localStorage.removeItem(t);
+        for (const t of Object.keys(localStorage)) /^c3d[345678]:/.test(t) && Saved.remove(t);
       } catch (t) {}
       return 'c3d9:';
     })(),
@@ -46,23 +46,10 @@
           kind,
       );
   const saved = k => {
-    try {
-      return localStorage.getItem(k);
-    } catch (_) {
-      return null;
-    }
+    return Saved.get(k);
   };
   const save = (k, u) => {
-    try {
-      localStorage.setItem(k, u);
-    } catch (_) {
-      try {
-        for (const x of Object.keys(localStorage)) if (x.startsWith(PV)) localStorage.removeItem(x);
-        localStorage.setItem(k, u);
-      } catch (e) {
-        report(e);
-      }
-    }
+    Saved.set(k, u);
   };
   const blank = (src, vb, at) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at} aria-hidden="true"></svg>`;
@@ -86,7 +73,7 @@
     if (off) return Promise.resolve(null);
     return (
       loading ||
-      (loading = import((window.GN3D_ROOT || '/') + 'games/gn3d.js')
+      (loading = import((window.models3dRoot || '/') + 'games/gn3d.js')
         .then(m => (m.canWebGL() ? m.init() : null))
         .then(g => {
           G = g;
@@ -144,7 +131,7 @@
     return { L, m, k: hash(JSON.stringify(L) + '|' + (m.anim || '') + '|' + kind) };
   }
   function warm() {
-     let lt = Date.now(),
+    let lt = Date.now(),
       n = 0;
     addEventListener(
       'pointerdown',
@@ -156,12 +143,12 @@
     const t = () => {
         n++;
         if (n > 90) return;
-        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.__lzHold) {
+        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.holdLazyPictures) {
           setTimeout(t, 1000);
           return;
         }
         try {
-          const V = window.GNVB;
+          const V = window.BotGames;
           if (V && V.face) V.face();
         } catch (e) {
           report(e);
@@ -169,7 +156,7 @@
         setTimeout(t2, 1000);
       },
       t2 = () => {
-        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.__lzHold) {
+        if (busy || queue.length || Date.now() - lt < 2500 || document.hidden || window.holdLazyPictures) {
           setTimeout(t2, 1000);
           return;
         }
@@ -197,7 +184,7 @@
   }
   function pump() {
     if (busy || !G || !queue.length) return;
-    if (window.__kvRace && performance.now() - window.__kvRace < 1500) {
+    if (window.race3dShownAt && performance.now() - window.race3dShownAt < 1500) {
       setTimeout(pump, 1000);
       return;
     }
@@ -329,11 +316,7 @@
     },
   });
   load();
-   setInterval(() => {
-    try {
-      if (G && !document.hidden && document.querySelector('[data-c3k]')) C3D.fill(document.body);
-    } catch (e) {
-      report(e);
-    }
+  setInterval(() => {
+    if (G && !document.hidden && document.querySelector('[data-c3k]')) C3D.fill(document.body);
   }, 1000);
 })();

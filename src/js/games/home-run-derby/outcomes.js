@@ -1,5 +1,5 @@
 /*
- * Home Run Derby v4: real outcomes by timing, pitch mix with tells, camera follows the ball, player
+ * Home Run Derby: real outcomes by timing, pitch mix with tells, camera follows the ball, player
  * avatar batter off to the side.
  */
 (() => {
@@ -90,11 +90,7 @@
     if (!P || P.swung || P.wu > 0 || S.hit) return;
     P.swung = 1;
     S.swingT = S.t;
-    try {
-      gnFx('whoosh', { vol: 0.5 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('whoosh', { vol: 0.5 });
     const e = P.t - back + 0.09 - P.dur,
       W = (S.n < 3 ? 0.46 : S.n < 6 ? 0.38 : 0.34) * (P.t - back + 0.09 - P.dur > 0 ? 1.15 : 1),
       q = Math.abs(e) / W,
@@ -166,13 +162,9 @@
         S.shk = { t: S.t, a: (pd.shk ? pd.shk.a : 0.5) * 1.8 };
         S.fb = Object.assign({ t: S.t }, pd.fb);
         S.cfx = { t: S.t, q: pd.q, kind: h.kind, xy: S.bxy };
-        try {
-          gnFx('clack', { pitch: 0.85 + (1 - pd.q) * 0.4 });
-          if (h.kind !== 'foul') gnFx('thunk', { pitch: 1.7, vol: 0.55 });
-          gnImpact(h.kind === 'hr' ? 'win' : 'heavy');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('clack', { pitch: 0.85 + (1 - pd.q) * 0.4 });
+        if (h.kind !== 'foul') gnFx('thunk', { pitch: 1.7, vol: 0.55 });
+        gnImpact(h.kind === 'hr' ? 'win' : 'heavy');
         if (h.kind === 'hr') roar(3.2, 0.26);
         else if (h.kind !== 'foul') roar(1.4, 0.1);
       } else {
@@ -222,11 +214,7 @@
     P.t += dt;
     if (P.t > P.dur + 0.45) {
       S.react = { k: 'strike', t: S.t };
-      try {
-        gnFx('thup', { vol: 0.7 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thup', { vol: 0.7 });
       S.log[S.n] = 'out';
       S.pitch = null;
       S.n++;
@@ -282,7 +270,7 @@
     let D = null,
       hb = 3;
     try {
-      D = MII.data(me);
+      D = Figures.data(me);
       hb = CH.get(me).hb || 0;
     } catch (e) {
       report(e);
@@ -648,7 +636,7 @@
   function wiiPitcher(c, S, x, base, U, P) {
     let D = null;
     try {
-      D = MII.data(other(me));
+      D = Figures.data(other(me));
     } catch (e) {
       report(e);
     }
@@ -1019,8 +1007,8 @@
 
   function roar(len, vol) {
     try {
-      if (GN_SND.muted) return;
-      const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)()),
+      if (SoundState.muted) return;
+      const A = sharedAudio(),
         t = A.currentTime,
         n = A.sampleRate * len,
         b = A.createBuffer(1, n, A.sampleRate),

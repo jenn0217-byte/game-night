@@ -7,12 +7,8 @@ const KQ_SYMAX = 1.32;
  * the board art is built once
  */
 function kqSYest() {
-  try {
-    const v = +localStorage.getItem('gn-clue-sy-' + innerWidth + 'x' + innerHeight);
-    if (v >= 1 && v <= KQ_SYMAX) return v;
-  } catch (e) {
-    report(e);
-  }
+  const v = +Saved.get('gn-clue-sy-' + innerWidth + 'x' + innerHeight);
+  if (v >= 1 && v <= KQ_SYMAX) return v;
   try {
     return kqFitCalc(innerWidth, innerHeight - 138 - 96).sy;
   } catch (_) {
@@ -158,11 +154,7 @@ function plainClueFit() {
   KQ_KS = { k: F.k, sy };
   if (sy !== KQ_SY) {
     KQ_SY = sy;
-    try {
-      localStorage.setItem('gn-clue-sy-' + innerWidth + 'x' + innerHeight, String(sy));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set('gn-clue-sy-' + innerWidth + 'x' + innerHeight, String(sy));
     requestAnimationFrame(() => {
       const c = cur();
       if (c && c.type === 'clue' && route.screen === 'game') render();
@@ -209,15 +201,11 @@ function kqFitKeep(sc) {
   document.addEventListener(
     'touchstart',
     e => {
-      try {
-        if (route.screen !== 'game') return;
-        const g = cur();
-        if (!g || g.type !== 'clue') return;
-        const b = e.target && e.target.closest && e.target.closest('[data-act]');
-        if (b && b.tagName !== 'BUTTON' && b.tagName.toLowerCase() !== 'svg' && !b.onclick) b.onclick = kqNoop;
-      } catch (e) {
-        report(e);
-      }
+      if (route.screen !== 'game') return;
+      const g = cur();
+      if (!g || g.type !== 'clue') return;
+      const b = e.target && e.target.closest && e.target.closest('[data-act]');
+      if (b && b.tagName !== 'BUTTON' && b.tagName.toLowerCase() !== 'svg' && !b.onclick) b.onclick = kqNoop;
     },
     { capture: true, passive: true },
   );
@@ -294,7 +282,7 @@ function kqReach(pos, roll, blocked) {
 }
 function kqPickLoad(g) {
   try {
-    const v = JSON.parse(sessionStorage.getItem('gn-clue-pick-' + g.id + '-' + me) || 'null');
+    const v = JSON.parse(Visit.get('gn-clue-pick-' + g.id + '-' + me) || 'null');
     if (v && v.t === (g.turns || 0) && g.phase === 'suggest' && g.turn === me)
       return { s: v.s || undefined, w: v.w || undefined };
   } catch (e) {
@@ -305,10 +293,7 @@ function kqPickLoad(g) {
 function kqPickSave(g) {
   try {
     const p = ui.g.pick || {};
-    sessionStorage.setItem(
-      'gn-clue-pick-' + g.id + '-' + me,
-      JSON.stringify({ t: g.turns || 0, s: p.s || null, w: p.w || null }),
-    );
+    Visit.set('gn-clue-pick-' + g.id + '-' + me, JSON.stringify({ t: g.turns || 0, s: p.s || null, w: p.w || null }));
   } catch (e) {
     report(e);
   }
@@ -394,11 +379,7 @@ function kqShake(el) {
   }
 }
 function kqLocked(t, msg) {
-  try {
-    gnFx('tok', { pitch: 0.55, vol: 0.5 });
-  } catch (e) {
-    report(e);
-  }
+  gnFx('tok', { pitch: 0.55, vol: 0.5 });
   kqBuzz(12);
   kqShake(t);
   if (msg) toast(msg);
@@ -414,11 +395,7 @@ function kqSheetOut(sh, from, fin) {
     sh.__done = 1;
     fin();
   };
-  try {
-    gnFx('tick', { pitch: 0.7 });
-  } catch (e) {
-    report(e);
-  }
+  gnFx('tick', { pitch: 0.7 });
   if (!sh.animate || GN_RM) {
     done();
     return;
@@ -486,11 +463,7 @@ const kqCloseAct = sh =>
         if (a === 'clue-again') {
           const r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
           if (r) {
-            try {
-              gnFx('pop', { vol: 0.7 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('pop', { vol: 0.7 });
             go(r.id);
             return;
           }
@@ -521,25 +494,21 @@ const kqCloseAct = sh =>
     e => {
       od = null;
       sw = null;
-      try {
-        if (route.screen !== 'game') return;
-        const g = cur();
-        if (!g || g.type !== 'clue') return;
-        const sh = kqOpenSheet();
-        if (!sh || sh.__out) return;
-        const t = e.target;
-        if (t && t.closest && t.closest('.gp-sheet') === sh) {
-          if (t.closest('button,a,input,[data-act]')) return;
-          const r = sh.getBoundingClientRect();
-          if (e.clientY - r.top <= 56 && sh.scrollTop <= 0)
-            sw = { sh, y: e.clientY, id: e.pointerId, t: performance.now(), dy: 0, on: 0 };
-          return;
-        }
-        if (t && t.closest && (t.closest('.bar') || t.closest('#modal') || t.closest('.chres'))) return;
-        od = { sh, x: e.clientX, y: e.clientY, t: performance.now() };
-      } catch (e) {
-        report(e);
+      if (route.screen !== 'game') return;
+      const g = cur();
+      if (!g || g.type !== 'clue') return;
+      const sh = kqOpenSheet();
+      if (!sh || sh.__out) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('.gp-sheet') === sh) {
+        if (t.closest('button,a,input,[data-act]')) return;
+        const r = sh.getBoundingClientRect();
+        if (e.clientY - r.top <= 56 && sh.scrollTop <= 0)
+          sw = { sh, y: e.clientY, id: e.pointerId, t: performance.now(), dy: 0, on: 0 };
+        return;
       }
+      if (t && t.closest && (t.closest('.bar') || t.closest('#modal') || t.closest('.chres'))) return;
+      od = { sh, x: e.clientX, y: e.clientY, t: performance.now() };
     },
     true,
   );
@@ -641,14 +610,10 @@ function kqAccFire(g, a) {
   if (a.correct) {
     if (live())
       requestAnimationFrame(() => {
-        try {
-          const v = document.querySelector('#view .kq-env .kq-verdict');
-          if (v && !GN_RM) gnSparkle(v, 12);
-        } catch (e) {
-          report(e);
-        }
+        const v = document.querySelector('#view .kq-env .kq-verdict');
+        if (v && !GN_RM) gnSparkle(v, 12);
       });
-    kqVerdictSnd(true);
+    gnSfx('win');
     kqBuzz([20, 40, 20]);
     KQ_AT.push(
       setTimeout(() => {
@@ -660,34 +625,8 @@ function kqAccFire(g, a) {
       }, 900),
     );
   } else {
-    kqVerdictSnd(false);
+    gnSfx('lose');
     kqBuzz(30);
-  }
-}
-function kqVerdictSnd(win) {
-  try {
-    const K = window.__gnK;
-    if (K && K.B && K.B[win ? 'k_win' : 'k_lose']) {
-      gnSfx(win ? 'win' : 'lose');
-      return;
-    }
-  } catch (e) {
-    report(e);
-  }
-  try {
-    if (win) {
-      gnFx('note', { pitch: 1.19, vol: 0.8 });
-      setTimeout(() => gnFx('note', { pitch: 1.5, vol: 0.8 }), 120);
-      setTimeout(() => gnFx('note', { pitch: 2, vol: 0.8 }), 240);
-    } else {
-      gnFx('note', { pitch: 0.7, vol: 0.8 });
-      setTimeout(() => {
-        gnFx('note', { pitch: 0.53, vol: 0.8 });
-        gnFx('thunk', { vol: 0.5 });
-      }, 190);
-    }
-  } catch (e) {
-    report(e);
   }
 }
 function kqAccArm(g, a) {
@@ -848,20 +787,16 @@ function kqFitCalc(iw, ih) {
 {
   around(clueFit, (next, ...args) => {
     const r = next(...args);
-    try {
-      const K = KQ_KS;
-      if (K && K.k) {
-        const fs = kqFsu(K.k);
-        if (Math.abs(fs - KQ_FSU) > 0.05) {
-          KQ_FSU = fs;
-          requestAnimationFrame(() => {
-            const c = cur();
-            if (c && c.type === 'clue' && route.screen === 'game') render();
-          });
-        }
+    const K = KQ_KS;
+    if (K && K.k) {
+      const fs = kqFsu(K.k);
+      if (Math.abs(fs - KQ_FSU) > 0.05) {
+        KQ_FSU = fs;
+        requestAnimationFrame(() => {
+          const c = cur();
+          if (c && c.type === 'clue' && route.screen === 'game') render();
+        });
       }
-    } catch (e) {
-      report(e);
     }
     return r;
   });
@@ -891,7 +826,6 @@ const kqSoft = n =>
     .join(' ');
 {
   around(cluePickRow, (next, ...args) => {
-    const [g, cat, sel, act, k] = args;
     let h = next(...args);
     try {
       h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + kqSoft(t) + '</small>');

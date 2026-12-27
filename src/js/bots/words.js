@@ -215,7 +215,9 @@
     pick(g, c, level) {
       const { sol, words, cols } = xwBuild(g.seed, g.mini),
         yours = G.xword.at && G.xword.at.id === g.id ? G.xword.at.w : -1; // never the word you are on
-      const open = words.map((w, k) => ({ k, gaps: gaps(g, xwCells(w, cols)) })).filter(o => o.gaps.length && o.k !== yours);
+      const open = words
+        .map((w, k) => ({ k, gaps: gaps(g, xwCells(w, cols)) }))
+        .filter(o => o.gaps.length && o.k !== yours);
       const word = open.find(o => at && at.id === g.id && at.k === o.k) || VB.pickR(open);
       if (!word) return null;
       at = { id: g.id, k: word.k };

@@ -76,7 +76,7 @@ function hbCan(g, p) {
 const hbSeenK = (g, p) => 'gn-hoops2-seen-' + g.id + '-' + p;
 const hbSeen = (g, p) => {
   try {
-    const v = localStorage.getItem(hbSeenK(g, p));
+    const v = Saved.get(hbSeenK(g, p));
     return v == null ? null : +v;
   } catch (_) {
     return null;
@@ -84,7 +84,7 @@ const hbSeen = (g, p) => {
 };
 const hbSeenSet = (g, p, n) => {
   try {
-    localStorage.setItem(hbSeenK(g, p), String(n));
+    Saved.set(hbSeenK(g, p), String(n));
   } catch (e) {
     report(e);
   }
@@ -603,11 +603,7 @@ function wkMake(st, b) {
   });
   if (L.length > 1) L.shift();
   if (n >= 3) {
-    try {
-      gnFx('note', { pitch: 1 + Math.min(12, n) * 0.07, vol: 0.8 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('note', { pitch: 1 + Math.min(12, n) * 0.07, vol: 0.8 });
   }
 }
 function wkMiss(st) {
@@ -688,11 +684,7 @@ function wkHoop(c, st, dx) {
       c.fillText(String(n), 50, 100);
       if (st._wn !== n) {
         st._wn = n;
-        try {
-          gnFx('tick');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick');
       }
     }
   }
@@ -954,7 +946,7 @@ function wk86Hud(c, g, st, o) {
   const t = performance.now();
   try {
     const cv = CV.cur;
-    if (cv && cv.canvas && window.__wkAmb) window.__wkAmb(cv.canvas, t);
+    if (cv && cv.canvas && window.arcadeGlow) window.arcadeGlow(cv.canvas, t);
   } catch (e) {
     report(e);
   }
@@ -1041,7 +1033,6 @@ const HB_CV = {
   /* what this phone should show now */
   plan(cv, g, first) {
     const st = cv.st,
-      opp = other(me),
       both = hbBoth(g),
       seen = hbSeen(g, me);
     if (
@@ -1206,11 +1197,7 @@ const HB_CV = {
     const b = hbBall(shot, shot.t / 1000, me);
     st.balls.push(b);
     st.rest = { x: this.spawnX(g), a: 0, at: st.clock + HB.spawn };
-    try {
-      navigator.vibrate && navigator.vibrate(8);
-    } catch (e) {
-      report(e);
-    }
+    navigator.vibrate(8);
   },
   save(g, st, force) {
     if (!g || st.ph !== 'play') return;
@@ -1246,27 +1233,15 @@ const HB_CV = {
             if (!b.snd) {
               b.snd = 1;
               setTimeout(() => {
-                try {
-                  gnFx('swish');
-                } catch (e) {
-                  report(e);
-                }
+                gnFx('swish');
               }, 70);
-              try {
-                navigator.vibrate(14);
-              } catch (e) {
-                report(e);
-              }
+              navigator.vibrate(14);
             }
           } else if (ev === 'rim') {
             st.rimK = 0;
             if (!b.rimS || b.t - b.rimS > 0.15) {
               b.rimS = b.t;
-              try {
-                gnFx('clank', { vol: 0.6 });
-              } catch (e) {
-                report(e);
-              }
+              gnFx('clank', { vol: 0.6 });
             }
           }
           n++;
@@ -1279,11 +1254,7 @@ const HB_CV = {
         st.score++;
         b.sh.m = 1;
         wkMake(st, b);
-        try {
-          navigator.vibrate && navigator.vibrate([6, 20, 6]);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate([6, 20, 6]);
       });
       wkMiss(st);
       st.balls = st.balls.filter(b => b.a > 0);

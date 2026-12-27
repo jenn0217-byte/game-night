@@ -1,5 +1,5 @@
 /*
- * Own-song chart maker v2: beat tracking that follows the song, notes on its real hits, louder parts
+ * Own-song chart maker: beat tracking that follows the song, notes on its real hits, louder parts
  * busier, lanes follow the tune. Runs on the device.
  */
 (() => {
@@ -306,7 +306,7 @@
     for (let b = 0; b < 3; b++) {
       const e = E3[b],
         w = Math.round(fps * 0.5);
-      let s = 0;
+
       const cs = new Float64Array(nf + 1);
       for (let f = 0; f < nf; f++) cs[f + 1] = cs[f] + e[f];
       for (let f = 2; f < nf - 2; f++) {

@@ -1,16 +1,18 @@
 /* Made by tools/one-phone-screens.js from public/ui/sound-kit.js. Do not edit here. */
 /*
  * Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone
- * controllers. API: LSK.play(name, {vol, pitch, at, ac}); LSK.lv[name] = haptic level for that sound
- * (light/medium/heavy/burst/win/lose) LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
- * the kit. LSK.names lists every sound.
+ * controllers. API: SoundKit.play(name, {vol, pitch, at, ac}); SoundKit.lv[name] = haptic level for that sound
+ * (light/medium/heavy/burst/win/lose) SoundKit.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
+ * the kit. SoundKit.names lists every sound.
  */
 (function () {
-  const K = (window.LSK = { vol: 1, muted: () => false });
+  const K = (window.SoundKit = { vol: 1, muted: () => false });
   const getAC = () => {
     try {
       return (
-        (K.ac && K.ac()) || window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)())
+        (K.ac && K.ac()) ||
+        window.soundContext ||
+        (window.soundContext = new (window.AudioContext || window.webkitAudioContext)())
       );
     } catch (_) {
       return null;

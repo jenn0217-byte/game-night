@@ -1,13 +1,7 @@
 /* Flick Kick */
-arcDefine('flick', {
-  title: 'Flick Kick',
-  blurb: 'Flick the ball past a moving goalie. 10 kicks.',
-  c1: '#2BB673',
-  c2: '#166534',
-});
 
 /*
- * Flick Kick v2: Flick Kick Football look. Behind-the-ball camera, floodlit stadium with crowd and ad
+ * Flick Kick: Flick Kick Football look. Behind-the-ball camera, floodlit stadium with crowd and ad
  * boards, goal in perspective with a real net, keeper who dives, a wall from kick 4, wind, top-bin
  * and target bonuses.
  */
@@ -342,7 +336,7 @@ arcDefine('flick', {
     c.restore();
   }
   function fkBall(c, x, y, r, rot) {
-    const sp = window.GNSP && GNSP.keeper3;
+    const sp = window.SportScenery && SportScenery.keeper3;
     if (sp && sp.ok) {
       c.save();
       c.translate(x, y);
@@ -404,7 +398,7 @@ arcDefine('flick', {
       '<rect x="6" y="7" width="26" height="13" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M6 7l26 13M32 7L6 20" stroke="rgba(255,255,255,.3)" stroke-width=".6"/><circle cx="19" cy="29" r="4.2" fill="#fff"/><path d="M19 25l2 2.4-2 2.4-2-2.4z" fill="#1E2233"/>',
     ),
     /*
-     * FK3+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a
+     * FlickKick3d+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a
      * contact moment, keeper in front of the net and dives to the ball, target hits burst
      */
     init(S) {
@@ -425,11 +419,7 @@ arcDefine('flick', {
     down(S, p) {
       /* the score pill sits over the canvas: a tap there explains scoring */
       if (p.y < 11 && p.x > 18 && p.x < 82) {
-        try {
-          toast('Goal 10 · top corner 30 · gold target 50');
-        } catch (e) {
-          report(e);
-        }
+        toast('Goal 10 · top corner 30 · gold target 50');
         fkSnd('touch');
         return;
       }
@@ -486,11 +476,7 @@ arcDefine('flick', {
       };
       S.kfx = { t: performance.now(), x: S.bx, y: G.bY, pw: S.ball.pw };
       fkSnd('kick', S.ball.pw);
-      try {
-        navigator.vibrate && navigator.vibrate(14);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(14);
     },
     /* keeper: decides once, dives so his glove meets the ball (save) or stretches and just misses */
     plan(S, B) {
@@ -597,11 +583,7 @@ arcDefine('flick', {
             S.burst = { t: performance.now(), x: cx, y: G.gT + 7, c: ['#F2559A', '#FFFFFF'], n: 'x3' };
           }
           fkSnd(tg ? 'bull' : corner ? 'bins' : 'goal');
-          try {
-            gnImpact(pts >= 30 ? 'win' : 'light');
-          } catch (e) {
-            report(e);
-          }
+          gnImpact(pts >= 30 ? 'win' : 'light');
         } else if (gx > G.gL - 1 && gx < G.gR + 1 && gy > G.gT - 1.5 && gy < G.gT + 1) {
           txt = 'CROSSBAR!';
           fkSnd('bar');
@@ -1361,45 +1343,31 @@ arcDefine('flick', {
     }
     return { P, hx, hy, mood, look: s };
   }
-  /* FK3 sounds: the soft bubble / wood / chime family (voices), no samples */
-  function fkSnd(k, pw) {
-    try {
-      if (window.GN_SND && GN_SND.muted) return;
-      const MT = window.GN_MT;
-      if (!MT || !MT.V) return;
-      const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-      if (A.state === 'suspended') A.resume();
-      const go = (v, p, big, vol, dl) => {
-        const out = A.createGain();
-        out.gain.value = vol;
-        out.connect(A.destination);
-        MT.V[v](A, out, A.currentTime + 0.002 + (dl || 0), p, big);
-        window.__gnSndT = performance.now();
-      };
-      if (k === 'touch') go('bubble', 1.05, 0, 0.12);
-      else if (k === 'kick') {
-        const p = pw || 0.5;
-        go('wood', 0.72 - p * 0.08, 1, 0.42 + p * 0.12);
-        go('bubble', 0.8 + p * 0.15, 0, 0.1, 0.012);
-      } else if (k === 'goal') {
-        go('wood', 0.62, 1, 0.3);
-        go('glass', 1, 1, 0.32, 0.05);
-      } else if (k === 'bins') {
-        go('wood', 0.62, 1, 0.3);
-        go('glass', 1, 1, 0.34, 0.04);
-        go('glass', 1.19, 1, 0.3, 0.16);
-      } else if (k === 'bull') {
-        go('wood', 0.62, 1, 0.3);
-        go('glass', 1, 1, 0.34, 0.03);
-        go('glass', 1.19, 1, 0.32, 0.13);
-        go('glass', 1.26, 1, 0.3, 0.24);
-      } else if (k === 'save') go('wood', 0.92, 1, 0.4);
-      else if (k === 'bar') {
-        go('glass', 0.8, 0, 0.3);
-        go('wood', 1.1, 0, 0.25);
-      } else if (k === 'miss') go('bubble', 0.78, 1, 0.2);
-    } catch (e) {
-      report(e);
-    }
+  /* FlickKick3d sounds: the soft bubble / wood / chime family (voices), no samples */
+  function fkSnd(moment, power = 0.5) {
+    if (SoundState.muted) return;
+    const say = SoftVoices.sound;
+    const thump = () => say('wood', 0.3, 0.62, true);
+    if (moment === 'touch') say('bubble', 0.12, 1.05);
+    else if (moment === 'kick') {
+      say('wood', 0.42 + power * 0.12, 0.72 - power * 0.08, true);
+      say('bubble', 0.1, 0.8 + power * 0.15, false, 0.012);
+    } else if (moment === 'goal') {
+      thump();
+      say('glass', 0.32, 1, true, 0.05);
+    } else if (moment === 'bins') {
+      thump();
+      say('glass', 0.34, 1, true, 0.04);
+      say('glass', 0.3, 1.19, true, 0.16);
+    } else if (moment === 'bull') {
+      thump();
+      say('glass', 0.34, 1, true, 0.03);
+      say('glass', 0.32, 1.19, true, 0.13);
+      say('glass', 0.3, 1.26, true, 0.24);
+    } else if (moment === 'save') say('wood', 0.4, 0.92, true);
+    else if (moment === 'bar') {
+      say('glass', 0.3, 0.8);
+      say('wood', 0.25, 1.1);
+    } else if (moment === 'miss') say('bubble', 0.2, 0.78, true);
   }
 })();

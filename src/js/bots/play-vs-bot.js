@@ -4,7 +4,7 @@
  * bot plays the other seat by calling the game's own act with `me` swapped to its seat, the same way
  * a tap does (G[k].act(a,t,g)).
  */
-const VB = (window.GNVB = {
+const VB = (window.BotGames = {
   B: {},
   busy: false,
   quiet: 0 /* above 0 while the bot takes its turn: nothing is drawn for its seat */,
@@ -21,13 +21,9 @@ const VB = (window.GNVB = {
   NAME: 'Bot',
 });
 VB.ls = (k, v) => {
-  try {
-    if (v === undefined) return localStorage.getItem(k);
-    if (v === null) localStorage.removeItem(k);
-    else localStorage.setItem(k, v);
-  } catch (_) {
-    return null;
-  }
+  if (v === undefined) return Saved.get(k);
+  if (v === null) Saved.remove(k);
+  else Saved.set(k, v);
 };
 VB.can = k => !!VB.B[k];
 VB.rnd = n => Math.floor(Math.random() * n);
@@ -41,11 +37,7 @@ VB.cur = () => {
     return null;
   }
 };
- try {
-  window.GNCH = CH;
-} catch (e) {
-  report(e);
-}
+window.GNCH = CH;
 VB.face = () => {
   try {
     const c = window.chars || (window.chars = {});

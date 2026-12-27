@@ -152,7 +152,7 @@ L.holiday = (() => {
   if (near(3, 17)) return 'stp';
   return '';
 })();
-window.LAVI_HOL =
+window.holidayNow =
   ''; /* no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows */
 
 /* player colours from the phone app's picker (chars.cols). */
@@ -288,7 +288,7 @@ L.connect = function (role, onState, onOther) {
       tries = 0;
       L.online = true;
       document.documentElement.classList.remove('offline');
-      const sv = role === 'phone' ? JSON.parse(localStorage.getItem('lavi-seat') || 'null') : null;
+      const sv = role === 'phone' ? JSON.parse(Saved.get('lavi-seat') || 'null') : null;
       ws.send(
         JSON.stringify({
           t: 'hello',
@@ -297,7 +297,7 @@ L.connect = function (role, onState, onOther) {
           token: sv && sv.token,
           same: 1,
           solo: L.solo ? 1 : 0,
-          sid: role === 'phone' && !L.solo ? localStorage.getItem('lavi-sess') : null,
+          sid: role === 'phone' && !L.solo ? Saved.get('lavi-sess') : null,
         }),
       );
       // watchdog: ping every 10 s; no pong within 6 s means the link is dead, so drop it and reconnect now
@@ -367,7 +367,7 @@ L.connect = function (role, onState, onOther) {
       }
       if (m.t === 'apscr') {
         try {
-          window.APSCR && APSCR(m);
+          window.arcadePartyScreen && arcadePartyScreen(m);
         } catch (error) {
           report(error);
         }
@@ -375,7 +375,7 @@ L.connect = function (role, onState, onOther) {
       }
       if (m.t === 'rx') {
         try {
-          window.RX && RX.in && RX.in(m);
+          window.CrowdMoments && CrowdMoments.in && CrowdMoments.in(m);
         } catch (error) {
           report(error);
         }
@@ -424,9 +424,9 @@ L.connect = function (role, onState, onOther) {
           });
         }
         if (m.names) L.names = m.names;
-        window.LAVI_NAMES = L.names;
+        window.seatNames = L.names;
         window.chars = m.chars || {};
-        window.CHREAL = (m.chars && m.chars.real) || null;
+        window.realCharacters = (m.chars && m.chars.real) || null;
         L.applyCols(window.chars);
         if (role === 'phone') L.seat = m.me !== undefined && L.real ? m.me : L.real;
         onState(m);
@@ -436,7 +436,7 @@ L.connect = function (role, onState, onOther) {
         L.real = m.seat;
         if (!m.seat) L.seat = null;
         else if (!(L.state && L.state.match)) L.seat = m.seat;
-        if (m.seat && m.token) localStorage.setItem('lavi-seat', JSON.stringify({ seat: m.seat, token: m.token }));
+        if (m.seat && m.token) Saved.set('lavi-seat', JSON.stringify({ seat: m.seat, token: m.token }));
         if (!m.seat && !m.token) {
         }
         onOther && onOther(m);
@@ -536,11 +536,7 @@ L.paint = function (el, html) {
     keep[i.id] = i.value;
     if (document.activeElement === i) {
       focus = i.id;
-      try {
-        sel = [i.selectionStart, i.selectionEnd];
-      } catch (error) {
-        report(error);
-      }
+      sel = [i.selectionStart, i.selectionEnd];
     }
   });
   el.innerHTML = html;
@@ -687,7 +683,7 @@ L.laviSVG = function (mood, hat) {
 
 /* sounds (synthesized, nothing to download) */
 let AC = null;
-L.muted = localStorage.getItem('lavi-mute') === '1';
+L.muted = Saved.get('lavi-mute') === '1';
 const ac = () => {
   if (!AC)
     try {
@@ -734,21 +730,23 @@ function noise(d, vol, t0, hp) {
   s.start(t);
 }
 /*
- * every sound plays from the Lavi Sound Kit (lsk.js): one soft set across all games, TV and phones.
- * On the TV a hit or score also goes to the server, which buzzes the phone of the player who made it.
+ * Every sound plays from the Lavi Sound Kit (ui/sound-kit.js): one soft set across all games and screens.
+ * On its way out a sound passes these steps, each filled in by the file that owns it. A step gets the name and
+ * returns the name to play, or null for none: winTune (ui/win-sound.js), startChime (ui/buttons.js), buzz (haptics.js).
+ * On the big screen a hit or score also goes to the server, which buzzes the phone of the player who made it.
  */
-L.sfx = function (k, o) {
-  o = o || {};
-  if (window.LSK) {
-    LSK.ac = ac;
-    LSK.muted = () => L.muted;
-    LSK.play(k, o);
-  }
+L.soundSteps = { winTune: null, startChime: null, buzz: null };
+SoundKit.ac = ac;
+SoundKit.muted = () => L.muted;
+L.sfx = function (name, options = {}) {
   try {
-    if (L.role === 'tv' && window.LSK && L.state && L.state.screen === 'game') {
-      const lv = LSK.lv[LSK.name(k)];
-      if (lv === 'medium' || lv === 'heavy' || lv === 'burst') L.fxOut(k, o.seat);
+    for (const step of Object.values(L.soundSteps)) {
+      if (step) name = step(name);
+      if (!name) return;
     }
+    SoundKit.play(name, options);
+    if (L.role !== 'tv' || L.state?.screen !== 'game') return;
+    if (['medium', 'heavy', 'burst'].includes(SoundKit.lv[SoundKit.name(name)])) L.fxOut(name, options.seat);
   } catch (error) {
     report(error);
   }
@@ -757,15 +755,15 @@ L.fxOut = (k, seat) => {
   const n = performance.now();
   if (n - (L.__fxT || 0) < 110) return;
   L.__fxT = n;
-  L.send({ t: 'fx', k: LSK.name(k), seat: seat || null });
+  L.send({ t: 'fx', k: SoundKit.name(k), seat: seat || null });
 };
 /* phone: a buzz for a hit/score that happened on the TV (skipped if this phone just buzzed for it itself) */
 L.fxIn = m => {
   try {
-    const H = window.GN_HAP;
-    if (!H || !window.LSK || window.GN_BUZZ === false) return;
+    const H = window.PhoneBuzz;
+    if (!H || !window.SoundKit || window.buzzOn === false) return;
     if (performance.now() - (H.lastAt || 0) < 450) return;
-    const lv = LSK.lv[LSK.name(m.k)];
+    const lv = SoundKit.lv[SoundKit.name(m.k)];
     if (lv) H.play(lv);
   } catch (error) {
     report(error);
@@ -823,18 +821,22 @@ L.confetti = function (n) {
     else c.remove();
   })(t0);
 };
-L.buzz = ms => {
+/* a drag keeps its finger when it slides off the element; a finger that is already up can't be kept */
+L.holdPointer = (el, id) => {
   try {
-    navigator.vibrate && navigator.vibrate(ms || 20);
+    el.setPointerCapture(id);
   } catch (error) {
     report(error);
   }
 };
+L.buzz = ms => {
+  navigator.vibrate?.(ms || 20);
+};
 
 /* game registry (each game file adds TV and phone views) */
-window.GV = {};
+window.GameViews = {};
 L.game = (key, v) => {
-  GV[key] = v;
+  GameViews[key] = v;
 };
 
 /* Same call, returns the picture. */
@@ -952,11 +954,7 @@ L.tieLead = S => {
       b.style.cssText =
         'position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;max-width:calc(100vw - 24px);box-sizing:border-box;background:#111;color:#fff;border-radius:22px;padding:12px 18px;font:600 17px/1.25 Fredoka,system-ui,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 18px #0005';
       document.body.appendChild(b);
-      try {
-        L.buzz(30);
-      } catch (error) {
-        report(error);
-      }
+      L.buzz(30);
     }
     const show = () => {
       const n = Math.ceil((end - Date.now()) / 1000);

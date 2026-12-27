@@ -45,14 +45,14 @@
       if (r.dataset.n !== name) {
         r.dataset.n = name;
         r.style.backgroundImage = `url(./art/rooms/${name}.svg?v=1)`;
-        if (name === 'hockey' && window.SCN) {
+        if (name === 'hockey' && window.SceneryPainter) {
           /* the rendered room */ const put = im => {
               if (r.dataset.n === name) {
                 r.style.backgroundImage = `url(${im.src})`;
                 r.style.backgroundSize = 'cover';
               }
             },
-            im = SCN.plate('hockey-room', put);
+            im = SceneryPainter.plate('hockey-room', put);
           if (im) put(im);
         }
       }
@@ -64,7 +64,7 @@
     turn(S, o) {
       let w9 = false;
       try {
-        w9 = !!(window.GNWAIT && window.GNWAIT());
+        w9 = !!(window.resultDelay && window.resultDelay());
       } catch (error) {
         report(error);
       }

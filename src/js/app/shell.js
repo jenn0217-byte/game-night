@@ -1,12 +1,8 @@
 /* a tap on the dimmed area outside the standard help sheet closes it */
 document.addEventListener('click', e => {
-  try {
-    if (e.target && e.target.id === 'modal' && ui.modal && ui.modal.startsWith('rules-')) {
-      closeModal();
-      gnFx('tick', { pitch: 0.7 });
-    }
-  } catch (e) {
-    report(e);
+  if (e.target && e.target.id === 'modal' && ui.modal && ui.modal.startsWith('rules-')) {
+    closeModal();
+    gnFx('tick', { pitch: 0.7 });
   }
 });
 /* classes on <html> that stand in for the old body-level:has rules */
@@ -71,11 +67,7 @@ const gnHsSync = (() => {
   let want = null,
     last = null,
     t0 = Date.now();
-  try {
-    want = sessionStorage.getItem('gn-resume') || null;
-  } catch (e) {
-    report(e);
-  }
+  want = Visit.get('gn-resume') || null;
 
   around(render, (next, ...args) => {
     const x = next(...args);
@@ -93,13 +85,9 @@ const gnHsSync = (() => {
             ui.navDir = 0;
             [350, 1100].forEach(ms =>
               setTimeout(() => {
-                try {
-                  if (route.screen === 'game' && route.id === id && !drag) {
-                    ui.vpKey = '';
-                    relayout();
-                  }
-                } catch (e) {
-                  report(e);
+                if (route.screen === 'game' && route.id === id && !drag) {
+                  ui.vpKey = '';
+                  relayout();
                 }
               }, ms),
             );
@@ -111,7 +99,7 @@ const gnHsSync = (() => {
         const now = route.screen === 'game' && route.id ? route.id : '';
         if (now !== last) {
           last = now;
-          sessionStorage.setItem('gn-resume', now);
+          Visit.set('gn-resume', now);
         }
       }
     } catch (e) {
@@ -131,42 +119,38 @@ const gnHsSync = (() => {
 document.addEventListener(
   'click',
   e => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const b = t.closest('[data-act]'),
+      a = b && !b.disabled ? b.dataset.act : '';
+    let sn = null;
+    if (t.closest('.bzbtns button')) sn = ['tick', { pitch: 1.15, vol: 0.8 }];
+    else if (t.closest('body>.chres')) sn = ['tick', { pitch: 0.8 }];
+    else if (a === 'rules') sn = ['tick', {}];
+    else if (a === 'gcol') sn = ['plip', { vol: 0.8 }];
+    else if (a === 'close' && t.closest('#modal')) sn = ['tick', { pitch: 0.8 }];
+    else if (a === 'home') sn = ['tick', { pitch: 0.7 }];
+    else if (/-again$/.test(a)) sn = ['pop', { vol: 0.7 }];
+    else if (/-helpx?$/.test(a)) sn = ['tick', { pitch: a.slice(-1) === 'x' ? 0.8 : 1 }];
+    if (!sn) return;
+    const t0 = performance.now(),
+      go = () => {
+        if (SoundState.lastAt >= t0) return;
+        try {
+          gnFx(sn[0], sn[1]);
+        } catch (e) {
+          report(e);
+        }
+      };
     try {
-      const t = e.target;
-      if (!t || !t.closest) return;
-      const b = t.closest('[data-act]'),
-        a = b && !b.disabled ? b.dataset.act : '';
-      let sn = null;
-      if (t.closest('.bzbtns button')) sn = ['tick', { pitch: 1.15, vol: 0.8 }];
-      else if (t.closest('body>.chres')) sn = ['tick', { pitch: 0.8 }];
-      else if (a === 'rules') sn = ['tick', {}];
-      else if (a === 'gcol') sn = ['plip', { vol: 0.8 }];
-      else if (a === 'close' && t.closest('#modal')) sn = ['tick', { pitch: 0.8 }];
-      else if (a === 'home') sn = ['tick', { pitch: 0.7 }];
-      else if (/-again$/.test(a)) sn = ['pop', { vol: 0.7 }];
-      else if (/-helpx?$/.test(a)) sn = ['tick', { pitch: a.slice(-1) === 'x' ? 0.8 : 1 }];
-      if (!sn) return;
-      const t0 = performance.now(),
-        go = () => {
-          if ((window.__gnSndT || 0) >= t0) return;
-          try {
-            gnFx(sn[0], sn[1]);
-          } catch (e) {
-            report(e);
-          }
-        };
-      try {
-        const c = new MessageChannel();
-        c.port1.onmessage = () => {
-          c.port1.close();
-          go();
-        };
-        c.port2.postMessage(0);
-      } catch (_) {
-        setTimeout(go, 0);
-      }
-    } catch (e) {
-      report(e);
+      const c = new MessageChannel();
+      c.port1.onmessage = () => {
+        c.port1.close();
+        go();
+      };
+      c.port2.postMessage(0);
+    } catch (_) {
+      setTimeout(go, 0);
     }
   },
   true,

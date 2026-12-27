@@ -370,7 +370,7 @@ function iceBlock(k, extra) {
 /* the figure: a little penguin on the big block */
 function icePeng(cls, px, py, rot) {
   const [cx, cy] = px == null ? iceP(120, 124, ICEG.TZ) : [px, py];
-  const A = window.GNART || {};
+  const A = window.GameArt || {};
   if (A.pg_ice && A.pg_fall) {
     const fall = rot && Math.abs(rot) > 20;
     const k = fall ? 'pg_fall' : 'pg_ice',
@@ -393,7 +393,7 @@ function icePeng(cls, px, py, rot) {
 }
 /* chunky plastic mallet */
 const iceMallet = (x, y, cls, rot) =>
-  (window.GNART || {})[
+  (window.GameArt || {})[
     'ib_mal_' +
       ((() => {
         try {
@@ -407,7 +407,7 @@ const iceMallet = (x, y, cls, rot) =>
         : 'b')
   ]
     ? `<g class="imallet ${cls || ''}" style="--mx:${x.toFixed(1)}px;--my:${y.toFixed(1)}px;--mr:${rot || 0}deg"><g class="imr"><image href="${
-        GNART[
+        GameArt[
           'ib_mal_' +
             ((() => {
               try {
@@ -538,7 +538,7 @@ function iceShards(k, dl) {
       [-1, 0],
     ][i];
     const c0 = iceP(X + w / 2, Y + h / 2, Z),
-      tg = (window.__iceCH && window.__iceCH[k] && window.__iceCH[k][i]) || [c0[0] + dir[0] * 10, c0[1] + 110];
+      tg = (window.iceChunks && window.iceChunks[k] && window.iceChunks[k][i]) || [c0[0] + dir[0] * 10, c0[1] + 110];
     s += `<g class="ishd" style="--d:${(dl + 0.02 * i).toFixed(2)}s;--dx:${(dir[0] * 10 + (r(i + 11) - 0.5) * 8).toFixed(0)}px;--tx:${(tg[0] - c0[0]).toFixed(1)}px;--ty:${(tg[1] - c0[1]).toFixed(1)}px;--rot:${((r(i + 13) - 0.5) * 90 + dir[0] * 25).toFixed(0)}deg"><clipPath id="${id}"><polygon points="${poly}"/></clipPath><g clip-path="url(#${id})">${iceBlock(k)}</g></g>`;
   }
   return s;
@@ -735,16 +735,16 @@ function iceDynamic(g, can, hit, fresh, order) {
   const gone = iceKeys().filter(k => k !== 'C' && g.ice[k] !== 1);
   let rub = '';
   /* chunks heap on the table under the column they fell from; pile order kept per game on this phone */
-  const RO = (window.__iceRO = window.__iceRO || {});
+  const RO = (window.icePileOrder = window.icePileOrder || {});
   let ro = (RO[g.id] || []).filter(k => gone.includes(k));
   gone.filter(k => !fresh.includes(k) && !ro.includes(k)).forEach(k => ro.push(k));
   order.filter(k => gone.includes(k) && !ro.includes(k)).forEach(k => ro.push(k));
   gone.filter(k => !ro.includes(k)).forEach(k => ro.push(k));
   RO[g.id] = ro;
   const hgt = {};
-  window.__iceCH = {};
+  window.iceChunks = {};
   ro.forEach(k => {
-    const [X, Y, w, h] = iceRect(k),
+    const [X, , w] = iceRect(k),
       isNew = fresh.includes(k),
       d0 = plunge ? 8 + order.indexOf(k) * 0.5 : order.indexOf(k) * 0.12,
       big = k === 'C';
@@ -781,7 +781,7 @@ function iceDynamic(g, can, hit, fresh, order) {
       }
       rub += `<g transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><g class="${isNew ? 'irub new' : 'irub'}" style="--d:${(d0 + 0.02 * i + 0.5).toFixed(2)}s"><polygon points="${side}" fill="#A9C9E2"/><polygon points="${poly}" fill="#F4FAFF" stroke="#BCD6EA" stroke-width=".7"/><circle cx="${((r(5) - 0.5) * rad * 0.6).toFixed(1)}" cy="-4" r="1.1" fill="#fff"/></g></g>`;
     }
-    window.__iceCH[k] = pts;
+    window.iceChunks[k] = pts;
   });
   s += `<g class="irubble">${rub}</g>`;
   const blocks = iceKeys().filter(k => g.ice[k] === 1 || fresh.includes(k)),
@@ -924,11 +924,7 @@ function icePressBind(el) {
     clr();
     const b = el.querySelector(`.iceb[data-k="${t.dataset.k}"]`);
     if (b) b.classList.add('ipress');
-    try {
-      navigator.vibrate && navigator.vibrate(6);
-    } catch (e) {
-      report(e);
-    }
+    navigator.vibrate(6);
   });
   ['pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, clr));
 }
@@ -1027,11 +1023,7 @@ G.ice = {
       const ice = { ...g.ice };
       ice[k] = 0;
       const fell = [k, ...iceSettle(ice)];
-      try {
-        navigator.vibrate && navigator.vibrate(fell.length > 1 ? [15, 30, 15] : 12);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(fell.length > 1 ? [15, 30, 15] : 12);
       const patch = { ice, fell, lastFell: fell.length, taps: g.taps + 1, turn: other(me) };
       if (ice['0_0'] !== 1) {
         patch.status = 'done';
@@ -1048,12 +1040,8 @@ G.ice = {
     } else render();
     /* one mallet tap (250ms), then the block drops */
     setTimeout(() => {
-      try {
-        gnFx('clack', { pitch: 1.9, vol: 0.55 });
-        gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clack', { pitch: 1.9, vol: 0.55 });
+      gnImpact('light');
     }, 210);
     await new Promise(r => setTimeout(r, 400));
     ui.g.iceHit = null;
@@ -1073,7 +1061,7 @@ G.ice = {
       report(e);
     }
     try {
-      navigator.vibrate && navigator.vibrate(r.b.C !== 1 ? [40, 30, 90] : fell.length > 1 ? [15, 30, 15] : 12);
+      navigator.vibrate(r.b.C !== 1 ? [40, 30, 90] : fell.length > 1 ? [15, 30, 15] : 12);
     } catch (e) {
       report(e);
     }

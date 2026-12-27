@@ -17,16 +17,6 @@
   const nm = (S, s) => esc((S.names || {})[s] || s);
   /* board geometry + art: copied as-is from the phone Candy Land (index.html "CANDY LAND" section, Modern board) */
   const CDL = (function () {
-    const G = {},
-      ui = { g: {} },
-      me = 'p1',
-      P = ['p1', 'p2'],
-      PCOL = {},
-      shuffle = a => a,
-      other = p => p,
-      nameOf = s => s,
-      rnd = () => 0,
-      gnSpeed = () => 1;
     const CDL_COL = ['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E'],
       CDL_NAME = ['Red', 'Purple', 'Yellow', 'Blue', 'Orange', 'Green'];
     const CDL_DARK = ['#A81E25', '#5E2E8C', '#B88C0C', '#1C559E', '#B5600C', '#1C7535'];
@@ -42,16 +32,10 @@
       92: ['lolly', 'Lollipop Woods'],
       102: ['ice', 'Ice Cream Sea'],
     };
-    const CDL_PICK = Object.keys(CDL_PIC).map(Number);
+
     const CDL_LIC = [48, 86, 121];
     const CDL_SHORT = { 4: [58, 'Rainbow Trail'], 34: [44, 'Gumdrop Pass'] };
-    const CDL_PAWN = [
-      ['#E23B3B', 'Red'],
-      ['#2F7FDB', 'Blue'],
-      ['#2EA94E', 'Green'],
-      ['#F2B71C', 'Yellow'],
-      ['#FF6FB5', 'Pink'],
-    ];
+
     /* colors cycle red, purple, yellow, blue, orange, green over the non-picture squares; the last square is rainbow */
     const CDL_C = (() => {
       const c = [];
@@ -201,11 +185,7 @@
         bg += `<rect x="${f1c(x)}" y="${f1c(y)}" width="3.6" height="1.2" rx=".6" fill="${c}" opacity=".55" transform="rotate(${Math.round(R() * 180)} ${f1c(x)} ${f1c(y)})"/>`;
       }
       /* scenery by the picture squares: offset into the gap beside the track */
-      const side = (i, dist) => {
-        const [x, y, a] = at(o + (i + 0.5) * S),
-          [nx, ny] = nrm(a);
-        return [x + nx * dist, y + ny * dist];
-      };
+
       const scenery = MOD ? cdlSceneryModern() : cdlScenery();
       /* shortcuts: a rainbow bridge and gumdrop stepping stones */
       const sc = (a, b) => {
@@ -278,727 +258,23 @@
       return CDL_ART[CDL_TH];
     }
     /* deck: 48 single colors, 12 doubles, 6 picture cards, shuffled and stored in the game */
-    function cdlDeck() {
-      const d = [];
-      for (let c = 0; c < 6; c++) {
-        for (let k = 0; k < 8; k++) d.push('c' + c);
-        for (let k = 0; k < 2; k++) d.push('d' + c);
-      }
-      CDL_PICK.forEach(i => d.push('p' + i));
-      d.push('w');
-      return shuffle(d);
-    }
-    function cdlCard(code, big) {
-      if (!code) return `<span class="cdl-card back"><i></i></span>`;
-      const t = code[0],
-        v = +code.slice(1);
-      if (t === 'w')
-        return `<span class="cdl-card pic swap${big ? ' big' : ''}"><svg viewBox="-12 -13 24 26" aria-hidden="true">${CDL_ICON.swap}</svg><small>Sweet Swap</small></span>`;
-      if (t === 'p') {
-        const p = CDL_PIC[v];
-        return `<span class="cdl-card pic${big ? ' big' : ''}"><svg viewBox="-12 -13 24 26" aria-hidden="true">${CDL_ICON[p[0]]}</svg><small>${p[1]}</small></span>`;
-      }
-      return `<span class="cdl-card${big ? ' big' : ''}" style="--c:${CDL_COL[v]};--k:${CDL_DARK[v]}"><span class="cdl-sw${t === 'd' ? ' two' : ''}"><i></i>${t === 'd' ? '<i></i>' : ''}</span><small>${t === 'd' ? 'Double ' + CDL_NAME[v] : CDL_NAME[v]}</small></span>`;
-    }
-    const cdlCardName = code => {
-      const t = code[0],
-        v = +code.slice(1);
-      return t === 'w'
-        ? 'Sweet Swap'
-        : t === 'p'
-          ? CDL_PIC[v][1]
-          : (t === 'd' ? 'double ' : '') + CDL_NAME[v].toLowerCase();
-    };
+
     /* move: next square of that color (twice for a double); no more of that color ahead means you reach the castle */
     /* exact landing. No square of that color ahead means you stay put; the last square (purple) is the castle door */
-    function cdlNext(p, c) {
-      let q = p + 1;
-      while (q < CDL_N && CDL_C[q] !== c) q++;
-      return q < CDL_N ? q : null;
-    }
-    function cdlMove(pos, code) {
-      const t = code[0],
-        v = +code.slice(1);
-      if (t === 'p') return v;
-      let p = pos;
-      for (let k = 0; k < (t === 'd' ? 2 : 1); k++) {
-        const q = cdlNext(p, v);
-        if (q == null) return CDL_N - 1;
-        p = q;
-      }
-      return p;
-    }
-    const cdlFdU = g => {
-      if (!g || !g.fd || g.status !== 'active' || ui.g.fdSeen || (g.drawN || 0) > 1) return false;
-      try {
-        if (localStorage.getItem('gn-cdl-fd-' + g.id + '-' + me)) return false;
-      } catch (error) {
-        report(error);
-      }
-      return true;
-    };
+
     const CDL_RUSH = [27, 76, 112];
-    const cdlGumG = (g, i) => {
-      const s0 = cdlGum(i);
-      if (s0 != null) return s0;
-      return g && g.traps && g.traps[i] != null && i >= 0 && i < CDL_N ? CDL_C[i] : null;
-    };
-    function cdlTrapSpots(g) {
-      const opp = other(me),
-        pos = g.pos || {},
-        o = pos[opp] ?? -1,
-        mine = pos[me] ?? -1,
-        bad = new Set([4, 58, 34, 44, CDL_N - 1, ...CDL_LIC, ...CDL_RUSH]);
-      const out = [];
-      for (let i = Math.max(0, o + 1); i <= Math.min(CDL_N - 2, o + 20); i++) {
-        if (CDL_PIC[i] || bad.has(i) || i === mine || (g.traps && g.traps[i] != null)) continue;
-        out.push(i);
-      }
-      return out;
-    }
-    const cdlGum = i => (i != null && i >= 0 && i < CDL_N && CDL_LIC.includes(i) ? CDL_C[i] : null);
-    function cdlFirstDraw() {
-      for (let n = 0; n < 50; n++) {
-        const d = shuffle(cdlDeck().filter(c => c !== 'w'));
-        const a = d[0],
-          b = d[1],
-          va = cdlMove(-1, a),
-          vb = cdlMove(-1, b);
-        if (va !== vb) return { p1: a, p2: b, first: va > vb ? 'p1' : 'p2' };
-      }
-      return { p1: 'c0', p2: 'c1', first: 'p2' };
-    }
+
     /* traps and trap-placing glow drawn over the cached board */
-    function cdlDyn(g) {
-      let o = '';
-      Object.keys(g.traps || {}).forEach(k => {
-        const by = g.traps[k];
-        if (by == null) return;
-        const [x, y] = CDL_SQ[+k];
-        o += `<g transform="translate(${f1c(x)},${f1c(y)})"><circle r="7.6" fill="none" stroke="${PCOL[by]}" stroke-width="1.6"/><g transform="scale(.66)">${CDL_ICON.gumspot}</g></g>`;
-      });
-      if (ui.g.place && g.turn === me)
-        cdlTrapSpots(g).forEach(i => {
-          const [x, y] = CDL_SQ[i];
-          o += `<circle class="cdl-cand" cx="${f1c(x)}" cy="${f1c(y)}" r="7.4"/>`;
-        });
-      return o;
-    }
+
     /* motion */
-    let CDL_ANIM = {},
-      CDL_BUSY = 0;
-    const CDL_HOP = 300;
-    function cdlK() {
-      const sv = document.querySelector('.gp-cdl svg.cdl-b');
-      if (!sv) return null;
-      const r = sv.getBoundingClientRect(),
-        w = sv.parentElement.getBoundingClientRect();
-      return { k: r.width / CDL_W, ox: r.left - w.left, oy: r.top - w.top };
-    }
-    function cdlFit() {
-      const mid = document.querySelector('.gp-cdl .gp-mid'),
-        bw = mid && mid.querySelector('.cdl-bw');
-      if (!bw) return;
-      const r = mid.getBoundingClientRect();
-      const k = Math.min((r.width - 6) / CDL_W, (r.height - 4) / CDL_H);
-      bw.style.width = Math.floor(CDL_W * k) + 'px';
-      bw.style.height = Math.floor(CDL_H * k) + 'px';
-    }
-    function cdlSet(p, x, y, lift, extra) {
-      const el = document.getElementById('cdl-pw-' + p),
-        K = cdlK();
-      if (!el || !K) return;
-      el.style.transform = `translate(${(K.ox + x * K.k).toFixed(1)}px,${(K.oy + y * K.k).toFixed(1)}px) translate(-50%,-82%)${lift ? ` translateY(${(-lift).toFixed(1)}px)` : ''}${extra || ''}`;
-    }
-    function cdlSpot(g, p) {
-      const pos = g.pos || {},
-        a = pos[p],
-        o = other(p),
-        [x, y] = cdlXY(a);
-      const share = a != null && a === pos[o];
-      return share ? [x + (p === 'p1' ? -5 : 5), y] : [x, y];
-    }
-    function cdlPlace(g) {
-      P.forEach(p => {
-        const [x, y] = cdlSpot(g, p);
-        cdlSet(p, x, y);
-      });
-    }
+
     /*
      * timeline for one draw: card flips up and stays readable, then the pawn hops square by square
      * (or glides for picture cards, climbs for shortcuts)
      */
-    function cdlPlan(mv) {
-      const pts = [],
-        a = mv.from == null ? -1 : mv.from,
-        b = mv.to;
-      let per = CDL_HOP / gnSpeed(),
-        kind = 'hop';
-      if (mv.still || mv.over || mv.swap) return { pts: [cdlXY(a)], per, kind };
-      if (mv.card[0] === 'p') {
-        kind = 'glide';
-        const dir = b >= a ? 1 : -1;
-        for (let i = a; i !== b + dir; i += dir) pts.push(cdlXY(i));
-        per = Math.max(45, Math.min(110, 2600 / Math.max(1, pts.length)));
-      } else {
-        const end = mv.via != null ? mv.via : b;
-        for (let i = a; i <= Math.min(end, CDL_N); i++) pts.push(cdlXY(i));
-        if (b >= CDL_N && end < CDL_N) pts.push(CDL_CASTLE);
-      }
-      return { pts, per, kind };
-    }
-    function cdlRun(g, A) {
-      const mv = A.mv,
-        p = mv.by,
-        o = other(p);
-      const pl = cdlPlan(mv);
-      const CARD = mv.card ? 1700 : 0;
-      const T0 = A.t0 + CARD,
-        hops = Math.max(0, pl.pts.length - 1),
-        T1 = T0 + hops * pl.per;
-      const cut = mv.via != null,
-        T2 = cut ? T1 + 1100 : T1,
-        END = T2 + 250;
-      A.end = END;
-      CDL_BUSY = Math.max(CDL_BUSY, END + (mv.lic ? 1400 : 0));
-      {
-        const [ox, oy] = cdlSpot(g, o);
-        cdlSet(o, ox, oy);
-      }
-      const io = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-      let cutPts = null;
-      if (cut) {
-        const [x0, y0] = cdlXY(mv.via),
-          [x1, y1] = cdlXY(mv.to);
-        const [cx, cy] = cdlCtl(mv.via);
-        cutPts = t => [
-          (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1,
-          (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1,
-        ];
-      }
-      if (mv.swap) {
-        const SW = 1300;
-        A.end = T0 + SW + 250;
-        CDL_BUSY = Math.max(CDL_BUSY, A.end);
-        const [ax, ay] = cdlXY(mv.from),
-          [bx, by] = cdlXY(mv.to);
-        const sw = t => {
-          const u = t < T0 ? 0 : Math.min(1, (t - T0) / SW),
-            e = io(u),
-            arc = Math.sin(u * Math.PI) * 26;
-          cdlSet(p, ax + (bx - ax) * e, ay + (by - ay) * e - arc, arc * 0.4, u > 0 && u < 1 ? ' scale(1.12)' : '');
-          cdlSet(o, bx + (ax - bx) * e, by + (ay - by) * e + arc * 0.3, arc * 0.2, '');
-          if (t < A.end) requestAnimationFrame(sw);
-          else {
-            A.done = true;
-            cdlPlace(g);
-            cdlLand(g, mv);
-          }
-        };
-        requestAnimationFrame(sw);
-      } else {
-        const tick = t => {
-          const el = document.getElementById('cdl-pw-' + p);
-          if (!el || !el.isConnected) {
-            return;
-          }
-          let x,
-            y,
-            lift = 0;
-          if (t < T0 || !pl.pts.length) {
-            [x, y] = pl.pts[0] || cdlXY(mv.from);
-          } else if (t < T1) {
-            const s = (t - T0) / pl.per,
-              k = Math.min(hops - 1, Math.floor(s)),
-              u = s - k;
-            const [ax, ay] = pl.pts[k],
-              [bx, by] = pl.pts[k + 1];
-            const e = pl.kind === 'hop' ? io(u) : u;
-            x = ax + (bx - ax) * e;
-            y = ay + (by - ay) * e;
-            lift = pl.kind === 'hop' ? Math.sin(u * Math.PI) * 7 : 2;
-            if (A.hk !== k) {
-              A.hk = k;
-              try {
-                gnFx('note', { pitch: 1 + k * 0.06 });
-              } catch (error) {
-                report(error);
-              }
-            }
-          } else if (cut && t < T2) {
-            const u = io((t - T1) / 1100);
-            [x, y] = cutPts(u);
-            lift = Math.sin(u * Math.PI) * 10;
-            if (!A.rb) {
-              A.rb = 1;
-              el.classList.add('cdlrbw');
-              try {
-                gnFx('whoosh');
-              } catch (error) {
-                report(error);
-              }
-              setTimeout(() => el.classList.remove('cdlrbw'), 1300);
-            }
-          } else {
-            [x, y] = cdlSpot(g, p);
-          }
-          cdlSet(p, x, y, lift, lift ? ' scale(1.08)' : '');
-          if (t < END) requestAnimationFrame(tick);
-          else {
-            A.done = true;
-            cdlPlace(g);
-            cdlLand(g, mv);
-          }
-        };
-        requestAnimationFrame(tick);
-      }
-      /* the big card */
-      if (mv.card) {
-        const el = performance.now() - A.t0;
-        if (el < CARD) {
-          const sc = document.querySelector('.gp-cdl .gp-mid');
-          if (sc) {
-            const d = document.createElement('div');
-            d.className = 'cdl-show';
-            d.style.setProperty('--t', `-${Math.round(el)}ms`);
-            d.innerHTML = `<div class="cdl-flip">${cdlCard(null)}${cdlCard(mv.card, 1)}</div><b>${p === me ? 'You' : esc(nameOf(p))} drew ${cdlCardName(mv.card)}</b>`;
-            sc.appendChild(d);
-            setTimeout(() => d.remove(), CARD - el);
-          }
-        }
-      }
-    }
-    function cdlLand(g, mv) {
-      const sc = document.querySelector('.gp-cdl .gp-mid');
-      if (!sc) return;
-      try {
-        gnSparkle(document.getElementById('cdl-pw-' + mv.by), 12);
-        gnFx('pop');
-      } catch (error) {
-        report(error);
-      }
-      if (g.status === 'done' && mv.to >= CDL_N) {
-        const c = document.getElementById('cdl-cap');
-        if (c) c.classList.add('show');
-        cdlConfetti(sc);
-        return;
-      }
-      let txt = null,
-        cls = '';
-      if (mv.trap && mv.lic) {
-        txt = `Caught in ${mv.trap === me ? 'your own' : esc(nameOf(mv.trap)) + '’s'} gum trap!`;
-        cls = 'lic gumc';
-      } else if (mv.rush) {
-        txt = (mv.boost ? 'Comeback boost + ' : '') + 'Sugar Rush! Draw again';
-        cls = 'cut';
-      } else if (mv.boost && !mv.still) {
-        txt = 'Comeback boost! Free double';
-        cls = 'cut';
-      } else if (mv.swap) {
-        txt = 'Sweet Swap! You traded places';
-        cls = 'cut';
-      } else if (mv.still) {
-        txt = `Still stuck! Need ${CDL_NAME[mv.need].toLowerCase()}`;
-        cls = 'lic gumc';
-      } else if (mv.over) {
-        txt = 'Too far! Stay put';
-        cls = 'lic';
-      } else if (mv.freed && !mv.lic) {
-        txt = 'Free from the gum!';
-        cls = 'cut';
-      } else if (mv.via != null) {
-        txt = CDL_SHORT[mv.via][1] + '!';
-        cls = 'cut';
-      } else if (mv.lic) {
-        txt = `Stuck in ${cdlW('stuck')}! Draw ${CDL_NAME[CDL_C[mv.to]].toLowerCase()} to get out`;
-        cls = CDL_TH === 'modern' ? 'lic gumc' : 'lic';
-      } else if (mv.card[0] === 'p')
-        txt = mv.to < (mv.from ?? -1) ? 'Oh no, back to ' + CDL_PIC[mv.to][1] + '!' : 'Whoosh! ' + CDL_PIC[mv.to][1];
-      else if (mv.card[0] === 'd') txt = 'Double!';
-      if (!txt) return;
-      const d = document.createElement('div');
-      d.className = 'cdl-call ' + cls;
-      d.textContent = txt;
-      sc.appendChild(d);
-      setTimeout(() => d.remove(), 2300);
-    }
-    function cdlConfetti(sc) {
-      const box = document.createElement('div');
-      box.className = 'cdl-conf';
-      for (let i = 0; i < 46; i++) {
-        const s = document.createElement('i');
-        s.style.cssText = `left:${Math.random() * 100}%;background:${['#E8333C', '#8E4CC9', '#F7C52A', '#2F7FDB', '#F48A1F', '#2EA94E', '#FF5FA2'][i % 7]};animation-delay:${(Math.random() * 0.6).toFixed(2)}s;--x:${(Math.random() * 60 - 30).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg`;
-        box.appendChild(s);
-      }
-      sc.appendChild(box);
-      setTimeout(() => box.remove(), 3200);
-    }
-    function cdlHelp() {
-      return `<div class="gp-sheet csheet cdl-help"><h3>How to play Candy Land</h3><ol>
-  <li><b>Race to the Candy Castle.</b> First one there wins.</li>
-  <li><b>Draw a card.</b> Hop to the next square of that color. A double card hops to the second square of that color.</li>
-  <li><b>Picture cards</b> send you straight to that pink square, even if it’s behind you.</li>
-  <li><b>Shortcuts.</b> Land exactly on the orange square at the foot of the Rainbow Trail, or the yellow square at the foot of ${cdlW('pass')}, and you climb right up it.</li>
-  <li><b>${cdlW('Stuck')}.</b> Land on a ${cdlW('sq')} and you’re stuck until you draw that square’s color.</li>
-  <li><b>Sweet Swap.</b> One special card in the deck: whoever draws it trades places with the other player.</li>
-  <li><b>Reach the Candy Castle.</b> If there are no more squares of your card's color ahead, you go straight to the castle and win.</li>
-  <li><b>Sugar Rush.</b> Land on a glowing star square and you draw again right away.</li>
-  <li><b>Gum trap.</b> Once per game, before you draw, tap Gum trap and drop a sticky blob on a square up to 20 ahead of the other player. Whoever lands there first gets stuck.</li>
-  <li><b>Comeback boost.</b> Fall 25 or more squares behind and your next draw is a free double.</li>
-  <li><b>Who goes first?</b> You each draw a card. Whoever’s card goes farther from START starts.</li></ol>
-  <p class="sub">The deck is 67 cards: 8 of each color, 2 doubles of each, 6 picture cards and the Sweet Swap. It reshuffles when it runs out.</p>
-  <div class="row"><button class="btn" data-act="trail-helpx">Got it</button></div></div>`;
-    }
+
     /* GP shell helpers (same code in each board game section) */
-    function gpFit(sc) {
-      if (!sc) return 0;
-      scrollTo(0, 0);
-      const H = Math.min(innerHeight, window.visualViewport ? visualViewport.height : innerHeight),
-        pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
-      let h = Math.max(300, Math.floor(H - sc.getBoundingClientRect().top - pb));
-      sc.style.height = h + 'px';
-      const over = document.documentElement.scrollHeight - innerHeight;
-      if (over > 0) {
-        h -= over + 1;
-        sc.style.height = h + 'px';
-      }
-      return h;
-    }
-    function gpAv(p, lab, sub, on, inner) {
-      return `<div class="gp-av ${p}${on ? ' on' : ''}"><i>${inner || ava(p)}</i><b>${lab}</b>${sub != null ? `<small>${sub}</small>` : ''}</div>`;
-    }
-    function gpOnce(key) {
-      try {
-        if (localStorage.getItem(key) === '1') return false;
-        localStorage.setItem(key, '1');
-      } catch (error) {
-        report(error);
-      }
-      return true;
-    }
-    G.trail = {
-      title: 'Candy Land',
-      blurb: 'Draw color cards and race to the Candy Castle. Real rules.',
-      busy: g => {
-        const A = CDL_ANIM[g.id];
-        return (A && !A.done) || performance.now() < CDL_BUSY || !!cdlFdU(g);
-      },
-      modal() {
-        return `<h2>New game of Candy Land</h2><p class="sub">Gummy Bear Grove, Sour Straw Forest, Cotton Candy Mountains, Chocolate Fondue Swamp, Cookie Cottage, sticky bubble gum, Lollipop Woods and the Ice Cream Sea.</p><p class="sub">Draw for who goes first, watch for the Sweet Swap card, and be first to the Candy Castle to win.</p>${startRow('trail')}`;
-      },
-      async start() {
-        const th = 'modern';
-        await create(
-          base('trail', {
-            cl: 1,
-            th,
-            status: 'setup',
-            r24: 1,
-            traps: {},
-            trapUsed: { p1: 0, p2: 0 },
-            boostAt: {},
-            pawn: { p1: null, p2: null },
-            pos: { p1: -1, p2: -1 },
-            stuck: { p1: null, p2: null },
-            turn: me,
-            deck: cdlDeck(),
-            di: 0,
-            card: null,
-            drawN: 0,
-            mv: null,
-            first: me,
-          }),
-        );
-      },
-      myMove: g =>
-        g.cl && (g.status === 'setup' ? !(g.pawn && g.pawn[me] != null) : g.status === 'active' && g.turn === me),
-      sub(g) {
-        if (!g.cl) return 'Old trail';
-        cdlUse(g);
-        if (g.status === 'setup')
-          return g.pawn && g.pawn[me] != null
-            ? `Waiting for ${nameOf(other(me))} to pick`
-            : 'Pick your gingerbread pawn';
-        const sq = Math.max(0, Math.min(CDL_N, ((g.pos || {})[me] ?? -1) + 1));
-        if (g.status === 'done')
-          return g.winner === me ? 'You reached the Candy Castle' : `${nameOf(g.winner)} reached the castle`;
-        const mv = g.mv;
-        if (mv && mv.by !== me && g.turn === me) return `${nameOf(mv.by)} drew ${cdlCardName(mv.card)} · your turn`;
-        return `You’re on square ${sq} of ${CDL_N}`;
-      },
-      view(g) {
-        cdlUse(g);
-        if (!g.cl)
-          return `${head('Candy Land')}<div class="panel"><h3>Old trail</h3><p class="sub" style="margin:0">This game was started on the old Sweet Trail board. Start a new one to play the real Candy Land.</p><div class="row"><button class="btn" data-act="trail-again">New game</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
-        const opp = other(me),
-          pos = g.pos || {},
-          pw = g.pawn || {},
-          setup = g.status === 'setup';
-        const sq = p => Math.max(0, Math.min(CDL_N, (pos[p] ?? -1) + 1));
-        const pawnSvg = p => (pw[p] != null ? cdlGinger(CDL_PAWN[pw[p]][0], '#00000055') : '');
-        let pill = '',
-          bot = '',
-          sheet = '';
-        if (setup) {
-          if (pw[me] != null) {
-            pill = `Waiting for ${nm(opp)} to pick`;
-            bot = '<div class="gp-bot"></div>';
-          } else {
-            pill = 'Pick your pawn';
-            sheet = `<div class="gp-sheet csheet cdl-pick"><h3>Pick your gingerbread pawn</h3>${pw[opp] != null ? `<p class="sub">${nm(opp)} is ${CDL_PAWN[pw[opp]][1]}.</p>` : ''}<div class="cdl-pawns">${CDL_PAWN.map(
-              ([c, n], i) => {
-                const t = pw[opp] === i;
-                return `<button class="cdl-pp${t ? ' dim' : ''}" data-act="trail-pawn" data-v="${i}" ${t ? 'disabled' : ''}>${cdlGinger(c, '#00000055')}<small>${n}</small>${t ? `<em>${nm(opp)}</em>` : ''}</button>`;
-              },
-            ).join('')}</div></div>`;
-          }
-        } else if (g.status === 'done') {
-          pill = g.winner === me ? 'You reached the Candy Castle!' : `${nm(g.winner)} reached the castle`;
-          bot = `<div class="gp-bot"><div class="gp-res"><button class="gp-btn" data-act="trail-again">Play again</button><button class="gp-x" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
-        } else {
-          const mv = g.mv,
-            last = mv && mv.card;
-          const stk = g.stuck || {};
-          pill =
-            g.turn === me
-              ? stk[me] != null
-                ? `Stuck in gum: draw ${CDL_NAME[stk[me]].toLowerCase()} to get free`
-                : mv && mv.by === opp
-                  ? `${nm(opp)} drew ${cdlCardName(mv.card)} · your turn`
-                  : mv && mv.by === me && mv.rush
-                    ? 'Sugar Rush! Draw again'
-                    : 'Your turn: draw a card'
-              : mv && mv.by === me
-                ? `You drew ${cdlCardName(mv.card)}`
-                : `${nm(opp)}’s turn`;
-          const left = (g.deck || []).length - (g.di || 0);
-          bot = `<div class="gp-bot cdl-bot"><div class="cdl-deck" aria-label="${left} cards left"><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><span class="cdl-card back"><i></i></span><b>${left}</b></div><div class="cdl-last">${last ? cdlCard(last) : ''}</div>${g.turn === me && !(g.trapUsed || {})[me] ? `<button class="gp-btn ghost cdl-trapb${ui.g.place ? ' on' : ''}" data-act="trail-trap" aria-label="Place a gum trap">${ui.g.place ? 'Cancel' : 'Gum<br>trap'}</button>` : ''}<button class="gp-btn cdl-draw" data-act="trail-draw" ${g.turn === me && !ui.g.place ? '' : 'disabled'}>Draw</button></div>`;
-          if (ui.g.place && g.turn === me) pill = `Tap a glowing square to drop gum`;
-        }
-        if (ui.g.help) sheet = cdlHelp();
-        const fdu = cdlFdU(g);
-        const fdo = fdu
-          ? `<div class="cdl-fd" data-act="trail-fdok"><div class="cdl-fd-in"><h3>Who goes first?</h3><p>You each draw a card. Whoever’s card goes farther from START starts.</p><div class="cdl-fd-cards">${[me, opp].map((p, j) => `<div class="cdl-fd-c" style="--d:${0.3 + j * 0.6}s"><div class="cdl-flip">${cdlCard(null)}${cdlCard(g.fd[p], 1)}</div><b>${p === me ? 'You' : nm(p)}</b></div>`).join('')}</div><p class="cdl-fd-res">${g.fd.first === me ? 'You go first!' : nm(g.fd.first) + ' goes first!'}</p><small>Tap to start</small></div></div>`
-          : '';
-        const av = p => (pw[p] != null ? `<span class="cdl-av">${pawnSvg(p)}</span>` : null);
-        const top = `<div class="gp-top">${gpAv(me, 'You', setup ? '' : `${sq(me)}/${CDL_N}`, g.status === 'active' && g.turn === me, av(me))}<div class="gp-pill${(g.status === 'active' && g.turn === me) || (setup && pw[me] == null) ? ' go' : ''}" id="cdl-pill">${pill}</div>${gpAv(opp, nm(opp), setup ? '' : `${sq(opp)}/${CDL_N}`, g.status === 'active' && g.turn === opp, av(opp))}</div>`;
-        const pawns = P.map(p =>
-          pw[p] != null
-            ? `<div class="cdl-pw ${p}${g.status === 'active' && g.turn === p ? ' turn' : ''}${(g.stuck || {})[p] != null ? ' stuck' : ''}" id="cdl-pw-${p}" style="--pc:${PCOL[p]}">${pawnSvg(p)}</div>`
-            : '',
-        ).join('');
-        const cap =
-          g.status === 'done'
-            ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="cdl-cap">${g.winner === me ? 'YOU WON!' : nm(g.winner) + ' WON'}</div>`
-            : '';
-        return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place && g.turn === me ? ' data-act="trail-tap"' : ''}>${cdlArt()}${cdlDyn(g)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo ? '' : sheet}${fdo}`;
-      },
-      after(g) {
-        cdlUse(g);
-        const sc = document.querySelector('#view .gp-cdl');
-        if (!sc || !g.cl) return;
-        gpFit(sc);
-        cdlFit();
-        const id = g.id,
-          key = g.drawN || 0;
-        const LS = 'gn-cdl-seen-' + id + '-' + me;
-        let seen = null;
-        try {
-          const v = localStorage.getItem(LS);
-          if (v != null) seen = +v;
-        } catch (error) {
-          report(error);
-        }
-        if (seen == null) seen = g.mv && g.mv.by !== me ? key - 1 : key;
-        const A = CDL_ANIM[id];
-        if (key > seen && g.mv && !(A && A.key === key))
-          CDL_ANIM[id] = { t0: performance.now(), key, mv: g.mv, done: false };
-        try {
-          localStorage.setItem(LS, String(key));
-        } catch (error) {
-          report(error);
-        }
-        const B = CDL_ANIM[id];
-        if (B && B.key === key && !B.done) cdlRun(g, B);
-        else {
-          cdlPlace(g);
-          if (g.status === 'done') {
-            const c = document.getElementById('cdl-cap');
-            if (c) c.classList.add('show');
-          }
-        }
-        if (g.status === 'active' && g.turn === me && !ui.g.cdlHint && gpOnce('gn-cdl-hint')) {
-          ui.g.cdlHint = 1;
-          sc.insertAdjacentHTML(
-            'beforeend',
-            '<div class="gp-hint">Tap Draw, then hop to the next square of that color</div>',
-          );
-          setTimeout(() => {
-            const e = sc.querySelector('.gp-hint');
-            if (e) e.remove();
-          }, 3400);
-        }
-      },
-      async act(a, t, g) {
-        if (a === 'trail-start') return this.start();
-        if (a === 'trail-again') return this.start();
-        if (a === 'trail-help') {
-          ui.g.help = true;
-          render();
-          return;
-        }
-        if (a === 'trail-helpx') {
-          ui.g.help = false;
-          render();
-          return;
-        }
-        if (!g || !g.cl) return;
-        cdlUse(g);
-        if (a === 'trail-fdok') {
-          try {
-            localStorage.setItem('gn-cdl-fd-' + g.id + '-' + me, '1');
-          } catch (error) {
-            report(error);
-          }
-          ui.g.fdSeen = 1;
-          render();
-          return;
-        }
-        if (a === 'trail-pawn' && g.status === 'setup' && (g.pawn || {})[me] == null) {
-          const v = +t.dataset.v,
-            opp = other(me);
-          if ((g.pawn || {})[opp] === v) {
-            toast('Taken. Pick another pawn');
-            return;
-          }
-          const patch = { pawn: { [me]: v } };
-          if ((g.pawn || {})[opp] != null) {
-            const fd = cdlFirstDraw();
-            Object.assign(patch, { status: 'active', turn: fd.first, fd });
-          }
-          await upd(g, patch);
-          return;
-        }
-        if (a === 'trail-trap' && g.status === 'active' && g.turn === me && !(g.trapUsed || {})[me]) {
-          ui.g.place = !ui.g.place;
-          render();
-          return;
-        }
-        if (a === 'trail-tap' && ui.g.place && g.turn === me) {
-          const sv = document.querySelector('.gp-cdl svg.cdl-b');
-          if (!sv) return;
-          const pt = sv.createSVGPoint();
-          pt.x = lastTap.x;
-          pt.y = lastTap.y;
-          const M = sv.getScreenCTM();
-          const q = M ? pt.matrixTransform(M.inverse()) : { x: 0, y: 0 };
-          let best = null,
-            bd = 11;
-          cdlTrapSpots(g).forEach(i => {
-            const [x, y] = CDL_SQ[i],
-              d = Math.hypot(x - q.x, y - q.y);
-            if (d < bd) {
-              bd = d;
-              best = i;
-            }
-          });
-          if (best == null) {
-            toast('Tap one of the glowing squares');
-            return;
-          }
-          ui.g.place = 0;
-          await upd(g, { traps: { [best]: me }, trapUsed: { [me]: 1 } });
-          toast('Gum trap set!');
-          return;
-        }
-        if (a !== 'trail-draw' || g.status !== 'active' || g.turn !== me) return;
-        ui.g.place = 0;
-        const A = CDL_ANIM[g.id];
-        if (A && !A.done) return;
-        let deck = g.deck || cdlDeck(),
-          di = g.di || 0,
-          shuf = false;
-        if (di >= deck.length) {
-          deck = cdlDeck();
-          di = 0;
-          shuf = true;
-        }
-        const opp = other(me),
-          pos = g.pos || {},
-          from = pos[me] ?? -1,
-          stuck = { ...(g.stuck || {}) },
-          dn = g.drawN || 0;
-        /* comeback boost: 25+ squares behind gets a free double (matching the gum color if stuck), at most every 6 draws */
-        const behind = (pos[opp] ?? -1) - from >= 25 && dn - ((g.boostAt || {})[me] ?? -99) >= 6;
-        const card = behind ? 'd' + (stuck[me] != null ? stuck[me] : rnd(6)) : deck[di];
-        const mv = { by: me, from, card, to: from, via: null };
-        const patch = { card, di: behind ? di : di + 1, drawN: dn + 1, skipMsg: null, turn: opp };
-        if (behind) {
-          mv.boost = 1;
-          patch.boostAt = { [me]: dn };
-        }
-        const land = to => {
-          const gc = cdlGumG(g, to);
-          if (gc != null) {
-            if (cdlGum(to) == null && g.traps && g.traps[to] != null) {
-              mv.trap = g.traps[to];
-              patch.traps = { [to]: null };
-            }
-            return gc;
-          }
-          return null;
-        };
-        if (card === 'w') {
-          const ot = pos[opp] ?? -1;
-          mv.swap = 1;
-          mv.to = ot;
-          patch.pos = { [me]: ot, [opp]: from };
-          stuck[me] = land(ot);
-          stuck[opp] = cdlGumG(g, from);
-        } else if (stuck[me] != null && !(card[0] !== 'p' && +card.slice(1) === stuck[me])) {
-          mv.still = 1;
-          mv.need = stuck[me];
-          patch.pos = { [me]: from };
-        } else {
-          if (stuck[me] != null) {
-            stuck[me] = null;
-            mv.freed = 1;
-          }
-          let to = cdlMove(from, card);
-          if (to == null) {
-            mv.over = 1;
-            patch.pos = { [me]: from };
-          } else {
-            if (card[0] !== 'p' && CDL_SHORT[to]) {
-              mv.via = to;
-              to = CDL_SHORT[to][0];
-            }
-            if (to === CDL_N - 1) {
-              mv.to = CDL_N;
-              patch.pos = { [me]: CDL_N };
-              patch.status = 'done';
-              patch.winner = me;
-            } else {
-              mv.to = to;
-              patch.pos = { [me]: to };
-              const gc = land(to);
-              if (gc != null) {
-                stuck[me] = gc;
-                mv.lic = 1;
-              } else if (CDL_RUSH.includes(to)) {
-                mv.rush = 1;
-                patch.turn = me;
-              }
-            }
-          }
-        }
-        patch.mv = mv;
-        patch.stuck = stuck;
-        if (shuf) patch.deck = deck;
-        rplc(g, patch, ['mv']);
-        await upd(g, patch);
-      },
-    };
+
     /* high-detail scenery: glossy shading, named landmarks set right beside their pink squares */
     const cdlT = (x, y, s, body, flt) =>
       `<g transform="translate(${f1c(x)},${f1c(y)})${s && s !== 1 ? ` scale(${s})` : ''}"${flt ? ' filter="url(#cdl-sh)"' : ''}>${body}</g>`;
@@ -1453,7 +729,7 @@
       Object.keys(CDL_PIC).forEach(k => (CDL_PIC[k] = P2[k]));
       CDL_SHORT[34][1] = CDL_WORDS[CDL_TH].pass;
     }
-    const cdlW = k => CDL_WORDS[CDL_TH][k];
+
     /* modern card / square icons */
     const gumBear = (c, s) =>
       `<g fill="${c}" fill-opacity=".9" stroke="#000" stroke-opacity=".18" stroke-width=".5"><circle cx="-4" cy="-8.4" r="2.4"/><circle cx="4" cy="-8.4" r="2.4"/><circle cx="-6.4" cy="0" r="2.5"/><circle cx="6.4" cy="0" r="2.5"/><circle cx="-4" cy="9.4" r="2.8"/><circle cx="4" cy="9.4" r="2.8"/><ellipse cy="3.6" rx="6.2" ry="7"/><circle cy="-4.6" r="5.2"/></g><ellipse cx="-2" cy="-6.4" rx="1.6" ry="2.4" fill="#fff" opacity=".55"/><ellipse cx="-2.4" cy="2" rx="1.6" ry="3.4" fill="#fff" opacity=".35"/><circle cx="-1.8" cy="-4.4" r=".7" fill="#000" opacity=".35"/><circle cx="1.8" cy="-4.4" r=".7" fill="#000" opacity=".35"/><ellipse cy="-2.4" rx="1.2" ry=".8" fill="#000" opacity=".2"/>`;
@@ -1988,7 +1264,7 @@
         ? CDL.PIC[v][1]
         : (t === 'd' ? 'double ' : '') + CDL.NAME[v].toLowerCase();
   };
-  const dark = c => `color-mix(in srgb,${c} 62%,#000)`;
+
   const pawnSVG = c => CDL.ginger(c, '#00000066');
   /* each player's own character stands on the board instead of a gingerbread pawn (gingerbread only if characters can't load) */
   const me3 = s => {
@@ -2261,7 +1537,9 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
         slot = Math.round(f * 16),
         n = (seen[slot] = (seen[slot] || 0) + 1);
       return `<b class="${s === now ? 'on' : ''}" style="left:calc(var(--a) + (100% - var(--a) - var(--z)) * ${f.toFixed(3)});--pc:${colOf(S, s)};--n:${n - 1}">${face(s)}</b>`;
-    }).join('')}<span class="ca"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M4 34V15l5-9 5 9v5h3V12l3-9 3 9v8h3v-5l5-9 5 9v19z" fill="#FF8DC1" stroke="#C2337A" stroke-width="2" stroke-linejoin="round"/><path d="M16 34v-7a4 4 0 0 1 8 0v7z" fill="#8A3B12"/></svg></span>`;
+    }).join(
+      '',
+    )}<span class="ca"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M4 34V15l5-9 5 9v5h3V12l3-9 3 9v8h3v-5l5-9 5 9v19z" fill="#FF8DC1" stroke="#C2337A" stroke-width="2" stroke-linejoin="round"/><path d="M16 34v-7a4 4 0 0 1 8 0v7z" fill="#8A3B12"/></svg></span>`;
   }
   function sideHTML(S, ms) {
     const p = S.pub,
@@ -2325,7 +1603,11 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       if (host.querySelector('.cy3dcv')) host.classList.remove('cywarm');
       else {
         host.__t0 = host.__t0 || performance.now();
-        if (/[?&]cy3d=0/.test(location.search) || (window.CY3D && window.CY3D.off) || performance.now() - host.__t0 > 30000)
+        if (
+          /[?&]cy3d=0/.test(location.search) ||
+          (window.CandyScene3d && window.CandyScene3d.off) ||
+          performance.now() - host.__t0 > 30000
+        )
           host.classList.remove('cywarm', 'cy3');
       }
     }
@@ -2388,32 +1670,21 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
           if (c && calls.__n !== mv.n) {
             calls.__n = mv.n;
             calls.innerHTML = `<div class="cycall ${c[1]}">${c[0]}</div>`;
-            try {
-              L.sfx(c[1] === 'win' ? 'win' : c[1] === 'bad' ? 'wrong' : 'ding');
-            } catch (error) {
-              report(error);
-            }
+            L.sfx(c[1] === 'win' ? 'win' : c[1] === 'bad' ? 'wrong' : 'ding');
             setTimeout(
               () => {
                 if (calls.__n === mv.n) calls.innerHTML = '';
               },
               (p.timing.call || 1100) + 900,
             );
-          } else if (!c)
-            try {
-              L.sfx('pop');
-            } catch (error) {
-              report(error);
-            }
+          } else if (!c) {
+            L.sfx('pop');
+          }
         }
       }
       if (ms.st === 'card' && el.__flip !== mv.n) {
         el.__flip = mv.n;
-        try {
-          L.sfx('reveal');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('reveal');
       }
     } else if (calls.innerHTML && p.phase === 'turn') {
       calls.innerHTML = '';
@@ -2421,7 +1692,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     } /* never into the next turn */
   }
   /* the board in real 3D (cy3d.js); the flat board stays as the fallback (?cy3d=0) */
-  if (!window.CY3D && !document.getElementById('cy3d-js')) {
+  if (!window.CandyScene3d && !document.getElementById('cy3d-js')) {
     const sj = document.createElement('script');
     sj.id = 'cy3d-js';
     sj.src = './cy3d.js?v=1';
@@ -2448,7 +1719,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     document.head.appendChild(st);
   }
   function cy3(el, S, p, ms, mv, base) {
-    if (!window.CY3D) return;
+    if (!window.CandyScene3d) return;
     const turn = p.phase === 'setup' ? null : mv ? mv.by : p.turn,
       done = ms && ms.st === 'done';
     let call = null;
@@ -2481,7 +1752,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       traps[k] = { col: colOf(S, p.traps[k]) };
     });
     try {
-      window.CY3D.frame(el, S, list, {
+      window.CandyScene3d.frame(el, S, list, {
         CDL,
         focus: turn,
         phase: p.phase,
@@ -2511,23 +1782,23 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
             : null,
       });
     } catch (e) {
-      (window.CY3D.err || []).push('frame ' + e.message);
+      (window.CandyScene3d.err || []).push('frame ' + e.message);
     }
   }
   (function rxf() {
-    if (!window.RX || !RX.in) return setTimeout(rxf, 500);
-    if (RX.in.__cy) return;
-    const o = RX.in;
-    RX.in = function (m) {
+    if (!window.CrowdMoments || !CrowdMoments.in) return setTimeout(rxf, 500);
+    if (CrowdMoments.in.__cy) return;
+    const o = CrowdMoments.in;
+    CrowdMoments.in = function (m) {
       if (m && m.k === 'score' && L.state && L.state.key === 'tvcandy') {
         const t = Date.now(),
-          ok = !RX.__cyLead || t - RX.__cyLead > 25000;
+          ok = !CrowdMoments.__cyLead || t - CrowdMoments.__cyLead > 25000;
         m = Object.assign({}, m, { ev: ok ? (m.ev || []).filter(e => e.lead).slice(0, 1) : [] });
-        if (m.ev.length) RX.__cyLead = t;
+        if (m.ev.length) CrowdMoments.__cyLead = t;
       }
       return o.call(this, m);
     };
-    RX.in.__cy = 1;
+    CrowdMoments.in.__cy = 1;
   })();
   L.game('tvcandy', {
     title: 'Candy Land',

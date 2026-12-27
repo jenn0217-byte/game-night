@@ -13,10 +13,11 @@ Then open http://127.0.0.1:8080/.
 
 ## Test it
 
+    npm run lint
     npx playwright install chromium
     npm test
 
-The tests open the app in a pretend phone with a pretend database, so nothing real is touched. `GAMES=tvbowl,draw npm test` checks only those games.
+`npm run lint` looks for mistakes in the code. The tests open the app in a pretend phone with a pretend database, so nothing real is touched. `GAMES=tvbowl,draw npm test` checks only those games.
 They run by themselves on GitHub for every change.
 
 ## Change it
@@ -29,8 +30,8 @@ The app is written in `src/`. `npm run build` puts it together into `index.html`
 | `src/js/games/` | one folder for each game |
 | `src/js/bots/` | the computer players |
 | `src/css/` | the styles, by screen and by game |
-| `src/app-files.txt` | the order the files run in |
-| `tools/` | the build |
+| `src/app-files.txt` | the order the files run in; files between `(` and `)` share names only with each other |
+| `tools/` | the build and the code check |
 | `tests/` | the tests |
 
 Outside `src/`, these are used as they are:

@@ -3,18 +3,10 @@
   const N = ARC.snake;
   if (!N) return;
   const fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     RM = () => {
-      try {
-        return matchMedia('(prefers-reduced-motion:reduce)').matches;
-      } catch (_) {
-        return false;
-      }
+      return GN_RM;
     };
   const spot = S => {
     let p,
@@ -87,7 +79,7 @@
       } else if (C.t > 12) S.clp = null;
     }
   };
-  window.__wkSnkTop = (c, S, cs, T) => {
+  window.snakeTopLayer = (c, S, cs, T) => {
     const out = (t, l) => t > l - 2.4 && Math.sin(T * 16) > 0.2;
     const C = S.clp;
     if (C && !out(C.t, 12)) {
@@ -192,7 +184,7 @@
    * evening: after a dozen apples the light turns golden, then it is dusk with fireflies (painted
    * under the snake, so it stays bright)
    */
-  window.__wkSnkSky = (c, S, T) => {
+  window.snakeSky = (c, S, T) => {
     const n = S.n || 0,
       e = Math.max(0, Math.min(1, (n - 8) / 10)),
       d = Math.max(0, Math.min(1, (n - 18) / 10));
@@ -230,8 +222,4 @@
     'The clippers snip five pieces off your tail.',
     'Walls and your own tail end the run.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
 })();

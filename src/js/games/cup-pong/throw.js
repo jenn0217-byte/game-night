@@ -1,0 +1,378 @@
+/* CUP PONG */
+/*
+ * World: X across, Y up, Z away from the thrower. Screen W=100 units; Residuals are under 0.2 units
+ * (0.2% of the screen width). Camera: 93.5 units above the table, 47.7 behind its near end, pitched
+ * down 51 degrees. Table green 54.4 wide, 76.3 long, white border ~1 unit. Cups: rim radius 3.44,
+ * base radius 2.26, height 9.51, 7.35 apart (rims just short of touching), back row centre 66.5. Ball
+ * radius 1.33. Light from the right and front: a point at height h casts its shadow (-0.58h, 0,
+ * +0.55h). a phone shorter than 178 units moves the whole scene up by the difference.
+ */
+const CP = {
+  F: 213.6296,
+  Dc: 47.6644,
+  Hc: 93.5198,
+  th: 0.8942,
+  ct: Math.cos(0.8942),
+  st: Math.sin(0.8942),
+  cy: 101.46,
+  cy0: 101.4597,
+  H: 185,
+  SH: 0,
+  R: 3.4369,
+  S: 7.3534,
+  ZB: 66.5428,
+  rb: 2.05,
+  CH: 9.513,
+  br: 1.5,
+  TW: 27.2,
+  TWo: 28.154,
+  TL: 76.3406,
+  TLo: 77.397,
+  ZN: -70,
+  g: 450,
+  Z0: -10.27,
+  FL: -76,
+  flip: false,
+  kN: 2.2176,
+  P0: 0.52,
+  GAIN: 150,
+  ZC: 58,
+  AX: -0.5811,
+  AZ: 0.5495,
+};
+/* Both live in your own world: the rack you throw at is at +Z, your own rack is its mirror at -Z (cpM). */
+CP.cams = {
+  std: { Zc: -47.6644, Hc: 93.5198, th: 0.8942, F: 213.6296, cy0: 101.4597 },
+  rep: { Zc: -116.02, Hc: 95.635, th: 0.886, F: 206.56, cy0: 86.251 },
+};
+CP.MZ = CP.ZN + CP.TL;
+CP.kcap = 1.12;
+const cpM = (x, z) => [-x, CP.MZ - z];
+function cpCam(c) {
+  CP.Dc = -c.Zc;
+  CP.Hc = c.Hc;
+  CP.th = c.th;
+  CP.ct = Math.cos(c.th);
+  CP.st = Math.sin(c.th);
+  CP.F = c.F;
+  CP.cy = c.cy0 - CP.SH;
+  CP.kcap = c === CP.cams.std ? 1.12 : 9;
+}
+function cpCamMix(a, b, u) {
+  const m = k => a[k] + (b[k] - a[k]) * u;
+  return { Zc: m('Zc'), Hc: m('Hc'), th: m('th'), F: m('F'), cy0: m('cy0') };
+}
+function cpSetH(H) {
+  CP.H = H;
+  CP.SH = Math.max(0, 178 - H);
+  cpCam(CP.cams.std);
+  CP.kN = cpProj(0, 0, CP.Z0)[2];
+  const P = cpPos(10);
+  CP.ZC = P.reduce((t, q) => t + q[1], 0) / P.length;
+}
+function cpView() {
+  cpCam(CP.cams.std);
+}
+/* each player picks a cup colour; it is stored in the game so both phones agree. */
+const CPCOLS = {
+  b: ['Blue', '#1C3BA7'],
+  r: ['Red', '#CC0B09'],
+  k: ['Black', '#3A3A3A'],
+  p: ['Pink', '#E8559A'],
+  v: ['Purple', '#7A3BD6'],
+  g: ['Green', '#1E9E4A'],
+  o: ['Orange', '#F07A1A'],
+  y: ['Yellow', '#F2C21A'],
+};
+function cpCol(p, g) {
+  g = g || cur();
+  const k = g && g.col && g.col[p];
+  if (CPCOLS[k]) return k;
+  let kr = p === 'p2';
+  try {
+    if (typeof wantsPink === 'function') {
+      const a = wantsPink('p1'),
+        b = wantsPink('p2');
+      if (a || b) kr = wantsPink(p);
+    }
+  } catch (e) {
+    report(e);
+  }
+  return kr ? 'p' : 'b';
+}
+function cpProj(X, Y, Z) {
+  const dz = Z + CP.Dc,
+    dy = Y - CP.Hc,
+    dep = dz * CP.ct - dy * CP.st,
+    up = dy * CP.ct + dz * CP.st,
+    k = CP.F / dep;
+  return [50 + X * k, CP.cy - up * k, k];
+}
+const cpK = (Z, Y) => CP.F / ((Z + CP.Dc) * CP.ct - ((Y || 0) - CP.Hc) * CP.st);
+/* rack layouts, rims touching (2R apart, rows 2R*sin60 apart), back row near the far edge */
+const CPPOS = {};
+function cpPos(n) {
+  if (CPPOS[n]) return CPPOS[n].map(q => q.slice());
+  const out = [],
+    S = CP.S,
+    RZ = S * 0.866,
+    ZB = CP.ZB,
+    tri = rows => {
+      let z = ZB;
+      rows.forEach(k => {
+        for (let i = 0; i < k; i++) out.push([(i - (k - 1) / 2) * S, z]);
+        z -= RZ;
+      });
+    };
+  if (n === 10) tri([4, 3, 2, 1]);
+  else if (n === 6) {
+    tri([3, 2, 1]);
+    out.forEach(q => (q[1] -= 3.0));
+  } else if (n === 4) tri([1, 2, 1]);
+  else if (n === 3) {
+    tri([2, 1]);
+    out.forEach(q => (q[1] -= 4.7));
+  } else if (n === 2) {
+    out.push([0, ZB], [0, ZB - S]);
+  } else for (let i = 0; i < n; i++) out.push([0, ZB - 2 - i * S]);
+  CPPOS[n] = out;
+  return out.map(q => q.slice());
+}
+const cpLeft = a => (a || []).filter(Boolean).length;
+const cpRack = () => [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+/* otherwise cups stay where they are */
+function cpRerack(a) {
+  const left = cpLeft(a),
+    n = a.length;
+  for (const k of [6, 3]) if (left === k && n > k) return Array(k).fill(1);
+  return a;
+}
+const cpSeen = new Set();
+function cpSeenLoad(id) {
+  try {
+    const s = JSON.parse(Saved.get('gn-cup-seen-' + id) || '[]');
+    s.forEach(x => cpSeen.add(x));
+  } catch (e) {
+    report(e);
+  }
+}
+function cpSeenAdd(id, sid) {
+  cpSeen.add(sid);
+  try {
+    const k = 'gn-cup-seen-' + id,
+      s = JSON.parse(Saved.get(k) || '[]');
+    s.push(sid);
+    Saved.set(k, JSON.stringify(s.slice(-16)));
+  } catch (e) {
+    report(e);
+  }
+}
+/* the throw: a = X where it comes down at depth d. Deterministic fixed substeps, so both phones see the same arc.
+   v>=4: high arc, 0.8-0.9s flight, one bounce and a quick roll-out. Older shots keep their flatter arc. */
+function cpSim(cups, a, d, v) {
+  const P = cpPos(cups.length),
+    nv = (v || 0) >= 4,
+    n7 = (v || 0) >= 8,
+    n9 = (v || 0) >= 9,
+    CH = n7 ? CP.CH : (v || 0) >= 6 ? 12 : (v || 0) >= 5 ? 16 : 13,
+    grav = n9 ? 530 : n7 ? CP.g : nv ? 400 : 330,
+    T = n9
+      ? 0.617 + Math.max(0, d - CP.Z0) / 420
+      : n7
+        ? 0.74 + Math.max(0, d - CP.Z0) / 420
+        : nv
+          ? 0.72 + Math.max(0, d - CP.Z0) / 1400
+          : 0.5 + Math.max(0, d - CP.Z0) / 900,
+    Y0 = CP.br,
+    b = { x: 0, y: Y0, z: CP.Z0, vx: a / T, vy: (CH - Y0 + 0.5 * grav * T * T) / T, vz: (d - CP.Z0) / T };
+  return {
+    b,
+    P,
+    cups: cups.slice(),
+    t: 0,
+    done: false,
+    made: -1,
+    inT: 0,
+    in0: null,
+    rims: 0,
+    bounces: 0,
+    T,
+    nv,
+    CH,
+    land: -1,
+    alpha: 1,
+    step(dt) {
+      const h = 1 / 240;
+      let n = Math.round(dt / h);
+      while (n-- > 0 && !this.done) this.sub(h);
+    },
+    sub(h) {
+      const b = this.b,
+        P = this.P,
+        CH = this.CH;
+      if (this.made >= 0) {
+        this.inT += h;
+        const k = Math.min(1, this.inT / 0.15),
+          [cx, cz] = P[this.made];
+        b.x = this.in0.x + (cx - this.in0.x) * k;
+        b.z = this.in0.z + (cz - this.in0.z) * k;
+        b.y = CH - (CH - 3.4) * k * k;
+        if (k >= 1) this.done = true;
+        return;
+      }
+      const py = b.y;
+      this.t += h;
+      b.vy -= grav * h;
+      b.x += b.vx * h;
+      b.y += b.vy * h;
+      b.z += b.vz * h;
+      if (!this.cross && py >= CH && b.y < CH && b.vy < 0) this.cross = { x: b.x, z: b.z };
+      for (let i = 0; i < P.length; i++) {
+        if (!this.cups[i]) continue;
+        const [cx, cz] = P[i],
+          dx = b.x - cx,
+          dz = b.z - cz,
+          dist = Math.hypot(dx, dz);
+        if (py >= CH && b.y < CH && b.vy < 0 && dist < CP.R + CP.br) {
+          if (dist < CP.R) {
+            this.made = i;
+            this.in0 = { x: b.x, z: b.z };
+            b.y = CH;
+            return;
+          }
+          const nx = dist ? dx / dist : 1,
+            nz = dist ? dz / dist : 0;
+          const vn = b.vx * nx + b.vz * nz;
+          if (vn < 0) {
+            b.vx -= 1.5 * vn * nx;
+            b.vz -= 1.5 * vn * nz;
+          }
+          b.vx += nx * 30;
+          b.vz += nz * 30;
+          b.vx *= 0.75;
+          b.vz *= 0.6;
+          b.vy = Math.abs(b.vy) * (n9 ? 0.65 : 0.45);
+          b.y = CH;
+          this.rims++;
+          continue;
+        }
+        if (b.y < CH && b.y > -1) {
+          const rr = CP.rb + ((CP.R - CP.rb) * Math.max(0, b.y)) / CH + CP.br;
+          if (dist < rr && dist > CP.R - 1) {
+            const nx = dx / dist,
+              nz = dz / dist;
+            b.x = cx + nx * rr;
+            b.z = cz + nz * rr;
+            const vn = b.vx * nx + b.vz * nz;
+            if (vn < 0) {
+              b.vx -= 1.5 * vn * nx;
+              b.vz -= 1.5 * vn * nz;
+            }
+          }
+        }
+      }
+      const onT = Math.abs(b.x) <= CP.TW && b.z >= CP.ZN && b.z <= CP.TL;
+      if (onT && b.y < CP.br && py >= CP.br - 0.01) {
+        b.y = CP.br;
+        if (this.land < 0) this.land = this.t;
+        if (b.vy < -35) {
+          b.vy = -b.vy * (this.nv ? 0.42 : 0.5);
+          this.bounces++;
+        } else b.vy = 0;
+        b.vx *= 0.92;
+        b.vz *= 0.92;
+      }
+      if (onT && b.y <= CP.br + 0.01 && b.vy === 0) {
+        b.y = CP.br;
+        const f = this.nv ? 0.9 : 1.6;
+        b.vx *= 1 - f * h;
+        b.vz *= 1 - f * h;
+        if (!this.nv && Math.hypot(b.vx, b.vz) < 12) this.done = true;
+      }
+      if (this.nv && this.land >= 0) {
+        const a = this.t - this.land,
+          a0 = v >= 5 ? 0.42 : 0.55,
+          a1 = v >= 5 ? 0.18 : 0.25;
+        if (a > a0) {
+          this.alpha = Math.max(0, 1 - (a - a0) / a1);
+          if (this.alpha <= 0) this.done = true;
+        }
+      }
+      if (b.y < -40 || this.t > 3.2) this.done = true;
+    },
+  };
+}
+/*
+ * the swipe: direction aims (the ball comes down on the screen ray the finger drew), length plus
+ * release speed set the distance
+ */
+function cpAim(path) {
+  if (!path || path.length < 2) return null;
+  const a = path[0],
+    z = path[path.length - 1],
+    H = CP.H,
+    dy = a.y - z.y;
+  let dx = z.x - a.x;
+  if (dy <= 0.05 * H) return null;
+  {
+    const q6 = path.find(p => a.y - p.y >= 0.6 * dy);
+    if (q6 && a.y - q6.y > 0) dx = (dx + ((q6.x - a.x) / (a.y - q6.y)) * dy) / 2;
+  }
+  /* release speed over the last ~90ms of movement (a finger that pauses before lifting keeps the speed it had) */
+  let e = path.length - 1;
+  while (e > 0 && Math.hypot(path[e].x - z.x, path[e].y - z.y) < 0.6) e--;
+  const ze = path[Math.min(path.length - 1, e + 1)];
+  let i = e;
+  while (i > 0 && ze.t - path[i - 1].t < 90) i--;
+  const q = path[i],
+    dt = Math.max(16, ze.t - q.t),
+    sp = ((Math.hypot(ze.x - q.x, ze.y - q.y) / dt) * 1000) / H;
+  const P = (Math.hypot(dx, dy) / H) * (0.9 + 0.1 * Math.min(1, sp / 0.5)) + 0.08 * Math.min(sp, 4),
+    Z = Math.max(CP.Z0 + 12, Math.min(CP.TL + 16, CP.ZC + (P - CP.P0) * CP.GAIN));
+  const b = cpProj(0, CP.br, CP.Z0),
+    sy = cpProj(0, CP.CH, Z)[1],
+    k = cpK(Z, CP.CH),
+    sx = b[0] + (dx / dy) * (b[1] - sy);
+  return { X: Math.max(-60, Math.min(60, (sx - 50) / k)), Z, P, sp };
+}
+/*
+ * a few px of finger error is a whole row in perspective: depth eases toward the live cups, the
+ * landing is drawn a little toward the nearest cup
+ */
+function cpAssist(cups, X, Z) {
+  const P = cpPos(cups.length),
+    live = P.filter((_, i) => cups[i]);
+  if (!live.length) return { X, Z };
+  const zc = live.reduce((t, q) => t + q[1], 0) / live.length,
+    e = Z - zc,
+    E = 12,
+    kc = 0.88;
+  Z = zc + (Math.abs(e) < E ? e * kc : Math.sign(e) * (E * kc + Math.abs(e) - E));
+  let best = null,
+    bd = 1e9;
+  for (const q of live) {
+    const d = Math.hypot(q[0] - X, (q[1] - Z) * 0.8);
+    if (d < bd) {
+      bd = d;
+      best = q;
+    }
+  }
+  if (best && bd < 9) {
+    const m = 0.12 * (1 - bd / 9) + 0.015;
+    X += (best[0] - X) * m;
+    Z += (best[1] - Z) * m;
+  }
+  return { X, Z };
+}
+let CPHINT = null;
+const cpHintOn = () => {
+  if (CPHINT == null) {
+    CPHINT = Saved.get('gn-hint-cup') !== '1';
+  }
+  return CPHINT;
+};
+const cpHintDone = () => {
+  if (CPHINT === false) return;
+  CPHINT = false;
+  Saved.set('gn-hint-cup', '1');
+};

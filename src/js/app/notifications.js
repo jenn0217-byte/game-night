@@ -4,7 +4,7 @@
  */
 const PUSH = { t: {}, mm: {}, last: {}, q: {}, ch: {} };
 function pushOn() {
-  return !!(window.GN_FB && store.db && !practice);
+  return !!(window.firebaseTools && store.db && !practice);
 }
 function pushMyTopic() {
   return PUSH.t[me] || '';
@@ -32,7 +32,7 @@ const wpStandalone = () =>
 const wpCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const wpOn = () => {
   try {
-    return wpCan() && Notification.permission === 'granted' && localStorage.getItem('gn-wp-on') === '1';
+    return wpCan() && Notification.permission === 'granted' && Saved.get('gn-wp-on') === '1';
   } catch (_) {
     return false;
   }
@@ -109,7 +109,7 @@ async function wpTurnOn() {
     }
     const reg = await wpReg();
     let sub = await reg.pushManager.getSubscription();
-    if (sub && localStorage.getItem('gn-wp-key') !== key) {
+    if (sub && Saved.get('gn-wp-key') !== key) {
       try {
         await sub.unsubscribe();
       } catch (e) {
@@ -119,14 +119,10 @@ async function wpTurnOn() {
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     await wpSave(sub);
-    localStorage.setItem('gn-wp-on', '1');
-    localStorage.setItem('gn-wp-key', key);
+    Saved.set('gn-wp-on', '1');
+    Saved.set('gn-wp-key', key);
     toast('Alerts are on 🎉');
-    try {
-      gnSfx('ding');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('ding');
     wpPost([sub.toJSON()], 'Lavi Games', 'Alerts are on. We’ll let you know when it’s your turn.', 'gn-hello', null);
     render();
   } catch (e) {
@@ -142,7 +138,7 @@ async function wpRefresh() {
     const reg = await wpReg(),
       sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      localStorage.removeItem('gn-wp-on');
+      Saved.remove('gn-wp-on');
       render();
       return;
     }
@@ -201,7 +197,7 @@ async function wpSend(p, title, msg, tag) {
 function gnAlertCard() {
   try {
     if (practice || !me || !multi() || window !== window.top || wpOn()) return '';
-    if (localStorage.getItem('gn-wp-x') === '1') return '';
+    if (Saved.get('gn-wp-x') === '1') return '';
     const x = `<button class="g4ax" data-act="wp-x" aria-label="Not now">×</button>`,
       o = esc(nameOf(other(me)));
     if (wpIOS() && !wpStandalone())

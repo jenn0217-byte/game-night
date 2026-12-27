@@ -2,11 +2,11 @@
 /*
  * crowd reaction after a throw (Darts, Archery, Cornhole): a small framed picture, bottom left, with
  * the thrower and the other players' own 3D characters in front of a stand of fans who jump, clap or
- * slump. GNCR.cue(W, 'win'|'clap'|'sad', thrower, players, ms) starts it; GNCR.frame(W, now) draws it
+ * slump. CrowdReactions.cue(W, 'win'|'clap'|'sad', thrower, players, ms) starts it; CrowdReactions.frame(W, now) draws it
  * after the game's own picture. __gncrOff
  */
 (() => {
-  if (window.GNCR) return;
+  if (window.CrowdReactions) return;
   const on = () => true,
     L = () => window.L;
   const css = document.createElement('style');
@@ -53,7 +53,8 @@
           -1.0 - r * 0.66,
           Math.abs(Math.sin(i * 12.9 + r * 78.2)),
         ]);
-    const fans = window.SCN && SCN.fans ? SCN.fans(T, s, spots.length, { seed: 41 }) : null,
+    const fans =
+        window.SceneryPainter && SceneryPainter.fans ? SceneryPainter.fans(T, s, spots.length, { seed: 41 }) : null,
       cam = new T.PerspectiveCamera(30, 1.4, 0.1, 30);
     cam.position.set(0, 1.35, 5.1);
     cam.lookAt(0, 0.98, 0);
@@ -122,12 +123,12 @@
       n9 = line.length,
       X = n9 === 2 ? [-0.48, 0.48] : n9 === 4 ? [-0.42, 0.46, -1.3, 1.3] : [0, -0.92, 0.92, -1.62, 1.62];
     C.front = line.length;
-    if (window.GN3DG && GN3DG.ready !== false) {
-      GN3DG.hideAll(C);
+    if (window.GamePlayers3d && GamePlayers3d.ready !== false) {
+      GamePlayers3d.hideAll(C);
       line.forEach((s, i) => {
         try {
           const m = LOOK[C.mood],
-            g = GN3DG.fig(C, s, i ? m[2] : m[1], { h: i ? 1.42 : 1.55, yaw: -X[i] * 0.16, lite: true });
+            g = GamePlayers3d.fig(C, s, i ? m[2] : m[1], { h: i ? 1.42 : 1.55, yaw: -X[i] * 0.16, lite: true });
           if (g) g.position.set(X[i], 0, i ? (i > 2 ? 0.1 : 0.35) : 0.75);
         } catch (error) {
           report(error);
@@ -142,7 +143,7 @@
     if (!C || !C.t1) return;
     C.t1 = 0;
     C.el.style.display = 'none';
-    if (window.GN3DG) GN3DG.hideAll(C);
+    if (window.GamePlayers3d) GamePlayers3d.hideAll(C);
     clearTimeout(offT);
     offT = setTimeout(
       () => document.documentElement.classList.remove('gncr-on'),
@@ -156,7 +157,7 @@
     if (now < (W.crWt || 0)) return;
     W.crWt = now + 220;
     const C = W.crowd || make(W),
-      G = window.GN3DG,
+      G = window.GamePlayers3d,
       all = p.P.slice(0, 5);
     if (G && G.ready) {
       const s = all.find(q => !(C.figures3D && C.figures3D[q]));
@@ -254,5 +255,5 @@
       R.shadowMap.autoUpdate = au;
     }
   }
-  window.GNCR = { cue, frame, stop, on };
+  window.CrowdReactions = { cue, frame, stop, on };
 })();

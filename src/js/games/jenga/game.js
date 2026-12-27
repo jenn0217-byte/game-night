@@ -54,11 +54,7 @@ const twHash = str => {
 const twEase = k => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const twRnd = () => Math.random();
 const twVib = p => {
-  try {
-    navigator.vibrate && navigator.vibrate(p);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(p);
 };
 const twRerender = () =>
   setTimeout(() => {
@@ -701,12 +697,8 @@ function twSim(st, dt) {
   }
 }
 const twLS = (k, v) => {
-  try {
-    if (v === undefined) return localStorage.getItem(k);
-    localStorage.setItem(k, v);
-  } catch (e) {
-    report(e);
-  }
+  if (v === undefined) return Saved.get(k);
+  Saved.set(k, v);
   return null;
 };
 const twDragged = () => twLS('gn2-tw-drag') === '1';
@@ -900,7 +892,10 @@ function twSwayAt(st, tn) {
   }
   return s.amp * Math.sin(Math.PI * k) * Math.pow(1 - k, 0.6);
 }
-function twOut(st) {
+function twOut(...args) {
+  return throughSteps(twOut, pullOut, args);
+}
+function pullOut(st) {
   const s = st.sel;
   st.selDone = { lv: s.lv, i: s.i };
   st.next = twNext(st.tower, s.lv, s.i);
@@ -910,7 +905,10 @@ function twOut(st) {
   twCamTo(st, 'top', 500);
   twRerender();
 }
-function twFall(st, pulled) {
+function twFall(...args) {
+  return throughSteps(twFall, blocksFall, args);
+}
+function blocksFall(st, pulled) {
   st.status = 'done';
   twCollapseInit(st, pulled);
   st.phase = 'collapse';
@@ -920,7 +918,10 @@ function twFall(st, pulled) {
   twCamTo(st, 'fall', 700);
   twRerender();
 }
-function twSnap(st) {
+function twSnap(...args) {
+  return throughSteps(twSnap, snapIn, args);
+}
+function snapIn(st) {
   st.phase = 'snap';
   st.pt0 = performance.now();
   twVib(8);
@@ -940,7 +941,10 @@ function twResolve(st, ok) {
     upd(g, { status: 'done', winner: other(me), last: { by: me, lv: s.lv, i: s.i } });
   }
 }
-function twCommit(st) {
+function twCommit(...args) {
+  return throughSteps(twCommit, letGo, args);
+}
+function letGo(st) {
   const g = cur(),
     nx = st.next,
     sd = st.selDone,
@@ -1040,12 +1044,8 @@ function twStep(st, tn) {
       const ck = Math.floor(st.e * 7);
       if (st.ck != null && ck > st.ck && st.sel) {
         const rk = twRisky(st.sel.r || 0);
-        try {
-          gnFx('tok', { pitch: rk ? 0.42 : 0.6, vol: 0.8 });
-          if (rk) navigator.vibrate(22);
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: rk ? 0.42 : 0.6, vol: 0.8 });
+        if (rk) navigator.vibrate(22);
       }
       st.ck = ck;
     }
@@ -1216,7 +1216,7 @@ function twDrawComp(c, C, cx, by, f, sway, dpr) {
 }
 const TWQ = { flatFall: true, fail: null };
 const twRoll = r => (TWQ.fail != null ? !!TWQ.fail : twRnd() < twFail(r));
-window.__tw = { TWV, TWQ };
+
 function twFrame(st, g) {
   const V = TWV,
     c = V.ctx,
@@ -1570,8 +1570,7 @@ function twFrame(st, g) {
   const hudA = ph === 'collapse' ? Math.max(0, 1 - (tn - st.ct0) / 250) : 1;
   if (hudA <= 0) return;
   c.globalAlpha = hudA;
-  const lvN = (st.next && ['snap', 'check'].includes(ph) ? st.next.nt : st.tower).length,
-    font = (w, z) => `${w} ${z}px Nunito,system-ui,sans-serif`;
+  const font = (w, z) => `${w} ${z}px Nunito,system-ui,sans-serif`;
 
   if ((st.panMax || 0) > 4 && st.cam.mode === 'def' && !st.bodies) {
     const th = H - 150,
@@ -1996,57 +1995,40 @@ function wk89Pop(t, k) {
   }
 }
 {
-  const c0 = twCommit;
-  twCommit = function (st) {
+  around(twCommit, (next, st) => {
     const was = st.remote,
       r = st.r89 || 0;
-    c0.apply(this, arguments);
+    next(st);
     if (!was) {
       wk89Pop(r >= 0.4 ? 'Phew!' : ['Smooth!', 'Nice pull!', 'Steady hands!'][st.moves % 3], r >= 0.4 ? 'risk' : 'ok');
-      try {
-        gnFx('pop', { vol: 0.55 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop', { vol: 0.55 });
     }
-  };
-  const o0 = twOut;
-  twOut = function (st) {
+  });
+  around(twOut, (next, st) => {
     st.r89 = (st.sel && st.sel.r) || 0;
-    o0.apply(this, arguments);
-  };
-  const s0 = twSnap;
-  twSnap = function (st) {
-    s0.apply(this, arguments);
+    next(st);
+  });
+  around(twSnap, (next, st) => {
+    next(st);
 
-    let rm = false;
-    try {
-      rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (e) {
-      report(e);
-    }
+    let rm = GN_RM;
     if (!rm) twSwayStart(st, Math.min(1, wk89W(st) * 1.1));
-  };
-  const f0 = twFall;
-  twFall = function (st) {
-    f0.apply(this, arguments);
+  });
+  around(twFall, (next, st, pulled) => {
+    next(st, pulled);
 
     window.tiltSpinGame = st && st.id;
-    try {
-      document.querySelectorAll('.jenga-turn').forEach(e => e.classList.add('fall'));
-      gnFx('clunk', { vol: 0.9 });
-      setTimeout(() => gnFx('clunk', { vol: 0.7, pitch: 0.8 }), 260);
-      setTimeout(() => gnFx('clunk', { vol: 0.5, pitch: 1.2 }), 520);
-    } catch (e) {
-      report(e);
-    }
+    document.querySelectorAll('.jenga-turn').forEach(e => e.classList.add('fall'));
+    gnFx('clunk', { vol: 0.9 });
+    setTimeout(() => gnFx('clunk', { vol: 0.7, pitch: 0.8 }), 260);
+    setTimeout(() => gnFx('clunk', { vol: 0.5, pitch: 1.2 }), 520);
     wk89Pop('Timber!', 'fall');
-  };
+  });
 }
 /* the winner card waits until the blocks have landed */
 setTimeout(() => {
   try {
-    GNR.hold('tower', g => {
+    Reactions.hold('tower', g => {
       const st = ui.g.tw;
       if (!st || st.id !== g.id || route.screen !== 'game' || route.id !== g.id) return false;
       if (st.phase === 'fallen') return !!st.ct0 && performance.now() - st.ct0 < 2300;

@@ -1,22 +1,17 @@
 /* Made by tools/one-phone-screens.js from public/games/rsengine.js. Do not edit here. */
 /* Do not edit here. */
 (function () {
-  try {
+  {
     const st = document.createElement('style');
-    st.textContent =
-      "";
+    st.textContent = '';
     if (st.textContent) document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
   const ARC = { soccer: {} },
-    RULES = {},
     G = { soccer: { view() {}, act() {}, myMove() {}, sub() {} } };
   let ARS = { k: 1 };
   const me = 'p1',
     other = s => (s === 'p1' ? 'p2' : 'p1'),
-    nameOf = s => (window.L && L.names && L.names[s]) || s,
-    esc = s => String(s);
+    nameOf = s => (window.L && L.names && L.names[s]) || s;
   const FXM = {
     tok: 'tick',
     whoosh: 'whoosh',
@@ -30,20 +25,12 @@
     clank: 'buzz',
   };
   const gnFx = k => {
-      try {
-        const n = FXM[k];
-        if (n && window.L && L.sfx) L.sfx(n);
-      } catch (error) {
-        report(error);
-      }
+      const n = FXM[k];
+      if (n && window.L && L.sfx) L.sfx(n);
     },
-    gnImpact = k => {},
-    gnSfx = () => {};
-  const store = {},
-    toast = () => {},
-    render = () => {},
-    games = [];
-  window.RSX = {
+    gnImpact = k => {};
+  const store = {};
+  window.RetroSoccerEngine = {
     setARS: o => {
       ARS = o;
     },
@@ -138,18 +125,10 @@
       ];
       const LSJ = (k, d) => ({
         get() {
-          try {
-            return JSON.parse(localStorage.getItem(k) || 'null') || d();
-          } catch (_) {
-            return d();
-          }
+          return Saved.json(k, d());
         },
         set(o) {
-          try {
-            localStorage.setItem(k, JSON.stringify(o));
-          } catch (error) {
-            report(error);
-          }
+          Saved.set(k, JSON.stringify(o));
         },
       });
       /*ART*/
@@ -187,18 +166,10 @@
         return r < 0.5 ? 'clear' : r < 0.67 ? 'rain' : r < 0.84 ? 'snow' : 'night';
       };
       let gnFxS = (n, o) => {
-          try {
-            gnFx(n, o);
-          } catch (error) {
-            report(error);
-          }
+          gnFx(n, o);
         },
         HAP = k => {
-          try {
-            gnImpact && gnImpact(k);
-          } catch (error) {
-            report(error);
-          }
+          gnImpact && gnImpact(k);
         };
       const geo = S => {
         if (innerWidth > innerHeight) {
@@ -502,12 +473,7 @@
         }));
       Z.init = function (S) {
         this.view(S);
-        let cfg = null;
-        try {
-          cfg = ARS && ARS.rsm;
-        } catch (error) {
-          report(error);
-        }
+        let cfg = ARS && ARS.rsm;
         cfg = cfg || { mode: 'quick' };
         S.cfg = cfg;
         S.tv = !!cfg.tv;
@@ -1170,9 +1136,7 @@
         I.pd = null;
         if (len < 10) return;
         const [ux, uy] = wdir(dx, dy),
-          gx = goalX(S, t),
           d = dirOf(S, t),
-          B = S.ball,
           p = clamp(len / (S.FBW * 0.24), 0.1, 1);
         const ang = Math.atan2(uy, Math.max(0.05, ux * d)),
           cy = ux * d > 0 ? MID + (clamp(ang / 0.45, -1.35, 1.35) * GW) / 2 : MID + (uy > 0 ? 9 : -9);
@@ -1182,9 +1146,7 @@
         const P = S.pen,
           B = S.ball,
           t = P.t,
-          gx = goalX(S, t),
-          d = dirOf(S, t),
-          K = S.P[P.k];
+          gx = goalX(S, t);
         cy = clamp(cy, G0 - 3, G1 + 3);
         const cz = p > 0.9 ? 2.3 + (p - 0.9) * 12 : 0.3 + p * 1.2,
           tc = 0.5;
@@ -1626,8 +1588,7 @@
       };
       Z.header = function (S, p) {
         const B = S.ball,
-          t = p.t,
-          gx = goalX(S, t);
+          t = p.t;
         B.o = -1;
         B.kp = p.i;
         B.kt = S.t;
@@ -1635,7 +1596,7 @@
         S.tg = null;
         gnFxS('thup');
         p.jump = S.t;
-        const hum = S.hum[t] && S.in[t] && S.in[t].d;
+
         this.shoot(S, t, { x: p.x, y: p.y, tec: p.tec }, MID + (S.rnd() - 0.5) * (GW + 1.5), 0.55 + S.rnd() * 0.25, 1);
         S.hdr = S.t;
         this.tick(S, 'HEADER!');
@@ -1809,8 +1770,7 @@
         this.tick(S, 'FREE KICK!', card);
       };
       Z.carry = function (S, p, dt, hum) {
-        const B = S.ball,
-          t = p.t,
+        const t = p.t,
           gx = goalX(S, t),
           d = dirOf(S, t),
           near = S.P.filter(q => q.t !== t && !q.off && q.dn <= 0).reduce(
@@ -1943,7 +1903,6 @@
           t = p.t,
           A = S.ch.t,
           d = dirOf(S, t),
-          own = d > 0 ? 0 : L,
           sp = SPD(S, p);
         let [hx, hy] = HOME(S, p, B.x, B.y, A);
         if (p.wall && S.setp) {
@@ -2598,7 +2557,7 @@
         );
       };
       /* quit/forfeit + finish hook */
-      window.__rs = Z;
+
       Z.goalXp = (S, t) => goalX(S, t);
       /* for the TV pads */
       Z.tvSwitch = function (S, t) {
@@ -2904,8 +2863,7 @@
       }
       {
         const st0 = Z.step,
-          in0 = Z.hIn,
-          pin0 = Z.penIn;
+          in0 = Z.hIn;
         Z.step = function (S, dt) {
           if (!S.live) return st0.call(this, S, dt);
           const N = S.net;
@@ -2971,21 +2929,7 @@
           return ai0.call(this, S, t);
         };
       }
-      function rsStop(S) {
-        const N = S && S.net;
-        if (!N) return;
-        try {
-          N.unsub && N.unsub();
-        } catch (error) {
-          report(error);
-        }
-        try {
-          N.my && N.my.set({ rs: 1, host: N.role === 'host' ? 1 : 0, at: 0, bye: 1 }).catch(() => {});
-        } catch (error) {
-          report(error);
-        }
-        S.net = null;
-      }
+
       /* lost connection */
       {
         const dr0 = Z.draw;
@@ -3014,12 +2958,11 @@
           }
         };
       }
-      window.__rsLive = { rsStop };
 
-      window.RSX.Z = Z;
-      window.RSX.KITS = KITS;
-      window.RSX.abbr = abbr;
-      window.RSX.img = rsImg;
+      window.RetroSoccerEngine.Z = Z;
+      window.RetroSoccerEngine.KITS = KITS;
+      window.RetroSoccerEngine.abbr = abbr;
+      window.RetroSoccerEngine.img = rsImg;
     })();
   } catch (e) {
     console.error('rsengine', e);

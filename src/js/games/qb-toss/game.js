@@ -31,18 +31,10 @@
   };
   const LSJ = (k, d) => ({
     get() {
-      try {
-        return JSON.parse(localStorage.getItem(k) || 'null') || d();
-      } catch (_) {
-        return d();
-      }
+      return Saved.json(k, d());
     },
     set(o) {
-      try {
-        localStorage.setItem(k, JSON.stringify(o));
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(k, JSON.stringify(o));
     },
   });
   const LS = LSJ('gn-qb-rec', () => ({})),
@@ -518,12 +510,7 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ST = (S, k) => (S.dpos && k !== 'DEF' ? (S.M && S.M.op.off) || 3 : (S.ros && S.ros[k] && S.ros[k].s) || 3);
   Q.init = function (S) {
-    let cfg = null;
-    try {
-      cfg = ARS && ARS.qbm;
-    } catch (e) {
-      report(e);
-    }
+    let cfg = ARS && ARS.qbm;
     cfg = cfg || { mode: 'quick' };
     S.cfg = cfg;
     const o = other(me);
@@ -811,11 +798,7 @@
       S.res = { t: S.t, txt: P.txt, sub: P.sub, ok: 0 };
       S.cpuRes = 1;
       S.ph = 'res';
-      try {
-        gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx(P.pts ? 'thunk' : 'thup', { pitch: P.pts ? 0.7 : 1 });
     }
   };
   /* the kickoff return */
@@ -853,11 +836,7 @@
     S.dlg = null;
     S.knee = null;
     S.lastF = null;
-    try {
-      gnFx('thup');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thup');
   };
   /* one offensive play */
   Q.setup = function (S) {
@@ -979,11 +958,7 @@
       if (inB(w, BTN(V.W, 1)) || (S.t - S.gr > 0.6 && w.by > 60)) {
         S.ph = 'toss';
         S.toss = { st: 'call', t: S.t };
-        try {
-          gnFx('tok');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok');
       }
       return;
     }
@@ -997,11 +972,7 @@
         T.res = S.rnd() < 0.5 ? 'H' : 'T';
         T.st = 'flip';
         T.t = S.t;
-        try {
-          gnFx('tok');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok');
       } else if (T.st === 'won') {
         this.afterToss(S, i === 0 ? 0 : 1);
       }
@@ -1024,11 +995,7 @@
         if (i >= 0) {
           S.cov = ['man', 'zone', 'blitz'][i];
           Q.applyCov(S);
-          try {
-            gnFx('tok');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('tok');
           return;
         }
       }
@@ -1045,11 +1012,7 @@
         if (b != null) {
           S.uPick = b;
           S.uD = S.D[b];
-          try {
-            gnFx('tok');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('tok');
         }
         return;
       }
@@ -1070,11 +1033,7 @@
       const i = ptHit(w, V.W, 3);
       if (i >= 0) {
         this.applyPlay(S, i);
-        try {
-          gnFx('tok');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok');
         return;
       }
     }
@@ -1104,20 +1063,12 @@
         S.snap = S.t;
         S.hoff = S.t;
         S.run = 1;
-        try {
-          gnFx('tok');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok');
         return;
       }
       S.ph = 'live';
       S.snap = S.t;
-      try {
-        gnFx('tok');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tok');
     }
     if (S.ph !== 'live' || S.car || S.kr) return;
     if (!S.ball && !S.hoff) S.aim = { a: w, b: w };
@@ -1172,19 +1123,11 @@
       if (Math.abs(dyb) > Math.abs(dxb) && Math.abs(dyb) > 9) {
         R.ss = { t: S.t, d: Math.sign(dyb) };
         R.go = 1;
-        try {
-          gnFx('whoosh', { vol: 0.3 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh', { vol: 0.3 });
       } else if (dxb < -9) {
         R.dive = S.t;
         R.go = 1;
-        try {
-          gnFx('whoosh', { vol: 0.4 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh', { vol: 0.4 });
       } else if (dxb > 9) {
         R.slow = S.t;
       }
@@ -1199,12 +1142,9 @@
     const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
     S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25 };
     S.thrown = S.t;
-    if (!S.tv)
-      try {
-        gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+    if (!S.tv) {
+      gnImpact('light');
+    }
     let best = null,
       bd = 1e9;
     S.E.forEach(R => {
@@ -1215,11 +1155,7 @@
       }
     });
     S.ball.who = bd < 8 ? best : null;
-    try {
-      gnFx('whoosh', { vol: 0.5 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('whoosh', { vol: 0.5 });
   };
   /* kicking: tap for direction, tap for power */
   Q.kTap = function (S, e) {
@@ -1230,20 +1166,12 @@
       K.off = e && e.ko != null ? e.ko : this.kOff(S);
       K.st = 'pow';
       K.t1 = S.t;
-      try {
-        gnFx('tok');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tok');
     } else if (K.st === 'pow') {
       K.p = e && e.kp != null ? e.kp : this.kPow(S);
       K.st = 'fly';
       K.t2 = S.t;
-      try {
-        gnFx('thup');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thup');
       if (K.kind === 'punt' || K.kind === 'ko') this.kFar(S);
       else this.kResolve(S);
     }
@@ -1251,7 +1179,7 @@
   /* punts and kickoffs: power sets the distance (past the green zone = shanked), direction off-center costs distance */
   Q.kFar = function (S) {
     const K = S.kk,
-      [g0, g1] = this.kZone(S),
+      [, g1] = this.kZone(S),
       q = clamp(1 - Math.abs(K.off || 0) / 7, 0, 1),
       over = K.p > g1 + 0.02;
     let d;
@@ -1377,12 +1305,8 @@
           if (g >= 20) this.achieve(S, 'run20');
         }
       }
-      try {
-        gnFx('clunk');
-        gnImpact('win');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clunk');
+      gnImpact('win');
     } else if (kind === 'kr' || kind === 'tb') {
       const nx = kind === 'tb' ? 85 : Math.round(clamp(x, 12, 105));
       S.los = nx;
@@ -1403,21 +1327,13 @@
       txt = 'INTERCEPTED!';
       over = 1;
       endK = { kind: 'int', x: S.los };
-      try {
-        gnFx('thunk', { pitch: 0.6 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thunk', { pitch: 0.6 });
     } else if (kind === 'fum') {
       txt = 'FUMBLE!';
       sub = 'Turnover';
       over = 1;
       endK = { kind: 'fum', x };
-      try {
-        gnFx('thunk', { pitch: 0.6 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thunk', { pitch: 0.6 });
     } else if (kind === 'punt') {
       txt = 'PUNT';
       sub = S.puntD ? `${S.puntD} YARDS` : '';
@@ -1484,11 +1400,7 @@
           endK = { kind: 'downs' };
         }
       }
-      try {
-        gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
     }
     if (kind === 'td') endK = { kind: 'td' };
     if (!over && S.clk <= 0 && !S.afterKR) {
@@ -1734,11 +1646,7 @@
         if (P.punt) return this.end(S, 'punt');
         S.ph = 'live';
         S.snap = S.t;
-        try {
-          gnFx('tok');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok');
       }
       this.camStep(S, dt);
       return;
@@ -1804,11 +1712,7 @@
             S.knee = S.t;
             S.car.wait = 1;
           }
-          try {
-            gnFx('thup');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thup');
         }
       } else if (S.car) {
         this.blocks(S);
@@ -1986,11 +1890,7 @@
           if (!S.dpos) this.record(S, 'pass', air, 'Longest pass (air)');
           if (!S.dpos && air >= 30) this.achieve(S, 'pass30');
           if (!S.dpos && air >= 50) this.achieve(S, 'pass50');
-          try {
-            gnFx('thup');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thup');
           if (best.x <= 10) return this.end(S, 'td', 10);
         } else if (S.dpos) return this.end(S, 'inc', S.los, dd < 2.4 ? 'BROKEN UP!' : 'INCOMPLETE');
         else if (dd < 1 && S.rnd() < 0.28) return this.end(S, 'int', S.los);
@@ -2141,11 +2041,7 @@
     const d = Math.hypot(tx - S.qb.x, ty - S.qb.y);
     S.ball = { x0: S.qb.x, y0: S.qb.y, tx, ty, t: 0, dur: 0.34 + d / 25, who: best };
     S.thrown = S.t;
-    try {
-      gnFx('whoosh', { vol: 0.45 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('whoosh', { vol: 0.45 });
   };
   Q.endD = function (S, kind, x, extra) {
     const le = S.snap ? S.t - S.snap : 0;
@@ -2182,11 +2078,7 @@
       sub = xp ? '+7' : '+6, extra point missed';
       over = 1;
       endK = { kind: 'td' };
-      try {
-        gnFx('thunk', { pitch: 0.6 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thunk', { pitch: 0.6 });
     } else if (kind === 'int') {
       txt = 'INTERCEPTED!';
       sub = 'Your ball';
@@ -2194,23 +2086,15 @@
       over = 1;
       endK = { kind: 'int', x: x || S.los };
       this.achieve(S, 'pick1');
-      try {
-        gnFx('clunk');
-        gnImpact('win');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clunk');
+      gnImpact('win');
     } else if (kind === 'fum') {
       txt = 'FUMBLE RECOVERED!';
       sub = 'Your ball';
       ok = 1;
       over = 1;
       endK = { kind: 'fum', x };
-      try {
-        gnFx('clunk');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clunk');
     } else if (kind === 'punt') {
       txt = `${OPN} PUNT`;
       sub = 'Your ball';
@@ -2237,11 +2121,7 @@
         sub = Math.round(-g) + ' YDS';
         ok = 1;
         this.achieve(S, 'sack1');
-        try {
-          gnFx('clunk');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('clunk');
       } else if (kind === 'inc') {
         txt = extra || 'INCOMPLETE';
         ok = 1;
@@ -2267,11 +2147,7 @@
           this.achieve(S, 'stop4');
         }
       }
-      try {
-        gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx(ok ? 'thup' : 'thunk', { pitch: ok ? 1 : 0.7 });
     }
     if (!over && S.clk <= 0) {
       over = 1;
@@ -2927,7 +2803,7 @@
     hud(d, S, V.W);
     const W = V.W;
     kickHud(d, S, W);
-    const OPN = String(S.M.op.name).toUpperCase();
+
     if (S.ph === 'intro') {
       d.fillStyle = '#2B63D9';
       d.fillRect(0, 0, W, BH);
@@ -3146,11 +3022,7 @@
     } while (p === S.M.op.pal);
     m.pal = p;
     CUR.o = p;
-    try {
-      gnFx('tok');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tok');
     try {
       if (S.M.mode === 'season') {
         const SV = SVS.get();
@@ -3657,11 +3529,7 @@
       guestWho = role === 'host' ? o : me;
     const win = r.h > r.g ? hostWho : guestWho,
       mine = win === me;
-    try {
-      gnSfx(mine ? 'win' : 'lose');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx(mine ? 'win' : 'lose');
     if (role !== 'host') return;
     try {
       const gg = games.find(x => x.id === g.id) || g,
@@ -3916,11 +3784,7 @@
               q.sp = (q.sp || 6) * 1.14;
             });
             S.readT = S.t;
-            try {
-              gnFx('clunk');
-            } catch (e) {
-              report(e);
-            }
+            gnFx('clunk');
           }
         }
       }
@@ -4148,17 +4012,10 @@
     };
     S.thrown = S.t;
     S.qbKind = { k: kind, t: S.t };
-    if (!S.tv)
-      try {
-        gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
-    try {
-      gnFx('whoosh', { vol: kind === 'bullet' ? 0.6 : 0.45 });
-    } catch (e) {
-      report(e);
+    if (!S.tv) {
+      gnImpact('light');
     }
+    gnFx('whoosh', { vol: kind === 'bullet' ? 0.6 : 0.45 });
   }
   {
     const d0 = Q.dW;
@@ -4174,11 +4031,7 @@
           S.tdn = S.tdns[role] = { t: S.t, bx: w.bx, by: w.by };
           S.icp = { R, t: S.t, bx: w.bx, by: w.by };
           S.aim = { a: w, b: w };
-          try {
-            gnFx('tok');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('tok');
           return;
         }
       }
@@ -4282,7 +4135,7 @@
       }
     });
   };
-  window.__qbIco = qbIcoXY;
+
   const QSW = W => ({ x: 38, y: BH - 62, w: 58, h: 17 });
   function qbSwitch(S) {
     const B = S.ball,
@@ -4293,12 +4146,8 @@
     S.uD = S.D[pick];
     S.ufing = null;
     S.swT = S.t;
-    try {
-      gnFx('tok');
-      gnImpact('light');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('tok');
+    gnImpact('light');
   }
   const qbSwDraw = (d, S, W) => {
     if (S.tv || S.ph !== 'live' || S.res || vRole(S) !== 'd' || !S.D) return;
@@ -4319,20 +4168,13 @@
       box(d, vRole(S) === 'o' ? 'BLITZ! THROW QUICK' : 'BLITZ!', W / 2, BH * 0.22, 8, '#FF6B6B');
   };
 
-  window.__qb = Q;
-  window.__qbVR = vRole;
   try {
     const st = document.createElement('style');
     st.textContent = '@media (orientation:landscape){body.gn-qbwide .wrap{max-width:none}}';
     document.head.appendChild(st);
     let QWL = null;
     setInterval(() => {
-      let on = false;
-      try {
-        on = !!(ARS && (ARS.key === 'qb' || ARS.key === 'soccer') && document.getElementById('arccv'));
-      } catch (e) {
-        report(e);
-      }
+      let on = !!(ARS && (ARS.key === 'qb' || ARS.key === 'soccer') && document.getElementById('arccv'));
       try {
         if (on && !QWL && navigator.wakeLock && document.visibilityState === 'visible') {
           QWL = 1;
@@ -4359,11 +4201,7 @@
         document.body.classList.toggle('gn-qbwide', on);
         if (innerWidth > innerHeight)
           setTimeout(() => {
-            try {
-              render();
-            } catch (e) {
-              report(e);
-            }
+            render();
           }, 30);
       }
     }, 400);
@@ -4626,14 +4464,10 @@
     SV.cc -= cost;
     p.s++;
     SVS.set(SV);
-    try {
-      gnSfx('ding');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('ding');
   }
   /* menus */
-  const QBUI = (window.__qbui = { pick: null, tab: 'home', col: 0 });
+  const QBUI = { pick: null, tab: 'home', col: 0 };
   const css = document.createElement('style');
   css.textContent = `.qbs{width:100%;max-width:340px;text-align:left;display:flex;flex-direction:column;gap:8px}.qbs h3{text-align:center}
 .qbtabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.qbtabs button{border:0;border-radius:99px;padding:5px 10px;font:800 .75rem var(--body);background:#EEF0F5;color:#1E2233}.qbtabs button.on{background:#1E2233;color:#fff}
@@ -4889,11 +4723,7 @@ html.dark .qbbox,html.dark .qbtabs button{background:#2A2F42;color:#fff}html.dar
               if (done) return;
               done = true;
               setTimeout(() => {
-                try {
-                  un && un();
-                } catch (e) {
-                  report(e);
-                }
+                un && un();
               }, 0);
               const d = s.exists ? s.data() : null;
               go(d && d.qb && d.host && !d.bye && Math.abs(Date.now() - d.at) < 6000 ? 'guest' : 'host');
@@ -5062,8 +4892,7 @@ html.dark .qbbox,html.dark .qbtabs button{background:#2A2F42;color:#fff}html.dar
       return oa.call(this, a, t, g);
     };
   }
-  window.__qbG = () => ({ games, me });
-  window.__qbS = { get: () => SVS.get(), set: o => SVS.set(o), nextGame, SVafter, table, SVnext, SVnew };
+
   window.qbDone = async (g, m, S) => {
     try {
       if (m.mode === 'live') return await liveDone(g, m, S);
@@ -5076,11 +4905,7 @@ html.dark .qbbox,html.dark .qbtabs button{background:#2A2F42;color:#fff}html.dar
         SVS.set(SV);
         QBUI.pick = 'season';
         QBUI.tab = 'home';
-        try {
-          gnSfx(my > op ? 'win' : 'lose');
-        } catch (e) {
-          report(e);
-        }
+        gnSfx(my > op ? 'win' : 'lose');
         try {
           const r0 = SV.rec[0],
             note =
@@ -5137,11 +4962,7 @@ html.dark .qbbox,html.dark .qbtabs button{background:#2A2F42;color:#fff}html.dar
           }
         }
         await store.update(g.id, patch);
-        try {
-          gnSfx(done ? (a > b ? 'win' : 'lose') : 'ding');
-        } catch (e) {
-          report(e);
-        }
+        gnSfx(done ? (a > b ? 'win' : 'lose') : 'ding');
       }
     } catch (e) {
       console.error(e);

@@ -233,9 +233,8 @@ function tkFire(g, by, ang, pow) {
 /* sounds: a cannon thump, a falling whistle while the shell flies, the explosion (all respect the app's mute) */
 function tkSnd(k, dur) {
   try {
-    if (GN_SND.muted) return null;
-    const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-    if (A.state === 'suspended') A.resume();
+    if (SoundState.muted) return null;
+    const A = sharedAudio();
     const t = A.currentTime;
     const noise = (len, f0, f1, gain) => {
       const n = Math.floor(A.sampleRate * len),
@@ -330,11 +329,7 @@ G.tanks = {
           ? `${tkHp(g, me)} to ${tkHp(g, opp)} · ${TK_MAPN[tkMapName(g)]}`
           : can
             ? (() => {
-                try {
-                  return localStorage.getItem('gn-tanks-aimed') === '1';
-                } catch (_) {
-                  return false;
-                }
+                return Saved.get('gn-tanks-aimed') === '1';
               })()
               ? 'Your shot'
               : 'Drag to aim, set the power, tap Fire!'
@@ -353,21 +348,13 @@ G.tanks = {
       return;
     }
     if (a === 'tanks-fire' && g.status === 'active' && g.turn === me) {
-      try {
-        localStorage.setItem('gn-tanks-aimed', '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-tanks-aimed', '1');
       const S = TCV.S;
       if (!S || S.play || S.firing) return;
       S.firing = 1;
       const ang = Math.round(S.ang),
         pow = Math.round(S.pow);
-      try {
-        localStorage.setItem('gn-tk-aim', JSON.stringify({ a: me === 'p2' ? 180 - ang : ang, p: pow }));
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-tk-aim', JSON.stringify({ a: me === 'p2' ? 180 - ang : ang, p: pow }));
       const { r, patch } = tkApply(g, me, ang, pow),
         k = patch.shot.k;
       S.play = {
@@ -430,12 +417,7 @@ function tkPre(g) {
 TCVD.tanks = {
   init(S, g) {
     S.seenK = g.shot ? g.shot.k : 0;
-    let L = null;
-    try {
-      L = JSON.parse(localStorage.getItem('gn-tk-aim') || 'null');
-    } catch (e) {
-      report(e);
-    }
+    let L = Saved.json('gn-tk-aim', null);
     const sa = L ? L.a : 55;
     S.ang = me === 'p2' ? 180 - sa : sa;
     S.pow = L ? L.p : 50;
@@ -492,11 +474,7 @@ TCVD.tanks = {
     const U = this.ui(S);
     if (g.shot && !S.play && this.hit(p, U.rep, 2)) {
       this.replay(S, g);
-      try {
-        gnFx('tok');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tok');
       return;
     }
     if (g.status !== 'active' || g.turn !== me || S.play) return;
@@ -511,11 +489,7 @@ TCVD.tanks = {
       if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 4.2) {
         S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + d));
         S.drag = { k: 'rep', d, t: performance.now(), n: 0 };
-        try {
-          gnFx('tick', { pitch: 1.2 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 1.2 });
         return;
       }
     if (p.y > U.sl.y - 7 && p.x > U.sl.x0 - 3 && p.x < U.sl.x1 + 3) {
@@ -818,12 +792,8 @@ TCVD.tanks = {
       XR = 100 + (S.ext || 0);
     const TOD = (() => {
         if (g.tod) return g.tod;
-        try {
-          const f = localStorage.getItem('gn-tk-tod');
-          if (f) return f;
-        } catch (e) {
-          report(e);
-        }
+        const f = Saved.get('gn-tk-tod');
+        if (f) return f;
         let h = 0;
         for (const ch of String(g.id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
         return ['night', 'day', 'sunset'][h % 3];
@@ -1496,17 +1466,10 @@ TCVD.tanks = {
             }
             tkSnd('boom');
             if (P.hitObs) tkSnd('stone');
-            try {
-              gnImpact('medium');
-            } catch (e) {
-              report(e);
+            gnImpact('medium');
+            if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
+              navigator.vibrate([40, 30, 70]);
             }
-            if (!TV && P.dmg && P.dmg[me] && P.by !== me)
-              try {
-                navigator.vibrate && navigator.vibrate([40, 30, 70]);
-              } catch (e) {
-                report(e);
-              }
             S.bits = [];
             const pb = new Set(P.pre.br || []);
             for (const k of g.br || [])
@@ -1608,12 +1571,10 @@ TCVD.tanks = {
     c.restore();
   },
 };
-window.__tkS = () => TCV;
-window.__tkFire = tkFire;
-window.__tkMap = tkMap;
+
 /* end of the shared Tanks engine (tools/build_tk.py in the TV server cuts here) */
 /* let the shot land and the YOU WON! banner show before the app's result card */
-window.__resHold = g => {
+window.holdResultCard = g => {
   try {
     const S = TCV.S;
     return (

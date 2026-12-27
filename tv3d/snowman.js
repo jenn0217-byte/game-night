@@ -271,7 +271,15 @@ window.SnowmanStack = function (E) {
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.4,
         v = 160 + Math.random() * 260;
-      G.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, t: 0, r: 7 + Math.random() * 9, c: i % 3 ? colour : '#fff' });
+      G.sparks.push({
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - 90,
+        t: 0,
+        r: 7 + Math.random() * 9,
+        c: i % 3 ? colour : '#fff',
+      });
     }
   }
   function star(c, x, y, r, turn) {
@@ -337,7 +345,17 @@ window.SnowmanStack = function (E) {
     else if (PIC['scarf' + ai]) {
       // only a head so far: the scarf lies on the snow
       const im = PIC['scarf' + ai];
-      c.drawImage(im, 0, 0, im.width, im.height * 0.42, cx - B * 0.47 + hdx, hy + B * 0.76, B * 0.94, ((B * 0.94 * im.height) / im.width) * 0.42);
+      c.drawImage(
+        im,
+        0,
+        0,
+        im.width,
+        im.height * 0.42,
+        cx - B * 0.47 + hdx,
+        hy + B * 0.76,
+        B * 0.94,
+        ((B * 0.94 * im.height) / im.width) * 0.42,
+      );
     }
     img(c, 'hat' + ai, cx - B * 0.42 + hdx + (6 * B) / 96, hy - B * 0.5, B * 0.84, -0.14 + look * 0.05);
   }
@@ -346,7 +364,7 @@ window.SnowmanStack = function (E) {
     init(S) {
       preload();
       const P = (S && S.pub && S.pub.P) || ['p1', 'p2'];
-      const G = (window.__snow = {
+      const G = {
         P,
         sides: {},
         sc: Object.fromEntries(P.map(x => [x, 0])),
@@ -358,7 +376,7 @@ window.SnowmanStack = function (E) {
         flakes: flakes(55, 0, H),
         z: PH ? 1 : 1.4,
         sayT: 0,
-      });
+      };
       for (const s of P)
         G.sides[s] = {
           stack: [],
@@ -383,8 +401,6 @@ window.SnowmanStack = function (E) {
         return;
       }
       const Ly = lay(G),
-        j = G.P.indexOf(m.s),
-        cx = Ly.cxs[j],
         n = sd.stack.length,
         z = G.z;
       const dxw = Math.sin(sd.ph) * ampW(Ly, n),

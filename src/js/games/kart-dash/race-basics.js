@@ -1,5 +1,5 @@
 /*
- * race basics, step 2 of the racing plan. It pops the next hit (banana, shell, red shell warning)
+ * race basics. It pops the next hit (banana, shell, red shell warning)
  * instead of you spinning out. Lasts 12 s. - Super Horn: an area attack. Every rival near you spins
  * out, shells and bananas near you are blown away, and a red shell coming for you is stopped. Odds
  * re-checked so the leader gets defence (Horn), the middle gets Bubbles, the back gets big boosts.

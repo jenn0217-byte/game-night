@@ -20,22 +20,14 @@ const tttAv = (p, lab, mark, on, pips) =>
 let TTHINT = null;
 const ttHintOn = () => {
   if (TTHINT == null) {
-    try {
-      TTHINT = localStorage.getItem('gn-hint-ttt') !== '1';
-    } catch (_) {
-      TTHINT = true;
-    }
+    TTHINT = Saved.get('gn-hint-ttt') !== '1';
   }
   return TTHINT;
 };
 const ttHintDone = () => {
   if (TTHINT === false) return;
   TTHINT = false;
-  try {
-    localStorage.setItem('gn-hint-ttt', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-ttt', '1');
 };
 /* best-of-5 series: each game stores the series wins before it; first to 3 takes the series */
 function tttSeries(g) {

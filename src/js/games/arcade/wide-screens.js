@@ -1,5 +1,5 @@
 /* wide screens: the space beside an arcade game glows softly in the game's own colours (it was blank white or black) */
-window.__wkAmb = (cv, t) => {
+window.arcadeGlow = (cv, t) => {
   try {
     const h = cv.parentElement,
       st = h && h.closest('.cpstage');

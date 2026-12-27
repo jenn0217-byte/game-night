@@ -239,11 +239,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
         : '';
   const sfx = (k, ms) =>
     setTimeout(() => {
-      try {
-        L.sfx && L.sfx(k);
-      } catch (error) {
-        report(error);
-      }
+      L.sfx && L.sfx(k);
     }, ms || 0);
   // plays a sound once per move on the TV: fn runs only when the move counter goes up in the same game
   function onMove(el, p, fn) {
@@ -682,8 +678,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     tvuttt(el, S, p) {
       const win = new Set(p.line || []),
         psw = el.__usw && el.__usw.g === p.gid ? el.__usw.sw : p.sw;
-      const tc = p.turn ? colOf(S, p.turn) : '#FFB21A',
-        prevNew = el.__ulast;
+      const tc = p.turn ? colOf(S, p.turn) : '#FFB21A';
       let moved = false;
       onMove(el, p, () => {
         moved = true;
@@ -785,11 +780,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
    * and the winner crosses the table and really crushes, covers or cuts.
    */
   const calm = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   const BEAT = 460;
   function table(t, S, p) {
@@ -802,11 +793,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
         T.timers.push(
           setTimeout(() => {
             if (!t.isConnected || T.round !== round) return;
-            try {
-              f();
-            } catch (error) {
-              report(error);
-            }
+            f();
           }, ms),
         );
     t.style.setProperty('--pa', colOf(S, p.P[0]));
@@ -1211,7 +1198,9 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
           (s, i) =>
             `<i>${s ? `<b class="${i === p.last ? 'lst new' : ''} ${win.has(i) ? 'win' : ''}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)}"></b>` : ''}</i>`,
         )
-        .join('')}</div>${my ? `<div class="hs" style="text-align:center">${L.onePhone ? 'Tap a column to drop your disc' : 'Slide to aim, let go to drop'}</div>` : ''}`;
+        .join(
+          '',
+        )}</div>${my ? `<div class="hs" style="text-align:center">${L.onePhone ? 'Tap a column to drop your disc' : 'Slide to aim, let go to drop'}</div>` : ''}`;
     },
     tvttt(S, p, me, my) {
       return `<div class="mark-picker">${p.b.map((s, i) => `<button style="--pc:${s ? colOf(S, s) : '#000'};color:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>Game ${p.g} · first to 3</span></div>`;
@@ -1242,26 +1231,16 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       return `${zoom}${sm(!!zoom)}<div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>${!my ? '' : p.nb == null ? 'Play on any open board' : 'Play on this board'}</span></div>`;
     },
     tvrps(S, p, me) {
-      const mine = p.locked[me],
-        H = [
-          ['r', RPSI.r, 'Rock'],
-          ['p', RPSI.p, 'Paper'],
-          ['s', RPSI.s, 'Scissors'],
-        ];
       if (p.show && told(p) > L.now()) {
         clearTimeout(PH.__rt);
         PH.__rt = setTimeout(
           () => {
-            try {
-              const S2 = L.state,
-                el = document.querySelector('.duph');
-              if (S2 && S2.key === 'tvrps' && el) {
-                const h = el.parentNode;
-                h.__hk = null;
-                GV.tvrps.ph(h, S2);
-              }
-            } catch (error) {
-              report(error);
+            const S2 = L.state,
+              el = document.querySelector('.duph');
+            if (S2 && S2.key === 'tvrps' && el) {
+              const h = el.parentNode;
+              h.__hk = null;
+              GameViews.tvrps.ph(h, S2);
             }
           },
           Math.max(60, told(p) - L.now() + 40),
@@ -1320,7 +1299,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
   /*
    * Rock Paper Scissors on one phone held upright: the whole screen is the table. Your pick sits on
    * your plate, theirs waits under a lid, three beats, the lid flies off and the winner really
-   * crushes, covers or cuts. Rules untouched, no characters on the table. Off: window.__wkOff
+   * crushes, covers or cuts. Rules untouched, no characters on the table. Off: window.plainTables
    */
   const RX = { el: null, iv: 0, id: '', run: '', done: '', tm: [], v: '' };
   const rxOK = S => {
@@ -1328,7 +1307,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       const p = S.pub,
         o = p.P.find(x => x !== L.seat);
       return (
-        !window.__wkOff &&
+        !window.plainTables &&
         S.key === 'tvrps' &&
         !!window.TV3D_CFG &&
         !/\/tv/.test(location.pathname) &&
@@ -1341,11 +1320,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     }
   };
   const rxRM = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   const RXW = { rs: 'Rock crushes scissors', pr: 'Paper covers rock', sp: 'Scissors cut paper' },
     RXN = { r: 'Rock', p: 'Paper', s: 'Scissors' };
@@ -1439,7 +1414,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
       e.className = 'rpqf';
       e.style.cssText = `left:${W / 2}px;top:${y}px;width:${z}px;height:${z * (i % 2 ? 1 : 0.55)}px;border-radius:${i % 3 ? 3 : 50}px;background:${cols[i % cols.length]};z-index:8`;
       RX.el.appendChild(e);
-      const q = rxAn(
+      rxAn(
         e,
         [
           { transform: 'none', opacity: 1 },
@@ -1468,9 +1443,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
     return i;
   };
   function rxClash(sh, me, op) {
-    const mv = sh[me],
-      ov = sh[op],
-      M = rxQ('.rpqp.m .rpqi'),
+    const M = rxQ('.rpqp.m .rpqi'),
       O = rxQ('.rpqp.o .rpqi'),
       a = rxQ('.rpqp.m').getBoundingClientRect(),
       b = rxQ('.rpqp.o').getBoundingClientRect(),
@@ -1778,7 +1751,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
         else rxHud(S);
       } catch (e) {
         console.error('rpx', e);
-        window.__wkOff = 1;
+        window.plainTables = 1;
         rxOff();
       }
     }, 150);
@@ -1869,7 +1842,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
 
 /* themed tables, bigger faces that react (kit themed-tables-dec22) */
 (function () {
-  if (typeof GV === 'undefined' || document.documentElement.classList.contains('tv3d')) return;
+  if (typeof GameViews === 'undefined' || document.documentElement.classList.contains('tv3d')) return;
   const KEYS = ['tvttt', 'tvuttt', 'tvmanc'],
     st = document.createElement('style');
   st.id = 'ttbl-duo';
@@ -1936,7 +1909,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
     });
   }
   KEYS.forEach(k => {
-    const g = GV[k];
+    const g = GameViews[k];
     if (!g || !g.tv || g.__tb) return;
     g.__tb = 1;
     const t0 = g.tv;

@@ -135,21 +135,14 @@ function m5Lately(n) {
 }
 function m5Sel() {
   let g = ui.m5 || null;
-  if (!g)
-    try {
-      g = localStorage.getItem('gn-m5');
-    } catch (e) {
-      report(e);
-    }
+  if (!g) {
+    g = Saved.get('gn-m5');
+  }
   return m5Groups().some(x => x[0] === g) ? g : 'you';
 }
 function m5Set(g) {
   ui.m5 = g;
-  try {
-    localStorage.setItem('gn-m5', g);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-m5', g);
 }
 function viewHome() {
   {
@@ -161,7 +154,7 @@ function viewHome() {
     }
   }
   const known = games.filter(g => G[g.type]);
-  const o = nm(other(me || 'p1'));
+
   const byT = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
   const act = known.filter(g => g.status !== 'done' && !g.archived && !oldgIsHid(g));
   const mine = act.filter(g => mmv(g) || livev(g)).sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0)),
@@ -207,17 +200,17 @@ function viewHome() {
   if (tab === 'play' && !ui.tstOn) {
     h += gnHi();
     try {
-      if (window.GNTV && !practice) h += GNTV.card();
+      if (window.TvLink && !practice) h += TvLink.card();
     } catch (e) {
       report(e);
     }
     try {
-      if (window.GNWAL && !practice && me) h += gnShopCard();
+      if (window.Wallet && !practice && me) h += gnShopCard();
     } catch (e) {
       report(e);
     }
     try {
-      if (window.GNISL && !practice) h += GNISL.card();
+      if (window.IslandGame && !practice) h += IslandGame.card();
     } catch (e) {
       report(e);
     }
@@ -247,9 +240,9 @@ function viewHome() {
       const og = HERE.opp.gid && games.find(x => x.id === HERE.opp.gid);
       h += `<div class="herebar"><i></i><b>On now</b>${og && G[og.type] ? `<button class="link" data-act="open" data-id="${og.id}">in ${titleOf(og.type)} · join</button>` : ''}</div>`;
     }
-    if (practice && localStorage.getItem('gn-vb-auto') !== '1')
+    if (practice && Saved.get('gn-vb-auto') !== '1')
       h += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
-    const lv = gnLive();
+    const lv = isLiveNow();
     if (lv && false)
       h += `<div class="away live"><span class="awi" aria-hidden="true">🏁</span><span><b>Just now:</b> ${lv}</span><button class="awx" data-act="live-x" aria-label="Dismiss">×</button></div>`;
     const aw = awayEvents();
@@ -273,9 +266,9 @@ function viewHome() {
       }
     }
     try {
-      window.__oldgNew = gnSentNew(allMine).map(x => x.g.id);
+      window.newlySentGames = gnSentNew(allMine).map(x => x.g.id);
     } catch (_) {
-      window.__oldgNew = [];
+      window.newlySentGames = [];
     }
     if (allMine.length) h += gnTurns(allMine);
     else if (freshN)
@@ -357,10 +350,10 @@ function viewHome() {
     h += ui.tstOn ? viewTesters() : viewPeople();
   } else {
     h += GNS.view();
-    if (window.GNWAL && !GNS.S.k) h += GNWAL.achView();
+    if (window.Wallet && !GNS.S.k) h += Wallet.achView();
     /* recent results are from this room: hide them when another person is picked */ if (
       !GNS.S.k &&
-      (!GNS.S.f || GNS.S.f === (GNSTATS.rooms().find(r => r.act) || {}).k)
+      (!GNS.S.f || GNS.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k)
     )
       if (res.length)
         h += `<h2 class="hs">Recent results</h2><div class="list">${res
@@ -376,7 +369,7 @@ function viewHome() {
   } catch (e) {
     report(e);
   }
-  h += `<nav class="tabbar" aria-label="Sections">${[['play', 'Home', '<path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['new', 'Games', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'], ...(multi() ? [['people', 'People', '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']] : []), ...(window.GNWAL && !practice && me ? [['shop', 'Shop', '<path d="M5 8h14l-1 11.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>']] : []), ['stats', 'Stats', '<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t, l, ic]) => `<button class="tabb${(window.M5S ? 'shop' : tab) === t ? ' on' : ''}" ${t === 'shop' ? 'data-gnshop="1"' : `data-act="tab" data-t="${t}"`} aria-current="${(window.M5S ? 'shop' : tab) === t ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t === 'play' && tab !== 'play' && nMine + gnDoneN() ? `<em>${nMine + gnDoneN()}</em>` : ''}</button>`).join('')}</nav>`;
+  h += `<nav class="tabbar" aria-label="Sections">${[['play', 'Home', '<path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/>'], ['new', 'Games', '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'], ...(multi() ? [['people', 'People', '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="17" cy="8" r="2.6"/><path d="M15.5 13.3c2.6-.4 4.6 1.4 5 4.7"/>']] : []), ...(window.Wallet && !practice && me ? [['shop', 'Shop', '<path d="M5 8h14l-1 11.2a1 1 0 0 1-1 .8H7a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>']] : []), ['stats', 'Stats', '<path d="M6 19V11M12 19V5M18 19v-6"/>']].map(([t, l, ic]) => `<button class="tabb${(window.M5S ? 'shop' : tab) === t ? ' on' : ''}" ${t === 'shop' ? 'data-gnshop="1"' : `data-act="tab" data-t="${t}"`} aria-current="${(window.M5S ? 'shop' : tab) === t ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${l}</span>${t === 'play' && tab !== 'play' && nMine + finishedCount() ? `<em>${nMine + finishedCount()}</em>` : ''}</button>`).join('')}</nav>`;
   return h;
 }
 function surpriseKey() {
@@ -473,7 +466,7 @@ function plainCloseModal() {
   m.hidden = true;
   m.innerHTML = '';
   try {
-    window.GNPRE && GNPRE.closed && GNPRE.closed(m);
+    window.GamePreload && GamePreload.closed && GamePreload.closed(m);
   } catch (e) {
     report(e);
   }
@@ -496,7 +489,7 @@ function plainRenderModal() {
   else if (ui.modal === 'names' && me && !practice)
     h = `<h2>Your name</h2><label class="f"><span>Everyone you play sees this name</span><input type="text" id="nme" value="${esc(nm(me))}" maxlength="16" autocomplete="off"></label><div class="row"><button class="btn" data-act="myname-save">Save</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
   else if (ui.modal === 'names')
-    h = `<h2>Player names</h2><label class="f"><span>Player 1 (${gnColN('p1')})</span><input type="text" id="n1" value="${nm('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${gnColN('p2')})</span><input type="text" id="n2" value="${nm('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me ? 'close' : 'back-who'}">Cancel</button></div>`;
+    h = `<h2>Player names</h2><label class="f"><span>Player 1 (${colorNameOf('p1')})</span><input type="text" id="n1" value="${nm('p1')}" maxlength="16"></label><label class="f"><span>Player 2 (${colorNameOf('p2')})</span><input type="text" id="n2" value="${nm('p2')}" maxlength="16"></label><div class="row"><button class="btn" data-act="names-save">Save</button><button class="btn ghost" data-act="${me ? 'close' : 'back-who'}">Cancel</button></div>`;
   else if (ui.modal === 'invite')
     h =
       invHtml() ||
@@ -515,8 +508,8 @@ function plainRenderModal() {
   const ae = document.activeElement,
     fid = ae && m.contains(ae) ? ae.id : null;
   {
-    const HH = `<div class="sheet${ui.modal === 'who' && !me && window.__gnHelloOn ? ' shhello' : ''}${ui.modal.startsWith('rules-') ? ' shrules' : ui.modal.startsWith('new-') ? ' shnew' : ''}" role="dialog" aria-modal="true">${h}</div>`;
-    if (!(window.GNPRE && GNPRE.show && GNPRE.show(m, HH))) m.innerHTML = HH;
+    const HH = `<div class="sheet${ui.modal === 'who' && !me && window.welcomeShowing ? ' shhello' : ''}${ui.modal.startsWith('rules-') ? ' shrules' : ui.modal.startsWith('new-') ? ' shnew' : ''}" role="dialog" aria-modal="true">${h}</div>`;
+    if (!(window.GamePreload && GamePreload.show && GamePreload.show(m, HH))) m.innerHTML = HH;
   }
   m.hidden = false;
   if (fid) {
@@ -556,17 +549,10 @@ function undoBar() {
   if (!undoBar.iv) undoBar.iv = setInterval(tick, 250);
 }
 addEventListener('pagehide', () => {
-  try {
-    store.flushAll();
-  } catch (e) {
-    report(e);
-  }
+  store.flushAll();
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden)
-    try {
-      store.flushAll();
-    } catch (e) {
-      report(e);
-    }
+  if (document.hidden) {
+    store.flushAll();
+  }
 });

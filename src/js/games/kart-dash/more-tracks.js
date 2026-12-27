@@ -13,23 +13,15 @@
   const K = {};
   window.KartExtras = K;
   let E = null;
-  const OL = '#1C1B3A';
+
   K.env = e => {
     E = e;
   };
   const get = k => {
-      try {
-        return localStorage.getItem(k);
-      } catch (_) {
-        return null;
-      }
+      return Saved.get(k);
     },
     put = (k, v) => {
-      try {
-        localStorage.setItem(k, v);
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(k, v);
     };
   /* wheels */
   const WH = [
@@ -39,7 +31,7 @@
   ];
   K.level = () => {
     try {
-      return (window.GNSTATS && GNSTATS.level().L) || 1;
+      return (window.PlayerStats && PlayerStats.level().L) || 1;
     } catch (_) {
       return 1;
     }
@@ -57,7 +49,7 @@
     if (!s || off || s === 'ice' || d.inv > 0 || d.mush > 0 || d.boost > 0) return top;
     if (Math.abs(d.x) > 0.95) return top;
     const f = (s === 'mud' ? 0.8 : 0.85) * K.wheel().s;
-    const cap = MAX * __kk.w().m * Math.min(1, f);
+    const cap = MAX * KartArt.w().m * Math.min(1, f);
     if (top > cap) {
       if (G.t - (d.dustT || 0) > 0.09) {
         d.dustT = G.t;
@@ -941,11 +933,7 @@
     } catch (e) {
       report(e);
     }
-    try {
-      navigator.vibrate && navigator.vibrate(8);
-    } catch (e) {
-      report(e);
-    }
+    navigator.vibrate(8);
     return true;
   };
   K.canPick = S => !(S.G && S.G.kl);
@@ -1053,14 +1041,14 @@
 })();
 /*
  * two more tracks (Sprinkle Speedway, Coral Cove), the Sugar Cup, and better item feel. Everything
- * lives in this block; the 3D view only calls __ktrk.proto / FAR / deco / fx. Original art, no words
+ * lives in this block; the 3D view only calls KartTrackKit.proto / FAR / deco / fx. Original art, no words
  * on screen. Item feel: tap while the item box spins to stop it at once; shells leave a coloured
  * streak; hits, throws, mushrooms, the horn and lightning get a burst you can see; a red shell coming
- * at you is a red light closing in from behind. Off: window.__ktrkFx=0
+ * at you is a red light closing in from behind.
  */
 (function () {
   const K = {};
-  window.__ktrk = K;
+  window.KartTrackKit = K;
   const NEW = [
     {
       id: 'candy',
@@ -1274,7 +1262,7 @@
       report(e);
     }
     try {
-      const P = window.GNK3D && (GNK3D.panos = GNK3D.panos || {});
+      const P = window.KartPictureKit && (KartPictureKit.panos = KartPictureKit.panos || {});
       if (P)
         for (const t of NEW) {
           let u = null;
@@ -1906,7 +1894,6 @@
   /* item feel */
   /* a tap while the box is spinning stops it now; the same tap never also throws the item */
   K.stop = (G, d) => {
-    if (window.__ktrkFx === 0) return false;
     if (d.ktS != null && G.t - d.ktS < 0.22 && G.t >= d.ktS) return true;
     if (d.roul > 0 && d.roul < 0.85 && !d.item) {
       d.roul = 0.001;
@@ -1918,7 +1905,7 @@
   const RB = ['#FF5F8F', '#FFD24A', '#3DD68C', '#3FA9FF', '#A66BFF'];
   K.fx = (G, E) => {
     if (K.uT) K.uT.value = E.t;
-    if (window.__ktrkFx === 0 || G.intro > 0) return;
+    if (G.intro > 0) return;
     const d = G.me,
       { emit, tv3, CC, pos, back, right, t, dt, st } = E,
       q =

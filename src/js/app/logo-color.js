@@ -15,7 +15,7 @@
       st.id = 'theme-p3-logo';
       document.head.appendChild(st);
     }
-    const pc = window.LTHEME && LTHEME.color ? LTHEME.color('#E0428C') : '#E0428C';
+    const pc = window.LaviColors && LaviColors.color ? LaviColors.color('#E0428C') : '#E0428C';
     st.textContent = (u ? 'html:root{--uni-logo:url(' + u + ')}' : '') + 'html:root{--tile-play:' + pc + '}';
   };
   new MutationObserver(up).observe(H, { attributes: true, attributeFilter: ['data-ltheme'] });

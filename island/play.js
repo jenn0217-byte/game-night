@@ -1,8 +1,8 @@
-import { SX, SZ, SPRING, MOUTH, TIDE } from './sunset.js';
+import { SX, SZ, SPRING, MOUTH } from './sunset.js';
 // Lavi Island playability: Lavi's first day, the island map, weekly goals + events, things to do together
 // animal visitors, the island story (museum, café, flower show), the sell box and bigger moments.
 export function initPlay(E) {
-  const { T, sc, R, P, st, send, say, sfx, anim, hint, openPanel, lavi, el, fx, inkify, TV, Wd, hAt } = E;
+  const { T, sc, R, P, st, send, say, sfx, anim, hint, openPanel, lavi, el, fx, inkify, Wd, hAt } = E;
   const api = {},
     now = () => performance.now(),
     day = () => E.day();
@@ -321,8 +321,7 @@ export function initPlay(E) {
       const c = pl.carryT,
         f = [Math.sin(pl.ry), Math.cos(pl.ry)],
         r = [f[1], -f[0]];
-      const ex = c.x - f[0] * (c.hx ? c.hx : c.hz) * 0,
-        ez = c.z;
+
       const tx = pl.x + f[0] * 0.32,
         tz = pl.z + f[1] * 0.32;
       E.reach(pl, 'R', new T.Vector3(tx + r[0] * 0.18, c.y, tz + r[1] * 0.18), 0.9);
@@ -366,7 +365,7 @@ export function initPlay(E) {
   /* 4b. fishing race */
   const RACE = [PIER[0] - 2.2, PIER[1] - 0.6];
   let race = null;
-  const raceSign = sign(RACE[0], RACE[1], -0.45, 'Fishing race', '60 seconds · most fish wins');
+  sign(RACE[0], RACE[1], -0.45, 'Fishing race', '60 seconds · most fish wins');
   E.addSolid(RACE[0], RACE[1], 0.2);
   function raceStart(pl) {
     if (race) return;
@@ -599,7 +598,7 @@ export function initPlay(E) {
       sp(0.075, body, k * 0.14, 0.07, 0.06, 1, 0.7, 1.3);
       sp(0.07, body, k * 0.27, 0.42, 0.08, 0.8, 1.1, 0.8);
       sp(0.04, dark, k * 0.1, 0.86, 0.245, 1, 1.2, 0.6);
-      const hl = sp(0.014, M(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.5 }), k * 0.1 + 0.014, 0.89, 0.27);
+      sp(0.014, M(0xffffff, { emissive: 0xffffff, emissiveIntensity: 0.5 }), k * 0.1 + 0.014, 0.89, 0.27);
       sp(0.045, pink, k * 0.17, 0.77, 0.21, 1, 0.6, 0.5).material.transparent = true;
     }
     if (s.beak) sp(0.1, M(s.snout), 0, 0.76, 0.27, 1.2, 0.45, 1);
@@ -673,8 +672,7 @@ export function initPlay(E) {
     flower: ['flower', '🌸'],
   };
   function visTick(dt, S) {
-    const d = day(),
-      h = new Date().getHours() + (E.clockH ? E.clockH() : 0);
+    const d = day();
     const want = E.night() < 0.5;
     const V = R.visitorFor(d);
     if (want && (!vis || vis.d !== d)) {
@@ -799,7 +797,7 @@ export function initPlay(E) {
     pr.lineTo(1.85, 0);
     pr.lineTo(0, 0.78);
     pr.lineTo(-1.85, 0);
-    const pe = add(new T.ExtrudeGeometry(pr, { depth: 2.95, bevelEnabled: false }), roof, 0, 2.23, -1.4);
+    add(new T.ExtrudeGeometry(pr, { depth: 2.95, bevelEnabled: false }), roof, 0, 2.23, -1.4);
     const pi = new T.Shape();
     pi.moveTo(-1.45, 0.08);
     pi.lineTo(1.45, 0.08);
@@ -817,7 +815,7 @@ export function initPlay(E) {
       c.fillText('MUSEUM', W / 2, 74);
     });
     add(new T.PlaneGeometry(1.9, 0.28), new T.MeshBasicMaterial({ map: tex }), 0, 2.08, 1.56);
-    const dr = add(new T.BoxGeometry(0.9, 1.15, 0.06), dark, 0, 0.8, 1.0);
+    add(new T.BoxGeometry(0.9, 1.15, 0.06), dark, 0, 0.8, 1.0);
     const arch = add(new T.CylinderGeometry(0.45, 0.45, 0.06, 20, 1, false, 0, Math.PI), dark, 0, 1.37, 1.0);
     arch.rotation.x = Math.PI / 2;
     arch.rotation.z = Math.PI / 2;
@@ -970,7 +968,7 @@ export function initPlay(E) {
   const rise = [];
   function storyTick(dt, S) {
     for (const [id, name, txt, need] of R.STORY) {
-      const [x, z, ry] = SITE[id],
+      const [x, z] = SITE[id],
         built = (S.story || {})[id],
         prog = R.storyProg(S, id);
       if (!built && !stSign[id]) {
@@ -1145,7 +1143,7 @@ export function initPlay(E) {
     }
     if (dist(pl, RACE[0], RACE[1]) < 1.3)
       return { k: 'pl', a: 'race', txt: race ? 'Race is on!' : 'Start a fishing race' };
-    const S = st();
+
     for (const id of Object.keys(SB)) {
       if (!/^(museum|cafe|show)$/.test(id) || !SB[id]) continue;
       const f = front(id);

@@ -379,7 +379,6 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         const hk = h.replace(/--chd:[^;"]*;?/g, '').replace(/\bgm[0-9a-z]{1,8}_/g, 'gm_');
         if (!fresh && C.__hk === hk) return;
         C.__hk = hk;
-        window.__dwpt = [p.phase, p.step, Date.now()];
         C.classList.toggle('ystill', !fresh);
         paint(C, h);
         C.querySelectorAll('.ypbody[data-t0]').forEach(f => {
@@ -611,14 +610,14 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         pad.send(pad.key);
         L.sfx && L.sfx('pop');
         L.buzz && L.buzz(15);
-        GV.draw.ph(document.getElementById('gm'), S);
+        GameViews.draw.ph(document.getElementById('gm'), S);
       }
       if (a === 'dw-pick') {
         L.g('pick', { i: +b.dataset.i });
         L.buzz && L.buzz(15);
         L.sfx && L.sfx('pop');
         (S.priv = S.priv || {}).pick = +b.dataset.i;
-        GV.draw.ph(document.getElementById('gm'), S);
+        GameViews.draw.ph(document.getElementById('gm'), S);
       }
       if (a === 'dw-like') {
         const i = +b.dataset.i,
@@ -707,7 +706,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         this.key = key;
         this.strokes = [];
         try {
-          const s = JSON.parse(sessionStorage.getItem('dw-pad') || 'null');
+          const s = JSON.parse(Visit.get('dw-pad') || 'null');
           if (s && s.key === key) this.strokes = s.strokes;
         } catch (error) {
           report(error);
@@ -787,11 +786,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
       stroke(this.ctx(), this.strokes[this.strokes.length - 1]);
     },
     save() {
-      try {
-        sessionStorage.setItem('dw-pad', JSON.stringify({ key: this.key, strokes: this.strokes }));
-      } catch (error) {
-        report(error);
-      }
+      Visit.set('dw-pad', JSON.stringify({ key: this.key, strokes: this.strokes }));
     },
     send(key) {
       if (this.sent === key) return;
@@ -799,17 +794,13 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
       let ks = this.key === key ? this.strokes : [];
       if (this.key !== key)
         try {
-          const s = JSON.parse(sessionStorage.getItem('dw-pad') || 'null');
+          const s = JSON.parse(Visit.get('dw-pad') || 'null');
           if (s && s.key === key) ks = s.strokes;
         } catch (error) {
           report(error);
         }
       L.g('art', { strokes: ks });
-      try {
-        sessionStorage.removeItem('dw-pad');
-      } catch (error) {
-        report(error);
-      }
+      Visit.remove('dw-pad');
     },
   };
   document.addEventListener('submit', e => {

@@ -1,4 +1,4 @@
-/* gnMorph(root, html) makes root's children match html, touching only what differs */
+/* morphInto(root, html) makes root's children match html, touching only what differs */
 (function () {
   const keep = n => n.nodeType === 1 && n.classList && n.classList.contains('bzbtns');
   const same = (a, b) =>
@@ -51,7 +51,7 @@
       a = na;
     }
   }
-  window.gnMorph = function (root, html) {
+  window.morphInto = function (root, html) {
     const t = document.createElement('template');
     t.innerHTML = html;
     kids(root, t.content);

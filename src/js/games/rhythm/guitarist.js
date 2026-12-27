@@ -1,5 +1,5 @@
 /* Rhythm Rock: your own character plays guitar on the stage */
-window.__wkGtr = (() => {
+window.StageGuitarist = (() => {
   const N = 8,
     by = new Map();
   let G = null,
@@ -107,7 +107,7 @@ window.__wkGtr = (() => {
   };
   async function clip(ch) {
     if (G.clip('rock_set')) return true;
-    emo = emo || import((window.GN3D_ROOT || '/') + 'games/gnemote.js?v=67');
+    emo = emo || import((window.models3dRoot || '/') + 'games/gnemote.js?v=67');
     const m = await emo,
       P = G.make(ch);
     try {
@@ -129,7 +129,7 @@ window.__wkGtr = (() => {
   async function make(ch, o) {
     const kk = 'rock67' + JSON.stringify(ch);
     for (let i = 1; i <= N; i++) {
-      const c = await __gnKeep.get(kk, 'r' + i);
+      const c = await KeptPictures.get(kk, 'r' + i);
       if (!c) break;
       o.im[i] = c;
     }
@@ -137,7 +137,7 @@ window.__wkGtr = (() => {
       o.ok = 1;
       return;
     }
-    G = G || (window.GN3DM ? await window.GN3DM() : null);
+    G = G || (window.Models3d ? await window.Models3d() : null);
     if (!G) {
       dead = true;
       return;
@@ -163,7 +163,7 @@ window.__wkGtr = (() => {
           prep: gtr('#FFFFFF', i === 8),
         },
       );
-      __gnKeep.put(kk, 'r' + i, o.im[i]);
+      KeptPictures.put(kk, 'r' + i, o.im[i]);
       await new Promise(r => setTimeout(r, 28));
     }
     o.ok = 1;
@@ -171,11 +171,7 @@ window.__wkGtr = (() => {
   return ch => {
     if (dead || !ch) return null;
     let k;
-    try {
-      k = JSON.stringify(ch);
-    } catch (_) {
-      return null;
-    }
+    k = JSON.stringify(ch);
     let o = by.get(k);
     if (!o) {
       if (by.size > 2) by.delete(by.keys().next().value);
@@ -196,11 +192,7 @@ window.__wkGtr = (() => {
   let set = null,
     sk = '';
   const RM = () => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return GN_RM;
   };
   const amp = (g, x, y, w, h) => {
     g.fillStyle = '#120A24';
@@ -252,10 +244,10 @@ window.__wkGtr = (() => {
         g.fill();
       }
   };
-  window.__wkRockStage = function (c, S, t) {
+  window.rockStagePicture = function (c, S, t) {
     const H = S.H,
       y0 = H * 0.36,
-      F = window.__wkGtr && __wkGtr(CH.get(me)),
+      F = window.StageGuitarist && StageGuitarist(CH.get(me)),
       K = ARS.k * ARS.dpr,
       id = H.toFixed(1) + '|' + K.toFixed(2),
       top = 17,

@@ -104,7 +104,7 @@ function tcvMount(g, d) {
         c.setLineDash([]);
         console.error('game draw', e);
       }
-      if (window.__wkAmb) __wkAmb(c.canvas, t);
+      if (window.arcadeGlow) arcadeGlow(c.canvas, t);
       for (const f of S.fx) {
         const e = (t - f.t) / 900;
         if (e > 1) continue;

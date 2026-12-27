@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -19,7 +19,7 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK;
+    K = window.SwingKit;
   if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -141,13 +141,7 @@ if (
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.font = `900 ${Math.round(k * 0.046)}px Fredoka, ui-rounded, system-ui, sans-serif`;
-    const lab = (t, tx, ty) => {
-      const [cx, cy] = P(tx, ty);
-      x.lineWidth = k * 0.008;
-      x.strokeStyle = 'rgba(0,0,0,.55)';
-      x.strokeText(t, cx, cy);
-      x.fillText(t, cx, cy);
-    };
+
     /* 10 to 50 are their own little plates now, see skNums */
     for (const s of [-1, 1]) {
       const [cx, cy] = P(s * HOLE.cup.x, HOLE.cup.y);
@@ -169,7 +163,7 @@ if (
 
   /* the TV */
   let W = null;
-  window.__sb = () => W;
+
   const AIMC = [0, 1.8, 3.35],
     AIML = [0, 1.14, -0.42];
   const tgt = (T, tx, ty, lift) =>
@@ -864,7 +858,7 @@ if (
     scene.add(key);
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN(T, R, scene, { ds: 1, env: 0, hm: 1, night: 1, inten: 0.75 });
+        window.finishLook && finishLook(T, R, scene, { ds: 1, env: 0, hm: 1, night: 1, inten: 0.75 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -1194,12 +1188,12 @@ if (
       W.ball.visible = true;
       W.ball.position.set(p.x, p.y + Math.max(0, pull) * 0.05, p.z + pull * 0.12);
     }
-    if (window.GN3DG && GN3DG.ready && L.state && L.state.pub && L.state.pub.P) {
+    if (window.GamePlayers3d && GamePlayers3d.ready && L.state && L.state.pub && L.state.pub.P) {
       const s3 = L.state.pub.P[L.state.pub.cur],
-        g = GN3DG.rec(W, s3);
+        g = GamePlayers3d.rec(W, s3);
       if (g && g.wrap.visible) {
         if (W.mode === 'aim' && !W.roll) {
-          const hp = GN3DG.arm(W, s3, W.hold ? clamp(W.arm || 0, -60, 100) : 0);
+          const hp = GamePlayers3d.arm(W, s3, W.hold ? clamp(W.arm || 0, -60, 100) : 0);
           if (hp) W.ball.position.set(hp.x, hp.y - 0.03, hp.z);
         }
         if (W.cam.position.z < g.wrap.position.z + 0.7) {
@@ -1224,11 +1218,7 @@ if (
         pos = new T.Vector3(f.a.x, laneY(z) + BALLR, z);
         if (k >= 1 && !f.done) {
           f.done = true;
-          try {
-            L.sfx('wrong');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('wrong');
         }
       } else if (t < f.t1) {
         // roll up the lane, slowing a little
@@ -1248,11 +1238,7 @@ if (
         pos.y += Math.sin(k * Math.PI) * f.arc;
         if (!f.air) {
           f.air = true;
-          try {
-            L.sfx('whoosh');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('whoosh');
         }
       } else {
         // land, rattle, roll round to the hole, drop in
@@ -1335,7 +1321,7 @@ if (
     }
     W.cam.position.copy(W.camP);
     W.cam.lookAt(W.camL);
-    if (window.GNB) window.GNB(W.T, W.scene);
+    if (window.batchDrawing) window.batchDrawing(W.T, W.scene);
     W.R.render(W.scene, W.cam);
   }
   function holeFlash(b, now) {
@@ -1402,8 +1388,8 @@ if (
     const h3 = W.ball.visible ? W.ball.position.clone() : null;
     try {
       const s3 = S.pub.P[S.pub.cur];
-      if (window.GN3DG && GN3DG.ready && GN3DG.rec(W, s3))
-        GN3DG.act(W, s3, 'roll', { from: 0.42, then: 'stay', yaw: Math.PI });
+      if (window.GamePlayers3d && GamePlayers3d.ready && GamePlayers3d.rec(W, s3))
+        GamePlayers3d.act(W, s3, 'roll', { from: 0.42, then: 'stay', yaw: Math.PI });
     } catch (error) {
       report(error);
     }
@@ -1437,11 +1423,7 @@ if (
       W.roll.path = [[b.x, 0.42], [b.x * 0.8, (0.42 + b.y) / 2], ...path];
       W.roll.t3 += 0.25;
     }
-    try {
-      L.sfx('tap');
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('tap');
   }
   function camTo(p, l, snap) {
     const T = W.T;
@@ -1455,7 +1437,7 @@ if (
     const p = S.pub,
       cur = p.P[p.cur],
       ph = p.phase;
-    window.GNWAIT = () => !!(L.state && L.state.key === 'tvskee' && W && W.roll && !(W.roll.sunk || W.roll.done));
+    window.resultDelay = () => !!(L.state && L.state.key === 'tvskee' && W && W.roll && !(W.roll.sunk || W.roll.done));
     if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k; // a TV that joins late does not replay old balls
     if (ph === 'roll' && p.last && p.last.k > W.seenK) {
       W.seenK = p.last.k;
@@ -1470,23 +1452,23 @@ if (
     if (ph === 'turn' || ph === 'setup' || ph === 'end') {
       if (!W.roll) W.ball.visible = false;
     }
-    drawSB((p.scores[cur] || 0) - (GNWAIT() && p.last ? p.last.v : 0), Math.min(3, p.ball + 1), colOf(S, cur));
+    drawSB((p.scores[cur] || 0) - (resultDelay() && p.last ? p.last.v : 0), Math.min(3, p.ball + 1), colOf(S, cur));
     W.fovT = (ph === 'roll' || ph === 'tally') && W.cam.aspect > 1.2 ? 46 : 55;
     /* rings bigger on a wide screen */ if (ph === 'setup') camTo([0.9, 2.0, 5.4], [0, 1.2, 0], !W.camT);
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, 0.78], [0, 1.36, -0.45]);
     else if (ph === 'roll') camTo([0, 1.8, 0.98], [0, 1.4, -0.45]); /* close on the rings */
-    else if (window.GN3DG && GN3DG.ready) {
+    else if (window.GamePlayers3d && GamePlayers3d.ready) {
       camTo([-0.05, 1.9, 5.0], [0, 0.84, -0.3]);
       W.fovT = ph === 'aim' ? 40 : 55;
     } else camTo(AIMC, AIML); /* step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
     if (
-      window.GN3DG &&
-      GN3DG.ready &&
+      window.GamePlayers3d &&
+      GamePlayers3d.ready &&
       cur &&
       (ph === 'turn' || ph === 'aim' || (ph === 'roll' && W.roll && performance.now() - (W.roll.t0 || 0) < 600))
     ) {
-      const g = GN3DG.fig(
+      const g = GamePlayers3d.fig(
         W,
         cur,
         ph === 'turn' ? 'wave' : 'idle',
@@ -1494,12 +1476,12 @@ if (
       );
       if (g) g.position.set(ph === 'turn' ? -0.2 : -1, 0, ph === 'turn' ? 3.1 : 3.3);
     }
-    if (ph === 'roll' && window.GN3DG) {
+    if (ph === 'roll' && window.GamePlayers3d) {
       clearTimeout(W.g3to);
       W.g3to = setTimeout(() => {
-        if (W && window.GN3DG) {
+        if (W && window.GamePlayers3d) {
           W.g3hid = null;
-          GN3DG.hideAll(W);
+          GamePlayers3d.hideAll(W);
         }
       }, 650);
     }
@@ -1541,7 +1523,7 @@ if (
       : ''; /* shared score panel */
     const last = p.balls.length ? p.balls[p.balls.length - 1] : null,
       done = (W && W.roll && W.roll.sunk) || (W && W.roll && W.roll.done) || (W && !W.roll);
-    const mood = !last || !done ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
+
     const fig = ''; // the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
     if (p.phase === 'aim')
@@ -1731,7 +1713,7 @@ if (
         const gm = document.getElementById('gm');
         if (gm) {
           gm.__hk = null;
-          GV.tvskee.ph(gm, S);
+          GameViews.tvskee.ph(gm, S);
         }
       }
     } catch (error) {
@@ -1771,11 +1753,7 @@ if (
   function bind(el, S, me) {
     let lane = (S.pub.lane || {})[me];
     if (lane == null) {
-      try {
-        lane = +localStorage.getItem(LANEK) || 0;
-      } catch (_) {
-        lane = 0;
-      }
+      lane = +Saved.get(LANEK) || 0;
     }
     const em = el.querySelector('.sbstrip em'),
       show = () => {
@@ -1785,11 +1763,7 @@ if (
       lane = clamp(Math.round(v), -2, 2);
       show();
       L.g('lane', { v: lane });
-      try {
-        localStorage.setItem(LANEK, String(lane));
-      } catch (error) {
-        report(error);
-      }
+      Saved.set(LANEK, String(lane));
       L.buzz && L.buzz(10);
     };
     el.querySelectorAll('[data-sbl]').forEach(b => b.addEventListener('click', () => set(lane + +b.dataset.sbl)));

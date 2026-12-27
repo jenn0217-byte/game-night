@@ -6,7 +6,7 @@
  * small hits (POW!, BONK!...) get a little.
  */
 (function () {
-  if (window.IMP || !document.documentElement.classList.contains('tv')) return;
+  if (window.ImpactFx || !document.documentElement.classList.contains('tv')) return;
   const BIG = [
     'K.O.!',
     'T.K.O.!',
@@ -62,7 +62,7 @@
     for (const w of SMALL) if (s.indexOf(w) >= 0) return 1;
     return 0;
   };
-  const I = (window.IMP = { on: true, n: 0 });
+  const I = (window.ImpactFx = { on: true, n: 0 });
   /* overlay for sparks */
   const cv = document.createElement('canvas');
   cv.id = 'impfx';

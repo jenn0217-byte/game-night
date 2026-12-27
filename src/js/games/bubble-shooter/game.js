@@ -46,11 +46,7 @@ arcDefine('bubble', {
     S.nxt = bubNext(S);
     S.shots--;
     S.gsh = S.t || 0;
-    try {
-      gnFx('pop', { vol: 0.5 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('pop', { vol: 0.5 });
   },
   step(S, dt) {
     const R = bubR();
@@ -71,20 +67,12 @@ arcDefine('bubble', {
       if (b.x < R) {
         b.x = R;
         b.vx = Math.abs(b.vx);
-        try {
-          gnFx('tick', { vol: 0.4 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { vol: 0.4 });
       }
       if (b.x > 100 - R) {
         b.x = 100 - R;
         b.vx = -Math.abs(b.vx);
-        try {
-          gnFx('tick', { vol: 0.4 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { vol: 0.4 });
       }
       let hit = b.y <= S.top + R;
       if (!hit) {
@@ -168,12 +156,8 @@ arcDefine('bubble', {
       S.score += grp.length * 10;
       arcPop(S, '+' + grp.length * 10, b.x, b.y, '#FFD60A');
       S.miss = 0;
-      try {
-        gnFx('pop');
-        navigator.vibrate(14);
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
+      navigator.vibrate(14);
       /* anything not hanging from the ceiling falls */ const keep = new Set(),
         st = [];
       for (let c = 0; c < bubCols(S, 0); c++)
@@ -210,29 +194,17 @@ arcDefine('bubble', {
       if (fell) {
         S.score += fell * 20;
         arcPop(S, `Drop +${fell * 20}`, 50, S.H * 0.45, '#7FE3FF', true);
-        try {
-          gnFx('whoosh', { vol: 0.5 });
-          gnImpact('light');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh', { vol: 0.5 });
+        gnImpact('light');
       }
     } else {
       S.miss++;
-      try {
-        gnFx('tick');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tick');
     }
     if (!bubColors(S).length) {
       S.score += 500 + S.shots * 20;
       arcPop(S, 'CLEARED! +' + (500 + S.shots * 20), 50, S.H * 0.4, '#FFD60A', true);
-      try {
-        gnConfetti(60);
-      } catch (e) {
-        report(e);
-      }
+      gnConfetti(60);
       S.over = true;
       return;
     }
@@ -253,8 +225,8 @@ arcDefine('bubble', {
   draw(c, S, t) {
     const R = bubR(),
       H = S.H,
-      WK = !!window.__wkLagoon;
-    if (WK) __wkLagoon(c, S);
+      WK = !!window.drawLagoon;
+    if (WK) drawLagoon(c, S);
     else {
       const bg = c.createLinearGradient(0, 0, 0, H);
       bg.addColorStop(0, '#27409F');
@@ -288,7 +260,7 @@ arcDefine('bubble', {
         c.fill();
       }
       {
-        const lo = WK && __wkBubLow(S);
+        const lo = WK && bubbleLowest(S);
         c.strokeStyle = WK
           ? lo
             ? `rgba(224,32,80,${0.6 + 0.4 * Math.sin((S.t || 0) * 9)})`
@@ -304,13 +276,13 @@ arcDefine('bubble', {
       c.setLineDash([]);
     }
     const ball = (x, y, ci, r) => {
-      const BP = WK && __wkPic('wk_bu' + ci);
+      const BP = WK && arcadePicture('wk_bu' + ci);
       if (BP) {
         const d = r * 1.03;
         c.drawImage(BP, x - d, y - d, d * 2, d * 2);
         return;
       }
-      const K = window.__bubSpr || (window.__bubSpr = {});
+      const K = window.bubbleSprites || (window.bubbleSprites = {});
       let sp = K[ci];
       if (!sp) {
         sp = K[ci] = document.createElement('canvas');
@@ -352,15 +324,15 @@ arcDefine('bubble', {
       c.drawImage(sp, x - d, y - d, d * 2, d * 2);
     };
     c.save();
-    if (WK) c.translate(__wkBubOff(S), 0);
+    if (WK) c.translate(bubbleOffset(S), 0);
     for (let r = 0; r < S.g.length; r++)
       for (let cc = 0; cc < bubCols(S, r); cc++) {
         const v = S.g[r][cc];
         if (v == null) continue;
         const [x, y] = bubXY(S, r, cc),
-          o9 = GNBUB.off(S, r, cc, x, y, R);
+          o9 = BubbleMotion.off(S, r, cc, x, y, R);
         ball(x + o9[0], y + o9[1], v, R);
-        if (S.fish && S.fish[r + ',' + cc]) __wkFishIn(c, S, x + o9[0], y + o9[1], R, v);
+        if (S.fish && S.fish[r + ',' + cc]) bubbleFish(c, S, x + o9[0], y + o9[1], R, v);
       }
     c.restore();
     for (const q of S.pops) {
@@ -370,10 +342,10 @@ arcDefine('bubble', {
       c.globalAlpha = 1;
     }
     for (const q of S.drops) ball(q.x, q.y, q.c, R * 0.9);
-    if (WK) __wkBubFx(c, S, t);
+    if (WK) bubbleEffects(c, S, t);
     const sx = 50,
       sy = H - 12;
-    if (S.aim && !S.ball && S.aim.y < sy - 4 && !(S.wv != null && window.__wkAim && __wkAim(c, S, sx, sy, R))) {
+    if (S.aim && !S.ball && S.aim.y < sy - 4 && !(S.wv != null && window.bubbleAim && bubbleAim(c, S, sx, sy, R))) {
       /* dotted aim with one bounce */ let a = Math.atan2(S.aim.y - sy, S.aim.x - sx);
       a = Math.max(-Math.PI + 0.17, Math.min(-0.17, a));
       let x = sx,
@@ -396,13 +368,13 @@ arcDefine('bubble', {
       let la = -Math.PI / 2;
       if (S.aim && S.aim.y < sy - 4)
         la = Math.max(-Math.PI + 0.17, Math.min(-0.17, Math.atan2(S.aim.y - sy, S.aim.x - sx)));
-      const CB = WK && __wkPic('wk_cbase'),
-        CT = WK && __wkPic('wk_ctube');
+      const CB = WK && arcadePicture('wk_cbase'),
+        CT = WK && arcadePicture('wk_ctube');
       if (CB && CT) {
         c.save();
         c.translate(sx, sy);
         c.rotate(la + Math.PI / 2);
-        c.drawImage(CT, -R * 0.85, -R * 2.72 + R * 0.7 * GNBUB.kick(S), R * 1.7, R * 2.6);
+        c.drawImage(CT, -R * 0.85, -R * 2.72 + R * 0.7 * BubbleMotion.kick(S), R * 1.7, R * 2.6);
         c.restore();
         c.fillStyle = 'rgba(150,95,40,.28)';
         c.beginPath();
@@ -442,11 +414,11 @@ arcDefine('bubble', {
       c.globalAlpha = 1;
       ball(B.x, B.y, B.c, R);
     } else {
-      const u = GNBUB.nx(S);
+      const u = BubbleMotion.nx(S);
       ball(sx + 17 * (1 - u), sy + 3 * (1 - u) - Math.sin(u * Math.PI) * R * 1.3, S.cur, R * (0.7 + 0.3 * u));
     }
     if (S.ball) ball(sx + 17, sy + 3, S.cur, R * 0.7);
-    else ball(sx + 17, sy + 3, S.nxt, Math.max(0.01, R * 0.7 * GNBUB.nx(S)));
+    else ball(sx + 17, sy + 3, S.nxt, Math.max(0.01, R * 0.7 * BubbleMotion.nx(S)));
     c.font = mgFont(2.4, 800);
     c.fillStyle = WK ? '#2A2D3A' : 'rgba(255,255,255,.6)';
     c.textAlign = 'center';
@@ -454,7 +426,7 @@ arcDefine('bubble', {
   },
 });
 /* Bubble Shooter motion */
-window.GNBUB = {
+window.BubbleMotion = {
   Z: [0, 0],
   off(S, r, c, x, y, R) {
     const g = S.gl;
@@ -498,7 +470,7 @@ window.GNBUB = {
   const D9 = ARC.bubble,
     d9 = D9.draw;
   D9.draw = function (c, S, t) {
-    const g = GNBUB.gy(S),
+    const g = BubbleMotion.gy(S),
       T = S.top;
     if (!g) return d9.call(this, c, S, t);
     S.top = T + g;

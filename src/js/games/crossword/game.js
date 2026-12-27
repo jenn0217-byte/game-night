@@ -538,7 +538,10 @@ function xwCells(w, cols) {
 /* the word being filled in: the one tapped, or the first one that still has a gap */
 function xwSelected(g, words, cols) {
   if (ui.g.xwSel && ui.g.xwSel.id === g.id) return ui.g.xwSel;
-  const w = Math.max(0, words.findIndex(x => xwCells(x, cols).some(i => !g['x' + i])));
+  const w = Math.max(
+    0,
+    words.findIndex(x => xwCells(x, cols).some(i => !g['x' + i])),
+  );
   return (ui.g.xwSel = { id: g.id, w, k: xwGap(g, xwCells(words[w], cols), 0) });
 }
 /* the first empty square from place k on, else k itself */
@@ -625,18 +628,18 @@ G.xword = {
     const P = xwBuild(g.seed, g.mini);
     const open = Object.keys(P.sol).some(i => !g['x' + i]);
     if (open) ui.g.xwFull = 0;
-    else if (g.status === 'active' && ui.g.xwFull !== g.id && Object.entries(P.sol).some(([i, l]) => g['x' + i][0] !== l)) {
+    else if (
+      g.status === 'active' &&
+      ui.g.xwFull !== g.id &&
+      Object.entries(P.sol).some(([i, l]) => g['x' + i][0] !== l)
+    ) {
       ui.g.xwFull = g.id;
       toast('So close! Tap Check to see which letters to fix');
     }
     if (g.status === 'active' && Object.entries(P.sol).every(([i, l]) => (g['x' + i] || '')[0] === l) && !ui.g.xwFin) {
       ui.g.xwFin = 1;
-      try {
-        gnConfetti(80);
-        gnSfx('win');
-      } catch (e) {
-        report(e);
-      }
+      gnConfetti(80);
+      gnSfx('win');
       store.update(g.id, { status: 'done', winner: 'tie', t1: now() }).finally(() => {
         ui.g.xwFin = 0;
       });
@@ -686,11 +689,7 @@ G.xword = {
       const after = { ...g, ['x' + i]: t.dataset.l + me };
       if (cs.every(c => after['x' + c]) && !g['x' + i]) ui.g.xwSel = xwStep(after, words, cols, sel.w, 1);
       else sel.k = xwGap(after, cs, Math.min(cs.length - 1, sel.k + 1));
-      try {
-        gnFx('tick', { pitch: 1.2, vol: 0.5 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tick', { pitch: 1.2, vol: 0.5 });
       await store.update(g.id, { ['x' + i]: t.dataset.l + me });
       return;
     }

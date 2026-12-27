@@ -205,7 +205,6 @@ function gcEd(E) {
     o = other(p),
     cur = typeof E.d.gcol === 'number' && GCOLS[E.d.gcol] ? E.d.gcol : gcIdx(p),
     th = gcIdx(o),
-    ok = wantsPink(o),
     on = String(nameOf(o) || '').trim(),
     oi = (on[0] || '?').toUpperCase();
   const h = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -234,16 +233,8 @@ document.addEventListener(
     }
     E.d.gcol = +t.dataset.gced;
     E.dirty = true;
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      navigator.vibrate && navigator.vibrate(8);
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
+    navigator.vibrate(8);
     CH.paint();
   },
   true,

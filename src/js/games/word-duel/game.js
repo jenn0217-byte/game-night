@@ -27,33 +27,22 @@ document.addEventListener('click', e => {
   else if (g) ui.wgFrom = g.id;
   openModal('new-wordle');
   const el = document.getElementById('wd-new');
-  if (el)
-    try {
-      el.focus({ preventScroll: true });
-    } catch (e) {
-      report(e);
-    }
+  if (el) {
+    el.focus({ preventScroll: true });
+  }
 });
 /* first-time hint capsule: shown once per phone, never again */
 let WDHINT = null;
 const wdHintOn = () => {
   if (WDHINT == null) {
-    try {
-      WDHINT = localStorage.getItem('gn-hint-wordle') !== '1';
-    } catch (_) {
-      WDHINT = true;
-    }
+    WDHINT = Saved.get('gn-hint-wordle') !== '1';
   }
   return WDHINT;
 };
 const wdHintDone = () => {
   if (WDHINT === false) return;
   WDHINT = false;
-  try {
-    localStorage.setItem('gn-hint-wordle', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-wordle', '1');
 };
 /* in-scene reaction line: the capsule says what the guess did for a second, then goes back */
 function wdSay(txt, cls) {
@@ -238,7 +227,7 @@ G.wordle = {
       ? `<button type="button" class="hgsolo" data-act="wordle-solo"><b>Solve a mystery word</b><span>The phone hides a random word for you.</span></button><p class="sub" style="margin:0">Or pick one for the other side:</p>`
       : '';
     return `<h2>New Word Duel</h2>${solo}<form class="wgform" autocomplete="off">${practice ? '' : `<p class="sub" style="margin:0">Pick a secret 5-letter word for ${nm(other(me || 'p1'))}. They’ll pick one for you. Green means right spot, yellow means wrong spot.</p>`}
-    <label class="f"><span>Your secret word</span><input type="text" id="wd-new" class="wdin" data-opt="wordle.secret" maxlength="9" ${WD_IN} value="${esc(o.secret)}" placeholder="5 letters"></label><div class="wdmeta">${wdMeta(o.secret)}</div><button type="button" class="link wdrand" data-act="wordle-rand">Pick one for me</button><div class="row wsstart"><button class="btn" data-act="wordle-start">${window.GNVB && GNVB.pend && GNVB.pend.k === 'wordle' ? 'Start game' : 'Send to ' + nm(other(me || 'p1'))}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
+    <label class="f"><span>Your secret word</span><input type="text" id="wd-new" class="wdin" data-opt="wordle.secret" maxlength="9" ${WD_IN} value="${esc(o.secret)}" placeholder="5 letters"></label><div class="wdmeta">${wdMeta(o.secret)}</div><button type="button" class="link wdrand" data-act="wordle-rand">Pick one for me</button><div class="row wsstart"><button class="btn" data-act="wordle-start">${window.BotGames && BotGames.pend && BotGames.pend.k === 'wordle' ? 'Start game' : 'Send to ' + nm(other(me || 'p1'))}</button><button type="button" class="btn ghost" data-act="close">Cancel</button></div></form>`;
   },
   async start() {
     const w = wdSecretOk(ui.opt.wordle.secret);
@@ -356,12 +345,9 @@ G.wordle = {
     wdFitSheet();
     if (g.status === 'setting' && !(g.secret && g.secret[me])) {
       const el = document.getElementById('wd-secret');
-      if (el && document.activeElement !== el)
-        try {
-          el.focus({ preventScroll: true });
-        } catch (e) {
-          report(e);
-        }
+      if (el && document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+      }
     }
     if (ui.g.flipRow >= 0) {
       const gs = wStat(g, me).gs,
@@ -377,11 +363,7 @@ G.wordle = {
         setTimeout(
           () => {
             el.classList.add(el.style.getPropertyValue('--fb'));
-            try {
-              gnFx('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('tick', { pitch: 0.7 + j * 0.08, vol: 0.6 });
           },
           230 + j * 240,
         ),

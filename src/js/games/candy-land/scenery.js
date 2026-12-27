@@ -19,7 +19,7 @@ const gDrop = (x, y, r, c) => {
   return `<path d="${d}" fill="${c}"/><path d="${d}" fill="url(#cdl-sug)"/><path d="${d}" fill="url(#cdl-shade)"/><path d="${d}" fill="url(#cdl-shine)"/>`;
 };
 /* name tags on a little ribbon, drawn above the track so they always read */
-Object.assign(window.GNART || (window.GNART = {}), {
+Object.assign(window.GameArt || (window.GameArt = {}), {
   cla_mts: 'gi/682ee2e8dbef76.webp?v=1',
   cla_lolli: 'gi/9fed641c255bd3.webp?v=1',
   cla_canes: 'gi/cb5958a656c439.webp?v=1',
@@ -320,7 +320,7 @@ const CDL_SCN = {
       .join('')}`,
 };
 const cdlImg = (k, x, y, w, ar) => {
-  const u = (window.GNART || {})[k];
+  const u = (window.GameArt || {})[k];
   if (!u) return null;
   const h = w * ar;
   return `<image href="${u}" x="${(x - w / 2).toFixed(1)}" y="${(y - h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" filter="url(#cdl-sh)"/>`;
@@ -338,7 +338,7 @@ const cdlGb = (x, y, n, sd) => {
     return o;
   },
   cdlCn = (x, y, h, flip) => {
-    const u = (window.GNART || {}).cl_cane1;
+    const u = (window.GameArt || {}).cl_cane1;
     if (!u) return '';
     const w = h * 0.67;
     return `<image href="${u}" x="${f1c(flip ? -x - w / 2 : x - w / 2)}" y="${f1c(y - h)}" width="${f1c(w)}" height="${f1c(h)}"${flip ? ' transform="scale(-1,1)"' : ''} filter="url(#cdl-sh)"/>`;
@@ -359,7 +359,7 @@ function cdlSceneryC() {
   let o = '',
     L = '';
   const I = (k, x, yb, h, ar, flip) => {
-    const u = (window.GNART || {})[k];
+    const u = (window.GameArt || {})[k];
     if (!u) return '';
     const w = h / ar;
     return `<image href="${u}" x="${f1c(flip ? -x - w / 2 : x - w / 2)}" y="${f1c(yb - h)}" width="${f1c(w)}" height="${f1c(h)}"${flip ? ' transform="scale(-1,1)"' : ''} filter="url(#cdl-sh)"/>`;

@@ -137,31 +137,23 @@
   B.pong = { noCands: true, pick: () => null };
   B.hockey = { noCands: true, pick: () => null };
   B.bb = { lv: false, noCands: true, pick: () => null };
-  try {
-    around(ppBot, (next, dt) => {
-      const L = lvOf(),
-        S = PPS,
-        b = S.ball;
-      if (L === 'med') return next(dt);
-      const sp = L === 'easy' ? 2.5 : 7.5,
-        no = L === 'easy' ? 16 : 2.5;
-      if (!S.bj || performance.now() - S.bjt > 400) {
-        S.bj = (Math.random() - 0.5) * no;
-        S.bjt = performance.now();
-      }
-      const goal = b ? b.x + S.bj : 50;
-      S.otx += (goal - S.otx) * Math.min(1, dt * sp);
-      S.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, S.otx));
-    });
-  } catch (e) {
-    report(e);
-  }
-  try {
-    around(ahBot, (next, dt) => {
-      const L = lvOf();
-      return next(dt * (L === 'easy' ? 0.62 : L === 'hard' ? 1.3 : 1));
-    });
-  } catch (e) {
-    report(e);
-  }
+  around(ppBot, (next, dt) => {
+    const L = lvOf(),
+      S = PPS,
+      b = S.ball;
+    if (L === 'med') return next(dt);
+    const sp = L === 'easy' ? 2.5 : 7.5,
+      no = L === 'easy' ? 16 : 2.5;
+    if (!S.bj || performance.now() - S.bjt > 400) {
+      S.bj = (Math.random() - 0.5) * no;
+      S.bjt = performance.now();
+    }
+    const goal = b ? b.x + S.bj : 50;
+    S.otx += (goal - S.otx) * Math.min(1, dt * sp);
+    S.otx = Math.max(PP.PW / 2, Math.min(PP.W - PP.PW / 2, S.otx));
+  });
+  around(ahBot, (next, dt) => {
+    const L = lvOf();
+    return next(dt * (L === 'easy' ? 0.62 : L === 'hard' ? 1.3 : 1));
+  });
 })();

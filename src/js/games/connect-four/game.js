@@ -64,11 +64,7 @@ function c4Hud(g, can) {
   } else if (can)
     cap = `<span class="c4-cap go">${
       (() => {
-        try {
-          return localStorage.getItem('gn-c4-hint');
-        } catch (_) {
-          return 1;
-        }
+        return Saved.get('gn-c4-hint');
       })()
         ? 'Your turn'
         : 'Your turn: tap a column'
@@ -97,19 +93,10 @@ G.c4 = {
     /* the last disc drops in once per phone, even when the game is opened later */
     const lastBy = g.last >= 0 ? (g.board[g.last] === '1' ? 'p1' : 'p2') : null,
       sk = 'gn2-c4-seen-' + g.id + '-' + me;
-    let sv = null;
-    try {
-      sv = localStorage.getItem(sk);
-    } catch (e) {
-      report(e);
-    }
+    let sv = Saved.get(sk);
     const fresh = ui.g.c4seen !== undefined ? ui.g.c4seen !== g.last : lastBy && lastBy !== me && sv !== String(g.last);
     ui.g.c4seen = g.last;
-    try {
-      localStorage.setItem(sk, String(g.last));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set(sk, String(g.last));
     const pct = (v, t) => ((v / t) * 100).toFixed(3) + '%';
     let discs = '';
     [...g.board].forEach((ch, i) => {
@@ -117,8 +104,8 @@ G.c4 = {
       const r = Math.floor(i / 7),
         c = i % 7,
         p = ch === '1' ? 'p1' : 'p2';
-      const _c3 = window.GNI3P && GNI3P(p, 'c4', GNI3O.c4);
-      discs += `<i class="c4d ${p}${_c3 ? ' g3' : window.GNGL && GNGL(p, 'c4') ? ' gl-' + GNGL(p, 'c4').slice(1) : ''}${i === g.last && fresh ? ' drop' : ''}${win.length && !win.includes(i) ? ' dim' : ''}${win.includes(i) ? ' win' : ''}" data-r="${r}" style="--rr:${r};${_c3 ? `--g3:url(${_c3.src});` : ''}left:${pct(C4X(c) - 44, C4W)};top:${pct(C4Y(r) - 44, C4H)}"></i>`;
+      const _c3 = window.playerItemPicture && playerItemPicture(p, 'c4', itemSpin.c4);
+      discs += `<i class="c4d ${p}${_c3 ? ' g3' : window.wornGlove && wornGlove(p, 'c4') ? ' gl-' + wornGlove(p, 'c4').slice(1) : ''}${i === g.last && fresh ? ' drop' : ''}${win.length && !win.includes(i) ? ' dim' : ''}${win.includes(i) ? ' win' : ''}" data-r="${r}" style="--rr:${r};${_c3 ? `--g3:url(${_c3.src});` : ''}left:${pct(C4X(c) - 44, C4W)};top:${pct(C4Y(r) - 44, C4H)}"></i>`;
     });
     let over = '';
     if (win.length) {
@@ -152,12 +139,8 @@ G.c4 = {
         const r = document.querySelector('#view .c4rig');
         if (r) {
           r.classList.add('drain');
-          try {
-            gnFx('whoosh');
-            gnFx('clack', { pitch: 0.7 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('whoosh');
+          gnFx('clack', { pitch: 0.7 });
         }
       }, 3200);
     }
@@ -169,7 +152,7 @@ G.c4 = {
     rig.style.width = Math.max(160, Math.min(r.width, (r.height * C4W) / C4H)) + 'px';
     /* time-based drop with gravity: ~0.5s to the bottom row, one small bounce (elapsed ms, dt clamped to 50) */
     const d = rig.querySelector('.c4d.drop');
-    if (d && !ui.g.c4anim && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (d && !ui.g.c4anim && window.matchMedia && GN_RM) {
       d.classList.remove('drop');
       try {
         d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
@@ -181,12 +164,8 @@ G.c4 = {
       } catch (e) {
         report(e);
       }
-      try {
-        navigator.vibrate && navigator.vibrate(12);
-        gnFx('clack', { pitch: 1.15, vol: 0.55 });
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(12);
+      gnFx('clack', { pitch: 1.15, vol: 0.55 });
     } else if (d && !ui.g.c4anim) {
       const row = +d.dataset.r,
         sc2 = rig.getBoundingClientRect().width / C4W,
@@ -217,16 +196,8 @@ G.c4 = {
           }, 0);
         }
         if (!d.__hit) {
-          try {
-            navigator.vibrate && navigator.vibrate(12);
-          } catch (e) {
-            report(e);
-          }
-          try {
-            gnFx('clack', { pitch: 1.15, vol: 0.55 });
-          } catch (e) {
-            report(e);
-          }
+          navigator.vibrate(12);
+          gnFx('clack', { pitch: 1.15, vol: 0.55 });
         }
       };
       const tick = now => {
@@ -248,16 +219,8 @@ G.c4 = {
             } catch (e) {
               report(e);
             }
-            try {
-              navigator.vibrate && navigator.vibrate(12);
-            } catch (e) {
-              report(e);
-            }
-            try {
-              gnFx('clack', { pitch: 1.15, vol: 0.55 });
-            } catch (e) {
-              report(e);
-            }
+            navigator.vibrate(12);
+            gnFx('clack', { pitch: 1.15, vol: 0.55 });
           }
           const u = t - tFall;
           y = yEnd - (vB * u - 0.5 * G * u * u);
@@ -393,20 +356,12 @@ G.c4 = {
           void b.offsetWidth;
           b.classList.add('nope');
         }
-        try {
-          gnFx('tick', { pitch: 0.6, vol: 0.6 });
-          navigator.vibrate && navigator.vibrate(20);
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 0.6, vol: 0.6 });
+        navigator.vibrate(20);
         return;
       }
       ui.g.c4busy = 1;
-      try {
-        localStorage.setItem('gn-c4-hint', '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-c4-hint', '1');
       const b = g.board.slice(0, idx) + (me === 'p1' ? '1' : '2') + g.board.slice(idx + 1);
       const patch = { board: b, last: idx };
       if (c4Win(b)) {

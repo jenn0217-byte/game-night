@@ -330,7 +330,7 @@ function rhStatic(g) {
   return o;
 }
 function rhPawnSvg(col) {
-  const [lt, dk] = RH_SHADE[col] || [col, col];
+  const [lt] = RH_SHADE[col] || [col, col];
   return `<ellipse cy="5.2" rx="6.8" ry="2.6" fill="rgba(20,10,50,.28)"/><path d="M-6.2 4.2C-6.2 .6-3.4-1.6-2.4-4.6H2.4C3.4-1.6 6.2 .6 6.2 4.2C6.2 5.4 4 6 0 6S-6.2 5.4-6.2 4.2Z" fill="${col}"/><path d="M-4.6 3.6C-4.4 .8-2.4-1-1.8-3.4" stroke="${lt}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
     <circle cy="-7.4" r="5.2" fill="${col}"/><circle cy="-7.4" r="5.2" fill="url(#rhPg)"/><ellipse cx="-1.7" cy="-9.2" rx="1.9" ry="1.3" fill="#fff" opacity=".8"/>`;
 }
@@ -345,12 +345,7 @@ function rhAv(g, p) {
   return `<div class="rhav ${p === me ? 'me' : 'opp'}${on ? ' on' : ''}"><span class="rhpf" style="--pc:${c}">${early ? '<span class="chava">' + CH.mini(p, '') + '</span>' : rhAva(g, p)}</span><b>${p === me ? 'You' : nm(p)}</b><span class="rhdots" aria-label="${home} of 4 home">${dots}</span></div>`;
 }
 function rhAva(g, p) {
-  let fp = '';
-  try {
-    fp = JSON.stringify((window.chars || {})[p] || 0);
-  } catch (e) {
-    report(e);
-  }
+  let fp = JSON.stringify((window.chars || {})[p] || 0);
   const k = p + '|' + (g.status === 'done' ? g.winner : '') + '|' + fp,
     c = ui.g.rhAvC || (ui.g.rhAvC = {});
   return c[k] || (c[k] = ava(p));
@@ -442,7 +437,7 @@ function rhUI(g, opts) {
 const rhSnapKey = g => 'gn-rh-' + g.id + '-' + me;
 function rhSnapGet(g) {
   try {
-    const v = localStorage.getItem(rhSnapKey(g));
+    const v = Saved.get(rhSnapKey(g));
     return v ? JSON.parse(v) : null;
   } catch (_) {
     return null;
@@ -450,7 +445,7 @@ function rhSnapGet(g) {
 }
 function rhSnapSet(g) {
   try {
-    localStorage.setItem(rhSnapKey(g), JSON.stringify({ id: g.id, p1: g.pawns.p1, p2: g.pawns.p2 }));
+    Saved.set(rhSnapKey(g), JSON.stringify({ id: g.id, p1: g.pawns.p1, p2: g.pawns.p2 }));
   } catch (e) {
     report(e);
   }
@@ -477,18 +472,10 @@ function rhCardNow(n, c) {
   return true;
 }
 function rhCardSnd() {
-  try {
-    gnFx('thwip');
-    setTimeout(() => {
-      try {
-        gnFx('tok', { pitch: 1.5, vol: 0.5 });
-      } catch (e) {
-        report(e);
-      }
-    }, 385);
-  } catch (e) {
-    report(e);
-  }
+  gnFx('thwip');
+  setTimeout(() => {
+    gnFx('tok', { pitch: 1.5, vol: 0.5 });
+  }, 385);
 }
 function rhWarm(g) {
   if (RH_WARMED) return;
@@ -529,16 +516,16 @@ function rhWarm(g) {
      * connected or started
      */
     jobs.push(() => {
-      if (GN_SND.muted) return;
+      if (SoundState.muted) return;
       const C = window.AudioContext || window.webkitAudioContext;
       if (!C) return;
-      const A = window.__gnAC || (window.__gnAC = new C());
+      const A = sharedAudio();
       A.createGain();
       A.createOscillator();
     });
     jobs.push(() => {
-      const A = window.__gnAC;
-      if (!A || GN_SND.muted) return;
+      const A = SoundState.context;
+      if (!A || SoundState.muted) return;
       A.createBufferSource();
       A.createBiquadFilter();
       A.createBuffer(1, 256, A.sampleRate);
@@ -691,7 +678,7 @@ G.race = {
       ui.g.rhCyc = null;
       if (fresh && can)
         try {
-          const sv = JSON.parse(sessionStorage.getItem('gn-rh-ui') || 'null'),
+          const sv = JSON.parse(Visit.get('gn-rh-ui') || 'null'),
             ok = v => v == null || (Number.isInteger(v) && v >= 0 && v < 4);
           if (sv && sv.id === g.id && sv.me === me && sv.sk === sk && ok(sv.sel) && ok(sv.first)) {
             ui.g.rhSel = sv.sel;
@@ -789,7 +776,7 @@ G.race = {
             `<circle class="rhhit" cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="${ui.rhHR || '19.5'}" data-act="race-move" data-o="${m.oi}"/>`,
         ),
     ].join('');
-    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window['gnMk' + 'X'] || ((k, h) => h))('rhst', rhStatic(g))}
+    const svg = `<svg viewBox="0 0 320 320" role="img" aria-label="Sorry! board"><defs><radialGradient id="rhPg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>${(window.markPiece || ((k, h) => h))('rhst', rhStatic(g))}
       <g class="rhmks">${marks}</g>${order.map(pawnG).join('')}<g class="rhtgs" style="pointer-events:none">${tags}</g><text visibility="hidden" x="160" y="160" text-anchor="middle" font-size="10.6" font-weight="900" font-family="Nunito,Arial,sans-serif" aria-hidden="true">+0123456789 −1 swap bump</text><g class="rhhits">${hits}</g><g class="rhfxg" style="pointer-events:none"></g></svg>`;
     const ck = g.card == null ? null : deck.length + ':' + g.card,
       flip0 = ck && ck !== ui.g.rhCK;
@@ -814,7 +801,7 @@ G.race = {
         : sent
           ? '<span class="rhcap sent">Sent</span>'
           : `<span class="rhcap">${nm(g.turn)}’s turn</span>`;
-    const mk = window['gnMk' + 'X'] || ((k, h) => h);
+    const mk = window.markPiece || ((k, h) => h);
     const hsp =
       can && g.card != null && !dead && splits.length > 1 && !ui.rhFloat
         ? `<div class="rhsplit rhsphud">${splits.map(k => `<button class="opt" data-act="race-split" data-k="${k}" aria-pressed="${ui.g.rhSplit === k}">${k === 7 ? 'Move 7' : k + '+' + (7 - k)}</button>`).join('')}</div>`
@@ -962,16 +949,8 @@ G.race = {
           tg = pw.querySelector('.rhsq');
           kf = [0, -1.7, 1.7, -1, 0].map(x => ({ transform: `translateX(${x}px) scale(1.18)` }));
         }
-        try {
-          gnFx('tok', { pitch: 0.6, vol: 0.45 });
-        } catch (e) {
-          report(e);
-        }
-        try {
-          if (tg && tg.animate && !GN_RM) tg.animate(kf, { duration: 240, easing: 'ease-out' });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: 0.6, vol: 0.45 });
+        if (tg && tg.animate && !GN_RM) tg.animate(kf, { duration: 240, easing: 'ease-out' });
       });
     }
     if (bd && !bd._dz) {
@@ -986,18 +965,10 @@ G.race = {
     }
     if (sc.querySelector('.rhpile .rhcard.flip') && ui.g.rhFlipS !== ui.g.rhCK) {
       ui.g.rhFlipS = ui.g.rhCK;
-      try {
-        gnFx('thwip');
-        setTimeout(() => {
-          try {
-            gnFx('tok', { pitch: 1.5, vol: 0.5 });
-          } catch (e) {
-            report(e);
-          }
-        }, 400);
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thwip');
+      setTimeout(() => {
+        gnFx('tok', { pitch: 1.5, vol: 0.5 });
+      }, 400);
     }
     try {
       const k = JSON.stringify({
@@ -1011,7 +982,7 @@ G.race = {
       });
       if (ui.rhUiS !== k) {
         ui.rhUiS = k;
-        sessionStorage.setItem('gn-rh-ui', k);
+        Visit.set('gn-rh-ui', k);
       }
     } catch (e) {
       report(e);
@@ -1032,11 +1003,7 @@ G.race = {
       if (ui.g.rhAutoK !== k) {
         ui.g.rhAutoK = k;
         setTimeout(() => {
-          try {
-            gnFx('thunk');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thunk');
         }, 540);
         setTimeout(() => {
           const g2 = cur();
@@ -1094,19 +1061,11 @@ G.race = {
   async act(a, t, g) {
     if (a === 'race-start' || a === 'race-again') return this.start();
     ui.g.rhActT = performance.now();
-    try {
-      const ae = document.activeElement;
-      if (ae && ae !== document.body && ae.blur && ae.closest && ae.closest('#view')) ae.blur();
-    } catch (e) {
-      report(e);
-    }
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && ae.blur && ae.closest && ae.closest('#view')) ae.blur();
     if (g && g.turn === me && g.status === 'active' && RH_MOVE.run && a === 'race-draw' && g.card == null) {
       ui.g.rhQ = g.id;
-      try {
-        gnFx('tick');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('tick');
       return;
     }
     if (!g || g.turn !== me || g.status !== 'active' || RH_MOVE.run) return;
@@ -1117,11 +1076,7 @@ G.race = {
       ui.g.rhSel = +t.dataset.i;
       rhQuick();
       rhNF(() => {
-        try {
-          gnFx('plip');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('plip');
       });
       return;
     }
@@ -1130,11 +1085,7 @@ G.race = {
       ui.g.rhFirst = +t.dataset.i;
       rhQuick();
       rhNF(() => {
-        try {
-          gnFx('plip', { pitch: 1.15 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('plip', { pitch: 1.15 });
       });
       return;
     }
@@ -1145,11 +1096,7 @@ G.race = {
       ui.g.rhSel = null;
       rhQuick();
       rhNF(() => {
-        try {
-          gnFx('tok', { pitch: 1.2 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: 1.2 });
       });
       return;
     }
@@ -1159,11 +1106,7 @@ G.race = {
       else ui.g.rhSel = null;
       rhQuick();
       rhNF(() => {
-        try {
-          gnFx('tok', { pitch: 0.8 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: 0.8 });
       });
       return;
     }
@@ -1179,11 +1122,7 @@ G.race = {
       if (g.card === 7) ui.g.rhSplit = o.moves && o.moves.length === 2 ? Math.max(o.parts[0], o.parts[1]) : 7;
       rhQuick();
       rhNF(() => {
-        try {
-          gnFx('tok', { pitch: 1.1 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: 1.1 });
       });
       return;
     }
@@ -1215,28 +1154,16 @@ G.race = {
             });
         if (hold) drag = { rh: 1 };
         await nf();
-        try {
-          navigator.vibrate && navigator.vibrate(8);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate(8);
         if (!RH_WARMED || RH_WARMED < 2) {
           RH_WARMED = 2;
           await nf();
         }
-        try {
-          rhCardSnd();
-        } catch (e) {
-          report(e);
-        }
+        rhCardSnd();
         await nf();
         if (hold && drag && drag.rh) drag = null;
       } else {
-        try {
-          navigator.vibrate && navigator.vibrate(8);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate(8);
       }
       await upd(g, { deck, card: c, ms: rhMs, msg: `${nameOf(me)} drew ${rhCardName(c)}` });
       return;
@@ -1263,17 +1190,10 @@ G.race = {
       }
       const pr = store.update(g.id, patch);
       rhNF(() => {
-        try {
-          gnSfx('tap');
-        } catch (e) {
-          report(e);
+        gnSfx('tap');
+        if (fxv) {
+          navigator.vibrate(fxv);
         }
-        if (fxv)
-          try {
-            navigator.vibrate && navigator.vibrate(fxv);
-          } catch (e) {
-            report(e);
-          }
       });
       await pr;
     };
@@ -1411,11 +1331,7 @@ function rhAnimate(g, movers, bumped, settle) {
         place(e, x, y, h, sx, sy);
 
         if (u >= 1) {
-          try {
-            gnFx(s.k === 'step' ? 'tick' : 'clack', { pitch: s.k === 'step' ? 1 + si * 0.04 : 1 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx(s.k === 'step' ? 'tick' : 'clack', { pitch: s.k === 'step' ? 1 + si * 0.04 : 1 });
           si++;
           t = 0;
           if (si >= list.length) {
@@ -1424,12 +1340,9 @@ function rhAnimate(g, movers, bumped, settle) {
             if (vEnd === 105) rhHomeFx(e);
             return res();
           }
-          if (list[si].k === 'glide')
-            try {
-              gnFx('whoosh');
-            } catch (e) {
-              report(e);
-            }
+          if (list[si].k === 'glide') {
+            gnFx('whoosh');
+          }
         }
         requestAnimationFrame(tick);
       };
@@ -1466,12 +1379,8 @@ function rhAnimate(g, movers, bumped, settle) {
       } else for (const m of movers) await run(el(m.p, m.i), segs(m), m.b);
       if (bumped.length && RH_MOVE.run === run0) {
         if (fx) rhFx(fx, 'SORRY!', 'bump');
-        try {
-          gnFx('boing');
-          gnImpact('light');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('boing');
+        gnImpact('light');
         try {
           const hitp = new Set(bumped.map(m => m.p)),
             mp = movers.length ? movers[0].p : other(bumped[0].p);
@@ -1485,11 +1394,7 @@ function rhAnimate(g, movers, bumped, settle) {
         } catch (e) {
           report(e);
         }
-        try {
-          navigator.vibrate && navigator.vibrate([25, 40, 25]);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate([25, 40, 25]);
         bumped.forEach(m => {
           const [x, y] = rhPos(g, m.p, m.a, m.i);
           place(el(m.p, m.i), x, y, 0, 1.3, 0.7);
@@ -1541,7 +1446,7 @@ function rhQuick() {
   const g = cur(),
     v = document.getElementById('view'),
     T = G.race,
-    M = window.gnMorph;
+    M = window.morphInto;
   if (drag) {
     ui.needRender = true;
     return;
@@ -1713,12 +1618,8 @@ function rhReact(p, kind, md) {
       rhFaceSet(pf, p, kind === 'cheer' ? 'cheer' : kind === 'ouch' ? 'shocked' : 'pout');
       clearTimeout(RH_RT[p]);
       RH_RT[p] = setTimeout(() => {
-        try {
-          const p2 = document.querySelector(sel);
-          if (p2) rhFaceSet(p2, p, '');
-        } catch (e) {
-          report(e);
-        }
+        const p2 = document.querySelector(sel);
+        if (p2) rhFaceSet(p2, p, '');
       }, 1300 + md);
     }
     if (GN_RM) return;
@@ -1794,25 +1695,13 @@ function rhHomeFx(e) {
   }
   RH_HOLD = performance.now() + 330;
   RH_HF = performance.now();
-  try {
-    gnSparkle(e, 10);
-  } catch (e) {
-    report(e);
-  }
+  gnSparkle(e, 10);
   rhNF(() => {
-    try {
-      gnFx('note', { pitch: 1.5 });
-      setTimeout(() => {
-        try {
-          gnFx('note', { pitch: 2 });
-        } catch (e) {
-          report(e);
-        }
-      }, 90);
-      navigator.vibrate && navigator.vibrate(18);
-    } catch (e) {
-      report(e);
-    }
+    gnFx('note', { pitch: 1.5 });
+    setTimeout(() => {
+      gnFx('note', { pitch: 2 });
+    }, 90);
+    navigator.vibrate(18);
     rhNF(() => {
       try {
         const p = (e.id || '').split('-')[1],
@@ -1836,8 +1725,8 @@ function rhHomeFx(e) {
 }
 /* the result card waits for the last pawn to finish (and a short Home beat) */
 setTimeout(() => {
-  const prev = window.__resHold;
-  window.__resHold = g =>
+  const prev = window.holdResultCard;
+  window.holdResultCard = g =>
     g && g.type === 'race' ? !!RH_MOVE.run || performance.now() < RH_HOLD : prev ? prev(g) : false;
 }, 0);
 function rhFx(fx, txt, cls) {

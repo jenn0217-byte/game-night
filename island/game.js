@@ -7,7 +7,7 @@ import { initIX } from './interact.js'; // the body uses the furniture
 import { initBuild, outModel, TROOM } from './build.js'; // building together
 import { itemIcon } from './ui.js';
 import { initIsle } from './isle.js'; // Sunset Isle, the boat, the waterfall cave
-const R = window.ISLR;
+const R = window.IslandRules;
 // procedural furniture for Lavi things (also used for the shop pictures)
 export function makeSpecial(T, kind, col) {
   const g = new T.Group(),
@@ -133,13 +133,13 @@ export async function startIsland(o) {
    * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading
    * in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest
    * spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more
-   * colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 =
+   * colour, soft vignette). Knob window.sceneLook: 0 = off (old look), 1 = light (no shading pass), 2 =
    * full. Default: 2 on the TV, 1 on the phone.
    */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => {
-      const v = window.__gfx;
+      const v = window.sceneLook;
       return v != null
         ? +v
         : GA.gfxLvl != null
@@ -282,7 +282,7 @@ export async function startIsland(o) {
       c1 = mk(w >> 2, h >> 2);
       c2 = mk(w >> 2, h >> 2);
     };
-    // a soft rim of light around characters, and optional no-outline look (window.__gfxInk = 0)
+    // a soft rim of light around characters, and optional no-outline look (window.outlineAmount = 0)
     const RIM = '#include <opaque_fragment>';
     const rimify = m => {
       if (
@@ -314,7 +314,7 @@ export async function startIsland(o) {
     };
     GA.gfxLook = scn => {
       const night = !!(scn.fog && scn.fog.color && scn.fog.color.getHSL({}).l < 0.3),
-        ink = night ? 1 : window.__gfxInk != null ? +window.__gfxInk : 0;
+        ink = night ? 1 : window.outlineAmount != null ? +window.outlineAmount : 0;
       scn.traverse(o => {
         if (!o.isMesh) return;
         let f = o;
@@ -349,18 +349,18 @@ export async function startIsland(o) {
       if (sc !== scene || R.getRenderTarget() !== null || !L || (R.getScissorTest && R.getScissorTest()))
         return r0(sc, cam); /* split screens keep the plain look */
       try {
-        if (!GA._g3 && GA.gfx3 && window.__gf) {
+        if (!GA._g3 && GA.gfx3 && window.currentWorld) {
           GA._g3 = 1;
           try {
-            GA.gfx3(R, T, sc, window.__gf());
+            GA.gfx3(R, T, sc, window.currentWorld());
           } catch (e) {
             console.warn('gfx3', e);
           }
         }
-        if (!GA._g4 && GA.gfx4 && window.__gf) {
+        if (!GA._g4 && GA.gfx4 && window.currentWorld) {
           GA._g4 = 1;
           try {
-            GA.gfx4(R, T, sc, window.__gf());
+            GA.gfx4(R, T, sc, window.currentWorld());
           } catch (e) {
             console.warn('gfx4', e);
           }
@@ -431,21 +431,22 @@ export async function startIsland(o) {
         u.tD.value = main.depthTexture;
         u.uPI.value.copy(cam.projectionMatrixInverse);
         const day = !(sc.fog && sc.fog.color && sc.fog.color.getHSL({}).l < 0.3);
-        u.uHa.value = window.__gfxHz != null ? +window.__gfxHz : GA.gfxHz != null ? GA.gfxHz : 0;
+        u.uHa.value = window.hazeAmount != null ? +window.hazeAmount : GA.gfxHz != null ? GA.gfxHz : 0;
         if (sc.fog && sc.fog.color)
           u.uHz.value.copy(sc.fog.color).lerp(new T.Color(day ? '#ffffff' : '#000000'), day ? 0.35 : 0);
-        u.uSh.value = window.__gfxSh != null ? +window.__gfxSh : GA.gfxSh != null ? GA.gfxSh : L >= 2 ? 0.45 : 0.25;
-        u.uDs.value = window.__gfxDs != null ? +window.__gfxDs : GA.gfxDs || 1;
-        u.uDof.value = window.__gfxDof != null ? +window.__gfxDof : GA.gfxDof != null ? GA.gfxDof : 0;
-        if (!day && window.__gfxBl == null && GA.gfxBl == null) u.uBl.value = 0.18;
+        u.uSh.value =
+          window.shadowLevel != null ? +window.shadowLevel : GA.gfxSh != null ? GA.gfxSh : L >= 2 ? 0.45 : 0.25;
+        u.uDs.value = window.sceneDetail != null ? +window.sceneDetail : GA.gfxDs || 1;
+        u.uDof.value = window.depthBlur != null ? +window.depthBlur : GA.gfxDof != null ? GA.gfxDof : 0;
+        if (!day && window.bloomAmount == null && GA.gfxBl == null) u.uBl.value = 0.18;
         u.uTint.value.set(day ? '#7d88b8' : '#5a4f8a');
         u.t.value = main.texture;
         u.tA.value = aoT.texture;
         u.tB.value = b2.texture;
-        u.uAO.value = L >= 2 ? (window.__gfxAO != null ? +window.__gfxAO : 0.55) : 0;
-        u.uBl.value = window.__gfxBl != null ? +window.__gfxBl : GA.gfxBl != null ? GA.gfxBl : 0.15;
+        u.uAO.value = L >= 2 ? (window.cornerShade != null ? +window.cornerShade : 0.55) : 0;
+        u.uBl.value = window.bloomAmount != null ? +window.bloomAmount : GA.gfxBl != null ? GA.gfxBl : 0.15;
         u.uEx.value = R.toneMappingExposure;
-        u.uSat.value = window.__gfxSat != null ? +window.__gfxSat : 1.08;
+        u.uSat.value = window.colorStrength != null ? +window.colorStrength : 1.08;
         u.uTx.value.set(2 / W0, 2 / H0);
         u.uDbg.value = window.__gfxDbg ? 1 : 0;
         pass(coM, null);
@@ -454,7 +455,7 @@ export async function startIsland(o) {
           GA.gfxErr = 1;
           console.warn('gfx', e);
         }
-        window.__gfx = 0;
+        window.sceneLook = 0;
         R.setRenderTarget(null);
         r0(sc, cam);
       }
@@ -532,7 +533,7 @@ export async function startIsland(o) {
   fill.position.set(10, 6, -6);
   sc.add(fill);
   const Wd = await buildWorld({ T, sc, BGU, GLTFLoader, KP: o.KP, lite: !TV });
-  const { hAt, isl, rd, put, inkify, cvt, PLAZA, HOUSE, SHOP, GARDEN, PIER, CAMP, POND, POND2, LV, C_H, river } = Wd;
+  const { hAt, isl, rd, put, inkify, cvt, PLAZA, HOUSE, SHOP, GARDEN, PIER, CAMP, POND, POND2, LV, C_H } = Wd;
   let WATERM = null;
   sc.traverse(x => {
     if (
@@ -559,8 +560,7 @@ export async function startIsland(o) {
   };
   const topL = el('ipill itime'),
     topR = el('ipill itok'),
-    toast = el('itoast'),
-    lab = {};
+    toast = el('itoast');
   toast.style.opacity = 0;
   let toastT = 0;
   function say(html, ms, col) {
@@ -1511,7 +1511,7 @@ export async function startIsland(o) {
 
   /* players */
   const P = new Map(); // id -> player
-  const toon = c => c; // characters come in as {c3} or a saved maker look
+  // characters come in as {c3} or a saved maker look
   async function addPlayer(id, info) {
     const ch = info.ch || { c3: info.c3 };
     await G.preload(ch);
@@ -1922,7 +1922,7 @@ export async function startIsland(o) {
   function sky(dt) {
     const d = now(),
       h = d.getHours() + d.getMinutes() / 60;
-    let k;
+
     // blend between morning, day, evening, night
     const key =
       h < 5
@@ -2131,7 +2131,7 @@ export async function startIsland(o) {
 
   /* garden plots */
   const plots = Wd.PLOTS.map((p, i) => ({ i, x: p[0], z: p[1], g: null, k: '' }));
-  const flowerCache = {};
+
   const MOUND = {
     geo: new T.SphereGeometry(0.2, 14, 8, 0, 6.3, 0, Math.PI / 2),
     mat: new T.MeshStandardMaterial({ color: 0x8a5a3a, roughness: 1 }),
@@ -2810,10 +2810,7 @@ export async function startIsland(o) {
     sc.add(m);
     rings.push({ m, t: 0, s: (sc0 || 1) * (big ? 2.2 : 1.2) });
   }
-  const fishIcon = col => {
-    const c = '#' + col.toString(16).padStart(6, '0');
-    return `<svg viewBox="0 0 64 40" width="64"><ellipse cx="30" cy="20" rx="22" ry="13" fill="${c}" stroke="#2a1c38" stroke-width="3"/><path d="M50 20 L62 8 L62 32 Z" fill="${c}" stroke="#2a1c38" stroke-width="3"/><circle cx="18" cy="17" r="3.5" fill="#2a1c38"/></svg>`;
-  };
+
   function holdUp(pl, col, kind) {
     // the catch is held up over the head, Animal Crossing style
     if (pl.held) sc.remove(pl.held.g);
@@ -2952,10 +2949,6 @@ export async function startIsland(o) {
   }
   const esc = x =>
     String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  function showOver(pl, html) {
-    pl.over = el('iover', html);
-    pl.overT = performance.now() + 1800;
-  }
 
   /* sounds (the app's soft kit when there is one) */
   /*
@@ -2967,7 +2960,7 @@ export async function startIsland(o) {
     if (AMB.on) return;
     let A = null;
     try {
-      A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+      A = window.soundContext || (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
     } catch (_) {}
     if (!A) return;
     try {
@@ -3034,9 +3027,9 @@ export async function startIsland(o) {
     const now = A.currentTime;
     let muted = false;
     try {
-      muted = !!(window.LSK && LSK.muted && LSK.muted());
+      muted = !!(window.SoundKit && SoundKit.muted && SoundKit.muted());
     } catch (_) {}
-    const vol = muted ? 0 : 0.55 * ((window.LSK && LSK.vol) || 1);
+    const vol = muted ? 0 : 0.55 * ((window.SoundKit && SoundKit.vol) || 1);
     const pls = [...P.values()];
     let shore = 0,
       fire = 0;
@@ -3084,11 +3077,11 @@ export async function startIsland(o) {
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev =>
     window.addEventListener(ev, ambStart, { once: true, passive: true }),
   );
-  if (window.__gnAC) setTimeout(ambStart, 500);
+  if (window.soundContext) setTimeout(ambStart, 500);
   function sfx(n) {
     try {
-      if (window.LSK && LSK.play)
-        LSK.play({ catch: 'win', bite: 'tick', pick: 'pop', buy: 'coin', pet: 'pop', step: '' }[n] || 'pop');
+      if (window.SoundKit && SoundKit.play)
+        SoundKit.play({ catch: 'win', bite: 'tick', pick: 'pop', buy: 'coin', pet: 'pop', step: '' }[n] || 'pop');
     } catch (_) {}
   }
 
@@ -3201,39 +3194,7 @@ export async function startIsland(o) {
     return null;
   }
   /* sit on your own sofas, chairs and beds */
-  function furnSeat(pl) {
-    let best = null,
-      bd = 0.8;
-    for (const [u, m] of room.items) {
-      const F = R.byId(R.FURN, m.it);
-      if (!F || F[8] !== 1 || !m.g.visible || (deco && deco.u === u)) continue;
-      const b = new T.Box3().setFromObject(m.g);
-      const ex = Math.max(b.min.x - pl.x, 0, pl.x - b.max.x),
-        ez = Math.max(b.min.z - pl.z, 0, pl.z - b.max.z),
-        d = Math.hypot(ex, ez);
-      if (d < bd) {
-        bd = d;
-        best = { m, F, b };
-      }
-    }
-    if (!best) return null;
-    const { m, F, b } = best,
-      ry = m.g.rotation.y,
-      c = b.getCenter(new T.Vector3()),
-      sz = b.getSize(new T.Vector3());
-    const bed = /^bed/.test(F[0]);
-    const sxv = Math.cos(ry),
-      szv = -Math.sin(ry),
-      half = Math.max(0, (Math.abs(sxv) > 0.5 ? sz.x : sz.z) / 2 - 0.38);
-    let along = (pl.x - c.x) * sxv + (pl.z - c.z) * szv;
-    along = Math.max(-half, Math.min(half, along));
-    const fwd = bed ? 0 : 0.1;
-    return {
-      k: 'sit',
-      s: [c.x + sxv * along + Math.sin(ry) * fwd, c.z + szv * along + Math.cos(ry) * fwd, ry, bed ? 'bed' : 'furn'],
-      txt: bed ? 'Sit on the bed' : 'Sit',
-    };
-  }
+
   function pressA(id) {
     const pl = P.get(id);
     if (!pl) return;
@@ -3548,7 +3509,7 @@ export async function startIsland(o) {
     if (!ua || !fa) return;
     const sh = ua.getWorldPosition(new T.Vector3());
     const d = target.clone().sub(sh);
-    const L = d.length();
+
     const up = new T.Vector3(0, 1, 0);
     const side0 = new T.Vector3()
       .crossVectors(d, up)
@@ -4654,7 +4615,7 @@ export async function startIsland(o) {
     if (TR) mode = TR.mode;
     let rel = lavi.h - Math.atan2(cam.position.x - lavi.x, cam.position.z - lavi.z);
     rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    const ar = Math.abs(rel);
+
     const view = 'a' + ((((Math.round(rel / (Math.PI / 4)) * (LA.meta.sgn || 1)) % 8) + 8) % 8);
     const mirror = false;
     if (TR && TR.view) setLaviFrame('sit', TR.view, 0, false);
@@ -5629,7 +5590,7 @@ export async function startIsland(o) {
         MRG.snap = null;
         MRG.keep = keep.size;
         if (/[?&]nomerge\b/.test(location.search)) {
-          if (SOLO) window.__ISLM = { off: 1 };
+          if (SOLO) window.islandLoader = { off: 1 };
         } else {
           MRG.gen = mrgRun(keep);
           MRG.st = 2;
@@ -5637,7 +5598,7 @@ export async function startIsland(o) {
       } catch (e) {
         console.warn('islmerge', e);
         MRG.st = 3;
-        if (SOLO) window.__ISLM = { err: String(e) };
+        if (SOLO) window.islandLoader = { err: String(e) };
       }
       return;
     }
@@ -5649,7 +5610,7 @@ export async function startIsland(o) {
           const v = r.value;
           if (!v) {
             MRG.st = 3;
-            if (SOLO) window.__ISLM = { fail: 1 };
+            if (SOLO) window.islandLoader = { fail: 1 };
             return;
           }
           MRG.st = 4;
@@ -5658,7 +5619,7 @@ export async function startIsland(o) {
             const i = v.swap();
             i.kept = MRG.keep;
             MRG.st = 3;
-            if (SOLO) window.__ISLM = i;
+            if (SOLO) window.islandLoader = i;
           };
           let p = null;
           try {
@@ -5671,7 +5632,7 @@ export async function startIsland(o) {
         console.warn('islmerge', e);
         MRG.st = 3;
         MRG.gen = null;
-        if (SOLO) window.__ISLM = { err: String(e) };
+        if (SOLO) window.islandLoader = { err: String(e) };
       }
     }
   }
@@ -5813,7 +5774,6 @@ export async function startIsland(o) {
     nightTick(dt, night);
     shootTick(dt, night);
     if (deco) {
-      const p = deco.pl;
       const gx = deco.x,
         gz = deco.z;
       deco.ring.position.set(gx, 0.02, gz);
@@ -6162,7 +6122,7 @@ export async function startIsland(o) {
     plant(id, f, col) {
       const pl = P.get(id);
       closePanel(id);
-      const pd = pl && pl.panelData;
+
       if (!pl) return;
       const n = nearest(pl);
       if (n && n.k === 'plant') {

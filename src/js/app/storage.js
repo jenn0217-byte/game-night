@@ -1,49 +1,32 @@
 const P = ['p1', 'p2'],
   other = p => (p === 'p1' ? 'p2' : 'p1');
 /* default names */ let names =
-  ((window.GN_DEFN = (() => {
-    let L = null;
-    try {
-      L = localStorage.getItem('gn-legacy-names');
-      if (L === null) {
-        L = localStorage.getItem('gn2-me') ? '1' : '0';
-        localStorage.setItem('gn-legacy-names', L);
-      }
-    } catch (e) {
-      report(e);
+  ((window.defaultNames = (() => {
+    let L = Saved.get('gn-legacy-names');
+    if (L === null) {
+      L = Saved.get('gn2-me') ? '1' : '0';
+      Saved.set('gn-legacy-names', L);
     }
     return L === '1' ? { p1: 'Jen', p2: 'Krystal' } : { p1: 'Player 1', p2: 'Player 2' };
   })()),
-  { ...window.GN_DEFN });
+  { ...window.defaultNames });
 let me = null;
-try {
-  me = localStorage.getItem('gn2-me');
-} catch (e) {
-  report(e);
-}
+me = Saved.get('gn2-me');
 if (!P.includes(me)) me = null;
 let games = [],
   route = { screen: 'home', id: null },
   shared = false,
   drag = null;
 let practice = false;
-try {
-  practice = localStorage.getItem('gn2-practice-on') === '1';
-} catch (e) {
-  report(e);
-}
-try {
-  if (practice && localStorage.getItem('gn-vb-auto') !== '1') {
-    practice = false;
-    localStorage.setItem('gn2-practice-on', '0');
-    const r = localStorage.getItem('gn2-real-me');
-    if (r === 'p1' || r === 'p2') {
-      me = r;
-      localStorage.setItem('gn2-me', r);
-    }
+practice = Saved.get('gn2-practice-on') === '1';
+if (practice && Saved.get('gn-vb-auto') !== '1') {
+  practice = false;
+  Saved.set('gn2-practice-on', '0');
+  const r = Saved.get('gn2-real-me');
+  if (r === 'p1' || r === 'p2') {
+    me = r;
+    Saved.set('gn2-me', r);
   }
-} catch (e) {
-  report(e);
 }
 const ui = {
   modal: null,
@@ -76,7 +59,7 @@ const shuffle = a => {
   }
   return a;
 };
-const now = () => Date.now() + (window.GN_CLK || 0);
+const now = () => Date.now() + (window.clockOffset || 0);
 const nameOf = p => names[p] || (p === 'p1' ? 'Player 1' : 'Player 2');
 const nm = p => esc(nameOf(p));
 const ini = p => esc(nameOf(p).charAt(0).toUpperCase());
@@ -138,18 +121,14 @@ function fbLoad(src) {
 const FBC = {};
 let FBL = null;
 /* finished games wait on this phone (localStorage) until the shared history has them */
-const GNOUT = {
+const GameOutbox = {
   K: 'gn-outbox',
   rd() {
-    try {
-      return JSON.parse(localStorage.getItem(this.K) || '{}') || {};
-    } catch (_) {
-      return {};
-    }
+    return Saved.json(this.K, {});
   },
   wr(o) {
     try {
-      Object.keys(o).length ? localStorage.setItem(this.K, JSON.stringify(o)) : localStorage.removeItem(this.K);
+      Object.keys(o).length ? Saved.set(this.K, JSON.stringify(o)) : Saved.remove(this.K);
     } catch (e) {
       report(e);
     }
@@ -175,7 +154,7 @@ const GNOUT = {
     if (!m || !x || x.status !== 'done') return go();
     const k = m[1] + '/' + m[2];
     this.put(k, op, x);
-    const t = this.rd()[k];
+
     return Promise.resolve()
       .then(go)
       .then(
@@ -198,7 +177,7 @@ const GNOUT = {
     if (this.busy) return;
     const o = this.rd(),
       L = Object.keys(o).filter(k => all || Date.now() - o[k].at > 12000);
-    if (!L.length || !window.GN_FB) return;
+    if (!L.length || !window.firebaseTools) return;
     this.busy = 1;
     try {
       for (const k of L) {
@@ -236,10 +215,10 @@ const GNOUT = {
     }
   },
 };
-window.GNOUT = GNOUT;
-setTimeout(() => GNOUT.flush(1), 5000);
-setInterval(() => GNOUT.flush(), 45000);
-addEventListener('online', () => setTimeout(() => GNOUT.flush(), 13000));
+window.GameOutbox = GameOutbox;
+setTimeout(() => GameOutbox.flush(1), 5000);
+setInterval(() => GameOutbox.flush(), 45000);
+addEventListener('online', () => setTimeout(() => GameOutbox.flush(), 13000));
 async function fbDb(rk) {
   rk = rk || window.GN_ROOM || 'main';
   if (FBC[rk]) return FBC[rk];
@@ -251,7 +230,7 @@ async function fbDb(rk) {
         await fbLoad(v + 'firebase-firestore-compat.js');
       })();
     await FBL;
-    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.GN_FB),
+    const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.firebaseTools),
       fs = firebase.firestore(app),
       root = fs.collection('gn').doc(rk);
     const ref = p => {
@@ -289,20 +268,19 @@ async function fbDb(rk) {
       },
     });
     const wrapDoc = d => ({
-      create: x => gnFsCreate(fs, d, enc(x, false)),
+      create: x => createDocIfAbsent(fs, d, enc(x, false)),
       set: x => {
         const v = enc(x, false);
-        return GNOUT.watch(d, 'set', v, () => d.set(v));
+        return GameOutbox.watch(d, 'set', v, () => d.set(v));
       },
       update: x => {
         const v = enc(x, false);
-        return GNOUT.watch(d, 'up', v, () => d.set(v, { merge: true }));
+        return GameOutbox.watch(d, 'up', v, () => d.set(v, { merge: true }));
       },
       seat: (p, x) => d.set({ [p]: enc(x, false) }, { mergeFields: [p] }),
       onSnapshot: (f, e) => d.onSnapshot(s => f(wrapSnap(s)), e),
     });
-    window.__gnEnc = enc;
-    window.__gnDec = dec;
+
     return (FBC[rk] = {
       collection: n => {
         const c = ref(n);

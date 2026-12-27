@@ -1,5 +1,5 @@
-/* GNR shared react */
-const GNR = {
+/* Reactions shared react */
+const Reactions = {
   c: new Map(),
   ids: new WeakMap(),
   n: 0,
@@ -85,32 +85,24 @@ const GNR = {
     }
   },
   winBeat(g) {
-    try {
-      gnFx('thunk', { vol: 0.5 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thunk', { vol: 0.5 });
     if (!practice || !g || !g.winner || g.winner === 'tie') return;
     setTimeout(() => {
-      try {
-        const g2 = cur();
-        if (!g2 || g2.id !== g.id) return;
-        gnSfx('win');
-        gnConfetti(70);
-      } catch (e) {
-        report(e);
-      }
+      const g2 = cur();
+      if (!g2 || g2.id !== g.id) return;
+      gnSfx('win');
+      gnConfetti(70);
     }, 120);
   },
   holds: {},
   hold(type, fn) {
     this.holds[type] = fn;
     const put = () => {
-      const cur0 = window.__resHold;
+      const cur0 = window.holdResultCard;
       if (cur0 && cur0.__gnr) return;
       const prev = cur0;
       const w = g => {
-        const f = g && GNR.holds[g.type];
+        const f = g && Reactions.holds[g.type];
         if (f) {
           try {
             return !!f(g);
@@ -121,7 +113,7 @@ const GNR = {
         return prev ? prev(g) : false;
       };
       w.__gnr = 1;
-      window.__resHold = w;
+      window.holdResultCard = w;
     };
     setTimeout(put, 0);
     addEventListener('load', () => setTimeout(put, 0));

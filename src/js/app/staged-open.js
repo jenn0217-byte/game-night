@@ -1,6 +1,6 @@
 /* shell: staged game open + launch warm-up (opt-in: G[key].stage) */
 (() => {
-  const STG = (window.GNSTG = { runs: 0, log: [] });
+  const STG = (window.StagedOpen = { runs: 0, log: [] });
   const P = () => performance.now();
   const nf = fn => {
     let d = 0;
@@ -121,12 +121,8 @@
     setTimeout(poll, 0);
   });
   function bail() {
-    try {
-      const c = document.getElementById('gnstgc');
-      if (c) c.remove();
-    } catch (e) {
-      report(e);
-    }
+    const c = document.getElementById('gnstgc');
+    if (c) c.remove();
     try {
       const v = document.getElementById('view');
       if (v) v.classList.remove(...NCLS);
@@ -280,11 +276,7 @@
       } catch (e) {
         report(e);
       }
-      try {
-        document.querySelectorAll('body>.chres').forEach(e => e.remove());
-      } catch (e) {
-        report(e);
-      }
+      document.querySelectorAll('body>.chres').forEach(e => e.remove());
     });
     steps.push(() => {
       mark('home off');
@@ -492,13 +484,9 @@
     nf(next);
   }
   document.addEventListener('visibilitychange', () => {
-    try {
-      if (document.hidden && STG.run) {
-        const R = STG.run;
-        R.flush && R.flush();
-      }
-    } catch (e) {
-      report(e);
+    if (document.hidden && STG.run) {
+      const R = STG.run;
+      R.flush && R.flush();
     }
   });
 
@@ -645,11 +633,7 @@
     const d = STG.warmV;
     if (d) {
       STG.warmV = null;
-      try {
-        d.remove();
-      } catch (e) {
-        report(e);
-      }
+      d.remove();
     }
   };
   for (const ty of ['pointerdown', 'keydown', 'click']) addEventListener(ty, stop, true);

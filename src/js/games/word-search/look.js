@@ -1,29 +1,17 @@
 (() => {
-  const WSA = (window.WSA = window.WSA || {}),
-    WSC = (window.WSC = window.WSC || {}),
-    WSH = (window.WSH = {});
+  const WordSearchStart = (window.WordSearchStart = window.WordSearchStart || {}),
+    WordSearchLayout = (window.WordSearchLayout = window.WordSearchLayout || {}),
+    WordSearchHud = (window.WordSearchHud = {});
   const RM = () => {
-    try {
-      return !!GN_RM;
-    } catch (_) {
-      return false;
-    }
+    return !!GN_RM;
   };
   const fx = (k, o) => {
-    try {
-      if (!document.hidden) gnFx(k, o);
-    } catch (e) {
-      report(e);
-    }
+    if (!document.hidden) gnFx(k, o);
   };
   const buzz = p => {
-    try {
-      const ua = navigator.userActivation;
-      if (ua && !ua.hasBeenActive) return;
-      if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
-    } catch (e) {
-      report(e);
-    }
+    const ua = navigator.userActivation;
+    if (ua && !ua.hasBeenActive) return;
+    if (!document.hidden && navigator.vibrate) navigator.vibrate(p);
   };
   const scene = () => document.querySelector('#view>.wgw.ws.wsc');
 
@@ -35,44 +23,6 @@
     report(e);
   }
 
-  /* custom words: the note says only what still applies */
-  const CNOTE = {
-    easy: 'Your words, across and down only.',
-    med: 'Your words, with diagonals.',
-    hard: 'Your words, across, down and diagonal.',
-    expert: 'Your words, with fake starts.',
-  };
-  {
-    const modal0 = G.ws.modal;
-    G.ws.modal = function () {
-      let h = modal0.apply(this, arguments);
-      try {
-        const o = ui.opt.ws;
-        if (o && o.theme === 'custom' && CNOTE[o.diff])
-          h = h.replace(/(<p class="sub wsdnote">)[^<]*(<\/p>)/, '$1' + CNOTE[o.diff] + '$2');
-      } catch (e) {
-        report(e);
-      }
-      return h;
-    };
-  }
-
-  /* Home counts like the game's clock, on the second */
-  {
-    const sub0 = G.ws.sub;
-    G.ws.sub = function (g) {
-      let s = sub0.apply(this, arguments);
-      try {
-        if (g && g.status === 'active' && g.timer > 0 && g.endsAt && s.indexOf(' left') > 0) {
-          const k = Math.min(g.timer, Math.ceil(Math.max(0, g.endsAt - now()) / 1000));
-          s = s.replace(/\d+:\d\d left/, Math.floor(k / 60) + ':' + String(k % 60).padStart(2, '0') + ' left');
-        }
-      } catch (e) {
-        report(e);
-      }
-      return s;
-    };
-  }
   let hcT = 0;
   function homeClock() {
     clearTimeout(hcT);
@@ -97,7 +47,7 @@
     }
     if (next) hcT = setTimeout(homeClock, Math.ceil(next) + 3);
   }
-  WSH.homeClock = homeClock;
+  WordSearchHud.homeClock = homeClock;
   {
     around(render, (next, ...args) => {
       const r = next(...args);
@@ -110,18 +60,14 @@
     });
   }
   document.addEventListener('visibilitychange', () => {
-    try {
-      if (!document.hidden) homeClock();
-    } catch (e) {
-      report(e);
-    }
+    if (!document.hidden) homeClock();
   });
 
   /* the bar: one fixed slot left of "?", no "here" pill */
   const SLOT0 = '<span class="hq wsflag wsg-slot" aria-hidden="true"></span>';
-  if (WSC.head) {
-    const h0 = WSC.head;
-    WSC.head = function () {
+  if (WordSearchLayout.head) {
+    const h0 = WordSearchLayout.head;
+    WordSearchLayout.head = function () {
       let h = h0.apply(this, arguments);
       try {
         if (me && !practice) {
@@ -189,28 +135,16 @@
     return h;
   }
   {
-    const view0 = G.ws.view;
-    G.ws.view = function (g) {
-      const h0 = view0.apply(this, arguments);
-      let h = h0;
-      try {
-        if (g && g.id !== 'gnwarm0' && me) h = fix(g, h0);
-      } catch (_) {
-        h = h0;
-      }
-      if (h !== h0) {
-        try {
-          ui.g.wscHtml = h;
-        } catch (e) {
-          report(e);
-        }
-      }
-      return h;
-    };
+    wsOnHtml((html, g) => {
+      if (g.id === 'gnwarm0' || !me) return html;
+      const fixed = fix(g, html);
+      if (fixed !== html) ui.g.wscHtml = fixed;
+      return fixed;
+    });
   }
-  if (WSC.playHud) {
-    const p0 = WSC.playHud;
-    WSC.playHud = function (g) {
+  if (WordSearchLayout.playHud) {
+    const p0 = WordSearchLayout.playHud;
+    WordSearchLayout.playHud = function (g) {
       const H = p0.apply(this, arguments);
       try {
         if (H && H.sub && /^of \d+$/.test(H.sub[me] || '')) H.sub[me] = '';
@@ -315,7 +249,7 @@
     ui.g.wscHtml = null;
     return true;
   }
-  WSH.balance = balance;
+  WordSearchHud.balance = balance;
   function balSoon(g) {
     try {
       if (!g || g.type !== 'ws' || balOf(g)) return;
@@ -436,34 +370,26 @@
       report(e);
     }
   }
-  try {
-    if (typeof wsDot === 'function') {
-      around(wsDot, (next, ...args) => {
-        const [i, n] = args;
-        const r = next(...args);
-        try {
-          if (i == null) rays(null);
-          else rays(i, n);
-        } catch (e) {
-          report(e);
-        }
-        return r;
-      });
-    }
-  } catch (e) {
-    report(e);
+  if (typeof wsDot === 'function') {
+    around(wsDot, (next, ...args) => {
+      const [i, n] = args;
+      const r = next(...args);
+      try {
+        if (i == null) rays(null);
+        else rays(i, n);
+      } catch (e) {
+        report(e);
+      }
+      return r;
+    });
   }
   /* a drag that starts takes the beams away at once (the capsule shows the way then) */
   document.addEventListener(
     'pointerdown',
     e => {
-      try {
-        if (document.getElementById('wsg-rays') && e.target && e.target.closest && e.target.closest('#ws-board')) {
-          const el = document.getElementById('wsg-rays');
-          if (el) el.classList.add('off');
-        }
-      } catch (e) {
-        report(e);
+      if (document.getElementById('wsg-rays') && e.target && e.target.closest && e.target.closest('#ws-board')) {
+        const el = document.getElementById('wsg-rays');
+        if (el) el.classList.add('off');
       }
     },
     { capture: true, passive: true },
@@ -474,34 +400,22 @@
     document.addEventListener(
       ty,
       () => {
-        try {
-          if (!document.getElementById('wsg-rays')) return;
-          setTimeout(() => {
-            try {
-              const el = document.getElementById('wsg-rays');
-              if (el && ui.g && ui.g.wsStart != null && !drag) el.classList.remove('off');
-            } catch (e) {
-              report(e);
-            }
-          }, 0);
-        } catch (e) {
-          report(e);
-        }
+        if (!document.getElementById('wsg-rays')) return;
+        setTimeout(() => {
+          const el = document.getElementById('wsg-rays');
+          if (el && ui.g && ui.g.wsStart != null && !drag) el.classList.remove('off');
+        }, 0);
       },
       { capture: true, passive: true },
     );
 
   /* a miss gives nothing away */
-  try {
-    if (typeof wsbMiss === 'function') {
-      const m0 = instead(wsbMiss, function (d, geo, r, txt) {
-        if (r && (r.kind === 'short' || r.kind === 'long')) r = null;
-        return m0.call(this, d, geo, r, txt);
-      });
-      WSH.miss = 1;
-    }
-  } catch (e) {
-    report(e);
+  if (typeof wsbMiss === 'function') {
+    const m0 = instead(wsbMiss, function (d, geo, r, txt) {
+      if (r && (r.kind === 'short' || r.kind === 'long')) r = null;
+      return m0.call(this, d, geo, r, txt);
+    });
+    WordSearchHud.miss = 1;
   }
 
   /* the spent Hint button answers */
@@ -535,14 +449,10 @@
 
   /* the HUD row waits while a result card is up */
   const resSync = () => {
-    try {
-      const v = document.getElementById('view');
-      if (!v) return;
-      const on = !!document.querySelector('body>.chres');
-      if (v.classList.contains('gnres') !== on) v.classList.toggle('gnres', on);
-    } catch (e) {
-      report(e);
-    }
+    const v = document.getElementById('view');
+    if (!v) return;
+    const on = !!document.querySelector('body>.chres');
+    if (v.classList.contains('gnres') !== on) v.classList.toggle('gnres', on);
   };
   try {
     new MutationObserver(resSync).observe(document.body, { childList: true });
@@ -552,30 +462,19 @@
 
   /* after-hook: keep the small pieces in step with the page (no layout reads unless a new game has to be measured) */
   {
-    const after0 = G.ws.after;
-    G.ws.after = function (g) {
-      const r = after0.apply(this, arguments);
-      try {
-        hintSync();
-      } catch (e) {
-        report(e);
+    wsOnDraw(() => {
+      hintSync();
+    });
+    wsOnDraw(() => {
+      syncRays();
+    });
+    wsOnDraw(g => {
+      if (g && g.type === 'ws') {
+        syncSmall(g);
+        const R = window.StagedOpen && StagedOpen.run;
+        if (!(R && R.k === 'ws')) balSoon(g);
       }
-      try {
-        syncRays();
-      } catch (e) {
-        report(e);
-      }
-      try {
-        if (g && g.type === 'ws') {
-          syncSmall(g);
-          const R = window.GNSTG && GNSTG.run;
-          if (!(R && R.k === 'ws')) balSoon(g);
-        }
-      } catch (e) {
-        report(e);
-      }
-      return r;
-    };
+    });
   }
   {
     const act0 = G.ws.act;
@@ -583,7 +482,7 @@
       if (a === 'ws-hint' && g) {
         let st = '';
         try {
-          st = WSA.hintState ? WSA.hintState(g) : '';
+          st = WordSearchStart.hintState ? WordSearchStart.hintState(g) : '';
         } catch (e) {
           report(e);
         }
@@ -601,12 +500,8 @@
   document.addEventListener(
     'pointerdown',
     e => {
-      try {
-        const li = e.target && e.target.closest && e.target.closest('#view .wsc #ws-chips li');
-        chipD = li ? { li, x: e.clientX, y: e.clientY, t: performance.now() } : null;
-      } catch (_) {
-        chipD = null;
-      }
+      const li = e.target && e.target.closest && e.target.closest('#view .wsc #ws-chips li');
+      chipD = li ? { li, x: e.clientX, y: e.clientY, t: performance.now() } : null;
     },
     { capture: true, passive: true },
   );
@@ -615,13 +510,9 @@
     e => {
       const d = chipD;
       chipD = null;
-      try {
-        if (!d || !d.li.isConnected) return;
-        if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 700) return;
-        chipTap(d.li);
-      } catch (e) {
-        report(e);
-      }
+      if (!d || !d.li.isConnected) return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 700) return;
+      chipTap(d.li);
     },
     { capture: true, passive: true },
   );
@@ -655,5 +546,5 @@
       }
     }
   }
-  WSH.chipTap = chipTap;
+  WordSearchHud.chipTap = chipTap;
 })();

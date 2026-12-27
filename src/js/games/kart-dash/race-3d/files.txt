@@ -1,0 +1,12 @@
+(
+games/kart-dash/race-3d/loading
+games/kart-dash/race-3d/picture-finish
+games/kart-dash/race-3d/track-line
+games/kart-dash/race-3d/road-textures
+games/kart-dash/race-3d/roadside-models
+games/kart-dash/race-3d/world
+games/kart-dash/race-3d/scenery
+games/kart-dash/race-3d/racers
+games/kart-dash/race-3d/driving
+games/kart-dash/race-3d/race-view
+)

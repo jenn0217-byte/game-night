@@ -99,12 +99,8 @@
       S.score += 10;
       const q = Math.max(0, 1 - Math.abs(e - 0.94) / 0.18),
         tx = 50 + aim * 36;
-      try {
-        gnFx('thwip', { pitch: 1 + q * 0.3 });
-        gnImpact(pw > 0.7 ? 'medium' : 'light');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thwip', { pitch: 1 + q * 0.3 });
+      gnImpact(pw > 0.7 ? 'medium' : 'light');
       S.ball = {
         dir: -1,
         x0: S.me || 50,
@@ -117,7 +113,7 @@
   };
 })();
 
-/* Tennis rework. Swipe to swing, swipe direction aims, auto-run to the ball, real bounce. */
+/* Tennis: Swipe to swing, swipe direction aims, auto-run to the ball, real bounce. */
 (() => {
   const T = ARC.tennis;
   if (!T) return;
@@ -177,11 +173,7 @@
     S.rally = 0;
     S.wait = 0;
     S.buf = null;
-    try {
-      gnFx('thwip', { pitch: 0.85 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thwip', { pitch: 0.85 });
   };
   T.hud = null; /* one score bar */
   const fsFor = tx => (tx < 30 ? -1 : 1),
@@ -193,12 +185,8 @@
     S.rally++;
     S.score += 10;
     const tx = cl(50 + aim * 36, 12, 88);
-    try {
-      gnFx('thwip', { pitch: 1 + q * 0.3 });
-      gnImpact(q > 0.7 || pw > 0.75 ? 'medium' : 'light');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('thwip', { pitch: 1 + q * 0.3 });
+    gnImpact(q > 0.7 || pw > 0.75 ? 'medium' : 'light');
     if (q > 0.7) arcPop(S, 'PERFECT!', 50, S.H * 0.5, '#FFD60A', false);
     else if (q > 0.35) arcPop(S, 'NICE', 50, S.H * 0.5, '#fff', false);
     S.flash = { t: S.t, x: B.hx, y: B.hy };
@@ -313,11 +301,7 @@
       if (e >= (S.cnet && B.kind !== 'lob' ? 0.8 : 1)) {
         if (Math.abs(S.cpu - B.tx) < (S.cnet ? 7 : 5) && !(B.kind === 'lob' && S.cnet)) {
           S.cswing = S.t;
-          try {
-            gnFx('thwip', { pitch: 0.9 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thwip', { pitch: 0.9 });
           const weak = B.kind === 'lob',
             wasNet = S.cnet;
           S.ball = {
@@ -336,12 +320,8 @@
           S.score += pts;
           S.lvl++;
           arcPop(S, `WINNER! +${pts}`, 50, S.H * 0.35, '#FFD60A', true);
-          try {
-            gnFx('clunk');
-            gnImpact('win');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('clunk');
+          gnImpact('win');
           S.ball = null;
           S.wait = 1.2;
         }
@@ -358,11 +338,7 @@
         S.lives--;
         S.buf = null;
         arcPop(S, S.lives ? 'MISSED!' : 'GAME OVER', 50, S.H * 0.5, '#fff', true);
-        try {
-          gnFx('thunk', { pitch: 0.6 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('thunk', { pitch: 0.6 });
         S.ball = null;
         S.wait = 1.2;
       }
@@ -401,8 +377,8 @@
     const H = S.H,
       BG = WII.bg(c, H, 'bg_tennis', '#5BB0F0');
     S._Y = BG.Y;
-    window.__tnY = BG.Y;
-    const { yd, wd, X } = T.P(S);
+
+    const { yd, X } = T.P(S);
     const Bl = S.ball;
     let ball = null;
     if (Bl) {
@@ -431,7 +407,7 @@
     const drawOpp = () => {
       try {
         if (oppErr > 3) throw 0;
-        MII.draw(c, other(me), ox, oy, oh, {
+        Figures.draw(c, other(me), ox, oy, oh, {
           view: 'front',
           mood: 'happy',
           hands: [
@@ -497,7 +473,7 @@
     const rBehind = sw > 0.3 && sw < 0.8;
     if (rBehind) RK(c, hpx, hpy, rang, bh * 0.36, '#E0202E');
     try {
-      MII.draw(c, me, mx, my - bob, bh, {
+      Figures.draw(c, me, mx, my - bob, bh, {
         view: 'back',
         hands: [
           [hx, hy],

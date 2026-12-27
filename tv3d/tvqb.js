@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -31,42 +31,14 @@ if (
    * field geometry: yards. X downfield from the line of scrimmage, Y across (0 = top sideline). Pixel
    * buffer 480x270, x4 on the TV
    */
-  const BW = 480,
-    BH = 270,
-    SC = 4,
-    FH = 53.3,
+  const FH = 53.3,
     MID = FH / 2,
     GZ = 35,
     XMIN = -14,
-    XS = 7.68,
-    FY0 = 44,
-    YS = 4,
     SACK_T = 6.2;
-  const PX = x => (x - XMIN) * XS,
-    PY = y => FY0 + y * YS;
+
   /* pixel players from the phone QB Toss (BODY/LEGS/CROUCH, 9 px wide) */
-  const BODY = [
-    '...OOOO..',
-    '..OLHHhO.',
-    '.OLHHHhhO',
-    'OMMHHHhhO',
-    'OMSsHHhO.',
-    '.OSsSOO..',
-    '..OJJDO..',
-    '.OJJJJDO.',
-    'OSJjjJDSO',
-    'OsJJJJDsO',
-    '.OJJJJDO.',
-    '.OWWWWwO.',
-  ];
-  const LEGS = {
-    st: ['.OWWOWwO.', '.OWO.OwO.', '.OKO.OKO.', '.OKO.OKO.', 'OBBO.OBBO'],
-    ra: ['.OWWWwO..', 'OWWO.OwO.', 'OKO...OKO', 'OKO...OBB', 'BBO......'],
-    rb: ['..OWWwO..', '..OWwO...', '..OKKO...', '..OKKO...', '.OBBBO...'],
-  };
-  const CROUCH = BODY.slice(0, 11).concat(['OWWWWWwwO', 'OWO...OwO', 'OBBO..OBO']);
-  const SKIN = ['#F1C7A0', '#C68A5E', '#8D5A3B', '#6B3F26', '#E0AC80'],
-    SKD = ['#D9A57C', '#A46D45', '#6F432A', '#4F2C19', '#C48C60'];
+
   const RT = {
     go: [[18, 0]],
     slant: [
@@ -143,106 +115,12 @@ if (
     w: '#B9B9B9',
     K: col,
   });
-  const DEF = {
-    H: '#3A3F4B',
-    h: '#22262E',
-    L: '#5C6372',
-    M: '#D8D8D8',
-    J: '#2F3440',
-    D: '#1C2028',
-    j: '#E8C547',
-    W: '#C9CED4',
-    w: '#949BA4',
-    K: '#2F3440',
-  };
-  const SPC = {};
-  function spr(pose, pal, pk, sk, flip) {
-    const key = pose + pk + sk + (flip ? 1 : 0);
-    if (SPC[key]) return SPC[key];
-    const rows = pose === 'cr' ? CROUCH : BODY.concat(LEGS[pose] || LEGS.st),
-      o = document.createElement('canvas');
-    o.width = 9;
-    o.height = rows.length;
-    const c = o.getContext('2d');
-    const P = Object.assign({ O: '#141414', S: SKIN[sk % 5], s: SKD[sk % 5], B: '#111' }, pal);
-    rows.forEach((r, y) => {
-      for (let x = 0; x < 9; x++) {
-        const ch = r[x];
-        if (!ch || ch === '.') continue;
-        c.fillStyle = P[ch] || '#f0f';
-        c.fillRect(flip ? 8 - x : x, y, 1, 1);
-      }
-    });
-    return (SPC[key] = o);
-  }
-  function drawP(b, pose, pal, pk, sk, flip, X, Y) {
-    const x = Math.round(PX(X)),
-      y = Math.round(PY(Y));
-    if (pose === 'dn') {
-      const o = spr('st', pal, pk, sk, flip);
-      b.fillStyle = 'rgba(0,0,0,.28)';
-      b.fillRect(x - 8, y - 1, 17, 2);
-      b.save();
-      b.translate(x, y - 4);
-      b.rotate(flip ? Math.PI / 2 : -Math.PI / 2);
-      b.drawImage(o, -4, -8);
-      b.restore();
-      return;
-    }
-    const o = spr(pose, pal, pk, sk, flip);
-    b.fillStyle = 'rgba(0,0,0,.28)';
-    b.fillRect(x - 3, y - 1, 8, 2);
-    b.fillRect(x - 2, y, 6, 1);
-    b.drawImage(o, x - 4, y - o.height);
-  }
+
   /* crisp pixel text (same trick as the phone game: draw small, cut the alpha) */
-  const TC = {};
-  function ptext(c, str, x, y, size, col, al) {
-    str = String(str).toUpperCase();
-    const key = str + '|' + col;
-    let o = TC[key];
-    if (!o) {
-      o = document.createElement('canvas');
-      const g = o.getContext('2d');
-      g.font = '900 8px "Courier New",monospace';
-      const w = Math.ceil(g.measureText(str).width) + 4;
-      o.width = w;
-      o.height = 12;
-      g.font = '900 8px "Courier New",monospace';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#000';
-      for (const [dx, dy] of [
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0, 1],
-        [1, 1],
-      ])
-        g.fillText(str, 2 + dx, 6 + dy);
-      g.fillStyle = col;
-      g.fillText(str, 2, 6);
-      const d = g.getImageData(0, 0, o.width, o.height);
-      for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 110 ? 255 : 0;
-      g.putImageData(d, 0, 0);
-      TC[key] = o;
-    }
-    const s = size / 8,
-      w = o.width * s;
-    c.drawImage(o, al === 'l' ? x : al === 'r' ? x - w : x - w / 2, y - 6 * s, w, 12 * s);
-  }
-  function banner(c, str, y, col, bg) {
-    const w = Math.min(440, str.length * 10 + 36);
-    c.fillStyle = '#000';
-    c.fillRect(240 - w / 2 - 2, y - 15, w + 4, 30);
-    c.fillStyle = bg || '#1B1A3A';
-    c.fillRect(240 - w / 2, y - 13, w, 26);
-    c.fillStyle = 'rgba(255,255,255,.18)';
-    c.fillRect(240 - w / 2, y - 13, w, 3);
-    ptext(c, str, 240, y + 1, 16, col || '#FFD21F');
-  }
+
   /* soft sounds only */
   function snd(k) {
-    if (window.LSK && L.sfx) {
+    if (window.SoundKit && L.sfx) {
       L.sfx({ hike: 'tap', throw: 'throw', catch: 'hit', td: 'strike', no: 'miss', tackle: 'bighit' }[k] || k);
       return;
     }
@@ -592,7 +470,9 @@ if (
    */
   const V = { T: null, ld: null, el: null };
   const loadT = () =>
-    V.ld || (V.ld = window.SWK && SWK.libs ? SWK.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js'));
+    V.ld ||
+    (V.ld =
+      window.SwingKit && SwingKit.libs ? SwingKit.libs(false).then(x => x.T) : import('../c3d/vendor/three.module.min.js'));
   const FX0 = GZ - 112,
     FX1 = GZ + 12,
     GZ2 = GZ - 100; /* qbfull: whole 100-yard field + both end zones */ // field texture covers these yards
@@ -729,7 +609,7 @@ if (
     const scene = Object.assign(new T.Scene(), { __aw: 1 });
     scene.background = new T.Color('#9fd3ff');
     scene.fog = new T.Fog('#bfe3ff', 220, 380);
-    const SCN1 = window.SCN ? SCN : null;
+    const SCN1 = window.SceneryPainter ? SceneryPainter : null;
     if (SCN1) {
       SCN1.sky(T, scene, { r: 460, seed: 17, clouds: 10, hills: 1 });
       scene.fog.near = 320;
@@ -747,7 +627,7 @@ if (
     scene.add(sun, sun.target);
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN(T, Rr, scene, { ds: 3, hm: 1.04, env: 0.1, ao: 0.3 });
+        window.finishLook && finishLook(T, Rr, scene, { ds: 3, hm: 1.04, env: 0.1, ao: 0.3 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -1110,7 +990,7 @@ if (
       ppl: null,
       key: null,
       camX: -15,
-      figs: window.SWK && SWK.figs ? SWK.figs((window.__qbFW = { T, scene })) : null,
+      figs: window.SwingKit && SwingKit.figs ? SwingKit.figs((window.fieldWorld = { T, scene })) : null,
       m4: new T.Matrix4(),
       q: new T.Quaternion(),
       v: new T.Vector3(),
@@ -1216,7 +1096,7 @@ if (
     });
   }
   function qbPeople(G, S0, H) {
-    const GN = window.GN3DG;
+    const GN = window.GamePlayers3d;
     if (!GN || !GN.ready || !G.figs) {
       if (G.qbpOn) {
         G.ppl.all.forEach(g => (g.visible = true));
@@ -1359,7 +1239,7 @@ if (
   function qbHold(G) {
     /* the ball in their hands */
     const T = G.T,
-      GN = window.GN3DG,
+      GN = window.GamePlayers3d,
       BL = G.ball,
       B = W.ball;
     if (!GN || !QM.W3 || !BL) return;
@@ -1407,8 +1287,8 @@ if (
           aim = Bn.forearmR;
         }
       }
-    } else if (W.hiked && !B && !W.res && BL.visible && window.__qbFW) {
-      const r = GN.rec(window.__qbFW, W.s);
+    } else if (W.hiked && !B && !W.res && BL.visible && window.fieldWorld) {
+      const r = GN.rec(window.fieldWorld, W.s);
       if (r && r.wrap.visible !== false && r.p && r.p.bones) {
         r.wrap.updateMatrixWorld(true);
         const V3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -1473,10 +1353,9 @@ if (
     }
   }
   function qbPeople2(G, S0, H, now) {
-    const GN = window.GN3DG;
+    const GN = window.GamePlayers3d;
     if (!GN || !GN.ready || !G.figs) return false;
-    const T = G.T,
-      col = colOf(S0, W.s),
+    const col = colOf(S0, W.s),
       P = G.ppl,
       W3 = G.figW || (G.figW = { T: G.T, scene: G.scene, cam: G.cam, Rf: G.R });
     const KO = {
@@ -1551,8 +1430,7 @@ if (
         g.visible = true;
         return null;
       }
-      const u = g.userData,
-        moving = Math.abs(q.vx || 0) + Math.abs(q.vy || 0) > 0.5 && W.hiked && !(W.res && rp > 0.4);
+      const moving = Math.abs(q.vx || 0) + Math.abs(q.vy || 0) > 0.5 && W.hiked && !(W.res && rp > 0.4);
       let mood = 'happy',
         lean = 0,
         dy = 0,
@@ -1721,8 +1599,8 @@ if (
   }
   function qbQB(G, S0) {
     /* your QB: set, ball cocked after the snap, the throw clip, knocked down on a sack */
-    const GN = window.GN3DG,
-      FW = window.__qbFW;
+    const GN = window.GamePlayers3d,
+      FW = window.fieldWorld;
     if (!GN || !GN.ready || !FW || !G.figs) return false;
     const td = W.res && W.res.pts >= 50,
       bad = W.res && !W.res.pts && !W.sacked;
@@ -1924,13 +1802,7 @@ if (
       G.q.identity();
     }
     // camera: high on the near sideline, panning gently with the play
-    const fx = W.car
-      ? W.car.x
-      : B
-        ? B.x0 + (B.tx - B.x0) * Math.min(1, B.t / B.dur)
-        : W.hiked
-          ? Math.max(W.qb.x + 10, Math.min(28, W.aim.x))
-          : 10;
+
     const up36 = document.documentElement.classList.contains('upr'),
       want = up36
         ? W.qb.x + 13 /* upright phone: only the middle third is seen, so it stands over the play and the receivers */
@@ -1983,7 +1855,7 @@ if (
       G.scene.updateMatrixWorld(true);
       for (const [key, kind, kk] of QM.arms) {
         try {
-          qmArms(T, GN3DG.rec(QM.W3, key), kind, kk);
+          qmArms(T, GamePlayers3d.rec(QM.W3, key), kind, kk);
         } catch (error) {
           report(error);
         }
@@ -1994,7 +1866,7 @@ if (
     } catch (error) {
       report(error);
     }
-    window.GNB && window.GNB(T, G.scene);
+    window.batchDrawing && window.batchDrawing(T, G.scene);
     G.R.render(G.scene, G.cam);
     // DOM banners: result, hike prompt
     const msg = el.querySelector('.qbmsg');
@@ -2078,9 +1950,9 @@ if (
   }
   /* a round close-up of the quarterback (they are tiny on the wide field): ready, arm back, throw, then happy or sad */
   function qbCam(el, S0, G) {
-    const GN = window.GN3DG,
+    const GN = window.GamePlayers3d,
       box = el.querySelector('.qbtv.play');
-    if (window.__qbcOff || !GN || !GN.overlay || !GN.ready || !box) return;
+    if (window.closeUpBroken || !GN || !GN.overlay || !GN.ready || !box) return;
     let h = box.querySelector('.qbcam');
     if (!h) {
       h = document.createElement('div');
@@ -2204,8 +2076,7 @@ if (
     paint(el.querySelector('.qbhud'), hudHTML(S0));
     if (!W) return;
     const t = performance.now(),
-      rdt = (t - (W.tl || t)) / 1000,
-      dt = Math.min(0.033, rdt);
+      rdt = (t - (W.tl || t)) / 1000;
     W.tl = t;
     // the play runs on the server's clock from the snap, in small steps (so a slow TV frame rate can't slow the play down)
     if (!W.hiked && (p.phase === 'play' || p.phase === 'after') && p.t0 && p.kid === W.kid) {
@@ -2228,13 +2099,13 @@ if (
       try {
         qbCam(el, S0, V.G);
       } catch (e) {
-        window.__qbcOff = 1;
+        window.closeUpBroken = 1;
         console.warn('qb close-up', e && e.message);
       }
     }
   }
-  window.__qb = () => W;
-  window.__qbG = () => V.G; // for the end-to-end test
+
+  // for the end-to-end test
   if (!document.getElementById('qb-css')) {
     const st = document.createElement('style');
     st.id = 'qb-css';
@@ -2301,11 +2172,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
       const p = L.state && L.state.pub;
       if (!p || p.kicker !== L.seat || PH.thrown === p.kid) return;
       PH.pid = e.pointerId;
-      try {
-        pad.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(pad, e.pointerId);
       if (p.phase === 'aim' && !PH.hiked) {
         PH.hiked = true;
         PH.aim = { x: 12, y: MID };
@@ -2313,11 +2180,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
         pad.classList.add('hiked');
         const h = pad.querySelector('.hint');
         if (h) h.textContent = 'Drag to aim, let go to throw';
-        try {
-          navigator.vibrate && navigator.vibrate(12);
-        } catch (error) {
-          report(error);
-        }
+        navigator.vibrate && navigator.vibrate(12);
       }
       PH.start = {
         x: e.clientX,

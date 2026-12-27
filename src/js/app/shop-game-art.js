@@ -1,5 +1,5 @@
-/* art pack */ window.__gip = (M => k => {
-  const u = (window.GNART || {})[k] || '';
+/* art pack */ window.gamePicture = (M => k => {
+  const u = (window.GameArt || {})[k] || '';
   let i = M[k];
   if (!i || i._u !== u) {
     i = M[k] = new Image();
@@ -9,7 +9,7 @@
   }
   return i;
 })({});
-window.GNART = {
+window.GameArt = {
   ct_kh: 'gi/32dba196ee8248.webp?v=1',
   ct_kd: 'gi/3921874752df14.webp?v=1',
   ct_kc: 'gi/9ab7ac3b3b8cc1.webp?v=1',
@@ -299,7 +299,7 @@ window.GNART = {
 };
 (function () {
   var d = document.documentElement.style,
-    A = window.GNART;
+    A = window.GameArt;
   [
     ['cardback', '--cardback'],
     ['wood_mid', '--woodmid'],

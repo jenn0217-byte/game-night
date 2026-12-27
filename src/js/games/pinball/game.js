@@ -1,4 +1,4 @@
-/* ARCADE BATCH C */
+/* Pinball */
 /* Pinball */
 function pbSegHit(b, s, r) {
   const [x1, y1, x2, y2] = s,
@@ -24,147 +24,14 @@ arcDefine('pinball', {
     '#5A189A',
     '<circle cx="13" cy="12" r="4" fill="#FF7DB8"/><circle cx="25" cy="12" r="4" fill="#7FE3FF"/><circle cx="19" cy="20" r="4" fill="#FFD60A"/><path d="M8 31l8-3M30 31l-8-3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="19" cy="27" r="2.2" fill="#E5E7EB"/>',
   ),
-  step(S, dt) {
-    const G0 = this.geo(S);
-    for (const k of ['L', 'R']) {
-      const key = k === 'L' ? 'l' : 'r',
-        tgt = S.fl[k] ? 1 : 0,
-        prev = S.fl[key];
-      S.fl[key] = tgt > prev ? Math.min(1, prev + dt * 14) : Math.max(0, prev - dt * 8);
-      S.fl['w' + k] = (S.fl[key] - prev) / dt;
-    }
-    const b = S.ball;
-    if (!b) return;
-    const n = 8,
-      h = dt / n,
-      R = 2.4;
-    for (let i = 0; i < n; i++) {
-      b.vy += 110 * h;
-      b.x += b.vx * h;
-      b.y += b.vy * h;
-      for (const s of G0.seg) {
-        const c = pbSegHit(b, s, R);
-        if (!c) continue;
-        b.x += c.nx * c.pen;
-        b.y += c.ny * c.pen;
-        const vn = b.vx * c.nx + b.vy * c.ny;
-        if (vn < 0) {
-          b.vx -= 1.7 * vn * c.nx;
-          b.vy -= 1.7 * vn * c.ny;
-          if (s[4]) {
-            b.vx += c.nx * s[4];
-            b.vy += c.ny * s[4];
-            S.score += 10 * S.mult;
-            try {
-              gnFx('boing', { pitch: 1.4, vol: 0.4 });
-            } catch (e) {
-              report(e);
-            }
-          }
-        }
-      }
-      for (const k of ['L', 'R']) {
-        const s = this.flipSeg(S, k, G0),
-          c = pbSegHit(b, s, R + 0.8);
-        if (!c) continue;
-        b.x += c.nx * c.pen;
-        b.y += c.ny * c.pen;
-        const w = S.fl['w' + k] || 0,
-          arm = c.t * 17,
-          surf = w > 0 ? w * arm * 0.55 : 0;
-        const vn = b.vx * c.nx + b.vy * c.ny;
-        if (vn < surf) {
-          const add = surf - vn;
-          b.vx += c.nx * add * 1.15;
-          b.vy += c.ny * add * 1.15;
-        }
-      }
-      for (const [x, y, r] of G0.bump) {
-        const dx = b.x - x,
-          dy = b.y - y,
-          d = Math.hypot(dx, dy);
-        if (d < r + R) {
-          const nx = dx / d,
-            ny = dy / d;
-          b.x = x + nx * (r + R);
-          b.y = y + ny * (r + R);
-          const sp = Math.max(85, Math.hypot(b.vx, b.vy));
-          b.vx = nx * sp;
-          b.vy = ny * sp;
-          S.score += 100 * S.mult;
-          S.hitB = { x, y, t: S.t };
-          arcPop(S, '+' + 100 * S.mult, x, y - 8, '#FFD60A');
-          try {
-            gnFx('boing', { pitch: 1.1 });
-            gnImpact('light');
-          } catch (e) {
-            report(e);
-          }
-        }
-      }
-      G0.stars.forEach(([x, y], k) => {
-        if (!S.stars[k] && Math.hypot(b.x - x, b.y - y) < 4.5) {
-          S.stars[k] = 1;
-          S.score += 250 * S.mult;
-          arcPop(S, '★ +' + 250 * S.mult, x, y + 6, '#FFD60A');
-          try {
-            gnFx('note', { pitch: 1 + k * 0.25 });
-          } catch (e) {
-            report(e);
-          }
-          if (S.stars.every(Boolean)) {
-            S.score += 1000 * S.mult;
-            S.mult = Math.min(5, S.mult + 1);
-            arcPop(S, `ALL STARS! +${1000 * (S.mult - 1)} · x${S.mult}`, 50, S.H * 0.5, '#FFD60A', true);
-            S.stars = [0, 0, 0, 0];
-            try {
-              gnImpact('win');
-            } catch (e) {
-              report(e);
-            }
-          }
-        }
-      });
-      const sp = Math.hypot(b.vx, b.vy);
-      if (sp > 230) {
-        b.vx *= 230 / sp;
-        b.vy *= 230 / sp;
-      }
-    }
-    if (b.y > S.H + 6 && (S._pc || 0) - (b._t0 || 0) < 8 && S._svN !== S.balls) {
-      S._svN = S.balls;
-      S.ball = null;
-      S.wait = 1;
-      arcPop(S, 'BALL SAVED', 50, S.H * 0.5, '#7FE3FF', true);
-      try {
-        gnFx('note', { pitch: 1.4 });
-      } catch (e) {
-        report(e);
-      }
-    } else if (b.y > S.H + 6) {
-      S.ball = null;
-      S.balls--;
-      S.mult = 1;
-      try {
-        gnFx('thunk', { pitch: 0.6 });
-      } catch (e) {
-        report(e);
-      }
-      if (S.balls <= 0) S.over = true;
-      else {
-        S.wait = 1;
-        arcPop(S, 'BALL LOST', 50, S.H * 0.5, '#fff', true);
-      }
-    }
-  },
 });
 
 /* Pinball: real playfield art */
 (() => {
   const P = ARC.pinball;
-  if (!P || !(window.GNART || {}).bg_pinball) return;
+  if (!P || !(window.GameArt || {}).bg_pinball) return;
   const IMG = new Image();
-  IMG.src = GNART.bg_pinball;
+  IMG.src = GameArt.bg_pinball;
   P.rules = [
     'Highest score wins',
     'Tap the left half for the left flipper, the right half for the right one.',
@@ -175,14 +42,14 @@ arcDefine('pinball', {
 })();
 
 /*
- * Pinball v3: bright big ball, dimmed art with only real targets lit, missions on a centre target,
+ * Pinball: bright big ball, dimmed art with only real targets lit, missions on a centre target,
  * plunger with skill shot, visible ball save, swipe-up nudge, star multiball, big messages.
  */
 (() => {
   const P = ARC.pinball;
   if (!P) return;
   const IMG = new Image();
-  if ((window.GNART || {}).bg_pinball) IMG.src = GNART.bg_pinball;
+  if ((window.GameArt || {}).bg_pinball) IMG.src = GameArt.bg_pinball;
   const PCx = p => {
       try {
         return wantsPink(p) ? '#FF2D87' : '#1F6BFF';
@@ -217,10 +84,7 @@ arcDefine('pinball', {
     'Each goal you finish gives bonus points and makes every hit worth more (points x2, x3, up to x5).',
     'Light all 4 stars for 2-ball multiball. Three balls.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
+
   P.init = function (S) {
     S.balls = 3;
     S.bs = [];
@@ -303,12 +167,8 @@ arcDefine('pinball', {
       S.mi++;
       S.mc = 0;
       S.mT = S._pc;
-      try {
-        gnImpact('win');
-        gnFx('note', { pitch: 1.6 });
-      } catch (e) {
-        report(e);
-      }
+      gnImpact('win');
+      gnFx('note', { pitch: 1.6 });
     }
   };
   const launch = (S, pw) => {
@@ -322,11 +182,7 @@ arcDefine('pinball', {
       S.score += 5000 * S.mult;
       say(S, 'Skill shot!', '+' + (5000 * S.mult).toLocaleString());
     }
-    try {
-      gnFx('boing');
-    } catch (e) {
-      report(e);
-    }
+    gnFx('boing');
   };
   P.down = function (S, p) {
     S.tp = { x: p.x, y: p.y, t: S.t, n: 0 };
@@ -336,11 +192,7 @@ arcDefine('pinball', {
     }
     if (p.x < 50) S.fl.L = 1;
     else S.fl.R = 1;
-    try {
-      gnFx('clack', { vol: 0.5 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx('clack', { vol: 0.5 });
   };
   P.move = function (S, p) {
     if (S.pull) {
@@ -359,11 +211,7 @@ arcDefine('pinball', {
           b.vx += (S.rnd() - 0.5) * 24;
         }
       arcPop(S, 'Nudge!', 50, S.H * 0.9, '#FFFFFF');
-      try {
-        gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+      gnImpact('light');
     }
   };
   P.up = function (S, p) {
@@ -408,11 +256,7 @@ arcDefine('pinball', {
           b.vy = 55;
           b.cool = 0.6;
           b.tr = [];
-          try {
-            gnFx('note', { pitch: 1.5 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('note', { pitch: 1.5 });
         }
         continue;
       }
@@ -426,11 +270,7 @@ arcDefine('pinball', {
           b.vx = (S.rnd() - 0.5) * 70;
           b.vy = 75;
           b.cool = 0.9;
-          try {
-            gnFx('boing', { pitch: 0.8 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('boing', { pitch: 0.8 });
         }
         continue;
       }
@@ -454,11 +294,7 @@ arcDefine('pinball', {
               S.score += 10 * S.mult;
               S.hitS = { s, t: S.t };
               mis(S, 'sling');
-              try {
-                gnFx('boing', { pitch: 1.4, vol: 0.4 });
-              } catch (e) {
-                report(e);
-              }
+              gnFx('boing', { pitch: 1.4, vol: 0.4 });
             }
           }
         }
@@ -493,12 +329,8 @@ arcDefine('pinball', {
             if (!S.hitB || S.hitB.x !== x || S.t - S.hitB.t > 0.1) {
               S.score += 100 * S.mult;
               mis(S, 'bump');
-              try {
-                gnFx('boing', { pitch: 1.1 });
-                gnImpact('light');
-              } catch (e) {
-                report(e);
-              }
+              gnFx('boing', { pitch: 1.1 });
+              gnImpact('light');
             }
             S.hitB = { x, y, t: S.t };
           }
@@ -522,12 +354,8 @@ arcDefine('pinball', {
               S.hitC = S.t;
               S.score += 500 * S.mult;
               mis(S, 'ctr');
-              try {
-                gnFx('note', { pitch: 1.3 });
-                gnImpact('light');
-              } catch (e) {
-                report(e);
-              }
+              gnFx('note', { pitch: 1.3 });
+              gnImpact('light');
             }
           }
         }
@@ -536,11 +364,7 @@ arcDefine('pinball', {
             S.stars[k] = 1;
             S.score += 250 * S.mult;
             mis(S, 'star');
-            try {
-              gnFx('note', { pitch: 1 + k * 0.25 });
-            } catch (e) {
-              report(e);
-            }
+            gnFx('note', { pitch: 1 + k * 0.25 });
             if (S.stars.every(Boolean)) {
               S.score += 1000 * S.mult;
               S.stars = [0, 0, 0, 0];
@@ -549,11 +373,7 @@ arcDefine('pinball', {
                 S.saveT = S._pc;
                 say(S, 'Multiball!', '2 balls · +' + (1000 * S.mult).toLocaleString());
               } else say(S, 'All stars!', '+' + (1000 * S.mult).toLocaleString());
-              try {
-                gnImpact('win');
-              } catch (e) {
-                report(e);
-              }
+              gnImpact('win');
             }
           }
         });
@@ -565,22 +385,14 @@ arcDefine('pinball', {
               S.lane[k] = 1;
               S.score += 300 * S.mult;
               mis(S, 'lane');
-              try {
-                gnFx('note', { pitch: 1.2 + k * 0.2 });
-              } catch (e) {
-                report(e);
-              }
+              gnFx('note', { pitch: 1.2 + k * 0.2 });
             }
             if (S.ll && S.ll.k !== k && S.ll.top && S._pc - S.ll.t < 3) {
               S.score += 1500 * S.mult;
               say(S, 'Orbit!', '+' + (1500 * S.mult).toLocaleString());
               mis(S, 'orbit');
               S.ll = null;
-              try {
-                gnImpact('win');
-              } catch (e) {
-                report(e);
-              }
+              gnImpact('win');
             } else S.ll = { k, t: S._pc, top: 0 };
             if (S.lane[0] && S.lane[1]) {
               S.lane = [0, 0];
@@ -620,12 +432,8 @@ arcDefine('pinball', {
               S.score += 1200 * S.mult;
               say(S, 'Ramp!', '+' + (1200 * S.mult).toLocaleString(), '#9DFF7A');
               mis(S, 'ramp');
-              try {
-                gnFx('whoosh', { vol: 0.5 });
-                gnImpact('light');
-              } catch (e) {
-                report(e);
-              }
+              gnFx('whoosh', { vol: 0.5 });
+              gnImpact('light');
               break;
             }
           }
@@ -635,12 +443,8 @@ arcDefine('pinball', {
           S.score += 750 * S.mult;
           say(S, 'In the hole!', '+' + (750 * S.mult).toLocaleString(), '#FF8A7A');
           mis(S, 'sauc');
-          try {
-            gnFx('thunk', { pitch: 1.1 });
-            gnImpact('light');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thunk', { pitch: 1.1 });
+          gnImpact('light');
           break;
         }
         const sp = Math.hypot(b.vx, b.vy);
@@ -660,20 +464,12 @@ arcDefine('pinball', {
           S.wait = 1;
           S.saveUsed = 1;
           say(S, 'Ball saved', 'Launch again', '#7FE3FF');
-          try {
-            gnFx('note', { pitch: 1.4 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('note', { pitch: 1.4 });
         } else {
           S.balls--;
           S.mult = 1;
           S.saveUsed = 0;
-          try {
-            gnFx('thunk', { pitch: 0.6 });
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thunk', { pitch: 0.6 });
           if (S.balls <= 0) S.over = true;
           else {
             S.ballN++;
@@ -1362,7 +1158,7 @@ arcDefine('pinball', {
       const G0 = P.geo(S),
         H = S.H,
         T = S.t,
-        rm = window.__wkRm,
+        rm = GN_RM,
         col = PCx(me),
         M = MI[S.mi % MI.length],
         pu = rm ? 0.6 : 0.5 + 0.5 * Math.sin(t / 180);

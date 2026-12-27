@@ -4,25 +4,13 @@
     NEED = 12;
   if (!P) return;
   const RM = () => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return GN_RM;
   };
   const fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     buzz = v => {
-      try {
-        navigator.vibrate && navigator.vibrate(v);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(v);
     };
   let sc = null;
   const starPic = () => {
@@ -69,7 +57,7 @@
     c.restore();
   };
   /* called by the ledge maker for every new ledge */
-  window.__wkHopGen = (S, q, gap, lvl) => {
+  window.hopperNewLedge = (S, q, gap, lvl) => {
     const L = S.st || (S.st = []);
     if (q.k === 'g' && !q.spr && !q.pu) {
       const r = S.rnd();
@@ -144,7 +132,7 @@
     S.st = S.st.filter(s => s.y < S.top + S.H + 14 && !(s.got && S.t - s.got > 0.3));
   };
   /* the bubble pops: from a monster or from a fall */
-  window.__wkHopSave = (S, fall) => {
+  window.hopperBubblePop = (S, fall) => {
     if (!S.bub) return false;
     S.bub = 0;
     const p = S.p;
@@ -157,7 +145,7 @@
     buzz([20, 30, 40]);
     return true;
   };
-  window.__wkHopTramp = (c, S, q, y) => {
+  window.hopperTrampoline = (c, S, q, y) => {
     const b = q.tT != null ? (S.t - q.tT) / 0.4 : 1,
       d = b < 1 ? Math.sin(b * Math.PI * 3) * (1 - b) * 2.4 : 0,
       w = 11.5;
@@ -210,7 +198,7 @@
     c.fill();
     c.restore();
   };
-  window.__wkHopStars = (c, S) => {
+  window.hopperStars = (c, S) => {
     for (const s of S.st || []) {
       const y = s.y - S.top;
       if (y < -6 || y > S.H + 6) continue;
@@ -229,7 +217,7 @@
         );
     }
   };
-  window.__wkHopTop = (c, S, px, py) => {
+  window.hopperTopLayer = (c, S, px, py) => {
     if (S.bub) {
       const a = Math.min(1, (S.t - S._bt) / 0.25),
         r = 11.4 * (a < 1 ? 1.25 - 0.25 * a : 1) + Math.sin(S.t * 4) * 0.25,
@@ -299,8 +287,4 @@
     'Trampolines, springs, the propeller hat and the jetpack launch you.',
     'Blue ledges slide, brown ones crumble, faded ones vanish after one bounce.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
 })();

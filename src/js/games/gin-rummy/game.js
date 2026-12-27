@@ -180,7 +180,8 @@ G.gin = {
     if (R) {
       const line = (p, lab) => {
         const h = R.h[p];
-        const group = (cards, kind) => `<span class="${kind}">${cards.map(c => `<i>${fsCardSvg(c)}</i>`).join('')}</span>`;
+        const group = (cards, kind) =>
+          `<span class="${kind}">${cards.map(c => `<i>${fsCardSvg(c)}</i>`).join('')}</span>`;
         return `<div class="grrow${p === R.win ? ' ahead' : ''}"><b>${lab}</b><div class="grmini">${h.melds.map(m => group(m, 'grm')).join('')}${h.dead.length ? group(h.dead, 'grd') : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` (laid off ${h.laid.length})` : ''}</em></div>`;
       };
       const nx = g.next || {},
@@ -218,12 +219,8 @@ G.gin = {
     }
     if (g.res && !g.res.draw && ui.g.grResSeen !== g.id + g.hn) {
       ui.g.grResSeen = g.id + g.hn;
-      try {
-        gnFx(g.res.win === me ? 'clunk' : 'thunk');
-        if (g.res.win === me) gnImpact('light');
-      } catch (e) {
-        report(e);
-      }
+      gnFx(g.res.win === me ? 'clunk' : 'thunk');
+      if (g.res.win === me) gnImpact('light');
     }
   },
   async act(a, t, g) {
@@ -253,11 +250,7 @@ G.gin = {
         c = g.disc[g.disc.length - 1];
         patch = { disc: g.disc.slice(0, -1) };
       }
-      try {
-        gnFx('thwip');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thwip');
       ui.g.grNew = { id: g.id, c };
       ui.g.grSel = null;
       await upd(g, { ...patch, [hk]: [...h, c], ph: 'discard', took: a === 'gin-disc' ? c : null });
@@ -284,11 +277,7 @@ G.gin = {
     ui.g.grSel = null;
     ui.g.grNew = null;
     if (a === 'gin-throw') {
-      try {
-        gnFx('thwip', { pitch: 0.8 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thwip', { pitch: 0.8 });
       await upd(g, {
         [hk]: nh,
         disc: [...g.disc, sel],
@@ -347,12 +336,8 @@ G.gin = {
         patch.status = 'done';
         patch.winner = win;
       }
-      try {
-        gnFx('clunk');
-        gnImpact(gin ? 'win' : 'light');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clunk');
+      gnImpact(gin ? 'win' : 'light');
       await upd(g, patch);
     }
   },

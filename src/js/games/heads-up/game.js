@@ -867,11 +867,7 @@
     ROUND = 60;
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const sfx = k => {
-    try {
-      gnSfx(k);
-    } catch (e) {
-      report(e);
-    }
+    gnSfx(k);
   };
   const myName = () => {
     try {
@@ -886,15 +882,11 @@
     raf = 0,
     tilt = null;
   function load() {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    } catch (_) {
-      return {};
-    }
+    return Saved.json(KEY, {});
   }
   function save(o) {
     try {
-      localStorage.setItem(KEY, JSON.stringify(Object.assign(load(), o)));
+      Saved.set(KEY, JSON.stringify(Object.assign(load(), o)));
     } catch (e) {
       report(e);
     }
@@ -948,7 +940,7 @@
   const dk = k => DECK[k] || ['🃏', '#1F8BFF', '#6BB5FF'],
     ico = k => (k === 'Marvel' ? HERO : `<i>${dk(k)[0]}</i>`);
   const deckCard = (k, on) => {
-    const [e, c, c2] = dk(k);
+    const [, c, c2] = dk(k);
     return `<button class="hudk ${on ? 'on' : ''}" style="--c:${c};--c2:${c2}" data-h="cat" data-c="${esc(k)}"><div class="face"><span class="hugloss"></span><div class="oval">${ico(k)}</div><b class="${k.length > 12 ? 'lg' : ''}">${esc(k)}</b></div></button>`;
   };
   const COLS = ['#1F6BFF', '#FF2D87', '#22A653', '#F5821F', '#8E44C9', '#16B2C6', '#E5322B', '#F7C51E'];
@@ -1116,11 +1108,7 @@
   function start() {
     const nm = S.names.map(n => String(n || '').trim()).map((n, i) => n || 'Player ' + (i + 1));
     if (nm.length < 2) {
-      try {
-        toast('Heads Up needs at least 2 players.');
-      } catch (e) {
-        report(e);
-      }
+      toast('Heads Up needs at least 2 players.');
       return;
     }
     S.names = nm;
@@ -1294,18 +1282,13 @@
               collection: () => ({
                 doc: id => ({
                   set: x => {
-                    GNOUT.later(id, x);
+                    GameOutbox.later(id, x);
                     return Promise.resolve();
                   },
                 }),
               }),
             };
-      let rs = null;
-      try {
-        rs = localStorage.getItem('gn2-real-me');
-      } catch (e) {
-        report(e);
-      }
+      let rs = Saved.get('gn2-real-me');
       if (me === 'p1' || me === 'p2') rs = me;
       if (rs !== 'p1' && rs !== 'p2') return;
       const top = Math.max(...S.score),
@@ -1342,5 +1325,5 @@
   addEventListener('resize', () => {
     if (S && (S.phase === 'act' || S.phase === 'count')) rot();
   });
-  window.GNHU = { open, close, _S: () => S, _mark: mark };
+  window.HeadsUpSheet = { open, close, _S: () => S, _mark: mark };
 })();

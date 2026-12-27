@@ -911,7 +911,6 @@ export async function buildWorld(env) {
       return 'a';
     }
   })();
-  if (GS === 'old') GS = ''; /* grass look test: '' old, a painted, b painted + blades */
   function gnoise(x, z) {
     return (
       0.5 +
@@ -1112,8 +1111,7 @@ export async function buildWorld(env) {
         if (hAt(e[0], e[1]) < -0.1 || Math.hypot(e[0] - PLAZA[0], e[1] - PLAZA[1]) < 3.6) continue;
         const c0 = add(e[0], e[1], cIn);
         const M = 16;
-        let f = null,
-          pv = null;
+        let pv = null;
         for (let k = 0; k <= M; k++) {
           const an = (k / M) * 6.283;
           const v = add(e[0] + Math.cos(an) * W0, e[1] + Math.sin(an) * W0, k % 2 ? cEd : cEd);
@@ -1922,7 +1920,7 @@ export async function buildWorld(env) {
     knob.position.set(0.72, 0.72, 0.05);
     DOORG.add(knob);
     const lampM = M(0xfff0c0, { emissive: 0xffc46a, emissiveIntensity: 0.6 });
-    const lp = box(0.16, 0.24, 0.16, lampM, 0.72, PL + 1.72, FZ + 0.12);
+    box(0.16, 0.24, 0.16, lampM, 0.72, PL + 1.72, FZ + 0.12);
     box(0.22, 0.05, 0.22, M(0x3a2a3a), 0.72, PL + 1.86, FZ + 0.12);
     // windows: frame, glass with curtains, cross bars, shutters, flower box
     HOUSEX.wins = [];
@@ -1943,10 +1941,10 @@ export async function buildWorld(env) {
       box(1.08, 0.07, 0.16, trimM, 0, -0.56, 0.06, w);
       if (sh)
         for (const s of [-1, 1]) {
-          const st = box(0.32, 1.0, 0.05, shutM, s * 0.68, 0, 0.03, w);
+          box(0.32, 1.0, 0.05, shutM, s * 0.68, 0, 0.03, w);
           for (let k = 0; k < 6; k++) box(0.26, 0.02, 0.02, slatM, s * 0.68, -0.38 + k * 0.15, 0.065, w);
         }
-      const fb = box(0.96, 0.2, 0.22, woodM, 0, -0.7, 0.12, w);
+      box(0.96, 0.2, 0.22, woodM, 0, -0.7, 0.12, w);
       for (let k = 0; k < 7; k++) {
         const f = new T.Mesh(
           new T.SphereGeometry(0.075, 10, 8),
@@ -2217,7 +2215,7 @@ export async function buildWorld(env) {
     vl.position.set(0, 2.11, 1.18);
     g.add(vl);
     // sign on top
-    const sg = box(2.3, 0.68, 0.08, [post, post, post, post, M(0xffffff, { map: sign }), post], 0, 3.25, -0.72);
+    box(2.3, 0.68, 0.08, [post, post, post, post, M(0xffffff, { map: sign }), post], 0, 3.25, -0.72);
     for (const s of [-1, 1]) box(0.08, 0.5, 0.08, post, s * 0.9, 2.92, -0.74);
     // paper lanterns
     const lmats = [];
@@ -2338,7 +2336,7 @@ export async function buildWorld(env) {
       'n:flower_purpleB',
     ];
     HOUSEG = cottage(); /* replaces the Kenney box house */
-    SHOPG = shopStall(); /* replaces the picnic-table stall */
+    shopStall(); /* replaces the picnic-table stall */
     // plaza fountain + lamps + benches
     jobs.push(
       put('t:fountain-round-detail', { w: 3.4, x: PLAZA[0], z: PLAZA[1], ink: false }).then(g => {
@@ -2495,7 +2493,7 @@ export async function buildWorld(env) {
       jobs.push(put(fl[i % 6], { h: SZ.flower * C_H * (0.85 + rnd() * 0.3), x, z, ry: rnd() * 6, ink: false }));
     }
     // orchard on the middle level
-    const fruitM = new T.MeshStandardMaterial({ color: 0xff5a4a, roughness: 0.35 });
+
     for (let i = 0; i < 9; i++) {
       TREES.push([
         ORCH[0] - 5 + (i % 3) * 4.2 + ((i * 0.37) % 0.6),
@@ -2619,10 +2617,7 @@ export async function buildWorld(env) {
   }
 
   /* detail pass */
-  let BOOKG = null,
-    FRIDGEG = null,
-    HOUSEG = null,
-    SHOPG = null;
+  let HOUSEG = null;
   function cvt(w, h, f) {
     const c = document.createElement('canvas');
     c.width = w;
@@ -2662,21 +2657,7 @@ export async function buildWorld(env) {
     const sl = Math.abs(hAt(x + e, z) - hAt(x - e, z)) + Math.abs(hAt(x, z + e) - hAt(x, z - e));
     return sl < 0.12;
   };
-  function roofTint(g, col) {
-    g.traverse(o => {
-      if (o.isMesh && !o.userData.noink && o.material.map) {
-        o.material.onBeforeCompile = s => {
-          s.fragmentShader = s.fragmentShader.replace(
-            '#include <map_fragment>',
-            '#include <map_fragment>\n vec3 cc=diffuseColor.rgb; if(cc.g>cc.r*1.3 && cc.g>cc.b*1.05){ float L=cc.g; diffuseColor.rgb=vec3(' +
-              col.map(v => v.toFixed(3)).join('*L,') +
-              '*L); }',
-          );
-        };
-        o.material.needsUpdate = true;
-      }
-    });
-  }
+
   function bunting(a, b, y, n, sag) {
     const pts = [];
     for (let i = 0; i <= n; i++) {
@@ -2760,27 +2741,7 @@ export async function buildWorld(env) {
     sc.add(g);
     inkify(g, 0.012);
   }
-  function butterflies(cx, cz, r, n) {
-    for (let i = 0; i < n; i++) {
-      const g = new T.Group();
-      const col = [0xffc52e, 0xe7478f, 0x7cc3ee, 0xffffff][i % 4];
-      for (const s of [1, -1]) {
-        const w = new T.Mesh(
-          new T.CircleGeometry(0.08, 10),
-          new T.MeshStandardMaterial({ color: col, side: T.DoubleSide, roughness: 0.5 }),
-        );
-        w.scale.set(1, 0.75, 1);
-        w.position.x = s * 0.07;
-        w.rotation.y = s * 0.7;
-        g.add(w);
-      }
-      const x = cx + (rnd() - 0.5) * 2 * r,
-        z = cz + (rnd() - 0.5) * 2 * r;
-      g.position.set(x, hAt(x, z) + 0.55 + rnd() * 0.6, z);
-      g.rotation.y = rnd() * 6;
-      sc.add(g);
-    }
-  }
+
   function grassNew() {
     /* soft leafy clumps in little groups along edges + (b) a swaying blade meadow */
     const clump = bladeClump(7, 0.14, 0.26, 0.06, 0x3f8a3c, 0x9ad86a)[0][0];

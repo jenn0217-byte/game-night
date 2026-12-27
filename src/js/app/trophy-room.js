@@ -1,4 +1,4 @@
-/* Trophy Room + shop you try things on in. Off: window.__trsOff=1 before opening. */
+/* Trophy Room + shop you try things on in. */
 (function () {
   const A = {
     'i-admirer': 'gi/ec233d2a616c6c.webp?v=1',
@@ -64,7 +64,7 @@
     't-night': 'gi/dc7e08f27ae6c1.webp?v=1',
     't-s': 'gi/bb531f68bdfdd6.webp?v=1',
   };
-  const W = () => window.GNWAL,
+  const W = () => window.Wallet,
     S = () => W().S,
     $ = (r, q) => r.querySelector(q),
     esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -72,37 +72,21 @@
     n0 = v => Number(v).toLocaleString('en-US');
   const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
   const RM = () => {
-    try {
-      return matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return GN_RM;
   };
   const sfx = k => {
-      try {
-        gnSfx(k);
-      } catch (e) {
-        report(e);
-      }
+      gnSfx(k);
     },
     fx = (k, o) => {
-      try {
-        gnFx(k, o);
-      } catch (e) {
-        report(e);
-      }
+      gnFx(k, o);
     },
     conf = n => {
-      try {
-        gnConfetti(n);
-      } catch (e) {
-        report(e);
-      }
+      gnConfetti(n);
     };
   const ls = (k, v) => {
     try {
-      if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null');
-      localStorage.setItem(k, JSON.stringify(v));
+      if (v === undefined) return JSON.parse(Saved.get(k) || 'null');
+      Saved.set(k, JSON.stringify(v));
     } catch (_) {
       return null;
     }
@@ -290,11 +274,11 @@
   };
   async function pic(i, sz) {
     if (i.kind === 'wear') {
-      const G = await GN3DM();
+      const G = await Models3d();
       return G ? G.portrait(wearOne(i), sz || 168, (sz === 300 && BIG24[i.look.s]) || S().wpOpt(i)) : null;
     }
     const k = S().gi3Pick(i.id);
-    const m = await GNI3();
+    const m = await itemPictures();
     return m.snapshot(i.id, { col: k.c, fin: k.f, col2: k.h, size: sz || 168 });
   }
   let pq = [],
@@ -474,7 +458,7 @@
           .join('');
     } else if (i && i.kind === 'game' && i.look.g !== 'win') {
       const k = S().gi3Pick(i.id),
-        gi = window.GNGI && GNGI.IDS && GNGI.IDS[i.id],
+        gi = window.GameItems && GameItems.IDS && GameItems.IDS[i.id],
         putt = i.look.g === 'putt',
         mine = S().pcol() || '#FF4F8B';
       if (!gi) h += `<button class="f" data-tf>${(S().GI3FIN.find(f => f[0] === k.f) || ['', 'Glossy'])[1]}</button>`;
@@ -530,7 +514,7 @@
   async function live(cv) {
     const me0 = st;
     try {
-      const G = await GN3DM();
+      const G = await Models3d();
       if (!G || !cv.isConnected) {
         if (cv.isConnected) noGL();
         return;
@@ -568,7 +552,7 @@
         async play(n) {
           try {
             if (!G.clip(n)) {
-              const m = await import((window.GN3D_ROOT || '/') + 'games/gnemote.js?v=1');
+              const m = await import((window.models3dRoot || '/') + 'games/gnemote.js?v=1');
               if (!G.clip(n)) m.install(G, P);
             }
             if (!L.dead) P.play(n, { done: () => P.play('idle') });
@@ -683,7 +667,7 @@
         const cv = document.createElement('canvas');
         d.appendChild(cv);
         const k = S().gi3Pick(i.id);
-        GNI3()
+        itemPictures()
           .then(m => {
             if (!cv.isConnected) return;
             st.v3 = m.view(cv, i.id, { col: k.c, fin: k.f, col2: k.h });
@@ -749,11 +733,7 @@
       if (!st.live) return;
       x0 = e.clientX;
       d0 = st.live.drag;
-      try {
-        v.setPointerCapture(e.pointerId);
-      } catch (e) {
-        report(e);
-      }
+      v.setPointerCapture(e.pointerId);
     });
     v.addEventListener('pointermove', e => {
       if (x0 != null && st.live) st.live.drag = d0 + (e.clientX - x0) * 0.016;
@@ -833,12 +813,9 @@
         if (!g.isConnected) return;
         sfx('win');
         conf(70);
-        if (i.kind === 'cel')
-          try {
-            W().rain(i.id);
-          } catch (e) {
-            report(e);
-          }
+        if (i.kind === 'cel') {
+          W().rain(i.id);
+        }
       },
       RM() ? 0 : 800,
     );
@@ -1010,7 +987,7 @@
   }
   const skill = k => {
     try {
-      return GNSTATS.skillOf(k);
+      return PlayerStats.skillOf(k);
     } catch (_) {
       return 0;
     }
@@ -1142,12 +1119,8 @@
     const f = rm.f;
     rm.ov.remove();
     rm = null;
-    try {
-      document.querySelectorAll('.trs-card .nw').forEach(e => e.remove());
-      f && f.focus && f.focus({ preventScroll: true });
-    } catch (e) {
-      report(e);
-    }
+    document.querySelectorAll('.trs-card .nw').forEach(e => e.remove());
+    f && f.focus && f.focus({ preventScroll: true });
   }
   /* Stats card (the "Trophies" shelf) */
   function cardIn(d, fig) {
@@ -1322,13 +1295,10 @@
     },
     true,
   );
-  window.TRS = {
+  window.TrophyRoom = {
     shop,
     room,
     cardIn,
     em: e => (e === '✅' ? CK : EM[e] ? ic(EM[e], 'trs-e') : e),
-    get off() {
-      return !!window.__trsOff;
-    },
   };
 })();

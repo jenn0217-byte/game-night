@@ -227,11 +227,7 @@ G.dg = {
     if (g.phase === 'draw' && g.turn === me) {
       if (DG.gid !== g.id + ':' + g.n) {
         DG.gid = g.id + ':' + g.n;
-        try {
-          DG.strokes = JSON.parse(localStorage.getItem('gn-dg-' + g.id) || '[]');
-        } catch (_) {
-          DG.strokes = [];
-        }
+        DG.strokes = Saved.json('gn-dg-' + g.id, []);
       }
       dgPaint(cv, DG.strokes, 1);
       dgBind(cv, g);
@@ -300,11 +296,7 @@ G.dg = {
         }
       }
       DG.strokes = [];
-      try {
-        localStorage.removeItem('gn-dg-' + g.id);
-      } catch (e) {
-        report(e);
-      }
+      Saved.remove('gn-dg-' + g.id);
       DG.gid = g.id + ':' + g.n;
       await store.update(g.id, { word: w, tier, phase: 'draw' });
       return;
@@ -341,11 +333,7 @@ G.dg = {
         return;
       }
       const str = JSON.stringify(DG.strokes);
-      try {
-        localStorage.removeItem('gn-dg-' + g.id);
-      } catch (e) {
-        report(e);
-      }
+      Saved.remove('gn-dg-' + g.id);
       await store.update(g.id, { strokes: str, phase: 'guess', turn: other(me) });
       toast('Sent! ' + nameOf(other(me)) + ' gets to guess.');
       return;
@@ -405,11 +393,7 @@ G.dg = {
         bank = dgBank(g);
       if (v.length >= w.length) return;
       v.push(+t.dataset.i);
-      try {
-        gnSfx('tap');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('tap');
       if (v.length === w.length) {
         const guess = v.map(i => bank[i]).join('');
         if (guess === w) {
@@ -419,11 +403,7 @@ G.dg = {
           pts[me] = (pts[me] || 0) + Math.max(0, tier - hn);
           pts[g.drawer] = (pts[g.drawer] || 0) + tier;
           const st = (g.streak || 0) + 1;
-          try {
-            gnSfx('win');
-          } catch (e) {
-            report(e);
-          }
+          gnSfx('win');
           ui.g.dgFill = null;
           await store.update(g.id, {
             pts,
@@ -489,7 +469,7 @@ function dgCap(g) {
 }
 function dgSave(g) {
   try {
-    localStorage.setItem('gn-dg-' + g.id, JSON.stringify(DG.strokes));
+    Saved.set('gn-dg-' + g.id, JSON.stringify(DG.strokes));
   } catch (e) {
     report(e);
   }

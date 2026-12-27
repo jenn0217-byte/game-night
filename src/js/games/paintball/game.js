@@ -208,11 +208,7 @@ G.paint = {
       if (!pl.to) {
         if (pbReach(g, g.pos[me], 2).some(q => q[0] === c && q[1] === r)) {
           pl.to = [c, r];
-          try {
-            gnFx('tick');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('tick');
         } else {
           toast('You can move up to 2 squares');
           return;
@@ -230,11 +226,7 @@ G.paint = {
           k = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8,
           map = [2, 3, 4, 5, 6, 7, 0, 1];
         pl.dir = PB.DIRS[map[k]];
-        try {
-          gnFx('tick', { pitch: 1.3 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 1.3 });
       }
       render();
       return;
@@ -244,11 +236,7 @@ G.paint = {
       if (!pl || !pl.to || !pl.dir) return;
       const plan = { to: pl.to, dir: pl.dir };
       ui.g.pb = null;
-      try {
-        gnFx('pop');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('pop');
       const ng = { ...g, ['a' + me]: plan },
         p = pbResolve(ng);
       await upd(g, p ? { ...p, ['a' + me]: null } : { ['a' + me]: plan });
@@ -305,7 +293,7 @@ TCVD.paint = {
     PBN = ['pb_can', 'pb_pyr', 'pb_brick'],
     PBW = [0.8, 1.14, 1.12];
   const pbImg = n => {
-    const u = (window.GNART || {})[n];
+    const u = (window.GameArt || {})[n];
     if (!u) return null;
     let o = PBI[n];
     if (!o) {
@@ -377,7 +365,7 @@ TCVD.paint = {
   }
   function splat(c, x, y, r, col, seed, big) {
     const R = rng(Math.round(x * 10), Math.round(y * 10), seed || 1);
-    const T = window.gnTint && gnTint('paint3', col);
+    const T = window.tintedSprite && tintedSprite('paint3', col);
     if (T) {
       const w = r * 2.5;
       c.save();
@@ -809,7 +797,7 @@ TCVD.paint = {
       const [x, y] = pos,
         col = PCOL[p];
       c.globalAlpha = alpha;
-      const PT = window.gnTint && gnTint('paint4', col);
+      const PT = window.tintedSprite && tintedSprite('paint4', col);
       if (PT) {
         const w = cs * 0.95,
           h = (w * PT.height) / PT.width;
@@ -827,7 +815,7 @@ TCVD.paint = {
       } catch (e) {
         report(e);
       }
-      const bb = im && window.__wkBox ? __wkBox(im) : null,
+      const bb = im && window.figureBox ? figureBox(im) : null,
         iw = (cs * 1.45 * 200) / (bb ? bb[1] - bb[0] : 200),
         top = im ? cs * 1.3 : cs * 0.92;
       if (im) {
@@ -972,7 +960,7 @@ TCVD.paint = {
             }
           }
           c.globalAlpha = 1;
-          const DT = window.gnTint && gnTint('paint5', PCOL[p]);
+          const DT = window.tintedSprite && tintedSprite('paint5', PCOL[p]);
           if (DT && f < 1) {
             const w = cs * 0.34,
               h = (w * DT.height) / DT.width;
@@ -985,11 +973,7 @@ TCVD.paint = {
         }
         if (!P.sh) {
           P.sh = 1;
-          try {
-            gnFx('thwip');
-          } catch (e) {
-            report(e);
-          }
+          gnFx('thwip');
         }
       }
       if (el > 1.1 && !P.done) {
@@ -1006,12 +990,8 @@ TCVD.paint = {
                 p === me ? '#FF3B30' : '#fff',
                 true,
               );
-            try {
-              gnFx('splash');
-              gnImpact(p === me ? 'heavy' : 'light');
-            } catch (e) {
-              report(e);
-            }
+            gnFx('splash');
+            gnImpact(p === me ? 'heavy' : 'light');
           }
         if (!L.hit.p1 && !L.hit.p2) tcvPop(S, 'Missed!', 50, G0.oy + cs * PB.R * 0.5, '#fff', true);
         setTimeout(() => {
@@ -1088,4 +1068,3 @@ RULES['paint'] = [
   'You both plan in secret. Then you both move and both shoot at once.',
   "Bunkers block paint. Three hits and you're out.",
 ];
-window.__tcv = { TCV, TCVD, G, pbReach, me: () => me, other };

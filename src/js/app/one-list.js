@@ -4,7 +4,7 @@
  * TV" row is gone.
  */
 (function () {
-  if (!window.GNBOTH) return;
+  if (!window.PhoneOrTv) return;
   const IC = {
     headsup: 'gi/fb4bfef70f6104.svg?v=1',
     bluff: 'gi/76671060853e15.webp?v=1',
@@ -168,7 +168,7 @@
     ['sled', 'Sled Race', 'Sports', 'Live', 5, '3 laps of Candy Cane Mountain. Drift for boosts.', 1],
   ];
   const ONE = new Set(),
-    T = () => (window.GNTV && GNTV._T) || {};
+    T = () => (window.TvLink && TvLink._T) || {};
   for (const [k, t, cat, mode, mn, bl, xm] of L) {
     if (xm && !sea) continue;
     if (G[k]) continue;
@@ -215,20 +215,16 @@
   }
   function go(k) {
     const t = (G[k] || {}).title || k;
-    if (window.GNTV3D && GNTV3D.K[k] && T().st !== 'on') {
+    if (window.OnePhoneGames && OnePhoneGames.K[k] && T().st !== 'on') {
       if (window.openOneList && openOneList(k)) return;
-      GNTV3D.open(k);
+      OnePhoneGames.open(k);
       return;
     }
     if (k !== 'headsup' && !T().url) {
-      try {
-        toast(t + ' plays on the TV. Turn the TV on, then pick it again.');
-      } catch (e) {
-        report(e);
-      }
+      toast(t + ' plays on the TV. Turn the TV on, then pick it again.');
       return;
     }
-    GNBOTH.ask(k, t);
+    PhoneOrTv.ask(k, t);
   }
   /* dim TV-only tiles while the TV is off */ (function () {
     const st = document.createElement('style');
@@ -239,7 +235,10 @@
       const off = !T().url;
       for (const b of document.querySelectorAll('.t3[data-k]')) {
         const k = b.dataset.k;
-        b.classList.toggle('pfoff', off && ONE.has(k) && k !== 'headsup' && !(window.GNTV3D && GNTV3D.K[k]));
+        b.classList.toggle(
+          'pfoff',
+          off && ONE.has(k) && k !== 'headsup' && !(window.OnePhoneGames && OnePhoneGames.K[k]),
+        );
       }
     };
     setInterval(mk, 1500);
@@ -313,46 +312,28 @@
       }
     });
     document.body.appendChild(d);
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
   function openArc(k) {
     const S = T();
     if (!S.url) return;
     if (S.st === 'off') {
-      try {
-        toast('The TV is off right now. Turn the TV on, then try again.');
-      } catch (e) {
-        report(e);
-      }
+      toast('The TV is off right now. Turn the TV on, then try again.');
       return;
     }
-    let seat = null;
-    try {
-      seat = me === 'p1' || me === 'p2' ? me : null;
-    } catch (e) {
-      report(e);
-    }
+    let seat = me === 'p1' || me === 'p2' ? me : null;
     const u = new URL(S.url);
     if (seat) u.searchParams.set('seat', seat);
     u.searchParams.set('from', 'app');
     u.searchParams.set('game', 'tvarcade');
     u.searchParams.set('arc', k);
     u.searchParams.set('app', location.origin + location.pathname);
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('start');
     location.href = u.href;
   }
-  window.GNONE = { L, ONE, go, askArc };
 })();
 
-window.__cph = {
+window.CupPongLink = {
   get route() {
     return route;
   },
@@ -368,11 +349,7 @@ window.__cph = {
     M = { easy: 'easy', normal: 'med', hard: 'hard' },
     lv = () => {
       let l;
-      try {
-        l = localStorage.getItem('gn-tile-lv');
-      } catch (e) {
-        report(e);
-      }
+      l = Saved.get('gn-tile-lv');
       return M[l] ? l : 'normal';
     };
   VB.sheet = function (k) {
@@ -407,7 +384,7 @@ window.__cph = {
   );
 }
 
-window.GNKEY = () => {
+window.closeKeyboard = () => {
   const g = route.screen === 'game' && cur();
   return g ? g.type : null;
 };
@@ -454,9 +431,9 @@ window.GNKEY = () => {
     'click',
     e => {
       const b = e.target.closest && e.target.closest('[data-act="new"][data-k]');
-      if (!b || !window.GNTV3D) return;
+      if (!b || !window.OnePhoneGames) return;
       const k = b.dataset.k,
-        K = GNTV3D.K;
+        K = OnePhoneGames.K;
       if (!Q.has(k) || !K[k]) return;
       e.stopImmediatePropagation();
       e.preventDefault();
@@ -465,20 +442,16 @@ window.GNKEY = () => {
     true,
   );
   window.openOneList = k => {
-    if (!Q.has(k) || !GNTV3D.K[k]) return false;
+    if (!Q.has(k) || !OnePhoneGames.K[k]) return false;
     show(k);
     return true;
   };
   function show(k) {
-    const K = GNTV3D.K,
+    const K = OnePhoneGames.K,
       old = document.querySelector('.bothsh');
     if (old) old.remove();
     let lv = 'normal';
-    try {
-      lv = localStorage.getItem('gn-tile-lv') || 'normal';
-    } catch (e) {
-      report(e);
-    }
+    lv = Saved.get('gn-tile-lv') || 'normal';
     const T = esc((G[k] || {}).title || k),
       d = document.createElement('div');
     d.className = 'bothsh un34';
@@ -503,29 +476,17 @@ window.GNKEY = () => {
       const a = x.dataset.where;
       d.remove();
       if (a === 'ph') {
-        try {
-          gnSfx('start');
-        } catch (e) {
-          report(e);
-        }
-        GNTV3D.open(k);
+        gnSfx('start');
+        OnePhoneGames.open(k);
       } else if (a === 'tv') {
-        const TT = window.GNTV && GNTV._T;
-        if (TT && TT.url) GNTV.open(K[k]);
+        const TT = window.TvLink && TvLink._T;
+        if (TT && TT.url) TvLink.open(K[k]);
         else {
-          try {
-            toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
-          } catch (e) {
-            report(e);
-          }
+          toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
         }
       }
     });
     document.body.appendChild(d);
-    try {
-      gnSfx('tap');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx('tap');
   }
 })();

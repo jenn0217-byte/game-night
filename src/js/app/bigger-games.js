@@ -9,8 +9,8 @@
  */
 /* Shop card on the home screen */
 function gnShopCard() {
-  const n = GNWAL.left ? GNWAL.left() : 0;
-  return `<button class="gnshoprow" data-gnshop="1" aria-label="Shop, ${n} coins to spend"><span class="gnshic">${GNWAL.COINSVG || ''}</span><span class="gnshtx"><b>Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`;
+  const n = Wallet.left ? Wallet.left() : 0;
+  return `<button class="gnshoprow" data-gnshop="1" aria-label="Shop, ${n} coins to spend"><span class="gnshic">${Wallet.COINSVG || ''}</span><span class="gnshtx"><b>Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`;
 }
 /*
  * Play on the TV: one place for phone games and TV games. The TV server writes its join address to
@@ -45,11 +45,7 @@ function gnShopCard() {
     if (at && homeOn()) at.insertAdjacentHTML('afterend', html());
   }
   function homeOn() {
-    try {
-      return homeTab === 'play' && !practice;
-    } catch (_) {
-      return false;
-    }
+    return homeTab === 'play' && !practice;
   }
   async function ping() {
     if (!T.url) return;
@@ -85,7 +81,7 @@ function gnShopCard() {
     T.room = room;
     try {
       const F = window.firebase;
-      if (F && F.firestore && F.apps && F.apps.length && window.GN_FB && !window.GN_FB.mock) {
+      if (F && F.firestore && F.apps && F.apps.length && window.firebaseTools && !window.firebaseTools.mock) {
         const d = await F.firestore().collection('gn').doc(room).collection('meta').doc('tv').get();
         const u = d.exists ? d.data().url : null;
         T.url = typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : null;
@@ -97,7 +93,7 @@ function gnShopCard() {
     paint();
     if (T.url) ping();
   }
-  window.GNTV = {
+  window.TvLink = {
     card: function () {
       setTimeout(load, 0);
       return T.url ? html() : '';
@@ -105,35 +101,26 @@ function gnShopCard() {
     open: function (k) {
       if (!T.url) return;
       if (T.st === 'off') {
-        try {
-          toast('The TV is off right now. Turn the TV on, then try again.');
-        } catch (e) {
-          report(e);
-        }
+        toast('The TV is off right now. Turn the TV on, then try again.');
         ping();
         return;
       }
-      let seat = null;
-      try {
-        seat = me === 'p1' || me === 'p2' ? me : null;
-      } catch (e) {
-        report(e);
-      }
+      let seat = me === 'p1' || me === 'p2' ? me : null;
       const u = new URL(T.url);
       if (seat) u.searchParams.set('seat', seat);
       u.searchParams.set('from', 'app');
       if (k && /^[a-z0-9]{2,20}$/.test(k)) u.searchParams.set('game', k);
       u.searchParams.set('app', location.origin + location.pathname);
-      try {
-        gnSfx('start');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('start');
       const leave = () => {
         location.href = u.href;
       };
       /* the big screen gets a short-lived pass, only ever at our own address, so nobody logs in twice */
-      if (window.LaviAcct && LaviAcct.me() && (u.host === 'desktop-hc3g49i.tail317e0f.ts.net' || window.GN_FB.emuAuth))
+      if (
+        window.LaviAcct &&
+        LaviAcct.me() &&
+        (u.host === 'desktop-hc3g49i.tail317e0f.ts.net' || window.firebaseTools.emuAuth)
+      )
         Promise.race([LaviAcct.token(), new Promise((_, no) => setTimeout(no, 4000))])
           .then(pass => {
             if (pass) u.hash = 't=' + pass;
@@ -156,7 +143,7 @@ function gnShopCard() {
       if (!b) return;
       e.stopPropagation();
       e.preventDefault();
-      GNTV.open(b.dataset.tvk);
+      TvLink.open(b.dataset.tvk);
     },
     true,
   );
@@ -164,7 +151,7 @@ function gnShopCard() {
     if (!document.hidden && T.url) ping();
   });
 })();
-window.GNISL = {
+window.IslandGame = {
   picture: `<svg viewBox="0 0 48 48" aria-hidden="true">
     <path d="M4 40c4-7 12-10 20-10s16 3 20 10z" fill="#FFD98A"/>
     <path d="M24 33c-1-7 0-12 3-17" fill="none" stroke="#A9683A" stroke-width="3.6" stroke-linecap="round"/>
@@ -196,7 +183,7 @@ window.GNISL = {
           me: id,
           names: { p1: nm('p1'), p2: nm('p2') },
           room: window.GN_ROOM || null,
-          key: (window.GN_FB || {}).apiKey || null,
+          key: (window.firebaseTools || {}).apiKey || null,
         };
       try {
         const c = CH.get(id);
@@ -206,7 +193,7 @@ window.GNISL = {
       }
       const q = new URLSearchParams();
       q.set('cfg', JSON.stringify(cfg));
-      q.set('root', window.GN3D_ROOT || new URL('c3d/', location.href).href);
+      q.set('root', window.models3dRoot || new URL('c3d/', location.href).href);
       q.set('re', new URL('island/vendor/RoomEnvironment.js', location.href).href);
       const base = new URL('island/', location.href).href;
       h = h.replace(
@@ -216,13 +203,15 @@ window.GNISL = {
           '">' +
           (window.islandCardStyle
             ? '<style id="island-card-style">' +
-              (window.LTHEME && LTHEME.color ? LTHEME.color(window.islandCardStyle) : window.islandCardStyle) +
+              (window.LaviColors && LaviColors.color
+                ? LaviColors.color(window.islandCardStyle)
+                : window.islandCardStyle) +
               '<\/style>'
             : '') +
           (window.islandTipsScript ? '<script>' + window.islandTipsScript + '<\/script>' : '') +
           '<script>window.ISL_Q=' +
           JSON.stringify(q.toString()) +
-          ';window.GN3D_ROOT=' +
+          ';window.models3dRoot=' +
           JSON.stringify(q.get('root')) +
           '<\/script>',
       );
@@ -242,12 +231,8 @@ window.GNISL = {
       }
     } catch (e) {
       console.error('isl', e);
-      GNISL.close();
-      try {
-        toast('Lavi Island could not load. Check your connection.');
-      } catch (e) {
-        report(e);
-      }
+      IslandGame.close();
+      toast('Lavi Island could not load. Check your connection.');
     }
   },
   close: function () {
@@ -265,11 +250,11 @@ addEventListener('message', e => {
   if (!d || !d.isl) return;
   if (d.isl === 'close') {
     if (history.state && history.state.gisl) history.back();
-    else GNISL.close();
+    else IslandGame.close();
   }
 });
 addEventListener('popstate', () => {
-  if (document.getElementById('gisl')) GNISL.close();
+  if (document.getElementById('gisl')) IslandGame.close();
 });
 document.addEventListener(
   'click',
@@ -278,16 +263,12 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
-    GNISL.open();
+    gnSfx('start');
+    IslandGame.open();
   },
   true,
 );
-window.GNG3D = {
+window.GolfOnPhone = {
   open: async function (opt) {
     try {
       if (document.getElementById('g3d')) return;
@@ -333,12 +314,8 @@ window.GNG3D = {
       }
     } catch (e) {
       console.error('g3d', e);
-      GNG3D.close();
-      try {
-        toast('Mini Golf 3D could not load. Check your connection.');
-      } catch (e) {
-        report(e);
-      }
+      GolfOnPhone.close();
+      toast('Mini Golf 3D could not load. Check your connection.');
     }
   },
   close: function () {
@@ -356,11 +333,11 @@ addEventListener('message', e => {
   if (!d || !d.g3d) return;
   if (d.g3d === 'close') {
     if (history.state && history.state.g3d) history.back();
-    else GNG3D.close();
+    else GolfOnPhone.close();
   }
 });
 addEventListener('popstate', () => {
-  if (document.getElementById('g3d')) GNG3D.close();
+  if (document.getElementById('g3d')) GolfOnPhone.close();
 });
 document.addEventListener(
   'click',
@@ -369,12 +346,8 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
-    GNG3D.open();
+    gnSfx('start');
+    GolfOnPhone.open();
   },
   true,
 );
@@ -393,7 +366,7 @@ document.addEventListener(
  * on this phone. tennis3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js
  * can't mistake it for the app page).
  */
-window.GNTN3D = {
+window.TennisOnPhone = {
   open: async function () {
     try {
       if (document.getElementById('tn3d')) return;
@@ -437,18 +410,14 @@ window.GNTN3D = {
         report(e);
       }
       try {
-        window.GNTV && GNTV._load && GNTV._load();
+        window.TvLink && TvLink._load && TvLink._load();
       } catch (e) {
         report(e);
       }
     } catch (e) {
       console.error('tn3d', e);
-      GNTN3D.close();
-      try {
-        toast('Tennis could not load. Check your connection.');
-      } catch (e) {
-        report(e);
-      }
+      TennisOnPhone.close();
+      toast('Tennis could not load. Check your connection.');
     }
   },
   close: function () {
@@ -466,24 +435,20 @@ addEventListener('message', e => {
   if (!d || !d.tn3d) return;
   if (d.tn3d === 'close') {
     if (history.state && history.state.tn3d) history.back();
-    else GNTN3D.close();
+    else TennisOnPhone.close();
   }
   if (d.tn3d === 'tv') {
-    const T = window.GNTV && GNTV._T;
+    const T = window.TvLink && TvLink._T;
     if (T && T.url) {
-      GNTN3D.close();
-      GNTV.open('tvtennis');
+      TennisOnPhone.close();
+      TvLink.open('tvtennis');
     } else {
-      try {
-        toast('Tennis for everyone is on the TV. Turn the TV on, then pick Tennis on the TV card.');
-      } catch (e) {
-        report(e);
-      }
+      toast('Tennis for everyone is on the TV. Turn the TV on, then pick Tennis on the TV card.');
     }
   }
 });
 addEventListener('popstate', () => {
-  if (document.getElementById('tn3d')) GNTN3D.close();
+  if (document.getElementById('tn3d')) TennisOnPhone.close();
 });
 document.addEventListener(
   'click',
@@ -492,12 +457,8 @@ document.addEventListener(
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
-    GNTN3D.open();
+    gnSfx('start');
+    TennisOnPhone.open();
   },
   true,
 );
@@ -560,25 +521,12 @@ document.addEventListener(
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let cur = null;
   const lv = () => {
-    try {
-      return localStorage.getItem(LVK) || 'normal';
-    } catch (_) {
-      return 'normal';
-    }
+    return Saved.get(LVK) || 'normal';
   };
   const realSeat = () => {
-    let s = null;
-    try {
-      s = localStorage.getItem('gn2-real-me');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      if (practice && (s === 'p1' || s === 'p2')) return s;
-      return me === 'p1' || me === 'p2' ? me : s;
-    } catch (_) {
-      return s;
-    }
+    let s = Saved.get('gn2-real-me');
+    if (practice && (s === 'p1' || s === 'p2')) return s;
+    return me === 'p1' || me === 'p2' ? me : s;
   };
   async function open(pk, opt) {
     opt = opt || {};
@@ -644,11 +592,7 @@ document.addEventListener(
     } catch (e) {
       console.error('tv3d', e);
       close();
-      try {
-        toast('This game could not load. Check your connection.');
-      } catch (e) {
-        report(e);
-      }
+      toast('This game could not load. Check your connection.');
     }
   }
   function close() {
@@ -694,11 +638,11 @@ document.addEventListener(
       updatedAt: t,
     };
     g.t = t;
-    window.__tv3dlast = doc;
+
     if (rs !== 'p1' && rs !== 'p2') return;
     if (!D || !sh) {
       try {
-        GNOUT.later('t3-' + id, doc);
+        GameOutbox.later('t3-' + id, doc);
       } catch (e) {
         report(e);
       }
@@ -711,9 +655,7 @@ document.addEventListener(
           .set(doc),
       )
       .then(
-        () => {
-          window.__tv3dpaid = (window.__tv3dpaid || 0) + 1;
-        },
+        () => {},
         e => console.warn('tv3d pay', e && e.message),
       );
   }
@@ -725,7 +667,7 @@ document.addEventListener(
         if (!cur.dd) {
           cur.dd = 1;
           try {
-            window.GNT3DUEL && GNT3DUEL.done(cur.duel, d);
+            window.TileDuel && TileDuel.done(cur.duel, d);
           } catch (e) {
             console.error(e);
           }
@@ -738,16 +680,12 @@ document.addEventListener(
     }
     if (d.tv3d === 'tv') {
       const pk = cur && cur.pk,
-        T = window.GNTV && GNTV._T;
+        T = window.TvLink && TvLink._T;
       if (T && T.url) {
         close();
-        GNTV.open(K[pk]);
+        TvLink.open(K[pk]);
       } else {
-        try {
-          toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
-        } catch (e) {
-          report(e);
-        }
+        toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
       }
     }
   });
@@ -762,24 +700,12 @@ document.addEventListener(
       e.stopPropagation();
       e.preventDefault();
       if (b.dataset.tileLv) {
-        try {
-          localStorage.setItem(LVK, b.dataset.tileLv);
-        } catch (e) {
-          report(e);
-        }
+        Saved.set(LVK, b.dataset.tileLv);
         b.parentNode.querySelectorAll('[data-tile-lv]').forEach(x => x.classList.toggle('on', x === b));
-        try {
-          gnSfx('tap');
-        } catch (e) {
-          report(e);
-        }
+        gnSfx('tap');
         return;
       }
-      try {
-        gnSfx('start');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('start');
       open(b.dataset.pk);
     },
     true,
@@ -816,11 +742,7 @@ document.addEventListener(
       if (!b) return;
       e.stopImmediatePropagation();
       e.preventDefault();
-      try {
-        gnSfx('start');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('start');
       open(b.dataset.k);
     },
     true,
@@ -836,13 +758,13 @@ document.addEventListener(
     if (a < 0 || c < a) return h;
     return h.slice(0, a) + tv + h.slice(c);
   };
-  window.GNTV3D = { open, close, K };
+  window.OnePhoneGames = { open, close, K };
 })();
 
 /* "Send it" plays the new 3D sports games: each plays alone on their own phone, higher score wins */
 (function () {
-  if (!window.GNTV3D) return;
-  const K = GNTV3D.K,
+  if (!window.OnePhoneGames) return;
+  const K = OnePhoneGames.K,
     ARCK = ['derby', 'skee', 'flick', 'qb'],
     WR = ['bowl', 'cornhole', 'archery'].concat(['boxing']);
   const T = k => (G[k] || {}).title || k;
@@ -858,11 +780,7 @@ document.addEventListener(
       patch.status = 'done';
       patch.winner = sc > r[o].score ? me : sc < r[o].score ? o : 'tie';
     } else patch.turn = o;
-    try {
-      gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
-    } catch (e) {
-      report(e);
-    }
+    gnSfx(r[o] ? (patch.winner === me ? 'win' : 'lose') : 'ding');
     try {
       await store.update(g.id, patch);
     } catch (e) {
@@ -874,15 +792,11 @@ document.addEventListener(
       report(e);
     }
   }
-  window.GNT3DUEL = { done };
+  window.TileDuel = { done };
   const play = g => {
     if (!g || g.status !== 'active' || (g.res && g.res[me])) return false;
-    try {
-      gnSfx('start');
-    } catch (e) {
-      report(e);
-    }
-    GNTV3D.open(g.type, { duel: g.id });
+    gnSfx('start');
+    OnePhoneGames.open(g.type, { duel: g.id });
     return true;
   };
   /* the arcade-style ones: their own Play button opens the 3D game */
@@ -941,7 +855,7 @@ document.addEventListener(
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${Number(r[o].score).toLocaleString()}. Beat it!`;
       else msg = 'Same game for both of you. Higher score wins.';
       return `${head(T(k))}<div class="tsc arcsc" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !r[me] && act, '')}<div class="tmid"><span class="tcap${!r[me] && act ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && act, '')}</div>
-    <div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.__wkSteps && __wkSteps(k)) || ''}
+    <div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(k)) || ''}
     <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(r, me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(r, o)}</div></div>
     ${act && !r[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}</div></div>`;
     },
@@ -1046,49 +960,41 @@ document.addEventListener(
   window.healLook = look;
   setInterval(() => {
     if (!me) return;
-    try {
-      for (const g of games || []) {
-        const p = look(g);
-        if (!p) {
-          delete seen[g.id];
-          continue;
-        }
-        /* wait one look: the normal save may still be on its way */ const n = (seen[g.id] = (seen[g.id] || 0) + 1);
-        const at = p.one && me !== 'p1' ? 5 : 2;
-        delete p.one;
-        if (n === at || n % 20 === 0) store.update(g.id, p).catch(() => {});
+    for (const g of games || []) {
+      const p = look(g);
+      if (!p) {
+        delete seen[g.id];
+        continue;
       }
-    } catch (e) {
-      report(e);
+      /* wait one look: the normal save may still be on its way */ const n = (seen[g.id] = (seen[g.id] || 0) + 1);
+      const at = p.one && me !== 'p1' ? 5 : 2;
+      delete p.one;
+      if (n === at || n % 20 === 0) store.update(g.id, p).catch(() => {});
     }
   }, 1500);
 })();
 
 /* phone: both Draw games play on this phone too */
 (function T(n) {
-  if (!window.GNTV3D || !window.GNBOTH) {
+  if (!window.OnePhoneGames || !window.PhoneOrTv) {
     if (n < 200) setTimeout(() => T(n + 1), 50);
     return;
   }
-  const K = GNTV3D.K;
+  const K = OnePhoneGames.K;
   K.dg = 'tvdg';
   K.draw = 'draw';
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  GNBOTH.P2T.dg = 'tvdg';
-  GNBOTH.T2P.tvdg = 'dg';
-  const ph = GNBOTH.phone;
-  GNBOTH.phone = function (tk) {
+  PhoneOrTv.P2T.dg = 'tvdg';
+  PhoneOrTv.T2P.tvdg = 'dg';
+  const ph = PhoneOrTv.phone;
+  PhoneOrTv.phone = function (tk) {
     if (tk === 'draw') {
-      try {
-        gnSfx('start');
-      } catch (e) {
-        report(e);
-      }
-      GNTV3D.open('draw');
+      gnSfx('start');
+      OnePhoneGames.open('draw');
       return;
     }
     if (tk === 'tvdg') {
-      GNTV3D.open('dg');
+      OnePhoneGames.open('dg');
       return;
     }
     return ph.apply(this, arguments);
@@ -1127,12 +1033,8 @@ document.addEventListener(
         const a = x.dataset.dg;
         d.remove();
         if (a === 'ph') {
-          try {
-            gnSfx('start');
-          } catch (e) {
-            report(e);
-          }
-          GNTV3D.open('dg');
+          gnSfx('start');
+          OnePhoneGames.open('dg');
         } else if (a === 'send') {
           pass = true;
           try {
@@ -1141,23 +1043,15 @@ document.addEventListener(
             pass = false;
           }
         } else if (a === 'tv') {
-          const TT = window.GNTV && GNTV._T;
-          if (TT && TT.url) GNTV.open('tvdg');
+          const TT = window.TvLink && TvLink._T;
+          if (TT && TT.url) TvLink.open('tvdg');
           else {
-            try {
-              toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
-            } catch (e) {
-              report(e);
-            }
+            toast('Playing together is on the TV. Turn on the TV, then pick the game on the TV card.');
           }
         }
       });
       document.body.appendChild(d);
-      try {
-        gnSfx('tap');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('tap');
     },
     true,
   );
@@ -1173,7 +1067,7 @@ document.addEventListener(
         return;
       }
       const HH = `<div class="sheet shnew shvb" role="dialog" aria-modal="true">${VB.sheet(k)}</div>`;
-      if (!(window.GNPRE && GNPRE.show && GNPRE.show(m, HH))) m.innerHTML = HH;
+      if (!(window.GamePreload && GamePreload.show && GamePreload.show(m, HH))) m.innerHTML = HH;
       m.hidden = false;
       return;
     }

@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -18,8 +18,8 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK,
-    TM = window.TMK;
+    K = window.SwingKit,
+    TM = window.TimingKit;
   if (!K || !TM) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -119,12 +119,12 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
     spot.position.set(0, 9, 0);
     spot.target.position.set(0, 0, 0);
     scene.add(spot, spot.target);
-    const key = new T.DirectionalLight('#ffffff', window.GFIN ? 1.5 : 0.9);
+    const key = new T.DirectionalLight('#ffffff', window.finishLook ? 1.5 : 0.9);
     key.position.set(3, 6, 4);
     scene.add(key);
     try {
-      window.GFIN &&
-        GFIN(T, R, scene, {
+      window.finishLook &&
+        finishLook(T, R, scene, {
           ds: 1,
           env: 0.3,
           night: 1,
@@ -312,7 +312,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
     );
     ring.position.y = 2.5;
     scene.add(ring);
-    if (window.SCN) {
+    if (window.SceneryPainter) {
       /* a rendered crowd, dimmed so the boxers stand out */ const put = im => {
           const c = document.createElement('canvas');
           c.width = 2048;
@@ -335,7 +335,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
           ring.material.needsUpdate = true;
           crowd.dispose();
         },
-        im = SCN.plate('arena', put);
+        im = SceneryPainter.plate('arena', put);
       if (im) put(im);
     }
     // flashes on the crowd
@@ -453,7 +453,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       go = (k, n, o) => {
         if (b.k === k) return;
         b.k = k;
-        GN3DG.act(W, s, n, Object.assign({ then: 'guard' }, o || {}));
+        GamePlayers3d.act(W, s, n, Object.assign({ then: 'guard' }, o || {}));
       };
     if (ph === 'result' && f.res) return go('res' + f.id, f.res.w === s ? 'celebrate' : 'sulk', { then: 'stay' });
     if (down) return go('down' + (f.down.k || f.down.t0), 'down', { then: 'stay' });
@@ -480,7 +480,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       (b.k.startsWith('dg') && !(dg && dg.until > t))
     ) {
       b.k = 'g';
-      GN3DG.act(W, s, 'guard', { then: 'guard' });
+      GamePlayers3d.act(W, s, 'guard', { then: 'guard' });
     }
   }
   /* down on the floor: legs out, leaning on the hands, head going round; then up again. The other boxer steps back meanwhile */
@@ -704,8 +704,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       }
     }
     W.raf = requestAnimationFrame(loop);
-    const T = W.T,
-      S = L.state,
+    const S = L.state,
       p = S && S.key === 'tvbox' && S.pub,
       f = p && p.f,
       t = L.now();
@@ -731,7 +730,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
     }
     const ids = [f.a, f.b],
       figs = [],
-      is3D = !!(window.GN3DG && GN3DG.ready),
+      is3D = !!(window.GamePlayers3d && GamePlayers3d.ready),
       won = p.phase === 'result' && f.res && is3D,
       wide = is3D && (p.phase === 'intro' || won);
     if (won && W.resId !== f.id) {
@@ -755,8 +754,8 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
         kb = rc ? Math.sin(((now - rc.t) / 380) * Math.PI) * rc.a : 0;
       const g = W.F.setFig(
         s,
-        down ? 'sad' : window.GN3DG && GN3DG.ready ? 'guard' : 'happy',
-        window.GN3DG && GN3DG.ready
+        down ? 'sad' : window.GamePlayers3d && GamePlayers3d.ready ? 'guard' : 'happy',
+        window.GamePlayers3d && GamePlayers3d.ready
           ? {
               h: 1.72,
               yaw: won ? Math.PI / 2 : i === 0 ? Math.PI : 0, // after the last bell they turn to the camera
@@ -764,9 +763,9 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
             }
           : { h: 1.72, yaw: i === 0 ? Math.PI : 0 },
       );
-      if (g && !g.isSprite && window.GN3DG && GN3DG.ready) box3(f, s, i, t, now, down, rc, p.phase);
+      if (g && !g.isSprite && window.GamePlayers3d && GamePlayers3d.ready) box3(f, s, i, t, now, down, rc, p.phase);
       if (g) {
-        if (!g.isSprite && window.GN3DG && GN3DG.ready) {
+        if (!g.isSprite && window.GamePlayers3d && GamePlayers3d.ready) {
           const pk = W.b3 && W.b3[s] && W.b3[s].k,
             pr = W.figures3D && W.figures3D[s],
             lg = pk && pk[0] === 'p' && pr && pr.act ? 0.16 : 0;
@@ -785,7 +784,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
           if (down) g.position.y = -0.05;
         }
       }
-      if (g && !g.isSprite && window.GN3DG && GN3DG.ready) knock3(f, s, i, z, g, t, now, down);
+      if (g && !g.isSprite && window.GamePlayers3d && GamePlayers3d.ready) knock3(f, s, i, z, g, t, now, down);
       if (won && g && !g.isSprite) {
         const lead = f.res.w === 'draw' ? null : f.res.w === s,
           e = clamp((now - W.resT) / 700, 0, 1);
@@ -828,7 +827,8 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       } else st.visible = false;
     });
     {
-      const g3 = window.GN3DG && GN3DG.ready && figs[0] && !figs[0].isSprite && figs[1] && !figs[1].isSprite,
+      const g3 =
+          window.GamePlayers3d && GamePlayers3d.ready && figs[0] && !figs[0].isSprite && figs[1] && !figs[1].isSprite,
         fd = f.down && W.fall[f.down.s],
         el = fd ? (now - W.fall[f.down.s]) / 1000 : 0;
       /* slow motion on a dodge */ const sl = W.slow && now - W.slow.t < 650;
@@ -899,7 +899,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
             ? 47
             : 58;
       cam.updateProjectionMatrix();
-      const c3 = window.GN3DG && GN3DG.ready && figs[1 - i] && !figs[1 - i].isSprite;
+      const c3 = window.GamePlayers3d && GamePlayers3d.ready && figs[1 - i] && !figs[1 - i].isSprite;
       if (c3) {
         cam.position.set(W.dx[i] + 0.3 * z + shake, 1.92 + shake, z * 2.05);
         cam.lookAt(
@@ -1024,11 +1024,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       if (p.phase === 'fight' && W.ph !== 'down') bell();
       if (p.phase === 'result') {
         bell();
-        try {
-          L.sfx('win');
-        } catch (error) {
-          report(error);
-        }
+        L.sfx('win');
       }
       W.ph = p.phase;
     }
@@ -1059,7 +1055,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
         mine.t = now;
         run[d] = null;
         if (big) W.loud = now;
-        st.position.set(0, 1.5, (di === 0 ? 1 : -1) * (window.GN3DG && GN3DG.ready ? 0.5 : GAP));
+        st.position.set(0, 1.5, (di === 0 ? 1 : -1) * (window.GamePlayers3d && GamePlayers3d.ready ? 0.5 : GAP));
         sweat(st.position, di === 0 ? 1 : -1, big ? 14 : 6);
         thump(a.res === 'hit' ? 0.7 : 1.2);
       }
@@ -1091,12 +1087,9 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
           t: now,
           k: a.k,
         });
-      if (a.res === 'dodged')
-        try {
-          L.sfx('whoosh');
-        } catch (error) {
-          report(error);
-        }
+      if (a.res === 'dodged') {
+        L.sfx('whoosh');
+      }
     }
     W.fx = W.fx.filter((x, i) => now - x.t < 900 && !W.fx.slice(i + 1).some(y => y.side === x.side)); // the newest word only
   }
@@ -1116,11 +1109,10 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
   };
   function bracket(S, p) {
     if (p.mode !== 'bracket') return '';
-    const cur = p.f,
-      all = (p.pairs || []).map(
-        (pr, i) =>
-          `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${nm(S, s)}`).join(' vs ')}</span>`,
-      );
+    const all = (p.pairs || []).map(
+      (pr, i) =>
+        `<span class="${i === p.fi ? 'now' : i < p.fi ? 'done' : ''}">${pr.map(s => `<i style="--pc:${colOf(S, s)}">${L.av(s)}</i>${nm(S, s)}`).join(' vs ')}</span>`,
+    );
     if (p.bye) all.push(`<span>${L.av(p.bye)} ${nm(S, p.bye)} waits for the next round</span>`);
     return `<h2>${p.pool.length === 2 && !p.bye ? 'The final' : 'Round ' + p.rnd}</h2><div class="bxbr">${all.join('')}</div>`;
   }
@@ -1177,7 +1169,11 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
       );
     }
     if (ph === 'fight') {
-      const fx = W ? W.fx.map(x => `<div class="bxfx ${x.side} ${x.cls}">${x.txt}${x.more ? `<small>${x.more}</small>` : ''}</div>`).join('') : '';
+      const fx = W
+        ? W.fx
+            .map(x => `<div class="bxfx ${x.side} ${x.cls}">${x.txt}${x.more ? `<small>${x.more}</small>` : ''}</div>`)
+            .join('')
+        : '';
       const low = [f.a, f.b].map((s, i) => (f.hp[s] < 30 ? `<div class="bxlow ${'ab'[i]}"></div>` : '')).join(''),
         left = Math.ceil((f.rEnd - t) / 1000);
       return (
@@ -1306,7 +1302,7 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
         if (gm) {
           gm.__hk = null;
           gm.dataset.bx = '';
-          GV.tvbox.ph(gm, S);
+          GameViews.tvbox.ph(gm, S);
         }
       }
     } catch (error) {

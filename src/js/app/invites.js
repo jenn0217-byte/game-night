@@ -214,12 +214,8 @@ const gnJoinApp = {
   isNew: () => !!gnJoinApp._new,
   done() {
     gnJoinApp._new = 0;
-    try {
-      if (ui.tour) localStorage.setItem('gn-tour-' + ui.tour.pk, '1');
-      localStorage.setItem(gnWelKey(), '1');
-    } catch (e) {
-      report(e);
-    }
+    if (ui.tour) Saved.set('gn-tour-' + ui.tour.pk, '1');
+    Saved.set(gnWelKey(), '1');
     ui.tour = ui.tourPending = null;
     tourPaint();
     render();

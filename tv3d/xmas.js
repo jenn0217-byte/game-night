@@ -1,23 +1,19 @@
 /* Made by tools/one-phone-screens.js from public/games/xmas.js. Do not edit here. */
-/* one phone: no motion */ try {
-  if (window.L && !L.motion)
-    L.motion = {
-      ok: false,
-      on: false,
-      avail: false,
-      sub: function () {
-        return function () {};
-      },
-      swing: function () {
-        return function () {};
-      },
-      steer: function () {
-        return 0;
-      },
-    };
-} catch (error) {
-  report(error);
-}
+/* one phone: no motion */ if (window.L && !L.motion)
+  L.motion = {
+    ok: false,
+    on: false,
+    avail: false,
+    sub: function () {
+      return function () {};
+    },
+    swing: function () {
+      return function () {};
+    },
+    steer: function () {
+      return 0;
+    },
+  };
 /* Christmas on the TV: Ornament Toss, Chimney Drop, Snowman Stack, Sled Race.
    The TV runs each game (60 fps canvas). Phones send swipes/taps. The TV reports scores to the server. */
 (function () {
@@ -90,7 +86,7 @@
         const m = /viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/.exec(svg);
         e.ar = m ? +m[3] / +m[4] : 0.75;
         const sv = svg.replace('<svg ', '<svg width="400" height="' + Math.round(400 / (e.ar || 0.75)) + '" ');
-        if (window.__svgEmb) __svgEmb(e, sv);
+        if (window.embedPictures) embedPictures(e, sv);
         else e.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
       } catch (error) {
         report(error);
@@ -333,15 +329,7 @@
         // tree
         c.fillStyle = '#7A4A1D';
         c.fillRect(770, 760, 60, 60);
-        const tier = (y0, y1, w0, w1) => {
-          c.beginPath();
-          c.moveTo(800 - w0, y0);
-          c.lineTo(800 + w0, y0);
-          c.lineTo(800 + w1, y1);
-          c.lineTo(800 - w1, y1);
-          c.closePath();
-          c.fill();
-        };
+
         c.fillStyle = '#1F7A4A';
         c.beginPath();
         c.moveTo(800, 110);
@@ -634,8 +622,7 @@
           b.y += b.vy * dt;
           const n = sd.stack.length,
             cam = Math.max(0, n * R * 1.7 - 420),
-            target = 800 - n * R * 1.7 - R * 0.7,
-            landY = target;
+            target = 800 - n * R * 1.7 - R * 0.7;
           if (90 + R + b.y - cam >= target) {
             const below = n ? sd.stack[n - 1] : { x: cx };
             const off = b.x - below.x;
@@ -768,7 +755,7 @@
           H,
           text,
           headAt,
-          sfx: (k, s) => !window.__xwarm && L.sfx(k, s ? { seat: s } : undefined),
+          sfx: (k, s) => !window.sledWarmingUp && L.sfx(k, s ? { seat: s } : undefined),
           colOf: (s, n) => (/krystal/i.test(n[s] || '') && COL[s] === '#FF5FA8' ? '#FF2D87' : COL[s]),
         })
       : null,
@@ -779,31 +766,6 @@
     GAMES.ornament = OrnamentToss({ ph: PH, W, H, COL, text, figAt, headAt, sfx: k => L.sfx(k) });
   /* warm-up: draw a few silent Sled Race frames off-screen so the first race doesn't stutter */
   if (/\/tv/.test(location.pathname) && GAMES.sled) {
-    const warm = () => {
-      if (L.state && L.state.screen === 'game') return;
-      try {
-        window.__xwarm = 1;
-        const oc = document.createElement('canvas');
-        oc.width = 960;
-        oc.height = 528;
-        const c = oc.getContext('2d');
-        c.setTransform(0.6, 0, 0, 0.6, 0, 0);
-        const S0 = {
-          pub: { phase: 'play', gid: 'warm', scores: { p1: 0, p2: 0 }, t0: Date.now() },
-          names: { p1: 'Player 1', p2: 'Player 2' },
-          screen: 'game',
-        };
-        const G = GAMES.sled.init(S0);
-        for (let i = 0; i < 30; i++) {
-          const z = ((G.LEN || 0) * i) / 30;
-          for (const s in G.sides || {}) G.sides[s].z = z;
-          GAMES.sled.draw(c, G, i * 0.05, 0.016, S0);
-        }
-      } catch (error) {
-        report(error);
-      }
-      window.__xwarm = 0;
-    };
     /* the whole Sled world was built behind the menu, up to 2 s frozen, also on evenings without a Sled Race */
   }
   if (window.SnowmanStack)
@@ -858,29 +820,21 @@
         if (sim.q == null) {
           sim.t0 = now;
           sim.ft = 16;
-          try {
-            sim.q = Math.min(1, (+(localStorage.getItem('lavi-tvq-' + key) || 1) || 1) + 0.25);
-          } catch (_) {
-            sim.q = 1;
-          }
+          sim.q = Math.min(1, (+(Saved.get('lavi-tvq-' + key) || 1) || 1) + 0.25);
         } else {
           sim.ft = sim.ft * 0.94 + Math.min(60, now - sim.pf) * 0.06;
           if (now - sim.t0 > 2000 && sim.ft > 24 && sim.q > 0.5 && now - (sim.qa || 0) > 1500) {
             sim.q = Math.max(0.5, sim.q - 0.25);
             sim.qa = now;
             sim.ft = 16;
-            try {
-              localStorage.setItem('lavi-tvq-' + key, sim.q);
-            } catch (error) {
-              report(error);
-            }
+            Saved.set('lavi-tvq-' + key, sim.q);
           }
         }
         sim.pf = now;
         const r = cv.getBoundingClientRect(),
           d =
             Math.min(2, devicePixelRatio || 1) *
-            ((window.__slQ = key === 'sled' ? sim.q : 0), window.__slQ ? 1 : sim.q);
+            ((window.sledQuality = key === 'sled' ? sim.q : 0), window.sledQuality ? 1 : sim.q);
         if (cv.width !== Math.round(r.width * d)) {
           cv.width = Math.round(r.width * d);
           cv.height = Math.round(r.height * d);
@@ -1008,12 +962,7 @@
       mOff = L.motion.sub(() => {
         const raw = (L.motion.steer() * 5) / 3.8;
         if (zero === null) zero = raw;
-        let flip = 1;
-        try {
-          flip = localStorage.getItem('lavi-tilt-flip2') === '1' ? -1 : 1;
-        } catch (error) {
-          report(error);
-        }
+        let flip = Saved.get('lavi-tilt-flip2') === '1' ? -1 : 1;
         sm += ((raw - zero) * flip - sm) * 0.35;
         const a = Math.abs(sm),
           v0 = a < 0.08 ? 0 : Math.sign(sm) * Math.min(1, (a - 0.08) / 0.92),
@@ -1140,17 +1089,18 @@
           `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'Tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       const PP = p.P || ['p1', 'p2'],
-        sc = PH || (L.onePhone && key === 'ornament')
-          ? ''
-          : PP.length > 2
-            ? (() => {
-                const rk = [...PP].sort((x, y) => (p.scores[y] || 0) - (p.scores[x] || 0)),
-                  M9 = p.scores[me] || 0,
-                  i = PP.filter(x => (p.scores[x] || 0) > M9).length,
-                  ld = rk.find(x => x !== me);
-                return `<div class="tm">You ${p.scores[me] || 0} · ${['1st', '2nd', '3rd', '4th', '5th', '6th'][i] || ''} · ${i ? 'leader ' : (p.scores[ld] || 0) === M9 ? 'tied with ' : 'next '}${esc(S.names[ld])} ${p.scores[ld] || 0}</div>`;
-              })()
-            : `<div class="tm">You ${p.scores[me] || 0} · ${esc(S.names[L.other(me)])} ${p.scores[L.other(me)] || 0}</div>`;
+        sc =
+          PH || (L.onePhone && key === 'ornament')
+            ? ''
+            : PP.length > 2
+              ? (() => {
+                  const rk = [...PP].sort((x, y) => (p.scores[y] || 0) - (p.scores[x] || 0)),
+                    M9 = p.scores[me] || 0,
+                    i = PP.filter(x => (p.scores[x] || 0) > M9).length,
+                    ld = rk.find(x => x !== me);
+                  return `<div class="tm">You ${p.scores[me] || 0} · ${['1st', '2nd', '3rd', '4th', '5th', '6th'][i] || ''} · ${i ? 'leader ' : (p.scores[ld] || 0) === M9 ? 'tied with ' : 'next '}${esc(S.names[ld])} ${p.scores[ld] || 0}</div>`;
+                })()
+              : `<div class="tm">You ${p.scores[me] || 0} · ${esc(S.names[L.other(me)])} ${p.scores[L.other(me)] || 0}</div>`;
       if (p.phase === 'ready')
         return paint(
           el,
@@ -1351,18 +1301,14 @@ document.addEventListener('click', e => {
       );
     const gm = document.getElementById('gm');
     gm.__h = null;
-    GV[L.state.key].ph(gm, L.state);
+    GameViews[L.state.key].ph(gm, L.state);
   });
 });
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a=tilt-flip]');
   if (!b) return;
-  try {
-    const f = localStorage.getItem('lavi-tilt-flip2') === '1';
-    localStorage.setItem('lavi-tilt-flip2', f ? '0' : '1');
-    L.toast && L.toast(f ? 'Tilt set back to normal' : 'Tilt flipped');
-  } catch (error) {
-    report(error);
-  }
+  const f = Saved.get('lavi-tilt-flip2') === '1';
+  Saved.set('lavi-tilt-flip2', f ? '0' : '1');
+  L.toast && L.toast(f ? 'Tilt set back to normal' : 'Tilt flipped');
 });

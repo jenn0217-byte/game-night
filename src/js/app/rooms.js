@@ -9,24 +9,12 @@ const rkey = () => {
     .replace(/=/g, '');
 };
 function pplLoad() {
-  try {
-    PPL.rooms = JSON.parse(localStorage.getItem('gn-rooms') || '[]') || [];
-  } catch (_) {
-    PPL.rooms = [];
-  }
-  try {
-    PPL.pkey = localStorage.getItem('gn-person') || null;
-  } catch (e) {
-    report(e);
-  }
+  PPL.rooms = Saved.json('gn-rooms', []);
+  PPL.pkey = Saved.get('gn-person') || null;
 }
 function pplSave() {
-  try {
-    localStorage.setItem('gn-rooms', JSON.stringify(PPL.rooms));
-    if (PPL.pkey) localStorage.setItem('gn-person', PPL.pkey);
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-rooms', JSON.stringify(PPL.rooms));
+  if (PPL.pkey) Saved.set('gn-person', PPL.pkey);
 }
 function pplAddRoom(k, seat, extra) {
   let r = PPL.rooms.find(x => x.k === k);
@@ -38,7 +26,7 @@ function pplAddRoom(k, seat, extra) {
   pplSave();
   return r;
 }
-const multi = () => !!window.GN_FB && !practice && !!window.GN_ROOM;
+const multi = () => !!window.firebaseTools && !practice && !!window.GN_ROOM;
 const appLink = h => location.origin + location.pathname + '#' + h;
 function docOnce(db, path) {
   return new Promise(ok => {
@@ -74,7 +62,9 @@ async function pplWatch() {
     if (!db) continue;
     db.collection('games').onSnapshot(
       s => {
-        S.games = s.docs.filter(d => d.exists).map(d => gnAx({ id: d.id, ...d.data(), _room: r.k }, S.seat || r.seat));
+        S.games = s.docs
+          .filter(d => d.exists)
+          .map(d => isArchived({ id: d.id, ...d.data(), _room: r.k }, S.seat || r.seat));
         pplRender();
       },
       () => {},
@@ -93,7 +83,7 @@ async function pplWatch() {
     );
     db.doc('meta/chars').onSnapshot(
       s => {
-        window.__gnCharsLoaded = 1;
+        window.charactersLoaded = 1;
         const d = s.exists ? s.data() : null;
         if (d) {
           S.chars = d;
@@ -118,7 +108,7 @@ function withRoom(k, fn) {
   if (!S) return '';
   const keep = { names, me, chars: window.chars };
   try {
-    names = { ...window.GN_DEFN, ...S.names };
+    names = { ...window.defaultNames, ...S.names };
     me = S.seat || me;
     window.chars = S.chars || window.chars;
     return fn();
@@ -147,8 +137,8 @@ function pplPeople() {
       act,
       seat,
       o,
-      name: (S.names && S.names[o]) || r.with || (window.GN_DEFN || {})[o],
-      u: ((act ? window.__gnAcct : S.acct) || {})[o] || '',
+      name: (S.names && S.names[o]) || r.with || (window.defaultNames || {})[o],
+      u: ((act ? window.accountOwners : S.acct) || {})[o] || '',
       turns,
       games: gs,
     });
@@ -158,14 +148,10 @@ function pplPeople() {
 function roomSwitch(k, then) {
   const r = PPL.rooms.find(x => x.k === k);
   if (!r) return;
-  try {
-    sessionStorage.setItem('gn-active', k);
-    if (r.seat) localStorage.setItem('gn2-me', r.seat);
-    localStorage.setItem('gn-room', k);
-    if (then) sessionStorage.setItem('gn-then', JSON.stringify(then));
-  } catch (e) {
-    report(e);
-  }
+  Visit.set('gn-active', k);
+  if (r.seat) Saved.set('gn2-me', r.seat);
+  Saved.set('gn-room', k);
+  if (then) Visit.set('gn-then', JSON.stringify(then));
   const sp = document.createElement('div');
   sp.id = 'splash';
   sp.innerHTML =
@@ -176,8 +162,8 @@ function roomSwitch(k, then) {
 function pplThen() {
   let t = null;
   try {
-    t = JSON.parse(sessionStorage.getItem('gn-then') || 'null');
-    sessionStorage.removeItem('gn-then');
+    t = JSON.parse(Visit.get('gn-then') || 'null');
+    Visit.remove('gn-then');
   } catch (e) {
     report(e);
   }
@@ -247,9 +233,9 @@ async function gnOpenPin() {
   }
 }
 async function gnOpenMergeRun() {
-  const M = window.__gnOpenMerge;
+  const M = window.openSeatMerge;
   if (!M) return;
-  window.__gnOpenMerge = null;
+  window.openSeatMerge = null;
   try {
     if (M.add.length) {
       const db = await fbDb(M.into);
@@ -271,12 +257,8 @@ async function gnOpenMergeRun() {
       nmv = pl && pl.names && pl.names[C.from.seat];
     for (const t of C.to) {
       let k = 'gn-carry-' + t.k;
-      try {
-        if (localStorage.getItem(k)) continue;
-        localStorage.setItem(k, '1');
-      } catch (e) {
-        report(e);
-      }
+      if (Saved.get(k)) continue;
+      Saved.set(k, '1');
       const nd = await fbDb(t.k);
       if (!nd) continue;
       if (look) await nd.doc('meta/chars').update({ [t.seat]: look });

@@ -44,12 +44,8 @@
    */
   const K = 'gn-mus',
     mode = () => {
-      try {
-        const v = localStorage.getItem(K);
-        return v === '0' ? 'off' : v === 'menu' ? 'menu' : 'on';
-      } catch (_) {
-        return 'on';
-      }
+      const v = Saved.get(K);
+      return v === '0' ? 'off' : v === 'menu' ? 'menu' : 'on';
     },
     on = () => mode() !== 'off';
   /* which song each game gets (TV keys). */
@@ -154,7 +150,7 @@
     tvparty: 'party',
     witty: 'party',
   };
-  const cat = k => OWN[k] || M22[P2T[k] || (window.GNTV3D && GNTV3D.K[k]) || k] || 'board';
+  const cat = k => OWN[k] || M22[P2T[k] || (window.OnePhoneGames && OnePhoneGames.K[k]) || k] || 'board';
   let A = null,
     G = null,
     D = null,
@@ -163,7 +159,6 @@
     want = null,
     wantT = 0,
     play = false,
-    rate = 1,
     armed = false;
   const B = {},
     L = {},
@@ -188,7 +183,7 @@
     if (document.body.classList.contains('ingame')) {
       let k = null;
       try {
-        k = window.GNKEY && GNKEY();
+        k = window.closeKeyboard && closeKeyboard();
       } catch (e) {
         report(e);
       }
@@ -231,7 +226,6 @@
     src = null;
     now = null;
     play = false;
-    rate = 1;
     try {
       const t = A.currentTime;
       s.g.gain.cancelScheduledValues(t);
@@ -286,7 +280,7 @@
   };
   const hook = w => {
     try {
-      const k = w.LSK;
+      const k = w.SoundKit;
       if (!k || k.usesRecordedMusic) return;
       k.usesRecordedMusic = 1;
       const p = k.play;
@@ -305,11 +299,7 @@
     if (f) hook(f.contentWindow);
     const m = mode();
     let c =
-      armed &&
-      m !== 'off' &&
-      !document.hidden &&
-      !(window.GN_SND && GN_SND.muted) &&
-      !document.querySelector('#view .chsave')
+      armed && m !== 'off' && !document.hidden && !SoundState.muted && !document.querySelector('#view .chsave')
         ? pickSong()
         : null;
     if (c === 'none' || (m === 'menu' && c !== 'menu')) c = null;
@@ -342,24 +332,19 @@
   );
   setInterval(tick, 500);
   document.addEventListener('visibilitychange', tick);
-  window.GNMUS = {
+  window.MenuMusic = {
     on,
     mode,
     set(v) {
-      try {
-        localStorage.setItem(K, v === true || v === 'on' ? '1' : v === 'menu' ? 'menu' : '0');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set(K, v === true || v === 'on' ? '1' : v === 'menu' ? 'menu' : '0');
       armed = true;
       tick();
     },
     _state: () => ({ play, now, want, ready: Object.keys(B), bad }),
   };
-  window.GNMUSIC = {
+  window.GameMusic = {
     has: c => mode() === 'on' && (now === c || !!B[c] || (want === c && !(bad[c] > 2))),
     rate(r) {
-      rate = r;
       try {
         src.s.playbackRate.setTargetAtTime(r, A.currentTime, 0.3);
       } catch (e) {

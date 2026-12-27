@@ -53,11 +53,7 @@ function bgNeed(g, p, daubOnly) {
   return best;
 }
 function bgAuto() {
-  try {
-    return localStorage.getItem('gn-bingo-auto') === '1';
-  } catch (_) {
-    return false;
-  }
+  return Saved.get('gn-bingo-auto') === '1';
 }
 G.bingo = {
   title: 'Bingo',
@@ -189,18 +185,14 @@ G.bingo = {
     }
     const nb = document.querySelector('#view .bgball.big.new');
     if (nb) {
-      try {
-        gnSfx('ding');
-      } catch (e) {
-        report(e);
-      }
+      gnSfx('ding');
     }
   },
   async act(a, t, g) {
     if (a === 'bingo-start') return this.start();
     if (a === 'bingo-auto') {
       try {
-        localStorage.setItem('gn-bingo-auto', t.checked ? '1' : '0');
+        Saved.set('gn-bingo-auto', t.checked ? '1' : '0');
       } catch (e) {
         report(e);
       }
@@ -235,21 +227,13 @@ G.bingo = {
         t.classList.remove('no');
         void t.offsetWidth;
         t.classList.add('no');
-        try {
-          gnFx('tick', { pitch: 0.6 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 0.6 });
         toast(`${bgLetter(g.cards[me][i])} ${g.cards[me][i]} hasn't been called yet`);
         return;
       }
       s[i] = '1';
-      try {
-        gnFx('thup');
-        navigator.vibrate(12);
-      } catch (e) {
-        report(e);
-      }
+      gnFx('thup');
+      navigator.vibrate(12);
       await store.update(g.id, { ['d' + me]: s.join('') });
       return;
     }

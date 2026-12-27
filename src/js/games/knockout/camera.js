@@ -3,11 +3,7 @@
   const D = TCVD.knock;
   if (!D) return;
   const RM = () => {
-      try {
-        return matchMedia('(prefers-reduced-motion:reduce)').matches;
-      } catch (_) {
-        return false;
-      }
+      return GN_RM;
     },
     now = () => performance.now();
   const d0 = D.draw;
@@ -79,7 +75,7 @@
    * who is in the water: standing in a ring, bobbing. Mine in front, theirs behind. The ones falling
    * right now wait for their splash
    */
-  window.__wkKoWater = (c, S, t, puck) => {
+  window.knockoutWater = (c, S, t, puck) => {
     const g = S.g,
       H = S.H,
       P = S.play,
@@ -123,7 +119,7 @@
       });
   };
   /* a crash: rays and a ring where they met, and a jolt of the camera */
-  window.__wkKoHit = (S, P, f, fp) => {
+  window.knockoutCrash = (S, P, f, fp) => {
     let b = null,
       bd = 99;
     for (let i = 0; i < f.length; i++)
@@ -142,14 +138,11 @@
     const w = D.m(S, (f[b[0]][0] + f[b[1]][0]) / 2, (f[b[0]][1] + f[b[1]][1]) / 2);
     (P.hx = P.hx || []).push({ t: now(), x: w[0], y: w[1] - 3, p: pw });
     S.kk = { t: now(), p: 0.35 + pw * 1.5 };
-    if (pw > 0.45)
-      try {
-        navigator.vibrate && navigator.vibrate(14 + pw * 22);
-      } catch (e) {
-        report(e);
-      }
+    if (pw > 0.45) {
+      navigator.vibrate(14 + pw * 22);
+    }
   };
-  window.__wkKoTop = (c, S, P, ff) => {
+  window.knockoutTopLayer = (c, S, P, ff) => {
     for (const h of P.hx || []) {
       const k = (now() - h.t) / 330;
       if (k >= 1) continue;
@@ -202,11 +195,7 @@
         true,
       );
       S.kk = { t: now(), p: 0.7 };
-      try {
-        gnFx('splash', { vol: 0.6 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('splash', { vol: 0.6 });
     });
   };
   /* nothing gives the ending away while it still plays: the sign says CRASH! and the end buttons wait */
@@ -253,7 +242,7 @@
       let id = null,
         t0 = 0,
         busy = 0;
-      GNR.hold(k, g => {
+      Reactions.hold(k, g => {
         const S = TCV.S;
         if (route.screen !== 'game' || route.id !== g.id || !S || TCV.id !== g.id) return false;
         const n = now();

@@ -6,9 +6,9 @@
   const { esc, paint } = L;
   const PADS = 260; // pad width in the engine's screen units: a full-width drag is a long bomb
   let G = null;
-  window.__rbG = () => G;
-  const X = () => window.RBX;
-  try {
+
+  const X = () => window.RetroBowlEngine;
+  {
     const st = document.createElement('style');
     st.textContent = `
 .rbtv{position:absolute;inset:0;display:flex;flex-direction:column;background:#111}
@@ -302,8 +302,6 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
 }
 `;
     document.head.appendChild(st);
-  } catch (error) {
-    report(error);
   }
 
   function rng(seed) {
@@ -452,11 +450,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     if (i != null) {
       S.uPick = i;
       S.uD = S.D[i];
-      try {
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('tick');
     }
   }
   function watchRes(S, p, n) {
@@ -519,7 +513,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       opal,
       dpal,
       pc: (() => {
-        const P = window.RB3D && window.RB3D.pal,
+        const P = window.RetroBowl3d && window.RetroBowl3d.pal,
           q = {};
         if (P)
           for (const i of [opal, dpal]) {
@@ -680,8 +674,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
   }
   function watchMore(S, p, n, t, off, def) {
     // stats + commentary, called once per result
-    const R0 = X(),
-      yd = t === 'TOUCHDOWN!' ? (G.snapLos || S.los) - 10 : G.snapLos != null ? G.snapLos - S.los : 0,
+    const yd = t === 'TOUCHDOWN!' ? (G.snapLos || S.los) - 10 : G.snapLos != null ? G.snapLos - S.los : 0,
       wasRun = !!S.run,
       myOff = p.mode === 'vs' || !S.dpos;
     if (off && myOff && !S.kr && yd > 0 && !/INCOMPLETE|INTERCEPT|SACK|BROKEN|DROPPED/.test(t)) {
@@ -732,7 +725,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     if (warmT) return;
     let k = 0;
     warmT = setInterval(() => {
-      const R = window.RB3D;
+      const R = window.RetroBowl3d;
       if ((R && R.warm && R.warm()) || ++k > 60) {
         clearInterval(warmT);
         warmT = 0;
@@ -740,7 +733,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     }, 400);
   };
   const covered = (c, H) => {
-    const R = window.RB3D;
+    const R = window.RetroBowl3d;
     if (R && (R.ready || R.failed || !R.on)) return false;
     const t = performance.now();
     if (!covAt || t - covAt > 60000) covAt = t;
@@ -764,16 +757,15 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
   };
   function rbDraw(c, S, now, A, dpr, r, p) {
     const Q = X().Q;
-    window.__rbS = S;
-    window.__rbG = G;
-    if (!window.RB3D && !document.getElementById('rb3d-js')) {
+
+    if (!window.RetroBowl3d && !document.getElementById('rb3d-js')) {
       const sc = document.createElement('script');
       sc.id = 'rb3d-js';
       sc.src = './rb3d.js?v=1';
       document.head.appendChild(sc);
     }
     {
-      const R3 = window.RB3D,
+      const R3 = window.RetroBowl3d,
         host = c.canvas.parentNode,
         ok = R3 && !['intro', 'lobby', 'count'].includes(S.ph) && R3.want();
       if (host) host.classList.toggle('rb3', !!ok);
@@ -1046,7 +1038,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       const p = S.pub,
         n = names(S);
       if (p.phase === 'setup' || p.phase === 'ready') {
-        if (!window.RB3D && !document.getElementById('rb3d-js')) {
+        if (!window.RetroBowl3d && !document.getElementById('rb3d-js')) {
           const sc = document.createElement('script');
           sc.id = 'rb3d-js';
           sc.src = './rb3d.js?v=1';
@@ -1159,11 +1151,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
           S.snap = S.t;
           S.hoff = S.t;
           S.run = 1;
-          try {
-            L.sfx('tick');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('tick');
         }
         if (m.a === 'play' && S.ph === 'pre' && G.plays) {
           applyPlay(S, Math.max(0, Math.min(2, +m.v || 0)));
@@ -1425,18 +1413,14 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
   /* haptics: Android vibrates; iPhone (iOS 18+) ticks through a hidden switch toggle */
   let hsw = null;
   function hap(kind) {
-    if (window.GN_HAP) {
-      GN_HAP.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light');
+    if (window.PhoneBuzz) {
+      PhoneBuzz.play({ tick: 'light', tap: 'light', mid: 'medium', big: 'burst' }[kind] || 'light');
       return;
     }
     const pat = { tick: 6, tap: 10, mid: 22, big: [35, 50, 35, 50, 60] }[kind] || 10;
-    try {
-      if (navigator.vibrate) {
-        navigator.vibrate(pat);
-        return;
-      }
-    } catch (error) {
-      report(error);
+    if (navigator.vibrate) {
+      navigator.vibrate(pat);
+      return;
     }
     try {
       if (!hsw) {
@@ -1568,11 +1552,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     if (document.querySelector('.nes')) keepAwake();
   });
   const rotd = () => {
-    try {
-      return matchMedia('(orientation: portrait)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(orientation: portrait)').matches;
   };
   function bind(el) {
     keepAwake();
@@ -1580,11 +1560,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
     const fire = k => {
       const m = mode();
       hap('tap');
-      try {
-        L.sfx('tick');
-      } catch (error) {
-        report(error);
-      }
+      L.sfx('tick');
       if (k === 'a') {
         if (m === 'pad') L.g('run');
         else if (m.startsWith('kick') || m === 'knee') L.g('tap');
@@ -1717,11 +1693,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       if (!kind) return;
       e.preventDefault();
       id = e.pointerId;
-      try {
-        z.setPointerCapture(id);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(z, id);
       const q = loc(e);
       hap('tap');
       if (kind === 'stick') {

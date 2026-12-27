@@ -1,5 +1,5 @@
 /*
- * AIR HOCKEY (live) v2, rework. Table 100 x 160 in p1's frame (p1 at the bottom). The phone whose
+ * AIR HOCKEY (live). Table 100 x 160 in p1's frame (p1 at the bottom). The phone whose
  * half the puck is in runs it and sends it. HUD bands with faces + scores, cached table art, swept
  * mallet hits, predicted hits on the other half with smooth correction, latency look-ahead on
  * hand-off, goal celebration (flash, burst, GOAL! pop, canvas shake, score pop, faces react),
@@ -111,11 +111,7 @@ function ahMount(g) {
               if (d && AHS && AHS.id === g.id && g.status === 'active' && (d.taken || 0) > AHS.taken)
                 AHS.taken = d.taken;
               setTimeout(() => {
-                try {
-                  un && un();
-                } catch (e) {
-                  report(e);
-                }
+                un && un();
               }, 0);
             },
             () => {},
@@ -168,7 +164,7 @@ function ahMount(g) {
     }
     if (g.status === 'active' && !(g.ah && g.ah.in && g.ah.in[me])) store.update(g.id, { ah: { in: { [me]: 1 } } });
   }
-  window.__AHS = AHS;
+
   AHS.cv = cv;
   AHS.k = w / AH.W;
   AHS.dpr = dpr;
@@ -384,8 +380,7 @@ function ahOnOpp(d) {
 }
 /* sound: own little synth on the app's audio context */
 function ahAC() {
-  const A =
-    window.__gnAC || window.__sfAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+  const A = sharedAudio();
   if (A.state === 'suspended')
     try {
       A.resume();
@@ -432,7 +427,7 @@ function ahHiss(A, t, f, q, dur, vol) {
   s.stop(t + dur + 0.02);
 }
 function ahSnd(k, v) {
-  if (GN_SND.muted) return;
+  if (SoundState.muted) return;
   try {
     const A = ahAC(),
       t = A.currentTime + 0.005;
@@ -467,11 +462,7 @@ function ahSnd(k, v) {
   }
 }
 function ahBuzz(p) {
-  try {
-    navigator.vibrate(p);
-  } catch (e) {
-    report(e);
-  }
+  navigator.vibrate(p);
 }
 /* physics */
 function ahHit(P, M, mine, quiet) {
@@ -879,7 +870,7 @@ function plainAhBot(dt) {
 function ahFace(c, p, mood, x, y, r, t, ppu) {
   let ok = false;
   try {
-    ok = GNR.face(c, p, mood, x, y, r, t, ppu);
+    ok = Reactions.face(c, p, mood, x, y, r, t, ppu);
   } catch (e) {
     report(e);
   }
@@ -1297,7 +1288,7 @@ function ahDraw(T) {
     if (!S.beat && T >= S.res0 + 350) {
       S.beat = 1;
       try {
-        GNR.winBeat(g);
+        Reactions.winBeat(g);
       } catch (e) {
         report(e);
       }
@@ -1309,7 +1300,7 @@ function ahDraw(T) {
     }
   } else if (S.phase === 'play' && T % 1000 < 17)
     try {
-      GNR.warm(AH.MR * 0.47, ppu);
+      Reactions.warm(AH.MR * 0.47, ppu);
     } catch (e) {
       report(e);
     }
@@ -1350,7 +1341,7 @@ G.hockey = {
   },
 };
 /* the character card waits for the final goal beat (GOAL!, then YOU WON/LOST box) */
-GNR.hold('hockey', g => {
+Reactions.hold('hockey', g => {
   const S = AHS;
   if (!S || S.id !== g.id || !document.getElementById('ahcv')) return false;
   if (!S.endT) return true;

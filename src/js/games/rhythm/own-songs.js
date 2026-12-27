@@ -3,11 +3,11 @@
  * own song list); only the note pattern is saved with the game
  */
 (() => {
-  const E = window.RKE,
+  const E = window.RhythmEngine,
     KEYS = ['rock', 'dance'].filter(k => G[k] && ARC[k]);
   if (!KEYS.length) return;
   const OWN = { gid: null, buf: null, name: '' };
-  window.__rkOwnState = OWN;
+
   const analyze = (b, p) => window.rkAnalyze(b, p);
   /* my songs: a list kept on this phone only (IndexedDB), never uploaded */
   const LIB = (() => {
@@ -58,7 +58,7 @@
         ),
     };
   })();
-  window.__rkLib = LIB;
+
   const keepSafe = () => {
     try {
       navigator.storage && navigator.storage.persist && navigator.storage.persist();
@@ -77,7 +77,7 @@
         return { t: +t, l: +l, q: q ? +q : 16 };
       });
   const AC = () => {
-    const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+    const A = sharedAudio();
     try {
       if (A.state === 'suspended') A.resume();
     } catch (e) {
@@ -429,14 +429,8 @@
           buf: OWN.gid === g.id ? OWN.buf : null,
         }
       : null;
-  window.__rkOwnChart = chartOf;
-  const muted = () => {
-    try {
-      return !!GN_SND.muted;
-    } catch (_) {
-      return false;
-    }
-  };
+
+  const muted = () => SoundState.muted;
   const curOwn = key => {
     try {
       const g = cur();
@@ -451,12 +445,7 @@
   };
   const stopWhenDone = (S, X, gains) => {
     const iv = setInterval(() => {
-      let live = false;
-      try {
-        live = ARS && ARS.S === S && !!document.getElementById('arccv');
-      } catch (e) {
-        report(e);
-      }
+      let live = ARS && ARS.S === S && !!document.getElementById('arccv');
       if (live && !S.over) return;
       clearInterval(iv);
       if (!X) return;
@@ -476,12 +465,8 @@
         } catch (e) {
           report(e);
         }
-        try {
-          X.m && X.m.disconnect();
-          X.sg.disconnect();
-        } catch (e) {
-          report(e);
-        }
+        X.m && X.m.disconnect();
+        X.sg.disconnect();
       }, 2200);
     }, 150);
   };
@@ -586,8 +571,8 @@
   /* Arrow Dance: dancing to your own song */
   if (ARC.dance && G.dance) {
     const D = ARC.dance,
-      rk0 = window.__dnRK;
-    window.__dnRK = function (S) {
+      rk0 = window.drawBandRow;
+    window.drawBandRow = function (S) {
       const C = curOwn('dance');
       if (!C) return rk0 ? rk0(S) : false;
       const b = 60 / C.bpm;
@@ -621,7 +606,7 @@
       s0.call(this, S, dt);
       if (!S.own || S.pick || !S.oc) return;
       if (!S.X) {
-        const A = window.__gnAC;
+        const A = SoundState.context;
         if (!A || S.A0 == null) return;
         try {
           const sg = A.createGain();

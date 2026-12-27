@@ -29,7 +29,6 @@
       window.fetch = function (u, o) {
         var s = typeof u === 'string' ? u : (u && u.url) || '';
         if (!ld && /\.glb(\?|#|$)/.test(s)) {
-          var t = this;
           return new Promise(function (r, j) {
             G.push(function () {
               F.call(window, u, o).then(r, j);
@@ -53,7 +52,7 @@
       on = true;
       var i = 0;
       (function pump() {
-        for (var n = 0; !window.__lzHold && i < Q.length && n < 3; n++) {
+        for (var n = 0; !window.holdLazyPictures && i < Q.length && n < 3; n++) {
           var im = Q[i++];
           if (im.__lz != null) {
             var v = im.__lz;
@@ -61,7 +60,7 @@
             d.set.call(im, v);
           }
         }
-        if (i < Q.length) setTimeout(pump, window.__lzHold ? 500 : 160);
+        if (i < Q.length) setTimeout(pump, window.holdLazyPictures ? 500 : 160);
       })();
     };
     addEventListener('load', function () {

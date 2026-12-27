@@ -3,23 +3,13 @@
  * computer player), so the wallet pays it. Same doc id every time = pays once.
  */
 (function () {
-  if (!window.GNVB) return;
-  const VB = window.GNVB,
+  if (!window.BotGames) return;
+  const VB = window.BotGames,
     KEY = 'gn-vbpaid',
     seen = {};
-  let paid = {};
-  try {
-    paid = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-  } catch (_) {
-    paid = {};
-  }
+  let paid = Saved.json(KEY, {});
   const realSeat = () => {
-    let s = null;
-    try {
-      s = localStorage.getItem('gn2-real-me');
-    } catch (e) {
-      report(e);
-    }
+    let s = Saved.get('gn2-real-me');
     if (practice && (s === 'p1' || s === 'p2')) return s;
     return me === 'p1' || me === 'p2' ? me : s;
   };
@@ -54,18 +44,10 @@
       finishedAt: g.finishedAt || t,
       updatedAt: t,
     };
-    try {
-      const r = g.res && g.res[hs];
-      if (r && typeof r.score === 'number') doc.res = { [rs]: { score: r.score } };
-    } catch (e) {
-      report(e);
-    }
+    const r = g.res && g.res[hs];
+    if (r && typeof r.score === 'number') doc.res = { [rs]: { score: r.score } };
     paid[g.id] = t;
-    try {
-      localStorage.setItem(KEY, JSON.stringify(paid));
-    } catch (e) {
-      report(e);
-    }
+    Saved.set(KEY, JSON.stringify(paid));
     Promise.resolve()
       .then(() =>
         D.collection('games')
@@ -73,30 +55,16 @@
           .set(doc),
       )
       .then(
-        () => {
-          try {
-            window.__vbpaid = (window.__vbpaid || 0) + 1;
-          } catch (e) {
-            report(e);
-          }
-        },
+        () => {},
         e => {
           console.warn('vbpay', e && e.message);
           delete paid[g.id];
-          try {
-            localStorage.setItem(KEY, JSON.stringify(paid));
-          } catch (e) {
-            report(e);
-          }
+          Saved.set(KEY, JSON.stringify(paid));
         },
       );
   }
   setInterval(() => {
-    try {
-      if (!practice) return;
-      for (const g of games) if (VB.on(g) && g.status === 'done') rec(g);
-    } catch (e) {
-      report(e);
-    }
+    if (!practice) return;
+    for (const g of games) if (VB.on(g) && g.status === 'done') rec(g);
   }, 1500);
 })();

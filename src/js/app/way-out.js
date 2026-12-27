@@ -15,11 +15,7 @@
   document.body.appendChild(X);
   const ov = () => document.getElementById('g3d') || document.getElementById('gisl') || document.getElementById('tn3d');
   const inGame = () => {
-    try {
-      return route && route.screen === 'game';
-    } catch (_) {
-      return false;
-    }
+    return route && route.screen === 'game';
   };
   const seen = e => {
     const r = e.getBoundingClientRect();
@@ -37,11 +33,7 @@
     if (document.getElementById('tv3d')) return false;
     /* the 3D game has its own X */ if (ov()) return true;
     if (!inGame()) return false;
-    try {
-      if (ui.modal) return false;
-    } catch (e) {
-      report(e);
-    } // a sheet is open: it has its own close
+    if (ui.modal) return false; // a sheet is open: it has its own close
     for (const b of document.querySelectorAll('[data-act=home]')) if (seen(b)) return false;
     return true;
   }
@@ -70,24 +62,20 @@
     const s = document.getElementById('gnxs');
     if (s) s.remove();
     setTimeout(() => {
-      try {
-        if (window.Kart3D && Kart3D.turnOff) Kart3D.turnOff();
-      } catch (e) {
-        report(e);
-      }
+      if (window.Kart3D && Kart3D.turnOff) Kart3D.turnOff();
     }, 60);
     const o = ov();
     if (o) {
       try {
         if (o.id === 'tn3d') {
           if (history.state && history.state.tn3d) history.back();
-          else GNTN3D.close();
+          else TennisOnPhone.close();
         } else if (o.id === 'g3d') {
           if (history.state && history.state.g3d) history.back();
-          else GNG3D.close();
+          else GolfOnPhone.close();
         } else {
           if (history.state && history.state.gisl) history.back();
-          else GNISL.close();
+          else IslandGame.close();
         }
       } catch (_) {
         o.remove();
@@ -116,11 +104,7 @@
       e.stopPropagation();
       e.preventDefault();
       if (t.id === 'gnx') {
-        try {
-          gnFx('tick', { pitch: 0.8 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 0.8 });
         ask();
         return;
       }
@@ -131,17 +115,12 @@
         return;
       }
       if (t.dataset.gx === 'leave') {
-        try {
-          gnFx('tick', { pitch: 0.7 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick', { pitch: 0.7 });
         leave();
       }
     },
     true,
   );
-  window.GNX = { need, leave, ask };
 })();
 /* the your-turn pop kept the pill off centre, over the other player's picture (Chutes, Candy Land, Clue) */
 (() => {
@@ -156,19 +135,12 @@
   if (window.wayOutReady) return;
   window.wayOutReady = 1;
   const fx = (k, o) => {
-    try {
-      gnFx(k, o);
-    } catch (_) {
-      try {
-        LSK.play(k, o);
-      } catch (__) {}
-    }
+    gnFx(k, o);
   };
   /* 5 + 1. your turn: the status pill turns pink -> one soft turn sound + a light buzz + a pop */
   const CAP =
     '.tcap,.wgcap,.c4-cap,.rhcap,.mtcap,.dcap,.sgcap,.kcap,.icap,.fcap,.kqcap,.twcap,.sb-cap,.gp-pill,.wi-pill';
-  let wasGo = false,
-    goKey = '';
+  let wasGo = false;
   function turnCheck() {
     const v = document.getElementById('view');
     if (!v || !document.body.classList.contains('ingame')) {
@@ -176,14 +148,9 @@
       return;
     }
     const g = [...v.querySelectorAll(CAP)].find(e => e.classList.contains('go'));
-    const k = g ? g.textContent : '';
     if (g && !wasGo) {
       fx('turn');
-      try {
-        navigator.vibrate && navigator.vibrate(18);
-      } catch (e) {
-        report(e);
-      }
+      navigator.vibrate(18);
       if (g.classList.contains('coins-pop')) {
         g.classList.remove('coins-pop');
         void g.offsetWidth;
@@ -191,7 +158,6 @@
       g.classList.add('coins-pop');
     }
     wasGo = !!g;
-    goKey = k;
   }
   /* 9. the pink logo panel sweeps when a game opens or closes */
   const W = document.createElement('div');

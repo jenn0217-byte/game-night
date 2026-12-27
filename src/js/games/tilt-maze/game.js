@@ -6,22 +6,22 @@
     calibrated to how you hold the phone when you tap Start, screen-rotation aware, Re-level button.
   - Finger fallback (drag toward where the ball should roll) when tilt is off or missing (TV, desktop).
   - Timer only starts after you tap Start. Wooden board look, ball shadow, rolling sound, soft wall knocks. */
-window.gnPlanck =
-  window.gnPlanck ||
+window.tiltPhysics =
+  window.tiltPhysics ||
   function () {
     if (window.planck) return window.planck;
     const el = document.getElementById('gn-planck');
     if (el) {
       const s = document.createElement('script');
-      s.textContent = el.textContent || __gsx('lib/planck.js?v=1');
+      s.textContent = el.textContent || loadGameScript('lib/planck.js?v=1');
       document.head.appendChild(s);
     }
     return window.planck;
   };
 (function () {
   const D = ARC.tilt;
-  if (!D || D.__tm) return;
-  D.__tm = 1;
+  if (!D || D.TiltState) return;
+  D.TiltState = 1;
   const SC = 0.1,
     K = 620,
     DEAD = 1.5,
@@ -32,7 +32,7 @@ window.gnPlanck =
     typeof window.DeviceOrientationEvent !== 'undefined' &&
     typeof DeviceOrientationEvent.requestPermission === 'function';
   const TM0 = { ev: 0, last: 0 };
-  const TM = (window.__tm = Object.assign(TM0, { b: null, g: null }));
+  const TM = (window.TiltState = Object.assign(TM0, { b: null, g: null }));
   TM.perm = needAsk() ? 'unknown' : 'na';
   function onOri(e) {
     if (e.beta == null && e.gamma == null) return;
@@ -42,12 +42,8 @@ window.gnPlanck =
     TM.g = e.gamma || 0;
   }
   function listen() {
-    try {
-      window.removeEventListener('deviceorientation', onOri);
-      window.addEventListener('deviceorientation', onOri);
-    } catch (e) {
-      report(e);
-    }
+    window.removeEventListener('deviceorientation', onOri);
+    window.addEventListener('deviceorientation', onOri);
   }
   listen();
   /* must run synchronously inside a click/touchend: iOS shows its Allow / Don't Allow box */
@@ -94,14 +90,10 @@ window.gnPlanck =
 
   function orient() {
     let a = 0;
-    try {
-      a =
-        screen.orientation && typeof screen.orientation.angle === 'number'
-          ? screen.orientation.angle
-          : window.orientation || 0;
-    } catch (e) {
-      report(e);
-    }
+    a =
+      screen.orientation && typeof screen.orientation.angle === 'number'
+        ? screen.orientation.angle
+        : window.orientation || 0;
     return ((a % 360) + 360) % 360;
   }
   function rawTilt(S) {
@@ -130,7 +122,7 @@ window.gnPlanck =
   };
 
   function build(S) {
-    const P = gnPlanck();
+    const P = tiltPhysics();
     const M = S.mz,
       cs = M.cs,
       r = cs * 0.28;
@@ -184,17 +176,10 @@ window.gnPlanck =
         n = performance.now();
       if (sp > 22 && n - (S.knk || 0) > 80) {
         S.knk = n;
-        try {
-          gnFx('tok', { vol: Math.min(1, sp / 110), pitch: 0.8 + Math.random() * 0.25 });
-        } catch (e) {
-          report(e);
+        gnFx('tok', { vol: Math.min(1, sp / 110), pitch: 0.8 + Math.random() * 0.25 });
+        if (sp > 70) {
+          navigator.vibrate(8);
         }
-        if (sp > 70)
-          try {
-            navigator.vibrate(8);
-          } catch (e) {
-            report(e);
-          }
       }
     });
   }
@@ -203,10 +188,10 @@ window.gnPlanck =
   const RL = { g: null, t: 0 };
   function roll(sp) {
     try {
-      if (window.GN_SND && GN_SND.muted) {
+      if (SoundState.muted) {
         sp = 0;
       }
-      const A = window.__gnAC;
+      const A = SoundState.context;
       if (!A) return;
       if (!RL.g) {
         const n = A.sampleRate * 2,
@@ -253,10 +238,7 @@ window.gnPlanck =
     'Stars in the dead ends are worth 50 each.',
     'Three mazes: garden, beach and starry night. Whirlpools and black holes send you back to the start.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
+
   D.init = function (S) {
     S.lv = 0;
     S.go = false;
@@ -300,14 +282,9 @@ window.gnPlanck =
       S.cb = TM.b;
       S.cg = TM.g;
     }
+    gnFx('pop');
     try {
-      gnFx('pop');
-    } catch (e) {
-      report(e);
-    }
-    try {
-      const A = window.__gnAC || (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
-      if (A.state === 'suspended') A.resume();
+      sharedAudio();
     } catch (e) {
       report(e);
     }
@@ -326,11 +303,7 @@ window.gnPlanck =
         S.cb = TM.b;
         S.cg = TM.g;
         arcPop(S, 'LEVEL', 50, S.H * 0.42, '#fff');
-        try {
-          gnFx('tick');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tick');
       }
       return;
     }
@@ -418,11 +391,7 @@ window.gnPlanck =
       if (hit) {
         S.score += 50;
         arcPop(S, '+50', b.x, b.y - 6, '#FFD60A');
-        try {
-          gnFx('pop');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('pop');
       }
       return !hit;
     });
@@ -450,20 +419,12 @@ window.gnPlanck =
       if (S.sink.t >= 0.3) {
         S.sink = null;
         S.bst = { x: hx, y: hy, t: performance.now() };
-        try {
-          navigator.vibrate([15, 30, 15]);
-        } catch (e) {
-          report(e);
-        }
+        navigator.vibrate([15, 30, 15]);
         const pts = Math.max(50, 500 - Math.round(S.lt * 10));
         S.score += pts;
         arcPop(S, '+' + pts, 50, S.H * 0.4, '#FFD60A', true);
-        try {
-          gnFx('clunk');
-          gnImpact('light');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('clunk');
+        gnImpact('light');
         S.lv++;
         if (S.lv >= 3) {
           S.over = true;
@@ -612,11 +573,7 @@ window.gnPlanck =
         this.maze(S);
         S.lt = 0;
         S.wait = 1.35;
-        try {
-          gnFx('pop');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('pop');
       }
       return;
     }
@@ -640,11 +597,7 @@ window.gnPlanck =
         S.pb.setTransform(planck.Vec2(S.b.x * SC, S.b.y * SC), 0);
         S.pb.setLinearVelocity(planck.Vec2(0, 0));
         S.back = performance.now();
-        try {
-          gnFx('pop', { pitch: 0.8 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('pop', { pitch: 0.8 });
       }
       return;
     }
@@ -665,18 +618,14 @@ window.gnPlanck =
       if (Math.hypot(S.b.x - x, S.b.y - y) < cs * 0.27) {
         S.fall = { t: 0, x: S.b.x, y: S.b.y, hx: x, hy: y };
         arcPop(S, 'Oops!', Math.max(16, Math.min(84, x)), y - 8, '#fff');
-        try {
-          gnFx('clunk', { pitch: 0.7 });
-          navigator.vibrate(40);
-        } catch (e) {
-          report(e);
-        }
+        gnFx('clunk', { pitch: 0.7 });
+        navigator.vibrate(40);
         break;
       }
     }
   };
   function star79(c, x, y, r, a) {
-    const GS = window.__wkPic && __wkPic('wk_gstar');
+    const GS = window.arcadePicture && arcadePicture('wk_gstar');
     c.save();
     c.translate(x, y);
     c.rotate(a || 0);
@@ -841,7 +790,7 @@ window.gnPlanck =
     c.globalAlpha = 1;
     let im = null;
     try {
-      im = GNR.img(me, mood) || GNR.img(me, '');
+      im = Reactions.img(me, mood) || Reactions.img(me, '');
     } catch (e) {
       report(e);
     }
@@ -964,7 +913,7 @@ window.gnPlanck =
     c.beginPath();
     c.arc(hx, hy, cs * 0.33, 0, 7);
     c.fill();
-    const HR = window.__wkPic && __wkPic('wk_ring');
+    const HR = window.arcadePicture && arcadePicture('wk_ring');
     if (HR) c.drawImage(HR, hx - cs * 0.45, hy - cs * 0.45, cs * 0.9, cs * 0.9);
     for (const [sc, sr] of S.stars) {
       const x = sc * cs + cs / 2,

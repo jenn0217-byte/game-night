@@ -189,8 +189,8 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       p.phase === 'ready'
         ? `<span class="bgb empty" style="--s:300px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>`
         : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => {
-            const nb = window.__bgLast !== last;
-            window.__bgLast = last;
+            const nb = window.bingoLastCall !== last;
+            window.bingoLastCall = last;
             return ball(last, 'big' + (nb ? ' bgnew' : ''));
           })()}`
     }
@@ -222,7 +222,10 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
         nr = nearSet(p, s),
         won = p.shout.includes(s);
       const squares = (p.cards[s] || [])
-        .map((n, i) => `<i class="${i === 12 || (d[i] === '1' && cl.has(n)) ? 'on' : nr.has(i) ? 'nr' : ''}">${n || '★'}</i>`)
+        .map(
+          (n, i) =>
+            `<i class="${i === 12 || (d[i] === '1' && cl.has(n)) ? 'on' : nr.has(i) ? 'nr' : ''}">${n || '★'}</i>`,
+        )
         .join('');
       return `<div class="bgseat ${won ? 'won' : nd <= 1 ? 'hot' : ''}" style="--pc:${colOf(S, s)}"><div class="who">${L.av(s)}<b>${nm(S, s)}</b><span class="nd">${won || nd === 0 ? 'BINGO!' : nd + ' to go'}</span><span class="st">${'★'.repeat(p.wins[s] || 0)}${'☆'.repeat(Math.max(0, p.W - (p.wins[s] || 0)))}</span></div><div class="bgtiny">${heads}${squares}</div></div>`;
     }).join('')}</div>`;
@@ -241,7 +244,9 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
           : '';
       over = `<div class="bgover"><div class="shoutout">${LET.split('')
         .map((x, i) => `<span class="bgb" style="--c:${COL[i]};--j:${i}"><span>${x}</span></span>`)
-        .join('')}</div><h2>${W.length > 1 ? 'Shared! ' + W.map(s => nm(S, s)).join(' and ') + ' both got it' : W.length ? nm(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${W.length === 1 ? `<div class="cheer">${L.fig(W[0], 'cheer')}</div>` : ''}${cards}</div>${tbl}
+        .join(
+          '',
+        )}</div><h2>${W.length > 1 ? 'Shared! ' + W.map(s => nm(S, s)).join(' and ') + ' both got it' : W.length ? nm(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${W.length === 1 ? `<div class="cheer">${L.fig(W[0], 'cheer')}</div>` : ''}${cards}</div>${tbl}
         <div class="nx">${p.phase === 'check' ? 'Anyone else? Tap BINGO now!' : p.last ? "And that's the match…" : 'New cards coming up…'}</div></div>`;
     }
     return { ban, left, board, ppl, over };
@@ -278,7 +283,9 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
           if (!first && nb && p.phase === 'call') {
             const n = p.balls[nb - 1];
             try {
-              window.__bgSeq && document.querySelector('#stage .bgcage.has3d') ? window.__bgSeq() : L.sfx('ding');
+              window.bingoRollSound && document.querySelector('#stage .bgcage.has3d')
+                ? window.bingoRollSound()
+                : L.sfx('ding');
             } catch (error) {
               report(error);
             }
@@ -406,11 +413,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
           b.classList.remove('no');
           void b.offsetWidth;
           b.classList.add('no');
-          try {
-            L.sfx('tick');
-          } catch (error) {
-            report(error);
-          }
+          L.sfx('tick');
           return;
         }
         if (b && !b.querySelector('.dab')) {
@@ -425,28 +428,20 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
   });
 })();
 (function () {
-  try {
-    if (document.getElementById('look-tvbingo')) return;
-    var st = document.createElement('style');
-    st.id = 'look-tvbingo';
-    st.textContent =
-      'html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-tvbingo')) return;
+  var st = document.createElement('style');
+  st.id = 'look-tvbingo';
+  st.textContent =
+    'html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
-  try {
-    if (document.getElementById('look-bgcage')) return;
-    var st = document.createElement('style');
-    st.id = 'look-bgcage';
-    st.textContent =
-      ".bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";
-    (document.head || document.documentElement).appendChild(st);
-  } catch (error) {
-    report(error);
-  }
+  if (document.getElementById('look-bgcage')) return;
+  var st = document.createElement('style');
+  st.id = 'look-bgcage';
+  st.textContent =
+    ".bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";
+  (document.head || document.documentElement).appendChild(st);
 })();
 (function () {
   /*
@@ -471,23 +466,23 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
 
     /*
      * sound: soft glass notes step down with the ball in the chute, then a bell chord when the big
-     * ball lands. Sine/triangle only, lowpassed (Lavi Sound Kit rules). __bgSeq(A,t0,out) also
+     * ball lands. Sine/triangle only, lowpassed (Lavi Sound Kit rules). bingoRollSound(A,t0,out) also
      * renders offline for the preview video.
      */
     var DUR = 1.4,
       LAND = 1.35 + 1.1 * 0.65;
-    window.__bgSeq = function (A, t0, out) {
+    window.bingoRollSound = function (A, t0, out) {
       try {
         if (!A) {
-          if (window.LSK && LSK.muted && LSK.muted()) return;
+          if (window.SoundKit && SoundKit.muted && SoundKit.muted()) return;
           A =
-            (window.LSK && LSK.ac && LSK.ac()) ||
-            window.__gnAC ||
-            (window.__gnAC = new (window.AudioContext || window.webkitAudioContext)());
+            (window.SoundKit && SoundKit.ac && SoundKit.ac()) ||
+            window.soundContext ||
+            (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
           if (A.state === 'suspended') A.resume();
         }
         t0 = t0 == null ? A.currentTime + 0.02 : t0;
-        var vol = window.LSK && LSK.vol != null ? LSK.vol : 1;
+        var vol = window.SoundKit && SoundKit.vol != null ? SoundKit.vol : 1;
         var lp = A.createBiquadFilter();
         lp.type = 'lowpass';
         lp.frequency.value = 4200;
@@ -587,7 +582,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
       var pink = new T.MeshStandardMaterial({ color: 0xf2559a, metalness: 0.35, roughness: 0.28 });
       var pinkD = new T.MeshStandardMaterial({ color: 0xc2337a, metalness: 0.3, roughness: 0.3 });
       var white = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0.05, roughness: 0.22 });
-      var blush = new T.MeshStandardMaterial({ color: 0xffdcea, roughness: 0.4 });
+
       function cyl(r1, r2, h, m, s) {
         var o = new T.Mesh(new T.CylinderGeometry(r1, r2, h, s || 24), m);
         o.castShadow = true;
@@ -797,7 +792,7 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
         }
       });
       // new ball -> roll down the chute
-      var n = window.__bgLast;
+      var n = window.bingoLastCall;
       if (n !== G.seen) {
         if (G.seen !== null && n) {
           G.out.material.map = G.texs[Math.max(0, Math.min(4, Math.floor((n - 1) / 15)))];

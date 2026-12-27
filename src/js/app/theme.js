@@ -6,7 +6,7 @@
  * its own (Settings > Sound and look).
  */
 (function () {
-  if (window.LTHEME) return;
+  if (window.LaviColors) return;
   const H = document.documentElement;
   const TH = {
     pink: null,
@@ -24,7 +24,7 @@
   ];
   const BASE = 335;
   const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* headings */
-  const T = (window.LTHEME = { cur: 'pink', list: NAMES.map(n => n[0]) });
+  const T = (window.LaviColors = { cur: 'pink', list: NAMES.map(n => n[0]) });
   /* colour maths */
   function rgb2hsl(r, g, b) {
     r /= 255;
@@ -105,8 +105,12 @@
   };
   /* the style files of the Lavi Games look: these follow the Colours setting */
   const LOOK = new Set(
-    ('brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker steps-2 ' +
-      'start-sheet captions').split(' ').map(name => name + '.css'),
+    (
+      'brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker home-menu-and-results ' +
+      'start-sheet captions'
+    )
+      .split(' ')
+      .map(name => name + '.css'),
   );
   const mine = sheet => !!sheet.ownerNode && LOOK.has(sheet.ownerNode.dataset.css);
   function walk(rules, out, wrap) {
@@ -226,12 +230,7 @@
     if (window.L && L.state && L.state.settings && tvSide()) {
       T.set(L.state.settings.theme || 'pink');
     } else if (!window.L) {
-      let v = 'pink';
-      try {
-        v = localStorage.getItem('lavi-theme') || 'pink';
-      } catch (e) {
-        report(e);
-      }
+      let v = Saved.get('lavi-theme') || 'pink';
       T.set(v);
     }
     /* phone app: Settings > Sound and look */
@@ -257,11 +256,7 @@
     e => {
       const a = e.target.closest('[data-lth]');
       if (a) {
-        try {
-          localStorage.setItem('lavi-theme', a.dataset.lth);
-        } catch (e) {
-          report(e);
-        }
+        Saved.set('lavi-theme', a.dataset.lth);
         T.set(a.dataset.lth);
         for (const b of document.querySelectorAll('[data-lth]')) b.setAttribute('aria-pressed', b === a);
         return;

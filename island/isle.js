@@ -1,6 +1,6 @@
 // Sunset Isle at play: the boat between the islands, the waterfall cave (crystals, chest, pool)
 // the hot spring, the juice bar, the hut porch, the lookout view, beach shells and bugs over there.
-import { SX, SZ, CX, CZ, CAVE_R, SPRING, LAG, where, waterKind } from './sunset.js';
+import { SX, SZ, CX, CZ, CAVE_R, SPRING, where, waterKind } from './sunset.js';
 export function initIsle(E) {
   const { T, sc, R, Wd, P, st, send, say, sfx, anim, hint, lavi, TV, hAt } = E;
   const api = {};

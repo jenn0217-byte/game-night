@@ -400,12 +400,22 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
     };
     const add = o => bits.push(Object.assign({ t: 0, vx: 0, vy: 0, g: 0, spin: 0 }, o));
     function splash({ x, y, u }) {
-      for (let i = 0; i < 3; i++) add({ kind: 'ring', x, y, r: u * 0.25, grow: u * (1.5 + i * 0.5), wait: i * 0.1, life: 0.8 });
+      for (let i = 0; i < 3; i++)
+        add({ kind: 'ring', x, y, r: u * 0.25, grow: u * (1.5 + i * 0.5), wait: i * 0.1, life: 0.8 });
       add({ kind: 'jet', x, y, r: u * 0.3, h: u * 2.1, life: 0.62 });
       for (let i = 0; i < 24; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.5,
           v = u * (3 + Math.random() * 6);
-        add({ kind: 'drop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: u * 17, r: u * (0.05 + Math.random() * 0.08), life: 0.5 + Math.random() * 0.35 });
+        add({
+          kind: 'drop',
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          g: u * 17,
+          r: u * (0.05 + Math.random() * 0.08),
+          life: 0.5 + Math.random() * 0.35,
+        });
       }
     }
     function boom({ x, y, u }, wait = 0) {
@@ -414,13 +424,42 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
       for (let i = 0; i < 9; i++) {
         const a = Math.random() * 7,
           v = u * (0.4 + Math.random() * 1.5);
-        add({ kind: 'fire', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - u, r: u * (0.35 + Math.random() * 0.35), life: 0.4 + Math.random() * 0.3, wait });
-        add({ kind: 'smoke', x: x + (Math.random() - 0.5) * u, y, vx: (Math.random() - 0.3) * u, vy: -u * (0.8 + Math.random() * 1.4), r: u * (0.35 + Math.random() * 0.35), life: 1 + Math.random() * 0.8, wait: wait + 0.12 });
+        add({
+          kind: 'fire',
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v - u,
+          r: u * (0.35 + Math.random() * 0.35),
+          life: 0.4 + Math.random() * 0.3,
+          wait,
+        });
+        add({
+          kind: 'smoke',
+          x: x + (Math.random() - 0.5) * u,
+          y,
+          vx: (Math.random() - 0.3) * u,
+          vy: -u * (0.8 + Math.random() * 1.4),
+          r: u * (0.35 + Math.random() * 0.35),
+          life: 1 + Math.random() * 0.8,
+          wait: wait + 0.12,
+        });
       }
       for (let i = 0; i < 16; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6,
           v = u * (3 + Math.random() * 7);
-        add({ kind: i % 3 ? 'spark' : 'plank', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: u * 14, r: u * (0.06 + Math.random() * 0.08), spin: 6 + Math.random() * 10, life: 0.55 + Math.random() * 0.4, wait });
+        add({
+          kind: i % 3 ? 'spark' : 'plank',
+          x,
+          y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          g: u * 14,
+          r: u * (0.06 + Math.random() * 0.08),
+          spin: 6 + Math.random() * 10,
+          life: 0.55 + Math.random() * 0.4,
+          wait,
+        });
       }
     }
     const DRAW = {
@@ -547,7 +586,15 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
             if (part) boom(part, 0.1 + n * 0.09);
           });
           if (shot.out && L.moment)
-            L.moment({ key: 'sea-out' + id, seat: shot.t, word: 'Fleet sunk!', note: `${(S.names || {})[shot.t] || ''} is out`, tone: 'bad', y: 50, ms: 1700 });
+            L.moment({
+              key: 'sea-out' + id,
+              seat: shot.t,
+              word: 'Fleet sunk!',
+              note: `${(S.names || {})[shot.t] || ''} is out`,
+              tone: 'bad',
+              y: 50,
+              ms: 1700,
+            });
         }
       }
       for (const b of bits) {
@@ -588,14 +635,14 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
   /*
    * one phone held upright: a full-screen sea. The rival's sea fills the page, you stand on deck with
    * your own fleet's chart, shots fly from your deck and splash or burn. Before the game you can drag
-   * your ships and tap to turn them. Rules untouched, only the picture. Off: window.__wkOff
+   * your ships and tap to turn them. Rules untouched, only the picture. Off: window.plainTables
    */
   const SX = { el: null, S: null, f: null, tab: null, P: [], raf: 0, k: -1, dr: null };
   const sxE = p => p.phase === 'end' || p.phase === 'done';
   const sxOK = p => {
     try {
       return (
-        !window.__wkOff &&
+        !window.plainTables &&
         !!window.TV3D_CFG &&
         !/\/tv/.test(location.pathname) &&
         innerHeight > innerWidth * 1.15 &&
@@ -607,11 +654,7 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
     }
   };
   const sxRM = (() => {
-    try {
-      return matchMedia('(prefers-reduced-motion:reduce)').matches;
-    } catch (_) {
-      return false;
-    }
+    return matchMedia('(prefers-reduced-motion:reduce)').matches;
   })();
   function sxOff() {
     if (!SX.el) return;
@@ -756,11 +799,7 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
       );
       if (i < 0) return;
       e.preventDefault();
-      try {
-        B.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(B, e.pointerId);
       const sh = v.fleet[i],
         h = sbHoriz(sh),
         r0 = Math.floor(sh[0] / n),
@@ -1365,13 +1404,9 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
     sxShots(S);
   }
   addEventListener('resize', () => {
-    try {
-      if (SX.S && L.state && L.state.key === 'tvsea') {
-        if (SX.el) SX.el.querySelector('.sxb').__hk = null;
-        sex(L.state);
-      }
-    } catch (error) {
-      report(error);
+    if (SX.S && L.state && L.state.key === 'tvsea') {
+      if (SX.el) SX.el.querySelector('.sxb').__hk = null;
+      sex(L.state);
     }
   });
   // the phone while a volley lands: the sea that is under fire, and how each of your own shots went
@@ -1516,7 +1551,7 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
         if (el) {
           el.__seTab = d.t;
           el.__hk = null;
-          GV.tvsea.ph(el, L.state);
+          GameViews.tvsea.ph(el, L.state);
         }
       }
       if (a === 'se-c') {
@@ -1531,20 +1566,16 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
   });
   // phones follow the TV's reveal: repaint while a volley is firing
   setInterval(() => {
-    try {
-      const S = L.state;
-      if (
-        !S ||
-        S.key !== 'tvsea' ||
-        !S.pub ||
-        S.pub.phase !== 'reveal' ||
-        document.documentElement.classList.contains('tv')
-      )
-        return;
-      const el = document.getElementById('gm');
-      if (el) GV.tvsea.ph(el, S);
-    } catch (error) {
-      report(error);
-    }
+    const S = L.state;
+    if (
+      !S ||
+      S.key !== 'tvsea' ||
+      !S.pub ||
+      S.pub.phase !== 'reveal' ||
+      document.documentElement.classList.contains('tv')
+    )
+      return;
+    const el = document.getElementById('gm');
+    if (el) GameViews.tvsea.ph(el, S);
   }, 300);
 })();

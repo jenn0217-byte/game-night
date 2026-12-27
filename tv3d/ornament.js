@@ -164,7 +164,7 @@ window.OrnamentToss = function (E) {
    * loaded)
    */
   function orn3(c, G, s, x, fh, md) {
-    const GN = window.GN3DG,
+    const GN = window.GamePlayers3d,
       cv = c.canvas,
       h = cv && cv.parentNode;
     if (!GN || !GN.overlay || !h || !h.isConnected) return false;
@@ -219,7 +219,7 @@ window.OrnamentToss = function (E) {
       const P = (S && S.pub && S.pub.P) || ['p1', 'p2'],
         per = P.length <= 2 ? 8 : P.length === 3 ? 6 : 5,
         fill = v => Object.fromEntries(P.map(x => [x, typeof v === 'function' ? v() : v]));
-      const G = (window.__orn = {
+      const G = {
         P,
         per,
         sx: SX(P),
@@ -240,7 +240,7 @@ window.OrnamentToss = function (E) {
         bonus: -1,
         fin: 0,
         n: 0,
-      });
+      };
       pickBonus(G);
       tell(G);
       return G;

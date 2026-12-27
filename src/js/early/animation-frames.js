@@ -1,6 +1,5 @@
 (function () {
-  const nat = window.requestAnimationFrame.bind(window),
-    natCancel = window.cancelAnimationFrame.bind(window);
+  const nat = window.requestAnimationFrame.bind(window);
   let q = [],
     ids = 0,
     driving = false,

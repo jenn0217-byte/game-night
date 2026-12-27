@@ -10,11 +10,7 @@
     MINE = 7000;
   const OFF = /[?&]cph=0\b/.test(location.search),
     still = (() => {
-      try {
-        return matchMedia('(prefers-reduced-motion: reduce)').matches;
-      } catch (_) {
-        return false;
-      }
+      return GN_RM;
     })();
   const BIG =
     /^(STRIKE|SPARE|TURKEY|DOUBLE|HOLE IN ONE|ALBATROSS|EAGLE|BIRDIE|BULLSEYE|TOP BINS|HOME RUN|HEATING UP|ON FIRE|PERFECT|TOUCHDOWN|NEW TOP|NEW BEST|NEW RECORD|GIN|MULTIBALL|JACKPOT|FULL COMBO|LEVEL COMPLETE|TETRIS|4 LINES|ALL CLEAR|KNOCKOUT|K\.?O\.?)(!+( .*)?| [\d+].*| X ?\d+.*)$/;
@@ -46,7 +42,7 @@
     show(word, x);
     return true;
   };
-  const X = () => window.__cph || {};
+  const X = () => window.CupPongLink || {};
   function look() {
     return X().CH.get(X().me);
   }
@@ -74,7 +70,7 @@
         if (
           document.hidden ||
           Date.now() - touch < 700 ||
-          (window.__kvRace && performance.now() - window.__kvRace < 1500)
+          (window.race3dShownAt && performance.now() - window.race3dShownAt < 1500)
         ) {
           setTimeout(next, 500);
           return;

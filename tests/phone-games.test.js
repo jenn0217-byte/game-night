@@ -18,7 +18,7 @@ after(() => Promise.all(apps.map(app => app.close())));
 
 test('games in the app', { concurrency: LANES }, async t => {
   const first = await apps[0].open();
-  const waiting = await first.evaluate(only => Object.keys(window.GNVB.B).filter(k => !only.length || only.includes(k)), ONLY);
+  const waiting = await first.evaluate(only => Object.keys(window.BotGames.B).filter(k => !only.length || only.includes(k)), ONLY);
   await first.context().close();
   await Promise.all(apps.map(async app => {
     for (let key; (key = waiting.shift()); ) await t.test(key, () => check(app, key));
@@ -27,7 +27,7 @@ test('games in the app', { concurrency: LANES }, async t => {
 
 async function check(app, key) {
   const page = await app.open();
-  await page.evaluate(k => window.GNVB.start(k, 'med'), key);
+  await page.evaluate(k => window.BotGames.start(k, 'med'), key);
   await page.waitForTimeout(500);
   await page.evaluate(names => names.forEach(name => {
     const button = document.querySelector(`#modal [data-act="${name}"]`);

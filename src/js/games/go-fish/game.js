@@ -138,11 +138,11 @@ function fsCourtOld(r, s, col) {
 }
 function fsCourt(r, s, col) {
   const k = r.toLowerCase() + ({ '♥': 'h', '♦': 'd', '♣': 'c', '♠': 's' }[s] || '');
-  if (!(window.GNART || {})['ct_' + k]) return fsCourtOld(r, s, col);
+  if (!(window.GameArt || {})['ct_' + k]) return fsCourtOld(r, s, col);
   return `<rect x="9.5" y="11.5" width="41" height="61" rx="2.2" fill="#FFFDF6" stroke="${col}" stroke-width="1"/><g clip-path="url(#fccx)"><use href="#gnct_${k}"/><g transform="rotate(180 30 42)"><use href="#gnct_${k}"/></g></g><path d="M10 42h40" stroke="${col}" stroke-width=".6" opacity=".55"/><rect x="11.4" y="13.4" width="37.2" height="57.2" rx="1.4" fill="none" stroke="#E9B528" stroke-width=".7"/>`;
 }
 function fsImgDefs() {
-  const A = window.GNART || {};
+  const A = window.GameArt || {};
   let o = '<clipPath id="fccx"><rect x="10" y="12" width="40" height="60" rx="2"/></clipPath>';
   for (const r of 'kqj')
     for (const t of 'hdcs') {
@@ -178,12 +178,8 @@ const fsR = (i, k) => {
   return x - Math.floor(x);
 };
 const fsLS = (k, v) => {
-  try {
-    if (v === undefined) return localStorage.getItem(k);
-    localStorage.setItem(k, v);
-  } catch (e) {
-    report(e);
-  }
+  if (v === undefined) return Saved.get(k);
+  Saved.set(k, v);
   return null;
 };
 const fsCards = a => a.map(c => `<b class="${isRed(c) ? 'r' : ''}">${esc(c)}</b>`).join(' ');
@@ -255,22 +251,14 @@ function fsSwim(pond) {
 }
 const fsHintOn = () => {
   if (FSHINT == null) {
-    try {
-      FSHINT = localStorage.getItem('gn-hint-fish') !== '1';
-    } catch (_) {
-      FSHINT = true;
-    }
+    FSHINT = Saved.get('gn-hint-fish') !== '1';
   }
   return FSHINT;
 };
 const fsHintDone = () => {
   if (FSHINT === false) return;
   FSHINT = false;
-  try {
-    localStorage.setItem('gn-hint-fish', '1');
-  } catch (e) {
-    report(e);
-  }
+  Saved.set('gn-hint-fish', '1');
 };
 /* one-line result of a move, from this phone's point of view */
 function fsResult(g) {
@@ -346,13 +334,9 @@ G.fish = {
     const books = p => g.books[p].map((r, k) => fsStack(r, p, k, bkSeen && k >= bkSeen[p])).join('');
     if (bkSeen && (g.books.p1.length > bkSeen.p1 || g.books.p2.length > bkSeen.p2))
       setTimeout(() => {
-        try {
-          gnFx('thwip');
-          gnFx('pop', { vol: 0.6 });
-          if (g.books[me].length > bkSeen[me]) gnImpact('light');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('thwip');
+        gnFx('pop', { vol: 0.6 });
+        if (g.books[me].length > bkSeen[me]) gnImpact('light');
       }, 300);
     const av = p =>
       `<div class="fav ${p}${g.status === 'active' && g.turn === p ? ' on' : ''}"><span class="fring"><b>${ava(p)}</b></span><span class="fnm">${p === me ? 'You' : nm(p)}</span><span class="fbooks ${p === me ? 'mine' : 'opp'}" aria-label="${g.books[p].length} books">${books(p) || '<i class="fnob">no books</i>'}</span></div>`;

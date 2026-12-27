@@ -106,8 +106,8 @@
         ok = (r, c) => r >= 0 && c >= 0 && r < N && c < N && free.includes(r * N + c);
       let cand = [];
       if (hits.length > 1) {
-        const [r0, c0] = rc(hits[0]),
-          [r1, c1] = rc(hits[1]);
+        const [r0] = rc(hits[0]),
+          [r1] = rc(hits[1]);
         const hz = r0 === r1;
         const line = hits.map(rc).sort((a, b) => (hz ? a[1] - b[1] : a[0] - b[0]));
         const a = line[0],

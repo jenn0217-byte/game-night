@@ -1,7 +1,7 @@
 /* shared ui bits */
 /* hosted copy: one tap texts the other player that it's their turn */
 function nudgeBtn() {
-  if (!window.GN_FB || practice) return '';
+  if (!window.firebaseTools || practice) return '';
   const g = cur();
   if (!g || g.status !== 'active' || !me) return '';
   let mine = false;
@@ -277,11 +277,7 @@ function h2h(k) {
   return r;
 }
 const NORESIGN = new Set(['bb', 'pong']);
-try {
-  if (localStorage.getItem('gn-hc') === '1') document.documentElement.classList.add('hc');
-} catch (e) {
-  report(e);
-}
+if (Saved.get('gn-hc') === '1') document.documentElement.classList.add('hc');
 document.addEventListener(
   'pointerdown',
   e => {
@@ -290,11 +286,7 @@ document.addEventListener(
   true,
 );
 function gnSpeed() {
-  try {
-    return localStorage.getItem('gn-fast') === '1' ? 2.2 : 1;
-  } catch (_) {
-    return 1;
-  }
+  return Saved.get('gn-fast') === '1' ? 2.2 : 1;
 }
 /* a tiny live picture of the board for the game list (falls back to the game's icon) */
 function miniBoard(g) {
@@ -418,16 +410,12 @@ function rulesAuto(g) {
   try {
     if (!g || !AUTORULES.has(g.type) || ui.modal || practice) return;
     if (g.by === me && !NOSHEET.has(g.type) && Date.now() - (g.createdAt || 0) < 60000) {
-      try {
-        localStorage.setItem('gn-rules-' + g.type, '1');
-      } catch (e) {
-        report(e);
-      }
+      Saved.set('gn-rules-' + g.type, '1');
       return;
     }
     const k = 'gn-rules-' + g.type;
-    if (localStorage.getItem(k)) return;
-    localStorage.setItem(k, '1');
+    if (Saved.get(k)) return;
+    Saved.set(k, '1');
     setTimeout(() => {
       if (!ui.modal && cur() && cur().type === g.type) openModal('rules-' + g.type);
     }, 500);

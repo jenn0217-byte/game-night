@@ -108,7 +108,8 @@
       return true;
     if (/^look-/.test(o.id || '')) return true;
     if (o.href && /\/(polish|play)\.css/.test(o.href)) return SOME;
-    if (o.href && /\/games\.css/.test(o.href)) return /\.sled|\.xsnow/; /* the buttons of the Sled Race and Snowman Stack phones */
+    if (o.href && /\/games\.css/.test(o.href))
+      return /\.sled|\.xsnow/; /* the buttons of the Sled Race and Snowman Stack phones */
     if (o.href && /\/rx\.css/.test(o.href)) return /\.rx/;
     if (o.tagName === 'STYLE' && /jf-puz/.test(o.textContent || '')) return /\.pztv \.(pzmsg|pzsub|wsw|xwc)/;
     return false;
@@ -252,12 +253,7 @@
     if (window.L && L.state && L.state.settings && tvSide() && !L.onePhone) {
       T.set(L.state.settings.theme || 'pink');
     } else if (!window.L || L.onePhone) {
-      let v = 'pink';
-      try {
-        v = localStorage.getItem('lavi-theme') || 'pink';
-      } catch (error) {
-        report(error);
-      }
+      let v = Saved.get('lavi-theme') || 'pink';
       T.set(v);
     }
     /* phone app: Settings > Sound and look */
@@ -283,11 +279,7 @@
     e => {
       const a = e.target.closest('[data-lth]');
       if (a) {
-        try {
-          localStorage.setItem('lavi-theme', a.dataset.lth);
-        } catch (error) {
-          report(error);
-        }
+        Saved.set('lavi-theme', a.dataset.lth);
         T.set(a.dataset.lth);
         for (const b of document.querySelectorAll('[data-lth]')) b.setAttribute('aria-pressed', b === a);
         return;

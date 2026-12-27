@@ -94,18 +94,14 @@
   K.cur = T[0];
   K.saved = () => {
     try {
-      const v = localStorage.getItem(LS);
+      const v = Saved.get(LS);
       return v === 'random' || T.find(t => t.id === v) ? v : 'sunny';
     } catch (_) {
       return 'sunny';
     }
   };
   K.save = id => {
-    try {
-      localStorage.setItem(LS, id);
-    } catch (e) {
-      report(e);
-    }
+    Saved.set(LS, id);
   };
   /* which track this race uses */
   K.pick = S => {
@@ -485,7 +481,7 @@
   };
   /* TRACK chip under the KART chip during the countdown */
   K.rect = () => {
-    const u = window.__kk && __kk.ui;
+    const u = window.KartArt && KartArt.ui;
     const g = u && (u.kart || u.gas);
     if (!g) return null;
     const h = g[3];
@@ -501,7 +497,7 @@
     c.setTransform(Z, 0, 0, Z, 0, 0);
     try {
       if (G.cd > 0) {
-        if (!(window.__kvq && __kvq())) {
+        if (!(window.kartWordsHidden && kartWordsHidden())) {
           /* track name banner (the 3D start arch shows the name) */ const a = Math.min(1, (3.2 - G.cd) * 3);
           c.globalAlpha = Math.max(0, a);
           c.fillStyle = 'rgba(28,27,58,.78)';
@@ -556,7 +552,7 @@
     K.save(nx);
     S.trkId = nx === 'random' ? T[Math.floor(Math.random() * T.length)].id : nx;
     try {
-      window.__arc.kart.init(S);
+      window.ArcadeGames.kart.init(S);
     } catch (e) {
       console.warn(e);
     }

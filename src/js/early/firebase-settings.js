@@ -1,4 +1,4 @@
-window.GN_FB = {
+window.firebaseTools = {
   apiKey: 'AIzaSyCdpwt94AFovhytkvbO9kOlqUSXov5kHWw',
   authDomain: 'game-night-73393.firebaseapp.com',
   projectId: 'game-night-73393',

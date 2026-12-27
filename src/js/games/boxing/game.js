@@ -3,7 +3,7 @@
   if (!X) return;
 })();
 /*
- * Boxing v3: a drawn cartoon opponent (people art), dizzy stars, left/right half jabs, swipe up
+ * Boxing: a drawn cartoon opponent (people art), dizzy stars, left/right half jabs, swipe up
  * uppercut, swipe sideways to dodge with a big DODGE arrow, slow-mo counter, 3 rounds vs one
  * opponent, knockdowns with a 10 count, KO or points, one word at a time.
  */
@@ -11,7 +11,7 @@
   const X = ARC.boxing;
   if (!X) return;
   const OPP = new Image();
-  if ((window.GNART || {}).dj_m3) OPP.src = GNART.dj_m3;
+  if ((window.GameArt || {}).dj_m3) OPP.src = GameArt.dj_m3;
   const PCx = p => {
       try {
         return wantsPink(p) ? '#FF2D87' : '#1F6BFF';
@@ -43,10 +43,7 @@
     'Hold both to guard. Tap an arrow to dodge, then punch right away: that counter does double damage.',
     'Three knockdowns end the fight.',
   ];
-  try {
-  } catch (e) {
-    report(e);
-  }
+
   X.hud = S => `round ${S.rd} of 3`;
   X.init = function (S) {
     S.hp = 100;
@@ -91,11 +88,7 @@
       if (!(S.punch && S.t - S.punch.t < 0.24)) {
         S.punch = { side, hook: true, t: S.t };
         hit(S, false, true);
-        try {
-          gnFx('whoosh', { vol: 0.3 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh', { vol: 0.3 });
       }
     }
     if (!T.j && S.pause <= 0 && !S.kd && !S.over && S.t - T.t < 0.35) {
@@ -103,11 +96,7 @@
         T.j = 1;
         S.dodge = dx > 0 ? 1 : -1;
         S.dT = S.t;
-        try {
-          gnFx('whoosh', { vol: 0.4 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('whoosh', { vol: 0.4 });
       } else if (dy < -9 && -dy > Math.abs(dx)) {
         T.j = 1;
         const side = T.x < 50 ? -1 : 1;
@@ -130,11 +119,7 @@
     if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
       S.dodge = dx > 0 ? 1 : -1;
       S.dT = S.t;
-      try {
-        gnFx('whoosh', { vol: 0.4 });
-      } catch (e) {
-        report(e);
-      }
+      gnFx('whoosh', { vol: 0.4 });
       return;
     }
     const up = dy < -10,
@@ -156,11 +141,7 @@
       dmg = up ? 24 : hook ? 18 : 13;
       txt = up ? 'UPPERCUT!' : hook ? 'HOOK!' : 'COUNTER!';
       col = '#FFD60A';
-      try {
-        gnImpact('heavy');
-      } catch (e) {
-        report(e);
-      }
+      gnImpact('heavy');
     } else if (f.st === 'block') {
       dmg = 1;
       txt = 'BLOCKED';
@@ -184,23 +165,15 @@
       };
     }
     say(S, txt, col, dmg > 10);
-    try {
-      gnFx(dmg > 5 ? 'thunk' : 'tok', { pitch: dmg > 10 ? 0.7 : 1.2 });
-    } catch (e) {
-      report(e);
-    }
+    gnFx(dmg > 5 ? 'thunk' : 'tok', { pitch: dmg > 10 ? 0.7 : 1.2 });
     if (f.hp <= 0 && !S.kd) {
       f.downs++;
       f.hp = 0;
       S.kd = { who: 'f', t: S.t };
       S.score += 300;
       say(S, 'DOWN!', '#FFD60A', true);
-      try {
-        gnFx('clunk');
-        gnImpact('win');
-      } catch (e) {
-        report(e);
-      }
+      gnFx('clunk');
+      gnImpact('win');
     }
   }
   X.step = function (S, dt) {
@@ -215,18 +188,10 @@
         S.banner = null;
         if (!S.ko) {
           say(S, 'FIGHT!', '#FFD60A', true);
-          try {
+          gnFx('note', { pitch: 2.2, vol: 0.6 });
+          setTimeout(() => {
             gnFx('note', { pitch: 2.2, vol: 0.6 });
-            setTimeout(() => {
-              try {
-                gnFx('note', { pitch: 2.2, vol: 0.6 });
-              } catch (e) {
-                report(e);
-              }
-            }, 170);
-          } catch (e) {
-            report(e);
-          }
+          }, 170);
         }
       }
       return;
@@ -289,11 +254,7 @@
         f.st = 'idle';
         f.t = 2;
         f.open = 0;
-        try {
-          gnFx('note', { pitch: 1.6 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('note', { pitch: 1.6 });
         return;
       }
       S.banner = 'TIME! ON POINTS';
@@ -328,33 +289,21 @@
         f.t = 1.3;
         S.slowT = S.t + 0.55;
         say(S, 'DODGED! HIT HIM!', '#7FE3FF', true);
-        try {
-          gnFx('swish', { vol: 0.5 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('swish', { vol: 0.5 });
       } else if (S.guard) {
         S.hp -= 1;
         S.blkT = S.t;
         S.cheerT = 0;
         say(S, 'BLOCKED!', '#7FE3FF');
-        try {
-          gnFx('tok', { pitch: 0.8, vol: 0.5 });
-        } catch (e) {
-          report(e);
-        }
+        gnFx('tok', { pitch: 0.8, vol: 0.5 });
       } else {
         const d = 5 + S.rd;
         S.hp -= d;
         S.hurt = S.t;
         S.cheerT = S.t;
         say(S, 'OUCH! -' + d, '#FF6B6B');
-        try {
-          gnFx('crunch');
-          gnImpact('heavy');
-        } catch (e) {
-          report(e);
-        }
+        gnFx('crunch');
+        gnImpact('heavy');
         if (S.hp <= 0) {
           S.hp = 0;
           S.myDowns++;
@@ -439,7 +388,7 @@
     if (OPPCH) {
       c.save();
       if (down) c.globalAlpha = 0.92;
-      MII.draw(c, OPPCH, fx, feetY + (down ? H * 0.05 : 0), hgt, {
+      Figures.draw(c, OPPCH, fx, feetY + (down ? H * 0.05 : 0), hgt, {
         view: 'front',
         mood,
         hands: [handM(-1), handM(1)],
@@ -607,9 +556,9 @@
         hit = S.hurt && S.t - S.hurt < 0.3;
       const cv = c.canvas,
         tf = c.getTransform();
-      let L = window.__bxGhost;
+      let L = window.boxerGhost;
       if (!L || L.width !== cv.width || L.height !== cv.height) {
-        L = window.__bxGhost = document.createElement('canvas');
+        L = window.boxerGhost = document.createElement('canvas');
         L.width = cv.width;
         L.height = cv.height;
       }
@@ -617,7 +566,7 @@
       lc.setTransform(1, 0, 0, 1, 0, 0);
       lc.clearRect(0, 0, L.width, L.height);
       lc.setTransform(tf);
-      MII.draw(lc, me, mx, my, mh, {
+      Figures.draw(lc, me, mx, my, mh, {
         view: 'back',
         pants: PCx(me),
         hands: GL.map(([x, y]) => [100 + (x - mx) / ms, 308 + (y - my) / ms]),

@@ -130,7 +130,7 @@ function ask(st, s, to, r, ctx) {
     L.fishCard = d;
     if (rankOf(d) === r) L.again = L.lucky = 1;
   } else L.empty = 1;
-  // they no longer hold r for sure; the asker does
+  // they surely do not hold r now; the asker does
   if (st.asked[to]) delete st.asked[to][r];
   const bk = lay(st, s);
   if (bk.length) {

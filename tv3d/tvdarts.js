@@ -2,10 +2,10 @@
 if (
   typeof document !== 'undefined' &&
   document.documentElement.classList.contains('tv') &&
-  !window.GNB &&
-  !window.__gnbL
+  !window.batchDrawing &&
+  !window.batchLoading
 ) {
-  window.__gnbL = 1;
+  window.batchLoading = 1;
   const s = document.createElement('script');
   s.src = './gnbatch.js?v=1';
   document.head.appendChild(s);
@@ -19,7 +19,7 @@ if (
  */
 (function () {
   const { esc } = L,
-    K = window.SWK;
+    K = window.SwingKit;
   if (!K) return;
   const { paint, clamp, colOf } = K;
   const nm = (S, s) => esc((S.names || {})[s] || s);
@@ -28,14 +28,7 @@ if (
     MM = 0.001,
     BY = 1.73,
     OCHE = 2.37;
-  const RING = {
-    bull: 'BULLSEYE!',
-    obull: 'Outer bull',
-    treble: 'TREBLE',
-    double: 'DOUBLE',
-    single: '',
-    out: 'Missed the board',
-  };
+
   const say = d =>
     !d
       ? ''
@@ -349,8 +342,8 @@ if (
   /* the TV */
   let W = null;
   const AIMC = [0.05, BY + 0.03, 1.05]; // closer: bigger board // where the thrower's eyes are while aiming
-  window.__dt = () => W;
-  if (!window.GNCR && !document.getElementById('gncrjs')) {
+
+  if (!window.CrowdReactions && !document.getElementById('gncrjs')) {
     const q = document.createElement('script');
     q.id = 'gncrjs';
     q.src =
@@ -379,7 +372,7 @@ if (
     scene.userData.spot = spot;
     if (!L.onePhone) {
       try {
-        window.GFIN && GFIN(T, R, scene, { ds: 0.3, ao: 0.35, env: 0.16, hm: 1, night: 1, inten: 0.75 });
+        window.finishLook && finishLook(T, R, scene, { ds: 0.3, ao: 0.35, env: 0.16, hm: 1, night: 1, inten: 0.75 });
       } catch (e) {
         console.warn('gfin', e);
       }
@@ -834,9 +827,9 @@ if (
   }
   function dartGi(T, S, s) {
     const own = colOf(S, s),
-      g = window.GNGI ? GNGI.forSeat(S, s, 'dart', own, colOf) : { st: '', col: own },
+      g = window.GameItems ? GameItems.forSeat(S, s, 'dart', own, colOf) : { st: '', col: own },
       m = dartMesh(T, g.col);
-    if (g.st) GNGI.dartFlights(T, m, g.col, g.st);
+    if (g.st) GameItems.dartFlights(T, m, g.col, g.st);
     return m;
   }
   function dartMesh(T, col) {
@@ -885,7 +878,7 @@ if (
     W.raf = requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - (W.last || now)) / 1000);
     W.last = now;
-    const T = W.T;
+
     {
       const sp = W.scene.userData.spot;
       if (sp) {
@@ -939,7 +932,12 @@ if (
         thunk(f.d);
         lightUp(f.d);
         if (L.state && L.state.key === 'tvdarts') chalkUp(L.state);
-        /* close-up on the dart */ if (window.GNCR && GNCR.on() && L.state && L.state.pub.phase === 'fly') {
+        /* close-up on the dart */ if (
+          window.CrowdReactions &&
+          CrowdReactions.on() &&
+          L.state &&
+          L.state.pub.phase === 'fly'
+        ) {
           const far = Math.hypot(f.b.x, f.b.y - BY) > 0.24,
             S9 = L.state.pub;
           camTo(
@@ -951,7 +949,7 @@ if (
             0.04,
           );
           W.camQ = 1;
-          GNCR.cue(
+          CrowdReactions.cue(
             W,
             f.d.bust || f.d.ring === 'out'
               ? 'sad'
@@ -983,9 +981,9 @@ if (
     }
     W.cam.position.copy(W.camP);
     W.cam.lookAt(W.camL);
-    if (window.GNB) window.GNB(W.T, W.scene);
+    if (window.batchDrawing) window.batchDrawing(W.T, W.scene);
     W.R.render(W.scene, W.cam);
-    if (window.GNCR) GNCR.frame(W, performance.now());
+    if (window.CrowdReactions) CrowdReactions.frame(W, performance.now());
   }
   function camTo(px, py, pz, lx, ly, lz, snap) {
     const T = W.T;
@@ -1021,13 +1019,9 @@ if (
     } catch (error) {
       report(error);
     }
-    /* hit */ try {
-      if (d && (d.ring === 'bull' || d.ring === 'treble')) L.sfx('win');
-      else if (d && d.ring === 'double') L.sfx('ding');
-      else if (d && (d.ring === 'out' || d.bust)) L.sfx('wrong');
-    } catch (error) {
-      report(error);
-    }
+    /* hit */ if (d && (d.ring === 'bull' || d.ring === 'treble')) L.sfx('win');
+    else if (d && d.ring === 'double') L.sfx('ding');
+    else if (d && (d.ring === 'out' || d.bust)) L.sfx('wrong');
   }
   function clearDarts() {
     for (const d of W.darts) W.scene.remove(d);
@@ -1051,14 +1045,10 @@ if (
       d,
     };
     W.hand.visible = false;
-    try {
-      L.sfx('whoosh');
-    } catch (error) {
-      report(error);
-    }
+    L.sfx('whoosh');
   }
   function sync(S) {
-    window.GNWAIT = () =>
+    window.resultDelay = () =>
       !!(
         L.state &&
         L.state.key === 'tvdarts' &&
@@ -1091,7 +1081,7 @@ if (
     W.mode = ph === 'aim' ? 'aim' : ph;
     if (ph !== 'fly') {
       W.camQ = 0;
-      window.GNCR && GNCR.stop(W);
+      window.CrowdReactions && CrowdReactions.stop(W);
     }
     if (p.aim && !W.liveAim) {
       W.aim = { x: p.aim.x, y: p.aim.y };
@@ -1106,7 +1096,7 @@ if (
     }
     chalkUp(S);
     if (ph === 'setup') camTo(1.1, 1.7, 3.6, 0, 1.6, 0, !W.camT);
-    else if (ph === 'tally' && cur && window.GN3DG && GN3DG.ready) {
+    else if (ph === 'tally' && cur && window.GamePlayers3d && GamePlayers3d.ready) {
       const ph = W.cam.aspect < 1.2;
       camTo(ph ? 0.27 : 0.2, BY + 0.02, ph ? 1.36 : 1.12, ph ? 0.27 : 0.2, BY - (ph ? 0.06 : 0.035), 0);
     } /* the thrower steps in beside the board */
@@ -1118,23 +1108,23 @@ if (
       camTo(AIMC[0], AIMC[1], AIMC[2] * (many ? 1.14 : 1), 0, BY + (many ? 0.0 : -0.02), 0);
     } /* with 5 players the score cards hid the 20 */
     W.F.hideAll();
-    W.spDim = !!(window.GN3DG && GN3DG.ready && ph === 'tally' && cur);
-    if (window.GN3DG && GN3DG.ready && ph === 'tally' && cur) {
+    W.spDim = !!(window.GamePlayers3d && GamePlayers3d.ready && ph === 'tally' && cur);
+    if (window.GamePlayers3d && GamePlayers3d.ready && ph === 'tally' && cur) {
       const tt = p.darts.reduce((a, d) => a + (d.bust ? 0 : d.v), 0),
-        g = GN3DG.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: 0.58, yaw: -0.25 });
+        g = GamePlayers3d.fig(W, cur, p.bust || tt < 15 ? 'sad' : tt >= 60 ? 'win' : 'cheer', { h: 0.58, yaw: -0.25 });
       if (g) {
         const D = [0.53, 0.12, 1.25];
         g.position.set(D[0], D[2], D[1]);
       }
     }
-    if (window.GN3DG && ph === 'setup' && cur) {
-      const g = GN3DG.fig(W, cur, 'wave', { h: 1.7 });
+    if (window.GamePlayers3d && ph === 'setup' && cur) {
+      const g = GamePlayers3d.fig(W, cur, 'wave', { h: 1.7 });
       if (g) {
         const D = [-1.6, 0.3];
         g.position.set(D[0], 0, D[1]);
       }
     }
-    if (window.GN3DG && GN3DG.ready && cur && ph === 'aim' && p.darts.length === 0) {
+    if (window.GamePlayers3d && GamePlayers3d.ready && cur && ph === 'aim' && p.darts.length === 0) {
       const bk = p.round + ':' + p.cur,
         now = performance.now();
       if (W.g3beat !== bk) {
@@ -1142,7 +1132,7 @@ if (
         W.g3T = now;
       }
       if (now - W.g3T < 1500 && W.cam.aspect >= 1.2 /* upright on a phone only the hair showed */) {
-        const g = GN3DG.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true });
+        const g = GamePlayers3d.fig(W, cur, 'darthold', { h: 1.55, yaw: Math.PI, prop: 'dart', ghost: true });
         if (g) {
           g.position.set(-0.38, 0, OCHE + 0.08);
           camTo(0.12, 1.45, OCHE + 1.3, -0.08, BY - 0.1, 0, now - W.g3T < 60);
@@ -1194,14 +1184,7 @@ if (
           tag: 'Throwing',
         })
       : ''; /* shared score panel */
-    const last = p.last && p.darts.length ? p.darts[p.darts.length - 1] : null,
-      mood = !last
-        ? 'happy'
-        : last.bust || last.ring === 'out'
-          ? 'sad'
-          : last.ring === 'bull' || last.ring === 'treble' || last.v >= 40
-            ? 'cheer'
-            : 'happy';
+    const last = p.last && p.darts.length ? p.darts[p.darts.length - 1] : null;
     const fig = ''; // the player is the character: nobody stands beside the lane
     if (p.phase === 'turn') return (SB || ban + board) + fig;
     if (p.phase === 'aim')
@@ -1388,7 +1371,7 @@ if (
         const gm = document.getElementById('gm');
         if (gm) {
           gm.__hk = null;
-          GV.tvdarts.ph(gm, S);
+          GameViews.tvdarts.ph(gm, S);
         }
       }
     } catch (error) {
@@ -1425,12 +1408,7 @@ if (
   }
   const AIMK = 'dt-aim';
   function bind(el, S, me) {
-    let A = null;
-    try {
-      A = JSON.parse(localStorage.getItem(AIMK) || 'null');
-    } catch (error) {
-      report(error);
-    }
+    let A = Saved.json(AIMK, null);
     const p = S.pub,
       aim = p.aim ? { x: p.aim.x, y: p.aim.y } : A && Number.isFinite(A.x) ? A : { x: 0, y: 0.25 };
     const box = el.querySelector('.dtaim'),
@@ -1451,11 +1429,7 @@ if (
       }
       sentAt = t;
       L.g('aim', { x: Math.round(aim.x * 1000) / 1000, y: Math.round(aim.y * 1000) / 1000 });
-      try {
-        localStorage.setItem(AIMK, JSON.stringify(aim));
-      } catch (error) {
-        report(error);
-      }
+      Saved.set(AIMK, JSON.stringify(aim));
     };
     const draw = () => {
       const r = cv.getBoundingClientRect(),
@@ -1525,11 +1499,7 @@ if (
     };
     box.addEventListener('pointerdown', e => {
       e.preventDefault();
-      try {
-        box.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
+      L.holdPointer(box, e.pointerId);
       const q = at(e);
       drag = { id: e.pointerId, sx: q.x, sy: q.y, ax: aim.x, ay: aim.y };
     });

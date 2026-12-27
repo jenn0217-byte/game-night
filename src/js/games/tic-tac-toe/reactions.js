@@ -1,4 +1,4 @@
- /* the two faces react to what just happened, on both phones */
+/* the two faces react to what just happened, on both phones */
 (() => {
   if (/[?&]ttbl=0/.test(location.search)) {
     addEventListener('DOMContentLoaded', () => {
@@ -114,11 +114,7 @@
     q = 1;
     requestAnimationFrame(() => {
       q = 0;
-      try {
-        paint();
-      } catch (e) {
-        report(e);
-      }
+      paint();
     });
   };
   const st = () => {
@@ -133,6 +129,6 @@ render();
 if (!me) {
   if (practice) {
     me = 'p1';
-  } else if (!window.GN_FB) openModal('who');
+  } else if (!window.firebaseTools) openModal('who');
 }
 store.start();
