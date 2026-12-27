@@ -81,7 +81,13 @@ if (
     const x = sideOf(S.pub, id);
     return x ? (x.col ? esc(x.name) : nm(S, x.members[0])) : '';
   };
-  const MARK = { cornhole: 'CORNHOLE!', airmail: 'AIRMAIL!', on: 'On the board', off: 'Off the board', foul: 'Foul' };
+  const MARK = {
+    cornhole: 'CORNHOLE! +3',
+    airmail: 'AIRMAIL! +3',
+    on: 'On the board +1',
+    off: 'Off the board',
+    foul: 'Foul',
+  };
   const EXTRA = {
     push: 'Pushed one in!',
     knock: 'Knocked it off!',
@@ -1163,6 +1169,8 @@ if (
       report(error);
     }
   }
+  // the last stretch and the slide run at half speed, so everyone can watch where the bag ends up
+  const landing = f => (f.rel && f.B.b.position.z < FZ + 1.4 && (!f.landSim || f.sim - f.landSim < 0.45) ? 0.5 : 1);
   function stepFly(dt) {
     const f = W.fly,
       B = f.B,
@@ -1403,25 +1411,25 @@ if (
       window.GN3DG &&
       GN3DG.ready &&
       GN3DG.rec(W, f.seat) &&
-      (!f.rel || now - f.relT < 600)
+      (!f.rel || now - f.relT < 320)
     ) {
       for (const k in W.figures3D || {}) if (k !== f.seat) W.figures3D[k].wrap.visible = false;
     } /* hold the over-shoulder camera through the toss, then follow the bag */
     else if (W.mode === 'fly' && f) {
-      const p = f.B.b.position;
-      if (!f.rel || (p.z > -5.2 && !f.cut))
-        camTo(
-          p.x * 0.5 + bx * 0.3,
-          Math.max(1.2, p.y + 0.5),
-          Math.min(2.3, p.z + 3.0),
-          p.x * 0.6,
-          Math.max(0.2, p.y * 0.6),
-          p.z - 5,
-        );
-      else {
-        f.cut = f.cut || (W.cutNow = true);
-        camTo(1.0, 1.05, FZ + 1.6, 0, 0.18, HZ + 0.35);
-      }
+      /* one cut to right behind the bag, ride along with it, and stop where the board fills the picture */
+      const p = f.B.b.position,
+        u = W.cam.aspect < 1.1 ? 1.25 : 1,
+        near = clamp((p.z - FZ) / 3, 0, 1); /* 1 far away, 0 at the board */
+      if (!f.chase) f.chase = W.cutNow = true;
+      W.riding = true;
+      camTo(
+        p.x * 0.6 + 0.3 * u,
+        0.95 * u + Math.max(0, p.y - 0.6) * 0.75,
+        Math.max(p.z + 1.7 * u, FZ + 1.25 * u),
+        p.x * 0.55,
+        0.2 + Math.max(0, p.y - 0.2) * 0.75 * near,
+        Math.max(p.z - 1.5, HZ + 0.25),
+      );
     } else if (W.mode === 'show' && window.GNCR && GNCR.on() && W.showP) {
       const q = W.showP,
         u = W.cam.aspect < 1.1 ? 1.5 : 1;
@@ -1431,7 +1439,8 @@ if (
     else if (W.mode === 'tally') camTo(0, 2.0, FZ + 1.25, 0, 0.02, FZ + 0.15); // the board sits above the tally card
     const T = W.camT;
     if (!T) return;
-    const k = 1 - Math.pow(0.002, dt);
+    const k = 1 - Math.pow(W.riding ? 1e-7 : 0.002, dt);
+    W.riding = false;
     const snap34 = W.cutNow || W.cut;
     if (snap34) {
       W.camP.set(T[0], T[1], T[2]);
@@ -1446,7 +1455,7 @@ if (
       const far =
           window.GN3DG &&
           GN3DG.ready &&
-          (W.mode === 'aim' || (W.mode === 'fly' && f && (!f.rel || now - f.relT < 600))),
+          (W.mode === 'aim' || (W.mode === 'fly' && f && (!f.rel || now - f.relT < 320))),
         ft = far ? (W.cam.aspect < 1.1 ? 20.5 : 18.6) : 36,
         df = ft - W.cam.fov;
       if (Math.abs(df) > 0.02) {
@@ -1475,7 +1484,7 @@ if (
       W.cam.aspect = r.width / r.height;
       W.cam.updateProjectionMatrix();
     }
-    if (W.fly && !W.fly.done) stepFly(dt);
+    if (W.fly && !W.fly.done) stepFly(dt * landing(W.fly));
     else {
       const n = Math.min(10, Math.round(dt / (1 / 300)));
       for (let i = 0; i < n; i++) W.world.step(1 / 300);
@@ -1743,6 +1752,25 @@ if (
     if (p.phase === 'end') W.mode = 'end';
   }
   const usedBags = (p, side) => (p.bags || []).filter(b => b.side === side).length;
+  /* the points lying on the board right now, before the inning is counted */
+  const lying = (p, id) =>
+    (p.bags || []).reduce((n, b) => n + (b.side === id ? (b.st === 'in' ? 3 : b.st === 'on' ? 1 : 0) : 0), 0);
+  function bagsLine(p, id) {
+    const left = Math.max(0, 4 - usedBags(p, id)),
+      now = p.phase === 'tally' ? 0 : lying(p, id),
+      bags = `${left} ${left === 1 ? 'bag' : 'bags'} left`;
+    return now ? `+${now} this inning · ${bags}` : bags;
+  }
+  // after a miss: what to change next time
+  function tip(mark, t) {
+    if (!t || !/off|foul/.test(mark)) return '';
+    const move = t.how === 'swing' ? 'swing' : 'swipe';
+    return t.power < 0.5
+      ? `Too soft. A longer ${move} goes farther`
+      : t.power > 0.68
+        ? `Too hard. Ease up on the ${move}`
+        : 'Good power. Check your aim';
+  }
   function board(S) {
     // the scoreboard, top right: two sides like a real cornhole scoreboard, or a list for everyone
     const p = S.pub,
@@ -1758,9 +1786,7 @@ if (
             name: x.col ? x.name : (S.names || {})[x.members[0]] || x.members[0],
             col: sideCol(S, x.id),
             score: p.score[x.id] || 0,
-            sub: x.col
-              ? x.members.map(s => (S.names || {})[s] || s).join(' & ')
-              : `${Math.max(0, 4 - usedBags(p, x.id))} of 4 bags left`,
+            sub: x.col ? x.members.map(s => (S.names || {})[s] || s).join(' & ') : bagsLine(p, x.id),
             on: x.id === p.curSide && p.phase !== 'end',
             tag: 'Throwing',
           })),
@@ -1995,7 +2021,7 @@ if (
         .sort((a, b) => (p.score[b.id] || 0) - (p.score[a.id] || 0))
         .map(
           x =>
-            `<div style="--sc:${sideCol(S, x.id)}">${L.av(x.members[0])}<span>${sideName(S, x.id)}</span><b>${p.score[x.id] || 0}</b></div>`,
+            `<div style="--sc:${sideCol(S, x.id)}">${L.av(x.members[0])}<span>${sideName(S, x.id)}${p.phase !== 'tally' && lying(p, x.id) ? ` <small>+${lying(p, x.id)} this inning</small>` : ''}</span><b>${p.score[x.id] || 0}</b></div>`,
         )
         .join('');
       const r = p.res;
@@ -2017,7 +2043,7 @@ if (
         }
         return paint(
           el,
-          `<div class="waitbox"><b>${esc(MARK[r.mark])}</b>${r.extra ? `<span>${esc(EXTRA[r.extra])}</span>` : ''}</div>`,
+          `<div class="waitbox"><b>${esc(MARK[r.mark])}</b>${r.extra ? `<span>${esc(EXTRA[r.extra])}</span>` : `<span>${tip(r.mark, LAST.ch)}</span>`}</div>`,
         );
       }
       const who = p.cur ? `${nm(S, p.cur)} is throwing` : 'Cornhole';

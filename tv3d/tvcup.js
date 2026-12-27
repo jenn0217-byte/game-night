@@ -1566,7 +1566,7 @@
       c.fill();
     });
   }
-  const cpBallR = k => CP.br * Math.min(k, CP.kN * CP.kcap);
+  const cpBallR = k => CP.br * (CP.ballBig || 1) * Math.min(k, CP.kN * CP.kcap);
   function cpBall(c, X, Y, Z, alpha, gray) {
     const p = cpProj(X, Y, Z),
       r = cpBallR(p[2]),
@@ -1739,6 +1739,7 @@
 html.ingame:has(.pgtv) #stage{top:0;padding:0}
 html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv) #bubble{display:none!important}
 .pgtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff;background:#3A2410}
+.pgtv .pgworld{position:absolute;inset:0;transform-origin:35.4% 30%;transition:transform .9s cubic-bezier(.3,0,.2,1)}html.tv:not(.tv3d) .pgworld.near{transform:scale(1.3)}
 .pgtv .pgstage{position:absolute;left:0;top:0;width:1360px;height:1080px}
 .pgtv .pgstage canvas{position:absolute;inset:0;width:100%;height:100%}
 .pgtv .pgcap{position:absolute;left:36px;top:36px;width:360px;z-index:2;pointer-events:none}
@@ -1766,7 +1767,11 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
 :root .pgtv .pgrow .av,.pgtv .pgrow .cpu{width:50px!important;height:50px!important;flex:none;border-radius:50%;background:#fff;border:0!important;box-shadow:0 0 0 4px var(--pc);overflow:hidden;box-sizing:border-box;display:grid;place-items:center;font-size:28px}
 .pgtv .pgrow .n{flex:1;min-width:0;font-size:24px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pgtv .pgrow .n small{display:block;font-size:16px;font-weight:800;color:#F7E3C8}
+.pgrack{display:flex;gap:7px;margin:2px 0 8px}.pgrack i{width:24px;height:30px;border-radius:3px 3px 9px 9px;background:linear-gradient(#fff 0 7px,var(--tc) 7px);box-shadow:0 2px 3px rgba(60,20,50,.3)}.pgrack i.u{opacity:.18;box-shadow:none}
+html.tv3d .pgtv :is(.pgrack,.pgstar){display:none}
+.pgtv .pgstar{flex:1;min-height:0;display:grid;place-items:end center;filter:drop-shadow(0 10px 8px rgba(60,30,10,.35))}.pgtv .pgstar>*{height:100%!important;width:auto!important;max-width:100%;transform:scale(1.5);transform-origin:50% 100%}.pgtv .pgstar.small>*{transform:none}
 .pgtv .pghint{margin-top:auto;background:#fff;color:#3A2410;border-radius:26px;padding:16px 22px;font-size:25px;font-weight:900;border-bottom:6px solid #7A4A22}
+.pgleft{display:grid;gap:10px;margin-top:14px;padding:14px 18px;border-radius:20px;background:#fff;box-shadow:0 6px 18px rgba(194,58,120,.16);text-align:left}.pgleft b{font-size:16px}.pgleft .pgrack{gap:5px;margin:4px 0 0}.pgleft .pgrack i{width:19px;height:24px}
 .pgph{display:flex;flex-direction:column;gap:8px}
 .pgph .pgpst{position:relative;height:min(64vh,560px);border-radius:18px;overflow:hidden;touch-action:none;background:#5A3A1A}
 .pgph .pgpst canvas{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -1792,6 +1797,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     const want = (phone ? 'ph' : 'tv') + Hu.toFixed(2);
     if (MODE === want) return;
     MODE = want;
+    CP.ballBig = phone ? 1 : 1.35; /* drawn bigger on the big screen, the throw itself stays the same */
     if (phone) {
       Object.assign(CP.cams.std, PHCAM);
       K.cpSetH(Hu);
@@ -2032,7 +2038,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
     if (V.phone) x.drawImage(im, 0, -CP.SH, 100, 200);
     else {
       x.drawImage(im, 0, 0, 141.176, 79.412);
-      const h = V.cv.closest('.pgtv');
+      const h = V.cv.closest('.pgworld');
       if (h) h.style.background = `#6b4a2c url(${im.src}) 0 0/1920px 1080px no-repeat`;
     }
     return true;
@@ -2222,10 +2228,13 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
   }
   const balls = (n, big) =>
     `<div class="${big ? 'pgballs' : 'pgb'}">${[0, 1].map(i => `<i class="${i < n ? '' : 'u'}"></i>`).join('')}</div>`;
-  function side(S, p) {
+  /* one little cup for each cup in the rack, the sunk ones faded */
+  const rack = (cups, t) =>
+    `<span class="pgrack" style="--tc:${HEX[t]}">${Array.from({ length: 10 }, (_, i) => `<i${i < cups ? '' : ' class="u"'}></i>`).join('')}</span>`;
+  function side(S, p, V) {
     const left = t => p.cups[t].filter(Boolean).length;
     const team = t =>
-      `<div class="pgteam ${p.team === t && p.phase !== 'done' ? 'on' : ''}" style="--tc:${HEX[t]}"><h3><i></i>${TNAME[t]}<em>${left(t)}<small>cups left</small></em></h3>${p.T[
+      `<div class="pgteam ${p.team === t && p.phase !== 'done' ? 'on' : ''}" style="--tc:${HEX[t]}"><h3><i></i>${TNAME[t]}<em>${left(t)}<small>${left(t) === 1 ? 'cup' : 'cups'} left</small></em></h3>${rack(left(t), t)}${p.T[
         t
       ]
         .map(s => {
@@ -2233,6 +2242,15 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
           return `<div class="pgrow ${on ? 'turn' : ''}" style="--pc:${colOf(S, s)}">${av(S, s)}<div class="n">${nm(S, s)}<small>${on ? 'throwing' : 'sunk ' + (p.by[s] || 0)}</small></div></div>`;
         })
         .join('')}</div>`;
+    const mood =
+        p.phase !== 'fly'
+          ? 'happy'
+          : V.anim && !(V.anim.sink >= 0)
+            ? 'happy'
+            : p.last && p.last.made >= 0
+              ? 'cheer'
+              : 'pout',
+      star = p.phase === 'done' ? null : p.shooter;
     const hint =
       p.phase === 'intro'
         ? 'Setting up the cups...'
@@ -2243,7 +2261,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
             : isBot(S, p.shooter)
               ? `${nm(S, p.shooter)} is lining up a throw...`
               : `${nm(S, p.shooter)}, flick the ball on your phone`;
-    return `<div class="pgside"><div class="pgban"><div><b>Cup Pong</b><span>Round ${Math.max(1, Math.max(p.rd.A, p.rd.B))} of ${p.max}</span></div>${p.phase === 'aim' && p.dl ? `<span class="pgclock" data-dl="${p.dl}" data-tick="1"></span>` : ''}</div>${team('A')}${team('B')}<div class="pghint">${hint}</div></div>`;
+    return `<div class="pgside"><div class="pgban"><div><b>Cup Pong</b><span>Round ${Math.max(1, Math.max(p.rd.A, p.rd.B))} of ${p.max}</span></div>${p.phase === 'aim' && p.dl ? `<span class="pgclock" data-dl="${p.dl}" data-tick="1"></span>` : ''}</div>${team('A')}${team('B')}${star && star !== 'cpu' ? `<div class="pgstar${p.P.length > 4 ? ' small' : ''}" style="--pc:${colOf(S, star)}">${L.fig(star, mood)}</div>` : ''}<div class="pghint">${hint}</div></div>`;
   }
   function tv(el, S) {
     const p = S.pub;
@@ -2253,7 +2271,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
       el.__ck = key;
       L.paint(
         el,
-        `<div class="pgtv"><div class="pgstage"></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`,
+        `<div class="pgtv"><div class="pgworld"><div class="pgstage"></div></div><div class="pgcap"></div><div class="pgpopw"></div><div class="pgsw"></div></div>`,
       );
     }
     const set = (sel, h) => {
@@ -2287,7 +2305,8 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
         ? `<b>Game over</b>`
         : `<b>${nm(S, sh)}'s throw</b><span>${TNAME[p.team]} · ${p.balls ? p.balls + ' ball' + (p.balls === 1 ? '' : 's') + ' left' : 'last ball'}</span>${balls(p.balls, 1)}`;
     set('.pgcap', cap);
-    const wait = w9();
+    const wait = w9(),
+      flying = p.phase === 'fly' && (wait || !el.gameView || !!el.gameView.anim);
     set(
       '.pgsw',
       side(
@@ -2298,9 +2317,12 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
               by: Object.assign({}, p.by, { [sh]: Math.max(0, (p.by[sh] || 0) - 1) }),
             })
           : p,
+        el.gameView || {},
       ),
     );
-    if (wait) {
+    /* lean in toward the cups while the ball is in the air */
+    el.querySelector('.pgworld').classList.toggle('near', p.phase === 'fly');
+    if (wait || flying) {
       clearTimeout(el.lastText);
       el.lastText = setTimeout(() => {
         if (L.state && L.state.key === 'tvcup' && el.isConnected) tv(el, L.state);
@@ -2343,7 +2365,7 @@ html.ingame:has(.pgtv) .tvtop,html.ingame:has(.pgtv) #host,html.ingame:has(.pgtv
         mates = p.T[myT].filter(s => s !== me);
       return paint(
         el,
-        `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. ${left} of your cups left. Watch the TV.</span></div>`,
+        `<div class="cxwait">${L.fig(me, 'happy')}<b>${p.phase === 'intro' ? 'Setting up the cups' : `${nm(S, p.shooter)}'s throw`}</b><span>You're on the ${TNAME[myT]}${mates.length ? ' with ' + mates.map(s => nm(S, s)).join(' and ') : ''}. Watch the TV.</span><div class="pgleft">${['A', 'B'].map(t => `<div><b>${TNAME[t]}</b>${rack(t === myT ? left : p.cups[t].filter(Boolean).length, t)}</div>`).join('')}</div></div>`,
       );
     }
     const key = 'cpp:' + p.gid + ':' + p.team + p.rd[p.team];

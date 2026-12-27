@@ -89,6 +89,7 @@ if (
 .dtaim small{position:absolute;left:12px;bottom:10px;width:56px;line-height:1.2;text-align:left;color:#fff;font-size:13px;font-weight:800;opacity:.8;pointer-events:none}
 .dtc .skpad{--sk1:#2bb673;--sk2:#17824e;--sk3:#0d5a35}
 .dtres{width:150px;margin:0 auto 6px}.dtmodes{display:flex;flex-direction:column;gap:8px}.dtmodes .btn{display:block;text-align:left;font-size:20px;height:auto!important;border-radius:24px!important;padding:12px 22px!important}.dtmodes .btn small{display:block;font-size:14px!important;line-height:1.25;opacity:.9;font-weight:700;margin-top:3px}:root:root:root .dtmodes .btn:not(.ghost) small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.dtchips{display:flex;gap:10px;justify-content:center;margin:6px 0}.dtchips i{min-width:58px;height:40px;padding:0 10px;box-sizing:border-box;display:grid;place-items:center;border-radius:14px;border:2px dashed #f3a6c8;font-style:normal;font-weight:900;font-size:22px;color:#1d2230}.dtchips i.on{background:#fff;border:2px solid #ef4f98}
 .dtlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.dtlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.dtlist div b{margin-left:auto}.dtlist .av{width:30px;height:30px}
 `;
     document.head.appendChild(st);
@@ -163,6 +164,188 @@ if (
     return c;
   }
 
+  /* what a spot on the board is worth, the same sums as the server */
+  function spotAt(x, y) {
+    const r = Math.hypot(x, y);
+    if (r <= BR.bull) return { ring: 'bull', n: 25, v: 50 };
+    if (r <= BR.obull) return { ring: 'obull', n: 25, v: 25 };
+    if (r > BR.d1) return { ring: 'out', n: 0, v: 0 };
+    const n = ORDER[wedgeAt(x, y)];
+    if (r >= BR.d0) return { ring: 'double', n, v: n * 2 };
+    if (r >= BR.t0 && r <= BR.t1) return { ring: 'treble', n, v: n * 3 };
+    return { ring: 'single', n, v: n };
+  }
+  const wedgeAt = (x, y) => Math.round((Math.atan2(x, y) * 10) / Math.PI + 20) % 20;
+  const spotName = d =>
+    d.ring === 'bull'
+      ? 'Bullseye'
+      : d.ring === 'obull'
+        ? 'Outer bull'
+        : d.ring === 'treble'
+          ? `Treble ${d.n}`
+          : d.ring === 'double'
+            ? `Double ${d.n}`
+            : d.ring === 'out'
+              ? 'Off the board'
+              : String(d.n);
+  const throwChips = darts =>
+    `<div class="dtchips">${[0, 1, 2]
+      .map(i => {
+        const d = darts[i];
+        return d ? `<i class="on">${d.bust ? 'Bust' : d.v}</i>` : '<i></i>';
+      })
+      .join('')}</div>`;
+  const turnTotal = darts => darts.reduce((sum, d) => sum + (d.bust ? 0 : d.v), 0);
+
+  /* the two chalkboards on the cabinet doors */
+  const CHALK = 'rgba(245,245,235,.92)',
+    FAINT = 'rgba(245,245,235,.5)';
+  function wipe(x, w, h) {
+    x.fillStyle = '#273430';
+    x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.05)';
+    for (let i = 0; i < 40; i++) x.fillRect((i * 67) % w, (i * 113) % h, 40, 3);
+    x.strokeStyle = '#6b4a2a';
+    x.lineWidth = 14;
+    x.strokeRect(0, 0, w, h);
+  }
+  function chalkText(x, text, y, size, color = CHALK) {
+    x.fillStyle = color;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = `900 ${size}px "Fredoka", ui-rounded, system-ui`;
+    x.fillText(text, 128, y, 216);
+  }
+  function chalkLine(x, y) {
+    x.strokeStyle = CHALK;
+    x.lineWidth = 4;
+    x.beginPath();
+    x.moveTo(26, y);
+    x.lineTo(230, y);
+    x.stroke();
+  }
+  function drawTurn(x, p, aimed) {
+    chalkText(x, 'This turn', 92, 40);
+    chalkLine(x, 122);
+    for (let i = 0; i < 3; i++) {
+      const d = p.darts[i],
+        y = 172 + i * 78;
+      if (d) {
+        chalkText(x, d.bust ? 'Bust' : d.ring === 'out' ? 'Miss' : String(d.v), y, 58);
+        if (d.ring === 'treble' || d.ring === 'double') chalkText(x, spotName(d), y + 36, 22, FAINT);
+      } else if (i === p.darts.length && aimed) chalkText(x, aimed, y, 32, FAINT);
+      else chalkText(x, '·', y, 58, FAINT);
+    }
+    chalkLine(x, 398);
+    chalkText(x, p.bust ? 'Bust' : String(turnTotal(p.darts)), 446, 72);
+  }
+  function drawMatch(x, p, S) {
+    const me = p.P[p.cur],
+      name = s => (S.names || {})[s] || s;
+    chalkText(x, 'Round', 92, 40);
+    chalkText(x, `${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`, 140, 44);
+    chalkLine(x, 176);
+    if (p.mode === '301') {
+      const left = p.left[me],
+        finish = left > 0 && left <= 60 ? finishWith(left) : '';
+      chalkText(x, 'To go', 222, 36, FAINT);
+      chalkText(x, String(left), 290, 96);
+      if (finish) {
+        chalkText(x, 'Win with', 372, 34, FAINT);
+        chalkText(x, finish, 416, 42);
+      }
+      return;
+    }
+    const others = p.P.filter(s => s !== me);
+    const rival = others.sort((a, b) => p.scores[b] - p.scores[a])[0];
+    if (!rival) return;
+    const gap = p.scores[me] - p.scores[rival];
+    if (!gap) {
+      chalkText(x, 'All square', 270, 44);
+      return;
+    }
+    chalkText(x, gap > 0 ? 'Ahead by' : 'Behind by', 222, 36, FAINT);
+    chalkText(x, String(Math.abs(gap)), 290, 96);
+    chalkText(x, name(rival), 372, 42);
+    chalkText(x, gap > 0 ? 'is next' : 'leads', 416, 34, FAINT);
+  }
+  /* one dart that ends a game of 301 */
+  const finishWith = left =>
+    left <= 20
+      ? String(left)
+      : left === 25
+        ? 'Outer bull'
+        : left === 50
+          ? 'Bullseye'
+          : left <= 40 && left % 2 === 0
+            ? `Double ${left / 2}`
+            : left % 3 === 0
+              ? `Treble ${left / 3}`
+              : '';
+  function chalkUp(S) {
+    if (!W || !W.chalk.turn) return;
+    if (W.fly && !W.fly.hit) return; // nobody writes a score before the dart lands
+    const p = S.pub,
+      aimed = p.phase === 'aim' ? spotName(spotAt(W.aim.x * 200, W.aim.y * 200)) : '',
+      key = [p.k, p.cur, p.round, p.mode, p.bust, p.darts.length, aimed].join();
+    if (W.chalkKey === key) return;
+    W.chalkKey = key;
+    for (const [side, draw] of [
+      ['turn', x => drawTurn(x, p, aimed)],
+      ['match', x => drawMatch(x, p, S)],
+    ]) {
+      const c = W.chalk[side].image,
+        x = c.getContext('2d');
+      wipe(x, c.width, c.height);
+      if (p.phase !== 'setup') draw(x);
+      W.chalk[side].needsUpdate = true;
+    }
+  }
+  /* the part of the board that was hit lights up for a moment */
+  function lightUp(d) {
+    const T = W.T,
+      r = Math.hypot(d.x, d.y);
+    if (W.lit) {
+      W.scene.remove(W.lit);
+      W.lit.geometry.dispose();
+      W.lit.material.dispose();
+      W.lit = null;
+    }
+    if (d.ring === 'out' || d.bust) return;
+    const [r0, r1] =
+      d.ring === 'bull'
+        ? [0, BR.bull]
+        : d.ring === 'obull'
+          ? [BR.bull, BR.obull]
+          : d.ring === 'treble'
+            ? [BR.t0, BR.t1]
+            : d.ring === 'double'
+              ? [BR.d0, BR.d1]
+              : r < BR.t0
+                ? [BR.obull, BR.t0]
+                : [BR.t1, BR.d0];
+    const whole = d.ring === 'bull' || d.ring === 'obull',
+      middle = Math.PI / 2 - (wedgeAt(d.x, d.y) * Math.PI) / 10;
+    W.lit = new T.Mesh(
+      new T.RingGeometry(
+        r0 * MM,
+        r1 * MM,
+        whole ? 40 : 12,
+        1,
+        middle - Math.PI / 20,
+        whole ? Math.PI * 2 : Math.PI / 10,
+      ),
+      new T.MeshBasicMaterial({
+        color: d.ring === 'single' ? '#ff8cc0' : '#ff3d95',
+        transparent: true,
+        toneMapped: false,
+      }),
+    );
+    W.lit.position.set(0, BY, 0.0725);
+    W.lit.userData.at = performance.now();
+    W.scene.add(W.lit);
+  }
+
   /* the TV */
   let W = null;
   const AIMC = [0.05, BY + 0.03, 1.05]; // closer: bigger board // where the thrower's eyes are while aiming
@@ -201,7 +384,8 @@ if (
         console.warn('gfin', e);
       }
     }
-    const C = K.canvasTex;
+    const C = K.canvasTex,
+      doorChalk = {};
     const wall = new T.Mesh(
       new T.PlaneGeometry(9, 4.2),
       new T.MeshStandardMaterial({
@@ -407,85 +591,7 @@ if (
       const surRim = new T.Mesh(new T.TorusGeometry(0.285, 0.008, 8, 96), toon('#2a1a33'));
       surRim.position.set(0, BY, 0.038);
       scene.add(surRim);
-      // doors swung open with chalkboards (Cricket on the left, Count-Up on the right) and chalk trays
-      const chalkTex = left =>
-        C(T, 256, 512, (x, w, h) => {
-          x.fillStyle = '#273430';
-          x.fillRect(0, 0, w, h);
-          x.fillStyle = 'rgba(255,255,255,.05)';
-          for (let i = 0; i < 40; i++) x.fillRect((i * 67) % w, (i * 113) % h, 40, 3);
-          x.strokeStyle = x.fillStyle = 'rgba(245,245,235,.85)';
-          x.lineWidth = 3;
-          x.textAlign = 'center';
-          x.textBaseline = 'middle';
-          x.font = '900 44px "Fredoka", ui-rounded, system-ui';
-          if (left) {
-            /* 301 board */ x.fillText('DARTS', w / 2, 44);
-            x.beginPath();
-            x.moveTo(20, 80);
-            x.lineTo(w - 20, 80);
-            x.stroke();
-            const dood = (t1, t2) => {
-              x.font = '800 30px "Fredoka", ui-rounded, system-ui';
-              for (const r of [70, 50, 30, 10]) {
-                x.beginPath();
-                x.arc(w / 2, 250, r, 0, 7);
-                x.stroke();
-              }
-              x.beginPath();
-              x.moveTo(w / 2 - 80, 250);
-              x.lineTo(w / 2 + 80, 250);
-              x.moveTo(w / 2, 170);
-              x.lineTo(w / 2, 330);
-              x.stroke();
-              x.fillText(t1, w / 2, 390);
-              x.fillText(t2, w / 2, 430);
-            };
-            dood('Aim for', 'the bull!');
-          } else if (false) {
-            x.fillText('CRICKET', w / 2, 44);
-            x.beginPath();
-            x.moveTo(w / 2 - 40, 80);
-            x.lineTo(w / 2 - 40, h - 30);
-            x.moveTo(w / 2 + 40, 80);
-            x.lineTo(w / 2 + 40, h - 30);
-            x.stroke();
-            x.font = '800 34px "Fredoka", ui-rounded, system-ui';
-            ['20', '19', '18', '17', '16', '15', 'B'].forEach((t, i) => {
-              const y = 110 + i * 54;
-              x.fillText(t, w / 2, y);
-              const mk = (X, n) => {
-                x.beginPath();
-                if (n > 0) {
-                  x.moveTo(X - 12, y - 12);
-                  x.lineTo(X + 12, y + 12);
-                }
-                if (n > 1) {
-                  x.moveTo(X + 12, y - 12);
-                  x.lineTo(X - 12, y + 12);
-                }
-                if (n > 2) {
-                  x.moveTo(X + 16, y);
-                  x.arc(X, y, 16, 0, 7);
-                }
-                x.stroke();
-              };
-              mk(w / 2 - 82, [3, 2, 3, 1, 0, 2, 1][i]);
-              mk(w / 2 + 82, [1, 3, 0, 2, 3, 1, 0][i]);
-            });
-          } else {
-            x.font = '800 34px "Fredoka", ui-rounded, system-ui';
-            x.fillText('Good', w / 2, 400);
-            x.fillText('luck!', w / 2, 444);
-            x.beginPath();
-            x.moveTo(60, 470);
-            x.lineTo(w - 60, 470);
-            x.stroke();
-          }
-          x.strokeStyle = '#6b4a2a';
-          x.lineWidth = 14;
-          x.strokeRect(0, 0, w, h);
-        });
+      // doors swung open with chalkboards (this turn on the left, the match on the right) and chalk trays
       for (const sx of [-1, 1]) {
         const dg = new T.Group();
         dg.position.set(sx * 0.33, BY, 0.03);
@@ -494,9 +600,11 @@ if (
         const dr = outl(new T.Mesh(new T.BoxGeometry(0.33, 0.68, 0.03), lac), [1.03, 1.02, 1.3]);
         dr.position.set(sx * 0.165, 0, 0);
         dg.add(dr);
+        const slate = C(T, 256, 512, wipe);
+        doorChalk[sx < 0 ? 'turn' : 'match'] = slate;
         const cb = new T.Mesh(
           new T.PlaneGeometry(0.27, 0.56),
-          new T.MeshStandardMaterial({ map: chalkTex(sx < 0), roughness: 0.95 }),
+          new T.MeshStandardMaterial({ map: slate, roughness: 0.95 }),
         );
         cb.position.set(sx * 0.165, 0.02, 0.016);
         dg.add(cb);
@@ -715,6 +823,7 @@ if (
       camL: new T.Vector3(0, BY - 0.05, 0),
       camT: null,
       hand: null,
+      chalk: doorChalk,
     };
     W.F = K.figs(W);
     W.hand = dartMesh(T, '#ffffff');
@@ -828,6 +937,8 @@ if (
         f.m.position.copy(f.b);
         f.wob = now;
         thunk(f.d);
+        lightUp(f.d);
+        if (L.state && L.state.key === 'tvdarts') chalkUp(L.state);
         /* close-up on the dart */ if (window.GNCR && GNCR.on() && L.state && L.state.pub.phase === 'fly') {
           const far = Math.hypot(f.b.x, f.b.y - BY) > 0.24,
             S9 = L.state.pub;
@@ -859,6 +970,11 @@ if (
         f.m.rotation.x = f.q0 + Math.sin(w * 75) * 0.1 * Math.exp(-w * 7);
       }
       if (f.hit && now - f.wob > 600) W.fly = null;
+    }
+    if (W.lit) {
+      const age = (now - W.lit.userData.at) / 1000;
+      W.lit.material.opacity = Math.min(1, (2 - age) * 1.2) * (0.72 + 0.2 * Math.cos(age * 12));
+      W.lit.visible = age < 2;
     }
     // camera
     if (W.camT) {
@@ -988,6 +1104,7 @@ if (
       W.liveAim = false;
       W.hold = false;
     }
+    chalkUp(S);
     if (ph === 'setup') camTo(1.1, 1.7, 3.6, 0, 1.6, 0, !W.camT);
     else if (ph === 'tally' && cur && window.GN3DG && GN3DG.ready) {
       const ph = W.cam.aspect < 1.2;
@@ -1097,7 +1214,9 @@ if (
       return (
         (SB || ban + board) +
         fig +
-        ((W && W.fly && !W.fly.hit) || (window.TurnBanner && p.mode !== '301' && !last.bust && last.ring === 'single')
+        ((W && W.fly && !W.fly.hit) ||
+        (L.onePhone && last.ring === 'single') /* the strip below says it */ ||
+        (window.TurnBanner && p.mode !== '301' && !last.bust && last.ring === 'single')
           ? ''
           : `<div class="dtpop ${last.ring === 'bull' ? 'bull' : last.bust ? 'bust' : last.ring === 'single' || last.ring === 'out' ? 'small' : ''}">${esc(say(last))}</div>`)
       );
@@ -1161,6 +1280,7 @@ if (
       if (m.a === 'aim') {
         W.aim = { x: clamp(+m.x || 0, -1.1, 1.1), y: clamp(+m.y || 0, -1.1, 1.1) };
         W.liveAim = true;
+        chalkUp(S);
       }
       if (m.a === 'hold') {
         const was = W.hold;
@@ -1235,12 +1355,12 @@ if (
           last && (last.ring === 'bull' || last.ring === 'treble' || last.ring === 'double' || last.ring === 'obull');
         return paint(
           el,
-          `<div class="waitbox"><div class="dtres">${L.fig(me, good ? 'cheer' : last && (last.ring === 'out' || last.bust) ? 'sad' : 'happy')}</div><b>${esc(last ? (last.ring === 'single' ? 'Single ' + last.v : say(last)) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it threw for you' : feel(last))}</span><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${p.scores[me] === 1 ? '' : 's'}`}</span></div>`,
+          `<div class="waitbox"><div class="dtres">${L.fig(me, good ? 'cheer' : last && (last.ring === 'out' || last.bust) ? 'sad' : 'happy')}</div><b>${esc(last ? (last.ring === 'single' ? 'Single ' + last.v : say(last)) : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it threw for you' : feel(last))}</span>${throwChips(p.darts)}<span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${p.scores[me] === 1 ? '' : 's'}`}</span></div>`,
         );
       }
       return paint(
         el,
-        `<div class="waitbox"><b>${nm(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span><div class="dtlist">${rank}</div></div>`,
+        `<div class="waitbox"><b>${nm(S, cur)} is throwing</b><span>${p.phase === 'fly' && last ? esc(say(last)) : `Round ${Math.min(p.round + 1, p.rounds)} of ${p.rounds}`}</span>${throwChips(p.darts)}<div class="dtlist">${rank}</div></div>`,
       );
     },
     act(a, b) {
@@ -1285,7 +1405,7 @@ if (
       el.dataset.dt = key;
       el.__hk = null;
       el.innerHTML = `<div class="dtc"><div class="dthd"><b>Dart ${p.dart + 1} of 3</b><span>${p.mode === '301' ? `${p.left[me]} to go` : `${p.scores[me]} point${p.scores[me] === 1 ? '' : 's'}`}</span></div>
-        <div class="dtaim"><canvas></canvas><small>Drag to aim</small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`;
+        <div class="dtaim"><canvas></canvas><small></small></div><div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.dart : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="dtmoh"></div></div>`;
       bind(el, S, me);
     }
     const lb = el.querySelector('.skpad b'),
@@ -1314,7 +1434,8 @@ if (
     const p = S.pub,
       aim = p.aim ? { x: p.aim.x, y: p.aim.y } : A && Number.isFinite(A.x) ? A : { x: 0, y: 0.25 };
     const box = el.querySelector('.dtaim'),
-      cv = box.querySelector('canvas');
+      cv = box.querySelector('canvas'),
+      hint = box.querySelector('small');
     let img = null,
       sentAt = 0,
       pend = 0;
@@ -1375,6 +1496,25 @@ if (
       c.strokeStyle = '#fff';
       c.lineWidth = 3;
       c.stroke();
+      const spot = spotAt(aim.x * 200, aim.y * 200),
+        side = (w - D) / 2;
+      hint.textContent = side < 84 ? `Aiming at ${spotName(spot)}` : 'Drag to aim';
+      if (side < 84) return;
+      // room beside the board: this turn on the left, what you aim at on the right
+      const { darts } = L.state.pub,
+        write = (text, x, y, size, faint) => {
+          c.fillStyle = faint ? FAINT : CHALK;
+          c.font = `900 ${size}px "Fredoka", ui-rounded, system-ui`;
+          c.fillText(text, x, y, side - 12);
+        };
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      write('This turn', side / 2, h * 0.17, 14, true);
+      write(String(turnTotal(darts)), side / 2, h * 0.38, 34);
+      write(darts.map(d => (d.bust ? 'bust' : d.v)).join(' + ') || '3 darts', side / 2, h * 0.58, 14, true);
+      write('Aiming at', w - side / 2, h * 0.17, 14, true);
+      write(spotName(spot), w - side / 2, h * 0.38, spot.ring === 'single' ? 34 : 19);
+      write(`${spot.v} points`, w - side / 2, h * 0.58, 14, true);
     };
     let drag = null;
     const at = e => {

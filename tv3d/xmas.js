@@ -44,6 +44,7 @@
     H = PH ? PH.H : 880,
     COL = L.pcol; /* live player colours */
   let sim = null; // the running game on this TV
+  let landed = { at: 0 }; // Chimney Drop: the delivery this phone celebrated last
 
   /* shared drawing */
   function sky(c, t, top, h) {
@@ -1131,10 +1132,18 @@
       if (key === 'chimney') {
         const st = p.stats || {},
           n = (st.d && st.d[me]) || 0,
-          k = (st.st && st.st[me]) || 0;
+          k = (st.st && st.st[me]) || 0,
+          got = st.got && st.got[me],
+          away = st.sky && st.sky[me] === false,
+          art = (st.art && st.art[me]) || 0;
+        if (got && landed.gid + landed.n !== p.gid + got.n) {
+          landed = { gid: p.gid, n: got.n, at: Date.now() };
+          L.buzz(got.v >= 20 ? [30, 40, 60] : 35);
+        }
+        const fresh = got && Date.now() - landed.at < 1300;
         return paint(
           el,
-          `${sc}${mot}<div class="xpad go xchim" data-xpad="drop" style="--pc:${COL[me]}"><i class="xgift"></i><b>Tap to drop</b><span>${n ? n + (n === 1 ? ' gift in' : ' gifts in') : 'Aim for the chimneys'}${k >= 3 ? ' · on a roll x' + k : ''}</span></div>`,
+          `${sc}${mot}<div class="xpad go xchim${away ? ' away' : ''}" data-xpad="drop" style="--pc:${COL[me]}">${fresh ? `<em class="xgot">+${got.v} <small>${got.w}</small></em>` : ''}<i class="xgift" style="background-image:url(games/chimart/present${art}.webp)"></i><b>${away ? 'Back in a second' : 'Tap to drop'}</b><span>${n ? n + (n === 1 ? ' gift in' : ' gifts in') : 'Aim for the chimneys'}${k >= 3 ? ' · on a roll x' + k : ''}</span></div>`,
         );
       }
       paint(
