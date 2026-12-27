@@ -1249,7 +1249,7 @@
       'Tap to drop the slab. Slabs come from alternating sides.',
       'The part hanging over is sliced off, so the slabs shrink.',
       'A perfect drop keeps the full size and scores 2 extra.',
-      'Four perfect drops in a row make the slab grow again.',
+      'Four perfect drops in a row fill the stars and make the slab grow again.',
     ];
 
     const ini = K.init;
@@ -1260,6 +1260,82 @@
       S.combo = 0;
     };
     K.hud = S => `${S.b.length - 1} high`;
+    const GROW = 4, // perfect drops in a row that make the slab grow
+      PLACES = ['', 'Over the rooftops', 'Up with the stars', 'Past the balloons', 'Out in space', 'Higher than the moon'];
+    /* two things to beat: the other player's score and your own tallest tower */
+    const passSign = (S, high) => {
+      const rival = arcRival();
+      if (S.toBeat == null) S.toBeat = rival && rival.score > S.score ? rival.score : 0;
+      if (S.toBeat && S.score > S.toBeat) {
+        S.toBeat = 0;
+        arcSign(S, `You passed ${rival.name}!`, 'Keep going', { rank: 3, ms: 1500, y: 0.26 });
+      } else if (S.bst >= 5 && high === S.bst + 1) arcSign(S, 'New best!', `${high} high`, { rank: 3, ms: 1500, y: 0.26 });
+    };
+    const endSign = (S, high) => {
+      const less = (S.bst || 0) - high;
+      const note = less < 0 && S.bst >= 5 ? 'Your tallest tower yet' : less > 0 && less < 6 ? `${less} short of your best` : '';
+      arcSign(S, high + ' high!', note, { rank: 4, ms: 2600, y: 0.17 });
+    };
+    /* four stars fill up with perfect drops, then the slab grows */
+    const drawStreak = (c, S, t) => {
+      if (!S.combo || S.over) return;
+      const full = S.combo >= GROW,
+        y = S.H * 0.92,
+        pop = S.streakSeen === S.combo ? 0 : 1;
+      if (pop) {
+        S.streakSeen = S.combo;
+        S.streakT = t;
+      }
+      const e = Math.min(1, (t - S.streakT) / 260);
+      c.save();
+      c.fillStyle = 'rgba(255,255,255,.94)';
+      c.beginPath();
+      c.roundRect(50 - 25, y - 5.6, 50, 11.2, 5.6);
+      c.fill();
+      for (let i = 0; i < GROW; i++) {
+        const on = i < S.combo,
+          big = on && i === Math.min(GROW, S.combo) - 1 ? 1 + 0.6 * Math.sin(e * Math.PI) : 1;
+        c.fillStyle = on ? '#F2559A' : '#EBD3DF';
+        star(c, 32 + i * 8, y, 3.1 * big);
+      }
+      c.fillStyle = '#2A2D3A';
+      c.font = mgFont(3.9, 700);
+      c.textAlign = 'right';
+      c.textBaseline = 'middle';
+      c.fillText(full ? '×' + S.combo : S.combo + '/' + GROW, 72.5, y + 0.2);
+      c.restore();
+    };
+    /* a flag goes up on the finished tower */
+    const drawFlag = (c, S, t, P0, n) => {
+      const e = Math.min(1, Math.max(0, (t - S.end - 900) / 350));
+      if (!e) return;
+      const top = S.b[n - 1],
+        [x, y] = P0(top.x + top.w / 2, n - 1, top.z + top.d / 2),
+        h = 13 * (1 - Math.pow(1 - e, 3)),
+        wave = GN_RM ? 0 : Math.sin(t / 170);
+      c.save();
+      c.strokeStyle = '#fff';
+      c.lineWidth = 1.1;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x, y - h);
+      c.stroke();
+      c.fillStyle = '#F2559A';
+      c.strokeStyle = '#fff';
+      c.lineWidth = 0.7;
+      c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(x, y - h);
+      c.quadraticCurveTo(x + 4.5, y - h - 1.6 + wave, x + 10 * e, y - h + 0.6 + wave * 0.8);
+      c.lineTo(x + 7.8 * e, y - h + 3.2 + wave * 0.6);
+      c.lineTo(x + 10 * e, y - h + 6.2 + wave * 0.6);
+      c.quadraticCurveTo(x + 4.5, y - h + 4.6 + wave, x, y - h + 6);
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.restore();
+    };
     const mid = (S, q, i) => (S._P ? S._P(q.x + q.w / 2, i, q.z + q.d / 2) : [50, S.H * 0.5]);
     K.down = function (S) {
       if (S.over || performance.now() - (S.t0c || 0) < 90) return;
@@ -1275,6 +1351,7 @@
         S.over = true;
         S.end = performance.now();
         S.chop.push({ ...m, y: i, vy: 0 });
+        endSign(S, i - 1);
         shake(S, 4);
         fx('thunk');
         buzz(50);
@@ -1284,7 +1361,7 @@
             const g = cur();
             if (g) arcFinish(g);
           }
-        }, 1700);
+        }, 2300);
         return;
       } /* time to see the whole tower */
       if (Math.abs(m[ax] - t[ax]) < 1.2) {
@@ -1301,7 +1378,8 @@
         });
         fx('note', { pitch: 1 + S.combo * 0.06 });
         buzz(15);
-        if (S.combo >= 4) {
+        if (S.combo >= GROW) {
+          if (S.combo === GROW && (m.w < 30 || m.d < 30)) arcSign(S, 'Bigger slab!', 'Keep the perfect drops going', { y: 0.26 });
           for (const [a, s] of [
             ['x', 'w'],
             ['z', 'd'],
@@ -1335,9 +1413,10 @@
       const n = S.b.length,
         sp = Math.min(80, 34 + n * 1.4);
       if ((n - 1) % 10 === 0) {
-        arcPop(S, n - 1 + ' high!', 50, S.H * 0.3, '#FFD25E', true);
+        arcSign(S, n - 1 + ' high!', PLACES[(n - 1) / 10] || '', { rank: 2, y: 0.26 });
         burst(S, 50, S.H * 0.34, 22, ['#FFD25E', '#fff', '#FF7DB0'], 44, { s: 1, l: 0.9 });
       }
+      passSign(S, n - 1);
       S.mv = S.ax ? { x: -34, z: m.z, w: m.w, d: m.d, dir: 1, sp } : { x: m.x, z: -34, w: m.w, d: m.d, dir: 1, sp };
     };
     K.step = function (S, dt) {
@@ -1479,8 +1558,10 @@
         box(q, q.y);
       }
       c.globalAlpha = 1;
+      if (S.end) drawFlag(c, S, t, P0, n);
       parts(c, S, dt);
       c.restore();
+      drawStreak(c, S, t);
       if (n < 3 && !S.over) {
         const p = 1 + Math.sin(t / 220) * 0.03;
         c.fillStyle = 'rgba(42,45,58,.86)';
@@ -1488,11 +1569,6 @@
         c.roundRect(27, H * 0.2 - 5, 46, 10, 5);
         c.fill();
         arcTxt(c, 'Tap to drop', 50, H * 0.2 + 0.2, 4.2 * p, '#fff');
-      }
-      if (S.end) {
-        c.globalAlpha = Math.min(1, (t - S.end) / 500);
-        arcTxt(c, `${n - 1} high`, 50, H * 0.2, 9, '#fff');
-        c.globalAlpha = 1;
       }
     };
     /*
@@ -1511,7 +1587,6 @@
         d83.call(this, S);
         const n = S.b.length - 1;
         if (n0 !== S.b.length && S.bst >= 5 && n === S.bst + 1) {
-          arcPop(S, 'New best!', 50, S.H * 0.36, '#FF8FBE', true);
           fx('chime', { vol: 0.7, pitch: 1.25 });
           burst(S, 50, S.H * 0.4, 26, ['#FF8FBE', '#fff', '#8FD8FF'], 46, { s: 1, l: 1 });
         }

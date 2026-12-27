@@ -18,6 +18,7 @@
   };
   const names = S => (S && S.names) || L.names || { p1: 'P1', p2: 'P2' };
   const sNow = () => Date.now() + (L.off || 0);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let G = null;
 
   {
@@ -25,10 +26,24 @@
     st.textContent = `
 .tktv{position:absolute;inset:0;background:#07083A;overflow:hidden}
 .tktv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tknm{position:absolute;font:900 30px system-ui;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);white-space:nowrap}
 .tkturn{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:12px 30px;border-radius:999px;font:900 34px system-ui;color:#fff;background:rgba(0,0,0,.55);transition:opacity .3s}
 .tkturn i{font-style:normal;min-width:56px;text-align:center;padding:2px 12px;border-radius:999px;background:rgba(255,255,255,.18)}
 .tkturn i.low{background:#E5352B}
+.tkh{position:absolute;left:2em;right:2em;top:1.5em;display:flex;align-items:flex-start;justify-content:space-between;font-family:"Lavi Display",Fredoka,ui-rounded,sans-serif;font-weight:600;color:#2A2D3A}
+.tkcard{display:flex;align-items:center;gap:.7em;min-width:15em;padding:.45em 1.2em .45em .5em;border-radius:1.6em;background:#fff;box-shadow:0 .25em 0 rgba(42,32,53,.22),0 .6em 1.4em rgba(20,20,60,.28);transition:box-shadow .3s,transform .3s}
+.tkcard.b{flex-direction:row-reverse;padding:.45em .5em .45em 1.2em;text-align:right}
+.tkcard.t{box-shadow:0 0 0 .22em var(--pc),0 .6em 1.4em rgba(20,20,60,.34);transform:scale(1.05)}
+:root .tkcard .av{width:4.1em!important;height:4.1em!important;flex:none;border:.22em solid var(--pc)!important;border-radius:50%;background:#fff}
+.tkcard>div{flex:1;min-width:0}.tkcard b{display:block;max-width:9em;font-size:1.75em;line-height:1.1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tkcard.b b{margin-left:auto}
+.tkcard p{display:flex;gap:.35em;margin:.4em 0 0}.tkcard.b p{flex-direction:row-reverse}
+.tkcard p i{width:2.5em;height:.85em;border-radius:.45em;background:var(--pc);transition:background .4s,transform .4s}.tkcard p i.x{background:#D7DAE6;transform:scaleY(.7)}
+.tkcard.hit{animation:tkhit .6s}@keyframes tkhit{20%{transform:translateX(-.7em) rotate(-2deg)}45%{transform:translateX(.6em) rotate(1.6deg)}70%{transform:translateX(-.3em)}}
+.tkwd{display:flex;align-items:center;gap:.6em;padding:.45em 1.1em;border-radius:1.2em;background:rgba(255,255,255,.95);box-shadow:0 .3em .9em rgba(20,20,60,.25)}.tkwd b{font-size:1.5em;font-weight:600;white-space:nowrap}
+.tkwd svg{height:1.6em;overflow:visible}.tkwd.l svg{transform:scaleX(-1)}.tkwd svg path{animation:tkqwd2 calc(1.6s - var(--w)*.1s) ease-in-out infinite alternate}@keyframes tkqwd2{from{transform:translateX(-2px)}to{transform:translateX(3px)}}
+.tkpop{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;font-family:"Lavi Display",Fredoka,system-ui,sans-serif;font-weight:600;line-height:1;color:#fff;-webkit-text-stroke:.2em #D93C84;paint-order:stroke fill;opacity:0;filter:drop-shadow(0 .06em .1em rgba(42,32,53,.4))}
+.tkpop.d{-webkit-text-stroke-color:#2A2D3A}.tkpop.go{animation:tkpp 1.7s cubic-bezier(.2,1.6,.4,1) both}@keyframes tkpp{0%{opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1.08)}24%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-.4em)}}
+@media (prefers-reduced-motion:reduce){.tkcard.hit,.tkwd svg path{animation:none}.tkpop.go{animation:tkpr 1.7s both}@keyframes tkpr{0%,80%{opacity:1}100%{opacity:0}}}
+.tkwait .player-row p{display:flex;gap:4px;margin:0 0 0 auto}.tkwait .player-row p i{width:18px;height:9px;border-radius:5px;background:var(--pc)}.tkwait .player-row p i.x{background:#D7DAE6}
 .tkmapn{position:absolute;left:24px;bottom:24px;font:800 22px system-ui;color:rgba(255,255,255,.7)}
 .tkprev{width:760px;height:428px;border-radius:24px;margin-bottom:1.6rem;box-shadow:0 14px 50px rgba(0,0,0,.45)}
 .tkc{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0;user-select:none;-webkit-user-select:none}
@@ -37,7 +52,6 @@
 .tkhead .tkclk.low{background:#E5352B;color:#fff}
 .tkinfo{display:flex;justify-content:space-between;align-items:center;gap:6px;font:800 14px system-ui}.tkinfo .tkres{font-style:normal;font-weight:900}
 .tkwait .tkdot{width:18px;height:18px;border-radius:50%}.tkwait .tkres{font-style:normal;font:600 19px Fredoka,system-ui;padding:6px 16px;border-radius:999px;background:rgba(127,127,127,.15)}
-.tkhps{display:flex;gap:18px;font:800 16px system-ui;margin-top:8px}
 .tkdial{flex:1;min-height:150px;position:relative;touch-action:none;border-radius:22px;background:linear-gradient(180deg,#3A9BE6,#CFEAFB 85%,#3C7A2B 85%)}
 .tkdial canvas{position:absolute;inset:0;width:100%;height:100%}
 .tkpow{display:flex;align-items:center;gap:10px}
@@ -64,12 +78,90 @@
     const k = r.height / (L.onePhone ? VH : 78); // the names are bigger on a big screen
     S.H = VH;
     S.ext = Math.max(0, (r.width / k - 100) / 2);
-    const c = cv.getContext('2d');
+    const c = cv.getContext('2d'),
+      cam = S.cam;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, cv.width, cv.height);
-    c.setTransform(k * dpr, 0, 0, k * dpr, S.ext * k * dpr, 0);
+    if (cam) {
+      const seen = r.height / k,
+        halfW = (50 + S.ext) / cam.z,
+        halfH = seen / 2 / cam.z,
+        x = Math.max(halfW - S.ext, Math.min(100 + S.ext - halfW, cam.x)),
+        y = Math.max(halfH, Math.min(seen - halfH, cam.y)),
+        q = k * dpr * cam.z;
+      c.setTransform(q, 0, 0, q, (halfW - x) * q, (halfH - y) * q);
+    } else c.setTransform(k * dpr, 0, 0, k * dpr, S.ext * k * dpr, 0);
     X().D.draw(c, S, now);
+    if (cam) aimDots(c, S, VH, false);
     return { k, ext: S.ext, w: r.width, h: r.height };
+  }
+  /* big screen: a little closer than the whole field, and right up to where the shell comes down */
+  const REST = { x: 50, y: 0, z: 1.1 };
+  function moveCamera(S, dt, now) {
+    const T = X(),
+      g = S.g,
+      M = T.tkMap(g),
+      P = S.play,
+      cam = S.cam || (S.cam = { ...REST });
+    let to = REST;
+    if (!calm && P && P.imps[0]) {
+      const [x, y] = P.imps[0],
+        left = P.shots[0].length * T.TK.DT * 2 - (now - P.t0) / 1000;
+      if (left < 0.4 && x > -S.ext && x < 100 + S.ext) to = { x, y: VH - y - 6, z: 1.7 };
+    } else if (!calm && g.status === 'done' && g.winner !== 'tie')
+      to = { x: M.X[g.winner], y: VH - M.ground(M.X[g.winner]) - 8, z: 1.7 };
+    const f = 1 - Math.exp(-dt * (to.z > REST.z ? 7 : 4));
+    for (const q of ['x', 'y', 'z']) cam[q] += (to[q] - cam[q]) * f;
+  }
+  /* where the barrel points, and how hard: a longer row of dots is a harder shot */
+  function aimDots(c, S, H, mine, px) {
+    const g = S.g;
+    if (g.status !== 'active' || S.play || !S.tvAim) return;
+    const s = g.turn,
+      M = X().tkMap(g),
+      { ang, pow } = S.tvAim,
+      a = (ang * Math.PI) / 180,
+      x = M.X[s],
+      y = H - M.ground(x) - 4.6,
+      n = Math.round(4 + (pow / 100) * 11),
+      big = !px; // the big screen
+    c.fillStyle = '#fff';
+    for (let i = 0; i < n; i++) {
+      const d = 10 + i * 3.3;
+      c.globalAlpha = (mine || big ? 1 : 0.55) * (1 - (i / n) * 0.5);
+      c.beginPath();
+      c.arc(x + Math.cos(a) * d, y - Math.sin(a) * d, 0.95 - i * 0.04, 0, 7);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    if (!mine && !big) return;
+    const r = big ? 2.9 : (innerWidth >= 600 ? 24 : 15) * px,
+      d = 10 + n * 3.3 + (big ? 2.4 : 1.6),
+      ax = x + Math.cos(a) * d,
+      ay = y - Math.sin(a) * d;
+    c.fillStyle = COL[s][0];
+    c.strokeStyle = '#fff';
+    c.lineWidth = big ? 0.5 : 3 * px;
+    c.beginPath();
+    c.arc(ax, ay, r * 1.25, 0, 7);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fff';
+    c.font = `600 ${r * 1.07}px Fredoka,system-ui`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(Math.round(ang > 90 ? 180 - ang : ang) + '°', ax + 0.4, ay + 0.2);
+    if (big) {
+      const side = Math.cos(a) < 0 ? 1 : -1,
+        word = 'Power ' + Math.round(pow);
+      c.font = '600 3.4px Fredoka,system-ui';
+      c.textAlign = side < 0 ? 'right' : 'left';
+      c.lineWidth = 0.9;
+      c.lineJoin = 'round';
+      c.strokeStyle = 'rgba(42,45,58,.75)';
+      c.strokeText(word, x + side * 9, y - 1);
+      c.fillText(word, x + side * 9, y - 1);
+    }
   }
   function previewG(p) {
     const map = p.phase === 'ready' ? p.mapR : p.map === 'random' ? 'tower' : p.map,
@@ -223,25 +315,49 @@
       }); /* sum */
     }, 3200);
   }
+  const windArrow = w =>
+    `<svg viewBox="0 0 ${18 + w * 3} 16"><path d="M2 8H${14 + w * 3}M${9 + w * 3} 2.5L${15.5 + w * 3} 8L${9 + w * 3} 13.5" stroke="#2B74C4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
   function overlay(el, S, F) {
     const g = G.g,
       n = names(S),
       T = X(),
       P = G.S.play;
-    const nm = el.querySelector('.tknm.a'),
-      nb = el.querySelector('.tknm.b'),
-      tb = el.querySelector('.tkturn'),
+    const tb = el.querySelector('.tkturn'),
       mp = el.querySelector('.tkmapn');
     if (F) {
-      const k = F.k;
-      const at = L.onePhone ? { l: 3.5, r: 4.5, y: 6.4, size: 2.9 } : { l: 5.4, r: 6, y: 9, size: 4 };
-      nm.style.left = at.l * k + 'px';
-      nb.style.right = at.r * k + 'px';
-      nm.style.top = nb.style.top = at.y * k + 'px';
-      nm.style.fontSize = nb.style.fontSize = Math.round(at.size * k) + 'px';
+      const size = F.k * 1.55 + 'px';
+      for (const [q, by] of [
+        ['.tkh', 1],
+        ['.tkpop', 6.5],
+      ]) {
+        const e = el.querySelector(q),
+          v = `calc(${size} * ${by})`;
+        if (e.__size !== v) e.style.fontSize = e.__size = v;
+      }
     }
-    if (nm.textContent !== n.p1) nm.textContent = n.p1;
-    if (nb.textContent !== n.p2) nb.textContent = n.p2;
+    for (const [q, s] of [
+      ['.tkcard.a', 'p1'],
+      ['.tkcard.b', 'p2'],
+    ]) {
+      const card = el.querySelector(q),
+        h = `${L.av(s)}<div><b>${esc(n[s])}</b><p>${tpPips(S, s)}</p></div>`;
+      if (card.__h !== h) {
+        card.__h = h;
+        card.style.setProperty('--pc', COL[s][0]);
+        card.innerHTML = h;
+      }
+      card.classList.toggle('t', g.status === 'active' && g.turn === s && !P);
+    }
+    const wind = X().tkWind(P ? P.pre : g),
+      hard = Math.abs(wind),
+      we = el.querySelector('.tkwd'),
+      wh = `<b>${wind ? 'Wind ' + hard : 'No wind'}</b>${wind ? windArrow(hard) : ''}`;
+    if (we.__h !== wh) {
+      we.__h = wh;
+      we.style.setProperty('--w', hard);
+      we.classList.toggle('l', wind < 0);
+      we.innerHTML = wh;
+    }
     const mn = T.TK_MAPN[g.map] || '';
     if (mp.textContent !== mn) mp.textContent = mn;
     const show = g.status === 'active' && !P && !G.wait;
@@ -272,7 +388,8 @@
         tx = M.X[o],
         face = tx > M.X[me],
         L0 = [];
-      for (let a = face ? 8 : 92; a <= (face ? 88 : 172); a += 2) for (let p = 6; p <= 100; p += 3) L0.push([a, p]);
+      // flat shots first on both sides: the first hit found is kept, and a steep one easily comes back down on the shooter
+      for (let a = 8; a <= 88; a += 2) for (let p = 6; p <= 100; p += 3) L0.push([face ? a : 180 - a, p]);
       Object.assign(B, {
         key,
         L: L0,
@@ -313,10 +430,14 @@
         b = B.best || [B.face ? 45 : 135, 55];
       const w = G.last[me] || { ang: B.face ? 55 : 125, pow: 50 };
       B.from = w;
-      B.go = {
-        ang: Math.round(Math.max(0, Math.min(180, b[0] + gs() * k[0] * sh))),
-        pow: Math.round(Math.max(0, Math.min(100, b[1] + gs() * k[1] * sh))),
-      };
+      // a shaky hand may miss, but the computer does not shoot itself
+      for (let tries = 0; tries < 8; tries++) {
+        B.go = {
+          ang: Math.round(Math.max(0, Math.min(180, b[0] + gs() * k[0] * sh))),
+          pow: Math.round(Math.max(0, Math.min(100, b[1] + gs() * k[1] * sh))),
+        };
+        if (!T.tkFire(g, me, B.go.ang, B.go.pow).dmg[me]) break;
+      }
     }
     const u = Math.min(1, (Date.now() - B.t0) / B.wait),
       e = u * u * (3 - 2 * u);
@@ -346,6 +467,10 @@
       }
     }
     if (!TP.el) {
+      S.nohud = 1;
+      S.tkS = 1.9;
+      S.drv = tpDrv;
+      moveCamera(S, dt, now);
       const F = frame(cv, S, now);
       overlay(el, st, F);
     }
@@ -377,9 +502,6 @@
       return false;
     }
   };
-  const tpRM = (() => {
-    return matchMedia('(prefers-reduced-motion:reduce)').matches;
-  })();
   function tpOff() {
     if (!TP.el) return;
     document.documentElement.classList.remove('hyxon', 'tkpon');
@@ -430,13 +552,36 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     Math.round(
       innerWidth >= 600 ? Math.min(230, innerHeight * 0.2) : Math.max(150, Math.min(196, innerHeight * 0.225)),
     );
+  /* where the head is in a standing picture: its middle, its top and how wide it gets */
+  function headBox(im, w, h) {
+    const k = 100 / w,
+      H = Math.round(h * k),
+      cv = document.createElement('canvas');
+    cv.width = 100;
+    cv.height = H;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.drawImage(im, 0, 0, 100, H);
+    const px = c.getImageData(0, 0, 100, H).data,
+      solid = (x, y) => px[(y * 100 + x) * 4 + 3] > 60;
+    let top = 0,
+      x0 = 100,
+      x1 = 0;
+    while (top < H && !Array.from({ length: 100 }, (_, x) => solid(x, top)).some(Boolean)) top++;
+    for (let y = top; y < top + (H - top) * 0.28; y++)
+      for (let x = 0; x < 100; x++)
+        if (solid(x, y)) {
+          x0 = Math.min(x0, x);
+          x1 = Math.max(x1, x);
+        }
+    return { x: (x0 + x1) / 2 / k, y: top / k, wide: (x1 - x0) / k };
+  }
   /* the characters: head and shoulders in the hatch, kept as small ready pictures */
   function tpFace(s) {
     const m = TP.mood[s] || 'happy',
       k = s + m;
     if (TP.im[k]) return TP.im[k].c || (TP.im[s] && TP.im[s].c);
     const o = (TP.im[k] = { c: null }),
-      q = /src="([^"]+)"/.exec(L.fig(s, m) || '');
+      q = /(?:src|href)="([^"]+)"/.exec(L.fig(s, m) || '');
     if (!q) {
       delete TP.im[k];
       if (!TP.t9 || Date.now() - TP.t9 > 400) TP.t9 = Date.now();
@@ -450,21 +595,23 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         W = 150;
       c.width = W;
       c.height = Math.round(W * 1.2);
-      const sw = w * 0.37;
-      c.getContext('2d').drawImage(i, w * 0.49 - sw / 2, h * 0.045, sw, sw * 1.2, 0, 0, W, c.height);
+      const { x, y, wide } = headBox(i, w, h),
+        sw = wide * 1.12;
+      c.getContext('2d').drawImage(i, x - sw / 2, y - sw * 0.03, sw, sw * 1.2, 0, 0, W, c.height);
       o.c = c;
       TP.im[s] = o;
     };
     i.src = q[1].replace(/&amp;/g, '&');
     return TP.im[s] && TP.im[s].c;
   }
-  const tpDrv = (c, p, tm) => {
+  const tpDrv = (c, p, tm, toFoe) => {
     const im = tpFace(p);
     if (!im) return;
     const w = 7.6,
       h = w * 1.2,
-      b = tpRM ? 0 : Math.sin(tm / 420 + (p === 'p1' ? 0 : 2)) * 0.1;
-    c.drawImage(im, -w / 2, -2.9 - h + b, w, h);
+      b = calm ? 0 : Math.sin(tm / 420 + (p === 'p1' ? 0 : 2)) * 0.1;
+    // a little back from the barrel, so it never crosses the face (on one phone the tanks stand too near the edge for that)
+    c.drawImage(im, -w / 2 - toFoe * (TP.el ? 0.4 : 1.5), -3.3 - h + b, w, h);
   };
   /* far hills and a line of trees, so the tall sky has a horizon */
   function tpBg(c, o) {
@@ -525,7 +672,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
   }
   /* what the last shot did, in words that help the next one */
   function tpLanded(w) {
-    if (!TP.el) return;
+    if (!TP.el) return tvLanded(w);
     const g = G.g,
       T = X(),
       o = w.by === 'p1' ? 'p2' : 'p1',
@@ -546,6 +693,41 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     } else tpPop('Missed you!', 's');
     TP.mt = G.g.status === 'active' ? performance.now() + 2600 : 0;
     TP.lt = performance.now();
+  }
+  /* the big screen talks to the room, so it names nobody's phone */
+  function tvLanded(w) {
+    const el = document.querySelector('.tkpop');
+    if (!el) return;
+    const g = G.g,
+      o = w.by === 'p1' ? 'p2' : 'p1',
+      M = X().tkMap(g),
+      at = w.r.imps[0],
+      far = at ? (at[0] - M.X[o]) * Math.sign(M.X[o] - M.X[w.by]) : 99;
+    let word = Math.abs(far) < 11 ? 'So close!' : far > 0 ? 'Too far' : 'Too short',
+      good = false;
+    if (w.r.dmg[o]) {
+      word = g.status === 'active' ? 'Direct hit!' : 'Boom!';
+      good = true;
+      TP.mood[w.by] = 'cheer';
+      TP.mood[o] = 'pout';
+      const card = document.querySelector('.tkcard.' + (o === 'p1' ? 'a' : 'b'));
+      if (card) {
+        card.classList.remove('hit');
+        void card.offsetWidth;
+        card.classList.add('hit');
+      }
+    } else if (w.r.dmg[w.by]) {
+      word = 'Oops!';
+      TP.mood[w.by] = 'pout';
+    } else if (w.r.hitObs) word = 'Blocked!';
+    el.className = 'tkpop' + (good ? '' : ' d');
+    el.textContent = word;
+    void el.offsetWidth;
+    el.classList.add('go');
+    if (g.status === 'active')
+      G.moodT = setTimeout(() => {
+        TP.mood = {};
+      }, 2600);
   }
   function tpLoop(now) {
     const el = TP.el;
@@ -602,7 +784,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
       tz = 1.12,
       tz0 = tz;
     ty = H;
-    if (!tpRM && P && P.imps[0]) {
+    if (!calm && P && P.imps[0]) {
       const e = (now - P.t0) / 1000,
         dur = P.shots[0].length * T.TK.DT * 2,
         im = P.imps[0];
@@ -611,7 +793,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         tx = im[0];
         ty = H - im[1] - 6;
       }
-    } else if (!tpRM && g.status === 'done' && g.winner !== 'tie') {
+    } else if (!calm && g.status === 'done' && g.winner !== 'tie') {
       const q = M.X[g.winner];
       tz = 1.5;
       tx = q;
@@ -629,44 +811,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     c.setTransform(q, 0, 0, q, (50 - cx * z) * k * D, (H / 2 - cy * z) * k * D);
     TP.map = { k, H, z, cx, cy };
     T.D.draw(c, S, now);
-    /* where the barrel points, and how hard */
-    if (g.status === 'active' && !P && S.tvAim && S === G?.S) {
-      const s = g.turn,
-        a = (S.tvAim.ang * Math.PI) / 180,
-        x = M.X[s],
-        y = H - M.ground(x) - 4.6,
-        n = Math.round(4 + (S.tvAim.pow / 100) * 11),
-        me = s === L.seat;
-      c.fillStyle = '#fff';
-      for (let i = 0; i < n; i++) {
-        const d = 10 + i * 3.3,
-          r = 0.95 - i * 0.04;
-        c.globalAlpha = (me ? 1 : 0.55) * (1 - (i / n) * 0.5);
-        c.beginPath();
-        c.arc(x + Math.cos(a) * d, y - Math.sin(a) * d, r, 0, 7);
-        c.fill();
-      }
-      c.globalAlpha = 1;
-      if (me) {
-        const d = 10 + n * 3.3 + 1.6,
-          ax = x + Math.cos(a) * d,
-          ay = y - Math.sin(a) * d,
-          al = S.tvAim.ang > 90 ? 180 - S.tvAim.ang : S.tvAim.ang,
-          r = (w >= 600 ? 24 : 15) / k;
-        c.fillStyle = COL[s][0];
-        c.strokeStyle = '#fff';
-        c.lineWidth = 3 / k;
-        c.beginPath();
-        c.arc(ax, ay, r * 1.25, 0, 7);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#fff';
-        c.font = `600 ${r * 1.07}px Fredoka,system-ui`;
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(Math.round(al) + '°', ax + 0.4, ay + 0.2);
-      }
-    }
+    if (S === G?.S) aimDots(c, S, H, g.turn === L.seat, 1 / k);
   }
   const tpPips = (S, s) => {
     const h = G ? X().tkHp(G.S.play && !G.S.play.boom ? G.S.play.pre : G.g, s) : 3;
@@ -729,7 +874,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
     set(
       '.tkqw',
       w
-        ? `Wind ${wv}<svg viewBox="0 0 ${18 + wv * 3} 16"><path d="M2 8H${14 + wv * 3}M${9 + wv * 3} 2.5L${15.5 + wv * 3} 8L${9 + wv * 3} 13.5" stroke="#2B74C4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`
+        ? `Wind ${wv}${windArrow(wv)}`
         : 'No wind',
     );
     const msg = !g
@@ -936,7 +1081,7 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         return;
       }
       if (!el.querySelector('.tktv')) {
-        el.innerHTML = `<div class="tktv"><canvas></canvas><b class="tknm a"></b><b class="tknm b"></b><div class="tkturn"></div><div class="tkmapn"></div></div>`;
+        el.innerHTML = `<div class="tktv"><canvas></canvas><div class="tkh"><div class="tkcard a"></div><div class="tkwd"></div><div class="tkcard b"></div></div><div class="tkpop"></div><div class="tkturn"></div><div class="tkmapn"></div></div>`;
         el.__h = null;
       }
       const cv = el.querySelector('.tktv canvas');
@@ -1020,7 +1165,12 @@ html.tkpon #tvwrap,html.tkpon #gm,html.tkpon #bighint,html.tkpon #impfx{visibili
         if (sh.by !== me && sh.dmg && sh.dmg[me]) hap([60, 40, 120]);
         else if (sh.by === me && sh.dmg && sh.dmg[o]) hap([25, 30, 25]);
       }
-      const hpRow = `<div class="tkhps"><span style="color:${COL[me][0]}">${esc(n[me])} ${pips(me)}</span><span style="color:${COL[o][0]}">${esc(n[o])} ${pips(o)}</span></div>`;
+      const hpRow = `<div class="player-rows">${[me, o]
+        .map(
+          s =>
+            `<div class="player-row${s === me ? ' me' : ''}" style="--pc:${COL[s][0]}">${L.av(s)}<span class="player-name">${s === me ? 'You' : esc(n[s])}</span><p aria-label="${T.tkHp(g, s)} of 3 left">${[0, 1, 2].map(i => `<i${i < T.tkHp(g, s) ? '' : ' class="x"'}></i>`).join('')}</p></div>`,
+        )
+        .join('')}</div>`;
       if (!mine) {
         el.dataset.tkm = 'wait';
         const head =

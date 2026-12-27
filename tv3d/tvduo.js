@@ -172,22 +172,28 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .c4c em{position:absolute;left:calc(13px + (100% - 26px + 5px)/7*var(--c));top:4px;width:calc((100% - 56px)/7);aspect-ratio:1;pointer-events:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 5px 8px rgba(42,45,58,.3);transition:left .1s;opacity:0}
 .duph .c4c em.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.duph .c4p i b{animation:none!important}}
-.duph .duxo{width:70%;height:70%;margin:auto}.duph .ub button .duxo{width:84%;height:84%}.duph .ub .big .duxo{width:80%;height:80%}
-.duph .zoom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--tc) 28%,#fff);border:4px solid var(--tc)}
-.duph .zoom button{aspect-ratio:1;border:0;border-radius:14px;background:#fff;color:var(--pc);padding:0;display:grid;place-items:center;box-shadow:0 3px 0 rgba(42,45,58,.16)}
-.duph .zoom button:disabled{background:#F4EEF6;box-shadow:none;opacity:1}
-html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;margin:0 auto;box-sizing:border-box}html:not(.tv3d) .duph .nine-boards-phone.mini{width:min(62%,20dvh)!important}
-.duph .nine-boards-phone.mini{width:62%;margin:0 auto}.duph .nine-boards-phone.mini .ub button{pointer-events:none}
+.duph .duxo{width:70%;height:70%;margin:auto}
+.dutv .uthere{position:absolute;left:50%;top:-34px;z-index:4;display:flex;align-items:center;gap:10px;padding:5px 22px 5px 6px;border-radius:99px;background:var(--pc);color:#fff;transform:translateX(-50%);box-shadow:0 0 0 5px #fff,0 9px 14px rgba(60,20,50,.35);animation:utbob .7s .6s ease-in-out infinite alternate both}
+.dutv .uthere b{font:600 34px/1 "Lavi Display",Fredoka,sans-serif}:root .dutv .uthere .av{width:56px!important;height:56px!important;border:0!important;border-radius:50%;background:#fff}
+@keyframes utbob{from{transform:translate(-50%,0)}to{transform:translate(-50%,-12px)}}@media (prefers-reduced-motion:reduce){.dutv .uthere{animation:none}}
+html.ph:root:root:has(.duph.tvuttt) body{background:repeating-linear-gradient(115deg,#C9F0DD 0 44px,#B5E6CF 44px 88px) fixed!important}html.ph:root:root:has(.duph.tvuttt) :is(#app,#gm){background:none!important}
+.duph .uttray{box-sizing:border-box;width:min(100%,calc(100dvh - 350px));margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:11px;border-radius:24px;background:linear-gradient(170deg,#FFB3D3,#F277AD 60%,#E45A99);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),0 7px 0 #B92A6E,0 14px 22px rgba(60,20,50,.25)}
+.duph .uttray .ub{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:10px;background:#F7D3E3;box-shadow:inset 0 2px 4px rgba(130,40,90,.24)}
+.duph .uttray button{aspect-ratio:1;min-width:0;border:0;border-radius:5px;padding:0;display:grid;place-items:center;background:linear-gradient(#FFFDFE,#FDF1F7);box-shadow:0 1px 0 rgba(170,60,115,.26);opacity:1}
+.duph .uttray .off button{background:#F8E0EB}.duph .uttray button.last{background:#FFC1DA}
+.duph .uttray .nx{background:var(--tc);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--tc);z-index:1}
+.duph .uttray button .duxo{width:86%;height:86%}.duph .uttray button[data-a]:active{background:#FFC1DA}
+.duph .uttray .big{position:absolute;inset:0;display:grid;place-items:center;color:var(--bc);border-radius:10px;background:color-mix(in srgb,var(--bc) 26%,#fff);pointer-events:none}.duph .uttray .big .duxo{width:86%;height:86%}
+.duph .uttray.zoom{width:min(100%,calc(100dvh - 480px),440px);gap:10px;padding:14px;background:color-mix(in srgb,var(--tc) 72%,#fff);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),0 7px 0 color-mix(in srgb,var(--tc) 72%,#000),0 14px 22px rgba(60,20,50,.25);animation:utopen .32s cubic-bezier(.2,1.5,.4,1)}
+.duph .uttray.zoom button{border-radius:14px;box-shadow:0 4px 0 rgba(40,30,80,.22)}.duph .uttray.zoom button .duxo{width:76%;height:76%}
+.duph .uttray.mini{width:min(56%,190px);gap:4px;padding:6px;border-radius:15px;margin-top:4px}.duph .uttray.mini .ub{gap:1px;padding:2px;border-radius:6px}.duph .uttray.mini button{border-radius:2px;pointer-events:none}.duph .uttray.mini .nx{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tc)}
+@keyframes utopen{from{transform:scale(.82);opacity:.4}}@media (prefers-reduced-motion:reduce){.duph .uttray.zoom{animation:none}}
+html.ph:root .duph.tvuttt .dubox{margin:0!important}html.tv3d.slim .duph.tvuttt .dupill{margin-right:54px}.duph .utnote span{white-space:nowrap}
+.duph .utnote{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:16px;background:#fff;color:#2A2D3A;font-size:15px;font-weight:600;box-shadow:0 3px 10px rgba(20,90,60,.16)}.duph .utnote i{width:26px;height:26px;display:grid;margin-right:auto}.duph .utnote .duxo{width:26px;height:26px;margin:0}.duph .utnote b{font-weight:600;text-align:right}
 .duph .mark-picker button:disabled{opacity:1}
 .duph .mark-picker button{display:grid;place-items:center}
 .duph .mark-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .duph .mark-picker button{aspect-ratio:1;border-radius:18px;border:3px solid #2A2035;background:#FFF7E8;font-size:64px;font-weight:900;color:var(--pc);padding:0}
-.duph .nine-boards-phone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
-.duph .nine-boards-phone .ub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;gap:2px;padding:3px;border-radius:10px;background:#E9E0CE;position:relative;border:3px solid transparent}
-.duph .nine-boards-phone .ub.nx{border-color:#FFB21A;background:#FFF2C2}
-.duph .nine-boards-phone .ub button{aspect-ratio:1;border:0;border-radius:5px;background:#fff;font-size:18px;font-weight:900;color:var(--pc);padding:0}
-.duph .nine-boards-phone .ub button.ok{background:#FFF9D6;box-shadow:inset 0 0 0 2px #FFB21A}
-.duph .nine-boards-phone .ub .big{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:var(--pc);background:rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
 .duph .rpsp{display:flex;flex-direction:column;gap:12px}
 .duph .rpsp button{height:clamp(96px,17.5vh,190px);border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:0;padding:0 16px;font-weight:900}.duph .rpsp .rpi{width:clamp(80px,14.5vh,150px);height:clamp(80px,14.5vh,150px);filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}
 .duph:has(.rpsp) .dupill{min-height:68px;display:grid;place-items:center;align-content:center}.duph .rpsp button span{font-size:clamp(24px,8vw,34px);justify-self:start}
@@ -230,6 +236,17 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     tvrps: 'Rock Paper Scissors',
     tvmanc: 'Mancala',
   };
+  const BOARD_NAMES = [
+    'top left',
+    'top middle',
+    'top right',
+    'middle left',
+    'center',
+    'middle right',
+    'bottom left',
+    'bottom middle',
+    'bottom right',
+  ];
   // X and O as pen strokes (new ones draw themselves)
   const xo = (m, nw) =>
     m === 'X'
@@ -718,7 +735,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
           },
         ).join(
           '',
-        )}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${xo(p.mark[w])}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}</div>`;
+        )}${w && w !== 'tie' ? `<div class="big" style="--pc:${colOf(S, w)}">${xo(p.mark[w])}</div>` : w === 'tie' ? '<div class="big" style="--pc:#8C8C9E">–</div>' : ''}${p.phase === 'play' && p.nb === b && !w ? `<div class="uthere" style="--pc:${tc}">${L.av(p.turn)}<b>Here!</b></div>` : ''}</div>`;
       }).join('');
       wrap(
         el,
@@ -1226,30 +1243,43 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     tvttt(S, p, me, my) {
       return `<div class="mark-picker">${p.b.map((s, i) => `<button style="--pc:${s ? colOf(S, s) : '#000'};color:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>Game ${p.g} · first to 3</span></div>`;
     },
+    /*
+     * Super Tic Tac Toe: the pink candy board of the big screen. Sent to one board, that board
+     * opens up big enough to tap, with the whole table small under it.
+     */
     tvuttt(S, p, me, my) {
-      const sm = mini =>
-        `<div class="nine-boards-phone ${mini ? 'mini' : ''}">${Array.from({ length: 9 }, (_, b) => {
+      const zoomed = my && p.nb != null && !document.documentElement.classList.contains('once'),
+        tc = p.turn ? colOf(S, p.turn) : '#F2559A';
+      const board = mini =>
+        `<div class="uttray ${mini ? 'mini' : ''}" style="--tc:${tc}">${Array.from({ length: 9 }, (_, b) => {
           const w = p.sw[b],
-            nx = my && !w && (p.nb == null || p.nb === b);
-          return `<div class="ub ${nx ? 'nx' : ''}">${Array.from({ length: 9 }, (_, c) => {
-            const i = b * 9 + c,
-              s = p.b[i],
-              ok = !mini && nx && !s;
-            return `<button class="${ok ? 'ok' : ''}" style="color:${s ? colOf(S, s) : '#000'}" ${ok ? `data-a="du" data-v='{"a":"mark","i":${i}}'` : 'disabled'}>${s ? xo(p.mark[s]) : ''}</button>`;
-          }).join(
-            '',
-          )}${w && w !== 'tie' ? `<div class="big" style="color:${colOf(S, w)}">${xo(p.mark[w])}</div>` : ''}</div>`;
+            open = p.phase === 'play' && !w && (p.nb == null || p.nb === b);
+          return `<div class="ub ${open ? 'nx' : p.phase === 'play' && !w ? 'off' : ''}">${Array.from(
+            { length: 9 },
+            (_, c) => {
+              const i = b * 9 + c,
+                s = p.b[i],
+                ok = !mini && my && open && !s;
+              return `<button class="${i === p.last ? 'last' : ''}" style="color:${s ? colOf(S, s) : '#000'}" ${ok ? `data-a="du" data-v='{"a":"mark","i":${i}}'` : 'disabled'}>${s ? xo(p.mark[s]) : ''}</button>`;
+            },
+          ).join('')}${w ? `<div class="big" style="--bc:${w === 'tie' ? '#8C8C9E' : colOf(S, w)}">${w === 'tie' ? '' : xo(p.mark[w])}</div>` : ''}</div>`;
         }).join('')}</div>`;
-      // sent to one board: show that board big enough to tap, with the whole table small under it
-      const zoom =
-        my && p.nb != null && !document.documentElement.classList.contains('once')
-          ? `<div class="zoom" style="--tc:${colOf(S, me)}">${Array.from({ length: 9 }, (_, c) => {
-              const i = p.nb * 9 + c,
-                s = p.b[i];
-              return `<button style="color:${s ? colOf(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>`;
-            }).join('')}</div>`
-          : '';
-      return `${zoom}${sm(!!zoom)}<div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>${!my ? '' : p.nb == null ? 'Play on any open board' : 'Play on this board'}</span></div>`;
+      const zoom = zoomed
+        ? `<div class="uttray zoom" style="--tc:${tc}">${Array.from({ length: 9 }, (_, c) => {
+            const i = p.nb * 9 + c,
+              s = p.b[i];
+            return `<button style="color:${s ? colOf(S, s) : '#000'}" ${s ? 'disabled' : `data-a="du" data-v='{"a":"mark","i":${i}}'`}>${s ? xo(p.mark[s]) : ''}</button>`;
+          }).join('')}</div>`
+        : '';
+      const place = p.nb == null ? '' : BOARD_NAMES[p.nb],
+        who = my ? 'Play' : `${nm(S, p.turn)} plays`,
+        note =
+          p.phase !== 'play'
+            ? 'Three boards in a row wins'
+            : p.nb == null
+              ? `${who} on any open board`
+              : `${who} on the ${place} board`;
+      return `<div class="utnote"><span>You are</span><i style="color:${colOf(S, me)}">${xo(p.mark[me])}</i><b>${note}</b></div>${zoom}${board(zoomed)}`;
     },
     tvrps(S, p, me) {
       if (p.show && told(p) > L.now()) {
@@ -1832,7 +1862,7 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
                 : `${nm(S, op)}’s turn`;
         paint(
           el,
-          `<div class="duph"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}<div class="dubox">${two(S, p, key, me)}${PH[key](S, p, me, my)}</div></div>`,
+          `<div class="duph ${key}"><h1 class="h" style="margin:0">${TT[key]}</h1>${pill ? `<div class="dupill ${my ? 'go' : ''}">${pill}</div>` : ''}<div class="dubox">${two(S, p, key, me)}${PH[key](S, p, me, my)}</div></div>`,
         );
       },
       act(a, b) {

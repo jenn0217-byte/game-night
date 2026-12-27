@@ -299,3 +299,12 @@ html:root body .hxp .sc {
   box-sizing: border-box;
   text-align: center;
 }
+
+/* Tennis: the games won and the match length are part of the score, so they are as readable as the names */
+html.playing-tvtennis :is(.score-panel-text, .score-panel-middle) small {
+  font-size: 26px;
+}
+html.playing-tvtennis .score-panel-middle b {
+  font-size: 40px;
+  line-height: 1;
+}

@@ -1215,7 +1215,7 @@ if (!window.stadiumPicture)
           );
           c.rotate(-sd * 0.07 * kick + hd * 0.13 * jolt);
         }
-        if (S.drv) S.drv(c, p, t);
+        if (S.drv) S.drv(c, p, t, Math.sign(M.X[p === 'p1' ? 'p2' : 'p1'] - wx));
         c.strokeStyle = cD;
         c.lineWidth = 0.9;
         c.lineCap = 'round';

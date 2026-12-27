@@ -125,6 +125,12 @@
 .tnhd{display:flex;justify-content:space-between;align-items:baseline}.tnhd b{font-size:22px;font-weight:900}.tnhd span{font-size:15px;font-weight:800;opacity:.7}
 .tnpad{flex:1;min-height:240px;border-radius:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#5b6378,#3a4152);color:#fff;box-shadow:inset 0 -10px 0 rgba(0,0,0,.25);touch-action:none;text-align:center;padding:16px}
 .tnpad b{font-size:46px;font-weight:900;letter-spacing:.02em}.tnpad span{font-size:17px;font-weight:700;opacity:.92;max-width:320px}
+.tnpad{position:relative;overflow:hidden;justify-content:flex-start;box-shadow:0 8px 20px rgba(60,20,50,.2)!important}.tnpad canvas{position:absolute;inset:0;width:100%;height:100%}html:root:root .tnpad>b,html:root:root .tnpad>span{position:relative;pointer-events:none;background:#fff;color:#2A2D3A!important}
+.tnpad>b{font-size:30px;line-height:1.1;padding:7px 22px;border-radius:999px;box-shadow:0 4px 12px rgba(20,50,20,.25)}.tnpad>span{margin-top:auto;font-size:16px;line-height:1.25;padding:8px 14px;border-radius:14px;opacity:1}
+html:root:root .tnpad:is(.mine,.srv)>b{background:#E0357F;color:#fff!important}.tnpad.held{outline:6px solid #fff;outline-offset:-6px}
+.tnhd{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tnhd>div{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 10px 6px 6px;border-radius:16px;background:#fff;border:3px solid transparent;color:#2A2D3A;box-shadow:0 3px 10px rgba(194,58,120,.12)}.tnhd>div.sv{border-color:var(--pc)}
+:root .tnhd .av{flex:none;width:38px!important;height:38px!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--pc)}.tnhd .av>*{width:100%;height:100%}.tnhd p{flex:1;min-width:0;margin:0;display:block}.tnhd p b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.1;font-weight:600}.tnhd small{font-size:12px;color:#5B4A58}.tnhd em{font:600 28px/1 "Lavi Display",Fredoka,sans-serif;color:var(--pc)}
+html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-items:flex-start;text-align:left}
 .tnpad.mine{background:linear-gradient(#dcf542,#8fc21b);color:#16260a}.tnpad.held{box-shadow:inset 0 0 0 8px #fff,inset 0 -10px 0 rgba(0,0,0,.2)}.tnpad.srv{background:linear-gradient(#FFD447,#e0a800);color:#2a1d00}
 .tnres{font-size:20px;font-weight:900;text-align:center;min-height:28px}
 .tnopt{display:flex;gap:8px;justify-content:center;margin:10px 0}.tnopt button{flex:1;max-width:140px;padding:12px 0;border-radius:14px;border:0;font-size:16px;font-weight:900;background:#e9eef7;color:#1b2a4a}.tnopt button.on{background:#FFC1DA;color:#171722;box-shadow:0 0 0 3px #171722}
@@ -2037,7 +2043,7 @@
                 ? 'Two against two.'
                 : `Two against two, and everyone rotates in each game. ${n === 5 ? 5 : 6} games, most games won wins.`;
       return `<div class="tncard"><h1>Tennis</h1><p>Doubles on a sunny grass court. ${how}${p.rot ? '' : ` ${p.bestOf === 1 ? 'One game.' : `Best of ${p.bestOf} games.`}`}</p>
-        <div class="vs"><div class="tm">${['A0', 'A1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div><em>VS</em><div class="tm">${['B0', 'B1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div></div>
+        <div class="vs"><div class="tm">${['A0', 'A1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}<b>${nmS(S, p, p.slots[sl].s)}</b></div>`).join('')}</div><em>VS</em><div class="tm">${['B0', 'B1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}<b>${nmS(S, p, p.slots[sl].s)}</b></div>`).join('')}</div></div>
         <p>Hold the button on your phone and swing it like a racket as the ball reaches you.</p><p class="pill">${nmS(S, p, p.P[0])} presses Start</p></div>`;
     }
     if (!p.slots || ph === 'end') return '';
@@ -2057,7 +2063,7 @@
     if (ph === 'intro')
       return (
         sb +
-        `<div class="tncard"><div class="vs"><div class="tm">${['A0', 'A1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div><em>VS</em><div class="tm">${['B0', 'B1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}${nmS(S, p, p.slots[sl].s)}</div>`).join('')}</div></div>${p.sitting && p.sitting.length ? `<p>${p.sitting.map(s => nmS(S, p, s)).join(' and ')} sit${p.sitting.length > 1 ? '' : 's'} out this game</p>` : ''}</div>`
+        `<div class="tncard"><div class="vs"><div class="tm">${['A0', 'A1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}<b>${nmS(S, p, p.slots[sl].s)}</b></div>`).join('')}</div><em>VS</em><div class="tm">${['B0', 'B1'].map(sl => `<div>${figS(p.slots[sl].s, 'happy')}<b>${nmS(S, p, p.slots[sl].s)}</b></div>`).join('')}</div></div>${p.sitting && p.sitting.length ? `<p>${p.sitting.map(s => nmS(S, p, s)).join(' and ')} sit${p.sitting.length > 1 ? '' : 's'} out this game</p>` : ''}</div>`
       );
     const who = sl => {
       const c = p.ctrl && p.ctrl[sl];
@@ -2212,6 +2218,208 @@
 
   /* the phone is the racket: hold the button and swing (no motion: swipe, ) */
   let WT = null;
+  /*
+   * the pad shows the court from your own end: the ball flies towards you and a ring closes round
+   * the spot where you hit it. Swing when the ring meets the ball.
+   */
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches,
+    BALL_ARC = { lob: 0.62, serve: 0.16, smash: 0.12 };
+  function drawPad(pad) {
+    const cv = pad.querySelector('canvas'),
+      c = cv.getContext('2d');
+    let W = 0,
+      H = 0;
+    const small = document.documentElement.classList.contains('tn3d'), // one phone: the court is already above the pad
+      far = 0.4;
+    /* u: 0 = their baseline, 1 = yours; x: -1..1 across; up: height above the grass */
+    const at = (x, u, up = 0) => {
+      const s = 1 / (1 + (1 - u) * (1 / far - 1)),
+        top = H * 0.24,
+        y = top + ((H * 0.86 - top) * (s - far)) / (1 - far);
+      return [W / 2 + x * W * 0.42 * s, y - up * H * 0.5 * s, s];
+    };
+    const line = (...pts) => {
+      c.beginPath();
+      pts.forEach(([x, u], i) => c[i ? 'lineTo' : 'moveTo'](...at(x, u)));
+      c.stroke();
+    };
+    const court = () => {
+      const g = c.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#8FD3F5');
+      g.addColorStop(0.2, '#DDF3FB');
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+      const hedge = H * 0.2;
+      for (const [col, r, dy] of [
+        ['#6DBB5B', 0.085, -0.035],
+        ['#4E9F45', 0.07, 0],
+      ]) {
+        c.fillStyle = col;
+        c.beginPath();
+        for (let i = -1; i < 12; i++) c.arc((i + (dy ? 0.5 : 0)) * W * 0.1, hedge + dy * H, W * r, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = '#2F7D3B';
+      c.fillRect(0, hedge, W, H * 0.045);
+      const y0 = H * (small ? 0 : 0.243);
+      for (let i = 0; i < 9; i++) {
+        c.fillStyle = i % 2 ? '#5CBB4C' : '#4FAE41';
+        const a = small ? (i / 9) * H : at(0, i / 8)[1],
+          b = small ? ((i + 1) / 9) * H : i < 8 ? at(0, (i + 1) / 8)[1] : H;
+        c.fillRect(0, i ? a : y0, W, b - (i ? a : y0) + 1);
+      }
+      if (small) return;
+      c.strokeStyle = '#fff';
+      c.lineWidth = Math.max(2, W * 0.008);
+      c.lineJoin = 'round';
+      line([-1, 0], [1, 0], [1, 1], [-1, 1], [-1, 0]);
+      line([-0.76, 0], [-0.76, 1]);
+      line([0.76, 0], [0.76, 1]);
+      line([-0.76, 0.23], [0.76, 0.23]);
+      line([-0.76, 0.77], [0.76, 0.77]);
+      line([0, 0.23], [0, 0.77]);
+    };
+    const net = () => {
+      if (small) return;
+      const [x0, y] = at(-1.12, 0.5),
+        [x1] = at(1.12, 0.5),
+        h = H * 0.05;
+      c.fillStyle = 'rgba(30,40,60,.28)';
+      c.fillRect(x0, y - h, x1 - x0, h);
+      c.strokeStyle = 'rgba(255,255,255,.4)';
+      c.lineWidth = 1;
+      c.beginPath();
+      for (let x = x0; x < x1; x += W * 0.022) {
+        c.moveTo(x, y - h);
+        c.lineTo(x, y);
+      }
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.fillRect(x0, y - h - 3, x1 - x0, 5);
+    };
+    const ball = (x, y, r, floor) => {
+      if (floor != null) {
+        c.fillStyle = 'rgba(20,60,20,.3)';
+        c.beginPath();
+        c.ellipse(x, floor, r, r * 0.36, 0, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = '#D8F03C';
+      c.strokeStyle = '#7FA212';
+      c.lineWidth = Math.max(1.5, r * 0.13);
+      c.beginPath();
+      c.arc(x, y, r, 0, 7);
+      c.fill();
+      c.stroke();
+      c.save();
+      c.clip();
+      c.strokeStyle = '#fff';
+      c.lineWidth = Math.max(1, r * 0.16);
+      for (const d of [-1, 1]) {
+        c.beginPath();
+        c.arc(x + d * r * 1.3, y, r, 0, 7);
+        c.stroke();
+      }
+      c.restore();
+    };
+    /* left: ms until the perfect moment */
+    const ring = (x, y, r, left) => {
+      const now = Math.abs(left) < 130,
+        k = Math.max(0, Math.min(1, left / 900));
+      c.strokeStyle = 'rgba(255,255,255,.95)';
+      c.lineWidth = Math.max(3, r * 0.14);
+      c.beginPath();
+      c.arc(x, y, r * 1.25, 0, 7);
+      c.stroke();
+      c.strokeStyle = now ? '#fff' : '#E0357F';
+      c.lineWidth = Math.max(5, r * (now ? 0.36 : 0.22));
+      c.beginPath();
+      c.arc(x, y, r * (1.25 + k * 2.4), 0, 7);
+      c.stroke();
+    };
+    const paint = () => {
+      const S = L.state,
+        p = S && S.key === 'tvtennis' && S.pub;
+      if (!p || !p.slots) return;
+      const w = pad.clientWidth,
+        h = pad.clientHeight,
+        d = Math.min(2, devicePixelRatio || 1);
+      if (!w || !h) return;
+      if (w !== W || h !== H) {
+        W = w;
+        H = h;
+        cv.width = w * d;
+        cv.height = h * d;
+      }
+      c.setTransform(d, 0, 0, d, 0, 0);
+      court();
+      const me = L.seat,
+        now = L.now(),
+        slot = SL.find(sl => p.slots[sl].s === me) || SL.find(sl => p.ctrl && p.ctrl[sl] === me) || 'A0',
+        mine = tOf(slot),
+        flip = mine === 'A' ? 1 : -1,
+        R = small ? H * 0.14 : W * 0.075,
+        b = p.ball;
+      if (p.phase === 'serve' && p.ctrl && p.ctrl[p.server] === me) {
+        net();
+        const [bx, by] = small ? [W * 0.87, H * 0.9] : at(p.serveSide * 0.45, 0.9),
+          hit = by - H * (small ? 0.4 : 0.2);
+        if (!p.toss) return ball(bx, by - R, R, by);
+        const t = now - p.toss,
+          k = t / p.tossPeak;
+        ring(bx, hit, R, p.tossPeak - t);
+        const y =
+          k < 1
+            ? hit + (by - R - hit) * (1 - k) - Math.sin(k * Math.PI) * H * 0.2
+            : hit + (k - 1) * H * 0.5; // missed: it drops back down
+        return ball(bx, Math.min(by - R, y), R, by);
+      }
+      if (p.phase !== 'rally' || !b) return net();
+      if (small) {
+        if (p.ctrl[b.to] !== me) return;
+        const left = b.at + p.lat - now;
+        if (pad.parentNode.parentNode.__k !== b.k) ring(W * 0.87, H * 0.5, R, left);
+        return ball(W * 0.87, H * 0.5 - (left / (b.at - b.t0)) * (H * 0.5 + R), R);
+      }
+      const k = Math.max(0, Math.min(1.12, (now - b.t0 - p.lat) / (b.at - b.t0))),
+        toMe = tOf(b.to) === mine,
+        end = 0.5 + b.d1 * 0.4,
+        from = 0.5 - b.d0 * 0.5,
+        u = toMe ? from + (end - from) * k : 1 - from + (1 - end - (1 - from)) * k,
+        x = (b.x0 + (b.x1 - b.x0) * k) * flip * 0.76,
+        up = Math.sin(Math.min(1, k) * Math.PI) * (BALL_ARC[b.kind] || 0.24) + 0.1,
+        over = toMe ? u < 0.5 : u > 0.5;
+      const flying = () => {
+        const [gx, gy, s] = at(x, u),
+          [, y] = at(x, u, up);
+        ball(gx, y, Math.max(6, R * s), gy);
+      };
+      if (!toMe || p.ctrl[b.to] !== me) {
+        if (over !== toMe) net();
+        flying();
+        if (over === toMe) net();
+        return;
+      }
+      if (over) flying();
+      net();
+      const [hx, hy] = at(b.x1 * flip * 0.76, end, 0.1);
+      if (pad.parentNode.parentNode.__k !== b.k) ring(hx, hy, R, b.at + p.lat - now);
+      if (!over) flying();
+    };
+    const step = () => {
+      if (!pad.isConnected) return;
+      paint();
+      if (calm) setTimeout(step, 60);
+      else requestAnimationFrame(step);
+    };
+    step();
+  }
+  /* one side's points the way they are called: 0, 15, 30, 40, Ad */
+  const ptsOf = (p, t) => {
+    const a = p.pts[t],
+      b = p.pts[t === 'A' ? 'B' : 'A'];
+    return a >= 3 && b >= 3 ? (a > b ? 'Ad' : 40) : PTS[Math.min(3, a)];
+  };
   function racket(el, S) {
     const p = S.pub,
       me = L.seat,
@@ -2220,9 +2428,10 @@
     if (el.dataset.tn !== 'rk' || !el.querySelector('.tnc')) {
       el.dataset.tn = 'rk';
       el.__hk = null;
-      el.innerHTML = `<div class="tnc"><div class="tnhd"><b></b><span></span></div><div class="tnpad"><b></b><span></span></div><div class="tnres"></div><div class="tnmo"></div></div>`;
+      el.innerHTML = `<div class="tnc"><div class="tnhd"></div><div class="tnpad"><canvas></canvas><b></b><span></span></div><div class="tnres"></div><div class="tnmo"></div></div>`;
       const pad = el.querySelector('.tnpad'),
         res = el.querySelector('.tnres');
+      drawPad(pad);
       const can = () => {
         const s = L.state;
         if (!s || s.key !== 'tvtennis') return false;
@@ -2376,7 +2585,7 @@
         ? K.MO.ok
           ? 'Swing!'
           : 'Swipe up!'
-        : 'Toss'
+        : 'Your serve'
       : mine
         ? K.MO.ok
           ? 'Swing!'
@@ -2395,10 +2604,10 @@
       : mine
         ? K.MO.ok
           ? 'Hold the button and swing! Early = cross court, late = down the line.'
-          : 'Swipe up as it reaches you. Up-left or up-right aims, a fast flick is topspin, swipe down to lob.'
+          : 'Swipe where you want it to go. Fast is topspin, down is a lob.'
         : K.MO.ok
-          ? 'Get ready: swing when the ball reaches you.'
-          : 'Get ready: swipe up when the ball reaches you.';
+          ? 'Swing when the ring meets the ball.'
+          : 'Swipe up when the ring meets the ball.';
     if (b.textContent !== tb) b.textContent = tb;
     if (sp.textContent !== ts) sp.textContent = ts;
     pad.classList.toggle('mine', !!mine && !serve);
@@ -2422,10 +2631,15 @@
       mt = SL.find(sl => p.slots[sl].s === me),
       myT = mt ? tOf(mt) : 'A',
       oT = myT === 'A' ? 'B' : 'A';
-    hd.firstChild.textContent = `vs ${tName(S, p, oT).replace(/&amp;/g, '&')}`;
-    hd.lastChild.textContent = p.rot
-      ? `games won ${(p.scores || {})[me] || 0}`
-      : `${myT === 'A' ? callOf(p) : callOf({ pts: { A: p.pts.B, B: p.pts.A } })} · games ${p.games[myT]}-${p.games[oT]}`;
+    const half = (t, us) => {
+      const lead = us && !isCpu(p.slots[t + '0'].s) && p.slots[t + '0'].s === me ? t + '0' : us ? mt || t + '0' : t + '0',
+        mate = p.slots[mateOf(lead)].s,
+        names = us ? `You & ${nmS(S, p, mate)}` : tName(S, p, t).replace(' and ', ' & '),
+        sub = p.rot ? `${(p.scores || {})[p.slots[lead].s] || 0} games won` : `Games ${p.games[t]}`;
+      return `<div class="${p.server && tOf(p.server) === t ? 'sv' : ''}" style="--pc:${colS(S, p.slots[lead].s)}">${avS(S, p.slots[lead].s)}<p><b>${names}</b><small>${sub}</small></p><em>${ptsOf(p, t)}</em></div>`;
+    };
+    const hh = half(myT, true) + half(oT, false);
+    if (hd.__h !== hh) hd.innerHTML = hd.__h = hh;
     if (p.phase === 'fault' && p.lastFault && el.__fk !== p.lastFault.k && mySrv(p)) {
       el.__fk = p.lastFault.k;
       el.querySelector('.tnres').textContent =
