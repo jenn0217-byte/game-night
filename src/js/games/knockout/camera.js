@@ -17,8 +17,8 @@
       n = now();
     if (P && !RM()) {
       const F = P.r.frames,
-        ff = (n - P.t0) / 1000 / (KO.DT * 2),
-        end = F.length + 40,
+        ff = Math.max(0, (n - P.t0) / 1000 / (KO.DT * 2)),
+        end = F.length + 24,
         e = Math.max(0, Math.min(1, ff / 22, (end - ff) / 16)),
         k = e * e * (3 - 2 * e),
         z = 1 + 0.16 * k,
@@ -74,6 +74,7 @@
     }
     return kr;
   };
+  D.pink = koPink;
   /*
    * who is in the water: standing in a ring, bobbing. Mine in front, theirs behind. The ones falling
    * right now wait for their splash
@@ -82,7 +83,7 @@
     const g = S.g,
       H = S.H,
       P = S.play,
-      fl = P ? (now() - P.t0) / 1000 / (KO.DT * 2) : 0,
+      fl = P ? Math.max(0, (now() - P.t0) / 1000 / (KO.DT * 2)) : 0,
       busy = P
         ? new Set(P.r.order.filter((o, k) => !(P.sp && P.sp[k] && fl > P.sp[k].o + 34)).map(o => o[0] + o[1]))
         : null,
@@ -113,29 +114,7 @@
         puck(w.x, w.y, p, al, 0.92, { r, k: 0, hop: 0 });
         c.restore();
         c.globalAlpha = al;
-        c.save();
-        c.translate(x, y + 2.6);
-        c.rotate(r);
-        const seg = (a, b) => {
-          c.beginPath();
-          c.ellipse(0, 0, 6.6, 2.7, 0, a, b);
-          c.stroke();
-        };
-        c.lineCap = 'butt';
-        c.strokeStyle = '#14233F';
-        c.lineWidth = 4.2;
-        seg(-0.12, Math.PI + 0.12);
-        c.strokeStyle = col;
-        c.lineWidth = 3.2;
-        seg(-0.1, Math.PI + 0.1);
-        c.strokeStyle = '#fff';
-        for (let j = 0; j < 3; j++) seg(0.42 + j * 0.95, 0.42 + j * 0.95 + 0.38);
-        c.strokeStyle = 'rgba(255,255,255,.55)';
-        c.lineWidth = 0.5;
-        c.beginPath();
-        c.ellipse(0, -0.8, 6.6, 2.7, 0, 0.5, 2.6);
-        c.stroke();
-        c.restore();
+        IceFloe.rubberRing(c, x, y + 2.6, 5.3, col, r);
         c.fillStyle = 'rgba(120,195,245,.35)';
         c.beginPath();
         c.ellipse(x, y + 5.4, 7.6, 1.3, 0, 0, 7);

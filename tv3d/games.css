@@ -2320,56 +2320,6 @@ html.wantland .xsled {
   font-weight: 800;
 }
 
-/* Ornament Toss v2 phone pad */
-.xpad.xorn {
-  background: linear-gradient(#4e2e15, #7c4c26 60%, #9a6336);
-  color: #fff;
-  gap: 14px;
-  border: 4px solid var(--pc, #fff);
-  opacity: 0.72;
-}
-.xpad.xorn.go {
-  opacity: 1;
-  background: linear-gradient(#1f7a4a, #14603a);
-}
-.xpad.xorn .xbau {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  margin-top: 26px;
-  position: relative;
-  display: block;
-  background: radial-gradient(circle at 34% 30%, #fff, var(--pc, #ff5fa8) 38%, rgba(0, 0, 30, 0.55) 130%);
-  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.25);
-}
-.xpad.xorn .xbau:before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -22px;
-  width: 34px;
-  height: 26px;
-  margin-left: -17px;
-  border-radius: 6px;
-  background: #d9b24a;
-}
-.xpad.xorn.hit {
-  transform: scale(0.98);
-}
-.xpad.xorn.hit .xbau {
-  transform: translateY(-40px);
-}
-.xpad.xorn b {
-  font-size: 26px;
-  letter-spacing: 1px;
-}
-.xpad.xorn span {
-  font-size: 18px;
-  letter-spacing: 0;
-  color: #fff1c9;
-  font-weight: 800;
-}
-
 /* Chimney Drop v2 phone pad */
 .xpad.xchim {
   position: relative;
@@ -5280,44 +5230,10 @@ html.wantland .xsled {
   z-index: 3;
 }
 
-/* Still-off sweep: Spooky question card matches Trivia; Ornament Toss phone shows a power meter while you drag */
+/* Still-off sweep: Spooky question card matches Trivia */
 .triv.sp.tv3 .tq {
   background: #fff;
 }
-.xpad.xorn {
-  position: relative;
-  overflow: hidden;
-}
-.xpad.xorn:after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  width: 16px;
-  border-radius: 8px;
-  height: calc((100% - 28px) * var(--pw, 0));
-  background: linear-gradient(#ff5a5a, #ffd24a 45%, #4bd37b);
-  opacity: 0;
-  transition: height 0.06s linear;
-}
-.xpad.xorn.aim:after {
-  opacity: 1;
-}
-.xpad.xorn:before {
-  content: '';
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  top: 14px;
-  width: 16px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.28);
-  opacity: 0;
-}
-.xpad.xorn.aim:before {
-  opacity: 1;
-}
-
 /* Who Stole Christmas: town board with dice. */
 .mymap.board {
   display: block;
@@ -6615,4 +6531,364 @@ html.tv .triv.tvN .tpc .tpf svg {
 .dpph:has([data-a='dp-song']) .ok,
 .dpph:has([data-a='dp-song']) .go {
   padding: 13px;
+}
+
+/* Life, phone: your life so far, shown while the others drive */
+.life-so-far {
+  margin-top: 6px;
+  padding: 14px 16px 16px;
+  border-radius: 22px;
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 6px 18px rgba(60, 20, 90, 0.16);
+  font-family: Fredoka, ui-rounded, sans-serif;
+}
+.life-so-far h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #a82868;
+}
+.life-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.life-car {
+  flex: 0 0 84px;
+}
+.life-car svg {
+  width: 100%;
+  display: block;
+}
+.life-top dl {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.life-top dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid #f3dfe8;
+}
+.life-top dl div:last-child {
+  border: 0;
+}
+.life-top dt {
+  color: #6b6072;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.life-top dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: right;
+}
+.life-road {
+  position: relative;
+  margin-top: 12px;
+  padding: 22px 0 0;
+}
+.life-end {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 13px;
+  color: #6b6072;
+}
+.life-lane {
+  position: relative;
+  height: 40px;
+  margin-top: 5px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 26px) 0 50% / 100% 3px no-repeat #5b5f73;
+}
+.life-lane i {
+  position: absolute;
+  top: 2px;
+  left: calc((100% - 36px) * var(--at) / 100);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--pc);
+  transition: left 0.8s;
+}
+.life-road .life-lane i .av,
+.life-road .life-lane i .av svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  transform: none !important;
+}
+.life-lane span {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - 36px) * var(--at) / 100 + 46px);
+  transform: translateY(-50%);
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.life-lane span b {
+  color: #c2337a;
+  font-weight: 600;
+}
+.life-lane.far span {
+  left: auto;
+  right: calc(100% - (100% - 36px) * var(--at) / 100 + 10px);
+}
+.lfph .lfwait:has(~ .life-so-far) {
+  padding: 0;
+  gap: 2px;
+}
+/* the road says whose turn it is */
+.lfwait:has(~ .life-so-far) .player-rows {
+  display: none;
+}
+.lfwait:has(~ .life-so-far) > .av {
+  zoom: 0.62;
+}
+/* Life: the wheel leaves while a road, a job or a house is picked */
+.lfwheel {
+  transition:
+    transform 0.35s,
+    opacity 0.35s;
+}
+.lfwheel.away {
+  transform: translateX(120%);
+  opacity: 0;
+}
+
+/* Ornament Toss phone page. --u is one step of the game's own picture, whose height fits the card. */
+.orn-pad {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  border-radius: 24px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  color: #fff;
+  background: #5a3319;
+  box-shadow: 0 8px 22px rgba(90, 30, 50, 0.28);
+}
+.orn-scene {
+  --u: calc(100cqh / 1040);
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+.orn-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(./art/orntoss/room.webp) 50% calc(var(--u) * -470) / auto calc(var(--u) * 1720);
+}
+.orn-pad.go {
+  box-shadow:
+    0 0 0 5px #f2559a,
+    0 8px 22px rgba(194, 58, 120, 0.4);
+}
+.orn-scene > * {
+  position: absolute;
+}
+.orn-hook,
+.orn-star {
+  left: calc(50% + var(--x) * var(--u));
+  top: calc((var(--y) + 50) * var(--u));
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 50);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font:
+    700 calc(var(--u) * 24) / 1 Fredoka,
+    ui-rounded,
+    sans-serif;
+  background: radial-gradient(circle at 35% 30%, #fff, #fff3f8 60%, #f0dce8);
+  color: var(--rim);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 6) var(--rim),
+    0 calc(var(--u) * 5) calc(var(--u) * 8) rgba(6, 30, 18, 0.45);
+}
+.orn-hook.v50 {
+  --rim: #d63f8a;
+}
+.orn-hook.v25 {
+  --rim: #2e6fd0;
+}
+.orn-hook.v10 {
+  --rim: #1f8a52;
+}
+.orn-hook.double {
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 62);
+  animation: orn-double 0.9s ease-in-out infinite alternate;
+}
+.orn-hook.taken,
+.orn-star {
+  background: none;
+  box-shadow: none;
+}
+.orn-hook.taken img {
+  width: calc(var(--u) * 82);
+  height: auto;
+}
+.orn-star {
+  width: calc(var(--u) * 150);
+  height: calc(var(--u) * 150);
+  background: url(./art/orntoss/star.webp) center / contain no-repeat;
+  color: #7a4a00;
+}
+.orn-star .face,
+.orn-star svg,
+.orn-star img {
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 46);
+}
+@keyframes orn-double {
+  to {
+    filter: drop-shadow(0 0 10px #ff8fc4) brightness(1.08);
+    transform: translate(-50%, -50%) scale(1.14);
+  }
+}
+.orn-last {
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #a82868;
+  font:
+    600 17px / 1.2 Fredoka,
+    ui-rounded,
+    sans-serif;
+}
+.orn-mine,
+.orn-who {
+  left: 50%;
+  bottom: 92px;
+  width: 132px;
+  height: 132px;
+  margin-left: -66px;
+}
+.orn-mine {
+  transform: translateY(calc(var(--pw, 0) * 30px)) rotate(var(--turn, 0deg));
+  filter: drop-shadow(0 12px 10px rgba(40, 10, 10, 0.45));
+  animation: orn-ready 1.1s ease-in-out infinite;
+}
+.orn-mine img {
+  width: 100%;
+  display: block;
+}
+.orn-pad.aim .orn-mine {
+  animation: none;
+}
+.orn-pad.thrown .orn-mine {
+  animation: orn-thrown 0.45s ease-in forwards;
+}
+.orn-who {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 4px #f2559a;
+}
+.orn-who > * {
+  width: 100%;
+  height: 100%;
+}
+.orn-aim {
+  left: 50%;
+  bottom: 210px;
+  width: 16px;
+  height: calc(var(--pw, 0) * 46cqh);
+  margin-left: -8px;
+  border-radius: 99px;
+  transform-origin: 50% calc(100% + 54px);
+  transform: rotate(var(--turn, 0deg));
+  background: radial-gradient(circle, #fff 5px, transparent 6px) center bottom / 16px 26px repeat-y;
+  filter: drop-shadow(0 0 5px #f2559a) drop-shadow(0 0 2px #a82868);
+}
+.orn-say {
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  gap: 1px;
+  padding: 9px 14px 10px;
+  border-radius: 20px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.95);
+  color: #2a2d3a;
+  font-family: Fredoka, ui-rounded, sans-serif;
+  pointer-events: none;
+}
+.orn-say b {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.orn-say span {
+  font-size: 16px;
+  color: #6b6072;
+}
+.orn-pad.go .orn-say {
+  background: linear-gradient(#f2559a, #c2337a);
+  color: #fff;
+}
+.orn-pad.go .orn-say span {
+  color: #ffe9f2;
+}
+/* the picture is on the same screen, so the card only shows the rug and your ornament */
+.orn-pad.small {
+  min-height: 0;
+}
+.orn-pad.small .orn-scene {
+  --u: calc(100cqw / 900);
+}
+.orn-pad.small .orn-scene::before {
+  background-position: 50% 78%;
+}
+.orn-pad.small .orn-mine {
+  bottom: 84px;
+}
+@keyframes orn-ready {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes orn-thrown {
+  to {
+    transform: translateY(-60cqh) scale(0.35) rotate(200deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orn-mine,
+  .orn-hook.double {
+    animation: none;
+  }
 }

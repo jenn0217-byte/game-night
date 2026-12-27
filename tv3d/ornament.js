@@ -52,239 +52,96 @@ window.OrnamentToss = function (E) {
           })();
   const xOf = (G, s) => G.sx[G.P.indexOf(s)] || 230,
     sideOf = (G, s) => (xOf(G, s) < TX ? 1 : -1);
-  let BG = null;
-  function bg() {
-    if (BG) return BG;
-    const cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    const q = cv.getContext('2d');
-    q.translate(0, OY);
-    /* log wall */
-    for (let y = PH ? -Math.ceil(OY / 64) * 64 : 0, i = 0; y < 800; y += 64, i++) {
-      const g = q.createLinearGradient(0, y, 0, y + 64);
-      g.addColorStop(0, '#9A6336');
-      g.addColorStop(0.45, '#7C4C26');
-      g.addColorStop(1, '#4E2E15');
-      q.fillStyle = g;
-      q.fillRect(0, y, W, 64);
-      q.fillStyle = 'rgba(0,0,0,.35)';
-      q.fillRect(0, y + 61, W, 3);
-      q.fillStyle = 'rgba(255,220,170,.10)';
-      q.fillRect(0, y + 6, W, 5);
-      q.strokeStyle = 'rgba(60,30,10,.35)';
-      q.lineWidth = 2;
-      for (let k = 0; k < 5; k++) {
-        const kx = (i * 331 + k * 347) % W;
-        q.beginPath();
-        q.ellipse(kx, y + 30, 16, 7, 0, 0, 7);
-        q.stroke();
-      }
+  /* The cabin, the ornaments and the star are Blender pictures in art/orntoss */
+  const picture = name => {
+    const image = new Image();
+    image.src = `./art/orntoss/${name}.webp`;
+    return image;
+  };
+  const ROOM = picture('room'),
+    STAR = picture('star');
+  /* the room is 1600 x 1720 and the 1600 x 880 the game is played in starts 520 down */
+  function drawRoom(c, t) {
+    if (!ROOM.naturalWidth) {
+      c.fillStyle = '#6B4524';
+      c.fillRect(0, 0, W, H);
+      return;
     }
-    /* windows with a snowy night outside */
-    for (const wx of PH ? [-40, W - 220] : [90, 1250]) {
-      const g = q.createLinearGradient(0, 150, 0, 440);
-      g.addColorStop(0, '#0B1433');
-      g.addColorStop(1, '#3B4E86');
-      q.fillStyle = g;
-      q.fillRect(wx, 150, 260, 290);
-      q.fillStyle = '#1B2B52';
-      for (const [px, ph] of [
-        [40, 120],
-        [110, 160],
-        [200, 130],
-      ]) {
-        q.beginPath();
-        q.moveTo(wx + px, 440 - ph);
-        q.lineTo(wx + px + ph * 0.32, 440);
-        q.lineTo(wx + px - ph * 0.32, 440);
-        q.fill();
-      }
-      q.fillStyle = '#EAF2FF';
-      q.beginPath();
-      q.moveTo(wx, 440);
-      q.quadraticCurveTo(wx + 130, 395, wx + 260, 440);
-      q.fill();
-      q.fillStyle = '#fff';
-      for (let k = 0; k < 26; k++) {
-        q.beginPath();
-        q.arc(wx + ((k * 71) % 250) + 5, 160 + ((k * 53) % 260), 1.5 + (k % 3), 0, 7);
-        q.fill();
-      }
-      q.strokeStyle = '#3A220F';
-      q.lineWidth = 16;
-      q.strokeRect(wx, 150, 260, 290);
-      q.lineWidth = 8;
-      q.beginPath();
-      q.moveTo(wx + 130, 150);
-      q.lineTo(wx + 130, 440);
-      q.moveTo(wx, 295);
-      q.lineTo(wx + 260, 295);
-      q.stroke();
-      q.fillStyle = '#F6FAFF';
-      q.beginPath();
-      q.roundRect(wx - 18, 436, 296, 22, 10);
-      q.fill();
+    const left = TX - 800,
+      top = OY - 520;
+    c.drawImage(ROOM, left, top);
+    /* the fire flickers */
+    const fire = 0.2 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23.7) * 0.04,
+      fx = left + 222,
+      fy = top + 1185,
+      glow = c.createRadialGradient(fx, fy, 10, fx, fy, 330);
+    glow.addColorStop(0, `rgba(255,170,70,${fire + 0.15})`);
+    glow.addColorStop(1, 'rgba(255,140,50,0)');
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = glow;
+    c.fillRect(fx - 330, fy - 330, 660, 660);
+    c.restore();
+    /* it snows outside the window */
+    c.save();
+    c.beginPath();
+    c.rect(left + 1100, top + 790, 322, 278);
+    c.clip();
+    c.fillStyle = 'rgba(255,255,255,.85)';
+    for (let i = 0; i < 34; i++) {
+      const y = (i * 61 + t * (26 + (i % 5) * 9)) % 290,
+        x = (i * 97 + Math.sin(t * 0.8 + i) * 14) % 322;
+      c.beginPath();
+      c.arc(left + 1100 + x, top + 782 + y, 1.6 + (i % 3) * 0.8, 0, 7);
+      c.fill();
     }
-    /* floor + rug */
-    const fg = q.createLinearGradient(0, 790, 0, H);
-    fg.addColorStop(0, '#6B3F1F');
-    fg.addColorStop(1, '#3E230F');
-    q.fillStyle = fg;
-    q.fillRect(0, 790, W, H - OY - 790);
-    q.strokeStyle = 'rgba(0,0,0,.3)';
-    q.lineWidth = 3;
-    for (let x = -200; x < W + 200; x += 130) {
-      q.beginPath();
-      q.moveTo(TX + (x - TX) * 0.8, 790);
-      q.lineTo(TX + (x - TX) * 1.25, H - (PH ? OY : 0));
-      q.stroke();
-    }
-    q.fillStyle = 'rgba(0,0,0,.35)';
-    q.fillRect(0, 786, W, 8);
-    q.fillStyle = '#B8323A';
-    q.beginPath();
-    q.ellipse(TX, 838, 430, 40, 0, 0, 7);
-    q.fill();
-    q.strokeStyle = '#F4E3C7';
-    q.lineWidth = 6;
-    q.beginPath();
-    q.ellipse(TX, 838, 395, 31, 0, 0, 7);
-    q.stroke();
-    /* tree: trunk, four scalloped tiers */
-    q.fillStyle = '#5B3A1E';
-    q.fillRect(TX - 30, 740, 60, 80);
-    q.fillStyle = '#B8323A';
-    q.beginPath();
-    q.roundRect(TX - 62, 790, 124, 46, 10);
-    q.fill();
-    q.fillStyle = '#FFD24A';
-    q.fillRect(TX - 62, 806, 124, 10);
-    const tiers = [
-      [530, 780],
-      [390, 620],
-      [250, 470],
-      [130, 330],
-    ];
-    tiers.forEach(([yt, yb], i) => {
-      const wb = (yb - 110) * 0.48,
-        n = 7 - i,
-        g = q.createLinearGradient(0, yt, 0, yb + 30);
-      g.addColorStop(0, '#2FA862');
-      g.addColorStop(1, '#14603A');
-      q.fillStyle = g;
-      q.beginPath();
-      q.moveTo(TX, yt - 40);
-      q.lineTo(TX + wb, yb);
-      for (let k = 0; k < n; k++) {
-        const x1 = TX + wb - (k + 1) * ((2 * wb) / n),
-          xm = TX + wb - (k + 0.5) * ((2 * wb) / n);
-        q.quadraticCurveTo(xm, yb + 44, x1, yb);
-      }
-      q.closePath();
-      q.fill();
-      q.fillStyle = 'rgba(255,255,255,.55)';
-      for (let k = 0; k <= n; k++) {
-        const x1 = TX + wb - k * ((2 * wb) / n);
-        q.beginPath();
-        q.ellipse(x1, yb + 1, 10, 4.5, 0, 0, 7);
-        q.fill();
-      }
-      q.strokeStyle = 'rgba(10,60,30,.35)';
-      q.lineWidth = 4;
-      for (let k = 1; k < 5; k++) {
-        const yy = yt + ((yb - yt) * k) / 5,
-          ww = (yy - 110) * 0.4;
-        q.beginPath();
-        q.moveTo(TX - ww, yy);
-        q.quadraticCurveTo(TX, yy + 22, TX + ww, yy);
-        q.stroke();
-      }
-    });
-    /* presents under the tree */
-    [
-      [TX - 250, 60, 54, '#3E8EF7'],
-      [TX - 180, 44, 40, '#FFC83D'],
-      [TX + 170, 66, 50, '#FF5FA8'],
-      [TX + 250, 46, 42, '#3DD68C'],
-    ].forEach(([x, w, h, col]) => {
-      q.fillStyle = col;
-      q.fillRect(x, 826 - h, w, h);
-      q.fillStyle = 'rgba(255,255,255,.85)';
-      q.fillRect(x + w / 2 - 5, 826 - h, 10, h);
-      q.fillRect(x, 826 - h * 0.6, w, 8);
-      q.strokeStyle = INK;
-      q.lineWidth = 3;
-      q.strokeRect(x, 826 - h, w, h);
-    });
-    /* warm vignette */
-    const vg = q.createRadialGradient(TX, 430, 200, TX, 430, 1000);
-    vg.addColorStop(0, 'rgba(255,190,110,.10)');
-    vg.addColorStop(1, 'rgba(10,5,20,.55)');
-    q.fillStyle = vg;
-    q.fillRect(0, -OY, W, H);
-    return (BG = cv);
+    c.restore();
   }
   function orn(c, x, y, r, col, kind, rot) {
+    const image = OrnamentToss.picture(kind, col);
+    if (!image) {
+      c.fillStyle = col;
+      c.beginPath();
+      c.arc(x, y, r, 0, 7);
+      c.fill();
+      return;
+    }
     c.save();
     c.translate(x, y);
     if (rot) c.rotate(rot);
-    c.fillStyle = '#D9B24A';
-    c.beginPath();
-    c.roundRect(-r * 0.28, -r * 1.28, r * 0.56, r * 0.4, 3);
-    c.fill();
-    c.strokeStyle = '#D9B24A';
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.arc(0, -r * 1.38, r * 0.16, 0, 7);
-    c.stroke();
-    c.fillStyle = col;
-    c.beginPath();
-    c.arc(0, 0, r, 0, 7);
-    c.fill();
-    c.save();
-    c.beginPath();
-    c.arc(0, 0, r, 0, 7);
-    c.clip();
-    if (kind === 1) {
-      c.fillStyle = 'rgba(255,255,255,.85)';
-      c.fillRect(-r, -r * 0.22, r * 2, r * 0.44);
-      c.fillStyle = '#FFD24A';
-      c.fillRect(-r, -r * 0.32, r * 2, r * 0.09);
-      c.fillRect(-r, r * 0.23, r * 2, r * 0.09);
-    } else if (kind === 2) {
-      c.fillStyle = 'rgba(255,255,255,.85)';
-      for (let k = 0; k < 6; k++) {
-        const a = k * 1.05;
-        c.beginPath();
-        c.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.14, 0, 7);
-        c.fill();
-      }
-    } else {
-      c.strokeStyle = 'rgba(255,255,255,.7)';
-      c.lineWidth = r * 0.1;
-      c.beginPath();
-      c.moveTo(-r, r * 0.1);
-      c.quadraticCurveTo(0, -r * 0.5, r, r * 0.1);
-      c.stroke();
-    }
-    let g = c.createRadialGradient(0, 0, r * 0.3, 0, 0, r);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,30,.42)');
-    c.fillStyle = g;
-    c.fillRect(-r, -r, r * 2, r * 2);
-    g = c.createRadialGradient(-r * 0.35, -r * 0.4, 0, -r * 0.35, -r * 0.4, r * 0.7);
-    g.addColorStop(0, 'rgba(255,255,255,.95)');
-    g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = g;
-    c.fillRect(-r, -r, r * 2, r * 2);
+    c.drawImage(image, -r * 1.5, -r * 1.5, r * 3, r * 3);
     c.restore();
-    c.strokeStyle = 'rgba(10,16,40,.6)';
-    c.lineWidth = 2;
+  }
+  /* a hook to aim for: a pearl badge with its points, pink for 50, blue for 25, green for 10 */
+  const RIM = { 50: ['#FF8FC4', '#C2337A'], 25: ['#8FC6FF', '#2E6FD0'], 10: ['#8FE3B0', '#1F8A52'] };
+  function hookBadge(c, h, r, double) {
+    const [light, dark] = RIM[h.v];
+    c.strokeStyle = '#E9D9A8';
+    c.lineWidth = 4;
+    c.lineCap = 'round';
     c.beginPath();
-    c.arc(0, 0, r, 0, 7);
+    c.arc(h.x, h.y - r - 9, 6, Math.PI * 0.9, Math.PI * 2.3);
     c.stroke();
-    c.restore();
+    c.fillStyle = 'rgba(6,30,18,.38)';
+    c.beginPath();
+    c.ellipse(h.x + 3, h.y + 8, r + 3, r + 2, 0, 0, 7);
+    c.fill();
+    let g = c.createLinearGradient(0, h.y - r, 0, h.y + r);
+    g.addColorStop(0, light);
+    g.addColorStop(1, dark);
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(h.x, h.y, r, 0, 7);
+    c.fill();
+    g = c.createRadialGradient(h.x - r * 0.3, h.y - r * 0.4, 1, h.x, h.y, r);
+    g.addColorStop(0, '#fff');
+    g.addColorStop(0.6, '#FFF6FA');
+    g.addColorStop(1, '#F0DCE8');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(h.x, h.y, r * 0.76, 0, 7);
+    c.fill();
+    text(c, String(double ? h.v * 2 : h.v), h.x, h.y + 1, double && h.v === 50 ? 21 : 25, dark);
   }
   const star = (c, x, y, ro, ri) => {
     c.beginPath();
@@ -341,30 +198,24 @@ window.OrnamentToss = function (E) {
     }
     return true;
   }
+  /* what the phones draw: which hooks are taken, the double one and how the last toss went */
+  function tell(G) {
+    G.stats = {
+      turn: G.turn || null,
+      left: { ...G.left },
+      hooks: G.hooks.map(h => h.by),
+      bonus: G.bonus,
+      star: G.starBy,
+      last: G.last || null,
+    };
+  }
   function pickBonus(G) {
     const free = G.hooks.map((h, i) => (h.by ? -1 : i)).filter(i => i >= 0);
     G.bonus = free.length ? free[Math.floor(Math.random() * free.length)] : -1;
   }
   return {
     init(S) {
-      const hooks = [],
-        tiers = [
-          [250, 50, 3],
-          [380, 25, 4],
-          [520, 25, 4],
-          [660, 10, 5],
-        ];
-      for (const [y, v, n] of tiers) {
-        const half = 60 + (y - 120) * 0.45;
-        for (let i = 0; i < n; i++)
-          hooks.push({
-            x: TX - half * 0.8 + ((i + 0.5) * half * 1.6) / n,
-            y: y + (i % 2) * 18,
-            v,
-            by: null,
-            kind: (hooks.length * 2) % 3,
-          });
-      }
+      const hooks = OrnamentToss.hooks().map((h, i) => ({ ...h, x: TX + h.x, by: null, kind: (i * 2) % 3 }));
       const P = (S && S.pub && S.pub.P) || ['p1', 'p2'],
         per = P.length <= 2 ? 8 : P.length === 3 ? 6 : 5,
         fill = v => Object.fromEntries(P.map(x => [x, typeof v === 'function' ? v() : v]));
@@ -391,6 +242,7 @@ window.OrnamentToss = function (E) {
         n: 0,
       });
       pickBonus(G);
+      tell(G);
       return G;
     },
     input(G, m) {
@@ -462,6 +314,7 @@ window.OrnamentToss = function (E) {
         G.row[b.s]++;
         G.mood[b.s] = { m: 'cheer', t: T + 2 };
         say(G, b.s, 'THE STAR! +100', '#fff', 46);
+        G.last = { s: b.s, text: 'The star! +100' };
         sfx('win');
         end = true;
       }
@@ -478,6 +331,7 @@ window.OrnamentToss = function (E) {
           G.row[b.s]++;
           G.mood[b.s] = { m: 'cheer', t: T + 1.6 };
           say(G, b.s, (dbl ? 'DOUBLE! +' : '+') + v, '#fff', dbl ? 46 : 42);
+          G.last = { s: b.s, text: (dbl ? 'Double! +' : '+') + v };
           if (G.row[b.s] >= 2) {
             G.sc[b.s] += 10;
             say(G, b.s, G.row[b.s] + ' IN A ROW +10', '#7FE3FF', 34);
@@ -492,12 +346,14 @@ window.OrnamentToss = function (E) {
         G.row[b.s] = 0;
         G.mood[b.s] = { m: 'happy', t: T + 1.2 };
         say(G, b.s, 'ON A BRANCH +5', '#FFFFFF', 40);
+        G.last = { s: b.s, text: 'On a branch +5' };
         sfx('pop');
         end = true;
       }
       if (!end && (b.y > 830 || b.x < -60 || b.x > W + 60)) {
         G.row[b.s] = 0;
         G.mood[b.s] = { m: 'pout', t: T + 1.6 };
+        G.last = { s: b.s, text: 'Missed the tree' };
         if (b.x > -60 && b.x < W + 60) {
           for (let i = 0; i < 16; i++)
             G.shards.push({
@@ -530,6 +386,7 @@ window.OrnamentToss = function (E) {
           G.turn = nx;
         }
         pickBonus(G);
+        tell(G);
         if (!G.turn) {
           G.done = 2.2;
           G.fin = T;
@@ -538,7 +395,7 @@ window.OrnamentToss = function (E) {
     },
     draw(c, G, t, dt, S) {
       const T = now();
-      c.drawImage(bg(), 0, 0);
+      drawRoom(c, t);
       c.save();
       c.translate(0, OY);
       const top = Math.max(...G.P.map(x => G.sc[x])),
@@ -550,6 +407,11 @@ window.OrnamentToss = function (E) {
       }
       if (lead) G.lead = lead;
       /* garland of lights along the wall top and down the tree */
+      c.strokeStyle = '#1E3B2A';
+      c.lineWidth = 3;
+      c.beginPath();
+      for (let x = 0; x <= W; x += 10) c.lineTo(x, 14 - (PH ? OY : 0) + Math.sin(((x - 25) / 50) * (Math.PI / 2)) * 9);
+      c.stroke();
       for (let i = 0; i < 33; i++) {
         const x = 25 + i * 50,
           y = 22 - (PH ? OY : 0) + Math.sin((i * Math.PI) / 2) * 9,
@@ -601,15 +463,7 @@ window.OrnamentToss = function (E) {
         c.translate(TX, 98);
         c.rotate(Math.sin(t) * 0.05);
         c.scale(pulse + hit * 0.5, pulse + hit * 0.5);
-        c.fillStyle = '#FFD84D';
-        c.strokeStyle = '#B8860B';
-        c.lineWidth = 4;
-        star(c, 0, 0, 52, 23);
-        c.fill();
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.6)';
-        star(c, -6, -8, 20, 9);
-        c.fill();
+        if (STAR.naturalWidth) c.drawImage(STAR, -72, -72, 144, 144);
         c.restore();
         if (!G.starBy) text(c, '100', TX, 100, 22, '#7A4A00');
         else headAt(c, G.starBy, TX, 100, 20);
@@ -628,50 +482,30 @@ window.OrnamentToss = function (E) {
           c.moveTo(0, 0);
           c.lineTo(0, 12);
           c.stroke();
-          orn(c, 0, 40, 22, COL[h.by], h.kind);
+          orn(c, 0, 40, 25, COL[h.by], h.kind);
           c.restore();
           return;
         }
-        const dbl = i === G.bonus && !!G.turn,
-          col = h.v === 50 ? '#FFD84D' : h.v === 25 ? '#fff' : '#CFE8D6',
-          p = 1 + Math.sin(t * 5 + i) * 0.05;
+        const dbl = i === G.bonus && !!G.turn;
         if (dbl) {
-          c.globalAlpha = 0.35 + Math.sin(t * 8) * 0.15;
-          c.fillStyle = '#FFD24A';
+          const g = c.createRadialGradient(h.x, h.y, 20, h.x, h.y, 66);
+          g.addColorStop(0, `rgba(255,190,225,${0.75 + Math.sin(t * 6) * 0.2})`);
+          g.addColorStop(1, 'rgba(255,120,190,0)');
+          c.fillStyle = g;
           c.beginPath();
-          c.arc(h.x, h.y, 44, 0, 7);
+          c.arc(h.x, h.y, 66, 0, 7);
           c.fill();
-          c.globalAlpha = 1;
           for (let k = 0; k < 4; k++) {
             const a = t * 2 + (k * Math.PI) / 2;
             c.fillStyle = '#fff';
-            star(c, h.x + Math.cos(a) * 44, h.y + Math.sin(a) * 44, 8, 3);
+            star(c, h.x + Math.cos(a) * 44, h.y + Math.sin(a) * 44, 9, 3.5);
             c.fill();
           }
         }
-        c.fillStyle = 'rgba(11,20,51,.88)'; /* hook */
-        c.beginPath();
-        c.arc(h.x, h.y, 27 * p, 0, 7);
-        c.fill();
-        c.strokeStyle = col;
-        c.lineWidth = 5;
-        c.setLineDash([9, 7]);
-        c.lineDashOffset = -t * 20;
-        c.beginPath();
-        c.arc(h.x, h.y, 27 * p, 0, 7);
-        c.stroke();
-        c.setLineDash([]);
-        c.strokeStyle = '#E6D08A';
-        c.lineWidth = 4;
-        c.lineCap = 'round';
-        c.beginPath();
-        c.moveTo(h.x, h.y - 44);
-        c.lineTo(h.x, h.y - 30);
-        c.stroke();
-        text(c, String(dbl ? h.v * 2 : h.v), h.x, h.y + 1, 24, dbl ? '#FFD24A' : col);
-        if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868'); /* dbl */
+        hookBadge(c, h, (dbl ? 31 : 27) * (1 + Math.sin(t * 5 + i) * (dbl ? 0.07 : 0.03)), dbl);
+        if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868');
       });
-      for (const r of G.rest) orn(c, r.x, r.y, 18, COL[r.s], r.kind, Math.sin(t + r.x) * 0.1);
+      for (const r of G.rest) orn(c, r.x, r.y, 22, COL[r.s], r.kind, Math.sin(t + r.x) * 0.1);
       /* throwers */
       const many = G.P.length > 2,
         FH = PH ? (many ? 205 : 250) : many ? 420 : 460;
@@ -681,15 +515,15 @@ window.OrnamentToss = function (E) {
           md = G.mood[s] && G.mood[s].t > T ? G.mood[s].m : lead === s ? 'happy' : '';
         if (mine) {
           const sg = c.createRadialGradient(x, 830, 20, x, 830, 190);
-          sg.addColorStop(0, 'rgba(255,220,110,.45)');
-          sg.addColorStop(1, 'rgba(255,220,110,0)');
+          sg.addColorStop(0, 'rgba(255,160,210,.6)');
+          sg.addColorStop(1, 'rgba(255,160,210,0)');
           c.fillStyle = sg;
           c.beginPath();
           c.ellipse(x, 830, 190, 46, 0, 0, 7);
           c.fill();
         }
         orn3(c, G, s, x, FH, md) || figAt(c, s, x, PH ? 846 : 908, FH, md);
-        if (mine) orn(c, x + sideOf(G, s) * (many ? 58 : 70), 700 + Math.sin(t * 5) * 6, 22, COL[s], G.n % 3);
+        if (mine) orn(c, x + sideOf(G, s) * (many ? 58 : 70), 700 + Math.sin(t * 5) * 6, 28, COL[s], G.n % 3);
         /* chip */
         const pi = G.P.indexOf(s),
           nl = Math.ceil(G.P.length / 2),
@@ -726,7 +560,7 @@ window.OrnamentToss = function (E) {
           const pr = many ? 3 : 4,
             ox = hx + (many ? cw - 98 : 226) + (k % pr) * 28,
             oy = hy + 28 + Math.floor(k / pr) * 30;
-          if (k < G.left[s]) orn(c, ox, oy + 4, 9, COL[s], 0);
+          if (k < G.left[s]) orn(c, ox, oy + 4, 11, COL[s], 0);
           else {
             c.fillStyle = 'rgba(42,45,58,.14)';
             c.beginPath();
@@ -824,7 +658,7 @@ window.OrnamentToss = function (E) {
           c.fill();
         }
         c.globalAlpha = 1;
-        orn(c, b.x, b.y, 22, COL[b.s], b.kind, b.rot);
+        orn(c, b.x, b.y, 26, COL[b.s], b.kind, b.rot);
       }
       for (const p of G.shards) {
         p.t += dt;
@@ -861,3 +695,50 @@ window.OrnamentToss = function (E) {
     },
   };
 };
+
+/* where the hooks hang, x counted from the middle of the tree */
+OrnamentToss.hooks = () =>
+  [
+    [250, 50, 3],
+    [380, 25, 4],
+    [520, 25, 4],
+    [660, 10, 5],
+  ].flatMap(([y, v, n]) => {
+    const half = (60 + (y - 120) * 0.45) * 0.8;
+    return Array.from({ length: n }, (_, i) => ({ x: ((i + 0.5) * half * 2) / n - half, y: y + (i % 2) * 18, v }));
+  });
+
+/* an ornament in a player's colour: the pictures are red, and red turns into the colour. Null until they are loaded */
+OrnamentToss.picture = (() => {
+  const red = [0, 1, 2].map(kind => {
+    const image = new Image();
+    image.src = `./art/orntoss/ornament${kind}.webp`;
+    return image;
+  });
+  const made = {};
+  return (kind, colour) => {
+    const key = kind + colour,
+      image = red[kind];
+    if (made[key] || !image.naturalWidth) return made[key] || null;
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const c = canvas.getContext('2d');
+    c.fillStyle = colour;
+    c.fillRect(0, 0, 1, 1);
+    const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+    c.clearRect(0, 0, 1, 1);
+    c.drawImage(image, 0, 0);
+    const pixels = c.getImageData(0, 0, canvas.width, canvas.height),
+      d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const paint = Math.max(0, d[i] - d[i + 1]) / 255,
+        shine = d[i + 1];
+      d[i] = paint * r * 1.05 + shine;
+      d[i + 1] = paint * g * 1.05 + shine;
+      d[i + 2] = paint * b * 1.05 + shine;
+    }
+    c.putImageData(pixels, 0, 0);
+    return (made[key] = canvas);
+  };
+})();

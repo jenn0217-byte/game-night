@@ -1040,6 +1040,40 @@
         L.buzz(15);
       });
   }
+  /* Ornament Toss: the same cabin and tree as the big screen, with your ornament on the rug to swipe up */
+  function ornamentPad(S, me, turn, mine) {
+    const st = S.pub.stats || {},
+      left = (st.left && st.left[me]) || 0,
+      art = colour => {
+        const image = OrnamentToss.picture(0, colour);
+        return image ? `<img src="${(image.src ||= image.toDataURL())}" alt="">` : '';
+      },
+      small = PH || L.onePhone, // the tree is on the same screen already
+      hooks = small
+        ? ''
+        : OrnamentToss.hooks()
+            .map((h, i) => {
+              const by = st.hooks && st.hooks[i],
+                double = i === st.bonus && turn;
+              return `<i class="orn-hook v${h.v}${by ? ' taken' : ''}${double ? ' double' : ''}" style="--x:${h.x.toFixed(0)};--y:${h.y}">${by ? art(COL[by]) : double ? h.v * 2 : h.v}</i>`;
+            })
+            .join('') + `<i class="orn-star" style="--x:0;--y:98">${st.star ? L.head(st.star) : 100}</i>`,
+      last =
+        st.last && S.names[st.last.s] ? `${st.last.s === me ? 'You' : esc(S.names[st.last.s])}: ${st.last.text}` : '',
+      title = mine
+        ? 'Swipe up to toss'
+        : turn
+          ? `${esc(S.names[turn])} is tossing`
+          : S.pub.phase === 'play'
+            ? 'All ornaments are up'
+            : 'Get ready';
+    return `<div class="orn-pad${mine ? ' go' : ''}${small ? ' small' : ''}" data-xpad="toss" style="--pc:${COL[me]}"><div class="orn-scene">
+      ${hooks}
+      ${last ? `<em class="orn-last">${last}</em>` : ''}
+      ${mine ? `<i class="orn-aim"></i><i class="orn-mine">${art(COL[me])}</i>` : turn ? `<i class="orn-who">${L.head(turn)}</i>` : ''}
+      <div class="orn-say"><b>${title}</b><span>${left ? `You have ${left} left` : 'You have none left'}</span></div>
+    </div></div>`;
+  }
   function phone(key) {
     return function (el, S) {
       const p = S.pub,
@@ -1050,7 +1084,7 @@
           `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'Tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       const PP = p.P || ['p1', 'p2'],
-        sc = PH
+        sc = PH || (L.onePhone && key === 'ornament')
           ? ''
           : PP.length > 2
             ? (() => {
@@ -1070,10 +1104,11 @@
         const turn = p.stats && p.stats.turn,
           mine = turn === me;
         motionFor(key, p.phase === 'play');
-        return paint(
-          el,
-          `${sc}${L.motion.avail && !L.motion.ok && mine ? '<button class="btn ghost" data-a="motion-on">Turn on motion: swing your phone to toss</button>' /* mot1 */ /* mine */ : ''}<div class="xpad xorn ${mine ? 'go' : ''}" data-xpad="toss" style="--pc:${COL[me]}"><i class="xbau"></i><b>${mine ? 'Swipe up to toss' : turn ? esc(S.names[turn]) + ' is tossing' : '...'}</b><span>${p.stats && p.stats.left ? 'You have ' + (p.stats.left[me] || 0) + ' left' /* left */ : ''}</span></div>`,
-        );
+        const ask =
+          L.motion.avail && !L.motion.ok && mine
+            ? '<button class="btn ghost" data-a="motion-on">Toss by swinging your phone</button>'
+            : '';
+        return paint(el, `${sc}${ask}${ornamentPad(S, me, turn, mine)}`);
       }
       const mot =
         L.motion.avail && !L.motion.ok
@@ -1217,12 +1252,13 @@
     const dx = (e.clientX - sw.x) / innerHeight,
       dy = (e.clientY - sw.y) / innerHeight;
     L.g('aim', { x: dx * 2, y: dy * 2 });
-    const pad = document.querySelector('.xpad.xorn');
+    const pad = document.querySelector('.orn-pad.go');
     if (pad) {
       const pw = dy < -0.05 ? Math.max(0.15, Math.min(1, Math.hypot(dx * 2, dy * 2))) : 0;
       pad.style.setProperty('--pw', pw);
+      pad.style.setProperty('--turn', `${Math.max(-50, Math.min(50, (Math.atan2(dx, -dy) * 180) / Math.PI))}deg`);
       pad.classList.toggle('aim', pw > 0);
-      const sp = pad.querySelector('span');
+      const sp = pad.querySelector('.orn-say span');
       if (sp && pw)
         sp.textContent =
           pw > 0.85 ? 'Full power: top of the tree' : pw > 0.5 ? 'Medium: middle hooks' : 'Soft: low hooks';
@@ -1235,6 +1271,7 @@
       if (dy < -0.05) {
         L.g('toss', { x: dx * 2, y: dy * 2 });
         L.buzz(20);
+        document.querySelector('.orn-pad.go')?.classList.add('thrown');
       }
       sw = null;
     }

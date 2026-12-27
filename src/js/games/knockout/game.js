@@ -1,5 +1,5 @@
 /* KNOCKOUT (both aim all pucks in secret, then everything slides at once; knock them off the ice) */
-const KO = { PR: 4.6, VMAX: 95, FR: 0.986, DT: 1 / 60 };
+const KO = { PR: 4.6, VMAX: 95, FR: 0.986, DT: 1 / 60, REVEAL: 1000 }; // REVEAL: both players' aims show this long before the crash
 function koSim(pk, a1, a2, R) {
   const P = [];
   for (const p of ['p1', 'p2'])
@@ -52,7 +52,7 @@ function koSim(pk, a1, a2, R) {
         b.out = s + 1;
       }
     if (s % 2 === 0) frames.push(P.map(b => [b.x, b.y, b.out ? 1 : 0]));
-    if (s > 30 && P.every(b => b.out || Math.hypot(b.vx, b.vy) < 0.6)) break;
+    if (s > 30 && P.every(b => b.out || Math.hypot(b.vx, b.vy) < 1.5)) break;
   }
   const out = { p1: (pk.p1 || []).map(() => null), p2: (pk.p2 || []).map(() => null) };
   for (const b of P) out[b.p][b.i] = b.out ? null : [Math.round(b.x * 100) / 100, Math.round(b.y * 100) / 100];
@@ -214,18 +214,18 @@ TCVD.knock = {
       S.seenK = g.last.k;
       const L = g.last,
         r = koSim(L.pk, L.a1, L.a2, L.R);
-      S.play = { r, t0: performance.now(), R: L.R, hits: 0 };
+      S.play = { r, t0: performance.now() + KO.REVEAL, R: L.R, hits: 0, aims: L };
       S.aims = {};
     }
   },
   /* p2 sees the board flipped so their pucks are at the bottom */
   m(S, x, y) {
-    const oy = (S.H - 100) / 2;
-    return me === 'p2' ? [100 - x, oy + 100 - y] : [x, oy + y];
+    const s = me === 'p2' ? -1 : 1;
+    return [50 + (x - 50) * s, S.H * 0.47 + (y - 50) * s * IceFloe.TILT];
   },
   w(S, p) {
-    const oy = (S.H - 100) / 2;
-    return me === 'p2' ? { x: 100 - p.x, y: 100 - (p.y - oy) } : { x: p.x, y: p.y - oy };
+    const s = me === 'p2' ? -1 : 1;
+    return { x: 50 + (p.x - 50) * s, y: 50 + ((p.y - S.H * 0.47) / IceFloe.TILT) * s };
   },
   down(S, p) {
     const g = S.g;
@@ -275,68 +275,26 @@ TCVD.knock = {
       P = S.play;
     {
       const wg = c.createLinearGradient(0, 0, 0, H);
-      wg.addColorStop(0, '#0B3B6E');
-      wg.addColorStop(1, '#06244A');
+      wg.addColorStop(0, '#6CCBF2');
+      wg.addColorStop(0.55, '#3AA6E0');
+      wg.addColorStop(1, '#2786C8');
       c.fillStyle = wg;
-      c.fillRect(0, 0, 100, H);
-      c.strokeStyle = 'rgba(120,190,255,.16)';
-      c.lineWidth = 0.5;
-      for (let i = 0; i < 18; i++) {
-        const y = ((i * H) / 18 + t / 90) % H;
-        c.beginPath();
-        for (let x = 0; x <= 100; x += 4) c.lineTo(x, y + Math.sin(x * 0.18 + i + t / 600) * 1.1);
-        c.stroke();
-      }
-    }
-    c.fillStyle = 'rgba(255,255,255,.0)';
-    if (0) c.fillStyle = 'rgba(255,255,255,.06)';
-    for (let i = 0; i < 14; i++) {
-      const x = (i * 37) % 100,
-        y = (i * 53 + t / 80) % H;
-      c.beginPath();
-      c.arc(x, y, 6 + (i % 3) * 3, 0, 7);
-      c.fill();
+      c.fillRect(-12, -12, 124, H + 24);
+      IceFloe.ripples(c, 112, H + 12, t, 0.16);
+      for (const [x, y, r, k] of [
+        [9, 0.09, 6, 1],
+        [90, 0.13, 7.5, 2],
+        [94, 0.84, 6.5, 3],
+        [7, 0.9, 7.5, 4],
+        [30, 0.04, 3.4, 5],
+        [66, 0.95, 4, 6],
+      ])
+        IceFloe.piece(c, 0, x + Math.sin(t / 3800 + k) * 1.2, H * y + Math.sin(t / 1300 + k) * 0.6, r);
     }
     const R = P ? P.R : g.R,
       ce = this.m(S, 50, 50);
-    const gr = c.createRadialGradient(ce[0], ce[1], R * 0.2, ce[0], ce[1], R);
-    gr.addColorStop(0, '#FFFFFF');
-    gr.addColorStop(0.75, '#E2F3FF');
-    gr.addColorStop(1, '#A9D8F8');
-    c.fillStyle = '#5EA9DE';
-    c.beginPath();
-    for (let k = 0; k <= 48; k++) {
-      const a = (k / 48) * Math.PI * 2,
-        rr = R * (1 + 0.035 * Math.sin(k * 5.3)) + 2.4;
-      c.lineTo(ce[0] + Math.cos(a) * rr, ce[1] + Math.sin(a) * rr * 0.98 + 1.6);
-    }
-    c.fill();
-    c.fillStyle = gr;
-    c.beginPath();
-    for (let k = 0; k <= 48; k++) {
-      const a = (k / 48) * Math.PI * 2,
-        rr = R * (1 + 0.035 * Math.sin(k * 5.3));
-      c.lineTo(ce[0] + Math.cos(a) * rr, ce[1] + Math.sin(a) * rr);
-    }
-    c.fill();
-    c.strokeStyle = '#2A2035';
-    c.lineWidth = 0.7;
-    c.stroke();
-    c.strokeStyle = 'rgba(110,170,220,.45)';
-    c.lineWidth = 0.35;
-    for (let k = 0; k < 6; k++) {
-      const a = k * 1.05 + 0.4;
-      c.beginPath();
-      c.moveTo(ce[0] + Math.cos(a) * R * 0.95, ce[1] + Math.sin(a) * R * 0.95);
-      c.lineTo(ce[0] + Math.cos(a + 0.15) * R * 0.7, ce[1] + Math.sin(a + 0.15) * R * 0.7);
-      c.lineTo(ce[0] + Math.cos(a - 0.05) * R * 0.55, ce[1] + Math.sin(a - 0.05) * R * 0.55);
-      c.stroke();
-    }
-    c.strokeStyle = 'rgba(140,200,238,.5)';
-    c.lineWidth = 0.4;
-    c.beginPath();
-    c.arc(ce[0], ce[1], R * 0.55, 0, 7);
-    c.stroke();
+    IceFloe.floe(c, 0, ce[0], ce[1], R, '#3AA6E0', t);
+    if (S.br && !IceFloe.breakOff(c, 0, ce[0], ce[1], 1, S.br, performance.now())) S.br = null;
     const PI = window.GNART || {},
       pgImg = k => {
         TCVD.knock._im = TCVD.knock._im || {};
@@ -422,9 +380,17 @@ TCVD.knock = {
       c.fill();
       c.globalAlpha = 1;
     };
+    const tint = p => (this.pink(p) ? '#F2559A' : '#3D7BEA');
+    const arrow = (q, v, col) => {
+      const [X, Y] = this.m(S, q[0], q[1]),
+        s = me === 'p2' ? -1 : 1,
+        L = (Math.hypot(v[0], v[1]) / KO.VMAX) * 22,
+        ang = Math.atan2(v[1] * s * IceFloe.TILT, v[0] * s);
+      IceFloe.arrow(c, X, Y, ang, KO.PR + L, 0.95, col, KO.PR * 0.6);
+    };
     if (window.__wkKoWater) __wkKoWater(c, S, t, puck);
     if (P) {
-      const el = (performance.now() - P.t0) / 1000,
+      const el = Math.max(0, (performance.now() - P.t0) / 1000),
         ff = el / (KO.DT * 2),
         fi = Math.floor(ff),
         F = P.r.frames,
@@ -472,32 +438,10 @@ TCVD.knock = {
       }
       P.sp.forEach(z => {
         if (!z) return;
-        const u = (ff - z.o - 8) / 22;
+        const u = (ff - z.o - 8) / 34;
         if (u < 0 || u > 1) return;
         const [X, Y] = this.m(S, z.x + z.vx * 6.4, z.y + z.vy * 6.4);
-        c.save();
-        c.lineWidth = 0.7 * (1 - u) + 0.1;
-        c.strokeStyle = `rgba(255,255,255,${(1 - u) * 0.9})`;
-        for (const g2 of [1, 0.55]) {
-          c.beginPath();
-          c.ellipse(X, Y, (1.5 + u * 7) * g2, (0.8 + u * 3.6) * g2, 0, 0, 7);
-          c.stroke();
-        }
-        c.fillStyle = `rgba(225,244,255,${1 - u * u})`;
-        for (let i = 0; i < 9; i++) {
-          const a = i * 0.7 + 0.2,
-            d = u * (4 + (i % 3) * 1.6);
-          c.beginPath();
-          c.arc(
-            X + Math.cos(a) * d,
-            Y + Math.sin(a) * d * 0.5 - Math.sin(u * Math.PI) * (3 + (i % 4) * 1.5),
-            0.75 * (1 - u * 0.6),
-            0,
-            7,
-          );
-          c.fill();
-        }
-        c.restore();
+        IceFloe.splash(c, X, Y + 3, KO.PR, u);
       });
       const hs = (F.hit || []).filter(s => s / 2 <= fi).length;
       if (hs > P.hits) {
@@ -534,8 +478,20 @@ TCVD.knock = {
         } else puck(q[0], q[1], p, 1, 1, mo);
       });
       if (window.__wkKoTop) __wkKoTop(c, S, P, ff);
-      if (fi >= F.length + 40) {
+      if (performance.now() < P.t0) {
+        const pop = 1 - Math.pow(1 - Math.min(1, (performance.now() - P.t0 + KO.REVEAL) / 400), 3);
+        for (const [p, aims] of [
+          ['p1', P.aims.a1],
+          ['p2', P.aims.a2],
+        ])
+          (P.aims.pk[p] || []).forEach((q, i) => {
+            const v = aims && aims[i];
+            if (q && v && (v[0] || v[1])) arrow(q, [v[0] * pop, v[1] * pop], tint(p));
+          });
+      }
+      if (fi >= F.length + 24) {
         S.play = null;
+        if (P.R > g.R) S.br = { t: performance.now(), R0: P.R, R1: g.R };
         try {
           gnFx('swish', { vol: 0.5 });
         } catch (e) {
@@ -548,31 +504,11 @@ TCVD.knock = {
       (g.pk[p] || []).forEach(q => {
         if (q) puck(q[0], q[1], p, 1, 1);
       });
-    /* my aim arrows */ const arrow = (q, v, col) => {
-      const [X, Y] = this.m(S, q[0], q[1]),
-        s = me === 'p2' ? -1 : 1,
-        L = (Math.hypot(v[0], v[1]) / KO.VMAX) * 22,
-        ang = Math.atan2(v[1] * s, v[0] * s);
-      c.strokeStyle = col;
-      c.fillStyle = col;
-      c.lineWidth = 1.3;
-      c.beginPath();
-      c.moveTo(X, Y);
-      const ex = X + Math.cos(ang) * (KO.PR + L),
-        ey = Y + Math.sin(ang) * (KO.PR + L);
-      c.lineTo(ex, ey);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(ex + Math.cos(ang) * 2.2, ey + Math.sin(ang) * 2.2);
-      c.lineTo(ex + Math.cos(ang + 2.3) * 2.2, ey + Math.sin(ang + 2.3) * 2.2);
-      c.lineTo(ex + Math.cos(ang - 2.3) * 2.2, ey + Math.sin(ang - 2.3) * 2.2);
-      c.fill();
-    };
     const mine = g['a' + me];
     (g.pk[me] || []).forEach((q, i) => {
       if (!q) return;
       const v = mine ? mine[i] : S.aims[i];
-      if (v && (v[0] || v[1])) arrow(q, v, '#FFD60A');
+      if (v && (v[0] || v[1])) arrow(q, v, tint(me));
     });
     if (S.drag) {
       const q = g.pk[me][S.drag.i],
@@ -581,14 +517,14 @@ TCVD.knock = {
         len = Math.hypot(dx, dy);
       if (len > 2) {
         const k = (Math.min(1, len / 28) * KO.VMAX) / len;
-        arrow(q, [dx * k, dy * k], '#fff');
+        arrow(q, [dx * k, dy * k], tint(me));
       }
     }
     if (g.status === 'active' && !g['a' + me] && !Object.keys(S.aims).length && !S.drag) {
       c.font = mgFont(3.6, 900);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      const y4 = (H - 100) / 2 + 50,
+      const y4 = H * 0.47,
         w4 = c.measureText('Pull back, then let go').width + 8;
       c.fillStyle = 'rgba(42,45,58,.88)';
       c.beginPath();
@@ -604,7 +540,7 @@ TCVD.knock = {
           [X4, Y4] = this.m(S, q4[0], q4[1]);
         c.save();
         c.globalAlpha = z4 > 0.8 ? (1 - z4) / 0.2 : 1;
-        arrow(q4, [0, -s4 * KO.VMAX * 0.6 * k4], '#E0317D');
+        arrow(q4, [0, -s4 * KO.VMAX * 0.6 * k4], tint(me));
         c.fillStyle = 'rgba(255,255,255,.95)';
         c.strokeStyle = '#2A2D3A';
         c.lineWidth = 0.8;

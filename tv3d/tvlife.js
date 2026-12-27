@@ -2820,6 +2820,13 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
     }
     paint(V.el.querySelector('.lfnext'), nx ? `<b>Coming up for ${esc(who)}:</b> ${esc(nx)}` : '');
     V.el.querySelector('.lfnext').classList.toggle('road-question', !nx);
+    /* no wheel while someone picks a road, a job or a house: it would cover the signs */
+    V.el
+      .querySelector('.lfwheel')
+      .classList.toggle(
+        'away',
+        !p.busy && p.phase === 'play' && (!p.pl[p.turn].path || (!!p.offer && p.offer.k !== 's2w')),
+      );
     paint(
       V.el.querySelector('.lflog'),
       (hsp ? (p.log || []).slice(0, -1) : p.log || [])
@@ -2923,6 +2930,29 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
   }
 
   const ui = { pick: null, buy: false, spunAt: 0, wang: 0 };
+  /* While others drive: your car with your family in it, what you have, and where everyone is on the road */
+  function lifeSoFar(S, me, v) {
+    const p = S.pub,
+      N = S.names || {},
+      family = [v.married ? 'Married' : v.kids ? '' : 'Just you', v.kids ? v.kids + (v.kids === 1 ? ' kid' : ' kids') : ''].filter(
+        Boolean,
+      ),
+      facts = [
+        ['Family', family.join(', ')],
+        ['Home', v.house ? esc(v.house.n) : 'Renting'],
+      ],
+      after = p.P.slice(p.P.indexOf(p.turn) + 1).concat(p.P.slice(0, p.P.indexOf(p.turn))),
+      next = after.find(q => q !== p.turn && !p.pl[q].retired),
+      when = q => (q === p.turn ? ' <b>Up now</b>' : q === next ? ' <b>Next</b>' : ''),
+      along = q => (p.pl[q].retired ? 100 : Math.max(0, Math.min(97, (((p.pl[q].pos ?? -1) + 1) / 80) * 100)));
+    return `<section class="life-so-far"><h3>Your life so far</h3>
+      <div class="life-top"><span class="life-car">${lpCarSvg(me, v, { ...lpLookDef(me), car: colOf(S, me) })}</span>
+      <dl>${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
+      <div class="life-road"><span class="life-end">Retire</span>${p.P.map(
+        q =>
+          `<div class="life-lane${along(q) > 55 ? ' far' : ''}" style="--pc:${colOf(S, q)};--at:${along(q).toFixed(1)}"><i>${L.av(q)}</i><span>${q === me ? 'You' : esc(N[q] || q)}${when(q)}</span></div>`,
+      ).join('')}</div></section>`;
+  }
   function phone(el, S) {
     const p = S.pub,
       me = L.seat,
@@ -2933,6 +2963,8 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         el,
         `<div class="lfph"><div class="lfwait">${L.laviSVG('idle')}<b>Watch the TV</b><span>This game is for the players who started it.</span></div></div>`,
       );
+    // on one phone the picture above already says who is driving
+    const besideLife = waiting => (L.onePhone ? '' : waiting) + lifeSoFar(S, me, v);
     const mine = p.phase === 'play' && p.turn === me,
       bsp =
         p.phase === 'play' &&
@@ -2972,12 +3004,12 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
         return `<button data-a="lf-s2w" data-n="${n}" class="${q === me ? 'mine' : ''}" style="--pc:${q ? colOf(S, q) : '#ccc'}" ${q || have >= want ? 'disabled' : ''}>${n}${q && q !== me ? `<small>${esc(N[q] || q)}</small>` : ''}</button>`;
       }).join('')}</div>`;
     } else if (bdr)
-      body = `<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? (L.onePhone ? 'Your turn is next!' : 'Watch the TV. You are next!') : 'Watch the TV to see where the car stops.'}</span></div>`;
+      body = besideLife(`<div class="lfwait">${L.av(bdr)}<b>${bdr === me ? 'You are driving!' : esc(N[bdr] || bdr) + ' is driving'}</b><span>${mine && bdr !== me ? (L.onePhone ? 'Your turn is next!' : 'Watch the TV. You are next!') : 'Watch the TV to see where the car stops.'}</span></div>`);
     else if (!mine) {
       const t = p.turn;
-      body = `<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : L.onePhone ? 'Your turn is coming.' : 'Watch the TV. Your turn is coming.'}</span></div>`;
+      body = besideLife(`<div class="lfwait">${L.av(t)}<b>${esc(N[t] || t)}’s turn</b><span>${v.retired ? 'You’re retired. Enjoy the show on the TV.' : L.onePhone ? 'Your turn is coming.' : 'Watch the TV. Your turn is coming.'}</span></div>`);
     } else if (p.busy)
-      body = `<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(
+      body = besideLife(`<div class="lfwait">${L.av(me)}<b>Watch the TV</b><span>${esc(
         String(p.msg || '')
           .replace(/^\S+ spun \d+\. /, '')
           .replace(
@@ -2992,7 +3024,7 @@ html.ph:has(.lfph),html.ph:has(.lfph) body{background:linear-gradient(180deg,#43
             ),
             'You $1 ',
           ),
-      )}</span></div>`;
+      )}</span></div>`);
     else if (!v.path)
       body = `<p class="lfq">Choose your road</p><div class="lfopts"><button class="lfopt" data-a="lf-path" data-v="college"><i>🎓</i><span><b>College</b><small>Borrow $100K. Degree careers pay the most.</small></span></button><button class="lfopt" data-a="lf-path" data-v="career"><i>💼</i><span><b>Career</b><small>Start working right away. No loans.</small></span></button></div>`;
     else if (p.offer) {
