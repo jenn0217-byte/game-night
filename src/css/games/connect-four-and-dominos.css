@@ -73,6 +73,20 @@ body.gn-chres #view .c4scene .row {
 .c4glow.on {
   transition: left 0.06s linear !important;
 }
+.c4scene.can .c4ghost.idle {
+  left: 44.15%;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c4scene.can .c4ghost.idle {
+    animation: c4-wait 1.5s ease-in-out infinite;
+  }
+}
+@keyframes c4-wait {
+  50% {
+    translate: 0 -12%;
+  }
+}
 /* landing marker in the aiming player's own colour */
 .c4land.p1 {
   background: radial-gradient(

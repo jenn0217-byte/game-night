@@ -2110,6 +2110,11 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     /* case so far: only what everyone at the table heard */
     {
       const lines = [];
+      // one line of the case: who asked, the three pictures, how it ended
+      const note = (e, end, tone) => {
+        const [who, what, where] = e.ask;
+        return `<div class="case-note ${tone}"><div class="by" style="--c:${colOf(S, e.by)}">${L.av(e.by)}<b>${nm(S, e.by)}</b></div><div class="three"><i>${kqPawn(SUS_COL[+who.slice(1)])}</i><i>${kqWpnArt(+what.slice(1), G0)}</i><u>${esc(cname(where))}</u></div><div class="end">${end}</div></div>`;
+      };
       const ev = [
         ...(p.log || []).map(e => ({ n: e.n, t: 's', e })),
         ...(p.accs || []).map(a => ({ n: 1000 + a.n, t: 'a', e: a })),
@@ -2118,22 +2123,28 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
         .slice(-4)
         .reverse()
         .forEach(e => {
-          const [a, b, c] = e.ask;
+          const picking = p.pending && p.pending.n === e.n;
           lines.push(
-            `<div class="ln"><b>${nm(S, e.by)}</b> asked ${esc(short(a))} + ${esc(short(b))} + ${esc(short(c))}. ${e.from ? `<b>${esc(nameOf(S, e.from))}</b> showed a card.` : e.none ? '<b>Nobody</b> could show one!' : p.pending && p.pending.n === e.n ? `<b>${nm(S, p.pending.from)}</b> is picking a card…` : 'Waiting…'}</div>`,
+            note(
+              e,
+              e.from
+                ? `<b>${esc(nameOf(S, e.from))}</b> showed a card`
+                : e.none
+                  ? '<b class="hot">Nobody could!</b>'
+                  : picking
+                    ? `<b>${nm(S, p.pending.from)}</b> is picking…`
+                    : 'Waiting…',
+              e.none ? 'hot' : '',
+            ),
           );
         });
       (p.accs || [])
         .filter(a => !a.ok && !cqHush(p, a.by))
         .slice(-2)
-        .forEach(a =>
-          lines.unshift(
-            `<div class="ln"><b>${nm(S, a.by)}</b> accused ${esc(short(a.ask[0]))} + ${esc(short(a.ask[1]))} + ${esc(short(a.ask[2]))}. <b style="color:#ff8a8a">Wrong!</b></div>`,
-          ),
-        );
+        .forEach(a => lines.unshift(note(a, '<b class="bad">Wrong accusation</b>', 'bad')));
       paint(
         R0.querySelector('.cqcase .lns'),
-        lines.slice(0, 5).join('') ||
+        lines.slice(0, 4).join('') ||
           '<div class="cqq3"><div><i>?</i><b>Who</b></div><div><i>?</i><b>With what</b></div><div><i>?</i><b>Where</b></div></div><div class="none">No suggestions yet. Walk into a room to make one.</div>',
       );
     }
@@ -2242,14 +2253,14 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     moments(S);
   }
   /* big moments over the board */
-  const ccH = (cat, img, name, extra, fit) =>
-    `<div class="cqcc ${extra || ''}"><div class="cat">${cat}</div><div class="pic">${img ? `<img class="${fit ? 'fit' : ''}" src="${img}" alt="">` : ''}</div><h2>${esc(name)}</h2></div>`;
+  const ccH = (cat, img, name, extra, fit, drawn) =>
+    `<div class="cqcc ${extra || ''}"><div class="cat">${cat}</div><div class="pic">${img ? `<img class="${fit ? 'fit' : ''}" src="${img}" alt="">` : drawn || ''}</div><h2>${esc(name)}</h2></div>`;
   const cardFor = (c, extra) =>
     c[0] === 's'
-      ? ccH('SUSPECT', V.photos[c], cname(c), extra, 1)
+      ? ccH('SUSPECT', V.photos[c], cname(c), extra, 1, cardArt(c))
       : c[0] === 'w'
-        ? ccH('WEAPON', V.photos[c], cname(c), extra, 1)
-        : ccH('ROOM', V.roomPh[c] || (V.roomPh[c] = roomPhoto(+c.slice(1))), cname(c), extra);
+        ? ccH('WEAPON', V.photos[c], cname(c), extra, 1, cardArt(c))
+        : ccH('ROOM', V.roomPh[c] || (V.roomPh[c] = roomPhoto(+c.slice(1))), cname(c), extra, 0, cardArt(c));
   function showMo(h, key) {
     if (V.moK !== key) {
       V.moK = key;
@@ -2496,6 +2507,27 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
       : c[0] === 'w'
         ? kqWpnArt(+c.slice(1), G0)
         : kqRoomPic(G0, +c.slice(1)));
+  // the mansion with every pawn on it; your own pawn stands in front, bigger
+  function mapView(p, me, R) {
+    const at = spots(p);
+    const pawns = Object.keys(p.tok)
+      .filter(id => at[id] && ownerOf(p, id))
+      .sort((a, b) => (a === p.who[me]) - (b === p.who[me]))
+      .map(
+        id =>
+          `<span class="${id === p.who[me] ? 'me' : 'pal'}" style="left:${((at[id][0] / W0) * 100).toFixed(1)}%;top:${((at[id][1] / H0) * 100).toFixed(1)}%">${kqPawn(SUS_COL[+id.slice(1)])}</span>`,
+      )
+      .join('');
+    return `<div class="cqmini" ${R ? 'data-a="cq-tapb"' : ''}><svg viewBox="0 0 ${W0} ${H0}">${boardArt()}${R ? litSvg(R) : ''}</svg>${pawns}</div>`;
+  }
+  // under every page: the cards you hold and how far your case has come
+  function handStrip(pv, K) {
+    const left = cat =>
+      CLUE_THEMES.manor[cat].filter((_, i) => !K[cat + i] && (pv.notes || {})[cat + i] !== 'x').length;
+    const count = (n, one, many) => `<span><b>${n}</b> ${n === 1 ? one : many}</span>`;
+    return `<button class="cqleft" data-a="cq-tab" data-t="note" aria-label="Open my notebook">${count(left('s'), 'suspect', 'suspects')}${count(left('w'), 'weapon', 'weapons')}${count(left('r'), 'room', 'rooms')}<em>left</em></button>
+    <div class="cqmine"><h4>Your cards</h4><div>${(pv.hand || []).map(c => `<span class="${c[0]}"><i>${phArt(c)}</i>${esc(c[0] === 's' ? susN(c) : cname(c))}</span>`).join('')}</div></div>`;
+  }
   function phone(el, S) {
     const p = S.pub,
       me = L.seat,
@@ -2543,17 +2575,16 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     } else if (!mine) {
       const t = p.turn,
         last = p.log[p.log.length - 1];
-      body = `<div class="cqwait">${L.av(t)}<b>${p.out[me] ? 'You made a wrong accusation' : esc(N[t] || t) + '’s turn'}</b><span>${p.out[me] ? 'You can’t win now, but you still show cards when asked.' : p.step === 'show' && p.pending ? `${esc(N[p.pending.from] || '')} is showing ${esc(N[p.pending.by] || '')} a card` : 'Watch the TV.'}</span></div>${last && p.sug && last.n === p.sug.n ? `<p class="cqhint">${esc(N[last.by] || '')} asked: ${esc(cname(last.ask[0]))}, in the ${esc(cname(last.ask[2]))}, with the ${esc(cname(last.ask[1]))}.</p>` : ''}`;
+      body = `<div class="cqwait">${L.av(t)}<b>${p.out[me] ? 'You made a wrong accusation' : esc(N[t] || t) + '’s turn'}</b><span>${p.out[me] ? 'You can’t win now, but you still show cards when asked.' : p.step === 'show' && p.pending ? `${esc(N[p.pending.from] || '')} is showing ${esc(N[p.pending.by] || '')} a card` : 'Watch the TV.'}</span></div>${last && p.sug && last.n === p.sug.n ? `<div class="cqasked"><b>${esc(N[last.by] || '')} asked</b><div>${last.ask.map(c => `<span class="${c[0]} ${K[c] ? 'kn' : ''}"><i>${phArt(c)}</i>${esc(c[0] === 's' ? susN(c) : cname(c))}</span>`).join('')}</div></div>` : ''}`;
     } else {
       const here = p.tok[p.who[me]],
         inRoom = here[0] === 'r',
         ri = inRoom ? +here.slice(1) : -1;
       if (p.step === 'roll')
-        body = `<p class="cqq">Your turn!</p><p class="cqhint">${inRoom ? `You're in the ${esc(cname(here))}` : 'You are in a hallway'}</p><button class="cqbtn" data-a="cq-roll"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:4px"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff"/><g fill="#E0317D"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g></svg>Roll the dice</button>${inRoom && PASSAGE[ri] != null ? `<button class="cqbtn alt" data-a="cq-passage"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:6px"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="#E0317D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Secret passage to the ${esc(cname('r' + PASSAGE[ri]))}</button>` : ''}${inRoom && p.pulledIn[me] === here ? `<button class="cqbtn alt" data-a="cq-stay">Stay here and suggest</button>` : ''}<button class="cqbtn pink" data-a="cq-accuse">Make an accusation</button>`;
+        body = `<p class="cqq">Your turn!</p><p class="cqhint">${inRoom ? `You're in the ${esc(cname(here))}` : 'You are in a hallway'}</p><button class="cqbtn" data-a="cq-roll"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:4px"><rect x="2" y="2" width="20" height="20" rx="5" fill="#fff"/><g fill="#E0317D"><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="7.5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g></svg>Roll the dice</button>${inRoom && PASSAGE[ri] != null ? `<button class="cqbtn alt" data-a="cq-passage"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" style="vertical-align:-5px;margin-right:6px"><path d="M3 20h5v-5h5v-5h5V5h3" fill="none" stroke="#E0317D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Secret passage to the ${esc(cname('r' + PASSAGE[ri]))}</button>` : ''}${inRoom && p.pulledIn[me] === here ? `<button class="cqbtn alt" data-a="cq-stay">Stay here and suggest</button>` : ''}${L.onePhone ? '' : mapView(p, me)}<button class="cqbtn pink" data-a="cq-accuse">Make an accusation</button>`;
       else if (p.step === 'move') {
-        const R = pv.reach || { cells: [], rooms: [] },
-          sp = spots(p)[p.who[me]] || [0, 0];
-        body = `<p class="cqq">You rolled ${p.roll}!</p><p class="cqhint">${R.rooms.length ? 'Glowing rooms are ones you can reach. Or tap a glowing square.' : 'Tap a glowing square to walk there.'}</p><div class="cqmini" data-a="cq-tapb"><svg viewBox="0 0 ${W0} ${H0}">${boardArt()}${litSvg(R)}</svg><span class="me" style="left:${((sp[0] / W0) * 100).toFixed(1)}%;top:${((sp[1] / H0) * 100).toFixed(1)}%">${kqPawn(SUS_COL[+p.who[me].slice(1)])}</span></div>${R.rooms.map(i => `<button class="cqbtn" data-a="cq-move" data-k="r${i}">Go to the ${esc(cname('r' + i))}</button>`).join('')}${!R.rooms.length && !R.cells.length ? '<button class="cqbtn" data-a="cq-end">End turn</button>' : ''}<button class="cqbtn pink" data-a="cq-accuse">Make an accusation</button>`;
+        const R = pv.reach || { cells: [], rooms: [] };
+        body = `<p class="cqq">You rolled ${p.roll}!</p><p class="cqhint">${R.rooms.length ? 'Glowing rooms are ones you can reach. Or tap a glowing square.' : 'Tap a glowing square to walk there.'}</p>${mapView(p, me, R)}${R.rooms.map(i => `<button class="cqbtn" data-a="cq-move" data-k="r${i}">Go to the ${esc(cname('r' + i))}</button>`).join('')}${!R.rooms.length && !R.cells.length ? '<button class="cqbtn" data-a="cq-end">End turn</button>' : ''}<button class="cqbtn pink" data-a="cq-accuse">Make an accusation</button>`;
       } else if (p.step === 'suggest')
         body = `<p class="cqq">In the ${esc(cname(here))}…</p><div class="lab">Suspect</div>${grid('s', ui.s, 'cq-ps', K)}<div class="lab">Weapon</div>${grid('w', ui.w, 'cq-pw', K)}<button class="cqbtn" data-a="cq-suggest" ${ui.s && ui.w ? '' : 'disabled'}>Suggest it!</button><div class="cqrow"><button class="cqbtn alt" data-a="cq-end">Skip</button><button class="cqbtn pink" data-a="cq-accuse">Accuse</button></div>`;
       else if (p.step === 'show')
@@ -2566,7 +2597,9 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     const hd = p.who[me]
       ? `<div class="cqhd" style="--c:${colOf(S, me)}">${L.av(me)}<div><b>${esc(N[me] || me)}</b><small>Clue · ${esc(myS)}</small></div><span class="pw">${kqPawn(SUS_COL[+p.who[me].slice(1)])}</span></div>`
       : '';
-    paint(el, `<div class="cqph">${tabs}${body}</div>`);
+    const strip =
+      p.phase === 'play' && ui.tab === 'play' && !ui.acc && !pv.canShow && p.step !== 'suggest' ? handStrip(pv, K) : '';
+    paint(el, `<div class="cqph">${tabs}${body}${strip}</div>`);
   }
   function notes(p, pv, K) {
     const N = (L.state && L.state.names) || {},
@@ -2702,6 +2735,33 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
 })();
 
 (function () {
+  const st = document.createElement('style');
+  st.id = 'look-clue-notes';
+  st.textContent = `
+html.tv .cqcase .case-note{background:#FFF5F9;border-radius:1rem;padding:.55rem .6rem .5rem;margin:0 0 .55rem;box-shadow:inset 0 0 0 .14rem #FFD6E7;color:#2A2D3A}
+html.tv .cqcase .case-note.hot{background:#FFE3EF;box-shadow:inset 0 0 0 .2rem #F2559A}
+html.tv .cqcase .case-note.bad{background:#F1EFF4;box-shadow:inset 0 0 0 .2rem #8A8496}
+.case-note .by{display:flex;align-items:center;gap:.45rem}.case-note .by b{font:600 1.6rem/1.1 "Lavi Display",Fredoka,sans-serif;color:#2A2D3A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .case-note .by .av{width:1.9rem!important;height:1.9rem!important;flex:none;border-radius:50%;border:0!important;background:#fff;box-shadow:0 0 0 .16rem var(--c);overflow:hidden}
+.case-note .three{display:flex;align-items:center;gap:.4rem;margin:.35rem 0 .25rem}.case-note .three i{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:.6rem;background:#fff;box-shadow:0 .1rem .3rem rgba(42,45,58,.16);flex:none}.case-note .three i svg{width:auto;height:2.7rem;max-width:2.8rem}
+.case-note .three u{flex:1;text-decoration:none;font:600 1.45rem/1.05 Fredoka,sans-serif;color:#2A2D3A}
+.case-note .end{font:500 1.35rem/1.2 Fredoka,sans-serif;color:#5F5866}.case-note .end b{font-weight:600;color:#2A2D3A}.case-note .end b.hot{color:#C2337A}.case-note .end b.bad{color:#B3261E}
+html.tv body .cqrest,html.tv body .cqest{width:22rem;background:#fff;border:.25rem solid #F2559A;color:#2A2D3A;padding:1.2rem 1.4rem;font:500 1.6rem/1.3 Fredoka,sans-serif;box-shadow:0 .8rem 2rem rgba(42,45,58,.25)}
+html.tv body .cqrest{right:1.6rem}html.tv body .cqest{left:1.6rem}
+html.tv body .cqrest h3,html.tv body .cqest h3{color:#C2337A;font:600 1.9rem/1.1 "Lavi Display",Fredoka,sans-serif}html.tv body .cqrest div{border-bottom-color:#FFD6E7}html.tv body .cqrest .bad{color:#B3261E}
+.cqcc .pic .cqrf,.cqcc .pic .cqrf svg{display:block;width:100%;height:100%}
+html.ph .cqmini .pal{position:absolute;width:5.4%;transform:translate(-50%,-78%);pointer-events:none}html.ph .cqmini .pal svg{display:block;width:100%;height:auto}
+.cqleft{display:flex;align-items:center;justify-content:center;gap:12px;border:0;border-radius:999px;padding:10px 14px;background:#fff;color:#2A2D3A;font:500 15px Fredoka,sans-serif;box-shadow:0 2px 8px rgba(194,58,120,.12)}.cqleft b{font-size:20px;font-weight:600;color:#C2337A}.cqleft em{font-style:normal}
+.cqmine,.cqasked{background:#fff;border-radius:20px;padding:10px 12px 12px;box-shadow:0 2px 8px rgba(194,58,120,.12)}
+.cqph .cqmine h4,.cqasked>b{display:block;margin:0 0 8px;text-align:center;font:600 16px Fredoka,sans-serif;letter-spacing:0;text-transform:none;color:#2A2D3A;opacity:1}
+.cqmine>div,.cqasked>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cqmine span,.cqasked span{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px/1.1 Fredoka,sans-serif;color:#2A2D3A;text-align:center}
+.cqmine i,.cqasked i{display:grid;place-items:center;width:72px;height:58px;border-radius:14px;background:#FFF0F6;box-shadow:inset 0 0 0 2px #FFC6DC;overflow:hidden}
+.cqmine i svg,.cqasked i svg{height:46px;width:auto;max-width:56px}.cqmine .r i>*,.cqasked .r i>*{width:100%;height:100%;max-width:none;object-fit:cover}
+.cqasked .kn i{opacity:.45}.cqasked .kn::after{content:"you know it";color:#7A6F7C;font-size:11px}`;
+  document.head.appendChild(st);
+})();
+(function () {
   try {
     if (document.getElementById('readable-tvclue-style')) return;
     var st = document.createElement('style');
@@ -2754,13 +2814,13 @@ html.ingame:has(.cqtv) #joinqr{transform:scale(.62);transform-origin:100% 100%;o
     if (document.getElementById('bdn-clue-css')) return;
     var st = document.createElement('style');
     st.id = 'bdn-clue-css';
-    st.textContent = `html:not(.tv) .cqmini .clit{fill:#FF4F9A;fill-opacity:.82;stroke:#fff;stroke-width:3;animation:bdnlit .8s ease-in-out infinite alternate}html:not(.tv) .cqmini .croom{fill:#FF4F9A;fill-opacity:.28;stroke:#fff;stroke-width:6;animation:bdnroom .8s ease-in-out infinite alternate}@keyframes bdnroom{to{stroke:#FF4F9A;fill-opacity:.5}}
-html:not(.tv) .cqph .lab{color:#8A3A60!important;text-shadow:none!important}
-html:not(.tv) .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #E3C9D6!important}
-html:not(.tv) .cqph .cqgot{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html:not(.tv) .cqph .cqgot>b{color:#C23A78!important}html:not(.tv) .cqph .cqgot>small{color:#6B4A5C!important}
-html:not(.tv) .cqph .cqgot .cqcard{padding:8px!important;border-radius:14px!important;text-align:center}html:not(.tv) .cqph .cqgot .cqcard>*{display:block;margin:2px auto}html:not(.tv) .cqph .cqgot .cqcard b{font-size:18px!important}html:not(.tv) .cqph .cqgot .cqcard *,html:not(.tv) .cqph .cqgot>div *,html:not(.tv) .cqph .cqhand>* *,html:not(.tv) .cqph .cqshows .cqshow *{color:#2A2D3A!important;text-shadow:none!important}@keyframes bdnlit{to{fill:#FFB3D3;fill-opacity:1}}
-html:not(.tv) .cqmini .me{width:8%!important;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}
-html:not(.tv) .cqph .cqbtn.pink[data-a=cq-accuse]{background:#fff!important;color:#8A3A60!important;box-shadow:inset 0 0 0 2px #F3B6D0!important;font-size:16px!important;padding:11px!important;margin-top:6px}
+    st.textContent = `html.ph .cqmini .clit{fill:#FF4F9A;fill-opacity:.82;stroke:#fff;stroke-width:3;animation:bdnlit .8s ease-in-out infinite alternate}html.ph .cqmini .croom{fill:#FF4F9A;fill-opacity:.28;stroke:#fff;stroke-width:6;animation:bdnroom .8s ease-in-out infinite alternate}@keyframes bdnroom{to{stroke:#FF4F9A;fill-opacity:.5}}
+html.ph .cqph .lab{color:#8A3A60!important;text-shadow:none!important}
+html.ph .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #E3C9D6!important}
+html.ph .cqph .cqgot{background:#fff!important;border-color:#F2559A!important;color:#2A2D3A!important}html.ph .cqph .cqgot>b{color:#C23A78!important}html.ph .cqph .cqgot>small{color:#6B4A5C!important}
+html.ph .cqph .cqgot .cqcard{padding:8px!important;border-radius:14px!important;text-align:center}html.ph .cqph .cqgot .cqcard>*{display:block;margin:2px auto}html.ph .cqph .cqgot .cqcard b{font-size:18px!important}html.ph .cqph .cqgot .cqcard *,html.ph .cqph .cqgot>div *,html.ph .cqph .cqhand>* *,html.ph .cqph .cqshows .cqshow *{color:#2A2D3A!important;text-shadow:none!important}@keyframes bdnlit{to{fill:#FFB3D3;fill-opacity:1}}
+html.ph .cqmini .me{width:8%!important;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}
+html.ph .cqph .cqbtn.pink[data-a=cq-accuse]{background:#fff!important;color:#8A3A60!important;box-shadow:inset 0 0 0 2px #F3B6D0!important;font-size:16px!important;padding:11px!important;margin-top:6px}
 html:not(.tv) .cqph .cqbtn[data-a=cq-roll]{font-size:28px!important;padding:26px!important}
 html.tv .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc{padding-left:7.9rem!important}
 html.tv .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .face{width:6.6rem!important;height:6.6rem!important}

@@ -37,21 +37,28 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .dumsg{padding:26px 28px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #F2559A;font-size:44px;font-weight:900;text-align:center;line-height:1.2}
 .dutv .dubd{position:absolute;left:60px;top:40px;width:1250px;height:1000px;display:grid;place-items:center}
 /* connect 4: real board = discs fall behind a blue front with round windows */
-.dutv .c4{position:relative;padding:26px;border-radius:44px;background:#1B3F9E;border:7px solid #2A2035;box-shadow:0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);margin-bottom:46px}
+.dutv .c4{--cs:122px;position:relative;margin-top:96px;padding:26px;border-radius:44px;background:#1B3F9E;border:7px solid #2A2035;box-shadow:0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);margin-bottom:46px}
 .dutv .c4::before,.dutv .c4::after{content:"";position:absolute;bottom:-62px;width:150px;height:66px;background:linear-gradient(180deg,#2B5FE0,#173A94);border:7px solid #2A2035;border-radius:0 0 26px 26px;z-index:-1}.dutv .c4::before{left:70px}.dutv .c4::after{right:70px}
-.dutv .c4d,.dutv .c4f{display:grid;grid-template-columns:repeat(7,136px);grid-auto-rows:136px}
+.dutv .c4d,.dutv .c4f{display:grid;grid-template-columns:repeat(7,var(--cs));grid-auto-rows:var(--cs)}
 .dutv .c4d{background:radial-gradient(circle at 50% 30%,#13265f,#0b1840);border-radius:22px;overflow:hidden}
-.dutv .c4f{position:absolute;inset:26px;border-radius:22px;background:linear-gradient(165deg,#5C97FF,#2C64EE 45%,#1F4FC9);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 57px,#000 58.5px) 0 0/136px 136px;mask:radial-gradient(circle at 50% 50%,transparent 57px,#000 58.5px) 0 0/136px 136px}
-.dutv .c4r{position:absolute;inset:26px;background:radial-gradient(circle at 50% 50%,transparent 56px,rgba(10,25,80,.55) 57px 62px,rgba(160,200,255,.35) 63px 65px,transparent 66px) 0 0/136px 136px;pointer-events:none}
+.dutv .c4f{position:absolute;inset:26px;border-radius:22px;background:linear-gradient(165deg,#5C97FF,#2C64EE 45%,#1F4FC9);-webkit-mask:radial-gradient(circle at 50% 50%,transparent 51px,#000 52.5px) 0 0/var(--cs) var(--cs);mask:radial-gradient(circle at 50% 50%,transparent 51px,#000 52.5px) 0 0/var(--cs) var(--cs)}
+.dutv .c4r{position:absolute;inset:26px;background:radial-gradient(circle at 50% 50%,transparent 50px,rgba(10,25,80,.55) 51px 55px,rgba(170,208,255,.55) 56px 58px,transparent 59px) 0 0/var(--cs) var(--cs);pointer-events:none}
 .dutv .c4d i{position:relative}
-.dutv .c4d i b{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 38px,rgba(0,0,0,.16) 39px 42px,transparent 43px),radial-gradient(circle at 34% 26%,#fff 0 5px,color-mix(in srgb,var(--pc) 45%,#fff) 12px,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -9px 0 rgba(0,0,0,.18)}
+.dutv .c4d i b{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 33px,rgba(0,0,0,.16) 34px 37px,transparent 38px),radial-gradient(circle at 34% 26%,#fff 0 5px,color-mix(in srgb,var(--pc) 45%,#fff) 12px,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -9px 0 rgba(0,0,0,.18)}
 .dutv .c4d i b.new{animation:c4drop var(--dt,.6s) linear}
 #dufx{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}#dufx .w{position:absolute;white-space:nowrap;line-height:1;font-family:"Lavi Display",Fredoka,ui-rounded,sans-serif;font-weight:600;color:var(--pc);-webkit-text-stroke:.2em #fff;paint-order:stroke;filter:drop-shadow(0 .06em .08em rgba(42,45,58,.45))}
-@keyframes c4drop{0%{transform:translateY(calc(var(--r) * -136px - 170px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
+@keyframes c4drop{0%{transform:translateY(calc(var(--r) * var(--cs) * -1 - 150px));animation-timing-function:cubic-bezier(.45,0,.9,.6)}62%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.5,1)}76%{transform:translateY(-34px);animation-timing-function:cubic-bezier(.5,0,.8,.5)}88%{transform:none}94%{transform:translateY(-9px)}100%{transform:none}}
 .dutv .c4.won i b:not(.win){filter:brightness(.86) saturate(.6);opacity:.72;transition:filter .4s .7s,opacity .4s .7s}
 .dutv .c4 i b.win{animation:c4win .7s .7s ease-in-out infinite alternate}
 @keyframes c4win{0%{transform:scale(1)}100%{transform:scale(.9);box-shadow:inset 0 0 0 9px #F2559A,0 0 34px 8px #F2559A}}
 .dutv .c4 i em{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 9px rgba(255,255,255,.85);margin:9px;opacity:0;animation:c4last .3s .75s forwards}@keyframes c4last{to{opacity:1}}
+.dutv .c4hov{position:absolute;left:26px;top:-112px;width:var(--cs);height:var(--cs);transform:translateX(calc(var(--c) * var(--cs)));transition:transform .16s cubic-bezier(.3,1.3,.5,1),opacity .2s;opacity:0}
+.dutv .c4hov.on{opacity:1}
+.dutv .c4hov b{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 33px,rgba(0,0,0,.16) 34px 37px,transparent 38px),radial-gradient(circle at 34% 26%,#fff 0 5px,color-mix(in srgb,var(--pc) 45%,#fff) 12px,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -9px 0 rgba(0,0,0,.18),0 10px 14px rgba(0,0,0,.35);animation:c4bob 1.5s ease-in-out infinite}
+.dutv .c4lit{position:absolute;left:26px;top:26px;bottom:26px;width:var(--cs);transform:translateX(calc(var(--c) * var(--cs)));transition:transform .16s,opacity .2s;opacity:0;border-radius:22px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.22));-webkit-mask:radial-gradient(circle at 50% 50%,transparent 51px,#000 52.5px) 0 0/var(--cs) var(--cs);mask:radial-gradient(circle at 50% 50%,transparent 51px,#000 52.5px) 0 0/var(--cs) var(--cs);pointer-events:none}
+.dutv .c4lit.on{opacity:1}
+@keyframes c4bob{50%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){.dutv .c4hov b{animation:none}}
 /* tic tac toe: marks are drawn with a pen stroke */
 .dutv .t3{position:relative;display:grid;grid-template-columns:repeat(3,280px);gap:24px;padding:30px;border-radius:40px;background:linear-gradient(160deg,#FFFDF6,#FFF0D2);border:7px solid #2A2035;box-shadow:0 14px 0 #2A2035,0 34px 60px rgba(0,0,0,.5)}
 .dutv .t3 i{height:280px;border-radius:26px;background:#F3E8D2;box-shadow:inset 0 7px 0 rgba(90,60,20,.12);display:grid;place-items:center;color:var(--pc)}
@@ -146,14 +153,25 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .duph .dutwo em{font-style:normal;font-size:24px;color:var(--pc);display:inline-grid;place-items:center;min-width:26px}.duph .dutwo em .duxo{width:26px;height:26px;margin:0}.duph .dutwo em u{width:24px;height:24px;border-radius:50%;background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 .duph .dupill{padding:12px 14px;border-radius:16px;background:#F4F0FA;font-weight:900;text-align:center;font-size:18px}
 .duph .dupill.go{background:#FFC1DA}
-.duph .c4p{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:8px;border-radius:16px;background:#3D7BFF}
-.duph .c4p button{aspect-ratio:1;border-radius:50%;border:0;background:#16224A;padding:0}
-.duph .c4p button b{display:block;width:100%;height:100%;border-radius:50%;background:var(--pc)}
-.duph .c4c{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.duph .c4c button{height:64px;border-radius:14px;border:3px solid #2A2035;background:var(--pc);color:#fff;font-size:26px;font-weight:900;padding:0}
-.duph .c4c button:disabled{opacity:.3}
-.duph .c4p button.tapc{box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}.duph .c4p button.lst b{box-shadow:inset 0 0 0 4px #fff}
-.duph .c4p button:disabled{opacity:1}
+.duph .c4p{--gap:5px;position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:var(--gap);padding:10px;border-radius:20px;background:linear-gradient(165deg,#5C97FF,#2C64EE 45%,#1F4FC9);border:3px solid #1B3F9E;box-shadow:0 6px 0 #1B3F9E,0 14px 22px rgba(27,63,158,.28);touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.duph .c4p i{position:relative;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#1b2f70,#0b1840);box-shadow:0 0 0 2px rgba(10,25,80,.45),0 2px 0 2px rgba(170,208,255,.55)}
+.duph .c4p i.aim{background:radial-gradient(circle at 50% 30%,#3D57A8,#1E3375)}
+.duph .c4p i.land{background:color-mix(in srgb,var(--mc) 45%,#0b1840);box-shadow:0 0 0 3px #fff}
+.duph .c4p i b,.duph .c4c em{display:block;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff 0 4%,color-mix(in srgb,var(--pc) 45%,#fff) 12%,var(--pc) 62%,color-mix(in srgb,var(--pc) 72%,#000));box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.duph .c4p i b{position:absolute;inset:0}
+.duph .c4p i b.lst::after{content:"";position:absolute;inset:3px;border-radius:50%;border:3px solid #fff}
+.duph .c4p i b.new{animation:c4fall .42s cubic-bezier(.5,0,.8,.7)}
+@keyframes c4fall{0%{transform:translateY(calc((var(--r) + 1) * -112%))}78%{transform:none}89%{transform:translateY(-10%)}100%{transform:none}}
+.duph .c4p.won i b:not(.win){opacity:.4}
+.duph .c4p.won i b.win{box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff;animation:c4beat .6s ease-in-out infinite alternate}
+@keyframes c4beat{to{transform:scale(.9)}}
+.duph .c4c{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:0 13px;height:58px;align-items:center}
+.duph .c4c button{height:52px;border:0;border-radius:14px;background:color-mix(in srgb,var(--pc) 14%,#fff);color:var(--pc);padding:0;display:grid;place-items:center}
+.duph .c4c button::before{content:"";width:12px;height:12px;border:solid currentColor;border-width:0 4px 4px 0;border-radius:2px;transform:translateY(-3px) rotate(45deg)}
+.duph .c4c button:disabled{opacity:.4}
+.duph .c4c em{position:absolute;left:calc(13px + (100% - 26px + 5px)/7*var(--c));top:4px;width:calc((100% - 56px)/7);aspect-ratio:1;pointer-events:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 5px 8px rgba(42,45,58,.3);transition:left .1s;opacity:0}
+.duph .c4c em.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.duph .c4p i b{animation:none!important}}
 .duph .duxo{width:70%;height:70%;margin:auto}.duph .ub button .duxo{width:84%;height:84%}.duph .ub .big .duxo{width:80%;height:80%}
 .duph .zoom{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--tc) 28%,#fff);border:4px solid var(--tc)}
 .duph .zoom button{aspect-ratio:1;border:0;border-radius:14px;background:#fff;color:var(--pc);padding:0;display:grid;place-items:center;box-shadow:0 3px 0 rgba(42,45,58,.16)}
@@ -561,6 +579,25 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       },
     };
   })();
+  // the disc waiting over the board follows the thumb on the phone
+  function hover(el, S, p, wait) {
+    const disc = el.querySelector('.c4hov'),
+      lit = el.querySelector('.c4lit');
+    clearTimeout(el.__hover);
+    const show = () => {
+      const now = L.state && L.state.key === 'tvc4' ? L.state.pub : p,
+        on = now.phase === 'play' && !now.over,
+        c = now.aim == null ? 3 : now.aim;
+      for (const x of [disc, lit]) x.style.setProperty('--c', c);
+      disc.style.setProperty('--pc', colOf(S, now.turn));
+      disc.classList.toggle('on', on);
+      lit.classList.toggle('on', on && now.aim != null);
+    };
+    if (wait) el.__hoverAt = Date.now() + wait;
+    const left = (el.__hoverAt || 0) - Date.now();
+    if (left > 0) el.__hover = setTimeout(show, left);
+    else show();
+  }
   const TV = {
     tvc4(el, S, p) {
       const win = new Set(p.line || []),
@@ -581,14 +618,15 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
         .join('');
       wrap(
         el,
-        `<div class="dubd"><div class="c4 ${win.size ? 'won' : ''}"><div class="c4d">${cells}</div><div class="c4f"></div><div class="c4r"></div></div></div>${side(S, p, 'tvc4', 'Four in a row wins', () => '', null, p.phase === 'play' ? turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Pick a column on your phone</small>' : wonMsg(S, p, 'connects four!'))}`,
+        `<div class="dubd"><div class="c4 ${win.size ? 'won' : ''}"><div class="c4d">${cells}</div><div class="c4f"></div><div class="c4lit"></div><div class="c4r"></div><div class="c4hov"><b></b></div></div></div>${side(S, p, 'tvc4', 'Four in a row wins', () => '', null, p.phase === 'play' ? turnMsg(S, p) + '<br><small style="font-size:32px;opacity:.8">Pick a column on your phone</small>' : wonMsg(S, p, 'connects four!'))}`,
       );
+      hover(el, S, p, go ? +dt * 1000 + 150 : 0);
       if (go && win.size)
         callOut(
           el,
           'Four in a row!',
           colOf(S, p.win),
-          0.13,
+          0.06,
           +dt * 1000 + 100,
           [...el.querySelectorAll('.c4d>i')].filter((e, i) => win.has(i)),
         );
@@ -1111,16 +1149,69 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     RPK = { id: '', v: '' };
   // when the big screen has shown who won: the phones say it only then
   const told = p => (p.at || 0) + 900;
+  // slide a thumb over the board: your disc follows it, here and on the big screen; let go to drop
+  const AIM = { board: null, c: null, sent: null };
+  function aimAt(c) {
+    const box = AIM.board && AIM.board.closest('.duph'),
+      p = L.state && L.state.pub;
+    AIM.c = c;
+    if (!box || !p || !p.b) return;
+    const disc = box.querySelector('.c4c em');
+    disc.classList.toggle('on', c != null);
+    if (c != null) disc.style.setProperty('--c', c);
+    let low = -1;
+    if (c != null) for (let row = 5; row >= 0 && low < 0; row--) if (!p.b[row * 7 + c]) low = row * 7 + c;
+    [...AIM.board.children].forEach((cell, i) => {
+      cell.classList.toggle('aim', c != null && i % 7 === c && !p.b[i]);
+      cell.classList.toggle('land', i === low);
+    });
+    if (c != null && c !== AIM.sent) {
+      AIM.sent = c;
+      L.g('aim', { c });
+    }
+  }
+  const columnAt = x => {
+    const r = AIM.board.getBoundingClientRect();
+    return Math.max(0, Math.min(6, Math.floor(((x - r.left - 10) / (r.width - 20)) * 7)));
+  };
+  document.addEventListener('pointerdown', e => {
+    const board = e.target.closest && e.target.closest('.duph .c4p.my');
+    if (!board || !e.isPrimary) return;
+    AIM.board = board;
+    AIM.sent = null;
+    aimAt(columnAt(e.clientX));
+  });
+  document.addEventListener('pointermove', e => {
+    if (!AIM.board || !e.isPrimary) return;
+    const c = columnAt(e.clientX);
+    if (c !== AIM.c) {
+      aimAt(c);
+      L.buzz && L.buzz(5);
+    }
+  });
+  const letGo = drop => e => {
+    if (!AIM.board || !e.isPrimary) return;
+    const c = AIM.c,
+      r = AIM.board.getBoundingClientRect(),
+      live = AIM.board.isConnected && e.clientY > r.top - 120 && e.clientY < r.bottom + 60;
+    aimAt(null);
+    AIM.board = null;
+    if (!drop || !live) return;
+    L.g('drop', { c });
+    L.buzz && L.buzz(15);
+  };
+  document.addEventListener('pointerup', letGo(true));
+  document.addEventListener('pointercancel', letGo(false));
   const PH = {
     tvc4(S, p, me, my) {
-      const full = c => !!p.b[c];
-      return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}>▼</button>`).join('')}</div><div class="c4p">${p.b
-        .map((s, i) => {
-          const c = i % 7,
-            ok = my && !full(c);
-          return `<button class="${ok ? 'tapc' : ''} ${i === p.last ? 'lst' : ''}" ${ok ? `data-a="du" data-v='{"a":"drop","c":${c}}'` : 'disabled'}>${s ? `<b style="--pc:${colOf(S, s)}"></b>` : ''}</button>`;
-        })
-        .join('')}</div>${my ? '<div class="hs" style="text-align:center">Tap a column to drop your disc</div>' : ''}`;
+      const full = c => !!p.b[c],
+        win = new Set(p.line || []);
+      return `<div class="c4c">${Array.from({ length: 7 }, (_, c) => `<button aria-label="Column ${c + 1}" style="--pc:${colOf(S, me)}" data-a="du" data-v='{"a":"drop","c":${c}}' ${!my || full(c) ? 'disabled' : ''}></button>`).join('')}<em style="--c:3;--pc:${colOf(S, me)}"></em></div><div class="c4p ${my ? 'my' : ''} ${win.size ? 'won' : ''}" style="--mc:${colOf(S, me)}">${p.b
+        .map(
+          (s, i) =>
+            `<i>${s ? `<b class="${i === p.last ? 'lst new' : ''} ${win.has(i) ? 'win' : ''}" style="--pc:${colOf(S, s)};--r:${Math.floor(i / 7)}"></b>` : ''}</i>`,
+        )
+        .join('')}</div>${my ? `<div class="hs" style="text-align:center">${L.onePhone ? 'Tap a column to drop your disc' : 'Slide to aim, let go to drop'}</div>` : ''}`;
     },
     tvttt(S, p, me, my) {
       return `<div class="mark-picker">${p.b.map((s, i) => `<button style="--pc:${s ? colOf(S, s) : '#000'};color:${s ? colOf(S, s) : '#000'}" data-a="du" data-v='{"a":"mark","i":${i}}' ${!my || s || p.pause ? 'disabled' : ''}>${s ? xo(p.mark[s]) : ''}</button>`).join('')}</div><div class="mcst"><span class="me" style="--pc:${colOf(S, me)}">You are ${xo(p.mark[me])}</span><span>Game ${p.g} · first to 3</span></div>`;

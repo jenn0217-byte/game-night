@@ -158,6 +158,13 @@ window.GNXD =
         }
       }
       if (!document.querySelector('.cpstage canvas,#g3d')) return;
+      /* Diner Rush fills all three other corners: level card and menu, clock and score, last table */
+      const run = window.__ars && __ars();
+      if (run && run.S && run.S.fl && run.S.tab && innerWidth > innerHeight)
+        return [
+          { l: 10, b: 10 },
+          { l: 10, b: 64 },
+        ];
       let b = 0;
       for (const e of document.querySelectorAll('.cpstage button,#g3d button')) {
         const r = e.getBoundingClientRect();

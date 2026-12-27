@@ -900,6 +900,7 @@
     win: ['grin', 'wide', ''],
     cheer: ['grin', 'wide', ''],
     clap: ['happy', '', ''],
+    dance: ['happy', '', 'arched'],
     proud: ['grin', '', ''],
     smug: ['smirk', '', ''],
     sitcheer: ['grin', 'wide', ''],
@@ -1507,6 +1508,8 @@
           })(),
         };
       }),
+    /* the face of any character made by gn3d.js, for games that build their own */
+    face: react,
     get ready() {
       return !!G;
     },

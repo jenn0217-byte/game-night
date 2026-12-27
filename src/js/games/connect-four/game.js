@@ -134,7 +134,7 @@ G.c4 = {
       return `<button class="c4col${full ? ' full' : ''}" style="left:${pct(C4X(c) - 50, C4W)}" data-c="${c}" ${can ? 'data-act="c4-drop"' : 'disabled'} aria-label="Column ${c + 1}${full ? ', full' : ''}"></button>`;
     }).join('');
     return `${head('Connect 4')}<div class="c4scene${can ? ' can' : ''}">${c4Hud(g, can)}<div class="c4stage"><div class="c4rig ${me}${ui.g.c4drain === g.id ? ' drain' : ''}">
-      <div class="c4back"></div>${discs}<i class="c4ghost ${me}" aria-hidden="true"></i><i class="c4land ${me}" aria-hidden="true"></i><i class="c4glow" aria-hidden="true"></i>${c4FrameSVG()}<svg class="c4over" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true">${over}</svg>${cols}</div></div>${g.status === 'done' ? doneRow(g) : ''}</div>`;
+      <div class="c4back"></div>${discs}<i class="c4ghost ${me}${can ? ' idle' : ''}" aria-hidden="true"></i><i class="c4land ${me}" aria-hidden="true"></i><i class="c4glow" aria-hidden="true"></i>${c4FrameSVG()}<svg class="c4over" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true">${over}</svg>${cols}</div></div>${g.status === 'done' ? doneRow(g) : ''}</div>`;
   },
   after(g) {
     const v = document.getElementById('view'),
@@ -294,6 +294,7 @@ G.c4 = {
       off = false;
     const set = c => {
       col = c;
+      ghost.classList.toggle('idle', c == null);
       if (c == null) {
         ghost.classList.remove('on');
         glow.classList.remove('on');

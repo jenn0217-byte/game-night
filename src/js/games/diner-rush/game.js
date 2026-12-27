@@ -1043,13 +1043,17 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
    * walk like the real game (straight for the target) but go round tables: try the short ways first,
    * through the aisles and the gaps between tables
    */
+  /* she works from behind a table, so the order, the food and the hearts on it stay in view */
+  const behind = y => (y < 80 ? 15 : 12);
   const planPath = (S, L, F, tgt) => {
     const fx = F.x,
       fy = F.y * S.H,
       tx = tgt[0],
       R = L.tab
         .map(([x, y], k) =>
-          S.tab[k] && S.tab[k].ctr ? [x - 8, y - 20, x + 8, y + 1] : [x - 19, y - 21, x + 19, y + 1],
+          S.tab[k] && S.tab[k].ctr
+            ? [x - 8, y - 20, x + 8, y + 1]
+            : [x - 19, Math.abs(tgt[0] - x) < 6 && tgt[1] === y - behind(y) ? y - behind(y) + 2 : y - 21, x + 19, y + 1],
         )
         .filter(r => !(fx > r[0] && fx < r[2] && fy > r[1] && fy < r[3]));
     const hit = (ax, ay, bx, by) => {
@@ -1884,10 +1888,10 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
           c.strokeStyle = 'rgba(42,32,53,.55)';
           c.lineWidth = 0.25;
           c.beginPath();
-          c.roundRect(x - 7.6, y - 20, 15.2, 4.3, 2.15);
+          c.roundRect(x - 7.6, y - 24.6, 15.2, 4.3, 2.15);
           c.fill();
           c.stroke();
-          hearts(c, x, y - 17.85, cu.p, 0.88);
+          hearts(c, x, y - 22.45, cu.p, 0.88);
           c.globalAlpha = 1;
         },
       ]);
@@ -2068,11 +2072,13 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
       const e = (performance.now() - f.t) / 1100;
       if (e > 1) return;
       c.globalAlpha = e < 0.7 ? 1 : Math.max(0, (1 - e) / 0.3);
-      c.font = dnF(f.big ? 3.9 : 3.1, 900);
-      const tw = c.measureText(f.s).width + 4.4,
-        hh = f.big ? 6.2 : 5.2,
+      c.font = dnF(f.big ? 4.8 : 4.1, 900);
+      const tw = c.measureText(f.s).width + 5.4,
+        hh = f.big ? 7.4 : 6.6,
         fx = Math.max(tw / 2 + 2, Math.min(W - tw / 2 - 2, f.x)),
-        fy = Math.max(22, f.y) - (1 - Math.pow(1 - e, 3)) * 10,
+        /* below the clock and score on the right; and a second-row table's points stay off the table above it */
+        top = fx + tw / 2 > W * 0.76 ? 32 : 22,
+        fy = Math.max(top, f.y - (1 - Math.pow(1 - e, 3)) * (f.y > 60 ? 3 : 10)),
         ps = e < 0.1 ? 0.55 + (e / 0.1) * 0.6 : e < 0.18 ? 1.15 - ((e - 0.1) / 0.08) * 0.15 : 1;
       c.save();
       c.translate(fx, fy);
@@ -2101,16 +2107,13 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
     if (S.t < 5 && S.phase === 'play' && S.cfg.goal == null) {
       c.fillStyle = 'rgba(30,20,30,.78)';
       c.beginPath();
-      c.roundRect(W / 2 - 46, 44, 92, 13, 5);
+      c.roundRect(W / 2 - 34, 31, 68, 7.4, 3.7);
       c.fill();
-      c.font = dnF(3.6, 900);
+      c.font = dnF(4, 900);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillStyle = '#FFB3D0';
-      c.fillText(G.rot ? 'Turn your phone sideways' : 'DINER RUSH', W / 2, 48.3);
       c.fillStyle = '#fff';
-      c.font = dnF(2.8, 900);
-      c.fillText('Drag a group onto a table', W / 2, 53.2);
+      c.fillText(G.rot ? 'Turn your phone sideways' : 'Drag a group onto a table', W / 2, 34.9);
     }
     __dnOver(c, S, W, t);
     c.restore();
@@ -2731,7 +2734,7 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
         : task.k === 'mop'
           ? dnSpot(S, task.i, F)
           : task.k === 'tab'
-            ? [L.tab[task.i][0] + (S.fl.length > 1 ? (pi ? 5 : -5) : 0), L.tab[task.i][1] + 2.5]
+            ? [L.tab[task.i][0] + (S.fl.length > 1 ? (pi ? 5 : -5) : 0), L.tab[task.i][1] - (S.tab[task.i].ctr ? -2.5 : behind(L.tab[task.i][1]))]
             : task.k === 'clip'
               ? [L.clip[0] + 2, L.clip[1] + 17]
               : task.k === 'tub'
@@ -5458,6 +5461,8 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
       },
       bh = S => Math.max(11.5, 48 / upx(S)),
       fz = (S, f) => Math.max(f, 10 / upx(S));
+    /* the main button follows the Colours setting */
+    const mainColor = hex => (window.LTHEME ? LTHEME.color(hex) : hex);
     const btns = (S, W) => {
       const R = S.endRes,
         cw = Math.min(W - 16, 128),
@@ -5767,11 +5772,11 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
           c.save();
           c.translate(b.x, yy);
           c.scale(sq, sq * Math.min(1.05, be));
-          c.fillStyle = b.big ? '#C99A00' : '#CFC8B8';
+          c.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
           c.beginPath();
           c.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
           c.fill();
-          c.fillStyle = b.big ? '#FFD400' : '#fff';
+          c.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
           c.strokeStyle = HUDT.ink;
           c.lineWidth = 0.6;
           c.beginPath();
@@ -5779,7 +5784,7 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
           c.fill();
           c.stroke();
           c.font = dnF(b.big ? 3.8 : 2.9, 900);
-          c.fillStyle = HUDT.ink;
+          c.fillStyle = b.big ? '#fff' : HUDT.ink;
           c.fillText(b.s + (b.k === 'next' ? '  ▶' : ''), 0, 0.2);
           c.restore();
         });
@@ -5820,11 +5825,11 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
         c.save();
         c.translate(b.x, b.y);
         c.scale(sq, sq);
-        c.fillStyle = b.big ? '#C99A00' : '#CFC8B8';
+        c.fillStyle = b.big ? mainColor('#A82862') : '#CFC8B8';
         c.beginPath();
         c.roundRect(-b.w / 2, -b.h / 2 + 1, b.w, b.h, b.h / 2);
         c.fill();
-        c.fillStyle = b.big ? '#FFD400' : '#fff';
+        c.fillStyle = b.big ? mainColor('#D93A80') : '#fff';
         c.strokeStyle = HUDT.ink;
         c.lineWidth = 0.6;
         c.beginPath();
@@ -5832,7 +5837,7 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
         c.fill();
         c.stroke();
         c.font = dnF(b.big ? 3.8 : 3, 900);
-        c.fillStyle = HUDT.ink;
+        c.fillStyle = b.big ? '#fff' : HUDT.ink;
         c.fillText(b.s, 0, 0.2);
         c.restore();
       });

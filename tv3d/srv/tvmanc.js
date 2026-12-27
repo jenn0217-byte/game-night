@@ -89,12 +89,15 @@ const tvc4 = {
     return base(ctx, { b: Array(C4W * C4H).fill(null), opts: o });
   },
   input(st, s, m, ctx) {
-    if (st.phase !== 'play' || st.turn !== s || m.a !== 'drop') return;
+    if (st.phase !== 'play' || st.turn !== s) return;
     const c = Math.round(+m.c);
     if (!(c >= 0 && c < C4W)) return;
+    if (m.a === 'aim') st.aim = c;
+    if (m.a !== 'drop') return;
     const i = c4drop(st.b, c);
     if (i < 0) return;
     st.b[i] = s;
+    st.aim = null;
     st.last = i;
     st.k++;
     const w = c4win(st.b, i);
@@ -115,6 +118,7 @@ const tvc4 = {
       turn: st.turn,
       b: st.b,
       last: st.last,
+      aim: st.aim == null ? null : st.aim,
       line: st.line || null,
       win: st.win || null,
       k: st.k,
