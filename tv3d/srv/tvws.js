@@ -1023,6 +1023,7 @@ const tvxw = {
       scores: Object.fromEntries(P.map(s => [s, 0])),
       last: null,
       wrong: {},
+      at: {}, // seat -> the word they are on and how many letters they have typed
       opts: o,
     };
     st.t0 = Date.now();
@@ -1037,9 +1038,15 @@ const tvxw = {
     st.tm = ctx.after(480000, () => tvxw._t.timeUp(st, ctx));
   },
   input(st, s, m, ctx) {
-    if (st.phase !== 'play' || m.a !== 'solve' || !st.P.includes(s)) return;
+    if (st.phase !== 'play' || !st.P.includes(s)) return;
     const w = st.words.find(x => x.id === Math.round(+m.id));
     if (!w || st.solved[w.id] != null) return;
+    if (m.a === 'at') {
+      const typed = Math.round(+m.n) || 0;
+      st.at[s] = { id: w.id, n: Math.max(0, Math.min(w.w.length, typed)) };
+      return;
+    }
+    if (m.a !== 'solve') return;
     const txt = String(m.txt || '')
       .toUpperCase()
       .replace(/[^A-Z]/g, '')
@@ -1049,6 +1056,7 @@ const tvxw = {
     if (txt !== w.w) {
       st.wrong[s] = { id: w.id, txt, k: st.k };
       st.last = { id: w.id, by: s, ok: false, k: st.k };
+      st.at[s] = { id: w.id, n: 0 };
       return;
     }
     st.solved[w.id] = s;
@@ -1056,27 +1064,27 @@ const tvxw = {
     w.cells.forEach(i => {
       if (!st.cellBy[i]) st.cellBy[i] = s;
     });
-    st.last = { id: w.id, by: s, ok: true, k: st.k };
+    st.last = { id: w.id, by: s, ok: true, ans: w.w, k: st.k };
     delete st.wrong[s];
     for (const x of st.words)
       if (st.solved[x.id] == null && x.cells.every(i => st.cellBy[i])) {
         st.solved[x.id] = s;
         st.scores[s]++;
       } // crossing letters can finish a word on their own: credit the solver
+    for (const seat of Object.keys(st.at)) if (st.solved[st.at[seat].id] != null) delete st.at[seat];
     if (st.words.every(x => st.solved[x.id] != null)) {
       const secs = Math.round((Date.now() - st.t0) / 1000),
         t = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`,
         b = best(st);
-      return fin(
-        st,
-        ctx,
-        b,
+      const sum =
         st.P.length === 1
           ? `Solved in ${t}!`
           : b === 'tie'
             ? `Solved together in ${t}!`
-            : `Solved together in ${t}. ${nmOf(ctx, b)} filled in the most words (${st.scores[b]})`,
-      );
+            : `Solved together in ${t}. ${nmOf(ctx, b)} filled in the most words (${st.scores[b]})`;
+      // the finished puzzle gets its own moment before the results
+      st.phase = 'solved';
+      ctx.after(2600, () => fin(st, ctx, b, sum));
     }
   },
   pub(st) {
@@ -1110,6 +1118,7 @@ const tvxw = {
       words,
       last: st.last,
       wrong: st.wrong,
+      at: st.at,
       dl: st.dl,
       k: st.k,
       scores: st.scores,

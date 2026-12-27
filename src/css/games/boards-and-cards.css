@@ -741,6 +741,17 @@
     0 2px 4px rgba(0, 0, 0, 0.25) !important;
   border-radius: 50% !important;
 }
+/* the winning line hops, one square after the other */
+.bgsq.win {
+  background: #ffe9a8 !important;
+  border-color: #f2a81d !important;
+  animation: bg-won 0.55s calc(0.2s + var(--k, 0) * 0.14s) ease-out both;
+}
+@keyframes bg-won {
+  40% {
+    transform: translateY(-10px) scale(1.18) rotate(-6deg);
+  }
+}
 .bgcard .bgh {
   border-radius: 50% !important;
 }
@@ -784,6 +795,13 @@
   border: 3px solid #2a2035 !important;
   box-shadow: 0 4px 0 #2a2035 !important;
 }
+/* quiet until you really have it */
+.bgshout:not(.ready) {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
 .bgcall {
   border: 3px solid #2a2035 !important;
   box-shadow: 0 4px 0 #2a2035 !important;
@@ -804,7 +822,7 @@
 }
 .xwgrid {
   gap: 1px !important;
-  width: min(100%, 40vh) !important;
+  width: min(100%, 43vh) !important;
   background: #121212;
   border: 2px solid #121212;
   border-radius: 0 !important;
@@ -838,20 +856,54 @@
     inset 0 0 0 0.5px #959595,
     inset 0 -3px 0 #e63333;
 }
+/* a finished puzzle ripples from the top left corner */
+.xwc.ok {
+  animation: xw-solved 0.55s calc(var(--n) * 70ms) ease-out both;
+}
+@keyframes xw-solved {
+  40% {
+    transform: translateY(-8px) scale(1.1);
+    background: #ffda00;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xwc.ok {
+    animation: none;
+  }
+}
 .xwclue {
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
   background: #dceffd !important;
   border-radius: 0 !important;
   margin-inline: -10px;
-  padding: 12px 16px !important;
+  padding: 5px 6px !important;
   font:
     600 0.98rem 'Helvetica Neue',
     Arial,
     sans-serif !important;
   color: #121212 !important;
 }
+.xwclue span {
+  flex: 1;
+  text-align: center;
+  line-height: 1.25;
+}
 .xwclue b {
+  display: block;
+  font-size: 0.8rem;
   color: #121212 !important;
   font-weight: 800;
+}
+.xwclue button {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  background: transparent;
+  color: #121212;
+  font: 700 1.8rem/1 var(--display);
 }
 .xwall {
   color: #121212 !important;

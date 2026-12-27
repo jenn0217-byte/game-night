@@ -39,6 +39,28 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
 .pztv .xwg{display:grid;gap:8px;padding:22px;border-radius:30px;background:#1E2233;box-shadow:0 14px 0 #0b0f1f,0 34px 60px rgba(0,0,0,.45)}
 .pztv .xwg i{position:relative;width:160px;height:160px;border-radius:12px;background:#FFFDF6;display:grid;place-items:center;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:100px;color:var(--pc,#1E2233)}
 .pztv .xwg i.blk{background:transparent}
+.pztv.xw .pzsub{margin-top:12px}
+.pztv.xw .pzside{bottom:56px;gap:16px}
+.pztv.xw .pzpl:has(.pzp:nth-child(4)){gap:8px}
+:root .pztv.xw .pzpl:has(.pzp:nth-child(4)) .pzp{padding:5px 12px 5px 5px;gap:8px}
+:root .pztv.xw .pzpl:has(.pzp:nth-child(4)) .pzp .av{width:46px!important;height:46px!important}
+.pztv.xw .pzpl:has(.pzp:nth-child(4)) .pzp b{font-size:27px;max-width:130px}
+.pztv.xw .pzpl:has(.pzp:nth-child(4)) .pzp span{font-size:30px}
+.pztv.xw .xwc{flex:1;min-height:0;align-content:start}
+html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14px;margin-bottom:8px}
+.pztv .xwg i u{position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 9px var(--oc);background:color-mix(in srgb,var(--oc) 16%,transparent)}
+.pztv .xwg i em{font-style:normal;width:46px;height:46px;border-radius:50%;background:var(--oc);animation:xwdot .25s ease-out}
+.pztv .xwg i .av{position:absolute;right:8px;top:8px;width:50px!important;height:50px!important}
+@keyframes xwdot{0%{transform:scale(.2)}70%{transform:scale(1.25)}}
+.pztv .xwg.done i:not(.blk){animation:xwwave .7s calc(var(--n)*90ms) ease-out both}
+@keyframes xwwave{40%{transform:translateY(-34px) scale(1.1) rotate(-5deg);background:#FFC1DA}}
+.pztv .xwc div.c .av{flex:none;align-self:center;margin-left:auto;width:48px!important;height:48px!important}
+.pztv .xwc div.c.w{box-shadow:inset 0 0 0 5px var(--pc)!important}
+.pztv .pzmsg.xwok{display:flex;align-items:center;justify-content:center;gap:20px;animation:xwok .5s ease-out}
+.pztv .pzmsg.xwok .av{width:72px!important;height:72px!important}
+.pztv .pzmsg.xwok b{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:58px;line-height:1;letter-spacing:4px;color:#FFC1DA}
+@keyframes xwok{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.pztv .xwg.done i:not(.blk),.pztv .pzmsg.xwok,.pzph .xwp.bad button.hi{animation:none}}
 .pztv .xwg i.new{animation:pzcell .8s ease-out}
 @keyframes pzcell{0%{transform:scale(1.18);background:#FFC1DA}100%{transform:scale(1)}}
 .pztv .xwg i small{position:absolute;left:10px;top:6px;font-family:"Lavi Text",ui-rounded,sans-serif;font-weight:900;font-size:30px;color:#1E2233}
@@ -58,20 +80,24 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
 .pzph .wsl{display:flex;flex-wrap:wrap;gap:6px}
 .pzph .wsl span{padding:5px 10px;border-radius:12px;background:#EEF0F8;font-weight:900;font-size:14px;letter-spacing:1px}
 .pzph .wsl span.f{background:var(--pc);text-decoration:line-through;opacity:.8}
-.pzph .xwp{display:grid;gap:3px;margin:0 auto;padding:6px;border-radius:12px;background:#1E2233}
-.pzph .xwp i{width:44px;height:44px;border-radius:6px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:24px;color:var(--pc,#1E2233);position:relative}
-.pzph .xwp i.blk{background:transparent}
-.pzph .xwp i.hi{background:#FFF2C2}
-.pzph .xwp i small{position:absolute;left:3px;top:1px;font-size:10px;color:#1E2233}
-.pzph .xwl{display:flex;flex-direction:column;gap:6px}
-.pzph .xwl button{display:flex;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:3px solid #E3E0EE;background:#fff;font-size:16px;font-weight:800;color:#1E2233}
-.pzph .xwl button b{min-width:34px;color:#7A5CFF}
-.pzph .xwl button.on{border-color:#FFB21A;background:#FFF9D6}
-.pzph .xwl button.s{background:var(--pc);opacity:.55;border-color:transparent}
-.pzph .xwin{display:flex;gap:8px}
-.pzph .xwin input{flex:1;min-width:0;font-size:24px;font-weight:900;letter-spacing:4px;text-transform:uppercase;padding:10px 12px;border-radius:14px;border:3px solid #1E2233}
-.pzph .xwin button{font-size:18px;font-weight:900;padding:0 18px;border-radius:14px;border:0;background:#22A653;color:#fff}
-.pzph .xwbad{color:#E5322B;font-weight:900;text-align:center;font-size:15px}
+.pzph .xwp{display:grid;gap:3px;margin:0 auto;padding:6px;border-radius:12px;background:#1E2233;width:min(100%,43vh);box-sizing:border-box}
+.pzph .xwp i,.pzph .xwp button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:6px;background:#fff;display:grid;place-items:center;font-style:normal;font-family:inherit;font-weight:900;font-size:clamp(20px,7vw,32px);line-height:1;color:var(--pc,#1E2233);position:relative;touch-action:manipulation}
+.pzph .xwp i{background:transparent}
+.pzph .xwp button.hi{background:#FFD9E8}
+.pzph .xwp button.now{background:#FF9CC4}
+.pzph .xwp button.oth{box-shadow:inset 0 0 0 3px var(--oc)}
+.pzph .xwp.bad button.hi{animation:xwshake .4s}
+@keyframes xwshake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.pzph .xwp small{position:absolute;left:4px;top:3px;font-size:11px;line-height:1;color:#1E2233}
+.pzph .xwbar{display:flex;align-items:center;min-height:62px;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(176,74,122,.16);color:#2A2D3A}
+.pzph .xwbar button{flex:none;width:48px;height:52px;margin:0 4px;padding:0;border:0;border-radius:12px;background:#FFE3EE;color:#C2337A;font-size:28px;font-weight:900;line-height:1}
+.pzph .xwbar span{flex:1;text-align:center;font-size:18px;font-weight:800;line-height:1.2}
+.pzph .xwbar b{display:block;font-size:14px;color:#C2337A}
+.pzph .xwkeys{display:grid;gap:7px;margin:0 -8px}
+.pzph .xwkeys div{display:flex;gap:5px;justify-content:center}
+.pzph .xwkeys button{flex:1;max-width:38px;height:48px;padding:0;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 0 #E3C2D0;color:#2A2D3A;font-size:19px;font-weight:900;touch-action:manipulation}
+.pzph .xwkeys button:active{background:#FFC1DA;transform:translateY(2px);box-shadow:none}
+.pzph .xwkeys button.wide{max-width:64px;flex:1.7;font-size:14px;background:#2A2D3A;color:#fff;box-shadow:none}
 .pzph h3{margin:6px 0 0;font-size:16px}
 .pzend{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center}.pzend b{font-size:30px;font-weight:900}.pzend span{font-size:17px;opacity:.8}
 `;
@@ -169,30 +195,47 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
     fit(el);
   }
   function tvXw(el, S, p) {
-    const nums = {};
+    const nums = {},
+      mark = {}, // cell -> what a player on that word is doing there
+      busy = {}; // word -> who is on it
     p.words.forEach(w => (nums[w.cells[0]] = w.n));
-    const lastCells = new Set(p.last && p.last.ok ? (p.words.find(w => w.id === p.last.id) || {}).cells || [] : []);
+    if (p.phase === 'play')
+      for (const s of p.P) {
+        const at = p.at[s],
+          w = at && p.words.find(x => x.id === at.id && !x.by);
+        if (!w) continue;
+        (busy[w.id] = busy[w.id] || []).push(s);
+        let typed = at.n;
+        w.cells.forEach((c, j) => {
+          const dot = !p.fill[c] && typed-- > 0;
+          mark[c] = (mark[c] || '') + `<u style="--oc:${colOf(S, s)}"></u>${dot ? `<em style="--oc:${colOf(S, s)}"></em>` : ''}${j ? '' : L.av(s)}`;
+        });
+      }
+    const lw = p.last && p.words.find(w => w.id === p.last.id),
+      lab = lw ? `${lw.n} ${lw.d ? 'Down' : 'Across'}` : '',
+      lastCells = new Set(lw && p.last.ok ? lw.cells : []),
+      done = p.words.every(w => w.by);
     const cells = Array.from({ length: p.R * p.C }, (_, i) =>
       p.block.includes(i)
         ? '<i class="blk"></i>'
-        : `<i class="${lastCells.has(i) ? 'new' : ''}" style="--pc:${p.cellBy[i] ? colOf(S, p.cellBy[i]) : '#1E2233'}">${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || ''}</i>`,
+        : `<i class="${lastCells.has(i) ? 'new' : ''}" style="--n:${Math.floor(i / p.C) + (i % p.C)};--pc:${p.cellBy[i] ? colOf(S, p.cellBy[i]) : '#1E2233'}">${mark[i] || ''}${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || ''}</i>`,
     ).join('');
-    const clue = w =>
-      `<div class="c ${w.by ? 's' : ''}" style="--pc:${w.by ? colOf(S, w.by) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span></div>`;
-    const lw = p.last && p.words.find(w => w.id === p.last.id),
-      lab = lw ? `${lw.n} ${lw.d ? 'Down' : 'Across'}` : '';
-    const msg =
-      p.phase === 'play'
-        ? p.last
-          ? p.last.ok
-            ? `${nm(S, p.last.by)} got ${lab}!`
-            : `Not quite, ${nm(S, p.last.by)}. Try ${lab} again`
-          : 'Pick a clue on your phone and type the answer'
-        : '';
+    const clue = w => {
+      const on = busy[w.id];
+      return `<div class="c ${w.by ? 's' : on ? 'w' : ''}" style="--pc:${w.by ? colOf(S, w.by) : on ? colOf(S, on[0]) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span>${(on || []).slice(0, 2).map(s => L.av(s)).join('')}</div>`;
+    };
+    let msg = '';
+    if (done) msg = '<div class="pzmsg xwok"><b>Solved!</b></div>';
+    else if (p.phase === 'play') {
+      if (!p.last) msg = '<div class="pzmsg">Type your answer on your phone</div>';
+      else if (p.last.ok)
+        msg = `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${esc(p.last.ans)}</b><span>${nm(S, p.last.by)} got it!</span></div>`;
+      else msg = `<div class="pzmsg">Not quite, ${nm(S, p.last.by)}. Try ${lab} again</div>`;
+    }
     const solved = p.words.filter(w => w.by).length;
     paint(
       el,
-      `<div class="pztv xw"><div class="pzst"><div class="pzbd"><div class="xwg" style="grid-template-columns:repeat(${p.C},160px)">${cells}</div></div>
+      `<div class="pztv xw"><div class="pzst"><div class="pzbd"><div class="xwg${done ? ' done' : ''}" style="grid-template-columns:repeat(${p.C},160px)">${cells}</div></div>
       <div class="pzside"><div><div class="pzttl">Crossword</div><div class="pzsub"><span>Solve it together · ${solved} of ${p.words.length}</span>${p.phase === 'play' ? `<b data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div></div>${players(S, p)}
       <div class="xwc"><div><h3>Across</h3>${p.words
         .filter(w => !w.d)
@@ -200,12 +243,12 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
         .join('')}</div><div><h3>Down</h3>${p.words
         .filter(w => w.d)
         .map(clue)
-        .join('')}</div></div>${msg ? `<div class="pzmsg">${msg}</div>` : ''}</div></div></div>`,
+        .join('')}</div></div>${msg}</div></div></div>`,
     );
     fit(el);
   }
   let drag = null;
-  const X = { pick: null, txt: '' };
+  const X = { gid: null, pick: null, typed: {}, told: '', wrong: 0, bad: false }; // your crossword: the word you are on, letters typed by square
   function phWs(S, p, me) {
     const own = {};
     p.words.forEach(w => {
@@ -224,63 +267,130 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
       <div class="hs" style="text-align:center;font-size:13px">${p.miss && p.miss[me] && p.miss[me] === p.k ? '<b style="color:#C2185B">Not one of the words. Try again</b>' : p.hint ? `<b>Hint: ${p.hint.w} starts at the ringed letter</b>` : `Drag across a word: across, down or slanted. ${nf} of ${p.words.length} found`}</div>
       <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>`;
   }
-  function phXw(S, p, me) {
-    const nums = {};
-    p.words.forEach(w => (nums[w.cells[0]] = w.n));
-    if (X.pick != null && (p.words.find(w => w.id === X.pick) || {}).by) {
-      X.pick = null;
-      X.txt = '';
+  const xwWord = p => p.words.find(w => w.id === X.pick);
+  const xwBlanks = (p, w) => w.cells.filter(i => !p.fill[i]);
+  /* the next (or previous) clue that still needs an answer */
+  function xwStep(p, by) {
+    const from = p.words.indexOf(xwWord(p)),
+      N = p.words.length;
+    for (let j = 1; j <= N; j++) {
+      const w = p.words[(from + by * j + N * 2) % N];
+      if (!w.by) return xwPick(w.id);
     }
-    const pw = p.words.find(w => w.id === X.pick),
-      hi = new Set(pw ? pw.cells : []);
-    const grid = `<div class="xwp" style="grid-template-columns:repeat(${p.C},44px)">${Array.from({ length: p.R * p.C }, (_, i) => (p.block.includes(i) ? '<i class="blk"></i>' : `<i class="${hi.has(i) ? 'hi' : ''}" style="--pc:${p.cellBy[i] ? colOf(S, p.cellBy[i]) : '#1E2233'}">${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || ''}</i>`)).join('')}</div>`;
-    const bad =
-      p.wrong && p.wrong[me] && pw && p.wrong[me].id === pw.id
-        ? `<div class="xwbad">${esc(p.wrong[me].txt)} isn't it. Try again</div>`
-        : '';
-    const box = pw
-      ? `<div class="pzpill go"><span>${pw.n} ${pw.d ? 'Down' : 'Across'}: ${esc(pw.cl)}</span><span>${pw.len} letters</span></div><div class="xwin"><input id="pzin" maxlength="${pw.len}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${pw.cells.map(i => p.fill[i] || '_').join('')}"><button data-a="pz" data-v='{"a":"send"}'>Send</button></div>${bad}`
-      : '<div class="pzpill go"><span>Tap a clue, then type the answer</span></div>';
-    const list = d =>
-      p.words
-        .filter(w => w.d === d)
-        .map(
-          w =>
-            `<button class="${w.by ? 's' : ''} ${w.id === X.pick ? 'on' : ''}" style="--pc:${w.by ? colOf(S, w.by) : '#fff'}" data-a="pz" data-v='{"a":"pick","id":${w.id}}' ${w.by ? 'disabled' : ''}><b>${w.n}</b><span>${esc(w.cl)}</span></button>`,
-        )
-        .join('');
-    return `${grid}${box}<h3>Across</h3><div class="xwl">${list(0)}</div><h3>Down</h3><div class="xwl">${list(1)}</div>`;
   }
-  function afterPaint() {
-    const i = document.getElementById('pzin');
-    if (i) {
-      i.value = X.txt;
-      if (X.focus) {
-        i.focus();
-        X.focus = false;
+  function xwPick(id) {
+    X.pick = id;
+    X.typed = {};
+    X.bad = false;
+  }
+  /* bring the saved word and letters in line with what the TV says now */
+  function xwSync(p, me) {
+    if (X.gid !== p.gid) Object.assign(X, { gid: p.gid, pick: null, typed: {}, told: '', wrong: 0, bad: false });
+    const mine = p.wrong[me];
+    if (mine && mine.k !== X.wrong) {
+      X.wrong = mine.k;
+      if (mine.id === X.pick) {
+        X.typed = {};
+        X.bad = true;
+        X.told = X.pick + ':0'; // the TV cleared them too
+        L.buzz && L.buzz([30, 40, 30]);
       }
     }
+    const w = xwWord(p);
+    if (!w || w.by) {
+      const taken = Object.keys(p.at)
+          .filter(s => s !== me)
+          .map(s => p.at[s].id),
+        open = p.words.filter(x => !x.by),
+        free = open.filter(x => !taken.includes(x.id)),
+        next = free.length ? free[p.P.indexOf(me) % free.length] : open[0]; // everyone starts on a different clue
+      if (next) xwPick(next.id);
+    }
+    for (const c in X.typed) if (p.fill[c]) delete X.typed[c];
   }
-  document.addEventListener('input', e => {
-    if (e.target && e.target.id === 'pzin') X.txt = e.target.value.toUpperCase();
+  /* tell the TV which word you are on and how far you are */
+  function xwTell() {
+    const n = Object.keys(X.typed).length,
+      now = X.pick + ':' + n;
+    if (X.pick == null || X.told === now) return;
+    X.told = now;
+    L.g('at', { id: X.pick, n });
+  }
+  function xwDo(v) {
+    const S = L.state,
+      p = S && S.pub,
+      el = document.querySelector('.pzph.xw');
+    if (!p || p.phase !== 'play' || !el) return;
+    const w = xwWord(p);
+    if (!w) return;
+    const blanks = xwBlanks(p, w),
+      at = blanks.find(i => !X.typed[i]);
+    if (v.step) xwStep(p, v.step);
+    else if (v.cell != null) {
+      const here = p.words.filter(x => x.cells.includes(v.cell) && !x.by);
+      if (!here.length) return;
+      const k = here.indexOf(w);
+      if (k < 0 || here.length > 1) xwPick(here[(k + 1) % here.length].id);
+    } else if (v.key === 'DEL') {
+      const last = blanks.filter(i => X.typed[i]).pop();
+      if (last != null) delete X.typed[last];
+    } else if (at != null) {
+      X.bad = false;
+      X.typed[at] = v.key;
+      if (blanks.every(i => X.typed[i])) L.g('solve', { id: w.id, txt: w.cells.map(i => p.fill[i] || X.typed[i]).join('') });
+    }
+    L.buzz && L.buzz(8);
+    G_XW.ph(el.parentNode, S);
+  }
+  const press = e => e.target.closest && e.target.closest('.pzph.xw [data-xw]');
+  document.addEventListener(
+    'pointerdown',
+    e => {
+      const b = press(e);
+      if (!b) return;
+      e.preventDefault();
+      xwDo(JSON.parse(b.dataset.xw));
+    },
+    { passive: false },
+  );
+  document.addEventListener('click', e => {
+    const b = e.detail === 0 && press(e); // a button chosen with a keyboard or a screen reader
+    if (b) xwDo(JSON.parse(b.dataset.xw));
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target && e.target.id === 'pzin') {
-      e.preventDefault();
-      sendXw();
-    }
+    if (e.ctrlKey || e.metaKey || e.altKey || !document.querySelector('.pzph.xw')) return;
+    if (/^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || '')) return;
+    if (/^[a-z]$/i.test(e.key)) xwDo({ key: e.key.toUpperCase() });
+    else if (e.key === 'Backspace') xwDo({ key: 'DEL' });
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') xwDo({ step: e.key === 'ArrowLeft' ? -1 : 1 });
   });
-  function sendXw() {
-    if (X.pick == null || !X.txt.trim()) return;
-    L.g('solve', { id: X.pick, txt: X.txt });
-    X.txt = '';
-    X.focus = true;
-    const i = document.getElementById('pzin');
-    if (i) {
-      i.value = '';
-      i.focus();
+  const xwBtn = (v, text, cls = '', more = '') => `<button class="${cls}" data-xw='${JSON.stringify(v)}' ${more}>${text}</button>`;
+  function phXw(S, p, me) {
+    xwSync(p, me);
+    xwTell();
+    const nums = {},
+      others = {};
+    p.words.forEach(w => (nums[w.cells[0]] = w.n));
+    for (const s of p.P) {
+      const w = s !== me && p.at[s] && p.words.find(x => x.id === p.at[s].id && !x.by);
+      if (w) w.cells.forEach(c => (others[c] = colOf(S, s)));
     }
-    L.buzz && L.buzz(15);
+    const w = xwWord(p);
+    if (!w) return `<div class="cxwait">${L.fig(me, 'cheer')}<b>Solved!</b></div>`;
+    const now = xwBlanks(p, w).find(i => !X.typed[i]);
+    const grid = Array.from({ length: p.R * p.C }, (_, i) => {
+      if (p.block.includes(i)) return '<i></i>';
+      const cls = [w.cells.includes(i) && 'hi', i === now && 'now', others[i] && 'oth'].filter(Boolean).join(' '),
+        col = p.cellBy[i] ? `--pc:color-mix(in srgb,${colOf(S, p.cellBy[i])} 75%,#000);` : '';
+      return xwBtn({ cell: i }, `${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || X.typed[i] || ''}`, cls, `style="${col}${others[i] ? `--oc:${others[i]}` : ''}"`);
+    }).join('');
+    const keys = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
+      .map((row, r) => `<div>${[...row].map(k => xwBtn({ key: k }, k)).join('')}${r === 2 ? xwBtn({ key: 'DEL' }, 'Delete', 'wide') : ''}</div>`)
+      .join('');
+    const head = X.bad ? `${esc((p.wrong[me] || {}).txt || 'That')} isn't it. Try again` : `${w.n} ${w.d ? 'Down' : 'Across'} · ${w.len} letters`;
+    return `<div class="xwp${X.bad ? ' bad' : ''}" style="grid-template-columns:repeat(${p.C},1fr)">${grid}</div>
+      <div class="xwbar">${xwBtn({ step: -1 }, '‹', '', 'aria-label="Previous clue"')}<span><b>${head}</b>${esc(w.cl)}</span>${xwBtn({ step: 1 }, '›', '', 'aria-label="Next clue"')}</div>
+      <div class="xwkeys">${keys}</div>`;
   }
   // word search drag (pointer events on the page, so a repaint mid-drag doesn't lose it)
   const cellAt = (x, y) => {
@@ -350,7 +460,7 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
   document.addEventListener('pointercancel', up);
   const TT = { tvws: 'Word Search', tvxw: 'Crossword' };
   function mk(key) {
-    const G = {
+    return {
       title: TT[key],
       hideHost: true,
       noBubble: true,
@@ -406,45 +516,15 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
             `<div class="cxwait pzend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You win!' : w === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`,
           );
         }
-        const h = `<div class="pzph"><h1 class="h" style="margin:0">${TT[key]}</h1>${key === 'tvws' ? phWs(S, p, me) : phXw(S, p, me)}</div>`;
-        if (paint(el, h) !== false && key === 'tvxw') afterPaint();
+        const h = `<div class="pzph${key === 'tvxw' ? ' xw' : ''}"><h1 class="h" style="margin:0">${TT[key]}</h1>${key === 'tvws' ? phWs(S, p, me) : phXw(S, p, me)}</div>`;
+        paint(el, h);
         if (drag) showSel(drag.cells);
       },
-      act(a, b) {
-        if (a !== 'pz') return;
-        let v = null;
-        try {
-          v = JSON.parse(b.dataset.v);
-        } catch (error) {
-          report(error);
-        }
-        if (!v) return;
-        if (v.a === 'pick') {
-          X.pick = v.id;
-          X.txt = '';
-          X.focus = true;
-          const el = b.closest('.pzph');
-          if (el && el.parentNode) {
-            el.parentNode.__hk = null;
-            G.ph(el.parentNode, L.state);
-          }
-          return;
-        }
-        if (v.a === 'send') {
-          const i = document.getElementById('pzin');
-          if (i) X.txt = i.value.toUpperCase();
-          sendXw();
-          const el = b.closest('.pzph');
-          if (el && el.parentNode) {
-            el.parentNode.__hk = null;
-            G.ph(el.parentNode, L.state);
-          }
-        }
-      },
     };
-    return G;
   }
-  for (const k of Object.keys(TT)) L.game(k, mk(k));
+  const G_XW = mk('tvxw');
+  L.game('tvws', mk('tvws'));
+  L.game('tvxw', G_XW);
 })();
 (function () {
   try {

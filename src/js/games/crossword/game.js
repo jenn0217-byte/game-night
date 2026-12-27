@@ -535,6 +535,26 @@ function xwBuild(seed, mini) {
 function xwCells(w, cols) {
   return Array.from({ length: w.w.length }, (_, i) => (w.r + (w.d ? i : 0)) * cols + w.c + (w.d ? 0 : i));
 }
+/* the word being filled in: the one tapped, or the first one that still has a gap */
+function xwSelected(g, words, cols) {
+  if (ui.g.xwSel && ui.g.xwSel.id === g.id) return ui.g.xwSel;
+  const w = Math.max(0, words.findIndex(x => xwCells(x, cols).some(i => !g['x' + i])));
+  return (ui.g.xwSel = { id: g.id, w, k: xwGap(g, xwCells(words[w], cols), 0) });
+}
+/* the first empty square from place k on, else k itself */
+function xwGap(g, cells, k) {
+  const gap = cells.findIndex((i, n) => n >= k && !g['x' + i]);
+  return gap < 0 ? Math.min(k, cells.length - 1) : gap;
+}
+/* the next (step 1) or previous (step -1) word, passing over full ones while any has a gap */
+function xwStep(g, words, cols, from, step) {
+  const open = words.map(w => xwCells(w, cols).some(i => !g['x' + i])),
+    any = open.some((o, k) => o && k !== from);
+  let w = from;
+  do w = (w + step + words.length) % words.length;
+  while (any && !open[w]);
+  return { id: g.id, w, k: xwGap(g, xwCells(words[w], cols), 0) };
+}
 G.xword = {
   title: 'Crossword',
   blurb: 'One crossword, both of you filling it in. Your letters in your color.',
@@ -551,10 +571,11 @@ G.xword = {
     const P = xwBuild(g.seed, g.mini),
       { rows, cols, sol, words } = P,
       opp = other(me);
-    let sel = ui.g.xwSel && ui.g.xwSel.id === g.id ? ui.g.xwSel : null;
+    const done = g.status === 'done',
+      sel = done ? null : xwSelected(g, words, cols);
+    this.at = sel;
     const cur = sel ? words[sel.w] : null,
       cells = cur ? xwCells(cur, cols) : [],
-      done = g.status === 'done',
       bad = ui.g.xwBad && ui.g.xwBad.id === g.id ? ui.g.xwBad.set : new Set();
     let grid = '';
     const num = {};
@@ -568,11 +589,11 @@ G.xword = {
       }
       const v = g['x' + i],
         own = v ? v.slice(1) : '';
-      grid += `<button class="xwc${cells.includes(i) ? ' on' : ''}${sel && cells[sel.k] === i ? ' at' : ''}${own ? ' ' + own : ''}${bad.has(i) ? ' bad' : ''}${done ? ' ok' : ''}" data-act="xword-cell" data-i="${i}" ${done ? 'disabled' : ''}>${num[i] ? `<small>${num[i]}</small>` : ''}${v ? v[0] : ''}</button>`;
+      grid += `<button class="xwc${cells.includes(i) ? ' on' : ''}${sel && cells[sel.k] === i ? ' at' : ''}${own ? ' ' + own : ''}${bad.has(i) ? ' bad' : ''}${done ? ' ok' : ''}" style="--n:${Math.floor(i / cols) + (i % cols)}" data-act="xword-cell" data-i="${i}" ${done ? 'disabled' : ''}>${num[i] ? `<small>${num[i]}</small>` : ''}${v ? v[0] : ''}</button>`;
     }
     const clue = cur
-      ? `<div class="xwclue"><b>${cur.n} ${cur.d ? 'Down' : 'Across'}</b>${esc(cur.cl)}</div>`
-      : `<div class="xwclue dim">Tap a square to start. Tap again to switch across/down.</div>`;
+      ? `<div class="xwclue"><button data-act="xword-step" data-by="-1" aria-label="Previous clue">‹</button><span><b>${cur.n} ${cur.d ? 'Down' : 'Across'}</b>${esc(cur.cl)}</span><button data-act="xword-step" data-by="1" aria-label="Next clue">›</button></div>`
+      : '';
     const list = d =>
       words
         .map((w, k) =>
@@ -602,6 +623,12 @@ G.xword = {
       sc.style.minHeight = Math.max(300, Math.floor(vh - top - pb)) + 'px';
     }
     const P = xwBuild(g.seed, g.mini);
+    const open = Object.keys(P.sol).some(i => !g['x' + i]);
+    if (open) ui.g.xwFull = 0;
+    else if (g.status === 'active' && ui.g.xwFull !== g.id && Object.entries(P.sol).some(([i, l]) => g['x' + i][0] !== l)) {
+      ui.g.xwFull = g.id;
+      toast('So close! Tap Check to see which letters to fix');
+    }
     if (g.status === 'active' && Object.entries(P.sol).every(([i, l]) => (g['x' + i] || '')[0] === l) && !ui.g.xwFin) {
       ui.g.xwFin = 1;
       try {
@@ -625,7 +652,12 @@ G.xword = {
     if (g.status !== 'active') return;
     const P = xwBuild(g.seed, g.mini),
       { cols, words } = P;
-    let sel = ui.g.xwSel && ui.g.xwSel.id === g.id ? ui.g.xwSel : null;
+    const sel = xwSelected(g, words, cols);
+    if (a === 'xword-step') {
+      ui.g.xwSel = xwStep(g, words, cols, sel.w, +t.dataset.by);
+      render();
+      return;
+    }
     if (a === 'xword-cell') {
       const i = +t.dataset.i;
       const ws = words.map((w, k) => ({ k, cs: xwCells(w, cols) })).filter(o => o.cs.includes(i));
@@ -641,19 +673,19 @@ G.xword = {
     if (a === 'xword-clue') {
       const k = +t.dataset.w,
         cs = xwCells(words[k], cols);
-      const e = cs.findIndex(i => !g['x' + i]);
-      ui.g.xwSel = { id: g.id, w: k, k: e < 0 ? 0 : e };
+      ui.g.xwSel = { id: g.id, w: k, k: xwGap(g, cs, 0) };
       const d = t.closest('details');
       if (d) d.open = false;
       render();
       return;
     }
-    if (!sel) return;
     const cs = xwCells(words[sel.w], cols);
     if (a === 'xword-k') {
       const i = cs[sel.k];
       ui.g.xwBad = null;
-      sel.k = Math.min(cs.length - 1, sel.k + 1);
+      const after = { ...g, ['x' + i]: t.dataset.l + me };
+      if (cs.every(c => after['x' + c]) && !g['x' + i]) ui.g.xwSel = xwStep(after, words, cols, sel.w, 1);
+      else sel.k = xwGap(after, cs, Math.min(cs.length - 1, sel.k + 1));
       try {
         gnFx('tick', { pitch: 1.2, vol: 0.5 });
       } catch (e) {

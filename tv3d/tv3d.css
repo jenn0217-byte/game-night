@@ -676,3 +676,5 @@ html.ph .player-row b small{font-size:12px;font-weight:700;opacity:.7}
 html.ph .player-row.now{background:#FFE6F1}
 html.ph .player-row.out{opacity:.45}
 html.ph .player-row.me .player-name{color:var(--u3-pink,#F2559A)}
+/* Bingo: the round X sits beside Auto-mark at the bottom, so it never covers a called number */
+html:not(.land):has(.bgtv) body:not([data-ph=setup]) #t3x{left:10px!important;right:auto!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}

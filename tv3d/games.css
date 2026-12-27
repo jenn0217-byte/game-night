@@ -6518,12 +6518,6 @@ html.ph .hxph .hxword,
 html.ph .hurot .hw:not(.rd) {
   text-transform: capitalize !important;
 }
-html.ph .pzph .xwl button.s {
-  opacity: 1;
-}
-html.ph .pzph .xwl button.s * {
-  color: #fff !important;
-}
 /* no yellow action buttons */
 html.ph form[data-form='jd'] .btn {
   background: #2a2d3a !important;
@@ -6575,46 +6569,6 @@ html.tv .my2l .mymini i.myfig2 {
 html.tv .my2l .mymini i.myfig2 svg {
   transform: scale(3.1);
   transform-origin: 50% 40%;
-}
-html.tv .bgppl .bgpc {
-  min-width: 0 !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) {
-  gap: 20px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) .bgpc {
-  padding: 16px 14px !important;
-  gap: 12px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) .bgpc .av {
-  width: 64px !important;
-  height: 64px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) .bgpc b {
-  font-size: 34px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) .bgpc .nd {
-  font-size: 24px !important;
-  white-space: normal;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(4)) .bgpc .bgmini {
-  zoom: 1.15;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(5)) .bgpc {
-  padding: 14px 10px !important;
-  gap: 10px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(5)) .bgpc .av {
-  width: 54px !important;
-  height: 54px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(5)) .bgpc b {
-  font-size: 30px !important;
-}
-html.tv .bgppl:has(> .bgpc:nth-child(5)) .bgpc .bgmini {
-  zoom: 1;
 }
 html.tv .fbc .xwin ~ .xcrowd .xfig svg {
   transform: scale(1.7);

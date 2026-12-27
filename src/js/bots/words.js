@@ -199,3 +199,34 @@
     },
   };
 })();
+
+/* Crossword: the computer helps. It thinks about one word for a while, then writes it letter by letter. */
+(() => {
+  const THINK = { easy: [22000, 10000], med: [15000, 7000], hard: [9000, 5000] },
+    WRITE = 900;
+  let at = null;
+  const gaps = (g, cells) => cells.filter(i => !g['x' + i]);
+  VB.B.xword = {
+    steady: true,
+    noCands: true,
+    think: 9000,
+    jitter: 0,
+    also: g => g.status === 'active', // there are no turns
+    pick(g, c, level) {
+      const { sol, words, cols } = xwBuild(g.seed, g.mini),
+        yours = G.xword.at && G.xword.at.id === g.id ? G.xword.at.w : -1; // never the word you are on
+      const open = words.map((w, k) => ({ k, gaps: gaps(g, xwCells(w, cols)) })).filter(o => o.gaps.length && o.k !== yours);
+      const word = open.find(o => at && at.id === g.id && at.k === o.k) || VB.pickR(open);
+      if (!word) return null;
+      at = { id: g.id, k: word.k };
+      const cell = word.gaps[0],
+        [wait, more] = THINK[level] || THINK.med;
+      if (word.gaps.length > 1) this.think = WRITE;
+      else {
+        at = null;
+        this.think = wait + Math.random() * more;
+      }
+      return { fn: gg => (gg['x' + cell] ? null : store.update(gg.id, { ['x' + cell]: sol[cell] + me })) };
+    },
+  };
+})();

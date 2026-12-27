@@ -1333,12 +1333,107 @@
         [x(i / 6, b), y(b)],
       ];
     };
+    /* How excited the room is, 0 to 1. It climbs with arrows hit in a row and falls gently after a miss. */
+    const heatOf = (S, t) => {
+      if (S.pick || S.res) return 0;
+      const want = Math.min(1, S.combo / 24),
+        dt = Math.min(0.1, Math.max(0, (t - (S.heatAt || t)) / 1000));
+      S.heatAt = t;
+      S.heat = (S.heat || 0) + (want - (S.heat || 0)) * Math.min(1, dt * 2.5);
+      return S.heat;
+    };
+    const BEAM = ['255,150,205', '150,215,255', '255,222,150', '190,160,255'];
+    /* Bars of light on the back wall that jump with the beat */
+    const soundWall = (c, hz, t, up, heat, still) => {
+      for (let i = 0; i < 13; i++) {
+        const wave = still ? 0.5 : 0.5 + 0.5 * Math.sin(t / 170 + i * 1.9) * Math.cos(t / 390 + i * 0.7),
+          lit = Math.round(2 + (3 + heat * 7) * (0.35 + 0.65 * wave) * (0.6 + 0.4 * up)),
+          x = 18.6 + i * 4.9;
+        for (let j = 0; j < lit; j++) {
+          c.globalAlpha = (0.42 + heat * 0.5) * (1 - j / 22);
+          c.fillStyle = j > 7 ? '#FFE08A' : j > 4 ? '#FF5FA8' : '#7A4BE0';
+          c.beginPath();
+          c.roundRect(x, hz - 3.2 - j * 3, 3.9, 2.2, 0.7);
+          c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+    };
+    /* People at the front of the stage, seen from behind: they sway, then throw their hands up */
+    const crowd = (c, S, t, H, bf) => {
+      const still = rm(),
+        heat = S.heat || 0,
+        beat = still ? 0 : Math.max(0, 1 - bf * 1.8);
+      for (const [row, col] of [
+        [0, '#6A41B4'],
+        [1, '#3E2280'],
+      ]) {
+        const n = row ? 8 : 9;
+        for (let i = 0; i < n; i++) {
+          const seed = Math.sin((i + row * 11) * 12.99) * 0.5 + 0.5,
+            hop = beat * (0.5 + heat * 2.6) * (0.6 + seed * 0.6),
+            sway = still ? 0 : Math.sin(t / 420 + seed * 6) * (0.4 + heat),
+            x = (i + (row ? 0.5 : 0)) * 12.5 + sway,
+            y = H - (row ? 3.6 : 8.2) - seed * 1.4 - hop,
+            arms = heat > 0.25 + seed * 0.45;
+          c.strokeStyle = c.fillStyle = col;
+          c.lineCap = 'round';
+          if (arms) {
+            c.lineWidth = 1.9;
+            const wave = still ? 0 : Math.sin(t / 150 + seed * 9) * 1.3;
+            for (const q of [-1, 1]) {
+              c.beginPath();
+              c.moveTo(x + q * 3.6, y + 4);
+              c.lineTo(x + q * 4.6 + wave, y - 4.6);
+              c.stroke();
+              if ((i + row) % 3 === 0 && q > 0) {
+                c.strokeStyle = LC[(i + row) % 4][0];
+                c.lineWidth = 1.2;
+                c.beginPath();
+                c.moveTo(x + q * 4.6 + wave, y - 5);
+                c.lineTo(x + q * 5 + wave * 1.6, y - 9.4);
+                c.stroke();
+                c.strokeStyle = col;
+                c.lineWidth = 1.9;
+              }
+            }
+          }
+          c.beginPath();
+          c.arc(x, y, 3.1, 0, 7);
+          c.fill();
+          c.beginPath();
+          c.roundRect(x - 5, y + 2.6, 10, 14, 4);
+          c.fill();
+        }
+      }
+    };
+    /* Paper falls from the ceiling each time you reach another 25 in a row */
+    const paper = (c, S, H) => {
+      const e = S.ms ? S.t - S.ms.t : 9;
+      if (rm() || e < 0 || e > 2.6) return;
+      for (let i = 0; i < 46; i++) {
+        const a = Math.sin(i * 91.7) * 0.5 + 0.5,
+          b = Math.sin(i * 37.3) * 0.5 + 0.5,
+          y = -6 + (e - a * 0.5) * H * (0.38 + b * 0.22);
+        if (y < 0) continue;
+        c.save();
+        c.globalAlpha = Math.min(1, (2.6 - e) * 1.6);
+        c.translate(a * 100 + Math.sin(e * 3 + i) * 4, y);
+        c.rotate(e * (2 + b * 4) + i);
+        c.scale(1, Math.cos(e * 7 + i));
+        c.fillStyle = LC[i % 4][0];
+        c.fillRect(-1.5, -0.9, 3, 1.8);
+        c.restore();
+      }
+    };
     const scene = (c, S, t, H, bf) => {
       const hz = HZ(H),
         still = rm(),
         bt = S.pick || S.res ? Math.floor(t / 520) : Math.max(0, Math.floor(S.t / S.b)),
         up = still ? 0.4 : S.pick || S.res ? 0.5 + 0.5 * Math.sin(t / 260) : Math.max(0, 1 - bf * 1.6);
+      const heat = heatOf(S, t);
       c.drawImage(stage(H), 0, 0, 100, H);
+      if (!S.pick && !S.res) soundWall(c, hz, t, up, heat, still);
       /* soft light beams */ c.save();
       c.beginPath();
       c.rect(0, 0, 100, hz);
@@ -1349,8 +1444,9 @@
         c.translate(14 + k * 24, -4);
         c.rotate(-a);
         const g = c.createLinearGradient(0, 0, 0, H * 0.5);
-        g.addColorStop(0, `rgba(255,255,255,${(0.2 + up * 0.16).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(255,255,255,0)');
+        const tint = heat > 0.3 ? BEAM[(k + (still ? 0 : Math.floor(bt / 4))) % 4] : '255,255,255';
+        g.addColorStop(0, `rgba(${tint},${(0.2 + up * 0.16 + heat * 0.3).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${tint},0)`);
         c.fillStyle = g;
         c.beginPath();
         c.moveTo(-1.5, 0);
@@ -1369,7 +1465,7 @@
           c.beginPath();
           q.forEach((p, n) => (n ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
           c.closePath();
-          c.globalAlpha = on ? 0.2 + up * 0.38 : 0.12;
+          c.globalAlpha = on ? 0.2 + up * (0.38 + heat * 0.3) : 0.12;
           c.fillStyle = on ? ['#FF9CC8', '#9AD2FF', '#D9B8FF', '#FFC2DC'][r] : '#fff';
           c.fill();
           c.globalAlpha = 0.35;
@@ -1698,6 +1794,47 @@
         }
       }
       dnMe(c, S, t, Math.min(66, ty - 72), ty - 19, 1);
+      crowd(c, S, t, H, S.t > 0 ? (S.t / S.b) % 1 : 1);
+      paper(c, S, H);
+      /* the word and the combo, behind the arrows so they never hide one */ if (S.lastG && S.t - S.lastG.t < 0.6) {
+        const e = (S.t - S.lastG.t) / 0.6,
+          z = rm() ? 1 : e < 0.12 ? 0.7 + e * 3 : 1.06 - Math.min(0.06, (e - 0.12) * 0.3),
+          w = S.lastG.g;
+        c.save();
+        c.translate(50, 42);
+        c.scale(z, z);
+        c.globalAlpha = 1 - Math.max(0, e - 0.75) / 0.25;
+        pill(
+          c,
+          WD[w],
+          0,
+          0,
+          w === 'MISS' || w === 'GOOD' ? 5.2 : 6.6,
+          w === 'MARVELOUS' ? '#fff' : WC[w],
+          w === 'MARVELOUS' ? PK : '#fff',
+        );
+        c.restore();
+      }
+      if (S.combo >= 4 && !(S.ms && S.t - S.ms.t < 1.2))
+        pill(
+          c,
+          S.combo + ' in a row',
+          50,
+          53.4,
+          S.lastG && S.t - S.lastG.t < 0.08 ? 4.1 : 3.7,
+          '#fff',
+          'rgba(80,35,150,.72)',
+        );
+      if (S.ms && S.t - S.ms.t < 1.2) {
+        const e = (S.t - S.ms.t) / 1.2;
+        c.save();
+        c.globalAlpha = e > 0.8 ? (1 - e) / 0.2 : 1;
+        const z = rm() ? 1 : 1 + 0.35 * Math.exp(-e * 14) * Math.cos(e * 30);
+        c.translate(50, H * 0.36 + 4);
+        c.scale(z, z);
+        pill(c, S.ms.n + ' in a row!', 0, 0, 7.4, '#fff', PK);
+        c.restore();
+      }
       for (let l = 0; l < 4; l++) {
         const x = l * 25 + 12.5,
           pr = S.press && S.press[0] === l && S.t - S.press[1] < 0.12;
@@ -1790,45 +1927,6 @@
           18,
         );
         c.globalAlpha = 1;
-      }
-      /* the word and the combo */ if (S.lastG && S.t - S.lastG.t < 0.6) {
-        const e = (S.t - S.lastG.t) / 0.6,
-          z = rm() ? 1 : e < 0.12 ? 0.7 + e * 3 : 1.06 - Math.min(0.06, (e - 0.12) * 0.3),
-          w = S.lastG.g;
-        c.save();
-        c.translate(50, 42);
-        c.scale(z, z);
-        c.globalAlpha = 1 - Math.max(0, e - 0.75) / 0.25;
-        pill(
-          c,
-          WD[w],
-          0,
-          0,
-          w === 'MISS' || w === 'GOOD' ? 5.2 : 6.6,
-          w === 'MARVELOUS' ? '#fff' : WC[w],
-          w === 'MARVELOUS' ? PK : '#fff',
-        );
-        c.restore();
-      }
-      if (S.combo >= 4 && !(S.ms && S.t - S.ms.t < 1.2))
-        pill(
-          c,
-          S.combo + ' in a row',
-          50,
-          53.4,
-          S.lastG && S.t - S.lastG.t < 0.08 ? 4.1 : 3.7,
-          '#fff',
-          'rgba(80,35,150,.72)',
-        );
-      if (S.ms && S.t - S.ms.t < 1.2) {
-        const e = (S.t - S.ms.t) / 1.2;
-        c.save();
-        c.globalAlpha = e > 0.8 ? (1 - e) / 0.2 : 1;
-        const z = rm() ? 1 : 1 + 0.35 * Math.exp(-e * 14) * Math.cos(e * 30);
-        c.translate(50, H * 0.36 + 4);
-        c.scale(z, z);
-        pill(c, S.ms.n + ' in a row!', 0, 0, 7.4, '#fff', PK);
-        c.restore();
       }
       /* life bar and song line */ {
         const lv = Math.max(0, S.life) / 100,

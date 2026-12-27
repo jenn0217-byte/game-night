@@ -120,7 +120,7 @@ G.bingo = {
         const isC = n === 0 || cl.has(n),
           dab = dd(i) && (i === 12 || cl.has(n)),
           hot = isC && !dab && g.status === 'active';
-        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winL.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg" ${g.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bgLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? '<i class="dab" aria-hidden="true"></i>' : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
+        return `<button class="bgsq${dab ? ' dab' : ''}${hot ? ' hot' : ''}${winL.includes(i) ? ' win' : ''}${nearSet.has(i) ? ' near' : ''}${n === 0 ? ' free' : ''}" style="--rot:${(i * 47) % 360}deg${winL.includes(i) ? `;--k:${winL.indexOf(i)}` : ''}" ${g.status === 'active' && !dab && n !== 0 ? `data-act="bingo-daub" data-i="${i}"` : 'disabled'} aria-label="${n === 0 ? 'Free space' : bgLetter(n) + ' ' + n}${dab ? ', marked' : ''}">${dab ? '<i class="dab" aria-hidden="true"></i>' : ''}<span class="bgn">${n === 0 ? 'FREE' : n}</span></button>`;
       })
       .join('');
     const last = balls

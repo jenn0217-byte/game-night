@@ -62,12 +62,15 @@ if (
 
 .arc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;user-select:none;-webkit-user-select:none}
 .arhd{display:flex;justify-content:space-between;align-items:baseline}.arhd b{font-size:24px;font-weight:900}.arhd span{font-size:15px;font-weight:800;opacity:.7}
-.arsight{position:relative;height:190px;border-radius:20px;overflow:hidden;background:#bfe6a8}.arsight canvas{position:absolute;inset:0;width:100%;height:100%}
+.arsight{position:relative;flex:1.15;min-height:190px;border-radius:20px;overflow:hidden;background:#bfe6a8}.arsight canvas{position:absolute;inset:0;width:100%;height:100%}
 .arsight small{position:absolute;left:0;right:0;top:6px;text-align:center;color:#13301a;font-size:14px;font-weight:900}
 .arpad{position:relative;flex:1;min-height:200px;border-radius:26px;background:linear-gradient(#7bc74d,#2f7a2c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:0 7px 0 #1d5a22;text-align:center}
 .arpad b{font-size:34px;font-weight:900;letter-spacing:1px}.arpad span{font-size:15px;font-weight:800;opacity:.92;padding:0 14px}
 .arpad.dn{background:linear-gradient(#ffd84a,#f5b800);color:#3a2a00;box-shadow:0 3px 0 #a87d00;transform:translateY(4px)}
-.arpad .meter{width:70%;height:14px;border-radius:7px;background:rgba(0,0,0,.2);margin-top:10px;overflow:hidden}.arpad .meter i{display:block;height:100%;width:0;background:#fff;border-radius:7px}
+.arpad .meter{--d:0;position:relative;width:min(46%,150px);aspect-ratio:1;border-radius:50%;margin-bottom:12px;background:conic-gradient(#fff calc(var(--d)*360deg),rgba(255,255,255,.28) 0);display:grid;place-items:center}
+.arpad .meter svg{width:80%;height:80%;border-radius:50%;background:#D63C82}
+.arpad .meter .string,.arpad .meter .bolt{transition:none}
+.arpad.full .meter{animation:arfull .5s ease-in-out infinite alternate}@keyframes arfull{to{transform:scale(1.07)}}
 .arres{width:150px;margin:0 auto 6px}
 .arlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.arlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.arlist div b{margin-left:auto}.arlist .av{width:30px;height:30px}
 `;
@@ -353,18 +356,28 @@ if (
     }
     // the reticle on the target plane
     const ret = new T.Group(),
-      rm = new T.MeshBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true, toneMapped: false });
-    const rr = new T.Mesh(new T.RingGeometry(0.075, 0.095, 40), rm);
-    ret.add(rr);
+      flat = (color, order) =>
+        Object.assign(new T.MeshBasicMaterial({ color, depthTest: false, transparent: true, toneMapped: false }), { order });
+    const sightRim = flat('#ffffff', 6),
+      sightM = flat('#F2559A', 7);
+    const part = (geo, m, x, y, turn) => {
+      const o = new T.Mesh(geo, m);
+      o.position.set(x || 0, y || 0, 0);
+      o.rotation.z = turn || 0;
+      o.renderOrder = m.order;
+      ret.add(o);
+    };
+    part(new T.RingGeometry(0.066, 0.104, 48), sightRim);
+    part(new T.RingGeometry(0.074, 0.096, 48), sightM);
+    part(new T.CircleGeometry(0.02, 24), sightRim);
+    part(new T.CircleGeometry(0.013, 24), sightM);
     for (let i = 0; i < 4; i++) {
-      const b = new T.Mesh(new T.PlaneGeometry(0.11, 0.018), rm);
-      b.position.set(Math.cos((i * Math.PI) / 2) * 0.15, Math.sin((i * Math.PI) / 2) * 0.15, 0);
-      b.rotation.z = (i * Math.PI) / 2;
-      ret.add(b);
+      const a = (i * Math.PI) / 2,
+        x = Math.cos(a) * 0.15,
+        y = Math.sin(a) * 0.15;
+      part(new T.PlaneGeometry(0.1, 0.034), sightRim, x, y, a);
+      part(new T.PlaneGeometry(0.086, 0.02), sightM, x, y, a);
     }
-    ret.traverse(o => {
-      o.renderOrder = 6;
-    });
     scene.add(ret);
     // the bow, seen from behind at the bottom, and the nocked arrow
     const bow = new T.Group();
@@ -414,6 +427,7 @@ if (
       ret,
       bow,
       str,
+      sightM,
       gripM,
       flags,
       arrows: [],
@@ -441,33 +455,35 @@ if (
     const g = new T.Group(),
       shaftM = new T.MeshStandardMaterial({ color: '#d8c39a', roughness: 0.5 }),
       fm = new T.MeshStandardMaterial({ color: col, side: T.DoubleSide, roughness: 0.6 });
-    const shaft = new T.Mesh(new T.CylinderGeometry(0.0045, 0.0045, 0.72, 6), shaftM);
+    const shaft = new T.Mesh(new T.CylinderGeometry(0.0085, 0.0085, 0.72, 8), shaftM);
     shaft.rotation.x = Math.PI / 2;
     shaft.position.z = 0.36;
     g.add(shaft);
     const tip = new T.Mesh(
-      new T.ConeGeometry(0.008, 0.035, 8),
+      new T.ConeGeometry(0.014, 0.05, 10),
       new T.MeshStandardMaterial({ color: '#b8bcc6', metalness: 0.8, roughness: 0.3 }),
     );
     tip.rotation.x = -Math.PI / 2;
     tip.position.z = -0.012;
     g.add(tip);
     for (let i = 0; i < 3; i++) {
-      const f = new T.Mesh(new T.PlaneGeometry(0.09, 0.03), fm);
+      const f = new T.Mesh(new T.PlaneGeometry(0.13, 0.05), fm);
       f.rotation.set(0, Math.PI / 2, 0);
-      f.position.set(0, 0.018, 0.64);
+      f.position.set(0, 0.03, 0.62);
       const w = new T.Group();
       w.rotation.z = (i * Math.PI * 2) / 3;
       w.add(f);
       g.add(w);
     }
-    const nock = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.02, 6), fm);
+    const nock = new T.Mesh(new T.CylinderGeometry(0.011, 0.011, 0.024, 8), fm);
     nock.rotation.x = Math.PI / 2;
     nock.position.z = 0.725;
     g.add(nock);
     g.userData.fm = fm;
     return g; // the tip is at the group origin, the shaft runs back along +z
   }
+  /* aiming before the bow is drawn: the target fills about a third of the picture at 20 m, less when it is farther */
+  const restFov = () => (2 * Math.atan((1.6 + W.D * 0.05) / W.D) * 180) / Math.PI;
   const tpos = (T, x, y, D, z) => new T.Vector3(x, TY + y, -D + (z == null ? 0.16 : z));
   function loop(now) {
     if (!W) return;
@@ -497,7 +513,8 @@ if (
     }
     W.tgt.position.z = -W.D;
     W.flags.forEach((f, i) => {
-      f.g.position.set(f.s * 2.5, 0, -W.D * (0.55 + i * 0.3));
+      f.g.position.set(f.s * (2 + W.D * 0.012), 0, -W.D * (0.7 + i * 0.2));
+      f.g.scale.setScalar(0.72);
       /* whole flag in view */ const w = W.wind || 0,
         a = clamp(Math.abs(w) / 3.5, 0.05, 1);
       f.fl.rotation.y = w >= 0 ? 0 : Math.PI;
@@ -520,14 +537,15 @@ if (
     W.aimV.y += (W.aim.y - W.aimV.y) * Math.min(1, dt * 14);
     const sc = W.D / 20;
     W.ret.position.copy(tpos(T, W.aimV.x, W.aimV.y, W.D, 0.2));
-    W.ret.scale.setScalar(sc * 0.9);
+    // the sight closes in as the bow is drawn
+    W.ret.scale.setScalar(sc * (W.drawOn ? 1.35 - 0.5 * W.draw : 1.35));
     W.ret.visible = W.mode === 'aim';
     // zoom while drawing, like looking down the sight
     W.fovT =
       W.mode === 'aim' && W.drawOn
         ? clamp((2 * Math.atan(1.05 / W.D) * 180) / Math.PI, 4, 30)
         : W.mode === 'aim'
-          ? 26
+          ? restFov()
           : W.fovT;
     W.fov += (W.fovT - W.fov) * Math.min(1, dt * 4);
     if (Math.abs(W.cam.fov - W.fov) > 0.01) {
@@ -536,21 +554,29 @@ if (
     }
     // the bow at the bottom, string pulled back as you draw, the arrow on it pointing at the sight
     const showBow = W.mode === 'aim' || (W.fly && now - W.fly.t0 < 220);
-    W.bow.visible = !!showBow && W.fov > 12;
-    /* null kept the aiming bow drawn at its old spot */ W.nock.visible = W.mode === 'aim' && W.bow.visible;
+    W.bow.visible = !!showBow;
+    /* null kept the aiming bow drawn at its old spot */ W.nock.visible = W.mode === 'aim';
     if (W.bow.visible) {
-      const bp = new T.Vector3(EYE[0] + 0.06, EYE[1] - 0.16, EYE[2] - 1.5);
-      W.bow.position.copy(bp);
+      // held low on the right and tipped over, clear of the target, and the same size however far the view zooms in
+      const zoom = Math.tan((W.fov * Math.PI) / 360) / Math.tan((26 * Math.PI) / 360),
+        eye = new T.Vector3(...EYE).add(new T.Vector3(0.08, 0.06, 0.3)),
+        ahead = new T.Vector3(0, TY, -W.D).sub(eye).normalize();
+      W.bow.position
+        .copy(eye)
+        .addScaledVector(ahead, 1.8)
+        .add(new T.Vector3((W.cam.aspect < 1 ? 0.13 : 0.3) * zoom, -0.27 * zoom, 0));
+      W.bow.scale.setScalar(zoom * 0.8);
       W.bow.lookAt(tpos(T, W.aimV.x, W.aimV.y, W.D));
-      W.bow.rotateY(Math.PI - 0.5);
-      W.bow.rotateZ(-0.12);
+      W.bow.rotateY(Math.PI - 0.35);
+      W.bow.rotateZ(-0.62);
       const pull = W.drawOn ? W.draw : 0,
         pts = W.str.geometry.attributes.position;
       pts.setXYZ(1, 0, 0, 0.05 + pull * 0.32);
       pts.needsUpdate = true;
       const nk = W.bow.localToWorld(new T.Vector3(0, 0, 0.05 + pull * 0.32));
       const dir = tpos(T, W.aimV.x, W.aimV.y, W.D).sub(nk).normalize();
-      W.nock.position.copy(nk).addScaledVector(dir, 0.72);
+      W.nock.scale.setScalar(zoom * 0.8);
+      W.nock.position.copy(nk).addScaledVector(dir, 0.72 * zoom * 0.8);
       W.nock.lookAt(nk.clone().addScaledVector(dir, -5));
     }
     const f = W.fly;
@@ -838,6 +864,7 @@ if (
     W.D = p.dist || 20;
     W.wind = p.wind || 0;
     W.gripM.color.set(colOf(S, cur));
+    W.sightM.color.set(colOf(S, cur));
     W.nock.userData.fm.color.set(colOf(S, cur));
     if (W.turnKey !== p.round + ':' + p.cur) {
       W.turnKey = p.round + ':' + p.cur;
@@ -888,8 +915,7 @@ if (
       const cut = W.lastPh !== 'aim';
       camTo([EYE[0] + 0.08, EYE[1] + 0.06, EYE[2] + 0.3], [0, TY, -W.D], cut);
       if (cut) {
-        W.fov = W.fovT = 26;
-        W.cam.fov = 26;
+        W.cam.fov = W.fov = W.fovT = restFov();
         W.cam.updateProjectionMatrix();
       }
     }
@@ -1119,7 +1145,7 @@ if (
     const dx = a.x - a.th.ax;
     return Math.abs(a.wind) > 1 && Math.abs(dx) > 0.08
       ? `The wind pushed it ${dx > 0 ? 'right' : 'left'}`
-      : a.v < 5
+      : a.v < 7
         ? Math.abs(a.y) > Math.abs(a.x)
           ? a.y > 0
             ? 'A bit high'
@@ -1154,13 +1180,13 @@ if (
       el.__hk = null;
       el.innerHTML = `<div class="arc"><div class="arhd"><b>Arrow ${p.arrow + 1} of 3 · ${p.dist} m</b><span>${p.scores[me]} points</span></div>
         <div class="arsight"><canvas></canvas><small>Wind ${p.wind < -0.05 ? '◀' : p.wind > 0.05 ? '▶' : ''} ${Math.abs(p.wind).toFixed(1)} m/s</small></div>
-        <div class="arpad"><b>Hold to draw</b><span></span><div class="meter"><i></i></div></div><div class="skfeel"></div><div class="armoh"></div></div>`;
+        <div class="arpad"><div class="meter"><svg viewBox="-50 -50 100 100"><path d="M-12-38C4-44 8-40 14-26 24-8 24 8 14 26 8 40 4 44-12 38" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polyline class="string" fill="none" stroke="#fff" stroke-width="2.5"/><g class="bolt"><path d="M-6 0H36" stroke="#FFC1DA" stroke-width="5" stroke-linecap="round"/><path d="M44 0 32-7V7Z" fill="#fff"/></g></svg></div><b></b><span></span></div><div class="skfeel"></div><div class="armoh"></div></div>`;
       bind(el, S, me);
     }
     const tip = el.querySelector('.arpad span'),
       t = K.MO.ok
-        ? 'Hold to draw. Tilt your phone or slide your finger to aim. Let go to shoot.'
-        : 'Hold to draw. Slide your finger to move the sight. Let go to shoot.';
+        ? 'Tilt your phone or slide your finger to aim'
+        : 'Slide your finger to aim';
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.armoh'),
       mr = K.motionRow('aim', 'Slide your finger on the button to aim.');
@@ -1176,7 +1202,10 @@ if (
       aim = { x: 0, y: 0 },
       cv = el.querySelector('.arsight canvas'),
       pad = el.querySelector('.arpad'),
-      meter = pad.querySelector('.meter i'),
+      ring = pad.querySelector('.meter'),
+      string = pad.querySelector('.string'),
+      bolt = pad.querySelector('.bolt'),
+      word = pad.querySelector('b'),
       fb = el.querySelector('.skfeel');
     let img = null,
       hold = null,
@@ -1185,6 +1214,17 @@ if (
       turn = K.turner && K.turner(),
       lastMo = performance.now(),
       sw = { x: 0, y: 0 };
+    // the little bow on the button bends with your finger
+    const showDraw = (d, held) => {
+      const back = -12 - 24 * d;
+      ring.style.setProperty('--d', d);
+      string.setAttribute('points', `-12,-38 ${back},0 -12,38`);
+      bolt.setAttribute('transform', `translate(${back + 8} 0)`);
+      pad.classList.toggle('full', d >= 1);
+      const text = d >= 1 ? 'Let go!' : held ? 'Pull…' : 'Hold to draw';
+      if (word.textContent !== text) word.textContent = text;
+    };
+    showDraw(0);
     const view = 1.5 * Math.max(1, sc * 0.8); // metres shown across the little sight window
     const draw = () => {
       const r = cv.getBoundingClientRect(),
@@ -1207,6 +1247,16 @@ if (
       c.arc(w / 2, h / 2, 0.75 * k, 0, 7);
       c.fill();
       c.drawImage(img, w / 2 - FACE * k, h / 2 - FACE * k, FACE * 2 * k, FACE * 2 * k);
+      // where your other arrows of this turn landed
+      for (const a of p.arrows) {
+        c.fillStyle = '#fff';
+        c.strokeStyle = '#2A2D3A';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(w / 2 + a.x * k, h / 2 - a.y * k, 5, 0, 7);
+        c.fill();
+        c.stroke();
+      }
       const X = w / 2 + (aim.x + sw.x) * k,
         Y = h / 2 - (aim.y + sw.y) * k,
         col = colOf(S, me);
@@ -1247,7 +1297,11 @@ if (
         const held = (now - hold.t0) / 1000,
           d = Math.min(1, held / 0.9);
         hold.d = d;
-        meter.style.width = Math.round(d * 100) + '%';
+        if (d >= 1 && !hold.full) {
+          hold.full = true;
+          L.buzz && L.buzz(25);
+        }
+        showDraw(d, true);
         // tilt to aim: turn the phone left/right or up/down (gyro), gentle so the sight is easy to steady
         if (K.MO.ok) {
           for (const s of K.MO.s)
@@ -1301,7 +1355,7 @@ if (
       const H = hold;
       hold = null;
       pad.classList.remove('dn');
-      meter.style.width = '0';
+      showDraw(0);
       if (cancel || H.d < 0.25) {
         L.g('draw', { on: 0, d: 0 });
         sw = { x: 0, y: 0 };

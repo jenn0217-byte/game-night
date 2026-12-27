@@ -770,12 +770,26 @@ module.exports = {
   tvxw: {
     bot(st, s, b) {
       if (st.phase !== 'play') return;
-      const n = Object.keys(st.solved).length;
-      if (!after(st, s, 'x' + n, 12000, 26000)) return;
-      const left = st.words.filter(x => st.solved[x.id] == null);
-      if (!left.length) return;
-      const w = R(left);
-      b.send({ a: 'solve', id: w.id, txt: Math.random() < 0.8 ? w.w : 'OOPS' });
+      // picks a clue nobody is on, thinks, types it letter by letter, then sends it
+      const at = st.at[s];
+      if (!at) {
+        const taken = Object.keys(st.at).map(x => st.at[x].id),
+          open = st.words.filter(x => st.solved[x.id] == null),
+          free = open.filter(x => !taken.includes(x.id));
+        if (open.length && after(st, s, 'pick' + Object.keys(st.solved).length, 900, 2600)) b.send({ a: 'at', id: R(free.length ? free : open).id, n: 0 });
+        return;
+      }
+      const w = st.words.find(x => x.id === at.id),
+        blanks = w.cells.filter(i => !st.cellBy[i]).length,
+        tries = (st.wrong[s] || {}).k || 0,
+        tag = 'x' + tries + '.' + w.id + '.';
+      if (at.n === 0 && !after(st, s, tag, byLevel(b, 19000, 11000, 5000), byLevel(b, 32000, 21000, 11000))) return;
+      if (at.n < blanks) {
+        if (at.n === 0 || after(st, s, tag + at.n, 300, 700)) b.send({ a: 'at', id: w.id, n: at.n + 1 });
+        return;
+      }
+      if (!after(st, s, tag + 'send', 300, 700)) return;
+      b.send({ a: 'solve', id: w.id, txt: Math.random() < byLevel(b, 0.75, 0.85, 0.95) ? w.w : 'OOPS' });
     },
   },
   // Hoops: the computer shoots about once a second on its turn, mostly on target (Ping Pong's computer paddle runs on the TV)

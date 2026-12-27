@@ -33,7 +33,6 @@
   };
   const patIcon = k =>
     `<span class="bgpi">${Array.from({ length: 25 }, (_, i) => `<i class="${PAT_CELLS[k].includes(i) ? 'on' : ''}"></i>`).join('')}</span>`;
-  const near = n => (n === 0 ? 'BINGO!' : n === 1 ? 'One number away!' : n + ' numbers to go');
   const ball = (n, cls) =>
     n
       ? `<span class="bgb ${cls || ''}" style="--c:${colN(n)}"><span><small>${letter(n)}</small>${n}</span></span>`
@@ -66,23 +65,34 @@ html.ingame:has(.bgtv) #stage{top:0;padding:0}
 .bgb{--c:#888;position:relative;display:inline-grid;place-items:center;width:var(--s,80px);height:var(--s,80px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 6%,color-mix(in srgb,var(--c) 55%,#fff) 20%,var(--c) 62%,color-mix(in srgb,var(--c) 70%,#000) 100%);box-shadow:0 6px 14px rgba(0,0,0,.35);flex:none}
 .bgb>span{display:grid;place-items:center;width:62%;height:62%;border-radius:50%;background:#fff;color:#1b1430;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:calc(var(--s,80px)*.3);line-height:.9}
 .bgb>span small{font-size:.5em;color:var(--c)}.bgb.empty{--c:#5b4a8a}.bgb.empty>span{color:#9a8cc4}
-.bgb.big{--s:330px;animation:bgdrop .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes bgdrop{from{transform:translateY(-160px) scale(.6) rotate(-90deg);opacity:0}}
-.bgleft{position:absolute;left:60px;top:190px;width:520px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.bgb.big{--s:240px;animation:bgdrop .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes bgdrop{from{transform:translateY(-160px) scale(.6) rotate(-90deg);opacity:0}}
+.bgleft{position:absolute;left:40px;top:145px;width:520px;display:flex;flex-direction:column;align-items:center;gap:18px}
 .bgleft .cnt{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:40px}.bgleft .cnt em{font-style:normal;color:#FFC1DA}
-.bgrail{position:absolute;left:560px;top:532px;width:1250px;display:flex;gap:16px;align-items:center;min-height:96px}.bgrail>b{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:32px;color:#8A4468;margin-right:8px;white-space:nowrap}.bgrail .bgb{--s:98px}.bgrail .bgb:nth-child(n+4){opacity:.8}
-.bgboard{position:absolute;left:620px;right:50px;top:185px;display:flex;flex-direction:column;gap:26px;padding:20px 24px;border-radius:30px;background:rgba(20,12,48,.65);border:4px solid rgba(255,255,255,.12)}
+.bgrail{position:absolute;left:580px;top:372px;width:1260px;display:flex;gap:16px;align-items:center;min-height:96px}.bgrail>b{font-family:Fredoka,ui-rounded,sans-serif;font-weight:700;font-size:32px;color:#8A4468;margin-right:8px;white-space:nowrap}.bgrail .bgb{--s:98px}.bgrail .bgb:nth-child(n+4){opacity:.8}
+.bgboard{position:absolute;left:620px;right:40px;top:30px;display:flex;flex-direction:column;gap:26px;padding:20px 24px;border-radius:30px;background:rgba(20,12,48,.65);border:4px solid rgba(255,255,255,.12)}
 .bgrow{display:flex;gap:8px;align-items:center}.bgrow>b{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:16px;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:44px;background:var(--c);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25)}
 .bgrow>i{flex:1;aspect-ratio:1;max-width:72px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-weight:700;font-size:27px;color:rgba(255,255,255,.28);background:rgba(255,255,255,.05)}
 .bgrow>i.on{color:#1b1430;background:radial-gradient(circle at 35% 30%,#fff 0 30%,color-mix(in srgb,var(--c) 40%,#fff) 70%);font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:30px;box-shadow:0 0 0 4px var(--c)}
-html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bgtv.play .bgrow>i.new{animation:bglit9 .25s 2.2s backwards,bgnew 1.2s 2.3s ease-out 2}@keyframes bglit9{from{color:rgba(255,255,255,.28);background:rgba(255,255,255,.05);box-shadow:none}}.bgrow>i.new{animation:bgnew 1.2s ease-out 2;box-shadow:0 0 0 5px #F2559A,0 0 28px #F2559A}@keyframes bgnew{50%{transform:scale(1.25)}}
-.bgppl{position:absolute;left:40px;right:40px;bottom:36px;display:flex;justify-content:center;gap:22px}
-.bgpc{position:relative;width:350px;flex:0 1 425px;display:flex;align-items:center;gap:10px;padding:14px 14px;border-radius:26px;background:linear-gradient(#2b2a4a,#1b1a2c);border:4px solid var(--pc);box-shadow:0 10px 26px rgba(0,0,0,.4)}
-.bgpc.hot{box-shadow:0 0 0 5px #F2559A,0 0 40px #F2559A}.bgpc.won{background:linear-gradient(#5a3a00,#2b1a00);box-shadow:0 0 0 6px #F2559A,0 0 50px #F2559A}
-.bgpc .who{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-:root .bgpc .av{width:54px!important;height:54px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .bgpc .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
-.bgpc b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:28px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bgpc .nd{font-size:25px;white-space:nowrap;font-weight:700;opacity:.9}.bgpc .nd.h{color:#FFC1DA;opacity:1}.bgpc .st{color:#FFC1DA;font-size:22px;letter-spacing:2px}
-.bgmini{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:118px;flex:none}.bgmini i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.14)}html.tv .bgpc:not(.won) .bgmini i:not(.on){background:#F8DCE8}.bgmini i.on{background:var(--pc)!important}.bgmini i.nr{box-shadow:inset 0 0 0 2px #F2559A}
+.bgtv.play .bgrow>i.new{animation:bglit9 .25s 2.2s backwards,bgnew 1.2s 2.3s ease-out 2}@keyframes bglit9{from{color:rgba(255,255,255,.28);background:rgba(255,255,255,.05);box-shadow:none}}.bgrow>i.new{animation:bgnew 1.2s ease-out 2;box-shadow:0 0 0 5px #F2559A,0 0 28px #F2559A}@keyframes bgnew{50%{transform:scale(1.25)}}
+.bgseats{--q:58px;position:absolute;left:40px;right:40px;bottom:34px;display:flex;justify-content:center;gap:24px}
+.bgseats:has(>:nth-child(4)){--q:52px;gap:20px}.bgseats:has(>:nth-child(5)){--q:45px;gap:14px}
+.bgseat{flex:0 1 560px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 16px;border-radius:30px;background:#fff;color:#2A2D3A;border:5px solid var(--pc);box-shadow:0 10px 26px rgba(194,58,120,.18)}
+.bgseats:has(>:nth-child(5)) .bgseat{flex-direction:column;gap:10px;padding:12px 10px}.bgseats:has(>:nth-child(5)) .bgseat .who{flex:none;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;justify-items:start}.bgseats:has(>:nth-child(5)) .bgseat .who>:is(.av,.nd){grid-row:1/3;grid-column:1;align-self:center}.bgseats:has(>:nth-child(5)) .bgseat .who>.nd{grid-column:3}.bgseats:has(>:nth-child(5)) .bgseat .who>b{grid-column:2;align-self:end}.bgseats:has(>:nth-child(5)) .bgseat .st{grid-column:2;font-size:24px}
+.bgseat .who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+:root .bgseat .av{width:96px!important;height:96px!important;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc);border:0!important;box-sizing:border-box}:root .bgseat .av>*{width:100%!important;height:100%!important;border:0!important}
+:root .bgseats:has(>:nth-child(5)) .bgseat .av{width:60px!important;height:60px!important}
+.bgseat .who b{max-width:100%;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:34px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bgseats:has(>:nth-child(4)) .bgseat .who b{font-size:28px}
+.bgseat .nd{padding:5px 14px;border-radius:999px;background:#FFF0F6;font-size:26px;font-weight:800;white-space:nowrap}.bgseats:has(>:nth-child(5)) .bgseat .nd{padding:4px 9px;font-size:22px}
+.bgseat .st{color:#E0357F;font-size:30px;line-height:1;letter-spacing:2px}
+.bgseat.hot{animation:bgseathot .8s ease-in-out infinite alternate}.bgseat.hot .nd{background:#E0317D;color:#fff}@keyframes bgseathot{to{transform:translateY(-8px);box-shadow:0 0 0 7px #F2559A,0 18px 34px rgba(242,85,154,.5)}}
+.bgseat.won{background:#FFD9E8;box-shadow:0 0 0 7px #F2559A}
+.bgtiny{flex:none;display:grid;grid-template-columns:repeat(5,var(--q));gap:4px}
+.bgtiny i{height:var(--q);display:grid;place-items:center;border-radius:10px;background:#F6EDF3;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:calc(var(--q)*.5);line-height:1;color:#7B5F70}
+.bgtiny i.hd{height:calc(var(--q)*.62);border-radius:8px;background:var(--c);color:#fff;font-size:calc(var(--q)*.46)}
+.bgtiny i.on{border-radius:50%;background:var(--pc);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.bgtiny i.nr{background:#FFE3EE;color:#2A2D3A;box-shadow:inset 0 0 0 3px #F2559A}
+@media (prefers-reduced-motion:reduce){.bgseat.hot{animation:none}}
 .bgset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:820px;z-index:2}
 .bgset h1{margin:0;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:96px;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.45)}.bgset h1 span{display:inline-block;margin:0 2px}
 .bgset p{font-size:28px;font-weight:700;margin:12px 0}.bgset .ppl{display:flex;justify-content:center;gap:22px;margin:22px 0}.bgset .ppl div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:22px;font-weight:700}
@@ -91,7 +101,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
 .bgset .pat{display:inline-flex;align-items:center;gap:16px;font-size:30px;font-weight:700}.bgset .pat .bgpi{width:70px}
 .bgpi{display:inline-grid;grid-template-columns:repeat(5,1fr);gap:2px;width:44px;flex:none}.bgpi i{aspect-ratio:1;border-radius:2px;background:rgba(127,127,127,.3)}.bgpi i.on{background:#FF3B5C}
 .bgover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(14,8,34,.9);animation:bgfade .3s both}@keyframes bgfade{from{opacity:0}}
-.bgover h1{margin:0;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:124px;line-height:1;color:#FFC1DA;-webkit-text-stroke:10px #2a1a00;paint-order:stroke;animation:bgshout .7s cubic-bezier(.2,1.6,.4,1) both}@keyframes bgshout{from{transform:scale(2.4);opacity:0}}
+.bgover .shoutout{display:flex;gap:14px}.bgover .shoutout .bgb{--s:158px;animation:bgletter .7s calc(var(--j)*.12s) cubic-bezier(.2,1.6,.4,1) both}.bgover .shoutout .bgb>span{font-size:78px}@keyframes bgletter{0%{transform:translateY(-420px) rotate(-200deg)}70%{transform:translateY(14px) scale(1.06,.94)}}
 .bgover h2{margin:0;font-size:40px;font-weight:700}.bgover .cards{display:flex;gap:40px;align-items:flex-end}
 .bgover .wc{display:flex;flex-direction:column;align-items:center;gap:12px}.bgover .wc>b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:40px;color:var(--pc)}
 .bgover .nx{font-size:26px;font-weight:700;opacity:.85}
@@ -105,7 +115,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
 .bgsq .dab{position:absolute;inset:9%;border-radius:50%;background:var(--pc);opacity:.82;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}.bgsq .dab.fresh{animation:bgdab .25s cubic-bezier(.2,1.6,.4,1) both}@keyframes bgdab{from{transform:scale(.3);opacity:0}}
 .bgsq.dabbed span{position:relative;color:#fff}
 .bgsq.hot{background:#FFF2B8;box-shadow:inset 0 0 0 3px #FFC21A;animation:bghot 1s ease-in-out infinite alternate}@keyframes bghot{to{box-shadow:inset 0 0 0 5px #FFC21A}}
-.bgsq.nr{box-shadow:inset 0 0 0 3px var(--pc)}.bgsq.win{background:#FFC1DA}.bgsq.win .dab{background:#e8590c}
+.bgsq.nr{box-shadow:inset 0 0 0 3px var(--pc)}.bgsq.win{background:#FFC1DA}.bgsq.win .dab{background:#E0317D}.bgover .bgsq.win{animation:bgwin .5s calc(.5s + var(--j,0)*.16s) ease-out both}.bgover .bgsq.win .dab{animation:bgwin .5s calc(.5s + var(--j,0)*.16s) ease-out both}@keyframes bgwin{0%{transform:none}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:none}}.bgover .cheer{width:340px;height:520px;display:grid;place-items:end center}.bgover .cheer>*{width:100%;height:100%}
 .bgsq.no{animation:bgno .35s}@keyframes bgno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 .bgp{display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
@@ -137,7 +147,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
       .map((n, i) => {
         const dab = i === 12 || (d[i] === '1' && cl.has(n)),
           hot = o.act && n && cl.has(n) && !dab && (p.phase === 'call' || p.phase === 'check');
-        return `<button class="bgsq${dab ? ' dabbed' : ''}${hot ? ' hot' : ''}${o.nr && o.nr.has(i) && !dab ? ' nr' : ''}${win.has(i) ? ' win' : ''}${n === 0 ? ' free' : ''}" ${o.act && !dab && n ? `data-a="${o.act}" data-i="${i}"` : 'disabled'}>${dab ? '<i class="dab"></i>' : ''}<span>${n === 0 ? 'FREE' : n}</span></button>`;
+        return `<button class="bgsq${dab ? ' dabbed' : ''}${hot ? ' hot' : ''}${o.nr && o.nr.has(i) && !dab ? ' nr' : ''}${win.has(i) ? ' win' : ''}${n === 0 ? ' free' : ''}" ${o.act && !dab && n ? `data-a="${o.act}" data-i="${i}"` : 'disabled'}>${dab ? `<i class="dab"${win.has(i) ? ` style="--j:${[...win].indexOf(i)}"` : ''}></i>` : ''}<span>${n === 0 ? 'FREE' : n}</span></button>`;
       })
       .join('');
     return `<div class="bgcard" style="--pc:${colOf(S, s)};${o.style || ''}"><div class="hd">${hd}</div><div class="gr">${sq}</div></div>`;
@@ -177,16 +187,16 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
     })()}`;
     const left = `<div class="bgleft">${
       p.phase === 'ready'
-        ? `<span class="bgb empty" style="--s:330px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>`
+        ? `<span class="bgb empty" style="--s:300px"><span>${Math.max(1, Math.ceil((p.dl - L.now()) / 1000))}</span></span><div class="cnt">Get ready!</div>`
         : `<div class="bgcage${p.phase === 'call' ? ' spin' : ''}"><div class="drum"><i></i><i></i><i></i><i></i><b style="--c:#E8433B"></b><b style="--c:#F2A516"></b><b style="--c:#2BB673"></b><b style="--c:#2E86DE"></b><b style="--c:#9B59D0"></b></div><span class="crank"></span><span class="chute"></span></div>${(() => {
             const nb = window.__bgLast !== last;
             window.__bgLast = last;
             return ball(last, 'big' + (nb ? ' bgnew' : ''));
-          })()}<div class="cnt">Ball <em>${b.length}</em> of 75</div>`
+          })()}`
     }
       ${
-        b.length > 1
-          ? `<div class="bgrail"><b>Just called</b>${b
+        b.length
+          ? `<div class="bgrail"><span class="cnt">Ball <em>${b.length}</em> of 75</span>${b
               .slice(-9, -1)
               .reverse()
               .map(n => ball(n))
@@ -203,16 +213,18 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
           }).join('')}</div>`,
       )
       .join('')}</div>`;
-    const ppl = `<div class="bgppl">${P.map(s => {
+    const heads = LET.split('')
+      .map((x, i) => `<i class="hd" style="--c:${COL[i]}">${x}</i>`)
+      .join('');
+    const ppl = `<div class="bgseats">${P.map(s => {
       const nd = p.need[s],
-        c = p.cards[s] || [],
         d = p.daub[s] || '',
         nr = nearSet(p, s),
         won = p.shout.includes(s);
-      const mini = c
-        .map((n, i) => `<i class="${i === 12 || (d[i] === '1' && cl.has(n)) ? 'on' : nr.has(i) ? 'nr' : ''}"></i>`)
+      const squares = (p.cards[s] || [])
+        .map((n, i) => `<i class="${i === 12 || (d[i] === '1' && cl.has(n)) ? 'on' : nr.has(i) ? 'nr' : ''}">${n || '★'}</i>`)
         .join('');
-      return `<div class="bgpc ${won ? 'won' : nd <= 1 ? 'hot' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="who"><b>${nm(S, s)}</b><span class="nd ${nd <= 1 ? 'h' : ''}">${won ? 'BINGO!' : near(nd)}</span><span class="st">${'★'.repeat(p.wins[s] || 0)}${'☆'.repeat(Math.max(0, p.W - (p.wins[s] || 0)))}</span></div><span class="bgmini">${mini}</span></div>`;
+      return `<div class="bgseat ${won ? 'won' : nd <= 1 ? 'hot' : ''}" style="--pc:${colOf(S, s)}"><div class="who">${L.av(s)}<b>${nm(S, s)}</b><span class="nd">${won || nd === 0 ? 'BINGO!' : nd + ' to go'}</span><span class="st">${'★'.repeat(p.wins[s] || 0)}${'☆'.repeat(Math.max(0, p.W - (p.wins[s] || 0)))}</span></div><div class="bgtiny">${heads}${squares}</div></div>`;
     }).join('')}</div>`;
     let over = '';
     if (p.phase === 'check' || p.phase === 'gend') {
@@ -227,7 +239,9 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
         p.phase === 'gend'
           ? `<div class="tbl">${P.map(s => `<div style="--pc:${colOf(S, s)}">${L.av(s)}${nm(S, s)} <span style="color:#FFD447">${'★'.repeat(p.wins[s] || 0) || '–'}</span></div>`).join('')}</div>`
           : '';
-      over = `<div class="bgover"><h1>BINGO!</h1><h2>${W.length > 1 ? 'Shared! ' + W.map(s => nm(S, s)).join(' and ') + ' both got it' : W.length ? nm(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${cards}</div>${tbl}
+      over = `<div class="bgover"><div class="shoutout">${LET.split('')
+        .map((x, i) => `<span class="bgb" style="--c:${COL[i]};--j:${i}"><span>${x}</span></span>`)
+        .join('')}</div><h2>${W.length > 1 ? 'Shared! ' + W.map(s => nm(S, s)).join(' and ') + ' both got it' : W.length ? nm(S, W[0]) + ' got it on ball ' + b.length : ''}</h2><div class="cards">${W.length === 1 ? `<div class="cheer">${L.fig(W[0], 'cheer')}</div>` : ''}${cards}</div>${tbl}
         <div class="nx">${p.phase === 'check' ? 'Anyone else? Tap BINGO now!' : p.last ? "And that's the match…" : 'New cards coming up…'}</div></div>`;
     }
     return { ban, left, board, ppl, over };
@@ -282,6 +296,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
           if (!first && p.shout && p.shout.length) {
             try {
               L.sfx('win');
+              L.confetti(140);
             } catch (error) {
               report(error);
             }
@@ -415,7 +430,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
     var st = document.createElement('style');
     st.id = 'look-tvbingo';
     st.textContent =
-      'html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}html.tv .bgpc:not(.won){background:#fff!important;color:#2A2D3A!important}html.tv .bgpc .st,html.tv .bgpc .nd.h{color:#E0357F!important}';
+      'html.tv .bgtv{background:radial-gradient(ellipse at 40% 35%,#FFFFFF,#FFF0F6 45%,#FFDCEA)!important;color:#2A2D3A!important}html.tv .bgboard{background:#fff!important;border-color:#F7B6D2!important;box-shadow:0 .6rem 1.6rem rgba(194,58,120,.14)!important}html.tv .bgrow>i:not(.on){color:#C9B3C0!important;background:#FFF0F6!important}';
     (document.head || document.documentElement).appendChild(st);
   } catch (error) {
     report(error);
@@ -427,7 +442,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
     var st = document.createElement('style');
     st.id = 'look-bgcage';
     st.textContent =
-      ".bgleft{top:150px!important}.bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";
+      ".bgcage{position:relative;width:250px;height:190px;margin-bottom:-30px;z-index:0}.bgcage .drum{position:absolute;left:20px;top:0;width:170px;height:170px;border-radius:50%;border:7px solid #F2559A;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(255,240,246,.55));box-shadow:0 10px 24px rgba(194,58,120,.25),inset 0 0 0 4px rgba(255,255,255,.7);overflow:hidden}.bgcage .drum i{position:absolute;inset:-4px;border-radius:50%;border:3px solid rgba(242,85,154,.55);transform:rotate(calc(var(--k,0)*45deg)) scaleX(.35)}.bgcage .drum i:nth-child(2){--k:1}.bgcage .drum i:nth-child(3){--k:2}.bgcage .drum i:nth-child(4){--k:3}.bgcage .drum b{position:absolute;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--c) 55%);box-shadow:0 2px 3px rgba(0,0,0,.2);left:70px;top:110px}.bgcage .drum b:nth-child(6){left:40px;top:120px}.bgcage .drum b:nth-child(7){left:100px;top:118px}.bgcage .drum b:nth-child(8){left:58px;top:88px}.bgcage .drum b:nth-child(9){left:88px;top:84px}.bgcage.spin .drum{animation:bgspin 1.4s linear infinite}.bgcage.spin .drum b{animation:bgtumble .7s ease-in-out infinite alternate}.bgcage.spin .drum b:nth-child(odd){animation-duration:.55s}@keyframes bgspin{to{transform:rotate(360deg)}}@keyframes bgtumble{to{transform:translate(-14px,-46px)}}.bgcage .crank{position:absolute;left:180px;top:72px;width:46px;height:12px;border-radius:6px;background:#C2337A;transform-origin:0 50%}.bgcage .crank:after{content:'';position:absolute;right:-8px;top:-8px;width:26px;height:26px;border-radius:50%;background:#F2559A;box-shadow:inset 0 -3px 0 #C2337A}.bgcage.spin .crank{animation:bgspin 1.4s linear infinite}.bgcage .chute{position:absolute;left:92px;top:160px;width:34px;height:26px;border-radius:0 0 12px 12px;background:#F2559A;box-shadow:inset 0 -4px 0 #C2337A}.bgleft .bgb.big{position:relative;z-index:1}.bgleft .bgb.big.bgnew{animation:bgroll 1s cubic-bezier(.3,1.25,.5,1) both}@keyframes bgroll{0%{transform:translate(-10px,-150px) scale(.12) rotate(-260deg);opacity:0}25%{opacity:1}70%{transform:translate(0,12px) scale(1.04) rotate(8deg)}85%{transform:translate(0,-6px) scale(.99)}100%{transform:none}}";
     (document.head || document.documentElement).appendChild(st);
   } catch (error) {
     report(error);
@@ -449,7 +464,7 @@ html.tv .bgppl:not(:has(>.bgpc:nth-child(4)))>.bgpc{flex:0 1 560px!important}.bg
     var st = document.createElement('style');
     st.id = 'look-bgcage3';
     st.textContent =
-      '.bgcage.has3d{width:420px;height:300px;margin-bottom:-52px}.bgcage.has3d>*:not(canvas){display:none!important}.bgcage>canvas.bgc3{position:absolute;left:0;top:0;width:420px;height:300px}' +
+      '.bgcage.has3d{width:420px;height:300px;margin-bottom:-64px}.bgcage.has3d>*:not(canvas){display:none!important}.bgcage>canvas.bgc3{position:absolute;left:0;top:0;width:420px;height:300px}' +
       '.bgleft .bgcage.has3d~.bgb.big.bgnew{animation:bgout 1.1s cubic-bezier(.25,1.15,.4,1) 1.35s both}' +
       '@keyframes bgout{0%{transform:translate(0,-195px) scale(.11);opacity:0}6%{opacity:1}65%{transform:translate(0,10px) scale(1.04)}82%{transform:translate(0,-5px) scale(.99)}100%{transform:none;opacity:1}}';
     (document.head || document.documentElement).appendChild(st);

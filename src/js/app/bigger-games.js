@@ -1187,18 +1187,6 @@ document.addEventListener(
             ` <span class="vbtag">vs the computer${G[VB.pend.k] && VB.B[VB.pend.k] && VB.B[VB.pend.k].lv === false ? '' : ' · ' + VB.lvName(VB.pend.lvl)}</span>`,
           );
       }
-      const NB = { xword: 1 },
-        mk = ui.modal && /^(new|rules)-/.test(ui.modal) ? ui.modal.replace(/^(new|rules)-/, '') : null;
-      if (mk && NB[mk]) {
-        const sh = document.querySelector('#modal .sheet');
-        if (sh && !sh.querySelector('.vbnote')) {
-          const h = sh.querySelector('h2');
-          const n =
-            '<p class="vbnote">This one needs a second person, so you can\u2019t play it against the computer.</p>';
-          if (h) h.insertAdjacentHTML('afterend', n);
-          else sh.insertAdjacentHTML('afterbegin', n);
-        }
-      }
     } catch (e) {
       report(e);
     }
