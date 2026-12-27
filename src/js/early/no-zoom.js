@@ -1,4 +1,8 @@
-/* no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on buttons still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade Party). */
+/*
+ * no accidental zoom on phones. Double-tap and pinch no longer zoom the page; fast taps on buttons
+ * still count. Runs in the page and in its same-origin frames (Mini Golf 3D, Lavi Island, Arcade
+ * Party).
+ */
 (function () {
   function vp(doc) {
     try {

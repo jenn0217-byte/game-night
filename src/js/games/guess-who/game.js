@@ -1,5 +1,10 @@
 /* WHO IS IT? */
-/* toy-style tray. Your person stands top left, 6x4 yellow frames on a red / blue tray, names always on a plate, frames tip back on a bottom hinge (380ms, 30ms stagger), Ask opens one sheet of questions, Guess mode with a confirm, card-flip reveal. Data shape unchanged (secret, down, turn, asked, last); a finished game also stores guess:{by,i,ok}. */
+/*
+ * toy-style tray. Your person stands top left, 6x4 yellow frames on a red / blue tray, names always
+ * on a plate, frames tip back on a bottom hinge (380ms, 30ms stagger), Ask opens one sheet of
+ * questions, Guess mode with a confirm, card-flip reveal. Data shape unchanged (secret, down, turn,
+ * asked, last); a finished game also stores guess:{by,i,ok}.
+ */
 const WHO_NAMES = [
   'Ava',
   'Ben',
@@ -196,7 +201,10 @@ function whoUse(g) {
   WHO = c.map(i => WHO_ALL[i] || WHO_ALL[0]);
   return WHO;
 }
-/* deal a fair board: 12 women, 12 men, every question has at least 2 yes and 2 no; a random mix of the cast, leaning a little away from last round's faces */
+/*
+ * deal a fair board: 12 women, 12 men, every question has at least 2 yes and 2 no; a random mix of
+ * the cast, leaning a little away from last round's faces
+ */
 function whoDeal() {
   if (WHO_ARTIDS.length === 24) return shuffle(WHO_ARTIDS.slice());
   const past = games
@@ -299,7 +307,11 @@ const WHO_BG = ['#BFE3F7', '#FFE3A3', '#C9F0D2', '#F8CFE0', '#D9D2F7', '#FFD3B5'
 const WHO_SHIRT = ['#E84A5F', '#3B7DD8', '#2BAE66', '#F2A93B', '#8E5BD8', '#1FA4A0', '#E4572E', '#4F5D75'];
 /* face art: built once per person, reused everywhere (tray, your card, reveal) */
 const WHO_FACE_CACHE = {};
-/* character art: cartoon portraits with shading. Same traits as before (so every answer still matches), plus per-person face shape, nose, smile, brows and frame colour so each one reads as their own character. */
+/*
+ * character art: cartoon portraits with shading. Same traits as before (so every answer still
+ * matches), plus per-person face shape, nose, smile, brows and frame colour so each one reads as
+ * their own character.
+ */
 function whoMix(a, b, t) {
   const p = (h, k) => parseInt(h.substr(k, 2), 16);
   return (

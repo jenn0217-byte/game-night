@@ -1,5 +1,10 @@
 /* STEADY HANDS */
-/* cartoon patient on a yellow board in a raised red frame. Each ailment sits in a cavity shaped like the object, with a slot leading out. Grab the piece with the tweezers and slide it out along the slot; the tweezer tip touching the metal rim buzzes. Indexes/names unchanged (saved games keep working). */
+/*
+ * cartoon patient on a yellow board in a raised red frame. Each ailment sits in a cavity shaped like
+ * the object, with a slot leading out. Grab the piece with the tweezers and slide it out along the
+ * slot; the tweezer tip touching the metal rim buzzes. Indexes/names unchanged (saved games keep
+ * working).
+ */
 const SGSH = {
   cone: 'M-6 -3C-6 -10.5 6 -10.5 6 -3L0 9.5Z',
   apple:
@@ -1423,8 +1428,12 @@ function sgFrame(st, g) {
     c.fill();
     c.globalAlpha = 1;
   }
-  /* loupe: while dragging, a 2.2x view of the tip floats above the finger so the finger never hides the slot.
-     Drawn from the cached board plus the piece and tweezers again (no read-back of the live canvas, which stalls on phones). */
+  /*
+   * loupe: while dragging, a 2.2x view of the tip floats above the finger so the finger never hides
+   * the slot.
+   *     Drawn from the cached board plus the piece and tweezers again (no read-back of the live
+   *     canvas, which stalls on phones).
+   */
   if (st.drag && st.piece && act != null) {
     const px = ox + st.piece[0] * k,
       py = oy + st.piece[1] * k,

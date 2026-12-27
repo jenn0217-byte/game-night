@@ -1,4 +1,9 @@
-/* Heads Up on ONE phone, passed around the room. The guesser holds the phone on their forehead, screen facing out. Others give clues. Tilt down = got it, tilt up = pass (or tap the right / left half). 60 s each, everyone takes a turn. Same word decks as the TV game. Pays coins like any game (one record in the room history). */
+/*
+ * Heads Up on ONE phone, passed around the room. The guesser holds the phone on their forehead,
+ * screen facing out. Others give clues. Tilt down = got it, tilt up = pass (or tap the right / left
+ * half). 60 s each, everyone takes a turn. Same word decks as the TV game. Pays coins like any game
+ * (one record in the room history).
+ */
 (function () {
   const BANK = {
     Animals: [
@@ -1326,7 +1331,7 @@
         .set(doc)
         .then(
           () => {
-            window.__hu1paid = (window.__hu1paid || 0) + 1;
+            window.headsUpPaid = (window.headsUpPaid || 0) + 1;
           },
           e => console.warn('hu1 pay', e && e.message),
         );

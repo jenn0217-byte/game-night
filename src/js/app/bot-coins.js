@@ -1,4 +1,7 @@
-/* a finished Play vs Bot game leaves one record in the room's shared history (like a TV game with a computer player), so the wallet pays it. Same doc id every time = pays once. */
+/*
+ * a finished Play vs Bot game leaves one record in the room's shared history (like a TV game with a
+ * computer player), so the wallet pays it. Same doc id every time = pays once.
+ */
 (function () {
   if (!window.GNVB) return;
   const VB = window.GNVB,

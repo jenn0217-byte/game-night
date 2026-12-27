@@ -2,7 +2,10 @@ var KQ_SY = 1,
   KQ_KS = { k: 1.5, sy: 1 },
   KQ_TIPT = 0;
 const KQ_SYMAX = 1.32;
-/* first guess before any layout (header 62 + player row 76 above the board, bottom bar 96 below), so the board art is built once */
+/*
+ * first guess before any layout (header 62 + player row 76 above the board, bottom bar 96 below), so
+ * the board art is built once
+ */
 function kqSYest() {
   try {
     const v = +localStorage.getItem('gn-clue-sy-' + innerWidth + 'x' + innerHeight);
@@ -33,7 +36,10 @@ function kqSYq() {
       if (g && g.type === 'clue' && route.screen === 'game' && document.querySelector('#view .gp-clue .gp-pill')) {
         ui.g.kqTip = { m: String(m), u: Date.now() + 2600 };
         clearTimeout(KQ_TIPT);
-        /* the pill is patched in place (no extra render in the tap / hand-off task); the view draws the same markup until it expires */
+        /*
+         * the pill is patched in place (no extra render in the tap / hand-off task); the view draws
+         * the same markup until it expires
+         */
         const pl = document.querySelector('#view .gp-clue .gp-pill');
         if (pl) pl.innerHTML = '<span class="kqtip">' + esc(ui.g.kqTip.m) + '</span>';
         KQ_TIPT = setTimeout(() => {
@@ -308,7 +314,10 @@ function kqPickSave(g) {
   }
 }
 G.clue.resume = true;
-/* HUD faces. "Our characters": the face shows a mood for 2.6 s after a beat; classic pawns hop. Presence dot on the other face. */
+/*
+ * HUD faces. "Our characters": the face shows a mood for 2.6 s after a beat; classic pawns hop.
+ * Presence dot on the other face.
+ */
 function kqBeat(g) {
   const L = (g.log || [])[0],
     A = (g.accs || [])[(g.accs || []).length - 1];
@@ -451,7 +460,7 @@ const kqCloseAct = sh =>
         }
         if (a === 'clue-revok') {
           const el = document.querySelector('#view>.creveal');
-          if (el && el.__kq0 && performance.now() - el.__kq0 < 350) return;
+          if (el && el.firstSeenAt && performance.now() - el.firstSeenAt < 350) return;
         }
         if (a === 'clue-pickpawn' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
           kqLocked(t, `Taken by ${nameOf(other(me))}. Pick another suspect`);
@@ -899,7 +908,7 @@ const kqSoft = n =>
     const r = af.apply(this, arguments);
     try {
       const rv = document.querySelector('#view>.creveal');
-      if (rv && !rv.__kq0) rv.__kq0 = performance.now();
+      if (rv && !rv.firstSeenAt) rv.firstSeenAt = performance.now();
       kqMoodTimer(g);
       try {
         const sc = document.querySelector('#view .gp-clue');

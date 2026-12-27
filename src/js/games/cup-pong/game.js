@@ -1,5 +1,12 @@
 /* CUP PONG */
-/* World: X across, Y up, Z away from the thrower. Screen W=100 units; Residuals are under 0.2 units (0.2% of the screen width). Camera: 93.5 units above the table, 47.7 behind its near end, pitched down 51 degrees. Table green 54.4 wide, 76.3 long, white border ~1 unit. Cups: rim radius 3.44, base radius 2.26, height 9.51, 7.35 apart (rims just short of touching), back row centre 66.5. Ball radius 1.33. Light from the right and front: a point at height h casts its shadow (-0.58h, 0, +0.55h). a phone shorter than 178 units moves the whole scene up by the difference. */
+/*
+ * World: X across, Y up, Z away from the thrower. Screen W=100 units; Residuals are under 0.2 units
+ * (0.2% of the screen width). Camera: 93.5 units above the table, 47.7 behind its near end, pitched
+ * down 51 degrees. Table green 54.4 wide, 76.3 long, white border ~1 unit. Cups: rim radius 3.44,
+ * base radius 2.26, height 9.51, 7.35 apart (rims just short of touching), back row centre 66.5. Ball
+ * radius 1.33. Light from the right and front: a point at height h casts its shadow (-0.58h, 0,
+ * +0.55h). a phone shorter than 178 units moves the whole scene up by the difference.
+ */
 const CP = {
   F: 213.6296,
   Dc: 47.6644,
@@ -295,7 +302,10 @@ function cpSim(cups, a, d, v) {
     },
   };
 }
-/* the swipe: direction aims (the ball comes down on the screen ray the finger drew), length plus release speed set the distance */
+/*
+ * the swipe: direction aims (the ball comes down on the screen ray the finger drew), length plus
+ * release speed set the distance
+ */
 function cpAim(path) {
   if (!path || path.length < 2) return null;
   const a = path[0],
@@ -325,7 +335,10 @@ function cpAim(path) {
     sx = b[0] + (dx / dy) * (b[1] - sy);
   return { X: Math.max(-60, Math.min(60, (sx - 50) / k)), Z, P, sp };
 }
-/* a few px of finger error is a whole row in perspective: depth eases toward the live cups, the landing is drawn a little toward the nearest cup */
+/*
+ * a few px of finger error is a whole row in perspective: depth eases toward the live cups, the
+ * landing is drawn a little toward the nearest cup
+ */
 function cpAssist(cups, X, Z) {
   const P = cpPos(cups.length),
     live = P.filter((_, i) => cups[i]);
@@ -407,7 +420,11 @@ if (document.fonts && document.fonts.ready)
   document.fonts.ready.then(() => {
     CPL.m.clear();
   });
-/* panel: column through a panel from gy 34.6 (chair rail, top bevel, field, bottom bevel, base rail, baseboard, floor edge); bl/br: horizontal profile across the middle panel's left and right bevels at gy 43; floorAO: the floor from the black baseboard line down. */
+/*
+ * panel: column through a panel from gy 34.6 (chair rail, top bevel, field, bottom bevel, base rail,
+ * baseboard, floor edge); bl/br: horizontal profile across the middle panel's left and right bevels
+ * at gy 43; floorAO: the floor from the black baseboard line down.
+ */
 const CPGP = {
   u: 0.08291873963515754,
   gapY0: 29.0,
@@ -1001,7 +1018,10 @@ function cpBg(wp, hp) {
     c.fillStyle = g;
     c.fillRect(-1, Y(29.7), 102, 1.75);
   }
-  /* wall rows between the panels (the sampled gap column, then the field, then the base rail + baseboard rows of the panel column) */
+  /*
+   * wall rows between the panels (the sampled gap column, then the field, then the base rail +
+   * baseboard rows of the panel column)
+   */
   for (const [y, h, col] of cpRows(CPGP.gap, CPGP.gapY0)) {
     if (y < 31.4) continue;
     c.fillStyle = col;
@@ -1014,7 +1034,10 @@ function cpBg(wp, hp) {
     c.fillStyle = col;
     c.fillRect(-1, Y(y), 102, h + 0.02);
   }
-  /* raised panels: rows of the panel column between the bevels, then the side bevels as sheared strips of the sampled horizontal profiles */
+  /*
+   * raised panels: rows of the panel column between the bevels, then the side bevels as sheared
+   * strips of the sampled horizontal profiles
+   */
   const panel = (x0, x1) => {
     const bw = 3.6,
       bwr = 3.4,
@@ -1096,7 +1119,11 @@ function cpBg(wp, hp) {
   c.fill();
   return cv;
 }
-/* the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact screen-space version for the throwing view). The wall sits at Z 96.9; each wall band and panel is the cpBg one moved onto that plane, so the glide ends on the same picture. */
+/*
+ * the same room as real 3D geometry, for the replay camera and the camera glide (cpBg stays the exact
+ * screen-space version for the throwing view). The wall sits at Z 96.9; each wall band and panel is
+ * the cpBg one moved onto that plane, so the glide ends on the same picture.
+ */
 const CPW = { Zw: 96.892, Yf: -27.79, tk: 2.573, LX: 19.65, LW: 3.06, YC: -15.21 };
 function cpProjC(c, X, Y, Z) {
   const ct = Math.cos(c.th),
@@ -1557,9 +1584,17 @@ function cpBallShadow(c, X, Y, Z, a) {
   c.fill();
   c.restore();
 }
-/* The shadow stays on the table until the fling. Screen units, scaled by the cup's width on screen, so it reads the same near or far. */
+/*
+ * The shadow stays on the table until the fling. Screen units, scaled by the cup's width on screen,
+ * so it reads the same near or far.
+ */
 const CPK = { a: 0.4, b: 0.57, c: 0.7, d: 0.83, e: 1.03, f: 1.1, end: 1.25 };
-/* w = the cup's rim width on screen): 0.40s still after the ball drops in; up 1.4w in 0.17s (the cup grows ~8%, it comes nearer the camera); settles to 1.0w in 0.13s; hovers 0.13s; drifts left 0.68w in 0.2s leaning 4 degrees left; holds 0.07s; then flung right at ~1w per frame, leaning 11 degrees right, rising slightly, gone in 0.13s. The shadow stays on the table until the fling. */
+/*
+ * w = the cup's rim width on screen): 0.40s still after the ball drops in; up 1.4w in 0.17s (the cup
+ * grows ~8%, it comes nearer the camera); settles to 1.0w in 0.13s; hovers 0.13s; drifts left 0.68w
+ * in 0.2s leaning 4 degrees left; holds 0.07s; then flung right at ~1w per frame, leaning 11 degrees
+ * right, rising slightly, gone in 0.13s. The shadow stays on the table until the fling.
+ */
 function cpSinkPose(t, w) {
   const eo = u => 1 - Math.pow(1 - u, 3),
     io = u => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
@@ -2412,7 +2447,7 @@ G.cup = {
               const gx = cur();
               return gx && !st.play && ((gx.throws == null ? 2 : gx.throws) <= 1 || gx.redeem === me) ? 500 : 120;
             })();
-        /* cup10 */ if (ok && !st.play) {
+         if (ok && !st.play) {
           const gx = cur();
           if (gx && gx.id === st.gid) {
             const th = (gx.throws == null ? 2 : gx.throws) - 1,
@@ -2637,7 +2672,10 @@ G.cup = {
         L.height = cv.canvas.height;
         st.shK = null;
       }
-      /* the blurred layer is only repainted when the cups move (a rack slide or a lifted cup); otherwise the cached layer is composited */
+      /*
+       * the blurred layer is only repainted when the cups move (a rack slide or a lifted cup);
+       * otherwise the cached layer is composited
+       */
       const key =
         list.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(';') + '|' + CP.Dc.toFixed(2) + '|' + CP.H;
       if (st.shK !== key && st.shP !== key) {
@@ -2854,8 +2892,12 @@ G.cup = {
           b = sim ? sim.b : null,
           P = this.slid(cups.length, st.slide);
         const inCup = b && sim.made >= 0;
-        /* the rack is cached as one image while it is still (cheap frames); the ball is drawn on top while it is in front of every cup.
-         Live drawing is used while cups slide, while the ball is among the cups, and for the cup being picked up. */
+        /*
+         * the rack is cached as one image while it is still (cheap frames); the ball is drawn on top
+         * while it is in front of every cup.
+         *     Live drawing is used while cups slide, while the ball is among the cups, and for the cup
+         *     being picked up.
+         */
         const drawRack = (ctx, skip) => {
           this.shadows(cv, ctx, cups.map((v, i) => (v && i !== skip ? P[i] : null)).filter(Boolean));
           cups
@@ -3047,7 +3089,10 @@ G.cup = {
       }
       const waitBox =
         watching && !rep && !glide && !sim && !st.busy && !st.ban && !(st.rest > 0) && !st.sink && st.sent == null;
-      /* game over: 0.35s after the last ball, the screen darkens to half over 0.5s, the result box pops, the winner's picture glows */
+      /*
+       * game over: 0.35s after the last ball, the screen darkens to half over 0.5s, the result box
+       * pops, the winner's picture glows
+       */
       const over = g.status === 'done' && !rep && st.over > 0.35,
         ov = over ? Math.min(1, (st.over - 0.35) / 0.5) : 0;
       if (over) {
@@ -3216,7 +3261,7 @@ G.cup = {
       v.insertAdjacentHTML(
         'beforeend',
         `<div class="cpdim" data-act="cup-menux"></div><div class="gp-sheet cpsheet"><h3>Cup Pong</h3>
-        
+
         <div class="cpcols"><span class="cpcl">Your cups<small>what ${esc(nameOf(o))} aims at</small></span>${Object.keys(
           CPCOLS,
         )
@@ -3246,7 +3291,10 @@ G.cup = {
   },
 };
 
-/* cup10: save a throw without waiting for the server round trip: go on as soon as this phone's copy has it (Firestore shows its own write at once) */
+/*
+ * save a throw without waiting for the server round trip: go on as soon as this phone's copy
+ * has it (Firestore shows its own write at once)
+ */
 function cpSave(g, patch) {
   const pr = store.update(g.id, patch);
   if (practice || !store.db) return pr;
@@ -3295,7 +3343,11 @@ function cpFaces(c, st, g, me, opp, over, noOpp, ppu) {
     GNR.face(c, p, mood, x, 10.2, 6.2, done ? st.over - 0.35 : R.t, ppu);
   }
 }
-/* cup10: hold the character card until the last ball, the cup pickup and the result box have played (the card takes ~0.5s to build, so it lands ~1.5s after the box) (the other phone watches the replay first) */
+/*
+ * hold the character card until the last ball, the cup pickup and the result box have played
+ * (the card takes ~0.5s to build, so it lands ~1.5s after the box) (the other phone watches the
+ * replay first)
+ */
 GNR.hold('cup', g => {
   const cv = CV.cur,
     st = cv && cv.st;

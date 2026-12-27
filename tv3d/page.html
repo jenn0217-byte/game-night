@@ -1,16 +1,46 @@
-<!doctype html><html lang="en" class="tv ph tv3d"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#FCE7F0"><title>Lavi Games</title>
-<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="tv.css"><link rel="stylesheet" href="games.css"><link rel="stylesheet" href="polish.css"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="pp.css"><link rel="stylesheet" href="uni2.css"><link rel="stylesheet" href="uni3.css"><link rel="stylesheet" href="uni10.css"><link rel="stylesheet" href="uni11.css"><link rel="stylesheet" href="uni12.css"><link rel="stylesheet" href="uni13.css"><link rel="stylesheet" href="uni14.css"><link rel="stylesheet" href="uni15.css"><link rel="stylesheet" href="tv3d.css">
-<link rel="stylesheet" href="sbx.css"><!-- the TV score panel -->
-<link rel="stylesheet" href="uni16.css?v=3"><script src="theme.js?v=1"></script>
-</head><body>
-<div id="tvwrap"><div id="tvstage"></div></div>
-<div id="app"><div class="main" id="gm"></div></div>
-<script>window.GN3D_ROOT = new URL('../c3d/', document.baseURI).href;</script>
-<script src="hold.js"></script><!-- first --><script src="keep.js"></script><script src="badge.js"></script><!-- un34 --><script src="gfin.js"></script><script src="scn.js"></script><script src="map.js"></script><script>/* one phone = swipes, no motion */try{window.DeviceMotionEvent=undefined}catch(_){}(function(a){window.addEventListener=function(k){if(k!=='devicemotion')return a.apply(this,arguments)}})(window.addEventListener)</script><script src="lsk.js"></script><script src="snd21.js?v=1"></script><script src="lib.js"></script><script src="ch.js"></script><script src="impact.js"></script><script src="xdodge.js"></script><script src="sbx.js"></script><!-- the TV hit moments (stars, sparks, hit-stop) on the phone too -->
-<script>L.fig = (s, mood, cls) => `<div class="fig ${cls || ''} ${s}">${L.full(s, mood || '')}</div>`; L.connect = () => { };</script>
-<script>(function(){var g=new URLSearchParams(window.TV3DQ||location.search).get('g')||'tvbowl',M=window.TV3D_MAP||{},L0=(M[g]||[g]).map(function(f){return f+'.js'}).concat(['srv/'+g+'.js','srv/bots.js','host.js']);
-L0.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+(window.TV3D_V?'?v='+TV3D_V:'');s.onerror=function(){console.error('load',f)};document.body.appendChild(s)})})();</script>
-<script src="loopnet.js"></script>
-</body></html>
+<!doctype html>
+<html lang="en" class="tv ph tv3d">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+    <meta name="theme-color" content="#FCE7F0">
+    <title>Lavi Games</title>
+    <link rel="stylesheet" href="look/fonts.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="tv.css">
+    <link rel="stylesheet" href="games.css">
+    <link rel="stylesheet" href="polish.css">
+    <link rel="stylesheet" href="play.css">
+    <link rel="stylesheet" href="pp.css">
+    <link rel="stylesheet" href="look/buttons.css">
+    <link rel="stylesheet" href="look/turns-and-coins.css">
+    <link rel="stylesheet" href="look/start-and-results.css">
+    <link rel="stylesheet" href="tv3d.css">
+    <link rel="stylesheet" href="look/score-panel.css">
+    <link rel="stylesheet" href="look/set-up-pictures.css">
+    <link rel="stylesheet" href="one-phone-look.css">
+    <script src="report.js"></script>
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <div id="tvwrap"><div id="tvstage"></div></div>
+    <div id="app"><div class="main" id="gm"></div></div>
+    <script src="hold.js"></script>
+    <script src="keep.js"></script>
+    <script src="badge.js"></script>
+    <script src="ui/finish.js"></script>
+    <script src="ui/scenery.js"></script>
+    <script src="map.js"></script>
+    <script src="no-motion.js"></script>
+    <script src="ui/sound-kit.js"></script>
+    <script src="ui/sounds.js"></script>
+    <script src="lib.js"></script>
+    <script src="ch.js"></script>
+    <script src="impact.js"></script>
+    <script src="way-out.js"></script>
+    <script src="ui/score-panel.js"></script>
+    <script src="one-phone.js"></script>
+    <script src="load-game.js"></script>
+    <script src="ui/keep-drawing.js"></script>
+  </body>
+</html>

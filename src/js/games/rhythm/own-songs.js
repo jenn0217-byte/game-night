@@ -1,4 +1,7 @@
-/* Rhythm Rock + Arrow Dance: "Use my own song" v2. The file stays on the phone (kept in this phone's own song list); only the note pattern is saved with the game */
+/*
+ * Rhythm Rock + Arrow Dance: "Use my own song" v2. The file stays on the phone (kept in this phone's
+ * own song list); only the note pattern is saved with the game
+ */
 (() => {
   const E = window.RKE,
     KEYS = ['rock', 'dance'].filter(k => G[k] && ARC[k]);

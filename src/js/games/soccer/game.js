@@ -1,4 +1,9 @@
-/* Retro Soccer v1: plays like Retro Goal. Landscape angled pitch, highlights only (one chance at a time), drag anywhere to aim a pass or shot, flick to slide tackle, set pieces, GOAL! + replay. Season vs the computer and live on two phones (one attacks, the other defends each chance). The TV builds its engine from this file (tools/build_rs.py). */
+/*
+ * Retro Soccer v1: plays like Retro Goal. Landscape angled pitch, highlights only (one chance at a
+ * time), drag anywhere to aim a pass or shot, flick to slide tackle, set pieces, GOAL! + replay.
+ * Season vs the computer and live on two phones (one attacks, the other defends each chance). The TV
+ * builds its engine from this file (tools/build_rs.py).
+ */
 try {
   (() => {
     const Z = ARC.soccer;
@@ -616,7 +621,10 @@ try {
       this.hIn(S, S.me, 'u', b, performance.now() / 1000);
     };
     const PAUSE_X = W => Math.round(W * 0.5) + 60;
-    /* one handler for both phones (and the TV pads): t = which team is touching, b = point in screen pixels, rt = that phone's clock */
+    /*
+     * one handler for both phones (and the TV pads): t = which team is touching, b = point in screen
+     * pixels, rt = that phone's clock
+     */
     Z.hIn = function (S, t, k, b, rt, wp) {
       const I = S.in[t],
         W = S.FBW;
@@ -3305,7 +3313,10 @@ try {
         console.error(e);
       }
     };
-    /* the quick match (the card's Play button) uses the same engine vs the computer and counts as the shared score: goal difference */
+    /*
+     * the quick match (the card's Play button) uses the same engine vs the computer and counts as the
+     * shared score: goal difference
+     */
     {
       const fin = Z.fullTime;
       Z.fullTime = function (S) {

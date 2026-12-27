@@ -1,4 +1,9 @@
-/* Play vs Bot from a game's start sheet: Easy / Medium / Hard. A bot game lives in practice storage on this phone only, so it is never sent and never counts in stats (stats read the real games). The bot plays the other seat by calling the game's own act with `me` swapped to its seat, the same way a tap does (G[k].act(a,t,g)). */
+/*
+ * Play vs Bot from a game's start sheet: Easy / Medium / Hard. A bot game lives in practice storage
+ * on this phone only, so it is never sent and never counts in stats (stats read the real games). The
+ * bot plays the other seat by calling the game's own act with `me` swapped to its seat, the same way
+ * a tap does (G[k].act(a,t,g)).
+ */
 const VB = (window.GNVB = {
   B: {},
   busy: false,
@@ -36,7 +41,7 @@ VB.cur = () => {
     return null;
   }
 };
-/*mf-ch*/ try {
+ try {
   window.GNCH = CH;
 } catch (e) {
   report(e);

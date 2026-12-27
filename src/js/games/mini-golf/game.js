@@ -1,4 +1,12 @@
-/* Courses are tile maps (1 tile = 1 world unit): '#' green, '.' floor, '1'..'4' half tiles (NW,NE,SW,SE filled), 'u','d','l','r' slope tiles (arrow = downhill). Walls (0.1 tile, white) sit on the floor side of every course edge, so a floor tile inside the course is an island with its walls inside it. Obstacles: ['sq',cx,cy,side,ang] ['tri',x1,y1,x2,y2,x3,y3] ['circ',cx,cy,r] ['stick',x1,y1,x2,y2] ['mill',cx,cy,ang] (turnstile, spins when hit) ['bump',cx,cy] (yellow bumper). A turn is a whole hole: you putt until you sink it, then it is sent. The game creator leads every hole; each player watches the other's hole (dimmed) before playing. */
+/*
+ * Courses are tile maps (1 tile = 1 world unit): '#' green, '.' floor, '1'..'4' half tiles
+ * (NW,NE,SW,SE filled), 'u','d','l','r' slope tiles (arrow = downhill). Walls (0.1 tile, white) sit
+ * on the floor side of every course edge, so a floor tile inside the course is an island with its
+ * walls inside it. Obstacles: ['sq',cx,cy,side,ang] ['tri',x1,y1,x2,y2,x3,y3] ['circ',cx,cy,r]
+ * ['stick',x1,y1,x2,y2] ['mill',cx,cy,ang] (turnstile, spins when hit) ['bump',cx,cy] (yellow
+ * bumper). A turn is a whole hole: you putt until you sink it, then it is sent. The game creator
+ * leads every hole; each player watches the other's hole (dimmed) before playing.
+ */
 const MGH = [
   {
     id: 'a1',
@@ -626,7 +634,13 @@ const mgTile = (G, x, y) => {
   return (ch === '1' ? fx + fy < 1 : ch === '2' ? fx > fy : ch === '3' ? fy > fx : fx + fy > 1) ? '#' : '.';
 };
 const MGDIR = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
-/* themed pieces: water currents (U D L R push hard along the flow), hazards (x water/void/pit, W waterfall: the ball splashes and goes back to where it was hit from, one stroke), moving things (gators, ghosts, asteroids, UFOs, clown balls) that run on a clock, a black hole that pulls, and wormholes that move the ball. Moving things are a function of time only: each shot stores the clock it started at (ph), so both phones replay it exactly. */
+/*
+ * themed pieces: water currents (U D L R push hard along the flow), hazards (x water/void/pit, W
+ * waterfall: the ball splashes and goes back to where it was hit from, one stroke), moving things
+ * (gators, ghosts, asteroids, UFOs, clown balls) that run on a clock, a black hole that pulls, and
+ * wormholes that move the ball. Moving things are a function of time only: each shot stores the clock
+ * it started at (ph), so both phones replay it exactly.
+ */
 const MGCUR = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
 function mgMvPos(m, T) {
   const u = (((T / m.T + (m.p0 || 0)) % 1) + 1) % 1;
@@ -655,7 +669,10 @@ function mgMvBodies(m, T) {
   }
   return out;
 }
-/* simulation: fixed 240 steps/s in tile units, accumulated from elapsed time, interpolated for drawing; deterministic (no randomness) so replays match */
+/*
+ * simulation: fixed 240 steps/s in tile units, accumulated from elapsed time, interpolated for
+ * drawing; deterministic (no randomness) so replays match
+ */
 function mgSim(hole, from, vx, vy, ma, ph) {
   const h = mgHole(hole),
     Q = mgGeo(h),
@@ -879,7 +896,10 @@ const mgSeen = id => {
   }
 };
 const mgPlayKey = pl => (pl ? pl.by + ':' + pl.hole + ':' + (pl.shots || []).length : '');
-/* rules: each player plays the holes in order and may be at most one hole ahead. When both have finished a hole, each phone shows "Hole n/N" then both balls replayed together. */
+/*
+ * rules: each player plays the holes in order and may be at most one hole ahead. When both have
+ * finished a hole, each phone shows "Hole n/N" then both balls replayed together.
+ */
 const mgDone = (g, p) => ((g.card || {})[p] || []).length;
 const mgCan = (g, p) => g.status === 'active' && mgDone(g, p) < mgN(g) && mgDone(g, p) <= mgDone(g, other(p));
 const mgRun = (g, p) => {
@@ -2106,7 +2126,10 @@ function mgCache(m, key, make, max) {
   if (m.size > (max || 6)) m.delete(m.keys().next().value);
   return v;
 }
-/* the course image: green, slopes, seams, walls and their shadows, fixed obstacles, bumpers, the cup. Built once per hole and pixel density. */
+/*
+ * the course image: green, slopes, seams, walls and their shadows, fixed obstacles, bumpers, the cup.
+ * Built once per hole and pixel density.
+ */
 function mgLayer(h, ppt, th) {
   th = MGTH[th] ? th : 'classic';
   const T = MGTH[th];
@@ -2840,7 +2863,10 @@ const MGCV = {
       this.bind(cv);
     }
   },
-  /* decide what this phone shows: a finished hole you have not watched (card + both balls), then your next hole, else waiting / the result */
+  /*
+   * decide what this phone shows: a finished hole you have not watched (card + both balls), then your
+   * next hole, else waiting / the result
+   */
   plan(cv, g, first) {
     const st = cv.st;
     st.queue = [];

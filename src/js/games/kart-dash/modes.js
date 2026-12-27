@@ -1,7 +1,15 @@
-/* MODE chip during the countdown (practice and solo races): Race, Time Trial, Lavi Cup, Moon Cup. - Time Trial: just you and your ghost (your best run on that track, saved on the phone). Start with 3 mushrooms, no item boxes. Beat your best and the new ghost is saved ("NEW RECORD!"). - Grand Prix cups of 3 tracks: Lavi Cup (Sunny Circuit, Sunset Beach, Snowy Peaks), Moon Cup (Moonlight City, Snowy Peaks, Sunny Circuit). Race points 15 12 10 9 8 7 6 5 add up over the 3 races (a tie goes to whoever finished ahead in the last race), then the cup standings and a trophy ceremony. Score turns against the other player and live races always use a normal race. Battle mode is out. */
+/*
+ * MODE chip during the countdown (practice and solo races): Race, Time Trial, Lavi Cup, Moon Cup. -
+ * Time Trial: just you and your ghost (your best run on that track, saved on the phone). Start with 3
+ * mushrooms, no item boxes. Beat your best and the new ghost is saved ("NEW RECORD!"). - Grand Prix
+ * cups of 3 tracks: Lavi Cup (Sunny Circuit, Sunset Beach, Snowy Peaks), Moon Cup (Moonlight City,
+ * Snowy Peaks, Sunny Circuit). Race points 15 12 10 9 8 7 6 5 add up over the 3 races (a tie goes to
+ * whoever finished ahead in the last race), then the cup standings and a trophy ceremony. Score turns
+ * against the other player and live races always use a normal race. Battle mode is out.
+ */
 (function () {
   const K = {};
-  window.__k17 = K;
+  window.KartModes = K;
   let E = null;
   const LS = 'gn-kart-mode',
     GH = 'gn-kart-gh-';
@@ -53,7 +61,7 @@
   /* after the race is set up */
   K.init = (S, G) => {
     if (!S.tt) return;
-    const trk = window.__k16 ? __k16.cur.id : 'sunny';
+    const trk = window.KartTracks ? KartTracks.cur.id : 'sunny';
     let best = null;
     try {
       best = JSON.parse(localStorage.getItem(GH + trk) || 'null');
@@ -180,7 +188,7 @@
   };
   /* MODE chip under the TRACK chip, cup banner, Time Trial best, cup podium */
   K.rect = () => {
-    const r = window.__k16 && __k16.rect && __k16.rect();
+    const r = window.KartTracks && KartTracks.rect && KartTracks.rect();
     return r ? [r[0], r[1] + r[3] * 1.15, r[2], r[3]] : null;
   };
   K.draw = (c, S, VW, FONT) => {

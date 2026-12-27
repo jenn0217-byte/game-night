@@ -1,4 +1,8 @@
-/* a way out of every game. When a game screen has no back arrow you can see and tap (arcade games, Mini Golf 3D, Lavi Island...), a round X shows top-left. It asks first, then goes home the same way the app's own back arrow does. */
+/*
+ * a way out of every game. When a game screen has no back arrow you can see and tap (arcade games,
+ * Mini Golf 3D, Lavi Island...), a round X shows top-left. It asks first, then goes home the same way
+ * the app's own back arrow does.
+ */
 (() => {
   if (window.top !== window) return; // Arcade Party on the TV runs the app in a frame: the TV controls that
   const X = document.createElement('button');
@@ -67,7 +71,7 @@
     if (s) s.remove();
     setTimeout(() => {
       try {
-        if (window.__kv3 && __kv3.turnOff) __kv3.turnOff();
+        if (window.Kart3D && Kart3D.turnOff) Kart3D.turnOff();
       } catch (e) {
         report(e);
       }
@@ -143,14 +147,14 @@
 (() => {
   const s = document.createElement('style');
   s.textContent =
-    '@keyframes u3popc{0%{transform:translateX(-50%) scale(.82)}55%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}#view .gp-pill.u3pop{animation-name:u3popc!important}';
+    '@keyframes coins-popc{0%{transform:translateX(-50%) scale(.82)}55%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}#view .gp-pill.coins-pop{animation-name:coins-popc!important}';
   document.head.appendChild(s);
 })();
 
 /* phone app: your-turn ping and the one screen transition. Additive, works from the DOM only. */
 (function () {
-  if (window.__uni3p) return;
-  window.__uni3p = 1;
+  if (window.wayOutReady) return;
+  window.wayOutReady = 1;
   const fx = (k, o) => {
     try {
       gnFx(k, o);
@@ -180,18 +184,18 @@
       } catch (e) {
         report(e);
       }
-      if (g.classList.contains('u3pop')) {
-        g.classList.remove('u3pop');
+      if (g.classList.contains('coins-pop')) {
+        g.classList.remove('coins-pop');
         void g.offsetWidth;
       }
-      g.classList.add('u3pop');
+      g.classList.add('coins-pop');
     }
     wasGo = !!g;
     goKey = k;
   }
   /* 9. the pink logo panel sweeps when a game opens or closes */
   const W = document.createElement('div');
-  W.id = 'u3wipe';
+  W.id = 'coins-wipe';
   W.innerHTML = '<i></i>';
   document.body.appendChild(W);
   let inG = document.body.classList.contains('ingame'),

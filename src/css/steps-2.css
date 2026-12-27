@@ -42,13 +42,13 @@
     display: none;
   }
 }
-html body #view .m5g {
+html body #view .menu-g {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 4px 0 0;
 }
-html body #view .m5t {
+html body #view .menu-t {
   appearance: none;
   border: 0;
   display: flex;
@@ -67,27 +67,27 @@ html body #view .m5t {
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.12s;
 }
-html body #view .m5t:active {
+html body #view .menu-t:active {
   transform: scale(0.95);
 }
-html body #view .m5t:focus-visible {
+html body #view .menu-t:focus-visible {
   outline: 3px solid #2a2d3a;
   outline-offset: 2px;
 }
-html body #view .m5t .m5p {
+html body #view .menu-t .menu-p {
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
 }
-html body #view .m5t .m5p > :is(svg, img) {
+html body #view .menu-t .menu-p > :is(svg, img) {
   width: 40px !important;
   height: 40px !important;
   border-radius: 11px;
   object-fit: contain;
   margin: 0 !important;
 }
-html body #view .m5t .m5az {
+html body #view .menu-t .menu-az {
   font: 700 17px/40px var(--uni-font, Fredoka, sans-serif);
   font-style: normal;
   width: 40px;
@@ -98,7 +98,7 @@ html body #view .m5t .m5az {
   text-align: center;
   letter-spacing: -0.02em;
 }
-html body #view .m5t b {
+html body #view .menu-t b {
   max-width: 70px;
   font-size: 12.5px;
   line-height: 1.12;
@@ -108,32 +108,32 @@ html body #view .m5t b {
   align-items: center;
   text-align: center;
 }
-html body #view .m5t.on {
+html body #view .menu-t.on {
   background: #c93a80;
   color: #fff;
   box-shadow: 0 4px 12px rgba(201, 58, 128, 0.35);
 }
-html body #view .m5t.on .m5az {
+html body #view .menu-t.on .menu-az {
   background: #fff;
 }
-html body #view > .m5home {
+html body #view > .menu-home {
   display: block;
   margin: 6px 0 0;
 }
-html body #view > .m5home .hs {
+html body #view > .menu-home .hs {
   font-size: 19px !important;
   margin: 8px 0 8px !important;
 }
-html body #view > .m5home .qph {
+html body #view > .menu-home .qph {
   margin: 14px 0 0 !important;
 }
-html body #view > .m5home > .tiles3,
+html body #view > .menu-home > .tiles3,
 html body #view > .tiles3 {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 8px !important;
 }
-html body #view > .m5home > .tiles3 > .t3,
+html body #view > .menu-home > .tiles3 > .t3,
 html body #view > .tiles3 > .t3:not(.edit) {
   padding: 9px 3px 8px !important;
   min-height: 0 !important;
@@ -150,7 +150,7 @@ html body #view .tiles3 > .t3:not(.edit) > b {
   font-size: 12.5px !important;
   line-height: 1.15 !important;
 }
-html body #view .t3 > .t3m.t3m {
+html body #view .t3 > .tile-m.tile-m {
   font-size: 12px !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
@@ -160,50 +160,50 @@ html body #view .t3 > .t3m.t3m {
 html body #view > .tiles3:has(> .t3.edit) {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
-html body #view > h2.m5h,
-html body #view > .m5h .hs {
+html body #view > h2.menu-h,
+html body #view > .menu-h .hs {
   font-size: 19px !important;
   margin: 12px 0 6px !important;
 }
-html body #view > .srow.m5sr {
+html body #view > .srow.menu-sr {
   margin-bottom: 0 !important;
   background: none !important;
   border: 0 !important;
   box-shadow: none !important;
   padding-top: 2px !important;
 }
-html body #view > .srow.m5sr .sfield {
+html body #view > .srow.menu-sr .sfield {
   background: #fff !important;
 }
-html body #view .m5ed {
+html body #view .menu-ed {
   display: block;
   margin: 14px auto 4px !important;
   background: none !important;
   box-shadow: none !important;
   border: 0 !important;
 }
-html body #view .m5done {
+html body #view .menu-done {
   min-height: 44px;
   padding: 8px 22px;
 }
-html body #view > .u10trio.u12g > .u12new {
+html body #view > .home-buttons.home-grid > .home-new {
   display: none !important;
 }
-html body #view > .u10trio.u12g {
+html body #view > .home-buttons.home-grid {
   order: 5;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   margin: 16px 0 4px !important;
 }
-html body #view > .u10trio.u12g > .gnshoprow {
+html body #view > .home-buttons.home-grid > .gnshoprow {
   display: none !important;
 }
-html body #view > .u10trio.u12g > button {
+html body #view > .home-buttons.home-grid > button {
   flex-direction: row !important;
   justify-content: center !important;
   padding: 8px 6px !important;
   gap: 6px !important;
 }
-html body #view > .u10trio.u12g :is(.gnshic, .islic, .chpf) {
+html body #view > .home-buttons.home-grid :is(.gnshic, .islic, .chpf) {
   width: 34px !important;
   height: 34px !important;
   min-width: 34px !important;
@@ -214,12 +214,12 @@ html body #view > .u10trio.u12g :is(.gnshic, .islic, .chpf) {
 html body #view > .gnwk {
   order: 6;
 }
-body.m5shop > .gnw-ov {
+body.menu-shop > .gnw-ov {
   bottom: calc(66px + env(safe-area-inset-bottom, 0px));
   background: #ffeaf2;
   animation: none;
 }
-html body.m5shop > .gnw-ov > .gnw-sh {
+html body.menu-shop > .gnw-ov > .gnw-sh {
   max-height: none !important;
   height: 100%;
   border-radius: 0 !important;
@@ -228,52 +228,52 @@ html body.m5shop > .gnw-ov > .gnw-sh {
   background: #ffeaf2 !important;
   padding-top: env(safe-area-inset-top, 0px);
 }
-html.dark body.m5shop > .gnw-ov,
-html.dark body.m5shop > .gnw-ov > .gnw-sh {
+html.dark body.menu-shop > .gnw-ov,
+html.dark body.menu-shop > .gnw-ov > .gnw-sh {
   background: #17181d !important;
 }
-body.m5shop > .gnw-ov .gnw-x[data-gnshx] {
+body.menu-shop > .gnw-ov .gnw-x[data-gnshx] {
   display: none !important;
 }
-body.m5shop > .gnw-ov .gnw-sbody {
+body.menu-shop > .gnw-ov .gnw-sbody {
   background: #ffeaf2;
 }
-html.dark body.m5shop > .gnw-ov .gnw-sbody {
+html.dark body.menu-shop > .gnw-ov .gnw-sbody {
   background: #17181d;
 }
-body.m5shop > .gnw-ov .gni3-dt {
+body.menu-shop > .gnw-ov .gni3-dt {
   border-radius: 0 !important;
 }
-body.m5shop .tabbar {
+body.menu-shop .tabbar {
   z-index: 9001 !important;
 }
 html body #view > .tabbar {
   order: 9;
 }
-html.dark body #view .m5t {
+html.dark body #view .menu-t {
   background: var(--surface, #2a2529);
   color: #fff;
 }
-html.dark body #view .m5t.on {
+html.dark body #view .menu-t.on {
   background: #c93a80;
 }
-html.dark body #view .t3 > .t3m.t3m {
+html.dark body #view .t3 > .tile-m.tile-m {
   color: #d9c6d0 !important;
 }
-html.dark body #view > .srow.m5sr .sfield {
+html.dark body #view > .srow.menu-sr .sfield {
   background: var(--surface, #2a2529) !important;
 }
 @media (min-width: 600px) {
-  html body #view > .m5home > .tiles3,
+  html body #view > .menu-home > .tiles3,
   html body #view > .tiles3 {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
-  html body #view .m5g {
+  html body #view .menu-g {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html body #view .m5t {
+  html body #view .menu-t {
     transition: none;
   }
 }

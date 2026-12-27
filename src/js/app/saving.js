@@ -334,7 +334,10 @@ window.gnFsCreate = function (fs, d, x) {
     });
   }
 
-  /* option chips ease from the old colours to the new ones (the sheet is rebuilt on every pick, so a CSS transition never ran) */
+  /*
+   * option chips ease from the old colours to the new ones (the sheet is rebuilt on every pick, so a
+   * CSS transition never ran)
+   */
   document.addEventListener(
     'click',
     e => {

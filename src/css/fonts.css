@@ -42,7 +42,7 @@
   font-size: 34px;
   color: #c2337a;
 }
-.t3lv {
+.tile-lv {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -53,10 +53,10 @@
     sans-serif;
   color: #2a2d3a;
 }
-.t3lv span {
+.tile-lv span {
   margin-right: auto;
 }
-.t3lv button {
+.tile-lv button {
   border: 0;
   border-radius: 999px;
   padding: 8px 14px;
@@ -68,7 +68,7 @@
     sans-serif;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
-.t3lv button.on {
+.tile-lv button.on {
   background: #2a2d3a;
   color: #fff;
 }

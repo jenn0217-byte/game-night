@@ -1,4 +1,4 @@
-.u10trio .chpf.m2av {
+.home-buttons .chpf.motion-av {
   width: 58px !important;
   height: 58px !important;
   border-radius: 50% !important;
@@ -8,12 +8,12 @@
     0 0 0 3px #fff,
     0 2px 8px rgba(217, 58, 128, 0.25);
 }
-.u10trio .chpf.m2av :is(svg, img) {
+.home-buttons .chpf.motion-av :is(svg, img) {
   width: 58px !important;
   height: 58px !important;
   object-fit: cover;
 }
-html.dark .u10trio .chpf.m2av {
+html.dark .home-buttons .chpf.motion-av {
   box-shadow: 0 0 0 3px var(--surface, #2a2529);
 }
 .setme {
@@ -125,7 +125,7 @@ html.dark .bothsh .link {
 }
 
 /* press squash + glow, release pop (menus only) */
-body:not(.ingame) .m2dn {
+body:not(.ingame) .motion-dn {
   scale: 0.95;
   outline: 3px solid rgba(242, 85, 154, 0.38);
   outline-offset: 2px;
@@ -133,10 +133,10 @@ body:not(.ingame) .m2dn {
     scale 0.08s ease-out,
     outline-color 0.08s;
 }
-body:not(.ingame) .m2pop {
-  animation: m2pop 0.34s cubic-bezier(0.3, 1.7, 0.5, 1);
+body:not(.ingame) .motion-pop {
+  animation: motion-pop 0.34s cubic-bezier(0.3, 1.7, 0.5, 1);
 }
-@keyframes m2pop {
+@keyframes motion-pop {
   0% {
     scale: 0.95;
   }
@@ -148,10 +148,10 @@ body:not(.ingame) .m2pop {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:not(.ingame) .m2dn {
+  body:not(.ingame) .motion-dn {
     scale: 1;
   }
-  body:not(.ingame) .m2pop {
+  body:not(.ingame) .motion-pop {
     animation: none;
   }
 }

@@ -1,7 +1,7 @@
 /* Snake garden, Piano Tiles concert, Stack Up blocks: richer look and feel. */
 (() => {
-  if (window.__wk1) return;
-  window.__wk1 = 1;
+  if (window.snakeSkinReady) return;
+  window.snakeSkinReady = 1;
   const RM = () => {
     try {
       return matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -720,7 +720,10 @@
         buzz(40);
       }
     };
-    /* Piano Tiles: your character dances on the stage behind the lanes, real keys at the bottom that press down, long tiles to hold. */
+    /*
+     * Piano Tiles: your character dances on the stage behind the lanes, real keys at the bottom that
+     * press down, long tiles to hold.
+     */
     {
       P.rules = [
         'Most tiles wins',
@@ -1248,7 +1251,7 @@
         z = 1 + (fit - 1) * k;
         S.cam = S._c0 * (1 - k);
       }
-      __sbxCity(c, H, S.cam * HT * SC * 0.8);
+      drawCity(c, H, S.cam * HT * SC * 0.8);
       window.__wkHigh && __wkHigh(c, S, H, t);
       c.save();
       shaken(c, S, dt);
@@ -1375,7 +1378,10 @@
         c.globalAlpha = 1;
       }
     };
-    /* Stack Up: the sky changes as the tower climbs (birds, balloon, plane, night, moon, planets, rocket), your best height is marked beside the tower. */
+    /*
+     * Stack Up: the sky changes as the tower climbs (birds, balloon, plane, night, moon, planets,
+     * rocket), your best height is marked beside the tower.
+     */
     {
       const bk = 'gnStackBest',
         best = () => {

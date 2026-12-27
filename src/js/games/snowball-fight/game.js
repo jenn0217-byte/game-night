@@ -21,7 +21,13 @@ function sfImgBB(p, mood) {
   }
   return e.complete && e.naturalWidth ? e : e._o || null;
 }
-/* Snowball Fight: rebuilt after Snowcraft (Nicholson NY, 1998). Angled snowfield, a horseshoe snow fort on each side, three kids in parkas. Tap a kid to pick them, tap the snow to walk there, press and hold to wind up (green bars), let go to lob toward your finger. Three hits knock a kid down. On my own: levels vs the computer, one more kid each level. Live: you and the other player, three kids each, first to win 2 rounds. Always landscape (drawn sideways on an upright phone). */
+/*
+ * Snowball Fight: rebuilt after Snowcraft (Nicholson NY, 1998). Angled snowfield, a horseshoe snow
+ * fort on each side, three kids in parkas. Tap a kid to pick them, tap the snow to walk there, press
+ * and hold to wind up (green bars), let go to lob toward your finger. Three hits knock a kid down. On
+ * my own: levels vs the computer, one more kid each level. Live: you and the other player, three kids
+ * each, first to win 2 rounds. Always landscape (drawn sideways on an upright phone).
+ */
 const SF = {
   W: 160,
   H: 90,
@@ -2314,7 +2320,13 @@ function sfUI() {
   ov.className = 'sfov' + (h ? ' on' : '');
 }
 window.__sf = () => SFS;
-/* Snowball Fight detail pass Art only. No rules, speeds or sizes change. Layers on top of 63_snowball: kids get scarves, hat bands, hems, soles, a second arm and outlines; forts get snow-block courses and packed snowballs; the field gets a frozen pond on the middle line, grass tufts, little mounds, tracks, fences, rocks, a sled, a lamp, log pile, snowball piles, team flags and a tree line in the side margins. */
+/*
+ * Snowball Fight detail pass Art only. No rules, speeds or sizes change. Layers on top of
+ * 63_snowball: kids get scarves, hat bands, hems, soles, a second arm and outlines; forts get
+ * snow-block courses and packed snowballs; the field gets a frozen pond on the middle line, grass
+ * tufts, little mounds, tracks, fences, rocks, a sled, a lamp, log pile, snowball piles, team flags
+ * and a tree line in the side margins.
+ */
 function sfKidArt(c, col, pose, back) {
   sfKidArt0(c, col, pose, back);
   if (pose === 'dn') return;

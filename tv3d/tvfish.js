@@ -1,45 +1,65 @@
-/* Go Fish on the TV, 1-6 players. TV: the green felt table with the pond, every ask played out big, books per player. Phones: your own hand. On your turn tap a card, pick who to ask, tap Ask. */
+/* Made by tools/one-phone-screens.js from public/games/tvfish.js. Do not edit here. */
+/*
+ * Go Fish on the TV, 1-6 players. TV: the green felt table with the pond, every ask played out big,
+ * books per player. Phones: your own hand. On your turn tap a card, pick who to ask, tap Ask.
+ */
 (function () {
   const { esc } = L;
-  const colOf = (S, s) => s === 'cpu' ? '#8C8C9E' : (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
-  const nm = (S, s) => s === 'cpu' ? 'Computer' : esc((S.names || {})[s] || s);
+  const colOf = (S, s) =>
+    s === 'cpu' ? '#8C8C9E' : (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
+  const nm = (S, s) => (s === 'cpu' ? 'Computer' : esc((S.names || {})[s] || s));
   const isBot = (S, s) => s === 'cpu' || !!(S.seats && S.seats[s] && S.seats[s].bot);
-  const SY = { S: '♠', H: '♥', D: '♦', C: '♣' }, RED = { H: 1, D: 1 };
-  const plural = r => r === '6' ? 'sixes' : (r === 'A' ? 'Aces' : r === 'J' ? 'Jacks' : r === 'Q' ? 'Queens' : r === 'K' ? 'Kings' : r + 's');
-  const card = (c, cls) => { const r = c.slice(0, -1), s = c.slice(-1); return `<span class="gqc ${RED[s] ? 'red' : ''} ${cls || ''}"><b>${r}</b><i>${SY[s]}</i><em>${SY[s]}</em></span>` };
+  const SY = { S: '♠', H: '♥', D: '♦', C: '♣' },
+    RED = { H: 1, D: 1 };
+  const plural = r =>
+    r === '6'
+      ? 'sixes'
+      : r === 'A'
+        ? 'Aces'
+        : r === 'J'
+          ? 'Jacks'
+          : r === 'Q'
+            ? 'Queens'
+            : r === 'K'
+              ? 'Kings'
+              : r + 's';
+  const card = (c, cls) => {
+    const r = c.slice(0, -1),
+      s = c.slice(-1);
+    return `<span class="gqc ${RED[s] ? 'red' : ''} ${cls || ''}"><b>${r}</b><i>${SY[s]}</i><em>${SY[s]}</em></span>`;
+  };
   const CSS = `
-@font-face{font-family:"SW Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}@font-face{font-family:"SW Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html.ingame:has(.gqtv) #stage{top:0;padding:0}
 html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv) #bubble{display:none!important}
-.gqtv{position:absolute;inset:0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff;background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
+.gqtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff;background:url(./art/mm/wood_mid.webp) center/cover,#8A5530}
 .gqtv .gqfelt{position:absolute;left:40px;top:40px;width:1300px;height:1000px;border-radius:60px;background:radial-gradient(ellipse at 50% 42%,#2FA866,#1B7A45 60%,#125A33);border:14px solid #5A3418;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 12px 0 #3A2010,0 26px 40px rgba(0,0,0,.45);box-sizing:border-box}
-.gqc{position:relative;display:inline-block;width:var(--cw,96px);height:calc(var(--cw,96px)*1.4);border-radius:calc(var(--cw,96px)*.12);background:linear-gradient(160deg,#fff,#FFF6E4);border:calc(var(--cw,96px)*.035) solid #2A2035;box-shadow:0 calc(var(--cw,96px)*.05) 0 #2A2035,0 calc(var(--cw,96px)*.1) calc(var(--cw,96px)*.16) rgba(0,0,0,.3);color:#2A2035;box-sizing:border-box;font-family:"SW Display",ui-rounded,sans-serif;flex:none}
+.gqc{position:relative;display:inline-block;width:var(--cw,96px);height:calc(var(--cw,96px)*1.4);border-radius:calc(var(--cw,96px)*.12);background:linear-gradient(160deg,#fff,#FFF6E4);border:calc(var(--cw,96px)*.035) solid #2A2035;box-shadow:0 calc(var(--cw,96px)*.05) 0 #2A2035,0 calc(var(--cw,96px)*.1) calc(var(--cw,96px)*.16) rgba(0,0,0,.3);color:#2A2035;box-sizing:border-box;font-family:"Lavi Display",ui-rounded,sans-serif;flex:none}
 .gqc.red{color:#E23D5A}
 .gqc b{position:absolute;left:8%;top:3%;font-size:calc(var(--cw,96px)*.34);line-height:1}
 .gqc i{position:absolute;left:10%;top:28%;font-style:normal;font-size:calc(var(--cw,96px)*.22);line-height:1}
 .gqc em{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw,96px)*.6);line-height:1;opacity:.9}
-.gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
-.gqtv .gqpond{position:absolute;left:50%;top:56%;width:520px;height:360px;transform:translate(-50%,-50%)}
-/* bc2-gf: the pond is water, players talk, a new book gets its moment */
+.gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(./art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
+.gqtv .gqpond{position:absolute;left:50%;top:53%;width:700px;height:420px;--cw:98px;transform:translate(-50%,-50%)}
+/* the pond is water, players talk, a new book gets its moment */
 .gqtv .gqpond::before{content:"";position:absolute;inset:-26px -70px -30px;border-radius:50%;background:radial-gradient(ellipse at 42% 34%,#9BE4F7,#4DB9E6 46%,#2389C4 82%,#1C74AC);border:10px solid #E9D3A4;box-shadow:0 0 0 6px #C9A66B,inset 0 12px 26px rgba(10,60,110,.4),0 10px 22px rgba(0,0,0,.28)}
 .gqtv .gqpond::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:180px;margin:-90px 0 0 -150px;border-radius:50%;border:5px solid rgba(255,255,255,.55);animation:gqrip 3.4s ease-out infinite}@keyframes gqrip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
-.gqtv .gqsay{position:absolute;bottom:186px;z-index:7;max-width:330px;transform:translateX(-50%);padding:14px 28px 15px;border-radius:30px;background:#fff;color:#2A2D3A;font-family:"SW Display",ui-rounded,sans-serif;font-size:40px;line-height:1.05;text-align:center;white-space:nowrap;box-shadow:0 0 0 5px var(--pc),0 12px 22px rgba(0,0,0,.35);transform-origin:50% 120%;animation:gqsay .32s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
+.gqtv .gqsay{position:absolute;bottom:186px;z-index:7;max-width:330px;transform:translateX(-50%);padding:14px 28px 15px;border-radius:30px;background:#fff;color:#2A2D3A;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:40px;line-height:1.05;text-align:center;white-space:nowrap;box-shadow:0 0 0 5px var(--pc),0 12px 22px rgba(0,0,0,.35);transform-origin:50% 120%;animation:gqsay .32s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
 .gqtv .gqsay::after{content:"";position:absolute;left:50%;bottom:-19px;width:26px;height:26px;margin-left:-13px;background:#fff;transform:rotate(45deg);border-right:5px solid var(--pc);border-bottom:5px solid var(--pc);box-sizing:border-box}
 .gqtv .gqsay.no{background:#2389C4;color:#fff}.gqtv .gqsay.no::after{background:#2389C4}@keyframes gqsay{from{transform:translateX(-50%) scale(.2);opacity:0}}
 .gqtv .gqbook{position:absolute;left:50%;top:54%;z-index:8;--cw:158px;width:0;height:0;pointer-events:none;animation:gqbk 3.1s ease both var(--d,0s)}@keyframes gqbk{0%{transform:scale(.3);opacity:0}9%{transform:scale(1.12);opacity:1}15%,84%{transform:none;opacity:1}100%{transform:translateY(-40px) scale(.8);opacity:0}}
 .gqtv .gqbook .gqc{position:absolute;left:-79px;top:-150px;transform-origin:50% 130%;transform:rotate(var(--r))}
-.gqtv .gqbook>b{position:absolute;left:0;top:92px;transform:translateX(-50%);white-space:nowrap;padding:12px 38px 14px;border-radius:999px;background:var(--pc);color:#fff!important;font-family:"SW Display",ui-rounded,sans-serif;font-size:52px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 14px 26px rgba(0,0,0,.4)}
+.gqtv .gqbook>b{position:absolute;left:0;top:92px;transform:translateX(-50%);white-space:nowrap;padding:12px 38px 14px;border-radius:999px;background:var(--pc);color:#fff!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:52px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 14px 26px rgba(0,0,0,.4)}
 html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding:2px 11px 3px!important;border-radius:9px!important;background:#FFDCEA!important;color:#B0175C!important;box-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.gqtv .gqpond::after,.gqtv .gqsay{animation:none}}
 .gqtv .gqpond .lab{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:8px 22px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap}
 .gqtv .gqmsg{position:absolute;left:60px;right:60px;top:56px;text-align:center}
-.gqtv .gqmsg b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:72px;line-height:1.05;color:#FFC1DA;text-shadow:0 5px 0 rgba(0,0,0,.35)}
+.gqtv .gqmsg b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:72px;line-height:1.05;color:#FFC1DA;text-shadow:0 5px 0 rgba(0,0,0,.35)}
 .gqtv .gqmsg span{display:block;font-size:34px;font-weight:900;margin-top:10px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
-.gqtv .gqshow{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;gap:18px;--cw:150px;z-index:3;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}}
+.gqtv .gqshow{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;gap:18px;--cw:150px;z-index:3;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}}
 .gqtv .gqshow.fish{--cw:170px}
 .gqtv .gqside{position:absolute;left:1380px;right:40px;top:40px;bottom:40px;display:flex;flex-direction:column;gap:14px}
 .gqtv .gqban{background:linear-gradient(180deg,#2A2035,#1d1626);border-radius:26px;padding:18px 26px;border-bottom:6px solid #F2559A}
-.gqtv .gqban b{display:block;font-family:"SW Display",ui-rounded,sans-serif;font-size:50px;line-height:1;color:#FFC1DA}
+.gqtv .gqban b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:50px;line-height:1;color:#FFC1DA}
 .gqtv .gqban span{display:block;font-size:24px;font-weight:800;color:#E9E2FF;margin-top:8px}
 .gqtv .gqrow{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:24px;background:rgba(30,20,10,.62);border:4px solid transparent;transition:transform .3s,border-color .3s}
 .gqtv .gqrow.turn{border-color:var(--pc);transform:scale(1.04);background:rgba(30,20,10,.85)}
@@ -48,15 +68,15 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
 .gqtv .gqrow .cpu{width:62px;height:62px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);display:grid;place-items:center;font-size:36px}
 .gqtv .gqrow .n{flex:1;min-width:0;font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gqtv .gqrow .n small{display:block;font-size:17px;font-weight:800;color:#FFE7A8}
-.gqtv .gqrow .bk{display:flex;flex-direction:column;align-items:center;font-family:"SW Display",ui-rounded,sans-serif;font-size:44px;line-height:1;color:#FFC1DA}
-.gqtv .gqrow .bk small{font-family:"SW Body",ui-rounded,sans-serif;font-size:14px;font-weight:900;color:#E9E2FF}
+.gqtv .gqrow .bk{display:flex;flex-direction:column;align-items:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:44px;line-height:1;color:#FFC1DA}
+.gqtv .gqrow .bk small{font-family:"Lavi Text",ui-rounded,sans-serif;font-size:14px;font-weight:900;color:#E9E2FF}
 .gqtv .gqbooks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.gqtv .gqbooks u{text-decoration:none;font-family:"SW Display",ui-rounded,sans-serif;font-size:16px;background:#fff;color:#2A2035;border-radius:6px;padding:1px 6px;box-shadow:0 2px 0 #2A2035}
+.gqtv .gqbooks u{text-decoration:none;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:16px;background:#fff;color:#2A2035;border-radius:6px;padding:1px 6px;box-shadow:0 2px 0 #2A2035}
 .gqtv .gqhint{margin-top:auto;background:#fff;color:#2A2035;border-radius:26px;padding:18px 24px;font-size:26px;font-weight:900;border-bottom:6px solid #F2559A}
 
 .gqph{display:flex;flex-direction:column;gap:12px}
 .gqph .gqhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:58px}
-/* bc29 */.gqph .gqhand button.nw{position:relative}.gqph .gqhand button.nw::after{content:"New";position:absolute;right:-4px;top:-10px;background:#F2559A;color:#fff;font:600 14px/1 Fredoka,system-ui,sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 2px #fff;z-index:2;animation:nw29 .35s cubic-bezier(.3,1.6,.5,1)}@keyframes nw29{from{transform:scale(.2)}}
+.gqph .gqhand button.nw{position:relative}.gqph .gqhand button.nw::after{content:"New";position:absolute;right:-4px;top:-10px;background:#F2559A;color:#fff;font:600 14px/1 Fredoka,system-ui,sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 2px #fff;z-index:2;animation:nw29 .35s cubic-bezier(.3,1.6,.5,1)}@keyframes nw29{from{transform:scale(.2)}}
 .gqph .gqhand button{border:0;padding:0;background:none;border-radius:10px;transition:transform .15s}
 .gqph .gqhand{gap:8px}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
 .gqph .gqhand button.on{transform:translateY(-10px)}
@@ -71,76 +91,366 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
 /* the 13 books */.gqset{background:#fff;border-radius:20px;padding:12px 14px 12px;box-shadow:0 4px 14px rgba(194,58,120,.12);color:#2A2D3A}.gqset b{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:700}.gqset b small{font-size:13px;font-weight:500;color:#6E6474}.gqset>div{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:9px 0}.gqset u{text-decoration:none;text-align:center;font-weight:700;font-size:13px;line-height:32px;border-radius:7px;background:#F6EDF3;color:#7A6F80}.gqset u.got{background:var(--pc);color:#fff;animation:gfpop2 .45s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop2{0%{transform:scale(.3)}}.gqset span{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:14px;font-weight:600}.gqset span i{width:12px;height:12px;border-radius:50%;background:var(--pc)}.gqset span i:not(:first-child){margin-left:10px}
 .gqph .gqlast{background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;border:3px solid #2A2035}
 `;
-  if (!document.getElementById('gqcss')) { const st = document.createElement('style'); st.id = 'gqcss'; st.textContent = CSS; document.head.appendChild(st) }
-  const paint = (el, h) => { if (el.__hk === h && el.firstChild) return false; el.__hk = h; return L.paint(el, h) };
-  const R = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) };
+  if (!document.getElementById('gqcss')) {
+    const st = document.createElement('style');
+    st.id = 'gqcss';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  const paint = (el, h) => {
+    if (el.__hk === h && el.firstChild) return false;
+    el.__hk = h;
+    return L.paint(el, h);
+  };
+  const R = (i, k) => {
+    const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
 
-  function what(S, p) { // the latest ask, as a headline and a line
-    const l = p.last; if (!l) return null; const a = nm(S, l.by), b = nm(S, l.to), r = plural(l.r);
+  function what(S, p) {
+    // the latest ask, as a headline and a line
+    const l = p.last;
+    if (!l) return null;
+    const a = nm(S, l.by),
+      b = nm(S, l.to),
+      r = plural(l.r);
     const head = `${a} asks ${b} for ${r}`;
-    const res = l.got ? `${b} hands over ${l.got === 1 ? 'one' : l.got}! ${a} goes again.` : l.lucky ? `Go Fish... and ${a} fished one! Go again.` : l.empty ? 'Go Fish... but the pond is empty.' : 'Go Fish!';
-    const you = t => t.replace(/\bYou asks\b/, 'You ask').replace(/\bYou hands\b/, 'You hand').replace(/\bYou goes\b/, 'You go').replace(/ asks You /, ' asks you '); /* bc2-gf */
+    const res = l.got
+      ? `${b} hands over ${l.got === 1 ? 'one' : l.got}! ${a} goes again.`
+      : l.lucky
+        ? `Go Fish... and ${a} fished one! Go again.`
+        : l.empty
+          ? 'Go Fish... but the pond is empty.'
+          : 'Go Fish!';
+    const you = t =>
+      t
+        .replace(/\bYou asks\b/, 'You ask')
+        .replace(/\bYou hands\b/, 'You hand')
+        .replace(/\bYou goes\b/, 'You go')
+        .replace(/ asks You /, ' asks you ');
     return { head: you(head), res: you(res) + (l.book ? ` New book of ${l.book.map(plural).join(' and ')}!` : '') };
   }
   function side(S, p) {
-    const rows = p.P.map(s => `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}<small>${p.n[s]} ${p.n[s] === 1 ? 'card' : 'cards'}${p.turn === s && p.phase === 'play' ? ' · Turn' : ''}</small><div class="gqbooks">${p.books[s].map(r => `<u>${r}</u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`).join('');
-    const hint = p.phase !== 'play' ? 'All the books are made!' : p.busy ? `${nm(S, p.turn)} is asking...` /* bugs2-gf */ : isBot(S, p.turn) ? `${nm(S, p.turn)} is thinking...` : `${nm(S, p.turn)}, ask someone on your phone`;
+    const rows = p.P.map(
+      s =>
+        `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}${p.books[s].length ? '' : '<small>No books yet</small>' /* counts sit under the hands */}<div class="gqbooks">${p.books[s].map(r => `<u>${r}</u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`,
+    ).join('');
+    const hint =
+      p.phase !== 'play'
+        ? 'All the books are made!'
+        : p.busy
+          ? `${nm(S, p.turn)} is asking...` /* */
+          : isBot(S, p.turn)
+            ? `${nm(S, p.turn)} is thinking...`
+            : `${nm(S, p.turn)}, ask someone on your phone`;
     return `<div class="gqside"><div class="gqban"><b>Go Fish</b><span>${p.P.reduce((a, s) => a + p.books[s].length, 0)} of 13 books made</span></div>${rows}<div class="gqhint">${hint}</div></div>`;
   }
   /* cards travel. A layer inside the TV picture, so it scales with it; the next repaint clears it */
-  const CF = { still: () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (_) { return false } },
-    at(root, e, s, r) { const R = root.getBoundingClientRect(), k = (R.width / root.offsetWidth) || 1, b = e.getBoundingClientRect(); return { x: (b.left + b.width / 2 - R.left) / k, y: (b.top + b.height / 2 - R.top) / k, s: s || 1, r: r || 0 } },
-    fly(root, html, cw, pts, o) { let l = root.querySelector('.gncf'); if (!l) { l = document.createElement('div'); l.className = 'gncf'; l.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden'; root.appendChild(l) }
-      const e = document.createElement('div'); e.style.cssText = `position:absolute;left:0;top:0;--cw:${cw}px;width:${cw}px;height:${cw * 1.4}px;margin:${-cw * .7}px 0 0 ${-cw / 2}px`; e.innerHTML = html; const c = e.firstElementChild; if (c) { c.style.position = 'absolute'; c.style.left = c.style.top = '0'; c.style.transform = 'none'; c.style.animation = 'none' } l.appendChild(e);
-      const T = (p, lift, r) => `translate(${p.x.toFixed(1)}px,${(p.y - (lift || 0)).toFixed(1)}px) rotate(${(r != null ? r : p.r)}deg) scale(${p.s})`, K = [];
-      pts.forEach((p, i) => { if (i) { const q = pts[i - 1], d = Math.hypot(p.x - q.x, p.y - q.y); if (d > 40) K.push({ offset: (p.t + q.t) / 2, transform: T({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, s: Math.max(p.s, q.s) * .98 }, Math.min(90, d * .12), (p.r + q.r) / 2 + (p.x > q.x ? 7 : -7)), easing: 'cubic-bezier(.3,.6,.35,1)' }) } K.push({ offset: p.t, transform: T(p), easing: i < pts.length - 1 ? 'cubic-bezier(.6,0,.75,.45)' : 'linear' }) });
-      const a = e.animate(K, { duration: o.dur, delay: o.delay || 0, fill: 'both' }); if (o.fade) e.animate([{ opacity: 1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: o.dur, delay: o.delay || 0, fill: 'both' });
-      if (o.hide) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: o.delay || 0, fill: 'both' }); a.onfinish = () => { e.remove() } } };
+  const CF = {
+    still: () => {
+      try {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches;
+      } catch (_) {
+        return false;
+      }
+    },
+    at(root, e, s, r) {
+      const R = root.getBoundingClientRect(),
+        k = R.width / root.offsetWidth || 1,
+        b = e.getBoundingClientRect();
+      return { x: (b.left + b.width / 2 - R.left) / k, y: (b.top + b.height / 2 - R.top) / k, s: s || 1, r: r || 0 };
+    },
+    fly(root, html, cw, pts, o) {
+      let l = root.querySelector('.gncf');
+      if (!l) {
+        l = document.createElement('div');
+        l.className = 'gncf';
+        l.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden';
+        root.appendChild(l);
+      }
+      const e = document.createElement('div');
+      e.style.cssText = `position:absolute;left:0;top:0;--cw:${cw}px;width:${cw}px;height:${cw * 1.4}px;margin:${-cw * 0.7}px 0 0 ${-cw / 2}px`;
+      e.innerHTML = html;
+      const c = e.firstElementChild;
+      if (c) {
+        c.style.position = 'absolute';
+        c.style.left = c.style.top = '0';
+        c.style.transform = 'none';
+        c.style.animation = 'none';
+      }
+      l.appendChild(e);
+      const T = (p, lift, r) =>
+          `translate(${p.x.toFixed(1)}px,${(p.y - (lift || 0)).toFixed(1)}px) rotate(${r != null ? r : p.r}deg) scale(${p.s})`,
+        K = [];
+      pts.forEach((p, i) => {
+        if (i) {
+          const q = pts[i - 1],
+            d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d > 40)
+            K.push({
+              offset: (p.t + q.t) / 2,
+              transform: T(
+                { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, s: Math.max(p.s, q.s) * 0.98 },
+                Math.min(90, d * 0.12),
+                (p.r + q.r) / 2 + (p.x > q.x ? 7 : -7),
+              ),
+              easing: 'cubic-bezier(.3,.6,.35,1)',
+            });
+        }
+        K.push({ offset: p.t, transform: T(p), easing: i < pts.length - 1 ? 'cubic-bezier(.6,0,.75,.45)' : 'linear' });
+      });
+      const a = e.animate(K, { duration: o.dur, delay: o.delay || 0, fill: 'both' });
+      if (o.fade)
+        e.animate([{ opacity: 1 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], {
+          duration: o.dur,
+          delay: o.delay || 0,
+          fill: 'both',
+        });
+      if (o.hide) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1, delay: o.delay || 0, fill: 'both' });
+      a.onfinish = () => {
+        e.remove();
+      };
+    },
+  };
   let cfK = null;
-  function cfFish(el, p) { const root = el.querySelector('.gqtv'), l = p.last, k = p.gid + ':' + (l ? l.k : 0); if (!root || !root.animate || k === cfK) return; const first = cfK === null || cfK.split(':')[0] !== String(p.gid); cfK = k; if (CF.still()) return;
-    const row = s => { const h = root.querySelectorAll('.ft21h .fan')[p.P.indexOf(s)]; if (h && h.offsetWidth) return h; const r = root.querySelectorAll('.gqrow')[p.P.indexOf(s)]; return r && (r.querySelector('.av,.cpu') || r) }, pond = root.querySelector('.gqpond'), back = '<span class="gqback"></span>'; if (!pond) return; const P0 = CF.at(root, pond);
-    if (!l) { if (first && p.phase === 'play') { const n = Math.min(7, 30 / p.P.length | 0); for (let i = 0; i < n * p.P.length; i++) { const r = row(p.P[i % p.P.length]); if (r) CF.fly(root, back, 80, [{ ...P0, t: 0 }, { ...CF.at(root, r, .45, 12), t: 1 }], { dur: 420, delay: 250 + i * 55, fade: 1, hide: 1 }) } } return }
-    if (first || !p.busy) return; const by = row(l.by), to = row(l.to), show = root.querySelector('.gqshow');
-    if (show && by && (l.got ? to : 1)) { show.style.animation = 'none'; const cs = [...show.children], cw = l.got ? 150 : 170, src = l.got ? CF.at(root, to, .4, -10) : { ...P0, s: .5, r: -14 }, dst = CF.at(root, by, .38, 10);
-      const go = cs.map((c, i) => [c.outerHTML, { ...CF.at(root, c), r: (i - (cs.length - 1) / 2) * 3 }]); show.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1700 }); go.forEach(([h, m], i) => CF.fly(root, h, cw, [{ ...src, t: 0 }, { ...m, t: .3 }, { ...m, t: .66 }, { ...dst, t: 1 }], { dur: 1380, delay: i * 60, fade: 1 })) }
-    else if (l.fished && by) CF.fly(root, back, 80, [{ ...P0, t: 0 }, { ...CF.at(root, by, .5, 12), t: 1 }], { dur: 620, delay: 380, fade: 1, hide: 1 }) }
-  /* bc2-gf: who says what, over their own cards */
-  const talk = (S, p, l) => { if (!l || !p.busy || !document.documentElement.classList.contains('ft21')) return ''; const n = p.P.length, x = s => `left:${(30 + (p.P.indexOf(s) + .5) / n * 1212).toFixed(0)}px;--pc:${colOf(S, s)}`;
-    return `<div class="gqsay" style="${x(l.by)}">Got any ${plural(l.r)}?</div><div class="gqsay ${l.got ? '' : 'no'}" style="${x(l.to)};--d:.45s${Math.abs(p.P.indexOf(l.to) - p.P.indexOf(l.by)) === 1 && n > 3 ? ';bottom:262px' : ''}">${l.got ? 'Here you go!' : 'Go Fish!' + '\u200b'.repeat(7) /* longer than the game's name, or uni5 turns it into the logo */}</div>` };
-  let bkK = '', bkT = 0;
-  const bookUp = (S, p, l) => { if (!l || !l.book || !l.book.length) return ''; const k = p.gid + ':' + l.k, now = performance.now(); if (k !== bkK) { bkK = k; bkT = now } const d = 900 - (now - bkT); if (d < -3000) return '';
-    const b = l.book[l.book.length - 1]; return `<div class="gqbook" data-n style="--pc:${colOf(S, l.by)};--d:${Math.round(d / 1000 * 100) / 100}s">${['S', 'H', 'C', 'D'].map((u, i) => card(b + u).replace('class="gqc', `style="--r:${(i - 1.5) * 15}deg" class="gqc`)).join('')}<b>${nm(S, l.by)} made a book of ${plural(b)}!</b></div>` };
+  function cfFish(el, p) {
+    const root = el.querySelector('.gqtv'),
+      l = p.last,
+      k = p.gid + ':' + (l ? l.k : 0);
+    if (!root || !root.animate || k === cfK) return;
+    const first = cfK === null || cfK.split(':')[0] !== String(p.gid);
+    cfK = k;
+    if (CF.still()) return;
+    const row = s => {
+        const h = root.querySelectorAll('.hand-count .fan')[p.P.indexOf(s)];
+        if (h && h.offsetWidth) return h;
+        const r = root.querySelectorAll('.gqrow')[p.P.indexOf(s)];
+        return r && (r.querySelector('.av,.cpu') || r);
+      },
+      pond = root.querySelector('.gqpond'),
+      back = '<span class="gqback"></span>';
+    if (!pond) return;
+    const P0 = CF.at(root, pond);
+    if (!l) {
+      if (first && p.phase === 'play') {
+        const n = Math.min(7, (30 / p.P.length) | 0);
+        for (let i = 0; i < n * p.P.length; i++) {
+          const r = row(p.P[i % p.P.length]);
+          if (r)
+            CF.fly(
+              root,
+              back,
+              80,
+              [
+                { ...P0, t: 0 },
+                { ...CF.at(root, r, 0.45, 12), t: 1 },
+              ],
+              { dur: 420, delay: 250 + i * 55, fade: 1, hide: 1 },
+            );
+        }
+      }
+      return;
+    }
+    if (first || !p.busy) return;
+    const by = row(l.by),
+      to = row(l.to),
+      show = root.querySelector('.gqshow');
+    if (show && by && (l.got ? to : 1)) {
+      show.style.animation = 'none';
+      const cs = [...show.children],
+        cw = l.got ? 150 : 170,
+        src = l.got ? CF.at(root, to, 0.4, -10) : { ...P0, s: 0.5, r: -14 },
+        dst = CF.at(root, by, 0.38, 10);
+      const go = cs.map((c, i) => [c.outerHTML, { ...CF.at(root, c), r: (i - (cs.length - 1) / 2) * 3 }]);
+      show.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1700 });
+      go.forEach(([h, m], i) =>
+        CF.fly(
+          root,
+          h,
+          cw,
+          [
+            { ...src, t: 0 },
+            { ...m, t: 0.3 },
+            { ...m, t: 0.66 },
+            { ...dst, t: 1 },
+          ],
+          { dur: 1380, delay: i * 60, fade: 1 },
+        ),
+      );
+    } else if (l.fished && by)
+      CF.fly(
+        root,
+        back,
+        80,
+        [
+          { ...P0, t: 0 },
+          { ...CF.at(root, by, 0.5, 12), t: 1 },
+        ],
+        { dur: 620, delay: 380, fade: 1, hide: 1 },
+      );
+  }
+  /* who says what, over their own cards */
+  const talk = (S, p, l) => {
+    if (!l || !p.busy || !document.documentElement.classList.contains('has-players-strip')) return '';
+    const n = p.P.length,
+      x = s => `left:${(30 + ((p.P.indexOf(s) + 0.5) / n) * 1212).toFixed(0)}px;--pc:${colOf(S, s)}`;
+    return `<div class="gqsay" style="${x(l.by)}">Got any ${plural(l.r)}?</div><div class="gqsay ${l.got ? '' : 'no'}" style="${x(l.to)};--d:.45s${Math.abs(p.P.indexOf(l.to) - p.P.indexOf(l.by)) === 1 && n > 3 ? ';bottom:262px' : ''}">${l.got ? 'Here you go!' : 'Go Fish!' + '\u200b'.repeat(7) /* longer than the game's name, or uni5 turns it into the logo */}</div>`;
+  };
+  let bkK = '',
+    bkT = 0;
+  const bookUp = (S, p, l) => {
+    if (!l || !l.book || !l.book.length) return '';
+    const k = p.gid + ':' + l.k,
+      now = performance.now();
+    if (k !== bkK) {
+      bkK = k;
+      bkT = now;
+    }
+    const d = 900 - (now - bkT);
+    if (d < -3000) return '';
+    const b = l.book[l.book.length - 1];
+    return `<div class="gqbook" data-n style="--pc:${colOf(S, l.by)};--d:${Math.round((d / 1000) * 100) / 100}s">${['S', 'H', 'C', 'D'].map((u, i) => card(b + u).replace('class="gqc', `style="--r:${(i - 1.5) * 15}deg" class="gqc`)).join('')}<b>${nm(S, l.by)} made a book of ${plural(b)}!</b></div>`;
+  };
   function tv(el, S) {
-    const p = S.pub; if (!p) return;
-    const w = what(S, p), l = p.last;
-    const pv = Math.min(p.pond, 18), pond = Array.from({ length: pv }, (_, k) => { const a = R(k, 1) * Math.PI * 2, rad = Math.sqrt(R(k, 2)); return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>` }).join('');
-    const show = l && p.busy ? (l.got && l.cards ? `<div class="gqshow">${l.cards.map(c => card(c)).join('')}</div>` : l.lucky && l.fishCard ? `<div class="gqshow fish">${card(l.fishCard)}</div>` : '') : '';
-    const msg = p.phase === 'done' ? `<b>All 13 books made!</b>` : w && !p.busy && l && l.by !== p.turn ? `<b>${nm(S, p.turn)}'s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>`  : w ? `<b>${w.head}</b><span>${w.res}</span>` : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
-    paint(el, `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`); requestAnimationFrame(() => cfFish(el, p));
+    const p = S.pub;
+    if (!p) return;
+    const w = what(S, p),
+      l = p.last;
+    const pv = Math.min(p.pond, 18),
+      pond = Array.from({ length: pv }, (_, k) => {
+        const a = R(k, 1) * Math.PI * 2,
+          rad = Math.sqrt(R(k, 2));
+        return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>`;
+      }).join('');
+    const show =
+      l && p.busy
+        ? l.got && l.cards
+          ? `<div class="gqshow">${l.cards.map(c => card(c)).join('')}</div>`
+          : l.lucky && l.fishCard
+            ? `<div class="gqshow fish">${card(l.fishCard)}</div>`
+            : ''
+        : '';
+    const msg =
+      p.phase === 'done'
+        ? `<b>All 13 books made!</b>`
+        : w && !p.busy && l && l.by !== p.turn
+          ? `<b class="fish-turn">${nm(S, p.turn)}’s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>`
+          : w
+            ? `<b>${w.head}</b><span>${w.res}</span>`
+            : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
+    paint(
+      el,
+      `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`,
+    );
+    requestAnimationFrame(() => cfFish(el, p));
   }
   let pick = { r: null, to: null, k: -1 };
-  /* bc29 */let N29 = { g: null, h: null, f: [], t: 0 }; const new29 = (g, hand) => { if (N29.g !== g || !N29.h) { N29 = { g, h: hand.slice(), f: [], t: 0 }; return [] } const add = hand.filter(c => !N29.h.includes(c)); if (add.length || hand.length !== N29.h.length) { N29.h = hand.slice(); if (add.length) { N29.f = add.length <= 3 ? add : []; N29.t = Date.now() } } return N29.f };
+  let N29 = { g: null, h: null, f: [], t: 0 };
+  const new29 = (g, hand) => {
+    if (N29.g !== g || !N29.h) {
+      N29 = { g, h: hand.slice(), f: [], t: 0 };
+      return [];
+    }
+    const add = hand.filter(c => !N29.h.includes(c));
+    if (add.length || hand.length !== N29.h.length) {
+      N29.h = hand.slice();
+      if (add.length) {
+        N29.f = add.length <= 3 ? add : [];
+        N29.t = Date.now();
+      }
+    }
+    return N29.f;
+  };
   function ph(el, S) {
-    const p = S.pub, me = L.seat, hand = ((S.priv || {}).hand) || [], nw = new29(p.gid || 0, hand);
-    if (p.over) return paint(el, `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`);
+    const p = S.pub,
+      me = L.seat,
+      hand = (S.priv || {}).hand || [],
+      nw = new29(p.gid || 0, hand);
+    if (p.over)
+      return paint(
+        el,
+        `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
+      );
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Go Fish is on</span></div>`);
-    const mine = p.phase === 'play' && p.turn === me && !p.busy, opp = p.P.filter(s => s !== me && p.n[s]);
+    const mine = p.phase === 'play' && p.turn === me && !p.busy,
+      opp = p.P.filter(s => s !== me && p.n[s]);
     if (pick.k !== p.k) pick = { r: null, to: null, k: p.k };
     if (pick.r && !hand.some(c => c.slice(0, -1) === pick.r)) pick.r = null;
     if (!pick.to && opp.length === 1) pick.to = opp[0];
-    const w = what(S, p), ranks = new Set(hand.map(c => c.slice(0, -1)));
-    const head = mine ? (pick.r ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?` : 'Your turn: tap a card') : p.turn === me ? 'Asking...'  : `${nm(S, p.turn)}'s turn`;
-    const cards = hand.map(c => { const r = c.slice(0, -1); return `<button ${mine ? `data-a="gfr" data-r="${esc(r)}"` : 'disabled'} class="${pick.r === r ? 'on' : pick.r ? 'dim' : ''}${nw.includes(c) && Date.now() - N29.t < 7000 ? ' nw' : ''}">${card(c)}</button>` }).join('') || '<p class="hs">No cards right now</p>';
-    const who = mine && pick.r && opp.length > 1 ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>` : '';
-    const go = mine ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>` : '';
+    const w = what(S, p),
+      ranks = new Set(hand.map(c => c.slice(0, -1)));
+    const head = mine
+      ? pick.r
+        ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?`
+        : 'Your turn: tap a card'
+      : p.turn === me
+        ? 'Asking...'
+        : `${nm(S, p.turn)}'s turn`;
+    const cards =
+      hand
+        .map(c => {
+          const r = c.slice(0, -1);
+          return `<button ${mine ? `data-a="gfr" data-r="${esc(r)}"` : 'disabled'} class="${pick.r === r ? 'on' : pick.r ? 'dim' : ''}${nw.includes(c) && Date.now() - N29.t < 7000 ? ' nw' : ''}">${card(c)}</button>`;
+        })
+        .join('') || '<p class="hs">No cards right now</p>';
+    const who =
+      mine && pick.r && opp.length > 1
+        ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>`
+        : '';
+    const go = mine
+      ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>`
+      : '';
     void ranks;
-    return paint(el, `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast">${w.head}. ${w.res}</div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map(r => { const o = p.P.find(s => p.books[s].includes(r)); return `<u class="${o ? 'got' : ''}" style="--pc:${o ? colOf(S, o) : '#fff'}">${r}</u>` }).join('')}</div><span>${p.P.map(s => `<i style="--pc:${colOf(S, s)}"></i>${s === me ? 'You' : nm(S, s)} ${p.books[s].length}`).join('')}</span></div></div>`);
+    return paint(
+      el,
+      `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast">${w.head}. ${w.res}</div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${[
+        'A',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        'J',
+        'Q',
+        'K',
+      ]
+        .map(r => {
+          const o = p.P.find(s => p.books[s].includes(r));
+          return `<u class="${o ? 'got' : ''}" style="--pc:${o ? colOf(S, o) : '#fff'}">${r}</u>`;
+        })
+        .join(
+          '',
+        )}</div><span>${p.P.map(s => `<span class="fish-player" style="white-space:nowrap;margin:0"><i style="--pc:${colOf(S, s)}"></i>${s === me ? 'You' : nm(S, s)} ${p.books[s].length}</span>`).join(' ') /* dot and name stay together */}</span></div></div>`,
+    );
   }
-  function rerender() { const S = L.state; const el = document.querySelector('.gqph') && document.querySelector('.gqph').parentNode; if (S && el) { el.__hk = null; ph(el, S) } }
+  function rerender() {
+    const S = L.state;
+    const el = document.querySelector('.gqph') && document.querySelector('.gqph').parentNode;
+    if (S && el) {
+      el.__hk = null;
+      ph(el, S);
+    }
+  }
   function act(a, b) {
-    if (a === 'gfr') { pick.r = b.dataset.r; L.buzz && L.buzz(8); return rerender() }
-    if (a === 'gft') { pick.to = b.dataset.s; L.buzz && L.buzz(8); return rerender() }
-    if (a === 'gfgo' && pick.r && pick.to) { L.send({ t: 'g', a: 'ask', to: pick.to, r: pick.r }); L.buzz && L.buzz(20); pick.r = null }
+    if (a === 'gfr') {
+      pick.r = b.dataset.r;
+      L.buzz && L.buzz(8);
+      return rerender();
+    }
+    if (a === 'gft') {
+      pick.to = b.dataset.s;
+      L.buzz && L.buzz(8);
+      return rerender();
+    }
+    if (a === 'gfgo' && pick.r && pick.to) {
+      L.send({ t: 'g', a: 'ask', to: pick.to, r: pick.r });
+      L.buzz && L.buzz(20);
+      pick.r = null;
+    }
   }
   L.game('tvfish', { title: 'Go Fish', hideHost: true, noBubble: true, noLeadBan: true, tv, ph, act });
 })();

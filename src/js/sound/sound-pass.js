@@ -1,12 +1,17 @@
-/* sound pass. every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and short noise bursts lose their hiss 2. three old sound names that played nothing get a kit sound 3. the winner music and clapping are level with the rest 4. games that were silent apart from music get kit sounds for their moves (TV view and TV games on one phone) */
+/*
+ * sound pass. every sound that is not from the Lavi Sound Kit goes through one gentle limiter, and
+ * short noise bursts lose their hiss 2. three old sound names that played nothing get a kit sound 3.
+ * the winner music and clapping are level with the rest 4. games that were silent apart from music
+ * get kit sounds for their moves (TV view and TV games on one phone)
+ */
 (function () {
-  if (window.__snd21 || /[?&]snd21=0/.test(location.search)) return;
-  const X = (window.__snd21 = { n: 0, last: 0 });
+  if (window.soundCount || /[?&]snd21=0/.test(location.search)) return;
+  const X = (window.soundCount = { n: 0, last: 0 });
   /* 1. limiter + soft noise */
   const AN = window.AudioNode && AudioNode.prototype,
     OFF = window.OfflineAudioContext || function () {};
-  if (AN && !AN.__s21) {
-    AN.__s21 = 1;
+  if (AN && !AN.softened) {
+    AN.softened = 1;
     const con = AN.connect,
       dis = AN.disconnect,
       GEN = new WeakSet();
@@ -16,7 +21,7 @@
     };
     const lim = A => {
       // unity below the knee: the makeup gain the browser adds to a compressor is taken back out
-      if (A.__s21l) return A.__s21l;
+      if (A.softLimiter) return A.softLimiter;
       const c = A.createDynamicsCompressor(),
         g = A.createGain();
       c.threshold.value = -10;
@@ -27,7 +32,7 @@
       g.gain.value = X.mk;
       con.call(c, g);
       con.call(g, A.destination);
-      return (A.__s21l = c);
+      return (A.softLimiter = c);
     };
     X.mk = 0.615;
     const isOut = d => window.AudioDestinationNode && d instanceof AudioDestinationNode;
@@ -72,18 +77,18 @@
     };
     AN.disconnect = function (d) {
       try {
-        if (d && isOut(d) && this.context.__s21l) return dis.call(this, this.context.__s21l);
+        if (d && isOut(d) && this.context.softLimiter) return dis.call(this, this.context.softLimiter);
       } catch (_) {
         return;
       }
       return dis.apply(this, arguments);
     };
   }
-  /* harsh wave shapes become soft ones on every page (the TV page already does this in uni2.js) */
+  /* harsh wave shapes become soft ones on every page (the TV page does the same) */
   try {
     const d = Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type');
-    if (d && d.set && !OscillatorNode.prototype.__s21) {
-      OscillatorNode.prototype.__s21 = 1;
+    if (d && d.set && !OscillatorNode.prototype.softened) {
+      OscillatorNode.prototype.softened = 1;
       Object.defineProperty(OscillatorNode.prototype, 'type', {
         configurable: true,
         enumerable: true,
@@ -101,8 +106,8 @@
   if (MP) {
     const p = MP.play;
     MP.play = function () {
-      if (!this.__s21v && /\/(win|cheer)\.mp3/.test(this.currentSrc || this.src || '')) {
-        this.__s21v = 1;
+      if (!this.softVolume && /\/(win|cheer)\.mp3/.test(this.currentSrc || this.src || '')) {
+        this.softVolume = 1;
         try {
           this.volume *= 0.55;
         } catch (e) {
@@ -257,8 +262,8 @@
   const cup = () => {
     let e = document.querySelector('.pgstage'),
       i = 0;
-    while (e && !e.__v9 && i++ < 6) e = e.parentElement;
-    const A = e && e.__v9 && e.__v9.anim;
+    while (e && !e.gameView && i++ < 6) e = e.parentElement;
+    const A = e && e.gameView && e.gameView.anim;
     if (!A || !A.sim) return;
     if ((A.sim.rims || 0) > (A.__r || 0)) {
       A.__r = A.sim.rims;

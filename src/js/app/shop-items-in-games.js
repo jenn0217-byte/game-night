@@ -1,4 +1,10 @@
-/* shop game items. Styles drawn in each game's own look, always in the player's colour so you can still tell whose bag / dart / pawn / mallet it is. window.GNGI.style(seatChar, game) -> style id or ''. Games: corn (bags: paw, check), dart (flights: flame, star), pawn (Sorry! pawns: crown, cat), dice (Lavi Party: galaxy), mallet (Air Hockey: neon, swirl). Karts live in the kart sprite sets (buggy, scooter, hotdog). */
+/*
+ * shop game items. Styles drawn in each game's own look, always in the player's colour so you can
+ * still tell whose bag / dart / pawn / mallet it is. window.GNGI.style(seatChar, game) -> style id or
+ * ''. Games: corn (bags: paw, check), dart (flights: flame, star), pawn (Sorry! pawns: crown, cat),
+ * dice (Lavi Party: galaxy), mallet (Air Hockey: neon, swirl). Karts live in the kart sprite sets
+ * (buggy, scooter, hotdog).
+ */
 (function () {
   const G = (window.GNGI = {});
   G.STYLES = {
@@ -233,7 +239,11 @@
     g.userData.m2 = m;
   };
 
-  /* Sorry! pawns (pawn units: body lathe x1.45, head centre y = 1.566, r =.39; number disc on top at y 1.966). Each style is a whole sculpted piece in the toon + outline look of the board, not stuck-on bits. */
+  /*
+   * Sorry! pawns (pawn units: body lathe x1.45, head centre y = 1.566, r =.39; number disc on top at
+   * y 1.966). Each style is a whole sculpted piece in the toon + outline look of the board, not
+   * stuck-on bits.
+   */
   G.pawnDeco = function (T, g, col, style, toon, outl) {
     if (!style) return;
     const HY = 1.45 * 1.08,
@@ -487,7 +497,11 @@
     }
     return false;
   };
-  /* items bought in the shop. The pick lives in the saved character's shop record, the same one the 3D clothes use: shop.wear['g-'+game] = item id, shop.gcol[id] = {c: colour, h: grip colour (putter)}. */
+  /*
+   * items bought in the shop. The pick lives in the saved character's shop record, the same one the
+   * 3D clothes use: shop.wear['g-'+game] = item id, shop.gcol[id] = {c: colour, h: grip colour
+   * (putter)}.
+   */
   G.IDS = {
     'gi-paw': ['corn', 'paw'],
     'gi-check': ['corn', 'check'],

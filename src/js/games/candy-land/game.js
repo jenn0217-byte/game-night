@@ -628,7 +628,10 @@ function cdlPlace(g) {
     cdlSet(p, x, y);
   });
 }
-/* timeline for one draw: card flips up and stays readable, then the pawn hops square by square (or glides for picture cards, climbs for shortcuts) */
+/*
+ * timeline for one draw: card flips up and stays readable, then the pawn hops square by square (or
+ * glides for picture cards, climbs for shortcuts)
+ */
 function cdlPlan(mv) {
   const pts = [],
     a = mv.from == null ? -1 : mv.from,

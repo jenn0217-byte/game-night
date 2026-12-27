@@ -633,7 +633,10 @@
       report(e);
     }
   }
-  /* the table the staged open slides in (board frame + word tray where they will be; measured on a real screen, kept per screen size) */
+  /*
+   * the table the staged open slides in (board frame + word tray where they will be; measured on a
+   * real screen, kept per screen size)
+   */
   const GK = 'gn-wsj-geo';
   let GJ = {};
   try {

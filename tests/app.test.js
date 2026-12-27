@@ -4,7 +4,7 @@ const { start, until } = require('./helpers/app');
 
 let app; before(async () => { app = await start() }); after(() => app.close());
 
-const where = page => page.evaluate(() => { const a = window.LaviNav.at(); return document.body.classList.contains('m5shop') ? 'shop' : a.modal ? 'sheet' : a.screen === 'home' ? a.tab : a.screen });
+const where = page => page.evaluate(() => { const a = window.LaviNav.at(); return document.body.classList.contains('menu-shop') ? 'shop' : a.modal ? 'sheet' : a.screen === 'home' ? a.tab : a.screen });
 const reach = (page, place) => until(async () => await where(page) === place, place);
 const tab = (page, name) => page.locator(`[data-act=tab][data-t=${name}]:visible`).last().click();
 const settled = page => page.waitForTimeout(700); // the history follows a tap after a moment
@@ -45,7 +45,7 @@ test('a beard can be picked and is saved', async () => {
   await page.locator('[data-act=chars]:visible').last().click();
   await page.getByRole('tab', { name: 'Face' }).click();
   await page.getByRole('tab', { name: 'Beard' }).click();
-  await page.locator('[data-m3k=beard][data-m3v=full]').click();
+  await page.locator('[data-maker-k=beard][data-maker-v=full]').click();
   await page.locator('button:has-text("All done!"):visible').last().click();
   await until(() => page.evaluate(() => Object.entries(window.__db).some(([path, d]) => path.endsWith('meta/chars') && d.p1 && d.p1.c3 && d.p1.c3.beard === 'full')), 'the saved beard');
   assert.deepEqual(page.problems, []);

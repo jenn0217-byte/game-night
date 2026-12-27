@@ -1,4 +1,7 @@
-/* Arcade Party on the TV: ?arcparty=KEY&seed=N runs just that arcade game (same seed for everyone), saves nothing, and posts the score to the TV page */
+/*
+ * Arcade Party on the TV: ?arcparty=KEY&seed=N runs just that arcade game (same seed for everyone),
+ * saves nothing, and posts the score to the TV page
+ */
 if (/[?&]arcparty=/.test(location.search)) {
   const q = new URLSearchParams(location.search),
     k = q.get('arcparty'),

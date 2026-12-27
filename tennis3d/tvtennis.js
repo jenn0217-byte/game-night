@@ -1,4 +1,12 @@
-/* TV: the court from behind your side (split screen when two people play against each other). Every player is their own 3D character with a racket in the hand; they run to the ball on their own and swing when the phone says so. Lavi (the real 3D Lavi, rendered to pictures from her rig) sits by the umpire chair, trots out for stray balls, picks them up in her mouth, carries them to the basket and sits back down. Phones: the racket. Hold the big button and swing as the ball reaches you (no motion: tap, swipe up for topspin, down for a lob). Serve: press to toss the ball up, swing as it drops. The server judges the timing on its own clock. */
+/*
+ * TV: the court from behind your side (split screen when two people play against each other). Every
+ * player is their own 3D character with a racket in the hand; they run to the ball on their own and
+ * swing when the phone says so. Lavi (the real 3D Lavi, rendered to pictures from her rig) sits by
+ * the umpire chair, trots out for stray balls, picks them up in her mouth, carries them to the basket
+ * and sits back down. Phones: the racket. Hold the big button and swing as the ball reaches you (no
+ * motion: tap, swipe up for topspin, down for a lob). Serve: press to toss the ball up, swing as it
+ * drops. The server judges the timing on its own clock.
+ */
 (function () {
   const { esc } = L, K = window.SWK, TM = window.TMK; if (!K || !TM) return;
   const { paint, clamp, colOf } = K;
@@ -18,39 +26,39 @@
   let W = null;
 
   if (!document.getElementById('tn-css')) { const st = document.createElement('style'); st.id = 'tn-css'; st.textContent = `
-.tntv{position:absolute;inset:0;background:#7cc4f0;overflow:hidden;font-family:"SW Body",ui-rounded,system-ui,sans-serif;color:#fff}
+.tntv{position:absolute;inset:0;background:#7cc4f0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff}
 .tntv canvas.tncv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tnhud{position:absolute;inset:0;pointer-events:none}
-.tnload{position:absolute;inset:0;display:grid;place-items:center;font:400 48px "SW Display",ui-rounded,sans-serif;color:#1f1b33}
+.tnload{position:absolute;inset:0;display:grid;place-items:center;font:400 48px "Lavi Display",ui-rounded,sans-serif;color:#1f1b33}
 .tnbar{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:linear-gradient(#2e2a48,#1f1b33);border:4px solid #F2559A;border-radius:999px;padding:6px 10px;box-shadow:0 8px 0 rgba(0,0,0,.3)}
 .tnbar .av{width:60px!important;height:60px!important;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 4px var(--pc,#fff);background:#fff;flex:none}.tnbar .av>*{width:100%!important;height:100%!important}
 .tnbar .av.on{box-shadow:0 0 0 4px #fff,0 0 0 9px var(--pc,#fff)}
-.tnbar .sc{font:400 52px "SW Display",ui-rounded,sans-serif;color:#fff;min-width:200px;text-align:center;letter-spacing:.02em;line-height:1}
-.tnbar .sc small{display:block;font:700 16px "SW Body",ui-rounded,sans-serif;color:#FFC1DA;margin-top:4px;letter-spacing:.08em}
+.tnbar .sc{font:400 52px "Lavi Display",ui-rounded,sans-serif;color:#fff;min-width:200px;text-align:center;letter-spacing:.02em;line-height:1}
+.tnbar .sc small{display:block;font:700 16px "Lavi Text",ui-rounded,sans-serif;color:#FFC1DA;margin-top:4px;letter-spacing:.08em}
 .tnbar .sv{width:14px;height:14px;border-radius:50%;background:#dcf542;box-shadow:0 0 8px #dcf542;flex:none}
 .tndots{position:absolute;top:36px;display:flex;gap:8px;background:rgba(31,27,51,.8);border-radius:999px;padding:8px 12px;border:3px solid rgba(255,255,255,.5)}
 .tndots i{width:26px;height:26px;border-radius:50%;border:3px solid #fff}.tndots i.on{background:radial-gradient(circle at 35% 35%,#f6ff9a,#c6e93b 60%,#8fb51b)}
 .tndots.l{left:40px}.tndots.r{right:40px}
-.tncpu{display:grid!important;place-items:center;background:var(--pc)!important}.tncpu i{font:400 30px "SW Display",ui-rounded,sans-serif;font-style:normal;color:#fff}
+.tncpu{display:grid!important;place-items:center;background:var(--pc)!important}.tncpu i{font:400 30px "Lavi Display",ui-rounded,sans-serif;font-style:normal;color:#fff}
 .tncpuf{width:150px;height:200px;display:grid;place-items:center;font-size:110px;border-radius:30px;background:var(--pc);overflow:hidden}.tncpuf img{width:150px;height:150px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #fff}.tncpu img{width:100%;height:100%;object-fit:cover}
 .tnpill{position:absolute;left:40px;bottom:40px;display:flex;align-items:center;gap:14px;padding:10px 30px 10px 12px;border-radius:999px;background:#fff;color:#2a2040;border:4px solid #F2559A;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(0,0,0,.35);font-size:32px;font-weight:700;white-space:nowrap}
 .tnsplit~.tnpill{left:50%;transform:translateX(-50%)}.tnpill .av{width:56px;height:56px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 3px var(--pc,#fff)}.tnpill .av>*{width:100%!important;height:100%!important}.tnpill.go{background:#FFC1DA;border-color:#fff}
 .tnpop{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;animation:tnpop .5s cubic-bezier(.2,1.6,.4,1) both}
-.tnpop b{display:block;font:400 130px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:9px #1f1b33;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);line-height:1}
-.tnpop span{display:inline-block;margin-top:10px;font:400 50px "SW Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:6px #1f1b33;paint-order:stroke fill}
+.tnpop b{display:block;font:400 130px "Lavi Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:9px #1f1b33;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.35);line-height:1}
+.tnpop span{display:inline-block;margin-top:10px;font:400 50px "Lavi Display",ui-rounded,sans-serif;color:#fff;-webkit-text-stroke:6px #1f1b33;paint-order:stroke fill}
 .tnpop.big b{color:#FFC1DA;font-size:160px}
-.tntag{position:absolute;left:0;bottom:60px;background:linear-gradient(90deg,#1f1b33,rgba(31,27,51,.93) 80%,transparent);color:#fff;font:400 40px "SW Display",ui-rounded,sans-serif;padding:10px 120px 10px 40px;letter-spacing:.06em}.tntag b{color:#FFC1DA;font-weight:400}
+.tntag{position:absolute;left:0;bottom:60px;background:linear-gradient(90deg,#1f1b33,rgba(31,27,51,.93) 80%,transparent);color:#fff;font:400 40px "Lavi Display",ui-rounded,sans-serif;padding:10px 120px 10px 40px;letter-spacing:.06em}.tntag b{color:#FFC1DA;font-weight:400}
 .tnwin{position:absolute;left:0;right:0;top:330px;height:230px;background:linear-gradient(transparent,rgba(255,255,255,.6) 30%,rgba(255,255,255,.8) 50%,rgba(255,255,255,.6) 70%,transparent);display:grid;place-items:center;animation:tnpop .6s both}
-.tnwin b{font:400 200px "SW Display",ui-rounded,sans-serif;background:linear-gradient(#fff,#FFC1DA 45%,#F2559A 55%,#FFC1DA);-webkit-background-clip:background-clip;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:6px #7a1848;filter:drop-shadow(0 10px 0 rgba(0,0,0,.25));letter-spacing:.04em}
+.tnwin b{font:400 200px "Lavi Display",ui-rounded,sans-serif;background:linear-gradient(#fff,#FFC1DA 45%,#F2559A 55%,#FFC1DA);-webkit-background-clip:background-clip;-webkit-background-clip:text;color:transparent;-webkit-text-stroke:6px #7a1848;filter:drop-shadow(0 10px 0 rgba(0,0,0,.25));letter-spacing:.04em}
 .tnsplit{position:absolute;left:calc(50% - 2px);top:0;bottom:0;width:4px;background:#1f1b33}
-.tnwho{position:absolute;bottom:34px;display:flex;align-items:center;gap:12px;background:rgba(31,27,51,.87);border:4px solid var(--pc);border-radius:999px;padding:6px 22px 6px 6px;font:400 34px "SW Display",ui-rounded,sans-serif;color:#fff}
+.tnwho{position:absolute;bottom:34px;display:flex;align-items:center;gap:12px;background:rgba(31,27,51,.87);border:4px solid var(--pc);border-radius:999px;padding:6px 22px 6px 6px;font:400 34px "Lavi Display",ui-rounded,sans-serif;color:#fff}
 .tnwho .av{width:56px;height:56px;overflow:hidden;display:grid;border-radius:50%;background:#fff}.tnwho .av>*{width:100%!important;height:100%!important}
 .tnrot{position:absolute;right:26px;top:110px;background:rgba(31,27,51,.88);border:3px solid #F2559A;border-radius:22px;padding:10px 14px;font-weight:700;font-size:20px}
-.tnrot h3{margin:0 0 6px;font:400 18px "SW Display",ui-rounded,sans-serif;letter-spacing:.14em;color:#FFC1DA;text-align:center}.tnrot div{display:flex;align-items:center;gap:8px;margin:4px 0}.tnrot div b{margin-left:auto;font:400 26px "SW Display",ui-rounded,sans-serif;color:#FFC1DA}
+.tnrot h3{margin:0 0 6px;font:400 18px "Lavi Display",ui-rounded,sans-serif;letter-spacing:.14em;color:#FFC1DA;text-align:center}.tnrot div{display:flex;align-items:center;gap:8px;margin:4px 0}.tnrot div b{margin-left:auto;font:400 26px "Lavi Display",ui-rounded,sans-serif;color:#FFC1DA}
 .tnrot .av{width:36px;height:36px;overflow:hidden;display:grid;border-radius:50%;box-shadow:0 0 0 2px var(--pc,#fff)}.tnrot .av>*{width:100%!important;height:100%!important}.tnrot div.off{opacity:.55}
 .tncard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:30px 60px;border-radius:40px;background:linear-gradient(#2e2a48,#1f1b33);border:6px solid #F2559A;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:tnup .45s both}
-.tncard h1{font:400 96px "SW Display",ui-rounded,sans-serif;margin:0;color:#FFC1DA;text-shadow:0 6px 0 rgba(0,0,0,.45)}.tncard p{font-size:30px;font-weight:600;margin:0;text-align:center;max-width:1100px}
-.tncard .vs{display:flex;align-items:center;gap:34px}.tncard .tm{display:flex;gap:10px}.tncard .tm div{display:flex;flex-direction:column;align-items:center;gap:4px;font:400 34px "SW Display",ui-rounded,sans-serif}.tncard .fig{width:150px;height:200px}.tncard em{font:400 80px "SW Display",ui-rounded,sans-serif;color:#FFC1DA;font-style:normal}
+.tncard h1{font:400 96px "Lavi Display",ui-rounded,sans-serif;margin:0;color:#FFC1DA;text-shadow:0 6px 0 rgba(0,0,0,.45)}.tncard p{font-size:30px;font-weight:600;margin:0;text-align:center;max-width:1100px}
+.tncard .vs{display:flex;align-items:center;gap:34px}.tncard .tm{display:flex;gap:10px}.tncard .tm div{display:flex;flex-direction:column;align-items:center;gap:4px;font:400 34px "Lavi Display",ui-rounded,sans-serif}.tncard .fig{width:150px;height:200px}.tncard em{font:400 80px "Lavi Display",ui-rounded,sans-serif;color:#FFC1DA;font-style:normal}
 .tncard .pill{padding:8px 24px;border-radius:999px;background:#FFC1DA;color:#1f1b33;font-weight:700;font-size:26px}
 @keyframes tnpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes tnup{from{transform:translate(-50%,-40%);opacity:0}}
 .tnc{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;user-select:none;-webkit-user-select:none}
@@ -88,7 +96,11 @@
   function track(keys, t) { // keys: [[time, pose],...] sorted
     if (t <= keys[0][0]) return keys[0][1]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i]; return mix(a, b, ease((t - t0) / (t1 - t0))) } return keys[keys.length - 1][1];
   }
-  /* full-body swings: shoulders and hips turn, weight shifts back then forward, the free arm balances, the wrist lags and snaps, follow-through over the shoulder, then back to the bouncy ready stance. Keys in seconds, 0 = racket meets ball. */
+  /*
+   * full-body swings: shoulders and hips turn, weight shifts back then forward, the free arm
+   * balances, the wrist lags and snaps, follow-through over the shoulder, then back to the bouncy
+   * ready stance. Keys in seconds, 0 = racket meets ball.
+   */
   const K_ = o => o; // readability
   const LEG = (a, b, c, d) => ({ thighL: [['x', a]], shinL: [['x', b]], thighR: [['x', c]], shinR: [['x', d]] });
   const SW2 =  {
@@ -117,7 +129,13 @@
 
   /* the court */
   const GA = { gfxDs: 2.4, gfxLvl: document.documentElement.classList.contains('tn3d') && !window.__gfxTV ? 1 : 2 };
-  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  /*
+   * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading
+   * in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest
+   * spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more
+   * colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 =
+   * full. Default: 2 on the TV, 1 on the phone.
+   */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 1 : 2) };
@@ -230,7 +248,7 @@
     const sc = new T.Scene(); try { GA.gfx(R, T, sc) } catch (e) { console.warn('gfx', e) }
     sc.add(new T.HemisphereLight(0xffffff, 0x6a8a4a, 1.25));
     const sun = new T.DirectionalLight(0xfff4e0, 2.4); sun.position.set(-10, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const shc = sun.shadow.camera; shc.left = -16; shc.right = 16; shc.top = 20; shc.bottom = -20; shc.near = 1; shc.far = 60; sun.shadow.bias = -.0004; sc.add(sun);
-    const SCN1 = window.SCN && SCN.on() ? SCN : null;  if (SCN1) SCN1.sky(T, sc, { r: 170, seed: 21, clouds: 10, hills: 1 });
+    const SCN1 = window.SCN ? SCN : null;  if (SCN1) SCN1.sky(T, sc, { r: 170, seed: 21, clouds: 10, hills: 1 });
     const sky = new T.Mesh(new T.SphereGeometry(120, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, map: C(8, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3d8fe0'); gr.addColorStop(.45, '#8fcaf5'); gr.addColorStop(.52, '#e6f6ff'); gr.addColorStop(1, '#e6f6ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h) }) })); if (!SCN1) sc.add(sky);
     const cloud = C(512, 256, g => { g.fillStyle = '#fff'; for (const [x, y, r] of [[130, 160, 70], [220, 120, 90], [320, 150, 75], [400, 170, 55], [260, 180, 80]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } });
     for (const [x, y, z, s] of SCN1 ? [] : [[-40, 26, -90, 40], [30, 32, -95, 50], [70, 22, -80, 34], [-80, 30, -60, 40], [40, 28, 90, 44], [-50, 24, 85, 38]]) { const m = new T.Mesh(new T.PlaneGeometry(s, s / 2), new T.MeshBasicMaterial({ map: cloud, transparent: true, opacity: .92, depthWrite: false, fog: false })); m.position.set(x, y, z); m.lookAt(0, y, 0); sc.add(m) }
@@ -250,7 +268,7 @@
     const NW = CW + 1.8, net = new T.Mesh(new T.PlaneGeometry(NW, .95), new T.MeshStandardMaterial({ map: netTex, transparent: true, side: T.DoubleSide, alphaTest: .05 })); net.position.set(0, .47, 0); sc.add(net);
     const tape = new T.Mesh(new T.BoxGeometry(NW, .07, .04), new T.MeshStandardMaterial({ color: 0xffffff })); tape.position.set(0, .96, 0); sc.add(tape);
     const postM = new T.MeshStandardMaterial({ color: 0x2f6b3a, roughness: .4, metalness: .2 }); for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(.07, .07, 1.07, 16), postM); p.position.set(s * NW / 2, .53, 0); p.castShadow = true; sc.add(p) }
-    const wallTex = C(2048, 128, (g, w, h) => { g.fillStyle = '#2f7a3e'; g.fillRect(0, 0, w, h); g.fillStyle = '#3d8f4c'; g.fillRect(0, 0, w, 14); g.font = '72px "SW Display", ui-rounded, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.85)'; for (let x = 60; x < w; x += 680) g.fillText('Lavi Games', x, h / 2 + 6) });
+    const wallTex = C(2048, 128, (g, w, h) => { g.fillStyle = '#2f7a3e'; g.fillRect(0, 0, w, h); g.fillStyle = '#3d8f4c'; g.fillRect(0, 0, w, 14); g.font = '72px "Lavi Display", ui-rounded, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,.85)'; for (let x = 60; x < w; x += 680) g.fillText('Lavi Games', x, h / 2 + 6) });
     const wall = (len, x, z, ry) => { const m = new T.Mesh(new T.BoxGeometry(len, 1.1, .25), [0, 0, 0, 0, 1, 1].map(i => i ? new T.MeshStandardMaterial({ map: wallTex, roughness: .6 }) : new T.MeshStandardMaterial({ color: 0x2f7a3e, roughness: .6 }))); m.position.set(x, .55, z); m.rotation.y = ry || 0; m.receiveShadow = true; sc.add(m) };
     wall(GW, 0, -GL / 2); wall(GW, 0, GL / 2); wall(GL, -GW / 2, 0, Math.PI / 2); wall(GL, GW / 2, 0, Math.PI / 2);
     const leaf = [0x3e9a3a, 0x4aa845, 0x358a33, 0x55b04a].map(c => new T.MeshStandardMaterial({ color: c, roughness: .8 })), trunk = new T.MeshStandardMaterial({ color: 0x7a5236 });
@@ -606,7 +624,7 @@
     if (b.textContent !== tb) b.textContent = tb; if (sp.textContent !== ts) sp.textContent = ts; pad.classList.toggle('mine', !!mine && !serve); pad.classList.toggle('srv', !!serve);
     // buzz when the ball is coming to you, and again just before it arrives
     if (mine && !serve && p.ball && el.__bz !== p.ball.k) { el.__bz = p.ball.k; L.buzz && L.buzz(15); const w = p.ball.at - L.now() - 220; if (w > 0) setTimeout(() => { const q = L.state && L.state.pub; if (q && q.ball && q.ball.k === el.__bz) L.buzz && L.buzz(35) }, w) }
-    { const rs = el.querySelector('.tnres'); if (rs && p.phase !== 'serve' && /^Ball up/.test(rs.textContent)) rs.textContent = '' } /* sp45 */
+    { const rs = el.querySelector('.tnres'); if (rs && p.phase !== 'serve' && /^Ball up/.test(rs.textContent)) rs.textContent = '' }
     const hd = el.querySelector('.tnhd'), mt = SL.find(sl => p.slots[sl].s === me), myT = mt ? tOf(mt) : 'A', oT = myT === 'A' ? 'B' : 'A';
     hd.firstChild.textContent = `vs ${tName(S, p, oT).replace(/&amp;/g, '&')}`; hd.lastChild.textContent = p.rot ? `games won ${(p.scores || {})[me] || 0}` : `${myT === 'A' ? callOf(p) : callOf({ pts: { A: p.pts.B, B: p.pts.A } })} · games ${p.games[myT]}-${p.games[oT]}`;
     if (p.phase === 'fault' && p.lastFault && el.__fk !== p.lastFault.k && mySrv(p)) { el.__fk = p.lastFault.k; el.querySelector('.tnres').textContent = p.lastFault.why === 'early' ? 'Fault: too early. Second serve!' : 'Fault: too late. Second serve!' }

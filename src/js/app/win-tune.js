@@ -1,4 +1,8 @@
-/* one win sound: a won game's result card plays the Lavi Games win tune (the same tune as the TV's win, its big finish) instead of the small synth chord. Runs in the app's main scope so it can wrap gnSfx itself. */
+/*
+ * one win sound: a won game's result card plays the Lavi Games win tune (the same tune as the TV's
+ * win, its big finish) instead of the small synth chord. Runs in the app's main scope so it can wrap
+ * gnSfx itself.
+ */
 (() => {
   let AC = null,
     BUF = null,
@@ -64,14 +68,14 @@
     return true;
   };
   const card = n => {
-    if (n.nodeType !== 1 || !n.classList || !n.classList.contains('chres') || n.__u4) return;
-    n.__u4 = 1;
+    if (n.nodeType !== 1 || !n.classList || !n.classList.contains('chres') || n.winTuneOn) return;
+    n.winTuneOn = 1;
     const cap = n.querySelector('.chrescap');
     if (cap && cap.classList.contains('win')) sting();
   };
   const wrapS = () => {
     try {
-      if (typeof gnSfx === 'function' && !gnSfx.__u4) {
+      if (typeof gnSfx === 'function' && !gnSfx.winTuneOn) {
         const f = gnSfx,
           w = function (k) {
             if (k === 'win' && !pass) {
@@ -91,7 +95,7 @@
             }
             return f.apply(this, arguments);
           };
-        w.__u4 = 1;
+        w.winTuneOn = 1;
         gnSfx = w;
         window.gnSfx = w;
       }

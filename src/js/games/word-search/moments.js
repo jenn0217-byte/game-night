@@ -9,7 +9,10 @@
       report(e);
     }
   };
-  /* no buzz before the first touch on this page (Chrome logs a blocked vibrate as an error, e.g. after a reload mid-countdown) */
+  /*
+   * no buzz before the first touch on this page (Chrome logs a blocked vibrate as an error, e.g.
+   * after a reload mid-countdown)
+   */
   const buzz = p => {
     try {
       const ua = navigator.userActivation;

@@ -6,7 +6,7 @@
   opacity: 0.003 !important;
 }
 /* 5 shop: word packs get a drawn cover (no emoji); rides and balls stand on a little stage with a shadow */
-.gnw-bp.u15c {
+.gnw-bp.shop-cover-price {
   font-size: 0 !important;
   line-height: 0 !important;
   display: flex !important;
@@ -18,7 +18,7 @@
   align-items: center;
   padding: 4px 0 2px;
 }
-.u15cov {
+.shop-cover {
   position: relative;
   width: 96px;
   height: 96px;
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: center;
 }
-.u15cov::after {
+.shop-cover::after {
   content: '';
   position: absolute;
   left: 10px;
@@ -43,7 +43,7 @@
   background: linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
-.u15cov .u15g {
+.shop-cover .shop-cover-glow {
   width: 70px;
   height: 70px;
   border-radius: 14px;
@@ -55,7 +55,7 @@
   gap: 1px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.08);
 }
-.u15cov .u15g i {
+.shop-cover .shop-cover-glow i {
   font:
     800 11.5px/1 Fredoka,
     system-ui,
@@ -67,7 +67,7 @@
   justify-content: center;
   border-radius: 5px;
 }
-.u15cov .u15g i.h {
+.shop-cover .shop-cover-glow i.h {
   background: var(--c1);
   color: #fff;
 }
@@ -91,23 +91,23 @@
   filter: drop-shadow(0 4px 3px rgba(90, 30, 70, 0.25)) saturate(1.08);
 }
 /* 6 maker: icons instead of emoji/glyphs; sideways, the colour help line fits on screen */
-.u15i {
+.shop-coin {
   width: 17px;
   height: 17px;
   vertical-align: -3px;
   margin-right: 5px;
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  #chx.m3 .m3panel .gcesw {
+  #chx.m3 .maker-panel .gcesw {
     width: 42px !important;
     height: 42px !important;
   }
-  #chx.m3 .m3panel .chnote {
+  #chx.m3 .maker-panel .chnote {
     font-size: 12px !important;
     line-height: 1.3 !important;
     margin-top: 6px !important;
   }
-  #chx.m3 .m3panel {
+  #chx.m3 .maker-panel {
     padding-top: 10px !important;
     padding-bottom: 10px !important;
   }

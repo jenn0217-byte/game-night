@@ -1,4 +1,7 @@
-/* 7: easier invites. One sheet: their name, Share invite (phone share sheet), Copy link, and a QR code for someone nearby. The link is made while they type, so Share opens straight from the tap. */
+/*
+ * 7: easier invites. One sheet: their name, Share invite (phone share sheet), Copy link, and a QR
+ * code for someone nearby. The link is made while they type, so Share opens straight from the tap.
+ */
 const INV = { res: null, busy: null, name: '', t: 0 };
 function invQR(link) {
   try {
@@ -512,7 +515,7 @@ function viewPeople() {
   else
     h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())
-    h += `<button class="pinv tst" data-act="testers"><span>📊</span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
+    h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
   return h;
 }
 function isAdmin() {

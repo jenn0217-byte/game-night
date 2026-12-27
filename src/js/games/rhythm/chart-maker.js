@@ -1,4 +1,7 @@
-/* Own-song chart maker v2: beat tracking that follows the song, notes on its real hits, louder parts busier, lanes follow the tune. Runs on the device. */
+/*
+ * Own-song chart maker v2: beat tracking that follows the song, notes on its real hits, louder parts
+ * busier, lanes follow the tune. Runs on the device.
+ */
 (() => {
   if (window.rkAnalyze && window.rkAnalyze.v >= 2) return;
   function fft(re, im) {
@@ -172,7 +175,10 @@
     }
     prog(0.68);
     await idle();
-    /* beat tracking by dynamic programming: beats land on strong hits but keep a steady pulse, and can follow a song that speeds up or slows down */
+    /*
+     * beat tracking by dynamic programming: beats land on strong hits but keep a steady pulse, and
+     * can follow a song that speeds up or slows down
+     */
     let sd = 0;
     {
       let m = 0;

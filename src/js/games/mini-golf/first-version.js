@@ -1,5 +1,14 @@
 /* MINI GOLF */
-/* fixed-step physics accumulated from elapsed ms (deterministic at 60/120Hz), game-owned pointer capture, cached course layer + HUD layer, calm 300 ms drop, in-scene turn line, auto "Sent". Data shape unchanged. Holes 1-6 keep their original tee, cup, walls and posts (old saved games stay playable).: holes 4 and 5 are par 4 (measured: hole 4 needs a 27% second putt for a 2-putt, hole 5 is a 3-leg zigzag); par only labels the stamp and card, totals decide the winner. Optional per-hole extras: blocks [x,y,w,h] (big = floor cut-out, small = white block), wedge [x1,y1,x2,y2,x3,y3], boost [x,y,w,h,deg] (yellow push tile), slope [x,y,w,h,deg] (ramp, rolls toward deg), rough [x,y,w,h] (slow grass), kick [x,y,r] (springy bumper), mill [cx,cy,len,rad/s] (spinning windmill). */
+/*
+ * fixed-step physics accumulated from elapsed ms (deterministic at 60/120Hz), game-owned pointer
+ * capture, cached course layer + HUD layer, calm 300 ms drop, in-scene turn line, auto "Sent". Data
+ * shape unchanged. Holes 1-6 keep their original tee, cup, walls and posts (old saved games stay
+ * playable).: holes 4 and 5 are par 4 (measured: hole 4 needs a 27% second putt for a 2-putt, hole 5
+ * is a 3-leg zigzag); par only labels the stamp and card, totals decide the winner. Optional per-hole
+ * extras: blocks [x,y,w,h] (big = floor cut-out, small = white block), wedge [x1,y1,x2,y2,x3,y3],
+ * boost [x,y,w,h,deg] (yellow push tile), slope [x,y,w,h,deg] (ramp, rolls toward deg), rough
+ * [x,y,w,h] (slow grass), kick [x,y,r] (springy bumper), mill [cx,cy,len,rad/s] (spinning windmill).
+ */
 const HOLES = [
   {
     par: 2,
@@ -195,7 +204,10 @@ function golfCacheGet(m, key, make, max) {
   }
   return v;
 }
-/* iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is on the course. Deferred renders run when the gesture ends. */
+/*
+ * iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is
+ * on the course. Deferred renders run when the gesture ends.
+ */
 {
   around(render, (next, ...args) => {
     const cv = CV.cur;
@@ -254,8 +266,12 @@ function golfGeo(hi) {
   });
 }
 const inR = (b, r) => b.x > r.x && b.x < r.x + r.w && b.y > r.y && b.y < r.y + r.h;
-/* Fixed 240 steps/s accumulated from elapsed ms (clamped at 50 ms, at most 14 steps per frame); positions interpolated for drawing.
-   Rolling friction v' = -(1.2 v + 18): a soft putt stops in ~1 s, a full one in ~2.2 s, smooth to the end. */
+/*
+ * Fixed 240 steps/s accumulated from elapsed ms (clamped at 50 ms, at most 14 steps per frame);
+ * positions interpolated for drawing.
+ *    Rolling friction v' = -(1.2 v + 18): a soft putt stops in ~1 s, a full one in ~2.2 s, smooth to
+ *    the end.
+ */
 function golfSim(hole, x, y, vx, vy, mp) {
   const Q = golfGeo(hole),
     H = Q.H,
@@ -496,7 +512,10 @@ function golfSurround(c, hi) {
     c.fill();
   }
 }
-/* course layer: surround, green, rough, slopes, tee, walls, boost tile bases, bumper bases, cup. Built once per (hole, size), kept across re-mounts. */
+/*
+ * course layer: surround, green, rough, slopes, tee, walls, boost tile bases, bumper bases, cup.
+ * Built once per (hole, size), kept across re-mounts.
+ */
 function golfLayer(cv, hi) {
   const W = cv.canvas.width,
     Hh = cv.canvas.height,
@@ -1323,8 +1342,12 @@ const GOLF1 = {
         setTimeout(() => golfWarm(cv), 30);
       }
     },
-    /* Pointer handling owned by the game: capture on the canvas, rect cached at pointerdown, nothing read from layout in pointermove,
-       pointercancel / lostpointercapture finish the gesture with the last known point (a pulled-back putt is never dropped). */
+    /*
+     * Pointer handling owned by the game: capture on the canvas, rect cached at pointerdown, nothing
+     * read from layout in pointermove,
+     *     pointercancel / lostpointercapture finish the gesture with the last known point (a
+     *     pulled-back putt is never dropped).
+     */
     bind(cv) {
       const el = cv.canvas;
       el.style.touchAction = 'none';

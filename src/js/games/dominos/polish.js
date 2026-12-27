@@ -1,5 +1,5 @@
 /* Dominos rework. Runs inside the app main closure; installs after load. */
-window.__dom28a = function () {
+window.dominoTable = function () {
   /* shared: shrink a game-bar title until it fits (min 14 px) instead of cutting it to "Connec..." */
   const fitTitle = () => {
     const h = document.querySelector('#view .bar.gbar h1, #view .bar h1');
@@ -14,7 +14,10 @@ window.__dom28a = function () {
   const TM = G.mtrain;
   if (TM) {
     TM.ownSent = true; /* the table already says SENT */
-    /* remember the table's shape per screen size, so opening a game doesn't render twice (first render measured, then re-rendered) */
+    /*
+     * remember the table's shape per screen size, so opening a game doesn't render twice (first
+     * render measured, then re-rendered)
+     */
     const K = () => {
       try {
         return 'gn-mt-ar-' + vpKey();
@@ -39,7 +42,10 @@ window.__dom28a = function () {
         }
       }
       let h = v0.apply(this, arguments);
-      /* write the size the game's own fit is about to set straight into the markup, so after finds nothing to change and the page is laid out once, not three times */
+      /*
+       * write the size the game's own fit is about to set straight into the markup, so after finds
+       * nothing to change and the page is laid out once, not three times
+       */
       try {
         if (!FH || FH.k !== K()) {
           /* first open on this screen: work the size out from the page as it is now (already laid out, so no extra layout) */
@@ -98,14 +104,14 @@ window.__dom28a = function () {
 };
 setTimeout(() => {
   try {
-    window.__dom28a();
+    window.dominoTable();
   } catch (e) {
     console.error('dom28a', e);
   }
 }, 0);
-window.__mtR1 = function () {
-  if (window.__mtR1done) return;
-  window.__mtR1done = 1;
+window.mexicanTrainRails = function () {
+  if (window.mexicanTrainRailsReady) return;
+  window.mexicanTrainRailsReady = 1;
   const TM = G.mtrain;
   if (!TM) return;
   const RM = () => {
@@ -307,7 +313,10 @@ window.__mtR1 = function () {
     const tb = w.querySelector('.mttable'),
       sv = tb && tb.querySelector('svg.mtsvg'),
       zw = tb && tb.querySelector('.mtzw');
-    /* live: its floating zoom buttons sit on the table; while you pick a train they step aside so they never cover a glowing end */
+    /*
+     * live: its floating zoom buttons sit on the table; while you pick a train they step aside so
+     * they never cover a glowing end
+     */
     if (tb) tb.classList.toggle('mtsel', !!tb.querySelector('.mtspoke.can'));
     /* #9 toasts sit on the top edge of the table, clear of the title and header buttons */
     {
@@ -422,7 +431,10 @@ window.__mtR1 = function () {
       sv.appendChild(top);
     }
     /* #2 the camera eases to its new framing instead of jumping */
-    /* short phones: the auto view keeps the board's tiles and end numbers clear of the floating Sort and zoom buttons (shrinks a little only when they would meet) */
+    /*
+     * short phones: the auto view keeps the board's tiles and end numbers clear of the floating Sort
+     * and zoom buttons (shrinks a little only when they would meet)
+     */
     if (tb && zw && sv && w.classList.contains('mtshort') && !mtZ(g).user) {
       const fl = [...tb.querySelectorAll('.mtfloat button')].map(b => b.getBoundingClientRect()).filter(f => f.width);
       if (fl.length) {
@@ -452,8 +464,12 @@ window.__mtR1 = function () {
       }
     }
     Z.prev = null;
-    /* #3 + r7 #4/#5: played tiles fly in (mine from the rack, theirs from their picture). Both survive a re-render mid-flight,
-     land at the board's final size (measured at the camera's end framing), and the open-end number changes when the tile lands. */
+    /*
+     * #3 + r7 #4/#5: played tiles fly in (mine from the rack, theirs from their picture). Both
+     * survive a re-render mid-flight,
+     *     land at the board's final size (measured at the camera's end framing), and the open-end
+     *     number changes when the tile lands.
+     */
     const L = g.last,
       pc = w.querySelector('.mtpiece.new');
     if (L && L.kind === 'play' && sv) {
@@ -760,7 +776,10 @@ window.__mtR1 = function () {
     for (const s of sorted) if (!seen.has(s)) out.push(s);
     return out;
   };
-  /* the tools row: "Plan my train" is gone (the hand itself is the plan), the sort button can put your own order back to sorted */
+  /*
+   * the tools row: "Plan my train" is gone (the hand itself is the plan), the sort button can put
+   * your own order back to sorted
+   */
   const v2 = TM.view;
   TM.view = function (g) {
     let h = v2.apply(this, arguments);
@@ -1323,12 +1342,15 @@ window.__mtR1 = function () {
       openSeen[k] = op;
     }
   }
-  /* Play vs Bot: since a tap only lifts a tile now, the bot taps a glowing train when it has one lifted, else picks up / passes, else lifts a tile */
+  /*
+   * Play vs Bot: since a tap only lifts a tile now, the bot taps a glowing train when it has one
+   * lifted, else picks up / passes, else lifts a tile
+   */
   const vbHook = () => {
     try {
       const V = window.GNVB;
-      if (!V || !V.B || !V.B.mtrain || V.B.mtrain.__d28) return;
-      V.B.mtrain.__d28 = 1;
+      if (!V || !V.B || !V.B.mtrain || V.B.mtrain.trainPolished) return;
+      V.B.mtrain.trainPolished = 1;
       const r = a => a[Math.floor(Math.random() * a.length)];
       V.B.mtrain.pick = (g, c) => {
         const ok = c.find(m => m.a === 'mtrain-rok');
@@ -1349,16 +1371,16 @@ window.__mtR1 = function () {
 };
 setTimeout(() => {
   try {
-    window.__mtR1();
+    window.mexicanTrainRails();
   } catch (e) {
     console.error('mtR1', e);
   }
 }, 0);
 /* scene class for the CSS (no:has), the loser sting, and the character card waits for the last round sheet */
-window.__dom28c = function () {
+window.dominoScores = function () {
   const v = document.getElementById('view');
-  if (!v || v.__dom28c) return;
-  v.__dom28c = 1;
+  if (!v || v.dominoScores) return;
+  v.dominoScores = 1;
   const B = document.body;
   const sync = () => B.classList.toggle('gn-mt', !!v.querySelector('.mtwrap'));
   new MutationObserver(sync).observe(v, { childList: true });
@@ -1394,7 +1416,7 @@ window.__dom28c = function () {
 };
 setTimeout(() => {
   try {
-    window.__dom28c();
+    window.dominoScores();
   } catch (e) {
     console.error('dom28c', e);
   }

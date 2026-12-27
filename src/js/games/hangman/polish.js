@@ -1,4 +1,8 @@
-/* Hangman rework. Sounds, juice, ending beat, card hold, one Play again, small-text and title fixes. Lives inside the main closure (G, ui, me, practice, CH, store are in scope). Rules and data shape unchanged. */
+/*
+ * Hangman rework. Sounds, juice, ending beat, card hold, one Play again, small-text and title fixes.
+ * Lives inside the main closure (G, ui, me, practice, CH, store are in scope). Rules and data shape
+ * unchanged.
+ */
 const HG10 = { end: {}, live: {}, snd: 0, vis: {} };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) HG10.vis = {};
@@ -199,7 +203,11 @@ G.hang.view = function (g) {
   }
   return s;
 };
-/* fit cache: the measured fit (height, key height, tile size, title size) is remembered per screen size and layout, so opening a game or a re-render writes styles without reading layout (the open was laid out 3-4 times: ~100 ms at 4x) */
+/*
+ * fit cache: the measured fit (height, key height, tile size, title size) is remembered per screen
+ * size and layout, so opening a game or a re-render writes styles without reading layout (the open
+ * was laid out 3-4 times: ~100 ms at 4x)
+ */
 HG10.fit = {};
 
 const hgKey = () => {
@@ -263,8 +271,12 @@ addEventListener('resize', () => {
   HG10.top = {};
   HG10.fit = {};
 });
-/* one measure pass (was 4-8 forced layouts on a first open): read everything once, work out keys and tiles, write, verify once.
-   The scene gets at least ~30% of the game height: tappable keys give up height first (>=42px), read-only keys (>=34px), then tiles (>=20px). */
+/*
+ * one measure pass (was 4-8 forced layouts on a first open): read everything once, work out keys and
+ * tiles, write, verify once.
+ *    The scene gets at least ~30% of the game height: tappable keys give up height first (>=42px),
+ *    read-only keys (>=34px), then tiles (>=20px).
+ */
 function hgFitAll() {
   const w = document.querySelector('.wgw.hang');
   if (!w) return;

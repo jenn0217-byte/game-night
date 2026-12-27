@@ -118,7 +118,10 @@ ROOMS.forEach((R, i) =>
     (DOORS[r + '_' + c] = DOORS[r + '_' + c] || []).push(i);
   }),
 );
-/* squares you can land on with an exact count; rooms count as reached when a door is within the roll; other pawns block squares */
+/*
+ * squares you can land on with an exact count; rooms count as reached when a door is within the roll;
+ * other pawns block squares
+ */
 function clueReach(pos, roll, blocked) {
   return kqReach(pos, roll, blocked);
 }
@@ -269,7 +272,11 @@ const CKIND = {
 };
 const ckind = (g, i) => (CKIND[g && g.theme] || CKIND.manor)[i];
 const f1 = v => +(+v).toFixed(1);
-/* saved-state fix: the store merges nested objects, so an object we mean to replace (a move, an offer, an event card) keeps old keys unless they are cleared. rplc sets every old key that the new object leaves out to null, recursively. */
+/*
+ * saved-state fix: the store merges nested objects, so an object we mean to replace (a move, an
+ * offer, an event card) keeps old keys unless they are cleared. rplc sets every old key that the new
+ * object leaves out to null, recursively.
+ */
 function rplc(g, patch, keys) {
   const fill = (o, n) => {
     if (!o || !n || typeof o !== 'object' || typeof n !== 'object' || Array.isArray(o) || Array.isArray(n)) return;
@@ -932,9 +939,15 @@ function kqCardsSheet(g, pad, log) {
 /* overlays */
 let KQ_SC = null,
   KQ_SCT = 0;
-/* staged content. kqStage(key,max) is 0 the first time a key is seen and grows by one per frame up to max. Each key has its own counter (the view builds a sheet and an overlay in the same pass). */
+/*
+ * staged content. kqStage(key,max) is 0 the first time a key is seen and grows by one per frame up to
+ * max. Each key has its own counter (the view builds a sheet and an overlay in the same pass).
+ */
 const KQ_STG = new Map();
-/* a stage step only adds nodes to a sheet or overlay: build the view and diff it, without the shell work of a full render (fit, zoom, tint, badges) */
+/*
+ * a stage step only adds nodes to a sheet or overlay: build the view and diff it, without the shell
+ * work of a full render (fit, zoom, tint, badges)
+ */
 function kqLite(...args) {
   return throughSteps(kqLite, plainKqLite, args);
 }
@@ -1043,7 +1056,10 @@ function clueChars(a, ma, b, mb) {
 }
 let KQ_ACS = 0,
   KQ_ACT = 0;
-/* one clock per accusation on this phone. Before the verdict time nothing on screen or in the page differs between right and wrong. */
+/*
+ * one clock per accusation on this phone. Before the verdict time nothing on screen or in the page
+ * differs between right and wrong.
+ */
 const kqAccSee = (g, a) => a.by === me || !!a.correct || g.status === 'done';
 const kqAccVt = (g, a) => (kqAccSee(g, a) ? KQ_VT : 1500);
 const kqAccEl = a => (a.at === -7 ? 9e4 : KQ_ACS === a.at ? performance.now() - KQ_ACT : 0);
@@ -1181,7 +1197,10 @@ function clueAfter(g) {
       ui.g.caseShown = true;
     }, 2600);
   const scene = kqScene(g);
-  /* pawn + weapon motion: compare with the last positions this phone saw. Tokens pulled in by a suggestion wait until its scene is closed, then slide in */
+  /*
+   * pawn + weapon motion: compare with the last positions this phone saw. Tokens pulled in by a
+   * suggestion wait until its scene is closed, then slide in
+   */
   const key = 'gn-clue-tok-' + g.id;
   let prev = ui.g.tokPrev;
   if (!prev) {
@@ -2022,7 +2041,11 @@ G.clue = {
     }
   },
 };
-/* hall moves. Only a touch within 1.25 cells of a glowing square (or inside a glowing room) counts. Press-preview: touch down shows where the pawn will go, sliding adjusts, lifting commits, sliding away cancels. Synthetic clicks (no pointer events) still work. */
+/*
+ * hall moves. Only a touch within 1.25 cells of a glowing square (or inside a glowing room) counts.
+ * Press-preview: touch down shows where the pawn will go, sliding adjusts, lifting commits, sliding
+ * away cancels. Synthetic clicks (no pointer events) still work.
+ */
 let KQ_PV = null,
   KQ_PVAT = 0;
 function kqHit(reach, row, col) {
@@ -2329,7 +2352,11 @@ function plainKqWarmJobs(g) {
     },
   ];
 }
-/* pieces of the board as they will look in later states, painted once ahead of time (see kqWarmStep). The real view builds them from a made-up copy of the game (own id, so no stage counter, roll timer or seen-flag of the real game is touched). */
+/*
+ * pieces of the board as they will look in later states, painted once ahead of time (see kqWarmStep).
+ * The real view builds them from a made-up copy of the game (own id, so no stage counter, roll timer
+ * or seen-flag of the real game is touched).
+ */
 function kqPwView(g, patch, drop) {
   const sv = Object.assign({}, ui.g),
     pk = KQ_PK,
@@ -2433,7 +2460,11 @@ function kqPwJobs(g) {
       }, 0);
       return '<button class="btn">.</button>';
     },
-    /* the first sound of a page builds the audio context and its first nodes (21 ms at 4x inside the first tap of a phone that opened the game from a link): build them here, silent, nothing is connected or started */
+    /*
+     * the first sound of a page builds the audio context and its first nodes (21 ms at 4x inside the
+     * first tap of a phone that opened the game from a link): build them here, silent, nothing is
+     * connected or started
+     */
     g2 => {
       try {
         if (!GN_SND.muted) {
@@ -2504,7 +2535,10 @@ setTimeout(() => {
   window.__resHold = g =>
     g && g.type === 'clue' ? !!kqAccU(g) || !!kqScene(g) || performance.now() < KQ_BUSY : prev ? prev(g) : false;
 }, 0);
-/* practice mode (all games): a ⇄ tap right after the automatic handoff would flip back to the side you just left; ignore it and cancel any pending handoff */
+/*
+ * practice mode (all games): a ⇄ tap right after the automatic handoff would flip back to the side
+ * you just left; ignore it and cancel any pending handoff
+ */
 let bfxMe = null,
   bfxAutoAt = 0,
   bfxSwAt = 0;

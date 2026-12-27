@@ -181,7 +181,10 @@ function wStat(g, p) {
   const idx = gs.indexOf(target);
   return { gs, solved: idx >= 0, done: idx >= 0 || gs.length >= 6, score: idx >= 0 ? idx + 1 : 7 };
 }
-/* end check on every render/snapshot (both may finish at once with stale copies); result comes only from merged data, so a double write is harmless */
+/*
+ * end check on every render/snapshot (both may finish at once with stale copies); result comes only
+ * from merged data, so a double write is harmless
+ */
 function wEnd(g) {
   if (!g || g.status !== 'active' || !g.secret || !g.secret.p1 || !g.secret.p2) return null;
   if (g.solo) {
@@ -194,7 +197,10 @@ function wEnd(g) {
   return { status: 'done', winner: a.score === b.score ? 'tie' : a.score < b.score ? 'p1' : 'p2' };
 }
 /* a guess must look like a word: no triple letters and at least one vowel (no dictionary bundled) */
-/* fit by measurement: the scene takes the real height under the header, keys stay >= 40px tall, the board gets the largest tiles that fit */
+/*
+ * fit by measurement: the scene takes the real height under the header, keys stay >= 40px tall, the
+ * board gets the largest tiles that fit
+ */
 function wdSize() {
   const w = document.querySelector('.wgw.wd');
   if (!w) return;

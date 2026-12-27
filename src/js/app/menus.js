@@ -12,26 +12,26 @@
       const b = t.getBoundingClientRect();
       const d = Math.abs(b.left + b.width / 2 - c);
       const k = Math.min(d / (b.width || 1), 1.2);
-      t.style.setProperty('--m3s', (1.05 - k * 0.13).toFixed(3));
+      t.style.setProperty('--home-s', (1.05 - k * 0.13).toFixed(3));
       if (d < bd) {
         bd = d;
         best = t;
       }
     }
-    for (const t of r.children) t.classList.toggle('m3f', t === best);
+    for (const t of r.children) t.classList.toggle('home-f', t === best);
   }
   function shelf(v) {
     const st = v.querySelector(':scope>.gss');
-    if (!st || v.querySelector('.m3shelf')) return;
+    if (!st || v.querySelector('.home-shelf')) return;
     const as = [...v.querySelectorAll('.gnw-a')];
     const ok = as.filter(a => a.classList.contains('ok'));
     const cups = [];
     ok.slice(0, 8).forEach(a =>
       cups.push(
-        `<span class="m3cup ok" title="${(a.querySelector('b') || {}).textContent || ''}">${(a.querySelector('i') || {}).textContent || '🏆'}</span>`,
+        `<span class="home-cup ok" title="${(a.querySelector('b') || {}).textContent || ''}">${(a.querySelector('i') || {}).textContent || '🏆'}</span>`,
       ),
     );
-    while (cups.length < 8) cups.push('<span class="m3cup lk">🏆</span>');
+    while (cups.length < 8) cups.push('<span class="home-cup lk">🏆</span>');
     let fig = '';
     try {
       const id = localStorage.getItem('gn2-me');
@@ -40,10 +40,10 @@
       report(e);
     }
     const d = document.createElement('section');
-    d.className = 'm3shelf';
+    d.className = 'home-shelf';
     d.setAttribute('role', 'button');
     d.setAttribute('aria-label', 'Trophies, see all');
-    d.innerHTML = `<div class="m3me">${fig}</div><div class="m3sh"><h3>Trophies<small>${ok.length} of ${as.length || 38}</small></h3><div class="m3row">${cups.slice(0, 4).join('')}</div><div class="m3row">${cups.slice(4, 8).join('')}</div></div>`;
+    d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophies<small>${ok.length} of ${as.length || 38}</small></h3><div class="home-row">${cups.slice(0, 4).join('')}</div><div class="home-row">${cups.slice(4, 8).join('')}</div></div>`;
     if (window.TRS && !TRS.off && window.GNWAL && GNWAL.S && TRS.cardIn(d, fig));
     else
       d.addEventListener('click', () => {
@@ -56,10 +56,10 @@
     }
     v.querySelectorAll('.gnw-d').forEach(r => {
       const i = r.querySelector(':scope>i');
-      if (!i || i.classList.contains('m3ring')) return;
+      if (!i || i.classList.contains('home-ring')) return;
       const sp = r.querySelector('.gnw-pb>span');
       const p = sp ? parseFloat(sp.style.width) || 0 : r.classList.contains('ok') ? 100 : 0;
-      i.classList.add('m3ring');
+      i.classList.add('home-ring');
       i.style.setProperty('--p', p + '%');
     });
   }
@@ -105,19 +105,9 @@
   function wave(v) {
     const f = v.querySelector('.chprompt .chpf');
     if (!f) return;
-    f.classList.remove('m3wave');
+    f.classList.remove('home-wave');
     void f.offsetWidth;
-    f.classList.add('m3wave');
-    const b = f.closest('.chprompt');
-    if (!b) return;
-    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
-    const h = document.createElement('span');
-    h.className = 'm3hi';
-    h.textContent = '👋';
-    h.style.left = f.offsetLeft + f.offsetWidth - 6 + 'px';
-    h.style.top = f.offsetTop - 10 + 'px';
-    b.appendChild(h);
-    setTimeout(() => h.remove(), 1700);
+    f.classList.add('home-wave');
   }
   function deco() {
     pend = false;
@@ -126,11 +116,11 @@
     const list = !!v.querySelector(':scope>.cats');
     const eb = v.querySelector('[data-act=home-edit]');
     const ed = !!(eb && eb.textContent.trim() === 'Done');
-    v.classList.toggle('m3sw', list && !ed);
+    v.classList.toggle('home-sw', list && !ed);
     if (list && !ed)
       v.querySelectorAll(':scope>.tiles3').forEach(r => {
-        if (!r.__m3) {
-          r.__m3 = 1;
+        if (!r.tapsBound) {
+          r.tapsBound = 1;
           let q = 0;
           r.addEventListener(
             'scroll',
@@ -154,17 +144,17 @@
       v.querySelectorAll(':scope>.tiles3').forEach(r => {
         const ts = [...r.querySelectorAll(':scope>.t3[data-k]')];
         ts.forEach(t => {
-          if (seen.has(t.dataset.k)) t.classList.add('m3dup');
+          if (seen.has(t.dataset.k)) t.classList.add('home-dup');
           else seen.add(t.dataset.k);
         });
-        const left = ts.filter(t => !t.classList.contains('m3dup'));
+        const left = ts.filter(t => !t.classList.contains('home-dup'));
         if (ts.length && !left.length) {
-          r.classList.add('m3dup');
+          r.classList.add('home-dup');
           const h = r.previousElementSibling;
-          if (h && h.classList.contains('qph')) h.classList.add('m3dup');
+          if (h && h.classList.contains('qph')) h.classList.add('home-dup');
         }
       });
-      if (v.querySelector('.u12new')) v.querySelectorAll('.gnfirst').forEach(e => e.classList.add('m3dup'));
+      if (v.querySelector('.home-new')) v.querySelectorAll('.gnfirst').forEach(e => e.classList.add('home-dup'));
     }
     if (v.querySelector(':scope>.gss')) shelf(v);
     const key = home

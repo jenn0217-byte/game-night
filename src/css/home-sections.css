@@ -18,7 +18,7 @@
 .gnw-sbody .gnw-row .gnw-it > b {
   font-size: 17px !important;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child {
   grid-column: 1/-1;
   display: grid !important;
   grid-template-columns: 150px 1fr;
@@ -29,22 +29,22 @@
   padding: 16px !important;
   background: linear-gradient(135deg, #ffd6e8, #fff1f7) !important;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > .gnw-wp {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child > .gnw-wp {
   grid-row: 1/4;
   width: 150px;
   height: 150px;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child .gnw-wpi,
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child .gnw-wpi img {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child .gnw-wpi,
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child .gnw-wpi img {
   width: 150px !important;
   height: 150px !important;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > b {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child > b {
   font-size: 22px !important;
   line-height: 1.15 !important;
   align-self: end;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child::before {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child::before {
   content: 'This week\2019s pick';
   grid-column: 2;
   grid-row: 1;
@@ -57,14 +57,14 @@
   text-transform: uppercase;
   color: #c2337a;
 }
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > button,
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > small,
-.gnw-sbody .gnw-row.u13hero .gnw-it:first-child > :not(.gnw-wp):not(b) {
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child > button,
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child > small,
+.gnw-sbody .gnw-row.shop-hero .gnw-it:first-child > :not(.gnw-wp):not(b) {
   justify-self: start;
 }
-html.dark .gnw-sbody .gnw-row.u13hero .gnw-it:first-child {
+html.dark .gnw-sbody .gnw-row.shop-hero .gnw-it:first-child {
   background: linear-gradient(135deg, #5a2b44, #33262e) !important;
 }
-html.dark .gnw-sbody .gnw-row.u13hero .gnw-it:first-child::before {
+html.dark .gnw-sbody .gnw-row.shop-hero .gnw-it:first-child::before {
   color: #ff9cc8;
 }

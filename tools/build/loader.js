@@ -51,7 +51,7 @@
     }, 0);
   };
 
-  window.__imp3 = () => window.__lzok.then(() => import((window.GN3D_ROOT || '/') + 'games/gn3d.js'));
+  window.loadFigures = () => window.__lzok.then(() => import((window.GN3D_ROOT || '/') + 'games/gn3d.js'));
 
   addEventListener('load', () => setTimeout(() => {
     if (!navigator.serviceWorker || !window.GN_FB) return;

@@ -1,4 +1,9 @@
-/* Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone controllers. API: LSK.play(name, {vol, pitch, at, ac}); LSK.lv[name] = haptic level for that sound (light/medium/heavy/burst/win/lose) LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto the kit. LSK.names lists every sound. */
+/*
+ * Lavi Sound Kit. ONE soft sound set for every game, on the phone app, the TV and the TV phone
+ * controllers. API: LSK.play(name, {vol, pitch, at, ac}); LSK.lv[name] = haptic level for that sound
+ * (light/medium/heavy/burst/win/lose) LSK.alias maps the old sound names (gnFx, gnSfx, L.sfx) onto
+ * the kit. LSK.names lists every sound.
+ */
 (function () {
   if (window.LSK) return;
   const K = (window.LSK = { vol: 1, muted: () => false });

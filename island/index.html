@@ -25,17 +25,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fd8f0;font-family:Fr
 #pan{position:absolute;inset:0;z-index:60;display:none}
 .ihud .itime{font-size:14px!important}.ihud .itok{font-size:14px!important}
 @media (min-width:900px){.joy,.btns{transform:scale(1.2);transform-origin:bottom left}.btns{transform-origin:bottom right}}
-/* isl-side: always drawn sideways; an upright phone gets the whole view turned 90 deg */
+/* always drawn sideways; an upright phone gets the whole view turned 90 deg */
 #rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;container-type:size}
 @media (orientation:portrait){#rot{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
 .menu{right:auto;left:50%;transform:translateX(-50%);top:calc(10px + 6.5cqh);flex-direction:row}
 .menu button{min-width:58px;padding:4px 8px}
-.ihud .itoast{top:auto;bottom:calc(10px + 3cqh);max-width:52cqw;white-space:normal;text-align:center} /* isl-fix2 toasts sit between the stick and the buttons, not over the menu */
+.ihud .itoast{top:auto;bottom:calc(10px + 3cqh);max-width:52cqw;white-space:normal;text-align:center} /* toasts sit between the stick and the buttons, not over the menu */
 .joy{left:calc(18px + env(safe-area-inset-left));width:min(150px,40cqh);height:min(150px,40cqh)}
 .joy b{left:30%;top:30%;width:40%;height:40%}
 .btns{right:calc(16px + env(safe-area-inset-right))}
 @media (max-height:420px),(max-width:420px){.btns{transform:scale(.85);transform-origin:bottom right}}
-</style><style>/* isl-u1 */#load{background:linear-gradient(#FFE9F2,#FFD6E7);color:#2A2D3A}#load .lg{height:clamp(56px,17cqh,130px);max-width:86%;margin:0 0 18px;display:block}#load .bar{max-width:420px}#load .bar i{background:#F2559A}</style></head><body>
+</style><style>#load{background:linear-gradient(#FFE9F2,#FFD6E7);color:#2A2D3A}#load .lg{height:clamp(56px,17cqh,130px);max-width:86%;margin:0 0 18px;display:block}#load .bar{max-width:420px}#load .bar i{background:#F2559A}</style></head><body>
 <div id="rot"><canvas id="c"></canvas><div id="hud"></div>
 <div class="joy" id="joy"><b></b></div><div class="turn"><button id="btl" aria-label="Turn the view left">⟲</button><button id="btr" aria-label="Turn the view right">⟳</button></div>
 <div class="btns"><button id="ba">A<small id="bal"></small></button><button id="bb">B<small>wave</small></button></div>
@@ -82,8 +82,8 @@ const jend = e => { if (e.pointerId !== jid) return; jid = null; jx = jz = 0; nu
 const keys = {}; addEventListener('keydown', e => { keys[e.key.toLowerCase()] = 1; if (e.key === ' ' || e.key === 'Enter') isl.press(me, 'a'); if (e.key === 'Shift' || e.key.toLowerCase() === 'x') isl.press(me, 'b'); if (e.key === 'Escape') closePanel() }); addEventListener('keyup', e => keys[e.key.toLowerCase()] = 0);
 document.getElementById('ba').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'a'); try { navigator.vibrate && navigator.vibrate(8) } catch (_) { } });
 document.getElementById('bb').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'b') });
-document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') }); /* isl-cam */
-(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } } /* isl-r4 whole words, two lines */)();
+document.getElementById('btl').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'l') }); document.getElementById('btr').addEventListener('pointerdown', e => { e.preventDefault(); isl.press(me, 'r') }); addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'q') isl.press(me, 'l'); if (k === 'e') isl.press(me, 'r') });
+(function loop() { requestAnimationFrame(loop); let x = jx, z = jz; if (keys.a || keys.arrowleft) x = -1; if (keys.d || keys.arrowright) x = 1; if (keys.w || keys.arrowup) z = -1; if (keys.s || keys.arrowdown) z = 1; isl.input(me, x, z); const pl = isl.players.get(me); const t = pl && (pl.hint || (pl.near && pl.near.txt) || ''); const bal = document.getElementById('bal'); const s = t.replace(/<[^>]+>/g, '').replace(/^A/, ''); const s2 = s.length <= 24 ? s : s.slice(0, 25).replace(/\s+\S*$/, ''); if (bal.textContent !== s2) { bal.textContent = s2; bal.classList.toggle('lng', s2.length > 11) } } /* whole words, two lines */)();
 window.__ISL = { isl, store, showPanel, closePanel };
 window.DONE = 1;
 </script></body></html>

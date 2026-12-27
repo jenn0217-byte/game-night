@@ -1,4 +1,8 @@
-/* BOWLING (iPhone feel. Drag the ball to aim, swipe up to bowl. The physics runs to the end at release; the screen plays it back time-based: 1.6s roll, one calm 0.4s tumble per pin, no shake. Pre-rendered lane, pin and ball sprites, dirty-rect drawing, cached score strip.) */
+/*
+ * BOWLING (iPhone feel. Drag the ball to aim, swipe up to bowl. The physics runs to the end at
+ * release; the screen plays it back time-based: 1.6s roll, one calm 0.4s tumble per pin, no shake.
+ * Pre-rendered lane, pin and ball sprites, dirty-rect drawing, cached score strip.)
+ */
 const PINS = (() => {
   const p = [],
     rows = [[30], [24.4, 35.6], [18.8, 30, 41.2], [13.2, 24.4, 35.6, 46.8]];
@@ -72,7 +76,10 @@ function bowlSim(up, x, vx, vy, spin) {
     },
   };
 }
-/* run a shot to the end right away (deterministic: both phones see the same roll). Returns the ball trace, the contact time and each pin's hit. */
+/*
+ * run a shot to the end right away (deterministic: both phones see the same roll). Returns the ball
+ * trace, the contact time and each pin's hit.
+ */
 function bowlRun(up, x, vx, vy, spin) {
   const sim = bowlSim(up, x, vx, vy, spin),
     tr = [],
@@ -212,7 +219,11 @@ const bowlHintDone = () => {
   }
 };
 const BOARD = x => 10 + (x * 40) / 39;
-/* view: camera behind the ball. lane coords (x 10..50, y 200 near -> 0 pin deck end). Screen scale s=1/(1+(200-y)/D); the horizon sits above the screen so the lane fills ~70% of the height with the pins big at the top */
+/*
+ * view: camera behind the ball. lane coords (x 10..50, y 200 near -> 0 pin deck end). Screen scale
+ * s=1/(1+(200-y)/D); the horizon sits above the screen so the lane fills ~70% of the height with the
+ * pins big at the top
+ */
 const BW = { D: 96, A: 100 / 46, H: 175, hz: -0.228, BY: 188 };
 const bwS = y => 1 / (1 + (200 - y) / BW.D);
 const bwYh = () => BW.hz * BW.H;
@@ -557,7 +568,10 @@ function bowlPinSprites() {
   BWPIN = { up: mk(false), refl: mk(true), U };
   return BWPIN;
 }
-/* upright pin, base at (x,y) screen, sc = screen units per lane unit; tilt rotates about the base, k = how far it has fallen (foreshortens) */
+/*
+ * upright pin, base at (x,y) screen, sc = screen units per lane unit; tilt rotates about the base, k
+ * = how far it has fallen (foreshortens)
+ */
 function bowlPinS(c, x, y, sc, tilt, a, k) {
   const S = bowlPinSprites(),
     w = 6 * sc,
@@ -1269,7 +1283,10 @@ G.bowl = {
       };
       this.bind(cv);
     },
-    /* own pointer handling: capture on the canvas, no layout reads in the move, pointercancel finishes with the last point, capture re-taken after a re-render */
+    /*
+     * own pointer handling: capture on the canvas, no layout reads in the move, pointercancel
+     * finishes with the last point, capture re-taken after a re-render
+     */
     bind(cv) {
       if (cv.bwBound) return;
       cv.bwBound = true;
@@ -1765,7 +1782,10 @@ G.bowl = {
       });
       return true;
     },
-    /* the pins as drawn this frame: standing, tumbling (one 0.4s ease-in tilt plus a short slide), lying, or gone into the pit */
+    /*
+     * the pins as drawn this frame: standing, tumbling (one 0.4s ease-in tilt plus a short slide),
+     * lying, or gone into the pit
+     */
     pinList(st) {
       const list = [],
         pl = st.play;

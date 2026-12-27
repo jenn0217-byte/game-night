@@ -174,7 +174,10 @@ arcDefine('pinball', {
   ];
 })();
 
-/* Pinball v3: bright big ball, dimmed art with only real targets lit, missions on a centre target, plunger with skill shot, visible ball save, swipe-up nudge, star multiball, big messages. */
+/*
+ * Pinball v3: bright big ball, dimmed art with only real targets lit, missions on a centre target,
+ * plunger with skill shot, visible ball save, swipe-up nudge, star multiball, big messages.
+ */
 (() => {
   const P = ARC.pinball;
   if (!P) return;
@@ -1102,7 +1105,10 @@ arcDefine('pinball', {
       c.restore();
     }
   };
-  /* Pinball: a drawn space table whose walls, bars and ramps are where the ball really hits them; tubes you can see the ball ride. Same rules. */
+  /*
+   * Pinball: a drawn space table whose walls, bars and ramps are where the ball really hits them;
+   * tubes you can see the ball ride. Same rules.
+   */
   {
     let B84 = null,
       bk = '';

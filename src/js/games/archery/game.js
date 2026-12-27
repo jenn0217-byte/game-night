@@ -1,5 +1,9 @@
 /* ARCHERY */
-/* time-based motion only, game-owned pointer capture, pre-rendered background / target / bow / HUD layers. Data shape unchanged: g.sets[{n,first,w:[{v,a}x3],p1:[{x,y,s}],p2:[...]}], g.pts{p1,p2}, g.turn, g.lastShot{id,by,k,i,x,y,s,w}, g.msg. */
+/*
+ * time-based motion only, game-owned pointer capture, pre-rendered background / target / bow / HUD
+ * layers. Data shape unchanged: g.sets[{n,first,w:[{v,a}x3],p1:[{x,y,s}],p2:[...]}], g.pts{p1,p2},
+ * g.turn, g.lastShot{id,by,k,i,x,y,s,w}, g.msg.
+ */
 const AR = {
   FLY: 0.8,
   W: 100,
@@ -81,7 +85,10 @@ function arFreeH(host) {
   return Math.floor(vh - host.getBoundingClientRect().top - after - pb - 1);
 }
 const arCurSet = g => (g.sets || [])[(g.sets || []).length - 1] || null;
-/* iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is on the field. Deferred renders run when the gesture ends. */
+/*
+ * iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is
+ * on the field. Deferred renders run when the gesture ends.
+ */
 {
   around(render, (next, ...args) => {
     const cv = CV.cur;
@@ -880,7 +887,10 @@ const arTW = (c, font, txt) => {
   return v;
 };
 const arEaseOut = e => 1 - Math.pow(1 - e, 3);
-/* background for a distance at this canvas size, cached; prewarm builds the next one off-frame so a set change never stalls a moving frame */
+/*
+ * background for a distance at this canvas size, cached; prewarm builds the next one off-frame so a
+ * set change never stalls a moving frame
+ */
 function arBgFor(cv, di) {
   const ps = cv.dpr * cv.s,
     DX = AR.dx,
@@ -1495,7 +1505,10 @@ G.archery = {
       if (nudge) c.translate(0, -nudge);
       c.restore();
       const toS = (x, y) => ({ x: 50 + (x - cam.x) * z, y: 80 + (y - cam.y) * z });
-      /* score pop (screen space, fixed glyph size per distance so the raster is pre-warmed): one 300 ms ease-out pop, held, then a 250 ms fade */
+      /*
+       * score pop (screen space, fixed glyph size per distance so the raster is pre-warmed): one 300
+       * ms ease-out pop, held, then a 250 ms fade
+       */
       if (st.pop) {
         const P = st.pop,
           tot = AR.HOLD,

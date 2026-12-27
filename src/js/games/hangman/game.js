@@ -120,7 +120,11 @@ document.addEventListener('input', e => {
 const hangMiss = g => [...(g.guesses || '')].filter(L => !g.word.includes(L));
 const hangSolved = g => [...new Set(g.word.replace(/[^A-Z]/g, ''))].every(L => (g.guesses || '').includes(L));
 /* chalkboard scene: gallows + figure drawn in chalk; the newest part draws itself in (400ms) */
-/* Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head, body, arms, legs. m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won', tight = a shorter picture for small spaces */
+/*
+ * Hangman: the real drawing. Chalk gallows and a stick figure, one part for each wrong guess: head,
+ * body, arms, legs. m wrong guesses, prev how many were drawn before, state '' | 'lost' | 'won',
+ * tight = a shorter picture for small spaces
+ */
 function hgDraw(m, prev, state, cls) {
   prev = prev == null ? m : prev;
   const lost = state === 'lost',

@@ -122,7 +122,12 @@ function iceHexView(g) {
       ${mark}${cells}${holes}${pg ? peng : ''}</svg><p class="sub icecount">${Object.values(g.ice).filter(v => v).length} blocks left${g.lastFell ? ` · ${g.lastFell} fell last turn` : ''}</p>${fallen ? doneRow(g) : ''}`;
 }
 /* square toy tray. Model calibrated in work/ice/v12/sim.js (~16 blocks removed on average before the fall). */
-/* Don’t Break the Ice model: 6x6 tray, 32 single blocks + one 2x2 centre block 'C' (cells 2-3,2-3) holding the figure. A block holds while it is wedged on some axis: something anchored on both opposite sides (rim or a holding block). The centre block counts any of its 2 cells per side. Weakly wedged blocks next to a hit can be knocked loose (rnd). */
+/*
+ * Don’t Break the Ice model: 6x6 tray, 32 single blocks + one 2x2 centre block 'C' (cells 2-3,2-3)
+ * holding the figure. A block holds while it is wedged on some axis: something anchored on both
+ * opposite sides (rim or a holding block). The centre block counts any of its 2 cells per side.
+ * Weakly wedged blocks next to a hit can be knocked loose (rnd).
+ */
 const IN = 6,
   ICEC = (x, y) => x >= 2 && x <= 3 && y >= 2 && y <= 3;
 const iceKeys = () => {
@@ -905,7 +910,10 @@ function iceSqView(g) {
   return `${head('Don’t Break the Ice')}<div class="icest w${fallen || left > 24 ? 0 : left > 14 ? 1 : 2}" id="ice-st"><div class="wkics" aria-hidden="true">${fg(me, 'a')}${fg(opp, 'b')}</div><div class="ihud">${iceAv(me, { t: 'You', on: g.turn === me && !fallen })}${cap}${iceAv(opp, { t: nm(opp), on: g.turn === opp && !fallen })}</div>${pop}
     <div class="ifoot"><span class="icol">${tip}<span class="ichip">${msg}</span></span>${fallen ? '' : `<span class="ichip n">${left}<small>left</small></span>`}</div></div>${fallen ? `<div class="actionbar icebar">${doneRow(g)}</div>` : ''}`;
 }
-/* the SVG element lives on between renders (so a running drop animation is never restarted); only the changed layer is rebuilt */
+/*
+ * the SVG element lives on between renders (so a running drop animation is never restarted); only the
+ * changed layer is rebuilt
+ */
 function icePressBind(el) {
   if (el.icePress) return;
   el.icePress = true;

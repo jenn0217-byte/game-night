@@ -1,4 +1,11 @@
-/* AIR HOCKEY (live) v2, rework. Table 100 x 160 in p1's frame (p1 at the bottom). The phone whose half the puck is in runs it and sends it. HUD bands with faces + scores, cached table art, swept mallet hits, predicted hits on the other half with smooth correction, latency look-ahead on hand-off, goal celebration (flash, burst, GOAL! pop, canvas shake, score pop, faces react), countdown with beeps, own synth, puck trail + hit sparks + mallet squash, smarter practice bot, final-goal beat held before the result card, score survives a reload. */
+/*
+ * AIR HOCKEY (live) v2, rework. Table 100 x 160 in p1's frame (p1 at the bottom). The phone whose
+ * half the puck is in runs it and sends it. HUD bands with faces + scores, cached table art, swept
+ * mallet hits, predicted hits on the other half with smooth correction, latency look-ahead on
+ * hand-off, goal celebration (flash, burst, GOAL! pop, canvas shake, score pop, faces react),
+ * countdown with beeps, own synth, puck trail + hit sparks + mallet squash, smarter practice bot,
+ * final-goal beat held before the result card, score survives a reload.
+ */
 const AH = { W: 100, H: 160, MR: 7.2, PR: 4.4, GW: 34, WIN: 7, FR: 0.9935, VMAX: 210 };
 let AHS = null;
 const ahFlip = () => (me === 'p1' ? false : true);
@@ -87,7 +94,10 @@ function ahMount(g) {
       res0: 0,
     };
     if (live) {
-      /* my state rotates over 3 docs so no single doc gets more than ~4 writes a second (one hot doc throttles and queues: that was the lag) */
+      /*
+       * my state rotates over 3 docs so no single doc gets more than ~4 writes a second (one hot doc
+       * throttles and queues: that was the lag)
+       */
       const path = (p, i) => 'live/' + g.id + '_' + p + (i ? '_' + i : '');
       AHS.myDocs = [0, 1, 2].map(i => store.db.doc(path(me, i)));
       AHS.myDoc = AHS.myDocs[0];
@@ -780,7 +790,10 @@ function ahHitS(P, mm, M, mine, quiet) {
   }
   return r;
 }
-/* practice bot: guards its goal when the puck comes at it, strikes from behind when the puck is slow on its side. Speed-capped so it can be beaten. */
+/*
+ * practice bot: guards its goal when the puck comes at it, strikes from behind when the puck is slow
+ * on its side. Speed-capped so it can be beaten.
+ */
 function ahBot(...args) {
   return throughSteps(ahBot, plainAhBot, args);
 }

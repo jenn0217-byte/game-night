@@ -1,4 +1,7 @@
-/* keeps the round X off the game's own HUD. It looks under each spot (inside same-page frames too) and moves the X to the first corner where nothing (a name, a face, a score) sits under it. */
+/*
+ * keeps the round X off the game's own HUD. It looks under each spot (inside same-page frames too)
+ * and moves the X to the first corner where nothing (a name, a face, a score) sits under it.
+ */
 window.GNXD =
   window.GNXD ||
   function (X, spotsFn) {
@@ -128,7 +131,7 @@ window.GNXD =
   const X = document.getElementById('gnx');
   if (X && window.GNXD)
     GNXD(X, () => {
-      /* canvas games draw "You" and faces at the top, out of reach of a page check: sit just above the round menu button, bottom-left */ /* rv10: a TV game on one phone: the names sit at the top of its picture, so use its bottom corners */ for (const f of document.querySelectorAll(
+      /* canvas games draw "You" and faces at the top, out of reach of a page check: sit just above the round menu button, bottom-left */ /* a TV game on one phone: the names sit at the top of its picture, so use its bottom corners */ for (const f of document.querySelectorAll(
         'iframe',
       )) {
         try {

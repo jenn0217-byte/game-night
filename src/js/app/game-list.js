@@ -116,10 +116,10 @@ function m5Groups() {
 }
 const M5PIC = { xmas: 'snowman', board: 'race', sports: 'hoops', arcade: 'pinball', party: 'headsup', words: 'ws' };
 function m5Tabs(sel) {
-  return `<div class="m5g" role="group" aria-label="Kinds of games">${m5Groups()
+  return `<div class="menu-g" role="group" aria-label="Kinds of games">${m5Groups()
     .map(
       ([g, l]) =>
-        `<button class="m5t${sel === g ? ' on' : ''}" data-act="m5cat" data-g="${g}" aria-pressed="${sel === g}"><span class="m5p">${g === 'you' ? '<svg class="m5s" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.4 11.4 12.4 1.7-9.1 8.6 2.3 12.4L24 34l-11 6.1 2.3-12.4-9.1-8.6 12.4-1.7z" fill="#FFC94A" stroke="#E8A317" stroke-width="2.5" stroke-linejoin="round"/></svg>' : g === 'all' ? '<i class="m5az">A-Z</i>' : ICON[M5PIC[g]] || ''}</span><b>${l}</b></button>`,
+        `<button class="menu-t${sel === g ? ' on' : ''}" data-act="menu-cat" data-g="${g}" aria-pressed="${sel === g}"><span class="menu-p">${g === 'you' ? '<svg class="menu-s" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.4 11.4 12.4 1.7-9.1 8.6 2.3 12.4L24 34l-11 6.1 2.3-12.4-9.1-8.6 12.4-1.7z" fill="#FFC94A" stroke="#E8A317" stroke-width="2.5" stroke-linejoin="round"/></svg>' : g === 'all' ? '<i class="menu-az">A-Z</i>' : ICON[M5PIC[g]] || ''}</span><b>${l}</b></button>`,
     )
     .join('')}</div>`;
 }
@@ -190,7 +190,7 @@ function viewHome() {
     vis = k => ed || !FV.hide.includes(k),
     rec = k => {
       const r = h2h(k);
-      return r.p1 + r.p2 ? `<small class="t3rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>` : '';
+      return r.p1 + r.p2 ? `<small class="tile-rec"><i class="p1">${r.p1}</i>–<i class="p2">${r.p2}</i></small>` : '';
     };
   const q = (ui.q || '').trim().toLowerCase(),
     hl = t => {
@@ -200,8 +200,8 @@ function viewHome() {
     };
   const tile = k =>
     ed
-      ? `<div class="t3 edit${FV.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="t3ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k) ? 'on' : ''}" aria-label="${FV.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k) ? 'on' : ''}" aria-label="${FV.hide.includes(k) ? 'Show' : 'Hide'}">${FV.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
-      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b><em class="t3m">${gMeta(k)[1]} min</em>${rec(k)}</button>`;
+      ? `<div class="t3 edit${FV.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="tile-ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k) ? 'on' : ''}" aria-label="${FV.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k) ? 'on' : ''}" aria-label="${FV.hide.includes(k) ? 'Show' : 'Hide'}">${FV.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
+      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b><em class="tile-m">${gMeta(k)[1]} min</em>${rec(k)}</button>`;
   let h = '';
   const tab = homeTab;
   if (tab === 'play' && !ui.tstOn) {
@@ -301,7 +301,7 @@ function viewHome() {
         F = FV.fav.filter(k => G[k] && !FV.hide.includes(k)),
         P = [...new Set([...L, ...F])].slice(0, 4);
       const Q = P.length ? P : ['c4', 'golf', 'cup', 'mancala'].filter(k => G[k]);
-      h += `<section class="m5home"><h2 class="hs">Pick a game</h2>${m5Tabs('')}<div class="qph"><h2 class="hs">${P.length ? 'Play again' : 'Good ones to start with'}</h2></div><div class="tiles3 qp m5again">${Q.map(tile).join('')}</div></section>`;
+      h += `<section class="menu-home"><h2 class="hs">Pick a game</h2>${m5Tabs('')}<div class="qph"><h2 class="hs">${P.length ? 'Play again' : 'Good ones to start with'}</h2></div><div class="tiles3 qp menu-again">${Q.map(tile).join('')}</div></section>`;
     }
     const resNew = res.filter(oldgResNew);
     if (resNew.length)
@@ -309,7 +309,7 @@ function viewHome() {
     if (!practice && !act.length && !res.length) h += '';
   } else if (tab === 'new') {
     const ALL = m5All();
-    h += `<div class="srow m5sr"><label class="sfield"><span aria-hidden="true">⌕</span><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
+    h += `<div class="srow menu-sr"><label class="sfield"><span aria-hidden="true">⌕</span><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
     const sel = m5Sel(),
       lbl = (M5G.find(x => x[0] === sel) || [])[1];
     if (q) {
@@ -331,13 +331,13 @@ function viewHome() {
               ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GALIAS[k] || '')]),
             );
       h +=
-        `<h2 class="hs m5h">${hit.length && !exact.length ? 'Did you mean' : hit.length + ' match' + (hit.length === 1 ? '' : 'es')}</h2>` +
+        `<h2 class="hs menu-h">${hit.length && !exact.length ? 'Did you mean' : hit.length + ' match' + (hit.length === 1 ? '' : 'es')}</h2>` +
         (hit.length
           ? homeTiles(hit, tile)
           : `<p class="sub">Nothing called “${esc(ui.q)}”. Try “cards”, “dice” or “pong”.</p>`);
     } else if (ed) {
       h +=
-        `<div class="hrow m5h"><h2 class="hs">Your list</h2><button class="btn m5done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +
+        `<div class="hrow menu-h"><h2 class="hs">Your list</h2><button class="btn menu-done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +
         homeTiles(m5Keys('all'), tile);
     } else {
       h += m5Tabs(sel);
@@ -347,11 +347,11 @@ function viewHome() {
           st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl']
             .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k))
             .slice(0, rt.length + favs.length > 4 ? 4 : 8);
-        if (favs.length) h += `<h2 class="hs m5h">Favorites</h2>` + homeTiles(favs, tile);
-        if (rt.length) h += `<h2 class="hs m5h">Played lately</h2>` + homeTiles(rt, tile);
-        if (st.length) h += `<h2 class="hs m5h">Try one of these</h2>` + homeTiles(st, tile);
-      } else h += `<h2 class="hs m5h">${lbl}</h2>` + homeTiles(m5Keys(sel).filter(vis), tile);
-      h += `<button class="link more m5ed" data-act="home-edit">Choose favorites or hide games${FV.hide.length ? ` (${FV.hide.length} hidden)` : ''}</button>`;
+        if (favs.length) h += `<h2 class="hs menu-h">Favorites</h2>` + homeTiles(favs, tile);
+        if (rt.length) h += `<h2 class="hs menu-h">Played lately</h2>` + homeTiles(rt, tile);
+        if (st.length) h += `<h2 class="hs menu-h">Try one of these</h2>` + homeTiles(st, tile);
+      } else h += `<h2 class="hs menu-h">${lbl}</h2>` + homeTiles(m5Keys(sel).filter(vis), tile);
+      h += `<button class="link more menu-ed" data-act="home-edit">Choose favorites or hide games${FV.hide.length ? ` (${FV.hide.length} hidden)` : ''}</button>`;
     }
   } else if (tab === 'people' || ui.tstOn) {
     h += ui.tstOn ? viewTesters() : viewPeople();

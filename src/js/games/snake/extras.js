@@ -188,7 +188,10 @@
       c.restore();
     }
   };
-  /* evening: after a dozen apples the light turns golden, then it is dusk with fireflies (painted under the snake, so it stays bright) */
+  /*
+   * evening: after a dozen apples the light turns golden, then it is dusk with fireflies (painted
+   * under the snake, so it stays bright)
+   */
   window.__wkSnkSky = (c, S, T) => {
     const n = S.n || 0,
       e = Math.max(0, Math.min(1, (n - 8) / 10)),

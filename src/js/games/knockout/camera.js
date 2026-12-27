@@ -74,7 +74,10 @@
     }
     return kr;
   };
-  /* who is in the water: standing in a ring, bobbing. Mine in front, theirs behind. The ones falling right now wait for their splash */
+  /*
+   * who is in the water: standing in a ring, bobbing. Mine in front, theirs behind. The ones falling
+   * right now wait for their splash
+   */
   window.__wkKoWater = (c, S, t, puck) => {
     const g = S.g,
       H = S.H,

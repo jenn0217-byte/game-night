@@ -1,8 +1,8 @@
 /* MANCALA 10: own board, hand sowing, capture / go-again / sweep beats, tie card, reactions */
-window.__mx10 = function () {
+window.mancalaPolish = function () {
   const T = G.mancala;
-  if (!T || T.__mx10) return;
-  T.__mx10 = 1;
+  if (!T || T.mancalaPolish) return;
+  T.mancalaPolish = 1;
   T.ownSent = true;
   T.tieCard = true;
   T.fastRes = true;
@@ -946,7 +946,7 @@ window.__mx10 = function () {
 };
 setTimeout(() => {
   try {
-    window.__mx10();
+    window.mancalaPolish();
   } catch (e) {
     console.error('mx10', e);
   }

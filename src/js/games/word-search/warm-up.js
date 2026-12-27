@@ -164,9 +164,13 @@
         }
       },
     ],
-    /* the fit measures the HUD and the chips: only once both are on the page (measured while they were display:none, the first
-     board of a session came out 217 px at 375x560 instead of 319, and that wrong number is kept per screen size). It runs before
-     the board's letters and card are switched on, so they are laid out once, at the fitted size */
+    /*
+     * the fit measures the HUD and the chips: only once both are on the page (measured while they
+     * were display:none, the first
+     *     board of a session came out 217 px at 375x560 instead of 319, and that wrong number is kept
+     *     per screen size). It runs before
+     *     the board's letters and card are switched on, so they are laid out once, at the fitted size
+     */
     at: {
       2: [
         (g, R) => {
@@ -197,7 +201,12 @@
 /* Word Search leftovers */
 (() => {
   const WSG = (window.WSG = window.WSG || {});
-  /* 3. Resign beside the nudge button. In a Speed game, once my own copy is done and the other player has not finished, the hosted app shows the nudge button in the bar and q72 leaves the flag out (no room). Resign is then one tap away in the HUD, under WAITING FOR...: the flag button (44 px, same icon) that opens the same confirm card. */
+  /*
+   * 3. Resign beside the nudge button. In a Speed game, once my own copy is done and the other player
+   * has not finished, the hosted app shows the nudge button in the bar and q72 leaves the flag out
+   * (no room). Resign is then one tap away in the HUD, under WAITING FOR...: the flag button (44 px,
+   * same icon) that opens the same confirm card.
+   */
   const flagHud =
     '<button class="wsflag wsflagh" data-act="ws-flag" aria-label="Resign" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M5 2.6v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 3.6h9.2l-2.3 3.4 2.3 3.4H5.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>';
   const view0 = G.ws.view;

@@ -1,4 +1,7 @@
-/* Paintball Rush: live paintball. The other team pops up from behind bunkers. Tap them before they fire. Hold your cover to duck and reload. */
+/*
+ * Paintball Rush: live paintball. The other team pops up from behind bunkers. Tap them before they
+ * fire. Hold your cover to duck and reload.
+ */
 (() => {
   const IM = {};
   for (const k in PR_SRC) {
@@ -1493,7 +1496,10 @@
       }
     },
   });
-  /* two thumbs on the Paintball canvas. Left half = run stick (S.js), right half = aim stick (S.aj). Tracks each finger by pointerId. */
+  /*
+   * two thumbs on the Paintball canvas. Left half = run stick (S.js), right half = aim stick (S.aj).
+   * Tracks each finger by pointerId.
+   */
   (function () {
     const P = {};
     const gp = e => {

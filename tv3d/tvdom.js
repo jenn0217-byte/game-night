@@ -1,63 +1,179 @@
-/* Dominos (Mexican Train) on the TV, 2 to 8 players. TV: the hub with the round's double, one train per player plus the shared Mexican Train (gold), train markers that pop up when a train opens, the players along the bottom. Phone: your hand (drag tiles to plan, linked tiles get numbers), tap a tile, then tap a glowing train (or drag the tile onto it). Same tiles and pips as the phone game. */
+/* Made by tools/one-phone-screens.js from public/games/tvdom.js. Do not edit here. */
+/*
+ * Dominos (Mexican Train) on the TV, 2 to 8 players. TV: the hub with the round's double, one train
+ * per player plus the shared Mexican Train (gold), train markers that pop up when a train opens, the
+ * players along the bottom. Phone: your hand (drag tiles to plan, linked tiles get numbers), tap a
+ * tile, then tap a glowing train (or drag the tile onto it). Same tiles and pips as the phone game.
+ */
 (function () {
-  const esc = L.esc, paint = L.paint;
+  const esc = L.esc,
+    paint = L.paint;
   const nm = (S, s) => esc((S.names || {})[s] || s);
-  const col = s => s === 'mx' ? '#F2A900' : (L.pcol && L.pcol[s]) || '#888';
+  const col = s => (s === 'mx' ? '#F2A900' : (L.pcol && L.pcol[s]) || '#888');
   const T = s => s.split('-').map(Number);
   const MX = '#F2A900';
   /* the phone game's tiles, verbatim (pips, colours, face) */
-  const MT_COL = ['#B9B9C0', '#29A9EE', '#2DB34A', '#E5322B', '#8B5A2B', '#1F4FD8', '#E8A800', '#C2185B', '#00897B', '#6A1B9A', '#F57C00', '#455A64', '#111114'];
-  const MT_PIP = (() => { const g3 = [.25, .5, .75], g4 = [.2, .4, .6, .8], c = (x, y) => [x, y]; const P = [[], [c(.5, .5)], [c(.27, .27), c(.73, .73)], [c(.27, .27), c(.5, .5), c(.73, .73)],
-    [c(.27, .27), c(.73, .27), c(.27, .73), c(.73, .73)], [c(.27, .27), c(.73, .27), c(.5, .5), c(.27, .73), c(.73, .73)]];
-    P[6] = [0, 1, 2].flatMap(r => [c(.3, g3[r]), c(.7, g3[r])]); P[7] = [...P[6], c(.5, .5)]; P[8] = g3.flatMap(y => g3.map(x => c(x, y))).filter(p => !(p[0] === .5 && p[1] === .5)); P[9] = g3.flatMap(y => g3.map(x => c(x, y)));
-    P[10] = g4.flatMap(y => g3.map(x => c(x, y))).filter((p, i) => !(p[0] === .5 && (i === 4 || i === 7))); P[11] = g4.flatMap(y => g3.map(x => c(x, y))).filter((p, i) => i !== 7); P[12] = g4.flatMap(y => g3.map(x => c(x, y))); return P })();
+  const MT_COL = [
+    '#B9B9C0',
+    '#29A9EE',
+    '#2DB34A',
+    '#E5322B',
+    '#8B5A2B',
+    '#1F4FD8',
+    '#E8A800',
+    '#C2185B',
+    '#00897B',
+    '#6A1B9A',
+    '#F57C00',
+    '#455A64',
+    '#111114',
+  ];
+  const MT_PIP = (() => {
+    const g3 = [0.25, 0.5, 0.75],
+      g4 = [0.2, 0.4, 0.6, 0.8],
+      c = (x, y) => [x, y];
+    const P = [
+      [],
+      [c(0.5, 0.5)],
+      [c(0.27, 0.27), c(0.73, 0.73)],
+      [c(0.27, 0.27), c(0.5, 0.5), c(0.73, 0.73)],
+      [c(0.27, 0.27), c(0.73, 0.27), c(0.27, 0.73), c(0.73, 0.73)],
+      [c(0.27, 0.27), c(0.73, 0.27), c(0.5, 0.5), c(0.27, 0.73), c(0.73, 0.73)],
+    ];
+    P[6] = [0, 1, 2].flatMap(r => [c(0.3, g3[r]), c(0.7, g3[r])]);
+    P[7] = [...P[6], c(0.5, 0.5)];
+    P[8] = g3.flatMap(y => g3.map(x => c(x, y))).filter(p => !(p[0] === 0.5 && p[1] === 0.5));
+    P[9] = g3.flatMap(y => g3.map(x => c(x, y)));
+    P[10] = g4.flatMap(y => g3.map(x => c(x, y))).filter((p, i) => !(p[0] === 0.5 && (i === 4 || i === 7)));
+    P[11] = g4.flatMap(y => g3.map(x => c(x, y))).filter((p, i) => i !== 7);
+    P[12] = g4.flatMap(y => g3.map(x => c(x, y)));
+    return P;
+  })();
   const DEFS = `<defs><linearGradient id="dmface" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset=".55" stop-color="#F8F3E6"/><stop offset="1" stop-color="#EAE1CC"/></linearGradient></defs>`;
   function tileG(a, b, x, y, Lg, vert, cls) {
-    const W = Lg / 2, w = vert ? W : Lg, h = vert ? Lg : W, R = W * .17, ed = W * .075;
-    const half = (n, ox, oy) => { const r = W * (n <= 5 ? .098 : n <= 9 ? .084 : .074); return (MT_PIP[n] || []).map(([px, py]) => { const cx = ox + px * W, cy = oy + py * W;
-      return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.12).toFixed(2)}" fill="#000" opacity=".22"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${MT_COL[n]}"/>` }).join('') };
-    const bar = vert ? `<rect x="${(x + W * .14).toFixed(1)}" y="${(y + W - W * .022).toFixed(1)}" width="${(W * .72).toFixed(1)}" height="${(W * .044).toFixed(2)}" rx="${(W * .02).toFixed(2)}" fill="#3A342A"/>`
-      : `<rect x="${(x + W - W * .022).toFixed(1)}" y="${(y + W * .14).toFixed(1)}" width="${(W * .044).toFixed(2)}" height="${(W * .72).toFixed(1)}" rx="${(W * .02).toFixed(2)}" fill="#3A342A"/>`;
-    const sx = x + (vert ? W / 2 : W), sy = y + (vert ? W : W / 2);
-    const spin = `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(W * .062).toFixed(2)}" fill="#B8902F"/>`;
-    return `<g class="dmg${cls ? ' ' + cls : ''}"><rect x="${(x + W * .05).toFixed(1)}" y="${(y + ed + W * .06).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="rgba(0,0,0,.3)"/><rect x="${x}" y="${(y + ed).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="#C9BFA8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" fill="url(#dmface)" stroke="#BDB39C" stroke-width="${(W * .025).toFixed(2)}"/><rect x="${(x + W * .05).toFixed(1)}" y="${(y + W * .04).toFixed(1)}" width="${(w - W * .1).toFixed(1)}" height="${(W * .05).toFixed(2)}" rx="${(W * .025).toFixed(2)}" fill="#fff" opacity=".7"/>${bar}${half(a, x, y)}${half(b, vert ? x : x + W, vert ? y + W : y)}${spin}</g>`;
+    const W = Lg / 2,
+      w = vert ? W : Lg,
+      h = vert ? Lg : W,
+      R = W * 0.17,
+      ed = W * 0.075;
+    const half = (n, ox, oy) => {
+      const r = W * (n <= 5 ? 0.098 : n <= 9 ? 0.084 : 0.074);
+      return (MT_PIP[n] || [])
+        .map(([px, py]) => {
+          const cx = ox + px * W,
+            cy = oy + py * W;
+          return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r * 1.12).toFixed(2)}" fill="#000" opacity=".22"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(2)}" fill="${MT_COL[n]}"/>`;
+        })
+        .join('');
+    };
+    const bar = vert
+      ? `<rect x="${(x + W * 0.14).toFixed(1)}" y="${(y + W - W * 0.022).toFixed(1)}" width="${(W * 0.72).toFixed(1)}" height="${(W * 0.044).toFixed(2)}" rx="${(W * 0.02).toFixed(2)}" fill="#3A342A"/>`
+      : `<rect x="${(x + W - W * 0.022).toFixed(1)}" y="${(y + W * 0.14).toFixed(1)}" width="${(W * 0.044).toFixed(2)}" height="${(W * 0.72).toFixed(1)}" rx="${(W * 0.02).toFixed(2)}" fill="#3A342A"/>`;
+    const sx = x + (vert ? W / 2 : W),
+      sy = y + (vert ? W : W / 2);
+    const spin = `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(W * 0.062).toFixed(2)}" fill="#B8902F"/>`;
+    return `<g class="dmg${cls ? ' ' + cls : ''}"><rect x="${(x + W * 0.05).toFixed(1)}" y="${(y + ed + W * 0.06).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="rgba(0,0,0,.3)"/><rect x="${x}" y="${(y + ed).toFixed(1)}" width="${w}" height="${h}" rx="${R}" fill="#C9BFA8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${R}" fill="url(#dmface)" stroke="#BDB39C" stroke-width="${(W * 0.025).toFixed(2)}"/><rect x="${(x + W * 0.05).toFixed(1)}" y="${(y + W * 0.04).toFixed(1)}" width="${(w - W * 0.1).toFixed(1)}" height="${(W * 0.05).toFixed(2)}" rx="${(W * 0.025).toFixed(2)}" fill="#fff" opacity=".7"/>${bar}${half(a, x, y)}${half(b, vert ? x : x + W, vert ? y + W : y)}${spin}</g>`;
   }
-  const tileSVG = (s, Lg, o) => { o = o || {}; const [a0, b0] = T(s), [a, b] = o.flip ? [b0, a0] : [a0, b0], v = o.v !== false, W = Lg / 2, w = v ? W : Lg, h = v ? Lg : W;
-    return `<svg class="dmtile${o.cls ? ' ' + o.cls : ''}" viewBox="-1 -1 ${w + 3} ${h + 4}" width="${w + 3}" height="${h + 4}" aria-label="${a} and ${b}">${DEFS}${tileG(a, b, 0, 0, Lg, v)}</svg>` };
-  const loco = (c, x, y, s) => `<g class="dmloco" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="1" rx="13" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-12" y="-11" width="15" height="10" rx="2" fill="${c}"/><rect x="1" y="-17" width="10" height="16" rx="2.2" fill="${c}"/><rect x="-9" y="-19" width="4" height="8" rx="1" fill="${c}"/><path d="M-13 -1h4l-2 -4h-2z" fill="${c}"/><circle cx="-7" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="1" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="8" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><rect x="3" y="-15" width="6" height="5" rx="1" fill="rgba(0,0,0,.35)"/><rect x="-11" y="-10" width="13" height="3" rx="1.5" fill="#fff" opacity=".45"/></g>`;
-  const locoSVG = (c, px) => `<svg class="dmlocos" viewBox="-15 -21 30 25" width="${px}" height="${px * 25 / 30}" aria-hidden="true">${loco(c, 0, 0, 1)}</svg>`;
-  const endOf = (p, tr) => { const t = (p.trains[tr] || {}).t || []; return t.length ? t[t.length - 1][1] : p.eng };
-  const trName = (S, tr, me) => tr === 'mx' ? 'Mexican Train' : tr === me ? 'Your train' : nm(S, tr) + '’s train';
+  const tileSVG = (s, Lg, o) => {
+    o = o || {};
+    const [a0, b0] = T(s),
+      [a, b] = o.flip ? [b0, a0] : [a0, b0],
+      v = o.v !== false,
+      W = Lg / 2,
+      w = v ? W : Lg,
+      h = v ? Lg : W;
+    return `<svg class="dmtile${o.cls ? ' ' + o.cls : ''}" viewBox="-1 -1 ${w + 3} ${h + 4}" width="${w + 3}" height="${h + 4}" aria-label="${a} and ${b}">${DEFS}${tileG(a, b, 0, 0, Lg, v)}</svg>`;
+  };
+  const loco = (c, x, y, s) =>
+    `<g class="dmloco" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="1" rx="13" ry="3" fill="rgba(0,0,0,.3)"/><rect x="-12" y="-11" width="15" height="10" rx="2" fill="${c}"/><rect x="1" y="-17" width="10" height="16" rx="2.2" fill="${c}"/><rect x="-9" y="-19" width="4" height="8" rx="1" fill="${c}"/><path d="M-13 -1h4l-2 -4h-2z" fill="${c}"/><circle cx="-7" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="1" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><circle cx="8" cy="-1" r="3.2" fill="${c}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><rect x="3" y="-15" width="6" height="5" rx="1" fill="rgba(0,0,0,.35)"/><rect x="-11" y="-10" width="13" height="3" rx="1.5" fill="#fff" opacity=".45"/></g>`;
+  const locoSVG = (c, px) =>
+    `<svg class="dmlocos" viewBox="-15 -21 30 25" width="${px}" height="${(px * 25) / 30}" aria-hidden="true">${loco(c, 0, 0, 1)}</svg>`;
+  const endOf = (p, tr) => {
+    const t = (p.trains[tr] || {}).t || [];
+    return t.length ? t[t.length - 1][1] : p.eng;
+  };
+  const trName = (S, tr, me) => (tr === 'mx' ? 'Mexican Train' : tr === me ? 'Your train' : nm(S, tr) + '’s train');
 
   /* sounds (the TV is the main speaker): soft clack, train toot */
-  function clack(dbl) { try { const a = L.ac(); if (!a || L.muted) return; const t0 = a.currentTime;
-    [0, dbl ? .07 : null].forEach(dt => { if (dt == null) return; const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * .05, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
-      n.buffer = b; const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2300; f.Q.value = 1.6; const g = a.createGain(); g.gain.value = .7; n.connect(f).connect(g).connect(a.destination); n.start(t0 + dt) }) } catch (_) { } }
-  function toot() { try { const a = L.ac(); if (!a || L.muted) return; const t = a.currentTime; [0, .32].forEach(d => [392, 494].forEach(f => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * 2; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; g.gain.setValueAtTime(.0001, t + d); g.gain.exponentialRampToValueAtTime(.06, t + d + .02); /* chime, was honk */ g.gain.exponentialRampToValueAtTime(.0001, t + d + .26); o.connect(lp).connect(g).connect(a.destination); o.start(t + d); o.stop(t + d + .3) })) } catch (_) { } }
+  function clack(dbl) {
+    try {
+      const a = L.ac();
+      if (!a || L.muted) return;
+      const t0 = a.currentTime;
+      [0, dbl ? 0.07 : null].forEach(dt => {
+        if (dt == null) return;
+        const n = a.createBufferSource(),
+          b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate),
+          d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+        n.buffer = b;
+        const f = a.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = 2300;
+        f.Q.value = 1.6;
+        const g = a.createGain();
+        g.gain.value = 0.7;
+        n.connect(f).connect(g).connect(a.destination);
+        n.start(t0 + dt);
+      });
+    } catch (error) {
+      report(error);
+    }
+  }
+  function toot() {
+    try {
+      const a = L.ac();
+      if (!a || L.muted) return;
+      const t = a.currentTime;
+      [0, 0.32].forEach(d =>
+        [392, 494].forEach(f => {
+          const o = a.createOscillator(),
+            g = a.createGain();
+          o.type = 'sine';
+          o.frequency.value = f * 2;
+          const lp = a.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 3000;
+          g.gain.setValueAtTime(0.0001, t + d);
+          g.gain.exponentialRampToValueAtTime(0.06, t + d + 0.02);
+          /* chime, was honk */ g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.26);
+          o.connect(lp).connect(g).connect(a.destination);
+          o.start(t + d);
+          o.stop(t + d + 0.3);
+        }),
+      );
+    } catch (error) {
+      report(error);
+    }
+  }
 
   /* styles */
-  if (!document.getElementById('dm-css')) { const st = document.createElement('style'); st.id = 'dm-css'; st.textContent = `
-@font-face{font-family:"DM Display";src:url(fonts/FredokaSB.woff2) format("woff2");font-display:swap;size-adjust:96%;ascent-override:95%;descent-override:23%}
-@font-face{font-family:"DM Body";src:url(fonts/Fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+  if (!document.getElementById('dm-css')) {
+    const st = document.createElement('style');
+    st.id = 'dm-css';
+    st.textContent = `
 html.ingame:has(.dmroot) .tvtop,html.ingame:has(.dmroot) #host,html.ingame:has(.dmroot) #bubble{display:none!important}
 html.ingame:has(.dmroot) #stage{top:0;padding:0}
 html.ingame:has(.dmroot) #joinqr{transform:scale(.62);transform-origin:100% 100%;opacity:.85}
-.dmroot{position:absolute;inset:0;display:flex;flex-direction:column;font-family:"DM Body",system-ui,sans-serif;color:#fff;overflow:hidden;
+.dmroot{position:absolute;inset:0;display:flex;flex-direction:column;font-family:"Lavi Text",system-ui,sans-serif;color:#fff;overflow:hidden;
   background:radial-gradient(1200px 700px at 50% 40%,#2c2a44 0%,#1b1a2b 60%,#141322 100%)}
 .dmroot:before{content:"";position:absolute;inset:0;opacity:.07;background-image:radial-gradient(circle at 12px 12px,#fff 2.5px,transparent 3px),radial-gradient(circle at 36px 36px,#fff 2.5px,transparent 3px);background-size:48px 48px;animation:dmpat 40s linear infinite;pointer-events:none}
 @keyframes dmpat{to{background-position:480px 480px}}
-/* bc7-dm */html:root:root .dmroot{background:url(art/mm/wood_mid.webp) center/cover,#8A5530}html:root:root .dmroot:before{display:none}html:root:root .dmrow .dmwho{gap:18px}html:root:root .dmrow .dmnm{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
+html.tv:root:root .dmroot{background:url(art/mm/wood_mid.webp) center/cover,#8A5530}html.tv:root:root .dmroot:before{display:none}
+html.tv:root:root .dmrow .dmnm{font:700 calc(var(--fs)*.5)/1.05 Fredoka,"Lavi Display",sans-serif}html.tv:root:root .dmrow .dmnm small{font:600 max(2.4vh,calc(var(--fs)*.34))/1.15 Fredoka,"Lavi Text",sans-serif;color:#fff}html.tv:root:root .dmrow.mx .dmnm{font-size:calc(var(--fs)*.4)}
+html.tv:root:root .dmp em{font-size:2.5vh}
+html.tv3d:root:root .dmrow .dmwho{gap:18px}html.tv3d:root:root .dmrow .dmnm{text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.35)}
 .dmtop{position:relative;z-index:2;display:flex;align-items:center;gap:2vh;padding:1.6vh 2.2vw 0}
-.dmlogo{font:400 4.4vh/1 "DM Display";letter-spacing:.04em;color:#FFC1DA;text-shadow:0 .4vh 0 #8a5a00}
-.dmban{flex:1;display:flex;flex-direction:column;align-items:center;gap:.7vh}.dmban em{font:600 2.7vh/1.1 Fredoka,"DM Body",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
-html .dmban b{border:0;border-radius:99px;background:#fff;color:#2A2D3A;font:700 4.6vh/1 Fredoka,"DM Display",sans-serif;padding:.8vh 2.6vw .8vh .9vh;transform:none;box-shadow:0 .5vh 1.6vh rgba(0,0,0,.35)}html .dmban b>span{display:flex;align-items:center;gap:1vw;transform:none}.dmban .dmav{width:6.4vh;height:6.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .5vh var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center}.dmban .dmav svg{width:118%;height:118%;margin-top:12%}
+.dmlogo{font:400 4.4vh/1 "Lavi Display";letter-spacing:.04em;color:#FFC1DA;text-shadow:0 .4vh 0 #8a5a00}
+.dmban{flex:1;display:flex;flex-direction:column;align-items:center;gap:.7vh}.dmban em{font:600 2.7vh/1.1 Fredoka,"Lavi Text",sans-serif;font-style:normal;color:#fff;white-space:nowrap}
+html .dmban b{border:0;border-radius:99px;background:#fff;color:#2A2D3A;font:700 4.6vh/1 Fredoka,"Lavi Display",sans-serif;padding:.8vh 2.6vw .8vh .9vh;transform:none;box-shadow:0 .5vh 1.6vh rgba(0,0,0,.35)}html .dmban b>span{display:flex;align-items:center;gap:1vw;transform:none}.dmban .dmav{width:6.4vh;height:6.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .5vh var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center}.dmban .dmav svg{width:118%;height:118%;margin-top:12%}
 html:root body .dmban b,html:root body .dmban b span{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;text-shadow:none!important}html:root body .dmban{padding:1vh 2vw!important;border-radius:0 0 2.6vh 2.6vh!important;flex:0 1 auto!important;margin:-1.6vh auto 0!important}
 html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dmp .dmpf{width:7vh;height:7vh}html .dmp .dmsc{font-size:5vh}html .dmrow .dmnm small{font-size:max(2.2vh,.36em)}
-.dmban b{display:inline-block;background:#12111d;border:.35vh solid #F2559A;color:#fff;font:400 3.6vh/1 "DM Display";letter-spacing:.02em;padding:1.1vh 3vw;transform:skewX(-8deg);border-radius:1vh;box-shadow:0 .8vh 0 rgba(0,0,0,.35);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dmban b{display:inline-block;background:#12111d;border:.35vh solid #F2559A;color:#fff;font:400 3.6vh/1 "Lavi Display";letter-spacing:.02em;padding:1.1vh 3vw;transform:skewX(-8deg);border-radius:1vh;box-shadow:0 .8vh 0 rgba(0,0,0,.35);max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmban b>span{display:inline-block;transform:skewX(8deg)}
 .dmban b.pop{animation:dmpop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes dmpop{0%{transform:scale(.7)}100%{transform:scale(1)}}
-.dmmeta{display:flex;gap:1vw;font:600 2.3vh/1 "DM Body"}
+.dmmeta{display:flex;gap:1vw;font:600 2.3vh/1 "Lavi Text"}
 .dmmeta span{background:rgba(255,255,255,.1);border-radius:99px;padding:.9vh 1.4vw;white-space:nowrap}
 .dmmeta span b{color:#FFC1DA}
 .dmtable{position:relative;z-index:1;flex:1;margin:1.6vh 2.2vw 1vh;border-radius:3vh;background:radial-gradient(ellipse at 40% 45%,#2f8a57 0%,#1f6b42 55%,#17553a 100%);box-shadow:inset 0 0 0 .6vh #6b3f1e,inset 0 0 0 1.2vh #8a5428,inset 0 1.8vh 4vh rgba(0,0,0,.35),0 1vh 3vh rgba(0,0,0,.5);overflow:hidden}
@@ -65,14 +181,14 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmwire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .dmhub{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#55575f,#2a2b31 60%,#1b1c20);box-shadow:0 1vh 2vh rgba(0,0,0,.45),inset 0 0 0 .5vh #777a84,inset 0 0 0 1vh #2a2b31;display:flex;align-items:center;justify-content:center}
 .dmhub .dmtile{filter:drop-shadow(0 .5vh .4vh rgba(0,0,0,.5))}
-.dmhub i{position:absolute;bottom:-4.2vh;left:50%;transform:translateX(-50%);font:400 2.2vh/1 "DM Display";color:#FFC1DA;white-space:nowrap;text-shadow:0 .25vh 0 rgba(0,0,0,.5)}
+.dmhub i{position:absolute;bottom:-4.2vh;left:50%;transform:translateX(-50%);font:400 2.2vh/1 "Lavi Display";color:#FFC1DA;white-space:nowrap;text-shadow:0 .25vh 0 rgba(0,0,0,.5)}
 .dmrow{position:absolute;display:flex;align-items:center}
 .dmrow .dmwho{flex:0 0 auto;display:flex;align-items:center;gap:.8vw;position:relative}
 .dmrow .dmface{width:var(--fs);height:var(--fs);border-radius:50%;background:#fff;box-shadow:0 0 0 .45vh var(--c),0 .5vh 1vh rgba(0,0,0,.4);overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
 .dmrow .dmface svg{width:118%;height:118%;margin-top:12%}
 .dmrow.mx .dmface{background:radial-gradient(circle at 40% 35%,#FFE27A,#F2A900);font-size:calc(var(--fs)*.6);line-height:1}
-.dmrow .dmnm{font:400 calc(var(--fs)*.42)/1 "DM Display";color:#fff;text-shadow:0 .3vh 0 rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:var(--nw)}
-.dmrow .dmnm small{display:block;font:600 calc(var(--fs)*.26)/1.25 "DM Body";color:rgba(255,255,255,.8);text-shadow:none}
+.dmrow .dmnm{font:400 calc(var(--fs)*.42)/1 "Lavi Display";color:#fff;text-shadow:0 .3vh 0 rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:var(--nw)}
+.dmrow .dmnm small{display:block;font:600 calc(var(--fs)*.26)/1.25 "Lavi Text";color:rgba(255,255,255,.8);text-shadow:none}
 .dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #F2559A,0 0 2.4vh #F2559A}
 .dmrow .dmtrk{position:relative;flex:1;height:100%;display:flex;align-items:center}
 .dmrow .dmtrk:before{content:"";position:absolute;left:0;right:0;top:50%;height:calc(var(--th)*.5);transform:translateY(-50%);border-radius:99px;background:var(--c);opacity:.28}
@@ -80,12 +196,12 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmrow .dmlocow{position:absolute;left:calc(var(--fs)*-.46);top:calc(var(--fs)*.46);transform-origin:50% 100%;z-index:2;line-height:0}.dmrow .dmlocow svg{width:calc(var(--fs)*.74);height:auto}
 .dmrow .dmlocow.up{animation:dmup .7s cubic-bezier(.2,1.7,.4,1) both}
 @keyframes dmup{0%{transform:translateY(60%) scale(.3);opacity:0}100%{transform:none;opacity:1}}
-.dmend{position:relative;flex:0 0 auto;margin-left:.6vw;min-width:calc(var(--th)*.9);height:calc(var(--th)*.9);border-radius:99px;background:var(--c);color:#fff;font:400 calc(var(--th)*.56)/calc(var(--th)*.9) "DM Display";text-align:center;padding:0 .6vw;box-shadow:0 .4vh 0 rgba(0,0,0,.3);text-shadow:0 .2vh 0 rgba(0,0,0,.35)}
+.dmend{position:relative;flex:0 0 auto;margin-left:.6vw;min-width:calc(var(--th)*.9);height:calc(var(--th)*.9);border-radius:99px;background:var(--c);color:#fff;font:400 calc(var(--th)*.56)/calc(var(--th)*.9) "Lavi Display";text-align:center;padding:0 .6vw;box-shadow:0 .4vh 0 rgba(0,0,0,.3);text-shadow:0 .2vh 0 rgba(0,0,0,.35)}
 .dmrow.mx .dmend{color:#3a2800;text-shadow:none}
 .dmrow.can .dmend{background:#FFC1DA;color:#2a2100;box-shadow:0 0 0 .5vh var(--c),0 0 3vh #F2559A;animation:dmglow 1s ease-in-out infinite alternate}
 @keyframes dmglow{to{box-shadow:0 0 0 .5vh var(--c),0 0 5vh #F2559A}}
 .dmrow.pend .dmend{background:#E5322B;animation:dmglow 1s ease-in-out infinite alternate}
-.dmmore{flex:0 0 auto;font:700 calc(var(--th)*.34)/1 "DM Body";background:rgba(0,0,0,.35);border-radius:99px;padding:.6vh .7vw;margin-right:.5vw;white-space:nowrap}
+.dmmore{flex:0 0 auto;font:700 calc(var(--th)*.34)/1 "Lavi Text";background:rgba(0,0,0,.35);border-radius:99px;padding:.6vh .7vw;margin-right:.5vw;white-space:nowrap}
 .dmg.new{animation:dmdrop .55s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
 @keyframes dmdrop{0%{transform:translateY(-70%) scale(1.5);opacity:0}60%{opacity:1}100%{transform:none}}
 .dmg.hot rect:nth-child(3){stroke:#FFD447;stroke-width:3}
@@ -94,21 +210,21 @@ html .dmp b{font-size:3.1vh;max-width:12vw}html .dmp em{font-size:2.3vh}html .dm
 .dmp.turn{border-color:#F2559A;background:#34324a}
 .dmp .dmpf{width:5.4vh;height:5.4vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .4vh var(--c);overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
 .dmp .dmpf svg{width:118%;height:118%;margin-top:12%}
-.dmp b{display:block;font:400 2.3vh/1.05 "DM Display";white-space:nowrap;max-width:9vw;overflow:hidden;text-overflow:ellipsis}
-.dmp em{display:block;font:600 1.7vh/1.2 "DM Body";font-style:normal;color:rgba(255,255,255,.75);white-space:nowrap}
-.dmp .dmsc{font:400 3.2vh/1 "DM Display";color:#FFC1DA;margin-left:.4vw}
+.dmp b{display:block;font:400 2.3vh/1.05 "Lavi Display";white-space:nowrap;max-width:9vw;overflow:hidden;text-overflow:ellipsis}
+.dmp em{display:block;font:600 1.7vh/1.2 "Lavi Text";font-style:normal;color:rgba(255,255,255,.75);white-space:nowrap}
+.dmp .dmsc{font:400 3.2vh/1 "Lavi Display";color:#FFC1DA;margin-left:.4vw}
 .dmp.off{opacity:.55}
 .dmov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(10,9,20,.62)}
 .dmcard{background:#FFF7E3;color:#2a2238;border:.6vh solid #E7B53C;border-radius:3vh;padding:3vh 3vw;min-width:56vw;max-width:88vw;box-shadow:0 2vh 5vh rgba(0,0,0,.5)}
-.dmcard h2{margin:0 0 .4vh;font:400 5vh/1 "DM Display";color:#2a2238;text-align:center}
-.dmcard p.sub{margin:0 0 2vh;text-align:center;font:600 2.4vh/1.2 "DM Body";color:#6a5d7a}
+.dmcard h2{margin:0 0 .4vh;font:400 5vh/1 "Lavi Display";color:#2a2238;text-align:center}
+.dmcard p.sub{margin:0 0 2vh;text-align:center;font:600 2.4vh/1.2 "Lavi Text";color:#6a5d7a}
 .dmres{display:grid;grid-template-columns:auto 1fr auto auto;gap:.9vh 1.4vw;align-items:center}
-.dmres .h{font:700 1.8vh/1 "DM Body";color:#8a7d9a;text-transform:uppercase;letter-spacing:.12em}
+.dmres .h{font:700 1.8vh/1 "Lavi Text";color:#8a7d9a;text-transform:uppercase;letter-spacing:.12em}
 .dmres .f{width:5vh;height:5vh;border-radius:50%;background:#fff;box-shadow:0 0 0 .35vh var(--c);overflow:hidden;display:flex;align-items:center;justify-content:center}.dmres .f svg{width:118%;height:118%;margin-top:12%}
-.dmres .n{font:400 2.8vh/1 "DM Display";display:flex;align-items:center;gap:1vw;min-width:0}
+.dmres .n{font:400 2.8vh/1 "Lavi Display";display:flex;align-items:center;gap:1vw;min-width:0}
 .dmres .n span{display:flex;gap:.25vw;flex-wrap:nowrap;overflow:hidden}
 .dmres .n .dmtile{height:4.2vh;width:auto}
-.dmres .r,.dmres .t{font:400 3.4vh/1 "DM Display";text-align:right;min-width:7vw}
+.dmres .r,.dmres .t{font:400 3.4vh/1 "Lavi Display";text-align:right;min-width:7vw}
 .dmres .t{color:#C2185B}
 .dmres .out{color:#2DB34A}
 html.tv:not(.tv3d):root:root .dmcard{padding:4vh 3.4vw;min-width:80vw;box-sizing:border-box}
@@ -121,8 +237,8 @@ html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:n
 .dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#F2559A;transform-origin:0 50%}
 .dmsetup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:3}
 .dmsetup .dmbig{display:flex;gap:2vw;align-items:center}
-html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
-.dmsetup p{margin:0;font:600 3vh/1.3 "DM Body";text-align:center;max-width:60vw}
+html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"Lavi Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
+.dmsetup p{margin:0;font:600 3vh/1.3 "Lavi Text";text-align:center;max-width:60vw}
 
 .dmph{display:flex;flex-direction:column;gap:10px;min-height:100%;padding-bottom:10px;-webkit-user-select:none;user-select:none}
 .dmph .dmstat{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -132,6 +248,7 @@ html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;co
 .dmph .dmpile{font:700 13px/1.1 var(--body,system-ui);color:#6a6380;text-align:right}
 .dmph .dmhint{font:700 14px/1.3 var(--body,system-ui);color:#4b4560;text-align:center;min-height:18px}
 .dmph .dmtrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
 .dmph .dmchip{position:relative;display:flex;align-items:center;gap:5px;border:0;border-radius:14px;background:#f4f2f8;padding:6px 6px 6px 10px;min-height:52px;min-width:0;width:100%;color:#2a2238;text-align:left;text-transform:none;justify-content:flex-start;box-shadow:inset 0 0 0 2px var(--c);font:inherit;letter-spacing:0}
 .dmph .dmchip .dmcf{width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--c);overflow:hidden;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:16px}
 .dmph .dmchip .dmcf svg{width:118%;height:118%;margin-top:12%}
@@ -170,19 +287,30 @@ html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;co
 .dmph .dmrs td,.dmph .dmrs th{padding:5px 4px;text-align:right}.dmph .dmrs th:first-child,.dmph .dmrs td:first-child{text-align:left}
 .dmph .dmrs tr.me td{background:#fff3b8}
 .dmph .dmopts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-`; document.head.appendChild(st) }
+`;
+    document.head.appendChild(st);
+  }
 
   const seen = {}; // last-move ids the TV has already animated
-  function fresh(id) { if (id == null) return false; const t = seen[id] || (seen[id] = performance.now()); return performance.now() - t < 1500 }
-  let lastBan = '', lastId = null, lastOpen = {};
+  function fresh(id) {
+    if (id == null) return false;
+    const t = seen[id] || (seen[id] = performance.now());
+    return performance.now() - t < 1500;
+  }
+  let lastBan = '',
+    lastId = null,
+    lastOpen = {};
   function banner(S, ev) {
-    const p = S.pub, l = p.last, me = null;
+    const p = S.pub,
+      l = p.last,
+      me = null;
     if (p.phase === 'setup') return 'Get ready';
     if (p.phase === 'rend') return p.rend.out ? `${nm(S, p.rend.out)} went out!` : 'Blocked! Nobody can play';
     if (p.phase === 'end') return 'Game over';
     if (ev && p.pend) return `Cover the double ${p.pend.v}`;
-    if (ev && l && (p.phase === 'play')) {
-      if (l.kind === 'play' && !l.closed) return `${nm(S, l.by)} played on ${l.tr === l.by ? 'their own train' : l.tr === 'mx' ? 'the Mexican train' : nm(S, l.tr) + '’s train'}`;
+    if (ev && l && p.phase === 'play') {
+      if (l.kind === 'play' && !l.closed)
+        return `${nm(S, l.by)} played on ${l.tr === l.by ? 'their own train' : l.tr === 'mx' ? 'the Mexican train' : nm(S, l.tr) + '’s train'}`;
       if (l.kind === 'pass') return `${nm(S, l.by)}’s train is open!`;
       if (l.kind === 'draw') return `${nm(S, l.by)} picked up a tile`;
       if (l.kind === 'play' && l.closed) return `${nm(S, l.by)} closed their train`;
@@ -190,48 +318,128 @@ html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;co
     return ev ? '' : `${nm(S, p.turn)}’s turn`;
   }
   function rowsLayout(el, n) {
-    const DE = document.documentElement, XR = DE.classList.contains('tv3d') && innerHeight > innerWidth && !DE.classList.contains('big') ? .8 : 1 /* room for the X under the last train on an upright phone */, W = el.clientWidth || 1600, H = (el.clientHeight || 800) * XR, pad = H * .04, hubD = Math.min(H * .34, W * .17), hubX = W * .03, rowsX = hubX + hubD + W * .045;
-    const rh = Math.min((H - pad * 2) / n, H * (XR < 1 ? .3 : .2)), top = (H - rh * n) / 2;
+    const DE = document.documentElement,
+      XR =
+        L.onePhone && innerHeight > innerWidth && !DE.classList.contains('big')
+          ? 0.8
+          : 1 /* room for the X under the last train on an upright phone */,
+      W = el.clientWidth || 1600,
+      H = (el.clientHeight || 800) * XR,
+      pad = H * 0.04,
+      hubD = Math.min(H * 0.34, W * 0.17),
+      hubX = W * 0.03,
+      rowsX = hubX + hubD + W * 0.045;
+    const rh = Math.min((H - pad * 2) / n, H * (L.onePhone ? (XR < 1 ? 0.3 : 0.2) : 0.225)),
+      top = (H - rh * n) / 2;
     return { W, H: H / XR, hubD, hubX, hubY: H / 2 - hubD / 2, rowsX, rh, top };
   }
   function trainRow(S, tr, G, i, can, fz) {
-    const p = S.pub, t = (p.trains[tr] || {}).t || [], open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), c = col(tr);
-    const th = G.rh * .82, Lg = Math.min(th, G.rh * .82), Wt = Lg / 2, PU = document.documentElement.classList.contains('tv3d') && innerHeight > innerWidth && !document.documentElement.classList.contains('big'), fs = Math.min(G.rh * .72, PU ? 104 : 70), nw = PU ? 0 : Math.min(G.W * .12, 215); if (PU && !G.pu) { G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) }) } /* upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
-    const avail = G.W - G.rowsX - fs - nw - G.W * .03 - th * 1.6;
+    const p = S.pub,
+      t = (p.trains[tr] || {}).t || [],
+      open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open),
+      c = col(tr);
+    const th = G.rh * 0.82,
+      Lg = L.onePhone ? Math.min(th, G.rh * 0.82) : G.big ? G.rh * 0.96 : th,
+      Wt = Lg / 2,
+      PU = L.onePhone && innerHeight > innerWidth && !document.documentElement.classList.contains('big'),
+      fs = Math.min(G.rh * 0.72, L.onePhone && !PU ? 70 : 104),
+      nw = PU ? 0 : L.onePhone ? Math.min(G.W * 0.12, 215) : Math.max(Math.min(G.W * 0.12, 215), fs * 2.6);
+    if (PU && !G.pu) {
+      G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) });
+    } /* upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
+    const avail = G.W - G.rowsX - fs - nw - G.W * 0.03 - th * 1.6;
     // tiles from the hub outward; doubles sit crosswise. Older tiles fold into +N when the row is full.
-    const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * .14; let sum = 0, from = t.length;
-    while (from > 0 && sum + w(t[from - 1]) <= avail - (from > 1 ? th * 1.1 : 0)) { sum += w(t[from - 1]); from-- }
-    const l = p.last, newId = l && l.kind === 'play' && l.tr === tr && fresh(l.id) ? 1 : 0;
-    let x = 0, g = '';
-    t.slice(from).forEach((q, k) => { const dbl = q[0] === q[1], last = from + k === t.length - 1, tw = dbl ? Wt : Lg, th2 = dbl ? Lg : Wt, y = (Lg - th2) / 2;
-      g += tileG(q[0], q[1], +x.toFixed(1), +y.toFixed(1), Lg, dbl, last && newId ? 'new' : last ? 'lastt' : ''); x += tw + Wt * .14 });
-    const pend = p.pend && p.pend.tr === tr, turn = p.turn === tr && p.phase === 'play';
-    const who = tr === 'mx' ? `<span class="dmface">🚂</span><span class="dmnm">Mexican<small>Train · everyone</small></span>` : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${nm(S, tr)}${p.counts[tr] <= 3 ? `<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left!</small>` : ''}</span>`;
-    const lup = open && tr !== 'mx' ? `<span class="dmlocow${lastOpen[tr] === false || fresh(l && l.kind === 'pass' && l.by === tr ? l.id : null) ? ' up' : ''}">${locoSVG(c, fs * .9)}</span>` : '';
-    return `<div class="dmrow ${tr === 'mx' ? 'mx' : ''}${can ? ' can' : ''}${pend ? ' pend' : ''}${turn ? ' turn' : ''}" style="left:${G.rowsX}px;top:${G.top + i * G.rh}px;width:${G.W - G.rowsX - G.W * .02}px;height:${G.rh}px;--c:${c};--fs:${fs}px;--nw:${nw}px;--th:${th}px">
-      <div class="dmwho">${who}${lup}</div><div class="dmtrk" style="margin-left:${G.W * .012}px">${from > 0 ? `<span class="dmmore">+${from}</span>` : ''}${t.length ? `<svg class="dmtrain" width="${Math.ceil(x)}" height="${Lg + 4}" viewBox="0 -1 ${Math.ceil(x)} ${Lg + 4}">${DEFS}${g}</svg>` : ''}<span class="dmend">${endOf(p, tr)}</span></div></div>`;
+    const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * 0.14;
+    let sum = 0,
+      from = t.length;
+    while (from > 0 && sum + w(t[from - 1]) <= avail - (from > 1 ? th * 1.1 : 0)) {
+      sum += w(t[from - 1]);
+      from--;
+    }
+    const l = p.last,
+      newId = l && l.kind === 'play' && l.tr === tr && fresh(l.id) ? 1 : 0;
+    let x = 0,
+      g = '';
+    t.slice(from).forEach((q, k) => {
+      const dbl = q[0] === q[1],
+        last = from + k === t.length - 1,
+        tw = dbl ? Wt : Lg,
+        th2 = dbl ? Lg : Wt,
+        y = (Lg - th2) / 2;
+      g += tileG(q[0], q[1], +x.toFixed(1), +y.toFixed(1), Lg, dbl, last && newId ? 'new' : last ? 'lastt' : '');
+      x += tw + Wt * 0.14;
+    });
+    const pend = p.pend && p.pend.tr === tr,
+      turn = p.turn === tr && p.phase === 'play';
+    const who =
+      tr === 'mx'
+        ? `<span class="dmface">🚂</span><span class="dmnm">${L.onePhone ? 'Mexican<small>Train · everyone</small>' : 'Mexican Train<small>Open to everyone</small>'}</span>`
+        : `<span class="dmface">${L.head(tr)}</span><span class="dmnm">${nm(S, tr)}${p.counts[tr] <= 3 ? `<small>${p.counts[tr]} tile${p.counts[tr] === 1 ? '' : 's'} left!</small>` : ''}</span>`;
+    const lup =
+      open && tr !== 'mx'
+        ? `<span class="dmlocow${lastOpen[tr] === false || fresh(l && l.kind === 'pass' && l.by === tr ? l.id : null) ? ' up' : ''}">${locoSVG(c, fs * 0.9)}</span>`
+        : '';
+    return `<div class="dmrow ${tr === 'mx' ? 'mx' : ''}${can ? ' can' : ''}${pend ? ' pend' : ''}${turn ? ' turn' : ''}" style="left:${G.rowsX}px;top:${G.top + i * G.rh}px;width:${G.W - G.rowsX - G.W * 0.02}px;height:${G.rh}px;--c:${c};--fs:${fs}px;--nw:${nw}px;--th:${th}px">
+      <div class="dmwho">${who}${lup}</div><div class="dmtrk" style="margin-left:${G.W * 0.012}px">${from > 0 ? `<span class="dmmore">+${from}</span>` : ''}${t.length ? `<svg class="dmtrain" width="${Math.ceil(x)}" height="${Lg + 4}" viewBox="0 -1 ${Math.ceil(x)} ${Lg + 4}">${DEFS}${g}</svg>` : ''}<span class="dmend">${endOf(p, tr)}</span></div></div>`;
   }
   function tvTable(el, S) {
-    const p = S.pub, trs = ['mx', ...p.P], G = rowsLayout(el, trs.length);
+    const p = S.pub,
+      trs = ['mx', ...p.P],
+      G = rowsLayout(el, trs.length);
+    {
+      const L1 = G.rh * 0.96,
+        av = G.W - G.rowsX - Math.min(G.rh * 0.72, 70) - Math.min(G.W * 0.12, 215) - G.W * 0.03 - G.rh * 1.32;
+      G.big = trs.every(
+        tr => ((p.trains[tr] || {}).t || []).reduce((a, q) => a + L1 * (q[0] === q[1] ? 0.57 : 1.07), 0) <= av,
+      );
+    }
     const sel = p.sel && p.sel.by === p.turn ? p.sel.s : null;
-    const fits = tr => { if (!sel) return false; if (p.pend) return p.pend.tr === tr && T(sel).includes(endOf(p, tr)); if (!(tr === p.turn || tr === 'mx' || (p.trains[tr] && p.trains[tr].open))) return false; return T(sel).includes(endOf(p, tr)) };
-    const cx = G.hubX + G.hubD / 2, cy = G.H / 2;
-    const wires = trs.map((tr, i) => { const y = G.top + i * G.rh + G.rh / 2, x2 = G.rowsX - 6; const a = Math.atan2(y - cy, x2 - cx), sx = cx + Math.cos(a) * G.hubD * .5, sy = cy + Math.sin(a) * G.hubD * .5;
-      return `<path d="M${sx.toFixed(0)} ${sy.toFixed(0)} C ${(sx + (x2 - sx) * .5).toFixed(0)} ${sy.toFixed(0)}, ${(sx + (x2 - sx) * .5).toFixed(0)} ${y.toFixed(0)}, ${x2} ${y.toFixed(0)}" stroke="${col(tr)}" stroke-width="${Math.max(4, G.rh * .1).toFixed(0)}" fill="none" stroke-linecap="round" opacity=".75"/><circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${(G.hubD * .045).toFixed(0)}" fill="${col(tr)}" stroke="#1b1c20" stroke-width="2"/>` }).join('');
-    const engL = G.hubD * .55;
+    const fits = tr => {
+      if (!sel) return false;
+      if (p.pend) return p.pend.tr === tr && T(sel).includes(endOf(p, tr));
+      if (!(tr === p.turn || tr === 'mx' || (p.trains[tr] && p.trains[tr].open))) return false;
+      return T(sel).includes(endOf(p, tr));
+    };
+    const cx = G.hubX + G.hubD / 2,
+      cy = G.H / 2;
+    const wires = trs
+      .map((tr, i) => {
+        const y = G.top + i * G.rh + G.rh / 2,
+          x2 = G.rowsX - 6;
+        const a = Math.atan2(y - cy, x2 - cx),
+          sx = cx + Math.cos(a) * G.hubD * 0.5,
+          sy = cy + Math.sin(a) * G.hubD * 0.5;
+        return `<path d="M${sx.toFixed(0)} ${sy.toFixed(0)} C ${(sx + (x2 - sx) * 0.5).toFixed(0)} ${sy.toFixed(0)}, ${(sx + (x2 - sx) * 0.5).toFixed(0)} ${y.toFixed(0)}, ${x2} ${y.toFixed(0)}" stroke="${col(tr)}" stroke-width="${Math.max(4, G.rh * 0.1).toFixed(0)}" fill="none" stroke-linecap="round" opacity=".75"/><circle cx="${sx.toFixed(0)}" cy="${sy.toFixed(0)}" r="${(G.hubD * 0.045).toFixed(0)}" fill="${col(tr)}" stroke="#1b1c20" stroke-width="2"/>`;
+      })
+      .join('');
+    const engL = G.hubD * 0.55;
     return `<svg class="dmwire" viewBox="0 0 ${G.W} ${G.H}" preserveAspectRatio="none">${wires}</svg>
       <div class="dmhub" style="left:${G.hubX}px;top:${G.hubY}px;width:${G.hubD}px;height:${G.hubD}px">${tileSVG(p.eng + '-' + p.eng, engL)}<i>Double ${p.eng}</i></div>
       ${trs.map((tr, i) => trainRow(S, tr, G, i, fits(tr), 0)).join('')}`;
   }
   function tvBottom(S) {
     const p = S.pub;
-    return p.P.map(s => `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${nm(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + ' in hand' : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`).join('');
+    return p.P.map(
+      s =>
+        `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on && !S.seats[s].bot /* a computer player is not away */ ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${nm(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + ' in hand' : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`,
+    ).join('');
   }
   function rendCard(S) {
-    const p = S.pub, R = p.rend; if (!R) return '';
-    const rows = p.P.slice().sort((a, b) => (p.totals[a] || 0) - (p.totals[b] || 0)).map(s => {
-      const hl = R.hands[s] || [], h = hl.slice(0, 10).map(x => tileSVG(x, 40, { v: false })).join('') + (hl.length > 10 ? `<em>+${hl.length - 10}</em>` : ''); /* bc9-dom */
-      return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${nm(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>` }).join('');
+    const p = S.pub,
+      R = p.rend;
+    if (!R) return '';
+    const rows = p.P.slice()
+      .sort((a, b) => (p.totals[a] || 0) - (p.totals[b] || 0))
+      .map(s => {
+        const hl = R.hands[s] || [],
+          h =
+            hl
+              .slice(0, 10)
+              .map(x => tileSVG(x, 40, { v: false }))
+              .join('') + (hl.length > 10 ? `<em>+${hl.length - 10}</em>` : '');
+        return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${nm(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>`;
+      })
+      .join('');
     return `<div class="dmov"><div class="dmcard"><h2>Round ${R.round + 1} of ${p.R} done</h2><p class="sub">${R.out ? nm(S, R.out) + ' went out. Everyone else scores the pips left in their hand.' : 'Blocked. Everyone scores the pips left in their hand.'} Lowest total wins.</p>
       <div class="dmres"><span></span><span class="h">Player</span><span class="h" style="text-align:right">Round</span><span class="h" style="text-align:right">Total</span>${rows}</div>
       ${R.until ? `<div class="dmbar"><i data-bar="${R.until - 14000},${R.until}"></i></div>` : ''}</div></div>`;
@@ -239,145 +447,544 @@ html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"DM Display",sans-serif;co
   /* tiles travel: hand -> train, pile -> hand */
   function dmFly(el, p, l) {
     try {
-      const root = el.querySelector('.dmroot'); if (!root || !root.animate || window.__gnDomOff) return;
-      const vis = e => { const r = e && e.getBoundingClientRect(); return r && r.width > 4 ? r : null };
-      const i = p.P.indexOf(l.by), R0 = root.getBoundingClientRect(); let chip = vis((el.querySelectorAll('.dmbot .dmp')[i] || root).querySelector('.dmpf')); if (i < 0) return;
-      if (!chip) { const t = el.querySelector('.dmtable').getBoundingClientRect(), z = t.height * .22; chip = l.by === L.seat || p.P.length > 2 ? { left: t.left + t.width / 2 - z / 2, top: t.bottom - z / 2, width: z, height: z } : { left: t.left + t.width / 2 - z / 2, top: t.top - z / 2, width: z, height: z } }
-      const k = R0.width / (root.offsetWidth || R0.width) || 1, mid = r => [(r.left + r.width / 2 - R0.left) / k, (r.top + r.height / 2 - R0.top) / k];
+      const root = el.querySelector('.dmroot');
+      if (!root || !root.animate) return;
+      const vis = e => {
+        const r = e && e.getBoundingClientRect();
+        return r && r.width > 4 ? r : null;
+      };
+      const i = p.P.indexOf(l.by),
+        R0 = root.getBoundingClientRect();
+      let chip = vis((el.querySelectorAll('.dmbot .dmp')[i] || root).querySelector('.dmpf'));
+      if (i < 0) return;
+      if (!chip) {
+        const t = el.querySelector('.dmtable').getBoundingClientRect(),
+          z = t.height * 0.22;
+        chip =
+          l.by === L.seat || p.P.length > 2
+            ? { left: t.left + t.width / 2 - z / 2, top: t.bottom - z / 2, width: z, height: z }
+            : { left: t.left + t.width / 2 - z / 2, top: t.top - z / 2, width: z, height: z };
+      }
+      const k = R0.width / (root.offsetWidth || R0.width) || 1,
+        mid = r => [(r.left + r.width / 2 - R0.left) / k, (r.top + r.height / 2 - R0.top) / k];
       const go = (html, w, h, A, B, s0, s1, ms, r0) => {
-        const d = document.createElement('div'); d.className = 'gndomf'; d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:6;pointer-events:none;filter:drop-shadow(0 ${h * .12}px ${h * .1}px rgba(0,0,0,.4))`; d.innerHTML = html; root.appendChild(d);
-        const lift = Math.min(R0.height / k * .14, Math.hypot(B[0] - A[0], B[1] - A[1]) * .3), F = [];
-        for (let n = 0; n <= 14; n++) { const u = n / 14, e = 1 - Math.pow(1 - u, 2.6), x = A[0] + (B[0] - A[0]) * e, y = A[1] + (B[1] - A[1]) * e - Math.sin(e * Math.PI) * lift, sc = s0 + (s1 - s0) * e + Math.sin(e * Math.PI) * .22; F.push({ transform: `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${(r0 * (1 - e)).toFixed(1)}deg) scale(${sc.toFixed(3)})`, opacity: s1 < .6 && u > .8 ? (1 - u) / .2 : 1 }) }
-        const a = d.animate(F, { duration: ms, fill: 'both', easing: 'linear' }); a.onfinish = () => d.remove(); setTimeout(() => d.remove(), ms + 400) };
-      if (l.kind === 'play') { const n = el.querySelector('.dmtable .dmg.new'); if (n) n.style.animation = 'none'; const f = n && vis(n.querySelectorAll('rect')[2] || n); if (!f) return;
+        const d = document.createElement('div');
+        d.className = 'gndomf';
+        d.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px;z-index:6;pointer-events:none;filter:drop-shadow(0 ${h * 0.12}px ${h * 0.1}px rgba(0,0,0,.4))`;
+        d.innerHTML = html;
+        root.appendChild(d);
+        const lift = Math.min((R0.height / k) * 0.14, Math.hypot(B[0] - A[0], B[1] - A[1]) * 0.3),
+          F = [];
+        for (let n = 0; n <= 14; n++) {
+          const u = n / 14,
+            e = 1 - Math.pow(1 - u, 2.6),
+            x = A[0] + (B[0] - A[0]) * e,
+            y = A[1] + (B[1] - A[1]) * e - Math.sin(e * Math.PI) * lift,
+            sc = s0 + (s1 - s0) * e + Math.sin(e * Math.PI) * 0.22;
+          F.push({
+            transform: `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px) rotate(${(r0 * (1 - e)).toFixed(1)}deg) scale(${sc.toFixed(3)})`,
+            opacity: s1 < 0.6 && u > 0.8 ? (1 - u) / 0.2 : 1,
+          });
+        }
+        const a = d.animate(F, { duration: ms, fill: 'both', easing: 'linear' });
+        a.onfinish = () => d.remove();
+        setTimeout(() => d.remove(), ms + 400);
+      };
+      if (l.kind === 'play') {
+        const n = el.querySelector('.dmtable .dmg.new');
+        if (n) n.style.animation = 'none';
+        const f = n && vis(n.querySelectorAll('rect')[2] || n);
+        if (!f) return;
         n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 540 });
-        const c = n.cloneNode(true); c.removeAttribute('class'); c.removeAttribute('style'); const b = n.getBBox(), g = n.ownerSVGElement, q = n.querySelectorAll('rect')[2].getBBox(), z = f.width / k / q.width, defs = g && g.querySelector('defs');
-        go(`<svg viewBox="${q.x} ${q.y} ${q.width} ${q.height}" width="100%" height="100%" style="overflow:visible;display:block">${defs ? defs.outerHTML : ''}${c.outerHTML}</svg>`, q.width * z, q.height * z, mid(chip), mid(f), .45, 1, 560, i % 2 ? 70 : -70) }
-      else if (l.kind === 'draw') { const m = el.querySelectorAll('.dmmeta span'), s = vis(m[m.length - 1]); if (!s) return; const h = chip.height / k * .62;
-        go(`<div style="width:100%;height:100%;border-radius:${h * .16}px;background:linear-gradient(#FFFDF6,#EFE6D2);box-shadow:0 ${h * .1}px 0 #C9BFA8,inset 0 0 0 ${h * .04}px #BDB39C"></div>`, h * 2, h, mid(s), mid(chip), .8, .5, 620, 40) }
-    } catch (e) { }
+        const c = n.cloneNode(true);
+        c.removeAttribute('class');
+        c.removeAttribute('style');
+        const b = n.getBBox(),
+          g = n.ownerSVGElement,
+          q = n.querySelectorAll('rect')[2].getBBox(),
+          z = f.width / k / q.width,
+          defs = g && g.querySelector('defs');
+        go(
+          `<svg viewBox="${q.x} ${q.y} ${q.width} ${q.height}" width="100%" height="100%" style="overflow:visible;display:block">${defs ? defs.outerHTML : ''}${c.outerHTML}</svg>`,
+          q.width * z,
+          q.height * z,
+          mid(chip),
+          mid(f),
+          0.45,
+          1,
+          560,
+          i % 2 ? 70 : -70,
+        );
+      } else if (l.kind === 'draw') {
+        const m = el.querySelectorAll('.dmmeta span'),
+          s = vis(m[m.length - 1]);
+        if (!s) return;
+        const h = (chip.height / k) * 0.62;
+        go(
+          `<div style="width:100%;height:100%;border-radius:${h * 0.16}px;background:linear-gradient(#FFFDF6,#EFE6D2);box-shadow:0 ${h * 0.1}px 0 #C9BFA8,inset 0 0 0 ${h * 0.04}px #BDB39C"></div>`,
+          h * 2,
+          h,
+          mid(s),
+          mid(chip),
+          0.8,
+          0.5,
+          620,
+          40,
+        );
+      }
+    } catch (error) {
+      report(error);
+    }
   }
   function tvView(el, S) {
     const p = S.pub;
-    if (!el.querySelector('.dmroot')) { el.innerHTML = `<div class="dmroot"><div class="dmtop"><div class="dmlogo">DOMINOS</div><div class="dmban"></div><div class="dmmeta"></div></div><div class="dmtable"></div><div class="dmbot"></div><div class="dmovw"></div></div>`; window.addEventListener('resize', () => { const t = el.querySelector('.dmtable'); if (t) { t.__h = null; L.state && L.state.key === 'tvdom' && tvView(el, L.state) } }) }
-    const ban = banner(S), bEl = el.querySelector('.dmban');
-    const ev = banner(S, 1), evs = p.phase === 'play' && ev !== ban ? ev : '', who = p.phase === 'play' ? `<i class="dmav" style="--c:${col(p.turn)}">${L.head(p.turn)}</i>` : '';
-    if (paint(bEl, `<b><span>${who}${ban}</span></b><em>${evs || '&nbsp;'}</em>`) && ban !== lastBan) { const b = bEl.querySelector('b'); b && b.classList.add('pop') } lastBan = ban;
-    paint(el.querySelector('.dmmeta'), p.phase === 'setup' ? `<span>${p.P.length} players</span>` : `<span>Round <b>${p.round + 1}</b> of ${p.R}</span><span>Pick up pile <b>${p.bone}</b></span>`);
+    if (!el.querySelector('.dmroot')) {
+      el.innerHTML = `<div class="dmroot"><div class="dmtop"><div class="dmlogo">DOMINOS</div><div class="dmban"></div><div class="dmmeta"></div></div><div class="dmtable"></div><div class="dmbot"></div><div class="dmovw"></div></div>`;
+      window.addEventListener('resize', () => {
+        const t = el.querySelector('.dmtable');
+        if (t) {
+          t.__h = null;
+          L.state && L.state.key === 'tvdom' && tvView(el, L.state);
+        }
+      });
+    }
+    const ban = banner(S),
+      bEl = el.querySelector('.dmban');
+    const ev = banner(S, 1),
+      evs = p.phase === 'play' && ev !== ban ? ev : '',
+      who = p.phase === 'play' ? `<i class="dmav" style="--c:${col(p.turn)}">${L.head(p.turn)}</i>` : '';
+    if (paint(bEl, `<b><span>${who}${ban}</span></b><em>${evs || '&nbsp;'}</em>`) && ban !== lastBan) {
+      const b = bEl.querySelector('b');
+      b && b.classList.add('pop');
+    }
+    lastBan = ban;
+    paint(
+      el.querySelector('.dmmeta'),
+      p.phase === 'setup'
+        ? `<span>${p.P.length} players</span>`
+        : `<span>Round <b>${p.round + 1}</b> of ${p.R}</span><span>Pick up pile <b>${p.bone}</b></span>`,
+    );
+    paint(el.querySelector('.dmbot'), tvBottom(S)); /* first, so the table is measured right */
     const tb = el.querySelector('.dmtable');
-    if (p.phase === 'setup') paint(tb, `<div class="dmsetup"><div class="dmbig">${tileSVG('12-12', 150, { v: true })}<h1>Mexican Train</h1></div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`);
+    if (p.phase === 'setup')
+      paint(
+        tb,
+        `<div class="dmsetup"><div class="dmbig">${tileSVG('12-12', 150, { v: true })}<h1>Mexican Train</h1></div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`,
+      );
     else paint(tb, tvTable(tb, S));
-    paint(el.querySelector('.dmbot'), tvBottom(S));
     paint(el.querySelector('.dmovw'), p.phase === 'rend' ? rendCard(S) : '');
     // sounds once per move
-    const l = p.last; if (l && l.id !== lastId) { const first = lastId === null; lastId = l.id; if (!first) { dmFly(el, p, l); if (l.kind === 'play') clack(l.dbl); if (l.kind === 'pass') toot(); if (l.kind === 'draw') L.sfx('whoosh') } }
+    const l = p.last;
+    if (l && l.id !== lastId) {
+      const first = lastId === null;
+      lastId = l.id;
+      if (!first) {
+        dmFly(el, p, l);
+        if (l.kind === 'play') clack(l.dbl);
+        if (l.kind === 'pass') toot();
+        if (l.kind === 'draw') L.sfx('whoosh');
+      }
+    }
     if (p.trains) for (const s of p.P) lastOpen[s] = !!(p.trains[s] && p.trains[s].open);
   }
 
-  const PH = { sel: null, sort: (() => { try { return localStorage.getItem('gn-dm-sort') || 'num' } catch (_) { return 'num' } })(), drag: null, swallow: 0 };
+  const PH = {
+    sel: null,
+    sort: (() => {
+      try {
+        return localStorage.getItem('gn-dm-sort') || 'num';
+      } catch (_) {
+        return 'num';
+      }
+    })(),
+    drag: null,
+    swallow: 0,
+  };
   const ordKey = S => 'gn-dm-ord-' + S.pub.gid + '-' + L.seat + '-' + S.pub.round;
-  function getOrd(S) { try { return JSON.parse(localStorage.getItem(ordKey(S)) || 'null') } catch (_) { return null } }
-  function setOrd(S, a) { try { localStorage.setItem(ordKey(S), JSON.stringify(a)) } catch (_) { } }
-  function sorted(hand) { const pip = s => { const [a, b] = T(s); return a + b }; return hand.slice().sort((x, y) => { const [a, b] = T(x), [c, d] = T(y); return PH.sort === 'tot' ? pip(y) - pip(x) || Math.max(c, d) - Math.max(a, b) : Math.max(c, d) - Math.max(a, b) || Math.min(c, d) - Math.min(a, b) }) }
-  function handOrder(S, hand) { const o = (getOrd(S) || []).filter(s => hand.includes(s)); for (const s of sorted(hand)) if (!o.includes(s)) o.push(s); return o }
-  function chainFrom(order, e) { const out = new Map(); let cur = e, n = 1; for (const s of order) { const [a, b] = T(s); if (a === cur) { out.set(s, { n: n++, flip: false }); cur = b } else if (b === cur) { out.set(s, { n: n++, flip: true }); cur = a } else break } return out }
+  function getOrd(S) {
+    try {
+      return JSON.parse(localStorage.getItem(ordKey(S)) || 'null');
+    } catch (_) {
+      return null;
+    }
+  }
+  function setOrd(S, a) {
+    try {
+      localStorage.setItem(ordKey(S), JSON.stringify(a));
+    } catch (error) {
+      report(error);
+    }
+  }
+  function sorted(hand) {
+    const pip = s => {
+      const [a, b] = T(s);
+      return a + b;
+    };
+    return hand.slice().sort((x, y) => {
+      const [a, b] = T(x),
+        [c, d] = T(y);
+      return PH.sort === 'tot'
+        ? pip(y) - pip(x) || Math.max(c, d) - Math.max(a, b)
+        : Math.max(c, d) - Math.max(a, b) || Math.min(c, d) - Math.min(a, b);
+    });
+  }
+  function handOrder(S, hand) {
+    const o = (getOrd(S) || []).filter(s => hand.includes(s));
+    for (const s of sorted(hand)) if (!o.includes(s)) o.push(s);
+    return o;
+  }
+  function chainFrom(order, e) {
+    const out = new Map();
+    let cur = e,
+      n = 1;
+    for (const s of order) {
+      const [a, b] = T(s);
+      if (a === cur) {
+        out.set(s, { n: n++, flip: false });
+        cur = b;
+      } else if (b === cur) {
+        out.set(s, { n: n++, flip: true });
+        cur = a;
+      } else break;
+    }
+    return out;
+  }
   function phView(el, S) {
-    const p = S.pub, me = L.seat, pv = S.priv || {};
+    const p = S.pub,
+      me = L.seat,
+      pv = S.priv || {};
     if (!p.P.includes(me)) return paint(el, `<div class="waitbox"><b>Watch the TV</b><span>Dominos is on</span></div>`);
-    if (p.over || p.phase === 'end') return paint(el, `<div class="waitbox"><b>${p.over && p.over.winner === me ? 'You won!' : p.over && p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over ? p.over.summary : '')}</span><span>Your total: ${p.totals[me]}</span></div>`);
+    if (p.over || p.phase === 'end')
+      return paint(
+        el,
+        `<div class="waitbox"><b>${p.over && p.over.winner === me ? 'You won!' : p.over && p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over ? p.over.summary : '')}</span><span>Your total: ${p.totals[me]}</span></div>`,
+      );
     if (p.phase === 'setup') {
-      if (me !== p.P[0]) return paint(el, `<div class="waitbox">${L.fig(me, 'happy')}<b>Dominos</b><span>${nm(S, p.P[0])} is picking how many rounds.</span></div>`);
-      return paint(el, `<div class="dmph"><h1 class="h">Dominos</h1><p class="hs">Mexican Train, double twelve. ${p.P.length} players, ${p.H} tiles each. Lowest score wins.</p><p class="hs">How many rounds?</p><div class="dmopts">${[[1, '1 round'], [3, '3 rounds'], [13, 'Full game (13)']].map(([v, t]) => `<button class="btn ${p.R === v ? '' : 'ghost'}" data-a="dm-r" data-v="${v}">${t}</button>`).join('')}</div><button class="btn pink" data-a="dm-go" style="margin-top:auto">Start</button></div>`);
+      if (me !== p.P[0])
+        return paint(
+          el,
+          `<div class="waitbox">${L.fig(me, 'happy')}<b>Dominos</b><span>${nm(S, p.P[0])} is picking how many rounds.</span></div>`,
+        );
+      return paint(
+        el,
+        `<div class="dmph"><h1 class="h">Dominos</h1><p class="hs">Mexican Train, double twelve. ${p.P.length} players, ${p.H} tiles each. Lowest score wins.</p><p class="hs">How many rounds?</p><div class="dmopts">${[
+          [1, '1 round'],
+          [3, '3 rounds'],
+          [13, 'Full game (13)'],
+        ]
+          .map(([v, t]) => `<button class="btn ${p.R === v ? '' : 'ghost'}" data-a="dm-r" data-v="${v}">${t}</button>`)
+          .join('')}</div><button class="btn pink" data-a="dm-go" style="margin-top:auto">Start</button></div>`,
+      );
     }
     if (p.phase === 'rend') {
-      const R = p.rend, rows = p.P.slice().sort((a, b) => p.totals[a] - p.totals[b]).map(s => `<tr class="${s === me ? 'me' : ''}"><td>${s === me ? 'You' : nm(S, s)}</td><td>${R.pips[s]}</td><td><b>${p.totals[s]}</b></td></tr>`).join('');
+      const R = p.rend,
+        rows = p.P.slice()
+          .sort((a, b) => p.totals[a] - p.totals[b])
+          .map(
+            s =>
+              `<tr class="${s === me ? 'me' : ''}"><td>${s === me ? 'You' : nm(S, s)}</td><td>${R.pips[s]}</td><td><b>${p.totals[s]}</b></td></tr>`,
+          )
+          .join('');
       const ok = R.ok && R.ok[me];
-      return paint(el, `<div class="dmph"><div class="dmrs"><h3>Round ${R.round + 1} done</h3><p class="hs" style="text-align:center">${R.out === me ? 'You went out!' : R.out ? nm(S, R.out) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>Round</th><th>Total</th></tr>${rows}</table></div>
-        <div class="dmact"><button class="btn${ok ? ' ghost' : ''}" data-a="dm-next">${me === p.P[0] ? (R.last ? 'See result' : 'Next round') : ok ? 'Ready ✓' : 'Ready'}</button></div></div>`);
+      return paint(
+        el,
+        `<div class="dmph"><div class="dmrs"><h3>Round ${R.round + 1} done</h3><p class="hs" style="text-align:center">${R.out === me ? 'You went out!' : R.out ? nm(S, R.out) + ' went out.' : 'Blocked: nobody could play.'}</p><table><tr><th></th><th>Round</th><th>Total</th></tr>${rows}</table></div>
+        <div class="dmact"><button class="btn${ok ? ' ghost' : ''}" data-a="dm-next">${me === p.P[0] ? (R.last ? 'See result' : 'Next round') : ok ? 'Ready ✓' : 'Ready'}</button></div></div>`,
+      );
     }
-    const hand = pv.hand || [], legal = pv.legal || [], myTurn = p.turn === me && p.phase === 'play', canPlay = new Set(legal.map(m => m.s));
+    const hand = pv.hand || [],
+      legal = pv.legal || [],
+      myTurn = p.turn === me && p.phase === 'play',
+      canPlay = new Set(legal.map(m => m.s));
     if (PH.sel && (!hand.includes(PH.sel.s) || PH.sel.g !== p.gid || !myTurn || !canPlay.has(PH.sel.s))) PH.sel = null;
-    const sel = PH.sel && PH.sel.s, selTr = new Set(legal.filter(m => m.s === sel).map(m => m.tr));
-    const order = handOrder(S, hand), chain = chainFrom(order, endOf(p, me));
+    const sel = PH.sel && PH.sel.s,
+      selTr = new Set(legal.filter(m => m.s === sel).map(m => m.tr));
+    const order = handOrder(S, hand),
+      chain = chainFrom(order, endOf(p, me));
     const noPlay = myTurn && !legal.length && !p.busy;
-    const pill = myTurn ? (p.pend ? `<span class="dmpill warn">Cover the double ${p.pend.v}</span>` : `<span class="dmpill go">Your turn</span>`) : `<span class="dmpill">${nm(S, p.turn)}’s turn</span>`;
-    const hint = !myTurn ? (p.pend ? `${nm(S, p.turn)} must cover the double ${p.pend.v}` : 'Drag tiles to plan your train') : noPlay ? (p.bone && !p.drew ? 'No tile fits. Pick one up.' : 'Still no play. Pass and your train opens.') : sel ? 'Tap a glowing train' : 'Tap a tile, then tap a train';
+    const pill = myTurn
+      ? p.pend
+        ? `<span class="dmpill warn">Cover the double ${p.pend.v}</span>`
+        : `<span class="dmpill go">Your turn</span>`
+      : `<span class="dmpill">${nm(S, p.turn)}’s turn</span>`; /* sentence case like every other game */
+    const hint = !myTurn
+      ? p.pend
+        ? `${nm(S, p.turn)} must cover the double ${p.pend.v}`
+        : 'Drag tiles to plan your train'
+      : noPlay
+        ? p.bone && !p.drew
+          ? 'No tile fits. Pick one up.'
+          : 'Still no play. Pass and your train opens.'
+        : sel
+          ? 'Tap a glowing train'
+          : 'Tap a tile, then tap a train';
     const trs = [me, 'mx', ...p.P.filter(q => q !== me)];
-    const chips = trs.map(tr => { const c = col(tr), open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open), can = selTr.has(tr), avail = tr === me || tr === 'mx' || open;
-      return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : nm(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>` }).join('');
-    const TL = hand.length > 14 ? 66 : hand.length <= 12 && innerHeight > 760 ? 94 : 76 , nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
-    const tiles = order.map(s => { const ch = chain.get(s), ok = myTurn && canPlay.has(s);
-      return `<button class="dmh${ok ? ' ok' : myTurn ? ' no' : ''}${s === sel ? ' sel' : ''}${ch ? ' ch' : ''}${ch && ch.flip ? ' flip' : ''}${s === nt ? ' newt' : ''}" data-s="${s}" data-a="dm-t" aria-label="${s.replace('-', ' and ')}">${tileSVG(s, TL)}${ch ? `<i>${ch.n}</i>` : ''}</button>` }).join('');
-    const act = noPlay ? `<div class="dmact">${p.bone && !p.drew ? `<button class="btn pink" data-a="dm-draw">PICK UP A TILE</button>` : `<button class="btn pink" data-a="dm-pass">PASS</button>`}</div>` : '';
-    paint(el, `<div class="dmph"><div class="dmstat">${pill}<span class="dmpile">Round ${p.round + 1} of ${p.R}<br>Pile ${p.bone} · Score ${p.totals[me]}</span></div>
+    const chips = trs
+      .map(tr => {
+        const c = col(tr),
+          open = tr === 'mx' || (p.trains[tr] && p.trains[tr].open),
+          can = selTr.has(tr),
+          avail = tr === me || tr === 'mx' || open;
+        return `<button class="dmchip${tr === 'mx' ? ' mx' : ''}${can ? ' can' : ''}${!avail && !can ? ' dim' : ''}" style="--c:${c}" data-a="dm-tr" data-tr="${esc(tr)}" aria-label="${esc(trName(S, tr, me))} ends on ${endOf(p, tr)}"><span class="dmcn">${tr === me ? 'You' : tr === 'mx' ? 'Mexican' : nm(S, tr)}<small>${tr === 'mx' ? 'everyone' : open ? 'open' : tr === me ? 'your train' : 'closed'}</small></span><span class="dmce">${endOf(p, tr)}</span>${open && tr !== 'mx' ? locoSVG(c, 26) : ''}</button>`;
+      })
+      .join('');
+    const W25 = Math.min(innerWidth, 430) - 34,
+      fit25 = n => Math.floor((W25 / n - 13.6) * 2),
+      TL =
+        hand.length > 14
+          ? 66
+          : innerHeight > 760 && !document.documentElement.classList.contains('tv3d')
+            ? hand.length <= 8
+              ? Math.min(144, fit25(4))
+              : hand.length <= 10
+                ? Math.min(120, fit25(5))
+                : hand.length <= 12
+                  ? 94
+                  : 76
+            : hand.length <= 12 && innerHeight > 760
+              ? 94
+              : 76,
+      nt = pv.newTile && pv.newTile.p === me ? pv.newTile.s : null;
+    const tiles = order
+      .map(s => {
+        const ch = chain.get(s),
+          ok = myTurn && canPlay.has(s);
+        return `<button class="dmh${ok ? ' ok' : myTurn ? ' no' : ''}${s === sel ? ' sel' : ''}${ch ? ' ch' : ''}${ch && ch.flip ? ' flip' : ''}${s === nt ? ' newt' : ''}" data-s="${s}" data-a="dm-t" aria-label="${s.replace('-', ' and ')}">${tileSVG(s, TL)}${ch ? `<i>${ch.n}</i>` : ''}</button>`;
+      })
+      .join('');
+    const act = noPlay
+      ? `<div class="dmact">${p.bone && !p.drew ? `<button class="btn pink" data-a="dm-draw">Pick up a tile</button>` : `<button class="btn pink" data-a="dm-pass">Pass</button>`}</div>`
+      : '';
+    paint(
+      el,
+      `<div class="dmph"><div class="dmstat">${pill}<span class="dmpile">Round ${p.round + 1} of ${p.R}<br>Pile ${p.bone} · Score ${p.totals[me]}</span></div>
       <div class="dmtrs">${chips}</div><div class="dmhint">${hint}</div>${act}
       <div class="dmhandh"><b>Your tiles · ${hand.length}</b><button data-a="dm-sort">Sort by ${PH.sort === 'num' ? 'total' : 'number'}</button></div>
-      <div class="dmhand">${tiles}</div></div>`);
+      <div class="dmhand">${tiles}</div></div>`,
+    );
     bindDrag(el);
   }
-  function toast(t) { (L.toast || (() => { }))(t, 1800) }
+  function toast(t) {
+    (L.toast || (() => {}))(t, 1800);
+  }
   function pick(S, s, btn) {
-    const p = S.pub, pv = S.priv || {}, me = L.seat, legal = pv.legal || [];
-    if (p.turn !== me) { toast(`It’s ${(S.names || {})[p.turn] || 'their'}’s turn. You can drag tiles to plan.`); shake(btn); return }
+    const p = S.pub,
+      pv = S.priv || {},
+      me = L.seat,
+      legal = pv.legal || [];
+    if (p.turn !== me) {
+      toast(`It’s ${(S.names || {})[p.turn] || 'their'}’s turn. You can drag tiles to plan.`);
+      shake(btn);
+      return;
+    }
     if (p.busy) return;
-    if (!legal.some(m => m.s === s)) { shake(btn); toast(p.pend ? `That one can’t cover the double ${p.pend.v}` : 'That tile doesn’t fit any open train'); return }
-    PH.sel = PH.sel && PH.sel.s === s ? null : { s, g: p.gid }; L.buzz && L.buzz(8); L.g('sel', { s: PH.sel ? s : null }); phView(document.getElementById('gm'), S);
+    if (!legal.some(m => m.s === s)) {
+      shake(btn);
+      toast(p.pend ? `That one can’t cover the double ${p.pend.v}` : 'That tile doesn’t fit any open train');
+      return;
+    }
+    PH.sel = PH.sel && PH.sel.s === s ? null : { s, g: p.gid };
+    L.buzz && L.buzz(8);
+    L.g('sel', { s: PH.sel ? s : null });
+    phView(document.getElementById('gm'), S);
   }
   function playOn(S, tr) {
-    const pv = S.priv || {}, s = PH.sel && PH.sel.s; if (!s) return false;
-    const m = (pv.legal || []).find(x => x.s === s && x.tr === tr); if (!m) return false;
-    PH.sel = null; L.buzz && L.buzz(T(s)[0] === T(s)[1] ? [12, 30, 12] : 10); L.g('play', { s, tr }); return true;
+    const pv = S.priv || {},
+      s = PH.sel && PH.sel.s;
+    if (!s) return false;
+    const m = (pv.legal || []).find(x => x.s === s && x.tr === tr);
+    if (!m) return false;
+    PH.sel = null;
+    L.buzz && L.buzz(T(s)[0] === T(s)[1] ? [12, 30, 12] : 10);
+    L.g('play', { s, tr });
+    return true;
   }
-  function shake(b) { if (!b) return; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake') }
+  function shake(b) {
+    if (!b) return;
+    b.classList.remove('shake');
+    void b.offsetWidth;
+    b.classList.add('shake');
+  }
 
   /* drag a tile: reorder your hand (plan), or drop it on a glowing train to play it */
   function bindDrag(el) {
-    const hd = el.querySelector('.dmhand'); if (!hd || hd.__dm) return; hd.__dm = 1;
+    const hd = el.querySelector('.dmhand');
+    if (!hd || hd.__dm) return;
+    hd.__dm = 1;
     hd.addEventListener('pointerdown', e => {
-      const b = e.target.closest('.dmh'); if (!b) return;
-      const r = b.getBoundingClientRect(); PH.drag = { b, s: b.dataset.s, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, on: false, id: e.pointerId };
+      const b = e.target.closest('.dmh');
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      PH.drag = {
+        b,
+        s: b.dataset.s,
+        x0: e.clientX,
+        y0: e.clientY,
+        dx: e.clientX - r.left,
+        dy: e.clientY - r.top,
+        on: false,
+        id: e.pointerId,
+      };
     });
     const mv = e => {
-      const d = PH.drag; if (!d || e.pointerId !== d.id) return;
-      if (!d.on) { if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 9) return; d.on = true; d.c = d.b.cloneNode(true); d.c.className = 'dmdragc'; document.body.appendChild(d.c); d.b.classList.add('src'); d.ins = document.createElement('div'); d.ins.className = 'dmins'; document.body.appendChild(d.ins);
-        const S = L.state; if (S && S.pub.turn === L.seat && (S.priv.legal || []).some(m => m.s === d.s) && !(PH.sel && PH.sel.s === d.s)) { PH.sel = { s: d.s, g: S.pub.gid }; L.g('sel', { s: d.s }); el.querySelectorAll('.dmchip').forEach(c => c.classList.toggle('can', (S.priv.legal || []).some(m => m.s === d.s && m.tr === c.dataset.tr))) } }
+      const d = PH.drag;
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.on) {
+        if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 9) return;
+        d.on = true;
+        d.c = d.b.cloneNode(true);
+        d.c.className = 'dmdragc';
+        document.body.appendChild(d.c);
+        d.b.classList.add('src');
+        d.ins = document.createElement('div');
+        d.ins.className = 'dmins';
+        document.body.appendChild(d.ins);
+        const S = L.state;
+        if (
+          S &&
+          S.pub.turn === L.seat &&
+          (S.priv.legal || []).some(m => m.s === d.s) &&
+          !(PH.sel && PH.sel.s === d.s)
+        ) {
+          PH.sel = { s: d.s, g: S.pub.gid };
+          L.g('sel', { s: d.s });
+          el.querySelectorAll('.dmchip').forEach(c =>
+            c.classList.toggle(
+              'can',
+              (S.priv.legal || []).some(m => m.s === d.s && m.tr === c.dataset.tr),
+            ),
+          );
+        }
+      }
       e.preventDefault();
-      d.c.style.left = (e.clientX - d.dx) + 'px'; d.c.style.top = (e.clientY - d.dy - 30) + 'px';
+      d.c.style.left = e.clientX - d.dx + 'px';
+      d.c.style.top = e.clientY - d.dy - 30 + 'px';
       // over a glowing train?
-      const chip = [...el.querySelectorAll('.dmchip.can')].find(c => { const r = c.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY - 30 > r.top - 10 && e.clientY - 30 < r.bottom + 10 });
-      el.querySelectorAll('.dmchip.over').forEach(c => c !== chip && c.classList.remove('over')); if (chip) chip.classList.add('over'); d.chip = chip;
+      const chip = [...el.querySelectorAll('.dmchip.can')].find(c => {
+        const r = c.getBoundingClientRect();
+        return (
+          e.clientX > r.left && e.clientX < r.right && e.clientY - 30 > r.top - 10 && e.clientY - 30 < r.bottom + 10
+        );
+      });
+      el.querySelectorAll('.dmchip.over').forEach(c => c !== chip && c.classList.remove('over'));
+      if (chip) chip.classList.add('over');
+      d.chip = chip;
       // insertion point in the hand
-      const tiles = [...el.querySelectorAll('.dmhand .dmh')].filter(x => x !== d.b); let best = null, bd = 1e9, after = false;
-      for (const t of tiles) { const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dd = Math.hypot(e.clientX - cx, (e.clientY - cy) * 1.6); if (dd < bd) { bd = dd; best = t; after = e.clientX > cx } }
-      if (best && !chip) { const r = best.getBoundingClientRect(); d.ins.style.display = 'block'; d.ins.style.left = ((after ? r.right : r.left) - 2) + 'px'; d.ins.style.top = r.top + 'px'; d.ins.style.height = r.height + 'px'; d.to = { s: best.dataset.s, after } } else { d.ins.style.display = 'none'; d.to = null }
+      const tiles = [...el.querySelectorAll('.dmhand .dmh')].filter(x => x !== d.b);
+      let best = null,
+        bd = 1e9,
+        after = false;
+      for (const t of tiles) {
+        const r = t.getBoundingClientRect(),
+          cx = r.left + r.width / 2,
+          cy = r.top + r.height / 2,
+          dd = Math.hypot(e.clientX - cx, (e.clientY - cy) * 1.6);
+        if (dd < bd) {
+          bd = dd;
+          best = t;
+          after = e.clientX > cx;
+        }
+      }
+      if (best && !chip) {
+        const r = best.getBoundingClientRect();
+        d.ins.style.display = 'block';
+        d.ins.style.left = (after ? r.right : r.left) - 2 + 'px';
+        d.ins.style.top = r.top + 'px';
+        d.ins.style.height = r.height + 'px';
+        d.to = { s: best.dataset.s, after };
+      } else {
+        d.ins.style.display = 'none';
+        d.to = null;
+      }
     };
     const up = e => {
-      const d = PH.drag; if (!d || e.pointerId !== d.id) return; PH.drag = null;
+      const d = PH.drag;
+      if (!d || e.pointerId !== d.id) return;
+      PH.drag = null;
       if (!d.on) return; // a tap: the click handler picks it
       PH.swallow = Date.now() + 450;
-      d.c.remove(); d.ins.remove(); d.b.classList.remove('src');
-      const S = L.state; if (!S) return;
-      if (d.chip) { if (playOn(S, d.chip.dataset.tr)) return }
-      if (d.to) { const o = handOrder(S, (S.priv || {}).hand || []).filter(x => x !== d.s); let i = o.indexOf(d.to.s); if (i < 0) i = o.length; else if (d.to.after) i++; o.splice(i, 0, d.s); setOrd(S, o) }
+      d.c.remove();
+      d.ins.remove();
+      d.b.classList.remove('src');
+      const S = L.state;
+      if (!S) return;
+      if (d.chip) {
+        if (playOn(S, d.chip.dataset.tr)) return;
+      }
+      if (d.to) {
+        const o = handOrder(S, (S.priv || {}).hand || []).filter(x => x !== d.s);
+        let i = o.indexOf(d.to.s);
+        if (i < 0) i = o.length;
+        else if (d.to.after) i++;
+        o.splice(i, 0, d.s);
+        setOrd(S, o);
+      }
       phView(document.getElementById('gm'), S);
     };
-    window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-    hd.addEventListener('touchmove', e => { if (PH.drag && PH.drag.on) e.preventDefault() }, { passive: false });
+    window.addEventListener('pointermove', mv, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    hd.addEventListener(
+      'touchmove',
+      e => {
+        if (PH.drag && PH.drag.on) e.preventDefault();
+      },
+      { passive: false },
+    );
   }
 
   L.game('tvdom', {
-    title: 'Dominos', hideHost: true, noBubble: true, noLeadBan: true,
-    tv(el, S) { try { tvView(el, S) } catch (e) { console.error(e) } },
-    ph(el, S) { phView(el, S) },
+    title: 'Dominos',
+    hideHost: true,
+    noBubble: true,
+    noLeadBan: true,
+    tv(el, S) {
+      try {
+        tvView(el, S);
+      } catch (e) {
+        console.error(e);
+      }
+    },
+    ph(el, S) {
+      phView(el, S);
+    },
     act(a, b, S) {
       if (a === 'dm-r') L.g('rounds', { v: +b.dataset.v });
       if (a === 'dm-go') L.g('go');
       if (a === 'dm-next') L.g('next');
-      if (a === 'dm-draw') { PH.sel = null; L.g('draw') }
-      if (a === 'dm-pass') { PH.sel = null; L.g('pass') }
-      if (a === 'dm-sort') { PH.sort = PH.sort === 'num' ? 'tot' : 'num'; try { localStorage.setItem('gn-dm-sort', PH.sort); localStorage.removeItem(ordKey(S)) } catch (_) { } phView(document.getElementById('gm'), S) }
-      if (a === 'dm-t') { if (Date.now() < PH.swallow) return; pick(S, b.dataset.s, b) }
-      if (a === 'dm-tr') { if (Date.now() < PH.swallow) return; if (!PH.sel) { if (S.pub.turn === L.seat) toast('Tap a tile first'); return } if (!playOn(S, b.dataset.tr)) { shake(b); toast('That tile doesn’t fit there') } }
+      if (a === 'dm-draw') {
+        PH.sel = null;
+        L.g('draw');
+      }
+      if (a === 'dm-pass') {
+        PH.sel = null;
+        L.g('pass');
+      }
+      if (a === 'dm-sort') {
+        PH.sort = PH.sort === 'num' ? 'tot' : 'num';
+        try {
+          localStorage.setItem('gn-dm-sort', PH.sort);
+          localStorage.removeItem(ordKey(S));
+        } catch (error) {
+          report(error);
+        }
+        phView(document.getElementById('gm'), S);
+      }
+      if (a === 'dm-t') {
+        if (Date.now() < PH.swallow) return;
+        pick(S, b.dataset.s, b);
+      }
+      if (a === 'dm-tr') {
+        if (Date.now() < PH.swallow) return;
+        if (!PH.sel) {
+          if (S.pub.turn === L.seat) toast('Tap a tile first');
+          return;
+        }
+        if (!playOn(S, b.dataset.tr)) {
+          shake(b);
+          toast('That tile doesn’t fit there');
+        }
+      }
     },
   });
 })();

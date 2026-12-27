@@ -258,7 +258,10 @@ async function fbDb(rk) {
       const k = p.split('/');
       return k.length % 2 ? root.collection(k[0]) : root.collection(k[0]).doc(k[1]);
     };
-    /* Firestore has no arrays inside arrays and no undefined: wrap inner arrays as {_a:[...]} on the way in, unwrap on the way out */
+    /*
+     * Firestore has no arrays inside arrays and no undefined: wrap inner arrays as {_a:[...]} on the
+     * way in, unwrap on the way out
+     */
     const enc = (v, inA) =>
       v === undefined
         ? null

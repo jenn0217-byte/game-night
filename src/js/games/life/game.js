@@ -1,8 +1,17 @@
 /* LIFE PATH */
-/* toy board. Cream raised track with colored spaces (green Pay Day, gold/orange money, blue Life, pink babies, red STOP), scenery and landmark buildings, plastic minivans with peg people, a real spinner with a flapper, and dealt cards for every event. Rules and the saved-game shape are unchanged from. */
-/* spaces: $ money, L life tile, P pay day, B baby, T twins, G graduation stop, M wedding stop, H house stop, R retire,
-   J pay whoever has that job (txt|career|amt), D taxes due (to the Accountant), A damage insurance covers (txt|car/home|amt),
-   F you're fired, K mid-life crisis, N night school (optional) */
+/*
+ * toy board. Cream raised track with colored spaces (green Pay Day, gold/orange money, blue Life,
+ * pink babies, red STOP), scenery and landmark buildings, plastic minivans with peg people, a real
+ * spinner with a flapper, and dealt cards for every event. Rules and the saved-game shape are
+ * unchanged from.
+ */
+/*
+ * spaces: $ money, L life tile, P pay day, B baby, T twins, G graduation stop, M wedding stop, H
+ * house stop, R retire,
+ *    J pay whoever has that job (txt|career|amt), D taxes due (to the Accountant), A damage insurance
+ *    covers (txt|car/home|amt),
+ *    F you're fired, K mid-life crisis, N night school (optional)
+ */
 const LP_SP = [
   '$-5|Buy textbooks',
   'L|Make the dean’s list',
@@ -1271,7 +1280,10 @@ function lpOfferSheet(g, flip) {
   }
   return '';
 }
-/* a player's card: career, salary, house, and every Life tile by name (values stay hidden until both retire, like the real game) */
+/*
+ * a player's card: career, salary, house, and every Life tile by name (values stay hidden until both
+ * retire, like the real game)
+ */
 function lpTilesSheet(g, p) {
   const v = g.pl[p],
     mine = p === me,

@@ -1,4 +1,10 @@
-/* Design box 100 x 185, top anchored; taller screens show more floor, shorter ones scale the whole scene down. Ball world: X lateral, Y height, D depth (world units = screen units at the ball). s=1/(1+D/ZU); x=50+X*s; y=y0+(c-Y)*s (fitted to GP's throw, residual ~1 unit). Game: 2 rounds of 45 s each, +1 a basket, total wins. Normal or Moving hoop. After both play a round, both rounds replay together (dimmed, skip button). */
+/*
+ * Design box 100 x 185, top anchored; taller screens show more floor, shorter ones scale the whole
+ * scene down. Ball world: X lateral, Y height, D depth (world units = screen units at the ball).
+ * s=1/(1+D/ZU); x=50+X*s; y=y0+(c-Y)*s (fitted to GP's throw, residual ~1 unit). Game: 2 rounds of 45
+ * s each, +1 a basket, total wins. Normal or Moving hoop. After both play a round, both rounds replay
+ * together (dimmed, skip button).
+ */
 const HB = {
   T: 45,
   NR: 2,
@@ -32,7 +38,10 @@ const hbP = (X, Y, D) => {
   return [50 + X * s, HB.y0 + (HB.c - Y) * s, s];
 };
 const hbFloor = D => HB.hg * Math.max(0, Math.min(1.35, D / HB.Dr));
-/* still for 6 s, eases in, crosses in 4 s, a bit quicker (3.25 s) for the last 11 s. Phase = integral of a ramped frequency, so no jumps. */
+/*
+ * still for 6 s, eases in, crosses in 4 s, a bit quicker (3.25 s) for the last 11 s. Phase = integral
+ * of a ramped frequency, so no jumps.
+ */
 const hbPh = t => {
   const a = 6,
     b = 10,

@@ -515,7 +515,11 @@ TCVD.cornhole = {
   },
 };
 
-/* Backyard with fence and trees, mowed lawn, a real painted board with legs and a deep hole, stitched bean bags in each player's colour, your next bag waiting at the bottom. Game rules and syncing unchanged. */
+/*
+ * Backyard with fence and trees, mowed lawn, a real painted board with legs and a deep hole, stitched
+ * bean bags in each player's colour, your next bag waiting at the bottom. Game rules and syncing
+ * unchanged.
+ */
 (() => {
   const D = TCVD.cornhole;
   function sh(h, f) {

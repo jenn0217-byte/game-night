@@ -1,4 +1,10 @@
-/* TV: our own 9-hole course in a park (three.js): felt, wooden rails, bumpers, hills, sand, a duck pond and a windmill; the camera sits behind your ball, the putter swings back as you hold, and follows the ball. Phones: a little map of the hole, arrows to turn, then hold the big button and swing the phone like a putter (swipe up with no motion). The server rolls the ball and sends the path, so every screen shows the same putt. */
+/*
+ * TV: our own 9-hole course in a park (three.js): felt, wooden rails, bumpers, hills, sand, a duck
+ * pond and a windmill; the camera sits behind your ball, the putter swings back as you hold, and
+ * follows the ball. Phones: a little map of the hole, arrows to turn, then hold the big button and
+ * swing the phone like a putter (swipe up with no motion). The server rolls the ball and sends the
+ * path, so every screen shows the same putt.
+ */
 (function () {
   const { esc } = L, K = window.SWK; if (!K) return;
   const { paint, clamp, colOf } = K;
@@ -30,7 +36,7 @@
 .gfprompt.go{background:#FFC1DA}.gfprompt.go .ph{animation:gfswing .9s ease-in-out infinite;transform-origin:50% 0}
 .gfpop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFC1DA;-webkit-text-stroke:9px #0d2a1f;paint-order:stroke fill;text-shadow:0 10px 0 rgba(0,0,0,.3);white-space:nowrap;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1) both}
 .gfpop.small{font-size:110px;color:#fff}.gfpop.big{color:#ff5fa2;font-size:170px}.gfpop.water{color:#7fd0ff;font-size:120px}
-body:has(.p2ttl,.n3ttl,.d3ttl) .gftitle{opacity:0!important;animation:none} /* sp51 one title at a time */
+body:has(.p2ttl,.n3ttl,.d3ttl) .gftitle{opacity:0!important;animation:none} /* one title at a time */
 .gftitle{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);text-align:center;color:#fff;animation:gfup2 .5s both}
 .gftitle small{display:block;font-size:34px;font-weight:900;letter-spacing:.15em;opacity:.9;text-shadow:0 3px 0 rgba(0,0,0,.35)}.gftitle b{display:block;font-size:110px;font-weight:900;-webkit-text-stroke:8px #0d2a1f;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.3)}
 .gftitle span{display:inline-block;margin-top:8px;padding:8px 26px;border-radius:999px;background:#FFC1DA;color:#0d2a1f;font-size:36px;font-weight:900}
@@ -59,7 +65,12 @@ body:has(.p2ttl,.n3ttl,.d3ttl) .gftitle{opacity:0!important;animation:none} /* s
   let W = null;
   window.__gf = () => W;
   const wpos = (T, h, x, y, lift) => new T.Vector3(x, height(h, x, y) + (lift || 0), -y);
-  /* Blender-made obstacles in the approved look. Models come from /art/golf/*.glb (golf-dec03/blender); each material is named k|#RRGGBB|flags and rebuilt here as a 3-step toon ramp + screen-space inverted-hull outline + gloss dot. Only the art changes: hole shapes, the windmill clock and every collision stay exactly as before. */
+  /*
+   * Blender-made obstacles in the approved look. Models come from /art/golf/*.glb
+   * (golf-dec03/blender); each material is named k|#RRGGBB|flags and rebuilt here as a 3-step toon
+   * ramp + screen-space inverted-hull outline + gloss dot. Only the art changes: hole shapes, the
+   * windmill clock and every collision stay exactly as before.
+   */
   const GA = { ok: false, ld: null, glb: {}, mats: {}, hull: new WeakMap(), anim: [] };
   GA.load = T => GA.ld || (GA.ld = Promise.all([import('./vendor/clue3d/GLTFLoader.js'), import('./vendor/clue3d/BufferGeometryUtils.js')]).then(([GL, BU]) => {
     GA.T = T; GA.BU = BU; const ld = new GL.GLTFLoader();
@@ -171,7 +182,12 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       else if (nf++ % 3 === 0) put(rnd() < .75 ? 'P_bush' : 'P_rock', o.position.x, o.position.z, 1 + rnd() * .6);
     }
   };
-  /* course themes on the TV. Sunny Park (the Blender trees) and Christmas Village (snow, gingerbread house with a peppermint pinwheel, snowmen / peppermint / present bumpers, icy pond with penguins, snowy village, falling snow). Art only: every hole shape, bumper circle, windmill clock and collision is exactly the server's. */
+  /*
+   * course themes on the TV. Sunny Park (the Blender trees) and Christmas Village (snow, gingerbread
+   * house with a peppermint pinwheel, snowmen / peppermint / present bumpers, icy pond with penguins,
+   * snowy village, falling snow). Art only: every hole shape, bumper circle, windmill clock and
+   * collision is exactly the server's.
+   */
   GA.X = { course: null, sc: {}, flakes: null };
   GA.ld2 = null;
   GA.load2 = T => GA.ld2 || (GA.ld2 = GA.load(T).then(() => import('./vendor/clue3d/GLTFLoader.js')).then(GL => {
@@ -309,7 +325,12 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     tick0(t); for (const a of GA.anim) if (a.peng) a.ducks.forEach((d, i) => { d.rotation.z = 0; d.rotation.x = Math.sin(t * 5 + i) * .06; d.position.y = .004 + Math.abs(Math.sin(t * 5 + i)) * .004 });
     const f = GA.X.flakes; if (f && f.visible !== false && GA.X.course === 'xmas') { const p = f.geometry.attributes.position, A = p.array; for (let i = 0; i < A.length; i += 3) { A[i + 1] -= .006 + (i % 7) * .0006; A[i] += Math.sin(t + i) * .0015; if (A[i + 1] < -.1) A[i + 1] = 7 } p.needsUpdate = true; if (W && W.camL) { f.position.x = W.camL.x; f.position.z = W.camL.z + 4 } }
   };
-  /* real light instead of painted light. Lit Physical materials (roughness ~.4, clear coat on glossy parts, emissive glow parts), a studio environment map so gloss has something to reflect, contact shadows from the sun, per-part vertical gradient (top x1.1, bottom x.84) and a thinner outline in a deep shade of each part's own colour instead of one dark ink. */
+  /*
+   * real light instead of painted light. Lit Physical materials (roughness ~.4, clear coat on glossy
+   * parts, emissive glow parts), a studio environment map so gloss has something to reflect, contact
+   * shadows from the sun, per-part vertical gradient (top x1.1, bottom x.84) and a thinner outline in
+   * a deep shade of each part's own colour instead of one dark ink.
+   */
   GA.prem = { mats: {}, ink: {}, env: null }; GA.PX = 1.9;
   GA.envFor = (R, scene) => { // studio reflections for OUR pieces only (felt, grass and snow keep the scene's own light)
     if (GA.prem.env || GA.prem.envL) return; GA.prem.envL = 1;
@@ -348,7 +369,14 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     for (const [o, h] of add) o.add(h);
     return root;
   };
-  /* golfprem2: hand-finished trim on every hole, both themes. Christmas: twinkling string lights on a sagging wire along the outside of every rail, a red tee mat with white trim and a gold star, a gold cup ring, a gold star on the flag pole, glints sparkling on the snow. Sunny Park: flower borders along the outside of the rails, butterflies, a cream tee mat with green trim, gold cup ring and pole ball. Art only: nothing here touches the felt edges, the server's collision or the camera. */
+  /*
+   * golfprem2: hand-finished trim on every hole, both themes. Christmas: twinkling string lights on a
+   * sagging wire along the outside of every rail, a red tee mat with white trim and a gold star, a
+   * gold cup ring, a gold star on the flag pole, glints sparkling on the snow. Sunny Park: flower
+   * borders along the outside of the rails, butterflies, a cream tee mat with green trim, gold cup
+   * ring and pole ball. Art only: nothing here touches the felt edges, the server's collision or the
+   * camera.
+   */
   GA.trimA = null;
   GA.glowTex = () => {
     if (GA._glow) return GA._glow; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
@@ -500,7 +528,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (A.top) A.top.rotation.y = t * .9;
     for (const F of A.flies) { const a = t * .5 + F.ph; F.bf.position.set(F.x + Math.cos(a) * .35, F.z + Math.sin(t * 1.7 + F.ph) * .06, -(F.y + Math.sin(a * 1.3) * .25)); F.bf.rotation.y = -a + Math.PI; const fl = Math.sin(t * 16 + F.ph) * .9; F.wl.rotation.x = 0; F.wl.rotation.z = 0; F.wl.rotation.y = 0; F.wl.rotation.set(fl, 0, 0); F.wr.rotation.set(-fl, 0, 0) }
   };
-  /* the course grounds round the hole you play. Other holes of the course (raised felt, rails, cups, waving flags, a spinning windmill, bumpers), a paved path looping past them with lamps and benches, a clubhouse with a striped awning and a big sign, a giant golf ball on a tee, and a waterfall (park) or a skating pond with penguins (Christmas). Scenery only: nothing here is part of the hole you play. */
+  /*
+   * the course grounds round the hole you play. Other holes of the course (raised felt, rails, cups,
+   * waving flags, a spinning windmill, bumpers), a paved path looping past them with lamps and
+   * benches, a clubhouse with a striped awning and a big sign, a giant golf ball on a tee, and a
+   * waterfall (park) or a skating pond with penguins (Christmas). Scenery only: nothing here is part
+   * of the hole you play.
+   */
   GA.G = { live: [] };
   // course layout (world x, z; the hole you play sits in x -3.6..3.6, z 0..-8.5 and stays clear)
   GA.L = {
@@ -736,9 +770,20 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (L.ball) L.ball.rotation.y = t * .25;
     }
   };
-  /* all 9 real holes of the course laid out in three rows with paved walks round and between every green, like a real mini golf course. The hole you play is still built at the origin exactly as before (same physics, swing and windmill clock); the whole course is slid so that hole sits in its own spot, and the other 8 holes are drawn as scenery. */
+  /*
+   * all 9 real holes of the course laid out in three rows with paved walks round and between every
+   * green, like a real mini golf course. The hole you play is still built at the origin exactly as
+   * before (same physics, swing and windmill clock); the whole course is slid so that hole sits in
+   * its own spot, and the other 8 holes are drawn as scenery.
+   */
   GA.HD = {"park":[{"course":"park","name":"Straight Start","par":2,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":5}],"loops":[[[-0.6,0],[0.6,0],[0.6,5],[-0.6,5]]],"tee":[0,0.5],"cup":[0,4.3]},{"course":"park","name":"Dogleg Right","par":2,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":4},{"x0":0.6,"x1":3.4,"y0":2.8,"y1":4}],"loops":[[[-0.6,0],[0.6,0],[0.6,2.8],[3.4,2.8],[3.4,4],[-0.6,4]]],"tee":[0,0.5],"cup":[2.85,3.4],"bump":[[-0.2,3.6,0.12]]},{"course":"park","name":"Bumper Garden","par":3,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":6}],"loops":[[[-0.9,0],[0.9,0],[0.9,6],[-0.9,6]]],"tee":[0,0.5],"cup":[0,5.4],"bump":[[0,2,0.15],[-0.45,3,0.12],[0.45,3,0.12],[0,4,0.15],[-0.6,4.6,0.1],[0.6,4.6,0.1]]},{"course":"park","name":"Hill Top","par":2,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.5}],"loops":[[[-0.7,0],[0.7,0],[0.7,5.5],[-0.7,5.5]]],"tee":[0,0.5],"cup":[0,4.9],"hills":[[0,2.8,0.13,0.5]]},{"course":"park","name":"Windmill","par":3,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":7}],"loops":[[[-0.7,0],[0.7,0],[0.7,7],[-0.7,7]]],"lines":[[[-0.7,3.2],[-0.15,3.2],[-0.15,3.9],[-0.7,3.9]],[[0.7,3.2],[0.15,3.2],[0.15,3.9],[0.7,3.9]]],"tee":[0,0.5],"cup":[0.2,6.2],"mill":{"y":3.2,"g0":-0.15,"g1":0.15,"w":1.6}},{"course":"park","name":"Duck Pond","par":3,"felt":[{"x0":-1,"x1":1,"y0":0,"y1":6.5}],"loops":[[[-1,0],[1,0],[1,6.5],[-1,6.5]]],"tee":[0.3,0.5],"cup":[0.4,5.8],"bump":[[-0.2,4.6,0.12]],"water":[{"x0":-0.55,"x1":1,"y0":2.6,"y1":3.7}]},{"course":"park","name":"Sand Corner","par":3,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":3.2},{"x0":0.6,"x1":3.6,"y0":2.2,"y1":3.2},{"x0":2.4,"x1":3.6,"y0":3.2,"y1":6.2}],"loops":[[[-0.6,0],[0.6,0],[0.6,2.2],[3.6,2.2],[3.6,6.2],[2.4,6.2],[2.4,3.2],[-0.6,3.2]]],"tee":[0,0.5],"cup":[3,5.6],"sand":[{"x0":2.6,"x1":3.6,"y0":2.2,"y1":3}],"hills":[[3,4.3,-0.05,0.35]]},{"course":"park","name":"Volcano","par":3,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":6}],"loops":[[[-0.9,0],[0.9,0],[0.9,6],[-0.9,6]]],"tee":[0,0.5],"cup":[0,4.5],"bump":[[-0.5,2.4,0.12],[0.5,2.4,0.12]],"hills":[[0,4.5,0.11,0.42],[0,4.5,-0.035,0.09]]},{"course":"park","name":"Grand Finale","par":4,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":8}],"loops":[[[-0.9,0],[0.9,0],[0.9,8],[-0.9,8]]],"lines":[[[-0.12,2.5],[0.12,2.5],[0.12,5],[-0.12,5],[-0.12,2.5]]],"tee":[0,0.5],"cup":[0,7.4],"bump":[[-0.25,7.1,0.1],[0.25,7.1,0.1],[0,6.75,0.1]],"sand":[{"x0":0.2,"x1":0.9,"y0":3.2,"y1":4.2}],"water":[{"x0":-0.9,"x1":-0.35,"y0":5.6,"y1":6.2}],"hills":[[-0.5,3.7,0.08,0.3]]}],"xmas":[{"course":"xmas","name":"Candy Cane Lane","par":2,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.5}],"loops":[[[-0.7,0],[0.7,0],[0.7,5.5],[-0.7,5.5]]],"tee":[0,0.5],"cup":[0,4.9],"bump":[[-0.38,2.2,0.09],[0.38,3.4,0.09]]},{"course":"xmas","name":"Snowman Slalom","par":3,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":6.5}],"loops":[[[-0.9,0],[0.9,0],[0.9,6.5],[-0.9,6.5]]],"tee":[0,0.5],"cup":[0.3,5.8],"bump":[[-0.4,2,0.14],[0.4,3.2,0.14],[-0.4,4.4,0.14]]},{"course":"xmas","name":"Gingerbread House","par":3,"felt":[{"x0":-0.75,"x1":0.75,"y0":0,"y1":7.2}],"loops":[[[-0.75,0],[0.75,0],[0.75,7.2],[-0.75,7.2]]],"lines":[[[-0.75,3.6],[-0.15,3.6],[-0.15,4.3],[-0.75,4.3]],[[0.75,3.6],[0.15,3.6],[0.15,4.3],[0.75,4.3]]],"tee":[0,0.5],"cup":[-0.25,6.4],"mill":{"y":3.6,"g0":-0.15,"g1":0.15,"w":1.3}},{"course":"xmas","name":"Frozen Pond","par":3,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":4},{"x0":-3.4,"x1":-0.6,"y0":2.8,"y1":4}],"loops":[[[-0.6,0],[0.6,0],[0.6,4],[-3.4,4],[-3.4,2.8],[-0.6,2.8]]],"tee":[0,0.5],"cup":[-2.85,3.45],"water":[{"x0":-2.3,"x1":-1.3,"y0":2.8,"y1":3.25}]},{"course":"xmas","name":"Sled Hill","par":2,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":6}],"loops":[[[-0.7,0],[0.7,0],[0.7,6],[-0.7,6]]],"tee":[0,0.5],"cup":[0,5.3],"hills":[[-0.3,2.5,0.1,0.4],[0.3,3.7,0.1,0.4]]},{"course":"xmas","name":"Snow Drift Corner","par":3,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":3.4},{"x0":0.6,"x1":3.2,"y0":2.2,"y1":3.4}],"loops":[[[-0.6,0],[0.6,0],[0.6,2.2],[3.2,2.2],[3.2,3.4],[-0.6,3.4]]],"tee":[0,0.5],"cup":[2.65,2.85],"sand":[{"x0":1.3,"x1":2.1,"y0":2.2,"y1":2.75},{"x0":-0.6,"x1":-0.05,"y0":2.7,"y1":3.4}]},{"course":"xmas","name":"Santa's Chimney","par":3,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":6}],"loops":[[[-0.9,0],[0.9,0],[0.9,6],[-0.9,6]]],"tee":[0,0.5],"cup":[0,4.6],"bump":[[-0.45,3,0.11],[0.45,3,0.11],[0,2.1,0.1]],"hills":[[0,4.6,0.09,0.4],[0,4.6,-0.03,0.09]]},{"course":"xmas","name":"Reindeer Run","par":3,"felt":[{"x0":-1,"x1":1,"y0":0,"y1":6.5}],"loops":[[[-1,0],[1,0],[1,6.5],[-1,6.5]]],"lines":[[[-0.1,1.8],[0.1,1.8],[0.1,4.2],[-0.1,4.2],[-0.1,1.8]]],"tee":[0,0.5],"cup":[0.2,5.7],"bump":[[-0.55,3,0.1]],"water":[{"x0":0.45,"x1":1,"y0":2.4,"y1":3.4}]},{"course":"xmas","name":"North Pole Finale","par":4,"felt":[{"x0":-0.9,"x1":0.9,"y0":0,"y1":8.5}],"loops":[[[-0.9,0],[0.9,0],[0.9,8.5],[-0.9,8.5]]],"tee":[0,0.5],"cup":[0,7.8],"bump":[[-0.25,7.5,0.1],[0.25,7.5,0.1],[0,7.15,0.1]],"sand":[{"x0":-0.9,"x1":-0.3,"y0":3,"y1":4}],"water":[{"x0":0.35,"x1":0.9,"y0":5.4,"y1":6}],"hills":[[0.4,3.5,0.08,0.3]]}]};
-  /* greens turned at their own angles, rows bowed and staggered, walks traced down the middle of the grass between greens so they curve with them, and a rounded fringe with a stone edge round every green so the shapes read soft like the reference courses. The hole you play keeps its exact felt and rails (physics untouched); the whole course is turned and slid so that hole sits square in front of you. */
+  /*
+   * greens turned at their own angles, rows bowed and staggered, walks traced down the middle of the
+   * grass between greens so they curve with them, and a rounded fringe with a stone edge round every
+   * green so the shapes read soft like the reference courses. The hole you play keeps its exact felt
+   * and rails (physics untouched); the whole course is turned and slid so that hole sits square in
+   * front of you.
+   */
   GA.CAVE = { 'Straight Start': 2.5, 'Candy Cane Lane': 2.8 }; // the green that runs through the rock tunnel (centre y on the green)
   GA.xtra = h => (h.mill ? [{ x0: -h.mill.w / 2, x1: h.mill.w / 2, y0: h.mill.y - .2, y1: h.mill.y + .9 }] : []).concat(GA.CAVE[h.name] != null ? [{ x0: -2.2, x1: 2.2, y0: GA.CAVE[h.name] - 1.3, y1: GA.CAVE[h.name] + 1.3 }] : []);
   GA.slotD = (s, h, x, z) => { const c = Math.cos(s.rot), n = Math.sin(s.rot), dx = x - s.X, dz = z - s.Z, lx = dx * c - dz * n, ly = -(dx * n + dz * c); let d = 1e9;
@@ -945,7 +990,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (GA.X.flakes && GA.X.flakes.parent !== scene) scene.add(GA.X.flakes);
     const gnd = GA.X.ground; if (gnd && !gnd.userData.big) { gnd.userData.big = 1; gnd.scale.set(2.4, 2.4, 1); for (const t of [GA.X.grassT, GA.X.snowT, gnd.material.map]) if (t && !t.userData.big) { t.userData.big = 1; t.repeat.multiplyScalar(2.4) } }
   };
-  /* four more course themes on the TV: Pirate Cove, Neon Nights (indoors), Dino Valley and Moon Base. Each gets its own world (ground, sky, light, walks, the other 8 holes, Blender props from /art/golf/<course>.glb) and its own look for the new pieces: timed gates, moving bumpers, teleport pipes, speed pads and slick ground. Every shape, circle, gate clock and mover path is the server's; this file only draws them on the same clock as the windmill. */
+  /*
+   * four more course themes on the TV: Pirate Cove, Neon Nights (indoors), Dino Valley and Moon Base.
+   * Each gets its own world (ground, sky, light, walks, the other 8 holes, Blender props from
+   * /art/golf/<course>.glb) and its own look for the new pieces: timed gates, moving bumpers,
+   * teleport pipes, speed pads and slick ground. Every shape, circle, gate clock and mover path is
+   * the server's; this file only draws them on the same clock as the windmill.
+   */
   GA.HD2 = {"pirate":[{"course":"pirate","name":"Gangplank","par":3,"surf":"sand","felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.4},{"x0":0.7,"x1":2.6,"y0":4.2,"y1":5.4}],"loops":[[[-0.7,0],[0.7,0],[0.7,4.2],[2.6,4.2],[2.6,5.4],[-0.7,5.4]]],"water":[{"x0":-0.7,"x1":-0.2,"y0":1.5,"y1":4},{"x0":0.2,"x1":0.7,"y0":1.5,"y1":4}],"lines":[[[-0.2,1.5],[-0.2,2.3]],[[0.2,3.2],[0.2,4]]],"coins":[[0,2.1],[0,3.5],[1.2,4.8]],"via":[[0,4.8]],"tee":[0,0.5],"cup":[2,4.8]},{"course":"pirate","name":"Low Tide","par":3,"surf":"sand","felt":[{"x0":-1.2,"x1":1.2,"y0":0,"y1":4.7},{"x0":1.2,"x1":3.2,"y0":3.4,"y1":4.7},{"x0":2,"x1":3.2,"y0":4.7,"y1":6.4}],"loops":[[[-1.2,0],[1.2,0],[1.2,3.4],[3.2,3.4],[3.2,6.4],[2,6.4],[2,4.7],[-1.2,4.7]]],"tide":{"r":[{"x0":-0.5,"x1":1.2,"y0":1.3,"y1":3.4}],"per":10,"low":0.5,"off":0},"movers":[{"p0":[2.15,5.3],"p1":[3.05,5.3],"r":0.07,"per":3.2,"off":0},{"p0":[-0.85,2.2],"p1":[-0.85,3.8],"r":0.07,"per":3.6,"off":0.5}],"coins":[[0.35,2.6],[-0.85,1.4],[1.9,4.05]],"via":[[0,4.05],[2.6,4.05]],"tee":[0.5,0.5],"cup":[2.6,5.9]},{"course":"pirate","name":"Rocking Deck","par":3,"surf":"deck","felt":[{"x0":-1,"x1":1,"y0":0,"y1":6.5}],"loops":[[[-1,0],[1,0],[1,6.5],[-1,6.5]]],"tilt":{"per":4.5,"amp":0.38,"off":0},"bump":[[0,3.2,0.13]],"movers":[{"p0":[-0.8,2.1],"p1":[0.8,2.1],"r":0.06,"per":4.5,"off":0},{"p0":[-0.8,4.3],"p1":[0.8,4.3],"r":0.06,"per":4.5,"off":0}],"coins":[[-0.6,2.8],[0.6,3.7],[0,5]],"tee":[0,0.5],"cup":[0.3,5.8]},{"course":"pirate","name":"Cannon Shot","par":3,"surf":"deck","felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":3},{"x0":0.6,"x1":1.4,"y0":1.6,"y1":3},{"x0":1.4,"x1":2.8,"y0":1.6,"y1":6.6}],"loops":[[[-0.6,0],[0.6,0],[0.6,1.6],[2.8,1.6],[2.8,6.6],[1.4,6.6],[1.4,3],[-0.6,3]]],"bump":[[1.8,4.2,0.09],[2.4,4.9,0.09]],"coins":[[0,1.6],[2.1,3.2],[1.7,5.4]],"tee":[0,0.5],"cup":[2.1,5.9]},{"course":"pirate","name":"Barrel Roll","par":3,"surf":"sand","felt":[{"x0":-1,"x1":1,"y0":0,"y1":6.5},{"x0":-2.6,"x1":-1,"y0":5.3,"y1":6.5}],"loops":[[[-1,0],[1,0],[1,6.5],[-2.6,6.5],[-2.6,5.3],[-1,5.3]]],"movers":[{"p0":[-0.85,5.3],"p1":[0.85,1.5],"r":0.1,"per":3,"off":0,"saw":1},{"p0":[-0.85,5.3],"p1":[0.85,1.5],"r":0.1,"per":3,"off":0.3333333333333333,"saw":1},{"p0":[-0.85,5.3],"p1":[0.85,1.5],"r":0.1,"per":3,"off":0.6666666666666666,"saw":1}],"bump":[[0.6,4.4,0.1]],"coins":[[-0.5,2.5],[0.4,3.5],[-1.8,5.9]],"via":[[0,5.9]],"tee":[0,0.5],"cup":[-2,5.9]},{"course":"pirate","name":"Shark Lagoon","par":4,"surf":"sand","felt":[{"x0":-1,"x1":1.4,"y0":0,"y1":6}],"loops":[[[-1,0],[1.4,0],[1.4,6],[-1,6]]],"water":[{"x0":-1,"x1":-0.7,"y0":0,"y1":1.6},{"x0":0.7,"x1":1.4,"y0":0,"y1":1.6},{"x0":-1,"x1":-0.15,"y0":1.6,"y1":2.4},{"x0":0.15,"x1":1.4,"y0":1.6,"y1":2.4},{"x0":1,"x1":1.4,"y0":2.4,"y1":3.8},{"x0":-1,"x1":0.55,"y0":3.8,"y1":4.6},{"x0":0.85,"x1":1.4,"y0":3.8,"y1":4.6},{"x0":-1,"x1":-0.2,"y0":4.6,"y1":6}],"coins":[[0,2],[-0.6,3.1],[0.7,4.2]],"tee":[0,0.5],"cup":[0.6,5.4]},{"course":"pirate","name":"Treasure Island","par":3,"surf":"sand","felt":[{"x0":-1.5,"x1":1.5,"y0":0,"y1":5.4}],"loops":[[[-1.5,0],[1.5,0],[1.5,5.4],[-1.5,5.4]],[[-0.55,2],[0.55,2],[0.55,3.4],[-0.55,3.4]]],"water":[{"x0":-0.85,"x1":0.85,"y0":1.7,"y1":2},{"x0":-0.85,"x1":0.85,"y0":3.4,"y1":3.7},{"x0":-0.85,"x1":-0.55,"y0":2,"y1":3.4},{"x0":0.55,"x1":0.85,"y0":2,"y1":3.4}],"bump":[[1.1,2.7,0.1]],"coins":[[-0.35,4.6],[0.35,4.6],[0,4.95],[0,4.25]],"tee":[-1.1,0.5],"cup":[0,4.6]},{"course":"pirate","name":"Skull Cave","par":3,"surf":"sand","felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.2},{"x0":-0.7,"x1":2.6,"y0":5.2,"y1":6.4}],"loops":[[[-0.7,0],[0.7,0],[0.7,5.2],[2.6,5.2],[2.6,6.4],[-0.7,6.4]]],"lines":[[[-0.7,2.4],[-0.18,2.4]],[[0.18,2.4],[0.7,2.4]],[[-0.7,4.6],[-0.45,4.6]],[[-0.25,4.6],[0.25,4.6]],[[0.45,4.6],[0.7,4.6]]],"gates":[{"a":[-0.18,2.4],"b":[0.18,2.4],"per":2.6,"open":0.55,"off":0,"kind":"jaw"}],"coins":[[0,1.6],[0,3.5],[1.2,5.8]],"via":[[0,5.8]],"tee":[0,0.5],"cup":[2,5.8]},{"course":"pirate","name":"X Marks the Spot","par":4,"surf":"sand","felt":[{"x0":-1.4,"x1":1.4,"y0":0,"y1":8}],"loops":[[[-1.4,0],[1.4,0],[1.4,8],[-1.4,8]]],"lines":[[[-0.8,4],[1.4,4]]],"tide":{"r":[{"x0":-1.4,"x1":-0.8,"y0":3.6,"y1":4.4}],"per":10,"low":0.5,"off":0.25},"bump":[[-0.4,5.8,0.1]],"hills":[[0,7.1,0.05,0.5]],"coins":[[-1.1,4],[0.5,6.4],[-0.6,6.8],[-0.9,2.4]],"tee":[0,0.5],"cup":[0,7.1]}],"neon":[{"course":"neon","name":"Light Tunnel","par":3,"felt":[{"x0":-0.65,"x1":0.65,"y0":0,"y1":4.7},{"x0":0.65,"x1":2.3,"y0":3.4,"y1":7.2}],"loops":[[[-0.65,0],[0.65,0],[0.65,3.4],[2.3,3.4],[2.3,7.2],[0.65,7.2],[0.65,4.7],[-0.65,4.7]]],"targ":[[0,1.8],[0,3.6],[1.6,5.3]],"via":[[0,4.05],[1.6,4.05]],"tee":[0,0.5],"cup":[1.6,6.6]},{"course":"neon","name":"Pinball Alley","par":3,"felt":[{"x0":-1.1,"x1":1.1,"y0":0,"y1":6.5}],"loops":[[[-1.1,0],[1.1,0],[1.1,6.5],[-1.1,6.5]]],"kick":[[-0.55,2.2,0.11],[0.55,2.2,0.11],[0,3,0.12],[-0.6,3.9,0.11],[0.6,3.9,0.11]],"targ":[[-0.85,3],[0.85,3],[-0.75,5.6],[0.75,5.6]],"via":[[-0.28,4.6],[0.28,4.6]],"tee":[0,0.5],"cup":[0,5.85]},{"course":"neon","name":"Laser Grid","par":3,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.8},{"x0":-2.8,"x1":-0.7,"y0":4.6,"y1":5.8}],"loops":[[[-0.7,0],[0.7,0],[0.7,5.8],[-2.8,5.8],[-2.8,4.6],[-0.7,4.6]]],"gates":[{"a":[-0.7,1.6],"b":[0.7,1.6],"per":2.4,"open":0.62,"off":0,"kind":"laser"},{"a":[-0.7,2.8],"b":[0.7,2.8],"per":2.4,"open":0.62,"off":0.6,"kind":"laser"},{"a":[-0.7,4],"b":[0.7,4],"per":2.4,"open":0.62,"off":0.2,"kind":"laser"}],"targ":[[-0.4,1],[0.4,2.2],[-0.4,3.4],[-1,5.2]],"via":[[0,5.2]],"tee":[0,0.5],"cup":[-2.3,5.2]},{"course":"neon","name":"Flipper Fun","par":3,"felt":[{"x0":-1,"x1":1,"y0":0,"y1":6}],"loops":[[[-1,0],[1,0],[1,6],[-1,6]]],"lines":[[[-1,4.5],[-0.6,4.5]],[[0.6,4.5],[1,4.5]]],"flips":[{"p":[-0.6,4.5],"L":0.46,"a0":1.42,"a1":2.45,"per":3,"off":0},{"p":[0.6,4.5],"L":0.46,"a0":-1.42,"a1":-2.45,"per":3,"off":0.5}],"targ":[[-0.7,2.2],[0.7,3.2],[0.45,5.4]],"tee":[0,0.5],"cup":[0,5.3]},{"course":"neon","name":"Turntable","par":3,"felt":[{"x0":-0.5,"x1":0.5,"y0":0,"y1":2.2},{"x0":-1.3,"x1":1.3,"y0":2.2,"y1":4.6},{"x0":1.3,"x1":2.5,"y0":3.5,"y1":4.6}],"loops":[[[-0.5,0],[0.5,0],[0.5,2.2],[1.3,2.2],[1.3,3.5],[2.5,3.5],[2.5,4.6],[-1.3,4.6],[-1.3,2.2],[-0.5,2.2]]],"spin":{"c":[0,3.4],"R":0.85,"w":1.6},"bump":[[0,3.4,0.13]],"targ":[[0.55,3.7],[-0.55,3.1],[-0.25,4],[0,1.4]],"via":[[0.4,2.6],[1,4.05]],"tee":[0,0.5],"cup":[2,4.05]},{"course":"neon","name":"Warp Zone","par":3,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":3.4},{"x0":1.5,"x1":3.7,"y0":0.8,"y1":6.6}],"loops":[[[-0.7,0],[0.7,0],[0.7,3.4],[-0.7,3.4]],[[1.5,0.8],[3.7,0.8],[3.7,6.6],[1.5,6.6]]],"tele":[{"a":[-0.38,3],"b":[1.9,1.3],"dir":0.5,"r":0.14},{"a":[0,3.12],"b":[2.6,4.4],"dir":0,"r":0.12},{"a":[0.38,3],"b":[3.3,1.3],"dir":-0.5,"r":0.14}],"targ":[[-0.45,1.9],[0.45,2.3],[2,3],[3.2,3]],"via":[[0,3.12]],"tee":[0,0.5],"cup":[2.6,5.9]},{"course":"neon","name":"Bank Shot","par":3,"felt":[{"x0":-1.6,"x1":-0.4,"y0":0,"y1":5},{"x0":-1.6,"x1":1.6,"y0":5,"y1":6.2},{"x0":0.4,"x1":1.6,"y0":1.5,"y1":5}],"loops":[[[-1.6,0],[-0.4,0],[-0.4,5],[0.4,5],[0.4,1.5],[1.6,1.5],[1.6,6.2],[-1.6,6.2]]],"targ":[[-1,3],[0,5.6],[1,4]],"via":[[-1,5.6],[1,5.6]],"tee":[-1,0.5],"cup":[1,2.2]},{"course":"neon","name":"Glow Maze","par":4,"felt":[{"x0":-1.4,"x1":1.4,"y0":0,"y1":6.6}],"loops":[[[-1.4,0],[1.4,0],[1.4,6.6],[-1.4,6.6]]],"lines":[[[-1.4,1.8],[0.75,1.8]],[[-0.75,3.3],[1.4,3.3]],[[-1.4,4.8],[0.75,4.8]]],"targ":[[1.05,1.8],[-1.05,3.3],[1.05,4.8]],"via":[[1.05,1.8],[-1.05,3.3],[1.05,4.8]],"tee":[-0.6,0.5],"cup":[-0.5,5.9]},{"course":"neon","name":"Jackpot","par":3,"felt":[{"x0":-0.8,"x1":0.8,"y0":0,"y1":7.5}],"loops":[[[-0.8,0],[0.8,0],[0.8,7.5],[-0.8,7.5]]],"hills":[[0,7.6,0.16,2.4],[0,6.6,-0.03,0.09]],"bump":[[-0.45,3,0.09],[0.45,3.8,0.09]],"targ":[[-0.5,2.2],[0.5,3],[0,4.6],[-0.4,5.6]],"tee":[0,0.5],"cup":[0,6.6]}],"dino":[{"course":"dino","name":"Footprint Trail","par":3,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":3.2},{"x0":-0.6,"x1":2.2,"y0":3.2,"y1":4.4},{"x0":1,"x1":2.2,"y0":4.4,"y1":7.4}],"loops":[[[-0.6,0],[0.6,0],[0.6,3.2],[2.2,3.2],[2.2,7.4],[1,7.4],[1,4.4],[-0.6,4.4]]],"hills":[[-0.18,1.3,-0.035,0.2],[0.2,2.2,-0.035,0.2],[0.4,3.8,-0.035,0.2],[1.35,3.75,-0.035,0.2],[1.85,5.2,-0.035,0.2]],"via":[[0,3.8],[1.6,3.8]],"tee":[0,0.5],"cup":[1.6,6.7]},{"course":"dino","name":"Ribcage Tunnel","par":3,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":5.2},{"x0":-2.7,"x1":-0.7,"y0":4,"y1":5.2}],"loops":[[[-0.7,0],[0.7,0],[0.7,5.2],[-2.7,5.2],[-2.7,4],[-0.7,4]]],"bump":[[-0.6,1.4,0.07],[0.6,1.4,0.07],[-0.6,2,0.07],[0.6,2,0.07],[-0.6,2.6,0.07],[0.6,2.6,0.07],[-0.6,3.2,0.07],[0.6,3.2,0.07],[-1.3,4.1,0.06],[-1.9,4.1,0.06],[-1.3,5.1,0.06],[-1.9,5.1,0.06]],"via":[[0,4.6]],"tee":[0,0.5],"cup":[-2.2,4.6]},{"course":"dino","name":"Tar Pit","par":3,"felt":[{"x0":-0.7,"x1":0.7,"y0":0,"y1":4.4},{"x0":0.7,"x1":3.4,"y0":3,"y1":4.4},{"x0":2.2,"x1":3.4,"y0":4.4,"y1":6.2}],"loops":[[[-0.7,0],[0.7,0],[0.7,3],[3.4,3],[3.4,6.2],[2.2,6.2],[2.2,4.4],[-0.7,4.4]]],"tar":[{"x0":-0.7,"x1":0.05,"y0":1.6,"y1":2.5},{"x0":1.3,"x1":2.2,"y0":3,"y1":3.75},{"x0":2.2,"x1":3,"y0":4.6,"y1":5}],"sand":[{"x0":-0.7,"x1":0.05,"y0":1.6,"y1":2.5},{"x0":1.3,"x1":2.2,"y0":3,"y1":3.75},{"x0":2.2,"x1":3,"y0":4.6,"y1":5}],"via":[[0,3.7],[2.8,3.7]],"tee":[0,0.5],"cup":[2.8,5.6]},{"course":"dino","name":"Lava Bridge","par":3,"felt":[{"x0":-1.2,"x1":1.2,"y0":0,"y1":2.6},{"x0":-0.28,"x1":0.28,"y0":2.6,"y1":3.8},{"x0":-1.2,"x1":1.2,"y0":3.8,"y1":6.4}],"loops":[[[-1.2,0],[1.2,0],[1.2,2.6],[0.28,2.6],[0.28,3.8],[1.2,3.8],[1.2,6.4],[-1.2,6.4],[-1.2,3.8],[-0.28,3.8],[-0.28,2.6],[-1.2,2.6]]],"bump":[[-0.7,4.9,0.1],[0.55,5.3,0.1]],"tee":[0,0.5],"cup":[-0.2,5.7]},{"course":"dino","name":"Boulder Run","par":3,"felt":[{"x0":-1.1,"x1":1.1,"y0":0,"y1":6.6},{"x0":1.1,"x1":2.6,"y0":5.4,"y1":6.6}],"loops":[[[-1.1,0],[1.1,0],[1.1,5.4],[2.6,5.4],[2.6,6.6],[-1.1,6.6]]],"movers":[{"p0":[-0.9,2],"p1":[0.9,3],"r":0.15,"per":3.4,"off":0},{"p0":[0.9,3.6],"p1":[-0.9,4.6],"r":0.15,"per":3,"off":0.4}],"via":[[0.4,6]],"tee":[0,0.5],"cup":[2,6]},{"course":"dino","name":"Swinging Tail","par":3,"felt":[{"x0":-0.75,"x1":0.75,"y0":0,"y1":7}],"loops":[[[-0.75,0],[0.75,0],[0.75,7],[-0.75,7]]],"lines":[[[-0.75,5],[0.25,5]]],"gates":[{"a":[-0.75,3.4],"b":[0.75,3.4],"per":2.6,"open":0.45,"off":0,"kind":"tail"}],"via":[[0.5,5.4]],"tee":[0,0.5],"cup":[-0.2,6.3]},{"course":"dino","name":"Nest Hill","par":3,"felt":[{"x0":-1.3,"x1":1.3,"y0":0,"y1":5.8}],"loops":[[[-1.3,0],[1.3,0],[1.3,4.9],[0.4,5.8],[-0.4,5.8],[-1.3,4.9]]],"hills":[[0,4.2,0.07,0.55],[0,4.2,-0.025,0.09]],"bump":[[0.45,4.46,0.08],[0.135,4.702,0.08],[-0.135,4.702,0.08],[-0.45,4.46,0.08],[-0.45,3.94,0.08],[-0.178,3.711,0.08],[0.178,3.711,0.08],[0.45,3.94,0.08]],"tee":[0,0.5],"cup":[0,4.2]},{"course":"dino","name":"Cliff Drop","par":3,"felt":[{"x0":-0.6,"x1":0.6,"y0":0,"y1":3},{"x0":-1.2,"x1":1.2,"y0":3.8,"y1":7.6}],"loops":[[[-0.6,0],[0.6,0],[0.6,3],[-0.6,3]],[[-1.2,3.8],[1.2,3.8],[1.2,7.6],[-1.2,7.6]]],"cliff":1,"ledge":[3.4,0.55],"tele":[{"a":[0,2.75],"b":[0,4.3],"dir":0,"r":0.2,"fly":0.8}],"bump":[[-0.5,5.6,0.1],[0.45,6.2,0.1]],"tee":[0,0.5],"cup":[-0.3,7]},{"course":"dino","name":"Volcano Summit","par":4,"felt":[{"x0":-1.6,"x1":1.6,"y0":0,"y1":6.2}],"loops":[[[-1.6,0],[1.6,0],[1.6,6.2],[-1.6,6.2]]],"lines":[[[-1.6,1.7],[0.85,1.7]],[[-0.85,3.3],[1.6,3.3]]],"water":[{"x0":-1.6,"x1":-1.15,"y0":4.5,"y1":6.2},{"x0":1.15,"x1":1.6,"y0":4.5,"y1":6.2}],"hills":[[0,5,0.13,0.5],[0,5,-0.04,0.1]],"via":[[1.25,1.7],[-1.25,3.3]],"tee":[-0.6,0.5],"cup":[0,5]}]};
   Object.assign(GA.HD, GA.HD2);
   const TK = ['pirate', 'neon', 'dino'];
@@ -954,7 +1005,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       fringe: '#F0D79E', edge: '#C9A27A', walk: ['#C9A27A', '#B58F68', '#DDB98C'], walkPlank: 1, bg: ['#5FB8F0', '#A9DDF7', '#F4F1DE'], fog: '#CFEFF7', fogN: 30, fogF: 110, hemiG: '#C9B07A', hemiK: 1, sunK: 1,
       ground: { c: '#F2D79C', dots: ['230,196,130', '255,240,205', '214,178,112'] }, map: { bg: '#f4dfa8', felt: '#2e9e6a', sand: '#f7e6b8', water: '#43c4dd', rail: '#9a6a3e', bump: '#c9a27a', house: 'rgba(120,80,40,.9)' } },
     neon: { felt: '#3A2A8C', rail: '#1C1436', cap: '#29E6FF', sand: ['#2A1E4A', '255,63,164', '41,230,255'], flag: '#FF3FA4', tee: ['#1C1436', '#FF3FA4'], glowRail: 1,
-      fringe: '#1A1230', edge: '#FF3FA4', walk: ['#241A40', '#2E2252', '#1C1436'], bg: ['#120A26', '#1E1240', '#2A1650'], fog: '#140B2A', fogN: 22, fogF: 70, hemiG: '#5A4A86', hemiK: 1 /* sp53 the player was too dark to see */, sunK: .45,
+      fringe: '#1A1230', edge: '#FF3FA4', walk: ['#241A40', '#2E2252', '#1C1436'], bg: ['#120A26', '#1E1240', '#2A1650'], fog: '#140B2A', fogN: 22, fogF: 70, hemiG: '#5A4A86', hemiK: 1 /* the player was too dark to see */, sunK: .45,
       ground: { c: '#120C22', grid: '#3B2A7A' }, map: { bg: '#1a1230', felt: '#3a2a8c', sand: '#ff3fa4', water: '#29e6ff', rail: '#29e6ff', bump: '#ffe14a', house: 'rgba(255,63,164,.9)' } },
     dino: { felt: '#4E9E3A', rail: '#8E7C68', cap: '#BFAE96', sand: ['#3A2E2A', '20,14,12', '90,70,60'], flag: '#F59A3A', tee: ['#C9A27A', '#5DBB4C'],
       fringe: '#529C3C', edge: '#A88E74', walk: ['#B48A5E', '#A07A50', '#C49A6C'], bg: ['#6CBCE8', '#BFE6F2', '#EAF3D0'], fog: '#CDE6C2', fogN: 40, fogF: 120, hemiG: '#5A7A3A', hemiK: 1, sunK: 1,
@@ -1227,7 +1278,16 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     grp.rotation.y = -s.rot; { const c = Math.cos(s.rot), n = Math.sin(s.rot); grp.position.set(-(s.X * c - s.Z * n), 0, -(s.X * n + s.Z * c)) } (GA.ST[k] || []).forEach((g, i) => { g.visible = i !== h.ix });
     const gnd = GA.X.ground; if (gnd && !gnd.userData.big) { gnd.userData.big = 1; gnd.scale.set(2.4, 2.4, 1); for (const t of [GA.X.grassT, GA.X.snowT, gnd.material.map]) if (t && !t.userData.big) { t.userData.big = 1; t.repeat.multiplyScalar(2.4) } }
   } }
-  /* Pirate Cove as a theme-park land. The holes become sand and ship-deck islands in a turquoise lagoon joined by boardwalks, with a galleon wreck and a kraken, a lighthouse, a tavern village on stilts, gulls and jumping fish. Each hole gets its set piece (gangplank and parrot, the tide, the rocking deck, the cannon, the barrel tower, sharks, the treasure chest, the skull cave, the kraken) plus doubloons to collect, show moments (cannon boom, chest opening, bats, shark leap, fireworks), a treasure map, a sunset that comes on as the round goes and a finale on the last hole. Every rule (tide, rocking, cannon flight, coins, barrels) is the server's; this file only draws it on the same clock. Nothing here changes how any other course looks or plays. */
+  /*
+   * Pirate Cove as a theme-park land. The holes become sand and ship-deck islands in a turquoise
+   * lagoon joined by boardwalks, with a galleon wreck and a kraken, a lighthouse, a tavern village on
+   * stilts, gulls and jumping fish. Each hole gets its set piece (gangplank and parrot, the tide, the
+   * rocking deck, the cannon, the barrel tower, sharks, the treasure chest, the skull cave, the
+   * kraken) plus doubloons to collect, show moments (cannon boom, chest opening, bats, shark leap,
+   * fireworks), a treasure map, a sunset that comes on as the round goes and a finale on the last
+   * hole. Every rule (tide, rocking, cannon flight, coins, barrels) is the server's; this file only
+   * draws it on the same clock. Nothing here changes how any other course looks or plays.
+   */
   {
     const PK = 'pirate', TAU = Math.PI * 2;
     const P2 = GA.P2 = { fx: [], coins: [], shake: 0, roll: null };
@@ -1398,7 +1458,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, p = new T.Mesh(new T.CylinderGeometry(.025, .025, .35, 6), mat('#2E2E36')); p.position.set(Math.cos(a) * .86, 5.45, Math.sin(a) * .86); lh.add(p) }
         const room = new T.Mesh(new T.CylinderGeometry(.5, .5, .75, 20), new T.MeshStandardMaterial({ color: '#FFF1B0', emissive: '#FFD35A', emissiveIntensity: 1.2 })); room.position.y = 5.7; lh.add(room);
         const roof = new T.Mesh(new T.ConeGeometry(.72, .75, 24), mat('#D8282F')); roof.position.y = 6.45; lh.add(roof); const ball = new T.Mesh(new T.SphereGeometry(.12, 12, 8), mat('#FFC83D', 'g')); ball.position.y = 6.88; lh.add(ball);
-        const piv = new T.Group(); piv.position.y = 5.7; lh.add(piv); if (GA.gpOn && GA.gpOn()) piv.visible = false; /* sp40-lt: the phone looks from above, the beam would cross the lens */ for (const sd of [-1, 1]) { const c = new T.Mesh(new T.ConeGeometry(1.4, 16, 24, 1, true), new T.MeshBasicMaterial({ color: '#FFF3B0', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); c.rotation.z = sd * Math.PI / 2; c.position.x = sd * 8; piv.add(c) }
+        const piv = new T.Group(); piv.position.y = 5.7; lh.add(piv); if (GA.gpOn && GA.gpOn()) piv.visible = false; /* the phone looks from above, the beam would cross the lens */ for (const sd of [-1, 1]) { const c = new T.Mesh(new T.ConeGeometry(1.4, 16, 24, 1, true), new T.MeshBasicMaterial({ color: '#FFF3B0', transparent: true, opacity: .16, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false })); c.rotation.z = sd * Math.PI / 2; c.position.x = sd * 8; piv.add(c) }
         lv.push({ kind: 'fn', f: (s, t) => { piv.rotation.y = t * .7; room.material.emissiveIntensity = 1 + .3 * Math.sin(t * 2) } });
         const sg = label('LIGHTHOUSE POINT', '#5A3A1E', '#F4DFA8', 2.2); sg.position.set(lx, 1.2, lz + 2.2); grp.add(sg) }
       // the Salty Parrot tavern and fishing huts on stilts by the dock, strung with lanterns
@@ -1452,7 +1512,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .p2map .g i{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF3B0,#FFC83D 55%,#C98A1A);border:2px solid #8A5A12;vertical-align:-3px;margin-right:5px}`; document.head.appendChild(st) };
     const overlay = (W, p) => { const root = W.cv && W.cv.parentNode; if (!root) return; css(); const on = p && p.course === PK && p.phase !== 'setup' && !p.over && isP(W.h);
       if (on && p.hi === 0 && P2.ttlG !== (p.gid || p.t0)) { P2.ttlG = p.gid || p.t0; P2.swoop = performance.now(); const ttl = document.createElement('div'); ttl.className = 'p2ttl'; ttl.innerHTML = '<b>PIRATE COVE</b><span>The Lost Treasure of Doubloon Isle</span>'; root.appendChild(ttl) }
-      { const ttl = root.querySelector('.p2ttl'); if (ttl) { const a = (performance.now() - (P2.swoop || 0)) / 1000; if (!on || p.phase === 'roll' /* sp51 */ || a > 3.8) ttl.remove(); else { const op = Math.min(1, a / .35) * (1 - sstep(3.2, 3.8, a)), sc = a < .35 ? .6 + .46 * (a / .35) : a < .6 ? 1.06 - .06 * ((a - .35) / .25) : 1; ttl.style.opacity = op; ttl.style.transform = `scale(${sc}) translateY(${(1 - Math.min(1, a / .35)) * -40 - sstep(3.2, 3.8, a) * 20}px)` } } }
+      { const ttl = root.querySelector('.p2ttl'); if (ttl) { const a = (performance.now() - (P2.swoop || 0)) / 1000; if (!on || p.phase === 'roll'  || a > 3.8) ttl.remove(); else { const op = Math.min(1, a / .35) * (1 - sstep(3.2, 3.8, a)), sc = a < .35 ? .6 + .46 * (a / .35) : a < .6 ? 1.06 - .06 * ((a - .35) / .25) : 1; ttl.style.opacity = op; ttl.style.transform = `scale(${sc}) translateY(${(1 - Math.min(1, a / .35)) * -40 - sstep(3.2, 3.8, a) * 20}px)` } } }
       let mp = root.querySelector('.p2map'); const showM = on && (p.phase === 'aim' || p.phase === 'roll' || p.phase === 'hole'); if (!showM) { if (mp) mp.remove(); return }
       const S2 = L.state, gold = p.gold || {}, key = p.hi + '|' + p.n + '|' + JSON.stringify(gold); if (mp && mp.dataset.k === key) return; if (!mp) { mp = document.createElement('div'); mp.className = 'p2map'; root.appendChild(mp) } mp.dataset.k = key;
       const dots = Array.from({ length: p.n }, (_, i) => `<span class="d ${i < p.hi ? 'done' : i === p.hi ? 'cur' : i === p.n - 1 ? 'x' : ''}"></span>`).join('');
@@ -1506,7 +1566,16 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (P2.shake > 0) { W.cam.position.x += (Math.random() - .5) * P2.shake; W.cam.position.y += (Math.random() - .5) * P2.shake; P2.shake = Math.max(0, P2.shake - dt * .4) }
       overlay(W, p) };
   }
-  /* Neon Nights as a theme-park land, "After Hours at the Galaxy Arcade". The greens are blacklight carpet and the holes play like pinball: kickers, flippers, a laser grid, a spinning disco turntable, warp portals, a bank shot, a maze whose walls only glow near your ball and an uphill jackpot. Every hole has glowing targets: light them all before the ball drops and that hole costs one stroke less (the server's rule, ). Round the holes: a jackpot tower whose meter fills as targets light up, a video wall scoreboard, claw machines, pinball tables that play themselves, a prize counter, laser rigs on the ceiling and a vault that opens for the finale. The light show grows hole by hole. Nothing here changes any other course. */
+  /*
+   * Neon Nights as a theme-park land, "After Hours at the Galaxy Arcade". The greens are blacklight
+   * carpet and the holes play like pinball: kickers, flippers, a laser grid, a spinning disco
+   * turntable, warp portals, a bank shot, a maze whose walls only glow near your ball and an uphill
+   * jackpot. Every hole has glowing targets: light them all before the ball drops and that hole costs
+   * one stroke less (the server's rule, ). Round the holes: a jackpot tower whose meter fills as
+   * targets light up, a video wall scoreboard, claw machines, pinball tables that play themselves, a
+   * prize counter, laser rigs on the ceiling and a vault that opens for the finale. The light show
+   * grows hole by hole. Nothing here changes any other course.
+   */
   {
     const NK = 'neon', TAU = Math.PI * 2;
     const N3 = GA.N3 = { fx: [], meter: 0, gid: null, shake: 0, roll: null, msg: null, cones: [], beams: [], rings: [] };
@@ -1607,7 +1676,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       const put = (name, x, y, s, ry, l) => { const o = kp(NK, name); o.scale.setScalar(s); o.position.copy(at(x, y, l)); o.rotation.y = ry || 0; g.add(o); return o };
       const S = played ? (N3.S = { h, targs: [], kicks: [], arches: [], maze: [], bulbs: [], bars: [] }) : { targs: [], kicks: [], arches: [], maze: [], bulbs: [], bars: [] };
       // the hole's name in neon over the far end
-      
+
       // glowing rollover targets
       (h.targ || []).forEach(([x, y], n) => { const c = COLS[n % COLS.length]; put('target', x, y, .1, 0, .001);
         const gl = new T.Mesh(new T.CircleGeometry(.085, 28), basic(c, .15, true)); gl.rotation.x = -Math.PI / 2; gl.position.copy(at(x, y, .008)); g.add(gl);
@@ -1722,7 +1791,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .n3ban span{display:inline-block;margin-top:10px;font:900 40px/1 'Lilita One',system-ui;color:#FFC1DA;text-shadow:0 0 12px #FF8A2A}`; document.head.appendChild(st) };
     const overlay = (W, p, f) => { const root = W.cv && W.cv.parentNode; if (!root) return; css(); const on = p && p.course === NK && p.phase !== 'setup' && !p.over && isN(W.h);
       if (on && p.hi === 0 && N3.ttlG !== (p.gid || p.t0)) { N3.ttlG = p.gid || p.t0; N3.swoop = performance.now(); N3.meter = 0; N3.jk = {}; const ttl = document.createElement('div'); ttl.className = 'n3ttl'; ttl.innerHTML = '<b>' + 'NEON NIGHTS'.split('').map((c, i) => `<i class="${i > 4 ? 'c' : ''}">${c === ' ' ? '&nbsp;' : c}</i>`).join('') + '</b><span>After Hours at the Galaxy Arcade</span>'; root.appendChild(ttl) }
-      { const ttl = root.querySelector('.n3ttl'); if (ttl) { const a = (performance.now() - (N3.swoop || 0)) / 1000; if (!on || p.phase === 'roll' /* sp51 */ || a > 4.2) ttl.remove(); else { const out = 1 - sstep(3.6, 4.2, a); ttl.querySelectorAll('i').forEach((el, i) => { const on1 = a > .15 + i * .11, fl = a < .15 + i * .11 + .25 ? (Math.sin(a * 70 + i) > 0 ? 1 : .2) : 1; el.style.opacity = (on1 ? fl : .08) * out }); const sp = ttl.querySelector('span'); sp.style.opacity = sstep(1.3, 1.7, a) * out; sp.style.transform = `scale(${.8 + .2 * sstep(1.3, 1.7, a)})` } } }
+      { const ttl = root.querySelector('.n3ttl'); if (ttl) { const a = (performance.now() - (N3.swoop || 0)) / 1000; if (!on || p.phase === 'roll'  || a > 4.2) ttl.remove(); else { const out = 1 - sstep(3.6, 4.2, a); ttl.querySelectorAll('i').forEach((el, i) => { const on1 = a > .15 + i * .11, fl = a < .15 + i * .11 + .25 ? (Math.sin(a * 70 + i) > 0 ? 1 : .2) : 1; el.style.opacity = (on1 ? fl : .08) * out }); const sp = ttl.querySelector('span'); sp.style.opacity = sstep(1.3, 1.7, a) * out; sp.style.transform = `scale(${.8 + .2 * sstep(1.3, 1.7, a)})` } } }
       { let bn = root.querySelector('.n3ban'); const M = N3.msg, a = M ? (performance.now() - M.t) / 1000 : 9; if (!on || a > 2.6) { if (bn) bn.remove() } else { if (!bn) { bn = document.createElement('div'); bn.className = 'n3ban'; root.appendChild(bn) } if (bn.dataset.k !== M.txt + M.t) { bn.dataset.k = M.txt + M.t; bn.innerHTML = `<b style="text-shadow:0 0 10px ${M.col},0 0 30px ${M.col},0 0 70px ${M.col}">${M.txt}</b>${M.sub ? `<span>${M.sub}</span>` : ''}` } const sc = a < .25 ? .5 + 2 * a * 1.1 : 1 + .03 * Math.sin(a * 12); bn.style.opacity = Math.min(1, a / .15) * (1 - sstep(2.1, 2.6, a)); bn.style.transform = `scale(${Math.min(1.1, sc)})` } }
       let pn = root.querySelector('.n3pan'); const showP = on && (p.phase === 'aim' || p.phase === 'roll' || p.phase === 'hole'); if (!showP) { if (pn) pn.remove(); return }
       const h = W.h, s = f ? f.sh.s : p.P[p.cur], lit = N3.S ? N3.S.targs.filter(o => o.lit).map(o => o.n) : [], key = s + '|' + lit.join(',') + '|' + JSON.stringify(N3.jk || {}) + '|' + p.hi; if (pn && pn.dataset.k === key) return; if (!pn) { pn = document.createElement('div'); pn.className = 'n3pan'; root.appendChild(pn) } pn.dataset.k = key;
@@ -1760,7 +1829,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       { const s = f ? f.sh.s : p && p.P[p.cur], lit = new Set(((p && p.lit) || {})[s] || []), pend = new Set(f ? f.sh.ev.filter(e => e.t === 'targ' && !e.done).map(e => e.n) : []);
         for (const T2 of S.targs) T2.lit = lit.has(T2.n) && !pend.has(T2.n) }
       // the ball glows in its player's colour and leaves a light trail
-      if (!W.ball.userData.n3g) { /* sp52 a round pool of light on the floor under the ball: it was a standing card five steps wide, cut off in a hard line where it met the floor */ const pg = new T.PlaneGeometry(1.5, 1.5); pg.rotateX(-Math.PI / 2); const gl = new T.Mesh(pg, new T.MeshBasicMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); gl.renderOrder = 3; W.ball.parent.add(gl); W.ball.userData.n3g = gl }
+      if (!W.ball.userData.n3g) { /* a round pool of light on the floor under the ball: it was a standing card five steps wide, cut off in a hard line where it met the floor */ const pg = new T.PlaneGeometry(1.5, 1.5); pg.rotateX(-Math.PI / 2); const gl = new T.Mesh(pg, new T.MeshBasicMaterial({ map: GA.glowTex(), color: '#FFFFFF', transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); gl.renderOrder = 3; W.ball.parent.add(gl); W.ball.userData.n3g = gl }
       { const gl = W.ball.userData.n3g; gl.visible = W.ball.visible; gl.position.copy(W.ball.position); gl.position.y -= .02; gl.material.color.copy(W.ball.material.color).lerp(N3.wh || (N3.wh = new T.Color('#ffffff')), .3);
         if (f && W.ball.visible && (!N3.trT || t - N3.trT > .025)) { N3.trT = t; const m = new T.Mesh(SPH(), basic(W.ball.material.color.clone(), .7, true)); m.scale.setScalar(.016); m.position.copy(W.ball.position); fxAdd(m, { life: .45, grow: -.6 }) } }
       // Glow Maze: walls near the ball light up
@@ -1792,7 +1861,15 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (!GA.P2) { const tk1 = GA.thTick; GA.thTick = (secs, t) => { tk1(secs, t); const run = Lx => { for (const A of Lx) if (A.kind === 'fn') A.f(secs, t) }; run(GA.thLive); if (GA.X.course === NK && GA.X.sc[NK]) run(GA.X.sc[NK].userData.live || []) } }
     else { const tk1 = GA.thTick; GA.thTick = (secs, t) => { tk1(secs, t); if (GA.X.course === NK && GA.X.sc[NK]) { for (const A of GA.X.sc[NK].userData.live || []) if (A.kind === 'fn') A.f(secs, t) } } }
   }
-  /* Dino Valley round 2, "Expedition Dino Valley". So every hole is played in its own jungle canyon: rock cliffs all round with ferns and vines on top, giant prehistoric trees over the rim, mist on the ground and the volcano always smoking over the far cliff (angrier hole by hole). Holes: footprints that dip the green, a fossil ribcage, sticky tar with bubbles, a stone bridge over lava with geysers, boulders, a sleeping T-rex's tail, a nest hill with a mama dino, a cliff ledge you drop off and a switchback up the volcano to the crater. There are no collectibles. The finale: the volcano erupts. Nothing here changes any other course. */
+  /*
+   * Dino Valley round 2, "Expedition Dino Valley". So every hole is played in its own jungle canyon:
+   * rock cliffs all round with ferns and vines on top, giant prehistoric trees over the rim, mist on
+   * the ground and the volcano always smoking over the far cliff (angrier hole by hole). Holes:
+   * footprints that dip the green, a fossil ribcage, sticky tar with bubbles, a stone bridge over
+   * lava with geysers, boulders, a sleeping T-rex's tail, a nest hill with a mama dino, a cliff ledge
+   * you drop off and a switchback up the volcano to the crater. There are no collectibles. The
+   * finale: the volcano erupts. Nothing here changes any other course.
+   */
   {
     const DK = 'dino', TAU = Math.PI * 2;
     const D3 = GA.D3 = { fx: [], shake: 0, roll: null, msg: null, hidden: [] };
@@ -1893,7 +1970,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (!played) return;
       // pterodactyls circling over the hole
       for (let i = 0; i < 2; i++) { const pg = new T.Group(); g.add(pg); const b = kp(DK, 'ptero'); pg.add(b); const wl = kp(DK, 'ptwing'), wr = kp(DK, 'ptwing'); wr.scale.x = -1; pg.add(wl); pg.add(wr); pg.scale.setScalar(.8);
-        const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2, up9 = GA.gpOn && GA.gpOn() /* sp51 seen from above on the phone: low and round the hole, never across the player */, R = Math.max(2, (Y1 - Y0) * .45) * (up9 ? 1.25 : 1), ph = i * Math.PI + ix, hy = up9 ? 1.1 + i * .3 : 3.8 + i * .7; live((s, t) => { const a = t * .22 * (i ? -1 : 1) + ph; pg.position.set(cx + Math.cos(a) * R, hy + Math.sin(t * .6 + i) * .2, -(cy + Math.sin(a) * R * 1.2)); pg.rotation.y = -a + (i ? 0 : Math.PI); const fl = Math.sin(t * 5 + i) * .5; wl.rotation.z = fl; wr.rotation.z = -fl }) }
+        const cx = (X0 + X1) / 2, cy = (Y0 + Y1) / 2, up9 = GA.gpOn && GA.gpOn() /* seen from above on the phone: low and round the hole, never across the player */, R = Math.max(2, (Y1 - Y0) * .45) * (up9 ? 1.25 : 1), ph = i * Math.PI + ix, hy = up9 ? 1.1 + i * .3 : 3.8 + i * .7; live((s, t) => { const a = t * .22 * (i ? -1 : 1) + ph; pg.position.set(cx + Math.cos(a) * R, hy + Math.sin(t * .6 + i) * .2, -(cy + Math.sin(a) * R * 1.2)); pg.rotation.y = -a + (i ? 0 : Math.PI); const fl = Math.sin(t * 5 + i) * .5; wl.rotation.z = fl; wr.rotation.z = -fl }) }
     };
     // per-hole set pieces
     const decor = (h, g, played) => { const T = GA.T, N = h.name, fx = h.felt.flatMap(r => [r.x0, r.x1]), fy = h.felt.flatMap(r => [r.y0, r.y1]), X0 = Math.min(...fx), X1 = Math.max(...fx), Y0 = Math.min(...fy), Y1 = Math.max(...fy);
@@ -1986,7 +2063,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       .d3ban span{display:inline-block;margin-top:12px;padding:6px 26px;border-radius:30px;background:rgba(42,23,10,.8);font:900 36px/1 'Lilita One',system-ui;color:#FFD86A}`; document.head.appendChild(st) };
     const overlay = (W, p, f) => { const root = W.cv && W.cv.parentNode; if (!root) return; css(); const on = p && p.course === DK && p.phase !== 'setup' && !p.over && isD(W.h);
       if (on && p.hi === 0 && D3.ttlG !== (p.gid || p.t0)) { D3.ttlG = p.gid || p.t0; D3.swoop = performance.now(); const ttl = document.createElement('div'); ttl.className = 'd3ttl'; ttl.innerHTML = '<b>DINO VALLEY</b><span>Expedition to the volcano</span>'; root.appendChild(ttl) }
-      { const ttl = root.querySelector('.d3ttl'); if (ttl) { const a = (performance.now() - (D3.swoop || 0)) / 1000; if (!on || p.phase === 'roll' /* sp51 */ || a > 4.4) ttl.remove(); else { const k = sstep(0, .5, a) * (1 - sstep(3.8, 4.4, a)); ttl.style.opacity = k; ttl.querySelector('b').style.transform = `scale(${.7 + .3 * ez(Math.min(1, a / .5))}) translateY(${(1 - Math.min(1, a / .5)) * -40}px)` } } }
+      { const ttl = root.querySelector('.d3ttl'); if (ttl) { const a = (performance.now() - (D3.swoop || 0)) / 1000; if (!on || p.phase === 'roll'  || a > 4.4) ttl.remove(); else { const k = sstep(0, .5, a) * (1 - sstep(3.8, 4.4, a)); ttl.style.opacity = k; ttl.querySelector('b').style.transform = `scale(${.7 + .3 * ez(Math.min(1, a / .5))}) translateY(${(1 - Math.min(1, a / .5)) * -40}px)` } } }
       { let bn = root.querySelector('.d3ban'); const M = D3.msg, a = M ? (performance.now() - M.t) / 1000 : 9; if (!on || a > 2.6) { if (bn) bn.remove() } else { if (!bn) { bn = document.createElement('div'); bn.className = 'd3ban'; root.appendChild(bn) } if (bn.dataset.k !== M.txt + M.t) { bn.dataset.k = M.txt + M.t; bn.innerHTML = `<b style="color:${M.col}">${M.txt}</b>${M.sub ? `<span>${M.sub}</span>` : ''}` } const sc = a < .25 ? .5 + 2 * a : 1; bn.style.opacity = Math.min(1, a / .15) * (1 - sstep(2.1, 2.6, a)); bn.style.transform = `scale(${Math.min(1.05, sc)})` } }
       { const pn = root.querySelector('.d3pan'); if (pn) pn.remove() } };
     // every frame
@@ -2041,7 +2118,14 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (!GA.P2 && !GA.N3) { const tk1 = GA.thTick; GA.thTick = (secs, t) => { tk1(secs, t); const run = Lx => { for (const A of Lx) if (A.kind === 'fn') A.f(secs, t) }; run(GA.thLive); if (GA.X.course === DK && GA.X.sc[DK]) run(GA.X.sc[DK].userData.live || []) } }
     else { const tk1 = GA.thTick; GA.thTick = (secs, t) => { tk1(secs, t); if (GA.X.course === DK && GA.X.sc[DK]) { for (const A of GA.X.sc[DK].userData.live || []) if (A.kind === 'fn') A.f(secs, t) } } }
   }
-  /* Pirate Cove and Neon Nights get Dino Valley's real theme-park design. Pirate Cove: the holes stand on a sandy tropical island (not out in the lagoon) with a lagoon creek, a rock waterfall, palms and planting beds, a wooden name sign by every tee, and big statue sea creatures (shark, octopus, macaw, crocodile, sea turtle) through the park and beside each hole. Neon Nights: one open glow arcade instead of walled rooms, with giant glowing statues between the holes and a neon name sign by every tee. Nothing here changes any other course. */
+  /*
+   * Pirate Cove and Neon Nights get Dino Valley's real theme-park design. Pirate Cove: the holes
+   * stand on a sandy tropical island (not out in the lagoon) with a lagoon creek, a rock waterfall,
+   * palms and planting beds, a wooden name sign by every tee, and big statue sea creatures (shark,
+   * octopus, macaw, crocodile, sea turtle) through the park and beside each hole. Neon Nights: one
+   * open glow arcade instead of walled rooms, with giant glowing statues between the holes and a neon
+   * name sign by every tee. Nothing here changes any other course.
+   */
   {
     const PK = 'pirate', NK = 'neon', TAU = Math.PI * 2;
     const isP = h => !!h && GA.thk(h) === PK, isN = h => !!h && GA.thk(h) === NK;
@@ -2151,7 +2235,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       // and its loading can put the grass back on the ground: keep the themed ground
       const m = X.ground && X.ground.material; if (m) { if (GA._thGM && GA._thGM.k === k && m.map !== GA._thGM.map) { m.map = GA._thGM.map; m.needsUpdate = true } } } } }
   }
-  /* Pirate Cove becomes one sculpted island landscape made in Blender (world/pirate_world.py -> art/golf/pirate_world.glb): grass mounds, sandstone rockwork with two waterfalls at the back, a stream in a real channel with banks, beaches, palms in groups and layered shrubs. The flat sand ground, the sprinkled rocks/ferns/palms/beds and the park statues go; greens become green carpet. Holes, physics and the ball are untouched. Nothing here changes any other course. */
+  /*
+   * Pirate Cove becomes one sculpted island landscape made in Blender (world/pirate_world.py ->
+   * art/golf/pirate_world.glb): grass mounds, sandstone rockwork with two waterfalls at the back, a
+   * stream in a real channel with banks, beaches, palms in groups and layered shrubs. The flat sand
+   * ground, the sprinkled rocks/ferns/palms/beds and the park statues go; greens become green carpet.
+   * Holes, physics and the ball are untouched. Nothing here changes any other course.
+   */
   {
     const PK = 'pirate';
     { GA.pwLoad = () => GA.pwP || (GA.pwP = import('./vendor/clue3d/GLTFLoader.js').then(GL => new GL.GLTFLoader().loadAsync('./art/golf/pirate_world.glb?v=2f')).then(g => { GA.glb.pworld = g.scene; const w = GA._pw3wait; if (w && !w._pw3) { w._pw3 = 1; try { pw3(w) } catch (e) { console.warn('pirate world', e) } } }).catch(e => console.warn('pirate world', e))) }
@@ -2252,7 +2342,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (on && g.visible) { g.visible = false; GA._pwGH = 1 } else if (!on && GA._pwGH && !g.visible) { g.visible = true; GA._pwGH = 0 } } }
     { const w0 = GA.thWorld; GA.thWorld = (scene, k) => { const had = !!GA.X.sc[k], grp = w0(scene, k); if (k === PK && !grp._pw3) { if (GA.glb.pworld) { grp._pw3 = 1; try { pw3(grp) } catch (e) { console.warn('pirate world', e) } } else GA._pw3wait = grp } return grp } }
   }
-  /* a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 = full. Default: 2 on the TV, 1 on the phone. */
+  /*
+   * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact shading
+   * in corners and under things (screen-space ambient occlusion), a gentle glow on the brightest
+   * spots, smoother edges (4x multisample), and a richer colour grade (filmic tone, a touch more
+   * colour, soft vignette). Knob window.__gfx: 0 = off (old look), 1 = light (no shading pass), 2 =
+   * full. Default: 2 on the TV, 1 on the phone.
+   */
   GA.gfx = function (R, T, scene) {
     if (!R.capabilities.isWebGL2) return;
     const lvl = () => { const v = window.__gfx; return v != null ? +v : GA.gfxLvl != null ? GA.gfxLvl : (document.documentElement.classList.contains('g3d') && !window.__gfxTV ? 0 : 2) };
@@ -2357,9 +2453,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     // light to match: cooler sky fill, warmer sun, so shapes read rounder (once, on the first finished frame)
     GA.gfxLit = () => scene.traverse(o => { if (o.isHemisphereLight) { o.color.set('#eef6ff'); o.groundColor.set('#8fae6a'); o.intensity = 1.45 } if (o.isDirectionalLight && o.castShadow) { o.color.set('#fff0d8'); o.intensity = 2.45; o.shadow.intensity = .62 } });
   };
-  /* lusher grass, shiny toy materials, smoother hair, painted sky, sparkly water, ball trail + cup sparkle. Everything is added on top of the course as it loads; knob window.__gfx3 = 0 turns it off. */
+  /*
+   * lusher grass, shiny toy materials, smoother hair, painted sky, sparkly water, ball trail + cup
+   * sparkle. Everything is added on top of the course as it loads; knob window.golfCourseFinish = 0 turns it
+   * off.
+   */
   GA.gfx3 = function (R, T, scene, W) {
-    if (window.__gfx3 === 0) return;
+    if (window.golfCourseFinish === 0) return;
     const U = { uT: { value: 0 } }; GA._g3U = U;
     const hsl = c => c.getHSL({});
     const MC = new WeakMap(); const mapCol = t => { if (!t || !t.image) return null; if (MC.has(t.image)) return MC.get(t.image); let r = null;
@@ -2419,7 +2519,11 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const NB = document.documentElement.classList.contains('g3d') ? 1500 : 14000;
     const blades = new T.InstancedMesh(bladeG, bladeM, NB); blades.count = 0; blades.frustumCulled = false; blades.renderOrder = 2; blades.receiveShadow = false; scene.add(blades);
     let lawn = [], felts = [], bC = null; const ray = new T.Raycaster(), M4 = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S3 = new T.Vector3(), UP = new T.Vector3(0, -1, 0);
-    /* sp52 the ground round the ball is looked at once (a small height map from the pieces' own triangles) instead of 30,000 rays through every piece: that stopped the picture for seconds at a new hole. The same spot always gets the same blades. */
+    /*
+     *  the ground round the ball is looked at once (a small height map from the pieces' own
+     * triangles) instead of 30,000 rays through every piece: that stopped the picture for seconds at
+     * a new hole. The same spot always gets the same blades.
+     */
     const HR = 4.6, HC = .05, HN = Math.ceil(2 * HR / HC), HF = new Float32Array(HN * HN), HL = new Float32Array(HN * HN), HO = new Int16Array(HN * HN), IM = new T.Matrix4(), BC = new T.Color(), BS = new T.Sphere();
     const stamp = (list, H, own, cx, cz) => { const x0 = cx - HR, z0 = cz - HR, X = [0, 0, 0], Y = [0, 0, 0], Z = [0, 0, 0];
       const put = (i, j, y, k) => { if (i < 0 || j < 0 || i >= HN || j >= HN || y > 6) return; const q = j * HN + i; if (y > H[q]) { H[q] = y; if (own) own[q] = k } };
@@ -2461,7 +2565,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     GA.gfx3Frame = (sc, cam) => {
       const now = performance.now() / 1000, dt = Math.min(.1, now - last); last = now; U.uT.value = now % 1000;
       // look pass every ~1.5 s for new course pieces
-      { const g0 = GA.X && GA.X.ground && GA.X.ground.material && GA.X.ground.material.map, gm = (g0 ? g0.uuid : '') + W.hk; if (gm !== lastGM) { lastGM = gm; scanT = -9; bC = null } } /* sp52 another course or hole: look again at once, the park's grass stood on the Neon floor */
+      { const g0 = GA.X && GA.X.ground && GA.X.ground.material && GA.X.ground.material.map, gm = (g0 ? g0.uuid : '') + W.hk; if (gm !== lastGM) { lastGM = gm; scanT = -9; bC = null } } /* another course or hole: look again at once, the park's grass stood on the Neon floor */
       if (now - scanT > 1.5) { scanT = now; const nl = [], nf = [], nb = [];
         sc.traverse(o => { if (!o.isMesh || o === blades || o.isSprite) return; const ms = [].concat(o.material); let f = o; while (f && !f.userData.fig) f = f.parent;
           ms.forEach(m => { if (!m || !m.color) return; const h = hsl(m.color), nm = (m.name || '') + ' ' + (o.name || '');
@@ -2476,9 +2580,9 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
             if (flat || o.position.y > 50) { if (o.geometry && o.geometry.boundingSphere && o.geometry.boundingSphere.radius < 3) nb.push(o); return }
             if (/Box|Tube|Cylinder|Extrude/.test(gt)) nb.push(o);
             if (!f && !/tree|bush|leaf|leaves|grass|flower|mountain/i.test(nm)) toyify(m) }) });
-        for (let i = nl.length; i--;) { const g = nl[i].geometry; nl[i].updateWorldMatrix(true, false); if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * nl[i].matrixWorld.getMaxScaleOnAxis() < 1) nl.splice(i, 1) } /* sp52 little green pieces are not a lawn */
+        for (let i = nl.length; i--;) { const g = nl[i].geometry; nl[i].updateWorldMatrix(true, false); if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere.radius * nl[i].matrixWorld.getMaxScaleOnAxis() < 1) nl.splice(i, 1) } /* little green pieces are not a lawn */
         if (nl.length !== lawn.length || nf.length !== felts.length) { lawn = nl; felts = nf.concat(nb); bC = null } }
-      if (W.ball && W.ball.userData.n3g && GA.X && GA.X.course !== 'neon') W.ball.userData.n3g.visible = false; /* sp52 the Neon glow stays on the Neon course */
+      if (W.ball && W.ball.userData.n3g && GA.X && GA.X.course !== 'neon') W.ball.userData.n3g.visible = false; /* the Neon glow stays on the Neon course */
       // grass blades around the ball
       if (W.ball && (!bC || Math.hypot(W.ball.position.x - bC.x, W.ball.position.z - bC.z) > 4)) plant(W.ball.position.x, W.ball.position.z);
       // painted sky
@@ -2492,9 +2596,12 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (sparkT < 1.4) { sparkT += dt; spark.forEach(s => { if (!s.visible) return; s.userData.v.y -= 3.2 * dt; s.position.addScaledVector(s.userData.v, dt); const k = sparkT / 1.4; s.scale.setScalar(.09 * (1 - k * .6) * (1 + .3 * Math.sin(sparkT * 30 + s.id))); s.material.opacity = 1 - k; if (k >= 1) s.visible = false }) }
     };
   };
-  /* warmer bounce light, painted surface detail, deeper sky, swing juice. Sharpening + tighter contact shading live in the screen finish (gfx_block). Off switch: window.__gfx4 = 0. */
+  /*
+   * warmer bounce light, painted surface detail, deeper sky, swing juice. Sharpening + tighter
+   * contact shading live in the screen finish (gfx_block). Off switch: window.golfTurfFinish = 0.
+   */
   GA.gfx4 = function (R, T, scene, W) {
-    if (window.__gfx4 === 0) return;
+    if (window.golfTurfFinish === 0) return;
     const hsl = c => { const o = {}; c.getHSL(o); return o };
     const night = () => !!(scene.fog && scene.fog.color && hsl(scene.fog.color).l < .3);
     // 2. warm light bouncing up from the ground (colour only, same brightness)
@@ -2576,7 +2683,10 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       blades.forEach(m => { if (!m.visible) return; m.userData.v.y -= 4.5 * dt; m.position.addScaledVector(m.userData.v, dt); m.rotation.x += dt * 9; m.material.opacity -= dt * 1.4; if (m.material.opacity <= 0 || m.position.y < V.y - .2) m.visible = false });
     };
   };
-  /* phone golf camera = the whole hole from above, roofs/arches over the lane hidden, aim dots grow with the pull. Off: window.__gp = 0. */
+  /*
+   * phone golf camera = the whole hole from above, roofs/arches over the lane hidden, aim dots grow
+   * with the pull. Off: window.__gp = 0.
+   */
   GA.gpOn = () => window.__gp != null ? !!+window.__gp : document.documentElement.classList.contains('g3d');
   GA.gpCam = (W, h, bp, dt) => {
     const T = W.T; if (!h || !W.center || !h.felt || !h.felt.length) return;
@@ -2589,7 +2699,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       // anything standing over the lane (tunnel roofs, arches, big props) is hidden while you play from above; the hole's own pieces stay
       (W._gpHid || []).forEach(o => { o.visible = true }); W._gpHid = [];
       const xs = h.felt.flatMap(r => [r.x0, r.x1]), ys = h.felt.flatMap(r => [r.y0, r.y1]), X0 = Math.min(...xs) - .35, X1 = Math.max(...xs) + .35, Y0 = Math.min(...ys) - .35, Y1 = Math.max(...ys) + .35;
-      const keep = new Set([W.ball, W.aimLine, W.putter, W.gfFig && W.gfFig.g, ...Object.values(W.__g3 || {}).map(r => r.wrap) /* sp49 never the players: head and body went missing from hole 2 on */].filter(Boolean)), inKeep = o => { for (let q = o; q; q = q.parent) { if (q === W.hole || keep.has(q)) return true } return false };
+      const keep = new Set([W.ball, W.aimLine, W.putter, W.gfFig && W.gfFig.g, ...Object.values(W.figures3D || {}).map(r => r.wrap) /* never the players: head and body went missing from hole 2 on */].filter(Boolean)), inKeep = o => { for (let q = o; q; q = q.parent) { if (q === W.hole || keep.has(q)) return true } return false };
       const bb = new T.Box3(); W.scene.updateMatrixWorld(true);
       W.scene.traverse(o => { if (!o.isMesh || !o.visible || inKeep(o)) return; bb.setFromObject(o); if (bb.isEmpty()) return;
         const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
@@ -2601,13 +2711,13 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
         bb.setFromObject(o); if (bb.isEmpty()) return; const fw = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z); if (fw < .18) return;
         const inLane = bb.max.x > X0 && bb.min.x < X1 && -bb.min.z > Y0 && -bb.max.z < Y1; if (!inLane) return;
         const gy = height(h, Math.max(X0, Math.min(X1, (bb.min.x + bb.max.x) / 2)), Math.max(Y0, Math.min(Y1, -(bb.min.z + bb.max.z) / 2)));
-        if (bb.max.y < gy + .32) return; const m0 = o.material, see = x => { const m = x.clone(); m.transparent = true; m.opacity = Math.min(x.opacity == null ? 1 : x.opacity, /neon/.test(((L.state || {}).pub || {}).course || '') ? .13 /* sp51 the unlit rings were grey fog over the player */ : .42); m.depthWrite = false; return m }; o.material = Array.isArray(m0) ? m0.map(see) : see(m0); W._gpSee.push([o, m0]) });
+        if (bb.max.y < gy + .32) return; const m0 = o.material, see = x => { const m = x.clone(); m.transparent = true; m.opacity = Math.min(x.opacity == null ? 1 : x.opacity, /neon/.test(((L.state || {}).pub || {}).course || '') ? .13 /* the unlit rings were grey fog over the player */ : .42); m.depthWrite = false; return m }; o.material = Array.isArray(m0) ? m0.map(see) : see(m0); W._gpSee.push([o, m0]) });
     }
     W._gpHid.forEach(o => { o.visible = false }); // the course's own code may switch them back on
     const G = W._gp, cam = W.cam, tilt = +(window.__gpTilt || 1.12), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
     const len = G.a1 - G.a0 + .5, wid = G.b1 - G.b0 + .45; /* fill */
     let D = Math.max((wid / 2) / Math.tan(hf), (len * Math.sin(tilt) / 2 + .2) / Math.tan(vf)) * 1.03 + len * Math.cos(tilt) * .12;
-    const up = .09 * D * Math.tan(vf) / Math.sin(tilt); let mx = G.mx - G.fx * up, my = G.my - G.fy * up; /* sp51 the tee stands clear of the bar at the bottom */
+    const up = .09 * D * Math.tan(vf) / Math.sin(tilt); let mx = G.mx - G.fx * up, my = G.my - G.fy * up; /* the tee stands clear of the bar at the bottom */
     if (W.roll && bp && D > 9) { const z = Math.min(1, (D - 9) / 6); mx += (bp[0] - mx) * .75 * z; my += (bp[1] - my) * .75 * z; D = D * (1 - .4 * z) } // long holes: ride closer with the rolling ball
     const L0 = wpos(T, h, mx, my, 0), P0 = L0.clone().add(new T.Vector3(-G.fx * Math.cos(tilt) * D, Math.sin(tilt) * D, G.fy * Math.cos(tilt) * D));
     if (!W._gpP || W._gpSnapK !== W.hk) { W._gpSnapK = W.hk; W._gpP = P0.clone(); W._gpL = L0.clone() }
@@ -2619,7 +2729,10 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       W.aimLine.children.forEach((d, i) => { const dd = .09 + i * (.07 + pw * .14); d.position.copy(wpos(T, h, bp[0] + sx * dd, bp[1] + sy * dd, .006)); d.scale.setScalar(2.3 - 1.0 * i / n); d.material.opacity = Math.max(.25, .95 - i * .05) }) }
     try { GA.gpFx(W, h, bp, dt) } catch (e) { if (!GA.gpFxErr) { GA.gpFxErr = 1; console.warn('gpfx', e) } }
   };
-  /* sp39-gf: the golfer on one phone. Same swing as the TV, seen from above; a close look at them when the ball drops. Off: window.__gfPh = 0. */
+  /*
+   * the golfer on one phone. Same swing as the TV, seen from above; a close look at them
+   * when the ball drops. Off: window.__gfPh = 0.
+   */
   GA.gpGolfer = (W, h, bp, now, dt) => {
     const D3 = window.GN3DG; if (!D3 || !D3.ready || window.__gfPh === 0) return; const T = W.T, s3 = W.curS, aiming = W.mode === 'aim' && !W.roll && bp && s3;
     const arms = s => ({ upper_armR: [['x', -32], ['z', 14 + s * 22]], upper_armL: [['x', -32], ['z', -14 + s * 22]], forearmR: [['x', -12]], forearmL: [['x', -12]], spine: [['x', -14], ['z', s * 7]], neck: [['z', -s * 7]] });
@@ -2638,7 +2751,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (r && !r.act && ga < 1150) { const s0 = F.s0 = F.s0 || Math.max(.4, W.gnS || 0), th = .45 + s0 * .55, k = clamp(1 + ga / 160, 0, 1), s = ga < 0 ? s0 * (1 - k * k) : ga < 240 ? -th * Math.sin(ga / 240 * Math.PI / 2) : ga < 620 ? -th : -th * (1 - clamp((ga - 620) / 450, 0, 1)) ** 2; W.gnS = 0; r.p.over = arms(s); club(F, s) } else if (r && r.p.over) r.p.over = null;
       const dp = f.sh.n - (h.par || 3); if (!F.re && (f.pop || f.splash)) { F.re = 1; F.rx = f.splash || dp > 0 ? 'sulk' : dp <= -1 || f.sh.n === 1 ? 'celebrate' : 'cheer'; D3.act(W, F.s, F.rx, { then: 'idle' }); F.pt = now }
       if (f.pop && F.pt && F.rx !== 'sulk') { const a2 = now - F.pt, on = a2 > 500 && a2 < 2300; document.body.classList.toggle('gfshot', on); if (on) { const p = F.g.position, [ux, uz] = F.d, [vx, vz] = F.a; F.g.visible = true; if (!F.shot) { F.shot = 1; D3.act(W, F.s, F.rx, { then: 'idle' }) }
-        if (F.sd == null) { /* sp49: never look at the face through the flag pole */ const px = h.cup[0], pz = -h.cup[1], dl = m => { const cx = p.x - ux * 1.9 + vx * m, cz = p.z - uz * 1.9 + vz * m, ex = cx - p.x, ez = cz - p.z, t = clamp(((px - p.x) * ex + (pz - p.z) * ez) / (ex * ex + ez * ez), 0, 1); return Math.hypot(p.x + ex * t - px, p.z + ez * t - pz) }; F.sd = dl(.9) > .42 ? .9 : dl(-1.3) > dl(1.7) ? -1.3 : 1.7 }
+        if (F.sd == null) { /* never look at the face through the flag pole */ const px = h.cup[0], pz = -h.cup[1], dl = m => { const cx = p.x - ux * 1.9 + vx * m, cz = p.z - uz * 1.9 + vz * m, ex = cx - p.x, ez = cz - p.z, t = clamp(((px - p.x) * ex + (pz - p.z) * ez) / (ex * ex + ez * ez), 0, 1); return Math.hypot(p.x + ex * t - px, p.z + ez * t - pz) }; F.sd = dl(.9) > .42 ? .9 : dl(-1.3) > dl(1.7) ? -1.3 : 1.7 }
         W.cam.position.set(p.x - ux * 1.9 + vx * F.sd, p.y + 1.05, p.z - uz * 1.9 + vz * F.sd); W.cam.lookAt(p.x, p.y + .72, p.z); const fl = W.scene.userData.fill; if (fl) { const c = W.cam.position; fl.position.set(p.x + (c.x - p.x) * .55, p.y + 1, p.z + (c.z - p.z) * .55); fl.intensity = 1.6 } } else if (W.scene.userData.fill) W.scene.userData.fill.intensity = 0 }
     } else if (W.gfFig) { document.body.classList.remove('gfshot'); if (W.scene.userData.fill) W.scene.userData.fill.intensity = 0; D3.hideAll(W); W.gfFig = null; W.putter.visible = false; W.putter.scale.set(1, 1, 1) }
   };
@@ -2664,7 +2777,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     scene.background = C(T, 4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#4aa8ff'); g.addColorStop(.6, '#a9ddff'); g.addColorStop(1, '#e8f7ff'); x.fillStyle = g; x.fillRect(0, 0, w, h) });
     scene.fog = new T.Fog('#cdeeff', 18, 60);
     const cam = new T.PerspectiveCamera(50, 16 / 9, .02, 200);
-    { const fl = new T.PointLight('#fff1e0', 0, 2.6, 1); scene.add(fl); scene.userData.fill = fl } /* sp49 light on the golfer's face in the reaction shot */
+    { const fl = new T.PointLight('#fff1e0', 0, 2.6, 1); scene.add(fl); scene.userData.fill = fl } /* light on the golfer's face in the reaction shot */
     scene.add(new T.HemisphereLight('#ffffff', '#4a7a3a', 1.3));
     const sun = new T.DirectionalLight('#fff4dc', 2.3); sun.position.set(-4, 9, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 }); sun.shadow.bias = -.0005; scene.add(sun, sun.target);
     const grass = C(T, 256, 256, (x, w, h) => { x.fillStyle = '#6dbb52'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '30,80,20' : '190,240,140'},.12)`; x.fillRect(Math.random() * w, Math.random() * h, 2, 3) } }, true);
@@ -2751,7 +2864,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       if (dl > .02) f.hd = Math.atan2(dx, dy); const hd = f.hd != null ? f.hd : f.sh.dir;
       if (!f.sh.sunk || k < P.length - 1) { const back = 1.25, cpos = wpos(T, h, bp[0] - Math.sin(hd) * back, bp[1] - Math.cos(hd) * back, .75); W.camT = [cpos, wpos(T, h, bp[0] + Math.sin(hd) * 1.2, bp[1] + Math.cos(hd) * 1.2, 0)] }
       else W.camT = [wpos(T, h, h.cup[0] + .35, h.cup[1] - .55, .45), wpos(T, h, h.cup[0], h.cup[1], 0)];
-      if (f.pop && !f.popT) f.popT = now; if (now - f.t0 > (P.length / 30 + 3) * 1000 || W.mode === 'aim' && (f.stop || f.splash || f.pop && now - f.popT > 2300)) { W.roll = null; const q = L.state; if (q && q.pub && q.pub.ball && q.pub.phase === 'aim') { W.ballXY = q.pub.ball; try { ballLook(q, q.pub.P[q.pub.cur]) } catch (_) { } } } /* sp43-next: the ball stays where it stopped */
+      if (f.pop && !f.popT) f.popT = now; if (now - f.t0 > (P.length / 30 + 3) * 1000 || W.mode === 'aim' && (f.stop || f.splash || f.pop && now - f.popT > 2300)) { W.roll = null; const q = L.state; if (q && q.pub && q.pub.ball && q.pub.phase === 'aim') { W.ballXY = q.pub.ball; try { ballLook(q, q.pub.P[q.pub.cur]) } catch (_) { } } } /* the ball stays where it stopped */
     }
     if (bp) {
       const bw = wpos(T, h, bp[0], bp[1], BR); if (sunkNow) bw.y -= sunkNow * BR * 3; if (f && f.splash) { W.ball.visible = false } else W.ball.visible = !!bp && !(f && f.jump);
@@ -2771,7 +2884,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if ((W.mode === 'card' || W.mode === 'end') && W.center && !W.roll) { const [cx, cy, span] = W.center, a = now / 1000; W.camT = [new T.Vector3(cx + Math.sin(a * .2) * span * .6, span * .6 + 1, -cy + Math.cos(a * .2) * span * .6), new T.Vector3(cx, 0, -cy)] }
     if (W.camT) { const k = Math.min(1, dt * (W.roll ? 5.5 : 2.5)); W.camP.lerp(W.camT[0], k); W.camL.lerp(W.camT[1], k) }
     W.cam.position.copy(W.camP); W.cam.lookAt(W.camL);
-    /* sp34-cave: the rock tunnel melts away while the ball or the camera is in it, so the roof never covers the picture */
+    /* the rock tunnel melts away while the ball or the camera is in it, so the roof never covers the picture */
     W.c34n = (W.c34n | 0) + 1; if (W.c34H !== W.h || (!W.c34.length && GA.CAVE[h.name] != null && W.c34n % 20 === 0)) { W.c34H = W.h; W.c34 = []; W.scene.traverse(q => { if (q.userData.cave34) W.c34.push({ g: q, k: 1, m: [], b: new T.Box3().setFromObject(q) }) }); W.ccH = null;
       W.c34.forEach(V => V.g.traverse(q => { if (q.isMesh) { const one = x => { const c = x.clone(); c.onBeforeCompile = x.onBeforeCompile; c.customProgramCacheKey = x.customProgramCacheKey; V.m.push({ c, t: x.transparent, o: x.opacity }); return c }; q.material = Array.isArray(q.material) ? q.material.map(one) : one(q.material) } })) }
     W.c34.forEach(V => { const b = V.b, q = W.ball.position, c = W.camP, on = !!bp && (W.mode === 'aim' || W.roll) && ((q.z < b.max.z + .1 && q.z > b.min.z - .1) || (c.z < b.max.z + .7 && c.z > b.min.z - .2)) && q.x > b.min.x && q.x < b.max.x;
@@ -2797,7 +2910,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (W.seenK === 0 && p.k && ph !== 'roll') W.seenK = p.k;
     if (p.last && p.last.k > W.seenK) { W.seenK = p.last.k; if (ph === 'roll') startRoll(S, p.last) }
     if (!W.roll) { W.ballXY = p.ball; W.ball.material.color.set(colOf(S, cur)) }
-    W.curS = cur; /* sp39-gf */
+    W.curS = cur;
     W.mode = ph; if (ph !== 'aim') W.hold = false;
     if (ph === 'aim' && !W.liveDir) W.dir = p.aim || 0; if (ph !== 'aim') W.liveDir = false;
     W.grip.material.color.set(colOf(S, cur));
@@ -2818,7 +2931,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     const mood = sh && fin ? (sh.sunk ? (sh.n <= h.par ? 'cheer' : 'happy') : sh.water ? 'sad' : 'happy') : 'happy';
     const fig = `<div class="gffig">${L.full ? L.full(cur, mood) : ''}</div>`;
     if (p.phase === 'aim') return ban + board + fig + `<div class="gfprompt ${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Swing like a putter!' : 'Turn with the arrows, then hold and swing'}</div>`;
-    if (p.phase === 'roll' && sh) return ban + board + fig + (fin ? sh.sunk ? `<div class="gfpop ${sh.n === 1 ? 'big' : sh.n > h.par ? 'small' : ''}${sh.n > 1 && sayIn(sh.n, h.par).length > 9 ? ' long' /* sp58-long */ : ''}">${esc(sayIn(sh.n, h.par))}</div>` : sh.water ? `<div class="gfpop water">Splash! +1</div>` : sh.n >= 6 ? `<div class="gfpop small">Picked up</div>` : '' : '');
+    if (p.phase === 'roll' && sh) return ban + board + fig + (fin ? sh.sunk ? `<div class="gfpop ${sh.n === 1 ? 'big' : sh.n > h.par ? 'small' : ''}${sh.n > 1 && sayIn(sh.n, h.par).length > 9 ? ' long'  : ''}">${esc(sayIn(sh.n, h.par))}</div>` : sh.water ? `<div class="gfpop water">Splash! +1</div>` : sh.n >= 6 ? `<div class="gfpop small">Picked up</div>` : '' : '');
     return ban + board;
   }
 

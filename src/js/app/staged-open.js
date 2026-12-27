@@ -136,7 +136,10 @@
     STG.run = null;
     STG.pre = null;
   }
-  /* the cover: the game's table slides in over everything like any screen change (compositor only); Reduce Motion: a short fade */
+  /*
+   * the cover: the game's table slides in over everything like any screen change (compositor only);
+   * Reduce Motion: a short fade
+   */
   const FIN = () => (GN_RM ? 100 : 250);
   function cover(st) {
     const c = document.createElement('div');
@@ -165,7 +168,11 @@
     }
     return { c, t0: P(), k: null };
   }
-  /* a tap that starts a staged game (a start card, or Rematch / Join rematch inside the game): the cover starts in the tap frame and the game is made in the next frames. inGame: the tap was in a game of that kind. */
+  /*
+   * a tap that starts a staged game (a start card, or Rematch / Join rematch inside the game): the
+   * cover starts in the tap frame and the game is made in the next frames. inGame: the tap was in a
+   * game of that kind.
+   */
   STG.pre = null;
   STG.begin = (k, inGame) => {
     try {
@@ -233,7 +240,10 @@
     }
     return tintP.apply(this, arguments);
   });
-  /* the shell's bookkeeping in that render (achievements, badge, net bar, notices, presence, push watch) also waits for that frame */
+  /*
+   * the shell's bookkeeping in that render (achievements, badge, net bar, notices, presence, push
+   * watch) also waits for that frame
+   */
   const EXTRA = {};
   const bookkeeping = { achCheck, gnBadge, netBar, shellNotify, hereBeat, pushWatch };
   for (const n in bookkeeping) {
@@ -458,8 +468,11 @@
         return;
       } /* the cover must be (all but a few px) in place before anything under it changes */
       /* a phone that keeps up (the last frames came on time) takes two steps per frame; a slow one takes one */
-      /* a renderer that cannot keep up (frames over 60 ms apart) gains nothing from small steps, and the open must never hold the
-       screen for long: then (or 1.1 s after the tap) the rest is done at once */
+      /*
+       * a renderer that cannot keep up (frames over 60 ms apart) gains nothing from small steps, and
+       * the open must never hold the
+       *     screen for long: then (or 1.1 s after the tap) the rest is done at once
+       */
       if ((lastT && t - lastT > 60) || t - R.t0 > 1100) {
         mark('rest at once');
         while (i < steps.length) {

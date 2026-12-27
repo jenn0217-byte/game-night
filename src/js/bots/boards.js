@@ -1,4 +1,8 @@
-/* bots, Tic Tac Toe, Super Tic Tac Toe, Connect 4, Mancala, Dots & Boxes, Memory Match, Chutes and Ladders, Rock Paper Scissors, Don't Break the Ice, Go Fish. Easy = loose, Medium = sensible, Hard = strong. */
+/*
+ * bots, Tic Tac Toe, Super Tic Tac Toe, Connect 4, Mancala, Dots & Boxes, Memory Match, Chutes and
+ * Ladders, Rock Paper Scissors, Don't Break the Ice, Go Fish. Easy = loose, Medium = sensible, Hard =
+ * strong.
+ */
 (() => {
   const B = VB.B,
     pk = VB.pickR;

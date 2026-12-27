@@ -35,7 +35,11 @@
     return next(...args);
   });
 })();
-/* shared: the holiday theme class was taken off <html> and put back on every render (two class changes on the root = the whole page restyled and repainted on every render while a holiday theme is on). Now nothing is touched when it is already right */
+/*
+ * shared: the holiday theme class was taken off <html> and put back on every render (two class
+ * changes on the root = the whole page restyled and repainted on every render while a holiday theme
+ * is on). Now nothing is touched when it is already right
+ */
 (() => {
   around(holApply, (next, ...args) => {
     try {

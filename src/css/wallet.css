@@ -179,7 +179,7 @@
 .gnw-pb + em {
   margin-top: 2px;
 }
-/*uni9-dk*/
+
 html.dark .gnw-a {
   background: var(--surface);
   border-color: var(--hair);
@@ -422,7 +422,7 @@ html.dark .gnw-pb {
   background: #e3f7ec;
   color: #1e7a4c;
 }
-/*uni9-dk*/
+
 html.dark .gnw-d,
 html.dark .gnw-gn,
 html.dark .gnw-t,
@@ -873,7 +873,7 @@ p.gnlvl + .gnw-ttl.mine {
     animation: none;
   }
 }
-/*uni9-dk*/
+
 html.dark .gnw-sh {
   background: var(--bg);
 }
@@ -931,7 +931,7 @@ html.dark .gnw-chip.dot::before {
 .gnw-it.locked .gnw-bp {
   filter: grayscale(0.6);
   opacity: 0.6;
-} /*uni9-dk*/
+}
 html.dark .gnw-bt {
   color: var(--muted);
 }
@@ -1139,7 +1139,7 @@ html.dark .gnw-bt {
   background: var(--c1);
   animation: none !important;
 }
-/*uni9-dk*/
+
 html.dark .gnw-h4 {
   color: var(--muted);
 }
@@ -1202,7 +1202,7 @@ html.dark .gnw-h4 {
     opacity: 0.35;
   }
 }
-/*uni9-dk*/
+
 html.dark .gnw-mk {
   background: #4a3a10;
   color: #ffe9a8 !important;

@@ -558,7 +558,10 @@
     ui.g.wscFit = C;
     w.style.setProperty('--cs', done ? C.csD || 1 : C.cs);
     if (done && !C.csD) w.setAttribute('data-nc', '1');
-    /* the diff render remembers the last style string the view wrote; these numbers were set behind its back, so make it write the next one */
+    /*
+     * the diff render remembers the last style string the view wrote; these numbers were set behind
+     * its back, so make it write the next one
+     */
     try {
       w.__vs = null;
     } catch (e) {
@@ -567,7 +570,10 @@
     WSC.fits = (WSC.fits || 0) + 1;
   };
 
-  /* a reload straight into a game renders before the style sheets at the end of the page exist: measure and tint again once they do */
+  /*
+   * a reload straight into a game renders before the style sheets at the end of the page exist:
+   * measure and tint again once they do
+   */
   addEventListener('load', () => {
     try {
       for (const k in GEO) delete GEO[k];
@@ -1006,7 +1012,10 @@
       }
       return render0();
     }
-    /* nothing on screen would change (a write that does not show, the other phone's echo): skip the compare, keep the bookkeeping */
+    /*
+     * nothing on screen would change (a write that does not show, the other phone's echo): skip the
+     * compare, keep the bookkeeping
+     */
     if (live === next && ui.g.wscHtml && ui.g.wscFit && ui.g.wscFit.gid === g.id) {
       try {
         const prev = ui.g.wscHtml;

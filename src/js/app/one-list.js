@@ -1,4 +1,8 @@
-/* the games that began on the TV join the one games list (search, categories, Edit list), and every game offers the same two choices: play here on this phone, or play on the TV. The separate "On the TV" row is gone. */
+/*
+ * the games that began on the TV join the one games list (search, categories, Edit list), and every
+ * game offers the same two choices: play here on this phone, or play on the TV. The separate "On the
+ * TV" row is gone.
+ */
 (function () {
   if (!window.GNBOTH) return;
   const IC = {
@@ -212,7 +216,7 @@
   function go(k) {
     const t = (G[k] || {}).title || k;
     if (window.GNTV3D && GNTV3D.K[k] && T().st !== 'on') {
-      if (window.__u34 && __u34(k)) return;
+      if (window.openOneList && openOneList(k)) return;
       GNTV3D.open(k);
       return;
     }
@@ -226,7 +230,7 @@
     }
     GNBOTH.ask(k, t);
   }
-  /* pf-tvoff: dim TV-only tiles while the TV is off */ (function () {
+  /* dim TV-only tiles while the TV is off */ (function () {
     const st = document.createElement('style');
     st.textContent =
       '.t3.pfoff{opacity:.55;filter:saturate(.4)}.t3.pfoff::after{content:"TV is off";position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:9px;background:#2A2D3A;color:#fff;font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.02em}.t3{position:relative}';
@@ -360,32 +364,32 @@ window.__cph = {
 };
 /* one start sheet look. Same card and level row as the 3D games; the card starts the game at the picked level. */
 {
-  const u16 = VB.sheet,
+  const oldSheet = VB.sheet,
     M = { easy: 'easy', normal: 'med', hard: 'hard' },
     lv = () => {
       let l;
       try {
-        l = localStorage.getItem('gn-t3lv');
+        l = localStorage.getItem('gn-tile-lv');
       } catch (e) {
         report(e);
       }
       return M[l] ? l : 'normal';
     };
   VB.sheet = function (k) {
-    return String(u16.apply(this, arguments)).replace(
+    return String(oldSheet.apply(this, arguments)).replace(
       /<div class="vbbox">[\s\S]*?<div class="vblv([^"]*)"[\s\S]*?<\/div><\/div>/,
       (_, one) => {
         const L = lv();
         return (
-          `<button class="g3dbig t3go" data-act="vb-go" data-k="${k}" data-l="${M[L]}" style="border-radius:20px!important;box-shadow:0 2px 0 rgba(42,45,58,.06),0 8px 22px rgba(217,58,128,.12)!important"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer. Wins and losses earn coins.</small></span><i>›</i></button>` +
+          `<button class="g3dbig tile-go" data-act="vb-go" data-k="${k}" data-l="${M[L]}" style="border-radius:20px!important;box-shadow:0 2px 0 rgba(42,45,58,.06),0 8px 22px rgba(217,58,128,.12)!important"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer. Wins and losses earn coins.</small></span><i>›</i></button>` +
           (one.includes('one')
             ? ''
-            : `<div class="t3lv"><span>Computer</span>${[
+            : `<div class="tile-lv"><span>Computer</span>${[
                 ['easy', 'Easy'],
                 ['normal', 'Medium'],
                 ['hard', 'Hard'],
               ]
-                .map(([v, n]) => `<button data-t3lv="${v}" class="${v === L ? 'on' : ''}">${n}</button>`)
+                .map(([v, n]) => `<button data-tile-lv="${v}" class="${v === L ? 'on' : ''}">${n}</button>`)
                 .join('')}</div>`)
         );
       },
@@ -394,10 +398,10 @@ window.__cph = {
   document.addEventListener(
     'click',
     e => {
-      const b = e.target.closest && e.target.closest('[data-t3lv]');
+      const b = e.target.closest && e.target.closest('[data-tile-lv]');
       if (!b) return;
       const g = b.parentNode.previousElementSibling;
-      if (g && g.dataset.act === 'vb-go') g.dataset.l = M[b.dataset.t3lv] || 'med';
+      if (g && g.dataset.act === 'vb-go') g.dataset.l = M[b.dataset.tileLv] || 'med';
     },
     true,
   );
@@ -460,7 +464,7 @@ window.GNKEY = () => {
     },
     true,
   );
-  window.__u34 = k => {
+  window.openOneList = k => {
     if (!Q.has(k) || !GNTV3D.K[k]) return false;
     show(k);
     return true;
@@ -471,7 +475,7 @@ window.GNKEY = () => {
     if (old) old.remove();
     let lv = 'normal';
     try {
-      lv = localStorage.getItem('gn-t3lv') || 'normal';
+      lv = localStorage.getItem('gn-tile-lv') || 'normal';
     } catch (e) {
       report(e);
     }
@@ -479,24 +483,24 @@ window.GNKEY = () => {
       d = document.createElement('div');
     d.className = 'bothsh un34';
     d.innerHTML = `<div class="bsin" role="dialog" aria-modal="true"><h3>${T}</h3>
-   <button class="g3dbig" data-u34="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
-   <div class="t3lv"><span>Computer</span>${[
+   <button class="g3dbig" data-where="ph"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
+   <div class="tile-lv"><span>Computer</span>${[
      ['easy', 'Easy'],
      ['normal', 'Medium'],
      ['hard', 'Hard'],
    ]
-     .map(([v, n]) => `<button data-t3lv="${v}" class="${v === lv ? 'on' : ''}">${n}</button>`)
+     .map(([v, n]) => `<button data-tile-lv="${v}" class="${v === lv ? 'on' : ''}">${n}</button>`)
      .join('')}</div>
-   <button class="g3dbig bothtv" data-u34="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${T} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>
-   <button class="link" data-u34="x">Cancel</button></div>`;
+   <button class="g3dbig bothtv" data-where="tv"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${T} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>
+   <button class="link" data-where="x">Cancel</button></div>`;
     d.addEventListener('click', v => {
       if (v.target === d) {
         d.remove();
         return;
       }
-      const x = v.target.closest('[data-u34]');
+      const x = v.target.closest('[data-where]');
       if (!x) return;
-      const a = x.dataset.u34;
+      const a = x.dataset.where;
       d.remove();
       if (a === 'ph') {
         try {

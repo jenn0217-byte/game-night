@@ -186,7 +186,10 @@ const CH = (() => {
     GPF = 'GQZ_';
     GCNT++;
   }
-  /* ids come from a hash of the picture itself (svgWrap swaps GQZ_ for it): the same picture gives the same markup on every render, so view diffing / fast paths still match */
+  /*
+   * ids come from a hash of the picture itself (svgWrap swaps GQZ_ for it): the same picture gives
+   * the same markup on every render, so view diffing / fast paths still match
+   */
   function GHASH(t) {
     let h = 2166136261;
     for (let i = 0; i < t.length; i++) {
@@ -1098,7 +1101,10 @@ const CH = (() => {
     };
   }
 
-  /* head and shoulders for round avatars: the whole head, hat and chin always inside the circle (fixes faces cut off in games) */
+  /*
+   * head and shoulders for round avatars: the whole head, hat and chin always inside the circle
+   * (fixes faces cut off in games)
+   */
   function bust(p, mood) {
     const ac = p.tcx || CLOTH[p.tc],
       c = TFIX[p.top] || ac,
@@ -1188,10 +1194,13 @@ const CH = (() => {
     const inner = head(p, mood || '');
     return svgWrap(vb, inner, 'aria-hidden="true"');
   }
-  /* game circles: the finished bust is drawn once into an image and reused (2 DOM nodes per avatar instead of ~60, same picture) */
+  /*
+   * game circles: the finished bust is drawn once into an image and reused (2 DOM nodes per avatar
+   * instead of ~60, same picture)
+   */
   const BIMG = new Map();
   function mfDedupe(s) {
-    /*mf-dd*/ const e = s.indexOf('>');
+     const e = s.indexOf('>');
     if (e < 0) return s;
     const seen = new Set();
     const h = s.slice(0, e).replace(/\s([\w:-]+)(="[^"]*")?/g, (m, n) => {
@@ -2854,7 +2863,10 @@ html.dark .chidc{background:#1B1C22}html.dark .chidh b{color:#fff}`;
           report(e);
         }
       });
-      /* lay the card out once, unseen, while the end of the game is still playing (it used to be styled, laid out and painted in the frame it appeared) */
+      /*
+       * lay the card out once, unseen, while the end of the game is still playing (it used to be
+       * styled, laid out and painted in the frame it appeared)
+       */
       let pre = null;
       try {
         pre = document.createElement('div');
@@ -2893,7 +2905,10 @@ html.dark .chidc{background:#1B1C22}html.dark .chidh b{color:#fff}`;
         requestAnimationFrame(() => setTimeout(go, 0));
         setTimeout(go, 160);
       };
-      /* the moment: a beat on the final move, then the card; confetti and a win tap for the winner, a quiet card for the loser */
+      /*
+       * the moment: a beat on the final move, then the card; confetti and a win tap for the winner, a
+       * quiet card for the loser
+       */
       setTimeout(
         () => {
           try {
@@ -3622,7 +3637,10 @@ const store = {
     } catch (e) {
       report(e);
     }
-    /* a 3-second undo for turn games. The move shows right away on this phone and is sent when the bar runs out (or the app is closed). */
+    /*
+     * a 3-second undo for turn games. The move shows right away on this phone and is sent when the
+     * bar runs out (or the app is closed).
+     */
     const g0 = games.find(x => x.id === id);
     if (
       this.db &&

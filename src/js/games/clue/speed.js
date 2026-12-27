@@ -16,7 +16,11 @@
     return W;
   });
 }
-/* a rematch from a Clue game into the new Clue game is patched in place: same table, no screen slide, so the board picture (9 room paintings) is kept as it is instead of being parsed, decoded and laid out again under a slide */
+/*
+ * a rematch from a Clue game into the new Clue game is patched in place: same table, no screen slide,
+ * so the board picture (9 room paintings) is kept as it is instead of being parsed, decoded and laid
+ * out again under a slide
+ */
 /* pictures in Clue's sheets decode off the frame (a sheet of 6 portraits held a frame for their decode) */
 {
   const v0 = G.clue.view;
@@ -202,7 +206,7 @@ let KQ_SWAP = null,
     };
   /* no buzz before the page has had a touch (Chrome logs an error for every early call; a reloaded phone hit it) */
   try {
-    if (navigator.vibrate && !navigator.vibrate.__q99) {
+    if (navigator.vibrate && !navigator.vibrate.vibrateGuarded) {
       const v0 = navigator.vibrate.bind(navigator),
         w = function (p) {
           try {
@@ -213,7 +217,7 @@ let KQ_SWAP = null,
           }
           return v0(p);
         };
-      w.__q99 = 1;
+      w.vibrateGuarded = 1;
       navigator.vibrate = w;
     }
   } catch (e) {
@@ -266,7 +270,7 @@ let KQ_SWAP = null,
 /* frame clock: when the last rAF ran, and when the last render / kqLite ended */
 let KQ9_RAF = 0,
   KQ9_REND = 0;
-/*mf-raf*/ {
+ {
   let on = false;
   const want = () => {
     try {
@@ -281,13 +285,13 @@ let KQ9_RAF = 0,
     if (want()) requestAnimationFrame(f);
     else on = false;
   };
-  window.__kq9w = () => {
+  window.clueWake = () => {
     if (!on && want()) {
       on = true;
       requestAnimationFrame(f);
     }
   };
-  document.addEventListener('visibilitychange', () => window.__kq9w());
+  document.addEventListener('visibilitychange', () => window.clueWake());
 }
 {
   around(render, (next, ...args) => {
@@ -296,7 +300,7 @@ let KQ9_RAF = 0,
     } finally {
       KQ9_REND = performance.now();
       try {
-        __kq9w();
+        clueWake();
       } catch (e) {
         report(e);
       }
@@ -469,7 +473,10 @@ function kqWarmStep() {
 /* everything installs after the app's own deferred set-up */
 window.__wsCloud = function () {
   (() => {
-    /* one big moment at a time. When the result card arrives, the ALL FOUND! / TIME'S UP banner hands over at once (a quick 120 ms fade) instead of fading slowly through the card. */
+    /*
+     * one big moment at a time. When the result card arrives, the ALL FOUND! / TIME'S UP banner hands
+     * over at once (a quick 120 ms fade) instead of fading slowly through the card.
+     */
     try {
       new MutationObserver(ms => {
         for (const m of ms)
@@ -569,7 +576,10 @@ window.__wsCloud = function () {
     }
   })();
   (() => {
-    /* Speed round, my copy done, waiting for the other player: no Resign flag in the HUD. The bar keeps Back, Nudge and How to play. */
+    /*
+     * Speed round, my copy done, waiting for the other player: no Resign flag in the HUD. The bar
+     * keeps Back, Nudge and How to play.
+     */
     try {
       const v0 = G.ws.view;
       G.ws.view = function (g) {
@@ -590,7 +600,13 @@ window.__wsCloud = function () {
     }
   })();
   (() => {
-    /* the very first open at a screen size used a plain green cover for ~300 ms (the table silhouette only came from a geometry measured on an earlier open). Now that first open gets an estimated table (fit to 375x560, 390x690, 402x746, 430x790, 402x874 within a few px), so the board frame and tray slide in from the first frame. The stage's scene is set later by D17, so the fallback sits behind a property that keeps whatever D17 sets. */
+    /*
+     * the very first open at a screen size used a plain green cover for ~300 ms (the table silhouette
+     * only came from a geometry measured on an earlier open). Now that first open gets an estimated
+     * table (fit to 375x560, 390x690, 402x746, 430x790, 402x874 within a few px), so the board frame
+     * and tray slide in from the first frame. The stage's scene is set later by D17, so the fallback
+     * sits behind a property that keeps whatever D17 sets.
+     */
     const fb = () => {
       const W = innerWidth,
         H = innerHeight,
@@ -619,7 +635,12 @@ window.__wsCloud = function () {
         `<div style="position:absolute;left:${Math.round(W / 2 - 72)}px;top:${innerHeight < 600 ? 66 : 70}px;width:143px;height:${innerHeight < 600 ? 28 : 32}px;border-radius:99px;background:rgba(255,214,10,.55)"></div>`
       );
     };
-    /* the cover carries a copy of the REAL ready card (faces, "8 hidden words", I'm ready), recorded from the last real lobby at this screen size, in the same place, so the cross-fade has nothing to ghost. Buttons in the copy have no data-act or id. The word pills are left out (the real ones depend on the new words), so the tray fades in alone. */
+    /*
+     * the cover carries a copy of the REAL ready card (faces, "8 hidden words", I'm ready), recorded
+     * from the last real lobby at this screen size, in the same place, so the cross-fade has nothing
+     * to ghost. Buttons in the copy have no data-act or id. The word pills are left out (the real
+     * ones depend on the new words), so the tray fades in alone.
+     */
     const LK = 'gn-ws-lobcard4';
     let LOB = {};
     try {
@@ -686,7 +707,11 @@ window.__wsCloud = function () {
     } catch (e) {
       report(e);
     }
-    /* before the round starts, the cover also carries the ready card (card, two faces, the yellow I'm ready bar) and the row of word pills, placed from the board and tray shapes, so the slide lands on the real scene with no blank board. */
+    /*
+     * before the round starts, the cover also carries the ready card (card, two faces, the yellow I'm
+     * ready bar) and the row of word pills, placed from the board and tray shapes, so the slide lands
+     * on the real scene with no blank board.
+     */
     /* the staged open only runs for a new game (from the sheet) or a Rematch, so the scene under it is always the ready card */
     const lobby = h => {
       try {
@@ -823,7 +848,11 @@ window.__wsCloud = function () {
   })();
 
   (() => {
-    /* Speed round: "Start my clock" runs the same 3-2-1 as the race (same big digit, punch, tok/tick notes and buzz) on the blank paper, and the clock starts at GO, not on the tap. A render during the count keeps it (re-attached). */
+    /*
+     * Speed round: "Start my clock" runs the same 3-2-1 as the race (same big digit, punch, tok/tick
+     * notes and buzz) on the blank paper, and the clock starts at GO, not on the tap. A render during
+     * the count keeps it (re-attached).
+     */
     let CD = null;
     const vib = p => {
       try {
@@ -937,7 +966,10 @@ window.__wsCloud = function () {
   })();
 
   (() => {
-    /* P23b: a lone first tap does not wait forever. After 3.5 s with no second tap the start dot, the guide beams and the letter in the capsule fade away (soft tick), so a stray tap costs nothing. */
+    /*
+     * P23b: a lone first tap does not wait forever. After 3.5 s with no second tap the start dot, the
+     * guide beams and the letter in the capsule fade away (soft tick), so a stray tap costs nothing.
+     */
     let last = null,
       at = 0;
     setInterval(() => {
@@ -982,7 +1014,11 @@ window.__wsCloud = function () {
   })();
 
   (() => {
-    /* P6b / P30b: no:has selectors (they made the browser re-check styles on every change: style time +50%). The bar gets a plain class while Word Search is on screen, and the live ready card is tagged while the open cover is up so it never plays its own fade-in after the cover hands over. */
+    /*
+     * P6b / P30b: no:has selectors (they made the browser re-check styles on every change: style time
+     * +50%). The bar gets a plain class while Word Search is on screen, and the live ready card is
+     * tagged while the open cover is up so it never plays its own fade-in after the cover hands over.
+     */
     const tagBar = () => {
       try {
         const b = document.querySelector('.bar.gbar');

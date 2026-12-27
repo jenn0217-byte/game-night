@@ -1,4 +1,11 @@
-/* MII (Nov 14): the players' own characters as moving puppets, like Miis. Head art comes from the character maker (front, back of head, cheer, sad); body, arms and legs are posed live in the character maker's own shapes and colours. MII.draw(c,pid,x,feetY,height,{view:'front'|'back',mood,hands:[[x,y],[x,y]] (maker units), lean, jump, spread, lift:[l,r], headDy, headTilt, behind(c), front(c)}). Maker units: 200 wide, head centre ~ (100,112), shoulders y 190, feet y ~306. */
+/*
+ * MII (Nov 14): the players' own characters as moving puppets, like Miis. Head art comes from the
+ * character maker (front, back of head, cheer, sad); body, arms and legs are posed live in the
+ * character maker's own shapes and colours.
+ * MII.draw(c,pid,x,feetY,height,{view:'front'|'back',mood,hands:[[x,y],[x,y]] (maker units), lean,
+ * jump, spread, lift:[l,r], headDy, headTilt, behind(c), front(c)}). Maker units: 200 wide, head
+ * centre ~ (100,112), shoulders y 190, feet y ~306.
+ */
 window.MII = (() => {
   const C = {};
   function mk(s) {

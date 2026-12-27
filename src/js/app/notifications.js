@@ -1,4 +1,7 @@
-/* Lock-screen notifications through the free ntfy app (no accounts). Each phone owner gets a private code (topic) saved in the room. */
+/*
+ * Lock-screen notifications through the free ntfy app (no accounts). Each phone owner gets a private
+ * code (topic) saved in the room.
+ */
 const PUSH = { t: {}, mm: {}, last: {}, q: {}, ch: {} };
 function pushOn() {
   return !!(window.GN_FB && store.db && !practice);
@@ -202,9 +205,9 @@ function gnAlertCard() {
     const x = `<button class="g4ax" data-act="wp-x" aria-label="Not now">×</button>`,
       o = esc(nameOf(other(me)));
     if (wpIOS() && !wpStandalone())
-      return `<div class="gn4al"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>First put Lavi Games on your Home Screen: in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open it from there.</small></div>${x}</div>`;
+      return `<div class="alert-list"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>First put Lavi Games on your Home Screen: in Safari tap Share (the square with the arrow), then <b>Add to Home Screen</b>. Open it from there.</small></div>${x}</div>`;
     if (!wpCan() || Notification.permission === 'denied') return '';
-    return `<div class="gn4al"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>Like a text: “${o} sent you Connect 4!”</small></div><button class="g4ao" data-act="wp-on">Turn on</button>${x}</div>`;
+    return `<div class="alert-list"><span class="g4ai">🔔</span><div class="g4at"><b>Get alerts when it’s your turn</b><small>Like a text: “${o} sent you Connect 4!”</small></div><button class="g4ao" data-act="wp-on">Turn on</button>${x}</div>`;
   } catch (_) {
     return '';
   }
@@ -256,7 +259,10 @@ function pushSend(p, title, msg, test) {
 function pushTitle(g) {
   return (G[g.type] && G[g.type].title) || 'a game';
 }
-/* after each render: did a game just stop being my move? then tell the other phone it's their turn (after the 3-second undo window) */
+/*
+ * after each render: did a game just stop being my move? then tell the other phone it's their turn
+ * (after the 3-second undo window)
+ */
 function pushWatch() {
   if (!pushOn() || !me) return;
   const op = other(me);

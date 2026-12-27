@@ -1,4 +1,12 @@
-/* (menu-sounds-nov28): softer menu taps. Out of a game (home, Settings, game lists, start sheets), the click samples (tick/tap/pop) are replaced by one soft synthesized tap. In-game sounds are untouched. Also: Candy Land Draw makes no click and the pawn hops make no notes; spinner ratchet/whirr sounds are gone from every game (Clue envelope kept). Sorry: all its sounds play bubble / wood / chime voices. Snake: apple and crash play bubble / wood voices. Skee-Ball: roll, hump, drop and gutter play wood / bubble voices (end-of-round sounds kept). Sea Battle miss/hit/sunk play clean synth voices instead of the splash and explosion samples. */
+/*
+ * (menu-sounds-nov28): softer menu taps. Out of a game (home, Settings, game lists, start sheets),
+ * the click samples (tick/tap/pop) are replaced by one soft synthesized tap. In-game sounds are
+ * untouched. Also: Candy Land Draw makes no click and the pawn hops make no notes; spinner
+ * ratchet/whirr sounds are gone from every game (Clue envelope kept). Sorry: all its sounds play
+ * bubble / wood / chime voices. Snake: apple and crash play bubble / wood voices. Skee-Ball: roll,
+ * hump, drop and gutter play wood / bubble voices (end-of-round sounds kept). Sea Battle
+ * miss/hit/sunk play clean synth voices instead of the splash and explosion samples.
+ */
 (() => {
   const V = {
     /* soft water-drop blip: sine sliding up, rounded */

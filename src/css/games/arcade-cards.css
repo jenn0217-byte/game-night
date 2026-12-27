@@ -31,14 +31,14 @@ html.dark body #modal .sheet .prow.wp > i {
   background: #f2559a !important;
   color: #fff !important;
 }
-html.dark body #modal .t3lv > span {
+html.dark body #modal .tile-lv > span {
   color: #d5d5dd !important;
 }
-html.dark body #modal .t3lv button {
+html.dark body #modal .tile-lv button {
   background: #30313b !important;
   color: #f2f2f5 !important;
 }
-html.dark body #modal .t3lv button.on {
+html.dark body #modal .tile-lv button.on {
   background: #f2559a !important;
   color: #fff !important;
 }

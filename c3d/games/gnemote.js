@@ -35,7 +35,10 @@ const M = {
   drive_moto: { sec: 1, k: [[0, { ...DM, ...GRIP }, {}], [1, { ...DM, ...GRIP }, {}]] },
   drive_scooter: { sec: 1, k: [[0, { ...DS, ...GRIP }, {}], [1, { ...DS, ...GRIP }, {}]] },
 
-  /* Rhythm Rock: playing the guitar. slots (t = slot x.2): 1 strum up, 2 strum down, 3 sway left, 4 sway right, 5 lean back (streak), 6 jump kick, 7 wrong note, 8 win */
+  /*
+   * Rhythm Rock: playing the guitar. slots (t = slot x.2): 1 strum up, 2 strum down, 3 sway left, 4
+   * sway right, 5 lean back (streak), 6 jump kick, 7 wrong note, 8 win
+   */
   rock_set: { sec: 1.6, hcr: 0, k: (() => {
     const AL = { upper_armL: [-44, 0, 36], forearmL: [-44, 0, 46] }, AR = { upper_armR: [-22, 0, -30], forearmR: [-60, 58, 0] }, AR2 = { upper_armR: [-22, 0, -26], forearmR: [-44, 56, 0] };
     const ST = { thighL: [-14, 0, 14], thighR: [-14, 0, -14], shinL: [24, 0, 0], shinR: [24, 0, 0], footL: [-10, 0, -8], footR: [-10, 0, 8] };

@@ -1,4 +1,4 @@
-/*ttbl-js*/ /* the two faces react to what just happened, on both phones */
+ /* the two faces react to what just happened, on both phones */
 (() => {
   if (/[?&]ttbl=0/.test(location.search)) {
     addEventListener('DOMContentLoaded', () => {

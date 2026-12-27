@@ -177,7 +177,7 @@ G.c4 = {
         report(e);
       }
       try {
-        window.__c4hit && window.__c4hit();
+        window.connectFourHit && window.connectFourHit();
       } catch (e) {
         report(e);
       }
@@ -244,7 +244,7 @@ G.c4 = {
           if (!d.__hit) {
             d.__hit = 1;
             try {
-              window.__c4hit && window.__c4hit();
+              window.connectFourHit && window.connectFourHit();
             } catch (e) {
               report(e);
             }
@@ -281,7 +281,10 @@ G.c4 = {
       }, 0);
     }
     if (!sc.classList.contains('can')) return;
-    /* aim: finger down shows your disc above the column and lights it; lift drops it there. Pointer capture on the stage, rect cached at pointerdown. */
+    /*
+     * aim: finger down shows your disc above the column and lights it; lift drops it there. Pointer
+     * capture on the stage, rect cached at pointerdown.
+     */
     const ghost = rig.querySelector('.c4ghost'),
       glow = rig.querySelector('.c4glow'),
       land = rig.querySelector('.c4land');

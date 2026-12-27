@@ -25,7 +25,11 @@ arcDefine('skee', {
   },
 });
 
-/* You stand at the end of a long cork lane that climbs to the hump; nested rings sit higher toward the 50, the 100 holes are in the top corners under the metal cage, lit rails chase, LED score on the marquee, balls wait in the return trough. Swipe up to roll. v2 kept in tools/66_skee_v2.js.bak */
+/*
+ * You stand at the end of a long cork lane that climbs to the hump; nested rings sit higher toward
+ * the 50, the 100 holes are in the top corners under the metal cage, lit rails chase, LED score on
+ * the marquee, balls wait in the return trough. Swipe up to roll. v2 kept in tools/66_skee_v2.js.bak
+ */
 (() => {
   const VW = 540,
     N = 9,

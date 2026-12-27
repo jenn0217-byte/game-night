@@ -1,4 +1,4 @@
-/* dom28 */
+
 /* both: messages sit in the header strip, never on the status pill / result banner below it */
 body.ingame.gn-mt #toast {
   bottom: auto !important;

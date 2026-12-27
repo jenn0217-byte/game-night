@@ -1,4 +1,8 @@
-/* bots, Clue. The bot keeps honest notes: its own hand, cards shown to it, and (Medium/Hard) what nobody could show. It never looks at the envelope or your hand. Easy suggests loosely and walks anywhere; Hard heads for rooms it still needs. */
+/*
+ * bots, Clue. The bot keeps honest notes: its own hand, cards shown to it, and (Medium/Hard) what
+ * nobody could show. It never looks at the envelope or your hand. Easy suggests loosely and walks
+ * anywhere; Hard heads for rooms it still needs.
+ */
 (() => {
   const B = VB.B,
     pk = VB.pickR;

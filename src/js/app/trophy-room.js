@@ -1160,7 +1160,7 @@
     d.classList.add('trs-card');
     d.setAttribute('tabindex', '0');
     d.setAttribute('aria-label', 'Open the Trophy Room');
-    d.innerHTML = `<div class="m3me">${fig}</div><div class="m3sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">Open · ${a.list.filter(q => q.ok).length} of ${a.list.length} achievements</div></div>`;
+    d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">Open · ${a.list.filter(q => q.ok).length} of ${a.list.length} achievements</div></div>`;
     try {
       C3D.fill && C3D.fill(d);
     } catch (e) {

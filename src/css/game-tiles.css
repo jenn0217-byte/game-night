@@ -3,11 +3,11 @@
   font-size: 15px !important;
   line-height: 1.15 !important;
 }
-.tiles3 .t3 .t3m {
+.tiles3 .t3 .tile-m {
   font-size: 12px !important;
 }
 /* shop: one short line, then straight to the big pick */
-.gnw-sbody > .gnw-row.u13hero {
+.gnw-sbody > .gnw-row.shop-hero {
   margin-top: 4px;
 }
 .gnw-sbody > h3:first-of-type,
@@ -24,7 +24,7 @@
   #chx.m3 {
     grid-template-columns: minmax(0, 50%) minmax(0, 1fr) !important;
   }
-  .u10done {
+  .maker-done {
     width: calc(min(100vw, 980px) * 0.5 - 26px) !important;
   }
 }

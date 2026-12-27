@@ -1,7 +1,16 @@
-/* Four tracks, each with its own road shape, ground colours, sky and time of day, roadside scenery and music speed: - Sunny Circuit (the original, unchanged), Sunset Beach (long beach run, palms, sunset sky), Moonlight City (night, neon kerbs, buildings and street lamps, tight 90-degree corners, an underpass), Snowy Peaks (snow, snowy pines and snowmen, big climbs and drops, a snow-shed tunnel). - TRACK chip during the countdown (practice and solo): tap to change track, the race restarts on it. Saved on the phone. - Score turns against the other player: the track comes from the game, so both play the same one. - Live race: the host's track is used (the host's saved choice). */
+/*
+ * Four tracks, each with its own road shape, ground colours, sky and time of day, roadside scenery
+ * and music speed: - Sunny Circuit (the original, unchanged), Sunset Beach (long beach run, palms,
+ * sunset sky), Moonlight City (night, neon kerbs, buildings and street lamps, tight 90-degree
+ * corners, an underpass), Snowy Peaks (snow, snowy pines and snowmen, big climbs and drops, a
+ * snow-shed tunnel). - TRACK chip during the countdown (practice and solo): tap to change track, the
+ * race restarts on it. Saved on the phone. - Score turns against the other player: the track comes
+ * from the game, so both play the same one. - Live race: the host's track is used (the host's saved
+ * choice).
+ */
 (function () {
   const K = {};
-  window.__k16 = K;
+  window.KartTracks = K;
   let E = null;
   const LS = 'gn-kart-trk';
   const T = (K.TRACKS = [

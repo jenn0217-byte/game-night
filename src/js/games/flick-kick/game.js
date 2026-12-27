@@ -6,7 +6,11 @@ arcDefine('flick', {
   c2: '#166534',
 });
 
-/* Flick Kick v2: Flick Kick Football look. Behind-the-ball camera, floodlit stadium with crowd and ad boards, goal in perspective with a real net, keeper who dives, a wall from kick 4, wind, top-bin and target bonuses. */
+/*
+ * Flick Kick v2: Flick Kick Football look. Behind-the-ball camera, floodlit stadium with crowd and ad
+ * boards, goal in perspective with a real net, keeper who dives, a wall from kick 4, wind, top-bin
+ * and target bonuses.
+ */
 (() => {
   const FK = { n: 10 };
 
@@ -399,7 +403,10 @@ arcDefine('flick', {
       '#2BB673',
       '<rect x="6" y="7" width="26" height="13" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M6 7l26 13M32 7L6 20" stroke="rgba(255,255,255,.3)" stroke-width=".6"/><circle cx="19" cy="29" r="4.2" fill="#fff"/><path d="M19 25l2 2.4-2 2.4-2-2.4z" fill="#1E2233"/>',
     ),
-    /* FK3+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a contact moment, keeper in front of the net and dives to the ball, target hits burst */
+    /*
+     * FK3+FK4: animated jointed keeper (FK4); no replay, soft sounds, kick fires mid-swipe with a
+     * contact moment, keeper in front of the net and dives to the ball, target hits burst
+     */
     init(S) {
       S.kick = 0;
       S.ball = null;
@@ -963,7 +970,10 @@ arcDefine('flick', {
       }
     },
   });
-  /* FK4: a jointed keeper drawn in our flat sticker style. Body frame: hip at (0,0), up is -y. Limb angle a points along (sin a, cos a): 0 = down, PI = up, + = toward +x. */
+  /*
+   * FK4: a jointed keeper drawn in our flat sticker style. Body frame: hip at (0,0), up is -y. Limb
+   * angle a points along (sin a, cos a): 0 = down, PI = up, + = toward +x.
+   */
   const KC = {
     ink: '#2A2035',
     shirt: '#FF7A00',

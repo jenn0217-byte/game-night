@@ -1,5 +1,17 @@
 /* MEXICAN TRAIN */
-/* Rules (mastersofgames.com + mexicantrain.com, two players): double-twelve set (91 tiles). Each round starts from a hub double. 15 tiles each, the rest is the boneyard. Trains: yours, theirs, and the Mexican Train. A turn: play ONE tile on your train, the Mexican Train, or their train if it is open (has a marker). Can't play: draw one; if it fits you may play it, otherwise your marker goes on your train (open) and the turn passes. Playing on your own train takes your marker off. A double gives you another turn and must be covered before anything else is played anywhere (if you can't cover it, draw; still nothing, your train opens and they must cover it). First to empty their hand wins the round and scores 0; the other scores the pips left in hand. If the boneyard is empty and nobody can play, both score their pips. Lowest total after the last round wins. tap one and it goes on the only train it fits, or tap the glowing train you want; one big DRAW button only when you have nothing to play. */
+/*
+ * Rules (mastersofgames.com + mexicantrain.com, two players): double-twelve set (91 tiles). Each
+ * round starts from a hub double. 15 tiles each, the rest is the boneyard. Trains: yours, theirs, and
+ * the Mexican Train. A turn: play ONE tile on your train, the Mexican Train, or their train if it is
+ * open (has a marker). Can't play: draw one; if it fits you may play it, otherwise your marker goes
+ * on your train (open) and the turn passes. Playing on your own train takes your marker off. A double
+ * gives you another turn and must be covered before anything else is played anywhere (if you can't
+ * cover it, draw; still nothing, your train opens and they must cover it). First to empty their hand
+ * wins the round and scores 0; the other scores the pips left in hand. If the boneyard is empty and
+ * nobody can play, both score their pips. Lowest total after the last round wins. tap one and it goes
+ * on the only train it fits, or tap the glowing train you want; one big DRAW button only when you
+ * have nothing to play.
+ */
 const MT_COL = [
   '#B9B9C0',
   '#29A9EE',
@@ -64,7 +76,10 @@ function mtLegal(g, p) {
   }
   return out;
 }
-/* the round's double is in the deal. Whoever holds it sets it in the hub and goes first; if nobody has it, players draw from the boneyard in turn (starting with first) until it turns up. */
+/*
+ * the round's double is in the deal. Whoever holds it sets it in the hub and goes first; if nobody
+ * has it, players draw from the boneyard in turn (starting with first) until it turns up.
+ */
 function mtDeal(round, first, H) {
   H = H || 15;
   const E = 12 - (round % 13),
@@ -77,7 +92,10 @@ function mtDeal(round, first, H) {
   let who = hands.p1.includes(eng) ? 'p1' : hands.p2.includes(eng) ? 'p2' : null,
     drawn = 0,
     p = first || 'p1';
-  /* nobody was dealt it -> it comes out of the pick up pile and goes in the hub, and the round's first player starts (no drawing marathon) */
+  /*
+   * nobody was dealt it -> it comes out of the pick up pile and goes in the hub, and the round's
+   * first player starts (no drawing marathon)
+   */
   if (!who) {
     const k = bone.indexOf(eng);
     if (k >= 0) bone.splice(k, 1);
@@ -369,9 +387,27 @@ const mtSeenSet = (id, v) => {
     report(e);
   }
 };
-/* Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number (standard double-12 set), a black octagon hub with the engine double in the middle, trains running out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black two-tier rack. */
-/* Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number (standard double-12 set), a black octagon hub with the engine double in the middle, trains running out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black two-tier rack. */
-/* Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number (standard double-12 set), a black octagon hub with the engine double in the middle, trains running out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black two-tier rack. */
+/*
+ * Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number
+ * (standard double-12 set), a black octagon hub with the engine double in the middle, trains running
+ * out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train
+ * markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black
+ * two-tier rack.
+ */
+/*
+ * Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number
+ * (standard double-12 set), a black octagon hub with the engine double in the middle, trains running
+ * out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train
+ * markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black
+ * two-tier rack.
+ */
+/*
+ * Dominos v2 look: white tiles with a black centre bar and a brass spinner, one colour per pip number
+ * (standard double-12 set), a black octagon hub with the engine double in the middle, trains running
+ * out from the hub like spokes (theirs up, the shared train right, yours down), glossy plastic train
+ * markers on open trains, the boneyard as a face-down pile, and your tiles standing on a black
+ * two-tier rack.
+ */
 /* one tile drawn into a parent SVG. vertical: a on top, b below; horizontal: a left, b right. L = long side */
 function mtTileG(a, b, x, y, L, vert, cls) {
   const W = L / 2,
@@ -433,9 +469,18 @@ function mtSetVB(ar) {
   MT_VB = [VW, 440];
   MT_H = [VW / 2, 220];
 }
-/* table: every train snakes through its own area, tiles touch end to end and turn corners against the side of the last tile; all tiles shrink together until every train fits. A coloured track runs under each train (pink you, blue/pink them, gold shared) and the open end is a pill in the owner's colour. */
-/* areas: theirs = top-left block (stub up, then rows running left/right, stepping up), yours = bottom-left block (stub down, rows
-   stepping down), shared = right column (stub right, then columns running up/down, stepping right). Pile sits left of the hub. */
+/*
+ * table: every train snakes through its own area, tiles touch end to end and turn corners against the
+ * side of the last tile; all tiles shrink together until every train fits. A coloured track runs
+ * under each train (pink you, blue/pink them, gold shared) and the open end is a pill in the owner's
+ * colour.
+ */
+/*
+ * areas: theirs = top-left block (stub up, then rows running left/right, stepping up), yours =
+ * bottom-left block (stub down, rows
+ *    stepping down), shared = right column (stub right, then columns running up/down, stepping right).
+ *    Pile sits left of the hub.
+ */
 function mtAreas(o, L) {
   const VW = MT_VB[0],
     [HX, HY] = MT_H,

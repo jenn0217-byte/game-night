@@ -1,4 +1,4 @@
-html body #view > .u10trio.u12g {
+html body #view > .home-buttons.home-grid {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   grid-auto-rows: auto !important;
@@ -6,7 +6,7 @@ html body #view > .u10trio.u12g {
   margin: 4px 0 10px !important;
   padding: 0 !important;
 }
-html body #view > .u10trio.u12g > button {
+html body #view > .home-buttons.home-grid > button {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -23,12 +23,12 @@ html body #view > .u10trio.u12g > button {
   grid-row: auto !important;
   transform: none;
 }
-html body #view > .u10trio.u12g > button > i,
-html body #view > .u10trio.u12g > button small,
-html body #view > .u10trio.u12g .gnshnew {
+html body #view > .home-buttons.home-grid > button > i,
+html body #view > .home-buttons.home-grid > button small,
+html body #view > .home-buttons.home-grid .gnshnew {
   display: none !important;
 }
-html body #view > .u10trio.u12g > button > span {
+html body #view > .home-buttons.home-grid > button > span {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -36,10 +36,10 @@ html body #view > .u10trio.u12g > button > span {
   margin: 0 !important;
   padding: 0 !important;
 }
-html body #view > .u10trio.u12g .u12ic,
-html body #view > .u10trio.u12g .gnshic,
-html body #view > .u10trio.u12g .islic,
-html body #view > .u10trio.u12g .chpf {
+html body #view > .home-buttons.home-grid .home-icon,
+html body #view > .home-buttons.home-grid .gnshic,
+html body #view > .home-buttons.home-grid .islic,
+html body #view > .home-buttons.home-grid .chpf {
   width: 46px !important;
   height: 46px !important;
   min-width: 46px !important;
@@ -52,19 +52,19 @@ html body #view > .u10trio.u12g .chpf {
   justify-content: center !important;
   overflow: hidden;
 }
-html body #view > .u10trio.u12g .u12ic svg,
-html body #view > .u10trio.u12g .gnshic svg,
-html body #view > .u10trio.u12g .chpf svg,
-html body #view > .u10trio.u12g .chpf img {
+html body #view > .home-buttons.home-grid .home-icon svg,
+html body #view > .home-buttons.home-grid .gnshic svg,
+html body #view > .home-buttons.home-grid .chpf svg,
+html body #view > .home-buttons.home-grid .chpf img {
   width: 100% !important;
   height: 100% !important;
   max-width: none !important;
 }
-html body #view > .u10trio.u12g .u12ic svg {
+html body #view > .home-buttons.home-grid .home-icon svg {
   width: 60% !important;
   height: 60% !important;
 }
-html body #view > .u10trio.u12g > button b {
+html body #view > .home-buttons.home-grid > button b {
   font-size: 13px !important;
   line-height: 1.15 !important;
   white-space: normal !important;
@@ -107,7 +107,7 @@ html body #view > .tiles3.qp > .t3 > b {
   line-height: 1.15 !important;
   margin-top: 2px !important;
 }
-html body #view > .tiles3.qp > .t3 > .t3m {
+html body #view > .tiles3.qp > .t3 > .tile-m {
   font-size: 9.5px !important;
   letter-spacing: 0.02em !important;
 }
@@ -190,7 +190,7 @@ html body #view .t3 > svg.gncrown.gncrown.gncrown {
   border-radius: 0 !important;
   z-index: 2;
 }
-html body #view.m3sw > .tiles3 {
+html body #view.home-sw > .tiles3 {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   overflow: visible !important;
@@ -199,7 +199,7 @@ html body #view.m3sw > .tiles3 {
   margin: 0 0 6px !important;
   padding: 0 !important;
 }
-html body #view.m3sw > .tiles3 > .t3 {
+html body #view.home-sw > .tiles3 > .t3 {
   flex: none !important;
   max-width: none !important;
   min-height: 0 !important;
@@ -209,29 +209,29 @@ html body #view.m3sw > .tiles3 > .t3 {
   gap: 4px !important;
   justify-content: flex-start !important;
 }
-html body #view.m3sw > .tiles3 > .t3.m3f {
+html body #view.home-sw > .tiles3 > .t3.home-f {
   box-shadow: none !important;
 }
-html body #view.m3sw > .tiles3 > .t3 > svg.ico,
-html body #view.m3sw > .tiles3 > .t3 > img.ico {
+html body #view.home-sw > .tiles3 > .t3 > svg.ico,
+html body #view.home-sw > .tiles3 > .t3 > img.ico {
   width: 58px !important;
   height: 58px !important;
   border-radius: 14px !important;
   margin: 0 auto !important;
 }
-html body #view.m3sw > .tiles3 > .t3 > b {
+html body #view.home-sw > .tiles3 > .t3 > b {
   font-size: 12.5px !important;
   line-height: 1.15 !important;
   margin-top: 2px !important;
 }
-html body #view.m3sw > .tiles3 > .t3 > .t3m {
+html body #view.home-sw > .tiles3 > .t3 > .tile-m {
   font-size: 9.5px !important;
 }
-html body #view.m3sw > h3.cat {
+html body #view.home-sw > h3.cat {
   margin: 16px 0 6px !important;
 }
 @media (min-width: 600px) {
-  html body #view.m3sw > .tiles3 {
+  html body #view.home-sw > .tiles3 {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   }
 }

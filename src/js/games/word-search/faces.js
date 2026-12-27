@@ -36,7 +36,10 @@
       report(e);
     }
   };
-  /* one frame loop for everything that starts a little later (letters of a wave, capsule pulses): each start is its own small job */
+  /*
+   * one frame loop for everything that starts a little later (letters of a wave, capsule pulses):
+   * each start is its own small job
+   */
   const SQ = [];
   let sraf = 0;
   function soon(ms, fn) {
@@ -482,7 +485,10 @@
         { duration: 300, easing: 'ease-out' },
       );
   }
-  /* the shell's own win tap shakes the whole view (HUD included) and flashes it under the card: Word Search keeps the vibration only */
+  /*
+   * the shell's own win tap shakes the whole view (HUD included) and flashes it under the card: Word
+   * Search keeps the vibration only
+   */
   try {
     const gi0 = gnImpact;
     gnImpact = function (kind, el) {
@@ -830,7 +836,10 @@
   }
 
   WSE.flip = () => flipApply();
-  /* the last word: is the result still open? Only when I claimed that word a moment ago and losing it to the other phone would change who wins */
+  /*
+   * the last word: is the result still open? Only when I claimed that word a moment ago and losing it
+   * to the other phone would change who wins
+   */
   WSE.steady = g => {
     try {
       if (!g || g.mode === 'speed' || g.resigned) return 200;

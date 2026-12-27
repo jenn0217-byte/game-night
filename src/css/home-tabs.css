@@ -300,7 +300,7 @@ body.ingame .tabbar {
   cursor: pointer;
   transition: transform var(--t-tap) var(--e-move);
 }
-.t3 .t3m {
+.t3 .tile-m {
   font: 900 0.6rem var(--body);
   font-style: normal;
   letter-spacing: 0.05em;

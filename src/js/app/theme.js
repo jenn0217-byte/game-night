@@ -1,4 +1,10 @@
-/* bolder: one Colours setting = Pink (Lavi), Green, Blue, Red or Grey. Re-tints every pink in the Lavi Games look (grounds, cards, labels, text, buttons, logos) to the chosen family. Only the Lavi Games look sheets are touched (uni*, lscene), never game art, player colours or characters. TV + phone controllers follow the TV's setting (host picks it in ⚙ on their phone); the phone app keeps its own (Settings > Sound and look). */
+/*
+ * One Colours setting = Pink (Lavi), Green, Blue, Red or Grey. Re-tints every pink in the
+ * Lavi Games look (grounds, cards, labels, text, buttons, logos) to the chosen family. Only the
+ * look's own style files are touched, never game art, player colours or characters. TV +
+ * phone controllers follow the TV's setting (host picks it in ⚙ on their phone); the phone app keeps
+ * its own (Settings > Sound and look).
+ */
 (function () {
   if (window.LTHEME) return;
   const H = document.documentElement;
@@ -158,14 +164,14 @@
   };
   /* logos: art/logo/<key>.svg -> art/logo/<theme>/<key>.svg (phone: gl/<theme>/) */
   function logos() {
-    for (const e of document.querySelectorAll('[style*="--u5l"]')) {
-      const v = e.style.getPropertyValue('--u5l');
+    for (const e of document.querySelectorAll('[style*="--sign-picture"]')) {
+      const v = e.style.getPropertyValue('--sign-picture');
       const m = v.match(
         /^url\((["']?)(.*?(?:\/art\/logo\/|gl\/))(?:(?:green|blue|red|grey)\/)?([\w-]+\.svg[^)"']*)\1\)$/,
       );
       if (!m) continue;
       const nv = 'url(' + m[2] + (TH[T.cur] ? T.cur + '/' : '') + m[3] + ')';
-      if (nv !== v) e.style.setProperty('--u5l', nv);
+      if (nv !== v) e.style.setProperty('--sign-picture', nv);
     }
   }
   T.set = function (name) {
@@ -183,7 +189,7 @@
           if (n.id !== 'lthemecss') soon();
         } else if (
           TH[T.cur] &&
-          (n.matches('[style*="--u5l"]') || (n.querySelector && n.querySelector('[style*="--u5l"]')))
+          (n.matches('[style*="--sign-picture"]') || (n.querySelector && n.querySelector('[style*="--sign-picture"]')))
         )
           logos();
       }

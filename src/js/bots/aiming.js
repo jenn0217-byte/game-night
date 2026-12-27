@@ -1,4 +1,8 @@
-/* bots, Mini Golf, Bowling, 8 Ball. The bot tries shots with each game's own physics (the same maths that replays on your screen), picks a good one, then its hand wobbles: Easy a lot, Medium some, Hard a little. */
+/*
+ * bots, Mini Golf, Bowling, 8 Ball. The bot tries shots with each game's own physics (the same maths
+ * that replays on your screen), picks a good one, then its hand wobbles: Easy a lot, Medium some,
+ * Hard a little.
+ */
 (() => {
   const B = VB.B,
     gauss = () => {
@@ -441,7 +445,10 @@
     }
   };
 
-  /* Archery: aims at the middle and reads the wind (Easy reads half of it, Medium most, Hard nearly all), with a steady-hand spread per level */
+  /*
+   * Archery: aims at the middle and reads the wind (Easy reads half of it, Medium most, Hard nearly
+   * all), with a steady-hand spread per level
+   */
   const ARL = { easy: { sd: 0.3, wind: 0.5 }, med: { sd: 0.19, wind: 0.8 }, hard: { sd: 0.115, wind: 0.94 } };
   B.archery = {
     think: 1500,
@@ -552,8 +559,12 @@
     },
   };
 
-  /* Hoops: the bot plays its round after yours and lands just under (Easy), near (Medium) or over (Hard) your round. Its shots are real
-   shots with the game's ball physics, so the side-by-side replay shows it shooting and the score matches the swishes. */
+  /*
+   * Hoops: the bot plays its round after yours and lands just under (Easy), near (Medium) or over
+   * (Hard) your round. Its shots are real
+   *    shots with the game's ball physics, so the side-by-side replay shows it shooting and the score
+   *    matches the swishes.
+   */
   const HBF = { easy: [0.5, 0.85], med: [0.8, 1.18], hard: [1.05, 1.4] };
   const hbMakes = (g, sh) => {
     try {

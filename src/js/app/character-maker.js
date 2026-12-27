@@ -1,4 +1,10 @@
-/* the 3D character maker for phones (TV controller /p and the phone app). Same flow as the 2D maker: it edits CH.editing.d, so Join / Save send the same look object as before. The 3D choices go in d.c3 (option names from gn3d OPT); the 2D fields stay as they were, so nothing old breaks. An old 2D character opens translated (gn3d look: nearest hair shape, colours, outfit). Falls back to the 2D maker when there is no WebGL or ?no3d. */
+/*
+ * the 3D character maker for phones (TV controller /p and the phone app). Same flow as the 2D maker:
+ * it edits CH.editing.d, so Join / Save send the same look object as before. The 3D choices go in
+ * d.c3 (option names from gn3d OPT); the 2D fields stay as they were, so nothing old breaks. An old
+ * 2D character opens translated (gn3d look: nearest hair shape, colours, outfit). Falls back to the
+ * 2D maker when there is no WebGL or ?no3d.
+ */
 (function () {
   'use strict';
   const TH = (window.GN3D_ROOT || '/') + 'char/thumbs/',
@@ -209,14 +215,14 @@
       const mine = mineIn(sl);
       if (!mine.length) continue;
       h +=
-        `<p class="chlbl">${lbl(sl)}</p><div class="chtiles m3tiles">` +
+        `<p class="chlbl">${lbl(sl)}</p><div class="chtiles maker-tiles">` +
         (none
-          ? `<button type="button" class="chtile m3t ${w['w-' + sl] ? '' : 'on'}" data-m3w="${sl}" data-m3wid=""><span class="m3none">✕</span><span>None</span></button>`
+          ? `<button type="button" class="chtile maker-t ${w['w-' + sl] ? '' : 'on'}" data-maker-w="${sl}" data-maker-wid=""><span class="maker-none">✕</span><span>None</span></button>`
           : '') +
         mine
           .map(
             x =>
-              `<button type="button" class="chtile m3t m3shop ${w['w-' + sl] === x[0] ? 'on' : ''}" data-m3w="${sl}" data-m3wid="${x[0]}" aria-label="${x[1]}"><img data-m3snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
+              `<button type="button" class="chtile maker-t maker-shop ${w['w-' + sl] === x[0] ? 'on' : ''}" data-maker-w="${sl}" data-maker-wid="${x[0]}" aria-label="${x[1]}"><img data-maker-snap="${x[0]}" alt=""><span>${x[1]}</span></button>`,
           )
           .join('') +
         '</div>';
@@ -229,8 +235,8 @@
     if (!x || !G || !G.portrait) return;
     const L = c3(),
       base = shopOf() || {};
-    for (const im of x.querySelectorAll('img[data-m3snap]:not([src])')) {
-      const id = im.dataset.m3snap,
+    for (const im of x.querySelectorAll('img[data-maker-snap]:not([src])')) {
+      const id = im.dataset.makerSnap,
         it = SHW.find(y => y[0] === id);
       if (!it) continue;
       const sl = it[2];
@@ -599,7 +605,10 @@
       report(e);
     }
   };
-  /* change the same figure instead of building a new one; new hair is put on once its file is here, so nobody goes bald for a moment */
+  /*
+   * change the same figure instead of building a new one; new hair is put on once its file is here,
+   * so nobody goes bald for a moment
+   */
   function dress(ch) {
     const n = ++wearN,
       put = () => {
@@ -618,12 +627,12 @@
     let ok = 0;
     const x = document.querySelector('#chx.m3'),
       t = setTimeout(() => {
-        if (!ok && x) x.classList.add('m3busy');
+        if (!ok && x) x.classList.add('maker-busy');
       }, 250);
     const fin = () => {
       ok = 1;
       clearTimeout(t);
-      if (n === wearN && x) x.classList.remove('m3busy');
+      if (n === wearN && x) x.classList.remove('maker-busy');
       put();
     };
     (G.preload ? G.preload(ch) : Promise.resolve()).then(fin, fin);
@@ -656,7 +665,7 @@
     return groups()
       .map(
         g =>
-          `<button type="button" role="tab" class="chtab ${g === g0 ? 'on' : ''}" aria-selected="${g === g0}" data-m3g="${g[0]}" data-m3tab="${lastIn[g[0]] || g[2][0]}"><svg class="u11ti" viewBox="0 0 24 24" aria-hidden="true">${GIC[g[0]]}</svg><span>${g[1]}</span></button>`,
+          `<button type="button" role="tab" class="chtab ${g === g0 ? 'on' : ''}" aria-selected="${g === g0}" data-maker-g="${g[0]}" data-maker-tab="${lastIn[g[0]] || g[2][0]}"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">${GIC[g[0]]}</svg><span>${g[1]}</span></button>`,
       )
       .join('');
   }
@@ -664,7 +673,7 @@
     const g = grpOf(tab);
     return g[2].length < 2
       ? ''
-      : `<div class="m3sub" role="tablist">${g[2].map(t => `<button type="button" role="tab" class="m3subt ${t === tab ? 'on' : ''}" aria-selected="${t === tab}" data-m3tab="${t}">${SUBN[t] || TABS[t].n}</button>`).join('')}</div>`;
+      : `<div class="maker-sub" role="tablist">${g[2].map(t => `<button type="button" role="tab" class="maker-subt ${t === tab ? 'on' : ''}" aria-selected="${t === tab}" data-maker-tab="${t}">${SUBN[t] || TABS[t].n}</button>`).join('')}</div>`;
   }
   function goTab(t) {
     if (!TABS[t]) return;
@@ -674,11 +683,11 @@
     repanel();
     backLbl();
     const x = document.querySelector('#chx.m3'),
-      st = x && x.querySelector('.m3stage'),
-      p = x && x.querySelector('.m3panel'); // a long list scrolled down: bring the new choices back under the picture
+      st = x && x.querySelector('.maker-stage'),
+      p = x && x.querySelector('.maker-panel'); // a long list scrolled down: bring the new choices back under the picture
     if (st && p && !matchMedia('(orientation:landscape) and (max-height:620px)').matches) {
       const lim = st.getBoundingClientRect().bottom,
-        top = x.querySelector('.m3tabs').getBoundingClientRect().top;
+        top = x.querySelector('.maker-tabs').getBoundingClientRect().top;
       if (top < lim) window.scrollBy(0, top - lim - 6);
     }
   }
@@ -697,7 +706,7 @@
     }
   }
   function backLbl() {
-    const b = document.querySelector('#chx.m3 .m3back');
+    const b = document.querySelector('#chx.m3 .maker-back');
     if (!b) return;
     const back = Math.abs(yawT != null ? yawT : yaw) > 1.5;
     b.lastElementChild.textContent = back ? 'Front' : 'Back';
@@ -707,11 +716,11 @@
     const L = c3(),
       T0 = G.OPT.skins;
     return (
-      '<p class="chlbl">1. Pick your skin</p><div class="chsws m3skins">' +
+      '<p class="chlbl">1. Pick your skin</p><div class="chsws maker-skins">' +
       Object.keys(T0)
         .map(
           k =>
-            `<button type="button" class="chsw ${L.skin === k ? 'on' : ''}" style="background:${hex(T0, k)}" data-m3k="skin" data-m3v="${k}" aria-label="Skin ${nice(k)}"></button>`,
+            `<button type="button" class="chsw ${L.skin === k ? 'on' : ''}" style="background:${hex(T0, k)}" data-maker-k="skin" data-maker-v="${k}" aria-label="Skin ${nice(k)}"></button>`,
         )
         .join('') +
       '</div>'
@@ -720,17 +729,17 @@
   function readyTiles() {
     const L = c3();
     return (
-      '<p class="chlbl">2. Tap a look you like, then change anything</p><div class="chtiles m3tiles m3hair m3ready">' +
+      '<p class="chlbl">2. Tap a look you like, then change anything</p><div class="chtiles maker-tiles maker-hair maker-ready">' +
       READY.map(
         (r, i) =>
-          `<button type="button" class="chtile m3t ${isReady(i, L) ? 'on' : ''}" data-m3ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=2'}" alt="" data-m3live="ready"><span>${r[0]}</span></button>`,
+          `<button type="button" class="chtile maker-t ${isReady(i, L) ? 'on' : ''}" data-maker-ready="${i}" aria-label="${r[0]} look"><img src="${liveSrc('ready', i) || TH + 'hair_' + r[1] + '.png?v=2'}" alt="" data-maker-live="ready"><span>${r[0]}</span></button>`,
       ).join('') +
       '</div>'
     );
   }
   /* only touch what changed, so pictures never flash and the list keeps its place */
   function morph() {
-    const p = document.querySelector('#chx.m3 .m3panel');
+    const p = document.querySelector('#chx.m3 .maker-panel');
     if (!p) return;
     const t = document.createElement('template');
     t.innerHTML = panel();
@@ -738,50 +747,53 @@
       a = q(p),
       b = q(t.content),
       id = e => e.tagName + JSON.stringify(e.dataset) + (e.tagName === 'P' ? e.textContent : '');
-    if (tab !== 'color' && p.dataset.m3for === tab && a.length === b.length && a.every((e, i) => id(e) === id(b[i]))) {
+    if (tab !== 'color' && p.dataset.makerFor === tab && a.length === b.length && a.every((e, i) => id(e) === id(b[i]))) {
       a.forEach((e, i) => {
         if (e.className !== b[i].className) e.className = b[i].className;
         if (e.disabled !== b[i].disabled) e.disabled = b[i].disabled;
       });
       return;
     }
-    const sk = p.querySelector('.m3skins'),
+    const sk = p.querySelector('.maker-skins'),
       sx = sk ? sk.scrollLeft : 0;
     p.innerHTML = '';
     p.appendChild(t.content);
-    p.dataset.m3for = tab;
-    const s2 = p.querySelector('.m3skins');
+    p.dataset.makerFor = tab;
+    const s2 = p.querySelector('.maker-skins');
     if (s2) s2.scrollLeft = sx;
   }
   function afterPanel() {
     const x = document.querySelector('#chx.m3');
     if (!x) return;
     const g0 = grpOf(tab);
-    x.querySelectorAll('[data-m3g]').forEach(b => {
-      const g = GRP.find(y => y[0] === b.dataset.m3g),
+    x.querySelectorAll('[data-maker-g]').forEach(b => {
+      const g = GRP.find(y => y[0] === b.dataset.makerG),
         on = g === g0;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on);
-      b.dataset.m3tab = lastIn[g[0]] || g[2][0];
+      b.dataset.makerTab = lastIn[g[0]] || g[2][0];
     });
-    const u = x.querySelector('[data-m3undo]');
+    const u = x.querySelector('[data-maker-undo]');
     if (u) u.disabled = !hist.length;
-    const n = x.querySelector('[data-m3next]'),
+    const n = x.querySelector('[data-maker-next]'),
       ng = nextG();
     if (n) {
       n.hidden = !ng;
       if (ng) n.textContent = 'Next: ' + ng[1];
-      document.documentElement.classList.toggle('m3nx', !!ng);
+      document.documentElement.classList.toggle('maker-nx', !!ng);
     }
-    const sk = x.querySelector('.m3skins'),
+    const sk = x.querySelector('.maker-skins'),
       on = sk && sk.querySelector('.on');
-    if (on && !sk.dataset.m3s) {
-      sk.dataset.m3s = 1;
+    if (on && !sk.dataset.homeS) {
+      sk.dataset.homeS = 1;
       sk.scrollLeft = on.offsetLeft - sk.offsetLeft - sk.clientWidth / 2 + 20;
     }
     liveSoon(420);
   }
-  /* tiles show the player's own character. One picture at a time on the maker's own canvas, only for tiles on screen; sample pictures stay until then (and for good on a slow connection) */
+  /*
+   * tiles show the player's own character. One picture at a time on the maker's own canvas, only for
+   * tiles on screen; sample pictures stay until then (and for good on a slow connection)
+   */
   const LIVE = new Map(),
     FACE = ['hair', 'skin', 'eyes', 'eye', 'brows', 'nose', 'mouth', 'beard', 'lashes', 'blush'],
     BODY = ['skin', 'top', 'topcol', 'topcol2', 'pattern', 'bottom', 'pants', 'shoes', 'shoecol'];
@@ -863,24 +875,24 @@
   };
   async function liveNext() {
     const x = document.querySelector('#chx.m3'),
-      cv = x && x.querySelector('.m3c');
+      cv = x && x.querySelector('.maker-c');
     if (!cv || !R || R.domElement !== cv || !P || R.__mfw || document.hidden) return;
     if (drag || hold) return liveSoon(400);
-    const top = x.querySelector('.m3stage').getBoundingClientRect(),
+    const top = x.querySelector('.maker-stage').getBoundingClientRect(),
       side = innerWidth > innerHeight;
     let job = null;
-    for (const im of x.querySelectorAll('img[data-m3live]')) {
+    for (const im of x.querySelectorAll('img[data-maker-live]')) {
       const b = im.closest('button'),
-        kind = im.dataset.m3live,
-        v = kind === 'ready' ? b.dataset.m3ready : b.dataset.m3v,
+        kind = im.dataset.makerLive,
+        v = kind === 'ready' ? b.dataset.makerReady : b.dataset.makerV,
         r = b.getBoundingClientRect();
       if (r.bottom < (side ? 0 : top.bottom - 20) || r.top > innerHeight) continue;
       const k = liveKey(kind, v);
-      if (im.dataset.m3k0 === k) continue;
+      if (im.dataset.makerK0 === k) continue;
       const u = LIVE.get(k);
       if (u) {
         im.src = u;
-        im.dataset.m3k0 = k;
+        im.dataset.makerK0 = k;
         continue;
       }
       job = { im, kind, v, k };
@@ -901,7 +913,7 @@
         LIVE.set(job.k, u);
         if (job.im.isConnected) {
           job.im.src = u;
-          job.im.dataset.m3k0 = job.k;
+          job.im.dataset.makerK0 = job.k;
         }
       }
     } catch (e) {
@@ -1149,11 +1161,11 @@
       }
       if (pt.tiles)
         h +=
-          `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles m3tiles${pt.wide ? ' m3hair' : ''}">` +
+          `${pt.n ? `<p class="chlbl">${pt.n}</p>` : ''}<div class="chtiles maker-tiles${pt.wide ? ' maker-hair' : ''}">` +
           pt.opts
             .map(
               v =>
-                `<button type="button" class="chtile m3t ${(L[pt.tiles] || (pt.tiles === 'beard' ? 'none' : '')) === v && !(OFF[pt.tiles] && wornIn(OFF[pt.tiles])) ? 'on' : ''}" data-m3k="${pt.tiles}" data-m3v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(pt.tiles, v) || TH + pt.img(v) + '.png?v=2'}" alt="" loading="lazy" data-m3live="${pt.tiles}">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
+                `<button type="button" class="chtile maker-t ${(L[pt.tiles] || (pt.tiles === 'beard' ? 'none' : '')) === v && !(OFF[pt.tiles] && wornIn(OFF[pt.tiles])) ? 'on' : ''}" data-maker-k="${pt.tiles}" data-maker-v="${v}" aria-label="${nice(v)}"><img src="${liveSrc(pt.tiles, v) || TH + pt.img(v) + '.png?v=2'}" alt="" loading="lazy" data-maker-live="${pt.tiles}">${pt.wide ? '' : `<span>${nice(v)}</span>`}</button>`,
             )
             .join('') +
           '</div>';
@@ -1164,7 +1176,7 @@
             .map(k => {
               const v = pt.hex ? hex(pt.tab, k) : k,
                 on = pt.hex ? String(L[pt.sw] || '').toLowerCase() === v.toLowerCase() : L[pt.sw] === k;
-              return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(pt.tab, k)}" data-m3k="${pt.sw}" data-m3v="${v}" aria-label="${pt.n} ${nice(k)}"></button>`;
+              return `<button type="button" class="chsw ${on ? 'on' : ''}" style="background:${hex(pt.tab, k)}" data-maker-k="${pt.sw}" data-maker-v="${v}" aria-label="${pt.n} ${nice(k)}"></button>`;
             })
             .join('') +
           '</div>';
@@ -1174,7 +1186,7 @@
           pt.opts
             .map(
               v =>
-                `<button type="button" class="chchip ${(L[pt.chips] || pt.opts[0]) === v ? 'on' : ''}" data-m3k="${pt.chips}" data-m3v="${v}">${nice(v)}</button>`,
+                `<button type="button" class="chchip ${(L[pt.chips] || pt.opts[0]) === v ? 'on' : ''}" data-maker-k="${pt.chips}" data-maker-v="${v}">${nice(v)}</button>`,
             )
             .join('') +
           '</div>';
@@ -1185,7 +1197,7 @@
           pt.tog
             .map(([k, n, on]) => {
               const is = !!L[k];
-              return `<button type="button" class="chchip ${is ? 'on' : ''}" data-m3tog="${k}">${n}</button>`;
+              return `<button type="button" class="chchip ${is ? 'on' : ''}" data-maker-tog="${k}">${n}</button>`;
             })
             .join('') +
           '</div>';
@@ -1199,7 +1211,7 @@
         shoes: ['shoe', 'shoes'],
       }[tab];
       if (q && window.GNWAL && !window.__gnW)
-        h += `<button type="button" class="m3shop" data-m3shop="${q[0]}">See more ${q[1]} in the shop</button>`;
+        h += `<button type="button" class="maker-shop" data-maker-shop="${q[0]}">See more ${q[1]} in the shop</button>`;
     }
     return h;
   }
@@ -1228,7 +1240,7 @@
         const r = (G.FMR || {})[k] || 4,
           v = Math.round(+L[k] || 0),
           off = d < 0 ? v <= -r : v >= r;
-        return `<button type="button" class="m3pb" data-m3pv="${k}" data-m3d="${d}" ${off ? 'disabled' : ''} aria-label="${n}" title="${n}">${ICO[ic]}</button>`;
+        return `<button type="button" class="maker-pb" data-maker-pv="${k}" data-maker-d="${d}" ${off ? 'disabled' : ''} aria-label="${n}" title="${n}">${ICO[ic]}</button>`;
       };
     const kY = K.find(k => /Y$/.test(k)),
       kG = K.find(k => /Gap$/.test(k)),
@@ -1253,8 +1265,8 @@
       .join('');
     const moved = K.some(k => Math.round(+L[k] || 0));
     return (
-      `<div class="m3pad m3padL">${left}</div><div class="m3pad m3padR">${right}</div>` +
-      (moved ? `<button type="button" class="m3preset" data-m3mvreset="${K.join(',')}">Reset ${nm}</button>` : '')
+      `<div class="maker-pad m3padL">${left}</div><div class="maker-pad m3padR">${right}</div>` +
+      (moved ? `<button type="button" class="maker-preset" data-maker-mvreset="${K.join(',')}">Reset ${nm}</button>` : '')
     );
   }
   function hint() {
@@ -1266,11 +1278,11 @@
   function repads() {
     const x = document.querySelector('#chx.m3');
     if (!x) return;
-    const p = x.querySelector('.m3pads');
+    const p = x.querySelector('.maker-pads');
     if (p) p.innerHTML = pads();
-    const h = x.querySelector('.m3hint');
+    const h = x.querySelector('.maker-hint');
     if (h) h.textContent = hint();
-    x.classList.toggle('m3mvon', !!mvKeys());
+    x.classList.toggle('maker-mvon', !!mvKeys());
   }
   function step(k, d) {
     const L = c3(),
@@ -1307,11 +1319,11 @@
     }
   };
   document.addEventListener('pointerdown', e => {
-    const b = e.target.closest && e.target.closest('#chx.m3 [data-m3pv]');
+    const b = e.target.closest && e.target.closest('#chx.m3 [data-maker-pv]');
     if (!b || b.disabled || !G) return;
     e.preventDefault();
-    const k = b.dataset.m3pv,
-      d = +b.dataset.m3d;
+    const k = b.dataset.makerPv,
+      d = +b.dataset.makerD;
     stopHold();
     step(k, d);
     const go = ms => {
@@ -1327,9 +1339,9 @@
   for (const ev of ['pointerup', 'pointercancel', 'blur'])
     (ev === 'blur' ? window : document).addEventListener(ev, stopHold);
   function html() {
-    return `<div id="chx" class="m3"><div class="chstage m3stage"><canvas class="m3c" aria-label="Your character, drag to turn"></canvas><div class="m3pads">${pads()}</div><button type="button" class="m3back" data-m3back="1" aria-label="See the back">${SV('<path d="M4 12a8 4 0 0 1 16 0"/><path d="M20 12a8 4 0 0 1-9 4"/><path d="M14 12.6L10.6 16l3.4 3.4"/>')}<span>Back</span></button><div class="chbtns"><button type="button" class="btn" data-m3rand="1"><svg class="u15i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".18"/><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>Random</button><button type="button" class="btn ghost" data-m3undo="1" aria-label="Undo" disabled><svg class="u15i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.5a5 5 0 010 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="m3hint">${hint()}</p></div>
- 
- <div class="chtabs m3tabs" role="tablist">${groupTabs()}</div><div class="chpanel m3panel">${panel()}</div><button type="button" class="m3next" data-m3next="1" hidden>Next</button></div>`;
+    return `<div id="chx" class="m3"><div class="chstage maker-stage"><canvas class="maker-c" aria-label="Your character, drag to turn"></canvas><div class="maker-pads">${pads()}</div><button type="button" class="maker-back" data-maker-back="1" aria-label="See the back">${SV('<path d="M4 12a8 4 0 0 1 16 0"/><path d="M20 12a8 4 0 0 1-9 4"/><path d="M14 12.6L10.6 16l3.4 3.4"/>')}<span>Back</span></button><div class="chbtns"><button type="button" class="btn" data-maker-rand="1"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".18"/><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>Random</button><button type="button" class="btn ghost" data-maker-undo="1" aria-label="Undo" disabled><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.5a5 5 0 010 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="maker-hint">${hint()}</p></div>
+
+ <div class="chtabs maker-tabs" role="tablist">${groupTabs()}</div><div class="chpanel maker-panel">${panel()}</div><button type="button" class="maker-next" data-maker-next="1" hidden>Next</button></div>`;
   }
   function rebuild() {
     const L = c3(),
@@ -1347,14 +1359,14 @@
     const fz = Math.max(0, zoom - 1) / 0.32,
       cy = H * (0.56 + 0.21 * zoom) - H * 0.085 * fz,
       dist =
-        H * (2.35 - 1.05 * zoom) * (1 - (window.__U13MZ ?? 0.055) * (1 - Math.min(1, zoom))); /* bigger character */ // fz: extra close-up on the face for moving parts
-    const cy2 = cy + H * (window.__U15CY || 0) * (1 - Math.min(1, zoom));
+        H * (2.35 - 1.05 * zoom) * (1 - (window.shopFaceZoom ?? 0.055) * (1 - Math.min(1, zoom))); /* bigger character */ // fz: extra close-up on the face for moving parts
+    const cy2 = cy + H * (window.shopFaceDrop || 0) * (1 - Math.min(1, zoom));
     cam.position.set(0, cy2 + H * 0.04, dist);
     cam.lookAt(0, cy2, 0);
   }
   function loop(t) {
     raf = 0;
-    const cv = document.querySelector('#chx.m3 .m3c');
+    const cv = document.querySelector('#chx.m3 .maker-c');
     if (!cv || !P) return;
     if (R.domElement !== cv) return;
     const dt = Math.min(0.05, (t - (last || t)) / 1000);
@@ -1411,7 +1423,7 @@
     raf = requestAnimationFrame(loop);
   }
   function stage() {
-    const cv = document.querySelector('#chx.m3 .m3c');
+    const cv = document.querySelector('#chx.m3 .maker-c');
     if (!cv) return;
     const T = G.T;
     if (!R || R.domElement !== cv) {
@@ -1422,7 +1434,7 @@
           report(e);
         }
       R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-      /*mf-mk*/ R.debug.checkShaderErrors = false;
+       R.debug.checkShaderErrors = false;
       R.__mfw = 1;
       R.outputColorSpace = T.SRGBColorSpace;
       R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -1505,7 +1517,7 @@
   function sticky() {
     const x = document.querySelector('#chx.m3');
     if (!x) return;
-    x.classList.toggle('m3hd', !!TABS[tab].head);
+    x.classList.toggle('maker-hd', !!TABS[tab].head);
     let t = 0;
     for (const e of document.elementsFromPoint(innerWidth / 2, 3)) {
       if (x.contains(e)) continue;
@@ -1514,7 +1526,7 @@
       if ((cs.position === 'sticky' || cs.position === 'fixed') && r.top <= 3 && r.height < innerHeight / 3)
         t = Math.max(t, r.bottom);
     }
-    x.style.setProperty('--m3top', Math.round(t) + 'px');
+    x.style.setProperty('--maker-top', Math.round(t) + 'px');
   }
   function repanel() {
     morph();
@@ -1561,63 +1573,63 @@
     const b = e.target.closest && e.target.closest('#chx.m3 button');
     if (!b || !G) return;
     const ds = b.dataset;
-    if (ds.m3tab) {
-      goTab(ds.m3tab);
+    if (ds.makerTab) {
+      goTab(ds.makerTab);
       return;
     }
-    if (ds.m3next) {
+    if (ds.makerNext) {
       goNext();
       return;
     }
-    if (ds.m3back) {
+    if (ds.makerBack) {
       yawT = Math.abs(yaw) > 1.5 ? 0 : Math.PI;
       backLbl();
       return;
     }
-    if (ds.m3ready) {
-      wearReady(+ds.m3ready);
+    if (ds.makerReady) {
+      wearReady(+ds.makerReady);
       return;
     }
-    if (ds.m3k) {
-      set(ds.m3k, ds.m3v);
+    if (ds.makerK) {
+      set(ds.makerK, ds.makerV);
       return;
     }
-    if (ds.m3w) {
-      wearSet(ds.m3w, ds.m3wid);
+    if (ds.makerW) {
+      wearSet(ds.makerW, ds.makerWid);
       return;
     }
-    if (ds.m3tog) {
+    if (ds.makerTog) {
       const L = c3(),
-        t = { blush: [0.45, 0], lashes: [true, false] }[ds.m3tog];
-      set(ds.m3tog, L[ds.m3tog] ? t[1] : t[0]);
+        t = { blush: [0.45, 0], lashes: [true, false] }[ds.makerTog];
+      set(ds.makerTog, L[ds.makerTog] ? t[1] : t[0]);
       return;
     }
-    if (ds.m3pv) {
-      if (e.detail === 0) step(ds.m3pv, +ds.m3d);
+    if (ds.makerPv) {
+      if (e.detail === 0) step(ds.makerPv, +ds.makerD);
       return;
     }
-    if (ds.m3mv) {
+    if (ds.makerMv) {
       const L = c3(),
-        r = (G.FMR || {})[ds.m3mv] || 4,
-        v = Math.max(-r, Math.min(r, Math.round(+L[ds.m3mv] || 0) + +ds.m3d));
-      set(ds.m3mv, v);
+        r = (G.FMR || {})[ds.makerMv] || 4,
+        v = Math.max(-r, Math.min(r, Math.round(+L[ds.makerMv] || 0) + +ds.makerD));
+      set(ds.makerMv, v);
       return;
     }
-    if (ds.m3mvreset) {
+    if (ds.makerMvreset) {
       const L = c3();
       hist.push(snap());
-      for (const k of ds.m3mvreset.split(',')) delete L[k];
+      for (const k of ds.makerMvreset.split(',')) delete L[k];
       dirty();
       rebuild();
       repanel();
       repads();
       return;
     }
-    if (ds.m3rand) {
+    if (ds.makerRand) {
       rand();
       return;
     }
-    if (ds.m3undo) {
+    if (ds.makerUndo) {
       undo();
     }
   });
@@ -1695,69 +1707,69 @@
   const st = document.createElement('style');
   st.id = 'mk3d-css';
   st.textContent = `
-#chx.m3 .m3stage{position:relative;height:min(46vh,380px);transition:height .25s;border-radius:20px;background:radial-gradient(120% 90% at 50% 20%,#fff 0,#EEF1F7 60%,#DCE2EE 100%);overflow:hidden;touch-action:none}
-#chx.m3.m3hd .m3stage{position:sticky;top:var(--m3top,0px);z-index:3;height:min(32vh,250px);border-radius:0 0 20px 20px;box-shadow:0 6px 14px rgba(0,0,0,.12)} /* face tabs: face stays in view while moving parts */
-html.dark #chx.m3 .m3stage{background:radial-gradient(120% 90% at 50% 20%,#3A3D4A 0,#24252C 70%)}
-#chx.m3 .m3c{width:100%;height:100%;display:block;cursor:grab}
-#chx.m3 .m3hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font:700 12px var(--display,system-ui);opacity:.45;pointer-events:none}
-#chx.m3 .m3tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-#chx.m3 .m3tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#chx.m3 .m3tiles.m3hair{grid-template-columns:repeat(3,1fr)}
-#chx.m3 .m3t{display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px;aspect-ratio:auto;height:auto;min-height:0}
+#chx.m3 .maker-stage{position:relative;height:min(46vh,380px);transition:height .25s;border-radius:20px;background:radial-gradient(120% 90% at 50% 20%,#fff 0,#EEF1F7 60%,#DCE2EE 100%);overflow:hidden;touch-action:none}
+#chx.m3.maker-hd .maker-stage{position:sticky;top:var(--maker-top,0px);z-index:3;height:min(32vh,250px);border-radius:0 0 20px 20px;box-shadow:0 6px 14px rgba(0,0,0,.12)} /* face tabs: face stays in view while moving parts */
+html.dark #chx.m3 .maker-stage{background:radial-gradient(120% 90% at 50% 20%,#3A3D4A 0,#24252C 70%)}
+#chx.m3 .maker-c{width:100%;height:100%;display:block;cursor:grab}
+#chx.m3 .maker-hint{position:absolute;left:0;right:0;bottom:8px;margin:0;text-align:center;font:700 12px var(--display,system-ui);opacity:.45;pointer-events:none}
+#chx.m3 .maker-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+#chx.m3 .maker-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#chx.m3 .maker-tiles.maker-hair{grid-template-columns:repeat(3,1fr)}
+#chx.m3 .maker-t{display:flex;flex-direction:column;align-items:center;padding:4px;gap:2px;aspect-ratio:auto;height:auto;min-height:0}
 #chx.m3 .chlbl{margin-top:14px}
-#chx.m3 .m3t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E9EDF4}
-#chx.m3 .m3t .m3none{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#E9EDF4;font-size:26px;opacity:.5}\n#chx.m3 .m3shop img{background:#FFF1F6}\n#chx.m3 .m3t span{font:800 11px var(--display,system-ui);line-height:1.1;text-align:center}
-#chx.m3 .m3mv{display:flex;flex-direction:column;gap:6px}
-#chx.m3 .m3mvr{display:grid;grid-template-columns:1fr 52px 34px 52px;align-items:center;gap:6px}
-#chx.m3 .m3mvn{font:800 13px var(--display,system-ui)}
-#chx.m3 .m3mvv{text-align:center;font:800 13px var(--display,system-ui);opacity:.7}
-#chx.m3 .m3mvb{min-height:40px;justify-content:center;font-size:16px;padding:0}
-#chx.m3 .m3mvb[disabled]{opacity:.35}
-#chx.m3 .m3mvreset{align-self:flex-start;margin-top:2px}
-#chx.m3 .m3pads{display:none}
-#chx.m3.m3mvon .m3pads{display:block}
-#chx.m3 .m3pad{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
+#chx.m3 .maker-t img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#E9EDF4}
+#chx.m3 .maker-t .maker-none{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:10px;background:#E9EDF4;font-size:26px;opacity:.5}\n#chx.m3 .maker-shop img{background:#FFF1F6}\n#chx.m3 .maker-t span{font:800 11px var(--display,system-ui);line-height:1.1;text-align:center}
+#chx.m3 .maker-mv{display:flex;flex-direction:column;gap:6px}
+#chx.m3 .maker-mvr{display:grid;grid-template-columns:1fr 52px 34px 52px;align-items:center;gap:6px}
+#chx.m3 .maker-mvn{font:800 13px var(--display,system-ui)}
+#chx.m3 .maker-mvv{text-align:center;font:800 13px var(--display,system-ui);opacity:.7}
+#chx.m3 .maker-mvb{min-height:40px;justify-content:center;font-size:16px;padding:0}
+#chx.m3 .maker-mvb[disabled]{opacity:.35}
+#chx.m3 .maker-mvreset{align-self:flex-start;margin-top:2px}
+#chx.m3 .maker-pads{display:none}
+#chx.m3.maker-mvon .maker-pads{display:block}
+#chx.m3 .maker-pad{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:2}
 #chx.m3 .m3padL{left:10px}#chx.m3 .m3padR{right:10px}
-#chx.m3 .m3pb{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1d29;box-shadow:0 2px 8px rgba(20,24,40,.18),inset 0 -2px 0 rgba(20,24,40,.08);touch-action:none;-webkit-user-select:none;user-select:none;padding:0}
-#chx.m3 .m3pb:active{transform:scale(.92);background:#fff}
-#chx.m3 .m3pb[disabled]{opacity:.3}
-html.dark #chx.m3 .m3pb{background:rgba(58,61,74,.92);color:#fff}
-#chx.m3 .m3preset{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;border:0;border-radius:999px;padding:6px 12px;font:800 12px var(--display,system-ui);background:rgba(255,255,255,.92);color:#1b1d29;box-shadow:0 2px 6px rgba(20,24,40,.15)}
-#chx.m3.m3mvon.m3hd .m3stage{height:min(40vh,300px)}
-#chx.m3.m3mvon .m3hint{opacity:1;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.88);color:#1b1d29;border-radius:999px;padding:4px 10px;bottom:6px}
-html.dark #chx.m3.m3mvon .m3hint{background:rgba(36,37,44,.88);color:#fff}`;
+#chx.m3 .maker-pb{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#1b1d29;box-shadow:0 2px 8px rgba(20,24,40,.18),inset 0 -2px 0 rgba(20,24,40,.08);touch-action:none;-webkit-user-select:none;user-select:none;padding:0}
+#chx.m3 .maker-pb:active{transform:scale(.92);background:#fff}
+#chx.m3 .maker-pb[disabled]{opacity:.3}
+html.dark #chx.m3 .maker-pb{background:rgba(58,61,74,.92);color:#fff}
+#chx.m3 .maker-preset{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:2;border:0;border-radius:999px;padding:6px 12px;font:800 12px var(--display,system-ui);background:rgba(255,255,255,.92);color:#1b1d29;box-shadow:0 2px 6px rgba(20,24,40,.15)}
+#chx.m3.maker-mvon.maker-hd .maker-stage{height:min(40vh,300px)}
+#chx.m3.maker-mvon .maker-hint{opacity:1;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.88);color:#1b1d29;border-radius:999px;padding:4px 10px;bottom:6px}
+html.dark #chx.m3.maker-mvon .maker-hint{background:rgba(36,37,44,.88);color:#fff}`;
   st.textContent += `
-#chx.m3 .m3stage{position:sticky;top:var(--m3top,0px);z-index:3;height:min(38vh,325px)}
+#chx.m3 .maker-stage{position:sticky;top:var(--maker-top,0px);z-index:3;height:min(38vh,325px)}
 #chx.m3{gap:8px}
-#chx.m3 .m3panel{gap:10px}
-#chx.m3 .m3panel .chlbl{margin:4px 0 0}
-#chx.m3 .chtabs.m3tabs{display:flex!important;gap:6px!important;overflow:visible!important;padding:4px 0 10px!important}
-#chx.m3 .chtabs.m3tabs .chtab{flex:1 1 0!important;width:auto!important;min-width:0!important;height:62px!important;border-radius:18px!important;font-size:12.5px!important;gap:3px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#chx.m3 .m3tabs svg.u11ti{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#chx.m3 .m3sub{display:flex;gap:4px;padding:4px;margin:0 0 4px;border-radius:999px;background:#FCE6EF}
-#chx.m3 .m3subt{flex:1 1 auto;min-width:0;min-height:40px;border:0;border-radius:999px;background:transparent;color:#2A2D3A;font:600 14px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 8px;white-space:nowrap}
-#chx.m3 .m3subt.on{background:#fff;color:#C2337A;box-shadow:0 1px 4px rgba(176,74,122,.25)}
-html.dark #chx.m3 .m3sub{background:#33262E}html.dark #chx.m3 .m3subt{color:#F4EEF6}html.dark #chx.m3 .m3subt.on{background:#F2559A;color:#fff}
-#chx.m3 .m3stage .chbtns{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;gap:6px;margin:0!important}
-#chx.m3 .m3stage .chbtns .btn{flex:none!important;width:auto!important;min-width:0;min-height:40px!important;height:40px!important;padding:0 12px 0 10px!important;font:600 13px Fredoka,ui-rounded,system-ui,sans-serif!important;border-radius:999px!important;margin:0!important;box-shadow:0 2px 8px rgba(20,24,40,.16)!important}
-#chx.m3 .m3stage .chbtns [data-m3undo]{width:40px!important;padding:0!important;display:grid;place-items:center;font-size:19px!important}#chx.m3 .m3stage .chbtns [data-m3undo] svg{margin:0!important}
-#chx.m3 .m3next{align-self:stretch;min-height:52px;border:0;border-radius:29px;background:#fff;color:#C2337A;box-shadow:inset 0 0 0 2px #F2559A,0 6px 16px rgba(194,51,122,.16);font:700 18px Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-#chx.m3 .m3next[hidden]{display:none}#chx.m3 .m3next:active{transform:translateY(2px)}
-html.dark #chx.m3 .m3next{background:#24262E;color:#FF9CC6}
-@media not all and (orientation:landscape) and (max-height:620px){html.m3nx .u10done{left:calc(50% + 5px)!important;right:16px!important;max-width:255px!important;margin:0!important}
- body:has(.u10done) #chx.m3 .m3next{position:fixed;right:calc(50% + 5px);left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:59;height:58px;max-width:255px;margin-left:auto}}
-@media (orientation:landscape) and (max-height:620px){#chx.m3 .m3next{grid-column:2;grid-row:4;margin-top:8px}#chx.m3>.chstage{grid-row:1/5}#chx.m3 .m3panel{padding-bottom:16px!important}}
-#chx.m3 .m3skins{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#chx.m3 .m3skins::-webkit-scrollbar{display:none}
-#chx.m3 .m3skins .chsw{flex:none!important;width:44px!important;height:44px!important}
-#chx.m3 .m3back{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:5px;min-height:40px;border:0;border-radius:999px;padding:0 13px 0 10px;background:rgba(255,255,255,.92);color:#2A2D3A;font:600 13px Fredoka,ui-rounded,system-ui,sans-serif;box-shadow:0 2px 8px rgba(20,24,40,.16)}
-#chx.m3.m3mvon .m3back{display:none}
-html.dark #chx.m3 .m3back{background:rgba(58,61,74,.92);color:#fff}
-#chx.m3.m3busy .m3c{opacity:.55}#chx.m3 .m3c{transition:opacity .15s}
-#chx.m3.m3mvon .m3stage .chbtns{left:50%;transform:translateX(-50%)}#chx.m3.m3mvon .m3stage .chbtns [data-m3rand]{display:none}
-html.dark #chx.m3 .m3back span{color:#fff!important}
-#chx.m3 .m3stage{background:radial-gradient(circle at 50% 30%,#fff 0,#FFE3EE 72%)}html.dark #chx.m3 .m3stage{background:radial-gradient(circle at 50% 30%,#34353F 0,#1F2026 72%)}
-#chx.m3 .m3tabs .chtab:not(.on){color:#2A2D3A}html.dark #chx.m3 .m3tabs .chtab:not(.on){color:#F4F4F7}`;
+#chx.m3 .maker-panel{gap:10px}
+#chx.m3 .maker-panel .chlbl{margin:4px 0 0}
+#chx.m3 .chtabs.maker-tabs{display:flex!important;gap:6px!important;overflow:visible!important;padding:4px 0 10px!important}
+#chx.m3 .chtabs.maker-tabs .chtab{flex:1 1 0!important;width:auto!important;min-width:0!important;height:62px!important;border-radius:18px!important;font-size:12.5px!important;gap:3px!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#chx.m3 .maker-tabs svg.tab-icon{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#chx.m3 .maker-sub{display:flex;gap:4px;padding:4px;margin:0 0 4px;border-radius:999px;background:#FCE6EF}
+#chx.m3 .maker-subt{flex:1 1 auto;min-width:0;min-height:40px;border:0;border-radius:999px;background:transparent;color:#2A2D3A;font:600 14px Fredoka,ui-rounded,system-ui,sans-serif;padding:0 8px;white-space:nowrap}
+#chx.m3 .maker-subt.on{background:#fff;color:#C2337A;box-shadow:0 1px 4px rgba(176,74,122,.25)}
+html.dark #chx.m3 .maker-sub{background:#33262E}html.dark #chx.m3 .maker-subt{color:#F4EEF6}html.dark #chx.m3 .maker-subt.on{background:#F2559A;color:#fff}
+#chx.m3 .maker-stage .chbtns{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;gap:6px;margin:0!important}
+#chx.m3 .maker-stage .chbtns .btn{flex:none!important;width:auto!important;min-width:0;min-height:40px!important;height:40px!important;padding:0 12px 0 10px!important;font:600 13px Fredoka,ui-rounded,system-ui,sans-serif!important;border-radius:999px!important;margin:0!important;box-shadow:0 2px 8px rgba(20,24,40,.16)!important}
+#chx.m3 .maker-stage .chbtns [data-maker-undo]{width:40px!important;padding:0!important;display:grid;place-items:center;font-size:19px!important}#chx.m3 .maker-stage .chbtns [data-maker-undo] svg{margin:0!important}
+#chx.m3 .maker-next{align-self:stretch;min-height:52px;border:0;border-radius:29px;background:#fff;color:#C2337A;box-shadow:inset 0 0 0 2px #F2559A,0 6px 16px rgba(194,51,122,.16);font:700 18px Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#chx.m3 .maker-next[hidden]{display:none}#chx.m3 .maker-next:active{transform:translateY(2px)}
+html.dark #chx.m3 .maker-next{background:#24262E;color:#FF9CC6}
+@media not all and (orientation:landscape) and (max-height:620px){html.maker-nx .maker-done{left:calc(50% + 5px)!important;right:16px!important;max-width:255px!important;margin:0!important}
+ body:has(.maker-done) #chx.m3 .maker-next{position:fixed;right:calc(50% + 5px);left:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:59;height:58px;max-width:255px;margin-left:auto}}
+@media (orientation:landscape) and (max-height:620px){#chx.m3 .maker-next{grid-column:2;grid-row:4;margin-top:8px}#chx.m3>.chstage{grid-row:1/5}#chx.m3 .maker-panel{padding-bottom:16px!important}}
+#chx.m3 .maker-skins{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#chx.m3 .maker-skins::-webkit-scrollbar{display:none}
+#chx.m3 .maker-skins .chsw{flex:none!important;width:44px!important;height:44px!important}
+#chx.m3 .maker-back{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:5px;min-height:40px;border:0;border-radius:999px;padding:0 13px 0 10px;background:rgba(255,255,255,.92);color:#2A2D3A;font:600 13px Fredoka,ui-rounded,system-ui,sans-serif;box-shadow:0 2px 8px rgba(20,24,40,.16)}
+#chx.m3.maker-mvon .maker-back{display:none}
+html.dark #chx.m3 .maker-back{background:rgba(58,61,74,.92);color:#fff}
+#chx.m3.maker-busy .maker-c{opacity:.55}#chx.m3 .maker-c{transition:opacity .15s}
+#chx.m3.maker-mvon .maker-stage .chbtns{left:50%;transform:translateX(-50%)}#chx.m3.maker-mvon .maker-stage .chbtns [data-maker-rand]{display:none}
+html.dark #chx.m3 .maker-back span{color:#fff!important}
+#chx.m3 .maker-stage{background:radial-gradient(circle at 50% 30%,#fff 0,#FFE3EE 72%)}html.dark #chx.m3 .maker-stage{background:radial-gradient(circle at 50% 30%,#34353F 0,#1F2026 72%)}
+#chx.m3 .maker-tabs .chtab:not(.on){color:#2A2D3A}html.dark #chx.m3 .maker-tabs .chtab:not(.on){color:#F4F4F7}`;
   (document.head || document.documentElement).appendChild(st);
   load();
 })();

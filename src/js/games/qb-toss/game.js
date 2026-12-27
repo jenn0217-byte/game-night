@@ -3114,7 +3114,12 @@
     const h = document.getElementById('archud');
     if (h) h.style.display = 'none';
   };
-  /* LIVE head to head: both phones at once. One phone (host) runs the game; the other sends its touches and draws what the host sends (Firestore live/<game>_<player>, like Diner Together). One of you has the ball, the other controls a defender; you swap every possession. The game is always drawn sideways. */
+  /*
+   * LIVE head to head: both phones at once. One phone (host) runs the game; the other sends its
+   * touches and draws what the host sends (Firestore live/<game>_<player>, like Diner Together). One
+   * of you has the ball, the other controls a defender; you swap every possession. The game is always
+   * drawn sideways.
+   */
   const UNI = LSJ('gn-qb-uni', () => ({ p: 0 }));
   const UB = W => ({ x: Math.round(W / 2), y: 112, w: 70, h: 16 });
   const isG = S => !!(S && S.live && S.net && S.net.role === 'guest');

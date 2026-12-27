@@ -250,10 +250,16 @@
         },
         Math.max(0, 830 - el),
       );
-      /* the letters come up through a flat paper-coloured sheet fading out over them, not through the grid fading in: the
-       same picture on every frame (letters at t, paper at 1-t), but a grid of letters at part opacity, or a rounded
-       textured cover at part opacity, cost the GPU thread 38-54 ms on its first frame (a new shader); a plain solid
-       rectangle does not. It lies 4 px inside the paper: clear of the rounded corner and its hairline, over every letter */
+      /*
+       * the letters come up through a flat paper-coloured sheet fading out over them, not through the
+       * grid fading in: the
+       *     same picture on every frame (letters at t, paper at 1-t), but a grid of letters at part
+       *     opacity, or a rounded
+       *     textured cover at part opacity, cost the GPU thread 38-54 ms on its first frame (a new
+       *     shader); a plain solid
+       *     rectangle does not. It lies 4 px inside the paper: clear of the rounded corner and its
+       *     hairline, over every letter
+       */
       const C = ui.g.hCov;
       let faded = false;
       if (ui.g.hGoRel && C && paper.animate) {
@@ -440,7 +446,10 @@
       }
     }
   });
-  /* 5. the letter grid is a keyed range of the diff render: when its markup has not changed since the last full render the 100-144 letters are neither parsed nor compared */
+  /*
+   * 5. the letter grid is a keyed range of the diff render: when its markup has not changed since the
+   * last full render the 100-144 letters are neither parsed nor compared
+   */
   const view0 = G.ws.view;
   G.ws.view = function (g) {
     let h = view0.apply(this, arguments);
@@ -464,7 +473,10 @@
   };
   G.ws.presheet = true;
   G.ws.prerules = true;
-  /* the help sheet is prebuilt while the game sits still: on the ready / Speed start screen or in play, never in the countdown */
+  /*
+   * the help sheet is prebuilt while the game sits still: on the ready / Speed start screen or in
+   * play, never in the countdown
+   */
   G.ws.preQuiet = g => {
     try {
       const w = scene(),
@@ -476,7 +488,11 @@
     }
   };
 
-  /* 6. HUD faces (about 45 SVG shapes each) change in frames of their own: one face per frame, and not in the two frames after a render or a lift (they used to land in the same frame as the end-of-game render by chance) */
+  /*
+   * 6. HUD faces (about 45 SVG shapes each) change in frames of their own: one face per frame, and
+   * not in the two frames after a render or a lift (they used to land in the same frame as the
+   * end-of-game render by chance)
+   */
   const FQ = new Map();
   let fraf = 0,
     fwait = 0;

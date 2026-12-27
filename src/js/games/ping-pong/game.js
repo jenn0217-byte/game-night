@@ -1,4 +1,7 @@
-/* RETRO PING PONG (live). Court is 100 x 160 in p1's frame; p1 is at the bottom. The phone the ball is heading toward decides hit or miss and sends the new ball. */
+/*
+ * RETRO PING PONG (live). Court is 100 x 160 in p1's frame; p1 is at the bottom. The phone the ball
+ * is heading toward decides hit or miss and sends the new ball.
+ */
 const PP = { W: 100, H: 160, PY: 148, PW: 22, PH: 3.2, BR: 2.2, V0: 62, UP: 1.06, VMAX: 150, WIN: 7 };
 let PPS = null;
 const ppFlip = () => me === 'p2';

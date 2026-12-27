@@ -2,11 +2,11 @@
 document.addEventListener(
   'click',
   e => {
-    const b = e.target.closest && e.target.closest('[data-m3shop]');
+    const b = e.target.closest && e.target.closest('[data-maker-shop]');
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
-    const t = b.dataset.m3shop,
+    const t = b.dataset.makerShop,
       go = a => {
         const x = document.createElement('button');
         x.hidden = true;

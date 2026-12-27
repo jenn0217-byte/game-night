@@ -605,7 +605,13 @@ window.GNK3D = {
   vb: [18, 148],
   s: 0.57252,
 };
-/* real 3D riders for Kart Dash. Each racer's own character is drawn seated in their vehicle, rendered once per race (9 turn angles) from the same camera as the vehicle art, with the vehicle drawn depth-only so its parts in front (wheel, bars, body) hide the rider correctly. The kart engine draws the result over the vehicle frame. GNRIDE.get(char, veh, yaw) -> {cv, x, y, w, h} in vehicle-frame pixels (640x550 render space) or null while it is made. */
+/*
+ * real 3D riders for Kart Dash. Each racer's own character is drawn seated in their vehicle, rendered
+ * once per race (9 turn angles) from the same camera as the vehicle art, with the vehicle drawn
+ * depth-only so its parts in front (wheel, bars, body) hide the rider correctly. The kart engine
+ * draws the result over the vehicle frame. GNRIDE.get(char, veh, yaw) -> {cv, x, y, w, h} in
+ * vehicle-frame pixels (640x550 render space) or null while it is made.
+ */
 (function () {
   const R = (window.GNRIDE = {});
   const S = 0.6,
@@ -833,7 +839,14 @@ window.GNK3D = {
   };
   R.warm = (ch, k) => R.get(ch, k, 0);
 })();
-/* Blender-rendered premium karts, track objects and Sunny Circuit backdrop. - Karts: 9 turning angles x 2 wheel-spin frames (smooth turning, wheels roll with speed), body tinted per player through a mask so tyres, chrome, seat and lights keep their own colours; highlights stay glossy. - Track objects: props0..7 swapped in the sprite sheet (same keys, so the TV engine gets them too). - Sunny Circuit backdrop: a 3D-rendered strip (mountains, castle, hills with trees, clouds, balloons) that wraps seamlessly. ?k3d=0 turns it all off (old art) for comparison. */
+/*
+ * Blender-rendered premium karts, track objects and Sunny Circuit backdrop. - Karts: 9 turning angles
+ * x 2 wheel-spin frames (smooth turning, wheels roll with speed), body tinted per player through a
+ * mask so tyres, chrome, seat and lights keep their own colours; highlights stay glossy. - Track
+ * objects: props0..7 swapped in the sprite sheet (same keys, so the TV engine gets them too). - Sunny
+ * Circuit backdrop: a 3D-rendered strip (mountains, castle, hills with trees, clouds, balloons) that
+ * wraps seamlessly. ?k3d=0 turns it all off (old art) for comparison.
+ */
 (function () {
   const K = window.GNK3D;
   if (!K) return;
@@ -843,7 +856,7 @@ window.GNK3D = {
     report(e);
   }
   const E = {};
-  window.__k3d = E;
+  window.KartPictures = E;
   const im = u => {
     const i = new Image();
     i.decoding = 'async';
@@ -936,7 +949,11 @@ window.GNK3D = {
     return c;
   }
   E.SGN = 1;
-  /* which set this racer drives: o.veh ('' kart, 'car', 'truck', 'moto'; a leading '|' from GNGL is fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars. */
+  /*
+   * which set this racer drives: o.veh ('' kart, 'car', 'truck', 'moto'; a leading '|' from GNGL is
+   * fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer
+   * racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars.
+   */
   const NPCV = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; /* 3 kinds: less to download + build */
   E.npcVeh = i => {
     const v = NPCV[(((i | 0) % NPCV.length) + NPCV.length) % NPCV.length];
@@ -949,9 +966,14 @@ window.GNK3D = {
     if (!v) return SETS.kart;
     return SETS[v] || null;
   };
-  /* which turning frame: the racer's own steering plus the VIEW angle. A racer driving straight but off to the left of the camera
-   is seen a little from its right side (and the other way round), like a real 3D camera, so everyone points down the road.
-   Computer racers' small lane-change wobble is ignored, so they hold the straight frame on straights. */
+  /*
+   * which turning frame: the racer's own steering plus the VIEW angle. A racer driving straight but
+   * off to the left of the camera
+   *    is seen a little from its right side (and the other way round), like a real 3D camera, so
+   *    everyone points down the road.
+   *    Computer racers' small lane-change wobble is ignored, so they hold the straight frame on
+   *    straights.
+   */
   E.VF = 0.9; /* focal length as a share of the canvas width */
   const view = c => {
     try {
@@ -1066,7 +1088,7 @@ window.GNK3D = {
   };
   const tid = () => {
     try {
-      return (window.__k16 && __k16.cur && __k16.cur.id) || 'sunny';
+      return (window.KartTracks && KartTracks.cur && KartTracks.cur.id) || 'sunny';
     } catch (_) {
       return 'sunny';
     }
@@ -1082,7 +1104,7 @@ window.GNK3D = {
     const c = c0.getContext('2d');
     const W = c0.width,
       H = c0.height;
-    const T = (window.__k16 && __k16.cur) || {},
+    const T = (window.KartTracks && KartTracks.cur) || {},
       sk = T.sky || SKY0;
     c.clearRect(0, 0, W, H);
     let g = c.createLinearGradient(0, 0, 0, HY + 40);

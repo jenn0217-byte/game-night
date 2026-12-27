@@ -3,7 +3,15 @@ const twTop = t => t.length - 1;
 const twLocked = (t, lv) => lv === twTop(t) || (t[twTop(t)] !== '111' && lv === twTop(t) - 1);
 const twAfter = (row, i) => row.slice(0, i) + '0' + row.slice(i + 1);
 const twCan = (t, lv, i) => t[lv][i] === '1' && !twLocked(t, lv) && !['100', '001', '000'].includes(twAfter(t[lv], i));
-/* pull model (iPhone): ONE gesture. Drag a block and it slides out with the finger (time-based follow). There is no speed test and no wobble meter: the risk of a block comes from its spot in the tower (hole left behind, edge blocks beside a hole, how low it is, how gappy and tall the tower is) plus a slow ramp with the number of pulls. When the block clears, one calm outcome: the tower sways once (amplitude = risk) and the block goes on top, or it tumbles (900ms). Calibrated with a simulated sensible player (scratch twsim.py): plain early pulls ~99% safe, blocks flagged RISKY 4-13%, median 24 pulls per game (mean 21, 75% of games reach 15 pulls). */
+/*
+ * pull model (iPhone): ONE gesture. Drag a block and it slides out with the finger (time-based
+ * follow). There is no speed test and no wobble meter: the risk of a block comes from its spot in the
+ * tower (hole left behind, edge blocks beside a hole, how low it is, how gappy and tall the tower is)
+ * plus a slow ramp with the number of pulls. When the block clears, one calm outcome: the tower sways
+ * once (amplitude = risk) and the block goes on top, or it tumbles (900ms). Calibrated with a
+ * simulated sensible player (scratch twsim.py): plain early pulls ~99% safe, blocks flagged RISKY
+ * 4-13%, median 24 pulls per game (mean 21, 75% of games reach 15 pulls).
+ */
 function twRiskOf(t, lv, i, moves) {
   const after = twAfter(t[lv], i),
     holes = (after.match(/0/g) || []).length,
@@ -22,7 +30,10 @@ function twRiskOf(t, lv, i, moves) {
 const twFail = r => 0.008 + 0.02 * r + 0.1 * r * r;
 const twRisky = r => r >= 0.4;
 const twEaseOut = k => 1 - Math.pow(1 - k, 3);
-/* 2.5D renderer: orthographic iso view. World x/y = floor plane (tower footprint 0..3), z = up. Visible sides are +x (right) and +y (left). */
+/*
+ * 2.5D renderer: orthographic iso view. World x/y = floor plane (tower footprint 0..3), z = up.
+ * Visible sides are +x (right) and +y (left).
+ */
 const TW3 = { CX: 0.8660254, SY: 0.5, LH: 0.6, HA: 1.47, HB: 0.482, HC: 0.288, L: [-0.36, 0.52, 0.78] };
 const TWV = { el: null, ctx: null, run: false, W: 0, H: 0, dpr: 1, room: null, roomKey: '', tex: null };
 const twRand = seed => {
@@ -443,7 +454,10 @@ function twRoom(W, H, dpr) {
   c.fillRect(0, 0, W, RH);
   return { cv, A, RH };
 }
-/* one wooden block (any orientation). Faces are parallelograms in an orthographic view, so the grain maps on with an affine transform. */
+/*
+ * one wooden block (any orientation). Faces are parallelograms in an orthographic view, so the grain
+ * maps on with an affine transform.
+ */
 function twBox(c, dpr, prj, s, b, o) {
   o = o || {};
   const { CX, SY, L } = TW3,
@@ -1403,7 +1417,10 @@ function twFrame(st, g) {
             e0 = polys[0],
             ce = [(e0[0][0] + e0[2][0]) / 2, (e0[0][1] + e0[2][1]) / 2];
           if (hp.length) st.hits.push({ lv, i, polys: hp, c: ce });
-          /* on my turn, blocks I can't pull are shaded (drawn over the tower image, so the image itself never changes with the turn) */
+          /*
+           * on my turn, blocks I can't pull are shaded (drawn over the tower image, so the image
+           * itself never changes with the turn)
+           */
           if (my && !twCan(T, lv, i)) {
             const above = lv + 1 < n ? T[lv + 1] : '000';
             c.fillStyle = 'rgba(40,24,10,.42)';
@@ -1705,7 +1722,10 @@ function twHit(st, p) {
   }
   return best;
 }
-/* a finger lands: pick the block under it right away (the bracket answers the touch), so the same gesture can carry on into the pull */
+/*
+ * a finger lands: pick the block under it right away (the bracket answers the touch), so the same
+ * gesture can carry on into the pull
+ */
 function twDown(st, g, p) {
   if (!(g.status === 'active' && g.turn === me) || !(st.phase === 'idle' || st.phase === 'sel') || st.remote)
     return false;
@@ -1777,7 +1797,10 @@ function twBind(cv) {
     P.ly = p.y;
     if (!P.moved && Math.hypot(dx, dy) > 6) {
       P.moved = true;
-      /* forgiving pull: once a block is picked, any drag roughly along its arrows (within ~45 degrees, from anywhere on screen) slides it */
+      /*
+       * forgiving pull: once a block is picked, any drag roughly along its arrows (within ~45
+       * degrees, from anywhere on screen) slides it
+       */
       if (P.cand && st.selU) {
         const u = st.selU,
           ul = Math.hypot(u[0], u[1]),
@@ -1811,7 +1834,10 @@ function twBind(cv) {
       st.dirty = 2;
     }
   });
-  /* release or cancel: the pull finishes from the last point (out past halfway, else back in); a plain tap on empty space clears the pick */
+  /*
+   * release or cancel: the pull finishes from the last point (out past halfway, else back in); a
+   * plain tap on empty space clears the pick
+   */
   const up = e => {
     const st = ui.g.tw,
       g = cur(),
@@ -1948,18 +1974,18 @@ function wk89Hud(g, st) {
     n = (st.next ? st.next.nt : st.tower).length;
   const plate = p => {
     const on = !done && turn === p;
-    return `<div class="t89p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="t89f">${ava(p)}</span><span class="t89n"><b>${esc(wk89N(p))}</b><i>${done ? (g.winner === p ? 'Winner' : g.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
+    return `<div class="jenga-p ${p}${on ? ' on' : ''}" style="--pc:${PCOL[p]}"><span class="jenga-f">${ava(p)}</span><span class="jenga-n"><b>${esc(wk89N(p))}</b><i>${done ? (g.winner === p ? 'Winner' : g.winner ? 'Next time' : '') : on ? (p === me ? 'Your turn' : 'Pulling') : 'Waiting'}</i></span></div>`;
   };
-  return `<div class="t89${st.phase === 'collapse' ? ' fall' : ''}"><div class="t89r">${plate(me)}<div class="t89c"><b>${n}</b><i>layers</i></div>${plate(other(me))}</div><div class="t89w"${done ? ' hidden' : ''} role="img" aria-label="Tower: ${w < 0.34 ? 'steady' : w < 0.67 ? 'wobbly' : 'very wobbly'}"><span>${w < 0.34 ? 'Steady' : w < 0.67 ? 'Wobbly' : 'Very wobbly'}</span><u><s style="transform:scaleX(${(0.06 + 0.94 * w).toFixed(3)});background:${w < 0.34 ? '#2FBF71' : w < 0.67 ? '#FF9F43' : '#F0436A'}"></s></u></div></div>`;
+  return `<div class="jenga-turn${st.phase === 'collapse' ? ' fall' : ''}"><div class="jenga-r">${plate(me)}<div class="jenga-c"><b>${n}</b><i>layers</i></div>${plate(other(me))}</div><div class="jenga-w"${done ? ' hidden' : ''} role="img" aria-label="Tower: ${w < 0.34 ? 'steady' : w < 0.67 ? 'wobbly' : 'very wobbly'}"><span>${w < 0.34 ? 'Steady' : w < 0.67 ? 'Wobbly' : 'Very wobbly'}</span><u><s style="transform:scaleX(${(0.06 + 0.94 * w).toFixed(3)});background:${w < 0.34 ? '#2FBF71' : w < 0.67 ? '#FF9F43' : '#F0436A'}"></s></u></div></div>`;
 }
 function wk89Pop(t, k) {
   try {
-    document.querySelectorAll('.t89pop').forEach(e => e.remove());
+    document.querySelectorAll('.jenga-pop').forEach(e => e.remove());
     const h = document.getElementById('tw-stage');
     if (!h) return;
     const r = h.getBoundingClientRect(),
       e = document.createElement('div');
-    e.className = 't89pop ' + (k || '');
+    e.className = 'jenga-pop ' + (k || '');
     e.setAttribute('aria-hidden', 'true');
     e.textContent = t;
     e.style.top = Math.round(r.top + (k === 'fall' ? r.height * 0.14 : Math.min(r.height * 0.3, 230))) + 'px';
@@ -2005,9 +2031,9 @@ function wk89Pop(t, k) {
   twFall = function (st) {
     f0.apply(this, arguments);
 
-    window.__t89f = st && st.id;
+    window.tiltSpinGame = st && st.id;
     try {
-      document.querySelectorAll('.t89').forEach(e => e.classList.add('fall'));
+      document.querySelectorAll('.jenga-turn').forEach(e => e.classList.add('fall'));
       gnFx('clunk', { vol: 0.9 });
       setTimeout(() => gnFx('clunk', { vol: 0.7, pitch: 0.8 }), 260);
       setTimeout(() => gnFx('clunk', { vol: 0.5, pitch: 1.2 }), 520);
@@ -2050,7 +2076,7 @@ G.tower = {
       remote = !!(st && st.remote && ph !== 'idle'),
       my = g.status === 'active' && g.turn === me && !remote;
     let hint = '';
-    if (fallen || window.__t89f === g.id) hint = '';
+    if (fallen || window.tiltSpinGame === g.id) hint = '';
     else if (remote) hint = `${nameOf(other(me))} is pulling a block`;
     else if (my)
       hint =

@@ -448,7 +448,11 @@ TCVD.paint = {
   },
 };
 
-/* Paintball v2 look: Splatoon-style turf. Concrete arena, every shot paints the ground it crosses in your colour (kept on the game as g.ink), bold ink splats with drips, chunky metal blocks with hazard tops, your own characters with ink tanks, ink-blob shots with trails. Rules unchanged. */
+/*
+ * Paintball v2 look: Splatoon-style turf. Concrete arena, every shot paints the ground it crosses in
+ * your colour (kept on the game as g.ink), bold ink splats with drips, chunky metal blocks with
+ * hazard tops, your own characters with ink tanks, ink-blob shots with trails. Rules unchanged.
+ */
 (() => {
   const D = TCVD.paint;
   const PB2 = {};

@@ -2,7 +2,11 @@
   const X = ARC.boxing;
   if (!X) return;
 })();
-/* Boxing v3: a drawn cartoon opponent (people art), dizzy stars, left/right half jabs, swipe up uppercut, swipe sideways to dodge with a big DODGE arrow, slow-mo counter, 3 rounds vs one opponent, knockdowns with a 10 count, KO or points, one word at a time. */
+/*
+ * Boxing v3: a drawn cartoon opponent (people art), dizzy stars, left/right half jabs, swipe up
+ * uppercut, swipe sideways to dodge with a big DODGE arrow, slow-mo counter, 3 rounds vs one
+ * opponent, knockdowns with a 10 count, KO or points, one word at a time.
+ */
 (() => {
   const X = ARC.boxing;
   if (!X) return;

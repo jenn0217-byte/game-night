@@ -523,7 +523,11 @@ function rhWarm(g) {
         b.blur();
       }
     });
-    /* the first sound of a page builds the audio context (measured 116 ms at 4x inside the first draw in solo practice) and the first oscillator (27 ms): build them here, silent, nothing is connected or started */
+    /*
+     * the first sound of a page builds the audio context (measured 116 ms at 4x inside the first draw
+     * in solo practice) and the first oscillator (27 ms): build them here, silent, nothing is
+     * connected or started
+     */
     jobs.push(() => {
       if (GN_SND.muted) return;
       const C = window.AudioContext || window.webkitAudioContext;
@@ -584,7 +588,11 @@ function rhWarm(g) {
     report(e);
   }
 }
-/* first-use drawing cost (measured: the first card flip, the first bump label and the first Home sparkle of a page each cost one 50-100 ms frame, later ones 17 ms): draw each effect once at 1.2% opacity while the game is idle after opening */
+/*
+ * first-use drawing cost (measured: the first card flip, the first bump label and the first Home
+ * sparkle of a page each cost one 50-100 ms frame, later ones 17 ms): draw each effect once at 1.2%
+ * opacity while the game is idle after opening
+ */
 function rhPaintWarm() {
   const pile = document.querySelector('#view .rhpile'),
     fx = document.querySelector('#view .raceb .rhfx');
@@ -1525,7 +1533,10 @@ function rhAnimate(g, movers, bumped, settle) {
 }
 let RH_HOLD = 0,
   RH_HF = 0;
-/* a choice that only changes this phone's picture (select, split, back, other move) redraws the game view alone, without the shell's per-render bookkeeping */
+/*
+ * a choice that only changes this phone's picture (select, split, back, other move) redraws the game
+ * view alone, without the shell's per-render bookkeeping
+ */
 function rhQuick() {
   const g = cur(),
     v = document.getElementById('view'),
@@ -1615,7 +1626,10 @@ function rhQueued(g) {
 /* HUD avatar reactions */
 const RH_RT = {},
   RH_FACE = { k: null, f: {} };
-/* the mood faces are the same CH.mini drawings, kept as ready pictures: showing one is a single element, not 50 new SVG nodes in the busiest frames of the game */
+/*
+ * the mood faces are the same CH.mini drawings, kept as ready pictures: showing one is a single
+ * element, not 50 new SVG nodes in the busiest frames of the game
+ */
 function rhFaceWarm(g) {
   if (RH_FACE.k === g.id) return;
   RH_FACE.k = g.id;
@@ -1626,7 +1640,10 @@ function rhFaceWarm(g) {
       [0.5, 0.3, 1.01, 0.99, 0],
       [1, 0, 1, 1, 0],
     ];
-  /* first use is slow (measured: the first reaction of a page cost a 50 ms frame, later ones 17): each avatar layer moves 0.3 px once, and each mood picture is drawn once at 1.2% opacity */
+  /*
+   * first use is slow (measured: the first reaction of a page cost a 50 ms frame, later ones 17):
+   * each avatar layer moves 0.3 px once, and each mood picture is drawn once at 1.2% opacity
+   */
   jobs.push(() => document.querySelectorAll('#view .rhav .rhpf').forEach(pf => rhTween(pf, W, 140)));
   for (const p of ['p1', 'p2'])
     for (const m of ['cheer', 'shocked', 'pout'])
@@ -1742,7 +1759,10 @@ function rhReact(p, kind, md) {
     report(e);
   }
 }
-/* eased, time-based (elapsed ms) keyframe motion written as a plain transform: no compositor layer comes or goes, so nothing else on the screen is redrawn */
+/*
+ * eased, time-based (elapsed ms) keyframe motion written as a plain transform: no compositor layer
+ * comes or goes, so nothing else on the screen is redrawn
+ */
 function rhTween(el, K, dur) {
   const t0 = performance.now(),
     ez = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);

@@ -1,4 +1,8 @@
-/* your own 3D character leaps up in the corner when YOU do something big (strike, home run, bullseye, touchdown...). Reads the word the game already shows, on the canvas or on the page. Never blocks a tap, at most once every 6 s, only after your own touch, and never over the result card. Off: window.__cphOff or ?cph=0. */
+/*
+ * your own 3D character leaps up in the corner when YOU do something big (strike, home run, bullseye,
+ * touchdown...). Reads the word the game already shows, on the canvas or on the page. Never blocks a
+ * tap, at most once every 6 s, only after your own touch, and never over the result card.
+ */
 (function () {
   if (window.CPH) return;
   const H = (window.CPH = { n: 0, log: [] }),

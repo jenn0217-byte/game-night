@@ -1,4 +1,7 @@
-/* real-app shell: settings, splash, slide transitions, swipe back, connection banner, profile cards, achievements, holiday looks */
+/*
+ * real-app shell: settings, splash, slide transitions, swipe back, connection banner, profile cards,
+ * achievements, holiday looks
+ */
 /* Rhythm Rock / Arrow Dance: Play always reachable. The song list scrolls by itself. */
 (function () {
   const H = document.documentElement;
@@ -392,7 +395,7 @@ function plainNavSnap() {
     w = document.createElement('div');
   w.id = 'navsnap';
   let c;
-  /*mf-snap*/ if (!document.body.classList.contains('ingame') && v.children.length > 2) {
+   if (!document.body.classList.contains('ingame') && v.children.length > 2) {
     c = v.cloneNode(false);
     c.removeAttribute('id');
     c.className = 'navclone';
@@ -538,7 +541,7 @@ function navSlide(dir) {
   const zf = ui.zoomFrom;
   ui.zoomFrom = null;
   if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  /*mf-rf*/ if (
+   if (
     v.classList.contains('slidein') ||
     v.classList.contains('slideback') ||
     v.classList.contains('zoomin')
@@ -685,7 +688,7 @@ function viewSettings() {
       : row('Hidden games', 'None', '')
   }</div>
   <h3 class="sethd">Notifications</h3><div class="setcard">${row('Lock-screen alerts', 'Coming soon', `<span class="setpill">Soon</span>`)}</div>
-  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ? /*mf-prac*/ row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
+  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ?  row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
 }
 
 /* hosted copy only: the app saves itself on the phone so it opens instantly; a new version shows a small reload bar */
@@ -708,7 +711,11 @@ if (window.GN_FB && 'serviceWorker' in navigator && location.protocol === 'https
     }
   });
 }
-/* update check: the phone's saved copy can be a version behind. When a newer copy has arrived, switch to it by itself on the home screen; anywhere else show the "New version ready" bar. Also checks when the app comes back to the front. */
+/*
+ * update check: the phone's saved copy can be a version behind. When a newer copy has arrived, switch
+ * to it by itself on the home screen; anywhere else show the "New version ready" bar. Also checks
+ * when the app comes back to the front.
+ */
 (() => {
   if (!('caches' in window) || !('serviceWorker' in navigator)) return;
   let busy = false,

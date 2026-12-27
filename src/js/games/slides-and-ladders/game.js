@@ -20,8 +20,11 @@ const SL_JUMP = {
   95: 75,
   98: 78,
 };
-/* layouts: 1 = classic (all saved games), 2 = tidy board with no crossing pieces (new games default). g.quick: spins count double and reaching 100 wins */
-const SLQ = [2, 3, 5, 8, 11, 12]; /* rv10: quick spinner, odd and even */
+/*
+ * layouts: 1 = classic (all saved games), 2 = tidy board with no crossing pieces (new games default).
+ * g.quick: spins count double and reaching 100 wins
+ */
+const SLQ = [2, 3, 5, 8, 11, 12]; /* quick spinner, odd and even */
 const SL_LAYOUTS = {
   1: SL_JUMP,
   2: {

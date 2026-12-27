@@ -37,7 +37,10 @@
     },
   };
 
-  /* Knockout: tries shots in a quick simulation (your pucks standing still) and keeps the one that knocks the most of yours off */
+  /*
+   * Knockout: tries shots in a quick simulation (your pucks standing still) and keeps the one that
+   * knocks the most of yours off
+   */
   const koAim = (g, lv) => {
     const mine = g.pk[me] || [],
       opp = other(me),
@@ -136,7 +139,11 @@
   };
 })();
 
-/* bots, arcade score games. The bot posts a score to beat. With your own finished scores in that game it plays first (Easy ~65% of your usual, Medium ~100%, Hard ~135%); with no history yet it waits for your run and lands just under (Easy), near (Medium) or over (Hard) it. */
+/*
+ * bots, arcade score games. The bot posts a score to beat. With your own finished scores in that game
+ * it plays first (Easy ~65% of your usual, Medium ~100%, Hard ~135%); with no history yet it waits
+ * for your run and lands just under (Easy), near (Medium) or over (Hard) it.
+ */
 (() => {
   const B = VB.B;
   const SKIPARC = new Set(['diner', 'soccer', 'qb']);
@@ -209,7 +216,10 @@
           f = F[lv] || F.med,
           x = f[0] + Math.random() * (f[1] - f[0]);
         const H = myScores(k);
-        /* rv10: your own usual score decides the computer's score, not the run you just made; with little history it may land under, on or over it */
+        /*
+         * your own usual score decides the computer's score, not the run you just made; with
+         * little history it may land under, on or over it
+         */
         if (r[o] && typeof r[o].score === 'number') {
           const mine = r[o].score;
           const old = H.slice();

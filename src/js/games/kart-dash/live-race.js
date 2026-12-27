@@ -1,7 +1,19 @@
-/* phone vs phone live race. "Race live together" on the Kart Dash card. The first phone to tap hosts, the other joins (same as Football live). Both phones race the same track (host's seed) with the computer karts filling the other 6 places. - Each phone drives its own kart and sends where it is 5 times a second, spread over 3 docs so no doc is written more than ~2 times a second. - The other player shows up as a real rival kart (their name and colour) in place of one computer kart. - The host's phone drives the computer karts; the guest's phone follows them. - Items are shared: bananas and shells the other player throws appear on your track, a red shell from the kart just behind you comes for you (the red warning), lightning and the Super Horn reach you too. Each phone decides its own hits. - If a phone drops out for 4 seconds, the computer takes over that kart (and the guest's computer karts drive themselves again). - Live races never count as a score turn (like Football live). */
+/*
+ * phone vs phone live race. "Race live together" on the Kart Dash card. The first phone to tap hosts,
+ * the other joins (same as Football live). Both phones race the same track (host's seed) with the
+ * computer karts filling the other 6 places. - Each phone drives its own kart and sends where it is 5
+ * times a second, spread over 3 docs so no doc is written more than ~2 times a second. - The other
+ * player shows up as a real rival kart (their name and colour) in place of one computer kart. - The
+ * host's phone drives the computer karts; the guest's phone follows them. - Items are shared: bananas
+ * and shells the other player throws appear on your track, a red shell from the kart just behind you
+ * comes for you (the red warning), lightning and the Super Horn reach you too. Each phone decides its
+ * own hits. - If a phone drops out for 4 seconds, the computer takes over that kart (and the guest's
+ * computer karts drive themselves again). - Live races never count as a score turn (like Football
+ * live).
+ */
 (function () {
   const K = {};
-  window.__k15 = K;
+  window.KartLive = K;
   let E = null;
   K.env = e => {
     E = e;
@@ -30,11 +42,11 @@
         seed: seed || Math.floor(Math.random() * 1e9) + 1,
         kl: {
           role,
-          trk: trk || (window.__k16 ? __k16.saved() : null),
-          team: role === 'host' ? (window.__k19 && __k19.wantLive ? 1 : 0) : team ? 1 : 0,
+          trk: trk || (window.KartTracks ? KartTracks.saved() : null),
+          team: role === 'host' ? (window.KartTeams && KartTeams.wantLive ? 1 : 0) : team ? 1 : 0,
         },
       });
-      if (window.__k19) __k19.wantLive = 0;
+      if (window.KartTeams) KartTeams.wantLive = 0;
       render();
     };
     try {

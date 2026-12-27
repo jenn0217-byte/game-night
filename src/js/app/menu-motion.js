@@ -20,8 +20,8 @@
       const b = pick(e.target);
       if (!b) return;
       dn = b;
-      b.classList.remove('m2pop');
-      b.classList.add('m2dn');
+      b.classList.remove('motion-pop');
+      b.classList.add('motion-dn');
     },
     { passive: true, capture: true },
   );
@@ -29,15 +29,19 @@
     const b = dn;
     dn = null;
     if (!b) return;
-    b.classList.remove('m2dn');
+    b.classList.remove('motion-dn');
     if (R.matches || !b.isConnected) return;
     void b.offsetWidth;
-    b.classList.add('m2pop');
-    setTimeout(() => b.classList.remove('m2pop'), 400);
+    b.classList.add('motion-pop');
+    setTimeout(() => b.classList.remove('motion-pop'), 400);
   };
   document.addEventListener('pointerup', up, { passive: true, capture: true });
   document.addEventListener('pointercancel', up, { passive: true, capture: true });
-  /* real songs on the menus and in every game, the same ones as on the TV (FreePD.com, public domain). A song is fetched once, only when its game is opened, then stays on the phone. WebAudio: the ringer switch silences it and it never stops the phone's own music app. */
+  /*
+   * real songs on the menus and in every game, the same ones as on the TV (FreePD.com, public
+   * domain). A song is fetched once, only when its game is opened, then stays on the phone. WebAudio:
+   * the ringer switch silences it and it never stops the phone's own music app.
+   */
   const K = 'gn-mus',
     mode = () => {
       try {
@@ -283,8 +287,8 @@
   const hook = w => {
     try {
       const k = w.LSK;
-      if (!k || k.__m22) return;
-      k.__m22 = 1;
+      if (!k || k.usesRecordedMusic) return;
+      k.usesRecordedMusic = 1;
       const p = k.play;
       k.play = function (n) {
         const r = p.apply(this, arguments);

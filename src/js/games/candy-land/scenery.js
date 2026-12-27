@@ -903,7 +903,10 @@ function cdlExtras(mod) {
     .join('');
   return o;
 }
-/* richer popsicles, soft serve, peach rings and Cookie Cottage; Sweet Swap card; draw for first; sticky gum; exact castle landing */
+/*
+ * richer popsicles, soft serve, peach rings and Cookie Cottage; Sweet Swap card; draw for first;
+ * sticky gum; exact castle landing
+ */
 CDL_DEFS2 += `<linearGradient id="cdl-pop1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".3" stop-color="#fff" stop-opacity=".35"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
   <linearGradient id="cdl-stick" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A06A"/><stop offset=".5" stop-color="#F2D6A2"/><stop offset="1" stop-color="#C9A06A"/></linearGradient>
   <linearGradient id="cdl-serve" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DCCB"/><stop offset=".35" stop-color="#FFFDF7"/><stop offset="1" stop-color="#E2D2BE"/></linearGradient>

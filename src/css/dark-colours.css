@@ -60,7 +60,7 @@ html.dark .herepill {
   background: #123224;
   color: #9be7bc;
 }
-html.dark .t3ed button {
+html.dark .tile-ed button {
   background: #2c2d36;
   color: #a3a3ad;
 }
@@ -105,12 +105,12 @@ html.dark .chnote {
 .t3.edit.hid {
   opacity: 0.4;
 }
-.t3ed {
+.tile-ed {
   display: flex;
   gap: 6px;
   margin-top: 4px;
 }
-.t3ed button {
+.tile-ed button {
   border: 0;
   border-radius: 99px;
   padding: 3px 9px;
@@ -118,7 +118,7 @@ html.dark .chnote {
   background: #eef1f7;
   color: #6b7189;
 }
-.t3ed button.on {
+.tile-ed button.on {
   background: #ffd60a;
   color: #1e2233;
 }

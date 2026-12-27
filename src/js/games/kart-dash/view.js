@@ -1,4 +1,9 @@
-/* Kart Dash View button (Near / Normal / Far), Gas: Auto or Hold (hold the GAS pedal), a BRAKE pedal (let go and it drives on), Light / Medium / Heavy karts picked before GO, gentler catch-up so the pack neither runs away nor whips past, and a slower, readable item roulette. Settings are saved on the phone in gn-kart-set. */
+/*
+ * Kart Dash View button (Near / Normal / Far), Gas: Auto or Hold (hold the GAS pedal), a BRAKE pedal
+ * (let go and it drives on), Light / Medium / Heavy karts picked before GO, gentler catch-up so the
+ * pack neither runs away nor whips past, and a slower, readable item roulette. Settings are saved on
+ * the phone in gn-kart-set.
+ */
 window.__kk = (() => {
   const get = k => {
       try {
@@ -40,7 +45,7 @@ window.__kk = (() => {
   K.gas = S => !set.gas || K.gp != null;
   K.roul = (G, d) => {
     G.rph = (G.rph || 0) + (G.ldt || 1 / 60) * (4 + 11 * Math.min(1, d.roul / 1.1));
-    return __k14.LIST[Math.floor(G.rph) % __k14.LIST.length];
+    return KartItems.LIST[Math.floor(G.rph) % KartItems.LIST.length];
   };
   /* chips top right (under the map) and pedals bottom right (above the place number) */
   const lay = (S, VH, VW) => {
@@ -51,7 +56,7 @@ window.__kk = (() => {
       h = q ? 26 : 40,
       y0 = q ? 84 : 166,
       st = q ? 30 : 48;
-    if (!racing(S) || !(window.__kv3 && __kv3.on)) {
+    if (!racing(S) || !(window.Kart3D && Kart3D.on)) {
       u.cam = [cx, y0, w, h];
       u.gas = [cx, y0 + st, w, h];
     }

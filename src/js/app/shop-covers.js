@@ -1,7 +1,10 @@
-/* 5 shop: each word pack gets a drawn cover (a little word-search card in its own colour, the pack's word marked) instead of emoji */
+/*
+ * 5 shop: each word pack gets a drawn cover (a little word-search card in its own colour, the pack's
+ * word marked) instead of emoji
+ */
 (function () {
-  if (window.__U15P) return;
-  window.__U15P = 1;
+  if (window.shopCoversReady) return;
+  window.shopCoversReady = 1;
   const PAL = [
     ['#F2559A', '#FF9CC6'],
     ['#8B6CF0', '#C7B6FF'],
@@ -32,14 +35,14 @@
         const on = r === row;
         g += `<i class="${on ? 'h' : ''}">${on ? w[c] : FILL[((h >>> (r * 4 + c)) + r * 7 + c * 3) % FILL.length]}</i>`;
       }
-    return `<span class="u15cov" style="--c1:${p[0]};--c2:${p[1]}"><span class="u15g">${g}</span></span>`;
+    return `<span class="shop-cover" style="--c1:${p[0]};--c2:${p[1]}"><span class="shop-cover-glow">${g}</span></span>`;
   }
   function scan() {
-    for (const e of document.querySelectorAll('.gnw-bp:not(.u15c)')) {
+    for (const e of document.querySelectorAll('.gnw-bp:not(.shop-cover-price)')) {
       const it = e.closest('.gnw-it');
       const b = it && it.querySelector('b');
       const n = (b && b.textContent) || e.title || 'Word';
-      e.classList.add('u15c');
+      e.classList.add('shop-cover-price');
       e.setAttribute('aria-hidden', 'true');
       e.innerHTML = cover(n);
     }
@@ -51,8 +54,8 @@
 (function () {
   const mq = matchMedia('(orientation:landscape) and (max-height:520px)');
   const set = () => {
-    window.__U15CY = mq.matches ? 0.06 : 0;
-    if (mq.matches) window.__U13MZ = 0.2;
+    window.shopFaceDrop = mq.matches ? 0.06 : 0;
+    if (mq.matches) window.shopFaceZoom = 0.2;
   };
   set();
   try {

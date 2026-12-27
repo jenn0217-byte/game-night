@@ -7,7 +7,7 @@ html.g3d body{font-family:"Fredoka",system-ui,sans-serif}
 .g3pad{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 12px calc(10px + env(safe-area-inset-bottom));color:#fff}
 body[data-ph=setup] .g3pad,body[data-ph=over] .g3pad{top:0;display:grid;place-items:center;background:rgba(18,16,46,.72);backdrop-filter:blur(3px)}
 .g3set,.g3over{width:min(92vw,520px);background:linear-gradient(#2d2a5c,#1b1938);border:4px solid #FFD447;border-radius:22px;padding:18px 16px 16px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.3)}
-.g3set h1,.g3over h1{font-family:"Lilita One","SW Display",sans-serif;font-weight:400;font-size:34px;margin:0 0 4px;color:#FFD447;letter-spacing:.5px}
+.g3set h1,.g3over h1{font-family:"Lilita One","Lavi Display",sans-serif;font-weight:400;font-size:34px;margin:0 0 4px;color:#FFD447;letter-spacing:.5px}
 .g3set p,.g3over p{margin:10px 0 6px;font-weight:600;opacity:.9}
 .g3row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .g3row .btn{min-width:64px}
@@ -76,7 +76,6 @@ html.gpm .g3set [data-g3=course].ghost{opacity:.85}
 html.gpm .g3set [data-g3=course][data-v=park]{background-image:url(cs/park.jpg)}html.gpm .g3set [data-g3=course][data-v=xmas]{background-image:url(cs/xmas.jpg)}html.gpm .g3set [data-g3=course][data-v=pirate]{background-image:url(cs/pirate.jpg)}html.gpm .g3set [data-g3=course][data-v=neon]{background-image:url(cs/neon.jpg)}html.gpm .g3set [data-g3=course][data-v=dino]{background-image:url(cs/dino.jpg)}
 html.gpm .g3set{max-height:calc(100dvh - 16px);overflow-y:auto;padding:12px 14px 14px}html.gpm .g3set p{margin:6px 0 4px}html.gpm .g3set .g3row .btn:not([data-g3=course]){padding:9px 10px;min-height:0}html.gpm .g3set .g3who{margin:8px 0 4px}html.gpm .g3set .btn.big{margin-top:4px}
 /* Golf + Tennis on the phone wear the same white and pink cards as every other game */
-@font-face{font-family:'Fredoka';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/fredoka-latin.woff2?v=1) format('woff2')}
 :is(.tnset,.tnover,.g3set,.g3over){background:#fff!important;border:0!important;border-radius:26px!important;color:#2A2D3A;box-shadow:0 12px 32px rgba(120,20,70,.28)!important}
 :is(.tnset,.tnover,.g3set,.g3over) h1{color:#C2337A!important;font-family:"Fredoka",system-ui,sans-serif!important;font-weight:600!important}
 :is(.tnset,.tnover,.g3set,.g3over) p,.tnset .tnlab,.tnhow{color:#2A2D3A!important;opacity:1!important}
@@ -107,9 +106,9 @@ body[data-ph=hole] .waitbox>b{display:none!important}
 body[data-ph=hole] .waitbox>span{color:#fff!important;font-size:18px;text-shadow:0 2px 6px rgba(0,0,0,.55)}
 html.g3d body .waitbox .btn.pink{background:#C2337A!important;color:#fff!important}
 @media(orientation:portrait){html.gpm .gfpop.big{font-size:188px;-webkit-text-stroke-width:12px}html.gpm .gfpop{font-size:230px}html.gpm .gfpop.small{font-size:190px}html.gpm .gfpop.water{font-size:200px}}html body .g3bar:has(.btn){gap:12px;align-items:center}html body .g3bar:has(.btn)>b{flex:1 1 auto;min-width:0;text-align:left;line-height:1.15}html body .g3bar:has(.btn)>span{white-space:nowrap;flex:none}html body .g3bar>.btn{flex:none!important;width:auto!important;min-width:112px;padding-left:22px!important;padding-right:22px!important}
-/* sp39-gf the result word stands above the golfer's head */body.gfshot .gfpop{top:23%!important}
+/* the result word stands above the golfer's head */body.gfshot .gfpop{top:23%!important}
 
-/* sp58-long "Double bogey" fits a phone held upright */@media(orientation:portrait){html.gpm .gfpop.long{font-size:156px;-webkit-text-stroke-width:11px}}
-/* sp58 the characters on the end card, as in the other phone games */.g3over .g3fig{position:relative;height:min(30vh,250px);margin:-4px -4px 10px;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
+/* "Double bogey" fits a phone held upright */@media(orientation:portrait){html.gpm .gfpop.long{font-size:156px;-webkit-text-stroke-width:11px}}
+/* the characters on the end card, as in the other phone games */.g3over .g3fig{position:relative;height:min(30vh,250px);margin:-4px -4px 10px;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
 .g3over .g3fig.lo{height:min(24vh,210px)}
 @media(max-height:520px){.g3over .g3fig{display:none}}

@@ -3,11 +3,11 @@ html #view > .bar.gbar.tint.tint {
   background: linear-gradient(#fff1f7, #ffe3ee) !important;
   color: #2a2d3a !important;
 }
-html:not(#z1) .bar.gbar > h1.u5ph {
+html:not(#z1) .bar.gbar > h1.sign-phone {
   color: transparent !important;
   -webkit-text-fill-color: transparent !important;
   text-shadow: none !important;
-  background: var(--u5l) left center/contain no-repeat !important;
+  background: var(--sign-picture) left center/contain no-repeat !important;
   height: 38px !important;
   min-width: 0;
   flex: 1 1 0 !important;
@@ -265,7 +265,7 @@ html:not(#z1) .wgw.hang .key.last {
 .tabbar {
   backdrop-filter: blur(14px);
 }
-.m3shop {
+.maker-shop {
   display: block;
   width: 100%;
   min-height: 48px;
@@ -281,10 +281,10 @@ html:not(#z1) .wgw.hang .key.last {
     sans-serif;
   cursor: pointer;
 }
-.m3shop:active {
+.maker-shop:active {
   transform: scale(0.97);
 }
-html.dark .m3shop {
+html.dark .maker-shop {
   background: #f6f1f5;
   color: #2a2d3a;
 }

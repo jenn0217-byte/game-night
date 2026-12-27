@@ -1,7 +1,17 @@
-/* racing plan steps 3, 5 and 6 (tracks 5-8, surfaces, intro, wheels, Kart achievements). - Four more tracks (8 in all, the first four unchanged in layout): Dusty Canyon, Jungle Falls, Volcano Rush (sunset, dark rock, lava glow), Starlight Ribbon (night sky road, crystals). - Road surfaces: sand and mud slow you down (mushroom, star and Off-road wheels help), ice makes steering slide. Tap to skip. Not shown in live races, Time Trial, or when a chip restarts the countdown. - Finish cheer for a podium place. - WHEELS chip during the countdown: Standard, Slick (a little more top speed, worse on grass and sand), Off-road (better on grass, sand and mud, a little less top speed). Slick unlocks at arcade level 3, Off-road at level 6 (the shared level). Saved on the phone. No battle mode. */
+/*
+ * racing plan steps 3, 5 and 6 (tracks 5-8, surfaces, intro, wheels, Kart achievements). - Four more
+ * tracks (8 in all, the first four unchanged in layout): Dusty Canyon, Jungle Falls, Volcano Rush
+ * (sunset, dark rock, lava glow), Starlight Ribbon (night sky road, crystals). - Road surfaces: sand
+ * and mud slow you down (mushroom, star and Off-road wheels help), ice makes steering slide. Tap to
+ * skip. Not shown in live races, Time Trial, or when a chip restarts the countdown. - Finish cheer
+ * for a podium place. - WHEELS chip during the countdown: Standard, Slick (a little more top speed,
+ * worse on grass and sand), Off-road (better on grass, sand and mud, a little less top speed). Slick
+ * unlocks at arcade level 3, Off-road at level 6 (the shared level). Saved on the phone. No battle
+ * mode.
+ */
 (function () {
   const K = {};
-  window.__k18 = K;
+  window.KartExtras = K;
   let E = null;
   const OL = '#1C1B3A';
   K.env = e => {
@@ -340,13 +350,13 @@
     volcano: ['rgba(255,140,60,.9)', 'rgba(255,200,120,.6)', 0.12],
   };
   K.exitCol = i => {
-    const id = window.__k16 && __k16.cur && __k16.cur.id,
+    const id = window.KartTracks && KartTracks.cur && KartTracks.cur.id,
       e = EXIT[id];
     return e ? e[i] : ['rgba(190,230,255,.95)', 'rgba(255,255,240,.7)', 0.25][i];
   };
   let wrapped = 0;
   K.install = () => {
-    const K16 = window.__k16;
+    const K16 = window.KartTracks;
     if (!K16 || wrapped) return;
     wrapped = 1;
     for (const t of NEW) if (!K16.TRACKS.find(x => x.id === t.id)) K16.TRACKS.push(t);
@@ -422,7 +432,7 @@
     };
     /* new cups in the MODE chip */
     try {
-      const M = window.__k17 && __k17.MODES;
+      const M = window.KartModes && KartModes.MODES;
       if (M) for (const c of CUPS) if (!M.find(m => m.id === c.id)) M.push(c);
     } catch (e) {
       report(e);
@@ -874,7 +884,7 @@
   K.init = (S, G) => {
     G.intro = 0;
     {
-      const id = window.__k16 && __k16.cur && __k16.cur.id,
+      const id = window.KartTracks && KartTracks.cur && KartTracks.cur.id,
         f = { star: 1.035 }[id];
       if (f && !G.tt) for (const C of G.cpu) if (C.top) C.top *= f;
     }
@@ -940,7 +950,7 @@
   };
   K.canPick = S => !(S.G && S.G.kl);
   K.rect = () => {
-    const r = window.__k17 && __k17.rect && __k17.rect();
+    const r = window.KartModes && KartModes.rect && KartModes.rect();
     return r ? [r[0], r[1] + r[3] * 1.15, r[2], r[3]] : null;
   };
   K.draw = (c, S, VW, FONT) => {
@@ -958,14 +968,14 @@
         c.fillStyle = '#0E0C22';
         c.fillRect(0, 0, VW, bh);
         c.fillRect(0, VH - bh, VW, bh);
-        const tn = (window.__k16 && __k16.cur && __k16.cur.n) || '';
+        const tn = (window.KartTracks && KartTracks.cur && KartTracks.cur.n) || '';
         c.globalAlpha = Math.min(1, p * 5);
         c.fillStyle = '#fff';
         c.font = `900 28px ${FONT}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText(tn.toUpperCase(), VW / 2, VH - bh * 0.62);
-        const cup = S.gp ? (((window.__k17 && __k17.MODES) || []).find(m => m.id === S.gp.cup) || {}).n : '';
+        const cup = S.gp ? (((window.KartModes && KartModes.MODES) || []).find(m => m.id === S.gp.cup) || {}).n : '';
         if (cup) {
           c.font = `800 15px ${FONT}`;
           c.fillStyle = '#FFD24A';
@@ -1041,7 +1051,13 @@
     }
   };
 })();
-/* two more tracks (Sprinkle Speedway, Coral Cove), the Sugar Cup, and better item feel. Everything lives in this block; the 3D view only calls __ktrk.proto / FAR / deco / fx. Original art, no words on screen. Item feel: tap while the item box spins to stop it at once; shells leave a coloured streak; hits, throws, mushrooms, the horn and lightning get a burst you can see; a red shell coming at you is a red light closing in from behind. Off: window.__ktrkFx=0 */
+/*
+ * two more tracks (Sprinkle Speedway, Coral Cove), the Sugar Cup, and better item feel. Everything
+ * lives in this block; the 3D view only calls __ktrk.proto / FAR / deco / fx. Original art, no words
+ * on screen. Item feel: tap while the item box spins to stop it at once; shells leave a coloured
+ * streak; hits, throws, mushrooms, the horn and lightning get a burst you can see; a red shell coming
+ * at you is a red light closing in from behind. Off: window.__ktrkFx=0
+ */
 (function () {
   const K = {};
   window.__ktrk = K;
@@ -1185,7 +1201,7 @@
     LOW = { candy: 'gumdrop', reef: 'anem' };
   let on = 0;
   K.install = SPR => {
-    const K16 = window.__k16;
+    const K16 = window.KartTracks;
     if (!K16 || on) return;
     on = 1;
     for (const t of NEW) if (!K16.TRACKS.find(x => x.id === t.id)) K16.TRACKS.push(t);
@@ -1252,7 +1268,7 @@
       sprites(SPR);
     };
     try {
-      const M = window.__k17 && __k17.MODES;
+      const M = window.KartModes && KartModes.MODES;
       if (M && !M.find(m => m.id === CUP.id)) M.push(CUP);
     } catch (e) {
       report(e);
@@ -1819,7 +1835,10 @@
           return M4(o.p.x, o.p.y, o.p.z, z, z, z, r() * 6.3);
         },
       );
-      /* jellyfish hang over the verge, fish in small shoals between them; both move in the shader so they cost nothing per frame */
+      /*
+       * jellyfish hang over the verge, fish in small shoals between them; both move in the shader so
+       * they cost nothing per frame
+       */
       K.uT = K.uT || { value: 0 };
       const sway = (m, a, b) => {
         m.onBeforeCompile = sh => {

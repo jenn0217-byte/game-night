@@ -375,7 +375,11 @@ const GNS = (() => {
       x && x.w + x.l + (x.t || 0) ? Math.round(((x.w + 0.5 * (x.t || 0)) / (x.w + x.l + (x.t || 0))) * 100) : 0,
   };
   window.GNSTATS = api;
-  /* Arcade Coins, worked out from every finished game (nothing stored, so past games pay in and nothing pays twice). Values from specs/arcade-progression-nov30.md: finish a game 10, win +5, beat your own best score in a score game +15. */
+  /*
+   * Arcade Coins, worked out from every finished game (nothing stored, so past games pay in and
+   * nothing pays twice). Values from specs/arcade-progression-nov30.md: finish a game 10, win +5,
+   * beat your own best score in a score game +15.
+   */
   (function () {
     const COIN = { done: 10, win: 5, rec: 15, day: 20, night: 50 };
     const COINSVG =
@@ -388,7 +392,11 @@ const GNS = (() => {
         return null;
       }
     };
-    /* daily challenges + Game Nights, worked out from the same history Daily: 3 challenges a day, the same for everyone (picked from the date), 20 coins each, counted from on. The lists below are frozen on purpose: a past day's challenges never change, so coins already earned never move. */
+    /*
+     * daily challenges + Game Nights, worked out from the same history Daily: 3 challenges a day, the
+     * same for everyone (picked from the date), 20 coins each, counted from on. The lists below are
+     * frozen on purpose: a past day's challenges never change, so coins already earned never move.
+     */
     const DAY0 = Math.round(Date.UTC(2026, 11, 1) / 864e5),
       GAP = 2 * 3600e3,
       GN_N = 5;
@@ -488,7 +496,10 @@ const GNS = (() => {
         coins: COIN.day,
       }));
     }
-    /* one game system: a TV game or a game vs Bot is the same game as on the phone. Frozen list, like the ones above: add at the end only. */
+    /*
+     * one game system: a TV game or a game vs Bot is the same game as on the phone. Frozen list, like
+     * the ones above: add at the end only.
+     */
     const TVF = {
       tvclue: 'clue',
       tvhang: 'hang',
@@ -635,7 +646,10 @@ const GNS = (() => {
               }
             });
           }
-          /* Game Night: one evening with the same person, games no more than 2 hours apart; done at 5 games of 2+ different games */
+          /*
+           * Game Night: one evening with the same person, games no more than 2 hours apart; done at 5
+           * games of 2+ different games
+           */
           let s = gnOpen[e.room];
           if (!s || e.t - s.end > GAP) {
             if (s) gnS.push(s);
@@ -1178,7 +1192,11 @@ const GNS = (() => {
     }).observe(document.body, { childList: true, subtree: true });
   })();
 
-  /* unlockables (: shoes, hats, outfits on your character): Shop. Coins left = coins earned - prices of what you own (never stored, so it can't go wrong). What you own and wear lives on your saved character (syncs to every room) and on this phone. */
+  /*
+   * unlockables (: shoes, hats, outfits on your character): Shop. Coins left = coins earned - prices
+   * of what you own (never stored, so it can't go wrong). What you own and wear lives on your saved
+   * character (syncs to every room) and on this phone.
+   */
   (function () {
     const W = window.GNWAL;
     if (!W) return;
@@ -1265,7 +1283,10 @@ const GNS = (() => {
       ['w-mleo', 'wear', 'Leopard Mini', 100, { w: 'mini_leopard', s: 'legs' }],
       ['w-baggy', 'wear', 'Baggy Jeans', 100, { w: 'baggy_jeans', s: 'legs' }],
       ['w-flare', 'wear', 'Flare Leggings', 75, { w: 'flare_leggings', s: 'legs' }],
-      /* unlockables: worn on your character (look = which saved character field and value). Prices from the spec: accessory 50, outfit 150, premium outfit 350 */
+      /*
+       * unlockables: worn on your character (look = which saved character field and value). Prices
+       * from the spec: accessory 50, outfit 150, premium outfit 350
+       */
       ['s-hi', 'wear', 'High-tops', 50, { w: 'high_tops', s: 'feet' }],
       ['s-rain', 'wear', 'Rain Boots', 50, { w: 'rain_boots', s: 'feet' }],
       ['s-snow', 'wear', 'Snow Boots', 50, { w: 'snow_boots', s: 'feet' }],
@@ -1651,7 +1672,10 @@ const GNS = (() => {
       return i.price > 0 ? s.own.includes(i.id) : !!(req(i) || {}).ok;
     }
     /* the maker asks this: is this hat / top / shoe style a shop item you don't have yet? */
-    /* which look player p uses in game g: '' or '|design'. Read from their saved character so both phones agree; only counts if they really own it */
+    /*
+     * which look player p uses in game g: '' or '|design'. Read from their saved character so both
+     * phones agree; only counts if they really own it
+     */
     window.GNGL = (p, g) => {
       try {
         const s = p === meId() ? load() : ((window.chars || {})[p] || {}).shop || {};
@@ -1723,7 +1747,10 @@ const GNS = (() => {
         const k = GNGL3(p, g);
         if (!k) return null;
         let c = k.c;
-        /* both players' pieces share the screen here: a pick too close to the other player's colour falls back to your own colour */
+        /*
+         * both players' pieces share the screen here: a pick too close to the other player's colour
+         * falls back to your own colour
+         */
         if (g !== 'kart' && !GI3FX.has(k.id)) {
           const q = p === 'p1' ? 'p2' : 'p1',
             h = x => {
@@ -1753,7 +1780,10 @@ const GNS = (() => {
         report(e);
       }
     }, 2500);
-    /* GNI3: game looks are real 3D items. GNGL3(p,g) -> {id,d,c,f} or null; c = picked colour (else player colour), f = finish */
+    /*
+     * GNI3: game looks are real 3D items. GNGL3(p,g) -> {id,d,c,f} or null; c = picked colour (else
+     * player colour), f = finish
+     */
     window.GNGL3 = (p, g) => {
       try {
         const d = GNGL(p, g);
@@ -1841,8 +1871,8 @@ const GNS = (() => {
     ];
     const GI3FX = new Set(['gb-gold', 'gg-gold', 'gc-gold', 'gk-gold']);
     window.GNI3 = () =>
-      window.__gni3 ||
-      (window.__gni3 = import('./items3d/gnitems3d.js').then(async m => {
+      window.items3dModule ||
+      (window.items3dModule = import('./items3d/gnitems3d.js').then(async m => {
         await m.init({ r3: new URL('./items3d/r3/', location.href).href });
         return m;
       }));
@@ -2105,8 +2135,8 @@ const GNS = (() => {
       '#F4F1F8',
     ];
     window.GN3DM = () =>
-      window.__gn3dm ||
-      (window.__gn3dm = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m =>
+      window.gn3dModule ||
+      (window.gn3dModule = import((window.GN3D_ROOT || '/') + 'games/gn3d.js').then(m =>
         m.canWebGL() ? m.init() : null,
       ));
     const wpOpt = (i, big, turn) => {
@@ -2313,7 +2343,7 @@ const GNS = (() => {
       try {
         if (route.screen === 'home') {
           window.M5S = 1;
-          document.body.classList.add('m5shop');
+          document.body.classList.add('menu-shop');
           render();
         }
       } catch (e) {
@@ -2341,7 +2371,7 @@ const GNS = (() => {
       }
       if (window.M5S) {
         window.M5S = 0;
-        document.body.classList.remove('m5shop');
+        document.body.classList.remove('menu-shop');
         try {
           render();
         } catch (e) {

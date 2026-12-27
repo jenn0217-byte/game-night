@@ -30,8 +30,12 @@ function hoopGeo(H) {
     },
   };
 }
-/* swipe -> shot. Aim from the path direction (first quarter of the travel ignored, thumbs start sticky); power from the length plus the
-   speed over the LAST ~80ms of the gesture, so a slow wind-up or a laggy first event never weakens the throw. Null for a tap. */
+/*
+ * swipe -> shot. Aim from the path direction (first quarter of the travel ignored, thumbs start
+ * sticky); power from the length plus the
+ *    speed over the LAST ~80ms of the gesture, so a slow wind-up or a laggy first event never weakens
+ *    the throw. Null for a tap.
+ */
 function hoopShotOf(pts, H) {
   if (!pts || pts.length < 2) return null;
   const a = pts[0],
@@ -698,7 +702,10 @@ const HOOPS1 = {
       };
       this.bind(cv);
     },
-    /* own pointer handling: capture on the canvas, no layout reads during the move, pointercancel finishes the flick with the last point */
+    /*
+     * own pointer handling: capture on the canvas, no layout reads during the move, pointercancel
+     * finishes the flick with the last point
+     */
     bind(cv) {
       if (cv.hpBound) return;
       cv.hpBound = true;
@@ -1140,7 +1147,10 @@ const HOOPS1 = {
       av(9.5, me, 'You');
       av(90.5, other(me), on.length > 8 ? on.slice(0, 7) + '…' : on);
     },
-    /* dirty-rect drawing: only the box around what moved (plus what changed last frame) is re-blitted from the static scene and redrawn */
+    /*
+     * dirty-rect drawing: only the box around what moved (plus what changed last frame) is re-blitted
+     * from the static scene and redrawn
+     */
     draw(cv, c0) {
       let c = c0;
       const st = cv.st,

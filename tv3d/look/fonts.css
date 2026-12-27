@@ -1,0 +1,73 @@
+/* Made by tools/one-phone-screens.js from public/look/fonts.css. Do not edit here. */
+/*
+ * Every font, declared once. Fredoka is the one for reading, Lavi Text is the same letters always
+ * bold, Lavi Display is for headlines and Lilita One for scores. The rest belong to single games.
+ */
+@font-face {
+  font-family: 'Fredoka';
+  src: url(../fonts/fredoka-latin.woff2) format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavi Text';
+  src: url(../fonts/fredoka-latin.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavi Display';
+  src: url(../fonts/FredokaSB.woff2) format('woff2');
+  size-adjust: 96%;
+  ascent-override: 95%;
+  descent-override: 23%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lilita One';
+  src: url(../fonts/LilitaOne.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url(../fonts/PatrickHand.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Special Elite';
+  src: url(../fonts/SpecialElite.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Press Start';
+  src: url(../fonts/PressStart2P.woff2) format('woff2');
+  font-display: swap;
+}
+
+/* the small pictures (trophies, dice, animals...): one drawn set, the same on every phone and on the big screen */
+@font-face {
+  font-family: 'Fredoka';
+  src: url(../fonts/lavipic.woff2) format('woff2');
+  font-weight: 300 700;
+  unicode-range: U+200D, U+FE0F, U+2190-21FF, U+2300-23FF, U+25A0-27BF, U+2B00-2BFF, U+1F000-1FAFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavi Text';
+  src: url(../fonts/lavipic.woff2) format('woff2');
+  font-weight: 700;
+  unicode-range: U+200D, U+FE0F, U+2190-21FF, U+2300-23FF, U+25A0-27BF, U+2B00-2BFF, U+1F000-1FAFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lavi Display';
+  src: url(../fonts/lavipic.woff2) format('woff2');
+  unicode-range: U+200D, U+FE0F, U+2190-21FF, U+2300-23FF, U+25A0-27BF, U+2B00-2BFF, U+1F000-1FAFF;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Lilita One';
+  src: url(../fonts/lavipic.woff2) format('woff2');
+  unicode-range: U+200D, U+FE0F, U+2190-21FF, U+2300-23FF, U+25A0-27BF, U+2B00-2BFF, U+1F000-1FAFF;
+  font-display: swap;
+}

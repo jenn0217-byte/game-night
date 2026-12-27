@@ -1,8 +1,22 @@
-/* Kart Dash in real 3D. The race rules, physics, items, AI, modes, tracks and HUD stay exactly as they are; only the picture of the world changes. Each frame the kart engine hands its state here; the road, roadside, karts, drivers, items, sky and camera are drawn by three.js into one shared WebGL canvas, which the engine puts on its own 2D canvas before drawing the HUD on top. - Track: the engine's road segments (curve + hill) become a real closed 3D road: the turns are the engine's own curves, a gentle extra bend is spread over the straights so every lap closes, corners are banked, hills are real hills. - Roadside: every scenery piece the engine places (trees, palms, pines, fences, cones, signs, stands, buildings, lamps, cactus, mesas, ruins, rocks, crystals...) is a real 3D model, many copies drawn at once. Unknown pieces fall back to their own picture. - Karts: the shop's 3D vehicles (kart, car, truck, moto, buggy, hotdog, scooter) in each racer's colour, with each racer's own 3D character driving (hands on the wheel, leaning into turns, cheering), wheels that spin and steer, lean, hop, squash and spin-outs. - Camera: chases behind, swings into turns and drifts, lags a little, widens on boosts, shakes on hits. ?kv3=0 (or localStorage gn-kv3=0) = the old flat picture, for comparison. */
+/*
+ * Kart Dash in real 3D. The race rules, physics, items, AI, modes, tracks and HUD stay exactly as
+ * they are; only the picture of the world changes. Each frame the kart engine hands its state here;
+ * the road, roadside, karts, drivers, items, sky and camera are drawn by three.js into one shared
+ * WebGL canvas, which the engine puts on its own 2D canvas before drawing the HUD on top. - Track:
+ * the engine's road segments (curve + hill) become a real closed 3D road: the turns are the engine's
+ * own curves, a gentle extra bend is spread over the straights so every lap closes, corners are
+ * banked, hills are real hills. - Roadside: every scenery piece the engine places (trees, palms,
+ * pines, fences, cones, signs, stands, buildings, lamps, cactus, mesas, ruins, rocks, crystals...) is
+ * a real 3D model, many copies drawn at once. Unknown pieces fall back to their own picture. - Karts:
+ * the shop's 3D vehicles (kart, car, truck, moto, buggy, hotdog, scooter) in each racer's colour,
+ * with each racer's own 3D character driving (hands on the wheel, leaning into turns, cheering),
+ * wheels that spin and steer, lean, hop, squash and spin-outs. - Camera: chases behind, swings into
+ * turns and drifts, lags a little, widens on boosts, shakes on hits.
+ */
 (function () {
   'use strict';
-  if (window.__kv3) return;
-  const V = (window.__kv3 = { on: true, ok: false, err: '', stats: {} });
+  if (window.Kart3D) return;
+  const V = (window.Kart3D = { on: true, ok: false, err: '', stats: {} });
   try {
     if (/[?&]kv3=0/.test(location.search) || localStorage.getItem('gn-kv3') === '0') V.on = false;
   } catch (e) {
@@ -207,7 +221,15 @@
     return boot;
   };
 
-  /* 1 the Kart files start downloading the moment the Kart sheet is opened, all at once (body, head and the 7 rides in parallel, not one after another), then the 3D starts and every racer's character + hair is prepared before Play is even tapped. 2 other games' pictures wait (window.__lzHold) while Kart loads and races. 3 lighter rival hair (char/hair/lite/) and rides (veh/lite/): same look, about half the download. 4 on the home screen, after a quiet moment, the Kart files are fetched once in the background (not on saver / slow data). Off: K.pf / K.idle / K.liteV / K.liteH = 0. */
+  /*
+   * 1 the Kart files start downloading the moment the Kart sheet is opened, all at once (body, head
+   * and the 7 rides in parallel, not one after another), then the 3D starts and every racer's
+   * character + hair is prepared before Play is even tapped. 2 other games' pictures wait
+   * (window.__lzHold) while Kart loads and races. 3 lighter rival hair (char/hair/lite/) and rides
+   * (veh/lite/): same look, about half the download. 4 on the home screen, after a quiet moment, the
+   * Kart files are fetched once in the background (not on saver / slow data). Off: K.pf / K.idle /
+   * K.liteV / K.liteH = 0.
+   */
   const PFM = new Map();
   let F0 = null;
   const absU = u => {
@@ -282,8 +304,8 @@
   }
   function liteLoader(g) {
     const L = g && g.Loader;
-    if (!L || L.__k15) return;
-    L.__k15 = 1;
+    if (!L || L.KartLive) return;
+    L.KartLive = 1;
     const la = L.loadAsync.bind(L);
     L.loadAsync = function (u, p) {
       if (K.liteH && V.kartOn && typeof u === 'string')
@@ -294,7 +316,7 @@
   const VKS = ['kart', 'car', 'truck', 'moto', 'buggy', 'hotdog', 'scooter'];
   function vks() {
     /* only the rides this race uses */ try {
-      const E = window.__k3d;
+      const E = window.KartPictures;
       if (!E || !E.npcVeh) return VKS;
       const o = new Set(['kart']);
       for (let i = 0; i < 8; i++) {
@@ -532,7 +554,13 @@
     scene.add(AMB);
   }
 
-  /* the approved Mini Golf finish (lavi-3d-finish), sized for racing Same scene, drawn into a 4x multisample picture, then: soft blue-tinted contact shading (TV), a gentle glow on bright spots (item boxes, boost flames), a slightly soft hazy far background, richer colour, soft vignette. Knob window.__kvgfx: 0 off, 1 light (phone, 3-4 racers on TV), 2 full (TV 1-2 racers). Rim light on drivers + karts, shiny toy karts. */
+  /*
+   * the approved Mini Golf finish (lavi-3d-finish), sized for racing Same scene, drawn into a 4x
+   * multisample picture, then: soft blue-tinted contact shading (TV), a gentle glow on bright spots
+   * (item boxes, boost flames), a slightly soft hazy far background, richer colour, soft vignette.
+   * Knob window.__kvgfx: 0 off, 1 light (phone, 3-4 racers on TV), 2 full (TV 1-2 racers). Rim light
+   * on drivers + karts, shiny toy karts.
+   */
   function mkFin(R, T) {
     if (!R.capabilities.isWebGL2) return null;
     const HF = T.HalfFloatType,
@@ -763,7 +791,7 @@
   /* small helpers */
   const colOf = h => {
     try {
-      if (window.__k16 && __k16.col) return __k16.col(h);
+      if (window.KartTracks && KartTracks.col) return KartTracks.col(h);
     } catch (e) {
       report(e);
     }
@@ -1860,7 +1888,7 @@
   /* per-track world (built once per track) */
   let W = null;
   function trackKey(G) {
-    const th = (window.__k16 && __k16.cur) || { id: 'sunny' };
+    const th = (window.KartTracks && KartTracks.cur) || { id: 'sunny' };
     return th.id + '|' + G.N + '|' + (G.segs[7] && G.segs[7].sp.length) + '|' + G.segs[G.N >> 1].curve;
   }
   function disposeWorld() {
@@ -1880,7 +1908,7 @@
   }
   function buildWorld(G, X) {
     disposeWorld();
-    const theme = (window.__k16 && __k16.cur) || { id: 'sunny' },
+    const theme = (window.KartTracks && KartTracks.cur) || { id: 'sunny' },
       TR = centre(G, X),
       root = new T.Group(),
       N = G.N,
@@ -2814,7 +2842,10 @@
     return g;
   }
 
-  /* city towers get depth: a pastel tint each, a wide cornice + roof ledge, a rooftop box and antenna, and a lit shop band with an awning at street level */
+  /*
+   * city towers get depth: a pastel tint each, a wide cornice + roof ledge, a rooftop box and
+   * antenna, and a lit shop band with an awning at street level
+   */
   const TWC = ['#FFFFFF', '#FFE1EC', '#DDEBFF', '#FFF0CF', '#E2F6EA', '#EFE3FF'];
   let TRIMG = {};
   function trimGeo(night) {
@@ -4368,7 +4399,10 @@
       hr.rotation.x = -0.35;
       lite.add(hr);
       if (K.lite2) {
-        /* far rivals: a little racer (shoulders, arms on a wheel, smaller head, full hair with a ponytail) instead of a ball-on-a-tube doll */
+        /*
+         * far rivals: a little racer (shoulders, arms on a wheel, smaller head, full hair with a
+         * ponytail) instead of a ball-on-a-tube doll
+         */
         lite.clear();
         const shirt = std(C3(col || '#888'), { roughness: 0.55 }),
           skin = std(C3('#F2C3A0'), { roughness: 0.7 }),
@@ -4968,7 +5002,12 @@
       q.needsUpdate = true;
     }
   }
-  /* every shop ride gets the main kart's kind of detail: chrome exhausts, red tail lights, glowing headlights, plus a few parts of its own (car spoiler + mirrors, truck roof lights + mud flaps, buggy spare tyre, bike mirrors). Placed by casting rays onto the model, so each part sits on the body. Model front = -z. */
+  /*
+   * every shop ride gets the main kart's kind of detail: chrome exhausts, red tail lights, glowing
+   * headlights, plus a few parts of its own (car spoiler + mirrors, truck roof lights + mud flaps,
+   * buggy spare tyre, bike mirrors). Placed by casting rays onto the model, so each part sits on the
+   * body. Model front = -z.
+   */
   const DETC = {};
   const DETS = {
     car: [
@@ -5242,7 +5281,11 @@
       }
     }
   }
-  /* shop kart paints in the 3D race (Flames, Racing Stripes, Checkers, Stars, Gold): the same projections the shop pictures were rendered with in Blender (body object coords: X width, Y = -z length, Z = y height), done in the paint material's shader */
+  /*
+   * shop kart paints in the 3D race (Flames, Racing Stripes, Checkers, Stars, Gold): the same
+   * projections the shop pictures were rendered with in Blender (body object coords: X width, Y = -z
+   * length, Z = y height), done in the paint material's shader
+   */
   const PTX = {};
   const paintTex = n =>
     PTX[n] ||
@@ -5313,7 +5356,10 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
       q.needsUpdate = true;
     }
   }
-  /* each ride feels a little different (looks only, same speed and handling): bikes lean into turns, the truck and buggy bounce */
+  /*
+   * each ride feels a little different (looks only, same speed and handling): bikes lean into turns,
+   * the truck and buggy bounce
+   */
   function rideFeel(R, o, now) {
     const F = K.feel && K.vFeel[R.vk];
     if (!F) return;
@@ -5447,7 +5493,10 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
     R.helmM = shellM;
     const PI = Math.PI,
       fwPhi = PI / 2; // three's sphere: phi = PI/2 points along +z (forward)
-    /* open-face helmet: no dark visor band, the shell stops above the brows, sides + back come down over the ears, a white rim frames the face */
+    /*
+     * open-face helmet: no dark visor band, the shell stops above the brows, sides + back come down
+     * over the ears, a white rim frames the face
+     */
     const E0 = PI * K.hEdge,
       E1 = PI * 0.74,
       OW = K.hOpen,
@@ -5776,7 +5825,10 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
   const colC = {};
   const CC = h => colC[h] || (colC[h] = C3(h));
 
-  /* a soft spring under every kart: nose up when it speeds up, nose down when it slows, then it settles; a light engine hum while it stands */
+  /*
+   * a soft spring under every kart: nose up when it speeds up, nose down when it slows, then it
+   * settles; a light engine hum while it stands
+   */
   function kpit(R, o, now, dt) {
     const v = o.v || 0,
       sp = !!o.spinA;
@@ -6017,7 +6069,11 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
     if (W && W.boxes) W.boxes.castShadow = true;
     if (W && W.coins) W.coins.castShadow = true;
   }
-  /* before the start lights the phone shows a card that asks to turn the phone sideways and holds the race until the phone is sideways (or Ready is tapped, for a phone with rotation lock) AND the 3D world, karts and drivers have loaded (max K.holdMax s), so nothing pops in after the start. */
+  /*
+   * before the start lights the phone shows a card that asks to turn the phone sideways and holds the
+   * race until the phone is sideways (or Ready is tapped, for a phone with rotation lock) AND the 3D
+   * world, karts and drivers have loaded (max K.holdMax s), so nothing pops in after the start.
+   */
   V.busy = function () {
     if (!V.ok || !W) return true;
     for (const R of RIG.values()) if (R.pBusy) return true;
@@ -6041,7 +6097,7 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
 #kvturn p{margin:0;font-size:17px;opacity:.75}
 #kvturn .bar{width:min(240px,60vw);height:10px;border-radius:6px;background:#F6CFDD;overflow:hidden}
 #kvturn .bar b{display:block;height:100%;width:0;background:#DE4288;border-radius:6px;transition:width .3s}
-#kvturn .bar{position:relative}#kvturn .bar:after{content:'';position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));animation:kvsh 1.2s linear infinite;will-change:transform}@keyframes kvsh{from{transform:translateX(-100%)}to{transform:translateX(265%)}} /* kperf2-p1 */
+#kvturn .bar{position:relative}#kvturn .bar:after{content:'';position:absolute;top:0;bottom:0;left:0;width:38%;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0));animation:kvsh 1.2s linear infinite;will-change:transform}@keyframes kvsh{from{transform:translateX(-100%)}to{transform:translateX(265%)}}
 #kvturn button{font:700 20px Fredoka,system-ui,sans-serif;color:#fff;background:#2A2D3A;border:0;border-radius:999px;padding:14px 44px;margin-top:4px}
 #kvturn.land .ph,#kvturn.land h2.t,#kvturn.land p.t,#kvturn.land button{display:none}
 #kvturn .tk{position:relative;width:min(400px,82vw);height:96px;border-radius:20px;background:#9FD6FF center 42%/cover no-repeat;box-shadow:0 6px 0 rgba(42,45,58,.12);margin-bottom:12px}
@@ -6058,7 +6114,7 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
         '<div class="ph"><i></i></div><h2 class="t">Turn your phone sideways</h2><p class="t">Hold it like a steering wheel</p><h2 class="l" style="display:none">Getting the karts ready</h2><p class="s">Slow internet: still loading your kart</p><div class="bar"><b></b></div><button type="button">Ready</button>';
       if (K.card2)
         try {
-          const cur = window.__k16 && __k16.cur,
+          const cur = window.KartTracks && KartTracks.cur,
             P = cur && window.GNK3D && GNK3D.panos && GNK3D.panos[cur.id];
           const tk = el.querySelector('.tk');
           if (P) {
@@ -6254,7 +6310,10 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
       } else if (t - st.moodT > 1.6) st.mood = '';
       // rivals
       const cpuL = G.cpu;
-      /* each TV screen runs its own race with its own rivals: give each screen its own rival rigs (one shared set was rebuilt every frame with 2+ screens = 10 fps) */
+      /*
+       * each TV screen runs its own race with its own rivals: give each screen its own rival rigs
+       * (one shared set was rebuilt every frame with 2+ screens = 10 fps)
+       */
       const VPRE = X.tvk ? (X.meId || '') + ':' : '';
       V._pre = VPRE;
       const nowV = performance.now();

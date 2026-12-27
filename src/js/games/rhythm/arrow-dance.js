@@ -1189,7 +1189,10 @@
       if (h > 24) dnMe2(c, S, t, h, y0 + h, e);
     }
   }
-  /* Arrow Dance: a bright dance stage in the app's own look, one colour per lane, friendly words, stars at the end. Same songs, timing and scoring. */
+  /*
+   * Arrow Dance: a bright dance stage in the app's own look, one colour per lane, friendly words,
+   * stars at the end. Same songs, timing and scoring.
+   */
   {
     const PK = '#F2559A',
       INK = '#2A2D3A',

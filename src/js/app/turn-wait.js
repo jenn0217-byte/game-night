@@ -1,4 +1,11 @@
-/* Turn wait: when the other player moves, keep showing THEIR turn on my phone until their move has finished playing (ball flying, token walking, cards flipping back, pins falling). Only then does my phone say it's my turn, ding and take my taps. Hooks a game can give: G.x.holdTurn(g) (game shows the hold itself; shared code only holds the ding), G.x.busy(g) (move animation running). Shared checks: Table Canvas games (TCV), bowling/archery replays, Sea Battle replay, finite CSS animations inside #view. */
+/*
+ * Turn wait: when the other player moves, keep showing THEIR turn on my phone until their move has
+ * finished playing (ball flying, token walking, cards flipping back, pins falling). Only then does my
+ * phone say it's my turn, ding and take my taps. Hooks a game can give: G.x.holdTurn(g) (game shows
+ * the hold itself; shared code only holds the ding), G.x.busy(g) (move animation running). Shared
+ * checks: Table Canvas games (TCV), bowling/archery replays, Sea Battle replay, finite CSS animations
+ * inside #view.
+ */
 const GNTW = {
   id: null,
   prev: null,
@@ -197,7 +204,10 @@ const GNTW = {
       const v = document.getElementById('view'),
         t = e.target;
       if (!v || !t || !t.closest || !v.contains(t)) return;
-      /* buttons still work (the held view only shows what the other player's turn allows); canvas boards read the live game, so hold them */
+      /*
+       * buttons still work (the held view only shows what the other player's turn allows); canvas
+       * boards read the live game, so hold them
+       */
       if (!(t.tagName === 'CANVAS' || t.tagName === 'canvas' || t.closest('#cv-host,#tcvhost,.tcvhost'))) return;
       const g = cur();
       if (!GNTW.on(g) || !GNTW.mask) return;
@@ -924,7 +934,7 @@ document.addEventListener('click', async e => {
       return;
     }
 
-    case 'm5cat': {
+    case 'menu-cat': {
       const on = homeTab === 'new';
       m5Set(t.dataset.g);
       ui.q = '';

@@ -1,5 +1,8 @@
 /* WORD SEARCH (iPhone feel. Captured drags that never drop, one calm capsule per find, measured one-screen fit) */
-/* themes, grouped for the dropdown. Words 3-11 letters, no spaces. Every theme has plenty of 8-letter-or-shorter words for Easy. */
+/*
+ * themes, grouped for the dropdown. Words 3-11 letters, no spaces. Every theme has plenty of
+ * 8-letter-or-shorter words for Easy.
+ */
 const WS_GROUPS = [
   [
     'Food & drink',
@@ -1489,7 +1492,12 @@ G.ws = {
     }
   },
 };
-/* drag: forgiving swipe selection. Pointer capture on the board, direction measured from the touch-down point and locked after one cell, the capsule end follows the finger, the start pulls to a neighbouring word start, and a release that is one letter long / short / early still finds the word. Every miss says why. */
+/*
+ * drag: forgiving swipe selection. Pointer capture on the board, direction measured from the
+ * touch-down point and locked after one cell, the capsule end follows the finger, the start pulls to
+ * a neighbouring word start, and a release that is one letter long / short / early still finds the
+ * word. Every miss says why.
+ */
 const WSB_PENT = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26, 28, 31, 33];
 const wsbRate = i => Math.min(1.5, 0.75 * Math.pow(2, WSB_PENT[Math.max(0, Math.min(i, WSB_PENT.length - 1))] / 12));
 function wsbNote(i, vol) {
@@ -1524,7 +1532,10 @@ function wsbWords(g) {
   }));
 }
 const wsbDir = k => [Math.round(Math.sin((k * Math.PI) / 4)), Math.round(Math.cos((k * Math.PI) / 4))];
-/* 2: an unfound word starts (or ends, read backwards) on this cell and runs in this direction. 1 (soft): it does one cell further on or back */
+/*
+ * 2: an unfound word starts (or ends, read backwards) on this cell and runs in this direction. 1
+ * (soft): it does one cell further on or back
+ */
 function wsbAl(d, cell, dr, dc, soft) {
   const n = d.n,
     r = Math.floor(cell / n),
@@ -1714,8 +1725,11 @@ function wsDrawDrag(d, x, y, ts) {
     l.setAttribute('visibility', 'visible');
   }
 }
-/* what a released line means. Scores: exact 100, whole word with one extra letter at an end 79/78, word minus one end letter 70,
-   an already found word 40, a much too long / too short run from a word's first letter 20 */
+/*
+ * what a released line means. Scores: exact 100, whole word with one extra letter at an end 79/78,
+ * word minus one end letter 70,
+ *    an already found word 40, a much too long / too short run from a word's first letter 20
+ */
 function wsbEval(d, s, e) {
   const path = linePath(s, e, d.n);
   if (!path || path.length < 2) return null;
@@ -1831,7 +1845,11 @@ function plainWsbMiss(d, geo, r, txt) {
   ui.g.wsbMiss = { geo, kind, w, cells: r && r.cells, amp: 6 / d.pitch, t0: performance.now() };
   wsbMissApply();
 }
-/* a find: the claim itself stays in wsTry; the shell's generic tap is dropped so the find has its own sound. wsbOnClaim plays that sound before the claim and its render, so it lands with the lift itself */
+/*
+ * a find: the claim itself stays in wsTry; the shell's generic tap is dropped so the find has its own
+ * sound. wsbOnClaim plays that sound before the claim and its render, so it lands with the lift
+ * itself
+ */
 let wsbOnClaim = null;
 function wsbClaim(g, d, geo, r) {
   const ids = r.w.ids;
@@ -1986,7 +2004,10 @@ function endDrag(e) {
       else wsbMiss(d, geo, r, d.txt);
     } else {
       const s = ui.g.wsStart;
-      /* tap, tap: first tap marks the start, a second tap in line with it ends the word; a tap anywhere else starts over there */
+      /*
+       * tap, tap: first tap marks the start, a second tap in line with it ends the word; a tap
+       * anywhere else starts over there
+       */
       if (s == null || !linePath(s, d.start, n) || linePath(s, d.start, n).length < 3) {
         hide();
         ui.g.wsStart = d.start;
@@ -2067,7 +2088,10 @@ document.addEventListener('lostpointercapture', endDrag);
       an.__wsb = 1;
       return an;
     };
-  /* a computed colour made by color-mix reads back as color(srgb r g b): turn it into plain rgb so the blend from the drag yellow stays in sRGB */
+  /*
+   * a computed colour made by color-mix reads back as color(srgb r g b): turn it into plain rgb so
+   * the blend from the drag yellow stays in sRGB
+   */
   const toRgb = c => {
     const m = /^color\(srgb\s+([\d.e-]+)\s+([\d.e-]+)\s+([\d.e-]+)/.exec(c || '');
     return m ? `rgb(${Math.round(m[1] * 255)},${Math.round(m[2] * 255)},${Math.round(m[3] * 255)})` : c;

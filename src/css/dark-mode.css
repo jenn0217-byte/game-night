@@ -121,7 +121,7 @@ html.dark .gnw-sb.on {
   color: #fff !important;
 }
 html.dark .gnw-sb.buy.sure {
-  background: var(--u3-pink, #f2559a) !important;
+  background: var(--coins-pink, #f2559a) !important;
   color: #fff !important;
 }
 /* character maker stage: soft Blush (follows the Colours set), was pale blue */
@@ -220,7 +220,7 @@ html.dark .gss-me {
 html.dark:root:root:root :is(.mrh, .htx .h1, .gcat, h1.gnhi, #view h2.hs, h3.sethd, #view > h1, .tut .h, .sheet h2.h) {
   color: #ffc9e0 !important;
 }
-html.dark em.t3m {
+html.dark em.tile-m {
   color: #f7a9cb !important;
 }
 html.dark :is(.gnshoprow small, .gnshc) {

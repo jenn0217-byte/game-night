@@ -27,7 +27,10 @@ arcDefine('roadhop', {
 (() => {
   const R = ARC.roadhop;
   if (!R) return;
-  /* camera like Crossy Road: turned ~20 degrees, looking down ~55 degrees. world x = across the lane (columns), y = forward (rows), z = up */
+  /*
+   * camera like Crossy Road: turned ~20 degrees, looking down ~55 degrees. world x = across the lane
+   * (columns), y = forward (rows), z = up
+   */
   const TH = 0.35,
     PH = 0.96,
     CT = Math.cos(TH),

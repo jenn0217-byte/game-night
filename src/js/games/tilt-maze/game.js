@@ -495,7 +495,10 @@ window.gnPlanck =
     c.fillStyle = main ? '#fff' : '#2A2D3A';
     c.fillText(txt, r[0] + r[2] / 2, r[1] + r[3] / 2 + 0.2);
   }
-  /* Tilt Maze: garden, beach and starry night mazes with raised walls, the player inside a clear ball, stars in the dead ends, holes that send you back */
+  /*
+   * Tilt Maze: garden, beach and starry night mazes with raised walls, the player inside a clear
+   * ball, stars in the dead ends, holes that send you back
+   */
   const T79 = [
     {
       n: 'Garden',

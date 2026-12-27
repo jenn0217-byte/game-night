@@ -223,7 +223,7 @@ function homeTiles(keys, tile) {
   return `<div class="tiles3">${keys.map(tile).join('')}</div>`;
 }
 const GN_LAVI_WAVE =
-  'gi/0591ca44139707.webp?v=1'; /* lavi3d-p2: toon Lavi home picture (Dec 15). lavi3d-p1: 3D Lavi. Cat model by JonasDichelle (Blend Swap 18519), CC-BY */
+  'gi/0591ca44139707.webp?v=1'; /* toon Lavi home picture (Dec 15). lavi3d-p1: 3D Lavi. Cat model by JonasDichelle (Blend Swap 18519), CC-BY */
 /* helpers: new home layout, avatar menu, new-player welcome. No partner names on home. */
 const GNI = {
   play: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -287,13 +287,13 @@ function gnSentNew(list) {
 /* card that slides down when someone sends you a game while you are in another one */
 function gnSentPop(n) {
   try {
-    const old = document.querySelector('.gn4pop');
+    const old = document.querySelector('.alert-pop');
     if (old) old.remove();
     const g = n.g,
       o = esc(nameOf(g.by)),
       t = esc(titleOf(g.type));
     const d = document.createElement('div');
-    d.className = 'gn4pop';
+    d.className = 'alert-pop';
     d.setAttribute('role', 'status');
     d.innerHTML = `<span class="g4pi">${ICON[g.type] || ''}</span><span class="g4pt"><b>${n.k === 'rematch' ? `${o} wants to play again` : `${o} sent you ${t}!`}</b><small>${n.k === 'rematch' ? t : 'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${g.id}">Play</button><button class="g4px" type="button">Later</button>`;
     const bye = () => {
@@ -441,7 +441,11 @@ function gnWelStyle(on) {
   } else if (!on && st) st.remove();
 }
 
-/* A phone with no player yet gets this instead of the Player 1 / Player 2 picker: name + colour, then the character maker, then home. The seat is the first one in this room without a character. If both already have characters (a player on a new phone), the normal picker shows their real names. */
+/*
+ * A phone with no player yet gets this instead of the Player 1 / Player 2 picker: name + colour, then
+ * the character maker, then home. The seat is the first one in this room without a character. If both
+ * already have characters (a player on a new phone), the normal picker shows their real names.
+ */
 const GNH = { seat: null, col: null };
 function gnHelloHtml() {
   window.__gnHelloOn = 0;
@@ -580,7 +584,10 @@ function gnHi() {
   }
 }
 
-/* level ring on your own avatar, level line, this week's race, crowns on game icons. Needs stats step 1 (window.GNSTATS); without it nothing shows. Phone home shows only you. */
+/*
+ * level ring on your own avatar, level line, this week's race, crowns on game icons. Needs stats step
+ * 1 (window.GNSTATS); without it nothing shows. Phone home shows only you.
+ */
 const GNCRW =
   '<svg class="gncrown" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6.5l5 4.2L12 2l5 8.7 5-4.2-2.2 10.8H4.2z" fill="#FFC21A" stroke="#C98A00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="2" cy="6.3" r="1.7" fill="#FFC21A"/><circle cx="12" cy="1.9" r="1.7" fill="#FFC21A"/><circle cx="22" cy="6.3" r="1.7" fill="#FFC21A"/></svg>';
 const GNTRO =

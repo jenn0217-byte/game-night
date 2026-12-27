@@ -126,7 +126,10 @@
           const sa = sig(a),
             sb = sig(b);
           if (sa !== sb) {
-            /* line the siblings up again when nodes were removed (a later live sibling is b) or added (a later new sibling is a) */
+            /*
+             * line the siblings up again when nodes were removed (a later live sibling is b) or added
+             * (a later new sibling is a)
+             */
             let x = nextReal(a),
               dx = 1,
               fa = null;

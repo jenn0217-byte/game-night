@@ -17,7 +17,10 @@
     }
   };
 
-  /* Cornhole: finds the toss that lands on the board and slides in (same throw maths as yours), then misses by a level-sized wobble */
+  /*
+   * Cornhole: finds the toss that lands on the board and slides in (same throw maths as yours), then
+   * misses by a level-sized wobble
+   */
   let CH_BEST = null;
   const chBest = () => {
     if (CH_BEST) return CH_BEST;

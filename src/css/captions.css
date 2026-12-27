@@ -121,7 +121,7 @@ html:not(.dark) body .arcsc .thud :is(.tnm, .tname, small, em):not(.tnote) {
   color: #2a2d3a !important;
   text-shadow: none !important;
 }
-.u35b {
+.arcadeBest {
   display: block;
   height: 58px;
   width: auto;
@@ -186,7 +186,7 @@ html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 span {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 b:not(.u35f) {
+html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 b:not(.arcadeFirst) {
   color: #c2337a;
 }
 html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 i {
@@ -205,13 +205,13 @@ html:not(.dark) body .arcsc:has(> .ac2) .tfoot .btn.ghost {
   border-color: transparent !important;
   text-shadow: none !important;
 }
-h2.u5ph:has(> .vbtag) {
+h2.sign-phone:has(> .vbtag) {
   height: 84px !important;
   background-position: left top !important;
   background-size: auto 52px !important;
   position: relative;
 }
-h2.u5ph > .vbtag {
+h2.sign-phone > .vbtag {
   visibility: visible !important;
   position: absolute;
   left: 0;
@@ -223,12 +223,12 @@ h2.u5ph > .vbtag {
   background: #fde7ef !important;
   color: #c2337a !important;
 }
-.u35f {
+.arcadeFirst {
   --h: 0px;
   display: none;
 }
 @media (min-height: 690px) {
-  html:not(.dark) .ac2 .u35f {
+  html:not(.dark) .ac2 .arcadeFirst {
     --h: min(21vh, 185px);
     display: block;
     position: relative;
@@ -237,7 +237,7 @@ h2.u5ph > .vbtag {
     overflow: hidden;
     margin-bottom: 2px;
   }
-  .u35f > * {
+  .arcadeFirst > * {
     position: absolute !important;
     left: 50%;
     bottom: calc(var(--h) * -0.354 - 5px);
@@ -248,11 +248,11 @@ h2.u5ph > .vbtag {
     transform: translateX(-50%);
     animation: none !important;
   }
-  html:not(.dark) .arcsc:has(.u35f):not(:has(.rksong)) .thud > :not(.tmid) {
+  html:not(.dark) .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > :not(.tmid) {
     display: none;
   }
 }
-.arccard:has(.rksong) .u35f {
+.arccard:has(.rksong) .arcadeFirst {
   display: none !important;
 }
 html:not(.dark) .rksong > .lbl {

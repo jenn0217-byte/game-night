@@ -23,7 +23,10 @@ const ptype = n => (n < 8 ? 'solid' : 'stripe');
 let PTX = 14,
   PTY = 7;
 const PKITCH = 145;
-/* The 128x204 design (table + side gutters) is centered in a world sized to the real free space, so the scene fills the screen edge to edge. */
+/*
+ * The 128x204 design (table + side gutters) is centered in a world sized to the real free space, so
+ * the scene fills the screen edge to edge.
+ */
 const poolDim = { W: 128, H: 204, dx: 0, dy: 0 };
 function poolSize(aw, ah) {
   poolDim.big = false;
@@ -86,7 +89,11 @@ function poolRack() {
     ...ord.map((n, i) => ({ n, x: +slots[i][0].toFixed(2), y: +slots[i][1].toFixed(2), in: 0 })),
   ];
 }
-/* physics: fixed 120 steps/s (4 micro steps each), accumulated from elapsed time, interpolated drawing. Deterministic: no Math.random, no hypot, same step order everywhere, so a replay follows the same path. */
+/*
+ * physics: fixed 120 steps/s (4 micro steps each), accumulated from elapsed time, interpolated
+ * drawing. Deterministic: no Math.random, no hypot, same step order everywhere, so a replay follows
+ * the same path.
+ */
 const PH = { h: 1 / 120, n: 4, K: 1.75, C: 10, E: 0.93, W: 0.76, STOP: 0.3 };
 PH.hs = PH.h / PH.n;
 PH.F = Math.exp(-PH.K * PH.hs);
@@ -459,7 +466,10 @@ function drawPoolBall(c, x, y, n, r, shadow) {
   c.fill();
   circ(c, x - r * 0.36, y - r * 0.42, r * 0.16, 'rgba(255,255,255,.9)');
 }
-/* Ball sprites (with cast shadow) drawn once per scale; per frame each ball is one drawImage. Cell = 4r x 4r around the ball center. */
+/*
+ * Ball sprites (with cast shadow) drawn once per scale; per frame each ball is one drawImage. Cell =
+ * 4r x 4r around the ball center.
+ */
 function poolBallSprites(scale) {
   const r = PL.r,
     cell = 4 * r,
@@ -838,7 +848,10 @@ function poolSheet(h) {
   m.hidden = false;
 }
 const poolWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-/* iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is on the table. Deferred renders run when the gesture ends. */
+/*
+ * iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is
+ * on the table. Deferred renders run when the gesture ends.
+ */
 {
   around(render, (next, ...args) => {
     const cv = CV.cur;
@@ -849,7 +862,10 @@ const poolWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
     return next(...args);
   });
 }
-/* The static scene (gray gutters, avatars, trays, meter track, gear/?, table) is rendered once per state into a layer; per frame it is one drawImage. */
+/*
+ * The static scene (gray gutters, avatars, trays, meter track, gear/?, table) is rendered once per
+ * state into a layer; per frame it is one drawImage.
+ */
 function poolSceneLayer(cv, g, sc) {
   const W = poolDim.W,
     H = poolDim.H,
@@ -1312,7 +1328,10 @@ G.pool = {
         this.bind(cv);
       }
     },
-    /* Pointer handling owned by the game: capture on the canvas, cached rect (no layout reads in pointermove), pointercancel finishes the gesture with the last point. */
+    /*
+     * Pointer handling owned by the game: capture on the canvas, cached rect (no layout reads in
+     * pointermove), pointercancel finishes the gesture with the last point.
+     */
     bind(cv) {
       const el = cv.canvas;
       el.style.touchAction = 'none';
@@ -1513,7 +1532,10 @@ G.pool = {
         if (!cue) return;
         const a = Math.atan2(ty - cue.y, tx - cue.x),
           far = Math.hypot(tx - cue.x, ty - cue.y);
-        /* rotate by the finger's angle change about the cue ball; close to the ball the change is scaled down so it never jumps */
+        /*
+         * rotate by the finger's angle change about the cue ball; close to the ball the change is
+         * scaled down so it never jumps
+         */
         const d = poolWrap(a - st.a0) * Math.min(1, Math.max(0.12, far / 12));
         st.aim = poolWrap(st.aim + d);
         st.a0 = a;

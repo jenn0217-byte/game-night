@@ -1,4 +1,7 @@
-/* Home Run Derby v4: real outcomes by timing, pitch mix with tells, camera follows the ball, player avatar batter off to the side. */
+/*
+ * Home Run Derby v4: real outcomes by timing, pitch mix with tells, camera follows the ball, player
+ * avatar batter off to the side.
+ */
 (() => {
   const D = ARC.derby;
   if (!D) return;
@@ -657,7 +660,10 @@
       L = (a, b, k) => a + (b - a) * Math.max(0, Math.min(1, k));
     const wu = P && P.wu > 0 ? 1 - P.wu / 1.15 : 0,
       rel = P && !(P.wu > 0) ? P.t : -1;
-    /* poses in body units (100 tall): glove hand (mitt, her right of screen = our left), throwing hand, knee lift, lean, stride */
+    /*
+     * poses in body units (100 tall): glove hand (mitt, her right of screen = our left), throwing
+     * hand, knee lift, lean, stride
+     */
     let mitt = [-7, 44],
       hand = [7, 44],
       lift = 0,

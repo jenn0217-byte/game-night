@@ -1,4 +1,7 @@
-/* sound + vibration: one mute switch for every game. Tracks every AudioContext so mute silences games that make their own sounds. */
+/*
+ * sound + vibration: one mute switch for every game. Tracks every AudioContext so mute silences games
+ * that make their own sounds.
+ */
 function gnDark() {
   let m = 'auto';
   try {
@@ -130,7 +133,17 @@ const GN_RM = (() => {
     return false;
   }
 })();
-/* haptics v2. The only web haptic is the system tick when an <input type=checkbox switch> toggles (iOS 18+). Path A, script: click hidden switch labels any time. Works on iOS 18 to 26.4; Apple blocked it in iOS 26.5. Path B, real tap: at touchend an invisible label goes under the finger inside the tapped [data-act] element (or a game canvas's parent), so the real click lands on it and still bubbles to the app. A switch dropped into it ticks on every iOS 18+ version, including 26.5+. One tick per tap. LEVELS (use these names everywhere): light = UI and small taps; medium = a move or hit; heavy = big hit, crash, strike; burst = a make or score; win = winning; lose = losing. API:.play(level). navigator.vibrate(ms|pattern) and gnImpact still work and are mapped onto the levels. Android plays the levels with navigator.vibrate. */
+/*
+ * haptics v2. The only web haptic is the system tick when an <input type=checkbox switch> toggles
+ * (iOS 18+). Path A, script: click hidden switch labels any time. Works on iOS 18 to 26.4; Apple
+ * blocked it in iOS 26.5. Path B, real tap: at touchend an invisible label goes under the finger
+ * inside the tapped [data-act] element (or a game canvas's parent), so the real click lands on it and
+ * still bubbles to the app. A switch dropped into it ticks on every iOS 18+ version, including 26.5+.
+ * One tick per tap. LEVELS (use these names everywhere): light = UI and small taps; medium = a move
+ * or hit; heavy = big hit, crash, strike; burst = a make or score; win = winning; lose = losing.
+ * API:.play(level). navigator.vibrate(ms|pattern) and gnImpact still work and are mapped onto the
+ * levels. Android plays the levels with navigator.vibrate.
+ */
 if (window.GN_BUZZ === undefined) window.GN_BUZZ = true;
 const GN_HAP = (() => {
   const H = { tl: null, armed: 0, want: 0, rmT: 0, busyUntil: 0, busyRank: -1, lastLight: 0, timers: [] };
@@ -634,7 +647,11 @@ function gnConfetti(n) {
   };
   requestAnimationFrame(tick);
 }
-/* shared little sounds, made on the fly (no files): gnFx('tick'|'tok'|'clack'|'boing'|'whoosh'|'splash'|'thup'|'thwip'|'clank'|'swish'|'thunk'|'plip'|'crunch'|'pop'|'ratchet'|'note', opt) */
+/*
+ * shared little sounds, made on the fly (no files):
+ * gnFx('tick'|'tok'|'clack'|'boing'|'whoosh'|'splash'|'thup'|'thwip'|'clank'|'swish'|'thunk'|'plip'|'crunch'|'pop'|'ratchet'|'note',
+ * opt)
+ */
 function gnSparkle(el, n) {
   if (GN_RM || !el) return;
   const r = el.getBoundingClientRect(),

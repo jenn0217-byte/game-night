@@ -1,4 +1,7 @@
-/* DRAW & GUESS (Draw Something style: pick a word, draw it, they watch it replay and spell it from letter tiles, then they draw back) */
+/*
+ * DRAW & GUESS (Draw Something style: pick a word, draw it, they watch it replay and spell it from
+ * letter tiles, then they draw back)
+ */
 const DG_W = {
   1: 'apple ball banana bed bee bird boat book bread bus cake car cat chair cloud cookie cup dog door duck egg eye fish flower frog ghost hat heart house ice kite leaf moon mouse nose pizza rain ring sock star sun tree truck worm cheese candy shoe bell key lamp spoon snail pig cow fork smile'.split(
     ' ',

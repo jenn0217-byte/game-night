@@ -338,10 +338,16 @@
       report(e);
     }
   });
-  /* font faces of the families in use that have not been asked for yet (basic Latin only). A face that starts loading in the
-   middle of a game flips document.fonts.status and re-lays the page out when it arrives: 'Bricolage Grotesque 700' did so on
-   the first result screen of every session (Word Search: its fit was measured again twice, 22-25 ms each at 4x).
-   Loading is off the main thread, so it starts as soon as the first faces are in, and once more a little later */
+  /*
+   * font faces of the families in use that have not been asked for yet (basic Latin only). A face
+   * that starts loading in the
+   *    middle of a game flips document.fonts.status and re-lays the page out when it arrives:
+   *    'Bricolage Grotesque 700' did so on
+   *    the first result screen of every session (Word Search: its fit was measured again twice, 22-25
+   *    ms each at 4x).
+   *    Loading is off the main thread, so it starts as soon as the first faces are in, and once more a
+   *    little later
+   */
   const fontWarm = () => {
     try {
       const used = new Set();
@@ -415,7 +421,7 @@
       if (!svgs.length) return;
       for (const sv of svgs)
         for (const k of sv.children) {
-          k.__h86 = 1;
+          k.wasCached = 1;
           k.style.display = 'none';
         }
       let i = 0,
@@ -428,8 +434,8 @@
         const sv = svgs[i++];
         if (sv)
           for (const k of sv.children)
-            if (k.__h86) {
-              k.__h86 = 0;
+            if (k.wasCached) {
+              k.wasCached = 0;
               k.style.display = '';
               if (!k.getAttribute('style')) k.removeAttribute('style');
             }
@@ -440,9 +446,14 @@
       report(e);
     }
   };
-  /* 7. prebuilt sheets (opt-in: G[key].presheet for a start sheet, G[key].prerules for the help sheet in that game): the sheet
-   is kept built, laid out and painted in #modal while #modal is closed (hidden attribute on, display kept, moved
-   just below the screen: one transform on one element, nothing inherited). Opening it with the same content only shows it: no parse, no first layout, no first paint in the tap frame. */
+  /*
+   * 7. prebuilt sheets (opt-in: G[key].presheet for a start sheet, G[key].prerules for the help sheet
+   * in that game): the sheet
+   *    is kept built, laid out and painted in #modal while #modal is closed (hidden attribute on,
+   *    display kept, moved
+   *    just below the screen: one transform on one element, nothing inherited). Opening it with the
+   *    same content only shows it: no parse, no first layout, no first paint in the tap frame.
+   */
   const PRE = (window.GNPRE = { n: 0, hits: 0 });
   PRE.show = function (m, html) {
     try {

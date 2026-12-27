@@ -1,5 +1,5 @@
 /* Connect 4 + Dominos cloud pass. Runs inside the app's main closure, installs after load. */
-window.__c4domCloud = function () {
+window.connectFourClouds = function () {
   /* shared: shrink a game-bar title until it fits (min 14 px) instead of cutting it to "Connec..." */
   const fitTitle = () => {
     const h = document.querySelector('#view .bar.gbar h1, #view .bar h1');
@@ -31,7 +31,7 @@ window.__c4domCloud = function () {
   };
   /* one buzz per moment: a second vibrate call within 40 ms cancels the first on Android, so drop it */
   try {
-    if (navigator.vibrate && !navigator.vibrate.__gn1) {
+    if (navigator.vibrate && !navigator.vibrate.patternsSoftened) {
       const v0 = navigator.vibrate.bind(navigator);
       let last = -1e9;
       const v = function (p) {
@@ -41,7 +41,7 @@ window.__c4domCloud = function () {
         if (on) last = n;
         return v0(p);
       };
-      v.__gn1 = 1;
+      v.patternsSoftened = 1;
       navigator.vibrate = v;
     }
   } catch (e) {
@@ -100,7 +100,7 @@ window.__c4domCloud = function () {
       }
       return r;
     };
-    window.__c4hit = () => {
+    window.connectFourHit = () => {
       const c = document.querySelector('#view .c4-cap.c4wait');
       if (c) {
         c.classList.remove('c4wait');
@@ -172,17 +172,17 @@ window.__c4domCloud = function () {
 };
 setTimeout(() => {
   try {
-    window.__c4domCloud();
+    window.connectFourClouds();
   } catch (e) {
     console.error('c4dom', e);
   }
 }, 0);
 
 /* scene classes for the CSS (instead of:has, which re-checks on every DOM change) */
-window.__c4domCls = function () {
+window.connectFourClasses = function () {
   const v = document.getElementById('view');
-  if (!v || v.__c4cls) return;
-  v.__c4cls = 1;
+  if (!v || v.classesAdded) return;
+  v.classesAdded = 1;
   const B = document.body;
   const sync = () => {
     const c4 = v.querySelector('.c4scene');
@@ -215,7 +215,7 @@ window.__c4domCls = function () {
 };
 setTimeout(() => {
   try {
-    window.__c4domCls();
+    window.connectFourClasses();
   } catch (e) {
     console.error('c4cls', e);
   }

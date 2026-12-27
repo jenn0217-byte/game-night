@@ -466,7 +466,11 @@ arcDefine('salon', {
   };
 })();
 
-/* Pet Salon: the pet is alive (breathes, blinks, watches the tool, wags, enjoys it, shakes off water, hops when a step is done); finished pets wait on the rug. Drawing only, scoring and steps are unchanged. */
+/*
+ * Pet Salon: the pet is alive (breathes, blinks, watches the tool, wags, enjoys it, shakes off water,
+ * hops when a step is done); finished pets wait on the rug. Drawing only, scoring and steps are
+ * unchanged.
+ */
 (() => {
   const D = ARC.salon;
   if (!D) return;
@@ -888,7 +892,11 @@ arcDefine('salon', {
   };
 })();
 
-/* Pet Salon: 8 modelled pets (4 cats, 4 dogs) from salon/*.webp instead of the drawn one. Layers: tail, body, head with faces, each clean, muddy and wet. The drawn pet stays only as a safety net if a picture cannot load. */
+/*
+ * Pet Salon: 8 modelled pets (4 cats, 4 dogs) from salon/*.webp instead of the drawn one. Layers:
+ * tail, body, head with faces, each clean, muddy and wet. The drawn pet stays only as a safety net if
+ * a picture cannot load.
+ */
 (() => {
   const D = ARC.salon;
   if (!D) return;
@@ -1255,5 +1263,5 @@ arcDefine('salon', {
     pic(c, 4, 50, cy + 14, w);
     return 1;
   };
-  window.__wk13 = IM;
+  window.SlidesPictures = IM;
 })();

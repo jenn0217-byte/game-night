@@ -1,6 +1,11 @@
-/* The phone's Back button (and the swipe back) goes back one step inside the app: closes a sheet, then a game, then returns to Home.
-   Each step the player opens adds one entry to the browser history, and Back closes steps until the page is as deep as that entry says.
-   Full screen games (Mini Golf 3D, Lavi Island, one-phone games) already do this for themselves and are left alone. */
+/*
+ * The phone's Back button (and the swipe back) goes back one step inside the app: closes a sheet,
+ * then a game, then returns to Home.
+ *    Each step the player opens adds one entry to the browser history, and Back closes steps until the
+ *    page is as deep as that entry says.
+ *    Full screen games (Mini Golf 3D, Lavi Island, one-phone games) already do this for themselves and
+ *    are left alone.
+ */
 (function () {
   'use strict';
   const FULLSCREEN = '#tv3d,#g3d,#gisl,#tn3d', ASKS = '#chkeep,#gnask,#wsquit,.chideas';
@@ -12,7 +17,7 @@
   // what is open now, the outermost first; each knows how to close itself
   function steps() {
     const at = window.LaviNav.at(), open = [];
-    if (at.tab !== 'play' || document.body.classList.contains('m5shop')) open.push(() => click('[data-act="tab"][data-t="play"]') || window.LaviNav.home());
+    if (at.tab !== 'play' || document.body.classList.contains('menu-shop')) open.push(() => click('[data-act="tab"][data-t="play"]') || window.LaviNav.home());
     if (at.screen !== 'home') open.push(() => click('[data-act="ch-back"],[data-act="set-back"],.bar .back[data-act="home"]') || window.LaviNav.home());
     if (at.modal) open.push(() => window.LaviNav.closeSheet());
     if (visible(document.querySelector('.gnmenu'))) open.push(() => click('.gnme'));

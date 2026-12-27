@@ -1,5 +1,5 @@
 /* #4 maker: big rounded tabs with icons, one swipeable row */
-.chtabs.m3tabs {
+.chtabs.maker-tabs {
   display: flex !important;
   flex-wrap: nowrap !important;
   overflow-x: auto !important;
@@ -9,10 +9,10 @@
   -webkit-overflow-scrolling: touch;
   grid-template-columns: none !important;
 }
-.chtabs.m3tabs::-webkit-scrollbar {
+.chtabs.maker-tabs::-webkit-scrollbar {
   display: none;
 }
-.chtabs.m3tabs .chtab {
+.chtabs.maker-tabs .chtab {
   flex: none !important;
   width: 76px !important;
   height: 72px !important;
@@ -36,7 +36,7 @@
     0 2px 8px rgba(176, 74, 122, 0.12),
     0 1px 2px rgba(42, 45, 58, 0.06) !important;
 }
-.chtabs.m3tabs .chtab svg.u11ti {
+.chtabs.maker-tabs .chtab svg.tab-icon {
   width: 26px;
   height: 26px;
   stroke: currentColor;
@@ -45,16 +45,16 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.chtabs.m3tabs .chtab.on {
+.chtabs.maker-tabs .chtab.on {
   background: #2a2d3a !important;
   color: #fff !important;
 }
-html.dark .chtabs.m3tabs .chtab {
+html.dark .chtabs.maker-tabs .chtab {
   background: #24262e !important;
   color: #f4f4f7 !important;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }
-html.dark .chtabs.m3tabs .chtab.on {
+html.dark .chtabs.maker-tabs .chtab.on {
   background: #f2559a !important;
   color: #fff !important;
 }
@@ -66,23 +66,23 @@ html.dark .chtabs.m3tabs .chtab.on {
   border: 0 !important;
   border-radius: 22px !important;
   box-shadow: none !important;
-  background: var(--u11t, #ffe9f2) !important;
+  background: var(--tab-tint, #ffe9f2) !important;
   padding-bottom: 12px !important;
 }
 .gnw-sh .gnw-it:nth-child(5n + 1) {
-  --u11t: #ffe6f0;
+  --tab-tint: #ffe6f0;
 }
 .gnw-sh .gnw-it:nth-child(5n + 2) {
-  --u11t: #eee8ff;
+  --tab-tint: #eee8ff;
 }
 .gnw-sh .gnw-it:nth-child(5n + 3) {
-  --u11t: #e3f5ec;
+  --tab-tint: #e3f5ec;
 }
 .gnw-sh .gnw-it:nth-child(5n + 4) {
-  --u11t: #e5f1fc;
+  --tab-tint: #e5f1fc;
 }
 .gnw-sh .gnw-it:nth-child(5n + 5) {
-  --u11t: #ffeedf;
+  --tab-tint: #ffeedf;
 }
 .gnw-sh .gnw-it .gnw-wpi,
 .gnw-sh .gnw-it .gnw-gp,
@@ -116,19 +116,19 @@ html.dark .gnw-sh {
   background: #17181d !important;
 }
 html.dark .gnw-sh .gnw-it:nth-child(5n + 1) {
-  --u11t: #3a2230;
+  --tab-tint: #3a2230;
 }
 html.dark .gnw-sh .gnw-it:nth-child(5n + 2) {
-  --u11t: #2c2840;
+  --tab-tint: #2c2840;
 }
 html.dark .gnw-sh .gnw-it:nth-child(5n + 3) {
-  --u11t: #1f3329;
+  --tab-tint: #1f3329;
 }
 html.dark .gnw-sh .gnw-it:nth-child(5n + 4) {
-  --u11t: #1f2c3b;
+  --tab-tint: #1f2c3b;
 }
 html.dark .gnw-sh .gnw-it:nth-child(5n + 5) {
-  --u11t: #3a2b1f;
+  --tab-tint: #3a2b1f;
 }
 html.dark .gnw-sh .gnw-it > b {
   color: #f4f4f7 !important;
@@ -185,6 +185,6 @@ html.dark .gnw-sh .gnw-mk {
 }
 html.dark .gnw-sh .gnw-it,
 html.dark #view .gnw-sh .gnw-it {
-  background: var(--u11t) !important;
+  background: var(--tab-tint) !important;
   border: 0 !important;
 }

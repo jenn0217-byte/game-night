@@ -1039,7 +1039,10 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
   const rotOf = (p, tx, ty, n) =>
       Math.floor(((Math.atan2(p.y - (ty - 12), p.x - tx) + Math.PI) / (2 * Math.PI)) * n) % n,
     rotCols = (cols, r) => cols.map((_, k) => cols[(k + r) % cols.length]);
-  /* walk like the real game (straight for the target) but go round tables: try the short ways first, through the aisles and the gaps between tables */
+  /*
+   * walk like the real game (straight for the target) but go round tables: try the short ways first,
+   * through the aisles and the gaps between tables
+   */
   const planPath = (S, L, F, tgt) => {
     const fx = F.x,
       fy = F.y * S.H,
@@ -3993,8 +3996,8 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
   const stars3 = (n, sz) =>
     `<span style="letter-spacing:1px;font-size:${sz || '1em'}">${[0, 1, 2].map(k => `<span style="color:${k < n ? '#F5B800' : '#D8D5DF'}">★</span>`).join('')}</span>`;
   const upCost = (lv, k) =>
-    (window.__dnUP2 && window.__dnUP2[k]
-      ? window.__dnUP2[k]
+    (window.DINER_UPGRADES && window.DINER_UPGRADES[k]
+      ? window.DINER_UPGRADES[k]
       : k === 'tray'
         ? [600, 1500]
         : [150, 400, 900, 1600, 2500])[lv] || 9999;
@@ -5371,8 +5374,8 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
       if (G.full) {
         const u = innerHeight / 100,
           k = 'f' + Math.round(u * 10) + '_' + Math.round(G.ox);
-        if (b.dataset.dn2 !== k) {
-          b.dataset.dn2 = k;
+        if (b.dataset.dish !== k) {
+          b.dataset.dish = k;
           b.style.position = 'fixed';
           b.style.zIndex = '60';
           b.style.transform = 'none';
@@ -5383,8 +5386,8 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
       } else {
         const u = cv.clientWidth / 100,
           k = 'r' + Math.round(u * 10);
-        if (b.dataset.dn2 !== k) {
-          b.dataset.dn2 = k;
+        if (b.dataset.dish !== k) {
+          b.dataset.dish = k;
           b.style.transform = 'rotate(90deg)';
           b.style.left = 'auto';
           b.style.right = 15 * u + 'px';
@@ -6017,7 +6020,10 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
     });
   })();
 
-  /* Diner Dash: double-tap a table to take the tip and clear it, a coffee maker instead of milkshakes, upgrades and styles between levels */
+  /*
+   * Diner Dash: double-tap a table to take the tip and clear it, a coffee maker instead of
+   * milkshakes, upgrades and styles between levels
+   */
   {
     /* our own little sprites, drawn once: a coffee cup to carry, fries and a cake slice for the menu */
     const mk = (w, h, f) => {
@@ -6931,8 +6937,8 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
       /* every save keeps the one before it, and a damaged save falls back to that copy */
       try {
         const SP = Storage.prototype;
-        if (!SP.__dn13) {
-          SP.__dn13 = 1;
+        if (!SP.sheetsReady) {
+          SP.sheetsReady = 1;
           const g0 = SP.getItem,
             s0 = SP.setItem;
           SP.setItem = function (k, v) {
@@ -6991,7 +6997,7 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
         tables: ['Comfy tables', 'Guests eat 10% faster per level', 2, 'Guests'],
         equip: ['Quick reset', 'Podium and coffee 10% quicker per level', 2, 'Guests'],
       });
-      window.__dnUP2 = {
+      window.DINER_UPGRADES = {
         pad: [400, 1200],
         serve: [400, 1200],
         clear: [500, 1300],
@@ -7834,7 +7840,10 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
         NEWS[50] =
           (NEWS[50] ? NEWS[50] + ' ' : '') + 'Two harder levels to finish each restaurant. Level 12 is its finale.';
 
-        /* her catalog: restaurant upgrades (shared) and server upgrades (yours). Same keys and levels as before, so nothing owned is lost */
+        /*
+         * her catalog: restaurant upgrades (shared) and server upgrades (yours). Same keys and levels
+         * as before, so nothing owned is lost
+         */
         Object.assign(UPD, {
           host: ['Host stand', 'Guests sit down happier: +⅓ heart per level', 3, 'Guests'],
           skill: ['Serving skills', 'Walk 10% faster per level while carrying food', 2, 'Waitress'],
@@ -7885,7 +7894,7 @@ const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial
             host: [3, 5, 8],
           },
           STYS = 8;
-        window.__dnUP2 = Object.fromEntries(Object.keys(UPD).map(k => [k, SCP[k] || SC5]));
+        window.DINER_UPGRADES = Object.fromEntries(Object.keys(UPD).map(k => [k, SCP[k] || SC5]));
         window.__dnHost = S => 0.35 * lvOf(S, 'host');
 
         /* one time: leftover tips become bonus stars (250 tips = 1 star, up to 60) */

@@ -1,7 +1,7 @@
 /* Sky Hopper climbs through a changing sky, Bubble Shooter plays in a bright lagoon. */
 (() => {
-  if (window.__wk2) return;
-  window.__wk2 = 1;
+  if (window.skySkinReady) return;
+  window.skySkinReady = 1;
   const RM = () => {
     try {
       return matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -545,7 +545,10 @@
     for (let r = S.g.length - 1; r >= 0 && !y; r--) if (S.g[r].some(v => v != null)) y = bubXY(S, r, 0)[1];
     return y > S.H - 26 - bubR() * 4.4;
   };
-  /* Bubble Shooter: aim line with a landing spot, picture levels in waves, little fish to free, a rainbow bubble for a streak, tap the next bubble to swap. */
+  /*
+   * Bubble Shooter: aim line with a landing spot, picture levels in waves, little fish to free, a
+   * rainbow bubble for a streak, tap the next bubble to swap.
+   */
   if (U) {
     const K = 2,
       W82 = [

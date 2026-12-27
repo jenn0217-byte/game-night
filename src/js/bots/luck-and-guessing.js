@@ -75,7 +75,10 @@
     },
   };
 
-  /* Sea Battle: Easy fires at random, Medium hunts around hits, Hard also fires on a checkerboard and on the likeliest squares */
+  /*
+   * Sea Battle: Easy fires at random, Medium hunts around hits, Hard also fires on a checkerboard and
+   * on the likeliest squares
+   */
   function sbBotFire(g, lv) {
     const N = g.n || 10,
       opp = other(me),
@@ -299,7 +302,10 @@
     },
   };
 
-  /* Hangman: when you pick the word, the bot guesses. Easy guesses loosely, Medium by letter frequency, Hard by the words that still fit */
+  /*
+   * Hangman: when you pick the word, the bot guesses. Easy guesses loosely, Medium by letter
+   * frequency, Hard by the words that still fit
+   */
   const HF = 'EARIOTNSLCUDPMHGBFYWKVXZJQ';
   B.hang = {
     think: 900,

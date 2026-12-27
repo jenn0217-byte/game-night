@@ -9,6 +9,13 @@ const FAKE_DB = fs.readFileSync(path.join(__dirname, 'fake-firestore.js'), 'utf8
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 0.5, hasTouch: true, isMobile: true, serviceWorkers: 'block' };
 const LOCAL_ONLY = /^https?:\/\/(?!127\.0\.0\.1)/;
 
+/* 3D scenes are set up and run as usual, only the painting itself is left out: without a graphics card it takes minutes */
+function skipPainting() {
+  for (const kind of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) {
+    for (const paint of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) if (kind && kind.prototype[paint]) kind.prototype[paint] = () => { };
+  }
+}
+
 async function start() {
   const server = await serve();
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -29,6 +36,7 @@ async function start() {
       if (window.top !== window || location.protocol === 'about:' || localStorage.getItem('gn2-me')) return;
       localStorage.setItem('gn2-me', 'p1'); localStorage.setItem('gn-welcomed-p1', '1'); localStorage.setItem('gn-tour-done', '1');
     });
+    await context.addInitScript(skipPainting);
     if (file) await page.route(/index\.html/, route => route.fulfill({ path: file, contentType: 'text/html' }));
     if (ready) await ready(page);
     await page.goto(base + url);

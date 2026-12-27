@@ -1,4 +1,9 @@
-/* The TV game's own rules (TN_SRV, wrapped from server/games/tvtennis.js) run in the page; the TV view draws the court; the TV game's own racket pad sits at the bottom (tap as the ball reaches you, swipe up for topspin, down for a lob; serve = press to toss, tap as it drops). You + a computer partner vs two computer players. */
+/*
+ * The TV game's own rules (TN_SRV, wrapped from server/games/tvtennis.js) run in the page; the TV
+ * view draws the court; the TV game's own racket pad sits at the bottom (tap as the ball reaches you,
+ * swipe up for topspin, down for a lob; serve = press to toss, tap as it drops). You + a computer
+ * partner vs two computer players.
+ */
 (function () {
   'use strict';
   const Q = new URLSearchParams(window.TN3DQ || location.search), PAR = (() => { try { return parent !== window && parent.document ? parent : null } catch (_) { return null } })();
@@ -24,7 +29,7 @@
     toTV() { }, toSeat() { }, toAll() { }, push() { push() },
   };
   const S = () => ({ t: 'state', key: 'tvtennis', screen: 'game', now: Date.now(), v, names, seats: { [ME]: { on: true, name: names[ME], col: cols[ME] } }, chars: Object.assign({ cols }, window.chars), me: ME, pub: st ? Object.assign(G.pub(st), { gid: st.gid, over: st.over }) : null, gover: over ? { gid: st.gid, at: over.at } : null });
-  window.__tn3d = { st: () => st, S };
+  window.Tennis3D = { st: () => st, S };
   L.seat = ME; L.off = 0;
   L.send = m => { if (!st || !m || m.t !== 'g') return; const x = Object.assign({}, m); delete x.t; G.input(st, ME, x, ctx); push() };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
@@ -58,7 +63,7 @@
     const h0 = phEl.__h, s4 = x => p.slots[x] && p.slots[x].s;
     paintIf(phEl, `<div class="tnover">${window.GN3DG && GN3DG.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You win!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`);
     phEl.dataset.tn = 'over';
-    /* sp59-fig you and your partner celebrate, or a winner beside you */
+    /* you and your partner celebrate, or a winner beside you */
     const box = phEl.querySelector('.tnfig'); if (box && phEl.__h !== h0) try { const O = GN3DG.overlay(box), k = { h: 4.3 }, pa = [t + 0, t + 1].map(s4).find(x => x && x !== ME), op = s4(o + 0) || s4(o + 1); if (!O) box.remove(); else if (won) { O.place(ME, pa ? .3 : .5, .98, 'win', k); if (pa) O.place(pa, .7, .98, 'win', k) } else { if (op) O.place(op, .3, .98, 'win', k); O.place(ME, op ? .7 : .5, .98, 'sad', k) } } catch (_) { box.remove() }
   }
   function report() {

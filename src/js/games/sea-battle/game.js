@@ -1,5 +1,8 @@
 /* SEA BATTLE */
-/* the board sizes and fleets (from github.com/k-gerner/Game-Pigeon-Solvers): 10x10 4,3,3,2,2,2,1,1,1,1 ; 9x9 4,4,4,3,3,3,3,3 ; 8x8 4,3,3,3,2,2,2 */
+/*
+ * the board sizes and fleets (from github.com/k-gerner/Game-Pigeon-Solvers): 10x10
+ * 4,3,3,2,2,2,1,1,1,1 ; 9x9 4,4,4,3,3,3,3,3 ; 8x8 4,3,3,3,2,2,2
+ */
 const SB_FLEETS = { 10: [4, 3, 3, 2, 2, 2, 1, 1, 1, 1], 9: [4, 4, 4, 3, 3, 3, 3, 3], 8: [4, 3, 3, 3, 2, 2, 2] };
 let SB_N = 10,
   SB_SIZES = SB_FLEETS[10],
@@ -288,7 +291,10 @@ function sbTrack(ships, sunk, enemy, label) {
   const left = sunk.filter(v => !v).length;
   return `<div class="sb-track${sbLS('gn-sb-track') == null ? ' auto' : ''}"><small>${label}</small><svg viewBox="-.5 -.5 ${(x + 1).toFixed(1)} 11" preserveAspectRatio="xMidYMid meet" aria-label="${left} of ${ships.length} ships afloat"><defs>${SB_GRADS}</defs>${out}</svg></div>`;
 }
-/* a glass handle on the grid's edge switches seas; actions are small pills inside the sea; status sits in a navy box on the grid */
+/*
+ * a glass handle on the grid's edge switches seas; actions are small pills inside the sea; status
+ * sits in a navy box on the grid
+ */
 function sbSea(svg, o = {}) {
   const p = o.owner || me,
     lab = p === me ? 'You' : '';
@@ -757,8 +763,12 @@ function sbSplash(B, te) {
     d.el.setAttribute('opacity', (u < 0.75 ? 1 : Math.max(0, 1 - (u - 0.75) / 0.25)).toFixed(3));
   });
 }
-/* first-use GPU warm-up: the same shapes the shot draws (jet, bomb, shadow, explosion at 150 ms, splash at 200 ms, marks), drawn once
-   for 3 frames behind the header character while the game sits still, so the first real impact does not pay the shader compiles */
+/*
+ * first-use GPU warm-up: the same shapes the shot draws (jet, bomb, shadow, explosion at 150 ms,
+ * splash at 200 ms, marks), drawn once
+ *    for 3 frames behind the header character while the game sits still, so the first real impact does
+ *    not pay the shader compiles
+ */
 function sbWarm() {
   if (window.__sbWarmed || document.hidden) return;
   const top = document.querySelector('#sea-main .sb-top'),
@@ -942,7 +952,10 @@ function sbFxFrame(r) {
       `translate(${jx.toFixed(2)} ${jy.toFixed(2)}) scale(${((s.dir > 0 ? 1 : -1) * jsc * 1.5).toFixed(3)} ${(jsc * 1.5).toFixed(3)}) rotate(4)`,
     );
   }
-  /* bomb: under the jet's belly, then dropped: forward with an ease-out, down under gravity, smaller and nose-down; its shadow grows to meet it */
+  /*
+   * bomb: under the jet's belly, then dropped: forward with an ease-out, down under gravity, smaller
+   * and nose-down; its shadow grows to meet it
+   */
   if (t < s.tA) {
     P.bomb.setAttribute('visibility', 'visible');
     P.bomb.setAttribute(
@@ -2635,7 +2648,11 @@ function sbFlipRun(Q) {
   };
   document.addEventListener('pointerup', swEnd);
   document.addEventListener('pointercancel', swEnd);
-  /* Rematch / Join / Open rematch use the shell's staged open: a sea-blue cover slides in on the tap frame and the new placement screen is built under it a piece per frame (it was one 176-217 ms task at 4x CPU) */
+  /*
+   * Rematch / Join / Open rematch use the shell's staged open: a sea-blue cover slides in on the tap
+   * frame and the new placement screen is built under it a piece per frame (it was one 176-217 ms
+   * task at 4x CPU)
+   */
   setTimeout(() => {
     if (window.GNSTG) {
       T.stage = {
@@ -2956,7 +2973,10 @@ function sbFlipRun(Q) {
     true,
   );
 
-  /* only a sea switch the player asked for slides; the switch at the start of a turn fades in place (squares never move under a finger) */
+  /*
+   * only a sea switch the player asked for slides; the switch at the start of a turn fades in place
+   * (squares never move under a finger)
+   */
   const ac9 = T.act;
   T.act = async function (a) {
     if (a === 'battle-tab')
@@ -3130,7 +3150,10 @@ function sbFlipRun(Q) {
           if (a.id === 'sbout') a.cancel();
         });
       });
-      /* while the sea is still sliding in, "Choose your target." waits for it to land (aims during the slide go to the square under the finger in the sea's final place) */
+      /*
+       * while the sea is still sliding in, "Choose your target." waits for it to land (aims during
+       * the slide go to the square under the finger in the sea's final place)
+       */
       {
         const sv = sea.querySelector('svg.sb-svg'),
           p = sea.querySelector('.sb-pills .sb-pill.pick');

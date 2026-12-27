@@ -17,9 +17,9 @@ html body #splash .splin::after {
   background:
     linear-gradient(#f2559a, #f2559a) 0 0/40% 100% no-repeat,
     rgba(242, 85, 154, 0.2);
-  animation: m2bar 1.1s ease-in-out infinite alternate;
+  animation: motion-bar 1.1s ease-in-out infinite alternate;
 }
-@keyframes m2bar {
+@keyframes motion-bar {
   from {
     background-position:
       0 0,

@@ -11,8 +11,11 @@
     return (NI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12) % 12;
   };
   const rep = (s, n) => Array(n).fill(s).join('|');
-  /* melody: pairs of "note beats" ('r' = rest), '|' marks bars (for reading only). chords: one per bar, "G,C" splits a bar in half.
-   order: part letters; '+' = full band all out, '-' = soft, '^' = octave up */
+  /*
+   * melody: pairs of "note beats" ('r' = rest), '|' marks bars (for reading only). chords: one per
+   * bar, "G,C" splits a bar in half.
+   *    order: part letters; '+' = full band all out, '-' = soft, '^' = octave up
+   */
   const SONGS = [
     {
       id: 'jingle',

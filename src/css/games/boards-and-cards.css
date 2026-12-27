@@ -422,7 +422,7 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
-#archud.sbxp {
+#archud.score-panel-phone {
   left: calc(112px + env(safe-area-inset-left, 0px));
 }
 .mmc {

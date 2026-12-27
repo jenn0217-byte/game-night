@@ -10,7 +10,7 @@ arcDefine('stack', {
   ),
 });
 
-function __sbxCity(c, H, up) {
+function drawCity(c, H, up) {
   /* Stack Up sunset city: sky, sun, stars, clouds, two rows of lit buildings that sink as the tower grows */
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#8E7BE0');

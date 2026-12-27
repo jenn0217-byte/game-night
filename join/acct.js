@@ -1,6 +1,10 @@
-/* Lavi Games accounts: username + password.
-   The password goes straight to Google's sign-in service (Firebase Authentication) and is never stored by the app.
-   That service names accounts by e-mail address, so a username is sent as <username>@<project>.firebaseapp.com. Nobody sees or types it. */
+/*
+ * Lavi Games accounts: username + password.
+ *    The password goes straight to Google's sign-in service (Firebase Authentication) and is never
+ *    stored by the app.
+ *    That service names accounts by e-mail address, so a username is sent as
+ *    <username>@<project>.firebaseapp.com. Nobody sees or types it.
+ */
 (function () {
   'use strict';
   const FB = () => window.GN_FB || {}, DOMAIN = () => FB().projectId + '.firebaseapp.com', KEY = 'lavi-acct';

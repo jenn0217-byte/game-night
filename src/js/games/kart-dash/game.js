@@ -1,4 +1,9 @@
-/* Kart Dash v3: built on the TV Sled Race engine (proper camera, layered scenery, fog, sprite art, big kart from behind, drift tiers, item boxes, place graphic, minimap), reskinned as a sunny kart circuit for one phone against 7 computer racers. Rules unchanged: furthest distance in 60 seconds wins. v2 kept in tools/68_kart_v2.js.bak */
+/*
+ * Kart Dash v3: built on the TV Sled Race engine (proper camera, layered scenery, fog, sprite art,
+ * big kart from behind, drift tiers, item boxes, place graphic, minimap), reskinned as a sunny kart
+ * circuit for one phone against 7 computer racers. Rules unchanged: furthest distance in 60 seconds
+ * wins. v2 kept in tools/68_kart_v2.js.bak
+ */
 (() => {
   /* KART11 */
   const VW = 540,
@@ -478,8 +483,8 @@
     c.save();
     c.translate(x, y);
     c.scale(k, k);
-    if (window.__k3d && o.me && window.GNGL) o.veh = GNGL(me, 'kart') || '';
-    if (!(window.__k3d && __k3d.shadow(c, o))) {
+    if (window.KartPictures && o.me && window.GNGL) o.veh = GNGL(me, 'kart') || '';
+    if (!(window.KartPictures && KartPictures.shadow(c, o))) {
       c.fillStyle = 'rgba(20,30,40,.35)';
       c.beginPath();
       c.ellipse(0, 2, 64, 12, 0, 0, 7);
@@ -515,7 +520,7 @@
       c.fillStyle = g;
       c.fillRect(-130, -190, 260, 220);
     }
-    if (window.__k3d && __k3d.draw(c, o, col)) {
+    if (window.KartPictures && KartPictures.draw(c, o, col)) {
       if (!KX.rider3(c, o)) {
         if (o.me) KX.driver(c, o.lean || 0, o);
         else if (o.npc != null) KX.npcDriver(c, o.lean || 0, o.npc);
@@ -780,7 +785,7 @@
     __kIt[k] = i;
   }
   function icon(c, k, x, y, r) {
-    if (window.__k14 && __k14.icon(c, k, x, y, r)) return;
+    if (window.KartItems && KartItems.icon(c, k, x, y, r)) return;
     if (k === 'bolt') {
       c.save();
       c.translate(x, y);
@@ -913,7 +918,7 @@
       for (let i = 0; i < ho; i++) add(cu, eIO(y0, y1, (en + i) / T));
       for (let i = 0; i < le; i++) add(eIn(cu, 0, i / le), eIO(y0, y1, (en + ho + i) / T));
     };
-    if (!(window.__k16 && __k16.layout(road, last, SEG))) {
+    if (!(window.KartTracks && KartTracks.layout(road, last, SEG))) {
       road(0, 40, 0, 0, 0);
       road(25, 50, 25, 3, -10);
       road(20, 30, 20, 0, 8);
@@ -1004,7 +1009,7 @@
     for (const n of [200, 760, 1000, 1090])
       for (let k = 0; k < 3; k++) if (segs[n + k] && segs[n + k].pad === undefined) segs[n + k].ramp = 1;
     try {
-      __k16.post(segs, r);
+      KartTracks.post(segs, r);
     } catch (e) {
       console.warn('k16', e);
     }
@@ -1016,7 +1021,7 @@
   function pano(HY) {
     const c0 = pano0(HY);
     try {
-      if (window.__k3d) __k3d.pano(c0, HY);
+      if (window.KartPictures) KartPictures.pano(c0, HY);
     } catch (e) {
       report(e);
     }
@@ -1189,7 +1194,7 @@
   const FOG = [205, 232, 250],
     FC = {};
   const fc = (hex, f) => {
-    if (window.__k16) hex = __k16.col(hex);
+    if (window.KartTracks) hex = KartTracks.col(hex);
     const q = Math.round(f * 24),
       k = hex + q;
     let v = FC[k];
@@ -1665,14 +1670,14 @@
     },
     /* rubber band: rivals behind you push harder, rivals far ahead ease off, so the pack stays close */
     rub(gap, G) {
-      if (window.__kvq && __kvq() && window.__kv3 && __kv3.K.pack4) {
+      if (window.__kvq && __kvq() && window.Kart3D && Kart3D.K.pack4) {
         const a = Math.abs(gap);
         if (a < 0.015) return 0;
         return gap > 0 ? Math.min(0.08, (gap - 0.015) * 1.6) : Math.max(-0.05, gap + 0.015);
       }
-      if (window.__kvq && __kvq() && window.__kv3 && __kv3.K.pack3)
+      if (window.__kvq && __kvq() && window.Kart3D && Kart3D.K.pack3)
         return gap > 0 ? Math.min(0.24, 0.03 + gap * 7) : Math.max(-0.12, gap * 3);
-      if (window.__kvq && __kvq() && window.__kv3 && __kv3.K.pack)
+      if (window.__kvq && __kvq() && window.Kart3D && Kart3D.K.pack)
         return gap > 0 ? Math.min(0.09, gap * 2.2) : Math.max(-0.06, gap * 1.6);
       return gap > 0 ? Math.min(0.055, gap * 1.2) : Math.max(-0.022, gap * 0.55);
     },
@@ -1703,9 +1708,9 @@
           f = 46 + pct * 112 + (d.boost > 0 ? 26 : 0) + (off ? -10 : 0) + (d.spin > 0 ? -20 : 0);
           lp = 520 + pct * 1300 + (d.boost > 0 ? 500 : 0);
         }
-        if (window.__kv3 && __kv3.on && __kv3.ok && G.cd <= 0) {
+        if (window.Kart3D && Kart3D.on && Kart3D.ok && G.cd <= 0) {
           try {
-            const r = __kv3.eng(G, d, pct, off, dt);
+            const r = Kart3D.eng(G, d, pct, off, dt);
             f = r[0];
             lp = r[1];
           } catch (e) {
@@ -1974,7 +1979,7 @@
           txt(c, o.n, px + 104 + dx, y + 1, 22, o.me ? '#1C1B3A' : '#fff', 'left');
           txt(
             c,
-            '+' + (__k14.PTS[i] || 0),
+            '+' + (KartItems.PTS[i] || 0),
             px + pw - (o.me ? 122 : 28) + dx,
             y + 1,
             20,
@@ -2063,7 +2068,10 @@
       c.globalAlpha = 1;
     },
   };
-  /* sprite mipmaps: big 2x sprite canvases scaled down every frame cost a lot without a GPU; keep halves down to the size drawn */
+  /*
+   * sprite mipmaps: big 2x sprite canvases scaled down every frame cost a lot without a GPU; keep
+   * halves down to the size drawn
+   */
   KX.mip = function (img, px) {
     if (!img || !img.width) return img;
     let m = img.__mips;
@@ -2096,7 +2104,7 @@
   };
   KX.rme = {};
   KX.rider3 = function (c, o) {
-    if (!window.__k3d || !__k3d.rider) return false;
+    if (!window.KartPictures || !KartPictures.rider) return false;
     let ch = null;
     try {
       if (o.me) {
@@ -2107,7 +2115,7 @@
     } catch (e) {
       report(e);
     }
-    return !!(ch && __k3d.rider(c, o, ch));
+    return !!(ch && KartPictures.rider(c, o, ch));
   };
   KX.drv = null;
   KX.driver = function (c, L, o) {
@@ -2227,13 +2235,13 @@
       c.beginPath();
       hole();
       const lg = c.createLinearGradient(0, yC, 0, yG);
-      lg.addColorStop(0, window.__k18 ? __k18.exitCol(0) : 'rgba(190,230,255,.95)');
-      lg.addColorStop(0.6, window.__k18 ? __k18.exitCol(1) : 'rgba(255,255,240,.7)');
+      lg.addColorStop(0, window.KartExtras ? KartExtras.exitCol(0) : 'rgba(190,230,255,.95)');
+      lg.addColorStop(0.6, window.KartExtras ? KartExtras.exitCol(1) : 'rgba(255,255,240,.7)');
       lg.addColorStop(1, 'rgba(255,255,255,.15)');
       c.fillStyle = lg;
       c.fill();
       c.save();
-      c.globalAlpha = window.__k18 ? __k18.exitCol(2) : 0.25;
+      c.globalAlpha = window.KartExtras ? KartExtras.exitCol(2) : 0.25;
       c.fillStyle = '#fff';
       c.beginPath();
       c.ellipse(xc, (yC + yG) / 2, ww * 2.2, H * 1.4, 0, 0, 7);
@@ -2543,8 +2551,8 @@
         let v = '';
         try {
           if (!C) {
-            v = window.__k3d && window.GNGL ? GNGL(me, 'kart') || '' : '';
-          } else v = window.__k3d && __k3d.npcVeh ? __k3d.npcVeh(C.nid) : '';
+            v = window.KartPictures && window.GNGL ? GNGL(me, 'kart') || '' : '';
+          } else v = window.KartPictures && KartPictures.npcVeh ? KartPictures.npcVeh(C.nid) : '';
         } catch (e) {
           report(e);
         }
@@ -2557,7 +2565,7 @@
     const myY = G.myY || VH * 0.7,
       mx = G.myX || VW / 2;
     try {
-      __k14.draw(c, G, d, mx, myY, ((((0.36 * RW * VW) / 2) * camD) / PZ) * __kk.camK(), t);
+      KartItems.draw(c, G, d, mx, myY, ((((0.36 * RW * VW) / 2) * camD) / PZ) * __kk.camK(), t);
     } catch (e) {
       report(e);
     }
@@ -2569,7 +2577,7 @@
   }
   function spinOut(G, d, why, isMe) {
     if (d.inv > 0 || d.spin > 0) return false;
-    if (__k14.E && __k14.guard(G, d, isMe)) return false;
+    if (KartItems.E && KartItems.guard(G, d, isMe)) return false;
     d.spin = 0.95;
     d.v *= 0.35;
     d.drift = null;
@@ -2587,7 +2595,13 @@
     }
     return true;
   }
-  /* Items behave like the real ones: banana (drop behind, swipe up to throw ahead in an arc), green shell (straight in the world, bounces off walls up to 5 times, can hit you), red shell (locks on the kart ahead), mushroom / triple mushroom (boost that ignores grass), star (7.5 s invincible), lightning (spins and shrinks every rival for 4.5 s, drive over them to squish). A banana or shell you are holding trails behind your kart and blocks one shell from behind. */
+  /*
+   * Items behave like the real ones: banana (drop behind, swipe up to throw ahead in an arc), green
+   * shell (straight in the world, bounces off walls up to 5 times, can hit you), red shell (locks on
+   * the kart ahead), mushroom / triple mushroom (boost that ignores grass), star (7.5 s invincible),
+   * lightning (spins and shrinks every rival for 4.5 s, drive over them to squish). A banana or shell
+   * you are holding trails behind your kart and blocks one shell from behind.
+   */
   const KM = {
     R: 14,
     CF: 0.11,
@@ -2731,7 +2745,21 @@
     },
   };
 
-  /* Kart Dash steering wheel. Replaces the tilt pill code. Works with rotation lock on or off: - phone held sideways + screen turned (landscape): the race fills the middle, BRAKE + wheel on the left, ITEM + Center on the right - phone held sideways but the screen stays upright (rotation lock): the same layout is drawn turned to match the hold How the turn is read (pattern used by tilt racers: gravity, not Euler angles): - the "up" direction is taken from deviceorientation (fused, smooth) and turned into a gravity vector, so holding the phone upright (beta near 90, where gamma jumps around) is no problem; devicemotion gravity is the fallback (iOS sign flipped) - the wheel angle is how far the phone's long side leans, which does not change when you tip the phone toward or away from you - straight ahead follows how you hold it during the countdown; Center re-zeroes it any time - 3 deg dead zone, full lock at 30 deg, gentle curve near the middle, ~60 ms smoothing - hard turn starts a drift, straightening lets it go (mini-turbo), same as the TV wheel Upright phone: the Tilt pill still turns upright tilt on or off. iPhone motion permission is asked on the Play tap. */
+  /*
+   * Kart Dash steering wheel. Replaces the tilt pill code. Works with rotation lock on or off: -
+   * phone held sideways + screen turned (landscape): the race fills the middle, BRAKE + wheel on the
+   * left, ITEM + Center on the right - phone held sideways but the screen stays upright (rotation
+   * lock): the same layout is drawn turned to match the hold How the turn is read (pattern used by
+   * tilt racers: gravity, not Euler angles): - the "up" direction is taken from deviceorientation
+   * (fused, smooth) and turned into a gravity vector, so holding the phone upright (beta near 90,
+   * where gamma jumps around) is no problem; devicemotion gravity is the fallback (iOS sign flipped)
+   * - the wheel angle is how far the phone's long side leans, which does not change when you tip the
+   * phone toward or away from you - straight ahead follows how you hold it during the countdown;
+   * Center re-zeroes it any time - 3 deg dead zone, full lock at 30 deg, gentle curve near the
+   * middle, ~60 ms smoothing - hard turn starts a drift, straightening lets it go (mini-turbo), same
+   * as the TV wheel Upright phone: the Tilt pill still turns upright tilt on or off. iPhone motion
+   * permission is asked on the Play tap.
+   */
   const KT = (function () {
     const D2R = Math.PI / 180,
       DZ = 3,
@@ -3100,7 +3128,7 @@
 .kwb.drf{flex:2 1 0;max-height:none;background:linear-gradient(#5FE0A8,#1E9E6A)}.kwb.drf b{font:800 30px Fredoka,system-ui;letter-spacing:.04em}
 .kwb.drf.dn{background:linear-gradient(#FFB13D,#FF6A2B);box-shadow:0 0 22px rgba(255,160,60,.8),0 2px 0 rgba(0,0,0,.35)}
 #kwW{max-width:110px!important;cursor:pointer}
-/* kload-p1 slimmer panels */#kwL,#kwR{padding:8px 7px;gap:8px}.kwb{border-radius:20px}.kwb.it b{font-size:36px}.kwb.it span{font-size:20px}.kwb.drf b{font-size:24px}.kwb.brk{height:52px;max-height:52px;font-size:15px}.kws.go{font-size:14px;padding:9px 6px;border-radius:16px}.kwb small{font-size:10px}#kwW{max-width:90px!important}.kwt:empty{display:none}`;
+/* slimmer panels */#kwL,#kwR{padding:8px 7px;gap:8px}.kwb{border-radius:20px}.kwb.it b{font-size:36px}.kwb.it span{font-size:20px}.kwb.drf b{font-size:24px}.kwb.brk{height:52px;max-height:52px;font-size:15px}.kws.go{font-size:14px;padding:9px 6px;border-radius:16px}.kwb small{font-size:10px}#kwW{max-width:90px!important}.kwt:empty{display:none}`;
     const WHEEL = `<svg viewBox="-100 -100 200 200"><g class="wg"><circle r="86" fill="none" stroke="#2A2540" stroke-width="22"/><circle r="86" fill="none" stroke="#6A63A8" stroke-width="15"/><path d="M-78 -18 A80 80 0 0 1 78 -18" fill="none" stroke="#F2559A" stroke-width="7" stroke-linecap="round"/><rect x="-5" y="-96" width="10" height="18" rx="4" fill="#FF4D5E"/><path d="M-76 8 L-26 14 L-18 46 L18 46 L26 14 L76 8" fill="none" stroke="#3B355C" stroke-width="20" stroke-linejoin="round"/><circle r="28" fill="#3B355C"/><circle r="20" fill="#F2559A"/></g></svg>`;
     let geo = null,
       brkId = null;
@@ -3280,7 +3308,7 @@
         else if (side) {
           mode = 2;
           rot = T.hold === 'L' ? 90 : -90;
-        } else if (window.__kv3 && __kv3.on && __kv3.K && __kv3.K.land) {
+        } else if (window.Kart3D && Kart3D.on && Kart3D.K && Kart3D.K.land) {
           mode = 2;
           rot = T.hold === 'R' ? -90 : 90;
         }
@@ -3298,7 +3326,7 @@
           const W = mode === 2 ? vh : vw,
             H = mode === 2 ? vw : vh,
             cw = Math.round(
-              window.__kv3 && __kv3.on && __kv3.K && __kv3.K.land
+              window.Kart3D && Kart3D.on && Kart3D.K && Kart3D.K.land
                 ? W - 2 * Math.min(100, W * 0.105)
                 : Math.max(Math.min(H * 1.02, W - 2 * 118), Math.min(W, H * 0.8)),
             );
@@ -3445,7 +3473,7 @@
       S.T = 300;
       sprites();
       try {
-        __k18.env({
+        KartExtras.env({
           KX,
           SPR,
           KA,
@@ -3460,18 +3488,18 @@
           },
           myCol: () => PCOL[me] || '#FF2D87',
         });
-        __k18.install();
+        KartExtras.install();
         try {
           __ktrk.install(SPR);
         } catch (e) {
           console.warn('ktrk', e);
         }
-        __k18.pre(S);
+        KartExtras.pre(S);
       } catch (e) {
         console.warn('k18', e);
       }
       try {
-        __k19.env({
+        KartTeams.env({
           store,
           me,
           pop,
@@ -3488,14 +3516,14 @@
         console.warn('k19', e);
       }
       try {
-        __k17.env({ PZ, SEG, KA, pop, ars: () => ARS });
-        __k17.pre(S);
+        KartModes.env({ PZ, SEG, KA, pop, ars: () => ARS });
+        KartModes.pre(S);
       } catch (e) {
         console.warn('k17', e);
       }
       try {
-        __k16.env({ KX, SPR, ART, FOG, FC, KA, ars: () => ARS });
-        __k16.pre(S);
+        KartTracks.env({ KX, SPR, ART, FOG, FC, KA, ars: () => ARS });
+        KartTracks.pre(S);
       } catch (e) {
         console.warn('k16', e);
       }
@@ -3556,14 +3584,14 @@
         z:
           PZ +
           SEG *
-            (window.__kv3 && __kv3.K.pack
-              ? window.__kv3.K.pack2
+            (window.Kart3D && Kart3D.K.pack
+              ? window.Kart3D.K.pack2
                 ? 0.6 + (6 - i) * 0.5
                 : 1.2 + (6 - i) * 1.15
               : 3 + (6 - i) * 2),
         x: [-0.5, 0.5][i % 2] * (1 - 0.1 * (i % 3)),
         v: 0,
-        top: window.__kv3 && __kv3.K.pack ? 1 + (TOPS[i] - 1) * (__kv3.K.pack4 ? 0.85 : 0.6) : TOPS[i],
+        top: window.Kart3D && Kart3D.K.pack ? 1 + (TOPS[i] - 1) * (Kart3D.K.pack4 ? 0.85 : 0.6) : TOPS[i],
         rk: TOPS[i] >= 1.12 && r() < 0.7,
         spin: 0,
         spinA: 0,
@@ -3579,24 +3607,24 @@
       G.rt = 0;
       G.flash = 0;
       try {
-        __k15.env({ KM, spinOut, PZ, SEG, MAX, pop, KA, PCOL, store, me, other, nameOf, ars: () => ARS });
-        __k15.init(S, G);
+        KartLive.env({ KM, spinOut, PZ, SEG, MAX, pop, KA, PCOL, store, me, other, nameOf, ars: () => ARS });
+        KartLive.init(S, G);
       } catch (e) {
         console.warn('k15', e);
       }
       try {
-        __k17.init(S, G);
+        KartModes.init(S, G);
       } catch (e) {
         console.warn('k17', e);
       }
       try {
-        __k18.init(S, G);
+        KartExtras.init(S, G);
       } catch (e) {
         console.warn('k18', e);
       }
       try {
-        __k19.init(S, G);
-        __k19.tt(S, G);
+        KartTeams.init(S, G);
+        KartTeams.tt(S, G);
       } catch (e) {
         console.warn('k19', e);
       }
@@ -3613,7 +3641,7 @@
       if (!G) return;
       if (G.fin) {
         if (G.fin.t > 1.2) {
-          if (window.__k17 && S.gp && __k17.next(S)) return;
+          if (window.KartModes && S.gp && KartModes.next(S)) return;
           G.fin.t = Math.max(G.fin.t, 5.9);
           S.over = true;
           KA.sfx('tap');
@@ -3623,12 +3651,12 @@
       const px = (p.x * VW) / 100,
         py = (p.y / S.H) * (S.VH || 960);
       if (
-        (window.__k18 && __k18.skip(S)) ||
+        (window.KartExtras && KartExtras.skip(S)) ||
         KT.hit(S, px, py) ||
         __kk.hit(S, px, py) ||
-        (window.__k16 && __k16.hit(S, px, py)) ||
-        (window.__k17 && __k17.hit(S, px, py)) ||
-        (window.__k18 && __k18.hit(S, px, py))
+        (window.KartTracks && KartTracks.hit(S, px, py)) ||
+        (window.KartModes && KartModes.hit(S, px, py)) ||
+        (window.KartExtras && KartExtras.hit(S, px, py))
       )
         return;
       if (Math.hypot(px - 62, py - 128) < 58) {
@@ -3695,9 +3723,9 @@
         KM.throwShell(G, d, it, dir === -1 ? -1 : 1);
         KA.sfx('shell');
       }
-      if (!__k14.E) __k14.env({ PZ, SEG, pop, KA, KV, KX });
-      if (G.kl) __k15.used(S, G, d, it, dir);
-      if (__k14.use(S, G, d, it)) return;
+      if (!KartItems.E) KartItems.env({ PZ, SEG, pop, KA, KV, KX });
+      if (G.kl) KartLive.used(S, G, d, it, dir);
+      if (KartItems.use(S, G, d, it)) return;
       if (it === 'bolt') {
         for (const C of G.cpu) {
           C.spin = Math.max(C.spin, 0.6 + S.rnd() * 0.3);
@@ -3714,10 +3742,10 @@
     step(S, dt) {
       const G = S.G;
       if (!G) return;
-      if (G.kl) __k15.step(S, G, dt);
-      if (window.__k18) __k18.step(S, G, dt);
-      if (G.tt) __k17.step(S, G, dt);
-      if (window.__k19) __k19.step(S, G, dt);
+      if (G.kl) KartLive.step(S, G, dt);
+      if (window.KartExtras) KartExtras.step(S, G, dt);
+      if (G.tt) KartModes.step(S, G, dt);
+      if (window.KartTeams) KartTeams.step(S, G, dt);
       if (typeof ARS !== 'undefined' && ARS && ARS.quitAsk) return;
       if (S.t >= S.T) {
         S.over = true;
@@ -3746,7 +3774,7 @@
           KA.sfx('go');
           KA.music(1);
           try {
-            KA.mus.bpm = __k16.bpm();
+            KA.mus.bpm = KartTracks.bpm();
           } catch (e) {
             report(e);
           }
@@ -3778,7 +3806,7 @@
         if (d.z >= L2) d.z -= L2;
         d.steer *= 0.9;
         if (G.fin.t > 6) {
-          if (!(window.__k17 && __k17.next(S))) S.over = true;
+          if (!(window.KartModes && KartModes.next(S))) S.over = true;
         }
         return;
       }
@@ -3792,7 +3820,7 @@
       /* no hidden steering for the player */ d.stk = stk;
       {
         const want = clamp(stk + asst + edge, -1.25, 1.25);
-        d.steer += (want - d.steer) * Math.min(1, dt * (window.__k18 ? __k18.grip(G, d, seg) : 11));
+        d.steer += (want - d.steer) * Math.min(1, dt * (window.KartExtras ? KartExtras.grip(G, d, seg) : 11));
       }
       let st = d.steer;
       if (d.spin > 0) {
@@ -3858,11 +3886,11 @@
       let top =
         MAX *
         __kk.w().m *
-        (window.__k18 ? __k18.wm() : 1) *
+        (window.KartExtras ? KartExtras.wm() : 1) *
         (1 + d.coins * 0.01 + (d.inv > 0 ? 0.14 : 0) + (G.place >= 5 ? 0.012 * (G.place - 4) : 0));
       if (off && d.inv <= 0 && !(d.mush > 0))
-        top = MAX * (d.boost > 0 ? 0.8 : 0.62 * __kk.w().off * (window.__k18 ? __k18.wo() : 1));
-      if (window.__k18) top = __k18.top(G, d, seg, top, off, MAX);
+        top = MAX * (d.boost > 0 ? 0.8 : 0.62 * __kk.w().off * (window.KartExtras ? KartExtras.wo() : 1));
+      if (window.KartExtras) top = KartExtras.top(G, d, seg, top, off, MAX);
       if (d.boost > 0) {
         d.boost -= dt;
         top = Math.max(top, MAX * 1.32);
@@ -3902,7 +3930,7 @@
           } else if (G.lap === G.laps - 1) {
             pop(G, 'FINAL LAP!', '#FF5FB8', 64);
             KA.sfx('final');
-            KA.mus.bpm = (window.__k16 ? __k16.bpm() : 138) + 18;
+            KA.mus.bpm = (window.KartTracks ? KartTracks.bpm() : 138) + 18;
           } else if (G.lap > 0) {
             pop(G, 'LAP ' + (G.lap + 1), '#fff', 60);
             KA.sfx('lap');
@@ -3981,7 +4009,7 @@
         d.roul -= dt;
         if (d.roul > 0 && Math.floor(r0 * 13) !== Math.floor(d.roul * 13)) KA.sfx('roul');
         if (d.roul <= 0) {
-          const IW = __k14.odds(G.place);
+          const IW = KartItems.odds(G.place);
           let q = S.rnd() * 100;
           d.item = 'mush';
           for (const [k, w] of IW) {
@@ -3996,7 +4024,7 @@
           G.itT = G.t;
         }
       }
-      __k14.tick(G, d, dt);
+      KartItems.tick(G, d, dt);
       d.shake = Math.max(0, d.shake - dt);
       d.bg += seg.curve * pct * dt * 16;
       let ahead = 0;
@@ -4024,12 +4052,12 @@
         C.v +=
           (MAX *
             (C.shr > 0 ? 0.72 : 1) *
-            (window.__k18 ? __k18.cpuF(cs, C) : 1) *
+            (window.KartExtras ? KartExtras.cpuF(cs, C) : 1) *
             (C.top + rub + (C.bo > 0 ? 0.2 : 0)) *
             (0.96 + 0.04 * Math.sin(G.t * 0.7 + C.wob)) -
             C.v) *
           Math.min(1, dt * (C.v < MAX * 0.7 ? 1.1 : 0.8));
-        if (window.__kv3 && __kv3.K.pack2 && window.__kvq && __kvq() && G.me && G.t < (__kv3.K.pack4 ? 4 : 9))
+        if (window.Kart3D && Kart3D.K.pack2 && window.__kvq && __kvq() && G.me && G.t < (Kart3D.K.pack4 ? 4 : 9))
           C.v = Math.min(C.v, G.me.v * 1.04 + MAX * 0.03);
         C.z += C.v * dt;
         if (C.z >= L2) {
@@ -4089,8 +4117,8 @@
         if (ct > d.tot + PZ) ahead++;
       }
       G.place = ahead + 1;
-      if (window.__kvq && __kvq() && window.__kv3 && __kv3.K.bump2) {
-        const KB = __kv3.K,
+      if (window.__kvq && __kvq() && window.Kart3D && Kart3D.K.bump2) {
+        const KB = Kart3D.K,
           cs2 = G.cpu.filter(C => !C.gh && !C.hide),
           TH = KB.bumpW || 0.3,
           ZQ = SEG * (KB.bumpZ || 0.8),
@@ -4184,7 +4212,7 @@
       try {
         this.__d(c, S, t);
       } finally {
-        if (G.intro > 0 && window.__kv3 && __kv3.on) {
+        if (G.intro > 0 && window.Kart3D && Kart3D.on) {
           try {
             KT.tick();
           } catch (e) {
@@ -4203,28 +4231,28 @@
             report(e);
           }
           try {
-            __k15.draw(c, S, VW, FONT);
+            KartLive.draw(c, S, VW, FONT);
           } catch (e) {
             report(e);
           }
           try {
-            __k16.draw(c, S, VW, FONT);
+            KartTracks.draw(c, S, VW, FONT);
           } catch (e) {
             report(e);
           }
           try {
-            __k17.draw(c, S, VW, FONT);
+            KartModes.draw(c, S, VW, FONT);
           } catch (e) {
             report(e);
           }
           try {
-            __k19.draw(c, S, VW, FONT);
+            KartTeams.draw(c, S, VW, FONT);
           } catch (e) {
             report(e);
           }
         }
         try {
-          __k18.draw(c, S, VW, FONT);
+          KartExtras.draw(c, S, VW, FONT);
         } catch (e) {
           report(e);
         }
@@ -4250,20 +4278,20 @@
         N = G.N;
       G.ldt = dt;
       KX.frame(S, G, d, dt);
-      if (!ART.sky || ART.h !== HY || (window.__k3d && ART.sky.k3d !== __k3d.cur())) {
+      if (!ART.sky || ART.h !== HY || (window.KartPictures && ART.sky.k3d !== KartPictures.cur())) {
         const P_ = pano(HY);
-        ART.sky = window.__k16 && !P_.k3d ? __k16.sky(P_, HY) : P_;
+        ART.sky = window.KartTracks && !P_.k3d ? KartTracks.sky(P_, HY) : P_;
         ART.h = HY;
       }
-      const FZ = window.__k18 ? __k18.fz(G) : 0,
-        FH = window.__k18 ? __k18.fh(G) : 0,
+      const FZ = window.KartExtras ? KartExtras.fz(G) : 0,
+        FH = window.KartExtras ? KartExtras.fh(G) : 0,
         CZ = (((d.z + FZ) % G.LEN) + G.LEN) % G.LEN,
         base = findSeg(G, CZ),
         bp = (CZ % SEG) / SEG,
         ps = findSeg(G, d.z + PZ),
         pp = ((d.z + PZ) % SEG) / SEG,
         py = lerp(ps.p1.w.y, ps.p2.w.y, pp);
-      if (!(window.__kv3 && __kv3.on && __kv3.draw(c, S, __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
+      if (!(window.Kart3D && Kart3D.on && Kart3D.draw(c, S, __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
         c.save();
         if (d.shake > 0) c.translate(Math.sin(t * 70) * d.shake * 10, Math.cos(t * 57) * d.shake * 6);
         {
@@ -4272,7 +4300,7 @@
           c.drawImage(ART.sky, ox, 0, w1, ART.sky.height, 0, 0, w1, ART.sky.height);
           if (w1 < VW) c.drawImage(ART.sky, 0, 0, VW - w1, ART.sky.height, w1, 0, VW - w1, ART.sky.height);
         }
-        c.fillStyle = window.__k16 && __k16.cur && __k16.cur.map ? fc('#4FB847', 0) : '#57C24E';
+        c.fillStyle = window.KartTracks && KartTracks.cur && KartTracks.cur.map ? fc('#4FB847', 0) : '#57C24E';
         c.fillRect(0, HY + 30, VW, VH);
         let x = 0,
           dx = -(base.curve * bp),
@@ -4372,7 +4400,7 @@
                   W = w1 + (b.w - w1) * v,
                   Y = y1 + (b.y - y1) * v,
                   z = Math.max(0.8, W * 0.016);
-                c.strokeStyle = window.__k16 ? __k16.tuft(alt) : alt ? 'rgba(40,120,40,.55)' : 'rgba(255,255,255,.22)';
+                c.strokeStyle = window.KartTracks ? KartTracks.tuft(alt) : alt ? 'rgba(40,120,40,.55)' : 'rgba(255,255,255,.22)';
                 c.lineWidth = Math.max(0.6, z * 0.35);
                 c.beginPath();
                 c.moveTo(X + W * u - z, Y);
@@ -4419,7 +4447,7 @@
           }
           for (const u of [-0.955, 0.955])
             poly(c, x1 + w1 * u, y1 + 1, w1 * 0.022, b.x + b.w * u, b.y, b.w * 0.022, fc('#F4F4F4', fog));
-          if (sg.surf && window.__k18) __k18.drawSurf(c, sg, x1, y1, w1, b, fog, poly, fc);
+          if (sg.surf && window.KartExtras) KartExtras.drawSurf(c, sg, x1, y1, w1, b, fog, poly, fc);
           if (sg.ramp) {
             c.fillStyle = sg.i % 2 ? '#3FA7FF' : '#7FD3FF';
             c.beginPath();
@@ -4602,7 +4630,7 @@
                 const C = it.C,
                   cd = n * SEG + it.pp * SEG - bp * SEG;
                 if (cd < PZ * 0.9 || C.hide) continue;
-                if (C.team != null && window.__k19) __k19.mark(c, sx0 + C.x * k, sy0, k, C);
+                if (C.team != null && window.KartTeams) KartTeams.mark(c, sx0 + C.x * k, sy0, k, C);
                 c.globalAlpha = C.gh ? 0.45 : 1;
                 kart(c, sx0 + C.x * k, sy0, k * 0.34 * (C.shr > 0 ? 0.55 : 1), {
                   npc: C.nid,
@@ -4702,7 +4730,7 @@
             v: d.v / MAX,
           });
         try {
-          __k14.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t);
+          KartItems.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t);
         } catch (e) {
           report(e);
         }
@@ -4726,7 +4754,7 @@
         }
       }
       KX.touch(c, S, VW, VH);
-      const __hk = window.__kv3 && __kv3.on && __kv3.hudK ? __kv3.hudK(VW, VH, S) : 1,
+      const __hk = window.Kart3D && Kart3D.on && Kart3D.hudK ? Kart3D.hudK(VW, VH, S) : 1,
         __hW = VW / __hk,
         __hH = VH / __hk;
       c.save();

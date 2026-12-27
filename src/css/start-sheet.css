@@ -789,7 +789,7 @@ html.dark .trs-goal .p {
 .trs .trs-fz {
   padding: 6px;
 }
-:is(html, html.dark) body.m5shop > .gnw-ov > .gnw-sh.trs {
+:is(html, html.dark) body.menu-shop > .gnw-ov > .gnw-sh.trs {
   box-shadow: 0 12px 0 var(--tb) !important;
 }
 html.dark .trs-b:not(.sure):not(.wh) {
@@ -1441,7 +1441,7 @@ html.dark .trs-m.ok .trs-md::before {
   height: 20px;
 }
 /* Stats page card */
-.m3shelf.trs-card {
+.home-shelf.trs-card {
   cursor: pointer;
 }
 .trs-card .trs-c4 {
@@ -1610,7 +1610,7 @@ html.dark .trs-card .go {
   }
 }
 @media (orientation: portrait) {
-  body:has(#archud .sbxc) .cpmenu {
+  body:has(#archud .score-panel-card) .cpmenu {
     left: 66px;
     top: 15px;
     width: 32px;

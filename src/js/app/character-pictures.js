@@ -1,4 +1,10 @@
-/* every 2D character picture becomes a picture of the player's 3D character. ch.js calls C3D.swap(svg, look, mood, kind) from svgBust / svgFull: when the 3D picture of that look is ready it returns an SVG with the same viewBox holding the 3D picture, else it returns the 2D SVG and renders the 3D one in the background (pictures already on screen are swapped in place; C3D.ver goes up so canvas caches redraw). Off with ?no3d, ?no3dpics or no WebGL: the 2D pictures stay. */
+/*
+ * every 2D character picture becomes a picture of the player's 3D character. ch.js calls
+ * C3D.swap(svg, look, mood, kind) from svgBust / svgFull: when the 3D picture of that look is ready
+ * it returns an SVG with the same viewBox holding the 3D picture, else it returns the 2D SVG and
+ * renders the 3D one in the background (pictures already on screen are swapped in place; C3D.ver goes
+ * up so canvas caches redraw). Off with ?no3d, ?no3dpics or no WebGL: the 2D pictures stay.
+ */
 (function () {
   'use strict';
   const off = (() => {
@@ -19,7 +25,10 @@
   let busy = false,
     pid = 0;
   const FL = new Map();
-  /* never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved on the phone (localStorage) so the next start (splash, home) shows them at once. */
+  /*
+   * never show the old 2D art. Until a 3D picture is ready the spot stays empty; pictures are saved
+   * on the phone (localStorage) so the next start (splash, home) shows them at once.
+   */
   const PV = (() => {
       try {
         for (const t of Object.keys(localStorage)) /^c3d[345678]:/.test(t) && localStorage.removeItem(t);
@@ -135,7 +144,7 @@
     return { L, m, k: hash(JSON.stringify(L) + '|' + (m.anim || '') + '|' + kind) };
   }
   function warm() {
-    /*mf-vbw*/ let lt = Date.now(),
+     let lt = Date.now(),
       n = 0;
     addEventListener(
       'pointerdown',
@@ -318,7 +327,7 @@
     },
   });
   load();
-  /*mf-fill*/ setInterval(() => {
+   setInterval(() => {
     try {
       if (G && !document.hidden && document.querySelector('[data-c3k]')) C3D.fill(document.body);
     } catch (e) {

@@ -48,10 +48,10 @@ function arcDefine(key, d) {
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${r[o].score.toLocaleString()}. Beat it!`;
       else msg = 'You both get the same level. Higher score wins.';
       return `${head(d.title)}<div class="tsc arcsc" style="--ac1:${d.c1};--ac2:${d.c2}"><div class="thud">${tttAv(me, 'You', '', !r[me] && g.status === 'active', '')}<div class="tmid"><span class="tcap${!r[me] && g.status === 'active' ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && g.status === 'active', '')}</div>
-        ${key === 'diner' ? `<div class="arccard">${window.u35b ? u35b(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.u35b ? u35b(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.__wkSteps && __wkSteps(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
-        <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.u35f && g.status !== 'done' ? u35f(me) : ''}<span>You</span>${best(me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.u35f && g.status !== 'done' ? u35f(o) : ''}<span>${esc(nameOf(o))}</span>${best(o)}</div></div>
+        ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.__wkSteps && __wkSteps(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
+        <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(o)}</div></div>
         ${g.status === 'active' && !r[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}
-        ${''}${key === 'kart' && window.__k15 ? __k15.btn(g) : ''}</div></div>`;
+        ${''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
     },
     after(g) {
       wgRmToast(g);
@@ -72,9 +72,9 @@ function arcDefine(key, d) {
         await wgRematch(g, () => this.start());
         return;
       }
-      if ((a === key + '-live' || a === key + '-liveteam') && window.__k15) {
-        if (window.__k19) __k19.wantLive = a === key + '-liveteam' ? 1 : 0;
-        __k15.go(g, {
+      if ((a === key + '-live' || a === key + '-liveteam') && window.KartLive) {
+        if (window.KartTeams) KartTeams.wantLive = a === key + '-liveteam' ? 1 : 0;
+        KartLive.go(g, {
           store,
           me,
           other,
@@ -285,7 +285,7 @@ function arcMount(g) {
           d.step(S, dt);
         } catch (e) {
           console.error('game step', e);
-        } /* bd22r */
+        }
       }
       if (S.over && !S.finQ) {
         S.finQ = 1;
@@ -330,14 +330,14 @@ function arcMount(g) {
             ho = d.hud ? d.hud(S) : '',
             cl = p => `var(--${p}c,${p === 'p1' ? '#FF2D87' : '#7C5CE0'})`;
           const h =
-            `<div class="sbxc on" style="--c:${cl(me)}"><div class="sbxa">${ava(me)}</div><div class="sbxt"><b>You</b><small>${esc((ho || (ARS.counts ? 'Playing' : 'Practice')).replace(/(\d) of (\d)/, '$1/$2'))}</small></div><div class="sbxs${S.score > 99999 ? ' sx' : ''}">${S.score.toLocaleString()}</div></div>` +
+            `<div class="score-panel-card on" style="--c:${cl(me)}"><div class="score-panel-face">${ava(me)}</div><div class="score-panel-text"><b>You</b><small>${esc((ho || (ARS.counts ? 'Playing' : 'Practice')).replace(/(\d) of (\d)/, '$1/$2'))}</small></div><div class="score-panel-score${S.score > 99999 ? ' sx' : ''}">${S.score.toLocaleString()}</div></div>` +
             (g0 && o && ARS.counts
-              ? `<div class="sbxc r" style="--c:${cl(o)}"><div class="sbxa">${ava(o)}</div><div class="sbxt"><b>${esc(String(nameOf(o)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(o)) ? 'Bot' : 'Not yet'}</small></div><div class="sbxs${ro && ro.score > 99999 ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
+              ? `<div class="score-panel-card r" style="--c:${cl(o)}"><div class="score-panel-face">${ava(o)}</div><div class="score-panel-text"><b>${esc(String(nameOf(o)).replace(/^Bot\s+(?=\S)/, ''))}</b><small>${ro ? 'Beat ' + ro.score.toLocaleString() : /^Bot\s/.test(nameOf(o)) ? 'Bot' : 'Not yet'}</small></div><div class="score-panel-score${ro && ro.score > 99999 ? ' sx' : ''}">${ro ? ro.score.toLocaleString() : '–'}</div></div>`
               : '');
           if (hud.__h !== h) {
             hud.__h = h;
             hud.innerHTML = h;
-            hud.classList.add('sbxp');
+            hud.classList.add('score-panel-phone');
           }
         }
       } /* shared score panel */

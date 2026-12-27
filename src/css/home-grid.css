@@ -5,11 +5,11 @@
   animation-delay: 0.08s;
 }
 /* phone home: 2x2 big icon buttons, each its own colour */
-.u10trio.u12g {
+.home-buttons.home-grid {
   grid-template-columns: 1fr 1fr !important;
   gap: 10px !important;
 }
-.u10trio.u12g > button {
+.home-buttons.home-grid > button {
   flex-direction: row !important;
   justify-content: flex-start !important;
   align-items: center !important;
@@ -19,20 +19,20 @@
   text-align: left !important;
   border-radius: 22px !important;
 }
-.u10trio.u12g > button:nth-child(1) {
+.home-buttons.home-grid > button:nth-child(1) {
   background: #f2559a !important;
   color: #fff !important;
 }
-.u10trio.u12g > button:nth-child(2) {
+.home-buttons.home-grid > button:nth-child(2) {
   background: #ffe2d2 !important;
 }
-.u10trio.u12g > button:nth-child(3) {
+.home-buttons.home-grid > button:nth-child(3) {
   background: #d3f1e3 !important;
 }
-.u10trio.u12g > button:nth-child(4) {
+.home-buttons.home-grid > button:nth-child(4) {
   background: #e7deff !important;
 }
-.u10trio.u12g :is(.u12ic, .gnshic, .islic, .chpf) {
+.home-buttons.home-grid :is(.home-icon, .gnshic, .islic, .chpf) {
   width: 54px !important;
   height: 54px !important;
   flex: none;
@@ -42,62 +42,62 @@
   place-items: center !important;
   font-size: 36px !important;
 }
-.u10trio.u12g .u12ic {
+.home-buttons.home-grid .home-icon {
   background: transparent;
 }
-.u10trio.u12g .u12ic svg {
+.home-buttons.home-grid .home-icon svg {
   width: 50px;
   height: 50px;
 }
-.u10trio.u12g .gnshic svg {
+.home-buttons.home-grid .gnshic svg {
   width: 42px !important;
   height: 42px !important;
 }
-.u10trio.u12g .chpf :is(svg, img) {
+.home-buttons.home-grid .chpf :is(svg, img) {
   width: 46px !important;
   height: 50px !important;
 }
-.u10trio.u12g :is(.u12tx, .gnshtx, .isltx, .chprompt > span:not(.chpf)) {
+.home-buttons.home-grid :is(.home-text, .gnshtx, .isltx, .chprompt > span:not(.chpf)) {
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
   gap: 2px !important;
   min-width: 0;
 }
-.u10trio.u12g b {
+.home-buttons.home-grid b {
   font-size: 17px !important;
   line-height: 1.15 !important;
   font-weight: 700 !important;
 }
-.u10trio.u12g > button:nth-child(1) b {
+.home-buttons.home-grid > button:nth-child(1) b {
   color: #fff !important;
 }
-.u10trio.u12g .u12tx b {
+.home-buttons.home-grid .home-text b {
   white-space: nowrap;
 }
-html.dark .u10trio.u12g > button:nth-child(1) {
+html.dark .home-buttons.home-grid > button:nth-child(1) {
   background: #c2337a !important;
 }
-html.dark .u10trio.u12g > button:nth-child(2) {
+html.dark .home-buttons.home-grid > button:nth-child(2) {
   background: #4a3430 !important;
 }
-html.dark .u10trio.u12g > button:nth-child(3) {
+html.dark .home-buttons.home-grid > button:nth-child(3) {
   background: #27443a !important;
 }
-html.dark .u10trio.u12g > button:nth-child(4) {
+html.dark .home-buttons.home-grid > button:nth-child(4) {
   background: #3a3350 !important;
 }
-html.dark .u10trio.u12g :is(.gnshic, .islic, .chpf) {
+html.dark .home-buttons.home-grid :is(.gnshic, .islic, .chpf) {
   background: rgba(255, 255, 255, 0.1);
 }
-html.dark .u10trio.u12g > button:not(:nth-child(1)) b {
+html.dark .home-buttons.home-grid > button:not(:nth-child(1)) b {
   color: #f4eef6 !important;
 }
-.u10trio.u12g .chpf {
+.home-buttons.home-grid .chpf {
   overflow: hidden;
   border-radius: 50% !important;
 }
-.u10trio.u12g .chpf svg.u12face {
+.home-buttons.home-grid .chpf svg.home-face {
   width: 54px !important;
   height: 54px !important;
 }
@@ -125,7 +125,7 @@ html.dark .u10trio.u12g > button:not(:nth-child(1)) b {
     min-height: 180px;
     margin: 0 !important;
   }
-  #chx > .chstage canvas.m3c {
+  #chx > .chstage canvas.maker-c {
     width: 100% !important;
     height: calc(100% - 22px) !important;
   }
@@ -152,7 +152,7 @@ html.dark .u10trio.u12g > button:not(:nth-child(1)) b {
     grid-row: 3;
     padding-bottom: 16px;
   }
-  .u10done {
+  .maker-done {
     left: max(16px, calc(50vw - 474px)) !important;
     right: auto !important;
     transform: none !important;

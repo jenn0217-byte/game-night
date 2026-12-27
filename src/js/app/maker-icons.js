@@ -1,7 +1,7 @@
 /* phone #4: an icon on every maker tab */
 (function () {
-  if (window.__U11P) return;
-  window.__U11P = 1;
+  if (window.makerIconsReady) return;
+  window.makerIconsReady = 1;
   const P = {
     color:
       '<path d="M12 3c-5 0-9 3.6-9 8.2 0 3 2.4 4.8 5 4.8h1.6c1 0 1.7.9 1.4 1.9-.4 1.4.6 3.1 2.3 3.1 4.6 0 7.7-4 7.7-8.8C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="11" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',
@@ -19,13 +19,13 @@
     extras: '<path d="M12 3.5l2.3 5.2 5.2 2.3-5.2 2.3L12 18.5l-2.3-5.2-5.2-2.3 5.2-2.3z"/><path d="M19 17v4M17 19h4"/>',
   };
   function go() {
-    for (const b of document.querySelectorAll('.chtabs.m3tabs .chtab')) {
-      if (b.querySelector('svg.u11ti')) continue;
-      const k = b.dataset.m3tab;
+    for (const b of document.querySelectorAll('.chtabs.maker-tabs .chtab')) {
+      if (b.querySelector('svg.tab-icon')) continue;
+      const k = b.dataset.makerTab;
       if (!P[k]) continue;
       b.insertAdjacentHTML(
         'afterbegin',
-        '<svg class="u11ti" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>',
+        '<svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">' + P[k] + '</svg>',
       );
     }
   }

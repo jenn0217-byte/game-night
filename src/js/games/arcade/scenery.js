@@ -1,4 +1,7 @@
-/* p4: scenery that changes the further you get in Snake, Sky Hopper, Piano Tiles and Paintball Rush. Put one game back: set its name to 0 in ON below. */
+/*
+ * p4: scenery that changes the further you get in Snake, Sky Hopper, Piano Tiles and Paintball Rush.
+ * Put one game back: set its name to 0 in ON below.
+ */
 (() => {
   const ON = { snake: 1, hopper: 1, piano: 1, paint: 1 };
   const RM = () => {
@@ -1152,4 +1155,4 @@
       }
     }
   };
-})(); /*scen-out*/
+})();

@@ -124,8 +124,11 @@ const flipAt = (f, t) => { const u = frac(t / f.per + (f.off || 0)), d = f.a1 - 
   return u < .1 ? [f.a0 + d * u / .1, d / (.1 * f.per)] : u < .3 ? [f.a1, 0] : u < .6 ? [f.a1 - d * (u - .3) / .3, -d / (.3 * f.per)] : [f.a0, 0] };
 const tideHigh = (td, t) => frac(t / td.per + (td.off || 0)) >= td.low;
 const MILL_BLADES = 4, millBlocked = (m, t) => { const a = (m.w * t) % (Math.PI * 2 / MILL_BLADES); const d = Math.min(a, Math.PI * 2 / MILL_BLADES - a); return d < .28 }; // a blade is down across the tunnel
-/* roll one putt: start x,y, direction (radians, 0 = straight up the hole), speed (m/s), windmill phase. Returns the path (30 fps),
-   bounce events, where it stopped, and whether it sank or went in the water. */
+/*
+ * roll one putt: start x,y, direction (radians, 0 = straight up the hole), speed (m/s), windmill
+ * phase. Returns the path (30 fps),
+ *    bounce events, where it stopped, and whether it sank or went in the water.
+ */
 function roll(h, x, y, dir, v0, ph, took, lit) {
   const tk = new Set(took || []), lt = new Set(lit || []); let tideFree = !!(h.tide && h.tide.r.some(r => inR(r, x, y)));
   const S = segs(h), dt = 1 / 240; let vx = Math.sin(dir) * v0, vy = Math.cos(dir) * v0, t = 0; const path = [[r3(x), r3(y)]], ev = []; let sunk = false, water = false, lastBounce = -1, tcool = -1;
@@ -175,7 +178,10 @@ function startHole(st, ctx) {
   ctx.cancel(st.tm); st.tm = ctx.after(3200, () => aim(st, ctx));
 }
 const xseg = (p, q, a, b) => { const d = (u, v, w) => (v[0] - u[0]) * (w[1] - u[1]) - (v[1] - u[1]) * (w[0] - u[0]); return d(p, q, a) * d(p, q, b) < 0 && d(a, b, p) * d(a, b, q) < 0 };
-/* a route for the computer: distance to the cup over a fine grid, around walls, bumpers and water; the next putt goes to the furthest point of it in plain sight */
+/*
+ * a route for the computer: distance to the cup over a fine grid, around walls, bumpers and water;
+ * the next putt goes to the furthest point of it in plain sight
+ */
 const BOTW = .06; /* how far the aim can be off, so it plays about par and not a hole in one every time */
 const botSeg = (x, y, a, b) => { const ex = b[0] - a[0], ey = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey || 1))); return Math.hypot(x - a[0] - ex * u, y - a[1] - ey * u) };
 const BG = new WeakMap(); const botGrid = h => { if (BG.has(h)) return BG.get(h); const S = segs(h), D = .06, xs = S.flatMap(q => [q[0][0], q[1][0]]), ys = S.flatMap(q => [q[0][1], q[1][1]]), x0 = Math.min(...xs), y0 = Math.min(...ys), W = Math.ceil((Math.max(...xs) - x0) / D) + 1, H = Math.ceil((Math.max(...ys) - y0) / D) + 1;
@@ -196,7 +202,7 @@ const botVia = h => h.via && (h.tele || h.spin || h.flips || h.boost || h.mill |
 const botTarget = (h, b) => { if (!botVia(h)) return botRoute(h, b) || h.cup; const S = segs(h), pts = h.via.concat([h.cup]); const B2 = (h.kick || []).concat(h.bump || []), near = (p, q, c) => { const ex = q[0] - p[0], ey = q[1] - p[1], L2 = ex * ex + ey * ey || 1, u = Math.max(0, Math.min(1, ((c[0] - p[0]) * ex + (c[1] - p[1]) * ey) / L2)); return Math.hypot(p[0] + ex * u - c[0], p[1] + ey * u - c[1]) < c[2] + .05 };
   for (let i = pts.length - 1; i >= 0; i--) if (!S.some(([a, c]) => xseg(b, pts[i], a, c)) && !B2.some(c => near(b, pts[i], c))) return pts[i]; return pts[0] };
 function aim(st, ctx) {
-  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 60000 : 3200 /* sp54 */; st.dl = Date.now() + ms;
+  st.phase = 'aim'; const s = st.P[st.cur], ms = ctx.isOn(s) ? 60000 : 3200 ; st.dl = Date.now() + ms;
   { const h = HS(st)[st.order[st.hi]], b = ballAt(st, s); if (st.aim[s] == null || !ctx.isOn(s)) { const g = botTarget(h, b); st.aim[s] = Math.atan2(g[0] - b[0], g[1] - b[1]) + (ctx.isOn(s) || botVia(h) ? 0 : (Math.random() + Math.random() - 1) * BOTW) } }
   ctx.cancel(st.tm); st.tm = ctx.after(ms, () => { if (st.phase !== 'aim') return; const h = HS(st)[st.order[st.hi]], b = ballAt(st, s), g = botTarget(h, b), d = Math.hypot(g[0] - b[0], g[1] - b[1]) * (g === h.cup ? 1 : 1.15); putt(st, ctx, { v: (botVia(h) ? Math.sqrt(2 * ROLL * d) : botV(h, b, g) * (g === h.cup ? 1.04 : 1)) * (.9 + (ctx.rng || Math.random)() * .3) }, true) }, s);
 }

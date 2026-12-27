@@ -1,4 +1,7 @@
-/* game logos on the phone: the game sheet heading ("Play Bowling", "Heads Up") shows the game's own badge logo. Logos: gl/<key>.svg */
+/*
+ * game logos on the phone: the game sheet heading ("Play Bowling", "Heads Up") shows the game's own
+ * badge logo. Logos: gl/<key>.svg
+ */
 (() => {
   const T = {
     bubble: 'Bubble Shooter',
@@ -120,9 +123,9 @@
     battleship: 'tvsea',
   };
   const st = document.createElement('style');
-  st.id = 'uni5-phone';
+  st.id = 'game-logo-style';
   st.textContent =
-    'h2.u5ph,h3.u5ph{color:transparent!important;-webkit-text-fill-color:transparent!important;background:var(--u5l) left center/contain no-repeat!important;height:52px!important;margin:2px 0 12px!important;overflow:hidden;white-space:nowrap}h2.u5ph>*,h3.u5ph>*{visibility:hidden}';
+    'h2.sign-phone,h3.sign-phone{color:transparent!important;-webkit-text-fill-color:transparent!important;background:var(--sign-picture) left center/contain no-repeat!important;height:52px!important;margin:2px 0 12px!important;overflow:hidden;white-space:nowrap}h2.sign-phone>*,h3.sign-phone>*{visibility:hidden}';
   (document.head || document.documentElement).appendChild(st);
   function key(tx) {
     let t = norm(
@@ -139,12 +142,12 @@
   }
   function pass() {
     for (const h of document.querySelectorAll(
-      '.sheet h2:not(.u5ph), #modal h2:not(.u5ph), .bothsh h3:not(.u5ph), .bar.gbar>h1:not(.u5ph)',
+      '.sheet h2:not(.sign-phone), #modal h2:not(.sign-phone), .bothsh h3:not(.sign-phone), .bar.gbar>h1:not(.sign-phone)',
     )) {
       const k = key(h.textContent);
       if (!k) continue;
-      h.style.setProperty('--u5l', 'url(gl/' + k + '.svg?v=4)');
-      h.classList.add('u5ph');
+      h.style.setProperty('--sign-picture', 'url(gl/' + k + '.svg?v=4)');
+      h.classList.add('sign-phone');
     }
   }
   let q = 0;

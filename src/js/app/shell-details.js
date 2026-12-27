@@ -11,9 +11,9 @@
     const r = next(...args);
     try {
       const fx = document.getElementById('holfx');
-      if (fx && fx.dataset.h && fx.dataset.q74 !== fx.dataset.h) {
+      if (fx && fx.dataset.h && fx.dataset.forGame !== fx.dataset.h) {
         const h = fx.dataset.h;
-        fx.dataset.q74 = h;
+        fx.dataset.forGame = h;
         fx.innerHTML = Q74H.map(
           ([l, d, t, z]) =>
             `<i style="left:${l}%;animation-delay:${d}s;animation-duration:${t}s;font-size:${z}px">${HOL[h][1]}</i>`,
@@ -163,7 +163,7 @@
   around(toast, (next, ...args) => {
     const [m] = args;
     const r = next(...args);
-    /*mf-toast*/ requestAnimationFrame(() => {
+     requestAnimationFrame(() => {
       try {
         const t = document.getElementById('toast');
         if (t && !t.hidden) {

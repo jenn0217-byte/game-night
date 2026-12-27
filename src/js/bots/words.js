@@ -135,7 +135,10 @@
     },
   };
 
-  /* Jenga: Easy pulls any legal block, Medium a safer one, Hard the safest. The bot's pull can still topple the tower (same odds as yours, a bit more on Easy). */
+  /*
+   * Jenga: Easy pulls any legal block, Medium a safer one, Hard the safest. The bot's pull can still
+   * topple the tower (same odds as yours, a bit more on Easy).
+   */
   B.tower = {
     think: 1500,
     noCands: true,
@@ -175,7 +178,10 @@
     },
   };
 
-  /* Operation: the bot's steady hand. Chance to get the piece out clean: Easy 55%, Medium 72%, Hard 86%, a little lower for small pieces. */
+  /*
+   * Operation: the bot's steady hand. Chance to get the piece out clean: Easy 55%, Medium 72%, Hard
+   * 86%, a little lower for small pieces.
+   */
   B.surgeon = {
     think: 2200,
     noCands: true,

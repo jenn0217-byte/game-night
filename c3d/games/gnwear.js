@@ -1,4 +1,13 @@
-/* gnwear.js shop wearables on the gn3d 3D characters. Items are GLBs made in our 3D style, modelled on the live character (body v1.2 + approved hair) in body space. This file fits them to each player's own hair: - hats grow/shrink with the hair under them (hair radius map), or move as one piece (bows, party hat) - hair under a crowned hat is hidden (cap, chef hat), hair is tucked behind the ears for earrings, and long hair drapes over a backpack - colour choice: materials named *_main take the player's chosen colour, *_shade a darker version of it gn3d.js loads this itself: a look's wear list ([{ id:'cap', color:'#e4507e' },...]) comes from c3.wear or the saved shop (c.shop.wear w-* slots). */
+/*
+ * gnwear.js shop wearables on the gn3d 3D characters. Items are GLBs made in our 3D style, modelled
+ * on the live character (body v1.2 + approved hair) in body space. This file fits them to each
+ * player's own hair: - hats grow/shrink with the hair under them (hair radius map), or move as one
+ * piece (bows, party hat) - hair under a crowned hat is hidden (cap, chef hat), hair is tucked behind
+ * the ears for earrings, and long hair drapes over a backpack - colour choice: materials named *_main
+ * take the player's chosen colour, *_shade a darker version of it gn3d.js loads this itself: a look's
+ * wear list ([{ id:'cap', color:'#e4507e' },...]) comes from c3.wear or the saved shop (c.shop.wear
+ * w-* slots).
+ */
 let T = null, LD = null, BASE = '', REF = null;
 const cache = new Map(), READY = new Map();
 export const CFG = {

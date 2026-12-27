@@ -125,18 +125,18 @@ html.dark .pushcode code {
 .pushnote {
   color: #6b7189;
 }
-.t3rec {
+.tile-rec {
   font: 900 0.66rem var(--body);
   color: var(--muted, #6b7189);
   letter-spacing: 0.02em;
 }
-.t3rec i {
+.tile-rec i {
   font-style: normal;
 }
-.t3rec .p1 {
+.tile-rec .p1 {
   color: var(--p1c, #ff2d87);
 }
-.t3rec .p2 {
+.tile-rec .p2 {
   color: var(--p2c, #1f6bff);
 }
 .rrec {

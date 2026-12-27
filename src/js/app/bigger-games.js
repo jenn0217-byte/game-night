@@ -1,11 +1,22 @@
-/* 3D Mini Golf: the TV's new courses (Sunny Park, Christmas Village, Pirate Cove, Neon Nights, Dino Valley) on this phone. golf3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
-/* Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't mistake it for the app page) */
+/*
+ * 3D Mini Golf: the TV's new courses (Sunny Park, Christmas Village, Pirate Cove, Neon Nights, Dino
+ * Valley) on this phone. golf3d/page.html is loaded into an iframe as srcdoc (never navigated to, so
+ * sw.js can't mistake it for the app page).
+ */
+/*
+ * Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't
+ * mistake it for the app page)
+ */
 /* Shop card on the home screen */
 function gnShopCard() {
   const n = GNWAL.left ? GNWAL.left() : 0;
   return `<button class="gnshoprow" data-gnshop="1" aria-label="Shop, ${n} coins to spend"><span class="gnshic">${GNWAL.COINSVG || ''}</span><span class="gnshtx"><b>Shop <em class="gnshnew">NEW</em></b><small><span class="gnshc">${Number(n).toLocaleString('en-US')} coins to spend</span> · hats, outfits, shoes, balls, karts and more</small></span><i>›</i></button>`;
 }
-/* Play on the TV: one place for phone games and TV games. The TV server writes its join address to gn/{room}/meta/tv. Only rooms with a TV get the card. Tap = this same window becomes the TV controller (full page, so motion sensors work) */
+/*
+ * Play on the TV: one place for phone games and TV games. The TV server writes its join address to
+ * gn/{room}/meta/tv. Only rooms with a TV get the card. Tap = this same window becomes the TV
+ * controller (full page, so motion sensors work)
+ */
 (() => {
   const T = { url: null, st: null, room: null, at: 0, busy: 0, pingAt: 0 };
   function stTxt() {
@@ -154,8 +165,15 @@ function gnShopCard() {
   });
 })();
 window.GNISL = {
+  picture: `<svg viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M4 40c4-7 12-10 20-10s16 3 20 10z" fill="#FFD98A"/>
+    <path d="M24 33c-1-7 0-12 3-17" fill="none" stroke="#A9683A" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M27 16c-5-5-11-5-15-1 5-1 10 0 15 1zM27 16c-5 0-10 4-10 10 3-4 6-7 10-10zM27 16c5-5 10-5 14-1-5-1-9 0-14 1zM27 16c5 0 9 3 10 9-3-4-6-6-10-9zM27 16c-2-5-1-8 3-11 0 4-1 7-3 11z" fill="#3FA968"/>
+    <circle cx="25.5" cy="18" r="1.9" fill="#7A4A2A"/>
+    <circle cx="29" cy="18.6" r="1.9" fill="#7A4A2A"/>
+  </svg>`,
   card: function () {
-    return `<button class="islrow" data-act="isl-open"><span class="islic">🏝️</span><span class="isltx"><b>Lavi Island</b></span><i>›</i></button>`;
+    return `<button class="islrow" data-act="isl-open"><span class="islic">${this.picture}</span><span class="isltx"><b>Lavi Island</b></span><i>›</i></button>`;
   },
   open: async function () {
     try {
@@ -196,12 +214,12 @@ window.GNISL = {
         '<head><base href="' +
           base +
           '">' +
-          (window.__U9ISL
-            ? '<style id="uni9-isl">' +
-              (window.LTHEME && LTHEME.color ? LTHEME.color(window.__U9ISL) : window.__U9ISL) +
+          (window.islandCardStyle
+            ? '<style id="island-card-style">' +
+              (window.LTHEME && LTHEME.color ? LTHEME.color(window.islandCardStyle) : window.islandCardStyle) +
               '<\/style>'
             : '') +
-          (window.__U10ISLJS ? '<script>' + window.__U10ISLJS + '<\/script>' : '') +
+          (window.islandTipsScript ? '<script>' + window.islandTipsScript + '<\/script>' : '') +
           '<script>window.ISL_Q=' +
           JSON.stringify(q.toString()) +
           ';window.GN3D_ROOT=' +
@@ -370,7 +388,11 @@ document.addEventListener(
   };
 }
 
-/* 3D Tennis: the TV's doubles tennis (grass court, everyone's own 3D character, Lavi the ball girl) on this phone. tennis3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js can't mistake it for the app page). */
+/*
+ * 3D Tennis: the TV's doubles tennis (grass court, everyone's own 3D character, Lavi the ball girl)
+ * on this phone. tennis3d/page.html is loaded into an iframe as srcdoc (never navigated to, so sw.js
+ * can't mistake it for the app page).
+ */
 window.GNTN3D = {
   open: async function () {
     try {
@@ -492,7 +514,10 @@ document.addEventListener(
   };
 }
 
-/* these games play the TV's own 3D game on this phone, with your own character, against computer players. tv3d/page.html runs as an iframe srcdoc. */
+/*
+ * these games play the TV's own 3D game on this phone, with your own character, against computer
+ * players. tv3d/page.html runs as an iframe srcdoc.
+ */
 (function () {
   const K = {
       bowl: 'tvbowl',
@@ -531,7 +556,7 @@ document.addEventListener(
       tvdarts: 'tvdarts',
       ornament: 'ornament',
     },
-    LVK = 'gn-t3lv',
+    LVK = 'gn-tile-lv',
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   let cur = null;
   const lv = () => {
@@ -732,17 +757,17 @@ document.addEventListener(
   document.addEventListener(
     'click',
     e => {
-      const b = e.target.closest && e.target.closest('[data-act="tv3d-open"],[data-t3lv]');
+      const b = e.target.closest && e.target.closest('[data-act="tv3d-open"],[data-tile-lv]');
       if (!b) return;
       e.stopPropagation();
       e.preventDefault();
-      if (b.dataset.t3lv) {
+      if (b.dataset.tileLv) {
         try {
-          localStorage.setItem(LVK, b.dataset.t3lv);
+          localStorage.setItem(LVK, b.dataset.tileLv);
         } catch (e) {
           report(e);
         }
-        b.parentNode.querySelectorAll('[data-t3lv]').forEach(x => x.classList.toggle('on', x === b));
+        b.parentNode.querySelectorAll('[data-tile-lv]').forEach(x => x.classList.toggle('on', x === b));
         try {
           gnSfx('tap');
         } catch (e) {
@@ -765,16 +790,16 @@ document.addEventListener(
     if (!K[k]) return h;
     const T = esc((G[k] || {}).title || k),
       L = lv();
-    const card = `<button class="g3dbig t3go" data-act="tv3d-open" data-pk="${k}"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
+    const card = `<button class="g3dbig tile-go" data-act="tv3d-open" data-pk="${k}"><span class="g3dic gic gic-ph"></span><span class="g3dtx"><b>Play on this phone</b><small>Against the computer, with your own character. Wins and losses earn coins.</small></span><i>›</i></button>
    ${
      /^tv(life|candy|bingo|rps)$/.test(K[k])
        ? ''
-       : `<div class="t3lv"><span>Computer</span>${[
+       : `<div class="tile-lv"><span>Computer</span>${[
            ['easy', 'Easy'],
            ['normal', 'Medium'],
            ['hard', 'Hard'],
          ]
-           .map(([v, n]) => `<button data-t3lv="${v}" class="${v === L ? 'on' : ''}">${n}</button>`)
+           .map(([v, n]) => `<button data-tile-lv="${v}" class="${v === L ? 'on' : ''}">${n}</button>`)
            .join('')}</div>`
    }
    <button class="g3dbig bothtv" data-act="tv-open" data-tvk="${K[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${T} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>`;
@@ -874,7 +899,7 @@ document.addEventListener(
         report(e);
       }
       if (!g) return;
-      if ((a === 't3duel-play' && g.t3) || (ARCK.includes(g.type) && a === g.type + '-play' && K[g.type])) {
+      if ((a === 'tile-duel-play' && g.t3) || (ARCK.includes(g.type) && a === g.type + '-play' && K[g.type])) {
         if (play(g)) {
           e.stopImmediatePropagation();
           e.preventDefault();
@@ -916,9 +941,9 @@ document.addEventListener(
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${Number(r[o].score).toLocaleString()}. Beat it!`;
       else msg = 'Same game for both of you. Higher score wins.';
       return `${head(T(k))}<div class="tsc arcsc" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !r[me] && act, '')}<div class="tmid"><span class="tcap${!r[me] && act ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && act, '')}</div>
-    <div class="arccard ac2"><div class="acburst"></div>${window.u35b ? u35b(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.__wkSteps && __wkSteps(k)) || ''}
-    <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.u35f && g.status !== 'done' ? u35f(me) : ''}<span>You</span>${best(r, me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.u35f && g.status !== 'done' ? u35f(o) : ''}<span>${esc(nameOf(o))}</span>${best(r, o)}</div></div>
-    ${act && !r[me] ? `<button class="btn arcplay" data-act="t3duel-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="t3duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}</div></div>`;
+    <div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.__wkSteps && __wkSteps(k)) || ''}
+    <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(r, me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(r, o)}</div></div>
+    ${act && !r[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}</div></div>`;
     },
     after(g) {
       try {
@@ -948,11 +973,11 @@ document.addEventListener(
     const fa = o.act;
     o.act = async function (a, t, g) {
       if (g && g.t3) {
-        if (a === 't3duel-again') {
+        if (a === 'tile-duel-again') {
           await wgRematch(g, () => o.start());
           return;
         }
-        if (a === 't3duel-play') {
+        if (a === 'tile-duel-play') {
           play(g);
           return;
         }
@@ -1018,7 +1043,7 @@ document.addEventListener(
     return null;
   };
   const seen = {};
-  window.__bn22heal = look;
+  window.healLook = look;
   setInterval(() => {
     if (!me) return;
     try {

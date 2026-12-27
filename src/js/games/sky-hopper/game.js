@@ -22,7 +22,12 @@ arcDefine('hopper', {
     'Land on a monster to stomp it. Touch it any other way and it’s over.',
   ];
 })();
-/* Sky Hopper v3: fewer pads that never overlap, spacing widens slowly but always reachable, bigger pup with a halo, clean top bar with a big height number, best-height lines (yours and the other player's), pad types added gradually (moving, crumbling, vanishing), springs, propeller hat and jetpack, stomp or shoot monsters (tap to shoot). */
+/*
+ * Sky Hopper v3: fewer pads that never overlap, spacing widens slowly but always reachable, bigger
+ * pup with a halo, clean top bar with a big height number, best-height lines (yours and the other
+ * player's), pad types added gradually (moving, crumbling, vanishing), springs, propeller hat and
+ * jetpack, stomp or shoot monsters (tap to shoot).
+ */
 (() => {
   const D = ARC.hopper;
   if (!D) return;

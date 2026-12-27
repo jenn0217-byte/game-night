@@ -336,14 +336,21 @@
       const needD = DG.length ? Math.min(2, list.length) : 0,
         needB = BK.length ? Math.min(2, Math.max(0, list.length - needD)) : 0;
       let best = null;
-      /* 60 layouts as before; up to 240 more only while no layout has every word and the quota (rare: lists of grid-long words) */
+      /*
+       * 60 layouts as before; up to 240 more only while no layout has every word and the quota (rare:
+       * lists of grid-long words)
+       */
       for (let attempt = 0; attempt < 300; attempt++) {
         if (attempt >= 60 && best && (best.score & 1 || best.placed.length < list.length)) break;
         const g = Array(n * n).fill(''),
           placed = [];
-        /* plan: every word draws a direction evenly, then the plan is topped up to the quota. Shorter words are changed first
-       (a word as long as the grid has one diagonal only). A diagonal top-up keeps the word's reading sense and a backwards
-       top-up keeps its line, so the two quotas never undo each other. */
+        /*
+         * plan: every word draws a direction evenly, then the plan is topped up to the quota. Shorter
+         * words are changed first
+         *     (a word as long as the grid has one diagonal only). A diagonal top-up keeps the word's
+         *     reading sense and a backwards
+         *     top-up keeps its line, so the two quotas never undo each other.
+         */
         const plan = list.map(() => rnd(dcount)),
           idx = list.map((_, i) => i),
           order = shuffle(idx.filter(i => list[i].length < n)).concat(shuffle(idx.filter(i => list[i].length >= n)));
@@ -359,9 +366,13 @@
           plan[j] = plan[j] === 0 ? 4 : plan[j] === 1 ? 5 : plan[j] === 2 ? 6 : 7;
           have++;
         }
-        /* every second try puts the diagonal words in first, while the grid is still open (a list of long words fills the rows
-       and leaves no diagonal). The saved order stays longest first, as before, so the word list on screen says nothing
-       about direction. */
+        /*
+         * every second try puts the diagonal words in first, while the grid is still open (a list of
+         * long words fills the rows
+         *     and leaves no diagonal). The saved order stays longest first, as before, so the word
+         *     list on screen says nothing
+         *     about direction.
+         */
         const seq =
           attempt % 2 ? idx.slice().sort((a, b) => DG.includes(plan[b]) - DG.includes(plan[a]) || a - b) : idx;
         for (const j of seq) {
@@ -711,7 +722,10 @@
     if (a === 'ws-hint' && g) {
       try {
         const h = document.getElementById('ws-hint');
-        /* the hint is saved to the game, and the render that follows would wipe the ring: keep the live ring element (see after) */
+        /*
+         * the hint is saved to the game, and the render that follows would wipe the ring: keep the
+         * live ring element (see after)
+         */
         if (h && h.getAttribute('visibility') === 'visible') {
           const k = (ui.g.hintKeep = { el: h, until: performance.now() + 3200 });
           setTimeout(() => {

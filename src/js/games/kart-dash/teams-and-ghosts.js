@@ -1,7 +1,15 @@
-/* team racing + room record ghosts. TEAM RACE (MODE chip, solo/practice) and "Team race live" (two phones): 4 against 4. Red team = the host (or you in a solo race) + Pip, Bo, Rue. Blue team = Zee, Kit, Mo + the other phone (Vi in a solo race). Race points by place (15 12 10 9 8 7 6 5) add up per team; the live score shows at the top and a banner names the winning team. Each kart has a ring in its team colour. ROOM RECORD GHOST (Time Trial): the best run on each track is shared through the room (live/kgh_<track>), so you race the record holder's gold ghost as well as your own grey one. Beat it and your run becomes the new room record on every phone. */
+/*
+ * team racing + room record ghosts. TEAM RACE (MODE chip, solo/practice) and "Team race live" (two
+ * phones): 4 against 4. Red team = the host (or you in a solo race) + Pip, Bo, Rue. Blue team = Zee,
+ * Kit, Mo + the other phone (Vi in a solo race). Race points by place (15 12 10 9 8 7 6 5) add up per
+ * team; the live score shows at the top and a banner names the winning team. Each kart has a ring in
+ * its team colour. ROOM RECORD GHOST (Time Trial): the best run on each track is shared through the
+ * room (live/kgh_<track>), so you race the record holder's gold ghost as well as your own grey one.
+ * Beat it and your run becomes the new room record on every phone.
+ */
 (function () {
   const K = {};
-  window.__k19 = K;
+  window.KartTeams = K;
   let E = null;
   K.env = e => {
     E = e;
@@ -19,7 +27,7 @@
     if (A && A.kl) {
       on = !!A.kl.team;
       guest = A.kl.role === 'guest';
-    } else if (!(A && A.counts) && window.__k17 && __k17.free() && __k17.mode().id === 'team') on = 1;
+    } else if (!(A && A.counts) && window.KartModes && KartModes.free() && KartModes.mode().id === 'team') on = 1;
     if (!on) return;
     G.team = { guest };
     G.me.team = guest ? 1 : 0;
