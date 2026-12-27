@@ -26,7 +26,7 @@ window.TV3D_MAP = {
   tvhang: ['tvhang'],
   tvsea: ['tvsea'],
   tanks: ['tkengine', 'tanks'],
-  draw: ['draw'],
+  draw: ['ch3d', 'draw'],
   tvdg: ['tvdg'],
 };
 window.TV3D_TVA = {

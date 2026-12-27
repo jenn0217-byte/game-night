@@ -147,7 +147,7 @@
     ];
 
     const rows = S => Math.max(12, Math.floor((S.H - OY - 13) / (100 / (CO + 1))));
-    N.hud = S => (S.go ? `${S.sn.length} long` : 'Swipe!');
+    N.hud = S => (!S.go ? 'Swipe!' : S.bst && !S.record ? `Best ${S.bst}` : `${S.sn.length} long`);
     N.init = function (S) {
       S.N = CO;
       S.rows = () => rows(S);
@@ -173,6 +173,7 @@
       } while (k++ < 900 && S.sn.some(q => q[0] === p[0] && q[1] === p[1]));
       S.ap = p;
       S.gold = S.n % 5 === 4;
+      S.apz = window.ArcadeScenery && ArcadeScenery.on.snake ? ArcadeScenery.snakeZone(S.n) : 0;
       S.apT = performance.now();
     };
     const turn = (S, d) => {
@@ -356,6 +357,149 @@
       for (let i = 0; i < 12; i++)
         flower(c, 5 + i * 8.3, OY + h + 5.4 + ((i * 5) % 4) * 1.5, 1.5 + (i % 3) * 0.3, F[i % 4]);
     }
+    /* every world has its own fruit: apple, orange, cherries, blueberry, glowing strawberry. The golden one is always an apple. */
+    const shine = (c, x, y, r, light, body, dark) => {
+      const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r * 1.1);
+      g.addColorStop(0, light);
+      g.addColorStop(0.45, body);
+      g.addColorStop(1, dark);
+      return g;
+    };
+    const glint = (c, x, y, r) => {
+      c.fillStyle = 'rgba(255,255,255,.75)';
+      c.beginPath();
+      c.ellipse(x - r * 0.42, y - r * 0.36, r * 0.15, r * 0.27, 0.5, 0, 7);
+      c.fill();
+    };
+    const leaf = (c, x, y, r, a) => {
+      c.fillStyle = '#2F9E57';
+      c.beginPath();
+      c.ellipse(x, y, r * 0.42, r * 0.2, a, 0, 7);
+      c.fill();
+    };
+    const stem = (c, r, x0, y0, x1, y1) => {
+      c.strokeStyle = '#7A4B24';
+      c.lineWidth = r * 0.22;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(x0, y0);
+      c.quadraticCurveTo(x0, (y0 + y1) / 2, x1, y1);
+      c.stroke();
+    };
+    const FRUIT = [
+      (c, x, y, r, gold) => {
+        c.fillStyle = gold
+          ? shine(c, x, y, r, '#FFF6CF', '#FFD04A', '#D98B06')
+          : shine(c, x, y, r, '#FF9C92', '#F8483F', '#B81F2B');
+        c.beginPath();
+        c.moveTo(x, y - r * 0.72);
+        c.bezierCurveTo(x + r * 0.5, y - r * 1.1, x + r * 1.12, y - r * 0.6, x + r, y + r * 0.1);
+        c.bezierCurveTo(x + r * 0.86, y + r * 0.85, x + r * 0.35, y + r * 1.05, x, y + r * 0.86);
+        c.bezierCurveTo(x - r * 0.35, y + r * 1.05, x - r * 0.86, y + r * 0.85, x - r, y + r * 0.1);
+        c.bezierCurveTo(x - r * 1.12, y - r * 0.6, x - r * 0.5, y - r * 1.1, x, y - r * 0.72);
+        c.fill();
+        stem(c, r, x, y - r * 0.7, x + r * 0.18, y - r * 1.32);
+        leaf(c, x + r * 0.52, y - r * 1.12, r, -0.5);
+        glint(c, x, y, r);
+      },
+      (c, x, y, r) => {
+        c.fillStyle = shine(c, x, y, r, '#FFD9A0', '#FF9A2E', '#D9640B');
+        c.beginPath();
+        c.arc(x, y, r, 0, 7);
+        c.fill();
+        c.fillStyle = 'rgba(170,70,0,.35)';
+        for (let i = 0; i < 7; i++) {
+          c.beginPath();
+          c.arc(x + Math.cos(i * 2.4) * r * 0.62, y + Math.sin(i * 2.4) * r * 0.62, r * 0.06, 0, 7);
+          c.fill();
+        }
+        leaf(c, x + r * 0.34, y - r * 1.02, r, -0.4);
+        leaf(c, x - r * 0.3, y - r * 1.0, r * 0.8, 0.4);
+        glint(c, x, y, r);
+      },
+      (c, x, y, r) => {
+        const q = r * 0.62;
+        stem(c, r * 0.7, x - r * 0.5, y + r * 0.2, x + r * 0.15, y - r * 1.2);
+        stem(c, r * 0.7, x + r * 0.55, y + r * 0.3, x + r * 0.15, y - r * 1.2);
+        for (const [dx, dy] of [
+          [-0.52, 0.32],
+          [0.55, 0.46],
+        ]) {
+          c.fillStyle = shine(c, x + dx * r, y + dy * r, q, '#FF9FB6', '#E3244F', '#8E0F33');
+          c.beginPath();
+          c.arc(x + dx * r, y + dy * r, q, 0, 7);
+          c.fill();
+          glint(c, x + dx * r, y + dy * r, q);
+        }
+        leaf(c, x + r * 0.55, y - r * 1.08, r, -0.3);
+      },
+      (c, x, y, r) => {
+        c.fillStyle = shine(c, x, y, r, '#A9C4FF', '#4B6BE0', '#26348F');
+        c.beginPath();
+        c.arc(x, y + r * 0.05, r * 0.95, 0, 7);
+        c.fill();
+        c.fillStyle = '#222B6E';
+        c.save();
+        c.translate(x + r * 0.1, y - r * 0.5);
+        c.scale(1, 0.62);
+        star(c, 0, 0, r * 0.46, 0);
+        c.restore();
+        glint(c, x, y + r * 0.1, r);
+      },
+      (c, x, y, r) => {
+        const halo = c.createRadialGradient(x, y, r * 0.4, x, y, r * 2);
+        halo.addColorStop(0, 'rgba(255,190,220,.75)');
+        halo.addColorStop(1, 'rgba(255,190,220,0)');
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(x, y, r * 2, 0, 7);
+        c.fill();
+        c.fillStyle = shine(c, x, y, r, '#FFC2D8', '#FF4F8B', '#C21F63');
+        c.beginPath();
+        c.moveTo(x, y + r * 1.1);
+        c.bezierCurveTo(x - r * 0.8, y + r * 0.6, x - r * 1.25, y - r * 0.35, x - r * 0.62, y - r * 0.72);
+        c.bezierCurveTo(x - r * 0.3, y - r * 0.88, x + r * 0.3, y - r * 0.88, x + r * 0.62, y - r * 0.72);
+        c.bezierCurveTo(x + r * 1.25, y - r * 0.35, x + r * 0.8, y + r * 0.6, x, y + r * 1.1);
+        c.fill();
+        c.fillStyle = '#FFF0C2';
+        for (const [dx, dy] of [
+          [-0.4, 0],
+          [0.05, -0.15],
+          [0.45, 0.05],
+          [-0.15, 0.4],
+          [0.25, 0.5],
+        ]) {
+          c.beginPath();
+          c.ellipse(x + dx * r, y + dy * r, r * 0.06, r * 0.11, 0, 0, 7);
+          c.fill();
+        }
+        for (const a of [-0.9, 0, 0.9]) {
+          c.save();
+          c.translate(x, y - r * 0.8);
+          c.rotate(a);
+          leaf(c, 0, -r * 0.18, r, Math.PI / 2);
+          c.restore();
+        }
+      },
+    ];
+    const crown = (c, x, y, r) => {
+      c.fillStyle = '#FFD04A';
+      c.strokeStyle = '#8A5200';
+      c.lineWidth = r * 0.14;
+      c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(x - r, y);
+      c.lineTo(x - r * 1.1, y - r * 0.95);
+      c.lineTo(x - r * 0.45, y - r * 0.5);
+      c.lineTo(x, y - r * 1.2);
+      c.lineTo(x + r * 0.45, y - r * 0.5);
+      c.lineTo(x + r * 1.1, y - r * 0.95);
+      c.lineTo(x + r, y);
+      c.closePath();
+      c.fill();
+      c.stroke();
+    };
+    const fruit = (c, zone, x, y, r, gold) => FRUIT[zone](c, x, y, r, gold);
     N.draw = function (c, S, t) {
       const cs = 100 / (CO + 1),
         R = S.rows(),
@@ -400,33 +544,8 @@
         }
         c.restore();
       }
-      let g = c.createRadialGradient(ax - ar * 0.35, ay - ar * 0.4, ar * 0.08, ax, ay, ar * 1.1);
-      g.addColorStop(0, G ? '#FFF6CF' : '#FF9C92');
-      g.addColorStop(0.45, G ? '#FFD04A' : '#F8483F');
-      g.addColorStop(1, G ? '#D98B06' : '#B81F2B');
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(ax, ay - ar * 0.72);
-      c.bezierCurveTo(ax + ar * 0.5, ay - ar * 1.1, ax + ar * 1.12, ay - ar * 0.6, ax + ar, ay + ar * 0.1);
-      c.bezierCurveTo(ax + ar * 0.86, ay + ar * 0.85, ax + ar * 0.35, ay + ar * 1.05, ax, ay + ar * 0.86);
-      c.bezierCurveTo(ax - ar * 0.35, ay + ar * 1.05, ax - ar * 0.86, ay + ar * 0.85, ax - ar, ay + ar * 0.1);
-      c.bezierCurveTo(ax - ar * 1.12, ay - ar * 0.6, ax - ar * 0.5, ay - ar * 1.1, ax, ay - ar * 0.72);
-      c.fill();
-      c.strokeStyle = '#7A4B24';
-      c.lineWidth = cs * 0.1;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(ax, ay - ar * 0.7);
-      c.quadraticCurveTo(ax + ar * 0.02, ay - ar * 1.1, ax + ar * 0.18, ay - ar * 1.32);
-      c.stroke();
-      c.fillStyle = '#2F9E57';
-      c.beginPath();
-      c.ellipse(ax + ar * 0.52, ay - ar * 1.12, ar * 0.4, ar * 0.2, -0.5, 0, 7);
-      c.fill();
-      c.fillStyle = 'rgba(255,255,255,.75)';
-      c.beginPath();
-      c.ellipse(ax - ar * 0.42, ay - ar * 0.32, ar * 0.15, ar * 0.27, 0.5, 0, 7);
-      c.fill();
+      let g;
+      fruit(c, G ? 0 : S.apz || 0, ax, ay, ar, G);
       /* snake: smooth path between squares, tapered, with a bump that travels down after each apple */
       if (S._h !== S.sn[0]) {
         S._pv = S._cur || S.sn.slice();
@@ -443,13 +562,13 @@
         pts = [],
         n = P.length;
       for (let i = 0; i < n - 1; i++) {
-        for (let j = 0; j < 5; j++) {
-          const k = j / 5;
+        for (let j = 0; j < 8; j++) {
+          const k = j / 8;
           pts.push([P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k, i + k]);
         }
       }
       pts.push([P[n - 1][0], P[n - 1][1], n - 1]);
-      for (let r = 0; r < 2; r++)
+      for (let r = 0; r < 5; r++)
         for (let i = 1; i < pts.length - 1; i++) {
           pts[i][0] = (pts[i - 1][0] + pts[i][0] * 2 + pts[i + 1][0]) / 4;
           pts[i][1] = (pts[i - 1][1] + pts[i][1] * 2 + pts[i + 1][1]) / 4;
@@ -459,11 +578,12 @@
         let r = cs * (0.45 - 0.02 * Math.sin(u * 0.9));
         const e = n - 1 - u;
         if (e < 2.2) r *= 0.42 + (0.58 * Math.max(0, e)) / 2.2;
+        let bump = 0; // two apples close together are one bump, not a balloon
         for (const b of S.bul) {
-          const d = (t - b) / 70 - u;
-          if (Math.abs(d) < 1.3) r *= 1 + 0.32 * (1 - Math.abs(d) / 1.3);
+          const d = Math.abs((t - b) / 70 - u);
+          if (d < 1.3) bump = Math.max(bump, 0.13 * (1 + Math.cos((d / 1.3) * Math.PI)));
         }
-        return r;
+        return r * (1 + bump);
       };
       c.fillStyle = 'rgba(20,80,45,.25)';
       for (let i = pts.length - 1; i >= 0; i -= 2) {
@@ -480,16 +600,38 @@
         [0.32, -0.4, -0.26, -0.42],
       ];
       for (const L of wkL) {
-        const tone = k => (L[1] >= 0 ? mix(k, '#1B1233', L[1]) : mix(k, '#FFFFFF', -L[1])),
-          A = tone(col),
-          B = tone(mix(col, '#FFFFFF', 0.24));
+        c.fillStyle = L[1] >= 0 ? mix(col, '#1B1233', L[1]) : mix(col, '#FFFFFF', -L[1]);
         for (let i = pts.length - 1; i >= 0; i--) {
           const q = pts[i],
             r = rad(q[2]);
-          c.fillStyle = Math.floor(q[2] / 1.5) % 2 ? B : A;
           c.beginPath();
           c.arc(q[0] + r * L[2], q[1] + r * L[3] + (L[1] > 0.2 ? r * 0.1 : 0), r * L[0], 0, 7);
           c.fill();
+        }
+      }
+      /* the pattern down its back: a pale diamond on every square, with a dark edge */
+      for (const [size, colour] of [
+        [0.78, mix(col, '#1B1233', 0.3)],
+        [0.56, mix(col, '#FFFFFF', 0.72)],
+      ]) {
+        c.fillStyle = colour;
+        for (let u = 1; u < n - 1; u++) {
+          const i = u * 8,
+            q = pts[i],
+            a = pts[i - 2],
+            b = pts[i + 2],
+            r = rad(q[2]) * size;
+          c.save();
+          c.translate(q[0], q[1]);
+          c.rotate(Math.atan2(a[1] - b[1], a[0] - b[0]));
+          c.beginPath();
+          c.moveTo(r * 0.95, 0);
+          c.quadraticCurveTo(r * 0.2, r * 0.2, 0, r * 0.85);
+          c.quadraticCurveTo(-r * 0.2, r * 0.2, -r * 0.95, 0);
+          c.quadraticCurveTo(-r * 0.2, -r * 0.2, 0, -r * 0.85);
+          c.quadraticCurveTo(r * 0.2, -r * 0.2, r * 0.95, 0);
+          c.fill();
+          c.restore();
         }
       }
 
@@ -591,6 +733,7 @@
         c.fill();
       }
       c.restore();
+      if (S.record && !S.over) crown(c, P[0][0] - d[0] * hr * 0.5, P[0][1] - hr * (d[0] ? 0.95 : 0.7), hr * 0.8);
       if (S.over && S.dead) {
         const e = (t - S.dead) / 1000;
         c.fillStyle = '#FFD25E';

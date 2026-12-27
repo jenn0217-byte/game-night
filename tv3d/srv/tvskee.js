@@ -257,6 +257,7 @@ module.exports = {
       rolls: st.rolls,
       lane: st.lane,
       last: st.last,
+      best: st.bestTurn,
       dl: st.dl,
     };
   },

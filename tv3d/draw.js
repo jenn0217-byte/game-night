@@ -142,7 +142,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .ybt{font-size:124px}
 .dwc .ylab{font-size:56px}.dwc .ylab.yact{font-size:60px}
 .dwc .ypl{width:230px}.dwc .ypl .yfig{width:220px;height:290px}.dwc .ypl .ynm{font-size:38px}.dwc .ypl .ypts{font-size:46px}
-.dwc .ystamp{top:-120px;font-size:66px}
+.dwc .ystamp{top:-84px;font-size:62px}
 .dwc .ystamp.ytr2{top:auto;bottom:40px;right:40px;transform:rotate(-8deg)}
 .dwc .ytags{gap:20px}
 .dwc .ytag{padding:20px 38px 20px 66px;gap:26px}.dwc .ytag .ytx{font-size:56px}.dwc .ytag small{font-size:32px}.dwc .ytag .yp{font-size:50px}
@@ -151,6 +151,53 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .yboard{width:1500px;gap:18px}
 .dwc .yrow{height:124px;grid-template-columns:110px 104px 1fr 260px}.dwc .yrow .yrk{font-size:64px}.dwc .yrow .av{width:100px;height:100px}.dwc .yrow .ynm2{font-size:64px}.dwc .yrow .ytt{font-size:68px}
 .dwc .yboard.ymany .yrow{height:92px}.dwc .yboard.ymany .yrk{font-size:50px}.dwc .yboard.ymany .av{width:78px;height:78px}.dwc .yboard.ymany .ynm2,.dwc .yboard.ymany .ytt{font-size:50px}
+/* one phone: the picture is upright, so the drawing goes on top and the words under it */
+html.tv3d .dwc.dwc .ybig{color:#e0407f!important;text-shadow:6px 6px 0 #fff!important}
+html.tv3d .dwc .ypbody{background:repeating-linear-gradient(-55deg,#f77fb4 0 26px,#f2559a 26px 52px)}
+html.tv3d .dwc .ypbody:before{background:#ffd1e5}
+html.tv3d .dwc .ybadge{background:#fff;color:#23201c;box-shadow:0 0 0 5px #f77fb4}
+html.tv3d .dwc .ybadge small{display:none}
+html.tv3d .dwc .ytag.ytru{background:#ffd1e5}
+html.tv3d.tv .dwc .yhd .av{width:122px!important;height:122px!important;border:0}
+html.tv3d.tv .dwc .yrow .av{width:100px!important;height:100px!important;border:0}
+html.tv3d.tv .dwph .ydrow .av{width:100%!important;height:100%!important;border:0}
+html.tv3d .dwc .ysub{font-size:62px!important}
+html.tv3d .dwc .ycards{flex-direction:column;gap:30px;align-items:center}
+html.tv3d .dwc .ycard{width:1000px;box-sizing:border-box;display:flex;align-items:center;gap:56px;background-image:none}
+html.tv3d .dwc .ycard b{font-size:90px}html.tv3d .dwc .ycard span{font-size:58px;margin:0;padding:0}
+html.tv3d .dwc .yrv{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:56px;padding-top:70px;align-items:start}
+html.tv3d .dwc .yrv .ymid{height:560px}
+html.tv3d .dwc .yrt{align-items:center;text-align:center;height:100%}
+html.tv3d .dwc .yrv .ytags{align-items:stretch;width:100%;justify-content:flex-start}
+html.tv3d .dwc .ytag{max-width:none}
+html.tv3d .dwc .ywho{justify-content:center}
+html.tv3d .dwc .ystamp{top:-330px;right:-30px}
+html.tv3d .dwc .ystamp.ytr2{top:-250px;bottom:auto;right:-30px}
+html.tv3d .dwc .ysheet{max-height:900px}
+html.tv3d .dwc .ygrid{grid-template-columns:1fr}html.tv3d .dwc .ycol{display:none}
+html.tv3d .dwc .yheads{zoom:1.45}
+html.tv3d .dwc .yrv .ypl:not(.ysmall *){width:320px}html.tv3d .dwc .yrv .ywho:not(.ysmall) .yfig,html.tv3d .dwc .yfkr .yfig{width:300px;height:400px}
+html.tv3d .dwc .yfkr{width:300px;right:-20px}
+html.tv3d .dwc .ypl .ynm{font-size:58px}
+html.tv3d .dwc .ylab{font-size:70px}
+html.tv3d .dwc .ytags .ytag{padding:26px 44px 26px 74px}html.tv3d .dwc .ytags .ytx{font-size:68px}html.tv3d .dwc .ytags small{font-size:50px}
+/* bigger people and words, so the couch can read who fell for what */
+.dwc .ypl .yfig,.dwc .yfkr .yfig{position:relative;overflow:visible}
+.dwc .yrv .yfig>*{transform:scale(1.75);transform-origin:50% 76%}
+.dwc .yrv .yfig>.lvav{transform:none}
+.dwc .yrv .ywho{gap:26px;min-height:390px;padding-top:80px}
+.dwc .yrv .ypl{width:250px}.dwc .yrv .ywho.ysmall .ypl{width:165px}.dwc .yrv .ywho.ysmall .yfig>*{transform:scale(1.4)}
+.dwc .ypl .ynm{font-size:44px;margin-top:8px;z-index:1}
+.dwc .yrv .ypts{position:absolute;top:-70px;font-size:58px;text-shadow:0 0 0 #fff,3px 3px 0 #fff,-2px -2px 0 #fff,3px -2px 0 #fff,-2px 3px 0 #fff;z-index:2}
+.dwc .ynone{font-size:88px;font-family:"Lilita One";line-height:1;transform:rotate(-2deg)}
+.dwc.ystill :is(.yfkr,.ypl){animation:none}
+.dwc .yfkr{position:absolute;right:20px;bottom:0;width:260px;animation:ywfkr .6s 1.5s cubic-bezier(.3,1.4,.5,1) both}
+.dwc .yfkr .yfig{width:260px;height:340px}.dwc .yfkr .yfig svg,.dwc .yfkr .yfig img{width:100%;height:100%;object-fit:contain}
+@keyframes ywfkr{from{transform:translateX(500px) rotate(12deg)}to{transform:none}}
+.dwc .yrv .ysheet{max-height:760px}
+.dwc .yrv .yby{font-size:52px}
+.dwc .ytag{flex-wrap:wrap;gap:4px 26px;max-width:1010px}.dwc .ytag small,.dwc .ytags.ysm small{font-size:38px}
+.dwc .ytags:not(.ysm) .ytag{padding:18px 44px 18px 70px}
 @keyframes ywpan{to{transform:translate(420px,420px)}}
 @keyframes ywdraw{to{stroke-dashoffset:0}}
 @keyframes ywwid{to{width:0}}
@@ -192,7 +239,38 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwph .ytools button.on{box-shadow:0 0 0 3px #f2b632;transform:translateY(-2px)}
 .dwph .ytools .yc{width:52px;padding:0;background:var(--c)}
 .dwph .ytools .ysz i{display:block;border-radius:50%;background:#23201c}
-.dwph .ydone{width:100%;margin-top:10px}
+.dwph .yend{display:flex;gap:10px;margin-top:14px}.dwph .yend .btn{flex:1 1 0;min-width:0;min-height:60px;margin:0;padding:0 8px}.dwph .yend .ydone{flex:1.7 1 0}
+.dwph .ytools{gap:10px;flex-wrap:nowrap;margin-top:12px}
+.dwph .ytools button{flex:1 1 0;min-width:0;height:60px;padding:0}
+.dwph .ytools .yc{width:auto}
+.dwph .ytools button.on{box-shadow:0 0 0 4px #f77fb4}
+/* one phone: only half the screen, so the tools stand beside the paper */
+html.tv3d .dwph:has(.ypad){display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-content:start;min-height:0;padding-bottom:8px}
+html.tv3d .dwph .ypt{grid-column:1/3}
+html.tv3d .dwph .ypad{grid-row:2/4;width:100%;min-width:0;max-width:calc(50vh - 92px);margin:0 0 0 auto}
+html.tv3d .dwph .ytools{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0;align-content:start}
+html.tv3d .dwph .ytools button{height:44px;grid-column:span 2}html.tv3d .dwph .ytools .yc{grid-column:span 3}
+html.tv3d .dwph .ysz i{zoom:.7}
+html.tv3d .dwph .yend{flex-direction:column;gap:8px;margin:0;justify-content:flex-end}
+html.tv3d .dwph .yend .btn{flex:0 0 auto;width:100%;min-height:42px;height:42px;font-size:16px}html.tv3d .dwph .yend .ydone{height:56px}
+@media (orientation:landscape){html.tv3d .dwph .ypad{max-width:calc(100vh - 92px)}}
+.dwph .yphart{width:min(100%,42vh);aspect-ratio:1;margin:0 auto 6px;background:#fffdf8;border-radius:6px;box-shadow:0 2px 0 #e2dccf,0 10px 24px rgba(80,60,30,.25);transform:rotate(-1.4deg);position:relative}
+.dwph .yphart:before,.dwph .yphart:after{content:"";position:absolute;top:-10px;width:70px;height:24px;background:rgba(236,214,160,.85)}
+.dwph .yphart:before{left:-18px;transform:rotate(-32deg)}.dwph .yphart:after{right:-18px;transform:rotate(30deg)}
+.dwph .yphart.sm{width:min(74%,32vh);margin:14px auto 14px}
+.dwph .yphart svg{width:100%;height:100%;padding:4%;box-sizing:border-box}
+.dwph .yphart path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dwph .yhow{margin:0 0 10px;font-size:19px;text-align:center}
+.dwph .wbx>.yphart:first-child{width:min(86%,42vh)!important;height:auto!important;max-width:none;max-height:none;margin-bottom:14px}
+.dwph .wbx.ywt{min-height:calc(100vh - 150px);justify-content:center;padding:14px 0}
+.dwph .ydrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:18px}
+.dwph .ydrow div{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:84px;opacity:.5}
+.dwph .ydrow i{position:relative;display:block;width:60px;height:60px;border-radius:50%;background:#fff;border:3px dashed #b9b0a4}
+.dwph .ydrow i .av{width:100%;height:100%;border-radius:50%;overflow:hidden;display:block}
+.dwph .ydrow i .av>*{width:100%;height:100%}
+.dwph .ydrow .on{opacity:1}.dwph .ydrow .on i{border:3px solid var(--pc)}
+.dwph .ydrow .on i:after{content:"✓";position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:#1fa65a;color:#fff;font:700 15px/24px sans-serif;text-align:center}
+.dwph .ydrow span{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
     document.head.appendChild(st);
   }
@@ -200,7 +278,13 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
   const PL = p => p.players || [],
     nm = (S, s) => (s === 'lavi' ? 'Lavi' : esc(S.names[s] || ''));
   const FC = {},
-    memo = (k, f) => FC[k] || (FC[k] = f());
+    /* kept once the 3D picture is really there; an empty frame that still waits for its picture is never kept */
+    memo = (k, f) => {
+      if (FC[k]) return FC[k];
+      const h = f();
+      if (!/data-c3[kw]=/.test(h)) FC[k] = h;
+      return h;
+    };
   const fig = (s, mood) =>
     memo('f' + s + (mood || '') + (L.names ? L.names[s] : ''), () =>
       s === 'lavi'
@@ -295,6 +379,27 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
     }
     return art;
   }
+  /* the same drawing on the phones: each phone asks for it once and keeps it */
+  const mine = { id: null, svg: '', asked: '', at: 0 };
+  const strokesSVG = ks =>
+    `<svg viewBox="0 0 ${AW} ${AW}">${ks.map(k => `<path d="${pathD(k.p)}" stroke="${esc(k.c)}" stroke-width="${+k.w || 10}"/>`).join('')}</svg>`;
+  function phoneArt(el, p) {
+    const box = el.querySelector('.yphart[data-art]');
+    if (!box) return;
+    if (mine.id === p.gid + ':' + p.artId) {
+      if (!box.firstChild) box.innerHTML = mine.svg;
+      return;
+    }
+    const want = p.gid + ':' + p.artId;
+    if (mine.asked === want && Date.now() - mine.at < 3000) return;
+    mine.asked = want;
+    mine.at = Date.now();
+    L.g('look');
+  }
+  const artBox = (p, cls) => (L.onePhone ? '' : `<div class="yphart ${cls || ''}" data-art="${p.artId}"></div>`);
+  /* who is finished, as a row of faces */
+  const doneRow = (S, list, done, me) =>
+    `<div class="ydrow">${list.map(s => `<div class="${done.includes(s) ? 'on' : ''}" style="--pc:var(--${s})"><i>${av(s)}</i><span>${s === me ? 'You' : nm(S, s)}</span></div>`).join('')}</div>`;
   const sheet = (tp, anim, by) => {
     const a = artSVG(tp);
     return `<div class="ysheet">${a ? (anim ? a.anim : a.still) : ''}${by || ''}</div>`;
@@ -401,17 +506,18 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
       const many = PL(p).length > 5;
       if (p.phase === 'round') {
         sfxOnce('r' + p.round + p.gid, 'whoosh');
+        for (const s of PL(p)) (fig(s, 'cheer'), fig(s, 'shocked')); // drawn ahead, for the reveals
         const m = p.round;
         return W(`${badge(S, p)}<div class="ymid" style="flex-direction:column;gap:50px"><div><div class="ybig">round ${WORD[m] || m}</div>${ul()}</div>
           <div class="ysub" style="font-size:52px">${m === 1 ? 'Everyone gets something weird to draw.' : 'New drawings. Everything is worth double!'}</div>
-          <div class="ycards"><div class="ycard" style="--r:-2deg;animation-delay:.5s"><b>1</b><span>Draw your secret prompt on your phone</span></div><div class="ycard" style="--r:1.5deg;animation-delay:.75s"><b>2</b><span>Write a fake title for each drawing. +${n(500 * m)} for each player you fool</span></div><div class="ycard" style="--r:-1deg;animation-delay:1s"><b>3</b><span>Find the actual title. +${n(500 * m)}, and the artist gets +${n(1000 * m)} too</span></div></div></div>`);
+          <div class="ycards"><div class="ycard" style="--r:-2deg;animation-delay:.5s"><b>1</b><span>Draw your secret prompt${L.onePhone ? '' : ' on your phone'}</span></div><div class="ycard" style="--r:1.5deg;animation-delay:.75s"><b>2</b><span>Write a fake title for each drawing. +${n(500 * m)} for each player you fool</span></div><div class="ycard" style="--r:-1deg;animation-delay:1s"><b>3</b><span>Find the actual title. +${n(500 * m)}, and the artist gets +${n(1000 * m)} too</span></div></div></div>`);
       }
       if (p.phase === 'draw' || p.phase === 'collect') {
         const d = p.drew || [],
           nw = popIn(d),
           col = p.phase === 'collect';
         return W(`${crayons(p)}${badge(S, p)}<div class="ymid" style="flex-direction:column;gap:30px"><div class="ybig">${col ? 'pencils down!' : 'time to draw!'}</div>
-          <div class="ysub" style="font-size:54px">${col ? 'Sending your drawings...' : "Your prompt is on your phone. Don't let anyone see it!"}</div></div>
+          <div class="ysub" style="font-size:54px">${col ? 'Sending your drawings...' : L.onePhone ? 'Draw your prompt on the paper below!' : "Your prompt is on your phone. Don't let anyone see it!"}</div></div>
           ${inkHeads(p, heads(S, p, PL(p), d, nw), PL(p), d)}${col ? '<div style="height:104px"></div>' : pencil(p)}`);
       }
       if (p.phase === 'show') {
@@ -424,7 +530,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         const w = p.wrote || [],
           nw = popIn(w);
         return W(
-          `${badge(S, p)}<div class="yhl ysm">what is it?</div><div class="ysub">Make up a title for this drawing on your phone</div><div class="ymid">${sheet(tp, false)}</div>${heads(S, p, PL(p), w, nw, p.artist)}${pencil(p)}`,
+          `${badge(S, p)}<div class="yhl ysm">what is it?</div><div class="ysub">${L.onePhone ? 'Make up a title for this drawing' : 'Make up a title for this drawing on your phone'}</div><div class="ymid">${sheet(tp, false)}</div>${heads(S, p, PL(p), w, nw, p.artist)}${pencil(p)}`,
         );
       }
       if (p.phase === 'pick') {
@@ -448,10 +554,10 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         const truth = c.kind === 'truth',
           who = c.who || [];
         sfxOnce('rv' + key, truth ? 'right' : 'whoosh');
-        const ws = who
+        const ws = (truth && !who.length ? PL(p).filter(s => s !== p.artist) : who)
           .map(
             (s, i) =>
-              `<div class="ypl" style="--pc:var(--${s});animation-delay:${500 + i * 170}ms"><div class="yfig">${fig(s, truth ? 'cheer' : 'shocked')}</div><span class="ynm">${nm(S, s)}</span>${truth ? `<span class="ypts" style="animation-delay:${900 + i * 170}ms">+${n(500 * p.mult)}</span>` : ''}</div>`,
+              `<div class="ypl" style="--pc:var(--${s});animation-delay:${500 + i * 170}ms"><div class="yfig">${fig(s, truth && who.length ? 'cheer' : 'shocked')}</div><span class="ynm">${nm(S, s)}</span>${truth && who.length ? `<span class="ypts" style="animation-delay:${900 + i * 170}ms">+${n(500 * p.mult)}</span>` : ''}</div>`,
           )
           .join('');
         const stamp = truth
@@ -459,10 +565,14 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
             ? `<div class="ystamp ytr2" style="animation-delay:1.8s">${nm(S, p.artist)} +${n(1000 * p.mult * who.length)}<em>for drawing it</em></div>`
             : ''
           : `<div class="ystamp ${c.kind === 'lavi' ? 'ylv' : ''}">${label(S, c)}${c.kind !== 'lavi' ? `<em>+${n(500 * p.mult * who.length)}</em>` : ''}</div>`;
-        return W(`${badge(S, p)}<div class="yrv"><div class="ymid">${sheet(tp, false)}</div><div class="yrt">${stamp}
+        /* whoever made up the title walks in to take the credit */
+        const faker =
+          truth || c.kind === 'lavi' ? '' : `<div class="yfkr"><div class="yfig">${fig(c.kind, 'cheer')}</div></div>`;
+        const by = truth ? `<span class="yby">by ${nm(S, p.artist)}</span>` : '';
+        return W(`${badge(S, p)}<div class="yrv"><div class="ymid">${sheet(tp, false, by)}</div><div class="yrt">${stamp}
           <span class="ylab ${truth ? 'yact' : ''}">${truth ? 'the actual title' : who.length === 1 ? 'one player picked' : who.length + ' players picked'}</span>
           <div class="ybt"${c.text.length > 30 ? ` style="font-size:${c.text.length > 44 ? 78 : 98}px"` : ''}>${esc(c.text)}</div>
-          <div class="ywho ${who.length > 4 ? 'ysmall' : ''}">${ws}</div>${truth && !who.length ? '<div class="ynone">Nobody found it!</div>' : ''}</div></div>`);
+          ${truth && !who.length ? '<div class="ynone">Nobody found it!</div>' : ''}<div class="ywho ${(who.length || PL(p).length - 1) > 4 ? 'ysmall' : ''}">${ws}</div>${faker}</div></div>`);
       }
       if (p.phase === 'tally') {
         const ch = (p.ch || []).map((c, i) => ({ c, i })),
@@ -513,20 +623,31 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
       const W = h => {
           el.__k = null;
           paint(el, `<div class="dwph">${h}</div>`);
+          phoneArt(el, p);
         },
-        wait = (b, s, x) =>
-          W(`<div class="wbx">${L.laviSVG('idle', 'auto')}<b>${b}</b>${x || ''}${s ? `<span>${s}</span>` : ''}</div>`);
+        wait = (b, s, x, pic, row) =>
+          W(
+            `<div class="wbx ywt">${pic && !L.onePhone ? pic : L.laviSVG('idle', 'auto')}<b>${b}</b>${x || ''}${s ? `<span>${s}</span>` : ''}${row || ''}</div>`,
+          );
       if (p.over)
         return W(
           `<div class="wbx"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'Tie game' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       if (!PL(p).includes(me)) return wait('Watch the TV', 'Scribble Party is on');
+      const others = PL(p).filter(s => s !== p.artist);
       const stand = `${ORD[place(p, me) - 1]} place · ${n(p.scores[me])} points`;
       if (p.phase === 'start' || p.phase === 'round')
         return wait(`Round ${p.round || 1}`, p.round > 1 ? stand : 'Look at the TV');
       if (p.phase === 'draw' || p.phase === 'collect') {
         const key = p.gid + ':' + p.round;
-        if (pv.sent || pad.sent === key) return wait('Masterpiece sent!', 'Watch the TV while the others finish');
+        if (pv.sent || pad.sent === key)
+          return wait(
+            'Masterpiece sent!',
+            'Watch the TV while the others finish',
+            '',
+            pad.key === key && pad.strokes.length ? `<div class="yphart">${strokesSVG(pad.strokes)}</div>` : '',
+            doneRow(S, PL(p), p.drew || [], me),
+          );
         if (p.phase === 'collect') {
           pad.send(key);
           return wait('Pencils down!', 'Sending your drawing');
@@ -534,10 +655,10 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         if (el.__k === key && el.querySelector('.ypad canvas')) return;
         el.__k = key;
         const cols = pv.cols || ['#1E2233', '#E8344E'];
-        el.innerHTML = `<div class="dwph"><div class="ypt"><small>Draw</small><b>${esc(pv.prompt || '')}</b><span class="ytm"><b data-dl="${p.dl}"></b>s</span></div>
+        el.innerHTML = `<div class="dwph"><div class="ypt"><small>Draw</small><b>${esc(pv.prompt || '')}</b><span class="ytm"><b data-dl="${p.dl}"></b><small>sec</small></span></div>
           <div class="ypad"><canvas></canvas></div>
-          <div class="ytools">${cols.map((c, i) => `<button class="yc ${i === 0 ? 'on' : ''}" data-a="dw-col" data-c="${c}" style="--c:${c}" aria-label="Color ${i + 1}"></button>`).join('')}${SZ.map((z, i) => `<button class="ysz ${i === 0 ? 'on' : ''}" data-a="dw-sz" data-i="${i}" aria-label="${i ? 'Thick' : 'Thin'}"><i style="width:${8 + i * 10}px;height:${8 + i * 10}px"></i></button>`).join('')}<button data-a="dw-undo">Undo</button></div>
-          <button class="btn pink ydone" data-a="dw-done">I'm done</button></div>`;
+          <div class="ytools">${cols.map((c, i) => `<button class="yc ${i === 0 ? 'on' : ''}" data-a="dw-col" data-c="${c}" style="--c:${c}" aria-label="Color ${i + 1}"></button>`).join('')}${SZ.map((z, i) => `<button class="ysz ${i === 0 ? 'on' : ''}" data-a="dw-sz" data-i="${i}" aria-label="${['Thin', 'Thick', 'Extra thick'][i]}"><i style="width:${8 + i * 9}px;height:${8 + i * 9}px"></i></button>`).join('')}</div>
+          <div class="yend"><button class="btn ghost" data-a="dw-undo">Undo</button><button class="btn ghost" data-a="dw-clear">Clear</button><button class="btn pink ydone" data-a="dw-done">I'm done</button></div></div>`;
         pad.init(el.querySelector('canvas'), key, cols[0]);
         return;
       }
@@ -547,11 +668,20 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
             'This is your drawing!',
             p.phase === 'write' ? 'Everyone is writing fake titles for it. Sit back.' : 'Look at the TV',
             `<span class="tkx">${esc(pv.myPrompt || '')}</span>`,
+            artBox(p),
+            p.phase === 'write' ? doneRow(S, others, p.wrote || [], me) : '',
           );
         if (p.phase === 'show') return wait('What is it?', 'Look at the drawing on the TV');
-        if (pv.fake) return wait('Title locked in', 'Watch the TV', `<span class="tkx">${esc(pv.fake)}</span>`);
+        if (pv.fake)
+          return wait(
+            'Title locked in',
+            'Watch the TV',
+            `<span class="tkx">${esc(pv.fake)}</span>`,
+            artBox(p),
+            doneRow(S, others, p.wrote || [], me),
+          );
         return W(
-          `<div class="tm"><b data-dl="${p.dl}"></b> seconds</div><p class="hs">what is it? make up a title</p><p style="margin:0 0 10px;font-size:19px">Look at the drawing on the TV. Write a title that sounds like the real one.</p><form data-form="dw" class="dgform"><input id="dwin" class="field" maxlength="${pv.limit || 45}" autocomplete="off" placeholder="a very believable title..." enterkeyhint="send"><div class="row"><button type="button" class="btn ghost" data-a="dw-sug">✏️ Title for me</button><button class="btn pink">Send</button></div></form>`,
+          `<div class="tm"><b data-dl="${p.dl}"></b> seconds</div><p class="hs">what is it? make up a title</p>${artBox(p, 'sm')}<p class="yhow">Write a title that sounds like the real one.</p><form data-form="dw" class="dgform"><input id="dwin" class="field" maxlength="${pv.limit || 45}" autocomplete="off" placeholder="a very believable title..." enterkeyhint="send"><div class="row"><button type="button" class="btn ghost" data-a="dw-sug">✏️ Title for me</button><button class="btn pink">Send</button></div></form>`,
         );
       }
       if (p.phase === 'pick') {
@@ -560,10 +690,19 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
             'They are guessing your drawing',
             'Fingers crossed',
             `<span class="tkx">${esc(pv.myPrompt || '')}</span>`,
+            artBox(p),
+            doneRow(S, others, p.picked || [], me),
           );
-        if (pv.pick != null) return wait('Locked in', 'Watch the TV');
+        if (pv.pick != null)
+          return wait(
+            'Locked in',
+            'Watch the TV',
+            `<span class="tkx">${esc(((p.ch || [])[pv.pick] || {}).text || '')}</span>`,
+            artBox(p),
+            doneRow(S, others, p.picked || [], me),
+          );
         return W(
-          `<div class="tm"><b data-dl="${p.dl}"></b> seconds</div><p class="hs">find the actual title</p><div class="ybl">${(p.ch || []).map((c, i) => (i === pv.mine ? '' : `<button data-a="dw-pick" data-i="${i}">${esc(c.text)}</button>`)).join('')}</div>`,
+          `<div class="tm"><b data-dl="${p.dl}"></b> seconds</div><p class="hs">find the actual title</p>${artBox(p, 'sm')}<div class="ybl">${(p.ch || []).map((c, i) => (i === pv.mine ? '' : `<button data-a="dw-pick" data-i="${i}">${esc(c.text)}</button>`)).join('')}</div>`,
         );
       }
       if (['reveal', 'tally'].includes(p.phase)) {
@@ -573,7 +712,8 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         const shown = (p.ch || [])
           .map((c, i) => ({ c, i }))
           .filter(x => x.c.kind && x.c.kind !== 'truth' && x.i !== mine);
-        return W(`<p class="hs">${p.phase === 'reveal' ? 'watch the TV' : pts ? `+${n(pts)} this drawing` : 'no points this time'}</p>${p.phase === 'tally' ? `<p style="margin:0 0 6px;font-size:19px">${stand}</p>` : ''}
+        if (L.onePhone && !shown.length && p.phase === 'reveal') return wait('Who picked what?', 'Watch the TV');
+        return W(`<p class="hs">${p.phase === 'reveal' ? 'watch the TV' : pts ? `+${n(pts)} this drawing` : 'no points this time'}</p>${p.phase === 'tally' ? `<p style="margin:0 0 6px;font-size:19px">${stand}</p>` : ''}${artBox(p, 'sm')}
           ${shown.length ? `<p class="hs">like the titles you loved</p><div class="ybl">${shown.map(({ c, i }) => `<button class="like ${liked.includes(i) ? 'on' : ''}" data-a="dw-like" data-i="${i}"><span>${esc(c.text)}</span><i>${liked.includes(i) ? '👍' : 'LIKE'}</i></button>`).join('')}</div>` : ''}`);
       }
       if (p.phase === 'scores' || p.phase === 'podium')
@@ -601,6 +741,14 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
         pad.strokes.pop();
         pad.redraw();
         pad.save();
+      }
+      if (a === 'dw-clear') {
+        if (!pad.strokes.length) return;
+        pad.strokes = [];
+        pad.total = 0;
+        pad.redraw();
+        pad.save();
+        L.sfx && L.sfx('whoosh');
       }
       if (a === 'dw-done') {
         if (!pad.strokes.length) {
@@ -636,6 +784,12 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
       }
     },
     phMsg(m) {
+      if (m.t === 'drawart') {
+        mine.id = mine.asked.replace(/:\d+$/, ':' + m.artId);
+        mine.svg = strokesSVG(m.art || []);
+        const box = document.querySelector(`.yphart[data-art="${m.artId}"]`);
+        if (box) box.innerHTML = mine.svg;
+      }
       if (m.t === 'drawsug') {
         const i = document.getElementById('dwin');
         if (i) {
@@ -652,7 +806,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
   });
 
   /* the drawing pad: everyone draws at once, nothing goes to the TV until it is sent */
-  const SZ = [10, 22],
+  const SZ = [10, 20, 30],
     MAXP = 3900,
     MAXT = 56000;
   function sizeCanvas(cv) {

@@ -43,6 +43,34 @@ if (
   const say = b =>
     !b ? '' : b.back ? 'Rolled back' : b.v === 100 ? '100!' : b.net ? `Off the net, ${b.v}` : String(b.v);
 
+  /* the target as a small picture, with a numbered ball where each one landed (TV card, phone pad and phone pages) */
+  const targetPic = (balls, col, last) => {
+    const ring = (r, fill) => `<circle r="${r * 1000}" fill="${fill}" stroke="#fff" stroke-width="7"/>`;
+    const num = (t, y, x) =>
+      `<text x="${x || 0}" y="${-y * 1000 + 16}" font-size="46" stroke="#2a1238" stroke-width="9">${t}</text>`;
+    const cup = side =>
+      `<circle cx="${side * HOLE.cup.x * 1000}" cy="${-HOLE.cup.y * 1000}" r="50" fill="#0b0610" stroke="#ffd84a" stroke-width="14"/>${num(100, HOLE.cup.y - 0.09, side * HOLE.cup.x * 1000)}`;
+    const marks = (balls || [])
+      .map((b, i) =>
+        b.back
+          ? ''
+          : `<g class="sbmk${last && i === balls.length - 1 ? ' new' : ''}" style="--pc:${col}" transform="translate(${b.x * 1000} ${-b.y * 1000})"><circle r="33" fill="var(--pc)" stroke="#fff" stroke-width="8"/><text y="13" font-size="38">${i + 1}</text></g>`,
+      )
+      .join('');
+    return `<svg class="sbpic" viewBox="-370 -400 740 700" aria-hidden="true"><rect x="-366" y="-396" width="732" height="692" rx="52" fill="#3b1d52" stroke="#fff" stroke-width="8"/>${ring(HOLE.r20, '#e0408a')}${ring(HOLE.r30, '#ffb627')}${ring(HOLE.r40, '#3dc6f0')}${ring(HOLE.r50, '#7bd34d')}${num(50, 0)}${num(40, 0.0875)}${num(30, 0.1525)}${num(20, 0.2175)}${num(10, -0.05, -308)}${num(10, -0.05, 308)}${cup(-1)}${cup(1)}${marks}</svg>`;
+  };
+  const turnTotal = balls => balls.reduce((sum, b) => sum + b.v, 0);
+  /* what the player rolling now is chasing: only said in the last turn, and only while it can still be done */
+  const chase = p => {
+    const cur = p.P[p.cur],
+      others = p.P.filter(s => s !== cur);
+    if (p.frame < p.frames - 1 || !others.length) return '';
+    const need = Math.max(...others.map(s => p.scores[s])) - p.scores[cur] + 10,
+      left = 3 - p.balls.length;
+    if (need <= 0) return 'In the lead!';
+    return left > 0 && need <= left * 100 ? `${need} more takes the lead` : '';
+  };
+
   if (!document.getElementById('sb-css')) {
     const st = document.createElement('style');
     st.id = 'sb-css';
@@ -70,6 +98,17 @@ if (
 .sbsetup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 70px;border-radius:40px;background:rgba(255,248,236,.95);color:#2a1238;box-shadow:0 18px 60px rgba(0,0,0,.45);animation:sbup2 .45s both}
 .sbsetup h1{font-size:96px;margin:0;font-weight:900;color:#e0408a;-webkit-text-stroke:3px #fff}.sbsetup p{font-size:30px;font-weight:700;margin:0;text-align:center}
 .sbsetup .ppl{display:flex;gap:16px}.sbsetup .ppl .fig{width:110px;height:150px}.sbsetup .ppl div{text-align:center;font-weight:900;font-size:22px}
+.sbpic{display:block;width:100%;height:auto}.sbpic text{fill:#fff;font-weight:900;font-family:Fredoka,ui-rounded,system-ui,sans-serif;text-anchor:middle;paint-order:stroke fill;stroke-linejoin:round}
+.sbmk circle{transform-box:fill-box}.sbmk.new circle{animation:sbmk .45s cubic-bezier(.3,1.7,.5,1)}
+.sbcard{position:absolute;right:44px;bottom:44px;width:320px;padding:16px 16px 14px;border-radius:30px;background:rgba(255,255,255,.96);color:#2a1238;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;font-weight:900;animation:sbcard .45s cubic-bezier(.3,1.4,.5,1)}
+.sbcard .sbrow{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.sbcard .sbrow span{flex:1;padding:6px 0;border-radius:14px;background:#efe2f5;font-size:34px;line-height:1.15}
+.sbcard .sbrow span.wait{color:transparent;box-shadow:inset 0 0 0 4px #d9c6e4;background:none}
+.sbcard p{margin:10px 0 0;font-size:27px;line-height:1.15;color:#c2337a}
+.sbburst{position:absolute;left:50%;top:50%}.sbburst i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:8px;background:var(--c);animation:sbburst .95s cubic-bezier(.1,.7,.4,1) both}
+.sbtally .sbsay{display:grid;place-items:center;font-size:40px;font-weight:900;color:#c2337a;padding:0 14px 0 6px}
+@keyframes sbmk{from{transform:scale(3)}}@keyframes sbcard{from{transform:translateX(120%)}}
+@keyframes sbburst{from{transform:none;opacity:1}70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.5);opacity:0}}
 @keyframes sbin{from{transform:translateX(-110%)}}@keyframes sbup{from{transform:translate(-50%,60px);opacity:0}}@keyframes sbup2{from{transform:translate(-50%,-40%);opacity:0}}
 @keyframes sbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes sbswing{0%,100%{transform:rotate(35deg)}50%{transform:rotate(-35deg)}}
 
@@ -81,7 +120,19 @@ if (
 .sbstrip i{position:absolute;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:rgba(80,40,10,.35)}
 .sbstrip em{position:absolute;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,#3a2a1a);transition:left .15s}
 .sbc .skpad{--sk1:#ffb627;--sk2:#e08a00;--sk3:#9a5c00;color:#2a1238;flex:1;min-height:170px}
-.sbres{width:150px;margin:0 auto 6px}
+.sbc .skpad{position:relative;overflow:hidden}
+.sbart{position:absolute;inset:0;pointer-events:none}
+.sbart .sbway{position:absolute;left:50%;top:0;bottom:0;width:78%;transform:translateX(-50%);background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.26));clip-path:polygon(34% 0,66% 0,100% 100%,0 100%)}
+.sbart .sbpic{position:absolute;left:50%;top:14px;width:min(56%,26vh);transform:translateX(-50%)}
+.sbart em{position:absolute;left:calc(50% + var(--lane,0)*9%);bottom:112px;width:66px;height:66px;margin-left:-33px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 45%,#2a1238);box-shadow:0 8px 14px rgba(60,10,40,.4);transform:translateY(var(--dy,0));transition:left .15s}
+.sbart em:before{content:"";position:absolute;left:50%;bottom:calc(100% + 12px);width:34px;height:64px;margin-left:-17px;background:linear-gradient(transparent,rgba(255,255,255,.95));clip-path:polygon(50% 0,100% 34%,68% 34%,68% 100%,32% 100%,32% 34%,0 34%);animation:sbup3 1.1s ease-in-out infinite}
+.skpad.dn .sbart em:before{opacity:0}
+.sbc .skpad:not(.sbflat){align-items:flex-end;justify-content:center;padding-bottom:16px;text-align:center}
+.sbc .skpad:not(.sbflat)>.skgrip{display:none}
+.skpad.sbflat .sbart{display:none}
+.sbres{width:min(66vw,34vh);margin:0 auto 6px}
+.sbgap{width:min(48vw,24vh);margin:0 auto 4px}
+@keyframes sbup3{0%,100%{transform:translateY(8px);opacity:.55}50%{transform:translateY(-8px);opacity:1}}
 .sblist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.sblist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.sblist div b{margin-left:auto}.sblist .av{width:30px;height:30px}
 `;
     document.head.appendChild(st);
@@ -1458,8 +1509,16 @@ if (
     else if (ph === 'tally' || ph === 'end') camTo([0, 1.78, 0.78], [0, 1.36, -0.45]);
     else if (ph === 'roll') camTo([0, 1.8, 0.98], [0, 1.4, -0.45]); /* close on the rings */
     else if (window.GamePlayers3d && GamePlayers3d.ready) {
-      camTo([-0.05, 1.9, 5.0], [0, 0.84, -0.3]);
-      W.fovT = ph === 'aim' ? 40 : 55;
+      if (ph !== 'aim') {
+        camTo([-0.05, 1.9, 5.0], [0, 0.84, -0.3]);
+        W.fovT = 55;
+      } else if (W.cam.aspect > 1.2) {
+        camTo([0.3, 1.98, 4.95], [-0.02, 1.02, -0.4]); // over your shoulder, with the rings as big as the ball allows
+        W.fovT = 33;
+      } else {
+        camTo([0, 1.86, 4.1], [0, 1.02, -0.4]);
+        W.fovT = 40;
+      }
     } else camTo(AIMC, AIML); /* step back so you stand behind the ball, beside the lane */
     W.F.hideAll();
     if (
@@ -1474,7 +1533,7 @@ if (
         ph === 'turn' ? 'wave' : 'idle',
         ph === 'turn' ? { h: 1.45 } : { h: 1.45, yaw: Math.PI /* solid */ },
       );
-      if (g) g.position.set(ph === 'turn' ? -0.2 : -1, 0, ph === 'turn' ? 3.1 : 3.3);
+      if (g) g.position.set(ph === 'turn' ? -0.2 : -0.56, 0, ph === 'turn' ? 3.1 : 2.75);
     }
     if (ph === 'roll' && window.GamePlayers3d) {
       clearTimeout(W.g3to);
@@ -1496,6 +1555,13 @@ if (
     }
     W = null;
   }
+  /* a handful of paper bits flying out from behind a good score */
+  const burst = v =>
+    `<span class="sbburst">${Array.from({ length: v === 100 ? 22 : 12 }, (_, i) => {
+      const angle = i * 2.4,
+        far = 150 + ((i * 67) % 190);
+      return `<i style="--c:${['#ffd84a', '#5be0ff', '#ff5fa2', '#7bd34d'][i % 4]};--x:${Math.round(Math.cos(angle) * far * 1.4)}px;--y:${Math.round(Math.sin(angle) * far)}px"></i>`;
+    }).join('')}</span>`;
   function hud(S) {
     const p = S.pub,
       cur = p.P[p.cur];
@@ -1525,27 +1591,53 @@ if (
       done = (W && W.roll && W.roll.sunk) || (W && W.roll && W.roll.done) || (W && !W.roll);
 
     const fig = ''; // the player is the character: nobody stands beside the lane
+    const shown = done || p.phase !== 'roll' ? p.balls : p.balls.slice(0, -1),
+      col = colOf(S, cur),
+      goal =
+        p.phase === 'tally'
+          ? ''
+          : chase({
+              ...p,
+              balls: shown,
+              scores: { ...p.scores, [cur]: p.scores[cur] - (shown.length < p.balls.length ? last.v : 0) },
+            }),
+      card = L.onePhone
+        ? ''
+        : `<div class="sbcard">${targetPic(shown, col, p.phase === 'roll')}<div class="sbrow">${[0, 1, 2].map(i => (shown[i] ? `<span>${shown[i].v}</span>` : '<span class="wait">0</span>')).join('')}</div>${goal ? `<p>${goal}</p>` : ''}</div>`;
     if (p.phase === 'turn') return (SB || ban + board) + fig;
     if (p.phase === 'aim')
       return (
         (SB || ban + board) +
         fig +
-        `<div class="sbprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Hold the big button and roll the ball'}</div>`
+        card +
+        (p.frame + p.ball > 0 && !(W && W.hold) && !(S.seats[cur] && S.seats[cur].bot)
+          ? ''
+          : `<div class="sbprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${W && W.hold ? 'go' : ''}"><span class="ph"></span>${W && W.hold ? 'Roll it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Hold the big button and roll the ball'}</div>`)
       );
     if (p.phase === 'roll' && last)
       return (
         (SB || ban + board) +
         fig +
-        (done && !(window.TurnBanner && last.v > 0 && last.v < 100 && !last.back && !last.net)
-          ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${esc(say(last))}</div>`
+        card +
+        (done
+          ? `<div class="sbpop ${last.back ? 'back' : last.v === 100 ? 'big' : last.v <= 20 ? 'small' : ''}">${last.v >= 40 ? burst(last.v) : ''}${esc(say(last))}</div>`
           : '')
       );
     if (p.phase === 'tally') {
-      const tot = p.balls.reduce((a, b) => a + b.v, 0);
+      const tot = turnTotal(p.balls),
+        praise =
+          p.best && p.k > 3 && tot >= Math.max(...p.P.map(s => p.best[s] || 0))
+            ? 'Best turn yet!'
+            : tot >= 150
+              ? 'Wow!'
+              : tot >= 100
+                ? 'Great turn!'
+                : '';
       return (
         (SB || ban + board) +
         fig +
-        `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b></div>`
+        card +
+        `<div class="sbtally">${p.balls.map((b, i) => `<span><small>ball ${i + 1}</small>${b.v}</span>`).join('')}<b>${tot}</b>${praise ? `<span class="sbsay">${praise}</span>` : ''}</div>`
       );
     }
     return board;
@@ -1671,15 +1763,14 @@ if (
           el.__sbk = last.k;
           if (last.v >= 50) L.buzz && L.buzz([40, 50, 40, 50, 120]);
         }
-        const mood = !last ? 'happy' : last.back || last.v <= 10 ? 'sad' : last.v >= 40 ? 'cheer' : 'happy';
         return paint(
           el,
-          `<div class="waitbox"><div class="sbres">${L.fig(me, mood)}</div><b>${esc(last ? (last.back ? 'Rolled back' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it rolled for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`,
+          `<div class="waitbox"><div class="sbres">${L.onePhone ? '' : targetPic(p.balls, colOf(S, me), true)}</div><b>${esc(last ? (last.back ? 'Rolled back' : last.v + ' points') : '')}</b><span>${esc(last && last.th && last.th.auto ? 'Time ran out, so it rolled for you' : feel(last))}</span><span>${p.scores[me]} total</span></div>`,
         );
       }
       return paint(
         el,
-        `<div class="waitbox"><b>${nm(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span><div class="sblist">${rank}</div></div>`,
+        `<div class="waitbox"><b>${nm(S, cur)} is rolling</b><span>Turn ${Math.min(p.frame + 1, p.frames)} of ${p.frames}</span>${L.onePhone ? '' : `<div class="sbgap">${targetPic(p.phase === 'roll' && last && Date.now() - el.callShownAt < 2300 ? p.balls.slice(0, -1) : p.balls, colOf(S, cur))}</div>`}<div class="sblist">${rank}</div></div>`,
       );
     },
     act(a, b) {
@@ -1732,7 +1823,7 @@ if (
       el.__hk = null;
       el.innerHTML = `<div class="sbc" style="--pc:${colOf(S, me)}"><div class="sbhd"><b>Ball ${p.ball + 1} of 3</b><span>${p.scores[me]} points</span></div>
         <div class="sblane"><button data-sbl="-1" aria-label="Move left">◀</button><div class="sbstrip">${[-2, -1, 0, 1, 2].map(v => `<i style="left:${50 + v * 20}%"></i>`).join('')}<em></em></div><button data-sbl="1" aria-label="Move right">▶</button></div>
-        <div class="skpad g2"><i class="skgrip">${K.GRIP ? K.GRIP.remote : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="sbmoh"></div></div>`;
+        <div class="skpad g2${L.onePhone ? ' sbflat' : ''}"><div class="sbart"><div class="sbway"></div>${targetPic(p.balls, colOf(S, me))}<em></em></div><i class="skgrip">${K.GRIP ? K.GRIP.remote : ''}</i><div><b></b><span></span></div></div><div class="skfeel"></div><div class="sbmoh"></div></div>`;
       bind(el, S, me);
     }
     const lb = el.querySelector('.skpad b'),
@@ -1740,8 +1831,8 @@ if (
     if (lb.textContent !== lt) lb.textContent = lt;
     const tip = el.querySelector('.skpad span'),
       t = K.MO.ok
-        ? 'Hold the phone like a remote, thumb here, phone up. Swing back, roll forward underhand and let go. Harder rolls farther.'
-        : 'Hold and swipe up. A medium swipe lands in the middle.';
+        ? 'Thumb here, phone up. Swing back, then roll it underhand and let go.'
+        : 'A medium swipe lands in the middle.';
     if (tip.textContent !== t) tip.textContent = t;
     const mh = el.querySelector('.sbmoh'),
       mr = K.motionRow('roll');
@@ -1755,9 +1846,11 @@ if (
     if (lane == null) {
       lane = +Saved.get(LANEK) || 0;
     }
-    const em = el.querySelector('.sbstrip em'),
+    const pad = el.querySelector('.skpad'),
+      em = el.querySelector('.sbstrip em'),
       show = () => {
         em.style.left = 50 + lane * 20 + '%';
+        pad.style.setProperty('--lane', lane);
       };
     const set = v => {
       lane = clamp(Math.round(v), -2, 2);
@@ -1769,8 +1862,21 @@ if (
     el.querySelectorAll('[data-sbl]').forEach(b => b.addEventListener('click', () => set(lane + +b.dataset.sbl)));
     show();
     L.g('lane', { v: lane });
+    /* the ball on the button follows your thumb, and rolls away when you let go */
+    let downY = null;
+    const ballY = y => pad.style.setProperty('--dy', y + 'px');
+    pad.addEventListener('pointerdown', e => (downY = e.clientY));
+    pad.addEventListener(
+      'pointermove',
+      e => downY != null && ballY(Math.max(-pad.clientHeight * 0.5, Math.min(24, e.clientY - downY))),
+    );
+    for (const done of ['pointerup', 'pointercancel'])
+      pad.addEventListener(done, () => {
+        downY = null;
+        ballY(0);
+      });
     const fb = el.querySelector('.skfeel');
-    K.pad(el.querySelector('.skpad'), {
+    K.pad(pad, {
       game: 'skee',
       v2: !!K.readSwing2,
       lo: 110,

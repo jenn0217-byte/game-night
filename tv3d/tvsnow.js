@@ -116,7 +116,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snrend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #F2559A;border-radius:34px;padding:30px 54px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);animation:snin .4s both;min-width:560px;max-width:1300px}
 .snrend h2{margin:0 0 6px;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:64px;color:#FFC1DA;line-height:1.05}
 .snrend p{margin:0 0 18px;font-size:26px;font-weight:700;opacity:.9}
-.snrend .who{display:flex;justify-content:center;gap:16px;margin:8px 0 18px}:root .snrend .who .av{width:96px!important;height:96px!important;box-shadow:0 0 0 6px var(--pc,#fff);border:0!important;box-sizing:border-box}
+.snrend .who{display:flex;justify-content:center;gap:16px;margin:8px 0 18px}.snrend .snfull{display:block;width:190px;height:250px}.snrend .snfull>*{width:100%;height:100%}:root .snrend .who .av{width:190px!important;height:190px!important;box-shadow:0 0 0 6px var(--pc,#fff);border:0!important;box-sizing:border-box}
 .snrend .tbl{display:flex;justify-content:center;gap:14px;flex-wrap:nowrap}.snrend .tbl div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:999px;padding:5px 14px 5px 6px;font-size:22px;font-weight:700}
 .snrend .tbl b{font-family:"Lavi Display",ui-rounded,sans-serif;color:#FFC1DA;font-weight:400;letter-spacing:2px}
 .snset{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(#2b2a4a,#171722);border:6px solid #F2559A;border-radius:34px;padding:34px 60px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.5);min-width:760px}
@@ -155,6 +155,58 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
 .snmeter u{position:absolute;top:0;bottom:0;background:rgba(80,230,140,.8);text-decoration:none}.snmeter i{position:absolute;left:0;top:0;bottom:0;background:#fff;width:0}
 .snfeel{font-size:15px;font-weight:900;text-align:center;min-height:20px}
 .snwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:10px}.snwait b{font-size:26px}.snwait span{font-size:16px;font-weight:700;opacity:.85}
+.snleft{display:flex;flex-direction:column;gap:8px;width:min(86vw,340px);margin-top:10px}.snleft div{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:8px 14px;box-shadow:0 3px 10px rgba(60,20,50,.12)}
+.snleft .ht{display:flex;gap:4px;margin-left:auto;opacity:1}.snleft .ht i{width:20px;height:18px;background:#ff4f7b;clip-path:path("M10 18 L1.5 9.5 A5 5 0 0 1 10 3 A5 5 0 0 1 18.5 9.5Z");opacity:.2}.snleft .ht i.on{opacity:1}
+:root .snleft .av{width:44px!important;height:44px!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--pc)}
+.snsplat{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.snsplat i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:radial-gradient(circle at 40% 35%,#fff 40%,#e3efff 72%,#c4daf5);border-radius:47% 53% 58% 42%/52% 44% 56% 48%;filter:drop-shadow(0 4px 6px rgba(40,70,120,.28));animation:snslide 1.7s cubic-bezier(.5,0,.8,.6) both;animation-delay:var(--d)}
+@keyframes snslide{0%{transform:scale(0)}9%{transform:scale(1.12)}14%,45%{transform:none;opacity:1}100%{transform:translateY(46vh) scale(.8,1.25);opacity:0}}
+/* the throw button when it can't throw: white with the reason in dark words, and Duck asks to be held */
+html.ph:root:root body .snthrow.why {
+  opacity: 1 !important;
+  background: #fff !important;
+  box-shadow: 0 6px 0 #f3c9dc !important;
+}
+html.ph:root:root body #gm .snthrow.why :is(b, span) {
+  color: #2a2d3a !important;
+}
+html.ph body .snthrow.why .snmeter {
+  display: none;
+}
+html.ph body .snc.empty .snduck:not(.dn) {
+  animation: snduck-ask 1s ease-in-out infinite alternate;
+}
+@keyframes snduck-ask {
+  to {
+    background: #ffd3e4;
+    transform: scale(1.03);
+  }
+}
+/* how the throw went: a pill you can read at a glance */
+html.ph:root:root body #gm .snfeel:not(:empty) {
+  align-self: center;
+  padding: 6px 18px !important;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2d3a !important;
+  font-size: 18px !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.14);
+}
+html.ph:root:root body #gm .snfeel[data-k='good']:not(:empty) {
+  background: #1e9e5a;
+  color: #fff !important;
+}
+html.ph:root:root body #gm .snfeel[data-k='bad']:not(:empty) {
+  background: #c8264f;
+  color: #fff !important;
+}
+/* one phone: hearts and snowballs stand with each name, so the row of tiny score chips is not needed */
+html.tv3d body #tvstage .snboard {
+  display: none !important;
+}
+html.tv3d body #tvstage .snlab .ht {
+  display: flex !important;
+}
 .snopt{display:flex;flex-direction:column;gap:14px;margin:12px 0}.snopt div{display:flex;flex-direction:column;gap:6px}.snopt label{font-weight:900;font-size:15px}
 .snseg{display:flex;gap:6px}.snseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:16px;background:rgba(127,127,127,.15);color:inherit}.snseg button.on{background:#3c9be0;color:#fff}
 `;
@@ -709,19 +761,45 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         g = cam.__g || (cam.__g = [x, z]);
       g[0] += (x - g[0]) * 0.08;
       g[1] += (z - g[1]) * 0.08;
-      cam.fov = 78;
+      cam.fov = 73;
       /* the players at both sides stay in the picture */ cam.position.set(
         g[0] * 0.5,
-        9.2,
-        g[1] + (ar > 0.85 ? 10 : 10 + (0.85 - ar) * 24),
+        12.4,
+        g[1] + (ar > 0.85 ? 8.4 : 8.4 + (0.85 - ar) * 24),
       );
-      cam.lookAt(g[0] * 0.3, 0, g[1] - 4.4);
+      cam.lookAt(
+        g[0] * 0.3,
+        0,
+        g[1] - 4.6,
+      ); /* looking down on the field, so snow fights fill the picture and not empty snow */
       return;
     }
     cam.fov = 40;
-    const k = Math.max(1, 1.78 / ar);
-    cam.position.set(0, 15.8 * k, 15.6 * k);
-    cam.lookAt(0, 0, 0.75); /* closer */
+    /* the camera moves in on whoever is still standing: the whole field at the start, a close duel at the end */
+    const kids = (L.state && L.state.pub && L.state.pub.kids) || [],
+      live = kids.filter(k => !k.out && W && W.kids && W.kids[k.id]).map(k => W.kids[k.id]);
+    let near = 1,
+      x = 0,
+      z = 0;
+    if (live.length > 1 && L.state.pub.phase === 'play') {
+      const xs = live.map(o => o.x),
+        zs = live.map(o => o.z),
+        left = Math.min(...xs),
+        right = Math.max(...xs),
+        back = Math.min(...zs),
+        front = Math.max(...zs);
+      near = clamp(Math.max((right - left + 9) / 27, (front - back + 9) / 21), 0.6, 1);
+      const shift = (1 - near) / 0.4;
+      x = ((left + right) / 2) * shift;
+      z = ((back + front) / 2) * shift;
+    }
+    const v = cam.__view || (cam.__view = [1, 0, 0]);
+    v[0] += (near - v[0]) * 0.025;
+    v[1] += (x - v[1]) * 0.025;
+    v[2] += (z - v[2]) * 0.025;
+    const k = Math.max(1, 1.78 / ar) * v[0];
+    cam.position.set(v[1], 15.8 * k, 15.6 * k + v[2]);
+    cam.lookAt(v[1], 0, v[2] + 0.35);
   }
   function dispose() {
     if (!W) return;
@@ -1325,11 +1403,14 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       }
       f.step(a, dt);
     }
-    if (W.cam.aspect < 1.15) {
-      frame(W.cam, W.cam.aspect);
-      W.cam.updateProjectionMatrix();
-      W.cam.updateMatrixWorld();
+    frame(W.cam, W.cam.aspect);
+    W.cam.updateProjectionMatrix();
+    if (W.shakeT > now) {
+      const k = ((W.shakeT - now) / 420) * 0.22;
+      W.cam.position.x += Math.sin(now / 17) * k;
+      W.cam.position.y += Math.cos(now / 13) * k;
     }
+    W.cam.updateMatrixWorld();
     window.batchDrawing && window.batchDrawing(W.T, W.scene);
     W.R.render(W.scene, W.cam);
   }
@@ -1355,11 +1436,12 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (el.__ws !== sig) {
       el.__ws = sig;
       el.__hw = el.offsetWidth / 2 + 8;
+      el.__hh = el.offsetHeight + 12;
     }
     // names stay clear of the buttons on a phone, and never run off the side
     const edge = el.__hw + (document.documentElement.classList.contains('ph') ? 72 : 0),
       lx = Math.max(edge, Math.min(w - edge, ((v.x + 1) / 2) * w));
-    el.style.transform = `translate(${lx}px,${((1 - v.y) / 2) * h}px) translate(-50%,-100%)`;
+    el.style.transform = `translate(${lx}px,${Math.max(el.__hh, ((1 - v.y) / 2) * h)}px) translate(-50%,-100%)`;
   }
   function aimLines(S, ks, now) {
     const T = W.T;
@@ -1500,7 +1582,9 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     if (!h) return;
     d.className = 'snpop' + (ko ? ' ko' : '');
     d.textContent = text;
-    d.style.left = ((v.x + 1) / 2) * W.root.clientWidth + 'px';
+    const wide = W.root.clientWidth,
+      edge = L.onePhone ? 150 : 110; // the word never runs off the side
+    d.style.left = clamp(((v.x + 1) / 2) * wide, edge, wide - edge) + 'px';
     d.style.top = ((1 - v.y) / 2) * W.root.clientHeight + 'px';
     h.appendChild(d);
     setTimeout(() => d.remove(), 1300);
@@ -1545,11 +1629,12 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         : '';
     let mid = '';
     if (p.phase === 'ready') {
+      for (const k of ks) if (!k.bot) L.fig(k.id, 'cheer'); // drawn ahead, for the round card
       const n = secs(p);
       mid = `<div class="sncount ${n <= 0 ? 'go' : ''}" data-n="${n}">${n > 0 ? n : 'THROW!'}</div>`;
     }
     if (p.phase === 'play' && p.round === 1 && L.now() - (p.t0 || 0) < 7000)
-      mid = `<div class="snprompt">Swing your phone to throw · Hold Duck in your fort for snowballs</div>`;
+      mid = `<div class="snprompt">${L.onePhone ? 'Hold the big button to throw' : 'Swing your phone to throw'} · Hold Duck in your fort for snowballs</div>`;
     if (p.phase === 'rend' && p.rres) {
       const r = p.rres,
         wk = r.win !== 'tie' && kid(S, r.win),
@@ -1561,7 +1646,7 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
           time: 'Time! Fewest hits wins',
           bots: 'Only computer players left: fewest hits wins',
         }[r.why] || '';
-      mid = `<div class="snrend"><h2>${wk ? `${esc(wk.name)} wins round ${r.r}!` : 'Tie round!'}</h2><p>${why}${wk ? '' : '. Nobody gets the point'}</p><div class="who">${who.map(k => `<span style="--pc:${kcol(S, k)}">${face(S, k)}</span>`).join('')}</div>
+      mid = `<div class="snrend"><h2>${wk ? `${esc(wk.name)} wins round ${r.r}!` : 'Tie round!'}</h2><p>${why}${wk ? '' : '. Nobody gets the point'}</p><div class="who">${who.map(k => `<span class="${k.bot ? '' : 'snfull'}" style="--pc:${kcol(S, k)}">${k.bot ? face(S, k) : L.fig(k.id, 'cheer')}</span>`).join('')}</div>
         <div class="tbl">${[...ks]
           .sort((a, b) => b.wins - a.wins)
           .map(
@@ -1635,6 +1720,11 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         const o = W.kids[m.v];
         if (b) removeBall(m.id);
         if (o) {
+          if (
+            m.e === 'out' &&
+            !(window.GN_RM || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches))
+          )
+            W.shakeT = performance.now() + 420;
           o.hitT = performance.now() + 450;
           puff(o.x, 1.2, o.z, m.e === 'out' ? 22 : 12, m.e === 'out');
           pop(
@@ -1715,7 +1805,15 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
         el.dataset.sn = '';
         return paint(
           el,
-          `<div class="snwait">${L.fig(me, 'sad')}<b>You're out!</b><span>Watch the TV. Next round you're back in.</span></div>`,
+          `<div class="snwait">${L.fig(me, 'sad')}<b>You're out!</b><span>${L.onePhone ? '' : 'Watch the TV. '}Next round you're back in.</span><div class="snleft">${(
+            p.kids || []
+          )
+            .filter(o => !o.out)
+            .map(
+              o =>
+                `<div style="--pc:${kcol(S, o)}">${face(S, o)}<span>${esc(o.name)}</span><span class="ht">${HEART(3 - o.hits, 3)}</span></div>`,
+            )
+            .join('')}</div></div>`,
         );
       }
       return controller(el, S, k);
@@ -1727,14 +1825,16 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       if (m.t === 'sbfeel' && fb)
         fb.textContent =
           (m.v === 'good' ? 'Just right!' : m.v === 'soft' ? 'A bit soft, it fell short' : 'Too hard, it flew long') +
-          ` · power ${m.p}%`;
+          (L.onePhone ? '' : ` · power ${m.p}%`);
       if (m.t === 'sbhit') {
         el.classList.remove('hit');
         void el.offsetWidth;
         el.classList.add('hit');
         L.buzz && L.buzz(m.out ? [120, 60, 200] : [70, 40, 70]);
+        splatPhone(m.out ? 16 : 9);
         if (fb) fb.textContent = m.out ? "You're out!" : 'You got hit!';
       }
+      if (fb) fb.dataset.k = m.t === 'sbgot' ? 'good' : m.t === 'sbhit' ? 'bad' : m.v === 'good' ? 'good' : 'soft';
       if (m.t === 'sbgot') {
         L.buzz && L.buzz(m.out ? [30, 40, 30, 40, 120] : 25);
         if (fb) fb.textContent = m.out ? 'Knockout!' : 'Hit!';
@@ -1764,6 +1864,21 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
       report(error);
     }
   });
+
+  /* snow on your own phone when a ball gets you: it lands, sticks for a moment and slides off */
+  function splatPhone(n) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    document.querySelector('.snsplat')?.remove();
+    const el = document.createElement('div');
+    el.className = 'snsplat';
+    for (let i = 0; i < n; i++) {
+      const bit = document.createElement('i');
+      bit.style.cssText = `--s:${i % 3 ? 26 + ((i * 53) % 40) : 90 + ((i * 31) % 50)}px;--d:${i * 0.03}s;left:${(18 + i * 61 + Math.random() * 20) % 100}%;top:${(20 + i * 37) % 80}%`;
+      el.appendChild(bit);
+    }
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2100);
+  }
 
   /* the phone: stick, duck, throw */
   function controller(el, S, k) {
@@ -1802,11 +1917,26 @@ html.ingame:has(.sntv) #stage{top:0;padding:0}
     const u = el.querySelector('.snmeter u');
     u.style.left = clamp(k.sw - 0.16, 0, 1) * 100 + '%';
     u.style.width = 32 + '%';
+    /* a pale button says why it is pale */
+    const why =
+      p.phase !== 'play'
+        ? null
+        : k.duck
+          ? ['Packing snow', 'Let go of Duck to throw']
+          : k.ammo
+            ? null
+            : ['No snowballs', 'Go to your fort and hold Duck to make more'];
+    el.querySelector('.snc').classList.toggle('empty', !!why && !k.duck);
+    el.querySelector('.snthrow').classList.toggle('why', !!why);
     const lt = el.querySelector('.snthrow span'),
-      t = K.MO.ok ? 'Hold, swing your phone forward like a throw, let go' : 'Hold to wind up, let go in the green';
+      t = why
+        ? why[1]
+        : K.MO.ok
+          ? 'Hold, swing your phone forward like a throw, let go'
+          : 'Hold to wind up, let go in the green';
     if (lt.textContent !== t) lt.textContent = t;
     const lb = el.querySelector('.snthrow b'),
-      bt = K.MO.ok ? 'Hold & swing' : 'Hold & let go';
+      bt = why ? why[0] : K.MO.ok ? 'Hold & swing' : 'Hold & let go';
     if (lb.textContent !== bt) lb.textContent = bt;
     el.querySelector('.snthrow').classList.toggle('off', !k.ammo || !!k.duck || p.phase !== 'play');
     el.querySelector('.snduck small').textContent = k.duck

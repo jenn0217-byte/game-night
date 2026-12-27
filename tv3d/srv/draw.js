@@ -39,6 +39,7 @@ const PAL = [
   '#8B5E3C',
   '#0FA3A3',
 ];
+const SHOWN = ['show', 'write', 'pick', 'reveal', 'tally']; // while one drawing is up on the TV
 const norm = s =>
   String(s || '')
     .toLowerCase()
@@ -372,8 +373,531 @@ function cleanArt(a) {
   return out;
 }
 
+/* What a computer player draws: a wobbly doodle with the things its prompt names, in its two colours (800 x 800). */
+const oval = (cx, cy, rx, ry = rx, from = 0, to = Math.PI * 2) => {
+  const p = [],
+    n = Math.max(8, Math.round((Math.abs(to - from) / (Math.PI * 2)) * 30));
+  for (let i = 0; i <= n; i++) {
+    const a = from + ((to - from) * i) / n;
+    p.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
+  }
+  return p;
+};
+const line = (...p) => {
+  // corners stay corners: points are added along every side
+  const out = [p[0], p[1]];
+  for (let i = 2; i < p.length; i += 2)
+    for (let k = 1; k <= 4; k++)
+      out.push(p[i - 2] + ((p[i] - p[i - 2]) * k) / 4, p[i - 1] + ((p[i + 1] - p[i - 1]) * k) / 4);
+  return out;
+};
+const wavy = (x0, x1, y, high, n) => {
+  const p = [];
+  for (let i = 0; i <= n * 6; i++) p.push(x0 + ((x1 - x0) * i) / (n * 6), y + Math.sin((i / 6) * Math.PI * 2) * high);
+  return p;
+};
+// each part is a list of [which colour, line, how thick]; the head sits around 400, 330
+const HEAD = [0, oval(400, 330, 150, 135)];
+const BODY = [
+  [0, oval(400, 580, 110, 125)],
+  [0, line(330, 690, 325, 740, 290, 742)],
+  [0, line(470, 690, 475, 740, 510, 742)],
+];
+const PERSON = [
+  [0, oval(400, 280, 105)],
+  [0, line(400, 385, 400, 580)],
+  [0, line(260, 430, 400, 440, 540, 420)],
+  [0, line(320, 730, 400, 580, 480, 730)],
+];
+const LEGS = [0, 1, 2, 3].flatMap(i => [
+  [0, line(290 + i * 12, 330 + i * 40, 180 - i * 5, 270 + i * 70, 130, 370 + i * 80)],
+  [0, line(510 - i * 12, 330 + i * 40, 620 + i * 5, 270 + i * 70, 670, 370 + i * 80)],
+]);
+const BIRD = [HEAD, ...BODY, [1, line(370, 370, 400, 420, 430, 370, 370, 370)], [0, oval(300, 580, 45, 95)]];
+const THINGS = [
+  [
+    'volcano',
+    [
+      [0, line(150, 700, 320, 300, 480, 300, 650, 700, 150, 700)],
+      [1, wavy(320, 480, 300, 26, 2)],
+      [1, line(400, 270, 400, 150)],
+      [1, line(340, 260, 290, 160)],
+      [1, line(460, 260, 510, 160)],
+    ],
+    [400, 480, 0.8],
+  ],
+  // [words, parts, where the face goes (null: no face)]
+  [
+    'snowman|snowball',
+    [
+      [0, oval(400, 280, 100)],
+      [0, oval(400, 530, 165)],
+      [1, line(400, 290, 480, 305, 400, 318)],
+      [1, line(235, 480, 130, 400)],
+      [1, line(565, 480, 670, 400)],
+    ],
+    [400, 265, 0.7],
+  ],
+  [
+    'cat',
+    [
+      HEAD,
+      [0, line(270, 270, 265, 130, 350, 205)],
+      [0, line(450, 205, 535, 130, 530, 270)],
+      [0, line(290, 380, 170, 365), 6],
+      [0, line(510, 380, 630, 365), 6],
+      ...BODY,
+      [0, [510, 600, 600, 620, 640, 540, 620, 470]],
+    ],
+  ],
+  [
+    'dog|lion|bear|raccoon|hamster|squirrel|beaver',
+    [HEAD, [1, oval(262, 300, 42, 88)], [1, oval(538, 300, 42, 88)], ...BODY],
+  ],
+  ['mouse', [HEAD, [0, oval(260, 210, 75)], [0, oval(540, 210, 75)], ...BODY]],
+  ['bunny|kangaroo', [HEAD, [0, oval(330, 130, 35, 105)], [0, oval(470, 130, 35, 105)], ...BODY]],
+  [
+    'reindeer',
+    [
+      HEAD,
+      [1, line(330, 205, 290, 90, 230, 60)],
+      [1, line(300, 125, 350, 80)],
+      [1, line(470, 205, 510, 90, 570, 60)],
+      [1, line(500, 125, 450, 80)],
+      ...BODY,
+    ],
+  ],
+  [
+    'giraffe|llama',
+    [
+      [0, oval(400, 190, 110, 85)],
+      [0, line(355, 270, 345, 560)],
+      [0, line(445, 270, 455, 560)],
+      [0, oval(400, 620, 180, 80)],
+      [0, line(300, 690, 300, 770)],
+      [0, line(500, 690, 500, 770)],
+      [1, oval(385, 370, 18)],
+      [1, oval(420, 460, 18)],
+    ],
+    [400, 175, 0.65],
+  ],
+  [
+    'hippo|horse|sloth|monster|dinosaur|dragon',
+    [
+      HEAD,
+      [1, line(300, 215, 320, 140, 355, 200)],
+      [1, line(445, 200, 480, 140, 500, 215)],
+      ...BODY,
+      [1, line(330, 460, 350, 500, 370, 465, 390, 500, 410, 465)],
+    ],
+  ],
+  ['penguin|goose|duck|owl|chicken|pigeon|parrot|bird', BIRD],
+  [
+    'shark|whale|fish|goldfish|mermaid',
+    [
+      [0, oval(360, 400, 220, 130)],
+      [0, line(570, 400, 700, 290, 700, 510, 570, 400)],
+      [1, line(330, 275, 390, 190, 430, 285)],
+      [1, oval(180, 250, 22), 8],
+      [1, oval(150, 180, 14), 8],
+    ],
+    [300, 380, 0.7],
+  ],
+  [
+    'octopus|jellyfish|lobster',
+    [
+      [0, oval(400, 300, 180, 160, Math.PI, Math.PI * 2)],
+      [0, line(220, 300, 220, 400, 580, 400, 580, 300)],
+      ...[0, 1, 2, 3, 4].map(i => [1, [250 + i * 75, 400, 225 + i * 75, 500, 280 + i * 75, 580, 240 + i * 75, 690]]),
+    ],
+    [400, 290, 0.9],
+  ],
+  ['spider|ants', [[0, oval(400, 390, 130)], ...LEGS], [400, 370, 0.8]],
+  [
+    'bee|bat',
+    [
+      [0, oval(400, 420, 190, 120)],
+      [1, line(330, 310, 330, 530)],
+      [1, line(470, 310, 470, 530)],
+      [1, oval(340, 230, 60, 90)],
+      [1, oval(470, 230, 60, 90)],
+    ],
+    [240, 400, 0.4],
+  ],
+  [
+    'snake|worm',
+    [
+      [0, [130, 620, 230, 480, 330, 620, 430, 740, 520, 600, 520, 420, 470, 330]],
+      [0, oval(460, 260, 100, 80)],
+      [1, line(360, 280, 300, 290, 270, 270)],
+    ],
+    [460, 245, 0.55],
+  ],
+  [
+    'snail|turtle',
+    [
+      [0, oval(420, 430, 180, 160, Math.PI, Math.PI * 2)],
+      [0, line(180, 435, 640, 435)],
+      [1, oval(420, 370, 70, 55)],
+      [0, oval(180, 370, 75, 65)],
+      [0, line(300, 440, 300, 510)],
+      [0, line(530, 440, 530, 510)],
+    ],
+    [175, 360, 0.42],
+  ],
+  ['frogs|frog', [HEAD, [0, oval(310, 195, 50)], [0, oval(490, 195, 50)], ...BODY]],
+  [
+    'ghost',
+    [
+      [0, [230, 680, 230, 300, 280, 180, 400, 130, 520, 180, 570, 300, 570, 680]],
+      [0, wavy(230, 570, 680, 30, 3)],
+    ],
+    [400, 310, 1],
+  ],
+  [
+    'cloud|thunderstorm',
+    [
+      [
+        0,
+        [180, 470, 130, 400, 190, 310, 280, 320, 320, 220, 450, 200, 520, 290, 630, 290, 670, 390, 610, 470, 180, 470],
+      ],
+      [1, line(300, 530, 270, 620)],
+      [1, line(410, 530, 380, 640)],
+      [1, line(520, 530, 490, 620)],
+    ],
+    [400, 360, 0.8],
+  ],
+  [
+    'tree',
+    [
+      [1, line(350, 730, 360, 520)],
+      [1, line(450, 730, 440, 520)],
+      [0, [360, 520, 220, 500, 180, 380, 260, 270, 330, 160, 470, 160, 560, 270, 620, 380, 570, 500, 440, 520]],
+    ],
+    [400, 350, 0.9],
+  ],
+  [
+    'cake|cupcake|muffin|candle|pancake',
+    [
+      [0, line(230, 460, 270, 700, 530, 700, 570, 460)],
+      [1, [220, 460, 210, 370, 290, 330, 400, 270, 520, 330, 590, 370, 580, 460, 220, 460]],
+      [0, line(400, 270, 400, 170)],
+      [1, oval(400, 140, 16, 28)],
+    ],
+    [400, 550, 0.8],
+  ],
+  [
+    'pizza|cheese',
+    [
+      [0, line(170, 250, 630, 250, 400, 710, 170, 250)],
+      [1, oval(330, 330, 32)],
+      [1, oval(480, 340, 32)],
+      [1, oval(400, 560, 26)],
+    ],
+    [400, 430, 0.7],
+  ],
+  [
+    'cookie|waffle|potato|oven',
+    [
+      [0, oval(400, 400, 230, 210)],
+      [1, oval(270, 300, 20)],
+      [1, oval(520, 280, 20)],
+      [1, oval(560, 440, 20)],
+      [1, oval(300, 530, 20)],
+    ],
+    [400, 390, 1],
+  ],
+  [
+    'sandwich|hot dog|cereal|breakfast|dinner|snack',
+    [
+      [0, oval(400, 330, 230, 130, Math.PI, Math.PI * 2)],
+      [1, wavy(170, 630, 350, 18, 5)],
+      [0, line(180, 400, 620, 400)],
+      [0, line(180, 400, 200, 500, 600, 500, 620, 400)],
+    ],
+    [400, 270, 0.7],
+  ],
+  [
+    'toaster|oven',
+    [
+      [0, line(200, 320, 200, 620, 600, 620, 600, 320, 200, 320)],
+      [1, line(290, 320, 290, 200, 510, 200, 510, 320)],
+      [0, line(600, 400, 660, 400, 660, 440)],
+    ],
+    [400, 460, 1],
+  ],
+  [
+    'robot|phone',
+    [
+      [0, line(250, 200, 550, 200, 550, 440, 250, 440, 250, 200)],
+      [0, line(290, 480, 510, 480, 510, 690, 290, 690, 290, 480)],
+      [1, line(400, 200, 400, 120)],
+      [1, oval(400, 100, 20)],
+      [0, line(290, 520, 180, 600)],
+      [0, line(510, 520, 620, 600)],
+    ],
+    [400, 310, 1],
+  ],
+  [
+    'clock|moon|lighthouse',
+    [
+      [0, oval(400, 400, 210)],
+      [1, oval(250, 190, 60)],
+      [1, oval(550, 190, 60)],
+      [0, line(280, 590, 240, 680)],
+      [0, line(520, 590, 560, 680)],
+    ],
+    [400, 390, 1],
+  ],
+  [
+    'sock|mitten|mittens|sweater',
+    [
+      [0, line(300, 150, 480, 150, 480, 460, 640, 560, 610, 680, 440, 670, 300, 530, 300, 150)],
+      [1, line(300, 220, 480, 220)],
+      [1, line(300, 270, 480, 270)],
+    ],
+    [390, 390, 0.6],
+  ],
+  [
+    'house|kitchen|yard|couch|skyscraper|bakery',
+    [
+      [0, line(200, 380, 200, 700, 600, 700, 600, 380)],
+      [1, line(150, 400, 400, 170, 650, 400, 150, 400)],
+      [0, line(350, 700, 350, 560, 450, 560, 450, 700)],
+    ],
+    [400, 470, 0.7],
+  ],
+  [
+    'heart',
+    [
+      [
+        0,
+        [400, 680, 190, 450, 160, 330, 220, 230, 330, 220, 400, 310, 470, 220, 580, 230, 640, 330, 610, 450, 400, 680],
+      ],
+      [1, line(330, 500, 480, 440)],
+    ],
+    [400, 380, 0.8],
+  ],
+  [
+    'balloon',
+    [
+      [0, oval(400, 300, 170, 200)],
+      [1, [400, 505, 440, 580, 370, 650, 410, 740]],
+    ],
+    [400, 290, 0.9],
+  ],
+  [
+    'piano',
+    [
+      [0, line(170, 330, 630, 330, 630, 560, 170, 560, 170, 330)],
+      ...[0, 1, 2, 3, 4].map(i => [1, line(245 + i * 77, 330, 245 + i * 77, 560)]),
+    ],
+    null,
+  ],
+  [
+    'pickle|carrot|cactus|vegetables|fruit|hair',
+    [
+      [0, oval(400, 430, 120, 250)],
+      [1, line(400, 180, 350, 90)],
+      [1, line(400, 180, 400, 70)],
+      [1, line(400, 180, 455, 90)],
+    ],
+    [400, 370, 0.8],
+  ],
+  [
+    'pumpkin',
+    [
+      [0, oval(400, 430, 230, 180)],
+      [0, oval(400, 430, 110, 180)],
+      [1, line(395, 250, 410, 170, 450, 160)],
+    ],
+    [400, 410, 1],
+  ],
+  [
+    'teapot',
+    [
+      [0, oval(390, 440, 190, 150)],
+      [0, line(575, 420, 690, 330)],
+      [0, oval(190, 430, 60, 75)],
+      [1, line(330, 295, 450, 295)],
+      [1, oval(390, 265, 22)],
+    ],
+    [390, 430, 0.9],
+  ],
+  [
+    'rainbow',
+    [
+      [0, oval(400, 560, 300, 330, Math.PI, Math.PI * 2)],
+      [1, oval(400, 560, 240, 265, Math.PI, Math.PI * 2)],
+      [0, oval(400, 560, 180, 200, Math.PI, Math.PI * 2)],
+    ],
+    [400, 510, 0.7],
+  ],
+  [
+    'broom',
+    [
+      [0, line(400, 110, 400, 470)],
+      [1, line(400, 470, 270, 700, 530, 700, 400, 470)],
+      [1, line(350, 560, 340, 700), 6],
+      [1, line(450, 560, 460, 700), 6],
+    ],
+    [400, 600, 0.5],
+  ],
+  [
+    'mushroom',
+    [
+      [1, oval(400, 380, 240, 200, Math.PI, Math.PI * 2)],
+      [1, line(160, 380, 640, 380)],
+      [0, line(340, 380, 330, 660, 470, 660, 460, 380)],
+    ],
+    [400, 500, 0.6],
+  ],
+  [
+    'snowflake',
+    [0, 1, 2].map(i => [
+      i % 2,
+      line(
+        400 + Math.cos((i * Math.PI) / 3) * 240,
+        400 + Math.sin((i * Math.PI) / 3) * 240,
+        400 - Math.cos((i * Math.PI) / 3) * 240,
+        400 - Math.sin((i * Math.PI) / 3) * 240,
+      ),
+    ]),
+    null,
+  ],
+];
+const EXTRAS = [
+  ['hug|love|wedding|heart|happiest', [[1, [650, 260, 600, 200, 615, 160, 650, 185, 685, 160, 700, 200, 650, 260]]]],
+  [
+    'beach|vacation|water|pool|dishes',
+    [
+      [1, wavy(80, 720, 755, 16, 6)],
+      [1, oval(680, 120, 55)],
+    ],
+  ],
+  [
+    'sleep|sleepy|nap|night|late|bed|sleeping|lazy',
+    [
+      [1, line(600, 190, 660, 190, 600, 250, 660, 250)],
+      [1, line(690, 90, 735, 90, 690, 135, 735, 135)],
+    ],
+  ],
+  [
+    'party|birthday|birthdays|disco|karaoke|adventure',
+    [
+      [1, line(340, 200, 400, 60, 460, 200)],
+      [1, oval(150, 180, 12)],
+      [1, oval(650, 160, 12)],
+      [1, oval(120, 330, 12)],
+    ],
+  ],
+  [
+    'hat|hats|cowboy|pirate|magic|umbrella|gnome',
+    [
+      [1, line(280, 195, 520, 195)],
+      [1, line(330, 195, 340, 90, 460, 90, 470, 195)],
+    ],
+  ],
+  ['queen|fairy|boss|mayor|fancy', [[1, line(320, 200, 310, 90, 360, 140, 400, 80, 440, 140, 490, 90, 480, 200)]]],
+  [
+    "santa|santa's|elf|christmas|north",
+    [
+      [1, line(290, 200, 420, 60, 510, 200, 290, 200)],
+      [1, oval(425, 50, 20)],
+    ],
+  ],
+  [
+    'skates|skateboarding|road|trip|hurry|fastest|traffic',
+    [
+      [1, line(250, 760, 550, 760)],
+      [1, oval(310, 780, 16)],
+      [1, oval(490, 780, 16)],
+      [1, line(60, 450, 160, 450), 8],
+      [1, line(40, 520, 150, 520), 8],
+    ],
+  ],
+  [
+    'superhero|bodyguard|gym|abs|ninja',
+    [
+      [1, line(290, 420, 170, 680, 280, 650)],
+      [1, line(510, 420, 630, 680, 520, 650)],
+    ],
+  ],
+  [
+    'space|glitter|dream|wish|time',
+    [120, 660, 700].map((x, i) => [
+      1,
+      line(x - 28, 150 + i * 90, x + 28, 150 + i * 90, x, 150 + i * 90, x, 122 + i * 90, x, 178 + i * 90),
+      8,
+    ]),
+  ],
+  [
+    'job|business|taxes|résumé|school|list|meeting|map|office',
+    [
+      [1, line(590, 480, 710, 480, 710, 640, 590, 640, 590, 480)],
+      [1, line(610, 520, 690, 520), 6],
+      [1, line(610, 560, 690, 560), 6],
+      [1, line(610, 600, 660, 600), 6],
+    ],
+  ],
+];
+const has = (words, list) => list.split('|').some(w => words.includes(w) || words.includes(w + 's'));
+function face(words, [x, y, k]) {
+  const angry = has(words, 'angry|grumpy|revenge|evil|fights|worst|scariest|strike'),
+    down = has(
+      words,
+      'sad|bored|loneliest|goodbye|broken|nervous|worried|stressed|scared|afraid|sore|lost|shy|melting|unlucky|hot|missing',
+    ),
+    asleep = has(words, 'sleepy|nap|sleeping|lazy|tired');
+  const eye = s =>
+    asleep ? line(x + s * 55 * k - 22 * k, y, x + s * 55 * k + 22 * k, y) : oval(x + s * 55 * k, y, 10 * k, 13 * k);
+  const out = [
+    [0, eye(-1), 12],
+    [0, eye(1), 12],
+    [
+      0,
+      down || angry
+        ? oval(x, y + 95 * k, 55 * k, 38 * k, Math.PI, Math.PI * 2)
+        : oval(x, y + 45 * k, 60 * k, 45 * k, 0, Math.PI),
+    ],
+  ];
+  if (angry)
+    out.push(
+      [0, line(x - 95 * k, y - 50 * k, x - 30 * k, y - 25 * k)],
+      [0, line(x + 95 * k, y - 50 * k, x + 30 * k, y - 25 * k)],
+    );
+  if (down) out.push([1, oval(x + 75 * k, y + 45 * k, 9 * k, 16 * k), 8]);
+  return out;
+}
+function doodle(prompt, cols, rnd = Math.random) {
+  const words = String(prompt || '')
+      .toLowerCase()
+      .replace(/'s\b/g, '')
+      .split(/[^a-zé]+/),
+    // the first thing the prompt names is the star of the drawing
+    found = THINGS.map(t => [t, words.findIndex(w => has([w], t[0]))]).filter(([, at]) => at >= 0),
+    [, parts, at] = found.length ? found.sort((a, b) => a[1] - b[1])[0][0] : [0, PERSON, [400, 265, 0.75]];
+  const all = [...parts];
+  if (at !== null) all.push(...face(words, at || [400, 305, 1]));
+  for (const [list, more] of EXTRAS) if (has(words, list)) all.push(...more);
+  const size = 0.86 + rnd() * 0.12,
+    lean = (rnd() - 0.5) * 0.12,
+    [c, s] = [Math.cos(lean) * size, Math.sin(lean) * size],
+    ink = (cols && cols.length > 1 && cols) || ['#1E2233', '#E8344E'];
+  return all.map(([col, p, w]) => {
+    const q = [];
+    for (let i = 0; i < p.length; i += 2) {
+      const x = p[i] - 400 + (rnd() - 0.5) * 6,
+        y = p[i + 1] - 400 + (rnd() - 0.5) * 6;
+      q.push(...[400 + x * c - y * s, 410 + x * s + y * c].map(v => Math.max(12, Math.min(788, Math.round(v)))));
+    }
+    return { c: ink[col], w: w || 13, p: q };
+  });
+}
+
 module.exports = {
   key: 'draw',
+  _t: { doodle },
   ai: false,
   title: 'Scribble Party',
   icon: '🎨',
@@ -411,6 +935,12 @@ module.exports = {
       (st.ink = st.ink || {})[s] = Math.max(0, Math.min(400, m.n | 0));
       return;
     } /* line count only */
+    if (m.a === 'look') {
+      // a phone asks for the drawing on the TV once, so it can show it too
+      if (SHOWN.includes(st.phase) && st.artist)
+        ctx.toSeat(s, { t: 'drawart', artId: st.artId, art: st.art[st.artist] || [] });
+      return;
+    }
     if (['draw', 'collect'].includes(st.phase) && m.a === 'art' && !st.art[s]) {
       st.art[s] = cleanArt(m.strokes);
       if (st.phase === 'draw' && allDrawn(st, ctx)) {
@@ -471,7 +1001,7 @@ module.exports = {
   pub(st) {
     const ph = st.phase,
       rev = ph === 'reveal',
-      per = ['show', 'write', 'pick', 'reveal', 'tally'].includes(ph);
+      per = SHOWN.includes(ph);
     return {
       gid: st.gid,
       over: st.over,
@@ -502,9 +1032,7 @@ module.exports = {
     };
   },
   tvpriv(st) {
-    return ['show', 'write', 'pick', 'reveal', 'tally'].includes(st.phase) && st.artist
-      ? { artId: st.artId, art: st.art[st.artist] || [] }
-      : {};
+    return SHOWN.includes(st.phase) && st.artist ? { artId: st.artId, art: st.art[st.artist] || [] } : {};
   },
   priv(st, s) {
     const o = { limit: LIMIT };

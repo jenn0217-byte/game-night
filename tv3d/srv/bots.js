@@ -56,16 +56,26 @@ const FUNNY = [
   'A raccoon in a trench coat',
 ];
 const TITLES = [
-  'A sad snowman',
-  'Lavi at the beach',
-  'Pizza party',
-  'Grandpa skiing',
-  'A dancing tree',
-  'Cat in a box',
-  'Lost sock',
-  'A very fancy duck',
-  'Robot birthday',
-  'Hot cocoa spill',
+  'a sad snowman',
+  'cat in a box',
+  'the last pizza',
+  'grandpa skiing',
+  'a dancing tree',
+  'a lost sock',
+  'a very fancy duck',
+  'a robot birthday',
+  'my first day at work',
+  'a potato in disguise',
+  'the world record for napping',
+  'a nervous ghost',
+  'how soup is made',
+  'a suspicious cloud',
+  'the boss in pajamas',
+  'a bear who found wifi',
+  'two raccoons in a coat',
+  'the neighbor who sings',
+  'a haunted sandwich',
+  'a wizard late for the bus',
 ];
 const WORDS = {
   noun: ['pickle', 'trampoline', 'banana', 'sock', 'goose', 'toaster', 'snowman', 'cupcake'],
@@ -111,26 +121,6 @@ function wordFor(k) {
     ['object', 'noun'],
   ].find(([a]) => k.includes(a));
   return R(WORDS[f ? f[1] : 'other']);
-}
-function scribble() {
-  // a quick doodle: a loop and a few lines, like a rushed person would draw
-  const c = R(['#1E2233', '#E5322B', '#1F6BFF', '#22A653']),
-    cx = 300 + Math.random() * 200,
-    cy = 300 + Math.random() * 200,
-    r = 80 + Math.random() * 120,
-    p = [];
-  for (let a = 0; a <= 6.4; a += 0.25) p.push(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.8));
-  const out = [{ c, w: 10, p }];
-  for (let i = 0; i < 3; i++) {
-    const x = 150 + Math.random() * 500,
-      y = 150 + Math.random() * 500;
-    out.push({
-      c,
-      w: 8,
-      p: [x | 0, y | 0, (x + 120 * (Math.random() - 0.5)) | 0, (y + 160 * (Math.random() - 0.5)) | 0],
-    });
-  }
-  return out;
 }
 /* helpers */
 const CNQ = new Map(),
@@ -376,7 +366,7 @@ module.exports = {
     wait: true,
     bot(st, s, b) {
       if (['draw', 'collect'].includes(st.phase) && !st.art[s] && after(st, s, 'd' + st.round, 8000, 20000))
-        return b.send({ a: 'art', strokes: scribble() });
+        return b.send({ a: 'art', strokes: require('./games/draw.js')._t.doodle(st.prompt[s], st.cols[s]) });
       if (
         st.phase === 'write' &&
         s !== st.artist &&
@@ -385,8 +375,7 @@ module.exports = {
       )
         return b.send({
           a: 'fake',
-          text:
-            R(TITLES) + (Math.random() < 0.5 ? '' : ' ' + R(['at night', 'on vacation', 'in space', 'with friends'])),
+          text: R(TITLES.filter(t => !Object.values(st.fake).includes(t))),
         });
       if (
         st.phase === 'pick' &&
@@ -776,7 +765,8 @@ module.exports = {
         const taken = Object.keys(st.at).map(x => st.at[x].id),
           open = st.words.filter(x => st.solved[x.id] == null),
           free = open.filter(x => !taken.includes(x.id));
-        if (open.length && after(st, s, 'pick' + Object.keys(st.solved).length, 900, 2600)) b.send({ a: 'at', id: R(free.length ? free : open).id, n: 0 });
+        if (open.length && after(st, s, 'pick' + Object.keys(st.solved).length, 900, 2600))
+          b.send({ a: 'at', id: R(free.length ? free : open).id, n: 0 });
         return;
       }
       const w = st.words.find(x => x.id === at.id),
@@ -1011,7 +1001,7 @@ module.exports = {
     },
   },
 };
-module.exports._t = { after, wordFor, scribble };
+module.exports._t = { after, wordFor };
 module.exports.tvsnack = {
   wait: true,
   bot(st, s, b) {

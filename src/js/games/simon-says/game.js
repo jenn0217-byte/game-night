@@ -34,7 +34,7 @@ G.simon = {
       note = `${nm(opp)} made it ${g.seq.length} long. Watch, then repeat`;
     } else if (ph === 'watch') {
       cap = '<span class="tcap">Watch...</span>';
-      note = `${g.seq.length} steps`;
+      note = `${g.seq.length} ${g.seq.length === 1 ? 'step' : 'steps'}`;
     } else {
       cap = '<span class="tcap go">Repeat it</span>';
       note = `${st.i} of ${g.seq.length}`;

@@ -22,16 +22,48 @@
     return p;
   };
   const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-  const s0 = N.step;
+  const s0 = N.step,
+    bestKey = 'gnSnakeBest';
+  /* from the third quick bite in a row, five extra points each */
+  const quick = (S, head) => {
+    S.streak = S.t - (S.lastBite == null ? -99 : S.lastBite) < 3 ? (S.streak || 0) + 1 : 0;
+    S.lastBite = S.t;
+    if (S.streak < 2) return;
+    S.score += 5;
+    const e = N.__at(S, head);
+    arcPop(S, 'Quick +5', e[0], e[1] + 7, '#BDEBFF');
+    fx('note', { vol: 0.4, pitch: 1 + Math.min(8, S.streak) * 0.09 });
+  };
+  /* passing the other player's score, then your own best: a crown for the rest of the run */
+  const ahead = (S, head) => {
+    if (S.bst == null) S.bst = +Saved.get(bestKey) || 0;
+    const game = ARS && games.find(g => g.id === ARS.gid),
+      theirs = game && game.res && game.res[other(me)];
+    const e = N.__at(S, head);
+    if (theirs && !S.passed && S.score > theirs.score) {
+      S.passed = 1;
+      arcPop(S, 'In the lead!', 50, S.H * 0.42, '#8FF0B4', true);
+      fx('chime', { vol: 0.6, pitch: 1.1 });
+    }
+    if (!S.record && S.bst >= 50 && S.score > S.bst) {
+      S.record = 1;
+      arcPop(S, 'New best!', 50, S.H * 0.36, '#FF8FBE', true);
+      fx('chime', { vol: 0.7, pitch: 1.25 });
+      N.__burst(S, e[0], e[1], 26, ['#FF8FBE', '#fff', '#8FD8FF'], 46, { s: 1, l: 1 });
+    }
+  };
   N.step = function (S, dt) {
     const n0 = S.n;
     s0.call(this, S, dt);
+    if (S.over && S.score > (S.bst || 0)) Saved.set(bestKey, (S.bst = S.score));
     if (!S.go || S.over) return;
     const h = S.sn[0];
     if (S.n > n0) {
       if (S.n % 6 === 3 && !S.bf) S.bf = { p: spot(S), o: null, mt: 0, t: 0 };
       if (S.n >= 9 && S.n % 7 === 2 && !S.clp) S.clp = { p: spot(S), t: 0 };
+      quick(S, h);
     }
+    ahead(S, h);
     const B = S.bf;
     if (B) {
       B.t += dt;
@@ -217,7 +249,8 @@
   N.rules = [
     'Most points wins',
     'Swipe up, down, left or right to turn.',
-    'Each apple is 10 points and makes the snake longer and faster. Every fifth one is golden and worth 30.',
+    'Each fruit is 10 points and makes the snake longer and faster. Every fifth one is golden and worth 30.',
+    'Keep eating quickly: from the third quick bite, each one is worth 5 more.',
     'Catch the butterfly for 50 before it flies off.',
     'The clippers snip five pieces off your tail.',
     'Walls and your own tail end the run.',

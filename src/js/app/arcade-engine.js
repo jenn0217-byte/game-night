@@ -303,9 +303,9 @@ function arcMount(g) {
       }
       if (window.arcadeGlow) arcadeGlow(c.canvas, t);
       for (const f of S.fx) {
-        const e = (t - f.t) / 700;
+        const e = (t - f.t) / (f.big ? 1250 : 800);
         if (e > 1) continue;
-        c.globalAlpha = 1 - e;
+        c.globalAlpha = Math.min(1, 2 - e * 2); /* solid for the first half, so it can be read */
         c.font = mgFont(f.big ? 6 : 3.6, 900);
         c.textAlign = 'center';
         c.textBaseline = 'middle';
@@ -317,7 +317,7 @@ function arcMount(g) {
         c.fillText(f.txt, f.x, f.y - e * 8);
         c.globalAlpha = 1;
       }
-      S.fx = S.fx.filter(f => t - f.t < 700);
+      S.fx = S.fx.filter(f => t - f.t < 1250);
       arcSignDraw(c, S, t);
       const hud = document.getElementById('archud');
       if (hud) {

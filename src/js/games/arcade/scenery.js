@@ -337,6 +337,7 @@
     }
   };
   const snakeZone = n => Math.min(4, Math.floor(n / 7));
+  Z.snakeZone = snakeZone;
   Z.snake = (c, S, t, R, garden) => {
     const H = S.H,
       z = snakeZone(S.n || 0);
