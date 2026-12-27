@@ -2746,49 +2746,13 @@
   };
 
   /*
-   * Kart Dash steering wheel. Replaces the tilt pill code. Works with rotation lock on or off: -
-   * phone held sideways + screen turned (landscape): the race fills the middle, BRAKE + wheel on the
-   * left, ITEM + Center on the right - phone held sideways but the screen stays upright (rotation
-   * lock): the same layout is drawn turned to match the hold How the turn is read (pattern used by
-   * tilt racers: gravity, not Euler angles): - the "up" direction is taken from deviceorientation
-   * (fused, smooth) and turned into a gravity vector, so holding the phone upright (beta near 90,
-   * where gamma jumps around) is no problem; devicemotion gravity is the fallback (iOS sign flipped)
-   * - the wheel angle is how far the phone's long side leans, which does not change when you tip the
-   * phone toward or away from you - straight ahead follows how you hold it during the countdown;
-   * Center re-zeroes it any time - 3 deg dead zone, full lock at 30 deg, gentle curve near the
-   * middle, ~60 ms smoothing - hard turn starts a drift, straightening lets it go (mini-turbo), same
-   * as the TV wheel Upright phone: the Tilt pill still turns upright tilt on or off. iPhone motion
-   * permission is asked on the Play tap.
+   * Kart Dash steering. phone-wheel.js reads how far the phone is turned; this is the screen around it.
+   * Held sideways the race fills the middle, with the wheel and ITEM on the left, BRAKE and DRIFT on the right. When
+   * the screen itself stays upright (rotation lock) the same layout is drawn turned to match the grip.
    */
   const KT = (function () {
-    const D2R = Math.PI / 180,
-      DZ = 3,
-      FULL = 30;
-    const T = {
-      on: false,
-      perm: 'na',
-      u: null,
-      src: '',
-      last: 0,
-      ev: 0,
-      lastO: 0,
-      hold: '',
-      hc: '',
-      hcT: 0,
-      th: 0,
-      th0: null,
-      calH: '',
-      cal: 0,
-      sx: 0,
-      msg: '',
-      msgT: 0,
-      pill: null,
-      lv: null,
-      mode: 0,
-      rot: 0,
-      drift: false,
-      sig: '',
-    };
+    const wheel = window.PhoneWheel;
+    const T = { sx: 0, msg: '', msgT: 0, mode: 0, rot: 0, sig: '' };
     const touch = () => {
       try {
         return matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -2796,306 +2760,37 @@
         return false;
       }
     };
-    const hasDO = () => typeof window.DeviceOrientationEvent !== 'undefined',
-      hasDM = () => typeof window.DeviceMotionEvent !== 'undefined';
-    T.show = () => touch() && (hasDO() || hasDM());
-    const ios =
-      /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    const live = () => T.ev > 0 && performance.now() - T.last < 1500;
-    const askFn = () =>
-      hasDO() && typeof DeviceOrientationEvent.requestPermission === 'function'
-        ? () => DeviceOrientationEvent.requestPermission()
-        : hasDM() && typeof DeviceMotionEvent.requestPermission === 'function'
-          ? () => DeviceMotionEvent.requestPermission()
-          : null;
-    const needAsk = () => !live() && !!askFn() && T.perm !== 'granted';
-    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-    /* which way is the phone held: P upright, D upside down, L sideways with its top to the left, R top to the right */
-    const AX = { P: [0, 1], D: [0, -1], L: [1, 0], R: [-1, 0] };
-    function scrHold() {
-      let a = 0;
-      try {
-        a =
-          screen.orientation && typeof screen.orientation.angle === 'number'
-            ? screen.orientation.angle
-            : window.orientation || 0;
-      } catch (e) {
-        report(e);
-      }
-      a = ((a % 360) + 360) % 360;
-      return a === 90 ? 'L' : a === 270 ? 'R' : a === 180 ? 'D' : 'P';
-    }
-    function holdOf(u) {
-      const x = u[0],
-        y = u[1];
-      if (Math.hypot(x, y) < 0.35) return '';
-      if (Math.abs(x) > Math.abs(y) * 1.15) return x > 0 ? 'L' : 'R';
-      if (Math.abs(y) > Math.abs(x) * 1.15) return y > 0 ? 'P' : 'D';
-      return '';
-    }
-    function feed(v, k) {
-      const n = Math.hypot(v[0], v[1], v[2]);
-      if (!(n > 0.2)) return;
-      v = [v[0] / n, v[1] / n, v[2] / n];
-      const t = performance.now(),
-        dt = T.last ? Math.min(0.2, (t - T.last) / 1000) : 0.016;
-      T.ev++;
-      T.last = t;
-      if (!T.u) T.u = v;
-      else {
-        const a = Math.min(1, dt / k);
-        T.u = T.u.map((x, i) => x + (v[i] - x) * a);
-      }
-      const c = holdOf(T.u);
-      if (c && c !== T.hold) {
-        if (c !== T.hc) {
-          T.hc = c;
-          T.hcT = t;
-        } else if (t - T.hcT > 450 || !T.hold) T.hold = c;
-      } else T.hc = '';
-      const h = T.hold || scrHold(),
-        a = AX[h],
-        r = [a[1], -a[0]];
-      T.th = Math.asin(clamp(-(T.u[0] * r[0] + T.u[1] * r[1]), -1, 1)) / D2R;
-      if (T.cal || T.th0 == null || T.calH !== h) {
-        T.th0 = T.th;
-        T.cal = 0;
-        T.calH = h;
-      }
-    }
-    function onOri(e) {
-      if (e.beta == null || e.gamma == null) return;
-      T.lastO = performance.now();
-      T.src = 'o';
-      const b = e.beta * D2R,
-        g = e.gamma * D2R;
-      feed([-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)], 0.045);
-    }
-    function onMot(e) {
-      if (performance.now() - T.lastO < 600) return;
-      const a = e.accelerationIncludingGravity;
-      if (!a || a.x == null) return;
-      const n = Math.hypot(a.x, a.y, a.z || 0);
-      if (n < 6 || n > 14) return;
-      const s = ios ? -1 : 1;
-      T.src = 'm';
-      feed([a.x * s, a.y * s, (a.z || 0) * s], 0.09);
-    }
-    function listen() {
-      try {
-        window.removeEventListener('deviceorientation', onOri);
-        window.addEventListener('deviceorientation', onOri);
-        window.removeEventListener('devicemotion', onMot);
-        window.addEventListener('devicemotion', onMot);
-      } catch (e) {
-        report(e);
-      }
-    }
-    listen();
-    try {
-      T.on = localStorage.getItem('gn-kart-tilt') === '1';
-    } catch (e) {
-      report(e);
-    }
-    const save = () => {
-      try {
-        localStorage.setItem('gn-kart-tilt', T.on ? '1' : '0');
-      } catch (e) {
-        report(e);
-      }
-    };
     const say = m => {
       T.msg = m;
       T.msgT = performance.now();
     };
-    T.level = () => {
-      T.cal = 1;
-      T.sx = 0;
-      if (T.u) T.th0 = T.th;
-    };
-    /* must run inside a real click so iOS shows its Allow box */
-    T.ask = function (then) {
-      const f = askFn();
-      if (!f || live()) {
-        T.perm = live() ? 'granted' : T.perm;
-        then && then(true);
-        return;
-      }
-      T.perm = 'pending';
-      let p;
-      try {
-        p = f();
-      } catch (_) {
-        T.perm = 'denied';
-        then && then(false);
-        return;
-      }
-      Promise.resolve(p)
-        .then(r => {
-          T.perm = r === 'granted' ? 'granted' : 'denied';
-          if (r === 'granted') listen();
-          then && then(r === 'granted');
-        })
-        .catch(() => {
-          T.perm = 'denied';
-          then && then(false);
-        });
-    };
-    T.turnOn = function () {
-      T.on = true;
-      save();
-      T.level();
-      if (needAsk())
-        T.ask(ok => {
-          if (ok) {
-            T.level();
-            say('Turn to steer');
-          } else {
-            T.on = false;
-            save();
-            say('Motion not allowed');
-          }
-        });
-      else {
-        say('Turn to steer');
-        setTimeout(() => {
-          if (T.on && !live()) {
-            T.on = false;
-            save();
-            say('No motion sensor on this device');
-          }
-        }, 1600);
-      }
-    };
-    T.turnOff = function () {
-      T.on = false;
-      T.sx = 0;
-      save();
-      say('Thumb steering');
-    };
-    T.active = () => (T.on || T.mode > 0) && live();
-    T.raw = () => {
-      const d = T.th - (T.th0 == null ? T.th : T.th0),
-        m = Math.max(0, Math.abs(d) - DZ),
-        n = Math.min(1, m / (FULL - DZ));
-      return Math.sign(d) * n * (0.6 + 0.4 * n);
-    };
+    T.level = () => wheel.center();
+    /* must run inside a real tap so an iPhone shows its Allow box */
+    T.ask = () =>
+      wheel.ask().then(ok => {
+        if (!ok) say('Motion is off. Thumb steering.');
+        else if (T.mode) say('Turn to steer');
+      });
+    T.active = () => T.mode > 0 && wheel.live();
     /* combined steering value -1..1 for the kart (wheel + thumb stick) */
-    T.steer = function (S, stk, dt) {
-      if (!T.active()) {
-        T.sx = 0;
-        T.drift = false;
-        return stk;
-      }
-      const G = S.G;
-      if (G && (G.cd > 0 || G.intro > 0)) T.level();
-      T.sx += (T.raw() - T.sx) * Math.min(1, (dt || 0.016) / 0.06);
-      const s = T.sx + stk;
-      return s > 1 ? 1 : s < -1 ? -1 : s;
-    };
-    /* hard turn = drift, straighten = let go (only while the wheel steers) */
-    T.dr = () => {
-      if (!T.active()) return false;
-      const a = Math.abs(T.sx);
-      T.drift = T.drift ? a > 0.35 : a > 0.85;
-      return T.drift;
+    T.steer = function (S, stk) {
+      T.sx = T.active() ? wheel.value() : 0;
+      return Math.max(-1, Math.min(1, T.sx + stk));
     };
     /* On the TV the phone's DRIFT state comes in through window.__kwDM / __kwDB (set per racer by tvkart.js). */
     T.held = false;
     T.dm = () => !!window.__kwDM || (T.mode > 0 && T.active());
     T.db = () => (window.__kwDM ? !!window.__kwDB : T.held);
-    T.hit = function (S, px, py) {
-      if (T.mode) return '';
-      const r = T.pill,
-        l = T.lv;
-      if (r && px >= r[0] && px <= r[0] + r[2] && py >= r[1] && py <= r[1] + r[3]) return 'pill';
-      if (l && T.active() && px >= l[0] && px <= l[0] + l[2] && py >= l[1] && py <= l[1] + l[3]) return 'level';
-      return '';
-    };
-    const rr = (c, X, Y, W, H, R) => {
-      c.beginPath();
-      c.moveTo(X + R, Y);
-      c.arcTo(X + W, Y, X + W, Y + H, R);
-      c.arcTo(X + W, Y + H, X, Y + H, R);
-      c.arcTo(X, Y + H, X, Y, R);
-      c.arcTo(X, Y, X + W, Y, R);
-      c.closePath();
-    };
     T.draw = function (c, S) {
-      try {
-        T.tick();
-      } catch (e) {
-        report(e);
-      }
-      if (!T.show() || !S.G || S.G.fin) {
-        T.pill = T.lv = null;
-        return;
-      }
-      const cv = c.canvas,
-        Z = cv.width / VW,
-        VH = cv.height / Z;
+      T.tick();
+      if (!S.G || S.G.fin) return;
+      const shown = performance.now() - T.msgT;
+      if (!T.msg || shown > 1800) return;
+      const Z = c.canvas.width / VW;
       c.save();
       c.setTransform(Z, 0, 0, Z, 0, 0);
-      const e = performance.now() - T.msgT;
-      if (!T.mode) {
-        const on = T.on,
-          ok = T.active(),
-          w = 138,
-          h = 44,
-          x = 164,
-          y = VH - h - 22;
-        T.pill = [x - 6, y - 8, w + 12, h + 16];
-        const lab = !on ? 'Tilt: OFF' : ok ? 'Tilt: ON' : T.perm === 'pending' ? 'Allow…' : 'Tap for tilt';
-        c.globalAlpha = 0.92;
-        rr(c, x, y, w, h, h / 2);
-        c.fillStyle = ok ? '#3DD68C' : 'rgba(28,27,58,.72)';
-        c.fill();
-        c.lineWidth = 3;
-        c.strokeStyle = 'rgba(255,255,255,.85)';
-        c.stroke();
-        c.globalAlpha = 1;
-        c.save();
-        c.translate(x + 26, y + h / 2);
-        c.rotate(ok ? T.sx * 0.5 : 0);
-        rr(c, -8, -13, 16, 26, 4);
-        c.fillStyle = '#fff';
-        c.fill();
-        c.fillStyle = ok ? '#3DD68C' : '#1C1B3A';
-        c.fillRect(-5, -9, 10, 16);
-        c.restore();
-        txt(c, lab, x + w / 2 + 14, y + h / 2 + 1, 19, '#fff', 'center', '#1C1B3A');
-        if (ok) {
-          const lw = 82,
-            lx = x + w + 10;
-          T.lv = [lx - 4, y - 8, lw + 8, h + 16];
-          rr(c, lx, y, lw, h, h / 2);
-          c.fillStyle = 'rgba(28,27,58,.72)';
-          c.fill();
-          c.lineWidth = 3;
-          c.strokeStyle = 'rgba(255,255,255,.85)';
-          c.stroke();
-          txt(c, '⟲ LEVEL', lx + lw / 2, y + h / 2 + 1, 17, '#fff', 'center', '#1C1B3A');
-        } else T.lv = null;
-        if (S.G.cd > 0 && !(S.G.intro > 0))
-          txt(
-            c,
-            '🎮 Turn your phone sideways to use it like a wheel',
-            VW / 2,
-            VH - 110,
-            19,
-            '#fff',
-            'center',
-            '#1C1B3A',
-          );
-      } else {
-        T.pill = T.lv = null;
-      }
-      if (T.msg && e < 1800) {
-        c.globalAlpha = Math.min(1, (1800 - e) / 400);
-        txt(c, T.msg, VW / 2, VH - 150, 26, '#fff', 'center', '#1C1B3A');
-        c.globalAlpha = 1;
-      }
+      c.globalAlpha = Math.min(1, (1800 - shown) / 400);
+      txt(c, T.msg, VW / 2, c.canvas.height / Z - 150, 26, '#fff', 'center', '#1C1B3A');
       c.restore();
     };
     /* the sideways wheel layout */
@@ -3259,12 +2954,7 @@
           }
         });
         R.querySelector('.go').addEventListener('click', () => {
-          T.ask(ok => {
-            if (ok) {
-              T.level();
-              say('Turn to steer');
-            } else say('Motion is off. Thumb steering.');
-          });
+          T.ask();
         });
       }
       return [L, R];
@@ -3299,18 +2989,23 @@
     T.tick = function () {
       if (!touch()) return;
       const run = racing();
+      if (run) {
+        const G = ARS.S.G;
+        if (G.cd > 0 || G.intro > 0) wheel.follow();
+        wheel.stayAwake();
+      } else wheel.unlock();
       let mode = 0,
         rot = 0;
       if (run) {
         const land = innerWidth > innerHeight,
-          side = (T.hold === 'L' || T.hold === 'R') && live();
+          side = (wheel.grip === 'L' || wheel.grip === 'R') && wheel.live();
         if (land) mode = 1;
         else if (side) {
           mode = 2;
-          rot = T.hold === 'L' ? 90 : -90;
+          rot = wheel.grip === 'L' ? 90 : -90;
         } else if (window.Kart3D && Kart3D.on && Kart3D.K && Kart3D.K.land) {
           mode = 2;
-          rot = T.hold === 'R' ? -90 : 90;
+          rot = wheel.grip === 'R' ? -90 : 90;
         }
       }
       const vw = innerWidth,
@@ -3358,7 +3053,7 @@
       if (w) w.setAttribute('transform', `rotate(${(ok ? T.sx : 0) * 90})`);
       L.querySelector('#kwW').classList.toggle('on', ok && Math.abs(T.sx) > 0.08);
       const go = R.querySelector('.go'),
-        need = !live() && !!askFn();
+        need = wheel.mustAsk() && wheel.permission !== 'denied'; // an iPhone that said no is not asked twice
       if (go.hidden !== !need) go.hidden = !need;
       const d = ARS.S.G.me,
         it = d && d.roul > 0 ? '?' : (d && d.item) || '',
@@ -3382,71 +3077,18 @@
       if (rot < 0) return [(r.bottom - e.clientY) / r.height, (e.clientX - r.left) / r.width];
       return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
     };
-    /* real click on the game canvas (pointerdown can't ask on iOS) */
-    document.addEventListener(
-      'click',
-      e => {
-        try {
-          if (!ARS || ARS.key !== 'kart' || !ARS.S || !ARS.S.G || e.target.id !== 'arccv') return;
-          const S = ARS.S,
-            cv = e.target,
-            Z = cv.width / VW,
-            VH = cv.height / Z,
-            q = __kwPt(e, cv);
-          const h = T.hit(S, q[0] * VW, q[1] * VH);
-          if (h === 'pill') {
-            if (T.on && (T.active() || T.perm === 'pending')) T.turnOff();
-            else T.turnOn();
-            try {
-              KA.sfx('tap');
-            } catch (e) {
-              report(e);
-            }
-          } else if (h === 'level') {
-            T.level();
-            say('Straight ahead set');
-            try {
-              KA.sfx('tap');
-            } catch (e) {
-              report(e);
-            }
-          }
-        } catch (e) {
-          report(e);
-        }
-      },
-      true,
-    );
     /* ask for motion on the Play tap (a real click), so the wheel is ready when you turn the phone */
     document.addEventListener(
       'click',
       e => {
-        try {
-          const b = e.target && e.target.closest && e.target.closest('[data-act="kart-play"]');
-          if (!b || !T.show() || !needAsk() || T.perm === 'pending') return;
-          T.ask();
-        } catch (e) {
-          report(e);
-        }
+        if (!touch() || !e.target.closest) return;
+        if (e.target.closest('[data-act="kart-play"]') && wheel.mustAsk() && wheel.permission !== 'pending') T.ask();
+        if (racing()) wheel.lockSideways();
       },
       true,
     );
     window.__ktMode = () => T.mode;
     window.__ktFit = () => T.fit();
-    window.__ktp = () => ({
-      pill: T.pill,
-      lv: T.lv,
-      on: T.on,
-      active: T.active(),
-      perm: T.perm,
-      mode: T.mode,
-      rot: T.rot,
-      hold: T.hold,
-      th: +T.th.toFixed(1),
-      th0: T.th0 == null ? null : +T.th0.toFixed(1),
-      sx: +T.sx.toFixed(3),
-      src: T.src,
-    });
     return T;
   })();
 
@@ -3455,12 +3097,12 @@
     blurb: 'Three laps against 7 karts. Boxes, coins, drift boosts.',
     c1: '#F77F00',
     c2: '#D62828',
-    how: 'Tilt your phone to steer (tap Tilt at the bottom), or touch and slide your thumb left or right (a little stick shows where you are). Steer hard into a turn to hop and drift, hold it, then let go for a boost. Drive through ? boxes and tap to use the item. Swipe up to throw forward, down to throw back.',
+    how: 'Hold your phone sideways and turn it like a steering wheel. Hold DRIFT in a turn, then let go for a boost. Drive through ? boxes and tap ITEM to use what you got. Swipe down on ITEM to throw back.',
     rules: [
       'Finish 3 laps as high up the field as you can',
       'Rocket start: press and hold when the countdown shows 2, then let go on GO (or keep holding).',
-      'Steer: tilt the phone (tap Tilt at the bottom, LEVEL sets straight ahead), or touch anywhere and slide left or right. Drift with tilt: hold a finger on the screen while you tilt hard. The further you slide, the harder you turn. Turns push you to the outside, so steer into them.',
-      'Drift: steer hard into a turn to hop. Keep holding into the turn: blue, then orange, then pink sparks. Let go for a mini-turbo. Steering tight into the turn charges faster.',
+      'Steer: turn the phone like a wheel. Straight ahead is how you hold it during the countdown; tap the small wheel to set it again. No motion? Touch the race and slide left or right. Turns push you to the outside, so steer into them.',
+      'Drift: hold DRIFT while you turn to hop and slide. Keep turning in: blue, then orange, then pink sparks. Let go for a mini-turbo. Steering tight into the turn charges faster.',
       "Items: Banana (drops behind, swipe up throws it ahead), Green Shell (goes straight and bounces off walls), Red Shell (chases the kart ahead), Mushroom and Triple Mushroom (boosts that ignore grass), Star (can't be hurt, knocks karts away), Lightning (spins and shrinks every rival). Tap to use; swipe up to throw forward, down to throw back.",
       'A banana or shell you are holding trails behind your kart and blocks a shell. Coins add top speed (up to 10); getting hit drops 3.',
     ],
@@ -3652,7 +3294,6 @@
         py = (p.y / S.H) * (S.VH || 960);
       if (
         (window.KartExtras && KartExtras.skip(S)) ||
-        KT.hit(S, px, py) ||
         __kk.hit(S, px, py) ||
         (window.KartTracks && KartTracks.hit(S, px, py)) ||
         (window.KartModes && KartModes.hit(S, px, py)) ||
@@ -3814,7 +3455,7 @@
       const seg = findSeg(G, d.z + PZ),
         pct = d.v / MAX,
         dx = dt * 2 * pct;
-      const stk = KT.steer(S, KM.stick(S), dt),
+      const stk = KT.steer(S, KM.stick(S)),
         asst = 0,
         edge = 0;
       /* no hidden steering for the player */ d.stk = stk;
@@ -3832,7 +3473,7 @@
       const off = Math.abs(d.x) > 1.02;
       if (!d.drift) {
         if (
-          (KT.dm() ? KT.db() : S.dr || KT.dr()) &&
+          (KT.dm() ? KT.db() : S.dr || KT.held) &&
           Math.abs(stk) > (KT.dm() ? 0.25 : 0.7) &&
           pct > 0.5 &&
           d.spin <= 0 &&
@@ -3856,7 +3497,7 @@
             KV(8);
           }
         st = d.drift.dir * (0.5 + 0.62 * clamp(inw, -1, 1)) + asst * 0.6;
-        const end = !(KT.dm() ? KT.db() : S.dr || KT.dr()) || off || pct < 0.35 || d.spin > 0;
+        const end = !(KT.dm() ? KT.db() : S.dr || KT.held) || off || pct < 0.35 || d.spin > 0;
         if (end) {
           const t = d.drift.t,
             tier = t >= 2.4 ? 3 : t >= 1.5 ? 2 : t >= 0.8 ? 1 : 0;

@@ -31,7 +31,8 @@ async function assemble() {
 
 async function build({ split = true } = {}) {
   const version = read('version.txt').trim();
-  const page = (await assemble()).replace('"__VERSION__"', `'${version}'`); // phones look for GN_VER='number' to notice an update
+  // phones and the health page look for GN_VER='number' to notice an update; the squeezed code has shorter names, so it is said again
+  const page = (await assemble()).replace('"__VERSION__"', `'${version}'`).trimEnd() + `\n<!-- GN_VER='${version}' -->\n`;
   if (/<!-- (css|js|app)\b|__VERSION__/.test(page)) throw new Error('src/index.html names something that was not filled in');
   if (!split) return page;
   return sendGamesLater(page, JSON.parse(fs.readFileSync(path.join(__dirname, 'build/used-later.json'), 'utf8')));

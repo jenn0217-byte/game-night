@@ -76,6 +76,7 @@ games/soccer/first-version
 games/qb-toss/game
 games/soccer/game
 games/kart-dash/first-version
+games/kart-dash/phone-wheel
 games/kart-dash/game
 games/sports/tennis-and-boxing
 games/home-run-derby/game

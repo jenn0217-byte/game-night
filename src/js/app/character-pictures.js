@@ -303,8 +303,10 @@
       if (!G) {
         load();
         if (sv) return svgOf(src, vb, sv);
-        const id = 'w' + ++pid;
-        pend.push({ id, src, look, mood, kind });
+        // the same picture asked for again keeps its place in the line
+        const waiting = pend.find(p => p.src === src && p.pk === pk),
+          id = waiting ? waiting.id : 'w' + ++pid;
+        if (!waiting) pend.push({ id, src, look, mood, kind, pk });
         return blank(src, vb, at + ` data-c3w="${id}"`);
       }
       let K;

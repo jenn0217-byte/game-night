@@ -6199,7 +6199,7 @@ vec4 kclip(sampler2D t, vec2 u) { if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 
     TC.el.querySelector('p.s') && TC.el.querySelector('p.s').classList.toggle('on', busy && waited > 8);
     let side = false;
     try {
-      side = typeof KT !== 'undefined' && KT && (KT.hold === 'L' || KT.hold === 'R') && KT.ev > 0;
+      side = window.PhoneWheel && (PhoneWheel.grip === 'L' || PhoneWheel.grip === 'R');
     } catch (e) {
       report(e);
     }

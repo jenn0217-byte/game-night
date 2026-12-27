@@ -1,0 +1,210 @@
+/* Made by tools/one-phone-screens.js from public/ui/phone-wheel.js. Do not edit here. */
+/*
+ * The phone as a steering wheel: the only reader for Kart Dash, on the big screen's phones and on one phone.
+ *
+ * Gravity says which way is up inside the phone, so the wheel angle is how far the phone is turned in your hands.
+ * Leaning it toward or away from you does not steer. Straight ahead is level, plus the small lean you hold still
+ * during the countdown. Call follow() while the countdown runs, value() every picture (-1 left to 1 right).
+ */
+(function () {
+  const DEG = 180 / Math.PI;
+  const DEAD_ZONE = 2; // degrees around straight ahead that do nothing
+  const FULL_LOCK = 30; // degrees for the sharpest turn
+  const MOST_LEAN = 12; // degrees of a crooked grip that count as straight ahead
+  const STILL = 25; // degrees a second: slower than this is holding, faster is steering
+  const QUIET = 1500; // ms without a reading before the sensor counts as gone
+
+  // where "up" points in the phone for each grip: upright, upside down, sideways with the top left, or right
+  const UP = { P: [0, 1], D: [0, -1], L: [1, 0], R: [-1, 0] };
+  const sideways = grip => grip === 'L' || grip === 'R';
+
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+
+  const wheel = (window.PhoneWheel = { grip: '', angle: 0, straight: 0, permission: '' });
+  let up = null, // smoothed, length about 1
+    readAt = -1e9,
+    orientationAt = -1e9,
+    followUntil = 0,
+    speed = 0,
+    newGrip = '',
+    newGripAt = 0;
+
+  function gripOf([x, y]) {
+    if (Math.hypot(x, y) < 0.35) return ''; // nearly flat: gravity does not say
+    if (Math.abs(x) > Math.abs(y) * 1.15) return x > 0 ? 'L' : 'R';
+    if (Math.abs(y) > Math.abs(x) * 1.15) return y > 0 ? 'P' : 'D';
+    return '';
+  }
+
+  function gripOfScreen() {
+    const angle = (screen.orientation ? screen.orientation.angle : window.orientation) || 0;
+    return { 90: 'L', 180: 'D', 270: 'R' }[((angle % 360) + 360) % 360] || 'P';
+  }
+
+  function angleFrom(grip) {
+    const [ax, ay] = UP[grip];
+    const along = up[0] * ax + up[1] * ay,
+      across = up[1] * ax - up[0] * ay;
+    // nearly flat, a small wobble would swing the angle all the way: pull it gently toward straight
+    const flat = Math.max(0, 0.4 - Math.hypot(up[0], up[1]));
+    return Math.atan2(across, along + flat) * DEG;
+  }
+
+  // How long a new grip must last before it counts. A hard turn can look like a new grip, so a wheel that is held
+  // sideways keeps its grip for long; picking the phone up into the wheel position counts at once.
+  function patience(from, to, now) {
+    if (now < followUntil) return 150;
+    if (sideways(to) && !sideways(from)) return 350;
+    if (sideways(to)) return 600;
+    return 3000;
+  }
+
+  function readGrip(now) {
+    const seen = gripOf(up);
+    if (!wheel.grip) {
+      if (seen) wheel.grip = seen;
+      return;
+    }
+    if (!seen || seen === wheel.grip || Math.abs(angleFrom(wheel.grip)) < 65) {
+      newGrip = '';
+      return;
+    }
+    if (seen !== newGrip) {
+      newGrip = seen;
+      newGripAt = now;
+    } else if (now - newGripAt > patience(wheel.grip, seen, now)) {
+      wheel.grip = seen;
+      wheel.straight = 0;
+      newGrip = '';
+      speed = 0;
+      wheel.angle = angleFrom(seen);
+    }
+  }
+
+  function read(vector, calm) {
+    const size = Math.hypot(...vector);
+    if (size < 0.2) return;
+    const now = performance.now(),
+      dt = clamp((now - readAt) / 1000, 0.001, 0.2),
+      target = vector.map(v => v / size);
+    readAt = now;
+    if (!up) up = target;
+    else {
+      // steady hands are smoothed, a real turn goes straight through
+      const far = Math.hypot(...target.map((v, i) => v - up[i]));
+      const k = 1 - Math.exp(-dt / (calm / (1 + far * 40)));
+      up = up.map((v, i) => v + (target[i] - v) * k);
+    }
+    const before = wheel.angle;
+    wheel.angle = angleFrom(wheel.grip || gripOfScreen());
+    speed += (Math.abs(wheel.angle - before) / dt - speed) * Math.min(1, dt / 0.1);
+    readGrip(now);
+    if (now < followUntil) {
+      const lean = Math.abs(wheel.angle) <= MOST_LEAN ? wheel.angle : 0;
+      if (speed < STILL) wheel.straight += (lean - wheel.straight) * Math.min(1, dt / 0.25);
+    }
+  }
+
+  function onOrientation(e) {
+    if (e.beta == null || e.gamma == null) return;
+    orientationAt = performance.now();
+    const b = e.beta / DEG,
+      g = e.gamma / DEG;
+    read([-Math.cos(b) * Math.sin(g), Math.sin(b), Math.cos(b) * Math.cos(g)], 0.04);
+  }
+
+  // phones without orientation: plain gravity, which iPhones report the other way round
+  function onMotion(e) {
+    if (performance.now() - orientationAt < 600) return;
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null) return;
+    const v = [a.x, a.y, a.z || 0].map(n => (ios ? -n : n)),
+      size = Math.hypot(...v);
+    if (size > 6 && size < 14) read(v, 0.12); // a shake says nothing about which way is up
+  }
+
+  wheel.listen = () => {
+    window.addEventListener('deviceorientation', onOrientation);
+    window.addEventListener('devicemotion', onMotion);
+  };
+  wheel.live = () => performance.now() - readAt < QUIET;
+  wheel.follow = () => (followUntil = performance.now() + 150);
+
+  /* straight ahead is how the phone is held now; in the middle of a turn it is simply level */
+  wheel.center = () => {
+    wheel.straight = speed < STILL && Math.abs(wheel.angle) <= MOST_LEAN ? wheel.angle : 0;
+  };
+
+  wheel.value = () => {
+    if (!wheel.live()) return 0;
+    let turned = wheel.angle - wheel.straight;
+    if (turned > 180) turned -= 360;
+    if (turned < -180) turned += 360;
+    const n = clamp((Math.abs(turned) - DEAD_ZONE) / (FULL_LOCK - DEAD_ZONE), 0, 1);
+    return Math.sign(turned) * n * (0.6 + 0.4 * n);
+  };
+
+  /* iPhones ask before they share motion, and only right after a tap */
+  const asker = [window.DeviceOrientationEvent, window.DeviceMotionEvent].find(
+    event => event && typeof event.requestPermission === 'function',
+  );
+  wheel.mustAsk = () => !!asker && !wheel.live() && wheel.permission !== 'granted';
+  wheel.ask = async () => {
+    if (!asker) return true;
+    wheel.permission = 'pending';
+    try {
+      wheel.permission = await asker.requestPermission();
+    } catch (_) {
+      wheel.permission = 'denied';
+    }
+    return wheel.permission === 'granted';
+  };
+
+  /*
+   * Android turns the page over in the middle of a hard turn unless the page is full screen and locked sideways.
+   * Call it from a tap. iPhones cannot lock; there the page is drawn turned instead.
+   */
+  let locked = false;
+  wheel.lockSideways = async () => {
+    const page = document.documentElement;
+    if (ios || locked || !screen.orientation || !screen.orientation.lock || !page.requestFullscreen) return;
+    locked = true;
+    const mine = !document.fullscreenElement;
+    try {
+      if (mine) await page.requestFullscreen({ navigationUI: 'hide' });
+      await screen.orientation.lock('landscape');
+    } catch (_) {
+      if (mine && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+  };
+  wheel.unlock = () => {
+    if (!locked) return;
+    locked = false;
+    screen.orientation.unlock();
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+
+  /* steering without touching the glass would let the screen go dark: call it every picture of a race */
+  let awake = null,
+    awakeUntil = 0;
+  wheel.stayAwake = () => {
+    awakeUntil = performance.now() + 3000;
+    if (awake || !navigator.wakeLock || document.hidden) return;
+    awake = navigator.wakeLock.request('screen').then(
+      lock => {
+        lock.addEventListener('release', () => (awake = null));
+        const check = setInterval(() => {
+          if (performance.now() < awakeUntil && !lock.released) return;
+          clearInterval(check);
+          if (!lock.released) lock.release();
+        }, 1000);
+      },
+      () => setTimeout(() => (awake = null), 5000),
+    );
+  };
+
+  wheel.listen();
+})();
