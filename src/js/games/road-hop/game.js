@@ -549,7 +549,7 @@ arcDefine('roadhop', {
     }
     return M;
   };
-  const say80 = (S, s, col) => arcPop(S, s, 50, S.H * 0.36, col || '#fff', true),
+  const say80 = (S, word, note, opt) => arcSign(S, word, note, { rank: 1, y: 0.3, ...opt }),
     bit80 = (S, n, x, y, z, cols, v) => {
       for (let i = 0; i < n; i++)
         S.parts.push({
@@ -577,9 +577,9 @@ arcDefine('roadhop', {
     S.idle = 0;
     S.face = 2;
     S.cb = Math.min(S.camY, S.pr);
-    say80(S, 'Saved!', '#fff');
+    say80(S, 'Saved!', 'The bubble popped', { rank: 2 });
     gnFx('pop', { pitch: 0.8 });
-    navigator.vibrate(30);
+    navigator.vibrate?.(30);
   };
   function bub80(c, S, x, y, z, t) {
     const p = P(S, x, y + 0.42, z + 1.12),
@@ -628,15 +628,27 @@ arcDefine('roadhop', {
         const on = i < S.coins % 5,
           x = x0 + 6 + i * 7.25,
           r = on && S.t - (S.gt || -9) < 0.3 && i === (S.coins % 5) - 1 ? 4.2 : 3.1;
-        c.globalAlpha = on ? 1 : 0.22;
-        if (im) c.drawImage(im, x - r, y0 + 4.2 - r, r * 2, r * 1.92);
+        if (!on) {
+          c.fillStyle = '#F7D9E6';
+          c.strokeStyle = '#E58FB4';
+          c.lineWidth = 0.4;
+          c.lineJoin = 'round';
+          c.beginPath();
+          for (let j = 0; j < 10; j++) {
+            const z = j % 2 ? 1.45 : 2.9,
+              a = -Math.PI / 2 + (j * Math.PI) / 5;
+            c.lineTo(x + Math.cos(a) * z, y0 + 4.3 + Math.sin(a) * z);
+          }
+          c.closePath();
+          c.fill();
+          c.stroke();
+        } else if (im) c.drawImage(im, x - r, y0 + 4.2 - r, r * 2, r * 1.92);
         else {
           c.fillStyle = '#FFD25E';
           c.beginPath();
           c.arc(x, y0 + 4.2, r * 0.8, 0, 7);
           c.fill();
         }
-        c.globalAlpha = 1;
       }
     if (!S.started && !S.dead) {
       const T = (s, y, z, col) => {
@@ -656,47 +668,98 @@ arcDefine('roadhop', {
       T('Swipe to go left, right or back', H * 0.82 + 8 + b, 4.4, '#fff');
     }
   }
+  /*
+   * Cars, vans, buses and trucks. The look comes from the car's own colour and length, never from the level's random
+   * numbers, so both players still get exactly the same road.
+   */
+  const looks = o =>
+    o.look ||
+    (o.look = (n =>
+      o.k === 'truck'
+        ? ['truck', 'bus', 'truck', 'icecream'][n % 4]
+        : o.k === 'taxi'
+          ? 'taxi'
+          : ['car', 'car', 'police', 'pickup', 'car', 'open'][n % 6])(
+      CARC.indexOf(o.col) + Math.round(o.x * 10) + 200,
+    ));
   function car(c, S, o, y, dir) {
-    const x0 = o.x - o.len / 2,
+    const look = looks(o),
+      x0 = o.x - o.len / 2,
       x1 = o.x + o.len / 2,
       y0 = y + 0.14,
       y1 = y + 0.86,
-      z = 0.12;
-    [
-      [x0 + 0.18, y0 - 0.04],
-      [x1 - 0.42, y0 - 0.04],
-      [x0 + 0.18, y1 - 0.18],
-      [x1 - 0.42, y1 - 0.18],
-    ].forEach(([wx, wy]) => box(c, S, wx, wy, 0, wx + 0.26, wy + 0.22, 0.26, '#2A2A30'));
-    if (o.k === 'truck') {
-      const cab = dir > 0 ? [x1 - 0.85, x1] : [x0, x0 + 0.85],
-        tr = dir > 0 ? [x0, x1 - 0.92] : [x0 + 0.92, x1];
-      box(c, S, tr[0], y0, z, tr[1], y1, z + 0.95, '#E9EBF0', '#F6F7FA', '#D3D6DE', '#B9BDC8');
-      box(c, S, tr[0], y0 - 0.01, z + 0.1, tr[1], y0, z + 0.18, o.col);
-      box(c, S, cab[0], y0, z, cab[1], y1, z + 0.62, o.col);
-      box(c, S, cab[0] + 0.12, y0 + 0.08, z + 0.62, cab[1] - 0.12, y1 - 0.08, z + 0.72, sh(o.col, 1.1));
-      const fx = dir > 0 ? x1 : x0;
-      box(c, S, dir > 0 ? fx - 0.02 : fx, y0 + 0.02, z + 0.33, dir > 0 ? fx : fx + 0.02, y0 + 0.24, z + 0.5, '#9FE4FF');
-      return;
+      z = 0.12,
+      glass = '#5B7A99',
+      /* from the nose of the car (0) to its tail (1), whichever way it drives */
+      along = (a, b) => {
+        const p = dir > 0 ? x1 - a * o.len : x0 + a * o.len,
+          q = dir > 0 ? x1 - b * o.len : x0 + b * o.len;
+        return [Math.min(p, q), Math.max(p, q)];
+      },
+      part = (a, b, ya, yb, za, zb, ...cols) => {
+        const [p, q] = along(a, b);
+        box(c, S, p, ya, z + za, q, yb, z + zb, ...cols);
+      },
+      /* flat on the side we can see */
+      side = (a, b, za, zb, col) => part(a, b, y0 - 0.012, y0, za, zb, col, col, col, col);
+    const w = 0.13 / o.len;
+    for (const at of o.k === 'truck' ? [0.14, 0.62, 0.86] : [0.2, 0.78])
+      for (const wy of [y1 - 0.18, y0 - 0.05]) {
+        part(at - w, at + w, wy, wy + 0.22, -0.12, 0.15, '#2A2A30');
+        if (wy < y0) part(at - w * 0.45, at + w * 0.45, wy - 0.01, wy, -0.05, 0.08, '#C9CEDA', '#C9CEDA', '#C9CEDA');
+      }
+    if (look === 'bus') {
+      part(0, 1, y0, y1, 0, 0.98, o.col, sh(o.col, 1.12));
+      side(0.03, 0.97, 0.5, 0.82, '#CFF1FF');
+      for (const a of [0.2, 0.38, 0.56, 0.74]) side(a, a + 0.03, 0.48, 0.84, sh(o.col, 0.84));
+      side(0, 1, 0.2, 0.28, '#FFFFFF');
+      part(0.12, 0.88, y0 + 0.16, y1 - 0.16, 0.98, 1.05, '#FFFFFF', '#FFFFFF', '#E3E6EE', '#CDD2DC');
+    } else if (o.k === 'truck') {
+      const ice = look === 'icecream',
+        body = ice ? '#FFF3E0' : '#F6F7FA';
+      part(0.33, 1, y0, y1, 0, 0.98, body, body, sh(body, 0.9), sh(body, 0.78));
+      if (ice) {
+        side(0.44, 0.88, 0.42, 0.72, '#8ED8F0');
+        for (let i = 0; i < 6; i++)
+          part(0.42 + i * 0.08, 0.5 + i * 0.08, y0 - 0.1, y0, 0.72, 0.82, i % 2 ? '#FFFFFF' : '#FF7DB0');
+        part(0.6, 0.72, y0 + 0.26, y1 - 0.26, 0.98, 1.2, '#E8A95B');
+        part(0.57, 0.75, y0 + 0.22, y1 - 0.22, 1.2, 1.42, '#FF9CC8');
+      } else {
+        side(0.36, 0.97, 0.18, 0.34, o.col);
+        side(0.36, 0.97, 0.4, 0.46, o.col);
+      }
+      part(0, 0.3, y0, y1, 0, 0.62, o.col);
+      part(0.03, 0.28, y0 + 0.07, y1 - 0.07, 0.62, 0.74, sh(o.col, 1.12));
+      side(0.05, 0.22, 0.32, 0.56, glass);
+    } else {
+      const col = look === 'taxi' ? '#F7D14C' : look === 'police' ? '#FFFFFF' : o.col;
+      part(0, 1, y0, y1, 0, 0.42, col);
+      side(0, 1, 0, 0.09, sh(col, 0.62));
+      if (look === 'police') side(0.3, 0.72, 0.09, 0.42, '#3F5FD0');
+      if (look === 'open') {
+        part(0.36, 0.86, y0 + 0.1, y1 - 0.1, 0.42, 0.44, '#7A4B3A');
+        part(0.32, 0.36, y0 + 0.08, y1 - 0.08, 0.42, 0.68, '#CFF1FF');
+        for (const a of [0.52, 0.76]) part(a, a + 0.07, y0 + 0.16, y1 - 0.16, 0.42, 0.62, '#FFE9D2');
+      } else {
+        const [ca, cb] = look === 'pickup' ? [0.24, 0.56] : [0.27, 0.86],
+          top = look === 'police' ? '#FFFFFF' : sh(col, 1.1);
+        part(ca, cb, y0 + 0.08, y1 - 0.08, 0.42, 0.76, glass, top, glass, sh(glass, 0.8));
+        part((ca + cb) / 2 - 0.02, (ca + cb) / 2 + 0.03, y0 + 0.07, y0 + 0.08, 0.42, 0.76, col);
+        part(ca + 0.02, cb - 0.02, y0 + 0.1, y1 - 0.1, 0.76, 0.8, top);
+        if (look === 'pickup') part(0.62, 0.96, y0 + 0.1, y1 - 0.1, 0.42, 0.43, '#4A4550');
+      }
+      if (look === 'taxi') part(0.48, 0.66, y + 0.38, y + 0.62, 0.8, 0.92, '#2B2B2B');
+      if (look === 'police') {
+        const on = Math.floor(performance.now() / 160) % 2;
+        part(0.5, 0.62, y0 + 0.14, y + 0.5, 0.8, 0.92, on ? '#FF5A6E' : '#8E2A3A');
+        part(0.5, 0.62, y + 0.5, y1 - 0.14, 0.8, 0.92, on ? '#2D4DA8' : '#6FA0FF');
+      }
     }
-    const col = o.k === 'taxi' ? '#F7D14C' : o.col;
-    box(c, S, x0, y0, z, x1, y1, z + 0.42, col);
-    const cb = dir > 0 ? [x0 + 0.18, x1 - 0.42] : [x0 + 0.42, x1 - 0.18];
-    box(c, S, cb[0], y0 + 0.1, z + 0.42, cb[1], y1 - 0.1, z + 0.74, '#F4F5F8', '#FFFFFF', '#DADDE4', '#C3C7D0');
-    box(c, S, cb[0] + 0.06, y0 + 0.09, z + 0.47, cb[1] - 0.06, y0 + 0.1, z + 0.68, '#3C4250', '#3C4250', '#3C4250');
-    if (o.k === 'taxi') box(c, S, o.x - 0.14, y + 0.4, z + 0.74, o.x + 0.14, y + 0.6, z + 0.86, '#2B2B2B');
-    const fx = dir > 0 ? x1 : x0;
-    box(
-      c,
-      S,
-      dir > 0 ? fx - 0.03 : fx,
-      y0 + 0.05,
-      z + 0.22,
-      dir > 0 ? fx + 0.01 : fx + 0.03,
-      y0 + 0.2,
-      z + 0.32,
-      '#FFF6B0',
-    );
+    /* lights, front and back */
+    for (const ly of [y0 + 0.04, y1 - 0.2]) {
+      part(-0.012, 0.02, ly, ly + 0.16, 0.2, 0.32, '#FFF6B0', '#FFF6B0', '#FFF6B0', '#FFF6B0');
+      part(0.985, 1.01, ly, ly + 0.16, 0.2, 0.32, '#E8384A', '#E8384A', '#E8384A', '#E8384A');
+    }
   }
   function log(c, S, o, y) {
     const z = ZG.river,
@@ -704,6 +767,8 @@ arcDefine('roadhop', {
       x1 = o.x + o.len / 2;
     box(c, S, x0, y + 0.16, z - 0.08, x1, y + 0.84, z + 0.22, G.log, G.logTop, '#7A3E38', '#6A3530');
     box(c, S, x0 - 0.01, y + 0.24, z, x0, y + 0.76, z + 0.16, G.logEnd);
+    box(c, S, x0 - 0.02, y + 0.38, z + 0.04, x0 - 0.01, y + 0.62, z + 0.12, '#A86C4C', '#A86C4C', '#A86C4C', '#A86C4C');
+    if (o.len > 2) box(c, S, x1 - 0.75, y + 0.5, z + 0.22, x1 - 0.3, y + 0.8, z + 0.27, '#7CC75A');
     for (let k = 1; k < o.len; k++) {
       const p = P(S, x0 + k, y + 0.16, z + 0.22),
         q = P(S, x0 + k, y + 0.84, z + 0.22);
@@ -741,6 +806,10 @@ arcDefine('roadhop', {
     c.lineTo(d[0], d[1]);
     c.lineTo(e[0], e[1]);
     c.fill();
+    if (h80(o.x, y) < 0.5) {
+      box(c, S, o.x - 0.24, y + 0.58, z + b + 0.04, o.x - 0.02, y + 0.78, z + b + 0.13, '#FF9CC8');
+      box(c, S, o.x - 0.17, y + 0.64, z + b + 0.13, o.x - 0.09, y + 0.72, z + b + 0.18, '#FFE27A');
+    }
   }
   function rock(c, S, x, y) {
     const z = ZG.grass;
@@ -875,7 +944,7 @@ arcDefine('roadhop', {
     }
     const im = F[(hop ? 'h' : 's') + face] || F.s2,
       p = P(S, x, y + 0.42, z),
-      h = 20.5,
+      h = 24.5,
       k = h / 218,
       w = 260 * k,
       HH = 280 * k;
@@ -1009,7 +1078,7 @@ arcDefine('roadhop', {
       bit80(S, 7, S.px, S.pr + 0.5, 0.5, ['#FFD25E', '#fff'], 3);
       if (S.coins % 5 === 0) {
         S.shield = 1;
-        say80(S, 'Bubble!', '#fff');
+        say80(S, 'Bubble!', 'It saves you once', { rank: 2 });
         gnFx('ding', { pitch: 1.4 });
       } else {
         gnFx('ding');
@@ -1021,25 +1090,41 @@ arcDefine('roadhop', {
       const b0 = bi80(S.best),
         b1 = bi80(S.pr);
       if (b0 !== b1) {
-        say80(S, B80[b1].n);
+        say80(S, B80[b1].n, `${S.pr} hops`);
         gnFx('pop');
       } else if (S.top0 > 3 && S.pr === S.top0 + 1) {
-        say80(S, 'New best!');
+        say80(S, 'New best!', `${S.pr} hops`, { rank: 2 });
         gnFx('ding', { pitch: 1.3 });
       }
       S.best = S.pr;
       S.score = S.best;
+      const rival = S.passed ? null : arcRival();
+      if (rival && rival.score > 3 && S.score > rival.score) {
+        S.passed = 1;
+        say80(S, 'You are ahead!', `${rival.name} got ${rival.score}`, { rank: 3, ms: 1700 });
+      }
       if (S.score > S.top) {
         S.top = S.score;
         LSS('gn-rh-top', S.top);
       }
     }
   };
+  const OUT = { car: 'Splat!', train: 'Choo choo!', water: 'Splash!', eagle: 'Too slow!' };
+  R.endMs = 1300;
   R.die = function (S, k) {
     if (S.dead || (S.safe > S.t && k === 'eagle')) return;
     if (S.shield && k !== 'eagle') return save80(S);
     if (k === 'car' || k === 'train') bit80(S, 14, S.px, S.pr + 0.5, 0.5, ['#fff', '#FFD25E', '#FF9CC8'], 5);
     S.dead = { k, t: S.t, x: S.px, r: S.pr };
+    say80(
+      S,
+      OUT[k],
+      `${S.best} ${S.best === 1 ? 'hop' : 'hops'}${S.best > S.top0 && S.top0 > 3 ? ', your best yet' : ''}`,
+      {
+        rank: 9,
+        ms: 4000,
+      },
+    );
     S.q = [];
     S.hop = null;
     if (k === 'car' || k === 'train') {
@@ -1145,7 +1230,7 @@ arcDefine('roadhop', {
     if (S.cb != null) {
       S.camY += (S.cb - S.camY) * Math.min(1, dt * 7);
       if (S.camY - S.cb < 0.15) S.cb = null;
-      S.camX += (S.px * 0.55 - S.camX) * Math.min(1, dt * 4);
+      S.camX += (S.px * 0.7 - S.camX) * Math.min(1, dt * 4);
       return;
     }
     const ty = S.pr + (S.hop && !dead ? (S.hop.r1 - S.hop.r0) * Math.min(1, S.hop.t / S.hop.d) : 0);
@@ -1154,12 +1239,12 @@ arcDefine('roadhop', {
       S.camY += S.auto * dt;
     }
     if (ty > S.camY) S.camY += (ty - S.camY) * Math.min(1, dt * 3.2);
-    S.camX += (S.px * 0.55 - S.camX) * Math.min(1, dt * 2.5);
+    S.camX += (S.px * 0.7 - S.camX) * Math.min(1, dt * 2.5);
   };
   /* draw */
   R.draw = function (c, S, t) {
     const H = S.H;
-    K = Math.max(10.5, Math.min(13, 100 / 8.6));
+    K = 12.8;
     OX = 50;
     OY = H * 0.66;
     rbSee(c, H);

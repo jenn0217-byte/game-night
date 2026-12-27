@@ -1063,7 +1063,7 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
                     };
                   return rvVs(n, vs, g(vs ? p.pal.p1 : p.team, 'p1'), g(vs ? p.pal.p2 : p.team, vs ? 'p2' : 'p1'));
                 })()
-          }<h1 class="h1">Retro Bowl</h1><p class="sub">${vs ? `${esc(n.p1)} vs ${esc(n.p2)}. One of you throws, the other defends. Swap every drive.` : `${esc(n.p1)} and ${esc(n.p2)} vs the computer. ${esc(n[p.qb])} throws, ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} defends.`}</p><p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? (vs ? 'Coin toss...' : `Today: ${esc(p.opp.name)}`) : 'Pick your uniforms on your phone'}</p>${p.phase === 'ready' && p.wx ? `<p class="sub" style="margin-top:.8rem">${WXN[p.wx] || ''}${!vs && p.opp ? ` · Computer level ${p.opp.lvl}` : ''}</p>` : ''}${recHTML(p, n, 1)}</div>`,
+          }<h1 class="h1">Retro Bowl</h1><p class="sub">${vs ? `${esc(n.p1)} vs ${esc(n.p2)}. One of you throws, the other defends. Swap every drive.` : `${esc(n.p1)} and ${esc(n.p2)} vs the computer. ${esc(n[p.qb])} throws, ${esc(n[p.qb === 'p1' ? 'p2' : 'p1'])} defends.`}</p><p class="pill y" style="margin-top:1.4rem">${p.phase === 'ready' ? (vs ? 'Coin toss...' : `Today: ${esc(p.opp.name)}`) : L.onePhone ? 'Pick your game, then press Start' : 'Press Start on your phone'}</p>${p.phase === 'ready' && p.wx ? `<p class="sub" style="margin-top:.8rem">${WXN[p.wx] || ''}${!vs && p.opp ? ` · Computer level ${p.opp.lvl}` : ''}</p>` : ''}${recHTML(p, n, 1)}</div>`,
         );
         preview(el.querySelector('.rbprev'), vs ? p.pal.p1 : p.team, vs ? p.pal.p2 : p.opp ? p.opp.pal : 1);
         return;
@@ -1205,14 +1205,16 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       if (p.phase === 'setup') {
         el.dataset.rbm = '';
         const vs = p.mode === 'vs',
-          PAL = R ? R.PAL : [];
+          PAL = R ? R.PAL : [],
+          ownColour =
+            L.pcol && L.pcol[vs ? me : 'p1']; /* the team wears the player's own colour, so there is nothing to pick */
         const sw = (cur, block) =>
           `<div class="rbsws">${PAL.map((c, i) => `<button class="${cur === i ? 'on' : ''}" ${block === i ? 'disabled' : ''} style="background:linear-gradient(135deg,${c.H} 50%,${c.J} 50%)" data-a="rb-pal" data-v="${i}" aria-label="${esc(c.n)}"></button>`).join('')}</div>`;
         return paint(
           el,
-          `<h1 class="h">Retro Bowl</h1><p class="hs">${L.onePhone ? 'Pick a side, a uniform and the weather' : 'The game is on the TV. Your phone is the controller'}.</p>
+          `<h1 class="h">Retro Bowl</h1><p class="hs">${L.onePhone ? (ownColour ? 'Pick a side and the weather' : 'Pick a side, a uniform and the weather') : 'The game is on the TV. Your phone is the controller'}.</p>
           <div class="row"><button class="btn ${vs ? '' : 'ghost'}" data-a="rb-mode" data-v="vs">${esc(n.p1)} vs ${esc(n.p2)}</button><button class="btn ${vs ? 'ghost' : ''}" data-a="rb-mode" data-v="coop">Team up vs computer</button></div>
-          <p class="hs">${vs ? 'Your uniform' : 'Team uniform'}</p>${vs ? sw(p.pal[me], p.pal[o]) : sw(p.team, -1)}
+          ${ownColour ? '' : `<p class="hs">${vs ? 'Your uniform' : 'Team uniform'}</p>${vs ? sw(p.pal[me], p.pal[o]) : sw(p.team, -1)}`}
           ${vs ? '' : `<p class="hs">Who throws?</p><div class="row">${['p1', 'p2'].map(s => `<button class="btn ${p.qb === s ? '' : 'ghost'}" data-a="rb-qb" data-v="${s}">${esc(n[s])}</button>`).join('')}</div><p class="note">The other one plays defense.</p>`}
           <p class="hs">Weather</p><div class="row" style="flex-wrap:wrap">${['random', 'clear', 'rain', 'snow', 'night'].map(w => `<button class="btn ${p.wx === w ? '' : 'ghost'}" style="flex:1;min-width:0;padding:8px 2px" data-a="rb-wx" data-v="${w}"><i class="wxi ${w}"></i>${w[0].toUpperCase() + w.slice(1)}</button>`).join('')}</div>
           ${recHTML(p, n)}<button class="btn pink" data-a="rb-go" style="margin-top:auto">Start</button>`,
@@ -1228,7 +1230,8 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       const lv = p.live || {},
         role = lv.o === me ? 'o' : lv.d === me ? 'd' : null,
         I = lv.i || {},
-        ko = lv.kk === 'ko';
+        ko = lv.kk === 'ko',
+        toKick = lv.ph === 'krpre'; /* the TV says who kicks off */
       const mode =
         role === 'o' && !ko
           ? lv.dlg && lv.ph === 'pre'
@@ -1292,12 +1295,14 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       set(
         '.rbrole',
         role === 'o' && !ko
-          ? lv.kr
-            ? 'RETURN IT'
-            : mode.startsWith('kick')
-              ? 'KICKING'
-              : 'YOUR BALL'
-          : mode.startsWith('kick')
+          ? toKick
+            ? 'GET READY'
+            : lv.kr
+              ? 'RETURN IT'
+              : mode.startsWith('kick')
+                ? 'KICKING'
+                : 'YOUR BALL'
+          : mode.startsWith('kick') || (toKick && role === 'd')
             ? 'KICKOFF'
             : role === 'd'
               ? 'DEFENSE'
@@ -1309,7 +1314,8 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       );
       set('.rbres', lv.pz ? 'PAUSED: START to play' : I.res || '');
       const carry = mode === 'pad' && !!I.cr,
-        pre = mode === 'pad' && lv.ph === 'pre';
+        pre = mode === 'pad' && lv.ph === 'pre',
+        toCatch = mode === 'pad' && (toKick || (lv.kr && !carry));
       const J = {
         pad: [
           'RUN',
@@ -1327,6 +1333,14 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
         knee: ['KNEE', '', 'A to take a knee, or wait and run it out', ''],
         'dlg-fg': ['FIELD GOAL', 'GO FOR IT', '4th down. A kicks, B goes for it.', ''],
         'dlg-punt': ['PUNT', 'GO FOR IT', '4th down. A punts, B goes for it.', ''],
+        ready: [
+          '',
+          '',
+          role === 'd'
+            ? 'You kick first. Watch for A to light up.'
+            : 'They kick to you. Catch it, then swipe to dodge.',
+          '',
+        ],
         watch: ['', '', ko ? 'They are kicking off' : 'Watch the TV', ''],
       };
       const dpre = mode === 'def' && lv.ph === 'pre',
@@ -1345,16 +1359,18 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
       el.dataset.pre = pbk ? 'o' : dpre ? 'd' : '';
       const k = mode.startsWith('kick')
         ? [
-            'KICK',
+            lv.kst === 'fly' ? '' : 'KICK',
             '',
             lv.kst === 'aim'
-              ? 'Tap A to set the direction'
+              ? 'Tap A when the line looks right'
               : lv.kst === 'pow'
                 ? 'Tap A to set the power. Stop it in the green.'
                 : 'There it goes...',
             '',
           ]
-        : J[mode] || J.watch;
+        : toCatch || (toKick && mode === 'def')
+          ? J.ready
+          : J[mode] || J.watch;
       const pc = el.querySelector('.play');
       if (pc) {
         const show = mode === 'pad' && pre && I.rt && I.rt.length;
@@ -1399,7 +1415,10 @@ html:has(.nes),html:has(.nes) body{overscroll-behavior:none}
         }
       }
       el._res = I.res;
-      el.querySelector('.nes').classList.toggle('kick', mode.startsWith('kick') || mode === 'knee');
+      el.querySelector('.nes').classList.toggle(
+        'kick',
+        (mode.startsWith('kick') && lv.kst !== 'fly') || mode === 'knee',
+      );
       el.querySelector('.nes').classList.toggle('carry', carry);
     },
     act(a, b, S) {

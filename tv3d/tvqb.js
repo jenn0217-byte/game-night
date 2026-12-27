@@ -224,7 +224,8 @@ if (
     p.y += (dy / d) * s;
     return d;
   };
-  function fresh(p, S0) {
+  /* the play the server's numbers stand for: the TV runs it, the quarterback's phone draws it as a play card */
+  function linedUp(p, S0) {
     const r = rngOf(p.gid, p.kid),
       lv = p.level,
       pick = a => a[Math.floor(r() * a.length)];
@@ -275,7 +276,7 @@ if (
     };
     const ol = [-2.6, 0, 2.6].map(dy => ({ x: -0.8, y: MID + dy, sk: Math.floor(r() * 5) })),
       dl = [-1.4, 1.4].map(dy => ({ x: 0.9, y: MID + dy, x0: 0.9, sk: Math.floor(r() * 5) }));
-    W = {
+    return {
       gid: p.gid,
       kid: p.kid,
       s: p.kicker,
@@ -301,7 +302,6 @@ if (
       pk: 'o' + colOf(S0, p.kicker),
       fx: [],
     };
-    return W;
   }
   function throwTo(x, y) {
     if (W.ball || W.res) return;
@@ -565,6 +565,23 @@ if (
       c.rotate(Math.PI);
       c.fillText(String(yd), 0, 0);
       c.restore();
+    }
+    // Lavi's paw on the 50
+    {
+      const x = XX(GZ - 50),
+        y = YY(MID),
+        u = PPY * 1.5,
+        toe = (dx, dy, rx, ry, turn) => {
+          c.beginPath();
+          c.ellipse(x + dx * u, y + dy * u, rx * u, ry * u, turn, 0, 7);
+          c.fill();
+        };
+      c.fillStyle = 'rgba(255,255,255,.5)';
+      toe(0, 1.3, 2.3, 1.8, 0);
+      toe(-2.6, -0.5, 0.85, 1.2, -0.45);
+      toe(-0.95, -1.7, 0.9, 1.3, -0.12);
+      toe(0.95, -1.7, 0.9, 1.3, 0.12);
+      toe(2.6, -0.5, 0.85, 1.2, 0.45);
     }
     // line of scrimmage
     c.fillStyle = '#3b8cff';
@@ -1597,6 +1614,19 @@ if (
     QM.W3 = W3;
     return true;
   }
+  const qbKit = col => ({
+    shirt: col,
+    shorts: '#f2f2f2',
+    socks: '#f2f2f2',
+    boots: '#1b1b1f',
+    num: 1,
+    numCol: '#ffffff',
+    knee: 1,
+    pads: 1,
+    side: col,
+    stripes: 1,
+    trim: '#FFFFFF',
+  });
   function qbQB(G, S0) {
     /* your QB: set, ball cocked after the snap, the throw clip, knocked down on a sack */
     const GN = window.GamePlayers3d,
@@ -1615,7 +1645,7 @@ if (
       /* 3D as soon as it is loaded */ QM.qbm = mood;
       let g9 = null;
       try {
-        g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw });
+        g9 = GN.fig(FW, W.s, mood, { h: 6.2, yaw, kit: qbKit(colOf(S0, W.s)) });
       } catch (error) {
         report(error);
       }
@@ -1873,10 +1903,11 @@ if (
     let mh = '';
     if (W.res && W.t - W.res.t < 3.2) {
       const R0 = W.res,
-        good = R0.pts > 0;
-      mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}</div>`;
+        good = R0.pts > 0,
+        note = resultNote(S0, R0);
+      mh = `<div class="qbres ${good ? (R0.pts >= 50 ? 'td' : 'ok') : 'no'}"><b>${R0.txt === 'CATCH!' ? 'CATCH!' : esc(R0.txt)}</b>${good ? `<em>+${R0.pts}</em>` : ''}${note ? `<i>${note}</i>` : ''}</div>`;
     } else if (!W.hiked && p.phase === 'aim')
-      mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : L.onePhone ? 'touch the field to hike' : 'touch your phone to hike'}</span></div>`;
+      mh = `<div class="qbhike" style="--pc:${colOf(S0, W.s)}">${L.av(W.s)}<span><b>${nm(S0, W.s)}</b>${(S0.seats || {})[W.s] && S0.seats[W.s].bot ? 'gets ready to throw' : L.onePhone ? 'touch the field to hike' : 'touch your phone to hike'}${lastThrow(p) ? `<small>${lastThrow(p)}</small>` : ''}</span></div>`;
     paint(msg, mh);
   }
   /* the camera keeps the quarterback, the receivers and the target just inside the picture, then follows the ball */
@@ -1987,7 +2018,11 @@ if (
       h.__k = k;
       if (st !== 'throw' && st !== 'hit') O.stop(s);
       O.hide([s]);
-      const f = O.place(s, 0.47, 1.3, st === 'throw' || st === 'hit' ? 'darthold' : st, { h: 5.6, yaw });
+      const f = O.place(s, 0.47, 1.3, st === 'throw' || st === 'hit' ? 'darthold' : st, {
+        h: 5.6,
+        yaw,
+        kit: qbKit(colOf(S0, s)),
+      });
       if (!f) {
         h.__k = 0;
         return;
@@ -2013,6 +2048,30 @@ if (
       b.scale.setScalar(1);
       b.rotation.set(0, -0.5, 0.5);
     }
+  }
+  /* what makes this throw worth a cheer: the lead, a run of catches, the longest one so far */
+  function resultNote(S0, res) {
+    const p = S0.pub,
+      seat = W.s,
+      counted = p.phase === 'after',
+      before = p.scores[seat] - (counted ? res.pts : 0),
+      throws = (p.hist[seat] || []).slice(0, counted ? -1 : undefined),
+      rest = p.P.filter(s => s !== seat).map(s => p.scores[s]),
+      best = Math.max(0, ...rest);
+    if (!res.pts) return '';
+    if (rest.length && best > 0 && before <= best && before + res.pts > best) return 'Takes the lead!';
+    let run = 1;
+    while (run <= throws.length && throws[throws.length - run] > 0) run++;
+    if (run >= 3) return `${run} catches in a row!`;
+    const others = Object.values(p.hist).flat().filter(Boolean);
+    if (res.pts < 50 && res.pts >= 15 && others.every(v => v <= res.pts)) return 'Longest catch so far';
+    return '';
+  }
+  function lastThrow(p) {
+    if (p.sd) return 'one throw decides it';
+    if (p.round !== p.n) return '';
+    const need = Math.max(...p.P.filter(s => s !== p.kicker).map(s => p.scores[s])) - p.scores[p.kicker] + 1;
+    return need > 0 && need <= 50 ? `last throw, needs ${need} to lead` : 'last throw';
   }
   /* HUD: the shared Lavi scoreboard (look) */
   function hudHTML(S0) {
@@ -2072,7 +2131,7 @@ if (
           V.wait = false;
         });
     }
-    if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) fresh(p, S0);
+    if (p.kicker && (!W || W.gid !== p.gid || W.kid !== p.kid)) W = linedUp(p, S0);
     paint(el.querySelector('.qbhud'), hudHTML(S0));
     if (!W) return;
     const t = performance.now(),
@@ -2139,6 +2198,13 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
 .qbpad .hint{position:absolute;left:6%;right:20%;top:40%;transform:translateY(-50%);font-weight:900;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);pointer-events:none}
 .qbpad .dot{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.3);pointer-events:none;display:none}
 .qbpad.hiked .dot{display:block}.qbpad.wait{filter:grayscale(.6) brightness(.85)}
+.play-card{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.play-card text{font:600 15px Fredoka,sans-serif;fill:#fff;fill-opacity:.75;text-anchor:middle;dominant-baseline:central}
+.play-card .runs{fill:var(--pc);stroke:#fff;stroke-width:3.5}
+.play-card polyline{fill:none;stroke-width:5;stroke-dasharray:1 9;stroke-linecap:round;stroke-linejoin:round}
+.play-card .you{fill:#fff;stroke:var(--pc);stroke-width:4}
+.play-card .you-name{fill:var(--pc);fill-opacity:1;font-size:14px}
+.qbpad.hiked .runs{opacity:.55}
 .qbn{display:flex;gap:8px;width:100%}.qbn button{flex:1;border:0;border-radius:14px;padding:14px 4px;font:inherit;font-weight:900;font-size:17px;background:rgba(127,127,127,.15);color:inherit}.qbn button.on{background:#1B6E2A;color:#fff}
 .qbwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.qbwait b{font-size:24px}.qbwait span{font-size:16px;font-weight:700;opacity:.85}
 `;
@@ -2157,6 +2223,37 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
     const n = performance.now();
     if (n - PH.sent > 40) sendAim();
     else if (!PH.timer) PH.timer = setTimeout(sendAim, 40 - (n - PH.sent));
+  }
+  /* the play drawn on the phone's field: yard lines, your receivers and where each one will run */
+  function playCard(pad, S) {
+    const p = S.pub,
+      w = pad.clientWidth,
+      h = pad.clientHeight,
+      X = x => (((x - XMIN) / (GZ + 10 - XMIN)) * w).toFixed(1),
+      Y = y => ((y / FH) * h).toFixed(1),
+      size = Math.min(w, h);
+    if (!w || !h) return;
+    const play = linedUp(p, S),
+      lines = [],
+      runs = [];
+    for (let x = -10; x <= GZ; x += 5)
+      lines.push(
+        `<path d="M${X(x)} 0V${h}" stroke="#fff" stroke-opacity="${x === GZ ? 1 : 0.4}" stroke-width="${x === GZ ? 4 : 2}"/>`,
+      );
+    for (let x = -5; x < GZ; x += 10)
+      for (const y of [0.05, 0.95]) lines.push(`<text x="${X(x)}" y="${h * y}">${50 - Math.abs(x - (GZ - 50))}</text>`);
+    lines.push(`<path d="M${X(0)} 0V${h}" stroke="#3b8cff" stroke-width="4"/>`);
+    for (const q of play.wr) {
+      const pts = q.pts.map(([x, y]) => [X(x), Y(Math.max(1, Math.min(FH - 1, y)))]);
+      runs.push(
+        `<polyline points="${pts.map(a => a.join()).join(' ')}" marker-end="url(#qbrun)"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${size * 0.035}"/>`,
+      );
+    }
+    const me = [X(play.qb.x), Y(play.qb.y)];
+    pad.insertAdjacentHTML(
+      'afterbegin',
+      `<svg class="play-card" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><marker id="qbrun" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><g class="yards">${lines.join('')}</g><g class="runs">${runs.join('')}</g><circle class="you" cx="${me[0]}" cy="${me[1]}" r="${size * 0.045}"/><text class="you-name" x="${me[0]}" y="${me[1]}">QB</text></svg>`,
+    );
   }
   function wirePad(pad) {
     const dot = pad.querySelector('.dot'),
@@ -2278,7 +2375,7 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
           PH.moved = 0;
           PH.start = null;
         }
-        const head = `<div class="qbt">Your throw! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'Touch the field to hike' : PH.thrown === p.kid ? 'Watch the TV!' : 'Throw ahead of a receiver'}</div>`;
+        const head = `<div class="qbt">Your throw! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'The arrows show where they run' : PH.thrown === p.kid ? 'Watch the TV!' : 'Throw ahead of a receiver'}</div>`;
         if (el.querySelector('.qbpad') && el.__kid === p.kid) {
           paint(el.querySelector('.qbhd2'), head);
           return;
@@ -2286,9 +2383,10 @@ html.upr{--qbt:40%}.qbres{position:absolute;left:50%;top:var(--qbt,23%);transfor
         el.__kid = p.kid;
         paint(
           el,
-          `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to start'}</div><div class="dot"></div></div></div>`,
+          `<div class="qbp" style="--pc:${colOf(S, me)}"><div class="qbhd2">${head}</div><div class="qbpad${PH.hiked ? ' hiked' : ''}${PH.thrown === p.kid ? ' wait' : ''}"><div class="ez"></div><div class="hint">${PH.thrown === p.kid ? 'Watch the TV!' : PH.hiked ? 'Drag to aim, let go to throw' : 'Touch to hike the ball'}</div><div class="dot"></div></div></div>`,
         );
         el.querySelector('.qbhd2').__hk = head;
+        playCard(el.querySelector('.qbpad'), S);
         wirePad(el.querySelector('.qbpad'));
         return;
       }

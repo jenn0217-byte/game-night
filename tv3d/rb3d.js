@@ -3032,6 +3032,10 @@ if (
       }
       kf.g.rotation.y = -Math.PI / 2;
       anim(kf, { vx: fly ? 0 : 0, vy: 0 }, dt, now, 'st');
+      if (oSeat && own(oSeat, kf.g.position.x, MID - 0.2, -Math.PI / 2, K.st === 'pow', null, false, PO, 3)) {
+        kf.g.visible = false; /* the player with the ball kicks it */
+        w.act9.s = oSeat;
+      }
       if (fly) {
         const e = Math.max(0, Math.min(1, (S.t - K.t2 - 0.14) / 1.26)),
           reach = K.short ? 0.72 : 1.05,
@@ -3042,7 +3046,6 @@ if (
       } else w.ball.position.set(K.x - 0.3, 0.5, MID - 0.2);
       w.ball.visible = w.ballSh.visible = true;
       w.ballSh.position.set(w.ball.position.x, 0.03, w.ball.position.z);
-      if (oSeat) hideOwn(oSeat);
       if (dSeat) hideOwn(dSeat);
       w.los.visible =
         w.fd.visible =
@@ -3052,7 +3055,10 @@ if (
         w.uArrow.visible =
         w.aimRing.visible =
           false;
-      w.aimDots.count = 0;
+      {
+        const off = kickOff(S, info);
+        kickAim(w, S, info, [K.x - 0.3, 0.6, MID - 0.2], [0, 5, MID + off, 2.4], Math.abs(off) <= 3.08);
+      }
       w.routes.clear();
       if (w.cam.fov !== 40) {
         w.cam.fov = 40;
@@ -3062,6 +3068,7 @@ if (
       return;
     }
     const pose = (p, def) => (p.fell ? 'dn' : def);
+    const KICK_DRIFT = 1.4; /* yards to the side for each step the kick is off the middle */
     const KK =
       S.kk ||
       (S.ph === 'krpre' && S.live
@@ -3132,7 +3139,7 @@ if (
       w.ball.position.set(
         bx,
         by,
-        MID - 0.4 + (fly ? (K.off || 0) * 0.6 * Math.max(0, Math.min(1, (S.t - K.t2 - 0.14) / 1.46)) : 0),
+        MID - 0.4 + (fly ? (K.off || 0) * KICK_DRIFT * Math.max(0, Math.min(1, (S.t - K.t2 - 0.14) / 1.46)) : 0),
       );
       w.ball.rotation.y = -Math.PI / 2;
       if (fly) w.ball.rotation.z += dt * 12;
@@ -3148,7 +3155,7 @@ if (
         w.uArrow.visible =
         w.aimRing.visible =
           false;
-      w.aimDots.count = 0;
+      kickAim(w, S, info, [bx, by + 0.3, MID - 0.4], [kx - 34, 1, MID - 0.4 + kickOff(S, info) * KICK_DRIFT, 5], false);
       w.routes.clear();
       if (w.cam.fov !== 40) {
         w.cam.fov = 40;
@@ -3383,6 +3390,7 @@ if (
     }
     const tg = S.aim ? info.Q.tgt(S) : null;
     if (tg && S.qb) {
+      w.aimDots.material.color.set(0xffffff);
       const n = 24,
         m4 = new T.Matrix4(),
         q = S.qb,
@@ -3742,13 +3750,54 @@ if (
   };
   const qn = ['1st', '2nd', '3rd', '4th'],
     mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  /*
+   * the kick's aim: a line of dots from the ball that swings until the kicker taps.
+   * Green while the kick would go through the posts (kickoffs and punts have no posts, so white).
+   */
+  const kickDot = {};
+  function kickAim(w, S, info, from, to, good) {
+    const K = S.kk;
+    if (!K || K.st === 'fly' || S.ph !== 'kick') {
+      w.aimDots.count = 0;
+      return;
+    }
+    const T = w.T,
+      n = 22,
+      m = kickDot.m || (kickDot.m = new T.Matrix4()),
+      at = kickDot.at || (kickDot.at = new T.Vector3()),
+      size = kickDot.size || (kickDot.size = new T.Vector3()),
+      turn = kickDot.turn || (kickDot.turn = new T.Quaternion()),
+      march = K.st === 'aim' ? (S.t * 1.4) % 1 : 0;
+    for (let i = 0; i < n; i++) {
+      const e = (i + 0.6 + march) / n;
+      at.set(
+        from[0] + (to[0] - from[0]) * e,
+        from[1] + (to[1] - from[1]) * e + Math.sin(Math.min(1, e) * Math.PI) * to[3],
+        from[2] + (to[2] - from[2]) * e,
+      );
+      m.compose(at, turn, size.setScalar(0.8 + e * 1.5));
+      w.aimDots.setMatrixAt(i, m);
+    }
+    w.aimDots.material.color.set(good ? 0x7dffa8 : 0xffffff);
+    w.aimDots.count = n;
+    w.aimDots.instanceMatrix.needsUpdate = true;
+  }
+  const kickOff = (S, info) =>
+    S.kk && S.kk.st === 'aim' && S.ph === 'kick' ? info.Q.kOff(S) : (S.kk && S.kk.off) || 0;
+  /* under the scoreboard while somebody kicks: what to press, or that the computer is kicking */
+  function kickHint(K, kicker) {
+    const { names = {}, seats = {} } = L.state || {},
+      seat = Object.keys(names).find(s => names[s] === kicker);
+    if (seat && seats[seat] && seats[seat].bot) return `${esc(kicker)} is kicking`;
+    return K.st === 'aim' ? 'Tap A when the line looks right' : 'Tap A in the green';
+  }
   function hud(host, S, info, now) {
     let h = host.querySelector('.rb3hud');
     if (!h) {
       h = document.createElement('div');
       h.className = 'rb3hud';
       h.innerHTML =
-        '<div class="rb3sb"><span class="t0"></span><b class="s0"></b><span class="clk"></span><b class="s1"></b><span class="t1"></span><span class="dn"></span></div><div class="band"></div><div class="boxes"></div><div class="dlg"></div><div class="km"><i class="g"></i><i class="m"></i></div><div class="pop"></div>';
+        '<div class="rb3sb"><span class="t0"></span><b class="s0"></b><span class="clk"></span><b class="s1"></b><span class="t1"></span><span class="dn"></span></div><div class="band"></div><div class="boxes"></div><div class="dlg"></div><div class="km"><i class="g"></i><i class="m"></i></div><div class="kt"></div><div class="pop"></div>';
       host.appendChild(h);
     }
     const set = (sel, html) => {
@@ -3840,7 +3889,11 @@ if (
     const K = S.kk,
       km = h.querySelector('.km'),
       kon = !!(K && !S.res && S.ph === 'kick' && !K.done);
-    km.classList.toggle('on', kon);
+    km.classList.toggle('on', kon && K.st !== 'aim');
+    set('.kt', kon && K.st !== 'fly' ? kickHint(K, S.M[K.kind === 'ko' ? 'op' : 'my'].name) : '').classList.toggle(
+      'on',
+      kon && K.st !== 'fly',
+    );
     if (kon) {
       const z = info.Q.kZone(S),
         p = K.st === 'pow' ? info.Q.kPow(S) : K.p;
@@ -3870,7 +3923,8 @@ if (
 .rb3hud .boxes{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}.rb3hud .boxes span{background:rgba(42,45,58,.92);border-radius:999px;padding:8px 26px;font-size:26px;font-weight:600;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.25)}.rb3hud .boxes span.y{color:#FFC1DA}
 .rb3hud .dlg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .25s cubic-bezier(.2,1.5,.4,1),opacity .2s;background:#2A2D3A;border-radius:32px;padding:20px 40px;text-align:center;border:5px solid #F2559A}.rb3hud .dlg.on{transform:translate(-50%,-50%) scale(1);opacity:1}
 .rb3hud .dlg b{display:block;font-family:"Lavi Display",sans-serif;font-weight:400;font-size:44px}.rb3hud .dlg div{display:flex;gap:18px;justify-content:center;margin-top:14px}.rb3hud .dlg span{background:#3d8bfd;border-radius:999px;padding:10px 28px;font-size:28px;font-weight:700}.rb3hud .dlg small{display:block;margin-top:10px;font-size:20px;opacity:.75}
-.rb3hud .km{position:absolute;left:50%;top:104px;transform:translateX(-50%);width:520px;height:30px;border-radius:999px;background:#ff5a6a;border:5px solid #2A2D3A;opacity:0;overflow:visible;box-shadow:0 6px 16px rgba(0,0,0,.3)}.rb3hud .km.on{opacity:1}.rb3hud .km .g{position:absolute;top:0;bottom:0;background:#5fe09a}.rb3hud .km .m{position:absolute;top:-12px;width:8px;height:44px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #2A2D3A}
+.rb3hud .km{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);width:520px;height:30px;border-radius:999px;background:#ff5a6a;border:5px solid #2A2D3A;opacity:0;overflow:visible;box-shadow:0 6px 16px rgba(0,0,0,.3)}.rb3hud .km.on{opacity:1}.rb3hud .km .g{position:absolute;top:0;bottom:0;background:#5fe09a}.rb3hud .km .m{position:absolute;top:-12px;width:8px;height:44px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #2A2D3A}
+.rb3hud .kt{position:absolute;left:50%;top:98px;transform:translateX(-50%);background:#fff;color:#2A2D3A;border:4px solid #ff6fae;border-radius:999px;padding:8px 28px;font-size:28px;font-weight:700;white-space:nowrap;opacity:0}.rb3hud .kt.on{opacity:1}
 .rb3hud .pop{position:absolute;left:28px;bottom:100px;background:#fff;color:#2A2D3A;border-radius:20px;padding:10px 20px;font-size:22px;font-weight:600;opacity:0;transition:opacity .2s;border:4px solid #5fe09a}.rb3hud .pop.on{opacity:1}.rb3hud .pop b{display:block;font-family:"Lavi Display",sans-serif;font-weight:400;color:#2f9a55}`;
     document.head.appendChild(st);
   }

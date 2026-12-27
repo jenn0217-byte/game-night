@@ -2886,8 +2886,8 @@
           d,
           W,
           S.live
-            ? /^\/tv/.test(location.pathname)
-              ? `${String(S.M.my.name).toUpperCase()} KICKS OFF`
+            ? S.tv
+              ? `${String(S.M.op.name).toUpperCase()} KICKS OFF`
               : VR === 'o'
                 ? 'YOU RECEIVE'
                 : 'YOU KICK OFF'

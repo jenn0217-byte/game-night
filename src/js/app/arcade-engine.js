@@ -318,6 +318,7 @@ function arcMount(g) {
         c.globalAlpha = 1;
       }
       S.fx = S.fx.filter(f => t - f.t < 700);
+      arcSignDraw(c, S, t);
       const hud = document.getElementById('archud');
       if (hud) {
         {
@@ -348,6 +349,59 @@ function arcPop(S, txt, x, y, col, big) {
   if (/^#FFD(60A|25E|21F)$/i.test(col || '')) col = '#FFC1DA';
   txt = String(txt).replace(/[A-Z]{2}[A-Z' ]*/, w => w[0] + w.slice(1).toLowerCase());
   S.fx.push({ txt, x, y, col, big, t: performance.now() });
+}
+/*
+ * One big sign for the big moments of an arcade game ("Captain down!"). There is only ever one, so
+ * words never pile up; a smaller moment (low rank) cannot push away a bigger one that just came.
+ */
+function arcSign(S, word, note = '', { rank = 1, ms = 1300, y = 0.32 } = {}) {
+  const now = performance.now(),
+    old = S.sign;
+  if (old && old.rank > rank && now - old.t < old.ms * 0.7) return;
+  S.sign = { word, note, rank, ms, y, t: now };
+}
+function arcSignDraw(c, S, t) {
+  const sign = S.sign,
+    age = sign ? (t - sign.t) / 1000 : 0,
+    left = sign ? sign.ms / 1000 - age : 0;
+  if (!sign || left <= 0) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    grow = still ? 1 : age < 0.14 ? 0.5 + Math.max(0, age) * 4.6 : 1 + 0.14 * Math.exp(-(age - 0.14) * 11),
+    size = Math.min(13, 118 / Math.max(6, sign.word.length));
+  const outlined = (txt, y, px, col) => {
+    c.font = mgFont(px, 800);
+    c.lineWidth = px * 0.34;
+    c.strokeStyle = '#fff';
+    c.strokeText(txt, 0, y);
+    c.fillStyle = col;
+    c.fillText(txt, 0, y);
+  };
+  c.save();
+  c.globalAlpha = Math.min(1, left / 0.25);
+  c.translate(50, S.H * sign.y);
+  c.scale(grow, grow);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.lineJoin = 'round';
+  c.shadowColor = 'rgba(42,32,53,.35)';
+  c.shadowBlur = 6;
+  c.shadowOffsetY = 3;
+  outlined(sign.word, 0, size, window.LaviColors ? LaviColors.color('#E0317D') : '#E0317D');
+  if (sign.note) outlined(sign.note, size * 0.5 + 4.6, 5.2, '#2A2D3A');
+  c.restore();
+}
+/* the score to beat: { name, score }, or null when the other player has not played yet */
+function arcRival() {
+  const g = ARS && games.find(x => x.id === ARS.gid),
+    seat = other(me),
+    res = g && g.res && g.res[seat];
+  if (!res || !ARS.counts) return null;
+  return {
+    score: res.score,
+    name: String(nameOf(seat) || 'Them')
+      .replace(/^Bot\s+/, '')
+      .slice(0, 12),
+  };
 }
 async function arcFinish(g) {
   if (!ARS || ARS.done) return;

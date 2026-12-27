@@ -431,6 +431,7 @@
     const c = p.P[p.cur],
       mine = humans.has(c);
     document.body.dataset.ph = p.phase;
+    document.body.dataset.course = p.course;
     document.body.dataset.mine = mine ? 1 : 0;
     if (p.phase === 'setup') {
       phEl.dataset.g = 'setup';

@@ -112,3 +112,29 @@ html.g3d body .waitbox .btn.pink{background:#C2337A!important;color:#fff!importa
 /* the characters on the end card, as in the other phone games */.g3over .g3fig{position:relative;height:min(30vh,250px);margin:-4px -4px 10px;border-radius:18px;background:radial-gradient(ellipse at 50% 92%,rgba(194,51,122,.18),rgba(194,51,122,0) 60%),linear-gradient(#FFF4FA,#FFE3F0)}
 .g3over .g3fig.lo{height:min(24vh,210px)}
 @media(max-height:520px){.g3over .g3fig{display:none}}
+
+/* the start card stands in front of the course you picked */
+body[data-ph=setup] .g3pad{background-size:cover!important;background-position:center!important}
+body[data-ph=setup][data-course=park] .g3pad{background-image:url(cs/park.jpg)!important}
+body[data-ph=setup][data-course=xmas] .g3pad{background-image:url(cs/xmas.jpg)!important}
+body[data-ph=setup][data-course=pirate] .g3pad{background-image:url(cs/pirate.jpg)!important}
+body[data-ph=setup][data-course=neon] .g3pad{background-image:url(cs/neon.jpg)!important}
+body[data-ph=setup][data-course=dino] .g3pad{background-image:url(cs/dino.jpg)!important}
+/* a phone held upright: names and scores big enough to read */
+@media (orientation: portrait) {
+  html.g3d body .gfboard{min-width:440px;padding:16px 18px}
+  html.g3d body .gfboard h3{font-size:30px!important}
+  html.g3d body .gfboard div{font-size:38px;gap:12px;padding:6px 10px}
+  html.g3d body .gfboard div span{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.g3d body .gfboard div b{font-size:42px!important}
+  html.g3d body .gfboard div em{font-size:32px;line-height:48px;min-width:48px;border-radius:24px}
+  html.g3d body .gfboard .av{width:52px!important;height:52px!important}
+  html.g3d body .gfban span{font-size:34px}
+}
+/* the score card is a white card like every other card */
+html.gpm .gfcard{background:#fff!important;color:#2a2d3a!important;border:0!important}
+html.gpm .gfcard h2{color:#c2337a!important}
+html.gpm .gfcard :is(th,td,td.nm){color:#2a2d3a!important}
+html.gpm .gfcard td.tot{background:#c2337a!important;color:#fff!important}
+/* a short phone: the Back button stays on the page */
+@media (max-height: 680px) { html.gpm .g3set .g3who { display: none } }

@@ -279,7 +279,8 @@
       c.save();
       c.translate(x, y);
       c.rotate(seed * 2.4);
-      const w = r * 2.6;
+      c.scale(Math.sin(seed * 5) < 0 ? -1 : 1, 0.82 + 0.3 * Math.abs(Math.sin(seed * 9)));
+      const w = r * (2.3 + 0.7 * Math.abs(Math.cos(seed * 7)));
       c.drawImage(T, -w / 2, ((-w / 2) * T.height) / T.width, w, (w * T.height) / T.width);
       c.restore();
       return;
@@ -355,15 +356,15 @@
   const BUNK = H => {
     const m = (H + 22) / 2,
       B = [
-        [50, m, 16, 7, '#FFB23E'],
-        [22, m - 14, 9, 9, '#35C2B0'],
-        [78, m + 14, 9, 9, '#35C2B0'],
-        [78, m - 22, 7, 13, '#8E6BFF'],
-        [22, m + 22, 7, 13, '#8E6BFF'],
-        [50, m - 34, 20, 6, '#3FA7FF'],
-        [50, m + 34, 20, 6, '#FF8A4C'],
-        [12, m, 6, 6, '#FF6FA5'],
-        [88, m, 6, 6, '#FF6FA5'],
+        [50, m, 16, 7, '#FF8DC1'],
+        [22, m - 14, 9, 9, '#FFB6D6'],
+        [78, m + 14, 9, 9, '#FF8DC1'],
+        [78, m - 22, 7, 13, '#FFB6D6'],
+        [22, m + 22, 7, 13, '#FF8DC1'],
+        [50, m - 34, 20, 6, '#FFB6D6'],
+        [50, m + 34, 20, 6, '#FF8DC1'],
+        [12, m, 6, 6, '#FFB6D6'],
+        [88, m, 6, 6, '#FF8DC1'],
       ];
     return B.map(([x, y, w, h, c]) => ({ x, y, w, h, c }));
   };
@@ -494,6 +495,23 @@
     c.fill();
     c.restore();
   };
+  /* the round starts after a short "Ready, go!", so nobody loses time finding the thumb sticks */
+  const READY = 1.8;
+  const moment = (S, word, note, opt) => {
+    arcSign(S, word, note, opt);
+    gnFx('note', { pitch: 1.2, vol: 0.6 });
+    gnImpact('light');
+  };
+  const splatSign = (S, e, pts) => {
+    if (e.cap) moment(S, 'Captain down!', `+${pts} and a power-up`, { rank: 2 });
+    else if ([4, 7, 10, 15, 20].includes(S.combo))
+      moment(S, `${S.combo} in a row!`, S.combo >= 10 ? 'Unstoppable' : S.combo >= 7 ? 'On fire' : 'Nice shooting');
+    const rival = S.passed ? null : arcRival();
+    if (rival && S.score > rival.score) {
+      S.passed = 1;
+      moment(S, 'You are ahead!', `${rival.name} got ${rival.score.toLocaleString()}`, { rank: 3, ms: 1800 });
+    }
+  };
   const PUS = ['triple', 'shield', 'heart'];
   const pupIc = (c, k, x, y, r) => {
     c.save();
@@ -581,8 +599,12 @@
       S.sh = 0;
       S.shk = 0;
       S.me.lk = 'me';
+      S.wait = ARS && ARS.gid === 'arcparty' ? 0 : READY;
+      S.bestRun = 0;
+      for (const k in PRB) prArt(PRB[k][0]);
     },
-    hud: S => `${Math.max(0, Math.ceil(S.T - S.t))}s`,
+    endMs: 1700,
+    hud: S => `${S.hits} ${S.hits === 1 ? 'splat' : 'splats'}`,
     down(S, p) {},
     move(S, p) {},
     up(S, p) {},
@@ -628,6 +650,18 @@
       });
     },
     step(S, dt) {
+      if (S.wait > 0) {
+        if (S.wait === READY) arcSign(S, 'Ready?', 'Left thumb runs, right thumb shoots', { ms: 1200, y: 0.4 });
+        S.wait -= dt;
+        S.t -= dt;
+        if (S.wait <= 0) moment(S, 'Go!', '', { rank: 2, ms: 700, y: 0.4 });
+        pfollow(S, dt);
+        return;
+      }
+      if (S.t > S.T - 10 && !S.last10) {
+        S.last10 = 1;
+        moment(S, 'Last 10 seconds!', '', { rank: 2 });
+      }
       if (S.t >= S.T || S.lives <= 0) {
         if (!S.endT) S.endT = S.t;
         if (S.t - S.endT > 0.9) S.over = true;
@@ -785,13 +819,13 @@
           S.pw = S.t;
           if (u.k === 'heart' && S.lives < 3) {
             S.lives++;
-            ppop(S, '+1 LIFE', P.x, P.y - 12, '#FFB3CC', true);
+            arcSign(S, 'Extra life!');
           } else if (u.k === 'shield') {
             S.sh = 1;
-            ppop(S, 'SHIELD!', P.x, P.y - 12, '#BFE4FF', true);
+            arcSign(S, 'Shield!', 'Blocks one hit');
           } else {
             S.tri = 7;
-            ppop(S, 'TRIPLE SHOT!', P.x, P.y - 12, '#E3D0FF', true);
+            arcSign(S, 'Triple shot!', '7 seconds');
           }
           gnFx('note', { pitch: 1.4 });
           gnImpact('light');
@@ -829,9 +863,11 @@
                 e.out = 0.001;
                 S.combo++;
                 S.hits++;
+                S.bestRun = Math.max(S.bestRun, S.combo);
                 const pts = (e.cap ? 250 : 100) + Math.min(8, S.combo - 1) * 20;
                 S.score += pts;
-                ppop(S, (S.combo > 2 ? S.combo + 'x  ' : '') + '+' + pts, e.x, e.y - 12, '#fff', e.cap || S.combo > 2);
+                ppop(S, '+' + pts, e.x, e.y - 12, '#fff', true);
+                splatSign(S, e, pts);
 
                 for (let q = 0; q < 4; q++)
                   S.sp.push({
@@ -869,7 +905,7 @@
           P.inv = 2.2;
           S.flash = 0.4;
           S.sp.push({ x: P.x, y: P.y, r: 4, col, seed: P.x, t: 0 });
-          if (S.lives > 0) ppop(S, S.lives > 0 ? 'SPLAT!' : 'OUT!', P.x, P.y - 13, '#fff', true);
+          if (S.lives > 0) arcSign(S, 'Splat!', S.lives === 1 ? 'Last life, take cover' : '2 lives left', { rank: 2 });
           gnFx('clank');
           gnImpact('heavy');
         }
@@ -1001,7 +1037,7 @@
       for (const e of S.en) ys.push({ y: e.y, e });
       ys.push({ y: P.y, p: 1 });
       ys.sort((a, b) => a.y - b.y);
-      const K4 = 1.3,
+      const K4 = 1.5,
         big = (x, y) => {
           c.save();
           c.translate(x, y);
@@ -1368,6 +1404,24 @@
         c.fillStyle = g2;
         c.fillRect(0, PTOP, 100, 3);
       }
+      if (W6) {
+        const left = Math.max(0, Math.ceil(S.T - S.t)),
+          low = left <= 10,
+          beat = low && S.endT == null && (S.T - S.t) % 1 > 0.75 ? 1.14 : 1;
+        c.save();
+        c.translate(11, PTOP + 5);
+        c.scale(beat, beat);
+        c.fillStyle = low ? '#E0317D' : 'rgba(255,255,255,.92)';
+        c.beginPath();
+        c.roundRect(-9, -3.9, 18, 7.8, 3.9);
+        c.fill();
+        c.font = mgFont(5, 800);
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = low ? '#fff' : '#2A2D3A';
+        c.fillText(`${left}s`, 0, 0.3);
+        c.restore();
+      }
       /* hud */ for (let i = 0; i < 3; i++) {
         const hx = 84 + i * 5,
           hy = W6 ? PTOP + 4.4 : 17;
@@ -1454,19 +1508,23 @@
         c.globalAlpha = k;
         c.translate(50, H * 0.42);
         c.scale(z, z);
-        c.rotate(-0.05);
+        c.rotate(-0.03);
         c.fillStyle = '#fff';
         c.strokeStyle = '#E0317D';
         c.lineWidth = 1.6;
         c.beginPath();
-        c.roundRect(-31, -10, 62, 20, 8);
+        c.roundRect(-36, -15, 72, 36, 8);
         c.fill();
         c.stroke();
         c.fillStyle = '#E0317D';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.font = mgFont(11, 900);
-        c.fillText(S.lives > 0 ? 'TIME!' : 'OUT!', 0, 0.6);
+        c.font = mgFont(12, 900);
+        c.fillText(S.lives > 0 ? 'Time!' : 'Splatted!', 0, -5);
+        c.fillStyle = '#2A2D3A';
+        c.font = mgFont(5.4, 700);
+        c.fillText(`${S.hits} ${S.hits === 1 ? 'splat' : 'splats'}`, 0, 6);
+        c.fillText(S.bestRun > 1 ? `Best run ${S.bestRun} in a row` : `${Math.round(S.score)} points`, 0, 13);
         c.restore();
         c.globalAlpha = 1;
       }

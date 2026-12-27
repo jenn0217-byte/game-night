@@ -714,3 +714,7 @@ html.upr #tvstage .cytv .cyway{display:none}
 /* room is short on one phone: the picture above has the score sheet, and the glove stays small */
 #gm .bwmine{display:none}
 #gm .bxpad .bxglove{max-height:34px;width:auto}
+/* QB Toss: the note under the result ("Takes the lead!") stands in line on an upright phone */
+html.upr #tvstage .qbmsg .qbres:has(i){padding-bottom:14px}html.upr #tvstage .qbmsg .qbres i{position:static;font:600 48px/1.1 Fredoka,sans-serif;color:#fff;padding:0 0 6px}
+/* Retro Bowl on an upright phone: the words on the field are big enough to read */
+html.upr #tvstage .rb3hud .rb3sb{transform:translateX(-50%) scale(1.45);transform-origin:50% 0}html.upr #tvstage .rb3hud .kt{font-size:46px;top:126px}html.upr #tvstage .rb3hud .km{width:760px;height:46px}html.upr #tvstage .rb3hud .km .m{height:62px;width:12px}html.upr #tvstage .rb3hud .band:not(.td) b{font-size:88px}html.upr #tvstage .rb3hud .band:not(.td) small{font-size:38px}html.upr #tvstage .rb3hud .boxes span{font-size:40px}

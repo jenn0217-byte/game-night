@@ -48,7 +48,7 @@
 .gfboard{position:absolute;right:28px;top:30px;min-width:330px;background:rgba(246,255,250,.95);border-radius:22px;padding:12px 16px;color:#0d2a1f;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .gfboard h3{margin:0 0 6px;font-size:20px;letter-spacing:.12em;text-transform:uppercase;color:#1f9a6e}
 .gfboard div{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:12px;font-size:26px;font-weight:900}.gfboard div.cur{background:color-mix(in srgb,var(--pc) 25%,transparent)}
-.gfboard .av{width:42px!important;height:42px!important;flex:none;overflow:hidden;display:grid}.gfboard .av>*{width:100%!important;height:100%!important}.gfboard div b{margin-left:auto;font-size:30px}.gfboard div em{font-style:normal;font-size:20px;opacity:.6;min-width:44px;text-align:right}
+.gfboard .av{width:42px!important;height:42px!important;flex:none;overflow:hidden;display:grid}.gfboard .av>*{width:100%!important;height:100%!important}.gfboard div b{margin-left:auto;font-size:30px}.gfboard div em{font-style:normal;font-size:20px;line-height:32px;min-width:32px;border-radius:16px;background:#fce7f0;color:#2a2d3a;text-align:center}.gfboard div b{min-width:52px;text-align:right}.gfboard div span+b{margin-left:auto}.gfboard div em{margin-left:auto}.gfboard div em+b{margin-left:0}
 .gffig{position:absolute;left:30px;bottom:0;width:330px;height:470px;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}.gffig .fig{width:100%;height:100%}
 .gfprompt{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#0d2a1f;font-size:30px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.25);white-space:nowrap}
 .gfprompt .ph{width:50px;height:76px;border-radius:12px;background:#0d2a1f;position:relative;flex:none}.gfprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:#3dd6a0}
@@ -63,7 +63,7 @@ body:has(.p2ttl,.n3ttl,.d3ttl) .gftitle{opacity:0!important;animation:none} /* o
 .gfcard h2{margin:0 0 10px;font-size:40px;text-align:center}.gfcard table{border-collapse:separate;border-spacing:6px 6px;font-size:36px;font-weight:900}
 .gfcard th{font-size:24px;opacity:.65;font-weight:900}.gfcard td{text-align:center;min-width:60px;border-radius:10px;padding:2px 6px}.gfcard td.nm{text-align:left;min-width:220px;display:flex;align-items:center;gap:10px}.gfcard td.nm .av{width:42px;height:42px}
 .gfcard td.u{background:#c8f2d8}.gfcard td.o{background:#fde2cf}.gfcard td.tot{background:#0d2a1f;color:#fff}
-.gfsetup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 70px;border-radius:40px;background:rgba(246,255,250,.95);color:#0d2a1f;box-shadow:0 18px 60px rgba(0,0,0,.35);animation:gfup2 .45s both}
+.gfsetup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 70px;border-radius:40px;background:rgba(246,255,250,.95);color:#0d2a1f;box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .gfsetup h1{font-size:96px;margin:0;font-weight:900;color:#1f9a6e;-webkit-text-stroke:3px #fff}.gfsetup p{font-size:30px;font-weight:700;margin:0;text-align:center}
 .gfsetup .ppl{display:flex;gap:16px}.gfsetup .ppl .fig{width:110px;height:150px}.gfsetup .ppl div{text-align:center;font-weight:900;font-size:22px}
 @keyframes gfin{from{transform:translateX(-110%)}}@keyframes gfup2{from{transform:translate(-50%,-40%);opacity:0}}
@@ -16472,6 +16472,15 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     }
     W = null;
   }
+  /* the line above the score card: who is ahead, or that it is level */
+  function leadLine(S, p) {
+    if (p.P.length < 2) return 'Score card';
+    const low = Math.min(...p.P.map(s => tot(p, s))),
+      first = p.P.filter(s => tot(p, s) === low),
+      done = p.phase === 'end' || p.hi >= p.n - 1;
+    if (first.length > 1) return done ? 'It is a tie!' : 'All level at the top';
+    return `${nm(S, first[0])} ${done ? 'wins!' : 'leads'}`;
+  }
   function hud(S) {
     const p = S.pub,
       cur = p.P[p.cur],
@@ -16479,7 +16488,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
     if (p.phase === 'setup')
       return `<div class="gfsetup"><h1>Mini Golf</h1><p class="gfcourse">${esc(((p.courses || []).find(c => c.k === p.course) || { name: 'Sunny Park' }).name)}</p><p>${p.n} holes. Fewest strokes wins. 6 strokes at most on a hole.</p>
       <div class="ppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div><p class="pill y">${nm(S, p.P[0])} presses Start</p></div>`;
-    const board = `<div class="gfboard"><h3>Hole ${h.no} of ${p.n} · Par ${h.par}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span><em>${p.card[s][p.hi] || ''}</em><b>${rel(p, s)}</b></div>`).join('')}</div>`;
+    const board = `<div class="gfboard"><h3>Hole ${h.no} of ${p.n} · Par ${h.par}</h3>${[...p.P].map(s => `<div class="${s === cur ? 'cur' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${nm(S, s)}</span>${p.card[s][p.hi] ? `<em>${p.card[s][p.hi]}</em>` : ''}<b>${rel(p, s)}</b></div>`).join('')}</div>`;
     if (p.phase === 'hole')
       return (
         `<div class="gftitle"><small>HOLE ${h.no} OF ${p.n}</small><b>${esc(h.name)}</b><span>Par ${h.par}</span></div>` +
@@ -16495,7 +16504,7 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
             })
             .join('')}<td class="tot">${tot(p, s)}</td></tr>`,
       ).join('');
-      return `<div class="gfcard"><h2>Scorecard</h2><table><tr><th></th>${p.pars.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr><tr><th>Par</th>${p.pars.map(x => `<th>${x}</th>`).join('')}<th>${p.pars.reduce((a, b) => a + b, 0)}</th></tr>${rows}</table></div>`;
+      return `<div class="gfcard"><h2>${leadLine(S, p)}</h2><table><tr><th></th>${p.pars.map((_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr><tr><th>Par</th>${p.pars.map(x => `<th>${x}</th>`).join('')}<th>${p.pars.reduce((a, b) => a + b, 0)}</th></tr>${rows}</table></div>`;
     }
     const n = p.card[cur][p.hi] || 0,
       ban = `<div class="gfban" style="--pc:${colOf(S, cur)}">${L.av(cur)}<div><b>${nm(S, cur)}</b><span>Stroke ${Math.min(6, n + (p.phase === 'aim' ? 1 : 0))} · ${rel(p, cur)}</span></div></div>`;
