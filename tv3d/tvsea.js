@@ -210,8 +210,8 @@
         ).join('')
       : '';
     return `<svg class="se-sea" viewBox="${o.labels ? '-7 -6.5 ' + (W + 8.5) + ' ' + (W + 8) : '-1 -1 ' + (W + 2) + ' ' + (W + 2)}" preserveAspectRatio="xMidYMid meet"><defs>${SB_GRADS}${sbFireSym}</defs>
-      <rect x="0" y="0" width="${W}" height="${W}" rx="1.5" fill="url(#seWater)"/><defs><linearGradient id="seWater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A6EB1"/><stop offset=".18" stop-color="#2B89DC"/><stop offset=".82" stop-color="#2B89DC"/><stop offset="1" stop-color="#1A6EB1"/></linearGradient></defs>
-      ${lab ? `<g class="se-lab">${lab}</g>` : ''}<path d="${grid}" fill="none" stroke="#2372BB" stroke-width=".35"/><g>${ships}</g><g>${marks}</g>${o.fx || ''}${pins}${taps}</svg>`;
+      <rect x="0" y="0" width="${W}" height="${W}" rx="1.5" fill="url(#seWater)"/><image href="art/sea/water.webp" width="${W}" height="${W}" preserveAspectRatio="none"/><defs><linearGradient id="seWater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1A6EB1"/><stop offset=".18" stop-color="#2B89DC"/><stop offset=".82" stop-color="#2B89DC"/><stop offset="1" stop-color="#1A6EB1"/></linearGradient></defs>
+      ${lab ? `<g class="se-lab">${lab}</g>` : ''}<path d="${grid}" fill="none" stroke="#0B3F7A" stroke-opacity=".55" stroke-width=".35"/><g>${ships}</g><g>${marks}</g>${o.fx || ''}${pins}${taps}</svg>`;
   }
   // moving water on top of a sea (one image sliding, cheap): never catches taps
   const water = (svg, lab) => {
@@ -340,7 +340,7 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
         ? `<b>${round}</b><span>${sub}</span>`
         : `<b>Sea Battle</b><span>${p.phase === 'place' ? sub : round + (sub ? ' · ' + sub : '')}</span>`;
     const ban = `<div class="seban"><div>${head}</div>${p.phase === 'aim' || p.phase === 'place' ? `<div class="tm ${secs <= 5 ? 'hot' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="13" r="8.4"/><path d="M12 8.6V13l3 2M9.4 2.2h5.2"/></svg>${secs}</div>` : ''}<i class="sestrip" style="width:${strip.toFixed(1)}%"></i></div>`;
-    const cw = Math.min(L.onePhone ? 650 : 700, Math.floor((1860 - (n - 1) * 26) / n) - 0);
+    const cw = Math.min(L.onePhone ? 650 : 796, Math.floor((1860 - (n - 1) * 26) / n));
     const cards = P.map(s => {
       const out = p.out[s] && !(R && R.some((o, i) => o.t === s && o.out && i * p.shotMs + p.shotMs * 0.5 > V.t)),
         isT = cur && cur.t === s && shotT < p.shotMs;
@@ -361,22 +361,230 @@ svg.se-sea:has(.gnshot){overflow:visible}.gnshot .bl{animation:gnbl var(--t) lin
           col = colOf(S, cur.by);
         fx =
           shotT < p.shotMs * 0.5
-            ? `<g><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>${/* the shot flies in */ `<g transform="translate(${x} ${y})" class="gnshot" style="--t:${Math.round(p.shotMs * 0.5)}ms;--dl:-${Math.max(0, Math.round(shotT))}ms;--sx:${x > SN * 5 ? -34 : 34}px"><ellipse class="sh" rx="2.6" ry="1.7" fill="#06264f"/><g class="bl"><circle r="2.7" fill="#20233A" stroke="#fff" stroke-width=".5"/><circle cx="-.9" cy="-1" r=".75" fill="#fff" opacity=".75"/></g></g>`}`
-            : cur.r
-              ? `<g class="se-boom"><circle cx="${x}" cy="${y}" r="11" fill="#FF6A2B" opacity=".9"/><circle cx="${x}" cy="${y}" r="7" fill="#FFD447"/></g><g class="se-spk">${Array.from({ length: 10 }, (_, k) => `<circle cx="${x}" cy="${y}" r="${k % 2 ? 1.3 : 1.9}" fill="${k % 3 ? '#FFB21A' : '#fff'}" style="--x:${(Math.cos(k * 0.63) * 15).toFixed(1)}px;--y:${(Math.sin(k * 0.63) * 15).toFixed(1)}px"/>`).join('')}</g>`
-              : `<g class="se-boom"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="#DDF1FF" stroke-width="1.4"/></g><g class="se-spk">${Array.from({ length: 8 }, (_, k) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#fff" style="--x:${((k - 3.5) * 2.4).toFixed(1)}px;--y:${(-13 + Math.abs(k - 3.5) * 2).toFixed(1)}px"/>`).join('')}</g>`;
+            ? `<g class="se-aim"><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${col}" stroke-width="1.3"/><path d="M${x - 6} ${y}h3.5M${x + 2.5} ${y}h3.5M${x} ${y - 6}v3.5M${x} ${y + 2.5}v3.5" stroke="${col}" stroke-width="1.2"/></g>`
+            : '';
       }
       const pop =
         isT && shotT >= p.shotMs * 0.5
-          ? `<div class="sepop ${cur.sunk ? 'sunk' : cur.r ? 'hit' : 'miss'}">${cur.out ? 'FLEET SUNK!' : cur.sunk ? 'SUNK!' : cur.r ? 'HIT!' : cur.dup ? 'ALREADY HIT' : 'SPLASH'}</div>`
+          ? `<div class="sepop ${Math.floor(cur.c / p.n) < p.n / 2 ? 'low' : 'high'} ${cur.sunk ? 'sunk' : cur.r ? 'hit' : 'miss'}">${cur.out ? 'FLEET SUNK!' : cur.sunk ? 'SUNK!' : cur.r ? 'HIT!' : cur.dup ? 'ALREADY HIT' : 'SPLASH'}</div>`
           : '';
       const fire = isT
         ? `<div class="sefire" style="--sc:${colOf(S, cur.by)}${shotT >= p.shotMs * 0.5 ? ';animation:none' : ''}">${L.av(cur.by)}${nm(S, cur.by)} fires at ${cellName(cur.c)}</div>`
         : '';
-      return `<div class="secard ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div></div>${water(sea(S, s, { fx, labels: n <= 3 }), n <= 3)}${foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
+      return `<div class="secard${n < 3 ? ' wide' : ''} ${out ? 'out' : ''} ${isT ? 'tgt' : ''}" style="--pc:${colOf(S, s)};--sc:${cur ? colOf(S, cur.by) : '#FFD447'};--cw:${cw}px" data-seat="${s}">${fire}<div class="sehd">${L.av(s)}<div class="meta"><b>${nm(S, s)}</b>${track(S, s)}</div>${n < 3 ? foot : ''}</div>${water(sea(S, s, { fx, labels: n <= 3 }), n <= 3)}${n < 3 ? '' : foot}${out ? '<div class="seout">SUNK</div>' : ''}${pop}</div>`;
     }).join('');
     return `<div class="setv">${ban}<div class="serow">${cards}</div></div>`;
   }
+  /*
+   * the shots on the big screen: a cannonball flies in an arc from the shooter's face to the square,
+   * then a tall splash, or an explosion with flying bits and smoke. A sunk ship blows up along its whole length.
+   */
+  const SeaShots = (() => {
+    let canvas = null,
+      c = null,
+      bits = [],
+      before = 0,
+      seen = '';
+    const live = () => {
+      const S = L.state;
+      return S && S.key === 'tvsea' && S.pub && !L.onePhone && document.querySelector('.setv .serow') ? S : null;
+    };
+    const cellAt = (S, seat, cell) => {
+      const svg = document.querySelector(`.secard[data-seat="${seat}"] .se-sea`);
+      if (!svg || !svg.getScreenCTM) return null;
+      const m = svg.getScreenCTM(),
+        n = S.pub.n,
+        x = (cell % n) * 10 + 5,
+        y = Math.floor(cell / n) * 10 + 5;
+      return { x: m.a * x + m.e, y: m.d * y + m.f, u: m.a * 10 };
+    };
+    const add = o => bits.push(Object.assign({ t: 0, vx: 0, vy: 0, g: 0, spin: 0 }, o));
+    function splash({ x, y, u }) {
+      for (let i = 0; i < 3; i++) add({ kind: 'ring', x, y, r: u * 0.25, grow: u * (1.5 + i * 0.5), wait: i * 0.1, life: 0.8 });
+      add({ kind: 'jet', x, y, r: u * 0.3, h: u * 2.1, life: 0.62 });
+      for (let i = 0; i < 24; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.5,
+          v = u * (3 + Math.random() * 6);
+        add({ kind: 'drop', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: u * 17, r: u * (0.05 + Math.random() * 0.08), life: 0.5 + Math.random() * 0.35 });
+      }
+    }
+    function boom({ x, y, u }, wait = 0) {
+      add({ kind: 'flash', x, y, r: u * 2.2, life: 0.22, wait });
+      add({ kind: 'ring', x, y, r: u * 0.3, grow: u * 3, life: 0.5, wait });
+      for (let i = 0; i < 9; i++) {
+        const a = Math.random() * 7,
+          v = u * (0.4 + Math.random() * 1.5);
+        add({ kind: 'fire', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - u, r: u * (0.35 + Math.random() * 0.35), life: 0.4 + Math.random() * 0.3, wait });
+        add({ kind: 'smoke', x: x + (Math.random() - 0.5) * u, y, vx: (Math.random() - 0.3) * u, vy: -u * (0.8 + Math.random() * 1.4), r: u * (0.35 + Math.random() * 0.35), life: 1 + Math.random() * 0.8, wait: wait + 0.12 });
+      }
+      for (let i = 0; i < 16; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6,
+          v = u * (3 + Math.random() * 7);
+        add({ kind: i % 3 ? 'spark' : 'plank', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: u * 14, r: u * (0.06 + Math.random() * 0.08), spin: 6 + Math.random() * 10, life: 0.55 + Math.random() * 0.4, wait });
+      }
+    }
+    const DRAW = {
+      ring(b, k) {
+        c.globalAlpha = 1 - k;
+        c.strokeStyle = '#fff';
+        c.lineWidth = Math.max(1, b.r * 0.35 * (1 - k));
+        c.beginPath();
+        c.ellipse(b.x, b.y, b.r + b.grow * k, (b.r + b.grow * k) * 0.8, 0, 0, 7);
+        c.stroke();
+      },
+      jet(b, k) {
+        const h = b.h * Math.sin(Math.min(1, k * 1.15) * Math.PI);
+        if (h <= 0) return;
+        const g = c.createLinearGradient(0, b.y - h, 0, b.y);
+        g.addColorStop(0, 'rgba(255,255,255,.95)');
+        g.addColorStop(1, 'rgba(190,232,255,.35)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(b.x - b.r, b.y);
+        c.quadraticCurveTo(b.x - b.r * 0.5, b.y - h * 0.6, b.x - b.r * 0.9, b.y - h);
+        c.quadraticCurveTo(b.x, b.y - h * 1.25, b.x + b.r * 0.9, b.y - h);
+        c.quadraticCurveTo(b.x + b.r * 0.5, b.y - h * 0.6, b.x + b.r, b.y);
+        c.fill();
+      },
+      drop(b, k) {
+        c.globalAlpha = 1 - k * k;
+        c.fillStyle = '#EAF8FF';
+        c.beginPath();
+        c.arc(b.x, b.y, b.r, 0, 7);
+        c.fill();
+      },
+      flash(b, k) {
+        soft(b.x, b.y, b.r * (0.5 + k * 0.6), '255,240,190', 1 - k);
+      },
+      fire(b, k) {
+        soft(b.x, b.y, b.r * (1 + k), k < 0.35 ? '255,214,110' : k < 0.7 ? '255,120,40' : '190,50,30', 1 - k);
+      },
+      smoke(b, k) {
+        soft(b.x, b.y, b.r * (1 + k * 1.7), '62,58,72', 0.62 * (1 - k));
+      },
+      spark(b, k) {
+        c.globalAlpha = 1 - k;
+        c.strokeStyle = '#FFC24A';
+        c.lineWidth = b.r;
+        c.beginPath();
+        c.moveTo(b.x, b.y);
+        c.lineTo(b.x - b.vx * 0.03, b.y - b.vy * 0.03);
+        c.stroke();
+      },
+      plank(b, k) {
+        c.globalAlpha = 1 - k;
+        c.fillStyle = '#2A5A4C';
+        c.save();
+        c.translate(b.x, b.y);
+        c.rotate(b.t * b.spin);
+        c.fillRect(-b.r * 2, -b.r * 0.7, b.r * 4, b.r * 1.4);
+        c.restore();
+      },
+    };
+    const soft = (x, y, r, rgb, a) => {
+      const g = c.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`);
+      g.addColorStop(0.55, `rgba(${rgb},${a * 0.7})`);
+      g.addColorStop(1, `rgba(${rgb},0)`);
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(x, y, r, 0, 7);
+      c.fill();
+    };
+    function ball(S, shot, k) {
+      const to = cellAt(S, shot.t, shot.c),
+        face = document.querySelector(`.secard[data-seat="${shot.by}"] .sehd .av`),
+        box = face && face.getBoundingClientRect();
+      if (!to || !box) return;
+      const x0 = box.left + box.width / 2,
+        y0 = box.top + box.height / 2,
+        x = x0 + (to.x - x0) * k,
+        flat = y0 + (to.y - y0) * k,
+        high = Math.sin(k * Math.PI) * Math.max(110, Math.abs(to.x - x0) * 0.22),
+        r = to.u * (0.24 + 0.2 * Math.sin(k * Math.PI));
+      if (k < 0.3) soft(x0, y0, to.u * 1.3 * (1 - k), '255,236,190', 0.9 - k * 3);
+      c.globalAlpha = 0.3;
+      c.fillStyle = '#04203F';
+      c.beginPath();
+      c.ellipse(x, flat, r, r * 0.55, 0, 0, 7);
+      c.fill();
+      c.globalAlpha = 1;
+      add({ kind: 'smoke', x, y: flat - high, r: r * 0.5, life: 0.3 });
+      const g = c.createRadialGradient(x - r * 0.35, flat - high - r * 0.4, r * 0.1, x, flat - high, r);
+      g.addColorStop(0, '#9AA3C4');
+      g.addColorStop(0.35, '#3A3F5A');
+      g.addColorStop(1, '#14172A');
+      c.fillStyle = g;
+      c.strokeStyle = '#fff';
+      c.lineWidth = r * 0.16;
+      c.beginPath();
+      c.arc(x, flat - high, r, 0, 7);
+      c.fill();
+      c.stroke();
+    }
+    function frame(now) {
+      const S = live();
+      if (!S || !canvas) return stop();
+      const dt = Math.min(0.05, (now - before) / 1000 || 0.016);
+      before = now;
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      const p = S.pub,
+        firing = p.phase === 'reveal' && p.reveal;
+      if (firing) {
+        const t = L.now() - p.rt0,
+          i = Math.floor(t / p.shotMs),
+          shot = p.reveal[i],
+          k = (t - i * p.shotMs) / (p.shotMs * 0.5),
+          id = p.gid + ':' + p.volley + ':' + i;
+        if (shot && t >= 0 && k < 1) ball(S, shot, k);
+        else if (shot && t >= 0 && seen !== id) {
+          seen = id;
+          const at = cellAt(S, shot.t, shot.c);
+          if (at && shot.r) boom(at);
+          else if (at) splash(at);
+          (shot.sunk || []).forEach((cell, n) => {
+            const part = cellAt(S, shot.t, cell);
+            if (part) boom(part, 0.1 + n * 0.09);
+          });
+          if (shot.out && L.moment)
+            L.moment({ key: 'sea-out' + id, seat: shot.t, word: 'Fleet sunk!', note: `${(S.names || {})[shot.t] || ''} is out`, tone: 'bad', y: 50, ms: 1700 });
+        }
+      }
+      for (const b of bits) {
+        if (b.wait > 0) {
+          b.wait -= dt;
+          continue;
+        }
+        b.t += dt;
+        b.vy += b.g * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.t < b.life) DRAW[b.kind](b, b.t / b.life);
+        c.globalAlpha = 1;
+      }
+      bits = bits.filter(b => b.t < b.life);
+      if (firing || bits.length) requestAnimationFrame(frame);
+      else stop();
+    }
+    function stop() {
+      if (canvas) canvas.remove();
+      canvas = null;
+      bits = [];
+    }
+    return {
+      start() {
+        if (canvas || !live()) return;
+        canvas = document.createElement('canvas');
+        canvas.className = 'sea-shots';
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        document.body.appendChild(canvas);
+        c = canvas.getContext('2d');
+        before = performance.now();
+        requestAnimationFrame(frame);
+      },
+    };
+  })();
   /*
    * one phone held upright: a full-screen sea. The rival's sea fills the page, you stand on deck with
    * your own fleet's chart, shots fly from your deck and splash or burn. Before the game you can drag
@@ -1166,6 +1374,22 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
       report(error);
     }
   });
+  // the phone while a volley lands: the sea that is under fire, and how each of your own shots went
+  function volleyPage(S, me, pv) {
+    const p = S.pub,
+      V = shown(S),
+      R = p.reveal || [],
+      shot = V.t >= 0 ? R[V.cur] : null,
+      landed = shot && V.t - V.cur * p.shotMs >= p.shotMs * 0.5,
+      seat = shot ? shot.t : me,
+      how = o => (o.sunk ? 'Sunk!' : o.r ? 'Hit!' : o.dup ? 'Already hit' : 'Splash');
+    const mine = R.map((o, i) => ({ o, done: V.t >= (i + 0.5) * p.shotMs })).filter(x => x.o.by === me);
+    return `<div class="sep sevol"><h1 class="h">${shot ? `${shot.by === me ? 'You fire' : nm(S, shot.by) + ' fires'} at ${seat === me ? 'you' : nm(S, seat)}` : 'Fire!'}</h1>
+      ${water(sea(S, seat, { labels: true, ships: seat === me ? pv.fleet : null, pins: shot && !landed ? [{ c: shot.c, col: '#fff' }] : [] }), true)}
+      <div class="sesaid ${landed ? (shot.r ? 'hit' : 'miss') : ''}">${shot ? cellName(shot.c) : ''}${landed ? ` <b>${shot.out ? 'Fleet sunk!' : how(shot)}</b>` : ''}</div>
+      <div class="sepicks">${mine.map(({ o, done }) => `<span class="${done ? (o.r ? 'hit' : 'miss') : ''}" style="--pc:${colOf(S, o.t)}">${L.av(o.t)}<em>${cellName(o.c)}<small>${done ? how(o) : 'Flying'}</small></em></span>`).join('')}</div>
+      ${seat !== me && pv.fleet ? `<div class="semine">${sea(S, me, { ships: pv.fleet })}<span>Your fleet<br>${afloat(S, me)} of ${p.sizes0.length} ships afloat</span></div>` : ''}</div>`;
+  }
   L.game('tvsea', {
     title: 'Sea Battle',
     hideHost: true,
@@ -1193,6 +1417,7 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
         if (el.__sig === sig) return true;
         el.__sig = sig;
         paint(el, tvHTML(S2));
+        if (S2.pub.phase === 'reveal') SeaShots.start();
         return true;
       };
       draw();
@@ -1263,12 +1488,16 @@ html.sexon #tvwrap,html.sexon #gm,html.sexon #bighint{visibility:hidden!importan
           <button class="btn pink" data-a="se-fire" ${picks.length ? '' : 'disabled'}>${!picks.length ? `Tap ${p.spv} spots on the water` : picks.length < p.spv ? `Fire ${picks.length} now, or tap ${left} more` : 'FIRE!'}</button>${mine}</div>`,
         );
       }
-      if (p.phase === 'aim')
+      if (p.phase === 'aim') {
+        const waiting = p.P.filter(s => !p.out[s] && !p.locked[s]);
         return paint(
           el,
-          `<div class="sewait"><b>Shots locked in</b><span>${(pv.picks || []).map(q => `${nm(S, q.t)} ${cellName(q.c)}`).join(' · ')}</span><span>Waiting for the others…</span></div>${mine}`,
+          `<div class="sep sevol"><h1 class="h">Shots locked in</h1><div class="sepicks">${(pv.picks || []).map(q => `<span style="--pc:${colOf(S, q.t)}">${L.av(q.t)}${cellName(q.c)}</span>`).join('')}</div>
+          <p class="hs">Waiting for ${waiting.map(s => nm(S, s)).join(' and ') || 'the big guns'}</p>
+          <h2>Your fleet <small>${afloat(S, me)} of ${p.sizes0.length} afloat</small></h2>${water(sea(S, me, { ships: pv.fleet, labels: true }), true)}</div>`,
         );
-      return paint(el, `<div class="sewait"><b>Watch the TV!</b><span>Every shot is landing now</span></div>${mine}`);
+      }
+      return paint(el, volleyPage(S, me, pv));
     },
     act(a, b) {
       const d = (b && b.dataset) || {};

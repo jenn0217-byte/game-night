@@ -983,7 +983,7 @@
     ornament: 'Swipe up on your phone to toss. Take turns. Higher hooks score more.',
     chimney: 'Tap your phone to drop a present into the chimneys.',
     snowman: 'Tap to drop. Stack it high, but if it hangs over too far, TIMBER.',
-    sled: 'Hold left or right to steer. Hold a turn to drift, let go to boost. Drive through the ? presents and tap the middle to use your item. 3 laps!',
+    sled: 'Hold left or right to steer. Hold a turn to drift, let go to boost. Drive through the ? presents and tap your item to use it. 3 laps!',
   };
 
   let mOff = null,
@@ -1040,6 +1040,46 @@
         L.buzz(15);
       });
   }
+  /* Snowman Stack: your own snowman grows on your phone, and every drop says how it went */
+  const DROPS = {
+    perfect: ['PERFECT!', 'good'],
+    on: ['Nice!', 'good'],
+    miss: ['Missed', 'bad'],
+    fall: ['TIMBER!', 'bad'],
+  };
+  function snowPad(el, p, me, small, before) {
+    const st = p.stats || {},
+      tall = (st.n && st.n[me]) || 0,
+      best = (st.b && st.b[me]) || 0,
+      streak = (st.st && st.st[me]) || 0,
+      art = (st.art && st.art[me]) || 0,
+      top = (st.top && st.top[me]) || [],
+      drop = st.drop && st.drop[me];
+    if (drop && landed.gid + landed.n !== p.gid + drop.n) {
+      landed = { gid: p.gid, n: drop.n, at: Date.now() };
+      L.buzz({ perfect: [30, 40, 60], on: 30, miss: 90, fall: [120, 60, 160] }[drop.how]);
+    }
+    const said = drop && Date.now() - landed.at < 1300 && DROPS[drop.how],
+      balls = top
+        .map((dx, i) => {
+          const head = i === top.length - 1,
+            wear = head
+              ? `${top.length > 1 ? '<img class="arms" src="games/snowart/arms.webp" alt="">' : ''}<img class="scarf" src="games/snowart/scarf${art}.webp" alt=""><img class="hat" src="games/snowart/hat${art}.webp" alt="">`
+              : '';
+          return `<i class="ball${head ? ' head' : ''}" style="--i:${i};--dx:${dx / 100}"><img src="games/snowart/${head ? 'head' : 'ball'}.webp" alt="">${wear}</i>`;
+        })
+        .join('');
+    return paint(
+      el,
+      `${before}<div class="xpad go xsnow${small ? ' small' : ''}" data-xpad="drop" style="--pc:${COL[me]}">
+        <div class="snow-count"><b>${tall}</b> tall${best > tall ? `<small>best ${best}</small>` : ''}</div>
+        <div class="snow-zone" aria-label="${Math.min(3, streak)} of 3 perfect drops in a row">${streak >= 3 ? '<b>In the zone!</b>' : [0, 1, 2].map(i => `<i class="${i < streak ? 'on' : ''}"></i>`).join('')}</div>
+        ${said ? `<em class="snow-said ${said[1]}">${said[0]}${drop.points ? `<small>+${drop.points}</small>` : ''}</em>` : ''}
+        <div class="snow-man">${balls || '<span>Drop your first snowball</span>'}</div>
+        <div class="snow-btn">Tap to drop</div>
+      </div>`,
+    );
+  }
   /* Ornament Toss: the same cabin and tree as the big screen, with your ornament on the rug to swipe up */
   function ornamentPad(S, me, turn, mine) {
     const st = S.pub.stats || {},
@@ -1073,6 +1113,22 @@
       ${mine ? `<i class="orn-aim"></i><i class="orn-mine">${art(COL[me])}</i>` : turn ? `<i class="orn-who">${L.head(turn)}</i>` : ''}
       <div class="orn-say"><b>${title}</b><span>${left ? `You have ${left} left` : 'You have none left'}</span></div>
     </div></div>`;
+  }
+  /* Sled Race: your place, your lap, the present you carry, and two big buttons where the thumbs are */
+  function sledPad({ hd, pl, lap, fin, dr, it, I, me, gift }) {
+    const place = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'][pl] || '',
+      laps = [1, 2, 3].map(n => `<i class="${n < lap || fin ? 'done' : n === lap ? 'now' : ''}"></i>`).join(''),
+      small = L.onePhone ? ' small' : '';
+    if (fin)
+      return `<div class="xsled sledpad over${small}"><div class="sled-end">${L.fig(me, pl === 1 ? 'cheer' : 'happy')}<b>${place}</b><span>${pl === 1 ? 'You won the race!' : 'You are over the line!'}</span></div></div>`;
+    const arrow = (way, point) =>
+      `<button class="sled-key ${way < 0 ? 'left' : 'right'}${hd.includes(way) ? ' on' : ''}" data-xhold="${way}" aria-label="Steer ${way < 0 ? 'left' : 'right'}"><svg viewBox="0 0 24 24"><path d="${point}" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg></button>`;
+    return `<div class="xsled sledpad dr${dr}${small}">
+      <div class="sled-top"><b class="p${pl || 0}">${place || 'Go!'}</b><div><span>${lap >= 3 ? 'Final lap!' : `Lap ${lap} of 3`}</span><div class="sled-laps">${laps}</div></div></div>
+      <button class="sled-item${I ? ' on' : ''}${it === '?' ? ' roll' : ''}" data-xitem="1"><i>${I ? I[0] : gift}</i><span><b>${I ? I[1] : it === '?' ? 'Opening...' : 'No item yet'}</b><small>${I ? `Tap: ${I[2]}` : it === '?' ? 'What will it be?' : 'Drive through a present'}</small></span></button>
+      <div class="sled-drift"><span>${dr ? 'Let go to boost!' : 'Hold a turn to drift'}</span><div>${[1, 2, 3].map(n => `<i class="${dr >= n ? 'on' : ''}"></i>`).join('')}</div></div>
+      ${arrow(-1, 'M16 5L7 12l9 7z')}${arrow(1, 'M8 5l9 7-9 7z')}
+    </div>`;
   }
   function phone(key) {
     return function (el, S) {
@@ -1152,18 +1208,10 @@
         xLastHit = hits;
         return paint(
           el,
-          `${L.motion.ok ? `<div class="xtilt"><span class="xwheel" id="xwheel"><i></i></span><b>Tilt like a steering wheel</b><button class="btn ghost" data-a="tilt-flip">Backwards? Flip</button></div>` : mot}<div class="xsled dr${dr}"><button data-xhold="-1" class="${hd.includes(-1) ? 'on' : ''}">◀</button><div class="xmid"><div class="xinfo">${fin ? 'Finished ' : ''}<span class="xpl${pl || ''}">${['', '1st', '2nd', '3rd', '4th', '5th', '6th'][pl] || ''}</span>${fin ? '' : `${pl ? ' · ' : ''}Lap ${lap}/3`}</div>${fin ? '' : `<small class="xdh">${dr ? 'Drifting! Let go to boost' : 'Hold a turn to drift'}</small>` /* drift */}<button class="xitem ${I ? 'on' : ''}" data-xitem="1">${it === '?' ? `<i class="xroll">${XI.gift}</i><b>...</b>` /* roll */ : I ? `<i>${I[0]}</i><b>${I[1]}</b><small>Tap: ${I[2]}</small>` : `<i class="xnone">${XI.gift}</i><small>Drive through a present to get an item</small>` /* none */}</button></div><button data-xhold="1" class="${hd.includes(1) ? 'on' : ''}">▶</button></div>`,
+          `${L.motion.ok ? `<div class="xtilt"><span class="xwheel" id="xwheel"><i></i></span><b>Tilt like a steering wheel</b><button class="btn ghost" data-a="tilt-flip">Backwards? Flip</button></div>` : mot}${sledPad({ hd, pl, lap, fin, dr, it, I, me, gift: XI.gift })}`,
         );
       }
-      if (key === 'snowman') {
-        const st = p.stats || {},
-          n = (st.n && st.n[me]) || 0,
-          k = (st.st && st.st[me]) || 0;
-        return paint(
-          el,
-          `${sc}${mot}<div class="xpad go xsnow" data-xpad="drop" style="--pc:${COL[me]}"><i class="xball"></i><b>Tap to drop</b><span>${n ? n + ' tall' : 'Start your snowman'}${k > 1 ? ' · perfect x' + k : ''}</span></div>`,
-        );
-      }
+      if (key === 'snowman') return snowPad(el, p, me, PH || L.onePhone, sc + mot);
       if (key === 'chimney') {
         const st = p.stats || {},
           n = (st.d && st.d[me]) || 0,

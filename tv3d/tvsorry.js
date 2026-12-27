@@ -94,7 +94,7 @@
     return [p[0] + d[0] * t, p[1] + d[1] * t];
   }
   // where a pawn sits. v: -1 start, 0..N-1 track, 100..104 safety, 105 home. i: pawn index (start/home spread)
-  const SPR = 1.62; /* room between parked pawns */
+  const SPR = 1.72; /* room between parked pawns */
   function xy(p, s, v, i) {
     const g = geo(p.K),
       sd = p.side[s],
@@ -114,7 +114,7 @@
             ]
       )[i % (p.np === 3 ? 3 : 4)];
     if (v === -1) {
-      const c = g.at(sd, 4.5, 2.75);
+      const c = g.at(sd, 4.66, 2.8);
       return [c[0] + sp[0] * w * SPR, c[1] + sp[1] * w * SPR];
     }
     if (v === HOME) {
@@ -161,8 +161,17 @@
       w = g.w;
     let h = '';
     // play area
-    h += `<polygon points="${g.V.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="#FFFDF5" stroke="#2A2035" stroke-width="6" stroke-linejoin="round"/>`;
-    h += `<circle cx="${g.cx}" cy="${g.cy}" r="${w * 3.2}" fill="#fff" stroke="#E7E0CF" stroke-width="3"/><text x="${g.cx}" y="${g.cy + w * 0.5}" class="sxlogo" style="font-size:${w * 1.5}px">SORRY!</text>`;
+    h += `<polygon points="${g.V.map(v => v.map(x => x.toFixed(1)).join(',')).join(' ')}" fill="#FFF6E4" stroke="#2A2035" stroke-width="6" stroke-linejoin="round"/>`;
+    // the middle: a sunburst, the name, and under it the places of the two card piles
+    for (let k = 0; k < 24; k++) {
+      const a = (k * Math.PI) / 12,
+        q = d => `${(g.cx + Math.cos(d) * w * 3.55).toFixed(1)},${(g.cy + Math.sin(d) * w * 3.55).toFixed(1)}`;
+      h += `<polygon points="${g.cx},${g.cy} ${q(a)} ${q(a + Math.PI / 12)}" fill="${k % 2 ? '#FFE3EC' : '#FFFFFF'}"/>`;
+    }
+    h += `<circle cx="${g.cx}" cy="${g.cy}" r="${w * 3.55}" fill="none" stroke="#E0243A" stroke-width="7"/><circle cx="${g.cx}" cy="${g.cy}" r="${w * 3.72}" fill="none" stroke="#E0243A" stroke-width="2.5"/>`;
+    h += `<text x="${g.cx}" y="${g.cy - w * 0.75}" class="sxlogo" style="font-size:${w * 1.62}px">SORRY!</text>`;
+    for (const side of [-1, 1])
+      h += `<rect x="${g.cx + side * w * 1.2 - w * 0.86}" y="${g.cy + w * 0.02}" width="${w * 1.72}" height="${w * 2.42}" rx="${w * 0.2}" fill="#fff" fill-opacity=".7" stroke="#E0243A" stroke-opacity=".5" stroke-width="2.5" stroke-dasharray="7 6"/>`;
     g.cells.forEach((c, i) => {
       const sd = Math.floor(i / SPL),
         j = i % SPL;
@@ -176,14 +185,14 @@
         h += `<rect x="${(c[0] - w * 0.46).toFixed(1)}" y="${(c[1] - w * 0.46).toFixed(1)}" width="${(w * 0.92).toFixed(1)}" height="${(w * 0.92).toFixed(1)}" rx="${w * 0.12}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.5" transform="rotate(${ang(g, sd)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})"/>`;
       }
       const hm = g.at(sd, 2.5, 7.75),
-        stt = g.at(sd, 4.5, 2.75);
+        stt = g.at(sd, 4.66, 2.8);
       const up9 = -g.S[sd].u[1] > 0.5,
-        lb = 1.45 + 0.36 + Math.abs(g.S[sd].n[0]) * 0.72,
+        lb = 1.62 + 0.36 + Math.abs(g.S[sd].n[0]) * 0.72,
         hy = hm[1] + w * 0.16,
         sx9 = stt[0] + g.S[sd].n[0] * w * lb,
         sy = stt[1] + g.S[sd].n[1] * w * lb + w * 0.14;
       h += `<circle cx="${hm[0].toFixed(1)}" cy="${hm[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="4"/><text x="${hm[0].toFixed(1)}" y="${hy.toFixed(1)}" class="sxlab" style="font-size:${w * 0.56}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${hm[0].toFixed(1)} ${hy.toFixed(1)})">HOME</text>`;
-      h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.45}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${sx9.toFixed(1)}" y="${sy.toFixed(1)}" class="sxlab" style="font-size:${w * 0.5}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${sx9.toFixed(1)} ${sy.toFixed(1)})">START</text>`;
+      h += `<circle cx="${stt[0].toFixed(1)}" cy="${stt[1].toFixed(1)}" r="${w * 1.62}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="4" stroke-dasharray="7 5"/><text x="${sx9.toFixed(1)}" y="${sy.toFixed(1)}" class="sxlab" style="font-size:${w * 0.5}px" transform="rotate(${sxUp(ang(g, sd) + 180)} ${sx9.toFixed(1)} ${sy.toFixed(1)})">START</text>`;
       // slides: s*15+1 -> +4 and +9 -> +13
       for (const [a, b] of [
         [1, 4],
@@ -191,7 +200,7 @@
       ]) {
         const A = g.at(sd, a + 0.5, 0.5),
           B = g.at(sd, b + 0.5, 0.5);
-        h += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col}" stroke-width="${w * 0.32}" stroke-linecap="round"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="${w * 0.3}" fill="${col}"/>`;
+        h += `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${col}" stroke-width="${w * 0.42}" stroke-linecap="round"/><line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="#fff" stroke-opacity=".45" stroke-width="${w * 0.1}" stroke-linecap="round" stroke-dasharray="1 ${(w * 0.42).toFixed(1)}"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="${w * 0.36}" fill="${col}"/><circle cx="${B[0].toFixed(1)}" cy="${B[1].toFixed(1)}" r="${w * 0.15}" fill="#fff" fill-opacity=".7"/>`;
         const u = g.S[sd].u,
           n = g.S[sd].n,
           t = w * 0.34;
@@ -557,18 +566,79 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
       top.needsUpdate = true;
       G.ready = true;
     });
-    // a card pile on the board's centre
+    // two piles in the middle: the red one to draw from, and the card that was just drawn, face up beside it
+    const cw = geo(p.K).w * U * 1.6,
+      cl = cw * 1.42,
+      midZ = (p.K === 4 ? 500 : 452) * U - 10 + geo(p.K).w * U * 1.23,
+      cardX = geo(p.K).w * U * 1.2,
+      cardG = new T.BoxGeometry(cw, 0.05, cl);
+    const face = (code, back) => {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 364;
+      const x = c.getContext('2d'),
+        [word] = CARD[code] || ['Sorry!'];
+      if (!back) {
+        // it lies on its back after the turn, so its print stands on its head here
+        x.translate(256, 364);
+        x.rotate(Math.PI);
+      }
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, 256, 364);
+      x.fillStyle = back ? '#E0243A' : '#F2559A';
+      x.beginPath();
+      x.roundRect(14, 14, 228, 336, 22);
+      x.fill();
+      if (!back) {
+        x.fillStyle = '#fff';
+        x.beginPath();
+        x.roundRect(28, 28, 200, 308, 14);
+        x.fill();
+      }
+      x.fillStyle = back ? '#fff' : code === 'S' ? '#E0243A' : '#2A2035';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.font = `${back || code === 'S' ? 66 : 190}px "Lavi Display",sans-serif`;
+      x.fillText(back ? 'SORRY!' : word, 128, 192, 196);
+      const t = new T.CanvasTexture(c);
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 4;
+      return new T.MeshLambertMaterial({ map: t });
+    };
+    const white = new T.MeshLambertMaterial({ color: '#f4eee6' }),
+      backM = face('S', true),
+      faces = {};
     const pile = new T.Group();
-    for (let i = 0; i < 6; i++) {
-      const cd = outl(new T.Mesh(new T.BoxGeometry(1.7, 0.07, 2.4), toon(i === 5 ? '#E0243A' : '#ffffff')), 1.02);
-      cd.position.set(0.03 * i, 0.04 + i * 0.075, -0.02 * i);
-      cd.rotation.y = 0.5 + i * 0.03;
-      cd.castShadow = true;
+    for (let i = 0; i < 7; i++) {
+      const cd = new T.Mesh(cardG, [white, white, backM, backM, white, white]);
+      cd.position.set(0.012 * i, 0.03 + i * 0.06, -0.01 * i);
+      cd.rotation.y = Math.sin(i * 7) * 0.05;
+      cd.castShadow = cd.receiveShadow = true;
       pile.add(cd);
     }
-    pile.position.set(p.K === 4 ? 2.75 : 2.2, 0, p.K === 4 ? 500 * U - 10 + 2.35 : 452 * U - 10 + 1.85);
-    pile.rotation.y = -0.3;
+    pile.position.set(-cardX, 0, midZ);
     scene.add(pile);
+    const drawn = new T.Mesh(cardG, [white, white, backM, backM, white, white]);
+    drawn.castShadow = true;
+    drawn.visible = false;
+    scene.add(drawn);
+    let drawnKey = '',
+      drawnAt = 0;
+    // the drawn card lifts off the pile, turns over in the air and lands face up on the other spot
+    const showCard = (code, key) => {
+      if (code == null) return;
+      if (key !== drawnKey) {
+        drawnAt = drawnKey ? performance.now() : 0;
+        drawnKey = key;
+        drawn.material[3] = faces[code] || (faces[code] = face(code));
+        drawn.visible = true;
+      }
+      const k = Math.min(1, (performance.now() - drawnAt) / 620),
+        e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      drawn.position.set(-cardX + 2 * cardX * e, 0.05 + 0.42 * (1 - e) + Math.sin(k * Math.PI) * 4.2, midZ + Math.sin(k * Math.PI) * 1.2);
+      drawn.rotation.set(0, 0.05, Math.PI * e);
+      drawn.scale.setScalar(1 + Math.sin(k * Math.PI) * 0.5);
+    };
     // pawns: classic Sorry! shape (lathe), toon + outline + gloss, a number on top
     const prof = [
       [0, 0],
@@ -617,6 +687,20 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
         x.fillRect(0, 0, 64, 64);
         return new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false });
       })();
+    // a soft window light to mirror in the pawns
+    const shine = (() => {
+      const room = new T.Scene(),
+        lamp = new T.Mesh(new T.PlaneGeometry(6, 6), new T.MeshBasicMaterial({ color: '#ffffff' }));
+      room.background = new T.Color('#8f7f98');
+      lamp.position.set(-3, 7, 3);
+      lamp.lookAt(0, 0, 0);
+      lamp.material.side = T.DoubleSide;
+      room.add(lamp);
+      const maker = new T.PMREMGenerator(R),
+        map = maker.fromScene(room, 0.03).texture;
+      maker.dispose();
+      return map;
+    })();
     function pawn(col, i, ghost, st) {
       const g = new T.Group(),
         m = ghost
@@ -627,15 +711,15 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
               opacity: 0.45,
               depthWrite: false,
             })
-          : toon(col);
+          : new T.MeshPhysicalMaterial({ color: col, roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.18, envMap: shine, envMapIntensity: 0.5 });
       const body = new T.Mesh(pawnG, m);
       body.scale.setScalar(1.45);
-      body.castShadow = false;
+      body.castShadow = !ghost;
       g.add(body);
       const head = new T.Mesh(headG, m);
       head.position.y = 1.45 * 1.08;
       head.scale.setScalar(1.45);
-      head.castShadow = false;
+      head.castShadow = !ghost;
       g.add(head);
       if (!ghost) {
         const bl = new T.Mesh(blobG, blobM);
@@ -694,14 +778,26 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
       g.visible = false;
       ghosts.push(g);
     }
+    // a trail of dots from the pawn to where the picked move ends
+    const steps = Array.from({ length: 26 }, () => {
+      const m = new T.Mesh(
+        new T.CircleGeometry(0.2, 20),
+        new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }),
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.visible = false;
+      m.renderOrder = 2;
+      scene.add(m);
+      return m;
+    });
     // camera: looking down the board toward the TV, slight angle
     const cy = (p.K === 4 ? 500 : 452) * U - 10;
-    const SC = [31, 20, 35.5];
+    const SC = [35.5, 13.2, p.K === 4 ? 33.6 : 33];
     cam.position.set(0, SC[0], cy + SC[1]);
-    cam.lookAt(0, 0, cy + 1.5);
+    cam.lookAt(0, 0, cy + (p.K === 4 ? 0.55 : 0.9));
     cam.fov = SC[2];
     /* sxbig */ cam.updateProjectionMatrix();
-    const G = { T, R, scene, cam, pw, ghosts, ready: false, pawn, v: new T.Vector3() };
+    const G = { T, R, scene, cam, pw, ghosts, steps, showCard, ready: false, pawn, v: new T.Vector3() };
     return G;
   }
   const P3 = (x, y) => [x * U - 10, y * U - 10];
@@ -885,6 +981,22 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
           g.userData.ring.scale.setScalar(1 + Math.sin(now * 6) * 0.12);
         }
       });
+      G.showCard(p.phase === 'draw' ? (lt ? lt.card : null) : p.card, p.phase === 'draw' ? G.cardKey : (G.cardKey = p.gid + ':' + p.left));
+      const dots = [];
+      if (o && !o.swap && !o.skip)
+        (o.moves || []).forEach(([i, d], k) => {
+          const way = path(p, { p: p.turn, i, from: p.pawns[p.turn][i], to: d, n: (o.parts || [])[k], jump: !!o.sorry || !!o.start });
+          way.slice(1, -1).forEach(v => dots.push(xy(p, p.turn, v, i)));
+        });
+      G.steps.forEach((m, k) => {
+        const at = dots[k];
+        m.visible = !!at;
+        if (!at) return;
+        const [X, Z] = P3(at[0], at[1]);
+        m.position.set(X, 0.04, Z);
+        m.material.color.set(colOf(S, p.turn));
+        m.scale.setScalar(1 + 0.45 * Math.max(0, Math.sin(now * 6 - k * 0.7)));
+      });
       G.R.render(G.scene, G.cam);
     }
     // where a board point is on the screen (for the popups)
@@ -958,9 +1070,19 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
             }
           }
         } else if (lt.steps.some(x => x.to === HOME)) {
-          pop('h', 'HOME!', xy(p, s0.p, HOME, s0.i));
           if (!fx.done.hs) {
             fx.done.hs = 1;
+            const home = p.pawns[s0.p].filter(v => v === HOME).length;
+            if (!fx.first)
+              L.moment({
+                key: `sorry-home:${p.gid}:${lt.n}`,
+                seat: s0.p,
+                word: 'Home!',
+                note: `${(S.names || {})[s0.p] || ''} has ${home} of ${p.np} home`,
+                x: L.onePhone ? 50 : 29.5,
+                y: 46,
+                ms: 1700,
+              });
             try {
               L.sfx('right');
             } catch (error) {
@@ -1059,10 +1181,15 @@ html:not(.tv3d) .sxp:has(.sxopts):not(:has(.sxopts>:nth-child(3))) .sxmap{width:
             : lt
               ? `${nm(S, lt.by)} played ${lt.card === 'S' ? 'Sorry!' : lt.card}`
               : '';
-      return paint(
-        el,
-        `<div class="sxwait"><b>${txt}</b>${L.onePhone ? mine : mapHTML(S)}<span>${p.pawns[me].filter(v => v === HOME).length} of ${p.np} home</span></div>`,
-      );
+      const home = p.pawns[me].filter(v => v === HOME).length,
+        line = p.phase === 'anim' && lt ? (lt.bumped && lt.bumped.length ? `${lt.bumped.map(b => (b.p === me ? 'You' : nm(S, b.p))).join(' and ')} back to Start!` : esc((lt.t || '').replace(/^./, c => c.toUpperCase()))) : p.phase === 'draw' ? 'Drawing a card' : p.phase === 'pick' ? 'Picking a move' : 'No move with that card';
+      if (L.onePhone)
+        return paint(
+          el,
+          `<div class="sxwatch"><div class="sxnow">${cardHTML(p.phase === 'draw' ? null : p.card)}<div><b>${txt}</b><span>${line}</span></div></div>
+          <div class="sxrace">${p.P.map(s => `<div class="${s === p.turn ? 'up' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<span>${s === me ? 'You' : nm(S, s)}</span><em>${p.pawns[s].map(v => `<i class="${v === HOME ? 'h' : v >= 0 ? 'o' : ''}"></i>`).join('')}</em></div>`).join('')}</div></div>`,
+        );
+      return paint(el, `<div class="sxwait"><b>${txt}</b>${mapHTML(S)}<span>${line} · ${home} of ${p.np} home</span></div>`);
     },
     act(a, b) {
       const d = (b && b.dataset) || {};

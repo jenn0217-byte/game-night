@@ -108,6 +108,7 @@
       return true;
     if (/^look-/.test(o.id || '')) return true;
     if (o.href && /\/(polish|play)\.css/.test(o.href)) return SOME;
+    if (o.href && /\/games\.css/.test(o.href)) return /\.sled|\.xsnow/; /* the buttons of the Sled Race and Snowman Stack phones */
     if (o.href && /\/rx\.css/.test(o.href)) return /\.rx/;
     if (o.tagName === 'STYLE' && /jf-puz/.test(o.textContent || '')) return /\.pztv \.(pzmsg|pzsub|wsw|xwc)/;
     return false;

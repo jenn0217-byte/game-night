@@ -3000,7 +3000,7 @@ window.SledRace = function (E) {
       const cnt = ready && pub.dl ? Math.ceil((pub.dl - now) / 1000) : 0,
         go = !ready,
         lx = VW / 2,
-        ly = G.d3 ? 118 : 250,
+        ly = G.d3 ? 136 : 250,
         a = go ? Math.max(0, 1 - Math.max(0, G.t - 0.6) / 0.6) : 1;
       c.save();
       if (G.d3) {

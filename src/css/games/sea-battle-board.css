@@ -302,7 +302,9 @@
   box-shadow: none;
   background:
     linear-gradient(#1c71b9, rgba(28, 113, 185, 0) 9%),
-    linear-gradient(90deg, #1a6eb1 0, #2380cc 11%, #2a87da 26%, #2b89dc 50%, #2a87da 74%, #2380cc 89%, #1a6eb1 100%);
+    linear-gradient(90deg, rgb(26, 110, 177, 0.9) 0, rgb(42, 135, 218, 0.62) 26% 74%, rgb(26, 110, 177, 0.9) 100%),
+    url(tv3d/art/sea/water.webp) center / 520px,
+    #2a87da;
   padding: 6px 0 10px;
   gap: 6px;
 }
