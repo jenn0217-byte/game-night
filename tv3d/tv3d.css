@@ -158,19 +158,16 @@ html.foc .gwtv .gwb.r{right:auto;left:876px}html.foc .gwtv .gwtitle,html.foc .gw
 html.foc .bgtv .bgboard{gap:12px}html.foc .bgtv .bgppl{left:620px;right:50px;top:648px;bottom:auto}
 html.foc .bgtv .bgleft,html.foc .bgtv .bgrail,html.foc .bgtv .bgban{visibility:hidden}
 #gm .bgp .top .info b,#gm .bgp .top .info span{white-space:nowrap}#gm .bgp .top .info b{font-size:20px}
-html.foc .dutv .rps{gap:0;width:1300px;margin:0 auto;justify-content:center}html.foc .dutv .rps .vs{width:220px}
-html.foc:has(.rps) .dutv .dumsg{width:1160px;box-sizing:border-box;margin-top:-20px}
 html.foc .gwtv .gwb.l .gwwho{margin-left:200px}html.foc .gwtv .gwtitle~div:not(.gwb),html.foc .gwtv .gwtitle *{visibility:hidden}
 html.foc .bgtv .bgppl{left:780px}html.foc .bgtv .bgpc{min-width:0;overflow:hidden}
 html.foc .bgtv .bgppl:has(.bgpc:nth-child(4)) .bgpc>:last-child{display:none}
-html.foc:has(.rps) .dutv .dumsg{width:880px;font-size:40px;padding:22px 20px}
 html.foc:has(.bgtv) #tvwrap{background:#FCE7F0}
 html.foc .bgtv .bgppl:has(.bgpc:nth-child(4)) .nd{font-size:20px}
 #gm .bgp .top .nd{white-space:nowrap;font-size:13px}
 #gm .bgp .top .info{flex:1;min-width:0}#gm .bgp .top .info b{font-size:18px;overflow:hidden;text-overflow:ellipsis}
 /* the end card is always full size, even after a game whose pad was shrunk to fit */
 body[data-ph=over] #gm>*{zoom:1}
-html.foc .rps .vs.cnt{font-size:66px;position:relative;z-index:2}html.foc:has(.hgtv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}html.foc .hgtv .hgsky{left:170px;width:360px}
+html.foc:has(.hgtv) #t3x{left:8px!important;top:8px!important;right:auto!important;bottom:auto!important}html.foc .hgtv .hgsky{left:170px;width:360px}
 /* Cup Pong on one phone: the table fills the width, the score cards sit in a strip under it */
 html.focus #tvstage:has(.pgtv){overflow:visible}html.focus .pgtv{overflow:visible!important}
 html.focus #tvwrap:has(.pgtv){background:#FCE7F0}
@@ -242,11 +239,10 @@ html.once #gm .duph .u9p .ub .big{opacity:0!important}
 html:not(.land) #tvstage .bwmini{zoom:1.5}#gm .waitbox.bwwait span{font-size:26px!important}#gm .skpad span{font-size:23px;line-height:1.3}#gm .bwpad span{font-size:22px}#gm .bwctl small,#gm .bwhd span,#gm .hdhd span,#gm .sbhd span{font-size:20px;opacity:.9}}
 /* Home Run Derby: pitch marks on the right, so the round X has its own corner */
 #tvstage .hdballs.score-panel-balls{left:auto!important;right:28px!important}#tvstage .score-panel-wrap:has(.many)~.hdballs.score-panel-balls{top:128px} /* sp54 under the score row */
-/* Rock Paper Scissors + Go Fish on one phone */
-html.foc .dutv .rps{gap:0!important}html.foc .dutv .rps .hd{width:470px}html.foc .dutv .rps .hand{width:430px;height:430px}
-html.foc .dutv .rps .vs{width:170px;font-size:110px;color:#fff}html.foc .dutv .rps .vs.cnt{position:absolute;left:0;right:0;top:-34px;width:auto;font-size:118px;line-height:1;z-index:3}
-html.foc .dutv .rps{position:relative;padding-top:92px}html.foc .dutv .rps b{font-size:74px}html.foc .dutv .rps small{font-size:46px;font-weight:600}
-html.foc .dutv .rps:has(.cnt){gap:170px!important}html.foc .dutv:has(.rps) :is(.duttl,.dusub){display:none!important}
+/* Rock Paper Scissors on one phone: the same table as the TV, narrow enough to see both plates */
+html.foc .dutv .rps{width:1300px;margin:0 auto}html.foc .dutv:has(.rps) :is(.duttl,.dusub){display:none!important}
+html.foc .rpt-plate{width:500px;height:500px;top:286px}html.foc .rpt-plate.a{left:62px}html.foc .rpt-plate.b{right:62px}html.foc .rpt-tag{display:none}
+html.foc .rpt-clock{zoom:.78;top:688px}html.foc .rpt-word{font-size:210px}html.foc .rpt-who.a{left:24px}html.foc .rpt-who.b{right:24px}
 html.foc .dutv .dumsg:not(.duside .dumsg){font-size:52px!important}
 /* one phone: no print under 11 px, the round X on a free corner, waiting pictures you can see */
 @media (orientation:portrait){html:not(.land) #tvstage .gqtv .gqrow .n small,html:not(.land) #tvstage .hgtv .hgrow .n small{font-size:37px!important;line-height:1.15}html:not(.land) #tvstage .gqtv .gqrow .n{font-size:42px!important}html:not(.land) #tvstage .gqtv .gqrow .bk small{font-size:36px!important}
@@ -351,7 +347,6 @@ html.once #tvstage .dutv{background:none!important;overflow:visible}html.once #t
 @media(min-height:760px){html.focus #tvstage .pgtv .pgside{display:flex!important}} /* they fit now (round 15 hid them) */ html.focus .pgtv .pgside{left:36px!important;width:1150px!important;height:162px!important;top:1082px!important;padding:4px 0 8px!important}
 html.focus .pgtv .pgteam{padding:8px 20px!important;overflow:hidden}html.focus #tvstage .pgteam h3{margin:0!important}
 html.focus #tvstage .pgteam .pgrow{padding:0!important;margin:2px 0 0!important}html:root.focus #tvstage .pgteam .pgrow .av,html:root.focus #tvstage .pgteam .pgrow .cpu{width:58px!important;height:58px!important}
-html.foc .dutv .rps:has(.vs.cnt){padding-top:112px}html.foc #tvstage .dutv .rps .vs.cnt{top:0}
 html:not(.land) #tvstage .tsetup:has(.tkprev)>:not(.tkprev){display:none!important}html:not(.land) #tvstage .tsetup .tkprev{width:1560px;height:878px;margin:0}
 /* the title box ends before the right corner, so the app can put its round X there and not on the title */
 body[data-ph=setup] #gm h1:first-of-type{padding-right:0!important;width:fit-content!important;max-width:calc(100% - 62px)!important}
@@ -676,5 +671,38 @@ html.ph .player-row b small{font-size:12px;font-weight:700;opacity:.7}
 html.ph .player-row.now{background:#FFE6F1}
 html.ph .player-row.out{opacity:.45}
 html.ph .player-row.me .player-name{color:var(--u3-pink,#F2559A)}
-/* Bingo: the round X sits beside Auto-mark at the bottom, so it never covers a called number */
-html:not(.land):has(.bgtv) body:not([data-ph=setup]) #t3x{left:10px!important;right:auto!important;top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+/* who has the ball and who defends: two small signs at the foot of the picture */
+html:root body .rbtv.rs3 .rbroles {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  height: auto;
+  gap: 14px;
+  background: none;
+}
+html:root body .rbtv.rs3 .rbroles span {
+  gap: 12px;
+  padding: 7px 24px 7px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  font:
+    26px/1.2 'Lavi Display',
+    Fredoka,
+    sans-serif;
+}
+html:root body .rbtv.rs3 .rbroles i {
+  padding: 5px 16px;
+  background: #c2347a;
+  color: #fff;
+  font-size: 21px;
+}
+html:root body .rbtv.rs3 .rbroles i.d {
+  background: #2a2d3a;
+}
+html:root body .rbtv.rs3 .rbroles.off {
+  visibility: hidden;
+}

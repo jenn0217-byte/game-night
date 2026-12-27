@@ -88,25 +88,36 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .t3 i svg{filter:drop-shadow(0 11px 5px rgba(70,20,60,.3))}
 .dutv .t3 i.win{animation-name:tile-winp}@keyframes tile-winp{0%{background:color-mix(in srgb,var(--pc) 16%,#fff)}100%{background:color-mix(in srgb,var(--pc) 38%,#fff);transform:scale(1.05)}}
 .dutv .nine-boards .ub.win .big{background:color-mix(in srgb,var(--pc) 34%,#fff);animation-name:tile-winp}
-/* rps */
-.dutv .rps{display:flex;gap:120px;align-items:center}
-.dutv .rps .hd{width:540px;text-align:center}
-.dutv .rps .hand{width:480px;height:480px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));border:9px solid #2A2035;box-shadow:0 14px 0 #2A2035;display:grid;place-items:center;font-size:230px}
-.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}/* picture and word sit together */.dutv .rps .hand.wait{font-size:120px;animation:rpsb .6s ease-in-out infinite alternate}@keyframes rpsb{to{transform:translateY(-20px) rotate(-8deg)}}
-.dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #F2559A}
-.dutv .rps .hand.lose{filter:grayscale(.7);opacity:.7}
-.dutv .rps b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:66px;margin-top:22px}
-.dutv .rps small{display:block;font-size:38px;font-weight:900;color:#FFF3DA}
-.dutv .rps .vs{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:130px;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
-/* rps count */
-.dutv .rps .hand.shk{animation:rpsk .46s cubic-bezier(.4,0,.6,1) infinite}@keyframes rpsk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(-14deg)}}
-.dutv .rps .hd:last-child .hand.shk{animation-name:rpsk2}@keyframes rpsk2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-70px) rotate(14deg)}}
-.dutv .rps .hand.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1)}@keyframes rpsp{0%{transform:scale(.55)}}
-.dutv .rps .hd:last-child .hand .rpi{transform:scaleX(-1)}
-.dutv .rps .hand.win.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1),rpsw .5s .5s ease-in-out infinite alternate}@keyframes rpsw{to{transform:scale(1.09)}}
-.dutv .rps .hand.lose.pop{animation:rpsp .45s cubic-bezier(.2,1.7,.4,1),rpsl .4s .5s forwards}@keyframes rpsl{to{transform:scale(.8) rotate(10deg)}}
-.dutv .rps .vs{width:340px;text-align:center}
-.dutv .rps .vs.cnt{font-size:96px;animation:rpsc .46s cubic-bezier(.2,1.6,.4,1)}@keyframes rpsc{0%{transform:scale(.3)}}
+/* Rock Paper Scissors on the big screen: the phone's table lying down, one half for each player */
+.rpi{width:72%;height:72%;object-fit:contain;pointer-events:none}.rpsp .rpi{display:block;width:64px;height:64px;margin:0}
+.dutv .rps{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);font-family:"Lavi Display",Fredoka,ui-rounded,sans-serif;color:#2A2D3A}
+.rpt-half{position:absolute;top:-540px;bottom:-540px;left:-960px;right:-960px;overflow:hidden}
+.rpt-half.a{background:radial-gradient(circle at 37.5% 50%,color-mix(in srgb,var(--pa) 26%,#fff),color-mix(in srgb,var(--pa) 84%,#fff) 34%)}
+.rpt-half.b{background:radial-gradient(circle at 62.5% 50%,color-mix(in srgb,var(--pb) 26%,#fff),color-mix(in srgb,var(--pb) 84%,#fff) 34%);clip-path:polygon(calc(50% + 150px) 0,100% 0,100% 100%,calc(50% - 150px) 100%)}
+.rpt-half::before{content:"";position:absolute;left:37.5%;top:50%;width:2900px;height:2900px;margin:-1450px;background:repeating-conic-gradient(rgba(255,255,255,.17) 0 9deg,transparent 9deg 18deg)}.rpt-half.b::before{left:62.5%}
+.rpt-seam{position:absolute;left:50%;top:-540px;height:2160px;width:18px;margin-left:-9px;background:#fff;transform:rotate(7.92deg)}
+.rpt-who{position:absolute;top:36px;width:480px;box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:14px 26px 14px 14px;border-radius:36px;background:#fff;box-shadow:inset 0 0 0 6px var(--pc),0 10px 0 rgba(40,20,60,.16)}
+.rpt-who.a{left:44px;--pc:var(--pa)}.rpt-who.b{right:44px;--pc:var(--pb)}
+:root .rpt-who .av{flex:none;width:96px!important;height:96px!important;border:0!important;border-radius:50%;overflow:hidden}
+.rpt-who div{min-width:0}.rpt-who b{display:block;font-size:46px;line-height:1.1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt-who p{display:flex;gap:12px;margin:8px 0 0}.rpt-who i{width:36px;height:36px;border-radius:50%;background:#DCDDE8}.rpt-who i.on{background:var(--pc)}.rpt-who i.new{animation:rpt-pip .5s cubic-bezier(.2,1.9,.4,1)}@keyframes rpt-pip{0%{transform:scale(0)}}
+.rpt-plate{position:absolute;top:256px;width:560px;height:560px;z-index:3}.rpt-plate.a{left:180px}.rpt-plate.b{right:180px}
+.rpt-plate::before{content:"";position:absolute;left:-7%;right:-7%;bottom:-3%;height:34%;border-radius:50%;background:radial-gradient(#fff 55%,#E9EBF3 57% 88%,#C9CDDC 90%);box-shadow:0 16px 0 #A9AEC4,0 34px 34px rgba(40,20,60,.28)}
+.rpt-slot{position:absolute;inset:20% 14% 24%;border-radius:50%;border:9px dashed rgba(42,45,58,.3);display:grid;place-items:center;font-size:46px;font-weight:600;color:rgba(42,45,58,.72)}
+.rpt-plate:is(.ready,.open,.lift) .rpt-slot{visibility:hidden}
+.rpt-hand{position:absolute;inset:0;z-index:2;display:grid;grid-template:100%/100%;place-items:center;visibility:hidden}.rpt-plate.open .rpt-hand{visibility:visible}
+.rpt-hand .rpi{width:90%;height:90%;filter:drop-shadow(0 16px 10px rgba(50,25,60,.32))}.rpt-plate.b .rpi{transform:scaleX(-1)}
+.rpt-hand .half{position:absolute;inset:0;display:grid;grid-template:100%/100%;place-items:center}
+.rpt-lid{position:absolute;left:0;right:0;bottom:8%;height:76%;z-index:3;visibility:hidden}.rpt-plate:is(.ready,.lift) .rpt-lid{visibility:visible}.rpt-lid svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 10px rgba(50,25,60,.25))}
+.rpt-tag{position:absolute;left:50%;top:634px;transform:translateX(-50%);padding:10px 34px;border-radius:99px;background:#1B7A3A;color:#fff;font-size:44px;font-weight:600;white-space:nowrap;visibility:hidden}.rpt-plate.ready .rpt-tag{visibility:visible}
+.rpt-clock{position:absolute;left:50%;top:536px;width:230px;height:230px;margin:-115px;z-index:4;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#fff 61%,transparent 62%),conic-gradient(#F2559A calc(var(--left,1)*1turn),#EADDE6 0);box-shadow:0 0 0 10px #fff,0 16px 0 10px rgba(40,20,60,.16);font-size:104px;font-weight:600;font-variant-numeric:tabular-nums}
+.rpt-clock.hot{background:radial-gradient(#fff 61%,transparent 62%),conic-gradient(#D81F5B calc(var(--left,1)*1turn),#EADDE6 0);color:#D81F5B}
+.rpt-word{position:absolute;left:0;right:0;top:536px;z-index:7;text-align:center;font-size:230px;line-height:1;margin-top:-.5em;font-weight:600;color:#fff;-webkit-text-stroke:34px #2A2D3A;paint-order:stroke fill;opacity:0;pointer-events:none}.rpt-word.shoot{-webkit-text-stroke-color:#D93C84}
+.rpt-say{position:absolute;left:0;right:0;bottom:38px;z-index:6;text-align:center}
+.rpt-say span{display:inline-block;padding:20px 52px;border-radius:44px;background:#fff;font-size:58px;font-weight:600;line-height:1.1;box-shadow:0 10px 0 rgba(40,20,60,.16)}.rpt-say span.won{background:#D93C84;color:#fff}.rpt-say small{display:block;font-size:42px;margin-top:6px}
+.rpt-top{position:absolute;left:0;right:0;top:44px;text-align:center}
+.rpt-bit{position:absolute;z-index:8;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.rpt-plate.wait .rpt-slot{animation:rpt-wait 1.1s ease-in-out infinite alternate}}@keyframes rpt-wait{to{transform:scale(1.05)}}
 .dutv .pips{display:flex;gap:14px;justify-content:center;margin-top:12px}.dutv .pips u{width:34px;height:34px;border-radius:50%;border:5px solid #FFF3DA;box-sizing:border-box}.dutv .pips u.on{background:#FFC1DA;border-color:#F2559A;box-shadow:0 0 16px #F2559A}
 /* mancala: 48 glass stones that really travel from pit to pit */
 .dutv .mc{position:relative;width:1286px;height:640px;border-radius:120px;background:linear-gradient(165deg,#D29A5C,#9A612F 55%,#7A471F);border:7px solid #2A2035;box-shadow:inset 0 10px 0 rgba(255,235,200,.28),0 16px 0 #2A2035,0 40px 70px rgba(0,0,0,.5);box-sizing:border-box}
@@ -160,8 +171,8 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
 .duph .nine-boards-phone .ub button.ok{background:#FFF9D6;box-shadow:inset 0 0 0 2px #FFB21A}
 .duph .nine-boards-phone .ub .big{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:900;color:var(--pc);background:rgba(255,255,255,.75);border-radius:8px;pointer-events:none}
 .duph .rpsp{display:flex;flex-direction:column;gap:12px}
-.duph .rpsp button{height:110px;border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:flex;align-items:center;justify-content:center;gap:16px;font-weight:900}.duph .rpsp .rpi{width:80px;height:80px;filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}
-.duph .rpsp button span{font-size:24px}
+.duph .rpsp button{height:clamp(96px,17.5vh,190px);border-radius:24px;border:3px solid #F9B7D2;background:#fff;box-shadow:0 6px 0 #F7C9DC;color:#2A2035;font-size:64px;display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;gap:0;padding:0 16px;font-weight:900}.duph .rpsp .rpi{width:clamp(80px,14.5vh,150px);height:clamp(80px,14.5vh,150px);filter:drop-shadow(0 3px 3px rgba(90,40,70,.38))}
+.duph:has(.rpsp) .dupill{min-height:68px;display:grid;place-items:center;align-content:center}.duph .rpsp button span{font-size:clamp(24px,8vw,34px);justify-self:start}
 .duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .duph .mcb{display:grid;grid-template-columns:50px 1fr 50px;gap:7px;padding:12px 9px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
@@ -710,61 +721,378 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       }
     },
     tvrps(el, S, p) {
-      const H = RPSI,
-        id = p.gid + ':' + p.rd,
-        now = Date.now();
-      // rock, paper, scissors, shoot! three shakes with the words, then both hands open
-      if (p.show && el.__rp !== id) {
-        const fresh = el.__rpw === id;
-        el.__rp = id;
-        el.__rt = fresh ? now : now - 9999;
-        if (fresh)
-          ([0, 1, 2, 3].forEach(k => {
-            sfx(k < 3 ? 'tok' : 'pop', k * 460);
-            setTimeout(
-              () => {
-                const S2 = L.state;
-                if (S2 && S2.key === 'tvrps' && S2.pub && el.isConnected) TV.tvrps(el, S2, S2.pub);
-              },
-              k * 460 + 15,
-            );
-          }),
-            p.show.w && sfx('score', 1750));
-      }
-      if (!p.show) el.__rpw = id;
-      const step = p.show ? Math.min(4, Math.floor((now - el.__rt) / 460)) : -1,
-        sh = p.show && step >= 3 ? p.show : null;
-      const pips = s =>
-        `<div class="pips">${[0, 1, 2].map(i => `<u class="${i < p.wins[s] - (p.show && !sh && p.show.w === s ? 1 : 0) ? 'on' : ''}"></u>`).join('')}</div>`;
-      const hand = s => {
-        const pc = colOf(S, s);
-        if (sh)
-          return `<div class="hd" style="--pc:${pc}"><div class="hand pop ${sh.w === s ? 'win' : sh.w ? 'lose' : ''}">${H[sh[s]]}</div><b>${nm(S, s)}</b>${pips(s)}</div>`;
-        if (p.show)
-          return `<div class="hd" style="--pc:${pc}"><div class="hand shk">${H.r}</div><b>${nm(S, s)}</b>${pips(s)}</div>`;
-        return `<div class="hd" style="--pc:${pc}"><div class="hand ${p.locked[s] ? 'hand-ready' : 'wait'}">${p.locked[s] ? '<svg viewBox="0 0 100 100"><path d="M24 53 43 71 77 32" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '<b class="hand-question">?</b>'}</div><b>${nm(S, s)}</b><small>${p.locked[s] ? 'Ready!' : 'Picking…'}</small>${pips(s)}</div>`;
-      };
-      const msg = sh
-        ? sh.w
-          ? `${nm(S, sh.w)} wins round ${p.rd}! <small style="font-size:32px;opacity:.85">${{ r: 'Rock crushes scissors', p: 'Paper covers rock', s: 'Scissors cut paper' }[sh[sh.w]]}</small>`
-          : 'Same hand! Go again'
-        : p.show
-          ? 'Here it comes…'
-          : `Round ${p.rd}: pick on your phone`;
-      const vs = sh
-        ? '<div class="vs cnt">Shoot!</div>'
-        : p.show
-          ? `<div class="vs cnt">${['Rock', 'Paper', 'Scissors'][step] || ''}</div>`
-          : '<div class="vs">VS</div>';
       wrap(
         el,
-        `<div class="dubd" style="width:1920px;left:0;top:120px;height:800px"><div class="rps" style="gap:60px">${hand(p.P[0])}${vs}${hand(p.P[1])}</div></div><div style="position:absolute;left:0;right:0;top:40px;text-align:center"><div class="duttl" style="font-size:96px">Rock Paper Scissors</div><div class="dusub">First to 3 wins</div></div><div class="dumsg" style="position:absolute;left:50%;transform:translateX(-50%);bottom:40px;width:1000px">${msg}</div>`,
+        `<div class="rps"><div class="rpt-half a"></div><div class="rpt-half b"></div><div class="rpt-seam"></div>${[
+          'a',
+          'b',
+        ]
+          .map(
+            k =>
+              `<div class="rpt-who ${k}"></div><div class="rpt-plate ${k}"><div class="rpt-slot">Picking…</div><div class="rpt-hand"></div><div class="rpt-lid">${RXLID}</div><div class="rpt-tag">Ready!</div></div>`,
+          )
+          .join(
+            '',
+          )}<div class="rpt-clock"></div><div class="rpt-word"></div><div class="rpt-say"></div></div><div class="rpt-top"><div class="duttl">Rock Paper Scissors</div></div>`,
       );
+      table(el.querySelector('.rps'), S, p);
     },
     tvmanc(el, S, p) {
       MC.tv(el, S, p);
     },
   };
+  /*
+   * The big screen's table. The page is built once and then only moved, so nothing starts over when
+   * a player picks: a lid lands on a plate when its player is ready, three beats, both lids fly off,
+   * and the winner crosses the table and really crushes, covers or cuts.
+   */
+  const calm = (() => {
+    try {
+      return matchMedia('(prefers-reduced-motion:reduce)').matches;
+    } catch (_) {
+      return false;
+    }
+  })();
+  const BEAT = 460;
+  function table(t, S, p) {
+    const T = t.__rps || (t.__rps = { round: '', timers: [], done: '' }),
+      round = p.gid + ':' + p.rd,
+      $ = q => t.querySelector(q),
+      side = s => (s === p.P[0] ? 'a' : 'b'),
+      plate = s => $('.rpt-plate.' + side(s)),
+      later = (ms, f) =>
+        T.timers.push(
+          setTimeout(() => {
+            if (!t.isConnected || T.round !== round) return;
+            try {
+              f();
+            } catch (error) {
+              report(error);
+            }
+          }, ms),
+        );
+    t.style.setProperty('--pa', colOf(S, p.P[0]));
+    t.style.setProperty('--pb', colOf(S, p.P[1]));
+    if (T.round !== round) {
+      T.timers.forEach(clearTimeout);
+      T.timers = [];
+      T.round = round;
+      T.fresh = !p.show;
+      T.shown = false;
+      for (const s of p.P) {
+        const e = plate(s);
+        e.className = 'rpt-plate wait ' + side(s);
+        e.style.zIndex = '';
+        for (const q of ['.rpt-hand', '.rpt-lid'])
+          e.querySelector(q)
+            .getAnimations()
+            .forEach(a => a.cancel());
+        e.querySelector('.rpt-hand').innerHTML = '';
+      }
+      say(`Round ${p.rd}: pick on your phone`);
+    }
+    function say(html, won) {
+      const h = `<span class="${won ? 'won' : ''}">${html}</span>`;
+      if (T.said !== h) $('.rpt-say').innerHTML = T.said = h;
+    }
+    function scores() {
+      for (const s of p.P) {
+        const box = $('.rpt-who.' + side(s)),
+          won = p.wins[s] - (p.show && p.show.w === s && T.done !== round ? 1 : 0),
+          key = nm(S, s) + won;
+        if (box.__key === key) continue;
+        const grew = box.__key && won > box.__won;
+        box.__key = key;
+        box.__won = won;
+        box.innerHTML = `${L.av(s)}<div><b>${nm(S, s)}</b><p>${[0, 1, 2].map(i => `<i class="${i < won ? 'on' : ''}${grew && i === won - 1 ? ' new' : ''}"></i>`).join('')}</p></div>`;
+      }
+    }
+    scores();
+    clearInterval(T.clock);
+    const clock = $('.rpt-clock'),
+      tick = () => {
+        const left = Math.max(0, (p.dl - L.now()) / 1000);
+        clock.style.setProperty('--left', Math.min(1, left / 20));
+        clock.classList.toggle('hot', left < 6);
+        const n = String(Math.min(20, Math.ceil(left)));
+        if (clock.textContent !== n) {
+          clock.textContent = n;
+          if (left > 0 && left < 5 && T.last !== round + n) {
+            T.last = round + n;
+            sfx('tick');
+          }
+        }
+        if (!t.isConnected) clearInterval(T.clock);
+      };
+    clock.style.visibility = p.show || p.P.every(s => p.locked[s]) ? 'hidden' : 'visible';
+    if (!p.show) {
+      tick();
+      T.clock = setInterval(tick, 200);
+      for (const s of p.P) {
+        const e = plate(s);
+        if (!p.locked[s] || e.classList.contains('ready')) continue;
+        e.classList.remove('wait');
+        e.classList.add('ready');
+        rxAn(
+          e.querySelector('.rpt-lid'),
+          [
+            { transform: 'translateY(-900px) rotate(-14deg)' },
+            { transform: 'none', offset: 0.62 },
+            { transform: 'translateY(-26px)', offset: 0.78 },
+            { transform: 'none' },
+          ],
+          { duration: calm ? 1 : 520, easing: 'ease-in', fill: 'none' },
+        );
+        setTimeout(() => sfx('tok'), 320);
+      }
+      return;
+    }
+    if (T.shown) return;
+    T.shown = true;
+    const show = p.show,
+      other = s => p.P.find(x => x !== s),
+      hands = () => {
+        for (const s of p.P) {
+          plate(s).querySelector('.rpt-hand').innerHTML = RPSI[show[s]];
+          plate(s).classList.remove('wait', 'ready');
+          plate(s).classList.add('open');
+        }
+      },
+      verdict = () => {
+        T.done = round;
+        const w = show.w;
+        say(
+          w ? `${nm(S, w)} wins round ${p.rd}!<small>${RXW[show[w] + show[other(w)]]}</small>` : 'Same pick! Go again',
+          w,
+        );
+        scores();
+      };
+    if (!T.fresh) {
+      hands();
+      return verdict();
+    }
+    say('Here it comes…');
+    const word = (text, last) => {
+      const e = $('.rpt-word');
+      e.textContent = text;
+      e.classList.toggle('shoot', !!last);
+      rxAn(
+        e,
+        [
+          { opacity: 0, transform: 'scale(.35)' },
+          { opacity: 1, transform: 'scale(1.12)', offset: 0.18 },
+          { opacity: 1, transform: 'none', offset: 0.3 },
+          { opacity: 1, transform: 'none', offset: 0.82 },
+          { opacity: 0, transform: 'scale(1.04)' },
+        ],
+        { duration: last ? 620 : 440, easing: 'ease-out' },
+      );
+    };
+    for (const s of p.P) {
+      plate(s).classList.remove('wait', 'ready');
+      plate(s).classList.add('lift');
+    }
+    ['Rock', 'Paper', 'Scissors'].forEach((w, i) =>
+      later(i * BEAT, () => {
+        word(w);
+        sfx('tok');
+        if (!calm)
+          for (const s of p.P)
+            rxAn(
+              plate(s).querySelector('.rpt-lid'),
+              [
+                { transform: 'none' },
+                { transform: `translateY(-58px) rotate(${side(s) === 'a' ? -5 : 5}deg)`, offset: 0.35 },
+                { transform: 'none' },
+              ],
+              { duration: 400, easing: 'ease-in-out' },
+            );
+      }),
+    );
+    later(3 * BEAT, () => {
+      word('Shoot!', true);
+      sfx('pop');
+      hands();
+      for (const s of p.P) {
+        const e = plate(s),
+          out = side(s) === 'a' ? -1 : 1;
+        rxAn(
+          e.querySelector('.rpt-hand'),
+          [{ transform: 'scale(.6)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'none' }],
+          { duration: 380, fill: 'none' },
+        );
+        const off = rxAn(
+          e.querySelector('.rpt-lid'),
+          [{ transform: 'none' }, { transform: `translate(${out * 700}px,-1000px) rotate(${out * 130}deg)` }],
+          { duration: calm ? 1 : 560, easing: 'cubic-bezier(.3,.1,.6,1)' },
+        );
+        if (off) off.onfinish = () => e.classList.remove('lift');
+        else e.classList.remove('lift');
+      }
+    });
+    if (!calm) later(3 * BEAT + 620, () => clash(t, show, plate, side, other, later));
+    later(3 * BEAT + 1400, () => {
+      verdict();
+      sfx(show.w ? 'score' : 'tok');
+      if (show.w)
+        bits(
+          t,
+          plate(show.w).offsetLeft + plate(show.w).offsetWidth / 2,
+          470,
+          34,
+          ['#F2559A', '#fff', '#7CC8FF', '#FFC1DA', '#8EE28E'],
+          520,
+        );
+    });
+  }
+  function bits(t, x, y, n, colours, far) {
+    if (calm) return;
+    for (let i = 0; i < n; i++) {
+      const e = document.createElement('i'),
+        a = Math.random() * 6.283,
+        d = far * (0.4 + Math.random() * 0.8),
+        z = 16 + Math.random() * 20,
+        dx = Math.cos(a) * d,
+        dy = Math.sin(a) * d;
+      e.className = 'rpt-bit';
+      e.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z * (i % 2 ? 1 : 0.55)}px;border-radius:${i % 3 ? 6 : 50}px;background:${colours[i % colours.length]}`;
+      t.appendChild(e);
+      rxAn(
+        e,
+        [
+          { transform: 'none', opacity: 1 },
+          {
+            transform: `translate(${dx}px,${dy - 40}px) rotate(${a * 200}deg)`,
+            opacity: 1,
+            offset: 0.6,
+            easing: 'ease-in',
+          },
+          { transform: `translate(${dx * 1.15}px,${dy + 200}px) rotate(${a * 320}deg)`, opacity: 0 },
+        ],
+        { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.3,1)' },
+      );
+      setTimeout(() => e.remove(), 1500);
+    }
+  }
+  function clash(t, show, plate, side, other, later) {
+    const hand = s => plate(s).querySelector('.rpt-hand'),
+      w = show.w,
+      // the middle of a plate, and how far apart the two are: one phone has a narrower table than the TV
+      middle = s => plate(s).offsetLeft + plate(s).offsetWidth / 2,
+      seats = Object.keys(show).filter(k => k !== 'w'),
+      apart = Math.abs(middle(seats[0]) - middle(seats[1]));
+    if (!w) {
+      for (const s of seats)
+        rxAn(
+          hand(s),
+          [
+            { transform: 'none' },
+            { transform: `translateX(${(side(s) === 'a' ? 1 : -1) * apart * 0.27}px)`, offset: 0.4 },
+            { transform: 'none' },
+          ],
+          { duration: 560, easing: 'ease-in-out' },
+        );
+      later(210, () => {
+        sfx('tok');
+        bits(t, t.offsetWidth / 2, 530, 12, ['#fff', '#FFC1DA'], 260);
+      });
+      return;
+    }
+    const l = other(w),
+      dir = side(w) === 'a' ? 1 : -1,
+      dx = dir * apart,
+      x = middle(l),
+      W = hand(w),
+      Z = hand(l),
+      split = (left, right, turn, move) => {
+        const h = Z.innerHTML;
+        Z.innerHTML = `<div class="half" style="clip-path:polygon(${left})">${h}</div><div class="half" style="clip-path:polygon(${right})">${h}</div>`;
+        [...Z.children].forEach((e, i) =>
+          rxAn(
+            e,
+            [
+              { transform: 'none' },
+              { transform: `translate(${(i ? 1 : -1) * move}%,14%) rotate(${(i ? 1 : -1) * turn}deg) scale(.84)` },
+            ],
+            { duration: 460, easing: 'cubic-bezier(.1,.8,.3,1)' },
+          ),
+        );
+      };
+    plate(w).style.zIndex = 5;
+    if (show[w] === 'r') {
+      rxAn(
+        W,
+        [
+          { transform: 'none' },
+          { transform: `translate(${-dx * 0.08}px,-70px) scale(1.16)`, offset: 0.3, easing: 'cubic-bezier(.6,0,1,.6)' },
+          { transform: `translate(${dx * 0.96}px,0) scale(1.1) rotate(${dir * 22}deg)`, offset: 0.52 },
+          { transform: `translate(${dx * 0.78}px,-60px) scale(1.04) rotate(${dir * 8}deg)`, offset: 0.7 },
+          { transform: `translate(${dx * 0.82}px,0) scale(1.04) rotate(${dir * 12}deg)` },
+        ],
+        { duration: 900 },
+      );
+      later(460, () => {
+        sfx('thunk');
+        bits(t, x, 520, 26, ['#FF7DB0', '#C9CEDB', '#fff', '#8E93A8'], 460);
+        rxAn(
+          t,
+          [
+            { translate: '0 0' },
+            { translate: '18px -14px' },
+            { translate: '-16px 12px' },
+            { translate: '8px -6px' },
+            { translate: '0 0' },
+          ],
+          { duration: 300, fill: 'none' },
+        );
+        split('0 0,52% 0,46% 100%,0 100%', '52% 0,100% 0,100% 100%,46% 100%', 40, 32);
+      });
+    } else if (show[w] === 'p') {
+      rxAn(
+        W,
+        [
+          { transform: 'none' },
+          {
+            transform: `translate(${dx * 0.6}px,-150px) scale(1.3) rotate(${dir * -16}deg)`,
+            offset: 0.45,
+            easing: 'ease-in',
+          },
+          { transform: `translate(${dx}px,0) scale(1.2,1) rotate(${dir * 5}deg)`, offset: 0.75 },
+          { transform: `translate(${dx}px,0) scale(1.14,1.06)` },
+        ],
+        { duration: 900, easing: 'ease-in-out' },
+      );
+      rxAn(Z, [{ transform: 'none' }, { transform: 'scale(.74)' }], { duration: 300, delay: 600 });
+      later(640, () => {
+        sfx('swish');
+        bits(t, x, 520, 16, ['#fff', '#FFC1DA', '#DCE6FF'], 400);
+      });
+    } else {
+      rxAn(
+        W,
+        [
+          { transform: 'none' },
+          { transform: `translate(${dx * 0.55}px,-40px) rotate(${dir * -14}deg)`, offset: 0.3 },
+          { transform: `translate(${dx * 0.64}px,0) rotate(${dir * 14}deg)`, offset: 0.45 },
+          { transform: `translate(${dx * 0.8}px,-20px) rotate(${dir * -12}deg)`, offset: 0.6 },
+          { transform: `translate(${dx * 0.95}px,0) rotate(${dir * 6}deg)`, offset: 0.8 },
+          { transform: `translate(${dx * 0.72}px,0)` },
+        ],
+        { duration: 950, easing: 'ease-in-out' },
+      );
+      [250, 420, 570].forEach(ms => later(ms, () => sfx('tick')));
+      later(600, () => {
+        sfx('swish');
+        bits(t, x, 520, 18, ['#fff', '#F4F0E6', '#FFC1DA'], 400);
+        split(
+          '0 0,54% 0,48% 25%,55% 50%,47% 75%,52% 100%,0 100%',
+          '54% 0,100% 0,100% 100%,52% 100%,47% 75%,55% 50%,48% 25%',
+          17,
+          26,
+        );
+      });
+    }
+  }
   // the three hands stay on the page the whole round, yours lit once you picked
   const rpsRow = (p, me) => {
       const mine = p.locked[me] || !!p.show,
@@ -781,6 +1109,8 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
         .join('')}</div>`;
     },
     RPK = { id: '', v: '' };
+  // when the big screen has shown who won: the phones say it only then
+  const told = p => (p.at || 0) + 900;
   const PH = {
     tvc4(S, p, me, my) {
       const full = c => !!p.b[c];
@@ -827,7 +1157,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
           ['p', RPSI.p, 'Paper'],
           ['s', RPSI.s, 'Scissors'],
         ];
-      if (p.show && (p.at || 0) > L.now()) {
+      if (p.show && told(p) > L.now()) {
         clearTimeout(PH.__rt);
         PH.__rt = setTimeout(
           () => {
@@ -843,7 +1173,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
               report(error);
             }
           },
-          Math.max(60, p.at - L.now() + 40),
+          Math.max(60, told(p) - L.now() + 40),
         );
         return rpsRow(p, me);
       }
@@ -891,7 +1221,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
                 : key === 'tvuttt'
                   ? p.scores[s]
                   : key === 'tvrps'
-                    ? p.wins[s] - (p.show && p.show.w === s && (p.at || 0) > L.now() ? 1 : 0)
+                    ? p.wins[s] - (p.show && p.show.w === s && told(p) > L.now() ? 1 : 0)
                     : p.b[i ? 13 : 6];
         return `<div class="${key !== 'tvrps' && p.phase === 'play' && p.turn === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${s === me ? 'You' : nm(S, s)}</b><em>${v}</em></div>`;
       })
@@ -1404,13 +1734,11 @@ html.rpqon #tvwrap,html.rpqon #gm,html.rpqon #bighint,html.rpqon #impfx{visibili
                 : `${nm(S, p.win)} wins this one`
             : key === 'tvrps'
               ? p.show
-                ? (p.at || 0) > L.now()
+                ? told(p) > L.now()
                   ? 'Rock, paper, scissors… look at the TV!'
-                  : p.show.w === me
-                    ? 'You win this round!'
-                    : p.show.w
-                      ? `${nm(S, op)} wins this round`
-                      : 'Same hand! Go again'
+                  : p.show.w
+                    ? `${p.show.w === me ? 'You win' : nm(S, op) + ' wins'} this round!<br>${RXW[p.show[p.show.w] + p.show[p.show.w === me ? op : me]]}`
+                    : `You both picked ${RXN[p.show[me]].toLowerCase()}. Go again!`
                 : p.locked[me]
                   ? `Locked in. Waiting for ${nm(S, op)}`
                   : `Round ${p.rd}: pick your hand`

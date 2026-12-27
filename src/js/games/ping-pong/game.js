@@ -183,7 +183,7 @@ function ppOnOpp(d) {
     S.otaken = d.taken || 0;
     S.fx.push({ k: 'pt', t: performance.now(), who: me });
     S.ball = null;
-    S.serveAt = performance.now() + 1300;
+    S.serveAt = performance.now() + 1700;
     S.server = other(me);
   }
   S.otaken = d.taken || 0;
@@ -246,11 +246,13 @@ function ppStep(dt, T) {
       b.x = PP.BR;
       b.vx = Math.abs(b.vx);
       ppSnd('wall');
+      S.fx.push({ k: 'wall', t: T, x: b.x, y: b.y });
     }
     if (b.x > PP.W - PP.BR) {
       b.x = PP.W - PP.BR;
       b.vx = -Math.abs(b.vx);
       ppSnd('wall');
+      S.fx.push({ k: 'wall', t: T, x: b.x, y: b.y });
     }
     S.trail.push([b.x, b.y, T]);
     if (S.trail.length > 12) S.trail.shift();
@@ -280,13 +282,13 @@ function ppStep(dt, T) {
       S.ev = null;
       ppSend(true);
       ppSnd('miss');
-      S.fx.push({ k: 'pt', t: T, who: other(me) });
+      S.fx.push({ k: 'pt', t: T, who: other(me), out: 1, x: b.x, y: me === 'p1' ? PP.H : 0 });
       if (S.taken >= PP.WIN && !S.ended) {
         S.ended = true;
         upd(g, { status: 'done', winner: other(me), pp: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
       } else {
         S.server = me;
-        S.serveAt = T + 1300;
+        S.serveAt = T + 1700;
       }
     }
     /* practice: the bot side */
@@ -302,20 +304,23 @@ function ppStep(dt, T) {
           b.vx = Math.sin(off) * sp;
           b.vy = Math.cos(off) * sp * dir;
           b.y = oy + dir * (PP.PH / 2 + PP.BR + 0.2);
-          ppSnd('hit');
+          S.rally = (S.rally || 0) + 1;
+          S.fx.push({ k: 'hit', t: T, x: b.x, y: oy });
+          ppSnd('hit', Math.pow(2, Math.min(12, S.rally) / 12));
         } else b.omiss = 1;
       }
       if (b.omiss && (me === 'p1' ? b.y < -6 : b.y > PP.H + 6)) {
         S.ball = null;
         S.otaken++;
+        S.rally = 0;
         ppSnd('miss');
-        S.fx.push({ k: 'pt', t: T, who: me });
+        S.fx.push({ k: 'pt', t: T, who: me, out: 1, x: b.x, y: me === 'p1' ? 0 : PP.H });
         if (S.otaken >= PP.WIN && !S.ended) {
           S.ended = true;
           upd(g, { status: 'done', winner: me, pp: { score: { [me]: S.otaken, [other(me)]: S.taken } } });
         } else {
           S.server = other(me);
-          S.serveAt = T + 1300;
+          S.serveAt = T + 1700;
         }
       }
     }
@@ -387,21 +392,45 @@ function ppDraw(T) {
     ds.forEach((d, k) => {
       const m = DG[d];
       for (let i = 0; i < 15; i++)
-        if (m[i] === '1') c.fillRect(cx - W / 2 + k * 4 * u + (i % 3) * u, cy - 2.5 * u + Math.floor(i / 3) * u, u, u);
+        if (m[i] === '1')
+          c.fillRect(cx - W / 2 + k * 4 * u + (i % 3) * u, cy - 2.5 * u + Math.floor(i / 3) * u, u + 0.12, u + 0.12);
     });
   };
-  c.fillStyle = 'rgba(255,255,255,.9)';
-  blk(theirS, 50, PP.H * 0.25, 3.4);
-  blk(mineS, 50, PP.H * 0.75, 3.4);
-  /* trail + ball */
-  const hot = (S.rally || 0) >= 8;
-  for (let i = 0; i < S.trail.length; i++) {
-    const [x, y, t] = S.trail[i];
-    if (T - t > (hot ? 320 : 220)) continue;
-    c.globalAlpha = 0;
-    c.fillStyle = hot ? '#FFD60A' : '#fff';
-    c.fillRect(FX(x) - PP.BR * 0.8, F(y) - PP.BR * 0.8, PP.BR * 1.6, PP.BR * 1.6);
+  /* a point: that score blinks black on white */
+  const point = S.fx.find(f => f.k === 'pt'),
+    blink = Math.floor(T / 160) % 2 === 0;
+  for (const [who, n, y] of [
+    [other(me), theirS, PP.H * 0.25],
+    [me, mineS, PP.H * 0.75],
+  ]) {
+    c.fillStyle = '#fff';
+    if (point && point.who === who && blink) {
+      c.fillRect(42, y - 11, 16, 22);
+      c.fillStyle = '#000';
+    }
+    blk(n, 50, y, 3.4);
+    c.fillStyle = '#fff';
+    c.font = '900 4.2px ui-monospace,Menlo,monospace';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(who === me ? 'YOU' : nameOf(who).toUpperCase().slice(0, 14), 50, y + 14.5);
+    if (n === PP.WIN - 1 && g.status !== 'done' && (S.ball || blink)) {
+      c.fillRect(33, y - 20.5, 34, 6.4);
+      c.fillStyle = '#000';
+      c.font = '900 4px ui-monospace,Menlo,monospace';
+      c.fillText('GAME POINT', 50, y - 17.1);
+    }
   }
+  /* trail + ball */
+  const hot = (S.rally || 0) >= 8,
+    life = hot ? 340 : 200;
+  c.fillStyle = '#fff';
+  if (S.ball)
+    for (const [x, y, t] of S.trail) {
+      if (T - t > life) continue;
+      c.globalAlpha = (1 - (T - t) / life) * (hot ? 0.5 : 0.28);
+      c.fillRect(FX(x) - PP.BR * 0.8, F(y) - PP.BR * 0.8, PP.BR * 1.6, PP.BR * 1.6);
+    }
   c.globalAlpha = 1;
   if (S.ball) {
     c.fillStyle = '#fff';
@@ -417,34 +446,44 @@ function ppDraw(T) {
   for (const f of S.fx) {
     const e = (T - f.t) / 600;
     if (e > 1) continue;
-    if (f.k === 'hit') {
-      c.strokeStyle = `rgba(255,255,255,${1 - e})`;
-      c.lineWidth = 0.6;
-      c.beginPath();
-      c.arc(FX(f.x), F(f.y), 3 + e * 8, 0, 7);
-      c.stroke();
+    /* square sparks, like everything else here */
+    if (f.k === 'hit' || f.k === 'wall' || f.out) {
+      const n = f.out ? 16 : f.k === 'hit' ? 8 : 4;
+      c.fillStyle = '#fff';
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + f.t,
+          d = (4 + ((i * 37) % 11)) * Math.sqrt(e) * (f.out ? 2.4 : 1.1),
+          z = (1.5 + (i % 3) * 0.5) * (1 - e);
+        c.fillRect(FX(f.x) + Math.cos(a) * d - z / 2, F(f.y) + Math.sin(a) * d - z / 2, z, z);
+      }
     }
   }
-  S.fx = S.fx.filter(f => T - f.t < 900);
+  S.fx = S.fx.filter(f => T - f.t < 1000);
   c.setTransform(k, 0, 0, k, 0, 0);
   c.fillStyle = 'rgba(0,0,0,.07)';
   for (let y = 0; y < VH; y += 0.75) c.fillRect(0, y, 100, 0.22);
   const mid = VH / 2,
-    cap = (txt, y, f, col) => {
-      c.font = mgFont(f || 4, 900);
+    cap = (txt, y, f, solid) => {
+      const size = f || 4;
+      c.font = `900 ${size}px ui-monospace,Menlo,monospace`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillStyle = col || '#fff';
-      c.fillText(txt, 50, y);
+      const wide = c.measureText(txt).width + size;
+      c.fillStyle = solid ? '#fff' : '#000';
+      c.fillRect(50 - wide / 2, y - size * 0.8, wide, size * 1.6);
+      c.fillStyle = solid ? '#000' : '#fff';
+      c.fillText(txt, 50, y + size * 0.05);
     };
-  if (S.phase === 'lobby') cap(`Waiting for ${esc(nameOf(other(me)))}…`, mid - 8, 3.6, '#FFD60A');
+  if (S.phase === 'lobby') cap(`WAITING FOR ${nameOf(other(me)).toUpperCase()}`, mid, 4.6);
   else if (S.phase === 'count') {
-    cap(String(Math.ceil((S.goAt - T) / 1000)), mid - 14, 18, '#FFD60A');
-    cap('Drag anywhere to move', mid + 12, 3, 'rgba(255,255,255,.8)');
-  } else if (S.phase === 'play' && !S.ball && S.serveAt)
-    cap(S.server === me ? 'YOUR SERVE' : 'THEIR SERVE', mid - 8, 4, '#9FD3FF');
+    cap(String(Math.ceil((S.goAt - T) / 1000)), mid, 22);
+    cap('DRAG ANYWHERE TO MOVE', mid + 24, 4.4);
+  } else if (S.phase === 'play' && !S.ball && S.serveAt) {
+    if (point) cap(point.who === me ? 'YOUR POINT!' : 'THEIR POINT', mid, 8, true);
+    else cap(S.server === me ? 'YOUR SERVE' : 'THEIR SERVE', mid, 6);
+  } else if (S.ball && S.rally >= 4) cap(`RALLY ${S.rally}`, mid, hot ? 6 : 5, hot);
   if (S.live && S.phase === 'play' && S.ot && T - S.ot > 5000)
-    cap(`${esc(nameOf(other(me))).toUpperCase()} LOST CONNECTION…`, mid + 10, 3, '#FF8A8A');
+    cap(`${nameOf(other(me)).toUpperCase()} LOST CONNECTION`, mid + 14, 3.6, true);
   if (g.status === 'done') {
     if (!S.res0) S.res0 = T;
     bwOverlay(c, VH - 40, {

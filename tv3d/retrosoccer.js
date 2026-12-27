@@ -68,6 +68,14 @@
       md = mem(p, 1 - a);
     return { att: ma[c.a[a] % ma.length], def: md[c.d[1 - a] % md.length] };
   }
+  // who holds the pad of each team right now: [first team, second team]
+  function playing(S, p) {
+    const u = upNow(S, p),
+      a = S && S.ch ? S.ch.t : 0;
+    if (Ps(p).length > 2) return a === 0 ? [u.att, u.def] : [u.def, u.att];
+    if (p.mode === 'vs') return [mem(p, 0)[0], mem(p, 1)[0]];
+    return [a === 0 ? p.att : Ps(p).find(s => s !== p.att), null];
+  }
   function role(S, p, seat) {
     if (!S || !S.ch) return 'watch';
     if (big(p)) {
@@ -254,6 +262,11 @@
       if (Math.random() < 0.5) lavi('Saved by the keeper!', 'shock');
     } else if (/OVER THE BAR|WIDE/.test(t) && Math.random() < 0.3) lavi('So close!', 'shock');
   }
+  // a name that fits the small screen of the controller
+  const short = t => {
+    const s = String(t || '').toUpperCase();
+    return s.length > 10 ? s.slice(0, 9).trim() + '.' : s;
+  };
   function sendPlay(S, p) {
     const R = X(),
       n = names(L.state),
@@ -271,8 +284,8 @@
       sel: [sel(S.sel[0]), sel(S.sel[1])],
       car: S.ball && S.ball.o >= 0 ? S.ball.o : -1,
       cn: S.ball && S.ball.o >= 0 && S.P[S.ball.o] ? S.P[S.ball.o].nm : '',
-      a: [R.abbr(M.my.name), M.sc[0], K[M.my.kit][0]],
-      b: [R.abbr(M.op.name), M.sc[1], K[M.op.kit][0]],
+      a: [short(M.my.name), M.sc[0], K[M.my.kit][0]],
+      b: [short(M.op.name), M.sc[1], K[M.op.kit][0]],
       k0: K[M.my.kit],
       k1: K[M.op.kit],
       wx: S.wx,
@@ -324,15 +337,16 @@
   function rolesStrip(el, S, p, n) {
     const box = el.querySelector('.rbroles');
     if (!box) return;
+    box.classList.toggle('off', !!S.rp || !/^(play|pen|pre)$/.test(S.ph)); // not over goals, replays and the final whistle
     const rs = Ps(p).map(s => [s, role(S, p, s)]),
       sig = rs.map(x => x.join(':')).join() + (S.ch ? S.ch.t : '');
     if (box._s === sig) return;
     box._s = sig;
-    const lab = { att: ['BALL', ''], def: ['DEFENSE', 'd'], kick: ['PENALTY', ''], keep: ['IN GOAL', 'd'] },
+    const lab = { att: ['Ball', ''], def: ['Defense', 'd'], kick: ['Penalty', ''], keep: ['In goal', 'd'] },
       sp = (r, nm) => (lab[r] ? `<span><i class="${lab[r][1]}">${lab[r][0]}</i>${esc(nm)}</span>` : '');
     let h = rs.map(([s, r]) => sp(r, n[s] || s)).join('');
     if (p.mode === 'coop' && S.ch && S.ch.t === 1 && S.ph !== 'pen')
-      h = `<span><i>BALL</i>${esc(S.M.op.name)}</span>` + h;
+      h = `<span><i>Ball</i>${esc(S.M.op.name)}</span>` + h;
     box.innerHTML = h;
   }
   function preview(cv, k1, k2) {
@@ -551,6 +565,7 @@
               Z: X().Z,
               KITS: X().KITS,
               seats: pb.mode === 'coop' ? [Ps(pb), []] : [mem(pb, 0), mem(pb, 1)],
+              up: playing(S0, pb),
             })
           )
             X().Z.view(S0);

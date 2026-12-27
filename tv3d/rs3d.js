@@ -115,6 +115,7 @@ if (
     GH = 2.44;
   const VS = 1.45; // heights drawn 1.45x (toy proportions: players, goal and the ball's height all together, so the ball still goes over or under the bar right)
   const PH = 2.55; // player height on screen (m)
+  const BALL = 0.27; // the ball's radius: about knee high next to these players
   function gfxBlock(GA) {
     /*
      * a screen finish on top of the same 3D scene, nothing in the course changes. Soft contact
@@ -2609,16 +2610,16 @@ if (
         g.fill();
       }
     });
-    w.ball = new T.Mesh(new T.SphereGeometry(0.38, 28, 20), new T.MeshStandardMaterial({ map: tex, roughness: 0.35 }));
+    w.ball = new T.Mesh(new T.SphereGeometry(BALL, 28, 20), new T.MeshStandardMaterial({ map: tex, roughness: 0.35 }));
     w.ball.castShadow = true;
     sc.add(w.ball);
     w.ballSh = new T.Mesh(
-      new T.CircleGeometry(0.42, 24),
+      new T.CircleGeometry(0.32, 24),
       new T.MeshBasicMaterial({ color: 0x0a2a0a, transparent: true, opacity: 0.35, depthWrite: false }),
     );
     w.ballSh.rotation.x = -Math.PI / 2;
     sc.add(w.ballSh);
-    // the ring under the player you control + the arrow over them
+    // the ring under the player you control (the name over them is made in nameUp)
     w.rings = [0, 1].map(t => {
       const r = new T.Mesh(
         new T.RingGeometry(0.85, 1.1, 40),
@@ -2633,20 +2634,25 @@ if (
       r.position.y = 0.04;
       r.visible = false;
       sc.add(r);
-      const a = new T.Mesh(
-        new T.ConeGeometry(0.45, 0.8, 4),
-        new T.MeshStandardMaterial({
-          color: t ? 0xff7ab6 : 0xffe14a,
-          emissive: t ? 0xff7ab6 : 0xffe14a,
-          emissiveIntensity: 0.4,
-          roughness: 0.3,
-        }),
-      );
-      a.rotation.x = Math.PI;
-      a.visible = false;
-      sc.add(a);
-      return { r, a };
+      return { r, tag: null, key: '' };
     });
+  }
+  // the name of whoever holds the pad, over the player they are moving; made again only when it changes
+  function nameUp(w, R, seat, name, col) {
+    const L = window.L || {},
+      nm = (seat && ((L.state && L.state.names) || L.names || {})[seat]) || name || 'You';
+    if (R.key === nm + col) return R.tag;
+    if (R.tag) {
+      R.tag.removeFromParent();
+      R.tag.material.map.dispose();
+      R.tag.material.dispose();
+    }
+    R.key = nm + col;
+    R.tag = nameTag(w.T, nm, col);
+    R.tag.scale.set(1.5 * R.tag.userData.ar * 0.55, 1.5 * 0.55, 1);
+    R.r.material.color.set(col);
+    w.sc.add(R.tag);
+    return R.tag;
   }
   function aimMake(w) {
     const { T, sc } = w;
@@ -3252,7 +3258,7 @@ if (
     });
     // ball
     const B = S.ball;
-    w.ball.position.set(B.x, 0.38 + (B.z || 0) * VS, B.y);
+    w.ball.position.set(B.x, BALL + (B.z || 0) * VS, B.y);
     w.ball.rotation.x += (B.vx || 0) * dt * 0.8;
     w.ball.rotation.z -= (B.vy || 0) * dt * 0.8;
     w.ballSh.position.set(B.x, 0.03, B.y);
@@ -3260,16 +3266,38 @@ if (
     // who you control
     [0, 1].forEach(t => {
       const R = w.rings[t],
-        ctl = S.hum[t] && S.ph === 'play' ? S.P[S.sel[t]] : null;
-      R.r.visible = R.a.visible = !!ctl && !ctl.off;
-      if (!ctl) return;
-      const so = sepOf(w, S.sel[t]);
+        at =
+          !S.hum[t] || S.rp
+            ? -1
+            : S.ph === 'play'
+              ? S.sel[t]
+              : S.ph === 'pen' && S.pen
+                ? S.pen.t === t
+                  ? S.pen.tk
+                  : S.pen.k
+                : -1,
+        ctl = S.P[at] || null;
+      R.r.visible = !!ctl && !ctl.off;
+      if (R.tag) R.tag.visible = R.r.visible;
+      if (!R.r.visible) return;
+      const tag = nameUp(
+        w,
+        R,
+        (info.up || [])[t],
+        t ? S.M.op.name : S.M.my.name,
+        info.KITS[t ? S.M.op.kit : S.M.my.kit][0],
+      );
+      const so = sepOf(w, at);
       R.r.position.set(ctl.x + so.x, 0.04, ctl.y + so.y);
       R.r.scale.setScalar(1 + Math.sin(now / 200) * 0.06);
-      R.a.visible = S.ball.o !== ctl.i;
-      R.a.position.set(ctl.x + so.x, PH * 1.2 + 0.4 + Math.abs(Math.sin(now / 180)) * 0.3, ctl.y + so.y);
-      R.a.rotation.y = now / 400;
+      tag.visible = true;
+      tag.position.set(ctl.x + so.x, PH * 1.04 + 1.1 + Math.abs(Math.sin(now / 260)) * 0.12, ctl.y + so.y);
     });
+    // while the ball is in play the names stand over the players being moved, so nobody has two
+    if ((S.ph === 'play' || S.ph === 'pen') && (S.hum[0] || S.hum[1]))
+      (w.youMs || []).forEach(m => {
+        m.tag.visible = m.ring.visible = false;
+      });
     // aim line in 3D (same maths as the pixel game)
     const Z = info.Z;
     let A = null,
@@ -3517,7 +3545,7 @@ if (
       const spd = Math.hypot(B.vx || 0, B.vy || 0);
       if (!w.trail) {
         w.trail = new T.InstancedMesh(
-          new T.SphereGeometry(0.3, 10, 8),
+          new T.SphereGeometry(0.22, 10, 8),
           new T.MeshBasicMaterial({
             color: 0xffffff,
             transparent: true,
@@ -3557,7 +3585,10 @@ if (
       const gx = w.goalX != null ? w.goalX : B.x < L / 2 ? 0 : L,
         sd = gx ? 1 : -1;
       P = new T.Vector3(gx - sd * 1.5, 2.3, G1 + 10);
-      Lk = new T.Vector3(B.x * 0.6 + gx * 0.4, 1, B.y);
+      const far = Math.abs(B.x - gx),
+        near = clamp(far / 26, 0.6, 1);
+      Lk = new T.Vector3(B.x * near + gx * (1 - near), 1, B.y);
+      w.rpFov = clamp((34 * 15) / Math.max(1, far), 13, 34); /* the camera zooms in while the ball is far away */
       kk = 1 - Math.pow(0.02, dt);
     } else if (celOn && S.P[S.cel.i]) {
       const C = S.P[S.cel.i],
@@ -3588,17 +3619,28 @@ if (
       }
     }
     if (!P) {
-      const zoom =
-        (S.ph === 'pen' ? 0.78 : 1) *
-        0.63; /* players bigger in play */ /* closer + lower */ /* closer, players bigger */
+      const zoom = 0.63; /* players bigger in play */ /* closer + lower */ /* closer, players bigger */
       const tx = S.cam.x,
         ty = S.cam.y;
       P = new T.Vector3(tx, 14 * zoom, ty + 39 * zoom);
-      Lk = new T.Vector3(tx, 0.6, ty + 1.5);
+      Lk = new T.Vector3(tx, 2.1, ty + 1.5); /* the crowd in full, less empty grass in front */
+    }
+    if (S.pen && (S.ph === 'pen' || S.res?.so) && !w.closeOn && !S.rp) {
+      // a penalty: the kicker, the ball and the whole goal in one picture, from the same side as in play
+      const g = S.pen.t === 0 ? S.half === 1 : S.half !== 1,
+        gx = g ? L : 0,
+        x = gx - (g ? 1 : -1) * 5.2;
+      P = new T.Vector3(x, 11, MID + 21);
+      Lk = new T.Vector3(x, 1.5, MID);
+      if (w.penFor !== S.pen) {
+        w.penFor = S.pen;
+        w.camP = null; /* cut there, no flight across the field */
+      }
     }
     {
-      const fv = w.closeOn || S.rp ? 34 : 24;
-      if (w.cam.fov !== fv) {
+      const to = S.rp ? w.rpFov || 34 : w.closeOn ? 34 : 24,
+        fv = S.rp && Math.abs(to - w.cam.fov) < 22 ? w.cam.fov + (to - w.cam.fov) * Math.min(1, dt * 5) : to;
+      if (Math.abs(w.cam.fov - fv) > 0.01) {
         w.cam.fov = fv;
         w.cam.updateProjectionMatrix();
       }
