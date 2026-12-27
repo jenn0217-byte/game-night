@@ -132,7 +132,7 @@ window.TV3D_CFG = {
   tvcandy: {},
   tvsorry: { wide: 1, focus: [0, 0, 1140, 1080] },
   tvc4: { wide: 1, once: { tv: '.c4', map: [['.c4c > *', '.c4']] }, words: [[' on your phone', '']] },
-  tvttt: { wide: 1, once: { tv: '.t3', map: [['.t3p > *', '.t3 > *']] }, words: [[' on your phone', '']] },
+  tvttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
   tvuttt: { wide: 1, slim: ['play', 'won'], words: [[' on your phone', '']] },
   tvrps: {
     wide: 1,

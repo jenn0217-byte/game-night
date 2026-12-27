@@ -953,20 +953,20 @@
       if (G.intro > 0) {
         const p = 1 - G.intro / INTRO;
         /* letterbox */ const bh = Math.min(1, p * 6, G.intro * 4) * 90;
-        c.fillStyle = '#0E0C22';
+        c.fillStyle = '#FFEAF3';
         c.fillRect(0, 0, VW, bh);
         c.fillRect(0, VH - bh, VW, bh);
         const tn = (window.KartTracks && KartTracks.cur && KartTracks.cur.n) || '';
         c.globalAlpha = Math.min(1, p * 5);
-        c.fillStyle = '#fff';
-        c.font = `900 28px ${FONT}`;
+        c.fillStyle = '#C2337A';
+        c.font = `700 30px ${FONT}`;
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText(tn.toUpperCase(), VW / 2, VH - bh * 0.62);
+        c.fillText(tn, VW / 2, VH - bh * 0.62);
         const cup = S.gp ? (((window.KartModes && KartModes.MODES) || []).find(m => m.id === S.gp.cup) || {}).n : '';
         if (cup) {
           c.font = `800 15px ${FONT}`;
-          c.fillStyle = '#FFD24A';
+          c.fillStyle = '#2A2D3A';
           c.fillText(cup + ' · RACE ' + (S.gp.r + 1) + '/3', VW / 2, VH - bh * 0.62 - 28);
         }
         /* racers */ const L = [
@@ -979,7 +979,7 @@
             x = -180 + a * 196 + (kw2 ? (i % 2) * 180 * a : 0),
             y = VH * 0.12 + (kw2 ? i >> 1 : i) * 42;
           c.globalAlpha = a * 0.95;
-          c.fillStyle = 'rgba(28,27,58,.78)';
+          c.fillStyle = 'rgba(255,255,255,.94)';
           c.beginPath();
           c.roundRect(x, y, 170, 34, 17);
           c.fill();
@@ -990,14 +990,14 @@
           c.lineWidth = 2;
           c.strokeStyle = '#fff';
           c.stroke();
-          c.fillStyle = o.me ? '#FF9CC6' : '#fff';
-          c.font = `900 16px ${FONT}`;
-          c.fillText((o.n || '').slice(0, 12).toUpperCase(), x + 36, y + 18);
+          c.fillStyle = o.me ? '#C2337A' : '#2A2D3A';
+          c.font = `700 17px ${FONT}`;
+          c.fillText((o.n || '').slice(0, 12), x + 36, y + 18);
         });
         c.globalAlpha = 0.6 + 0.4 * Math.sin(p * 18);
         c.textAlign = 'center';
-        c.fillStyle = '#fff';
-        c.font = `800 15px ${FONT}`;
+        c.fillStyle = '#2A2D3A';
+        c.font = `700 16px ${FONT}`;
         c.fillText('Tap to skip', VW / 2, VH - bh * 0.2);
         c.globalAlpha = 1;
       } else if (G.cd > 0) {

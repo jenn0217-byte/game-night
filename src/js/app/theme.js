@@ -107,7 +107,7 @@
   const LOOK = new Set(
     (
       'brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker home-menu-and-results ' +
-      'start-sheet captions'
+      'start-sheet captions kart-wheel'
     )
       .split(' ')
       .map(name => name + '.css'),
