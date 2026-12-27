@@ -135,7 +135,7 @@ html.ingame:has(.dutv) .tvtop,html.ingame:has(.dutv) #host,html.ingame:has(.dutv
 .dutv .mc .n{position:absolute;transform:translate(-50%,-50%);min-width:66px;padding:2px 12px;border-radius:26px;background:#fff;border:5px solid var(--pc);box-sizing:border-box;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:46px;line-height:1.1;color:#2A2D3A;text-align:center;z-index:3}
 .dutv .mc .n.st{font-size:66px;min-width:100px}
 .dutv .mc .n.bump{animation:mcb .22s ease-out}@keyframes mcb{50%{transform:translate(-50%,-50%) scale(1.3)}}
-.dutv .mc u{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;z-index:2;text-decoration:none;background:radial-gradient(circle at 32% 26%,#fff 0 4px,color-mix(in srgb,var(--sc) 45%,#fff) 9px,var(--sc) 60%,color-mix(in srgb,var(--sc) 65%,#000));box-shadow:0 5px 5px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.3,.1,.3,1)}
+.dutv .mc u{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;z-index:2;text-decoration:none;background:radial-gradient(circle at 32% 26%,#fff 0 5px,color-mix(in srgb,var(--sc) 45%,#fff) 12px,var(--sc) 60%,color-mix(in srgb,var(--sc) 65%,#000));box-shadow:0 5px 5px rgba(0,0,0,.45);transition:transform .3s cubic-bezier(.3,.1,.3,1)}
 .dutv .mc u.fly{z-index:5;transition:transform .34s cubic-bezier(.3,-.35,.45,1)}
 .dutv .mcw{display:flex;flex-direction:column;gap:20px;align-items:stretch;width:1286px}
 .dutv .mclab{display:flex;align-items:center;gap:18px;padding:10px 26px 10px 12px;border-radius:60px;background:var(--pc);color:#fff;font-size:42px;font-weight:900;align-self:flex-start;border:5px solid #fff;box-shadow:0 8px 0 rgba(30,20,10,.45);transition:transform .3s,box-shadow .3s;text-shadow:0 2px 0 rgba(0,0,0,.3)}html.tv:not(.tv3d) .mcw{transform:scale(.965);transform-origin:0 50%}.mclab:not(.on){box-shadow:none;border-color:rgba(255,255,255,.55)}
@@ -193,18 +193,18 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
 .duph:has(.rpsp) .dupill{min-height:68px;display:grid;place-items:center;align-content:center}.duph .rpsp button span{font-size:clamp(24px,8vw,34px);justify-self:start}
 .duph .rpsp button.on{background:#F2559A;color:#fff;border-color:#A81F5C;opacity:1!important;transform:scale(1.03)}.duph .rpsp button{transition:transform .2s,opacity .2s}.duph .rpsp.lk button:not(.on){opacity:.38}
 .duph .mcp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.duph .mcb{display:grid;grid-template-columns:50px 1fr 50px;gap:7px;padding:12px 9px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
+.duph .mcb{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;padding:12px 7px;border-radius:34px;background:linear-gradient(165deg,#D29A5C,#8A5327);border:3px solid #2A2035;box-shadow:0 5px 0 #2A2035}
 .duph .mcb .st{border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);border:3px solid var(--pc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:900;font-size:25px}
-.duph .mcb .st small{font-size:10px;line-height:1;opacity:.9}
+.duph .mcb .st small{font-size:12px;line-height:1;opacity:.9}
 .duph .mcm{display:flex;flex-direction:column;gap:9px;min-width:0}
 .duph .mcp,.duph .mcrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-.duph .mcp button,.duph .mcrow i{position:relative;height:128px;border-radius:26px;border:3px solid var(--pc);background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);color:#fff;font-style:normal;font-size:23px;font-weight:900;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center}
-.duph .mcrow i{height:96px;font-size:18px}
+.duph .mcp button,.duph .mcrow i{position:relative;height:clamp(128px,21dvh,190px);border-radius:26px;border:3px solid var(--pc);background:radial-gradient(ellipse at 50% 30%,#40230c,#6b4120);color:#fff;font-style:normal;font-size:23px;font-weight:900;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center}
+.duph .mcrow i{height:clamp(112px,17dvh,150px);font-size:20px}
 .duph .mcp button.can{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--pc)}
 .duph .mcp button.can.again::after{content:"Again!";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 6px;border-radius:9px;background:#FFC1DA;color:#2A2D3A}
 .duph .mcp button:disabled{opacity:1;filter:saturate(.55) brightness(.92)}
 .duph .mcp .sd,.duph .mcrow .sd{position:absolute;left:4px;right:4px;top:7px;bottom:28px;pointer-events:none}
-.duph .sd u{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff,var(--sc) 55%)}
+.duph .sd u{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff 0 10%,color-mix(in srgb,var(--sc) 45%,#fff) 26%,var(--sc) 62%,color-mix(in srgb,var(--sc) 70%,#000))}
 .duph .mcarr{text-align:center;color:#fff;font-weight:900;font-size:12px;letter-spacing:.02em}
 .duph .mcst{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px}.duph .mcst .me{display:inline-flex;align-items:center;gap:8px;color:var(--pc)}.duph .mcst .me .duxo{width:34px;height:34px;margin:0}
 `;
@@ -261,7 +261,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     setTimeout(() => l.remove(), ms);
     return l;
   }
-  function callOut(el, word, col, fy, delay, cells) {
+  function callOut(el, word, col, fy, delay, cells, fx = 0.5) {
     const bd = el.querySelector('.dubd');
     if (!bd || !bd.animate) return;
     const b = bd.getBoundingClientRect(),
@@ -297,7 +297,7 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
     const w = document.createElement('div');
     w.className = 'w';
     w.textContent = word;
-    w.style.cssText = `left:${b.left + b.width / 2}px;top:${b.top + b.height * fy}px;font-size:${Math.min(118, 1500 / word.length) * k}px;--pc:${col}`;
+    w.style.cssText = `left:${b.left + b.width * fx}px;top:${b.top + b.height * fy}px;font-size:${Math.min(118, 1500 / word.length) * k}px;--pc:${col}`;
     lay.appendChild(w);
     w.animate(
       [
@@ -339,13 +339,13 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       if (st) {
         const c = k % 3,
           w = Math.floor(k / 3);
-        x = r.x + 26 + c * 33 + (w % 2) * 6;
-        y = r.y + 400 - (w % 13) * 27 - (k > 38 ? 13 : 0);
+        x = r.x + 11 + c * 38 + (w % 2) * 5;
+        y = r.y + 392 - (w % 12) * 33 - (k > 35 ? 16 : 0);
       } else {
         const a = k * 2.4 + i,
-          d = k ? 16 + (k % 7) * 5.6 : 4;
-        x = r.x + r.w / 2 - 25 + Math.cos(a) * d;
-        y = r.y + 78 + Math.sin(a) * d * 1.25;
+          d = k ? 24 + (k % 7) * 3 : 3;
+        x = r.x + r.w / 2 - 24 + Math.cos(a) * d;
+        y = r.y + 72 + Math.sin(a) * d * 1.3;
       }
       return `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
     };
@@ -441,10 +441,24 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
         x.classList.toggle('can', !moving && p.phase === 'play' && i >= base && i < base + 6 && p.b[i] > 0);
       });
     }
+    // on one phone the sign stands on the store, so every pit stays in sight
+    const storeAt = (el, p) => {
+      const b = el.querySelector('.dubd').getBoundingClientRect(),
+        r = el.querySelector(`.mc i[data-i="${p.P.indexOf(p.last.by) ? 13 : 6}"]`).getBoundingClientRect();
+      return b.height ? (r.top + r.height / 2 - b.top) / b.height : 0.5;
+    };
     function finish(el, S, p, M) {
       M.busy = 0;
       if (p.phase === 'play' && p.last && p.last.again && p.k === M.k + 1)
-        callOut(el, 'Go again!', colOf(S, p.last.by), 0.5, 0);
+        callOut(
+          el,
+          'Go again!',
+          colOf(S, p.last.by),
+          L.onePhone ? storeAt(el, p) : 0.05,
+          0,
+          null,
+          L.onePhone ? 0.5 : 0.63,
+        );
       const ok = p.b.every((v, i) => M.pit[i].length === v);
       if (!ok) build(M, p.b);
       M.b = p.b.slice();
@@ -543,6 +557,13 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
           toStore(12 - lastI, own);
           sfx('score');
           callOut(el, `Captured ${L1.cap}!`, colOf(S, L1.by), 0.5, 0);
+          const r = at(own);
+          setTimeout(
+            () =>
+              alive() &&
+              bits(el.querySelector('.mc'), r.x + r.w / 2, r.y + 200, 26, [colOf(S, L1.by), '#fff', '#FFC1DA'], 260),
+            330,
+          );
         }, t + 120);
         t += 760;
       }
@@ -1260,10 +1281,10 @@ html:not(.tv3d) .duph .zoom{width:min(100%,calc(80dvh - 342px));min-width:190px;
       const op = p.P[1 - side],
         SC = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'];
       const sd = (n, i) =>
-        `<span class="sd">${Array.from({ length: Math.min(n, 11) }, (_, k) => {
-          const a = k * 2.4 + i,
-            d = k ? 7 + (k % 4) * 2.4 : 0;
-          return `<u style="left:calc(50% + ${(Math.cos(a) * d - 5.5).toFixed(1)}px);top:calc(50% + ${(Math.sin(a) * d * 1.75 - 5.5).toFixed(1)}px);--sc:${SC[(k + i) % 6]}"></u>`;
+        `<span class="sd">${Array.from({ length: Math.min(n, 12) }, (_, k) => {
+          const row = k >> 1,
+            x = (k % 2 ? 7 : -7) + Math.sin(k * 7 + i) * 1.4;
+          return `<u style="left:calc(50% + ${(x - 9).toFixed(1)}px);bottom:${(row * 15 + (k % 2) * 5).toFixed(1)}px;--sc:${SC[(k + i) % 6]}"></u>`;
         }).join('')}</span>`;
       return `<div class="mcb"><div class="st" style="--pc:${colOf(S, op)}">${b[oStore]}<small style="line-height:1.05;text-align:center">${nm(S, op)}</small></div><div class="mcm"><div class="mcrow" style="--pc:${colOf(S, op)}">${[5, 4, 3, 2, 1, 0].map(k => `<i>${sd(b[oppBase + k], k)}${b[oppBase + k]}</i>`).join('')}</div><div class="mcarr">Your seeds go this way ▶</div><div class="mcp">${[
         0, 1, 2, 3, 4, 5,

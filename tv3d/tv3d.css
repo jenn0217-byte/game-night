@@ -343,6 +343,8 @@ html:root #tvstage .snboard{zoom:1.45}}
 
 
 html.once #tvwrap:has(.dutv){background:radial-gradient(ellipse at 50% 50%,rgba(255,220,170,.14),rgba(40,20,5,.52) 82%),url(art/mm/wood_mid.webp) center/cover,#8A5530}
+/* Mancala is played on the beach here too */
+html.once #tvwrap:has(.dutv .mc){background:radial-gradient(circle at 20% 30%,rgba(190,135,60,.3) 0 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(circle at 70% 75%,rgba(255,255,255,.75) 0 1px,transparent 1.5px) 0 0/29px 29px,linear-gradient(180deg,#FBE7BC,#F2D193)}
 html.once #tvstage .dutv{background:none!important;overflow:visible}html.once #tvstage .dutv::before{display:none}html.once #tvstage:has(.dutv){overflow:visible}
 @media(min-height:760px){html.focus #tvstage .pgtv .pgside{display:flex!important}} /* they fit now (round 15 hid them) */ html.focus .pgtv .pgside{left:36px!important;width:1150px!important;height:162px!important;top:1082px!important;padding:4px 0 8px!important}
 html.focus .pgtv .pgteam{padding:8px 20px!important;overflow:hidden}html.focus #tvstage .pgteam h3{margin:0!important}

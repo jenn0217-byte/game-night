@@ -85,6 +85,29 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
 .hdc .skpad{--sk1:#3a8a3a;--sk2:#246b26;--sk3:#164a18;flex:1;min-height:220px}
 .hdc .skpad b{font-size:44px}
 .hdres{font-size:20px;font-weight:900;text-align:center;min-height:28px}
+/* the phone shows the plate: the pitch comes at you, the bat loads and swings */
+.hdview{display:none}
+html.ph:not(.tv3d) .hdc .skpad{padding:0;overflow:hidden;display:block;position:relative;background:#6fbf57!important}
+html.ph:not(.tv3d) .hdview{display:block;position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.hdview svg{position:absolute;inset:0;width:100%;height:100%}
+.hdview .bl{position:absolute;left:50%;top:64%;width:74px;height:74px;margin:-37px;border-radius:50%;opacity:0;background:radial-gradient(circle at 34% 28%,#fff 0 40%,#e3e6ee 78%,#c3c8d6);box-shadow:0 6px 14px rgba(20,40,20,.35)}
+.hdview .bl svg{overflow:visible}
+.hdview .bt{position:absolute;right:16%;top:36%;width:42px;height:230px;transform-origin:50% 92%;transform:rotate(14deg);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+.skpad.ld .hdview .bt{transform:rotate(46deg) translateY(-6px)}
+.hdcap{position:relative}
+html.ph:not(.tv3d) .hdcap{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 18px;background:linear-gradient(#f2559a,#c2337a);border-top:4px solid #fff;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+html.ph:not(.tv3d) .skpad:is(.dn,.ld) .hdcap{background:linear-gradient(#c2337a,#a82868)}
+html.ph:not(.tv3d) .hdcap b{font-size:38px!important;line-height:1.05}html.ph:not(.tv3d) .hdcap span{font-size:15px!important;line-height:1.25}
+.hdsign{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);display:grid;gap:2px;justify-items:center;white-space:nowrap;font-family:"Lavi Display",ui-rounded,sans-serif}
+.hdsign:empty{display:none}
+html.ph:root body .skpad .hdsign em{font-style:normal;font-size:min(50px,12.5vw);line-height:1;padding:8px 20px 10px;border-radius:20px;background:#2a2d3a;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+html.ph:root body .skpad .hdsign.hr em{background:#f2559a;box-shadow:0 5px 0 #a81f5c}
+html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3px 14px;border-radius:99px;background:#fff;color:#2a2d3a!important}
+.hdhd .hdballs{margin:0;gap:5px;flex-wrap:wrap;justify-content:center;flex:1;padding:0 8px}
+.hdhd .hdballs i{width:20px;height:20px;font-size:10px;font-weight:900;background:#fff;color:#2a2d3a;box-shadow:inset 0 0 0 2px #f7b6d2}
+.hdhd .hdballs i.hr{background:#f2559a;color:#fff;box-shadow:none}.hdhd .hdballs i.now{box-shadow:inset 0 0 0 3px #f2559a}
+@media (max-width:380px){.hdhd .hdballs{gap:3px;padding:0 4px}.hdhd .hdballs i{width:17px;height:17px;font-size:9px}}
+@media(max-height:560px){.hdview{display:none!important}}
 .hdopt{display:flex;gap:8px;justify-content:center;margin:10px 0}.hdopt button{flex:1;max-width:110px;padding:12px 0;border-radius:14px;border:0;font-size:18px;font-weight:900;background:#e9eef7;color:#1b2a4a}.hdopt button.on{background:#FFC1DA;color:#171722;box-shadow:0 0 0 3px #171722}
 .hdlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.hdlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.hdlist div b{margin-left:auto}.hdlist .av{width:30px;height:30px}
 `;
@@ -2300,6 +2323,76 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
                 ? 'Foul: early'
                 : 'Foul: late'
               : `${c.kind === 'pop' ? 'Pop up' : c.kind === 'ground' ? 'Grounder' : 'Hit'}, ${c.dist} ft (${c.off < 0 ? 'a bit early' : 'a bit late'})`;
+  // the view from the plate on the phone
+  const FIELD = `<svg viewBox="0 0 300 520" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="hdsky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6fc3f7"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient><pattern id="hdcrowd" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#46507e"/><circle cx="5" cy="6" r="3.6" fill="#f2559a"/><circle cx="13" cy="10" r="3.6" fill="#ffd9ea"/><circle cx="20" cy="5" r="3.6" fill="#7cc8ff"/></pattern></defs><rect width="300" height="110" fill="url(#hdsky)"/><g fill="#fff"><ellipse cx="62" cy="42" rx="34" ry="12"/><ellipse cx="78" cy="33" rx="20" ry="12"/><ellipse cx="236" cy="60" rx="30" ry="10"/><ellipse cx="224" cy="52" rx="17" ry="10"/></g><rect y="92" width="300" height="48" fill="url(#hdcrowd)"/><rect y="138" width="300" height="20" fill="#1f6b3a"/><rect y="138" width="300" height="4" fill="#fff" opacity=".7"/><rect y="158" width="300" height="362" fill="#58b04a"/><g fill="#6cc25a"><path d="M0 172h300v16H0zM0 208h300v22H0zM0 256h300v30H0z"/></g><path d="M150 176L-90 420V520H390V420Z" fill="#cf8f55"/><path d="M150 204L20 330Q150 372 280 330Z" fill="#6cc25a"/><ellipse cx="150" cy="222" rx="44" ry="12" fill="#cf8f55"/><rect x="139" y="217" width="22" height="4" rx="2" fill="#fff"/><path d="M150 176L-90 420M150 176L390 420" stroke="#fff" stroke-width="3" opacity=".85"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M20 334h70l-12 96h-90zM210 334h70l32 96h-90z"/></g><path d="M120 352h60l6 18-36 22-36-22z" fill="#fff" stroke="#c9cede" stroke-width="3"/></svg>`,
+    BAT = `<svg viewBox="0 0 42 230"><path d="M21 4C32 4 36 13 35 28L28 150 26 212H16L14 150 7 28C6 13 10 4 21 4Z" fill="#d79a56" stroke="#2a2d3a" stroke-width="4" stroke-linejoin="round"/><path d="M14 22L18 140" stroke="#f3c791" stroke-width="5" stroke-linecap="round"/><path d="M14.500 158h13L26 212H16Z" fill="#f2559a"/><rect x="11" y="209" width="20" height="13" rx="6" fill="#c2337a" stroke="#2a2d3a" stroke-width="4"/></svg>`,
+    SEAMS = `<svg viewBox="0 0 74 74"><g fill="none" stroke="#e0357f" stroke-width="3" stroke-linecap="round"><path d="M18 9Q34 37 18 65M56 9Q40 37 56 65"/><path d="M21 20l8-3M25 31l8-1M25 43l8 1M21 54l8 3M53 20l-8-3M49 31l-8-1M49 43l-8 1M53 54l-8 3" stroke-width="2.200"/></g></svg>`;
+  function sign(el, word, small, cls) {
+    const e = el.querySelector('.hdsign');
+    if (!e) return;
+    e.className = 'hdsign ' + (cls || '');
+    e.innerHTML = word ? `<em>${word}</em>${small ? `<u>${esc(small)}</u>` : ''}` : '';
+    if (word && e.animate)
+      e.animate(
+        [
+          { transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 },
+          { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: 0.7 },
+          { transform: 'translate(-50%,-50%)', opacity: 1 },
+        ],
+        { duration: 320, easing: 'ease-out' },
+      );
+  }
+  // the pitch grows as it comes at you and reaches the plate at the same moment as on the TV
+  function throwBall(el, pt) {
+    const b = el.querySelector('.hdview .bl');
+    if (!b || !b.animate) return;
+    if (b.__a) b.__a.cancel();
+    const from = pt.rel - L.now(),
+      ms = Math.max(200, (pt.at || pt.rel + pt.t) - pt.rel),
+      h = el.querySelector('.hdview').clientHeight;
+    b.__a = b.animate(
+      [
+        { transform: `translateY(${-h * 0.235}px) scale(.13)`, opacity: 1 },
+        { transform: `translateY(${-h * 0.18}px) scale(.3)`, opacity: 1, offset: 0.6 },
+        { transform: 'none', opacity: 1, offset: 0.93 },
+        { transform: `translateY(${h * 0.1}px) scale(1.25)`, opacity: 0 },
+      ],
+      { duration: ms * 1.075, delay: from, easing: 'linear' },
+    );
+  }
+  function swingBat(el) {
+    const t = el.querySelector('.hdview .bt');
+    if (t && t.animate)
+      t.animate(
+        [
+          { transform: 'rotate(46deg)' },
+          { transform: 'rotate(-96deg) translateY(-14px)', offset: 0.45 },
+          { transform: 'rotate(-120deg)', offset: 0.7 },
+          { transform: 'rotate(14deg)' },
+        ],
+        { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      );
+  }
+  function hitBall(el, c) {
+    const b = el.querySelector('.hdview .bl');
+    if (!b || !b.animate || !['hr', 'hit', 'pop', 'ground', 'foul'].includes(c.kind)) return;
+    if (b.__a) b.__a.cancel();
+    const v = el.querySelector('.hdview'),
+      h = v.clientHeight,
+      x = Math.max(-1, Math.min(1, (c.dir || 0) / 35)) * v.clientWidth * 0.42,
+      low = c.kind === 'ground';
+    b.__a = b.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: `translate(${x * 0.6}px,${-h * (low ? 0.16 : 0.52)}px) scale(.42)`, opacity: 1, offset: 0.5 },
+        {
+          transform: `translate(${x}px,${-h * (c.kind === 'hr' ? 0.62 : low ? 0.26 : 0.38)}px) scale(.1)`,
+          opacity: c.kind === 'hr' ? 0 : 1,
+        },
+      ],
+      { duration: 900, easing: 'ease-out' },
+    );
+  }
   function bat(el, S) {
     const p = S.pub,
       me = L.seat,
@@ -2307,7 +2400,7 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     if (el.dataset.hd !== key || !el.querySelector('.hdc')) {
       el.dataset.hd = key;
       el.__hk = null;
-      el.innerHTML = `<div class="hdc"><div class="hdhd"><b></b><span></span></div><div class="skpad"><b>Swing!</b><span></span></div><div class="hdres"></div><div class="hdmo"></div></div>`;
+      el.innerHTML = `<div class="hdc"><div class="hdhd"><b></b><div class="hdballs"></div><span></span></div><div class="skpad"><div class="hdview">${FIELD}<div class="bt">${BAT}</div><div class="bl">${SEAMS}</div><div class="hdsign"></div></div><div class="hdcap"><b>Swing!</b><span></span></div></div><div class="hdres"></div><div class="hdmo"></div></div>`;
       // a swing only counts once the ball is well on its way (35%), so cocking the bat or a nervous wave during
       // the wind-up never uses the pitch up. The swing is caught as it STARTS (not after the follow-through) and sent at once.
       const can = () => {
@@ -2333,8 +2426,9 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
         L.g('grip', { on: 1, sw: 1 });
         L.g('swing', { at: sw.at, pow: sw.pow, how: sw.how, early: sw.early ? 1 : 0, cal: cal() });
         L.buzz && L.buzz([30, 20, 60]);
+        swingBat(el);
         const r = el.querySelector('.hdres');
-        if (r) r.textContent = 'Swing!';
+        if (r) r.textContent = L.onePhone ? 'Swing!' : '';
       };
       const pow = pw => {
         if (el.__sk) L.g('swpow', { k: el.__sk, pow: pw });
@@ -2373,37 +2467,59 @@ html.ingame:has(.hdtv,.tntv,.bxtv) #stage{top:0;padding:0}
     const hd = el.querySelector('.hdhd');
     hd.firstChild.textContent = `Pitch ${Math.min(p.n + 1, p.pitches)} of ${p.pitches}`;
     hd.lastChild.textContent = `${p.hr[me] || 0} home run${p.hr[me] === 1 ? '' : 's'}`;
-    const tip = el.querySelector('.skpad span'),
+    // the pitches so far; the newest one waits until its ball has landed
+    const row = hd.querySelector('.hdballs'),
+      wait = p.phase === 'result' && p.last && L.now() < Math.max(p.pitch ? p.pitch.at : 0, p.last.show || 0),
+      dots = L.onePhone
+        ? ''
+        : Array.from({ length: p.pitches }, (_, i) =>
+            p.res[i] && !(wait && i === p.res.length - 1)
+              ? chip(p.res[i])
+              : `<i class="${i === p.n ? 'now' : ''}"></i>`,
+          ).join('');
+    if (row.__h !== dots) row.innerHTML = row.__h = dots;
+    const tip = el.querySelector('.hdcap span'),
       t = K.MO.ok
         ? 'Hold the button and bring the phone back by your shoulder to load up. Then swing it through like a real bat when the ball gets to you.'
         : 'Hold the button to load up. Let go to swing when the ball gets to the plate.';
     if (tip.textContent !== t) tip.textContent = t;
     if (p.phase === 'result' && p.last && el.__rk !== p.last.k) {
       el.__rk = p.last.k;
-      const c = p.last,
-        wait = Math.max(0, Math.max(p.pitch ? p.pitch.at : 0, c.show || 0) - L.now());
+      const c = p.last;
+      hitBall(el, c);
+      const wait = Math.max(0, Math.max(p.pitch ? p.pitch.at : 0, c.show || 0) - L.now());
       if (c.cal != null && c.how === 'swing') {
         Saved.set('hd-cal-' + me, String(c.cal));
       }
       clearTimeout(el.__rt);
       el.__rt = setTimeout(() => {
         const r = el.querySelector('.hdres');
-        if (r) r.textContent = fb(c);
+        if (r) r.textContent = L.onePhone ? fb(c) : '';
+        const q = popOf(c);
+        sign(
+          el,
+          c.kind === 'hr' && c.perfect ? 'PERFECT!' : q[1],
+          c.kind === 'hr' ? `Home run, ${c.dist} ft` : q[2],
+          c.kind === 'hr' ? 'hr' : '',
+        );
+        bat(el, L.state && L.state.key === 'tvderby' && L.state.pub.P[L.state.pub.cur] === me ? L.state : S);
         if (c.kind === 'hr') L.buzz && L.buzz([40, 50, 40, 50, 150]);
       }, wait);
     }
     // the pad says what the pitcher is doing, and buzzes (Android) the moment the ball leaves the hand
     const pt = p.pitch,
-      pad = el.querySelector('.skpad b');
+      pad = el.querySelector('.hdcap b');
     if (p.phase === 'pitch' && pt && el.__pk !== pt.k) {
       el.__pk = pt.k;
       const r = el.querySelector('.hdres');
       if (r) r.textContent = '';
+      sign(el, '');
+      throwBall(el, pt);
       clearTimeout(el.__bz);
       el.__bz = setTimeout(
         () => {
           L.buzz && L.buzz(25);
-          const b = el.querySelector('.skpad b');
+          const b = el.querySelector('.hdcap b');
           if (b) b.textContent = 'Swing!';
         },
         Math.max(0, pt.rel - L.now()),

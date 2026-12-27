@@ -28,6 +28,13 @@ function mmOpt() {
   return ui.opt.memory;
 }
 const MM_PEEKED = new Map();
+const MM_TRAY = new Set(); // the won pictures already on a side of the tray: only a new one pops in
+function mmTrayPic(g, f) {
+  const k = g.id + f,
+    fresh = !MM_TRAY.has(k);
+  MM_TRAY.add(k);
+  return `<i${fresh ? ' class="new"' : ''}>${mmFace(f)}</i>`;
+}
 const MM_PEEK_MS = 3000;
 function mmPeekOn(g) {
   if (!g.peek || g.status !== 'active') return false;
@@ -130,8 +137,19 @@ G.memory = {
       g.status === 'done'
         ? `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="memory-again">Play again</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`
         : '';
+    const won = p =>
+      `<div class="mmwon ${p}">${[
+        ...new Set(
+          Object.keys(got)
+            .filter(i => got[i] === p)
+            .map(i => g.cards[i]),
+        ),
+      ]
+        .map(f => mmTrayPic(g, f))
+        .join('')}</div>`;
     return `${head('Memory Match')}<div class="tsc mmsc"><div class="thud">${tttAv(me, 'You', '', can, `<span class="mcsc1">${cnt(me)}</span>`)}<div class="tmid">${cap}<small class="tnote">${note}</small></div>${tttAv(opp, nm(opp), '', g.status === 'active' && g.turn === opp, `<span class="mcsc1">${cnt(opp)}</span>`)}</div>
-      <div class="mmbw"><div class="mmgrid mmn${g.cards.length}${pk ? ' mmpeek' : ''}">${cards}</div></div>${foot}</div>`;
+      <div class="mmtray">${won(me)}${won(opp)}</div>
+      <div class="mmbw"><div class="mmgrid mmn${g.cards.length}${pk ? ' mmpeek' : ''}${up.length || showMiss.length ? ' two' : ''}">${cards}</div>${pk ? '<div class="mmpeekbar"><i></i></div>' : ''}</div>${foot}</div>`;
   },
   after(g) {
     wgRmToast(g);

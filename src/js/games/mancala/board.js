@@ -153,7 +153,7 @@ window.mancalaPolish = function () {
   };
 
   /* stones */
-  const COLS = ['#F4EFE6', '#36C5B0', '#FFB43A', '#A98BFF', '#FF7E5F'];
+  const COLS = ['#4FC3FF', '#FF6FA5', '#FFC93C', '#5EDB8A', '#B58CFF', '#FF8A5C'];
   const hsh = (a, b) => {
     const v = Math.sin(a * 91.3 + b * 17.17 + 3.1) * 43758.5453;
     return v - Math.floor(v);
@@ -775,7 +775,7 @@ window.mancalaPolish = function () {
       const e = el(s.to);
       e && e.classList.add('again');
       SND.again();
-      pop(R[s.to].x, R[s.to].y - R[s.to].h * 0.6, 'GO AGAIN!', 'again');
+      pop(R[s.to].x, R[s.to].y - R[s.to].h * 0.6, 'Go again!', 'again');
       react(MX.by, 'cheer', 1000);
       setNote(MX.by === me ? 'Last stone in your store. Go again!' : `${nameOf(MX.by)} goes again`);
       setTimeout(step, Math.round(520 * fast));

@@ -281,12 +281,12 @@ function hbHoopLayer0(wp, hp, HD) {
   c.scale(k, k);
   c.translate(-24, -26);
   /* pole reflection on the glossy floor */
-  let g = c.createLinearGradient(0, 122.5, 0, HD);
-  g.addColorStop(0, 'rgba(255,240,236,.55)');
-  g.addColorStop(0.35, 'rgba(255,236,230,.32)');
-  g.addColorStop(1, 'rgba(255,236,230,.12)');
+  let g = c.createLinearGradient(0, 122.5, 0, 136);
+  g.addColorStop(0, 'rgba(255,240,236,.42)');
+  g.addColorStop(0.4, 'rgba(255,236,230,.16)');
+  g.addColorStop(1, 'rgba(255,236,230,0)');
   c.fillStyle = g;
-  c.fillRect(48.6, 122.6, 2.7, HD - 122.6);
+  c.fillRect(48.6, 122.6, 2.7, 13.4);
 
   c.fillStyle = 'rgba(0,0,0,.32)';
   c.beginPath();
@@ -636,6 +636,63 @@ function wkTrail(c, b, x, y, r) {
   });
   c.restore();
 }
+/* a ring of light and paper bits out of the net */
+function hoopBurst(c, x, y, e, hot, seed) {
+  const col = hot ? ['#FFD25E', '#FF9A3D', '#FF5A3C'] : ['#FFFFFF', '#FF9CC4', '#F2559A'],
+    out = 1 - Math.pow(1 - Math.min(1, e * 1.25), 3);
+  c.save();
+  if (e < 0.5) {
+    c.globalAlpha = (1 - e * 2) * 0.8;
+    c.strokeStyle = col[1];
+    c.lineWidth = 1.6 * (1 - e * 2) + 0.2;
+    c.beginPath();
+    c.ellipse(x, y, 6 + out * 17, 3 + out * 8, 0, 0, 7);
+    c.stroke();
+  }
+  c.globalAlpha = e > 0.6 ? Math.max(0, (1 - e) / 0.4) : 1;
+  const many = hot ? 30 : 20;
+  for (let i = 0; i < many; i++) {
+    const a = (i / many) * 6.283 + seed,
+      d = out * (11 + ((i * 7) % 5) * 3.4),
+      s = (1.1 + (i % 3) * 0.35) * (1 - e * 0.45);
+    c.save();
+    c.translate(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.75 + e * e * 17);
+    c.rotate(a + e * 7);
+    c.fillStyle = col[i % 3];
+    c.fillRect(-s, -s * 0.55, s * 2, s * 1.1);
+    c.restore();
+  }
+  c.restore();
+}
+/* the word above the backboard, on its own pink sign so it reads on any wall */
+function hoopSign(c, text, x, y, size, hot, font) {
+  const a0 = c.globalAlpha;
+  c.save();
+  c.translate(x, y);
+  c.rotate(-0.045);
+  c.font = font(size);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  const w = c.measureText(text).width + size * 1.1,
+    h = size * 1.5;
+  c.globalAlpha = a0 * 0.35;
+  c.fillStyle = '#2A0C10';
+  rrect(c, -w / 2, -h / 2 + size * 0.17, w, h, h * 0.4);
+  c.fill();
+  c.globalAlpha = a0;
+  const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
+  g.addColorStop(0, hot ? '#FFA23D' : '#FF6FAE');
+  g.addColorStop(1, hot ? '#F0452F' : '#E22F7C');
+  c.fillStyle = g;
+  rrect(c, -w / 2, -h / 2, w, h, h * 0.4);
+  c.fill();
+  c.strokeStyle = '#FFFFFF';
+  c.lineWidth = size * 0.11;
+  c.stroke();
+  c.fillStyle = '#FFFFFF';
+  c.fillText(text, 0, size * 0.05);
+  c.restore();
+}
 function wkHoop(c, st, dx) {
   const t = performance.now(),
     F = px => `700 ${px}px Fredoka,-apple-system,sans-serif`;
@@ -650,24 +707,8 @@ function wkHoop(c, st, dx) {
       hot = p.n >= 3,
       pop = e < 0.16 ? 0.6 + (e / 0.16) * 0.55 : 1.15 - Math.min(0.15, (e - 0.16) * 0.8);
     c.globalAlpha = e > 0.65 ? (1 - e) / 0.35 : 1;
-    for (let i = 0; i < 14; i++) {
-      const a = i * 0.4488 + p.n,
-        d = (1 - Math.pow(1 - Math.min(1, e * 1.3), 3)) * (13 + (i % 3) * 5);
-      c.fillStyle = (hot ? ['#FFD25E', '#FF9A3D', '#FF5A3C'] : ['#FFFFFF', '#FFD25E', '#FF9CC4'])[i % 3];
-      c.beginPath();
-      c.arc(X + Math.cos(a) * d, 58 + Math.sin(a) * d * 0.8 + e * e * 8, 1 * (1 - e * 0.6), 0, 7);
-      c.fill();
-    }
-    c.save();
-    c.translate(X, 33 - e * 5);
-    c.scale(pop, pop);
-    c.font = F(hot ? 9 : 8);
-    c.lineWidth = 2.2;
-    c.strokeStyle = hot ? '#B3261E' : '#2A2D3A';
-    c.strokeText(p.tx, 0, 0);
-    c.fillStyle = hot ? '#FFE08A' : '#FFFFFF';
-    c.fillText(p.tx, 0, 0);
-    c.restore();
+    hoopBurst(c, X, 56, e, hot, p.n);
+    hoopSign(c, p.tx, X, 27 - e * 4, pop * (hot ? 7.4 : 6.6), hot, F);
   }
   c.globalAlpha = 1;
   if (st.ph === 'play') {
