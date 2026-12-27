@@ -210,6 +210,7 @@ function newTurn(st, ctx) {
   st.bank = null;
   st.hints = 0;
   st.wrong = 0;
+  st.miss = '';
   st.k++;
   st.choices = ctx.isOn(st.drawer)
     ? choices(ctx, st)
@@ -362,6 +363,7 @@ const tvdg = {
       if (a === 'guess') {
         if (letters(m.w) === letters(st.word)) return result(st, ctx, true);
         st.wrong++;
+        st.miss = letters(m.w).slice(0, 20);
         st.k++;
         return;
       }
@@ -394,7 +396,7 @@ const tvdg = {
       P: st.P,
       drawer: st.drawer,
       guesser: oth(st, st.drawer),
-      n: st.done + 1,
+      n: st.phase === 'result' || st.phase === 'end' ? st.done : st.done + 1, // the drawing on show
       N: st.N,
       k: st.k,
       streak: st.streak,
@@ -405,6 +407,8 @@ const tvdg = {
         st.phase === 'guess' || st.phase === 'result' ? st.word.split('').map(c => (/[a-z]/i.test(c) ? 1 : 0)) : null,
       hint: st.phase === 'guess' ? L.slice(0, st.hints) : '',
       wrong: st.wrong,
+      miss: st.phase === 'guess' ? st.miss || '' : '', // the last wrong guess
+      marks: st.gal.map(d => (d.ok ? 1 : 0)), // how each drawing went
       last: st.last,
       tier: st.tier,
       scores: st.scores,

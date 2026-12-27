@@ -231,14 +231,14 @@ html.tv:not(.tv3d):root:root .dmcard{padding:4vh 3.4vw;min-width:80vw;box-sizing
 html.tv:not(.tv3d):root:root .dmcard h2{font-size:6.4vh;margin-bottom:1vh}html.tv:not(.tv3d):root:root .dmcard p.sub{font-size:2.8vh;color:#5b5069!important;margin-bottom:2.6vh}
 html.tv:not(.tv3d):root:root .dmres{gap:1.5vh 1.6vw}html.tv:not(.tv3d):root:root .dmres .h{font-size:2.2vh;color:#5b5069}
 html.tv:not(.tv3d):root:root .dmres .f{width:6.6vh;height:6.6vh}html.tv:not(.tv3d):root:root .dmres .n{display:grid;grid-template-columns:13.4vw 1fr;font-size:3.5vh;white-space:nowrap}
-html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:3.85vh;flex:none}html.tv:not(.tv3d):root:root .dmres .r,html.tv:not(.tv3d):root:root .dmres .t{font-size:4.6vh}
+html.tv:not(.tv3d):root:root .dmres .n .dmtile{height:4.9vh;flex:none}html.tv:not(.tv3d):root:root .dmres .r,html.tv:not(.tv3d):root:root .dmres .t{font-size:4.6vh}
 .dmres .n em{font-style:normal;align-self:center;margin-left:.4vw;color:#5b5069}
 @media (orientation:portrait){html.tv3d:root:root .dmcard{zoom:1.75;padding:2.4vh 3vw;min-width:84vw;max-width:none;box-sizing:border-box}html.tv3d:root:root .dmcard h2{white-space:nowrap}html.tv3d:root:root .dmcard p.sub{display:none}html.tv3d:root:root .dmres .n .dmtile,html.tv3d:root:root .dmres .n em{display:none}}
 .dmbar{height:1vh;border-radius:99px;background:rgba(0,0,0,.1);margin-top:2.4vh;overflow:hidden}.dmbar i{display:block;height:100%;background:#F2559A;transform-origin:0 50%}
 .dmsetup{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:3}
-.dmsetup .dmbig{display:flex;gap:2vw;align-items:center}
+.dmsetup .dmbig{display:flex;gap:.5vw;align-items:center}.dmsetup .dmbig .dmlocos{margin-right:.6vw}@media(prefers-reduced-motion:no-preference){.dmsetup .dmbig>*{animation:dmride .7s cubic-bezier(.2,1.2,.4,1) both}.dmsetup .dmbig>:nth-child(2){animation-delay:.08s}.dmsetup .dmbig>:nth-child(3){animation-delay:.16s}.dmsetup .dmbig>:nth-child(4){animation-delay:.24s}.dmsetup .dmbig>:nth-child(5){animation-delay:.32s}.dmsetup .dmbig>:nth-child(6){animation-delay:.4s}}@keyframes dmride{from{transform:translateX(70vw)}}
 html.tv .dmsetup h1{margin:0;font:700 7.6vh/1 Fredoka,"Lavi Display",sans-serif;color:#fff;text-shadow:0 .4vh 1.2vh rgba(0,0,0,.35)}html:root body .dmban b:not(:has(.dmav)){padding:.9vh 2.6vw!important}
-.dmsetup p{margin:0;font:600 3vh/1.3 "Lavi Text";text-align:center;max-width:60vw}
+.dmsetup p{margin:0;font:600 3.8vh/1.35 Fredoka,"Lavi Text",sans-serif;text-align:center;max-width:70vw}
 
 .dmph{display:flex;flex-direction:column;gap:10px;min-height:100%;padding-bottom:10px;-webkit-user-select:none;user-select:none}
 .dmph .dmstat{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -347,7 +347,7 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
     if (PU && !G.pu) {
       G = Object.assign({}, G, { pu: 1, W: Math.min(G.W, G.rowsX + 1130) });
     } /* upright phone: shorter rows, so everything is drawn bigger; the buttons below carry the names */
-    const avail = G.W - G.rowsX - fs - nw - G.W * 0.03 - th * 1.6;
+    const avail = G.W - G.rowsX - fs - nw - G.W * 0.04 - th * 1.6;
     // tiles from the hub outward; doubles sit crosswise. Older tiles fold into +N when the row is full.
     const w = q => (q[0] === q[1] ? Wt : Lg) + Wt * 0.14;
     let sum = 0,
@@ -380,7 +380,7 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
         ? `<span class="dmlocow${lastOpen[tr] === false || fresh(l && l.kind === 'pass' && l.by === tr ? l.id : null) ? ' up' : ''}">${locoSVG(c, fs * 0.9)}</span>`
         : '';
     return `<div class="dmrow ${tr === 'mx' ? 'mx' : ''}${can ? ' can' : ''}${pend ? ' pend' : ''}${turn ? ' turn' : ''}" style="left:${G.rowsX}px;top:${G.top + i * G.rh}px;width:${G.W - G.rowsX - G.W * 0.02}px;height:${G.rh}px;--c:${c};--fs:${fs}px;--nw:${nw}px;--th:${th}px">
-      <div class="dmwho">${who}${lup}</div><div class="dmtrk" style="margin-left:${G.W * 0.012}px">${from > 0 ? `<span class="dmmore">+${from}</span>` : ''}${t.length ? `<svg class="dmtrain" width="${Math.ceil(x)}" height="${Lg + 4}" viewBox="0 -1 ${Math.ceil(x)} ${Lg + 4}">${DEFS}${g}</svg>` : ''}<span class="dmend">${endOf(p, tr)}</span></div></div>`;
+      <div class="dmwho">${who}${lup}</div><div class="dmtrk" style="margin-left:${G.W * 0.022}px">${from > 0 ? `<span class="dmmore">+${from}</span>` : ''}${t.length ? `<svg class="dmtrain" width="${Math.ceil(x)}" height="${Lg + 4}" viewBox="0 -1 ${Math.ceil(x)} ${Lg + 4}">${DEFS}${g}</svg>` : ''}<span class="dmend">${endOf(p, tr)}</span></div></div>`;
   }
   function tvTable(el, S) {
     const p = S.pub,
@@ -388,7 +388,7 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       G = rowsLayout(el, trs.length);
     {
       const L1 = G.rh * 0.96,
-        av = G.W - G.rowsX - Math.min(G.rh * 0.72, 70) - Math.min(G.W * 0.12, 215) - G.W * 0.03 - G.rh * 1.32;
+        av = G.W - G.rowsX - Math.min(G.rh * 0.72, 70) - Math.min(G.W * 0.12, 215) - G.W * 0.04 - G.rh * 1.32;
       G.big = trs.every(
         tr => ((p.trains[tr] || {}).t || []).reduce((a, q) => a + L1 * (q[0] === q[1] ? 0.57 : 1.07), 0) <= av,
       );
@@ -421,7 +421,7 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
     const p = S.pub;
     return p.P.map(
       s =>
-        `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on && !S.seats[s].bot /* a computer player is not away */ ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${nm(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + ' in hand' : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`,
+        `<div class="dmp${p.turn === s && p.phase === 'play' ? ' turn' : ''}${S.seats && S.seats[s] && !S.seats[s].on && !S.seats[s].bot /* a computer player is not away */ ? ' off' : ''}" style="--c:${col(s)}"><span class="dmpf">${L.head(s)}</span><span><b>${nm(S, s)}</b><em>${p.counts[s] != null && p.phase !== 'setup' ? p.counts[s] + (p.P.length > 6 ? ' left' : ' in hand') : 'Ready'}</em></span><span class="dmsc">${p.totals[s] || 0}</span></div>`,
     ).join('');
   }
   function rendCard(S) {
@@ -434,9 +434,9 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
         const hl = R.hands[s] || [],
           h =
             hl
-              .slice(0, 10)
+              .slice(0, 8)
               .map(x => tileSVG(x, 40, { v: false }))
-              .join('') + (hl.length > 10 ? `<em>+${hl.length - 10}</em>` : '');
+              .join('') + (hl.length > 8 ? `<em>+${hl.length - 8}</em>` : '');
         return `<span class="f" style="--c:${col(s)}">${L.head(s)}</span><span class="n">${nm(S, s)}<span>${R.out === s ? '<b class="out">Out!</b>' : h}</span></span><span class="r">${R.pips[s]}</span><span class="t">${p.totals[s]}</span>`;
       })
       .join('');
@@ -496,6 +496,19 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
         const f = n && vis(n.querySelectorAll('rect')[2] || n);
         if (!f) return;
         n.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 540 });
+        const end = n.closest('.dmrow').querySelector('.dmend');
+        if (end)
+          end.animate(
+            [
+              { opacity: 0, transform: 'scale(.3)' },
+              { opacity: 0, transform: 'scale(.3)', offset: 0.72 },
+              { opacity: 1, transform: 'scale(1.25)', offset: 0.88 },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 780 },
+          );
+        if (l.dbl && window.IMP && IMP.burst)
+          setTimeout(() => IMP.burst(f.left + f.width / 2, f.top + f.height / 2, 2), 540); // a double lands with a bang
         const c = n.cloneNode(true);
         c.removeAttribute('class');
         c.removeAttribute('style');
@@ -536,6 +549,31 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       report(error);
     }
   }
+  /* the round ends on the table: the last tile lands and the sign says who went out, then the card comes */
+  const CARD_MS = 3000;
+  let rendKey = '',
+    rendAt = 0;
+  function cardIsDue(el, S) {
+    const p = S.pub,
+      R = p.rend,
+      key = `${p.gid}:${R.round}`;
+    if (key !== rendKey) {
+      rendKey = key;
+      // a screen that joins later goes straight to the card
+      rendAt = R.until - L.now() < 11000 ? 0 : Date.now();
+      if (rendAt) setTimeout(() => L.state && L.state.key === 'tvdom' && L.state.pub.phase === 'rend' && tvView(el, L.state), CARD_MS + 30);
+    }
+    if (Date.now() - rendAt >= CARD_MS) return true;
+    setTimeout(
+      () => L.moment(
+        R.out
+          ? { key: `dom:${key}`, seat: R.out, word: `${(S.names || {})[R.out] || ''} is out!`, note: 'Everyone else counts their dots', x: 50, y: 50, ms: 2000 }
+          : { key: `dom:${key}`, word: 'Blocked!', note: 'Nobody can play', tone: 'plain', x: 50, y: 50, ms: 2000 },
+      ),
+      650,
+    );
+    return false;
+  }
   function tvView(el, S) {
     const p = S.pub;
     if (!el.querySelector('.dmroot')) {
@@ -569,10 +607,10 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
     if (p.phase === 'setup')
       paint(
         tb,
-        `<div class="dmsetup"><div class="dmbig">${tileSVG('12-12', 150, { v: true })}<h1>Mexican Train</h1></div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`,
+        `<div class="dmsetup"><h1>Mexican Train</h1><div class="dmbig">${locoSVG('#F2559A', 190)}${['12-12', '12-7', '7-7', '7-3', '3-9'].map(t => tileSVG(t, 170, { v: T(t)[0] === T(t)[1] })).join('')}</div><p>${nm(S, p.P[0])} is picking how many rounds on their phone.<br>Your tiles show up on your own phone. Keep them secret!</p></div>`,
       );
     else paint(tb, tvTable(tb, S));
-    paint(el.querySelector('.dmovw'), p.phase === 'rend' ? rendCard(S) : '');
+    paint(el.querySelector('.dmovw'), p.phase === 'rend' && cardIsDue(el, S) ? rendCard(S) : '');
     // sounds once per move
     const l = p.last;
     if (l && l.id !== lastId) {
@@ -581,6 +619,8 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       if (!first) {
         dmFly(el, p, l);
         if (l.kind === 'play') clack(l.dbl);
+        if (l.kind === 'play' && p.phase === 'play' && p.counts[l.by] === 1)
+          L.moment({ key: `last:${p.gid}:${l.id}`, seat: l.by, word: 'One tile left!', note: (S.names || {})[l.by], x: 50, y: 50, ms: 1500, tone: 'plain' });
         if (l.kind === 'pass') toot();
         if (l.kind === 'draw') L.sfx('whoosh');
       }
@@ -730,7 +770,18 @@ html:not(.tv3d) .dmph .dmtrs:has(>:nth-child(4)):not(:has(>:nth-child(5))){grid-
       .join('');
     const W25 = Math.min(innerWidth, 430) - 34,
       fit25 = n => Math.floor((W25 / n - 13.6) * 2),
-      TL =
+      chipRows = Math.ceil(trs.length / (trs.length === 4 ? 2 : 3)),
+      room = innerHeight - 270 - chipRows * 70 - (noPlay ? 66 : 0),
+      // big screen's phone: the biggest tiles that still show the whole hand
+      largest = Math.max(
+        66,
+        ...[4, 5, 6, 7, 8].map(n => {
+          const byWidth = fit25(n),
+            byHeight = room / Math.ceil(hand.length / n) - 14;
+          return Math.min(144, byWidth, byHeight);
+        }),
+      ),
+      TL = !L.onePhone ? Math.floor(largest) :
         hand.length > 14
           ? 66
           : innerHeight > 760 && !document.documentElement.classList.contains('tv3d')

@@ -587,7 +587,7 @@ module.exports = {
         return;
       }
       if (st.turn !== s || !after(st, s, 'g' + st.k, 1300, 3000)) return;
-      const m = require('./games/tvgin.js')._t.plan(st, s, 0.8);
+      const m = require('./games/tvgin.js')._t.plan(st, s, byLevel(b, 0.6, 0.8, 1));
       if (m) b.send(m);
     },
   },

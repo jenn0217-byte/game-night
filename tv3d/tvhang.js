@@ -9,17 +9,13 @@
   const colOf = (S, s) => (S.chars && S.chars.cols && S.chars.cols[s]) || (L.pcol && L.pcol[s]) || '#4FA3FF';
   const nm = (S, s) => esc((S.names || {})[s] || s);
   const isBot = (S, s) => !!(S.seats && S.seats[s] && S.seats[s].bot);
-  const BAL = ['#FF4F7B', '#FFB627', '#3FC1FF', '#7ED957', '#B57BFF', '#FF7A3D'];
   const CSS = `
 html.ingame:has(.hgtv) #stage{top:0;padding:0}
 html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv) #bubble{display:none!important}
 .hgtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 30% 20%,#5BB8FF,#2F7FD8 55%,#1D4FA0)}
 .hgtv::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.08) 2px,transparent 3px) 0 0/48px 48px}
-.hgtv .cloud{position:absolute;aspect-ratio:2.05;background:url(art/hang/cloud.webp) center/contain no-repeat;opacity:.95;animation:hgcl 9s ease-in-out infinite alternate}@keyframes hgcl{to{transform:translateX(46px)}}@media(prefers-reduced-motion:reduce){.hgtv .cloud{animation:none}}.hgtv div.cloud{background-color:transparent!important;box-shadow:none!important;border-radius:0}.hgtv div.cloud:before,.hgtv div.cloud:after{display:none!important}html.foc .hgtv div.cloud{display:block}html.foc .hgtv div.cloud:nth-child(1){left:300px!important;top:470px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(2){left:1130px!important;top:440px!important;width:230px!important}html.foc .hgtv div.cloud:nth-child(3){left:560px!important;top:30px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(4){left:-30px!important;top:350px!important;width:190px!important}html.foc .hgtv div.cloud:nth-child(5){left:1190px!important;top:50px!important;width:160px!important}
 .hgtv .hgsky{position:absolute;left:60px;top:40px;width:560px;height:620px}
 .hgtv .hgsky svg{width:100%;height:100%;overflow:visible}
-.hgtv .hgfloat{animation:hgf 3.2s ease-in-out infinite alternate}@keyframes hgf{to{translate:0 -14px}}.hgtv .hgdrop{animation:hgdrop 1s both;transform-box:fill-box;transform-origin:50% 100%}@keyframes hgdrop{0%{transform:translateY(96px);animation-timing-function:cubic-bezier(.5,0,.9,.6)}55%{transform:translateY(228px) scale(1.12,.84);animation-timing-function:ease-out}75%{transform:translateY(196px) scale(.97,1.04);animation-timing-function:ease-in}92%{transform:translateY(228px) scale(1.05,.95)}100%{transform:translateY(228px)}}
-.hgtv .pop{animation:hgpop .5s ease-out forwards;transform-box:fill-box;transform-origin:center}@keyframes hgpop{0%{transform:scale(1)}40%{transform:scale(1.35);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .hgtv .hgmain{position:absolute;left:660px;right:440px;top:60px;bottom:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
 .hgtv .hgcat{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:44px;background:#FFC1DA;color:#2A2035;padding:10px 34px;border-radius:999px;box-shadow:0 6px 0 #C2337A}
 .hgtv .hgword{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 50px}
@@ -28,10 +24,7 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
 .hgtv .t.h{background:linear-gradient(180deg,#E8F1FF,#C9DCFA);color:transparent}
 .hgtv .t.new{animation:hgt .55s cubic-bezier(.2,1.5,.4,1)}@keyframes hgt{0%{transform:rotateX(90deg)}100%{transform:none}}
 .hgtv .t.miss{background:#FFE1E1;color:#C2283C}
-.hgtv .hgused{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:1000px}
-.hgtv .hgused span{width:46px;height:52px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:28px;background:rgba(255,255,255,.2)}
-.hgtv .hgused span.y{background:#7ED957;color:#173d0a}.hgtv .hgused span.n{background:#FF4F7B;text-decoration:line-through}
-.hgtv .hgmsg{font-size:38px;font-weight:900;background:rgba(10,30,70,.55);padding:14px 30px;border-radius:24px;min-height:52px}
+.hgtv .hgmsg{flex:none;font-size:38px;font-weight:900;background:rgba(10,30,70,.55);padding:14px 30px;border-radius:24px;min-height:52px}
 .hgtv .hgside{position:absolute;right:40px;top:40px;bottom:40px;width:380px;display:flex;flex-direction:column;gap:14px}
 .hgtv .hgban{background:#1B2A55;border-radius:24px;padding:18px 22px;border-bottom:6px solid #F2559A}
 .hgtv .hgban b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:46px;color:#FFC1DA;line-height:1}
@@ -105,11 +98,74 @@ html.ingame:has(.hgtv) .tvtop,html.ingame:has(.hgtv) #host,html.ingame:has(.hgtv
       HGD_CSS +
       `
 .hgtv{background:radial-gradient(50% 40% at 22% 24%,rgba(255,255,255,.1),transparent 70%),radial-gradient(40% 36% at 66% 74%,rgba(255,255,255,.07),transparent 70%),linear-gradient(#34695A,#28503F)!important}
-.hgtv::before{display:none!important}.hgtv .cloud{display:none!important}html.foc .hgtv div.cloud{display:none!important}
+.hgtv::before{display:none!important}
 .hgtv::after{content:"";position:absolute;inset:0;border:16px solid #C98F55;box-shadow:inset 0 0 0 4px #8A5A33,inset 0 8px 24px 4px rgba(0,0,0,.35);pointer-events:none}
 .hgtv .hgsky{top:110px;height:800px;left:70px}
-.hgtv .t{box-shadow:0 6px 0 rgba(0,0,0,.35)!important}`;
+.hgtv .t{box-shadow:0 6px 0 rgba(0,0,0,.35)!important}
+html .hgtv .hgword .hgw .t{width:var(--t);height:calc(var(--t)*1.28);font-size:calc(var(--t)*.84);border-radius:calc(var(--t)*.18)}
+.hgtv .t.new{animation-delay:calc(var(--i)*.14s);animation-fill-mode:both;background:#FFD9E8}
+.hgtv .t.won{background:#FFD9E8}@media(prefers-reduced-motion:no-preference){.hgtv .t.won{animation:hghop .5s ease-in-out calc(var(--i)*.06s) 3 both}}@keyframes hghop{50%{transform:translateY(-22px)}}
+.hgtv .hgabc{display:grid;grid-template-columns:repeat(13,1fr);gap:10px;width:100%}
+.hgtv.hgtv .hgmain{top:225px;bottom:44px;gap:34px}
+.hgtv .hgabc i{height:74px;border-radius:14px;display:grid;place-items:center;font:600 44px/1 "Lavi Display",Fredoka,sans-serif;color:#fff;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
+.hgtv .hgabc i.y{background:#F2559A;box-shadow:none}
+.hgtv .hgabc i.n{background:none;box-shadow:none;color:rgba(255,255,255,.42);text-decoration:line-through;text-decoration-thickness:5px}
+.hgtv .hgleft{position:absolute;left:70px;width:600px;bottom:62px;text-align:center;color:#fff;font:600 36px/1 "Lavi Display",Fredoka,sans-serif}
+.hgtv .hgleft b{font-weight:600}.hgtv .hgleft span{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
+.hgtv .hgleft i{position:relative;width:38px;height:38px;box-sizing:border-box;border-radius:50%;border:6px solid #fff}
+.hgtv .hgleft i.gone{border-color:rgba(255,255,255,.35)}.hgtv .hgleft i.gone::after{content:"";position:absolute;left:-10px;top:10px;width:46px;height:6px;border-radius:6px;background:#FFB3D3;transform:rotate(-38deg)}
+.hgtv .hgleft.last b{color:#FFB3D3}@media(prefers-reduced-motion:no-preference){.hgtv .hgleft.last{animation:hglast .7s ease-in-out infinite alternate}}@keyframes hglast{to{transform:scale(1.06)}}
+.hgph .hgboard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 10px 14px;border-radius:20px;border:5px solid #C98F55;color:#fff;background:radial-gradient(60% 60% at 24% 20%,rgba(255,255,255,.12),transparent 70%),linear-gradient(#34695A,#28503F)}
+.hgph .hgboard .hgd{height:min(21vh,180px);width:auto}.tv3d .hgph .hgboard .hgd{height:min(27vh,250px)}
+.hgph .hgmsg{font:600 16px/1.2 Fredoka,system-ui,sans-serif;color:#fff;text-align:center;min-height:1.2em}
+.hgscore{display:flex;gap:8px;padding-right:0}.hgscore span{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 2px rgba(42,45,58,.08)}.hgscore span.on{box-shadow:inset 0 0 0 3px var(--pc)}
+.hgscore .av{width:32px;height:32px;flex:none}.hgscore b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1 Fredoka,system-ui,sans-serif;color:#2A2D3A}.hgscore i{font:600 20px/1 "Lavi Display",Fredoka,sans-serif;color:#C2337A}
+.hgph .hgboard .hgpw{width:100%;box-sizing:border-box}html.slim .hgph h1.h{padding-left:50px}@media (max-height:720px){.hgph .hgboard .hgmsg{grid-column:1/3}.tv3d .hgph .hgboard .hgd{height:104px}.hgph .hgboard{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 10px;padding:8px}.hgph .hgboard .hgd{height:104px;grid-row:1/3}html:root.ph #gm .hgph .hgboard .hgpw{gap:5px 14px;padding:4px 6px 9px!important;align-self:center}html:root.ph #gm .hgph .hgboard .hgpw i{height:32px;font-size:20px;line-height:28px}.hgph .kb.kb button{min-height:42px}}
+.hgph .hgboard p{margin:0;font:600 17px/1.2 Fredoka,system-ui,sans-serif;color:#fff!important;text-align:center}.hgph .hgboard p b{color:#FFB3D3;font-weight:600}
+.hgph .kb button{min-height:clamp(46px,6.6vh,62px);background:#fff;color:#2A2D3A;font:600 23px/1 "Lavi Display",Fredoka,sans-serif;box-shadow:0 3px 0 rgba(194,58,120,.35)}
+.hgph .kb button.w[disabled]{background:#FBEAF2;color:#6B5A68}
+.hgph .kb button.y[disabled]{background:#F2559A;color:#fff}.hgph .kb button.n[disabled]{background:rgba(42,45,58,.1);color:#8C8794;text-decoration:line-through}`;
     document.head.appendChild(e);
+  }
+  /* the whole alphabet on the board: what was tried is marked, what is left stays readable */
+  const alphabet = p =>
+    `<div class="hgabc">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
+      .map(c => `<i class="${!p.used.includes(c) ? '' : p.board.includes(c) ? 'y' : 'n'}">${c}</i>`)
+      .join('')}</div>`;
+  const guessesLeft = p => {
+    const left = p.POPS - p.pops;
+    return `<div class="hgleft${left === 1 && p.phase === 'play' ? ' last' : ''}"><span>${Array.from({ length: p.POPS }, (_, i) => `<i class="${i < p.pops ? 'gone' : ''}"></i>`).join('')}</span><b>${left === 1 ? '1 wrong guess left' : left ? `${left} wrong guesses left` : 'Out of guesses'}</b></div>`;
+  };
+  /* the tiles are as big as the longest word and the number of lines allow */
+  const tileSize = words => {
+    const longest = Math.max(...words.map(w => w.length)),
+      ROOM = 800,
+      wide = Math.min(112, Math.floor((ROOM - (longest - 1) * 10) / longest));
+    for (let size = wide; size > 40; size -= 2) {
+      let lines = 1,
+        x = 0;
+      for (const w of words) {
+        const need = w.length * (size + 10) - 10;
+        if (x && x + 50 + need > ROOM) {
+          lines++;
+          x = need;
+        } else x += (x ? 50 : 0) + need;
+      }
+      if (lines * size * 1.28 + (lines - 1) * 26 <= 310) return size;
+    }
+    return 40;
+  };
+  /* the moments worth a big sign: a solved phrase, a letter that is there three times, the last guess, a loss */
+  function bigMoment(S, p) {
+    const l = p.last || {},
+      key = `${p.gid}:${p.k}`,
+      name = (S.names || {})[l.by] || '';
+    if (l.kind === 'solved' || l.kind === 'done')
+      L.moment({ key, seat: l.by, word: l.kind === 'solved' ? 'Solved it!' : 'Got it!', note: `${name} +${l.pts}`, x: 56, y: 10.5, ms: 3600 });
+    else if (l.kind === 'lost') L.moment({ key, word: 'Out of guesses!', note: 'Here is the answer', tone: 'bad', x: 56, y: 10.5, ms: 3600 });
+    else if (l.kind === 'hit' && l.n > 2) L.moment({ key, seat: l.by, word: `${l.n} ${l.c}’s!`, note: `+${l.pts}`, x: 56, y: 10.5, ms: 1500 });
+    else if (/^(miss|wrong)$/.test(l.kind || '') && p.POPS - p.pops === 1)
+      L.moment({ key, word: 'Last guess!', note: 'One more miss ends it', tone: 'bad', x: 56, y: 10.5, ms: 1900 });
   }
   const drawing = p => {
     const l = p.last || {},
@@ -465,7 +521,9 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
         (el.__hgk !== p.last.k ? ((el.__hgk = p.last.k), (el.__hgt = Date.now()), true) : Date.now() - el.__hgt < 520)
           ? p.last.c
           : null,
-      lost = p.phase === 'end' && !p.won;
+      lost = p.phase === 'end' && !p.won,
+      won = p.phase === 'end' && p.won;
+    let n = 0;
     const tiles = words
       .map(
         w =>
@@ -473,26 +531,24 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
             .split('')
             .map(c => {
               const real = c !== '_';
-              const t = `<div class="t ${real ? (lost && !p.used.includes(c) ? 'miss' : '') : 'h'} ${real && c === fresh ? 'new' : ''}">${real ? c : ''}</div>`;
+              const t = `<div class="t ${real ? (lost && !p.used.includes(c) ? 'miss' : won ? 'won' : '') : 'h'} ${real && c === fresh ? 'new' : ''}" style="--i:${won ? idx : real && c === fresh ? n++ : 0}">${real ? c : ''}</div>`;
               idx++;
               return t;
             })
             .join('')}</div>`,
       )
       .join('');
-    const word = p.board.replace(/[_ ]/g, '');
-    const used = p.used.map(c => `<span class="${p.board.includes(c) ? 'y' : 'n'}">${c}</span>`).join('');
     const rows = p.P.map(
       s =>
         `<div class="hgrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<div class="n">${nm(S, s)}<small>${p.turn === s && p.phase === 'play' ? 'Turn' : isBot(S, s) ? 'computer' : ''}</small></div><div class="p">${p.scores[s]}</div></div>`,
     ).join('');
     paint(
       el,
-      `<div class="hgtv"><div class="cloud" style="left:70px;top:760px;width:380px"></div><div class="cloud" style="left:640px;top:880px;width:260px;animation-duration:13s"></div><div class="cloud" style="left:1180px;top:850px;width:330px;animation-duration:11s"></div><div class="cloud" style="left:-60px;top:330px;width:250px;opacity:.8"></div><div class="cloud" style="left:470px;top:60px;width:200px;opacity:.75;animation-duration:15s"></div>
-      <div class="hgsky">${drawing(p)}</div>
-      <div class="hgmain"><div class="hgcat">${esc(p.cat || '')}</div><div class="hgword">${tiles}</div><div class="hgmsg">${msg(S, p)}</div><div class="hgused">${used}</div></div>
-      <div class="hgside"><div class="hgban"><b>Hangman</b><span>Phrase ${p.round} of ${p.rounds} · ${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left</span></div>${rows}</div></div>`,
+      `<div class="hgtv"><div class="hgsky">${drawing(p)}</div>${guessesLeft(p)}
+      <div class="hgmain"><div class="hgcat">${esc(p.cat || '')}</div><div class="hgword" style="--t:${tileSize(words)}px">${tiles}</div><div class="hgmsg">${msg(S, p)}</div>${alphabet(p)}</div>
+      <div class="hgside"><div class="hgban"><b>Hangman</b><span>Phrase ${p.round} of ${p.rounds}</span></div>${rows}</div></div>`,
     );
+    bigMoment(S, p);
   }
   function ph(el, S) {
     const p = S.pub,
@@ -508,6 +564,11 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
       .filter(Boolean)
       .map(w => `<span>${[...w].map(c => (c === '_' ? '<i></i>' : `<i class="on">${esc(c)}</i>`)).join('')}</span>`)
       .join('')}</div>`;
+    const onBoard = `<div class="hgboard">${drawing(p)}<p>${esc(p.cat || '')} · <b>${p.pops < p.POPS ? `${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left` : 'Out of guesses'}</b></p>${board}${L.onePhone ? `<div class="hgmsg">${msg(S, p)}</div>` : ''}</div>`;
+    // one phone shows no big screen beside it, so the points and the last guess stand here
+    const score = L.onePhone
+      ? `<div class="hgscore">${p.P.map(s => `<span class="${s === p.turn && p.phase === 'play' ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><i>${p.scores[s]}</i></span>`).join('')}</div>`
+      : '';
     const keys = live =>
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
         .split('')
@@ -519,12 +580,12 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
     if (p.phase !== 'play' || p.turn !== me)
       return paint(
         el,
-        `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left</p>${board}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
+        `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1>${score}${onBoard}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
       );
     const kb = keys(true);
     paint(
       el,
-      `<div class="hgph"><h1 class="h">Your turn!</h1><p class="hs">${esc(p.cat || '')} · ${p.POPS - p.pops} wrong guess${p.POPS - p.pops === 1 ? '' : 'es'} left</p>${board}<div class="kb">${kb}</div>
+      `<div class="hgph"><h1 class="h">Your turn!</h1>${score}${onBoard}<div class="kb">${kb}</div>
       <form data-form="hg" class="dgform"><input class="field" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Know it? Type the whole thing" enterkeyhint="send"><div class="row"><button class="btn pink">Solve it</button></div></form></div>`,
     );
   }

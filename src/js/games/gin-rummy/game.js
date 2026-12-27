@@ -180,11 +180,12 @@ G.gin = {
     if (R) {
       const line = (p, lab) => {
         const h = R.h[p];
-        return `<div class="grrow"><b>${lab}</b><div class="grmini">${h.melds.map(m => `<span class="grm">${fsCards(m)}</span>`).join('')}${h.dead.length ? `<span class="grd">${fsCards(h.dead)}</span>` : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` (laid off ${h.laid.length})` : ''}</em></div>`;
+        const group = (cards, kind) => `<span class="${kind}">${cards.map(c => `<i>${fsCardSvg(c)}</i>`).join('')}</span>`;
+        return `<div class="grrow${p === R.win ? ' ahead' : ''}"><b>${lab}</b><div class="grmini">${h.melds.map(m => group(m, 'grm')).join('')}${h.dead.length ? group(h.dead, 'grd') : ''}</div><em>${h.dw} leftover${h.dw === 1 ? '' : 's'}${h.laid && h.laid.length ? ` (laid off ${h.laid.length})` : ''}</em></div>`;
       };
       const nx = g.next || {},
         done = g.status === 'done';
-      panel = `<div class="grres">${R.draw ? '<p>The deck ran out. Nobody scores.</p>' : `<p class="grpts">${R.win === me ? 'You' : esc(nameOf(R.win))} score${R.win === me ? '' : 's'} <b>+${R.pts}</b></p>`}
+      panel = `<div class="grres">${R.draw ? '<h2 class="grword">Nobody knocked</h2><p>The deck ran out. Nobody scores.</p>' : `<h2 class="grword${R.win === me ? ' win' : ''}">${R.gin ? 'GIN!' : R.under ? 'Undercut!' : `${R.by === me ? 'You' : esc(nameOf(R.by))} knocked`}</h2><p class="grpts">${R.win === me ? 'You' : esc(nameOf(R.win))} score${R.win === me ? '' : 's'} <b>+${R.pts}</b></p>`}
         ${R.draw ? '' : line(R.by, R.by === me ? 'You' : esc(nameOf(R.by))) + line(other(R.by), other(R.by) === me ? 'You' : esc(nameOf(other(R.by))))}
         <p class="grtot">You ${g.sc[me]} · ${esc(nameOf(opp))} ${g.sc[opp]} <small>first to 100</small></p>
         ${done ? `<div class="tfoot">${wgAgain(g, '<button class="btn" data-act="gin-again">New match</button>')}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : nx[me] ? `<p class="grwait">Waiting for ${esc(nameOf(opp))} to tap Next hand…</p>` : '<button class="btn" data-act="gin-next">Next hand →</button>'}</div>`;

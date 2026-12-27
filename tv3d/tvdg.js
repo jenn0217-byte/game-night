@@ -42,15 +42,17 @@ html.ingame:has(.ddtv) #stage{top:0;padding:0}
 html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv) #bubble{display:none!important}
 .ddtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#2A2D3A;background:#FCE7F0}
 .ddtv .st{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--gs,.6667))}
-.ddtv .paper{position:absolute;left:110px;top:50px;width:860px;height:830px;background:#FFFDF6;border-radius:18px;box-shadow:0 18px 40px rgba(42,45,58,.25);transform:rotate(-1.2deg)}
+.ddtv::before{content:"";position:absolute;inset:0;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M52 62l12 24 27 4-20 18 5 27-24-13-24 13 5-27-20-18 27-4zM262 70c-14-30-56-10-34 22l34 34 34-34c22-32-20-52-34-22zM40 268q18-26 36 0t36 0 36 0 36 0M330 226a34 34 0 1 0 .1 0M330 212v-16M330 324v-16M288 260h-16M388 260h-16M212 356l22-44 60 30-22 44-34 8zM60 372q30-60 60 0'/%3E%3C/svg%3E") 0 0/420px 420px}
+.ddtv .paper{position:absolute;left:80px;top:62px;width:956px;height:956px;background:#FFFDF6;border-radius:18px;box-shadow:0 18px 40px rgba(42,45,58,.25);transform:rotate(-1.2deg)}
 .ddtv .paper::before,.ddtv .paper::after{content:"";position:absolute;top:-22px;width:190px;height:52px;background:rgba(255,214,232,.85);border-radius:6px}
 .ddtv .paper::before{left:-40px;transform:rotate(-24deg)}.ddtv .paper::after{right:-40px;transform:rotate(24deg)}
-.ddtv .paper svg{position:absolute;left:65px;top:40px;width:750px;height:750px}
+.ddtv .paper svg{position:absolute;left:28px;top:28px;width:900px;height:900px}
 .ddtv .paper .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:64px;color:#C2337A;padding:80px;line-height:1.15}
-.ddtv .blanks{position:absolute;left:60px;width:960px;top:920px;flex-wrap:wrap;display:flex;justify-content:center;gap:14px}
-.ddtv .blanks i{width:66px;height:84px;border-radius:12px;background:#fff;border-bottom:7px solid #C2337A;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:58px;display:grid;place-items:center}
+.ddtv .blanks{--b:104px;flex-wrap:wrap;display:flex;justify-content:center;gap:12px}.ddtv .blanks:has(>:nth-child(7)){--b:80px}.ddtv .blanks:has(>:nth-child(9)){--b:66px}.ddtv .blanks:has(>:nth-child(12)){--b:58px;gap:8px}
+.ddtv .blanks i{width:var(--b);height:calc(var(--b)*1.22);box-sizing:border-box;border-radius:14px;background:#fff;border-bottom:8px solid #C2337A;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:calc(var(--b)*.8);display:grid;place-items:center;box-shadow:0 6px 16px rgba(42,45,58,.12)}
+.ddtv .blanks.ok i:not(.sp){background:#2BB673;border-color:#1D8A56;color:#fff}@media(prefers-reduced-motion:no-preference){.ddtv .blanks.ok i{animation:ddhop .5s ease-in-out calc(var(--i)*.07s) 3 both}.ddtv .blanks.miss{animation:ddno .45s}.ddtv .paper.ok{animation:ddjoy .6s cubic-bezier(.2,1.5,.4,1)}.ddtv .msg.miss{animation:ddno .45s}}@keyframes ddhop{50%{transform:translateY(-20px)}}@keyframes ddno{20%,60%{transform:translateX(-16px)}40%,80%{transform:translateX(16px)}}@keyframes ddjoy{40%{transform:rotate(1.6deg) scale(1.03)}}
 .ddtv .blanks i.sp{background:none;border:0;width:24px}
-.ddtv .side{position:absolute;right:60px;top:60px;bottom:60px;width:760px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.ddtv .side{position:absolute;right:64px;top:52px;bottom:52px;width:760px;display:flex;flex-direction:column;justify-content:center;gap:28px}
 .ddtv .ttl{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:92px;line-height:1;color:#C2337A}
 .ddtv .sub{font-size:38px;font-weight:900;margin-top:4px}
 .ddtv .row{display:flex;align-items:center;gap:20px;padding:18px 24px;border-radius:30px;background:#fff;border:5px solid transparent;box-shadow:0 6px 18px rgba(42,45,58,.12)}
@@ -58,15 +60,16 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 :root .ddtv .row .av{width:120px!important;height:120px!important;border:5px solid var(--pc)!important;border-radius:50%;background:#fff;flex:none}
 .ddtv .row b{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:56px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddtv .row span{font-size:38px;font-weight:900;color:#C2337A}
-.ddtv .streak{display:flex;gap:26px;font-size:44px;font-weight:900}
+.ddtv .streak{display:flex;gap:40px;justify-content:center;font-size:44px;font-weight:900}
+.ddtv .marks{display:flex;gap:12px;margin-top:16px}.ddtv .marks i{flex:1;max-width:112px;height:50px;border-radius:14px;background:rgba(255,255,255,.75);display:grid;place-items:center;font:600 34px/1 "Lavi Display",Fredoka,sans-serif;color:#C2337A}.ddtv .marks i.now{box-shadow:0 0 0 5px #F2559A;background:#fff}.ddtv .marks i.ok{background:#2BB673;color:#fff}.ddtv .marks i.no{background:#fff;color:#8A8396}
 .ddtv .streak b{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:72px;color:#C2337A}
-.ddtv .msg{padding:26px 30px;border-radius:30px;background:#2A2D3A;color:#fff;font-size:46px;font-weight:900;text-align:center;line-height:1.2}
+.ddtv .msg small{display:block;font-size:34px;margin-top:8px}.ddtv .msg{padding:26px 30px;border-radius:30px;background:#2A2D3A;color:#fff;font-size:46px;font-weight:900;text-align:center;line-height:1.2}
 .ddtv .msg.ok{background:#2BB673}.ddtv .msg.no{background:#C2337A}
 .ddtv .gal{position:absolute;inset:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:30px;align-content:center}
 .ddtv .gal figure{margin:0;background:#FFFDF6;border-radius:16px;padding:14px;box-shadow:0 10px 24px rgba(42,45,58,.2);text-align:center}
 .ddtv .gal svg{width:100%;aspect-ratio:1}.ddtv .gal figcaption{font-size:30px;font-weight:900}
 
-.ddph{display:flex;flex-direction:column;gap:10px;padding:10px 12px;height:100%;box-sizing:border-box;font-family:"Fredoka",system-ui,sans-serif;color:#2A2D3A}
+.ddph{display:flex;flex-direction:column;gap:10px;padding:10px 12px;min-height:100%;box-sizing:border-box;font-family:"Fredoka",system-ui,sans-serif;color:#2A2D3A}
 .ddph .pill{align-self:center;background:#2A2D3A;color:#fff;border-radius:999px;padding:6px 16px;font-weight:600}
 .ddph .pill.go{background:#C2337A}
 .ddph .words{display:flex;flex-direction:column;gap:10px}
@@ -131,13 +134,20 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
       cls = '';
     if (p.phase === 'pick') {
       paper = `<div class="ph">${nm(S, dr)} is picking a word…</div>`;
-      msg = `${nm(S, dr)} draws next`;
+      msg = `${nm(S, dr)}, pick a word on your phone`;
     } else if (p.phase === 'draw') {
       paper = svgArt(p.ink) + (p.ink && p.ink.length ? '' : `<div class="ph">${nm(S, dr)} is drawing…</div>`);
       msg = `${nm(S, dr)} is drawing. No peeking at their phone!`;
     } else if (p.phase === 'guess') {
       paper = svgArt(p.ink);
-      msg = `${nm(S, gs)}, spell it on your phone${p.wrong ? `<br><small style="font-size:32px;opacity:.85">${p.wrong} wrong guess${p.wrong === 1 ? '' : 'es'}</small>` : ''}`;
+      msg = `${nm(S, gs)}, spell it on your phone${p.wrong ? `<small>${p.miss ? `Not ${esc(p.miss)}. Try again!` : `${p.wrong} wrong guess${p.wrong === 1 ? '' : 'es'}`}</small>` : ''}`;
+      if (p.miss && el.__miss !== p.k) {
+        cls = 'miss';
+        if (el.__missAt !== p.k) {
+          el.__missAt = p.k;
+          setTimeout(() => (el.__miss = p.k), 500); // it shakes once
+        }
+      }
     } else if (p.phase === 'result' && p.last) {
       paper = svgArt(p.ink);
       cls = p.last.ok ? 'ok' : 'no';
@@ -149,15 +159,52 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     if (p.len) {
       let k = 0;
       const W = p.phase === 'result' && p.last ? p.last.word.toUpperCase().replace(/[^A-Z ]/g, '') : '';
-      bl = `<div class="blanks">${p.len.map((x, i) => (x ? `<i>${W ? esc(W.replace(/ /g, '')[k++] || '') : p.hint[k++] || ''}</i>` : '<i class="sp"></i>')).join('')}</div>`;
+      bl = `<div class="blanks ${cls}">${p.len.map((x, i) => (x ? `<i style="--i:${i}">${W ? esc(W.replace(/ /g, '')[k++] || '') : p.hint[k++] || ''}</i>` : '<i class="sp"></i>')).join('')}</div>`;
     }
+    const marks =
+      p.N <= 10
+        ? `<div class="marks">${Array.from({ length: p.N }, (_, i) => {
+            const done = (p.marks || [])[i];
+            return `<i class="${done === undefined ? (i === p.n - 1 ? 'now' : '') : done ? 'ok' : 'no'}">${done === undefined ? i + 1 : done ? '✓' : '–'}</i>`;
+          }).join('')}</div>`
+        : '';
     const row = (s, role) =>
       `<div class="row ${((p.phase === 'draw' || p.phase === 'pick') && s === dr) || (p.phase === 'guess' && s === gs) ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${role}</span></div>`;
     paint(
       el,
-      `<div class="ddtv"><div class="st"><div class="paper">${paper}</div>${bl}<div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div></div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div><div class="msg ${cls}">${msg}</div></div></div></div>`,
+      `<div class="ddtv"><div class="st"><div class="paper ${cls}">${paper}</div><div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div>${marks}</div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div>${bl}<div class="msg ${cls}">${msg}</div></div></div></div>`,
     );
     fit(el);
+    if (p.phase === 'draw' || p.phase === 'guess') growInk(el, p.ink || []);
+    if (p.phase === 'result' && p.last)
+      L.moment(
+        p.last.ok
+          ? { key: `${p.gid}:${p.k}`, seat: p.last.by, word: 'Got it!', note: p.streak > 1 ? `${p.streak} in a row` : `It is ${p.last.word}`, x: 27, y: 88, ms: 3000 }
+          : { key: `${p.gid}:${p.k}`, word: 'So close!', note: `It was ${p.last.word}`, tone: 'bad', x: 27, y: 88, ms: 3000 },
+      );
+  }
+  /* the drawing arrives a few times a second: the new bit of each line is drawn on, so it looks like a moving pen */
+  let inkSeen = [];
+  function growInk(el, ink) {
+    const paths = el.querySelectorAll('.paper svg path'),
+      before = inkSeen;
+    inkSeen = ink.map(k => k.p.length);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ink.forEach((k, i) => {
+      const had = before[i] || 0,
+        path = paths[i];
+      if (!path || had >= k.p.length || k.p.length < 4 || !path.animate) return;
+      let start = 0;
+      for (let j = 2; j < had; j += 2) start += Math.hypot(k.p[j] - k.p[j - 2], k.p[j + 1] - k.p[j - 1]);
+      const full = path.getTotalLength();
+      path.animate(
+        [
+          { strokeDasharray: `${start} ${full + 9}` },
+          { strokeDasharray: `${full} ${full + 9}` },
+        ],
+        { duration: 330, easing: 'linear' },
+      );
+    });
   }
   const D = { k: null, strokes: [], cur: null, c: 0, s: 1, fill: [], fk: null, sentAt: 0 };
   function cvDraw(cv) {
@@ -256,7 +303,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     if (p.phase === 'pick')
       h = dr
         ? `${pill('Pick a word to draw', 1)}<div class="words">${(v.choices || []).map((w, i) => (w ? `<button data-a="dg" data-v='{"a":"word","i":${i}}'><b>${esc(w.toUpperCase())}</b><span>${['Easy', 'Medium', 'Hard'][i]}</span></button>` : '')).join('')}</div><div class="own"><input id="dgown" maxlength="20" placeholder="Or type your own" autocomplete="off"><button class="btn2" data-a="dgown">Draw it</button></div><button class="lnk" data-a="dg" data-v='{"a":"reroll"}'>New words</button>`
-        : `${pill(`${nm(S, p.drawer)} is picking a word`)}<div class="wait"><b>Get ready to guess</b><span>🔥 Streak ${p.streak}</span></div>`;
+        : `${pill(`${nm(S, p.drawer)} is picking a word`)}<div class="wait tall">${L.fig ? L.fig(p.drawer, 'happy') : ''}<b>Get ready to guess</b><span>🔥 Streak ${p.streak}</span></div>`;
     else if (p.phase === 'draw')
       h = dr
         ? `<div class="wd">Draw: <b>${esc(String(v.word || '').toUpperCase())}</b></div><div class="cvw"><canvas class="dgcv"></canvas></div><div class="tools">${COL.map((c, i) => `<button class="c ${D.c === i ? 'on' : ''}" style="--c:${c}" data-a="dgc" data-i="${i}" aria-label="Color ${i + 1}"></button>`).join('')}</div><div class="tools">${SZ.map((s, i) => `<button class="z ${D.s === i ? 'on' : ''}" data-a="dgz" data-i="${i}" aria-label="Brush ${i + 1}"><i style="width:${4 + i * 6}px;height:${4 + i * 6}px"></i></button>`).join('')}<button class="btn2 lt" data-a="dgundo">↶ Undo</button><button class="btn2 lt" data-a="dgclear">Clear</button><button class="btn2 pk" data-a="dgsend">Send</button></div>`
@@ -282,10 +329,10 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
               : '<span class="sp"></span>',
           )
           .join('');
-        h = `${pill('Spell the word', 1)}<div class="bl">${blanks}</div><div class="bk">${bank.map((c, i) => `<button data-a="dgt" data-i="${i}" ${D.fill.includes(i) ? 'disabled' : ''}>${c}</button>`).join('')}</div><div class="row3"><button class="btn2 lt" data-a="dg" data-v='{"a":"hint"}'>💡 Hint</button><button class="btn2 lt" data-a="dgback">Clear</button><button class="btn2 lt" data-a="dg" data-v='{"a":"giveup"}'>Give up</button></div>`;
+        h = `${pill('Spell the word', 1)}<div class="dgsee sm">${svgArt(p.ink)}</div><div class="bl">${blanks}</div><div class="bk">${bank.map((c, i) => `<button data-a="dgt" data-i="${i}" ${D.fill.includes(i) ? 'disabled' : ''}>${c}</button>`).join('')}</div><div class="row3"><button class="btn2 lt" data-a="dg" data-v='{"a":"hint"}'>💡 Hint</button><button class="btn2 lt" data-a="dgback">Clear</button><button class="btn2 lt" data-a="dg" data-v='{"a":"giveup"}'>Give up</button></div>`;
       }
     } else if (p.phase === 'result' && p.last)
-      h = `<div class="wait"><b>${p.last.ok ? 'Got it! 🎉' : 'So close'}</b><span>${esc(p.last.word.toUpperCase())} · 🔥 Streak ${p.streak}</span></div>`;
+      h = `<div class="dgsee">${svgArt(p.ink)}</div><div class="wait"><b>${p.last.ok ? 'Got it! 🎉' : 'So close'}</b><span>${esc(p.last.word.toUpperCase())} · 🔥 Streak ${p.streak}</span></div>`;
     const key =
       kk +
       '|' +
@@ -401,7 +448,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     var st = document.createElement('style');
     st.id = 'ptc-dg';
     st.textContent =
-      '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
+      '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .bk button{height:clamp(46px,7.4vh,66px)}.ddph .words button{padding:clamp(14px,2.6vh,24px) 18px}.ddph .row3 .btn2,.ddph .own .btn2{padding:clamp(10px,1.7vh,16px) 16px}.ddph .dgsee.sm{width:min(100%,38vh)}.ddph .wait.tall{min-height:56vh}.ddph .wait .fig{height:min(34vh,280px);justify-self:center}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
     (document.head || document.documentElement).appendChild(st);
   } catch (error) {
     report(error);
