@@ -706,3 +706,9 @@ html:root body .rbtv.rs3 .rbroles i.d {
 html:root body .rbtv.rs3 .rbroles.off {
   visibility: hidden;
 }
+/* the upright picture is narrow: the phone half already shows the trail */
+html.upr #tvstage .cytv .cyway{display:none}
+#gm .cyp .cyway{background:#fff!important;border-radius:999px!important}
+/* room is short on one phone: the picture above has the score sheet, and the glove stays small */
+#gm .bwmine{display:none}
+#gm .bxpad .bxglove{max-height:34px;width:auto}

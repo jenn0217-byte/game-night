@@ -1028,8 +1028,9 @@
           y = q.y + Math.sin(a * 7) * 2.2 - a * 6;
         fish(c, x, y, R * 2.3, q.s, Math.sin(a * 14) * 0.12);
       }
-      pill82(c, 33, H - 6.5, 17, 6.4);
-      for (let i = 0; i < S.fn; i++) fish(c, 33 + (i - (S.fn - 1) / 2) * 4.9, H - 6.5, 5, 1, 0, i < S.fr ? 1 : 0.22);
+      pill82(c, 33, H - 8, 17, 6);
+      for (let i = 0; i < S.fn; i++) fish(c, 33 + (i - (S.fn - 1) / 2) * 4.9, H - 8, 5, 1, 0, i < S.fr ? 1 : 0.22);
+      pill82(c, 33, H - 2.6, 17, 3.7);
       pill82(c, 67, H - 2.6, 17, 3.7);
       c.font = mgFont(2.5, 600);
       c.textAlign = 'center';
@@ -1064,6 +1065,217 @@
       }
       st0.call(this, S, dt);
     };
+    /* big moments share one sign in the open water, so words never pile up on each other */
+    const sign = (S, a, b, tone) => {
+      const T = S.t || 0,
+        m = S.mo;
+      if (m && T - m.t < 0.25 && m.n > (tone || 0)) return;
+      S.mo = { a, b, t: T, n: tone || 0 };
+    };
+    const l2 = U.land;
+    U.land = function (S, b) {
+      const d0 = S.drops.length,
+        f0 = S.fx.length,
+        w0 = S.wv,
+        fr0 = S.fr;
+      l2.call(this, S, b);
+      if (S.wv == null) return;
+      const fell = S.drops.length - d0,
+        cb = S._cb || 0,
+        big = S.fx.slice(f0).filter(f => f.big);
+      if (S.wv !== w0) sign(S, 'All clear!', '+500', 3);
+      else if (S.fr === S.fn && S.fr > fr0) sign(S, 'All fish free!', '+150', 2);
+      else if (fell >= 4) sign(S, fell >= 12 ? 'Huge drop!' : 'Big drop!', `${fell} bubbles, +${fell * 20}`, 2);
+      else if (cb >= 2 && big.length)
+        sign(
+          S,
+          `${cb >= 6 ? 'Amazing' : cb >= 4 ? 'Super' : 'Nice'} ×${cb}`,
+          big.some(f => /^Rainbow/.test(f.txt))
+            ? 'You got a rainbow bubble'
+            : cb % 3 === 2
+              ? 'One more for a rainbow'
+              : '',
+          1,
+        );
+      else if (fell) sign(S, `Drop +${fell * 20}`, '', 1);
+      if (S.over) sign(S, S.shots > 0 ? 'Too low!' : 'Last shot!', `${Math.round(S.score).toLocaleString()} points`, 4);
+      S.fx = S.fx.filter((f, i) => i < f0 || !f.big);
+      if (!S.over && S.shots === 5) {
+        S.l5 = S.t || 0;
+        fx('note', { pitch: 0.9, vol: 0.6 });
+      }
+    };
+    /* bubbles that drop hit the sand and burst */
+    const st1 = U.step;
+    U.step = function (S, dt) {
+      st1.call(this, S, dt);
+      if (S.wv == null) return;
+      let n = 0;
+      S.drops = S.drops.filter(q => {
+        if (q.y < S.H - 9) return true;
+        burst(S, q.x, S.H - 9, 6, [BUB.COLS[q.c], '#fff', '#BDE8FB'], 34, { fan: 1, l: 0.5, g: 90 });
+        n++;
+        return false;
+      });
+      if (n && (S.t || 0) - (S.spl || 0) > 0.05) {
+        S.spl = S.t || 0;
+        S.spn = (S.t || 0) - (S.sp0 || -9) < 1 ? (S.spn || 0) + 1 : 0;
+        S.sp0 = S.t || 0;
+        fx('pop', { vol: 0.35, pitch: 1 + Math.min(10, S.spn) * 0.07 });
+      }
+    };
+    /* the ceiling is a wall of pink shells instead of a plain block */
+    let shell = null,
+      shk = 0;
+    const shells = () => {
+      const k = ARS_K();
+      if (shell && shk === k) return shell;
+      shk = k;
+      shell = document.createElement('canvas');
+      const h = 120,
+        r = 100 / 14;
+      shell.width = Math.ceil(100 * k);
+      shell.height = Math.ceil(h * k);
+      const g = shell.getContext('2d');
+      g.setTransform(k, 0, 0, k, 0, 0);
+      g.fillStyle = '#FFC3DC';
+      g.fillRect(0, 0, 100, h);
+      const row = r * 0.62;
+      for (let y = h + r, i = 0; y > -r; y -= row, i++)
+        for (let x = i % 2 ? 0 : r; x <= 100 + r; x += 2 * r) {
+          [
+            [1, '#FFFFFF'],
+            [0.92, '#FFB3D1'],
+            [0.68, '#FFFFFF'],
+            [0.6, '#FFCCE0'],
+            [0.36, '#FF9CC4'],
+          ].forEach(([m, col]) => {
+            g.fillStyle = col;
+            g.beginPath();
+            g.arc(x, y, r * m, 0, Math.PI * 2);
+            g.fill();
+          });
+        }
+      return shell;
+    };
+    const ARS_K = () => {
+      const A = window.__ars && window.__ars();
+      return A && A.k ? A.k * A.dpr : 6;
+    };
+    const lowGlow = (c, S) => {
+      if (S.over || !__wkBubLow(S)) return;
+      const a = RM() ? 0.3 : 0.22 + 0.16 * Math.sin((S.t || 0) * 7);
+      for (const [x0, x1] of [
+        [0, 16],
+        [100, 84],
+      ]) {
+        const g = c.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, `rgba(224,32,80,${a})`);
+        g.addColorStop(1, 'rgba(224,32,80,0)');
+        c.fillStyle = g;
+        c.fillRect(Math.min(x0, x1), S.top, 16, S.H - S.top);
+      }
+    };
+    const outlined = (c, txt, x, y, size, col, edge) => {
+      c.font = mgFont(size, 700);
+      c.lineJoin = 'round';
+      c.lineWidth = size * 0.3;
+      c.strokeStyle = edge || '#fff';
+      c.strokeText(txt, x, y);
+      c.fillStyle = col;
+      c.fillText(txt, x, y);
+    };
+    const d2 = U.draw;
+    U.draw = function (c, S, t) {
+      d2.call(this, c, S, t);
+      if (S.wv == null) return;
+      const H = S.H,
+        T = S.t || 0,
+        top = S.top + (window.GNBUB ? GNBUB.gy(S) : 0);
+      if (top > 3.4) {
+        const sh = shells(),
+          hh = top - 3;
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, 100, hh);
+        c.clip();
+        c.drawImage(sh, 0, hh - 120, 100, 120);
+        const g = c.createLinearGradient(0, hh - 5, 0, hh);
+        g.addColorStop(0, 'rgba(179,36,106,0)');
+        g.addColorStop(1, 'rgba(179,36,106,.2)');
+        c.fillStyle = g;
+        c.fillRect(0, hh - 5, 100, 5);
+        c.restore();
+      }
+      lowGlow(c, S);
+      c.save();
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      /* three pops in a row make a rainbow bubble: the pips show how close it is */
+      if (!S.over) {
+        const has = S.cur === 5 || S.nxt === 5,
+          n = has ? 3 : (S._cb || 0) % 3,
+          K = window.__bubSpr && window.__bubSpr[5];
+        for (let i = 0; i < 3; i++) {
+          c.fillStyle = i < n ? '#FF5C9E' : '#F3DCE6';
+          c.beginPath();
+          c.arc(27.4 + i * 3.5, H - 2.6, 1.25, 0, 7);
+          c.fill();
+        }
+        if (K) {
+          const r = has && !RM() ? 1.75 + 0.2 * Math.sin(T * 6) : 1.6;
+          c.globalAlpha = has ? 1 : 0.55;
+          c.drawImage(K, 38.6 - r, H - 2.6 - r, r * 2, r * 2);
+          c.globalAlpha = 1;
+        }
+      }
+      /* shots left, big on the cannon */
+      {
+        const hot = S.shots <= 5,
+          pu = hot && !RM() ? 1 + 0.08 * Math.sin(T * 8) : 1;
+        c.save();
+        c.translate(50, H - 3.4);
+        c.scale(pu, pu);
+        outlined(c, String(S.shots), 0, 0, 5, hot ? '#E02050' : '#D93C84');
+        c.restore();
+      }
+      if (S.l5 != null && !S.over && T - S.l5 < 1.6) {
+        const e = T - S.l5;
+        c.globalAlpha = Math.min(1, (1.6 - e) / 0.3);
+        outlined(c, 'Last 5 shots', 50, H * 0.7, 6.4, '#E02050');
+        c.globalAlpha = 1;
+      }
+      const m = S.mo,
+        life = m && m.n === 4 ? 99 : 1.25;
+      if (m && !(S.wv && T - S.nw < 2.2)) {
+        /* the clock stops when the game is over, so the last sign times itself */
+        if (m.n === 4 && !m.at) m.at = t;
+        const e = m.n === 4 ? (t - m.at) / 1000 : T - m.t;
+        if (e < life) {
+          const k = RM()
+              ? 1
+              : e < 0.16
+                ? 0.4 + (e / 0.16) * 0.75
+                : 1 + 0.15 * Math.exp(-(e - 0.16) * 12) * Math.cos((e - 0.16) * 26),
+            z = m.n >= 2 ? 11 : 8.4,
+            fit = Math.min(1, 11 / Math.max(6, m.a.length));
+          c.globalAlpha = Math.min(1, (life - e) / 0.3);
+          c.translate(50, H * 0.55 - Math.min(3, e * 3));
+          c.scale(k, k);
+          outlined(
+            c,
+            m.a,
+            0,
+            0,
+            z * (0.55 + 0.45 * fit) * (m.a.length > 11 ? 0.92 : 1),
+            m.n >= 2 ? '#E0317D' : '#D93C84',
+          );
+          if (m.b) outlined(c, m.b, 0, z * 0.86, 4.4, '#2A2D3A');
+        }
+      }
+      c.restore();
+    };
+    U.endMs = 1900;
     U.how =
       'Drag to aim, let go to shoot. Match 3 or more of a color to pop them. Free the little fish for extra points. 45 shots.';
     U.rules = [

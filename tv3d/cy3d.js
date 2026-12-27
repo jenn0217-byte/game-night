@@ -97,6 +97,10 @@ if (
     get ready() {
       return !!W;
     },
+    /* nothing to wait for: 3D is switched off or could not start */
+    get off() {
+      return off || failed;
+    },
     get W() {
       return W;
     },
@@ -5042,8 +5046,10 @@ if (
     let P, Lk;
     if (mode !== 'win') w.winT0 = 0;
     if (mode === 'board') {
-      P = new T.Vector3(1, 44, 33);
-      Lk = new T.Vector3(0, 0, -1);
+      // before the race: a slow look over the whole land, castle at the back
+      const u = performance.now() / 9000;
+      P = new T.Vector3(Math.sin(u) * 7, 21, 27);
+      Lk = new T.Vector3(Math.sin(u) * 2, 0, -5);
     } else if (mode === 'win') {
       const nw = performance.now();
       if (!w.winT0) w.winT0 = nw;
@@ -5102,8 +5108,9 @@ if (
       Lk = new T.Vector3(target.x, target.y + 0.8, target.z - 0.8);
     } /* ride along while walking */
     else {
-      P = new T.Vector3(target.x + 0.5, target.y + 6.4, target.z + 8.6);
-      Lk = new T.Vector3(target.x, target.y + 0.7, target.z - 0.4);
+      // the player stands low in the picture, the land ahead fills the rest
+      P = new T.Vector3(target.x + 0.5, target.y + 5.4, target.z + 7.6);
+      Lk = new T.Vector3(target.x, target.y + 0.9, target.z - 1.7);
     }
     if (w.castle && P && Lk && (mode === 'follow' || !/^(board|win|land|ride|swap)$/.test(mode))) {
       const cp =
@@ -5380,8 +5387,8 @@ if (
       host.insertBefore(W.cv, host.firstChild);
       host.classList.add('cy3');
       W.people = {};
-      W.camP.set(1, 44, 33);
-      W.camL.set(0, 0, -1);
+      W.camP.set(0, 21, 27);
+      W.camL.set(0, 0, -5);
     }
     const now = performance.now(),
       dt = Math.min(0.05, (now - W.t) / 1000);

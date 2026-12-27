@@ -461,6 +461,7 @@ module.exports = {
         max: f.max,
         kd: f.kd,
         landed: f.landed,
+        counters: f.counters,
         guard: f.guard,
         gbreak: f.gbreak,
         dodge: f.dodge,

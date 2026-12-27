@@ -73,6 +73,34 @@
     }
     return h + `<div class="bwtot"><em>${(p.scores && p.scores[s]) || 0}</em></div></div>`;
   }
+  /* the phone's own score sheet: every bowler, every frame */
+  function phoneSheet(S, only) {
+    const p = S.pub;
+    return `<div class="bwsheet ${p.N > 5 ? 'long' : ''}">${(only ? [only] : p.P)
+      .map(s => {
+        const c = (p.cards && p.cards[s]) || [],
+          fr = (p.fr && p.fr[s]) || [];
+        return `<div class="bwsh ${p.P[p.cur] === s ? 'cur' : ''}" style="--pc:${colOf(S, s)}"><p>${L.av(s)}<b>${s === L.seat ? 'You' : nm(S, s)}</b><strong>${(p.scores && p.scores[s]) || 0}</strong></p><div>${Array.from(
+          { length: p.N },
+          (_, i) => {
+            const m = marks(fr[i], i === p.N - 1);
+            return `<span class="${p.P[p.cur] === s && i === p.f ? 'live' : ''}"><small>${m.map(x => `<i class="${x === 'X' ? 'x' : x === '/' ? 'sp' : ''}">${x}</i>`).join('') || '&nbsp;'}</small><em>${c[i] != null ? c[i] : '&nbsp;'}</em></span>`;
+          },
+        ).join('')}</div></div>`;
+      })
+      .join('')}</div>`;
+  }
+  /* beside the lane while aiming: my last frames */
+  function mySheet(S, me) {
+    const p = S.pub,
+      c = (p.cards && p.cards[me]) || [],
+      fr = (p.fr && p.fr[me]) || [],
+      lo = Math.max(0, Math.min(p.f - 3, p.N - 5));
+    let h = '';
+    for (let i = lo; i < Math.min(p.N, lo + 5); i++)
+      h += `<li class="${i === p.f ? 'live' : ''}"><i>${i + 1}</i><b>${marks(fr[i], i === p.N - 1).filter(Boolean).join(' ')}</b><em>${c[i] != null ? c[i] : ''}</em></li>`;
+    return `<div class="bwmine"><small>Your frames</small><ol>${h}</ol><p>Total <b>${(p.scores && p.scores[me]) || 0}</b></p></div>`;
+  }
   const pinDia = stand =>
     `<div class="bwpins">${[6, 7, 8, 9, 3, 4, 5, 1, 2, 0].map((i, k) => `${k === 4 || k === 7 || k === 9 ? '<br>' : ''}<i class="${stand && stand[i] ? 'up' : ''}"></i>`).join('')}</div>`;
   const MARK = {
@@ -101,7 +129,8 @@
 .bwpins i.up{background:#fff;border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.6)}
 .bwmini{position:absolute;right:28px;top:24px;display:flex;gap:6px;background:rgba(255,255,255,.94);border-radius:16px;padding:8px 10px;color:#1c2540;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .bwspd{position:absolute;left:28px;top:330px;padding:10px 22px;border-radius:18px;background:rgba(18,24,40,.8);color:#fff;font-size:44px;font-weight:900;animation:bwin .3s both}.bwspd small{display:block;font-size:24px;opacity:.85}
-.bwmini .bwf{width:76px}.bwmini .bwtot em{font-size:34px}
+.bwmini .bwf{width:76px}.bwmini .bwwho{width:60px;margin-right:8px}.bwmini .bwwho .av{width:60px!important;height:60px!important;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc,#F2559A)}
+.waitbox:has(.bwsheet) .player-rows{display:none!important}.bwmini .bwtot em{font-size:34px}
 .bwprompt{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;align-items:center;gap:20px;padding:14px 36px 14px 18px;border-radius:999px;background:rgba(255,255,255,.95);color:#1c2540;font-size:28px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.3);white-space:nowrap;animation:bwup .4s both}
 .bwprompt .ph{width:56px;height:84px;border-radius:12px;background:#1c2540;position:relative;flex:none}.bwprompt .ph:after{content:"";position:absolute;inset:8px 6px 16px;border-radius:5px;background:var(--acc,#4fa3ff)}
 .bwprompt.go{background:#FFC1DA}.bwprompt.go .ph{animation:bwswing .7s ease-in-out infinite;transform-origin:50% 0}
@@ -120,7 +149,7 @@
 .bwmark.low{top:16%;font-size:110px}.bwmark.n.good{color:#ffc83a;-webkit-text-stroke:10px #3a1d00;font-size:170px}.bwmark.n.few{color:#c9d3e6;font-size:120px}.bwmark.n.good.low{font-size:110px}.bwmark.n.few.low{font-size:84px}.bwmark.n{top:18%}.bwmark.n.low{font-size:96px}
 .bwsetup{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 70px;border-radius:40px;background:rgba(255,255,255,.93);color:#1c2540;box-shadow:0 18px 60px rgba(0,0,0,.4);animation:bwup .5s both}
 .bwsetup h1{font-size:96px;margin:0;font-weight:900;color:#1f6bff;-webkit-text-stroke:3px #fff}.bwsetup p{font-size:30px;font-weight:700;margin:0;text-align:center}
-.bwsetup .bwppl{display:flex;gap:16px;margin-top:6px}.bwsetup .bwppl .fig{width:110px;height:150px}.bwsetup .bwppl div{text-align:center;font-weight:900;font-size:22px}
+.bwsetup .bwppl{display:flex;gap:16px;margin-top:6px}.bwsetup .bwppl{gap:70px!important;margin:44px 0 6px}.bwsetup .bwppl .fig{width:150px;height:205px}.bwsetup .bwppl:has(>div:nth-child(5)) .fig{width:130px;height:180px}.bwsetup .bwppl>div.bwppl-one{text-align:center;font-weight:900;font-size:34px!important}
 .bwsetup .pill{font-size:28px}
 @keyframes bwin{from{transform:translateX(-110%)}}@keyframes bwup{from{transform:translate(-50%,60px);opacity:0}}
 .bwsetup{animation-name:bwup2}@keyframes bwup2{from{transform:translate(-50%,-40%);opacity:0}}
@@ -141,7 +170,13 @@
 .bwpad.off{opacity:.45}
 .bwmo{font-size:14px;font-weight:800;text-align:center;opacity:.8}.bwmo.on{opacity:1;color:#fff;background:#2bb673;border-radius:12px;padding:6px 10px}.bwmo button{margin-top:4px}
 .bwwait .bwpins i{width:18px;height:18px;border-color:rgba(127,127,127,.5);background:rgba(127,127,127,.15)}.bwwait .bwpins i.up{background:var(--phink,#111);border-color:var(--phink,#111);box-shadow:none}
-.bwlist{display:flex;flex-direction:column;gap:6px;width:100%;max-width:340px;margin-top:8px}.bwlist div{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}.bwlist div b{margin-left:auto}.bwlist .av{width:30px;height:30px}
+.bwwait .bwpins i{width:26px;height:26px;margin:3px 6px;background:#fff;border:2px solid #F3C6DA}.bwwait .bwpins i.up{background:#F2559A;border-color:#C2337A}
+.bwsheet{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:10px}.bwsh{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #F3C6DA;color:#2A2D3A}.bwsh.cur{box-shadow:0 0 0 3px #F2559A}
+.bwsh p{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:18px}.bwsh p b{flex:1;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bwsh p strong{min-width:44px;padding:2px 10px;border-radius:999px;background:#F2559A;color:#fff;text-align:center;font-size:20px}.bwsh .av{width:32px;height:32px;border-radius:50%;overflow:hidden;display:grid;background:#fff;box-shadow:0 0 0 2px var(--pc)}.bwsh .av>*{width:100%!important;height:100%!important}
+.bwsh>div{display:flex;gap:4px}.bwsh>div span{flex:1;min-width:0;border-radius:9px;background:#FFF1F7;text-align:center;display:block;font-size:17px;color:#2A2D3A;opacity:1;padding:3px 0}.bwsh span.live{box-shadow:inset 0 0 0 2px #F2559A}.bwsh span small{display:flex;justify-content:center;gap:4px;font-size:15px;font-weight:600;color:#5A5D6B;opacity:1}.bwsh span small i{font-style:normal}.bwsh span small .x{color:#1F6BFF}.bwsh span small .sp{color:#C2337A}.bwsh span em{font-style:normal;font-weight:700;display:block;line-height:1.2}
+.bwsheet.long .bwsh>div{gap:2px}.bwsheet.long .bwsh>div span{font-size:14px;border-radius:6px}.bwsheet.long .bwsh span small{font-size:12px;gap:2px}
+.bwmine{flex:1;min-height:0;overflow:hidden;margin-top:4px;display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:18px;padding:8px 10px;color:#2A2D3A;box-shadow:0 3px 0 #F3C6DA}.bwctl .bwmine small{opacity:1;color:#5A5D6B}.bwmine ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow:hidden}
+.bwmine li{display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:9px;background:#FFF1F7;font-size:15px}.bwmine li.live{box-shadow:inset 0 0 0 2px #F2559A}.bwmine li i{font-style:normal;color:#5A5D6B;width:16px}.bwmine li b{flex:1}.bwmine li em{font-style:normal;font-weight:700}.bwmine p{display:flex;justify-content:space-between;align-items:center;margin:0;font-size:16px;font-weight:600}.bwmine p b{font-size:20px;color:#C2337A}
 .bwfr{display:flex;gap:8px;flex-wrap:wrap}.bwfr .btn{flex:1;min-width:28%}
 `;
     document.head.appendChild(st);
@@ -508,22 +543,36 @@
     const SP = 1.78;
     const mDeck = new T.MeshBasicMaterial({
       toneMapped: false,
-      map: canvasTex(T, 256, 256, (c, w, h) => {
+      map: canvasTex(T, 512, 512, (c, w, h) => {
+        // a glowing stage behind the pins: rays from the pin deck, stars, three neon lines
         const g = c.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, '#3b1c6a');
-        g.addColorStop(0.55, '#5a2a8c');
-        g.addColorStop(1, '#2a1650');
+        g.addColorStop(0, '#3a1a78');
+        g.addColorStop(0.5, '#7a2a9c');
+        g.addColorStop(0.78, '#F2559A');
+        g.addColorStop(1, '#5a1f86');
         c.fillStyle = g;
         c.fillRect(0, 0, w, h);
-        const cols = ['#ff6bb5', '#5be0ff', '#ffd84a'];
-        for (let i = 0; i < 3; i++) {
-          c.fillStyle = cols[i];
-          c.fillRect(0, h * (0.62 + i * 0.07), w, h * 0.025);
-        }
-        c.fillStyle = 'rgba(255,255,255,.12)';
-        for (let i = 0; i < 14; i++) {
+        c.fillStyle = 'rgba(255,190,225,.13)';
+        for (let i = 0; i < 9; i++) {
+          const a = Math.PI + ((i + 0.25) * Math.PI) / 9;
           c.beginPath();
-          c.arc(Math.random() * w, Math.random() * h * 0.5, 2 + Math.random() * 3, 0, 7);
+          c.moveTo(w / 2, h * 0.74);
+          c.lineTo(w / 2 + Math.cos(a) * w, h * 0.74 + Math.sin(a) * w);
+          c.lineTo(w / 2 + Math.cos(a + Math.PI / 18) * w, h * 0.74 + Math.sin(a + Math.PI / 18) * w);
+          c.fill();
+        }
+        for (const [i, col] of ['#5BE0FF', '#FFFFFF', '#FFD0E3'].entries()) {
+          c.fillStyle = col;
+          c.fillRect(0, h * (0.66 + i * 0.05), w, h * 0.014);
+        }
+        for (const [x, y, r] of [[60, 210, 13], [150, 270, 8], [352, 262, 8], [450, 205, 13], [110, 330, 6], [404, 332, 6]]) {
+          c.fillStyle = 'rgba(255,255,255,.85)';
+          c.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const q = k % 2 ? r * 0.45 : r,
+              an = (k * Math.PI) / 5 - Math.PI / 2;
+            c.lineTo(x + Math.cos(an) * q, y + Math.sin(an) * q);
+          }
           c.fill();
         }
       }),
@@ -587,6 +636,7 @@
         }
       }),
     });
+    const signs = (scene.userData.signs = []);
     const mStrip = new T.MeshBasicMaterial({ color: '#FFF1D6', toneMapped: false });
     for (const k of lanes) {
       const x0 = k * SP,
@@ -621,11 +671,12 @@
         g.add(kb);
       }
       if (PIN1) {
-        const mk = new T.Mesh(new T.BoxGeometry(SP - 0.06, 0.62, 0.12), mMask);
-        mk.position.set(0, 1.55, FAR - 0.9);
+        const mk = new T.Mesh(new T.BoxGeometry(SP - 0.06, 0.42, 0.06), mMask);
+        mk.position.set(0, 0.99, FAR - 0.83);
         g.add(mk);
+        signs.push(mk); // only for the close picture: from the bowler's end the header hides half of it
         const ls = new T.Mesh(new T.BoxGeometry(SP - 0.2, 0.035, 0.06), mStrip);
-        ls.position.set(0, 1.215, FAR - 0.82);
+        ls.position.set(0, 0.755, FAR - 0.8);
         g.add(ls);
       }
       const head = new T.Mesh(new T.BoxGeometry(SP - 0.05, 0.8, 0.5), [mDark, mDark, mDark, mDark, mHead, mDark]);
@@ -1482,6 +1533,7 @@
         });
       }
     } /* the spare balls behind the bowler stay out of the long lens */
+    for (const m of W.scene.userData.signs) m.visible = W.cam.position.z < -10;
     const snapCut = W.mode === 'roll' && r && r.rel && b.z <= -13.5 && !r.cut;
     if (snapCut) r.cut = true;
     if (snapCut || W.cut) {
@@ -1847,7 +1899,7 @@
         live = i === p.f;
       h += `<div class="bwf ${live ? 'live' : ''}" style="--pc:${colOf(S, s)}"><i>${i + 1}</i><div class="bwb">${Array.from({ length: last ? 3 : 2 }, (_, k) => `<span class="${m[k] === 'X' ? 'x' : m[k] === '/' ? 'sp' : ''}">${m[k] || ''}</span>`).join('')}</div><em>${c[i] != null ? c[i] : ''}</em></div>`;
     }
-    return `<div class="bwmini">${h}<div class="bwtot"><em>${(p.scores && p.scores[s]) || 0}</em></div></div>`;
+    return `<div class="bwmini" style="--pc:${colOf(S, s)}"><div class="bwwho">${L.av(s)}</div>${h}<div class="bwtot"><em>${(p.scores && p.scores[s]) || 0}</em></div></div>`;
   }
   function hud(S) {
     const p = S.pub,
@@ -1857,7 +1909,7 @@
     if (p.phase === 'setup') {
       const first = esc((S.names || {})[p.P[0]] || 'Player 1');
       return `<div class="bwsetup"><h1>Bowling</h1><p>${p.P.length === 1 ? 'Bowl a game on your own.' : p.P.length + ' bowlers. Each of you bowls a whole frame, then the next one.'}</p>
-        <div class="bwppl">${p.P.map(s => `<div>${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div>
+        <div class="bwppl">${p.P.map(s => `<div class="bwppl-one">${L.fig(s, 'happy')}${nm(S, s)}</div>`).join('')}</div>
         <p class="pill y">${N} frames · ${first} presses Start</p></div>`;
     }
     const f = p.f + 1,
@@ -1870,8 +1922,8 @@
           goal: `Frame ${f} of ${N}`,
           col: colOf,
           score: s => (p.scores && p.scores[s]) || 0,
-          sub: (s, on) => (on ? `Ball ${ball}` : 'points'),
-          tag: 'Bowling',
+          sub: (s, on) => (on ? `Ball ${ball}` : ''),
+          tag: 'Up now',
         })
       : ''; /* shared score panel */
     const card = () => `<div class="bwcard ${many ? 'many' : ''}">${p.P.map(s => cardRow(S, s)).join('')}</div>`;
@@ -2016,10 +2068,6 @@
       }
       if (mine && p.phase === 'aim') return controller(el, S);
       el.dataset.bw = '';
-      const rank = [...p.P]
-        .sort((a, b) => (p.scores[b] || 0) - (p.scores[a] || 0))
-        .map(s => `<div>${L.av(s)}<span>${nm(S, s)}</span><b>${p.scores[s] || 0}</b></div>`)
-        .join('');
       const r = p.res,
         resT = r ? MARK[r.mark] || (r.n === 1 ? '1 pin' : r.n + ' pins') : '';
       if (mine && p.phase === 'turn')
@@ -2030,7 +2078,7 @@
       if (mine && p.phase === 'roll')
         return paint(
           el,
-          `<div class="waitbox bwwait"><b>Rolling…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it threw for you' : feel(LAST.bw) || 'Watch the TV')}</span></div>`,
+          `<div class="waitbox bwwait"><b>Rolling…</b><span>${esc(p.throw && p.throw.auto ? 'Time ran out, so it threw for you' : feel(LAST.bw) || 'Watch the TV')}</span>${phoneSheet(S)}</div>`,
         );
       if (mine && p.phase === 'show') {
         if (el.__bwk !== r.k) {
@@ -2040,12 +2088,12 @@
         }
         return paint(
           el,
-          `<div class="waitbox bwwait"><b>${esc(resT)}</b>${pinDia(r.left)}<span>${p.scores[me] || 0} point${(p.scores[me] || 0) === 1 ? '' : 's'}</span></div>`,
+          `<div class="waitbox bwwait"><b>${esc(resT)}</b>${pinDia(r.left)}<span>Your total: ${p.scores[me] || 0}</span>${phoneSheet(S)}</div>`,
         );
       }
       return paint(
         el,
-        `<div class="waitbox bwwait"><b>${nm(S, cur)} is bowling</b>${pinDia(p.phase === 'show' && r ? r.left : p.stand)}<span>${p.phase === 'show' && r ? esc(resT) : `Frame ${p.f + 1} of ${p.N}`}</span><div class="bwlist">${rank}</div></div>`,
+        `<div class="waitbox bwwait"><b>${nm(S, cur)} is bowling</b>${pinDia(p.phase === 'show' && r ? r.left : p.stand)}<span>${p.phase === 'show' && r ? esc(resT) : `Frame ${p.f + 1} of ${p.N}`}</span>${phoneSheet(S)}</div>`,
       );
     },
     act(a, b) {
@@ -2305,7 +2353,7 @@
       el.__hk = null;
       el.innerHTML = `<div class="bwc"><div class="bwhd"><b>Your turn</b><span>Frame ${p.f + 1} of ${p.N} · Ball ${p.ball + 1}</span></div>
         <div class="bwmid"><div class="bwlane"><canvas></canvas></div><div class="bwctl"><small>Move</small><div class="two"><button data-mv="-1" aria-label="move left">◀</button><button data-mv="1" aria-label="move right">▶</button></div>
-        <small>Turn</small><div class="two"><button data-tn="-1" aria-label="turn left">↖</button><button data-tn="1" aria-label="turn right">↗</button></div></div></div>
+        <small>Turn</small><div class="two"><button data-tn="-1" aria-label="turn left">↖</button><button data-tn="1" aria-label="turn right">↗</button></div>${mySheet(S, me)}</div></div>
         <div class="bwpad"><i class="bwgrip">${BW_GRIP}</i><div><b></b><span></span></div></div><div class="bwmoh"></div></div>`;
       bind(el, S, me);
     }
@@ -2376,10 +2424,29 @@
           -z < 17.6
             ? h - 16 - (-z / 17.6) * (h - 16) * 0.72
             : h - 16 - (h - 16) * 0.72 - ((-z - 17.6) / 1.6) * (h - 16) * 0.24; // the pin deck is drawn bigger so the triangle shows
-      c.fillStyle = '#c9a227';
-      c.fillRect(lx - gx, 0, lw + gx * 2, h);
-      c.fillStyle = '#efc58c';
+      // the same alley as the TV: purple sides, round gutters, light boards
+      const side = c.createLinearGradient(0, 0, 0, h);
+      side.addColorStop(0, '#7A2A9C');
+      side.addColorStop(1, '#3A1A78');
+      c.fillStyle = side;
+      c.fillRect(0, 0, w, h);
+      for (const x of [lx - gx, lx + lw]) {
+        const gut = c.createLinearGradient(x, 0, x + gx, 0);
+        gut.addColorStop(0, '#B9AECB');
+        gut.addColorStop(0.5, '#6E6188');
+        gut.addColorStop(1, '#B9AECB');
+        c.fillStyle = gut;
+        c.fillRect(x, 0, gx, h);
+      }
+      const wood = c.createLinearGradient(0, 0, 0, h);
+      wood.addColorStop(0, '#F9E2BD');
+      wood.addColorStop(1, '#EFC58C');
+      c.fillStyle = wood;
       c.fillRect(lx, 0, lw, h);
+      c.fillStyle = 'rgba(150,95,40,.14)';
+      for (let i = 1; i < 13; i++) c.fillRect(lx + (lw * i) / 13, 0, 1, h);
+      c.fillStyle = '#F2559A';
+      c.fillRect(lx, h - 34, lw, 3);
       c.fillStyle = 'rgba(120,70,20,.35)';
       for (const [b, ft] of [
         [5, 13],
@@ -2398,21 +2465,33 @@
         c.lineTo(x + 3, y + 3);
         c.fill();
       }
-      for (const p of PIN) {
-        c.fillStyle = stand[PIN.indexOf(p)] ? '#fff' : 'rgba(0,0,0,.15)';
+      const pr = clamp(lw * 0.05, 4.5, 8);
+      for (const [i, p] of PIN.entries()) {
+        const x = X(p.x),
+          y = Y(p.z);
         c.beginPath();
-        c.arc(X(p.x), Y(p.z), 4.5, 0, 7);
-        c.fill();
-        if (stand[PIN.indexOf(p)]) {
-          c.strokeStyle = '#d11';
-          c.lineWidth = 1;
-          c.stroke();
+        c.arc(x, y, pr, 0, 7);
+        if (!stand[i]) {
+          c.fillStyle = 'rgba(90,50,20,.16)';
+          c.fill();
+          continue;
         }
+        c.fillStyle = '#fff';
+        c.shadowColor = 'rgba(80,40,10,.5)';
+        c.shadowBlur = 4;
+        c.shadowOffsetY = 2;
+        c.fill();
+        c.shadowColor = 'transparent';
+        c.strokeStyle = '#E0315A';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(x, y, pr * 0.55, 0, 7);
+        c.stroke();
       }
       const x0 = xAt(aim.x),
         yaw = yawOf(aim.ang),
         x1 = x0 + Math.tan(yaw) * 18.3;
-      c.strokeStyle = 'rgba(255,255,255,.9)';
+      c.strokeStyle = '#F2559A';
       c.setLineDash([6, 6]);
       c.lineWidth = 3;
       c.beginPath();
@@ -2422,11 +2501,15 @@
       c.setLineDash([]);
       c.fillStyle = colOf(S, me);
       c.beginPath();
-      c.arc(X(x0), Y(-0.3), 10, 0, 7);
+      c.arc(X(x0), Y(-0.3), 13, 0, 7);
       c.fill();
       c.strokeStyle = '#fff';
-      c.lineWidth = 2;
+      c.lineWidth = 2.5;
       c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.75)';
+      c.beginPath();
+      c.arc(X(x0) - 4, Y(-0.3) - 5, 3, 0, 7);
+      c.fill();
     };
     const step = (k, d) => {
       const v = clamp(Math.round((aim[k] + d) * 100) / 100, -1, 1);

@@ -2179,6 +2179,14 @@
     }
     return null;
   }
+  /* the next squares ahead of you, so a card means something the moment it turns up */
+  function mineNext(p, me) {
+    const at = p.pos[me] == null ? -1 : p.pos[me];
+    if (p.stuck[me] != null || at >= N - 1) return '';
+    const next = [];
+    for (let i = at + 1; i < N && next.length < 7; i++) next.push(i);
+    return `<div class="cynext"><small>Next squares</small><p>${next.map(i => `<i class="${CDL.PIC[i] ? 'pic' : ''}" style="background:${CDL.PIC[i] ? '#FF8DC1' : CDL.COL[CDL.C[i]]}">${CDL.PIC[i] ? `<svg viewBox="-12 -13 24 26">${CDL.ICON[CDL.PIC[i][0]]}</svg>` : ''}</i>`).join('')}</p></div>`;
+  }
   const sqTxt = v => (v == null || v < 0 ? 'Start' : v >= N ? 'Castle' : String(v + 1));
 
   if (!document.getElementById('cy-css')) {
@@ -2241,6 +2249,20 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     document.head.appendChild(st);
   }
 
+  /* the way to the castle in one line: everyone's face where they stand, and the places in between */
+  function trail(S, pos, face, now) {
+    const P = S.pub.P,
+      seen = {};
+    return `<span class="st">Start</span><i class="ln">${CDL.COL.concat(CDL.COL, CDL.COL)
+      .map(c => `<u style="background:${c}"></u>`)
+      .join('')}</i>${P.map(s => {
+      const v = pos[s],
+        f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N),
+        slot = Math.round(f * 16),
+        n = (seen[slot] = (seen[slot] || 0) + 1);
+      return `<b class="${s === now ? 'on' : ''}" style="left:calc(var(--a) + (100% - var(--a) - var(--z)) * ${f.toFixed(3)});--pc:${colOf(S, s)};--n:${n - 1}">${face(s)}</b>`;
+    }).join('')}<span class="ca"><svg viewBox="0 0 40 36" aria-hidden="true"><path d="M4 34V15l5-9 5 9v5h3V12l3-9 3 9v8h3v-5l5-9 5 9v19z" fill="#FF8DC1" stroke="#C2337A" stroke-width="2" stroke-linejoin="round"/><path d="M16 34v-7a4 4 0 0 1 8 0v7z" fill="#8A3B12"/></svg></span>`;
+  }
   function sideHTML(S, ms) {
     const p = S.pub,
       P = p.P,
@@ -2294,8 +2316,18 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
       el.__hk = null;
       L.paint(
         el,
-        `<div class="cytv play"><div class="cyboard"><svg class="art" viewBox="0 0 ${CDL.W} ${CDL.H}">${CDL.art()}</svg><svg class="dyn" viewBox="0 0 ${CDL.W} ${CDL.H}"></svg>${p.P.map(s => `<div class="cypw${me3(s) ? ' c3' : ''}" data-s="${s}" style="--pc:${colOf(S, s)}"><b></b>${me3(s) || pawnSVG(colOf(S, s))}</div>`).join('')}<div class="cycalls"></div></div><div class="cyside"><div class="cyban"></div><div class="cymid"><div class="cyc"></div><div class="cymsg"></div></div><div class="cylist"></div></div><div class="cyov"></div></div>`,
+        `<div class="cytv play cy3 cywarm"><div class="cyboard"><svg class="art" viewBox="0 0 ${CDL.W} ${CDL.H}">${CDL.art()}</svg><svg class="dyn" viewBox="0 0 ${CDL.W} ${CDL.H}"></svg>${p.P.map(s => `<div class="cypw${me3(s) ? ' c3' : ''}" data-s="${s}" style="--pc:${colOf(S, s)}"><b></b>${me3(s) || pawnSVG(colOf(S, s))}</div>`).join('')}<div class="cycalls"></div></div><div class="cyside"><div class="cyban"></div><div class="cymid"><div class="cyc"></div><div class="cymsg"></div></div><div class="cylist"></div></div><div class="cyway"></div><div class="cyov"></div></div>`,
       );
+    }
+    // a picture of the land until the 3D board stands; the flat board only if 3D can't run here
+    const host = el.querySelector('.cytv');
+    if (host.classList.contains('cywarm')) {
+      if (host.querySelector('.cy3dcv')) host.classList.remove('cywarm');
+      else {
+        host.__t0 = host.__t0 || performance.now();
+        if (/[?&]cy3d=0/.test(location.search) || (window.CY3D && window.CY3D.off) || performance.now() - host.__t0 > 30000)
+          host.classList.remove('cywarm', 'cy3');
+      }
     }
     const ov = el.querySelector('.cyov');
     paint(ov, p.phase === 'setup' || p.phase === 'first' ? setupHTML(S) : '');
@@ -2322,6 +2354,10 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
     paint(side.querySelector('.cymsg'), sh.msg);
     paint(side.querySelector('.cylist'), sh.list);
     const base = ms && ms.pre ? Object.assign({}, p.pos, ms.pre) : p.pos;
+    paint(
+      el.querySelector('.cyway'),
+      p.phase === 'turn' || p.phase === 'move' ? trail(S, base, s => L.av(s), mv ? mv.by : p.turn) : '',
+    );
     el.querySelectorAll('.cypw').forEach(d => {
       const s = d.dataset.s;
       let xy = ms && ms.xy[s],
@@ -2397,11 +2433,17 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
 .cytv.cy3 .cyboard>svg,.cytv.cy3 .cypw{display:none}.cytv.cy3 .cymsg{background:rgba(255,255,255,.94);color:#2A2D3A;border-radius:28px;padding:16px 24px;text-shadow:none;box-shadow:0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban{background:#fff;color:#2A2D3A;border-left-color:#E0559A;box-shadow:inset 0 -5px 0 #FF9CC9,0 8px 20px rgba(120,20,70,.18)}.cytv.cy3 .cyban b{color:#C2337A}.cytv.cy3 .cyrow{background:rgba(255,255,255,.94);color:#2A2D3A;box-shadow:0 4px 12px rgba(120,20,70,.14)}.cytv.cy3 .cyrow.on{background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 28%,#fff),#fff);border-color:#E0559A}.cytv.cy3 .cyrow .sq{color:#C2337A}.cytv.cy3 .cymsg{font-size:52px}.cytv.cy3 .cymsg small{font-size:30px;opacity:.85}.cytv.cy3 .cyrow b{font-size:36px}.cytv.cy3 .cyside.many .cymsg{font-size:44px}.cytv.cy3 .cyside{z-index:2}
 .cytv.cy3 .cyside::before{content:"";position:absolute;inset:-36px -48px -30px -40px;background:linear-gradient(90deg,rgba(255,214,232,0),rgba(255,214,232,.25) 18%,rgba(255,200,225,.4));z-index:-1;border-radius:60px 0 0 60px}
 .cytv.cy3 .cyset{z-index:6}
+.cytv.cywarm{background:url(./art/candy/land.webp) 50% 50%/cover}.cytv.cywarm .cyside::before{display:none}
+.cyway{--a:160px;--z:120px;position:relative}.cyway:empty{display:none}.cytv .cyway{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:1500px;max-width:calc(100% - 80px);height:84px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 8px 22px rgba(120,20,70,.22);z-index:3}
+.cyway .ln{position:absolute;left:var(--a);right:var(--z);top:50%;height:20px;margin-top:-10px;display:flex;gap:3px}.cyway .ln u{flex:1;border-radius:6px}
+.cyway .st{position:absolute;left:26px;top:50%;transform:translateY(-50%);font:600 30px Fredoka,sans-serif;color:#C2337A}.cyway .ca{position:absolute;right:22px;top:50%;width:80px;transform:translateY(-58%)}.cyway .ca svg{width:100%;display:block}
+.cyway b{position:absolute;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px var(--pc),0 4px 10px rgba(60,10,40,.35);transform:translate(calc(var(--n)*34px),calc(var(--n)*-10px));transition:left .35s;overflow:visible}.cyway b.on{z-index:2;scale:1.25}.cyway b .av{width:100%!important;height:100%!important;border-radius:50%;overflow:hidden;display:grid}.cyway b .av>*{width:100%!important;height:100%!important}
+.cyp .cyway{--a:70px;--z:46px;width:100%;height:46px;margin:8px 0;border-radius:999px;background:#fff;box-shadow:0 3px 0 #F3C6DA}.cyp .cyway .ln{height:10px;margin-top:-5px;gap:1px}.cyp .cyway .ln u{border-radius:3px}.cyp .cyway .st{left:10px;font-size:14px}.cyp .cyway .ca{right:9px;width:32px}.cyp .cyway b{width:28px;height:28px;margin:-14px 0 0 -14px;box-shadow:0 0 0 2px var(--pc);transform:translate(calc(var(--n)*15px),calc(var(--n)*-5px))}
 .cyset{min-width:1120px!important;padding:40px 70px!important}.cyset p{font-size:36px!important}.cyset .ppl>div{font-size:28px!important}.cyset .how{gap:20px!important}.cyset .how div{font-size:29px!important;padding:18px!important}.cyset .how b{font-size:40px!important}.cyset h1{font-size:96px!important}.cypt2 .cymeb{gap:12px}.cyfig.sm{width:86px;height:118px}.cypt2 .cypos .cywho{font-size:28px}.cypt2 .cypdraw{max-width:68vw}
 .cyset{background:#fff;color:#2A2D3A;border:6px solid #FF9CC9;box-shadow:0 18px 50px rgba(120,20,70,.25);font-family:Fredoka,sans-serif}.cyset h1{color:#C2337A;text-shadow:none}.cyset p{color:#2A2D3A}.cyset .ppl>div{color:#2A2D3A}.cyset .how div{background:#FFE6F1;color:#2A2D3A}.cyset .how b{color:#C2337A}.cyset .first{color:#C2337A}.cyset .fd.win .cyflip{animation-name:cyfw2}@keyframes cyfw2{to{filter:drop-shadow(0 0 22px #FF9CC9) drop-shadow(0 0 8px #E0559A);transform:scale(1.08)}}
 .cypw2{gap:14px}.cypw2 .cywho{font-size:26px}.cymeb{display:flex;align-items:center;gap:16px;justify-content:center;width:100%}.cymeb .cyfig{width:110px;height:150px;display:grid;place-items:end center}.cymeb .cyfig>*{max-width:100%;max-height:100%}.cypos{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
 .cysq2{display:flex;align-items:center;gap:10px;font-family:"Lavi Display",Fredoka,ui-rounded,sans-serif;font-size:56px;line-height:1;color:#2A2D3A}.cysq2 i{width:22px;height:22px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pc)}
-.cytrk{position:relative;flex:none;width:88%;height:48px;margin:4px 0 8px}.cytrk .ln{position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#FF6B8A 0 14px,#FFB347 14px 28px,#FFE066 28px 42px,#7BD389 42px 56px,#6FB7FF 56px 70px,#B78CFF 70px 84px)}.cytrk span:not(.me){transform:translateY(-4px)}.cytrk span{position:absolute;top:9px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--pc);border:3px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}.cytrk span.me{top:5px;width:28px;height:28px;margin-left:-14px;border-color:#2A2D3A;z-index:2}.cytrk b{position:absolute;top:28px;font-size:12px;font-weight:900;opacity:.7}.cytrk .st{left:0}.cytrk .ca{right:0}
+.cynext{width:100%}.cynext small{font-size:14px;font-weight:600;color:#5A5D6B}.cynext p{display:flex;gap:4px;justify-content:center;margin:6px 0 0}.cynext i{flex:1;max-width:44px;height:38px;border-radius:10px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),0 2px 4px rgba(60,10,40,.2);display:grid;place-items:center}.cynext svg{width:26px;height:28px}
 .cyld{display:flex;flex-direction:column;align-items:center;gap:6px}`;
     document.head.appendChild(st);
   }
@@ -2552,18 +2594,12 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
           el,
           `<div class="cyp cypt2"><div class="cymeb"><div class="cyfig sm">${L.fig(me, 'cheer')}</div><div class="cypos"><div class="cywho">Your turn!</div><div class="sub">${stuck != null ? `Stuck in gum: draw ${CDL.NAME[stuck].toLowerCase()} to get free` : sq < 0 ? "You're at the start" : `You're on square ${sq + 1} of ${N}`}</div></div></div>
         <button class="cypdraw go" data-a="cy-draw" aria-label="Draw a card">${card(null)}</button><div class="sub">Tap the cards to draw</div>
+        <div class="cyway">${trail(S, p.pos, s => L.av(s), me)}</div>${mineNext(p, me)}
         ${p.canTrap && (p.pos[p.canTrap] ?? -1) >= 0 ? `<button class="cyptrap" data-a="cy-trap">Drop gum in front of ${nm(S, p.canTrap)}</button><div class="sub" style="font-size:13px">Once a game. Whoever lands on it first gets stuck.</div>` : ''}</div>`,
         );
       const mv = p.mv,
         who = p.phase === 'move' && mv ? mv.by : p.turn;
-      const seen = {},
-        trk = `<div class="cytrk"><i class="ln"></i>${p.P.map(s => {
-          const v = p.pos[s],
-            f = v == null || v < 0 ? 0 : Math.min(1, (v + 1) / N),
-            kk = Math.round(f * 40),
-            up = (seen[kk] = (seen[kk] || 0) + 1);
-          return `<span class="${s === me ? 'me' : ''}" style="left:${(f * 100).toFixed(1)}%;--pc:${colOf(S, s)};transform:translateY(${-(up - 1) * 14}px)"></span>`;
-        }).join('')}<b class="st">Start</b><b class="ca">Castle</b></div>`;
+      const trk = `<div class="cyway">${trail(S, p.pos, s => L.av(s), who)}</div>`;
       return paint(
         el,
         `<div class="cyp cypw2"><div class="cywho">${who === me ? 'Watch the TV!' : nm(S, who) + "'s turn"}</div>

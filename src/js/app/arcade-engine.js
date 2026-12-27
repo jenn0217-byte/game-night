@@ -290,7 +290,7 @@ function arcMount(g) {
       if (S.over && !S.finQ) {
         S.finQ = 1;
         const gg = cur();
-        if (gg) setTimeout(() => arcFinish(gg), 900);
+        if (gg) setTimeout(() => arcFinish(gg), d.endMs || 900);
       }
       const c = (document.getElementById('arccv') || cv).getContext('2d');
       c.setTransform(ARS.k * ARS.dpr, 0, 0, ARS.k * ARS.dpr, 0, 0);
