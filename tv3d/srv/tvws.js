@@ -853,12 +853,15 @@ const tvws = {
       phase: 'play',
       k: 0,
       theme: m.label,
+      about: m.theme,
       grid: m.grid,
       words: m.words,
       found: {},
       scores: Object.fromEntries(P.map(s => [s, 0])),
       last: null,
       miss: {},
+      row: null, // who found the last words, and how many in a row
+      at: {}, // seat -> the letters under their finger right now
       opts: o,
     };
     st.dl = Date.now() + 240000;
@@ -872,9 +875,16 @@ const tvws = {
     hintIn(st, ctx);
   },
   input(st, s, m, ctx) {
-    if (st.phase !== 'play' || m.a !== 'find' || !st.P.includes(s)) return;
+    if (st.phase !== 'play' || !st.P.includes(s)) return;
     const a = Math.round(+m.s),
       b = Math.round(+m.e);
+    if (m.a === 'at') {
+      if (a >= 0 && a < N * N && b >= 0 && b < N * N && lineCells(a, b)) st.at[s] = { s: a, e: b };
+      else delete st.at[s];
+      return;
+    }
+    if (m.a !== 'find') return;
+    delete st.at[s];
     if (!(a >= 0 && a < N * N && b >= 0 && b < N * N) || a === b) return;
     const cells = lineCells(a, b);
     if (!cells) return;
@@ -894,20 +904,23 @@ const tvws = {
     st.found[hit.w] = s;
     st.scores[s]++;
     st.last = { w: hit.w, by: s, k: st.k };
+    st.row = st.row && st.row.s === s ? { s, n: st.row.n + 1 } : { s, n: 1 };
     st.hint = null;
     hintIn(st, ctx);
     if (st.words.every(x => st.found[x.w])) {
-      const w = best(st);
-      return fin(
-        st,
-        ctx,
-        w,
-        st.P.length === 1
-          ? `You found all ${st.words.length} words`
-          : w === 'tie'
-            ? 'Every word found. A tie'
-            : `${nmOf(ctx, w)} found the most words (${st.scores[w]})`,
-      );
+      const w = best(st),
+        sum =
+          st.P.length === 1
+            ? `You found all ${st.words.length} words`
+            : w === 'tie'
+              ? 'Every word found. A tie'
+              : `${nmOf(ctx, w)} found the most words (${st.scores[w]})`;
+      // the finished puzzle gets its own moment before the results
+      st.phase = 'solved';
+      st.at = {};
+      if (st.tm) ctx.cancel(st.tm);
+      if (st.htm) ctx.cancel(st.htm);
+      ctx.after(2800, () => fin(st, ctx, w, sum));
     }
   },
   pub(st) {
@@ -917,6 +930,9 @@ const tvws = {
       phase: st.phase,
       P: st.P,
       theme: st.theme,
+      about: st.about,
+      row: st.row,
+      at: st.at,
       n: N,
       grid: st.grid,
       words: st.words,

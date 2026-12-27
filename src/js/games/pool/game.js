@@ -446,9 +446,9 @@ function drawPoolBall(c, x, y, n, r, shadow) {
     c.restore();
   } else circ(c, x, y, r, n === 0 ? '#FBF7EE' : bcol(n));
   if (n > 0) {
-    circ(c, x, y, r * 0.48, '#FFFFFF');
+    circ(c, x, y, r * 0.58, '#FFFFFF');
     c.fillStyle = '#111';
-    c.font = `900 ${(r * 0.6).toFixed(2)}px Nunito,sans-serif`;
+    c.font = `900 ${(r * 0.8).toFixed(2)}px Nunito,sans-serif`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(String(n), x, y + r * 0.04);

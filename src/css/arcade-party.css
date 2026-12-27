@@ -12,3 +12,10 @@ html.arcparty #toast,
 html.arcparty #splash {
   display: none !important;
 }
+/* the other players' scores are on the big screen, and the place in the race stands in this corner */
+html.arcparty #archud .score-panel-card.r {
+  display: none !important;
+}
+html.arcparty #archud.score-panel-phone {
+  right: 118px;
+}

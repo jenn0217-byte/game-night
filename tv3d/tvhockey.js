@@ -606,17 +606,51 @@
         c.stroke();
       }
     }
-    // puck (with a short trail when it's fast)
+    // each player's spot on the floor, in their colour
+    if (T.K > 2 && W.feet)
+      for (const [s, fx, fy] of W.feet) {
+        c.globalAlpha = alive(s) ? 0.5 : 0.15;
+        c.fillStyle = colOf(S, s);
+        c.beginPath();
+        c.ellipse((fx * 1920 - ox) / sc, (fy * 1080 - oy) / sc, 88 / sc, 26 / sc, 0, 0, 7);
+        c.fill();
+        c.globalAlpha = 1;
+      }
+    // a ring where the puck was hit
+    const rings = (W.rings = (W.rings || []).filter(q => now - q.t < 380));
+    if (W.lastHit && W.lastHit !== W.ringAt) {
+      W.ringAt = W.lastHit;
+      const m = W.M[W.last];
+      if (m && Math.hypot(W.pk.vx, W.pk.vy) > 45)
+        rings.push({ x: (W.pk.x + m.x) / 2, y: (W.pk.y + m.y) / 2, t: now, col: colOf(S, W.last) });
+    }
+    for (const q of rings) {
+      const k = (now - q.t) / 380;
+      c.globalAlpha = 1 - k;
+      c.strokeStyle = q.col;
+      c.lineWidth = 1.6 * (1 - k) + 0.3;
+      c.beginPath();
+      c.arc(q.x, q.y, 4 + k * 13, 0, 7);
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+    // puck (a fast one leaves a streak in the colour of whoever hit it)
     const P = W.pk;
+    const tail = (W.tail = P.live ? W.tail || [] : []);
     if (P.live) {
       const sp = Math.hypot(P.vx, P.vy);
-      if (sp > 60) {
-        c.globalAlpha = 0.18;
-        c.fillStyle = '#1E2233';
-        for (let k = 1; k <= 3; k++) {
+      tail.push([P.x, P.y, now]);
+      while (now - tail[0][2] > 220) tail.shift();
+      if (sp > 60 && W.last) {
+        c.lineCap = 'round';
+        c.strokeStyle = colOf(S, W.last);
+        for (let k = 1; k < tail.length; k++) {
+          c.globalAlpha = ((0.45 * k) / tail.length) * Math.min(1, sp / 140);
+          c.lineWidth = (PR * 1.9 * k) / tail.length;
           c.beginPath();
-          c.arc(P.x - P.vx * 0.012 * k, P.y - P.vy * 0.012 * k, PR * (1 - k * 0.15), 0, 7);
-          c.fill();
+          c.moveTo(tail[k - 1][0], tail[k - 1][1]);
+          c.lineTo(tail[k][0], tail[k][1]);
+          c.stroke();
         }
         c.globalAlpha = 1;
       }
@@ -731,11 +765,16 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
 
 .hyp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
 .hyhd{display:flex;flex-direction:column;align-items:center;gap:8px}.hyp .hyt{font-size:22px;font-weight:900}.hyp .sub{font-size:15px;font-weight:700;opacity:.8}
-.hypad{position:relative;width:100%;height:min(62vh,520px);border-radius:26px;background:linear-gradient(#EAF4FF,#D3E6FA);box-shadow:inset 0 0 0 6px var(--pc);touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
-.hypad::before{content:"";position:absolute;left:50%;bottom:-4px;width:46%;height:22px;margin-left:-23%;border-radius:14px 14px 0 0;background:#0B1B33}
+.hypad{position:relative;width:100%;height:max(260px,calc(100dvh - 210px));border-radius:26px;background:radial-gradient(circle at 50% 0,transparent 74px,rgba(242,85,154,.5) 75px 78px,transparent 79px),linear-gradient(rgba(242,85,154,.5),rgba(242,85,154,.5)) 0 6px/100% 4px no-repeat,radial-gradient(rgba(70,120,200,.2) 1.4px,transparent 1.8px) 0 0/22px 22px,radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--pc) 28%,transparent),transparent 62%),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.8) 38%,rgba(255,255,255,.8) 44%,transparent 52%),linear-gradient(#F5FAFF,#DCEBFA);box-shadow:inset 0 0 0 6px var(--pc),0 8px 20px rgba(120,20,70,.18);touch-action:none;overflow:hidden;-webkit-user-select:none;user-select:none}
+.hypad::before{content:"";position:absolute;left:50%;bottom:0;width:46%;height:20px;margin-left:-23%;border-radius:12px 12px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 2px,transparent 2px 9px),color-mix(in srgb,var(--pc) 70%,#000)}
 .hypad::after{content:"";position:absolute;left:50%;bottom:0;width:62%;height:120px;margin-left:-31%;border-radius:50% 50% 0 0/100% 100% 0 0;border:3px solid var(--pc);border-bottom:0;opacity:.5}
-.hypad .dot{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 12px rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25);pointer-events:none;left:50%;top:88%}
-.hypad .hint{position:absolute;left:0;right:0;top:38%;font-weight:900;font-size:18px;color:#1d4f9c;opacity:.7;pointer-events:none}
+.hypad .dot{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:var(--pc);box-shadow:inset 0 0 0 10px rgba(255,255,255,.35),0 8px 16px rgba(0,0,0,.28);pointer-events:none;left:50%;top:88%;display:grid;place-items:center;z-index:1}
+:root .hypad .dot .av{width:58px!important;height:58px!important;border-radius:50%;overflow:hidden;background:#fff;border:0!important}
+.hypad .hint{position:absolute;left:0;right:0;top:36%;font-weight:600;font-size:20px;line-height:1.35;color:#1d4f9c;pointer-events:none}
+.hypad .hint small{display:block;font-size:15px;font-weight:600;opacity:.8}
+.hypad .say{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) rotate(-3deg);padding:10px 26px 12px;border-radius:22px;border:4px solid #fff;background:#F2559A;color:#fff;font-size:42px;line-height:1.05;font-weight:600;white-space:nowrap;pointer-events:none;z-index:2;box-shadow:0 8px 22px rgba(42,45,58,.3);animation:hysay 1.7s ease both}
+.hypad .say.bad{background:#2A2D3A;font-size:30px}
+@keyframes hysay{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}14%,78%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}100%{opacity:0;transform:translate(-50%,-80%) rotate(-3deg)}}
 .hylv{display:flex;gap:6px;justify-content:center}.hylv i{width:16px;height:16px;border-radius:50%;background:rgba(127,127,127,.25)}.hylv i.on{background:var(--pink,#FF4F9A)}
 .hyseg{display:flex;gap:6px;margin:6px 0 12px}.hyseg button{flex:1;border:0;border-radius:14px;padding:12px 4px;font:inherit;font-weight:900;font-size:15px;background:rgba(127,127,127,.15);color:inherit}.hyseg button.on{background:#1F6BFF;color:#fff}
 .hylbl{font-weight:900;font-size:14px;opacity:.7;text-transform:uppercase;letter-spacing:1px}
@@ -791,12 +830,14 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
       ); /* each player stands level with their own goal, never inside a neighbour */
     const md = s => (p.over ? (win === s ? 'win' : 'sad') : alive(s) ? 'guard' : 'sad');
     if (p.over) p.P.forEach(s => O.stop(s));
+    W.feet = [];
     const put = (arr, fx, yaw) =>
       arr.forEach((s, i) => {
         const n = arr.length,
           fy = n === 1 ? 0.965 : n > 2 ? 0.38 + (0.585 * i) / (n - 1) : 0.52 + (0.44 * i) / (n - 1);
+        W.feet.push([s, fx, fy]);
         O.place(s, fx, fy, md(s), {
-          h: n === 1 ? 1.75 : n > 2 ? 1.32 : 1.5,
+          h: n === 1 ? 1.75 : n > 2 ? 1.32 : 1.62,
           yaw: p.over ? null : yaw,
           prop: p.over ? null : 'mallet',
         });
@@ -806,8 +847,8 @@ html.ingame:has(.hytv) #stage{top:0;padding:0}
       put(lt, lx * 0.5, 1.25);
       put(rt, 1 - lx * 0.5, -1.25);
     } else {
-      put(lt, 0.07, 1.1);
-      put(rt, 0.93, -1.1);
+      put(lt, 0.09, 1.1);
+      put(rt, 0.91, -1.1);
     }
   }
   /*
@@ -1376,6 +1417,34 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
     hxMsg(S, now);
     return true;
   }
+  /* GOAL! stands in front of the goal it went into */
+  function goalSign(el, S, f) {
+    const p = S.pub,
+      sd = W.T.side(f.on);
+    f.shown = true;
+    if (!L.moment || !sd || !W.view) return;
+    const plain = s => (S.names || {})[s] || s,
+      table = el.querySelector('canvas.hytbl').getBoundingClientRect(),
+      wrap = L.onePhone && document.getElementById('tvwrap'),
+      area = wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight },
+      put = (c, o) => (o + c * W.view.sc) / (o === W.view.ox ? 1920 : 1080),
+      x = table.left + put(sd.mid[0] + sd.n[0] * 42, W.view.ox) * table.width,
+      y = table.top + put(sd.mid[1] + sd.n[1] * 26, W.view.oy) * table.height,
+      left = (p.left[f.on] || 0) - (p.last && p.last.n >= W.fx.indexOf(f) + 1 ? 0 : 1); // the server may not have counted it yet
+    let note = f.by ? `${plain(f.by)} scores on ${plain(f.on)}` : `Into ${plain(f.on)}'s goal`;
+    if (p.P.length > 2 && left <= 0) note = `${plain(f.on)} is out!`;
+    else if (p.P.length > 2 && left === 1) note = `${plain(f.on)} has one life left`;
+    else if (left === 1) note = `One more and ${plain(f.by)} wins`;
+    L.moment({
+      key: `${p.gid}:goal:${f.t}`,
+      seat: f.by || '',
+      word: 'GOAL!',
+      note,
+      x: ((x - area.left) / area.width) * 100,
+      y: ((y - area.top) / area.height) * 100,
+      ms: GOAL_MS - 300,
+    });
+  }
   function frame(el, S) {
     const p = S.pub;
     if (!p || !p.P) return;
@@ -1446,12 +1515,20 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
               av: L.av(s),
               name: nm(S, s),
               col: colOf(S, s),
-              sub: `${Math.max(0, p.lives - sc(s))} more to win`,
+              sub:
+                sc(s) >= p.lives
+                  ? 'Winner!'
+                  : sc(s) === p.lives - 1
+                    ? 'One more to win!'
+                    : `${p.lives - sc(s)} more to win`,
               score: sc(s),
             })),
           },
           1,
         );
+      } else if (window.ScorePanel && hv) {
+        hv.classList.add('in-room');
+        ScorePanel.room(el, 'hockey');
       }
     } catch (e) {
       console.warn('score-panel', e);
@@ -1463,11 +1540,24 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
       msg = `<div class="big" data-k="${Math.ceil((p.t0 + START_MS - now) / 1000)}">${Math.ceil((p.t0 + START_MS - now) / 1000)}</div><div class="sub">Drag on your phone to move</div>`;
     else if (W.grow > 0 && W.pk.live)
       msg = L.onePhone ? `<div class="sub grow">Long rally! The goals are growing</div>` : '';
-    else if (f) {
-      const out = !(p.left[f.on] > 0);
-      msg = `<div class="goal" style="--c:${colOf(S, f.by || f.on)}">GOAL!</div><div class="sub">${f.by ? nm(S, f.by) + ' scores on ' + nm(S, f.on) : 'Into ' + nm(S, f.on) + "'s goal"}${out && p.P.length > 2 ? `<br>${nm(S, f.on)} is out!` : ''}</div>`;
-    }
+    if (f && !f.shown) goalSign(el, S, f);
     paint(el.querySelector('.hymsg'), msg);
+  }
+  /* a goal is felt on the phones of the two it is about */
+  function goalSaid(pad, p, me) {
+    const g = p.last;
+    if (!g || pad.__n === g.n) return;
+    pad.__n = g.n;
+    if (g.by !== me && g.on !== me) return;
+    const old = pad.querySelector('.say'),
+      say = document.createElement('div'),
+      mine = g.by === me;
+    if (old) old.remove();
+    say.className = 'say' + (mine ? '' : ' bad');
+    say.textContent = mine ? 'Goal!' : p.P.length > 2 ? 'You lost a life' : 'They scored';
+    say.addEventListener('animationend', () => say.remove());
+    pad.appendChild(say);
+    L.buzz && L.buzz(mine ? [20, 40, 20, 40, 60] : 90);
   }
   window.__hy = () => W; // for the end-to-end test
   L.game('tvhockey', {
@@ -1531,17 +1621,19 @@ html.hyxon #tvwrap,html.hyxon #gm,html.hyxon #bighint{visibility:hidden!importan
         head = `<div class="hyt">${p.P.length === 2 ? `You ${p.lives - (p.left[opp] || 0)} · ${nm(S, opp)} ${p.lives - left}` : 'Guard your goal!'}</div><div class="hylv">${Array.from({ length: p.lives }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</div>`;
       if (el.querySelector('.hypad') && el.querySelector('.hyhd')) {
         paint(el.querySelector('.hyhd'), head);
+        goalSaid(el.querySelector('.hypad'), p, me);
         return;
       }
       paint(
         el,
         `<div class="hyp" style="--pc:${colOf(S, me)}"><div class="hyhd">${head}</div>
-        <div class="hypad"><div class="hint">Drag here to move your mallet</div><div class="dot"></div></div><div class="sub">Your goal is at the bottom. Push up to go after the puck.</div></div>`,
+        <div class="hypad"><div class="hint">Drag to move your mallet<small>Your goal is at the bottom.<br>Push up to go after the puck.</small></div><div class="dot">${L.av(me)}</div></div></div>`,
       );
       el.querySelector('.hyhd').__hk = head;
       const pad = el.querySelector('.hypad');
       if (!pad || pad.__on) return;
       pad.__on = 1;
+      pad.__n = p.last ? p.last.n : 0;
       let sent = 0,
         last = null,
         timer = null;

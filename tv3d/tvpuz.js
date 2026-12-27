@@ -20,9 +20,12 @@ html.ingame:has(.pztv) .tvtop,html.ingame:has(.pztv) #host,html.ingame:has(.pztv
 .pztv .wsg{position:relative;display:grid;grid-template-columns:repeat(12,72px);grid-auto-rows:72px;padding:22px;border-radius:36px;background:#FFFDF6;border:7px solid #1E2233;box-shadow:0 14px 0 #1E2233,0 34px 60px rgba(0,0,0,.45)}
 .pztv .wsg i{display:grid;place-items:center;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:44px;color:#1E2233;position:relative;z-index:1}
 .pztv .wsg svg{position:absolute;left:22px;top:22px;width:864px;height:864px;z-index:0;overflow:visible}
-.pztv .wsg svg line{stroke-linecap:round;stroke-width:58px;opacity:.55}
-.pztv .wsg svg line.new{animation:pzpop .7s ease-out}
-@keyframes pzpop{0%{stroke-width:90px;opacity:1}100%{stroke-width:58px;opacity:.55}}
+.pztv .wsg svg line,.pzph .wsp svg line{stroke-linecap:round;stroke-width:.8;opacity:.55}
+.pztv .wsg svg line.at{opacity:.28;stroke-width:.7}
+.pztv .wsg svg line.new{stroke-dasharray:1.02;animation:wsdraw .55s ease-out}
+.pzph .wsp svg line.new{animation:wsdraw .4s ease-out;stroke-dasharray:1.02}
+@keyframes wsdraw{0%{stroke-dashoffset:1.02;opacity:1}100%{stroke-dashoffset:0}}
+.pztv .wsg.done i{animation:xwwave .7s calc(var(--n,0)*60ms) ease-out both}
 .pztv .pzside{position:absolute;right:56px;top:56px;width:800px;display:flex;flex-direction:column;gap:18px}
 .pztv .pzttl{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:66px;line-height:1;color:#FFC1DA;text-shadow:0 6px 0 #10152E}
 .pztv .pzsub{font-size:30px;font-weight:900;color:#E6ECFF;margin-top:-4px;display:flex;justify-content:space-between}
@@ -74,12 +77,53 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
 .pzph{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .pzph .pzpill{padding:10px 12px;border-radius:14px;background:#F4F0FA;font-weight:900;text-align:center;font-size:17px;display:flex;justify-content:space-between;gap:8px}
 .pzph .pzpill.go{background:#FFC1DA}
-.pzph .wsp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:6px;border-radius:14px;background:#FFFDF6;border:3px solid #1E2233;touch-action:none;user-select:none;-webkit-user-select:none;position:relative}
-.pzph .wsp i{aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:clamp(14px,4.6vw,22px);color:#1E2233;border-radius:50%;background:var(--bg,transparent)}
-.pzph .wsp i.sel{background:#FFE070!important}
-.pzph .wsl{display:flex;flex-wrap:wrap;gap:6px}
-.pzph .wsl span{padding:5px 10px;border-radius:12px;background:#EEF0F8;font-weight:900;font-size:14px;letter-spacing:1px}
-.pzph .wsl span.f{background:var(--pc);text-decoration:line-through;opacity:.8}
+.pzph .wsp{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0;padding:6px;border-radius:18px;background:#FFFDF6;border:3px solid #1E2233;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;width:min(100%,56vh);margin:0 auto;box-sizing:border-box}
+.pzph .wsp i{position:relative;z-index:1;aspect-ratio:1;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:clamp(14px,min(4.8vw,2.7vh),23px);color:#1E2233}
+.pzph .wsp i.sel{font-size:clamp(17px,min(6vw,3.4vh),29px)}
+.pzph .wsp svg{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);pointer-events:none}
+.pzph .wsp svg.mine line{opacity:.75}
+.pzph .wstop{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;background:#F2559A;color:#fff}
+.pzph .wstop em{font-style:normal;flex:none;width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:30px;line-height:1}
+.pzph .wstop div{flex:1;min-width:0}
+.pzph .wstop b{display:block;font-size:22px;line-height:1.1;font-weight:600}
+.pzph .wstop span{font-size:15px;font-weight:600}
+.pzph .pzclock{flex:none;font-style:normal;font-weight:600;font-size:22px;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.22)}
+.pzph .pzclock.low{background:#fff;color:#C2337A}
+.pzph .wsline{min-height:22px;text-align:center;font-size:15px;font-weight:600;color:#6B5A68}
+.pzph .wsline b{color:#C2337A;font-weight:600;font-size:17px}
+.pzph .wsline b.yes{color:color-mix(in srgb,var(--pc) 70%,#000)}
+.pzph .wsl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:6px}
+.pzph .wsl span{padding:clamp(3px,.8vh,9px) 10px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(176,74,122,.12);color:#2A2D3A;font-weight:600;font-size:clamp(15px,2.2vh,19px);letter-spacing:1.5px;text-align:center}
+.pzph .wsl span.f{background:color-mix(in srgb,var(--pc) 45%,#fff);text-decoration:line-through;box-shadow:none}
+.pzph .wsme{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:17px;font-weight:600;color:#2A2D3A}
+.pzph .wsme b{font-size:26px;color:#C2337A}
+.pzph .wsme em{font-style:normal;color:#C2337A}
+.pzph .wsme em::before{content:'· '}
+@media (max-height:700px){.pzph .wsme{display:none}.pzph .wsl{grid-template-columns:repeat(3,1fr)}.pzph .wsl span{font-size:13px;letter-spacing:.5px;padding:4px 2px}}
+.pztv .pzclock{flex:none;padding:14px 24px;border-radius:26px;background:#fff;color:#2A2D3A;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:54px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px rgba(60,20,50,.18)}
+.pztv .pzclock.low{background:#C2337A;color:#fff}
+@media (prefers-reduced-motion:no-preference){.pztv .pzclock.low,.pzph .pzclock.low{animation:wsbeat 1s ease-in-out infinite}.pzph .wsp.no{animation:xwshake .35s}.pzph .wsline b.yes{display:inline-block;animation:xwok .45s ease-out}}
+@keyframes wsbeat{50%{transform:scale(1.08)}}
+.pztv.ws .wshead{display:flex;align-items:center;gap:24px}
+.pztv.ws .wshead>em{font-style:normal;flex:none;width:130px;height:130px;border-radius:34px;background:#fff;display:grid;place-items:center;font-size:92px;line-height:1;box-shadow:0 8px 24px rgba(60,20,50,.18)}
+.pztv.ws .wshead>div{flex:1;min-width:0}
+html.tv .pztv.ws .pzttl{color:#C2337A;text-shadow:none;font-size:66px;white-space:nowrap}
+.pztv.ws .wsbar{position:relative;height:46px;margin-top:12px;border-radius:23px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 3px #F6BAD3}
+.pztv.ws .wsbar i{position:absolute;inset:0;background:#FFB3D1;transform-origin:left;transform:scaleX(var(--f));transition:transform .5s}
+.pztv.ws .wsbar span{position:relative;display:block;text-align:center;font-size:30px;line-height:46px;font-weight:600;color:#2A2D3A}
+.pztv.ws .pzpl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pztv.ws .pzpl.n1{grid-template-columns:1fr}
+.pztv.ws .pzpl:is(.n3,.n5){grid-template-columns:repeat(6,1fr)}
+.pztv.ws .pzpl:is(.n3,.n5) .pzp{grid-column:span 2}
+.pztv.ws .pzpl.n5 .pzp:nth-child(n+4){grid-column:span 3}
+.pztv.ws .pzp b{flex:1;max-width:none}
+.pztv.ws .pzp{position:relative}
+.pztv.ws .pzpl:is(.n1,.n2) .pzp b{font-size:42px}
+:root .pztv.ws .pzpl:is(.n1,.n2) .pzp .av{width:88px!important;height:88px!important}
+.pztv.ws .pzp.most::after{content:'Most';position:absolute;left:12px;top:-14px;padding:2px 12px 3px;border-radius:14px;background:#C2337A;color:#fff;font-size:22px;font-weight:600}
+.pztv.ws .wsw div{display:flex;align-items:center;justify-content:space-between;font-size:42px}
+.pztv.ws .wsw div .av{width:46px!important;height:46px!important;border-radius:50%;background:#fff;overflow:hidden;flex:none}
+.pztv.ws .pzmsg b{color:#C2337A;letter-spacing:3px}
 .pzph .xwp{display:grid;gap:3px;margin:0 auto;padding:6px;border-radius:12px;background:#1E2233;width:min(100%,43vh);box-sizing:border-box}
 .pzph .xwp i,.pzph .xwp button{aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:6px;background:#fff;display:grid;place-items:center;font-style:normal;font-family:inherit;font-weight:900;font-size:clamp(20px,7vw,32px);line-height:1;color:var(--pc,#1E2233);position:relative;touch-action:manipulation}
 .pzph .xwp i{background:transparent}
@@ -101,9 +145,9 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
 .pzph h3{margin:6px 0 0;font-size:16px}
 .pzend{display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;text-align:center}.pzend b{font-size:30px;font-weight:900}.pzend span{font-size:17px;opacity:.8}
 `;
-  if (!document.getElementById('pzcss')) {
+  if (!document.getElementById('look-pzcss')) {
     const st = document.createElement('style');
-    st.id = 'pzcss';
+    st.id = 'look-pzcss';
     st.textContent = CSS;
     document.head.appendChild(st);
   }
@@ -147,52 +191,162 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
   }
   const players = (S, p) =>
     `<div class="pzpl">${p.P.map(s => `<div class="pzp" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`).join('')}</div>`;
+  /* one picture for each puzzle, by its theme */
+  const ART = {
+    food: '🌮',
+    breakfast: '🥞',
+    dessert: '🧁',
+    candy: '🍭',
+    fruit: '🍓',
+    veg: '🥕',
+    pizza: '🍕',
+    snacks: '🍿',
+    zoo: '🐼',
+    wild: '🦁',
+    farm: '🐮',
+    pets: '🐹',
+    dogs: '🐶',
+    birds: '🦜',
+    sea: '🐳',
+    bugs: '🐝',
+    beach: '🏖️',
+    camp: '🏕️',
+    sports: '⚽',
+    space: '🚀',
+    music: '🎸',
+    garden: '🌷',
+    weather: '🌈',
+    colors: '🎨',
+    jobs: '🧑‍🍳',
+    school: '🎒',
+  };
+  const midOf = (i, n) => [(i % n) + 0.5, Math.floor(i / n) + 0.5]; // the middle of a letter, counted in squares
+  const stroke = (from, to, n, col, cls = '') => {
+    const [x1, y1] = midOf(from, n),
+      [x2, y2] = midOf(to, n);
+    return `<line class="${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" pathLength="1"/>`;
+  };
+  const foundStrokes = (S, p) =>
+    p.words
+      .filter(w => p.found[w.w])
+      .map(w =>
+        stroke(
+          w.cells[0],
+          w.cells[w.cells.length - 1],
+          p.n,
+          colOf(S, p.found[w.w]),
+          p.last && p.last.w === w.w ? 'new' : '',
+        ),
+      )
+      .join('');
+  /* the signs over the board: a long word, a run of words, half a minute left, the finished puzzle */
+  const seen = { gid: null, k: 0, low: false, done: false };
+  function wsMoments(S, p) {
+    if (!L.moment) return;
+    if (seen.gid !== p.gid) Object.assign(seen, { gid: p.gid, k: p.last ? p.last.k : 0, low: false, done: false });
+    const at = L.onePhone ? { x: 50, y: 40 } : { x: 28, y: 50 },
+      name = s => (S.names || {})[s] || s,
+      left = Object.keys(p.found).length < p.words.length;
+    if (p.phase === 'solved' && !seen.done) {
+      seen.done = true;
+      const top = Math.max(...p.P.map(s => p.scores[s])),
+        first = p.P.filter(s => p.scores[s] === top);
+      L.moment({
+        ...at,
+        key: `${p.gid}:done`,
+        seat: first.length === 1 ? first[0] : '',
+        word: 'Every word found!',
+        note:
+          p.P.length === 1
+            ? 'Puzzle finished'
+            : first.length === 1
+              ? `${name(first[0])} has the most`
+              : 'It ends in a tie',
+        ms: 2500,
+      });
+      return;
+    }
+    if (p.phase !== 'play') return;
+    if (p.last && p.last.k !== seen.k) {
+      seen.k = p.last.k;
+      const { by, w } = p.last,
+        run = (p.row && p.row.n) || 1;
+      if (run >= 3 && p.P.length > 1)
+        L.moment({
+          ...at,
+          key: `${p.gid}:${p.last.k}`,
+          seat: by,
+          word: `${run} in a row!`,
+          note: `${name(by)} found ${w}`,
+          ms: 1700,
+        });
+      else if (w.length >= 8)
+        L.moment({ ...at, key: `${p.gid}:${p.last.k}`, seat: by, word: `${w}!`, note: 'What a long one', ms: 1700 });
+      else if (left && Object.keys(p.found).length === p.words.length - 1)
+        L.moment({ ...at, key: `${p.gid}:${p.last.k}`, word: 'One word left!', tone: 'plain', ms: 1700 });
+    }
+  }
+  /* half a minute before the end the clock turns red, once a minute has gone by it has no reason to redraw */
+  setInterval(() => {
+    const S = L.state,
+      p = S && S.key === 'tvws' && S.pub;
+    if (!p || p.phase !== 'play' || S.paused) return;
+    const ms = p.dl - (L.now ? L.now() : Date.now());
+    document.querySelectorAll('.pztv .pzclock,.pzph .pzclock').forEach(e => e.classList.toggle('low', ms < 30000));
+    if (ms < 30000 && ms > 25000 && !seen.low && seen.gid === p.gid && document.querySelector('.pztv')) {
+      seen.low = true;
+      L.moment &&
+        L.moment({
+          key: `${p.gid}:low`,
+          word: '30 seconds left!',
+          tone: 'plain',
+          x: L.onePhone ? 50 : 28,
+          y: L.onePhone ? 40 : 50,
+          ms: 1700,
+        });
+    }
+  }, 500);
   function tvWs(el, S, p) {
     const n = p.n,
-      Z = 72,
-      ctr = i => [(i % n) * Z + Z / 2, Math.floor(i / n) * Z + Z / 2];
+      playing = p.phase === 'play',
+      hint = p.hint && playing ? midOf(p.hint.i, n) : null;
     const lines =
-      p.words
-        .filter(w => p.found[w.w])
-        .map(w => {
-          const [x1, y1] = ctr(w.cells[0]),
-            [x2, y2] = ctr(w.cells[w.cells.length - 1]);
-          return `<line class="${p.last && p.last.w === w.w ? 'new' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${colOf(S, p.found[w.w])}"/>`;
-        })
-        .join('') +
-      (p.hint && p.phase === 'play'
-        ? (([hx, hy]) => `<circle class="wshint" cx="${hx}" cy="${hy}" r="32"/>`)(ctr(p.hint.i))
-        : '') +
       (p.phase === 'end'
         ? p.words
             .filter(w => !p.found[w.w])
-            .map(w => {
-              const [x1, y1] = ctr(w.cells[0]),
-                [x2, y2] = ctr(w.cells[w.cells.length - 1]);
-              return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#B9B2C6"/>`;
-            })
+            .map(w => stroke(w.cells[0], w.cells[w.cells.length - 1], n, '#B9B2C6'))
             .join('')
-        : '');
+        : '') +
+      foundStrokes(S, p) +
+      (playing
+        ? Object.keys(p.at || {})
+            .map(s => stroke(p.at[s].s, p.at[s].e, n, colOf(S, s), 'at'))
+            .join('')
+        : '') +
+      (hint ? `<circle class="wshint" cx="${hint[0]}" cy="${hint[1]}" r=".45"/>` : '');
     const cells = p.grid
       .split('')
-      .map(c => `<i>${c}</i>`)
+      .map((c, i) => `<i${p.phase === 'solved' ? ` style="--n:${Math.floor(i / n) + (i % n)}"` : ''}>${c}</i>`)
       .join('');
-    const nf = Object.keys(p.found).length;
-    const msg =
-      p.phase === 'play'
-        ? p.hint
-          ? `Hint: <b style="color:#FFD447">${p.hint.w}</b> starts at the circle`
-          : p.last
-            ? `${nm(S, p.last.by)} found <b style="color:#FFD447">${p.last.w}</b>!`
-            : 'Drag across a word on your phone'
-        : '';
+    const nf = Object.keys(p.found).length,
+      most = Math.max(...p.P.map(s => p.scores[s]));
+    const msg = p.hint
+      ? `<div class="pzmsg">Hint: <b>${p.hint.w}</b> starts at the circle</div>`
+      : p.last
+        ? `<div class="pzmsg xwok">${L.av(p.last.by)}<b>${p.last.w}</b><span>${nm(S, p.last.by)} found it!</span></div>`
+        : '<div class="pzmsg">Drag across a word on your phone</div>';
+    const people = p.P.map(
+      s =>
+        `<div class="pzp${p.P.length > 1 && most && p.scores[s] === most ? ' most' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${p.scores[s]}</span></div>`,
+    ).join('');
     paint(
       el,
-      `<div class="pztv"><div class="pzst"><div class="pzbd"><div class="wsg"><svg viewBox="0 0 864 864">${lines}</svg>${cells}</div></div>
-      <div class="pzside"><div><div class="pzttl">Word Search</div><div class="pzsub"><span>${esc(p.theme)} · ${nf} of ${p.words.length} found</span>${p.phase === 'play' ? `<b data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div></div>${players(S, p)}
-      <div class="wsw">${p.words.map(w => `<div class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#fff'}">${w.w}</div>`).join('')}</div>${msg ? `<div class="pzmsg">${msg}</div>` : ''}</div></div></div>`,
+      `<div class="pztv ws"><div class="pzst"><div class="pzbd"><div class="wsg${p.phase === 'solved' ? ' done' : ''}">${cells}<svg viewBox="0 0 ${n} ${n}">${lines}</svg></div></div>
+      <div class="pzside"><div class="wshead"><em>${ART[p.about] || '🔎'}</em><div><div class="pzttl">${esc(p.theme)}</div><div class="wsbar"><i style="--f:${nf / p.words.length}"></i><span>${nf} of ${p.words.length} found</span></div></div>${playing ? `<b class="pzclock" data-pzdl="${p.dl}">${left(p.dl)}</b>` : ''}</div><div class="pzpl n${p.P.length}">${people}</div>
+      <div class="wsw">${p.words.map(w => `<div class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#fff'}">${w.w}${p.found[w.w] ? L.av(p.found[w.w]) : ''}</div>`).join('')}</div>${playing || p.phase === 'solved' ? msg : ''}</div></div></div>`,
     );
     fit(el);
+    wsMoments(S, p);
   }
   function tvXw(el, S, p) {
     const nums = {},
@@ -208,7 +362,9 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
         let typed = at.n;
         w.cells.forEach((c, j) => {
           const dot = !p.fill[c] && typed-- > 0;
-          mark[c] = (mark[c] || '') + `<u style="--oc:${colOf(S, s)}"></u>${dot ? `<em style="--oc:${colOf(S, s)}"></em>` : ''}${j ? '' : L.av(s)}`;
+          mark[c] =
+            (mark[c] || '') +
+            `<u style="--oc:${colOf(S, s)}"></u>${dot ? `<em style="--oc:${colOf(S, s)}"></em>` : ''}${j ? '' : L.av(s)}`;
         });
       }
     const lw = p.last && p.words.find(w => w.id === p.last.id),
@@ -222,7 +378,12 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     ).join('');
     const clue = w => {
       const on = busy[w.id];
-      return `<div class="c ${w.by ? 's' : on ? 'w' : ''}" style="--pc:${w.by ? colOf(S, w.by) : on ? colOf(S, on[0]) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span>${(on || []).slice(0, 2).map(s => L.av(s)).join('')}</div>`;
+      return `<div class="c ${w.by ? 's' : on ? 'w' : ''}" style="--pc:${w.by ? colOf(S, w.by) : on ? colOf(S, on[0]) : '#fff'}"><b>${w.n}</b><span>${esc(w.cl)}</span>${(
+        on || []
+      )
+        .slice(0, 2)
+        .map(s => L.av(s))
+        .join('')}</div>`;
     };
     let msg = '';
     if (done) msg = '<div class="pzmsg xwok"><b>Solved!</b></div>';
@@ -250,22 +411,28 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
   let drag = null;
   const X = { gid: null, pick: null, typed: {}, told: '', wrong: 0, bad: false }; // your crossword: the word you are on, letters typed by square
   function phWs(S, p, me) {
-    const own = {};
-    p.words.forEach(w => {
-      if (p.found[w.w]) w.cells.forEach(i => (own[i] = colOf(S, p.found[w.w])));
-    });
     const mine = p.scores[me] || 0,
-      nf = Object.keys(p.found).length;
-    return `<div class="pzpill go"><span>${esc(p.theme)} · you found ${mine}</span><span data-pzdl="${p.dl}">${left(p.dl)}</span></div>
-      <div class="wsp" data-pzg="1">${p.grid
+      nf = Object.keys(p.found).length,
+      place = p.P.filter(s => p.scores[s] > mine).length + 1,
+      hint = p.hint && midOf(p.hint.i, p.n),
+      missed = p.miss && p.miss[me] && p.miss[me] === p.k;
+    const line = missed
+      ? '<b>Not one of the words. Try again</b>'
+      : p.hint
+        ? `<b>Hint: ${p.hint.w} starts at the ring</b>`
+        : p.last && p.last.k === p.k
+          ? `<b class="yes" style="--pc:${colOf(S, p.last.by)}">${p.last.by === me ? 'You' : nm(S, p.last.by)} found ${p.last.w}!</b>`
+          : 'Drag across a word: across, down or slanted';
+    return `<div class="wstop"><em>${ART[p.about] || '🔎'}</em><div><b>${esc(p.theme)}</b><span>${nf} of ${p.words.length} found</span></div><i class="pzclock" data-pzdl="${p.dl}">${left(p.dl)}</i></div>
+      <div class="wsp${missed ? ' no' : ''}" data-pzg="1">${p.grid
         .split('')
-        .map(
-          (c, i) =>
-            `<i data-ci="${i}"${p.hint && p.hint.i === i ? ' class="hnt"' : ''} style="${own[i] ? `--bg:color-mix(in srgb,${own[i]} 55%,#fff)` : ''}">${c}</i>`,
-        )
-        .join('')}</div>
-      <div class="hs" style="text-align:center;font-size:13px">${p.miss && p.miss[me] && p.miss[me] === p.k ? '<b style="color:#C2185B">Not one of the words. Try again</b>' : p.hint ? `<b>Hint: ${p.hint.w} starts at the ringed letter</b>` : `Drag across a word: across, down or slanted. ${nf} of ${p.words.length} found`}</div>
-      <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>`;
+        .map((c, i) => `<i data-ci="${i}">${c}</i>`)
+        .join(
+          '',
+        )}<svg viewBox="0 0 ${p.n} ${p.n}">${foundStrokes(S, p)}${hint ? `<circle class="wshint" cx="${hint[0]}" cy="${hint[1]}" r=".44"/>` : ''}</svg><svg class="mine" viewBox="0 0 ${p.n} ${p.n}" style="--pc:${colOf(S, me)}"></svg></div>
+      <div class="wsline">${line}</div>
+      <div class="wsl">${p.words.map(w => `<span class="${p.found[w.w] ? 'f' : ''}" style="--pc:${p.found[w.w] ? colOf(S, p.found[w.w]) : '#eee'}">${w.w}</span>`).join('')}</div>
+      <div class="wsme"><b>${mine}</b><span>${mine === 1 ? 'word' : 'words'} for you</span>${p.P.length > 1 && nf ? `<em>${place}${['', 'st', 'nd', 'rd'][place] || 'th'} place</em>` : ''}</div>`;
   }
   const xwWord = p => p.words.find(w => w.id === X.pick);
   const xwBlanks = (p, w) => w.cells.filter(i => !p.fill[i]);
@@ -337,7 +504,8 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     } else if (at != null) {
       X.bad = false;
       X.typed[at] = v.key;
-      if (blanks.every(i => X.typed[i])) L.g('solve', { id: w.id, txt: w.cells.map(i => p.fill[i] || X.typed[i]).join('') });
+      if (blanks.every(i => X.typed[i]))
+        L.g('solve', { id: w.id, txt: w.cells.map(i => p.fill[i] || X.typed[i]).join('') });
     }
     L.buzz && L.buzz(8);
     G_XW.ph(el.parentNode, S);
@@ -364,7 +532,8 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     else if (e.key === 'Backspace') xwDo({ key: 'DEL' });
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') xwDo({ step: e.key === 'ArrowLeft' ? -1 : 1 });
   });
-  const xwBtn = (v, text, cls = '', more = '') => `<button class="${cls}" data-xw='${JSON.stringify(v)}' ${more}>${text}</button>`;
+  const xwBtn = (v, text, cls = '', more = '') =>
+    `<button class="${cls}" data-xw='${JSON.stringify(v)}' ${more}>${text}</button>`;
   function phXw(S, p, me) {
     xwSync(p, me);
     xwTell();
@@ -382,12 +551,22 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
       if (p.block.includes(i)) return '<i></i>';
       const cls = [w.cells.includes(i) && 'hi', i === now && 'now', others[i] && 'oth'].filter(Boolean).join(' '),
         col = p.cellBy[i] ? `--pc:color-mix(in srgb,${colOf(S, p.cellBy[i])} 75%,#000);` : '';
-      return xwBtn({ cell: i }, `${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || X.typed[i] || ''}`, cls, `style="${col}${others[i] ? `--oc:${others[i]}` : ''}"`);
+      return xwBtn(
+        { cell: i },
+        `${nums[i] ? `<small>${nums[i]}</small>` : ''}${p.fill[i] || X.typed[i] || ''}`,
+        cls,
+        `style="${col}${others[i] ? `--oc:${others[i]}` : ''}"`,
+      );
     }).join('');
     const keys = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
-      .map((row, r) => `<div>${[...row].map(k => xwBtn({ key: k }, k)).join('')}${r === 2 ? xwBtn({ key: 'DEL' }, 'Delete', 'wide') : ''}</div>`)
+      .map(
+        (row, r) =>
+          `<div>${[...row].map(k => xwBtn({ key: k }, k)).join('')}${r === 2 ? xwBtn({ key: 'DEL' }, 'Delete', 'wide') : ''}</div>`,
+      )
       .join('');
-    const head = X.bad ? `${esc((p.wrong[me] || {}).txt || 'That')} isn't it. Try again` : `${w.n} ${w.d ? 'Down' : 'Across'} · ${w.len} letters`;
+    const head = X.bad
+      ? `${esc((p.wrong[me] || {}).txt || 'That')} isn't it. Try again`
+      : `${w.n} ${w.d ? 'Down' : 'Across'} · ${w.len} letters`;
     return `<div class="xwp${X.bad ? ' bad' : ''}" style="grid-template-columns:repeat(${p.C},1fr)">${grid}</div>
       <div class="xwbar">${xwBtn({ step: -1 }, '‹', '', 'aria-label="Previous clue"')}<span><b>${head}</b>${esc(w.cl)}</span>${xwBtn({ step: 1 }, '›', '', 'aria-label="Next clue"')}</div>
       <div class="xwkeys">${keys}</div>`;
@@ -422,11 +601,21 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     return Array.from({ length: Ln }, (_, i) => (r0 + sr * i) * n + c0 + sc * i);
   }
   function showSel(cells) {
+    const over = document.querySelector('.wsp svg.mine');
     document.querySelectorAll('.wsp i.sel').forEach(e => e.classList.remove('sel'));
+    if (!over) return;
+    over.innerHTML = cells && cells.length ? stroke(cells[0], cells[cells.length - 1], 12, 'var(--pc)') : '';
     (cells || []).forEach(i => {
       const e = document.querySelector(`.wsp [data-ci="${i}"]`);
       e && e.classList.add('sel');
     });
+  }
+  /* the big screen draws along with the finger, five times a second at most */
+  let told = 0;
+  function tellDrag() {
+    if (Date.now() - told < 200 || drag.cells.length < 2 || L.onePhone) return;
+    told = Date.now();
+    L.g('at', { s: drag.cells[0], e: drag.cells[drag.cells.length - 1] });
   }
   document.addEventListener(
     'pointerdown',
@@ -443,8 +632,12 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     if (!drag) return;
     const c = cellAt(e.clientX, e.clientY);
     if (!c) return;
-    drag.cells = selLine(drag.a, +c.dataset.ci);
-    showSel(drag.cells);
+    const now = selLine(drag.a, +c.dataset.ci);
+    if (now[now.length - 1] === drag.cells[drag.cells.length - 1]) return;
+    drag.cells = now;
+    showSel(now);
+    tellDrag();
+    L.buzz && L.buzz(5);
   });
   const up = () => {
     if (!drag) return;
@@ -453,7 +646,7 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     if (d.cells.length > 1) {
       L.g('find', { s: d.cells[0], e: d.cells[d.cells.length - 1] });
       L.buzz && L.buzz(12);
-    }
+    } else if (told) L.g('at', {}); // let go without a word
     setTimeout(() => showSel(null), 250);
   };
   document.addEventListener('pointerup', up);
@@ -509,6 +702,11 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
         if (!p) return;
         if (!p.P.includes(me))
           return paint(el, `<div class="cxwait pzend"><b>Watch the TV</b><span>${TT[key]} is on</span></div>`);
+        if (key === 'tvws' && p.phase === 'solved')
+          return paint(
+            el,
+            `<div class="cxwait pzend">${L.fig(me, 'cheer')}<b>Every word found!</b><span>You found ${p.scores[me] || 0}</span></div>`,
+          );
         if (p.phase === 'end' || p.over) {
           const w = p.over && p.over.winner;
           return paint(
@@ -516,7 +714,7 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
             `<div class="cxwait pzend">${L.fig(me, w === me ? 'cheer' : 'happy')}<b>${w === me ? 'You win!' : w === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc((p.over && p.over.summary) || '')}</span></div>`,
           );
         }
-        const h = `<div class="pzph${key === 'tvxw' ? ' xw' : ''}"><h1 class="h" style="margin:0">${TT[key]}</h1>${key === 'tvws' ? phWs(S, p, me) : phXw(S, p, me)}</div>`;
+        const h = `<div class="pzph${key === 'tvxw' ? ' xw' : ''}">${key === 'tvws' ? '' : `<h1 class="h" style="margin:0">${TT[key]}</h1>`}${key === 'tvws' ? phWs(S, p, me) : phXw(S, p, me)}</div>`;
         paint(el, h);
         if (drag) showSel(drag.cells);
       },
@@ -544,7 +742,7 @@ html.tv:root .pztv.xw .xwc div.c{font-size:32px;line-height:1.08;padding:10px 14
     var st = document.createElement('style');
     st.id = 'ptc-puz';
     st.textContent =
-      '.pztv .wshint{fill:none;stroke:#F2559A;stroke-width:7px;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pzph .wsp i.hnt{box-shadow:inset 0 0 0 3px #F2559A}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';
+      '.pztv .wshint,.pzph .wshint{fill:none;stroke:#F2559A;stroke-width:.1;transform-box:fill-box;transform-origin:center;animation:ptcring 1.1s ease-in-out infinite}@keyframes ptcring{50%{transform:scale(1.14)}}.pztv .xwc div.c.s,.pztv .wsw div.f{background:color-mix(in srgb,var(--pc) 45%,#fff)!important;color:#1E2233!important}.pztv .pzp{background:#fff!important;color:#2A2D3A}.pztv .pzp span{color:#C2337A!important}';
     (document.head || document.documentElement).appendChild(st);
   } catch (error) {
     report(error);
