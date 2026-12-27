@@ -87,10 +87,11 @@ function end(st, ctx, w, how) {
   st.scores = Object.fromEntries(st.P.map(s => [s, s === w ? 1 : 0]));
   const nm = s => (ctx.names || {})[s] || s,
     sec = s => CAST[st.cast[st.secret[s]]][1];
-  const sum =
-    how === 'right'
-      ? `${nm(w)} guessed ${sec(other(st, w))} in ${st.asked.filter(x => x.by === w).length} questions`
-      : `${nm(other(st, w))} guessed wrong. It was ${sec(w)}`;
+  const asks = st.asked.filter(x => x.by === w).length,
+    sum =
+      how === 'right'
+        ? `${nm(w)} guessed ${sec(other(st, w))} in ${asks} question${asks === 1 ? '' : 's'}`
+        : `${nm(other(st, w))} guessed wrong. It was ${sec(w)}`;
   const hl =
     how === 'right' ? [{ s: w, t: 'Questions asked', v: String(st.asked.filter(x => x.by === w).length) }] : [];
   ctx.finish(w, sum, hl);

@@ -120,15 +120,15 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(255,220,170,.16),rgba(40,20,5,.6) 78%)}
 .gwtv .gwtitle{position:absolute;left:0;right:0;top:18px;text-align:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:76px;color:#FFC1DA;text-shadow:0 6px 0 #2A2035}
 .gwtv .gwturn{position:absolute;left:0;right:0;top:114px;text-align:center;font-size:38px;font-weight:900;color:#FFF3DA;text-shadow:0 3px 0 rgba(0,0,0,.4)}
-.gwtv .gwb{position:absolute;top:170px;width:780px;display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .4s}
+.gwtv .gwb{position:absolute;top:132px;width:780px;display:flex;flex-direction:column;align-items:center;gap:16px;transition:transform .4s}
 .gwtv .gwb.l{left:60px;align-items:flex-start}.gwtv .gwb.r{right:60px;align-items:flex-end}
 .gwtv .gwb.on{transform:translateY(-6px)}
 .gwtv .gwfr{position:relative;width:100%;padding:26px 24px 34px;border-radius:34px;background:linear-gradient(170deg,color-mix(in srgb,var(--pc) 92%,#fff),color-mix(in srgb,var(--pc) 70%,#000));border:6px solid #2A2035;box-shadow:0 12px 0 #2A2035,0 30px 50px rgba(0,0,0,.45)}
 .gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #2A2035,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)}
 .gwtv .gwgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 14px}
-.gwtv .gwt{position:relative;height:118px;perspective:500px}
+.gwtv .gwt{position:relative;height:128px;perspective:500px}
 .gwtv .gwt i{position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,#FDFBF5,#E6DFD0);border:4px solid #2A2035;box-shadow:inset 0 -10px 0 rgba(0,0,0,.08);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.4,1.5,.5,1),opacity .45s;display:grid;place-items:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:48px;color:color-mix(in srgb,var(--pc) 70%,#2A2035)}
-.gwtv .gwt.dn i{transform:rotateX(-78deg);opacity:.75;background:#CFC6B4}
+.gwtv .gwt.dn i{transform:rotateX(-78deg);color:transparent}
 .gwtv .gwt.dn i::after{content:"";}
 .gwtv .gwt::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-8px;height:10px;border-radius:5px;background:rgba(42,32,53,.55)}
 .gwtv .gwwho{display:flex;align-items:center;gap:18px;padding:12px 26px 12px 14px;border-radius:999px;background:rgba(30,20,10,.7);border:4px solid var(--pc)}
@@ -136,23 +136,30 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwtv .gwwho b{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:52px}
 .gwtv .gwwho span{font-size:44px;font-weight:900;color:#FFC1DA;margin-left:14px}
 .gwtv .gwmid{position:absolute;left:870px;right:870px;top:240px;display:flex;flex-direction:column;align-items:center;gap:16px}
-.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;width:750px;box-sizing:border-box;padding:22px 34px;border-radius:30px;background:linear-gradient(180deg,#2A2035,#1d1626);border-bottom:8px solid #F2559A;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.gwtv .gwq{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;width:1240px;min-height:156px;box-sizing:border-box;padding:16px 40px 16px 24px;border-radius:40px;background:#fff;display:flex;align-items:center;gap:28px;box-shadow:0 0 0 7px var(--pc,#F2559A),0 20px 40px rgba(0,0,0,.4)}
+.gwtv .gwq>p{flex:1;margin:0;min-width:0}
+:root .gwtv .gwq>.av{width:122px!important;height:122px!important;flex:none;border-radius:50%;border:0!important;box-shadow:0 0 0 6px var(--pc)!important;background:#fff}
+.gwtv .gwq .nx{flex:none;max-width:330px;padding:12px 24px;border-radius:24px;background:#FFE7F1;color:#A81E5E;font-size:30px;line-height:1.15;font-weight:700;text-align:center}
 .gwtv .gwq small{display:block;font-size:28px;font-weight:900;color:#CFC3FF}
-.gwtv .gwq b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:50px;line-height:1.1;margin-top:6px}
+.gwtv .gwq b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:60px;line-height:1.08;margin-top:4px}.gwtv .gwq b.lg{font-size:46px}
 .gwtv .gwq .ans{display:inline-block;margin-left:16px;padding:4px 26px;border-radius:18px;font-size:54px;color:#fff;animation:gwpop .5s cubic-bezier(.2,1.6,.4,1)}
 .gwtv .gwq .ans.y{background:#22A45D}.gwtv .gwq .ans.n{background:#E5484D}
 @keyframes gwpop{0%{transform:scale(.3)}}
-.gwtv .gwstamp{position:absolute;left:845px;top:640px;width:230px;height:230px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif;font-weight:700;font-size:92px;color:#fff;border:10px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-8deg);z-index:3}
+.gwtv .gwstamp{position:absolute;left:850px;top:548px;width:220px;height:220px;border-radius:50%;display:grid;place-items:center;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif;font-weight:700;font-size:92px;color:#fff;border:10px solid #fff;box-shadow:0 14px 34px rgba(0,0,0,.45);transform:rotate(-8deg);z-index:3}
 .gwtv .gwstamp.y{background:#22A45D}.gwtv .gwstamp.n{background:#E5484D}.gwtv .gwstamp.q{background:#2A2D3A;font-size:140px;transform:none;animation:gwthink .8s ease-in-out infinite alternate}.gwtv .gwstamp.new{animation:gwst .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes gwst{0%{transform:scale(2.4) rotate(14deg);opacity:0}60%{opacity:1;transform:scale(.92) rotate(-10deg)}100%{transform:rotate(-8deg)}}@keyframes gwthink{to{transform:translateY(-10px)}}
-.gwtv .gwhist{position:absolute;left:845px;width:230px;top:190px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.gwtv .gwhist{position:absolute;left:845px;width:230px;top:140px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .gwtv .gwhist span{text-align:center;font-size:27px;font-weight:900;padding:8px 16px;border-radius:16px;background:rgba(30,20,10,.72);border:3px solid var(--pc)}
 .gwtv .gwhist em{font-style:normal;margin-left:8px;color:#9BF0B5}.gwtv .gwhist em.n{color:#FFA3A6}
-.gwtv .gwend{position:absolute;left:50%;top:160px;transform:translateX(-50%);display:flex;gap:60px;align-items:flex-end}
-.gwtv .gwend div{text-align:center}
-.gwtv .gwend img{width:300px;height:330px;object-fit:cover;border-radius:24px;border:8px solid var(--pc);background:#fff;box-shadow:0 14px 0 #2A2035}
-.gwtv .gwend b{display:block;font-size:36px;margin-top:14px}
-.gwtv .gwend small{display:block;font-size:26px;font-weight:800;color:#CFC3FF}
+.gwtv .gwend{position:absolute;top:150px;width:470px;text-align:center;perspective:1600px}.gwtv .gwend.l{left:90px}.gwtv .gwend.r{right:90px}
+.gwtv .gwend>div{position:relative;height:540px;transform-style:preserve-3d;animation:gwturnup .8s cubic-bezier(.3,1.3,.5,1) both;animation-delay:var(--fd,.2s)}@keyframes gwturnup{0%{transform:rotateY(180deg)}}
+.gwtv .gwend>div>*{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border-radius:40px;border:12px solid var(--pc);backface-visibility:hidden;box-shadow:0 16px 34px rgba(0,0,0,.45)}
+.gwtv .gwend img{object-fit:cover;background:#fff}
+.gwtv .gwend i{transform:rotateY(180deg);display:grid;place-items:center;background:linear-gradient(180deg,#FDFBF5,#E6DFD0);color:var(--pc);font:400 260px "Lavi Display",ui-rounded,sans-serif}
+.gwtv .gwend b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:70px;line-height:1.05;margin-top:22px}
+.gwtv .gwend small{display:block;font-size:34px;font-weight:700}
+.gwtv .gwend u{display:block;width:max-content;max-width:520px;margin:14px -25px 0;padding:10px 22px;border-radius:20px;background:#fff;color:#2A2D3A;font-size:26px;line-height:1.2;font-weight:600;text-decoration:none}
+.gwtv .gwsum{position:absolute;left:600px;right:600px;top:150px;text-align:center;font:400 62px/1.1 "Lavi Display",ui-rounded,sans-serif;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35)}
 
 .gwph{display:flex;flex-direction:column;gap:10px;padding-bottom:96px}
 .gwph .gwtop{display:flex;align-items:center;gap:12px}
@@ -167,7 +174,9 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwph .gwf{position:relative;border:3px solid #2A2035;border-radius:12px;background:#fff;padding:0;overflow:hidden;aspect-ratio:.82;font:inherit}
 .gwph .gwf img{width:100%;height:84%;object-fit:cover;display:block}
 .gwph .gwf span{display:block;font-size:11px;font-weight:900;line-height:16%;height:16%;display:grid;place-items:center;background:#2A2035;color:#fff}
-.gwph .gwf.dn{opacity:.25;filter:grayscale(1)}
+.gwph .gwf{transform-origin:50% 100%}.gwph .gwf.dn{transform:perspective(400px) rotateX(-48deg);opacity:.42;filter:grayscale(1)}
+.gwph .gwpill em{display:inline-block;margin-left:4px;padding:1px 12px 2px;border-radius:99px;background:#1E8E4E;color:#fff;font-style:normal}.gwph .gwpill em.n{background:#D32F3D}
+html:root:root .gwsh .gwyn .btn.yes{background:#1E8E4E!important;color:#fff!important}html:root:root .gwsh .gwyn .btn.no{background:#D32F3D!important;color:#fff!important}html:root:root .gwsh .gwyn .btn{min-height:68px;font-size:26px}
 .gwph .gwf.pick{outline:4px solid #E5484D;outline-offset:1px}
 .gwph .gwdock{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);box-shadow:0 -6px 20px rgba(0,0,0,.12);z-index:20}
 .gwph .gwdock .btn{flex:1;margin:0}
@@ -179,8 +188,8 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
 .gwsh .gwqs button{font:inherit;font-weight:800;font-size:14px;padding:10px 4px;border-radius:12px;border:2px solid #d9d2f0;background:#F7F4FF;color:#2A2035}
 .gwsh .gwqs button:disabled{opacity:.6}.gwsh .gwqs em{display:block;font-style:normal;font-size:11px;color:#1E8E4E}.gwsh .gwqs em.n{color:#C9262C}
 .gwsh .gwown .gwaskb{margin:0;flex:none;width:auto;padding:0 20px}.gwsh .gwown{display:flex;gap:8px;margin-top:12px}.gwsh .gwown input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid #d9d2f0}
-.gwsh .gwask{font-size:22px;font-weight:900;text-align:center;margin:6px 0 12px}
-.gwsh .gwcard{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:14px}.gwsh .gwcard img{width:70px;height:78px;object-fit:cover;border-radius:12px;border:3px solid #2A2035}
+.gwsh .gwask{font-size:28px;line-height:1.15;font-weight:900;text-align:center;margin:6px 0 12px}
+.gwsh .gwcard{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:14px}.gwsh .gwcard img{width:104px;height:116px;object-fit:cover;border-radius:12px;border:3px solid #2A2035}
 .gwsh .gwyn{display:flex;gap:10px}.gwsh .gwyn .btn{flex:1;margin:0;font-size:20px}.gwsh .gwyn .yes{background:#22A45D;color:#fff}.gwsh .gwyn .no{background:#E5484D;color:#fff}
 `;
   if (!document.getElementById('gwcss')) {
@@ -228,30 +237,38 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     if (p.phase === 'end') {
       const sec = p.secrets || {},
         w = p.over && p.over.winner;
-      const slip = (p.slips || []).length
-        ? `<div class="gwq" style="bottom:56px"><small>Oops</small><b style="font-size:36px">${p.slips.map(x => `${nm(S, x.by)} said ${x.a ? 'Yes' : 'No'} to “${esc(QS[x.q])}”`).join('<br>')}</b></div>`
-        : `<div class="gwq"><small>${p.guess ? `${nm(S, p.guess.by)} guessed ${nmC(p.cast[p.guess.i])}` : ''}</small><b>${w ? nm(S, w) + ' wins!' : 'Game over'}</b></div>`;
+      const gs = p.guess;
+      if (el.__end !== p.gid) {
+        el.__end = p.gid;
+        el.__endT = now;
+      }
+      const card = (s, side, i) => {
+        const oops = (p.slips || []).filter(x => x.by === s),
+          c = p.cast[sec[s]];
+        return `<div class="gwend ${side}" style="--pc:${colOf(S, s)};--fd:${Math.round(i * 500 + 250 - (now - el.__endT)) / 1000}s"><div><img src="${img(c)}" alt=""><i>?</i></div><b>${nmC(c)}</b><small>${nm(S, s)}’s person</small>${oops.length ? `<u>Oops, ${nm(S, s)} said ${oops[0].a ? 'Yes' : 'No'} to “${esc(QS[oops[0].q])}”${oops.length > 1 ? ` and ${oops.length - 1} more` : ''}</u>` : ''}</div>`;
+      };
       return fit(
         el,
         paint(
           el,
-          `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div><div class="gwend">${p.P.map(s => `<div style="--pc:${colOf(S, s)}"><img src="${img(p.cast[sec[s]])}" alt=""><b>${nmC(p.cast[sec[s]])}</b><small>${nm(S, s)}’s person</small></div>`).join('')}</div>${slip}</div></div>`,
+          `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${card(a, 'l', 0)}${card(b, 'r', 1)}<div class="gwsum">${gs ? `${nm(S, gs.by)} guessed ${nmC(p.cast[gs.i])}${gs.ok ? '!' : '. Wrong!'}` : w ? nm(S, w) + ' wins!' : 'Game over'}</div></div></div>`,
         ),
       );
     }
     let q = '';
+    const op = s => p.P.find(x => x !== s),
+      box = (s, small, big, next) =>
+        `<div class="gwq" style="--pc:${colOf(S, s)}">${L.av(s)}<p><small>${small}</small><b class="${big.replace(/<.*/, '').length > 22 ? 'lg' : ''}">${big}</b></p>${next ? `<span class="nx">${next}</span>` : ''}</div>`;
     if (p.pend)
-      q = `<div class="gwq"><small>${nm(S, p.pend.by)} asks ${nm(
-        S,
-        p.P.find(x => x !== p.pend.by),
-      )}</small><b>${qL(p.pend)}</b></div>`;
+      q = box(p.pend.by, `${nm(S, p.pend.by)} asks`, qL(p.pend), `${nm(S, op(p.pend.by))} answers on their phone`);
     else if (p.last)
-      q = `<div class="gwq"><small>${nm(S, p.last.by)} asked “${qL(p.last)}”</small><b>${nm(
-        S,
-        p.P.find(x => x !== p.last.by),
-      )} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.__ak !== 'a' + p.k ? now : el.__akT || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span></b></div>`;
-    else
-      q = `<div class="gwq"><small>Ask yes or no questions on your phone</small><b>Who is ${nm(S, p.turn === a ? b : a)}’s person?</b></div>`;
+      q = box(
+        op(p.last.by),
+        `${nm(S, p.last.by)} asked “${qL(p.last)}”`,
+        `${nm(S, op(p.last.by))} says<span class="ans ${p.last.a ? 'y' : 'n'}"${now - (el.__ak !== 'a' + p.k ? now : el.__akT || 0) < 510 ? '' : ' style="animation:none"'}>${p.last.a ? 'Yes' : 'No'}</span>`,
+        `${nm(S, p.turn)}’s turn to ask or guess`,
+      );
+    else q = box(p.turn, `${nm(S, p.turn)} goes first`, `Who is ${nm(S, op(p.turn))}’s person?`, 'Ask on your phone');
     const ak = p.last ? 'a' + p.k : 0;
     if (el.__ak !== ak) el.__akT = now;
     const akE = now - (el.__akT || 0),
@@ -270,21 +287,15 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     el.__ak = ak;
     const H = (p.asked || [])
       .filter(x => x.a != null)
-      .slice(-7)
+      .slice(-5)
       .map(
         x =>
           `<span style="--pc:${colOf(S, x.by)}">${qS(x)}<em class="${x.a ? '' : 'n'}">${x.a ? 'Yes' : 'No'}</em></span>`,
       )
       .join('');
-    const turn = p.pend
-      ? `${nm(
-          S,
-          p.P.find(x => x !== p.pend.by),
-        )} is answering on their phone`
-      : `${nm(S, p.turn)}’s turn: ask a question or guess`;
     paint(
       el,
-      `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div><div class="gwturn">${turn}</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${stamp}${q}</div></div>`,
+      `<div class="gwtv"><div class="gwst"><div class="gwtitle">Guess Who?</div>${board(a, 'l')}${board(b, 'r')}<div class="gwhist">${H}</div>${stamp}${q}</div></div>`,
     );
     fit(el);
     if (fell)
@@ -333,17 +344,13 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     } else if (my) {
       pc = 'go';
       pb = U.guess ? (U.pick != null ? `Guess ${nmC(p.cast[U.pick])}?` : 'Tap who you think it is') : 'Your turn';
-      ps = U.guess
-        ? 'A wrong guess loses'
-        : p.last && p.last.by === me
-          ? `${nm(S, op)} said ${p.last.a ? 'Yes' : 'No'} · flip down faces that don’t fit`
-          : 'Ask a question or guess';
+      ps = U.guess ? 'A wrong guess loses the game' : 'Ask a question, or guess who it is';
     } else {
-      pb = `${nm(S, op)}’s turn`;
-      ps =
-        p.last && p.last.by === me
-          ? `${nm(S, op)} said ${p.last.a ? 'Yes' : 'No'} to “${qL(p.last)}” · flip down faces that don’t fit`
-          : 'Flip faces while you wait';
+      const heard = p.last && p.last.by === me;
+      pb = heard
+        ? `${qL(p.last)} <em class="${p.last.a ? '' : 'n'}">${p.last.a ? 'Yes' : 'No'}</em>`
+        : `${nm(S, op)}’s turn`;
+      ps = heard ? 'Now tap the faces it can’t be, to flip them down' : 'You can flip faces while you wait';
     }
     const faces = p.cast
       .map(
@@ -387,6 +394,14 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
       el,
       `<div class="gwph"><div class="gwtop"><div class="gwme"><img src="${img(p.cast[mine])}" alt=""><div><small>Your person</small><b>${nmC(p.cast[mine])}</b></div></div><div class="gwopp">${nm(S, op)}<br>${p.up[op]} left</div></div><div class="gwpill ${pc}"><b>${pb}</b><small>${ps}</small></div>${log}<div class="gwfaces">${faces}</div>${dock}${sh}</div>`,
     );
+    /* the face that was just tapped folds over; a redraw in the middle carries on where it was */
+    const fc = U.fl && performance.now() - U.fl.t < 380 && el.querySelectorAll('.gwf')[U.fl.i];
+    if (fc && fc.animate && !U.guess) {
+      const up = !fc.classList.contains('dn'),
+        F = [{ transform: 'perspective(400px) rotateX(0)', opacity: 1, filter: 'none' }, {}];
+      fc.animate(up ? F.reverse() : F, { duration: 380, easing: 'cubic-bezier(.4,1.4,.5,1)' }).currentTime =
+        performance.now() - U.fl.t;
+    }
     const i2 = document.getElementById('gwown');
     if (i2 && keep && !i2.value) {
       i2.value = keep;
@@ -456,6 +471,7 @@ html.ingame:has(.gwtv) .tvtop,html.ingame:has(.gwtv) #host,html.ingame:has(.gwtv
     }
     if (v.a === 'flip') {
       b.classList.toggle('dn');
+      U.fl = { i: v.i, t: performance.now() };
       L.g('flip', { i: v.i });
       L.buzz && L.buzz(8);
       return;

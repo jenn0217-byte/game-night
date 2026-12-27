@@ -218,6 +218,41 @@ const fsStack = (r, p, k, fresh) =>
   `<span class="fstack${fresh ? ' fresh' : ''}" style="--i:${k}" aria-label="Book of ${r}s"><b>${r}</b></span>`;
 /* first-time hint capsule: shown once per phone, never again */
 let FSHINT = null;
+/* koi swim round the pond. Their clock is the page's own, so a redraw never makes them jump */
+function fsSwim(pond) {
+  if (!pond || !pond.animate || pond.querySelector('.fkoi')) return;
+  const w = pond.clientWidth,
+    h = pond.clientHeight,
+    side = Math.min(w, h * 0.855);
+  if (h < 150) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const [color, a, b, sec, back, at] of [
+    [0, 0.33, 0.34, 21, 0, 0],
+    [1, 0.24, 0.25, 17, 1, 0.4],
+    [2, 0.29, 0.37, 26, 0, 0.6],
+  ]) {
+    const f = document.createElement('span'),
+      rx = side * a,
+      ry = (side / 0.855) * b,
+      l = w / 2 - rx,
+      row = color * 50 + '%';
+    f.className = 'fkoi';
+    f.style.offsetPath = `path("M${l} ${h / 2}a${rx} ${ry} 0 1 ${back ? 0 : 1} ${rx * 2} 0a${rx} ${ry} 0 1 ${back ? 0 : 1} ${-rx * 2} 0Z")`;
+    pond.prepend(f);
+    const go = f.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], {
+        duration: sec * 1000,
+        iterations: Infinity,
+      }),
+      tail = f.animate([{ backgroundPosition: '0% ' + row }, { backgroundPosition: 800 / 7 + '% ' + row }], {
+        duration: 700 + sec * 14,
+        iterations: Infinity,
+        easing: 'steps(8)',
+      });
+    go.startTime = -at * sec * 1000;
+    tail.startTime = 0;
+    if (still) [go, tail].forEach(q => q.pause());
+  }
+}
 const fsHintOn = () => {
   if (FSHINT == null) {
     try {
@@ -335,7 +370,7 @@ G.fish = {
     const pond = Array.from({ length: pv }, (_, k) => {
       const a = fsR(k, 1) * Math.PI * 2,
         rad = Math.sqrt(fsR(k, 2)) * 0.8;
-      return `<span class="fback pc${k}" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(fsR(k, 3) * 60 - 30).toFixed(0)}deg)"></span>`;
+      return `<span class="fback pc${k}" style="left:${(50 + Math.cos(a) * rad * 30).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 26).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(fsR(k, 3) * 60 - 30).toFixed(0)}deg)"></span>`;
     }).join('');
     /* centre: one result line (what just happened), or the other player's moves since my last turn */
     let cap = '',
@@ -391,7 +426,7 @@ G.fish = {
         : '';
     return `${head('Go Fish')}${FS_DEFS}<div class="fsc${can ? ' mine' : ''}">
       <div class="fhud">${av(me)}<div class="ofan" aria-label="${nm(opp)} has ${on} cards">${ofan}<span class="fcnt">${on}</span></div>${av(opp)}</div>
-      <div class="fpond" aria-label="Pond, ${pn} cards">${pond}${pn ? '' : '<span class="fempty">Pond is empty</span>'}<span class="fplab">POND · ${pn}</span><div class="fmsg">${cap}${sub ? `<small>${sub}</small>` : ''}</div></div>
+      <div class="fpond" aria-label="Pond, ${pn} cards">${pond}${pn ? '' : '<span class="fempty">Pond is empty</span>'}<span class="fplab">${pn} left in the pond</span><div class="fmsg">${cap}${sub ? `<small>${sub}</small>` : ''}</div></div>
       <div class="fstat">${status}${hint}</div>
       <div class="fhand" style="--rows:1">${cardsH || '<span class="fnone">No cards</span>'}</div>${foot}
     </div>`;
@@ -406,6 +441,7 @@ G.fish = {
       top = sc.getBoundingClientRect().top,
       pb = parseFloat(getComputedStyle(document.documentElement).paddingBottom) || 0;
     sc.style.height = Math.max(240, Math.floor(vh - top - pb)) + 'px';
+    fsSwim(sc.querySelector('.fpond'));
     /* hand rows: as many cards per row as keep a 44px band each; rows stack 46px apart */
     const hd = sc.querySelector('.fhand'),
       cards = [...sc.querySelectorAll('.fcard')];

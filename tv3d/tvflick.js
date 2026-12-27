@@ -1113,7 +1113,7 @@ if (!window.ARN22)
         if (S.flash) {
           const F = S.flash,
             a = (now - F.t) / 1000,
-            big = F.txt.length < 9 ? 11 : 9,
+            big = F.pts ? (F.txt.length < 9 ? 17 : 12.5) : F.txt.length < 9 ? 12 : 9.5,
             end = F.pts ? 1.7 : 1.1,
             pop = a < 0.18 ? 0.7 + (a / 0.18) * 0.4 : a < 0.3 ? 1.1 - ((a - 0.18) / 0.12) * 0.1 : 1;
           c.save();
@@ -1121,7 +1121,16 @@ if (!window.ARN22)
           c.translate(50, H * 0.6);
           c.scale(pop, pop);
           WII.bigText(c, F.txt, 0, 0, big, F.pts ? '#FFD60A' : '#FFFFFF', F.pts ? '#F08A12' : '#9BB4D6');
-          if (F.pts) WII.bigText(c, '+' + F.pts, 0, 10, 6, '#FFFFFF', '#9BB4D6');
+          if (F.pts)
+            WII.bigText(
+              c,
+              '+' + F.pts,
+              0,
+              big * 0.88,
+              10,
+              F.pts >= 50 ? '#FFD60A' : '#FFFFFF',
+              F.pts >= 50 ? '#F08A12' : '#F2559A',
+            );
           c.restore();
         }
       },
@@ -2288,9 +2297,9 @@ if (!window.ARN22)
       }
     }
 
-    return { FKGAME, FK, fkG, fkBall };
+    return { FKGAME, FK, fkG, fkBall, fkStatic };
   })();
-  const { FKGAME, fkG } = FKX;
+  const { FKGAME, fkG, fkBall, fkStatic } = FKX;
   /* the scene: the phone game's 100-unit-wide world, H tall, on the left of the TV */
   const H = 84,
     K = 1080 / H,
@@ -2383,7 +2392,7 @@ if (!window.ARN22)
     const who = p.kicker
       ? `<div class="fkup" style="--pc:${colOf(S0, p.kicker)}"><span>${p.phase === 'aim' ? 'Up now' : 'Kicking'}</span><b>${nm(S0, p.kicker)}</b>${left != null ? `<em class="${left <= 5 ? 'low' : ''}">${left}s</em>` : ''}</div>`
       : '';
-    return `<div class="fkhd"><b>Flick Kick</b><span>${sub}</span></div>${who}<div class="fkrows">${rows}</div><div class="fkkey"><span><i class="g g10">10</i>Goal</span><span><i class="g g30">30</i>Top corner</span><span><i class="g g50">50</i>Gold target</span></div>`;
+    return `<div class="fkhd"><b>Flick Kick</b><span>${sub}</span></div>${who}<div class="fkrows">${rows}</div><div class="fkkey"><span><i class="g g10">10</i>Goal</span><span><i class="g g30">30</i>Pink corners</span><span class="${p.level >= 1 ? '' : 'soon'}"><i class="g g50">50</i>${p.level >= 1 ? 'Gold target' : 'Gold target, from round 2'}</span></div>`;
   }
   function msgHTML(S0) {
     const p = S0.pub;
@@ -2475,13 +2484,19 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
 
 .fkp{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;text-align:center}
 .fkhd2{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}.fkp .fkt{font-size:22px;font-weight:900}.fkp .sub{font-size:15px;font-weight:700;opacity:.8}
-.fkpad{position:relative;width:100%;height:min(66vh,540px);border-radius:26px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:repeating-linear-gradient(#3E9E4A 0 44px,#47AD52 44px 88px);box-shadow:inset 0 0 0 6px var(--pc)}
-.fkpad .goal{position:absolute;left:12%;right:12%;top:6%;height:16%;border:5px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 2px,transparent 2px 12px),repeating-linear-gradient(rgba(255,255,255,.25) 0 2px,transparent 2px 12px)}
-.fkpad .ball{position:absolute;left:50%;bottom:12%;width:78px;height:78px;margin-left:-39px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c7ccd6);box-shadow:0 6px 0 rgba(0,0,0,.25);pointer-events:none}
-.fkpad .ball:after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;background:#1E2233;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
-.fkpad .hint{position:absolute;left:0;right:0;top:30%;font-weight:900;font-size:20px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);pointer-events:none}
+.fkpad{position:relative;width:100%;height:min(68vh,600px);border-radius:26px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#EFCB85;box-shadow:0 0 0 5px var(--pc),0 10px 22px rgba(120,40,80,.2)}
+.fkpad .pitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fkpad .ball{position:absolute;transform:translate(-50%,-50%);pointer-events:none;animation:fkready 1.5s ease-in-out infinite}
+@keyframes fkready{50%{transform:translate(-50%,-56%)}}
+.fkpad .fkarrow{position:absolute;width:18px;height:17%;margin-left:-9px;pointer-events:none;background:linear-gradient(#fff,rgba(255,255,255,0));clip-path:polygon(50% 0,100% 22%,68% 22%,68% 100%,32% 100%,32% 22%,0 22%);animation:fkgo 1.5s ease-in-out infinite}
+@keyframes fkgo{0%{transform:translateY(14%);opacity:.2}50%{opacity:1}100%{transform:translateY(-14%);opacity:.2}}
+.fkpad .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:2.5%;padding:5px 18px;border-radius:99px;background:#fff;font-weight:900;font-size:19px;white-space:nowrap;color:#2A2D3A;pointer-events:none}
+.fkpad.wait .fkarrow{display:none}
+.fkpad.demo{height:min(44vh,360px);margin-top:14px}
+.fkpips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.fkpips i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:14px;font-weight:900;color:#fff}
+.fkpips i.g{background:#2BB673}.fkpips i.g30{background:#F2559A}.fkpips i.g50{background:#E39A12}.fkpips i.x{background:#D9534B}
 .fkpad svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.fkpad.wait{filter:grayscale(.6) brightness(.85)}
 .fkkicks{display:flex;gap:8px;width:100%}.fkkicks button{flex:1;border:0;border-radius:14px;padding:14px 4px;font:inherit;font-weight:900;font-size:17px;background:rgba(127,127,127,.15);color:inherit}.fkkicks button.on{background:#2BB673;color:#fff}
 .fkwait{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding-top:8px}.fkwait b{font-size:24px}.fkwait span{font-size:16px;font-weight:700;opacity:.85}
 `;
@@ -2489,8 +2504,102 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   }
   /* phone: swipe up from the ball, like the phone game */
   const PH = { sw: null, sent: 0 };
-  function padHTML(S0, me) {
-    return `<div class="fkpad" style="--pc:${colOf(S0, me)}"><div class="goal"></div><div class="hint">Swipe up from the ball</div><div class="ball"></div><svg><polyline points="" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>`;
+  function minutes(p) {
+    const m = Math.max(1, Math.round((p.P.length * p.n * 9) / 60));
+    return m === 1 ? '1 minute' : m + ' minutes';
+  }
+  /* the pad shows the same pitch as the big screen, with this kick's ball spot and targets */
+  function drawPad(pad, p) {
+    const cv = pad.querySelector('canvas'),
+      w = pad.clientWidth,
+      h = pad.clientHeight;
+    if (!cv || !w || !h) return;
+    const k = (w * Math.min(2, window.devicePixelRatio || 1)) / 100,
+      /* one phone: the goal is already on the screen above, so the pad is only the grass and the ball */
+      near = document.documentElement.classList.contains('focus'),
+      PHH = near ? 150 : (100 * h) / w,
+      top = near ? 124.5 - ((100 * h) / w) * 0.56 : 0;
+    cv.width = Math.round(100 * k);
+    cv.height = Math.round((100 * h * k) / w);
+    const c = cv.getContext('2d');
+    c.setTransform(k, 0, 0, k, 0, -top * k);
+    const G = fkStatic(c, PHH, arcRng(7)),
+      S = { H: PHH, rnd: arcRng(seedOf(p.gid, p.kid || 1)), kick: p.level || 0 };
+    FKGAME.setup(S);
+    if (!p.kicker) {
+      S.bx = 50;
+      S.tg = { x: 50, y: 0.45 };
+    }
+    target(c, G.gL + 11, G.gT + 9, 8.5, '#F2559A', '#FFFFFF', '30');
+    target(c, G.gR - 11, G.gT + 9, 8.5, '#F2559A', '#FFFFFF', '30');
+    if (S.tg) target(c, S.tg.x, G.gB - S.tg.y * (G.gB - G.gT), 8, '#FFD60A', '#E63946', '50');
+    c.fillStyle = 'rgba(60, 40, 20, 0.28)';
+    c.beginPath();
+    c.ellipse(S.bx, G.bY + 9.5, 9.5, 2.8, 0, 0, 7);
+    c.fill();
+    const ball = pad.querySelector('.ball'),
+      bc = ball.getContext('2d'),
+      bs = Math.round(24 * k);
+    ball.width = ball.height = bs;
+    bc.setTransform(k, 0, 0, k, bs / 2, bs / 2);
+    fkBall(bc, 0, 0, 10.5, 0);
+    ball.style.cssText = `width:24%;left:${S.bx}%;top:${((G.bY - top) * w) / h}%`;
+    const arrow = pad.querySelector('.fkarrow');
+    arrow.style.left = S.bx + '%';
+    arrow.style.bottom = `${100 - ((G.bY - top - 14) * w) / h}%`;
+  }
+  function target(c, x, y, R0, a, b, label) {
+    for (let i = 3; i >= 1; i--) {
+      c.fillStyle = i % 2 ? a : b;
+      c.beginPath();
+      c.arc(x, y, (R0 * i) / 3, 0, 7);
+      c.fill();
+    }
+    c.strokeStyle = '#fff';
+    c.lineWidth = 0.7;
+    c.beginPath();
+    c.arc(x, y, R0, 0, 7);
+    c.stroke();
+    c.font = `900 ${R0 * 0.62}px "Lavi Display", ui-rounded, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 1.2;
+    c.strokeStyle = '#1E2233';
+    c.strokeText(label, x, y + 0.3);
+    c.fillStyle = '#fff';
+    c.fillText(label, x, y + 0.3);
+  }
+  /* the crowd picture may still be loading the first time */
+  function redrawLater(pad, p) {
+    for (const ms of [900, 2600]) setTimeout(() => pad.isConnected && !pad.matches('.wait') && drawPad(pad, p), ms);
+  }
+  /* the ball leaves the phone the way it was swiped, the big screen shows the rest */
+  function flyBall(pad, w) {
+    const a = w[0],
+      b = w[w.length - 1],
+      ball = pad.querySelector('.ball'),
+      h = pad.clientHeight,
+      up = h * 0.62,
+      side = ((b.px - a.px) / Math.max(12, a.py - b.py)) * up;
+    ball.animate(
+      [
+        { transform: 'translate(-50%, -50%) scale(1.12, 0.86)' },
+        { transform: 'translate(-50%, -50%) scale(1)', offset: 0.12 },
+        {
+          transform: `translate(calc(-50% + ${side}px), calc(-50% - ${up}px)) scale(0.3) rotate(540deg)`,
+          opacity: 1,
+          offset: 0.9,
+        },
+        {
+          transform: `translate(calc(-50% + ${side}px), calc(-50% - ${up}px)) scale(0.26) rotate(560deg)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 620, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' },
+    );
+  }
+  function padHTML(S0, me, demo) {
+    return `<div class="fkpad ${demo || ''}" style="--pc:${colOf(S0, me)}"><canvas class="pitch"></canvas><div class="fkarrow"></div><canvas class="ball"></canvas>${demo ? '' : '<div class="hint">Swipe up from the ball</div>'}<svg><polyline points="" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/></svg></div>`;
   }
   function wirePad(pad) {
     const pt = e => {
@@ -2540,6 +2649,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         report(error);
       }
       pad.classList.add('wait');
+      flyBall(pad, w);
       const h = pad.querySelector('.hint');
       if (h) h.textContent = 'Watch the TV!';
     };
@@ -2607,17 +2717,24 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
             el,
             `<div class="fkwait">${L.fig(me, 'happy')}<b>Flick Kick</b><span>${nm(S, p.P[0])} starts the game. When it is your turn, swipe up from the ball to shoot.</span></div>`,
           );
-        return paint(
+        paint(
           el,
-          `<h1 class="h">Flick Kick</h1><p class="hs">A penalty shootout on the TV. Take turns swiping up to shoot past the keeper.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many kicks?</div><div class="fkkicks">${p.kicks.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="fk-n" data-v="${n}">${n} kicks</button>`).join('')}</div><p class="hs">About ${Math.max(1, Math.round((p.P.length * p.n * 9) / 60))} minutes.</p><button class="btn pink" data-a="fk-go" style="margin-top:12px">Start</button>`,
+          `<h1 class="h">Flick Kick</h1><p class="hs">A penalty shootout on the TV. Take turns swiping up to shoot past the keeper.</p><div style="font-weight:900;font-size:14px;opacity:.7;margin:8px 0 6px">How many kicks?</div><div class="fkkicks">${p.kicks.map(n => `<button class="${p.n === n ? 'on' : ''}" data-a="fk-n" data-v="${n}">${n} kicks</button>`).join('')}</div><p class="hs">About ${minutes(p)}.</p>${document.documentElement.classList.contains('focus') ? '' : padHTML(S, me, 'demo')}<button class="btn pink" data-a="fk-go" style="margin-top:12px">Start</button>`,
         );
+        const demo = el.querySelector('.fkpad.demo');
+        if (demo && !demo.dataset.drawn) {
+          demo.dataset.drawn = 1;
+          drawPad(demo, p);
+          redrawLater(demo, p);
+        }
+        return;
       }
       const mine = p.kicker === me,
         hist = p.hist[me] || [],
         round = p.sd ? 'Sudden death' : `Round ${p.round} of ${p.n}`;
       if (mine && (p.phase === 'aim' || p.phase === 'shot')) {
         const left = p.dl ? Math.max(0, Math.ceil((p.dl - L.now()) / 1000)) : 0;
-        const head = `<div class="fkt">Your kick! · ${p.scores[me]} points</div><div class="sub">${round} · ${p.phase === 'aim' ? 'Faster swipe goes higher, curve it to bend' : 'Watch the TV!'}</div>`;
+        const head = `<div class="fkt">Your kick! · ${p.scores[me]} ${p.scores[me] === 1 ? 'point' : 'points'}</div><div class="sub">${round} · ${p.phase === 'aim' ? 'swipe faster to go higher' : 'Watch the TV!'}</div>`;
         if (el.querySelector('.fkpad') && el.__kid === p.kid) {
           paint(el.querySelector('.fkhd2'), head);
           return;
@@ -2634,6 +2751,8 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
           pad.classList.add('wait');
           pad.querySelector('.hint').textContent = 'Watch the TV!';
         }
+        drawPad(pad, p);
+        redrawLater(pad, p);
         wirePad(pad);
         return;
       }
@@ -2656,7 +2775,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         upIn = p.kicker && myIdx > p.kickers.indexOf(p.kicker) ? myIdx - p.kickers.indexOf(p.kicker) : 0;
       return paint(
         el,
-        `<div class="fkwait">${L.fig(last ? me : p.kicker || me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${upIn === 1 ? ' · you are next!' : ''}</span><span>${hist.map(v => (v ? (v >= 30 ? '🔥' : '⚽') : '✕')).join(' ')}</span></div>`,
+        `<div class="fkwait">${L.fig(last ? me : p.kicker || me, last ? (last.pts ? 'cheer' : 'pout') : 'happy')}<b>${title}</b><span>You have ${p.scores[me]} points · ${round}${upIn === 1 ? ' · you are next!' : ''}</span><span class="fkpips">${hist.map(v => pip(v)).join('')}</span></div>`,
       );
     },
     act(a, b, S) {
@@ -3541,7 +3660,7 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
   /*
    * real sizes: the goal is 7.32 x 2.44 m = 90 x 27.7 units, so 1 m = 11.35 units on the goal line;
    * nearer the camera things grow like the pitch lines (FK3.per). Keeper 1.88 m, ball 22 cm, kicker
-   * 1.65 m, standing a step behind and left of the ball.
+   * 1.32 m so their head stays below the goal and never hides the keeper or a target, standing a step behind and left of the ball.
    */
   FK3.UM = 11.35;
   FK3.BS = 1.75; /* ball drawn 1.75x real size so it reads right next to our big-headed characters */
@@ -3780,10 +3899,10 @@ html.ingame:has(.fktv) #stage{top:0;padding:0}
         go = RUN ? ru * (2 - ru) * 0.55 + 0.45 * ru : ru,
         back0 = RUN ? 1 - ru : 0,
         off = res && kt > WO ? sm(WO, WO + 1.8, kt) : 0,
-        fy = G0.bY + 5 + 7 * back0 * 1 - 3.5 * go + 4 * off;
+        fy = G0.bY + 4 + 2 * back0 - 2.5 * go + 3 * off;
       const DX = 70 + 22 * (RUN ? 1 : 0);
-      let fx = S.bx - 7 - DX + (14 + DX * 0.85) * go - 16 * (kt >= 0 ? sm(0.42, 0.95, kt) : 0) - 32 * off; // after reacting they walk off to the left
-      const k = ((FK3.UM * (FK3.KM || 1.65)) / K.Hh) * FK3.per(fy, H),
+      let fx = S.bx - 6 - DX + (14 + DX * 0.85) * go - 16 * (kt >= 0 ? sm(0.42, 0.95, kt) : 0) - 32 * off; // after reacting they walk off to the left
+      const k = ((FK3.UM * (FK3.KM || 1.32)) / K.Hh) * FK3.per(fy, H),
         half = K.RW * k;
       if (!off) fx = Math.max(fx, half * 0.5 + 10);
       c.save();

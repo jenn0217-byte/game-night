@@ -39,9 +39,9 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqc i{position:absolute;left:10%;top:28%;font-style:normal;font-size:calc(var(--cw,96px)*.22);line-height:1}
 .gqc em{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw,96px)*.6);line-height:1;opacity:.9}
 .gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(./art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
-.gqtv .gqpond{position:absolute;left:50%;top:53%;width:700px;height:420px;--cw:98px;transform:translate(-50%,-50%)}
+.gqtv .gqpond{position:absolute;left:50%;top:53%;width:700px;height:420px;--cw:92px;transform:translate(-50%,-50%)}
 /* the pond is water, players talk, a new book gets its moment */
-.gqtv .gqpond::before{content:"";position:absolute;inset:-26px -70px -30px;border-radius:50%;background:radial-gradient(ellipse at 42% 34%,#9BE4F7,#4DB9E6 46%,#2389C4 82%,#1C74AC);border:10px solid #E9D3A4;box-shadow:0 0 0 6px #C9A66B,inset 0 12px 26px rgba(10,60,110,.4),0 10px 22px rgba(0,0,0,.28)}
+.gqtv .gqpond::before{content:"";position:absolute;inset:-72px -134px -78px;background:url(./art/fish/pond.webp) center/100% 100% no-repeat;filter:drop-shadow(0 12px 12px rgba(0,20,10,.4))}
 .gqtv .gqpond::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:180px;margin:-90px 0 0 -150px;border-radius:50%;border:5px solid rgba(255,255,255,.55);animation:gqrip 3.4s ease-out infinite}@keyframes gqrip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 .gqtv .gqsay{position:absolute;bottom:186px;z-index:7;max-width:330px;transform:translateX(-50%);padding:14px 28px 15px;border-radius:30px;background:#fff;color:#2A2D3A;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:40px;line-height:1.05;text-align:center;white-space:nowrap;box-shadow:0 0 0 5px var(--pc),0 12px 22px rgba(0,0,0,.35);transform-origin:50% 120%;animation:gqsay .32s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
 .gqtv .gqsay::after{content:"";position:absolute;left:50%;bottom:-19px;width:26px;height:26px;margin-left:-13px;background:#fff;transform:rotate(45deg);border-right:5px solid var(--pc);border-bottom:5px solid var(--pc);box-sizing:border-box}
@@ -50,7 +50,14 @@ html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv
 .gqtv .gqbook .gqc{position:absolute;left:-79px;top:-150px;transform-origin:50% 130%;transform:rotate(var(--r))}
 .gqtv .gqbook>b{position:absolute;left:0;top:92px;transform:translateX(-50%);white-space:nowrap;padding:12px 38px 14px;border-radius:999px;background:var(--pc);color:#fff!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:52px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 14px 26px rgba(0,0,0,.4)}
 html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding:2px 11px 3px!important;border-radius:9px!important;background:#FFDCEA!important;color:#B0175C!important;box-shadow:none!important}
-@media (prefers-reduced-motion:reduce){.gqtv .gqpond::after,.gqtv .gqsay{animation:none}}
+.gqkoi{position:absolute;left:0;top:0;width:132px;height:66px;background:url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;offset-rotate:auto;filter:drop-shadow(0 9px 5px rgba(0,30,80,.4))}
+.gqtv .gqsplash{position:absolute;left:50%;top:calc(53% + 10px);width:0;height:0;z-index:5;pointer-events:none}
+.gqtv .gqsplash>*{position:absolute;left:0;top:0}
+.gqtv .gqsplash u{width:420px;height:230px;margin:-115px 0 0 -210px;border-radius:50%;border:9px solid #fff;box-sizing:border-box;opacity:0;animation:gqrg .95s ease-out both var(--d)}@keyframes gqrg{0%{transform:scale(.1);opacity:0}15%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.gqtv .gqsplash s{width:20px;height:26px;margin:-13px;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;background:#E9FAFF;box-shadow:inset -3px -4px 0 #9BD9F2;opacity:0;animation:gqdr .8s linear both var(--d)}@keyframes gqdr{0%{transform:none;opacity:0;animation-timing-function:cubic-bezier(.1,.6,.4,1)}8%{opacity:1}50%{transform:translate(calc(var(--x)*.55),var(--y));opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.4)}100%{transform:translate(var(--x),40px) scale(.6);opacity:0}}
+.gqtv .gqsplash i{width:264px;height:132px;margin:-66px 0 0 -132px;background:url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;opacity:0;animation:gqleap 1.1s linear both var(--d)}@keyframes gqleap{0%{transform:translate(-150px,40px) rotate(-60deg) scale(.4);opacity:0;animation-timing-function:cubic-bezier(.15,.6,.5,1)}10%{opacity:1}50%{transform:translate(0,-250px) rotate(0) scale(1.15);opacity:1;animation-timing-function:cubic-bezier(.5,0,.85,.4)}90%{opacity:1}100%{transform:translate(150px,40px) rotate(60deg) scale(.4);opacity:0}}
+.gqtv .gqsplash b{transform:translate(-50%,-50%);white-space:nowrap;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:150px;line-height:1;color:#fff;-webkit-text-stroke:26px #1666A8;paint-order:stroke fill;filter:drop-shadow(0 9px 0 rgba(8,50,95,.55));animation:gqword 1.9s cubic-bezier(.3,1.4,.5,1) both var(--d)}@keyframes gqword{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}14%{transform:translate(-50%,-50%) scale(1.1);opacity:1}22%,86%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-60%) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.gqtv .gqpond::after,.gqtv .gqsay{animation:none}.gqtv .gqsplash :is(i,s,u){display:none}}
 .gqtv .gqpond .lab{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:8px 22px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap}
 .gqtv .gqmsg{position:absolute;left:60px;right:60px;top:56px;text-align:center}
 .gqtv .gqmsg b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:72px;line-height:1.05;color:#FFC1DA;text-shadow:0 5px 0 rgba(0,0,0,.35)}
@@ -78,7 +85,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
 .gqph .gqhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:58px}
 .gqph .gqhand button.nw{position:relative}.gqph .gqhand button.nw::after{content:"New";position:absolute;right:-4px;top:-10px;background:#F2559A;color:#fff;font:600 14px/1 Fredoka,system-ui,sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 2px #fff;z-index:2;animation:nw29 .35s cubic-bezier(.3,1.6,.5,1)}@keyframes nw29{from{transform:scale(.2)}}
 .gqph .gqhand button{border:0;padding:0;background:none;border-radius:10px;transition:transform .15s}
-.gqph .gqhand{gap:8px}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
+.gqph .gqhand{gap:8px}.gqph .gqhand:not(:has(>:nth-child(5))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
 .gqph .gqhand button.on{transform:translateY(-10px)}
 .gqph .gqhand button.on .gqc{box-shadow:0 0 0 4px #FF4FA3,0 4px 0 #2A2035}
 .gqph .gqhand button.dim .gqc{opacity:.55}
@@ -121,19 +128,20 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
         ? `Go Fish... and ${a} fished one! Go again.`
         : l.empty
           ? 'Go Fish... but the pond is empty.'
-          : 'Go Fish!';
+          : `Go Fish! ${a} takes a card from the pond.`;
     const you = t =>
       t
         .replace(/\bYou asks\b/, 'You ask')
         .replace(/\bYou hands\b/, 'You hand')
         .replace(/\bYou goes\b/, 'You go')
+        .replace(/\bYou takes\b/, 'You take')
         .replace(/ asks You /, ' asks you ');
     return { head: you(head), res: you(res) + (l.book ? ` New book of ${l.book.map(plural).join(' and ')}!` : '') };
   }
   function side(S, p) {
     const rows = p.P.map(
       s =>
-        `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}${p.books[s].length ? '' : '<small>No books yet</small>' /* counts sit under the hands */}<div class="gqbooks">${p.books[s].map(r => `<u>${r}</u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`,
+        `<div class="gqrow ${p.turn === s && p.phase === 'play' ? 'turn' : ''} ${p.last && p.last.to === s && p.busy ? 'hit' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<div class="cpu">🤖</div>' : L.av(s)}<div class="n">${nm(S, s)}${p.books[s].length ? '' : '<small>No books yet</small>' /* counts sit under the hands */}<div class="gqbooks">${p.books[s].map(r => `<u><q>${r}</q></u>`).join('')}</div></div><div class="bk">${p.books[s].length}<small>books</small></div></div>`,
     ).join('');
     const hint =
       p.phase !== 'play'
@@ -296,6 +304,62 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
       x = s => `left:${(30 + ((p.P.indexOf(s) + 0.5) / n) * 1212).toFixed(0)}px;--pc:${colOf(S, s)}`;
     return `<div class="gqsay" style="${x(l.by)}">Got any ${plural(l.r)}?</div><div class="gqsay ${l.got ? '' : 'no'}" style="${x(l.to)};--d:.45s${Math.abs(p.P.indexOf(l.to) - p.P.indexOf(l.by)) === 1 && n > 3 ? ';bottom:262px' : ''}">${l.got ? 'Here you go!' : 'Go Fish!' + '\u200b'.repeat(7) /* longer than the game's name, or uni5 turns it into the logo */}</div>`;
   };
+  /* koi swim round the pond. Their clock is the page's own, so a redraw never makes them jump */
+  const KOI = [
+    [0, 330, 196, 26, 1, 0],
+    [1, 262, 150, 21, -1, 0.35],
+    [2, 366, 214, 33, 1, 0.55],
+    [0, 208, 116, 18, -1, 0.8],
+    [1, 380, 168, 29, -1, 0.1],
+  ];
+  function swim(el) {
+    const pond = el.querySelector('.gqpond');
+    if (!pond || pond.querySelector('.gqkoi') || !pond.animate) return;
+    const lay = document.createDocumentFragment();
+    KOI.forEach(([k, a, b, sec, dir, at]) => {
+      const f = document.createElement('span'),
+        x = 350,
+        y = 214,
+        w = dir > 0 ? 1 : 0;
+      f.className = 'gqkoi';
+      f.style.offsetPath = `path("M${x - a} ${y}A${a} ${b} 0 1 ${w} ${x + a} ${y}A${a} ${b} 0 1 ${w} ${x - a} ${y}Z")`;
+      lay.append(f);
+      const y0 = k * 50 + '%',
+        still = CF.still();
+      const go = f.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], {
+        duration: sec * 1000,
+        iterations: Infinity,
+      });
+      go.startTime = -at * sec * 1000;
+      const tail = f.animate([{ backgroundPosition: '0% ' + y0 }, { backgroundPosition: 800 / 7 + '% ' + y0 }], {
+        duration: 700 + sec * 14,
+        iterations: Infinity,
+        easing: 'steps(8)',
+      });
+      tail.startTime = 0;
+      if (still) [go, tail].forEach(q => q.pause());
+    });
+    pond.prepend(lay);
+  }
+  /* nobody had it: a fish jumps and the words fill the pond */
+  let spK = '',
+    spT = 0;
+  const splash = (S, p, l) => {
+    if (!l || l.got || !p.busy) return '';
+    const k = p.gid + ':' + l.k,
+      now = performance.now();
+    if (k !== spK) {
+      spK = k;
+      spT = now;
+    }
+    const d = ms => `--d:${Math.round((ms - (now - spT)) / 10) / 100}s`,
+      kind = l.k % 3;
+    const drops = Array.from({ length: 12 }, (_, i) => {
+      const a = (i / 11 - 0.5) * 2;
+      return `<s style="${d(560 + (i % 3) * 40)};--x:${Math.round(a * 260)}px;--y:${-Math.round(150 + 90 * R(i, 4))}px"></s>`;
+    }).join('');
+    return `<div class="gqsplash" data-n><u style="${d(520)}"></u><u style="${d(740)}"></u>${drops}<i style="${d(480)};background-position:0 ${kind * 50}%"></i><b style="${d(620)}">${l.empty ? 'No fish left!' : l.lucky ? 'Lucky fish!' : 'Go Fish!' + '\u200b'.repeat(7)}</b></div>`;
+  };
   let bkK = '',
     bkT = 0;
   const bookUp = (S, p, l) => {
@@ -316,11 +380,11 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
     if (!p) return;
     const w = what(S, p),
       l = p.last;
-    const pv = Math.min(p.pond, 18),
+    const pv = Math.min(p.pond, 13),
       pond = Array.from({ length: pv }, (_, k) => {
         const a = R(k, 1) * Math.PI * 2,
           rad = Math.sqrt(R(k, 2));
-        return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 34).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 30).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>`;
+        return `<span class="gqback" style="left:${(50 + Math.cos(a) * rad * 40).toFixed(1)}%;top:${(50 + Math.sin(a) * rad * 32).toFixed(1)}%;transform:translate(-50%,-50%) rotate(${(R(k, 3) * 70 - 35).toFixed(0)}deg)"></span>`;
       }).join('');
     const show =
       l && p.busy
@@ -337,11 +401,12 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
           ? `<b class="fish-turn">${nm(S, p.turn)}’s turn</b><span>Last: ${w.head.replace(/ asks? /, ' asked ')}. ${w.res.replace(/ goes again\.| Go again\./, '')}</span>`
           : w
             ? `<b>${w.head}</b><span>${w.res}</span>`
-            : `<b>Go Fish</b><span>${nm(S, p.turn)} goes first. Ask anyone for a rank you hold.</span>`;
+            : `<b class="fish-turn">${nm(S, p.turn)} goes first</b><span>Ask anyone for a card like one of yours. Four alike make a book.</span>`;
     paint(
       el,
-      `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`,
+      `<div class="gqtv"><div class="gqfelt"><div class="gqmsg">${msg}</div><div class="gqpond">${pond}<span class="lab">${p.pond ? `Pond · ${p.pond}` : 'The pond is empty'}</span></div>${show}${splash(S, p, l)}${talk(S, p, l)}${bookUp(S, p, l)}</div>${side(S, p)}</div>`,
     );
+    swim(el);
     requestAnimationFrame(() => cfFish(el, p));
   }
   let pick = { r: null, to: null, k: -1 };
@@ -381,8 +446,12 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
       ranks = new Set(hand.map(c => c.slice(0, -1)));
     const head = mine
       ? pick.r
-        ? `Ask ${pick.to ? nm(S, pick.to) : 'who'} for ${plural(pick.r)}?`
-        : 'Your turn: tap a card'
+        ? pick.to
+          ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}?`
+          : `Who has ${plural(pick.r)}?`
+        : opp.length > 1
+          ? 'Your turn: pick a card'
+          : 'Your turn: tap a card'
       : p.turn === me
         ? 'Asking...'
         : `${nm(S, p.turn)}'s turn`;
@@ -394,16 +463,16 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
         })
         .join('') || '<p class="hs">No cards right now</p>';
     const who =
-      mine && pick.r && opp.length > 1
-        ? `<p class="hs">Who do you ask?</p><div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}${nm(S, s)} · ${p.n[s]}</button>`).join('')}</div>`
+      mine && opp.length > 1
+        ? `<div class="gqwho">${opp.map(s => `<button data-a="gft" data-s="${esc(s)}" class="${pick.to === s ? 'on' : ''}" style="--pc:${colOf(S, s)}">${s === 'cpu' ? '<span class="cpu">🤖</span>' : L.av(s)}<b>${nm(S, s)}</b><small>${p.n[s]} card${p.n[s] === 1 ? '' : 's'}</small></button>`).join('')}</div>`
         : '';
     const go = mine
-      ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : 'Ask'}</button>`
+      ? `<button class="btn pink gqask" data-a="gfgo" ${pick.r && pick.to ? '' : 'disabled'}>${pick.r && pick.to ? `Ask ${nm(S, pick.to)} for ${plural(pick.r)}` : pick.r ? 'Now tap who to ask' : pick.to ? 'Now tap a card' : 'Tap a card, then a player'}</button>`
       : '';
     void ranks;
     return paint(
       el,
-      `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast">${w.head}. ${w.res}</div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${[
+      `<div class="gqph"><h1 class="h">${head}</h1>${w ? `<div class="gqlast" style="--pc:${colOf(S, p.last.by)}">${p.last.by === 'cpu' ? '<i>🤖</i>' : L.av(p.last.by)}<span><b>${w.head.replace(/ asks? /, ' asked ')}</b>${w.res}</span></div>` : ''}<div class="gqhand">${cards}</div>${who}${go}<div class="gqset"><b>Books<small>Four of a kind. Most books wins.</small></b><div>${[
         'A',
         '2',
         '3',

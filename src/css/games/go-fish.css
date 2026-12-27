@@ -173,24 +173,39 @@
   flex: 1;
   min-height: 70px;
   position: relative;
-  margin: 2px 0;
+  margin: 8px 0 4px;
   z-index: 1;
 }
 .fpond .fback {
-  width: 32px;
-  height: 45px;
-  border-width: 2.5px;
+  width: 40px;
+  height: 56px;
+  border-width: 3px;
   transform-origin: 50% 50%;
+}
+.fkoi {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 62px;
+  height: 31px;
+  background: url(tv3d/art/fish/koi.webp) 0 0 / 800% 300% no-repeat;
+  offset-rotate: auto;
+  filter: drop-shadow(0 4px 3px rgba(0, 30, 80, 0.4));
+  pointer-events: none;
 }
 .fplab {
   position: absolute;
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  font-size: 0.64rem;
+  padding: 2px 12px;
+  border-radius: 99px;
+  background: rgba(8, 60, 34, 0.8);
+  white-space: nowrap;
+  font-size: 0.8rem;
   font-weight: 900;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.65);
+  color: #fff;
 }
 .fempty {
   position: absolute;
@@ -224,10 +239,10 @@
   background: rgba(8, 30, 18, 0.78);
   color: #fff;
   font-weight: 800;
-  font-size: 0.76rem;
+  font-size: 0.95rem;
   line-height: 1.3;
-  border-radius: 12px;
-  padding: 7px 12px;
+  border-radius: 16px;
+  padding: 9px 16px;
   text-align: center;
   max-width: 100%;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
