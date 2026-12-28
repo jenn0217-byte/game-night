@@ -348,7 +348,10 @@ function rhAva(g, p) {
   let fp = JSON.stringify((window.chars || {})[p] || 0);
   const k = p + '|' + (g.status === 'done' ? g.winner : '') + '|' + fp,
     c = ui.g.rhAvC || (ui.g.rhAvC = {});
-  return c[k] || (c[k] = ava(p));
+  if (c[k]) return c[k];
+  const face = ava(p);
+  /* a face that is still being drawn is asked for again next time */
+  return /\sdata-c3[kw]=/.test(face) ? face : (c[k] = face);
 }
 function rhCardHtml(c, cls) {
   if (c == null) return '';
@@ -1535,6 +1538,12 @@ const RH_RT = {},
  * the mood faces are the same CH.mini drawings, kept as ready pictures: showing one is a single
  * element, not 50 new SVG nodes in the busiest frames of the game
  */
+function rhMoodPicture(p, m) {
+  const s = CH.mini(p, m),
+    u = /<image[^>]*href="(data:image\/[^"]+)"/.exec(s);
+  /* still being drawn: no picture yet */
+  return u && !/\sdata-c3[kw]=/.test(s) ? u[1] : '';
+}
 function rhFaceWarm(g) {
   if (RH_FACE.k === g.id) return;
   RH_FACE.k = g.id;
@@ -1552,14 +1561,18 @@ function rhFaceWarm(g) {
   jobs.push(() => document.querySelectorAll('#view .rhav .rhpf').forEach(pf => rhTween(pf, W, 140)));
   for (const p of ['p1', 'p2'])
     for (const m of ['cheer', 'shocked', 'pout'])
-      jobs.push(() => {
+      jobs.push(function warmFace() {
+        const src = rhMoodPicture(p, m);
+        if (!src) {
+          warmFace.tries = (warmFace.tries || 0) + 1;
+          if (warmFace.tries < 40) jobs.push(warmFace);
+          return;
+        }
         const im = new Image();
         im.className = 'gnkeep rhmf';
         im.alt = '';
         im.decoding = 'async';
-        im.src =
-          'data:image/svg+xml;charset=utf-8,' +
-          encodeURIComponent(CH.mini(p, m).replace('<svg ', '<svg width="132" height="132" '));
+        im.src = src;
         RH_FACE.f[p + m] = im;
         const show = () => {
           try {

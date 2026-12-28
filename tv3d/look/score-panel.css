@@ -281,8 +281,8 @@ html:root body .lsb-chip em {
 }
 html:root body .lsb-chip.up {
   box-shadow:
-    0 0 0 6px #f2559a,
-    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+    0 0 0 6px var(--pc, #f2559a),
+    0 10px 28px color-mix(in srgb, var(--pc, #f2559a) 45%, transparent) !important;
 }
 html:root body .lsb-chip .av {
   box-shadow: none !important;

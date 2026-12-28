@@ -1494,7 +1494,7 @@ html.ingame:has(.cytv) #stage{top:0;padding:0}
 .cymsg{flex:1;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:42px;line-height:1.15;text-shadow:0 3px 0 rgba(0,0,0,.3)}.cymsg small{display:block;font-family:"Lavi Text",ui-rounded,sans-serif;font-size:24px;font-weight:700;opacity:.9;margin-top:10px}
 .cylist{display:flex;flex-direction:column;gap:12px}
 .cyrow{display:flex;align-items:center;gap:16px;padding:8px 22px 8px 10px;border-radius:999px;background:rgba(60,10,40,.5);border:4px solid transparent;font-weight:700;font-size:24px}
-.cyrow.on{border-color:#F2559A;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 50%,#3b1030),#3b1030)}
+.cyrow.on{border-color:var(--pc);background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 50%,#3b1030),#3b1030)}
 :root .cyrow .av{width:58px!important;height:58px!important;flex:none;overflow:hidden;display:grid;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);border:0!important;box-sizing:border-box}:root .cyrow .av>*{width:100%!important;height:100%!important;border:0!important;box-sizing:border-box}
 .cyrow .gb{width:34px;height:40px;flex:none}.cyrow .gb svg{width:100%;height:100%}
 .cyrow b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:32px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cyrow .sq{font-family:"Lavi Display",ui-rounded,sans-serif;font-size:34px;color:#FFC1DA;text-align:right;min-width:90px}

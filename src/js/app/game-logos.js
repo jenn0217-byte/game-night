@@ -151,12 +151,19 @@
     }
   }
   let q = 0;
-  new MutationObserver(() => {
-    if (q) return;
+  /* a redraw writes the view's own classes back on a title, which takes the sign off: put it on again */
+  const matters = r => r.type === 'childList' || /^H[123]$/.test(r.target.tagName);
+  new MutationObserver(list => {
+    if (q || !list.some(matters)) return;
     q = 1;
     queueMicrotask(() => {
       q = 0;
       pass();
     });
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  }).observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['class'],
+  });
 })();

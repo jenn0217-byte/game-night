@@ -53,6 +53,13 @@
   };
   const blank = (src, vb, at) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at} aria-hidden="true"></svg>`;
+  /* while a new mood is being drawn, the same player's last picture stays up instead of an empty circle */
+  const lastOf = new Map();
+  const who = (look, kind) => kind + '|' + JSON.stringify(look || {});
+  const standIn = (src, vb, at, url) =>
+    url
+      ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`
+      : blank(src, vb, at);
   const MOOD = {
     cheer: {
       mouth: 'grin',
@@ -98,8 +105,7 @@
   }
   function flush() {
     for (const p of pend.splice(0)) {
-      const out = C3D.swap(p.src, p.look, p.mood, p.kind),
-        k = (/\sdata-c3k="([^"]+)"/.exec(out.slice(0, out.indexOf('>'))) || [])[1];
+      const out = C3D.swap(p.src, p.look, p.mood, p.kind);
       FL.set(p.id, out);
       for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`)) {
         if (el.getAttribute('data-ch') !== 'img') {
@@ -107,14 +113,26 @@
           continue;
         }
         /* a raster wrapper (svgBustImg): wait for the 3D picture under its key, or show it now */
-        const u = (/<image[^>]*href="([^"]+)"/.exec(out) || [])[1];
-        if (k) {
-          el.removeAttribute('data-c3w');
-          el.setAttribute('data-c3k', k);
-        } else if (u && /^data:image\/png/.test(u))
-          el.outerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${u}" width="100" height="100"/></svg>`;
+        showInWrapper(el, out);
       }
     }
+  }
+  function showInWrapper(el, out) {
+    const k = (/\sdata-c3k="([^"]+)"/.exec(out.slice(0, out.indexOf('>'))) || [])[1],
+      u = (/<image[^>]*href="([^"]+)"/.exec(out) || [])[1];
+    if (k) {
+      el.removeAttribute('data-c3w');
+      el.setAttribute('data-c3k', k);
+    } else if (u && /^data:image\/png/.test(u)) putInWrapper(el, u);
+  }
+  /* only the picture changes: a game may have given the wrapper its own place and size (the vans in Life) */
+  function putInWrapper(el, u) {
+    const im = el.querySelector('image');
+    if (!im) return;
+    im.setAttribute('href', u);
+    el.removeAttribute('data-c3w');
+    el.removeAttribute('data-c3k');
+    el.setAttribute('data-c3', '1');
   }
   const hash = s => {
     let h = 2166136261;
@@ -204,10 +222,11 @@
           C3D.ver++;
           if (j.pk) save(j.pk, done.get(j.k));
           for (const el of document.querySelectorAll(`[data-c3k="${j.k}"]`)) {
-            const s =
-              el.getAttribute('data-ch') === 'img'
-                ? `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${done.get(j.k)}" width="100" height="100"/></svg>`
-                : j.fill();
+            if (el.getAttribute('data-ch') === 'img') {
+              putInWrapper(el, done.get(j.k));
+              continue;
+            }
+            const s = j.fill();
             if (s) el.outerHTML = s;
           }
           try {
@@ -258,13 +277,15 @@
         if (off || !G || !root || !root.querySelectorAll) return;
         for (const el of [...root.querySelectorAll('[data-c3w]')]) {
           const o = FL.get(el.getAttribute('data-c3w'));
-          if (o != null && el.getAttribute('data-ch') !== 'img' && el.parentNode) el.outerHTML = o;
+          if (o == null || !el.parentNode) continue;
+          if (el.getAttribute('data-ch') === 'img') showInWrapper(el, o);
+          else el.outerHTML = o;
         }
         for (const el of [...root.querySelectorAll('[data-c3k]')]) {
           const u = done.get(el.getAttribute('data-c3k'));
           if (!u || !el.parentNode) continue;
           if (el.getAttribute('data-ch') === 'img') {
-            el.outerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${u}" width="100" height="100"/></svg>`;
+            putInWrapper(el, u);
             continue;
           }
           const vb = (el.getAttribute('viewBox') || '')
@@ -289,12 +310,15 @@
         sv = saved(pk);
       if (!G) {
         load();
-        if (sv) return svgOf(src, vb, sv);
+        if (sv) {
+          lastOf.set(who(look, kind), sv);
+          return svgOf(src, vb, sv);
+        }
         // the same picture asked for again keeps its place in the line
         const waiting = pend.find(p => p.src === src && p.pk === pk),
           id = waiting ? waiting.id : 'w' + ++pid;
         if (!waiting) pend.push({ id, src, look, mood, kind, pk });
-        return blank(src, vb, at + ` data-c3w="${id}"`);
+        return standIn(src, vb, at + ` data-c3w="${id}"`, lastOf.get(who(look, kind)));
       }
       let K;
       try {
@@ -305,6 +329,7 @@
       const u = done.get(K.k) || sv;
       if (u) {
         if (!done.has(K.k)) done.set(K.k, u);
+        lastOf.set(who(look, kind), u);
         return svgOf(src, vb, u);
       }
       if (!want.has(K.k)) {
@@ -312,11 +337,11 @@
         queue.push({ k: K.k, pk, L: K.L, m: K.m, kind, vb, fill: () => svgOf(src, vb, done.get(K.k)) });
         pump();
       }
-      return blank(src, vb, at + ` data-c3k="${K.k}"`);
+      return standIn(src, vb, at + ` data-c3k="${K.k}"`, lastOf.get(who(look, kind)));
     },
   });
   load();
   setInterval(() => {
-    if (G && !document.hidden && document.querySelector('[data-c3k]')) C3D.fill(document.body);
+    if (G && !document.hidden && document.querySelector('[data-c3k], [data-c3w]')) C3D.fill(document.body);
   }, 1000);
 })();

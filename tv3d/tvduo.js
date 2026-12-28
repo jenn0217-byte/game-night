@@ -585,7 +585,7 @@ html.ph:root .duph.tvuttt .dubox{margin:0!important}html.tv3d.slim .duph.tvuttt 
           toStore(lastI, own);
           toStore(12 - lastI, own);
           sfx('score');
-          callOut(el, `Captured ${L1.cap}!`, colOf(S, L1.by), 0.5, 0);
+          callOut(el, `Captured ${L1.cap}!`, colOf(S, L1.by), L.onePhone ? 0.5 : 0.09, 0); /* above the board, the counts stay readable */
           const r = at(own);
           setTimeout(
             () =>

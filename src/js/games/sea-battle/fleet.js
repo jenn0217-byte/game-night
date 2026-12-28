@@ -296,7 +296,7 @@ function sbTrack(ships, sunk, enemy, label) {
  */
 function sbSea(svg, o = {}) {
   const p = o.owner || me,
-    lab = p === me ? 'You' : '';
+    lab = p === me ? 'Your sea' : esc(nm(p)) + '’s sea';
   const big = o.title
     ? `<b class="sb-title">${o.title}</b>`
     : `<span class="sb-big${o.on ? ' on' : ''}" data-p="${p}" style="--c:${PCOL[p]}">${lab ? `<small>${lab}</small>` : ''}<i class="sb-face" aria-label="${nm(p)}">${sbFaceHtml(

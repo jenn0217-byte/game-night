@@ -408,7 +408,9 @@ function svgBustImg(p, mood) {
   const s = mfDedupe(svgBust(p, mood)),
     c3m = /\sdata-c3([kw])="([^"]+)"/.exec(s.slice(0, s.indexOf('>'))),
     c3k = c3m && c3m[2];
-  let u = BIMG.get(s);
+  /* a finished 3D picture goes in as it is: a picture inside a picture file can come out empty */
+  const ready = /^<svg\b[^>]*\sdata-c3="1"[^>]*><image href="(data:image\/[^"]+)"/.exec(s);
+  let u = ready ? ready[1] : BIMG.get(s);
   if (!u) {
     try {
       u = URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }));
