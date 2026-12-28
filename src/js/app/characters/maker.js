@@ -131,7 +131,7 @@ function stage0() {
 }
 function repaint() {
   const v = document.getElementById('chx');
-  if (!v) return;
+  if (!v || v.classList.contains('maker-wait')) return;
   if (v.classList.contains('m3')) {
     try {
       CharacterModel.paint();
@@ -793,6 +793,22 @@ html.dark .chidc{background:#1B1C22}html.dark .chidh b{color:#fff}`;
   (document.head || document.documentElement).appendChild(st2);
 }
 
+/* The 3D maker may still be loading: a short waiting page stands in until it is there. A phone that can't load it gets the flat editor. */
+let flatOnly = false,
+  waiting = false;
+function waitForModel() {
+  if (waiting) return;
+  waiting = true;
+  const tooSlow = new Promise(done => setTimeout(done, 15000));
+  Promise.race([CharacterModel.load(), tooSlow]).then(() => {
+    waiting = false;
+    flatOnly = !CharacterModel.ready();
+    const page = document.querySelector('#chx.maker-wait');
+    if (!page) return;
+    page.remove();
+    render();
+  });
+}
 function view() {
   const s = view2D();
   try {
@@ -811,6 +827,13 @@ function view() {
     if (window.CharacterModel && CharacterModel.ready()) {
       CharacterModel.open(E.d);
       return s.replace(/<div id="chx">[\s\S]*$/, CharacterModel.html());
+    }
+    if (window.CharacterModel && CharacterModel.can && !flatOnly) {
+      waitForModel();
+      return s.replace(
+        /<div id="chx">[\s\S]*$/,
+        `<div id="chx" class="maker-wait"><img src="${GN_LAVI_WAVE}" alt="Lavi"><p role="status">Getting your character ready…</p></div>`,
+      );
     }
   } catch (e) {
     report(e);

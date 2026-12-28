@@ -646,7 +646,9 @@
         const r = sec.getBoundingClientRect();
         /* a skipped section reports the height it was told: only a section that is really laid out is a measurement */
         if (sec.style.contentVisibility && !(r.bottom > -200 && r.top < innerHeight + 200)) continue;
-        const h = Math.round(r.height * 100) / 100,
+        /* the row's own room around it (for shadows) is not part of the height the browser asks for */
+        const cs = getComputedStyle(sec),
+          h = Math.round((r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * 100) / 100,
           k = cvKey(sec, w);
         if (h > 0 && H[k] !== h) {
           H[k] = h;

@@ -12,7 +12,6 @@ html.dark
     .gnshoprow,
     .islrow,
     .t3,
-    .surp,
     label.sfield,
     .gss-play,
     .gss-face,
@@ -49,7 +48,7 @@ html.dark #toast {
   color: var(--ink) !important;
 }
 html.dark
-  :is(.gnshoprow, .islrow, .t3, .surp, .gss-play, .gnw-a, .gnw-d, .gnw-gn, .wsmode, .opt, .gnwk, .gss, .gnw)
+  :is(.gnshoprow, .islrow, .t3, .gss-play, .gnw-a, .gnw-d, .gnw-gn, .wsmode, .opt, .gnwk, .gss, .gnw)
   :is(b, strong, h3, h4) {
   color: var(--ink) !important;
 }
@@ -235,4 +234,30 @@ html[data-ltheme='green']:not(.dark) :is(.gss-me, .gnfirst) {
 }
 html:not(.dark) :is(.gss-me small, .gnfirst .gnsur) {
   font-weight: 700 !important;
+}
+html.dark .alert-list {
+  background: var(--surface);
+  border-color: #4a3440;
+}
+html.dark .alert-list :is(.g4at > b, small b) {
+  color: var(--ink);
+}
+html.dark .alert-list small {
+  color: var(--muted);
+}
+html.dark .alert-list .g4ao {
+  background: #f2f2f5;
+  color: #2a2d3a;
+}
+html.dark body #modal .tile-lv {
+  background: #1f2027;
+}
+html.dark .gss-tiles .gss-t :is(b, .gss-n) {
+  color: #fff !important;
+}
+html.dark svg[viewBox='0 0 100 100']:is([data-c3k], [data-c3w]):not([data-c3]) {
+  background-color: #4a3440;
+}
+html.dark body #view .prow b {
+  color: var(--ink);
 }

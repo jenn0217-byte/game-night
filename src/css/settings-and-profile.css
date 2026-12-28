@@ -7,10 +7,8 @@
 }
 .sethd {
   margin: 10px 4px 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font: 700 1.05rem var(--display);
+  color: var(--ink);
 }
 .setcard {
   background: var(--surface);
@@ -57,13 +55,14 @@
   border: 0;
   background: none;
   border-radius: 99px;
-  padding: 6px 10px;
-  font: 800 0.78rem var(--body);
+  min-height: 36px;
+  padding: 6px 12px;
+  font: 700 0.82rem var(--body);
   color: var(--muted);
 }
 .segc button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--pick);
+  color: #fff;
 }
 .setpill {
   font: 800 0.72rem var(--body);

@@ -267,22 +267,22 @@ body.ingame .tabbar {
   align-items: center;
   gap: 8px;
   background: var(--chip, #f1f2f6);
-  border-radius: 14px;
-  padding: 0 12px;
+  border-radius: 23px;
+  padding: 0 14px;
   min-height: 46px;
   color: var(--muted, #7a7d8a);
   font-size: 1.1rem;
 }
 .sfield:focus-within {
   background: var(--surface, #fff);
-  box-shadow: 0 0 0 2px var(--ink, #111114);
+  box-shadow: 0 0 0 2px var(--ink, #2a2d3a);
 }
 .sfield input {
   flex: 1;
   border: 0;
   background: none;
   font: 800 1rem var(--body);
-  color: var(--ink, #111114);
+  color: var(--ink, #2a2d3a);
   min-width: 0;
   outline: none;
   -webkit-user-select: text;
@@ -290,10 +290,10 @@ body.ingame .tabbar {
 }
 .surp {
   border: 0;
-  background: var(--ink, #111114);
+  background: var(--ink, #2a2d3a);
   color: var(--surface, #fff);
-  border-radius: 14px;
-  padding: 0 14px;
+  border-radius: 23px;
+  padding: 0 16px;
   min-height: 46px;
   font: 800 0.9rem var(--display);
   white-space: nowrap;
@@ -436,7 +436,7 @@ body.ingame .tabbar {
   height: 16px;
   border-radius: 50%;
   border: 3px solid var(--hair, #d9dae1);
-  border-top-color: var(--ink, #111114);
+  border-top-color: var(--ink, #2a2d3a);
 }
 #ptr.ready i {
   border-top-color: #34c759;
@@ -486,17 +486,17 @@ html.dark .hboard {
 }
 .pface b {
   font: 800 0.7rem var(--body);
-  color: var(--ink, #111114);
+  color: var(--ink, #2a2d3a);
   max-width: 58px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .pface.on .pc {
-  box-shadow: 0 0 0 3px var(--ink, #111114);
+  box-shadow: 0 0 0 3px var(--ink, #2a2d3a);
 }
 .pface.all .pc {
-  background: var(--ink, #111114);
+  background: var(--ink, #2a2d3a);
   color: var(--pop, #ffd60a);
 }
 .pface.add .pc {
@@ -570,8 +570,8 @@ html.dark .hboard {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #111114;
-  color: #ffd60a;
+  background: var(--uni-ink);
+  color: #fff;
   display: grid;
   place-items: center;
   font: 800 1.5rem var(--display);
@@ -588,10 +588,10 @@ html.dark .hboard {
 .pinv.tst {
   background: var(--surface, #fff);
   border: 1px solid var(--hair, #e7e8ee);
-  color: var(--ink, #111114);
+  color: var(--ink, #2a2d3a);
 }
 .pinv.tst > span {
-  background: var(--chip, #f1f2f6);
+  background: var(--uni-ink);
   font-size: 1.2rem;
 }
 .pinv.tst small {
@@ -769,7 +769,7 @@ html.dark .hboard {
   letter-spacing: 0.18em;
   padding: 10px;
   border-radius: 12px;
-  border: 2px solid var(--ink, #111114);
+  border: 2px solid var(--ink, #2a2d3a);
 }
 #tourwrap #tour {
   position: fixed;
@@ -872,8 +872,8 @@ html.dark .hboard {
   background: #fff3b0;
 }
 .tsteps.hs2 b {
-  background: #111114;
-  color: #ffd60a;
+  background: var(--uni-ink);
+  color: #fff;
 }
 .tdots {
   display: flex;
@@ -887,7 +887,7 @@ html.dark .hboard {
 }
 .tdots i.on {
   width: 20px;
-  background: var(--ink, #111114);
+  background: var(--ink, #2a2d3a);
 }
 .tgames {
   display: grid;

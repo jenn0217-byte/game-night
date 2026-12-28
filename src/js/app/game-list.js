@@ -302,7 +302,7 @@ function viewHome() {
     if (!practice && !act.length && !res.length) h += '';
   } else if (tab === 'new') {
     const ALL = m5All();
-    h += `<div class="srow menu-sr"><label class="sfield"><span aria-hidden="true">⌕</span><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
+    h += `<div class="srow menu-sr"><label class="sfield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg><input id="hsearch" type="search" placeholder="Search ${ALL.length} games" value="${esc(ui.q || '')}" autocomplete="off" enterkeyhint="search"></label><button class="surp" data-act="surprise">${GNI.dice}Surprise me</button></div>`;
     const sel = m5Sel(),
       lbl = (M5G.find(x => x[0] === sel) || [])[1];
     if (q) {
@@ -324,10 +324,12 @@ function viewHome() {
               ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GALIAS[k] || '')]),
             );
       h +=
-        `<h2 class="hs menu-h">${hit.length && !exact.length ? 'Did you mean' : hit.length + ' match' + (hit.length === 1 ? '' : 'es')}</h2>` +
+        (hit.length
+          ? `<h2 class="hs menu-h">${exact.length ? hit.length + ' match' + (hit.length === 1 ? '' : 'es') : 'Did you mean'}</h2>`
+          : '') +
         (hit.length
           ? homeTiles(hit, tile)
-          : `<p class="sub">Nothing called “${esc(ui.q)}”. Try “cards”, “dice” or “pong”.</p>`);
+          : `<div class="menu-none"><img src="${GN_LAVI_WAVE}" alt=""><b>No game called “${esc(ui.q)}”</b><p class="sub">Try “cards”, “dice” or “pong”.</p></div>`);
     } else if (ed) {
       h +=
         `<div class="hrow menu-h"><h2 class="hs">Your list</h2><button class="btn menu-done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +

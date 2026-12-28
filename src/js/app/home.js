@@ -309,7 +309,7 @@ function gnResRow(g) {
       ? `<button class="rb2 ghost" data-act="open" data-id="${r.id}">Open next game</button>`
       : `<button class="rb2" data-act="open" data-id="${r.id}">Join next game</button>`
     : `<button class="rb2" data-act="rematch" data-id="${g.id}">Play again</button>`;
-  return `<div class="gnrw"><button class="gnrow" data-act="open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small><span class="won${pw && w === me ? ' me' : ''}">${pw && w === me ? `<i class="chwon">${CH.mini(me, CH.get(me).win || 'cheer')}</i> ` : ''}${wt}</span>${g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : ''}</small></span></button>${rb}<button class="rx2" data-act="archive" data-id="${g.id}" aria-label="Clear from list">×</button></div>`;
+  return `<div class="gnrw"><button class="gnrow" data-act="open" data-id="${g.id}">${ICON[g.type] || ''}<span class="rt"><b>${titleOf(g.type)}</b><small><span class="won${pw && w === me ? ' me' : ''}">${wt}</span>${g.updatedAt ? ' · ' + gnAgo(g.updatedAt) : ''}</small></span></button>${rb}<button class="rx2" data-act="archive" data-id="${g.id}" aria-label="Clear from list">×</button></div>`;
 }
 /* new-player welcome: shows once, before the character exists */
 const gnWelKey = () => 'gn-welcomed-' + (me || '');

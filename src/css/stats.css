@@ -129,7 +129,7 @@
   flex: none;
   min-height: 40px;
   font: 600 15px var(--gf);
-  color: var(--ink, #111);
+  color: var(--ink, #2a2d3a);
   background: var(--surface, #fff);
   border: 1px solid var(--hair, #e7e8ee);
   border-radius: 99px;
@@ -141,8 +141,8 @@
   padding-left: 14px;
 }
 .gss-c.on {
-  background: var(--ink, #111);
-  color: var(--surface, #fff);
+  background: var(--pick);
+  color: #fff;
   border-color: transparent;
 }
 .gss-cf {
@@ -422,7 +422,7 @@
 .gss-back {
   align-self: flex-start;
   background: var(--surface, #fff);
-  color: var(--ink, #111);
+  color: var(--ink, #2a2d3a);
   font: 600 16px var(--gf);
   border-radius: 99px;
   padding: 8px 14px;
@@ -566,7 +566,7 @@
   width: 100%;
   min-height: 52px;
   border-radius: 18px;
-  background: var(--ink, #111);
+  background: var(--ink, #2a2d3a);
   color: var(--surface, #fff);
   font: 700 19px var(--gf);
   box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
@@ -736,21 +736,6 @@ html.dark .gss-glab span:first-child {
 /* g1 fixes */
 .gss {
   position: relative;
-}
-.gss::before {
-  content: '';
-  position: absolute;
-  left: -16px;
-  right: -16px;
-  top: -14px;
-  height: 260px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg, #bfe6ff 0, #e4f4ff 55%, rgba(255, 255, 255, 0) 100%);
-  border-radius: 0 0 40px 40px;
-}
-html.dark .gss::before {
-  background: linear-gradient(180deg, rgba(47, 123, 255, 0.28) 0, rgba(47, 123, 255, 0.08) 55%, rgba(0, 0, 0, 0) 100%);
 }
 .gss-t.un .gss-m em {
   background: repeating-linear-gradient(90deg, #fff 0 10px, rgba(255, 255, 255, 0.6) 10px 14px);

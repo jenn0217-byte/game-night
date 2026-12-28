@@ -774,20 +774,20 @@ body:not(.ingame) {
 /* some of the stats "fun" style brought to home. Shell only, never in a game. */
 :root {
   --gn-fun: 'Fredoka', var(--display, system-ui), sans-serif;
-  --gn-ink: #1b2033;
-  --gn-card: #1b2033;
-  --gn-acc: #1b2033;
+  --gn-ink: #2a2d3a;
+  --gn-card: #2a2d3a;
+  --gn-acc: #2a2d3a;
   --gn-line: #eef1f6;
   --gn-sub: #5f6984;
   --gn-press: #c9cfdb;
-  --gn-drop: #0b0e18;
-  --gn-accsh: #0b0e18;
-  --gn-tsh: rgba(27, 32, 51, 0.09);
+  --gn-drop: rgba(42, 45, 58, 0.22);
+  --gn-accsh: rgba(42, 45, 58, 0.22);
+  --gn-tsh: rgba(42, 45, 58, 0.09);
 }
 html.dark {
   --gn-press: #9ea3b3;
   --gn-drop: #050507;
-  --gn-accsh: #9a9baa;
+  --gn-accsh: rgba(0, 0, 0, 0.4);
   --gn-tsh: rgba(0, 0, 0, 0.45);
 }
 /* sky glow at the top of the Play tab only */

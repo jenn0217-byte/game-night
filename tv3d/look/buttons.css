@@ -153,10 +153,10 @@ html.tv .over.pod .hl {
   text-shadow: none !important;
 }
 html.tv .over.pod .nextup {
-  opacity: 0.75 !important;
+  opacity: 1 !important;
 }
 html.tv .over.pod .nextup .podrem b {
-  color: var(--uni-pink) !important;
+  color: #c93a80 !important;
 }
 html.tv .over.pod .step.s1 .blk {
   background: linear-gradient(#f4b73a, var(--uni-gold)) !important;
@@ -325,11 +325,13 @@ html.ph #app .btn[data-a='mk-join'] {
   font-size: 20px !important;
   min-height: 56px !important;
 }
-/* chosen options: ink (was pure black) */
+/* what is chosen (a tab, a group, an option) is Lavi pink; Lavi Ink is for buttons that do something */
 html.ph:not(.phdark) .seg .on,
 html.ph:not(.phdark) .tabs .on,
-html.ph:not(.phdark) [aria-pressed='true'] {
-  background: var(--uni-ink) !important;
+html.ph:not(.phdark) .xn-bseg .on,
+html.ph:not(.phdark) .sheet .row .btn:is([data-a^='set-'], [data-pplv], [data-ppt]):not(.ghost),
+html.ph:not(.phdark) [aria-pressed='true']:not([data-lthtv]) {
+  background: #c93a80 !important;
   color: #fff !important;
 }
 /* the winning photo's save button: ink, not yellow */
@@ -339,4 +341,62 @@ html.ph .rplph button {
   border-radius: 999px !important;
   font-family: var(--uni-font) !important;
   font-weight: 700 !important;
+}
+
+html.ph:not(.phdark) .xn-bseg .on {
+  border-color: #c93a80;
+}
+html.ph:not(.phdark) .pvbots {
+  background: #fff2f7;
+}
+/* second buttons on a white sheet: a soft pill, so they look like buttons */
+html.ph:not(.phdark) #app .pvc .btn.ghost {
+  background: #ffe9f2;
+  box-shadow: none;
+}
+html.ph #app .top .chip.dark {
+  background: #c93a80;
+  color: #fff !important;
+}
+/* paused: the button that carries on stands out, the same as on the big screen */
+html.ph #pppause .pplist .ppbtn.resume {
+  background: var(--uni-ink) !important;
+  color: #fff !important;
+  text-align: center;
+}
+html.ph #pppause .pplist .ppbtn {
+  border-radius: 999px;
+  text-align: center;
+}
+html.ph .menu-f svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #b04a7a;
+}
+/* faces in the row of players fill their ring */
+html.ph .line .av {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  background: #ffe9f2;
+}
+html.ph .line .av svg {
+  width: 100%;
+  height: 100%;
+}
+html.ph:not(.phdark) .line span:not(.av) {
+  background: #fff;
+}
+html.ph:not(.phdark) .main > .note {
+  color: #6e5a66;
+}
+/* a face that is still being drawn: a quiet pink head and shoulders, never an empty box */
+.ppjf {
+  background: linear-gradient(180deg, #fff0f6, #ffd6e7);
+}
+:is(.ppjf, .av) svg[data-c3k]:not([data-c3]) {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23f7a9cb'%3E%3Ccircle cx='50' cy='42' r='19'/%3E%3Cpath d='M14 100c0-22 16-33 36-33s36 11 36 33z'/%3E%3C/g%3E%3C/svg%3E")
+    top center / 100% auto no-repeat;
 }

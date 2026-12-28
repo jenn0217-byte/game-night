@@ -1,5 +1,5 @@
 /*
- * One Colours setting = Pink (Lavi), Green, Blue, Red or Grey. Re-tints every pink in the
+ * One Colours setting = Pink (Lavi), Green, Blue, Red or Gray. Re-tints every pink in the
  * Lavi Games look (grounds, cards, labels, text, buttons, logos) to the chosen family. Only the
  * look's own style files are touched, never game art, player colours or characters. TV +
  * phone controllers follow the TV's setting (host picks it in ⚙ on their phone); the phone app keeps
@@ -20,7 +20,7 @@
     ['green', 'Green', null],
     ['blue', 'Blue', null],
     ['red', 'Red', null],
-    ['grey', 'Grey', null],
+    ['grey', 'Gray', null],
   ];
   const BASE = 335;
   const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* headings */

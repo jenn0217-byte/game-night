@@ -1148,12 +1148,8 @@ html.dark .trs-room {
   color: var(--tm);
 }
 .trs-seg button.on {
-  background: var(--uni-ink, #2a2d3a);
+  background: #c93a80;
   color: #fff;
-}
-html.dark .trs-seg button.on {
-  background: #f6f1f5;
-  color: #2a2d3a;
 }
 .trs-cab {
   border-radius: 24px;
@@ -1469,6 +1465,7 @@ html.dark .trs-card .trs-c4 span {
   object-fit: contain;
 }
 .trs-card .go {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;

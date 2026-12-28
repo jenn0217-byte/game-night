@@ -649,11 +649,8 @@ html.dark .chnote {
   gap: 14px;
 }
 .chlbl {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b7189;
+  font: 700 14px var(--display);
+  color: #6e5a66;
   margin: 0 0 6px;
 }
 .chtiles {
@@ -664,9 +661,9 @@ html.dark .chnote {
 .chtile {
   aspect-ratio: 1;
   max-width: 100%;
-  border: 2px solid #e3e7f1;
+  border: 2px solid #fbdce9;
   border-radius: 14px;
-  background: #f7f9fd;
+  background: #fff8fb;
   padding: 2px;
   cursor: pointer;
   display: flex;

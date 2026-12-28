@@ -1187,7 +1187,7 @@ html.dark #holfx i {
 .tile-ed button {
   position: relative;
 }
-:is(body:not(.ingame) #view, .navclone:not(.nvg)) :is(.pface, .t3, button.link, .rx, .rmain, .chprompt, .pinv) {
+:is(body:not(.ingame) #view, .navclone:not(.nvg)) :is(.pface, .t3, .rx, .rmain, .chprompt, .pinv) {
   background-color: var(--bg, #fff);
 }
 :is(body:not(.ingame) #view, .navclone:not(.nvg))

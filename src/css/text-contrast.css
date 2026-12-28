@@ -11,3 +11,7 @@
 #modal .shrules .rules ol > li:first-child {
   padding-right: 72px;
 }
+/* menus: lines that sit beside a button use the whole width, without a lonely last word */
+body:not(.ingame) :is(#view, #modal) :is(p, small) {
+  text-wrap: pretty;
+}

@@ -160,3 +160,11 @@ html.dark .home-buttons.home-grid > button:not(:nth-child(1)) b {
     bottom: 10px !important;
   }
 }
+/* Lavi Island alone on the row takes the whole row */
+html body #view > .home-buttons.home-grid:not(:has(> .chprompt)) {
+  grid-template-columns: 1fr !important;
+}
+html body #view > .home-buttons.home-grid:not(:has(> .chprompt)) > button {
+  justify-content: flex-start !important;
+  padding: 10px 14px !important;
+}

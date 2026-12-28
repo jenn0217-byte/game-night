@@ -581,7 +581,7 @@ function viewSettings() {
     ]),
   )}${row(
     'Music',
-    'A song on the menus and one that fits each game',
+    'On the menus and in games',
     seg('set-mus', window.MenuMusic ? MenuMusic.mode() : 'on', [
       ['on', 'On'],
       ['menu', 'Menus only'],
@@ -641,7 +641,6 @@ function viewSettings() {
           .join('')
       : row('Hidden games', 'None', '')
   }</div>
-  <h3 class="sethd">Notifications</h3><div class="setcard">${row('Lock-screen alerts', 'Coming soon', `<span class="setpill">Soon</span>`)}</div>
   <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ? row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
 }
 

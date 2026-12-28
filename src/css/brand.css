@@ -6,6 +6,8 @@
   --uni-pink: #f2559a;
   --uni-rose: #b04a7a;
   --uni-gold: #e8a317;
+  /* what is selected: a tab, a group, a switch. Lavi Ink is for buttons that do something. */
+  --pick: #c93a80;
   --uni-blush: radial-gradient(ellipse 130% 70% at 50% 0%, #fff6fa 0%, #ffe9f2 50%, #ffdcea 100%);
 }
 html {

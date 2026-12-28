@@ -2802,7 +2802,7 @@ html.ingame #soundon {
 
 /* the souvenir photo sits bottom-left, clear of every podium place; the remote hint reads like a hint, not debug text; Rhythm Rock uses the whole screen so the name plates are not cut off */
 #rplpol {
-  left: 1.6vw !important;
+  left: 2.6vw !important;
   right: auto !important;
   top: auto !important;
   bottom: 3vh !important;

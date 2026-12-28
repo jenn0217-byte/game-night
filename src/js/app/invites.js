@@ -488,7 +488,7 @@ function viewPeople() {
   if (!multi())
     return `<div class="caught"><b>People</b><span>Open Lavi Games from your link to invite people.</span></div>`;
   const P = pplPeople();
-  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>That's you on this phone</small></div><button class="btn ghost" data-act="chars">Character</button></div>`;
+  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="btn ghost" data-act="chars">Edit character</button></div>`;
   h += `<button class="pinv" data-act="invite"><span>+</span><div><b>Invite someone</b><small>They tap your link and make an account.</small></div></button>`;
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(p => {

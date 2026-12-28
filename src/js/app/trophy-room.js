@@ -439,7 +439,7 @@
     else if (lf < i.price)
       b = `<p class="trs-need">${n0(i.price - lf)} more coins<span class="trs-pb"><i style="width:${(lf / i.price) * 100}%"></i></span></p><div class="trs-act"><button class="trs-b wh" data-tg>${(goal() || {}).id === i.id ? 'Saving for it' : 'Save for it'}</button></div>`;
     else
-      b = `<div class="trs-act"><button class="trs-b${st.ask === i.id ? ' sure' : ''}" data-tb>${st.ask === i.id ? 'Tap to buy' : W().COINSVG + i.price}</button></div>`;
+      b = `<div class="trs-act"><button class="trs-b${st.ask === i.id ? ' sure' : ''}" data-tb>${st.ask === i.id ? 'Tap to buy' : 'Buy ' + W().COINSVG + i.price}</button></div>`;
     return `<h3>${esc(i.name)}</h3><p>${esc(i.kind === 'bonus' ? i.look.txt.replace(/^5 new Word Search themes: /, '5 themes: ') : what(i))}</p><span class="sp"></span>${b}`;
   }
   function swatches() {
@@ -894,7 +894,7 @@
       d = document.createElement('div');
     d.className = 'trs-cs';
     d.innerHTML = `<div class="trs-hd"><h2>Your coins</h2><button class="trs-x" data-tkx aria-label="Close">${X}</button></div><div class="trs-body"><div class="trs-bal">${w.COINSVG}<span><b>${n0(l)}</b><small>to spend</small><small>${n0(e)} earned, ${n0(Math.max(0, e - l))} spent so far</small></span></div>
-   <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CK : ic(EM[q.ic] || 'i-c_game')}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
+   <h4>Today’s challenges</h4><ul class="trs-l">${t.list.map(q => `<li class="${q.ok ? 'ok' : ''}">${q.ok ? CK : w.dayPic(q)}<span>${esc(q.txt)}<small>${q.ok ? 'Done' : q.cur + ' of ' + q.need}</small></span>${em(q.coins)}</li>`).join('')}</ul>
    <h4>How to earn coins</h4><ul class="trs-l">${[
      ['i-start10', 'Finish any game', 'Win or lose, phone or TV', C.done],
      ['i-victory', 'Win it', 'On top of the 10', C.win],
@@ -1133,7 +1133,7 @@
     d.classList.add('trs-card');
     d.setAttribute('tabindex', '0');
     d.setAttribute('aria-label', 'Open the Trophy Room');
-    d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">Open · ${a.list.filter(q => q.ok).length} of ${a.list.length} achievements</div></div>`;
+    d.innerHTML = `<div class="home-me">${fig}</div><div class="home-sh"><h3>Trophy Room${n ? ` <span class="nw">${n} new</span>` : ''}</h3><div class="trs-c4">${TI.map((k, i) => `<span>${ic(k, s[i] ? '' : 'no')}${s[i]}</span>`).join('')}</div><div class="go">See all · ${a.list.filter(q => q.ok).length} of ${a.list.length}</div></div>`;
     try {
       C3D.fill && C3D.fill(d);
     } catch (e) {

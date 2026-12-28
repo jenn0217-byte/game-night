@@ -695,7 +695,7 @@
     const b = document.querySelector('#chx.m3 .maker-back');
     if (!b) return;
     const back = Math.abs(yawT != null ? yawT : yaw) > 1.5;
-    b.lastElementChild.textContent = back ? 'Front' : 'Back';
+    b.lastElementChild.textContent = back ? 'See front' : 'See back';
     b.setAttribute('aria-label', back ? 'See the front' : 'See the back');
   }
   function skinRow() {
@@ -1328,7 +1328,7 @@
   for (const ev of ['pointerup', 'pointercancel', 'blur'])
     (ev === 'blur' ? window : document).addEventListener(ev, stopHold);
   function html() {
-    return `<div id="chx" class="m3"><div class="chstage maker-stage"><canvas class="maker-c" aria-label="Your character, drag to turn"></canvas><div class="maker-pads">${pads()}</div><button type="button" class="maker-back" data-maker-back="1" aria-label="See the back">${SV('<path d="M4 12a8 4 0 0 1 16 0"/><path d="M20 12a8 4 0 0 1-9 4"/><path d="M14 12.6L10.6 16l3.4 3.4"/>')}<span>Back</span></button><div class="chbtns"><button type="button" class="btn" data-maker-rand="1"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".18"/><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>Random</button><button type="button" class="btn ghost" data-maker-undo="1" aria-label="Undo" disabled><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.5a5 5 0 010 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="maker-hint">${hint()}</p></div>
+    return `<div id="chx" class="m3"><div class="chstage maker-stage"><canvas class="maker-c" aria-label="Your character, drag to turn"></canvas><div class="maker-pads">${pads()}</div><button type="button" class="maker-back" data-maker-back="1" aria-label="See the back">${SV('<path d="M4 12a8 4 0 0 1 16 0"/><path d="M20 12a8 4 0 0 1-9 4"/><path d="M14 12.6L10.6 16l3.4 3.4"/>')}<span>See back</span></button><div class="chbtns"><button type="button" class="btn" data-maker-rand="1"><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" opacity=".18"/><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="8.5" cy="8.5" r="1.7" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/></svg>Random</button><button type="button" class="btn ghost" data-maker-undo="1" aria-label="Undo" disabled><svg class="shop-coin" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4.5 11.5 9 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5h9.5a5 5 0 010 10H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div><p class="maker-hint">${hint()}</p></div>
 
  <div class="chtabs maker-tabs" role="tablist">${groupTabs()}</div><div class="chpanel maker-panel">${panel()}</div><button type="button" class="maker-next" data-maker-next="1" hidden>Next</button></div>`;
   }

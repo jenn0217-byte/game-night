@@ -46,13 +46,22 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true });
 /* views: today's challenges, Game Nights, trophy shelf */
 const esc3 = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+/* a challenge about one game shows that game's own picture */
+const dayPic = q =>
+  !q.ok && q.type && ICON[q.type]
+    ? ICON[q.type]
+    : window.TrophyRoom
+      ? TrophyRoom.em(q.ok ? '✅' : q.ic)
+      : q.ok
+        ? '✅'
+        : q.ic;
 function dayView() {
   const t = today();
   const got = t.list.filter(q => q.ok).length;
   let h = `<h2 class="hs gnw-ah">Today’s challenges <small>${got} of 3 done</small></h2><p class="gnw-sub2">New ones every day at midnight. Everyone gets the same three.</p><div class="gnw-dl">`;
   for (const q of t.list) {
     const pct = Math.round((q.cur / q.need) * 100);
-    h += `<div class="gnw-d${q.ok ? ' ok' : ''}"><i>${window.TrophyRoom ? TrophyRoom.em(q.ok ? '✅' : q.ic) : q.ok ? '✅' : q.ic}</i><span><b>${esc3(q.txt)}</b>${q.ok ? '<small>Done!</small>' : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><small>${q.cur} of ${q.need}</small>`}</span><em class="${q.ok ? '' : 'lk'}">${COINSVG}${q.coins}</em></div>`;
+    h += `<div class="gnw-d${q.ok ? ' ok' : ''}"><i>${dayPic(q)}</i><span><b>${esc3(q.txt)}</b>${q.ok ? '<small>Done!</small>' : `<span class="gnw-pb"><span style="width:${pct}%"></span></span><small>${q.cur} of ${q.need}</small>`}</span><em class="${q.ok ? '' : 'lk'}">${COINSVG}${q.coins}</em></div>`;
   }
   return h + '</div>';
 }
@@ -61,7 +70,7 @@ function dayHome() {
   const t = today();
   const got = t.list.filter(q => q.ok).length;
   const nx = t.list.find(q => !q.ok);
-  return `<button class="gnwk gnday" data-act="tab" data-t="stats"><i class="gnday-i" aria-hidden="true">${window.TrophyRoom ? TrophyRoom.em('🎯') : '🎯'}</i><span><b>Today’s challenges</b> · ${got === 3 ? 'all done!' : nx ? esc3(nx.txt) : ''}</span><em class="${got === 3 ? 'all' : ''}">${got} of 3</em></button>`;
+  return `<button class="gnwk gnday" data-act="tab" data-t="stats"><i class="gnday-i" aria-hidden="true">${dayPic(nx || { ok: true })}</i><span><b>Today’s challenges</b> · ${got === 3 ? 'all done!' : nx ? esc3(nx.txt) : ''}</span><em class="${got === 3 ? 'all' : ''}">${got} of 3</em></button>`;
 }
 function nightView() {
   const ns = nights();
@@ -126,6 +135,7 @@ new MutationObserver(() => {
 }).observe(document.body, { childList: true });
 const api = {
   COIN,
+  dayPic,
   COINSVG,
   achCalc,
   achView,

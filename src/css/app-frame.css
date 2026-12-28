@@ -51,6 +51,23 @@ html.gnbig body:not(.ingame) #view,
 html.gnbig body:not(.ingame) #modal {
   zoom: 1.14;
 }
+/* the larger text leaves less room for a row's words: tighter buttons, and the score may take a second line */
+html.gnbig body #view > .srow.menu-sr .sfield {
+  padding: 0 6px 0 10px;
+  gap: 6px;
+}
+html.gnbig body #view > .srow.menu-sr .surp {
+  padding: 0 11px;
+}
+html.gnbig body #view > .srow.menu-sr .surp svg {
+  display: none;
+}
+html.gnbig body:not(.ingame) #view .gnrow .rt small {
+  white-space: normal;
+}
+html.gnbig .gnrw .rb2 {
+  padding: 0 11px;
+}
 .ppic {
   width: 1.05em;
   height: 1.05em;
@@ -61,8 +78,8 @@ html.gnbig body:not(.ingame) #modal {
   display: flex;
   gap: 6px;
 }
-.ppbig button.on {
-  background: var(--ink, #111114);
+#view .setcard .ppbig .btn.ghost.on {
+  background: var(--pick) !important;
   color: #fff;
 }
 #ppcred {

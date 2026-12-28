@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-screens.js from public/theme.js. Do not edit here. */
-/* One Colours setting: Pink, Green, Blue, Red or Grey. Turns every pink of the Lavi Games look (the look/ sheets) into the
+/* One Colours setting: Pink, Green, Blue, Red or Gray. Turns every pink of the Lavi Games look (the look/ sheets) into the
    chosen family. Never touches game art, player colours or characters. The phones follow the big screen, where the host
    picks it in the settings; the phone app keeps its own. */
 (function () {
@@ -17,7 +17,7 @@
     ['green', 'Green', null],
     ['blue', 'Blue', null],
     ['red', 'Red', null],
-    ['grey', 'Grey', null],
+    ['grey', 'Gray', null],
   ];
   const BASE = 335;
   const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* headings */
