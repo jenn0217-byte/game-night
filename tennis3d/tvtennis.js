@@ -1340,6 +1340,16 @@ html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-i
     bsh.rotation.x = -Math.PI / 2;
     bsh.visible = false;
     sc.add(bsh);
+    /* a soft streak behind the ball, and a ring on the grass where it will come down */
+    const streak = K.ribbon ? K.ribbon(T, sc, { width: 0.075, points: 18, color: '#e9ff6a' }) : null;
+    const mark = new T.Mesh(
+      new T.RingGeometry(0.34, 0.46, 40),
+      new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false }),
+    );
+    mark.rotation.x = -Math.PI / 2;
+    mark.position.y = 0.035;
+    mark.visible = false;
+    sc.add(mark);
     const stray = new T.Mesh(new T.SphereGeometry(0.1, 16, 10), ballM);
     stray.castShadow = true;
     stray.visible = false;
@@ -1357,6 +1367,8 @@ html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-i
       cv,
       ball,
       bsh,
+      streak,
+      mark,
       stray,
       pile,
       pileN: 6,
@@ -1627,6 +1639,41 @@ html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-i
     }
     return r;
   }
+  /* the ball is drawn larger the farther it is, so everyone can follow it from the sofa */
+  function showBall(p, t, now, rp) {
+    const v = W.ball.position,
+      s = clamp(W.cam.position.distanceTo(v) * 0.1, 1.35, 3.2),
+      b = p.phase === 'rally' && p.ball && t >= p.ball.t0 && t < p.ball.at ? p.ball : null;
+    W.ball.scale.setScalar(s);
+    W.bsh.scale.setScalar(s);
+    if (W.streak) {
+      if (b && W.ball.visible && !rp) {
+        if (W.streakK !== b.k) {
+          W.streakK = b.k;
+          W.streak.clear();
+        }
+        W.streak.push(v.x, v.y, v.z, W.cam, s);
+      } else W.streak.clear();
+    }
+    W.mark.visible = false;
+    if (!b || rp) return;
+    if (!W.land || W.land.k !== b.k) {
+      W.land = { k: b.k, y: 9 };
+      for (let i = 2; i < 60; i++) {
+        const when = b.t0 + ((b.at - b.t0) * i) / 60,
+          q = at(p, b, when);
+        if (q[1] < W.land.y) Object.assign(W.land, { x: q[0], y: q[1], z: q[2], when });
+      }
+    }
+    if (W.land.y < 0.4 && t < W.land.when) {
+      const left = clamp((W.land.when - t) / Math.max(1, W.land.when - b.t0), 0, 1),
+        k = clamp(W.cam.position.distanceTo(W.mark.position) * 0.07, 1, 2);
+      W.mark.visible = true;
+      W.mark.position.set(W.land.x, 0.035, W.land.z);
+      W.mark.scale.setScalar((0.8 + left * 1.3) * k);
+      W.mark.material.opacity = 0.35 + 0.55 * (1 - left);
+    }
+  }
   function loop(now) {
     if (!W) return;
     W.raf = requestAnimationFrame(loop);
@@ -1796,6 +1843,7 @@ html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-i
           .filter(Boolean)
           .concat(bench),
       );
+      showBall(p, t, now, rp);
       W.bsh.visible = W.ball.visible;
       W.bsh.position.set(W.ball.position.x, 0.03, W.ball.position.z);
       // record for the replay (positions, ball, swings) — the last ~2.5 s
@@ -1812,6 +1860,8 @@ html.tn3d .tnhd{display:none}html.tn3d .tnpad{padding:14px 26% 14px 16px;align-i
       GamePlayers3d.hideAll(W);
       W.ball.visible = false;
       W.bsh.visible = false;
+      W.mark.visible = false;
+      if (W.streak) W.streak.clear();
     }
     if (rp) {
       // replay: overwrite with the recorded frame at half speed

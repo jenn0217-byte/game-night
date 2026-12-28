@@ -20,8 +20,9 @@
   };
   const nowMs = () => Date.now();
   const path = (gid, p, i) => 'live/' + gid + '_k_' + p + '_' + i;
+  /* a computer player never joins a live race, so that game only has Play */
   K.btn = g =>
-    g.status === 'done'
+    g.status === 'done' || g.bot
       ? ''
       : `<div class="wkk2"><button data-act="kart-live">Race live<small>you two and 6 karts</small></button><button data-act="kart-liveteam">Team race live<small>4 against 4</small></button></div>`;
   /* tap: join if the other phone is hosting, else host */

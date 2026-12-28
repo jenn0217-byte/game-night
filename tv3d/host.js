@@ -1641,8 +1641,9 @@
       left = Math.round((w - W * sc) / 2);
     } else if (land) {
       const pw = Math.min(Math.round(w * 0.38), 320);
-      sc = Math.min((w - pw) / 1920, h / 1080);
-      W = 1920;
+      /* a 3D game draws itself for any shape: it gets the whole height, with no empty bars */
+      sc = C.tall ? h / 1080 : Math.min((w - pw) / 1920, h / 1080);
+      W = C.tall ? Math.round((w - pw) / sc) : 1920;
       H = 1080;
       top = Math.round((h - 1080 * sc) / 2);
     } else if (SLIM) {

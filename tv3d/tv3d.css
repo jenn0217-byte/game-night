@@ -786,3 +786,13 @@ html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid)>.mygrid .mycel
 html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid)>.mygrid{gap:3px}
 html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid) .mycell small{display:none}
 }
+/* Home Run Derby: the big word on its own line, the help under it, both clear of the button's edge */
+#gm .skpad .hdcap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;padding:0 18px;box-sizing:border-box;text-align:center}#gm .skpad .hdcap b{font-size:38px;line-height:1.05;white-space:nowrap}#gm .skpad .hdcap span{font-size:19px;line-height:1.25;text-wrap:balance}
+/* Bowling: the picture above has the score sheet, so the strip under it only says what is happening */
+#gm .bwwait .bwsheet{display:none!important}
+/* sports on a phone held sideways: the scores are big enough to read, and the round X keeps clear of them */
+@media(orientation:landscape){html.land:not(.big):has(#tvstage :is(.bwtv,.chtv,.sbtv,.artv,.hdtv,.dttv)) #tvstage .score-panel :is(.score-panel-text,.score-panel-middle) small{display:none}html.land:not(.big):has(#tvstage :is(.bwtv,.chtv,.sbtv,.artv,.hdtv,.dttv)) #tvstage .score-panel-text b{font-size:42px}html.land:not(.big):has(#tvstage :is(.bwtv,.chtv,.sbtv,.artv,.hdtv,.dttv)) #tvstage .score-panel-score{font-size:54px}html.land:not(.big):has(#tvstage :is(.bwtv,.chtv,.sbtv,.artv,.hdtv,.dttv)) #tvstage .score-panel-middle b{font-size:34px}html.land:not(.big):has(#tvstage :is(.bwtv,.chtv,.sbtv,.artv,.hdtv,.dttv)) #tvstage .score-panel-tag{display:none}
+html.land:not(.big):has(#tvstage .bxtv) body:not([data-ph=setup]) #t3x{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+html.land:not(.big) #tvstage .qbcam{left:auto;right:30px;margin:0;top:30px}}
+/* QB Toss held sideways: the scores in one row, with names */
+@media(orientation:landscape){html.land:not(.big) #tvstage .qbhud{left:150px;top:20px;gap:20px}html.land:not(.big) #tvstage .qbhud .lsb-title{display:none!important}html.land:not(.big) #tvstage .qbhud .lsb-row-list{display:flex;gap:18px}html.land:not(.big) #tvstage .qbhud .lsb-chip{display:flex;align-items:center}html.land:not(.big) #tvstage .qbhud .lsb-chip span{font:600 42px/1 Fredoka,sans-serif;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.land:not(.big) #tvstage .qbhud .lsb-chip em{font-size:46px!important;height:66px}html.land:not(.big) #tvstage .qbhud .lsb-chip .av{width:72px!important;height:72px!important;flex:none;border-radius:50%;overflow:hidden}html.land:not(.big) #tvstage .qbhud .lsb-chip.up{box-shadow:0 0 0 6px var(--pc,#F2559A)!important}}

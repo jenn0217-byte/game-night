@@ -100,14 +100,14 @@ if (
 .sbsetup .ppl{display:flex;gap:16px}.sbsetup .ppl .fig{width:110px;height:150px}.sbsetup .ppl div{text-align:center;font-weight:900;font-size:22px}
 .sbpic{display:block;width:100%;height:auto}.sbpic text{fill:#fff;font-weight:900;font-family:Fredoka,ui-rounded,system-ui,sans-serif;text-anchor:middle;paint-order:stroke fill;stroke-linejoin:round}
 .sbmk circle{transform-box:fill-box}.sbmk.new circle{animation:sbmk .45s cubic-bezier(.3,1.7,.5,1)}
-.sbcard{position:absolute;right:44px;bottom:44px;width:320px;padding:16px 16px 14px;border-radius:30px;background:rgba(255,255,255,.96);color:#2a1238;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;font-weight:900;animation:sbcard .45s cubic-bezier(.3,1.4,.5,1)}
+.sbcard{position:absolute;right:44px;bottom:44px;width:320px;padding:16px 16px 14px;border-radius:30px;background:rgba(255,255,255,.96);color:#2a1238;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center;font-weight:900}
 .sbcard .sbrow{display:flex;justify-content:center;gap:10px;margin-top:12px}
 .sbcard .sbrow span{flex:1;padding:6px 0;border-radius:14px;background:#efe2f5;font-size:34px;line-height:1.15}
 .sbcard .sbrow span.wait{color:transparent;box-shadow:inset 0 0 0 4px #d9c6e4;background:none}
 .sbcard p{margin:10px 0 0;font-size:27px;line-height:1.15;color:#c2337a}
 .sbburst{position:absolute;left:50%;top:50%}.sbburst i{position:absolute;width:26px;height:26px;margin:-13px;border-radius:8px;background:var(--c);animation:sbburst .95s cubic-bezier(.1,.7,.4,1) both}
 .sbtally .sbsay{display:grid;place-items:center;font-size:40px;font-weight:900;color:#c2337a;padding:0 14px 0 6px}
-@keyframes sbmk{from{transform:scale(3)}}@keyframes sbcard{from{transform:translateX(120%)}}
+@keyframes sbmk{from{transform:scale(3)}}
 @keyframes sbburst{from{transform:none;opacity:1}70%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.5);opacity:0}}
 @keyframes sbin{from{transform:translateX(-110%)}}@keyframes sbup{from{transform:translate(-50%,60px);opacity:0}}@keyframes sbup2{from{transform:translate(-50%,-40%);opacity:0}}
 @keyframes sbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes sbswing{0%,100%{transform:rotate(35deg)}50%{transform:rotate(-35deg)}}
@@ -780,7 +780,23 @@ if (
     g.add(cage);
     {
       // p5 cabinet dressing like a real Skee-Ball machine
-      const darkM = K4.toon('#2a1650');
+      /* the inside of the hood glows in the lane's colour, brightest by the neon tube at the top and the rings at the back */
+      const inside = C(T, 256, 192, (x, w, h) => {
+        const g = x.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#8a4fd0');
+        g.addColorStop(0.45, '#5a2f9a');
+        g.addColorStop(1, '#3a1f70');
+        x.fillStyle = g;
+        x.fillRect(0, 0, w, h);
+        x.globalAlpha = 0.5;
+        const e = x.createLinearGradient(0, 0, 0, h * 0.55);
+        e.addColorStop(0, col);
+        e.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = e;
+        x.fillRect(0, 0, w, h);
+        x.globalAlpha = 1;
+      });
+      const darkM = new T.MeshBasicMaterial({ map: inside });
       for (const sx of [-1, 1]) {
         const p = new T.Mesh(new T.PlaneGeometry(2.8, 0.66), K4.toon('#ffffff', baseArt(T, C, col)));
         p.position.set(sx * 0.313, 0.4, 1.62);

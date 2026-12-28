@@ -582,22 +582,8 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
     ring.rotation.x = -Math.PI / 2;
     ring.visible = false;
     scene.add(ring);
-    // a little trail behind the ball in flight
-    const trail = [];
-    for (let i = 0; i < 10; i++) {
-      const t = new T.Mesh(
-        new T.SphereGeometry(0.06 * (1 - i / 12), 8, 6),
-        new T.MeshBasicMaterial({
-          color: '#ffffff',
-          transparent: true,
-          opacity: 0.45 * (1 - i / 10),
-          depthWrite: false,
-        }),
-      );
-      t.visible = false;
-      scene.add(t);
-      trail.push(t);
-    }
+    const trail = K.ribbon(T, scene, { width: 0.16, points: 34, ref: 26 }),
+      sparks = K.fireworks(T, scene);
     W = {
       T,
       R,
@@ -610,6 +596,7 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       bsh,
       ring,
       trail,
+      sparks,
       sbc,
       sbt,
       seenK: 0,
@@ -618,7 +605,6 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       camP: new T.Vector3(0.55, 2.3, 6.2),
       camL: new T.Vector3(0, 1.1, -18),
       camT: null,
-      hist: [],
     };
     W.F = K.figs(W);
     W.raf = requestAnimationFrame(loop);
@@ -1524,9 +1510,31 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       hr: c.kind === 'hr',
     };
     W.ring.visible = false;
+    W.trail.clear();
+    if (L.state && W.who) W.trail.color(colOf(L.state, W.who));
     crack(c.perfect ? 1 : 0.6);
     if (c.kind === 'hr' || c.perfect)
       setTimeout(() => roar(c.kind === 'hr' ? 3.2 : 1.5, c.kind === 'hr' ? 0.28 : 0.12), 120);
+  }
+  /* the pitcher's own arm throws: the move starts early enough that the ball leaves the hand on time */
+  let throwMove = null;
+  function throwing(pt, sNow) {
+    const r = W.figures3D && W.pitcher && W.figures3D[W.pitcher];
+    if (!r || !window.GamePlayers3d || !GamePlayers3d.ready) return null;
+    if (!throwMove) {
+      throwMove = { at: 0.6 };
+      GamePlayers3d.load().then(g => {
+        if (g && g.ANIMS && g.ANIMS.throw) throwMove.at = g.ANIMS.throw.at;
+      });
+    }
+    const early = pt.rel - sNow;
+    if (W.throwK !== pt.k && early <= throwMove.at * 1000 && early > -200) {
+      W.throwK = pt.k;
+      TM.act3(W, W.pitcher, 'throw', { then: 'idle', from: Math.max(0, throwMove.at - early / 1000), yaw: 0 });
+    }
+    if (W.pc) W.pc.position.y = 0.25;
+    r.wrap.updateMatrixWorld(true);
+    return early > 0 ? r.p.handPos('R') : null;
   }
   function loop(now) {
     if (!W) return;
@@ -1591,7 +1599,8 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       // the wind-up: bar on the HUD, pitcher rocks back and kicks, ball shows in the hand, then a click as it leaves the hand
       const wb = W.el.querySelector('.hdwbar i');
       if (wb) wb.style.width = Math.round(clamp(u, 0, 1) * 100) + '%';
-      if (W.pc) {
+      const arm = throwing(pt, sNow);
+      if (W.pc && !arm) {
         if (k < 0 && u > 0) {
           W.pc.position.y = 0.25 + 0.22 * Math.sin(clamp(u, 0, 1) * Math.PI);
           W.pc.rotation.x = -0.25 * Math.sin(clamp(u, 0, 1) * Math.PI);
@@ -1616,7 +1625,8 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       }
       if (k < 0 && u > 0.55) {
         W.ball.visible = true;
-        W.ball.position.set(HAND[0], HAND[1] + 0.25 * Math.sin(clamp(u, 0, 1) * Math.PI), HAND[2]);
+        if (arm) W.ball.position.copy(arm);
+        else W.ball.position.set(HAND[0], HAND[1] + 0.25 * Math.sin(clamp(u, 0, 1) * Math.PI), HAND[2]);
         W.bsh.visible = false;
       } else if (k >= 0 && k < 1.5) {
         const q = pitchPos(pt, sNow);
@@ -1688,6 +1698,23 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
         y = f.hr ? Math.max(0.1, 4 - t2 * 6) : 0.08 + b;
         if (!f.landed) {
           f.landed = true;
+          if (f.hr) {
+            /* fireworks go up behind the wall, first where the ball went out and then round the park */
+            const at = (a, up, when, size) => {
+              const v = dirV(a),
+                r = fenceFt(clamp(a, -45, 45)) * FT + 20;
+              return { x: v[0] * r, y: up, z: v[1] * r, at: when, size };
+            };
+            W.sparks.go([
+              at(f.c.dir - 7, 25, 0, 15),
+              at(f.c.dir + 8, 30, 0.15, 18),
+              at(-6, 30, 0.55, 18),
+              at(10, 26, 0.8, 16),
+              at(2, 33, 1.15, 20),
+              at(-14, 27, 1.5, 18),
+              at(8, 31, 1.8, 18),
+            ]);
+          }
           if (!f.hr) thud();
           else if (S && S.pub) {
             const h9 = W.el.querySelector('.hdhud');
@@ -1707,22 +1734,14 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       W.ball.scale.setScalar(W.bz);
       W.bsh.scale.setScalar(Math.max(1, W.bz * 0.8));
       W.ball.position.y += 0.1 * (W.bz - 1); /* big enough to follow from the sofa */
-      W.hist.unshift([x, y, z]);
-      W.hist.length = Math.min(W.hist.length, 30);
-      W.trail.forEach((m, i) => {
-        const h = W.hist[i * 2 + 2];
-        m.visible = !!h && k < 1;
-        if (h) {
-          m.position.set(h[0], h[1] + 0.1 * (W.bz - 1), h[2]);
-          m.scale.setScalar(W.bz);
-        }
-      });
+      if (k < 1) W.trail.push(x, W.ball.position.y, z, W.cam, W.bz);
       f.ft = Math.round(Math.hypot(x, z) / FT);
       // camera chases the ball, then holds on where it landed
       const look = new T.Vector3(x, Math.max(1, y * 0.85), z),
         back = new T.Vector3(x * 0.7, Math.max(4, y * 0.6 + 4), z * 0.7 + 13); /* closer behind the ball */
+      if (f.hr && f.landed) look.y = 17; /* up to the fireworks */
       W.camT = [back, look];
-      if (f.hr && f.landed && k >= 1 && t - f.T1 > 0.5 && W.bx3 && W.who && W.figures3D && W.figures3D[W.who]) {
+      if (f.hr && f.landed && k >= 1 && t - f.T1 > 1.1 && W.bx3 && W.who && W.figures3D && W.figures3D[W.who]) {
         /* then the batter cheers, not an empty outfield */
         if (!f.cut) {
           f.cut = 1;
@@ -1736,10 +1755,10 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
         W.ball.visible = false;
         W.bsh.visible = false;
         W.ring.visible = false;
-        W.trail.forEach(m => (m.visible = false));
+        W.trail.clear();
       }
     } else {
-      W.trail.forEach(m => (m.visible = false));
+      W.trail.clear();
       if (W.bz) {
         W.bz = 0;
         W.ball.scale.setScalar(1);
@@ -1795,6 +1814,7 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
           }
         } /* bat hangs from the hand between swings */
       }
+    W.sparks.tick(dt);
     if (W.camT) {
       const kk = Math.min(1, dt * (W.fly ? 3.2 : 2.4));
       W.camP.lerp(W.camT[0], kk);
@@ -1943,7 +1963,8 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
     const p = S.pub,
       cur = p.P[p.cur],
       ph = p.phase;
-    if (W.seenK === 0 && p.k && ph !== 'result') W.seenK = p.k; // a TV that joins late doesn't replay old swings
+    // a TV that joins late doesn't replay old swings; the pitch in the air right now still counts
+    if (W.seenK === 0 && p.k && ph !== 'result') W.seenK = ph === 'pitch' ? p.k - 1 : p.k;
     drawSB(S);
     // figures: the batter at the plate, the next one up pitching
     const pitcher = p.P.length > 1 ? p.P[(p.cur + 1) % p.P.length] : cur === 'p1' ? 'p2' : 'p1';
@@ -1987,6 +2008,7 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       const pc = W.F.setFig(pitcher, 'happy', { h: 1.75, yaw: 0 });
       pc.position.set(0.05, 0.25, -MOUND - 0.35);
       W.pc = pc;
+      W.pitcher = pitcher;
       if (W.who !== cur) {
         W.who = cur;
         TM.act3(W, cur, 'batready');
@@ -2011,7 +2033,6 @@ html.ph:root body .skpad .hdsign u{text-decoration:none;font-size:20px;padding:3
       }
       W.fly = null;
       W.pend = null;
-      W.hist = [];
       W.missK = 0;
       camTo(BATCAM[0], BATCAM[1], true);
       W.fovSnap = 1;

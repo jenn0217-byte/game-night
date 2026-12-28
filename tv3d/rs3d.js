@@ -2835,9 +2835,9 @@ if (
     w.wxK = k;
     const night = k === 'night';
     w.sc.background = night ? w.skyNight : w.skyDay;
-    w.hemi.intensity = night ? 0.45 : 1.05;
+    w.hemi.intensity = night ? 0.95 : 1.05;
     w.hemi.color.set(night ? '#9fb3ff' : '#eef6ff');
-    w.sun.intensity = night ? 1.6 : 2.5;
+    w.sun.intensity = night ? 2.4 : 2.5;
     w.sun.color.set(night ? '#e8f0ff' : '#fff0da');
     w.lights.forEach(l => (l.material.emissiveIntensity = night ? 2.2 : 0.2));
     w.pitch.material.map = k === 'snow' ? w.mkSnow() : w.grassDay;
@@ -3455,6 +3455,7 @@ if (
     }
     let P,
       Lk,
+      corner = false,
       kk = 1 - Math.pow(0.004, dt);
     w.closeOn = null;
     if (S.rp) {
@@ -3499,6 +3500,14 @@ if (
         ty = S.cam.y;
       P = new T.Vector3(tx, 14 * zoom, ty + 39 * zoom);
       Lk = new T.Vector3(tx, 2.1, ty + 1.5); /* the crowd in full, less empty grass in front */
+      if (S.setp === 'corner' && B.o >= 0) {
+        /* a corner: the kicker by the flag, the crowd in the box and the goal, all in one picture */
+        const side = B.x < L / 2 ? 1 : -1,
+          near = B.y > MID;
+        P = new T.Vector3(B.x + side * 13, near ? 13 : 12, near ? WD + 27 : MID + 28);
+        Lk = new T.Vector3(B.x + side * 11, 1.2, near ? MID + 14 : MID - 14);
+        corner = true;
+      }
     }
     if (S.pen && (S.ph === 'pen' || S.res?.so) && !w.closeOn && !S.rp) {
       // a penalty: the kicker, the ball and the whole goal in one picture, from the same side as in play
@@ -3513,7 +3522,7 @@ if (
       }
     }
     {
-      const to = S.rp ? w.rpFov || 34 : w.closeOn ? 34 : 24,
+      const to = S.rp ? w.rpFov || 34 : w.closeOn ? 34 : corner ? 29 : 24,
         fv = S.rp && Math.abs(to - w.cam.fov) < 22 ? w.cam.fov + (to - w.cam.fov) * Math.min(1, dt * 5) : to;
       if (Math.abs(w.cam.fov - fv) > 0.01) {
         w.cam.fov = fv;
@@ -3657,7 +3666,13 @@ if (
       pw.querySelector('i').style.background = A.p > 0.86 && A.shot ? '#ff5a6a' : '#5fe09a';
       set('.pw b', A.shot ? 'Shoot' : A.loft ? 'Cross' : 'Pass');
     }
-    const tip = S.ph === 'play' && S.tip ? S.tip.txt : S.pop && S.t - S.pop.t < 2.5 ? S.pop.txt : '';
+    /* a corner or free kick waits for one player: say who, and what to do */
+    const taker = S.ph === 'play' && S.setp && S.ball.o >= 0 ? S.P[S.ball.o] : null,
+      call =
+        S.tv && taker && S.hum[taker.t] && !A
+          ? `${taker.t ? S.M.op.name : S.M.my.name}: ${S.setp === 'corner' ? 'drag to cross it, then let go' : 'drag to aim, then let go'}`
+          : '';
+    const tip = call ? call : S.ph === 'play' && S.tip ? S.tip.txt : S.pop && S.t - S.pop.t < 2.5 ? S.pop.txt : '';
     const te = set('.tip', tip ? esc(nice(tip)) : '');
     te.classList.toggle('on', !!tip);
     // mini-map

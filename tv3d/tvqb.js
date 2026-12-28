@@ -2112,9 +2112,10 @@ if (
       }
       L.paint(
         el,
-        `<div class="qbtv play"><canvas class="qbc" width="1920" height="1080"></canvas><div class="qbmsg"></div><div class="qbhud lsb"></div></div>`,
+        `<div class="qbtv play"><canvas class="qbc" width="1920" height="1080"></canvas><div class="qbmsg"></div><div class="qbhud lsb"></div><div class="qbload">The players are walking on<i><u></u><u></u><u></u></i></div></div>`,
       );
       V.el = el;
+      V.since = performance.now();
     }
     if (!V.G && !V.wait) {
       V.wait = true;
@@ -2153,6 +2154,11 @@ if (
         need -= h;
       }
     }
+    const load = el.querySelector('.qbload:not(.off)');
+    if (load && (performance.now() - V.since > 8000 || (V.G && V.G.qbpOn))) {
+      load.classList.add('off');
+      setTimeout(() => load.remove(), 600);
+    }
     if (V.G) {
       draw(el, S0);
       try {
@@ -2171,6 +2177,8 @@ if (
     st.textContent = `
 html.ingame:has(.qbtv) .tvtop,html.ingame:has(.qbtv) #host,html.ingame:has(.qbtv) #bubble{display:none!important}
 html.ingame:has(.qbtv) #stage{top:0;padding:0}
+.qbload{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#fff0f6;color:#e0357f;font:700 64px/1.1 Fredoka,sans-serif;text-align:center;transition:opacity .5s}.qbload.off{opacity:0}html.tv3d .qbload{font-size:max(26px,5.5vmin)}
+.qbload i{display:flex;gap:18px}.qbload u{width:20px;height:20px;border-radius:50%;background:currentColor;animation:qbdot 1s infinite alternate}.qbload u:nth-child(2){animation-delay:.25s}.qbload u:nth-child(3){animation-delay:.5s}@keyframes qbdot{from{opacity:.25}}
 .qbtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 30%,#2b5fb8,#171722 75%)}
 .qbtv canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}
 .qbhud{position:absolute;left:28px;right:28px;top:22px;display:flex;align-items:center;gap:18px;z-index:3}

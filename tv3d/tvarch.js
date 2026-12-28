@@ -420,6 +420,7 @@ if (
     W = {
       T,
       R,
+      trail: K.ribbon(T, scene, { width: 0.05, points: 20, ref: 9 }),
       scene,
       cam,
       el,
@@ -592,7 +593,8 @@ if (
       if (k < 1) {
         f.m.position.copy(p);
         f.m.lookAt(p.clone().multiplyScalar(2).sub(p2));
-      }
+        W.trail.push(p.x, p.y, p.z, W.cam);
+      } else W.trail.clear();
       if (k >= 1 && !f.hit) {
         f.hit = true;
         f.m.position.copy(f.b);
@@ -710,6 +712,8 @@ if (
       b = hitPoint(T, ar, W.D);
     W.fly = { m, a, b, ar, t0: performance.now(), dur: 900 + W.D * 18, arc: (0.25 * W.D) / 20 };
     W.drawOn = false;
+    W.trail.clear();
+    W.trail.color(colOf(S, s));
     L.sfx('whoosh');
   }
   /*

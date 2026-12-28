@@ -48,7 +48,7 @@ if (
 .bxhp b.low{background:linear-gradient(#ff8a8a,#e5322b)}.bxhp b.mid{background:linear-gradient(#ffe27a,#f5b800)}
 .bxclock{position:absolute;left:50%;top:18px;transform:translateX(-50%);min-width:220px;text-align:center;padding:8px 20px;border-radius:22px;background:linear-gradient(#2b2a4a,#171722);border:4px solid #F2559A;box-shadow:0 10px 24px rgba(0,0,0,.5)}
 .bxclock small{display:block;font:400 18px "Lavi Display",ui-rounded,sans-serif;letter-spacing:.16em;color:#FFC1DA}.bxclock b{font:400 50px "Lavi Display",ui-rounded,sans-serif;font-variant-numeric:tabular-nums}
-.bxfx{position:absolute;top:max(25%,210px);transform:translate(-50%,-50%);font:400 90px "Lavi Display",ui-rounded,sans-serif;white-space:nowrap;-webkit-text-stroke:7px #171722;paint-order:stroke fill;animation:bxpop .45s cubic-bezier(.2,1.6,.4,1) both}
+.bxfx{position:absolute;top:max(21%,190px);transform:translate(-50%,-50%);font:400 90px "Lavi Display",ui-rounded,sans-serif;white-space:nowrap;-webkit-text-stroke:7px #171722;paint-order:stroke fill;animation:bxpop .45s cubic-bezier(.2,1.6,.4,1) both}
 .bxfx.a{left:25%}.bxfx.b{left:75%}.bxfx.counter{color:#FFC1DA;font-size:120px}.bxfx.dodge{color:#7fd8ff}.bxfx.block{color:#ddd;font-size:70px}.bxfx.break{color:#FF9CC8}
 .bxfx.hit{font-size:72px;color:#fff}.bxfx.big{font-size:110px;color:#FFD0E3}.bxfx small{display:block;margin-top:6px;font-size:.42em;text-align:center;color:#fff}
 .bxhp s{position:absolute;top:0;bottom:0;left:0;background:#fff;transition:width .55s .4s ease-in}.bxbar.b .bxhp s{left:auto;right:0}
@@ -168,14 +168,14 @@ html.tv:root .bxcard.bxwin h1{font-size:88px;line-height:1.05;text-align:center}
           }
           x.closePath();
           x.fill();
-          // the name on all four sides, each readable from its own side
+          // the name on all four sides, each readable from the opposite side: that is where the cameras are
           x.font = '600 40px "Lavi Display",Fredoka,system-ui';
           x.fillStyle = 'rgba(255,255,255,.5)';
           for (let i = 0; i < 4; i++) {
             x.save();
             x.translate(w / 2, h / 2);
             x.rotate((i * Math.PI) / 2);
-            x.fillText('LAVI GAMES', 0, 196);
+            x.fillText('LAVI GAMES', 0, -196);
             x.restore();
           }
         }),

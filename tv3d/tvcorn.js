@@ -440,7 +440,7 @@ if (
     if (window.finishLook) {
       pitchM.map = canvasTex(T, 256, 1024, (x, w, h) => {
         for (let i = 0; i < 12; i++) {
-          x.fillStyle = i % 2 ? '#72ba55' : '#7cc45f';
+          x.fillStyle = i % 2 ? '#5fa945' : '#6cb650';
           x.fillRect(0, (i * h) / 12, w, h / 12 + 1);
         }
         for (let i = 0; i < 2600; i++) {
@@ -759,6 +759,7 @@ if (
     W = {
       T,
       C,
+      trail: SwingKit.ribbon(T, scene, { width: 0.045, points: 20, ref: 5 }),
       R,
       scene,
       cam,
@@ -1026,12 +1027,17 @@ if (
     sp.material.depthTest = !ghost;
     return sp;
   }
+  /* friends beside the lane stay in the picture while someone throws; a phone has no room for them */
+  function watching(thrower) {
+    const P = L.state && L.state.pub && L.state.pub.P;
+    for (const s in W.figures3D || {})
+      if (s !== thrower) W.figures3D[s].wrap.visible = !!P && P.includes(s) && W.cam.aspect >= 1.5;
+  }
   function people(S) {
-    // the thrower in their box, the other side in the other box, everyone else on the sideline
+    // the thrower in their box, everyone else watching from beside the lane, where the camera sees them
     const p = S.pub,
       cur = p.cur,
-      P = p.P,
-      other = (p.throws || []).find(t => t.seat !== cur && t.side !== p.curSide);
+      P = p.P;
     Object.keys(W.spr).forEach(s => {
       if (!P.includes(s)) W.spr[s].visible = false;
     });
@@ -1051,14 +1057,10 @@ if (
     let k = 0;
     P.forEach(s => {
       if (s === cur) return;
-      const sp = setFig(S, s, 'happy', { h: 1.05 });
-      if (other && s === other.seat) {
-        sp.position.set(BOXX[1 - box] * 1.05, 0, 0.75);
-        return;
-      }
       const side = k % 2 ? 1 : -1,
-        row = Math.floor(k / 2);
-      sp.position.set(side * (1.75 + row * 0.45), 0, 1.4 - row * 0.9);
+        row = Math.floor(k / 2),
+        sp = setFig(S, s, 'happy', { h: 1.15, yaw: -side * 0.7 });
+      sp.position.set(side * (2 + row * 0.25), 0, -2.6 - row * 1.3);
       k++;
     });
   }
@@ -1116,6 +1118,8 @@ if (
     dropBag(B);
     B.m.visible = true;
     const Lc = launch(t);
+    W.trail.clear();
+    if (L.state) W.trail.color(colOf(L.state, t.seat));
     W.fly = {
       k: t.k,
       id: t.id,
@@ -1180,6 +1184,7 @@ if (
       if (k >= 1) release();
       return;
     }
+    if (!f.landSim && b.position.y > 0.12) W.trail.push(b.position.x, b.position.y, b.position.z, W.cam);
     const n = Math.min(30, Math.max(1, Math.round(dt / (1 / 300))));
     for (let i = 0; i < n; i++) {
       if (B.st === 'fly' && !B.touch && f.t.twist) {
@@ -1368,7 +1373,7 @@ if (
       if (window.GamePlayers3d && GamePlayers3d.ready && W.spr[W.curS] && W.spr[W.curS].visible) {
         const fx = W.spr[W.curS].position.x,
           fz = W.spr[W.curS].position.z;
-        for (const k in W.figures3D || {}) if (k !== W.curS) W.figures3D[k].wrap.visible = false;
+        watching(W.curS);
         {
           const C =
             W.cam.aspect < 1.1
@@ -1398,7 +1403,7 @@ if (
       GamePlayers3d.rec(W, f.seat) &&
       (!f.rel || now - f.relT < 320)
     ) {
-      for (const k in W.figures3D || {}) if (k !== f.seat) W.figures3D[k].wrap.visible = false;
+      watching(f.seat);
     } /* hold the over-shoulder camera through the toss, then follow the bag */
     else if (W.mode === 'fly' && f) {
       /* one cut to right behind the bag, ride along with it, and stop where the board fills the picture */
@@ -1470,6 +1475,7 @@ if (
       W.cam.updateProjectionMatrix();
     }
     if (W.fly && !W.fly.done) stepFly(dt * landing(W.fly));
+    if (!W.fly || W.fly.done || W.fly.landSim) W.trail.clear();
     else {
       const n = Math.min(10, Math.round(dt / (1 / 300)));
       for (let i = 0; i < n; i++) W.world.step(1 / 300);

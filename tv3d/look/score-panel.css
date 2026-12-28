@@ -308,3 +308,35 @@ html.playing-tvtennis .score-panel-middle b {
   font-size: 40px;
   line-height: 1;
 }
+
+/* Sports: the line under each name says whose turn it is and how much is left, so it can be read from the sofa */
+html:is(
+    .playing-tvbowl,
+    .playing-tvskee,
+    .playing-tvdarts,
+    .playing-tvcorn,
+    .playing-tvarch,
+    .playing-tvderby,
+    .playing-tvhockey,
+    .playing-tvpool,
+    .playing-tvgolf
+  )
+  .score-panel-text
+  small {
+  font-size: 25px;
+}
+html:is(
+    .playing-tvbowl,
+    .playing-tvskee,
+    .playing-tvdarts,
+    .playing-tvcorn,
+    .playing-tvarch,
+    .playing-tvderby,
+    .playing-tvhockey,
+    .playing-tvpool,
+    .playing-tvgolf
+  )
+  .score-panel-tag {
+  font-size: 24px;
+  bottom: -26px;
+}

@@ -14738,6 +14738,14 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
           sc.backgroundRotation && sc.backgroundRotation.set(0, 0, 0);
         } else sc.background.userData.g3sky = 1;
       }
+      if (W.ball && W.cam) {
+        /* near the cup it is its true size, so it drops in cleanly */
+        const p = W.ball.position,
+          fp = W.flag ? W.flag.getWorldPosition(V) : null,
+          gap = fp ? Math.hypot(p.x - fp.x, p.z - fp.z) : 9,
+          far = Math.min(1.9, Math.max(1, W.cam.position.distanceTo(p) / 1.6));
+        W.ball.scale.setScalar(1 + (far - 1) * Math.min(1, Math.max(0, (gap - 0.12) / 0.4)));
+      }
       // trail
       if (W.ball && W.ball.visible) {
         const p = W.ball.position;
@@ -14747,9 +14755,10 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
           const s = trail[tI++ % trail.length];
           s.position.copy(p);
           s.visible = true;
-          s.material.opacity = Math.min(0.55, sp * 0.25);
+          s.material.opacity = Math.min(0.75, sp * 0.35);
+          s.material.color.copy(W.ball.material.color).lerp(s.userData.white || (s.userData.white = new T.Color('#ffffff')), 0.35);
           s.userData.life = 0;
-          s.scale.setScalar(0.07);
+          s.scale.setScalar(BR * 3 * W.ball.scale.x);
         }
         if (W.flag && sp > 0.05 && now > sunkCD) {
           const fp = W.flag.getWorldPosition(V);
@@ -15745,6 +15754,11 @@ void main(){ vec3 n = normalize(vNW); float f = dot(n, uL) * .5 + .5;
       new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 }),
     );
     ball.castShadow = true;
+    /* far from the camera the ball is drawn bigger, still resting on the grass, so it is easy to follow */
+    ball.updateMatrix = function () {
+      T.Mesh.prototype.updateMatrix.call(this);
+      this.matrix.elements[13] += BR * (this.scale.y - 1);
+    };
     scene.add(ball);
     const aimLine = new T.Group();
     for (let i = 0; i < 12; i++) {

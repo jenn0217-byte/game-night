@@ -1273,7 +1273,8 @@
     } // nobody stands beside you while you bowl
     rest.forEach((s, i) => {
       const sp = setFig(S, s, 'happy', { h: 1.05 });
-      if (mode === 'intro') sp.position.set((i - (rest.length - 1) / 2) * 0.62, 0, 2.9 + (i % 2) * 0.35);
+      /* on both sides of the lane, so nobody stands hidden behind the bowler */
+      if (mode === 'intro') sp.position.set((i % 2 ? -1 : 1) * (0.78 + 0.5 * Math.floor(i / 2)), 0, 2.7 + Math.floor(i / 2) * 0.35);
       else sp.position.set(1.35 + (i % 4) * 0.42, 0, 0.7 + Math.floor(i / 4) * 0.5 - (i % 2) * 0.15);
     });
   }
@@ -1839,7 +1840,7 @@
           setFig(L.state, cur, mood, { h: 1.25 }).position.set(W.bx, 0, W.bz);
           crowd(L.state, 'intro');
           Object.values(W.spr).forEach(sp => {
-            if (sp !== W.spr[cur]) sp.position.z = 2.2 + Math.random() * 0.2;
+            if (sp !== W.spr[cur]) sp.position.z = 1.9 + Math.random() * 0.2;
           });
         }, 1500);
         if (['strike', 'double', 'turkey'].includes(m)) {

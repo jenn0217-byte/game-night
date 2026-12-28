@@ -207,16 +207,23 @@ if (
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     x.font = `900 ${size}px "Fredoka", ui-rounded, system-ui`;
-    x.fillText(text, 128, y, 216);
+    x.fillText(text, 128, y, 184);
   }
   function chalkLine(x, y) {
     x.strokeStyle = CHALK;
     x.lineWidth = 4;
     x.beginPath();
-    x.moveTo(26, y);
-    x.lineTo(230, y);
+    x.moveTo(40, y);
+    x.lineTo(216, y);
     x.stroke();
   }
+  /* written towards the dartboard, so nothing is cut off when the picture moves in */
+  const nearBoard = (x, by, draw) => {
+    x.save();
+    x.translate(by, 0);
+    draw();
+    x.restore();
+  };
   function drawTurn(x, p, aimed) {
     chalkText(x, 'This turn', 92, 40);
     chalkLine(x, 122);
@@ -284,8 +291,8 @@ if (
     if (W.chalkKey === key) return;
     W.chalkKey = key;
     for (const [side, draw] of [
-      ['turn', x => drawTurn(x, p, aimed)],
-      ['match', x => drawMatch(x, p, S)],
+      ['turn', x => nearBoard(x, 24, () => drawTurn(x, p, aimed))],
+      ['match', x => nearBoard(x, -24, () => drawMatch(x, p, S))],
     ]) {
       const c = W.chalk[side].image,
         x = c.getContext('2d');
@@ -363,7 +370,7 @@ if (
     scene.fog = new T.Fog('#10231b', 7, 16);
     const cam = new T.PerspectiveCamera(38, 16 / 9, 0.02, 40);
     scene.add(new T.HemisphereLight('#fff1dc', '#3a2a1a', 1.3));
-    const spot = new T.SpotLight('#fff3dc', 24, 6, 0.55, 0.45, 1.2);
+    const spot = new T.SpotLight('#fff3dc', 8, 6, 0.55, 0.45, 1.2);
     spot.position.set(0, 2.9, 1.1);
     spot.target.position.set(0, BY, 0);
     spot.castShadow = true;
@@ -835,7 +842,7 @@ if (
   function dartMesh(T, col) {
     const g = new T.Group(),
       m1 = new T.MeshStandardMaterial({ color: '#c9ccd4', metalness: 0.9, roughness: 0.25 }),
-      m2 = new T.MeshStandardMaterial({ color: col, roughness: 0.5, side: T.DoubleSide });
+      m2 = new T.MeshStandardMaterial({ color: col, roughness: 0.5, side: T.DoubleSide, emissive: col, emissiveIntensity: 0.42 });
     const tip = new T.Mesh(new T.ConeGeometry(0.0022, 0.035, 8), m1);
     tip.rotation.x = -Math.PI / 2;
     tip.position.z = -0.0175;
@@ -883,7 +890,7 @@ if (
       const sp = W.scene.userData.spot;
       if (sp) {
         if (W.spI == null) W.spI = sp.intensity;
-        const g = W.spDim ? W.spI * 0.22 : W.spI;
+        const g = W.spDim ? W.spI * 0.45 : W.spI;
         sp.intensity += (g - sp.intensity) * Math.min(1, dt * 6);
       }
     }
@@ -1089,6 +1096,7 @@ if (
     W.hand.visible = ph === 'aim';
     if (ph === 'aim') {
       W.hand.userData.m2.color.set(colOf(S, cur));
+      W.hand.userData.m2.emissive.set(colOf(S, cur));
     }
     if (ph !== 'aim') {
       W.liveAim = false;

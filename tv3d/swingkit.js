@@ -660,7 +660,155 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       return { yaw: dot(w, q), pitch: dot(w, r) };
     };
   }
+  /*
+   * Shared effects for the 3D sports. ribbon(T, scene, o) is a tapering streak behind a ball: call
+   * push(x, y, z, cam) every frame while it flies and clear() when it stops. ref: nearer to the
+   * camera than this it gets thinner. fireworks(T, scene) sends
+   * up bursts: go(list of {x, y, z, at, col, size}), then tick(dt) every frame.
+   */
+  function ribbon(T, scene, o) {
+    const n = (o && o.points) || 26,
+      width = (o && o.width) || 0.12,
+      ref = o && o.ref,
+      pos = new Float32Array(n * 6),
+      col = new Float32Array(n * 8),
+      idx = [],
+      hist = [],
+      c = new T.Color((o && o.color) || '#ffffff');
+    for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.BufferAttribute(col, 4));
+    g.setIndex(idx);
+    const m = new T.Mesh(
+      g,
+      new T.MeshBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        toneMapped: false,
+      }),
+    );
+    m.frustumCulled = false;
+    m.visible = false;
+    m.renderOrder = 3;
+    scene.add(m);
+    const dir = new T.Vector3(),
+      eye = new T.Vector3(),
+      side = new T.Vector3();
+    return {
+      mesh: m,
+      color: v => c.set(v),
+      push(x, y, z, cam, scale) {
+        hist.unshift([x, y, z]);
+        if (hist.length > n) hist.length = n;
+        m.visible = hist.length > 2;
+        for (let i = 0; i < n; i++) {
+          const a = hist[Math.min(i, hist.length - 1)],
+            b = hist[Math.min(i + 1, hist.length - 1)],
+            k = 1 - i / (n - 1);
+          if (a !== b) dir.set(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+          eye.set(cam.position.x - a[0], cam.position.y - a[1], cam.position.z - a[2]);
+          side.crossVectors(dir, eye);
+          const l = side.length() || 1,
+            far = ref ? Math.min(1, eye.length() / ref) : 1 /* seen from behind it would open up like a road: keep it slim */,
+            w = (width * (scale || 1) * k * far * far) / l;
+          for (let s = 0; s < 2; s++) {
+            const q = (i * 2 + s) * 3,
+              e = s ? -w : w;
+            pos[q] = a[0] + side.x * e;
+            pos[q + 1] = a[1] + side.y * e;
+            pos[q + 2] = a[2] + side.z * e;
+            const h = (i * 2 + s) * 4,
+              white = Math.max(0, k * 2 - 1);
+            col[h] = c.r + (1 - c.r) * white;
+            col[h + 1] = c.g + (1 - c.g) * white;
+            col[h + 2] = c.b + (1 - c.b) * white;
+            col[h + 3] = 0.85 * k;
+          }
+        }
+        g.attributes.position.needsUpdate = true;
+        g.attributes.color.needsUpdate = true;
+      },
+      clear() {
+        hist.length = 0;
+        m.visible = false;
+      },
+    };
+  }
+  const FIREWORK_COLORS = ['#ff5fa2', '#ffd447', '#5ad1ff', '#8be86b', '#c08bff', '#ffffff'];
+  function fireworks(T, scene) {
+    const live = [],
+      N = 110;
+    let dot = null;
+    return {
+      go(list) {
+        if (!dot)
+          dot = canvasTex(T, 64, 64, x => {
+            const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.35, 'rgba(255,255,255,.95)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            x.fillStyle = g;
+            x.fillRect(0, 0, 64, 64);
+          });
+        list.forEach((b, i) => live.push({ ...b, col: b.col || FIREWORK_COLORS[i % FIREWORK_COLORS.length], t: -(b.at || 0) }));
+      },
+      tick(dt) {
+        for (let i = live.length - 1; i >= 0; i--) {
+          const b = live[i];
+          b.t += dt;
+          if (b.t < 0) continue;
+          if (!b.m) {
+            const p = new Float32Array(N * 3);
+            b.v = [];
+            for (let j = 0; j < N; j++) {
+              const u = Math.random() * 2 - 1,
+                a = Math.random() * Math.PI * 2,
+                r = Math.sqrt(1 - u * u),
+                s = 0.75 + Math.random() * 0.25;
+              b.v.push([r * Math.cos(a) * s, u * s, r * Math.sin(a) * s]);
+            }
+            const g = new T.BufferGeometry();
+            g.setAttribute('position', new T.BufferAttribute(p, 3));
+            b.m = new T.Points(
+              g,
+              new T.PointsMaterial({
+                map: dot,
+                color: b.col,
+                size: (b.size || 6) * 0.16,
+                transparent: true,
+                depthWrite: false,
+                toneMapped: false,
+                fog: false,
+              }),
+            );
+            b.m.frustumCulled = false;
+            b.m.position.set(b.x, b.y, b.z);
+            scene.add(b.m);
+          }
+          const k = b.t / 1.5;
+          if (k >= 1) {
+            scene.remove(b.m);
+            b.m.geometry.dispose();
+            b.m.material.dispose();
+            live.splice(i, 1);
+            continue;
+          }
+          const R = (b.size || 6) * (1 - Math.pow(1 - k, 3)),
+            fall = (b.size || 6) * 0.35 * k * k,
+            p = b.m.geometry.attributes.position;
+          for (let j = 0; j < N; j++) p.setXYZ(j, b.v[j][0] * R, b.v[j][1] * R - fall, b.v[j][2] * R);
+          p.needsUpdate = true;
+          b.m.material.opacity = k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45;
+        }
+      },
+    };
+  }
   window.SwingKit = {
+    ribbon,
+    fireworks,
     turner,
     fromRest,
     MO,
