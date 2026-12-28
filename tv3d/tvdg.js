@@ -48,7 +48,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 .ddtv .paper::before{left:-40px;transform:rotate(-24deg)}.ddtv .paper::after{right:-40px;transform:rotate(24deg)}
 .ddtv .paper svg{position:absolute;left:28px;top:28px;width:900px;height:900px}
 .ddtv .paper .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:64px;color:#C2337A;padding:80px;line-height:1.15}
-.ddtv .blanks{--b:104px;flex-wrap:wrap;display:flex;justify-content:center;gap:12px}.ddtv .blanks:has(>:nth-child(7)){--b:80px}.ddtv .blanks:has(>:nth-child(9)){--b:66px}.ddtv .blanks:has(>:nth-child(12)){--b:58px;gap:8px}
+.ddtv .blanks{flex-wrap:wrap;display:flex;justify-content:center;gap:12px}
 .ddtv .blanks i{width:var(--b);height:calc(var(--b)*1.22);box-sizing:border-box;border-radius:14px;background:#fff;border-bottom:8px solid #C2337A;font-style:normal;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:calc(var(--b)*.8);display:grid;place-items:center;box-shadow:0 6px 16px rgba(42,45,58,.12)}
 .ddtv .blanks.ok i:not(.sp){background:#2BB673;border-color:#1D8A56;color:#fff}@media(prefers-reduced-motion:no-preference){.ddtv .blanks.ok i{animation:ddhop .5s ease-in-out calc(var(--i)*.07s) 3 both}.ddtv .blanks.miss{animation:ddno .45s}.ddtv .paper.ok{animation:ddjoy .6s cubic-bezier(.2,1.5,.4,1)}.ddtv .msg.miss{animation:ddno .45s}}@keyframes ddhop{50%{transform:translateY(-20px)}}@keyframes ddno{20%,60%{transform:translateX(-16px)}40%,80%{transform:translateX(16px)}}@keyframes ddjoy{40%{transform:rotate(1.6deg) scale(1.03)}}
 .ddtv .blanks i.sp{background:none;border:0;width:24px}
@@ -76,18 +76,29 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 .ddph .words button{display:flex;justify-content:space-between;align-items:center;gap:16px;min-width:260px;border:0;border-radius:18px;padding:16px 18px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.1);font:600 22px Fredoka,system-ui,sans-serif;color:#2A2D3A}
 .ddph .words button span{font-size:14px;color:#C2337A}
 .ddph .own{display:flex;gap:8px}.ddph .own input{flex:1;min-width:0;border:2px solid #f3c6d9;border-radius:14px;padding:10px 12px;font:500 16px Fredoka,system-ui,sans-serif}
+/* one phone: the page alone in the middle, the letters are right below */
+.ddtv.page .paper{left:482px}.ddtv.page .side{display:none}
+.ddtv .paper .ph.idle{align-content:center;gap:34px;font-size:58px}
+.ddtv .paper .idle svg{position:static;width:640px;height:auto;overflow:visible}
+.idle .line{fill:none;stroke:#F7B6D2;stroke-width:13;stroke-linecap:round;stroke-dasharray:1.02}
+.idle .pen{offset-path:path('M90 210C130 70 230 70 220 160S120 250 170 270 330 90 360 110 250 260 300 280 470 80 500 110 390 260 440 280 600 120 640 150 540 270 700 230');offset-rotate:0deg;offset-distance:100%}
+@media(prefers-reduced-motion:no-preference){.idle .line{animation:dgline 5s linear infinite}.idle .pen{animation:dgpen 5s linear infinite}}
+@keyframes dgline{0%{stroke-dashoffset:1.02;opacity:1}72%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes dgpen{0%{offset-distance:0%;opacity:1}72%,88%{offset-distance:100%;opacity:1}100%{offset-distance:100%;opacity:0}}
 .ddph .btn2{border:0;border-radius:14px;padding:10px 14px;background:#2A2D3A;color:#fff;font:600 16px Fredoka,system-ui,sans-serif}
 .ddph .btn2.pk{background:#FF4F7B}.ddph .btn2.lt{background:#fff;color:#2A2D3A;box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.ddph .lnk{border:0;background:none;color:#C2337A;font:600 15px Fredoka,system-ui,sans-serif;text-decoration:underline}
+.ddph .lnk{min-height:44px;border:0;background:none;color:#C2337A;font:600 15px Fredoka,system-ui,sans-serif;text-decoration:underline}
 .ddph .wd{text-align:center;font-size:18px}.ddph .wd b{font-size:24px;color:#C2337A;letter-spacing:.04em}
 .ddph .cvw{position:relative;width:min(100%,58vh);aspect-ratio:1;align-self:center;background:#FFFDF6;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.12);touch-action:none}
 .ddph .cvw canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
 .ddph .tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
-.ddph .c{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #d9c3cf}.ddph .c.on{box-shadow:0 0 0 3px #2A2D3A}
+.ddph .c{flex:1 1 0;width:0;max-width:38px;padding:0;aspect-ratio:1;box-sizing:border-box;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #d9c3cf}.ddph .c.on{box-shadow:0 0 0 3px #2A2D3A}
 .ddph .z{width:36px;height:36px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}.ddph .z.on{background:#2A2D3A}.ddph .z i{background:#C2337A;border-radius:50%}
+.ddph .tools:has(.c){flex-wrap:nowrap}
 .ddph .bl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .ddph .bl button{width:38px;height:46px;border:0;border-radius:10px;background:#fff;border-bottom:4px solid #C2337A;font:600 24px Fredoka,system-ui,sans-serif;color:#2A2D3A}
 .ddph .bl .sp{width:14px}
+.ddph .bl:not(:has(>:nth-child(13))){flex-wrap:nowrap}.ddph .bl:not(:has(>:nth-child(13)))>button{flex:0 1 38px;min-width:0;padding:0}
 .ddph .bk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .ddph .bk button{height:48px;border:0;border-radius:12px;background:#FF4F7B;color:#fff;font:600 24px Fredoka,system-ui,sans-serif;box-shadow:0 3px 0 #C2337A}
 .ddph .bk button:disabled{opacity:.25}
@@ -96,6 +107,11 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
 .ddph .wait b{font-size:28px;color:#C2337A}
 .ddph.shake .bl{animation:dgsh .4s}@keyframes dgsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 `;
+  /* the empty page: a pencil doodles on it while the drawer picks a word or gets ready */
+  const LOOPS =
+    'M90 210C130 70 230 70 220 160S120 250 170 270 330 90 360 110 250 260 300 280 470 80 500 110 390 260 440 280 600 120 640 150 540 270 700 230';
+  const doodling = words =>
+    `<div class="ph idle"><svg viewBox="0 0 800 340" aria-hidden="true"><path class="line" pathLength="1" d="${LOOPS}"/><g class="pen"><g transform="rotate(38)"><path d="M0 0l-15-34h30z" fill="#F1D3A2"/><path d="M0 0l-6-13h12z" fill="#2A2D3A"/><path d="M-15-34h30v-104h-30z" fill="#F2559A"/><path d="M-5-34h10v-104h-10z" fill="#FF8DBB"/><path d="M-15-138h30v-14h-30z" fill="#C9CEDA"/><path d="M-15-152h30v-10a15 15 0 0 0-30 0z" fill="#FFC1DA"/></g></g></svg><span>${words}</span></div>`;
   if (!document.getElementById('dgtvcss')) {
     const st = document.createElement('style');
     st.id = 'dgtvcss';
@@ -133,10 +149,10 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
       msg = '',
       cls = '';
     if (p.phase === 'pick') {
-      paper = `<div class="ph">${nm(S, dr)} is picking a word…</div>`;
+      paper = doodling(`${nm(S, dr)} is picking a word`);
       msg = `${nm(S, dr)}, pick a word on your phone`;
     } else if (p.phase === 'draw') {
-      paper = svgArt(p.ink) + (p.ink && p.ink.length ? '' : `<div class="ph">${nm(S, dr)} is drawing…</div>`);
+      paper = svgArt(p.ink) + (p.ink && p.ink.length ? '' : doodling(`${nm(S, dr)} is drawing`));
       msg = `${nm(S, dr)} is drawing. No peeking at their phone!`;
     } else if (p.phase === 'guess') {
       paper = svgArt(p.ink);
@@ -159,7 +175,10 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
     if (p.len) {
       let k = 0;
       const W = p.phase === 'result' && p.last ? p.last.word.toUpperCase().replace(/[^A-Z ]/g, '') : '';
-      bl = `<div class="blanks ${cls}">${p.len.map((x, i) => (x ? `<i style="--i:${i}">${W ? esc(W.replace(/ /g, '')[k++] || '') : p.hint[k++] || ''}</i>` : '<i class="sp"></i>')).join('')}</div>`;
+      const spaces = p.len.filter(x => !x).length,
+        letters = p.len.length - spaces, // one row, as big as it fits; very long ones take two
+        size = Math.min(104, Math.floor((760 - spaces * 36) / letters - 12));
+      bl = `<div class="blanks ${cls}" style="--b:${size < 40 ? 58 : size}px">${p.len.map((x, i) => (x ? `<i style="--i:${i}">${W ? esc(W.replace(/ /g, '')[k++] || '') : p.hint[k++] || ''}</i>` : '<i class="sp"></i>')).join('')}</div>`;
     }
     const marks =
       p.N <= 10
@@ -172,7 +191,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
       `<div class="row ${((p.phase === 'draw' || p.phase === 'pick') && s === dr) || (p.phase === 'guess' && s === gs) ? 'on' : ''}" style="--pc:${colOf(S, s)}">${L.av(s)}<b>${nm(S, s)}</b><span>${role}</span></div>`;
     paint(
       el,
-      `<div class="ddtv"><div class="st"><div class="paper ${cls}">${paper}</div><div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div>${marks}</div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div>${bl}<div class="msg ${cls}">${msg}</div></div></div></div>`,
+      `<div class="ddtv${L.onePhone && (p.phase === 'guess' || p.phase === 'result') ? ' page' : ''}"><div class="st"><div class="paper ${cls}">${paper}</div><div class="side"><div><div class="ttl">${TITLE}</div><div class="sub">Drawing ${Math.min(p.n, p.N)} of ${p.N}</div>${marks}</div>${row(dr, '✏️ draws')}${row(gs, '🔍 guesses')}<div class="streak"><span>🔥 Streak <b>${p.streak}</b></span><span>Best <b>${p.best}</b></span></div>${bl}<div class="msg ${cls}">${msg}</div></div></div></div>`,
     );
     fit(el);
     if (p.phase === 'draw' || p.phase === 'guess') growInk(el, p.ink || []);
@@ -184,7 +203,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
               seat: p.last.by,
               word: 'Got it!',
               note: p.streak > 1 ? `${p.streak} in a row` : `It is ${p.last.word}`,
-              x: 27,
+              x: L.onePhone ? 50 : 27,
               y: 88,
               ms: 3000,
             }
@@ -193,7 +212,7 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
               word: 'So close!',
               note: `It was ${p.last.word}`,
               tone: 'bad',
-              x: 27,
+              x: L.onePhone ? 50 : 27,
               y: 88,
               ms: 3000,
             },
@@ -460,6 +479,6 @@ html.ingame:has(.ddtv) .tvtop,html.ingame:has(.ddtv) #host,html.ingame:has(.ddtv
   var st = document.createElement('style');
   st.id = 'ptc-dg';
   st.textContent =
-    '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .bk button{height:clamp(46px,7.4vh,66px)}.ddph .words button{padding:clamp(14px,2.6vh,24px) 18px}.ddph .row3 .btn2,.ddph .own .btn2{padding:clamp(10px,1.7vh,16px) 16px}.ddph .dgsee.sm{width:min(100%,38vh)}.ddph .wait.tall{min-height:56vh}.ddph .wait .fig{height:min(34vh,280px);justify-self:center}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
+    '.ddph .dgsee{position:relative;width:min(82vw,330px);aspect-ratio:1;margin:10px auto;border-radius:20px;background:#fff;border:3px solid #F7B6D2;display:grid;place-items:center;overflow:hidden}.ddph .dgsee svg{position:absolute;inset:0;width:100%;height:100%}.ddph .dgsee span{font-weight:800;color:#8A8396}.ddph .tools:has(.c){gap:4px}.ddph .tools .btn2.pk{flex:1 0 100%;font-size:19px;padding:13px;background:#2A2D3A}.ddph .bk button{height:clamp(46px,7.4vh,66px)}.ddph .words button{padding:clamp(14px,2.6vh,24px) 18px}.ddph .row3 .btn2,.ddph .own .btn2{padding:clamp(10px,1.7vh,16px) 16px}.ddph .dgsee.sm{width:min(100%,38vh)}html.ph:not(.tv3d) .ddph .dgsee.sm{width:min(100%,calc(100dvh - 424px));margin:4px auto}.ddph .wait.tall{min-height:56vh}.ddph .wait .fig{height:min(34vh,280px);justify-self:center}.ddph .dgsub{text-align:center;font-weight:900;font-size:18px}';
   (document.head || document.documentElement).appendChild(st);
 })();

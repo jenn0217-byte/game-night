@@ -241,7 +241,8 @@ html.tv .pztv.ws .pzttl{color:#C2337A;text-shadow:none;font-size:66px;white-spac
   function wsMoments(S, p) {
     if (!L.moment) return;
     if (seen.gid !== p.gid) Object.assign(seen, { gid: p.gid, k: p.last ? p.last.k : 0, low: false, done: false });
-    const at = L.onePhone ? { x: 50, y: 40 } : { x: 28, y: 50 },
+    // while the others are still looking, a sign stays off the letters: it lies on the message strip
+    const at = L.onePhone ? { x: 50, y: 40 } : p.phase === 'solved' ? { x: 28, y: 50 } : { spot: '.pztv.ws .pzmsg' },
       name = s => (S.names || {})[s] || s,
       left = Object.keys(p.found).length < p.words.length;
     if (p.phase === 'solved' && !seen.done) {
@@ -297,8 +298,7 @@ html.tv .pztv.ws .pzttl{color:#C2337A;text-shadow:none;font-size:66px;white-spac
           key: `${p.gid}:low`,
           word: '30 seconds left!',
           tone: 'plain',
-          x: L.onePhone ? 50 : 28,
-          y: L.onePhone ? 40 : 50,
+          ...(L.onePhone ? { x: 50, y: 40 } : { spot: '.pztv.ws .pzmsg' }),
           ms: 1700,
         });
     }

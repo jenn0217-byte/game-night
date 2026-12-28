@@ -7,6 +7,7 @@
  *   seat  whose face stands on the sign (leave it out for nobody)
  *   tone  'good' (pink, with confetti), 'bad' (dark) or 'plain' (white)
  *   x, y  the middle of the sign, in percent of the screen (on one phone: of the picture)
+ *   spot  a part of the page (selector or element) the sign lies on and fits in, so the rest stays in view
  */
 (function () {
   const CSS = `
@@ -38,7 +39,7 @@ html.tv3d #big-moment{z-index:46}
       r = box && getComputedStyle(box).visibility !== 'hidden' && box.getBoundingClientRect();
     return r && r.width > 50 && r.height > 50 ? r : { left: 0, top: 0, width: innerWidth, height: innerHeight };
   };
-  L.moment = function ({ key, seat, word, note, tone = 'good', x = 50, y = 50, ms = 2200 }) {
+  L.moment = function ({ key, seat, word, note, tone = 'good', x = 50, y = 50, spot = null, ms = 2200 }) {
     if (key && key === lastKey) return;
     lastKey = key || '';
     if (!document.getElementById('look-big-moment')) {
@@ -56,23 +57,29 @@ html.tv3d #big-moment{z-index:46}
     sign.querySelector('b').textContent = word;
     if (note) sign.querySelector('small').textContent = note;
     const area = picture(),
-      middle = area.left + (area.width * x) / 100,
-      height = area.top + (area.height * y) / 100,
+      place = typeof spot === 'string' ? document.querySelector(spot) : spot,
+      box = place && place.isConnected && place.getBoundingClientRect(),
+      held = box && box.width > 60 ? box : null,
+      middle = held ? held.left + held.width / 2 : area.left + (area.width * x) / 100,
+      height = held ? held.top + held.height / 2 : area.top + (area.height * y) / 100,
       size = Math.max(20, Math.min(area.height * 0.084, area.width * 0.1));
     sign.style.setProperty('--x', middle + 'px');
     sign.style.setProperty('--y', height + 'px');
     sign.style.setProperty('--fs', size + 'px');
     document.body.appendChild(sign);
     // a long name shrinks the sign, and it never hangs over the edge of the screen
-    const room = innerWidth * 0.92 - 8;
+    const room = held ? held.width * 1.04 : innerWidth * 0.92 - 8;
     const wide = Math.max(sign.scrollWidth, sign.offsetWidth);
     if (wide > room) sign.style.setProperty('--fs', (size * room) / wide + 'px');
     const half = sign.offsetWidth / 2 + 14;
     sign.style.setProperty('--x', Math.min(Math.max(middle, half), innerWidth - half) + 'px');
     if (tone === 'good' && window.ImpactFx && ImpactFx.burst) {
-      const box = sign.getBoundingClientRect(); // from both ends, so the words stay readable
-      ImpactFx.burst(box.left, box.top + box.height / 2, 2);
-      ImpactFx.burst(box.right, box.top + box.height / 2, 2);
+      // from behind both top corners, so nothing flies over the words
+      const tall = sign.offsetHeight,
+        side = sign.offsetWidth / 2 + tall * 0.5,
+        centre = parseFloat(sign.style.getPropertyValue('--x'));
+      ImpactFx.burst(centre - side, height - tall * 0.45, 1);
+      ImpactFx.burst(centre + side, height - tall * 0.45, 1);
     }
     timer = setTimeout(() => {
       if (sign) sign.className += ' leaving';

@@ -718,3 +718,41 @@ html.upr #tvstage .cytv .cyway{display:none}
 html.upr #tvstage .qbmsg .qbres:has(i){padding-bottom:14px}html.upr #tvstage .qbmsg .qbres i{position:static;font:600 48px/1.1 Fredoka,sans-serif;color:#fff;padding:0 0 6px}
 /* Retro Bowl on an upright phone: the words on the field are big enough to read */
 html.upr #tvstage .rb3hud .rb3sb{transform:translateX(-50%) scale(1.45);transform-origin:50% 0}html.upr #tvstage .rb3hud .kt{font-size:46px;top:126px}html.upr #tvstage .rb3hud .km{width:760px;height:46px}html.upr #tvstage .rb3hud .km .m{height:62px;width:12px}html.upr #tvstage .rb3hud .band:not(.td) b{font-size:88px}html.upr #tvstage .rb3hud .band:not(.td) small{font-size:38px}html.upr #tvstage .rb3hud .boxes span{font-size:40px}
+
+/* Scribble Party: the paper covers the page, and your drawing gets the whole screen */
+html.tv3d .dwph {
+  box-shadow: 0 0 0 40px #f3efe6;
+  clip-path: inset(0 -40px -60px);
+}
+html.tv3d.slim #gm .dwph:has(.ypad) {
+  display: block;
+  padding-top: 14px;
+}
+html.tv3d.slim #gm .dwph .ypt {
+  min-height: 48px;
+  margin-right: 54px;
+  box-sizing: border-box;
+}
+html.tv3d.slim #gm .dwph .ypad {
+  width: min(100%, calc(100vh - 256px));
+  max-width: none;
+  margin: 12px auto;
+}
+html.tv3d.slim #gm .dwph .ytools {
+  display: flex;
+}
+html.tv3d.slim #gm .dwph .ytools button {
+  height: 54px;
+}
+html.tv3d.slim #gm .dwph .ysz i {
+  zoom: 1;
+}
+html.tv3d.slim #gm .dwph .yend {
+  flex-direction: row;
+  margin-top: 12px;
+}
+html.tv3d.slim #gm .dwph .yend .btn {
+  flex: 1 1 0;
+  width: auto;
+  height: 56px;
+}

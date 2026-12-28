@@ -169,6 +169,7 @@ window.TV3D_CFG = {
   },
   tanks: { wide: 1 },
   draw: {
+    slim: ['draw', 'collect'],
     n: 4,
     pad: 0.5,
     words: [

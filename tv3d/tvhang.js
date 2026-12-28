@@ -582,7 +582,7 @@ html.hgxon #tvwrap,html.hgxon #gm,html.hgxon #bighint{visibility:hidden!importan
     if (p.phase !== 'play' || p.turn !== me)
       return paint(
         el,
-        `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1>${score}${onBoard}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
+        `<div class="hgph"><h1 class="h">${p.phase === 'play' ? `${nm(S, p.turn)}'s turn` : 'Next phrase coming up'}</h1>${score}${L.onePhone && p.phase !== 'play' ? '' : onBoard}${p.phase === 'play' ? `<div class="kb">${keys(false)}</div>` : ''}<p class="hs">You have ${p.scores[me]} points. ${p.phase === 'play' ? 'Plan your next letter!' : 'Watch the TV!'}</p></div>`,
       );
     const kb = keys(true);
     paint(

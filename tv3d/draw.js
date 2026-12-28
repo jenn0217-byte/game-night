@@ -143,7 +143,7 @@ html.ingame:has(.dwroot) #stage{top:0;padding:0}
 .dwc .ylab{font-size:56px}.dwc .ylab.yact{font-size:60px}
 .dwc .ypl{width:230px}.dwc .ypl .yfig{width:220px;height:290px}.dwc .ypl .ynm{font-size:38px}.dwc .ypl .ypts{font-size:46px}
 .dwc .ystamp{top:-84px;font-size:62px}
-.dwc .ystamp.ytr2{top:auto;bottom:40px;right:40px;transform:rotate(-8deg)}
+.dwc .ystamp.ytr2{top:-118px;right:-10px;font-size:46px;padding:10px 22px 6px;border-width:7px;transform:rotate(3deg)}.dwc .ystamp.ytr2 em{font-size:32px;margin-top:0}
 .dwc .ytags{gap:20px}
 .dwc .ytag{padding:20px 38px 20px 66px;gap:26px}.dwc .ytag .ytx{font-size:56px}.dwc .ytag small{font-size:32px}.dwc .ytag .yp{font-size:50px}
 .dwc .ytags.ysm .ytag{padding:12px 30px 12px 60px}.dwc .ytags.ysm .ytx{font-size:42px}.dwc .ytags.ysm small{font-size:27px}.dwc .ytags.ysm .yp{font-size:40px}
@@ -414,11 +414,11 @@ html.tv3d .dwph .yend .btn{flex:0 0 auto;width:100%;min-height:42px;height:42px;
         o = 180 + k * 420 + ((i * 97) % 160);
       const d =
         side === 0
-          ? `M-20 ${o} C 160 ${o - 70}, 260 ${o + 90}, 420 ${o + 20} S 600 ${o - 60}, 680 ${o + 10}`
+          ? `M-20 ${o} C 90 ${o - 70}, 150 ${o + 90}, 230 ${o + 20} S 320 ${o - 60}, 370 ${o + 10}`
           : side === 1
-            ? `M1940 ${o + 120} C 1760 ${o + 40}, 1680 ${o + 200}, 1520 ${o + 130} S 1320 ${o + 60}, 1240 ${o + 150}`
+            ? `M1940 ${o + 120} C 1840 ${o + 40}, 1780 ${o + 200}, 1690 ${o + 130} S 1600 ${o + 60}, 1550 ${o + 150}`
             : side === 2
-              ? `M${300 + o} -20 C ${360 + o} 90, ${240 + o} 150, ${330 + o} 240`
+              ? `M${70 + o / 2} -20 C ${130 + o / 2} 60, ${10 + o / 2} 110, ${100 + o / 2} 190`
               : `M${1500 - o} 1100 C ${1440 - o} 1000, ${1560 - o} 960, ${1480 - o} 880`;
       out.push(`<path pathLength="1" d="${d}" stroke="var(--${s})" style="animation-delay:${i * 260}ms"/>`);
     });

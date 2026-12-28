@@ -1036,8 +1036,9 @@
     sans-serif !important;
 }
 .xwkb .key.wide {
-  font-size: 0.7rem !important;
-  letter-spacing: -0.02em;
+  padding: 0 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: -0.03em;
 }
 .xwkb {
   background: #ffffff !important;
