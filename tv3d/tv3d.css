@@ -755,6 +755,7 @@ html.tv3d.slim #gm .dwph .yend .btn {
   flex: 1 1 0;
   width: auto;
   height: 56px;
+}
 /* Snowball Fight: the throw button takes the room that is left under it */
 html.tv3d:not(.land) #gm .snc{min-height:calc(var(--tvpad) - 26px)}
 /* Who Stole Christmas on one phone: its big screen is built in rem, and the pad's cards keep their own height */
