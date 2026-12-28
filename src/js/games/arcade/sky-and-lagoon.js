@@ -1013,13 +1013,13 @@
       }
       pill82(c, 33, H - 8, 17, 6);
       for (let i = 0; i < S.fn; i++) fish(c, 33 + (i - (S.fn - 1) / 2) * 4.9, H - 8, 5, 1, 0, i < S.fr ? 1 : 0.22);
-      pill82(c, 33, H - 2.6, 17, 3.7);
-      pill82(c, 67, H - 2.6, 17, 3.7);
-      c.font = mgFont(2.5, 600);
+      pill82(c, 33, H - 2.8, 17, 4.2);
+      pill82(c, 67, H - 2.9, 20, 4.8);
+      c.font = mgFont(3, 600);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillStyle = '#2A2D3A';
-      c.fillText('Tap to swap', 67, H - 2.45);
+      c.fillText('Tap to swap', 67, H - 2.75);
       if (S.wv && T - S.nw < 2.2) {
         const e = T - S.nw,
           k = Math.min(1, e / 0.25) * Math.min(1, (2.2 - e) / 0.3);

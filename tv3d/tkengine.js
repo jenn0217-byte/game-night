@@ -869,13 +869,14 @@ if (!window.stadiumPicture)
         c.stroke();
         c.restore();
       } else if (N) {
-        c.fillStyle = '#E9E6D2';
+        /* a crescent moon, clear of the drivers */
+        const mxx = 63,
+          myy = 21 + (S.sky || 0);
+        c.fillStyle = '#F1EEDB';
         c.beginPath();
-        c.arc(16, 24 + (S.sky || 0), 3.6, 0, 7);
-        c.fill();
-        c.fillStyle = PAL.s0;
-        c.beginPath();
-        c.arc(17.6, 22.9 + (S.sky || 0), 3.3, 0, 7);
+        c.arc(mxx, myy, 3.8, 0.431, 4.663);
+        c.arc(mxx + 1.7, myy - 1.15, 3.25, 4.093, 1.001, true);
+        c.closePath();
         c.fill();
       } else {
         const sy = SS ? H * 0.45 : 22 + (S.sky || 0),
@@ -909,17 +910,22 @@ if (!window.stadiumPicture)
           });
           return;
         }
-        c.fillStyle = SS ? 'rgba(255,225,215,.42)' : 'rgba(255,255,255,.7)';
+        /* puffs on a flat base, lit from above */
+        const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
+        lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
+        lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
+        c.fillStyle = lit;
         c.beginPath();
-        [
-          [0, 0, 6],
-          [6, -2, 7.5],
-          [13, 0, 6],
-          [6.5, 2, 6],
-        ].forEach(([dx, dy, r]) => {
-          c.moveTo(k.x + dx * k.s + r * k.s, k.y + dy * k.s);
+        for (const [dx, dy, r] of [
+          [-1, 0.6, 4],
+          [4.5, -2.4, 5.6],
+          [11, -1.4, 4.8],
+          [16, 1, 3.6],
+        ]) {
+          c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
           c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
-        });
+        }
+        c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
         c.fill('nonzero');
       });
       /* little birds */ c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
@@ -994,20 +1000,25 @@ if (!window.stadiumPicture)
           c.fillRect(x0 - r - 0.4, y0, r * 2 + 0.8, 1.3);
         }
       }
-      if (!TH)
-        (S.bg
-          ? (S.bg(c, { N, SS, H, XL, XR, Y, M }), [])
-          : [
-              [72, 11, 7],
-              [84, 15, 9],
-              [30, 9, 5],
-            ]
-        ).forEach(([wx, r, h]) => {
-          const b = Y(M.ground(wx)) + 1;
-          c.beginPath();
-          c.ellipse(mx(wx), b, r, h, 0, Math.PI, 0);
-          c.fill();
-        });
+      if (!TH) {
+        if (S.bg) S.bg(c, { N, SS, H, XL, XR, Y, M });
+        else {
+          /* two rows of hills right across, the near one a little darker */
+          const hi = Math.max(M.ground(M.X.p1), M.ground(M.X.p2));
+          [
+            [N ? '#141D55' : SS ? '#A4527F' : '#9CD0EA', 1, 15, 0.062, 8.1],
+            [N ? '#0F1744' : SS ? '#7E3F6C' : '#7DBFA8', -2, 11, 0.09, 3.7],
+          ].forEach(([col, base, h, f, ph]) => {
+            c.fillStyle = col;
+            c.beginPath();
+            c.moveTo(XL - 1, H + 1);
+            for (let x = XL - 1; x <= XR + 1; x += 1)
+              c.lineTo(x, Y(hi + base + h * (0.5 + 0.5 * Math.sin(x * f + ph)) + h * 0.1 * Math.sin(x * f * 3.1 + ph * 2)));
+            c.lineTo(XR + 1, H + 1);
+            c.fill();
+          });
+        }
+      }
       /* ground */ c.fillStyle = PAL.gr;
       c.beginPath();
       c.moveTo(XL - 1, H + 1);

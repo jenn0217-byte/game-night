@@ -5593,7 +5593,7 @@ export function lights(sc) {
   sc.add(d);
 }
 
-/* A still picture of a character on a transparent background. o: { w, h, anim, t, yaw, frame:'full'|'head'|'back' } */
+/* A still picture of a character on a transparent background. o: { w, h, anim, t, yaw, frame:'full'|'head'|'back', prep(person, scene, THREE) } */
 export function snapshot(c, o) {
   o = o || {};
   const w = o.w || 256,
@@ -5615,6 +5615,7 @@ export function snapshot(c, o) {
   if (p.over) p.applyOver();
   p.root.rotation.y = o.frame === 'back' ? 0 : o.yaw || 0;
   p.root.updateMatrixWorld(true);
+  if (o.prep) o.prep(p, sc, T); // something to hold, such as Rhythm Rock's guitar
   const hb = p.head ? new T.Box3().setFromObject(p.head) : null,
     H = A.height,
     cam = new T.PerspectiveCamera(30, w / h, 0.05, 50),

@@ -141,7 +141,7 @@ G.paint = {
     const step = !pl || !pl.to ? 1 : !pl.dir ? 2 : 3;
     const cap = tcvCap(
       g,
-      can ? (step === 1 ? '1. Pick where to move' : step === 2 ? '2. Pick where to shoot' : 'READY?') : null,
+      can ? (step === 1 ? '1. Pick where to move' : step === 2 ? '2. Pick where to shoot' : 'Ready?') : null,
       mineIn ? (theirsIn ? 'SPLAT!' : 'Locked in · waiting...') : null,
     );
     const L = g.last,

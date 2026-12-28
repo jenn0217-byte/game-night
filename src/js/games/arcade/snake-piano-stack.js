@@ -1370,6 +1370,7 @@
         S.combo = (S.combo || 0) + 1;
         S.perf.push({ i, t: S.t, ...t });
         const e = mid(S, t, i);
+        S.fx = S.fx.filter(q => !/^Perfect/.test(q.txt)); // one at a time, or they pile up
         arcPop(S, S.combo > 1 ? 'Perfect ×' + S.combo : 'Perfect!', 50, Math.max(30, e[1] - 20), '#fff', true);
         burst(S, e[0], e[1], 10 + Math.min(14, S.combo * 3), ['#fff', '#FFD25E', '#FFB3D1'], 30 + S.combo * 3, {
           s: 1,

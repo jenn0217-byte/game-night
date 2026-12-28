@@ -87,8 +87,10 @@
       face = tx > M.X[me];
     let best = null,
       bv = 1e9;
-    for (let a = face ? 8 : 92; a <= (face ? 88 : 172); a += 2)
+    // flat shots first on both sides: the first hit found is kept, and a steep one easily comes back down on the shooter
+    for (let up = 8; up <= 88; up += 2)
       for (let p = 6; p <= 100; p += 3) {
+        const a = face ? up : 180 - up;
         let r;
         try {
           r = tkFire(g, me, a, p);
@@ -107,10 +109,13 @@
     const n = (memo.n = (memo.n || 0) + 1),
       k = { easy: [10, 13, 0.17], med: [7, 10, 0.25], hard: [4, 6, 0.4] }[lv] || [7, 10, 0.25],
       sh = Math.max(0.15, 1 - k[2] * (n - 1));
-    return {
+    const wobbled = () => ({
       a: Math.round(Math.max(0, Math.min(180, best.a + gauss() * k[0] * sh))),
       p: Math.round(Math.max(0, Math.min(100, best.p + gauss() * k[1] * sh))),
-    };
+    });
+    let shot = wobbled();
+    for (let again = 0; again < 6 && tkFire(g, me, shot.a, shot.p).dmg[me]; again++) shot = wobbled(); // it may miss, but not hit itself
+    return shot;
   };
   B.tanks = {
     think: 1800,

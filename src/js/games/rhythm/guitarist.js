@@ -127,7 +127,7 @@ window.StageGuitarist = (() => {
     return !!G.clip('rock_set');
   }
   async function make(ch, o) {
-    const kk = 'rock67' + JSON.stringify(ch);
+    const kk = 'rock68' + JSON.stringify(ch);
     for (let i = 1; i <= N; i++) {
       const c = await KeptPictures.get(kk, 'r' + i);
       if (!c) break;

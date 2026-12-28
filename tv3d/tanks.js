@@ -124,10 +124,12 @@
       x = M.X[s],
       y = H - M.ground(x) - 4.6,
       n = Math.round(4 + (pow / 100) * 11),
-      big = !px; // the big screen
+      big = !px, // the big screen
+      room = big ? (y - 12.5) / Math.max(0.05, Math.sin(a)) - 12.4 : Infinity, // up to the cards along the top
+      gap = Math.min(3.3, Math.max(room, 6) / n);
     c.fillStyle = '#fff';
     for (let i = 0; i < n; i++) {
-      const d = 10 + i * 3.3;
+      const d = 10 + i * gap;
       c.globalAlpha = (mine || big ? 1 : 0.55) * (1 - (i / n) * 0.5);
       c.beginPath();
       c.arc(x + Math.cos(a) * d, y - Math.sin(a) * d, 0.95 - i * 0.04, 0, 7);
@@ -136,7 +138,7 @@
     c.globalAlpha = 1;
     if (!mine && !big) return;
     const r = big ? 2.9 : (innerWidth >= 600 ? 24 : 15) * px,
-      d = 10 + n * 3.3 + (big ? 2.4 : 1.6),
+      d = 10 + n * gap + (big ? 2.4 : 1.6),
       ax = x + Math.cos(a) * d,
       ay = y - Math.sin(a) * d;
     c.fillStyle = COL[s][0];

@@ -1467,18 +1467,23 @@ arcDefine('pinball', {
             const q = rm ? 0 : (t / 900) % 1;
             c.save();
             c.globalAlpha = 1 - q * q;
-            c.strokeStyle = '#fff';
-            c.lineWidth = 1.1;
             c.lineCap = 'round';
             c.lineJoin = 'round';
-            const ay = H * 0.56 + q * 9;
+            const ay = H * 0.575 + q * 11;
             c.beginPath();
-            c.moveTo(86, ay);
-            c.lineTo(86, ay + 7);
-            c.moveTo(83.6, ay + 4.6);
-            c.lineTo(86, ay + 7);
-            c.lineTo(88.4, ay + 4.6);
-            c.stroke();
+            c.moveTo(lx, ay);
+            c.lineTo(lx, ay + 8);
+            c.moveTo(lx - 2.3, ay + 5.4);
+            c.lineTo(lx, ay + 8);
+            c.lineTo(lx + 2.3, ay + 5.4);
+            for (const [width, color] of [
+              [2.6, '#C22A72'],
+              [1.2, '#fff'],
+            ]) {
+              c.lineWidth = width;
+              c.strokeStyle = color;
+              c.stroke();
+            }
             c.restore();
           } else
             say84(

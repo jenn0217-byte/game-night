@@ -1005,7 +1005,7 @@ window.tiltPhysics =
       c.fillRect(0, 0, 100, S.H);
     }
     /* flag */
-    const fx = hx + cs * 0.3,
+    const fx = Math.min(98.6, hx + cs * 0.3),
       fy = hy - cs * 0.05,
       wv = Math.sin(t / 260) * 0.6,
       fh = cs * 0.92;

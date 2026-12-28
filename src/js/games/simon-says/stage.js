@@ -8,7 +8,7 @@
 #view .tsc.smsc.wks{background:linear-gradient(#2A1460,#4A1F86 38%,#7A2C93 62%,#2B1257 62.2%,#1B0B3E)!important;position:relative;overflow:hidden;padding-left:0!important;padding-right:0!important}
 .wks>*{position:relative;z-index:2}.wks .thud{padding-left:12px;padding-right:12px}.wks .smdots{padding:0 14px}
 .wkst{flex:1 1 0;min-height:0;position:relative;display:flex;justify-content:center;align-items:flex-end;gap:14%;padding:6px 4% 0}
-.wkst .bk{position:absolute;inset:-6px -24px 0;overflow:hidden;pointer-events:none}
+.wkst .bk{position:absolute;inset:-140px -24px 0;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(transparent,#000 150px);mask:linear-gradient(transparent,#000 150px)}
 .wkst .bk u{position:absolute;top:-8%;width:30%;height:118%;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);background:linear-gradient(var(--c),transparent 96%);opacity:.2;transition:opacity .25s}
 .wkst .bk u:nth-child(1){left:-2%;transform:rotate(-9deg)}.wkst .bk u:nth-child(2){left:23%;transform:rotate(-2deg)}.wkst .bk u:nth-child(3){left:47%;transform:rotate(2deg)}.wkst .bk u:nth-child(4){right:-2%;transform:rotate(9deg)}
 .wks[data-l="0"] .bk u:nth-child(1),.wks[data-l="1"] .bk u:nth-child(2),.wks[data-l="2"] .bk u:nth-child(3),.wks[data-l="3"] .bk u:nth-child(4){opacity:.95;transition:none}

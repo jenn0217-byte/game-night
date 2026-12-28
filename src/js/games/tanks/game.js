@@ -1,4 +1,6 @@
 const TK = { G: 68.2, DT: 1 / 60, HP: 3, LO: 30, B: 2.5, CLOCK: 20 };
+/* how much bigger the tanks are drawn than their numbers: as wide as the spot where a shell hits them */
+const TK_SIZE = 1.5;
 const TK_MAPS = ['tower', 'wall', 'twin', 'mill', 'valley'];
 const TK_MAPN = {
   tower: 'The Tower',
@@ -458,11 +460,11 @@ TCVD.tanks = {
   ui(S) {
     const H = S.H;
     return {
-      sl: { x0: 12, x1: 48, y: H - 6.5 },
-      minus: { x: 5.5, y: H - 6.5 },
-      plus: { x: 54.5, y: H - 6.5 },
-      fire: { x: 64, y: H - 12, w: 22, h: 9 },
-      rep: { x: 80, y: 10.5, w: 16, h: 4.6 },
+      sl: { x0: 14, x1: 50, y: H - 9 },
+      minus: { x: 6.5, y: H - 9 },
+      plus: { x: 57.5, y: H - 9 },
+      fire: { x: 65, y: H - 15.5, w: 31, h: 13 },
+      rep: { x: 77, y: 12, w: 19, h: 6 },
     };
   },
   hit(p, B, pad) {
@@ -486,7 +488,7 @@ TCVD.tanks = {
       ['minus', -1],
       ['plus', 1],
     ])
-      if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 4.2) {
+      if (Math.hypot(p.x - U[k].x, p.y - U[k].y) < 5.4) {
         S.pow = Math.max(0, Math.min(100, Math.round(S.pow) + d));
         S.drag = { k: 'rep', d, t: performance.now(), n: 0 };
         gnFx('tick', { pitch: 1.2 });
@@ -806,8 +808,10 @@ TCVD.tanks = {
           s1: '#07083A',
           s2: '#02011D',
           blot: 'rgba(30,36,110,.30)',
-          gr: '#020A03',
-          edge: '#0F2412',
+          gr: '#1B1A3C',
+          edge: '#1F5A46',
+          lit: '#4FA57C',
+          peb: 'rgba(120,125,190,.22)',
           st: '#49515D',
           sd: '#2A323D',
           sl: '#18212C',
@@ -819,8 +823,10 @@ TCVD.tanks = {
             s1: '#B4567A',
             s2: '#F6A25E',
             blot: 'rgba(255,220,200,.16)',
-            gr: '#26341E',
-            edge: '#3F5530',
+            gr: '#5A3040',
+            edge: '#6E8A3E',
+            lit: '#C9CE6A',
+            peb: 'rgba(255,190,160,.16)',
             st: '#7D7380',
             sd: '#5A5262',
             sl: '#463E4E',
@@ -831,8 +837,10 @@ TCVD.tanks = {
             s1: '#7EC4F2',
             s2: '#CFEAFB',
             blot: 'rgba(255,255,255,.22)',
-            gr: '#3C7A2B',
-            edge: '#5BA83E',
+            gr: '#8A5A3A',
+            edge: '#4FA83A',
+            lit: '#A6E36C',
+            peb: 'rgba(255,225,180,.24)',
             st: '#8C949E',
             sd: '#6B737D',
             sl: '#5A626C',
@@ -875,24 +883,24 @@ TCVD.tanks = {
     if (N) {
       c.fillStyle = '#E9E6D2';
       c.beginPath();
-      c.arc(16, 24, 3.6, 0, 7);
+      c.arc(18, 32, 6, 0, 7);
       c.fill();
       c.fillStyle = PAL.s0;
       c.beginPath();
-      c.arc(17.6, 22.9, 3.3, 0, 7);
+      c.arc(20.8, 30.2, 5.4, 0, 7);
       c.fill();
     } else {
-      const sy = SS ? H * 0.45 : 22,
+      const sy = SS ? H * 0.36 : 30,
         sx = SS ? 72 : 80,
-        gr = c.createRadialGradient(sx, sy, 0, sx, sy, 14);
+        gr = c.createRadialGradient(sx, sy, 0, sx, sy, 26);
       gr.addColorStop(0, SS ? 'rgba(255,214,150,.95)' : 'rgba(255,250,215,.95)');
       gr.addColorStop(0.35, SS ? 'rgba(255,170,90,.55)' : 'rgba(255,240,170,.45)');
       gr.addColorStop(1, 'rgba(255,200,120,0)');
       c.fillStyle = gr;
-      c.fillRect(sx - 14, sy - 14, 28, 28);
+      c.fillRect(sx - 26, sy - 26, 52, 52);
       c.fillStyle = SS ? '#FFC27A' : '#FFF4C2';
       c.beginPath();
-      c.arc(sx, sy, 4, 0, 7);
+      c.arc(sx, sy, 7, 0, 7);
       c.fill();
     }
     (S.clouds || []).forEach(k => {
@@ -913,17 +921,21 @@ TCVD.tanks = {
         });
         return;
       }
-      c.fillStyle = SS ? 'rgba(255,225,215,.42)' : 'rgba(255,255,255,.7)';
+      const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
+      lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
+      lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
+      c.fillStyle = lit;
       c.beginPath();
-      [
-        [0, 0, 6],
-        [6, -2, 7.5],
-        [13, 0, 6],
-        [6.5, 2, 6],
-      ].forEach(([dx, dy, r]) => {
-        c.moveTo(k.x + dx * k.s + r * k.s, k.y + dy * k.s);
+      for (const [dx, dy, r] of [
+        [-1, 0.6, 4],
+        [4.5, -2.4, 5.6],
+        [11, -1.4, 4.8],
+        [16, 1, 3.6],
+      ]) {
+        c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
         c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
-      });
+      }
+      c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
       c.fill('nonzero');
     });
     /* little birds */ c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
@@ -937,21 +949,39 @@ TCVD.tanks = {
       c.lineTo(b.x + 1.6, b.y - f);
       c.stroke();
     });
-    /* dark hills far behind */ c.fillStyle = N
-      ? 'rgba(2,4,20,.75)'
+    /* stars at night, then two rows of hills far behind */
+    if (N) {
+      const R = tcvRng((g.seed >>> 0) + 9);
+      for (let i = 0; i < 46; i++) {
+        c.fillStyle = `rgba(255,255,255,${0.35 + R() * 0.55})`;
+        c.beginPath();
+        c.arc(XL + R() * (XR - XL), R() * H * 0.6, 0.18 + R() * 0.3, 0, 7);
+        c.fill();
+      }
+    }
+    for (const [up, wave, col] of N
+      ? [
+          [27, 0.05, '#101750'],
+          [18, 0.085, '#0A0F38'],
+        ]
       : SS
-        ? 'rgba(70,40,70,.45)'
-        : 'rgba(70,120,150,.35)';
-    [
-      [72, 11, 7],
-      [84, 15, 9],
-      [30, 9, 5],
-    ].forEach(([wx, r, h]) => {
-      const b = Y(M.ground(wx)) + 1;
+        ? [
+            [27, 0.05, '#9A4F7C'],
+            [18, 0.085, '#6E3B66'],
+          ]
+        : [
+            [27, 0.05, '#9CCBE4'],
+            [18, 0.085, '#6FB3A4'],
+          ]) {
+      const base = Y(TK.LO + up);
+      c.fillStyle = col;
       c.beginPath();
-      c.ellipse(mx(wx), b, r, h, 0, Math.PI, 0);
+      c.moveTo(XL - 1, H);
+      for (let x = XL - 1; x <= XR + 1; x += 1)
+        c.lineTo(x, base + Math.sin(x * wave + up) * 6 + Math.sin(x * wave * 2.7 + up * 2) * 2.4);
+      c.lineTo(XR + 1, H);
       c.fill();
-    });
+    }
     /* ground */ c.fillStyle = PAL.gr;
     c.beginPath();
     c.moveTo(XL - 1, H + 1);
@@ -959,14 +989,33 @@ TCVD.tanks = {
     c.lineTo(XR + 1, H + 1);
     c.closePath();
     c.fill();
-    c.strokeStyle = PAL.edge;
-    c.lineWidth = 0.6;
-    c.beginPath();
-    for (let x = XL - 1; x <= XR + 1; x += 0.5) {
-      const y = Y(M.ground(me === 'p2' ? 100 - x : x));
-      x === XL - 1 ? c.moveTo(x, y) : c.lineTo(x, y);
+    /* a thick strip of grass on top, a light edge where the sun hits it */
+    c.lineJoin = 'round';
+    for (const [drop, width, col] of [
+      [1.1, 2.6, PAL.edge],
+      [0.2, 0.7, PAL.lit],
+    ]) {
+      c.strokeStyle = col;
+      c.lineWidth = width;
+      c.beginPath();
+      for (let x = XL - 1; x <= XR + 1; x += 0.5) {
+        const y = Y(M.ground(me === 'p2' ? 100 - x : x)) + drop;
+        x === XL - 1 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
     }
-    c.stroke();
+    /* pebbles in the earth */ {
+      const R = tcvRng((g.seed >>> 0) + 21);
+      c.fillStyle = PAL.peb;
+      for (let i = 0; i < 34; i++) {
+        const x = R() * 100,
+          top = M.ground(me === 'p2' ? 100 - x : x) - 5,
+          y = R() * top;
+        c.beginPath();
+        c.ellipse(x, Y(y), 0.7 + R() * 1.3, 0.5 + R() * 0.7, 0, 0, 7);
+        c.fill();
+      }
+    }
     if (!N) {
       const gg = c.createLinearGradient(0, Y(TK.LO), 0, H);
       gg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1005,7 +1054,7 @@ TCVD.tanks = {
         [cA, cD, cL] = COL[p];
       c.save();
       c.translate(x0t, y0t);
-      c.scale(0.86, 0.86);
+      c.scale(TK_SIZE, TK_SIZE);
       const x = 0,
         y = 0,
         tnow = performance.now(),
@@ -1142,10 +1191,10 @@ TCVD.tanks = {
         by = 6.8;
       c.fillStyle = PAL.ink;
       c.globalAlpha = 0.75;
-      c.font = mgFont(2.4, 700);
+      c.font = mgFont(3, 700);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('wind', 50, 3.2);
+      c.fillText('Wind', 50, 2.7);
       c.globalAlpha = 1;
       c.fillStyle = '#1B2552';
       c.strokeStyle = '#8ABBDC';
@@ -1188,10 +1237,10 @@ TCVD.tanks = {
       c.fill();
       c.stroke();
       c.fillStyle = PAL.ink;
-      c.font = mgFont(2.3, 800);
+      c.font = mgFont(3, 800);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText('↺ Replay', B.x + B.w / 2, B.y + B.h / 2 + 0.15);
+      c.fillText('Replay', B.x + B.w / 2, B.y + B.h / 2 + 0.15);
     }
     /* live: both of you in the game, a shot clock */ const left = this.clockLeft(S, g);
     if (left != null && !P && !TV) {
@@ -1237,29 +1286,34 @@ TCVD.tanks = {
       c.arc(ex, ey, 1.6, 0, 7);
       c.fill();
       c.fillStyle = '#fff';
-      c.font = mgFont(2.4, 800);
+      c.font = mgFont(3.6, 800);
       c.textAlign = 'left';
       c.textBaseline = 'middle';
       c.fillText(Math.round(S.ang > 90 ? 180 - S.ang : S.ang) + '°', ex + 2, ey);
       const kx = U.sl.x0 + ((U.sl.x1 - U.sl.x0) * S.pow) / 100;
       c.fillStyle = '#fff';
-      c.font = mgFont(2.5, 800);
+      c.font = mgFont(3.6, 800);
       c.textAlign = 'center';
-      c.fillText('Power:' + Math.round(S.pow), (U.sl.x0 + U.sl.x1) / 2, U.sl.y - 4.2);
-      c.strokeStyle = 'rgba(255,255,255,.55)';
-      c.lineWidth = 0.35;
+      c.fillText('Power ' + Math.round(S.pow), (U.sl.x0 + U.sl.x1) / 2, U.sl.y - 6.4);
+      c.lineCap = 'round';
+      for (const [end, col] of [
+        [U.sl.x1, 'rgba(0,0,0,.4)'],
+        [kx, FIRE[me][0]],
+      ]) {
+        c.strokeStyle = col;
+        c.lineWidth = 2.4;
+        c.beginPath();
+        c.moveTo(U.sl.x0, U.sl.y);
+        c.lineTo(end, U.sl.y);
+        c.stroke();
+      }
+      c.fillStyle = '#fff';
+      c.strokeStyle = 'rgba(0,0,0,.25)';
+      c.lineWidth = 0.4;
       c.beginPath();
-      c.moveTo(U.sl.x0, U.sl.y);
-      c.lineTo(U.sl.x1, U.sl.y);
+      c.arc(kx, U.sl.y, 3.1, 0, 7);
+      c.fill();
       c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.18)';
-      c.beginPath();
-      c.arc(kx, U.sl.y, 3.2, 0, 7);
-      c.fill();
-      c.fillStyle = '#F2F4F2';
-      c.beginPath();
-      c.roundRect ? c.roundRect(kx - 1.5, U.sl.y - 2.6, 3, 5.2, 0.6) : c.rect(kx - 1.5, U.sl.y - 2.6, 3, 5.2);
-      c.fill();
       for (const [k, s] of [
         ['minus', '−'],
         ['plus', '+'],
@@ -1270,11 +1324,11 @@ TCVD.tanks = {
         c.strokeStyle = 'rgba(255,255,255,.6)';
         c.lineWidth = 0.35;
         c.beginPath();
-        c.arc(B.x, B.y, 3, 0, 7);
+        c.arc(B.x, B.y, 4.1, 0, 7);
         c.fill();
         c.stroke();
         c.fillStyle = '#fff';
-        c.font = mgFont(3.6, 900);
+        c.font = mgFont(5, 900);
         c.textAlign = 'center';
         c.textBaseline = 'middle';
         c.fillText(s, B.x, B.y + 0.2);
@@ -1285,16 +1339,16 @@ TCVD.tanks = {
       c.strokeStyle = fD;
       c.lineWidth = 0.5;
       c.beginPath();
-      c.roundRect ? c.roundRect(F.x, F.y, F.w, F.h, 1.6) : c.rect(F.x, F.y, F.w, F.h);
+      c.roundRect ? c.roundRect(F.x, F.y, F.w, F.h, 4) : c.rect(F.x, F.y, F.w, F.h);
       c.fill();
       c.stroke();
       c.fillStyle = '#fff';
-      c.font = mgFont(3.2, 900);
+      c.font = mgFont(5.4, 900);
       c.fillText('Fire!', F.x + F.w / 2, F.y + F.h / 2 + 0.2);
       if (left != null) {
         const f = Math.max(0, left) / TK.CLOCK,
-          cx = F.x + F.w + 4.2,
-          cy = F.y + F.h / 2;
+          cx = F.x + F.w - 4,
+          cy = F.y - 5;
         c.strokeStyle = 'rgba(255,255,255,.25)';
         c.lineWidth = 0.8;
         c.beginPath();
@@ -1346,18 +1400,19 @@ TCVD.tanks = {
       c.font = mgFont(2.3, 800);
       c.fillText('Power ' + Math.round(S.tvAim.pow), x, y - 5.2);
     } else if (!TV && g.status === 'active' && g.turn !== me && (!P || P.by === me)) {
-      const sent = P && P.by === me;
+      const sent = P && P.by === me,
+        half = sent ? 12 : 32;
       c.fillStyle = 'rgba(0,0,0,.6)';
       c.beginPath();
-      c.roundRect ? c.roundRect(24, H * 0.42 - 3.4, 52, 6.8, 1.4) : c.rect(24, H * 0.42 - 3.4, 52, 6.8);
+      c.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
       c.fill();
       c.fillStyle = '#fff';
-      c.font = mgFont(2.7, 900);
+      c.font = mgFont(3.6, 900);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
       c.fillText(
         sent
-          ? 'DONE ✓'
+          ? 'Sent!'
           : left != null
             ? `${nameOf(opp)}'s shot · ${Math.max(0, Math.ceil(left))}`
             : 'Waiting for opponent' + '.'.repeat(1 + (Math.floor(t / 500) % 3)),
@@ -1378,7 +1433,7 @@ TCVD.tanks = {
         const fi = el / (TK.DT * 2),
           i = Math.min(path.length - 1, Math.floor(fi));
         c.lineCap = 'round';
-        const bS = TV ? 1.5 : 0.86,
+        const bS = TK_SIZE,
           bA = (this.scrAng(g.shot ? g.shot.ang : 45) * Math.PI) / 180,
           oX = mx(M.X[P.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
           oY = Y(M.ground(M.X[P.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - Y(path[0][1]),
@@ -1409,7 +1464,7 @@ TCVD.tanks = {
         c.lineTo(hX, hY);
         c.stroke();
         {
-          const r = TV ? 1.05 : 0.75;
+          const r = 1.05;
           c.fillStyle = '#26262E';
           c.beginPath();
           c.arc(hX, hY, r, 0, 7);

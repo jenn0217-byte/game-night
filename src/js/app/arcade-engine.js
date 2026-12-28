@@ -462,7 +462,7 @@ async function arcFinish(g) {
 /* Bubble Shooter (arcade) */
 const BUB = { C: 9, COLS: ['#FF3B5C', '#FFC400', '#2BB673', '#1F8BFF', '#9B5CFF'], SPD: 190, SHOTS: 45 };
 function bubR() {
-  return 100 / (BUB.C * 2 + 1);
+  return 100 / (BUB.C * 2); // a full row reaches from side to side
 }
 function bubXY(S, r, c) {
   const R = bubR(),

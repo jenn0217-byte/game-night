@@ -2290,6 +2290,10 @@ html.dark .gcsw {
 .tkgo {
   min-width: 140px;
 }
+/* a dark button on a dark page needs an edge */
+.tkgo:not([disabled]) {
+  box-shadow: 0 0 0 2.5px #fff !important;
+}
 .tkgo[disabled] {
   opacity: 0.5;
 }
