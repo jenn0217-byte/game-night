@@ -726,3 +726,545 @@ html:root:root body .hdballs i.out{background:#D9DCE6!important;color:#2A2D3A!im
 html:root:root body .opph>p.hs{color:#2A2D3A!important;opacity:1;text-align:center;font-weight:700}
 /* Sea Battle with 5: every ship of a fleet on one line */
 html.tv .secard:nth-child(5) .se-trk,html.tv .secard:has(~.secard:nth-child(5)) .se-trk{flex-wrap:nowrap;gap:3px 4px;--th:21px}
+
+/* Who Stole Christmas on one phone (from the big screen's look/games/mystery.css) */
+/* Who Stole Christmas: player names were dark on the dark board */
+html.tv .my2 .dgp {
+  color: #fff;
+}
+html.tv .my2 .dgp .rl {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+}
+html.tv .my2 .dgp.dr .rl {
+  color: var(--ink, #2a2d3a);
+  background: var(--yellow, #ffc93c);
+}
+html.tv .my2 .dgp .mycnt {
+  color: rgba(255, 255, 255, 0.85);
+}
+html.tv.ingame.playing-mystery:root #dropban {
+  left: 62%;
+}
+html.tv body:has(#stage .mymap) #stage .dgp.dr {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+}
+html.tv body:has(#stage .mymap) #stage .dgp :is(.nm, b) {
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#stage .mymap) #stage .dgp :is(small, .mycnt) {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#stage .mymap) #stage .dgp .rl {
+  background: #f6e6ef !important;
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#stage .mymap) #stage .dgp.dr .rl {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html.tv body:has(#stage .mymap) #stage .dgp.dr {
+  box-shadow:
+    inset 0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.35) !important;
+}
+html.tv body:has(#stage .mymap) #stage .thead .pill:not(.y) {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.tv body:has(#stage .mymap) #stage .mylog div {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 4px 14px rgba(60, 20, 50, 0.12) !important;
+}
+html.tv body:has(#stage .mymap) #stage .mylog small {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+}
+/* Who Stole Christmas: the suspects' faces, not tiny whole people */
+html.ph .mycell .mfig {
+  display: block;
+  width: 62px;
+  height: 56px;
+  margin: 0 auto 2px;
+  overflow: hidden;
+  border-radius: 14px;
+  position: relative;
+}
+html.tv .my2 .mypl5 {
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 0.8rem !important;
+}
+html.tv .my2 .mypl5 .dgp {
+  padding: 0.7rem 0.3rem 0.8rem !important;
+  min-width: 0;
+}
+html.tv .my2 .mypl5 .dgp .nm {
+  font-size: 1.5rem !important;
+  white-space: nowrap;
+}
+html.tv .my2 .mypl5 .dgp .rl {
+  font-size: 1.05rem !important;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  white-space: normal;
+  text-align: center;
+  padding: 0.2rem 0.6rem !important;
+  min-height: 1.6rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html.tv .my2 .mypl5 .dgp .nm {
+  font-size: 1.75rem !important;
+}
+html.tv .my2 .dgp .mycnt {
+  font-size: 1.6rem !important;
+}
+html.tv .my2 .card.mysug {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+html.tv .my2 .card.mycase > span > b {
+  font-size: 2.4rem !important;
+}
+html.tv .my2 .mylog span {
+  font-size: 2.15rem !important;
+}
+html.tv .my2 .mylog small {
+  font-size: 1.75rem !important;
+}
+/* Who Stole Christmas: the three cards of a guess as pictures, bigger detectives */
+html.tv .my2 .mytrio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  margin: 0.6rem 0;
+}
+html.tv .my2 .mytrio u > i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+html.tv .my2 .mytrio u img {
+  height: 10.8rem;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+}
+html.tv .my2 .mytrio .mfig {
+  place-items: start center;
+}
+html.tv .my2 .mysug.no .mytrio u {
+  height: 10.5rem;
+}
+html.tv .my2 .mysug.no .mytrio u img {
+  height: 9rem;
+}
+
+/* Who Stole Christmas with 4 detectives: one row, so the case file and its list fit under them */
+html.tv .my2 .mypl4 {
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 0.8rem !important;
+}
+html.tv .my2 .mypl4 .dgp {
+  padding: 0.8rem 0.4rem 0.9rem !important;
+  min-width: 0;
+}
+html.tv .my2 .mypl4 .dgp .nm {
+  font-size: 1.8rem !important;
+  white-space: nowrap;
+}
+html:root body:has(#stage .mymap) #stage#stage .thead .pill:not(.y) {
+  background: #fff !important;
+  color: #c2337a !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.1);
+}
+/* Who Stole Christmas: a note that has no room under the suggestion waits instead of being cut in half */
+html.tv body .mylog::before {
+  content: '';
+  width: 100%;
+  height: 0;
+  flex: 0 0 auto;
+}
+/* Who Stole Christmas: pawns stand on the stones, below the place names */
+html.tv .town .mypawn {
+  transform: translate(-50%, -26%) !important;
+}
+html.tv .my2 .thead .pill.y {
+  display: none;
+}
+html.tv .my2 .dgp .rl.wt {
+  visibility: hidden;
+}
+html.tv .my2 :is(.mypl3, .mypl4, .mypl5, .mypl6) .dgp {
+  position: relative;
+}
+html.tv .my2 :is(.mypl3, .mypl4, .mypl5, .mypl6) .dgp .rl {
+  position: absolute;
+  top: 0.7rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  white-space: nowrap;
+  font-size: 1.35rem;
+}
+/* the right column cut the edge off its own cards; the suggestion card is pink like the turn card */
+html.tv .my2 .my2r {
+  padding-right: 0.8rem;
+}
+html.tv .my2 .card.mysug:not(.ok):not(.no):not(.wait) {
+  border-color: #f2559a !important;
+  box-shadow:
+    0 0 0 0.3rem #f2559a,
+    0 0.6rem 1.6rem rgba(60, 20, 50, 0.14) !important;
+}
+html.tv .my2 .card.mysug:not(.ok):not(.no) em {
+  color: #c2337a !important;
+}
+html body .town .mybd.can b {
+  box-shadow:
+    0 0 0 0.3rem #fff,
+    0 0 1.6rem 0.5rem #ff8cc0;
+}
+html body .town .mybd.hot b {
+  box-shadow:
+    0 0 0 0.3rem #fff,
+    0 0 1.6rem 0.6rem #ff4f9a;
+}
+html body .mydot.door {
+  background: var(--pink, #ff4f9a);
+  box-shadow: 0 0 0 0.25rem #fff;
+}
+html.tv body .town .mybd {
+  z-index: 7;
+}
+html body .mymini.hot {
+  border-color: var(--pink, #ff4f9a);
+  background: #ffe4f0;
+}
+html body .mysug:not(.ok, .no, .wait) {
+  box-shadow:
+    0 0 0 0.4rem var(--pink, #ff4f9a),
+    0 0.6rem 0 rgba(0, 0, 0, 0.2);
+}
+
+/* a note that does not fit whole goes to a hidden second column */
+html.tv body .mylog {
+  flex-flow: column wrap;
+  align-content: flex-start;
+  flex: 1 1 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html.tv body .mylog > div {
+  width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+/* Who Stole Christmas: the card tag always fits its card */
+html.tv .my2 .dgp .rl {
+  max-width: calc(100% - 1.2rem);
+  box-sizing: border-box;
+  letter-spacing: 0.04em !important;
+}
+/* the secret envelope at the corner of the town: three cards, face down until the end */
+html.tv .town .myenv {
+  position: absolute;
+  right: 1.6%;
+  bottom: 2.5%;
+  z-index: 6;
+  width: 30%;
+  height: 20%;
+  box-sizing: border-box;
+  padding: 0 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: 1.2rem;
+  background: linear-gradient(#e6455f, #b81f45);
+  box-shadow:
+    0 0 0 0.3rem #fff,
+    0 0.8rem 1.6rem rgba(60, 10, 40, 0.4);
+}
+.myenv:before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 62%;
+  z-index: 1;
+  border-radius: 0 0 1.2rem 1.2rem;
+  background: linear-gradient(#d2304f, #a81a3d);
+  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+}
+.myenv > div {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -34%;
+  height: 92%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+.myenv u {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  text-decoration: none;
+  border: 0.3rem solid #fff;
+  background: repeating-linear-gradient(45deg, #f2559a 0 0.7rem, #ff8cc0 0.7rem 1.4rem);
+  box-shadow: 0 0.3rem 0.8rem rgba(60, 10, 40, 0.3);
+}
+.myenv u b {
+  font: 700 3.6rem/1 'Lavi Display', Fredoka, sans-serif;
+  color: #fff;
+  text-shadow: 0 0.2rem 0 #a81a3d;
+}
+.myenv > span {
+  position: relative;
+  z-index: 2;
+  padding-bottom: 0.7rem;
+  font: 600 1.7rem/1 'Lavi Display', Fredoka, sans-serif;
+  color: #fff;
+}
+.myenv.open > div {
+  top: -62%;
+  height: 122%;
+}
+.myenv.open u {
+  background: #fff;
+  border-color: #ffd34d;
+}
+.myenv.open u :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .myenv.open u {
+    animation: myflip 0.6s ease-out both;
+  }
+}
+@keyframes myflip {
+  from {
+    transform: rotateY(90deg) translateY(30%);
+  }
+}
+/* the suspect and the tool stand left and right of the detective, on the place itself */
+html.tv .town .mybd .mytok {
+  position: absolute;
+  left: 50%;
+  top: auto;
+  bottom: 135%;
+  right: auto;
+  width: 19rem;
+  margin: 0 0 0 -9.5rem;
+  height: 5.8rem;
+  display: flex;
+  justify-content: space-between;
+  transform: none;
+  background: none;
+  animation: none;
+}
+html.tv .town .mybd .mytok > i {
+  position: static;
+  display: grid;
+  place-items: start center;
+  width: 5.8rem;
+  height: 5.8rem;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 0.35rem solid #f2559a;
+  background: #fff;
+  transform: none;
+  filter: none;
+}
+html.tv .town .mybd .mytok .mysus > * {
+  width: 5rem;
+  height: 7.6rem;
+  transform: translateY(-1.8rem) scale(1.7);
+  transform-origin: 50% 22%;
+}
+html.tv .town .mybd .mytok .myhow {
+  place-items: center;
+}
+html.tv .town .mybd .mytok .myhow img {
+  width: 4.2rem;
+  height: 4.2rem;
+  object-fit: contain;
+}
+
+/* phone: the case at a glance under every page */
+.mycb {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 14px 12px 12px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #2a2d3a;
+  font: inherit;
+  text-align: left;
+  box-shadow: 0 6px 20px rgba(194, 51, 122, 0.12);
+}
+.mycb > b {
+  display: flex;
+  justify-content: space-between;
+  font-size: 18px;
+}
+.mycb em {
+  font-style: normal;
+  color: #c2337a;
+}
+.mycbr {
+  display: grid;
+  grid-template-columns: 46px repeat(6, 1fr);
+  align-items: center;
+  gap: 5px;
+}
+.mycbr small {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6c6274;
+}
+.mycbr u {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffeaf3;
+}
+.mycbr u :is(i, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mycbr u .mfig {
+  position: absolute;
+  inset: 0;
+}
+.mycbr u .mfig > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 150%;
+  transform: translateY(-20%) scale(1.7);
+  transform-origin: 50% 22%;
+}
+.mycbr u.gone {
+  background: #f1eef2;
+}
+.mycbr u.gone > * {
+  opacity: 0.22;
+}
+.mycbr u.gone:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent 46%, #d9375c 46% 54%, transparent 54%);
+}
+.mycbr u.maybe {
+  box-shadow: inset 0 0 0 3px #f2559a;
+}
+html.ph .mywait {
+  flex: none;
+}
+html.ph .mywait .bfrc,
+html.ph .bfres .bfrc {
+  padding: 18px 16px;
+}
+html.ph .mywho {
+  display: block;
+  width: 110px;
+  height: 116px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffe4f0;
+}
+html.ph .mywho > * {
+  display: block;
+  width: 110px;
+  height: 165px;
+  transform: translateY(-34px) scale(1.7);
+  transform-origin: 50% 21%;
+}
+html.ph .bfrc .mytrio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+html.ph .mytrio u,
+html.ph .mycard {
+  display: block;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 3px solid #f7a9cb;
+  background: #fff5fa;
+}
+html.ph .mycard {
+  width: 150px;
+  height: 160px;
+  margin: 0 auto;
+  border-color: #f2559a;
+}
+html.ph :is(.mytrio u, .mycard) > i {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+html.ph :is(.mytrio u, .mycard) .myi img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+html.ph :is(.mytrio u, .mycard) .mfig {
+  place-items: start center;
+}
+html.ph :is(.mytrio u, .mycard) .mfig > * {
+  width: 100%;
+  height: 135%;
+  transform: translateY(-14%) scale(1.5);
+  transform-origin: 50% 18%;
+}
+html.ph .mygrid.big {
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+}
+html.ph .mywalk .btn {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 14px;
+}
+html.ph .mywimg img {
+  display: block;
+  width: 70px;
+  height: 58px;
+  object-fit: contain;
+}
+html.ph .mywalk .btn small {
+  display: block;
+  margin: 2px 0 0;
+}

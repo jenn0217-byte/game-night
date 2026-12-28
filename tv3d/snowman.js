@@ -253,15 +253,16 @@ window.SnowmanStack = function (E) {
     text(c, n, x, y, w > max ? (z * max) / w : z, '#2A2D3A', 'left');
   };
   function pop(G, s, x, y, str, sub, col, size) {
+    G.pops = G.pops.filter(p => p.s !== s || p.txt !== str); /* the same words again take the place of the old ones */
     y = Math.max(200, Math.min(GND - 150, y));
-    const near = () => G.pops.some(p => p.s === s && p.t < 1 && Math.abs(p.y - y) < 76);
+    const near = () => G.pops.some(p => p.s === s && p.t < 1 && Math.abs(p.y - y) < 104);
     let k = 0,
-      d = -76;
+      d = -104;
     while (near() && k++ < 8) {
       y += d;
       if (y < 200) {
         y = 200;
-        d = 76;
+        d = 104;
       }
     }
     G.pops.push({ s, x, y, txt: str, sub, col: col || '#FFD34D', size: size || 44, t: 0 });
@@ -549,7 +550,7 @@ window.SnowmanStack = function (E) {
               cx,
               Math.max(300, topY - 30),
               'TIMBER!',
-              (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + 'start a new one',
+              G.P.length > 3 ? nameOf(S, s) : (nameOf(S, s) ? nameOf(S, s) + ' · ' : '') + 'start a new one',
               '#fff',
               60,
             );
@@ -721,7 +722,7 @@ window.SnowmanStack = function (E) {
           c.fill();
         }
         /* a little flag marks your tallest snowman so far */
-        if (sd.maxn > 2 && (sd.fall || n < sd.maxn)) {
+        if (sd.maxn > 2 && (sd.fall || n < sd.maxn) && !G.pops.some(p => p.s === s)) {
           const fy = stackTop(Ly, z, sd.maxn) + B * 0.5;
           c.strokeStyle = '#fff';
           c.lineWidth = 3;
@@ -860,8 +861,8 @@ window.SnowmanStack = function (E) {
           k2 = p.t < 0.18 ? 1 + (0.18 - p.t) * 2 : 1,
           yy = Math.max(200, p.y) - Math.min(1, p.t) * 10;
         c.globalAlpha = a;
-        text(c, p.txt, p.x, yy, p.size * k2, p.col, 'center', 'rgba(0,0,0,.35)');
-        if (p.sub) text(c, p.sub, p.x, yy + p.size * 0.72, 28, '#BFD3FF', 'center', '#16224A');
+        text(c, p.txt, p.x, yy, p.size * k2, p.col, 'center', '#16224A');
+        if (p.sub) text(c, p.sub, p.x, yy + p.size * 0.72, 28, '#fff', 'center', '#16224A');
       }
       c.globalAlpha = 1;
       G.pops = G.pops.filter(p => p.t < 1.4);

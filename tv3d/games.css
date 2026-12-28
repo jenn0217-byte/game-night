@@ -2258,8 +2258,12 @@ html.ph body .xpad.xsnow.xsnow {
   display: none;
 }
 .xpad.xsnow.small .snow-said {
+  left: auto;
+  right: 12px;
   top: 14px;
-  font-size: 26px;
+  font-size: 24px;
+  transform: none;
+  animation: none;
 }
 .xpad.xsnow.small .snow-btn {
   top: 84px;
@@ -2267,81 +2271,88 @@ html.ph body .xpad.xsnow.xsnow {
   place-content: center;
 }
 
-/* Chimney Drop v2 phone pad */
-.xpad.xchim {
-  position: relative;
-  background: linear-gradient(#0a1230, #263a78 65%, #5b5a9a);
-  color: #fff;
-  gap: 16px;
-  border: 4px solid var(--pc, #fff);
+/* Chimney Drop on the phone: your sleigh over a snowy roof, with the count, the row of three and the button of Snowman Stack */
+html.ph body .xpad.xsnow.xchim.xchim {
+  --w: min(80vw, 40dvh);
+  --fall: calc(100cqh - var(--w) * 0.68 - 190px);
+  container-type: size;
+  background:
+    url(games/chimart/night.webp) 34% 100% / auto 62% no-repeat,
+    linear-gradient(#0c1445, #243684 34%, #5a5fb8 62%, #a98fd0) !important;
 }
-.xpad.xchim .xgift {
-  width: 150px;
-  height: 150px;
-  display: block;
-  background: center / contain no-repeat;
-  filter: drop-shadow(0 7px 5px rgba(90, 10, 55, 0.38));
-  transition: transform 0.08s;
-}
-.xpad.xchim.away .xgift {
-  opacity: 0.45;
-}
-.xpad.xchim .xgot {
+.xchim .chim-roof {
   position: absolute;
-  top: 12px;
+  bottom: 46px;
+  left: calc(50% - var(--w) * 0.675);
+  width: var(--w);
+}
+.xchim .chim-roof img {
+  display: block;
+  width: 100%;
+}
+.xchim .chim-ride {
+  position: absolute;
   left: 50%;
-  z-index: 2;
-  width: max-content;
-  padding: 6px 18px;
-  border-radius: 99px;
-  background: #fff;
-  color: #c2337a;
-  font:
-    700 30px/1.1 Fredoka,
-    sans-serif;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: chimneyGot 1.3s both;
+  top: 74px;
+  width: calc(var(--w) * 0.56);
+  transform: translateX(-50%);
+  animation: chim-bob 2.4s ease-in-out infinite alternate;
 }
-.xpad.xchim .xgot small {
-  font-size: 18px;
-  color: #2a2d3a;
+.xchim .chim-sleigh {
+  position: relative;
+  z-index: 1;
 }
-@keyframes chimneyGot {
-  0% {
-    transform: translate(-50%, 30px) scale(0.6);
-    opacity: 0;
-  }
-  18% {
-    transform: translate(-50%, 0) scale(1.08);
-    opacity: 1;
-  }
-  30%,
-  75% {
-    transform: translate(-50%, 0);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, -18px);
-    opacity: 0;
-  }
+.xchim .chim-sleigh img {
+  display: block;
+  width: 100%;
 }
-.xpad.xchim.hit {
-  background: linear-gradient(#0a1230, #263a78 65%, #5b5a9a);
-  transform: scale(0.98);
-}
-.xpad.xchim.hit .xgift {
-  transform: translateY(30px) rotate(8deg);
-}
-.xpad.xchim b {
-  font-size: 30px;
-  letter-spacing: 1px;
-}
-.xpad.xchim span {
-  font-size: 18px;
+.xpad.xchim .chim-sleigh > span {
+  position: absolute;
+  z-index: -1;
+  left: 27%;
+  top: 7%;
+  width: 29%;
   letter-spacing: 0;
-  color: #dce6ff;
-  font-weight: 800;
+}
+.xchim .chim-sleigh > span > * {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+.xchim .xgift {
+  position: absolute;
+  left: 34%;
+  top: 52%;
+  width: 32%;
+  aspect-ratio: 110 / 123;
+  background: center / contain no-repeat;
+}
+.xchim.away .chim-ride {
+  opacity: 0.35;
+}
+.xchim.away .snow-btn {
+  filter: saturate(0.4);
+}
+.xchim .snow-said {
+  top: 50%;
+}
+@keyframes chim-bob {
+  from {
+    margin-top: -4px;
+    rotate: -2deg;
+  }
+  to {
+    margin-top: 5px;
+    rotate: 2deg;
+  }
+}
+/* one phone: the street is right above, so only the count, how the drop went and the button */
+.xpad.xchim.small :is(.chim-roof, .chim-ride) {
+  display: none;
+}
+/* what just happened takes the place of the three dots */
+.xpad.xsnow.small:has(.snow-said) .snow-zone {
+  visibility: hidden;
 }
 
 /* Trivia full pass: category sticker on the card, answer clock under the question, question dots, spotlights, cleaner reveal */

@@ -516,6 +516,7 @@ document.addEventListener(
       sled: 'sled',
       tvdarts: 'tvdarts',
       ornament: 'ornament',
+      mystery: 'mystery',
     },
     LVK = 'gn-tile-lv',
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');

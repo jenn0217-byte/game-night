@@ -547,12 +547,12 @@ html.tv3d body #tvstage .snlab .ht {
       W.arn = TH;
       const lights = o => {
         if (o.isHemisphereLight) {
-          o.color.set(TH === 1 ? 0x8fa8f0 : 0xffd9f2);
-          o.groundColor.set(TH === 1 ? 0x3a4a90 : 0xa58be0);
-          o.intensity *= TH === 1 ? 0.62 : 0.9;
+          o.color.set(TH === 1 ? 0xc3cff7 : 0xffd9f2);
+          o.groundColor.set(TH === 1 ? 0x6a74b0 : 0xa58be0);
+          o.intensity *= TH === 1 ? 0.78 : 0.9;
         } else if (o === sun) {
-          sun.color.set(TH === 1 ? 0xaac4ff : 0xffc9a8);
-          sun.intensity *= TH === 1 ? 0.6 : 0.95;
+          sun.color.set(TH === 1 ? 0xe2e8ff : 0xffc9a8);
+          sun.intensity *= TH === 1 ? 0.72 : 0.95;
         }
       };
       if (TH) {
@@ -567,8 +567,8 @@ html.tv3d body #tvstage .snlab .ht {
           x.fillRect(0, 0, w, h);
         });
         for (const m of [ground.material, field.material, snowM, pond.material]) {
-          m.emissive.set(TH === 1 ? 0x5a74d8 : 0xffc6ec);
-          if (TH === 1) m.color.set(0xc4d2ff);
+          m.emissive.set(TH === 1 ? 0x7f90d0 : 0xffc6ec);
+          if (TH === 1) m.color.set(0xd6defa);
         }
         const at = (o, x, y, z) => {
           o.position.set(x, y, z);
@@ -764,13 +764,13 @@ html.tv3d body #tvstage .snlab .ht {
       cam.fov = 73;
       /* the players at both sides stay in the picture */ cam.position.set(
         g[0] * 0.5,
-        12.4,
-        g[1] + (ar > 0.85 ? 8.4 : 8.4 + (0.85 - ar) * 24),
+        13.9,
+        g[1] + (ar > 0.85 ? 7.1 : 7.1 + (0.85 - ar) * 20),
       );
       cam.lookAt(
         g[0] * 0.3,
         0,
-        g[1] - 4.6,
+        g[1] - 4,
       ); /* looking down on the field, so snow fights fill the picture and not empty snow */
       return;
     }
@@ -799,7 +799,7 @@ html.tv3d body #tvstage .snlab .ht {
     v[2] += (z - v[2]) * 0.025;
     const k = Math.max(1, 1.78 / ar) * v[0];
     cam.position.set(v[1], 15.8 * k, 15.6 * k + v[2]);
-    cam.lookAt(v[1], 0, v[2] + 0.35);
+    cam.lookAt(v[1], 0, v[2] - 0.15); /* room for the name of the player at the back */
   }
   function dispose() {
     if (!W) return;

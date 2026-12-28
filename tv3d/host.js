@@ -1669,7 +1669,8 @@
       H = 1080;
       left = Math.round(w / 2 - (fx + fw / 2) * sc);
       const gap = h - pad - fh * sc;
-      if (gap > 74) pad += Math.round(gap - 62);
+      if (C.snug) pad += Math.max(0, Math.round(gap));
+      else if (gap > 74) pad += Math.round(gap - 62);
       /* no empty bands, the pad gets the room */ top = Math.round(
         (h - pad - fh * sc) * (gap > 74 ? 0.12 : 0.5) - fy * sc,
       );
@@ -1868,6 +1869,13 @@
             'Suggest a person and a weapon in that room. The others show you a card if they have one.',
             'Mark off every card you see. What nobody has is in the envelope.',
             'Corner rooms have a secret passage.',
+            'Accuse only when you’re sure. If you’re wrong, you’re out, but you still show cards.',
+          ],
+          mystery: [
+            'Who took the sack, where, and how?',
+            'Roll the die and walk to a place.',
+            'Name a suspect and a tool there. The others show you a card if they have one.',
+            'Cards you see are crossed off. What nobody has is in the secret envelope.',
             'Accuse only when you’re sure. If you’re wrong, you’re out, but you still show cards.',
           ],
           tvcandy: [

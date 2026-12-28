@@ -22,7 +22,7 @@
     try {
       if (!window.TV3D_CFG || /\/tv/.test(location.pathname) || innerWidth > innerHeight) return null;
       const k = new URLSearchParams(window.TV3DQ || location.search).get('g'),
-        w = { ornament: 940, chimney: 760, snowman: 800 }[k];
+        w = { ornament: 800, chimney: 760, snowman: 800 }[k];
       if (!w) return null;
       const C = (window.TV3D_CFG[k] = Object.assign({}, window.TV3D_CFG[k], {
         pad: innerHeight < 720 ? 0.32 : 0.3,
@@ -40,6 +40,7 @@
     H = PH ? PH.H : 880,
     COL = L.pcol; /* live player colours */
   let sim = null; // the running game on this TV
+  let missedGift = { at: 0 }; // Chimney Drop: the last present of yours that fell in the snow
   let landed = { at: 0 }; // Chimney Drop: the delivery this phone celebrated last
 
   /* shared drawing */
@@ -879,7 +880,7 @@
             c.drawImage(cv, ox + 1, 0, 2, ch, 0, 0, ox + 1, ch);
             c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch);
           }
-          if (!splitBody && oy > 40 && oy * 2 < ch) {
+          if (!splitBody && oy > ch * 0.04 && oy * 2 < ch) {
             /* one calm colour, the middle one of 24 spots along the edge */ const kk = sim.gid + cw + 'x' + ch;
             let q = run.__q;
             if (!q || q.kk !== kk) q = run.__q = { kk, n: 0, col: [] };
@@ -1029,6 +1030,22 @@
       </div>`,
     );
   }
+  /* Chimney Drop: your sleigh over a snowy roof; a tap drops the present down to the chimney */
+  function chimneyPad(el, me, before, now) {
+    const { streak, got, missed, away, art } = now,
+      small = PH || L.onePhone; // the street is on the same screen already
+    return paint(
+      el,
+      `${before}<div class="xpad go xsnow xchim${away ? ' away' : ''}${small ? ' small' : ''}" data-xpad="drop" style="--pc:${COL[me]}">
+        <div class="snow-count"><b>${now.in}</b> ${now.in === 1 ? 'gift in' : 'gifts in'}</div>
+        <div class="snow-zone" aria-label="${Math.min(3, streak)} of 3 chimneys in a row">${streak >= 3 ? `<b>On a roll x${streak}</b>` : [0, 1, 2].map(i => `<i class="${i < streak ? 'on' : ''}"></i>`).join('')}</div>
+        ${got ? `<em class="snow-said good">${got.w}<small>+${got.v}</small></em>` : missed ? '<em class="snow-said bad">In the snow!</em>' : ''}
+        <div class="chim-roof"><img src="games/chimart/cabin1.webp" alt=""></div>
+        <div class="chim-ride"><i class="xgift" style="background-image:url(games/chimart/present${art}.webp)"></i><div class="chim-sleigh"><img src="games/chimart/sleigh${art}.webp" alt=""><span>${L.head(me)}</span></div></div>
+        <div class="snow-btn">${away ? 'Back in a second' : 'Tap to drop'}</div>
+      </div>`,
+    );
+  }
   /* Ornament Toss: the same cabin and tree as the big screen, with your ornament on the rug to swipe up */
   function ornamentPad(S, me, turn, mine) {
     const st = S.pub.stats || {},
@@ -1058,9 +1075,9 @@
             : 'Get ready';
     return `<div class="orn-pad${mine ? ' go' : ''}${small ? ' small' : ''}" data-xpad="toss" style="--pc:${COL[me]}"><div class="orn-scene">
       ${hooks}
-      ${last ? `<em class="orn-last">${last}</em>` : ''}
+      ${last && !small ? `<em class="orn-last">${last}</em>` : ''}
       ${mine ? `<i class="orn-aim"></i><i class="orn-mine">${art(COL[me])}</i>` : turn ? `<i class="orn-who">${L.head(turn)}</i>` : ''}
-      <div class="orn-say"><b>${title}</b><span>${left ? `You have ${left} left` : 'You have none left'}</span></div>
+      <div class="orn-say"><b>${title}</b><span>${small && last ? `${last} · ` : ''}${small && last ? `${left} left` : left ? `You have ${left} left` : 'You have none left'}</span></div>
     </div></div>`;
   }
   /* Sled Race: your place, your lap, the present you carry, and two big buttons where the thumbs are */
@@ -1173,11 +1190,12 @@
           landed = { gid: p.gid, n: got.n, at: Date.now() };
           L.buzz(got.v >= 20 ? [30, 40, 60] : 35);
         }
-        const fresh = got && Date.now() - landed.at < 1300;
-        return paint(
-          el,
-          `${sc}${mot}<div class="xpad go xchim${away ? ' away' : ''}" data-xpad="drop" style="--pc:${COL[me]}">${fresh ? `<em class="xgot">+${got.v} <small>${got.w}</small></em>` : ''}<i class="xgift" style="background-image:url(games/chimart/present${art}.webp)"></i><b>${away ? 'Back in a second' : 'Tap to drop'}</b><span>${n ? n + (n === 1 ? ' gift in' : ' gifts in') : 'Aim for the chimneys'}${k >= 3 ? ' · on a roll x' + k : ''}</span></div>`,
-        );
+        const fresh = got && Date.now() - landed.at < 1300,
+          snowed = (st.no && st.no[me]) || 0;
+        if (missedGift.gid !== p.gid) missedGift = { gid: p.gid, n: snowed, at: 0 };
+        else if (snowed > missedGift.n) missedGift = { gid: p.gid, n: snowed, at: Date.now() };
+        const missed = !fresh && Date.now() - missedGift.at < 1100;
+        return chimneyPad(el, me, sc + mot, { in: n, streak: k, got: fresh && got, missed, away, art });
       }
       paint(
         el,
@@ -1218,6 +1236,16 @@
         if (pad.dataset.xpad === 'drop') {
           L.g('drop');
           L.buzz(15);
+          pad
+            .querySelector('.chim-ride .xgift')
+            ?.animate(
+              [
+                { transform: 'none' },
+                { transform: 'translateY(var(--fall)) rotate(20deg) scale(0.8)', opacity: 1, offset: 0.9 },
+                { transform: 'translateY(var(--fall)) scale(0.5)', opacity: 0 },
+              ],
+              { duration: 480, easing: 'cubic-bezier(0.5, 0, 0.9, 0.7)' },
+            );
           pad.classList.add('hit');
           setTimeout(() => pad.classList.remove('hit'), 120);
         } else sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };

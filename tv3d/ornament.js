@@ -13,7 +13,7 @@ window.OrnamentToss = function (E) {
     PH = E.ph,
     TX = PH ? W / 2 : 800,
     OY = PH ? Math.round((H - 880) * 0.62) : 0,
-    VX = PH ? 0.68 : 1;
+    VX = PH ? 0.56 : 1;
   /* the name sits in the score pill, so the family is listed once, not twice */ const nmFit = (
     c,
     S,
@@ -141,7 +141,7 @@ window.OrnamentToss = function (E) {
     c.beginPath();
     c.arc(h.x, h.y, r * 0.76, 0, 7);
     c.fill();
-    text(c, String(double ? h.v * 2 : h.v), h.x, h.y + 1, double && h.v === 50 ? 21 : 25, dark);
+    text(c, String(double ? h.v * 2 : h.v), h.x, h.y + 1, (r / 27) * (double && h.v === 50 ? 21 : 25), dark);
   }
   const star = (c, x, y, ro, ri) => {
     c.beginPath();
@@ -502,7 +502,7 @@ window.OrnamentToss = function (E) {
             c.fill();
           }
         }
-        hookBadge(c, h, (dbl ? 31 : 27) * (1 + Math.sin(t * 5 + i) * (dbl ? 0.07 : 0.03)), dbl);
+        hookBadge(c, h, (dbl ? 31 : 27) * (PH ? 1.14 : 1) * (1 + Math.sin(t * 5 + i) * (dbl ? 0.07 : 0.03)), dbl);
         if (dbl) text(c, 'Double', h.x, h.y + 48, 22, '#fff', 'center', '#A82868');
       });
       for (const r of G.rest) orn(c, r.x, r.y, 22, COL[r.s], r.kind, Math.sin(t + r.x) * 0.1);
@@ -546,8 +546,8 @@ window.OrnamentToss = function (E) {
           c.beginPath();
           c.roundRect(hx, hy, cw, 84, 42);
           c.fill();
-          c.strokeStyle = mine ? '#F2559A' : COL[s];
-          c.lineWidth = mine ? 7 : 4;
+          c.strokeStyle = G.turn === s ? '#F2559A' : COL[s];
+          c.lineWidth = G.turn === s ? 9 : 4;
           c.stroke();
         }
         headAt(c, s, hx + 42, hy + 42, 31);

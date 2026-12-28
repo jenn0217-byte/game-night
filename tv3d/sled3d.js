@@ -1924,7 +1924,10 @@ if (
       const pw = hw * 1.2,
         hh = hw * 0.95;
       for (const sd of [-1, 1]) {
-        const p = new T.Mesh(new T.BoxGeometry(0.35, hh, 0.35), std(C3('#1C1B3A')));
+        const p = new T.Mesh(
+          new T.CylinderGeometry(0.2, 0.2, hh, 18),
+          new T.MeshStandardMaterial({ map: stripeTex(7), roughness: 0.35 }),
+        );
         p.position.set(sd * pw, hh / 2, 0);
         p.castShadow = true;
         grp.add(p);
@@ -2147,7 +2150,7 @@ if (
             metalness: z === 'ice' && !SN11 ? 0.15 : 0,
             envMapIntensity: z === 'ice' && !SN11 ? 1.2 : 0.6,
             bumpMap: z === 'cob' ? t2 : null,
-            bumpScale: z === 'cob' ? 3 : 0,
+            bumpScale: z === 'cob' ? 0.8 : 0,
             polygonOffset: true,
             polygonOffsetFactor: -1,
             side: T.DoubleSide,
@@ -2350,51 +2353,47 @@ if (
 
   const KSC = { lamp: 5.2, snowman: 0.8, rock: 0.9 };
   // zone road surfaces: snowy cobbles in town, glassy blue ice in the forest, pink candy ice in Candy Lane
+  /* the village street: packed snow, with the round tops of the stones just showing through */
   function cobbleTex() {
     return (
       TX.cob ||
       (TX.cob = tex(
         mkCanvas(512, 512, (c, w, h) => {
           const r = rnd(61);
-          c.fillStyle = '#6E7790';
+          c.fillStyle = '#E6EDFB';
           c.fillRect(0, 0, w, h);
           const rows = 8,
-            rh = h / rows;
-          for (let y = 0; y < rows; y++) {
-            const n = 5,
-              off = (y % 2) * 0.5;
+            n = 5,
+            rh = h / rows,
+            bw = w / n;
+          for (let y = 0; y < rows; y++)
             for (let x = -1; x <= n; x++) {
-              const bw = w / n,
-                x0 = (x + off) * bw + 3,
-                y0 = y * rh + 3,
-                ww = bw - 6,
-                hh = rh - 6,
-                col = ['#A3ABC0', '#B4AFB0', '#98A2B8', '#C0BAB4', '#A9B3C6'][Math.floor(r() * 5)];
-              c.fillStyle = col;
+              const x0 = (x + (y % 2) * 0.5) * bw + 7,
+                y0 = y * rh + 7;
+              c.fillStyle = ['#D3DEF6', '#DCE5F9', '#D8DDF3', '#E1E8FA'][Math.floor(r() * 4)];
               c.beginPath();
-              c.roundRect ? c.roundRect(x0, y0, ww, hh, 12) : c.rect(x0, y0, ww, hh);
+              c.roundRect(x0, y0, bw - 14, rh - 14, 20);
               c.fill();
-              const g = c.createLinearGradient(0, y0, 0, y0 + hh);
-              g.addColorStop(0, 'rgba(255,255,255,.28)');
-              g.addColorStop(1, 'rgba(40,40,70,.18)');
-              c.fillStyle = g;
-              c.fill();
+              c.strokeStyle = 'rgba(255,255,255,.85)';
+              c.lineWidth = 4;
+              c.stroke();
             }
-          }
-          for (let i = 0; i < 80; i++) /* snowier streets */ {
+          for (let i = 0; i < 46; i++) {
             const x = r() * w,
               y = r() * h,
-              rr = 30 + r() * 70,
+              rr = 40 + r() * 70,
               q = c.createRadialGradient(x, y, 2, x, y, rr);
             q.addColorStop(0, 'rgba(250,252,255,.95)');
-            q.addColorStop(0.6, 'rgba(250,252,255,.6)');
+            q.addColorStop(0.5, 'rgba(250,252,255,.6)');
             q.addColorStop(1, 'rgba(250,252,255,0)');
             c.fillStyle = q;
-            c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-          }
-          for (let i = 0; i < 2500; i++) {
-            c.fillStyle = 'rgba(255,255,255,.7)';
-            c.fillRect(r() * w, r() * h, 2, 2);
+            for (const ox of [-w, 0, w])
+              for (const oy of [-h, 0, h]) {
+                c.save();
+                c.translate(ox, oy);
+                c.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+                c.restore();
+              }
           }
         }),
         true,

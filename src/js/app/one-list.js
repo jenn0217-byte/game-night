@@ -425,7 +425,7 @@ window.closeKeyboard = () => {
 
 /* the 3D games that opened straight away get the start sheet too */
 (function () {
-  const Q = new Set(['qb', 'soccer', 'retrobowl', 'sled', 'tvdarts', 'chimney', 'snowman', 'ornament']),
+  const Q = new Set(['qb', 'soccer', 'retrobowl', 'sled', 'tvdarts', 'chimney', 'snowman', 'ornament', 'mystery']),
     esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   window.addEventListener(
     'click',

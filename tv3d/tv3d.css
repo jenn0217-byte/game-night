@@ -755,4 +755,33 @@ html.tv3d.slim #gm .dwph .yend .btn {
   flex: 1 1 0;
   width: auto;
   height: 56px;
+/* Snowball Fight: the throw button takes the room that is left under it */
+html.tv3d:not(.land) #gm .snc{min-height:calc(var(--tvpad) - 26px)}
+/* Who Stole Christmas on one phone: its big screen is built in rem, and the pad's cards keep their own height */
+html.tv3d:has(#tvstage .my2){font-size:16px!important}
+html.tv3d body #gm:has(>.my3){gap:10px;overflow-y:auto;padding-top:8px}
+html.tv3d body #gm:has(>.my3)>*{flex:none}
+html.tv3d body #gm:has(>.my3)>.mycb{margin-top:auto}
+html.tv3d body #gm:has(>.my3)>.bfres{padding:0}
+html.tv3d #tvstage .mymap .mybd b{font-size:2.8rem}
+html.tv3d #tvstage .mypawn .av{width:6.4rem!important;height:6.4rem!important}
+html.tv3d:not(.land):has(#gm>.my3) #t3x{left:12px!important;right:auto!important;top:calc(100dvh - var(--tvpad) + 7px)!important;bottom:auto!important}
+html.tv3d:not(.land) body #gm:has(>.my3)>.my3{margin-left:calc(50px / var(--pz,1));min-height:calc(40px / var(--pz,1))}
+/* Who Stole Christmas, choosing a suspect and a way: everything on one page with words you can read */
+html.tv3d:not(.land) body #gm:has(>.my3):has(>.mylab2){gap:5px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mylab2{margin:0;font-size:13px}
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mylab2)>.bfqc{padding:5px 12px;border-width:2px;box-shadow:none}
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mylab2) .bfqc .bfph{font-size:16px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mygrid:not(.big){gap:5px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mygrid:not(.big) .mycell{min-height:0;padding:1px 3px 3px;gap:0;border-width:2.5px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mygrid:not(.big) .mycell span{font-size:12px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mygrid:not(.big) .mycell i:has(.myart){width:38px;height:36px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mygrid:not(.big) .mycell .mfig{width:32px;height:40px}
+html.tv3d:not(.land) #gm:has(>.my3)>.mystick{position:static;margin:2px 0 0;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.tv3d:not(.land) body #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid){gap:4px;padding-top:7px}
+@media (max-height:720px){
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid)>.mygrid .mycell i:has(.myart){width:30px;height:24px}
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid)>.mygrid .mycell .mfig{width:24px;height:28px}
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid)>.mygrid{gap:3px}
+html.tv3d:not(.land) #gm:has(>.my3):has(>.mygrid~.mygrid~.mygrid) .mycell small{display:none}
 }

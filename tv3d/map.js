@@ -10,6 +10,7 @@ window.TV3D_MAP = {
   retrosoccer: ['gn3dgames', 'retrobowl', 'rsengine', 'retrosoccer'],
   tvsnow: ['swingkit', 'gn3dgames', 'tvsnow'],
   tvclue: ['tvclue'],
+  mystery: ['mystery'],
   tvlife: ['tvlife', 'swingkit', 'gn3dgames'],
   tvcandy: ['gn3dgames', 'tvcandy'],
   tvsorry: ['swingkit', 'tvsorry'],
@@ -41,6 +42,7 @@ window.TV3D_TVA = {
   retrosoccer: ['st'],
   tvsnow: ['say'],
   tvclue: [],
+  mystery: [],
   tvlife: [],
   tvcandy: ['say'],
   tvsorry: ['say'],
@@ -128,6 +130,7 @@ window.TV3D_CFG = {
   },
   tvsnow: {},
   tvclue: { wide: 1, crop: 1, pad: 0.5, minw: 900 },
+  mystery: { wide: 1, n: 4, fbox: { sel: '.mymap', max: 0.36 } },
   tvlife: { wide: 1, crop: 1, pad: 0.45, minw: 900 },
   tvcandy: {},
   tvsorry: { wide: 1, focus: [0, 0, 1140, 1080] },
@@ -301,10 +304,11 @@ Object.assign(window.TV3D_CFG, {
   sled: ['sled', 'snowman', 'ornament', 'chimney', 'xmas', 'swingkit', 'gn3dgames'],
 });
 Object.assign(window.TV3D_TVA, { sled: ['end', 'score'] });
-Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36 } });
+Object.assign(window.TV3D_CFG, { sled: { focus: [0, 0, 960, 1080], pad: 0.36, snug: 1 } });
 if (/g=sled/.test(window.TV3DQ || location.search)) {
   const s = document.createElement('style');
-  s.textContent = 'html.focus #t3x{left:50%!important;right:auto!important;margin-left:-22px!important}';
+  s.textContent =
+    'html.focus #t3x{left:10px!important;right:auto!important;top:calc(19vw + 10px)!important;bottom:auto!important}';
   document.head.appendChild(s);
 }
 /* Darts on one phone */ Object.assign(window.TV3D_MAP, { tvdarts: ['swingkit', 'gn3dgames', 'tvdarts'] });
