@@ -1,9 +1,9 @@
 /*
- * Lavi Games accounts: username + password.
+ * Lavi Games accounts: a name and a password. The name players see is also the name they log in with.
  *    The password goes straight to Google's sign-in service (Firebase Authentication) and is never
  *    stored by the app.
- *    That service names accounts by e-mail address, so a username is sent as
- *    <username>@<project>.firebaseapp.com. Nobody sees or types it.
+ *    That service names accounts by e-mail address, so a name is sent as
+ *    <name>@<project>.firebaseapp.com. Nobody sees or types it.
  */
 (function () {
   'use strict';
@@ -29,8 +29,8 @@
 
   const SAY = {
     offline: 'No connection. Check your internet and try again.',
-    taken: 'Someone already has that username.',
-    wrong: 'That username and password don’t match.',
+    taken: 'Someone already has that name. Add a letter or a number.',
+    wrong: 'That name and password don’t match.',
     many: 'Too many tries. Wait a few minutes, then try again.',
     weak: 'Use at least 8 letters or numbers.',
     off: 'Accounts aren’t switched on yet.',
@@ -85,16 +85,15 @@
   const read = async (p, t) => unpack(await call(DOCS(p), { headers: head(t), missing: true }));
   const write = (p, o, t) => call(DOCS(p), { method: 'PATCH', headers: head(t), body: JSON.stringify(pack(o)) });
 
-  const clean = u =>
-    String(u || '')
-      .trim()
-      .replace(/^@/, '')
-      .toLowerCase();
+  /* How a name is kept for logging in: "Mary Ann" and "maryann" are the same person */
+  const clean = name =>
+    String(name || '')
+      .normalize('NFD')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '');
   function nameProblem(u) {
-    u = clean(u);
-    if (u.length < 3) return 'Use at least 3 letters.';
-    if (u.length > 15) return 'Use 15 letters or fewer.';
-    if (!/^[a-z0-9_]+$/.test(u)) return 'Use letters, numbers and _ only.';
+    if (clean(u).length < 2) return 'Use at least 2 letters or numbers.';
+    if (String(u).trim().length > 15) return 'Use a shorter name.';
     return '';
   }
   const passProblem = p => (String(p || '').length < 8 ? SAY.weak : '');
@@ -170,12 +169,16 @@
     session(s.u, await post(AUTH('accounts:update'), { idToken: j.idToken, password: next, returnSecureToken: true }));
   }
 
-  /* Friends: ask by username, the other person says yes */
+  /* Friends: ask by name, the other person says yes */
+  async function find(u) {
+    const to = await read('unames/' + clean(u));
+    if (!to) throw Object.assign(new AcctError('other'), { message: 'Nobody has that name. Check how they spell it.' });
+    if (to.uid === saved().uid) throw Object.assign(new AcctError('other'), { message: 'That’s you.' });
+    return to;
+  }
   async function ask(u, note) {
     const s = saved(),
-      to = await read('unames/' + clean(u));
-    if (!to) throw Object.assign(new AcctError('other'), { message: 'Nobody has that username.' });
-    if (to.uid === s.uid) throw Object.assign(new AcctError('other'), { message: 'That’s you.' });
+      to = await find(u);
     await write('acct/' + to.uid + '/asks/' + s.uid, Object.assign({ u: s.u, at: Date.now() }, note), await token());
     return to;
   }
@@ -197,6 +200,7 @@
     taken,
     token,
     changePassword,
+    find,
     ask,
     asks,
     dropAsk,

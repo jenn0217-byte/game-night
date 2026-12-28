@@ -1089,6 +1089,7 @@ document.addEventListener('click', async e => {
       render();
       return;
     case 'names':
+      if (nameFixed()) return toast('You log in with your name, so it stays the same.');
       openModal('names');
       return;
     case 'myname-save': {

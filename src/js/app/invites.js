@@ -231,29 +231,29 @@ const gnJoinApp = {
   redraw() {
     if (route.screen === 'home') render();
   },
-  /* is there already a room with this username in it? */
-  playsWith: async username => {
+  /* is there already a room with this player in it? */
+  playsWith: async login => {
     for (const room of PPL.rooms) {
       const players = await docOnce(await fbDb(room.k), 'meta/players');
-      if (players && players.acct && players.acct[room.seat === 'p1' ? 'p2' : 'p1'] === username) return true;
+      if (players && players.acct && players.acct[room.seat === 'p1' ? 'p2' : 'p1'] === login) return true;
     }
     return false;
   },
   /* a room key for a new friend; it only opens once they say yes */
-  async newFriendKey(username) {
+  async newFriendKey(login, name) {
     const mine = await pplMine(),
       key = rkey(),
       db = await fbDb(key);
     await db.doc('meta/players').set({
-      names: { p1: nameOf(me), p2: username },
-      acct: { p1: LaviAcct.me().u, p2: username },
+      names: { p1: nameOf(me), p2: name },
+      acct: { p1: LaviAcct.me().u, p2: login },
       reg: pplReg(),
       by: nameOf(me),
       at: now(),
     });
     const look = window.chars && window.chars[me];
     if (look) await db.doc('meta/chars').set({ p1: look });
-    await (await fbDb(mine)).doc('meta/me').update({ pend: { [key]: username } });
+    await (await fbDb(mine)).doc('meta/me').update({ pend: { [key]: login } });
     return key;
   },
   async gotYes(friend) {
@@ -284,14 +284,14 @@ const gnJoinApp = {
     render();
   },
   /* a new secret key for this player: the old invite link stops working once the account exists */
-  async newKey(username) {
+  async newKey(login) {
     const mine = await pplMine(),
       person = (await docOnce(await fbDb(mine), 'meta/me')) || {},
       key = rkey();
-    await (await fbDb(key)).doc('meta/me').set({ ...person, name: nameOf(me), acct: username, at: now() });
+    await (await fbDb(key)).doc('meta/me').set({ ...person, name: nameOf(me), acct: login, at: now() });
     return key;
   },
-  async retire(key, username) {
+  async retire(key, login) {
     const old = PPL.pkey,
       person = (await docOnce(await fbDb(key), 'meta/me')) || {};
     PPL.pkey = key;
@@ -303,7 +303,7 @@ const gnJoinApp = {
           await fbDb(room.k)
         )
           .doc('meta/players')
-          .update({ invite: { [room.seat]: null }, acct: { [room.seat]: username } });
+          .update({ names: { [room.seat]: nameOf(me) }, invite: { [room.seat]: null }, acct: { [room.seat]: login } });
       } catch (e) {
         report(e);
       }
@@ -507,7 +507,7 @@ function viewPeople() {
   if (ui.showLink)
     h += `<div class="pshow"><small>Copy this link and text it:</small><input id="pshowl" readonly value="${esc(ui.showLink)}" onclick="this.select()"></div>`;
   if (window.LaviJoin && LaviJoin.signedIn())
-    h += `<h2 class="hs">Your phones</h2><div class="pcode"><div><b>Play on another phone</b><small>Open Lavi Games there and log in as ${esc(LaviAcct.me().u)}.</small></div></div>`;
+    h += `<h2 class="hs">Your phones</h2><div class="pcode"><div><b>Play on another phone</b><small>Open Lavi Games there and log in as ${esc(LaviJoin.loginName())}.</small></div></div>`;
   else
     h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="btn ghost sm" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="btn ghost sm" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())

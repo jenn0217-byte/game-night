@@ -60,6 +60,8 @@ const shuffle = a => {
   return a;
 };
 const now = () => Date.now() + (window.clockOffset || 0);
+/* once a player has a password, they log in with their name, so it can't change any more */
+const nameFixed = () => !practice && !!(window.LaviJoin && LaviJoin.signedIn());
 const nameOf = p => names[p] || (p === 'p1' ? 'Player 1' : 'Player 2');
 const nm = p => esc(nameOf(p));
 const ini = p => esc(nameOf(p).charAt(0).toUpperCase());

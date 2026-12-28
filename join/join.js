@@ -14,11 +14,12 @@
   const LOGO = '<span class="lj-logo"><img src="' + PIC + 'lavi.webp" alt="">Lavi Games</span>';
   const field = (id, label, attr, hint) =>
     `<label class="lj-f" for="lj-${id}">${label}</label><input class="lj-i" id="lj-${id}" ${attr} aria-describedby="lj-${id}-h"><p class="lj-h" id="lj-${id}-h">${hint || ''}</p>`;
-  const NAMEBOX = field(
-    'user',
-    'Username',
-    'autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="15" enterkeyhint="next"',
-  );
+  const nameBox = (value, max) =>
+    field(
+      'user',
+      'Your name',
+      `autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="${max}" enterkeyhint="next" value="${esc(value)}"`,
+    );
   const passBox = (id, label, fresh) =>
     field(
       id,
@@ -26,6 +27,7 @@
       `type="password" autocomplete="${fresh ? 'new-password' : 'current-password'}" maxlength="64" enterkeyhint="go"`,
       fresh ? 'At least 8 letters or numbers' : '',
     );
+  const TAKEN = 'Someone already has that name. Add a letter or a number.';
   const err = '<p class="lj-err" role="alert"></p>';
 
   function show(html, cls) {
@@ -96,7 +98,7 @@
   }
   function login(back) {
     show(`<div class="lj-bar"><button class="lj-back" data-lj="${back || 'welcome'}" aria-label="Back"></button><h1>Log in</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
-      <form class="lj-card" novalidate>${NAMEBOX}${passBox('pass', 'Password')}${err}<button class="lj-b lj-go">Log in</button><button type="button" class="lj-link" data-lj="forgot">Forgot your password?</button></form>`);
+      <form class="lj-card" novalidate>${nameBox('', 15)}${passBox('pass', 'Password')}${err}<button class="lj-b lj-go">Log in</button><button type="button" class="lj-link" data-lj="forgot">Forgot your password?</button></form>`);
     onSubmit(async () => {
       const s = await A.login(val('user'), val('pass'));
       if (!s.pkey) {
@@ -124,17 +126,17 @@
   }
   function forgot() {
     show(`<div class="lj-bar"><button class="lj-back" data-lj="login" aria-label="Back"></button><h1>Forgot your password?</h1></div><div class="lj-top"><img class="lj-one" src="${PIC}two.webp" alt=""></div>
-      <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People and send you a new link. It opens your games with them again, and you pick a new username and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
+      <div class="lj-card"><h2>Ask a friend for a new link</h2><p class="lj-note">Any friend you play with can open People and send you a new link. It opens your games with them again, and you pick a new name and password.</p><button class="lj-b" data-lj="login">Back to log in</button></div>`);
   }
   function create(opt) {
     opt = opt || {};
     const fresh = opt.fresh;
     show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO : ''}<img class="lj-one" src="${PIC}one.webp" alt=""></div>
-      <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Pick a username'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone. Your games, coins and character stay the same.</p>'}
-      ${fresh ? field('name', 'Your name', `autocomplete="given-name" autocapitalize="words" maxlength="12" enterkeyhint="next" value="${esc(app.name())}"`) : ''}${NAMEBOX}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">Create account</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
+      <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Add a password'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone with your name. Your games, coins and character stay the same.</p>'}
+      ${nameBox(/^Player [12]$/.test(app.name()) ? '' : app.name().slice(0, 12), 12)}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">${fresh ? 'Create account' : 'Save'}</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
     let t = 0,
       n = 0;
-    $('#lj-user').addEventListener('input', () => {
+    const check = () => {
       clearTimeout(t);
       const u = val('user'),
         bad = A.nameProblem(u),
@@ -145,23 +147,21 @@
           if (bad) return hint('user', bad, 1);
           try {
             const x = await A.taken(u);
-            if (my === n && box) hint('user', x ? 'Someone already has that username.' : 'Yours if you want it', x);
+            if (my === n && box) hint('user', x ? TAKEN : 'This name is free. You log in with it too.', x);
           } catch (error) {
             report(error);
           }
         }, 450);
-    });
+    };
+    $('#lj-user').addEventListener('input', check);
+    check();
     onSubmit(async () => {
-      const name = fresh ? val('name').trim() : app.name();
+      const name = val('user').replace(/\s+/g, ' ').trim();
       if (!name) throw new Error('Type your name first.');
-      const bad = A.nameProblem(val('user'));
-      if (bad) {
-        hint('user', bad, 1);
-        throw new Error('Pick a different username.');
-      }
+      if (A.nameProblem(name)) throw new Error(A.nameProblem(name));
       if (A.passProblem(val('pass'))) throw new Error(A.passProblem(val('pass')));
-      const u = A.clean(val('user'));
-      if (await A.taken(u)) throw new Error('Someone already has that username.');
+      const u = A.clean(name);
+      if (await A.taken(u)) throw new Error(TAKEN);
       if (name !== app.name()) await app.setName(name);
       spareKey = spareKey || (await app.newKey(u));
       await A.create(u, val('pass'), { pkey: spareKey, name });
@@ -241,7 +241,7 @@
     true,
   );
 
-  /* Friends by username. An ask waits in the other player's private inbox; their yes comes back to ours. */
+  /* Friends by name. An ask waits in the other player's private inbox; their yes comes back to ours. */
   let inbox = [];
   async function checkInbox() {
     if (!A.me() || !app) return;
@@ -280,14 +280,15 @@
   }
   function addFriend() {
     show(
-      `<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Add a friend</h1></div><form class="lj-card alone" novalidate>${field('user', 'Their username', 'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="send"', 'They get to say yes or no.')}${err}<button class="lj-b lj-go">Ask to play</button></form>`,
+      `<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Add a friend</h1></div><form class="lj-card alone" novalidate>${field('user', 'Their name', 'autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="16" enterkeyhint="send"', 'They get to say yes or no.')}${err}<button class="lj-b lj-go">Ask to play</button></form>`,
     );
     onSubmit(async () => {
       const u = A.clean(val('user'));
-      if (A.nameProblem(u)) throw new Error('Type their username.');
-      if (await app.playsWith(u)) throw new Error('You already play with ' + u + '.');
-      const room = await app.newFriendKey(u);
-      const to = await A.ask(u, { name: app.name(), room });
+      if (A.nameProblem(u)) throw new Error('Type their name.');
+      const to = await A.find(u);
+      if (await app.playsWith(u)) throw new Error('You already play with ' + to.name + '.');
+      const room = await app.newFriendKey(u, to.name);
+      await A.ask(u, { name: app.name(), room });
       close();
       app.toast('Asked ' + to.name + '. You’ll see them here when they say yes.');
     });
@@ -296,13 +297,13 @@
   function people() {
     if (!A.me()) return '';
     return (
-      '<button class="pinv" data-lj="add"><span>@</span><div><b>Add by username</b><small>For friends who already play.</small></div></button>' +
+      '<button class="pinv" data-lj="add"><span>@</span><div><b>Add by name</b><small>For friends who already play.</small></div></button>' +
       (inbox.length
         ? '<h2 class="hs">Wants to play with you</h2><div class="plist lj-asks">' +
           inbox
             .map(
               a =>
-                `<div class="prow"><div class="ptx"><b>${esc(a.name)}</b><small>${esc(a.u)}</small></div><button class="btn sm" data-ljask="${esc(a.id)}" data-yes="1">Yes</button><button class="btn ghost sm" data-ljask="${esc(a.id)}">No</button></div>`,
+                `<div class="prow"><div class="ptx"><b>${esc(a.name)}</b>${A.clean(a.name) === a.u ? '' : `<small>${esc(a.u)}</small>`}</div><button class="btn sm" data-ljask="${esc(a.id)}" data-yes="1">Yes</button><button class="btn ghost sm" data-ljask="${esc(a.id)}">No</button></div>`,
             )
             .join('') +
           '</div>'
@@ -329,12 +330,12 @@
     checkInbox();
     document.addEventListener('visibilitychange', () => document.hidden || checkInbox());
   }
-  const settings = () => {
-    const m = A.me();
-    return m
-      ? `<b>${esc(m.u)}</b>|<button class="btn ghost" data-lj="password">Change password</button>`
-      : 'Not picked yet|<button class="btn ghost" data-lj="account">Pick one</button>';
-  };
+  /* the name to log in with: the player's own name, except for accounts made when the two could differ */
+  const loginName = () => (A.clean(app && app.name()) === A.me().u ? app.name() : A.me().u);
+  const settings = () =>
+    A.me()
+      ? ['Log in on any phone as ' + esc(loginName()), '<button class="btn ghost" data-lj="password">Change</button>']
+      : ['Add one to log in on any phone', '<button class="btn ghost" data-lj="account">Add</button>'];
 
-  window.LaviJoin = { welcome, ready, settings, people, checkInbox, signedIn: () => !!A.me() };
+  window.LaviJoin = { welcome, ready, settings, loginName, people, checkInbox, signedIn: () => !!A.me() };
 })();
