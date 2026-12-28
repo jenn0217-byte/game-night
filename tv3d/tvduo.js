@@ -990,6 +990,7 @@ html.ph:root .duph.tvuttt .dubox{margin:0!important}html.tv3d.slim .duph.tvuttt 
     );
     later(3 * BEAT, () => {
       word('Shoot!', true);
+      say(`${RXN[show[p.P[0]]]} against ${RXN[show[p.P[1]]].toLowerCase()}`);
       sfx('pop');
       hands();
       for (const s of p.P) {
