@@ -884,7 +884,7 @@
     nextFrame(() => {
       ran = 0;
     });
-    return render0();
+    return renderPage();
   }
   function swapPrep() {
     /* a new Word Search game on the same scene: no slide, the scene is patched to the new game */
@@ -919,9 +919,9 @@
     }
     let game = null;
     attempt(() => (game = route.screen === 'game' && me ? cur() : null));
-    if (!game || game.type !== 'ws' || drag || ui.enter || ui.navDir) return render0();
+    if (!game || game.type !== 'ws' || drag || ui.enter || ui.navDir) return renderPage();
     const element = scene(game);
-    if (!element) return render0();
+    if (!element) return renderPage();
     /* a real resize is always a full render (the fit is made again) */
     if (wasResized || WordSearchLayout.force) {
       wasResized = 0;
@@ -944,7 +944,7 @@
       } catch (error) {
         report(error);
       }
-      return render0();
+      return renderPage();
     }
     if (sync && ran) {
       later();
@@ -963,7 +963,7 @@
       } catch (error) {
         report(error);
       }
-      return render0();
+      return renderPage();
     }
     if (next === 'play' && (live === 'cd' || live === 'spre' || live === 'ready')) {
       ran = 1;
@@ -976,7 +976,7 @@
       } catch (error) {
         report(error);
       }
-      return render0();
+      return renderPage();
     }
     /*
      * nothing on screen would change (a write that does not show, the other phone's echo): skip the
@@ -1009,9 +1009,7 @@
     }
     return decide(false);
   }
-  const render0 = instead(render, function () {
-    return decide(true);
-  });
+  const renderPage = around(render, () => decide(true));
 
   around(go, (next, ...args) => {
     const [id] = args;
@@ -1280,27 +1278,25 @@
   }
 
   /* Hint again while the ring shows: no restart from invisible */
-  const act0 = G.ws.act;
-  G.ws.act = function (action, t, game) {
+  addStep(G.ws, 'act', (tap, ...args) => {
+    const [action, , game] = args;
     /* Rematch / Play again: the tap frame only closes the card and plays the tap; the new grid is made in the next frame */
     if (action === 'ws-again' && game && route.screen === 'game') {
-      const self = this,
-        args = arguments;
       return new Promise(res =>
         nextFrame(() => {
           let r;
-          attempt(() => (r = act0.apply(self, args)));
+          attempt(() => (r = tap(...args)));
           Promise.resolve(r).then(res, res);
         }),
       );
     }
-    if (action !== 'ws-hint') return act0.apply(this, arguments);
+    if (action !== 'ws-hint') return tap(...args);
     let was = false;
     attempt(() => {
       const element = document.getElementById('ws-hint');
       was = !!ui.g.wsbHint && !!element && element.getAttribute('visibility') === 'visible';
     });
-    const r = act0.apply(this, arguments);
+    const r = tap(...args);
     if (was)
       attempt(() => {
         const st = ui.g.wsbHint,
@@ -1318,5 +1314,5 @@
         }
       });
     return r;
-  };
+  });
 })();

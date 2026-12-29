@@ -596,9 +596,8 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
   };
   /* the menu button pauses the shift instead of throwing it away */
   {
-    const diner = G.diner,
-      act = diner.act;
-    diner.act = async function (action, element, game) {
+    const diner = G.diner;
+    addStep(diner, 'act', async (next, action, element, game) => {
       const state = ARS && ARS.dn && ARS.S;
       if (/^diner-(go|lvl|rest|levels|back|solo|co|buy)$/.test(action)) {
         playEffect('tick', { pitch: action === 'diner-go' ? 1.2 : 1 });
@@ -642,8 +641,8 @@ window.dinerHudByPause = (ctx, state, layout, width, t) => {
         playEffect('tick');
         return;
       }
-      return act.call(this, action, element, game);
-    };
+      return next(action, element, game);
+    });
   }
   /* a bigger menu button (44 px) */
 

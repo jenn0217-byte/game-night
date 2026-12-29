@@ -386,7 +386,7 @@ function showPop(t, k) {
 /* the winner card waits until the blocks have landed */
 setTimeout(() => {
   attempt(() =>
-    Reactions.hold('tower', game => {
+    holdResultCard('tower', game => {
       const tower = ui.g.tw;
       if (!tower || tower.id !== game.id || route.screen !== 'game' || route.id !== game.id) return false;
       if (tower.phase === 'fallen') return !!tower.ct0 && performance.now() - tower.ct0 < 2300;

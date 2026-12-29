@@ -39,7 +39,7 @@ Q.initGame = function (state) {
   state.cam = { x: 40, y: 0, z: 1 };
   state.yds = 0;
   state.plays = 0;
-  state.rec = seenKey.get();
+  state.rec = recordStore.get();
   state.ach = ACHS.get();
   state.pop = null;
   state.popQ = [];
@@ -82,7 +82,7 @@ Q.recordSolo = function (state, k, air, txt) {
   const min = { pass: 15, run: 10, pts: 7 }[k] || 1;
   if (!(air >= min && air > (state.rec[k] || 0))) return;
   state.rec[k] = Math.round(air);
-  seenKey.set(state.rec);
+  recordStore.set(state.rec);
   const p = { t: state.t, head: 'NEW RECORD!', txt };
   if (state.pop) state.popQ.push(p);
   else state.pop = p;

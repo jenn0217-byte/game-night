@@ -460,9 +460,10 @@ G.battle = {
     }
     return battle.onTap(...arguments);
   };
-  const after = battle.after;
-  battle.after = function (game) {
-    const r = after.apply(this, arguments);
+
+  addStep(battle, 'after', (next, ...args) => {
+    const [game] = args;
+    const r = next(...args);
     attempt(() => {
       if (game.status === 'setup' && game.fleet && game.fleet.p1 && game.fleet.p2 && ui.g.sbGo !== game.id) {
         ui.g.sbGo = game.id;
@@ -481,29 +482,17 @@ G.battle = {
       } else if (q != null && (game.status !== 'active' || game.turn !== me)) ui.g.aimQ = null;
     });
     return r;
-  };
+  });
   /* d: the result card waits for the last bomb (yours, or theirs in the replay) to land and the sinking to play out */
   let lastBusy = 0;
-  setTimeout(() => {
-    const prev = window.holdResultCard;
-    window.holdResultCard = game => {
-      if (game && game.type === 'battle') {
-        try {
-          if (route.screen === 'game' && route.id === game.id) {
-            if (battle.busy() || ui.g.rp) {
-              lastBusy = performance.now();
-              return true;
-            }
-            return performance.now() - lastBusy < resultCardSpace(game);
-          }
-        } catch (error) {
-          report(error);
-        }
-        return false;
-      }
-      return prev ? prev(game) : false;
-    };
-  }, 0);
+  holdResultCard('battle', game => {
+    if (route.screen !== 'game' || route.id !== game.id) return false;
+    if (battle.busy() || ui.g.rp) {
+      lastBusy = performance.now();
+      return true;
+    }
+    return performance.now() - lastBusy < resultCardSpace(game);
+  });
   let down = null;
   const aimAt = aim => {
     try {

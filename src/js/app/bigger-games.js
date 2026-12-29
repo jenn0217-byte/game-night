@@ -368,13 +368,13 @@ document.addEventListener(
   true,
 );
 {
-  const vs0 = botEngine.sheet;
-  botEngine.sheet = function (k) {
-    const h = vs0.apply(this, arguments);
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    const h = next(...args);
     if (k !== 'golf') return h;
     const card = `<button class="g3dbig" data-act="g3d-open"><span class="g3dic gic gic-golf"></span><span class="g3dtx"><b>3D Mini Golf</b><small>New courses: Pirate Cove, Neon Nights, Dino Valley, Christmas Village and Sunny Park. Play alone or against the computer.</small></span><i>›</i></button><p class="g3dor">or play classic golf</p>`;
     return h.replace(/(<h2>[^]*?<\/h2>)/, '$1' + card);
-  };
+  });
 }
 
 /*
@@ -449,9 +449,9 @@ document.addEventListener(
   true,
 );
 {
-  const vs1 = botEngine.sheet;
-  botEngine.sheet = function (k) {
-    const h = vs1.apply(this, arguments);
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    const h = next(...args);
     if (k !== 'tennis') return h;
     const card = `<button class="g3dbig" data-act="tn3d-open"><span class="g3dic gic gic-ten"></span><span class="g3dtx"><b>3D Tennis</b><small>Doubles on the grass court with your own character. You and a computer partner against two computer players.</small></span><i>›</i></button>`; // 3D only: no classic 2D tennis
     const tv = `<button class="g3dbig tn3dtv" data-act="tv-open" data-tvk="tvtennis"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Tennis on the TV</b><small>Playing together? Everyone plays on the TV with their phone as the racket.</small></span><i>›</i></button>`;
@@ -460,7 +460,7 @@ document.addEventListener(
     return match && lastIndex > 0
       ? match[1] + card + tv + h.slice(lastIndex)
       : h.replace(/(<h2>[^]*?<\/h2>)/, '$1' + card);
-  };
+  });
 }
 
 /*
@@ -623,9 +623,10 @@ document.addEventListener(
     },
     true,
   );
-  const sheet = botEngine.sheet;
-  botEngine.sheet = function (k) {
-    const h = sheet.apply(this, arguments);
+
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    const h = next(...args);
     if (!bigGameOf[k]) return h;
     const T = esc((G[k] || {}).title || k),
       L = lv();
@@ -646,7 +647,7 @@ document.addEventListener(
       lastIndex = h.lastIndexOf('<button class="link" data-act="close">');
     if (a < 0 || lastIndex < a) return h.replace(/(<\/h2>)/, '$1' + card);
     return h.slice(0, a) + card + h.slice(lastIndex);
-  };
+  });
   /* games that start straight away with no sheet (QB Toss, Retro Soccer): starting one opens the 3D game */
   document.addEventListener(
     'click',
@@ -662,16 +663,17 @@ document.addEventListener(
     true,
   );
   /* golf: 3D Mini Golf is the only golf now, like Tennis */
-  const vg = botEngine.sheet;
-  botEngine.sheet = function (k) {
-    const h = vg.apply(this, arguments);
+
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    const h = next(...args);
     if (k !== 'golf') return h;
     const tv = `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="tvgolf"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Mini Golf on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>`;
     const a = h.indexOf('<p class="g3dor">'),
       lastIndex = h.lastIndexOf('<button class="link" data-act="close">');
     if (a < 0 || lastIndex < a) return h;
     return h.slice(0, a) + tv + h.slice(lastIndex);
-  };
+  });
   window.OnePhoneGames = { open, close, prepare, K: bigGameOf };
 })();
 
@@ -785,14 +787,13 @@ document.addEventListener(
     const o = G[k];
     if (!o || !K[k]) continue;
     for (const m of ['view', 'after', 'myMove', 'sub', 'resLine', 'busy', 'holdTurn']) {
-      const f = o[m];
-      o[m] = function (game) {
+      addStep(o, m, (next, ...args) => {
+        const [game] = args;
         if (game && game.t3) return D[m] ? D[m](game) : m === 'busy' || m === 'holdTurn' ? false : undefined;
-        return f ? f.apply(this, arguments) : undefined;
-      };
+        return next(...args);
+      });
     }
-    const act = o.act;
-    o.act = async function (action, t, game) {
+    addStep(o, 'act', async (next, action, t, game) => {
       if (game && game.t3) {
         if (action === 'tile-duel-again') {
           await startRematch(game, () => o.start());
@@ -804,8 +805,8 @@ document.addEventListener(
         }
         return;
       }
-      return act ? act.apply(this, arguments) : undefined;
-    };
+      return next(action, t, game);
+    });
     o.start = async function () {
       await create(base(k, { t3: 1, res: {}, turn: me }));
     };
@@ -893,8 +894,9 @@ document.addEventListener(
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   PhoneOrTv.P2T.dg = 'tvdg';
   PhoneOrTv.T2P.tvdg = 'dg';
-  const phone = PhoneOrTv.phone;
-  PhoneOrTv.phone = function (tk) {
+
+  addStep(PhoneOrTv, 'phone', (next, ...args) => {
+    const [tk] = args;
     if (tk === 'draw') {
       playSound('start');
       OnePhoneGames.open('draw');
@@ -904,8 +906,8 @@ document.addEventListener(
       OnePhoneGames.open('dg');
       return;
     }
-    return phone.apply(this, arguments);
-  };
+    return next(...args);
+  });
   let pass = false;
   window.addEventListener(
     'click',

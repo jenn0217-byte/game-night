@@ -863,7 +863,7 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
         ks.push(kk);
       }
       if (ks.length) {
-        tableAt0(ctx, state, Object.assign({}, T, { c: null, st: 'free' }), i, x, y, t);
+        drawTable(ctx, state, Object.assign({}, T, { c: null, st: 'free' }), i, x, y, t);
         ks.forEach((kk, k) => {
           const sx = SEAT[k][0],
             tx = x + sx * (k > 1 ? 2.4 : 2.8) + (sx > 0 ? 6 : -6),
@@ -900,15 +900,15 @@ const tableAt = (ctx, state, T, i, x, y, t) => {
     let bad = 0;
     drawFromBitmap(ctx, key, -27, -37, 54, 46, x, y, game => {
       window.dinerPictureMissing = 0;
-      tableAt0(game, state, T, i, 0, 0, t);
+      drawTable(game, state, T, i, 0, 0, t);
       bad = window.dinerPictureMissing;
     });
     if (bad) for (const k of [...letterWidths.keys()]) if (k.startsWith(key + '@')) letterWidths.delete(k);
     return;
   }
-  return tableAt0(ctx, state, T, i, x, y, t);
+  return drawTable(ctx, state, T, i, x, y, t);
 };
-const tableAt0 = (ctx, state, T, i, x, y, t) => {
+const drawTable = (ctx, state, T, i, x, y, t) => {
   if (T.ctr) return dinerStool(ctx, state, T, i, x, y, t);
   const customer = T.c,
     n = customer ? customer.n : 0,

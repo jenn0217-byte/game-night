@@ -77,13 +77,13 @@ function clueDealOpen(game) {
   return true;
 }
 function clueDealHtml(game) {
-  const dotsStage = clueStageAt('dl|' + game.id + '|' + (game.status === 'setup' ? -7 : 1), 3),
+  const stage = clueStageAt('dl|' + game.id + '|' + (game.status === 'setup' ? -7 : 1), 3),
     hand = game.hands[me],
     mine = myPawn(game, me),
     srt = [...hand].sort((a, b) => 'swr'.indexOf(a[0]) - 'swr'.indexOf(b[0]) || +a.slice(1) - +b.slice(1));
   return `<div class="kq-deal"><div class="kq-dl-in">${mine ? `<span class="kq-dl-pw">${cluePawn(SUS_COL[+mine.slice(1)])}</span>` : ''}<h3>You are ${mine ? cn(game, mine) : 'in'}</h3><p>Here are your ${hand.length} cards. None of them can be in the envelope, so they’re already crossed off your notes.</p>${game.v5 ? `<p class="kqwline"><b>The Witness</b> holds the extra 6 cards and shows one when ${nameHtml(other(me))} can’t.</p>` : ''}
-    <div class="kq-dl-cards">${srt.map((c, j) => `<span class="kq-dl-c" style="--d:${80 + j * 85}ms;--r:${(j - (srt.length - 1) / 2) * 2}deg">${dotsStage < 1 ? '<span class="ccard kq9ph"></span>' : cardHtml(game, c)}</span>`).join('')}</div>
-    ${dotsStage < 2 ? '' : '<p class="kq-dl-tip">Keep them secret. Tap the cards button on the board any time to look again.</p><button class="btn" data-act="clue-dealok">Got it</button>'}</div></div>`;
+    <div class="kq-dl-cards">${srt.map((c, j) => `<span class="kq-dl-c" style="--d:${80 + j * 85}ms;--r:${(j - (srt.length - 1) / 2) * 2}deg">${stage < 1 ? '<span class="ccard kq9ph"></span>' : cardHtml(game, c)}</span>`).join('')}</div>
+    ${stage < 2 ? '' : '<p class="kq-dl-tip">Keep them secret. Tap the cards button on the board any time to look again.</p><button class="btn" data-act="clue-dealok">Got it</button>'}</div></div>`;
 }
 function clueCardsSheet(game, pad, log) {
   const tab = ui.g.tab || 'cards',
@@ -161,16 +161,15 @@ function plainClueLightUpdate() {
   if (!ok) render();
 }
 setTimeout(() => {
-  const m0 = G.clue.mprep;
-  G.clue.mprep = (element, v) => {
-    if (m0) m0(element, v);
+  addStep(G.clue, 'mprep', (next, element, v) => {
+    next(element, v);
     const box = element.querySelector('.kq-scene'),
       b = box && v.querySelector(':scope>.kq-scene');
     if (box && b && box.getAttribute('data-at') === b.getAttribute('data-at')) {
       const attribute = b.getAttribute('style');
       if (attribute != null) box.setAttribute('style', attribute);
     }
-  };
+  });
 }, 0);
 function clueSceneHtml(game, suggestion) {
   if (!clueSceneShown || clueSceneShown.at !== suggestion.at || clueSceneShown.g !== game.id) {
@@ -180,7 +179,7 @@ function clueSceneHtml(game, suggestion) {
     [0, 1, 2].forEach(j => clueEffects('thwip', { vol: 0.5 }, 40 + j * 80));
   }
   const el = Math.round(performance.now() - clueSceneShown.t0),
-    dotsStage = clueStageAt('sc|' + game.id + '|' + suggestion.at, 2);
+    stage = clueStageAt('sc|' + game.id + '|' + suggestion.at, 2);
   const opp = other(me),
     pw = game.who && game.who[suggestion.by],
     ri = +suggestion.ask[2].slice(1);
@@ -207,11 +206,11 @@ function clueSceneHtml(game, suggestion) {
   return `<div class="kq-scene" data-act="clue-scok" data-at="${suggestion.at}" style="--t:-${el}ms"><div class="kq-sc-in">${`<div class="kq-sc-room">${clueRoomPicture(game, ri)}<b>${cn(game, suggestion.ask[2])}</b></div>
     <p class="kq-sc-by">${game.chm ? `<span class="kq-sc-pw chface"><span class="chava">${CH.mini(suggestion.by, 'smug')}</span></span>` : pw ? `<span class="kq-sc-pw">${cluePawn(SUS_COL[+pw.slice(1)])}</span>` : ''}${suggestion.by === me ? 'You suggest' : esc(nameHtml(suggestion.by)) + ' suggests'}</p>
     <div class="kq-sc-cards">${suggestion.ask.map((c, j) => `<span class="kq-sc-c" style="--d:${j * 80}ms">${cardHtml(game, c)}</span>`).join('')}</div>`}${
-    dotsStage < 1
+    stage < 1
       ? ''
       : `
     <p class="kq-sc-line">“${clueLine(game, suggestion.ask)}?”</p>${st ? `<p class="kq-sc-st">${st}${suggestion.by === me && !resolved ? '<span class="kq-dots"><i></i><i></i><i></i></span>' : ''}</p>` : ''}`
-  }${dotsStage > 1 && game.chm ? clueChars(suggestion.by, 'smug', other(suggestion.by), resolved && !resolved.card ? 'happy' : 'shocked') : ''}<small>Tap to continue</small></div></div>`;
+  }${stage > 1 && game.chm ? clueChars(suggestion.by, 'smug', other(suggestion.by), resolved && !resolved.card ? 'happy' : 'shocked') : ''}<small>Tap to continue</small></div></div>`;
 }
 function clueChars(a, ma, b, mb) {
   const f = (p, m) =>
@@ -232,7 +231,7 @@ const clueAccuseRevealed = (game, accusation) =>
   clueAccuseElapsed(accusation) >= clueAccuseVisible(game, accusation) - 12;
 function clueAccuseHtml(game, accusation) {
   const K = '|' + game.id + '|' + accusation.at,
-    dotsStage = clueStageAt('ac' + K, 2),
+    stage = clueStageAt('ac' + K, 2),
     el = clueAccuseElapsed(accusation),
     opp = other(me),
     mine = accusation.by === me,
@@ -269,7 +268,7 @@ function clueAccuseHtml(game, accusation) {
       fb = accusation.correct ? B.lose || 'pout' : 'smug';
     const f = (p, m) =>
       `<span class="kqch"><span class="chm-${m}">${CH.full(p, m)}</span><b>${p === me ? 'You' : esc(nameHtml(p))}</b></span>`;
-    chars = `<div class="kqchars${revealed ? '' : ' kqant'}">${dotsStage > 0 ? f(accusation.by, revealed && sr > 0 ? fa : 'happy') : ''}${dotsStage > 1 ? f(other(accusation.by), revealed && sr > 1 ? fb : 'happy') : ''}</div>`;
+    chars = `<div class="kqchars${revealed ? '' : ' kqant'}">${stage > 0 ? f(accusation.by, revealed && sr > 0 ? fa : 'happy') : ''}${stage > 1 ? f(other(accusation.by), revealed && sr > 1 ? fb : 'happy') : ''}</div>`;
   }
   return `<div class="kq-env kq2${open ? ' open' : ''}${revealed ? ' rv' + (accusation.correct ? ' win' : '') + (see ? '' : ' shut') : ''}" data-act="clue-acok" data-at="${accusation.at}"><div class="kq-env-in"><p class="kq-ev-h">${head}</p><p class="kq-sc-line">“${clueLine(game, accusation.ask)}”</p>
     <div class="kq-envwrap"><div class="kq-env-cards">${sol

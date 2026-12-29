@@ -138,8 +138,8 @@ function firstTable() {
    * to ghost. Buttons in the copy have no data-act or id. The word pills are left out (the real
    * ones depend on the new words), so the tray fades in alone.
    */
-  const shopKey = 'gn-ws-lobcard4';
-  let LOB = Saved.json(shopKey, {});
+  const LOBBY_KEY = 'gn-ws-lobcard4';
+  let LOB = Saved.json(LOBBY_KEY, {});
   let OPENMODE = null;
   const om = e => {
     attempt(() => {
@@ -175,7 +175,7 @@ function firstTable() {
         bs: box.getAttribute('style') || '',
         html,
       };
-      Saved.set(shopKey, JSON.stringify(LOB));
+      Saved.set(LOBBY_KEY, JSON.stringify(LOB));
     } catch (error) {
       report(error);
     }
@@ -377,13 +377,13 @@ function startMyClock() {
     }
     requestAnimationFrame(loop);
   }
-  const act0 = G.ws.act;
-  G.ws.act = function (action, t, game) {
+
+  addStep(G.ws, 'act', (next, ...args) => {
+    const [action, , game] = args;
     if (action === 'ws-go' && game && game.mode === 'speed' && !practice && !((game.times || {})[me] || {}).start) {
       if (countdown) return;
-      const self = this,
-        args = arguments;
-      countdown = { id: game.id, at: performance.now() + 3000, go: () => act0.apply(self, args) };
+
+      countdown = { id: game.id, at: performance.now() + 3000, go: () => next(...args) };
       requestAnimationFrame(loop);
       playEffect('tap');
       vib(20);
@@ -394,8 +394,8 @@ function startMyClock() {
       const r = (game.ready || {})[me] || 0;
       if (r && Date.now() + (window.clockOffset || 0) - r < 1600) return;
     }
-    return act0.apply(this, arguments);
-  };
+    return next(...args);
+  });
   wordSearchOnDraw(() => {
     if (countdown) attach();
   });

@@ -43,15 +43,13 @@
     if (next) homeClockTimer = setTimeout(homeClock, Math.ceil(next) + 3);
   }
   WordSearchHud.homeClock = homeClock;
-  {
-    around(render, (next, ...args) => {
-      const r = next(...args);
-      attempt(() => {
-        if (route.screen === 'home') homeClock();
-      });
-      return r;
+  around(render, (next, ...args) => {
+    const r = next(...args);
+    attempt(() => {
+      if (route.screen === 'home') homeClock();
     });
-  }
+    return r;
+  });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) homeClock();
   });
@@ -59,9 +57,8 @@
   /* the bar: one fixed slot left of "?", no "here" pill */
   const SLOT0 = '<span class="hq wsflag wsg-slot" aria-hidden="true"></span>';
   if (WordSearchLayout.head) {
-    const head = WordSearchLayout.head;
-    WordSearchLayout.head = function () {
-      let h = head.apply(this, arguments);
+    addStep(WordSearchLayout, 'head', (next, ...args) => {
+      let h = next(...args);
       attempt(() => {
         if (me && !practice) {
           h = h.replace(/<span class="herepill"[^>]*>[\s\S]*?<\/span>/, '');
@@ -79,7 +76,7 @@
         }
       });
       return h;
-    };
+    });
   }
 
   /* the view: Speed labels, dots, presence, small paper, even chip rows */
@@ -130,14 +127,13 @@
     });
   }
   if (WordSearchLayout.playHud) {
-    const playHud = WordSearchLayout.playHud;
-    WordSearchLayout.playHud = function (game) {
-      const H = playHud.apply(this, arguments);
+    addStep(WordSearchLayout, 'playHud', (next, ...args) => {
+      const H = next(...args);
       attempt(() => {
         if (H && H.sub && /^of \d+$/.test(H.sub[me] || '')) H.sub[me] = '';
       });
       return H;
-    };
+    });
   }
 
   /* even chip rows. The list is narrowed to the width at which the same number of rows comes out most even */
@@ -245,29 +241,27 @@
     }
   }
   /* a measured fit reads the full-width list: take the narrowing off first, put it back after */
-  {
-    around(fitWordSearch, (next, ...args) => {
-      let game = null,
-        meas = false;
-      attempt(() => {
-        game = cur();
-        if (game && game.type === 'ws') {
-          const C = ui.g.wscFit;
-          meas = !(C && C.key === fitKey(game));
-          if (meas) {
-            ui.g.wsgBal = null;
-            const element = document.querySelector('#view .wgw.ws.wsc #ws-chips');
-            if (element && element.style.maxWidth) element.style.maxWidth = '';
-          }
+  around(fitWordSearch, (next, ...args) => {
+    let game = null,
+      meas = false;
+    attempt(() => {
+      game = cur();
+      if (game && game.type === 'ws') {
+        const C = ui.g.wscFit;
+        meas = !(C && C.key === fitKey(game));
+        if (meas) {
+          ui.g.wsgBal = null;
+          const element = document.querySelector('#view .wgw.ws.wsc #ws-chips');
+          if (element && element.style.maxWidth) element.style.maxWidth = '';
         }
-      });
-      const r = next(...args);
-      attempt(() => {
-        if (game && game.type === 'ws') balSoon(game);
-      });
-      return r;
+      }
     });
-  }
+    const r = next(...args);
+    attempt(() => {
+      if (game && game.type === 'ws') balSoon(game);
+    });
+    return r;
+  });
   attempt(() => {
     if (G.ws.stage && G.ws.stage.at) {
       (G.ws.stage.at[2] || (G.ws.stage.at[2] = [])).push((game, R) => {
@@ -389,9 +383,9 @@
 
   /* a miss gives nothing away */
   if (typeof wordDragMiss === 'function') {
-    const m0 = instead(wordDragMiss, function (d, geo, r, txt) {
+    around(wordDragMiss, (next, d, geo, r, txt) => {
       if (r && (r.kind === 'short' || r.kind === 'long')) r = null;
-      return m0.call(this, d, geo, r, txt);
+      return next(d, geo, r, txt);
     });
     WordSearchHud.miss = 1;
   }
@@ -448,20 +442,18 @@
       }
     });
   }
-  {
-    const act0 = G.ws.act;
-    G.ws.act = function (action, element, game) {
-      if (action === 'ws-hint' && game) {
-        let st = '';
-        attempt(() => (st = WordSearchStart.hintState ? WordSearchStart.hintState(game) : ''));
-        if (st === 'spent' || (element && element.getAttribute && element.getAttribute('aria-disabled') === 'true')) {
-          hintNo(element && element.closest ? element.closest('.wshint') : element);
-          return;
-        }
+  addStep(G.ws, 'act', (next, ...args) => {
+    const [action, element, game] = args;
+    if (action === 'ws-hint' && game) {
+      let st = '';
+      attempt(() => (st = WordSearchStart.hintState ? WordSearchStart.hintState(game) : ''));
+      if (st === 'spent' || (element && element.getAttribute && element.getAttribute('aria-disabled') === 'true')) {
+        hintNo(element && element.closest ? element.closest('.wshint') : element);
+        return;
       }
-      return act0.apply(this, arguments);
-    };
-  }
+    }
+    return next(...args);
+  });
 
   /* a word chip answers a tap; a found word shows where it is */
   let pressedChip = null;

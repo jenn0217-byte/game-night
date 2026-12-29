@@ -148,7 +148,7 @@ Z.shoot = function (state, t, kicker, cy, p, quick) {
   ball.y = kicker.y;
   state.stat.sh[t]++;
   const keeper = state.P.find(q => q.t !== t && q.r === 'G' && !q.off),
-    on = cy > G0 && cy < G1 && cz < GHOST_KEY;
+    on = cy > G0 && cy < G1 && cz < GOAL_HEIGHT;
   let save = 0,
     par = 0;
   if (on && keeper) {
@@ -166,8 +166,8 @@ Z.shoot = function (state, t, kicker, cy, p, quick) {
   }
   const wood =
     !save &&
-    (((Math.abs(cy - G0) < 0.32 || Math.abs(cy - G1) < 0.32) && cz < GHOST_KEY) ||
-      (cz > GHOST_KEY - 0.18 && cz < GHOST_KEY + 0.3 && cy > G0 && cy < G1));
+    (((Math.abs(cy - G0) < 0.32 || Math.abs(cy - G1) < 0.32) && cz < GOAL_HEIGHT) ||
+      (cz > GOAL_HEIGHT - 0.18 && cz < GOAL_HEIGHT + 0.3 && cy > G0 && cy < G1));
   if (on) state.stat.ot[t]++;
   state.shot = {
     t,

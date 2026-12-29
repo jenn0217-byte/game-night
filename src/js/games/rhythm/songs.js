@@ -572,16 +572,16 @@
     const T = G[key];
     if (!T || T.isSplit) continue;
     T.isSplit = 1;
-    const view = T.view;
-    T.view = function (game) {
-      const h = view.call(this, game);
+
+    addStep(T, 'view', (next, game) => {
+      const h = next(game);
       if (ARS && ARS.gid === game.id && ARS.on) return h;
       const p = pick(game, key),
         i = h.indexOf(`<button class="btn arcplay"`);
       if (i >= 0) return h.slice(0, i) + p + h.slice(i);
       const j = h.indexOf('<div class="arcsc2">');
       return j >= 0 ? h.slice(0, j) + p + h.slice(j) : h;
-    };
+    });
   }
   window.addEventListener(
     'click',

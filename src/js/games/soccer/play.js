@@ -456,7 +456,7 @@ Z.shotCheck = function (state) {
   if (Math.abs(ball.x - L / 2) > L / 2) {
     state.shot = null;
     state.lastShot = shot;
-    if (shot.on && !shot.save && ball.y > G0 && ball.y < G1 && ball.z < GHOST_KEY) {
+    if (shot.on && !shot.save && ball.y > G0 && ball.y < G1 && ball.z < GOAL_HEIGHT) {
       ball.vx *= 0.15;
       ball.vy *= 0.15;
       ball.vz = 0;
@@ -472,8 +472,8 @@ Z.shotCheck = function (state) {
     const miss = Math.min(Math.abs(ball.y - G0), Math.abs(ball.y - G1));
     return this.endChance(
       state,
-      ball.z >= GHOST_KEY
-        ? ball.z < GHOST_KEY + 0.8
+      ball.z >= GOAL_HEIGHT
+        ? ball.z < GOAL_HEIGHT + 0.8
           ? 'JUST OVER!'
           : 'OVER THE BAR!'
         : miss < 1.2

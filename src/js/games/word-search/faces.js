@@ -120,34 +120,32 @@
     return html;
   });
   /* the fit keeps one chip size for the whole game */
-  {
-    around(fitWordSearch, (next, ...args) => {
-      let game = null;
-      attempt(() => {
-        game = cur();
-        if (FOOT_OK && game && game.type === 'ws' && game.status === 'done') {
-          const C0 = ui.g.wscFit;
-          if (C0 && C0.est && !C0.chk) C0.chk = 1;
-        }
-      });
-      const r = next(...args);
-      attempt(() => {
-        const C = ui.g.wscFit;
-        if (FOOT_OK && C && game && C.gid === game.id && C.csD !== C.cs) {
-          C.csD = C.cs;
-          if (game.status === 'done') {
-            const element = scene();
-            if (element) {
-              element.style.setProperty('--cs', C.cs);
-              element.removeAttribute('data-nc');
-              element.styleSet = null;
-            }
+  around(fitWordSearch, (next, ...args) => {
+    let game = null;
+    attempt(() => {
+      game = cur();
+      if (FOOT_OK && game && game.type === 'ws' && game.status === 'done') {
+        const C0 = ui.g.wscFit;
+        if (C0 && C0.est && !C0.chk) C0.chk = 1;
+      }
+    });
+    const r = next(...args);
+    attempt(() => {
+      const C = ui.g.wscFit;
+      if (FOOT_OK && C && game && C.gid === game.id && C.csD !== C.cs) {
+        C.csD = C.cs;
+        if (game.status === 'done') {
+          const element = scene();
+          if (element) {
+            element.style.setProperty('--cs', C.cs);
+            element.removeAttribute('data-nc');
+            element.styleSet = null;
           }
         }
-      });
-      return r;
+      }
     });
-  }
+    return r;
+  });
 
   /* faces */
   const faceHtml = (seat, m) => {
@@ -636,20 +634,18 @@
     if ((textWidth * 11.5) / fs + 16 <= M.w) return ' wse-f2';
     return ' wse-two';
   }
-  {
-    const msg1 = instead(showWordSearchMessage, function (html, cls, ms) {
-      attempt(() => (cls = (cls || '') + fittedClass(html, cls)));
-      const r = msg1.call(this, html, cls, ms);
-      const game = ui.g;
-      setTimeout(
-        () => {
-          if (ui.g === game) waitSync();
-        },
-        (ms || 0) + 50,
-      );
-      return r;
-    });
-  }
+  around(showWordSearchMessage, (next, html, cls, ms) => {
+    attempt(() => (cls = (cls || '') + fittedClass(html, cls)));
+    const r = next(html, cls, ms);
+    const game = ui.g;
+    setTimeout(
+      () => {
+        if (ui.g === game) waitSync();
+      },
+      (ms || 0) + 50,
+    );
+    return r;
+  });
 
   /* one tapped letter: the pill carries the letter and a caret while the start dot waits */
   function waitSync() {
@@ -758,11 +754,11 @@
   };
   /* the shell asks every 400 ms whether the card may come: ask every frame instead, so the card lands when the beat ends */
   {
-    const hold0 = WordSearchStart.hold;
+    const holdPlain = WordSearchStart.hold;
     let armed = null;
-    if (hold0)
+    if (holdPlain)
       WordSearchStart.hold = function (game) {
-        const r = hold0.apply(this, arguments);
+        const r = holdPlain.apply(this, arguments);
         if (r && game && game.id && armed !== game.id) {
           armed = game.id;
           const id = game.id,
@@ -775,7 +771,7 @@
               }
               let h = true;
               try {
-                h = hold0(game);
+                h = holdPlain(game);
               } catch (_) {
                 h = false;
               }
@@ -898,24 +894,21 @@
     watchButton(game);
   }
   /* time's up: banner across the board, the grid dims, both faces are startled, then the result */
-  {
-    const tu0 = WordSearchStart.timeUp;
-    WordSearchStart.timeUp = function (game) {
-      const first = !!game && !(ui.g.wseTup && ui.g.wseTup.id === game.id);
-      let r;
-      attempt(() => (r = tu0 && tu0.apply(this, arguments)));
-      attempt(() => {
-        if (first && scene()) {
-          ui.g.wseTup = { id: game.id, t: clock() };
-          banner('TIME’S UP!', 'tup', 1850);
-          shade(1300);
-          react('p1', 'shocked', 1200, 'jolt');
-          react('p2', 'shocked', 1200, 'jolt');
-        }
-      });
-      return r;
-    };
-  }
+  addStep(WordSearchStart, 'timeUp', (next, game) => {
+    const first = !!game && !(ui.g.wseTup && ui.g.wseTup.id === game.id);
+    let r;
+    attempt(() => (r = next(game)));
+    attempt(() => {
+      if (first && scene()) {
+        ui.g.wseTup = { id: game.id, t: clock() };
+        banner('TIME’S UP!', 'tup', 1850);
+        shade(1300);
+        react('p1', 'shocked', 1200, 'jolt');
+        react('p2', 'shocked', 1200, 'jolt');
+      }
+    });
+    return r;
+  });
 
   /* after every render */
   wordSearchOnDraw((game, fresh) => {
@@ -1014,14 +1007,13 @@
   const clock = () => performance.now();
   /* 1. wait for the new game before leaving Home */
 
-  const go2 = instead(go, function (id) {
+  around(go, (next, ...args) => {
+    const [id] = args;
     try {
       if (route.screen === 'home' && !games.find(game => game.id === id) && ui.modal === 'new-ws') {
         if (WordSearchFaces.goWait === id) return;
         WordSearchFaces.goWait = id;
-        const startTime = clock(),
-          self = this,
-          args = arguments;
+        const startTime = clock();
         const poll = () => {
           if (WordSearchFaces.goWait !== id) return;
           if (!games.find(game => game.id === id) && clock() - startTime < 2500) {
@@ -1029,7 +1021,7 @@
             return;
           }
           WordSearchFaces.goWait = null;
-          go2.apply(self, args);
+          next(...args);
         };
         setTimeout(poll, 0);
         return;
@@ -1037,7 +1029,7 @@
     } catch (error) {
       report(error);
     }
-    return go2.apply(this, arguments);
+    return next(...args);
   });
   /* a snapshot that lands while that wait is on must not re-render Home under the closing sheet */
 

@@ -10,7 +10,7 @@ const PX = 2.4,
   GW = 7.32,
   G0 = MID - GW / 2,
   G1 = MID + GW / 2,
-  GHOST_KEY = 2.44,
+  GOAL_HEIGHT = 2.44,
   MX = 14,
   MY = 18;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -272,11 +272,11 @@ function pitch(PPM) {
   ctx.fillRect(0, 0, w, toY(-4.6));
   let s = 11;
   const R = () => (s = (s * 9301 + 49297) % 233280) / 233280;
-  const plainClearInterval = rsImg('crowd');
-  if (plainClearInterval) {
+  const crowdPicture = rsImg('crowd');
+  if (crowdPicture) {
     const hh = toY(-4.6),
-      ww = Math.round((plainClearInterval.width * hh) / plainClearInterval.height);
-    for (let x = 0; x < w; x += ww) ctx.drawImage(plainClearInterval, x, 0, ww, hh);
+      ww = Math.round((crowdPicture.width * hh) / crowdPicture.height);
+    for (let x = 0; x < w; x += ww) ctx.drawImage(crowdPicture, x, 0, ww, hh);
     ctx.fillStyle = 'rgba(0,0,0,.18)';
     ctx.fillRect(0, 0, w, hh);
   } else

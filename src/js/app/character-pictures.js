@@ -170,7 +170,7 @@
           setTimeout(t2, 1000);
           return;
         }
-        warm0();
+        drawPlayers();
       };
     setTimeout(t, 2000);
   }
@@ -203,7 +203,7 @@
     setTimeout(() => look().catch(report), 6000);
   }
   if (!off) fitClothes();
-  function warm0() {
+  function drawPlayers() {
     // the players' pictures first, before any screen asks (games draw their HUD once)
     try {
       const CHg = window.CH || window.GNCH;

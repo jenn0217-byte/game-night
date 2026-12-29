@@ -30,16 +30,16 @@ function makeLayer(wp, hp, units) {
 function bowlTex(pixels, dim) {
   const W = 60,
     Y0 = -70,
-    wideHeight = 270,
+    canvasHeight = 270,
     canvas = document.createElement('canvas');
   canvas.width = W * pixels;
-  canvas.height = wideHeight * pixels;
+  canvas.height = canvasHeight * pixels;
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
   ctx.scale(pixels, pixels);
   ctx.translate(0, -Y0);
   let sd = dim ? 29 : 11;
-  const randomInt = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   let gradient = ctx.createLinearGradient(0, 0, 3, 0);
   gradient.addColorStop(0, '#2B1A10');
   gradient.addColorStop(1, '#5A3820');
@@ -79,26 +79,24 @@ function bowlTex(pixels, dim) {
   for (let i = 0; i < 39; i++) {
     const x = BOARD(i),
       w = 40 / 39,
-      tone = randomInt();
+      tone = random();
     ctx.fillStyle = `hsl(${31 + tone * 7},${58 + tone * 12}%,${66 + tone * 10}%)`;
     ctx.fillRect(x, 0, w + 0.02, 200);
     for (let k = 0; k < 10; k++) {
-      const gx = x + randomInt() * w,
-        y0 = randomInt() * 200,
-        len = 14 + randomInt() * 60;
+      const gx = x + random() * w,
+        y0 = random() * 200,
+        len = 14 + random() * 60;
       ctx.strokeStyle =
-        randomInt() < 0.6
-          ? `rgba(140,80,30,${0.12 + randomInt() * 0.14})`
-          : `rgba(255,245,220,${0.1 + randomInt() * 0.14})`;
-      ctx.lineWidth = 0.06 + randomInt() * 0.12;
+        random() < 0.6 ? `rgba(140,80,30,${0.12 + random() * 0.14})` : `rgba(255,245,220,${0.1 + random() * 0.14})`;
+      ctx.lineWidth = 0.06 + random() * 0.12;
       ctx.beginPath();
       ctx.moveTo(gx, y0);
       for (let y = y0; y < y0 + len; y += 4) ctx.lineTo(gx + Math.sin(y * 0.15 + k) * 0.1, y);
       ctx.stroke();
     }
-    let y = randomInt() * 30;
+    let y = random() * 30;
     while (y < 200) {
-      y += 25 + randomInt() * 55;
+      y += 25 + random() * 55;
       ctx.fillStyle = 'rgba(90,50,20,.25)';
       ctx.fillRect(x, y, w, 0.08);
     }

@@ -560,9 +560,9 @@
       return {
         fn: async game => {
           if (game.status !== 'active' || game.turn !== me) return;
-          const cups2 = (game.cups || {})[other(me)] || cupRack(),
-            shot = { id: shotId(), a: X, d, v: 9, from: cups2.slice() };
-          const s = simulateCupThrow(cups2, X, d, 9);
+          const theirCups = (game.cups || {})[other(me)] || cupRack(),
+            shot = { id: shotId(), a: X, d, v: 9, from: theirCups.slice() };
+          const s = simulateCupThrow(theirCups, X, d, 9);
           let n = 0;
           while (!s.done && n++ < 4000) s.sub(1 / 240);
           shot.mk = s.made >= 0 ? 1 : 0;

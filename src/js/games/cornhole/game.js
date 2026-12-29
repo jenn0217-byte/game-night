@@ -11,13 +11,13 @@ function bagThrow(pow, aim, rnd) {
   let depth = land,
     x = lx,
     res = 'ground',
-    SLOT_GROUPS = 0;
+    bagSlide = 0;
   const onB = (d, x) => d >= CORNHOLE_BOARD.d0 && d <= CORNHOLE_BOARD.d1 && Math.abs(x) <= CORNHOLE_BOARD.w;
   if (onB(land, lx)) {
     res = 'board';
     const slide = 0.6 + pow * 2.4 + (rnd() - 0.5) * 0.8;
     // a bean bag grips, it doesn't skate
-    SLOT_GROUPS = slide;
+    bagSlide = slide;
     for (let s = 0; s < slide; s += 0.25) {
       depth += 0.25;
       if (Math.hypot(depth - CORNHOLE_BOARD.hd, x) < CORNHOLE_BOARD.hr) {
@@ -41,7 +41,7 @@ function bagThrow(pow, aim, rnd) {
     land: [Math.round(land * 10) / 10, Math.round(lx * 10) / 10],
     rest: [Math.round(depth * 10) / 10, Math.round(x * 10) / 10],
     res,
-    sl: Math.round(SLOT_GROUPS * 100) / 100,
+    sl: Math.round(bagSlide * 100) / 100,
   };
 }
 
@@ -979,11 +979,11 @@ turnCanvasGames.cornhole = {
     if (dy < 3) return null;
     return { pow: Math.max(0.05, Math.min(1, dy / PULL)), aim: Math.max(-1, Math.min(1, -dx / 22)), a, b };
   };
-  const u0 = cornhole.up;
-  cornhole.up = function (state) {
+
+  addStep(cornhole, 'up', (next, state) => {
     const pull = pullOf(state);
     if (!pull) {
-      return u0.call(this, state);
+      return next(state);
     }
     state.sw = null;
     if (pull.pow < 0.12) {
@@ -993,7 +993,7 @@ turnCanvasGames.cornhole = {
     state.tossOut = { pow: pull.pow, aim: pull.aim };
     playEffect('whoosh', { vol: 0.45 });
     G.cornhole.act('cornhole-toss', null, state.g);
-  };
+  });
   cornhole.aimDraw = function (ctx, state, t) {
     const pull = pullOf(state);
     if (!pull) return false;

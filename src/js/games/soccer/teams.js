@@ -233,12 +233,12 @@ Z.fingerIn = function (state, t, k, finger, rt, wp) {
       return;
     }
     if (state.ph !== 'play') return;
-    const tap2 = input.lt && rt - input.lt < 0.32 && input.lw < 10;
+    const doubleTap = input.lt && rt - input.lt < 0.32 && input.lw < 10;
     input.d = { bx: finger.bx, by: finger.by, rt };
     input.c = { bx: finger.bx, by: finger.by };
     input.lt = rt;
     input.lw = 99;
-    if (tap2 && this.hasBall(state, t)) {
+    if (doubleTap && this.hasBall(state, t)) {
       input.d = null;
       this.quickShot(state, t);
       return;

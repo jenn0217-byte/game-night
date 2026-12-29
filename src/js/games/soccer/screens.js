@@ -9,12 +9,10 @@ function liveBox(game) {
   return `<div class="qbbox"><small>Play live together</small><span>Both phones at once. Whoever has the chance attacks, the other defends.</span>${rec}<small style="margin-top:6px">Weather</small>${weatherChips()}<small style="margin-top:6px">Your kit</small>${kitSwatches(KITK.get().k, 'soccer-kit')}<button class="btn arcplay" data-act="soccer-live">▶ Play live</button></div>`;
 }
 {
-  const soccer = G.soccer,
-    view = soccer.view,
-    act = soccer.act;
-  soccer.view = function (game) {
+  const soccer = G.soccer;
+  addStep(soccer, 'view', (next, game) => {
     const playing = ARS && ARS.gid === game.id && ARS.on,
-      html = view.call(this, game);
+      html = next(game);
     if (playing) return html;
     const i = html.indexOf('<div class="arccard">');
     if (i < 0) return html;
@@ -37,8 +35,8 @@ function liveBox(game) {
           : 'Take turns: you both play the same match vs the computer. 100 a goal, minus 50 a goal against.',
       );
     return top + '<div class="arccard">' + card + '</div></div>';
-  };
-  soccer.act = async function (action, element, game) {
+  });
+  addStep(soccer, 'act', async (next, action, element, game) => {
     if (action === 'soccer-wx') {
       weatherChoice.set({ w: element.dataset.w });
       render();
@@ -165,8 +163,8 @@ function liveBox(game) {
       render();
       return;
     }
-    return act.call(this, action, element, game);
-  };
+    return next(action, element, game);
+  });
 }
 window.rsDone = async (game, m, state) => {
   try {

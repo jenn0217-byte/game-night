@@ -438,12 +438,11 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
 };
 /* result screen and home card get her too */
 {
-  const result = dinerMenu.result;
-  dinerMenu.result = () => {
+  addStep(dinerMenu, 'result', next => {
     const R = dinerUi.res,
       gameArt = window.GameArt || {},
       k = R.st === 3 ? 'dn_host_cash' : R.st ? 'dn_host_thumb' : 'dn_host_worry';
-    let h = result();
+    let h = next();
     if (gameArt[k])
       h = h.replace(
         '<h3 ',
@@ -455,14 +454,14 @@ window.dinerGuestCheck = (ctx, state, width, t) => {
         `<img src="${gameArt.dn_ribbon}" alt="" style="position:absolute;right:14px;top:58px;height:64px;transform:rotate(10deg)"><h3 `,
       );
     return `<div style="position:relative;width:100%;display:flex;flex-direction:column;align-items:center">${h}</div>`;
-  };
-  const homeCard = dinerMenu.homeCard;
-  dinerMenu.homeCard = () => {
+  });
+
+  addStep(dinerMenu, 'homeCard', next => {
     const gameArt = window.GameArt || {};
     return (
       (gameArt.dn_host_wave
         ? `<img src="${gameArt.dn_host_wave}" alt="" style="height:110px;display:block;margin:-6px auto 0">`
-        : '') + homeCard()
+        : '') + next()
     );
-  };
+  });
 }

@@ -3,7 +3,7 @@ const D = ARC.diner;
 if (!D || !(window.GameArt || {}).dn_flo0) return;
 const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial,sans-serif`;
 // customers = our own characters
-const lineIcon = {};
+const personImages = {};
 const DNP = (() => {
   const TYK = {
       11: 'lady',
@@ -18,7 +18,7 @@ const DNP = (() => {
       6: 'biz',
     },
     HX = { p: '#FF6FB0', g: '#3FB86A', y: '#F5B800', b: '#4C8DF0' },
-    peopleStore = {
+    CLOTHES_COLORS = {
       lady: { p: [2, 1, 3], g: [7, 8, 1], y: [4, 6, 8], b: [9, 10, 0] },
       teen: { p: [3, 2, 6], g: [9, 0, 0], y: [1, 8, 7], b: [6, 15, 2] },
       senior: { p: [1, 6, 11, 1], g: [8, 0, 10, 1], y: [4, 13, 10], b: [9, 1, 11, 1] },
@@ -120,7 +120,7 @@ const DNP = (() => {
   const SEC = { 9: 1, 7: 1 },
     ALT = { p: 'y', y: 'b', b: 'g', g: 'p' };
   const chOf = (ty, col, v) => {
-    const P = peopleStore[ty][v ? ALT[col] : col];
+    const P = CLOTHES_COLORS[ty][v ? ALT[col] : col];
     let ch = null;
     try {
       ch = CH.npc(SEED[ty] + 'pgyb'.indexOf(col) * 101 + (v ? 57 : 0), {
@@ -555,10 +555,10 @@ const DNP = (() => {
 
 const im = k => {
   DNP.want(k);
-  let i = lineIcon[k];
+  let i = personImages[k];
   const v = DNP.ver(k);
   if (!i) {
-    i = lineIcon[k] = new Image();
+    i = personImages[k] = new Image();
     i._v = v;
     i.src = GameArt[k] || '';
     return i;
@@ -570,7 +570,7 @@ const im = k => {
       i._n.src = GameArt[k] || '';
     }
     if (i._n.complete && i._n.naturalWidth) {
-      lineIcon[k] = i._n;
+      personImages[k] = i._n;
       return i._n;
     }
     window.dinerPictureMissing = 1;

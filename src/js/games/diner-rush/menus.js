@@ -68,12 +68,10 @@ const upCost = (lv, k) =>
       ? [600, 1500]
       : [150, 400, 900, 1600, 2500])[lv] || 9999;
 {
-  const diner = G.diner,
-    view = diner.view,
-    act = diner.act;
-  diner.view = function (game) {
+  const diner = G.diner;
+  addStep(diner, 'view', (next, game) => {
     const playing = ARS && ARS.gid === game.id && ARS.on,
-      html = view.call(this, game);
+      html = next(game);
     if (playing) return html;
     const i = html.indexOf('<div class="arccard">');
     if (i < 0) return html;
@@ -92,8 +90,8 @@ const upCost = (lv, k) =>
       .replace(/(<span class="tcap[^"]*">)[^<]*/, '$1DINER RUSH')
       .replace(/(<small class="tnote">)[^<]*/, '$1Pick how you want to play')
       .replace(/(<div class="arccard">[\s\S]*?)<p>[\s\S]*?<\/p>/, (m, a) => a + dinerMenu.homeCard());
-  };
-  diner.act = async function (action, element, game) {
+  });
+  addStep(diner, 'act', async (next, action, element, game) => {
     if (action === 'diner-solo' && game) {
       dinerUi.pick = 'solo';
       dinerUi.res = null;
@@ -155,6 +153,6 @@ const upCost = (lv, k) =>
       render();
       return;
     }
-    return act.call(this, action, element, game);
-  };
+    return next(action, element, game);
+  });
 }

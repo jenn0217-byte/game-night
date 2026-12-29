@@ -989,18 +989,8 @@ G.mtrain = {
   },
 };
 setTimeout(() => {
-  const prev = window.holdResultCard;
-  window.holdResultCard = game =>
-    game && game.type === 'mtrain'
-      ? !!(game.rend && trainSeen(game.id + '-r') !== String(game.rend.round))
-      : prev
-        ? prev(game)
-        : false;
-}, 0);
-setTimeout(() => {
-  const after = G.mtrain.after;
-  G.mtrain.after = function (game) {
-    after.call(this, game);
+  addStep(G.mtrain, 'after', (next, game) => {
+    next(game);
     if (!(ui.g.mtSel && ui.g.mtSel.id === game.id)) return;
     const element = document.querySelector('#view .mttable');
     if (!element) return;
@@ -1024,7 +1014,7 @@ setTimeout(() => {
       applyTrainZoom(game);
       autoTrainZoom(game);
     }
-  };
+  });
 }, 0);
 async function trainPass(game, extra) {
   const opponent = other(me),

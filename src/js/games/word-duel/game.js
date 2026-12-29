@@ -321,7 +321,7 @@ G.wordle = {
       !done && !state.done && !state.gs.length && wordDuelHintOn()
         ? `<span class="wdhelp">Type a 5-letter word, then ENTER. Green is right, yellow is close.</span>`
         : '';
-    const foot0 =
+    const foot =
       !done && !state.done
         ? hint +
           keyboardHtml('wordle-k', L => ({ cls: keyStates[L] || '' }), { enter: 'wordle-enter', del: 'wordle-del' })
@@ -335,7 +335,6 @@ G.wordle = {
                   : rematchButton(game, m),
               )
           : reveal;
-    const foot = foot0;
     return wrap(cap, `<div class="wboard">${rows}</div>`, foot);
   },
   after(game) {

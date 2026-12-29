@@ -264,9 +264,9 @@
     }
   `;
   document.head.appendChild(style);
-  const view = simon.view;
-  simon.view = function (game) {
-    let h = view.call(this, game);
+
+  addStep(simon, 'view', (next, game) => {
+    let h = next(game);
     try {
       const opponent = other(me),
         dn = game.status === 'done',
@@ -293,10 +293,10 @@
       report(error);
     }
     return h;
-  };
-  const after = simon.after;
-  simon.after = function (game) {
-    after.call(this, game);
+  });
+
+  addStep(simon, 'after', (next, game) => {
+    next(game);
     const element = document.querySelector('#view .smsc.wks');
     if (!element) return;
     const b = element.querySelector('.smb'),
@@ -325,7 +325,7 @@
     b.style.width = b.style.height = k + 'px';
     element.style.setProperty('--wb', k + 'px');
     s.style.visibility = room - k < 60 ? 'hidden' : '';
-  };
+  });
 
   simon.flash = function (k, ms) {
     simon.glowPad(k, ms);

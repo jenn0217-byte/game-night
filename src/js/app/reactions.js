@@ -86,29 +86,4 @@ const Reactions = {
       throwConfetti(70);
     }, 120);
   },
-  holds: {},
-  hold(type, fn) {
-    this.holds[type] = fn;
-    const put = () => {
-      const cur0 = window.holdResultCard;
-      if (cur0 && cur0.isLeaving) return;
-      const prev = cur0;
-      const w = game => {
-        const hold = game && Reactions.holds[game.type];
-        if (hold) {
-          try {
-            return !!hold(game);
-          } catch (_) {
-            return false;
-          }
-        }
-        return prev ? prev(game) : false;
-      };
-      w.isLeaving = 1;
-      window.holdResultCard = w;
-    };
-    setTimeout(put, 0);
-    addEventListener('load', () => setTimeout(put, 0));
-    setTimeout(put, 1500);
-  },
 };

@@ -78,7 +78,7 @@ Z.penKick = function (state, cy, p) {
   ball.vz = (cz + 4.9 * tc * tc) / tc;
   ball.kt = state.t;
   const zone = cy < MID - 1.2 ? -1 : cy > MID + 1.2 ? 1 : 0,
-    on = cy > G0 && cy < G1 && cz < GHOST_KEY,
+    on = cy > G0 && cy < G1 && cz < GOAL_HEIGHT,
     save = on && zone === pen.dv && state.rnd() < (Math.abs(cy - MID) > 3 ? 0.55 : 0.85);
   pen.save = save;
   pen.on = on;

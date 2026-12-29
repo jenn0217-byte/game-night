@@ -610,7 +610,7 @@ const homeCard = () => {
       `<span style="background:#FFF5CC;border-radius:99px;padding:3px 9px;font-weight:900;font-size:.8rem;white-space:nowrap">★ ${n}</span>`;
   return `<div style="width:100%;margin:6px 0 4px">${tile('diner-solo', levelFlag(1), 'On my own', '60 levels in 5 restaurants', pill(tot('solo') + ' / 180'))}${tile('diner-co', levelFlag(2), 'Together', 'One diner, two waitresses, live', pill(tot('co') + ' / 180'))}</div><div style="font-weight:900;font-size:.72rem;letter-spacing:.08em;color:#7A7688;text-transform:uppercase;margin:8px 0 6px">Or a quick match</div><p style="margin:0 0 8px">You each play the same 2 minute shift. Higher score wins.</p>`;
 };
-const picker2 = mode => {
+const levelPicker = mode => {
   const progress = dinerProgress(),
     M = progress[mode] || { u: 0, b: {} },
     savedStars = M.s || {},
@@ -659,10 +659,10 @@ const picker2 = mode => {
   });
   return h + `</div><button class="link" data-act="diner-back" style="margin-top:16px">Back</button>`;
 };
-window.dinerMenu = { homeCard, picker: picker2 };
+window.dinerMenu = { homeCard, picker: levelPicker };
 
 /* result screen in the same style, with a bar to the next star */
-const resultCard2 = () => {
+const resultCard = () => {
   const result = dinerUi.res,
     nx = dinerNextLevel(result.lv),
     open = nx != null && dinerOpen(result.mode, nx),
@@ -691,4 +691,4 @@ const resultCard2 = () => {
     `<div style="display:flex;gap:8px;margin-top:10px;width:100%"><button class="btn ghost" style="flex:1" data-act="diner-go" data-l="${result.lv}">${result.st === 3 ? 'Play again' : result.st ? 'More stars' : 'Try again'}</button><button class="btn ghost" style="flex:1" data-act="diner-levels">Levels</button></div>`
   );
 };
-window.dinerMenu.result = resultCard2;
+window.dinerMenu.result = resultCard;

@@ -356,11 +356,11 @@
     wrapped = 1;
     for (const t of NEW) if (!K16.TRACKS.find(x => x.id === t.id)) K16.TRACKS.push(t);
     for (const t of K16.TRACKS) if (TUN[t.id]) t.map = Object.assign({}, t.map || {}, TUN[t.id]);
-    const oLay = K16.layout,
-      oPost = K16.post,
-      oSky = K16.sky,
-      oTuft = K16.tuft,
-      oSpr = K16.sprites;
+    const plainLayout = K16.layout,
+      plainPost = K16.post,
+      plainSky = K16.sky,
+      plainTuft = K16.tuft,
+      plainSprites = K16.sprites;
     K16.layout = (road, last, SEG) => {
       const f = LAY[K16.cur.id];
       if (f) {
@@ -368,10 +368,10 @@
         road(30, 40, 30, 0, -last() / SEG);
         return true;
       }
-      return oLay(road, last, SEG);
+      return plainLayout(road, last, SEG);
     };
     K16.post = (segs, r) => {
-      oPost(segs, r);
+      plainPost(segs, r);
       const id = K16.cur.id,
         count = segs.length;
       if (LAY[id])
@@ -414,15 +414,15 @@
       if (id === 'jungle') return alt ? 'rgba(20,70,30,.55)' : 'rgba(180,255,170,.2)';
       if (id === 'volcano') return alt ? 'rgba(255,90,30,.35)' : 'rgba(255,180,120,.12)';
       if (id === 'star') return alt ? 'rgba(255,255,255,.6)' : 'rgba(160,140,255,.35)';
-      return oTuft(alt);
+      return plainTuft(alt);
     };
     K16.sky = (cv, horizonY) => {
       const current = K16.cur;
-      if (!LAY[current.id]) return oSky(cv, horizonY);
+      if (!LAY[current.id]) return plainSky(cv, horizonY);
       return sky(cv, horizonY, current);
     };
     K16.sprites = () => {
-      oSpr();
+      plainSprites();
       sprites();
     };
     /* new cups in the MODE chip */

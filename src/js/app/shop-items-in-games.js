@@ -1226,7 +1226,7 @@
   /* the shop's 3D picker uses items3d; route the new items here (same view/snapshot calls) */
   element.wrapI3 = function (model) {
     if (!model || model.hasRoomLight) return model;
-    const card2 = (id, options) =>
+    const itemCard = (id, options) =>
       element.card(id, options.col, options.col2 || (element.col2Of && element.col2Of(id)));
     const base = {};
     for (const k of Object.keys(model)) base[k] = model[k]; // a module namespace can't be extended: copy it
@@ -1234,7 +1234,7 @@
       hasRoomLight: 1,
       snapshot(id, o) {
         if (!element.IDS[id]) return model.snapshot ? model.snapshot(id, o) : Promise.reject(new Error('items3d off'));
-        return card2(id, o).then(cv => {
+        return itemCard(id, o).then(cv => {
           const size = o.size || 144,
             canvas = document.createElement('canvas');
           canvas.width = canvas.height = size;
@@ -1250,7 +1250,7 @@
         let dead = 0,
           cur = Object.assign({}, o);
         const draw = () =>
-          card2(id, cur)
+          itemCard(id, cur)
             .then(src => {
               if (dead) return;
               const rect = canvas.getBoundingClientRect(),

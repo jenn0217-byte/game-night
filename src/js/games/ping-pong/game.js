@@ -384,7 +384,7 @@ function pongDraw(THREE) {
   /* scores: big blocky digits on each half; mine at the bottom */
   const mineS = state.otaken,
     theirS = state.taken;
-  const drawingBoard = {
+  const DIGIT_PIXELS = {
     0: '111101101101111',
     1: '010110010010111',
     2: '111001111100111',
@@ -400,7 +400,7 @@ function pongDraw(THREE) {
     const parts = String(n).split('');
     const W = parts.length * 4 * u - u;
     parts.forEach((part, k) => {
-      const m = drawingBoard[part];
+      const m = DIGIT_PIXELS[part];
       for (let i = 0; i < 15; i++)
         if (m[i] === '1')
           ctx.fillRect(cx - W / 2 + k * 4 * u + (i % 3) * u, cy - 2.5 * u + Math.floor(i / 3) * u, u + 0.12, u + 0.12);

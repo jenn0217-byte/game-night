@@ -352,8 +352,8 @@ function whoFace(element) {
     element.hair === 'white' ? '#8E8E98' : element.hair === 'blond' ? '#B0863A' : element.style === 'bald' ? Sdd : Hd;
   const eye = element.eyes === 'blue' ? '#3B86E8' : '#7A4720',
     lid = '#2A1A12';
-  const consoleHome = ['#D93A30', '#2F6FD8', '#2BAE66', '#8E5BD8', '#F08A24', '#1FA4A0', '#E0457B'][element.hatN % 7],
-    HCd = whoMix(consoleHome, '#000000', 0.25);
+  const hatColor = ['#D93A30', '#2F6FD8', '#2BAE66', '#8E5BD8', '#F08A24', '#1FA4A0', '#E0457B'][element.hatN % 7],
+    hatShade = whoMix(hatColor, '#000000', 0.25);
   const head = [
     'M29 47C29 31 38 22 50 22S71 31 71 47C71 62 62 74 50 74S29 62 29 47Z',
     'M28 48C28 31 37 22 50 22S72 31 72 48C72 63 63 73 50 73S28 63 28 48Z',
@@ -425,7 +425,7 @@ function whoFace(element) {
       element.style !== 'bald' && element.style !== 'long'
         ? `<path d="M28.6 40C26.6 44 26.6 49 27.6 53L31.4 52.6C31 48.8 31.4 45 33 41.6ZM71.4 40C73.4 44 73.4 49 72.4 53L68.6 52.6C69 48.8 68.6 45 67 41.6Z" fill="${H}"/>`
         : '';
-    hat = `${tm}<path d="M27 39C27 22 37 13.5 50 13.5S73 22 73 39Z" fill="${consoleHome}"/><path d="M41 15.5C37.5 21 36.5 30 37 38.5M59 15.5C62.5 21 63.5 30 63 38.5" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/><path d="M33 22Q41 15.5 49 15" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="14" r="2.2" fill="${HCd}"/><path d="M23.6 39.2Q50 32.6 76.4 39.2Q78.4 40.4 77.6 43Q50 37.2 22.4 43Q21.6 40.4 23.6 39.2Z" fill="${HCd}"/>`;
+    hat = `${tm}<path d="M27 39C27 22 37 13.5 50 13.5S73 22 73 39Z" fill="${hatColor}"/><path d="M41 15.5C37.5 21 36.5 30 37 38.5M59 15.5C62.5 21 63.5 30 63 38.5" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/><path d="M33 22Q41 15.5 49 15" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="50" cy="14" r="2.2" fill="${hatShade}"/><path d="M23.6 39.2Q50 32.6 76.4 39.2Q78.4 40.4 77.6 43Q50 37.2 22.4 43Q21.6 40.4 23.6 39.2Z" fill="${hatShade}"/>`;
   }
   /* face parts */
   const ears = `<ellipse cx="29.6" cy="51" rx="4.4" ry="6.2" fill="${skin}"/><ellipse cx="70.4" cy="51" rx="4.4" ry="6.2" fill="${skin}"/><path d="M30 48c-1.8 1.2-1.8 5 0 6.4M70 48c1.8 1.2 1.8 5 0 6.4" stroke="${Sd}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;

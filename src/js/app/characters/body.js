@@ -110,7 +110,7 @@ function body(parts, mood) {
     c = FIXED_TOP_COLORS[parts.top] || ac,
     sleeveColor = CLOTH[parts.tc2],
     darkColor = shade(c, -0.18),
-    pendingChange = PANTS[parts.pc],
+    pantsColor = PANTS[parts.pc],
     build = parts.b,
     height = parts.h,
     shoe = CLOTH[parts.shoe];
@@ -288,7 +288,7 @@ function body(parts, mood) {
     `<rect x="${x}" y="${y0}" width="${21 * build}" height="${y1 - y0}" rx="${9 * build}" fill="${fill}"/>`;
   let legs;
   const bot = dress ? 2 : parts.bot,
-    bottomColor = dress ? tg : gradientFill('pants', pendingChange);
+    bottomColor = dress ? tg : gradientFill('pants', pantsColor);
   const lx1 = 100 - 22 * build,
     lx2 = 100 + 1 * build;
   const hips = `<rect x="${100 - wx + 2}" y="${hipY - 12}" width="${2 * wx - 4}" height="${22 * height}" rx="${10 * build}" fill="${bottomColor}"/>`;

@@ -343,17 +343,17 @@
     for (const k in L) {
       const g = typeof G !== 'undefined' && G[k];
       if (!g || !g.view) continue;
-      const view = g.view;
+
       let done = 0;
-      g.view = function () {
+      addStep(g, 'view', (next, ...args) => {
         if (!done) {
           done = 1;
           attempt(() => {
             for (const n in window.GameArt || {}) if (L[k].test(n)) gamePicture(n);
           });
         }
-        return view.apply(this, arguments);
-      };
+        return next(...args);
+      });
     }
   })();
   const PIC = {};
@@ -650,16 +650,16 @@
       }
       return keep;
     };
-    const init = bubble.init;
-    bubble.init = function (state, seed) {
-      init.call(this, state, seed);
+
+    addStep(bubble, 'init', (next, state, seed) => {
+      next(state, seed);
       state.wv = 0;
       state.w0 = Math.floor(state.rnd() * W82.length);
       lvl(state);
       state.cur = bubNext(state);
       state.nxt = bubNext(state);
       state.sw = [];
-    };
+    });
     const group = (state, r0, c0, col) => {
       const seen = new Set([r0 + ',' + c0]),
         q = [[r0, c0]],
@@ -798,10 +798,8 @@
       }
       return true;
     };
-    const dn0 = bubble.down,
-      mv0 = bubble.move,
-      up0 = bubble.up;
-    bubble.down = function (state, p) {
+
+    addStep(bubble, 'down', (next, state, p) => {
       const y = state.H - 9;
       state.swp = 0;
       if (!state.ball && state.shots > 0 && (p.x - 67) ** 2 + (p.y - y) ** 2 < 100) {
@@ -813,18 +811,18 @@
         buzz(12);
         return;
       }
-      dn0.call(this, state, p);
-    };
-    bubble.move = function (state, p) {
-      if (!state.swp) mv0.call(this, state, p);
-    };
-    bubble.up = function (state, p) {
+      next(state, p);
+    });
+    addStep(bubble, 'move', (next, state, p) => {
+      if (!state.swp) next(state, p);
+    });
+    addStep(bubble, 'up', (next, state, p) => {
       if (state.swp) {
         state.swp = 0;
         return;
       }
-      up0.call(this, state, p);
-    };
+      next(state, p);
+    });
 
     bubble.landInWave = function (state, bubbleNow) {
       const at = {};

@@ -1,18 +1,16 @@
 /* Clue: work done while nobody is waiting for it */
 /* the warm-up copy of the Suggest rows has every chip selected (the first scaled raster of each picture is paid at idle) */
-{
-  around(clueWarmJobs, (next, ...args) => {
-    const W = next(...args);
-    attempt(() => {
-      if (W.length === 11) {
-        const on = f => g2 => String(f(g2) || '').replace(/class="cpk2 /g, 'class="cpk2 on ');
-        W[1] = on(W[1]);
-        W[2] = on(W[2]);
-      }
-    });
-    return W;
+around(clueWarmJobs, (next, ...args) => {
+  const W = next(...args);
+  attempt(() => {
+    if (W.length === 11) {
+      const on = f => g2 => String(f(g2) || '').replace(/class="cpk2 /g, 'class="cpk2 on ');
+      W[1] = on(W[1]);
+      W[2] = on(W[2]);
+    }
   });
-}
+  return W;
+});
 /*
  * a rematch from a Clue game into the new Clue game is patched in place: same table, no screen slide,
  * so the board picture (9 room paintings) is kept as it is instead of being parsed, decoded and laid
@@ -27,26 +25,24 @@ G.clue.view = function (game) {
 
 let clueSwap = null,
   clueSwapGame = '';
-{
-  around(create, (next, ...args) => {
-    const [doc] = args;
-    try {
-      const game = cur();
-      clueSwap =
-        doc &&
-        doc.type === 'clue' &&
-        game &&
-        game.type === 'clue' &&
-        route.screen === 'game' &&
-        (doc.theme || 'manor') === (game.theme || 'manor')
-          ? { from: game.id, t: performance.now() }
-          : null;
-    } catch (_) {
-      clueSwap = null;
-    }
-    return next(...args);
-  });
-}
+around(create, (next, ...args) => {
+  const [doc] = args;
+  try {
+    const game = cur();
+    clueSwap =
+      doc &&
+      doc.type === 'clue' &&
+      game &&
+      game.type === 'clue' &&
+      route.screen === 'game' &&
+      (doc.theme || 'manor') === (game.theme || 'manor')
+        ? { from: game.id, t: performance.now() }
+        : null;
+  } catch (_) {
+    clueSwap = null;
+  }
+  return next(...args);
+});
 {
   const swap = (id, v) => {
     clueSwapGame = id;
@@ -64,7 +60,8 @@ let clueSwap = null,
       relayout();
     }, 350);
   };
-  const goQ = instead(go, function (id) {
+  around(go, (next, ...args) => {
+    const [id] = args;
     try {
       const gameState = cur(),
         view = document.getElementById('view'),
@@ -82,22 +79,20 @@ let clueSwap = null,
         view.querySelector(':scope>.gp-clue') &&
         !(window.StagedOpen && (StagedOpen.run || StagedOpen.pre || StagedOpen.wait))
       ) {
-        const startTime = performance.now(),
-          self = this,
-          args = arguments;
+        const startTime = performance.now();
         /* the new game may reach the local list a frame after create calls go: wait for it (a render before would draw Home) */
         const wait = () => {
           const game = games.find(game => game.id === id);
           if (game) {
             if (game.type === 'clue' && route.screen === 'game' && route.id === gameState.id) swap(id, view);
-            else if (route.id !== id) goQ.apply(self, args);
+            else if (route.id !== id) next(...args);
             return;
           }
           if (performance.now() - startTime < 2500 && route.screen === 'game' && route.id === gameState.id) {
             requestAnimationFrame(wait);
             return;
           }
-          goQ.apply(self, args);
+          next(...args);
         };
         wait();
         return;
@@ -105,7 +100,7 @@ let clueSwap = null,
     } catch (error) {
       report(error);
     }
-    return goQ.apply(this, arguments);
+    return next(...args);
   });
 }
 
@@ -169,25 +164,21 @@ let clueIdleFrame = 0,
   };
   document.addEventListener('visibilitychange', () => window.clueWake());
 }
-{
-  around(render, (next, ...args) => {
-    try {
-      return next(...args);
-    } finally {
-      clueLastRender = performance.now();
-      attempt(() => clueWake());
-    }
-  });
-}
-{
-  around(clueLightUpdate, (next, ...args) => {
-    try {
-      return next(...args);
-    } finally {
-      clueLastRender = performance.now();
-    }
-  });
-}
+around(render, (next, ...args) => {
+  try {
+    return next(...args);
+  } finally {
+    clueLastRender = performance.now();
+    attempt(() => clueWake());
+  }
+});
+around(clueLightUpdate, (next, ...args) => {
+  try {
+    return next(...args);
+  } finally {
+    clueLastRender = performance.now();
+  }
+});
 /* staged steps skip a frame (at most 2) when the frame they would run in is already heavy */
 function clueStageAt(k, max) {
   if (k.slice(-3) === '|-7') return max;
@@ -337,21 +328,18 @@ function clueWarmStep() {
   });
 }
 /* rematch in place: the bar colour cached for the old game id is the colour of the same table */
-{
-  const t9 = instead(tintTopBar, function () {
-    attempt(() => {
-      const colorsNow = tintTopBar.colorsNow || t9.colorsNow;
-      if (
-        colorsNow &&
-        route.screen === 'game' &&
-        colorsNow.id !== route.id &&
-        clueSwapGame &&
-        route.id === clueSwapGame
-      ) {
-        colorsNow.id = route.id;
-        tintTopBar.colorsNow = colorsNow;
-      }
-    });
-    return t9.apply(this, arguments);
+around(tintTopBar, (next, ...args) => {
+  attempt(() => {
+    const colorsNow = tintTopBar.colorsNow;
+    if (
+      colorsNow &&
+      route.screen === 'game' &&
+      colorsNow.id !== route.id &&
+      clueSwapGame &&
+      route.id === clueSwapGame
+    ) {
+      colorsNow.id = route.id;
+    }
   });
-}
+  return next(...args);
+});

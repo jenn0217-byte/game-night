@@ -34,7 +34,7 @@ const LSJ = (k, d) => ({
     Saved.set(k, JSON.stringify(o));
   },
 });
-const seenKey = LSJ('gn-qb-rec', () => ({})),
+const recordStore = LSJ('gn-qb-rec', () => ({})),
   ACHS = LSJ('gn-qb-ach', () => ({}));
 /* team colors */
 const PAL = [

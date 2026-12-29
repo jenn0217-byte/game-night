@@ -1482,22 +1482,16 @@ turnCanvasGames.tanks = {
 
 /* end of the engine that the big screen shares */
 /* let the shot land and the YOU WON! banner show before the app's result card */
-window.holdResultCard = game => {
-  try {
-    const state = turnCanvas.S;
-    return (
-      game &&
-      game.type === 'tanks' &&
-      state &&
-      turnCanvas.id === game.id &&
-      (!!state.play ||
-        (state.landT && performance.now() - state.landT < 1800) ||
-        (state.boomT && performance.now() - state.boomT < 3000))
-    );
-  } catch (_) {
-    return false;
-  }
-};
+holdResultCard('tanks', game => {
+  const state = turnCanvas.S;
+  return (
+    state &&
+    turnCanvas.id === game.id &&
+    (!!state.play ||
+      (state.landT && performance.now() - state.landT < 1800) ||
+      (state.boomT && performance.now() - state.boomT < 3000))
+  );
+});
 RULES['tanks'] = [
   'Three hits wins',
   'Drag around your tank to aim.',

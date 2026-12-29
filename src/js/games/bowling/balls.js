@@ -91,7 +91,7 @@ function bowlBallSprite(col0, refl) {
 /* shop ball designs, always in the bowler's colour so you can tell whose ball it is */
 function bowlDesign(ctx, dz, col, x, y, r, size) {
   let k = 7;
-  const randomInt = () => {
+  const random = () => {
     k = (k * 16807) % 2147483647;
     return k / 2147483647;
   };
@@ -112,14 +112,14 @@ function bowlDesign(ctx, dz, col, x, y, r, size) {
     for (let i = 0; i < 40; i++) {
       ctx.fillStyle = i % 5 ? '#fff' : '#FFE27A';
       ctx.beginPath();
-      ctx.arc(randomInt() * size, randomInt() * size, 0.6 + randomInt() * 1.8, 0, 7);
+      ctx.arc(random() * size, random() * size, 0.6 + random() * 1.8, 0, 7);
       ctx.fill();
     }
   } else if (dz === 'disco') {
     const s = size / 9;
     for (let i = 0; i < 9; i++)
       for (let j = 0; j < 9; j++) {
-        const v = randomInt();
+        const v = random();
         ctx.fillStyle = v < 0.25 ? '#fff' : v < 0.6 ? col : v < 0.85 ? '#C9CED8' : '#8A90A6';
         ctx.fillRect(i * s + 0.8, j * s + 0.8, s - 1.6, s - 1.6);
       }

@@ -26,15 +26,15 @@ window.dominoTable = function () {
       }
     };
     let fitHeight = Saved.json('gn-mt-fh', null); // last fitted height + bottom padding of the table area, per screen size
-    const view = trainGame.view;
-    trainGame.view = function (game) {
+
+    addStep(trainGame, 'view', (next, ...args) => {
       if (!ui.g.mtAR) {
         attempt(() => {
           const v = +Saved.get(savedKey());
           if (v > 0.2 && v < 12) ui.g.mtAR = v;
         });
       }
-      let h = view.apply(this, arguments);
+      let h = next(...args);
       /*
        * write the size the game's own fit is about to set straight into the markup, so after finds
        * nothing to change and the page is laid out once, not three times
@@ -66,10 +66,10 @@ window.dominoTable = function () {
             .replace('<div class="mttable">', '<div class="mttable" style="touch-action: none;">');
       });
       return h;
-    };
-    const after = trainGame.after;
-    trainGame.after = function (game) {
-      const r = after.apply(this, arguments);
+    });
+
+    addStep(trainGame, 'after', (next, ...args) => {
+      const r = next(...args);
       requestAnimationFrame(fitTitle);
       attempt(() => {
         if (ui.g.mtAR) Saved.set(savedKey(), String(ui.g.mtAR.toFixed(4)));
@@ -94,7 +94,7 @@ window.dominoTable = function () {
         }
       });
       return r;
-    };
+    });
   }
 };
 setTimeout(() => {
@@ -165,14 +165,8 @@ window.mexicanTrainRails = function () {
       lastRound: renderer,
     };
   };
-  const view = trainGame.view;
-  trainGame.view = function (game) {
-    try {
-      return vw.apply(this, arguments);
-    } finally {
-    }
-  };
-  const vw = function (game) {
+  addStep(trainGame, 'view', (next, ...args) => {
+    const [game] = args;
     /* remember where the camera was, so the new view can ease from there */
     try {
       const element = document.querySelector('#view .mtzw');
@@ -191,7 +185,7 @@ window.mexicanTrainRails = function () {
       zoom.prev = null;
     }
     const heldNow = heldGame(game);
-    let h = view.call(this, heldNow || game, ...[].slice.call(arguments, 1));
+    let h = next(heldNow || game, ...args.slice(1));
     if (heldNow) {
       attempt(() => {
         const toast = document.getElementById('toast');
@@ -215,7 +209,7 @@ window.mexicanTrainRails = function () {
       h = h.replace(/(<div class="mtmid">[\s\S]*?<small>)[\s\S]*?(<\/small><\/div>)/, '$1' + t + '$2');
     }
     return h;
-  };
+  });
   const zoom = { id: null, prev: null };
   /* sounds on taps that were silent */
   document.addEventListener(
@@ -274,9 +268,10 @@ window.mexicanTrainRails = function () {
     },
     true,
   );
-  const after = trainGame.after;
-  trainGame.after = function (game) {
-    const r = after.apply(this, arguments);
+
+  addStep(trainGame, 'after', (next, ...args) => {
+    const [game] = args;
+    const r = next(...args);
 
     try {
       post(game);
@@ -285,7 +280,7 @@ window.mexicanTrainRails = function () {
     }
 
     return r;
-  };
+  });
   function post(game) {
     const element = document.querySelector('#view .mtwrap');
     if (!element) return;
@@ -763,9 +758,10 @@ window.mexicanTrainRails = function () {
    * the tools row: "Plan my train" is gone (the hand itself is the plan), the sort button can put
    * your own order back to sorted
    */
-  const v2 = trainGame.view;
-  trainGame.view = function (game) {
-    let h = v2.apply(this, arguments);
+
+  addStep(trainGame, 'view', (next, ...args) => {
+    const [game] = args;
+    let h = next(...args);
     attempt(() => {
       h = h.replace(/ nextp(?=[ "])/g, '');
       h = h.replace(/<i class="mtpn">\d+<\/i>/g, '').replace(/ inplan(?=[ "])/g, '');
@@ -804,7 +800,7 @@ window.mexicanTrainRails = function () {
       }
     });
     return h;
-  };
+  });
   let ignoreClicksUntil = 0;
   document.addEventListener(
     'click',
@@ -1382,7 +1378,7 @@ window.dominoScores = function () {
     cardOpen = on;
   }).observe(body, { childList: true });
   attempt(() =>
-    Reactions.hold('mtrain', game => !!(game && game.rend && trainSeen(game.id + '-r') !== String(game.rend.round))),
+    holdResultCard('mtrain', game => !!(game && game.rend && trainSeen(game.id + '-r') !== String(game.rend.round))),
   );
 };
 setTimeout(() => {

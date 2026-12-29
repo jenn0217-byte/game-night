@@ -377,13 +377,13 @@ D.hud = state =>
     sk = '',
     ar85 = {},
     ak = '';
-  const HEIGHT_ZONES = stageHeight => stageHeight * 0.56;
+  const horizonOf = stageHeight => stageHeight * 0.56;
   const stage = stageHeight => {
     const id = stageHeight.toFixed(1) + '|' + (ARS.k * ARS.dpr).toFixed(2);
     if (sk === id) return st85;
     sk = id;
     return (st85 = O(100, stageHeight, ctx => {
-      const hz = HEIGHT_ZONES(stageHeight);
+      const hz = horizonOf(stageHeight);
       let gradient = ctx.createLinearGradient(0, 0, 0, hz);
       gradient.addColorStop(0, '#5B3BB8');
       gradient.addColorStop(0.55, '#9A55CF');
@@ -466,7 +466,7 @@ D.hud = state =>
     }));
   };
   const tile = (H, i, j) => {
-    const hz = HEIGHT_ZONES(H),
+    const hz = horizonOf(H),
       y = v => hz + (H - hz) * Math.pow(v, 1.7),
       x = (u, v) => 50 + (u - 0.5) * (100 + 150 * Math.pow(v, 1.7));
     const a = j / 5,
@@ -572,7 +572,7 @@ D.hud = state =>
     }
   };
   const scene = (ctx, state, t, stageHeight, bf) => {
-    const hz = HEIGHT_ZONES(stageHeight),
+    const hz = horizonOf(stageHeight),
       still = reducedMotion(),
       bt = state.pick || state.res ? Math.floor(t / 520) : Math.max(0, Math.floor(state.t / state.b)),
       up = still ? 0.4 : state.pick || state.res ? 0.5 + 0.5 * Math.sin(t / 260) : Math.max(0, 1 - bf * 1.6);

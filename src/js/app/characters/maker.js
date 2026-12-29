@@ -122,7 +122,7 @@ function panel() {
   }
   return h;
 }
-function stage0() {
+function makerFigure() {
   const fz = /^(face|eyes|brows|nose|mouth|extras)$/.test(E.tab);
   return (
     fz ? svgHead(makerView(E.d), E.mood === 'happy' ? '' : E.mood, '16 6 168 190') : svgFull(E.d, E.mood)
@@ -389,7 +389,7 @@ function selectionRect(svg) {
   return svg.slice(0, lastIndex) + r + svg.slice(lastIndex);
 }
 function stage() {
-  return selectionRect(stage0());
+  return selectionRect(makerFigure());
 }
 function makerHiddenPart(tab) {
   const p = E.d || {};

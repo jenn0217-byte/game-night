@@ -243,13 +243,13 @@ window.mancalaPolish = function () {
   };
   let lastCaption = '';
   const capOf = (game, disp, anim) => {
-    const h = capOf0(game, disp, anim),
+    const h = captionFor(game, disp, anim),
       t = h.replace(/<[^>]+>/g, '');
     const nw = t !== lastCaption;
     lastCaption = t;
     return nw ? h.replace('mxcap', 'mxcap mxnew') : h;
   };
-  const capOf0 = (game, disp, anim) => {
+  const captionFor = (game, disp, anim) => {
     const opp = other(me);
     if (anim) {
       const by = sowing.by;
@@ -365,8 +365,9 @@ window.mancalaPolish = function () {
   };
 
   /* taps: the move plays at once on this phone; the save runs alongside */
-  const act = mancala.act;
-  mancala.act = async function (a, element, game) {
+
+  addStep(mancala, 'act', async (next, ...args) => {
+    const [a, element, game] = args;
     if (a === 'mancala-go') {
       if (!game || game.status !== 'active' || game.turn !== me || running(game.id)) return;
       const i = +element.dataset.i,
@@ -423,8 +424,8 @@ window.mancalaPolish = function () {
       );
       return;
     }
-    return act.apply(this, arguments);
-  };
+    return next(...args);
+  });
   mancala.start = async function () {
     await create(base('mancala', { b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0], turn: me, first: me, mv: null }));
   };
@@ -836,22 +837,13 @@ window.mancalaPolish = function () {
   }
 
   /* the character card waits for the sowing, the sweep and ~1 s of the final board */
-  const hold = game => {
-    if (!game || game.type !== 'mancala' || game.status !== 'done') return false;
+  holdResultCard('mancala', game => {
+    if (game.status !== 'done') return false;
     if (running(game.id) || (sowing && sowing.id === game.id)) return true;
     if (route.screen === 'game' && route.id === game.id && game.mv && game.mv.k > mancalaSeenKey(game.id)) return true;
     const t = endTimes[game.id];
     return !!(t && t > 1 && clock() - t < 1050);
-  };
-  const inst = () => {
-    const prev = window.holdResultCard;
-    if (prev && prev.isCopy) return;
-    const f = game => (game && game.type === 'mancala' ? hold(game) : prev ? prev(game) : false);
-    f.isCopy = 1;
-    window.holdResultCard = f;
-  };
-  inst();
-  setInterval(inst, 2000);
+  });
   /* one Play again: the board's own row waits while the card is up */
   attempt(() => {
     const view = document.getElementById('view');

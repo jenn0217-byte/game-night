@@ -74,9 +74,8 @@
     const T = G[k];
     if (!T || T.rankFits) continue;
     T.rankFits = 1;
-    const after = T.after;
-    T.after = function () {
-      const r = after ? after.apply(this, arguments) : undefined;
+    addStep(T, 'after', (next, ...args) => {
+      const r = next(...args);
       attempt(() => fitRankings());
       setTimeout(() => {
         fitRankings();
@@ -85,7 +84,7 @@
         fitRankings();
       }, 1200);
       return r;
-    };
+    });
   }
   let rt = 0;
   const re = () => {
@@ -212,7 +211,7 @@ function achCheck() {
   }
   try {
     const game = cur();
-    if (game && game.status === 'done' && window.holdResultCard && window.holdResultCard(game)) {
+    if (game && game.status === 'done' && isResultCardHeld(game)) {
       clearTimeout(window.achievementTimer);
       window.achievementTimer = setTimeout(achCheck, 700);
       return;

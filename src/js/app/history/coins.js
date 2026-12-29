@@ -15,7 +15,7 @@ const scoreOf = (e, seat) => {
  * same for everyone (picked from the date), 20 coins each, counted from on. The lists below are
  * frozen on purpose: a past day's challenges never change, so coins already earned never move.
  */
-const DAY0 = Math.round(Date.UTC(2026, 11, 1) / 864e5),
+const FIRST_DAY = Math.round(Date.UTC(2026, 11, 1) / 864e5),
   GAP = 2 * 3600e3,
   NIGHT_GAMES = 5;
 const dayNo = t => {
@@ -258,7 +258,7 @@ function calc() {
     if (item.t) {
       // daily challenges
       const dn = dayNo(item.t);
-      if (dn >= DAY0) {
+      if (dn >= FIRST_DAY) {
         const day =
           days[dn] || (days[dn] = { ch: dayCh(dn), n: 0, w: 0, rec: 0, ty: new Set(), fy: new Set(), done: [] });
         day.n++;

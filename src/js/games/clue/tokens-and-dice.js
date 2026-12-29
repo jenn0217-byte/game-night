@@ -57,12 +57,12 @@ function clueBoard(game, reach) {
 /* token spots in board units: pawns sit low in a room, weapons sit just under the name plaque */
 function clueTokens(game) {
   const owner = s => P.find(p => game.who && game.who[p] === s);
-  const goPlain = game.status === 'active' && !game.pending ? myPawn(game, game.turn) : null;
+  const pawnToMove = game.status === 'active' && !game.pending ? myPawn(game, game.turn) : null;
   return `<div class="ctoks">${Object.keys(game.tok)
     .map(s => {
       const o = owner(s),
         i = +s.slice(1);
-      return `<div class="cpw k${i}${o ? ' own' : ''}${o && game.chm ? ' chown' : ''}${s === goPlain ? ' go' : ''}${o && isOut(game, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PLAYER_COLORS[o] : ''}"><i>${markedPiece('tk-' + s, o ? (game.chm ? `<span class="chava">${CH.mini(o)}</span>` : initialHtml(o)) : cluePawn(SUS_COL[i]))}</i></div>`;
+      return `<div class="cpw k${i}${o ? ' own' : ''}${o && game.chm ? ' chown' : ''}${s === pawnToMove ? ' go' : ''}${o && isOut(game, o) ? ' out' : ''}" id="ctk-${s}" style="--c:${SUS_COL[i]}${o ? ';--pc:' + PLAYER_COLORS[o] : ''}"><i>${markedPiece('tk-' + s, o ? (game.chm ? `<span class="chava">${CH.mini(o)}</span>` : initialHtml(o)) : cluePawn(SUS_COL[i]))}</i></div>`;
     })
     .join('')}${Object.keys(game.wpn || {})
     .map(w => `<div class="cwp" id="ctk-${w}">${markedPiece('wp-' + w, weaponGlyph(+w.slice(1), game))}</div>`)

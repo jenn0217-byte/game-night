@@ -529,19 +529,15 @@ botEngine.unsync = function () {
   }
   document.body.classList.remove('vbon');
 };
-{
-  const setNames = store.setNames,
-    setChar = store.setChar;
-  store.setNames = function (n) {
-    botEngine.unsync();
-    if (n) n = { ...n, ...names, ...n };
-    return setNames.apply(this, arguments);
-  };
-  store.setChar = function () {
-    botEngine.unsync();
-    return setChar.apply(this, arguments);
-  };
-}
+addStep(store, 'setNames', (next, n) => {
+  botEngine.unsync();
+  if (n) n = { ...n, ...names, ...n };
+  return next(n);
+});
+addStep(store, 'setChar', (next, ...args) => {
+  botEngine.unsync();
+  return next(...args);
+});
 
 /* acting as the bot */
 botEngine.ug = id => botEngine.ugs[id] || (botEngine.ugs[id] = {});
@@ -729,44 +725,38 @@ botEngine.memo = (game, seat) => {
 );
 
 /* the practice hand-off never swaps to the bot's seat: the bot plays it */
-{
-  around(practiceHandoff, (next, ...args) => {
-    const g = botEngine.cur();
-    if (g) {
-      clearTimeout(practiceTimer);
-      botEngine.tick();
-      return;
-    }
-    return next(...args);
+around(practiceHandoff, (next, ...args) => {
+  const g = botEngine.cur();
+  if (g) {
+    clearTimeout(practiceTimer);
+    botEngine.tick();
+    return;
+  }
+  return next(...args);
+});
+around(render, next => {
+  if (botEngine.quiet) return;
+  attempt(() => botEngine.sync());
+  const out = next();
+  attempt(() => {
+    if (!botEngine.tPend && !botEngine.busy && botEngine.cur()) botEngine.tick();
   });
-}
-{
-  around(render, next => {
-    if (botEngine.quiet) return;
-    attempt(() => botEngine.sync());
-    const out = next();
-    attempt(() => {
-      if (!botEngine.tPend && !botEngine.busy && botEngine.cur()) botEngine.tick();
-    });
-    return out;
-  });
-}
+  return out;
+});
 
 /* starting a bot game */
-{
-  around(create, async (next, ...args) => {
-    const [doc] = args;
-    attempt(() => {
-      const c = cur();
-      if (botEngine.pend && doc && doc.type === botEngine.pend.k) {
-        doc.bot = { seat: other(me), lvl: botEngine.pend.lvl };
-        botEngine.pend = null;
-        botEngine.enter();
-      } else if (practice && botEngine.on(c) && doc && doc.type === c.type && !doc.bot) doc.bot = { ...c.bot };
-    });
-    return next(...args);
+around(create, async (next, ...args) => {
+  const [doc] = args;
+  attempt(() => {
+    const c = cur();
+    if (botEngine.pend && doc && doc.type === botEngine.pend.k) {
+      doc.bot = { seat: other(me), lvl: botEngine.pend.lvl };
+      botEngine.pend = null;
+      botEngine.enter();
+    } else if (practice && botEngine.on(c) && doc && doc.type === c.type && !doc.bot) doc.bot = { ...c.bot };
   });
-}
+  return next(...args);
+});
 botEngine.enter = function () {
   if (practice) return;
   botEngine.ls('gn-vb-auto', '1');

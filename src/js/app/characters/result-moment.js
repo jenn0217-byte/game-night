@@ -61,7 +61,7 @@ window.KeptPictures = (() => {
   };
 })();
 window.DanceSteps = (() => {
-  const SLOT_GROUPS = {
+  const MOVES = {
       g: [12, 'grin'],
       a: [9, 'grin'],
       a2: [8.5, ''],
@@ -78,7 +78,7 @@ window.DanceSteps = (() => {
       m: [13, 'oh'],
       w: [15, 'grin'],
     },
-    ALL = Object.keys(SLOT_GROUPS),
+    ALL = Object.keys(MOVES),
     by = new Map();
   let gamePlayers = null,
     emo = null,
@@ -119,7 +119,7 @@ window.DanceSteps = (() => {
     for (const n of names) {
       if (options.im[n]) continue;
       const L = gamePlayers.look(ch),
-        [sl, mo] = SLOT_GROUPS[n];
+        [sl, mo] = MOVES[n];
       if (mo) L.mouth = mo;
       options.im[n] = await gamePlayers.snapshotSoon(
         { c3: L },
@@ -521,7 +521,7 @@ function resultMoment(game) {
       (game.updatedAt || 0) < LAUNCH
     )
       return;
-    if (window.holdResultCard && window.holdResultCard(game)) {
+    if (isResultCardHeld(game)) {
       setTimeout(
         () => {
           resultMoment(games.find(x => x.id === game.id) || game);
@@ -659,13 +659,13 @@ function quietResult(game) {
     return false;
   }
 }
-const shopImages = {};
+const figureImages = {};
 function img(p, mood) {
   const c = get(p),
     k = p + '|' + (mood || '') + '|' + JSON.stringify(c) + '|' + (window.C3D ? C3D.ver : 0);
-  let e = shopImages[k];
+  let e = figureImages[k];
   if (!e) {
-    e = shopImages[k] = new Image();
+    e = figureImages[k] = new Image();
     e.src =
       'data:image/svg+xml;charset=utf-8,' +
       encodeURIComponent(svgBust(seas(c), mood || '').replace('<svg ', '<svg width="264" height="264" '));
@@ -718,9 +718,9 @@ return {
     const skin = SKIN[parts.skin],
       hairColor = HAIR_COLORS[parts.hc],
       ex = earSide(parts),
-      botEngine = '<svg viewBox="14 2 172 194" xmlns="http://www.w3.org/2000/svg">';
+      figureStart = '<svg viewBox="14 2 172 194" xmlns="http://www.w3.org/2000/svg">';
     const backHead =
-      botEngine +
+      figureStart +
       hairBack(parts, hairColor) +
       face(parts, skin) +
       `<circle cx="${100 - ex}" cy="120" r="12" fill="${skin}"/><circle cx="${100 + ex}" cy="120" r="12" fill="${skin}"/>` +

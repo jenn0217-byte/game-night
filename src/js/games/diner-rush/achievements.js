@@ -155,26 +155,23 @@ const starBar = P => {
     h += `<small style="display:block;margin-top:4px;color:#6C6A78;font-weight:700">New guest at ${nx[1]} stars: ${nx[2].toLowerCase()}</small>`;
   return h + '</div>';
 };
-{
-  const pk1 = window.dinerMenu.picker;
-  window.dinerMenu.picker = mode => {
-    DinerBackup.ask();
-    const progress = dinerProgress();
-    if (g13(progress)) {
-      gate(progress);
-      save(progress);
-    } else {
-      const u0 = (progress.solo || {}).u,
-        wait = (progress.solo || {}).wait;
-      gate(progress);
-      if (progress.solo && (progress.solo.u !== u0 || progress.solo.wait !== wait)) save(progress);
-    }
-    const h = pk1(mode);
-    if ((mode || 'solo') !== 'solo') return h;
-    const i = h.indexOf('<div class="dnscr">');
-    return i < 0 ? starBar(dinerProgress()) + h : h.slice(0, i + 19) + starBar(dinerProgress()) + h.slice(i + 19);
-  };
-}
+addStep(dinerMenu, 'picker', (next, mode) => {
+  DinerBackup.ask();
+  const progress = dinerProgress();
+  if (g13(progress)) {
+    gate(progress);
+    save(progress);
+  } else {
+    const u0 = (progress.solo || {}).u,
+      wait = (progress.solo || {}).wait;
+    gate(progress);
+    if (progress.solo && (progress.solo.u !== u0 || progress.solo.wait !== wait)) save(progress);
+  }
+  const h = next(mode);
+  if ((mode || 'solo') !== 'solo') return h;
+  const i = h.indexOf('<div class="dnscr">');
+  return i < 0 ? starBar(dinerProgress()) + h : h.slice(0, i + 19) + starBar(dinerProgress()) + h.slice(i + 19);
+});
 
 /* shop: equipment rows */
 const MARK13 =
@@ -197,11 +194,9 @@ const equipmentRows = () => {
   return h;
 };
 {
-  const diner = G.diner,
-    view = diner.view,
-    act = diner.act;
-  diner.view = function (game) {
-    let h = view.call(this, game);
+  const diner = G.diner;
+  addStep(diner, 'view', (next, game) => {
+    let h = next(game);
     attempt(() => {
       if (dinerUi.shop && typeof h === 'string' && h.includes('dnshopo')) {
         const lastIndex = h.lastIndexOf(MARK13);
@@ -209,8 +204,8 @@ const equipmentRows = () => {
       }
     });
     return h;
-  };
-  diner.act = async function (action, element, game) {
+  });
+  addStep(diner, 'act', async (next, action, element, game) => {
     if (action === 'diner-eq') {
       if (dinerUi.shop && performance.now() - (dinerUi.shop.at || 0) < 450) return;
       const progress = dinerProgress(),
@@ -235,7 +230,7 @@ const equipmentRows = () => {
       return;
     }
     if (action === 'diner-buy' || action === 'diner-free') {
-      const r = await act.call(this, action, element, game);
+      const r = await next(action, element, game);
       attempt(() => {
         const progress = dinerProgress(),
           got = achGive(progress);
@@ -266,7 +261,7 @@ const equipmentRows = () => {
     };
     if (action === 'diner-go' && lockMsg(+element.dataset.l)) return;
     if (action === 'diner-shopgo' && dinerUi.shop && lockMsg(dinerUi.shop.lv)) return;
-    return act.call(this, action, element, game);
-  };
+    return next(action, element, game);
+  });
 }
 /* levels 11-12, her upgrade catalog paid in stars, shared restaurant upgrades in Together */

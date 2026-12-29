@@ -158,12 +158,12 @@ function buildEdge(race, view, track, root, theme) {
     }
   }
   try {
-    buildEdge2(race, view, track, root, theme, room, random);
+    buildEdgeProps(race, view, track, root, theme, room, random);
   } catch (error) {
     console.warn('kv3 edge2', error);
   }
 }
-function buildEdge2(race, X, track, root, theme, room, random) {
+function buildEdgeProps(race, X, track, root, theme, room, random) {
   const segs = race.segs,
     segmentCount = race.N,
     spot = tmpAt(),

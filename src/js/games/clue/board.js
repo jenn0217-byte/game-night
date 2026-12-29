@@ -24,37 +24,30 @@ function clueStretchNow() {
   return clueStretch;
 }
 /* 1: in Clue a toast is shown in the status pill (one status spot) */
-{
-  around(toast, (next, ...args) => {
-    const [m] = args;
-    try {
-      const game = cur();
-      if (
-        game &&
-        game.type === 'clue' &&
-        route.screen === 'game' &&
-        document.querySelector('#view .gp-clue .gp-pill')
-      ) {
-        ui.g.kqTip = { m: String(m), u: Date.now() + 2600 };
-        clearTimeout(clueTipTimer);
-        /*
-         * the pill is patched in place (no extra render in the tap / hand-off task); the view draws
-         * the same markup until it expires
-         */
-        const element = document.querySelector('#view .gp-clue .gp-pill');
-        if (element) element.innerHTML = '<span class="kqtip">' + esc(ui.g.kqTip.m) + '</span>';
-        clueTipTimer = setTimeout(() => {
-          const game = cur();
-          if (game && game.type === 'clue' && route.screen === 'game' && ui.g.kqTip) render();
-        }, 2650);
-        return;
-      }
-    } catch (error) {
-      report(error);
+around(toast, (next, ...args) => {
+  const [m] = args;
+  try {
+    const game = cur();
+    if (game && game.type === 'clue' && route.screen === 'game' && document.querySelector('#view .gp-clue .gp-pill')) {
+      ui.g.kqTip = { m: String(m), u: Date.now() + 2600 };
+      clearTimeout(clueTipTimer);
+      /*
+       * the pill is patched in place (no extra render in the tap / hand-off task); the view draws
+       * the same markup until it expires
+       */
+      const element = document.querySelector('#view .gp-clue .gp-pill');
+      if (element) element.innerHTML = '<span class="kqtip">' + esc(ui.g.kqTip.m) + '</span>';
+      clueTipTimer = setTimeout(() => {
+        const game = cur();
+        if (game && game.type === 'clue' && route.screen === 'game' && ui.g.kqTip) render();
+      }, 2650);
+      return;
     }
-    return next(...args);
-  });
-}
+  } catch (error) {
+    report(error);
+  }
+  return next(...args);
+});
 /* 7: small plate at the top edge of the room (plate units are screen-proportional: the plate group is counter-scaled) */
 /* 6: every token in a room gets its own cell of a grid under the plate (sizes are the on-screen token sizes) */
 function clueSpots(game) {
@@ -181,12 +174,12 @@ function clueFitNeeded(element) {
   if (document.documentElement.scrollHeight - innerHeight > 0) return true;
   const rect = mid.getBoundingClientRect(),
     W = BOARD_COLUMNS * CELL_UNIT + BOARD_PADDING * 2,
-    wideHeight = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2,
+    boardHeight = BOARD_ROWS * CELL_UNIT + BOARD_PADDING * 2,
     F = clueFitMeasure(rect.width, rect.height - (element.querySelector(':scope>.gp-bot') ? 0 : 96)),
     sy = Math.abs(F.sy - clueStretch) <= 0.03 ? clueStretch : F.sy;
   return (
     Math.abs(Math.floor(W * F.k) - parseFloat(bw.style.width || 0)) > 1.5 ||
-    Math.abs(Math.floor(wideHeight * F.k * sy) - parseFloat(bw.style.height || 0)) > 1.5 ||
+    Math.abs(Math.floor(boardHeight * F.k * sy) - parseFloat(bw.style.height || 0)) > 1.5 ||
     mid.boardFit !== F.m
   );
 }
@@ -697,8 +690,8 @@ function clueAccuseArm(game, accusation) {
 }
 /* the landed dice sit on the centre block */
 {
-  const startTime = instead(clueTumble, function (element) {
-    startTime(element);
+  around(clueTumble, (next, element) => {
+    next(element);
     try {
       const box = element.querySelector('.gp-mid>.kq-roll:last-child'),
         roll = clueRoll;
@@ -799,35 +792,31 @@ function clueFitMeasure(iw, ih) {
   const sf = Math.floor(((ih - 6) / (H * k)) * 50) / 50;
   return { k, sy: Math.max(1, Math.min(CLUE_MAX_STRETCH, sf)), m: 'f' };
 }
-{
-  around(clueFit, (next, ...args) => {
-    const r = next(...args);
-    const K = clueLastScale;
-    if (K && K.k) {
-      const fs = clueFontFor(K.k);
-      if (Math.abs(fs - clueFontSize) > 0.05) {
-        clueFontSize = fs;
-        requestAnimationFrame(() => {
-          const game = cur();
-          if (game && game.type === 'clue' && route.screen === 'game') render();
-        });
-      }
+around(clueFit, (next, ...args) => {
+  const r = next(...args);
+  const K = clueLastScale;
+  if (K && K.k) {
+    const fs = clueFontFor(K.k);
+    if (Math.abs(fs - clueFontSize) > 0.05) {
+      clueFontSize = fs;
+      requestAnimationFrame(() => {
+        const game = cur();
+        if (game && game.type === 'clue' && route.screen === 'game') render();
+      });
     }
-    return r;
-  });
-}
-{
-  around(clueArt, (next, game) => {
-    const k0 = 'v4:' + (game.theme || 'manor') + ':' + clueStretchNow() + ':' + game.cats.r.join('|');
-    const k1 = k0 + ':f' + clueFontSize;
-    if (CLUE_ART[k1]) return CLUE_ART[k1];
-    delete CLUE_ART[k0];
-    const h = next(game);
-    delete CLUE_ART[k0];
-    CLUE_ART[k1] = h;
-    return h;
-  });
-}
+  }
+  return r;
+});
+around(clueArt, (next, game) => {
+  const k0 = 'v4:' + (game.theme || 'manor') + ':' + clueStretchNow() + ':' + game.cats.r.join('|');
+  const k1 = k0 + ':f' + clueFontSize;
+  if (CLUE_ART[k1]) return CLUE_ART[k1];
+  delete CLUE_ART[k0];
+  const h = next(game);
+  delete CLUE_ART[k0];
+  CLUE_ART[k1] = h;
+  return h;
+});
 /* picker labels: soft hyphens in long single words */
 const clueSoftUpdate = { Candlestick: 'Candle­stick', Conservatory: 'Conserv­atory' };
 const softClueUpdate = n =>
@@ -839,44 +828,39 @@ const softClueUpdate = n =>
         (w.length >= 10 ? w.slice(0, Math.ceil(w.length * 0.55)) + '­' + w.slice(Math.ceil(w.length * 0.55)) : w),
     )
     .join(' ');
-{
-  around(cluePickRow, (next, ...args) => {
-    let h = next(...args);
-    attempt(() => (h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + softClueUpdate(t) + '</small>')));
-    return h;
-  });
-}
+around(cluePickRow, (next, ...args) => {
+  let h = next(...args);
+  attempt(() => (h = h.replace(/<small>([^<]*)<\/small>/g, (m, t) => '<small>' + softClueUpdate(t) + '</small>')));
+  return h;
+});
 /* after every render: reveal start time, mood timer, help fade, presence */
-{
-  const after = G.clue.after;
-  G.clue.after = function (game) {
-    const r = after.apply(this, arguments);
+addStep(G.clue, 'after', (next, ...args) => {
+  const [game] = args;
+  const r = next(...args);
+  attempt(() => {
+    const element = document.querySelector('#view>.creveal');
+    if (element && !element.firstSeenAt) element.firstSeenAt = performance.now();
+    clueMoodTimer(game);
     attempt(() => {
-      const element = document.querySelector('#view>.creveal');
-      if (element && !element.firstSeenAt) element.firstSeenAt = performance.now();
-      clueMoodTimer(game);
-      attempt(() => {
-        const element = document.querySelector('#view .gp-clue');
-        if (element && element.style.getPropertyValue('--kqpc') !== PLAYER_COLORS[me])
-          element.style.setProperty('--kqpc', PLAYER_COLORS[me]);
-      });
-      const box = document.querySelector('#view>.gp-sheet.kqhelp');
-      if (box) {
-        const cue = () => {
-          const more =
-            box.scrollHeight > box.clientHeight + 2 && box.scrollTop + box.clientHeight < box.scrollHeight - 6;
-          box.classList.toggle('kqmore', more);
-        };
-        if (!box.cueGiven) {
-          box.cueGiven = 1;
-          box.addEventListener('scroll', cue, { passive: true });
-        }
-        cue();
-      }
+      const element = document.querySelector('#view .gp-clue');
+      if (element && element.style.getPropertyValue('--kqpc') !== PLAYER_COLORS[me])
+        element.style.setProperty('--kqpc', PLAYER_COLORS[me]);
     });
-    return r;
-  };
-}
+    const box = document.querySelector('#view>.gp-sheet.kqhelp');
+    if (box) {
+      const cue = () => {
+        const more = box.scrollHeight > box.clientHeight + 2 && box.scrollTop + box.clientHeight < box.scrollHeight - 6;
+        box.classList.toggle('kqmore', more);
+      };
+      if (!box.cueGiven) {
+        box.cueGiven = 1;
+        box.addEventListener('scroll', cue, { passive: true });
+      }
+      cue();
+    }
+  });
+  return r;
+});
 /* a dotted route from the pawn to the pressed target */
 {
   around(cluePreviewPaint, (next, ...args) => {

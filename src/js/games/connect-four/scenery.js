@@ -50,7 +50,7 @@ window.connectFourClouds = function () {
     boardState.ownSent = true;
     /* its own SENT pill in the HUD; no second white "Sent" pill on top */
     attempt(() => (LAYOUT.c4 = {})); // the game fits itself; the shared fitter only forced an extra layout
-    const win0 = {};
+    const wonAt = {};
 
     boardState.afterFit = function (game) {
       const r = boardState.afterView(...arguments);
@@ -74,7 +74,7 @@ window.connectFourClouds = function () {
           if (element) element.classList.toggle('c4altbg', blue);
         }
       });
-      if (game && game.status === 'done' && !win0[game.id]) win0[game.id] = performance.now();
+      if (game && game.status === 'done' && !wonAt[game.id]) wonAt[game.id] = performance.now();
       return r;
     };
     /* (r3 #1, #4) the result pill waits for the winning disc to land; the landing frame gets its own "connect" sting and buzz */
@@ -110,10 +110,10 @@ window.connectFourClouds = function () {
     };
     /* the character card waits until the last disc has landed and the winning four has been on screen ~1.4 s */
     attempt(() => {
-      Reactions.hold('c4', game => {
+      holdResultCard('c4', game => {
         if (!game || game.status !== 'done' || route.screen !== 'game' || route.id !== game.id) return false;
         if (ui.g.c4anim) return true;
-        const t = win0[game.id];
+        const t = wonAt[game.id];
         return !t || performance.now() - t < 1400;
       });
       const tick = () => {
@@ -123,8 +123,8 @@ window.connectFourClouds = function () {
             game &&
             game.type === 'c4' &&
             game.status === 'done' &&
-            win0[game.id] &&
-            performance.now() - win0[game.id] < 2600
+            wonAt[game.id] &&
+            performance.now() - wonAt[game.id] < 2600
           )
             setTimeout(() => {
               window.syncCharacterRow?.();

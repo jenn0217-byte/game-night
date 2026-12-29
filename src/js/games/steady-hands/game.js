@@ -253,7 +253,7 @@ function playSurgerySound(kind) {
   }
 }
 function surgeryGeo() {
-  const o = surgeryGeo0(),
+  const o = surgeryFullView(),
     camera = surgeryView.cam;
   return camera && camera.s > 1.001
     ? { k: o.k * camera.s, ox: o.ox * camera.s + camera.x, oy: o.oy * camera.s + camera.y }
@@ -263,7 +263,7 @@ function surgeryCam(state, game, dt, time) {
   const view = surgeryView,
     width = view.W,
     height = view.H,
-    o = surgeryGeo0(),
+    o = surgeryFullView(),
     camera = view.cam || (view.cam = { s: 1, x: 0, y: 0, q: 0, fx: 50, fy: 75 }),
     act = game.card && game.status === 'active' ? game.card.i : null,
     replay = state.rp,
@@ -486,7 +486,7 @@ function surgeryAt(P, q) {
   }
   return P[0];
 }
-function surgeryGeo0() {
+function surgeryFullView() {
   const width = surgeryView.W,
     height = surgeryView.H,
     avail = height - SURGERY_KEYS.top - SURGERY_KEYS.tray - 6,
@@ -676,10 +676,10 @@ function surgeryShape(ctx, ailment, mode, sc) {
 }
 /* the patient is a modelled teddy bear; the old drawing is used until (or if) the picture can't load */
 let surgeryBear = null,
-  surgeryBear0 = 0;
+  surgeryBearFailed = 0;
 const SURGERY_BEAR = () => {
   const u = (window.GameArt || {}).op_bear;
-  if (!u || surgeryBear0) return null;
+  if (!u || surgeryBearFailed) return null;
   if (!surgeryBear) {
     const rd = () => {
       surgeryView.ck = '';
@@ -688,7 +688,7 @@ const SURGERY_BEAR = () => {
     surgeryBear = new Image();
     surgeryBear.onload = rd;
     surgeryBear.onerror = () => {
-      surgeryBear0 = 1;
+      surgeryBearFailed = 1;
       rd();
     };
     surgeryBear.src = u;
@@ -698,7 +698,7 @@ const SURGERY_BEAR = () => {
 function surgeryPatient(ctx) {
   const B = SURGERY_BEAR();
   if (!B) {
-    surgeryPatient0(ctx);
+    drawPlainPatient(ctx);
     return;
   }
   if (!B.complete || !B.naturalWidth) return;
@@ -709,7 +709,7 @@ function surgeryPatient(ctx) {
   ctx.drawImage(B, 0, 0, 100, 150);
   ctx.restore();
 }
-function surgeryPatient0(ctx) {
+function drawPlainPatient(ctx) {
   const outline = '#3A1E10',
     skin = '#FFCFA6',
     SKD = '#F0AE82';
@@ -998,7 +998,7 @@ function surgeryBoard(width, height, dpr) {
   canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext('2d');
   if (!ctx) return canvas;
-  const { k, ox, oy } = surgeryGeo0();
+  const { k, ox, oy } = surgeryFullView();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   /* room: cyan tiles behind */
   ctx.fillStyle = '#CFF1F1';
@@ -1236,8 +1236,8 @@ function surgeryFrame(state, game) {
     mine = game.status === 'active' && game.turn === me;
   /* nose: lights up red on a buzz */
   const noseBuzz = bz >= 0 && bz < 700;
-  const BOARD_ROWS = !!SURGERY_BEAR(),
-    noseY = BOARD_ROWS ? 24 : 28.5;
+  const hasBear = !!SURGERY_BEAR(),
+    noseY = hasBear ? 24 : 28.5;
   if (noseBuzz) {
     const gradient = ctx.createRadialGradient(50, noseY, 1, 50, noseY, 16);
     gradient.addColorStop(0, 'rgba(255,40,40,.75)');
@@ -1247,14 +1247,14 @@ function surgeryFrame(state, game) {
     ctx.arc(50, noseY, 16, 0, 7);
     ctx.fill();
   }
-  if (!BOARD_ROWS || noseBuzz) {
+  if (!hasBear || noseBuzz) {
     const gradient = ctx.createRadialGradient(48.6, noseY - 1.5, 0.5, 50, noseY, 5);
     gradient.addColorStop(0, noseBuzz ? '#FFE0E0' : '#FF8A8E');
     gradient.addColorStop(0.35, noseBuzz ? '#FF3030' : '#E3242B');
     gradient.addColorStop(1, noseBuzz ? '#C00000' : '#9E1015');
     ctx.fillStyle = gradient;
     ctx.beginPath();
-    ctx.ellipse(50, noseY, BOARD_ROWS ? 3.7 : 4.6, BOARD_ROWS ? 2.7 : 4.6, 0, 0, 7);
+    ctx.ellipse(50, noseY, hasBear ? 3.7 : 4.6, hasBear ? 2.7 : 4.6, 0, 0, 7);
     ctx.fill();
     ctx.strokeStyle = '#3A1E10';
     ctx.lineWidth = 0.9;
@@ -1265,7 +1265,7 @@ function surgeryFrame(state, game) {
     ctx.fill();
   }
   /* pieces sitting in their cavities */
-  const T9 = surgeryTolerance(surgeryGeo0().k),
+  const T9 = surgeryTolerance(surgeryFullView().k),
     replay = state.rp,
     replayTime = replay ? time - replay.t0 : 0;
   let rt = null;
@@ -1679,7 +1679,7 @@ function surgeryBind(element) {
     event.preventDefault();
     const p = surgeryPoint(event),
       ailment = AIL[game.card.i],
-      tol = surgeryTolerance(surgeryGeo0().k),
+      tol = surgeryTolerance(surgeryFullView().k),
       x = p.x + state.drag.ox,
       y = p.y + state.drag.oy,
       end = ailment.p[ailment.p.length - 1],

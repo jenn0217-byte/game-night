@@ -223,7 +223,7 @@ function hoopBackground(wp, hp, height) {
   const geometry = hoopGeo(height),
     seam = geometry.seam;
   let seed = 7;
-  const randomInt = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   /* brick wall */
   ctx.fillStyle = '#6E2A1C';
   ctx.fillRect(0, 0, 100, seam);
@@ -234,9 +234,9 @@ function hoopBackground(wp, hp, height) {
     const y = r * brickHeight,
       off = r % 2 ? -brickWidth / 2 : 0;
     for (let x = off - brickWidth; x < 100 + brickWidth; x += brickWidth) {
-      const hue = 6 + randomInt() * 9,
-        sat = 46 + randomInt() * 16,
-        lit = 31 + randomInt() * 11;
+      const hue = 6 + random() * 9,
+        sat = 46 + random() * 16,
+        lit = 31 + random() * 11;
       ctx.fillStyle = `hsl(${hue},${sat}%,${lit}%)`;
       const bx = x + mo / 2,
         by = y + mo / 2,
@@ -252,23 +252,13 @@ function hoopBackground(wp, hp, height) {
       ctx.fillRect(bx, by, ww, hh);
       for (let k = 0; k < 12; k++) {
         ctx.fillStyle =
-          randomInt() < 0.55
-            ? `rgba(30,5,0,${0.12 + randomInt() * 0.2})`
-            : `rgba(255,200,170,${0.06 + randomInt() * 0.12})`;
-        ctx.fillRect(bx + randomInt() * ww, by + randomInt() * hh, 0.2 + randomInt() * 0.5, 0.15 + randomInt() * 0.3);
+          random() < 0.55 ? `rgba(30,5,0,${0.12 + random() * 0.2})` : `rgba(255,200,170,${0.06 + random() * 0.12})`;
+        ctx.fillRect(bx + random() * ww, by + random() * hh, 0.2 + random() * 0.5, 0.15 + random() * 0.3);
       }
-      if (randomInt() < 0.15) {
+      if (random() < 0.15) {
         ctx.fillStyle = 'rgba(20,0,0,.2)';
         ctx.beginPath();
-        ctx.ellipse(
-          bx + randomInt() * ww,
-          by + randomInt() * hh,
-          0.8 + randomInt() * 1.6,
-          0.4 + randomInt() * 0.7,
-          0,
-          0,
-          7,
-        );
+        ctx.ellipse(bx + random() * ww, by + random() * hh, 0.8 + random() * 1.6, 0.4 + random() * 0.7, 0, 0, 7);
         ctx.fill();
       }
     }
@@ -304,20 +294,20 @@ function hoopBackground(wp, hp, height) {
     ctx.closePath();
   };
   const span = 118,
-    PACK_WORDS = 7.2;
+    plankWidth = 7.2;
   const planks = stain => {
     for (let i = -60; i < 60; i++) {
-      const x0 = i * PACK_WORDS;
-      const tone = randomInt();
-      quad(x0, x0 + PACK_WORDS, floorStart, floorEnd);
+      const x0 = i * plankWidth;
+      const tone = random();
+      quad(x0, x0 + plankWidth, floorStart, floorEnd);
       ctx.fillStyle = stain
         ? `hsl(${5 + tone * 6},${56 + tone * 12}%,${44 + tone * 8}%)`
         : `hsl(${24 + tone * 8},${40 + tone * 10}%,${77 + tone * 7}%)`;
       ctx.fill();
-      let depth = floorStart + randomInt() * 0.05;
+      let depth = floorStart + random() * 0.05;
       while (depth < floorEnd) {
-        const s2 = Math.min(floorEnd, depth + 0.1 + randomInt() * 0.22);
-        quad(x0, x0 + PACK_WORDS, depth, s2);
+        const s2 = Math.min(floorEnd, depth + 0.1 + random() * 0.22);
+        quad(x0, x0 + plankWidth, depth, s2);
         const a = floorPoint(0, depth)[1],
           b = floorPoint(0, s2)[1],
           gradient = ctx.createLinearGradient(0, a, 0, b);
@@ -326,7 +316,7 @@ function hoopBackground(wp, hp, height) {
         ctx.fillStyle = gradient;
         ctx.fill();
         const p0 = floorPoint(x0, s2),
-          p1 = floorPoint(x0 + PACK_WORDS, s2);
+          p1 = floorPoint(x0 + plankWidth, s2);
         ctx.strokeStyle = stain ? 'rgba(70,10,0,.35)' : 'rgba(120,70,45,.3)';
         ctx.lineWidth = 0.14;
         ctx.beginPath();
@@ -534,11 +524,11 @@ function hoopBallSprite() {
   ctx.fillStyle = '#E06A1A';
   ctx.fillRect(0, 0, size, size);
   let sd = 3;
-  const randomInt = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < 1600; i++) {
-    ctx.fillStyle = randomInt() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
+    ctx.fillStyle = random() < 0.6 ? 'rgba(110,40,0,.22)' : 'rgba(255,190,120,.18)';
     ctx.beginPath();
-    ctx.arc(randomInt() * size, randomInt() * size, 0.6 + randomInt() * 0.8, 0, 7);
+    ctx.arc(random() * size, random() * size, 0.6 + random() * 0.8, 0, 7);
     ctx.fill();
   }
   ctx.strokeStyle = '#140903';

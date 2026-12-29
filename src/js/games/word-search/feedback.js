@@ -32,47 +32,44 @@
   const inBeat = game =>
     !!game && game.status === 'done' && tappedAt[game.id] != null && clock() - tappedAt[game.id] < TIME_UP_MS;
   WordSearchDraw.inBeat = inBeat;
-  {
-    const tu0 = WordSearchStart.timeUp;
-    WordSearchStart.timeUp = function (game) {
-      const first = !!game && tappedAt[game.id] == null;
-      if (first) tappedAt[game.id] = clock();
-      let r;
-      attempt(() => (r = tu0 && tu0.apply(this, arguments)));
-      if (first) {
-        ui.g.wscHtml = null;
-        setTimeout(() => {
-          const go = () => {
-            attempt(() => {
-              const c = cur();
-              if (c && c.id === game.id && isWordSearchOpen(c)) {
-                ui.g.wscHtml = null;
-                if (drag) ui.needRender = true;
-                else render();
-              }
-            });
-          };
-          // not in the frame of a HUD face swap
-          try {
-            if (window.WordSearchHud && WordSearchHud.faceT && clock() - WordSearchHud.faceT < 40) {
-              requestAnimationFrame(() => setTimeout(go, 0));
-              return;
+  addStep(WordSearchStart, 'timeUp', (next, game) => {
+    const first = !!game && tappedAt[game.id] == null;
+    if (first) tappedAt[game.id] = clock();
+    let r;
+    attempt(() => (r = next(game)));
+    if (first) {
+      ui.g.wscHtml = null;
+      setTimeout(() => {
+        const go = () => {
+          attempt(() => {
+            const c = cur();
+            if (c && c.id === game.id && isWordSearchOpen(c)) {
+              ui.g.wscHtml = null;
+              if (drag) ui.needRender = true;
+              else render();
             }
-          } catch (error) {
-            report(error);
+          });
+        };
+        // not in the frame of a HUD face swap
+        try {
+          if (window.WordSearchHud && WordSearchHud.faceT && clock() - WordSearchHud.faceT < 40) {
+            requestAnimationFrame(() => setTimeout(go, 0));
+            return;
           }
-          go();
-        }, TIME_UP_MS + 45);
-      }
-      return r;
-    };
-  }
+        } catch (error) {
+          report(error);
+        }
+        go();
+      }, TIME_UP_MS + 45);
+    }
+    return r;
+  });
   if (WordSearchLayout.doneMid) {
-    const dm0 = WordSearchLayout.doneMid;
-    WordSearchLayout.doneMid = function (game) {
-      const h = dm0.apply(this, arguments);
+    addStep(WordSearchLayout, 'doneMid', (next, ...args) => {
+      const [game] = args;
+      const h = next(...args);
       return inBeat(game) ? h.replace(CAPTION_PATTERN, TIME_UP_CAPTION) : h;
-    };
+    });
   }
 
   /* 53: the flag in the game bar */
@@ -80,9 +77,8 @@
     '<button class="hq wsflag" data-act="ws-flag" aria-label="Resign" aria-haspopup="dialog"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path d="M5 2.6v15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5.6 3.6h9.2l-2.3 3.4 2.3 3.4H5.6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>';
   const canFlag = game => !!game && game.type === 'ws' && game.status === 'active' && !practice && !!me;
   if (WordSearchLayout.head) {
-    const head = WordSearchLayout.head;
-    WordSearchLayout.head = function () {
-      let h = head.apply(this, arguments); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
+    addStep(WordSearchLayout, 'head', (next, ...args) => {
+      let h = next(...args); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
       attempt(() => {
         if (canFlag(cur()) && h.indexOf('class="nudge"') < 0) {
           const k = h.indexOf('<button class="hq"');
@@ -90,7 +86,7 @@
         }
       });
       return h;
-    };
+    });
   }
   function quitOff() {
     const element = document.getElementById('wsquit');
@@ -283,8 +279,9 @@
   });
 
   /* 18 / 53: taps */
-  const act0 = G.ws.act;
-  G.ws.act = function (action, t, game) {
+
+  addStep(G.ws, 'act', (next, ...args) => {
+    const [action, , game] = args;
     if (action === 'ws-flag') {
       if (document.getElementById('wsquit')) {
         quitOff();
@@ -301,17 +298,15 @@
       fx('tick', { pitch: 0.8 });
       return;
     }
-    const done = act0.apply(this, arguments);
+    const done = next(...args);
     if (action === 'ws-ready' || action === 'ws-go' || action === 'ws-clock') buzz(20);
     return done;
-  };
+  });
   /* leaving the game closes the little card */
-  {
-    around(go, (next, ...args) => {
-      quitOff();
-      return next(...args);
-    });
-  }
+  around(go, (next, ...args) => {
+    quitOff();
+    return next(...args);
+  });
   document.addEventListener(
     'click',
     event => {

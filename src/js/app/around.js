@@ -11,9 +11,12 @@ function around(fn, step) {
   steps.push(step);
   return (...args) => runFrom(fn, below, args);
 }
-/* a step that calls what it replaces by the name it gave it, not through next */
-function instead(fn, step) {
-  return around(fn, (next, ...args) => step(...args));
+/* the same for a function that belongs to an object, such as the after() of one game: addStep(G.clue, 'after', step) */
+function addStep(owner, name, step) {
+  const before = owner[name];
+  owner[name] = function (...args) {
+    return step((...next) => before?.apply(this, next), ...args);
+  };
 }
 function runFrom(fn, count, args) {
   if (!count) return fn.base(...args);

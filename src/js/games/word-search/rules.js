@@ -646,8 +646,8 @@
   };
 
   /* Ready / start writes */
-  const act0 = G.ws.act;
-  G.ws.act = async function (action, t, game) {
+
+  addStep(G.ws, 'act', async (next, action, t, game) => {
     if (action === 'ws-ready' && game) {
       if (game.status !== 'active' || wsGoAt(game)) return;
       const ready = game.ready || {},
@@ -662,7 +662,7 @@
       const tm = now();
       return upd(game, Object.assign({ ready: { [me]: tm } }, startPatch(game, tm + COUNTDOWN_MS)));
     }
-    const pr = act0.call(this, action, t, game);
+    const pr = next(action, t, game);
     if (action === 'ws-hint' && game) {
       attempt(() => {
         const element = document.getElementById('ws-hint');
@@ -686,7 +686,7 @@
       });
     }
     return pr;
-  };
+  });
   function hintUi(game) {
     const element = document.querySelector('#view .wshint');
     if (element) {

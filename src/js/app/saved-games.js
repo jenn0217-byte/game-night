@@ -485,8 +485,8 @@ const store = {
     );
   },
   showGames() {
-    const pendingChange = cur(),
-      turn = pendingChange && pendingChange.turn;
+    const openGame = cur(),
+      turn = openGame && openGame.turn;
     this.remote = MoveNotes.onTop(this.room.map(game => ({ ...game }))).map(game => isArchived(game));
     Object.entries(this.pend).forEach(([id, P]) => {
       const d = this.remote.find(x => x.id === id);
@@ -500,9 +500,9 @@ const store = {
       attempt(() => {
         const game = cur();
         if (
-          pendingChange &&
+          openGame &&
           game &&
-          game.id === pendingChange.id &&
+          game.id === openGame.id &&
           turn !== me &&
           game.turn === me &&
           game.status === 'active'

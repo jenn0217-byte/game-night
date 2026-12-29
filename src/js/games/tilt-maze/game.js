@@ -563,10 +563,10 @@ window.tiltPhysics =
   /* the tops of the walls, painted once per maze: a leafy hedge in the garden, rounded rails elsewhere */
   function wallTops(state, wood) {
     const maze = state.mz,
-      k = state.fl79.width / 100,
+      k = state.floorPicture.width / 100,
       canvas = document.createElement('canvas');
-    canvas.width = state.fl79.width;
-    canvas.height = state.fl79.height;
+    canvas.width = state.floorPicture.width;
+    canvas.height = state.floorPicture.height;
     const ctx = canvas.getContext('2d'),
       line = (dx, dy, col, w, dash) => {
         ctx.save();
@@ -643,11 +643,11 @@ window.tiltPhysics =
     });
     return canvas;
   }
-  const again0 = tilt.again;
-  tilt.again = state => {
-    again0(state);
+
+  addStep(tilt, 'again', (next, state) => {
+    next(state);
     state.wp = walls(state.mz);
-  };
+  });
 
   tilt.maze = function (state) {
     tilt.fitMaze(state);
@@ -656,7 +656,7 @@ window.tiltPhysics =
     state.thm = Math.min(2, state.lv);
     state.nxt = 0;
     state.fall = null;
-    state.fl79 = state.tops = null;
+    state.floorPicture = state.tops = null;
     state.trl = null;
     state.got = [];
     state.bn = performance.now();
@@ -749,7 +749,7 @@ window.tiltPhysics =
       }
     }
   };
-  function star79(ctx, x, y, r, a) {
+  function drawStar(ctx, x, y, r, a) {
     const GS = window.arcadePicture && arcadePicture('wk_gstar');
     ctx.save();
     ctx.translate(x, y);
@@ -772,7 +772,7 @@ window.tiltPhysics =
     ctx.restore();
   }
   /* everything that does not move, painted once per maze */
-  function floor79(state, wood) {
+  function paintFloor(state, wood) {
     const maze = state.mz,
       cellSize = maze.cs,
       by = maze.oy,
@@ -927,7 +927,7 @@ window.tiltPhysics =
     return canvas;
   }
   /* the player looks out of a clear ball that rolls around them */
-  function ball79(ctx, state, x, y, r, t, mood, rot) {
+  function drawBall(ctx, state, x, y, r, t, mood, rot) {
     const col = (typeof PLAYER_COLORS !== 'undefined' && PLAYER_COLORS[me]) || '#FF2D87',
       ball = state.b;
     ctx.save();
@@ -999,12 +999,12 @@ window.tiltPhysics =
       by = maze.oy,
       bh = maze.R * cellSize,
       now = performance.now();
-    if (!state.fl79 || state.fl79.width !== Math.ceil(100 * (ARS.k || 4) * (ARS.dpr || 1))) {
-      state.fl79 = floor79(state, wood);
+    if (!state.floorPicture || state.floorPicture.width !== Math.ceil(100 * (ARS.k || 4) * (ARS.dpr || 1))) {
+      state.floorPicture = paintFloor(state, wood);
       state.tops = null;
     }
     if (!state.tops) state.tops = wallTops(state, wood);
-    ctx.drawImage(state.fl79, 0, 0, 100, state.H);
+    ctx.drawImage(state.floorPicture, 0, 0, 100, state.H);
     const ox = -state.sx * 0.045,
       oy = -state.sy * 0.03;
     ctx.lineCap = 'round';
@@ -1083,7 +1083,7 @@ window.tiltPhysics =
         ctx.fillStyle = gradient;
         ctx.fillRect(x - cellSize / 2, y - cellSize / 2, cellSize, cellSize);
       }
-      star79(ctx, x, y + b, cellSize * 0.31, Math.sin(t / 500 + sr) * 0.18);
+      drawStar(ctx, x, y + b, cellSize * 0.31, Math.sin(t / 500 + sr) * 0.18);
     }
     /* raised walls: a shadow, the side, then the painted top; the top slides a little as you tilt */
     const P = state.wp,
@@ -1136,7 +1136,7 @@ window.tiltPhysics =
     }
     walls();
     if (!gone && r > 0.2) {
-      ball79(
+      drawBall(
         ctx,
         state,
         ball.x,
@@ -1195,7 +1195,7 @@ window.tiltPhysics =
           const a = i * 0.785,
             z = (1 - Math.pow(1 - e, 3)) * 11;
           ctx.globalAlpha = 1 - e;
-          star79(ctx, q.x + Math.cos(a) * z, q.y + Math.sin(a) * z, 1.5 * (1 - e * 0.4), e * 4 + i);
+          drawStar(ctx, q.x + Math.cos(a) * z, q.y + Math.sin(a) * z, 1.5 * (1 - e * 0.4), e * 4 + i);
         }
         ctx.globalAlpha = 1;
       }
@@ -1243,14 +1243,14 @@ window.tiltPhysics =
       ctx.fill();
       ctx.save();
       const hp = Math.abs(Math.sin(state.nxt * 7)) * 3;
-      ball79(ctx, Object.assign({}, state, { b: { vx: 0, vy: 0 }, rot: 0 }), 0, -12 - hp, 13, t, 'cheer', 0);
+      drawBall(ctx, Object.assign({}, state, { b: { vx: 0, vy: 0 }, rot: 0 }), 0, -12 - hp, 13, t, 'cheer', 0);
       ctx.restore();
       for (let i = 0; i < 3; i++) {
         const x = -13 + i * 13;
-        if (i < count) star79(ctx, x, 11, 5.6, Math.sin(t / 300 + i) * 0.12);
+        if (i < count) drawStar(ctx, x, 11, 5.6, Math.sin(t / 300 + i) * 0.12);
         else {
           ctx.globalAlpha = zoomIn * 0.18;
-          star79(ctx, x, 11, 5.6, 0);
+          drawStar(ctx, x, 11, 5.6, 0);
           ctx.globalAlpha = zoomIn;
         }
       }
@@ -1286,7 +1286,7 @@ window.tiltPhysics =
       for (let i = 0; i < 3; i++) {
         const on = i < 3 - state.stars.length;
         if (!on) ctx.globalAlpha = 0.35;
-        star79(ctx, 7 + i * 7.4, yb + 3.2, 3.3, 0);
+        drawStar(ctx, 7 + i * 7.4, yb + 3.2, 3.3, 0);
         ctx.globalAlpha = 1;
       }
     }
@@ -1322,7 +1322,7 @@ window.tiltPhysics =
       roundRectPath(ctx, -11.6, -7.6, 23.2, 15.2, 1.4);
       ctx.fillStyle = '#FFE3EE';
       ctx.fill();
-      ball79(
+      drawBall(
         ctx,
         Object.assign({}, state, { b: { vx: sway * 30, vy: 0 }, rot: sway * 3 }),
         sway * 6,

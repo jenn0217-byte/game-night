@@ -332,15 +332,15 @@ window.CupPongLink = {
 };
 /* one start sheet look. Same card and level row as the 3D games; the card starts the game at the picked level. */
 {
-  const oldSheet = botEngine.sheet,
-    M = { easy: 'easy', normal: 'med', hard: 'hard' },
+  const M = { easy: 'easy', normal: 'med', hard: 'hard' },
     lv = () => {
       let l;
       l = Saved.get('gn-tile-lv');
       return M[l] ? l : 'normal';
     };
-  botEngine.sheet = function (k) {
-    return String(oldSheet.apply(this, arguments)).replace(
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    return String(next(...args)).replace(
       /<div class="vbbox">[\s\S]*?<div class="vblv([^"]*)"[\s\S]*?<\/div><\/div>/,
       (_, one) => {
         const L = lv();
@@ -358,7 +358,7 @@ window.CupPongLink = {
         );
       },
     );
-  };
+  });
   document.addEventListener(
     'click',
     event => {
@@ -378,27 +378,27 @@ window.closeKeyboard = () => {
 /* one start sheet everywhere. A game that is also on the TV always offers it. */
 {
   const M = {
-      wordle: 'tvword',
-      dots: 'tvdots',
-      pool: 'tvpool',
-      hoops: 'tvhoops',
-      tower: 'tvjenga',
-      pong: 'tvpong',
-      tilt: 'tvtilt',
-      memory: 'tvmemory',
-      gin: 'tvgin',
-      simon: 'tvsimon',
-      knock: 'tvknock',
-      paint: 'tvpaint',
-      rock: 'tvrock',
-      kart: 'tvkart',
-      slides: 'tvchutes',
-      ice: 'tvice',
-      surgeon: 'tvop',
-    },
-    sheet = botEngine.sheet;
-  botEngine.sheet = function (k) {
-    const h = String(sheet.apply(this, arguments));
+    wordle: 'tvword',
+    dots: 'tvdots',
+    pool: 'tvpool',
+    hoops: 'tvhoops',
+    tower: 'tvjenga',
+    pong: 'tvpong',
+    tilt: 'tvtilt',
+    memory: 'tvmemory',
+    gin: 'tvgin',
+    simon: 'tvsimon',
+    knock: 'tvknock',
+    paint: 'tvpaint',
+    rock: 'tvrock',
+    kart: 'tvkart',
+    slides: 'tvchutes',
+    ice: 'tvice',
+    surgeon: 'tvop',
+  };
+  addStep(botEngine, 'sheet', (next, ...args) => {
+    const [k] = args;
+    const h = String(next(...args));
     if (!M[k] || practice || h.includes('data-act="tv-open"')) return h;
     const lastIndex = h.lastIndexOf('<button class="link" data-act="close">');
     if (lastIndex < 0) return h;
@@ -407,7 +407,7 @@ window.closeKeyboard = () => {
       `<button class="g3dbig bothtv" data-act="tv-open" data-tvk="${M[k]}"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>${esc((G[k] || {}).title || k)} on the TV</b><small>Playing together? Everyone plays on the TV with their phone.</small></span><i>›</i></button>` +
       h.slice(lastIndex)
     );
-  };
+  });
 }
 
 /* the 3D games that opened straight away get the start sheet too */

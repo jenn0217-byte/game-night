@@ -46,9 +46,8 @@ const shop = () => {
 };
 /* the level list gets a way in, with a gift tag when a reward is waiting */
 {
-  const pk0 = window.dinerMenu.picker;
-  window.dinerMenu.picker = mode => {
-    const h = pk0(mode),
+  addStep(dinerMenu, 'picker', (next, mode) => {
+    const h = next(mode),
       progress = dinerProgress(),
       rw = progress.rw || 0,
       i = h.indexOf(
@@ -60,30 +59,28 @@ const shop = () => {
     if (i < 0) return w(h + b);
     const j = h.indexOf('<button class="link" data-act="diner-back"', i);
     return w(h.slice(0, i) + b + (j > 0 ? h.slice(j) : ''));
-  };
+  });
 }
 {
-  const diner = G.diner,
-    view = diner.view,
-    act = diner.act;
-  diner.view = function (game) {
+  const diner = G.diner;
+  addStep(diner, 'view', (next, game) => {
     const playing = ARS && ARS.gid === game.id && ARS.on;
-    if (!dinerUi.shop || playing) return view.call(this, game);
+    if (!dinerUi.shop || playing) return next(game);
     const result = dinerUi.res,
       pick = dinerUi.pick;
     dinerUi.res = null;
     dinerUi.pick = dinerUi.shop.mode;
     let html;
     try {
-      html = view.call(this, game);
+      html = next(game);
     } finally {
       dinerUi.res = result;
       dinerUi.pick = pick;
     }
     fitDinerSoon();
     return html + shop();
-  };
-  diner.act = async function (action, element, game) {
+  });
+  addStep(diner, 'act', async (next, action, element, game) => {
     if (action === 'diner-shop') {
       const progress = dinerProgress(),
         pick = dinerUi.pick || 'solo',
@@ -173,7 +170,7 @@ const shop = () => {
       dinerUi.shop = null;
       dinerUi.res = null;
       dinerUi.pick = shop.mode;
-      return act.call(this, 'diner-go', { dataset: { l: String(shop.lv) } }, game);
+      return next('diner-go', { dataset: { l: String(shop.lv) } }, game);
     }
     if (action === 'diner-levels' || action === 'diner-back') {
       if (dinerUi.shop) {
@@ -185,7 +182,7 @@ const shop = () => {
         }
       }
     }
-    return act.call(this, action, element, game);
-  };
+    return next(action, element, game);
+  });
 }
 /* safe saves, more upgrades, stars, equipment, gentle help, new guests, achievements */

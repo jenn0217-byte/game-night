@@ -129,10 +129,7 @@ function headToHeadHtml(game) {
 }
 {
   const quarterback = G.qb,
-    view = quarterback.view,
-    act = quarterback.act,
-    omy = quarterback.myMove,
-    osub = quarterback.sub;
+    act = quarterback.act;
   quarterback.start = async function () {
     await create(
       base('qb', {
@@ -143,9 +140,11 @@ function headToHeadHtml(game) {
       }),
     );
   };
-  quarterback.myMove = game => (game.qbm ? game.status === 'active' && game.turn === me : omy(game));
-  quarterback.sub = game => {
-    if (!game.qbm) return osub(game);
+  addStep(quarterback, 'myMove', (next, game) =>
+    game.qbm ? game.status === 'active' && game.turn === me : next(game),
+  );
+  addStep(quarterback, 'sub', (next, game) => {
+    if (!game.qbm) return next(game);
     const opponent = other(me),
       score = game.qbm.sc || {},
       line = `${nameOf(me)} ${score[me] || 0}, ${nameOf(opponent)} ${score[opponent] || 0}`;
@@ -154,10 +153,10 @@ function headToHeadHtml(game) {
       : game.turn === me
         ? `Your drive · ${line}`
         : `${nameOf(opponent)}'s drive · ${line}`;
-  };
-  quarterback.view = function (game) {
+  });
+  addStep(quarterback, 'view', (next, game) => {
     const playing = ARS && ARS.gid === game.id && ARS.on,
-      html = view.call(this, game);
+      html = next(game);
     if (playing) return html;
     const i = html.indexOf('<div class="arccard">');
     if (i < 0) return html;
@@ -187,7 +186,7 @@ function headToHeadHtml(game) {
           `$1<div style="display:flex;gap:8px;margin:2px 0 10px">${game.status === 'active' ? '<button class="btn" style="flex:1" data-act="qb-h2hinit">Take turns</button>' : ''}<button class="btn" style="flex:1" data-act="qb-season">Season</button></div>${liveBox(game)}`,
         );
     return top + '<div class="arccard">' + card + '</div></div>';
-  };
+  });
   quarterback.act = async function (action, element, game) {
     if (action === 'qb-wx') {
       weatherChoice.set({ w: element.dataset.w });

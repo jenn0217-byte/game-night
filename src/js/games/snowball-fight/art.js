@@ -9,7 +9,7 @@ function snowballBall3(ctx, x, y, r, col, lt, dk) {
   ctx.fillStyle = gradient;
   return gradient;
 }
-function snowballKidArt0(ctx, col, pose, back) {
+function snowballKidBody(ctx, col, pose, back) {
   const light = snowballShade(col, 0.5),
     dark = snowballShade(col, -0.42),
     middle = snowballShade(col, -0.15);
@@ -269,7 +269,7 @@ function snowballKidDrawn(col, pose, back) {
   state.cache[key] = canvas;
   return canvas;
 }
-function snowballFortSprite0(fort, cx, cy) {
+function snowballFortBase(fort, cx, cy) {
   const state = SnowballState,
     kk = 'fort' + cx;
   let sp = state.cache[kk];
@@ -441,7 +441,7 @@ function snowballBackgroundBase() {
   return canvas;
 }
 /* scenery in the quiet corners: snowy pines, a bush, a snowman */
-function snowballDeco0(ctx, [k, x, y, s]) {
+function snowballTreeOrBush(ctx, [k, x, y, s]) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);

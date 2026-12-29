@@ -98,7 +98,7 @@ function gameCountOf(k) {
   if (ARC[k]) return ['Score', 2];
   return GAME_COUNTS[k] || ['Turns', 10];
 }
-const CAT2 = [
+const GAME_CATEGORIES = [
   ['all', 'All'],
   ['board', 'Board'],
   ['cards', 'Cards'],

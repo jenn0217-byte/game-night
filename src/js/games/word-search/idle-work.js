@@ -476,12 +476,12 @@
     );
   wordSearchOnHtml((html, game) => (game.type === 'ws' ? shownWordHtml(html, game) : html));
 
-  const plainMessage = instead(showWordSearchMessage, function (html, cls, ms) {
+  around(showWordSearchMessage, (next, html, cls, ms) => {
     attempt(() => {
       if (typeof html === 'string' && html.indexOf('<b>') >= 0)
         html = html.replace(/<b>([A-Z]+)<\/b>/g, (m, w) => '<b>' + esc(timings.disp(w)) + '</b>');
     });
-    return plainMessage.call(this, html, cls, ms);
+    return next(html, cls, ms);
   });
   /* long names shrink, then wrap */
   function fitName(element, min) {

@@ -102,7 +102,7 @@ function hud(ctx, state, W) {
       'right',
     );
   if (state.ph === 'cpu' || state.ph === 'toss' || (state.cpuRes && state.res)) return;
-  const nameHtml =
+  const playerLabel =
     viewRole(state) === 'd' && state.uD && !state.kr
       ? `${state.uD.nm} [${state.uD.r}] · YOU`
       : state.kk
@@ -120,7 +120,7 @@ function hud(ctx, state, W) {
   ctx.fillRect(10, BH - 11, 1, 1);
   ctx.fillRect(13, BH - 11, 1, 1);
   ctx.fillRect(10, BH - 8, 4, 1);
-  T(ctx, nameHtml, 21, BH - 8, 7, '#111', 'left');
+  T(ctx, playerLabel, 21, BH - 8, 7, '#111', 'left');
 }
 function drawKickMeter(ctx, state, width) {
   const kick = state.kk;

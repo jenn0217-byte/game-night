@@ -6,8 +6,8 @@
       return LESS_MOTION;
     },
     now = () => performance.now();
-  const draw = knock.draw;
-  knock.draw = function (ctx, state, t) {
+
+  addStep(knock, 'draw', (next, ctx, state, t) => {
     const play = state.play,
       height = state.H,
       n = now();
@@ -24,7 +24,7 @@
         count = 0;
       frame.forEach(q => {
         if (!q[2]) {
-          const [X, Y] = this.m(state, q[0], q[1]);
+          const [X, Y] = knock.m(state, q[0], q[1]);
           sx += X;
           sy += Y;
           count++;
@@ -48,7 +48,7 @@
       ctx.fillStyle = '#08305F';
       ctx.fillRect(-12, -12, 124, height + 24);
       try {
-        draw.call(this, ctx, state, t);
+        next(ctx, state, t);
       } finally {
         ctx.restore();
       }
@@ -56,8 +56,8 @@
     }
     state.ka = 0;
     state.kb = height;
-    return draw.call(this, ctx, state, t);
-  };
+    return next(ctx, state, t);
+  });
   const koPink = seat => {
     let kr = seat === 'p1';
     attempt(() => {
@@ -230,31 +230,29 @@
       const T = turnCanvasGames[k];
       if (!T) continue;
       const f = state => {
-          attempt(() => {
-            if (state.play) state.wkL = now();
-            const element = document.querySelector('#view .tcvsc');
-            if (element && turnCanvas.S === state) {
-              const on = !!(
-                state.g &&
-                state.g.status === 'done' &&
-                (state.play || (state.wkL && now() - state.wkL < 450))
-              );
-              if (cl) element.classList.toggle(cl, true);
-              if (element.classList.contains('wkwait') !== on) element.classList.toggle('wkwait', on);
-            }
-          });
-        },
-        sync = T.sync,
-        draw = T.draw;
-      T.sync = function (state, game) {
-        const r = sync.call(this, state, game);
+        attempt(() => {
+          if (state.play) state.wkL = now();
+          const element = document.querySelector('#view .tcvsc');
+          if (element && turnCanvas.S === state) {
+            const on = !!(
+              state.g &&
+              state.g.status === 'done' &&
+              (state.play || (state.wkL && now() - state.wkL < 450))
+            );
+            if (cl) element.classList.toggle(cl, true);
+            if (element.classList.contains('wkwait') !== on) element.classList.toggle('wkwait', on);
+          }
+        });
+      };
+      addStep(T, 'sync', (next, state, game) => {
+        const r = next(state, game);
         f(state);
         return r;
-      };
-      T.draw = function (c, state, t) {
+      });
+      addStep(T, 'draw', (next, c, state, t) => {
         f(state);
-        return draw.call(this, c, state, t);
-      };
+        return next(c, state, t);
+      });
     }
   }
   /* the winner card waits until the last slide (or the last paint shots) has played out */
@@ -263,7 +261,7 @@
       let id = null,
         startTime = 0,
         busy = 0;
-      Reactions.hold(k, game => {
+      holdResultCard(k, game => {
         const state = turnCanvas.S;
         if (route.screen !== 'game' || route.id !== game.id || !state || turnCanvas.id !== game.id) return false;
         const n = now();

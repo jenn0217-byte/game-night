@@ -81,16 +81,14 @@ const arCurSet = game => (game.sets || [])[(game.sets || []).length - 1] || null
  * iOS: a store update or relayout must not rebuild the view (and detach the canvas) while a finger is
  * on the field. Deferred renders run when the gesture ends.
  */
-{
-  around(render, (next, ...args) => {
-    const current = canvasGame.cur;
-    if (current && current.st && current.st.gest && cur() && cur().type === 'archery') {
-      ui.needRender = true;
-      return;
-    }
-    return next(...args);
-  });
-}
+around(render, (next, ...args) => {
+  const current = canvasGame.cur;
+  if (current && current.st && current.st.gest && cur() && cur().type === 'archery') {
+    ui.needRender = true;
+    return;
+  }
+  return next(...args);
+});
 /* module-level caches survive closeCanvas (practice hand-off re-creates the canvas) */
 const AR_CACHE = { bg: new Map(), tg: new Map(), bow: new Map(), tw: new Map() };
 function arCacheGet(m, key, make, max) {
@@ -117,7 +115,7 @@ function archeryBackground(w, h, di) {
   ctx.scale(w / fullWidth, h / wideHeight);
   ctx.translate(AR.dx, AR.dy);
   const { HY: horizonY, K: depth } = AR,
-    randomInt = arRng(7 + di),
+    random = arRng(7 + di),
     projectX = (X, z) => 50 + (X * depth) / z,
     projectY = z => horizonY + depth / z;
   const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
@@ -128,9 +126,9 @@ function archeryBackground(w, h, di) {
   ctx.fillRect(left, Y0, fullWidth, horizonY + 1 - Y0);
   const cloud = (x, y, s) => {
     for (let i = 0; i < 9; i++) {
-      const cx = x + (randomInt() - 0.5) * s * 2.4,
-        cy = y + (randomInt() - 0.5) * s * 0.5,
-        r = s * (0.45 + randomInt() * 0.5);
+      const cx = x + (random() - 0.5) * s * 2.4,
+        cy = y + (random() - 0.5) * s * 0.5,
+        r = s * (0.45 + random() * 0.5);
       const gradient = ctx.createRadialGradient(cx, cy - r * 0.2, 0, cx, cy, r);
       gradient.addColorStop(0, 'rgba(255,255,255,.95)');
       gradient.addColorStop(0.6, 'rgba(255,255,255,.55)');
@@ -168,13 +166,13 @@ function archeryBackground(w, h, di) {
     ctx.fill();
     if (size > 5) {
       for (let k = 0; k < 7; k++) {
-        const fx = (randomInt() - 0.5) * 1.8;
-        ctx.strokeStyle = randomInt() < 0.5 ? 'rgba(30,18,8,.35)' : 'rgba(160,120,80,.22)';
-        ctx.lineWidth = trunkWidth * (0.06 + randomInt() * 0.08);
+        const fx = (random() - 0.5) * 1.8;
+        ctx.strokeStyle = random() < 0.5 ? 'rgba(30,18,8,.35)' : 'rgba(160,120,80,.22)';
+        ctx.lineWidth = trunkWidth * (0.06 + random() * 0.08);
         ctx.beginPath();
         ctx.moveTo(x + fx * trunkWidth * 1.3, gy);
         ctx.quadraticCurveTo(
-          x + fx * trunkWidth * 1.05 + (randomInt() - 0.5) * trunkWidth * 0.3,
+          x + fx * trunkWidth * 1.05 + (random() - 0.5) * trunkWidth * 0.3,
           gy - trunkHeight * 0.5,
           x + fx * trunkWidth * 0.75,
           gy - trunkHeight,
@@ -198,12 +196,12 @@ function archeryBackground(w, h, di) {
       crownRadius = size * 0.36,
       pal = dark ? ['#2D5E1C', '#3B7424', '#4C8A2D', '#5E9E36'] : ['#3E7A22', '#55962E', '#72B23C', '#9CCB55'];
     for (let i = 0; i < 56; i++) {
-      const a = randomInt() * Math.PI * 2,
-        d = Math.sqrt(randomInt()) * crownRadius * 0.9,
+      const a = random() * Math.PI * 2,
+        d = Math.sqrt(random()) * crownRadius * 0.9,
         bx = x + Math.cos(a) * d * 1.1,
         by = cy + Math.sin(a) * d * 0.9,
-        br = crownRadius * (0.2 + randomInt() * 0.16),
-        lv = Math.max(0, Math.min(3, Math.floor(((cy - by) / crownRadius) * 2 + 1.6 + randomInt() * 0.8)));
+        br = crownRadius * (0.2 + random() * 0.16),
+        lv = Math.max(0, Math.min(3, Math.floor(((cy - by) / crownRadius) * 2 + 1.6 + random() * 0.8)));
       ctx.fillStyle = pal[lv];
       ctx.beginPath();
       ctx.arc(bx, by, br, 0, Math.PI * 2);
@@ -212,32 +210,32 @@ function archeryBackground(w, h, di) {
     if (size > 4) {
       const n = Math.min(260, (size * size * 0.3) | 0);
       for (let i = 0; i < n; i++) {
-        const a = randomInt() * Math.PI * 2,
-          d = Math.sqrt(randomInt()) * crownRadius * 1.02,
+        const a = random() * Math.PI * 2,
+          d = Math.sqrt(random()) * crownRadius * 1.02,
           bx = x + Math.cos(a) * d * 1.1,
           by = cy + Math.sin(a) * d * 0.9,
-          lit = (cy - by) / crownRadius - ((bx - x) / crownRadius) * 0.4 + (randomInt() - 0.5) * 0.9,
-          ls = Math.min(1.4, size * (0.008 + randomInt() * 0.008));
+          lit = (cy - by) / crownRadius - ((bx - x) / crownRadius) * 0.4 + (random() - 0.5) * 0.9,
+          ls = Math.min(1.4, size * (0.008 + random() * 0.008));
         ctx.fillStyle =
           lit > 0.35
-            ? randomInt() < 0.5
+            ? random() < 0.5
               ? 'rgba(190,230,110,.55)'
               : 'rgba(150,205,80,.5)'
             : lit < -0.35
               ? 'rgba(18,48,12,.42)'
               : 'rgba(60,110,30,.35)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, ls * 1.7, ls * 0.8, randomInt() * 3.14, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, ls * 1.7, ls * 0.8, random() * 3.14, 0, Math.PI * 2);
         ctx.fill();
       }
       for (let i = 0; i < 6; i++) {
-        const a = randomInt() * Math.PI * 2,
-          d = crownRadius * (0.35 + randomInt() * 0.5),
+        const a = random() * Math.PI * 2,
+          d = crownRadius * (0.35 + random() * 0.5),
           bx = x + Math.cos(a) * d,
           by = cy + Math.sin(a) * d * 0.8 + crownRadius * 0.15;
         ctx.fillStyle = 'rgba(15,40,10,.28)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, crownRadius * 0.09, crownRadius * 0.06, randomInt() * 3, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, crownRadius * 0.09, crownRadius * 0.06, random() * 3, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -279,8 +277,8 @@ function archeryBackground(w, h, di) {
   mtn(horizonY, 15, '#7896B4', true, 9);
   mtn(horizonY, 7, '#5E7F86', false, 5);
   for (let x = left - 4; x < 104 - left; x += 1.6) {
-    const h = 3 + randomInt() * 2.5;
-    ctx.fillStyle = ['#3C6E2A', '#467A30', '#365F25'][Math.floor(randomInt() * 3)];
+    const h = 3 + random() * 2.5;
+    ctx.fillStyle = ['#3C6E2A', '#467A30', '#365F25'][Math.floor(random() * 3)];
     ctx.beginPath();
     ctx.arc(x, horizonY - h * 0.5, h * 0.7, 0, Math.PI * 2);
     ctx.fill();
@@ -302,10 +300,10 @@ function archeryBackground(w, h, di) {
   ctx.fillStyle = '#357F27';
   ctx.fillRect(left, horizonY, fullWidth, projectY(z) - horizonY + 0.05);
   for (let i = 0; i < 1400; i++) {
-    const y = horizonY + Math.pow(randomInt(), 1.6) * (178 + AR.dy - horizonY),
-      x = left + randomInt() * fullWidth,
+    const y = horizonY + Math.pow(random(), 1.6) * (178 + AR.dy - horizonY),
+      x = left + random() * fullWidth,
       sz = 0.12 + ((y - horizonY) / (AR.H - horizonY)) * 0.35;
-    ctx.fillStyle = randomInt() < 0.5 ? 'rgba(10,40,8,.18)' : 'rgba(170,220,110,.14)';
+    ctx.fillStyle = random() < 0.5 ? 'rgba(10,40,8,.18)' : 'rgba(170,220,110,.14)';
     ctx.fillRect(x, y, sz, sz * 1.6);
   }
   const gradient = ctx.createLinearGradient(0, horizonY, 0, horizonY + 10);
@@ -338,17 +336,17 @@ function archeryBackground(w, h, di) {
   ctx.fill();
   const trees = [];
   for (const side of [-1, 1]) {
-    let zz = 2.6 + randomInt() * 0.4;
+    let zz = 2.6 + random() * 0.4;
     while (zz < 45) {
-      trees.push({ X: side * (1.05 + randomInt() * 0.25), z: zz, dark: randomInt() < 0.3 });
-      trees.push({ X: side * (1.6 + randomInt() * 0.6), z: zz * (1.08 + randomInt() * 0.15), dark: true });
+      trees.push({ X: side * (1.05 + random() * 0.25), z: zz, dark: random() < 0.3 });
+      trees.push({ X: side * (1.6 + random() * 0.6), z: zz * (1.08 + random() * 0.15), dark: true });
       if (AR.dx > 2)
         trees.push({
-          X: side * (2.3 + randomInt() * 0.9),
-          z: zz * (1.02 + randomInt() * 0.2),
-          dark: randomInt() < 0.5,
+          X: side * (2.3 + random() * 0.9),
+          z: zz * (1.02 + random() * 0.2),
+          dark: random() < 0.5,
         });
-      zz *= 1.2 + randomInt() * 0.12;
+      zz *= 1.2 + random() * 0.12;
     }
   }
   trees.sort((a, b) => b.z - a.z).forEach(t => tree(projectX(t.X, t.z), projectY(t.z), (2.5 * depth) / t.z, t.dark));

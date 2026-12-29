@@ -379,11 +379,9 @@
     `<label class="btn ghost rkown" style="display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:8px;cursor:pointer">${txt}${fileIn}</label>`;
   for (const key of KEYS) {
     const GR = G[key],
-      R = ARC[key],
-      view = GR.view,
-      act = GR.act;
-    GR.view = function (game) {
-      let h = view.call(this, game);
+      R = ARC[key];
+    addStep(GR, 'view', (next, game) => {
+      let h = next(game);
       if (ARS && ARS.gid === game.id && ARS.on) return h;
       const result = game.res || {},
         opponent = other(me);
@@ -424,14 +422,14 @@
             );
       }
       return h;
-    };
-    GR.act = async function (a, t, game) {
+    });
+    addStep(GR, 'act', async (next, a, t, game) => {
       if (game && game.own && (a === key + '-play' || a === key + '-practice') && !loaded(game)) {
         toast(`Load "${game.own.name}" first`);
         return;
       }
-      return act.call(this, a, t, game);
-    };
+      return next(a, t, game);
+    });
   }
   const chartOf = game =>
     game && game.own

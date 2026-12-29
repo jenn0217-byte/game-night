@@ -157,7 +157,7 @@
       post = K16.post,
       sky = K16.sky,
       tuft = K16.tuft,
-      R0 = K16.sprites;
+      plainSprites = K16.sprites;
     K16.layout = (road, last, SEG) => {
       const f = LAY[K16.cur.id];
       if (!f) return layout(road, last, SEG);
@@ -212,7 +212,7 @@
       return canvas;
     };
     K16.sprites = () => {
-      R0();
+      plainSprites();
       sprites(SPR);
     };
     attempt(() => {

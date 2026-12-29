@@ -89,7 +89,7 @@ function groupOf(k) {
         if (G[x]) groupMap[x] = game;
       });
     put('party', ORDER);
-    CAT2.slice(1).forEach(([c]) =>
+    GAME_CATEGORIES.slice(1).forEach(([c]) =>
       put(
         { board: 'board', cards: 'board', quick: 'board', arcade: 'arcade', sports: 'sports', words: 'words' }[c] ||
           'party',
@@ -270,12 +270,12 @@ function viewHome() {
     }
     if (practice && Saved.get('gn-vb-auto') !== '1')
       top += `<div class="prac on"><div><b>Practice mode</b><span>You play both sides and the phone hands you each turn. These games stay on this phone.</span></div><button class="btn ghost" data-act="practice-off">Done practicing</button></div>`;
-    const allMine0 = [
+    const everyMyTurn = [
         ...mine.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: isOlderGame(game) })),
         ...xm,
       ].sort((a, b) => a.t - b.t),
-      allMine = allMine0.filter(x => !x.old);
-    const allWait0 = [
+      allMine = everyMyTurn.filter(x => !x.old);
+    const everyWaiting = [
       ...wait.map(game => ({ g: game, k: null, t: game.updatedAt || 0, old: isOlderGame(game) })),
       ...xw,
     ].sort((a, b) => b.t - a.t);
@@ -295,8 +295,8 @@ function viewHome() {
     h += drawConsoleHome({
       top,
       mine: allMine,
-      wait: allWait0.filter(x => !x.old),
-      old: [...allMine0, ...allWait0].filter(x => x.old).sort((a, b) => b.t - a.t),
+      wait: everyWaiting.filter(x => !x.old),
+      old: [...everyMyTurn, ...everyWaiting].filter(x => x.old).sort((a, b) => b.t - a.t),
       hid: [
         ...known
           .filter(game => game.status !== 'done' && !game.archived && isOlderGameHidden(game))

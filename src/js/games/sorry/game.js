@@ -1752,11 +1752,7 @@ function sorryHomeEffects(board) {
   });
 }
 /* the result card waits for the last pawn to finish (and a short Home beat) */
-setTimeout(() => {
-  const prev = window.holdResultCard;
-  window.holdResultCard = game =>
-    game && game.type === 'race' ? !!SORRY_MOVE.run || performance.now() < SORRY_HOLD : prev ? prev(game) : false;
-}, 0);
+holdResultCard('race', () => !!SORRY_MOVE.run || performance.now() < SORRY_HOLD);
 function sorryEffects(element, txt, cls) {
   const box = document.createElement('div');
   box.className = 'rhban ' + cls;

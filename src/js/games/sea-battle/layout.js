@@ -109,13 +109,13 @@ function fitSea(sea, element, sv) {
   const k = vb.height / vb.width,
     style = sea.style,
     fc = parseFloat(style.getPropertyValue('--sbf')) || f0,
-    pendingChange = parseFloat(style.getPropertyValue('--sbph')) || p0;
+    boardPadding = parseFloat(style.getPropertyValue('--sbph')) || p0;
   /* worked out once per viewport and sea size (both seas get the same rows, so a sea switch changes no layout) */
   const key = innerWidth + 'x' + innerHeight + 'x' + seaBattleSize + (small ? 's' : '');
   let seaBattleFit = window.seaBattleFit;
   if (!seaBattleFit || seaBattleFit.key !== key) {
     const rect = element.getBoundingClientRect(),
-      base = rect.height + (fc - f0) + (pendingChange - p0),
+      base = rect.height + (fc - f0) + (boardPadding - p0),
       spare = base - rect.width * k;
     seaBattleFit = window.seaBattleFit = {
       key,
@@ -125,7 +125,7 @@ function fitSea(sea, element, sv) {
   }
   const ef = seaBattleFit.ef,
     ep = seaBattleFit.ep;
-  if (ef !== fc - f0 || ep !== pendingChange - p0 || !style.getPropertyValue('--sbf')) {
+  if (ef !== fc - f0 || ep !== boardPadding - p0 || !style.getPropertyValue('--sbf')) {
     style.setProperty('--sbf', f0 + ef + 'px');
     style.setProperty('--sbph', p0 + ep + 'px');
     style.setProperty('--sbpl', l0 + Math.round(ep * 0.5) + 'px');
@@ -333,12 +333,13 @@ function seaBattleFlipRun(Q) {
     return x;
   });
   /* the view: remember what was on screen so a change of sea can slide */
-  const view = battle.view;
-  battle.view = function (game) {
+
+  addStep(battle, 'view', (next, ...args) => {
+    const [game] = args;
     const sea = document.getElementById('sea-main'),
       wasFog = sea ? sea.classList.contains('fog') : null,
       same = sea && ui.g.sbVid === game.id && ui.g.sbVst !== 'setup';
-    const h = view.apply(this, arguments);
+    const h = next(...args);
     attempt(() => {
       if (same && game.status !== 'setup' && !LESS_MOTION) {
         const willFog = h.indexOf('class="sb-sea gp16 fog"') >= 0;
@@ -348,10 +349,11 @@ function seaBattleFlipRun(Q) {
     ui.g.sbVid = game.id;
     ui.g.sbVst = game.status;
     return h;
-  };
-  const after = battle.after;
-  battle.after = function (game) {
-    const r = after.apply(this, arguments);
+  });
+
+  addStep(battle, 'after', (next, ...args) => {
+    const [game] = args;
+    const r = next(...args);
     const sea = document.getElementById('sea-main');
     if (!sea) return r;
     try {
@@ -507,7 +509,7 @@ function seaBattleFlipRun(Q) {
       console.error(error);
     }
     return r;
-  };
+  });
 
   battle.onShuffle = async function (action, element, game) {
     const busy = battle.busy();
@@ -695,8 +697,8 @@ function seaBattleFlipRun(Q) {
           },
         ],
       };
-      const afS = battle.after;
-      battle.after = function (game) {
+
+      addStep(battle, 'after', (next, ...args) => {
         try {
           const R = StagedOpen.run;
           if (R && R.inGo && R.k === 'battle') {
@@ -706,8 +708,8 @@ function seaBattleFlipRun(Q) {
         } catch (error) {
           report(error);
         }
-        return afS.apply(this, arguments);
-      };
+        return next(...args);
+      });
       document.addEventListener(
         'click',
         event => {

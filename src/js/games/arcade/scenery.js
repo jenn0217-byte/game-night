@@ -369,9 +369,8 @@
       top + h[1] * cellSize + cellSize / 2,
     );
   };
-  const sky0 = window.snakeSky;
-  window.snakeSky = (ctx, state, THREE) => {
-    if (!ON.snake) return sky0 && sky0(ctx, state, THREE);
+  addStep(window, 'snakeSky', (next, ctx, state, THREE) => {
+    if (!ON.snake) return next(ctx, state, THREE);
     if (reducedMotion()) return;
     const z = snakeZone(state.n || 0);
     if (z < 2 && z !== 1) return;
@@ -403,7 +402,7 @@
         else circ(ctx, x, y, 0.5 + (i % 3) * 0.2, 'rgba(255,255,255,.95)');
       }
     }
-  };
+  });
 
   /* Sky Hopper: hills, floating islands, cloud castles, lantern night, space */
   scenery.sky = [

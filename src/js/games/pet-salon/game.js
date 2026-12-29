@@ -1094,17 +1094,17 @@ arcDefine('salon', {
     load('bow');
     load('room');
   };
-  const plainInit = salon.init;
-  salon.init = function (state) {
+
+  addStep(salon, 'init', (next, ...args) => {
     all();
-    return plainInit.apply(this, arguments);
-  };
-  const BOW_COLORS = ['#FF2D87', '#3D7BFF', '#9A67E6'],
-    plainNewPet = salon.newPet;
-  salon.newPet = function (state) {
-    plainNewPet.apply(this, arguments);
+    return next(...args);
+  });
+  const BOW_COLORS = ['#FF2D87', '#3D7BFF', '#9A67E6'];
+  addStep(salon, 'newPet', (next, ...args) => {
+    const [state] = args;
+    next(...args);
     if (state.pet && state.pet.bowC === '#FFD60A') state.pet.bowC = BOW_COLORS[2];
-  };
+  });
   /* one layer: r = [x,y,w,h, place in the 440x506 frame], pivot in frame pixels */
   const lay = (ctx, im, r, a) => {
     if (a <= 0.01) return;

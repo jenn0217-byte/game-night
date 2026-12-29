@@ -23,10 +23,10 @@ function towerPictureJob(state, T, scale, dpr, dim, excl, maxLv) {
     y0 = -1.5 * scale - top * LH * scale - 6,
     w = Math.ceil(6 * CX * scale + 12),
     h = Math.ceil((3 + top * LH) * scale + 12);
-  const keyStates = Object.keys(comps);
-  if (keyStates.length >= 6) {
-    keyStates.sort((p, q) => comps[p].at - comps[q].at);
-    delete comps[keyStates[0]];
+  const cacheKeys = Object.keys(comps);
+  if (cacheKeys.length >= 6) {
+    cacheKeys.sort((p, q) => comps[p].at - comps[q].at);
+    delete comps[cacheKeys[0]];
   }
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * dpr);
@@ -266,10 +266,10 @@ function towerFrame(state, game) {
       state.selEnd = pj([block.p[0] + block.A[0] * block.ha, block.p[1] + block.A[1] * block.ha, block.p[2]]);
       state.selU = [(block.A[0] - block.A[1]) * CX, (block.A[0] + block.A[1]) * SY];
       state.selS = scale;
-      const out0 = Math.max(-block.ha, 3.02 - (block.p[0] * block.A[0] + block.p[1] * block.A[1]));
-      if (out0 < block.ha) {
-        const ob = Object.assign({}, block, { ha: (block.ha - out0) / 2 }),
-          mid = (block.ha + out0) / 2;
+      const overEdge = Math.max(-block.ha, 3.02 - (block.p[0] * block.A[0] + block.p[1] * block.A[1]));
+      if (overEdge < block.ha) {
+        const ob = Object.assign({}, block, { ha: (block.ha - overEdge) / 2 }),
+          mid = (block.ha + overEdge) / 2;
         ob.p = [block.p[0] + block.A[0] * mid, block.p[1] + block.A[1] * mid, block.p[2]];
         const hull = towerBox(ctx, dpr, pj, scale, ob, { only: true });
         ctx.save();

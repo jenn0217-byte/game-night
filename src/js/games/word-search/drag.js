@@ -294,18 +294,18 @@ function wordDragResolveFirst(game, d) {
   if (best) best.sc += 5 - (wordDragOff(d, best) > 0.6 ? 40 : 0);
   if (best && best.kind === 'hit' && best.sc >= 105) return best;
   /* forgiveness: the other start candidates and the direction of the whole stroke, accepted only when they find a word */
-  const keyStates = [];
-  if (d.k != null) keyStates.push(d.k);
+  const touchedLetters = [];
+  if (d.k != null) touchedLetters.push(d.k);
   if (d.lx != null) {
     const vx = d.lx - d.tx,
       vy = d.ly - d.ty;
     if (Math.hypot(vx, vy) >= 0.45 * d.pitch) {
       const k2 = ((Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) % 8) + 8) % 8;
-      if (!keyStates.includes(k2)) keyStates.push(k2);
+      if (!touchedLetters.includes(k2)) touchedLetters.push(k2);
     }
   }
   for (const s of [d.home, ...(d.cands || [])])
-    for (const k of keyStates) {
+    for (const k of touchedLetters) {
       if (s === d.start && k === d.k) continue;
       const q = projectWordDrag(d, s, k, d.lx, d.ly);
       if (q.end === s) continue;

@@ -1,5 +1,5 @@
 function snowballKidArt(ctx, col, pose, back) {
-  snowballKidArt0(ctx, col, pose, back);
+  snowballKidBody(ctx, col, pose, back);
   if (pose === 'dn') return;
   const light = snowballShade(col, 0.5),
     middle = snowballShade(col, -0.15),
@@ -174,7 +174,7 @@ function snowballKidArt(ctx, col, pose, back) {
   ctx.restore();
 }
 function snowballFortDrawn(fort, cx, cy) {
-  const canvas = snowballFortSprite0(fort, cx, cy);
+  const canvas = snowballFortBase(fort, cx, cy);
   if (canvas._d) return canvas;
   canvas._d = 1;
   const state = SnowballState,
@@ -392,7 +392,7 @@ SNOWBALL_DECO.push(
 );
 function snowballDecoDrawn(ctx, decoration) {
   const k = decoration[0];
-  if (k === 'tree' || k === 'bush' || k === 'man') return snowballDeco0(ctx, decoration);
+  if (k === 'tree' || k === 'bush' || k === 'man') return snowballTreeOrBush(ctx, decoration);
   const x = decoration[1],
     y = decoration[2],
     s = decoration[3];

@@ -289,9 +289,10 @@
   };
 
   /* the after: D1 pill reset, D20 wiggle */
-  const plainAfter = battle.after;
-  battle.after = function (game) {
-    const r = plainAfter.apply(this, arguments);
+
+  addStep(battle, 'after', (next, ...args) => {
+    const [game] = args;
+    const r = next(...args);
     try {
       const sea = document.getElementById('sea-main');
       if (!sea) return r;
@@ -363,5 +364,5 @@
       console.error(error);
     }
     return r;
-  };
+  });
 })();

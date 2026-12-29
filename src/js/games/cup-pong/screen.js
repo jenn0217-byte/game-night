@@ -1467,7 +1467,7 @@ function cupFaces(ctx, state, game, me, opp, over, noOpp, ppu) {
  * (the card takes ~0.5s to build, so it lands ~1.5s after the box) (the other phone watches the
  * replay first)
  */
-Reactions.hold('cup', game => {
+holdResultCard('cup', game => {
   const current = canvasGame.cur,
     state = current && current.st;
   if (!state || state.gid !== game.id || route.screen !== 'game' || route.id !== game.id) return false;

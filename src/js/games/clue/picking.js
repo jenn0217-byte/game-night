@@ -400,11 +400,10 @@ function clueWarm(game) {
   clueWarmTimer = setTimeout(clueWarmStep, 800);
 }
 setTimeout(() => {
-  const after = G.clue.after;
-  G.clue.after = game => {
-    after(game);
+  addStep(G.clue, 'after', (next, game) => {
+    next(game);
     attempt(() => clueWarm(game));
-  };
+  });
 }, 0);
 document.addEventListener(
   'scroll',
@@ -416,23 +415,14 @@ document.addEventListener(
   true,
 );
 setTimeout(() => {
-  const after = G.clue.after;
-  G.clue.after = game => {
-    after(game);
+  addStep(G.clue, 'after', (next, game) => {
+    next(game);
     const element = document.querySelector('.gp-sheet.kqcards'),
       y = ui.g._shY;
     if (element && y && y[0] === (ui.g.tab || 'cards')) element.scrollTop = y[1];
-  };
+  });
 }, 0);
-setTimeout(() => {
-  const prev = window.holdResultCard;
-  window.holdResultCard = game =>
-    game && game.type === 'clue'
-      ? !!clueAccuseOpen(game) || !!clueScene(game) || performance.now() < clueIsBusy
-      : prev
-        ? prev(game)
-        : false;
-}, 0);
+holdResultCard('clue', game => !!clueAccuseOpen(game) || !!clueScene(game) || performance.now() < clueIsBusy);
 /*
  * practice mode (all games): a ⇄ tap right after the automatic handoff would flip back to the side
  * you just left; ignore it and cancel any pending handoff

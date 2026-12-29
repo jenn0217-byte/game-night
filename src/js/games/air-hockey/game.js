@@ -1299,7 +1299,7 @@ G.hockey = {
   },
 };
 /* the character card waits for the final goal beat (GOAL!, then YOU WON/LOST box) */
-Reactions.hold('hockey', game => {
+holdResultCard('hockey', game => {
   const state = AHS;
   if (!state || state.id !== game.id || !document.getElementById('ahcv')) return false;
   if (!state.endT) return true;

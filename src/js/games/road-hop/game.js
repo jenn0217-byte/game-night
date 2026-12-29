@@ -511,7 +511,7 @@ arcDefine('roadhop', {
     ctx.restore();
   }
   /* words and lines painted flat on the ground of a row */
-  function mark80(ctx, state, r, txt, col) {
+  function drawRowMark(ctx, state, r, txt, col) {
     const z = laneHeight[R.lane(state, r).type] + 0.02;
     ctx.globalAlpha = 0.9;
     for (let x = -edge; x < edge; x += 0.8)
@@ -525,7 +525,7 @@ arcDefine('roadhop', {
       );
     ctx.globalAlpha = 1;
   }
-  function sign80(ctx, state, r, txt, col) {
+  function drawRowSign(ctx, state, r, txt, col) {
     const z = laneHeight[R.lane(state, r).type] + 0.02,
       p = project(state, state.camX + ((r + 0.5 - state.camY) * sinTurn) / cosTurn, r + 0.5, z);
     ctx.save();
@@ -545,7 +545,7 @@ arcDefine('roadhop', {
     ctx.restore();
     ctx.globalAlpha = 1;
   }
-  const marks80 = state => {
+  const rowMarks = state => {
     if (state.mk) return state.mk;
     const M = (state.mk = {});
     if (state.top0 > 3) M[state.top0] = ['Your best ' + state.top0, '#F2559A'];
@@ -562,7 +562,7 @@ arcDefine('roadhop', {
     });
     return M;
   };
-  const say80 = (state, word, note, opt) => arcSign(state, word, note, { rank: 1, y: 0.3, ...opt }),
+  const announce = (state, word, note, opt) => arcSign(state, word, note, { rank: 1, y: 0.3, ...opt }),
     bit80 = (state, n, x, y, z, cols, v) => {
       for (let i = 0; i < n; i++)
         state.parts.push({
@@ -577,7 +577,7 @@ arcDefine('roadhop', {
         });
     };
   /* back to the last grass you stood on, with a moment of safety */
-  const save80 = state => {
+  const popBubble = state => {
     const g = state.lg || [0, 0];
     state.shield = 0;
     state.safe = state.t + 1.6;
@@ -590,11 +590,11 @@ arcDefine('roadhop', {
     state.idle = 0;
     state.face = 2;
     state.cb = Math.min(state.camY, state.pr);
-    say80(state, 'Saved!', 'The bubble popped', { rank: 2 });
+    announce(state, 'Saved!', 'The bubble popped', { rank: 2 });
     playEffect('pop', { pitch: 0.8 });
     navigator.vibrate?.(30);
   };
-  function bub80(ctx, state, x, y, z, t) {
+  function drawBubble(ctx, state, x, y, z, t) {
     const p = project(state, x, y + 0.42, z + 1.12),
       r = unit * 1.02 + Math.sin(t / 220) * 0.25,
       shield = state.shield || Math.floor(t / 110) % 2;
@@ -1169,7 +1169,7 @@ arcDefine('roadhop', {
       bit80(state, 7, state.px, state.pr + 0.5, 0.5, ['#FFD25E', '#fff'], 3);
       if (state.coins % 5 === 0) {
         state.shield = 1;
-        say80(state, 'Bubble!', 'It saves you once', { rank: 2 });
+        announce(state, 'Bubble!', 'It saves you once', { rank: 2 });
         playEffect('ding', { pitch: 1.4 });
       } else {
         playEffect('ding');
@@ -1182,10 +1182,10 @@ arcDefine('roadhop', {
       const b0 = bi80(state.best),
         b1 = bi80(state.pr);
       if (b0 !== b1) {
-        say80(state, ROAD_WORLDS[b1].n, `${state.pr} hops`);
+        announce(state, ROAD_WORLDS[b1].n, `${state.pr} hops`);
         playEffect('pop');
       } else if (state.top0 > 3 && state.pr === state.top0 + 1) {
-        say80(state, 'New best!', `${state.pr} hops`, { rank: 2 });
+        announce(state, 'New best!', `${state.pr} hops`, { rank: 2 });
         playEffect('ding', { pitch: 1.3 });
       }
       state.best = state.pr;
@@ -1193,7 +1193,7 @@ arcDefine('roadhop', {
       const rival = state.passed ? null : arcRival();
       if (rival && rival.score > 3 && state.score > rival.score) {
         state.passed = 1;
-        say80(state, 'You are ahead!', `${rival.name} got ${rival.score}`, { rank: 3, ms: 1700 });
+        announce(state, 'You are ahead!', `${rival.name} got ${rival.score}`, { rank: 3, ms: 1700 });
       }
       if (state.score > state.top) {
         state.top = state.score;
@@ -1205,11 +1205,11 @@ arcDefine('roadhop', {
   R.endMs = 1300;
   R.die = function (state, k) {
     if (state.dead || (state.safe > state.t && k === 'eagle')) return;
-    if (state.shield && k !== 'eagle') return save80(state);
+    if (state.shield && k !== 'eagle') return popBubble(state);
     if (k === 'car' || k === 'train')
       bit80(state, 14, state.px, state.pr + 0.5, 0.5, ['#fff', '#FFD25E', '#FF9CC8'], 5);
     state.dead = { k, t: state.t, x: state.px, r: state.pr };
-    say80(
+    announce(
       state,
       OUT[k],
       `${state.best} ${state.best === 1 ? 'hop' : 'hops'}${state.best > state.top0 && state.top0 > 3 ? ', your best yet' : ''}`,
@@ -1393,7 +1393,7 @@ arcDefine('roadhop', {
               box(ctx, state, X, Y, z, X + 0.13, Y + 0.13, z + 0.09, palette.fl[Math.floor(h * 30) % 3]);
             }
           }
-        const mk = marks80(state)[row];
+        const mk = rowMarks(state)[row];
         if (mk) state.mq = (state.mq || []).concat([[row, mk]]);
         if (lane.type === 'road') {
           const lane = this.lane(state, row + 1);
@@ -1488,7 +1488,7 @@ arcDefine('roadhop', {
         }
       }
       if (state.mq) {
-        state.mq.forEach(q => mark80(ctx, state, q[0], q[1][0], q[1][1]));
+        state.mq.forEach(q => drawRowMark(ctx, state, q[0], q[1][0], q[1][1]));
         state.mr = state.mq;
         state.mq = null;
       }
@@ -1589,12 +1589,12 @@ arcDefine('roadhop', {
                 dead && (dead.k === 'car' || dead.k === 'train'),
                 !!state.hop,
               );
-              if (state.shield || state.safe > state.t) bub80(ctx, state, x, y, z, t);
+              if (state.shield || state.safe > state.t) drawBubble(ctx, state, x, y, z, t);
             },
           ]);
         }
         if (state.mr && row > state.pr) {
-          state.mr.forEach(q => sign80(ctx, state, q[0], q[1][0], q[1][1]));
+          state.mr.forEach(q => drawRowSign(ctx, state, q[0], q[1][0], q[1][1]));
           state.mr = null;
         }
         obj.sort((a, b) => b[0] - a[0]).forEach(o => o[1]());

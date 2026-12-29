@@ -65,14 +65,14 @@
     }
     return null;
   }
-  const goPlain = instead(go, function (id) {
+  around(go, (next, ...args) => {
+    const [id] = args;
     const wanted = want(id);
-    if (!wanted) return goPlain.apply(this, arguments);
+    if (!wanted) return next(...args);
     if (openingStages.wait === id) return;
     openingStages.wait = id;
     const startTime = clock(),
-      self = this,
-      args = arguments;
+      openPage = () => next(...args);
     const poll = () => {
       if (openingStages.wait !== id) return;
       let game = null;
@@ -96,15 +96,15 @@
       );
       if (!ok) {
         if (openingStages.pre) openingStages.cancel();
-        goPlain.apply(self, args);
+        openPage();
         return;
       }
       try {
-        run(id, game, wanted, self, args);
+        run(id, game, wanted, openPage);
       } catch (error) {
         attempt(() => console.error(error));
         bail();
-        goPlain.apply(self, args);
+        openPage();
       }
     };
     setTimeout(poll, 0);
@@ -199,31 +199,30 @@
   };
   /* the new game is written to the store one frame after it was made */
 
-  const createPlain = instead(create, function (doc) {
+  around(create, (next, ...args) => {
+    const [doc] = args;
     if (openingStages.pre && doc && doc.type === openingStages.pre.k) {
-      const self = this,
-        args = arguments;
       return new Promise((ok, no) =>
         nextFrame(() => {
           try {
-            Promise.resolve(createPlain.apply(self, args)).then(ok, no);
+            Promise.resolve(next(...args)).then(ok, no);
           } catch (error) {
             no(error);
           }
         }),
       );
     }
-    return createPlain.apply(this, arguments);
+    return next(...args);
   });
   /* the bar tint reads the page: under the cover it is done in a frame of its own */
 
-  const tintPlain = instead(tintTopBar, function () {
+  const tintBar = around(tintTopBar, (next, ...args) => {
     const R = openingStages.run;
     if (R && R.inGo) {
       R.tint = 1;
       return;
     }
-    return tintPlain.apply(this, arguments);
+    return next(...args);
   });
   /*
    * the shell's bookkeeping in that render (achievements, badge, net bar, notices, presence, push
@@ -241,7 +240,7 @@
       return next();
     });
   }
-  function run(id, game, W, self, args) {
+  function run(id, game, W, openPage) {
     const T = W.T,
       stage = T.stage,
       view = document.getElementById('view'),
@@ -284,7 +283,7 @@
       run.inGo = 1;
       const startTime = clock();
       try {
-        goPlain.apply(self, args);
+        openPage();
       } finally {
         run.inGo = 0;
         run.goMs = clock() - startTime;
@@ -302,7 +301,7 @@
       mark('tint');
       if (run.tint) {
         run.tint = 0;
-        attempt(() => tintPlain());
+        attempt(() => tintBar());
       }
       if (run.ex) {
         const ex = run.ex;
@@ -377,7 +376,7 @@
           if (route.screen !== 'game' || route.id !== id) {
             run.inGo = 1;
             try {
-              goPlain.apply(self, args);
+              openPage();
             } finally {
               run.inGo = 0;
             }

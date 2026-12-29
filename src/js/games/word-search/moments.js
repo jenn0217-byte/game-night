@@ -31,11 +31,7 @@
       clock() < BEAT
     );
   };
-  setTimeout(() => {
-    const prev = window.holdResultCard;
-    window.holdResultCard = game =>
-      game && game.type === 'ws' ? WordSearchStart.hold(game) : prev ? prev(game) : false;
-  }, 0);
+  holdResultCard('ws', game => WordSearchStart.hold(game));
 
   const digit = left => (left > 3000 ? '' : String(Math.max(1, Math.ceil(left / 1000))));
 
@@ -439,7 +435,7 @@ window.sayAchievement = (() => {
         const now = Date.now(),
           game = cur(),
           card = !!document.querySelector('body>.chres'),
-          hold = card || !!(game && game.status === 'done' && window.holdResultCard && window.holdResultCard(game)),
+          hold = card || !!(game && game.status === 'done' && isResultCardHeld(game)),
           busy =
             !!ui.modal ||
             !!document.querySelector('#tv3d,#g3d,#tn3d,#gisl') || // a one-phone game lies over the whole page

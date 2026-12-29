@@ -14,9 +14,9 @@
     { childList: true },
   );
   /* the result card fades out instead of vanishing */
-  const sync0 = window.syncCharacterRow;
+  const syncPlain = window.syncCharacterRow;
   window.syncCharacterRow = function (options) {
-    const r = sync0 ? sync0.apply(this, arguments) : undefined;
+    const r = syncPlain ? syncPlain.apply(this, arguments) : undefined;
     if (options && options.addEventListener && !options.fadesIn) {
       options.fadesIn = 1;
       options.addEventListener('click', event => {

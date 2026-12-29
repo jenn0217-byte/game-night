@@ -182,7 +182,7 @@ G.knock = {
         arr = (game.pk[me] || []).map((q, i) =>
           aims[i] ? [Math.round(aims[i][0] * 100) / 100, Math.round(aims[i][1] * 100) / 100] : [0, 0],
         );
-      if (!Object.keys(aims).length && !confirm2('knock')) return;
+      if (!Object.keys(aims).length && !confirmedTwice('knock')) return;
       playEffect('pop');
       const ng = { ...game, ['a' + me]: arr },
         p = koResolve(ng);
@@ -191,7 +191,7 @@ G.knock = {
     }
   },
 };
-function confirm2(k) {
+function confirmedTwice(k) {
   const now = Date.now();
   if (ui.g.c2 && ui.g.c2.k === k && now - ui.g.c2.t < 2500) {
     ui.g.c2 = null;

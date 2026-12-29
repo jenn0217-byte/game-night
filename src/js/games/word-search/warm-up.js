@@ -79,8 +79,9 @@
     true,
   );
   /* the tap on Race / Speed: the cover starts now, the grid is made in the next frame */
-  const act0 = G.ws.act;
-  G.ws.act = function (action, t, game) {
+
+  addStep(G.ws, 'act', (next, ...args) => {
+    const [action] = args;
     if (action === 'ws-play' && window.StagedOpen && route.screen === 'home' && ui.modal === 'new-ws') {
       const o = ui.opt.ws || {};
       let ok = true;
@@ -92,13 +93,11 @@
       const focused = document.activeElement;
       if (focused && focused !== document.body && focused.blur) focused.blur();
       if (ok && StagedOpen.begin('ws')) {
-        const self = this,
-          args = arguments;
         return new Promise(res => {
           requestAnimationFrame(() =>
             setTimeout(() => {
               let r;
-              attempt(() => (r = act0.apply(self, args)));
+              attempt(() => (r = next(...args)));
               Promise.resolve(r).then(
                 () => {
                   if (StagedOpen.pre && !StagedOpen.wait && !StagedOpen.run) StagedOpen.cancel();
@@ -111,8 +110,8 @@
         });
       }
     }
-    return act0.apply(this, arguments);
-  };
+    return next(...args);
+  });
   G.ws.stage = {
     n: 4,
     bg: 'linear-gradient(180deg,#1A7F62,#0F5E49) #1A7F62',

@@ -206,16 +206,15 @@
   };
 
   {
-    const picker = window.dinerMenu.picker;
-    window.dinerMenu.picker = mode => {
+    addStep(dinerMenu, 'picker', (next, mode) => {
       const progress = dinerProgress();
       if (conv(progress)) save(progress);
       convSay(dinerProgress());
-      return picker(mode).replace(
+      return next(mode).replace(
         'Upgrades and styles</button>',
         'Upgrades <span style="opacity:.8">· ★ ' + wallet(dinerProgress()) + ' to spend</span></button>',
       );
-    };
+    });
   }
 
   window.dnDone = (game, dn, state) => {
@@ -227,11 +226,9 @@
   };
 
   {
-    const diner = G.diner,
-      view = diner.view,
-      act = diner.act;
-    diner.view = function (game) {
-      let h = view.call(this, game);
+    const diner = G.diner;
+    addStep(diner, 'view', (next, game) => {
+      let h = next(game);
       try {
         if (dinerUi.shop && typeof h === 'string') {
           const i = h.indexOf('<div class="dnshopo"');
@@ -241,8 +238,8 @@
         attempt(() => console.warn('dn15 shop', error));
       }
       return h;
-    };
-    diner.act = async function (action, element, game) {
+    });
+    addStep(diner, 'act', async (next, action, element, game) => {
       if (dinerUi.shop && /^diner-(buy|stybuy|free)$/.test(action) && performance.now() - (dinerUi.shop.at || 0) < 450)
         return;
       if (action === 'diner-shop') {
@@ -295,7 +292,7 @@
         render();
         return;
       }
-      return act.call(this, action, element, game);
-    };
+      return next(action, element, game);
+    });
   }
 }

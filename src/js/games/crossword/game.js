@@ -840,11 +840,11 @@ function crosswordMini(seed, mini) {
 }
 function crosswordBuild(seed, mini) {
   if (mini) return crosswordMini(seed, mini);
-  const randomInt = arcRng(seed),
-    pk = CROSSWORD_PACKS[Math.floor(randomInt() * CROSSWORD_PACKS.length)],
+  const random = arcRng(seed),
+    pk = CROSSWORD_PACKS[Math.floor(random() * CROSSWORD_PACKS.length)],
     ws = pk[1]
       .slice()
-      .sort(() => randomInt() - 0.5)
+      .sort(() => random() - 0.5)
       .slice(0, 9)
       .sort((a, b) => b[0].length - a[0].length);
   const size = 13,
@@ -887,7 +887,7 @@ function crosswordBuild(seed, mini) {
             r = p.d ? p.r + i : p.r - j,
             c = p.d ? p.c - j : p.c + i;
           const f = fits(w, r, c, d);
-          if (f > 0 && (!best || f > best.f || (f === best.f && randomInt() < 0.3))) best = { r, c, d, f };
+          if (f > 0 && (!best || f > best.f || (f === best.f && random() < 0.3))) best = { r, c, d, f };
         }
     if (best) put(w, cl, best.r, best.c, best.d);
   }

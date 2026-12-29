@@ -422,16 +422,17 @@
     moods();
     hintApply();
   });
-  const act0 = G.ws.act;
+
   const shown = h => !!h && h.getAttribute('visibility') === 'visible';
-  G.ws.act = function (action, t, game) {
-    if (action !== 'ws-hint') return act0.apply(this, arguments);
+  addStep(G.ws, 'act', (next, ...args) => {
+    const [action] = args;
+    if (action !== 'ws-hint') return next(...args);
     /* my ring may still be pulsing from the last hint: hide it for the call so a ring shown by the handler is seen as new */
     const h0 = find('#ws-hint'),
       st0 = ui.g.wsbHint,
       was = !!st0 && shown(h0);
     if (was) h0.setAttribute('visibility', 'hidden');
-    const r = act0.apply(this, arguments),
+    const r = next(...args),
       h = find('#ws-hint');
     if (shown(h)) hintNew(h);
     else {
@@ -452,7 +453,7 @@
         );
     }
     return r;
-  };
+  });
 })();
 /* 3-2-1 on both phones, and the list card ticks while a race runs */
 setInterval(() => {

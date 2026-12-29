@@ -131,20 +131,14 @@ const gallowsBuzz = p => {
 })();
 G.hang.fastRes = true;
 G.hang.resBeat = 0;
-setTimeout(() => {
-  const prev = window.holdResultCard;
-  window.holdResultCard = game => {
-    if (game && game.type === 'hang') {
-      const e = hangmanMoments.end[game.id];
-      if (!e) return route.screen === 'game' && route.id === game.id;
-      return performance.now() - e.t < e.ms - 450;
-    }
-    return prev ? prev(game) : false;
-  };
-}, 0);
+holdResultCard('hang', game => {
+  const e = hangmanMoments.end[game.id];
+  if (!e) return route.screen === 'game' && route.id === game.id;
+  return performance.now() - e.t < e.ms - 450;
+});
 /* view: done row waits for the beat; blank tiles get a chalk line */
-const hangmanView = G.hang.view;
-G.hang.view = function (game) {
+
+addStep(G.hang, 'view', (next, game) => {
   const k = game.id,
     guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
@@ -155,7 +149,7 @@ G.hang.view = function (game) {
 
     hangmanMoments.end[k] = { t: performance.now(), ms: !live ? 900 : won ? 1500 : 1950, won, live, fresh: 1 };
   }
-  let html = hangmanView.call(this, game);
+  let html = next(game);
   if (game.status === 'done') {
     const e = hangmanMoments.end[k],
       left = e ? Math.max(0, e.ms + (practice || !e.live ? 0 : 900) - (performance.now() - e.t)) : 0;
@@ -193,7 +187,7 @@ G.hang.view = function (game) {
       .replace(/<small><u>WORD<\/u><\/small>/g, '');
   }
   return html;
-};
+});
 /*
  * fit cache: the measured fit (height, key height, tile size, title size) is remembered per screen
  * size and layout, so opening a game or a re-render writes styles without reading layout (the open
@@ -218,7 +212,7 @@ const keyBoxSize = () => {
     q('#view .nudge'),
   ].join('|');
 };
-instead(hangFit, function () {
+around(hangFit, () => {
   const element = document.querySelector('.wgw.hang');
   if (!element) return;
   const k = keyBoxSize(),
@@ -372,13 +366,13 @@ function rememberFit() {
   };
 }
 /* after: sounds, reactions, ending beat */
-const hangmanAfter = G.hang.after;
-G.hang.after = function (game) {
+
+addStep(G.hang, 'after', (next, game) => {
   const k = game.id,
     guesses = game.guesses || '',
     was = ui.g.shownWord === k ? ui.g.shownGuesses : null;
   if (hangmanMoments.vis[k] == null) hangmanMoments.vis[k] = guesses.length;
-  hangmanAfter.call(this, game);
+  next(game);
   if (!hangmanMoments.hit) rememberFit();
   /* the sound voices are built once ahead of time, not inside the first tap */
   if (!hangmanMoments.warm && SoundState.context) {
@@ -480,7 +474,7 @@ G.hang.after = function (game) {
       setTimeout(pre, ms - 430);
     });
   }
-};
+});
 /* the card's Rematch opens the word sheet with the field focused inside the tap (iPhone shows the keyboard) */
 document.addEventListener(
   'click',
@@ -518,8 +512,8 @@ document.addEventListener(
   },
   true,
 );
-const hangmanAct = G.hang.act;
-G.hang.act = async function (action, element, game) {
+
+addStep(G.hang, 'act', async (next, action, element, game) => {
   if (action === 'hang-key' && game && game.status === 'active' && game.setter !== me) {
     const L = element.dataset.l;
     if ((game.guesses || '').includes(L)) return;
@@ -539,8 +533,8 @@ G.hang.act = async function (action, element, game) {
     await create(base('hang', { setter: other(me), word: w, hint: h, guesses: '', solo: true, chm: 0 }));
     return;
   }
-  return hangmanAct.call(this, action, element, game);
-};
+  return next(action, element, game);
+});
 /* the word field's red error border clears as soon as they type again */
 document.addEventListener('input', event => {
   if (event.target && event.target.id === 'hang-word') event.target.classList.remove('shake');

@@ -28,7 +28,7 @@ Z.drawMatch = function (context, state, t) {
     /* goals (back net first) */
     const goalD = (gx, s, front) => {
       // a goal with depth: posts lean back a little so the frame reads in 3D
-      const k = GHOST_KEY * ZS,
+      const k = GOAL_HEIGHT * ZS,
         lean = -s * Math.round(k * 0.32),
         frontX = X(gx),
         backX = X(gx - s * 2.2),
