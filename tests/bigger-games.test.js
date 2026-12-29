@@ -80,7 +80,7 @@ test('a game loads behind its sheet, starts when it is picked, and is thrown awa
   await until(async () => (await phase()) === 'none', 'the game to stand ready', 30000);
   assert.equal(await page.evaluate(() => !!document.querySelector('#tv3d')), false, 'nothing covers the sheet');
   await page.click('.bothsh [data-where="x"]');
-  await until(() => page.evaluate(() => !document.querySelector('#tv3d-early')), 'the unused game to go');
+  await until(() => page.evaluate(() => !document.querySelector('#early-game')), 'the unused game to go');
 
   await page.evaluate(() => window.openOneList('tvdarts'));
   await until(async () => (await phase()) === 'none', 'the game to stand ready again', 30000);
@@ -97,3 +97,33 @@ test('a game loads behind its sheet, starts when it is picked, and is thrown awa
   await until(() => page.evaluate(() => !document.querySelector('#tv3d')), 'Back to close it');
   await page.context().close();
 });
+
+for (const { name, sheet, button, id } of [
+  { name: 'Mini Golf', sheet: 'golf', button: '[data-act="g3d-open"]', id: 'g3d' },
+  { name: 'Tennis', sheet: 'tennis', button: '[data-act="tn3d-open"]', id: 'tn3d' },
+]) {
+  test(name + ' loads behind its sheet and starts when it is picked', async () => {
+    const page = await app.open(),
+      game = () => page.frames().find(f => f.url() === 'about:srcdoc'),
+      ask = fn =>
+        game()
+          ?.evaluate(fn)
+          .catch(() => null);
+    await page.evaluate(key => {
+      const tile = document.createElement('button');
+      Object.assign(tile.dataset, { act: 'new', k: key });
+      document.querySelector('#view').append(tile);
+      tile.click();
+    }, sheet);
+    await page.waitForSelector(button);
+    await until(() => ask(() => !!(window.Golf3D || window.Tennis3D)), name + ' to stand ready', 60000);
+    assert.equal(await ask(() => localStorage.getItem('lavi-keep')), null, 'nothing has started yet');
+    await page.click(button);
+    await until(() => page.evaluate(i => !!document.querySelector(`#${i} iframe`), id), name + ' to have the screen');
+    await until(() => ask(() => !!document.querySelector('#gm button')), 'its start page', 5000);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('iframe').length), 1);
+    await page.goBack();
+    await until(() => page.evaluate(() => !document.querySelector('iframe')), 'Back to close it');
+    await page.context().close();
+  });
+}

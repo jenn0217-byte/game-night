@@ -7,30 +7,6 @@
  * Lavi Island: island/index.html in an overlay (srcdoc + base, never navigated to, so sw.js can't
  * mistake it for the app page)
  */
-/* a game's own page, once the players' characters are here too: the game copies them when it starts */
-async function gamePage(address) {
-  const [page] = await Promise.all([
-    fetch(address, { cache: 'no-cache' }).then(r => {
-      if (!r.ok) throw new Error(r.status);
-      return r.text();
-    }),
-    KnownPlayers.ready(),
-  ]);
-  return page;
-}
-
-/* the loading page goes when the game says its first page is there (tv3d/first-picture.js), or soon after it has loaded */
-function hideLoadingPage(overlay, frame) {
-  const hide = () => overlay.querySelector('.g3dload')?.remove();
-  frame.addEventListener('load', () => setTimeout(hide, 900));
-  addEventListener('message', function heard(e) {
-    if (!overlay.isConnected) removeEventListener('message', heard);
-    if (e.source !== frame.contentWindow || !e.data?.gameShown) return;
-    removeEventListener('message', heard);
-    hide();
-  });
-}
-
 /* Shop card on the home screen */
 /*
  * Play on the TV: one place for phone games and TV games. The TV server writes its join address to
@@ -293,36 +269,28 @@ function saveOnePhoneGame(id, type, d, began) {
     .catch(e => console.warn('one-phone result', e && e.message));
 }
 window.GolfOnPhone = {
-  open: async function (opt) {
+  /* builds its page in an overlay called `id`; with `wait` the game starts when it is picked */
+  page(id, { keep, wait } = {}) {
+    const overlay = gameOverlay(id, 'Mini Golf', 'Mowing the course…');
+    overlay.filled = fillGameOverlay(overlay, {
+      folder: 'golf3d/',
+      title: 'Mini Golf',
+      settingsName: 'G3DQ',
+      settings: () => ({ me: me || 'p1', name: nm(me), keep: keep && '1', wait: wait && '1' }),
+    });
+    return overlay;
+  },
+  sheetIsOpen: () => ['new-golf', 'vb-with-golf'].includes(ui.modal),
+  async open(opt = {}) {
+    if (document.getElementById('g3d')) return;
     try {
-      if (document.getElementById('g3d')) return;
+      const ready = opt.keep ? EarlyGame.drop() : EarlyGame.take('g3d', 'g3d');
       attempt(() => closeModal());
-      const o = document.createElement('div');
-      o.id = 'g3d';
-      o.innerHTML = '<div class="g3dload"><b>Mini Golf</b><span>Mowing the course…</span></div>';
-      document.body.appendChild(o);
-      let h = await gamePage('golf3d/page.html');
-      const q = new URLSearchParams();
-      attempt(() => {
-        q.set('me', me || 'p1');
-        q.set('name', (typeof nm === 'function' ? nm(me) : '') || '');
-        if (opt && opt.keep) q.set('keep', '1');
-      });
-      const base = new URL('golf3d/', location.href).href;
-      h = h.replace(
-        '<head>',
-        '<head><base href="' + base + '"><script>window.G3DQ=' + JSON.stringify(q.toString()) + '<\/script>',
-      );
-      const f = document.createElement('iframe');
-      f.title = 'Mini Golf';
-      f.setAttribute('allow', 'autoplay; fullscreen');
-      f.srcdoc = h;
-      o.appendChild(f);
-      hideLoadingPage(o, f);
+      if (!ready) await this.page('g3d', opt).filled;
       attempt(() => history.pushState({ g3d: 1 }, ''));
     } catch (e) {
       console.error('g3d', e);
-      GolfOnPhone.close();
+      this.close();
       toast('Mini Golf 3D could not load. Check your connection.');
     }
   },
@@ -372,37 +340,29 @@ document.addEventListener(
  * can't mistake it for the app page).
  */
 window.TennisOnPhone = {
-  open: async function (opt) {
+  /* builds its page in an overlay called `id`; with `wait` the game starts when it is picked */
+  page(id, { keep, wait } = {}) {
+    const overlay = gameOverlay(id, 'Tennis', 'Rolling out the court…');
+    overlay.filled = fillGameOverlay(overlay, {
+      folder: 'tennis3d/',
+      title: 'Tennis',
+      settingsName: 'TN3DQ',
+      settings: () => ({ me: me || 'p1', name: nm(me), keep: keep && '1', wait: wait && '1' }),
+    });
+    return overlay;
+  },
+  sheetIsOpen: () => ['new-tennis', 'vb-with-tennis'].includes(ui.modal),
+  async open(opt = {}) {
+    if (document.getElementById('tn3d')) return;
     try {
-      if (document.getElementById('tn3d')) return;
+      const ready = opt.keep ? EarlyGame.drop() : EarlyGame.take('tn3d', 'tn3d');
       attempt(() => closeModal());
-      const o = document.createElement('div');
-      o.id = 'tn3d';
-      o.innerHTML = '<div class="g3dload"><b>Tennis</b><span>Rolling out the court…</span></div>';
-      document.body.appendChild(o);
-      let h = await gamePage('tennis3d/page.html');
-      const q = new URLSearchParams();
-      attempt(() => {
-        q.set('me', me || 'p1');
-        q.set('name', (typeof nm === 'function' ? nm(me) : '') || '');
-        if (opt && opt.keep) q.set('keep', '1');
-      });
-      const base = new URL('tennis3d/', location.href).href;
-      h = h.replace(
-        '<head>',
-        '<head><base href="' + base + '"><script>window.TN3DQ=' + JSON.stringify(q.toString()) + '<\/script>',
-      );
-      const f = document.createElement('iframe');
-      f.title = 'Tennis';
-      f.setAttribute('allow', 'autoplay; fullscreen');
-      f.srcdoc = h;
-      o.appendChild(f);
-      hideLoadingPage(o, f);
+      if (!ready) await this.page('tn3d', opt).filled;
       attempt(() => history.pushState({ tn3d: 1 }, ''));
       attempt(() => window.TvLink?._load?.());
     } catch (e) {
       console.error('tn3d', e);
-      TennisOnPhone.close();
+      this.close();
       toast('Tennis could not load. Check your connection.');
     }
   },
@@ -507,91 +467,37 @@ document.addEventListener(
   const lv = () => {
     return Saved.get(LVK) || 'normal';
   };
-  /* the page a game is played on, over the whole app */
-  function overlay(pk, id = 'tv3d') {
-    const o = document.createElement('div');
-    o.id = id;
-    o.innerHTML = '<div class="g3dload"><b>' + esc(titleOf(pk)) + '</b><span>Getting the game ready…</span></div>';
-    document.body.appendChild(o);
-    return o;
-  }
-  const titleOf = pk => (G[pk] || {}).title || pk;
-
-  async function fill(o, pk, opt) {
-    const page = await gamePage('tv3d/page.html');
-    if (!o.isConnected) return;
-    const q = new URLSearchParams();
-    q.set('g', K[pk]);
-    q.set('lv', opt.duel ? 'normal' : lv());
-    q.set('me', 'p1');
-    if (opt.keep) q.set('keep', '1');
-    if (opt.wait) q.set('wait', '1');
-    if (opt.duel) {
-      q.set('solo', '1');
-      q.set('duel', opt.duel);
-    }
-    attempt(() => {
-      q.set('look', me || 'p1');
-      q.set('name', nameOf(me) || 'You');
+  function page(id, pk, { keep, wait, duel } = {}) {
+    const title = (G[pk] || {}).title || pk,
+      overlay = gameOverlay(id, title, 'Getting the game ready…');
+    overlay.filled = fillGameOverlay(overlay, {
+      folder: 'tv3d/',
+      title,
+      settingsName: 'TV3DQ',
+      settings: () => ({
+        g: K[pk],
+        lv: duel ? 'normal' : lv(),
+        me: 'p1',
+        keep: keep && '1',
+        wait: wait && '1',
+        solo: duel && '1',
+        duel,
+        look: me || 'p1',
+        name: nameOf(me) || 'You',
+      }),
     });
-    const base = new URL('tv3d/', location.href).href,
-      f = document.createElement('iframe');
-    f.title = titleOf(pk);
-    f.setAttribute('allow', 'autoplay; fullscreen');
-    f.srcdoc = page.replace(
-      '<head>',
-      '<head><base href="' + base + '"><script>window.TV3DQ=' + JSON.stringify(q.toString()) + '<\/script>',
-    );
-    o.appendChild(f);
-    hideLoadingPage(o, f);
+    return overlay;
   }
-
-  /*
-   * A game whose "this phone or the TV" sheet is open loads behind it already. It starts when it is picked, and is
-   * thrown away when the sheet goes for another reason.
-   */
-  let early = null;
+  /* its sheet is open: load behind it */
   function prepare(pk, sheet) {
-    if (early || !K[pk] || document.getElementById('tv3d')) return;
-    const o = overlay(pk, 'tv3d-early');
-    early = { pk, o };
-    fill(o, pk, { wait: true }).catch(() => drop());
-    early.watch = setInterval(() => {
-      if (!sheet.isConnected) drop();
-    }, 1000);
+    EarlyGame.prepare(pk, { sheetIsOpen: () => sheet.isConnected, page: (id, asked) => page(id, pk, asked) });
   }
-  function drop() {
-    if (!early) return;
-    clearInterval(early.watch);
-    early.o.remove();
-    early = null;
-  }
-  function takeEarly(pk) {
-    const was = early && early.pk === pk && early.o.querySelector('iframe') ? early : null;
-    if (!was) {
-      drop();
-      return false;
-    }
-    clearInterval(was.watch);
-    early = null;
-    was.o.id = 'tv3d';
-    const frame = was.o.querySelector('iframe'),
-      begin = () => frame.contentWindow.postMessage({ beginGame: true, level: lv() }, '*');
-    begin();
-    frame.addEventListener('load', begin); // it wasn't listening yet
-    return true;
-  }
-
-  async function open(pk, opt) {
-    opt = opt || {};
-    if (!K[pk]) return;
+  async function open(pk, opt = {}) {
+    if (!K[pk] || document.getElementById('tv3d')) return;
     try {
+      const ready = opt.duel || opt.keep ? EarlyGame.drop() : EarlyGame.take(pk, 'tv3d', { level: lv() });
       attempt(() => closeModal());
-      if (opt.duel || opt.keep) drop();
-      if (!takeEarly(pk)) {
-        if (document.getElementById('tv3d')) return;
-        await fill(overlay(pk), pk, opt);
-      }
+      if (!ready) await page('tv3d', pk, opt).filled;
       cur = {
         pk,
         tk: K[pk],
@@ -1026,3 +932,13 @@ document.addEventListener(
     return out;
   });
 }
+
+/* the sheets of Mini Golf and Tennis */
+around(renderModal, (next, ...args) => {
+  const shown = next(...args);
+  setTimeout(() => {
+    if (GolfOnPhone.sheetIsOpen()) EarlyGame.prepare('g3d', GolfOnPhone);
+    else if (TennisOnPhone.sheetIsOpen()) EarlyGame.prepare('tn3d', TennisOnPhone);
+  }, 350); // once the sheet stands
+  return shown;
+});

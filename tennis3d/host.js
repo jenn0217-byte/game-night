@@ -369,12 +369,14 @@
   fit();
   const kept = Q.get('keep') === '1' && window.LaviKeep.last('tvtennis'); // a refresh in the middle of a match
   if (kept) LV = kept.level;
-  window.Tennis3D.kept = !!kept && keep.resume(KEPT);
-  if (window.Tennis3D.kept) {
-    render();
-    window.WaitingRoom && window.WaitingRoom.welcome();
-  } else start();
-  window.FirstPicture.shown();
+  window.FirstPicture.whenPicked(Q, () => {
+    window.Tennis3D.kept = !!kept && keep.resume(KEPT);
+    if (window.Tennis3D.kept) {
+      render();
+      window.WaitingRoom && window.WaitingRoom.welcome();
+    } else start();
+    window.FirstPicture.shown();
+  });
   function fit() {
     // the TV view is laid out for 1920 wide: scale it to the phone and keep the real pixel count low
     const w = innerWidth,

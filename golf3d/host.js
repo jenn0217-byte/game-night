@@ -818,10 +818,12 @@
     NB = kept.bots;
     cast();
   } /* a refresh in the middle of a round */
-  window.Golf3D.kept = !!kept && keep.resume(KEPT);
-  if (window.Golf3D.kept) push();
-  else start();
-  window.FirstPicture.shown();
+  window.FirstPicture.whenPicked(Q, () => {
+    window.Golf3D.kept = !!kept && keep.resume(KEPT);
+    if (window.Golf3D.kept) push();
+    else start();
+    window.FirstPicture.shown();
+  });
   addEventListener('resize', fit);
   fit();
   function fit() {

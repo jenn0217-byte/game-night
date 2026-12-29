@@ -2,6 +2,16 @@
  * countdown before a game doesn't last longer than the game needs to get ready. */
 'use strict';
 window.FirstPicture = {
+  /* a game that loads behind the app's sheet has everything ready, but starts when it is picked */
+  whenPicked(asked, begin) {
+    if (asked.get('wait') !== '1') return begin({});
+    addEventListener('message', function picked(e) {
+      if (!e.data?.beginGame) return;
+      removeEventListener('message', picked);
+      begin(e.data);
+    });
+  },
+
   /* the game's first page is on the screen: the app can take its "Getting the game ready" page away */
   async shown() {
     if (window.parent === window) return;
