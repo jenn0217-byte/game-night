@@ -1031,7 +1031,7 @@ html.tv body .dutv .rps small {
 }
 /* Dominos and Clue: the shared train and free seats lose their gold */
 html.ph body .dmph .dmchip.mx .dmce {
-  color: #fff !important;
+  color: #2a2d3a !important;
 }
 html.tv body .dutv .u9 > .ub .new {
   background: #ffc2db !important;

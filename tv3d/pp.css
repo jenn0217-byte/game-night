@@ -653,21 +653,11 @@ html.ph .ppcred .ppthanks {
 .ppfav.on {
   color: #c2185b;
 }
-html.ph.ppbig {
-  font-size: 118%;
-}
-html.ph.ppbig .top b,
-html.ph.ppbig .h {
-  font-size: 1.18em;
-}
-html.ph.ppbig .hs,
-html.ph.ppbig .note,
-html.ph.ppbig .gt span,
-html.ph.ppbig .gt b {
-  font-size: 1.15em;
-}
-html.ph.ppbig .btn {
-  font-size: 1.1em;
+/* Larger text: every word on the phone, whatever size the game gave it */
+html.ph.ppbig,
+html.ph.ppbig body {
+  -webkit-text-size-adjust: 114% !important;
+  text-size-adjust: 114% !important;
 }
 .ppq {
   display: contents;
