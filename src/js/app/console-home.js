@@ -224,5 +224,11 @@ function hcHome({ mine, wait, old, hid, results, top }) {
     }
     playSound('tap');
     render();
+    if (t.dataset.hcbell && ui.hcBell) hcBring('.alert-list');
   });
 })();
+/* what a round button just opened may be below the edge of a small phone: glide to it */
+function hcBring(sel) {
+  const card = document.querySelector('#view ' + sel);
+  if (card && card.getBoundingClientRect().top + 120 > innerHeight - 70) showPart(sel, 0);
+}

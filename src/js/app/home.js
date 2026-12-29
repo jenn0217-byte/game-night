@@ -562,6 +562,7 @@ document.addEventListener(
     else if (t.dataset.oldgu) oldgSetHid(t.dataset.oldgu, 0);
     playSound('tap');
     render();
+    if (t.dataset.oldg === 't' && ui.oldgOpen) hcBring('.hc-old h2');
   },
   true,
 );

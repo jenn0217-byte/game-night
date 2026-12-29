@@ -1153,7 +1153,7 @@ html body #view .t3[data-act='isl-open'] > svg {
   }
 }
 /* larger text on a small phone: the level choices stand below their name */
-@media (max-width: 350px) {
+@media (max-width: 385px) {
   html.gnbig body .tile-lv.tile-lv {
     flex-wrap: wrap;
   }
@@ -1298,4 +1298,10 @@ html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
 body:not(.ingame):has(.tabbar):not(:has(#modal:not([hidden]) > .sheet)) #netbar {
   top: auto;
   bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+/* larger text on a phone of usual width: "Search 80 games" stays whole */
+@media (min-width: 351px) and (max-width: 400px) {
+  html.gnbig #hsearch::placeholder {
+    font-size: 0.86em;
+  }
 }
