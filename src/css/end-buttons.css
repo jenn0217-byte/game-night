@@ -10,6 +10,24 @@ html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row, .wgrow, .rhdock .row) 
 :is(.cupwrap, .hbwrap, .mgwrap) ~ .cpdone > .row {
   margin-left: 56px;
 }
+/* Clue, Chutes and Ladders, Candy Land: the result at the top in the same pink and dark as the other games */
+html body #view .gp-top .gp-pill:is(.kqwon, .won) {
+  text-align: center !important;
+  justify-content: center;
+  background: #c93a80 !important;
+  color: #fff !important;
+}
+html body #view .gp-top .gp-pill:is(.kqlost, .lost) {
+  text-align: center !important;
+  justify-content: center;
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+/* 8 Ball in dark mode: "Clear from list" is white there too */
+html body #view > .row > .btn.ghost[data-act='archive'] {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
 /* the small line under a board game's "Play again" */
 #view :is(.gp-res, .wi-bot) .gp-x {
   font-size: 15px;

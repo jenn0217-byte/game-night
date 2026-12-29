@@ -123,7 +123,7 @@ G.slides = {
         : can
           ? theirs || 'Your turn: tap the spinner'
           : `Waiting for ${nm(opp)}`;
-    const top = `<div class="gp-top">${gpAv(me, 'You', g.pos[me] ? 'on ' + g.pos[me] : 'start', can)}<div class="gp-pill${can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), g.pos[opp] ? 'on ' + g.pos[opp] : 'start', g.status === 'active' && g.turn === opp)}</div>`;
+    const top = `<div class="gp-top">${gpAv(me, 'You', g.pos[me] ? 'on ' + g.pos[me] : 'start', can)}<div class="gp-pill${g.status === 'done' ? (g.winner === me ? ' won' : ' lost') : can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), g.pos[opp] ? 'on ' + g.pos[opp] : 'start', g.status === 'active' && g.turn === opp)}</div>`;
     const wedges = SL_WC.map((c, k) => {
       const a0 = k * 60 - 90,
         a1 = a0 + 60,
