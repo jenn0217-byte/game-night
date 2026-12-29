@@ -397,3 +397,16 @@ test('a browser that measures shrunken pages the old way gets the right places',
   assert.deepEqual(asked, right);
   await page.context().close();
 });
+
+test('on a tablet the table of a game reaches both sides, without a strip down the middle', async () => {
+  for (const key of ['ttt', 'c4', 'fish']) {
+    const page = await playing(TABLET, key);
+    const [table, room] = await page.evaluate(() => {
+      const paint = e => [getComputedStyle(e).backgroundImage, getComputedStyle(e).backgroundColor];
+      return [paint(document.querySelector('#view > :is(.tsc, .c4scene, .fsc)')), paint(document.body)];
+    });
+    assert.deepEqual(table, ['none', 'rgba(0, 0, 0, 0)'], key);
+    assert.match(room[0], /gradient/, key);
+    await page.context().close();
+  }
+});

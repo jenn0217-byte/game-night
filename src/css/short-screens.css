@@ -270,3 +270,9 @@ html.ingame.tall-game body {
     }
   }
 }
+/* a tablet: Go Fish's table fills the screen, so no short piece of its edge at the top */
+@media (min-width: 600px) and (min-height: 521px) {
+  html body #view > .fsc::after {
+    display: none;
+  }
+}

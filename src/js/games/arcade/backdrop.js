@@ -8,6 +8,7 @@
   const clear = () => {
     if (element) {
       element.style.removeProperty('background-image');
+      element.style.removeProperty('background-color');
       element = null;
     }
     bg = '';
@@ -21,7 +22,8 @@
     raf = 0;
     try {
       const v = V();
-      const child = v && [...v.children].find(child => /(^|\s)(tsc|gp|[a-z]+-sc)(\s|$)/.test(child.className || ''));
+      const child =
+        v && [...v.children].find(child => /(^|\s)(tsc|gp|fsc|c4scene|[a-z]+-sc)(\s|$)/.test(child.className || ''));
       if (!child || !document.body.classList.contains('ingame') || innerWidth < 600) {
         if (element || bg) clear();
         return;
@@ -60,6 +62,7 @@
       style.setProperty('background-position', '0 ' + Math.round(rect.top) + 'px', 'important');
       style.setProperty('background-repeat', P.join(','), 'important');
       element.style.setProperty('background-image', 'none', 'important');
+      element.style.setProperty('background-color', 'transparent', 'important');
     } catch (error) {
       report(error);
     }
