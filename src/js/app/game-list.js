@@ -304,9 +304,10 @@ function viewHome() {
           st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'hoops']
             .concat(m5Keys('all'))
             .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k)),
-          /* full rows of four, so there is never a lonely tile beside an empty space */
-          full = a =>
-            a.concat([...new Set(st)].slice(0, Math.max(0, Math.ceil(Math.max(a.length, 12) / 4) * 4 - a.length)));
+          /* full rows, so there is never a lonely tile beside an empty space: four in a row on a phone, seven on an iPad */
+          row = innerWidth >= 700 ? 7 : 4,
+          least = row * (row > 4 ? 4 : 3),
+          full = a => a.concat([...new Set(st)].slice(0, Math.ceil(Math.max(a.length, least) / row) * row - a.length));
         if (favs.length) h += `<h2 class="hs menu-h">Favorites</h2>` + homeTiles(favs, tile);
         h +=
           `<h2 class="hs menu-h">${rt.length ? 'Played lately and more to try' : 'Good ones to start with'}</h2>` +

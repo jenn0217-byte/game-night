@@ -28,7 +28,7 @@ html.dark body #modal .sheet .prow.wp small {
   color: #b9b9c4 !important;
 }
 html.dark body #modal .sheet .prow.wp > i {
-  background: #f2559a !important;
+  background: var(--play) !important;
   color: #fff !important;
 }
 html.dark body #modal .tile-lv > span {
@@ -39,6 +39,6 @@ html.dark body #modal .tile-lv button {
   color: #f2f2f5 !important;
 }
 html.dark body #modal .tile-lv button.on {
-  background: #f2559a !important;
+  background: var(--play) !important;
   color: #fff !important;
 }

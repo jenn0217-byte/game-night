@@ -525,15 +525,12 @@ html body #view > .tiles3 > button.t3 b {
 html body .trs .trs-tabs {
   border-bottom: 2px solid var(--hc-line);
 }
-/* headings never stop half hidden under the row of tabs */
 html body .trs .trs-tabs + .trs-body {
   padding-top: 0;
-  scroll-snap-type: y proximity;
 }
 html body .trs .trs-tabs + .trs-body h4 {
   margin: 0 2px;
   padding: 14px 0 8px;
-  scroll-snap-align: start;
 }
 .pp-who small span {
   display: block;
@@ -857,4 +854,134 @@ html body .sb-start.sb-start {
   body.ingame:has(#view .c4scene) {
     background: #ffcf9c;
   }
+}
+/* the computer's level belongs to the card above it: one box */
+.g3dbig:has(+ .tile-lv) {
+  margin-bottom: 0 !important;
+  border-radius: 20px 20px 0 0 !important;
+}
+html body .g3dbig + .tile-lv.tile-lv {
+  margin: 0 0 6px;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-top: 1px solid rgba(42, 45, 58, 0.1);
+  border-radius: 0 0 20px 20px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(217, 58, 128, 0.12);
+}
+html.dark body .g3dbig + .tile-lv.tile-lv {
+  background: var(--surface, #2a2529) !important;
+  border-top: 0;
+  box-shadow: inset 0 0 0 1px var(--hair, rgba(255, 255, 255, 0.12));
+}
+/* wins and losses under a tile: colors that can be read in the dark */
+html.dark .tile-rec {
+  color: #d9d9e0;
+}
+html.dark .tile-rec i {
+  color: color-mix(in srgb, var(--rec, #fff) 55%, #fff);
+}
+html.dark .tile-rec .p1 {
+  --rec: var(--p1c, #ff2d87);
+}
+html.dark .tile-rec .p2 {
+  --rec: var(--p2c, #1f6bff);
+}
+/* the character maker: Undo shows once there is something to undo, All done is the same pink as everywhere */
+#chx.m3 .maker-stage .chbtns [data-maker-undo]:disabled {
+  visibility: hidden;
+}
+html body .maker-done {
+  background: var(--play);
+  box-shadow:
+    0 4px 0 var(--play-edge),
+    0 10px 24px rgba(194, 51, 122, 0.3);
+}
+/* the shop: a lower stage while looking down the list */
+.trs-stage {
+  transition: height 0.24s ease;
+}
+.trs.slim .trs-stage {
+  height: 132px;
+}
+.trs.slim .trs-view {
+  height: 248px;
+}
+.trs.slim .trs-inf {
+  padding-block: 8px;
+}
+.trs.slim .trs-pod,
+.trs.slim .trs-stage::before,
+.trs.slim .trs-inf p {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trs-stage {
+    transition: none;
+  }
+}
+.trs.slim .trs-worn > :nth-child(n + 4) {
+  display: none;
+}
+/* Play on a game's own Stats page: the same pink in the dark */
+html.dark body .gss .gss-play.gss-play {
+  border-color: transparent !important;
+  background: var(--play) !important;
+  color: #fff !important;
+}
+#modal .sheet > .g3dbig + .tile-lv.tile-lv {
+  margin-top: -14px;
+}
+/* coins earned today, readable in the dark */
+html.dark .gnw-d.ok em {
+  color: #ffd866 !important;
+}
+@media (max-width: 350px) {
+  .pp-long {
+    display: none;
+  }
+  .tile-lv.tile-lv button {
+    padding-inline: 11px;
+  }
+}
+/* "Edit character": one space between the two words */
+.pphead .line-btn {
+  gap: 0.28em;
+}
+.trs-first {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.trs-first > span {
+  flex: 1;
+}
+html body .trs-first .btn {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0 !important;
+  background: var(--play) !important;
+  color: #fff !important;
+}
+/* the character maker: what is behind the two buttons at the bottom fades away */
+body:has(.maker-done):not(:has(#chx.maker-wait))::after {
+  content: '';
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 50;
+  height: calc(116px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(transparent, var(--bg) 42%);
+  pointer-events: none;
+}
+/* and its way to the shop is an outlined button like the others */
+html body #chx.m3 button.maker-shop[data-maker-shop] {
+  border: 2px solid var(--play);
+  background: var(--hc-card);
+  color: var(--hc-text);
+}
+html:not(.dark) body:has(.maker-done):not(:has(#chx.maker-wait))::after {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--play) 15%, #fff) 42%);
 }

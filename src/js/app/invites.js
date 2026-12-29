@@ -230,16 +230,16 @@ async function linkSame(k, d) {
     await (await fbDb(d.same)).doc('meta/players').update({ names: { [d.sameSeat]: nameOf(me) } });
     await pplPersonAddRoom(d.same, d.sameSeat);
   }
-  await pplHide(k, 1);
+  await pplHide(k, 2);
   if (k === window.GN_ROOM && PPL.rooms.some(r => r.k === d.same)) roomSwitch(d.same);
   else pplWatch();
 }
-/* off my list: scores and games are kept, and it can be brought back */
+/* off my list: scores and games are kept, and it can be brought back. on: 1 = I removed this person, 2 = the same person twice */
 async function pplHide(k, on) {
-  PPL.off = { ...PPL.off, [k]: on ? 1 : null };
+  PPL.off = { ...PPL.off, [k]: on || null };
   Saved.set('gn-off', JSON.stringify(PPL.off));
   render();
-  await (await fbDb(await pplMine())).doc('meta/me').update({ off: { [k]: on ? 1 : null } });
+  await (await fbDb(await pplMine())).doc('meta/me').update({ off: { [k]: on || null } });
 }
 function linkQR(link) {
   try {
@@ -652,14 +652,14 @@ function viewPeople() {
     going = p =>
       p.games.filter(g => g.status !== 'done' && !oldgIsHid(g) && now() - (g.updatedAt || g.createdAt || 0) <= OLDG_MS)
         .length;
-  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit character</button></div>`;
+  let h = `<div class="pphead"><span class="ppme">${ava(me)}</span><div><b>${nm(me)}</b><small>On this phone</small></div><button class="line-btn" data-act="chars">Edit<span class="pp-long">character</span></button></div>`;
   h += `<div class="pp-add"><button class="play-btn wide" data-act="invite">${SHARE}Invite people</button>${window.LaviJoin && LaviJoin.signedIn() ? '<button class="line-btn wide" data-lj="add">Add by name</button>' : ''}</div>`;
   if (window.LaviJoin) h += LaviJoin.people();
   h += `<h2 class="hs">Your people <span class="ct">${P.length}</span></h2><div class="plist">${P.map(
     p =>
       `<div class="pp-row"><button class="pp-who" data-person="see" data-k="${p.k}" aria-label="${esc(p.name)}, more"><span class="pc">${withRoom(p.act ? null : p.k, () => ava(p.o))}</span><span class="ptx"><b>${esc(p.name)}</b><small>${pplScore(p, !p.turns && going(p) ? going(p) + ' going' : '')}</small>${p.turns ? `<em>Your turn in ${p.turns}</em>` : ''}</span><i aria-hidden="true">•••</i></button><button class="play-btn" data-person="play" data-k="${p.k}">${GNI.play}Play</button></div>`,
   ).join('')}</div>`;
-  const gone = PPL.rooms.filter(r => (PPL.off || {})[r.k] && !(PPL.sum[r.k] || {}).same);
+  const gone = PPL.rooms.filter(r => (PPL.off || {})[r.k] === 1 && !(PPL.sum[r.k] || {}).same);
   if (gone.length)
     h += `<p class="pfine">${gone.map(r => `<button class="link" data-person="back" data-k="${r.k}">Bring back ${esc(r.with || 'a removed player')}</button>`).join(' ')}</p>`;
   if (ui.showLink)
@@ -669,7 +669,7 @@ function viewPeople() {
   else
     h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Opens Lavi Games as you, in any browser. Keep it to yourself.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())
-    h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
+    h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Who joined</b><small>Everyone you invited and what they play. Only you see this.</small></div></button>`;
   return h;
 }
 function isAdmin() {
@@ -732,7 +732,7 @@ async function viewTestersLoad() {
 }
 function viewTesters() {
   const T = ui.tst;
-  let h = `<div class="hrow"><button class="line-btn" data-act="tst-back">Back to People</button><span></span></div><h2 class="hs">Testers</h2>`;
+  let h = `<div class="hrow"><button class="line-btn" data-act="tst-back">‹ People</button><span></span></div><h2 class="hs">Who joined</h2>`;
   if (!T) return h + '<p class="sub">Loading…</p>';
   if (!T.rooms.length)
     return (

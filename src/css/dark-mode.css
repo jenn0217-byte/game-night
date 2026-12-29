@@ -217,7 +217,7 @@ html.dark .gss-me {
 }
 /* dark + any colour: headings and tile labels use a light tint of the colour (the deep tint is for light grounds) */
 html.dark:root:root:root :is(.mrh, .htx .h1, .gcat, h1.gnhi, #view h2.hs, h3.sethd, #view > h1, .tut .h, .sheet h2.h) {
-  color: #ffc9e0 !important;
+  color: var(--ink) !important;
 }
 html.dark em.tile-m {
   color: #f7a9cb !important;

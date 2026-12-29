@@ -350,7 +350,7 @@
     let h = '';
     if (!S().hasChar() && t === 'you')
       h +=
-        '<p class="trs-note">Make your own character first: tap your picture on Home. Then everything here goes on you.</p>';
+        '<div class="trs-note trs-first"><span>Make your own character first. Then everything here goes on you.</span><button class="btn" data-tmake>Make it</button></div>';
     if (t === 'you') {
       const g = goal(),
         lf = S().left();
@@ -724,11 +724,22 @@
         e.classList.toggle('on', o);
         e.setAttribute('aria-pressed', o);
       });
+    slim();
     r.querySelectorAll('.trs-tab').forEach(t => {
       const o = t.dataset.tt === st.tab;
       t.classList.toggle('on', o);
       t.setAttribute('aria-selected', o);
     });
+  }
+  /* looking down the list makes the character's stage lower, so more things fit; picking one brings it back */
+  function slim() {
+    const r = st.root,
+      b = $(r, '.trs-body'),
+      on = r.classList.contains('slim');
+    r.classList.toggle(
+      'slim',
+      !st.sel && (on ? b.scrollTop > 4 : b.scrollTop > 60 && b.scrollHeight - b.clientHeight > 320),
+    );
   }
   function shop(ov) {
     if (st && st.ov === ov && st.root.isConnected) {
@@ -741,6 +752,7 @@
    <div class="trs-tabs" role="tablist">${TABS.map(([k, n]) => `<button class="trs-tab" role="tab" data-tt="${k}">${ic('i-c_' + k)}${n}${k === 'you' && st.fresh.length ? '<i class="dot"></i>' : ''}</button>`).join('')}</div><div class="trs-body"></div></div>`;
     st.root = ov.firstElementChild;
     paint(1);
+    $(st.root, '.trs-body').addEventListener('scroll', slim, { passive: true });
     live($(st.root, 'canvas.tl'));
     const v = $(st.root, '.trs-view');
     let x0 = null,
@@ -1229,6 +1241,11 @@
         }
         const d = $(root, '.trs-det');
         if (d && (h('[data-tdx]') || !h('.trs-det'))) d.remove();
+        return;
+      }
+      if (h('[data-tmake]')) {
+        document.querySelector('.tabbar [data-act=tab][data-t=play]').click();
+        document.querySelector('[data-act=chars]').click();
         return;
       }
       if (h('[data-tb]')) {

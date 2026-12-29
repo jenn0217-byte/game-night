@@ -712,6 +712,7 @@ const TAPS = {
     ui.tstOn = 0;
     render();
     scrollTo(0, 0);
+    if (t.dataset.hcto) showPart(t.dataset.hcto);
   },
   pface(t) {
     const k = t.dataset.k || null;

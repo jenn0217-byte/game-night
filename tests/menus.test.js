@@ -1,0 +1,74 @@
+// The menus: shortcuts lead to the right place, Home opens at its top, the shop makes room while looking around.
+'use strict';
+const { test, before, after } = require('node:test'),
+  assert = require('node:assert');
+const { start, until } = require('./helpers/app');
+
+let app, page;
+const tab = name =>
+  page.evaluate(name => {
+    const b = document.querySelector(name === 'shop' ? '[data-gnshop]' : `nav [data-act=tab][data-t=${name}]`);
+    (b || document.querySelector(`[data-act=tab][data-t=${name}]`)).click();
+  }, name);
+
+before(async () => {
+  app = await start();
+  page = await app.open();
+  await page.evaluate(async () => {
+    const at = Date.now() - 6e5;
+    await firebase
+      .firestore()
+      .collection('gn')
+      .doc('testroom1234')
+      .collection('games')
+      .doc('menus-test')
+      .set({
+        type: 'c4',
+        status: 'done',
+        winner: 'p1',
+        by: 'p1',
+        turn: 'p1',
+        createdAt: at,
+        updatedAt: at,
+        finishedAt: at,
+        seen: { p1: 1, p2: 1 },
+      });
+  });
+});
+after(() => app.close());
+
+test('Challenges on Home opens Stats at the challenges, and Home opens at its top again', async () => {
+  await page.waitForSelector('[data-hcto]');
+  await page.evaluate(() => document.querySelector('[data-hcto]').click());
+  assert.ok(
+    await until(
+      () =>
+        page.evaluate(() => {
+          const e = document.querySelector('#view .gnw-dl');
+          if (!e) return false;
+          const r = e.getBoundingClientRect();
+          return r.top > 0 && r.bottom < innerHeight;
+        }),
+      'the challenges',
+    ),
+    'today’s challenges are not on the screen',
+  );
+  await page.waitForTimeout(600);
+  await tab('play');
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => Math.round(scrollY)), 0);
+});
+
+test('the shop makes the character’s stage lower while looking down the list', async () => {
+  await tab('shop');
+  await page.waitForSelector('.trs-body [data-ti]');
+  const low = () => page.evaluate(() => document.querySelector('.trs').classList.contains('slim'));
+  assert.equal(await low(), false);
+  await until(async () => {
+    await page.evaluate(() => (document.querySelector('.trs-body').scrollTop += 100));
+    return low();
+  }, 'the lower stage');
+  await page.evaluate(() => document.querySelector('.trs-body [data-ti]').click());
+  assert.equal(await low(), false, 'the picked thing is shown on the full stage');
+  assert.deepEqual(page.problems, []);
+});

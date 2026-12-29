@@ -108,6 +108,18 @@ function hcRow(L) {
     '',
   )}<button class="hc-big hc-all" data-act="tab" data-t="new"><span>${m5All().length}</span><b>All games</b></button></div><div class="hc-bar">${hcBar(on)}</div>`;
 }
+/* a shortcut to one part of a page: the page slides in first, then glides to that part */
+function showPart(sel, tries = 40) {
+  setTimeout(() => {
+    const e = document.querySelector('#view ' + sel);
+    if (e)
+      e.scrollIntoView({
+        block: 'center',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
+    else if (tries) showPart(sel, tries - 1);
+  }, 380);
+}
 /* round buttons, like the row under the games on a console */
 function hcDock(oldN) {
   const b = (at, pic, l, badge) =>
@@ -115,7 +127,7 @@ function hcDock(oldN) {
   let h = window.TvLink ? TvLink.card() : '';
   if (gnSt() && window.Wallet && Wallet.dayCount) {
     const d = Wallet.dayCount();
-    h += b('data-act="tab" data-t="stats"', HCI.cup, 'Challenges', `${d.got}/${d.of}`);
+    h += b('data-act="tab" data-t="stats" data-hcto=".gnw-dl"', HCI.cup, 'Challenges', `${d.got}/${d.of}`);
   }
   if (me)
     h += b(

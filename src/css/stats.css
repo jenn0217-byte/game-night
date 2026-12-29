@@ -454,6 +454,9 @@
   background: var(--c);
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.16);
 }
+.gss-gh .gss-ic.big {
+  display: grid;
+}
 .gss-ic.big .ico,
 .gss-ic.big svg {
   width: 46px;

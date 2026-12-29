@@ -264,7 +264,7 @@ function gamePage(t, c) {
       .map(([k, x]) => {
         const r = c.R.find(y => y.k === k) || { name: 'Friend', o: 'p2' },
           O = (c.opp[k] || {})[t];
-        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${O && O.n >= RATE_N ? 'their skill vs you ' + fmt(Math.round(O.r)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
+        return `<div class="gss-op"><span class="gss-of">${face(k, r.o)}</span><div><b>${esc(r.name)}</b><small>${O && O.n >= RATE_N ? 'skill against you ' + fmt(Math.round(O.r)) : 'new at this'}</small></div><span class="gss-wl">${x.w}–${x.l}${x.t ? `<small>${x.t} tie${x.t === 1 ? '' : 's'}</small>` : ''}</span><i class="gss-pc ${api.pct(x) >= 50 ? 'g' : 'r'}">${api.pct(x)}%</i></div>`;
       })
       .join('')}</div>`;
   const t6 = /^tv-vb-/.test(t) && G[t.slice(6)] ? t.slice(6) : t;
