@@ -5176,3 +5176,40 @@ html.land #gm .gwph .gwdock .btn {
     white-space: nowrap;
   }
 }
+
+/* A short phone (an iPhone SE in Safari) with the big screen's games: nothing cut off while you play */
+@media (orientation: portrait) and (max-height: 600px) {
+  #gm .bgp .bgcard {
+    width: 76%;
+  }
+  #gm .bgp .bgcard .bgsq {
+    min-width: 0;
+    aspect-ratio: 1.4;
+  }
+  #gm .duph.tvc4 > h1 {
+    display: none;
+  }
+  #gm .arc .arpad .meter {
+    width: 112px;
+    margin-bottom: 4px;
+  }
+  #gm .qbp .qbhd2 {
+    min-height: 0;
+  }
+  #gm .qbp .qbhd2 .sub {
+    display: none;
+  }
+  html:not(.land) body:not([data-ph='setup']) #gm .qbp > .qbpad {
+    height: calc(var(--tvpad) - 58px);
+  }
+  #gm .hyp .hypad > .hint {
+    transform: translateY(-24px);
+  }
+}
+/* Word Search: the X does not cover the second player's score */
+@media (orientation: portrait) {
+  .pzside > .pzpl.n2 {
+    box-sizing: border-box;
+    padding-right: 14%;
+  }
+}
