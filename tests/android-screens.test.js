@@ -365,3 +365,35 @@ test('held sideways: Play on Home stands above the tabs', async () => {
   assert.ok(play <= tabs, `Play ends at ${play}, the tabs start at ${tabs}`);
   await page.context().close();
 });
+
+test('a browser that measures shrunken pages the old way gets the right places', async () => {
+  const page = await apps[0].game('tvdarts', { viewport: SHORT });
+  await page.waitForFunction(() => window.tvGame?.st());
+  const [asked, right] = await page.evaluate(async () => {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:0;top:0;zoom:0.5';
+    box.innerHTML = '<i style="position:absolute;left:100px;top:200px;width:80px;height:60px"></i>';
+    document.body.append(box);
+    const part = box.firstChild,
+      measure = Element.prototype.getBoundingClientRect,
+      places = r => [r.x, r.y, r.width, r.height].map(Math.round);
+    const right = places(part.getBoundingClientRect());
+    Element.prototype.getBoundingClientRect = function () {
+      const r = measure.call(this);
+      let zoom = 1;
+      for (let e = this; e; e = e.parentElement) zoom *= +getComputedStyle(e).zoom || 1;
+      return new DOMRect(r.x / zoom, r.y / zoom, r.width / zoom, r.height / zoom);
+    };
+    const script = document.createElement('script');
+    script.src = 'shrunk-pages.js?again';
+    await new Promise((done, failed) => {
+      script.onload = done;
+      script.onerror = failed;
+      document.head.append(script);
+    });
+    return [places(part.getBoundingClientRect()), right];
+  });
+  assert.deepEqual(right, [50, 100, 40, 30]);
+  assert.deepEqual(asked, right);
+  await page.context().close();
+});
