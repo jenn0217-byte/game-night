@@ -5,6 +5,7 @@
  */
 const MoveNotes = {
   SLOT: 'gn-outbox',
+  PATIENCE: 15000, // a try on a dead connection never ends by itself; a second one can't count a move twice
   visit: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
   others: null, // visits of this app that are open right now in another tab
   last: 0,
@@ -173,7 +174,10 @@ const MoveNotes = {
         if (!db || !db.raw) return;
         const upTo = Math.max(...note.moves.map(move => move.at));
         try {
-          await db.change('games/' + id, game => this.still(note, game));
+          await answerWithin(
+            this.PATIENCE,
+            db.change('games/' + id, game => this.still(note, game)),
+          );
         } catch (error) {
           if (!this.refused(error)) return; // no connection: the next round tries again
         }
@@ -235,6 +239,14 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 addEventListener('online', () => (Line.tries = 0));
+
+/* gives up on work that takes too long, so that it can be tried again */
+function answerWithin(ms, work) {
+  return new Promise((ok, no) => {
+    work.then(ok, no);
+    setTimeout(() => no(new Error('no answer in time')), ms);
+  });
+}
 
 /* waits for the shared room, but not for long: the move is on this phone already and goes on by itself */
 function notForLong(work, ms = 700) {

@@ -77,6 +77,20 @@ test('a move made while the connection was gone arrives when the app is opened a
   assert.deepEqual(page.problems, []);
 });
 
+test('a move left behind goes out also when the first try to send it falls into a dead connection', async () => {
+  const page = await openApp();
+  await page.clock.install();
+  await openAgain(page, { [GAME]: game });
+  await square(page, 0).or(page.locator('#view [data-act=open][data-id=one]')).first().waitFor();
+  await page.evaluate(() => {
+    window.deadTries = 1;
+    window.GameOutbox.forLater('one', 'up', { probe: 'x' });
+  });
+  for (let second = 0; second < 40; second += 2) await page.clock.fastForward(2000);
+  await until(() => page.evaluate(at => window.__db[at].probe === 'x', GAME), 'the second try brings it');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('gn-outbox') || '{}')), {});
+});
+
 test('a move that did arrive is not made again over what the other player did since', async () => {
   const page = await openApp();
   await page.evaluate(() => (window.connectionLost = true));

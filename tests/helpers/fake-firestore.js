@@ -116,19 +116,22 @@
       (window.redials = window.redials || []).push(Date.now());
     },
     async enableNetwork() {},
+    // window.deadTries: so many tries go into a dead connection and never end
     runTransaction: async f =>
-      f({
-        get: r => r.get(),
-        set: (r, v, o) => {
-          r.set(v, o);
-        },
-        update: (r, v) => {
-          r.update(v);
-        },
-        delete: r => {
-          r.delete();
-        },
-      }),
+      window.deadTries > 0 && window.deadTries--
+        ? new Promise(() => {})
+        : f({
+            get: r => r.get(),
+            set: (r, v, o) => {
+              r.set(v, o);
+            },
+            update: (r, v) => {
+              r.update(v);
+            },
+            delete: r => {
+              r.delete();
+            },
+          }),
     batch() {
       const todo = [];
       return {
