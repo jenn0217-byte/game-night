@@ -514,7 +514,10 @@ const store = {
       }
     }
     LastGames.arrived();
-    if (window.RoomPresence) RoomPresence.oneRematch();
+    if (window.RoomPresence) {
+      RoomPresence.oneRematch();
+      RoomPresence.oneStart();
+    }
   },
   /* a move shows on this phone at once, also before the server has answered for the first time */
   showBefore(id, change) {

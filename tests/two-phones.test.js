@@ -220,3 +220,44 @@ test('two new games after "Play again" become one, unless the second is being pl
   assert.equal(await played.evaluate(at => window.__db[at].arch, second), undefined);
   assert.equal(await played.evaluate(() => window.RoomPresence.dbg().id), 'onerp1x');
 });
+
+test('both start the same game at the same moment: the later one goes over, unless they have moved', async () => {
+  const at = Date.now(),
+    fresh = (by, when, more) => ({
+      ...game,
+      by,
+      b: '.........',
+      turn: by,
+      x: by,
+      createdAt: when,
+      updatedAt: when,
+      ...more,
+    }),
+    mine = ROOM + 'games/mine',
+    theirs = ROOM + 'games/theirs';
+  const start = async (docs, id) => {
+    const page = await openApp();
+    const add = all =>
+      page.evaluate(
+        all => Promise.all(Object.entries(all).map(([at, doc]) => window.firebase.firestore().doc(at).set(doc))),
+        all,
+      );
+    await add({ [mine]: docs[0] });
+    const card = page.locator('#view [data-act=open][data-id=mine]').first();
+    await card.waitFor({ state: 'attached' });
+    await card.evaluate(button => button.click());
+    await page.waitForFunction(() => window.RoomPresence.dbg().id === 'mine');
+    await add({ [theirs]: docs[1] });
+    if (id === 'theirs')
+      await until(() => page.evaluate(() => window.RoomPresence.dbg().id === 'theirs'), 'it goes over');
+    else await page.waitForTimeout(700);
+    assert.equal(await page.evaluate(() => window.RoomPresence.dbg().id), id);
+    assert.deepEqual(page.problems, []);
+    return page.evaluate(path => window.__db[path], mine);
+  };
+  const left = await start([fresh('p1', at), fresh('p2', at - 900)], 'theirs');
+  assert.deepEqual([left.arch, left.movedTo], [{ p1: true, p2: true }, 'theirs']);
+  assert.equal((await start([fresh('p1', at), fresh('p2', at + 900)], 'mine')).arch, undefined, 'the first one stays');
+  assert.equal((await start([fresh('p1', at, { updatedAt: at + 50 }), fresh('p2', at - 900)], 'mine')).arch, undefined);
+  assert.equal((await start([fresh('p1', at), fresh('p2', at - 60000)], 'mine')).arch, undefined, 'not a minute apart');
+});

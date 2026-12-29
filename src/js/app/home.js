@@ -193,7 +193,7 @@ function showSentPop(n) {
     const element = document.createElement('div');
     element.className = 'alert-pop';
     element.setAttribute('role', 'status');
-    element.innerHTML = `<span class="g4pi">${ICON[game.type] || ''}</span><span class="g4pt"><b>${n.k === 'rematch' ? `${o} wants to play again` : `${o} sent you ${t}!`}</b><small>${n.k === 'rematch' ? t : 'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${game.id}">Play</button><button class="g4px" type="button">Later</button>`;
+    element.innerHTML = `<span class="g4pi">${ICON[game.type] || ''}</span><span class="g4pt"><b>${n.k === 'rematch' ? `${o} wants to play again` : `${o} sent you ${t}!`}</b><small>${n.k === 'rematch' ? t : game.turn === other(me) ? `${o} goes first` : 'Your move'}</small></span><button class="g4pp" data-act="open" data-id="${game.id}">Play</button><button class="g4px" type="button">Later</button>`;
     const bye = () => {
       element.classList.add('out');
       setTimeout(() => element.remove(), 300);

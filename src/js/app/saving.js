@@ -135,6 +135,47 @@ window.createDocIfAbsent = function (fs, d, x) {
       if (route.screen === 'game' && route.id === mine.id) go(first);
     }
   };
+  /*
+   * Both started the same game at the same moment, side by side on the sofa: each would wait in their own. The one
+   * who was a little later goes over to the other game, as long as they have not moved yet. Rounds for a score are
+   * played alone anyway, and in Hangman each may well have picked a word for the other.
+   */
+  RoomPresence.oneStart = function () {
+    if (practice || !me || !store.db || route.screen !== 'game') return;
+    const mine = games.find(game => game.id === route.id);
+    if (!mine) return;
+    if (mine.movedTo && alive(games.find(game => game.id === mine.movedTo))) return go(mine.movedTo);
+    const untouched = mine.by === me && mine.updatedAt === mine.createdAt && now() - mine.createdAt < 120000;
+    if (!untouched || !alive(mine) || mine.rematchOf || mine.res || mine.custom || mine.type === 'hang') return;
+    const first = games.find(
+      game =>
+        game.type === mine.type &&
+        game.by === other(me) &&
+        alive(game) &&
+        !game.rematchOf &&
+        !game.custom &&
+        Math.abs(mine.createdAt - game.createdAt) < 20000 &&
+        (game.createdAt < mine.createdAt || (game.createdAt === mine.createdAt && game.id < mine.id)),
+    );
+    if (!first || left.has(mine.id)) return;
+    left.add(mine.id);
+    store.run(
+      db => db.doc('games/' + mine.id).update({ arch: { p1: true, p2: true }, movedTo: first.id }),
+      () => {},
+    );
+    go(first.id);
+    toast(nameOf(other(me)) + ' started it too, so you’re both in that game.');
+  };
+  /* when a game opens: its banner is no longer needed, and theirs may have been here before mine was open */
+  let openedLast = null;
+  around(render, (next, ...args) => {
+    next(...args);
+    if (route.id === openedLast) return;
+    openedLast = route.id;
+    const banner = document.querySelector('.alert-pop [data-act=open]');
+    if (banner && banner.dataset.id === route.id) banner.closest('.alert-pop').remove();
+    if (route.id) setTimeout(RoomPresence.oneStart, 0);
+  });
   /* the other player's rematch won the race: open it as soon as it is in the list (nothing of mine was written) */
   RoomPresence.join = function (id, from) {
     const startTime = performance.now();
