@@ -3,21 +3,19 @@
 (() => {
 // Soccer: what the big screen gives it, the kits and the names
 let ARS = { k: 1 };
+/* the engine's sound names -> the Lavi Sound Kit: a kick is a kick, the post rings, a goal cheers */
 const FXM = {
-  tok: 'tick',
-  whoosh: 'whoosh',
-  thup: 'pop',
-  clunk: 'ding',
-  thunk: 'buzz',
+  tok: 'tok',
+  whoosh: 'throw',
+  thup: 'hit',
+  thunk: 'thud',
   beep: 'ding',
-  cheer: 'right',
-  ding: 'ding',
   swish: 'right',
-  clank: 'buzz',
+  clank: 'rim',
 };
-const playEffect = k => {
+const playEffect = (k, options) => {
     const n = FXM[k];
-    if (n && window.L && L.sfx) L.sfx(n);
+    if (n && window.L && L.sfx) L.sfx(n, options);
   },
   gnImpact = k => {};
 

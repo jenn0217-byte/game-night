@@ -8,22 +8,11 @@ const pongFlip = () => me === 'p2';
 function pongPath(id, p) {
   return 'live/' + id + '_' + p;
 }
-function pongSnd(k, pm) {
-  if (SoundState.muted) return;
-  attempt(() => {
-    const A = window.gameAudio || (window.gameAudio = new (window.AudioContext || window.webkitAudioContext)()),
-      t = A.currentTime,
-      o = A.createOscillator(),
-      g = A.createGain();
-    o.type = 'square';
-    const f = { hit: [880, 0.05], wall: [440, 0.04], miss: [160, 0.35], go: [660, 0.12] }[k] || [500, 0.05];
-    o.frequency.setValueAtTime(f[0] * (pm || 1), t);
-    g.gain.setValueAtTime(0.07, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + f[1]);
-    o.connect(g).connect(A.destination);
-    o.start(t);
-    o.stop(t + f[1] + 0.02);
-  });
+const PONG_SOUNDS = { hit: ['tok', 0.85, 1], wall: ['tok', 0.65, 0.5], miss: ['miss', 1, 1], go: ['start', 1, 0.9] };
+/* a long rally climbs: `up` raises the pitch of each hit */
+function pongSnd(k, up = 1) {
+  const [name, pitch, vol] = PONG_SOUNDS[k];
+  playEffect(name, { pitch: pitch * up, vol, nohap: 1 });
   navigator.vibrate(k === 'miss' ? 60 : 12);
 }
 /* my paddle is at y=PY in my own view; in p1's frame p2's paddle is at H-PY */

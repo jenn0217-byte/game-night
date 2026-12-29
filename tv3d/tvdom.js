@@ -100,29 +100,8 @@ const trName = (S, tr, me) =>
 // Mexican Train: a tile clicks, a train toots
 /* sounds (the TV is the main speaker): soft clack, train toot */
 function clack(dbl) {
-  try {
-    const a = L.ac();
-    if (!a || L.muted) return;
-    const t0 = a.currentTime;
-    [0, dbl ? 0.07 : null].forEach(dt => {
-      if (dt == null) return;
-      const n = a.createBufferSource(),
-        b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate),
-        d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
-      n.buffer = b;
-      const f = a.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = 2300;
-      f.Q.value = 1.6;
-      const g = a.createGain();
-      g.gain.value = 0.7;
-      n.connect(f).connect(g).connect(a.destination);
-      n.start(t0 + dt);
-    });
-  } catch (error) {
-    report(error);
-  }
+  L.sfx('clack', { pitch: 0.85, vol: 0.9 });
+  if (dbl) L.sfx('tok', { pitch: 1.15, vol: 0.8, at: 0.09 });
 }
 function toot() {
   try {

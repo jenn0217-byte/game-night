@@ -138,6 +138,16 @@
       for (const k in o || {}) t += +o[k] || 0;
       return t;
     };
+  // how many answers are in: a list, or one true (or one word) for each player
+  const count = o => (Array.isArray(o) ? o.length : Object.values(o || {}).filter(Boolean).length);
+  const part = (p, q, sounds) => {
+    const s = p.phase !== q.phase && sounds[p.phase];
+    if (s) say(s[0], 0, s[1]);
+    return !!s;
+  };
+  const came = (p, q, ...lists) => {
+    if (p.phase === q.phase && lists.some(l => count(p[l]) > count(q[l]))) say('drop', 0, 0.6);
+  };
   const nw = (p, q) => p.last && p.last.k !== (q.last || {}).k; // a new move
   const EV = {
     tvjenga(p, q) {
@@ -199,7 +209,7 @@
         return a;
       };
       if (p.phase === 'reveal' && q.phase !== 'reveal') return say('reveal', 0, 0.8);
-      if (p.k !== q.k) return;
+      if (p.round !== q.round) return;
       let f = 0;
       for (const s in p.fin || {})
         if (!(q.fin || {})[s]) {
@@ -245,6 +255,73 @@
         say('flick');
         X.cup = p.last.k;
       }
+    },
+    /* quiz, writing and drawing games: a soft sound for each new part, and a drop for each answer that comes in */
+    tvdg(p, q) {
+      if (part(p, q, { pick: ['pop'], draw: ['start', 0.8], guess: ['pop'] })) return;
+      if (p.phase === 'result' && q.phase !== 'result') return p.got ? say('right', 0, 0.9) : say('wrong', 0, 0.9);
+      if ((p.wrong || 0) > (q.wrong || 0)) say('miss');
+    },
+    draw(p, q) {
+      if (part(p, q, { draw: ['start', 0.8], write: ['pop'], pick: ['pop'], tally: ['coin', 0.9] })) return;
+      came(p, q, 'drew', 'wrote', 'picked');
+    },
+    bluff(p, q) {
+      const parts = {
+        cat: ['pop'],
+        read: ['reveal', 0.6],
+        write: ['start', 0.8],
+        pick: ['pop'],
+        all: ['pop'],
+        scores: ['coin', 0.9],
+      };
+      if (!part(p, q, parts)) came(p, q, 'wrote', 'picked');
+    },
+    madlibs(p, q) {
+      if (!part(p, q, { read: ['reveal', 0.6], vote: ['pop'], fav: ['ding', 0.9] })) came(p, q, 'done', 'voted');
+    },
+    trivia(p, q) {
+      const parts = { pickcat: ['pop'], wager: ['drum', 0.6], read: ['reveal', 0.6], open: ['start', 0.7] };
+      if (!part(p, q, parts)) came(p, q, 'locked', 'betIn');
+    },
+    spooky(p, q) {
+      if (part(p, q, { read: ['reveal', 0.5], open: ['start', 0.7] })) return;
+      if (p.phase === 'reveal' && q.phase !== 'reveal') {
+        const right = Object.values((p.hist || []).at(-1) || {}).some(Boolean);
+        return say(right ? 'ding' : 'miss', 0, 0.9);
+      }
+      came(p, q, 'locked');
+    },
+    judges(p, q) {
+      if (p.phase === 'answer' && p.n !== q.n) return say('reveal', 0, 0.8);
+      came(p, q, 'done');
+    },
+    codenames(p, q) {
+      if (p.clue && !q.clue) return say('ding', 0, 0.9);
+      if (p.tokens < q.tokens) say('tok');
+    },
+    headsup(p, q) {
+      part(p, q, { ready: ['pop'], act: ['start'], show: ['reveal', 0.8] });
+    },
+    jigsaw(p, q) {
+      const got = s => s && (p.held || {})[s] != null && (p.held || {})[s] !== (q.held || {})[s];
+      if (Object.keys(p.held || {}).some(got)) say('tap', 0, 0.6);
+    },
+    mystery(p, q) {
+      if (p.step === 'show' && q.step !== 'show') say('flick', 0, 0.9);
+    },
+    tvclue(p, q) {
+      if (p.step === 'after' && q.step !== 'after') say('flick', 0, 0.9);
+    },
+    tvknock(p, q) {
+      came(p, q, 'lock');
+    },
+    tvodd(p, q) {
+      came(p, q, 'ready', 'voted');
+    },
+    tvsnack(p, q) {
+      const parts = { night: ['reveal', 0.6], dawn: ['ding', 0.8], talk: ['pop'], vote: ['drum', 0.6] };
+      if (!part(p, q, parts)) came(p, q, 'ok', 'acted', 'voted', 'claims');
     },
   };
   // Cup Pong: the ball's own flight says when it bounces, drops in or misses

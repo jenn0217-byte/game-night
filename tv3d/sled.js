@@ -1987,7 +1987,7 @@ function step(G, dt, S) {
           d.v = MAX * 0.16;
           d.drift = null;
           d.x += sp.x > d.x ? -0.15 : 0.15;
-          sfx('buzz', s);
+          sfx('thud', s);
           if (G.t - (d.bonkT || -9) > 2.5) {
             d.bonkT = G.t;
             pop(G, s, 'BONK!', '#FF6B8A', 56);

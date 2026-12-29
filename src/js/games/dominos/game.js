@@ -1009,30 +1009,10 @@ async function mtPass(g, extra) {
   setTimeout(() => render(), 1350);
   return upd(g, rplc(g, patch, ['last']));
 }
-/* soft tile-on-table clack (WebAudio, made on the tap so iOS allows it) */
-let MT_AC = null;
+/* a tile lands on the table, a double lands twice */
 function mtClack(dbl) {
-  attempt(() => {
-    MT_AC = MT_AC || new (window.AudioContext || window.webkitAudioContext)();
-    const a = MT_AC,
-      t0 = a.currentTime;
-    [0, dbl ? 0.07 : null].forEach(dt => {
-      if (dt == null) return;
-      const n = a.createBufferSource(),
-        b = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate),
-        d = b.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
-      n.buffer = b;
-      const f = a.createBiquadFilter();
-      f.type = 'bandpass';
-      f.frequency.value = 2300;
-      f.Q.value = 1.6;
-      const gn = a.createGain();
-      gn.gain.value = 0.55;
-      n.connect(f).connect(gn).connect(a.destination);
-      n.start(t0 + dt);
-    });
-  });
+  playEffect('clack', { pitch: 0.85, vol: 0.9 });
+  if (dbl) playEffect('tok', { pitch: 1.15, vol: 0.8, at: 0.09, nohap: 1 });
 }
 async function mtPlay(g, m) {
   mtClack(m.s.split('-')[0] === m.s.split('-')[1]);

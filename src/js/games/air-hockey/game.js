@@ -358,81 +358,20 @@ function ahOnOpp(d) {
     ahAdopt(d.pk, lag);
   }
 }
-/* sound: own little synth on the app's audio context */
-function ahAC() {
-  const A = sharedAudio();
-  if (A.state === 'suspended') attempt(() => A.resume());
-  return A;
-}
-function ahNoise(A) {
-  if (!AH.nb || AH.nb.sampleRate !== A.sampleRate) {
-    const n = Math.floor(A.sampleRate * 0.5),
-      b = A.createBuffer(1, n, A.sampleRate),
-      d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-    AH.nb = b;
-  }
-  return AH.nb;
-}
-function ahTone(A, t, f0, f1, dur, type, vol) {
-  const o = A.createOscillator(),
-    g = A.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f0, t);
-  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
-  o.connect(g).connect(A.destination);
-  o.start(t);
-  o.stop(t + dur + 0.06);
-}
-function ahHiss(A, t, f, q, dur, vol) {
-  const s = A.createBufferSource(),
-    bp = A.createBiquadFilter(),
-    g = A.createGain();
-  s.buffer = ahNoise(A);
-  bp.type = 'bandpass';
-  bp.frequency.value = f;
-  bp.Q.value = q;
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(bp).connect(g).connect(A.destination);
-  s.start(t, Math.random() * 0.3);
-  s.stop(t + dur + 0.02);
-}
+/* [name in the sound kit, pitch, volume]; a harder hit is louder and a little higher */
+const AH_SOUNDS = {
+  hit: v => ['clack', 0.72 + 0.2 * v, 0.35 + 0.65 * v],
+  wall: v => ['tok', 0.75, 0.25 + 0.5 * v],
+  grab: () => ['drop', 1, 0.3],
+  slot: () => ['thud', 1, 0.7],
+  count: () => ['beep', 1, 0.8],
+  go: () => ['start', 1, 0.9],
+  goal: () => ['score', 1, 0.9],
+  ouch: () => ['miss', 1, 0.9],
+};
 function ahSnd(k, v) {
-  if (SoundState.muted) return;
-  attempt(() => {
-    const A = ahAC(),
-      t = A.currentTime + 0.005;
-    v = v == null ? 0.6 : Math.max(0.12, Math.min(1, v));
-    if (k === 'hit') {
-      ahHiss(A, t, 2600, 1.4, 0.05, 0.5 * v);
-      ahTone(A, t, 760 + 260 * v, 280, 0.07, 'triangle', 0.22 * v);
-    } else if (k === 'wall') {
-      ahHiss(A, t, 1100, 1.1, 0.06, 0.32 * v);
-      ahTone(A, t, 240, 130, 0.06, 'sine', 0.2 * v);
-    } else if (k === 'grab') {
-      ahTone(A, t, 420, 520, 0.035, 'sine', 0.05);
-    } else if (k === 'slot') {
-      ahHiss(A, t, 500, 0.8, 0.16, 0.4);
-      ahTone(A, t, 180, 70, 0.16, 'sine', 0.3);
-    } else if (k === 'count') {
-      ahTone(A, t, 660, 660, 0.09, 'square', 0.06);
-    } else if (k === 'go') {
-      ahTone(A, t, 990, 990, 0.22, 'square', 0.07);
-      ahTone(A, t, 1320, 1320, 0.22, 'triangle', 0.05);
-    } else if (k === 'goal') {
-      [523, 659, 784, 1047].forEach((f, i) => ahTone(A, t + i * 0.07, f, f, 0.12, 'square', 0.055));
-      ahHiss(A, t + 0.05, 1800, 0.5, 0.55, 0.12);
-    } else if (k === 'ouch') {
-      ahTone(A, t, 392, 330, 0.16, 'triangle', 0.12);
-      ahTone(A, t + 0.17, 311, 233, 0.3, 'triangle', 0.11);
-    } else if (k === 'win') {
-      [523, 659, 784, 1047, 1319].forEach((f, i) => ahTone(A, t + i * 0.09, f, f, 0.16, 'square', 0.06));
-    }
-  });
+  const [name, pitch, vol] = AH_SOUNDS[k](v == null ? 0.6 : Math.max(0.12, Math.min(1, v)));
+  playEffect(name, { pitch, vol, nohap: 1 });
 }
 function ahBuzz(p) {
   navigator.vibrate(p);

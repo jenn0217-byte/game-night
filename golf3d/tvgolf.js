@@ -17402,26 +17402,9 @@ function tone(f0, f1, d, type, vol) {
     report(error);
   }
 }
+// the putter, a wall, a windmill blade: a soft wooden knock
 function click(vol) {
-  try {
-    const a = L.ac && L.ac();
-    if (!a || L.muted) return;
-    const n = a.currentTime,
-      b = a.createBuffer(1, Math.floor(a.sampleRate * 0.04), a.sampleRate),
-      ch = b.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 6);
-    const s = a.createBufferSource();
-    s.buffer = b;
-    const fl = a.createBiquadFilter();
-    fl.type = 'bandpass';
-    fl.frequency.value = 2200;
-    const g = a.createGain();
-    g.gain.value = vol;
-    s.connect(fl).connect(g).connect(a.destination);
-    s.start(n);
-  } catch (error) {
-    report(error);
-  }
+  L.sfx('tok', { pitch: 0.7, vol: 0.4 + 0.6 * Math.min(1, vol) });
 }
 function evSound(e) {
   if (GA.p2Ev && GA.p2Ev(e)) return;

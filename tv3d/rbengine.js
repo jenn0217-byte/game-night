@@ -5,10 +5,10 @@
 let ARS = { k: 1 };
 const me = 'p1',
   nameOf = s => (window.L && L.names && L.names[s]) || s;
-const FXM = { tok: 'tick', whoosh: 'whoosh', thup: 'pop', clunk: 'ding', thunk: 'buzz', beep: 'tick' };
-const playEffect = k => {
+const FXM = { tok: 'tok', whoosh: 'throw', thup: 'hit', clunk: 'ding', thunk: 'buzz', beep: 'tick' };
+const playEffect = (k, options) => {
     const n = FXM[k];
-    if (n && window.L && L.sfx) L.sfx(n);
+    if (n && window.L && L.sfx) L.sfx(n, { vol: options?.vol });
   },
   gnImpact = k => {
     L.sfx(k === 'win' ? 'right' : 'buzz');
