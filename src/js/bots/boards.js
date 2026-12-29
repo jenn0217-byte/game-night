@@ -9,7 +9,7 @@
   const by = (c, a) => c.filter(x => x.a === a);
   const odds = (lv, e, m, h) => Math.random() < (lv === 'easy' ? e : lv === 'med' ? m : h);
 
-  /* Tic Tac Toe: perfect on Hard, wins/blocks on Medium, mostly random on Easy */
+  /* Tic Tac Toe: nearly perfect on Hard (it slips now and then, so it can be beaten), wins/blocks on Medium, mostly random on Easy */
   const TL = [
     [0, 1, 2],
     [3, 4, 5],
@@ -47,7 +47,7 @@
       const ch = g.x === me ? 'X' : 'O',
         op = ch === 'X' ? 'O' : 'X',
         at = i => m.find(x => +x.ds.i === i) || pk(m);
-      if (lv === 'hard' || (lv === 'med' && odds(lv, 0, 0.35, 1))) {
+      if (odds(lv, 0, 0.25, 0.7)) {
         let bi = -1,
           bv = -999;
         for (const x of m) {
@@ -60,11 +60,11 @@
         }
         return at(bi);
       }
-      if (lv === 'med' || odds(lv, 0.4, 1, 1)) {
+      if (odds(lv, 0.4, 1, 1)) {
         let i = tWinAt(g.b, ch);
-        if (i < 0) i = tWinAt(g.b, op);
+        if (i < 0 && odds(lv, 1, 0.9, 0.95)) i = tWinAt(g.b, op);
         if (i >= 0) return at(i);
-        if (lv === 'med' && g.b[4] === '.') return at(4);
+        if (lv !== 'easy' && g.b[4] === '.') return at(4);
       }
       return pk(m);
     },
@@ -157,7 +157,7 @@
     },
   };
 
-  /* Connect 4: negamax with alpha-beta; depth 1 / 3 / 6 */
+  /* Connect 4: negamax with alpha-beta; looks 1 / 2 / 3 drops ahead, and Medium and Hard miss something now and then */
   const c4 = {
     win(b, ch) {
       for (let r = 0; r < 6; r++)
@@ -246,14 +246,15 @@
       if (!m.length) return null;
       const ch = me === 'p1' ? '1' : '2',
         op = ch === '1' ? '2' : '1',
-        d = lv === 'hard' ? 6 : lv === 'med' ? 3 : 1;
-      if (lv === 'easy' && odds(lv, 0.45, 0, 0)) return pk(m);
+        d = odds(lv, 1, 0.3, 0.12) ? 1 : lv === 'hard' ? 3 : 2,
+        blur = lv === 'med' ? 16 : 8; // how roughly it judges a board where nobody has won yet
+      if (odds(lv, 0.45, 0, 0)) return pk(m);
       let best = [],
         bv = -1e9;
       for (const x of m) {
         const n = c4.drop(g.board, +x.ds.c, ch);
         if (!n) continue;
-        const v = c4.win(n, ch) ? 1e6 : -c4.nm(n, op, ch, d - 1, -1e9, 1e9);
+        const v = c4.win(n, ch) ? 1e6 : -c4.nm(n, op, ch, d - 1, -1e9, 1e9) + (Math.random() - 0.5) * blur;
         if (v > bv + 0.5) {
           bv = v;
           best = [x];
@@ -263,7 +264,7 @@
     },
   };
 
-  /* Mancala: greedy on Medium (store gain, extra turns, captures), minimax depth 6 on Hard */
+  /* Mancala: greedy on Medium (store gain, extra turns, captures), a look 2 moves ahead on Hard */
   const mcEv = (b, me) => (me === 'p1' ? b[6] - b[13] : b[13] - b[6]);
   function mcMM(b, who, me, d) {
     const pits = who === 'p1' ? [0, 1, 2, 3, 4, 5] : [7, 8, 9, 10, 11, 12];
@@ -282,7 +283,7 @@
       const m = by(c, 'mancala-go');
       if (!m.length) return null;
       if (lv === 'easy' && odds(lv, 0.5, 0, 0)) return pk(m);
-      const d = lv === 'hard' ? 6 : 1;
+      const d = lv === 'hard' ? 2 : 1;
       let best = [],
         bv = -1e9;
       for (const x of m) {
@@ -294,7 +295,8 @@
           : r.extra && d > 1
             ? mcMM(r.b, me, me, d)
             : mcMM(r.b, r.extra ? me : other(me), me, d - 1);
-        if (lv !== 'hard') v += (r.extra ? 2 : 0) + (r.cap || 0) * 0.5;
+        if (lv !== 'hard') v += (r.extra ? 2 : 0) + (r.cap || 0) * 0.5 + Math.random() * (lv === 'med' ? 3 : 0);
+        else v += Math.random() * 2.5;
         if (v > bv + 0.01) {
           bv = v;
           best = [x];
@@ -304,7 +306,7 @@
     },
   };
 
-  /* Dots & Boxes: take any box; never draw a third side unless forced (Medium/Hard); Hard gives away the smallest chain */
+  /* Dots & Boxes: take any box; avoid drawing a third side (Easy often forgets); Hard gives away the smallest chain */
   const dt = {
     sides: (br, bc) => [`h-${br}-${bc}`, `h-${br + 1}-${bc}`, `v-${br}-${bc}`, `v-${br}-${bc + 1}`],
     boxesOf(k, n) {
@@ -331,7 +333,8 @@
       return dt.boxesOf(k, n).filter(([a, b]) => dt.cnt(L, a, b) === 3).length;
     },
     chain(L0, k, n) {
-      /* how many boxes the other side could then take in a row */ const L = { ...L0, [k]: 1 };
+      // how many boxes the other side could then take in a row
+      const L = { ...L0, [k]: 1 };
       let n0 = 0,
         go = true;
       while (go) {
@@ -356,11 +359,11 @@
       const L = g.lines || {},
         n = g.n;
       const take = m.filter(x => dt.takes(L, x.ds.k, n) > 0);
-      if (take.length && odds(lv, 0.6, 1, 1)) return pk(take);
-      if (lv === 'easy') return pk(m);
+      if (take.length && odds(lv, 0.8, 1, 1)) return pk(take);
+      if (odds(lv, 0.12, 0.05, 0)) return pk(m);
       const safe = m.filter(x => !dt.gives(L, x.ds.k, n));
       if (safe.length) return pk(safe);
-      if (lv === 'med') return pk(m);
+      if (lv !== 'hard') return pk(m);
       let best = [],
         bv = 1e9;
       for (const x of m) {
@@ -374,7 +377,7 @@
     },
   };
 
-  /* Memory Match: the bot remembers cards it has seen (Easy 25%, Medium 60%, Hard all of them) */
+  /* Memory Match: the bot remembers cards it has seen (Easy 30%, Medium 55%, Hard 80%) */
   B.memory = {
     think: 800,
     wait: g => {
@@ -385,10 +388,14 @@
       }
     },
     seen(g, S) {
-      const keep = { easy: 0.25, med: 0.6, hard: 1 }[g.bot.lvl || 'med'];
+      const keep = { easy: 0.3, med: 0.55, hard: 0.8 }[S.lv || 'med'];
       S.k = S.k || {};
       const look = i => {
-        if (S.k[i] == null && Math.random() < keep) S.k[i] = g.cards[i];
+        // one try per look: a card it did not take in stays unknown until it is turned up again
+        const when = i + '.' + (g.miss ? g.miss.k : Object.keys(g.got || {}).length);
+        if (S.k[i] != null || (S.tried = S.tried || {})[when]) return;
+        S.tried[when] = 1;
+        if (Math.random() < keep) S.k[i] = g.cards[i];
       };
       (g.up || []).forEach(look);
       if (g.miss && g.miss.c) g.miss.c.forEach(look);
@@ -397,6 +404,7 @@
       }
     },
     pick(g, c, lv, S) {
+      S.lv = lv;
       B.memory.seen(g, S);
       const m = by(c, 'memory-flip');
       if (!m.length) return null;

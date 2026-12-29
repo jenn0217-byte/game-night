@@ -244,7 +244,7 @@
         if (left <= 3) {
           N.wait = 0;
           G.cd = Math.max(0.05, left);
-          N.joinedAt = t;
+
           for (const e of N.other.ev || []) N.seen[e.n] = 1;
         } else G.cd = 3;
       } else {

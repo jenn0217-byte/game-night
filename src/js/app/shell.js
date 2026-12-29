@@ -62,44 +62,58 @@ const gnHsSync = (() => {
     report(e);
   }
 }
-/* a reload inside a game that opts in (resume:true) comes back to that game */
+/* a refresh in the middle of a game comes back to that game; a game against the computer goes back to playing the computer */
 {
-  let want = null,
+  /* an arcade run is kept a little longer (see arcade-keep.js), so it also opens after the app was closed */
+  const keptRun = () => {
+    const run = Saved.json('gn-arcade-run', null);
+    return run && Date.now() - run.at < 30 * 60e3 ? run.place : '';
+  };
+  const PLACE = 'gn-resume',
+    WAIT_MS = 45000, // for the games and their code to arrive on a slow phone
+    born = Date.now();
+  let want = Visit.get(PLACE) || keptRun(),
     last = null,
-    t0 = Date.now();
-  want = Visit.get('gn-resume') || null;
+    allHere = false;
+  if (/#(play|t)=/.test(location.hash)) want = ''; // a link to a game wins
 
+  const back = () => {
+    const [id, bot] = want.split('|');
+    if (!me || !allHere) return false;
+    if (bot && !practice) {
+      if (!VB.list().some(g => g.id === id)) return false;
+      want = ''; // entering draws the page again
+      VB.enter();
+    }
+    const g = games.find(x => x.id === id && !x.archived);
+    if (!g || !G[g.type]) return false;
+    want = '';
+    route = { screen: 'game', id };
+    if (ARC[g.type]) ArcadeKeep.open(g);
+    ui.g = {};
+    ui.enter = false;
+    ui.navDir = 0;
+    for (const ms of [350, 1100])
+      setTimeout(() => {
+        if (route.screen === 'game' && route.id === id && !drag) {
+          ui.vpKey = '';
+          relayout();
+        }
+      }, ms);
+    return true;
+  };
   around(render, (next, ...args) => {
     const x = next(...args);
     try {
       if (want) {
-        const g = games.find(y => y.id === want && !y.archived);
-        if (Date.now() - t0 > 8000 || route.screen !== 'home' || ui.modal) want = null;
-        else if (g) {
-          const id = want;
-          want = null;
-          if (me && G[g.type] && G[g.type].resume) {
-            route = { screen: 'game', id };
-            ui.g = {};
-            ui.enter = false;
-            ui.navDir = 0;
-            [350, 1100].forEach(ms =>
-              setTimeout(() => {
-                if (route.screen === 'game' && route.id === id && !drag) {
-                  ui.vpKey = '';
-                  relayout();
-                }
-              }, ms),
-            );
-            return render();
-          }
-        }
+        if (Date.now() - born > WAIT_MS || route.screen !== 'home' || ui.modal) want = '';
+        else if (back()) return render();
       }
       if (!want) {
-        const now = route.screen === 'game' && route.id ? route.id : '';
+        const now = route.screen === 'game' && route.id ? route.id + (practice ? '|bot' : '') : '';
         if (now !== last) {
           last = now;
-          Visit.set('gn-resume', now);
+          Visit.set(PLACE, now);
         }
       }
     } catch (e) {
@@ -107,13 +121,11 @@ const gnHsSync = (() => {
     }
     return x;
   });
-  addEventListener(
-    'pointerdown',
-    () => {
-      want = null;
-    },
-    { capture: true, once: true },
-  );
+  Promise.resolve(window.__lzok).then(() => {
+    allHere = true;
+    if (want) render();
+  });
+  addEventListener('pointerdown', () => (want = ''), { capture: true, once: true });
 }
 /* shell controls that made no sound get a light one, unless the control already played its own */
 document.addEventListener(

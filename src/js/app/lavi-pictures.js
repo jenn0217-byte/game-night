@@ -1,6 +1,5 @@
 /* fetch the two pictures quietly after the start; the class switches her on only when they are here */
 (() => {
-  if (/[?&]lvm=0\b/.test(location.search)) return;
   const g = (u, c, ms) =>
     setTimeout(() => {
       const i = new Image();

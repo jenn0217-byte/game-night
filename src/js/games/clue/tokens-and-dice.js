@@ -38,8 +38,8 @@ function clueBoard(g, reach) {
         h = R.h * CU;
       lit += `<rect class="croom" x="${x + 1.5}" y="${y + 1.5}" width="${w - 3}" height="${h - 3}" rx="2"/>`;
     });
-    /* wait for the dice to land before showing where you can go */ if (lit)
-      lit = kqR0(g) < 780 ? '' : `<g class="kqlitg">${lit}</g>`;
+    // wait for the dice to land before showing where you can go
+    if (lit) lit = kqR0(g) < 780 ? '' : `<g class="kqlitg">${lit}</g>`;
   }
   const here = pawnPos(g, me);
   let mine = '';

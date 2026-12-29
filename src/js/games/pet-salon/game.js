@@ -86,7 +86,8 @@ arcDefine('salon', {
   },
 });
 
-/* Pet Salon */ (() => {
+// Pet Salon
+(() => {
   const D = ARC.salon;
   if (!D) return;
   const INK = '#2A2D3A',
@@ -211,13 +212,14 @@ arcDefine('salon', {
     }
     S.rub = p;
   };
-  D.draw = function (c, S, t) {
+  D.drawRoom = function (c, S, t) {
     const H = S.H,
       P = S.pet,
       need = P.steps[P.i],
       cy = CY(H),
       fl = cy + 13;
-    /* room */ c.fillStyle = '#FFE4EF';
+    // room
+    c.fillStyle = '#FFE4EF';
     c.fillRect(0, 0, 100, fl);
     c.fillStyle = '#FFD8E7';
     for (let i = 0; i < 7; i++) c.fillRect(i * 16 - 2, 0, 8, fl);
@@ -247,7 +249,8 @@ arcDefine('salon', {
     {
       const wy = Math.max(31, cy - 51);
       if (!(D.wkWall && D.wkWall(c, wy))) {
-        /* window */ rr(c, 8, wy, 30, 25, 3);
+        // window
+        rr(c, 8, wy, 30, 25, 3);
         c.fillStyle = '#fff';
         c.fill();
         rr(c, 10, wy + 2, 26, 21, 2);
@@ -268,7 +271,8 @@ arcDefine('salon', {
         for (let i = 4; i > 0; i--) c.quadraticCurveTo(7 + i * 8 - 4, wy + 9, 7 + i * 8 - 8, wy + 4);
         c.closePath();
         c.fill();
-        /* shelf */ c.fillStyle = '#C98A5B';
+        // shelf
+        c.fillStyle = '#C98A5B';
         rr(c, 60, wy + 20, 32, 2.4, 1);
         c.fill();
         [
@@ -288,7 +292,8 @@ arcDefine('salon', {
       }
     }
     if (D.wkRug) D.wkRug(c, S, t);
-    /* table */ const ty = cy + 22;
+    // table
+    const ty = cy + 22;
     if (!(D.wkTable && D.wkTable(c, cy))) {
       c.fillStyle = 'rgba(42,45,58,.12)';
       c.beginPath();
@@ -367,7 +372,8 @@ arcDefine('salon', {
         c.stroke();
       }
     }
-    /* tip that runs down + pets done */ const tip = tipOf(S, P);
+    // tip that runs down + pets done
+    const tip = tipOf(S, P);
     rr(c, 4, 17.5, 33, 8, 4);
     c.fillStyle = '#fff';
     c.fill();
@@ -384,7 +390,8 @@ arcDefine('salon', {
     c.fillStyle = '#fff';
     c.fill();
     tx(c, S.done + (S.done === 1 ? ' pet' : ' pets') + ' done', 81, 21.7, 3.3, INK);
-    /* progress */ const by = TOP(H) - 12;
+    // progress
+    const by = TOP(H) - 12;
     c.fillStyle = 'rgba(255,255,255,.72)';
     rr(c, 14, by - 8.4, 72, 16, 6);
     c.fill();
@@ -397,7 +404,8 @@ arcDefine('salon', {
       c.fillStyle = PK;
       c.fill();
     }
-    /* one tool bar: done = check, next = bobbing, not needed = faded */ c.fillStyle = 'rgba(255,255,255,.55)';
+    // one tool bar: done = check, next = bobbing, not needed = faded
+    c.fillStyle = 'rgba(255,255,255,.55)';
     rr(c, -4, TOP(H) - 2.5, 108, 40, 6);
     c.fill();
     for (let i = 0; i < 4; i++) {
@@ -463,7 +471,7 @@ arcDefine('salon', {
     INK = '#5B3A4A',
     cl = (v, a, b) => Math.max(a, Math.min(b, v));
   const pose = (P, t) => P._a || { t, lx: 0, ly: 0, hap: 0, wag: 1, sh: 0, joy: 0, fl: 0 };
-  D.drawPet = function (c, P, x, y, s, stage) {
+  D.drawPetByHand = function (c, P, x, y, s, stage) {
     const A = pose(P, performance.now() / 1000),
       T = A.t,
       col = P.col,
@@ -493,7 +501,8 @@ arcDefine('salon', {
     c.translate(0, 18);
     c.scale(1 - br * 0.008 + (j ? -0.03 : 0), 1 + br * 0.012 + (j ? 0.05 : 0));
     c.translate(0, -18);
-    /* tail */ {
+    // tail
+    {
       const w = (cat ? Math.sin(T * 1.8) * 0.16 : Math.sin(T * (8 + A.hap * 8)) * (0.16 + A.hap * 0.26)) * A.wag;
       c.save();
       c.translate(12, 9);
@@ -515,7 +524,8 @@ arcDefine('salon', {
       c.stroke();
       c.restore();
     }
-    /* body, belly, paws */ c.fillStyle = col;
+    // body, belly, paws
+    c.fillStyle = col;
     c.beginPath();
     c.ellipse(0, 7, cat ? 13.5 : 15, 10.5, 0, 0, TAU);
     fs();
@@ -547,7 +557,8 @@ arcDefine('salon', {
       c.lineTo(px + 1.2, 17.4 - up);
       c.stroke();
     });
-    /* head turns to the tool */ c.save();
+    // head turns to the tool
+    c.save();
     const hr = A.lx * 0.13 + (A.hap > 0.5 ? Math.sin(T * 3) * 0.07 : Math.sin(T * 0.9) * 0.025) + sx * 0.22;
     c.translate(0, 2);
     c.rotate(hr);
@@ -581,7 +592,8 @@ arcDefine('salon', {
     c.ellipse(0, -7, 10.4, 10, 0, 0, TAU);
     fs();
     if (A.fl > 0) {
-      /* fluffy after the brush */ c.lineWidth = 0.9;
+      // fluffy after the brush
+      c.lineWidth = 0.9;
       c.strokeStyle = INK;
       c.fillStyle = col;
       c.beginPath();
@@ -767,7 +779,7 @@ arcDefine('salon', {
     c.bezierCurveTo(x + r * 0.8, y - r * 1.4, x + r * 1.7, y - r * 0.2, x, y + r);
     c.fill();
   };
-  const draw0 = D.draw;
+
   D.draw = function (c, S, t) {
     const P = S.pet,
       H = S.H,
@@ -816,7 +828,7 @@ arcDefine('salon', {
       Lv.k._a = { t: T, lx: 0.6, ly: 0, hap: 1, wag: 1, sh: 0, joy: 0, fl: Lv.k.steps.includes(2) };
       Lv.k._bow = Lv.k.steps.includes(3);
     }
-    draw0.call(this, c, S, t);
+    D.drawRoom(c, S, t);
     this.wkPets(c, S, t);
     if (on && need !== 1) {
       c.fillStyle = '#FF5C95';
@@ -1048,7 +1060,6 @@ arcDefine('salon', {
       ],
     },
     U = 12.8 / 110,
-    old = D.drawPet,
     IM = {},
     cnt = { cat: Math.floor(Math.random() * 4), dog: Math.floor(Math.random() * 4) };
   const load = n => {
@@ -1104,7 +1115,7 @@ arcDefine('salon', {
     }
     const o = load('p' + P._v),
       bw = load('bow');
-    if (o.bad) return old.apply(this, arguments);
+    if (o.bad) return D.drawPetByHand(...arguments);
     const A = P._a || { t: performance.now() / 1000, lx: 0, ly: 0, hap: 0, wag: 1, sh: 0, joy: 0 },
       T = A.t,
       cat = P._v < 4,
@@ -1137,7 +1148,8 @@ arcDefine('salon', {
     c.scale(1 - br * 0.007 + (j ? -0.03 : 0), 1 + br * 0.01 + (j ? 0.05 : 0));
     c.scale(U, U);
     c.translate(-220, -468);
-    /* tail */ {
+    // tail
+    {
       const w = (cat ? Math.sin(T * 1.8) * 0.09 : Math.sin(T * (8 + A.hap * 8)) * (0.1 + A.hap * 0.16)) * A.wag,
         px = cat ? 300 : 284,
         py = cat ? 440 : 405;
@@ -1151,8 +1163,8 @@ arcDefine('salon', {
     }
     lay(c, o.im, Q[1], 1);
     lay(c, o.im, Q[off + 1], over);
-    /* head turns to the tool */ const hr =
-      A.lx * 0.1 + (hap ? Math.sin(T * 3) * 0.06 : Math.sin(T * 0.9) * 0.02) + sx * 0.16;
+    // head turns to the tool
+    const hr = A.lx * 0.1 + (hap ? Math.sin(T * 3) * 0.06 : Math.sin(T * 0.9) * 0.02) + sx * 0.16;
     c.translate(220, 306);
     c.rotate(hr);
     c.translate(A.lx * 9 - 220, A.ly * 6 + br * 2 - 306);
@@ -1248,5 +1260,4 @@ arcDefine('salon', {
     pic(c, 4, 50, cy + 14, w);
     return 1;
   };
-  window.SlidesPictures = IM;
 })();

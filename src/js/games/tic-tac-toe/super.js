@@ -96,10 +96,10 @@ G.uttt = {
     if (g.status === 'done')
       cap =
         g.winner === 'tie'
-          ? '<span class="tcap">Tie game</span>'
+          ? '<span class="tcap">It’s a tie!</span>'
           : g.winner === me
             ? '<span class="tcap win">You won!</span>'
-            : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+            : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else if (can) cap = `<span class="tcap go">Your turn · ${myM}</span>`;
     else cap = `<span class="tcap">Waiting for ${esc(nameOf(opp))}...</span>`;
     const where = k => TTT_SPOT[k];

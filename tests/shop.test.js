@@ -1,0 +1,166 @@
+// The shop: every item has its picture and model, and a bought item is paid for once and worn.
+'use strict';
+const { test, before, after } = require('node:test'),
+  assert = require('node:assert'),
+  fs = require('fs'),
+  path = require('path');
+const { start, until } = require('./helpers/app');
+const FOLDER = path.join(__dirname, '..');
+
+let app, page;
+before(async () => {
+  app = await start();
+  page = await app.open();
+  await page.evaluate(() => {
+    window.Wallet.coins = () => 1000;
+  });
+});
+after(() => app.close());
+
+test('every item in the shop has what it needs', async () => {
+  const items = await page.evaluate(() =>
+    window.Wallet.S.IT.map(i => ({
+      id: i.id,
+      kind: i.kind,
+      look: i.look,
+      inGames: !!window.GameItems.IDS[i.id],
+      move: window.GameItems.MOVES[i.id] || '',
+    })),
+  );
+  assert.equal(new Set(items.map(i => i.id)).size, items.length, 'the same id twice');
+  const missing = [],
+    need = file => {
+      if (!fs.existsSync(path.join(FOLDER, file))) missing.push(file);
+    };
+  for (const i of items.filter(i => /^gm-/.test(i.id))) {
+    assert.equal(i.move, i.look.d, i.id);
+    need(`items3d/moves/${i.look.d}.gif`);
+  }
+  for (const i of items.filter(i => /^gi-/.test(i.id))) {
+    assert.ok(i.inGames, i.id);
+    if (/^(dart|pawn)$/.test(i.look.g)) for (const layer of 'WK') need(`items3d/r3/${i.id}_${layer}.webp`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('win moves can be played and game looks can be drawn', async () => {
+  const wrong = await page.evaluate(async () => {
+    const G = await window.Models3d(),
+      moves = await import(window.models3dRoot + 'games/gnemote.js'),
+      bad = [];
+    await G.preload({});
+    const person = G.make({});
+    moves.install(G, person);
+    for (const name of Object.values(window.GameItems.MOVES)) {
+      if (!G.clip(name)) moves.install(G, person, name);
+      if (!G.clip(name)) bad.push(name);
+    }
+    for (const id of Object.keys(window.GameItems.IDS))
+      await window.GameItems.card(id, '#FF5FA2').catch(e => bad.push(id + ' ' + e.message));
+    const ch = {
+      shop: {
+        wear: Object.fromEntries(window.Wallet.S.IT.filter(i => i.kind === 'wear').map(i => ['w-' + i.id, i.id])),
+      },
+    };
+    await G.preload(ch);
+    person.dispose();
+    return bad;
+  });
+  assert.deepEqual(wrong, []);
+  assert.deepEqual(page.problems, []);
+});
+
+test('a bought win dance and cape are paid for once and worn', async () => {
+  await page.evaluate(() => window.Wallet.shopOpen());
+  await until(() => page.evaluate(() => !!document.querySelector('.trs-tab')), 'the shop');
+  const press = q =>
+    page.evaluate(q => {
+      const b = [...document.querySelectorAll(q)].find(e => e.offsetParent);
+      if (b) b.click();
+      return !!b;
+    }, q);
+  const now = () =>
+    page.evaluate(() => {
+      const s = window.Wallet.S.load();
+      return { own: s.own, wear: s.wear, left: window.Wallet.S.left() };
+    });
+  const before = (await now()).left;
+  for (const [tab, id] of [
+    ['win', 'gm-disco'],
+    ['top', 'w-cape'],
+  ]) {
+    assert.ok(await press(`[data-tt="${tab}"]`));
+    assert.ok(await press(`[data-ti="${id}"]`), id);
+    assert.ok(await press('.trs-inf [data-tb]'));
+    assert.ok(!(await now()).own.includes(id), 'bought with one tap');
+    assert.ok(await press('.trs-inf [data-tb]'));
+    assert.ok((await now()).own.includes(id));
+    await press('[data-tz]');
+  }
+  const after = await now();
+  assert.equal(before - after.left, 200);
+  assert.equal(after.wear['g-win'], 'gm-disco');
+  assert.equal(after.wear['w-back'], 'w-cape');
+  assert.deepEqual(page.problems, []);
+});
+
+test('the winner on the result card does the win dance they bought', async () => {
+  await page.evaluate(() =>
+    window.firebase
+      .firestore()
+      .doc('gn/testroom1234/meta/chars')
+      .set({ p1: { c3: { hair: 'brown' }, shop: window.Wallet.S.load() } }),
+  );
+  await until(
+    () => page.evaluate(() => window.GameItems.move(window.GNCH.get('p1')) === 'disco'),
+    'the bought move on the character',
+  );
+  const name = await page.evaluate(async () => {
+    const stage = await window.WinMoves.stage(window.GNCH.get('p1'), 160, 200, 1);
+    stage.view(150, 8);
+    stage.draw(0.03);
+    const at = stage.crown();
+    stage.off();
+    return at.y > 0 && at.y < 200 && stage.name;
+  });
+  assert.equal(name, 'disco');
+  assert.deepEqual(page.problems, []);
+});
+
+test('bought game looks show in the games played on one phone', async () => {
+  const wear = {
+    'g-corn': 'gi-daisy',
+    'g-dart': 'gi-butterfly',
+    'g-pawn': 'gi-bunny',
+    'g-mallet': 'gi-donut',
+    'g-c4': 'gc-heart',
+    'g-bowl': 'gb-galaxy',
+  };
+  const looks = { tvcorn: 'corn', tvdarts: 'dart', tvsorry: 'pawn', tvhockey: 'mallet', tvc4: 'c4', tvbowl: 'bowl' };
+  const shown = {};
+  for (const [key, game] of Object.entries(looks)) {
+    const one = await app.game(key);
+    await one.waitForFunction(() => window.__tv3d && window.__tv3d.st());
+    shown[game] = await one.evaluate(
+      ([game, wear]) => {
+        window.chars.p1 = { shop: { own: ['gb-galaxy'], wear } };
+        return game === 'bowl'
+          ? window.BallMaker.style('p1', game)
+          : game === 'c4'
+            ? window.GameItems.disc('p1')
+            : window.GameItems.forSeat(null, 'p1', game, '#fff').st;
+      },
+      [game, wear],
+    );
+    assert.deepEqual(one.problems, []);
+    await one.context().close();
+  }
+  assert.deepEqual(shown, {
+    corn: 'daisy',
+    dart: 'butterfly',
+    pawn: 'bunny',
+    mallet: 'donut',
+    c4: 'disc-heart',
+    bowl: 'galaxy',
+  });
+});

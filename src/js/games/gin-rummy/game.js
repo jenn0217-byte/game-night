@@ -144,8 +144,8 @@ G.gin = {
     if (g.status === 'done')
       cap =
         g.winner === me
-          ? '<span class="tcap win">You won the match!</span>'
-          : `<span class="tcap lose">${esc(nameOf(g.winner))} won the match</span>`;
+          ? '<span class="tcap win">You won!</span>'
+          : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else if (R)
       cap = `<span class="tcap">${R.draw ? 'NO ONE KNOCKED' : R.gin ? esc(R.by === me ? 'YOU' : nameOf(R.by).toUpperCase()) + ' WENT GIN!' : R.under ? 'UNDERCUT!' : esc(R.by === me ? 'YOU' : nameOf(R.by).toUpperCase()) + ' KNOCKED'}</span>`;
     else if (can) cap = `<span class="tcap go">${g.ph === 'draw' ? 'Draw a card' : 'Discard one'}</span>`;

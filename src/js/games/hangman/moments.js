@@ -265,7 +265,7 @@ addEventListener('resize', () => {
   HG10.fit = {};
 });
 /*
- * one measure pass (was 4-8 forced layouts on a first open): read everything once, work out keys and
+ * one measure pass: read everything once, work out keys and
  * tiles, write, verify once.
  *    The scene gets at least ~30% of the game height: tappable keys give up height first (>=42px),
  *    read-only keys (>=34px), then tiles (>=20px).

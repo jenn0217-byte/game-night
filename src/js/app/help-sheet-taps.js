@@ -3,7 +3,8 @@ document.addEventListener(
   'click',
   e => {
     const hx = document.querySelector('#view .gp-sheet>.row.gphf>[data-act$="-helpx"]');
-    /* the attribute keeps hidden warm-up copies (no data-act) out */ if (!hx || !hx.getClientRects().length) return;
+    // the attribute keeps hidden warm-up copies (no data-act) out
+    if (!hx || !hx.getClientRects().length) return;
     const t = e.target;
     if (t && t.closest && (t.closest('.gp-sheet') || t.closest('#modal'))) return;
     e.stopPropagation();

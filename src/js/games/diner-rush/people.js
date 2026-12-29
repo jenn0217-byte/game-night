@@ -2,7 +2,8 @@
 const D = ARC.diner;
 if (!D || !(window.GameArt || {}).dn_flo0) return;
 const dnF = (px, w) => `${w || 800} ${px}px Nunito,"Arial Rounded MT Bold",Arial,sans-serif`;
-/* customers = our own characters */ const IC = {};
+// customers = our own characters
+const IC = {};
 const DNP = (() => {
   const TYK = {
       11: 'lady',
@@ -193,7 +194,8 @@ const DNP = (() => {
     const m = tsAt(k);
     if (!m) return;
     if (m[6]) {
-      /* walk-in frames of a standing customer */ const n = +m[7],
+      // walk-in frames of a standing customer
+      const n = +m[7],
         col = m[8],
         ty = TYK[n];
       if (!ty) return;
@@ -213,7 +215,8 @@ const DNP = (() => {
       return;
     }
     if (m[10]) {
-      /* the waitress: walk, walk carrying, standing carrying */ const who = m[11],
+      // the waitress: walk, walk carrying, standing carrying
+      const who = m[11],
         ch = flCh(who);
       if (!ch) return;
       try {
@@ -236,7 +239,8 @@ const DNP = (() => {
       return;
     }
     if (m[13] != null) {
-      /* chef at work */ let ch = null;
+      // chef at work
+      let ch = null;
       try {
         ch = CH.npc(877, { hat: 0, gl: 0, hacc: 0, fh: 1, skin: 5, hb: 0, hc: 1 });
       } catch (e) {
@@ -271,7 +275,8 @@ const DNP = (() => {
       return;
     }
     if (m[1] === 'r' || m[1] === 'e') {
-      /* seated reading / eating, cropped like the plain seated picture */ const n = +m[2],
+      // seated reading / eating, cropped like the plain seated picture
+      const n = +m[2],
         col = m[3],
         ty = TYK[n];
       if (!ty) return;
@@ -282,7 +287,7 @@ const DNP = (() => {
       } catch (e) {
         report(e);
       }
-      const base = G.snapshot(ch, { w: 420, h: 420, anim: 'sit', t: 0.6, yaw: 0.75 }),
+      const base = await G.snapshotSoon(ch, { w: 420, h: 420, anim: 'sit', t: 0.6, yaw: 0.75 }),
         c0 = crop(base),
         sn = snapO(ch, { w: 420, h: 420, anim: 'sit', t: 0.6, yaw: 0.75, over: m[1] === 'r' ? OV.read : OV.eat }),
         c1 = crop(sn);
@@ -327,7 +332,7 @@ const DNP = (() => {
       } catch (e) {
         report(e);
       }
-      const c = crop(G.snapshot(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.45 }));
+      const c = crop(await G.snapshotSoon(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.45 }));
       if (!c) return;
       GameArt[k] = pad(c, 320, 150 / 193).toDataURL('image/png');
       ver[k] = (ver[k] || 0) + 1;
@@ -349,7 +354,7 @@ const DNP = (() => {
       } catch (e) {
         report(e);
       }
-      const c = crop(G.snapshot(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.25 }));
+      const c = crop(await G.snapshotSoon(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.25 }));
       if (!c) return;
       const o = document.createElement('canvas');
       o.width = 170;
@@ -375,7 +380,7 @@ const DNP = (() => {
       report(e);
     }
     if (seat) {
-      const sn = G.snapshot(ch, { w: 420, h: 420, anim: 'sit', t: 0.6, yaw: 0.75 }),
+      const sn = await G.snapshotSoon(ch, { w: 420, h: 420, anim: 'sit', t: 0.6, yaw: 0.75 }),
         c = crop(sn);
       if (!c) return;
       const chair = await ld(GameArt['df_chair_' + col] || GameArt.df_chair_n);
@@ -395,7 +400,7 @@ const DNP = (() => {
       x.drawImage(c.cv, c.x, c.y, c.w, c.h, W * 0.1, H - fh, fw, fh);
       GameArt[k] = o.toDataURL('image/png');
     } else {
-      const sn = G.snapshot(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.35 }),
+      const sn = await G.snapshotSoon(ch, { w: 300, h: 420, anim: 'idle', t: 0.4, yaw: 0.35 }),
         c = crop(sn);
       if (!c) return;
       const H = 320,
@@ -456,11 +461,20 @@ const DNP = (() => {
         report(e);
       }
     };
+  /* another game is being played: the diner's pictures would only make it stutter */
+  const otherGame = () => {
+    const k = window.arcadePlaying();
+    return k ? k !== 'diner' : !!document.querySelector('#gisl,#g3d,#tn3d,#tv3d');
+  };
   async function pump() {
     if (busy || fail || !q.length) return;
     busy = true;
     try {
       while (q.length) {
+        if (otherGame()) {
+          await new Promise(r => setTimeout(r, 1500));
+          continue;
+        }
         const k = q.shift();
         if (await kGet(k)) {
           await new Promise(r => setTimeout(r, 0));
@@ -598,7 +612,8 @@ const spr = (c, k, x, y, w, a, flip) => {
   c.restore();
 };
 const sprE = (c, k, ex, y, h, flip, part) => {
-  /* inner edge at ex; part 'up' = above the table line, 'lo' = below it */ const i = im(k);
+  // inner edge at ex; part 'up' = above the table line, 'lo' = below it
+  const i = im(k);
   if (!i.complete || !i.naturalWidth) {
     window.dinerPictureMissing = 1;
     return;
@@ -676,7 +691,7 @@ const love = (S, c, d, x, y) => {
   c.p = Math.min(5, c.p + d);
   (S.hp = S.hp || []).push({ x, y, t: performance.now() });
 };
-window.dnPop = (S, s, x, y, col, big) => {
+window.dnPopOne = (S, s, x, y, col, big) => {
   (S.dp = S.dp || []).push({ s, x, y, col, big, t: performance.now() });
 };
 /* logical landscape space: LW x 100 */
@@ -697,23 +712,3 @@ const toL = (S, p) => {
 };
 D.how =
   'Turn your phone sideways. Seat each group, take their order to the ticket wheel, bring the food, collect the tip and clear the table. Do the same job back to back for chain bonuses. 2 minutes.';
-D.rules = [
-  'Most points wins',
-  'Turn your phone sideways.',
-  'Drag a group from the line onto a free table, or tap the group and then the table.',
-  'When they wave, tap their table to take the order. Then tap the ticket wheel on the counter.',
-  'When their dome is up on the counter, tap it, then tap their table.',
-  'When they finish, tap the table for the tip, then again to clear the dishes.',
-  'Chain: do the same job at table after table (order, order, order) and each one is worth more.',
-  'Color match: every person who lands on a chair the color of their clothes pays a bonus. Keep the same color on a chair and it grows a x2, x3, x4 flag that pays more each time. While you drag a group over a table, slide your finger around it to turn them. If you tap instead, they pick the best chairs themselves. Chairs keep the color of whoever sat there last, so plan who goes where.',
-  'Regulars are easy going. Teens in caps hate waiting in line and take ages to eat. Seniors are very patient, slow, and tip small. The business crowd is in a hurry and tips big.',
-  'A walk-out costs you 50 and is a strike. Three strikes and the doors shut early.',
-  'The stars under the chalkboard are your rating for the level. They light up as your score passes each goal.',
-  'Tap the podium to chat up the line and win back hearts. Tap the coffee maker, then a table, to cheer a table up.',
-  'Out of hearts and they walk out. That costs you 50.',
-  'At closing time the doors shut. Finish the tables you still have.',
-  'On my own: 5 restaurants with 10 levels each. Earn up to 3 stars a level. One star opens the next level.',
-  'New things arrive as you go: dessert and big eaters order twice. A thief runs for the door after eating: tap them to make them pay double. Keep phone talkers away from bookworms. Serve the critic fast to clear a strike. Families need a high chair first: tap the high chair, then their table. Tap a spill to mop it.',
-  'Every level adds to your tip jar. Spend it on upgrades on the level screen.',
-  'Together: you both tap Together and serve the same diner at the same time. One score, and your own tips on the side. A dashed box in the other player’s color means they have that table.',
-];

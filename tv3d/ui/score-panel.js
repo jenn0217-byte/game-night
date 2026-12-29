@@ -46,7 +46,8 @@
         r.dataset.n = name;
         r.style.backgroundImage = `url(./art/rooms/${name}.svg?v=1)`;
         if (name === 'hockey' && window.SceneryPainter) {
-          /* the rendered room */ const put = im => {
+          // the rendered room
+          const put = im => {
               if (r.dataset.n === name) {
                 r.style.backgroundImage = `url(${im.src})`;
                 r.style.backgroundSize = 'cover';

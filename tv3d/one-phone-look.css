@@ -1,731 +1,3195 @@
 /* one score panel look in every game. White cards, player-colour ring and score tile, Lavi Pink "your turn", Fredoka, no gold or navy panels. File name starts with uni so theme.js re-tints it with the Colours setting. */
 /* 1. board and card games: side panel rows */
-html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow,.cxrow,.durow){background:#fff!important;border:0!important;color:#2A2D3A!important;border-radius:28px!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important}
-html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow).turn,html.tv body #tvstage :is(.cxrow,.durow).on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
-html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow) :is(.n,.n b),html.tv body #tvstage .durow b,html.tv body #tvstage .cxrow b{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
-html.tv body #tvstage :is(.gqrow,.rmrow,.dbrow,.mmrow,.icrow,.oprow,.hgrow,.durow,.cxrow) small{color:#7A6F80!important;font-weight:500!important;text-shadow:none!important}
-html.tv body #tvstage :is(.rmrow,.dbrow,.mmrow,.hgrow) .p,html.tv body #tvstage .durow .sc{background:var(--pc)!important;color:#fff!important;border-radius:20px;min-width:72px;height:72px;padding:0 12px;box-sizing:border-box;display:grid;place-items:center;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important;font-size:46px!important;line-height:1!important;text-align:center;text-shadow:none!important}
-html.tv body #tvstage .oprow .p{color:#1B7A3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:none!important}
-html.tv body #tvstage .gqrow .bk{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important}
-html.tv body #tvstage .durow .tok{border-color:#fff!important;box-shadow:0 0 0 4px var(--pc)!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important}
-html.tv body #tvstage :is(.durow,.hgrow,.cxrow){transform:none!important}
-html.tv body #tvstage .cxbar{background:#F3E3EC!important}
+html.tv body #tvstage :is(.gqrow, .rmrow, .dbrow, .mmrow, .icrow, .oprow, .hgrow, .cxrow, .durow) {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  border-radius: 28px !important;
+  box-shadow: 0 8px 24px rgba(60, 20, 50, 0.22) !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+}
+html.tv body #tvstage :is(.gqrow, .rmrow, .dbrow, .mmrow, .icrow, .oprow, .hgrow).turn,
+html.tv body #tvstage :is(.cxrow, .durow).on {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+}
+html.tv body #tvstage :is(.gqrow, .rmrow, .dbrow, .mmrow, .icrow, .oprow, .hgrow) :is(.n, .n b),
+html.tv body #tvstage .durow b,
+html.tv body #tvstage .cxrow b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage :is(.gqrow, .rmrow, .dbrow, .mmrow, .icrow, .oprow, .hgrow, .durow, .cxrow) small {
+  color: #7a6f80 !important;
+  font-weight: 500 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage :is(.rmrow, .dbrow, .mmrow, .hgrow) .p,
+html.tv body #tvstage .durow .sc {
+  background: var(--pc) !important;
+  color: #fff !important;
+  border-radius: 20px;
+  min-width: 72px;
+  height: 72px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 46px !important;
+  line-height: 1 !important;
+  text-align: center;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .oprow .p {
+  color: #1b7a3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .gqrow .bk {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+}
+html.tv body #tvstage .durow .tok {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 4px var(--pc) !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+}
+html.tv body #tvstage :is(.durow, .hgrow, .cxrow) {
+  transform: none !important;
+}
+html.tv body #tvstage .cxbar {
+  background: #f3e3ec !important;
+}
 /* 2. message lines */
-html.tv body #tvstage :is(.dumsg,.hgmsg,.pzmsg){background:#fff!important;color:#2A2D3A!important;border:0!important;border-radius:28px!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important;font-family:Fredoka,"Lavi Text",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
-html.tv body #tvstage .dumsg small{color:#7A6F80!important}
+html.tv body #tvstage :is(.dumsg, .hgmsg, .pzmsg) {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  box-shadow: 0 8px 24px rgba(60, 20, 50, 0.22) !important;
+  font-family: Fredoka, 'Lavi Text', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .dumsg small {
+  color: #7a6f80 !important;
+}
 /* 3. big titles on felt and wood: white, never gold */
-html.tv body #tvstage :is(.gqmsg,.rmmsg) b{color:#fff!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:0 2px 3px rgba(0,0,0,.3)!important}
-html.tv body #tvstage .hgcat{background:#F2559A!important;color:#fff!important;border:0!important;text-shadow:none!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body #tvstage :is(.gqmsg, .rmmsg) b {
+  color: #fff !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3) !important;
+}
+html.tv body #tvstage .hgcat {
+  background: #f2559a !important;
+  color: #fff !important;
+  border: 0 !important;
+  text-shadow: none !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 /* 4. Word Search + Crossword: names and scores readable on white */
-html.tv body #tvstage .pzp{background:#fff!important;border:0!important;color:#2A2D3A!important;border-radius:26px!important;padding:8px 10px 8px 8px!important;box-shadow:0 6px 18px rgba(60,20,50,.18)!important}
-html.tv body #tvstage .pzp .av{box-shadow:0 0 0 5px var(--pc)!important;border:0!important;margin:4px}
-html.tv body #tvstage .pzp b{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important}
-html.tv body #tvstage .pzp span{background:var(--pc)!important;color:#fff!important;border-radius:16px;min-width:54px!important;height:54px;display:grid;place-items:center;text-align:center!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important;font-size:34px!important}
-html.tv body #tvstage .wsw{background:#fff!important;box-shadow:0 8px 24px rgba(60,20,50,.18)!important}
-html.tv body #tvstage .wsw div:not(.f){color:#2A2D3A!important}
+html.tv body #tvstage .pzp {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  border-radius: 26px !important;
+  padding: 8px 10px 8px 8px !important;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.18) !important;
+}
+html.tv body #tvstage .pzp .av {
+  box-shadow: 0 0 0 5px var(--pc) !important;
+  border: 0 !important;
+  margin: 4px;
+}
+html.tv body #tvstage .pzp b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv body #tvstage .pzp span {
+  background: var(--pc) !important;
+  color: #fff !important;
+  border-radius: 16px;
+  min-width: 54px !important;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  text-align: center !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 34px !important;
+}
+html.tv body #tvstage .wsw {
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(60, 20, 50, 0.18) !important;
+}
+html.tv body #tvstage .wsw div:not(.f) {
+  color: #2a2d3a !important;
+}
 /* 5. Cup Pong side column */
-html.tv body #tvstage .pgteam{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 8px 24px rgba(60,20,50,.22)!important}
-html.tv body #tvstage .pgteam.on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
-html.tv body #tvstage .pgteam :is(h3,.n,b){color:#2A2D3A!important;text-shadow:none!important}
-html.tv body #tvstage .pgteam small{color:#7A6F80!important}
-html.tv body #tvstage .pgrow.turn{background:#FFE9F2!important}
+html.tv body #tvstage .pgteam {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  box-shadow: 0 8px 24px rgba(60, 20, 50, 0.22) !important;
+}
+html.tv body #tvstage .pgteam.on {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+}
+html.tv body #tvstage .pgteam :is(h3, .n, b) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .pgteam small {
+  color: #7a6f80 !important;
+}
+html.tv body #tvstage .pgrow.turn {
+  background: #ffe9f2 !important;
+}
 /* 6. Tilt Maze, Dominos, Paintball chips */
-html.tv body #tvstage .tzchip{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.22)!important}
-html.tv body #tvstage .tzchip :is(b,span,em){color:#2A2D3A!important;text-shadow:none!important}
-:root:root body #tvstage .tzchip .av{box-shadow:0 0 0 4px var(--pc)!important}
-html.tv body #tvstage .tzchip.in{background:#DDF6E4!important}
-html.tv body #tvstage .dmp{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
-html.tv body #tvstage .dmp.turn{box-shadow:0 0 0 .6vh #F2559A,0 8px 24px rgba(242,85,154,.45)!important}
-html.tv body #tvstage .dmp b{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",sans-serif!important;font-weight:600!important}
-html.tv body #tvstage .dmp em{color:#7A6F80!important}
-html.tv body #tvstage .dmp .dmsc{color:#C2337A!important;font-family:Fredoka,"Lavi Display",sans-serif!important;font-weight:700!important}
-html.tv body #tvstage .dmmeta span{background:#fff!important;color:#2A2D3A!important}
-html.tv body #tvstage .dmmeta span b{color:#C2337A!important}
-html.tv body #tvstage .dmhub i{color:#fff!important}
-html.tv body #tvstage .dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #F2559A,0 0 2.4vh #F2559A!important}
-html.tv body #tvstage .dmcard{background:#fff!important;border:0!important}
-html.tv body #tvstage :is(.pbp,.pbrd,.pbtip){background:#fff!important;color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
-html.tv body #tvstage .pbp{border-width:6px!important}
-html.tv body #tvstage .pbp .hh i{border-color:#fff!important;box-shadow:0 0 0 3px var(--pc)}
-html.tv body #tvstage .pbp .hh i.off{background:#F0E6EC!important}
-html.tv body #tvstage :is(.pbp,.pbrd) small{color:#7A6F80!important;opacity:1!important}
-html.tv body #tvstage .pbp small.ok{color:#1B7A3A!important}
+html.tv body #tvstage .tzchip {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.22) !important;
+}
+html.tv body #tvstage .tzchip :is(b, span, em) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+}
+:root:root body #tvstage .tzchip .av {
+  box-shadow: 0 0 0 4px var(--pc) !important;
+}
+html.tv body #tvstage .tzchip.in {
+  background: #ddf6e4 !important;
+}
+html.tv body #tvstage .dmp {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+}
+html.tv body #tvstage .dmp.turn {
+  box-shadow:
+    0 0 0 0.6vh #f2559a,
+    0 8px 24px rgba(242, 85, 154, 0.45) !important;
+}
+html.tv body #tvstage .dmp b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv body #tvstage .dmp em {
+  color: #7a6f80 !important;
+}
+html.tv body #tvstage .dmp .dmsc {
+  color: #c2337a !important;
+  font-family: Fredoka, 'Lavi Display', sans-serif !important;
+  font-weight: 700 !important;
+}
+html.tv body #tvstage .dmmeta span {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.tv body #tvstage .dmmeta span b {
+  color: #c2337a !important;
+}
+html.tv body #tvstage .dmhub i {
+  color: #fff !important;
+}
+html.tv body #tvstage .dmrow.turn .dmface {
+  box-shadow:
+    0 0 0 0.45vh var(--c),
+    0 0 0 1vh #f2559a,
+    0 0 2.4vh #f2559a !important;
+}
+html.tv body #tvstage .dmcard {
+  background: #fff !important;
+  border: 0 !important;
+}
+html.tv body #tvstage :is(.pbp, .pbrd, .pbtip) {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+html.tv body #tvstage .pbp {
+  border-width: 6px !important;
+}
+html.tv body #tvstage .pbp .hh i {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 3px var(--pc);
+}
+html.tv body #tvstage .pbp .hh i.off {
+  background: #f0e6ec !important;
+}
+html.tv body #tvstage :is(.pbp, .pbrd) small {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+}
+html.tv body #tvstage .pbp small.ok {
+  color: #1b7a3a !important;
+}
 /* 7. Lavi Party setup + cards */
-html.tv body #tvstage :is(.lpset .how div,.lpleg:not(.ph),.lpcard,.lpbox){background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 10px 28px rgba(20,5,30,.35)!important}
-html.tv body #tvstage :is(.lpset .how b,.lpleg:not(.ph)>b,.lpcard h3){color:#C2337A!important;font-family:Fredoka,sans-serif!important;font-weight:700!important;text-shadow:none!important;-webkit-text-stroke:0!important}
-html.tv body #tvstage .lpcard :is(.sm,.big){color:#2A2D3A!important}
-html.tv body #tvstage .lppl{background:#fff!important;box-shadow:0 8px 24px rgba(20,5,30,.35)!important}
-html.tv body #tvstage .lppl :is(.nm,.st){color:#2A2D3A!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;text-shadow:none!important}
-html.tv body #tvstage .lppl.on{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.5)!important}
+html.tv body #tvstage :is(.lpset .how div, .lpleg:not(.ph), .lpcard, .lpbox) {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 10px 28px rgba(20, 5, 30, 0.35) !important;
+}
+html.tv body #tvstage :is(.lpset .how b, .lpleg:not(.ph) > b, .lpcard h3) {
+  color: #c2337a !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+html.tv body #tvstage .lpcard :is(.sm, .big) {
+  color: #2a2d3a !important;
+}
+html.tv body #tvstage .lppl {
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(20, 5, 30, 0.35) !important;
+}
+html.tv body #tvstage .lppl :is(.nm, .st) {
+  color: #2a2d3a !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .lppl.on {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.5) !important;
+}
 /* 8. Guess Who */
-html.tv body #tvstage .gwtv .gwtitle{color:#fff!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important;text-shadow:none!important}
-html.tv body #tvstage .gwtv .gwturn{color:#fff!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.tv body #tvstage .gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #2A2035,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)!important}
-html.tv body #tvstage .gwtv .gwwho{background:#fff!important;border:0!important;box-shadow:0 8px 24px rgba(30,10,20,.35)!important;color:#2A2D3A!important}
-html.tv body #tvstage .gwtv .gwwho b{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important;text-shadow:none!important}
-html.tv body #tvstage .gwtv .gwwho span:not(.av){background:var(--pc)!important;color:#fff!important;border-radius:16px;min-width:60px;padding:0 10px;text-align:center;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:700!important}
-html.tv body #tvstage .gwtv .gwq{width:780px!important;background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 12px 32px rgba(30,10,20,.4)!important}
-html.tv body #tvstage .gwtv .gwq small{color:#7A6F80!important}
-html.tv body #tvstage .gwtv .gwq b{color:#2A2D3A!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important}
-html.tv body #tvstage .gwtv .gwq .ans{color:#fff!important}
-html.tv body #tvstage .gwtv .gwhist span{background:#fff!important;color:#2A2D3A!important}
-html.tv body #tvstage .gwtv .gwhist em{color:#1B7A3A!important}
-html.tv body #tvstage .gwtv .gwhist em.n{color:#B3203A!important}
-html.tv body #tvstage .gwtv .gwend small{color:#fff!important}
+html.tv body #tvstage .gwtv .gwtitle {
+  color: #fff !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .gwtv .gwturn {
+  color: #fff !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv body #tvstage .gwtv .gwb.on .gwfr {
+  box-shadow:
+    0 12px 0 #2a2035,
+    0 0 0 10px #f2559a,
+    0 30px 50px rgba(0, 0, 0, 0.45) !important;
+}
+html.tv body #tvstage .gwtv .gwwho {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 8px 24px rgba(30, 10, 20, 0.35) !important;
+  color: #2a2d3a !important;
+}
+html.tv body #tvstage .gwtv .gwwho b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage .gwtv .gwwho span:not(.av) {
+  background: var(--pc) !important;
+  color: #fff !important;
+  border-radius: 16px;
+  min-width: 60px;
+  padding: 0 10px;
+  text-align: center;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+}
+html.tv body #tvstage .gwtv .gwq {
+  width: 780px !important;
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 12px 32px rgba(30, 10, 20, 0.4) !important;
+}
+html.tv body #tvstage .gwtv .gwq small {
+  color: #7a6f80 !important;
+}
+html.tv body #tvstage .gwtv .gwq b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv body #tvstage .gwtv .gwq .ans {
+  color: #fff !important;
+}
+html.tv body #tvstage .gwtv .gwhist span {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.tv body #tvstage .gwtv .gwhist em {
+  color: #1b7a3a !important;
+}
+html.tv body #tvstage .gwtv .gwhist em.n {
+  color: #b3203a !important;
+}
+html.tv body #tvstage .gwtv .gwend small {
+  color: #fff !important;
+}
 /* 9. phones as controllers: rose ground instead of purple, white cards, ink buttons */
-html.ph body .fbph .pkans button,html.ph body .lfph .lfopt:not(.ghost),html.ph body .lfph .lfs2g button:not(.mine):not([disabled]),html.ph body .cqph .cqcell{background:#fff!important;color:#2A2D3A!important;border-color:#fff!important;box-shadow:0 4px 14px rgba(70,10,40,.25)!important}
-html.ph body .fbph .pkans button.on,html.ph body .lfph .lfs2g button.mine,html.ph body .cqph .cqcell.pk{background:#FFE0EC!important;color:#2A2D3A!important;border-color:#2A2D3A!important;box-shadow:0 0 0 4px #2A2D3A!important}
-html.ph body .fbph .pkans button i{background:#2A2D3A!important;color:#fff!important}
-html.ph body :is(.fbph .pkbtn:not(.ghost),.lfph .lfsmall,.cqph .cqbtn:not(.alt)){background:#2A2D3A!important;color:#fff!important;box-shadow:0 6px 16px rgba(70,10,40,.3)!important}
-html.ph body .fbph .mlstory{background:#fff!important;color:#2A2D3A!important}
-html.ph body .cqph .lab{color:#fff!important}
-html.ph body .cqph .cqtabs button.on{background:#fff!important;color:#2A2D3A!important}
-html.ph body .cqph .cqmini{border-color:#fff!important}
-html.ph body .cqph .cqnb{background:#fff!important}
-html.ph body .cqph .cqnb .h{color:#fff!important}
-html.ph body .cqph .cqnb button{border-bottom-color:#F6DCE8!important}
-html.ph body .gwph .gwpill.go{background:#FFE0EC!important}
+html.ph body .fbph .pkans button,
+html.ph body .lfph .lfopt:not(.ghost),
+html.ph body .lfph .lfs2g button:not(.mine):not([disabled]),
+html.ph body .cqph .cqcell {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-color: #fff !important;
+  box-shadow: 0 4px 14px rgba(70, 10, 40, 0.25) !important;
+}
+html.ph body .fbph .pkans button.on,
+html.ph body .lfph .lfs2g button.mine,
+html.ph body .cqph .cqcell.pk {
+  background: #ffe0ec !important;
+  color: #2a2d3a !important;
+  border-color: #2a2d3a !important;
+  box-shadow: 0 0 0 4px #2a2d3a !important;
+}
+html.ph body .fbph .pkans button i {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.ph body :is(.fbph .pkbtn:not(.ghost), .lfph .lfsmall, .cqph .cqbtn:not(.alt)) {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(70, 10, 40, 0.3) !important;
+}
+html.ph body .fbph .mlstory {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph body .cqph .lab {
+  color: #fff !important;
+}
+html.ph body .cqph .cqtabs button.on {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph body .cqph .cqmini {
+  border-color: #fff !important;
+}
+html.ph body .cqph .cqnb {
+  background: #fff !important;
+}
+html.ph body .cqph .cqnb .h {
+  color: #fff !important;
+}
+html.ph body .cqph .cqnb button {
+  border-bottom-color: #f6dce8 !important;
+}
+html.ph body .gwph .gwpill.go {
+  background: #ffe0ec !important;
+}
 /* 10. small leftovers: gold words inside white cards, "Shoot!", one colour for the line under the phone header */
-html.tv body #tvstage :is(.dumsg,.hgmsg,.pzmsg) :is(b,span){color:#C2337A!important;text-shadow:none!important}
-html.tv body #tvstage :is(.lpbox,.lpcard) [style*="ffd447"]{color:#C2337A!important}
-html.tv body #tvstage :is(.lpbox,.lpcard) :is([style*="color:#fff"],[style*="color:#cfc3ff" i]){color:#2A2D3A!important}
-html.tv body #tvstage .dutv .vs{color:#fff!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:700!important}
-html.ph body .top{border-bottom-color:#F2559A!important}
-html.tv body #tvstage .dmlogo{color:#fff!important;font-family:Fredoka,"Lavi Display",sans-serif!important;font-weight:700!important;text-shadow:none!important}
+html.tv body #tvstage :is(.dumsg, .hgmsg, .pzmsg) :is(b, span) {
+  color: #c2337a !important;
+  text-shadow: none !important;
+}
+html.tv body #tvstage :is(.lpbox, .lpcard) [style*='ffd447'] {
+  color: #c2337a !important;
+}
+html.tv body #tvstage :is(.lpbox, .lpcard) :is([style*='color:#fff'], [style*='color:#cfc3ff' i]) {
+  color: #2a2d3a !important;
+}
+html.tv body #tvstage .dutv .vs {
+  color: #fff !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 700 !important;
+}
+html.ph body .top {
+  border-bottom-color: #f2559a !important;
+}
+html.tv body #tvstage .dmlogo {
+  color: #fff !important;
+  font-family: Fredoka, 'Lavi Display', sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
 /* 11. Who Stole Christmas player cards (names were dark on dark), blush ground; Tanks labels */
-html.tv body:has(#tvstage .mymap){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp{background:#fff!important;border-width:0!important;opacity:1!important;box-shadow:0 8px 24px rgba(60,20,50,.2)!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr{box-shadow:0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(.nm,b){color:#2A2D3A!important;opacity:1!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(small,.mycnt){color:#7A6F80!important;opacity:1!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp .rl{background:#F6E6EF!important;color:#2A2D3A!important;opacity:1!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr .rl{background:#F2559A!important;color:#fff!important}
-html.tv body #tvstage .tktv :is(.tknm,.tkturn,.tkmapn){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body .fbph :is(form,.wbx,.row) .btn.green,html.ph body .fbph .btn.go,html.ph body .fbph button[type=submit]{background:#2A2D3A!important;color:#fff!important}
-html.ph body .fbph .btn{white-space:nowrap;font-size:18px!important;padding-left:12px!important;padding-right:12px!important}
-html.ph body :is(.fbph .btn.pink,.btn.ydone){background:#2A2D3A!important;color:#fff!important;border-color:#2A2D3A!important}
-html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr{box-shadow:inset 0 0 0 6px #F2559A,0 10px 28px rgba(242,85,154,.35)!important}
-html.tv body:has(#tvstage .mymap) #tvstage .thead .pill:not(.y){background:#2A2D3A!important;color:#fff!important}
-html.tv body:has(#tvstage .mymap) #tvstage .mylog div{background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 14px rgba(60,20,50,.12)!important}
-html.tv body:has(#tvstage .mymap) #tvstage .mylog small{color:#7A6F80!important;opacity:1!important}
+html.tv body:has(#tvstage .mymap) {
+  background: linear-gradient(#fff6fa, #ffdcea) !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp {
+  background: #fff !important;
+  border-width: 0 !important;
+  opacity: 1 !important;
+  box-shadow: 0 8px 24px rgba(60, 20, 50, 0.2) !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(.nm, b) {
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp :is(small, .mycnt) {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp .rl {
+  background: #f6e6ef !important;
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr .rl {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html.tv body #tvstage .tktv :is(.tknm, .tkturn, .tkmapn) {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body .fbph :is(form, .wbx, .row) .btn.green,
+html.ph body .fbph .btn.go,
+html.ph body .fbph button[type='submit'] {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.ph body .fbph .btn {
+  white-space: nowrap;
+  font-size: 18px !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+}
+html.ph body :is(.fbph .btn.pink, .btn.ydone) {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  border-color: #2a2d3a !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .dgp.dr {
+  box-shadow:
+    inset 0 0 0 6px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.35) !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .thead .pill:not(.y) {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .mylog div {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 4px 14px rgba(60, 20, 50, 0.12) !important;
+}
+html.tv body:has(#tvstage .mymap) #tvstage .mylog small {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+}
 /* 12. Spooky Trivia door cards: names were dark on dark */
 
-html.tv body #tvstage .dgp.spc,html.tv body #tvstage .dgp.spc :is(.nm,small,span:not(.rl)){color:#fff!important;opacity:1!important}
+html.tv body #tvstage .dgp.spc,
+html.tv body #tvstage .dgp.spc :is(.nm, small, span:not(.rl)) {
+  color: #fff !important;
+  opacity: 1 !important;
+}
 /* 13. Jigsaw on the blush ground */
-html.tv body:has(#tvstage :is(.jgprev,.jgtv)){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
-html.tv body #tvstage .tsetup:has(.jgprev) .sub{color:#5B4A58!important}
-html.tv body #tvstage .jgwho{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.16)!important}
-html.tv body #tvstage .jghud .pill{background:#2A2D3A!important;color:#fff!important}
-html.tv body #tvstage .jgbar{background:rgba(194,51,122,.2)!important}
-html.tv body #tvstage .jgbar i{background:#F2559A!important}
+html.tv body:has(#tvstage :is(.jgprev, .jgtv)) {
+  background: linear-gradient(#fff6fa, #ffdcea) !important;
+}
+html.tv body #tvstage .tsetup:has(.jgprev) .sub {
+  color: #5b4a58 !important;
+}
+html.tv body #tvstage .jgwho {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.16) !important;
+}
+html.tv body #tvstage .jghud .pill {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.tv body #tvstage .jgbar {
+  background: rgba(194, 51, 122, 0.2) !important;
+}
+html.tv body #tvstage .jgbar i {
+  background: #f2559a !important;
+}
 
 /* 14. phones as controllers: Blush ground with ink words, like every other game */
-html.ph:has(:is(.lfph,.cqph,.fbph)),html.ph:has(:is(.lfph,.cqph,.fbph)) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
-html.ph:has(:is(.lfph,.cqph,.hxph)) .top{background:none!important}
-html.ph body .fbph{background:none!important;color:#2A2D3A!important;font-family:Fredoka,"Lavi Text",var(--font)!important}
-html.ph body .fbph :is(.tm,.tm *,.fbq,.h,.mlform label small){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important}
-html.ph body .fbph :is(.hs,.mlform label span){color:#C2337A!important}
-html.ph body .fbph .pkbtn.ghost{background:#fff!important;color:#2A2D3A!important}
-html.ph body :is(.lfph .lfq,.lfph .lfhint,.cqph .cqq,.cqph .cqhint,.cqph h4,.cqph .lab){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body :is(.lfph .lfhint,.cqph .cqhint,.cqph .lab){color:#A82868!important}
-html.ph body .lfph .lfopt.ghost,html.ph body .cqph .cqbtn.alt{background:#fff!important;color:#2A2D3A!important;border-color:#F3D3E1!important}
-html.ph body .lfph .lfopt.ghost small{color:#7A6F80!important}
-html.ph body .cqph .cqtabs button{background:#fff!important;color:#2A2D3A!important}
-html.ph body .cqph .cqtabs button.on{background:#2A2D3A!important;color:#fff!important}
+html.ph:has(:is(.lfph, .cqph, .fbph)),
+html.ph:has(:is(.lfph, .cqph, .fbph)) body {
+  background: linear-gradient(#fff6fa, #ffdcea) fixed !important;
+}
+html.ph:has(:is(.lfph, .cqph, .hxph)) .top {
+  background: none !important;
+}
+html.ph body .fbph {
+  background: none !important;
+  color: #2a2d3a !important;
+  font-family: Fredoka, 'Lavi Text', var(--font) !important;
+}
+html.ph body .fbph :is(.tm, .tm *, .fbq, .h, .mlform label small) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html.ph body .fbph :is(.hs, .mlform label span) {
+  color: #c2337a !important;
+}
+html.ph body .fbph .pkbtn.ghost {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph body :is(.lfph .lfq, .lfph .lfhint, .cqph .cqq, .cqph .cqhint, .cqph h4, .cqph .lab) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body :is(.lfph .lfhint, .cqph .cqhint, .cqph .lab) {
+  color: #a82868 !important;
+}
+html.ph body .lfph .lfopt.ghost,
+html.ph body .cqph .cqbtn.alt {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-color: #f3d3e1 !important;
+}
+html.ph body .lfph .lfopt.ghost small {
+  color: #7a6f80 !important;
+}
+html.ph body .cqph .cqtabs button {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph body .cqph .cqtabs button.on {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
 
 /* score tiles in a light player colour (yellow, mint...) get dark numbers */
-@supports (color:oklch(from red l c h)){html.tv body #tvstage :is(.rmrow,.dbrow,.mmrow,.hgrow) .p,html.tv body #tvstage .durow .sc,html.tv body #tvstage .pzp span,html.tv body #tvstage .gwtv .gwwho span:not(.av){color:oklch(from var(--pc) clamp(.24,(.74 - l)*1000,1) 0 0)!important}}
+@supports (color: oklch(from red l c h)) {
+  html.tv body #tvstage :is(.rmrow, .dbrow, .mmrow, .hgrow) .p,
+  html.tv body #tvstage .durow .sc,
+  html.tv body #tvstage .pzp span,
+  html.tv body #tvstage .gwtv .gwwho span:not(.av) {
+    color: oklch(from var(--pc) clamp(0.24, (0.74 - l) * 1000, 1) 0 0) !important;
+  }
+}
 
 /* 15. the big "hold" button is the same pink in every swing game (was yellow, blue, green or brown) */
-html.ph body .skpad{--sk1:#F2559A!important;--sk2:#C2337A!important;--sk3:#8E1F57!important;color:#fff!important}
-html.ph body :is(.bwpad,.chpad,.arpad){background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
-html.ph body :is(.bwpad,.chpad,.arpad).dn{background:linear-gradient(#C2337A,#A82868)!important;color:#fff!important;box-shadow:0 3px 0 #8E1F57!important}
-html.ph body .ardraw i{background:linear-gradient(90deg,#F2559A,#C2337A)!important}
+html.ph body .skpad {
+  --sk1: #f2559a !important;
+  --sk2: #c2337a !important;
+  --sk3: #8e1f57 !important;
+  color: #fff !important;
+}
+html.ph body :is(.bwpad, .chpad, .arpad) {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 0 #8e1f57 !important;
+}
+html.ph body :is(.bwpad, .chpad, .arpad).dn {
+  background: linear-gradient(#c2337a, #a82868) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 0 #8e1f57 !important;
+}
+html.ph body .ardraw i {
+  background: linear-gradient(90deg, #f2559a, #c2337a) !important;
+}
 /* 16. duel titles: white, not yellow */
-html.tv body .duttl{color:#fff!important;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .duttl {
+  color: #fff !important;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 /* golf */
 /* 17. Mini Golf: white score card, white banner and prompt */
-html.tv body .gfboard{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
-html.tv body .gfboard h3{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:.04em!important}
-html.tv body .gfboard div{color:#2A2D3A!important}
-html.tv body .gfboard div b{color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.tv body .gfboard div.cur,html.tv body .gfboard div.cur b{color:#fff!important}
-html.tv body .gfboard div.cur{box-shadow:0 0 0 3px #F2559A!important}
-html.tv body .gfban{background:#fff!important;color:#2A2D3A!important;border-left-color:var(--pc,#F2559A)!important;box-shadow:0 8px 20px rgba(60,20,50,.22)!important}
-html.tv body .gfban :is(b,span,small){color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,ui-rounded,sans-serif!important}
-html.tv body .gfprompt{border-color:#F2559A!important;box-shadow:0 8px 22px rgba(60,20,50,.25)!important;color:#2A2D3A!important}
-html.tv body .gfprompt.go{background:#F2559A!important;border-color:#fff!important;color:#fff!important}
-html.tv body .gftitle span{background:#C2337A!important;color:#fff!important}
-html.g3d body .gfban{padding-left:165px!important}
-html.g3d body :is(.g3set,.g3over) .btn.pink{background:#C2337A!important;color:#fff!important}
-html.tv body .gfload{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .gfboard {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  box-shadow: 0 10px 26px rgba(60, 20, 50, 0.22) !important;
+}
+html.tv body .gfboard h3 {
+  color: #c2337a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+}
+html.tv body .gfboard div {
+  color: #2a2d3a !important;
+}
+html.tv body .gfboard div b {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv body .gfboard div.cur,
+html.tv body .gfboard div.cur b {
+  color: #fff !important;
+}
+html.tv body .gfboard div.cur {
+  box-shadow: 0 0 0 3px #f2559a !important;
+}
+html.tv body .gfban {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-left-color: var(--pc, #f2559a) !important;
+  box-shadow: 0 8px 20px rgba(60, 20, 50, 0.22) !important;
+}
+html.tv body .gfban :is(b, span, small) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+}
+html.tv body .gfprompt {
+  border-color: #f2559a !important;
+  box-shadow: 0 8px 22px rgba(60, 20, 50, 0.25) !important;
+  color: #2a2d3a !important;
+}
+html.tv body .gfprompt.go {
+  background: #f2559a !important;
+  border-color: #fff !important;
+  color: #fff !important;
+}
+html.tv body .gftitle span {
+  background: #c2337a !important;
+  color: #fff !important;
+}
+html.g3d body .gfban {
+  padding-left: 165px !important;
+}
+html.g3d body :is(.g3set, .g3over) .btn.pink {
+  background: #c2337a !important;
+  color: #fff !important;
+}
+html.tv body .gfload {
+  color: #c2337a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 
 /* tennis */
 /* 18. Tennis: white score bar and prompt, pink action button (grey while you wait) */
-html body .tnbar{background:#fff!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.22)!important}
-html body .tnbar .sc{color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html body .tnbar .sc small{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html body .tnbar .av.on{box-shadow:0 0 0 4px #fff,0 0 0 9px #F2559A!important}
-html body .tnpill,html body .tnpill.go{background:#fff!important;color:#2A2D3A!important;border:4px solid #F2559A!important;box-shadow:0 8px 22px rgba(60,20,50,.25)!important}
-html body :is(.tnpad.srv,.tnpad.mine){background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important}
-html.tn3d body :is(.tnset,.tnover) .tnchip.on{background:#2A2D3A!important;border-color:#2A2D3A!important;color:#fff!important}
-html.tn3d body :is(.tnset,.tnover) .btn.pink{background:#C2337A!important;color:#fff!important}
+html body .tnbar {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 10px 26px rgba(60, 20, 50, 0.22) !important;
+}
+html body .tnbar .sc {
+  color: #2a2d3a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html body .tnbar .sc small {
+  color: #c2337a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html body .tnbar .av.on {
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 9px #f2559a !important;
+}
+html body .tnpill,
+html body .tnpill.go {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 4px solid #f2559a !important;
+  box-shadow: 0 8px 22px rgba(60, 20, 50, 0.25) !important;
+}
+html body :is(.tnpad.srv, .tnpad.mine) {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+}
+html.tn3d body :is(.tnset, .tnover) .tnchip.on {
+  background: #2a2d3a !important;
+  border-color: #2a2d3a !important;
+  color: #fff !important;
+}
+html.tn3d body :is(.tnset, .tnover) .btn.pink {
+  background: #c2337a !important;
+  color: #fff !important;
+}
 
 /* 19. Boxing round clock: white card like the other score panels */
-html.tv body .bxclock{background:#fff!important;border:0!important;box-shadow:0 10px 26px rgba(60,20,50,.3)!important}
-html.tv body .bxclock small{color:#C2337A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:.06em!important}
-html.tv body .bxclock b{color:#2A2D3A!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .bxclock {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 10px 26px rgba(60, 20, 50, 0.3) !important;
+}
+html.tv body .bxclock small {
+  color: #c2337a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+}
+html.tv body .bxclock b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 /* 20. Lavi Judges: white verdict and score plates with pink, no yellow */
-html.tv body #tvstage .jroast{background:#fff!important;color:#2A2D3A!important;box-shadow:0 0 0 .4rem #F2559A,0 .8rem 2rem rgba(60,20,50,.35)!important;font-family:Fredoka,var(--font)!important;font-weight:600!important}
-html.tv body #tvstage .jcard.win{box-shadow:0 0 0 .6rem #F2559A,0 .8rem 2rem rgba(60,20,50,.35)!important}
-html.tv body #tvstage .jg.v2.x .jprompt{box-shadow:0 0 0 .5rem #F2559A!important}
-html.tv body #tvstage .jg.v2{gap:.9rem!important}html.tv body #tvstage .jg.v2 .jprompt{padding:1rem 3rem 1.2rem!important}html.tv body #tvstage .jg.v2 .jprompt p{font-size:3rem!important}html.tv body #tvstage .jg.v2 .jcard{padding:1.1rem 2rem!important}html.tv body #tvstage .jrow.v2 .jlavi .lavi{width:14rem!important}
-html.tv body #tvstage .jscore i{background:#F2559A!important}
-html.tv body #tvstage .jg .bfpl{background:#fff!important;color:#2A2D3A!important;border-radius:2rem!important;box-shadow:0 0 0 .35rem var(--jpc,#F2559A),0 .6rem 1.6rem rgba(60,20,50,.3)!important}
-html.tv body #tvstage .jg .bfpl.p1{--jpc:var(--p1)}html.tv body #tvstage .jg .bfpl.p2{--jpc:var(--p2)}
-html.tv body #tvstage .jg .bfpl :is(.nm,.sc,.wt){color:#2A2D3A!important;text-shadow:none!important;opacity:1!important}
-html.tv body #tvstage .jg .bfpl .bfd{background:#F2559A!important;color:#fff!important}
-html.tv body #tvstage .jg .bfpl .bfperf{background:#2A2D3A!important;color:#fff!important;border-color:#2A2D3A!important}
-html.ph body .bfrc.jex.mine{background:#FFF0F6!important;border-color:#F2559A!important}
+html.tv body #tvstage .jroast {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow:
+    0 0 0 0.4rem #f2559a,
+    0 0.8rem 2rem rgba(60, 20, 50, 0.35) !important;
+  font-family: Fredoka, var(--font) !important;
+  font-weight: 600 !important;
+}
+html.tv body #tvstage .jcard.win {
+  box-shadow:
+    0 0 0 0.6rem #f2559a,
+    0 0.8rem 2rem rgba(60, 20, 50, 0.35) !important;
+}
+html.tv body #tvstage .jg.v2.x .jprompt {
+  box-shadow: 0 0 0 0.5rem #f2559a !important;
+}
+html.tv body #tvstage .jg.v2 {
+  gap: 0.9rem !important;
+}
+html.tv body #tvstage .jg.v2 .jprompt {
+  padding: 1rem 3rem 1.2rem !important;
+}
+html.tv body #tvstage .jg.v2 .jprompt p {
+  font-size: 3rem !important;
+}
+html.tv body #tvstage .jg.v2 .jcard {
+  padding: 1.1rem 2rem !important;
+}
+html.tv body #tvstage .jrow.v2 .jlavi .lavi {
+  width: 14rem !important;
+}
+html.tv body #tvstage .jscore i {
+  background: #f2559a !important;
+}
+html.tv body #tvstage .jg .bfpl {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-radius: 2rem !important;
+  box-shadow:
+    0 0 0 0.35rem var(--jpc, #f2559a),
+    0 0.6rem 1.6rem rgba(60, 20, 50, 0.3) !important;
+}
+html.tv body #tvstage .jg .bfpl.p1 {
+  --jpc: var(--p1);
+}
+html.tv body #tvstage .jg .bfpl.p2 {
+  --jpc: var(--p2);
+}
+html.tv body #tvstage .jg .bfpl :is(.nm, .sc, .wt) {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html.tv body #tvstage .jg .bfpl .bfd {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html.tv body #tvstage .jg .bfpl .bfperf {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  border-color: #2a2d3a !important;
+}
+html.ph body .bfrc.jex.mine {
+  background: #fff0f6 !important;
+  border-color: #f2559a !important;
+}
 /* 21. phone: names in the waiting list were white on white in dark games; pink buttons in sheets got dark words */
-html.ph body .waitbox .player-row:not(.me) .player-name{color:#2A2D3A!important}
-html.ph body .row .btn.pink[data-wkf]{background:#2A2D3A!important;color:#fff!important}
-html.ph.phdark body [data-a=intro-ok]{background:#fff!important;color:#2A2D3A!important}
-
+html.ph body .waitbox .player-row:not(.me) .player-name {
+  color: #2a2d3a !important;
+}
+html.ph body .row .btn.pink[data-wkf] {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.ph.phdark body [data-a='intro-ok'] {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
 
 /* phone copy only: game sheets are added after this one, so the ground needs one class more */
-html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)),html.tv3d.ph.tv:has(:is(.lfph,.cqph,.fbph)) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
+html.tv3d.ph.tv:has(:is(.lfph, .cqph, .fbph)),
+html.tv3d.ph.tv:has(:is(.lfph, .cqph, .fbph)) body {
+  background: linear-gradient(#fff6fa, #ffdcea) fixed !important;
+}
 /* third look. One font, no gold, navy or cream leftovers, one style for big buttons */
 /* big action buttons: Lavi Pink like the swing games. Help buttons: white */
-html.ph body .bxpad,html.ph body .tkfire{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important;font-family:Fredoka,ui-rounded,sans-serif!important}
-html.ph body .bxpad.dn,html.ph body .tkfire:active,html.ph body .tkfire.dn{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
-html.ph body .bxc.guard .bxpad{background:linear-gradient(#8A7F90,#5F5566)!important;box-shadow:0 7px 0 #463D4D!important}
-html.ph body .bxpad :is(b,span){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;opacity:1!important}
-html.ph body :is(.bxdg button,.chctl .box){background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 0 #F3C9DC!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body .snduck{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 0 #F3C9DC!important;font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body .snduck small{color:#7A6F80!important;opacity:1!important;font-weight:500!important}
-html.ph body .snduck.dn{background:#FFE0EC!important;box-shadow:0 2px 0 #F3C9DC!important}
+html.ph body .bxpad,
+html.ph body .tkfire {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 0 #8e1f57 !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+}
+html.ph body .bxpad.dn,
+html.ph body .tkfire:active,
+html.ph body .tkfire.dn {
+  background: linear-gradient(#c2337a, #a82868) !important;
+  box-shadow: 0 3px 0 #8e1f57 !important;
+}
+html.ph body .bxc.guard .bxpad {
+  background: linear-gradient(#8a7f90, #5f5566) !important;
+  box-shadow: 0 7px 0 #463d4d !important;
+}
+html.ph body .bxpad :is(b, span) {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+html.ph body :is(.bxdg button, .chctl .box) {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 4px 0 #f3c9dc !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body .snduck {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 6px 0 #f3c9dc !important;
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body .snduck small {
+  color: #7a6f80 !important;
+  opacity: 1 !important;
+  font-weight: 500 !important;
+}
+html.ph body .snduck.dn {
+  background: #ffe0ec !important;
+  box-shadow: 0 2px 0 #f3c9dc !important;
+}
 /* choice buttons: white cards, pink when picked */
-html.ph body .duph .rpsp button{background:#fff!important;border:3px solid transparent!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important}
-html.ph body .duph .rpsp button span{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body .duph .rpsp button.on{background:#FFE0EC!important;border-color:#F2559A!important;color:#2A2D3A!important}
-html.ph body .duph .t3p button{background:#fff!important;border:3px solid transparent!important;box-shadow:0 4px 14px rgba(194,58,120,.16)!important}
-html.ph body .duph .u9p .ub{background:#F3D3E1!important}
-html.ph body .duph .u9p .ub.nx{border-color:#F2559A!important;background:#FFD3E5!important}
-html.ph body .duph .u9p .ub button.ok{background:#FFF0F6!important;box-shadow:inset 0 0 0 2px #F2559A!important}
-html.ph body .duph .mcp button.can.again::after{background:#2A2D3A!important;color:#fff!important}
+html.ph body .duph .rpsp button {
+  background: #fff !important;
+  border: 3px solid transparent !important;
+  box-shadow: 0 6px 18px rgba(194, 58, 120, 0.16) !important;
+  color: #2a2d3a !important;
+}
+html.ph body .duph .rpsp button span {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body .duph .rpsp button.on {
+  background: #ffe0ec !important;
+  border-color: #f2559a !important;
+  color: #2a2d3a !important;
+}
+html.ph body .duph .t3p button {
+  background: #fff !important;
+  border: 3px solid transparent !important;
+  box-shadow: 0 4px 14px rgba(194, 58, 120, 0.16) !important;
+}
+html.ph body .duph .u9p .ub {
+  background: #f3d3e1 !important;
+}
+html.ph body .duph .u9p .ub.nx {
+  border-color: #f2559a !important;
+  background: #ffd3e5 !important;
+}
+html.ph body .duph .u9p .ub button.ok {
+  background: #fff0f6 !important;
+  box-shadow: inset 0 0 0 2px #f2559a !important;
+}
+html.ph body .duph .mcp button.can.again::after {
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
 /* Air Hockey: lives in your own colour */
-html.ph body .hylv i{background:rgba(42,45,58,.14)!important}
-html.ph body .hylv i.on{background:#F2559A!important}
+html.ph body .hylv i {
+  background: rgba(42, 45, 58, 0.14) !important;
+}
+html.ph body .hylv i.on {
+  background: #f2559a !important;
+}
 /* Bingo: called numbers and wins in pink */
-html.ph body .bgsq{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600}
-html.ph body .bgsq.hot{background:#FFE0EC!important;box-shadow:inset 0 0 0 3px #F2559A!important}
-html.ph body .bgsq.win{background:#FFC2DB!important}
-html.ph body .bgsq.win .dab{background:#C2337A!important}
-html.tv body .bgrow>i.new{box-shadow:0 0 0 5px #F2559A,0 0 28px rgba(242,85,154,.7)!important}
-html.tv body :is(.bgpc.hot,.bgpc.won){box-shadow:0 0 0 5px #F2559A,0 10px 28px rgba(242,85,154,.45)!important}
+html.ph body .bgsq {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600;
+}
+html.ph body .bgsq.hot {
+  background: #ffe0ec !important;
+  box-shadow: inset 0 0 0 3px #f2559a !important;
+}
+html.ph body .bgsq.win {
+  background: #ffc2db !important;
+}
+html.ph body .bgsq.win .dab {
+  background: #c2337a !important;
+}
+html.tv body .bgrow > i.new {
+  box-shadow:
+    0 0 0 5px #f2559a,
+    0 0 28px rgba(242, 85, 154, 0.7) !important;
+}
+html.tv body :is(.bgpc.hot, .bgpc.won) {
+  box-shadow:
+    0 0 0 5px #f2559a,
+    0 10px 28px rgba(242, 85, 154, 0.45) !important;
+}
 /* Dominos phone: Fredoka, and pink for "you can play this" */
-html.ph body .dmph,html.ph body .dmph :is(.dmpill,.dmpile,.dmhint,.dmcn,.dmcn small,.dmce,b,button,.btn,h3,table,i){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.ph body .dmph :is(.dmpill,.btn){text-transform:none!important;letter-spacing:0!important}
-html.ph body .dmph :is(.dmpill:not(.go):not(.warn),.dmhandh button){background:#fff!important;color:#2A2D3A!important}
-html.ph body .dmph .dmpill.go{background:#F2559A!important;color:#fff!important}
-html.ph body .dmph .dmh.sel{background:#FFE0EC!important;box-shadow:0 0 0 3px #F2559A!important}
-html.ph body .dmph .dmrs{background:#fff!important;border:0!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important}
-html.ph body .dmph .dmrs tr.me td{background:#FFE9F2!important}
+html.ph body .dmph,
+html.ph body .dmph :is(.dmpill, .dmpile, .dmhint, .dmcn, .dmcn small, .dmce, b, button, .btn, h3, table, i) {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.ph body .dmph :is(.dmpill, .btn) {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html.ph body .dmph :is(.dmpill:not(.go):not(.warn), .dmhandh button) {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph body .dmph .dmpill.go {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html.ph body .dmph .dmh.sel {
+  background: #ffe0ec !important;
+  box-shadow: 0 0 0 3px #f2559a !important;
+}
+html.ph body .dmph .dmrs {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 18px rgba(194, 58, 120, 0.16) !important;
+  color: #2a2d3a !important;
+}
+html.ph body .dmph .dmrs tr.me td {
+  background: #ffe9f2 !important;
+}
 /* Tanks phone: Fredoka */
-html.ph body .tkc,html.ph body .tkc :is(b,.tkclk,.tkinfo,.tkwind,.tkpw,span,button){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.ph body .tkc,
+html.ph body .tkc :is(b, .tkclk, .tkinfo, .tkwind, .tkpw, span, button) {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 /* Sea Battle and Snowball: white cards like the other score panels, pink for the target and the leader */
-html.tv body .snboard .r{background:#fff!important;color:#2A2D3A!important;box-shadow:0 6px 18px rgba(60,20,50,.25)!important}
-html.tv body .snboard .r .n{color:#2A2D3A!important;text-shadow:none!important}
-html.tv body .snboard .r .st i{color:#F2559A!important}
-html.tv body .snboard .r.lead{box-shadow:0 0 0 4px #F2559A,0 8px 20px rgba(60,20,50,.3)!important}
-html.tv body :is(.snban,.seban){border-left-color:#F2559A!important;box-shadow:0 8px 20px rgba(60,20,50,.22)!important}
-html.tv body .snban .tm{color:#C2337A!important}
-html.tv body .secard.tgt{box-shadow:0 0 0 6px #F2559A,0 0 44px rgba(242,85,154,.8)!important}
+html.tv body .snboard .r {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.25) !important;
+}
+html.tv body .snboard .r .n {
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+}
+html.tv body .snboard .r .st i {
+  color: #f2559a !important;
+}
+html.tv body .snboard .r.lead {
+  box-shadow:
+    0 0 0 4px #f2559a,
+    0 8px 20px rgba(60, 20, 50, 0.3) !important;
+}
+html.tv body :is(.snban, .seban) {
+  border-left-color: #f2559a !important;
+  box-shadow: 0 8px 20px rgba(60, 20, 50, 0.22) !important;
+}
+html.tv body .snban .tm {
+  color: #c2337a !important;
+}
+html.tv body .secard.tgt {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 0 44px rgba(242, 85, 154, 0.8) !important;
+}
 /* Boxing: no gold line round the health bars, stars in pink */
-html.tv body .bxhp{border-color:#fff!important}
-html.tv body .bxbar .nm i{color:#FF9CC6!important}
+html.tv body .bxhp {
+  border-color: #fff !important;
+}
+html.tv body .bxbar .nm i {
+  color: #ff9cc6 !important;
+}
 /* Rock Paper Scissors: white words, pink winner */
-html.tv body .dutv .rps .hand.win{box-shadow:0 14px 0 #2A2035,0 0 0 14px #F2559A!important}
-html.tv body .dutv .rps .vs{color:#fff!important}
-html.tv body .dutv .rps small{color:#fff!important}
+html.tv body .dutv .rps .hand.win {
+  box-shadow:
+    0 14px 0 #2a2035,
+    0 0 0 14px #f2559a !important;
+}
+html.tv body .dutv .rps .vs {
+  color: #fff !important;
+}
+html.tv body .dutv .rps small {
+  color: #fff !important;
+}
 /* Dominos and Clue: the shared train and free seats lose their gold */
-html.ph body .dmph .dmchip.mx .dmce{color:#fff!important}
-html.tv body .dutv .u9>.ub .new{background:#FFC2DB!important}
-html.tv body .cqsp.free>.who{color:#fff!important}
+html.ph body .dmph .dmchip.mx .dmce {
+  color: #fff !important;
+}
+html.tv body .dutv .u9 > .ub .new {
+  background: #ffc2db !important;
+}
+html.tv body .cqsp.free > .who {
+  color: #fff !important;
+}
 /* Life: score cards in Fredoka (the header and the spin button keep Life's own look) */
-html.tv body .lfdash .lfp :is(.nm,.cash,.tg){font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
+html.tv body .lfdash .lfp :is(.nm, .cash, .tg) {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
 /* arrow buttons on the swing pads: white like the other help buttons */
-html.ph body :is(.bwctl,.chctl) .two button{background:#fff!important;color:#2A2D3A!important;box-shadow:0 4px 0 #F3C9DC!important}
+html.ph body :is(.bwctl, .chctl) .two button {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 4px 0 #f3c9dc !important;
+}
 /* one phone (tv3d): small words were 5 to 9 px on a phone. Bigger, or gone when the pad below already says it */
-html.tv3d body #gm .chhd b{font-size:30px!important}
-html.tv3d body #gm :is(.bwhd,.chhd,.hdhd,.arhd,.sbhd) b{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important}
-html.tv3d body #gm .chhd span{font-size:20px!important}
-html.tv3d body #gm :is(.bwhd,.chhd,.hdhd,.arhd,.sbhd) span{opacity:1!important;color:#6E5A66;font-weight:500!important}
-html.tv3d body #gm .chctl small{font-size:18px!important}
-html.tv3d body #gm :is(.bwctl,.chctl) small{opacity:1!important;color:#6E5A66;font-weight:500!important}
-html.tv3d body #gm .chctl button.box{font-size:22px!important}
-html.tv3d body #gm .chpad span{font-size:20px!important}
-html.tv3d body #tvstage .score-panel-text small{font-size:25px!important;margin-top:4px!important}
-html.tv3d body #tvstage .score-panel-tag{font-size:24px!important;bottom:-26px!important}
-html.tv3d body #tvwrap:has(.hytv) .score-panel-wrap{zoom:1.55;top:8px!important}
-html.tv3d body #tvwrap:has(.hytv) .score-panel-text small{display:none!important}
-html.tv3d body #tvstage :is(.dmnm small,.snban span,.seban span,.tkmapn){display:none!important}
-html.tv3d body #tvstage .dmnm{font-size:34px!important}
-html.tv3d body #tvstage .snlab .nm{font-size:26px!important}
-html.tv3d body #tvstage .tkturn{zoom:1.5}
-html.tv3d body #tvstage .bxclock small{font-size:24px!important}
-html.tv3d body #gm .dmph :is(.dmpile,.dmcn){font-size:16px!important}
-html.tv3d body #gm .dmph .dmcn small{font-size:14px!important}
+html.tv3d body #gm .chhd b {
+  font-size: 30px !important;
+}
+html.tv3d body #gm :is(.bwhd, .chhd, .hdhd, .arhd, .sbhd) b {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv3d body #gm .chhd span {
+  font-size: 20px !important;
+}
+html.tv3d body #gm :is(.bwhd, .chhd, .hdhd, .arhd, .sbhd) span {
+  opacity: 1 !important;
+  color: #6e5a66;
+  font-weight: 500 !important;
+}
+html.tv3d body #gm .chctl small {
+  font-size: 18px !important;
+}
+html.tv3d body #gm :is(.bwctl, .chctl) small {
+  opacity: 1 !important;
+  color: #6e5a66;
+  font-weight: 500 !important;
+}
+html.tv3d body #gm .chctl button.box {
+  font-size: 22px !important;
+}
+html.tv3d body #gm .chpad span {
+  font-size: 20px !important;
+}
+html.tv3d body #tvstage .score-panel-text small {
+  font-size: 25px !important;
+  margin-top: 4px !important;
+}
+html.tv3d body #tvstage .score-panel-tag {
+  font-size: 24px !important;
+  bottom: -26px !important;
+}
+html.tv3d body #tvwrap:has(.hytv) .score-panel-wrap {
+  zoom: 1.55;
+  top: 8px !important;
+}
+html.tv3d body #tvwrap:has(.hytv) .score-panel-text small {
+  display: none !important;
+}
+html.tv3d body #tvstage :is(.dmnm small, .snban span, .seban span, .tkmapn) {
+  display: none !important;
+}
+html.tv3d body #tvstage .dmnm {
+  font-size: 34px !important;
+}
+html.tv3d body #tvstage .snlab .nm {
+  font-size: 26px !important;
+}
+html.tv3d body #tvstage .tkturn {
+  zoom: 1.5;
+}
+html.tv3d body #tvstage .bxclock small {
+  font-size: 24px !important;
+}
+html.tv3d body #gm .dmph :is(.dmpile, .dmcn) {
+  font-size: 16px !important;
+}
+html.tv3d body #gm .dmph .dmcn small {
+  font-size: 14px !important;
+}
 /* holiday games: the same pink button as every other game (the present, snowball and ornament stay) */
-html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go){background:linear-gradient(#F2559A,#C2337A)!important;border:0!important;box-shadow:0 7px 0 #8E1F57!important;color:#fff!important}
-html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go).hit{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
-html.ph body .xpad.xorn:not(.go){background:#fff!important;border:0!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important;color:#2A2D3A!important;opacity:1!important}
-html.ph body .xpad.xorn:not(.go) span{color:#7A6F80!important}
-html.ph body :is(.xpad.xsnow,.xpad.xchim,.xpad.xorn.go) span{color:#FFE9F2!important;font-weight:600!important}
-html.ph body .xpad b{font-family:Fredoka,ui-rounded,sans-serif!important;font-weight:600!important;letter-spacing:0!important}
-html.ph body .xsled>button{background:linear-gradient(#F2559A,#C2337A)!important;border:0!important;box-shadow:0 7px 0 #8E1F57!important;color:#fff!important}
-html.ph body .xsled>button.on{background:linear-gradient(#C2337A,#A82868)!important;box-shadow:0 3px 0 #8E1F57!important}
-html.ph body .xitem{background:#fff!important;box-shadow:0 6px 18px rgba(194,58,120,.16)!important}
-html.ph body .xitem.on{background:#FFE0EC!important;box-shadow:inset 0 0 0 4px #F2559A!important}
-html.ph body .xitem.on small{color:#A82868!important}
-html.ph body .xmid .xpl1{color:#C2337A!important}
+html.ph body :is(.xpad.xsnow, .xpad.xchim, .xpad.xorn.go) {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  border: 0 !important;
+  box-shadow: 0 7px 0 #8e1f57 !important;
+  color: #fff !important;
+}
+html.ph body :is(.xpad.xsnow, .xpad.xchim, .xpad.xorn.go).hit {
+  background: linear-gradient(#c2337a, #a82868) !important;
+  box-shadow: 0 3px 0 #8e1f57 !important;
+}
+html.ph body .xpad.xorn:not(.go) {
+  background: #fff !important;
+  border: 0 !important;
+  box-shadow: 0 6px 18px rgba(194, 58, 120, 0.16) !important;
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.ph body .xpad.xorn:not(.go) span {
+  color: #7a6f80 !important;
+}
+html.ph body :is(.xpad.xsnow, .xpad.xchim, .xpad.xorn.go) span {
+  color: #ffe9f2 !important;
+  font-weight: 600 !important;
+}
+html.ph body .xpad b {
+  font-family: Fredoka, ui-rounded, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+}
+html.ph body .xsled > button {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  border: 0 !important;
+  box-shadow: 0 7px 0 #8e1f57 !important;
+  color: #fff !important;
+}
+html.ph body .xsled > button.on {
+  background: linear-gradient(#c2337a, #a82868) !important;
+  box-shadow: 0 3px 0 #8e1f57 !important;
+}
+html.ph body .xitem {
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgba(194, 58, 120, 0.16) !important;
+}
+html.ph body .xitem.on {
+  background: #ffe0ec !important;
+  box-shadow: inset 0 0 0 4px #f2559a !important;
+}
+html.ph body .xitem.on small {
+  color: #a82868 !important;
+}
+html.ph body .xmid .xpl1 {
+  color: #c2337a !important;
+}
 /* TV: win dots, timer lines and Tiny Adventure cards lose their gold and cream */
-html.tv body .dutv .pips u.on{background:#F2559A!important;border-color:#fff!important;box-shadow:0 0 14px rgba(242,85,154,.8)!important}
-html.tv body :is(.sestrip,.snstrip,.bgstrip){background:#fff!important}
-html.tv body .bgleft .cnt em{color:#C2337A!important}
-html.tv body :is(.advset,.advend){background:#fff!important;border-color:#F2559A!important}
-html.tv body .advset .sub{color:#C2337A!important}
-html.tv body .advset .how b{color:#FF9CC6!important}
-html.tv body :is(.advcp,.advtop .tk){border-color:#F2559A!important;color:#fff!important}
-html.tv body .advcp small{color:#FFC2DB!important}
-html.tv body .advpl.on{box-shadow:0 0 0 6px #F2559A,0 7px 0 rgba(0,0,0,.3)!important}
+html.tv body .dutv .pips u.on {
+  background: #f2559a !important;
+  border-color: #fff !important;
+  box-shadow: 0 0 14px rgba(242, 85, 154, 0.8) !important;
+}
+html.tv body :is(.sestrip, .snstrip, .bgstrip) {
+  background: #fff !important;
+}
+html.tv body .bgleft .cnt em {
+  color: #c2337a !important;
+}
+html.tv body :is(.advset, .advend) {
+  background: #fff !important;
+  border-color: #f2559a !important;
+}
+html.tv body .advset .sub {
+  color: #c2337a !important;
+}
+html.tv body .advset .how b {
+  color: #ff9cc6 !important;
+}
+html.tv body :is(.advcp, .advtop .tk) {
+  border-color: #f2559a !important;
+  color: #fff !important;
+}
+html.tv body .advcp small {
+  color: #ffc2db !important;
+}
+html.tv body .advpl.on {
+  box-shadow:
+    0 0 0 6px #f2559a,
+    0 7px 0 rgba(0, 0, 0, 0.3) !important;
+}
 
 /* small TV screens. px sizes in rem layouts now scale (rem = 100vw/120) */
-html.tv body .cqmap .lg{font-size:1.375rem!important}
-html.tv body .lns .none{font-size:1.438rem!important;line-height:1.3!important}
-html.tv body .cqres small{font-size:1.625rem!important}
-html.tv body .cqnext,html.tv body .cqnext b{font-size:1.625rem!important}
-html.tv body .cqpc .cqtag{font-size:1.312rem!important}
-html.tv body .cqpc .nm{font-size:1.625rem!important}
-html.tv body .cqpc .cqturn{font-size:1.188rem!important}
-html.tv body .cqsp .who{font-size:1.5rem!important}
-html.tv body .cqcase h4,html.tv body .cqmap h4{font-size:1.625rem!important}
-html.tv body .cqcase .ln{font-size:1.438rem!important;line-height:1.3!important}
-html.tv body .cqcase .none,html.tv body .cqmap .lg{font-size:1.375rem!important}
-html.tv body .cqnext b,html.tv body .cqnext{font-size:1.688rem!important}
-html.tv body .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm{top:7.1rem!important;width:7.1rem!important;font-size:1.75rem!important}
-html.tv body .cqdash:not(:has(.cqpc:nth-child(4))) .cqpc .cqtag{font-size:1.562rem!important}
+html.tv body .cqmap .lg {
+  font-size: 1.375rem !important;
+}
+html.tv body .lns .none {
+  font-size: 1.438rem !important;
+  line-height: 1.3 !important;
+}
+html.tv body .cqres small {
+  font-size: 1.625rem !important;
+}
+html.tv body .cqnext,
+html.tv body .cqnext b {
+  font-size: 1.625rem !important;
+}
+html.tv body .cqpc .cqtag {
+  font-size: 1.312rem !important;
+}
+html.tv body .cqpc .nm {
+  font-size: 1.625rem !important;
+}
+html.tv body .cqpc .cqturn {
+  font-size: 1.188rem !important;
+}
+html.tv body .cqsp .who {
+  font-size: 1.5rem !important;
+}
+html.tv body .cqcase h4,
+html.tv body .cqmap h4 {
+  font-size: 1.625rem !important;
+}
+html.tv body .cqcase .ln {
+  font-size: 1.438rem !important;
+  line-height: 1.3 !important;
+}
+html.tv body .cqcase .none,
+html.tv body .cqmap .lg {
+  font-size: 1.375rem !important;
+}
+html.tv body .cqnext b,
+html.tv body .cqnext {
+  font-size: 1.688rem !important;
+}
+html.tv body .cqdash:not(:has(.cqpc:nth-child(5))) .cqpc .nm {
+  top: 7.1rem !important;
+  width: 7.1rem !important;
+  font-size: 1.75rem !important;
+}
+html.tv body .cqdash:not(:has(.cqpc:nth-child(4))) .cqpc .cqtag {
+  font-size: 1.562rem !important;
+}
 /* Clue: with the three ? rows showing, the "No suggestions yet" line only ever showed cut in half */
-html.tv body .cqcase .lns:has(.cqq3) .none{display:none!important}
+html.tv body .cqcase .lns:has(.cqq3) .none {
+  display: none !important;
+}
 /* Mancala: the side labels stay off the screen edge, the last pit glows in white like the other boards */
-html.tv body .dutv .mcw .mclab:not(.r){margin-left:22px}
-html.tv body .dutv .mc i.hit{box-shadow:inset 0 14px 14px rgba(0,0,0,.4),0 0 0 8px #fff,0 0 30px rgba(255,255,255,.8)!important}
+html.tv body .dutv .mcw .mclab:not(.r) {
+  margin-left: 22px;
+}
+html.tv body .dutv .mc i.hit {
+  box-shadow:
+    inset 0 14px 14px rgba(0, 0, 0, 0.4),
+    0 0 0 8px #fff,
+    0 0 30px rgba(255, 255, 255, 0.8) !important;
+}
 /* Memory Match: the phone's purple table behind the pink paw cards */
-html.tv body .mmtv{background:linear-gradient(180deg,#A07FEA,#8C69DB 55%,#6F4CC0)!important}
+html.tv body .mmtv {
+  background: linear-gradient(180deg, #a07fea, #8c69db 55%, #6f4cc0) !important;
+}
 /* Witty Kitty: winner tag and ring in pink */
-html.tv body .wk2 .ribbon{background:#F2559A!important;color:#fff!important;box-shadow:0 6px 0 #A82868!important}
-@keyframes wk2winA{to{transform:scale(1.05);border-color:#F2559A;box-shadow:0 12px 0 #A82868,0 0 0 14px rgba(242,85,154,.3),0 30px 60px rgba(0,0,0,.35)}}
+html.tv body .wk2 .ribbon {
+  background: #f2559a !important;
+  color: #fff !important;
+  box-shadow: 0 6px 0 #a82868 !important;
+}
+@keyframes wk2winA {
+  to {
+    transform: scale(1.05);
+    border-color: #f2559a;
+    box-shadow:
+      0 12px 0 #a82868,
+      0 0 0 14px rgba(242, 85, 154, 0.3),
+      0 30px 60px rgba(0, 0, 0, 0.35);
+  }
+}
 /* Hoops, 8 Ball, Paintball: the same font as every other game */
-html body :is(.hxtv,.pltv,.pbtv,.pbph){font-family:var(--uni-font,"Fredoka"),Fredoka,"Lavi Text",system-ui,sans-serif!important}
+html body :is(.hxtv, .pltv, .pbtv, .pbph) {
+  font-family: var(--uni-font, 'Fredoka'), Fredoka, 'Lavi Text', system-ui, sans-serif !important;
+}
 /* Snowball: the round clock reads white on the pink banner */
-html.tv body .snban .tm{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1!important}
+html.tv body .snban .tm {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  opacity: 1 !important;
+}
 /* sports score bar with 3 or 4 players: small words you can read from the couch */
-html:root body .score-panel.many .score-panel-text small{font-size:21px!important}
-html:root body .score-panel.many .score-panel-tag{font-size:19px!important;bottom:-25px!important}
-html:root body .score-panel.many .score-panel-middle small{font-size:20px!important}
+html:root body .score-panel.many .score-panel-text small {
+  font-size: 21px !important;
+}
+html:root body .score-panel.many .score-panel-tag {
+  font-size: 19px !important;
+  bottom: -25px !important;
+}
+html:root body .score-panel.many .score-panel-middle small {
+  font-size: 20px !important;
+}
 /* Hoops: the "Takes the lead" pop-up stands on the free floor, not on a score card */
-html.tv:has(.hxtv) #rxpop{left:64%!important;right:auto!important;top:auto!important;bottom:2rem!important}
+html.tv:has(.hxtv) #rxpop {
+  left: 64% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 2rem !important;
+}
 /* last yellow turn rings and picked buttons go pink */
-html:root body .cqpc.on,html:root body .lfp.on{box-shadow:0 0 0 .4rem #F2559A,0 .6rem 1.9rem rgba(242,85,154,.5)!important}
-html:root body :is(.cqdot.on,.lfmap .dot.on){box-shadow:0 0 0 .25rem #fff,0 0 0 .45rem #F2559A!important}
-html:root body .dmrow.turn .dmface{box-shadow:0 0 0 .45vh var(--c),0 0 0 1vh #fff,0 0 2.4vh #F2559A!important}
-html:root body .dutv .rps .hand.win{box-shadow:0 14px 0 #A82868,0 0 0 14px #F2559A!important}
-html:root body .gwtv .gwb.on .gwfr{box-shadow:0 12px 0 #8E1F57,0 0 0 10px #F2559A,0 30px 50px rgba(0,0,0,.45)!important}
-html:root body .cxpw.turn .av{box-shadow:0 0 0 5px var(--pc),0 0 0 10px #fff,0 0 30px #F2559A!important}
-html:root body .hulr.on{background:rgba(242,85,154,.14)!important}
-html:root body :is(.hxseg button.on,.bxopt button.on,.hdopt button.on,.tnopt button.on,.cqph .cqtabs button.on,.bxbr span.now){background:#F2559A!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important}
+html:root body .cqpc.on,
+html:root body .lfp.on {
+  box-shadow:
+    0 0 0 0.4rem #f2559a,
+    0 0.6rem 1.9rem rgba(242, 85, 154, 0.5) !important;
+}
+html:root body :is(.cqdot.on, .lfmap .dot.on) {
+  box-shadow:
+    0 0 0 0.25rem #fff,
+    0 0 0 0.45rem #f2559a !important;
+}
+html:root body .dmrow.turn .dmface {
+  box-shadow:
+    0 0 0 0.45vh var(--c),
+    0 0 0 1vh #fff,
+    0 0 2.4vh #f2559a !important;
+}
+html:root body .dutv .rps .hand.win {
+  box-shadow:
+    0 14px 0 #a82868,
+    0 0 0 14px #f2559a !important;
+}
+html:root body .gwtv .gwb.on .gwfr {
+  box-shadow:
+    0 12px 0 #8e1f57,
+    0 0 0 10px #f2559a,
+    0 30px 50px rgba(0, 0, 0, 0.45) !important;
+}
+html:root body .cxpw.turn .av {
+  box-shadow:
+    0 0 0 5px var(--pc),
+    0 0 0 10px #fff,
+    0 0 30px #f2559a !important;
+}
+html:root body .hulr.on {
+  background: rgba(242, 85, 154, 0.14) !important;
+}
+html:root
+  body
+  :is(.hxseg button.on, .bxopt button.on, .hdopt button.on, .tnopt button.on, .cqph .cqtabs button.on, .bxbr span.now) {
+  background: #f2559a !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: none !important;
+}
 
 /* small phones */
-@media (max-width:400px){
-html.tv3d.ph body #gm .dmph .dmchip,html.tv3d body #gm .dmph .dmchip{gap:3px!important;padding:6px 5px 6px 8px!important}
-html.tv3d body #gm .dmph .dmcn{font-size:13px!important}
-html.tv3d body #gm .dmph .dmcn small{font-size:11px!important;letter-spacing:-.01em}
-html.tv3d body #gm .dmph .dmce{min-width:27px!important;height:27px!important;line-height:27px!important;font-size:15px!important;padding:0 2px!important}
+@media (max-width: 400px) {
+  html.tv3d.ph body #gm .dmph .dmchip,
+  html.tv3d body #gm .dmph .dmchip {
+    gap: 3px !important;
+    padding: 6px 5px 6px 8px !important;
+  }
+  html.tv3d body #gm .dmph .dmcn {
+    font-size: 13px !important;
+  }
+  html.tv3d body #gm .dmph .dmcn small {
+    font-size: 11px !important;
+    letter-spacing: -0.01em;
+  }
+  html.tv3d body #gm .dmph .dmce {
+    min-width: 27px !important;
+    height: 27px !important;
+    line-height: 27px !important;
+    font-size: 15px !important;
+    padding: 0 2px !important;
+  }
 }
-@media (max-height:700px){
-html.tv3d body .sxp .sxdraw .sxcard{width:122px!important;height:166px!important}
-html.tv3d body .sxp .sxdraw .sxcard.back b{font-size:30px!important}
-html.tv3d body .sxp .hd b{font-size:25px!important;text-align:center}
-html.tv3d body #gm .duph,html.tv3d body #gm .duph .dubox{gap:7px!important}
-html.tv3d body #gm .duph :is(h2,h3){font-size:21px!important;line-height:1.1!important;margin:0!important}
-html.tv3d body #gm .duph .dupill{padding:7px 12px!important}
-html.tv3d body #gm .duph .dutwo>div{padding:4px 10px 4px 5px!important}
-html.tv3d:root body #gm .duph .dutwo .av{width:34px!important;height:34px!important}
-html.tv3d body #gm .duph :is(.hs,.mcst){font-size:14px!important;margin:0!important}
+@media (max-height: 700px) {
+  html.tv3d body .sxp .sxdraw .sxcard {
+    width: 122px !important;
+    height: 166px !important;
+  }
+  html.tv3d body .sxp .sxdraw .sxcard.back b {
+    font-size: 30px !important;
+  }
+  html.tv3d body .sxp .hd b:not(.sxcard b) {
+    font-size: 25px !important;
+    text-align: center;
+  }
+  html.tv3d body #gm .duph,
+  html.tv3d body #gm .duph .dubox {
+    gap: 7px !important;
+  }
+  html.tv3d body #gm .duph :is(h2, h3) {
+    font-size: 21px !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+  }
+  html.tv3d body #gm .duph .dupill {
+    padding: 7px 12px !important;
+  }
+  html.tv3d body #gm .duph .dutwo > div {
+    padding: 4px 10px 4px 5px !important;
+  }
+  html.tv3d:root body #gm .duph .dutwo .av {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  html.tv3d body #gm .duph :is(.hs, .mcst) {
+    font-size: 14px !important;
+    margin: 0 !important;
+  }
 }
-html:root body .kotv .kocap{background:#fff!important;border-radius:22px!important;padding:16px 26px 18px!important;box-shadow:0 6px 22px rgba(20,40,80,.2)!important;max-width:410px!important;width:max-content!important}
-html:root body .kotv .kocap b{font-size:44px!important;color:#2A2D3A!important;text-shadow:none!important;-webkit-text-stroke:0!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;white-space:nowrap}
-html:root body .kotv .kocap span{color:#5A5F72!important;background:none!important;padding:0!important;text-shadow:none!important;font-family:Fredoka,sans-serif!important}
-html:root body .tvkset .tvkprev .cap{font-family:Fredoka,sans-serif!important;font-weight:600!important}
-@media (min-height:701px) and (max-height:850px){html.tv3d body #gm .duph,html.tv3d body #gm .duph .dubox{gap:9px!important}html.tv3d body #gm .duph .dupill{padding:9px 14px!important}}
+html:root body .kotv .kocap {
+  background: #fff !important;
+  border-radius: 22px !important;
+  padding: 16px 26px 18px !important;
+  box-shadow: 0 6px 22px rgba(20, 40, 80, 0.2) !important;
+  max-width: 410px !important;
+  width: max-content !important;
+}
+html:root body .kotv .kocap b {
+  font-size: 44px !important;
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  white-space: nowrap;
+}
+html:root body .kotv .kocap span {
+  color: #5a5f72 !important;
+  background: none !important;
+  padding: 0 !important;
+  text-shadow: none !important;
+  font-family: Fredoka, sans-serif !important;
+}
+html:root body .tvkset .tvkprev .cap {
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+}
+@media (min-height: 701px) and (max-height: 850px) {
+  html.tv3d body #gm .duph,
+  html.tv3d body #gm .duph .dubox {
+    gap: 9px !important;
+  }
+  html.tv3d body #gm .duph .dupill {
+    padding: 9px 14px !important;
+  }
+}
 
 /* (swing pads (Derby, Skee-Ball, Darts, Golf) are the same pink as every other hold pad) */
-html.ph:root body .skpad{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important;box-shadow:0 7px 0 #8E1F57!important}
-html.ph:root body .skpad:is(.dn,.ld){background:linear-gradient(#C2337A,#A82868)!important;color:#fff!important;box-shadow:0 3px 0 #8E1F57!important}
-html.ph:root body .skpad *{color:#fff!important}
-html:root body :is(.hxseg,.bxopt,.hdopt,.tnopt) button.on{background:#2A2D3A!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;border-color:#2A2D3A!important}
-html:root body svg.move-pic{--acc:#F2559A!important}
-html.tv:root .over.pod.pod1 .podgame{order:1;margin:.2rem 0 0!important;font:600 1.6rem/1.2 Fredoka,sans-serif!important}
-html.tv:root:root:root:root .over.pod.pod1:not(.many) .podium{margin-top:4.4rem!important}
-html.tv:root .over.pod.pod1 :is(.podrest,.podsum,.hls,.nextup){order:2}
-html.ph:root :is(.reshero,.u3cw) .u3c{background:#FFE3EF!important}
-html:root body .fktv i.g30{background:#F2559A!important;color:#fff!important}html:root body .fktv i.g50{background:#A82868!important;color:#fff!important}
+html.ph:root body .skpad {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 0 #8e1f57 !important;
+}
+html.ph:root body .skpad:is(.dn, .ld) {
+  background: linear-gradient(#c2337a, #a82868) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 0 #8e1f57 !important;
+}
+html.ph:root body .skpad * {
+  color: #fff !important;
+}
+html:root body :is(.hxseg, .bxopt, .hdopt, .tnopt) button.on {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: none !important;
+  border-color: #2a2d3a !important;
+}
+html:root body svg.move-pic {
+  --acc: #f2559a !important;
+}
+html.tv:root .over.pod.pod1 .podgame {
+  order: 1;
+  margin: 0.2rem 0 0 !important;
+  font:
+    600 1.6rem/1.2 Fredoka,
+    sans-serif !important;
+}
+html.tv:root:root:root:root .over.pod.pod1:not(.many) .podium {
+  margin-top: 4.4rem !important;
+}
+html.tv:root .over.pod.pod1 :is(.podrest, .podsum, .hls, .nextup) {
+  order: 2;
+}
+html.ph:root :is(.reshero, .u3cw) .u3c {
+  background: #ffe3ef !important;
+}
+html:root body .fktv i.g30 {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html:root body .fktv i.g50 {
+  background: #a82868 !important;
+  color: #fff !important;
+}
 
 /* (Judges + Mystery result cards white like every results card, Clue notebook tab dark like Mystery) */
-html.ph:root body .bfrc:not(.jex){background:#fff!important;border:0!important;border-radius:28px!important;color:#2A2D3A!important;box-shadow:0 8px 22px rgba(60,20,50,.12)!important}
-html.ph:root body .bfrc.good:not(.jex){box-shadow:0 0 0 5px #F2559A,0 10px 24px rgba(242,85,154,.28)!important}
-html.ph:root body .bfrc:not(.jex) .pts{color:#C2337A!important}
-html.ph:root:root body .cqph .cqtabs button.on{background:#2A2D3A!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
-html.ph:root:root body :is(.cyseg,.lcseg,.cxseg,.bgseg,.seseg,.sxseg,.snseg,.hyseg,.qbn,.fkkicks,.tzmode,.bxopt,.hdopt,.tnopt,.hxseg,.dpph .chips,.rkph .rksongs) button{background:#fff!important;color:#2A2D3A!important;border:0!important;border-radius:999px!important;box-shadow:0 3px 10px rgba(60,20,50,.08)!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;min-height:44px}
-html.ph:root:root body :is(.cyseg,.lcseg,.cxseg,.bgseg,.seseg,.sxseg,.snseg,.hyseg,.qbn,.fkkicks,.tzmode,.bxopt,.hdopt,.tnopt,.hxseg,.dpph .chips,.rkph .rksongs) button:is(.on,[aria-pressed=true]){-webkit-text-fill-color:#fff!important;background:#2A2D3A!important;color:#fff!important}
-html.ph:root:root body .dpph :is(.note,.gr,.tapb){font-family:Fredoka,sans-serif!important}
-html.ph:root:root body .lpopts button[data-a=lp-max]{background:#2A2D3A!important;color:#fff!important;border-radius:24px!important;box-shadow:0 3px 10px rgba(60,20,50,.1)!important}
-html.ph:root:root body .lpopts button.no[data-a=lp-max]{background:#fff!important;color:#2A2D3A!important}
-html.ph:root:root body .lpopts button.no[data-a=lp-max] small{color:#5A5F72!important}
-html.ph:root body .tvkset2 .trk button.on{border-color:#fff!important;box-shadow:0 0 0 4px #F2559A!important}
-html.ph:root body .tvkset2 .chips{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
-html.ph:root body .tvkset2 .chips .btn{min-height:50px!important;padding:0 6px!important;font-size:16px!important}
-html.ph:root body .tvkset2 .chips .btn:only-child{grid-column:1/-1}
-html.ph:root body .tvkset2 .hs{margin:10px 0 8px!important}
-html.ph:root body .tvkset2 .trk button{background-origin:border-box!important}
-html.ph:root body .btn[data-a=lc-motion]{background:#fff!important;color:#2A2D3A!important;opacity:1!important}
-html.ph:root:root body .bgseg.bgseg.bgseg button:has(*){border-radius:18px!important}
-html.ph:root:root body .rkph .rksm{background:#fff!important;border:0!important;font-family:Fredoka,sans-serif!important;font-weight:600!important;box-shadow:0 3px 10px rgba(60,20,50,.08)!important}
-html.ph:root:root body .rkph .rksongs.rklist{background:rgba(255,255,255,.45)!important}
-html.ph:root:root body .apph .apgame button:not(.on){background:#fff!important}
-html.ph:root body .dpph svg [stroke="#FFC000"]{stroke:#F2559A}
-html.ph:root:root body .snseg.snseg{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;gap:8px!important}
-html.ph:root:root body .tnopt.tnopt button{padding-left:14px!important;padding-right:14px!important;flex:1 1 auto!important;max-width:none!important;width:auto!important}
-html.ph:root body .hudk.on{box-shadow:0 0 0 4px #F2559A,0 5px 0 rgba(0,0,0,.12)!important;outline:0!important;border-color:#fff!important}
-html.wantland.ph body .main{padding-bottom:calc(48px + env(safe-area-inset-bottom))!important}
+html.ph:root body .bfrc:not(.jex) {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 28px !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 8px 22px rgba(60, 20, 50, 0.12) !important;
+}
+html.ph:root body .bfrc.good:not(.jex) {
+  box-shadow:
+    0 0 0 5px #f2559a,
+    0 10px 24px rgba(242, 85, 154, 0.28) !important;
+}
+html.ph:root body .bfrc:not(.jex) .pts {
+  color: #c2337a !important;
+}
+html.ph:root:root body .cqph .cqtabs button.on {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+html.ph:root:root
+  body
+  :is(
+    .cyseg,
+    .lcseg,
+    .cxseg,
+    .bgseg,
+    .seseg,
+    .sxseg,
+    .snseg,
+    .hyseg,
+    .qbn,
+    .fkkicks,
+    .tzmode,
+    .bxopt,
+    .hdopt,
+    .tnopt,
+    .hxseg,
+    .dpph .chips,
+    .rkph .rksongs
+  )
+  button {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.08) !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  min-height: 44px;
+}
+html.ph:root:root
+  body
+  :is(
+    .cyseg,
+    .lcseg,
+    .cxseg,
+    .bgseg,
+    .seseg,
+    .sxseg,
+    .snseg,
+    .hyseg,
+    .qbn,
+    .fkkicks,
+    .tzmode,
+    .bxopt,
+    .hdopt,
+    .tnopt,
+    .hxseg,
+    .dpph .chips,
+    .rkph .rksongs
+  )
+  button:is(.on, [aria-pressed='true']) {
+  -webkit-text-fill-color: #fff !important;
+  background: #2a2d3a !important;
+  color: #fff !important;
+}
+html.ph:root:root body .dpph :is(.note, .gr, .tapb) {
+  font-family: Fredoka, sans-serif !important;
+}
+html.ph:root:root body .lpopts button[data-a='lp-max'] {
+  background: #2a2d3a !important;
+  color: #fff !important;
+  border-radius: 24px !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.1) !important;
+}
+html.ph:root:root body .lpopts button.no[data-a='lp-max'] {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.ph:root:root body .lpopts button.no[data-a='lp-max'] small {
+  color: #5a5f72 !important;
+}
+html.ph:root body .tvkset2 .trk button.on {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 4px #f2559a !important;
+}
+html.ph:root body .tvkset2 .chips {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+html.ph:root body .tvkset2 .chips .btn {
+  min-height: 50px !important;
+  padding: 0 6px !important;
+  font-size: 16px !important;
+}
+html.ph:root body .tvkset2 .chips .btn:only-child {
+  grid-column: 1/-1;
+}
+html.ph:root body .tvkset2 .hs {
+  margin: 10px 0 8px !important;
+}
+html.ph:root body .tvkset2 .trk button {
+  background-origin: border-box !important;
+}
+html.ph:root body .btn[data-a='lc-motion'] {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  opacity: 1 !important;
+}
+html.ph:root:root body .bgseg.bgseg.bgseg button:has(*) {
+  border-radius: 18px !important;
+}
+html.ph:root:root body .rkph .rksm {
+  background: #fff !important;
+  border: 0 !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.08) !important;
+}
+html.ph:root:root body .rkph .rksongs.rklist {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+html.ph:root:root body .apph .apgame button:not(.on) {
+  background: #fff !important;
+}
+html.ph:root body .dpph svg [stroke='#FFC000'] {
+  stroke: #f2559a;
+}
+html.ph:root:root body .snseg.snseg {
+  display: grid !important;
+  grid-template-columns: none !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+html.ph:root:root body .tnopt.tnopt button {
+  padding-left: 14px !important;
+  padding-right: 14px !important;
+  flex: 1 1 auto !important;
+  max-width: none !important;
+  width: auto !important;
+}
+html.ph:root body .hudk.on {
+  box-shadow:
+    0 0 0 4px #f2559a,
+    0 5px 0 rgba(0, 0, 0, 0.12) !important;
+  outline: 0 !important;
+  border-color: #fff !important;
+}
+html.wantland.ph body .main {
+  padding-bottom: calc(48px + env(safe-area-inset-bottom)) !important;
+}
 
 /* (TV setup screens: Boxing and Tennis cards fit small TVs, all on blush) */
-@media (max-width:1300px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.667}}
-@media (min-width:1301px) and (max-width:1450px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.72}}
-@media (min-width:1451px) and (max-width:1700px){html.tv:not(.tv3d) body :is(.bxcard,.tncard){zoom:.8}}
-html:is(.tv,.tv3d):root body :is(.cxtv:has(.cxset),.mmtv:has(.mmset),.tztv:has(.tzset),.rktv:has(.rkset)){background:linear-gradient(#FFF6FA,#FFDCEA)!important}
-html:is(.tv,.tv3d):root body .mmtv:before,html:is(.tv,.tv3d):root body .mmtv:after{display:none!important}
-html.tv:root body .rkset{color:#2A2D3A!important}
-html.tv:root body .rkset .rksn{color:#C2337A!important;font-family:Fredoka,sans-serif!important;font-weight:700!important;text-shadow:none!important}
-html.tv:root body .rkset .rkby{color:#5A5F72!important;font-family:Fredoka,sans-serif!important;font-weight:600!important}
-html.tv:root body .rkset .rkhint{background:#F2559A!important;color:#fff!important;opacity:1!important;font-family:Fredoka,sans-serif!important;font-weight:600!important}
-html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.playing-cats) body{background:linear-gradient(#FFF6FA,#FFDCEA) fixed!important}
-html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.playing-cats) body .tsetup .sub{color:#5A5F72!important;opacity:1!important}
-html.tv.ingame:not(.tv3d):root body .tsetup{justify-content:center!important;gap:1.6rem!important;padding-top:2rem!important}
-html.tv.ingame:not(.tv3d):root body .tsetup>*{flex:none!important}
-html.tv.ingame:not(.tv3d):root body .tsetup :is(.tkprev,.rsprev){height:24rem!important;width:auto!important}
-html.tv.ingame:not(.tv3d):root body .tsetup .h1.game-sign{height:8.4rem!important;margin:0!important}
-html.tv.playing-tvarcade:not(.tv3d):root body{background:#FF86B8!important}
-html.tv:root body .qbset .how .u7bd{background:#FFF0F6!important}
-html.tv:root body .tztv:not(:has(.tzset)){background:radial-gradient(ellipse at 50% 20%,#C98F55,#A86A35 60%,#82502A)!important}
-html:root body .tntv .tnpop b{color:#F2559A!important;-webkit-text-stroke:12px #fff!important;font-family:Fredoka,sans-serif!important;font-weight:700!important;text-shadow:0 8px 18px rgba(60,20,50,.35)!important}
-html:root body .tntv .tnpop span{font-family:Fredoka,sans-serif!important;font-weight:600!important;-webkit-text-stroke:8px #2A2D3A!important}
-html:root:root body .tztv .tzclock{color:#fff!important}
-html:root:root body .tztv .tzclock.low{color:#FFC2DC!important}
-html:root:root body .tztv .tzmsg .big{color:#F2559A!important;-webkit-text-stroke:12px #fff!important;paint-order:stroke fill;font-family:Fredoka,sans-serif!important;font-weight:700!important}
+@media (max-width: 1300px) {
+  html.tv:not(.tv3d) body :is(.bxcard, .tncard) {
+    zoom: 0.667;
+  }
+}
+@media (min-width: 1301px) and (max-width: 1450px) {
+  html.tv:not(.tv3d) body :is(.bxcard, .tncard) {
+    zoom: 0.72;
+  }
+}
+@media (min-width: 1451px) and (max-width: 1700px) {
+  html.tv:not(.tv3d) body :is(.bxcard, .tncard) {
+    zoom: 0.8;
+  }
+}
+html:is(.tv, .tv3d):root body :is(.cxtv:has(.cxset), .mmtv:has(.mmset), .tztv:has(.tzset), .rktv:has(.rkset)) {
+  background: linear-gradient(#fff6fa, #ffdcea) !important;
+}
+html:is(.tv, .tv3d):root body .mmtv:before,
+html:is(.tv, .tv3d):root body .mmtv:after {
+  display: none !important;
+}
+html.tv:root body .rkset {
+  color: #2a2d3a !important;
+}
+html.tv:root body .rkset .rksn {
+  color: #c2337a !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+html.tv:root body .rkset .rkby {
+  color: #5a5f72 !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv:root body .rkset .rkhint {
+  background: #f2559a !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+}
+html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.playing-cats) body {
+  background: linear-gradient(#fff6fa, #ffdcea) fixed !important;
+}
+html.tv.ingame:not(.tv3d):root:has(.tsetup):not(.playing-cats) body .tsetup .sub {
+  color: #5a5f72 !important;
+  opacity: 1 !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup {
+  justify-content: center !important;
+  gap: 1.6rem !important;
+  padding-top: 2rem !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup > * {
+  flex: none !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup :is(.tkprev, .rsprev) {
+  height: 24rem !important;
+  width: auto !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup .h1.game-sign {
+  height: 8.4rem !important;
+  margin: 0 !important;
+}
+html.tv.playing-tvarcade:not(.tv3d):root body {
+  background: #ff86b8 !important;
+}
+html.tv:root body .qbset .how .u7bd {
+  background: #fff0f6 !important;
+}
+html.tv:root body .tztv:not(:has(.tzset)) {
+  background: radial-gradient(ellipse at 50% 20%, #c98f55, #a86a35 60%, #82502a) !important;
+}
+html:root body .tntv .tnpop b {
+  color: #f2559a !important;
+  -webkit-text-stroke: 12px #fff !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 700 !important;
+  text-shadow: 0 8px 18px rgba(60, 20, 50, 0.35) !important;
+}
+html:root body .tntv .tnpop span {
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  -webkit-text-stroke: 8px #2a2d3a !important;
+}
+html:root:root body .tztv .tzclock {
+  color: #fff !important;
+}
+html:root:root body .tztv .tzclock.low {
+  color: #ffc2dc !important;
+}
+html:root:root body .tztv .tzmsg .big {
+  color: #f2559a !important;
+  -webkit-text-stroke: 12px #fff !important;
+  paint-order: stroke fill;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 700 !important;
+}
 
 /* (bigger characters on TV setup cards, white phone menu boxes) */
-html.tv:not(.tv3d):root body :is(.bxcard,.arsetup,.gfsetup,.bwcard,.bwsetup,.bwset,.tncard) .fig{overflow:visible!important}
-html.tv:not(.tv3d):root body :is(.bxcard,.arsetup,.gfsetup,.bwcard,.bwsetup,.bwset,.tncard) .fig>*{transform:translateY(12%) scale(1.6);transform-origin:50% 80%}
+html.tv:not(.tv3d):root body :is(.bxcard, .arsetup, .gfsetup, .bwcard, .bwsetup, .bwset, .tncard) .fig {
+  overflow: visible !important;
+}
+html.tv:not(.tv3d):root body :is(.bxcard, .arsetup, .gfsetup, .bwcard, .bwsetup, .bwset, .tncard) .fig > * {
+  transform: translateY(12%) scale(1.6);
+  transform-origin: 50% 80%;
+}
 /* phone menu, join and settings: white boxes, brand ink */
-html.ph:root body :is(.p1,.p2,.p3,.p4,.p5,.p6,.p7,.p8)[data-a=seat],html.ph:root body .gbtn{background:#fff!important}
-html.ph:root body :is(.xn-bots,.plx-pc){background:#fff!important}
-html.ph:root body :is(.sheet,#pppause) .btn.ghost{background-color:#FFEFF6!important;color:#2A2D3A!important}
-html.ph:root body #pppause .ppp{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
-html.ph:root body .sheet .btn:not(.ghost):not(.red){background:#2A2D3A!important}
-html.tv:not(.tv3d):root body #intro .ilogo small{color:#FFB3D3!important;opacity:1!important}
+html.ph:root body :is(.p1, .p2, .p3, .p4, .p5, .p6, .p7, .p8)[data-a='seat'],
+html.ph:root body .gbtn {
+  background: #fff !important;
+}
+html.ph:root body :is(.xn-bots, .plx-pc) {
+  background: #fff !important;
+}
+html.ph:root body :is(.sheet, #pppause) .btn.ghost {
+  background-color: #ffeff6 !important;
+  color: #2a2d3a !important;
+}
+html.ph:root body #pppause .ppp {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+html.ph:root body .sheet .btn:not(.ghost):not(.red) {
+  background: #2a2d3a !important;
+}
+html.tv:not(.tv3d):root body #intro .ilogo small {
+  color: #ffb3d3 !important;
+  opacity: 1 !important;
+}
 
 /* (bigger characters on the Derby, Cornhole, Skee-Ball, Darts TV setup cards) */
-html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig{overflow:visible!important}
-html.tv:not(.tv3d):root body :is(.hdsetup,.chsetup,.sbsetup,.dtsetup) .fig>*{transform:translateY(12%) scale(1.6);transform-origin:50% 80%}
+html.tv:not(.tv3d):root body :is(.hdsetup, .chsetup, .sbsetup, .dtsetup) .fig {
+  overflow: visible !important;
+}
+html.tv:not(.tv3d):root body :is(.hdsetup, .chsetup, .sbsetup, .dtsetup) .fig > * {
+  transform: translateY(12%) scale(1.6);
+  transform-origin: 50% 80%;
+}
 
 /* (Laser Chase in the brand colours, Tiny Adventure and Laser Chase setup cards fit small TVs) */
-html.tv:root body .lcset{background:linear-gradient(#fff,#FFF0F7)!important;border:4px solid #FFB3D3!important;color:#2A2D3A!important;box-shadow:0 10px 30px rgba(60,20,50,.18)!important}
-html.tv:root body .lcset .pts span{background:#fff!important;color:#2A2D3A!important;box-shadow:inset 0 0 0 2px #FFC9E0!important}
-html.tv:root body .lcset .pts b{color:#C2337A!important}
-html.tv:root body .lcset .how .n{background:#F2559A!important}
-html.tv:root body .lctime{background:#fff!important;border:0!important;color:#2A2D3A!important;box-shadow:0 0 0 4px #F2559A,0 8px 22px rgba(60,20,50,.16)!important}
-html.tv:root body .lctime.hot{color:#C2337A!important}
-html.tv:root body .lcpl .lead{background:#F2559A!important;color:#fff!important}
-html.tv:root body .lcload,html.tv:root body .lcpl .cb{color:#F2559A!important;text-shadow:none!important}
-html.tv:root body .lctime :is(small,span,i){color:#5A5F72!important;-webkit-text-fill-color:#5A5F72!important}
-html.tv:root body .lcpl{background:#fff!important;color:#2A2D3A!important;border:0!important;box-shadow:0 0 0 4px var(--c),0 6px 16px rgba(60,20,50,.16)!important}
-html.tv:root body .lcpl.on{box-shadow:0 0 0 7px #F2559A,0 8px 20px rgba(242,85,154,.3)!important}
-html.tv:root body .lcpl .av{border-color:var(--c)!important}
-html.tv:root body .lcpl :is(.nm,.n,b){color:#2A2D3A!important}
-html.tv:root body .lcpl .sc{color:#C2337A!important}
-@media (max-width:1700px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.8}}
-@media (max-width:1450px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.72}}
-@media (max-width:1300px){html.tv:not(.tv3d):root body :is(.advset,.lcset){zoom:.667}}
+html.tv:root body .lcset {
+  background: linear-gradient(#fff, #fff0f7) !important;
+  border: 4px solid #ffb3d3 !important;
+  color: #2a2d3a !important;
+  box-shadow: 0 10px 30px rgba(60, 20, 50, 0.18) !important;
+}
+html.tv:root body .lcset .pts span {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  box-shadow: inset 0 0 0 2px #ffc9e0 !important;
+}
+html.tv:root body .lcset .pts b {
+  color: #c2337a !important;
+}
+html.tv:root body .lcset .how .n {
+  background: #f2559a !important;
+}
+html.tv:root body .lctime {
+  background: #fff !important;
+  border: 0 !important;
+  color: #2a2d3a !important;
+  box-shadow:
+    0 0 0 4px #f2559a,
+    0 8px 22px rgba(60, 20, 50, 0.16) !important;
+}
+html.tv:root body .lctime.hot {
+  color: #c2337a !important;
+}
+html.tv:root body .lcpl .lead {
+  background: #f2559a !important;
+  color: #fff !important;
+}
+html.tv:root body .lcload,
+html.tv:root body .lcpl .cb {
+  color: #f2559a !important;
+  text-shadow: none !important;
+}
+html.tv:root body .lctime :is(small, span, i) {
+  color: #5a5f72 !important;
+  -webkit-text-fill-color: #5a5f72 !important;
+}
+html.tv:root body .lcpl {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border: 0 !important;
+  box-shadow:
+    0 0 0 4px var(--c),
+    0 6px 16px rgba(60, 20, 50, 0.16) !important;
+}
+html.tv:root body .lcpl.on {
+  box-shadow:
+    0 0 0 7px #f2559a,
+    0 8px 20px rgba(242, 85, 154, 0.3) !important;
+}
+html.tv:root body .lcpl .av {
+  border-color: var(--c) !important;
+}
+html.tv:root body .lcpl :is(.nm, .n, b) {
+  color: #2a2d3a !important;
+}
+html.tv:root body .lcpl .sc {
+  color: #c2337a !important;
+}
+@media (max-width: 1700px) {
+  html.tv:not(.tv3d):root body :is(.advset, .lcset) {
+    zoom: 0.8;
+  }
+}
+@media (max-width: 1450px) {
+  html.tv:not(.tv3d):root body :is(.advset, .lcset) {
+    zoom: 0.72;
+  }
+}
+@media (max-width: 1300px) {
+  html.tv:not(.tv3d):root body :is(.advset, .lcset) {
+    zoom: 0.667;
+  }
+}
 
 /* (countdown number centred in its ring, readable Mancala names) */
-html.tv:root:root body .ring>b.timer{position:absolute!important;inset:0!important;margin:auto!important;width:80%!important;height:80%!important;min-width:0!important;min-height:0!important;padding:0!important;display:grid!important;place-items:center!important;font-size:2.7rem!important;line-height:1!important}
-html.ph:root body .mcb .st small{font-size:12px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
-html.ph:root body .toast{background:#2A2D3A!important}
+html.tv:root:root body .ring > b.timer {
+  position: absolute !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: 80% !important;
+  height: 80% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 2.7rem !important;
+  line-height: 1 !important;
+}
+html.ph:root body .mcb .st small {
+  font-size: 12px !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html.ph:root body .toast {
+  background: #2a2d3a !important;
+}
 
 /* (words that blended into their card) */
-html.tv:root body .cqsp.free .who{color:#5A5F72!important}
-html.tv:root:root body .bgrow>i:not(.on){color:#94788A!important}
-html.ph:root body .hurot :is(.hsub,.htm,.hn){text-shadow:0 1px 3px rgba(50,20,0,.6)!important}
-html:root body i[style="background:#ffb72e"]{color:#2A2D3A!important}
+html.tv:root body .cqsp.free .who {
+  color: #5a5f72 !important;
+}
+html.tv:root:root body .bgrow > i:not(.on) {
+  color: #94788a !important;
+}
+html.ph:root body .hurot :is(.hsub, .htm, .hn) {
+  text-shadow: 0 1px 3px rgba(50, 20, 0, 0.6) !important;
+}
+html:root body i[style='background:#ffb72e'] {
+  color: #2a2d3a !important;
+}
 
 /* five players: Clue's name tags show the whole name; Who Stole Christmas has the five in one row, so the case file fits */
-html.tv .cqdash:has(.cqpc:nth-child(5)) .cqpc .nm{width:max-content!important;min-width:6.25rem;max-width:13rem!important;padding:.1rem .7rem!important;box-sizing:border-box;font-size:22px!important}
-html.tv .my2 .mypl5{grid-template-columns:repeat(5,1fr)!important;gap:.8rem!important}
-html.tv .my2 .mypl5 .dgp{padding:.7rem .3rem .8rem!important;min-width:0}html.tv .my2 .mypl5 .dgp .nm{font-size:1.5rem!important;white-space:nowrap}
-html.tv .my2 .mypl5 .dgp .rl{font-size:1.05rem!important;letter-spacing:.02em;line-height:1.05;white-space:normal;text-align:center;padding:.2rem .6rem!important;min-height:1.6rem;max-width:100%;box-sizing:border-box}
+html.tv .cqdash:has(.cqpc:nth-child(5)) .cqpc .nm {
+  width: max-content !important;
+  min-width: 6.25rem;
+  max-width: 13rem !important;
+  padding: 0.1rem 0.7rem !important;
+  box-sizing: border-box;
+  font-size: 22px !important;
+}
+html.tv .my2 .mypl5 {
+  grid-template-columns: repeat(5, 1fr) !important;
+  gap: 0.8rem !important;
+}
+html.tv .my2 .mypl5 .dgp {
+  padding: 0.7rem 0.3rem 0.8rem !important;
+  min-width: 0;
+}
+html.tv .my2 .mypl5 .dgp .nm {
+  font-size: 1.5rem !important;
+  white-space: nowrap;
+}
+html.tv .my2 .mypl5 .dgp .rl {
+  font-size: 1.05rem !important;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  white-space: normal;
+  text-align: center;
+  padding: 0.2rem 0.6rem !important;
+  min-height: 1.6rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 /* Archery with 4 or 5 players: the wind sign sits under the score row, not behind it */
-html.tv .arhud:has(.score-panel-wrap .score-panel-card:nth-of-type(4)) .arwind,html.tv .arhud:has(.score-panel-card~.score-panel-card~.score-panel-card~.score-panel-card) .arwind{top:176px!important}
+html.tv .arhud:has(.score-panel-wrap .score-panel-card:nth-of-type(4)) .arwind,
+html.tv .arhud:has(.score-panel-card ~ .score-panel-card ~ .score-panel-card ~ .score-panel-card) .arwind {
+  top: 176px !important;
+}
 /* Hoops with 3 or more: longer names fit on their cards */
-html:root.tv .hxui .hxall:has(>.hxp:nth-child(3)) .hxp{grid-template-columns:106px minmax(0,1fr) auto;column-gap:14px;padding-right:16px}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp .av{width:96px!important;height:96px!important}html:root.tv .hxall:has(>.hxp:nth-child(3)) .hxp b{font-size:35px;max-width:none}
+html:root.tv .hxui .hxall:has(> .hxp:nth-child(3)) .hxp {
+  grid-template-columns: 106px minmax(0, 1fr) auto;
+  column-gap: 14px;
+  padding-right: 16px;
+}
+html:root.tv .hxall:has(> .hxp:nth-child(3)) .hxp .av {
+  width: 96px !important;
+  height: 96px !important;
+}
+html:root.tv .hxall:has(> .hxp:nth-child(3)) .hxp b {
+  font-size: 35px;
+  max-width: none;
+}
 /* five players on the phone: Dominoes train names show whole, Snowball Fight's four targets all fit */
-html:root.ph body #gm .dmph .dmchip{min-height:62px;padding:6px 6px 6px 9px!important;align-items:center}
-html:root.ph body #gm .dmph .dmchip .dmcn{font-size:15px!important;line-height:1.1!important;white-space:normal!important;overflow:visible!important}
-html:root.ph body #gm .dmph .dmchip .dmcn small{font-size:13px!important;line-height:1.15;color:#5b5370}
-html:root.ph #gm .sntg:has(button:nth-of-type(4)){gap:5px;overflow:visible;align-items:stretch}
-html:root.ph #gm .sntg:has(button:nth-of-type(4))>span{flex:0 0 40px;font-size:14px;line-height:1.1;align-self:center}
-html:root.ph #gm .sntg:has(button:nth-of-type(4)) button{flex:1 1 0;min-width:0;padding:6px 2px;font-size:13px;line-height:1.1;text-align:center}
-html:root.ph #gm .sntg:has(button:nth-of-type(4)) button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pc)}
+html:root.ph body #gm .dmph .dmchip {
+  min-height: 62px;
+  padding: 6px 6px 6px 9px !important;
+  align-items: center;
+}
+html:root.ph body #gm .dmph .dmchip .dmcn {
+  font-size: 15px !important;
+  line-height: 1.1 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+html:root.ph body #gm .dmph .dmchip .dmcn small {
+  font-size: 13px !important;
+  line-height: 1.15;
+  color: #5b5370;
+}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) {
+  gap: 5px;
+  overflow: visible;
+  align-items: stretch;
+}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) > span {
+  flex: 0 0 40px;
+  font-size: 14px;
+  line-height: 1.1;
+  align-self: center;
+}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 2px;
+  font-size: 13px;
+  line-height: 1.1;
+  text-align: center;
+}
+html:root.ph #gm .sntg:has(button:nth-of-type(4)) button.on {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--pc);
+}
 
 /* phone Hangman blanks can be counted; Memory Match numbers sit inside the card; Witty Kitty's tie title is white like the winner's */
-html:root.ph #gm .hgpw{display:flex!important;flex-wrap:wrap;justify-content:center;gap:14px 22px;padding:14px 10px 16px!important;white-space:normal!important;letter-spacing:0!important}
-html:root.ph #gm .hgpw>span{display:flex;gap:5px;max-width:100%}
-html:root.ph #gm .hgpw i{font-style:normal;width:22px;min-width:12px;height:32px;line-height:30px;font-size:25px;font-weight:700;text-align:center;border-bottom:3px solid #2A2D3A;box-sizing:border-box;color:#2A2D3A}
-html:root.ph #gm .hgpw i.on{border-color:#F2559A}
-html:root.ph #gm .mmpc>span{top:8px!important;left:10px!important;line-height:1}
-html:root.wkdone .wk2 .big.gold:not(.rhw){color:#fff!important;-webkit-text-stroke:0!important;text-shadow:0 6px 0 #B03A72,0 14px 26px rgba(60,8,50,.45)!important}
+html:root.ph #gm .hgpw {
+  display: flex !important;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 22px;
+  padding: 14px 10px 16px !important;
+  white-space: normal !important;
+  letter-spacing: 0 !important;
+}
+html:root.ph #gm .hgpw > span {
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+}
+html:root.ph #gm .hgpw i {
+  font-style: normal;
+  width: 22px;
+  min-width: 12px;
+  height: 32px;
+  line-height: 30px;
+  font-size: 25px;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 3px solid #2a2d3a;
+  box-sizing: border-box;
+  color: #2a2d3a;
+}
+html:root.ph #gm .hgpw i.on {
+  border-color: #f2559a;
+}
+html:root.ph #gm .mmpc > span {
+  top: 8px !important;
+  left: 10px !important;
+  line-height: 1;
+}
+html:root.wkdone .wk2 .big.gold:not(.rhw) {
+  color: #fff !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    0 6px 0 #b03a72,
+    0 14px 26px rgba(60, 8, 50, 0.45) !important;
+}
 
 /* Clue's "in your hand" labels are big enough to read */
-html:root.ph #gm .cqcell em{font-size:12.5px!important;bottom:2px;letter-spacing:-.01em}
+html:root.ph #gm .cqcell em {
+  font-size: 12.5px !important;
+  bottom: 2px;
+  letter-spacing: -0.01em;
+}
 
 /* (white score bars and name cards in the games that still had dark ones) */
-html:root body :is(.rb3hud .rb3sb,.rs3hud .rs3sb){background:#fff;color:#2A2D3A;border:4px solid #FFB3D3;box-shadow:0 8px 22px rgba(60,20,50,.24)}
-html:root body .rb3hud .rb3sb{height:66px;padding:0 6px}
-html:root body .rs3hud .rs3sb{height:62px;zoom:1.25}
-html:root body :is(.rb3hud .clk,.rs3hud .clk){background:#F2559A;color:#fff;font-family:Fredoka,"Lavi Display",sans-serif;font-weight:600}
-html:root body :is(.rb3hud .s0,.rb3hud .s1){color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;background:#FFE3EF;border-radius:16px;min-width:54px;padding:0 8px;height:48px;display:grid;place-items:center;box-sizing:border-box}
-html:root body .rs3hud .sc{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;background:#FFE3EF;border-radius:16px;height:46px;padding:0 16px}
-html:root body .rs3hud .rs3sb .sc *{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;opacity:1}
-html:root body .rb3hud .dn{background:#2A2D3A;color:#fff;margin:0 6px 0 2px}
-html:root body :is(.rb3hud .t0 i,.rb3hud .t1 i,.rs3hud .t0 i,.rs3hud .t1 i){box-shadow:0 0 0 2px rgba(42,45,58,.28)}
-html:root body :is(.rb3hud .boxes span,.rs3hud .tip){background:#fff;color:#2A2D3A;box-shadow:0 6px 18px rgba(60,20,50,.24)}
-html:root body .rb3hud .boxes span.y{color:#C2337A}
-html:root body .rb3hud .dlg{background:#fff;color:#2A2D3A;border-color:#F2559A}
-html:root body .rb3hud .dlg span{background:#F2559A;color:#fff}
-html:root body .rs3hud .goal small{background:#fff;color:#2A2D3A}
-html:root body .rb3hud .band.td small{background:#fff;color:#2A2D3A}
-html.tv:root body .hoopcard{background:#fff;color:#2A2D3A;border-color:#F2559A;box-shadow:0 18px 44px rgba(60,20,50,.3)}
-html.tv:root body .hoopcard small{color:#C2337A;letter-spacing:0}
-html.tv:root body .hoopcard .rb{transform:translateX(-50%)}
-html.tv:root body .hoopcard .av{border-color:#FFB3D3!important}
-html:root body .tnwho{background:#fff;color:#2A2D3A;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif;font-weight:600;box-shadow:0 6px 18px rgba(60,20,50,.24)}
-html:root body .dtprompt{font-family:Fredoka,"Lavi Text",ui-rounded,sans-serif;font-weight:700}
-html.tv:root body #stage .pzp .av{border-radius:50%!important;overflow:hidden}
-html.tv.ingame:not(.tv3d):root body .tsetup:has(>.jgprev){background:#fff;border:6px solid #FFB3D3;border-radius:40px;padding:1.6rem 4rem!important;box-sizing:border-box;gap:1rem!important}
-html.tv.ingame:not(.tv3d):root body .tsetup>.jgprev{width:auto!important;height:24rem!important;margin:0!important;box-shadow:0 0 0 .5rem #FFE3EF!important}
-html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev){gap:.7rem!important}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvvs{margin-bottom:.6rem}html.tv.ingame:not(.tv3d):root body .tsetup:has(>.rbprev) .rvp{zoom:.88}
+html:root body :is(.rb3hud .rb3sb, .rs3hud .rs3sb) {
+  background: #fff;
+  color: #2a2d3a;
+  border: 4px solid #ffb3d3;
+  box-shadow: 0 8px 22px rgba(60, 20, 50, 0.24);
+}
+html:root body .rb3hud .rb3sb {
+  height: 66px;
+  padding: 0 6px;
+}
+html:root body .rs3hud .rs3sb {
+  height: 62px;
+  zoom: 1.25;
+}
+html:root body :is(.rb3hud .clk, .rs3hud .clk) {
+  background: #f2559a;
+  color: #fff;
+  font-family: Fredoka, 'Lavi Display', sans-serif;
+  font-weight: 600;
+}
+html:root body :is(.rb3hud .s0, .rb3hud .s1) {
+  color: #2a2d3a !important;
+  -webkit-text-fill-color: #2a2d3a !important;
+  background: #ffe3ef;
+  border-radius: 16px;
+  min-width: 54px;
+  padding: 0 8px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+html:root body .rs3hud .sc {
+  color: #2a2d3a !important;
+  -webkit-text-fill-color: #2a2d3a !important;
+  background: #ffe3ef;
+  border-radius: 16px;
+  height: 46px;
+  padding: 0 16px;
+}
+html:root body .rs3hud .rs3sb .sc * {
+  color: #2a2d3a !important;
+  -webkit-text-fill-color: #2a2d3a !important;
+  opacity: 1;
+}
+html:root body .rb3hud .dn {
+  background: #2a2d3a;
+  color: #fff;
+  margin: 0 6px 0 2px;
+}
+html:root body :is(.rb3hud .t0 i, .rb3hud .t1 i, .rs3hud .t0 i, .rs3hud .t1 i) {
+  box-shadow: 0 0 0 2px rgba(42, 45, 58, 0.28);
+}
+html:root body :is(.rb3hud .boxes span, .rs3hud .tip) {
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.24);
+}
+html:root body .rb3hud .boxes span.y {
+  color: #c2337a;
+}
+html:root body .rb3hud .dlg {
+  background: #fff;
+  color: #2a2d3a;
+  border-color: #f2559a;
+}
+html:root body .rb3hud .dlg span {
+  background: #f2559a;
+  color: #fff;
+}
+html:root body .rs3hud .goal small {
+  background: #fff;
+  color: #2a2d3a;
+}
+html:root body .rb3hud .band.td small {
+  background: #fff;
+  color: #2a2d3a;
+}
+html.tv:root body .hoopcard {
+  background: #fff;
+  color: #2a2d3a;
+  border-color: #f2559a;
+  box-shadow: 0 18px 44px rgba(60, 20, 50, 0.3);
+}
+html.tv:root body .hoopcard small {
+  color: #c2337a;
+  letter-spacing: 0;
+}
+html.tv:root body .hoopcard .rb {
+  transform: translateX(-50%);
+}
+html.tv:root body .hoopcard .av {
+  border-color: #ffb3d3 !important;
+}
+html:root body .tnwho {
+  background: #fff;
+  color: #2a2d3a;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(60, 20, 50, 0.24);
+}
+html:root body .dtprompt {
+  font-family: Fredoka, 'Lavi Text', ui-rounded, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body #stage .pzp .av {
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(> .jgprev) {
+  background: #fff;
+  border: 6px solid #ffb3d3;
+  border-radius: 40px;
+  padding: 1.6rem 4rem !important;
+  box-sizing: border-box;
+  gap: 1rem !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup > .jgprev {
+  width: auto !important;
+  height: 24rem !important;
+  margin: 0 !important;
+  box-shadow: 0 0 0 0.5rem #ffe3ef !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(> .rbprev) {
+  gap: 0.7rem !important;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(> .rbprev) .rvvs {
+  margin-bottom: 0.6rem;
+}
+html.tv.ingame:not(.tv3d):root body .tsetup:has(> .rbprev) .rvp {
+  zoom: 0.88;
+}
 
 /* (Dominos on the same wood table as the other board games, Boxing names on cards, no slanted signs) */
-html:root body .bgban{left:32px;clip-path:none;border-radius:26px;border:0!important;padding:14px 40px 16px 32px;box-shadow:0 8px 24px rgba(242,85,154,.35)!important}
-html:root body .dmroot{background:url(art/mm/wood_mid.webp) center/cover,#8A5530}
-html:root body .dmroot::before{display:none}
-html.tv:root body .bxbar .nm{background:#fff;color:#2A2D3A;text-shadow:none;border-radius:999px;padding:4px 20px 5px;font-family:Fredoka,"Lavi Display",ui-rounded,sans-serif;font-weight:600;font-size:30px;box-shadow:0 4px 12px rgba(60,20,50,.25)}
-html.tv:root body .bxbar .nm i{color:#C2337A!important}
-html:root body .tnpad.tap1{background:linear-gradient(#F2559A,#C2337A)!important;color:#fff!important}
-html:root body .qbres{transform:translate(-50%,-50%)}
-@keyframes qbpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}
-html:root body :is(.qbset-ban,.sxset-ban,.dmban b){transform:none}
+html:root body .bgban {
+  left: 32px;
+  clip-path: none;
+  border-radius: 26px;
+  border: 0 !important;
+  padding: 14px 40px 16px 32px;
+  box-shadow: 0 8px 24px rgba(242, 85, 154, 0.35) !important;
+}
+html:root body .dmroot {
+  background:
+    url(art/mm/wood_mid.webp) center/cover,
+    #8a5530;
+}
+html:root body .dmroot::before {
+  display: none;
+}
+html.tv:root body .bxbar .nm {
+  background: #fff;
+  color: #2a2d3a;
+  text-shadow: none;
+  border-radius: 999px;
+  padding: 4px 20px 5px;
+  font-family: Fredoka, 'Lavi Display', ui-rounded, sans-serif;
+  font-weight: 600;
+  font-size: 30px;
+  box-shadow: 0 4px 12px rgba(60, 20, 50, 0.25);
+}
+html.tv:root body .bxbar .nm i {
+  color: #c2337a !important;
+}
+html:root body .tnpad.tap1 {
+  background: linear-gradient(#f2559a, #c2337a) !important;
+  color: #fff !important;
+}
+html:root body .qbres {
+  transform: translate(-50%, -50%);
+}
+@keyframes qbpop {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0;
+  }
+}
+html:root body :is(.qbset-ban, .sxset-ban, .dmban b) {
+  transform: none;
+}
 
 /* small phones: the player's shoes stay above the words; Snowball Fight's hit flash covers the whole phone softly; Archery's wind word is bigger */
-html.ph .snc.hit{animation:none}
-html.ph .snc.hit::after{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,40,80,.12) 35%,rgba(255,40,80,.6) 100%);animation:red-hit .5s ease-out}
-@keyframes red-hit{0%{opacity:1}100%{opacity:0}}
-html:not(.ph) .arwind small{font-size:24px;opacity:.9}
-html.ph body :is(.lfwait>b,.lfq,.lfopt b){font-family:var(--uni-font)!important;font-weight:700!important}
-
+html.ph .snc.hit {
+  animation: none;
+}
+html.ph .snc.hit::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 40, 80, 0.12) 35%, rgba(255, 40, 80, 0.6) 100%);
+  animation: red-hit 0.5s ease-out;
+}
+@keyframes red-hit {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+html:not(.ph) .arwind small {
+  font-size: 24px;
+  opacity: 0.9;
+}
+html.ph body :is(.lfwait > b, .lfq, .lfopt b) {
+  font-family: var(--uni-font) !important;
+  font-weight: 700 !important;
+}
 
 /* one picture font behind every game font */
 
-
 /* (Clue and Life: game badge in the bar, straight signs, same lettering, sentence case) */
-html:root :is(.cqtop,.lftop,.hutop) .t{font-size:0!important;display:flex;align-items:center;gap:1rem;background:none}
-html:root :is(.cqtop,.lftop,.hutop) .t:before{content:"";display:block;height:4rem;width:9.87rem;background:url(../gl/tvclue.svg) left center/contain no-repeat}
-html:root .lftop .t:before{width:21.97rem;background-image:url(../gl/tvlife.svg)}
-html:root .hutop .t:before{width:14.57rem;background-image:url(../gl/headsup.svg)}
-html:root :is(.cqtop,.lftop,.hutop) .t small{margin-left:0!important}
-html:root :is(.cqtop,.lftop) .pill{text-transform:none!important;letter-spacing:0!important}
-html:root .lfmo .band{transform:translateX(-110%)}
-html:root .lfmo .strip{transform:translateX(110%)}
-html:root .lfmo.show .band,html:root .lfmo.show .strip,html:root .lfs2 .band,html:root .lfs2 .strip{transform:none}
-html:root .lfmo .band{top:8.6rem;height:12rem}
-html:root .lfmo .strip{top:20.6rem;background:#C2337A;letter-spacing:.04em}
-html:root .lfs2 .strip{top:17rem;background:#C2337A;letter-spacing:.04em}
-html:root .cqmo .band,html:root .cqmo .band h1,html:root .cqmo .strip{transform:none}
-html:root .cqmo.show .band{animation-name:u22band}
-html:root .cqmo .strip{top:18.75rem;letter-spacing:.04em}
-html:root .cqmo .strip:before{display:none}
-html:root .huband,html:root .huband h1,html:root .hustrip{transform:none}
-html:root .huband{top:7.5rem}
-html:root .hustrip{top:16.9rem;letter-spacing:.04em;text-transform:none}
-html:root .huwc.m{transform:none!important}
-html:root .hupop{transform:none;animation-name:u22pop}
-html:root .dptv .ban,html:root .lpban{transform:translateX(-50%)}
-html:root .dptv .big{transform:translate(-50%,-50%)}
-html:root :is(.tvkh1,.tvkban,.fbc .xrbig,.fbc .pkbig){transform:none}
-html:root .lcbig{transform:translate(-50%,-50%)}
-html:root .wk2 .famtag{transform:translateX(-50%)}
-html:root .jcard.win{transform:scale(1.05)}
-html:root .over.pod.pod1 .podgame,html:root .over.pod .nextup,html:root .nextup{text-transform:none!important;letter-spacing:0!important}
-@keyframes u22band{from{transform:translateX(-110%)}}
-@keyframes u22pop{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:none}75%{opacity:1}100%{opacity:0}}
-
+html:root :is(.cqtop, .lftop, .hutop) .t {
+  font-size: 0 !important;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: none;
+}
+html:root :is(.cqtop, .lftop, .hutop) .t:before {
+  content: '';
+  display: block;
+  height: 4rem;
+  width: 9.87rem;
+  background: url(../gl/tvclue.svg) left center/contain no-repeat;
+}
+html:root .lftop .t:before {
+  width: 21.97rem;
+  background-image: url(../gl/tvlife.svg);
+}
+html:root .hutop .t:before {
+  width: 14.57rem;
+  background-image: url(../gl/headsup.svg);
+}
+html:root :is(.cqtop, .lftop, .hutop) .t small {
+  margin-left: 0 !important;
+}
+html:root :is(.cqtop, .lftop) .pill {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html:root .lfmo .band {
+  transform: translateX(-110%);
+}
+html:root .lfmo .strip {
+  transform: translateX(110%);
+}
+html:root .lfmo.show .band,
+html:root .lfmo.show .strip,
+html:root .lfs2 .band,
+html:root .lfs2 .strip {
+  transform: none;
+}
+html:root .lfmo .band {
+  top: 8.6rem;
+  height: 12rem;
+}
+html:root .lfmo .strip {
+  top: 20.6rem;
+  background: #c2337a;
+  letter-spacing: 0.04em;
+}
+html:root .lfs2 .strip {
+  top: 17rem;
+  background: #c2337a;
+  letter-spacing: 0.04em;
+}
+html:root .cqmo .band,
+html:root .cqmo .band h1,
+html:root .cqmo .strip {
+  transform: none;
+}
+html:root .cqmo.show .band {
+  animation-name: u22band;
+}
+html:root .cqmo .strip {
+  top: 18.75rem;
+  letter-spacing: 0.04em;
+}
+html:root .cqmo .strip:before {
+  display: none;
+}
+html:root .huband,
+html:root .huband h1,
+html:root .hustrip {
+  transform: none;
+}
+html:root .huband {
+  top: 7.5rem;
+}
+html:root .hustrip {
+  top: 16.9rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+html:root .huwc.m {
+  transform: none !important;
+}
+html:root .hupop {
+  transform: none;
+  animation-name: u22pop;
+}
+html:root .dptv .ban,
+html:root .lpban {
+  transform: translateX(-50%);
+}
+html:root .dptv .big {
+  transform: translate(-50%, -50%);
+}
+html:root :is(.tvkh1, .tvkban, .fbc .xrbig, .fbc .pkbig) {
+  transform: none;
+}
+html:root .lcbig {
+  transform: translate(-50%, -50%);
+}
+html:root .wk2 .famtag {
+  transform: translateX(-50%);
+}
+html:root .jcard.win {
+  transform: scale(1.05);
+}
+html:root .over.pod.pod1 .podgame,
+html:root .over.pod .nextup,
+html:root .nextup {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+@keyframes u22band {
+  from {
+    transform: translateX(-110%);
+  }
+}
+@keyframes u22pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  22% {
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 
 /* (Sea Battle white cards; Bluff + Mad Libs straight and pink; Trivia pink; calm chips) */
-html:root .secard{background:#fff;color:#2A2D3A;box-shadow:0 12px 30px rgba(8,26,51,.35)}
-html:root .sehd b{color:#2A2D3A}
-html:root .secard .se-lab text{fill:#5B4A58}
-html:root .secard .se-trk i svg{filter:brightness(0) invert(.38) sepia(.25) hue-rotate(290deg)}
-html:root .sefoot{color:#5B4A58}
-html:root .sefoot.ok{color:#17804E}
-html:root .sefoot .sd{box-shadow:inset 0 0 0 4px #C9B6C4;opacity:1}
-html:root .sefoot .sd.on{background:#2FA36B;box-shadow:none}
-html:root .sefoot:not(.ok)::before{color:#F2559A}
-html:root .seout{transform:translate(-50%,-50%)}
-html:root .fbc .xhead,html:root .fbc .xsub{transform:none}
-html:root .fbc .xhead{margin-top:104px}
-html:root .fbc .xhead.xmid{margin-top:236px}
-html:root .fbc .xcard{--r:0deg!important}
-html:root .fbc .xcard,html:root .fbc .xstrip>span{text-transform:none}
-html:root .fbc .xstrip>span{letter-spacing:.02em;-webkit-text-stroke:0!important;text-shadow:none}
-html:root body .fbc .xstrip{background:#8E1F56!important}
-html:root body .fbroot .xstrip .xfill{background:#C2337A!important}
-html:root .fbc .xbadge{background:#fff;color:#2A2D3A;box-shadow:0 0 0 5px #F7B6D2,0 8px 0 rgba(0,0,0,.18)}
-html:root body .fbroot .xbadge>*:first-child{color:#C2337A!important}
-html:root .fbc .mlw{transform:none}
-html:root .fbph .hs{letter-spacing:0;text-transform:none}
-html:root .fbph .fbl button{transform:none!important;clip-path:none;filter:none;border-radius:999px;background:#fff;color:#2A2D3A;text-transform:none;box-shadow:0 4px 0 #F7D3E3,0 8px 18px rgba(60,20,50,.1)}
-html:root .fbph .fbl button.like.on{background:#2A2D3A;color:#fff}
-html:root .fbph .fbl button.like i{color:#C2337A}
-html:root .fbph .fbl button.like.on i{color:#FFC1DA}
-@keyframes nfml{from{transform:scale(.2)}to{transform:none}}
-html:root body .triv .tq .bar.bar{background:#FFE0EC!important}
-html:root body .triv .tq .bar.bar i{background:#F2559A!important}
-html:root body .fbc :is(.mlbook,.mlw){transform:none!important}
-html:root:root .triv .thead .pill:not(.y){background:#fff!important;color:#C2337A!important;opacity:1!important;box-shadow:0 3px 10px rgba(60,20,50,.1)}
-html:root .pill{text-transform:none;letter-spacing:0}
-html:root:root .lsb-title span,html:root .hustrip,html:root .huclock .r small{text-transform:none!important;letter-spacing:0!important}
-html:root:root .sxcard:not(.back){border-color:#F2559A!important}
-html:root :is(.setv:has(>.seset),.qbtv:has(>.qbset)){background:linear-gradient(#FFF7FB,#FFD9E8)!important}
-html:root :is(.setv:has(>.seset))::before{display:none}
-html:root :is(.seset,.fkset,.qbset,.tzset,.bgset,.cxset,.hyset,.sxset,.chsetup,.mmset>*){background:linear-gradient(#fff,#FFF0F6)!important;border:6px solid #F7B6D2!important;color:#2A2D3A!important;box-shadow:0 .5rem 0 rgba(194,58,120,.18),0 18px 44px rgba(60,20,50,.14)!important}
-html:root :is(.seset,.fkset,.qbset,.tzset) :is(p,.ppl,.ppl *,.how div){color:#2A2D3A;text-shadow:none}
-html:root :is(.seset,.tzset) .how div{background:#FFE6F0}
-html:root :is(.seset,.tzset) .how b{color:#C2337A}
-html:root body:has(#stage .mymap) #stage#stage .thead .pill:not(.y){background:#fff!important;color:#C2337A!important;box-shadow:0 3px 10px rgba(60,20,50,.1)}
-html:root :is(.koban,.pgban,.tjban) span{text-transform:none!important;letter-spacing:0!important}
-html:root .tvkcols .tvkmapc{background:linear-gradient(#FFF7FB,#FFD9E8)!important;color:#2A2D3A}
-html:root .tvkcols .tvkmapc :is(.tvkbadge,.tvktrk){color:#C2337A!important;text-shadow:none!important}
-html:root .tvkh .it{background:rgba(255,255,255,.82)!important;box-shadow:0 0 0 .4vh #F7B6D2,0 .5vh 1.2vh rgba(60,20,50,.18)!important}
-html:root .tvkh .it.on{box-shadow:0 0 0 .5vh #F2559A,0 .5vh 1.2vh rgba(60,20,50,.22)!important}
-html:root :is(.qbset .how b,.qbset .qbset-go,.qbset-go){color:#C2337A!important}
-html:root .qbset .how div{background:#FFE6F0!important;border:0!important}
-html:root .tvkcols .tvkbadge{font-family:Fredoka,sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
-html:root body .setv .seban.seban{clip-path:none!important;border-radius:0 28px 28px 0!important}
-html:root .setv .sestrip{display:none}
-html.tv3d:root body .setv .seban.seban{border-radius:28px!important}
+html:root .secard {
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 12px 30px rgba(8, 26, 51, 0.35);
+}
+html:root .sehd b {
+  color: #2a2d3a;
+}
+html:root .secard .se-lab text {
+  fill: #5b4a58;
+}
+html:root .secard .se-trk i svg {
+  filter: brightness(0) invert(0.38) sepia(0.25) hue-rotate(290deg);
+}
+html:root .sefoot {
+  color: #5b4a58;
+}
+html:root .sefoot.ok {
+  color: #17804e;
+}
+html:root .sefoot .sd {
+  box-shadow: inset 0 0 0 4px #c9b6c4;
+  opacity: 1;
+}
+html:root .sefoot .sd.on {
+  background: #2fa36b;
+  box-shadow: none;
+}
+html:root .sefoot:not(.ok)::before {
+  color: #f2559a;
+}
+html:root .seout {
+  transform: translate(-50%, -50%);
+}
+html:root .fbc .xhead,
+html:root .fbc .xsub {
+  transform: none;
+}
+html:root .fbc .xhead {
+  margin-top: 104px;
+}
+html:root .fbc .xhead.xmid {
+  margin-top: 236px;
+}
+html:root .fbc .xcard {
+  --r: 0deg !important;
+}
+html:root .fbc .xcard,
+html:root .fbc .xstrip > span {
+  text-transform: none;
+}
+html:root .fbc .xstrip > span {
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none;
+}
+html:root body .fbc .xstrip {
+  background: #8e1f56 !important;
+}
+html:root body .fbroot .xstrip .xfill {
+  background: #c2337a !important;
+}
+html:root .fbc .xbadge {
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow:
+    0 0 0 5px #f7b6d2,
+    0 8px 0 rgba(0, 0, 0, 0.18);
+}
+html:root body .fbroot .xbadge > *:first-child {
+  color: #c2337a !important;
+}
+html:root .fbc .mlw {
+  transform: none;
+}
+html:root .fbph .hs {
+  letter-spacing: 0;
+  text-transform: none;
+}
+html:root .fbph .fbl button {
+  transform: none !important;
+  clip-path: none;
+  filter: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a2d3a;
+  text-transform: none;
+  box-shadow:
+    0 4px 0 #f7d3e3,
+    0 8px 18px rgba(60, 20, 50, 0.1);
+}
+html:root .fbph .fbl button.like.on {
+  background: #2a2d3a;
+  color: #fff;
+}
+html:root .fbph .fbl button.like i {
+  color: #c2337a;
+}
+html:root .fbph .fbl button.like.on i {
+  color: #ffc1da;
+}
+@keyframes nfml {
+  from {
+    transform: scale(0.2);
+  }
+  to {
+    transform: none;
+  }
+}
+html:root body .triv .tq .bar.bar {
+  background: #ffe0ec !important;
+}
+html:root body .triv .tq .bar.bar i {
+  background: #f2559a !important;
+}
+html:root body .fbc :is(.mlbook, .mlw) {
+  transform: none !important;
+}
+html:root:root .triv .thead .pill:not(.y) {
+  background: #fff !important;
+  color: #c2337a !important;
+  opacity: 1 !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.1);
+}
+html:root .pill {
+  text-transform: none;
+  letter-spacing: 0;
+}
+html:root:root .lsb-title span,
+html:root .hustrip,
+html:root .huclock .r small {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html:root:root .sxcard:not(.back) {
+  border-color: #f2559a !important;
+}
+html:root :is(.setv:has(> .seset), .qbtv:has(> .qbset)) {
+  background: linear-gradient(#fff7fb, #ffd9e8) !important;
+}
+html:root :is(.setv:has(> .seset))::before {
+  display: none;
+}
+html:root :is(.seset, .fkset, .qbset, .tzset, .bgset, .cxset, .hyset, .sxset, .chsetup, .mmset > *) {
+  background: linear-gradient(#fff, #fff0f6) !important;
+  border: 6px solid #f7b6d2 !important;
+  color: #2a2d3a !important;
+  box-shadow:
+    0 0.5rem 0 rgba(194, 58, 120, 0.18),
+    0 18px 44px rgba(60, 20, 50, 0.14) !important;
+}
+html:root :is(.seset, .fkset, .qbset, .tzset) :is(p, .ppl, .ppl *, .how div) {
+  color: #2a2d3a;
+  text-shadow: none;
+}
+html:root :is(.seset, .tzset) .how div {
+  background: #ffe6f0;
+}
+html:root :is(.seset, .tzset) .how b {
+  color: #c2337a;
+}
+html:root body:has(#stage .mymap) #stage#stage .thead .pill:not(.y) {
+  background: #fff !important;
+  color: #c2337a !important;
+  box-shadow: 0 3px 10px rgba(60, 20, 50, 0.1);
+}
+html:root :is(.koban, .pgban, .tjban) span {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html:root .tvkcols .tvkmapc {
+  background: linear-gradient(#fff7fb, #ffd9e8) !important;
+  color: #2a2d3a;
+}
+html:root .tvkcols .tvkmapc :is(.tvkbadge, .tvktrk) {
+  color: #c2337a !important;
+  text-shadow: none !important;
+}
+html:root .tvkh .it {
+  background: rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    0 0 0 0.4vh #f7b6d2,
+    0 0.5vh 1.2vh rgba(60, 20, 50, 0.18) !important;
+}
+html:root .tvkh .it.on {
+  box-shadow:
+    0 0 0 0.5vh #f2559a,
+    0 0.5vh 1.2vh rgba(60, 20, 50, 0.22) !important;
+}
+html:root :is(.qbset .how b, .qbset .qbset-go, .qbset-go) {
+  color: #c2337a !important;
+}
+html:root .qbset .how div {
+  background: #ffe6f0 !important;
+  border: 0 !important;
+}
+html:root .tvkcols .tvkbadge {
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html:root body .setv .seban.seban {
+  clip-path: none !important;
+  border-radius: 0 28px 28px 0 !important;
+}
+html:root .setv .sestrip {
+  display: none;
+}
+html.tv3d:root body .setv .seban.seban {
+  border-radius: 28px !important;
+}
 
 /* (uni38): name signs of Sorry!, QB Toss, Tilt Maze, Air Hockey like every other game: white card, badge, small dark line */
-html:root .tzban b{font-size:40px}
-html:root body .lsb-title:has(.game-sign){background:#fff!important;box-shadow:0 6px 0 rgba(42,45,58,.12)!important;align-items:flex-start!important;border-radius:22px!important;padding:12px 26px!important}
-html:root:root body .lsb-title:has(.game-sign) span{color:#2A2D3A!important;font-weight:600!important;margin-top:6px}
-html:root:root body .lsb-title b.game-sign.game-sign{height:58px!important;width:300px!important;max-width:100%;background-position:left center!important}
-html:root:root body :is(.tzban,.hyban):has(.game-sign){border-radius:22px!important;clip-path:none!important}
-
+html:root .tzban b {
+  font-size: 40px;
+}
+html:root body .lsb-title:has(.game-sign) {
+  background: #fff !important;
+  box-shadow: 0 6px 0 rgba(42, 45, 58, 0.12) !important;
+  align-items: flex-start !important;
+  border-radius: 22px !important;
+  padding: 12px 26px !important;
+}
+html:root:root body .lsb-title:has(.game-sign) span {
+  color: #2a2d3a !important;
+  font-weight: 600 !important;
+  margin-top: 6px;
+}
+html:root:root body .lsb-title b.game-sign.game-sign {
+  height: 58px !important;
+  width: 300px !important;
+  max-width: 100%;
+  background-position: left center !important;
+}
+html:root:root body :is(.tzban, .hyban):has(.game-sign) {
+  border-radius: 22px !important;
+  clip-path: none !important;
+}
 
 /* (uni40) */
-html:root body .pzph .xwp i.hi{background:#FFD9E8!important}
-html:root body .pzph .xwl button.on{border-color:#F2559A!important;background:#FFF0F6!important}
-html:root body .pzph .xwl button b{color:#C2337A!important}
-html:root body .pzph .xwin button{background:#2A2D3A!important}
+html:root body .pzph .xwp i.hi {
+  background: #ffd9e8 !important;
+}
+html:root body .pzph .xwl button.on {
+  border-color: #f2559a !important;
+  background: #fff0f6 !important;
+}
+html:root body .pzph .xwl button b {
+  color: #c2337a !important;
+}
+html:root body .pzph .xwin button {
+  background: #2a2d3a !important;
+}
 
-html:root:root #gnx{background:#fff!important;border-color:#F2559A!important;color:#C2337A!important;box-shadow:0 4px 10px rgba(42,45,58,.18)!important}
-html:root:root body .fktv i.g50,html:root:root body .fkkey i.g50{background:#E39A12!important;color:#fff!important}
-html:root:root body .bgban:has(.game-sign){background:#fff!important;border-radius:22px!important;padding:12px 26px!important;box-shadow:0 6px 0 rgba(42,45,58,.12)!important}
-html:root:root body .bgban:has(.game-sign) span{color:#2A2D3A!important;-webkit-text-fill-color:#2A2D3A!important;text-shadow:none!important;font-weight:600!important;opacity:1;margin-top:6px}
-html:root body .bgban:has(.game-sign) .bgstrip{background:#F2559A!important}
-html.tv:root body .bgban:has(.game-sign){overflow:hidden;padding-bottom:18px!important}
-
+html:root:root #gnx {
+  background: #fff !important;
+  border-color: #f2559a !important;
+  color: #c2337a !important;
+  box-shadow: 0 4px 10px rgba(42, 45, 58, 0.18) !important;
+}
+html:root:root body .fktv i.g50,
+html:root:root body .fkkey i.g50 {
+  background: #e39a12 !important;
+  color: #fff !important;
+}
+html:root:root body .bgban:has(.game-sign) {
+  background: #fff !important;
+  border-radius: 22px !important;
+  padding: 12px 26px !important;
+  box-shadow: 0 6px 0 rgba(42, 45, 58, 0.12) !important;
+}
+html:root:root body .bgban:has(.game-sign) span {
+  color: #2a2d3a !important;
+  -webkit-text-fill-color: #2a2d3a !important;
+  text-shadow: none !important;
+  font-weight: 600 !important;
+  opacity: 1;
+  margin-top: 6px;
+}
+html:root body .bgban:has(.game-sign) .bgstrip {
+  background: #f2559a !important;
+}
+html.tv:root body .bgban:has(.game-sign) {
+  overflow: hidden;
+  padding-bottom: 18px !important;
+}
 
 /* (uni41) */
-html:root:root body :is(.bglbl,.cylbl,.cxlbl,.hylbl,.lclbl,.sxlbl,.xlbl,.chlbl,.dmpill,.mylab,.mylab2,.pill,.arboard h3,.dtboard h3,.gfboard h3,.sbboard h3,.cqph h4,.cqnb h4,.dmres .h,.cyorow em,.opcard small,.opbar b small,.advcp small,.advend small,.huclock small,.hucd .bar,.hxword .bar,.xsrow.xh,.xsrow .xlie,.fbph .hs,.dgch button small,.tpts small,.mlf4 small,.pvh small,.mkcol span,.plx-later span,.plx-all b,.plx-up small,.catmis b,.mytile small,.hu2who span,.cnlog span,.cnclue span,.brand small,.seat .st,.xn-cups b,.smtoy .hub small,.dgwho span){text-transform:none!important;letter-spacing:.01em!important}
-html.tv:not(.tv3d) .optv .opstage::after{content:'';position:absolute;right:0;top:0;bottom:0;width:260px;background:linear-gradient(90deg,rgba(207,241,241,0),#CFF1F1);pointer-events:none}
-html.tv:not(.tv3d):root body .kotv,html.tv:not(.tv3d):root body:has(.kotv),html.tv:not(.tv3d):root body:has(.kotv) :is(#stage,#app){background:linear-gradient(90deg,#37A1DB 71%,#2B8DCF)!important}
-
+html:root:root
+  body
+  :is(
+    .bglbl,
+    .cylbl,
+    .cxlbl,
+    .hylbl,
+    .lclbl,
+    .sxlbl,
+    .xlbl,
+    .chlbl,
+    .dmpill,
+    .mylab,
+    .mylab2,
+    .pill,
+    .arboard h3,
+    .dtboard h3,
+    .gfboard h3,
+    .sbboard h3,
+    .cqph h4,
+    .cqnb h4,
+    .dmres .h,
+    .cyorow em,
+    .opcard small,
+    .opbar b small,
+    .advcp small,
+    .advend small,
+    .huclock small,
+    .hucd .bar,
+    .hxword .bar,
+    .xsrow.xh,
+    .xsrow .xlie,
+    .fbph .hs,
+    .dgch button small,
+    .tpts small,
+    .mlf4 small,
+    .pvh small,
+    .mkcol span,
+    .plx-later span,
+    .plx-all b,
+    .plx-up small,
+    .catmis b,
+    .mytile small,
+    .hu2who span,
+    .cnlog span,
+    .cnclue span,
+    .brand small,
+    .seat .st,
+    .xn-cups b,
+    .smtoy .hub small,
+    .dgwho span
+  ) {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+html.tv:not(.tv3d) .optv .opstage::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 260px;
+  background: linear-gradient(90deg, rgba(207, 241, 241, 0), #cff1f1);
+  pointer-events: none;
+}
+html.tv:not(.tv3d):root body .kotv,
+html.tv:not(.tv3d):root body:has(.kotv),
+html.tv:not(.tv3d):root body:has(.kotv) :is(#stage, #app) {
+  background: linear-gradient(90deg, #37a1db 71%, #2b8dcf) !important;
+}
 
 /* (uni42) */
-html.tv .pbtv .pbp .nfdot{position:relative}html.tv .pbtv .pbp .nfdot::after{position:absolute;left:100%;top:0}
-html.ph .dpph h3 .dpbdg{display:block;width:192px;height:44px;background:url(/art/logo/tvdance.svg) left center/contain no-repeat}html.ph .dpph:has(>p.note:only-of-type) h3 .dpbdg{margin:0 auto}
-html:root .dptv .rate:has(.dptag){transform:translate(-50%,-85%);-webkit-text-stroke:0;text-shadow:none}html:root .dptv .dpsetup :is(h1,h2,h3,b,div){-webkit-text-stroke:0!important;text-shadow:none!important}
-.dptag{display:inline-block;font:600 1.35vw Fredoka,sans-serif;color:#2A2D3A;background:#fff;border-radius:99px;padding:.25vw 1vw;box-shadow:0 .2vw .5vw #2a2d3a40;white-space:nowrap}
-.dptag.rdy{color:#1E8E55}
-html.ph:root body .dpph .fz{background:#fff;color:#2A2D3A;border:3px solid #BFE3F8;box-shadow:0 4px 0 #2a2d3a14}html.ph:root body .dpph .fz .still{background:#EAF6FD}html.ph:root body .dpph .fz .still i{background:linear-gradient(90deg,#8FD3F8,#5BB8EE)}
-
+html.tv .pbtv .pbp .nfdot {
+  position: relative;
+}
+html.tv .pbtv .pbp .nfdot::after {
+  position: absolute;
+  left: 100%;
+  top: 0;
+}
+html.ph .dpph h3 .dpbdg {
+  display: block;
+  width: 192px;
+  height: 44px;
+  background: url(/art/logo/tvdance.svg) left center/contain no-repeat;
+}
+html.ph .dpph:has(> p.note:only-of-type) h3 .dpbdg {
+  margin: 0 auto;
+}
+html:root .dptv .rate:has(.dptag) {
+  transform: translate(-50%, -85%);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+html:root .dptv .dpsetup :is(h1, h2, h3, b, div) {
+  -webkit-text-stroke: 0 !important;
+  text-shadow: none !important;
+}
+.dptag {
+  display: inline-block;
+  font:
+    600 1.35vw Fredoka,
+    sans-serif;
+  color: #2a2d3a;
+  background: #fff;
+  border-radius: 99px;
+  padding: 0.25vw 1vw;
+  box-shadow: 0 0.2vw 0.5vw #2a2d3a40;
+  white-space: nowrap;
+}
+.dptag.rdy {
+  color: #1e8e55;
+}
+html.ph:root body .dpph .fz {
+  background: #fff;
+  color: #2a2d3a;
+  border: 3px solid #bfe3f8;
+  box-shadow: 0 4px 0 #2a2d3a14;
+}
+html.ph:root body .dpph .fz .still {
+  background: #eaf6fd;
+}
+html.ph:root body .dpph .fz .still i {
+  background: linear-gradient(90deg, #8fd3f8, #5bb8ee);
+}
 
 /* (uni43) */
-html.ph:root body .tvkph{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB)!important;color:#2A2D3A}
-html.ph:root body .tvkph .kwf{background-color:transparent!important}
-html.ph:root body .tvkph .plc{background:#fff!important;color:#2A2D3A}html.ph:root body .tvkph .plc .pl,html.ph:root body .tvkph.pod .plc .pl{color:#2A2D3A!important;-webkit-text-stroke:0;text-shadow:none}
-html.ph:root body .tvkph .plc .lap{font-weight:600;text-transform:lowercase}html.ph:root body .tvkph .plc .lap{display:inline-block}html.ph:root body .tvkph .plc .lap::first-letter{text-transform:uppercase}
-html.ph:root body .tvkph .nb .ah{color:#157A48}html.ph:root body .tvkph .nb .bh{color:#C2337A}
-html.ph:root body .tvkph .tb button{background:#fff!important;color:#2A2D3A;box-shadow:0 0 0 2px #F7B6D2}
-html.ph:root body .tvkph .nb span{width:fit-content;max-width:100%;background:#fff;border-radius:99px;padding:1px 9px;line-height:1.25}html.ph:root body .tvkph .nb span:empty{display:none}
-html.ph:root body .tvkph .wtap{color:#2A2D3A;opacity:1;background:#fff;border-radius:99px;padding:2px 12px;width:fit-content;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
-html.ph:root body .tvkph .kwf .mtr{background:#fff;box-shadow:0 0 0 2px #F7B6D2}html.ph:root body .tvkph .kwf .mk{background:#F2559A}html.ph:root body .tvkph .kwf .mz{background:#F7B6D2}
-html.ph:root body .tvkph .tvkstart{background:#FFEFF6f5}html.ph:root body .tvkph .tvkstart b{color:#2A2D3A;font-family:Fredoka,sans-serif;font-weight:700}html.ph:root body .tvkph .tvkstart span{color:#2A2D3A}html.ph:root body .tvkph .tvkstart .link{color:#C2337A}
-html.tv:root body .tvkh .kcl{background:#fff!important;color:#2A2D3A!important;text-shadow:none!important;font-family:Fredoka,sans-serif!important;font-weight:700;box-shadow:0 0 0 .3vh #F7B6D2,0 .5vh 1.2vh rgba(60,20,50,.18)}
-html.tv:root body .tvkh .kcl :is(span,b){color:#2A2D3A;text-shadow:none!important;-webkit-text-stroke:0!important}html.tv:root body .tvkh .kcl b{display:inline-block;font-weight:700;text-transform:lowercase}html.tv:root body .tvkh .kcl b::first-letter{text-transform:uppercase}html.tv:root body .tvkh .kcl b.last{color:#C2337A}
-
+html.ph:root body .tvkph {
+  background: radial-gradient(120% 90% at 50% 0%, #fff3f8, #ffdceb) !important;
+  color: #2a2d3a;
+}
+html.ph:root body .tvkph .kwf {
+  background-color: transparent !important;
+}
+html.ph:root body .tvkph .plc {
+  background: #fff !important;
+  color: #2a2d3a;
+}
+html.ph:root body .tvkph .plc .pl,
+html.ph:root body .tvkph.pod .plc .pl {
+  color: #2a2d3a !important;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+html.ph:root body .tvkph .plc .lap {
+  font-weight: 600;
+  text-transform: lowercase;
+}
+html.ph:root body .tvkph .plc .lap {
+  display: inline-block;
+}
+html.ph:root body .tvkph .plc .lap::first-letter {
+  text-transform: uppercase;
+}
+html.ph:root body .tvkph .nb .ah {
+  color: #157a48;
+}
+html.ph:root body .tvkph .nb .bh {
+  color: #c2337a;
+}
+html.ph:root body .tvkph .tb button {
+  background: #fff !important;
+  color: #2a2d3a;
+  box-shadow: 0 0 0 2px #f7b6d2;
+}
+html.ph:root body .tvkph .nb span {
+  width: fit-content;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 99px;
+  padding: 1px 9px;
+  line-height: 1.25;
+}
+html.ph:root body .tvkph .nb span:empty {
+  display: none;
+}
+html.ph:root body .tvkph .wtap {
+  color: #2a2d3a;
+  opacity: 1;
+  background: #fff;
+  border-radius: 99px;
+  padding: 2px 12px;
+  width: fit-content;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+html.ph:root body .tvkph .kwf .mtr {
+  background: #fff;
+  box-shadow: 0 0 0 2px #f7b6d2;
+}
+html.ph:root body .tvkph .kwf .mk {
+  background: #f2559a;
+}
+html.ph:root body .tvkph .kwf .mz {
+  background: #f7b6d2;
+}
+html.ph:root body .tvkph .tvkstart {
+  background: #ffeff6f5;
+}
+html.ph:root body .tvkph .tvkstart b {
+  color: #2a2d3a;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.ph:root body .tvkph .tvkstart span {
+  color: #2a2d3a;
+}
+html.ph:root body .tvkph .tvkstart .link {
+  color: #c2337a;
+}
+html.tv:root body .tvkh .kcl {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  text-shadow: none !important;
+  font-family: Fredoka, sans-serif !important;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 0.3vh #f7b6d2,
+    0 0.5vh 1.2vh rgba(60, 20, 50, 0.18);
+}
+html.tv:root body .tvkh .kcl :is(span, b) {
+  color: #2a2d3a;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+html.tv:root body .tvkh .kcl b {
+  display: inline-block;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+html.tv:root body .tvkh .kcl b::first-letter {
+  text-transform: uppercase;
+}
+html.tv:root body .tvkh .kcl b.last {
+  color: #c2337a;
+}
 
 /* (uni44) */
-html.tv:root body .qbhike{background:#fff!important;box-shadow:0 8px 0 rgba(60,20,50,.18)!important}
-html.tv:root body .qbhike span{color:#C2337A!important;text-transform:none;letter-spacing:0;font-weight:600}html.tv:root body .qbhike span::first-letter{text-transform:uppercase}html.tv:root body .qbhike span b{color:#2A2D3A!important;font-family:Fredoka,sans-serif;font-weight:700}
-html.ph:root body .islph{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB);color:#2A2D3A}
-html.ph:root body .islph :is(.itop .pill,.imenu button,.ichips button:not(.dark),.iturn button){background:#fff;color:#2A2D3A}html.ph:root body .islph .ichips button.dark{background:#2A2D3A}html.ph:root body .islph .iturn button{color:#C2337A}
-html.ph:root body .islph .joy{background:#ffffffb0;box-shadow:inset 0 0 0 3px #F7B6D2}html.ph:root body .islph .joy b{background:#2A2D3A;box-shadow:0 5px 0 #15171f}html.ph:root body .islph .ihint{color:#C2337A}
-html.ph:root body .islph .itop{left:calc(66px + env(safe-area-inset-left))}
-html.ph:root body .advpad{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB);color:#2A2D3A}html.ph:root body .advpad :is(.advhd,.advhd b,.advhd em,.advstk small){color:#2A2D3A;text-shadow:none}html.ph:root body .advrot{background:#FFEFF6;color:#2A2D3A;font-weight:700}
-html.ph:root body .advstk .ring{background:#ffffffb0;border-color:#F7B6D2}html.ph:root body .advb{box-shadow:0 6px 0 #2a2d3a26,inset 0 -6px 0 #0002}
-html.tv:root body .advpl.advpl{background:#fff!important;color:#2A2D3A;box-shadow:0 .4vh 1.2vh rgba(60,20,50,.2)}html.tv:root body .advpl .nm{color:#2A2D3A;font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .advpl .tl{color:#C2337A!important}html.tv:root body .advpl.on{box-shadow:0 0 0 6px #F2559A!important}
-html.tv:root body .advtop .tk{background:#fff!important;color:#2A2D3A!important;font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .advtop .ch{background:#fff;color:#2A2D3A}
-html.tv:root body .advcp{background:#fff!important;color:#2A2D3A!important;font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .advcp small{color:#C2337A!important}
-html.tv:root body .advset .how>div{background:#FFE3EF!important;color:#2A2D3A!important}html.tv:root body .advset *{text-transform:none!important;letter-spacing:0!important}html.ph:root body .advstk small{display:none}html.tv:root body .advset .how b{color:#C2337A!important}
-
+html.tv:root body .qbhike {
+  background: #fff !important;
+  box-shadow: 0 8px 0 rgba(60, 20, 50, 0.18) !important;
+}
+html.tv:root body .qbhike span {
+  color: #c2337a !important;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+html.tv:root body .qbhike span::first-letter {
+  text-transform: uppercase;
+}
+html.tv:root body .qbhike span b {
+  color: #2a2d3a !important;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.ph:root body .islph {
+  background: radial-gradient(120% 90% at 50% 0%, #fff3f8, #ffdceb);
+  color: #2a2d3a;
+}
+html.ph:root body .islph :is(.itop .pill, .imenu button, .ichips button:not(.dark), .iturn button) {
+  background: #fff;
+  color: #2a2d3a;
+}
+html.ph:root body .islph .ichips button.dark {
+  background: #2a2d3a;
+}
+html.ph:root body .islph .iturn button {
+  color: #c2337a;
+}
+html.ph:root body .islph .joy {
+  background: #ffffffb0;
+  box-shadow: inset 0 0 0 3px #f7b6d2;
+}
+html.ph:root body .islph .joy b {
+  background: #2a2d3a;
+  box-shadow: 0 5px 0 #15171f;
+}
+html.ph:root body .islph .ihint {
+  color: #c2337a;
+}
+html.ph:root body .islph .itop {
+  left: calc(66px + env(safe-area-inset-left));
+}
+html.ph:root body .advpad {
+  background: radial-gradient(120% 90% at 50% 0%, #fff3f8, #ffdceb);
+  color: #2a2d3a;
+}
+html.ph:root body .advpad :is(.advhd, .advhd b, .advhd em, .advstk small) {
+  color: #2a2d3a;
+  text-shadow: none;
+}
+html.ph:root body .advrot {
+  background: #ffeff6;
+  color: #2a2d3a;
+  font-weight: 700;
+}
+html.ph:root body .advstk .ring {
+  background: #ffffffb0;
+  border-color: #f7b6d2;
+}
+html.ph:root body .advb {
+  box-shadow:
+    0 6px 0 #2a2d3a26,
+    inset 0 -6px 0 #0002;
+}
+html.tv:root body .advpl.advpl {
+  background: #fff !important;
+  color: #2a2d3a;
+  box-shadow: 0 0.4vh 1.2vh rgba(60, 20, 50, 0.2);
+}
+html.tv:root body .advpl .nm {
+  color: #2a2d3a;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body .advpl .tl {
+  color: #c2337a !important;
+}
+html.tv:root body .advpl.on {
+  box-shadow: 0 0 0 6px #f2559a !important;
+}
+html.tv:root body .advtop .tk {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body .advtop .ch {
+  background: #fff;
+  color: #2a2d3a;
+}
+html.tv:root body .advcp {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body .advcp small {
+  color: #c2337a !important;
+}
+html.tv:root body .advset .how > div {
+  background: #ffe3ef !important;
+  color: #2a2d3a !important;
+}
+html.tv:root body .advset * {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html.ph:root body .advstk small {
+  display: none;
+}
+html.tv:root body .advset .how b {
+  color: #c2337a !important;
+}
 
 /* (uni45) */
-html.tv:root body .tvkroot{background:radial-gradient(120% 90% at 50% 0%,#FFF3F8,#FFDCEB)}html.tv:root body .tvkload{color:#C2337A;font-family:Fredoka,sans-serif;font-weight:700}
-html.tv:root body .tvkres:not([hidden]){background:linear-gradient(#FFF3F8f5,#FFDCEBf5);color:#2A2D3A}html.tv:root body .tvkres .tvkban{background:#fff!important;border-color:#F2559A;color:#C2337A!important;font-family:Fredoka,sans-serif;font-weight:700;letter-spacing:0;transform:none;box-shadow:0 .8vh 0 rgba(194,58,120,.18)}
-html.tv:root body .tvkres .tvkrow{background:#fff!important;color:#2A2D3A!important}html.tv:root body .tvkres .tvkrow.h{box-shadow:0 0 0 .4vh #F2559A,0 .7vh 0 rgba(194,58,120,.16)!important}html.tv:root body .tvkres .tvkrow i{border-color:#F7B6D2}html.tv:root body .tvkres :is(.tvkrow b,.tvkrow .pt){font-family:Fredoka,sans-serif;font-weight:700}html.tv:root body .tvkres .tvkfoot{color:#2A2D3A;opacity:1}
-html.tv:root body .bgover{background:linear-gradient(#FFF3F8f7,#FFDCEBf7);color:#2A2D3A}html.tv:root body .bgover h1{color:#F2559A;-webkit-text-stroke:12px #fff;font-family:Fredoka,sans-serif;font-weight:700;filter:drop-shadow(0 6px 0 rgba(194,58,120,.2))}html.tv:root body .bgover .tbl div{background:#fff;color:#2A2D3A;box-shadow:0 0 0 3px #F7B6D2}html.tv:root body .bgover .tbl span{color:#F2A81D!important}
-html.ph:root body .lcpad{background:#fff}html.ph:root body .lcpad .aim{border-color:#F7B6D2}html.ph:root body .lcpad .aim i:not(.on){background:#2a2d3a55}html.ph:root body .lcpad .hint{color:#2A2D3A;opacity:.8;font-weight:600}
-html.tv:root body .lccount small{background:#fff;color:#2A2D3A}
+html.tv:root body .tvkroot {
+  background: radial-gradient(120% 90% at 50% 0%, #fff3f8, #ffdceb);
+}
+html.tv:root body .tvkload {
+  color: #c2337a;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body .tvkres:not([hidden]) {
+  background: linear-gradient(#fff3f8f5, #ffdcebf5);
+  color: #2a2d3a;
+}
+html.tv:root body .tvkres .tvkban {
+  background: #fff !important;
+  border-color: #f2559a;
+  color: #c2337a !important;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  transform: none;
+  box-shadow: 0 0.8vh 0 rgba(194, 58, 120, 0.18);
+}
+html.tv:root body .tvkres .tvkrow {
+  background: #fff !important;
+  color: #2a2d3a !important;
+}
+html.tv:root body .tvkres .tvkrow.h {
+  box-shadow:
+    0 0 0 0.4vh #f2559a,
+    0 0.7vh 0 rgba(194, 58, 120, 0.16) !important;
+}
+html.tv:root body .tvkres .tvkrow i {
+  border-color: #f7b6d2;
+}
+html.tv:root body .tvkres :is(.tvkrow b, .tvkrow .pt) {
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+}
+html.tv:root body .tvkres .tvkfoot {
+  color: #2a2d3a;
+  opacity: 1;
+}
+html.tv:root body .bgover {
+  background: linear-gradient(#fff3f8f7, #ffdcebf7);
+  color: #2a2d3a;
+}
+html.tv:root body .bgover h1 {
+  color: #f2559a;
+  -webkit-text-stroke: 12px #fff;
+  font-family: Fredoka, sans-serif;
+  font-weight: 700;
+  filter: drop-shadow(0 6px 0 rgba(194, 58, 120, 0.2));
+}
+html.tv:root body .bgover .tbl div {
+  background: #fff;
+  color: #2a2d3a;
+  box-shadow: 0 0 0 3px #f7b6d2;
+}
+html.tv:root body .bgover .tbl span {
+  color: #f2a81d !important;
+}
+html.ph:root body .lcpad {
+  background: #fff;
+}
+html.ph:root body .lcpad .aim {
+  border-color: #f7b6d2;
+}
+html.ph:root body .lcpad .aim i:not(.on) {
+  background: #2a2d3a55;
+}
+html.ph:root body .lcpad .hint {
+  color: #2a2d3a;
+  opacity: 0.8;
+  font-weight: 600;
+}
+html.tv:root body .lccount small {
+  background: #fff;
+  color: #2a2d3a;
+}
 
+html:root:root body .hdballs i.out {
+  background: #d9dce6 !important;
+  color: #2a2d3a !important;
+  font-size: 17px;
+}
+html:root:root body .bwf i {
+  color: #5a5d6b !important;
+  font-size: 15px;
+}
 
-html:root:root body .hdballs i.out{background:#D9DCE6!important;color:#2A2D3A!important;font-size:17px}html:root:root body .bwf i{color:#5A5D6B!important;font-size:15px}
-
-html:root:root body .opph>p.hs{color:#2A2D3A!important;opacity:1;text-align:center;font-weight:700}
+html:root:root body .opph > p.hs {
+  color: #2a2d3a !important;
+  opacity: 1;
+  text-align: center;
+  font-weight: 700;
+}
 /* Sea Battle with 5: every ship of a fleet on one line */
-html.tv .secard:nth-child(5) .se-trk,html.tv .secard:has(~.secard:nth-child(5)) .se-trk{flex-wrap:nowrap;gap:3px 4px;--th:21px}
+html.tv .secard:nth-child(5) .se-trk,
+html.tv .secard:has(~ .secard:nth-child(5)) .se-trk {
+  flex-wrap: nowrap;
+  gap: 3px 4px;
+  --th: 21px;
+}
 
 /* Who Stole Christmas on one phone (from the big screen's look/games/mystery.css) */
 /* Who Stole Christmas: player names were dark on the dark board */
@@ -1025,7 +3489,10 @@ html.tv .town .myenv {
   box-shadow: 0 0.3rem 0.8rem rgba(60, 10, 40, 0.3);
 }
 .myenv u b {
-  font: 700 3.6rem/1 'Lavi Display', Fredoka, sans-serif;
+  font:
+    700 3.6rem/1 'Lavi Display',
+    Fredoka,
+    sans-serif;
   color: #fff;
   text-shadow: 0 0.2rem 0 #a81a3d;
 }
@@ -1033,7 +3500,10 @@ html.tv .town .myenv {
   position: relative;
   z-index: 2;
   padding-bottom: 0.7rem;
-  font: 600 1.7rem/1 'Lavi Display', Fredoka, sans-serif;
+  font:
+    600 1.7rem/1 'Lavi Display',
+    Fredoka,
+    sans-serif;
   color: #fff;
 }
 .myenv.open > div {
@@ -1267,4 +3737,10 @@ html.ph .mywimg img {
 html.ph .mywalk .btn small {
   display: block;
   margin: 2px 0 0;
+}
+/* Start and Play are the same pink as in the rest of the app */
+html.ph.ph body .btn.pink.pink.pink:not(:disabled) {
+  border-color: #c93a80 !important;
+  background: #c93a80 !important;
+  color: #fff !important;
 }

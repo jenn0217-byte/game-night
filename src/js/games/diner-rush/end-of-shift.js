@@ -1,163 +1,156 @@
 /* Diner Rush: the chalkboard, the pop-ups and the end of the shift */
 /* Diner Dash: chalkboard level card, thieves use the aisles, calmer pop-ups, stop button by the level tag */
-{
-  const c0 = window.dinerCard;
-  window.dinerCard = (c, S, W, t, hint) => {
-    const G = window.GameArt || {};
-    if (!G.dn_board) return c0(c, S, W, t, hint);
-    const cf = S.cfg || {},
-      R = REST[cf.r || 0],
-      nw = NEWS[cf.lv],
-      cx = W / 2 + 7,
-      bw = 80,
-      bh = (bw * 507) / 432,
-      top = 99 - bh;
-    c.fillStyle = 'rgba(20,14,26,.62)';
-    c.fillRect(-60, 0, W + 120, 100);
-    spr(c, 'dn_board', cx, 99, bw);
-    c.save();
-    c.translate(cx - 2.2, top + bh * 0.455);
-    c.transform(1, 0.05, -0.1, 1, 0, 0);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = dnF(2.5, 900);
-    c.fillStyle = '#F6D98A';
-    c.fillText(R.name.toUpperCase() + (cf.co ? ' · TOGETHER' : ''), 0, -25.5);
-    c.font = dnF(7.4, 900);
+
+window.dinerCard = (c, S, W, t, hint) => {
+  const G = window.GameArt || {};
+  if (!G.dn_board) return window.dinerPlainCard(c, S, W, t, hint);
+  const cf = S.cfg || {},
+    R = REST[cf.r || 0],
+    nw = NEWS[cf.lv],
+    cx = W / 2 + 7,
+    bw = 80,
+    bh = (bw * 507) / 432,
+    top = 99 - bh;
+  c.fillStyle = 'rgba(20,14,26,.62)';
+  c.fillRect(-60, 0, W + 120, 100);
+  spr(c, 'dn_board', cx, 99, bw);
+  c.save();
+  c.translate(cx - 2.2, top + bh * 0.455);
+  c.transform(1, 0.05, -0.1, 1, 0, 0);
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = dnF(2.5, 900);
+  c.fillStyle = '#F6D98A';
+  c.fillText(R.name.toUpperCase() + (cf.co ? ' · TOGETHER' : ''), 0, -25.5);
+  c.font = dnF(7.4, 900);
+  c.fillStyle = '#fff';
+  c.fillText('LEVEL ' + ((cf.k || 0) + 1), 0, -18);
+  c.strokeStyle = 'rgba(255,255,255,.45)';
+  c.lineWidth = 0.35;
+  c.setLineDash([1.4, 1]);
+  c.beginPath();
+  c.moveTo(-17, -12.6);
+  c.lineTo(17, -12.6);
+  c.stroke();
+  c.setLineDash([]);
+  let y = -8.4;
+  if (cf.kind) {
+    c.font = dnF(2.3, 900);
+    c.fillStyle = cf.kind === 'rush' ? '#FF8A7A' : '#C9A6FF';
+    c.fillText(
+      cf.kind === 'fin'
+        ? 'FINALE · THE BIGGEST SHIFT'
+        : cf.kind === 'rush'
+          ? 'RUSH HOUR · SHORT AND BUSY'
+          : 'GRAND NIGHT · A LONG SHIFT',
+      0,
+      y,
+    );
+    y += 4.6;
+  }
+  [cf.goal, cf.g2, cf.expert].forEach((g, k) => {
+    for (let j = 0; j < 3; j++)
+      star5(c, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUDT.gold : 'rgba(255,255,255,.16)', null, 0);
+    c.font = dnF(4, 900);
     c.fillStyle = '#fff';
-    c.fillText('LEVEL ' + ((cf.k || 0) + 1), 0, -18);
-    c.strokeStyle = 'rgba(255,255,255,.45)';
-    c.lineWidth = 0.35;
-    c.setLineDash([1.4, 1]);
-    c.beginPath();
-    c.moveTo(-17, -12.6);
-    c.lineTo(17, -12.6);
-    c.stroke();
-    c.setLineDash([]);
-    let y = -8.4;
-    if (cf.kind) {
-      c.font = dnF(2.3, 900);
-      c.fillStyle = cf.kind === 'rush' ? '#FF8A7A' : '#C9A6FF';
-      c.fillText(
-        cf.kind === 'fin'
-          ? 'FINALE · THE BIGGEST SHIFT'
-          : cf.kind === 'rush'
-            ? 'RUSH HOUR · SHORT AND BUSY'
-            : 'GRAND NIGHT · A LONG SHIFT',
-        0,
-        y,
-      );
-      y += 4.6;
-    }
-    [cf.goal, cf.g2, cf.expert].forEach((g, k) => {
-      for (let j = 0; j < 3; j++)
-        star5(c, -13 + (j - 1) * 4.4, y, 1.9, j <= k ? HUDT.gold : 'rgba(255,255,255,.16)', null, 0);
-      c.font = dnF(4, 900);
-      c.fillStyle = '#fff';
-      c.textAlign = 'right';
-      c.fillText(g.toLocaleString(), 17, y + 0.2);
-      c.textAlign = 'center';
-      y += 6.3;
-    });
-    if (nw) {
-      y += 0.6;
-      c.font = dnF(2, 900);
-      c.fillStyle = '#FFD21F';
-      c.fillText('NEW', 0, y);
-      y += 3.6;
-      c.font = dnF(2.5, 900);
-      c.fillStyle = '#FFF1B8';
-      const ws = nw.split(' '),
-        lines = [];
-      let ln = '';
-      ws.forEach(w => {
-        const q = ln ? ln + ' ' + w : w;
-        if (c.measureText(q).width > 35 && ln) {
-          lines.push(ln);
-          ln = w;
-        } else ln = q;
-      });
-      if (ln) lines.push(ln);
-      lines.slice(0, 4).forEach((l, i) => c.fillText(l, 0, y + i * 3.4));
-    }
-    c.restore();
+    c.textAlign = 'right';
+    c.fillText(g.toLocaleString(), 17, y + 0.2);
     c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
-    const w = Math.min(W - 30, c.measureText(hint).width + 12),
-      p = 1 + 0.025 * Math.sin(t / 240);
-    c.save();
-    c.translate(cx - 3, 91.5);
-    c.scale(p, p);
-    c.fillStyle = '#C99A00';
-    c.beginPath();
-    c.roundRect(-w / 2, -3.3, w, 8.4, 4.2);
-    c.fill();
-    c.fillStyle = '#FFD400';
-    c.strokeStyle = HUDT.ink;
-    c.lineWidth = 0.6;
-    c.beginPath();
-    c.roundRect(-w / 2, -4.2, w, 8.4, 4.2);
-    c.fill();
-    c.stroke();
-    c.fillStyle = HUDT.ink;
-    c.fillText(hint, 0, 0.1);
-    c.restore();
-    hostAt(c, 'wave', cx - bw / 2 - 9, 99, 30);
-  };
-}
-/* pop-ups: ones that would land on top of each other stack upward */
-{
-  const p0 = window.dnPop;
-  window.dnPop = (S, s, x, y, col, big) => {
-    const n = performance.now();
-    (S.dp || []).forEach(f => {
-      if (n - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
+    y += 6.3;
+  });
+  if (nw) {
+    y += 0.6;
+    c.font = dnF(2, 900);
+    c.fillStyle = '#FFD21F';
+    c.fillText('NEW', 0, y);
+    y += 3.6;
+    c.font = dnF(2.5, 900);
+    c.fillStyle = '#FFF1B8';
+    const ws = nw.split(' '),
+      lines = [];
+    let ln = '';
+    ws.forEach(w => {
+      const q = ln ? ln + ' ' + w : w;
+      if (c.measureText(q).width > 35 && ln) {
+        lines.push(ln);
+        ln = w;
+      } else ln = q;
     });
-    p0(S, s, x, y, col, big);
-  };
-}
+    if (ln) lines.push(ln);
+    lines.slice(0, 4).forEach((l, i) => c.fillText(l, 0, y + i * 3.4));
+  }
+  c.restore();
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.font = dnF(hint.length > 26 ? 2.7 : 3.4, 900);
+  const w = Math.min(W - 30, c.measureText(hint).width + 12),
+    p = 1 + 0.025 * Math.sin(t / 240);
+  c.save();
+  c.translate(cx - 3, 91.5);
+  c.scale(p, p);
+  c.fillStyle = '#C99A00';
+  c.beginPath();
+  c.roundRect(-w / 2, -3.3, w, 8.4, 4.2);
+  c.fill();
+  c.fillStyle = '#FFD400';
+  c.strokeStyle = HUDT.ink;
+  c.lineWidth = 0.6;
+  c.beginPath();
+  c.roundRect(-w / 2, -4.2, w, 8.4, 4.2);
+  c.fill();
+  c.stroke();
+  c.fillStyle = HUDT.ink;
+  c.fillText(hint, 0, 0.1);
+  c.restore();
+  hostAt(c, 'wave', cx - bw / 2 - 9, 99, 30);
+};
+
+/* pop-ups: ones that would land on top of each other stack upward */
+
+window.dnPop = (S, s, x, y, col, big) => {
+  const n = performance.now();
+  (S.dp || []).forEach(f => {
+    if (n - f.t < 700 && Math.abs(f.x - x) < 30 && Math.abs(f.y - y) < 6) y = Math.min(y, f.y - 7);
+  });
+  window.dnPopForBoth(S, s, x, y, col, big);
+};
+
 /* stop button sits under the level tag, clear of the line */
-{
-  const h0 = window.dinerHud;
-  window.dinerHud = (c, S, L, W, t) => {
-    h0(c, S, L, W, t);
-    const b = document.querySelector('.cpmenu');
-    if (!b) return;
-    const G = geo(S),
-      cv = c.canvas;
-    if (G.full) {
-      const u = innerHeight / 100,
-        k = 'f' + Math.round(u * 10) + '_' + Math.round(G.ox);
-      if (b.dataset.dish !== k) {
-        b.dataset.dish = k;
-        b.style.position = 'fixed';
-        b.style.zIndex = '60';
-        b.style.transform = 'none';
-        b.style.right = 'auto';
-        b.style.left = ((G.ox || 0) + 2.4) * u + 'px';
-        b.style.top = 15 * u + 'px';
-      }
-    } else {
-      const u = cv.clientWidth / 100,
-        k = 'r' + Math.round(u * 10);
-      if (b.dataset.dish !== k) {
-        b.dataset.dish = k;
-        b.style.transform = 'rotate(90deg)';
-        b.style.left = 'auto';
-        b.style.right = 15 * u + 'px';
-        b.style.top = 2.6 * u + 'px';
-      }
+
+window.dinerHudByPause = (c, S, L, W, t) => {
+  window.dinerClockAndScore(c, S, L, W, t);
+  const b = document.querySelector('.cpmenu');
+  if (!b) return;
+  const G = geo(S),
+    cv = c.canvas;
+  if (G.full) {
+    const u = innerHeight / 100,
+      k = 'f' + Math.round(u * 10) + '_' + Math.round(G.ox);
+    if (b.dataset.dish !== k) {
+      b.dataset.dish = k;
+      b.style.position = 'fixed';
+      b.style.zIndex = '60';
+      b.style.transform = 'none';
+      b.style.right = 'auto';
+      b.style.left = ((G.ox || 0) + 2.4) * u + 'px';
+      b.style.top = 15 * u + 'px';
     }
-  };
-}
+  } else {
+    const u = cv.clientWidth / 100,
+      k = 'r' + Math.round(u * 10);
+    if (b.dataset.dish !== k) {
+      b.dataset.dish = k;
+      b.style.transform = 'rotate(90deg)';
+      b.style.left = 'auto';
+      b.style.right = 15 * u + 'px';
+      b.style.top = 2.6 * u + 'px';
+    }
+  }
+};
 
 /* Diner Dash: an end-of-shift card you act on, eased pop-ups, a walking waitress */
 {
-  const st0 = D.step,
-    dn0 = D.down,
-    ov0 = window.dinerOverlay,
-    AEND = 1100;
+  const AEND = 1100;
   const easeB = e => {
       e = Math.max(0, Math.min(1, e));
       const k = 1.70158;
@@ -170,7 +163,7 @@
       S.t -= dt;
       return;
     }
-    st0.call(this, S, dt);
+    D.stepShift(S, dt);
     if (
       S.over &&
       !S.net &&
@@ -285,7 +278,7 @@
       G.diner.act('diner-quit', t, g);
       return;
     }
-    if (S.phase !== 'end') return dn0.call(this, S, p0);
+    if (S.phase !== 'end') return D.tapWithRipple(S, p0);
     const e = performance.now() - S.endAt;
     if (e < AEND) {
       S.endAt = performance.now() - AEND;
@@ -585,12 +578,12 @@
         c.translate(W / 2, 50);
         c.scale(k, k);
         c.translate(-W / 2, -50);
-        ov0(c, S, W, t);
+        window.dinerRushSigns(c, S, W, t);
         c.restore();
         return;
       }
     }
-    return ov0(c, S, W, t);
+    return window.dinerRushSigns(c, S, W, t);
   };
   /* the menu button pauses the shift instead of throwing it away */
   {
@@ -637,17 +630,16 @@
     };
   }
   /* a bigger menu button (44 px) */
-  {
-    const h0 = window.dinerHud;
-    window.dinerHud = (c, S, L, W, t) => {
-      h0(c, S, L, W, t);
-      const b = document.querySelector('.cpmenu');
-      if (b && b.style.width !== '44px') {
-        b.style.width = '44px';
-        b.style.height = '44px';
-      }
-    };
-  }
+
+  window.dinerHud = (c, S, L, W, t) => {
+    window.dinerHudByPause(c, S, L, W, t);
+    const b = document.querySelector('.cpmenu');
+    if (b && b.style.width !== '44px') {
+      b.style.width = '44px';
+      b.style.height = '44px';
+    }
+  };
+
   /* groups walk from the line to their table instead of popping into the chairs */
   window.dinerWalkIn = (c, S, T, i, x, y, t, draw0) => {
     const ne = T.no ? (performance.now() - T.no) / 260 : 2,
@@ -695,8 +687,30 @@ const dnImpact = k => {
   if (document.getElementById('dn44')) return;
   const st = document.createElement('style');
   st.id = 'dn44';
-  st.textContent =
-    '#view [data-act="diner-back"],#view [data-act="diner-buy"],#view [data-act="diner-rest"],#view [data-act="diner-levels"]{min-height:44px;min-width:44px}@keyframes dnNo{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#view .dnno{animation:dnNo .18s ease-out 2}';
+  st.textContent = `
+      #view [data-act="diner-back"],
+      #view [data-act="diner-buy"],
+      #view [data-act="diner-rest"],
+      #view [data-act="diner-levels"] {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      @keyframes dnNo {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-4px);
+        }
+        75% {
+          transform: translateX(4px);
+        }
+      }
+      #view .dnno {
+        animation: dnNo 0.18s ease-out 2;
+      }
+    `;
   (document.head || document.documentElement).appendChild(st);
   document.addEventListener(
     'pointerdown',

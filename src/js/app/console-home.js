@@ -11,7 +11,6 @@ const HCI = {
   bell: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a3 3 0 0 1 3 3v1.5c6 1.5 9.5 6.5 9.5 13V30l4 6H7.5l4-6v-7.5c0-6.5 3.5-11.5 9.5-13V8a3 3 0 0 1 3-3z" fill="#FFC21A"/><path d="M17 22c0-4 2-6.5 5-7.5" fill="none" stroke="#FFE9A8" stroke-width="3" stroke-linecap="round"/><path d="M19 38a5 5 0 0 0 10 0z" fill="#E09A00"/></svg>',
   star: '<svg viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="hcs1" x2="0" y2="1"><stop stop-color="#FF8CC0"/><stop offset="1" stop-color="#C2307A"/></linearGradient><linearGradient id="hcs2" x2="0" y2="1"><stop stop-color="#FFE680"/><stop offset="1" stop-color="#FFB400"/></linearGradient></defs><rect x="1" y="1" width="36" height="36" rx="9" fill="url(#hcs1)"/><circle cx="8" cy="9" r="1.4" fill="#fff"/><circle cx="31" cy="28" r="1.6" fill="#fff"/><path d="M30 5l1 2.5L33.5 8.5 31 9.5 30 12l-1-2.5-2.5-1 2.5-1z" fill="#fff"/><path d="M19 7.5l3.6 7.4 8 1.1-5.9 5.6 1.5 8L19 25.7l-7.2 3.9 1.5-8L7.4 16l8-1.1z" fill="url(#hcs2)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.5 11.5l-2 4.5-5 .8" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   az: '<svg viewBox="0 0 38 38" aria-hidden="true"><defs><linearGradient id="hca1" x2="0" y2="1"><stop stop-color="#6FD0FF"/><stop offset="1" stop-color="#2B7BE8"/></linearGradient></defs><rect x="1" y="1" width="36" height="36" rx="9" fill="url(#hca1)"/><path d="M1 27h36v1a9 9 0 0 1-9 9H10a9 9 0 0 1-9-9z" fill="#1F5FBE"/><g transform="rotate(-7 13 20)"><rect x="4.5" y="12" width="15" height="17" rx="3.5" fill="#D88A00"/><rect x="4.5" y="10" width="15" height="16" rx="3.5" fill="#FFC21A"/><path d="M8.8 22l3.2-8 3.2 8M9.9 19.5h4.2" fill="none" stroke="#6B3F00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(6 26 20)"><rect x="19" y="14" width="15" height="17" rx="3.5" fill="#B02468"/><rect x="19" y="12" width="15" height="16" rx="3.5" fill="#FF6DB0"/><path d="M23.5 16.2h6l-6 7.6h6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>',
-  week: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="24" width="13" height="17" rx="3" fill="#9FB4D8"/><rect x="31" y="29" width="13" height="12" rx="3" fill="#D9925B"/><rect x="16" y="15" width="16" height="26" rx="3" fill="#FFC21A"/><path d="M24 4l1.8 3.6 4 .6-2.9 2.8.7 4L24 13.1 20.4 15l.7-4-2.9-2.8 4-.6z" fill="#FF8A3D"/><path d="M22.5 23l2.5-1.5V31" fill="none" stroke="#8A5A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const hcDay = 864e5;
 /* the games in the big row, each with one line about it and what a tap does */
@@ -61,7 +60,8 @@ function hcItems(mine, wait, results) {
       nx = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
     add(g.type, {
       id: g.id,
-      tag: w === 'tie' ? 'Tie game' : w === me ? 'You won!' : w === other(me) ? 'You lost' : 'Finished',
+      tag:
+        w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : w === other(me) ? esc(nameOf(w)) + ' won!' : 'Finished',
       sub: `Finished ${gnAgo(g.updatedAt)}`,
       at: `data-act="open" data-id="${g.id}"`,
       go: nx ? `data-act="open" data-id="${nx.id}"` : `data-act="rematch" data-id="${g.id}"`,
@@ -121,19 +121,11 @@ function hcDock(oldN) {
     h += b(
       'data-act="chars"',
       `<span class="hc-face">${ava(me)}</span>`,
-      'My character',
+      'Character',
       window.chars && window.chars[me] ? '' : '!',
     );
   if (window.IslandGame) h += b('data-act="isl-open"', IslandGame.picture, 'Lavi Island');
   h += b('data-act="surprise"', HCI.dice, 'Surprise me');
-  const S = gnSt();
-  try {
-    const w = S && S.week();
-    if (w && w.list && w.list.length > 1)
-      h += b('data-act="tab" data-t="stats"', HCI.week, 'This week', w.list.some(x => x.w > 0) ? '#' + w.rank : '');
-  } catch (e) {
-    report(e);
-  }
   if (gnAlertCard()) h += b(`data-hcbell="1" aria-expanded="${!!ui.hcBell}"`, HCI.bell, 'Turn alerts', '!');
   if (oldN) h += b(`data-oldg="t" aria-expanded="${!!ui.oldgOpen}"`, HCI.old, 'Older games', oldN);
   return `<div class="hc-dock">${h}</div>`;
@@ -164,7 +156,7 @@ function hcGrid() {
         `<button class="${g === HC.g ? 'on' : ''}" data-hcg="${g}" aria-pressed="${g === HC.g}">${l}</button>`,
     )
     .join('')}</div><div class="hc-grid">${L.map(
-    k => `<button class="hc-t" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b></button>`,
+    k => `<button class="hc-t" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${titleOf(k)}</b>${tvTag(k)}</button>`,
   ).join('')}</div>`;
 }
 function hcHome({ mine, wait, old, hid, results, top }) {

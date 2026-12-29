@@ -112,18 +112,7 @@ function wSet(c) {
   gnSfx('tap');
   draw();
 }
-const WSO = [
-  'head',
-  'hair',
-  'face',
-  'cheek',
-  'ears',
-  'neck',
-  'back',
-  'body',
-  'legs',
-  'feet',
-]; /* 3D section grouped head to feet */
+const WSO = ['head', 'hair', 'face', 'cheek', 'ears', 'neck', 'back', 'body', 'legs', 'feet']; // 3D section grouped head to feet
 let ask = '';
 function card(i, s, fr) {
   const own = has(i, s),

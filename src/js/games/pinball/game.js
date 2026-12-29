@@ -17,7 +17,7 @@ function pbSegHit(b, s, r) {
 }
 arcDefine('pinball', {
   title: 'Pinball',
-  blurb: 'Flip, bump and light the stars. Three balls.',
+  blurb: 'Flip, finish goals, light the 4 stars for 2 balls at once.',
   c1: '#7B2CBF',
   c2: '#240046',
   icon: arcIco(
@@ -32,13 +32,6 @@ arcDefine('pinball', {
   if (!P || !(window.GameArt || {}).bg_pinball) return;
   const IMG = new Image();
   IMG.src = GameArt.bg_pinball;
-  P.rules = [
-    'Highest score wins',
-    'Tap the left half for the left flipper, the right half for the right one.',
-    'Pop bumpers are 100. Slingshots are 10.',
-    'Each light is 250. Light all four for 1,000 and a bigger multiplier.',
-    'You get three balls.',
-  ];
 })();
 
 /*
@@ -69,12 +62,6 @@ arcDefine('pinball', {
     { t: 'Loop the ball over the top', k: 'orbit', n: 1, b: 4000 },
     { t: 'Shoot the ball up a green arrow', k: 'ramp', n: 1, b: 3000 },
   ];
-  P.blurb = 'Flip, finish goals, light the 4 stars for 2 balls at once.';
-  try {
-    G.pinball.blurb = P.blurb;
-  } catch (e) {
-    report(e);
-  }
   P.how =
     'Pull down on the plunger and let go to launch (a quick tap launches too). Hold the left or right side to raise a flipper. Swipe up to nudge. The round target in the middle shows your goal, and the pieces to hit glow white. Light all 4 stars for 2-ball multiball. Shoot the green arrows to ride a ramp.';
   P.rules = [
@@ -226,7 +213,8 @@ arcDefine('pinball', {
   };
   P.step = function (S, dt) {
     S._pc += dt;
-    /* a goal never blocks the table: after 45 s of play it swaps for the next one */ if (!S.wait && S.bs.length) {
+    // a goal never blocks the table: after 45 s of play it swaps for the next one
+    if (!S.wait && S.bs.length) {
       if (S.mT == null) S.mT = S._pc;
       if (S._pc - S.mT > 45) {
         S.mi++;
@@ -492,20 +480,7 @@ arcDefine('pinball', {
     c.fill();
     c.globalAlpha = 1;
   };
-  const big = (c, t, x, y, s, col) => {
-    c.save();
-    c.font = mgFont(s, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    const w = c.measureText(t).width + s * 1.4;
-    c.fillStyle = 'rgba(12,8,30,.82)';
-    c.beginPath();
-    c.roundRect(x - w / 2, y - s * 0.95, w, s * 1.9, s * 0.95);
-    c.fill();
-    c.fillStyle = col;
-    c.fillText(t, x, y + s * 0.06);
-    c.restore();
-  };
+
   const starP = (c, x, y, r) => {
     c.beginPath();
     for (let j = 0; j < 10; j++) {
@@ -516,391 +491,7 @@ arcDefine('pinball', {
     c.closePath();
   };
   const spr = (q, d, w) => (q < 0 || q > d * 6 ? 0 : Math.exp(-q / d) * Math.cos(q * w));
-  P.draw = function (c, S, t) {
-    const nq = S.t - S.nudgeT;
-    c.save();
-    if (nq >= 0 && nq < 0.4) c.translate(0, -2.2 * Math.exp(-nq / 0.09) * Math.sin(nq * 30 + 0.6));
-    gnpin(c, S, t);
-    c.restore();
-  };
-  const gnpin = (c, S, t) => {
-    const G0 = P.geo(S),
-      H = S.H,
-      me_ = PCx(me);
-    if (IMG.complete && IMG.naturalWidth) c.drawImage(IMG, 0, 0, 100, H);
-    c.fillStyle = 'rgba(8,6,24,.3)';
-    c.fillRect(0, 0, 100, H);
-    /* the current goal's pieces pulse white so it is obvious what to hit */
-    {
-      const M = MI[S.mi % MI.length],
-        pu = 0.5 + 0.5 * Math.sin(t / 180);
-      c.save();
-      c.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.6 * pu) + ')';
-      c.lineWidth = 1.2 + pu;
-      c.lineCap = 'round';
-      if (M.k === 'bump')
-        G0.bump.forEach(([x, y, r]) => {
-          c.beginPath();
-          c.arc(x, y, r + 1.8 + pu * 1.2, 0, 7);
-          c.stroke();
-        });
-      if (M.k === 'ctr') {
-        const [x, y, r] = G0.ctr;
-        c.beginPath();
-        c.arc(x, y, r + 1.8 + pu * 1.2, 0, 7);
-        c.stroke();
-      }
-      if (M.k === 'star')
-        G0.stars.forEach(([x, y], k) => {
-          if (!S.stars[k]) {
-            c.beginPath();
-            c.arc(x, y, 6 + pu * 1.2, 0, 7);
-            c.stroke();
-          }
-        });
-      if (M.k === 'lane')
-        [
-          [12, H * 0.25],
-          [86.5, H * 0.25],
-        ].forEach(([x, y], k) => {
-          if (!S.lane[k]) {
-            c.beginPath();
-            c.ellipse(x, y, 5 + pu, 12 + pu * 1.5, 0, 0, 7);
-            c.stroke();
-          }
-        });
-      if (M.k === 'ramp')
-        [24, 76].forEach(x => {
-          c.beginPath();
-          c.arc(x, H * 0.37, 4.5 + pu * 1.2, 0, 7);
-          c.stroke();
-        });
-      if (M.k === 'sauc') {
-        c.beginPath();
-        c.arc(50, H * 0.36, 4.5 + pu * 1.2, 0, 7);
-        c.stroke();
-      }
-      if (M.k === 'orbit') {
-        c.beginPath();
-        c.arc(48.2, H * 0.2, 40, Math.PI * 1.08, Math.PI * 1.92);
-        c.stroke();
-      }
-      if (M.k === 'sling') {
-        c.lineWidth = 4 + pu * 2;
-        c.strokeStyle = 'rgba(255,255,255,' + (0.25 + 0.45 * pu) + ')';
-        G0.seg.forEach(s => {
-          if (!s[4]) return;
-          c.beginPath();
-          c.moveTo(s[0], s[1]);
-          c.lineTo(s[2], s[3]);
-          c.stroke();
-        });
-      }
-      c.restore();
-    }
-    /* real targets, bright */
-    G0.bump.forEach(([x, y, r0]) => {
-      const bq = S.hitB && S.hitB.x === x ? S.t - S.hitB.t : 9,
-        hit = bq < 0.18,
-        r = r0 * (1 + 0.17 * spr(bq, 0.1, 34));
-      if (bq < 0.36) {
-        const u = bq / 0.36,
-          e = 1 - (1 - u) * (1 - u);
-        c.save();
-        c.globalAlpha = 1 - u;
-        c.strokeStyle = '#FFF3B0';
-        c.lineWidth = 1.6 * (1 - u) + 0.3;
-        c.beginPath();
-        c.arc(x, y, r0 + 1 + e * 7, 0, 7);
-        c.stroke();
-        c.fillStyle = '#FFE08A';
-        for (let a = 0; a < 7; a++) {
-          const an = a * 0.898 + x;
-          c.beginPath();
-          c.arc(x + Math.cos(an) * (r0 + 2 + e * 9), y + Math.sin(an) * (r0 + 2 + e * 9), 0.95 * (1 - u) + 0.2, 0, 7);
-          c.fill();
-        }
-        c.restore();
-      }
-      glow(c, x, y, r * 1.7, 'rgba(255,200,90,1)', hit ? 0.95 : 0.35);
-      c.fillStyle = hit ? '#FFF3B0' : '#FF4D3D';
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
-      c.fillStyle = '#FFE08A';
-      c.beginPath();
-      c.arc(x, y, r * 0.62, 0, 7);
-      c.fill();
-      c.strokeStyle = '#fff';
-      c.lineWidth = 0.7;
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.stroke();
-      starP(c, x, y, r * 0.5);
-      c.fillStyle = '#FF8A00';
-      c.fill();
-    });
-    G0.seg.forEach(s => {
-      if (!s[4]) return;
-      const hit = S.hitS && S.hitS.s[0] === s[0] && S.t - S.hitS.t < 0.15;
-      c.strokeStyle = hit ? '#FFFFFF' : '#FF9F1C';
-      c.lineWidth = hit ? 2.4 : 1.6;
-      c.lineCap = 'round';
-      const bd = S.hitS && S.hitS.s[0] === s[0] ? spr(S.t - S.hitS.t, 0.09, 36) * 4.2 : 0,
-        sx = s[0] < 50 ? -1 : 1;
-      c.beginPath();
-      c.moveTo(s[0], s[1]);
-      c.quadraticCurveTo((s[0] + s[2]) / 2 - bd * sx * -1, (s[1] + s[3]) / 2 + Math.abs(bd) * 0.4, s[2], s[3]);
-      c.stroke();
-    });
-    /* lane lamps sit on the art's lane lights; the saucer sits on the art's red light */
-    [
-      [12, H * 0.19],
-      [87.5, H * 0.19],
-    ].forEach(([x, y], k) => {
-      const on = S.lane[k];
-      if (on) glow(c, x, y, 7, 'rgba(255,220,90,1)', 0.9);
-      c.fillStyle = on ? '#FFE14A' : 'rgba(255,255,255,.15)';
-      c.beginPath();
-      c.arc(x, y, 2.4, 0, 7);
-      c.fill();
-      c.strokeStyle = on ? '#fff' : '#FFD400';
-      c.lineWidth = 0.5;
-      c.stroke();
-    });
-    /* ramp mouths: green arrows on the art's metal rails */
-    [24, 76].forEach(x => {
-      const y = H * 0.37,
-        on = S.bs.some(b => b.ramp > 0 && (b.rk ? 76 : 24) === x);
-      glow(c, x, y, 6, 'rgba(120,255,120,1)', on ? 0.95 : 0.35);
-      c.fillStyle = on ? '#E9FFE0' : '#5BE07A';
-      c.strokeStyle = '#123A1A';
-      c.lineWidth = 0.5;
-      c.beginPath();
-      c.moveTo(x, y - 3.2);
-      c.lineTo(x + 2.6, y + 0.6);
-      c.lineTo(x + 1, y + 0.6);
-      c.lineTo(x + 1, y + 2.8);
-      c.lineTo(x - 1, y + 2.8);
-      c.lineTo(x - 1, y + 0.6);
-      c.lineTo(x - 2.6, y + 0.6);
-      c.closePath();
-      c.fill();
-      c.stroke();
-    });
-    /* center post while it is up */
-    if (S._pc - (S.postT == null ? -99 : S.postT) < 8 && !S.wait) {
-      const G1 = P.geo(S),
-        py = G1.fy + 8.6,
-        fade = Math.min(1, (8 - (S._pc - S.postT)) * 2);
-      c.save();
-      c.globalAlpha = fade;
-      glow(c, 50, py, 4, 'rgba(127,227,255,1)', 0.6);
-      c.fillStyle = '#DDE6F2';
-      c.strokeStyle = '#1A1430';
-      c.lineWidth = 0.5;
-      c.beginPath();
-      c.arc(50, py, 1.8, 0, 7);
-      c.fill();
-      c.stroke();
-      c.restore();
-    }
-    {
-      const hold = S.bs.some(b => b.hold > 0);
-      glow(c, 50, H * 0.36, 6.5, 'rgba(255,80,60,1)', hold ? 0.95 : 0.45);
-      c.fillStyle = '#2A0A10';
-      c.beginPath();
-      c.arc(50, H * 0.36, 2.9, 0, 7);
-      c.fill();
-      c.strokeStyle = hold ? '#fff' : '#FF5A3D';
-      c.lineWidth = 0.8;
-      c.stroke();
-    }
-    G0.stars.forEach(([x, y], k) => {
-      const on = S.stars[k];
-      if (on) glow(c, x, y, 8, 'rgba(255,230,90,1)', 0.85);
-      starP(c, x, y, 4.2);
-      c.fillStyle = on ? '#FFD400' : 'rgba(255,255,255,.08)';
-      c.fill();
-      c.strokeStyle = on ? '#fff' : '#FFD400';
-      c.lineWidth = 0.6;
-      c.stroke();
-    });
-    {
-      const [x, y, r0] = G0.ctr,
-        M = MI[S.mi % MI.length],
-        cq = S.t - (S.hitC == null ? -9 : S.hitC),
-        hit = cq < 0.2,
-        r = r0 * (1 + 0.14 * spr(cq, 0.11, 30));
-      glow(c, x, y, r * 2.2, 'rgba(120,220,255,1)', hit ? 0.95 : 0.45);
-      c.fillStyle = hit ? '#FFFFFF' : '#18C8FF';
-      c.beginPath();
-      c.arc(x, y, r, 0, 7);
-      c.fill();
-      c.fillStyle = '#0B2A48';
-      c.beginPath();
-      c.arc(x, y, r * 0.7, 0, 7);
-      c.fill();
-      c.save();
-      c.font = mgFont(3.2, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillStyle = '#fff';
-      c.fillText(`${S.mc}/${M.n}`, x, y + 0.2);
-      c.restore();
-      c.save();
-      c.font = mgFont(2.9, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      const tt = 'GOAL: ' + M.t.toUpperCase(),
-        w = c.measureText(tt).width + 4;
-      c.fillStyle = 'rgba(12,8,30,.85)';
-      c.beginPath();
-      c.roundRect(50 - w / 2, y + r0 + 2, w, 5.4, 2.7);
-      c.fill();
-      c.fillStyle = '#7FE3FF';
-      c.fillText(tt, 50, y + r0 + 4.8);
-      c.restore();
-    }
-    /* flippers in the player's colour */
-    for (const k of ['L', 'R']) {
-      const s = P.flipSeg(S, k, G0),
-        dx = s[2] - s[0],
-        dy = s[3] - s[1],
-        L = Math.hypot(dx, dy),
-        a = Math.atan2(dy, dx);
-      c.save();
-      c.translate(s[0], s[1]);
-      c.rotate(a);
-      c.fillStyle = 'rgba(0,0,0,.4)';
-      c.beginPath();
-      c.moveTo(0, -3.2 + 1);
-      c.lineTo(L, -1.4 + 1);
-      c.arc(L, 1, 1.4, -Math.PI / 2, Math.PI / 2);
-      c.lineTo(0, 3.2 + 1);
-      c.arc(0, 1, 3.2, Math.PI / 2, -Math.PI / 2);
-      c.fill();
-      c.fillStyle = '#FFFFFF';
-      c.strokeStyle = '#1A1430';
-      c.lineWidth = 0.6;
-      c.beginPath();
-      c.moveTo(0, -3.2);
-      c.lineTo(L, -1.4);
-      c.arc(L, 0, 1.4, -Math.PI / 2, Math.PI / 2);
-      c.lineTo(0, 3.2);
-      c.arc(0, 0, 3.2, Math.PI / 2, -Math.PI / 2);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.fillStyle = me_;
-      c.fillRect(3, -1.1, L - 5, 2.2);
-      c.fillStyle = '#FFD400';
-      c.beginPath();
-      c.arc(0, 0, 1.4, 0, 7);
-      c.fill();
-      c.restore();
-    }
-    /* plunger lane */
-    if (S.wait) {
-      const lx = 94.5,
-        k = S.pull ? S.pull.k : 0;
-      c.fillStyle = 'rgba(12,8,30,.85)';
-      c.beginPath();
-      c.roundRect(lx - 3.6, H * 0.5, 7.2, H * 0.46, 3.6);
-      c.fill();
-      const top = H * 0.53,
-        bot = H * 0.93,
-        hy = v => bot - (bot - top) * v;
-      c.fillStyle = 'rgba(43,182,115,.75)';
-      c.fillRect(lx - 2.6, hy(0.86), 5.2, hy(0.68) - hy(0.86));
-      c.fillStyle = '#FFD400';
-      c.fillRect(lx - 2.6, hy(k), 5.2, bot - hy(k));
-      c.strokeStyle = '#fff';
-      c.lineWidth = 0.4;
-      c.strokeRect(lx - 2.6, top, 5.2, bot - top);
-      const bx = lx + (k > 0.05 ? Math.sin(t / 17) * k * 0.35 : 0),
-        g = c.createRadialGradient(bx - 1, top - 5.1, 0.2, bx, top - 4, R);
-      g.addColorStop(0, '#fff');
-      g.addColorStop(1, '#B8BED0');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(bx, top - 4, R, 0, 7);
-      c.fill();
-      big(c, 'Pull down, let go', 46, H * 0.62, 3.8, '#FFD400');
-      if (S.ballN === 1 && !S.score) big(c, 'Then tap left or right to flip', 46, H * 0.62 + 6.5, 3.1, '#FFFFFF');
-    }
-    {
-      const lq = S._pc - (S.postT == null ? -9 : S.postT);
-      if (!S.wait && lq >= 0 && lq < 0.24) {
-        const u = lq / 0.24,
-          y1 = H * 0.5 - H * 0.4 * u;
-        c.save();
-        c.globalAlpha = 1 - u * 0.8;
-        const g = c.createLinearGradient(0, y1, 0, y1 + H * 0.24);
-        g.addColorStop(0, 'rgba(255,255,255,.95)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        c.fillStyle = g;
-        c.beginPath();
-        c.roundRect(94.5 - R * 0.8, y1, R * 1.6, H * 0.24, R * 0.8);
-        c.fill();
-        c.restore();
-      }
-    }
-    /* balls: big, bright, with a trail and shadow */
-    for (const b of S.bs) {
-      if (b.ramp > 0) continue;
-      b.tr.forEach(([x, y], i) => {
-        c.fillStyle = `rgba(255,255,255,${((i + 1) / b.tr.length) * 0.28})`;
-        c.beginPath();
-        c.arc(x, y, R * (0.5 + (i / b.tr.length) * 0.5), 0, 7);
-        c.fill();
-      });
-      c.fillStyle = 'rgba(0,0,0,.45)';
-      c.beginPath();
-      c.ellipse(b.x + 1.1, b.y + 1.5, R * 1.05, R * 0.85, 0, 0, 7);
-      c.fill();
-      glow(c, b.x, b.y, R * 2.4, me_, 0.55);
-      const g = c.createRadialGradient(b.x - 1.1, b.y - 1.2, 0.2, b.x, b.y, R);
-      g.addColorStop(0, '#FFFFFF');
-      g.addColorStop(0.45, '#F1F3F8');
-      g.addColorStop(1, '#9AA2B8');
-      c.fillStyle = g;
-      c.beginPath();
-      c.arc(b.x, b.y, R, 0, 7);
-      c.fill();
-      c.strokeStyle = '#fff';
-      c.lineWidth = 0.4;
-      c.stroke();
-    }
-    for (let i = 0; i < S.balls - 1; i++) {
-      const x = 10 + i * 6,
-        y = H - 4;
-      c.fillStyle = '#E8EAF2';
-      c.beginPath();
-      c.arc(x, y, 2, 0, 7);
-      c.fill();
-    }
-    if (!S.wait && S._pc - S.saveT < SAVE) {
-      const left = Math.ceil(SAVE - (S._pc - S.saveT));
-      big(c, 'BALL SAVE ' + left, 50, H * 0.965, 2.8, '#7FE3FF');
-    }
-    if (S.mult > 1) big(c, 'x' + S.mult, 88, H - 4.5, 3.4, '#FFD400');
-    const M = S.msg;
-    if (M && S.t - M.t < 1.8) {
-      const a = S.t - M.t;
-      c.save();
-      c.globalAlpha = Math.min(1, a * 12, (1.8 - a) * 3);
-      {
-        const k = 1 - 0.45 * Math.exp(-a / 0.07) * Math.cos(a * 22);
-        c.translate(50, H * 0.38);
-        c.scale(k, k);
-        c.translate(-50, -H * 0.38);
-      }
-      big(c, M.txt, 50, H * 0.38, 6.4, M.col);
-      if (M.sub) big(c, M.sub, 50, H * 0.38 + 10, 3.6, '#FFFFFF');
-      c.restore();
-    }
-  };
+
   /*
    * Pinball: a drawn space table whose walls, bars and ramps are where the ball really hits them;
    * tubes you can see the ball ride. Same rules.
@@ -968,7 +559,8 @@ arcDefine('pinball', {
       g.addColorStop(1, '#D9508F');
       c.fillStyle = g;
       c.fillRect(0, 0, 100, H);
-      /* the launch lane on the right */ c.fillStyle = '#8E2F68';
+      // the launch lane on the right
+      c.fillStyle = '#8E2F68';
       c.beginPath();
       c.roundRect(91, H * 0.06, 7.2, H * 0.92, 3.6);
       c.fill();
@@ -1044,7 +636,8 @@ arcDefine('pinball', {
       orb(c, 27, H * 0.485, 4, '#E2D2FF', '#8C67DA');
       orb(c, 38.5, H * 0.62, 2.4, '#C6FFE4', '#3FB08A');
       c.globalAlpha = 1;
-      /* rays from the centre target */ c.save();
+      // rays from the centre target
+      c.save();
       c.translate(50, H * 0.5);
       for (let i = 0; i < 16; i++) {
         c.rotate(Math.PI / 8);
@@ -1208,7 +801,8 @@ arcDefine('pinball', {
         c.stroke();
       }
       c.restore();
-      /* saucer */ {
+      // saucer
+      {
         const hold = S.bs.some(b => b.hold > 0);
         glow(c, 50, H * 0.36, 6.5, 'rgba(255,111,168,1)', hold ? 1 : 0.45);
         c.fillStyle = '#fff';
@@ -1223,7 +817,8 @@ arcDefine('pinball', {
         c.arc(50, H * 0.36, 3.1, 0, 7);
         c.fill();
       }
-      /* ramp mouths */ [0, 1].forEach(k => {
+      // ramp mouths
+      [0, 1].forEach(k => {
         const [x, y] = tpt(k, 0, H),
           on = S.bs.some(b => b.ramp > 0 && !!b.rk === !!k);
         glow(c, x, y, 6, 'rgba(120,255,170,1)', on ? 1 : 0.3 + 0.2 * pu);
@@ -1243,7 +838,8 @@ arcDefine('pinball', {
         c.closePath();
         c.fill();
       });
-      /* lane lamps */ [
+      // lane lamps
+      [
         [12, H * 0.19],
         [86.5, H * 0.19],
       ].forEach(([x, y], k) => {
@@ -1254,7 +850,8 @@ arcDefine('pinball', {
         c.lineWidth = 0.5;
         c.stroke();
       });
-      /* stars */ G0.stars.forEach(([x, y], k) => {
+      // stars
+      G0.stars.forEach(([x, y], k) => {
         const on = S.stars[k];
         if (on) glow(c, x, y, 8.5, 'rgba(255,220,110,1)', 0.9);
         c.save();
@@ -1270,7 +867,8 @@ arcDefine('pinball', {
         c.stroke();
         c.restore();
       });
-      /* bumpers */ G0.bump.forEach(([x, y, r0], k) => {
+      // bumpers
+      G0.bump.forEach(([x, y, r0], k) => {
         const bq = S.hitB && S.hitB.x === x && S.hitB.y === y ? T - S.hitB.t : 9,
           hit = bq < 0.18,
           r = r0 * (1 + 0.17 * spr(bq, 0.1, 34)),
@@ -1322,7 +920,8 @@ arcDefine('pinball', {
         c.ellipse(x - r * 0.34, y - r * 0.5, r * 0.24, r * 0.11, -0.6, 0, 7);
         c.fill();
       });
-      /* side bars */ G0.seg.forEach(s => {
+      // side bars
+      G0.seg.forEach(s => {
         if (!s[4]) return;
         const me1 = S.hitS && S.hitS.s[0] === s[0],
           hit = me1 && T - S.hitS.t < 0.15,
@@ -1344,7 +943,8 @@ arcDefine('pinball', {
         post(c, s[0], s[1]);
         post(c, s[2], s[3]);
       });
-      /* centre target and goal */ {
+      // centre target and goal
+      {
         const [x, y, r0] = G0.ctr,
           cq = T - (S.hitC == null ? -9 : S.hitC),
           hit = cq < 0.2,
@@ -1377,7 +977,8 @@ arcDefine('pinball', {
         c.fillText(`${S.mc}/${M.n}`, x, y + 0.3);
         say84(c, M.t, 50, y + r0 + 4.8, 3.1, '#2A2D3A', 'rgba(255,255,255,.94)');
       }
-      /* post between the flippers */ if (S._pc - (S.postT == null ? -99 : S.postT) < 8 && !S.wait) {
+      // post between the flippers
+      if (S._pc - (S.postT == null ? -99 : S.postT) < 8 && !S.wait) {
         const py = G0.fy + 8.6;
         c.save();
         c.globalAlpha = Math.min(1, (8 - (S._pc - S.postT)) * 2);
@@ -1385,7 +986,8 @@ arcDefine('pinball', {
         post(c, 50, py);
         c.restore();
       }
-      /* flippers */ for (const k of ['L', 'R']) {
+      // flippers
+      for (const k of ['L', 'R']) {
         const s = P.flipSeg(S, k, G0),
           dx = s[2] - s[0],
           dy = s[3] - s[1],
@@ -1422,7 +1024,8 @@ arcDefine('pinball', {
         orb(c, 0, 0, 1.5, '#fff', '#D9DDEE');
         c.restore();
       }
-      /* plunger */ {
+      // plunger
+      {
         const k = S.wait && S.pull ? S.pull.k : 0,
           lx = 94.6,
           top = H * 0.53,
@@ -1512,7 +1115,8 @@ arcDefine('pinball', {
           c.restore();
         }
       }
-      /* balls */ for (const b of S.bs) {
+      // balls
+      for (const b of S.bs) {
         if (b.ramp > 0) continue;
         b.tr.forEach(([x, y], i) => {
           c.fillStyle = `rgba(255,255,255,${((i + 1) / b.tr.length) * 0.26})`;

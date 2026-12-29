@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcorn.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The TV runs the boards and the bags (three.js + cannon-es) and reports where
 // every bag ended up; phones are the bag: line up, then hold the button and swing the phone underhand (or swipe up).
 // Real rules: 4 bags each per inning, throws alternate, in the hole = 3, on the board = 1, cancellation scoring, first to 21.
@@ -7,12 +7,25 @@
 // 1 = solo practice (5 innings), 2 = head to head, 3+ = two teams (players take turns) or everyone for themselves.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
 const TARGETS = [11, 15, 21];
 const num = (v, lo, hi, d) => {
   v = +v;
@@ -96,7 +109,7 @@ function aim(st, ctx) {
       if (st.phase === 'aim') {
         const r = ctx.rng || Math.random;
         {
-          const k = ppLv(ctx, curThrow(st).seat, true);
+          const k = wobble(ctx, curThrow(st).seat, true, 0.75);
           doThrow(
             st,
             ctx,
@@ -109,7 +122,7 @@ function aim(st, ctx) {
             ),
             true,
           );
-        } /* lv */
+        }
       }
     },
     t.seat,
@@ -136,13 +149,13 @@ function doThrow(st, ctx, t, auto) {
   };
   {
     const T = st.throw;
-    if (!auto && ppLv(ctx, tr.seat, auto) < 1) {
+    if (!auto && wobble(ctx, tr.seat, auto) < 1) {
       T.power = 0.58 + (T.power - 0.58) * 0.65;
       T.ang *= 0.6;
       T.twist *= 0.6;
       T.help = 1;
     }
-  } /* lv */
+  }
   st.bags.push({ id, side: tr.side, seat: tr.seat, st: 'fly', air: 0 });
   st.phase = 'fly';
   st.dl = 0;

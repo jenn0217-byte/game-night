@@ -1,0 +1,96 @@
+// The phone's own board brains, straight from the source: Hard beats Easy, and still loses now and then.
+'use strict';
+const { test } = require('node:test'),
+  assert = require('node:assert'),
+  fs = require('fs'),
+  path = require('path'),
+  vm = require('vm');
+
+const read = file => fs.readFileSync(path.join(__dirname, '../src/js', file), 'utf8'),
+  other = seat => (seat === 'p1' ? 'p2' : 'p1'),
+  pickOne = list => list[Math.floor(Math.random() * list.length)];
+const page = vm.createContext({
+  Math,
+  console,
+  VB: { B: {}, pickR: pickOne },
+  me: 'p1',
+  other,
+  ui: { g: {} },
+  mmPeekOn: () => false,
+  report(error) {
+    throw error;
+  },
+});
+vm.runInContext(read('games/mancala/game.js').split('G.mancala')[0] + '\n' + read('bots/boards.js'), page);
+const brains = page.VB.B;
+
+const drop = (board, col, piece) => {
+  for (let i = 35 + col; i >= 0; i -= 7) if (board[i] === '.') return board.slice(0, i) + piece + board.slice(i + 1);
+  return board;
+};
+const four = (board, piece) => {
+  const at = (r, c) => r >= 0 && r < 6 && c >= 0 && c < 7 && board[r * 7 + c] === piece;
+  for (let r = 0; r < 6; r++)
+    for (let c = 0; c < 7; c++)
+      for (const [dr, dc] of [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [1, -1],
+      ])
+        if ([0, 1, 2, 3].every(n => at(r + dr * n, c + dc * n))) return true;
+  return false;
+};
+// each: a new game, the moves a seat has, and playing one (returns the winner, 'tie', or nothing yet)
+const RULES = {
+  c4: {
+    start: () => ({ board: '.'.repeat(42) }),
+    moves: game =>
+      [0, 1, 2, 3, 4, 5, 6].filter(c => game.board[c] === '.').map(c => ({ a: 'c4-drop', ds: { c: String(c) } })),
+    play(game, seat, move) {
+      const piece = seat === 'p1' ? '1' : '2';
+      game.board = drop(game.board, +move.ds.c, piece);
+      game.turn = other(seat);
+      if (four(game.board, piece)) return seat;
+      return game.board.includes('.') ? null : 'tie';
+    },
+  },
+  mancala: {
+    start: () => ({ b: [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0] }),
+    moves: (game, seat) =>
+      [0, 1, 2, 3, 4, 5]
+        .map(i => i + (seat === 'p1' ? 0 : 7))
+        .filter(i => game.b[i])
+        .map(i => ({ a: 'mancala-go', ds: { i: String(i) } })),
+    play(game, seat, move) {
+      const next = page.mcSow(game.b, +move.ds.i, seat);
+      game.b = next.b;
+      game.turn = next.extra ? seat : other(seat);
+      if (!next.done) return null;
+      return next.b[6] === next.b[13] ? 'tie' : next.b[6] > next.b[13] ? 'p1' : 'p2';
+    },
+  },
+};
+
+for (const key of Object.keys(RULES))
+  test(`${key}: Hard beats Easy, and nobody is unbeatable`, () => {
+    let hard = 0,
+      easy = 0;
+    const games = 120;
+    for (let i = 0; i < games; i++) {
+      const rules = RULES[key],
+        game = Object.assign(rules.start(), { status: 'active', turn: i % 2 ? 'p1' : 'p2', bot: { lvl: 'med' } }),
+        best = (i >> 1) % 2 ? 'p1' : 'p2',
+        memory = { p1: {}, p2: {} };
+      let winner = null;
+      while (!winner) {
+        const seat = (page.me = game.turn),
+          move = brains[key].pick(game, rules.moves(game, seat), seat === best ? 'hard' : 'easy', memory[seat]);
+        winner = rules.play(game, seat, move);
+      }
+      if (winner === best) hard++;
+      else if (winner !== 'tie') easy++;
+    }
+    assert.ok(hard > easy * 2, `Hard won ${hard}, Easy won ${easy}`);
+    assert.ok(easy > 0, 'Hard never lost');
+  });

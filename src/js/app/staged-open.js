@@ -458,7 +458,7 @@
       if (i === 0 && t - R.t0 < (GN_RM ? fin + 8 : fin * 0.62)) {
         nf(next);
         return;
-      } /* the cover must be (all but a few px) in place before anything under it changes */
+      } // the cover must be (all but a few px) in place before anything under it changes
       /* a phone that keeps up (the last frames came on time) takes two steps per frame; a slow one takes one */
       /*
        * a renderer that cannot keep up (frames over 60 ms apart) gains nothing from small steps, and

@@ -1,10 +1,6 @@
 /* the fit styles are still on the nodes (a re-created node has none) */
 function kqFit(sc) {
-  const key =
-    kqFitKey() +
-    (sc.querySelector(':scope>.gp-bot')
-      ? 'b'
-      : '-'); /* the bottom bar is missing on the pick screen: the board area is taller there */
+  const key = kqFitKey() + (sc.querySelector(':scope>.gp-bot') ? 'b' : '-'); // the bottom bar is missing on the pick screen: the board area is taller there
   if (sc.__kqfit === key && sc.style.height && kqFitKeep(sc)) {
     clearTimeout(KQ_FITT);
     KQ_FITT = setTimeout(() => {

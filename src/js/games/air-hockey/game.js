@@ -180,7 +180,8 @@ function ahMount(g) {
         oy = S.oy || 0;
       let x = (((e.clientX - r.left) / r.width) * AH.W - ox) / sc,
         y = (((e.clientY - r.top) / r.height) * S.VH - oy) / sc;
-      /* the mallet sits a little above the finger so the thumb doesn't hide it */ y -= 6.5;
+      // the mallet sits a little above the finger so the thumb doesn't hide it
+      y -= 6.5;
       if (ahFlip()) {
         x = AH.W - x;
         y = AH.H - y;
@@ -251,8 +252,8 @@ function ahSend(force, hit) {
   S.sx = S.m.x;
   S.sy = S.m.y;
   S.wn = (S.wn || 0) + 1;
-  /* the moment the puck leaves my half I send its exact state once more, so their phone can take over from it */ const own =
-    own0 || handoff || hit;
+  // the moment the puck leaves my half I send its exact state once more, so their phone can take over from it
+  const own = own0 || handoff || hit;
   S.lastOwn = own0;
   (S.myDocs || [S.myDoc])[S.wn % (S.myDocs || [1]).length]
     .set({
@@ -278,7 +279,7 @@ function ahSend(force, hit) {
     })
     .catch(() => {});
 }
-/* move a puck copy forward t seconds with walls only (used to cover network lag on a hand-off) */
+/* move a puck copy forward t seconds with walls only (covers network lag on a hand-off) */
 function ahFly(P, t) {
   const n = Math.ceil(t / 0.008),
     h = t / Math.max(1, n);
@@ -314,7 +315,8 @@ function ahAdopt(pk, lagMs) {
   const Q = ahFly({ x: pk.x, y: pk.y, vx: pk.vx, vy: pk.vy }, Math.max(0, Math.min(0.16, lagMs / 1000)));
   Object.assign(P, Q);
   S.tr = [];
-  /* show the jump as a quick slide, not a teleport */ const ex = ox - P.x,
+  // show the jump as a quick slide, not a teleport
+  const ex = ox - P.x,
     ey = oy - P.y;
   if (P.y > -AH.PR && P.y < AH.H + AH.PR && Math.hypot(ex, ey) < 100) {
     S.pe.x = ex;
@@ -330,10 +332,8 @@ function ahOnOpp(d) {
   const age = d.at ? Date.now() - d.at : 0,
     fresh = !d.at || Math.abs(age) < 4000;
   if (!fresh && !S.ohere) return;
-  /* three docs arrive in any order: keep only the newest message of the current session */ if (
-    fresh &&
-    d.sid !== S.osid
-  ) {
+  // three docs arrive in any order: keep only the newest message of the current session
+  if (fresh && d.sid !== S.osid) {
     S.osid = d.sid;
     S.oseq = 0;
     S.on = 0;
@@ -374,7 +374,8 @@ function ahOnOpp(d) {
     S.oseq = d.pk.s;
     ahAdopt(d.pk, lag);
   } else if (d.pk && d.pk.s > S.oseq && ahMine(d.pk.y) === false && ahMine(S.puck.y)) {
-    /* my copy thinks it's mine but theirs says it's on their side: trust theirs */ S.oseq = d.pk.s;
+    // my copy thinks it's mine but theirs says it's on their side: trust theirs
+    S.oseq = d.pk.s;
     ahAdopt(d.pk, lag);
   }
 }
@@ -484,8 +485,8 @@ function ahHit(P, M, mine, quiet) {
   }
   const sp = Math.hypot(P.vx, P.vy);
   if (sp > 1) {
-    /* soft cap: a gentle push stays gentle, a real flick goes near top speed */ const sp2 =
-      AH.VMAX * Math.tanh(sp / (AH.VMAX * 1.15));
+    // soft cap: a gentle push stays gentle, a real flick goes near top speed
+    const sp2 = AH.VMAX * Math.tanh(sp / (AH.VMAX * 1.15));
     P.vx *= sp2 / sp;
     P.vy *= sp2 / sp;
   }
@@ -516,8 +517,8 @@ function ahGoal(scorer, T) {
   S.mood[conc] = { m: 'shocked', t: T };
   S.shk = T;
   S.drop = T + 650;
-  /* burst from the goal mouth the puck went into (in my screen frame: their goal is at the top) */ const intoTop =
-    scorer === me;
+  // burst from the goal mouth the puck went into (in my screen frame: their goal is at the top)
+  const intoTop = scorer === me;
   for (let i = 0; i < 26; i++) {
     const a = (intoTop ? Math.PI / 2 : -Math.PI / 2) + (Math.random() - 0.5) * 2.4,
       s = 30 + 70 * Math.random();
@@ -548,8 +549,8 @@ function ahStep(dt, T) {
     if (S.phase !== 'over') {
       S.phase = 'over';
       if (!S.endT) S.endT = T;
-      /* the final score comes from the game record (the last live message can arrive after it) */ const sc =
-        g.ah && g.ah.score;
+      // the final score comes from the game record (the last live message can arrive after it)
+      const sc = g.ah && g.ah.score;
       if (sc) {
         if ((sc[me] || 0) > S.otaken) {
           S.otaken = sc[me];
@@ -559,10 +560,8 @@ function ahStep(dt, T) {
       }
     }
   } else if (S.phase === 'lobby') {
-    /* both phones must be here with no sheet open (first-time How to play) */ if (
-      !ui.modal &&
-      (S.live ? S.ohere && S.ord !== false && T - S.ot < 4000 : true)
-    ) {
+    // both phones must be here with no sheet open (first-time How to play)
+    if (!ui.modal && (S.live ? S.ohere && S.ord !== false && T - S.ot < 4000 : true)) {
       S.phase = 'count';
       S.goAt = T + 3000;
       S.beep = -1;
@@ -658,7 +657,8 @@ function ahStep(dt, T) {
   }
   P.vx *= Math.pow(AH.FR, dt * 60);
   P.vy *= Math.pow(AH.FR, dt * 60);
-  /* the table's air drifts a dead puck out of a corner so play never stalls */ if (
+  // the table's air drifts a dead puck out of a corner so play never stalls
+  if (
     Math.hypot(P.vx, P.vy) < 6 &&
     (P.x < AH.PR + 7 || P.x > AH.W - AH.PR - 7) &&
     (P.y < AH.PR + 7 || P.y > AH.H - AH.PR - 7) &&
@@ -684,7 +684,8 @@ function ahStep(dt, T) {
       }
     } else S.czT = 0;
   }
-  /* trail for fast pucks */ S.tr.push({ x: P.x, y: P.y, t: T });
+  // trail for fast pucks
+  S.tr.push({ x: P.x, y: P.y, t: T });
   if (S.tr.length > 7) S.tr.shift();
   /* goal: the puck left the table through a goal mouth. The phone on that end counts it against itself. */
   const intoMine = me === 'p1' ? P.y > AH.H + AH.PR : P.y < -AH.PR,
@@ -692,7 +693,8 @@ function ahStep(dt, T) {
   if (intoMine) {
     S.taken++;
     ahGoal(other(me), T);
-    /* I conceded: the puck comes back to my side, standing still */ Object.assign(P, {
+    // I conceded: the puck comes back to my side, standing still
+    Object.assign(P, {
       x: 50,
       y: me === 'p1' ? 112 : 48,
       vx: 0,
@@ -734,14 +736,11 @@ function ahStep(dt, T) {
   ahSend(false);
 }
 function ahHitS(P, mm, M, mine, quiet) {
-  /* hit against a swept copy, then hand the squash/spark state to the real mallet */ const r = ahHit(
-    P,
-    mm,
-    mine,
-    quiet,
-  );
+  // hit against a swept copy, then hand the squash/spark state to the real mallet
+  const r = ahHit(P, mm, mine, quiet);
   if (r && mm.x !== M.x) {
-    /* keep the puck outside the real mallet too */ const dx = P.x - M.x,
+    // keep the puck outside the real mallet too
+    const dx = P.x - M.x,
       dy = P.y - M.y,
       d = Math.hypot(dx, dy),
       R = AH.MR + AH.PR;
@@ -751,16 +750,15 @@ function ahHitS(P, mm, M, mine, quiet) {
     }
   }
   if (r) {
-    AHS.sq[M === AHS.m ? 'm' : 'o'] =
-      performance.now(); /* never push the puck through a rail; if it is squeezed between mallet and rail, squirt it out along the rail */
+    AHS.sq[M === AHS.m ? 'm' : 'o'] = performance.now(); // never push the puck through a rail; if it is squeezed between mallet and rail, squirt it out along the rail
     const x0 = P.x,
       y0 = P.y,
       inMouth = Math.abs(P.x - 50) < AH.GW / 2 - AH.PR * 0.3;
     P.x = Math.max(AH.PR, Math.min(AH.W - AH.PR, P.x));
     if (!inMouth && P.y > -AH.PR && P.y < AH.H + AH.PR) P.y = Math.max(AH.PR, Math.min(AH.H - AH.PR, P.y));
     if (P.x !== x0 || P.y !== y0) {
-      /* the puck is pinned on a rail: the mallet can't go through it, so it stops at the puck's edge */ const dx =
-          M.x - P.x,
+      // the puck is pinned on a rail: the mallet can't go through it, so it stops at the puck's edge
+      const dx = M.x - P.x,
         dy = M.y - P.y,
         d = Math.hypot(dx, dy) || 1,
         R = AH.MR + AH.PR;
@@ -802,7 +800,8 @@ function plainAhBot(dt) {
     ty,
     vmax = 95;
   if (onBot && (slow || !coming)) {
-    /* line up behind the puck and push it toward my goal */ const gx = 50 + Math.sin(performance.now() / 900) * 10,
+    // line up behind the puck and push it toward my goal
+    const gx = 50 + Math.sin(performance.now() / 900) * 10,
       gy = top ? AH.H : 0,
       ax = gx - P.x,
       ay = gy - P.y,
@@ -814,11 +813,8 @@ function plainAhBot(dt) {
     tx = close ? P.x + (ax / al) * 6 : bx;
     ty = close ? P.y + (ay / al) * 6 : by;
     vmax = close ? 120 : 90;
-    /* puck against a rail where I can't get behind it: wait in front of it instead of jamming it */ if (
-      bx < AH.MR - 1 ||
-      bx > AH.W - AH.MR + 1 ||
-      (top ? by < AH.MR - 1 : by > AH.H - AH.MR + 1)
-    ) {
+    // puck against a rail where I can't get behind it: wait in front of it instead of jamming it
+    if (bx < AH.MR - 1 || bx > AH.W - AH.MR + 1 || (top ? by < AH.MR - 1 : by > AH.H - AH.MR + 1)) {
       const cx = 50 - P.x,
         cy = AH.H / 2 - P.y,
         cl = Math.hypot(cx, cy) || 1;
@@ -836,7 +832,8 @@ function plainAhBot(dt) {
       }
     } else S.bw = 0;
   } else if (coming) {
-    /* defend: slide between the puck and the goal */ const t = Math.abs((home - P.y) / (P.vy || 1));
+    // defend: slide between the puck and the goal
+    const t = Math.abs((home - P.y) / (P.vy || 1));
     let px = P.x + P.vx * Math.min(t, 0.6);
     px = Math.max(AH.PR, Math.min(AH.W - AH.PR, px));
     tx = 50 + (px - 50) * 0.75;
@@ -893,7 +890,8 @@ function ahFace(c, p, mood, x, y, r, t, ppu) {
   }
 }
 function ahArt(S) {
-  /* the static picture: arena, bands, table. Cached per pixel size and player colours */ const cv = S.cv,
+  // the static picture: arena, bands, table. Cached per pixel size and player colours
+  const cv = S.cv,
     key = [cv.width, cv.height, S.sc.toFixed(4), PCOL.p1, PCOL.p2, me].join('|');
   if (AH.art && AH.art.key === key) return AH.art.c;
   const L = document.createElement('canvas');
@@ -909,7 +907,8 @@ function ahArt(S) {
   bg.addColorStop(0, '#FDEFF5');
   bg.addColorStop(0.5, '#FBE2EE');
   bg.addColorStop(1, '#FDEFF5');
-  /* TV pink */ c.fillStyle = bg;
+  // TV pink
+  c.fillStyle = bg;
   c.fillRect(0, 0, AH.W, VH);
   c.fillStyle = 'rgba(242,85,154,.04)';
   for (let x = -VH; x < AH.W; x += 7) {
@@ -920,7 +919,8 @@ function ahArt(S) {
     c.lineTo(x + VH, VH);
     c.fill();
   }
-  /* band tints: their colour on top, mine at the bottom */ const tint = (y0, y1, col, up) => {
+  // band tints: their colour on top, mine at the bottom
+  const tint = (y0, y1, col, up) => {
     const gg = c.createLinearGradient(0, y0, 0, y1);
     gg.addColorStop(up ? 0 : 1, col + '55');
     gg.addColorStop(up ? 1 : 0, col + '00');
@@ -930,7 +930,8 @@ function ahArt(S) {
   tint(0, S.bandT, their, true);
   tint(VH - S.bandB, VH, mine, false);
   c.setTransform(k * S.sc, 0, 0, k * S.sc, S.ox * k, S.oy * k);
-  /* rails: outer shadow, dark rim, bright face */ c.fillStyle = 'rgba(150,40,90,.22)';
+  // rails: outer shadow, dark rim, bright face
+  c.fillStyle = 'rgba(150,40,90,.22)';
   rrect(c, -3, -2, AH.W + 6, AH.H + 6, 8);
   c.fill();
   rrect(c, -3, -3, AH.W + 6, AH.H + 6, 8);
@@ -954,7 +955,8 @@ function ahArt(S) {
   c.save();
   rrect(c, 0, 0, AH.W, AH.H, 5);
   c.clip();
-  /* each end tinted by its owner */ const et = (y0, y1, col) => {
+  // each end tinted by its owner
+  const et = (y0, y1, col) => {
     const gg = c.createLinearGradient(0, y0, 0, y1);
     gg.addColorStop(0, col + '26');
     gg.addColorStop(1, col + '00');
@@ -970,7 +972,8 @@ function ahArt(S) {
       c.arc(x, y, 0.42, 0, 7);
       c.fill();
     }
-  /* inner edge shade */ c.strokeStyle = 'rgba(10,40,90,.18)';
+  // inner edge shade
+  c.strokeStyle = 'rgba(10,40,90,.18)';
   c.lineWidth = 2.2;
   rrect(c, 0, 0, AH.W, AH.H, 5);
   c.stroke();
@@ -997,7 +1000,8 @@ function ahArt(S) {
   c.beginPath();
   c.arc(50, AH.H, AH.GW / 2 + 4, Math.PI, 2 * Math.PI);
   c.stroke();
-  /* goal slots */ const slot = y => {
+  // goal slots
+  const slot = y => {
     rrect(c, 50 - AH.GW / 2, y, AH.GW, 3.4, 1.4);
     c.fillStyle = '#07132A';
     c.fill();
@@ -1020,7 +1024,8 @@ function ahDraw(T) {
   c.setTransform(1, 0, 0, 1, 0, 0);
   ahLayout(S);
   const art = ahArt(S);
-  /* light canvas shake on a goal (the canvas content moves, never the page) */ let sx = 0,
+  // light canvas shake on a goal (the canvas content moves, never the page)
+  let sx = 0,
     sy = 0;
   {
     const e = (T - S.shk) / 320;
@@ -1036,7 +1041,8 @@ function ahDraw(T) {
   c.setTransform(k * sc, 0, 0, k * sc, (S.ox + sx) * k, (S.oy + sy) * k);
   const F = y => (ahFlip() ? AH.H - y : y),
     FX = x => (ahFlip() ? AH.W - x : x);
-  /* goal flash on the end that was scored on */ for (const f of S.fx) {
+  // goal flash on the end that was scored on
+  for (const f of S.fx) {
     const e = (T - f.t) / 700;
     if (e < 0 || e > 1) continue;
     const top = f.who === me,
@@ -1144,7 +1150,8 @@ function ahDraw(T) {
   };
   mal(S.o, other(me), 'o');
   mal(S.m, me, 'm');
-  /* sparks */ S.sp = S.sp.filter(q => T - q.t < q.l);
+  // sparks
+  S.sp = S.sp.filter(q => T - q.t < q.l);
   for (const q of S.sp) {
     const e = (T - q.t) / q.l,
       dt = (T - q.t) / 1000,
@@ -1161,7 +1168,8 @@ function ahDraw(T) {
     }
     c.globalAlpha = 1;
   }
-  /* GOAL! pop */ for (const f of S.fx) {
+  // GOAL! pop
+  for (const f of S.fx) {
     const e = (T - f.t) / 1000;
     if (e < 0 || e > 1.1) continue;
     const s = ahBack(e / 0.28) * (e > 0.85 ? 1 - ((e - 0.85) / 0.25) * 0.3 : 1);
@@ -1222,7 +1230,8 @@ function ahDraw(T) {
     };
   hud(op, Math.max(5.5, (S.bandT - 3 * S.sc) / 2 + 0.8), false);
   hud(me, VH - (S.bandB - 3 * S.sc) / 2, true);
-  /* centre captions */ const mid = S.oy + (AH.H * S.sc) / 2,
+  // centre captions
+  const mid = S.oy + (AH.H * S.sc) / 2,
     cap = (txt, y, f, col) => {
       c.font = mgFont(f || 4, 900);
       c.textAlign = 'center';

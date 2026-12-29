@@ -468,7 +468,8 @@ function xwBuild(seed, mini) {
       if (g && g !== w[i]) return -1;
       if (g) cross++;
       else {
-        /* no side-by-side neighbors */ const n1 = d ? at(rr, cc - 1) : at(rr - 1, cc),
+        // no side-by-side neighbors
+        const n1 = d ? at(rr, cc - 1) : at(rr - 1, cc),
           n2 = d ? at(rr, cc + 1) : at(rr + 1, cc);
         if (n1 || n2) return -1;
       }
@@ -497,7 +498,8 @@ function xwBuild(seed, mini) {
         }
     if (best) put(w, cl, best.r, best.c, best.d);
   }
-  /* crop to the used area */ let r0 = N,
+  // crop to the used area
+  let r0 = N,
     c0 = N,
     r1 = 0,
     c1 = 0;
@@ -516,7 +518,8 @@ function xwBuild(seed, mini) {
     sol[(r - r0) * cols + (c - c0)] = v;
   });
   const words = placed.map(p => ({ ...p, r: p.r - r0, c: p.c - c0 }));
-  /* numbering like a real crossword */ const starts = {};
+  // numbering like a real crossword
+  const starts = {};
   words.forEach(w => {
     const i = w.r * cols + w.c;
     starts[i] = 1;

@@ -24,7 +24,7 @@ const SL_JUMP = {
  * layouts: 1 = classic (all saved games), 2 = tidy board with no crossing pieces (new games default).
  * g.quick: spins count double and reaching 100 wins
  */
-const SLQ = [2, 3, 5, 8, 11, 12]; /* quick spinner, odd and even */
+const SLQ = [2, 3, 5, 8, 11, 12]; // quick spinner, odd and even
 const SL_LAYOUTS = {
   1: SL_JUMP,
   2: {
@@ -115,7 +115,14 @@ G.slides = {
               ? `${nm(opp)} spun ${g.quick ? SLQ[m.s - 1] : m.s} · your turn`
               : `${nm(opp)} moved to ${m.to} · your turn`
         : null;
-    const pill = g.status === 'done' ? '' : can ? theirs || 'Your turn: tap the spinner' : `Waiting for ${nm(opp)}`;
+    const pill =
+      g.status === 'done'
+        ? g.winner === me
+          ? 'You won!'
+          : `${nm(g.winner)} won!`
+        : can
+          ? theirs || 'Your turn: tap the spinner'
+          : `Waiting for ${nm(opp)}`;
     const top = `<div class="gp-top">${gpAv(me, 'You', g.pos[me] ? 'on ' + g.pos[me] : 'start', can)}<div class="gp-pill${can ? ' go' : ''}">${pill}</div>${gpAv(opp, nm(opp), g.pos[opp] ? 'on ' + g.pos[opp] : 'start', g.status === 'active' && g.turn === opp)}</div>`;
     const wedges = SL_WC.map((c, k) => {
       const a0 = k * 60 - 90,
@@ -133,7 +140,7 @@ G.slides = {
         : `<div class="gp-bot slbot">${spinner}</div>`;
     const cap =
       g.status === 'done'
-        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="sl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won'}</div>`
+        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="sl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div>`
         : '';
     return `${head('Chutes and Ladders')}<div class="gp gp-sl">${top}<div class="gp-mid">${board}${cap}</div>${bot}</div>`;
   },
@@ -279,7 +286,7 @@ function slCurve(f, t) {
   return slSlide(f, t).at;
 }
 /* flat vector board, built once per layout */
-let SL_ART = {}; /* modelled look: pillowy squares, tube chutes, turned-wood ladders */
+let SL_ART = {}; // modelled look: pillowy squares, tube chutes, turned-wood ladders
 const SL_SLC = [
   ['#FF6F9F', '#E0357F', '#8E1650'],
   ['#5AA6FF', '#2E77E6', '#173F96'],

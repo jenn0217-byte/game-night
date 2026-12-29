@@ -1139,3 +1139,17 @@
 .ihud.itv .ipill.itut.mini {
   font-size: 2.8vmin;
 }
+
+/* three big tips */
+.ihud .ihelp .ihg.nrisl {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.ihud .ihelp .ihg.nrisl div {
+  flex-direction: column;
+  text-align: center;
+  font-size: clamp(16px, 3.2cqh, 30px);
+  padding: 14px 10px;
+}
+.ihud .ihelp .ihg.nrisl b {
+  font-size: 2em;
+}

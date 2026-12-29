@@ -1,16 +1,29 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbowl.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The TV runs the lane and the pins (three.js + cannon-es physics) and reports
 // which pins fell; phones are the ball: move, turn, then hold the button and swing the phone (or swipe up). 1 to 8 players.
 // Real ten-pin scoring: strikes, spares, the last frame gets bonus balls. Each player bowls a whole frame, then the next player.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
 const FRAMES = [3, 5, 10];
 const num = (v, lo, hi, d) => {
   v = +v;
@@ -134,20 +147,26 @@ function aim(st, ctx) {
       if (st.phase === 'aim') {
         const r = ctx.rng || Math.random;
         {
-          const k = ppLv(ctx, s, true),
+          const k = wobble(ctx, s, true, 0.5, 1.5),
             a = Object.assign({ x: 0, ang: 0 }, st.aim || {}),
-            sp = (r() - 0.5) * 0.4 * Math.min(1, k);
-          if (k !== 1)
-            a.ang = Math.max(
-              -1,
-              Math.min(1, (0.12 - a.x * 0.45 - sp * 0.25) / 0.9 + (r() - 0.5) * (k < 1 ? 0.05 : 0.5)),
-            );
-          doThrow(st, ctx, Object.assign(a, { speed: k < 1 ? 0.6 + r() * 0.1 : 0.4 + r() * 0.3, spin: sp }), true);
-        } /* lv */
+            spin = (r() - 0.5) * 0.4,
+            miss = (r() + r() - 1) * 0.18 * k * k; // metres off at the pins
+          a.ang = Math.max(-1, Math.min(1, (target(st) + miss - a.x * 0.4 + spin * 0.25) / 0.6));
+          doThrow(st, ctx, Object.assign(a, { speed: 0.45 + r() * 0.3, spin }), true);
+        }
       }
     },
     s,
   ); // time ran out: a throw for them, never the same twice
+}
+// where a throw reaches the pins, in metres from the middle of the lane (measured on the real ball)
+const landing = t => t.x * 0.4 + t.ang * 0.6 - t.spin * 0.25;
+// where to aim: just beside the head pin on a full rack, else at the front pin still standing
+function target(st) {
+  const i = st.stand.findIndex(Boolean);
+  if (i < 1) return 0.06;
+  const row = i < 3 ? 1 : i < 6 ? 2 : 3;
+  return (i - (row * (row + 1)) / 2 - row / 2) * 0.3048;
 }
 function doThrow(st, ctx, t, auto) {
   st.k++;
@@ -161,15 +180,14 @@ function doThrow(st, ctx, t, auto) {
     how: t.how === 'swipe' ? 'swipe' : 'swing',
   };
   {
-    const lv = ppLv(ctx, st.P[st.cur], auto),
+    const lv = wobble(ctx, st.P[st.cur], auto),
       T = st.throw;
     if (!auto && lv < 1) {
-      const c = T.x * 0.45 + T.ang * 0.9 + T.spin * 0.25;
-      T.ang = Math.max(-1, Math.min(1, T.ang - ((c - 0.12) * 0.4) / 0.9));
+      T.ang = Math.max(-1, Math.min(1, T.ang - ((landing(T) - target(st)) * 0.4) / 0.6));
       T.speed = T.speed + (0.6 - T.speed) * 0.3;
       T.help = 1;
     }
-  } /* lv */
+  }
   st.phase = 'roll';
   st.dl = 0;
   st.aim = null;
@@ -182,8 +200,8 @@ function doThrow(st, ctx, t, auto) {
 function guess(st) {
   // aim at the pocket = more pins. Only used if the TV never answers
   const t = st.throw,
-    off = Math.abs(t.x * 0.45 + t.ang * 0.9 + t.spin * 0.25 - 0.12),
-    n = Math.max(0, Math.round(10 - off * 14));
+    off = Math.abs(landing(t) - target(st)),
+    n = Math.max(0, Math.round(10 - off * 25));
   const up = st.stand.map((v, i) => (v ? i : -1)).filter(i => i >= 0);
   return up.slice(0, Math.min(up.length, n));
 }

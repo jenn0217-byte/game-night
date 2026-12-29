@@ -244,7 +244,8 @@ Z.gEv = function (S, k, b) {
   N.sentM = 0;
   if (N.out.length > 40) N.out.splice(0, N.out.length - 40);
   N.dirty = 1;
-  /* draw our own aim right away */ if (k === 'd') N.dn = b;
+  // draw our own aim right away
+  if (k === 'd') N.dn = b;
   if (k === 'm' && N.dn) N.cur = b;
   if (k === 'u') {
     N.dn = null;
@@ -269,74 +270,71 @@ function gStep(S, dt) {
     S.cam.y += (S.camT.y - S.cam.y) * k;
   }
 }
-{
-  const st0 = Z.step,
-    in0 = Z.hIn;
-  Z.step = function (S, dt) {
-    if (!S.live) return st0.call(this, S, dt);
-    const N = S.net;
-    if (!N) {
-      return st0.call(this, S, dt);
+
+Z.step = function (S, dt) {
+  if (!S.live) return Z.stepMatch(S, dt);
+  const N = S.net;
+  if (!N) {
+    return Z.stepMatch(S, dt);
+  }
+  if (N.role === 'guest') {
+    gStep(S, dt);
+    rsSend(S);
+    return;
+  }
+  const n = performance.now();
+  if (S.ph === 'lobby') {
+    if (N.ot && n - N.ot < 4000 && !N.gone) {
+      S.ph = 'count';
+      N.goAt = n + 3000;
     }
-    if (N.role === 'guest') {
-      gStep(S, dt);
-      rsSend(S);
+    rsSend(S);
+    return;
+  }
+  if (S.ph === 'count') {
+    if (n >= N.goAt) {
+      N.goAt = 0;
+      this.nextChance(S);
+    }
+    rsSend(S);
+    return;
+  }
+  if (N.gone && !S.final) {
+    rsSend(S);
+    return;
+  }
+  Z.stepMatch(S, dt);
+  rsSend(S, !!S.over || !!S.final);
+};
+/* penalties: the kicker's drag is read on up */
+Z.hIn = function (S, t, k, b, rt, wp) {
+  if (S.ph === 'pen' && S.pen) {
+    if (k === 'u' && S.pen.t === t) return this.penUp(S, t, b);
+    if (k === 'm' && S.in[t].pd) {
+      S.in[t].pc = b;
       return;
     }
-    const n = performance.now();
-    if (S.ph === 'lobby') {
-      if (N.ot && n - N.ot < 4000 && !N.gone) {
-        S.ph = 'count';
-        N.goAt = n + 3000;
-      }
-      rsSend(S);
-      return;
-    }
-    if (S.ph === 'count') {
-      if (n >= N.goAt) {
-        N.goAt = 0;
-        this.nextChance(S);
-      }
-      rsSend(S);
-      return;
-    }
-    if (N.gone && !S.final) {
-      rsSend(S);
-      return;
-    }
-    st0.call(this, S, dt);
-    rsSend(S, !!S.over || !!S.final);
-  };
-  /* penalties: the kicker's drag is read on up */
-  Z.hIn = function (S, t, k, b, rt, wp) {
-    if (S.ph === 'pen' && S.pen) {
-      if (k === 'u' && S.pen.t === t) return this.penUp(S, t, b);
-      if (k === 'm' && S.in[t].pd) {
-        S.in[t].pc = b;
-        return;
-      }
-    }
-    return in0.call(this, S, t, k, b, rt, wp);
-  };
-}
+  }
+  return Z.fingerIn(S, t, k, b, rt, wp);
+};
+
 /* the guest draws its own drag right away (the host's copy arrives a moment later) */
-{
-  const ai0 = Z.aimInfo;
-  Z.aimInfo = function (S, t) {
-    if (S.net && S.net.role === 'guest') {
-      if (t !== S.me) return null;
-      const N = S.net;
-      if (!N.dn || !N.cur || !this.hasBall(S, t)) return null;
-      const I = { d: N.dn, c: N.cur };
-      const sv = S.in[t];
-      S.in[t] = I;
-      const r = ai0.call(this, S, t);
-      S.in[t] = sv;
-      return r;
-    }
-    return ai0.call(this, S, t);
-  };
-}
+
+Z.aimInfo = function (S, t) {
+  if (S.net && S.net.role === 'guest') {
+    if (t !== S.me) return null;
+    const N = S.net;
+    if (!N.dn || !N.cur || !this.hasBall(S, t)) return null;
+    const I = { d: N.dn, c: N.cur };
+    const sv = S.in[t];
+    S.in[t] = I;
+    const r = Z.aimHere(S, t);
+    S.in[t] = sv;
+    return r;
+  }
+  return Z.aimHere(S, t);
+};
+
 function rsStop(S) {
   const N = S && S.net;
   if (!N) return;
@@ -353,33 +351,31 @@ function rsStop(S) {
   S.net = null;
 }
 /* lost connection */
-{
-  const dr0 = Z.draw;
-  Z.draw = function (c, S, t) {
-    dr0.call(this, c, S, t);
-    const N = S.net;
-    if (!S.live || !N || S.final) return;
-    const n = performance.now();
-    if ((N.gone || (N.ot && n - N.ot > 6000)) && S.ph !== 'lobby') {
-      const G = geo(S);
-      c.save();
-      if (G.rot) {
-        c.translate(100, 0);
-        c.rotate(Math.PI / 2);
-      } else c.scale(G.k, G.k);
-      c.fillStyle = 'rgba(0,0,0,.6)';
-      c.fillRect(0, 40, G.W, 20);
-      c.fillStyle = '#fff';
-      c.font = '4px PS2P';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(N.gone ? 'SHE LEFT THE GAME' : 'LOST CONNECTION...', G.W / 2, 48);
-      c.font = '2.6px PS2P';
-      c.fillText(N.gone ? 'Tap the menu button to leave' : 'Waiting for their phone', G.W / 2, 54.5);
-      c.restore();
-    }
-  };
-}
+
+Z.draw = function (c, S, t) {
+  Z.drawMatch(c, S, t);
+  const N = S.net;
+  if (!S.live || !N || S.final) return;
+  const n = performance.now();
+  if ((N.gone || (N.ot && n - N.ot > 6000)) && S.ph !== 'lobby') {
+    const G = geo(S);
+    c.save();
+    if (G.rot) {
+      c.translate(100, 0);
+      c.rotate(Math.PI / 2);
+    } else c.scale(G.k, G.k);
+    c.fillStyle = 'rgba(0,0,0,.6)';
+    c.fillRect(0, 40, G.W, 20);
+    c.fillStyle = '#fff';
+    c.font = '4px PS2P';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(N.gone ? 'SHE LEFT THE GAME' : 'LOST CONNECTION...', G.W / 2, 48);
+    c.font = '2.6px PS2P';
+    c.fillText(N.gone ? 'Tap the menu button to leave' : 'Waiting for their phone', G.W / 2, 54.5);
+    c.restore();
+  }
+};
 
 /* season vs the computer + the game card */
 const TEAMS = [

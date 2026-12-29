@@ -365,7 +365,7 @@ const hostAt = (c, k, x, y, w, flip) => spr(c, 'dn_host_' + k, x, y, w, 0, flip)
 /* level card with the host */
 {
   const oc = dnCard;
-  window.dinerCard = (c, S, W, t, hint) => {
+  window.dinerPlainCard = (c, S, W, t, hint) => {
     oc(c, S, W, t, hint);
     const cf = S.cfg || {},
       cw = Math.min(W - 20, 132),

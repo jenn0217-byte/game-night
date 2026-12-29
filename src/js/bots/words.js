@@ -52,13 +52,18 @@
         cand = cand.filter(w => fb(x, w) === f);
       }
       cand = cand.filter(w => !st.gs.includes(w));
+      if (!cand.length) {
+        // not one of the everyday words: any real word that fits the colours
+        for (const word of WD_WORDS) {
+          if (!st.gs.includes(word) && st.gs.every(x => fb(x, word) === fb(x, T))) cand.push(word);
+        }
+      }
       let w;
-      if (lv === 'easy' && Math.random() < 0.45) w = pk(LIST().filter(x => !st.gs.includes(x)));
+      if (Math.random() < (lv === 'easy' ? 0.45 : lv === 'med' ? 0.15 : 0))
+        w = pk(LIST().filter(x => !st.gs.includes(x)));
       else w = pk(cand);
       if (!w) w = pk(LIST().filter(x => !st.gs.includes(x)));
       if (!w) return null;
-      if (lv === 'hard' && st.gs.length >= 4 && !cand.length)
-        w = st.gs.length >= 5 && lv !== 'easy' && Math.random() < (lv === 'hard' ? 0.6 : 0.3) ? T : w || pk(LIST());
       return {
         fn: async gg => {
           const arr = [...wStat(gg, me).gs, w],
@@ -82,8 +87,8 @@
   const B = VB.B,
     pk = VB.pickR;
   /* Word Search. Race: the bot finds one word every so often (Easy ~22s, Medium ~14s, Hard ~9s), on its own steady clock.
-   Speed: the bot waits for your time, then posts its own (Easy slower, Medium close, Hard usually faster). */
-  const WSI = { easy: [19000, 8000], med: [12000, 5000], hard: [7500, 3500] };
+   Speed: the bot waits for your time, then posts its own (Easy mostly slower, Medium half and half, Hard mostly faster). */
+  const WSI = { easy: [19000, 8000], med: [12000, 5000], hard: [8500, 5000] };
   B.ws = {
     steady: true,
     noCands: true,
@@ -105,8 +110,7 @@
           o = t[op] || {},
           mt = t[me] || {};
         if (mt.end || !o.end) return null;
-        const f = { easy: [1.25, 1.7], med: [0.9, 1.15], hard: [0.72, 0.92] }[lv] || [0.9, 1.15],
-          dur = Math.max(20000, Math.round((o.end - o.start) * (f[0] + Math.random() * (f[1] - f[0])))),
+        const dur = Math.max(20000, Math.round((o.end - o.start) / VB.next(lv))),
           end = now();
         const sf = {};
         g.words.forEach(p => (sf[p.w] = 1));

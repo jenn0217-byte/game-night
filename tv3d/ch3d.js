@@ -4,13 +4,13 @@
  * C3D.swap(svg, look, mood, kind) from svgBust / svgFull: when the 3D picture of that look is ready
  * it returns an SVG with the same viewBox holding the 3D picture, else it returns the 2D SVG and
  * renders the 3D one in the background (pictures already on screen are swapped in place; C3D.ver goes
- * up so canvas caches redraw). Off with ?no3d, ?no3dpics or no WebGL: the 2D pictures stay.
+ * up so canvas caches redraw). Off with ?no3d or no WebGL: the 2D pictures stay.
  */
 (function () {
   'use strict';
   const off = (() => {
     try {
-      if (/[?&](no3d|no3dpics)\b/.test(location.search)) return true;
+      if (/[?&]no3d\b/.test(location.search)) return true;
       const c = document.createElement('canvas');
       return !(c.getContext('webgl2') || c.getContext('webgl'));
     } catch (_) {
@@ -31,11 +31,11 @@
    */
   const PV = (() => {
       try {
-        for (const x of Object.keys(localStorage)) if (/^c3d[345678]:/.test(x)) Saved.remove(x);
+        for (const x of Object.keys(localStorage)) if (/^c3d[3-9]:/.test(x)) Saved.remove(x);
       } catch (error) {
         report(error);
       }
-      return 'c3d9:';
+      return 'c3d11:';
     })(),
     pre = (look, mood, kind) =>
       PV +
@@ -43,7 +43,7 @@
         JSON.stringify(look || {}) +
           '|' +
           (mood || '') +
-          ((MOOD[mood] || {}).anim === 'sulk' ? '2' : mood === 'cheer' && kind === 'full' ? '3' : '') +
+          (kind === 'full' && (MOOD[mood] || {}).anim ? '3' : '') +
           '|' +
           kind,
       );
@@ -56,14 +56,14 @@
   const blank = (src, vb, at) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" ${at.replace(/\saria-hidden="[^"]*"/g, '')} aria-hidden="true"></svg>`; /* written twice made the picture invalid: a broken picture flashed until the face was drawn */
   const MOOD = {
-    cheer: { mouth: 'grin', anim: 'cheer', t: 0.35, tf: 0.66 /* full pictures: arms up */ },
+    cheer: { mouth: 'grin', anim: 'cheer', t: 0, tf: 0.66 /* full pictures: arms up */ },
     happy: {},
     '': {},
     smug: { mouth: 'smirk' },
     shocked: { mouth: 'oh' },
-    angry: { mouth: 'straight', anim: 'sulk', t: 0.22 },
-    pout: { mouth: 'straight', anim: 'sulk', t: 0.22 },
-    cry: { mouth: 'straight', anim: 'sulk', t: 0.22 },
+    angry: { mouth: 'straight', anim: 'sulk', t: 0.5, tf: 0.22 },
+    pout: { mouth: 'straight', anim: 'sulk', t: 0.5, tf: 0.22 },
+    cry: { mouth: 'straight', anim: 'sulk', t: 0.5, tf: 0.22 },
     sleepy: { mouth: 'small' },
   };
   function load() {
@@ -157,7 +157,7 @@
           const o =
             j.kind === 'full'
               ? { w, h, anim: j.m.anim, t: j.m.tf || j.m.t || 0, y0: -0.02, y1: 1.04 }
-              : { w, h, frame: 'head', anim: j.m.anim, t: j.m.t || 0 };
+              : { w, h, frame: 'head', anim: j.m.anim === 'sulk' ? undefined : j.m.anim, t: j.m.t || 0 };
           const cv = G.snapshot(ch, o);
           done.set(j.k, cv.toDataURL('image/png'));
           C3D.ver++;
@@ -198,7 +198,7 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}"${at} data-c3="1"><image href="${url}" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
   }
   /* shared pictures on the TV server (data/c3p): GET /api/c3p lists them, /c3p/<name> serves them */
-  const alone = document.documentElement.classList.contains('tv3d'); // one phone: there is no TV server to ask
+  const alone = ['tv3d', 'g3d', 'tn3d'].some(c => document.documentElement.classList.contains(c)); // one phone: there is no TV server to ask
   const PH = document.documentElement.classList.contains('ph'),
     fileOf = pk => pk.replace(':', '_');
   let SRV = null;
@@ -244,9 +244,10 @@
       UPS.add(f);
       let d = cv.toDataURL('image/webp', 0.9);
       if (!/^data:image\/webp/.test(d)) d = cv.toDataURL('image/png');
-      /* use the server's copy only once it is really there (new faces showed a broken picture) */ fetch(d)
+      // use the server's copy only once it is really there (new faces showed a broken picture)
+      fetch(d)
         .then(r => r.blob())
-        .then(b => fetch('/api/c3p?k=' + encodeURIComponent(f), { method: 'POST', body: b }))
+        .then(b => fetch(`/api/c3p?k=${encodeURIComponent(f)}&pass=${L.pass || ''}`, { method: 'POST', body: b }))
         .then(r => {
           if (r.ok) SRV.add(f + (d.startsWith('data:image/webp') ? '.webp' : '.png'));
         })

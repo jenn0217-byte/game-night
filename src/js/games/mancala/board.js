@@ -4,7 +4,6 @@ window.mancalaPolish = function () {
   if (!T || T.mancalaPolish) return;
   T.mancalaPolish = 1;
   T.ownSent = true;
-  T.tieCard = true;
   T.fastRes = true;
   try {
     LAYOUT.mancala = {};
@@ -264,12 +263,12 @@ window.mancalaPolish = function () {
     }
     if (g.status === 'done')
       return g.winner === 'tie'
-        ? '<span class="tcap mxcap tie">Tie game!</span>'
+        ? '<span class="tcap mxcap tie">It’s a tie!</span>'
         : practice
           ? `<span class="tcap win mxcap">${esc(nameOf(g.winner))} won!</span>`
           : g.winner === me
             ? '<span class="tcap win mxcap">You won!</span>'
-            : `<span class="tcap lose mxcap">${esc(nameOf(g.winner))} won</span>`;
+            : `<span class="tcap lose mxcap">${esc(nameOf(g.winner))} won!</span>`;
     return g.turn === me
       ? '<span class="tcap go mxcap">Your turn</span>'
       : `<span class="tcap mxcap">${esc(nameOf(opp))}’s turn</span>`;
@@ -364,7 +363,7 @@ window.mancalaPolish = function () {
       FITD[FHK()] = 1;
       setTimeout(fit, 400);
     }
-    if (g.status === 'done' && !running(g.id) && !ENDT[g.id]) ENDT[g.id] = 1; /* opened finished: no beat */
+    if (g.status === 'done' && !running(g.id) && !ENDT[g.id]) ENDT[g.id] = 1; // opened finished: no beat
     if (MX && MX.id === g.id && MX.wait && !MX.go) start();
   };
 
@@ -829,9 +828,9 @@ window.mancalaPolish = function () {
       if (R) {
         const show = (i, t) => pop(R[i].x, R[i].y - R[i].h * 0.62, t, tie ? 'tie' : 'win');
         if (tie) {
-          show(6, 'Tie!');
-          show(13, 'Tie!');
-        } else show(STO(w), 'WINNER!');
+          show(6, 'Tie');
+          show(13, 'Tie');
+        } else show(STO(w), 'Winner');
       }
       if (practice) {
         tie ? SND.tie() : SND.win();

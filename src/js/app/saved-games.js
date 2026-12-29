@@ -164,11 +164,12 @@ const store = {
         const pdb = await fbDb(hp),
           P = pdb && (await docOnce(pdb, 'meta/me'));
         if (P && P.rooms && P.rooms.length) {
-          /* 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity */ const mine =
-              PPL.rooms.filter(r => r.seat),
+          // 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity
+          const mine = PPL.rooms.filter(r => r.seat),
             clash = P.rooms.filter(x => mine.some(r => r.k === x.k && r.seat !== x.seat));
           let use = clash.length ? [] : P.rooms;
-          /* you sit across from this person somewhere, so it is not you */ if (clash.length)
+          // you sit across from this person somewhere, so it is not you
+          if (clash.length)
             setTimeout(
               () =>
                 toast('That link is for ' + (P.name || 'someone else') + '. This phone stays you. Send it to them.'),

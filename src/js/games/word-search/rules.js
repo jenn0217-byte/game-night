@@ -130,7 +130,7 @@
       ? g.hints[p]
       : p === me && ui.g.myHint && ui.g.myHint.id === g.id
         ? ui.g.myHint
-        : null; /* myHint: my own pick, until the store echoes it (a fast second tap must not pick a second word) */
+        : null; // myHint: my own pick, until the store echoes it (a fast second tap must not pick a second word)
   WordSearchStart.hintState = g => {
     const h = hintOf(g, me);
     if (!h) return 'new';
@@ -142,7 +142,6 @@
     if (h) {
       const p = left.find(x => x.w === h.w);
       if (p) {
-        ui.g.hintAt = performance.now();
         return p;
       }
       if (g.mode === 'speed' || wsOwn(g)[h.w] === me) return null;
@@ -158,7 +157,7 @@
       }
     }
     ui.g.myHint = { id: g.id, w: p.w, at: patch.hints[me].at };
-    ui.g.hintAt = performance.now();
+
     ui.g.hintNew = 1;
     try {
       store.update(g.id, patch);
@@ -242,8 +241,8 @@
         ' ',
       );
     for (const w of MORE) if (!BAD.includes(w)) BAD.push(w);
-    /* read by chance in the cg2 grids (release-blockers.md) */ for (const w of ['KYS', 'HIV', 'ISIS'])
-      if (!BAD.includes(w)) BAD.push(w);
+    // read by chance in the cg2 grids (release-blockers.md)
+    for (const w of ['KYS', 'HIV', 'ISIS']) if (!BAD.includes(w)) BAD.push(w);
     /* every blocked word and its mirror image; a table of their first three letters makes the scan cheap */
     const BSET = new Set(),
       P3 = new Set();
@@ -290,7 +289,7 @@
     const FILL = 'EEEEEEEEAAAAAAIIIIIIOOOOOORRRRRRTTTTTTNNNNNNSSSSSSLLLLCCCCUUUDDDPPPMMMHHHGGBBFFYYWWKKVVJXZQ';
     const isDiag = p => p.dr !== 0 && p.dc !== 0,
       isBack = p => p.dc < 0 || (p.dc === 0 && p.dr < 0);
-    WordSearchStart.q73 = { isDiag, isBack, FILL, scan };
+
     makeSearch = function (words, n, dcount, decoy) {
       /* never keep a word that can be read inside another listed word (the longer one stays) */
       const list = [];
@@ -571,7 +570,7 @@
   });
 
   /* start: clean word list, a grid that holds every word, the Ready gate on every race */
-  G.ws.start = async function () {
+  G.ws.startRace = async function () {
     const o = ui.opt.ws;
     if (!WS_DIFF[o.diff]) o.diff = 'med';
     const D = WS_DIFF[o.diff];

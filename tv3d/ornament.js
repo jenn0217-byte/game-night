@@ -14,15 +14,8 @@ window.OrnamentToss = function (E) {
     TX = PH ? W / 2 : 800,
     OY = PH ? Math.round((H - 880) * 0.62) : 0,
     VX = PH ? 0.56 : 1;
-  /* the name sits in the score pill, so the family is listed once, not twice */ const nmFit = (
-    c,
-    S,
-    s,
-    x,
-    y,
-    max,
-    z,
-  ) => {
+  // the name sits in the score pill, so the family is listed once, not twice
+  const nmFit = (c, S, s, x, y, max, z) => {
     const n = (S && S.names && S.names[s]) || '';
     c.font = `900 ${z}px Fredoka, ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
     const w = c.measureText(n).width;
@@ -245,6 +238,15 @@ window.OrnamentToss = function (E) {
       tell(G);
       return G;
     },
+    /* moments on the page's clock (seconds) carry on after this screen opens again */
+    again(G, clock) {
+      const by = clock / 1000;
+      G.aim = G.tk = null;
+      if (G.starT) G.starT += by;
+      for (const s of G.P) if (G.mood[s]) G.mood[s].t += by;
+      for (const h of G.hooks) if (h.at) h.at += by;
+      if (G.ball) G.ball.trail = [];
+    },
     input(G, m) {
       if (m.a === 'aim') {
         if (m.s === G.turn && !G.ball) G.aim = m.y < -0.05 ? { s: m.s, x: +m.x || 0, y: +m.y || 0, t: now() } : null;
@@ -286,12 +288,7 @@ window.OrnamentToss = function (E) {
           }
           if (
             w > 17 ||
-            (w > 4 &&
-              S &&
-              S.seats &&
-              S.seats[G.turn] &&
-              !S.seats[G.turn].on &&
-              !S.seats[G.turn].bot) /* a phone that dropped off doesn't hold everyone up */
+            (w > 4 && S && S.seats && S.seats[G.turn] && !S.seats[G.turn].on && !S.seats[G.turn].bot) // a phone that dropped off doesn't hold everyone up
           )
             this.input(G, { a: 'toss', s: G.turn, x: (Math.random() - 0.5) * 0.3, y: -0.75 });
         }
@@ -366,7 +363,7 @@ window.OrnamentToss = function (E) {
               r: Math.random() * 6,
             });
           sfx('pop');
-          say(G, b.s, 'MISSED!', '#fff', 36); /* miss */
+          say(G, b.s, 'MISSED!', '#fff', 36); // miss
         }
         end = true;
       }
@@ -534,7 +531,8 @@ window.OrnamentToss = function (E) {
             : many
               ? 56 + (pi < nl ? pi : pi - nl) * 104
               : 56;
-        /* chips down each side, clear of the star */ {
+        // chips down each side, clear of the star
+        {
           const gg = c.createLinearGradient(0, hy, 0, hy + 84);
           gg.addColorStop(0, '#ffffff');
           gg.addColorStop(1, '#FFF3F8');
@@ -600,7 +598,7 @@ window.OrnamentToss = function (E) {
           const bb = Math.sin(t * 5) * 7;
           if (PH) text(c, '▼', x, 566 + bb, 44, '#F2559A', 'center', '#fff');
           else text(c, '▼', x, (many ? 412 : 470) + bb * (many ? 0.6 : 1), many ? 34 : 44, '#F2559A', 'center', '#fff');
-        } /* turn */
+        } // turn
         const L2 = G.sp[s];
         for (const p of L2) {
           p.t += dt;

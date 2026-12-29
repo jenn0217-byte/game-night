@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/retrosoccer.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Retro Soccer: pixel football (soccer). The TV runs the match (same engine as the phone app's Retro Soccer); phones are controllers.
 // vs: two teams, whoever has the chance attacks, the other defends. coop: everyone vs a computer team.
 // 2-5 players. With 3+ the players split into two teams (p1 can move people between them) and each

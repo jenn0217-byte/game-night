@@ -203,8 +203,7 @@
     ui.g.wsgBal = res;
     if (R < 2 || n < 3) return true;
     const sim = rowsAt(cw, gap, W);
-    if (sim.length !== R || sim.join() !== rowsDom.join())
-      return true; /* the arithmetic must agree with the page first */
+    if (sim.length !== R || sim.join() !== rowsDom.join()) return true; // the arithmetic must agree with the page first
     const score = r => [Math.min(...r), -Math.max(...r)];
     let best = { r: sim, W: W, s: score(sim) };
     for (let i = 0; i < n; i++) {

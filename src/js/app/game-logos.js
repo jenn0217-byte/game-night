@@ -124,8 +124,22 @@
   };
   const st = document.createElement('style');
   st.id = 'game-logo-style';
-  st.textContent =
-    'h2.sign-phone,h3.sign-phone{color:transparent!important;-webkit-text-fill-color:transparent!important;background:var(--sign-picture) left center/contain no-repeat!important;height:52px!important;margin:2px 0 12px!important;overflow:hidden;white-space:nowrap}h2.sign-phone>*,h3.sign-phone>*{visibility:hidden}';
+  st.textContent = `
+      h2.sign-phone,
+      h3.sign-phone {
+        color: transparent !important;
+        -webkit-text-fill-color: transparent !important;
+        background: var(--sign-picture) left center/contain no-repeat !important;
+        height: 52px !important;
+        margin: 2px 0 12px !important;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      h2.sign-phone > *,
+      h3.sign-phone > * {
+        visibility: hidden;
+      }
+    `;
   (document.head || document.documentElement).appendChild(st);
   function key(tx) {
     let t = norm(

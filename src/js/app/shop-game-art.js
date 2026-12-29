@@ -1,4 +1,5 @@
-/* art pack */ window.gamePicture = (M => k => {
+// art pack
+window.gamePicture = (M => k => {
   const u = (window.GameArt || {})[k] || '';
   let i = M[k];
   if (!i || i._u !== u) {

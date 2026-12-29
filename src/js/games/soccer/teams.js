@@ -200,7 +200,7 @@ const PAUSE_X = W => Math.round(W * 0.5) + 60;
  * one handler for both phones (and the TV pads): t = which team is touching, b = point in screen
  * pixels, rt = that phone's clock
  */
-Z.hIn = function (S, t, k, b, rt, wp) {
+Z.fingerIn = function (S, t, k, b, rt, wp) {
   const I = S.in[t],
     W = S.FBW;
   if (k === 'd') {

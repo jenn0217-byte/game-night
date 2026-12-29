@@ -129,10 +129,10 @@ G.dots = {
     if (st === 'done') {
       cap =
         g.winner === 'tie'
-          ? '<span class="dcap">Tie game</span>'
+          ? '<span class="dcap">It’s a tie!</span>'
           : g.winner === me
             ? '<span class="dcap win">You won!</span>'
-            : `<span class="dcap lose">${nm(g.winner)} won</span>`;
+            : `<span class="dcap lose">${nm(g.winner)} won!</span>`;
     } else
       cap = can
         ? g.again && (g.lines || {})[g.last] === me
@@ -191,7 +191,7 @@ G.dots = {
       if (t0 && e.detail === 0) {
         G.dots.act('dots-line', t0, gg);
         return;
-      } /* keyboard */
+      } // keyboard
       let best = null,
         bd2 = 1e9;
       bd.querySelectorAll('.ln[data-act]').forEach(el => {
@@ -214,9 +214,8 @@ G.dots = {
     if (!g) return;
     if (a === 'dots-again') return wgRematch(g, () => this.start(g.n));
     if (a === 'dots-box') {
-      /* tap inside a box: the nearest open side lights up, then it is drawn */ const [br, bc] = t.dataset.b
-          .split('-')
-          .map(Number),
+      // tap inside a box: the nearest open side lights up, then it is drawn
+      const [br, bc] = t.dataset.b.split('-').map(Number),
         r = t.getBoundingClientRect(),
         pt = ui.lastPt || { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       const fx = (pt.x - r.left) / r.width,

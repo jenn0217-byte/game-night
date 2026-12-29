@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsnow.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},process={env:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Snowball Fight on the TV. Everyone for themselves on one big snowy field: each player has their own
 // snow fort around the field, phones are the controllers. Move with the stick, hold the big button and swing the phone
 // Hold DUCK inside your fort to hide and pack
@@ -127,6 +127,11 @@ function targetOf(st, k) {
   t = k.auto && kidOf(st, k.auto);
   if (t && !t.out && t !== k) return t;
   return reAuto(st, k);
+}
+/* for the screens: only looks, a new target is picked by the fight itself */
+function seenTarget(st, k) {
+  const t = [k.tgt, k.auto].map(id => id && kidOf(st, id)).find(o => o && !o.out && o !== k);
+  return t || null;
 }
 function reAuto(st, k, r) {
   // whoever just hit you, else a random kid (nearer ones a bit more likely), so nobody is left out
@@ -448,7 +453,7 @@ function checkEnd(st, ctx) {
   st.balls = [];
   st.dl = Date.now() + 4200;
   st.ver++;
-  stopSim(st);
+  stopSim(st, ctx);
   const nm = id => (kidOf(st, id) || {}).name || id;
   try {
     ctx.lavi(
@@ -481,6 +486,7 @@ function nextRound(st, ctx) {
 function startRound(st, ctx) {
   st.round++;
   st.kids.forEach(resetKid);
+  st.kids.forEach(k => reAuto(st, k));
   st.balls = [];
   st.t = 0;
   st.rres = null;
@@ -498,26 +504,26 @@ function startRound(st, ctx) {
   });
 }
 function startSim(st, ctx) {
-  stopSim(st);
+  stopSim(st, ctx);
   st.ranAt = Date.now();
   let lastV = st.ver,
     snapN = 0;
-  if (st.hbT)
-    ctx.cancel(st.hbT); /* a pause or a stall of 3 s does not end the fight for good, the beat starts it again */
+  if (st.hbT) ctx.cancel(st.hbT); // a pause or a stall of 3 s does not end the fight for good, the beat starts it again
   st.hb = Date.now();
+  const every = run => (ctx.every ? ctx.every(DT * 1000, run) : setInterval(run, DT * 1000));
   const beat = () => {
     st.hb = Date.now();
     st.hbT = ctx.after(1000, beat);
-    if (!st.iv && st.phase === 'play' && !st.over) st.iv = setInterval(tick, DT * 1000);
+    if (!st.iv && st.phase === 'play' && !st.over) st.iv = every(tick);
   };
   st.hbT = ctx.after(1000, beat);
-  st.iv = setInterval(tick, DT * 1000);
+  st.iv = every(tick);
   function tick() {
     if (ctx.paused && ctx.paused()) {
       st.hb = Date.now();
       return;
     }
-    if (Date.now() - st.hb > 3000 || st.over || st.phase !== 'play') return stopSim(st); // the game was closed or moved on
+    if (Date.now() - st.hb > 3000 || st.over || st.phase !== 'play') return stopSim(st, ctx); // the game was closed or moved on
     const behind = Math.max(1, Math.min(5, Math.round((Date.now() - (st.ranAt || 0)) / (DT * 1000))));
     st.ranAt = Date.now(); // a slow device still plays at full speed
     try {
@@ -546,14 +552,15 @@ function startSim(st, ctx) {
     }
   }
 }
-function stopSim(st) {
+function stopSim(st, ctx) {
   if (st.iv) {
-    clearInterval(st.iv);
+    if (ctx.every) ctx.cancel(st.iv);
+    else clearInterval(st.iv);
     st.iv = null;
   }
 }
 function end(st, ctx) {
-  stopSim(st);
+  stopSim(st, ctx);
   st.phase = 'end';
   st.dl = 0;
   const H = st.kids.filter(k => !k.bot),
@@ -685,7 +692,7 @@ module.exports = {
   },
   pub(st) {
     const sweet = k => {
-      const t = targetOf(st, k);
+      const t = seenTarget(st, k);
       return t ? +ideal(Math.hypot(t.x - k.x, t.z - k.z)).toFixed(2) : 0.5;
     };
     return {
@@ -720,7 +727,7 @@ module.exports = {
         thrown: k.thrown,
         taken: k.taken,
         tgt: k.tgt,
-        auto: k.out || !st.kids.length ? null : (targetOf(st, k) || {}).id || null,
+        auto: k.out || !st.kids.length ? null : (seenTarget(st, k) || {}).id || null,
         sw: k.out ? 0.5 : sweet(k),
         x: k.x,
         z: k.z,

@@ -31,9 +31,15 @@ async function build({ split = true } = {}) {
   return sendGamesLater(page, JSON.parse(fs.readFileSync(path.join(__dirname, 'build/used-later.json'), 'utf8')));
 }
 
-module.exports = { build };
-if (require.main === module) build().then(page => {
+/* Games that open in a page of their own (tv3d/) draw bought bags, darts, pawns and mallets with the shop's own drawing code */
+const shopLooks = async () =>
+  '/* Made by tools/build.js from src/js/app/shop-items-in-games.js. Do not edit here. */\n' +
+  (await minifyScript(read('js/app/shop-items-in-games.js'), 'shop-items-in-games.js'));
+
+module.exports = { build, shopLooks };
+if (require.main === module) Promise.all([build(), shopLooks()]).then(([page, looks]) => {
   const out = process.argv[2] || path.join(ROOT, 'index.html');
   fs.writeFileSync(out, page);
+  if (!process.argv[2]) fs.writeFileSync(path.join(ROOT, 'tv3d/shop-looks.js'), looks);
   console.log(`${out}: ${(page.length / 1e6).toFixed(1)} MB`);
 });

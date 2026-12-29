@@ -135,8 +135,8 @@ G.bingo = {
     if (g.status === 'done')
       cap =
         g.winner === me
-          ? '<span class="tcap win">Bingo! You won</span>'
-          : `<span class="tcap lose">${esc(nameOf(g.winner))} got bingo</span>`;
+          ? '<span class="tcap win">You won!</span>'
+          : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else if (ready) cap = '<span class="tcap go">You have bingo! Tap it</span>';
     else if (can) cap = '<span class="tcap go">Your turn · call 2 balls</span>';
     else cap = `<span class="tcap">${esc(nameOf(opp))} calls next</span>`;

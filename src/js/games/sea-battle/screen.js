@@ -55,8 +55,7 @@ G.battle = {
       return `${head('Sea Battle')}<div class="panel"><p class="sub" style="margin:0">This game was started before the update.</p><div class="row"><button class="btn" data-act="battle-again">Play again</button></div></div>`;
     const helpS = ui.g.help ? sbHelp() : ui.g.gear ? sbGear() : '';
     if (g.status === 'setup') {
-      if (!sbSeenGet(g))
-        sbSeenSet(g, []); /* a phone that saw the setup replays every shot of the first turn, not only the last one */
+      if (!sbSeenGet(g)) sbSeenSet(g, []); // a phone that saw the setup replays every shot of the first turn, not only the last one
       if (g.fleet && g.fleet[me]) {
         const mf = g.fleet[me];
         return `${head('Sea Battle')}${sbSea(sbOcean({ ships: mf }), {
@@ -149,7 +148,7 @@ G.battle = {
     const cap = done
       ? g.winner === me
         ? 'You won!'
-        : 'You lost'
+        : esc(nameOf(g.winner)) + ' won!'
       : rp || fx
         ? tab === 'mine'
           ? `${esc(nameOf(opp).toUpperCase())} FIRES AT YOU`
@@ -259,7 +258,7 @@ G.battle = {
       const gid = g.id;
       sbFxStart(g, q, {
         by: opp,
-        sunkText: L => `${nameOf(opp)} sank your ${L}-deck`,
+
         capText: (k, n) => `${nameOf(opp).toUpperCase()} FIRES AT YOU${n > 1 ? ` · ${k + 1}/${n}` : ''}`,
         onLand: s => {
           const gg = cur();
@@ -283,7 +282,7 @@ G.battle = {
       });
     }
   },
-  async act(a, t, g) {
+  async onTap(a, t, g) {
     if (a === 'battle-start') return this.start();
     if (a === 'battle-again') return this.start(g && g.n);
     if (g) sbSet(g.n || 10);
@@ -342,7 +341,7 @@ G.battle = {
     if (SB_FX.run) return;
     if (a === 'battle-aim') {
       ui.g.aim = +t.dataset.i;
-      ui.g.rpSum = '';
+
       navigator.vibrate(8);
       if (!sbAimFast(ui.g.aim)) render();
       return;
@@ -382,7 +381,7 @@ G.battle = {
       sbFxStart(g, [{ i, hit, ship: k >= 0 ? oppF[k] : null }], {
         by: me,
         autoDots: true,
-        sunkText: L => `You sank a ${L}-deck ship`,
+
         capText: () => `FIRING AT ${coord}`,
         onDone: () => {
           if (!hit) ui.g.sbSent = Date.now();
@@ -424,10 +423,10 @@ G.battle = {
     navigator.vibrate(8);
   };
   window.seaBattleToken = tok;
-  const a0 = T.act;
+
   let fromUp = false,
     upT = 0;
-  T.act = async function (a, t, g) {
+  T.onAim = async function (a, t, g) {
     if (a === 'battle-aim' && !fromUp && performance.now() - upT < 700) return;
     try {
       if (g && g.type === 'battle' && T.busy() && a === 'battle-aim' && g.turn === me && g.status === 'active') {
@@ -451,7 +450,7 @@ G.battle = {
       shake(t && t.closest ? t.closest('.sb-pill') : null, 6, true);
       return;
     }
-    return a0.apply(this, arguments);
+    return T.onTap(...arguments);
   };
   const af = T.after;
   T.after = function (g) {

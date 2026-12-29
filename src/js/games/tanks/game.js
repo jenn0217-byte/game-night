@@ -330,9 +330,7 @@ G.tanks = {
         g.status === 'done'
           ? `${tkHp(g, me)} to ${tkHp(g, opp)} · ${TK_MAPN[tkMapName(g)]}`
           : can
-            ? (() => {
-                return Saved.get('gn-tanks-aimed') === '1';
-              })()
+            ? Saved.get('gn-tanks-aimed') === '1'
               ? 'Your shot'
               : 'Drag to aim, set the power, tap Fire!'
             : `${nm(opp)} is aiming…`;
@@ -415,6 +413,579 @@ function tkPre(g) {
       p2: Math.min(3, tkHp(g, 'p2') + (sh.dmg ? sh.dmg.p2 : 0)),
     },
   };
+}
+// the sun, or the moon at night
+function sunOrMoon(c, { H, N, SS, PAL }) {
+  if (N) {
+    c.fillStyle = '#E9E6D2';
+    c.beginPath();
+    c.arc(18, 32, 6, 0, 7);
+    c.fill();
+    c.fillStyle = PAL.s0;
+    c.beginPath();
+    c.arc(20.8, 30.2, 5.4, 0, 7);
+    c.fill();
+  } else {
+    const sy = SS ? H * 0.36 : 30,
+      sx = SS ? 72 : 80,
+      gr = c.createRadialGradient(sx, sy, 0, sx, sy, 26);
+    gr.addColorStop(0, SS ? 'rgba(255,214,150,.95)' : 'rgba(255,250,215,.95)');
+    gr.addColorStop(0.35, SS ? 'rgba(255,170,90,.55)' : 'rgba(255,240,170,.45)');
+    gr.addColorStop(1, 'rgba(255,200,120,0)');
+    c.fillStyle = gr;
+    c.fillRect(sx - 26, sy - 26, 52, 52);
+    c.fillStyle = SS ? '#FFC27A' : '#FFF4C2';
+    c.beginPath();
+    c.arc(sx, sy, 7, 0, 7);
+    c.fill();
+  }
+}
+// the clouds
+function clouds(c, S, N, SS) {
+  (S.clouds || []).forEach(k => {
+    if (N) {
+      [
+        [0, 0, 14],
+        [12, -3, 12],
+        [22, 2, 10],
+      ].forEach(([dx, dy, r]) => {
+        const x = k.x + dx * k.s,
+          y = k.y + dy * k.s,
+          R0 = r * k.s,
+          gr = c.createRadialGradient(x, y, 0, x, y, R0);
+        gr.addColorStop(0, 'rgba(70,80,150,.22)');
+        gr.addColorStop(1, 'rgba(70,80,150,0)');
+        c.fillStyle = gr;
+        c.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
+      });
+      return;
+    }
+    const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
+    lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
+    lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
+    c.fillStyle = lit;
+    c.beginPath();
+    for (const [dx, dy, r] of [
+      [-1, 0.6, 4],
+      [4.5, -2.4, 5.6],
+      [11, -1.4, 4.8],
+      [16, 1, 3.6],
+    ]) {
+      c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
+      c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
+    }
+    c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
+    c.fill('nonzero');
+  });
+}
+// hills in the distance
+function farHills(c, { H, Y, XL, XR, N, SS }) {
+  for (const [up, wave, col] of N
+    ? [
+        [27, 0.05, '#101750'],
+        [18, 0.085, '#0A0F38'],
+      ]
+    : SS
+      ? [
+          [27, 0.05, '#9A4F7C'],
+          [18, 0.085, '#6E3B66'],
+        ]
+      : [
+          [27, 0.05, '#9CCBE4'],
+          [18, 0.085, '#6FB3A4'],
+        ]) {
+    const base = Y(TK.LO + up);
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(XL - 1, H);
+    for (let x = XL - 1; x <= XR + 1; x += 1)
+      c.lineTo(x, base + Math.sin(x * wave + up) * 6 + Math.sin(x * wave * 2.7 + up * 2) * 2.4);
+    c.lineTo(XR + 1, H);
+    c.fill();
+  }
+}
+// pebbles in the earth
+function pebbles(c, { g, Y, PAL, M }) {
+  /* pebbles in the earth */
+  const R = tcvRng((g.seed >>> 0) + 21);
+  c.fillStyle = PAL.peb;
+  for (let i = 0; i < 34; i++) {
+    const x = R() * 100,
+      top = M.ground(me === 'p2' ? 100 - x : x) - 5,
+      y = R() * top;
+    c.beginPath();
+    c.ellipse(x, Y(y), 0.7 + R() * 1.3, 0.5 + R() * 0.7, 0, 0, 7);
+    c.fill();
+  }
+}
+// hit pips, you on the left
+function hitPips(c, { XL, XR, COL, hpS, opp }) {
+  [
+    [me, XL + 4],
+    [opp, XR - 19.6],
+  ].forEach(([p, x0]) => {
+    const n = hpS(p),
+      [cA, cD] = COL[p];
+    c.fillStyle = 'rgba(10,12,30,.8)';
+    c.strokeStyle = cD;
+    c.lineWidth = 0.35;
+    c.beginPath();
+    c.roundRect ? c.roundRect(x0 - 0.5, 3.3, 15.6, 2.6, 1.3) : c.rect(x0 - 0.5, 3.3, 15.6, 2.6);
+    c.fill();
+    c.stroke();
+    for (let k = 0; k < 3; k++) {
+      c.fillStyle = k < n ? cA : 'rgba(40,44,70,.9)';
+      c.beginPath();
+      c.roundRect ? c.roundRect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4, 0.7) : c.rect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4);
+      c.fill();
+    }
+  });
+}
+// the wind bar in the middle
+function windBar(self, c, S, { g, P, PAL }) {
+  {
+    const w = P ? tkWind(P.pre) : tkWind(g),
+      sw = me === 'p2' ? -w : w,
+      bx = 35,
+      bw = 30,
+      by = 6.8;
+    c.fillStyle = PAL.ink;
+    c.globalAlpha = 0.75;
+    c.font = mgFont(3, 700);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('Wind', 50, 2.7);
+    c.globalAlpha = 1;
+    c.fillStyle = '#1B2552';
+    c.strokeStyle = '#8ABBDC';
+    c.lineWidth = 0.35;
+    c.beginPath();
+    c.roundRect ? c.roundRect(bx, by - 1.8, bw, 3.6, 1.8) : c.rect(bx, by - 1.8, bw, 3.6);
+    c.fill();
+    c.stroke();
+    const n = Math.ceil(Math.abs(sw) / 2),
+      d = Math.sign(sw);
+    if (n) {
+      const L = (Math.abs(sw) / 10) * (bw / 2 - 0.6);
+      c.fillStyle = '#8ABBDC';
+      c.beginPath();
+      c.roundRect
+        ? c.roundRect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2, 1.1)
+        : c.rect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2);
+      c.fill();
+      c.strokeStyle = '#2A3A67';
+      c.lineWidth = 0.42;
+      for (let k = 0; k < n * 2; k++) {
+        const x = 50 + d * (k * 1.25 + 1);
+        if (Math.abs(x - 50) > L - 0.3) break;
+        c.beginPath();
+        c.moveTo(x - d * 0.55, by - 0.75);
+        c.lineTo(x + d * 0.35, by);
+        c.lineTo(x - d * 0.55, by + 0.75);
+        c.stroke();
+      }
+    }
+  }
+  const U = self.ui(S);
+  return U;
+}
+// the Replay button
+function replayButton(c, { g, P, TV, PAL, U }) {
+  if (g.shot && !P && !TV) {
+    const B = U.rep;
+    c.fillStyle = 'rgba(10,12,30,.65)';
+    c.strokeStyle = 'rgba(138,187,220,.7)';
+    c.lineWidth = 0.3;
+    c.beginPath();
+    c.roundRect ? c.roundRect(B.x, B.y, B.w, B.h, 2.3) : c.rect(B.x, B.y, B.w, B.h);
+    c.fill();
+    c.stroke();
+    c.fillStyle = PAL.ink;
+    c.font = mgFont(3, 800);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('Replay', B.x + B.w / 2, B.y + B.h / 2 + 0.15);
+  }
+}
+// your controls: the glowing aim line with its angle, the power slider and Fire!
+function aimControls(self, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U, left }) {
+  /* your controls: glowing aim line with the angle, power slider with − and +, Fire! */
+  if (myTurn) {
+    const wx = M.X[me],
+      x = mx(wx),
+      y = Y(M.ground(wx)) - 2.3,
+      sa = (self.scrAng(S.ang) * Math.PI) / 180,
+      L = 27,
+      ux = Math.cos(sa),
+      uy = -Math.sin(sa),
+      nx = -uy,
+      ny = ux,
+      bx = x + ux * 4,
+      by = y + uy * 4,
+      ex = x + ux * L,
+      ey = y + uy * L;
+    const lg = c.createLinearGradient(bx, by, ex, ey);
+    lg.addColorStop(0, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
+    lg.addColorStop(1, 'rgba(255,255,255,1)');
+    c.fillStyle = lg;
+    c.beginPath();
+    c.moveTo(bx, by);
+    c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
+    c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+    c.lineTo(bx, by);
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(255,255,255,.25)';
+    c.beginPath();
+    c.arc(ex, ey, 1.6, 0, 7);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.font = mgFont(3.6, 800);
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillText(Math.round(S.ang > 90 ? 180 - S.ang : S.ang) + '°', ex + 2, ey);
+    const kx = U.sl.x0 + ((U.sl.x1 - U.sl.x0) * S.pow) / 100;
+    c.fillStyle = '#fff';
+    c.font = mgFont(3.6, 800);
+    c.textAlign = 'center';
+    c.fillText('Power ' + Math.round(S.pow), (U.sl.x0 + U.sl.x1) / 2, U.sl.y - 6.4);
+    c.lineCap = 'round';
+    for (const [end, col] of [
+      [U.sl.x1, 'rgba(0,0,0,.4)'],
+      [kx, FIRE[me][0]],
+    ]) {
+      c.strokeStyle = col;
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(U.sl.x0, U.sl.y);
+      c.lineTo(end, U.sl.y);
+      c.stroke();
+    }
+    c.fillStyle = '#fff';
+    c.strokeStyle = 'rgba(0,0,0,.25)';
+    c.lineWidth = 0.4;
+    c.beginPath();
+    c.arc(kx, U.sl.y, 3.1, 0, 7);
+    c.fill();
+    c.stroke();
+    for (const [k, s] of [
+      ['minus', '−'],
+      ['plus', '+'],
+    ]) {
+      const B = U[k],
+        on = S.drag && S.drag.k === 'rep' && S.drag.d < 0 === (k === 'minus');
+      c.fillStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.14)';
+      c.strokeStyle = 'rgba(255,255,255,.6)';
+      c.lineWidth = 0.35;
+      c.beginPath();
+      c.arc(B.x, B.y, 4.1, 0, 7);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#fff';
+      c.font = mgFont(5, 900);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(s, B.x, B.y + 0.2);
+    }
+    const F = U.fire,
+      [fA, fD] = FIRE[me];
+    c.fillStyle = S.drag && S.drag.k === 'fire' ? fD : fA;
+    c.strokeStyle = fD;
+    c.lineWidth = 0.5;
+    c.beginPath();
+    c.roundRect ? c.roundRect(F.x, F.y, F.w, F.h, 4) : c.rect(F.x, F.y, F.w, F.h);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#fff';
+    c.font = mgFont(5.4, 900);
+    c.fillText('Fire!', F.x + F.w / 2, F.y + F.h / 2 + 0.2);
+    if (left != null) {
+      const f = Math.max(0, left) / TK.CLOCK,
+        cx = F.x + F.w - 4,
+        cy = F.y - 5;
+      c.strokeStyle = 'rgba(255,255,255,.25)';
+      c.lineWidth = 0.8;
+      c.beginPath();
+      c.arc(cx, cy, 2.8, 0, 7);
+      c.stroke();
+      c.strokeStyle = left < 5 ? '#FF5A4A' : '#fff';
+      c.beginPath();
+      c.arc(cx, cy, 2.8, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      c.stroke();
+      c.fillStyle = left < 5 ? '#FF5A4A' : '#fff';
+      c.font = mgFont(2.3, 900);
+      c.fillText(String(Math.max(0, Math.ceil(left))), cx, cy + 0.15);
+    }
+  } else if (TV && g.status === 'active' && !P && S.tvAim) {
+    const p = g.turn,
+      wx = M.X[p],
+      x = mx(wx),
+      y = Y(M.ground(wx)) - 2.3,
+      sa = (self.scrAng(S.tvAim.ang) * Math.PI) / 180,
+      L = 27,
+      ux = Math.cos(sa),
+      uy = -Math.sin(sa),
+      nx = -uy,
+      ny = ux,
+      bx = x + ux * 4,
+      by = y + uy * 4,
+      ex = x + ux * L,
+      ey = y + uy * L;
+    const lg = c.createLinearGradient(bx, by, ex, ey);
+    lg.addColorStop(0, 'rgba(255,255,255,0)');
+    lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
+    lg.addColorStop(1, 'rgba(255,255,255,1)');
+    c.fillStyle = lg;
+    c.beginPath();
+    c.moveTo(bx, by);
+    c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
+    c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
+    c.lineTo(bx, by);
+    c.closePath();
+    c.fill();
+    const a = Math.round(S.tvAim.ang),
+      al = a > 90 ? 180 - a : a;
+    c.fillStyle = '#fff';
+    c.font = mgFont(2.4, 800);
+    c.textAlign = ex > x ? 'left' : 'right';
+    c.textBaseline = 'middle';
+    c.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
+    c.textAlign = 'center';
+    c.font = mgFont(2.3, 800);
+    c.fillText('Power ' + Math.round(S.tvAim.pow), x, y - 5.2);
+  } else if (!TV && g.status === 'active' && g.turn !== me && (!P || P.by === me)) {
+    const sent = P && P.by === me,
+      half = sent ? 12 : 32;
+    c.fillStyle = 'rgba(0,0,0,.6)';
+    c.beginPath();
+    c.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.font = mgFont(3.6, 900);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(
+      sent
+        ? 'Sent!'
+        : left != null
+          ? `${nameOf(opp)}'s shot · ${Math.max(0, Math.ceil(left))}`
+          : 'Waiting for opponent' + '.'.repeat(1 + (Math.floor(t / 500) % 3)),
+      50,
+      H * 0.42,
+    );
+  }
+}
+// the shell in the air and the explosion
+function shellAndBoom(self, c, S, { g, P, mx, Y, TV, N, PAL, M, COL }) {
+  // shell and explosion
+  if (P) {
+    const el = (performance.now() - P.t0) / 1000,
+      path = P.shots[0],
+      dur = path.length * TK.DT * 2;
+    if (!P.snd) {
+      P.snd = 1;
+      tkSnd('fire');
+      P.wh = tkSnd('whistle', dur);
+    }
+    if (el < dur) {
+      const fi = el / (TK.DT * 2),
+        i = Math.min(path.length - 1, Math.floor(fi));
+      c.lineCap = 'round';
+      const bS = TK_SIZE,
+        bA = (self.scrAng(g.shot ? g.shot.ang : 45) * Math.PI) / 180,
+        oX = mx(M.X[P.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
+        oY = Y(M.ground(M.X[P.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - Y(path[0][1]),
+        pw = j => Math.max(0, 1 - j / 14),
+        px = (v, j) => mx(v) + oX * pw(j),
+        py = (v, j) => Y(v) + oY * pw(j);
+      for (let k = Math.max(1, i - 16); k <= i; k++) {
+        const f = (k - (i - 16)) / 16,
+          [x0, y0] = path[k - 1],
+          [x1, y1] = path[k];
+        c.strokeStyle = `rgba(255,255,255,${Math.max(0, f) * 0.95})`;
+        c.lineWidth = 0.25 + f * 0.55;
+        c.beginPath();
+        c.moveTo(px(x0, k - 1), py(y0, k - 1));
+        c.lineTo(px(x1, k), py(y1, k));
+        c.stroke();
+      }
+      const q1 = path[Math.min(path.length - 1, i + 1)],
+        fr = Math.max(0, Math.min(1, fi - i)),
+        x = path[i][0] + (q1[0] - path[i][0]) * fr,
+        y = path[i][1] + (q1[1] - path[i][1]) * fr;
+      c.strokeStyle = 'rgba(255,255,255,.95)';
+      c.lineWidth = 0.8;
+      c.beginPath();
+      const hX = px(x, i + fr),
+        hY = py(y, i + fr);
+      c.moveTo(px(path[i][0], i), py(path[i][1], i));
+      c.lineTo(hX, hY);
+      c.stroke();
+      {
+        const r = 1.05;
+        c.fillStyle = '#26262E';
+        c.beginPath();
+        c.arc(hX, hY, r, 0, 7);
+        c.fill();
+        c.strokeStyle = '#fff';
+        c.lineWidth = 0.22;
+        c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.75)';
+        c.beginPath();
+        c.arc(hX - r * 0.3, hY - r * 0.35, r * 0.28, 0, 7);
+        c.fill();
+      }
+      if (Y(y) < 0) {
+        c.fillStyle = '#fff';
+        c.beginPath();
+        c.moveTo(mx(x), 1.5);
+        c.lineTo(mx(x) - 1.2, 3.8);
+        c.lineTo(mx(x) + 1.2, 3.8);
+        c.fill();
+      }
+    } else {
+      const e = (el - dur) / 1,
+        I = P.imps[0];
+      if (I && e < 1) {
+        const x = mx(I[0]),
+          y = Y(I[1]);
+        if (e < 0.2) {
+          const fl = c.createRadialGradient(x, y, 0, x, y, 6);
+          fl.addColorStop(0, `rgba(255,250,170,${1 - e * 4})`);
+          fl.addColorStop(0.35, `rgba(240,230,40,${0.85 - e * 3.5})`);
+          fl.addColorStop(1, 'rgba(240,230,40,0)');
+          c.fillStyle = fl;
+          c.fillRect(x - 6, y - 6, 12, 12);
+        }
+        if (e > 0.08)
+          [
+            [-0.8, 0],
+            [0.7, -0.4],
+            [0, -1],
+          ].forEach(([ox, oy], k) => {
+            const r = 1.3 + e * 1.6 + k * 0.2;
+            c.fillStyle = `rgba(${N ? '205,208,220' : '235,235,235'},${(1 - e) * 0.85})`;
+            c.beginPath();
+            c.arc(x + ox + e * 0.8, y + oy - e * 3.2, r, 0, 7);
+            c.fill();
+          });
+        if (!P.boom) {
+          P.boom = 1;
+          P.boomT = S.boomT = performance.now();
+          try {
+            if (P.wh) P.wh.stop();
+          } catch (e) {
+            report(e);
+          }
+          tkSnd('boom');
+          if (P.hitObs) tkSnd('stone');
+          gnImpact('medium');
+          if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
+            navigator.vibrate([40, 30, 70]);
+          }
+          S.bits = [];
+          const pb = new Set(P.pre.br || []);
+          for (const k of g.br || [])
+            if (!pb.has(k)) {
+              const q = M.cells[k];
+              if (!q) continue;
+              for (let j = 0; j < 2; j++) {
+                const a = -Math.PI * Math.random(),
+                  v = 6 + Math.random() * 10;
+                S.bits.push({
+                  x: mx((q.x0 + q.x1) / 2),
+                  y: Y((q.y0 + q.y1) / 2),
+                  vx: Math.cos(a) * v,
+                  vy: Math.sin(a) * v - 4,
+                  c: j ? PAL.st : PAL.sd,
+                  r: 1.1,
+                });
+              }
+            }
+          if (g.status === 'done')
+            for (const p of ['p1', 'p2'])
+              if (P.dmg[p] && !tkHp(g, p)) {
+                const tx = mx(M.X[p]),
+                  ty = Y(M.ground(M.X[p])) - 1.2;
+                for (let k = 0; k < 14; k++) {
+                  const a = -Math.PI * (k / 13),
+                    v = 8 + Math.random() * 12;
+                  S.bits.push({
+                    x: tx,
+                    y: ty,
+                    vx: Math.cos(a) * v,
+                    vy: Math.sin(a) * v - 6,
+                    c: k % 3 === 0 ? '#2A2A30' : k % 3 === 1 ? COL[p][0] : N ? '#C9CCDA' : '#EFEFEF',
+                    r: k % 3 === 2 ? 2.2 : 1.3,
+                  });
+                }
+              }
+          if (!S.bits.length) S.bits = null;
+        }
+      }
+      if (e > 1.1 && !P.done) {
+        P.done = 1;
+        S.landT = performance.now();
+        setTimeout(() => {
+          if (S.play === P) {
+            S.play = null;
+          }
+        }, 300);
+      }
+    }
+  }
+}
+// bits of dirt and metal
+function flyingBits(c, S) {
+  if (S.bits) {
+    const now = performance.now(),
+      dt = Math.min(0.05, (now - (S.bitsT || now)) / 1000);
+    S.bitsT = now;
+    let alive = 0;
+    for (const b of S.bits) {
+      b.vy += 40 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      const a = 1 - (now - S.boomT) / 1400;
+      if (a > 0) {
+        alive++;
+        c.globalAlpha = a;
+        c.fillStyle = b.c;
+        if (b.r > 2) {
+          c.globalAlpha = a * 0.7;
+          c.beginPath();
+          c.arc(b.x, b.y, b.r * (1.6 - a * 0.6), 0, 7);
+          c.fill();
+        } else c.fillRect(b.x - b.r / 2, b.y - b.r / 2, b.r, b.r);
+      }
+    }
+    c.globalAlpha = 1;
+    if (!alive) S.bits = null;
+  }
+}
+// the winner at the end
+function gameOver(c, S, { g, H, P, Y, TV, XL, XR, M }) {
+  // game over
+  if (g.status === 'done' && !P && (!S.boomT || performance.now() - S.boomT > 1300)) {
+    const won = TV || g.winner === me,
+      gl = c.createLinearGradient(0, H, 0, H * 0.35);
+    gl.addColorStop(0, won ? 'rgba(235,225,60,.75)' : 'rgba(0,0,0,.5)');
+    gl.addColorStop(1, won ? 'rgba(235,225,60,0)' : 'rgba(0,0,0,0)');
+    c.fillStyle = gl;
+    c.fillRect(XL, 0, XR - XL, H);
+    const by = Math.max(16, Y(M.top) - 12.4);
+    c.fillStyle = won ? '#D6277F' : '#E8E8EE';
+    c.beginPath();
+    c.roundRect ? c.roundRect(32, by, 36, 7.2, 0.8) : c.rect(32, by, 36, 7.2);
+    c.fill();
+    c.fillStyle = won ? '#FFFFFF' : '#14141C';
+    c.font = mgFont(3, 900);
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(g.winner === 'tie' ? 'It’s a tie!' : !TV && won ? 'You won!' : nameOf(g.winner) + ' won!', 50, by + 3.8);
+  }
+  c.restore();
 }
 TCVD.tanks = {
   init(S, g) {
@@ -880,65 +1451,10 @@ TCVD.tanks = {
         c.fillRect(x - r, y - r, r * 2, r * 2);
       }
     }
-    if (N) {
-      c.fillStyle = '#E9E6D2';
-      c.beginPath();
-      c.arc(18, 32, 6, 0, 7);
-      c.fill();
-      c.fillStyle = PAL.s0;
-      c.beginPath();
-      c.arc(20.8, 30.2, 5.4, 0, 7);
-      c.fill();
-    } else {
-      const sy = SS ? H * 0.36 : 30,
-        sx = SS ? 72 : 80,
-        gr = c.createRadialGradient(sx, sy, 0, sx, sy, 26);
-      gr.addColorStop(0, SS ? 'rgba(255,214,150,.95)' : 'rgba(255,250,215,.95)');
-      gr.addColorStop(0.35, SS ? 'rgba(255,170,90,.55)' : 'rgba(255,240,170,.45)');
-      gr.addColorStop(1, 'rgba(255,200,120,0)');
-      c.fillStyle = gr;
-      c.fillRect(sx - 26, sy - 26, 52, 52);
-      c.fillStyle = SS ? '#FFC27A' : '#FFF4C2';
-      c.beginPath();
-      c.arc(sx, sy, 7, 0, 7);
-      c.fill();
-    }
-    (S.clouds || []).forEach(k => {
-      if (N) {
-        [
-          [0, 0, 14],
-          [12, -3, 12],
-          [22, 2, 10],
-        ].forEach(([dx, dy, r]) => {
-          const x = k.x + dx * k.s,
-            y = k.y + dy * k.s,
-            R0 = r * k.s,
-            gr = c.createRadialGradient(x, y, 0, x, y, R0);
-          gr.addColorStop(0, 'rgba(70,80,150,.22)');
-          gr.addColorStop(1, 'rgba(70,80,150,0)');
-          c.fillStyle = gr;
-          c.fillRect(x - R0, y - R0, R0 * 2, R0 * 2);
-        });
-        return;
-      }
-      const lit = c.createLinearGradient(0, k.y - 9 * k.s, 0, k.y + 5 * k.s);
-      lit.addColorStop(0, SS ? 'rgba(255,232,220,.85)' : 'rgba(255,255,255,.96)');
-      lit.addColorStop(1, SS ? 'rgba(226,140,160,.35)' : 'rgba(214,234,248,.75)');
-      c.fillStyle = lit;
-      c.beginPath();
-      for (const [dx, dy, r] of [
-        [-1, 0.6, 4],
-        [4.5, -2.4, 5.6],
-        [11, -1.4, 4.8],
-        [16, 1, 3.6],
-      ]) {
-        c.moveTo(k.x + (dx + r) * k.s, k.y + dy * k.s);
-        c.arc(k.x + dx * k.s, k.y + dy * k.s, r * k.s, 0, 7);
-      }
-      c.roundRect(k.x - 5 * k.s, k.y - 0.4 * k.s, 24.6 * k.s, 5 * k.s, 2.5 * k.s);
-      c.fill('nonzero');
-    });
-    /* little birds */ c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
+    sunOrMoon(c, { H, N, SS, PAL });
+    clouds(c, S, N, SS);
+    // little birds
+    c.strokeStyle = N ? 'rgba(210,215,240,.55)' : SS ? 'rgba(40,24,50,.75)' : 'rgba(30,40,60,.7)';
     c.lineWidth = 0.45;
     c.lineCap = 'round';
     (S.birds || []).forEach(b => {
@@ -959,30 +1475,9 @@ TCVD.tanks = {
         c.fill();
       }
     }
-    for (const [up, wave, col] of N
-      ? [
-          [27, 0.05, '#101750'],
-          [18, 0.085, '#0A0F38'],
-        ]
-      : SS
-        ? [
-            [27, 0.05, '#9A4F7C'],
-            [18, 0.085, '#6E3B66'],
-          ]
-        : [
-            [27, 0.05, '#9CCBE4'],
-            [18, 0.085, '#6FB3A4'],
-          ]) {
-      const base = Y(TK.LO + up);
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(XL - 1, H);
-      for (let x = XL - 1; x <= XR + 1; x += 1)
-        c.lineTo(x, base + Math.sin(x * wave + up) * 6 + Math.sin(x * wave * 2.7 + up * 2) * 2.4);
-      c.lineTo(XR + 1, H);
-      c.fill();
-    }
-    /* ground */ c.fillStyle = PAL.gr;
+    farHills(c, { H, Y, XL, XR, N, SS });
+    // ground
+    c.fillStyle = PAL.gr;
     c.beginPath();
     c.moveTo(XL - 1, H + 1);
     for (let x = XL - 1; x <= XR + 1; x += 0.5) c.lineTo(x, Y(M.ground(me === 'p2' ? 100 - x : x)));
@@ -1004,18 +1499,7 @@ TCVD.tanks = {
       }
       c.stroke();
     }
-    /* pebbles in the earth */ {
-      const R = tcvRng((g.seed >>> 0) + 21);
-      c.fillStyle = PAL.peb;
-      for (let i = 0; i < 34; i++) {
-        const x = R() * 100,
-          top = M.ground(me === 'p2' ? 100 - x : x) - 5,
-          y = R() * top;
-        c.beginPath();
-        c.ellipse(x, Y(y), 0.7 + R() * 1.3, 0.5 + R() * 0.7, 0, 0, 7);
-        c.fill();
-      }
-    }
+    pebbles(c, { g, Y, PAL, M });
     if (!N) {
       const gg = c.createLinearGradient(0, Y(TK.LO), 0, H);
       gg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1023,11 +1507,11 @@ TCVD.tanks = {
       c.fillStyle = gg;
       c.fillRect(XL, Y(TK.LO + 18), XR - XL, H);
     }
-    /* stone and windmill: before the shell lands, the stone as it was */ const brk = new Set(
-      (P && !P.boom ? P.pre.br : g.br) || [],
-    );
+    // stone and windmill: before the shell lands, the stone as it was
+    const brk = new Set((P && !P.boom ? P.pre.br : g.br) || []);
     this.drawObs(c, S, M, brk, PAL, N, mx, Y, tkBlades(P && !P.boom ? P.pre : g), t);
-    /* ghost of your last shot */ const myTurn = !TV && g.status === 'active' && g.turn === me && !P;
+    // ghost of your last shot
+    const myTurn = !TV && g.status === 'active' && g.turn === me && !P;
     const ghp = TV ? g.turn : me;
     if ((myTurn || (TV && g.status === 'active' && !P)) && g.gh && g.gh[ghp] && g.gh[ghp].length > 3) {
       const q = g.gh[ghp];
@@ -1045,7 +1529,8 @@ TCVD.tanks = {
       c.arc(mx(q[n - 2]), Y(q[n - 1]), 1.3, 0, 7);
       c.stroke();
     }
-    /* tanks */ const landed = !P || (performance.now() - P.t0) / 1000 > P.shots[0].length * TK.DT * 2;
+    // tanks
+    const landed = !P || (performance.now() - P.t0) / 1000 > P.shots[0].length * TK.DT * 2;
     for (const p of ['p1', 'p2']) {
       if (g.status === 'done' && !tkHp(g, p) && (!P || (P.boomT && performance.now() - P.boomT > 120))) continue;
       const wx = M.X[p],
@@ -1163,86 +1648,11 @@ TCVD.tanks = {
     /* HUD: hit pips (you on the left), wind bar in the middle, replay */
     const hpS = p => (landed ? tkHp(g, p) : Math.min(3, tkHp(g, p) + (P && P.dmg ? P.dmg[p] : 0))),
       opp = other(me);
-    [
-      [me, XL + 4],
-      [opp, XR - 19.6],
-    ].forEach(([p, x0]) => {
-      const n = hpS(p),
-        [cA, cD] = COL[p];
-      c.fillStyle = 'rgba(10,12,30,.8)';
-      c.strokeStyle = cD;
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.roundRect ? c.roundRect(x0 - 0.5, 3.3, 15.6, 2.6, 1.3) : c.rect(x0 - 0.5, 3.3, 15.6, 2.6);
-      c.fill();
-      c.stroke();
-      for (let k = 0; k < 3; k++) {
-        c.fillStyle = k < n ? cA : 'rgba(40,44,70,.9)';
-        c.beginPath();
-        c.roundRect ? c.roundRect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4, 0.7) : c.rect(x0 + 0.3 + k * 4.9, 3.9, 4.4, 1.4);
-        c.fill();
-      }
-    });
-    {
-      const w = P ? tkWind(P.pre) : tkWind(g),
-        sw = me === 'p2' ? -w : w,
-        bx = 35,
-        bw = 30,
-        by = 6.8;
-      c.fillStyle = PAL.ink;
-      c.globalAlpha = 0.75;
-      c.font = mgFont(3, 700);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText('Wind', 50, 2.7);
-      c.globalAlpha = 1;
-      c.fillStyle = '#1B2552';
-      c.strokeStyle = '#8ABBDC';
-      c.lineWidth = 0.35;
-      c.beginPath();
-      c.roundRect ? c.roundRect(bx, by - 1.8, bw, 3.6, 1.8) : c.rect(bx, by - 1.8, bw, 3.6);
-      c.fill();
-      c.stroke();
-      const n = Math.ceil(Math.abs(sw) / 2),
-        d = Math.sign(sw);
-      if (n) {
-        const L = (Math.abs(sw) / 10) * (bw / 2 - 0.6);
-        c.fillStyle = '#8ABBDC';
-        c.beginPath();
-        c.roundRect
-          ? c.roundRect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2, 1.1)
-          : c.rect(d > 0 ? 50 : 50 - L, by - 1.1, L, 2.2);
-        c.fill();
-        c.strokeStyle = '#2A3A67';
-        c.lineWidth = 0.42;
-        for (let k = 0; k < n * 2; k++) {
-          const x = 50 + d * (k * 1.25 + 1);
-          if (Math.abs(x - 50) > L - 0.3) break;
-          c.beginPath();
-          c.moveTo(x - d * 0.55, by - 0.75);
-          c.lineTo(x + d * 0.35, by);
-          c.lineTo(x - d * 0.55, by + 0.75);
-          c.stroke();
-        }
-      }
-    }
-    const U = this.ui(S);
-    if (g.shot && !P && !TV) {
-      const B = U.rep;
-      c.fillStyle = 'rgba(10,12,30,.65)';
-      c.strokeStyle = 'rgba(138,187,220,.7)';
-      c.lineWidth = 0.3;
-      c.beginPath();
-      c.roundRect ? c.roundRect(B.x, B.y, B.w, B.h, 2.3) : c.rect(B.x, B.y, B.w, B.h);
-      c.fill();
-      c.stroke();
-      c.fillStyle = PAL.ink;
-      c.font = mgFont(3, 800);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText('Replay', B.x + B.w / 2, B.y + B.h / 2 + 0.15);
-    }
-    /* live: both of you in the game, a shot clock */ const left = this.clockLeft(S, g);
+    hitPips(c, { XL, XR, COL, hpS, opp });
+    const U = windBar(this, c, S, { g, P, PAL });
+    replayButton(c, { g, P, TV, PAL, U });
+    // live: both of you in the game, a shot clock
+    const left = this.clockLeft(S, g);
     if (left != null && !P && !TV) {
       c.fillStyle = '#E5352B';
       c.beginPath();
@@ -1254,376 +1664,10 @@ TCVD.tanks = {
       c.textBaseline = 'middle';
       c.fillText('● LIVE', 9.25, 12.4);
     }
-    /* your controls: glowing aim line with the angle, power slider with − and +, Fire! */
-    if (myTurn) {
-      const wx = M.X[me],
-        x = mx(wx),
-        y = Y(M.ground(wx)) - 2.3,
-        sa = (this.scrAng(S.ang) * Math.PI) / 180,
-        L = 27,
-        ux = Math.cos(sa),
-        uy = -Math.sin(sa),
-        nx = -uy,
-        ny = ux,
-        bx = x + ux * 4,
-        by = y + uy * 4,
-        ex = x + ux * L,
-        ey = y + uy * L;
-      const lg = c.createLinearGradient(bx, by, ex, ey);
-      lg.addColorStop(0, 'rgba(255,255,255,0)');
-      lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
-      lg.addColorStop(1, 'rgba(255,255,255,1)');
-      c.fillStyle = lg;
-      c.beginPath();
-      c.moveTo(bx, by);
-      c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
-      c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-      c.lineTo(bx, by);
-      c.closePath();
-      c.fill();
-      c.fillStyle = 'rgba(255,255,255,.25)';
-      c.beginPath();
-      c.arc(ex, ey, 1.6, 0, 7);
-      c.fill();
-      c.fillStyle = '#fff';
-      c.font = mgFont(3.6, 800);
-      c.textAlign = 'left';
-      c.textBaseline = 'middle';
-      c.fillText(Math.round(S.ang > 90 ? 180 - S.ang : S.ang) + '°', ex + 2, ey);
-      const kx = U.sl.x0 + ((U.sl.x1 - U.sl.x0) * S.pow) / 100;
-      c.fillStyle = '#fff';
-      c.font = mgFont(3.6, 800);
-      c.textAlign = 'center';
-      c.fillText('Power ' + Math.round(S.pow), (U.sl.x0 + U.sl.x1) / 2, U.sl.y - 6.4);
-      c.lineCap = 'round';
-      for (const [end, col] of [
-        [U.sl.x1, 'rgba(0,0,0,.4)'],
-        [kx, FIRE[me][0]],
-      ]) {
-        c.strokeStyle = col;
-        c.lineWidth = 2.4;
-        c.beginPath();
-        c.moveTo(U.sl.x0, U.sl.y);
-        c.lineTo(end, U.sl.y);
-        c.stroke();
-      }
-      c.fillStyle = '#fff';
-      c.strokeStyle = 'rgba(0,0,0,.25)';
-      c.lineWidth = 0.4;
-      c.beginPath();
-      c.arc(kx, U.sl.y, 3.1, 0, 7);
-      c.fill();
-      c.stroke();
-      for (const [k, s] of [
-        ['minus', '−'],
-        ['plus', '+'],
-      ]) {
-        const B = U[k],
-          on = S.drag && S.drag.k === 'rep' && S.drag.d < 0 === (k === 'minus');
-        c.fillStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.14)';
-        c.strokeStyle = 'rgba(255,255,255,.6)';
-        c.lineWidth = 0.35;
-        c.beginPath();
-        c.arc(B.x, B.y, 4.1, 0, 7);
-        c.fill();
-        c.stroke();
-        c.fillStyle = '#fff';
-        c.font = mgFont(5, 900);
-        c.textAlign = 'center';
-        c.textBaseline = 'middle';
-        c.fillText(s, B.x, B.y + 0.2);
-      }
-      const F = U.fire,
-        [fA, fD] = FIRE[me];
-      c.fillStyle = S.drag && S.drag.k === 'fire' ? fD : fA;
-      c.strokeStyle = fD;
-      c.lineWidth = 0.5;
-      c.beginPath();
-      c.roundRect ? c.roundRect(F.x, F.y, F.w, F.h, 4) : c.rect(F.x, F.y, F.w, F.h);
-      c.fill();
-      c.stroke();
-      c.fillStyle = '#fff';
-      c.font = mgFont(5.4, 900);
-      c.fillText('Fire!', F.x + F.w / 2, F.y + F.h / 2 + 0.2);
-      if (left != null) {
-        const f = Math.max(0, left) / TK.CLOCK,
-          cx = F.x + F.w - 4,
-          cy = F.y - 5;
-        c.strokeStyle = 'rgba(255,255,255,.25)';
-        c.lineWidth = 0.8;
-        c.beginPath();
-        c.arc(cx, cy, 2.8, 0, 7);
-        c.stroke();
-        c.strokeStyle = left < 5 ? '#FF5A4A' : '#fff';
-        c.beginPath();
-        c.arc(cx, cy, 2.8, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
-        c.stroke();
-        c.fillStyle = left < 5 ? '#FF5A4A' : '#fff';
-        c.font = mgFont(2.3, 900);
-        c.fillText(String(Math.max(0, Math.ceil(left))), cx, cy + 0.15);
-      }
-    } else if (TV && g.status === 'active' && !P && S.tvAim) {
-      const p = g.turn,
-        wx = M.X[p],
-        x = mx(wx),
-        y = Y(M.ground(wx)) - 2.3,
-        sa = (this.scrAng(S.tvAim.ang) * Math.PI) / 180,
-        L = 27,
-        ux = Math.cos(sa),
-        uy = -Math.sin(sa),
-        nx = -uy,
-        ny = ux,
-        bx = x + ux * 4,
-        by = y + uy * 4,
-        ex = x + ux * L,
-        ey = y + uy * L;
-      const lg = c.createLinearGradient(bx, by, ex, ey);
-      lg.addColorStop(0, 'rgba(255,255,255,0)');
-      lg.addColorStop(0.6, 'rgba(255,255,255,.55)');
-      lg.addColorStop(1, 'rgba(255,255,255,1)');
-      c.fillStyle = lg;
-      c.beginPath();
-      c.moveTo(bx, by);
-      c.lineTo(ex + nx * 0.75, ey + ny * 0.75);
-      c.arc(ex, ey, 0.75, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-      c.lineTo(bx, by);
-      c.closePath();
-      c.fill();
-      const a = Math.round(S.tvAim.ang),
-        al = a > 90 ? 180 - a : a;
-      c.fillStyle = '#fff';
-      c.font = mgFont(2.4, 800);
-      c.textAlign = ex > x ? 'left' : 'right';
-      c.textBaseline = 'middle';
-      c.fillText(al + '°', ex + (ex > x ? 2 : -2), ey);
-      c.textAlign = 'center';
-      c.font = mgFont(2.3, 800);
-      c.fillText('Power ' + Math.round(S.tvAim.pow), x, y - 5.2);
-    } else if (!TV && g.status === 'active' && g.turn !== me && (!P || P.by === me)) {
-      const sent = P && P.by === me,
-        half = sent ? 12 : 32;
-      c.fillStyle = 'rgba(0,0,0,.6)';
-      c.beginPath();
-      c.roundRect(50 - half, H * 0.42 - 4.4, half * 2, 8.8, 4.4);
-      c.fill();
-      c.fillStyle = '#fff';
-      c.font = mgFont(3.6, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(
-        sent
-          ? 'Sent!'
-          : left != null
-            ? `${nameOf(opp)}'s shot · ${Math.max(0, Math.ceil(left))}`
-            : 'Waiting for opponent' + '.'.repeat(1 + (Math.floor(t / 500) % 3)),
-        50,
-        H * 0.42,
-      );
-    }
-    /* shell and explosion */ if (P) {
-      const el = (performance.now() - P.t0) / 1000,
-        path = P.shots[0],
-        dur = path.length * TK.DT * 2;
-      if (!P.snd) {
-        P.snd = 1;
-        tkSnd('fire');
-        P.wh = tkSnd('whistle', dur);
-      }
-      if (el < dur) {
-        const fi = el / (TK.DT * 2),
-          i = Math.min(path.length - 1, Math.floor(fi));
-        c.lineCap = 'round';
-        const bS = TK_SIZE,
-          bA = (this.scrAng(g.shot ? g.shot.ang : 45) * Math.PI) / 180,
-          oX = mx(M.X[P.by]) + Math.cos(bA) * 4.2 * bS - mx(path[0][0]),
-          oY = Y(M.ground(M.X[P.by])) - (2.6 + Math.sin(bA) * 4.2) * bS - Y(path[0][1]),
-          pw = j => Math.max(0, 1 - j / 14),
-          px = (v, j) => mx(v) + oX * pw(j),
-          py = (v, j) => Y(v) + oY * pw(j);
-        for (let k = Math.max(1, i - 16); k <= i; k++) {
-          const f = (k - (i - 16)) / 16,
-            [x0, y0] = path[k - 1],
-            [x1, y1] = path[k];
-          c.strokeStyle = `rgba(255,255,255,${Math.max(0, f) * 0.95})`;
-          c.lineWidth = 0.25 + f * 0.55;
-          c.beginPath();
-          c.moveTo(px(x0, k - 1), py(y0, k - 1));
-          c.lineTo(px(x1, k), py(y1, k));
-          c.stroke();
-        }
-        const q1 = path[Math.min(path.length - 1, i + 1)],
-          fr = Math.max(0, Math.min(1, fi - i)),
-          x = path[i][0] + (q1[0] - path[i][0]) * fr,
-          y = path[i][1] + (q1[1] - path[i][1]) * fr;
-        c.strokeStyle = 'rgba(255,255,255,.95)';
-        c.lineWidth = 0.8;
-        c.beginPath();
-        const hX = px(x, i + fr),
-          hY = py(y, i + fr);
-        c.moveTo(px(path[i][0], i), py(path[i][1], i));
-        c.lineTo(hX, hY);
-        c.stroke();
-        {
-          const r = 1.05;
-          c.fillStyle = '#26262E';
-          c.beginPath();
-          c.arc(hX, hY, r, 0, 7);
-          c.fill();
-          c.strokeStyle = '#fff';
-          c.lineWidth = 0.22;
-          c.stroke();
-          c.fillStyle = 'rgba(255,255,255,.75)';
-          c.beginPath();
-          c.arc(hX - r * 0.3, hY - r * 0.35, r * 0.28, 0, 7);
-          c.fill();
-        }
-        if (Y(y) < 0) {
-          c.fillStyle = '#fff';
-          c.beginPath();
-          c.moveTo(mx(x), 1.5);
-          c.lineTo(mx(x) - 1.2, 3.8);
-          c.lineTo(mx(x) + 1.2, 3.8);
-          c.fill();
-        }
-      } else {
-        const e = (el - dur) / 1,
-          I = P.imps[0];
-        if (I && e < 1) {
-          const x = mx(I[0]),
-            y = Y(I[1]);
-          if (e < 0.2) {
-            const fl = c.createRadialGradient(x, y, 0, x, y, 6);
-            fl.addColorStop(0, `rgba(255,250,170,${1 - e * 4})`);
-            fl.addColorStop(0.35, `rgba(240,230,40,${0.85 - e * 3.5})`);
-            fl.addColorStop(1, 'rgba(240,230,40,0)');
-            c.fillStyle = fl;
-            c.fillRect(x - 6, y - 6, 12, 12);
-          }
-          if (e > 0.08)
-            [
-              [-0.8, 0],
-              [0.7, -0.4],
-              [0, -1],
-            ].forEach(([ox, oy], k) => {
-              const r = 1.3 + e * 1.6 + k * 0.2;
-              c.fillStyle = `rgba(${N ? '205,208,220' : '235,235,235'},${(1 - e) * 0.85})`;
-              c.beginPath();
-              c.arc(x + ox + e * 0.8, y + oy - e * 3.2, r, 0, 7);
-              c.fill();
-            });
-          if (!P.boom) {
-            P.boom = 1;
-            P.boomT = S.boomT = performance.now();
-            try {
-              if (P.wh) P.wh.stop();
-            } catch (e) {
-              report(e);
-            }
-            tkSnd('boom');
-            if (P.hitObs) tkSnd('stone');
-            gnImpact('medium');
-            if (!TV && P.dmg && P.dmg[me] && P.by !== me) {
-              navigator.vibrate([40, 30, 70]);
-            }
-            S.bits = [];
-            const pb = new Set(P.pre.br || []);
-            for (const k of g.br || [])
-              if (!pb.has(k)) {
-                const q = M.cells[k];
-                if (!q) continue;
-                for (let j = 0; j < 2; j++) {
-                  const a = -Math.PI * Math.random(),
-                    v = 6 + Math.random() * 10;
-                  S.bits.push({
-                    x: mx((q.x0 + q.x1) / 2),
-                    y: Y((q.y0 + q.y1) / 2),
-                    vx: Math.cos(a) * v,
-                    vy: Math.sin(a) * v - 4,
-                    c: j ? PAL.st : PAL.sd,
-                    r: 1.1,
-                  });
-                }
-              }
-            if (g.status === 'done')
-              for (const p of ['p1', 'p2'])
-                if (P.dmg[p] && !tkHp(g, p)) {
-                  const tx = mx(M.X[p]),
-                    ty = Y(M.ground(M.X[p])) - 1.2;
-                  for (let k = 0; k < 14; k++) {
-                    const a = -Math.PI * (k / 13),
-                      v = 8 + Math.random() * 12;
-                    S.bits.push({
-                      x: tx,
-                      y: ty,
-                      vx: Math.cos(a) * v,
-                      vy: Math.sin(a) * v - 6,
-                      c: k % 3 === 0 ? '#2A2A30' : k % 3 === 1 ? COL[p][0] : N ? '#C9CCDA' : '#EFEFEF',
-                      r: k % 3 === 2 ? 2.2 : 1.3,
-                    });
-                  }
-                }
-            if (!S.bits.length) S.bits = null;
-          }
-        }
-        if (e > 1.1 && !P.done) {
-          P.done = 1;
-          S.landT = performance.now();
-          setTimeout(() => {
-            if (S.play === P) {
-              S.play = null;
-            }
-          }, 300);
-        }
-      }
-    }
-    if (S.bits) {
-      const now = performance.now(),
-        dt = Math.min(0.05, (now - (S.bitsT || now)) / 1000);
-      S.bitsT = now;
-      let alive = 0;
-      for (const b of S.bits) {
-        b.vy += 40 * dt;
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        const a = 1 - (now - S.boomT) / 1400;
-        if (a > 0) {
-          alive++;
-          c.globalAlpha = a;
-          c.fillStyle = b.c;
-          if (b.r > 2) {
-            c.globalAlpha = a * 0.7;
-            c.beginPath();
-            c.arc(b.x, b.y, b.r * (1.6 - a * 0.6), 0, 7);
-            c.fill();
-          } else c.fillRect(b.x - b.r / 2, b.y - b.r / 2, b.r, b.r);
-        }
-      }
-      c.globalAlpha = 1;
-      if (!alive) S.bits = null;
-    }
-    /* game over */ if (g.status === 'done' && !P && (!S.boomT || performance.now() - S.boomT > 1300)) {
-      const won = TV || g.winner === me,
-        gl = c.createLinearGradient(0, H, 0, H * 0.35);
-      gl.addColorStop(0, won ? 'rgba(235,225,60,.75)' : 'rgba(0,0,0,.5)');
-      gl.addColorStop(1, won ? 'rgba(235,225,60,0)' : 'rgba(0,0,0,0)');
-      c.fillStyle = gl;
-      c.fillRect(XL, 0, XR - XL, H);
-      const by = Math.max(16, Y(M.top) - 12.4);
-      c.fillStyle = won ? '#D6277F' : '#E8E8EE';
-      c.beginPath();
-      c.roundRect ? c.roundRect(32, by, 36, 7.2, 0.8) : c.rect(32, by, 36, 7.2);
-      c.fill();
-      c.fillStyle = won ? '#FFFFFF' : '#14141C';
-      c.font = mgFont(3, 900);
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(
-        g.winner === 'tie' ? 'Tie game' : TV ? String(nameOf(g.winner)) + ' wins!' : won ? 'You won!' : 'You lost',
-        50,
-        by + 3.8,
-      );
-    }
-    c.restore();
+    aimControls(this, c, S, t, { g, H, P, mx, Y, TV, M, FIRE, myTurn, opp, U, left });
+    shellAndBoom(this, c, S, { g, P, mx, Y, TV, N, PAL, M, COL });
+    flyingBits(c, S);
+    gameOver(c, S, { g, H, P, Y, TV, XL, XR, M });
   },
 };
 
@@ -1644,8 +1688,9 @@ window.holdResultCard = g => {
   }
 };
 RULES['tanks'] = [
-  'Knock their health to zero',
-  'Drag back from anywhere and let go to fire. Further back is more power.',
-  'Watch the wind at the top; it pushes your shell.',
-  'Shots dig craters. Triple fires three shells (2 per game); Big Bomb hits hard (1 per game).',
+  'Three hits wins',
+  'Drag around your tank to aim.',
+  'Slide the power bar, or tap − and +, then tap Fire!',
+  'Watch the wind. It pushes your shell.',
+  'Stone in the way? Your shots knock pieces out of it.',
 ];

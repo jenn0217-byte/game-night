@@ -1,5 +1,5 @@
 /* Retro Soccer: draws the match */
-Z.draw = function (c, S, t) {
+Z.drawMatch = function (c, S, t) {
   const G = geo(S);
   this.view(S);
   const shk = S.cel && S.t - S.cel.t < 0.45 && S.ph === 'after' ? Math.round(Math.sin(S.t * 90) * 2) : 0;
@@ -26,7 +26,8 @@ Z.draw = function (c, S, t) {
     d.drawImage(pc, Math.round(X(-MX)), Math.round(Y(-MY)));
     /* goals (back net first) */
     const goalD = (gx, s, front) => {
-      /* a goal with depth: posts lean back a little so the frame reads in 3D */ const k = GH * ZS,
+      // a goal with depth: posts lean back a little so the frame reads in 3D
+      const k = GH * ZS,
         lean = -s * Math.round(k * 0.32),
         xf = X(gx),
         xb = X(gx - s * 2.2),

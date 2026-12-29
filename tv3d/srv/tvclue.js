@@ -1,8 +1,27 @@
 /* Made by tools/one-phone-rules.js from server/games/tvclue.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // (3D TV: per-player turn count, longer envelope reveal) on Clue on the TV, 2 to 6 players. Same mansion board, cards and move rules as the phone Clue; real Clue table rules for more players.
 'use strict';
-/* Clue board geometry + move finder: copied unchanged from the phone Clue (test build v108) */
+const { byLevel } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
+  const L = (ctx && ctx.level) || 'normal';
+  if (ctx && ctx.isBot && ctx.isBot(s))
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
+  return !auto && L === 'easy' ? 0.7 : 1;
+};
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
+/* Clue board geometry + move finder, the same as on the phone */
 const CLUE_THEMES = {
   manor: {
     label: 'Classic Mansion',
@@ -322,7 +341,7 @@ function auto(st, ctx) {
           : null;
   const key =
     who + '|' + st.phase + '|' + (st.step || '') + '|' + (st.pending ? st.pending.n : '') + '|' + (st.turns || 0);
-  if (who && st.autoK === key) return; /* other players' taps do not restart a computer player's clock */
+  if (who && st.autoK === key) return; // other players' taps do not restart a computer player's clock
   ctx.cancel(st.autoT);
   st.autoK = who ? key : null;
   if (!who) return;
@@ -335,13 +354,37 @@ function auto(st, ctx) {
   });
 }
 // what a computer player knows: its own cards, the cards it was shown, and its own suggestions nobody could answer
-function opens(st, s) {
+function opens(st, s, sharp) {
   const no = new Set([...(st.hands[s] || []), ...Object.keys(st.seen[s] || {})]),
     yes = {};
+  if (sharp) for (const c of worksOut(st, s, no)) no.add(c);
   for (const e of st.log)
     if (e.by === s && e.none) for (const c of e.ask) if (!(st.hands[s] || []).includes(c)) yes[c[0]] = c;
   const O = p => (yes[p] ? [yes[p]] : ALLC.filter(c => c[0] === p && !no.has(c)));
   return { s: O('s'), w: O('w'), r: O('r') };
+}
+// Hard also listens to everyone else: a player who had to show a card, and can't have two of the three, holds the third
+function worksOut(st, s, no) {
+  const known = new Set(no),
+    lacks = {};
+  for (const c of st.hands[s] || []) for (const q of st.order) if (q !== s) (lacks[q] = lacks[q] || new Set()).add(c);
+  for (const [c, q] of Object.entries(st.seen[s] || {}))
+    for (const x of st.order) if (x !== q) (lacks[x] = lacks[x] || new Set()).add(c);
+  for (const e of st.log)
+    for (const q of e.pass || []) for (const c of e.ask) (lacks[q] = lacks[q] || new Set()).add(c);
+  for (let again = true; again;) {
+    again = false;
+    for (const e of st.log) {
+      if (!e.from || e.from === s || !st.order.includes(e.from)) continue;
+      const may = e.ask.filter(c => !(lacks[e.from] && lacks[e.from].has(c)));
+      if (may.length === 1 && !known.has(may[0])) {
+        known.add(may[0]);
+        for (const x of st.order) if (x !== e.from) (lacks[x] = lacks[x] || new Set()).add(may[0]);
+        again = true;
+      }
+    }
+  }
+  return known;
 }
 function botAccuse(st, s, ctx) {
   // every person guessed wrong: a computer player closes the case. Otherwise only when it has really worked it out
@@ -349,14 +392,14 @@ function botAccuse(st, s, ctx) {
     ppl = st.P.filter(q => !(ctx.isBot && ctx.isBot(q)));
   if (isB && ppl.length && ppl.every(q => st.out[q]) && (st.turns || 0) > (st.accT || 0) + 1)
     return (act(st, s, { a: 'accuse', s: st.sol.s, w: st.sol.w, r: st.sol.r }, ctx), true);
-  const O = opens(st, s);
+  const O = opens(st, s, byLevel(ctx, s, 0, 0, 1));
   if (O.s.length !== 1 || O.w.length !== 1 || O.r.length !== 1) return false;
   if (!isB) {
     st.awayT = st.awayT || {};
     st.awayT[s] = (st.awayT[s] || 0) + 1;
     if (st.awayT[s] < 4) return false;
   } // a phone that only slept keeps its chance to solve it
-  if (isB && ctx.level === 'easy' && ctx.rng() < 0.7) return false;
+  if (isB && ctx.rng() < byLevel(ctx, s, 0.7, 0.3, 0)) return false;
   act(st, s, { a: 'accuse', s: O.s[0], w: O.w[0], r: O.r[0] }, ctx);
   return true;
 }
@@ -370,7 +413,7 @@ function bot(st, s, ctx) {
   if (st.pending && st.pending.from === s) return act(st, s, { a: 'show', c: st.pending.opts[0] }, ctx);
   if (st.turn !== s) return;
   if ((st.step === 'roll' || st.step === 'after') && botAccuse(st, s, ctx)) return;
-  const O = opens(st, s),
+  const O = r() < byLevel(ctx, s, 0.5, 0.2, 0) ? { s: [], w: [], r: [] } : opens(st, s, byLevel(ctx, s, 0, 0, 1)),
     here = posOf(st, s),
     want = new Set(O.r.map(c => +c.slice(1)));
   if (st.step === 'roll') {
@@ -666,7 +709,8 @@ module.exports = {
           : undefined /* nobody solved it is not a tie with crowns */,
       gid: st.gid,
       over: st.over,
-      /* the TV and phones never heard that the game was over: no results screen, no Play again */ tn: st.tn || {},
+      // the TV and phones never heard that the game was over: no results screen, no Play again
+      tn: st.tn || {},
       pulledIn: st.pulledIn,
       sugIn: st.sugIn,
     };

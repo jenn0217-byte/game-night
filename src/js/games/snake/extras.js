@@ -22,8 +22,7 @@
     return p;
   };
   const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-  const s0 = N.step,
-    bestKey = 'gnSnakeBest';
+  const bestKey = 'gnSnakeBest';
   /* from the third quick bite in a row, five extra points each */
   const quick = (S, head) => {
     S.streak = S.t - (S.lastBite == null ? -99 : S.lastBite) < 3 ? (S.streak || 0) + 1 : 0;
@@ -54,7 +53,7 @@
   };
   N.step = function (S, dt) {
     const n0 = S.n;
-    s0.call(this, S, dt);
+    N.stepSnake(S, dt);
     if (S.over && S.score > (S.bst || 0)) Saved.set(bestKey, (S.bst = S.score));
     if (!S.go || S.over) return;
     const h = S.sn[0];

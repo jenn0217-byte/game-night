@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsorry.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Sorry! on the TV, 2-5 players. Same rules and deck as the phone Sorry! (1-3 start a pawn, 2 draws
 // again, 4 back, 7 split, 10 forward or back 1, 11 forward or swap, 12, Sorry! takes a pawn's place; slides, safety zone
 // bump to Start; a stuck player gets the phone game's lucky start card). 2-4 players use the classic square board

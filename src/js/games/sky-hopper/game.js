@@ -13,14 +13,6 @@ arcDefine('hopper', {
 (() => {
   const D = ARC.hopper;
   if (!D) return;
-
-  D.rules = [
-    'Highest climb wins',
-    'You bounce automatically. Slide left or right to steer; go off one side to come in the other.',
-    'Green pads are solid. Blue ones slide. Brown ones crumble when you land.',
-    'Springs launch you extra high.',
-    'Land on a monster to stomp it. Touch it any other way and it’s over.',
-  ];
 })();
 /*
  * Sky Hopper: fewer pads that never overlap, spacing widens slowly but always reachable, bigger
@@ -51,13 +43,6 @@ arcDefine('hopper', {
   };
   const PW = 20,
     PUP = 17;
-  D.rules = [
-    'Highest climb wins',
-    'Hold and slide left or right to steer; go off one side to come in the other.',
-    'Quick tap to shoot monsters. Landing on top of one stomps it.',
-    'Springs, the propeller hat and the jetpack launch you.',
-    'Blue pads slide, brown ones crumble, faded ones vanish after one bounce.',
-  ];
 
   const free = (S, x, y) => !S.cl.some(q => Math.abs(q.y - y) < 8 && Math.abs(q.x - x) < PW + 3);
   function gen(S) {
@@ -95,7 +80,7 @@ arcDefine('hopper', {
       }
     }
   }
-  D.init = function (S) {
+  D.initClimb = function (S) {
     S.p = { x: 50, y: 0, vy: -82, face: 1, fly: 0, fk: null };
     S.top0 = -(S.H || 170) * 0.8;
     S.top = S.top0;
@@ -134,7 +119,7 @@ arcDefine('hopper', {
       gnFx('pop', { pitch: 1.5, vol: 0.4 });
     }
   };
-  D.step = function (S, dt) {
+  D.stepClimb = function (S, dt) {
     const P = S.p,
       H = S.H;
     if (S.hold && !S.hold.mv && S.t - S.hold.t > 0.15) S.tx = S.hold.x;

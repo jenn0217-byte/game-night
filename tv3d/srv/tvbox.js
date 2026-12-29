@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbox.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // of the TV. Phones are your gloves: tap the left or right half to jab with that hand, swipe up for an uppercut, swipe sideways
 // for a hook, hold both halves to guard. With motion on, hold a half and punch the air with your phone. Tilt your phone hard
 // (or tap the small arrows) to dodge; a punch thrown right after a good dodge is a COUNTER: double damage and it can't be blocked.
@@ -76,8 +76,7 @@ function bell(st, ctx) {
   st.tm = ctx.after(st.roundMs, () => roundEnd(st, ctx));
   bots(st, ctx);
 }
-const cpuB = (st, ctx, s) =>
-  !!(st.bot && st.bot[s]) || !!(ctx.isBot && ctx.isBot(s)); /* the Computer players setting */
+const cpuB = (st, ctx, s) => !!(st.bot && st.bot[s]) || !!(ctx.isBot && ctx.isBot(s)); // the Computer players setting
 function bots(st, ctx) {
   // a boxer whose phone is gone keeps fighting on their own, so a fight always finishes
   const f = st.f,

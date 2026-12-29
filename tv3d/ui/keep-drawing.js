@@ -1,7 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/ui/keep-drawing.js. Do not edit here. */
 /*
- * one error while drawing a frame used to end a game's drawing loop, so the picture stood still for
- * good. Now the same loop simply gets its next frame. Only for functions that already ran as a loop,
+ * one error while drawing a frame would end a game's drawing loop and the picture would stand still for good. The same loop simply gets its next frame. Only for functions that already ran as a loop,
  * and it gives up after 10 s of errors in a row.
  */
 (function () {

@@ -189,7 +189,6 @@ const lpNet = pl =>
 setTimeout(() => {
   const W = g => (g.winner === 'p1' || g.winner === 'p2' ? g.winner : me || 'p1'),
     lb = p => (p === me ? 'You' : nameOf(p));
-  G.life.tieCard = true;
   G.life.resLine = g => {
     const w = W(g),
       l = other(w),

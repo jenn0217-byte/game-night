@@ -726,13 +726,8 @@
       const y = -24 + (hh - h0) * p + (h0 < 120 ? H * 0.42 : 0);
       if (y < -30 || y > H + 26) continue;
       c.globalAlpha = h0 < 1700 ? 0.62 : h0 < 2600 ? 0.9 : 0.85;
-      /* paler than the ledges, so nobody tries to land on them */ put(
-        c,
-        f(),
-        x + (RM() ? 0 : Math.sin(t / 1900 + h0) * d),
-        y + (RM() ? 0 : Math.sin(t / 1300 + h0) * d * 0.5),
-        s,
-      );
+      // paler than the ledges, so nobody tries to land on them
+      put(c, f(), x + (RM() ? 0 : Math.sin(t / 1900 + h0) * d), y + (RM() ? 0 : Math.sin(t / 1300 + h0) * d * 0.5), s);
     }
     c.globalAlpha = 1;
   };

@@ -125,7 +125,8 @@ function withRoom(k, fn) {
   }
 }
 function pplPeople() {
-  /* one entry per room: who you play with there */ const out = [];
+  // one entry per room: who you play with there
+  const out = [];
   for (const r of PPL.rooms) {
     if ((PPL.off || {})[r.k]) continue;
     const act = r.k === window.GN_ROOM,

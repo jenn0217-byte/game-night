@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvdom.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Dominos (Mexican Train) on the TV, 2 to 8 players. Same rules as the phone game (G.mtrain), widened to everyone at the table
 // double-twelve set, the round's double in the hub (12, then 11,...), one train per player plus the shared Mexican Train.
 // Play on your own train, the Mexican Train, or anyone's train with its marker up. Can't play: pick up one tile; still nothing: your train opens.

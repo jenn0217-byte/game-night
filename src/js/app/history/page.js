@@ -74,7 +74,8 @@ function strip(g) {
   if (e.S === 1 && e.run >= 2) pills.push(`<i class="gss-pill hot">🔥 ${e.run} in a row</i>`);
   try {
     if (e.S === 1) {
-      /* crown state as of this game */ let prev = null;
+      // crown state as of this game
+      let prev = null;
       for (const x of c.ev) {
         if (x === e) break;
         if (x.type === t && x.S !== 0.5) prev = x;
@@ -187,7 +188,7 @@ function view() {
         } catch (_) {
           return '';
         }
-      })()}</span><b>No finished games yet</b><span>Finish a game to get your level, your skill for that game and a rivalry card.</span><button class="gss-play" data-act="tab" data-t="new">▶ Pick a game</button></div></div>`
+      })()}</span><b>No finished games yet</b><span>Finish a game to get your level, your skill for that game and a rivalry card.</span><button class="gss-play" data-act="tab" data-t="new">Pick a game</button></div></div>`
     );
   const wk = week();
   h += `<div class="gss-week"><span class="gss-wt">🏆</span><span><b>This week</b> · ${wk.rank === 1 ? (wk.wins ? (wk.list.filter(x => x.rank === 1).length > 1 ? 'tied for #1' : 'you’re #1!') : 'nobody has won yet') : 'you’re #' + wk.rank}</span><em>${wk.rank === 1 ? (wk.wins ? fmt(wk.wins) + ' win' + (wk.wins === 1 ? '' : 's') : 'Go win one') : wk.toFirst + ' win' + (wk.toFirst === 1 ? '' : 's') + ' to tie #1'}</em></div>`;

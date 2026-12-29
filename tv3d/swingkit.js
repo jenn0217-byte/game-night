@@ -9,47 +9,258 @@
 (function () {
   if (window.SwingKit) return;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  if (!document.getElementById('swk-css')) {
-    const st = document.createElement('style');
-    st.id = 'swk-css';
-    st.textContent = `
-.skpad{position:relative;height:170px;border-radius:26px;background:linear-gradient(var(--sk1,#2f7df6),var(--sk2,#1b56c4));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;box-shadow:0 7px 0 var(--sk3,#133f91);user-select:none;-webkit-user-select:none}
-.skpad b{font-size:36px;font-weight:900;letter-spacing:1px}.skpad span{font-size:15px;font-weight:800;opacity:.92;text-align:center;padding:0 14px}
-.skpad.dn{background:linear-gradient(#ffd84a,#f5b800);color:#3a2a00;box-shadow:0 3px 0 #a87d00;transform:translateY(4px)}
-.skpad.off{opacity:.45}
-.skpad.g2{flex-direction:row;gap:10px;padding:0 12px;text-align:left}.skpad.g2 b{display:block}.skpad.g2 span{display:block;text-align:left;padding:4px 0 0}.skgrip{flex:none;width:84px;height:84px;display:block}.skgrip svg{width:100%;height:100%}.skpad.dn .skgrip{animation:skgsw .9s ease-in-out infinite;transform-origin:70% 20%}@keyframes skgsw{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
-.skmo{font-size:14px;font-weight:800;text-align:center;opacity:.8}.skmo.on{opacity:1;color:#fff;background:#2bb673;border-radius:12px;padding:6px 10px}.skmo button{margin-top:4px}
-.skfeel{font-size:15px;font-weight:800;text-align:center;min-height:20px;opacity:.85}
+  addStyles(`
+      .skpad {
+        position: relative;
+        height: 170px;
+        border-radius: 26px;
+        background: linear-gradient(var(--sk1, #2f7df6), var(--sk2, #1b56c4));
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        touch-action: none;
+        box-shadow: 0 7px 0 var(--sk3, #133f91);
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .skpad b {
+        font-size: 36px;
+        font-weight: 900;
+        letter-spacing: 1px;
+      }
+      .skpad span {
+        font-size: 15px;
+        font-weight: 800;
+        opacity: 0.92;
+        text-align: center;
+        padding: 0 14px;
+      }
+      .skpad.dn {
+        background: linear-gradient(#ffd84a, #f5b800);
+        color: #3a2a00;
+        box-shadow: 0 3px 0 #a87d00;
+        transform: translateY(4px);
+      }
+      .skpad.off {
+        opacity: 0.45;
+      }
+      .skpad.g2 {
+        flex-direction: row;
+        gap: 10px;
+        padding: 0 12px;
+        text-align: left;
+      }
+      .skpad.g2 b {
+        display: block;
+      }
+      .skpad.g2 span {
+        display: block;
+        text-align: left;
+        padding: 4px 0 0;
+      }
+      .skgrip {
+        flex: none;
+        width: 84px;
+        height: 84px;
+        display: block;
+      }
+      .skgrip svg {
+        width: 100%;
+        height: 100%;
+      }
+      .skpad.dn .skgrip {
+        animation: skgsw 0.9s ease-in-out infinite;
+        transform-origin: 70% 20%;
+      }
+      @keyframes skgsw {
+        0%,
+        100% {
+          transform: rotate(-28deg);
+        }
+        50% {
+          transform: rotate(28deg);
+        }
+      }
+      .skmo {
+        font-size: 14px;
+        font-weight: 800;
+        text-align: center;
+        opacity: 0.8;
+      }
+      .skmo.on {
+        opacity: 1;
+        color: #fff;
+        background: #2bb673;
+        border-radius: 12px;
+        padding: 6px 10px;
+      }
+      .skmo button {
+        margin-top: 4px;
+      }
+      .skfeel {
+        font-size: 15px;
+        font-weight: 800;
+        text-align: center;
+        min-height: 20px;
+        opacity: 0.85;
+      }
 
-/* Each game keeps its own scene. */
-html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) .tvtop,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #host,html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #bubble{display:none!important}
-html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
-:is(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv){font-family:"Lavi Text",ui-rounded,system-ui,sans-serif}
-:is(.bwban,.chban,.dtban,.sbban,.arban,.gfban){background:linear-gradient(#2b2a4a,#171722)!important;border-left:14px solid var(--pc,#F2559A);box-shadow:inset 0 -5px 0 #F2559A,0 8px 18px rgba(0,0,0,.35)!important}
-:is(.bwban,.chban,.dtban,.sbban,.arban,.gfban) b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400!important;letter-spacing:.5px}
-:is(.bwban,.chban,.dtban,.sbban,.arban,.gfban) .av,:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist) .av{border-radius:50%;box-shadow:0 0 0 5px var(--pc,#fff),0 4px 10px rgba(0,0,0,.4);background:#fff}
-:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist){background:linear-gradient(#2b2a4a,#1b1a2c)!important;color:#fff!important;border:4px solid #F2559A;border-radius:26px!important;box-shadow:0 12px 30px rgba(0,0,0,.45)!important;padding:14px 16px!important}
-:is(.dtboard,.sbboard,.arboard,.gfboard) h3{color:#FFC1DA!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;letter-spacing:.14em!important;font-size:22px!important;text-align:center}
-:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist) div{color:#fff;border-radius:999px!important;margin:4px 0}
-:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist) div.cur{background:var(--pc)!important;box-shadow:0 0 0 3px #fff,0 0 22px var(--pc)}
-:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist) div b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;color:#FFC1DA;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-:is(.dtboard,.sbboard,.arboard,.gfboard,.chlist) div.cur b{color:#fff}
-:is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.gfprompt){background:#fff!important;color:#171722!important;border:4px solid #F2559A;box-shadow:0 8px 0 #C2337A,0 14px 30px rgba(0,0,0,.35)!important;font-family:"Lavi Text",ui-rounded,sans-serif;font-weight:700!important}
-:is(.bwprompt,.chprompt,.dtprompt,.sbprompt,.arprompt,.gfprompt).go{background:#FFC1DA!important;border-color:#fff}
-:is(.dtpop,.sbpop,.arpop,.gfpop,.bwmark,.chmark){font-family:"Lavi Display",ui-rounded,sans-serif!important;font-weight:400!important;-webkit-text-stroke-color:#171722}
-:is(.dttally,.sbtally,.artally,.chtally){background:linear-gradient(#2b2a4a,#1b1a2c)!important;color:#fff!important;border:4px solid #F2559A;box-shadow:0 12px 30px rgba(0,0,0,.45)!important}
-:is(.dttally,.sbtally,.artally) span{background:rgba(255,255,255,.1)!important;color:#fff;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400!important}
-:is(.dttally,.sbtally,.artally) b{background:#FFC1DA!important;color:#171722!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400!important}
-:is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup){background:linear-gradient(#2b2a4a,#171722)!important;color:#fff!important;border:6px solid #F2559A;box-shadow:0 18px 60px rgba(0,0,0,.5)!important}
-:is(.bwsetup,.chsetup,.dtsetup,.sbsetup,.arsetup,.gfsetup) h1{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400!important;color:#FFC1DA!important;-webkit-text-stroke:0!important;text-shadow:0 6px 0 rgba(0,0,0,.45);letter-spacing:1px}
-.bwcard,.gfcard{background:linear-gradient(#2b2a4a,#1b1a2c)!important;color:#fff!important;border:4px solid #F2559A;box-shadow:0 12px 30px rgba(0,0,0,.45)!important}
-.bwcard .bwf{background:#fff;color:#171722}.bwcard .bwtot{background:#FFC1DA!important;color:#171722!important;font-family:"Lavi Display",ui-rounded,sans-serif}
-.bwcard .bwwho{color:#fff}.gfcard h2{color:#FFC1DA!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400}
-.chsb{background:linear-gradient(#2b2a4a,#1b1a2c)!important;border:4px solid #F2559A;box-shadow:0 12px 30px rgba(0,0,0,.45)!important}
-.chsb .sd b{font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400}
-`;
-    document.head.appendChild(st);
-  }
+      /* Each game keeps its own scene. */
+      html.ingame:has(.bwtv, .chtv, .dttv, .sbtv, .artv, .gftv) .tvtop,
+      html.ingame:has(.bwtv, .chtv, .dttv, .sbtv, .artv, .gftv) #host,
+      html.ingame:has(.bwtv, .chtv, .dttv, .sbtv, .artv, .gftv) #bubble {
+        display: none !important;
+      }
+      html.ingame:has(.bwtv, .chtv, .dttv, .sbtv, .artv, .gftv) #stage {
+        top: 0;
+        padding: 0;
+      }
+      :is(.bwtv, .chtv, .dttv, .sbtv, .artv, .gftv) {
+        font-family: "Lavi Text", ui-rounded, system-ui, sans-serif;
+      }
+      :is(.bwban, .chban, .dtban, .sbban, .arban, .gfban) {
+        background: linear-gradient(#2b2a4a, #171722) !important;
+        border-left: 14px solid var(--pc, #f2559a);
+        box-shadow:
+          inset 0 -5px 0 #f2559a,
+          0 8px 18px rgba(0, 0, 0, 0.35) !important;
+      }
+      :is(.bwban, .chban, .dtban, .sbban, .arban, .gfban) b {
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400 !important;
+        letter-spacing: 0.5px;
+      }
+      :is(.bwban, .chban, .dtban, .sbban, .arban, .gfban) .av,
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) .av {
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 5px var(--pc, #fff),
+          0 4px 10px rgba(0, 0, 0, 0.4);
+        background: #fff;
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) {
+        background: linear-gradient(#2b2a4a, #1b1a2c) !important;
+        color: #fff !important;
+        border: 4px solid #f2559a;
+        border-radius: 26px !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+        padding: 14px 16px !important;
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard) h3 {
+        color: #ffc1da !important;
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.14em !important;
+        font-size: 22px !important;
+        text-align: center;
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) div {
+        color: #fff;
+        border-radius: 999px !important;
+        margin: 4px 0;
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) div.cur {
+        background: var(--pc) !important;
+        box-shadow:
+          0 0 0 3px #fff,
+          0 0 22px var(--pc);
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) div b {
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400;
+        color: #ffc1da;
+        text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+      }
+      :is(.dtboard, .sbboard, .arboard, .gfboard, .chlist) div.cur b {
+        color: #fff;
+      }
+      :is(.bwprompt, .chprompt, .dtprompt, .sbprompt, .arprompt, .gfprompt) {
+        background: #fff !important;
+        color: #171722 !important;
+        border: 4px solid #f2559a;
+        box-shadow:
+          0 8px 0 #c2337a,
+          0 14px 30px rgba(0, 0, 0, 0.35) !important;
+        font-family: "Lavi Text", ui-rounded, sans-serif;
+        font-weight: 700 !important;
+      }
+      :is(.bwprompt, .chprompt, .dtprompt, .sbprompt, .arprompt, .gfprompt).go {
+        background: #ffc1da !important;
+        border-color: #fff;
+      }
+      :is(.dtpop, .sbpop, .arpop, .gfpop, .bwmark, .chmark) {
+        font-family: "Lavi Display", ui-rounded, sans-serif !important;
+        font-weight: 400 !important;
+        -webkit-text-stroke-color: #171722;
+      }
+      :is(.dttally, .sbtally, .artally, .chtally) {
+        background: linear-gradient(#2b2a4a, #1b1a2c) !important;
+        color: #fff !important;
+        border: 4px solid #f2559a;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+      }
+      :is(.dttally, .sbtally, .artally) span {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: #fff;
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400 !important;
+      }
+      :is(.dttally, .sbtally, .artally) b {
+        background: #ffc1da !important;
+        color: #171722 !important;
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400 !important;
+      }
+      :is(.bwsetup, .chsetup, .dtsetup, .sbsetup, .arsetup, .gfsetup) {
+        background: linear-gradient(#2b2a4a, #171722) !important;
+        color: #fff !important;
+        border: 6px solid #f2559a;
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.5) !important;
+      }
+      :is(.bwsetup, .chsetup, .dtsetup, .sbsetup, .arsetup, .gfsetup) h1 {
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400 !important;
+        color: #ffc1da !important;
+        -webkit-text-stroke: 0 !important;
+        text-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+        letter-spacing: 1px;
+      }
+      .bwcard,
+      .gfcard {
+        background: linear-gradient(#2b2a4a, #1b1a2c) !important;
+        color: #fff !important;
+        border: 4px solid #f2559a;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+      }
+      .bwcard .bwf {
+        background: #fff;
+        color: #171722;
+      }
+      .bwcard .bwtot {
+        background: #ffc1da !important;
+        color: #171722 !important;
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+      }
+      .bwcard .bwwho {
+        color: #fff;
+      }
+      .gfcard h2 {
+        color: #ffc1da !important;
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400;
+      }
+      .chsb {
+        background: linear-gradient(#2b2a4a, #1b1a2c) !important;
+        border: 4px solid #f2559a;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+      }
+      .chsb .sd b {
+        font-family: "Lavi Display", ui-rounded, sans-serif;
+        font-weight: 400;
+      }
+    `);
 
   /* motion */
   const MO = { s: [], ok: false, live: false, asked: false, denied: false },
@@ -66,12 +277,20 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
         report(error);
       }
     });
+  let lastAt = 0;
   function moListen() {
     if (MO.live) return;
     MO.live = true;
+    // a phone that stops sending its motion goes back to finger play until it sends again
+    setInterval(() => {
+      if (!MO.ok || document.hidden || performance.now() - lastAt < 2000) return;
+      MO.ok = false;
+      changed();
+    }, 1000);
     addEventListener('devicemotion', e => {
       const r = e.rotationRate;
       if (!r || (r.alpha == null && r.beta == null)) return;
+      lastAt = performance.now();
       if (!MO.ok) {
         MO.ok = true;
         changed();
@@ -245,7 +464,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       return `<p class="skmo">${alt || `Swipe up on the button to ${verb}.`} (Moving the phone needs the https link.)</p>`;
     if (MO.ok) return `<p class="skmo on">✓ Swing is ON: your arm speed, line and timing all count</p>`;
     if (needPerm() && !MO.denied)
-      return `<div class="skmo"><button class="btn ghost" data-skmo="1">Turn on swing</button></div>`;
+      return `<div class="skmo"><button class="btn " data-skmo="1">Turn on swing</button></div>`;
     if (MO.denied)
       return `<p class="skmo">${alt ? 'Motion is off on this phone. ' + alt : 'Motion is off on this phone, so swipe up instead.'}${window.PhoneMotion ? '<br>' + PhoneMotion.help : ''}</p>`;
     return '';
@@ -331,6 +550,17 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     }
     return out;
   }
+  /*
+   * Which run was the throw: the last real one. An arm bounces back a little after a throw, and that small
+   * bounce used to be read as the throw itself (a full swing on Christmas Day bowled at 2%).
+   */
+  function theThrow(runs, now, least) {
+    const all = runs.filter(l => l.t0 <= now + 150);
+    while (all.length && all[all.length - 1].pk < least) all.pop();
+    const [before, big, last] = [all[all.length - 3], all[all.length - 2], all[all.length - 1]];
+    const bounce = big && big.pk > last.pk * 1.6 && big.t1 > now - 700 && (before || last.t1 - last.t0 < 150);
+    return bounce ? big : last;
+  }
   function readSwing2(win, now, H, o) {
     o = o || {};
     const BW_LO = o.lo || 110,
@@ -339,9 +569,8 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     if (ws.length < 6) return null;
     const ax = bwAxis(ws, bwGrip(ws)),
       sig = bwSig(ws, ax),
-      big = bwLobes(sig).filter(l => l.pk >= BW_LO && l.t0 <= now + 60);
-    if (!big.length) return null; // no real swing: nothing is thrown
-    const fw = big[big.length - 1];
+      fw = theThrow(bwLobes(sig), now, BW_LO);
+    if (!fw) return null;
     let pk = 0,
       tp = fw.tp;
     for (const p of sig)
@@ -355,10 +584,8 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       gs = g.length
         ? bwN([g.reduce((a, x) => a + x.gx, 0), g.reduce((a, x) => a + x.gy, 0), g.reduce((a, x) => a + x.gz, 0)])
         : null;
-    const d0 = gs ? (BW_IOS ? gs : gs.map(v => -v)) : [0, 1, 0],
-      dd = d0[0] * ax[0] + d0[1] * ax[1] + d0[2] * ax[2];
+    const d0 = gs ? (BW_IOS ? gs : gs.map(v => -v)) : [0, 1, 0];
     const down = [0, Math.abs(d0[1]) > 0.35 ? Math.sign(d0[1]) : 1, 0];
-    void dd; // the forearm = the phone's long side, top end towards the fingers (flipped if the phone is held the other way up), pointing to the hand: at the bottom of the swing the phone feels gravity plus the swing along it (iPhones report it the other way round)
     let tw = 0;
     for (let i = 1; i < ws.length; i++) {
       const x = ws[i];
@@ -377,11 +604,10 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       how: 'swing',
     };
   }
-  function armNow2(H, src, min) {
-    // the live arm angle for the TV thrower: + = back, - = forward and up. The first big run is the backswing. src = another sample buffer (a game with its own listener)
-    const M2 = src || MO;
-    if (!M2.ok) return null;
-    const ws = M2.s.filter(x => x.t >= H.t0 - 40);
+  function armNow2(H, min) {
+    // the live arm angle for the TV thrower: + = back, - = forward and up. The first big run is the backswing.
+    if (!MO.ok) return null;
+    const ws = MO.s.filter(x => x.t >= H.t0 - 40);
     if (ws.length < 3) return 0;
     const ax = bwAxis(ws, true),
       sig = bwSig(ws, ax),
@@ -418,7 +644,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       const H0 = hold;
       hold.iv = setInterval(() => {
         if (hold !== H0 && !H0.post) return clearInterval(H0.iv);
-        const a = o.v2 ? armNow2(H0, null, o.armMin) : armNow(H0);
+        const a = o.v2 ? armNow2(H0, o.armMin) : armNow(H0);
         if (a != null && o.onArm) o.onArm(a);
       }, 70);
     });
@@ -472,7 +698,8 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
       try {
         if (t.how === 'swing')
           (d => setTimeout(() => L.g('dbg', d), 600))(
-            /* throw first, swing log after */ {
+            // throw first, swing log after
+            {
               g: o.game,
               r: t,
               rel: Math.round(now - H.t0),
@@ -512,13 +739,14 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
   }
 
   /* 3D: three.js, textures, the players' characters */
-  let LIBS = null;
-  const libs = phys =>
-    LIBS ||
-    (LIBS = Promise.all([
+  /* three.js, and cannon-es for the games that need things to fall and roll */
+  const libs = async physics => {
+    const [T, C] = await Promise.all([
       import('../c3d/vendor/three.module.min.js'),
-      phys === false ? null : import('./vendor/cannon-es.js'),
-    ]).then(([T, C]) => ({ T, C })));
+      physics === false ? null : import('./vendor/cannon-es.js'),
+    ]);
+    return { T, C };
+  };
   function canvasTex(T, w, h, draw, rep) {
     const c = document.createElement('canvas');
     c.width = w;
@@ -712,7 +940,9 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
           eye.set(cam.position.x - a[0], cam.position.y - a[1], cam.position.z - a[2]);
           side.crossVectors(dir, eye);
           const l = side.length() || 1,
-            far = ref ? Math.min(1, eye.length() / ref) : 1 /* seen from behind it would open up like a road: keep it slim */,
+            far = ref
+              ? Math.min(1, eye.length() / ref)
+              : 1 /* seen from behind it would open up like a road: keep it slim */,
             w = (width * (scale || 1) * k * far * far) / l;
           for (let s = 0; s < 2; s++) {
             const q = (i * 2 + s) * 3,
@@ -753,7 +983,9 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
             x.fillStyle = g;
             x.fillRect(0, 0, 64, 64);
           });
-        list.forEach((b, i) => live.push({ ...b, col: b.col || FIREWORK_COLORS[i % FIREWORK_COLORS.length], t: -(b.at || 0) }));
+        list.forEach((b, i) =>
+          live.push({ ...b, col: b.col || FIREWORK_COLORS[i % FIREWORK_COLORS.length], t: -(b.at || 0) }),
+        );
       },
       tick(dt) {
         for (let i = live.length - 1; i >= 0; i--) {
@@ -818,6 +1050,7 @@ html.ingame:has(.bwtv,.chtv,.dttv,.sbtv,.artv,.gftv) #stage{top:0;padding:0}
     readSwipe,
     armNow,
     readSwing2,
+    AFTER: BW_POST,
     armNow2,
     GRIP,
     motionRow,

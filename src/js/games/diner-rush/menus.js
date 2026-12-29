@@ -38,7 +38,7 @@ const coGo = (g, lv) => {
     toast('Could not connect');
   }
 };
-window.dnDone = (g, dn, S) => {
+window.dnSaveLevel = (g, dn, S) => {
   const cf = S.cfg,
     st = starsOf(cf, S.score),
     P = dnProg(),

@@ -82,17 +82,17 @@
         });
     }
   };
-  const i0 = P.init;
+
   P.init = function (S) {
     S.st = [];
     S.ns = 0;
     S.bub = 0;
-    return i0.apply(this, arguments);
+    return P.initClimb(...arguments);
   };
-  const s0 = P.step;
+
   P.step = function (S, dt) {
     for (const q of S.cl) if (q.by != null && !RM()) q.y = q.by + Math.sin(S.t * 1.7 + q.bp) * 3.4;
-    s0.call(this, S, dt);
+    P.stepSparks(S, dt);
     if (!S.st) return;
     const p = S.p,
       cy = p.y - 7,

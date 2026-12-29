@@ -123,13 +123,20 @@
       lead = o.lead == null ? 75 : o.lead;
     let last = now(),
       sw = null,
+      held = null,
       cool = 0,
       iv;
     const tick = () => {
       if (!K.MO.ok) return;
       const S = K.MO.s,
         t = now();
+      if (held && t >= held.until && !sw) {
+        fire(held.sw);
+        cool = held.sw.tp + 650;
+        held = null;
+      }
       if (!o.can || !o.can()) {
+        held = null;
         if (!(sw && sw.fired)) {
           sw = null;
           last = t;
@@ -150,6 +157,7 @@
           if (early && !sw.fired && v >= early) {
             sw.fired = true;
             sw.tf = x.t;
+            held = null;
             fireAt(sw, x.t + lead, o.pow0 || 0.75);
           }
           if (v < sw.pk * 0.55 || x.t - sw.t0 > 420) {
@@ -160,7 +168,20 @@
                 console.error(e);
               }
               dbg(sw);
-            } else fire(sw);
+            } else {
+              const wait = (o.wait && o.wait()) || 0; // ms until the ball is there
+              if (held && sw.pk < held.sw.pk) {
+                sw = null;
+                continue;
+              }
+              if (wait > 0) {
+                held = { sw, until: t + wait };
+                sw = null;
+                continue;
+              }
+              held = null;
+              fire(sw);
+            }
             sw = null;
             cool = x.t + 650;
           }
@@ -277,41 +298,113 @@
    * punches: a sharp shove (linear acceleration spike). Type from the turn of the wrist: big roll/yaw
    * = hook, big pitch up = uppercut.
    */
+  /*
+   * One punch is one punch, however the arm comes home. A punch is a burst out, a stop, a pull back and
+   * another stop, and each of those is as hard as the next, so the bursts alone counted most punches twice.
+   * Here the speed of the fist is kept as well: pulling back never counts, the next push out does.
+   * o.shake: count every burst (shake the phone to get up).
+   */
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    unit = v => {
+      const n = Math.hypot(...v);
+      return n > 1e-6 ? v.map(x => x / n) : null;
+    };
+  const PUNCH_LOOK = 90, // ms of a punch seen before its kind is decided
+    PUNCH_TURN = 330; // deg/s
+  function punchKind(t0) {
+    // turning level = hook, turning up or pushing up = uppercut. Rolling the fist over is part of any punch.
+    const near = AC.filter(x => x.t > t0 - 40),
+      still = AC.filter(x => x.t > t0 - 450 && x.t < t0 - 30 && x.gx != null),
+      mean = l => ['gx', 'gy', 'gz'].map(k => l.reduce((a, x) => a + x[k], 0) / l.length),
+      turn = K.MO.s.filter(x => x.t > t0 - 160),
+      sign = window.PhoneMotion && PhoneMotion.ios ? -1 : 1,
+      up = still.length ? unit(mean(still).map(v => v * sign)) : null,
+      push = near.reduce((a, x) => (Math.hypot(x.x, x.y, x.z) > Math.hypot(...a) ? [x.x, x.y, x.z] : a), [0, 0, 0]),
+      out = unit(push.map(v => v * sign));
+    const most = f => turn.reduce((a, y) => Math.max(a, Math.abs(f([y.b, y.g, y.a]))), 0);
+    if (!up || !out) return 'jab';
+    if (dot(out, up) > 0.75) return 'upper';
+    const level = unit(cross(up, out)),
+      round = most(w => dot(w, up)),
+      lift = level ? most(w => dot(w, level)) : 0;
+    if (lift > PUNCH_TURN && lift > round) return 'upper';
+    return round > PUNCH_TURN ? 'hook' : 'jab';
+  }
+  /*
+   * punches: a sharp shove (linear acceleration spike). Type from the turn of the wrist: big roll/yaw
+   * = hook, big pitch up = uppercut.
+   */
   function punchWatch(o) {
     acListen();
+    const thr = o.thr || 13;
     let last = now(),
-      cool = 0;
+      cool = 0,
+      prev = 0,
+      v = [0, 0, 0], // speed of the fist, in the phone's own directions
+      calm = 0, // since when the phone is still
+      hit = null; // the punch under way: { t, dir (which way it went), top (its best speed), sent, home }
+    const call = x => {
+      try {
+        o.onPunch(x);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    const burst = (x, m) => {
+      if (m <= thr || x.t <= cool) return;
+      cool = x.t + 330;
+      call({ type: 'jab', m: Math.round(m), how: 'swing' });
+    };
+    const step = x => {
+      const a = [x.x, x.y, x.z],
+        m = Math.hypot(...a),
+        dt = clamp((x.t - prev) / 1000, 0, 0.05),
+        y = K.MO.s.findLast ? K.MO.s.findLast(q => q.t <= x.t + 4) : null,
+        w = y ? [y.b, y.g, y.a].map(d => (d * Math.PI) / 180) : [0, 0, 0],
+        spin = u => {
+          const c = cross(w, u);
+          return u.map((k, i) => k - c[i] * dt);
+        };
+      prev = x.t;
+      v = spin(v).map((k, i) => k + a[i] * dt);
+      if (hit && hit.dir) hit.dir = spin(hit.dir);
+      if (m > 3) calm = 0;
+      else if (!calm) calm = x.t;
+      if (calm && x.t - calm > 90) v = [0, 0, 0];
+      if (hit) {
+        const n = Math.hypot(...v);
+        if (x.t - hit.t < 260 && n > hit.top) {
+          hit.top = n;
+          hit.dir = unit(v);
+        }
+        if (!hit.sent && x.t - hit.t >= PUNCH_LOOK) {
+          hit.sent = true;
+          call({ type: punchKind(hit.t), m: Math.round(hit.m), how: 'swing' });
+        }
+        const along = hit.dir ? dot(v, hit.dir) : 0;
+        if (along < -0.25 * hit.top) hit.home = true;
+        if (x.t - hit.t > 900 || (hit.home && calm && x.t - calm > 60)) hit = null;
+        else if (!(hit.home && along > 0.2 * hit.top && m > thr && x.t - hit.t > 300)) return;
+        else hit = null;
+      }
+      if (m > thr) hit = { t: x.t, m, top: 0, dir: null };
+    };
     const iv = setInterval(() => {
-      const t = now();
+      const t = now(),
+        fresh = AC.filter(x => x.t > last);
+      last = t;
       if (!o.can || !o.can()) {
-        last = t;
+        hit = null;
+        v = [0, 0, 0];
         return;
       }
-      const fresh = AC.filter(x => x.t > last);
-      last = t;
+
       for (const x of fresh) {
-        let m;
-        if (x.x != null) m = Math.hypot(x.x, x.y, x.z);
-        else if (x.gx != null) m = Math.abs(Math.hypot(x.gx, x.gy, x.gz) - 9.81);
-        else continue;
-        if (m > (o.thr || 13) && x.t > cool) {
-          cool = x.t + 330;
-          const R = K.MO.s.filter(y => y.t > x.t - 220 && y.t < x.t + 60);
-          let pa = 0,
-            pb = 0,
-            pg = 0;
-          R.forEach(y => {
-            pa = Math.max(pa, Math.abs(y.a));
-            pb = Math.max(pb, Math.abs(y.b));
-            pg = Math.max(pg, Math.abs(y.g));
-          });
-          const type = pb > 330 && pb > pa && pb > pg ? 'upper' : Math.max(pa, pg) > 330 ? 'hook' : 'jab';
-          try {
-            o.onPunch({ type, m: Math.round(m), how: 'swing' });
-          } catch (e) {
-            console.error(e);
-          }
-        }
+        const m =
+          x.x != null ? Math.hypot(x.x, x.y, x.z) : x.gx != null ? Math.abs(Math.hypot(x.gx, x.gy, x.gz) - 9.81) : 0;
+        if (o.shake || x.x == null) burst(x, m);
+        else step(x);
       }
     }, 30);
     return {

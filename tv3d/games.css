@@ -7126,7 +7126,7 @@ html.ph body .sledpad.dr3 .sled-key.sled-key.on {
 }
 /* one phone (the race is above) and a phone on its side: the buttons left and right, the rest between them */
 .xsled.sledpad.small:not(.over) {
-  grid-template: auto auto minmax(0, 1fr) / 1fr 1.15fr 1fr;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
   grid-template-areas: 'left top right' 'left drift right' 'left item right';
   gap: 8px 10px;
 }
@@ -7176,7 +7176,7 @@ html.ph body .sledpad.dr3 .sled-key.sled-key.on {
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .xsled.sledpad:not(.over) {
-    grid-template: auto auto minmax(0, 1fr) / 1fr 1.2fr 1fr;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
     grid-template-areas: 'left top right' 'left drift right' 'left item right';
   }
   .sledpad .sled-top > b {

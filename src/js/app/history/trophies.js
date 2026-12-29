@@ -34,7 +34,8 @@ function trophies() {
   for (const k of Object.keys(c.per)) {
     const p0 = c.per[k],
       p = lead[fam(k)] === k ? { ...p0, w: FW[fam(k)] } : p0;
-    /* the game's own row counts its TV and vs Bot wins too */ const got = TRO.map(t => !!t[4](p, k));
+    // the game's own row counts its TV and vs Bot wins too
+    const got = TRO.map(t => !!t[4](p, k));
     n += got.filter(Boolean).length;
     games.push({ type: k, title: gTitle(k), w: p.w, n: p.n, got });
   }

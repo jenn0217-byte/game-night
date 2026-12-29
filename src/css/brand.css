@@ -234,7 +234,8 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   color: #b97c06 !important;
 }
 .chres .chresbtns .btn:not(.ghost) {
-  background: var(--coins-ink) !important;
+  border-color: transparent !important;
+  background: var(--pick) !important;
   color: #fff !important;
 }
 /* 3. how to play: Lavi pointing, numbered ink dots, ink Got it */

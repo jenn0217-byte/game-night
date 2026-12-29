@@ -415,73 +415,72 @@ const kqOpenSheet = () => {
 };
 const kqCloseAct = sh =>
   sh.classList.contains('kqcards') ? 'clue-cardsx' : sh.classList.contains('kqhelp') ? 'clue-helpx' : 'clue-casex';
-{
-  const a0 = G.clue.act;
-  G.clue.act = function (a, t, g) {
-    try {
-      if (g && g.type === 'clue') {
-        if (a === 'clue-cardsx' || a === 'clue-helpx' || a === 'clue-casex') {
-          const sh = kqOpenSheet();
-          if (sh && !(t && t.__kqfin)) {
-            kqSheetOut(sh, 0, () => {
-              const c = cur();
-              if (c && c.id === g.id) G.clue.act(a, { __kqfin: 1, dataset: {} }, c);
-            });
-            return;
-          }
-          if (a === 'clue-casex') {
-            ui.g.caseOpen = false;
-            render();
-            return;
-          }
-        }
-        if (a === 'clue-revok') {
-          const el = document.querySelector('#view>.creveal');
-          if (el && el.firstSeenAt && performance.now() - el.firstSeenAt < 350) return;
-        }
-        if (a === 'clue-pickpawn' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
-          kqLocked(t, `Taken by ${nameOf(other(me))}. Pick another suspect`);
+
+G.clue.act = function (a, t, g) {
+  try {
+    if (g && g.type === 'clue') {
+      if (a === 'clue-cardsx' || a === 'clue-helpx' || a === 'clue-casex') {
+        const sh = kqOpenSheet();
+        if (sh && !(t && t.__kqfin)) {
+          kqSheetOut(sh, 0, () => {
+            const c = cur();
+            if (c && c.id === g.id) G.clue.act(a, { __kqfin: 1, dataset: {} }, c);
+          });
           return;
         }
-        if (a === 'clue-accsure' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
-          const A = ui.g.acc || {};
-          kqLocked(t, !A.s ? 'Pick a suspect first' : !A.w ? 'Pick a weapon too' : 'Pick a room too');
+        if (a === 'clue-casex') {
+          ui.g.caseOpen = false;
+          render();
           return;
-        }
-        if (a === 'clue-ask' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
-          const p = ui.g.pick || {};
-          kqLocked(t, !p.s ? 'Pick a suspect first' : 'Pick a weapon too');
-          return;
-        }
-        if (a === 'clue-acok') {
-          const u = kqAccU(g);
-          if (u && !kqAccRv(g, u) && kqAccSee(g, u) && kqAccEl(u) >= 1000) {
-            kqAccFire(g, u);
-            return;
-          }
-        }
-        if (a === 'clue-again') {
-          const r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
-          if (r) {
-            gnFx('pop', { vol: 0.7 });
-            go(r.id);
-            return;
-          }
-          ui.rematchFrom = g.id;
         }
       }
-    } catch (e) {
-      report(e);
+      if (a === 'clue-revok') {
+        const el = document.querySelector('#view>.creveal');
+        if (el && el.firstSeenAt && performance.now() - el.firstSeenAt < 350) return;
+      }
+      if (a === 'clue-pickpawn' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
+        kqLocked(t, `Taken by ${nameOf(other(me))}. Pick another suspect`);
+        return;
+      }
+      if (a === 'clue-accsure' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
+        const A = ui.g.acc || {};
+        kqLocked(t, !A.s ? 'Pick a suspect first' : !A.w ? 'Pick a weapon too' : 'Pick a room too');
+        return;
+      }
+      if (a === 'clue-ask' && t && t.getAttribute && t.getAttribute('aria-disabled') === 'true') {
+        const p = ui.g.pick || {};
+        kqLocked(t, !p.s ? 'Pick a suspect first' : 'Pick a weapon too');
+        return;
+      }
+      if (a === 'clue-acok') {
+        const u = kqAccU(g);
+        if (u && !kqAccRv(g, u) && kqAccSee(g, u) && kqAccEl(u) >= 1000) {
+          kqAccFire(g, u);
+          return;
+        }
+      }
+      if (a === 'clue-again') {
+        const r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
+        if (r) {
+          gnFx('pop', { vol: 0.7 });
+          go(r.id);
+          return;
+        }
+        ui.rematchFrom = g.id;
+      }
     }
-    const r = a0.apply(this, arguments);
-    try {
-      if (a === 'clue-pick' && g) kqPickSave(g);
-    } catch (e) {
-      report(e);
-    }
-    return r;
-  };
-}
+  } catch (e) {
+    report(e);
+  }
+  const r = G.clue.onTap(...arguments);
+  try {
+    if (a === 'clue-pick' && g) kqPickSave(g);
+  } catch (e) {
+    report(e);
+  }
+  return r;
+};
+
 /* outside tap and swipe down on the cards / help / case sheets */
 {
   let od = null,

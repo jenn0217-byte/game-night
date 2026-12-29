@@ -108,16 +108,16 @@ html.dark .gss-pill:is(.cr, .gnw) {
   background: #4a2338 !important;
   color: #ffc4de !important;
 }
-html:not(.dark) body .arcsc {
+html:root body .arcsc {
   background: linear-gradient(180deg, #fde7ef, #fce3ee) !important;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .acburst {
+html:root body .arcsc:has(> .ac2) .acburst {
   display: none;
 }
-html:not(.dark) body .arcsc .tnote {
+html:root body .arcsc .tnote {
   color: #4a4e5e !important;
 }
-html:not(.dark) body .arcsc .thud :is(.tnm, .tname, small, em):not(.tnote) {
+html:root body .arcsc .thud :is(.tnm, .tname, small, em):not(.tnote) {
   color: #2a2d3a !important;
   text-shadow: none !important;
 }
@@ -128,22 +128,22 @@ html:not(.dark) body .arcsc .thud :is(.tnm, .tname, small, em):not(.tnote) {
   max-width: 100%;
   margin: 2px auto 0;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 :is(h3, .acblurb, .achow) {
+html:root body .arcsc:has(> .ac2) .ac2 :is(h3, .acblurb, .achow) {
   color: #2a2d3a !important;
   text-shadow: none !important;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .acblurb {
+html:root body .arcsc:has(> .ac2) .ac2 .acblurb {
   font-weight: 700;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .wksteps li {
+html:root body .arcsc:has(> .ac2) .wksteps li {
   background: #fff;
   color: #2a2d3a;
   box-shadow: 0 3px 10px rgba(194, 51, 122, 0.1);
 }
-html:not(.dark) body .arcsc:has(> .ac2) .wksteps i {
+html:root body .arcsc:has(> .ac2) .wksteps i {
   background: #fde7ef;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 > div {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 > div {
   background: none;
   padding: 0 4px;
   align-items: center;
@@ -151,7 +151,7 @@ html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 > div {
   min-width: 0;
   justify-content: flex-end;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 {
   background: linear-gradient(115deg, #dceaff, #fff 42%, #fff 58%, #ffdcea);
   border-radius: 22px;
   padding: 10px 12px;
@@ -159,7 +159,7 @@ html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 {
   position: relative;
   gap: 44px;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2:after {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2:after {
   content: 'VS';
   position: absolute;
   left: 50%;
@@ -176,7 +176,7 @@ html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2:after {
   display: grid;
   place-items: center;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 span {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 span {
   color: #2a2d3a;
   text-transform: none;
   letter-spacing: 0;
@@ -186,20 +186,20 @@ html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 span {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 b:not(.arcadeFirst) {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 b:not(.arcadeFirst) {
   color: #c2337a;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 i {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 i {
   color: #6b7189;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcsc2 > div.w {
+html:root body .arcsc:has(> .ac2) .ac2 .arcsc2 > div.w {
   background: none;
   box-shadow: none;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .ac2 .arcplay {
+html:root body .arcsc:has(> .ac2) .ac2 .arcplay {
   box-shadow: none;
 }
-html:not(.dark) body .arcsc:has(> .ac2) .tfoot .btn.ghost {
+html:root body .arcsc:has(> .ac2) .tfoot .btn.ghost {
   background: #fff !important;
   color: #2a2d3a !important;
   border-color: transparent !important;
@@ -228,7 +228,7 @@ h2.sign-phone > .vbtag {
   display: none;
 }
 @media (min-height: 690px) {
-  html:not(.dark) .ac2 .arcadeFirst {
+  html:root .ac2 .arcadeFirst {
     --h: min(21vh, 185px);
     display: block;
     position: relative;
@@ -248,24 +248,24 @@ h2.sign-phone > .vbtag {
     transform: translateX(-50%);
     animation: none !important;
   }
-  html:not(.dark) .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > :not(.tmid) {
+  html:root .arcsc:has(.arcadeFirst):not(:has(.rksong)) .thud > :not(.tmid) {
     display: none;
   }
 }
 .arccard:has(.rksong) .arcadeFirst {
   display: none !important;
 }
-html:not(.dark) .rksong > .lbl {
+html:root .rksong > .lbl {
   color: #c2337a !important;
   opacity: 1;
 }
-html:not(.dark) .rkfit .field.rksong .opts {
+html:root .rkfit .field.rksong .opts {
   background: none;
 }
-html:not(.dark) .arcsc .rksong .opt[aria-pressed='false'] {
+html:root .arcsc .rksong .opt[aria-pressed='false'] {
   background: #fff;
   color: #2a2d3a;
 }
-html:not(.dark) body .arcsc .rkhint {
+html:root body .arcsc .rkhint {
   color: #6b7189 !important;
 }

@@ -30,8 +30,8 @@ const head = t =>
   })()}${rulesBtn()}${nudgeBtn()}${me ? `<button class="pill me-${me}${practice ? ' swap' : ''}" data-act="switch" ${practice ? 'aria-label="Switch player"' : ''}>${practice ? '⇄ ' : ''}<span class="chmini">${CH.mini(me)}</span><span class="pnm">${nm(me)}</span></button>` : ''}</div>`;
 const banner = (cls, html) => `<div class="banner ${cls}">${html}</div>`;
 function winBanner(g, extra = '') {
-  if (g.winner === 'tie') return banner('wait', 'It’s a tie' + extra);
-  return banner(g.winner, `${nm(g.winner)} wins${extra}`);
+  if (g.winner === 'tie') return banner('wait', 'It’s a tie!' + extra);
+  return banner(g.winner, `${nm(g.winner)} won!${extra}`);
 }
 const doneRow = (g, label = 'Play again') =>
   `<div class="row"><button class="btn" data-act="${g.type}-again">${label}</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
@@ -131,9 +131,9 @@ const RULES = {
   ],
   bowl: [
     'Knock down the most pins',
-    'Drag the ball left or right to line it up.',
-    'Swipe up to bowl. Curve your swipe for spin.',
-    'Five frames each, real bowling scoring.',
+    'Line up with the arrows, then hold and swipe up to roll.',
+    'Bend the end of your swipe to curve the ball.',
+    'All ten with one ball is a strike, with two a spare. Both earn bonus points from your next balls.',
   ],
   hoops: [
     'Make the most baskets',
@@ -162,10 +162,10 @@ const RULES = {
     'Clear every cup first to win.',
   ],
   archery: [
-    'Score the most set points',
-    'Hold to draw, drag to aim, let go to shoot.',
-    'Watch the wind and aim into it.',
-    '3 arrows each per set. First to 6 set points wins.',
+    'Most points wins',
+    'Hold the button until your bow is fully drawn. Slide your finger to aim, then let go to shoot.',
+    'Aim a little into the wind. It gets stronger each round.',
+    '3 rounds of 3 arrows, a little farther back each time. The gold middle is 10.',
   ],
   bb: [
     'Three hits knock a kid down',

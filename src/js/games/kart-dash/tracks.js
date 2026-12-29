@@ -498,7 +498,8 @@
     try {
       if (G.cd > 0) {
         if (!(window.kartWordsHidden && kartWordsHidden())) {
-          /* track name banner (the 3D start arch shows the name) */ const a = Math.min(1, (3.2 - G.cd) * 3);
+          // track name banner (the 3D start arch shows the name)
+          const a = Math.min(1, (3.2 - G.cd) * 3);
           c.globalAlpha = Math.max(0, a);
           c.fillStyle = 'rgba(28,27,58,.78)';
           c.beginPath();

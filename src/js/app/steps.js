@@ -40,8 +40,8 @@
     ],
     snake: [
       ['all', 'Swipe to turn'],
-      ['star', 'Every fifth apple is worth 30'],
-      ['no', 'Stay off the hedge and your tail'],
+      ['star', 'Every fifth fruit is worth 30'],
+      ['no', 'Stay off the walls and your tail'],
     ],
     hopper: [
       ['side', 'Hold and slide to steer'],
@@ -63,10 +63,25 @@
       ['side', 'Curve your swipe to bend it'],
       ['star', 'Corners and the target score more'],
     ],
+    qb: [
+      ['tap', 'Touch the field to start the play'],
+      ['side', 'Drag to aim ahead of a receiver, let go to throw'],
+      ['star', 'Catch scores its yards, touchdown 50'],
+    ],
+    tennis: [
+      ['up', 'You run by yourself. Swipe up as the ball reaches you'],
+      ['side', 'Swipe up-left or up-right to aim'],
+      ['down', 'Swipe down for a lob, flick fast for topspin'],
+    ],
+    soccer: [
+      ['turn', 'Turn your phone sideways'],
+      ['side', 'Drag to aim, let go to pass or shoot'],
+      ['all', 'Defending: drag to run, flick to tackle'],
+    ],
     skee: [
-      ['up', 'Swipe up to roll the ball'],
-      ['star', 'Harder rolls reach 40 and 50'],
-      ['side', 'Angle it for the 100 corners'],
+      ['side', 'Pick your spot with the arrows'],
+      ['up', 'Hold and swipe up to roll. Medium lands in the middle'],
+      ['star', 'Middle is 50, corner cups are 100'],
     ],
     tilt: [
       ['tilt', 'Tilt your phone to roll the ball'],
@@ -90,12 +105,12 @@
     ],
     kart: [
       ['tilt', 'Tilt your phone or slide your thumb'],
-      ['turn', 'Turn hard to drift, let go to boost'],
-      ['star', 'Drive through ? boxes, tap to use'],
+      ['hold', 'Hold DRIFT in a turn, let go to boost'],
+      ['star', 'Drive through ? boxes, tap ITEM'],
     ],
     derby: [
       ['hold', 'Hold the button to load up'],
-      ['up', 'Let go when the ball reaches you'],
+      ['time', 'Let go when the ball reaches the plate'],
       ['side', 'Early goes left, late goes right'],
     ],
     bowl: [
@@ -105,7 +120,7 @@
     ],
     cornhole: [
       ['side', 'Line up with the arrows'],
-      ['up', 'Swipe up to toss, faster goes farther'],
+      ['up', 'Hold and swipe up, faster goes farther'],
       ['star', 'In the hole is 3, on the board is 1'],
     ],
     archery: [

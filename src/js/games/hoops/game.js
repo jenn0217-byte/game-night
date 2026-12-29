@@ -546,7 +546,8 @@ function hbDrawBall(c, x, y, r, rot, a) {
 
 /* the round card */
 function hbCard(c, n) {
-  /* brand card: white sheet, pink tag, ink Start */ c.fillStyle = 'rgba(42,45,58,.5)';
+  // brand card: white sheet, pink tag, ink Start
+  c.fillStyle = 'rgba(42,45,58,.5)';
   c.fillRect(-60, -10, 220, 400);
   const F = (w, px) =>
     `${w} ${px}px Fredoka,-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif`;
@@ -1418,7 +1419,7 @@ const HB_CV = {
         ]);
     }
     const unk = hbDone(g, opp) === 0 && !hbLive(g, opp) && g.status === 'active',
-      hudKey = [me, nameOf('p1'), nameOf('p2'), dw, unk, (window.C3D || {}).ver].join('|'); /* faces, not letters */
+      hudKey = [me, nameOf('p1'), nameOf('p2'), dw, unk, (window.C3D || {}).ver].join('|'); // faces, not letters
     if (!st.hudL || st.hudKey !== hudKey) {
       st.hudKey = hudKey;
       st.hudL = hbHudLayer(Math.round(100 * pxk), Math.round(24 * pxk), unk);

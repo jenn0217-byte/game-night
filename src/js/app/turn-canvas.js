@@ -8,10 +8,10 @@ function tcvCap(g, yourCap, waitCap) {
   const opp = other(me);
   if (g.status === 'done')
     return g.winner === 'tie'
-      ? '<span class="tcap">Tie game</span>'
+      ? '<span class="tcap">It’s a tie!</span>'
       : g.winner === me
         ? '<span class="tcap win">You won!</span>'
-        : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+        : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
   return yourCap
     ? `<span class="tcap go">${yourCap}</span>`
     : `<span class="tcap">${waitCap || 'Waiting for ' + esc(nameOf(opp)) + '...'}</span>`;

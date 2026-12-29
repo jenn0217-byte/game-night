@@ -8,13 +8,11 @@
   const H = (window.CPH = { n: 0, log: [] }),
     GAP = 6000,
     MINE = 7000;
-  const OFF = /[?&]cph=0\b/.test(location.search),
-    still = (() => {
-      return GN_RM;
-    })();
+  const still = GN_RM;
   const BIG =
     /^(STRIKE|SPARE|TURKEY|DOUBLE|HOLE IN ONE|ALBATROSS|EAGLE|BIRDIE|BULLSEYE|TOP BINS|HOME RUN|HEATING UP|ON FIRE|PERFECT|TOUCHDOWN|NEW TOP|NEW BEST|NEW RECORD|GIN|MULTIBALL|JACKPOT|FULL COMBO|LEVEL COMPLETE|TETRIS|4 LINES|ALL CLEAR|KNOCKOUT|K\.?O\.?)(!+( .*)?| [\d+].*| X ?\d+.*)$/;
   let touch = 0,
+    gameTouch = 0,
     used = 0,
     last = 0,
     scr = '';
@@ -36,7 +34,7 @@
   const covered = () => !!document.querySelector('.chres:not(.chrespre .chres),#modal.on,.kvmenu') || document.hidden;
   H.say = function (word, x) {
     const t = Date.now();
-    if (OFF || t - last < GAP || t - touch > MINE || touch <= used || !playing() || covered()) return false;
+    if (t - last < GAP || t - touch > MINE || touch <= used || !playing() || covered()) return false;
     used = touch;
     last = t;
     show(word, x);
@@ -69,7 +67,7 @@
         }
         if (
           document.hidden ||
-          Date.now() - touch < 700 ||
+          Date.now() - Math.max(touch, gameTouch) < 900 ||
           (window.race3dShownAt && performance.now() - window.race3dShownAt < 1500)
         ) {
           setTimeout(next, 500);
@@ -82,7 +80,7 @@
               return;
             }
             if (F.k === k) F.f.push(c);
-            setTimeout(next, 120);
+            setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(next, { timeout: 2500 }) : next()), 120);
           })
           .catch(() => {
             F.busy = 0;
@@ -94,11 +92,15 @@
     }
   }
   H.warm = warm;
+  /* a game in its own frame says when it is touched, so that no picture is drawn right then */
+  H.touched = () => {
+    gameTouch = Date.now();
+  };
   H.SEC = 1.2;
   /* a TV game running on this phone (tv3d host.js ) says when you scored: base = the bottom edge of its picture, in px */
   H.celebrate = function (word, base) {
     const t = Date.now();
-    if (OFF || document.hidden || !X().me || t - last < 2500) return false;
+    if (document.hidden || !X().me || t - last < 2500) return false;
     last = t;
     show(word, null, base);
     return true;

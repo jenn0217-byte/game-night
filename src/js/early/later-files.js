@@ -1,4 +1,5 @@
-/* sounds + Tilt Maze physics are separate files */ window.loadGameScript = function (u) {
+// sounds + Tilt Maze physics are separate files
+window.loadGameScript = function (u) {
   try {
     var x = new XMLHttpRequest();
     x.open('GET', u, false);

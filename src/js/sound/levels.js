@@ -4,7 +4,7 @@
  * and games that only had music get kit sounds for their moves.
  */
 (function () {
-  if (window.soundCount || /[?&]snd21=0/.test(location.search)) return;
+  if (window.soundCount) return;
   const X = (window.soundCount = { n: 0, last: 0 });
   /* 1. limiter + soft noise */
   const AN = window.AudioNode && AudioNode.prototype,

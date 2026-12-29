@@ -136,12 +136,12 @@ G.ttt = {
     let cap;
     if (g.status === 'done')
       cap = ser.champ
-        ? `<span class="tcap ${ser.champ === me ? 'win' : 'lose'} big">${ser.champ === me ? 'You won the series!' : esc(nameOf(ser.champ)) + ' won the series'}</span>`
+        ? `<span class="tcap ${ser.champ === me ? 'win' : 'lose'} big">${ser.champ === me ? 'You won the series!' : esc(nameOf(ser.champ)) + ' won the series!'}</span>`
         : g.winner === 'tie'
-          ? '<span class="tcap">Tie game</span>'
+          ? '<span class="tcap">It’s a tie!</span>'
           : g.winner === me
             ? '<span class="tcap win">You won!</span>'
-            : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+            : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else if (can) cap = `<span class="tcap go">Your turn · ${myM}</span>`;
     else cap = `<span class="tcap">Waiting for ${esc(nameOf(opp))}...</span>`;
     const lastOpp = g.status === 'active' && g.last != null && g.b[g.last] !== '.' && g.b[g.last] === opM;

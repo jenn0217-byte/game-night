@@ -3,8 +3,10 @@
   'use strict';
   const SLOT = 'lavi-keep',
     MAX_AGE = 30 * 60e3,
-    HOSTS = '#tv3d,#g3d';
+    HOSTS = '#tv3d,#g3d,#tn3d,#gisl',
+    ISLAND = 'gn-on-island'; // the island saves itself, so only being there is remembered
   function kept() {
+    if (Visit.get(ISLAND)) return () => window.IslandGame.open();
     let s;
     try {
       s = JSON.parse(localStorage.getItem(SLOT));
@@ -12,6 +14,7 @@
       report(error);
     }
     if (!s || !(Date.now() - s.at < MAX_AGE)) return null;
+    if (s.game === 'tvtennis') return () => window.TennisOnPhone.open({ keep: 1 });
     if (s.game === 'golf') return () => window.GolfOnPhone.open({ keep: 1 });
     const pk = Object.keys(window.OnePhoneGames.K).find(k => window.OnePhoneGames.K[k] === s.game);
     return pk ? () => window.OnePhoneGames.open(pk, { keep: 1 }) : null;
@@ -23,6 +26,7 @@
         if (n.matches && n.matches(HOSTS))
           try {
             localStorage.removeItem(SLOT);
+            Visit.remove(ISLAND);
           } catch (error) {
             report(error);
           }

@@ -844,7 +844,7 @@ function arHudLayer(cv, g, set, cs) {
   c.fillStyle = '#fff';
   c.font = '900 5.4px Nunito,sans-serif';
   c.textAlign = 'center';
-  c.fillText(`${Math.round(dist * 0.3048)} m`, 8, 6); /* metres like the TV */
+  c.fillText(`${Math.round(dist * 0.3048)} m`, 8, 6); // metres like the TV
   c.restore();
   st.hud = lc;
   st.hudKey = key;
@@ -930,9 +930,9 @@ const arHintSeen = () => {
 const arMissWord = (x, y) => (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'LEFT' : 'RIGHT') : y < 0 ? 'HIGH' : 'LOW');
 G.archery = {
   title: 'Archery',
-  blurb: 'Sets of 3 arrows. Read the wind, first to 6 set points.',
+  blurb: '3 rounds of 3 arrows. Read the wind and hit the gold.',
   modal() {
-    return `<h2>New Archery</h2><p class="sub">Hold to aim, let go to shoot. 3 arrows each per set, first to 6 set points.</p>${startRow('archery')}`;
+    return `<h2>New Archery</h2><p class="sub">Hold to draw, slide to aim, let go to shoot. 3 rounds of 3 arrows.</p>${startRow('archery')}`;
   },
   myMove: g => g.status === 'active' && g.turn === me,
   sub(g) {
@@ -946,7 +946,7 @@ G.archery = {
       s = arCurSet(g) || { n: 1, p1: [], p2: [] },
       pt = g.pts || { p1: 0, p2: 0 };
     const i = (s[g.turn] || []).length;
-    const top = g.status === 'done' ? winBanner(g, `, ${Math.max(pt.p1, pt.p2)} to ${Math.min(pt.p1, pt.p2)}`) : '';
+    const top = g.status === 'done' ? winBanner(g, ` ${Math.max(pt.p1, pt.p2)} to ${Math.min(pt.p1, pt.p2)}`) : '';
     const sr =
       g.status === 'done'
         ? ''
@@ -1444,12 +1444,8 @@ G.archery = {
             if (Math.abs(a.x) > 1.25 || Math.abs(a.y) > 1.25) return;
             const x = 50 + a.x * R,
               y = cy + a.y * R;
-            /* the newest arrow quivers for half a second after it lands */ if (
-              wob < 0.55 &&
-              LS &&
-              LS.by === p &&
-              i === (set[p] || []).length - 1
-            ) {
+            // the newest arrow quivers for half a second after it lands
+            if (wob < 0.55 && LS && LS.by === p && i === (set[p] || []).length - 1) {
               c.save();
               c.translate(x, y);
               c.rotate(Math.sin(wob * 42) * 0.4 * (1 - wob / 0.55));
@@ -1676,7 +1672,7 @@ G.archery = {
         if (st.sent) cap('Sent', yb, false);
         else if (g.status === 'done')
           cap(
-            g.winner === me ? 'You won!' : g.winner === 'tie' ? 'Tie game' : `${nameOf(g.winner)} won`,
+            g.winner === me ? 'You won!' : g.winner === 'tie' ? 'It’s a tie!' : `${nameOf(g.winner)} won!`,
             yb - 30,
             g.winner === me,
           );

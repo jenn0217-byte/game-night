@@ -854,14 +854,8 @@ function poolSceneLayer(cv, g, sc) {
   }
   const c = lc.getContext('2d');
   c.setTransform(sc, 0, 0, sc, 0, 0);
-  /* games-room carpet, warm in the middle */ const bgG = c.createRadialGradient(
-    W / 2,
-    H * 0.42,
-    10,
-    W / 2,
-    H * 0.5,
-    H * 0.62,
-  );
+  // games-room carpet, warm in the middle
+  const bgG = c.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.5, H * 0.62);
   bgG.addColorStop(0, '#D9548F');
   bgG.addColorStop(0.55, '#B23A74');
   bgG.addColorStop(1, '#7C2352');
@@ -1157,16 +1151,17 @@ G.pool = {
   },
   view(g) {
     const can = g.status === 'active' && g.turn === me;
-    const top = g.status === 'done' ? winBanner(g) : '';
     const sr =
       g.status === 'done'
-        ? ''
+        ? g.winner === 'tie'
+          ? 'It’s a tie'
+          : `${nm(g.winner)} wins`
         : can
           ? this.canPlace(g) && g.lastShot
             ? 'Ball in hand: drag the cue ball'
             : 'Your shot'
           : `${nm(g.turn)} is shooting`;
-    return `${head('8 Ball')}${top}<p class="sr-only" role="status">${sr}${g.msg ? '. ' + esc(g.msg) : ''}</p><div class="cvwrap felt poolwrap bleed" id="cv-host"></div>${g.status === 'done' ? doneRow(g) : ''}`;
+    return `${head('8 Ball')}<p class="sr-only" role="status">${sr}${g.msg ? '. ' + esc(g.msg) : ''}</p><div class="cvwrap felt poolwrap bleed" id="cv-host"></div>${g.status === 'done' ? doneRow(g) : ''}`;
   },
   /* size the world to the free space after mount: table + gutters fill the screen. Measured every render, never cached. */
   after(g) {
@@ -1241,9 +1236,7 @@ G.pool = {
   __st() {
     return CV.cur ? CV.cur.st : null;
   },
-  ballsNow() {
-    return CV.cur && CV.cur.st ? CV.cur.st.balls : null;
-  },
+
   dbg() {
     const cv = CV.cur,
       g = cur();
@@ -1479,7 +1472,6 @@ G.pool = {
       if (cue && !cue.in) {
         st.mode = 'aim';
         st.a0 = Math.atan2(ty - cue.y, tx - cue.x);
-        st.aim0 = st.aim;
       }
     },
     setSpin(cv, px, py) {
@@ -1522,7 +1514,7 @@ G.pool = {
           const cue = st.balls.find(o => o.n === 0);
           st.mode = 'aim';
           st.a0 = Math.atan2(ty - cue.y, tx - cue.x);
-          st.aim0 = st.aim;
+
           st.power = 0;
           return;
         }
@@ -1718,7 +1710,7 @@ G.pool = {
         drawPoolCue(c, st, cue.x - dx * PL.r, cue.y - dy * PL.r, st.aimV, back);
       }
       if (g.status === 'done' && !sim)
-        poolCapsule(c, 50, 95, g.winner === me ? 'You won!' : `${nameOf(g.winner)} won`, g.winner === me);
+        poolCapsule(c, 50, 95, g.winner === me ? 'You won!' : `${nameOf(g.winner)} won!`, g.winner === me);
       else if (active && g.turn !== me && !sim)
         poolCapsule(c, 50, 28, String(nameOf(g.turn)).replace(/^Bot (?=\S)/, '') + ' is aiming', false);
       else if (st.pending && !st.w88 && !(typeof VB !== 'undefined' && VB.BOTN && VB.BOTN.includes(nameOf(opp))))

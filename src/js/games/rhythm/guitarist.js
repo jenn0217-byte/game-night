@@ -14,9 +14,8 @@ window.StageGuitarist = (() => {
       hip = w('hips'),
       ch = w('chest'),
       H = ch.y - hip.y;
-    /* the strings pass under the picking hand; if that arm is up, the guitar hangs where it was */ const R = noStrum
-      ? new T.Vector3(hip.x - (L.x - hip.x) * 0.42, hip.y + H * 0.42, ch.z + H * 0.62)
-      : R0;
+    // the strings pass under the picking hand; if that arm is up, the guitar hangs where it was
+    const R = noStrum ? new T.Vector3(hip.x - (L.x - hip.x) * 0.42, hip.y + H * 0.42, ch.z + H * 0.62) : R0;
     const X = L.clone().sub(R).normalize(),
       Z = new T.Vector3(0, 0, 1);
     Z.sub(X.clone().multiplyScalar(Z.dot(X))).normalize();
@@ -107,7 +106,7 @@ window.StageGuitarist = (() => {
   };
   async function clip(ch) {
     if (G.clip('rock_set')) return true;
-    emo = emo || import((window.models3dRoot || '/') + 'games/gnemote.js?v=67');
+    emo = emo || import((window.models3dRoot || '/') + 'games/gnemote.js?v=3');
     const m = await emo,
       P = G.make(ch);
     try {
@@ -150,7 +149,7 @@ window.StageGuitarist = (() => {
     }
     for (let i = 1; i <= N; i++) {
       if (o.im[i]) continue;
-      o.im[i] = G.snapshot(
+      o.im[i] = await G.snapshotSoon(
         { c3: L },
         {
           w: 456,
@@ -292,7 +291,8 @@ window.StageGuitarist = (() => {
       hot = Math.min(1, (S.combo || 0) / 30),
       rm = RM(),
       fx = 50;
-    /* lamps on the riser */ for (let i = 0; i < 9; i++) {
+    // lamps on the riser
+    for (let i = 0; i < 9; i++) {
       const a = Math.PI * (0.12 + (0.76 * i) / 8),
         X = 50 - Math.cos(a) * 30,
         Y = fy + 0.6 + Math.sin(a) * 4.6,

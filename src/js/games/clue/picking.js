@@ -63,7 +63,7 @@ document.addEventListener(
         KQ_PV = null;
         kqPvClear();
         return;
-      } /* a second finger: pinch, not a move */
+      } // a second finger: pinch, not a move
       const svg = e.target && e.target.closest && e.target.closest('#clue-svg[data-act="clue-tap"]');
       if (!svg || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const g = cur();
@@ -78,8 +78,7 @@ document.addEventListener(
         isOut(g, me)
       )
         return;
-      if (performance.now() < KQ_BUSY - 300 || !svg.querySelector('.clit,.croom'))
-        return; /* die still rolling: the tap is buffered by the click path */
+      if (performance.now() < KQ_BUSY - 300 || !svg.querySelector('.clit,.croom')) return; // die still rolling: the tap is buffered by the click path
       const M = svg.getScreenCTM();
       if (!M) return;
       KQ_PV = {
@@ -110,7 +109,7 @@ document.addEventListener(
         KQ_PV = null;
         kqPvClear();
         return;
-      } /* zoomed in: a drag pans the board */
+      } // zoomed in: a drag pans the board
       kqPvMove(e);
     } catch (_) {
       KQ_PV = null;

@@ -1,17 +1,30 @@
 /* Made by tools/one-phone-rules.js from server/games/tvdarts.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The phone is the dart: drag to aim, then hold the button and flick the phone forward
 // (or swipe up). Real board: 20 at the top, doubles on the outer ring, trebles on the inner ring, 25 outer bull, 50 bullseye.
 // Games: Count-Up (rounds of 3 darts, highest total wins) or 301 (first to exactly zero; go under zero and the turn is a bust).
 // The server decides where each dart lands (aim + how the throw was read + a little shake), so every screen agrees.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
 const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 const R = { bull: 6.35, obull: 15.9, t0: 99, t1: 107, d0: 162, d1: 170, edge: 225 }; // mm from the centre
 const roundsFor = (mode, P) => (mode === 'count' && P.length > 3 ? 5 : MODES[mode].rounds);
@@ -50,7 +63,7 @@ function land(t, rng) {
     dx = num(t.line, -1, 1, 0) * 90,
     sloppy =
       (t.auto ? 34 : t.how === 'swipe' ? 15 : 10 + Math.min(14, Math.abs(num(t.rel, -200, 200, 0)) / 8)) *
-      Math.pow(t.lv || 1, (t.lv || 1) > 1 ? 2.5 : 1); /* lv */
+      Math.pow(t.lv || 1, (t.lv || 1) > 1 ? 2.5 : 1);
   return {
     x: Math.round((ax + dx + gauss(rng) * sloppy) * 10) / 10,
     y: Math.round((ay + dy + gauss(rng) * sloppy) * 10) / 10,
@@ -79,14 +92,9 @@ function aim(st, ctx) {
     () => {
       if (st.phase === 'aim') {
         const r = ctx.rng || Math.random;
-        const k = ppLv(ctx, s, true);
+        const k = wobble(ctx, s, true);
         if (k < 1) st.aim = { x: 0, y: 0.515 };
-        doThrow(
-          st,
-          ctx,
-          { speed: 0.55 + (r() - 0.5) * 0.2 * k, line: (r() - 0.5) * 0.3 * k, how: 'auto' },
-          true,
-        ); /* lv */
+        doThrow(st, ctx, { speed: 0.55 + (r() - 0.5) * 0.2 * k, line: (r() - 0.5) * 0.3 * k, how: 'auto' }, true);
       }
     },
     s,
@@ -105,11 +113,11 @@ function doThrow(st, ctx, t, auto) {
     ax: a.x,
     ay: a.y,
   };
-  th.lv = ppLv(ctx, s, auto);
+  th.lv = wobble(ctx, s, auto);
   if (!auto && th.lv < 1) {
     th.line *= th.lv;
     th.speed = 0.55 + (th.speed - 0.55) * th.lv;
-  } /* lv */
+  }
   const pt = land(th, r),
     sc = scoreAt(pt.x, pt.y);
   st.k++;

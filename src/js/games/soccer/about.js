@@ -5,13 +5,6 @@
   const W = 68,
     g = 1.36,
     OX = (100 - W * g) / 2;
-  Z.rules = [
-    'Most points wins',
-    'Hold and drag to run with the ball.',
-    'Flick in a direction to pass to the teammate that way.',
-    'Near goal, flick toward it to shoot. A goal is 100, from outside the box 150.',
-    'Get tackled or intercepted and the attack restarts.',
-  ];
 
   Z.pm = function (S, p) {
     return [(p.x - OX) / g, p.y / g + S.camY];

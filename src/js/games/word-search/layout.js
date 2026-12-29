@@ -153,7 +153,7 @@
     return (ui.g.wscHtml = `${hd}<div class="wgw ws wsc" data-gid="${g.id}" data-st="${st}"${done && ok && !C.csD ? ' data-nc="1"' : ''} style="${fs}${cv}">${hud}<div class="wsarea">${board}</div><div class="wstray">${tray}</div></div>`);
   }
   WordSearchLayout.colVars = colVars;
-  /* the shared game bar; the "here" word gets its own element so narrow phones can hide it (it was 0 px text) */
+  /* the shared game bar; the "here" word gets its own element so narrow phones can hide it */
   WordSearchLayout.head = () => head('Word Search').replace('</i>here</span>', '</i><b>here</b></span>');
   /* who owns what on screen, which letters are tinted, which finds are new since the last look */
   function scan(g) {
@@ -589,7 +589,7 @@
     hard: 'Your words, across, down and diagonal.',
     expert: 'Your words, with fake starts.',
   };
-  G.ws.modal = function () {
+  G.ws.modalOptions = function () {
     const o = ui.opt.ws;
     if (!o.init) {
       o.init = 1;
@@ -825,7 +825,7 @@
       WordSearchLayout.head() !== ui.g.wscHead
     )
       return false;
-    if (Object.keys(wsOwn(g)).length) return false; /* words already found (I came late): build the real view */
+    if (Object.keys(wsOwn(g)).length) return false; // words already found (I came late): build the real view
     const { own } = WordSearchLayout.scan(g),
       H = WordSearchLayout.playHud(g, own),
       midEl = w.querySelector('.wgmid'),
@@ -1144,7 +1144,7 @@
 <ul class="words wschips" style="position:absolute;left:0;top:244px;width:240px"><li class="p1"><span>ABC</span></li><li class="p2"><span>ABC</span></li><li class="gone"><span>ABC</span></li><li><span>ABC</span></li></ul>
 <div class="wscw-cd" style="position:absolute;left:0;top:280px;width:240px;height:130px"><b>3</b><b>2</b><b>1</b></div>
 <div class="wscw-go" style="position:absolute;left:0;top:410px;width:240px;height:110px"><b>GO!</b></div>
-<span class="wgcap res win" style="position:absolute;left:0;top:524px;animation:none">YOU WON! TIE GAME</span><span class="wgcap res lose" style="position:absolute;left:0;top:560px;animation:none">${nm(other(me))} won</span>
+<span class="wgcap res win" style="position:absolute;left:0;top:524px;animation:none">You won! It’s a tie!</span><span class="wgcap res lose" style="position:absolute;left:0;top:560px;animation:none">${nm(other(me))} won!</span>
 <div class="wstray" style="position:absolute;left:0;top:598px;width:240px;height:56px"><div class="row wgrow"><button class="btn wgbtn" tabindex="-1">Play again</button></div></div>
 <ul class="words wschips" style="position:absolute;left:0;top:656px;width:240px;--cs:${(ui.g.wscFit && ui.g.wscFit.csD) || 1}"><li class="p1"><span>ABCDEFGHIJKLM</span></li><li class="p2"><span>NOPQRSTUVWXYZ</span></li><li class="gone"><span>ABCDEFGHIJKLM</span></li><li class="gone"><span>NOPQRSTUVWXYZ</span></li></ul>
 <i class="gnspk" style="left:200px;top:140px;--dx:6px;--dy:6px;--c:#FFD60A;position:absolute"></i>`;

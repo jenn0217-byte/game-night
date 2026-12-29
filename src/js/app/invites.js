@@ -334,11 +334,11 @@ document.addEventListener('click', e => {
   if (a === 'play') {
     closeModal();
     const p = pplPeople().find(x => x.k === k);
+    setTab('new');
+    ui.playWith = p ? p.name : '';
     if (p && !p.act) {
-      setTab('new');
       roomSwitch(k);
     } else {
-      setTab('new');
       render();
       scrollTo(0, 0);
     }
@@ -371,7 +371,8 @@ async function pplRegAdd(k, a, b) {
 async function pplMine() {
   if (PPL.pkey && PPL.person) return PPL.pkey;
   if (PPL.pkey) {
-    /* 8 merge, never overwrite */ const pk = PPL.pkey,
+    // 8 merge, never overwrite
+    const pk = PPL.pkey,
       db = await fbDb(pk);
     const P = (await docOnce(db, 'meta/me')) || {};
     const rooms = (P.rooms || []).slice();
@@ -552,7 +553,8 @@ async function pplPersonAddRoom(k, seat) {
   }
 }
 async function pplLinkFor(k) {
-  /* their personal link for a room; made on demand for older rooms */ const act = k === window.GN_ROOM,
+  // their personal link for a room; made on demand for older rooms
+  const act = k === window.GN_ROOM,
     S = act ? null : PPL.sum[k],
     seat = act ? me : S && S.seat,
     o = seat === 'p1' ? 'p2' : 'p1';
@@ -639,7 +641,8 @@ async function pplUseCode(c) {
   } catch (e) {
     report(e);
   }
-  /* 4 one-use */ location.hash = 'p=' + d.pkey;
+  // 4 one-use
+  location.hash = 'p=' + d.pkey;
   location.reload();
 }
 function viewPeople() {
@@ -664,7 +667,7 @@ function viewPeople() {
   if (window.LaviJoin && LaviJoin.signedIn())
     h += `<h2 class="hs">Your phones</h2><div class="pcode"><div><b>Play on another phone</b><small>Open Lavi Games there and log in as ${esc(LaviJoin.loginName())}.</small></div></div>`;
   else
-    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Keep it in Notes or email it to yourself. It opens Lavi Games as you in any browser. Don’t send it to anyone.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
+    h += `<h2 class="hs">Your phones</h2><div class="pcode">${ui.code && ui.code.exp > now() ? `<b class="cdig">${ui.code.c.slice(0, 3)} ${ui.code.c.slice(3)}</b><small>On the other phone, open Lavi Games and tap “I have a code”. Works for 15 minutes.</small>` : `<div><b>Sign in on another phone</b><small>Get a 6-digit code. No password.</small></div><button class="line-btn" data-act="pcode">Get code</button>`}</div><div class="pcode"><div><b>Save my sign-in link</b><small>Opens Lavi Games as you, in any browser. Keep it to yourself.</small></div><button class="line-btn" data-act="pmylink">Save link</button></div>`;
   if (isAdmin())
     h += `<button class="pinv tst" data-act="testers"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><div><b>Testers</b><small>Who joined and what they play. Only you see this.</small></div></button>`;
   return h;
@@ -729,7 +732,7 @@ async function viewTestersLoad() {
 }
 function viewTesters() {
   const T = ui.tst;
-  let h = `<div class="hrow"><button class="link" data-act="tst-back">‹ People</button><span></span></div><h2 class="hs">Testers</h2>`;
+  let h = `<div class="hrow"><button class="line-btn" data-act="tst-back">Back to People</button><span></span></div><h2 class="hs">Testers</h2>`;
   if (!T) return h + '<p class="sub">Loading…</p>';
   if (!T.rooms.length)
     return (

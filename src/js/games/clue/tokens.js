@@ -60,20 +60,18 @@ function kqAptPawn(i) {
   });
 }
 /* the apartment pawns everywhere in the view (pickers, pick sheet, tokens, scene, deal) */
-{
-  const v0 = G.clue.view;
-  G.clue.view = function (g) {
-    let h = v0.apply(this, arguments);
-    try {
-      if (g && g.theme === 'apt' && typeof h === 'string') {
-        for (const i of [1, 2, 3, 4]) {
-          const a = kqPawn(SUS_COL[i]);
-          if (h.indexOf(a) >= 0) h = h.split(a).join(kqAptPawn(i));
-        }
+
+G.clue.viewPawns = function (g) {
+  let h = G.clue.viewCase(...arguments);
+  try {
+    if (g && g.theme === 'apt' && typeof h === 'string') {
+      for (const i of [1, 2, 3, 4]) {
+        const a = kqPawn(SUS_COL[i]);
+        if (h.indexOf(a) >= 0) h = h.split(a).join(kqAptPawn(i));
       }
-    } catch (e) {
-      report(e);
     }
-    return h;
-  };
-}
+  } catch (e) {
+    report(e);
+  }
+  return h;
+};

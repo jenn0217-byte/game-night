@@ -1,9 +1,20 @@
 /* Made by tools/one-phone-rules.js from server/games/tvpuz.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Word Search and Crossword on the TV.
 // Word Search: one big grid on the TV, everyone races on their own phone (drag across a word), most words wins.
 // Crossword: The Mini (5x5) solved together. Pick a clue on your phone and type the answer; right answers fill in on the TV.
 'use strict';
+const shuffle = (function(){var module={exports:{}};
+// Mixes a list fairly, in place: every order is equally likely.
+module.exports = function shuffle(list, random) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
+
+;return module.exports})();
 const D = {
   WS: {
     food: [
@@ -776,7 +787,7 @@ function wsMake(r, theme) {
     k = theme && D.WS[theme] ? theme : keys[Math.floor(r() * keys.length)],
     [label, all] = D.WS[k];
   for (let tries = 0; tries < 40; tries++) {
-    const pool = all.slice().sort(() => r() - 0.5),
+    const pool = shuffle(all.slice(), r),
       g = Array(N * N).fill(''),
       words = [];
     for (const w of pool) {

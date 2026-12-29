@@ -1,0 +1,54 @@
+/* your run is done, the other player's is not: the two of you face to face, nothing left to explain */
+#view .arcsc.waiting :is(.wksteps, .acblurb, .achow) {
+  display: none !important;
+}
+#view .arcsc.waiting .arccard.ac2 {
+  justify-content: center;
+  gap: 18px;
+}
+#view .arcsc.waiting .arcsc2 {
+  margin-top: 0;
+  width: 100%;
+  padding-top: 18px;
+}
+#view .arcsc.waiting .arcadeFirst {
+  --h: min(30vh, 236px);
+  display: block;
+  position: relative;
+  width: 100%;
+  height: var(--h);
+  clip-path: inset(0 -34px); /* long hair may reach past its half */
+}
+#view .arcsc.waiting .arcadeFirst > * {
+  position: absolute !important;
+  left: 50%;
+  bottom: calc(var(--h) * -0.354 - 5px);
+  height: calc(var(--h) * 1.885) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  transform: translateX(-50%);
+  animation: none !important;
+}
+/* a score and a "not yet" stand on one line */
+#view .arcsc.waiting .arcsc2 > div > :last-child {
+  min-height: 1.7rem;
+  display: grid;
+  align-items: center;
+}
+/* the figures below already show both players */
+#view .arcsc.waiting .thud > :not(.tmid) {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #view .arcsc.waiting .arccard.ac2 {
+    display: flex;
+  }
+  #view .arcsc.waiting .arcadeFirst {
+    --h: calc(100vh - 236px);
+  }
+  #view .arcsc.waiting .arcsc2 {
+    max-width: 460px;
+    padding-top: 10px;
+  }
+}

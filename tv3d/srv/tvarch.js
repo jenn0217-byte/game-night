@@ -1,17 +1,31 @@
 /* Made by tools/one-phone-rules.js from server/games/tvarch.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The phone is the bow: hold the big button to draw (it takes about a second
 // to reach full draw), slide your finger or tilt the phone to move the sight, let go to shoot. Real target: 10 rings
 // gold 10 in the middle (the very centre is an X), white 1 on the outside. 3 rounds of 3 arrows each, at 20 m, 30 m and 40 m
 // with more wind each round. A half-drawn arrow drops short. The server decides where each arrow lands, so every screen agrees.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
+const missBy = (ctx, s, auto) => wobble(ctx, s, auto, 0.85, 1.35);
 const num = (v, lo, hi, d) => {
   v = +v;
   return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
@@ -41,8 +55,7 @@ const windDrift = (w, d) => ((w * d) / 40) * 0.1;
 function land(t, rd, rng) {
   const d = rd.d,
     draw = num(t.draw, 0, 1, 1),
-    sd =
-      (((t.auto ? 0.3 : t.how === 'drag' ? 0.034 : 0.038) * d) / 20) * (t.lv || 1) + (draw < 0.9 ? 0.05 : 0); /* lv */
+    sd = (((t.auto ? 0.2 : t.how === 'drag' ? 0.034 : 0.038) * d) / 20) * (t.lv || 1) + (draw < 0.9 ? 0.05 : 0);
   const drop = draw >= 0.97 ? 0 : (1 - draw) * (1.4 + d / 20);
   return {
     x:
@@ -79,10 +92,10 @@ function aim(st, ctx) {
     ms,
     () => {
       if (st.phase === 'aim') {
-        const k = ppLv(ctx, s, true);
+        const k = missBy(ctx, s, true);
         if (k < 1) st.aim = { x: -windDrift(st.wind, ROUNDS[st.round].d) * 0.9, y: 0 };
         shoot(st, ctx, { draw: k < 1 ? 0.98 : 0.9 + (ctx.rng || Math.random)() * 0.1 }, true);
-      } /* lv */
+      }
     },
     s,
   );
@@ -99,7 +112,7 @@ function shoot(st, ctx, t, auto) {
     ax: a.x,
     ay: a.y,
   };
-  th.lv = ppLv(ctx, s, auto); /* lv */
+  th.lv = missBy(ctx, s, auto);
   const pt = land(th, rd, r),
     sc = scoreAt(pt.x, pt.y);
   st.k++;

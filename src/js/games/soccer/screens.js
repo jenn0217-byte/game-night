@@ -229,22 +229,20 @@ window.rsDone = async (g, m, S) => {
  * the quick match (the card's Play button) uses the same engine vs the computer and counts as the
  * shared score: goal difference
  */
-{
-  const fin = Z.fullTime;
-  Z.fullTime = function (S) {
-    fin.call(this, S);
-    if (S.final && !S.live && !S.tv && (!S.cfg || S.cfg.mode === 'quick')) {
-      S.score = Math.max(0, S.M.sc[0] * 100 - S.M.sc[1] * 50);
-      setTimeout(() => {
-        if (ARS && ARS.S === S) S.over = true;
-      }, 2600);
-    } else if (S.final && S.cfg && S.cfg.mode === 'season')
-      setTimeout(() => {
-        if (ARS && ARS.S === S) S.over = true;
-      }, 2600);
-    else if (S.final && S.live && S.net && S.net.role === 'host')
-      setTimeout(() => {
-        if (ARS && ARS.S === S) S.over = true;
-      }, 2600);
-  };
-}
+
+Z.fullTime = function (S) {
+  Z.endMatch(S);
+  if (S.final && !S.live && !S.tv && (!S.cfg || S.cfg.mode === 'quick')) {
+    S.score = Math.max(0, S.M.sc[0] * 100 - S.M.sc[1] * 50);
+    setTimeout(() => {
+      if (ARS && ARS.S === S) S.over = true;
+    }, 2600);
+  } else if (S.final && S.cfg && S.cfg.mode === 'season')
+    setTimeout(() => {
+      if (ARS && ARS.S === S) S.over = true;
+    }, 2600);
+  else if (S.final && S.live && S.net && S.net.role === 'host')
+    setTimeout(() => {
+      if (ARS && ARS.S === S) S.over = true;
+    }, 2600);
+};

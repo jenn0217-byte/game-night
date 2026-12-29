@@ -1,12 +1,17 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcup.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Cup Pong on the TV, 1-6 players. Same table, cups and ball flight as the phone game (model copied by build_cup.py).
 // Two teams (1 v 1, or the group split in two; solo plays the computer). Each turn the team's next thrower gets 2 balls and flicks them
 // on their phone; the server flies each ball with the phone's physics, so the TV and every phone see the same shot. Sink both = balls
 // back. Re-racks at 6 and 3 cups like the phone. First team to clear the other rack wins. After 12 rounds each, most cups sunk wins
 // (ties share it). The TV watches from behind the thrower, like the phone.
 'use strict';
-const M = (function(){var module={exports:{}},exports=module.exports;
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
+const M = (function(){var module={exports:{}};
 /* Cup Pong rules model copied from the phone by build/build_cup.py. Do not edit by hand. */
 'use strict';
 const cur = () => null;
@@ -448,7 +453,7 @@ function rerack(st, t) {
   return { t, n: b.length, k: st.k };
 }
 const nm = (ctx, s) => (s === 'cpu' ? 'The computer' : ctx.names[s] || s);
-const teamName = (st, ctx, t) => st.T[t].map(s => nm(ctx, s)).join(' and ');
+const teamName = (st, ctx, t) => andList(st.T[t].map(s => nm(ctx, s)));
 function end(st, ctx) {
   ctx.cancel(st.tm);
   st.phase = 'done';

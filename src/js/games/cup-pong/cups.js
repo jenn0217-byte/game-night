@@ -373,7 +373,7 @@ function cpWarm(cv, g) {
   for (const t of Object.keys(CPBW)) cpBan(t);
   cpCap('Swipe up to throw', 'rgba(0,0,0,.5)', '#fff');
   cpSentBox();
-  cpResBox('You lost!', '#F23654');
+  cpResBox(nameOf(other(me)) + ' won!', '#F23654');
   cpResBox('You won!', '#FFD60A');
   cpBox('Waiting for opponent...');
 }

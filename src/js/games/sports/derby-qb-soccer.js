@@ -2,7 +2,7 @@
 /* Home Run Derby */
 arcDefine('derby', {
   title: 'Home Run Derby',
-  blurb: 'Time your swing. Ten pitches. Longest bombs win.',
+  blurb: 'Ten pitches. Most home runs wins.',
   c1: '#2D6A4F',
   c2: '#1B4332',
   icon: arcIco(
@@ -14,7 +14,7 @@ arcDefine('derby', {
 /* QB Toss (backyard football) */
 arcDefine('qb', {
   title: 'QB Toss',
-  blurb: 'Lead your receivers. Hit them in stride. 8 throws.',
+  blurb: 'Lead your receivers. Hit them in stride.',
   c1: '#6A994E',
   c2: '#386641',
   icon: arcIco(
@@ -43,8 +43,8 @@ arcDefine('qb', {
 
 /* Backyard Soccer (dribble past defenders, then shoot) */
 arcDefine('soccer', {
-  title: 'Backyard Soccer',
-  blurb: 'Dribble past defenders, then bury it. 75 seconds.',
+  title: 'Retro Soccer',
+  blurb: 'Pass, shoot and slide tackle through the big moments of the match.',
   c1: '#38B000',
   c2: '#007200',
   icon: arcIco(
@@ -65,7 +65,6 @@ arcDefine('soccer', {
     S.shoot = 0;
     S.shot = null;
     S.gk = { x: 50, dir: 1 };
-    S.tackled = 0;
   },
 });
 

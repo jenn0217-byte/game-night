@@ -28,82 +28,752 @@
       s = c.slice(-1);
     return `<span class="gqc ${RED[s] ? 'red' : ''} ${cls || ''}"><b>${r}</b><i>${SY[s]}</i><em>${SY[s]}</em></span>`;
   };
-  const CSS = `
-html.ingame:has(.gqtv) #stage{top:0;padding:0}
-html.ingame:has(.gqtv) .tvtop,html.ingame:has(.gqtv) #host,html.ingame:has(.gqtv) #bubble{display:none!important}
-.gqtv{position:absolute;inset:0;overflow:hidden;font-family:"Lavi Text",ui-rounded,system-ui,sans-serif;color:#fff;background:url(./art/mm/wood_mid.webp) center/cover,#8A5530}
-.gqtv .gqfelt{position:absolute;left:40px;top:40px;width:1300px;height:1000px;border-radius:60px;background:radial-gradient(ellipse at 50% 42%,#2FA866,#1B7A45 60%,#125A33);border:14px solid #5A3418;box-shadow:inset 0 0 60px rgba(0,0,0,.45),0 12px 0 #3A2010,0 26px 40px rgba(0,0,0,.45);box-sizing:border-box}
-.gqc{position:relative;display:inline-block;width:var(--cw,96px);height:calc(var(--cw,96px)*1.4);border-radius:calc(var(--cw,96px)*.12);background:linear-gradient(160deg,#fff,#FFF6E4);border:calc(var(--cw,96px)*.035) solid #2A2035;box-shadow:0 calc(var(--cw,96px)*.05) 0 #2A2035,0 calc(var(--cw,96px)*.1) calc(var(--cw,96px)*.16) rgba(0,0,0,.3);color:#2A2035;box-sizing:border-box;font-family:"Lavi Display",ui-rounded,sans-serif;flex:none}
-.gqc.red{color:#E23D5A}
-.gqc b{position:absolute;left:8%;top:3%;font-size:calc(var(--cw,96px)*.34);line-height:1}
-.gqc i{position:absolute;left:10%;top:28%;font-style:normal;font-size:calc(var(--cw,96px)*.22);line-height:1}
-.gqc em{position:absolute;right:8%;bottom:4%;font-style:normal;font-size:calc(var(--cw,96px)*.6);line-height:1;opacity:.9}
-.gqback{position:absolute;width:var(--cw,80px);height:calc(var(--cw,80px)*1.4);border-radius:calc(var(--cw,80px)*.12);background:url(./art/mm/pawback.webp) center/100% 100% no-repeat,#FB60A6;box-shadow:0 4px 0 rgba(0,0,0,.35),0 8px 14px rgba(0,0,0,.3)}
-.gqtv .gqpond{position:absolute;left:50%;top:53%;width:700px;height:420px;--cw:92px;transform:translate(-50%,-50%)}
-/* the pond is water, players talk, a new book gets its moment */
-.gqtv .gqpond::before{content:"";position:absolute;inset:-72px -134px -78px;background:url(./art/fish/pond.webp) center/100% 100% no-repeat;filter:drop-shadow(0 12px 12px rgba(0,20,10,.4))}
-.gqtv .gqpond::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:180px;margin:-90px 0 0 -150px;border-radius:50%;border:5px solid rgba(255,255,255,.55);animation:gqrip 3.4s ease-out infinite}@keyframes gqrip{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.7);opacity:0}}
-.gqtv .gqsay{position:absolute;bottom:186px;z-index:7;max-width:330px;transform:translateX(-50%);padding:14px 28px 15px;border-radius:30px;background:#fff;color:#2A2D3A;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:40px;line-height:1.05;text-align:center;white-space:nowrap;box-shadow:0 0 0 5px var(--pc),0 12px 22px rgba(0,0,0,.35);transform-origin:50% 120%;animation:gqsay .32s cubic-bezier(.2,1.5,.4,1) var(--d,0s) both}
-.gqtv .gqsay::after{content:"";position:absolute;left:50%;bottom:-19px;width:26px;height:26px;margin-left:-13px;background:#fff;transform:rotate(45deg);border-right:5px solid var(--pc);border-bottom:5px solid var(--pc);box-sizing:border-box}
-.gqtv .gqsay.no{background:#2389C4;color:#fff}.gqtv .gqsay.no::after{background:#2389C4}@keyframes gqsay{from{transform:translateX(-50%) scale(.2);opacity:0}}
-.gqtv .gqbook{position:absolute;left:50%;top:54%;z-index:8;--cw:158px;width:0;height:0;pointer-events:none;animation:gqbk 3.1s ease both var(--d,0s)}@keyframes gqbk{0%{transform:scale(.3);opacity:0}9%{transform:scale(1.12);opacity:1}15%,84%{transform:none;opacity:1}100%{transform:translateY(-40px) scale(.8);opacity:0}}
-.gqtv .gqbook .gqc{position:absolute;left:-79px;top:-150px;transform-origin:50% 130%;transform:rotate(var(--r))}
-.gqtv .gqbook>b{position:absolute;left:0;top:92px;transform:translateX(-50%);white-space:nowrap;padding:12px 38px 14px;border-radius:999px;background:var(--pc);color:#fff!important;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:52px;line-height:1.05;box-shadow:0 0 0 6px #fff,0 14px 26px rgba(0,0,0,.4)}
-html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding:2px 11px 3px!important;border-radius:9px!important;background:#FFDCEA!important;color:#B0175C!important;box-shadow:none!important}
-.gqkoi{position:absolute;left:0;top:0;width:132px;height:66px;background:url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;offset-rotate:auto;filter:drop-shadow(0 9px 5px rgba(0,30,80,.4))}
-.gqtv .gqsplash{position:absolute;left:50%;top:calc(53% + 10px);width:0;height:0;z-index:5;pointer-events:none}
-.gqtv .gqsplash>*{position:absolute;left:0;top:0}
-.gqtv .gqsplash u{width:420px;height:230px;margin:-115px 0 0 -210px;border-radius:50%;border:9px solid #fff;box-sizing:border-box;opacity:0;animation:gqrg .95s ease-out both var(--d)}@keyframes gqrg{0%{transform:scale(.1);opacity:0}15%{opacity:.95}100%{transform:scale(1.5);opacity:0}}
-.gqtv .gqsplash s{width:20px;height:26px;margin:-13px;border-radius:50% 50% 50% 50%/62% 62% 40% 40%;background:#E9FAFF;box-shadow:inset -3px -4px 0 #9BD9F2;opacity:0;animation:gqdr .8s linear both var(--d)}@keyframes gqdr{0%{transform:none;opacity:0;animation-timing-function:cubic-bezier(.1,.6,.4,1)}8%{opacity:1}50%{transform:translate(calc(var(--x)*.55),var(--y));opacity:1;animation-timing-function:cubic-bezier(.6,0,.9,.4)}100%{transform:translate(var(--x),40px) scale(.6);opacity:0}}
-.gqtv .gqsplash i{width:264px;height:132px;margin:-66px 0 0 -132px;background:url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;opacity:0;animation:gqleap 1.1s linear both var(--d)}@keyframes gqleap{0%{transform:translate(-150px,40px) rotate(-60deg) scale(.4);opacity:0;animation-timing-function:cubic-bezier(.15,.6,.5,1)}10%{opacity:1}50%{transform:translate(0,-250px) rotate(0) scale(1.15);opacity:1;animation-timing-function:cubic-bezier(.5,0,.85,.4)}90%{opacity:1}100%{transform:translate(150px,40px) rotate(60deg) scale(.4);opacity:0}}
-.gqtv .gqsplash b{transform:translate(-50%,-50%);white-space:nowrap;font-family:"Lavi Display",ui-rounded,sans-serif;font-weight:400;font-size:150px;line-height:1;color:#fff;-webkit-text-stroke:26px #1666A8;paint-order:stroke fill;filter:drop-shadow(0 9px 0 rgba(8,50,95,.55));animation:gqword 1.9s cubic-bezier(.3,1.4,.5,1) both var(--d)}@keyframes gqword{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}14%{transform:translate(-50%,-50%) scale(1.1);opacity:1}22%,86%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-60%) scale(.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){.gqtv .gqpond::after,.gqtv .gqsay{animation:none}.gqtv .gqsplash :is(i,s,u){display:none}}
-.gqtv .gqpond .lab{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);background:rgba(0,0,0,.35);padding:8px 22px;border-radius:999px;font-size:26px;font-weight:900;white-space:nowrap}
-.gqtv .gqmsg{position:absolute;left:60px;right:60px;top:56px;text-align:center}
-.gqtv .gqmsg b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:72px;line-height:1.05;color:#FFC1DA;text-shadow:0 5px 0 rgba(0,0,0,.35)}
-.gqtv .gqmsg span{display:block;font-size:34px;font-weight:900;margin-top:10px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
-.gqtv .gqshow{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;gap:18px;--cw:150px;z-index:3;animation:gfpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}}
-.gqtv .gqshow.fish{--cw:170px}
-.gqtv .gqside{position:absolute;left:1380px;right:40px;top:40px;bottom:40px;display:flex;flex-direction:column;gap:14px}
-.gqtv .gqban{background:linear-gradient(180deg,#2A2035,#1d1626);border-radius:26px;padding:18px 26px;border-bottom:6px solid #F2559A}
-.gqtv .gqban b{display:block;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:50px;line-height:1;color:#FFC1DA}
-.gqtv .gqban span{display:block;font-size:24px;font-weight:800;color:#E9E2FF;margin-top:8px}
-.gqtv .gqrow{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:24px;background:rgba(30,20,10,.62);border:4px solid transparent;transition:transform .3s,border-color .3s}
-.gqtv .gqrow.turn{border-color:var(--pc);transform:scale(1.04);background:rgba(30,20,10,.85)}
-.gqtv .gqrow.hit{border-color:#F2559A}
-:root .gqtv .gqrow .av{width:62px!important;height:62px!important;flex:none;border-radius:50%;background:#fff;border:0!important;box-shadow:0 0 0 4px var(--pc);overflow:hidden;box-sizing:border-box}
-.gqtv .gqrow .cpu{width:62px;height:62px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--pc);display:grid;place-items:center;font-size:36px}
-.gqtv .gqrow .n{flex:1;min-width:0;font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gqtv .gqrow .n small{display:block;font-size:17px;font-weight:800;color:#FFE7A8}
-.gqtv .gqrow .bk{display:flex;flex-direction:column;align-items:center;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:44px;line-height:1;color:#FFC1DA}
-.gqtv .gqrow .bk small{font-family:"Lavi Text",ui-rounded,sans-serif;font-size:14px;font-weight:900;color:#E9E2FF}
-.gqtv .gqbooks{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-.gqtv .gqbooks u{text-decoration:none;font-family:"Lavi Display",ui-rounded,sans-serif;font-size:16px;background:#fff;color:#2A2035;border-radius:6px;padding:1px 6px;box-shadow:0 2px 0 #2A2035}
-.gqtv .gqhint{margin-top:auto;background:#fff;color:#2A2035;border-radius:26px;padding:18px 24px;font-size:26px;font-weight:900;border-bottom:6px solid #F2559A}
+  addStyles(`
+    html.ingame:has(.gqtv) #stage {
+      top: 0;
+      padding: 0;
+    }
+    html.ingame:has(.gqtv) .tvtop,
+    html.ingame:has(.gqtv) #host,
+    html.ingame:has(.gqtv) #bubble {
+      display: none !important;
+    }
+    .gqtv {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      font-family: "Lavi Text", ui-rounded, system-ui, sans-serif;
+      color: #fff;
+      background:
+        url(./art/mm/wood_mid.webp) center/cover,
+        #8a5530;
+    }
+    .gqtv .gqfelt {
+      position: absolute;
+      left: 40px;
+      top: 40px;
+      width: 1300px;
+      height: 1000px;
+      border-radius: 60px;
+      background: radial-gradient(ellipse at 50% 42%, #2fa866, #1b7a45 60%, #125a33);
+      border: 14px solid #5a3418;
+      box-shadow:
+        inset 0 0 60px rgba(0, 0, 0, 0.45),
+        0 12px 0 #3a2010,
+        0 26px 40px rgba(0, 0, 0, 0.45);
+      box-sizing: border-box;
+    }
+    .gqc {
+      position: relative;
+      display: inline-block;
+      width: var(--cw, 96px);
+      height: calc(var(--cw, 96px) * 1.4);
+      border-radius: calc(var(--cw, 96px) * 0.12);
+      background: linear-gradient(160deg, #fff, #fff6e4);
+      border: calc(var(--cw, 96px) * 0.035) solid #2a2035;
+      box-shadow:
+        0 calc(var(--cw, 96px) * 0.05) 0 #2a2035,
+        0 calc(var(--cw, 96px) * 0.1) calc(var(--cw, 96px) * 0.16) rgba(0, 0, 0, 0.3);
+      color: #2a2035;
+      box-sizing: border-box;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      flex: none;
+    }
+    .gqc.red {
+      color: #e23d5a;
+    }
+    .gqc b {
+      position: absolute;
+      left: 8%;
+      top: 3%;
+      font-size: calc(var(--cw, 96px) * 0.34);
+      line-height: 1;
+    }
+    .gqc i {
+      position: absolute;
+      left: 10%;
+      top: 28%;
+      font-style: normal;
+      font-size: calc(var(--cw, 96px) * 0.22);
+      line-height: 1;
+    }
+    .gqc em {
+      position: absolute;
+      right: 8%;
+      bottom: 4%;
+      font-style: normal;
+      font-size: calc(var(--cw, 96px) * 0.6);
+      line-height: 1;
+      opacity: 0.9;
+    }
+    .gqback {
+      position: absolute;
+      width: var(--cw, 80px);
+      height: calc(var(--cw, 80px) * 1.4);
+      border-radius: calc(var(--cw, 80px) * 0.12);
+      background:
+        url(./art/mm/pawback.webp) center/100% 100% no-repeat,
+        #fb60a6;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.35),
+        0 8px 14px rgba(0, 0, 0, 0.3);
+    }
+    .gqtv .gqpond {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      width: 700px;
+      height: 420px;
+      --cw: 92px;
+      transform: translate(-50%, -50%);
+    }
+    /* the pond is water, players talk, a new book gets its moment */
+    .gqtv .gqpond::before {
+      content: "";
+      position: absolute;
+      inset: -72px -134px -78px;
+      background: url(./art/fish/pond.webp) center/100% 100% no-repeat;
+      filter: drop-shadow(0 12px 12px rgba(0, 20, 10, 0.4));
+    }
+    .gqtv .gqpond::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 300px;
+      height: 180px;
+      margin: -90px 0 0 -150px;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 255, 255, 0.55);
+      animation: gqrip 3.4s ease-out infinite;
+    }
+    @keyframes gqrip {
+      0% {
+        transform: scale(0.3);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1.7);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqsay {
+      position: absolute;
+      bottom: 186px;
+      z-index: 7;
+      max-width: 330px;
+      transform: translateX(-50%);
+      padding: 14px 28px 15px;
+      border-radius: 30px;
+      background: #fff;
+      color: #2a2d3a;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 40px;
+      line-height: 1.05;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow:
+        0 0 0 5px var(--pc),
+        0 12px 22px rgba(0, 0, 0, 0.35);
+      transform-origin: 50% 120%;
+      animation: gqsay 0.32s cubic-bezier(0.2, 1.5, 0.4, 1) var(--d, 0s) both;
+    }
+    .gqtv .gqsay::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -19px;
+      width: 26px;
+      height: 26px;
+      margin-left: -13px;
+      background: #fff;
+      transform: rotate(45deg);
+      border-right: 5px solid var(--pc);
+      border-bottom: 5px solid var(--pc);
+      box-sizing: border-box;
+    }
+    .gqtv .gqsay.no {
+      background: #2389c4;
+      color: #fff;
+    }
+    .gqtv .gqsay.no::after {
+      background: #2389c4;
+    }
+    @keyframes gqsay {
+      from {
+        transform: translateX(-50%) scale(0.2);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqbook {
+      position: absolute;
+      left: 50%;
+      top: 54%;
+      z-index: 8;
+      --cw: 158px;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      animation: gqbk 3.1s ease both var(--d, 0s);
+    }
+    @keyframes gqbk {
+      0% {
+        transform: scale(0.3);
+        opacity: 0;
+      }
+      9% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+      15%,
+      84% {
+        transform: none;
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-40px) scale(0.8);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqbook .gqc {
+      position: absolute;
+      left: -79px;
+      top: -150px;
+      transform-origin: 50% 130%;
+      transform: rotate(var(--r));
+    }
+    .gqtv .gqbook > b {
+      position: absolute;
+      left: 0;
+      top: 92px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 12px 38px 14px;
+      border-radius: 999px;
+      background: var(--pc);
+      color: #fff !important;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 52px;
+      line-height: 1.05;
+      box-shadow:
+        0 0 0 6px #fff,
+        0 14px 26px rgba(0, 0, 0, 0.4);
+    }
+    html:root:root .gqtv .gqbooks u {
+      font-size: 25px !important;
+      line-height: 1.1;
+      padding: 2px 11px 3px !important;
+      border-radius: 9px !important;
+      background: #ffdcea !important;
+      color: #b0175c !important;
+      box-shadow: none !important;
+    }
+    .gqkoi {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 132px;
+      height: 66px;
+      background: url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;
+      offset-rotate: auto;
+      filter: drop-shadow(0 9px 5px rgba(0, 30, 80, 0.4));
+    }
+    .gqtv .gqsplash {
+      position: absolute;
+      left: 50%;
+      top: calc(53% + 10px);
+      width: 0;
+      height: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .gqtv .gqsplash > * {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    .gqtv .gqsplash u {
+      width: 420px;
+      height: 230px;
+      margin: -115px 0 0 -210px;
+      border-radius: 50%;
+      border: 9px solid #fff;
+      box-sizing: border-box;
+      opacity: 0;
+      animation: gqrg 0.95s ease-out both var(--d);
+    }
+    @keyframes gqrg {
+      0% {
+        transform: scale(0.1);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: scale(1.5);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqsplash s {
+      width: 20px;
+      height: 26px;
+      margin: -13px;
+      border-radius: 50% 50% 50% 50%/62% 62% 40% 40%;
+      background: #e9faff;
+      box-shadow: inset -3px -4px 0 #9bd9f2;
+      opacity: 0;
+      animation: gqdr 0.8s linear both var(--d);
+    }
+    @keyframes gqdr {
+      0% {
+        transform: none;
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+      }
+      8% {
+        opacity: 1;
+      }
+      50% {
+        transform: translate(calc(var(--x) * 0.55), var(--y));
+        opacity: 1;
+        animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+      }
+      100% {
+        transform: translate(var(--x), 40px) scale(0.6);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqsplash i {
+      width: 264px;
+      height: 132px;
+      margin: -66px 0 0 -132px;
+      background: url(./art/fish/koi.webp) 0 0/800% 300% no-repeat;
+      opacity: 0;
+      animation: gqleap 1.1s linear both var(--d);
+    }
+    @keyframes gqleap {
+      0% {
+        transform: translate(-150px, 40px) rotate(-60deg) scale(0.4);
+        opacity: 0;
+        animation-timing-function: cubic-bezier(0.15, 0.6, 0.5, 1);
+      }
+      10% {
+        opacity: 1;
+      }
+      50% {
+        transform: translate(0, -250px) rotate(0) scale(1.15);
+        opacity: 1;
+        animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.4);
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(150px, 40px) rotate(60deg) scale(0.4);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqsplash b {
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-weight: 400;
+      font-size: 150px;
+      line-height: 1;
+      color: #fff;
+      -webkit-text-stroke: 26px #1666a8;
+      paint-order: stroke fill;
+      filter: drop-shadow(0 9px 0 rgba(8, 50, 95, 0.55));
+      animation: gqword 1.9s cubic-bezier(0.3, 1.4, 0.5, 1) both var(--d);
+    }
+    @keyframes gqword {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0;
+      }
+      14% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+      }
+      22%,
+      86% {
+        transform: translate(-50%, -50%);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -60%) scale(0.9);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gqtv .gqpond::after,
+      .gqtv .gqsay {
+        animation: none;
+      }
+      .gqtv .gqsplash :is(i, s, u) {
+        display: none;
+      }
+    }
+    .gqtv .gqpond .lab {
+      position: absolute;
+      left: 50%;
+      bottom: -58px;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 26px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .gqtv .gqmsg {
+      position: absolute;
+      left: 60px;
+      right: 60px;
+      top: 56px;
+      text-align: center;
+    }
+    .gqtv .gqmsg b {
+      display: block;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 72px;
+      line-height: 1.05;
+      color: #ffc1da;
+      text-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+    }
+    .gqtv .gqmsg span {
+      display: block;
+      font-size: 34px;
+      font-weight: 900;
+      margin-top: 10px;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+    }
+    .gqtv .gqshow {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      gap: 18px;
+      --cw: 150px;
+      z-index: 3;
+      animation: gfpop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    @keyframes gfpop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3);
+        opacity: 0;
+      }
+    }
+    .gqtv .gqshow.fish {
+      --cw: 170px;
+    }
+    .gqtv .gqside {
+      position: absolute;
+      left: 1380px;
+      right: 40px;
+      top: 40px;
+      bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .gqtv .gqban {
+      background: linear-gradient(180deg, #2a2035, #1d1626);
+      border-radius: 26px;
+      padding: 18px 26px;
+      border-bottom: 6px solid #f2559a;
+    }
+    .gqtv .gqban b {
+      display: block;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 50px;
+      line-height: 1;
+      color: #ffc1da;
+    }
+    .gqtv .gqban span {
+      display: block;
+      font-size: 24px;
+      font-weight: 800;
+      color: #e9e2ff;
+      margin-top: 8px;
+    }
+    .gqtv .gqrow {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 24px;
+      background: rgba(30, 20, 10, 0.62);
+      border: 4px solid transparent;
+      transition:
+        transform 0.3s,
+        border-color 0.3s;
+    }
+    .gqtv .gqrow.turn {
+      border-color: var(--pc);
+      transform: scale(1.04);
+      background: rgba(30, 20, 10, 0.85);
+    }
+    .gqtv .gqrow.hit {
+      border-color: #f2559a;
+    }
+    :root .gqtv .gqrow .av {
+      width: 62px !important;
+      height: 62px !important;
+      flex: none;
+      border-radius: 50%;
+      background: #fff;
+      border: 0 !important;
+      box-shadow: 0 0 0 4px var(--pc);
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    .gqtv .gqrow .cpu {
+      width: 62px;
+      height: 62px;
+      flex: none;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 4px var(--pc);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+    }
+    .gqtv .gqrow .n {
+      flex: 1;
+      min-width: 0;
+      font-size: 28px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gqtv .gqrow .n small {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffe7a8;
+    }
+    .gqtv .gqrow .bk {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 44px;
+      line-height: 1;
+      color: #ffc1da;
+    }
+    .gqtv .gqrow .bk small {
+      font-family: "Lavi Text", ui-rounded, sans-serif;
+      font-size: 14px;
+      font-weight: 900;
+      color: #e9e2ff;
+    }
+    .gqtv .gqbooks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .gqtv .gqbooks u {
+      text-decoration: none;
+      font-family: "Lavi Display", ui-rounded, sans-serif;
+      font-size: 16px;
+      background: #fff;
+      color: #2a2035;
+      border-radius: 6px;
+      padding: 1px 6px;
+      box-shadow: 0 2px 0 #2a2035;
+    }
+    .gqtv .gqhint {
+      margin-top: auto;
+      background: #fff;
+      color: #2a2035;
+      border-radius: 26px;
+      padding: 18px 24px;
+      font-size: 26px;
+      font-weight: 900;
+      border-bottom: 6px solid #f2559a;
+    }
 
-.gqph{display:flex;flex-direction:column;gap:12px}
-.gqph .gqhand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;--cw:58px}
-.gqph .gqhand button.nw{position:relative}.gqph .gqhand button.nw::after{content:"New";position:absolute;right:-4px;top:-10px;background:#F2559A;color:#fff;font:600 14px/1 Fredoka,system-ui,sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 0 0 2px #fff;z-index:2;animation:nw29 .35s cubic-bezier(.3,1.6,.5,1)}@keyframes nw29{from{transform:scale(.2)}}
-.gqph .gqhand button{border:0;padding:0;background:none;border-radius:10px;transition:transform .15s}
-.gqph .gqhand{gap:8px}.gqph .gqhand:not(:has(>:nth-child(5))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(5)):not(:has(>:nth-child(7))){--cw:calc((min(100vw,430px) - 60px)/4);max-width:calc(3*var(--cw) + 18px);margin-left:auto;margin-right:auto}.gqph .gqhand:has(>:nth-child(7)):not(:has(>:nth-child(9))){--cw:calc((min(100vw,430px) - 60px)/4)}.gqph .gqhand:has(>:nth-child(9)):not(:has(>:nth-child(11))){--cw:calc((min(100vw,430px) - 68px)/5)}
-.gqph .gqhand button.on{transform:translateY(-10px)}
-.gqph .gqhand button.on .gqc{box-shadow:0 0 0 4px #FF4FA3,0 4px 0 #2A2035}
-.gqph .gqhand button.dim .gqc{opacity:.55}
-.gqph .gqwho{display:flex;flex-wrap:wrap;gap:8px}
-.gqph .gqwho button{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;border:3px solid var(--pc);background:#fff;font-weight:900;font-size:15px;color:#2A2035}
-.gqph .gqwho button.on{background:var(--pc);color:#fff}
-.gqph .gqwho .av{width:34px!important;height:34px!important;border-radius:50%}
-.gqph .gqwho .cpu{font-size:22px}
-.gqph .gqask[disabled]{opacity:.45}
-/* the 13 books */.gqset{background:#fff;border-radius:20px;padding:12px 14px 12px;box-shadow:0 4px 14px rgba(194,58,120,.12);color:#2A2D3A}.gqset b{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:700}.gqset b small{font-size:13px;font-weight:500;color:#6E6474}.gqset>div{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin:9px 0}.gqset u{text-decoration:none;text-align:center;font-weight:700;font-size:13px;line-height:32px;border-radius:7px;background:#F6EDF3;color:#7A6F80}.gqset u.got{background:var(--pc);color:#fff;animation:gfpop2 .45s cubic-bezier(.2,1.6,.4,1)}@keyframes gfpop2{0%{transform:scale(.3)}}.gqset span{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:14px;font-weight:600}.gqset span i{width:12px;height:12px;border-radius:50%;background:var(--pc)}.gqset span i:not(:first-child){margin-left:10px}
-.gqph .gqlast{background:#fff;border-radius:16px;padding:10px 14px;font-weight:800;border:3px solid #2A2035}
-`;
-  if (!document.getElementById('gqcss')) {
-    const st = document.createElement('style');
-    st.id = 'gqcss';
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
+    .gqph {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gqph .gqhand {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      --cw: 58px;
+    }
+    .gqph .gqhand button.nw {
+      position: relative;
+    }
+    .gqph .gqhand button.nw::after {
+      content: "New";
+      position: absolute;
+      right: -4px;
+      top: -10px;
+      background: #f2559a;
+      color: #fff;
+      font:
+        600 14px/1 Fredoka,
+        system-ui,
+        sans-serif;
+      border-radius: 99px;
+      padding: 4px 10px;
+      box-shadow: 0 0 0 2px #fff;
+      z-index: 2;
+      animation: nw29 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    @keyframes nw29 {
+      from {
+        transform: scale(0.2);
+      }
+    }
+    .gqph .gqhand button {
+      border: 0;
+      padding: 0;
+      background: none;
+      border-radius: 10px;
+      transition: transform 0.15s;
+    }
+    .gqph .gqhand {
+      gap: 8px;
+    }
+    .gqph .gqhand:not(:has(> :nth-child(5))) {
+      --cw: calc((min(100vw, 430px) - 60px) / 4);
+    }
+    .gqph .gqhand:has(> :nth-child(5)):not(:has(> :nth-child(7))) {
+      --cw: calc((min(100vw, 430px) - 60px) / 4);
+      max-width: calc(3 * var(--cw) + 18px);
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .gqph .gqhand:has(> :nth-child(7)):not(:has(> :nth-child(9))) {
+      --cw: calc((min(100vw, 430px) - 60px) / 4);
+    }
+    .gqph .gqhand:has(> :nth-child(9)):not(:has(> :nth-child(11))) {
+      --cw: calc((min(100vw, 430px) - 68px) / 5);
+    }
+    .gqph .gqhand button.on {
+      transform: translateY(-10px);
+    }
+    .gqph .gqhand button.on .gqc {
+      box-shadow:
+        0 0 0 4px #ff4fa3,
+        0 4px 0 #2a2035;
+    }
+    .gqph .gqhand button.dim .gqc {
+      opacity: 0.55;
+    }
+    .gqph .gqwho {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gqph .gqwho button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      border: 3px solid var(--pc);
+      background: #fff;
+      font-weight: 900;
+      font-size: 15px;
+      color: #2a2035;
+    }
+    .gqph .gqwho button.on {
+      background: var(--pc);
+      color: #fff;
+    }
+    .gqph .gqwho .av {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 50%;
+    }
+    .gqph .gqwho .cpu {
+      font-size: 22px;
+    }
+    .gqph .gqask[disabled] {
+      opacity: 0.45;
+    }
+    /* the 13 books */
+    .gqset {
+      background: #fff;
+      border-radius: 20px;
+      padding: 12px 14px 12px;
+      box-shadow: 0 4px 14px rgba(194, 58, 120, 0.12);
+      color: #2a2d3a;
+    }
+    .gqset b {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .gqset b small {
+      font-size: 13px;
+      font-weight: 500;
+      color: #6e6474;
+    }
+    .gqset > div {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 3px;
+      margin: 9px 0;
+    }
+    .gqset u {
+      text-decoration: none;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 32px;
+      border-radius: 7px;
+      background: #f6edf3;
+      color: #7a6f80;
+    }
+    .gqset u.got {
+      background: var(--pc);
+      color: #fff;
+      animation: gfpop2 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    @keyframes gfpop2 {
+      0% {
+        transform: scale(0.3);
+      }
+    }
+    .gqset span {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .gqset span i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--pc);
+    }
+    .gqset span i:not(:first-child) {
+      margin-left: 10px;
+    }
+    .gqph .gqlast {
+      background: #fff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      font-weight: 800;
+      border: 3px solid #2a2035;
+    }
+  `);
   const paint = (el, h) => {
     if (el.__hk === h && el.firstChild) return false;
     el.__hk = h;
@@ -136,7 +806,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
         .replace(/\bYou goes\b/, 'You go')
         .replace(/\bYou takes\b/, 'You take')
         .replace(/ asks You /, ' asks you ');
-    return { head: you(head), res: you(res) + (l.book ? ` New book of ${l.book.map(plural).join(' and ')}!` : '') };
+    return { head: you(head), res: you(res) + (l.book ? ` New book of ${L.andList(l.book.map(plural))}!` : '') };
   }
   function side(S, p) {
     const rows = p.P.map(
@@ -430,7 +1100,7 @@ html:root:root .gqtv .gqbooks u{font-size:25px!important;line-height:1.1;padding
     if (p.over)
       return paint(
         el,
-        `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You win!' : p.over.winner === 'tie' ? 'A tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
+        `<div class="cxwait">${L.fig(me, p.over.winner === me ? 'cheer' : 'happy')}<b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
       );
     if (!p.P.includes(me)) return paint(el, `<div class="cxwait"><b>Watch the TV</b><span>Go Fish is on</span></div>`);
     const mine = p.phase === 'play' && p.turn === me && !p.busy,

@@ -222,7 +222,8 @@ function calc() {
     let n = COIN.done,
       parts = [['Played', COIN.done]];
     const lpP = e.g && e.g.lpPay && seat != null ? +e.g.lpPay[seat] : NaN;
-    /* Lavi Party pays by place */ if (e.type === 'tv-tvparty' && isFinite(lpP) && lpP > 0) {
+    // Lavi Party pays by place
+    if (e.type === 'tv-tvparty' && isFinite(lpP) && lpP > 0) {
       n = lpP;
       parts = [['Lavi Party', lpP]];
     } else if (e.S === 1) {
@@ -230,7 +231,8 @@ function calc() {
       parts.push(['Win', COIN.win]);
     }
     const adP = e.type === 'tv-tvadv' && e.g && e.g.advPay && seat != null ? +e.g.advPay[seat] : 0;
-    /* what the TV showed */ if (adP > n) {
+    // what the TV showed
+    if (adP > n) {
       parts.push(['Adventure', adP - n]);
       n = adP;
     }
@@ -244,7 +246,8 @@ function calc() {
       if (b == null || sc > b) best[e.type] = sc;
     }
     if (e.t) {
-      /* daily challenges */ const dn = dayNo(e.t);
+      // daily challenges
+      const dn = dayNo(e.t);
       if (dn >= DAY0) {
         const d =
           days[dn] || (days[dn] = { ch: dayCh(dn), n: 0, w: 0, rec: 0, ty: new Set(), fy: new Set(), done: [] });

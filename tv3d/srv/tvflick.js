@@ -1,11 +1,16 @@
 /* Made by tools/one-phone-rules.js from server/games/tvflick.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Flick Kick on the TV, 2-5 players. A penalty shootout: the goal and the Blender keeper are big on
 // the TV, players take turns, swiping up on their phone to shoot (same swipe as the phone Flick Kick). Goal 10, top
 // corner 30, through the gold target 50. Everyone gets 3, 5 or 10 kicks (p1 picks, remembered); the keeper gets quicker
 // as the rounds go. A tie at the top goes to sudden death (one kick each, up to 3 times), then it stays a tie.
 // The TV plays the shot and reports what happened here; if it never does, the kick counts as a miss.
 'use strict';
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
 const KICKS = [3, 5, 10],
   AIM_MS = 20000,
   OFF_MS = 1500,
@@ -228,7 +233,7 @@ function end(st, ctx) {
   most(st.bins, 'Top bins', v => v + (v === 1 ? ' corner' : ' corners'));
   most(st.bulls, 'Bullseye', v => v + (v === 1 ? ' target' : ' targets'));
   most(goals, 'Most goals', v => v + (v === 1 ? ' goal' : ' goals'));
-  if (lead.length > 1) ctx.finish('tie', `${lead.map(nm).join(' and ')} tie with ${top} points`, hl.slice(0, 2));
+  if (lead.length > 1) ctx.finish('tie', `${andList(lead.map(nm))} tie with ${top} points`, hl.slice(0, 2));
   else ctx.finish(lead[0], `${nm(lead[0])} wins with ${top} points${st.sd ? ' in sudden death' : ''}`, hl.slice(0, 2));
 }
 module.exports._t = { begin, next, kick, result, end, clean, autoSwipe, level };

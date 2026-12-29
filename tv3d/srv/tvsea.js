@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvsea.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Sea Battle on the TV, 2-5 players. Everyone hides a fleet; every volley each player secretly picks
 // 3 shots on any rivals' seas from their phone, then the TV fires them all one by one (splash, hit, sunk). A fleet that is
 // all sunk is out; the last fleet afloat wins. Same ship rules as the phone game (ships never touch, even at the corners).
@@ -74,6 +74,22 @@ function known(st, t) {
   return k;
 }
 const lined = (hits, c, n) => +[1, -1, n, -n].some(d => hits.includes(c + d));
+// the open cells where most of the ships still afloat could lie, from what everyone can see
+function likely(st, t, K, open) {
+  const left = FLEETS[st.n].slice();
+  for (const s of st.sunkCells[t] || []) left.splice(left.indexOf(s.length), 1);
+  const n = st.n,
+    w = {};
+  for (const len of left)
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j + len <= n; j++)
+        for (const c of [k => i * n + j + k, k => (j + k) * n + i]) {
+          const cells = Array.from({ length: len }, (_, k) => c(k));
+          if (!cells.some(x => K.has(x))) for (const x of cells) w[x] = (w[x] || 0) + 1;
+        }
+  const top = Math.max(0, ...open.map(c => w[c] || 0));
+  return open.filter(c => (w[c] || 0) >= top * 0.85);
+}
 function autoPicks(st, s, r, level) {
   // a sensible shot for a phone that ran out of time: finish a burning ship first, else a random open cell
   const P = (st.picks[s] = st.picks[s] || []),
@@ -82,7 +98,7 @@ function autoPicks(st, s, r, level) {
   let guard = 0;
   while (P.length < SPV && guard++ < 50) {
     let pick = null;
-    if (!(level === 'easy' && r() < 0.85))
+    if (r() >= ({ easy: 0.85, hard: 0 }[level] ?? 0.12))
       for (const t of rivals) {
         // next to a hit that isn't sunk yet
         const K = known(st, t),
@@ -119,10 +135,9 @@ function autoPicks(st, s, r, level) {
         K = known(st, t),
         open = [];
       for (let c = 0; c < st.n * st.n; c++) if (!K.has(c) && !P.some(p => p.t === t && p.c === c)) open.push(c);
-      const every2 = level === 'hard' ? open.filter(c => (Math.floor(c / st.n) + (c % st.n)) % 2 === 0) : [],
-        from = every2.length ? every2 : open;
-      /* hard: no ship hides from every second square */ if (from.length)
-        pick = { t, c: from[Math.floor(r() * from.length)] };
+      const from = level === 'hard' ? likely(st, t, K, open) : open;
+      // hard: no ship hides from every second square
+      if (from.length) pick = { t, c: from[Math.floor(r() * from.length)] };
     }
     if (pick) P.push(pick);
     else break;

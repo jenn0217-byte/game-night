@@ -1,5 +1,5 @@
 /*
- * The TV game's own rules (TN_SRV, wrapped from server/games/tvtennis.js) run in the page; the TV
+ * The TV game's own rules (tnsrv.js, a copy of server/games/tvtennis.js) run in the page; the TV
  * view draws the court; the TV game's own racket pad sits at the bottom (tap as the ball reaches you,
  * swipe up for topspin, down for a lob; serve = press to toss, tap as it drops). You + a computer
  * partner vs two computer players.
@@ -72,8 +72,9 @@
   }
 
   /* the rules, running here (same code as the TV server) */
-  const G = window.TN_SRV,
-    timers = new Set();
+  const G = window.TV3D_SRV.tvtennis,
+    keep = window.LaviKeep('tvtennis'), // brings the match back after a refresh (tv3d/keep.js)
+    KEPT = () => ({ st });
   let st = null,
     v = 0,
     over = null;
@@ -84,11 +85,10 @@
     isOn: s => s === ME,
     isBot: s => s !== ME,
     lavi() {},
-    rng: Math.random,
+    rng: () => Math.random(),
     after(ms, fn) {
       const gid = st && st.gid;
-      const t = setTimeout(() => {
-        timers.delete(t);
+      return keep.after(ms, () => {
         if (!st || st.gid !== gid) return;
         try {
           fn();
@@ -96,20 +96,16 @@
           console.error(e);
         }
         push();
-      }, ms);
-      timers.add(t);
-      return t;
+      });
     },
     cancel(t) {
-      if (t) {
-        clearTimeout(t);
-        timers.delete(t);
-      }
+      if (t) keep.cancel(t);
     },
     finish(w, sum, hl) {
       if (st.over) return;
       st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) };
-      sendResult();
+      keep.done();
+      if (!keep.replaying) keep.out(sendResult);
     },
     toTV() {},
     toSeat() {},
@@ -138,7 +134,7 @@
     if (!st || !m || m.t !== 'g') return;
     const x = Object.assign({}, m);
     delete x.t;
-    G.input(st, ME, x, ctx);
+    keep.do('tap', x);
     push();
   };
   L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
@@ -150,12 +146,14 @@
   let pq = false;
   function push() {
     v++;
-    if (pq) return;
+    if (pq || keep.replaying) return;
     pq = true;
-    requestAnimationFrame(() => {
-      pq = false;
-      render();
-    });
+    keep.out(() =>
+      requestAnimationFrame(() => {
+        pq = false;
+        render();
+      }),
+    );
   }
   function render() {
     const s = S();
@@ -223,7 +221,7 @@
       s4 = x => p.slots[x] && p.slots[x].s;
     paintIf(
       phEl,
-      `<div class="tnover">${window.GamePlayers3d && GamePlayers3d.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You win!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`,
+      `<div class="tnover">${window.GamePlayers3d && GamePlayers3d.overlay ? '<div class="tnfig"></div>' : ''}<h1>${won ? 'You won!' : 'Good game'}</h1><p class="tnbig">${p.games[t]} - ${p.games[o]}</p><p>${L.esc(over.summary)}</p><button class="btn pink big" data-t3="again">Play again</button><div class="tnrow"><button class="tnchip" data-t3="quit">Done</button></div></div>`,
     );
     phEl.dataset.tn = 'over';
     /* you and your partner celebrate, or a winner beside you */
@@ -285,7 +283,7 @@
     } catch (error) {
       report(error);
     }
-    if (a === 'len') G.input(st, ME, { a: 'len', v: +b.dataset.v }, ctx);
+    if (a === 'len') keep.do('tap', { a: 'len', v: +b.dataset.v });
     if (a === 'lv') {
       LV = b.dataset.v;
       try {
@@ -296,7 +294,7 @@
       start({ bestOf: st.bestOf });
       return;
     }
-    if (a === 'go') G.input(st, ME, { a: 'go' }, ctx);
+    if (a === 'go') keep.do('tap', { a: 'go' });
     if (a === 'again') {
       start({ bestOf: st.bestOf });
       return;
@@ -311,7 +309,7 @@
     }
     if (a === 'quit') {
       try {
-        PAR && PAR.postMessage({ tn3d: 'close' }, '*');
+        PAR && (keep.end(), PAR.postMessage({ tn3d: 'close' }, '*'));
       } catch (error) {
         report(error);
       }
@@ -328,25 +326,33 @@
     }
   });
 
-  function start(keep) {
-    for (const t of timers) clearTimeout(t);
-    timers.clear();
+  keep.on('tap', m => G.input(st, ME, m, ctx));
+  keep.on('start', h => {
+    ctx.level = h.level;
+    st = G.create(ctx, {});
+    st.gid = h.gid;
+    st.key = 'tvtennis';
+    st.t0 = Date.now();
+    if (h.bestOf) st.bestOf = h.bestOf;
+  });
+  function start(opts) {
     over = null;
     phEl.__h = null;
     phEl.innerHTML = '';
     phEl.dataset.tn = '';
-    ctx.level = LV;
-    st = G.create(ctx, {});
-    st.gid = Math.random().toString(36).slice(2, 10);
-    st.key = 'tvtennis';
-    st.t0 = Date.now();
-    if (keep && keep.bestOf) st.bestOf = keep.bestOf;
-    else if (+Q.get('best')) st.bestOf = +Q.get('best');
+    keep.start(
+      {
+        gid: Math.random().toString(36).slice(2, 10),
+        level: LV,
+        bestOf: (opts && opts.bestOf) || +Q.get('best') || 0,
+      },
+      KEPT,
+    );
     push();
   }
 
   /* a phone screen is tall: pull the camera back and up so the whole court fits */
-  window.TN3D_CAM = (W, look) => {
+  window.oneCourtCamera = (W, look) => {
     const r = W.cam.aspect || 1;
     if (r >= 1.2 || W.replay) return;
     const want = 2 * Math.atan(Math.tan(((44 / 2) * Math.PI) / 180) * 1.78) * 0.68; // the court's width fills the phone
@@ -356,9 +362,16 @@
     W.cam.position.z = W.camP.z - 1.0 * k;
     W.cam.lookAt(look.x, look.y + 0.6 * k, look.z - 1.5 * k);
   };
-  start();
+
   addEventListener('resize', fit);
   fit();
+  const kept = Q.get('keep') === '1' && window.LaviKeep.last('tvtennis'); // a refresh in the middle of a match
+  if (kept) LV = kept.level;
+  window.Tennis3D.kept = !!kept && keep.resume(KEPT);
+  if (window.Tennis3D.kept) {
+    render();
+    window.__HOLD && window.__HOLD.welcome();
+  } else start();
   function fit() {
     // the TV view is laid out for 1920 wide: scale it to the phone and keep the real pixel count low
     const w = innerWidth,

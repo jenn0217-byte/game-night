@@ -26,7 +26,7 @@ function rhJudge(S, lane) {
 }
 arcDefine('dance', {
   title: 'Arrow Dance',
-  blurb: 'Tap the arrows on the beat. Keep the combo going.',
+  blurb: 'Real songs, full band. Hit the arrows on the beat and you dance the tune!',
   c1: '#3A0CA3',
   c2: '#7209B7',
   icon: arcIco(
@@ -36,7 +36,7 @@ arcDefine('dance', {
 });
 arcDefine('rock', {
   title: 'Rhythm Rock',
-  blurb: 'Hit the notes as they reach the line. Play the whole song!',
+  blurb: 'Real songs, full band. Hit the notes and you play the melody!',
   c1: '#FF4D6D',
   c2: '#590D22',
   icon: arcIco(

@@ -44,7 +44,7 @@ window.SnowmanStack = function (E) {
       pic('scarf' + i);
     }
     pic('yard');
-  }; /* TV only: called from init */
+  }; // TV only: called from init
   const rgb = h => {
     h = String(h || '#888').replace('#', '');
     if (h.length === 3) h = h.replace(/./g, '$&$&');
@@ -52,7 +52,7 @@ window.SnowmanStack = function (E) {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
   const ARTI = {},
-    ARTK = { v: '' }; /* every player gets their own art colour, never two the same */
+    ARTK = { v: '' }; // every player gets their own art colour, never two the same
   function artIdx(s) {
     const S = window.L && L.state,
       P = ((S && S.pub && S.pub.P) || Object.keys((S && S.seats) || {})).filter(x => COL[x]);
@@ -200,7 +200,7 @@ window.SnowmanStack = function (E) {
     return { N, R, D: R * 2, STEP: R * 1.6, colW, cxs };
   };
   const ampW = (Ly, n) => Math.min(Ly.R * 4, Ly.colW * 0.36) * Math.min(1, 0.45 + n * 0.06);
-  const stackTop = (Ly, z, n) => GND - z * (n * Ly.STEP + Ly.R * 1.55); /* screen y of the hat top for n balls (n>=1) */
+  const stackTop = (Ly, z, n) => GND - z * (n * Ly.STEP + Ly.R * 1.55); // screen y of the hat top for n balls (n>=1)
   function ropeLen(Ly, z, n) {
     const a = ampW(Ly, n) * z,
       lmin = a * 1.12 + 26,
@@ -238,22 +238,15 @@ window.SnowmanStack = function (E) {
     }
   }
   const nameOf = (S, s) => (S && S.names && S.names[s]) || '';
-  /* the name sits in the score pill, so the family is listed once, not twice */ const nmFit = (
-    c,
-    S,
-    s,
-    x,
-    y,
-    max,
-    z,
-  ) => {
+  // the name sits in the score pill, so the family is listed once, not twice
+  const nmFit = (c, S, s, x, y, max, z) => {
     const n = (S && S.names && S.names[s]) || '';
     c.font = `900 ${z}px Fredoka, ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
     const w = c.measureText(n).width;
     text(c, n, x, y, w > max ? (z * max) / w : z, '#2A2D3A', 'left');
   };
   function pop(G, s, x, y, str, sub, col, size) {
-    G.pops = G.pops.filter(p => p.s !== s || p.txt !== str); /* the same words again take the place of the old ones */
+    G.pops = G.pops.filter(p => p.s !== s || p.txt !== str); // the same words again take the place of the old ones
     y = Math.max(200, Math.min(GND - 150, y));
     const near = () => G.pops.some(p => p.s === s && p.t < 1 && Math.abs(p.y - y) < 104);
     let k = 0,
@@ -320,7 +313,8 @@ window.SnowmanStack = function (E) {
     c.ellipse(cx + B * 0.1, GND - 3, B * 0.62, B * 0.13, 0, 0, 7);
     c.fill();
     const sqOf = b => (b.sq > 0 && b.sq <= 0.28 ? Math.sin((Math.PI * b.sq) / 0.28) : 0);
-    /* the landing runs down the stack ball by ball */ for (let k = 0; k < n - 1; k++) {
+    // the landing runs down the stack ball by ball
+    for (let k = 0; k < n - 1; k++) {
       const b = stack[k],
         q = sqOf(b) * (b.sa || 1),
         x = cx + b.dx * z,
@@ -398,7 +392,13 @@ window.SnowmanStack = function (E) {
       const sd = G.sides[m.s];
       if (!sd || sd.ball || sd.fall) return;
       if (PH && !m.go && S0 && S0.seats && S0.seats[m.s] && S0.seats[m.s].bot) {
-        sd.want = { t: 0, e: Math.random() < 0.2 ? 0.16 : 0.42 + Math.random() * 1 };
+        sd.want = {
+          t: 0,
+          e:
+            Math.random() < ({ easy: 0.1, hard: 0.35 }[(S0.settings || {}).level] || 0.2)
+              ? 0.16
+              : 0.42 + Math.random() * 1,
+        };
         return;
       }
       const Ly = lay(G),
@@ -416,7 +416,8 @@ window.SnowmanStack = function (E) {
       if (PH) {
         const L0 = lay(G);
         for (const s of G.P) {
-          /* the computer player waits for its spot, and slips now and then */ const sd = G.sides[s],
+          // the computer player waits for its spot, and slips now and then
+          const sd = G.sides[s],
             w = sd.want;
           if (!w || sd.ball || sd.fall) continue;
           w.t += dt;
@@ -629,8 +630,8 @@ window.SnowmanStack = function (E) {
       }
       if (lead) G.lead = lead;
       {
-        /* the plain sky goes on past both sides, before lights and snow (they were smeared into streaks) */ const cv =
-            c.canvas,
+        // the plain sky goes on past both sides, before lights and snow (they were smeared into streaks)
+        const cv = c.canvas,
           m = c.getTransform(),
           ox = Math.ceil(m.e),
           cw = cv.width,

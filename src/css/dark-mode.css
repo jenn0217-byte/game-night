@@ -20,7 +20,7 @@ html.dark
     .gnw-d,
     .gnw-gn,
     .wsmode,
-    .opt,
+    .opt:not([aria-pressed='true']),
     .gnwk,
     .setcard
   ) {

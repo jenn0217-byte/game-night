@@ -635,7 +635,6 @@ function rhPaintWarm() {
 }
 G.race = {
   morph: true,
-  resume: true,
   ['mpr' + 'ep'](t, v) {
     const b = t.querySelector('.bar.gbar'),
       lb = v.querySelector(':scope>.bar.gbar');
@@ -676,7 +675,7 @@ G.race = {
       ui.g.rhSK = sk;
       ui.g.rhSel = null;
       ui.g.rhFirst = null;
-      ui.g.rhList = false;
+
       ui.g.rhSplit = null;
       ui.g.rhCyc = null;
       if (fresh && can)
@@ -797,7 +796,10 @@ G.race = {
     const sent = !can && ui.g.rhSent && (ui.g.rhSentHold || Date.now() - ui.g.rhSent < 900);
     let cap;
     if (g.status === 'done')
-      cap = g.winner === me ? '<span class="rhcap won">You won!</span>' : '<span class="rhcap lost">You lost</span>';
+      cap =
+        g.winner === me
+          ? '<span class="rhcap won">You won!</span>'
+          : `<span class="rhcap lost">${esc(nameOf(g.winner))} won!</span>`;
     else
       cap = can
         ? `<span class="rhcap go">${g.card == null ? (ui.g.rhAgain ? 'Draw again' : 'Your turn: draw') : dead ? 'No move' : g.card === 7 && ui.g.rhSplit && ui.g.rhSplit !== 7 ? (ui.g.rhFirst == null ? 'Who moves ' + ui.g.rhSplit + '?' : 'Now who moves ' + (7 - ui.g.rhSplit) + '?') : ui.g.rhSel != null ? 'Tap a spot' : 'Tap a pawn'}</span>`
@@ -1230,7 +1232,7 @@ G.race = {
       if (notes.includes('bump') || notes.includes(oside)) msg += ' Bumped back to Start!';
       ui.g.rhSel = null;
       ui.g.rhFirst = null;
-      ui.g.rhList = false;
+
       ui.g.rhCyc = null;
       await finish(pw, msg, notes.length ? [20, 30, 20] : 10);
     }

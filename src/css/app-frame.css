@@ -74,14 +74,6 @@ html.gnbig .gnrw .rb2 {
   vertical-align: -0.15em;
   display: inline-block;
 }
-.ppbig {
-  display: flex;
-  gap: 6px;
-}
-#view .setcard .ppbig .btn.ghost.on {
-  background: var(--pick) !important;
-  color: #fff;
-}
 #ppcred {
   position: fixed;
   inset: 0;

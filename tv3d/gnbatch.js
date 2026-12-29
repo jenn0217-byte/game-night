@@ -6,7 +6,6 @@
  * while are joined (colours are baked per point); - the originals stay in the scene (layers off, so
  * they are not drawn) and are compared with the joined copy EVERY frame; the moment one moves, hides,
  * changes look or leaves, it is cut out of the joined mesh and draws itself again in that same frame.
- * Off: window.batchingOn = 0 or ?gnb=0
  */
 (() => {
   if (window.batchDrawing) return;
@@ -149,7 +148,8 @@
     const walk = (o, dyn) => {
       if (!o.visible || o.isLight || o.isCamera || o.isBone || o.userData.gnbNo) return;
       if (o.layers.mask === HID && !S.in.has(o)) o.layers.mask = 1;
-      /* a copy made of a joined piece */ if (okMesh(o) && !S.no.has(o) && !S.in.has(o)) out.push(o);
+      // a copy made of a joined piece
+      if (okMesh(o) && !S.no.has(o) && !S.in.has(o)) out.push(o);
       for (const c of o.children) walk(c);
     };
     walk(sc);
@@ -353,6 +353,7 @@
     const g = o.geometry;
     return g.attributes.position.count;
   };
+  let broken = false; // once joining fails, every piece draws itself again
   window.batchDrawing = (T, sc, opt) => {
     let S = ST.get(sc);
     const now = performance.now();
@@ -374,7 +375,7 @@
       window.batchedScenes = (window.batchedScenes || []).filter(r => r.deref());
       window.batchedScenes.push(new WeakRef(S));
     }
-    if (window.batchingOn === 0) {
+    if (broken) {
       if (S.B.length) {
         for (const b of S.B) drop(S, sc, b);
         S.B = [];
@@ -475,7 +476,7 @@
       S.t = now + (S.rn < 4 ? 2500 : AGAIN);
       S.todo = [...G].filter(([, L]) => L.length >= MINB);
     } catch (e) {
-      window.batchingOn = 0;
+      broken = true;
       for (const b of S.B) drop(S, sc, b);
       S.B = [];
     }

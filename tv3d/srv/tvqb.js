@@ -1,11 +1,16 @@
 /* Made by tools/one-phone-rules.js from server/games/tvqb.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // QB Toss on the TV, 2-5 players. A passing challenge in the phone QB Toss's Retro Bowl look: one big
 // field on the TV, players take turns at quarterback. Touch your phone to hike, drag to move the target on the TV, let go
 // to throw. A catch scores the yards gained (receivers run after the catch until tackled), a touchdown scores 50.
 // Everyone gets 3, 5 or 8 throws (p1 picks, remembered); the defense gets tighter each round. A tie at the top goes to
 // sudden death (one throw each, up to 3 times), then stays a tie. The TV plays the snap and reports the result here.
 'use strict';
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
 const THROWS = [3, 5, 8],
   AIM_MS = 20000,
   OFF_MS = 1500,
@@ -217,7 +222,7 @@ function end(st, ctx) {
   most(st.tds, 'Touchdowns', v => v + (v === 1 ? ' TD' : ' TDs'));
   most(st.long, 'Longest catch', v => v + ' yards');
   most(catches, 'Most catches', v => v + (v === 1 ? ' catch' : ' catches'));
-  if (lead.length > 1) ctx.finish('tie', `${lead.map(nm).join(' and ')} tie with ${top} points`, hl.slice(0, 2));
+  if (lead.length > 1) ctx.finish('tie', `${andList(lead.map(nm))} tie with ${top} points`, hl.slice(0, 2));
   else ctx.finish(lead[0], `${nm(lead[0])} wins with ${top} points${st.sd ? ' in sudden death' : ''}`, hl.slice(0, 2));
 }
 module.exports._t = { begin, next, hike, result, end, level };

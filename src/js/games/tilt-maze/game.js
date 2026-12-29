@@ -226,10 +226,8 @@ window.tiltPhysics =
     }
   }
 
-  const oldMaze = D.maze;
   D.how =
     'Tilt your phone to roll the ball into the hole. Tap Start while holding the phone the way you like, that is "flat". No tilt? Drag your finger toward where the ball should roll.';
-  D.blurb = 'Tilt your phone to roll the ball through the maze.';
   D.rules = [
     'Higher score wins',
     'Tilt the phone to roll the ball. Tap Re-level any time to reset "flat".',
@@ -246,10 +244,10 @@ window.tiltPhysics =
     S.mode0 = performance.now();
     this.maze(S);
   };
-  D.maze = function (S) {
+  D.fitMaze = function (S) {
     const H0 = S.H;
     S.H = H0 - 14;
-    oldMaze.call(this, S);
+    D.layMaze(S);
     S.H = H0;
     S.trl = null;
     {
@@ -262,6 +260,18 @@ window.tiltPhysics =
     S.sx = 0;
     S.sy = 0;
     build(S);
+  };
+  /* after a refresh: the walls and the ball are made again where the ball was */
+  D.again = S => {
+    const { vx = 0, vy = 0 } = S.b;
+    build(S);
+    S.pb.setLinearVelocity(planck.Vec2(vx * SC, vy * SC));
+  };
+  D.wake = () => needAsk() && TM.perm !== 'granted' && ask();
+  D.goOn = S => {
+    if (S.mode !== 'tilt') return;
+    S.cb = TM.b; // level is how the phone is held now
+    S.cg = TM.g;
   };
   D.hud = S => (S.go ? `${Math.min(3, (S.thm || 0) + 1)}/3  ${Math.max(0, 60 - Math.floor(S.lt))}s` : '3 mazes');
   const iOS =
@@ -334,7 +344,7 @@ window.tiltPhysics =
   D.up = function (S) {
     S.drag = null;
   };
-  D.step = function (S, dt) {
+  D.stepBall = function (S, dt) {
     const M = S.mz,
       cs = M.cs,
       b = S.b;
@@ -345,6 +355,7 @@ window.tiltPhysics =
       tx = 0,
       ty = 0;
     if (S.mode === 'tilt' && TM.b != null) {
+      PhoneWheel.stayAwake(); // no finger touches the screen, so the phone would go dark
       const [x, y] = rawTilt(S);
       S.tx += (x - S.tx) * 0.3;
       S.ty += (y - S.ty) * 0.3;
@@ -504,9 +515,40 @@ window.tiltPhysics =
     const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
     return v - Math.floor(v);
   };
-  const mz0 = D.maze;
+  const walls = M => {
+    const P = new Path2D();
+    M.cells.forEach((q, i) => {
+      const x = (i % M.C) * M.cs,
+        y = M.oy + Math.floor(i / M.C) * M.cs,
+        last = i >= M.C * (M.R - 1),
+        rt = i % M.C === M.C - 1;
+      if (q.w[0]) {
+        P.moveTo(x, y);
+        P.lineTo(x + M.cs, y);
+      }
+      if (q.w[3]) {
+        P.moveTo(x, y);
+        P.lineTo(x, y + M.cs);
+      }
+      if (last && q.w[2]) {
+        P.moveTo(x, y + M.cs);
+        P.lineTo(x + M.cs, y + M.cs);
+      }
+      if (rt && q.w[1]) {
+        P.moveTo(x + M.cs, y);
+        P.lineTo(x + M.cs, y + M.cs);
+      }
+    });
+    return P;
+  };
+  const again0 = D.again;
+  D.again = S => {
+    again0(S);
+    S.wp = walls(S.mz);
+  };
+
   D.maze = function (S) {
-    mz0.call(this, S);
+    D.fitMaze(S);
     const M = S.mz,
       G = S.hole;
     S.thm = Math.min(2, S.lv);
@@ -536,32 +578,9 @@ window.tiltPhysics =
       if (!S.stars.some(q => q[0] === c && q[1] === r)) S.stars.push([c, r]);
     }
     S.trap = S.thm ? de.slice(0, S.thm + 1).map(q => [q[0], q[1]]) : [];
-    let P = new Path2D();
-    M.cells.forEach((q, i) => {
-      const x = (i % M.C) * M.cs,
-        y = M.oy + Math.floor(i / M.C) * M.cs,
-        last = i >= M.C * (M.R - 1),
-        rt = i % M.C === M.C - 1;
-      if (q.w[0]) {
-        P.moveTo(x, y);
-        P.lineTo(x + M.cs, y);
-      }
-      if (q.w[3]) {
-        P.moveTo(x, y);
-        P.lineTo(x, y + M.cs);
-      }
-      if (last && q.w[2]) {
-        P.moveTo(x, y + M.cs);
-        P.lineTo(x + M.cs, y + M.cs);
-      }
-      if (rt && q.w[1]) {
-        P.moveTo(x + M.cs, y);
-        P.lineTo(x + M.cs, y + M.cs);
-      }
-    });
-    S.wp = P;
+    S.wp = walls(M);
   };
-  const st0 = D.step;
+
   D.step = function (S, dt) {
     const M = S.mz,
       cs = M.cs;
@@ -603,7 +622,7 @@ window.tiltPhysics =
     }
     const n0 = S.stars.length,
       s0 = S.stars.slice();
-    st0.call(this, S, dt);
+    D.stepBall(S, dt);
     if (S.stars.length < n0) {
       const g = s0.find(q => !S.stars.includes(q));
       if (g) {
@@ -763,7 +782,8 @@ window.tiltPhysics =
           c.fill();
         }
       }
-    /* start mat */ const sx = cs / 2,
+    // start mat
+    const sx = cs / 2,
       sy = by + (M.R - 0.5) * cs;
     c.strokeStyle = S.thm === 2 ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.95)';
     c.lineWidth = 0.8;
@@ -803,7 +823,8 @@ window.tiltPhysics =
       c.drawImage(im, -z / 2, -z / 2, z, z);
       c.restore();
     }
-    /* bands on the glass turn with the ball */ const ga = S.rot || 0,
+    // bands on the glass turn with the ball
+    const ga = S.rot || 0,
       hd = Math.atan2(b.vy || 0, b.vx || 1),
       q = Math.cos(ga);
     c.save();
@@ -990,7 +1011,8 @@ window.tiltPhysics =
     walls();
     if (!gone && r > 0.2) {
       ball79(c, S, b.x, b.y - (S.sink || S.fall ? 0 : 0.5), r, t, mood, S.fall ? S.fall.t * 9 : 0);
-      /* a wall in front of the ball covers its feet */ c.save();
+      // a wall in front of the ball covers its feet
+      c.save();
       c.beginPath();
       c.rect(b.x - r - 1.2, b.y + r * 0.5, r * 2 + 2.4, r + 3);
       c.clip();

@@ -21,13 +21,12 @@
  * out again under a slide
  */
 /* pictures in Clue's sheets decode off the frame (a sheet of 6 portraits held a frame for their decode) */
-{
-  const v0 = G.clue.view;
-  G.clue.view = function (g) {
-    const h = v0.apply(this, arguments);
-    return typeof h === 'string' ? h.replace(/<img (?!decoding)/g, '<img decoding="async" ') : h;
-  };
-}
+
+G.clue.view = function (g) {
+  const h = G.clue.viewPawns(...arguments);
+  return typeof h === 'string' ? h.replace(/<img (?!decoding)/g, '<img decoding="async" ') : h;
+};
+
 let KQ_SWAP = null,
   KQ_SWAPID = '';
 {
@@ -300,7 +299,8 @@ function kqWarmStep() {
     const tb = performance.now();
     kq9Idle(tok, 8, () => {
       if (KQ_TAPAT >= tb) return;
-      /* a tap since the build cancelled the warm-up */ const v2 = document.getElementById('view');
+      // a tap since the build cancelled the warm-up
+      const v2 = document.getElementById('view');
       let x = document.getElementById('kqwarm');
       const g3 = cur();
       if (!v2 || !g3 || g3.id !== g.id || route.screen !== 'game') {

@@ -176,13 +176,6 @@ const HOME = (S, p, bx, by, A) => {
   else hx = Math.min(hx, own - 5 - p.fx0 * 20);
   return [clamp(hx, 3, L - 3), clamp(hy, 3, WD - 3)];
 };
-Z.title = 'Retro Soccer';
-try {
-  G.soccer.title = 'Retro Soccer';
-  G.soccer.blurb = 'Retro Goal style. Pass, shoot, slide tackle. Play a season or live.';
-} catch (e) {
-  report(e);
-}
 Z.how =
   'Turn your phone sideways. One chance at a time. Attacking: drag anywhere to aim (longer = harder), let go to pass or shoot; double tap for a quick shot; a quick swipe dribbles. Defending: drag to run, flick at the ball to slide tackle (not from behind!). Free kicks, corners and penalties use the same drag.';
 Z.rules = [

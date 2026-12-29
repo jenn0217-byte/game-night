@@ -772,6 +772,7 @@
     try {
       const a = cApp();
       a && a.warm && a.warm();
+      if (a && a.touched) addEventListener('pointerdown', a.touched, { capture: true, passive: true });
     } catch (error) {
       report(error);
     }
@@ -886,10 +887,10 @@
       [': swipe up on your phone', ': swipe up'],
       ['Motion is off for this site, so swipe up instead\\.', ''],
       ['\\(Moving the phone needs the https link\\.\\)', ''],
-      [' (is|are) on the TV([.!])', ' $1 at the top$2'],
+      [' (is|are) on the TV([.!])', ' $1 in the picture$2'],
       [' on the TV([.!])', '$1'],
       ['Watch the TV[!.]?', 'Watch the game!'],
-      ['Look at the TV[!.]?', 'Look above!'],
+      ['Look at the TV[!.]?', 'Watch the picture!'],
       ["\\bYou's\\b", 'Your'] /* rv10 */,
     ])
     .map(w => [new RegExp(w[0], 'g'), w[1]]);
@@ -978,11 +979,44 @@
     } catch (error) {
       report(error);
     }
-    fboxM();
-    fitPad();
+    if (picture.moved()) {
+      fboxM();
+      sbFit();
+    }
+    if (controls.moved()) fitPad();
     onceOv();
-    sbFit();
   }
+  function lookout(el, read) {
+    let changed = true,
+      shows = '',
+      was = '',
+      looks = 0,
+      age = 0;
+    const note = list => {
+        if (list.some(m => m.target !== el || m.type !== 'attributes')) changed = true;
+      },
+      watch = new MutationObserver(note);
+    watch.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    return {
+      moved() {
+        note(watch.takeRecords()); /* what this very drawing changed counts too */
+        if (changed) shows = read(el);
+        changed = false;
+        const { ph, wait, idle, mine } = document.body.dataset,
+          root = document.documentElement,
+          now = [shows, ph, wait, idle, mine, innerWidth, innerHeight, root.className, root.style.cssText].join('|');
+        if (now !== was || ++age > 7) {
+          was = now;
+          age = 0;
+          looks = 2;
+        }
+        return looks > 0 && looks-- > 0;
+      },
+    };
+  }
+  let drawings = 0;
+  const picture = lookout(tvEl, () => ++drawings),
+    controls = lookout(phEl, el => el.innerHTML.replace(/ style="[^"]*"/g, ''));
   function sbFit() {
     /* sp54 the score row always ends inside the screen (four players were cut off at both sides) */ const r =
         tvEl.querySelector('.score-panel-wrap.fit>.score-panel>.score-panel-row'),
@@ -1158,7 +1192,7 @@
   /* a setup sheet with room to spare shows who is playing: your 3D character and your opponent */
   let WKH = null;
   function wkHero() {
-    if (document.body.dataset.ph !== 'setup' || over || window.__ovOff) {
+    if (document.body.dataset.ph !== 'setup' || over) {
       if (WKH) {
         WKH.remove();
         WKH = null;
@@ -1221,7 +1255,7 @@
       q = Promise.resolve();
     const pic = u =>
       `<img src="${u}" alt="" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover">`;
-    const FC = () => (window.__figc0 || !window.caches ? Promise.reject(0) : caches.open('gn-figs')),
+    const FC = () => (!window.caches ? Promise.reject(0) : caches.open('gn-figs')),
       DAY3 = 2592e5;
     const fkey = (s, m) => {
       const t = JSON.stringify(window.CH && CH.get ? CH.get(s) : {}) + '|' + m;
@@ -1259,6 +1293,27 @@
           })
           .catch(() => {});
     };
+    const shot = m => ({ w: 420, h: 420, anim: m, t: m === 'cheer' ? 0.45 : 0.2, y0: -0.05, y1: 1.07 });
+    const keep = (s, m, u, b) => {
+      if (b && u === fkey(s, m)) fput(u, b);
+      return b;
+    };
+    /* the app around the game has the characters loaded already: it draws the picture, and a board game never loads them */
+    const fromApp = async (s, m, u) => {
+      const C = PAR && PAR.C3D;
+      if (!C || !C.still) return null;
+      const c = await C.still(window.CH && CH.get ? CH.get(s) : {}, shot(m));
+      return c && keep(s, m, u, await new Promise(r => c.toBlob(r)));
+    };
+    const ownPicture = async (s, m, u) => {
+      const g = await need3d(),
+        G3 = g && g.load && (await g.load());
+      if (!G3 || !G3.snapshot) throw 0;
+      const c = window.CH && CH.get ? CH.get(s) : {};
+      await G3.preload(c);
+      const picture = await G3.snapshotSoon(c, shot(m));
+      return keep(s, m, u, await new Promise(r => picture.toBlob(r)));
+    };
     const want = (s, m) => {
       const k = s + '|' + m;
       if (FP[k] !== undefined || no3) return;
@@ -1269,31 +1324,9 @@
         .then(
           hit =>
             hit ||
-            need3d()
-              .then(g => g && g.load && g.load())
-              .then(G3 => {
-                if (!G3 || !G3.snapshot) throw 0;
-                const c = window.CH && CH.get ? CH.get(s) : {};
-                return Promise.resolve(G3.preload(c))
-                  .then(() => new Promise(r => setTimeout(r, 60)))
-                  .then(
-                    () =>
-                      new Promise(r =>
-                        G3.snapshot(c, {
-                          w: 420,
-                          h: 420,
-                          anim: m,
-                          t: m === 'cheer' ? 0.45 : 0.2,
-                          y0: -0.05,
-                          y1: 1.07,
-                        }).toBlob(r),
-                      ),
-                  )
-                  .then(b => {
-                    if (u === fkey(s, m)) fput(u, b);
-                    return b;
-                  });
-              }),
+            (window.GamePlayers3d ? ownPicture(s, m, u) : fromApp(s, m, u).catch(() => null)).then(
+              b => b || ownPicture(s, m, u),
+            ),
         )
         .then(b => {
           if (!b) throw 0;
@@ -1312,22 +1345,24 @@
           });
         });
     };
-    if (!window.__figOff) {
-      L.fig = (s, mood, cls) => {
-        if (no3 || !s) return fig0(s, mood, cls);
-        const m = face(mood || ''),
-          k = s + '|' + m;
-        want(s, m);
-        return `<div class="fig ${cls || ''} ${s}" data-fk="${k}">${FP[k] ? pic(FP[k]) : ''}</div>`;
-      };
-      if (KEY === 'tvderby')
-        L.full = (s, mood) =>
-          no3 || !s ? full0(s, mood) : L.fig(s, mood); /* sp38: the turn card shows your own 3D character */
-      setTimeout(() => {
+
+    L.fig = (s, mood, cls) => {
+      if (no3 || !s) return fig0(s, mood, cls);
+      const m = face(mood || ''),
+        k = s + '|' + m;
+      want(s, m);
+      return `<div class="fig ${cls || ''} ${s}" data-fk="${k}">${FP[k] ? pic(FP[k]) : ''}</div>`;
+    };
+    if (KEY === 'tvderby')
+      L.full = (s, mood) =>
+        no3 || !s ? full0(s, mood) : L.fig(s, mood); /* sp38: the turn card shows your own 3D character */
+    setTimeout(() => {
+      const go = () => {
         want(ME, 'idle');
         if (SEATS[1]) want(SEATS[1], 'idle');
-      }, 2500);
-    }
+      };
+      window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : go();
+    }, 2500);
   }
   /* a sent Boxing game: your punches, knockdowns and a win against the computer make your score */
   const duelBox = () => {
@@ -1394,11 +1429,11 @@
             )
             .join('')}</div>`
         : '';
-    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You win!' : tie ? 'A tie!' : 'Good game'}</h1><p>${L.esc((over.summary || '').replace(/\bYou (win|score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
+    const h = `<div class="tvover ${kind}"><div class="tvfig"></div>${medal}<h1>${C.coop ? 'Nice teamwork!' : won ? 'You won!' : tie ? "It's a tie!" : kid || w === 'cpu' ? 'The computer won!' : wseat ? L.esc(names[wseat] || '') + ' won!' : 'Good game'}</h1><p>${L.esc(L.past(over.summary).replace(/\bYou (score|lead)s\b/, 'You $1'))}</p>${rows}<button class="btn pink big" data-t3="again">Play again</button><div class="tvrow">${qhas && QOK ? '<button class="tvchip" data-t3="set">Change settings</button>' : ''}<button class="tvchip" data-t3="tv"><svg data-wk28tv viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px;margin-right:4px" fill="none" stroke="#C2347A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="3" fill="#FFD3E6"/><path d="M8 21h8"/></svg>Play together on the TV</button><button class="tvchip" data-t3="quit">Done</button></div></div>`;
     if (phEl.__h === h) return;
     paintIf(phEl, h);
     const box = phEl.querySelector('.tvfig');
-    if (!box || window.__ovOff) return;
+    if (!box) return;
     need3d().then(g => {
       const O = g && g.overlay && g.overlay(box);
       if (!O) {
@@ -1602,8 +1637,10 @@
   addEventListener('resize', fit);
   fit();
   window.__tv3d.kept = !!KEPT0 && keep.resume(KEPT);
-  if (window.__tv3d.kept) push();
-  else start();
+  if (window.__tv3d.kept) {
+    render();
+    window.__HOLD && window.__HOLD.welcome();
+  } else start();
   function fit() {
     // the TV picture is laid out for 1920 wide: scale it to the phone
     const C = (window.TV3D_CFG || {})[KEY] || {},
@@ -1634,7 +1671,7 @@
       rot = ' rotate(90deg)';
     } else if (land && C.ovl) {
       sc = Math.min(w / 1920, h / 1080);
-      W = /^retro/.test(KEY) && w / h > 1.8 && !window.TV3D_NOWIDE ? Math.min(2480, Math.round(w / (h / 1080))) : 1920;
+      W = /^retro/.test(KEY) && w / h > 1.8 ? Math.min(2480, Math.round(w / (h / 1080))) : 1920;
       if (W > 1920) sc = h / 1080;
       H = 1080;
       top = Math.round((h - 1080 * sc) / 2);
@@ -1809,7 +1846,7 @@
             'A tie goes to sudden death.',
           ],
           tvqb: [
-            'Most yards wins',
+            'Most points wins',
             'Touch the field to start the play.',
             'Drag to aim ahead of a receiver, then let go to throw.',
             'A catch scores the yards you gain. A touchdown scores 50.',

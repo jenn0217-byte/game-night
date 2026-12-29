@@ -1,8 +1,13 @@
 /* Made by tools/one-phone-rules.js from server/games/xmas.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Christmas on the TV: four action games. The TV runs the physics (it's the screen you watch); phones send taps and swipes.
 // The TV reports scores back here, and says when the game is over.
 'use strict';
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
 function simGame(def) {
   return Object.assign(
     {
@@ -40,7 +45,7 @@ function simGame(def) {
               def.sumN
                 ? def.sumN(st, ctx, rk)
                 : (lead.length > 1
-                    ? `${lead.map(x => ctx.names[x]).join(' and ')} tie on ${top}`
+                    ? `${andList(lead.map(x => ctx.names[x]))} tie on ${top}`
                     : `${ctx.names[lead[0]]} wins with ${top}`) +
                     ' · ' +
                     rk.map(x => `${ctx.names[x]} ${sc(x)}`).join(', '),
@@ -53,7 +58,7 @@ function simGame(def) {
             let w = p1 > p2 ? 'p1' : p2 > p1 ? 'p2' : 'tie';
             if (w === 'tie' && def.tie) w = def.tie(st) || 'tie';
             st.tieW = p1 === p2 && w !== 'tie' ? w : null;
-            ctx.finish(w, def.sum ? def.sum(st, ctx) : `${p1} to ${p2}`); /* tie */
+            ctx.finish(w, def.sum ? def.sum(st, ctx) : `${p1} to ${p2}`); // tie
           }
           if (m.a === 'say' && m.text) ctx.lavi(m.mood || 'happy', String(m.text).slice(0, 140));
           return;

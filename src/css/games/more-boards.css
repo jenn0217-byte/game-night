@@ -1210,14 +1210,11 @@
   isolation: isolate;
 }
 
-
 /* mini golf */
 
 .cvwrap.bowlwrap {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
-
-
 
 /* mini golf css */
 .mgths {
@@ -1312,7 +1309,6 @@
   border-color: var(--ink);
   box-shadow: 0 0 0 2px var(--ink);
 }
-
 
 /* tumble tower (2.5D living-room stage) */
 

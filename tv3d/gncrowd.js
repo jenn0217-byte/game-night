@@ -10,8 +10,41 @@
   const on = () => true,
     L = () => window.L;
   const css = document.createElement('style');
-  css.textContent =
-    '.gncr{position:absolute;left:2.2%;bottom:4%;width:27%;height:34%;border:5px solid #fff;border-radius:16px;box-sizing:border-box;box-shadow:0 6px 18px rgba(60,20,50,.28);pointer-events:none;z-index:4;display:none}html.gncr-on #rxpop{transform:translateX(-300vw)!important}html.gncr-on .chreact{transform:translateX(-300vw)!important;animation:none!important}@media (orientation:landscape){html.gncr-on .dtpop,html.gncr-on .arpop{left:63%!important}}@media (orientation:portrait){html.gncr-on .dtpop,html.gncr-on .arpop{top:68%!important}}';
+  css.textContent = `
+      .gncr {
+        position: absolute;
+        left: 2.2%;
+        bottom: 4%;
+        width: 27%;
+        height: 34%;
+        border: 5px solid #fff;
+        border-radius: 16px;
+        box-sizing: border-box;
+        box-shadow: 0 6px 18px rgba(60, 20, 50, 0.28);
+        pointer-events: none;
+        z-index: 4;
+        display: none;
+      }
+      html.gncr-on #rxpop {
+        transform: translateX(-300vw) !important;
+      }
+      html.gncr-on .chreact {
+        transform: translateX(-300vw) !important;
+        animation: none !important;
+      }
+      @media (orientation: landscape) {
+        html.gncr-on .dtpop,
+        html.gncr-on .arpop {
+          left: 63% !important;
+        }
+      }
+      @media (orientation: portrait) {
+        html.gncr-on .dtpop,
+        html.gncr-on .arpop {
+          top: 68% !important;
+        }
+      }
+    `;
   document.head.appendChild(css);
   let offT = 0;
   const LOOK = { win: ['celebrate', 'win', 'cheer'], clap: ['cheer', 'cheer', 'clap'], sad: ['sad', 'sad', 'sad'] };
@@ -145,10 +178,7 @@
     C.el.style.display = 'none';
     if (window.GamePlayers3d) GamePlayers3d.hideAll(C);
     clearTimeout(offT);
-    offT = setTimeout(
-      () => document.documentElement.classList.remove('gncr-on'),
-      2600,
-    ); /* the old single pop-up stays away until it has finished */
+    offT = setTimeout(() => document.documentElement.classList.remove('gncr-on'), 2600); // the old single pop-up stays away until it has finished
   }
   /* get the stand and the players' figures ready between throws, one at a time, so nothing stops when a throw lands */
   function warm(W, now) {

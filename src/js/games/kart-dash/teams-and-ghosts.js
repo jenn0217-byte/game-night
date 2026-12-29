@@ -258,7 +258,7 @@
           c.stroke();
           c.fillStyle = '#fff';
           c.font = `900 30px ${FONT}`;
-          c.fillText(win < 0 ? 'TEAMS TIE!' : TN[win] + ' TEAM WINS!', VW / 2, by + tall * 0.38);
+          c.fillText(win < 0 ? 'It’s a tie!' : TN[win] + ' team won!', VW / 2, by + tall * 0.38);
           c.font = `800 16px ${FONT}`;
           c.fillText(
             win < 0

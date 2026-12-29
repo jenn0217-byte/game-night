@@ -22,7 +22,7 @@
       seen[g.id] = t;
       return;
     }
-    if (t - seen[g.id] < 2500) return; /* let a late winner fix land first */
+    if (t - seen[g.id] < 2500) return; // let a late winner fix land first
     const rs = realSeat();
     if (rs !== 'p1' && rs !== 'p2') return;
     const bs = g.bot.seat,

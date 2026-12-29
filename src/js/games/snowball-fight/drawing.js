@@ -35,7 +35,8 @@ function sfDraw(T) {
       f: () => {
         const pose = sfKidPose(K, T),
           sp = sfSprite(col, pose, isMine);
-        /* shadow falls to the lower right */ c.fillStyle = 'rgba(95,118,150,.26)';
+        // shadow falls to the lower right
+        c.fillStyle = 'rgba(95,118,150,.26)';
         c.beginPath();
         c.ellipse(
           K.x + (K.down ? 2.2 : 3.6),
@@ -270,7 +271,8 @@ function sfDraw(T) {
     }
   }
   sfSnowfall(c, T);
-  /* walk-to marker */ for (const m of S.marks) {
+  // walk-to marker
+  for (const m of S.marks) {
     const a = 1 - (T - m.t) / 700;
     c.strokeStyle = `rgba(47,117,152,${a})`;
     c.lineWidth = 0.3;
@@ -296,7 +298,8 @@ function sfDraw(T) {
     c.fillText(q.w, qx, qy);
     c.globalAlpha = 1;
   }
-  /* snow bursts */ for (const f of S.fx) {
+  // snow bursts
+  for (const f of S.fx) {
     const u = (T - f.t) / 800,
       a = 1 - u;
     c.fillStyle = `rgba(255,255,255,${a})`;
@@ -384,14 +387,19 @@ function sfDraw(T) {
     const n = Math.ceil((S.goAt - T) / 1000);
     txt(S.myLost + S.oppLost ? `Round ${S.myLost + S.oppLost + 1}` : "Season's Greetings", midY - 5 * S.sc, 5.4);
     txt(String(Math.max(1, n)), midY + 4 * S.sc, 9);
-  } else if (ph === 'rend') txt(S.rendWin ? 'You win the round!' : `${nameOf(other(me))} wins the round`, midY, 6);
+  } else if (ph === 'rend') txt(S.rendWin ? 'You won the round!' : `${nameOf(other(me))} won the round!`, midY, 6);
   else if (ph === 'over' && S.mode === 'live') {
     const g = cur(),
       w = g && g.winner;
-    txt(w === 'tie' ? 'A tie!' : w === me ? 'You win!' : w ? `${nameOf(w)} wins` : 'Game over', midY - 4 * S.sc, 7.2);
+    txt(
+      w === 'tie' ? 'It’s a tie!' : w === me ? 'You won!' : w ? `${nameOf(w)} won!` : 'Game over',
+      midY - 4 * S.sc,
+      7.2,
+    );
   }
   if (S.mode === 'live' && ['play', 'count', 'rend'].includes(ph)) {
-    /* rounds won, small, top middle */ const y = S.oy + 5 * S.sc,
+    // rounds won, small, top middle
+    const y = S.oy + 5 * S.sc,
       dot = (x, on, col) => {
         c.beginPath();
         c.arc(x, y, 1.3 * S.sc, 0, 7);

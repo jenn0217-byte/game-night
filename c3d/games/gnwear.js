@@ -37,7 +37,7 @@ export const CFG = {
   wizard_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.1, 1], p: [0, -0.18, 0.925] } },
   pirate_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.1, 1], p: [0, -0.18, 0.93] } },
   tiara: { bone: 'head', ol: 0.0009, deform: [-0.03, 0.08] },
-  crown: { bone: 'head', deform: [-0.03, 0.08] },
+  crown: { bone: 'head', deform: [-0.03, 0.08], clip: { n: [0, 0.1, 1], p: [0, 0, 0.986] } },
   antlers: { bone: 'head', deform: [-0.03, 0.08] },
   platform_sneakers: { feet: 1 },
   light_sneakers: { feet: 1, lite: 1 },
@@ -61,7 +61,8 @@ export const CFG = {
   fluffy_slides: { feet: 1 },
   party_dress: { body: 1, undies: 1, pat: 'sparkle', skirtpat: 1, skirt: 0.022 },
   pleated_skirt: { leg: 1, none: 1, undies: 1, skpat: 'pleat', skirt: 0.008, pleats: 0.0045 },
-  /* mini skirts */ mini_jean: { leg: 1, none: 1, undies: 1, skpat: 'mjean', skirt: 0.003, short: 0.8, hem: 'fray' },
+  // mini skirts
+  mini_jean: { leg: 1, none: 1, undies: 1, skpat: 'mjean', skirt: 0.003, short: 0.8, hem: 'fray' },
   mini_lace: { leg: 1, none: 1, undies: 1, skpat: 'mlace', skirt: 0.012, short: 0.8, hem: 'scallop' },
   mini_tennis: { leg: 1, none: 1, undies: 1, skpat: 'mten', skirt: 0.012, pleats: 0.0045, short: 0.8 },
   mini_leather: { leg: 1, none: 1, undies: 1, skpat: 'mlea', skirt: 0.002, short: 0.78 },
@@ -84,7 +85,7 @@ export const CFG = {
   pearl_necklace: { bone: 'chest' },
   heart_locket: { bone: 'chest' },
   cozy_scarf: { bone: 'chest' },
-  butterfly_wings: { bone: 'chest' },
+  butterfly_wings: { bone: 'chest', onBack: 1 },
   varsity_jacket: { body: 1, pat: 'varsity' },
   soccer_jersey: { body: 1, pat: 'soccer' },
   striped_tee: { body: 1, pat: 'stripes', none: 1 },
@@ -95,7 +96,16 @@ export const CFG = {
   mary_janes: { feet: 1 },
   combat_boots: { feet: 1, tuck: 0.15 },
   heart_sneakers: { feet: 1 },
-  backpack: { bone: 'chest', drape: { x: 0.095, top: 0.595, bot: 0.385, back: -0.18 } },
+  frog_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.17, 1], p: [0, -0.18, 0.948] } },
+  strawberry_hat: { bone: 'head', deform: [-0.02, 0.07], clip: { n: [0, 0.17, 1], p: [0, -0.18, 0.948] } },
+  unicorn_band: { bone: 'head', deform: [-0.03, 0.08] },
+  glasses_big: { bone: 'head' },
+  bow_tie: { bone: 'chest' },
+  bandana: { bone: 'chest' },
+  hero_cape: { bone: 'chest', onBack: 1 },
+  dragon_wings: { bone: 'chest', onBack: 1 },
+  guitar_back: { bone: 'chest', onBack: 1 },
+  backpack: { bone: 'chest', onBack: 1 },
 };
 const HC = [0, 0.86, -0.005]; // head centre, body (root) space, three axes
 const AZ = 72,
@@ -380,7 +390,7 @@ function hairFx(P, fx) {
     groups.get(src).push(m);
   }
   for (const [src, ms] of groups) {
-    const any = fx.clip.length || fx.drape;
+    const any = fx.clip.length;
     if (!any) {
       for (const m of ms) m.geometry = src;
       continue;
@@ -410,14 +420,7 @@ function hairFx(P, fx) {
             z += c.n[2] * k;
           }
         }
-      if (fx.drape) {
-        const d = fx.drape,
-          ax = Math.abs(x),
-          wx = 1 - sm(d.x, d.x + 0.055, ax),
-          wy = 1 - sm(d.top, d.top + 0.11, y),
-          zt = d.back;
-        if (z < -0.02 && z > zt) z += (zt - z) * wx * wy;
-      }
+
       v.set(x, y, z);
       W[3 * i] = x;
       W[3 * i + 1] = y;
@@ -449,7 +452,7 @@ function hairFx(P, fx) {
         if (!(above(ix[t]) || above(ix[t + 1]) || above(ix[t + 2]))) keep.push(ix[t], ix[t + 1], ix[t + 2]);
       g.setIndex(keep);
     }
-    if (fx.drape) g.computeVertexNormals();
+
     for (const m of ms) m.geometry = g;
   }
 }
@@ -889,7 +892,7 @@ function outfitFx(P) {
       ((c2 && c2.undies) || (c && c.undies) || SKN.some(k => P.meshes[k] && P.meshes[k].visible)) &&
       !(c && c.legs)
     )
-      want = 'undies'; /* shorts under minis */
+      want = 'undies'; // shorts under minis
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
     if (want === 'varsity' || want === 'soccer' || want === 'hearts')
       want = /_sleeves$/.test(n)
@@ -1035,9 +1038,22 @@ function puff(P, amt) {
     });
   }
 }
+// hoods and puffer coats stand further out, so hair keeps more distance (hairBody in gn3d.js)
+const hoodOn = P => !!(P.meshes && P.meshes.body_hood && P.meshes.body_hood.visible);
+function hairRoom(P) {
+  if (P.hairB) P.hairB.thick.value = hoodOn(P) ? 0.012 : 0;
+}
 const thickTop = P => ['body_hoodie', 'mk_sweater_body'].some(k => P.meshes && P.meshes[k] && P.meshes[k].visible);
+/* things round the neck come in shapes for a thin top (T), a knitted neck (K) and a hood (H) */
+const topShape = (P, parts) => {
+  const has = l => parts.some(q => q.name.startsWith('nk' + l + '_'));
+  return hoodOn(P) && has('H') ? 'H' : thickTop(P) && has('K') ? 'K' : 'T';
+};
+const topKey = P => (thickTop(P) ? 1 : 0) + (hoodOn(P) ? 2 : 0);
 export function afterLook(P) {
-  if (P.wearLoaded && P.wearThick !== thickTop(P) && P.wearItems.some(it => /necklace|locket/.test(it.id)))
+  hairRoom(P);
+  if (P.wearLoaded && P.wearHood !== hoodOn(P) && P.wearItems.some(it => CFG[it.id].onBack)) return refit(P);
+  if (P.wearLoaded && P.wearTop !== topKey(P) && P.wearItems.some(it => /necklace|locket|bow_tie|bandana/.test(it.id)))
     return refit(P);
   if (P.wearFeet) hideShoes(P);
   outfitFx(P);
@@ -1064,6 +1080,68 @@ export function wear(P, items) {
     return P;
   });
 }
+/*
+ * how a style hangs behind the back, for items worn there: 'none' (short hair), 'thin' (a braid or a
+ * ponytail) or 'wide' (hair over the whole back). tilt = how much wings lean back to clear the head's hair
+ */
+function backHair(P) {
+  const pts = hairPts(P, 1),
+    x = [],
+    lean = [];
+  for (let i = 0; i < pts.length; i += 3) {
+    const y = pts[i + 1],
+      z = pts[i + 2];
+    if (y > 0.42 && y < 0.58 && z < -0.05) x.push(Math.abs(pts[i] + 0.003));
+    if (y > 0.6 && y < 0.76 && z < -0.07 && Math.abs(pts[i]) < 0.26) lean.push([z, y - WING.y]);
+  }
+  x.sort((a, b) => a - b);
+  const kind = x.length < 12 ? 'none' : x[Math.floor(x.length * 0.9)] > 0.085 ? 'wide' : 'thin',
+    from = kind === 'wide' ? WING.z : WING.bob,
+    need = lean.map(([z, up]) => (from - z) / up).sort((a, b) => a - b);
+  return { kind, tilt: Math.max(0, Math.min(0.7, need.length > 40 ? need[Math.floor(need.length * 0.85)] : 0)) };
+}
+const WING = { z: -0.125, y: 0.5, bob: -0.052 }, // wings worn over long hair: how far back, and from which height they lean
+  PACK = { z: -0.095, y: 0.57, tilt: 1.2 }; // a backpack worn over long hair
+// moves an item worn on the back outside the hair, and tells the hair how much room it has (see hairBody in gn3d.js)
+function wearOnBack(P, parts, id) {
+  const hood = hoodOn(P),
+    U = P.hairB,
+    B = backHair(P),
+    set = (a, b) => {
+      if (!U) return;
+      U.back.value.set(...a);
+      U.area.value.set(...b);
+    };
+  if (id === 'hero_cape') {
+    // all hair that reaches the cape falls over it, never through it
+    if (B.kind !== 'none') set([hood ? -0.235 : -0.222, 0, -0.18, 3], [0.2, 0.6, 0.7, 0]);
+    return null;
+  }
+  if (id === 'guitar_back') {
+    // on long hair the guitar lies on top of it; a braid or a ponytail lies on the guitar
+    if (B.kind === 'thin') set([-0.146, 9, 0, 3], [0.088, 0.6, 0.69, 0]);
+    if (B.kind === 'wide') set([-0.092, 9, 0, 1], [0.3, 0.64, 0.74, 0.04]);
+    return null;
+  }
+  if (/wings/.test(id)) {
+    if (B.kind === 'thin' || (B.kind === 'none' && B.tilt < 0.1)) return null;
+    let front = -9;
+    for (const q of parts) {
+      const p = q.geo.attributes.position;
+      for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > 0.03) front = Math.max(front, p.getZ(i));
+    }
+    const from = B.kind === 'wide' ? WING.z : WING.bob; // a bob only reaches the top of the wings: they lean back a little
+    if (B.kind === 'wide') set([from, WING.y, B.tilt, 2], [0.3, 0.76, 0.84, 0]);
+    return (x, y, z) => z - front + from - 0.004 - Math.max(0, y - WING.y) * B.tilt;
+  }
+  const pull = hood ? 0.02 : 0.042,
+    snug = (x, y, z) => (z < -0.083 ? z + pull : z);
+  if (B.kind === 'thin') set([-0.152 + pull, 9, 0, 3], [0.088, 0.6, 0.69, 0]);
+  if (B.kind !== 'wide') return snug;
+  const z0 = PACK.z - (hood ? 0.012 : 0);
+  set([z0, PACK.y, PACK.tilt, 1], [0.3, 0.64, 0.74, 0.04]);
+  return (x, y, z) => snug(x, y, z) + (z0 + 0.041) * sm(-0.02, -0.06, z);
+}
 const BNB = [0.038, 0.012],
   HPB = 0.02,
   LIFT = { whiteBun: 0.012, zepBratzCurls: 0.007, zepBratzCurlsS: 0.005 };
@@ -1073,6 +1151,7 @@ export function mapOf(P) {
 }
 export function refit(P) {
   const R = P.wearRest;
+  hairRoom(P);
   if (!P.wearLoaded) return;
   P.root.updateMatrixWorld(true);
   for (const o of P.wearObjs || []) o.removeFromParent();
@@ -1081,10 +1160,15 @@ export function refit(P) {
     D_ = null;
   const curF = () => cur_ || (cur_ = radiusMap(hairPts(P))),
     DF = () => D_ || (D_ = deltaMap(curF()));
-  const fx = { clip: [], drape: null };
+  const fx = { clip: [] };
+  if (P.hairB) {
+    P.hairB.back.value.set(0, 0, 0, 0);
+    P.hairB.area.value.set(0, 0, 0, 0);
+  }
   P.wearFeet = P.wearItems.some(it => CFG[it.id] && CFG[it.id].feet);
   P.wearJeans = jeansOn(P);
-  P.wearThick = thickTop(P);
+  P.wearTop = topKey(P);
+  P.wearHood = hoodOn(P);
   P.wearTuck = Math.max(0, ...P.wearItems.map(it => (CFG[it.id] && CFG[it.id].tuck) || 0));
   hideShoes(P);
   outfitFx(P);
@@ -1103,16 +1187,14 @@ export function refit(P) {
       BM = R.bone[c.bone];
     if (!bone || !BM) return;
     if (c.clip) fx.clip.push({ n: new T.Vector3(...b2t(c.clip.n)).normalize().toArray(), p: b2t(c.clip.p) });
-    const hd = P.meshes && P.meshes.body_hood,
-      pk = it.id === 'backpack' ? (hd && hd.visible ? 0.02 : 0.042) : 0;
-    if (c.drape) fx.drape = pk ? Object.assign({}, c.drape, { back: c.drape.back + pk * 0.5 }) : c.drape;
+    const onBack = c.onBack ? wearOnBack(P, P.wearLoaded[k], it.id) : null;
     const off = c.anchor ? anchorOff(curF(), c.anchor) : null;
     const inv = BM.clone().invert();
     const col = c.clip ? bandDelta(DF(), c.clip) : null,
       ears = c.ear ? earPlan(P, P.wearLoaded[k]) : null;
     for (const part of P.wearLoaded[k]) {
-      const nk = /^nk([TK])_/.exec(part.name);
-      if (nk && (nk[1] === 'K') !== P.wearThick) continue;
+      const nk = /^nk([TKH])_/.exec(part.name);
+      if (nk && nk[1] !== topShape(P, P.wearLoaded[k])) continue;
       const geo = part.geo.clone();
       const rule = c.rules && Object.keys(c.rules).find(r => part.name.startsWith(r)),
         how = rule && c.rules[rule];
@@ -1148,9 +1230,9 @@ export function refit(P) {
           geo.computeVertexNormals();
         }
       }
-      if (pk) {
+      if (onBack) {
         const p = geo.attributes.position;
-        for (let i = 0; i < p.count; i++) if (p.getZ(i) < -0.083) p.setZ(i, p.getZ(i) + pk);
+        for (let i = 0; i < p.count; i++) p.setZ(i, onBack(p.getX(i), p.getY(i), p.getZ(i)));
         p.needsUpdate = true;
       }
       let mat = part.mat;
@@ -1176,7 +1258,8 @@ export function refit(P) {
       bone.add(mm);
       P.wearObjs.push(mm);
       if (!(mat.transparent && mat.opacity < 1) && !/stitch|seam|tuft/.test(part.name || '')) {
-        /* no ink line on fine stitching */ const o = new T.Mesh(geo, outline(c.ol || 0.0022));
+        // no ink line on fine stitching
+        const o = new T.Mesh(geo, outline(c.ol || 0.0022));
         o.matrixAutoUpdate = false;
         o.matrix.copy(inv);
         o.frustumCulled = false;

@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvderby.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Each player takes a full turn at the plate (10 pitches by
 // default) while everyone watches; most home runs wins, total home run distance breaks a tie, and a dead heat is a real tie.
 // The phone is the bat: swing it like a bat when the ball reaches the plate (no motion sensor: tap the big button).
@@ -7,12 +7,26 @@
 // minus a TV display allowance, so phone lag and TV lag do not turn every swing "late". Early pulls to left field, late goes right.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
+const missBy = (ctx, s, auto) => wobble(ctx, s, auto, 0.82, 1.45);
 const num = (v, lo, hi, d) => {
   v = +v;
   return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
@@ -126,8 +140,8 @@ function windup(st, ctx) {
   // a player whose phone is gone still gets their turn played out (auto swing, so the game never stalls)
   const s = st.P[st.cur];
   if (!ctx.isOn(s) || st.auto[s]) {
-    const k = ppLv(ctx, s, true),
-      off = (r() - 0.5) * 170 * k;
+    const k = missBy(ctx, s, true),
+      off = (r() - 0.5) * 230 * k;
     st.tm = ctx.after(rel + t + off - now + LAT, () =>
       swing(st, ctx, s, { at: st.pitch.at + off + LAT, pow: k < 1 ? 0.75 + r() * 0.2 : 0.5 + r() * 0.4, how: 'auto' }),
     );
@@ -149,7 +163,7 @@ function swing(st, ctx, s, m) {
   if (st.cal[s] == null) st.cal[s] = num(m.cal, -CALMAX, CALMAX, 0);
   const raw = at - LAT - p.at,
     cal = st.swung.how === 'auto' ? 0 : st.cal[s],
-    off = (raw - cal) * (st.swung.how !== 'auto' ? ppLv(ctx, s, false) : 1); /* lv */
+    off = (raw - cal) * (st.swung.how !== 'auto' ? missBy(ctx, s, false) : 1);
   // learn: only from real attempts near the ball (not wild waves), slowly, and capped so it helps lag, not bad swings
   if (st.swung.how !== 'auto' && Math.abs(raw) <= 320) {
     st.ncal[s] = (st.ncal[s] || 0) + 1;
@@ -308,7 +322,8 @@ module.exports = {
     if (s !== st.P[st.cur]) return;
     if (st.phase === 'turn' && m.a === 'ready') {
       if (st.dl - Date.now() <= 400) return;
-      /* a second tap must not start the wait again */ ctx.cancel(st.tm);
+      // a second tap must not start the wait again
+      ctx.cancel(st.tm);
       st.tm = ctx.after(400, () => windup(st, ctx));
       st.dl = Date.now() + 400;
       return;

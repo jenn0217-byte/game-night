@@ -1,11 +1,16 @@
 /* Made by tools/one-phone-rules.js from server/games/tvhang.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Hangman on the TV, 1-6 players: the real drawing, every wrong guess adds a part.
 // A hidden phrase and its category show on the TV. Take turns on your phone: pick a letter (10 points for each time it shows up, and you go again)
 // or solve the whole phrase (50 points plus 10 for each letter still hidden). A wrong letter or a wrong solve draws the next part and passes the turn.
 // Six wrong guesses and the drawing is finished. Most points after all the phrases wins (ties share it). Solo: save as many phrases as you can.
 'use strict';
-const BANK = (function(){var module={exports:{}},exports=module.exports;
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
+const BANK = (function(){var module={exports:{}};
 module.exports = [
   ['PUMPKIN SPICE', 'Fall'],
   ['HAUNTED HOUSE', 'Halloween'],
@@ -312,7 +317,7 @@ function end(st, ctx) {
     .map(s => ({ s, t: 'Points', v: String(st.scores[s]) }));
   ctx.finish(
     w.length > 1 ? 'tie' : w[0],
-    w.length > 1 ? `${w.map(nm).join(' and ')} tie on ${top} points` : `${nm(w[0])} wins with ${top} points`,
+    w.length > 1 ? `${andList(w.map(nm))} tie on ${top} points` : `${nm(w[0])} wins with ${top} points`,
     hl,
   );
 }

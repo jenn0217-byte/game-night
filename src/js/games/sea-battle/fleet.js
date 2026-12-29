@@ -22,7 +22,7 @@ let SB_VBL = '-7 -6.5 108.5 108';
 const sbPref = k => {
   const v = sbLS('gn-sb-' + k);
   return v == null ? (k === 'track' && window.sbTall ? sbTall() : false) : v === '1';
-}; /* gutter on the top and left for the A-J / 1-10 labels, 1.5 on the right and bottom so edge ships are never clipped */
+}; // gutter on the top and left for the A-J / 1-10 labels, 1.5 on the right and bottom so edge ships are never clipped
 function sbFleet() {
   for (;;) {
     const block = new Set(),

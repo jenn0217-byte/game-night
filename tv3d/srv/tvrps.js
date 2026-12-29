@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvduo.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // five small 2-player games that were phone-only
 // now on the TV too. Connect 4, Tic Tac Toe, Super Tic Tac Toe, Rock Paper Scissors, Mancala. The TV shows the board big
 // the phones are the controls. A computer player fills the other seat for one person.

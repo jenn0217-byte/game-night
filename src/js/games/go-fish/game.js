@@ -364,10 +364,10 @@ G.fish = {
         b = g.books.p2.length;
       cap =
         g.winner === 'tie'
-          ? '<span class="fcap">Tie game</span>'
+          ? '<span class="fcap">It’s a tie!</span>'
           : g.winner === me
             ? '<span class="fcap win">You won!</span>'
-            : `<span class="fcap lose">${esc(nameOf(g.winner))} won</span>`;
+            : `<span class="fcap lose">${esc(nameOf(g.winner))} won!</span>`;
       sub = `${Math.max(a, b)} books to ${Math.min(a, b)}`;
     } else if (L) {
       const ch = L.by !== me ? fsChain(g) : [];

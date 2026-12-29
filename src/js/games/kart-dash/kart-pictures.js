@@ -701,7 +701,7 @@ window.KartPictureKit = {
   let emo = null;
   async function emotes(P) {
     if (!emo)
-      emo = import(root() + 'games/gnemote.js?v=1').then(m => {
+      emo = import(root() + 'games/gnemote.js?v=3').then(m => {
         m.install(G, P);
         return m;
       });
@@ -850,11 +850,6 @@ window.KartPictureKit = {
 (function () {
   const K = window.KartPictureKit;
   if (!K) return;
-  try {
-    if (/[?&]k3d=0/.test(location.search)) return;
-  } catch (e) {
-    report(e);
-  }
   const E = {};
   window.KartPictures = E;
   const im = u => {
@@ -934,11 +929,11 @@ window.KartPictureKit = {
         l = (R + G + B) / 765;
       let h = (l - 0.86) / 0.14;
       h = h < 0 ? 0 : h > 1 ? 1 : h;
-      h = h * h * (3 - 2 * h) * 0.75; /* keep the glossy highlights */
+      h = h * h * (3 - 2 * h) * 0.75; // keep the glossy highlights
       const sh = Math.pow(Math.min(1, l / 0.9), 1.35),
         nr = cr * sh,
         ng = cg * sh,
-        nb = cb * sh; /* the white body's shading x the player colour, full strength */
+        nb = cb * sh; // the white body's shading x the player colour, full strength
       d[i] = R + (nr + (255 - nr) * h - R) * t;
       d[i + 1] = G + (ng + (255 - ng) * h - G) * t;
       d[i + 2] = B + (nb + (255 - nb) * h - B) * t;
@@ -954,7 +949,7 @@ window.KartPictureKit = {
    * fine). any other paint job returns null so the old painted renderer keeps drawing it. Computer
    * racers get a fixed vehicle each (E.npcVeh), so the field is a mix of karts and cars.
    */
-  const NPCV = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; /* 3 kinds: less to download + build */
+  const NPCV = ['moto', 'car', '', 'car', 'moto', '', 'car', 'moto']; // 3 kinds: less to download + build
   E.npcVeh = i => {
     const v = NPCV[(((i | 0) % NPCV.length) + NPCV.length) % NPCV.length];
     return SETS[v || 'kart'] ? v : '';
@@ -974,7 +969,7 @@ window.KartPictureKit = {
    *    Computer racers' small lane-change wobble is ignored, so they hold the straight frame on
    *    straights.
    */
-  E.VF = 0.9; /* focal length as a share of the canvas width */
+  E.VF = 0.9; // focal length as a share of the canvas width
   const view = c => {
     try {
       const T = c.getTransform(),
@@ -1035,7 +1030,7 @@ window.KartPictureKit = {
         Z = K;
         T = tint(K, y + '_' + K.ph[0], String(y), cc);
       }
-      if (!T) return false; /* vehicle still loading: kart for a frame */
+      if (!T) return false; // vehicle still loading: kart for a frame
       const s = 146 / K.kw;
       c.drawImage(T, -Z.cx * s, 6 - Z.by * s, Z.W * s, Z.H * s);
       return true;
@@ -1076,7 +1071,7 @@ window.KartPictureKit = {
         },
         has: (o, k) => k in PANOS,
       },
-    ); /* lazy */
+    ); // lazy
   const SKY0 = ['#2E8BFF', '#7FC8FF', '#D8F1FF'];
   const GLOW = {
     sunny: [1250, 0.2, '255,250,215'],

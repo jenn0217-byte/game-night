@@ -22,12 +22,14 @@
       `autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="${max}" enterkeyhint="next" value="${esc(value)}"`,
     );
   const passBox = (id, label, fresh) =>
+    '<div class="lj-pw">' +
     field(
       id,
       label,
       `type="password" autocomplete="${fresh ? 'new-password' : 'current-password'}" maxlength="64" enterkeyhint="go"`,
       fresh ? 'At least 8 letters or numbers' : '',
-    );
+    ) +
+    `<button type="button" class="lj-eye" data-ljeye="${id}" aria-pressed="false">Show</button></div>`;
   const TAKEN = 'Someone already has that name. Add a letter or a number.';
   const err = '<p class="lj-err" role="alert"></p>';
 
@@ -133,7 +135,7 @@
     opt = opt || {};
     const fresh = opt.fresh;
     show(`${fresh ? '' : '<div class="lj-bar"><button class="lj-back" data-lj="close" aria-label="Back"></button><h1>Your account</h1></div>'}<div class="lj-top small">${fresh ? LOGO : ''}<img class="lj-one" src="${PIC}one.webp" alt=""></div>
-      <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Add a password'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone with your name. Your games, coins and character stay the same.</p>'}
+      <form class="lj-card" novalidate><h1>${fresh ? 'You’re invited to play' : 'Add a password'}</h1>${fresh && opt.by ? `<p class="lj-note">${esc(opt.by)} is waiting for you. Lavi Games is 80 games to play together on your phones or the TV.</p>` : fresh ? '' : '<p class="lj-note">Then you can log in on any phone with your name. Your games, coins and character stay the same.</p>'}
       ${nameBox(/^Player [12]$/.test(app.name()) ? '' : app.name().slice(0, 12), 12)}${passBox('pass', 'Password', true)}${err}<button class="lj-b lj-go">${fresh ? 'Create account' : 'Save'}</button>${fresh ? '<p class="lj-s">Have an account? <button type="button" class="lj-link in" data-lj="login-invite">Log in</button></p>' : ''}</form>`);
     let t = 0,
       n = 0;
@@ -233,6 +235,15 @@
   document.addEventListener(
     'click',
     e => {
+      const eye = e.target.closest && e.target.closest('[data-ljeye]');
+      if (eye) {
+        const i = $('#lj-' + eye.dataset.ljeye),
+          on = i.type === 'password';
+        i.type = on ? 'text' : 'password';
+        eye.textContent = on ? 'Hide' : 'Show';
+        eye.setAttribute('aria-pressed', on);
+        return;
+      }
       const b = e.target.closest && e.target.closest('[data-lj]');
       if (!b) return;
       e.preventDefault();

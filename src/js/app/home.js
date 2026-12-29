@@ -126,6 +126,7 @@ let homeTab = Saved.get('gn2-tab') || 'play';
 if (!['play', 'new', 'stats', 'people'].includes(homeTab)) homeTab = 'play';
 ui.roomF = Visit.get('gn-roomf') || null;
 function setTab(t) {
+  ui.playWith = '';
   homeTab = t;
   Saved.set('gn2-tab', t);
 }
@@ -146,8 +147,7 @@ const agoS = ts => {
 function homeTiles(keys, tile) {
   return `<div class="tiles3">${keys.map(tile).join('')}</div>`;
 }
-const GN_LAVI_WAVE =
-  'gi/0591ca44139707.webp?v=1'; /* toon Lavi home picture (Dec 15). lavi3d-p1: 3D Lavi. Cat model by JonasDichelle (Blend Swap 18519), CC-BY */
+const GN_LAVI_WAVE = 'gi/0591ca44139707.webp?v=1'; // the 3D Lavi on the home screen. Cat model by JonasDichelle (Blend Swap 18519), CC-BY
 /* helpers: new home layout, avatar menu, new-player welcome. No partner names on home. */
 const GNI = {
   play: '<svg class="gnli" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -543,7 +543,7 @@ function oldgRow(x, btn) {
 /* the list behind the Older games button */
 function oldgFold(L, H, bots) {
   if (practice || !ui.oldgOpen || !(L.length + H.length + bots.length)) return '';
-  let h = `<section class="hc-old"><h2>Older games</h2><p>Nobody has played these in over a day. Tap one to pick it up again.</p>`;
+  let h = `<section class="hc-old"><h2>Older games</h2><p>Not played in over a day.</p>`;
   if (L.length)
     h += `<div class="gnlist oldgl">${L.map(x => oldgRow(x, `<button class="rb2 ghost" data-oldgh="${x.g.id}">Hide</button>`)).join('')}</div>`;
   if (bots.length)
@@ -579,10 +579,62 @@ document.addEventListener(
 (() => {
   const st = document.createElement('style');
   st.id = 'oldg-css';
-  st.textContent =
-    '.oldgnew{color:#E83E8C;font-weight:900}.gnup .oldgnew{color:#FF7DB8}' +
-    '.oldgf{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:12px 16px;min-height:60px;border:1.5px dashed var(--gn-line,#ddd);border-radius:18px;background:rgba(255,255,255,.55);color:var(--ink);font:inherit;text-align:left;cursor:pointer}' +
-    '.oldgf .rt{flex:1;min-width:0}.oldgf b{font:800 1rem var(--body);display:flex;align-items:center;gap:6px}.oldgf small{font:700 .84rem var(--body);color:var(--gn-sub);display:block}' +
-    '.oldgf i{font-style:normal;font:900 1.4rem var(--body);color:var(--gn-sub);width:28px;text-align:center}.oldgl{margin-top:8px}.oldgl .gnrow{opacity:.8}.oldgsh{display:block;margin:10px auto 0}';
+  st.textContent = `
+      .oldgnew {
+        color: #e83e8c;
+        font-weight: 900;
+      }
+      .gnup .oldgnew {
+        color: #ff7db8;
+      }
+      .oldgf {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 14px 0 0;
+        padding: 12px 16px;
+        min-height: 60px;
+        border: 1.5px dashed var(--gn-line, #ddd);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.55);
+        color: var(--ink);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .oldgf .rt {
+        flex: 1;
+        min-width: 0;
+      }
+      .oldgf b {
+        font: 800 1rem var(--body);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .oldgf small {
+        font: 700 0.84rem var(--body);
+        color: var(--gn-sub);
+        display: block;
+      }
+      .oldgf i {
+        font-style: normal;
+        font: 900 1.4rem var(--body);
+        color: var(--gn-sub);
+        width: 28px;
+        text-align: center;
+      }
+      .oldgl {
+        margin-top: 8px;
+      }
+      .oldgl .gnrow {
+        opacity: 0.8;
+      }
+      .oldgsh {
+        display: block;
+        margin: 10px auto 0;
+      }
+    `;
   (document.head || document.documentElement).appendChild(st);
 })();

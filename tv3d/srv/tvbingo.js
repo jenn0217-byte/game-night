@@ -1,10 +1,15 @@
 /* Made by tools/one-phone-rules.js from server/games/tvbingo.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Bingo on the TV, 2-5 players. Same cards and win patterns as the phone Bingo (any line, four corners
 // big X, blackout). The TV is the caller: it draws a ball every few seconds and says it out loud. Everyone daubs their own card
 // on their phone (or turns on auto-daub) and taps BINGO when the pattern is done. Everyone who calls BINGO on the same ball
 // shares that game (like a bingo hall splitting the pot). First to 1, 2 or 3 bingos (host picks) wins; reaching it together is a tie.
 'use strict';
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
 const PATS = { line: 'Any line', corners: 'Four corners', x: 'Big X', full: 'Blackout' };
 const SPEEDS = { slow: 8000, normal: 6000, fast: 4500 };
 const CHECK_MS = 2500,
@@ -154,7 +159,7 @@ function end(st, ctx) {
   const w = best.length === 1 ? best[0] : 'tie';
   const sum =
     w === 'tie'
-      ? `${best.map(nm).join(' and ')} tie with ${top} bingo${top === 1 ? '' : 's'}`
+      ? `${andList(best.map(nm))} tie with ${top} bingo${top === 1 ? '' : 's'}`
       : `${nm(w)} wins with ${top} bingo${top === 1 ? '' : 's'}`;
   const hl = [];
   const f = P.filter(s => st.fast[s]).sort((a, b) => st.fast[a] - st.fast[b])[0];

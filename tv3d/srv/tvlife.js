@@ -1,9 +1,14 @@
 /* Made by tools/one-phone-rules.js from server/games/tvlife.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},process={env:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The Game of Life on the TV, 2 to 6 players. Same board, spaces, careers, salaries, houses and rules as the phone game
 // (G.life in the phone app), widened from 2 players to everyone at the table. The TV shows the board, the wheel and every car
 // each phone is your own controller: flick the wheel, pick careers, salary, houses, stock and insurance.
 'use strict';
+const andList = (function(){var module={exports:{}};
+/* "Ann, Ben and Mom": names in a sentence, for any number of players */
+module.exports = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+
+;return module.exports})();
 const SP = [
   '$-5|Buy textbooks',
   'L|Make the dean’s list',
@@ -278,7 +283,7 @@ function end(st, ctx) {
     second = sorted[1] ? sc[sorted[1]] : 0;
   const summary =
     w === 'tie'
-      ? `${best.map(q => ctx.names[q]).join(' and ')} tie at ${money(top)}`
+      ? `${andList(best.map(q => ctx.names[q]))} tie at ${money(top)}`
       : `${ctx.names[w]} retires richest with ${money(top)}, ${money(top - second)} ahead`;
   const hl = [],
     most = (f, t, fmt) => {

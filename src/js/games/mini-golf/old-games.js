@@ -1183,7 +1183,7 @@ const GOLF1 = {
       hi = Math.min(g.hole, N - 1),
       H = HOLES[hi];
     if (!act)
-      return `${head('Mini Golf')}${winBanner(g, `, ${Math.min(tot('p1'), tot('p2'))} to ${Math.max(tot('p1'), tot('p2'))}`)}${golfCard(g, 'gsum')}${doneRow(g)}`;
+      return `${head('Mini Golf')}${winBanner(g, ` ${Math.min(tot('p1'), tot('p2'))} to ${Math.max(tot('p1'), tot('p2'))}`)}${golfCard(g, 'gsum')}${doneRow(g)}`;
     const sr = `Hole ${hi + 1} of ${N}, par ${H.par}. ${can ? `Your putt, stroke ${(g.strokes[me] || 0) + 1}. Pull back and release.` : g.holed[me] ? 'You’re in. Waiting on ' + nm(other(me)) + '.' : nm(g.turn) + ' is putting.'}`;
     return `${head('Mini Golf')}<p class="sr-only" role="status">${sr}</p><div class="cvwrap gwrap bleed" id="cv-host"></div>${golfCard(g, 'scard')}`;
   },
@@ -1212,28 +1212,7 @@ const GOLF1 = {
   holes() {
     return HOLES;
   },
-  trace(hole, x, y, vx, vy) {
-    const s = golfSim(hole, x, y, vx, vy, 0);
-    const out = [];
-    let n = 0;
-    while (!s.done && n++ < 600) {
-      s.step(1 / 60);
-      if (n % 6 === 0)
-        out.push([+s.t.toFixed(2), +s.b.x.toFixed(1), +s.b.y.toFixed(1), +Math.hypot(s.b.vx, s.b.vy).toFixed(1)]);
-    }
-    return out;
-  },
-  determinism() {
-    const runs = [[1 / 60], [1 / 120], [0.0137, 0.0163, 0.009], [0.05, 0.016, 0.033], [1 / 90]].map(dts => {
-      const s = golfSim(1, 25, 140, 120.5, -165.3, 0);
-      let i = 0,
-        n = 0;
-      while (!s.done && n++ < 5000) s.step(dts[i++ % dts.length]);
-      return [+s.b.x.toFixed(4), +s.b.y.toFixed(4), s.inCup];
-    });
-    const ref = JSON.stringify(runs[0]);
-    return { same: runs.every(r => JSON.stringify(r) === ref), runs };
-  },
+
   probe(hole, x, y, vx, vy, mp) {
     const s = golfSim(hole, x, y, +vx.toFixed(3), +vy.toFixed(3), mp || 0);
     let n = 0;
@@ -1724,8 +1703,8 @@ const GOLF1 = {
             uy = dy / len,
             dl = 4 + pw * 36;
           circ(c, b[0], b[1], 3.6 + pw * 1.6, 'rgba(255,255,255,.22)');
-          /* power color: white, then yellow, then red near full, pulsing at max */ const pc =
-              pw < 0.55 ? [255, 255, 255] : pw < 0.85 ? [255, 214, 10] : [255, 69, 58],
+          // power color: white, then yellow, then red near full, pulsing at max
+          const pc = pw < 0.55 ? [255, 255, 255] : pw < 0.85 ? [255, 214, 10] : [255, 69, 58],
             pul = pw > 0.96 ? 1 + 0.18 * Math.sin(performance.now() / 60) : 1;
           for (let k = 4; k < dl; k += 2.5) {
             const a = 1 - 0.45 * (k / dl);

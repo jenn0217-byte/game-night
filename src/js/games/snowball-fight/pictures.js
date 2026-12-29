@@ -30,16 +30,19 @@ function sfKidArt(c, col, pose, back) {
   c.rotate(lean);
   c.lineCap = 'round';
   c.lineJoin = 'round';
-  /* soles */ E(3.2 + walk * 1.4, -0.5 - (walk > 0 ? 1 : 0), 2.9, 0.7, '#1B1540');
+  // soles
+  E(3.2 + walk * 1.4, -0.5 - (walk > 0 ? 1 : 0), 2.9, 0.7, '#1B1540');
   E(-2.6 - walk * 1.4, -0.35 - (walk < 0 ? 1 : 0), 3, 0.75, '#1B1540');
-  /* outline on the coat */ c.globalAlpha = 0.5;
+  // outline on the coat
+  c.globalAlpha = 0.5;
   c.strokeStyle = dk;
   c.lineWidth = 0.5;
   c.beginPath();
   c.ellipse(0, -11.8 + bob, 8.7, 9.1, 0, -0.1 * PI, 1.1 * PI);
   c.stroke();
   c.globalAlpha = 1;
-  /* hem band */ c.globalAlpha = 0.55;
+  // hem band
+  c.globalAlpha = 0.55;
   c.strokeStyle = lt;
   c.lineWidth = 1;
   c.beginPath();
@@ -91,7 +94,8 @@ function sfKidArt(c, col, pose, back) {
     });
   };
   if (back) {
-    /* hood outline + knit band */ c.globalAlpha = 0.42;
+    // hood outline + knit band
+    c.globalAlpha = 0.42;
     c.strokeStyle = dk;
     c.lineWidth = 0.5;
     c.beginPath();
@@ -104,7 +108,8 @@ function sfKidArt(c, col, pose, back) {
     c.ellipse(0, -22.6 + bob, 8, 3, 0, 0.1 * PI, 0.9 * PI);
     c.stroke();
     c.globalAlpha = 1;
-    /* seam down the back */ c.globalAlpha = 0.4;
+    // seam down the back
+    c.globalAlpha = 0.4;
     c.strokeStyle = dk;
     c.lineWidth = 0.35;
     c.beginPath();
@@ -112,7 +117,8 @@ function sfKidArt(c, col, pose, back) {
     c.lineTo(0.3, -4.4 + bob);
     c.stroke();
     c.globalAlpha = 1;
-    /* the other arm */ if (pose !== 'th') {
+    // the other arm
+    if (pose !== 'th') {
       c.strokeStyle = md;
       c.lineWidth = 4.2;
       c.beginPath();
@@ -129,7 +135,8 @@ function sfKidArt(c, col, pose, back) {
     ]);
     wrap(0, -16.2, 6.7, 2.1);
   } else {
-    /* cap outline + knit band */ c.globalAlpha = 0.42;
+    // cap outline + knit band
+    c.globalAlpha = 0.42;
     c.strokeStyle = dk;
     c.lineWidth = 0.5;
     c.beginPath();
@@ -145,8 +152,10 @@ function sfKidArt(c, col, pose, back) {
     c.stroke();
     c.lineCap = 'round';
     c.globalAlpha = 1;
-    /* hair at the back of the cap */ E(5.7, -21.8 + bob, 1.5, 2.8, '#7A4A2A', -0.2);
-    /* pocket */ c.globalAlpha = 0.5;
+    // hair at the back of the cap
+    E(5.7, -21.8 + bob, 1.5, 2.8, '#7A4A2A', -0.2);
+    // pocket
+    c.globalAlpha = 0.5;
     c.strokeStyle = dk;
     c.lineWidth = 0.38;
     c.beginPath();
@@ -210,7 +219,8 @@ function sfBg() {
   sfLand(c, S.sc, S.ox, S.oy);
   c.lineCap = 'round';
   const mid = (x, y) => Math.abs(x / SF.W + y / SF.H - 1);
-  /* little mounds */ for (let i = 0; i < 26; i++) {
+  // little mounds
+  for (let i = 0; i < 26; i++) {
     const x = 6 + sfRand(i + 11e4) * 148,
       y = 8 + sfRand(i + 12e4) * 78,
       w = 1.4 + sfRand(i + 13e4) * 1.6;
@@ -224,7 +234,8 @@ function sfBg() {
     c.ellipse(x, y, w, w * 0.36, 0, Math.PI, 0);
     c.fill();
   }
-  /* frozen pond along the middle line */ c.save();
+  // frozen pond along the middle line
+  c.save();
   c.translate(80, 45);
   c.rotate(-0.512);
   const pond = k => {
@@ -317,7 +328,8 @@ function sfBg() {
     c.fill();
   });
   c.restore();
-  /* dry grass poking through */ for (let i = 0; i < 54; i++) {
+  // dry grass poking through
+  for (let i = 0; i < 54; i++) {
     const x = 4 + sfRand(i + 21e4) * 152,
       y = 7 + sfRand(i + 22e4) * 80;
     if (mid(x, y) < 0.1 || sfInFort(x, y, 7)) continue;
@@ -334,7 +346,8 @@ function sfBg() {
     c.ellipse(x + 0.25, y + 0.05, 0.8, 0.24, 0, 0, 7);
     c.fill();
   }
-  /* tracks: a rabbit by the bottom edge, sled runners leaving the corner */ c.fillStyle = 'rgba(120,150,195,.5)';
+  // tracks: a rabbit by the bottom edge, sled runners leaving the corner
+  c.fillStyle = 'rgba(120,150,195,.5)';
   for (let i = 0; i < 15; i++) {
     const u = i / 14,
       x = 58 + u * 42,
@@ -689,8 +702,8 @@ function sfSprite(col, pose, back) {
   cv.width = Math.ceil(46 * ppl);
   cv.height = Math.ceil(42 * ppl);
   const c = cv.getContext('2d');
-  /* tint layer: the white parka, hat and scarf multiplied by the team colour */ const tc =
-    document.createElement('canvas');
+  // tint layer: the white parka, hat and scarf multiplied by the team colour
+  const tc = document.createElement('canvas');
   tc.width = A.w;
   tc.height = A.h;
   const t = tc.getContext('2d');
@@ -741,7 +754,8 @@ function sfFortSprite(P, cx, cy) {
   cv.height = Math.ceil(26 * ppl);
   const c = cv.getContext('2d');
   c.scale(ppl, ppl);
-  /* my fort is seen from inside (wall on the far side), theirs from outside */ const mine = cx > 80,
+  // my fort is seen from inside (wall on the far side), theirs from outside
+  const mine = cx > 80,
     A = SFA.p[mine ? 'fort-back' : 'fort-front'],
     w = 31,
     h = (w * A.h) / A.w,

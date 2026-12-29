@@ -1,0 +1,2 @@
+games/kart-dash/more-tracks/tracks-5-to-8
+games/kart-dash/more-tracks/sugar-cup-tracks

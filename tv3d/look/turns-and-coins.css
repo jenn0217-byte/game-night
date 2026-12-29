@@ -874,3 +874,22 @@ html.tv .plx-hero .pill {
   font-weight: 700 !important;
   box-shadow: 0 0.3rem 1rem rgba(176, 74, 122, 0.25) !important;
 }
+
+/* 4th place and on: coins inside the name tag */
+html.tv .over.pod .prc .coins-c {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.2rem;
+  padding: 0.1rem 0.7rem 0.1rem 0.4rem;
+  border-radius: 2rem;
+  background: #fff3d6;
+}
+html.tv .over.pod .prc .coins-c .coins-coin {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+html.tv .over.pod .prc .coins-c b {
+  font-size: 1.5rem;
+  color: #2a2d3a;
+}

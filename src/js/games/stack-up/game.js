@@ -117,18 +117,12 @@ function drawCity(c, H, up) {
   if (!K) return;
   K.how =
     'Tap to drop the sliding slab. Whatever hangs over is sliced off and falls. Land it perfectly to keep its size. How tall can you go?';
-  K.rules = [
-    'Tallest tower wins',
-    'Tap to drop the slab. Slabs come from alternating sides.',
-    'The part hanging over is sliced off, so the slabs shrink.',
-    'A perfect drop keeps the full size and scores a bonus.',
-  ];
-  K.init = function (S) {
+  K.initTower = function (S) {
     S.b = [{ x: 0, z: 0, w: 30, d: 30 }];
     S.ax = 1;
     S.mv = { x: -34, z: 0, w: 30, d: 30, dir: 1, sp: 34 };
     S.cam = 0;
-    S.hue = 330 + S.rnd() * 14; /* pink to peach */
+    S.hue = 330 + S.rnd() * 14; // pink to peach
     S.chop = [];
     S.perf = [];
     S.score = 0;

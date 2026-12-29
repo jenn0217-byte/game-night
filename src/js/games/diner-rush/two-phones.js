@@ -88,7 +88,8 @@ const netIn = (S, d) => {
     fresh = !d.bye && Math.abs(Date.now() - d.at) < 8000;
   if (N.role === 'host') {
     if (d.host) {
-      /* we both started one: p2 gives way and joins p1 */ if (fresh && S.phase === 'lobby' && me === 'p2') {
+      // we both started one: p2 gives way and joins p1
+      if (fresh && S.phase === 'lobby' && me === 'p2') {
         N.role = 'guest';
         if (ARS.dn) ARS.dn.role = 'guest';
         S.meI = 1;
@@ -251,14 +252,12 @@ const netStop = S => {
   }
   S.net = null;
 };
-{
-  const dp0 = window.dnPop;
-  window.dnPop = (S, s, x, y, col, big) => {
-    dp0(S, s, x, y, col, big);
-    const N = S.net;
-    if (N && N.role === 'host') {
-      N.pl.push({ n: ++N.pn, s, x, y, col: col || null, big: big ? 1 : 0 });
-      if (N.pl.length > 10) N.pl.shift();
-    }
-  };
-}
+
+window.dnPopForBoth = (S, s, x, y, col, big) => {
+  window.dnPopOne(S, s, x, y, col, big);
+  const N = S.net;
+  if (N && N.role === 'host') {
+    N.pl.push({ n: ++N.pn, s, x, y, col: col || null, big: big ? 1 : 0 });
+    if (N.pl.length > 10) N.pl.shift();
+  }
+};

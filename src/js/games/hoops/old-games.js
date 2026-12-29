@@ -813,11 +813,10 @@ const HOOPS1 = {
     },
     launch(st, sh) {
       const o = hoopOutcome(sh, st.streak);
-      HOOPS1._last = o;
+
       o.p = sh.p;
       o.aX = Math.abs(o.X);
-      st.lastKind = o.kind;
-      st.lastWhy = o.why;
+
       hoopHintDone();
       const T = Math.max(1, Math.min(1.2, 1.2 - (0.2 * (sh.p - 0.8)) / 0.7));
       st.shots++;
@@ -1230,9 +1229,9 @@ const HOOPS1 = {
         else caps.push(['Waiting for opponent...', capY, 'rgba(17,17,20,.72)', '#fff']);
       } else {
         const w = g.winner;
-        if (w === 'tie') caps.push(['Tie game', capY, '#FFFFFF', '#111', 1]);
+        if (w === 'tie') caps.push(['It’s a tie!', capY, '#FFFFFF', '#111', 1]);
         else if (w === me) caps.push(['You won!', capY, '#DB3A85', '#fff', 1]);
-        else caps.push(['You lost', capY, '#FF3B30', '#fff', 1]);
+        else caps.push([nameOf(g.winner) + ' won!', capY, '#FF3B30', '#fff', 1]);
       }
       const capKey = caps.map(k => k[0]).join('|');
       if (capKey !== st.capKey) {

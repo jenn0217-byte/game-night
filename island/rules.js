@@ -966,626 +966,541 @@
   function coinsLeft(st) {
     return Math.max(0, tokens(st));
   }
+  // what each kind of change does to the island; false means it is refused
+  const CHANGES = {
+    catch(st, op, day) {
+      // fish, bug, shell, fruit, flower into the shared basket + book
+      const it = { u: op.u || op.id, t: op.t, id: op.it, size: op.size || 0, col: op.col || null, by: op.by };
+      if (st.bag.length >= BAGMAX) {
+        return false;
+      }
+      if (op.gh) {
+        if (st.ghd === day || !projOf(st, 'greenhouse').done) {
+          return false;
+        }
+        st.ghd = day;
+      }
+      if (op.t === 'fossil') {
+        const D = (st.dug = st.dug || {});
+        if ((D[day] || []).includes(op.di)) {
+          return false;
+        }
+        (D[day] = D[day] || []).push(op.di);
+        st.book.fossil = st.book.fossil || {};
+      }
+      if (op.t === 'gem') {
+        const G2 = (st.gems = st.gems || {});
+        if ((G2[day] || []).includes(op.gi)) {
+          return false;
+        }
+        (G2[day] = G2[day] || []).push(op.gi);
+        st.book.gem = st.book.gem || {};
+      }
+      if (op.t === 'star') {
+        const S2 = (st.stars = st.stars || {});
+        if ((S2[day] || []).includes(op.si)) {
+          return false;
+        }
+        (S2[day] = S2[day] || []).push(op.si);
+      }
+      st.bag.push(it);
+      bump(st, op.t);
+      const bk = op.t === 'fruit' ? null : st.book[op.t];
+      const key = op.t === 'flower' ? op.it + ':' + (op.col || '') : op.it;
+      if (bk) {
+        const e = bk[key];
+        if (!e) {
+          bk[key] = { by: op.by, at: op.at, size: op.size || 0, n: 1 };
+          wgProg(st, day, 'newkind', 1);
+        } else {
+          e.n = (e.n || 1) + 1;
+          if ((op.size || 0) > (e.size || 0)) {
+            e.size = op.size;
+            e.best = op.by;
+          }
+        }
+      }
+      if (op.t === 'shell' && op.si != null && op.t !== 'star') (st.shells[day] = st.shells[day] || []).push(op.si);
+      if (op.t === 'fruit' && op.tree != null) st.trees[op.tree] = day;
+      taskProg(st, day, op.t === 'flower' ? 'pick' : op.t === 'fossil' ? 'dig' : op.t, 1, op.by);
+      wgProg(st, day, op.t, 1);
+      {
+        const ev = eventFor(day);
+        if (ev && ev.k === op.t) {
+          const E2 = ((st.ev = st.ev || {})[day] = (st.ev || {})[day] || {});
+          E2[op.by] = ev.k === 'fish' ? Math.max(E2[op.by] || 0, op.size || 0) : (E2[op.by] || 0) + 1;
+        }
+      }
+    },
+    sell(st, op, day) {
+      let n = 0,
+        c = 0;
+      for (const u of op.us || []) {
+        const i = st.bag.findIndex(x => x.u === u);
+        if (i >= 0) {
+          n += val(st.bag[i]);
+          c++;
+          st.bag.splice(i, 1);
+        }
+      }
+      op.paid = pay(st, op.by, n, op.at, day);
+      bump(st, 'earned', op.paid);
+      taskProg(st, day, 'sell', c, op.by);
+      bump(st, 'sold', c);
+      wgProg(st, day, 'sold', c);
+      if (!c) return false;
+    },
+    buy(st, op, day) {
+      const F = byId(FURN, op.it);
+      const pr = F ? F[3] : 0;
+      if (!F || (F[9] && rating(st).n < F[9])) {
+        return false;
+      }
+      ledger(st, op.by, -pr, op.at, day);
+      st.store.push({ u: op.u || op.id, it: op.it, col: op.col || F[5] || null, by: op.by });
+    },
+    free(st, op) {
+      st.store.push({ u: op.u || op.id, it: op.it, col: op.col || null, by: op.by });
+    },
+    place(st, op) {
+      let p = st.placed.find(x => x.u === op.u);
+      if (!p) {
+        const i = st.store.findIndex(x => x.u === op.u);
+        if (i < 0) {
+          return false;
+        }
+        p = st.store.splice(i, 1)[0];
+        st.placed.push(p);
+      }
+      Object.assign(p, { x: +op.x || 0, z: +op.z || 0, r: (op.r | 0) & 3, y: +op.y || 0, by2: op.by });
+      if (op.a != null) p.a = (op.a | 0) & 7;
+      else delete p.a;
+    },
+    oplace(st, op) {
+      st.out = st.out || [];
+      const F0 = byId(FURN, (st.out.find(x => x.u === op.u) || st.store.find(x => x.u === op.u) || {}).it);
+      if (!F0 || F0[7] !== 'out') {
+        return false;
+      }
+      let p = st.out.find(x => x.u === op.u);
+      if (!p) {
+        const i = st.store.findIndex(x => x.u === op.u);
+        p = st.store.splice(i, 1)[0];
+        st.out.push(p);
+      }
+      Object.assign(p, { x: +op.x || 0, z: +op.z || 0, r: (op.r | 0) & 3, y: +op.y || 0, by2: op.by });
+      if (op.a != null) p.a = (op.a | 0) & 7;
+      else delete p.a;
+    },
+    oputaway(st, op) {
+      st.out = st.out || [];
+      const i = st.out.findIndex(x => x.u === op.u);
+      if (i < 0) {
+        return false;
+      }
+      st.store.push(st.out.splice(i, 1)[0]);
+    },
+    mat(st, op, day) {
+      st.mats = st.mats || { wood: 0, stone: 0 };
+      st.matd = st.matd || {};
+      const D = (st.matd[day] = st.matd[day] || {});
+      if (!byId(MATS, op.m) || D[op.key]) {
+        return false;
+      }
+      D[op.key] = 1;
+      st.mats[op.m] = (st.mats[op.m] || 0) + Math.max(1, Math.min(3, op.n | 0 || 1));
+      for (const k of Object.keys(st.matd)) if (k < prevDay(day)) delete st.matd[k];
+    },
+    build(st, op, day) {
+      const D = byId(PROJ, op.p);
+      st.proj = st.proj || {};
+      st.mats = st.mats || { wood: 0, stone: 0 };
+      const P = (st.proj[op.p] = st.proj[op.p] || { s: 0, w: 0, t: 0, by: {}, d: '' });
+      if (!D || P.s >= D[4].length || (D[3] && !projOf(st, D[3]).done) || P.d === day) {
+        return false;
+      }
+      const S = D[4][P.s];
+      const w = Math.min(st.mats.wood, S[0] - P.w),
+        t = Math.min(st.mats.stone, S[1] - P.t);
+      if (w <= 0 && t <= 0) {
+        return false;
+      }
+      st.mats.wood -= w;
+      st.mats.stone -= t;
+      P.w += w;
+      P.t += t;
+      P.by[op.by] = (P.by[op.by] || 0) + w + t;
+      if (P.w >= S[0] && P.t >= S[1]) {
+        P.s++;
+        P.w = 0;
+        P.t = 0;
+        P.d = day;
+      }
+    },
+    starprize(st, op, day) {
+      const Z = STARPRIZE[op.n];
+      st.starp = st.starp || {};
+      if (!Z || st.starp[op.n] || rating(st).n < op.n) {
+        return false;
+      }
+      st.starp[op.n] = 1;
+      ledger(st, op.by, Z[0], op.at, day);
+      st.store.push({ u: 'sp' + op.n, it: Z[1], col: (byId(FURN, Z[1]) || [])[5] || null, by: op.by });
+    },
+    picnic(st, op, day) {
+      wgProg(st, day, 'picnic', 1);
+      st.pic = st.pic || {};
+      const D = (st.pic[day] = st.pic[day] || {});
+      if (D[op.by]) {
+        return false;
+      }
+      const i = st.bag.findIndex(x => x.t === 'fruit');
+      if (i < 0) {
+        return false;
+      }
+      st.bag.splice(i, 1);
+      D[op.by] = 1;
+      pay(st, op.by, 15, op.at, day);
+      for (const k of Object.keys(st.pic)) if (k < prevDay(day)) delete st.pic[k];
+    },
+    putaway(st, op) {
+      const i = st.placed.findIndex(x => x.u === op.u);
+      if (i < 0) {
+        return false;
+      }
+      st.store.push(st.placed.splice(i, 1)[0]);
+    },
+    recolor(st, op) {
+      const p = st.placed.find(x => x.u === op.u) || st.store.find(x => x.u === op.u);
+      if (p) p.col = op.col;
+      else return false;
+    },
+    wall(st, op, day) {
+      const L = op.k === 'wall' ? WALLS : FLOORS,
+        W = byId(L, op.it);
+      if (!W) {
+        return false;
+      }
+      if (!st.owned[op.it]) {
+        ledger(st, op.by, -W[4], op.at, day);
+        st.owned[op.it] = 1;
+      }
+      st[op.k + (op.room === 2 ? '2' : op.room === 3 ? '3' : '')] = op.it;
+    },
+    ext(st, op) {
+      const L = EXT[op.part];
+      if (!L || !L.includes(op.col)) {
+        return false;
+      }
+      st.ext = st.ext || {};
+      st.ext[op.part] = op.col;
+    },
+    unlock(st, op, day) {
+      const U = byId(UNLOCKS, op.it);
+      if (!U || st.unl[op.it]) {
+        return false;
+      }
+      ledger(st, op.by, -U[2], op.at, day);
+      st.unl[op.it] = { by: op.by, at: op.at };
+      if (op.it === 'room2')
+        st.placed.push(
+          { u: 'r2bed', it: 'bedsingle', x: ROOM2X + 1.6, z: -1.55, r: 0, y: 0, col: '#f08bb4', by: op.by },
+          { u: 'r2side', it: 'side', x: ROOM2X + 0.55, z: -2.25, r: 0, y: 0, by: op.by },
+          { u: 'r2lamp', it: 'tablelamp', x: ROOM2X + 0.55, z: -2.25, r: 0, y: 0.45 * 1.05, by: op.by },
+          { u: 'r2plant', it: 'plant', x: ROOM2X + 2.6, z: -2.3, r: 0, y: 0, by: op.by },
+          { u: 'r2draw', it: 'sidedrawers', x: ROOM2X - 1.5, z: -2.3, r: 0, y: 0, by: op.by },
+          { u: 'r2rug', it: 'ruground', x: ROOM2X - 0.2, z: 0.3, r: 0, y: 0, by: op.by },
+          { u: 'r2cat', it: 'catbed', x: ROOM2X + 2.3, z: 1.5, r: 0, y: 0, by: op.by },
+        );
+      // the bedroom comes furnished
+    },
+    trick(st, op, day) {
+      if (!byId(TRICKS, op.a)) {
+        return false;
+      }
+      const T = (st.tricks = st.tricks || {});
+      const e = (T[op.a] = T[op.a] || { n: op.a === 'sit' ? TRICK_N : 0, d: [] });
+      if (e.n >= TRICK_N) {
+        bump(st, 'trick');
+        return;
+      }
+      if (e.d.includes(day)) {
+        return false;
+      }
+      e.d.push(day);
+      e.n++;
+      if (e.d.length > 4) e.d.shift();
+    },
+    seeds(st, op, day) {
+      const F = byId(FLOWERS, op.it);
+      if (!F) {
+        return false;
+      }
+      ledger(st, op.by, -SEED_PRICE, op.at, day);
+      st.seeds[op.it] = (st.seeds[op.it] || 0) + 3;
+    },
+    plant(st, op, day) {
+      if (st.plots[op.p] || !(st.seeds[op.it] > 0)) {
+        return false;
+      }
+      st.seeds[op.it]--;
+      const F = byId(FLOWERS, op.it);
+      st.plots[op.p] = { f: op.it, col: op.col || F[3][0], d: day, w: [], by: op.by };
+      taskProg(st, day, 'plant', 1, op.by);
+    },
+    grow(st, op, day) {
+      if (st.plots[op.p]) {
+        return false;
+      }
+      st.plots[op.p] = { f: op.it, col: op.col, d: day, w: [day], by: 'garden', mix: 1 };
+    },
+    water(st, op, day) {
+      const P = st.plots[op.p];
+      if (!P || P.w.includes(day)) {
+        return false;
+      }
+      P.w.push(day);
+      if (P.w.length > 4) P.w.shift();
+      taskProg(st, day, 'water', 1, op.by);
+    },
+    unplant(st, op) {
+      if (!st.plots[op.p]) {
+        return false;
+      }
+      delete st.plots[op.p];
+    },
+    task(st, op, day) {
+      const T = tk(st, day, op.by);
+      const t = tasksFor(day)[op.i];
+      if (!t || T.c[op.i] || T.p[op.i] < t.n) {
+        return false;
+      }
+      T.c[op.i] = 1;
+      op.paid = pay(st, op.by, t.pay, op.at, day);
+      bump(st, 'earned', op.paid);
+    },
+    lavi(st, op, day) {
+      const a = op.a;
+      if (a === 'treat') {
+        const i = st.bag.findIndex(x => x.u === op.u && x.t === 'fish');
+        if (i < 0) {
+          return false;
+        }
+        st.bag.splice(i, 1);
+      }
+      if (a === 'pet' || a === 'brush' || a === 'yarn' || a === 'treat') {
+        const L = (st.lavi[a] = st.lavi[a] || {});
+        L[day] = (L[day] || 0) + 1;
+        taskProg(st, day, a, 1, op.by);
+        bump(st, 'lavi_' + a);
+      }
+    },
+    gift(st, op, day) {
+      if (st.lavi.gift[day]) {
+        return false;
+      }
+      const g = giftFor(day);
+      st.lavi.gift[day] = op.by;
+      const e = st.book.gift[g[0]];
+      if (!e) st.book.gift[g[0]] = { by: op.by, at: op.at, n: 1 };
+      else e.n = (e.n || 1) + 1;
+    },
+    mail(st, op) {
+      // send something from the basket or storage to the other one
+      let thing = null;
+      const bi = st.bag.findIndex(x => x.u === op.u);
+      if (bi >= 0) thing = Object.assign({ from: 'bag' }, st.bag.splice(bi, 1)[0]);
+      else {
+        const si = st.store.findIndex(x => x.u === op.u);
+        if (si >= 0) thing = Object.assign({ from: 'store' }, st.store.splice(si, 1)[0]);
+      }
+      if (!thing && !op.note) {
+        return false;
+      }
+      st.mail.push({
+        u: op.id,
+        from: op.by,
+        to: op.to,
+        thing,
+        note: String(op.note || '').slice(0, 60),
+        stamp: op.stamp || 'heart',
+        at: op.at,
+        open: 0,
+      });
+      if (st.mail.length > 60) st.mail.splice(0, st.mail.length - 60);
+    },
+    open(st, op) {
+      const m = st.mail.find(x => x.u === op.u);
+      if (!m || m.open) {
+        return false;
+      }
+      m.open = 1;
+      if (m.thing) {
+        const t = Object.assign({}, m.thing);
+        const from = t.from;
+        delete t.from;
+        if (from === 'bag' && st.bag.length < BAGMAX) st.bag.push(t);
+        else st.store.push(t);
+      }
+    },
+    pouch(st, op, day) {
+      const D = (st.dug = st.dug || {});
+      const d = digsFor(
+        day,
+        Array.from({ length: op.ns || 0 }, (_, i) => i),
+      ).find(x => x.i === op.di && x.id === 'pouch');
+      if (!d || (D[day] || []).includes(op.di)) {
+        return false;
+      }
+      (D[day] = D[day] || []).push(op.di);
+      op.paid = pay(st, op.by, d.n, op.at, day);
+      bump(st, 'earned', op.paid);
+      taskProg(st, day, 'dig', 1, op.by);
+    },
+    bottle(st, op, day) {
+      const B = (st.bottle = st.bottle || {});
+      if (B[day]) {
+        return false;
+      }
+      const b = bottleFor(day, 1);
+      B[day] = op.by;
+      st.store.push({ u: op.u || op.id, it: b.gift, col: (byId(FURN, b.gift) || [])[5] || null, by: op.by });
+      (st.notes = st.notes || []).push({ day, by: op.by, note: b.note });
+      if (st.notes.length > 60) st.notes.shift();
+    },
+    wish(st, op, day) {
+      const W2 = (st.wish = st.wish || {});
+      W2[day] = (W2[day] || 0) + 1;
+    },
+    wgoal(st, op, day) {
+      const wk = weekKey(day),
+        g = goalsFor(wk)[op.i];
+      const W = (st.wk = st.wk || {})[wk];
+      if (!g || !W || W.c[op.i] || W.p[op.i] < g.n) {
+        return false;
+      }
+      W.c[op.i] = 1;
+      ledger(st, op.by, g.pay, op.at, day);
+    },
+    evprize(st, op, day) {
+      const e = eventFor(op.d),
+        E2 = (st.ev || {})[op.d];
+      st.evc = st.evc || {};
+      if (!e || !E2 || st.evc[op.d] || op.d >= day) {
+        return false;
+      }
+      st.evc[op.d] = 1;
+      const best = Math.max(...Object.values(E2));
+      for (const [who, v] of Object.entries(E2)) ledger(st, who, v === best ? 200 : 60, op.at, day);
+    },
+    tutdone(st, op, day) {
+      if (st.tut || !TUT.every(t => tutDone(st, t[0]))) {
+        return false;
+      }
+      st.tut = day;
+      ledger(st, op.by, 100, op.at, day);
+      st.store.push({ u: op.id + 'g', it: 'cattower', col: null, by: op.by });
+    },
+    tutskip(st, op, day) {
+      st.tut = st.tut || day;
+    },
+    vgive(st, op, day) {
+      const V = visitorFor(day);
+      st.vis = st.vis || {};
+      if (st.vis[day]) {
+        return false;
+      }
+      const us = (op.us || []).filter(u => st.bag.some(x => x.u === u && x.t === V.t));
+      if (us.length < V.n) {
+        return false;
+      }
+      for (const u of us.slice(0, V.n))
+        st.bag.splice(
+          st.bag.findIndex(x => x.u === u),
+          1,
+        );
+      st.vis[day] = op.by;
+      ledger(st, op.by, V.pay, op.at, day);
+      st.store.push({ u: op.id + 'v', it: V.gift, col: null, by: op.by });
+      wgProg(st, day, 'visitor', 1);
+    },
+    story(st, op, day) {
+      const S3 = STORY.find(x => x[0] === op.s);
+      st.story = st.story || {};
+      if (!S3 || st.story[op.s] || storyProg(st, op.s) < S3[3]) {
+        return false;
+      }
+      st.story[op.s] = day;
+      ledger(st, op.by, 150, op.at, day);
+    },
+    seek(st, op, day) {
+      const D = ((st.seek = st.seek || {})[day] = (st.seek || {})[day] || {});
+      D[op.by] = (D[op.by] || 0) + 1;
+      if (D[op.by] <= 3) ledger(st, op.by, 30, op.at, day);
+      wgProg(st, day, 'seek', 1);
+    },
+    race(st, op, day) {
+      const D = ((st.race = st.race || {})[day] = (st.race || {})[day] || 0);
+      st.race[day] = D + 1;
+      if (D < 3) {
+        if (op.w) ledger(st, op.w, 50, op.at, day);
+        for (const who of op.all || []) if (who !== op.w) ledger(st, who, 20, op.at, day);
+      }
+      wgProg(st, day, 'race', 1);
+    },
+    tour(st, op, day) {
+      const D = (st.tours = st.tours || {});
+      if (!D[day] || (op.n || 0) > D[day]) {
+        if (!D[day]) ledger(st, op.by, 20 + 10 * Math.max(0, Math.min(5, op.n || 0)), op.at, day);
+        D[day] = op.n || 0;
+      }
+      st.best = Math.max(st.best || 0, op.n || 0);
+    },
+    fshow(st, op, day) {
+      const F = (st.fshow = st.fshow || {});
+      const D = (F[day] = F[day] || {});
+      const fl = st.bag.find(x => x.u === op.u && x.t === 'flower');
+      if (D[op.by] || !fl) {
+        return false;
+      }
+      const rb = /^(blue|black|green)$/.test(fl.col)
+        ? 'blue'
+        : /^(purple|orange|pink)$/.test(fl.col)
+          ? 'red'
+          : 'yellow';
+      D[op.by] = { it: fl.id, col: fl.col, rb };
+      ledger(st, op.by, rb === 'blue' ? 60 : rb === 'red' ? 40 : 25, op.at, day);
+    },
+    chest(st, op, day) {
+      const C = (st.chest = st.chest || {});
+      if (C[day]) {
+        return false;
+      }
+      C[day] = op.by;
+      op.paid = ledger(st, op.by, chestFor(day).n, op.at, day);
+      bump(st, 'earned', chestFor(day).n);
+    },
+    cocoa() {},
+    sail(st, op, day) {
+      taskProg(st, day, 'sail', 1, op.by);
+    },
+    soak() {},
+  };
+  CHANGES.floor = CHANGES.wall;
+  CHANGES.emote = CHANGES.cocoa;
+  CHANGES.visit = CHANGES.cocoa;
+  CHANGES.juice = CHANGES.soak;
   // apply one change entry. Every entry: {id, by, at, day, k,...}. Returns false if it was not applied.
   function apply(st, op) {
     if (!op || !op.id || st.ids.includes(op.id)) return false;
     const day = op.day || dayKey(new Date(op.at || Date.now()));
-    let ok = true;
-    switch (op.k) {
-      case 'catch': {
-        // fish, bug, shell, fruit, flower into the shared basket + book
-        const it = { u: op.u || op.id, t: op.t, id: op.it, size: op.size || 0, col: op.col || null, by: op.by };
-        if (st.bag.length >= BAGMAX) {
-          ok = false;
-          break;
-        }
-        if (op.gh) {
-          if (st.ghd === day || !projOf(st, 'greenhouse').done) {
-            ok = false;
-            break;
-          }
-          st.ghd = day;
-        }
-        if (op.t === 'fossil') {
-          const D = (st.dug = st.dug || {});
-          if ((D[day] || []).includes(op.di)) {
-            ok = false;
-            break;
-          }
-          (D[day] = D[day] || []).push(op.di);
-          st.book.fossil = st.book.fossil || {};
-        }
-        if (op.t === 'gem') {
-          const G2 = (st.gems = st.gems || {});
-          if ((G2[day] || []).includes(op.gi)) {
-            ok = false;
-            break;
-          }
-          (G2[day] = G2[day] || []).push(op.gi);
-          st.book.gem = st.book.gem || {};
-        }
-        if (op.t === 'star') {
-          const S2 = (st.stars = st.stars || {});
-          if ((S2[day] || []).includes(op.si)) {
-            ok = false;
-            break;
-          }
-          (S2[day] = S2[day] || []).push(op.si);
-        }
-        st.bag.push(it);
-        bump(st, op.t);
-        const bk = op.t === 'fruit' ? null : st.book[op.t];
-        const key = op.t === 'flower' ? op.it + ':' + (op.col || '') : op.it;
-        if (bk) {
-          const e = bk[key];
-          if (!e) {
-            bk[key] = { by: op.by, at: op.at, size: op.size || 0, n: 1 };
-            wgProg(st, day, 'newkind', 1);
-          } else {
-            e.n = (e.n || 1) + 1;
-            if ((op.size || 0) > (e.size || 0)) {
-              e.size = op.size;
-              e.best = op.by;
-            }
-          }
-        }
-        if (op.t === 'shell' && op.si != null && op.t !== 'star') (st.shells[day] = st.shells[day] || []).push(op.si);
-        if (op.t === 'fruit' && op.tree != null) st.trees[op.tree] = day;
-        taskProg(st, day, op.t === 'flower' ? 'pick' : op.t === 'fossil' ? 'dig' : op.t, 1, op.by);
-        wgProg(st, day, op.t, 1);
-        {
-          const ev = eventFor(day);
-          if (ev && ev.k === op.t) {
-            const E2 = ((st.ev = st.ev || {})[day] = (st.ev || {})[day] || {});
-            E2[op.by] = ev.k === 'fish' ? Math.max(E2[op.by] || 0, op.size || 0) : (E2[op.by] || 0) + 1;
-          }
-        }
-        break;
-      }
-      case 'sell': {
-        let n = 0,
-          c = 0;
-        for (const u of op.us || []) {
-          const i = st.bag.findIndex(x => x.u === u);
-          if (i >= 0) {
-            n += val(st.bag[i]);
-            c++;
-            st.bag.splice(i, 1);
-          }
-        }
-        op.paid = pay(st, op.by, n, op.at, day);
-        bump(st, 'earned', op.paid);
-        taskProg(st, day, 'sell', c, op.by);
-        bump(st, 'sold', c);
-        wgProg(st, day, 'sold', c);
-        if (!c) ok = false;
-        break;
-      }
-      case 'buy': {
-        const F = byId(FURN, op.it);
-        const pr = F ? F[3] : 0;
-        if (!F || (F[9] && rating(st).n < F[9])) {
-          ok = false;
-          break;
-        }
-        ledger(st, op.by, -pr, op.at, day);
-        st.store.push({ u: op.u || op.id, it: op.it, col: op.col || F[5] || null, by: op.by });
-        break;
-      }
-      case 'free': {
-        st.store.push({ u: op.u || op.id, it: op.it, col: op.col || null, by: op.by });
-        break;
-      } // gifts and jars
-      case 'place': {
-        let p = st.placed.find(x => x.u === op.u);
-        if (!p) {
-          const i = st.store.findIndex(x => x.u === op.u);
-          if (i < 0) {
-            ok = false;
-            break;
-          }
-          p = st.store.splice(i, 1)[0];
-          st.placed.push(p);
-        }
-        Object.assign(p, { x: +op.x || 0, z: +op.z || 0, r: (op.r | 0) & 3, y: +op.y || 0, by2: op.by });
-        if (op.a != null) p.a = (op.a | 0) & 7;
-        else delete p.a;
-        break;
-      }
-      case 'oplace': {
-        st.out = st.out || [];
-        const F0 = byId(FURN, (st.out.find(x => x.u === op.u) || st.store.find(x => x.u === op.u) || {}).it);
-        if (!F0 || F0[7] !== 'out') {
-          ok = false;
-          break;
-        }
-        let p = st.out.find(x => x.u === op.u);
-        if (!p) {
-          const i = st.store.findIndex(x => x.u === op.u);
-          p = st.store.splice(i, 1)[0];
-          st.out.push(p);
-        }
-        Object.assign(p, { x: +op.x || 0, z: +op.z || 0, r: (op.r | 0) & 3, y: +op.y || 0, by2: op.by });
-        if (op.a != null) p.a = (op.a | 0) & 7;
-        else delete p.a;
-        break;
-      }
-      case 'oputaway': {
-        st.out = st.out || [];
-        const i = st.out.findIndex(x => x.u === op.u);
-        if (i < 0) {
-          ok = false;
-          break;
-        }
-        st.store.push(st.out.splice(i, 1)[0]);
-        break;
-      }
-      case 'mat': {
-        st.mats = st.mats || { wood: 0, stone: 0 };
-        st.matd = st.matd || {};
-        const D = (st.matd[day] = st.matd[day] || {});
-        if (!byId(MATS, op.m) || D[op.key]) {
-          ok = false;
-          break;
-        }
-        D[op.key] = 1;
-        st.mats[op.m] = (st.mats[op.m] || 0) + Math.max(1, Math.min(3, op.n | 0 || 1));
-        for (const k of Object.keys(st.matd)) if (k < prevDay(day)) delete st.matd[k];
-        break;
-      }
-      case 'build': {
-        const D = byId(PROJ, op.p);
-        st.proj = st.proj || {};
-        st.mats = st.mats || { wood: 0, stone: 0 };
-        const P = (st.proj[op.p] = st.proj[op.p] || { s: 0, w: 0, t: 0, by: {}, d: '' });
-        if (!D || P.s >= D[4].length || (D[3] && !projOf(st, D[3]).done) || P.d === day) {
-          ok = false;
-          break;
-        }
-        const S = D[4][P.s];
-        const w = Math.min(st.mats.wood, S[0] - P.w),
-          t = Math.min(st.mats.stone, S[1] - P.t);
-        if (w <= 0 && t <= 0) {
-          ok = false;
-          break;
-        }
-        st.mats.wood -= w;
-        st.mats.stone -= t;
-        P.w += w;
-        P.t += t;
-        P.by[op.by] = (P.by[op.by] || 0) + w + t;
-        if (P.w >= S[0] && P.t >= S[1]) {
-          P.s++;
-          P.w = 0;
-          P.t = 0;
-          P.d = day;
-        }
-        break;
-      } // one stage a day: it finishes building overnight
-      case 'starprize': {
-        const Z = STARPRIZE[op.n];
-        st.starp = st.starp || {};
-        if (!Z || st.starp[op.n] || rating(st).n < op.n) {
-          ok = false;
-          break;
-        }
-        st.starp[op.n] = 1;
-        ledger(st, op.by, Z[0], op.at, day);
-        st.store.push({ u: 'sp' + op.n, it: Z[1], col: (byId(FURN, Z[1]) || [])[5] || null, by: op.by });
-        break;
-      }
-      case 'picnic': {
-        wgProg(st, day, 'picnic', 1);
-        st.pic = st.pic || {};
-        const D = (st.pic[day] = st.pic[day] || {});
-        if (D[op.by]) {
-          ok = false;
-          break;
-        }
-        const i = st.bag.findIndex(x => x.t === 'fruit');
-        if (i < 0) {
-          ok = false;
-          break;
-        }
-        st.bag.splice(i, 1);
-        D[op.by] = 1;
-        pay(st, op.by, 15, op.at, day);
-        for (const k of Object.keys(st.pic)) if (k < prevDay(day)) delete st.pic[k];
-        break;
-      }
-      case 'putaway': {
-        const i = st.placed.findIndex(x => x.u === op.u);
-        if (i < 0) {
-          ok = false;
-          break;
-        }
-        st.store.push(st.placed.splice(i, 1)[0]);
-        break;
-      }
-      case 'recolor': {
-        const p = st.placed.find(x => x.u === op.u) || st.store.find(x => x.u === op.u);
-        if (p) p.col = op.col;
-        else ok = false;
-        break;
-      }
-      case 'wall':
-      case 'floor': {
-        const L = op.k === 'wall' ? WALLS : FLOORS,
-          W = byId(L, op.it);
-        if (!W) {
-          ok = false;
-          break;
-        }
-        if (!st.owned[op.it]) {
-          ledger(st, op.by, -W[4], op.at, day);
-          st.owned[op.it] = 1;
-        }
-        st[op.k + (op.room === 2 ? '2' : op.room === 3 ? '3' : '')] = op.it;
-        break;
-      }
-      case 'ext': {
-        const L = EXT[op.part];
-        if (!L || !L.includes(op.col)) {
-          ok = false;
-          break;
-        }
-        st.ext = st.ext || {};
-        st.ext[op.part] = op.col;
-        break;
-      } // house outside colours, free
-      case 'unlock': {
-        const U = byId(UNLOCKS, op.it);
-        if (!U || st.unl[op.it]) {
-          ok = false;
-          break;
-        }
-        ledger(st, op.by, -U[2], op.at, day);
-        st.unl[op.it] = { by: op.by, at: op.at };
-        if (op.it === 'room2')
-          st.placed.push(
-            { u: 'r2bed', it: 'bedsingle', x: ROOM2X + 1.6, z: -1.55, r: 0, y: 0, col: '#f08bb4', by: op.by },
-            { u: 'r2side', it: 'side', x: ROOM2X + 0.55, z: -2.25, r: 0, y: 0, by: op.by },
-            { u: 'r2lamp', it: 'tablelamp', x: ROOM2X + 0.55, z: -2.25, r: 0, y: 0.45 * 1.05, by: op.by },
-            { u: 'r2plant', it: 'plant', x: ROOM2X + 2.6, z: -2.3, r: 0, y: 0, by: op.by },
-            { u: 'r2draw', it: 'sidedrawers', x: ROOM2X - 1.5, z: -2.3, r: 0, y: 0, by: op.by },
-            { u: 'r2rug', it: 'ruground', x: ROOM2X - 0.2, z: 0.3, r: 0, y: 0, by: op.by },
-            { u: 'r2cat', it: 'catbed', x: ROOM2X + 2.3, z: 1.5, r: 0, y: 0, by: op.by },
-          );
-        /* the bedroom comes furnished */ break;
-      }
-      case 'trick': {
-        if (!byId(TRICKS, op.a)) {
-          ok = false;
-          break;
-        }
-        const T = (st.tricks = st.tricks || {});
-        const e = (T[op.a] = T[op.a] || { n: op.a === 'sit' ? TRICK_N : 0, d: [] });
-        if (e.n >= TRICK_N) {
-          bump(st, 'trick');
-          break;
-        }
-        if (e.d.includes(day)) {
-          ok = false;
-          break;
-        }
-        e.d.push(day);
-        e.n++;
-        if (e.d.length > 4) e.d.shift();
-        break;
-      }
-      case 'seeds': {
-        const F = byId(FLOWERS, op.it);
-        if (!F) {
-          ok = false;
-          break;
-        }
-        ledger(st, op.by, -SEED_PRICE, op.at, day);
-        st.seeds[op.it] = (st.seeds[op.it] || 0) + 3;
-        break;
-      }
-      case 'plant': {
-        if (st.plots[op.p] || !(st.seeds[op.it] > 0)) {
-          ok = false;
-          break;
-        }
-        st.seeds[op.it]--;
-        const F = byId(FLOWERS, op.it);
-        st.plots[op.p] = { f: op.it, col: op.col || F[3][0], d: day, w: [], by: op.by };
-        taskProg(st, day, 'plant', 1, op.by);
-        break;
-      }
-      case 'grow': {
-        if (st.plots[op.p]) {
-          ok = false;
-          break;
-        }
-        st.plots[op.p] = { f: op.it, col: op.col, d: day, w: [day], by: 'garden', mix: 1 };
-        break;
-      } // a new colour appears by itself
-      case 'water': {
-        const P = st.plots[op.p];
-        if (!P || P.w.includes(day)) {
-          ok = false;
-          break;
-        }
-        P.w.push(day);
-        if (P.w.length > 4) P.w.shift();
-        taskProg(st, day, 'water', 1, op.by);
-        break;
-      }
-      case 'unplant': {
-        if (!st.plots[op.p]) {
-          ok = false;
-          break;
-        }
-        delete st.plots[op.p];
-        break;
-      }
-      case 'task': {
-        const T = tk(st, day, op.by);
-        const t = tasksFor(day)[op.i];
-        if (!t || T.c[op.i] || T.p[op.i] < t.n) {
-          ok = false;
-          break;
-        }
-        T.c[op.i] = 1;
-        op.paid = pay(st, op.by, t.pay, op.at, day);
-        bump(st, 'earned', op.paid);
-        break;
-      }
-      case 'lavi': {
-        const a = op.a;
-        if (a === 'treat') {
-          const i = st.bag.findIndex(x => x.u === op.u && x.t === 'fish');
-          if (i < 0) {
-            ok = false;
-            break;
-          }
-          st.bag.splice(i, 1);
-        }
-        if (a === 'pet' || a === 'brush' || a === 'yarn' || a === 'treat') {
-          const L = (st.lavi[a] = st.lavi[a] || {});
-          L[day] = (L[day] || 0) + 1;
-          taskProg(st, day, a, 1, op.by);
-          bump(st, 'lavi_' + a);
-        }
-        break;
-      }
-      case 'gift': {
-        if (st.lavi.gift[day]) {
-          ok = false;
-          break;
-        }
-        const g = giftFor(day);
-        st.lavi.gift[day] = op.by;
-        const e = st.book.gift[g[0]];
-        if (!e) st.book.gift[g[0]] = { by: op.by, at: op.at, n: 1 };
-        else e.n = (e.n || 1) + 1;
-        break;
-      }
-      case 'mail': {
-        // send something from the basket or storage to the other one
-        let thing = null;
-        const bi = st.bag.findIndex(x => x.u === op.u);
-        if (bi >= 0) thing = Object.assign({ from: 'bag' }, st.bag.splice(bi, 1)[0]);
-        else {
-          const si = st.store.findIndex(x => x.u === op.u);
-          if (si >= 0) thing = Object.assign({ from: 'store' }, st.store.splice(si, 1)[0]);
-        }
-        if (!thing && !op.note) {
-          ok = false;
-          break;
-        }
-        st.mail.push({
-          u: op.id,
-          from: op.by,
-          to: op.to,
-          thing,
-          note: String(op.note || '').slice(0, 60),
-          stamp: op.stamp || 'heart',
-          at: op.at,
-          open: 0,
-        });
-        if (st.mail.length > 60) st.mail.splice(0, st.mail.length - 60);
-        break;
-      }
-      case 'open': {
-        const m = st.mail.find(x => x.u === op.u);
-        if (!m || m.open) {
-          ok = false;
-          break;
-        }
-        m.open = 1;
-        if (m.thing) {
-          const t = Object.assign({}, m.thing);
-          const from = t.from;
-          delete t.from;
-          if (from === 'bag' && st.bag.length < BAGMAX) st.bag.push(t);
-          else st.store.push(t);
-        }
-        break;
-      }
-      case 'pouch': {
-        const D = (st.dug = st.dug || {});
-        const d = digsFor(
-          day,
-          Array.from({ length: op.ns || 0 }, (_, i) => i),
-        ).find(x => x.i === op.di && x.id === 'pouch');
-        if (!d || (D[day] || []).includes(op.di)) {
-          ok = false;
-          break;
-        }
-        (D[day] = D[day] || []).push(op.di);
-        op.paid = pay(st, op.by, d.n, op.at, day);
-        bump(st, 'earned', op.paid);
-        taskProg(st, day, 'dig', 1, op.by);
-        break;
-      }
-      case 'bottle': {
-        const B = (st.bottle = st.bottle || {});
-        if (B[day]) {
-          ok = false;
-          break;
-        }
-        const b = bottleFor(day, 1);
-        B[day] = op.by;
-        st.store.push({ u: op.u || op.id, it: b.gift, col: (byId(FURN, b.gift) || [])[5] || null, by: op.by });
-        (st.notes = st.notes || []).push({ day, by: op.by, note: b.note });
-        if (st.notes.length > 60) st.notes.shift();
-        break;
-      }
-      case 'wish': {
-        const W2 = (st.wish = st.wish || {});
-        W2[day] = (W2[day] || 0) + 1;
-        break;
-      }
-      case 'wgoal': {
-        const wk = weekKey(day),
-          g = goalsFor(wk)[op.i];
-        const W = (st.wk = st.wk || {})[wk];
-        if (!g || !W || W.c[op.i] || W.p[op.i] < g.n) {
-          ok = false;
-          break;
-        }
-        W.c[op.i] = 1;
-        ledger(st, op.by, g.pay, op.at, day);
-        break;
-      }
-      case 'evprize': {
-        const e = eventFor(op.d),
-          E2 = (st.ev || {})[op.d];
-        st.evc = st.evc || {};
-        if (!e || !E2 || st.evc[op.d] || op.d >= day) {
-          ok = false;
-          break;
-        }
-        st.evc[op.d] = 1;
-        const best = Math.max(...Object.values(E2));
-        for (const [who, v] of Object.entries(E2)) ledger(st, who, v === best ? 200 : 60, op.at, day);
-        break;
-      }
-      case 'tutdone': {
-        if (st.tut || !TUT.every(t => tutDone(st, t[0]))) {
-          ok = false;
-          break;
-        }
-        st.tut = day;
-        ledger(st, op.by, 100, op.at, day);
-        st.store.push({ u: op.id + 'g', it: 'cattower', col: null, by: op.by });
-        break;
-      }
-      case 'tutskip': {
-        st.tut = st.tut || day;
-        break;
-      }
-      case 'vgive': {
-        const V = visitorFor(day);
-        st.vis = st.vis || {};
-        if (st.vis[day]) {
-          ok = false;
-          break;
-        }
-        const us = (op.us || []).filter(u => st.bag.some(x => x.u === u && x.t === V.t));
-        if (us.length < V.n) {
-          ok = false;
-          break;
-        }
-        for (const u of us.slice(0, V.n))
-          st.bag.splice(
-            st.bag.findIndex(x => x.u === u),
-            1,
-          );
-        st.vis[day] = op.by;
-        ledger(st, op.by, V.pay, op.at, day);
-        st.store.push({ u: op.id + 'v', it: V.gift, col: null, by: op.by });
-        wgProg(st, day, 'visitor', 1);
-        break;
-      }
-      case 'story': {
-        const S3 = STORY.find(x => x[0] === op.s);
-        st.story = st.story || {};
-        if (!S3 || st.story[op.s] || storyProg(st, op.s) < S3[3]) {
-          ok = false;
-          break;
-        }
-        st.story[op.s] = day;
-        ledger(st, op.by, 150, op.at, day);
-        break;
-      }
-      case 'seek': {
-        const D = ((st.seek = st.seek || {})[day] = (st.seek || {})[day] || {});
-        D[op.by] = (D[op.by] || 0) + 1;
-        if (D[op.by] <= 3) ledger(st, op.by, 30, op.at, day);
-        wgProg(st, day, 'seek', 1);
-        break;
-      }
-      case 'race': {
-        const D = ((st.race = st.race || {})[day] = (st.race || {})[day] || 0);
-        st.race[day] = D + 1;
-        if (D < 3) {
-          if (op.w) ledger(st, op.w, 50, op.at, day);
-          for (const who of op.all || []) if (who !== op.w) ledger(st, who, 20, op.at, day);
-        }
-        wgProg(st, day, 'race', 1);
-        break;
-      }
-      case 'tour': {
-        const D = (st.tours = st.tours || {});
-        if (!D[day] || (op.n || 0) > D[day]) {
-          if (!D[day]) ledger(st, op.by, 20 + 10 * Math.max(0, Math.min(5, op.n || 0)), op.at, day);
-          D[day] = op.n || 0;
-        }
-        st.best = Math.max(st.best || 0, op.n || 0);
-        break;
-      }
-      case 'fshow': {
-        const F = (st.fshow = st.fshow || {});
-        const D = (F[day] = F[day] || {});
-        const fl = st.bag.find(x => x.u === op.u && x.t === 'flower');
-        if (D[op.by] || !fl) {
-          ok = false;
-          break;
-        }
-        const rb = /^(blue|black|green)$/.test(fl.col)
-          ? 'blue'
-          : /^(purple|orange|pink)$/.test(fl.col)
-            ? 'red'
-            : 'yellow';
-        D[op.by] = { it: fl.id, col: fl.col, rb };
-        ledger(st, op.by, rb === 'blue' ? 60 : rb === 'red' ? 40 : 25, op.at, day);
-        break;
-      } // flower show ribbon, the flower stays in the basket
-      case 'chest': {
-        const C = (st.chest = st.chest || {});
-        if (C[day]) {
-          ok = false;
-          break;
-        }
-        C[day] = op.by;
-        op.paid = ledger(st, op.by, chestFor(day).n, op.at, day);
-        bump(st, 'earned', chestFor(day).n);
-        break;
-      } // the treasure chest in the waterfall cave, once a day
-      case 'cocoa':
-      case 'emote':
-      case 'visit':
-        break; // history only
-      case 'sail':
-        taskProg(st, day, 'sail', 1, op.by);
-        break;
-      case 'soak':
-      case 'juice':
-        break; // history only
-      default:
-        ok = false;
-    }
-    if (ok) {
-      st.ids.push(op.id);
-      if (st.ids.length > 400) st.ids.splice(0, st.ids.length - 400);
-      st.log.push({ by: op.by, k: op.k, at: op.at, t: op.t || op.it || op.a || '', n: op.size || 0 });
-      if (st.log.length > 200) st.log.splice(0, st.log.length - 200);
-    }
-    return ok;
+    const change = CHANGES[op.k];
+    if (!change || change(st, op, day) === false) return false;
+    st.ids.push(op.id);
+    if (st.ids.length > 400) st.ids.splice(0, st.ids.length - 400);
+    st.log.push({ by: op.by, k: op.k, at: op.at, t: op.t || op.it || op.a || '', n: op.size || 0 });
+    if (st.log.length > 200) st.log.splice(0, st.log.length - 200);
+    return true;
   }
   function plotStage(P, day) {
     if (!P) return -1;

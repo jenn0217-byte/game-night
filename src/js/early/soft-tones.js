@@ -1,4 +1,5 @@
-/* soft tones: square/sawtooth play as triangle */ (function () {
+// soft tones: square/sawtooth play as triangle
+(function () {
   try {
     var P = window.OscillatorNode && OscillatorNode.prototype,
       d = P && Object.getOwnPropertyDescriptor(P, 'type');

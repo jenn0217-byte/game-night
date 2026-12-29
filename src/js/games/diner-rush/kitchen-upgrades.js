@@ -325,91 +325,87 @@ window.dinerPassed = (S, k) => {
   const T = S.tab[k.i];
   if (T) T.hotT = S.t;
 };
-{
-  const cf0 = window.dinerCoffee;
-  window.dinerCoffee = (S, F, T, x, y) => {
-    const c = T && T.c,
-      want = c && c.shake && !c.shook;
-    cf0(S, F, T, x, y);
-    if (want) {
-      c.shook = 1;
-      try {
-        love(S, c, 1.5, x, y - 22);
-      } catch (e) {
-        report(e);
-      }
-      dnPop(S, 'MILKSHAKE!', x, y - 28, '#FF8FC4');
-    }
-  };
-}
-{
-  const s1 = window.dinerSigns;
-  window.dinerSigns = (c, S, L, t) => {
-    s1(c, S, L, t);
+
+window.dinerCoffee = (S, F, T, x, y) => {
+  const c = T && T.c,
+    want = c && c.shake && !c.shook;
+  window.dinerPourCoffee(S, F, T, x, y);
+  if (want) {
+    c.shook = 1;
     try {
-      const m = S.mech;
-      if (!m || S.phase !== 'play') return;
-      const blink = Math.sin(t / 160) > 0;
-      if (m === 'torch') {
-        const x = L.pod[0] - 8,
-          y = L.pod[1] + 2;
-        c.fillStyle = '#8A5A2E';
-        c.strokeStyle = OL;
-        c.lineWidth = 0.3;
-        c.fillRect(x - 1, y - 16, 2, 16);
-        c.strokeRect(x - 1, y - 16, 2, 16);
-        c.fillStyle = '#C98A4B';
-        c.fillRect(x - 2, y - 18, 4, 3);
-        if (!S.torOut) {
-          const f = 1 + Math.sin(t / 90) * 0.15;
-          c.fillStyle = '#FF8A1F';
-          c.beginPath();
-          c.ellipse(x, y - 21, 2.6 * f, 4 * f, 0, 0, 7);
-          c.fill();
-          c.fillStyle = '#FFE14A';
-          c.beginPath();
-          c.ellipse(x, y - 20.2, 1.3, 2.2, 0, 0, 7);
-          c.fill();
-        } else {
-          c.fillStyle = 'rgba(120,120,130,.6)';
-          for (let q = 0; q < 2; q++) {
-            const ph = (t / 500 + q * 0.5) % 1;
-            c.beginPath();
-            c.arc(x + q, y - 20 - ph * 6, 1.2 + ph, 0, 7);
-            c.fill();
-          }
-          if (blink) pill(c, 'Tap podium to relight', L.pod[0] + 4, L.pod[1] - 30, '#E5322B', '#fff');
-        }
-      }
-      if (m === 'flip' && S.kit.some(k => k.fl === 1) && blink)
-        pill(c, 'FLIP!', L.clip[0] + 6, L.clip[1] - 24, '#FFB347', '#2A2035');
-      if (m === 'hot')
-        S.pass.forEach((o, j) => {
-          if (!o) return;
-          const T = S.tab[o.i];
-          if (T && T.hotT != null && S.t - T.hotT < 8)
-            pill(c, 'HOT ' + Math.ceil(8 - (S.t - T.hotT)), L.pass[j][0], L.pass[j][1] - 12, '#FF7A1A', '#fff');
-        });
-      if (m === 'spot' && S.spot != null && S.tab[S.spot] && S.tab[S.spot].c) {
-        const [x, y] = L.tab[S.spot];
-        c.fillStyle = 'rgba(255,236,140,.28)';
-        c.beginPath();
-        c.moveTo(x - 3, 0);
-        c.lineTo(x + 3, 0);
-        c.lineTo(x + 16, y + 6);
-        c.lineTo(x - 16, y + 6);
-        c.closePath();
-        c.fill();
-        c.fillStyle = 'rgba(255,236,140,.35)';
-        c.beginPath();
-        c.ellipse(x, y + 2, 16, 6, 0, 0, 7);
-        c.fill();
-      }
+      love(S, c, 1.5, x, y - 22);
     } catch (e) {
       report(e);
     }
-  };
-}
+    dnPop(S, 'MILKSHAKE!', x, y - 28, '#FF8FC4');
+  }
+};
+
+window.dinerUpgradeSigns = (c, S, L, t) => {
+  window.dinerOvenSigns(c, S, L, t);
+  try {
+    const m = S.mech;
+    if (!m || S.phase !== 'play') return;
+    const blink = Math.sin(t / 160) > 0;
+    if (m === 'torch') {
+      const x = L.pod[0] - 8,
+        y = L.pod[1] + 2;
+      c.fillStyle = '#8A5A2E';
+      c.strokeStyle = OL;
+      c.lineWidth = 0.3;
+      c.fillRect(x - 1, y - 16, 2, 16);
+      c.strokeRect(x - 1, y - 16, 2, 16);
+      c.fillStyle = '#C98A4B';
+      c.fillRect(x - 2, y - 18, 4, 3);
+      if (!S.torOut) {
+        const f = 1 + Math.sin(t / 90) * 0.15;
+        c.fillStyle = '#FF8A1F';
+        c.beginPath();
+        c.ellipse(x, y - 21, 2.6 * f, 4 * f, 0, 0, 7);
+        c.fill();
+        c.fillStyle = '#FFE14A';
+        c.beginPath();
+        c.ellipse(x, y - 20.2, 1.3, 2.2, 0, 0, 7);
+        c.fill();
+      } else {
+        c.fillStyle = 'rgba(120,120,130,.6)';
+        for (let q = 0; q < 2; q++) {
+          const ph = (t / 500 + q * 0.5) % 1;
+          c.beginPath();
+          c.arc(x + q, y - 20 - ph * 6, 1.2 + ph, 0, 7);
+          c.fill();
+        }
+        if (blink) pill(c, 'Tap podium to relight', L.pod[0] + 4, L.pod[1] - 30, '#E5322B', '#fff');
+      }
+    }
+    if (m === 'flip' && S.kit.some(k => k.fl === 1) && blink)
+      pill(c, 'FLIP!', L.clip[0] + 6, L.clip[1] - 24, '#FFB347', '#2A2035');
+    if (m === 'hot')
+      S.pass.forEach((o, j) => {
+        if (!o) return;
+        const T = S.tab[o.i];
+        if (T && T.hotT != null && S.t - T.hotT < 8)
+          pill(c, 'HOT ' + Math.ceil(8 - (S.t - T.hotT)), L.pass[j][0], L.pass[j][1] - 12, '#FF7A1A', '#fff');
+      });
+    if (m === 'spot' && S.spot != null && S.tab[S.spot] && S.tab[S.spot].c) {
+      const [x, y] = L.tab[S.spot];
+      c.fillStyle = 'rgba(255,236,140,.28)';
+      c.beginPath();
+      c.moveTo(x - 3, 0);
+      c.lineTo(x + 3, 0);
+      c.lineTo(x + 16, y + 6);
+      c.lineTo(x - 16, y + 6);
+      c.closePath();
+      c.fill();
+      c.fillStyle = 'rgba(255,236,140,.35)';
+      c.beginPath();
+      c.ellipse(x, y + 2, 16, 6, 0, 0, 7);
+      c.fill();
+    }
+  } catch (e) {
+    report(e);
+  }
+};
 
 /* what each upgrade, item, guest and the gentle help do in play */
 const has = (S, e) => !!(S && S.eqs && S.eqs.includes(e));
@@ -483,15 +479,14 @@ window.dinerServeBonus = (S, T) => {
 };
 window.dinerDishRoom = (S, F) => 2 + (((F && F.up) || (S && S.up) || {}).clear || 0);
 /* a bigger bus tub also means dirty plates take less room in your hands */
-{
-  const ld0 = window.dinerLoad;
-  window.dinerLoad = F => {
-    const n = ld0(F),
-      cl = window.dinerClearLevel || 0;
-    if (!cl || !F || !F.dish) return n;
-    return n - F.dish + Math.ceil(F.dish / (1 + cl));
-  };
-}
+
+window.dinerLoad = F => {
+  const n = window.dinerTrayLoad(F),
+    cl = window.dinerClearLevel || 0;
+  if (!cl || !F || !F.dish) return n;
+  return n - F.dish + Math.ceil(F.dish / (1 + cl));
+};
+
 window.dinerGuestExtras = (S, g) => {
   try {
     if (S.mech === 'shake' && !g.critic && !g.thief && S.rnd() < 0.18) {
@@ -535,65 +530,61 @@ window.dinerGuestExtras = (S, g) => {
   return g;
 };
 
-{
-  const in1 = D.init;
-  D.init = function (S, seed, dn0) {
-    in1.call(this, S, seed, dn0);
-    try {
-      const dn = dn0 || (ARS && ARS.dn) || null;
-      S.mech = dn && S.cfg && S.cfg.k >= 5 ? (MECH[S.cfg.r] || [''])[0] : '';
-      S.tor = 14;
-      S.torOut = 0;
-      S.spot = null;
-      S.spT = 3;
-      S.mi = 0;
-      S.eqs = [];
-      S.ct = [];
-      S.ease = 0;
-      S.bg = 0;
-      window.dinerClearLevel = lvOf(S, 'clear');
-      if (!dn) return;
-      const P = dnProg(),
-        r = (S.cfg && S.cfg.r) || 0,
-        own = (P.eq || {})[r] || {};
-      S.eqs = (EQ[r] || []).filter(e => own[e[0]]).map(e => e[3]);
-      if (dn.mode === 'solo' && !S.cfg.co) {
-        const tot = allStars(P);
-        S.ct = CT.filter(c => tot >= c[1]).map(c => c[0]);
-        const e = ((P.ad || {})[r] || {}).e || 0;
-        if (e > 0) {
-          S.cfg.rate *= 1 - e;
-          S.cfg.calm *= 1 - e;
-          S.ease = e;
-        }
-        if ((P.s3 || 0) >= 3) S.bg = 1;
+D.init = function (S, seed, dn0) {
+  D.initStyles(S, seed, dn0);
+  try {
+    const dn = dn0 || (ARS && ARS.dn) || null;
+    S.mech = dn && S.cfg && S.cfg.k >= 5 ? (MECH[S.cfg.r] || [''])[0] : '';
+    S.tor = 14;
+    S.torOut = 0;
+    S.spot = null;
+    S.spT = 3;
+    S.mi = 0;
+    S.eqs = [];
+    S.ct = [];
+    S.ease = 0;
+    S.bg = 0;
+    window.dinerClearLevel = lvOf(S, 'clear');
+    if (!dn) return;
+    const P = dnProg(),
+      r = (S.cfg && S.cfg.r) || 0,
+      own = (P.eq || {})[r] || {};
+    S.eqs = (EQ[r] || []).filter(e => own[e[0]]).map(e => e[3]);
+    if (dn.mode === 'solo' && !S.cfg.co) {
+      const tot = allStars(P);
+      S.ct = CT.filter(c => tot >= c[1]).map(c => c[0]);
+      const e = ((P.ad || {})[r] || {}).e || 0;
+      if (e > 0) {
+        S.cfg.rate *= 1 - e;
+        S.cfg.calm *= 1 - e;
+        S.ease = e;
       }
-    } catch (e) {
-      report(e);
+      if ((P.s3 || 0) >= 3) S.bg = 1;
     }
-  };
-}
+  } catch (e) {
+    report(e);
+  }
+};
+
 /* the 3-star streak bonus goal sits under the score while it is on */
-{
-  const s0 = window.dinerSigns;
-  window.dinerSigns = (c, S, L, t) => {
-    s0(c, S, L, t);
-    try {
-      if (S.bg && S.phase === 'play') {
-        const ok = !S.left;
-        pill(
-          c,
-          ok ? 'BONUS: NOBODY WALKS OUT  +2 STARS' : 'BONUS MISSED',
-          L.W / 2,
-          L.K - 31,
-          ok ? '#3DB65A' : '#9A96A8',
-          '#fff',
-        );
-      }
-    } catch (e) {
-      report(e);
+
+window.dinerSigns = (c, S, L, t) => {
+  window.dinerUpgradeSigns(c, S, L, t);
+  try {
+    if (S.bg && S.phase === 'play') {
+      const ok = !S.left;
+      pill(
+        c,
+        ok ? 'BONUS: NOBODY WALKS OUT  +2 STARS' : 'BONUS MISSED',
+        L.W / 2,
+        L.K - 31,
+        ok ? '#3DB65A' : '#9A96A8',
+        '#fff',
+      );
     }
-  };
-}
+  } catch (e) {
+    report(e);
+  }
+};
 
 /* arcade achievements, each one gives one free pick */

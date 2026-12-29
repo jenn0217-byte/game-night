@@ -66,7 +66,8 @@
               report(e);
             }
           };
-          /* not in the frame of a HUD face swap */ try {
+          // not in the frame of a HUD face swap
+          try {
             if (window.WordSearchHud && WordSearchHud.faceT && P() - WordSearchHud.faceT < 40) {
               requestAnimationFrame(() => setTimeout(go, 0));
               return;
@@ -95,10 +96,7 @@
   if (WordSearchLayout.head) {
     const h0 = WordSearchLayout.head;
     WordSearchLayout.head = function () {
-      let h = h0.apply(
-        this,
-        arguments,
-      ); /* not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room) */
+      let h = h0.apply(this, arguments); // not beside the nudge button (waiting on the other player: nothing of mine left to give up, and the title needs the room)
       try {
         if (canFlag(cur()) && h.indexOf('class="nudge"') < 0) {
           const k = h.indexOf('<button class="hq"');

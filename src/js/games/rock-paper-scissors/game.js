@@ -63,7 +63,7 @@ G.rps = {
       cap =
         g.winner === me
           ? '<span class="tcap win">You won!</span>'
-          : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+          : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else if (!mine) cap = '<span class="tcap go">Pick your throw</span>';
     else cap = `<span class="tcap">${theirs ? 'Both locked in' : 'Waiting for ' + esc(nameOf(opp)) + '...'}</span>`;
     const res =
@@ -105,7 +105,8 @@ G.rps = {
         const u = ui.g;
         store.update(g.id, p).finally(() => {
           u.rpsBusy = 0;
-          /* look again: both may have picked meanwhile */ const c = cur();
+          // look again: both may have picked meanwhile
+          const c = cur();
           if (c && c.id === g.id && rpsResolve(c)) render();
         });
       }

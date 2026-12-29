@@ -105,7 +105,7 @@
       H = 1024 * k,
       R = rng(o.seed),
       c = cvs(W, H),
-      x = c.getContext('2d'); /* the picture covers 120 degrees round and 60 up, three times round the dome */
+      x = c.getContext('2d'); // the picture covers 120 degrees round and 60 up, three times round the dome
     const D = W / 120,
       Y = el => H - el * D * 1;
     let g = x.createLinearGradient(0, H, 0, 0);

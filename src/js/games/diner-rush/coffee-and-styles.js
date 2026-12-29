@@ -341,31 +341,29 @@ const STY = [
   ],
   STYC = 1000;
 const owned = P => Object.keys((P && P.sty) || {}).filter(k => STY.some(s => s[0] === k)).length;
-{
-  const th0 = window.dinerRestaurant;
-  window.dinerRestaurant = S => {
-    const b = th0(S),
-      s = S && S.sty && STY.find(x => x[0] === S.sty);
-    return s ? Object.assign({}, b, s[2]) : b;
-  };
-}
+
+window.dinerRestaurant = S => {
+  const b = window.dinerPlainRestaurant(S),
+    s = S && S.sty && STY.find(x => x[0] === S.sty);
+  return s ? Object.assign({}, b, s[2]) : b;
+};
+
 const lvOf = (S, k) => (S && S.up && S.up[k]) || 0;
-{
-  const in0 = D.init;
-  D.init = function (S, seed, dn0) {
-    in0.call(this, S, seed, dn0);
-    const P = dnProg(),
-      dn = dn0 || (ARS && ARS.dn) || null;
-    S.sty = dn && P.styOn && (P.sty || {})[P.styOn] ? P.styOn : '';
-    S.decor = dn ? owned(P) : 0;
-    S.drinkMax = 12;
-  };
-}
+
+D.initStyles = function (S, seed, dn0) {
+  D.initShift(S, seed, dn0);
+  const P = dnProg(),
+    dn = dn0 || (ARS && ARS.dn) || null;
+  S.sty = dn && P.styOn && (P.sty || {})[P.styOn] ? P.styOn : '';
+  S.decor = dn ? owned(P) : 0;
+  S.drinkMax = 12;
+};
+
 /* decor patience: a slower heart drain for every style owned (4% each) */
 window.dinerPatienceDrain = S => 1 - 0.03 * ((S && S.decor) || 0);
 
 /* coffee */
-window.dinerCoffee = (S, F, T, x, y) => {
+window.dinerPourCoffee = (S, F, T, x, y) => {
   const lv = lvOf(S, 'coffee');
   F.drink = 0;
   S.drinkMax = 12 * (1 - 0.14 * lv) * dinerBonus(S, 'pod');
@@ -375,49 +373,47 @@ window.dinerCoffee = (S, F, T, x, y) => {
   gnFx('pop', { pitch: 1.15 });
 };
 /* steam over the pot when it is ready, a filling ring while it brews */
-{
-  const s0 = window.dinerSigns;
-  window.dinerSigns = (c, S, L, t) => {
-    s0(c, S, L, t);
-    try {
-      const x = L.x1 - 6,
-        y = L.K - 15;
-      if (S.drinkCd > 0 && !(S.fl && S.fl.some(F => F.drink))) {
-        const f = S.net && S.net.role === 'guest' ? 0.5 : 1 - Math.max(0, S.drinkCd) / (S.drinkMax || 12);
-        c.fillStyle = 'rgba(255,255,255,.92)';
-        c.strokeStyle = OL;
-        c.lineWidth = 0.3;
+
+window.dinerCoffeeSigns = (c, S, L, t) => {
+  window.dinerWallSigns(c, S, L, t);
+  try {
+    const x = L.x1 - 6,
+      y = L.K - 15;
+    if (S.drinkCd > 0 && !(S.fl && S.fl.some(F => F.drink))) {
+      const f = S.net && S.net.role === 'guest' ? 0.5 : 1 - Math.max(0, S.drinkCd) / (S.drinkMax || 12);
+      c.fillStyle = 'rgba(255,255,255,.92)';
+      c.strokeStyle = OL;
+      c.lineWidth = 0.3;
+      c.beginPath();
+      c.arc(x + 5.6, y - 3.6, 2.3, 0, 7);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#8A4B2A';
+      c.beginPath();
+      c.moveTo(x + 5.6, y - 3.6);
+      c.arc(x + 5.6, y - 3.6, 2.3, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
+      c.closePath();
+      c.fill();
+    } else {
+      c.strokeStyle = 'rgba(255,255,255,.95)';
+      c.lineWidth = 0.8;
+      for (let k = 0; k < 2; k++) {
+        const ph = (t / 900 + k * 0.5) % 1;
+        c.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
         c.beginPath();
-        c.arc(x + 5.6, y - 3.6, 2.3, 0, 7);
-        c.fill();
+        const bx = x - 1 + k * 2,
+          by = y - 3 - ph * 5;
+        c.moveTo(bx, by + 2);
+        c.quadraticCurveTo(bx - 1, by + 1, bx, by);
+        c.quadraticCurveTo(bx + 1, by - 1, bx, by - 2);
         c.stroke();
-        c.fillStyle = '#8A4B2A';
-        c.beginPath();
-        c.moveTo(x + 5.6, y - 3.6);
-        c.arc(x + 5.6, y - 3.6, 2.3, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2);
-        c.closePath();
-        c.fill();
-      } else {
-        c.strokeStyle = 'rgba(255,255,255,.95)';
-        c.lineWidth = 0.8;
-        for (let k = 0; k < 2; k++) {
-          const ph = (t / 900 + k * 0.5) % 1;
-          c.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
-          c.beginPath();
-          const bx = x - 1 + k * 2,
-            by = y - 3 - ph * 5;
-          c.moveTo(bx, by + 2);
-          c.quadraticCurveTo(bx - 1, by + 1, bx, by);
-          c.quadraticCurveTo(bx + 1, by - 1, bx, by - 2);
-          c.stroke();
-        }
-        c.globalAlpha = 1;
       }
-    } catch (e) {
-      report(e);
+      c.globalAlpha = 1;
     }
-  };
-}
+  } catch (e) {
+    report(e);
+  }
+};
 
 /* double tap: tip + dishes in one trip */
 window.dinerDoubleTap = (S, F, o, pi) => {
@@ -451,75 +447,71 @@ window.dinerClearTable = (S, F, T, i, x, y) => {
   }, 140);
 };
 /* a little plate on your queue number when that stop will also clear the table */
-{
-  const q0 = window.dinerQueue;
-  window.dinerQueue = (c, S, L) => {
-    q0(c, S, L);
-    try {
-      const F = S.fl[S.meI];
-      if (!F) return;
-      F.q.forEach((q, k) => {
-        if (!q.clr) return;
-        const p = qSpot(S, L, q);
-        if (!p) return;
-        const x = p[0] + 3.6,
-          y = p[1] - 2.6;
-        c.fillStyle = '#fff';
-        c.strokeStyle = HUDT.ink;
-        c.lineWidth = 0.45;
-        c.beginPath();
-        c.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
-        c.fill();
-        c.stroke();
-        c.strokeStyle = '#9AA6B0';
-        c.lineWidth = 0.35;
-        c.beginPath();
-        c.ellipse(x, y, 1.7, 1.05, 0, 0, 7);
-        c.stroke();
-        c.fillStyle = '#3DB65A';
-        c.beginPath();
-        c.arc(x + 2.6, y - 1.5, 1.05, 0, 7);
-        c.fill();
-        c.strokeStyle = '#fff';
-        c.lineWidth = 0.3;
-        c.beginPath();
-        c.moveTo(x + 2.1, y - 1.5);
-        c.lineTo(x + 2.5, y - 1.1);
-        c.lineTo(x + 3.1, y - 1.9);
-        c.stroke();
-      });
-    } catch (e) {
-      report(e);
-    }
-  };
-}
 
-/* the chef wears a star for every Better cook level */
-{
-  const s0 = window.dinerSigns;
-  window.dinerSigns = (c, S, L, t) => {
-    s0(c, S, L, t);
-    const n = lvOf(S, 'oven');
-    if (!n) return;
-    const cx = L.chef[0] + Math.sin(t / 1100) * 8,
-      y = L.K - 25.5;
-    for (let k = 0; k < n; k++) {
-      const x = cx + (k - (n - 1) / 2) * 2.6;
-      c.fillStyle = '#FFD21F';
-      c.strokeStyle = OL;
-      c.lineWidth = 0.25;
+window.dinerQueue = (c, S, L) => {
+  window.dinerGuestQueue(c, S, L);
+  try {
+    const F = S.fl[S.meI];
+    if (!F) return;
+    F.q.forEach((q, k) => {
+      if (!q.clr) return;
+      const p = qSpot(S, L, q);
+      if (!p) return;
+      const x = p[0] + 3.6,
+        y = p[1] - 2.6;
+      c.fillStyle = '#fff';
+      c.strokeStyle = HUDT.ink;
+      c.lineWidth = 0.45;
       c.beginPath();
-      for (let j = 0; j < 10; j++) {
-        const r = j % 2 ? 0.55 : 1.25,
-          a = -Math.PI / 2 + (j * Math.PI) / 5;
-        c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-      }
-      c.closePath();
+      c.ellipse(x, y, 2.9, 1.9, 0, 0, 7);
       c.fill();
       c.stroke();
+      c.strokeStyle = '#9AA6B0';
+      c.lineWidth = 0.35;
+      c.beginPath();
+      c.ellipse(x, y, 1.7, 1.05, 0, 0, 7);
+      c.stroke();
+      c.fillStyle = '#3DB65A';
+      c.beginPath();
+      c.arc(x + 2.6, y - 1.5, 1.05, 0, 7);
+      c.fill();
+      c.strokeStyle = '#fff';
+      c.lineWidth = 0.3;
+      c.beginPath();
+      c.moveTo(x + 2.1, y - 1.5);
+      c.lineTo(x + 2.5, y - 1.1);
+      c.lineTo(x + 3.1, y - 1.9);
+      c.stroke();
+    });
+  } catch (e) {
+    report(e);
+  }
+};
+
+/* the chef wears a star for every Better cook level */
+
+window.dinerOvenSigns = (c, S, L, t) => {
+  window.dinerCoffeeSigns(c, S, L, t);
+  const n = lvOf(S, 'oven');
+  if (!n) return;
+  const cx = L.chef[0] + Math.sin(t / 1100) * 8,
+    y = L.K - 25.5;
+  for (let k = 0; k < n; k++) {
+    const x = cx + (k - (n - 1) / 2) * 2.6;
+    c.fillStyle = '#FFD21F';
+    c.strokeStyle = OL;
+    c.lineWidth = 0.25;
+    c.beginPath();
+    for (let j = 0; j < 10; j++) {
+      const r = j % 2 ? 0.55 : 1.25,
+        a = -Math.PI / 2 + (j * Math.PI) / 5;
+      c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
     }
-  };
-}
+    c.closePath();
+    c.fill();
+    c.stroke();
+  }
+};
 
 /* rewards: first clear of levels 2, 4, 6, 8 in each restaurant gives a free pick */
 /* menus scroll inside their card (the page itself is locked while a game is open) */
@@ -567,21 +559,20 @@ document.addEventListener(
 const save = P => {
   Saved.set('gn-diner-prog', JSON.stringify(P));
 };
-{
-  const d0 = window.dnDone;
-  window.dnDone = (g, dn, S) => {
-    const lv = S.cfg.lv,
-      b = ((dnProg()[dn.mode] || {}).s || {})[lv] || 0;
-    d0(g, dn, S);
-    const st = starsOf(S.cfg, S.score);
-    if (!b && st > 0 && lv < 50 && [1, 3, 5, 7].includes(lv % 10)) {
-      const P = dnProg();
-      P.rw = (P.rw || 0) + 1;
-      save(P);
-      if (DNUI.res) DNUI.res.rw = 1;
-    }
-  };
-}
+
+window.dnSaveStyles = (g, dn, S) => {
+  const lv = S.cfg.lv,
+    b = ((dnProg()[dn.mode] || {}).s || {})[lv] || 0;
+  window.dnSaveLevel(g, dn, S);
+  const st = starsOf(S.cfg, S.score);
+  if (!b && st > 0 && lv < 50 && [1, 3, 5, 7].includes(lv % 10)) {
+    const P = dnProg();
+    P.rw = (P.rw || 0) + 1;
+    save(P);
+    if (DNUI.res) DNUI.res.rw = 1;
+  }
+};
+
 const opts = P => {
   const up = P.up || {},
     n = P.rwN || 0,

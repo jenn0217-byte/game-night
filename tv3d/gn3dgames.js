@@ -1,6 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/gn3dgames.js. Do not edit here. */
 /*
- * Games keep working exactly as before: until the 3D files are loaded (or if a TV can't do 3D, or
+ * Until the 3D files are loaded (or if a TV can't do 3D, or
  * ?no3d), every call here returns null and the game draws its usual 2D character picture. Loaded
  * after swingkit.js (LAVI_FILES). GamePlayers3d.fig(W, seat, mood, opt) -> a three.js Group standing at its
  * position (feet at y=0), or null. opt: { h, ghost, yaw, lite } GamePlayers3d.arm(W, seat, deg) -> world
@@ -12,11 +12,7 @@
  */
 (function () {
   if (window.GamePlayers3d) return;
-  const off =
-    /[?&]no3d\b/.test(location.search) ||
-    (() => {
-      return Saved.get('gn-no3d') === '1';
-    })();
+  const off = /[?&]no3d\b/.test(location.search);
   let G = null,
     loading = null;
   const live = new Set();
@@ -110,8 +106,14 @@
     cry: 'sulk',
     angry: 'sulk',
     clap: 'cheer',
+    groove: 'groove',
+    pump: 'pump',
+    applaud: 'applaud',
+    hips: 'hips',
+    lift: 'lift',
     wave: 'wave',
     walk: 'walk',
+    leap: 'leap',
     sit: 'sit',
     ride: 'ride',
     sitcheer: 'sitcheer',
@@ -127,7 +129,7 @@
     if (!G || !W || !W.scene) return null;
     const m = W.figures3D || (W.figures3D = {});
     let r = m[s];
-    const ch0 = opt && opt.char ? opt.char : charOf(s); /* bots pass their own character */
+    const ch0 = opt && opt.char ? opt.char : charOf(s); // bots pass their own character
     const kit = opt && opt.kit,
       L0 = G.look(ch0),
       LK = kit ? kitLook(L0, kit) : L0;
@@ -291,7 +293,7 @@
     for (const n of ['body_jeans_pockets', 'body_jeans_seams']) {
       const m = p.meshes[n];
       if (m) m.visible = false;
-    } /* no jeans pockets/stitching on sports kit */
+    } // no jeans pockets/stitching on sports kit
     {
       const sl = p.meshes.mk_tee_sleeves;
       if (sl) {
@@ -403,8 +405,7 @@
         src = h0 && h0.material && (Array.isArray(h0.material) ? h0.material[0] : h0.material);
       if (hm && src && !hm.color.equals(src.color)) hm.color.copy(src.color);
     }
-    for (const m of p.hairM || [])
-      m.visible = false; /* hair under a helmet is not drawn at all (faster with many players) */
+    for (const m of p.hairM || []) m.visible = false; // hair under a helmet is not drawn at all (faster with many players)
     for (const m of p.hairM || []) {
       if (!m.material || m.userData.helm === g) continue;
       m.userData.helm = g;
@@ -435,9 +436,8 @@
       m.onBeforeRender = upd;
     }
   }
-  /* the helmet's fixed pieces joined per material (off window.helmetReady=0) */
+  /* the helmet's fixed pieces joined per material */
   function helmJoin(T, g) {
-    if (window.helmetReady === 0) return;
     const by = new Map();
     for (const o of g.children) {
       const m = o.material;
@@ -518,9 +518,8 @@
   }
   const HELMS = new Map();
   window.helmetModels =
-    HELMS; /* helmets remember the stage they were made for */ /* one helmet model per team, copied for each player (off window.sharedHelmets=0) */
+    HELMS; /* helmets remember the stage they were made for */ /* one helmet model per team, copied for each player */
   function helmet(p, k) {
-    if (window.sharedHelmets === 0) return helmet0(p, k);
     const T = G.T;
     if (!p.head || !p.bones.head) return null;
     try {
@@ -829,6 +828,9 @@
     cheer: ['grin', 'wide', ''],
     clap: ['happy', '', ''],
     dance: ['happy', '', 'arched'],
+    groove: ['grin', '', 'arched'],
+    pump: ['grin', 'wide', ''],
+    lift: ['grin', 'wide', ''],
     proud: ['grin', '', ''],
     smug: ['smirk', '', ''],
     sitcheer: ['grin', 'wide', ''],
@@ -896,7 +898,10 @@
     r.p.ghost(opt && opt.ghost);
     if (opt && 'prop' in opt) r.p.prop(opt.prop);
     if (opt && 'gloves' in opt) r.p.gloves(opt.gloves);
-    if (!r.act) r.p.play(MOOD[mood] || 'idle');
+    if (!r.act) {
+      r.p.play(MOOD[mood] || 'idle');
+      if (opt && opt.part != null) r.p.seek(opt.part); // the game drives this move
+    }
     try {
       react(r.p, mood);
     } catch (error) {
@@ -904,6 +909,13 @@
     }
     r.wrap.visible = true;
     return r.wrap;
+  }
+  /* everyone has their own way to win or lose, the same one every time */
+  const END_MOVES = { win: ['groove', 'pump', 'win', 'cheer'], lose: ['applaud', 'hips', 'applaud', 'sad'] };
+  function endMove(seat, won) {
+    const list = END_MOVES[won ? 'win' : 'lose'],
+      sum = [...String(seat || '')].reduce((n, c) => n + c.charCodeAt(0), 0);
+    return list[sum % list.length];
   }
   function arm(W, s, deg) {
     const r = W && W.figures3D && W.figures3D[s];
@@ -1023,7 +1035,7 @@
     p.update(0.001);
     p.mixer.update(o.t != null ? o.t : 0.2);
     if (p.over) p.applyOver();
-    const bh = o.col ? beanie(G, p, o.col) : null; /* knit hat in the player's colour */
+    const bh = o.col ? beanie(G, p, o.col) : null; // knit hat in the player's colour
     const H = G.height,
       rig = new T.Group();
     rig.add(p.root);
@@ -1106,7 +1118,7 @@
       el = o.el != null ? o.el : 0.62;
     cam.position.set(0, cy + d * el, box.min.z - d);
     cam.lookAt(0, cy, 0);
-    if (bh) tuck(G, p, bh, R); /* hair tucked under the hat */
+    if (bh) tuck(G, p, bh, R); // hair tucked under the hat
     R.render(sc, cam);
     const out = document.createElement('canvas');
     out.width = w;
@@ -1331,7 +1343,10 @@
           v = new T.Vector3();
         let w0 = 0,
           h0 = 0;
-        const size = () => {
+        let sizeAt = -1e9;
+        const size = now => {
+          if (now && now - sizeAt < 250) return !!w0; /* asking for the size makes the phone lay the page out */
+          sizeAt = performance.now();
           const r = host.getBoundingClientRect();
           if (r.width && (r.width !== w0 || r.height !== h0)) {
             w0 = r.width;
@@ -1361,11 +1376,14 @@
           }
           rc.setFromCamera({ x: fx * 2 - 1, y: 1 - fy * 2 }, cam);
           if (rc.ray.intersectPlane(pl, v)) W.gaze = { x: v.x, y: hy == null ? v.y : hy, z: 1.3 };
-        }; /* everyone looks at a point of the picture */
+        }; // everyone looks at a point of the picture
         O.hide = keep => hideAll(W, keep);
         O.stop = s => stop(W, s);
         O.on = true;
-        const loop = () => {
+        let before = 0,
+          pace = 16,
+          odd = false;
+        const loop = now => {
           if (!cv.isConnected) {
             R.dispose();
             try {
@@ -1373,10 +1391,15 @@
             } catch (error) {
               report(error);
             }
-            /* overlay */ return;
+            // overlay
+            return;
           }
           requestAnimationFrame(loop);
-          if (!size()) return;
+          if (before && now - before < 400) pace = pace * 0.95 + (now - before) * 0.05;
+          before = now;
+          if (!size(now)) return;
+          odd = !odd;
+          if (pace > 28 && odd) return;
           R.render(scene, cam);
         };
         requestAnimationFrame(loop);
@@ -1388,6 +1411,7 @@
     overlay,
     load,
     fig,
+    endMove,
     arm,
     freeArm,
     act,

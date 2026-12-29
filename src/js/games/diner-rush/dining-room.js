@@ -123,7 +123,8 @@ const dnStool = (c, S, T, i, x, y, t) => {
     c.setLineDash([]);
   }
   if (first) {
-    /* the bar itself, drawn once under both stools */ const L = x - 7,
+    // the bar itself, drawn once under both stools
+    const L = x - 7,
       R = x + 20;
     c.fillStyle = 'rgba(60,30,10,.22)';
     c.beginPath();
@@ -815,7 +816,8 @@ const SEAT = [
 ];
 const tableAt = (c, S, T, i, x, y, t) => {
   const cu = T.c;
-  /* walk in to the table */ if (cu && !T.ctr) {
+  // walk in to the table
+  if (cu && !T.ctr) {
     if (T._wid !== cu.id) {
       T._wid = cu.id;
       T._wt = S.t > 1 && T.st === 'menu' ? performance.now() : 0;
@@ -1042,7 +1044,8 @@ const tableAt0 = (c, S, T, i, x, y, t) => {
       c.fillText(String(i + 1), 0, -0.3);
       c.restore();
     } else if (T.st === 'kitchen0' || T.st === 'kitchen' || T.st === 'wait') {
-      /* what they ordered: a little ticket beside the number stand, on the table */ const tx = x + 4.6,
+      // what they ordered: a little ticket beside the number stand, on the table
+      const tx = x + 4.6,
         tyy = my - 1.6;
       c.fillStyle = '#fff';
       c.strokeStyle = OL;

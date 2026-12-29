@@ -205,24 +205,204 @@ const KT = (function () {
     horn: '📯',
     bubble: '🫧',
   };
-  const CSS = `#kwL,#kwR{position:absolute;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px;box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;z-index:4}
-#kwL{left:0}#kwR{right:0}
-.kwb{width:100%;max-width:200px;flex:1 1 0;max-height:130px;min-height:56px;border:0;border-radius:24px;color:#fff;font:800 20px Fredoka,system-ui;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
-.kwb.dn{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-.kwb.brk{background:linear-gradient(#FF6B6B,#C9241E)}
-.kwb.it{background:linear-gradient(#8E86C8,#5B53A0)}.kwb.it.has{background:linear-gradient(#FFE16B,#FFB800);color:#2A2035}
-.kwb.it b{font-size:30px;line-height:1}.kwb small{font:600 11px Fredoka,system-ui;opacity:.85}
-.kws{border:2px solid rgba(255,255,255,.35)!important;border-radius:14px;padding:8px 10px;background:#3A3470!important;color:#fff!important;font:700 14px Fredoka,system-ui;width:100%;max-width:200px}
-.kws.go{background:linear-gradient(#FF7AB8,#E8458F);font-size:16px;padding:12px 10px;animation:kwp 1s ease-in-out infinite}@keyframes kwp{50%{filter:brightness(1.18)}}
-#kwW{width:100%;max-width:210px;aspect-ratio:1;flex:0 1 auto;min-height:0}#kwW svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-#kwW .wg{transition:transform .05s linear}#kwW.on svg{filter:drop-shadow(0 0 12px rgba(255,212,71,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
-.kwt{font:600 12px Fredoka,system-ui;opacity:.75;text-align:center}
-.kwb.it{flex:2 1 0;max-height:none}.kwb.it b{font-size:44px}.kwb.it span{font:800 26px Fredoka,system-ui;letter-spacing:.04em}
-.kwb.brk{flex:0 0 auto;height:64px;max-height:64px;font-size:17px}
-.kwb.drf{flex:2 1 0;max-height:none;background:linear-gradient(#5FE0A8,#1E9E6A)}.kwb.drf b{font:800 30px Fredoka,system-ui;letter-spacing:.04em}
-.kwb.drf.dn{background:linear-gradient(#FFB13D,#FF6A2B);box-shadow:0 0 22px rgba(255,160,60,.8),0 2px 0 rgba(0,0,0,.35)}
-#kwW{max-width:110px!important;cursor:pointer}
-/* slimmer panels */#kwL,#kwR{padding:8px 7px;gap:8px}.kwb{border-radius:20px}.kwb.it b{font-size:36px}.kwb.it span{font-size:20px}.kwb.drf b{font-size:24px}.kwb.brk{height:52px;max-height:52px;font-size:15px}.kws.go{font-size:14px;padding:9px 6px;border-radius:16px}.kwb small{font-size:10px}#kwW{max-width:90px!important}.kwt:empty{display:none}`;
+  const CSS = `
+    #kwL,
+    #kwR {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 12px;
+      box-sizing: border-box;
+      font-family: Fredoka, system-ui, sans-serif;
+      color: #fff;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 4;
+    }
+    #kwL {
+      left: 0;
+    }
+    #kwR {
+      right: 0;
+    }
+    .kwb {
+      width: 100%;
+      max-width: 200px;
+      flex: 1 1 0;
+      max-height: 130px;
+      min-height: 56px;
+      border: 0;
+      border-radius: 24px;
+      color: #fff;
+      font:
+        800 20px Fredoka,
+        system-ui;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+    }
+    .kwb.dn {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    .kwb.brk {
+      background: linear-gradient(#ff6b6b, #c9241e);
+    }
+    .kwb.it {
+      background: linear-gradient(#8e86c8, #5b53a0);
+    }
+    .kwb.it.has {
+      background: linear-gradient(#ffe16b, #ffb800);
+      color: #2a2035;
+    }
+    .kwb.it b {
+      font-size: 30px;
+      line-height: 1;
+    }
+    .kwb small {
+      font:
+        600 11px Fredoka,
+        system-ui;
+      opacity: 0.85;
+    }
+    .kws {
+      border: 2px solid rgba(255, 255, 255, 0.35) !important;
+      border-radius: 14px;
+      padding: 8px 10px;
+      background: #3a3470 !important;
+      color: #fff !important;
+      font:
+        700 14px Fredoka,
+        system-ui;
+      width: 100%;
+      max-width: 200px;
+    }
+    .kws.go {
+      background: linear-gradient(#ff7ab8, #e8458f);
+      font-size: 16px;
+      padding: 12px 10px;
+      animation: kwp 1s ease-in-out infinite;
+    }
+    @keyframes kwp {
+      50% {
+        filter: brightness(1.18);
+      }
+    }
+    #kwW {
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 1;
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+    #kwW svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+    #kwW .wg {
+      transition: transform 0.05s linear;
+    }
+    #kwW.on svg {
+      filter: drop-shadow(0 0 12px rgba(255, 212, 71, 0.6)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+    }
+    .kwt {
+      font:
+        600 12px Fredoka,
+        system-ui;
+      opacity: 0.75;
+      text-align: center;
+    }
+    .kwb.it {
+      flex: 2 1 0;
+      max-height: none;
+    }
+    .kwb.it b {
+      font-size: 44px;
+    }
+    .kwb.it span {
+      font:
+        800 26px Fredoka,
+        system-ui;
+      letter-spacing: 0.04em;
+    }
+    .kwb.brk {
+      flex: 0 0 auto;
+      height: 64px;
+      max-height: 64px;
+      font-size: 17px;
+    }
+    .kwb.drf {
+      flex: 2 1 0;
+      max-height: none;
+      background: linear-gradient(#5fe0a8, #1e9e6a);
+    }
+    .kwb.drf b {
+      font:
+        800 30px Fredoka,
+        system-ui;
+      letter-spacing: 0.04em;
+    }
+    .kwb.drf.dn {
+      background: linear-gradient(#ffb13d, #ff6a2b);
+      box-shadow:
+        0 0 22px rgba(255, 160, 60, 0.8),
+        0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    #kwW {
+      max-width: 110px !important;
+      cursor: pointer;
+    }
+    /* slimmer panels */
+    #kwL,
+    #kwR {
+      padding: 8px 7px;
+      gap: 8px;
+    }
+    .kwb {
+      border-radius: 20px;
+    }
+    .kwb.it b {
+      font-size: 36px;
+    }
+    .kwb.it span {
+      font-size: 20px;
+    }
+    .kwb.drf b {
+      font-size: 24px;
+    }
+    .kwb.brk {
+      height: 52px;
+      max-height: 52px;
+      font-size: 15px;
+    }
+    .kws.go {
+      font-size: 14px;
+      padding: 9px 6px;
+      border-radius: 16px;
+    }
+    .kwb small {
+      font-size: 10px;
+    }
+    #kwW {
+      max-width: 90px !important;
+    }
+    .kwt:empty {
+      display: none;
+    }
+  `;
   const WHEEL = `<svg viewBox="-100 -100 200 200"><g class="wg"><circle r="86" fill="none" stroke="#2A2540" stroke-width="22"/><circle r="86" fill="none" stroke="#6A63A8" stroke-width="15"/><path d="M-78 -18 A80 80 0 0 1 78 -18" fill="none" stroke="#F2559A" stroke-width="7" stroke-linecap="round"/><rect x="-5" y="-96" width="10" height="18" rx="4" fill="#FF4D5E"/><path d="M-76 8 L-26 14 L-18 46 L18 46 L26 14 L76 8" fill="none" stroke="#3B355C" stroke-width="20" stroke-linejoin="round"/><circle r="28" fill="#3B355C"/><circle r="20" fill="#F2559A"/></g></svg>`;
   let geo = null,
     brkId = null;
@@ -356,12 +536,47 @@ const KT = (function () {
     const p = (g.W - g.cw) / 2;
     st.textContent =
       CSS +
-      `html,body{overflow:hidden!important;overscroll-behavior:none}
-.cpstage.arcstage{position:fixed!important;left:${g.L}px!important;top:${g.T}px!important;width:${g.W}px!important;height:${g.H}px!important;margin:0!important;z-index:80;background:radial-gradient(120% 90% at 50% 0%,#2B2660 0%,#171722 70%);transform:${g.rot ? `rotate(${g.rot}deg)` : 'none'};transform-origin:50% 50%}
-.cpstage.arcstage #archost{position:absolute!important;left:${p}px!important;top:0!important;width:${g.cw}px!important;height:${g.H}px!important;margin:0!important;border-radius:0!important}
-.cpstage.arcstage #archud{display:none!important}
-.cpstage.arcstage .cpmenu{left:8px!important;top:8px!important;bottom:auto!important;right:auto!important}
-#kwL,#kwR{width:${p}px}`;
+      `
+        html,
+        body {
+          overflow: hidden !important;
+          overscroll-behavior: none;
+        }
+        .cpstage.arcstage {
+          position: fixed !important;
+          left: ${g.L}px !important;
+          top: ${g.T}px !important;
+          width: ${g.W}px !important;
+          height: ${g.H}px !important;
+          margin: 0 !important;
+          z-index: 80;
+          background: radial-gradient(120% 90% at 50% 0%, #2b2660 0%, #171722 70%);
+          transform: ${g.rot ? `rotate(${g.rot}deg)` : 'none'};
+          transform-origin: 50% 50%;
+        }
+        .cpstage.arcstage #archost {
+          position: absolute !important;
+          left: ${p}px !important;
+          top: 0 !important;
+          width: ${g.cw}px !important;
+          height: ${g.H}px !important;
+          margin: 0 !important;
+          border-radius: 0 !important;
+        }
+        .cpstage.arcstage #archud {
+          display: none !important;
+        }
+        .cpstage.arcstage .cpmenu {
+          left: 8px !important;
+          top: 8px !important;
+          bottom: auto !important;
+          right: auto !important;
+        }
+        #kwL,
+        #kwR {
+          width: ${p}px;
+        }
+      `;
   }
   /* called by arcMount: the canvas size to use while the wheel layout is up */
   T.fit = () => (geo ? { w: geo.cw, h: geo.H } : null);
@@ -382,7 +597,7 @@ const KT = (function () {
       else if (side) {
         mode = 2;
         rot = wheel.grip === 'L' ? 90 : -90;
-      } else if (window.Kart3D && Kart3D.on && Kart3D.K && Kart3D.K.land) {
+      } else if (window.Kart3D && Kart3D.on) {
         mode = 2;
         rot = wheel.grip === 'R' ? -90 : 90;
       }
@@ -400,7 +615,7 @@ const KT = (function () {
         const W = mode === 2 ? vh : vw,
           H = mode === 2 ? vw : vh,
           cw = Math.round(
-            window.Kart3D && Kart3D.on && Kart3D.K && Kart3D.K.land
+            window.Kart3D && Kart3D.on
               ? W - 2 * Math.min(100, W * 0.105)
               : Math.max(Math.min(H * 1.02, W - 2 * 118), Math.min(W, H * 0.8)),
           );
@@ -458,7 +673,8 @@ const KT = (function () {
     'click',
     e => {
       if (!touch() || !e.target.closest) return;
-      if (e.target.closest('[data-act="kart-play"]') && wheel.mustAsk() && wheel.permission !== 'pending') T.ask();
+      const starts = e.target.closest('[data-act="kart-play"]') || (racing() && e.target.closest('.arcback button')); // or goes on after a refresh
+      if (starts && wheel.mustAsk() && wheel.permission !== 'pending') T.ask();
       if (racing()) wheel.lockSideways();
     },
     true,

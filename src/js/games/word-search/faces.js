@@ -328,7 +328,6 @@
       }
       return r;
     });
-    WordSearchFaces.missHook = 1;
   }
 
   /* the board's own effects layer (banner, shade, flash) */
@@ -614,7 +613,6 @@
         }
       }
     };
-    WordSearchFaces.missShake = 1;
   }
 
   /* status pill: messages that do not fit get smaller, then wrap to two lines */

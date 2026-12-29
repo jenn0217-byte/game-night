@@ -77,14 +77,7 @@ window.wornGlove3d = (p, g) => {
     return null;
   }
 };
-W.addItems = arr => {
-  (arr || []).forEach(a => {
-    const i = Array.isArray(a) ? { id: a[0], kind: a[1], name: a[2], price: a[3], look: a[4], un: a[5] || null } : a;
-    if (!i || !i.id || BY[i.id]) return;
-    IT.push(i);
-    BY[i.id] = i;
-  });
-};
+
 window.isLockedItem = (k, v) => {
   const i = IT.find(x => isCh(x) && x.look.k === k && x.look.v === v);
   if (!i) return false;
@@ -144,22 +137,22 @@ const GI3FIN = [
   ['glow', 'Glow'],
 ];
 const GI3FX = new Set(['gb-gold', 'gg-gold', 'gc-gold', 'gk-gold']);
-window.itemPictures = () =>
+window.loadItemPictures = () =>
   window.items3dModule ||
   (window.items3dModule = import('./items3d/gnitems3d.js').then(async m => {
     await m.init({ r3: new URL('./items3d/r3/', location.href).href });
     return m;
   }));
-{
-  const g0 = window.itemPictures;
-  window.itemPictures = () =>
-    g0()
-      .catch(e => {
-        console.warn('items3d', e);
-        return {};
-      })
-      .then(m => (window.GameItems ? GameItems.wrapI3(m) : m));
-}
+
+window.itemPictures = () =>
+  window
+    .loadItemPictures()
+    .catch(e => {
+      console.warn('items3d', e);
+      return {};
+    })
+    .then(m => (window.GameItems ? GameItems.wrapI3(m) : m));
+
 function gi3Pick(id) {
   const k = (load().gcol || {})[id] || {};
   return {

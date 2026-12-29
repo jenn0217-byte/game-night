@@ -228,7 +228,8 @@ D.draw = function (c, S, t) {
           c.restore();
         }
         {
-          /* Diner Dash: Flo walks empty-handed */ const mv2 = !!DNP.flo2(F, t),
+          // Diner Dash: Flo walks empty-handed
+          const mv2 = !!DNP.flo2(F, t),
             tx = fx + (F.face < 0 ? -4.3 : 4.3) * (mv2 ? 1.15 : 1),
             ty = fy - bob - (mv2 ? 7.2 : 10),
             dr = F.face < 0 ? 1 : -1;

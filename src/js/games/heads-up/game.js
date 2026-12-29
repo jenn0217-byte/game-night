@@ -1019,7 +1019,7 @@
       const r = S.names.map((n, i) => ({ n, i, s: S.score[i] })).sort((a, b) => b.s - a.s),
         top = r[0].s,
         tie = r.filter(x => x.s === top).length > 1;
-      el.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hu1crown">${tie ? '🤝' : '👑'}</div><div class="hxcard">${tie ? '' : face(r[0].i, 1)}<b>${tie ? 'Tie game!' : esc(r[0].n) + ' wins!'}</b><span class="big">${top}</span><span>${top === 1 ? 'card' : 'cards'}</span></div>
+      el.innerHTML = `<div class="hu1in"><div class="hxph hu1mid"><div class="hu1crown">${tie ? '🤝' : '👑'}</div><div class="hxcard">${tie ? '' : face(r[0].i, 1)}<b>${tie ? 'It’s a tie!' : esc(r[0].n) + ' won!'}</b><span class="big">${top}</span><span>${top === 1 ? 'card' : 'cards'}</span></div>
     <div class="hu1rank">${r.map((x, k) => `<div class="${x.s === top ? 'top' : ''}"><em>${k + 1}</em>${face(x.i)}<b>${esc(x.n)}</b><strong>${x.s}</strong></div>`).join('')}</div>
     <button class="hxbtn p" data-h="again">Play again</button><button class="hu1lnk" data-h="x">Done</button></div></div>`;
       return;
@@ -1181,6 +1181,7 @@
     cancelAnimationFrame(raf);
     const f = () => {
       if (!S || S.phase !== 'act') return;
+      PhoneWheel.stayAwake(); // on the forehead nobody touches the screen, so the phone would go dark
       const left = Math.max(0, S.end - performance.now()),
         sec = Math.ceil(left / 1000);
       const t = el.querySelector('.hurot .htm'),
@@ -1325,5 +1326,5 @@
   addEventListener('resize', () => {
     if (S && (S.phase === 'act' || S.phase === 'count')) rot();
   });
-  window.HeadsUpSheet = { open, close, _S: () => S, _mark: mark };
+  window.HeadsUpSheet = { open, close, _mark: mark };
 })();

@@ -500,13 +500,10 @@
   }
   /* Rhythm Rock: playing your own song */
   if (ARC.rock && G.rock) {
-    const R = ARC.rock,
-      i0 = R.init,
-      s0 = R.step,
-      d0 = R.down;
+    const R = ARC.rock;
     R.init = function (S, seed) {
       const C = curOwn('rock');
-      if (!C) return i0.call(this, S, seed);
+      if (!C) return R.initSong(S, seed);
       const spb = 60 / C.bpm,
         beats = [];
       let k0 = Math.ceil(-C.t0 / spb);
@@ -546,7 +543,7 @@
     };
     R.step = function (S, dt) {
       const missed = S.own ? S.notes.filter(n => n.s === 2).length : 0;
-      s0.call(this, S, dt);
+      R.stepSong(S, dt);
       if (!S.own) return;
       const X = S.X;
       if (!X) return;
@@ -564,7 +561,7 @@
     };
     R.down = function (S, p) {
       const b0 = S.bad;
-      d0.call(this, S, p);
+      R.tapFret(S, p);
       if (S.own && S.bad !== b0 && S.t >= S.first - 0.3) duck(S.X);
     };
   }
@@ -599,11 +596,10 @@
       S.oc = C;
       return true;
     };
-    const s0 = D.step,
-      d0 = D.down;
+
     D.step = function (S, dt) {
       const missed = S.own ? S.notes.filter(n => n.s === 2).length : 0;
-      s0.call(this, S, dt);
+      D.stepMelody(S, dt);
       if (!S.own || S.pick || !S.oc) return;
       if (!S.X) {
         const A = SoundState.context;
@@ -634,7 +630,7 @@
     };
     D.down = function (S, p) {
       const was = S.pick;
-      d0.call(this, S, p);
+      D.tapMelody(S, p);
       if (S.own && !was && S.X && S.lastG && S.lastG.t === S.t && S.lastG.g === 'MISS') duck(S.X);
     };
   }

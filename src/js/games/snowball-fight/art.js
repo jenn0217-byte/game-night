@@ -140,10 +140,12 @@ function sfKidArt0(c, col, pose, back) {
     c.restore();
     return;
   }
-  /* boots */ E(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, sfShade(SF_BOOT, -0.25));
+  // boots
+  E(3.2 + walk * 1.4, -1.7 - (walk > 0 ? 1 : 0), 3.5, 2.2, sfShade(SF_BOOT, -0.25));
   E(-2.6 - walk * 1.4, -1.6 - (walk < 0 ? 1 : 0), 3.6, 2.3, SF_BOOT);
   E(-3.4 - walk * 1.4, -2.4 - (walk < 0 ? 1 : 0), 1.6, 0.7, 'rgba(255,255,255,.22)');
-  /* back arm */ if (pose === 'ch') {
+  // back arm
+  if (pose === 'ch') {
     c.strokeStyle = dk;
     c.lineWidth = 4.2;
     c.lineCap = 'round';
@@ -157,7 +159,8 @@ function sfKidArt0(c, col, pose, back) {
     c.arc(8.6, -32.6 + bob, 2.7, 0, 7);
     c.fill();
   } else E(6.4, -13.5 + bob, 2.6, 4.6, dk, -0.3);
-  /* parka */ const bg = c.createRadialGradient(-3.4, -17 + bob, 1, 0, -12 + bob, 12.5);
+  // parka
+  const bg = c.createRadialGradient(-3.4, -17 + bob, 1, 0, -12 + bob, 12.5);
   bg.addColorStop(0, lt);
   bg.addColorStop(0.48, col);
   bg.addColorStop(1, dk);
@@ -165,7 +168,8 @@ function sfKidArt0(c, col, pose, back) {
   c.globalAlpha = 0.25;
   E(0, -4.2 + bob, 7.2, 2, dk);
   c.globalAlpha = 1;
-  /* head + brimmed cap */ const fg = c.createRadialGradient(-4.4, -24.6 + bob, 0.6, -1, -22.6 + bob, 8.4);
+  // head + brimmed cap
+  const fg = c.createRadialGradient(-4.4, -24.6 + bob, 0.6, -1, -22.6 + bob, 8.4);
   fg.addColorStop(0, SF_SKIN[0]);
   fg.addColorStop(0.7, SF_SKIN[1]);
   fg.addColorStop(1, SF_SKIN[2]);
@@ -211,8 +215,10 @@ function sfKidArt0(c, col, pose, back) {
   c.beginPath();
   c.ellipse(-5.8, -25.8 + bob, 4.2, 0.8, -0.08, 0, 7);
   c.fill();
-  /* pompom */ sp(2.6, -32.4 + bob, 2.3, '#fff', lt, col);
-  /* front arm */ c.strokeStyle = md;
+  // pompom
+  sp(2.6, -32.4 + bob, 2.3, '#fff', lt, col);
+  // front arm
+  c.strokeStyle = md;
   c.lineWidth = 4.4;
   c.lineCap = 'round';
   c.beginPath();
@@ -276,7 +282,8 @@ function sfFortSprite0(P, cx, cy) {
   cv.height = Math.ceil(h * ppl);
   const c = cv.getContext('2d');
   c.scale(ppl, ppl);
-  /* drawn in field units around the fort centre (110,58) shifted to (17,11) */ c.translate(22 - cx, 14 - cy);
+  // drawn in field units around the fort centre (110,58) shifted to (17,11)
+  c.translate(22 - cx, 14 - cy);
   /* a smooth horseshoe snowbank: dense overlapping mounds along the arc, thickest at the back, then one soft highlight ridge */
   const A = [];
   for (let i = 0; i <= 40; i++) {

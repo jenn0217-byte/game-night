@@ -1,4 +1,5 @@
-/* 140 labels ask for Nunito, which was never loaded (Arial showed). Same name, app font. */ (() => {
+// 140 labels ask for Nunito, which was never loaded (Arial showed). Same name, app font.
+(() => {
   try {
     let t = '';
     for (const s of document.styleSheets) {

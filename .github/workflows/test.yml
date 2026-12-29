@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [app, bigger-games, one-phone-games, phone-games]
+        part: [app, bigger-games, one-phone-games, phone-games, sideways-games]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

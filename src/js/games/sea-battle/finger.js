@@ -47,9 +47,11 @@
       if (M.gapD == null) {
         sv.style.marginBottom = '';
         const pr = sea.querySelector('.sb-pills');
-        M.gapD = pr
-          ? Math.max(0, Math.ceil(24 - (pr.getBoundingClientRect().top - sv.getBoundingClientRect().bottom)))
-          : 0;
+        /* held sideways the buttons stand beside the sea, not under it */
+        M.gapD =
+          pr && !heldSideways()
+            ? Math.max(0, Math.ceil(24 - (pr.getBoundingClientRect().top - sv.getBoundingClientRect().bottom)))
+            : 0;
       }
       if (M.gapD > 0) {
         const zh = parseFloat(sv.style.height);
@@ -148,12 +150,12 @@
    * only a sea switch the player asked for slides; the switch at the start of a turn fades in place
    * (squares never move under a finger)
    */
-  const ac9 = T.act;
+
   T.act = async function (a) {
     if (a === 'battle-tab') {
       ui.g.sbUserTab = performance.now();
     }
-    return ac9.apply(this, arguments);
+    return T.onShuffle(...arguments);
   };
   /* aim turns the pick pill into Fire in place */
   around(sbAimFast, (next, i) => {

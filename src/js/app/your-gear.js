@@ -96,10 +96,80 @@
     true,
   );
   const st = document.createElement('style');
-  st.textContent = `.gearbox{margin:10px 0 6px;padding:10px 12px;border-radius:16px;background:#F6F3FF}.gearh{margin:0 0 4px;font:800 .95rem Fredoka,var(--display,inherit)}
- .gearl{margin:6px 0 4px;font:800 .72rem var(--display,inherit);letter-spacing:.06em;text-transform:uppercase;opacity:.6}.gearr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
- .gearc{flex:none;width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;border:2px solid transparent;background:#fff;font:inherit;color:inherit;box-shadow:0 1px 3px rgba(0,0,0,.08)}
- .gearc.on{border-color:#FF4F8B;background:#FFF1F6}.gearc img,.gearc .gears{width:56px;height:56px;object-fit:contain;display:grid;place-items:center;font-size:28px}.gearc b{font-size:.7rem;line-height:1.1;text-align:center}
- .gearn{margin:6px 0 0;font-size:.75rem;opacity:.6}html.dark .gearbox{background:#2A2B36}html.dark .gearc{background:#1F2029}html.dark .gearc.on{background:#3A2030}`;
+  st.textContent = `
+    .gearbox {
+      margin: 10px 0 6px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #f6f3ff;
+    }
+    .gearh {
+      margin: 0 0 4px;
+      font:
+        800 0.95rem Fredoka,
+        var(--display, inherit);
+    }
+    .gearl {
+      margin: 6px 0 4px;
+      font: 800 0.72rem var(--display, inherit);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+    .gearr {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .gearc {
+      flex: none;
+      width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      background: #fff;
+      font: inherit;
+      color: inherit;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+    .gearc.on {
+      border-color: #ff4f8b;
+      background: #fff1f6;
+    }
+    .gearc img,
+    .gearc .gears {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+    .gearc b {
+      font-size: 0.7rem;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .gearn {
+      margin: 6px 0 0;
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+    html.dark .gearbox {
+      background: #2a2b36;
+    }
+    html.dark .gearc {
+      background: #1f2029;
+    }
+    html.dark .gearc.on {
+      background: #3a2030;
+    }
+  `;
   document.head.appendChild(st);
 })();

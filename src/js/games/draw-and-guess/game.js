@@ -320,7 +320,7 @@ G.dg = {
     }
     if (a === 'dg-clear') {
       if (!DG.strokes.length) return;
-      DG.undoAll = DG.strokes;
+
       DG.strokes = [];
       dgSave(g);
       const cv = document.getElementById('dgcv');
@@ -494,7 +494,8 @@ function dgStroke(c, k, s, n) {
   if (n <= 4) {
     c.lineTo(s[2] * k + 0.1, s[3] * k + 0.1);
   } else {
-    /* smooth ink: curves through the midpoints */ let px = s[2],
+    // smooth ink: curves through the midpoints
+    let px = s[2],
       py = s[3];
     for (let i = 4; i + 1 < n; i += 2) {
       const x = s[i],

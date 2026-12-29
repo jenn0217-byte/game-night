@@ -510,12 +510,8 @@ TCVD.paint = {
     c.bezierCurveTo(x + r * 0.95, y - r * 1.25, x + r * 1.7, y - r * 0.15, x, y + r * 0.95);
     c.closePath();
   }
-  D.draw = function (c, S, t) {
-    const g = S.g,
-      H = S.H,
-      G0 = this.geo(S),
-      cs = G0.cs,
-      P = S.play;
+  // bright turf with mow stripes, netting round it
+  function turf(c, S, H) {
     /* speedball field: stadium netting around, bright turf with mow stripes, white lines, team ends */
     if (!S.open) {
       const gr = c.createLinearGradient(0, 0, 0, H);
@@ -535,6 +531,165 @@ TCVD.paint = {
       }
     }
     c.save();
+  }
+  // the pads where the teams start
+  function spawnPads(self, c, S, cs) {
+    /* spawn pads */
+    for (const [p, row] of [
+      ['p1', PB.R - 1],
+      ['p2', 0],
+    ]) {
+      const [x, y] = self.cell(S, 3, row);
+      c.strokeStyle = PCOL[p];
+      c.lineWidth = cs * 0.07;
+      c.beginPath();
+      c.arc(x, y, cs * 0.4, 0, 7);
+      c.stroke();
+    }
+  }
+  // the inflatable bunkers: cans, pyramids, bricks
+  function bunkers(self, c, S, { g, cs, W1, W2, NV, YL }) {
+    for (const q of (g.cr || []).slice().sort((a, b) => self.cell(S, ...a)[1] - self.cell(S, ...b)[1])) {
+      const [x, y] = self.cell(S, q[0], q[1]),
+        v = (q[0] * 5 + q[1] * 3) % 3,
+        s2 = cs * 1.16,
+        im = pbImg(PBN[v]);
+      if (im) {
+        if (!im.complete || !im.naturalWidth) continue;
+        const iw = cs * PBW[v],
+          ih = (iw * im.naturalHeight) / im.naturalWidth,
+          by = y + cs * 0.42;
+        c.fillStyle = 'rgba(0,50,20,.30)';
+        c.beginPath();
+        c.ellipse(x + cs * 0.1, by - cs * 0.16, iw * 0.54, cs * 0.2, 0, 0, 7);
+        c.fill();
+        c.drawImage(im, x - iw / 2, by - ih, iw, ih);
+        continue;
+      }
+      c.fillStyle = 'rgba(0,40,10,.28)';
+      c.beginPath();
+      c.ellipse(x + s2 * 0.12, y + s2 * 0.3, s2 * 0.44, s2 * 0.15, 0, 0, 7);
+      c.fill();
+      c.lineJoin = 'round';
+      c.strokeStyle = NV;
+      c.lineWidth = s2 * 0.035;
+      if (v === 0) {
+        /* can */ const rx = s2 * 0.32,
+          ry = s2 * 0.11,
+          top = y - s2 * 0.5,
+          bot = y + s2 * 0.26;
+        const g2 = c.createLinearGradient(x - rx, 0, x + rx, 0);
+        g2.addColorStop(0, W2);
+        g2.addColorStop(0.35, W1);
+        g2.addColorStop(1, '#9EA5B8');
+        c.fillStyle = g2;
+        c.beginPath();
+        c.moveTo(x - rx, top);
+        c.lineTo(x - rx, bot);
+        c.ellipse(x, bot, rx, ry, 0, Math.PI, 0, true);
+        c.lineTo(x + rx, top);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.save();
+        c.clip();
+        c.fillStyle = NV;
+        c.fillRect(x - rx, y - s2 * 0.05, rx * 2, s2 * 0.12);
+        c.fillStyle = YL;
+        c.fillRect(x - rx, y - s2 * 0.32, rx * 2, s2 * 0.07);
+        c.restore();
+        c.fillStyle = W1;
+        c.beginPath();
+        c.ellipse(x, top, rx, ry, 0, 0, 7);
+        c.fill();
+        c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.8)';
+        c.fillRect(x - rx * 0.55, top + ry, rx * 0.18, bot - top - ry * 1.5);
+      } else if (v === 1) {
+        // dorito
+        const ax = x,
+          ay = y - s2 * 0.58,
+          lx = x - s2 * 0.42,
+          rx2 = x + s2 * 0.42,
+          by = y + s2 * 0.3,
+          mx = x + s2 * 0.06;
+        c.fillStyle = W1;
+        c.beginPath();
+        c.moveTo(ax, ay);
+        c.lineTo(lx, by);
+        c.lineTo(mx, by + s2 * 0.04);
+        c.closePath();
+        c.fill();
+        c.fillStyle = W2;
+        c.beginPath();
+        c.moveTo(ax, ay);
+        c.lineTo(mx, by + s2 * 0.04);
+        c.lineTo(rx2, by);
+        c.closePath();
+        c.fill();
+        c.fillStyle = NV;
+        c.beginPath();
+        c.moveTo(lx + s2 * 0.08, by - s2 * 0.12);
+        c.lineTo(mx, by - s2 * 0.08);
+        c.lineTo(rx2 - s2 * 0.08, by - s2 * 0.12);
+        c.lineTo(rx2, by);
+        c.lineTo(mx, by + s2 * 0.04);
+        c.lineTo(lx, by);
+        c.closePath();
+        c.fill();
+        c.beginPath();
+        c.moveTo(ax, ay);
+        c.lineTo(lx, by);
+        c.lineTo(mx, by + s2 * 0.04);
+        c.lineTo(rx2, by);
+        c.closePath();
+        c.stroke();
+        c.beginPath();
+        c.moveTo(ax, ay);
+        c.lineTo(mx, by + s2 * 0.04);
+        c.stroke();
+        c.fillStyle = YL;
+        c.beginPath();
+        c.moveTo(ax - s2 * 0.06, ay + s2 * 0.3);
+        c.lineTo(ax + s2 * 0.08, ay + s2 * 0.32);
+        c.lineTo(ax + s2 * 0.1, ay + s2 * 0.4);
+        c.lineTo(ax - s2 * 0.1, ay + s2 * 0.38);
+        c.fill();
+      } else {
+        // brick
+        const bw = s2 * 0.78,
+          bh = s2 * 0.36,
+          fh = s2 * 0.26,
+          tx = x - bw / 2,
+          ty = y - s2 * 0.32;
+        c.fillStyle = W2;
+        rr(c, tx, ty + bh * 0.5, bw, bh * 0.5 + fh, s2 * 0.1);
+        c.fill();
+        c.stroke();
+        c.fillStyle = NV;
+        c.fillRect(tx + s2 * 0.02, ty + bh + fh * 0.35, bw - s2 * 0.04, fh * 0.32);
+        c.fillStyle = W1;
+        rr(c, tx, ty, bw, bh, s2 * 0.1);
+        c.fill();
+        c.stroke();
+        c.fillStyle = YL;
+        c.fillRect(tx + bw * 0.38, ty + s2 * 0.04, bw * 0.24, bh - s2 * 0.08);
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        c.fillRect(tx + s2 * 0.08, ty + s2 * 0.06, bw * 0.22, s2 * 0.05);
+      }
+    }
+    for (const q of (g.spl || []).filter(s => pbIsCrate(g, s[0], s[1]))) {
+      const [x, y] = self.cell(S, q[0], q[1]);
+      splat(c, x, y - cs * 0.18, cs * 0.2, q[2] === 1 ? PCOL.p1 : PCOL.p2, 7);
+    }
+  }
+  D.draw = function (c, S, t) {
+    const g = S.g,
+      H = S.H,
+      G0 = this.geo(S),
+      cs = G0.cs,
+      P = S.play;
+    turf(c, S, H);
     /* a hit shakes the field for a moment */
     if (P && (P.L.hit.p1 || P.L.hit.p2)) {
       const q = (performance.now() - P.t0) / 1000 - 1.05;
@@ -624,18 +779,7 @@ TCVD.paint = {
     c.fillStyle = ws;
     c.fillRect(x0, y0, w, cs * 0.3);
     c.restore();
-    /* spawn pads */
-    for (const [p, row] of [
-      ['p1', PB.R - 1],
-      ['p2', 0],
-    ]) {
-      const [x, y] = this.cell(S, 3, row);
-      c.strokeStyle = PCOL[p];
-      c.lineWidth = cs * 0.07;
-      c.beginPath();
-      c.arc(x, y, cs * 0.4, 0, 7);
-      c.stroke();
-    }
+    spawnPads(this, c, S, cs);
     /* reach cells */
     const pl = ui.g.pb && ui.g.pb.id === g.id && ui.g.pb.rd === g.rd ? ui.g.pb : null,
       can = g.status === 'active' && !g['a' + me] && !P;
@@ -660,137 +804,7 @@ TCVD.paint = {
       W2 = '#C3C8D6',
       NV = '#23264A',
       YL = '#FFD60A';
-    for (const q of (g.cr || []).slice().sort((a, b) => this.cell(S, ...a)[1] - this.cell(S, ...b)[1])) {
-      const [x, y] = this.cell(S, q[0], q[1]),
-        v = (q[0] * 5 + q[1] * 3) % 3,
-        s2 = cs * 1.16,
-        im = pbImg(PBN[v]);
-      if (im) {
-        if (!im.complete || !im.naturalWidth) continue;
-        const iw = cs * PBW[v],
-          ih = (iw * im.naturalHeight) / im.naturalWidth,
-          by = y + cs * 0.42;
-        c.fillStyle = 'rgba(0,50,20,.30)';
-        c.beginPath();
-        c.ellipse(x + cs * 0.1, by - cs * 0.16, iw * 0.54, cs * 0.2, 0, 0, 7);
-        c.fill();
-        c.drawImage(im, x - iw / 2, by - ih, iw, ih);
-        continue;
-      }
-      c.fillStyle = 'rgba(0,40,10,.28)';
-      c.beginPath();
-      c.ellipse(x + s2 * 0.12, y + s2 * 0.3, s2 * 0.44, s2 * 0.15, 0, 0, 7);
-      c.fill();
-      c.lineJoin = 'round';
-      c.strokeStyle = NV;
-      c.lineWidth = s2 * 0.035;
-      if (v === 0) {
-        /* can */ const rx = s2 * 0.32,
-          ry = s2 * 0.11,
-          top = y - s2 * 0.5,
-          bot = y + s2 * 0.26;
-        const g2 = c.createLinearGradient(x - rx, 0, x + rx, 0);
-        g2.addColorStop(0, W2);
-        g2.addColorStop(0.35, W1);
-        g2.addColorStop(1, '#9EA5B8');
-        c.fillStyle = g2;
-        c.beginPath();
-        c.moveTo(x - rx, top);
-        c.lineTo(x - rx, bot);
-        c.ellipse(x, bot, rx, ry, 0, Math.PI, 0, true);
-        c.lineTo(x + rx, top);
-        c.closePath();
-        c.fill();
-        c.stroke();
-        c.save();
-        c.clip();
-        c.fillStyle = NV;
-        c.fillRect(x - rx, y - s2 * 0.05, rx * 2, s2 * 0.12);
-        c.fillStyle = YL;
-        c.fillRect(x - rx, y - s2 * 0.32, rx * 2, s2 * 0.07);
-        c.restore();
-        c.fillStyle = W1;
-        c.beginPath();
-        c.ellipse(x, top, rx, ry, 0, 0, 7);
-        c.fill();
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.8)';
-        c.fillRect(x - rx * 0.55, top + ry, rx * 0.18, bot - top - ry * 1.5);
-      } else if (v === 1) {
-        /* dorito */ const ax = x,
-          ay = y - s2 * 0.58,
-          lx = x - s2 * 0.42,
-          rx2 = x + s2 * 0.42,
-          by = y + s2 * 0.3,
-          mx = x + s2 * 0.06;
-        c.fillStyle = W1;
-        c.beginPath();
-        c.moveTo(ax, ay);
-        c.lineTo(lx, by);
-        c.lineTo(mx, by + s2 * 0.04);
-        c.closePath();
-        c.fill();
-        c.fillStyle = W2;
-        c.beginPath();
-        c.moveTo(ax, ay);
-        c.lineTo(mx, by + s2 * 0.04);
-        c.lineTo(rx2, by);
-        c.closePath();
-        c.fill();
-        c.fillStyle = NV;
-        c.beginPath();
-        c.moveTo(lx + s2 * 0.08, by - s2 * 0.12);
-        c.lineTo(mx, by - s2 * 0.08);
-        c.lineTo(rx2 - s2 * 0.08, by - s2 * 0.12);
-        c.lineTo(rx2, by);
-        c.lineTo(mx, by + s2 * 0.04);
-        c.lineTo(lx, by);
-        c.closePath();
-        c.fill();
-        c.beginPath();
-        c.moveTo(ax, ay);
-        c.lineTo(lx, by);
-        c.lineTo(mx, by + s2 * 0.04);
-        c.lineTo(rx2, by);
-        c.closePath();
-        c.stroke();
-        c.beginPath();
-        c.moveTo(ax, ay);
-        c.lineTo(mx, by + s2 * 0.04);
-        c.stroke();
-        c.fillStyle = YL;
-        c.beginPath();
-        c.moveTo(ax - s2 * 0.06, ay + s2 * 0.3);
-        c.lineTo(ax + s2 * 0.08, ay + s2 * 0.32);
-        c.lineTo(ax + s2 * 0.1, ay + s2 * 0.4);
-        c.lineTo(ax - s2 * 0.1, ay + s2 * 0.38);
-        c.fill();
-      } else {
-        /* brick */ const bw = s2 * 0.78,
-          bh = s2 * 0.36,
-          fh = s2 * 0.26,
-          tx = x - bw / 2,
-          ty = y - s2 * 0.32;
-        c.fillStyle = W2;
-        rr(c, tx, ty + bh * 0.5, bw, bh * 0.5 + fh, s2 * 0.1);
-        c.fill();
-        c.stroke();
-        c.fillStyle = NV;
-        c.fillRect(tx + s2 * 0.02, ty + bh + fh * 0.35, bw - s2 * 0.04, fh * 0.32);
-        c.fillStyle = W1;
-        rr(c, tx, ty, bw, bh, s2 * 0.1);
-        c.fill();
-        c.stroke();
-        c.fillStyle = YL;
-        c.fillRect(tx + bw * 0.38, ty + s2 * 0.04, bw * 0.24, bh - s2 * 0.08);
-        c.fillStyle = 'rgba(255,255,255,.85)';
-        c.fillRect(tx + s2 * 0.08, ty + s2 * 0.06, bw * 0.22, s2 * 0.05);
-      }
-    }
-    for (const q of (g.spl || []).filter(s => pbIsCrate(g, s[0], s[1]))) {
-      const [x, y] = this.cell(S, q[0], q[1]);
-      splat(c, x, y - cs * 0.18, cs * 0.2, q[2] === 1 ? PCOL.p1 : PCOL.p2, 7);
-    }
+    bunkers(this, c, S, { g, cs, W1, W2, NV, YL });
     /* players: their character with an ink tank, standing in a puddle of their colour */
     const player = (p, pos, alpha, mood, mo) => {
       mo = mo || { x: 0, y: 0, r: 0, k: 0.012 * Math.sin(performance.now() / 420 + (p === 'p1' ? 0 : 2)) };

@@ -1,6 +1,7 @@
 const P = ['p1', 'p2'],
   other = p => (p === 'p1' ? 'p2' : 'p1');
-/* default names */ let names =
+// default names
+let names =
   ((window.defaultNames = (() => {
     let L = Saved.get('gn-legacy-names');
     if (L === null) {

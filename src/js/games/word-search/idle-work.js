@@ -183,11 +183,11 @@
     },
     true,
   );
-  const modal0 = G.ws.modal;
+
   G.ws.modal = function () {
     const m = document.getElementById('modal'),
       was = !!(m && !m.hidden && m.querySelector('#ws-theme'));
-    const h = modal0.apply(this, arguments);
+    const h = G.ws.modalOptions(...arguments);
     if (!was) openT = P();
     const S = window.StagedOpen;
     if (!(S && S.warmOn)) sched(Math.max(300, 750 - (P() - openT)));
@@ -202,7 +202,7 @@
       },
       true,
     );
-  const st0 = G.ws.start;
+
   G.ws.start = async function () {
     const o = ui.opt.ws,
       c = WordSearchTouch.c;
@@ -215,7 +215,7 @@
     }
     if (!ok) {
       WordSearchTouch.n.miss++;
-      return st0.apply(this, arguments);
+      return G.ws.startRace(...arguments);
     }
     if (!WS_DIFF[o.diff]) o.diff = 'med';
     if (c.th != null) ui.wsLastTheme = c.th;
@@ -555,8 +555,7 @@
       d.className = 'wsj-pr ' + me;
       d.setAttribute('aria-hidden', 'true');
       d.textContent = PR(p.w.length);
-      const hw =
-        (d.textContent.length * 11 + 30) / 2 + 12; /* no layout reads: percentages of the board, clamped by CSS */
+      const hw = (d.textContent.length * 11 + 30) / 2 + 12; // no layout reads: percentages of the board, clamped by CSS
       d.style.left = `clamp(${hw}px,${(2.4 + 95.2 * cx).toFixed(2)}%,calc(100% - ${hw}px))`;
       d.style.top = '-6px';
       b.appendChild(d);

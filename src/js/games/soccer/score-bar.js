@@ -96,7 +96,8 @@ Z.hudDraw = function (d, S, W, t, X, Y) {
     d.fillRect(74, 9, 5, 5);
     T(d, 'REPLAY', 110, 12, 7, '#fff', 'center');
   } else {
-    /* stopwatch + score bug */ const o0 = S.tv ? 4 : 70;
+    // stopwatch + score bug
+    const o0 = S.tv ? 4 : 70;
     d.fillStyle = 'rgba(10,12,10,.85)';
     d.fillRect(o0, 4, 30, 15);
     d.fillStyle = '#fff';
@@ -305,7 +306,6 @@ Z.lobbyDraw = function (d, S, W) {
 };
 /* quit/forfeit + finish hook */
 
-Z.goalXp = (S, t) => goalX(S, t);
 /* for the TV pads */
 Z.tvSwitch = function (S, t) {
   const B = S.ball,

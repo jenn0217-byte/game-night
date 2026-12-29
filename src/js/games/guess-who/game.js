@@ -575,7 +575,7 @@ G.who = {
     ui.g.whoPill = pkey;
     if (!act && ui.g.whoPeek) {
       pc = g.winner === me ? 'go' : 'no';
-      pb = g.winner === me ? 'You won!' : 'You lost';
+      pb = g.winner === me ? 'You won!' : esc(nameOf(g.winner)) + ' won!';
       ps = `${nm(opp)}’s person was ${WHO[theirI].name} · tap to see`;
     }
     const pill =
@@ -601,7 +601,7 @@ G.who = {
           : '';
       res = ui.g.whoPeek
         ? ''
-        : `<div class="wi-res" data-act="who-peek"><div class="wi-rcard"><b class="wi-rh ${won ? 'win' : 'lose'}">${won ? 'You won!' : 'You lost'}</b><div class="wi-reveal"><div class="wi-flip${anim ? ' anim' : ''}">${whoCard(theirI, 'wi-big')}<span class="wi-cardback"></span></div></div><p>${nm(opp)}’s person was <b>${WHO[theirI].name}</b></p>${line ? `<p class="sm">${line}</p>` : ''}<p class="tap">Tap to see the board</p></div></div>`;
+        : `<div class="wi-res" data-act="who-peek"><div class="wi-rcard"><b class="wi-rh ${won ? 'win' : 'lose'}">${won ? 'You won!' : esc(nameOf(g.winner)) + ' won!'}</b><div class="wi-reveal"><div class="wi-flip${anim ? ' anim' : ''}">${whoCard(theirI, 'wi-big')}<span class="wi-cardback"></span></div></div><p>${nm(opp)}’s person was <b>${WHO[theirI].name}</b></p>${line ? `<p class="sm">${line}</p>` : ''}<p class="tap">Tap to see the board</p></div></div>`;
     }
     /* dock */
     let bot;

@@ -90,13 +90,7 @@
   z-index: 1;
   filter: drop-shadow(0 4px 3px rgba(90, 30, 70, 0.25)) saturate(1.08);
 }
-/* 6 maker: icons instead of emoji/glyphs; sideways, the colour help line fits on screen */
-.shop-coin {
-  width: 17px;
-  height: 17px;
-  vertical-align: -3px;
-  margin-right: 5px;
-}
+/* sideways, the colour help line fits on screen */
 @media (orientation: landscape) and (max-height: 520px) {
   #chx.m3 .maker-panel .gcesw {
     width: 42px !important;

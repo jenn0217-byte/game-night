@@ -39,7 +39,7 @@ Outside `src/`, these are used as they are:
 | Folder | What it holds |
 | --- | --- |
 | `app/` | the Back button, search, and carrying on after a refresh |
-| `join/` | usernames, passwords, invites |
+| `join/` | names, passwords, invites |
 | `c3d/` | the 3D characters, their hair and clothes |
 | `tv3d/` | big screen games played on one phone; `tv3d/srv/` holds their rules and is generated |
 | `golf3d/`, `tennis3d/`, `island/`, `salon/` | Mini Golf, Tennis, Lavi Island, Pet Salon |

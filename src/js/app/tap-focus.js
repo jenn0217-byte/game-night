@@ -8,8 +8,7 @@
         b = t && t.closest && t.closest('button');
       if (!b) return;
       const ae = document.activeElement;
-      if (ae && ae !== document.body && ae !== document.documentElement && ae.tagName !== 'BUTTON')
-        return; /* a text field / select keeps its focus rules */
+      if (ae && ae !== document.body && ae !== document.documentElement && ae.tagName !== 'BUTTON') return; // a text field / select keeps its focus rules
       e.preventDefault();
       if (ae && ae.tagName === 'BUTTON' && ae.blur) ae.blur();
     },

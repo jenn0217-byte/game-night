@@ -1,5 +1,6 @@
 /* Made by tools/one-phone-screens.js from public/games/xmas.js. Do not edit here. */
-/* one phone: no motion */ if (window.L && !L.motion)
+// one phone: no motion
+if (window.L && !L.motion)
   L.motion = {
     ok: false,
     on: false,
@@ -18,7 +19,8 @@
    The TV runs each game (60 fps canvas). Phones send swipes/taps. The TV reports scores to the server. */
 (function () {
   const { esc, paint } = L;
-  /* upright phone: the picture is made for the screen */ const PH = (() => {
+  // upright phone: the picture is made for the screen
+  const PH = (() => {
     try {
       if (!window.TV3D_CFG || /\/tv/.test(location.pathname) || innerWidth > innerHeight) return null;
       const k = new URLSearchParams(window.TV3DQ || location.search).get('g'),
@@ -38,8 +40,12 @@
   })();
   const W = PH ? PH.W : 1600,
     H = PH ? PH.H : 880,
-    COL = L.pcol; /* live player colours */
+    COL = L.pcol; // live player colours
   let sim = null; // the running game on this TV
+  const sledTrack = ['segs', 'map', 'col', 'look', 'sky'],
+    places = {}; // per game: carries on after this screen opens again
+  const placeOf = key =>
+    (places[key] = places[key] || window.KeepPlace(key, { skip: key === 'sled' ? sledTrack : [] })); // the running game on this TV
   let missedGift = { at: 0 }; // Chimney Drop: the last present of yours that fell in the snow
   let landed = { at: 0 }; // Chimney Drop: the delivery this phone celebrated last
 
@@ -79,7 +85,8 @@
     const k = s + (mood || '') + JSON.stringify((window.chars || {})[s] || '');
     let e = FIG[k];
     if (e && e.__bl != null && window.C3D && C3D.ver !== e.__bl) e = null;
-    /* look again once the picture is ready */ if (!e) {
+    // look again once the picture is ready
+    if (!e) {
       e = FIG[k] = new Image();
       try {
         const svg = CH.full(s, mood || '');
@@ -757,7 +764,7 @@
           text,
           headAt,
           sfx: (k, s) => !window.sledWarmingUp && L.sfx(k, s ? { seat: s } : undefined),
-          colOf: (s, n) => (/krystal/i.test(n[s] || '') && COL[s] === '#FF5FA8' ? '#FF2D87' : COL[s]),
+          colOf: s => (COL[s] === '#FF5FA8' ? '#FF2D87' : COL[s]),
         })
       : null,
   };
@@ -796,11 +803,14 @@
       const def = GAMES[key];
       sim = { gid: S.pub.gid, key, def, G: def.init(S), last: performance.now(), sent: '' };
       sim.G.report = true;
+      const kept = placeOf(key).back(sim.gid, sim.G);
+      if (kept && def.again) def.again(sim.G, kept.clock);
       try {
-        /* a reloaded TV keeps the points so far */ const ps = S.pub.scores || {},
+        // a reloaded TV keeps the points so far
+        const ps = S.pub.scores || {},
           st0 = S.pub.stats || {},
           G0 = sim.G;
-        if (S.pub.phase === 'play' && Object.values(ps).some(v => +v > 0)) {
+        if (!kept && S.pub.phase === 'play' && Object.values(ps).some(v => +v > 0)) {
           if (G0.sc) for (const k of Object.keys(G0.sc)) if (ps[k] != null) G0.sc[k] = +ps[k] || 0;
           if (st0.turn && G0.left && typeof st0.left === 'object' && st0.left) {
             G0.turn = st0.turn;
@@ -851,26 +861,30 @@
             sim.G.done -= dt;
             if (sim.G.done <= 0 && !sim.ended) {
               sim.ended = true;
+              placeOf(key).done();
               L.g('score', { scores: sim.G.sc });
               L.g('end');
             }
           }
         }
         def.draw(c, sim.G, now / 1000, dt, st);
+        if (p.phase === 'play' && !p.over && !sim.ended) placeOf(key).keep(sim.gid, sim.G);
         if (p.phase === 'ready' && !def.ownReady) {
           c.fillStyle = 'rgba(0,0,0,.45)';
           c.fillRect(-W, -H, W * 3, H * 3);
-          /* edge to edge */ const n = p.dl ? Math.max(1, Math.ceil((p.dl - L.now()) / 1000)) : 9;
+          // edge to edge
+          const n = p.dl ? Math.max(1, Math.ceil((p.dl - L.now()) / 1000)) : 9;
           text(c, n > 3 ? 'Get ready!' : n, W / 2, H / 2, n > 3 ? 110 : 220, '#fff', 'center', '#111');
         }
         {
           const cw = cv.width,
             ch = cv.height,
             ox = Math.ceil((cw - W * k) / 2),
-            oy = Math.ceil((ch - H * k) / 2); /* edge fill */
+            oy = Math.ceil((ch - H * k) / 2); // edge fill
           c.setTransform(1, 0, 0, 1, 0, 0);
           const splitBody = key === 'sled' && window.Sled3D && Sled3D.on && Sled3D.ok && !Sled3D.dead && true;
-          /* the 3D sled already paints the whole screen */ if (
+          // the 3D sled already paints the whole screen
+          if (
             !splitBody &&
             key !== 'snowman' &&
             key !== 'chimney' /* paints its own sides */ &&
@@ -881,7 +895,8 @@
             c.drawImage(cv, cw - ox - 3, 0, 2, ch, cw - ox - 1, 0, ox + 1, ch);
           }
           if (!splitBody && oy > ch * 0.04 && oy * 2 < ch) {
-            /* one calm colour, the middle one of 24 spots along the edge */ const kk = sim.gid + cw + 'x' + ch;
+            // one calm colour, the middle one of 24 spots along the edge
+            const kk = sim.gid + cw + 'x' + ch;
             let q = run.__q;
             if (!q || q.kk !== kk) q = run.__q = { kk, n: 0, col: [] };
             if (q.n++ % 20 === 0) {
@@ -1103,7 +1118,7 @@
       if (p.over)
         return paint(
           el,
-          `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? 'Tie!' : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
+          `<div class="waitbox"><b>${p.over.winner === me ? 'You won!' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       const PP = p.P || ['p1', 'p2'],
         sc =
@@ -1141,7 +1156,8 @@
             : '';
       motionFor(key, p.phase === 'play');
       const XI = {
-        /* icons */ snowball:
+        // icons
+        snowball:
           '<svg viewBox="0 0 60 60"><circle cx="30" cy="31" r="22" fill="#fff" stroke="#9DB2E2" stroke-width="3"/><circle cx="38" cy="39" r="9" fill="#DDE6FA"/><circle cx="23" cy="23" r="5" fill="#fff"/></svg>',
         coal: '<svg viewBox="0 0 60 60"><path d="M10 38 L18 18 L36 12 L50 24 L48 44 L28 50 Z" fill="#2B2B36"/><path d="M18 18 L36 12 L32 26 Z" fill="#4A4A5A"/><circle cx="38" cy="34" r="3" fill="#FF7A3D"/></svg>',
         rocket:
@@ -1208,7 +1224,8 @@
       title: { ornament: 'Ornament Toss', chimney: 'Chimney Drop', snowman: 'Snowman Stack', sled: 'Sled Race' }[k],
       noLeadBan: k !== 'sled',
       noBubble: true,
-      /* Lavi's line covered the scores */ tv: (el, S) => run(el, S, k),
+      // Lavi's line covered the scores
+      tv: (el, S) => run(el, S, k),
       tvMsg: m => {
         if (m.t === 'xin' && sim && sim.key === k) GAMES[k].input(sim.G, m);
       },

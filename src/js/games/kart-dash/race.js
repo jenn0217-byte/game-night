@@ -1,3 +1,716 @@
+// the race itself: in 3D, or drawn flat on a phone without it
+function drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp, py }) {
+  if (!(window.Kart3D && Kart3D.on && Kart3D.draw(c, S, __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
+    c.save();
+    if (d.shake > 0) c.translate(Math.sin(t * 70) * d.shake * 10, Math.cos(t * 57) * d.shake * 6);
+    {
+      const ox = Math.floor((((d.bg * 1.6) % 1600) + 1600) % 1600),
+        w1 = Math.min(VW, 1600 - ox);
+      c.drawImage(ART.sky, ox, 0, w1, ART.sky.height, 0, 0, w1, ART.sky.height);
+      if (w1 < VW) c.drawImage(ART.sky, 0, 0, VW - w1, ART.sky.height, w1, 0, VW - w1, ART.sky.height);
+    }
+    c.fillStyle = window.KartTracks && KartTracks.cur && KartTracks.cur.map ? fc('#4FB847', 0) : '#57C24E';
+    c.fillRect(0, HY + 30, VW, VH);
+    let x = 0,
+      dx = -(base.curve * bp),
+      maxy = VH,
+      PEND = null;
+    KX.Z = Z;
+    for (let n = 0; n < DRAW; n++) {
+      const sg = segs[(base.i + n) % N],
+        loop = sg.i < base.i,
+        cz = CZ - (loop ? G.LEN : 0);
+      project(sg.p1, d.x * RW - x, py + KartArt.camH() + FH, cz, VH, HY);
+      project(sg.p2, d.x * RW - x - dx, py + KartArt.camH() + FH, cz, VH, HY);
+      x += dx;
+      dx += sg.curve;
+      sg.clip = maxy;
+      sg.n = n;
+      const a = sg.p1.s,
+        b = sg.p2.s;
+      if (sg.p1.cz <= camD || b.y >= a.y || b.y >= maxy) {
+        sg.vis = 0;
+        PEND = null;
+        continue;
+      }
+      sg.vis = 1;
+      let x1 = a.x,
+        y1 = a.y,
+        w1 = a.w;
+      if (y1 > maxy) {
+        const f = (y1 - maxy) / (y1 - b.y);
+        x1 = lerp(a.x, b.x, f);
+        w1 = lerp(a.w, b.w, f);
+        y1 = maxy;
+      }
+      if (PEND) {
+        x1 = PEND[0];
+        y1 = PEND[1];
+        w1 = PEND[2];
+      }
+      if (n > 16 && (y1 - b.y) * Z < 1.4 && !sg.line && !sg.ramp && sg.pad === undefined && n < DRAW - 1) {
+        if (!PEND) PEND = [x1, y1, w1];
+        continue;
+      }
+      PEND = null;
+      const alt = Math.floor(sg.i / 3) % 2,
+        ri = Math.floor(sg.i / 2) % 2,
+        fog = (1 - Math.exp(-((n / DRAW) ** 2) * 3.2)) * 0.55;
+      c.fillStyle = sg.tun
+        ? fc(alt ? '#3E3552' : '#463C5C', fog)
+        : sg.beach
+          ? fc(alt ? '#F1D597' : '#F6DEA6', fog)
+          : fc(alt ? '#4FB847' : '#6CD25C', fog);
+      c.fillRect(0, b.y, VW, y1 - b.y);
+      if (!sg.tun && !sg.beach) poly(c, x1, y1, w1 * 1.62, b.x, b.y, b.w * 1.62, fc(alt ? '#46A940' : '#5EC352', fog));
+      if (sg.beach) KX.sea(c, sg, x1, y1, w1, b, fog);
+      poly(
+        c,
+        x1,
+        y1,
+        w1 * 1.42,
+        b.x,
+        b.y,
+        b.w * 1.42,
+        sg.tun ? fc(alt ? '#6E6A80' : '#77738A', fog) : fc(alt ? '#E9D49A' : '#F0DDA8', fog),
+      );
+      poly(c, x1, y1, w1 * 1.2, b.x, b.y, b.w * 1.2, fc(ri ? '#E8394B' : '#FFFFFF', fog));
+      poly(c, x1, y1, w1 * 1.03, b.x, b.y, b.w * 1.03, fc('#3A3D4E', fog));
+      poly(
+        c,
+        x1,
+        y1 + 1,
+        w1,
+        b.x,
+        b.y,
+        b.w,
+        sg.tun ? fc(alt ? '#45485A' : '#4C4F62', fog) : fc(alt ? '#565C74' : '#626982', fog),
+      );
+      if (!sg.tun) poly(c, x1, y1 + 1, w1 * 0.62, b.x, b.y, b.w * 0.62, fc(alt ? '#5C6279' : '#686F88', fog));
+      if (n < 46 && y1 - b.y > 0.6) {
+        const q = sg.i;
+        for (let k = 0; k < 9; k++) {
+          const u = (((q * 37 + k * 53) % 97) / 97) * 1.84 - 0.92,
+            v = ((q * 11 + k * 29) % 13) / 13,
+            X = x1 + (b.x - x1) * v,
+            W = w1 + (b.w - w1) * v,
+            Y = y1 + (b.y - y1) * v,
+            z = Math.max(0.6, W * 0.011);
+          c.fillStyle = k % 3 ? 'rgba(40,44,60,.28)' : 'rgba(255,255,255,.16)';
+          c.fillRect(X + W * u - z, Y - z * 0.35, z * 2, z * 0.7);
+        }
+        if (!sg.beach)
+          for (let k = 0; k < 6; k++) {
+            const sd = k % 2 ? 1 : -1,
+              u = sd * (1.5 + (((q * 41 + k * 17) % 23) / 23) * 2.6),
+              v = ((q * 7 + k * 31) % 11) / 11,
+              X = x1 + (b.x - x1) * v,
+              W = w1 + (b.w - w1) * v,
+              Y = y1 + (b.y - y1) * v,
+              z = Math.max(0.8, W * 0.016);
+            c.strokeStyle = window.KartTracks
+              ? KartTracks.tuft(alt)
+              : alt
+                ? 'rgba(40,120,40,.55)'
+                : 'rgba(255,255,255,.22)';
+            c.lineWidth = Math.max(0.6, z * 0.35);
+            c.beginPath();
+            c.moveTo(X + W * u - z, Y);
+            c.lineTo(X + W * u - z * 0.3, Y - z * 1.4);
+            c.moveTo(X + W * u, Y);
+            c.lineTo(X + W * u + z * 0.2, Y - z * 1.8);
+            c.moveTo(X + W * u + z, Y);
+            c.lineTo(X + W * u + z * 0.6, Y - z * 1.3);
+            c.stroke();
+          }
+      }
+      if (sg.line) {
+        const k = 8;
+        for (let r2 = 0; r2 < 2; r2++)
+          for (let i = 0; i < k; i++) {
+            const u0 = -1 + (i * 2) / k,
+              u1 = u0 + 2 / k,
+              ya = lerp(y1, b.y, r2 / 2),
+              yb = lerp(y1, b.y, (r2 + 1) / 2),
+              xa = lerp(x1, b.x, r2 / 2),
+              wa = lerp(w1, b.w, r2 / 2),
+              xb = lerp(x1, b.x, (r2 + 1) / 2),
+              wb = lerp(w1, b.w, (r2 + 1) / 2);
+            c.fillStyle = (i + r2) % 2 ? '#fff' : '#1C1B3A';
+            c.beginPath();
+            c.moveTo(xa + wa * u0, ya);
+            c.lineTo(xb + wb * u0, yb);
+            c.lineTo(xb + wb * u1, yb);
+            c.lineTo(xa + wa * u1, ya);
+            c.fill();
+          }
+      } else if (alt && n < 160) {
+        for (const u of [-0.34, 0.34])
+          poly(
+            c,
+            x1 + w1 * u,
+            y1,
+            w1 * 0.016,
+            b.x + b.w * u,
+            b.y,
+            b.w * 0.016,
+            'rgba(255,255,255,' + (0.85 * (1 - fog)).toFixed(2) + ')',
+          );
+      }
+      for (const u of [-0.955, 0.955])
+        poly(c, x1 + w1 * u, y1 + 1, w1 * 0.022, b.x + b.w * u, b.y, b.w * 0.022, fc('#F4F4F4', fog));
+      if (sg.surf && window.KartExtras) KartExtras.drawSurf(c, sg, x1, y1, w1, b, fog, poly, fc);
+      if (sg.ramp) {
+        c.fillStyle = sg.i % 2 ? '#3FA7FF' : '#7FD3FF';
+        c.beginPath();
+        c.moveTo(x1 - w1 * 0.9, y1);
+        c.lineTo(b.x - b.w * 0.9, b.y);
+        c.lineTo(b.x + b.w * 0.9, b.y);
+        c.lineTo(x1 + w1 * 0.9, y1);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,.9)';
+        for (const u of [-0.6, -0.2, 0.2, 0.6]) {
+          const ym = (y1 + b.y) / 2,
+            xm = (x1 + b.x) / 2 + ((w1 + b.w) / 2) * u,
+            ww = ((w1 + b.w) / 2) * 0.11;
+          c.beginPath();
+          c.moveTo(xm - ww, ym + ww * 0.28);
+          c.lineTo(xm, ym - ww * 0.45);
+          c.lineTo(xm + ww, ym + ww * 0.28);
+          c.lineTo(xm, ym + ww * 0.05);
+          c.fill();
+        }
+      }
+      if (sg.pad !== undefined) {
+        const u0 = sg.pad - 0.17,
+          u1 = sg.pad + 0.17;
+        c.fillStyle = sg.i % 2 ? '#FF9A3D' : '#FFD24A';
+        c.beginPath();
+        c.moveTo(x1 + w1 * u0, y1);
+        c.lineTo(b.x + b.w * u0, b.y);
+        c.lineTo(b.x + b.w * u1, b.y);
+        c.lineTo(x1 + w1 * u1, y1);
+        c.fill();
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        const ym = (y1 + b.y) / 2,
+          xm = (x1 + b.x) / 2 + ((w1 + b.w) / 2) * sg.pad,
+          ww = ((w1 + b.w) / 2) * 0.08;
+        c.beginPath();
+        c.moveTo(xm - ww, ym + ww * 0.3);
+        c.lineTo(xm, ym - ww * 0.5);
+        c.lineTo(xm + ww, ym + ww * 0.3);
+        c.lineTo(xm, ym);
+        c.fill();
+      }
+      if (n < 18) {
+        let q = sg.i * 9301 + 49297;
+        c.fillStyle = 'rgba(40,40,50,.18)';
+        for (let k = 0; k < 4; k++) {
+          q = (q * 233280 + 12345) % 1e6;
+          const u = q / 5e5 - 1,
+            v = (q % 997) / 997,
+            yy = lerp(y1, b.y, v),
+            xx = lerp(x1, b.x, v) + lerp(w1, b.w, v) * u * 0.95,
+            r2 = lerp(w1, b.w, v) * 0.01;
+          if (r2 > 0.4) c.fillRect(xx - r2 * 2.2, yy - r2 * 0.6, r2 * 4.4, r2 * 1.2);
+        }
+      }
+      maxy = b.y;
+    }
+    const bucket = {},
+      putB = (z, o) => {
+        const sg = findSeg(G, z),
+          n = (sg.i - base.i + N) % N;
+        if (n >= DRAW) return;
+        o.pp = (((z % SEG) + SEG) % SEG) / SEG;
+        (bucket[n] = bucket[n] || []).push(o);
+      };
+    for (const C of G.cpu) putB(C.z, { k: 'cpu', C });
+    if (G.intro > 0) putB(d.z + PZ, { k: 'me' });
+    for (const h of G.haz)
+      putB(h.z, { k: 'banana', x: h.x, fy: h.fly > 0 ? Math.sin(Math.PI * (1 - h.fly / h.fly0)) : 0 });
+    for (const p of G.shells) putB(p.z, { k: p.k || 'shell', x: p.x });
+    for (let n = DRAW - 1; n >= 1; n--) {
+      const sg = segs[(base.i + n) % N];
+      if (!sg.p1.s.sc || sg.p1.cz <= camD) continue;
+      const sc = sg.p1.s.sc,
+        clip = sg.clip;
+      c.globalAlpha = n > DRAW * 0.7 ? Math.max(0, 1 - (n - DRAW * 0.7) / (DRAW * 0.3)) : 1;
+      for (const sp of sg.sp) {
+        const img = SPR[sp.k];
+        const w = (sp.w * RW * sc * VW) / 2,
+          h = (w * img.height) / img.width,
+          X = sg.p1.s.x + (sc * sp.x * RW * VW) / 2 - w / 2,
+          Y = sg.p1.s.y - h;
+        if (n < 4 || h < 5 || (n > 70 && Math.abs(sp.x) > 3)) continue;
+        const big = n < 7 && h > VH * 0.4;
+        if (big) c.globalAlpha = 0.35;
+        drawClip(c, img, X, Y, w, h, clip);
+        if (big) c.globalAlpha = 1;
+      }
+      if (
+        sg.line &&
+        n > 2 &&
+        (() => {
+          const A = window.kartItems && kartItems.arch;
+          if (!A || !A.complete || !A.naturalWidth) return false;
+          const a = sg.p1.s,
+            w = a.w * ((window.KartPictureKit && KartPictureKit.archK) || 2.7),
+            h = (w * A.naturalHeight) / A.naturalWidth;
+          if (a.y - h < clip) {
+            c.save();
+            c.beginPath();
+            c.rect(0, 0, VW, clip);
+            c.clip();
+            c.drawImage(A, a.x - w / 2, a.y - h, w, h);
+            c.restore();
+          }
+          return true;
+        })()
+      ) {
+      } else if ((sg.arch && n > 7) || (sg.line && n > 2)) {
+        const a = sg.p1.s,
+          w = a.w * 1.2,
+          hh = a.w * (sg.line ? 0.95 : 0.8),
+          top = a.y - hh;
+        if (top < clip) {
+          c.save();
+          c.beginPath();
+          c.rect(0, 0, VW, clip);
+          c.clip();
+          const pw = Math.max(2, a.w * 0.035);
+          c.fillStyle = sg.line ? '#1C1B3A' : '#E23B4A';
+          c.fillRect(a.x - w - pw / 2, top, pw, hh);
+          c.fillRect(a.x + w - pw / 2, top, pw, hh);
+          if (sg.line) {
+            c.fillRect(a.x - w, top, w * 2, hh * 0.2);
+            const cw = (w * 2) / 16;
+            for (let i = 0; i < 16; i++)
+              for (let j = 0; j < 2; j++)
+                if ((i + j) % 2) {
+                  c.fillStyle = '#fff';
+                  c.fillRect(a.x - w + i * cw, top + j * hh * 0.1, cw, hh * 0.1);
+                }
+          } else {
+            const L = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF'];
+            for (let i = 0; i <= 14; i++) {
+              const u = i / 14,
+                xx = lerp(a.x - w, a.x + w, u),
+                yy = top - Math.sin(u * Math.PI) * hh * 0.125;
+              c.fillStyle = L[i % 4];
+              c.beginPath();
+              c.arc(xx, yy, Math.max(1.5, a.w * 0.05), 0, 7);
+              c.fill();
+            }
+          }
+          c.restore();
+        }
+      }
+      if (sg.boxes)
+        for (const bx of sg.boxes)
+          if (G.t > bx.gone)
+            box(
+              c,
+              sg.p1.s.x + (sc * bx.x * RW * VW) / 2,
+              sg.p1.s.y,
+              Math.min(44, ((sc * RW * VW) / 2) * 0.2),
+              t + bx.x,
+              clip,
+            );
+      if (sg.coins)
+        for (const cn of sg.coins)
+          if (!d.got.has(cn.id))
+            coin(c, sg.p1.s.x + (sc * cn.x * RW * VW) / 2, sg.p1.s.y, ((sc * RW * VW) / 2) * 0.055, t, clip);
+      if (bucket[n])
+        for (const it of bucket[n]) {
+          const a = sg.p1.s,
+            b = sg.p2.s,
+            sx0 = lerp(a.x, b.x, it.pp),
+            sy0 = lerp(a.y, b.y, it.pp),
+            k = (lerp(a.sc, b.sc, it.pp) * RW * VW) / 2;
+          if (it.k === 'me') {
+            kart(c, sx0 + d.x * k, sy0, k * 0.34, {
+              col: PCOL[me] || '#FF2D87',
+              hair: '#5A3A22',
+              me: 1,
+              lean: 0,
+              t,
+            });
+            continue;
+          }
+          if (it.k === 'cpu') {
+            const C = it.C,
+              cd = n * SEG + it.pp * SEG - bp * SEG;
+            if (cd < PZ * 0.9 || C.hide) continue;
+            if (C.team != null && window.KartTeams) KartTeams.mark(c, sx0 + C.x * k, sy0, k, C);
+            c.globalAlpha = C.gh ? 0.45 : 1;
+            kart(c, sx0 + C.x * k, sy0, k * 0.34 * (C.shr > 0 ? 0.55 : 1), {
+              npc: C.nid,
+              col: C.col,
+              hair: C.hair,
+              lean: C.lean + (Math.abs(sg.curve) >= 3 ? Math.sign(sg.curve) * 0.9 : 0),
+              t,
+              spin: C.spinA,
+            });
+            c.globalAlpha = 1;
+            if (n < 34 && Math.abs(sg.curve) >= 3 && !C.spinA)
+              sparks(c, sx0 + C.x * k, sy0, k * 0.34, { drift: { t: C.wob > 3 ? 1.7 : 1 } }, t);
+            if (n < 24 && k * 0.34 > 24 && G.cd <= 0) {
+              const fs = Math.max(17, Math.min(21, k * 0.05));
+              txt(c, C.name, sx0 + C.x * k, sy0 - k * 0.34 * 1.3, fs, '#fff', 'center', C.col);
+            }
+            c.globalAlpha = 1;
+          } else if (n >= 2) {
+            const ir = Math.max(7, k * (it.k === 'banana' ? 0.09 : 0.12));
+            if (it.k !== 'banana') {
+              c.globalAlpha = 0.35;
+              c.fillStyle = it.k === 'red' ? '#FF6B6B' : '#7CFF8A';
+              for (let j = 1; j < 4; j++) {
+                c.beginPath();
+                c.arc(sx0 + it.x * k, sy0 - ir * 0.6 + j * ir * 0.35, ir * (1 - j * 0.2), 0, 7);
+                c.fill();
+              }
+              c.globalAlpha = 1;
+            }
+            icon(c, it.k, sx0 + it.x * k, sy0 - ir * 0.6 - (it.fy || 0) * k * 0.4, ir);
+          }
+        }
+      c.globalAlpha = 1;
+      if (sg.tun) KX.ring(c, G, sg, VW, VH, n);
+    }
+    const myY = Math.min(HY + ((VH / 2) * KartArt.camH() * camD) / PZ + 6, VH * 0.83),
+      mw = ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK();
+    if (d.boost > 0 || d.inv > 0 || d.v > MAX * 0.97) {
+      const fa = d.boost > 0 || d.inv > 0 ? 1 : 0.45;
+      c.strokeStyle = d.inv > 0 ? '#FFE38A' : '#fff';
+      c.lineWidth = 3;
+      for (let i = 0; i < (fa < 1 ? 8 : 14); i++) {
+        const a = (i % 2 ? 0.15 : Math.PI - 0.15) + ((i * 0.61) % 1) * (i % 2 ? 0.9 : -0.9),
+          r0 = 180 + ((i * 97 + t * 1400) % 160),
+          r1 = r0 + 60;
+        c.globalAlpha = 0.45 * fa;
+        c.beginPath();
+        c.moveTo(VW / 2 + Math.cos(a) * r0, HY + 60 + Math.sin(a) * r0 * 0.8);
+        c.lineTo(VW / 2 + Math.cos(a) * r1, HY + 60 + Math.sin(a) * r1 * 0.8);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+    }
+    {
+      const pct = d.v / MAX,
+        off = Math.abs(d.x) > 1.02;
+      G.puffs = G.puffs || [];
+      if (pct > 0.1 && Math.random() < dt * (off ? 40 : 14))
+        for (const sx of [-1, 1])
+          G.puffs.push({
+            x: VW / 2 + d.lean * 8 + sx * mw * 0.22,
+            y: myY - mw * 0.12,
+            vx: sx * (20 + Math.random() * 30),
+            vy: 40 + Math.random() * 30,
+            t: 0,
+            dust: off,
+          });
+      for (let i = G.puffs.length - 1; i >= 0; i--) {
+        const q = G.puffs[i];
+        q.t += dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        if (q.t > 0.6) {
+          G.puffs.splice(i, 1);
+          continue;
+        }
+        c.globalAlpha = (1 - q.t / 0.6) * (q.dust ? 0.55 : 0.35);
+        c.fillStyle = q.dust ? '#B98A55' : '#E8ECF4';
+        c.beginPath();
+        c.arc(q.x, q.y, 8 + q.t * 40, 0, 7);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    G.myY = myY;
+    if (!(G.intro > 0))
+      kart(c, VW / 2 + d.lean * 8, myY + Math.sin(t * 38) * 1.4 * (d.v / MAX), mw, {
+        col: PCOL[me] || '#FF2D87',
+        hair: '#5A3A22',
+        me: 1,
+        lean: d.lean,
+        t,
+        spin: d.spinA,
+        hop: KX.hopH(d),
+        sq: d.sq,
+        inv: d.inv > 0,
+        v: d.v / MAX,
+      });
+    try {
+      KartItems.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t);
+    } catch (e) {
+      report(e);
+    }
+    if (d.item && d.roul <= 0 && KM.trail(d.item) && !G.fin) {
+      const ty = myY + mw * 0.1 + Math.sin(t * 9) * 2;
+      c.fillStyle = 'rgba(0,0,0,.25)';
+      c.beginPath();
+      c.ellipse(VW / 2 + d.lean * 14, ty + mw * 0.06, mw * 0.1, mw * 0.03, 0, 0, 7);
+      c.fill();
+      icon(c, d.item, VW / 2 + d.lean * 14, ty, mw * 0.12);
+    }
+    if (d.drift) sparks(c, VW / 2 + d.lean * 8, myY, mw, d, t);
+    if (d.boost > 0) flames(c, VW / 2 + d.lean * 8, myY, mw, t);
+    KX.drawParts(c, G);
+    c.restore();
+  } else {
+    try {
+      __kvPost(c, S, G, d, VW, VH, t, dt);
+    } catch (e) {
+      console.warn('kv3 post', e);
+    }
+  }
+}
+// the score lines and buttons over the race
+function raceButtons(c, t, { G, Z, d, N, __hW, __hH }) {
+  if (!(G.intro > 0)) {
+    const bs = 88,
+      bx = 18,
+      by = 84,
+      __ie = !d.item && !(d.roul > 0) && !!(window.kartMode && kartMode());
+    if (__ie) {
+      /* empty: the ITEM button shows it */
+    } else if (window.kartWordsHidden && kartWordsHidden()) {
+      const cx = bx + bs / 2,
+        cy = by + bs / 2,
+        ig = c.createRadialGradient(cx, cy - bs * 0.2, 4, cx, cy, bs / 2);
+      ig.addColorStop(0, 'rgba(255,255,255,.97)');
+      ig.addColorStop(0.62, 'rgba(214,224,244,.94)');
+      ig.addColorStop(1, 'rgba(150,162,196,.96)');
+      c.fillStyle = ig;
+      c.beginPath();
+      c.arc(cx, cy, bs / 2, 0, 7);
+      c.fill();
+      c.lineWidth = 11;
+      c.strokeStyle = '#1C1B3A';
+      c.beginPath();
+      c.arc(cx, cy, bs / 2 + 5, 0, 7);
+      c.stroke();
+      c.lineWidth = 6;
+      c.strokeStyle = d.item ? '#FFD24A' : '#fff';
+      c.beginPath();
+      c.arc(cx, cy, bs / 2 + 1, 0, 7);
+      c.stroke();
+    } else {
+      const ig = c.createLinearGradient(0, by, 0, by + bs);
+      ig.addColorStop(0, 'rgba(80,140,255,.75)');
+      ig.addColorStop(1, 'rgba(28,27,84,.8)');
+      c.fillStyle = ig;
+      rr(c, bx, by, bs, bs, 22);
+      c.fill();
+      c.lineWidth = 7;
+      c.strokeStyle = '#1C1B3A';
+      rr(c, bx, by, bs, bs, 22);
+      c.stroke();
+      c.lineWidth = 4;
+      c.strokeStyle = d.item ? '#FFD24A' : '#fff';
+      rr(c, bx, by, bs, bs, 22);
+      c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.25)';
+      rr(c, bx + 8, by + 6, bs - 16, bs * 0.32, 14);
+      c.fill();
+    }
+    const ik = d.roul > 0 ? KartArt.roul(G, d) : d.item;
+    if (ik) {
+      const ia = G.t - (G.itT || -9),
+        is = ia < 0.35 && !d.roul ? 1 + 0.35 * Math.sin((ia / 0.35) * Math.PI) : 1;
+      c.save();
+      c.translate(bx + bs / 2, by + bs / 2 + 3);
+      c.scale(is, is);
+      icon(c, /^mush/.test(ik) ? 'mush' : ik, 0, 0, 34);
+      if (/^mush[23]$/.test(ik) && !d.roul) txt(c, '×' + ik[4], 24, 26, 24, '#fff', 'center', '#1C1B3A');
+      c.restore();
+    }
+    if (d.item && !d.roul) {
+      c.globalAlpha = 0.35 + 0.35 * Math.sin(t * 6);
+      c.lineWidth = 5;
+      c.strokeStyle = '#FFE36B';
+      rr(c, bx - 4, by - 4, bs + 8, bs + 8, 26);
+      c.stroke();
+      c.globalAlpha = 1;
+    }
+    if (d.q2) {
+      c.fillStyle = '#FFD24A';
+      c.strokeStyle = '#1C1B3A';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(bx + bs + 6, by + 12, 15, 0, 7);
+      c.fill();
+      c.stroke();
+      txt(c, '+1', bx + bs + 6, by + 13, 16, '#1C1B3A');
+    }
+    if (!(window.kartWordsHidden && kartWordsHidden())) {
+      c.fillStyle = 'rgba(28,27,84,.55)';
+      rr(c, __hW / 2 - 56, 22, 112, 48, 24);
+      c.fill();
+      txt(
+        c,
+        `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
+        __hW / 2,
+        47,
+        25,
+        G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
+      );
+    }
+    {
+      const R = 58,
+        cx = __hW - 80,
+        cy = 92,
+        [x0, x1, y0, y1] = G.mb,
+        sk = (R * 1.7) / Math.max(x1 - x0, y1 - y0),
+        mx = (x0 + x1) / 2,
+        my = (y0 + y1) / 2,
+        P = ([a, b]) => [cx + (a - mx) * sk, cy + (b - my) * sk];
+      c.lineJoin = 'round';
+      c.beginPath();
+      for (let i = 0; i < N; i += 6) {
+        const [a, b] = P(G.map[i]);
+        i ? c.lineTo(a, b) : c.moveTo(a, b);
+      }
+      c.closePath();
+      c.lineWidth = 11;
+      c.strokeStyle = 'rgba(28,27,84,.55)';
+      c.stroke();
+      c.lineWidth = 6;
+      c.strokeStyle = 'rgba(255,255,255,.92)';
+      c.stroke();
+      for (const C of G.cpu) {
+        if (C.hide) continue;
+        const [a, b] = P(G.map[Math.floor(C.z / SEG) % N]);
+        c.fillStyle = C.col;
+        c.beginPath();
+        c.arc(a, b, 5, 0, 7);
+        c.fill();
+      }
+      const [a, b] = P(G.map[Math.floor((d.z + PZ) / SEG) % N]);
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(a, b, 10, 0, 7);
+      c.fill();
+      c.fillStyle = PCOL[me] || '#FF2D87';
+      c.beginPath();
+      c.arc(a, b, 7, 0, 7);
+      c.fill();
+    }
+    KX.list(c, G, d, t, Z, PZ);
+    c.fillStyle = 'rgba(28,27,84,.55)';
+    rr(c, 20, __hH - 66, window.kartWordsHidden && kartWordsHidden() ? 262 : 130, 46, 14);
+    c.fill();
+    if (window.kartWordsHidden && kartWordsHidden())
+      txt(
+        c,
+        `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
+        152,
+        __hH - 43,
+        26,
+        G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
+        'left',
+      );
+    coin(c, 46, __hH - 26, 11, t, 1e9);
+    {
+      const ca = G.t - (G.cbT || -9),
+        cs = ca < 0.3 ? 1 + 0.3 * Math.sin((ca / 0.3) * Math.PI) : 1;
+      c.save();
+      c.translate(62, __hH - 43);
+      c.scale(cs, cs);
+      txt(c, `× ${d.coins}`, 0, 0, 28, d.coins >= 10 ? '#FFD24A' : '#fff', 'left');
+      c.restore();
+    }
+    if (G.lastPl !== G.place) {
+      KX.placeChg(G, G.lastPl, G.place);
+      G.lastPl = G.place;
+      G.plT = G.t;
+    }
+    const bz = G.t - (G.plT || -9) < 0.5 ? 1 + Math.sin(((G.t - G.plT) / 0.5) * Math.PI) * 0.35 : 1;
+    const PI2 = placeImg(G.place);
+    c.save();
+    c.translate(__hW - 10 - PI2.w * 0.36, __hH - 58);
+    c.scale(bz * 0.72, bz * 0.72);
+    c.drawImage(PI2.cv, -PI2.w / 2, -PI2.h + 70, PI2.w, PI2.h);
+    c.restore();
+  }
+}
+// little words that float up and fade
+function popUps(c, { G, dt, __hW, __hH }) {
+  for (let i = G.pops.length - 1; i >= 0; i--) {
+    const p = G.pops[i];
+    p.t += dt;
+    if (p.t > 1.3) {
+      G.pops.splice(i, 1);
+      continue;
+    }
+    const k = p.t < 0.32 ? KX.ease.el(p.t / 0.32) : 1;
+    c.globalAlpha = Math.max(0, Math.min(1, (1.3 - p.t) / 0.14, p.t / 0.05));
+    c.save();
+    c.translate(__hW / 2, __hH * 0.3 - Math.max(0, p.t - 0.5) * 30);
+    c.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k);
+    c.rotate(-0.05);
+    txt(c, p.s, 0, 0, p.size, p.col, 'center', '#1C1B3A');
+    c.restore();
+    c.globalAlpha = 1;
+  }
+}
+// the countdown and GO
+function startLights(c, G, HY, __hW) {
+  if (!(G.intro > 0) && (G.cd > 0 || G.goT > 0)) {
+    const n = Math.ceil(G.cd),
+      go = G.cd <= 0,
+      fr = go ? 0 : 1 - (G.cd - (n - 1));
+    c.save();
+    c.translate(__hW / 2, HY - 10);
+    const sc0 = go ? 1.15 : 1.5 - fr * 0.45;
+    c.scale(sc0, sc0);
+    c.globalAlpha = go ? Math.max(0, Math.min(1, G.goT / 0.5)) : 1;
+    txt(c, go ? 'GO!' : String(n), 0, 0, 130, go ? '#3DD68C' : n === 1 ? '#FFD24A' : '#fff', 'center', '#1C1B3A');
+    c.restore();
+    c.globalAlpha = 1;
+    if (!go && n === 3) txt(c, 'Get ready', __hW / 2, HY + 78, 24, '#fff', 'center', '#1C1B3A');
+  }
+}
+// who hit whom
+function itemNews(c, t, { G, dt, __hW, __hH }) {
+  if (G.cs && G.cs.length) {
+    for (const q of G.cs) {
+      q.t += dt;
+      coin(
+        c,
+        __hW / 2 + Math.cos(q.a) * q.t * 300,
+        __hH - 170 + Math.sin(q.a) * q.t * 300 + q.t * q.t * 520,
+        12,
+        t,
+        1e9,
+      );
+    }
+    G.cs = G.cs.filter(q => q.t < 0.9);
+  }
+}
+// a flashing sign when something is coming from behind
+function itemWarning(c, t, G, __hH) {
+  if (G.inc && !G.fin) {
+    const bl = Math.floor(t * 8) % 2;
+    c.save();
+    c.translate(74, __hH - 150);
+    c.fillStyle = bl ? '#FF3B30' : '#FFD24A';
+    c.strokeStyle = '#1C1B3A';
+    c.lineWidth = 4;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(0, -34);
+    c.lineTo(36, 26);
+    c.lineTo(-36, 26);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+    icon(c, 'red', 74, __hH - 140, 17);
+    txt(c, 'SHELL!', 74, __hH - 104, 17, '#fff', 'center', '#1C1B3A');
+  }
+}
 /* Kart Dash: the race itself */
 arcDefine('kart', {
   title: 'Kart Dash',
@@ -130,17 +843,10 @@ arcDefine('kart', {
       name: ['Pip', 'Zee', 'Bo', 'Kit', 'Rue', 'Mo', 'Vi'][i],
       col,
       hair,
-      z:
-        PZ +
-        SEG *
-          (window.Kart3D && Kart3D.K.pack
-            ? window.Kart3D.K.pack2
-              ? 0.6 + (6 - i) * 0.5
-              : 1.2 + (6 - i) * 1.15
-            : 3 + (6 - i) * 2),
+      z: PZ + SEG * (window.Kart3D ? 0.6 + (6 - i) * 0.5 : 3 + (6 - i) * 2),
       x: [-0.5, 0.5][i % 2] * (1 - 0.1 * (i % 3)),
       v: 0,
-      top: window.Kart3D && Kart3D.K.pack ? 1 + (TOPS[i] - 1) * (Kart3D.K.pack4 ? 0.85 : 0.6) : TOPS[i],
+      top: window.Kart3D ? 1 + (TOPS[i] - 1) * 0.85 : TOPS[i],
       rk: TOPS[i] >= 1.12 && r() < 0.7,
       spin: 0,
       spinA: 0,
@@ -361,7 +1067,8 @@ arcDefine('kart', {
     const stk = KT.steer(S, KM.stick(S)),
       asst = 0,
       edge = 0;
-    /* no hidden steering for the player */ d.stk = stk;
+    // no hidden steering for the player
+    d.stk = stk;
     {
       const want = clamp(stk + asst + edge, -1.25, 1.25);
       d.steer += (want - d.steer) * Math.min(1, dt * (window.KartExtras ? KartExtras.grip(G, d, seg) : 11));
@@ -601,14 +1308,7 @@ arcDefine('kart', {
           (0.96 + 0.04 * Math.sin(G.t * 0.7 + C.wob)) -
           C.v) *
         Math.min(1, dt * (C.v < MAX * 0.7 ? 1.1 : 0.8));
-      if (
-        window.Kart3D &&
-        Kart3D.K.pack2 &&
-        window.kartWordsHidden &&
-        kartWordsHidden() &&
-        G.me &&
-        G.t < (Kart3D.K.pack4 ? 4 : 9)
-      )
+      if (window.Kart3D && window.kartWordsHidden && kartWordsHidden() && G.me && G.t < 4)
         C.v = Math.min(C.v, G.me.v * 1.04 + MAX * 0.03);
       C.z += C.v * dt;
       if (C.z >= L2) {
@@ -668,11 +1368,10 @@ arcDefine('kart', {
       if (ct > d.tot + PZ) ahead++;
     }
     G.place = ahead + 1;
-    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D && Kart3D.K.bump2) {
-      const KB = Kart3D.K,
-        cs2 = G.cpu.filter(C => !C.gh && !C.hide),
-        TH = KB.bumpW || 0.3,
-        ZQ = SEG * (KB.bumpZ || 0.8),
+    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D) {
+      const cs2 = G.cpu.filter(C => !C.gh && !C.hide),
+        TH = 0.3,
+        ZQ = SEG * 0.8,
         cl2 = v => Math.max(-1.05, Math.min(1.05, v));
       for (let i = 0; i < cs2.length; i++) {
         const A = cs2[i],
@@ -835,708 +1534,18 @@ arcDefine('kart', {
       ps = findSeg(G, d.z + PZ),
       pp = ((d.z + PZ) % SEG) / SEG,
       py = lerp(ps.p1.w.y, ps.p2.w.y, pp);
-    if (!(window.Kart3D && Kart3D.on && Kart3D.draw(c, S, __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH)))) {
-      c.save();
-      if (d.shake > 0) c.translate(Math.sin(t * 70) * d.shake * 10, Math.cos(t * 57) * d.shake * 6);
-      {
-        const ox = Math.floor((((d.bg * 1.6) % 1600) + 1600) % 1600),
-          w1 = Math.min(VW, 1600 - ox);
-        c.drawImage(ART.sky, ox, 0, w1, ART.sky.height, 0, 0, w1, ART.sky.height);
-        if (w1 < VW) c.drawImage(ART.sky, 0, 0, VW - w1, ART.sky.height, w1, 0, VW - w1, ART.sky.height);
-      }
-      c.fillStyle = window.KartTracks && KartTracks.cur && KartTracks.cur.map ? fc('#4FB847', 0) : '#57C24E';
-      c.fillRect(0, HY + 30, VW, VH);
-      let x = 0,
-        dx = -(base.curve * bp),
-        maxy = VH,
-        PEND = null;
-      KX.Z = Z;
-      for (let n = 0; n < DRAW; n++) {
-        const sg = segs[(base.i + n) % N],
-          loop = sg.i < base.i,
-          cz = CZ - (loop ? G.LEN : 0);
-        project(sg.p1, d.x * RW - x, py + KartArt.camH() + FH, cz, VH, HY);
-        project(sg.p2, d.x * RW - x - dx, py + KartArt.camH() + FH, cz, VH, HY);
-        x += dx;
-        dx += sg.curve;
-        sg.clip = maxy;
-        sg.n = n;
-        const a = sg.p1.s,
-          b = sg.p2.s;
-        if (sg.p1.cz <= camD || b.y >= a.y || b.y >= maxy) {
-          sg.vis = 0;
-          PEND = null;
-          continue;
-        }
-        sg.vis = 1;
-        let x1 = a.x,
-          y1 = a.y,
-          w1 = a.w;
-        if (y1 > maxy) {
-          const f = (y1 - maxy) / (y1 - b.y);
-          x1 = lerp(a.x, b.x, f);
-          w1 = lerp(a.w, b.w, f);
-          y1 = maxy;
-        }
-        if (PEND) {
-          x1 = PEND[0];
-          y1 = PEND[1];
-          w1 = PEND[2];
-        }
-        if (n > 16 && (y1 - b.y) * Z < 1.4 && !sg.line && !sg.ramp && sg.pad === undefined && n < DRAW - 1) {
-          if (!PEND) PEND = [x1, y1, w1];
-          continue;
-        }
-        PEND = null;
-        const alt = Math.floor(sg.i / 3) % 2,
-          ri = Math.floor(sg.i / 2) % 2,
-          fog = (1 - Math.exp(-((n / DRAW) ** 2) * 3.2)) * 0.55;
-        c.fillStyle = sg.tun
-          ? fc(alt ? '#3E3552' : '#463C5C', fog)
-          : sg.beach
-            ? fc(alt ? '#F1D597' : '#F6DEA6', fog)
-            : fc(alt ? '#4FB847' : '#6CD25C', fog);
-        c.fillRect(0, b.y, VW, y1 - b.y);
-        if (!sg.tun && !sg.beach)
-          poly(c, x1, y1, w1 * 1.62, b.x, b.y, b.w * 1.62, fc(alt ? '#46A940' : '#5EC352', fog));
-        if (sg.beach) KX.sea(c, sg, x1, y1, w1, b, fog);
-        poly(
-          c,
-          x1,
-          y1,
-          w1 * 1.42,
-          b.x,
-          b.y,
-          b.w * 1.42,
-          sg.tun ? fc(alt ? '#6E6A80' : '#77738A', fog) : fc(alt ? '#E9D49A' : '#F0DDA8', fog),
-        );
-        poly(c, x1, y1, w1 * 1.2, b.x, b.y, b.w * 1.2, fc(ri ? '#E8394B' : '#FFFFFF', fog));
-        poly(c, x1, y1, w1 * 1.03, b.x, b.y, b.w * 1.03, fc('#3A3D4E', fog));
-        poly(
-          c,
-          x1,
-          y1 + 1,
-          w1,
-          b.x,
-          b.y,
-          b.w,
-          sg.tun ? fc(alt ? '#45485A' : '#4C4F62', fog) : fc(alt ? '#565C74' : '#626982', fog),
-        );
-        if (!sg.tun) poly(c, x1, y1 + 1, w1 * 0.62, b.x, b.y, b.w * 0.62, fc(alt ? '#5C6279' : '#686F88', fog));
-        if (n < 46 && y1 - b.y > 0.6) {
-          const q = sg.i;
-          for (let k = 0; k < 9; k++) {
-            const u = (((q * 37 + k * 53) % 97) / 97) * 1.84 - 0.92,
-              v = ((q * 11 + k * 29) % 13) / 13,
-              X = x1 + (b.x - x1) * v,
-              W = w1 + (b.w - w1) * v,
-              Y = y1 + (b.y - y1) * v,
-              z = Math.max(0.6, W * 0.011);
-            c.fillStyle = k % 3 ? 'rgba(40,44,60,.28)' : 'rgba(255,255,255,.16)';
-            c.fillRect(X + W * u - z, Y - z * 0.35, z * 2, z * 0.7);
-          }
-          if (!sg.beach)
-            for (let k = 0; k < 6; k++) {
-              const sd = k % 2 ? 1 : -1,
-                u = sd * (1.5 + (((q * 41 + k * 17) % 23) / 23) * 2.6),
-                v = ((q * 7 + k * 31) % 11) / 11,
-                X = x1 + (b.x - x1) * v,
-                W = w1 + (b.w - w1) * v,
-                Y = y1 + (b.y - y1) * v,
-                z = Math.max(0.8, W * 0.016);
-              c.strokeStyle = window.KartTracks
-                ? KartTracks.tuft(alt)
-                : alt
-                  ? 'rgba(40,120,40,.55)'
-                  : 'rgba(255,255,255,.22)';
-              c.lineWidth = Math.max(0.6, z * 0.35);
-              c.beginPath();
-              c.moveTo(X + W * u - z, Y);
-              c.lineTo(X + W * u - z * 0.3, Y - z * 1.4);
-              c.moveTo(X + W * u, Y);
-              c.lineTo(X + W * u + z * 0.2, Y - z * 1.8);
-              c.moveTo(X + W * u + z, Y);
-              c.lineTo(X + W * u + z * 0.6, Y - z * 1.3);
-              c.stroke();
-            }
-        }
-        if (sg.line) {
-          const k = 8;
-          for (let r2 = 0; r2 < 2; r2++)
-            for (let i = 0; i < k; i++) {
-              const u0 = -1 + (i * 2) / k,
-                u1 = u0 + 2 / k,
-                ya = lerp(y1, b.y, r2 / 2),
-                yb = lerp(y1, b.y, (r2 + 1) / 2),
-                xa = lerp(x1, b.x, r2 / 2),
-                wa = lerp(w1, b.w, r2 / 2),
-                xb = lerp(x1, b.x, (r2 + 1) / 2),
-                wb = lerp(w1, b.w, (r2 + 1) / 2);
-              c.fillStyle = (i + r2) % 2 ? '#fff' : '#1C1B3A';
-              c.beginPath();
-              c.moveTo(xa + wa * u0, ya);
-              c.lineTo(xb + wb * u0, yb);
-              c.lineTo(xb + wb * u1, yb);
-              c.lineTo(xa + wa * u1, ya);
-              c.fill();
-            }
-        } else if (alt && n < 160) {
-          for (const u of [-0.34, 0.34])
-            poly(
-              c,
-              x1 + w1 * u,
-              y1,
-              w1 * 0.016,
-              b.x + b.w * u,
-              b.y,
-              b.w * 0.016,
-              'rgba(255,255,255,' + (0.85 * (1 - fog)).toFixed(2) + ')',
-            );
-        }
-        for (const u of [-0.955, 0.955])
-          poly(c, x1 + w1 * u, y1 + 1, w1 * 0.022, b.x + b.w * u, b.y, b.w * 0.022, fc('#F4F4F4', fog));
-        if (sg.surf && window.KartExtras) KartExtras.drawSurf(c, sg, x1, y1, w1, b, fog, poly, fc);
-        if (sg.ramp) {
-          c.fillStyle = sg.i % 2 ? '#3FA7FF' : '#7FD3FF';
-          c.beginPath();
-          c.moveTo(x1 - w1 * 0.9, y1);
-          c.lineTo(b.x - b.w * 0.9, b.y);
-          c.lineTo(b.x + b.w * 0.9, b.y);
-          c.lineTo(x1 + w1 * 0.9, y1);
-          c.fill();
-          c.fillStyle = 'rgba(255,255,255,.9)';
-          for (const u of [-0.6, -0.2, 0.2, 0.6]) {
-            const ym = (y1 + b.y) / 2,
-              xm = (x1 + b.x) / 2 + ((w1 + b.w) / 2) * u,
-              ww = ((w1 + b.w) / 2) * 0.11;
-            c.beginPath();
-            c.moveTo(xm - ww, ym + ww * 0.28);
-            c.lineTo(xm, ym - ww * 0.45);
-            c.lineTo(xm + ww, ym + ww * 0.28);
-            c.lineTo(xm, ym + ww * 0.05);
-            c.fill();
-          }
-        }
-        if (sg.pad !== undefined) {
-          const u0 = sg.pad - 0.17,
-            u1 = sg.pad + 0.17;
-          c.fillStyle = sg.i % 2 ? '#FF9A3D' : '#FFD24A';
-          c.beginPath();
-          c.moveTo(x1 + w1 * u0, y1);
-          c.lineTo(b.x + b.w * u0, b.y);
-          c.lineTo(b.x + b.w * u1, b.y);
-          c.lineTo(x1 + w1 * u1, y1);
-          c.fill();
-          c.fillStyle = 'rgba(255,255,255,.85)';
-          const ym = (y1 + b.y) / 2,
-            xm = (x1 + b.x) / 2 + ((w1 + b.w) / 2) * sg.pad,
-            ww = ((w1 + b.w) / 2) * 0.08;
-          c.beginPath();
-          c.moveTo(xm - ww, ym + ww * 0.3);
-          c.lineTo(xm, ym - ww * 0.5);
-          c.lineTo(xm + ww, ym + ww * 0.3);
-          c.lineTo(xm, ym);
-          c.fill();
-        }
-        if (n < 18) {
-          let q = sg.i * 9301 + 49297;
-          c.fillStyle = 'rgba(40,40,50,.18)';
-          for (let k = 0; k < 4; k++) {
-            q = (q * 233280 + 12345) % 1e6;
-            const u = q / 5e5 - 1,
-              v = (q % 997) / 997,
-              yy = lerp(y1, b.y, v),
-              xx = lerp(x1, b.x, v) + lerp(w1, b.w, v) * u * 0.95,
-              r2 = lerp(w1, b.w, v) * 0.01;
-            if (r2 > 0.4) c.fillRect(xx - r2 * 2.2, yy - r2 * 0.6, r2 * 4.4, r2 * 1.2);
-          }
-        }
-        maxy = b.y;
-      }
-      const bucket = {},
-        putB = (z, o) => {
-          const sg = findSeg(G, z),
-            n = (sg.i - base.i + N) % N;
-          if (n >= DRAW) return;
-          o.pp = (((z % SEG) + SEG) % SEG) / SEG;
-          (bucket[n] = bucket[n] || []).push(o);
-        };
-      for (const C of G.cpu) putB(C.z, { k: 'cpu', C });
-      if (G.intro > 0) putB(d.z + PZ, { k: 'me' });
-      for (const h of G.haz)
-        putB(h.z, { k: 'banana', x: h.x, fy: h.fly > 0 ? Math.sin(Math.PI * (1 - h.fly / h.fly0)) : 0 });
-      for (const p of G.shells) putB(p.z, { k: p.k || 'shell', x: p.x });
-      for (let n = DRAW - 1; n >= 1; n--) {
-        const sg = segs[(base.i + n) % N];
-        if (!sg.p1.s.sc || sg.p1.cz <= camD) continue;
-        const sc = sg.p1.s.sc,
-          clip = sg.clip;
-        c.globalAlpha = n > DRAW * 0.7 ? Math.max(0, 1 - (n - DRAW * 0.7) / (DRAW * 0.3)) : 1;
-        for (const sp of sg.sp) {
-          const img = SPR[sp.k];
-          const w = (sp.w * RW * sc * VW) / 2,
-            h = (w * img.height) / img.width,
-            X = sg.p1.s.x + (sc * sp.x * RW * VW) / 2 - w / 2,
-            Y = sg.p1.s.y - h;
-          if (n < 4 || h < 5 || (n > 70 && Math.abs(sp.x) > 3)) continue;
-          const big = n < 7 && h > VH * 0.4;
-          if (big) c.globalAlpha = 0.35;
-          drawClip(c, img, X, Y, w, h, clip);
-          if (big) c.globalAlpha = 1;
-        }
-        if (
-          sg.line &&
-          n > 2 &&
-          (() => {
-            const A = window.kartItems && kartItems.arch;
-            if (!A || !A.complete || !A.naturalWidth) return false;
-            const a = sg.p1.s,
-              w = a.w * ((window.KartPictureKit && KartPictureKit.archK) || 2.7),
-              h = (w * A.naturalHeight) / A.naturalWidth;
-            if (a.y - h < clip) {
-              c.save();
-              c.beginPath();
-              c.rect(0, 0, VW, clip);
-              c.clip();
-              c.drawImage(A, a.x - w / 2, a.y - h, w, h);
-              c.restore();
-            }
-            return true;
-          })()
-        ) {
-        } else if ((sg.arch && n > 7) || (sg.line && n > 2)) {
-          const a = sg.p1.s,
-            w = a.w * 1.2,
-            hh = a.w * (sg.line ? 0.95 : 0.8),
-            top = a.y - hh;
-          if (top < clip) {
-            c.save();
-            c.beginPath();
-            c.rect(0, 0, VW, clip);
-            c.clip();
-            const pw = Math.max(2, a.w * 0.035);
-            c.fillStyle = sg.line ? '#1C1B3A' : '#E23B4A';
-            c.fillRect(a.x - w - pw / 2, top, pw, hh);
-            c.fillRect(a.x + w - pw / 2, top, pw, hh);
-            if (sg.line) {
-              c.fillRect(a.x - w, top, w * 2, hh * 0.2);
-              const cw = (w * 2) / 16;
-              for (let i = 0; i < 16; i++)
-                for (let j = 0; j < 2; j++)
-                  if ((i + j) % 2) {
-                    c.fillStyle = '#fff';
-                    c.fillRect(a.x - w + i * cw, top + j * hh * 0.1, cw, hh * 0.1);
-                  }
-            } else {
-              const L = ['#FF4F7B', '#FFC83D', '#3DD68C', '#4FA3FF'];
-              for (let i = 0; i <= 14; i++) {
-                const u = i / 14,
-                  xx = lerp(a.x - w, a.x + w, u),
-                  yy = top - Math.sin(u * Math.PI) * hh * 0.125;
-                c.fillStyle = L[i % 4];
-                c.beginPath();
-                c.arc(xx, yy, Math.max(1.5, a.w * 0.05), 0, 7);
-                c.fill();
-              }
-            }
-            c.restore();
-          }
-        }
-        if (sg.boxes)
-          for (const bx of sg.boxes)
-            if (G.t > bx.gone)
-              box(
-                c,
-                sg.p1.s.x + (sc * bx.x * RW * VW) / 2,
-                sg.p1.s.y,
-                Math.min(44, ((sc * RW * VW) / 2) * 0.2),
-                t + bx.x,
-                clip,
-              );
-        if (sg.coins)
-          for (const cn of sg.coins)
-            if (!d.got.has(cn.id))
-              coin(c, sg.p1.s.x + (sc * cn.x * RW * VW) / 2, sg.p1.s.y, ((sc * RW * VW) / 2) * 0.055, t, clip);
-        if (bucket[n])
-          for (const it of bucket[n]) {
-            const a = sg.p1.s,
-              b = sg.p2.s,
-              sx0 = lerp(a.x, b.x, it.pp),
-              sy0 = lerp(a.y, b.y, it.pp),
-              k = (lerp(a.sc, b.sc, it.pp) * RW * VW) / 2;
-            if (it.k === 'me') {
-              kart(c, sx0 + d.x * k, sy0, k * 0.34, {
-                col: PCOL[me] || '#FF2D87',
-                hair: '#5A3A22',
-                me: 1,
-                lean: 0,
-                t,
-              });
-              continue;
-            }
-            if (it.k === 'cpu') {
-              const C = it.C,
-                cd = n * SEG + it.pp * SEG - bp * SEG;
-              if (cd < PZ * 0.9 || C.hide) continue;
-              if (C.team != null && window.KartTeams) KartTeams.mark(c, sx0 + C.x * k, sy0, k, C);
-              c.globalAlpha = C.gh ? 0.45 : 1;
-              kart(c, sx0 + C.x * k, sy0, k * 0.34 * (C.shr > 0 ? 0.55 : 1), {
-                npc: C.nid,
-                col: C.col,
-                hair: C.hair,
-                lean: C.lean + (Math.abs(sg.curve) >= 3 ? Math.sign(sg.curve) * 0.9 : 0),
-                t,
-                spin: C.spinA,
-              });
-              c.globalAlpha = 1;
-              if (n < 34 && Math.abs(sg.curve) >= 3 && !C.spinA)
-                sparks(c, sx0 + C.x * k, sy0, k * 0.34, { drift: { t: C.wob > 3 ? 1.7 : 1 } }, t);
-              if (n < 24 && k * 0.34 > 24 && G.cd <= 0) {
-                const fs = Math.max(17, Math.min(21, k * 0.05));
-                txt(c, C.name, sx0 + C.x * k, sy0 - k * 0.34 * 1.3, fs, '#fff', 'center', C.col);
-              }
-              c.globalAlpha = 1;
-            } else if (n >= 2) {
-              const ir = Math.max(7, k * (it.k === 'banana' ? 0.09 : 0.12));
-              if (it.k !== 'banana') {
-                c.globalAlpha = 0.35;
-                c.fillStyle = it.k === 'red' ? '#FF6B6B' : '#7CFF8A';
-                for (let j = 1; j < 4; j++) {
-                  c.beginPath();
-                  c.arc(sx0 + it.x * k, sy0 - ir * 0.6 + j * ir * 0.35, ir * (1 - j * 0.2), 0, 7);
-                  c.fill();
-                }
-                c.globalAlpha = 1;
-              }
-              icon(c, it.k, sx0 + it.x * k, sy0 - ir * 0.6 - (it.fy || 0) * k * 0.4, ir);
-            }
-          }
-        c.globalAlpha = 1;
-        if (sg.tun) KX.ring(c, G, sg, VW, VH, n);
-      }
-      const myY = Math.min(HY + ((VH / 2) * KartArt.camH() * camD) / PZ + 6, VH * 0.83),
-        mw = ((((0.36 * RW * VW) / 2) * camD) / PZ) * KartArt.camK();
-      if (d.boost > 0 || d.inv > 0 || d.v > MAX * 0.97) {
-        const fa = d.boost > 0 || d.inv > 0 ? 1 : 0.45;
-        c.strokeStyle = d.inv > 0 ? '#FFE38A' : '#fff';
-        c.lineWidth = 3;
-        for (let i = 0; i < (fa < 1 ? 8 : 14); i++) {
-          const a = (i % 2 ? 0.15 : Math.PI - 0.15) + ((i * 0.61) % 1) * (i % 2 ? 0.9 : -0.9),
-            r0 = 180 + ((i * 97 + t * 1400) % 160),
-            r1 = r0 + 60;
-          c.globalAlpha = 0.45 * fa;
-          c.beginPath();
-          c.moveTo(VW / 2 + Math.cos(a) * r0, HY + 60 + Math.sin(a) * r0 * 0.8);
-          c.lineTo(VW / 2 + Math.cos(a) * r1, HY + 60 + Math.sin(a) * r1 * 0.8);
-          c.stroke();
-        }
-        c.globalAlpha = 1;
-      }
-      {
-        const pct = d.v / MAX,
-          off = Math.abs(d.x) > 1.02;
-        G.puffs = G.puffs || [];
-        if (pct > 0.1 && Math.random() < dt * (off ? 40 : 14))
-          for (const sx of [-1, 1])
-            G.puffs.push({
-              x: VW / 2 + d.lean * 8 + sx * mw * 0.22,
-              y: myY - mw * 0.12,
-              vx: sx * (20 + Math.random() * 30),
-              vy: 40 + Math.random() * 30,
-              t: 0,
-              dust: off,
-            });
-        for (let i = G.puffs.length - 1; i >= 0; i--) {
-          const q = G.puffs[i];
-          q.t += dt;
-          q.x += q.vx * dt;
-          q.y += q.vy * dt;
-          if (q.t > 0.6) {
-            G.puffs.splice(i, 1);
-            continue;
-          }
-          c.globalAlpha = (1 - q.t / 0.6) * (q.dust ? 0.55 : 0.35);
-          c.fillStyle = q.dust ? '#B98A55' : '#E8ECF4';
-          c.beginPath();
-          c.arc(q.x, q.y, 8 + q.t * 40, 0, 7);
-          c.fill();
-        }
-        c.globalAlpha = 1;
-      }
-      G.myY = myY;
-      if (!(G.intro > 0))
-        kart(c, VW / 2 + d.lean * 8, myY + Math.sin(t * 38) * 1.4 * (d.v / MAX), mw, {
-          col: PCOL[me] || '#FF2D87',
-          hair: '#5A3A22',
-          me: 1,
-          lean: d.lean,
-          t,
-          spin: d.spinA,
-          hop: KX.hopH(d),
-          sq: d.sq,
-          inv: d.inv > 0,
-          v: d.v / MAX,
-        });
-      try {
-        KartItems.draw(c, G, d, VW / 2 + d.lean * 8, myY, mw, t);
-      } catch (e) {
-        report(e);
-      }
-      if (d.item && d.roul <= 0 && KM.trail(d.item) && !G.fin) {
-        const ty = myY + mw * 0.1 + Math.sin(t * 9) * 2;
-        c.fillStyle = 'rgba(0,0,0,.25)';
-        c.beginPath();
-        c.ellipse(VW / 2 + d.lean * 14, ty + mw * 0.06, mw * 0.1, mw * 0.03, 0, 0, 7);
-        c.fill();
-        icon(c, d.item, VW / 2 + d.lean * 14, ty, mw * 0.12);
-      }
-      if (d.drift) sparks(c, VW / 2 + d.lean * 8, myY, mw, d, t);
-      if (d.boost > 0) flames(c, VW / 2 + d.lean * 8, myY, mw, t);
-      KX.drawParts(c, G);
-      c.restore();
-    } else {
-      try {
-        __kvPost(c, S, G, d, VW, VH, t, dt);
-      } catch (e) {
-        console.warn('kv3 post', e);
-      }
-    }
+    drawRace(c, S, t, { G, Z, VH, HY, dt, d, segs, N, FZ, FH, CZ, base, bp, py });
     KX.touch(c, S, VW, VH);
     const __hk = window.Kart3D && Kart3D.on && Kart3D.hudK ? Kart3D.hudK(VW, VH, S) : 1,
       __hW = VW / __hk,
       __hH = VH / __hk;
     c.save();
     c.scale(__hk, __hk);
-    if (!(G.intro > 0)) {
-      const bs = 88,
-        bx = 18,
-        by = 84,
-        __ie = !d.item && !(d.roul > 0) && !!(window.kartMode && kartMode());
-      if (__ie) {
-        /* empty: the ITEM button shows it */
-      } else if (window.kartWordsHidden && kartWordsHidden()) {
-        const cx = bx + bs / 2,
-          cy = by + bs / 2,
-          ig = c.createRadialGradient(cx, cy - bs * 0.2, 4, cx, cy, bs / 2);
-        ig.addColorStop(0, 'rgba(255,255,255,.97)');
-        ig.addColorStop(0.62, 'rgba(214,224,244,.94)');
-        ig.addColorStop(1, 'rgba(150,162,196,.96)');
-        c.fillStyle = ig;
-        c.beginPath();
-        c.arc(cx, cy, bs / 2, 0, 7);
-        c.fill();
-        c.lineWidth = 11;
-        c.strokeStyle = '#1C1B3A';
-        c.beginPath();
-        c.arc(cx, cy, bs / 2 + 5, 0, 7);
-        c.stroke();
-        c.lineWidth = 6;
-        c.strokeStyle = d.item ? '#FFD24A' : '#fff';
-        c.beginPath();
-        c.arc(cx, cy, bs / 2 + 1, 0, 7);
-        c.stroke();
-      } else {
-        const ig = c.createLinearGradient(0, by, 0, by + bs);
-        ig.addColorStop(0, 'rgba(80,140,255,.75)');
-        ig.addColorStop(1, 'rgba(28,27,84,.8)');
-        c.fillStyle = ig;
-        rr(c, bx, by, bs, bs, 22);
-        c.fill();
-        c.lineWidth = 7;
-        c.strokeStyle = '#1C1B3A';
-        rr(c, bx, by, bs, bs, 22);
-        c.stroke();
-        c.lineWidth = 4;
-        c.strokeStyle = d.item ? '#FFD24A' : '#fff';
-        rr(c, bx, by, bs, bs, 22);
-        c.stroke();
-        c.fillStyle = 'rgba(255,255,255,.25)';
-        rr(c, bx + 8, by + 6, bs - 16, bs * 0.32, 14);
-        c.fill();
-      }
-      const ik = d.roul > 0 ? KartArt.roul(G, d) : d.item;
-      if (ik) {
-        const ia = G.t - (G.itT || -9),
-          is = ia < 0.35 && !d.roul ? 1 + 0.35 * Math.sin((ia / 0.35) * Math.PI) : 1;
-        c.save();
-        c.translate(bx + bs / 2, by + bs / 2 + 3);
-        c.scale(is, is);
-        icon(c, /^mush/.test(ik) ? 'mush' : ik, 0, 0, 34);
-        if (/^mush[23]$/.test(ik) && !d.roul) txt(c, '×' + ik[4], 24, 26, 24, '#fff', 'center', '#1C1B3A');
-        c.restore();
-      }
-      if (d.item && !d.roul) {
-        c.globalAlpha = 0.35 + 0.35 * Math.sin(t * 6);
-        c.lineWidth = 5;
-        c.strokeStyle = '#FFE36B';
-        rr(c, bx - 4, by - 4, bs + 8, bs + 8, 26);
-        c.stroke();
-        c.globalAlpha = 1;
-      }
-      if (d.q2) {
-        c.fillStyle = '#FFD24A';
-        c.strokeStyle = '#1C1B3A';
-        c.lineWidth = 3;
-        c.beginPath();
-        c.arc(bx + bs + 6, by + 12, 15, 0, 7);
-        c.fill();
-        c.stroke();
-        txt(c, '+1', bx + bs + 6, by + 13, 16, '#1C1B3A');
-      }
-      if (!(window.kartWordsHidden && kartWordsHidden())) {
-        c.fillStyle = 'rgba(28,27,84,.55)';
-        rr(c, __hW / 2 - 56, 22, 112, 48, 24);
-        c.fill();
-        txt(
-          c,
-          `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
-          __hW / 2,
-          47,
-          25,
-          G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
-        );
-      }
-      {
-        const R = 58,
-          cx = __hW - 80,
-          cy = 92,
-          [x0, x1, y0, y1] = G.mb,
-          sk = (R * 1.7) / Math.max(x1 - x0, y1 - y0),
-          mx = (x0 + x1) / 2,
-          my = (y0 + y1) / 2,
-          P = ([a, b]) => [cx + (a - mx) * sk, cy + (b - my) * sk];
-        c.lineJoin = 'round';
-        c.beginPath();
-        for (let i = 0; i < N; i += 6) {
-          const [a, b] = P(G.map[i]);
-          i ? c.lineTo(a, b) : c.moveTo(a, b);
-        }
-        c.closePath();
-        c.lineWidth = 11;
-        c.strokeStyle = 'rgba(28,27,84,.55)';
-        c.stroke();
-        c.lineWidth = 6;
-        c.strokeStyle = 'rgba(255,255,255,.92)';
-        c.stroke();
-        for (const C of G.cpu) {
-          if (C.hide) continue;
-          const [a, b] = P(G.map[Math.floor(C.z / SEG) % N]);
-          c.fillStyle = C.col;
-          c.beginPath();
-          c.arc(a, b, 5, 0, 7);
-          c.fill();
-        }
-        const [a, b] = P(G.map[Math.floor((d.z + PZ) / SEG) % N]);
-        c.fillStyle = '#fff';
-        c.beginPath();
-        c.arc(a, b, 10, 0, 7);
-        c.fill();
-        c.fillStyle = PCOL[me] || '#FF2D87';
-        c.beginPath();
-        c.arc(a, b, 7, 0, 7);
-        c.fill();
-      }
-      KX.list(c, G, d, t, Z, PZ);
-      c.fillStyle = 'rgba(28,27,84,.55)';
-      rr(c, 20, __hH - 66, window.kartWordsHidden && kartWordsHidden() ? 262 : 130, 46, 14);
-      c.fill();
-      if (window.kartWordsHidden && kartWordsHidden())
-        txt(
-          c,
-          `LAP ${Math.min(G.laps, Math.max(1, G.lap + 1))}/${G.laps}`,
-          152,
-          __hH - 43,
-          26,
-          G.lap >= G.laps - 1 ? '#FF9AD0' : '#fff',
-          'left',
-        );
-      coin(c, 46, __hH - 26, 11, t, 1e9);
-      {
-        const ca = G.t - (G.cbT || -9),
-          cs = ca < 0.3 ? 1 + 0.3 * Math.sin((ca / 0.3) * Math.PI) : 1;
-        c.save();
-        c.translate(62, __hH - 43);
-        c.scale(cs, cs);
-        txt(c, `× ${d.coins}`, 0, 0, 28, d.coins >= 10 ? '#FFD24A' : '#fff', 'left');
-        c.restore();
-      }
-      if (G.lastPl !== G.place) {
-        KX.placeChg(G, G.lastPl, G.place);
-        G.lastPl = G.place;
-        G.plT = G.t;
-      }
-      const bz = G.t - (G.plT || -9) < 0.5 ? 1 + Math.sin(((G.t - G.plT) / 0.5) * Math.PI) * 0.35 : 1;
-      const PI2 = placeImg(G.place);
-      c.save();
-      c.translate(__hW - 10 - PI2.w * 0.36, __hH - 58);
-      c.scale(bz * 0.72, bz * 0.72);
-      c.drawImage(PI2.cv, -PI2.w / 2, -PI2.h + 70, PI2.w, PI2.h);
-      c.restore();
-    }
-    for (let i = G.pops.length - 1; i >= 0; i--) {
-      const p = G.pops[i];
-      p.t += dt;
-      if (p.t > 1.3) {
-        G.pops.splice(i, 1);
-        continue;
-      }
-      const k = p.t < 0.32 ? KX.ease.el(p.t / 0.32) : 1;
-      c.globalAlpha = Math.max(0, Math.min(1, (1.3 - p.t) / 0.14, p.t / 0.05));
-      c.save();
-      c.translate(__hW / 2, __hH * 0.3 - Math.max(0, p.t - 0.5) * 30);
-      c.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k);
-      c.rotate(-0.05);
-      txt(c, p.s, 0, 0, p.size, p.col, 'center', '#1C1B3A');
-      c.restore();
-      c.globalAlpha = 1;
-    }
-    if (!(G.intro > 0) && (G.cd > 0 || G.goT > 0)) {
-      const n = Math.ceil(G.cd),
-        go = G.cd <= 0,
-        fr = go ? 0 : 1 - (G.cd - (n - 1));
-      c.save();
-      c.translate(__hW / 2, HY - 10);
-      const sc0 = go ? 1.15 : 1.5 - fr * 0.45;
-      c.scale(sc0, sc0);
-      c.globalAlpha = go ? Math.max(0, Math.min(1, G.goT / 0.5)) : 1;
-      txt(c, go ? 'GO!' : String(n), 0, 0, 130, go ? '#3DD68C' : n === 1 ? '#FFD24A' : '#fff', 'center', '#1C1B3A');
-      c.restore();
-      c.globalAlpha = 1;
-      if (!go && n === 3) txt(c, 'Get ready', __hW / 2, HY + 78, 24, '#fff', 'center', '#1C1B3A');
-    }
-    if (G.cs && G.cs.length) {
-      for (const q of G.cs) {
-        q.t += dt;
-        coin(
-          c,
-          __hW / 2 + Math.cos(q.a) * q.t * 300,
-          __hH - 170 + Math.sin(q.a) * q.t * 300 + q.t * q.t * 520,
-          12,
-          t,
-          1e9,
-        );
-      }
-      G.cs = G.cs.filter(q => q.t < 0.9);
-    }
-    if (G.inc && !G.fin) {
-      const bl = Math.floor(t * 8) % 2;
-      c.save();
-      c.translate(74, __hH - 150);
-      c.fillStyle = bl ? '#FF3B30' : '#FFD24A';
-      c.strokeStyle = '#1C1B3A';
-      c.lineWidth = 4;
-      c.lineJoin = 'round';
-      c.beginPath();
-      c.moveTo(0, -34);
-      c.lineTo(36, 26);
-      c.lineTo(-36, 26);
-      c.closePath();
-      c.fill();
-      c.stroke();
-      c.restore();
-      icon(c, 'red', 74, __hH - 140, 17);
-      txt(c, 'SHELL!', 74, __hH - 104, 17, '#fff', 'center', '#1C1B3A');
-    }
+    raceButtons(c, t, { G, Z, d, N, __hW, __hH });
+    popUps(c, { G, dt, __hW, __hH });
+    startLights(c, G, HY, __hW);
+    itemNews(c, t, { G, dt, __hW, __hH });
+    itemWarning(c, t, G, __hH);
     if (G.flash > 0) {
       c.fillStyle = 'rgba(255,255,225,' + Math.min(0.85, G.flash * 2.2) + ')';
       c.fillRect(0, 0, __hW, __hH);

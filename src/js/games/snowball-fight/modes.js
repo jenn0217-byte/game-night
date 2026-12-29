@@ -303,7 +303,8 @@ function sfStep(dt, T) {
     }
     if (K.down) continue;
     if (!ownAll.includes(K)) {
-      /* the other phone's kids glide toward where they were last heard */ const dx = K.tx - K.x,
+      // the other phone's kids glide toward where they were last heard
+      const dx = K.tx - K.x,
         dy = K.ty - K.y,
         L = Math.hypot(dx, dy);
       if (L > 0.05) {
@@ -450,7 +451,7 @@ function sfStep(dt, T) {
     if (S.mode === 'solo') {
       if (mineOut) {
         S.phase = 'over';
-        S.overAt = T;
+
         sfBest.set(S.level);
         S.prevBestScore = +(Saved.get('gn-snow-bestscore') || 0);
         if ((S.score || 0) > S.prevBestScore) Saved.set('gn-snow-bestscore', String(S.score || 0));

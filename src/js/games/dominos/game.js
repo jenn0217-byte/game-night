@@ -703,7 +703,7 @@ G.mtrain = {
     let cap;
     if (g.status === 'done') {
       const w = g.winner;
-      cap = `<span class="mtcap ${w === me ? 'win' : w === 'tie' ? 'tie' : 'lose'}">${w === me ? 'You won!' : w === 'tie' ? 'Tie game' : 'You lost!'}</span>`;
+      cap = `<span class="mtcap ${w === me ? 'win' : w === 'tie' ? 'tie' : 'lose'}">${w === me ? 'You won!' : w === 'tie' ? 'It’s a tie!' : esc(nameOf(w)) + ' won!'}</span>`;
     } else if (sent) cap = `<span class="mtcap sent">DONE ✓</span>`;
     else if (can)
       cap = `<span class="mtcap go">${g.pend ? 'Cover the double' : sel ? 'Tap a glowing train' : 'Your turn'}</span>`;
@@ -729,7 +729,19 @@ G.mtrain = {
       pl = new Set(legal.map(m => m.s));
     /* the rack: two tiers (three when the hand is big); tiles shrink to fit the row */
     const short = innerHeight < 700,
-      tiers = short ? (hand.length > 8 ? 2 : 1) : hand.length > 18 ? 3 : hand.length > 8 ? 2 : 1,
+      /* held sideways one long row fits, as many as the width holds */
+      wide = heldSideways() && Math.floor((innerWidth - 40) / 41),
+      tiers = wide
+        ? Math.ceil(hand.length / wide) || 1
+        : short
+          ? hand.length > 8
+            ? 2
+            : 1
+          : hand.length > 18
+            ? 3
+            : hand.length > 8
+              ? 2
+              : 1,
       per = Math.ceil(hand.length / tiers) || 1;
     const tw = short ? 33 : Math.max(22, Math.min(36, Math.floor((Math.min(innerWidth, 560) - 44) / per) - 4)),
       TL = tw * 2;

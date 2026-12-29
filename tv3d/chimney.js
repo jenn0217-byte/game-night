@@ -15,7 +15,7 @@ window.ChimneyDrop = function (E) {
     GRAVITY = PH ? 1100 : 700,
     CF = PH ? 0.35 : 1,
     BON = PH ? 15 : 30,
-    LAST = 10; /* seconds left when the final rush starts */
+    LAST = 10; // seconds left when the final rush starts
   const sfx = k => {
     try {
       E.sfx(k);
@@ -43,7 +43,7 @@ window.ChimneyDrop = function (E) {
       pic('sleigh' + i);
       pic('present' + i);
     }
-  }; /* TV only: called from init */
+  }; // TV only: called from init
   const rgb = h => {
     h = String(h || '#888').replace('#', '');
     if (h.length === 3) h = h.replace(/./g, '$&$&');
@@ -51,7 +51,7 @@ window.ChimneyDrop = function (E) {
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   };
   const ARTI = {},
-    ARTK = { v: '' }; /* every player gets their own art colour, never two the same */
+    ARTK = { v: '' }; // every player gets their own art colour, never two the same
   function artIdx(s) {
     const S = window.L && L.state,
       P = ((S && S.pub && S.pub.P) || Object.keys((S && S.seats) || {})).filter(x => COL[x]);
@@ -80,7 +80,7 @@ window.ChimneyDrop = function (E) {
     if (ARTI[s] == null) ARTI[s] = 0;
     return ARTI[s];
   }
-  let SW = 178; /* sleigh drawn width, bigger with fewer players; the picture is 1097x824 */
+  let SW = 178; // sleigh drawn width, bigger with fewer players; the picture is 1097x824
   /* backdrop: a painted sky, and mountains, woods and a far village (a Blender picture) that run on past both sides */
   const SIDE = 320;
   let SKY = null;
@@ -126,7 +126,7 @@ window.ChimneyDrop = function (E) {
     q.arc(mx, my, 48, 0, 7);
     q.fill();
     const land = PIC.night,
-      deep = PH ? 70 : 0; /* snow under the street on an upright phone */
+      deep = PH ? 70 : 0; // snow under the street on an upright phone
     if (land) {
       const k = PH ? 0.9 : 1,
         w = land.width * k,
@@ -286,15 +286,8 @@ window.ChimneyDrop = function (E) {
     G.pops.push({ x, y: Math.max(150, y), s, sub, col: col || '#FFD34D', size: size || 44, t: 0 });
   };
   const nameOf = (S, s) => (S && S.names && S.names[s]) || '';
-  /* the name sits in the score pill, so the family is listed once, not twice */ const nmFit = (
-    c,
-    S,
-    s,
-    x,
-    y,
-    max,
-    z,
-  ) => {
+  // the name sits in the score pill, so the family is listed once, not twice
+  const nmFit = (c, S, s, x, y, max, z) => {
     const n = (S && S.names && S.names[s]) || '';
     c.font = `900 ${z}px Fredoka, ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
     const w = c.measureText(n).width;
@@ -347,13 +340,16 @@ window.ChimneyDrop = function (E) {
       G.stats = statsOf(G);
       return G;
     },
+    again(G) {
+      G.t0 = 0; // measures this page's speed anew
+    },
     xOf(G, s) {
       return G.gx - offOf(G, s);
     },
     newPass(G) {
       G.pass++;
       G.street = street();
-      G.gx = SW * 0.9; /* the first sleigh is already in the picture */
+      G.gx = SW * 0.9; // the first sleigh is already in the picture
       G.since = 0;
       for (const s of G.P) {
         const ln = G.lanes[s];
@@ -368,7 +364,13 @@ window.ChimneyDrop = function (E) {
       const x = this.xOf(G, m.s);
       if (ln.pres.length >= 2 || !inSky(G, m.s)) return;
       if (PH && !m.go && S0 && S0.seats && S0.seats[m.s] && S0.seats[m.s].bot) {
-        ln.want = { t: 0, e: Math.random() < 0.55 ? 10 + Math.random() * 16 : 34 + Math.random() * 40 };
+        ln.want = {
+          t: 0,
+          e:
+            Math.random() < ({ easy: 0.42, hard: 0.7 }[(S0.settings || {}).level] || 0.55)
+              ? 10 + Math.random() * 16
+              : 34 + Math.random() * 40,
+        };
         return;
       }
       const y = laneY(G, m.s);
@@ -380,7 +382,8 @@ window.ChimneyDrop = function (E) {
       S0 = S;
       if (PH)
         for (const s of G.P) {
-          /* the computer player waits for a chimney, and misses now and then */ const ln = G.lanes[s],
+          // the computer player waits for a chimney, and misses now and then
+          const ln = G.lanes[s],
             w = ln.want;
           if (!w) continue;
           w.t += dt;
@@ -525,9 +528,10 @@ window.ChimneyDrop = function (E) {
         for (const s of G.P)
           for (const f of G.lanes[s].fx)
             if (f.k === 'spark' && f.x === h.cx) hq = Math.sin(f.t * 22) * Math.exp(-f.t * 7) * 0.07;
-        /* the house bounces when a present lands */ c.save();
+        // the house bounces when a present lands
+        c.save();
         const up = Math.min(1, Math.max(0, (G.since - k * 0.07) / 0.45)),
-          rise = G.pass ? 1 + 2.7 * (up - 1) ** 3 + 1.7 * (up - 1) ** 2 : 1; /* a new street pops up house by house */
+          rise = G.pass ? 1 + 2.7 * (up - 1) ** 3 + 1.7 * (up - 1) ** 2 : 1; // a new street pops up house by house
         if (rise <= 0.02) {
           c.restore();
           continue;
@@ -670,10 +674,8 @@ window.ChimneyDrop = function (E) {
         }
         const far = PH ? 20 : 120;
         if (x > -far && x < W + SW + far) {
-          /* the nose follows the bob, and lifts for a moment when a present leaves */ ln.kick = Math.max(
-            0,
-            (ln.kick || 0) - dt * 2.2,
-          );
+          // the nose follows the bob, and lifts for a moment when a present leaves
+          ln.kick = Math.max(0, (ln.kick || 0) - dt * 2.2);
           const u = 1 - ln.kick,
             kk = ln.kick > 0 ? Math.sin(u * Math.PI * 2) * (1 - u) : 0,
             px = x - SW * 0.5,
@@ -856,7 +858,7 @@ window.ChimneyDrop = function (E) {
           text(c, 'Last 10 seconds!', W / 2, y, z, '#fff', 'center', '#C2337A');
         } else if (G.clock <= 5 && !G.band) {
           const n = Math.ceil(G.clock),
-            u = n - G.clock; /* 0 as the number changes, 1 just before the next */
+            u = n - G.clock; // 0 as the number changes, 1 just before the next
           c.globalAlpha = 0.75 * (1 - u * 0.7);
           text(c, String(n), W / 2, y, (PH ? 190 : 260) * (1.15 - u * 0.15), '#fff', 'center', '#C2337A');
         }

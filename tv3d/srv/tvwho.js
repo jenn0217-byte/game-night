@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvwho.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // "for tv, it should show the backs of both sides but doesn't let tv show their characters, just how many left").
 // 2 players. Each phone holds its own board of 24 faces and its secret person. On your turn ask a question (from the list or
 // typed), the other player answers YES or NO on their own phone, then you flip down faces. Guess right to win, wrong loses.

@@ -275,7 +275,6 @@
     const t = (g.times || {})[p] || {};
     return t.start && t.end ? t.end - t.start : null;
   };
-  G.ws.tieCard = true;
   G.ws.resLine = function (g) {
     if (g.resigned) return g.resigned === me ? 'You resigned' : `${nameOf(g.resigned)} resigned`;
     if (g.mode === 'speed') {

@@ -11,8 +11,31 @@
   let name = '',
     w = 0;
   const st = document.createElement('style');
-  st.textContent =
-    'body[data-ph=setup]{--u34h:44}html #gm h1.h.u34b.u34b{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:var(--u34) left center/contain no-repeat!important;width:calc(var(--u34w)*var(--u34h,36))!important;max-width:100%!important;height:calc(var(--u34h,36)*1px)!important;min-height:calc(var(--u34h,36)*1px)!important;flex:none!important;padding:0!important;overflow:hidden;white-space:nowrap}html #gm h1.h.u34b>*{visibility:hidden}html #gm h1.h.u34b~h1.h.u34b{display:none}';
+  st.textContent = `
+      body[data-ph="setup"] {
+        --u34h: 44;
+      }
+      html #gm h1.h.u34b.u34b {
+        color: transparent !important;
+        -webkit-text-fill-color: transparent !important;
+        text-shadow: none !important;
+        background: var(--u34) left center/contain no-repeat !important;
+        width: calc(var(--u34w) * var(--u34h, 36)) !important;
+        max-width: 100% !important;
+        height: calc(var(--u34h, 36) * 1px) !important;
+        min-height: calc(var(--u34h, 36) * 1px) !important;
+        flex: none !important;
+        padding: 0 !important;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      html #gm h1.h.u34b > * {
+        visibility: hidden;
+      }
+      html #gm h1.h.u34b ~ h1.h.u34b {
+        display: none;
+      }
+    `;
   document.head.appendChild(st);
   let th = '';
   try {

@@ -201,8 +201,27 @@
   /* nothing gives the ending away while it still plays: the sign says CRASH! and the end buttons wait */
   {
     const st = document.createElement('style');
-    st.textContent =
-      '#view .tsc.wkwait .tcap.tcap{font-size:0!important;background:rgba(20,20,28,.72)!important;color:#fff!important}#view .tsc.wkwait .tcap.tcap::after{content:"CRASH!";font-size:.8rem}#view .tsc.wkwait.wkpb .tcap.tcap::after{content:"SPLAT!"}#view .tsc.wkwait .tcvfoot{opacity:0;pointer-events:none}.tcvfoot{transition:opacity .25s}';
+    st.textContent = `
+        #view .tsc.wkwait .tcap.tcap {
+          font-size: 0 !important;
+          background: rgba(20, 20, 28, 0.72) !important;
+          color: #fff !important;
+        }
+        #view .tsc.wkwait .tcap.tcap::after {
+          content: "CRASH!";
+          font-size: 0.8rem;
+        }
+        #view .tsc.wkwait.wkpb .tcap.tcap::after {
+          content: "SPLAT!";
+        }
+        #view .tsc.wkwait .tcvfoot {
+          opacity: 0;
+          pointer-events: none;
+        }
+        .tcvfoot {
+          transition: opacity 0.25s;
+        }
+      `;
     document.head.appendChild(st);
     for (const [k, cl] of [
       ['knock', ''],

@@ -20,7 +20,7 @@
     ['grey', 'Gray', null],
   ];
   const BASE = 335;
-  const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; /* headings */
+  const DEEP = { green: '#17774A', blue: '#1D4FB0', red: '#B3202A', grey: '#3B3E4C' }; // headings
   const T = (window.LaviColors = { cur: 'pink', list: NAMES.map(n => n[0]) });
   /* colour maths */
   function rgb2hsl(r, g, b) {
@@ -56,15 +56,11 @@
   }
   function shift(r, g, b, t) {
     const [h, s, l] = rgb2hsl(r, g, b);
-    if (!((h >= 280 || h <= 22) && s >= 0.12)) return null; /* only the pinks / roses / berries / plums */
+    if (!((h >= 280 || h <= 22) && s >= 0.12)) return null; // only the pinks / roses / berries / plums
     let dh = h - BASE;
     if (dh > 180) dh -= 360;
     if (dh < -180) dh += 360;
-    return hsl2rgb(
-      t.h + dh * (t.s < 0.3 ? 0 : 0.6),
-      Math.min(1, s * t.s),
-      l < 0.8 ? l * t.l : 1 - (1 - l) * 1.7,
-    ); /* light grounds/tints a bit deeper */
+    return hsl2rgb(t.h + dh * (t.s < 0.3 ? 0 : 0.6), Math.min(1, s * t.s), l < 0.8 ? l * t.l : 1 - (1 - l) * 1.7); // light grounds/tints a bit deeper
   }
   T.color = function (str, name) {
     /* '#F2559A' -> theme colour string (or the same) */
@@ -108,14 +104,12 @@
       return true;
     if (/^look-/.test(o.id || '')) return true;
     if (o.href && /\/(polish|play)\.css/.test(o.href)) return SOME;
-    if (o.href && /\/games\.css/.test(o.href))
-      return /\.sled|\.xsnow/; /* the buttons of the Sled Race and Snowman Stack phones */
+    if (o.href && /\/games\.css/.test(o.href)) return /\.sled|\.xsnow/; // the buttons of the Sled Race and Snowman Stack phones
     if (o.href && /\/rx\.css/.test(o.href)) return /\.rx/;
     if (o.tagName === 'STYLE' && /jf-puz/.test(o.textContent || '')) return /\.pztv \.(pzmsg|pzsub|wsw|xwc)/;
     return false;
   };
-  const SOME =
-    /\.btn\.pink|\.chtile\.on|\.chsw\.on|\.chsl\b/; /* Lavi pink controls in the shared phone sheets, never game colours */
+  const SOME = /\.btn\.pink|\.chtile\.on|\.chsw\.on|\.chsl\b/; // Lavi pink controls in the shared phone sheets, never game colours
   function walk(rules, out, only) {
     for (const r of rules) {
       if (r.cssRules && r.conditionText !== undefined) {
@@ -132,10 +126,7 @@
           v = r.style.getPropertyValue(p);
         if (!v || !/#|rgb|art\/logo\//i.test(v)) continue;
         const nv = T.color(v).replace(/(art\/logo\/)(?=[\w-]+\.svg)/g, '$1' + T.cur + '/');
-        if (nv !== v)
-          decl.push(
-            p + ':' + nv + (r.style.getPropertyPriority(p) ? ' !important' : ''),
-          ); /* as strong as the rule it re-colours, so white words stay white */
+        if (nv !== v) decl.push(p + ':' + nv + (r.style.getPropertyPriority(p) ? ' !important' : '')); // as strong as the rule it re-colours, so white words stay white
       }
       if (decl.length) out.push(r.selectorText + '{' + decl.join(';') + '}');
     }
@@ -242,10 +233,48 @@
     '</span>';
   const st = document.createElement('style');
   st.id = 'ltheme-ui';
-  st.textContent =
-    '.lthsw{display:flex;gap:6px;flex-wrap:wrap}.lthsw button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px;font:600 11px/1.1 Fredoka,system-ui,sans-serif;color:#2A2D3A;cursor:pointer}' +
-    '.lthsw i{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(42,45,58,.15)}.lthsw button[aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 5px #2A2D3A}' +
-    '.lthrow{margin:6px 0 10px}.lthrow p{margin:0 0 6px}';
+  st.textContent = `
+      .lthsw {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .lthsw button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        background: none;
+        border: 0;
+        padding: 2px;
+        font:
+          600 11px/1.1 Fredoka,
+          system-ui,
+          sans-serif;
+        color: #2a2d3a;
+        cursor: pointer;
+      }
+      .lthsw i {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow:
+          0 0 0 2px #fff,
+          0 0 0 3px rgba(42, 45, 58, 0.15);
+      }
+      .lthsw button[aria-pressed="true"] i {
+        box-shadow:
+          0 0 0 3px #fff,
+          0 0 0 5px #2a2d3a;
+      }
+      .lthrow {
+        margin: 6px 0 10px;
+      }
+      .lthrow p {
+        margin: 0 0 6px;
+      }
+    `;
   (document.head || H).appendChild(st);
   /* where the setting lives */
   const tvSide = () => !!(window.L && (L.role === 'tv' || /\/p\b|play\.html|\/tv/.test(location.pathname)));

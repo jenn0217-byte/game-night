@@ -13,7 +13,7 @@ window.dominoTable = function () {
   };
   const TM = G.mtrain;
   if (TM) {
-    TM.ownSent = true; /* the table already says SENT */
+    TM.ownSent = true; // the table already says SENT
     /*
      * remember the table's shape per screen size, so opening a game doesn't render twice (first
      * render measured, then re-rendered)
@@ -25,7 +25,7 @@ window.dominoTable = function () {
         return 'gn-mt-ar';
       }
     };
-    let FH = Saved.json('gn-mt-fh', null); /* last fitted height + bottom padding of the table area, per screen size */
+    let FH = Saved.json('gn-mt-fh', null); // last fitted height + bottom padding of the table area, per screen size
     const v0 = TM.view;
     TM.view = function (g) {
       if (!ui.g.mtAR) {
@@ -115,13 +115,13 @@ window.mexicanTrainRails = function () {
     gnFx(k, o);
   };
   const tot = (g, p) => ((g.scores && g.scores[p]) || []).reduce((a, b) => a + b, 0);
-  /* #14 final totals on the result card */
+  /* final totals on the result card */
   TM.resLine = g => {
     const o = other(me);
     if (g.resigned) return g.resigned === me ? 'You resigned' : `${nameOf(g.resigned)} resigned`;
     return `You ${tot(g, me)} · ${nameOf(o)} ${tot(g, o)} (lowest wins)`;
   };
-  /* #8 hold the board that ended the round ~1.2 s (last tile highlighted) before the round sheet */
+  /* hold the board that ended the round ~1.2 s (last tile highlighted) before the round sheet */
   const HOLD = 1200,
     held = {};
   const holdG = g => {
@@ -172,7 +172,7 @@ window.mexicanTrainRails = function () {
     }
   };
   const vw = function (g) {
-    /* #2 remember where the camera was, so the new view can ease from there */
+    /* remember where the camera was, so the new view can ease from there */
     try {
       const el = document.querySelector('#view .mtzw');
       {
@@ -214,7 +214,7 @@ window.mexicanTrainRails = function () {
     return h;
   };
   const Z = { id: null, prev: null };
-  /* #10 sounds on taps that were silent */
+  /* sounds on taps that were silent */
   document.addEventListener(
     'click',
     e => {
@@ -233,7 +233,7 @@ window.mexicanTrainRails = function () {
             /picked up|fit|cover the double|pick up a tile|PASS|Waiting|glowing/i.test(ts.textContent)
           )
             ts.hidden = true;
-        } /* #3 remember the rack tile so it can fly to the train */
+        } // remember the rack tile so it can fly to the train
         const b = a === 'mtrain-pick' ? t : document.querySelector('#view .mth.sel');
         if (b) {
           const sv = b.querySelector('svg');
@@ -286,9 +286,8 @@ window.mexicanTrainRails = function () {
   function post(g) {
     const w = document.querySelector('#view .mtwrap');
     if (!w) return;
-    /* rows too wide for the screen scroll sideways (class set first, so the scroll-into-view below works) */ w.querySelectorAll(
-      '.mtrow',
-    ).forEach(r => {
+    // rows too wide for the screen scroll sideways (class set first, so the scroll-into-view below works)
+    w.querySelectorAll('.mtrow').forEach(r => {
       r.classList.remove('mtscroll');
       if (r.scrollWidth > r.clientWidth + 2) r.classList.add('mtscroll');
     });
@@ -300,10 +299,10 @@ window.mexicanTrainRails = function () {
      * they never cover a glowing end
      */
     if (tb) tb.classList.toggle('mtsel', !!tb.querySelector('.mtspoke.can'));
-    /* #9 toasts sit on the top edge of the table, clear of the title and header buttons */
+    /* toasts sit on the top edge of the table, clear of the title and header buttons */
     {
-      /* (r7 #2) toasts sit over the status line between the two players, never on the board */ const md =
-          w.querySelector('.mthud .mtmid'),
+      // toasts sit over the status line between the two players, never on the board
+      const md = w.querySelector('.mthud .mtmid'),
         tr = (md || tb) && (md || tb).getBoundingClientRect();
       if (tr) {
         const ds = document.documentElement.style;
@@ -314,7 +313,7 @@ window.mexicanTrainRails = function () {
         }
       }
     }
-    /* #5 labels never under 11 px on screen however small the table gets */
+    /* labels never under 11 px on screen however small the table gets */
     if (sv) {
       const vb = (sv.getAttribute('viewBox') || '').split(/\s+/).map(Number),
         br = sv.getBoundingClientRect(),
@@ -323,8 +322,8 @@ window.mexicanTrainRails = function () {
       if (k > 0) {
         const need = 12 / k;
         {
-          /* (r4 #2) smallest board tile: about 24 px long on screen at the table's base scale; older tiles fold into +N */ const k0 =
-              k / z,
+          // smallest board tile: about 24 px long on screen at the table's base scale; older tiles fold into +N
+          const k0 = k / z,
             lm = Math.min(62, Math.max(40, Math.ceil(30 / k0 / 2) * 2));
           if (window.dominoSmallestTile !== lm) {
             window.dominoSmallestTile = lm;
@@ -351,7 +350,7 @@ window.mexicanTrainRails = function () {
               'important',
             );
         });
-        /* (r2 #3) every glowing open end gets an invisible tap circle of 48 px on screen */
+        /* every glowing open end gets an invisible tap circle of 48 px on screen */
         sv.querySelectorAll('.mtspoke[data-act]').forEach(sp => {
           const rc = sp.querySelector('.mtslot rect');
           if (!rc || sp.querySelector('.mthitc')) return;
@@ -412,7 +411,7 @@ window.mexicanTrainRails = function () {
       sv.querySelectorAll('.mtslot').forEach(s => top.appendChild(s.cloneNode(true)));
       sv.appendChild(top);
     }
-    /* #2 the camera eases to its new framing instead of jumping */
+    /* the camera eases to its new framing instead of jumping */
     /*
      * short phones: the auto view keeps the board's tiles and end numbers clear of the floating Sort
      * and zoom buttons (shrinks a little only when they would meet)
@@ -447,7 +446,7 @@ window.mexicanTrainRails = function () {
     }
     Z.prev = null;
     /*
-     * #3 + r7 #4/#5: played tiles fly in (mine from the rack, theirs from their picture). Both
+     * played tiles fly in (mine from the rack, theirs from their picture). Both
      * survive a re-render mid-flight,
      *     land at the board's final size (measured at the camera's end framing), and the open-end
      *     number changes when the tile lands.
@@ -466,13 +465,12 @@ window.mexicanTrainRails = function () {
         return [spk && spk.querySelector('.mtslot'), tp && i >= 0 ? tp.children[i] : null].filter(Boolean);
       };
       const hideChip = rem => {
-        /* (r9 #1/#2) only the number hides; the pill stays put, then pulses in place when the tile lands */ slots().forEach(
-          e => {
-            const t = e.querySelector('.mtslotn');
-            if (t) t.style.opacity = '0';
-            e.classList.add('mtwait');
-          },
-        );
+        // only the number hides; the pill stays put, then pulses in place when the tile lands
+        slots().forEach(e => {
+          const t = e.querySelector('.mtslotn');
+          if (t) t.style.opacity = '0';
+          e.classList.add('mtwait');
+        });
         clearTimeout(post.chipT);
         post.chipT = setTimeout(
           () => {
@@ -640,7 +638,8 @@ window.mexicanTrainRails = function () {
         ac.classList.add('mtact-up');
         if (tl) tl.replaceWith(ac);
         else if (rk) rk.before(ac);
-        /* (r4 #3) the table changed size: refit the auto view so the pile label isn't cut */ try {
+        // the table changed size: refit the auto view so the pile label isn't cut
+        try {
           if (!mtZ(g).user) mtZAuto(g);
         } catch (e) {
           report(e);
@@ -669,7 +668,7 @@ window.mexicanTrainRails = function () {
         }
       }
     }
-    /* #3 a tile I just picked up slides in from the pick up pile */
+    /* a tile I just picked up slides in from the pick up pile */
     const nt = w.querySelector('.mth.newt');
     if (nt && ui.g.mtNew && !doneNew['d' + g.id + ui.g.mtNew.s]) {
       doneNew['d' + g.id + ui.g.mtNew.s] = 1;
@@ -699,12 +698,12 @@ window.mexicanTrainRails = function () {
       const pr = w.querySelector('.mtprow');
       if (pr) pr.classList.toggle('mtfade', pr.scrollWidth > pr.clientWidth + 4);
     }
-    /* #10 a tile that fits two trains: a tick when it lifts */
+    /* a tile that fits two trains: a tick when it lifts */
     const sel = w.querySelector('.mth.sel');
     const sk = sel ? g.id + sel.dataset.s : '';
     if (sk && post.sel !== sk) fx('tick', { vol: 0.45, pitch: 1.2 });
     post.sel = sk;
-    /* #10 round end: a short sting when the round sheet comes up */
+    /* round end: a short sting when the round sheet comes up */
     const rs = w.parentNode && document.querySelector('#view .mtrs');
     const rk = rs && g.rend ? g.id + '-' + g.rend.round : '';
     if (rk && !doneNew['s' + rk]) {
@@ -721,7 +720,6 @@ window.mexicanTrainRails = function () {
       console.error('dom28', e);
     }
   }
-  /* rework */
   const ordK = g => 'gn-mt-ord-' + g.id + '-' + me + '-' + (g.round || 0);
   const ordGet = g => {
     try {
@@ -778,7 +776,7 @@ window.mexicanTrainRails = function () {
           '$1' + (ordGet(g) ? 'Sort by ' + md : 'Sort by ' + oth) + '$2',
         );
       }
-      /* (r7 #6) PICK UP A TILE / PASS takes the tools row's place, so the board keeps its size when you have no play */
+      /* PICK UP A TILE / PASS takes the tools row's place, so the board keeps its size when you have no play */
       if (g.status === 'active' && !g.__fin) {
         const tm = h.match(/<div class="mttools">[\s\S]*?<\/div>/),
           am = h.match(/<div class="mtact">[\s\S]*?<\/div>/);
@@ -788,7 +786,7 @@ window.mexicanTrainRails = function () {
           row = am[0].replace('class="mtact"', 'class="mtact mtact-up"');
           h = h.replace(tm[0], row);
         }
-        /* (r7 #1) short phones: that row floats on the bottom edge of the table instead of taking a band of its own */
+        /* short phones: that row floats on the bottom edge of the table instead of taking a band of its own */
         if (row && innerHeight < 620) {
           h = h.replace(row, '');
           const fl = row.replace(/^<div class="(mttools|mtact mtact-up)"/, '<div class="$1 mtfloat"');
@@ -1018,8 +1016,8 @@ window.mexicanTrainRails = function () {
         navigator.vibrate(6);
       }
       {
-        /* the tile snaps toward the open end it will land on, so you can see where it goes */ const rc =
-          sp.querySelector('.mtslot rect');
+        // the tile snaps toward the open end it will land on, so you can see where it goes
+        const rc = sp.querySelector('.mtslot rect');
         if (rc) {
           const q = rc.getBoundingClientRect(),
             cw = parseFloat(DR.c.style.width),
@@ -1248,7 +1246,7 @@ window.mexicanTrainRails = function () {
             toast('Your train is open. Play on it to close it');
         } else if (g.status === 'active') toast(nameOf(tr) + '’s train is open. You can play on it');
       }
-      /* (r7 #3) the marker rises after the camera settles (280 ms), and keeps rising through any re-render */
+      /* the marker rises after the camera settles (280 ms), and keeps rising through any re-render */
       const el = LOCO[k] != null ? performance.now() - LOCO[k] : 1e9;
       if (el < 900 && op && !RM()) {
         const sp = w.querySelector('.mtspoke.' + (tr === me ? 'mine' : 'theirs'));
@@ -1274,7 +1272,7 @@ window.mexicanTrainRails = function () {
           }
         }
       }
-      /* (r9 #4) playing on your own train again: its marker sinks back into the hub (kept going through re-renders) */
+      /* playing on your own train again: its marker sinks back into the hub (kept going through re-renders) */
       if (openSeen[k] === true && !op && !g.__fin && !RM()) {
         SINK[k] = performance.now();
         fx('note', { vol: 0.2, pitch: 0.9 });
@@ -1321,7 +1319,8 @@ window.mexicanTrainRails = function () {
       V.B.mtrain.pick = (g, c) => {
         const ok = c.find(m => m.a === 'mtrain-rok');
         if (ok) return ok;
-        /* close its own round sheet first */ const pl = c.filter(m => m.a === 'mtrain-play');
+        // close its own round sheet first
+        const pl = c.filter(m => m.a === 'mtrain-play');
         if (pl.length) return r(pl);
         const dp = c.find(m => m.a === 'mtrain-draw' || m.a === 'mtrain-pass');
         if (dp) return dp;

@@ -4,6 +4,8 @@
   const asked = new URLSearchParams(window.TV3DQ || location.search),
     game = asked.get('g') || 'tvbowl',
     screens = ((window.TV3D_MAP || {})[game] || [game]).map(name => name + '.js');
+  // ch3d turns every drawn face into the player's own character, in every game
+  if (!screens.includes('ch3d.js')) screens.unshift('ch3d.js');
   for (const file of [...screens, `srv/${game}.js`, 'srv/bots.js', 'host.js']) {
     const script = document.createElement('script');
     script.async = false; // run in this order

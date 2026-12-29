@@ -92,7 +92,7 @@ window.GNXD =
     let cur = SP[0],
       bad = 0;
     function check() {
-      if (window.__nrxOff || X.hidden || (X.offsetParent === null && getComputedStyle(X).position !== 'fixed')) return;
+      if (X.hidden || (X.offsetParent === null && getComputedStyle(X).position !== 'fixed')) return;
       const pe = X.style.pointerEvents;
       X.style.pointerEvents = 'none';
       const vis = X.style.visibility;

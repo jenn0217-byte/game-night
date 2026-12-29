@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvhockey.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Air Hockey on the TV, 2-5 players. The TV runs the table (puck physics, mallets, goals) and
 // reports lives and the result here; phones are the mallets (drag your finger on your phone's pad, the same way the
 // phone Air Hockey works). 2 players: the classic long table, first to 7. 3-5 players: a table with one side per
@@ -47,7 +47,8 @@ module.exports = {
       if (m.a === 'goal' && st.P.includes(m.on) && st.left[m.on] > 0) {
         st.left[m.on]--;
         const by = st.P.includes(m.by) && m.by !== m.on ? m.by : st.P.length === 2 ? st.P.find(x => x !== m.on) : null;
-        /* an own goal still counts for the other side */ if (by) {
+        // an own goal still counts for the other side
+        if (by) {
           st.goals[by] = (st.goals[by] || 0) + 1;
           st.scores[by] = st.goals[by];
         }

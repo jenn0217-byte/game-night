@@ -15,7 +15,7 @@ function mvP(p, tx, ty, sp, dt) {
   if (Math.abs(dx) > 0.05) p.fa = dx > 0 ? 1 : -1;
 }
 const SPD = (S, p) => (6.2 + p.spd * 0.45) * (S.wx === 'snow' ? 0.9 : 1);
-Z.step = function (S, dt) {
+Z.stepMatch = function (S, dt) {
   if (S.paused) return;
   if (!S.PPM) this.view(S);
   if (S._rp) {

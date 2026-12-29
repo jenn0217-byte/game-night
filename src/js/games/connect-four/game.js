@@ -60,15 +60,9 @@ function c4Hud(g, can) {
         ? '<span class="c4-cap">It’s a tie!</span>'
         : g.winner === me
           ? '<span class="c4-cap win">You won!</span>'
-          : '<span class="c4-cap lose">You lost</span>';
+          : `<span class="c4-cap lose">${esc(nameOf(g.winner))} won!</span>`;
   } else if (can)
-    cap = `<span class="c4-cap go">${
-      (() => {
-        return Saved.get('gn-c4-hint');
-      })()
-        ? 'Your turn'
-        : 'Your turn: tap a column'
-    }</span>`;
+    cap = `<span class="c4-cap go">${Saved.get('gn-c4-hint') ? 'Your turn' : 'Your turn: tap a column'}</span>`;
   else {
     const sent = ui.g.c4sent && Date.now() - ui.g.c4sent < 900;
     cap = `<span class="c4-cap${sent ? ' sent' : ''}">${sent ? 'Sent' : `${esc(nameOf(g.turn))}’s turn`}</span>`;
@@ -123,7 +117,7 @@ G.c4 = {
     return `${head('Connect 4')}<div class="c4scene${can ? ' can' : ''}">${c4Hud(g, can)}<div class="c4stage"><div class="c4rig ${me}${ui.g.c4drain === g.id ? ' drain' : ''}">
       <div class="c4back"></div>${discs}<i class="c4ghost ${me}${can ? ' idle' : ''}" aria-hidden="true"></i><i class="c4land ${me}" aria-hidden="true"></i><i class="c4glow" aria-hidden="true"></i>${c4FrameSVG()}<svg class="c4over" viewBox="0 0 ${C4W} ${C4H}" aria-hidden="true">${over}</svg>${cols}</div></div>${g.status === 'done' ? doneRow(g) : ''}</div>`;
   },
-  after(g) {
+  afterView(g) {
     const v = document.getElementById('view'),
       sc = document.querySelector('#view .c4scene'),
       st = sc && sc.querySelector('.c4stage'),

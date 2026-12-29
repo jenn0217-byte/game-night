@@ -1,10 +1,7 @@
 /* morphInto v2 + markPiece keyed ranges */
 (function () {
   const keep = n =>
-    n.nodeType === 1 &&
-    n.classList &&
-    (n.classList.contains('bzbtns') ||
-      n.classList.contains('gnkeep')); /* runtime-added nodes the view does not know about */
+    n.nodeType === 1 && n.classList && (n.classList.contains('bzbtns') || n.classList.contains('gnkeep')); // runtime-added nodes the view does not know about
   const same = (a, b) =>
     a.nodeType === b.nodeType &&
     (a.nodeType !== 1 ||

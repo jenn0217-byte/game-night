@@ -87,7 +87,7 @@ export function initIsle(E) {
           const st = (b > 0.49 && b < 0.57) || (b > 0.24 && b < 0.32) ? 1 : 0,
             sh = 0.93 + 0.07 * Math.sin(Math.PI * a);
           scol.push(st ? 0.96 : sh, st ? 0.55 * sh : 0.96 * sh, st ? 0.7 * sh : 0.9 * sh);
-        } /* fuller curved sail with two pink stripes */
+        } // fuller curved sail with two pink stripes
       let k = 0;
       const id = [];
       for (let i = 0; i <= N; i++) {

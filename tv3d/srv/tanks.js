@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tanks.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // The TV runs the battlefield (same engine as the phone app, tkengine.js, generated)
 // phones are the controllers: aim dial, power slider with − / +, Fire!. 3 hits wins. 20 second shot clock.
 'use strict';

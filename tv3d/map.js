@@ -1,6 +1,6 @@
 window.TV3D_MAP = {
-  tvbowl: ['swingkit', 'gn3dgames', 'tvbowl'],
-  tvcorn: ['swingkit', 'gn3dgames', 'tvcorn'],
+  tvbowl: ['gnballs', 'swingkit', 'gn3dgames', 'tvbowl'],
+  tvcorn: ['shop-looks', 'swingkit', 'gn3dgames', 'tvcorn'],
   tvskee: ['swingkit', 'gn3dgames', 'tvskee'],
   tvarch: ['swingkit', 'gn3dgames', 'tvarch'],
   tvderby: ['swingkit', 'gn3dgames', 'timekit', 'tvderby'],
@@ -13,8 +13,8 @@ window.TV3D_MAP = {
   mystery: ['mystery'],
   tvlife: ['tvlife', 'swingkit', 'gn3dgames'],
   tvcandy: ['gn3dgames', 'tvcandy'],
-  tvsorry: ['swingkit', 'tvsorry'],
-  tvc4: ['tvduo'],
+  tvsorry: ['shop-looks', 'swingkit', 'tvsorry'],
+  tvc4: ['shop-looks', 'tvduo'],
   tvttt: ['tvduo'],
   tvuttt: ['tvduo'],
   tvrps: ['tvduo'],
@@ -27,7 +27,7 @@ window.TV3D_MAP = {
   tvhang: ['tvhang'],
   tvsea: ['tvsea'],
   tanks: ['tkengine', 'tanks'],
-  draw: ['ch3d', 'draw'],
+  draw: ['draw'],
   tvdg: ['tvdg'],
 };
 window.TV3D_TVA = {
@@ -120,7 +120,7 @@ window.TV3D_CFG = {
     words: [
       [
         'The match is on the TV\\. Your phone is the controller\\.',
-        'Your match plays at the top. The buttons are at the bottom.',
+        'The match plays in the picture. The buttons are next to it.',
       ],
     ],
     pre: ['retrobowl'],
@@ -140,7 +140,7 @@ window.TV3D_CFG = {
   tvrps: {
     wide: 1,
     words: [
-      ['look at the TV!', 'watch above!'],
+      ['look at the TV!', 'watch the picture!'],
       ['pick on your phone', 'pick your hand'],
     ],
   },
@@ -185,13 +185,13 @@ window.TV3D_CFG = {
     coop: 1,
     words: [
       ['spell it on your phone', 'spell it below'],
-      ['No peeking at their phone!', 'Watch it appear above!'],
-      ['Look at the TV', 'Look above'],
+      ['No peeking at their phone!', 'Watch it appear in the picture!'],
+      ['Look at the TV', 'Watch the picture'],
     ],
   },
 };
 /* Air Hockey + Cup Pong on one phone */ Object.assign(window.TV3D_MAP, {
-  tvhockey: ['swingkit', 'gn3dgames', 'tvhockey'],
+  tvhockey: ['shop-looks', 'swingkit', 'gn3dgames', 'tvhockey'],
   tvcup: ['swingkit', 'gn3dgames', 'tvcup'],
 });
 Object.assign(window.TV3D_TVA, { tvhockey: ['say'], tvcup: [] });
@@ -242,7 +242,7 @@ Object.assign(window.TV3D_CFG, {
   tvrps: {
     wide: 1,
     words: [
-      ['look at the TV!', 'watch above!'],
+      ['look at the TV!', 'watch the picture!'],
       ['pick on your phone', 'pick your hand'],
     ],
     fbox: { sel: '.rps,.dumsg' },
@@ -280,8 +280,8 @@ Object.assign(window.TV3D_CFG, {
     coop: 1,
     words: [
       ['spell it on your phone', 'spell it below'],
-      ['No peeking at their phone!', 'Watch it appear above!'],
-      ['Look at the TV', 'Look above'],
+      ['No peeking at their phone!', 'Watch it appear in the picture!'],
+      ['Look at the TV', 'Watch the picture'],
     ],
     slim: ['pick', 'draw'],
     fbox: { sel: '.paper', ph: ['guess', 'result'] },
@@ -311,7 +311,9 @@ if (/g=sled/.test(window.TV3DQ || location.search)) {
     'html.focus #t3x{left:10px!important;right:auto!important;top:calc(19vw + 10px)!important;bottom:auto!important}';
   document.head.appendChild(s);
 }
-/* Darts on one phone */ Object.assign(window.TV3D_MAP, { tvdarts: ['swingkit', 'gn3dgames', 'tvdarts'] });
+/* Darts on one phone */ Object.assign(window.TV3D_MAP, {
+  tvdarts: ['shop-looks', 'swingkit', 'gn3dgames', 'tvdarts'],
+});
 Object.assign(window.TV3D_TVA, { tvdarts: ['say'] });
 Object.assign(window.TV3D_CFG, { tvdarts: { pad: 0.45 } });
 

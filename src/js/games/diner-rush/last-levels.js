@@ -12,7 +12,7 @@
     [19650, 37850],
     [24050, 47700],
     [28050, 55650],
-  ]; /*G15END*/
+  ]; // G15END
   if (GOALS.length === 50) G15.forEach(g => GOALS.push(g));
   window.dinerNextLevel = n =>
     n < 50
@@ -218,16 +218,15 @@
       );
     };
   }
-  {
-    const d2 = window.dnDone;
-    window.dnDone = (g, dn, S) => {
-      {
-        const P0 = dnProg();
-        if (conv(P0)) save(P0);
-      }
-      d2(g, dn, S);
-    };
-  }
+
+  window.dnDone = (g, dn, S) => {
+    {
+      const P0 = dnProg();
+      if (conv(P0)) save(P0);
+    }
+    window.dnSaveAchievements(g, dn, S);
+  };
+
   {
     const GD = G.diner,
       v2 = GD.view,

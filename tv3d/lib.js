@@ -121,10 +121,8 @@ L.winTeam = S => {
   }
   return t && t.includes(w) ? [w, ...t.filter(s => s !== w)] : [w];
 };
-L.winNames = (S, ns) => {
-  const a = L.winTeam(S).map(s => (ns || S.names || {})[s] || '');
-  return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-};
+L.andList = a => (a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+L.winNames = (S, ns) => L.andList(L.winTeam(S).map(s => (ns || S.names || {})[s] || ''));
 L.shuffle = a => {
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -152,9 +150,25 @@ L.holiday = (() => {
   if (near(3, 17)) return 'stp';
   return '';
 })();
-window.holidayNow =
-  ''; /* no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows */
+/* what the family calls the person who starts the games */
+L.hostName = () => {
+  const N = (L.state && (L.state.allNames || L.state.names)) || {};
+  return N.p1 && !/^Player 1$/.test(N.p1) ? N.p1 : 'The host';
+};
+window.holidayNow = ''; // no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows
 
+/* one of n, chosen by a game's id: every screen picks the same one */
+L.pickById = (id, n) => {
+  let h = 2166136261;
+  for (const c of String(id)) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h ^= h >>> 13;
+  return (h >>> 0) % n;
+};
 /* player colours from the phone app's picker (chars.cols). */
 L.pcol = { p1: '#3E8EF7', p2: '#FF5FA8' };
 (function () {
@@ -190,7 +204,7 @@ L.pcol = { p1: '#3E8EF7', p2: '#FF5FA8' };
       if (v != null && v !== '' && !c[s])
         c[s] =
           typeof v === 'number' || /^[0-7]$/.test(v)
-            ? GC8[+v] /* num */
+            ? GC8[+v] // num
             : {
                 '#FF7A00': '#F5821F',
                 '#F2B705': '#F7C51E',
@@ -280,7 +294,7 @@ L.connect = function (role, onState, onOther) {
       } catch (error) {
         report(error);
       }
-    } /* one live connection only */
+    } // one live connection only
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     L.ws = ws;
     const mine = ws;
@@ -288,7 +302,7 @@ L.connect = function (role, onState, onOther) {
       tries = 0;
       L.online = true;
       document.documentElement.classList.remove('offline');
-      const sv = role === 'phone' ? JSON.parse(Saved.get('lavi-seat') || 'null') : null;
+      const sv = role === 'phone' || L.solo ? JSON.parse(Saved.get('lavi-seat') || 'null') : null; // the picture inside a phone's page shows that phone's seat
       ws.send(
         JSON.stringify({
           t: 'hello',
@@ -297,6 +311,7 @@ L.connect = function (role, onState, onOther) {
           token: sv && sv.token,
           same: 1,
           solo: L.solo ? 1 : 0,
+          screen: role === 'tv' ? Saved.get('lavi-screen') : undefined,
           sid: role === 'phone' && !L.solo ? Saved.get('lavi-sess') : null,
         }),
       );
@@ -327,35 +342,10 @@ L.connect = function (role, onState, onOther) {
     };
     ws.onmessage = e => {
       if (L.ws !== mine) return;
-      const wk87w = o => {
-        if ((o && o.key === 'tvhang') || (o && o.games)) {
-          const f = (x, d) => {
-            if (typeof x === 'string')
-              return x.includes('alloon') || x.includes('Pop. All gone')
-                ? x
-                    .replace('before all six balloons pop', 'before the hangman is drawn')
-                    .replace('A wrong one pops a balloon.', 'A wrong one draws the next part.')
-                    .replace('Pop. All gone.', 'Out of guesses.')
-                    .replace('a balloon pops', 'a part of the hangman is drawn')
-                    .replace('Save the balloons.', 'Guess the phrase.')
-                : x;
-            if (x && typeof x === 'object' && d < 7) for (const q in x) x[q] = f(x[q], d + 1);
-            return x;
-          };
-          try {
-            f(o, 0);
-          } catch (error) {
-            report(error);
-          }
-        }
-        return o;
-      }; /* real hangman words */
-      const m = wk87w(
-        JSON.parse(
-          typeof e.data === 'string' && e.data.includes('Bot ')
-            ? e.data.replace(/\bBot (?=(Mochi|Pickles|Waffles|Noodle|Biscuit|Pepper|Ziggy|Pip|Sunny|Tango)\b)/g, '')
-            : e.data,
-        ),
+      const m = JSON.parse(
+        typeof e.data === 'string' && e.data.includes('Bot ')
+          ? e.data.replace(/\bBot (?=(Mochi|Pickles|Waffles|Noodle|Biscuit|Pepper|Ziggy|Pip|Sunny|Tango)\b)/g, '')
+          : e.data,
       );
       if (m.t === 'turnsoon') {
         L.turnSoon(m.left);
@@ -388,6 +378,25 @@ L.connect = function (role, onState, onOther) {
         L.off = L.__clk(o, rtt);
         return;
       }
+      if (m.t === 'pass') {
+        L.pass = m.pass;
+        return;
+      }
+      if (m.t === 'wait') {
+        L.waiting = true;
+        L.waitAt = Date.now();
+        if (m.code || L.solo) window.ScreenCode && ScreenCode.show(m.code);
+        return;
+      } // the host has not allowed this screen yet
+      if (m.t === 'allowed') {
+        Saved.set('lavi-screen', m.key);
+        ws.close();
+        return;
+      }
+      if (m.t === 'state') {
+        L.waiting = false;
+        window.ScreenCode && ScreenCode.hide();
+      }
       if (m.t === 'state' && m.same) {
         const o = L.state || {};
         for (const k of m.same) m[k] = o[k];
@@ -399,12 +408,7 @@ L.connect = function (role, onState, onOther) {
           L.__co = null;
         }
         L.state = m;
-        if (m.key === 'tvknock' && m.rules && m.rules.steps)
-          m.rules.steps = m.rules.steps.map(x =>
-            String(x)
-              .replace('penguin pucks', 'penguins')
-              .replace(/\bpuck(s?)\b/g, 'penguin$1'),
-          );
+
         if (m.key === 'tvcorn' && m.pub && m.pub.target && m.rules && m.rules.steps)
           m.rules.steps = m.rules.steps.map(x => String(x).replace(/First to \d+/, 'First to ' + m.pub.target));
         if (m.pub && m.pub.over && Array.isArray(m.pub.over.highlights))
@@ -418,7 +422,7 @@ L.connect = function (role, onState, onOther) {
         if (m.pub && m.pub.over) {
           const c = v => String(v).replace(/\$(\d{4,})(?![\d,])/g, (x, n) => '$' + Number(n).toLocaleString('en-US')),
             o = m.pub.over;
-          if (o.summary) o.summary = c(o.summary);
+          if (o.summary) o.summary = L.past(c(o.summary));
           (Array.isArray(o.highlights) ? o.highlights : []).forEach(h => {
             if (h && typeof h.v === 'string') h.v = c(h.v);
           });
@@ -455,6 +459,15 @@ L.connect = function (role, onState, onOther) {
     };
   };
   open();
+  if (role === 'tv')
+    setInterval(() => {
+      if (!L.waiting || !ws || ws.readyState !== 1) return;
+      if (L.solo || Date.now() - L.waitAt > 9 * 60e3) {
+        L.waitAt = Date.now();
+        L.waiting = false;
+        ws.close();
+      }
+    }, 1000); // a phone's own picture waits for that phone to sit down; a big screen gets a new code before the old one ends
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && ws) {
       if (ws.readyState > 1) open();
@@ -473,9 +486,28 @@ L.g = (a, x) => L.send(Object.assign({ t: 'g', a }, x || {}));
 L.live = (a, x) => L.send(Object.assign({ t: 'live', a }, x || {}));
 
 /* painting: only replace HTML that changed, keep what you are typing */
+/* only the width of a timer strip changed: move the strip, leave the rest of the page alone */
+const STRIP = / style="width:([\d.]+%)"/g;
+function moveStrips(el, html) {
+  if (!el.__h || Math.abs(el.__h.length - html.length) > 12 || !el.firstChild) return false;
+  if (el.__h.replace(STRIP, ' style=""') !== html.replace(STRIP, ' style=""')) return false;
+  const widths = [...html.matchAll(STRIP)].map(m => m[1]),
+    strips = [...el.querySelectorAll('[style^="width:"]')].filter(e =>
+      /^width: ?[\d.]+%;?$/.test(e.getAttribute('style')),
+    );
+  if (strips.length !== widths.length) return false;
+  strips.forEach((e, i) => {
+    if (e.style.width !== widths[i]) e.style.width = widths[i];
+  });
+  el.__h = html;
+  return true;
+}
+
+/* painting: only replace HTML that changed, keep what you are typing */
 L.paint = function (el, html) {
   if (!el) return false;
   if (el.__h === html) return false;
+  if (moveStrips(el, html)) return false;
   /* TV menu, only the highlighted tile moved -> swap the top card, move the 'on' class, keep every tile */
   if (el.__h && el.id === 'stage') {
     try {
@@ -562,7 +594,7 @@ L.paint = function (el, html) {
 let __dv = 1,
   __dc = 0,
   __DL = [],
-  __BR = []; /* find countdowns again only when the page changed */
+  __BR = []; // find countdowns again only when the page changed
 try {
   new MutationObserver(() => {
     __dv++;
@@ -651,7 +683,7 @@ L.laviSVG = function (mood, hat) {
       : hat === 'auto'
         ? L.holiday === 'hal' || L.holiday === 'val'
           ? L.holiday
-          : '' /* no Santa hat */
+          : '' // no Santa hat
         : hat;
   const body =
     mood === 'nap'
@@ -850,7 +882,7 @@ L.laviSVG = function (mood, hat) {
       : hat === 'auto'
         ? L.holiday === 'hal'
           ? L.holiday
-          : '' /* no Santa hat */
+          : '' // no Santa hat
         : hat;
   const byMood = {
     idle: 'sit',
@@ -886,6 +918,11 @@ L.laviSVG = function (mood, hat) {
     (h === 'judge' ? 'judge' : h === 'xmas' && calm ? 'santa' : h === 'hal' && calm ? 'witch' : byMood[mood] || 'sit');
   return `<img class="lavi lvp lv-${mood}" src="./art/lavi-${pose}.webp?v=3" alt="Lavi" draggable="false">`;
 };
+/* who won, always in the same words: "Ava won with 30 points", like the title "Ava won!" */
+L.past = text =>
+  String(text || '').replace(/(^|[.!?] |[,\u00b7] |so )([^.!?]*?\S) wins?(?=[ !:.,]|$)/g, (all, before, who) =>
+    /(^|\s)(the|a|for|to|most|no|first)$|^\d+$|\b(has|have|with|of|is) \d+$/i.test(who) ? all : `${before}${who} won`,
+  );
 /* the seats that share 1st in a tie: by score, else by the names in front of "tie" in the summary ([] = everyone or unknown) */
 L.tieNamed = (o, seats, name) => {
   const m = /^(.*?)(?: tie (?:with|on|at)\b| tie, | all slid off)/.exec((o && o.summary) || ''),

@@ -19,7 +19,7 @@ G.simon = {
       cap =
         g.winner === me
           ? '<span class="tcap win">You won!</span>'
-          : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+          : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
       note = g.slip
         ? `${g.slip.by === me ? 'You' : esc(nameOf(g.slip.by))} slipped at step ${g.slip.at + 1} of ${g.seq.length}`
         : '';
@@ -73,7 +73,7 @@ G.simon = {
       b.style.width = b.style.height = k + 'px';
     }
   },
-  flash(k, ms) {
+  lightPad(k, ms) {
     const el = document.querySelector(`#view .smp${k}`);
     gnFx('note', { pitch: SM_P[k], vol: 0.8 });
     if (!el) return;

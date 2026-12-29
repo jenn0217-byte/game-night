@@ -7,8 +7,6 @@
   if ((window.GameArt || {}).bg_rock) BG.src = GameArt.bg_rock;
   const CO = ['#2BD94A', '#FF2E2E', '#FFD21F', '#2E7BFF', '#FF8A1F'],
     CD = ['#0E7A22', '#9A0A0A', '#A87F00', '#0A3E9A', '#A84800'];
-  R.blurb = 'Real songs, full band. Hit the notes and you play the melody!';
-  if (G.rock) G.rock.blurb = R.blurb;
   R.how =
     'A real song plays with a full band. Tap the colored fret as each note crosses the line and your guitar plays the tune. Miss and your guitar goes quiet. You both get the same song.';
   R.rules = [
@@ -27,7 +25,7 @@
     }
   };
   const VOL = 0.62;
-  R.init = function (S, seed) {
+  R.initSong = function (S, seed) {
     const pk = (() => {
         try {
           const g = cur();
@@ -157,7 +155,7 @@
       report(e);
     }
   }
-  R.down = function (S, p) {
+  R.tapFret = function (S, p) {
     let best = 0,
       bd = 99;
     for (let l = 0; l < 5; l++) {
@@ -182,7 +180,7 @@
   };
   R.__lead = lead;
   R.__buzz = buzz;
-  R.step = function (S, dt) {
+  R.stepSong = function (S, dt) {
     clock(S, dt);
     sched(S);
     if (S.X) {
@@ -221,11 +219,12 @@
     }
     if (S.t > S.len) S.over = true;
   };
-  R.draw = function (c, S, t) {
+  R.drawStage = function (c, S, t) {
     const H = S.H,
       look = 1.35;
     {
-      /* the TV stage glow */ const g = c.createRadialGradient(50, 0, 0, 50, 0, Math.max(120, H * 0.95));
+      // the TV stage glow
+      const g = c.createRadialGradient(50, 0, 0, 50, 0, Math.max(120, H * 0.95));
       g.addColorStop(0, '#5A189A');
       g.addColorStop(0.45, '#240046');
       g.addColorStop(1, '#10002B');
@@ -434,9 +433,9 @@
     if (S.lastG && S.t - S.lastG.t < 0.5) arcTxt(c, S.lastG.g, 50, H * 0.425, 5, S.lastG.col);
     if (S.combo >= 10 && S.combo % 10 < 3) arcTxt(c, S.combo + ' NOTE STREAK!', 50, H * 0.475, 4, '#FF9CC8');
   };
-  const draw1 = R.draw;
+
   R.draw = function (c, S, t) {
-    draw1.call(this, c, S, t);
+    R.drawStage(c, S, t);
     const H = S.H;
     if (S.t < S.first - 0.1) {
       const a = Math.max(0, Math.min(1, (S.first - 0.1 - S.t) / 0.35));
@@ -466,8 +465,6 @@
     RK = ARC.rock,
     D = ARC.dance;
   if (!E || !RK || !D) return;
-  D.blurb = 'Real songs, full band. Hit the arrows on the beat and you dance the tune!';
-  if (G.dance) G.dance.blurb = D.blurb;
 
   /* the Arrow Dance engine builds its chart in makeSong; drawBandRow swaps in the chosen Rhythm Rock song */
   const pickIdx = S => {
@@ -505,9 +502,9 @@
     }
   };
   const muted = () => SoundState.muted;
-  const s0 = D.step;
-  D.step = function (S, dt) {
-    s0.call(this, S, dt);
+
+  D.stepMelody = function (S, dt) {
+    D.stepArrows(S, dt);
     const K = S.rk;
     if (!K || S.pick) return;
     const A = SoundState.context;
@@ -574,10 +571,10 @@
       }
     }
   };
-  const d0 = D.down;
-  D.down = function (S, p) {
+
+  D.tapMelody = function (S, p) {
     const was = S.pick;
-    d0.call(this, S, p);
+    D.tapLane(S, p);
     const K = S.rk,
       X = S.X;
     if (!K || was || S.res) return;

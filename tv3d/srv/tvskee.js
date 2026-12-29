@@ -1,17 +1,31 @@
 /* Made by tools/one-phone-rules.js from server/games/tvskee.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Skee-Ball on the TV, arcade style. The phone is the ball: pick your spot with the arrows, then hold the button and
 // swing underhand like rolling a ball up the lane (or swipe up). Real arcade rules: 9 balls (3 turns of 3), rings score
 // 10 / 20 / 30 / 40 / 50 from the outside in, and the two small cups in the top corners score 100.
 // The server decides where each ball lands (spot + swing + a little bounce), so every screen agrees.
 'use strict';
 const swingLog = require('../swing-log');
-/* lv */ const ppLv = (ctx, s, auto) => {
+const { wobble } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
   const L = (ctx && ctx.level) || 'normal';
   if (ctx && ctx.isBot && ctx.isBot(s))
-    return L === 'hard' ? 0.45 : (L === 'easy' ? 1.35 : 1) * (ctx.cu ? ctx.cu(s) : 1);
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
   return !auto && L === 'easy' ? 0.7 : 1;
 };
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
+const missBy = (ctx, s, auto) => wobble(ctx, s, auto, 0.8);
 const num = (v, lo, hi, d) => {
   v = +v;
   return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
@@ -52,7 +66,7 @@ const gauss = r => {
  */
 function land(t, rng) {
   const p = num(t.speed, 0, 1, 0.5),
-    sd = (t.auto ? 0.09 : t.how === 'swipe' ? 0.06 : 0.055) * (t.lv || 1); /* lv */
+    sd = (t.auto ? 0.09 : t.how === 'swipe' ? 0.06 : 0.055) * (t.lv || 1);
   if (p < 0.2) return { back: true, x: 0, y: HOLE.lo - 0.2 };
   let x = num(t.lane, -2, 2, 0) * 0.085 + num(t.line, -1, 1, 0) * 0.26 + gauss(rng) * sd,
     y = (p - 0.55) * 1.05 + gauss(rng) * sd * 0.9,
@@ -86,8 +100,8 @@ function aim(st, ctx) {
     () => {
       if (st.phase === 'aim') {
         const r = ctx.rng || Math.random;
-        const k = ppLv(ctx, s, true);
-        roll(st, ctx, { speed: 0.55 + (r() - 0.5) * 0.3 * k, line: (r() - 0.5) * 0.3 * k }, true); /* lv */
+        const k = missBy(ctx, s, true);
+        roll(st, ctx, { speed: 0.55 + (r() - 0.5) * 0.3 * k, line: (r() - 0.5) * 0.3 * k }, true);
       }
     },
     s,
@@ -104,11 +118,11 @@ function roll(st, ctx, t, auto) {
     auto: !!auto,
     lane: st.lane[s] || 0,
   };
-  th.lv = ppLv(ctx, s, auto);
+  th.lv = missBy(ctx, s, auto);
   if (!auto && th.lv < 1) {
     th.line *= th.lv;
     th.speed = 0.55 + (th.speed - 0.55) * th.lv;
-  } /* lv */
+  }
   const pt = land(th, r),
     sc = pt.back ? { v: 0, hole: 'back' } : scoreAt(pt.x, pt.y);
   st.k++;

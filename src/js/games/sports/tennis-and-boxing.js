@@ -1,7 +1,7 @@
 /* Tennis Rally */
 arcDefine('tennis', {
-  title: 'Tennis Rally',
-  blurb: 'Time your swing, aim for the corners. Three lives.',
+  title: 'Tennis',
+  blurb: 'Swipe to swing. Your player runs to the ball for you.',
   c1: '#80B918',
   c2: '#2B9348',
   icon: arcIco(
@@ -10,7 +10,8 @@ arcDefine('tennis', {
   ),
 
   geo(S, u) {
-    /* u 0 far baseline, 1 near */ const H = S.H,
+    // u 0 far baseline, 1 near
+    const H = S.H,
       top = H * 0.2,
       bot = H * 0.86,
       y = top + (bot - top) * u,
@@ -22,7 +23,7 @@ arcDefine('tennis', {
 /* Boxing */
 arcDefine('boxing', {
   title: 'Boxing',
-  blurb: 'Dodge the big swings, counter when they miss. Knock them out!',
+  blurb: 'Three rounds. Jab, dodge, block, knock them down.',
   c1: '#D00000',
   c2: '#370617',
   icon: arcIco(
@@ -254,189 +255,4 @@ const WII = (() => {
 (() => {
   const D = ARC.derby;
   if (!D) return;
-  D.draw = function (c, S, t) {
-    const H = S.H,
-      B = WII.bg(c, H, 'bg_baseball', '#6FB7EE'),
-      Y = B.Y,
-      plate = Y(0.83),
-      mound = Y(0.565);
-    /* scoreboard text */
-    const sbx = 50,
-      sby = Y(0.385);
-    c.save();
-    c.font = mgFont(3.6, 900);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#FFD21F';
-    const last = S.lastHit;
-    c.fillText(
-      S.hit && S.hit.t > 1.2
-        ? S.hit.hr
-          ? 'HOME RUN!'
-          : S.hit.dist + ' FT'
-        : last
-          ? last.hr
-            ? last.dist + ' FT HOME RUN'
-            : 'LAST: ' + last.dist + ' FT'
-          : 'HOME RUN DERBY',
-      sbx,
-      sby - 2.2,
-    );
-    c.font = mgFont(2.6, 800);
-    c.fillStyle = '#fff';
-    c.fillText(`PITCH ${Math.min(10, S.n + 1)} OF 10 · ${S.hrs} HR`, sbx, sby + 2.6);
-    c.restore();
-    /* pitcher (the other player) */
-    const P = S.pitch,
-      wind = P && P.t < 0.25;
-    WII.face(c, other(me), 50, mound + 1.4, wind ? 7.8 : 7.2, 'happy');
-    /* swing guide */
-    const gx = 50,
-      gy = plate - 5.2;
-    c.fillStyle = 'rgba(60,140,255,.18)';
-    c.strokeStyle = 'rgba(80,160,255,.85)';
-    c.lineWidth = 0.5;
-    c.beginPath();
-    c.roundRect(gx - 6, gy - 7, 12, 9, 1.5);
-    c.fill();
-    c.stroke();
-    if (P && !P.done) {
-      const e = Math.min(1.15, P.t / P.dur),
-        ex = Math.pow(e, 1.7),
-        y = mound - 4 + (gy - 2 - (mound - 4)) * ex,
-        r = 0.45 + ex * 1.9,
-        dx = P.kind === 'c' ? Math.sin(e * 3) * 1.6 : 0,
-        x = 50 + P.x * ex * 0.6 + dx;
-      c.fillStyle = 'rgba(0,0,0,.18)';
-      c.beginPath();
-      c.ellipse(x, mound + (plate - mound) * ex, r, r * 0.35, 0, 0, 7);
-      c.fill();
-      WII.ball(c, x, y, r, '#FFFFFF');
-      c.strokeStyle = '#E5383B';
-      c.lineWidth = 0.18;
-      c.beginPath();
-      c.arc(x - r * 0.5, y, r * 0.75, -1, 1);
-      c.stroke();
-      if (e > 0.75 && e < 1.05) {
-        c.strokeStyle = 'rgba(255,255,255,' + (1 - Math.abs(e - 0.93) * 6) + ')';
-        c.lineWidth = 0.6;
-        c.beginPath();
-        c.roundRect(gx - 6, gy - 7, 12, 9, 1.5);
-        c.stroke();
-      }
-    }
-    if (S.hit) {
-      const h = S.hit,
-        T2 = h.hr ? 1.7 : 1.3,
-        e = Math.min(1, h.t / T2),
-        a = (h.ang * Math.PI) / 180,
-        d = Math.min(1.08, h.dist / 400),
-        x = 50 + Math.sin(a) * d * 40 * e,
-        gy2 = gy - (gy - Y(0.42)) * d * e,
-        bnc = !h.hr && e >= 1 ? Math.abs(Math.sin((h.t - T2) * 9)) * Math.max(0, 1 - (h.t - T2) * 2.2) * 3 : 0,
-        y = gy2 - Math.sin(e * Math.PI) * H * (h.hr ? 0.26 : 0.1) * (0.6 + 0.4 * (h.q || 0.5)) - bnc,
-        r = Math.max(0.5, 2.4 * (1 - e * 0.8));
-      c.fillStyle = 'rgba(0,0,0,' + (0.28 - 0.15 * e) + ')';
-      c.beginPath();
-      c.ellipse(x, gy2 + r * 0.6, r * 1.1, r * 0.4, 0, 0, 7);
-      c.fill();
-      if (!(h.hr && e >= 1)) WII.ball(c, x, y, r, '#FFFFFF');
-      else {
-        const k = Math.min(1, (h.t - T2) / 0.5);
-        c.save();
-        c.globalAlpha = 1 - k;
-        c.strokeStyle = '#FFE94A';
-        c.lineWidth = 0.6;
-        for (let i = 0; i < 8; i++) {
-          const an = i * 0.785;
-          c.beginPath();
-          c.moveTo(x + Math.cos(an) * (1 + k * 3), gy2 + Math.sin(an) * (1 + k * 3));
-          c.lineTo(x + Math.cos(an) * (2.5 + k * 7), gy2 + Math.sin(an) * (2.5 + k * 7));
-          c.stroke();
-        }
-        c.restore();
-      }
-      if (h.t > 0.9 && h.hr) WII.bigText(c, 'Home Run!', 50, H * 0.24, 10, '#FFB21F', '#F05A12');
-      else if (h.t > 0.9) WII.bigText(c, h.dist + ' ft', 50, H * 0.24, 8, '#FFFFFF', '#9BB4D6');
-    }
-    /* batter from behind */
-    const sw0 = S.swingT != null && S.t - S.swingT < 0.8 ? Math.min(1, (S.t - S.swingT) / 0.2) : 0,
-      sw = sw0 ? 1 - Math.pow(1 - sw0, 3) : 0,
-      base = H - 1,
-      bh = Math.min(64, H * 0.36),
-      bx = 33;
-    if (sw0 > 0 && sw0 < 1) {
-      c.save();
-      c.strokeStyle = 'rgba(255,255,255,.4)';
-      c.lineWidth = 2.4;
-      c.lineCap = 'round';
-      c.beginPath();
-      c.arc(bx + bh * 0.2, base - bh * 0.6, bh * 0.5, -2.5, -2.5 + sw * 4.5);
-      c.stroke();
-      c.restore();
-    }
-    const ang = -2.5 - (S.hold ? 0.4 : 0) + sw * 4.5,
-      hx = bx + bh * (0.16 + sw * 0.12),
-      hy = base - bh * 0.6;
-    c.save();
-    c.translate(hx, hy);
-    c.rotate(ang);
-    const bg = c.createLinearGradient(0, -1.5, 0, 1.5);
-    bg.addColorStop(0, '#FFF0A8');
-    bg.addColorStop(0.5, '#F2B81C');
-    bg.addColorStop(1, '#B07800');
-    c.fillStyle = bg;
-    c.beginPath();
-    c.moveTo(0, -0.9);
-    c.lineTo(bh * 0.62, -1.9);
-    c.arc(bh * 0.62, 0, 1.9, -Math.PI / 2, Math.PI / 2);
-    c.lineTo(0, 0.9);
-    c.closePath();
-    c.fill();
-    c.restore();
-    WII.back(c, bx, base, bh, me, {
-      hands: [
-        [0.16 + sw * 0.12, -0.02],
-        [0.2 + sw * 0.12, 0.03],
-      ],
-      lean: -0.06 + sw * 0.12,
-      headX: -0.02,
-    });
-    /* HUD: balls row, distance */
-    WII.panel(c, 4, 15, 46, 6.6);
-    for (let i = 0; i < 10; i++) {
-      const x = 7.8 + i * 4.2,
-        y = 18.3,
-        r = 1.5,
-        h = (S.log || [])[i];
-      if (h === 'hr') {
-        c.fillStyle = '#FFC21F';
-        c.strokeStyle = '#C27A00';
-        c.lineWidth = 0.25;
-        c.beginPath();
-        for (let j = 0; j < 10; j++) {
-          const rr = j % 2 ? 0.8 : 1.8,
-            aa = -Math.PI / 2 + (j * Math.PI) / 5;
-          c.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
-        }
-        c.closePath();
-        c.fill();
-        c.stroke();
-      } else {
-        WII.ball(c, x, y, r, h === 'out' ? '#9AA3B5' : '#FFFFFF');
-        c.strokeStyle = 'rgba(0,0,0,.2)';
-        c.lineWidth = 0.2;
-        c.beginPath();
-        c.arc(x, y, r, 0, 7);
-        c.stroke();
-      }
-    }
-    WII.panel(c, 62, 15, 34, 6.6);
-    c.font = mgFont(3.6, 900);
-    c.textAlign = 'right';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#1E64C8';
-    c.fillText(S.score.toLocaleString() + ' ft', 93, 18.4);
-    if (!S.n && !P && !S.hit) WII.bigText(c, 'Hold, then let go', 50, H * 0.62, 6, '#FFFFFF', '#BFD7F5');
-  };
 })();

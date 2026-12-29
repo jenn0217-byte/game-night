@@ -18,21 +18,11 @@
   document.addEventListener(
     'click',
     function (ev) {
-      var t = ev.target.closest && ev.target.closest('[data-ppbig],[data-ppcred],[data-ppcx],#ppcred');
+      var t = ev.target.closest && ev.target.closest('[data-ppcred],[data-ppcx],#ppcred');
       if (!t) return;
       if (t.id === 'ppcred' && ev.target !== t) return;
       ev.preventDefault();
       ev.stopPropagation();
-      if (t.dataset.ppbig != null) {
-        var b = t.dataset.ppbig === '1';
-        R.classList.toggle('gnbig', b);
-        Saved.set('gn-bigtext', b ? '1' : '0');
-        var p = t.parentNode;
-        [].forEach.call(p.children, function (x) {
-          x.classList.toggle('on', x === t);
-        });
-        return;
-      }
       if (t.dataset.ppcred) {
         var d = document.createElement('div');
         d.id = 'ppcred';

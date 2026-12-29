@@ -1,19 +1,30 @@
 // Everyone keeps their own character: while the database is slow, in every kind of game, and after a game against the computer.
 'use strict';
-const { test, before, after } = require('node:test'), assert = require('node:assert');
+const { test, before, after } = require('node:test'),
+  assert = require('node:assert');
 const { start, until } = require('./helpers/app');
 
-let app; before(async () => { app = await start() }); after(() => app.close());
+let app;
+before(async () => {
+  app = await start();
+});
+after(() => app.close());
 
 const CHARS = 'gn/testroom1234/meta/chars';
-const save = (page, chars) => page.evaluate(([path, c]) => window.firebase.firestore().doc(path).set(c), [CHARS, chars]);
-const beard = (page, seat) => page.evaluate(s => { const c = window.GNCH.get(s); return c.c3 && c.c3.beard }, seat);
+const save = (page, chars) =>
+  page.evaluate(([path, c]) => window.firebase.firestore().doc(path).set(c), [CHARS, chars]);
+const beard = (page, seat) =>
+  page.evaluate(s => {
+    const c = window.GNCH.get(s);
+    return c.c3 && c.c3.beard;
+  }, seat);
 const MINE = { p1: { c3: { beard: 'full' } }, p2: { c3: { beard: 'goatee' } } };
 
 /* the app opened again on the same phone, with a database that has not sent any character */
 async function comeBack() {
-  const page = await app.open(); await save(page, MINE);
-  await until(async () => await beard(page, 'p1') === 'full', 'the saved character');
+  const page = await app.open();
+  await save(page, MINE);
+  await until(async () => (await beard(page, 'p1')) === 'full', 'the saved character');
   await page.reload();
   await page.waitForFunction(() => window.GolfOnPhone && window.OnePhoneGames && document.querySelector('.tabbar'));
   return page;
@@ -21,7 +32,8 @@ async function comeBack() {
 
 test('characters are there at once the next time', async () => {
   const page = await comeBack();
-  assert.equal(await beard(page, 'p1'), 'full'); assert.equal(await beard(page, 'p2'), 'goatee');
+  assert.equal(await beard(page, 'p1'), 'full');
+  assert.equal(await beard(page, 'p2'), 'goatee');
   assert.deepEqual(page.problems, []);
 });
 
@@ -32,26 +44,65 @@ for (const [name, frame, open] of [
   ['Bowling', '#tv3d iframe', () => window.OnePhoneGames.open('bowl')],
 ])
   test(name + ' uses my character', async () => {
-    const page = await comeBack(); await page.evaluate(open);
-    const inGame = () => page.locator(frame).first().contentFrame().locator('body').evaluate(() => window.chars && window.chars.p1 && window.chars.p1.c3 && window.chars.p1.c3.beard).catch(() => null);
+    const page = await comeBack();
+    await page.evaluate(open);
+    const inGame = () =>
+      page
+        .locator(frame)
+        .first()
+        .contentFrame()
+        .locator('body')
+        .evaluate(() => window.chars && window.chars.p1 && window.chars.p1.c3 && window.chars.p1.c3.beard)
+        .catch(() => null);
     assert.equal(await until(inGame, 'the character in ' + name), 'full');
+    // ch3d.js turns the drawn faces into the real character: without it a stranger's face shows
+    assert.equal(
+      await page
+        .locator(frame)
+        .first()
+        .contentFrame()
+        .locator('body')
+        .evaluate(() => !!window.C3D),
+      true,
+    );
   });
 
 test('a game opened before the characters arrive waits for them', async () => {
   const page = await app.open();
-  await page.evaluate(() => { window.charactersLoaded = 0; window.chars = null; window.GolfOnPhone.open() });
-  await page.waitForTimeout(600); await save(page, MINE);
-  const inGame = () => page.locator('#g3d iframe').first().contentFrame().locator('body').evaluate(() => window.chars && window.chars.p1 && window.chars.p1.c3 && window.chars.p1.c3.beard).catch(() => null);
+  await page.evaluate(() => {
+    window.charactersLoaded = 0;
+    window.chars = null;
+    window.GolfOnPhone.open();
+  });
+  await page.waitForTimeout(600);
+  await save(page, MINE);
+  const inGame = () =>
+    page
+      .locator('#g3d iframe')
+      .first()
+      .contentFrame()
+      .locator('body')
+      .evaluate(() => window.chars && window.chars.p1 && window.chars.p1.c3 && window.chars.p1.c3.beard)
+      .catch(() => null);
   assert.equal(await until(inGame, 'the character in Mini Golf'), 'full');
 });
 
 test('a character that arrives during a game against the computer is not lost', async () => {
   const page = await app.open();
-  await page.evaluate(() => window.BotGames.start('ttt', 'med')); await page.waitForTimeout(500);
-  await page.evaluate(() => { const b = document.querySelector('#modal [data-act="ttt-start"]'); if (b) b.click() });
+  await page.evaluate(() => window.BotGames.start('ttt', 'med'));
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const b = document.querySelector('#modal [data-act="ttt-start"]');
+    if (b) b.click();
+  });
   await page.waitForFunction(() => window.LaviNav.at().screen === 'game');
-  await save(page, MINE); await page.waitForTimeout(500);
-  assert.equal(await beard(page, 'p1'), 'full'); assert.notEqual(await beard(page, 'p2'), 'goatee'); // the computer sits there now
-  await page.evaluate(() => { const b = [...document.querySelectorAll('[data-act=home]')].pop(); b.click() });
-  await until(async () => await beard(page, 'p2') === 'goatee', 'the other player back in their seat');
+  await save(page, MINE);
+  await page.waitForTimeout(500);
+  assert.equal(await beard(page, 'p1'), 'full');
+  assert.notEqual(await beard(page, 'p2'), 'goatee'); // the computer sits there now
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll('[data-act=home]')].pop();
+    b.click();
+  });
+  await until(async () => (await beard(page, 'p2')) === 'goatee', 'the other player back in their seat');
 });

@@ -518,8 +518,8 @@ function sbFlipRun(Q) {
     }
     return r;
   };
-  const a0 = T.act;
-  T.act = async function (a, t, g) {
+
+  T.onShuffle = async function (a, t, g) {
     const busy = T.busy();
     if (a === 'battle-shuffle') {
       ui.g.sbFlipQ = { old: ui.g.fleet && ui.g.fleet.map(s => s.slice()) };
@@ -569,7 +569,7 @@ function sbFlipRun(Q) {
       }
     } else if (a === 'battle-gearx') sbSfx('done');
     const fire = a === 'battle-fire' && ui.g.aim != null && g && g.turn === me;
-    const res = a0.apply(this, [a, t, g]);
+    const res = T.onAim(...[a, t, g]);
     if (a === 'battle-aim' && ui.g.aim != null && g) Visit.set('gn-sb-aim', JSON.stringify({ id: g.id, i: ui.g.aim }));
     if (fire) {
       Visit.remove('gn-sb-aim');

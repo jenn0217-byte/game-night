@@ -1,11 +1,5 @@
 /* shared art for arcade games */
-const arcBg = (c, H, a, b) => {
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, a);
-  g.addColorStop(1, b);
-  c.fillStyle = g;
-  c.fillRect(0, 0, 100, H);
-};
+
 const arcMe = (c, x, y, w, mood) => {
   const im = sfImgBB(me, mood || 'happy');
   if (im) {

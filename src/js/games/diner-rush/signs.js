@@ -50,7 +50,7 @@ const qSpot = (S, L, q) =>
                       return s ? [s.x, s.y - 4] : null;
                     })()
                   : null;
-window.dinerQueue = (c, S, L) => {
+window.dinerGuestQueue = (c, S, L) => {
   try {
     S.fl.forEach(F => {
       if (F.walk) return;
@@ -138,7 +138,7 @@ window.dinerWithCommas =
       return v;
     };
   })();
-window.dinerHud = (c, S, L, W, t) => {
+window.dinerClockAndScore = (c, S, L, W, t) => {
   const cf = S.cfg || {},
     lv = cf.goal != null,
     px = W - 45,
@@ -344,19 +344,18 @@ window.dinerHud = (c, S, L, W, t) => {
   }
 };
 /* signs on the things you tap, a ripple where you tapped */
-{
-  const od = D.down;
-  D.down = function (S, p0) {
-    try {
-      const p = toL(S, p0);
-      (S.rip = S.rip || []).push({ x: p.x, y: p.y, t: performance.now() });
-      if (S.rip.length > 6) S.rip.shift();
-    } catch (e) {
-      report(e);
-    }
-    return od.call(this, S, p0);
-  };
-}
+
+D.tapWithRipple = function (S, p0) {
+  try {
+    const p = toL(S, p0);
+    (S.rip = S.rip || []).push({ x: p.x, y: p.y, t: performance.now() });
+    if (S.rip.length > 6) S.rip.shift();
+  } catch (e) {
+    report(e);
+  }
+  return D.tapFloor(S, p0);
+};
+
 const __plW = new Map();
 const plaque = (c, s, x, y) => {
   c.font = dnF(2.75, 900);
@@ -377,7 +376,7 @@ const plaque = (c, s, x, y) => {
   c.fillStyle = HUDT.ink;
   c.fillText(s, x, y + 0.1);
 };
-window.dinerSigns = (c, S, L, t) => {
+window.dinerWallSigns = (c, S, L, t) => {
   const K = L.K;
   plaque(c, 'ORDERS', L.clip[0], K - 4.1);
   plaque(c, 'PICK UP', (L.pass[0][0] + L.pass[2][0]) / 2, K - 4.1);
@@ -526,7 +525,8 @@ const dnCard = (c, S, W, t, hint) => {
   c.save();
   c.translate(cx, by + 4);
   c.scale(p, p);
-  /* dnstart: Lavi Ink, no yellow buttons */ c.fillStyle = '#15171F';
+  // dnstart: Lavi Ink, no yellow buttons
+  c.fillStyle = '#15171F';
   c.beginPath();
   c.roundRect(-bw / 2, -3.3, bw, 8.4, 4.2);
   c.fill();

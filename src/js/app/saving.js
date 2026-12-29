@@ -203,35 +203,7 @@ window.createDocIfAbsent = function (fs, d, x) {
       return next(...args);
     });
   }
-  window.isLiveNow = function () {
-    try {
-      if (practice || !me || !LIVE.length) return null;
-      const o = other(me),
-        out = [];
-      for (let i = LIVE.length - 1; i >= 0; i--) {
-        const e = LIVE[i],
-          g = games.find(x => x.id === e.id);
-        if (!g || g.archived || g.status !== 'done' || Date.now() - e.t > 600000 || !isFresh(g) || sdGet()[g.id]) {
-          LIVE.splice(i, 1);
-          continue;
-        }
-        const t = titleOf(g.type),
-          w = g.winner;
-        out.unshift(
-          w === me
-            ? `You won ${t}!`
-            : w === o
-              ? `${esc(nameOf(o))} won ${t}.`
-              : w === 'tie'
-                ? `${t} ended in a tie.`
-                : `${t} is over.`,
-        );
-      }
-      return out.length ? out.slice(-2).join(' ') : null;
-    } catch (_) {
-      return null;
-    }
-  };
+
   window.finishedCount = function () {
     try {
       if (practice || !me) return 0;

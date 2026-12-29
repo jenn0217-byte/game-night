@@ -479,30 +479,194 @@ if (typeof document !== 'undefined') {
   });
   const st = document.createElement('style');
   st.id = 'gn-mii-ed';
-  st.textContent = `.chadj{display:flex;flex-direction:column;gap:12px}
-.chadjr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:center}
-.chadjn{font-size:13px;font-weight:800;letter-spacing:.02em}
-.chmeter{position:relative;height:6px;border-radius:3px;background:#E3E6EE;display:block}
-.chmeter b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FF4F8B;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.chstep{min-height:44px;border:0;border-radius:12px;background:#fff;color:#1E2233;font:800 15px var(--display,system-ui);box-shadow:inset 0 0 0 2px #E3E6EE;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.chstep:active{transform:scale(.96);background:#F4F5F9}.chstep:disabled{opacity:.4;cursor:default}
-html.dark .chstep{background:#24252C;color:#F2F2F5;box-shadow:inset 0 0 0 2px #34353F}html.dark .chmeter{background:#34353F}
-.chbig.chzoom{animation:chzin .25s cubic-bezier(.22,1,.36,1)}@keyframes chzin{from{transform:scale(.85);opacity:.4}}
-/* Mii-style life (Nov 27 round 4): breathe, blink, head tilt; hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
-@media (prefers-reduced-motion:no-preference){
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-ch] .cheye{transform-box:fill-box;transform-origin:center;animation:chblink 4.4s infinite;animation-delay:var(--chd,0s)}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-ch="live"] .chall{transform-box:view-box;transform-origin:100px 330px;animation:chbreathe 3.2s ease-in-out infinite;animation-delay:var(--chd,0s)}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-ch="live"] .chhd{transform-box:view-box;transform-origin:100px 186px;animation:chtilt 7s ease-in-out infinite;animation-delay:var(--chd,0s)}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="cheer"] .chall{animation:chhop 1.6s cubic-bezier(.22,1,.36,1) infinite}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="cry"] .chhd,:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="pout"] .chhd,:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="sleepy"] .chhd{animation:none;transform:translateY(5px) rotate(-3deg)}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="shocked"] .chall{animation:chjolt 2.4s cubic-bezier(.34,1.36,.64,1) infinite}
-:is(.chbig,.chres svg,#splash svg,html.tv svg)[data-chm="angry"] .chhd{animation:chgrr .5s ease-in-out infinite}}
-@keyframes chblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-@keyframes chbreathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.006,1.012)}}
-@keyframes chtilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-2.5deg)}60%{transform:rotate(1.5deg)}}
-@keyframes chhop{0%{transform:translateY(0) scale(1.06,.94)}10%{transform:translateY(0) scale(.97,1.04)}26%{transform:translateY(-22px)}42%{transform:translateY(0) scale(1.05,.95)}52%{transform:translateY(0) scale(.98,1.03)}66%{transform:translateY(-16px)}80%,100%{transform:translateY(0) scale(1,1)}}
-@keyframes chjolt{0%,60%,100%{transform:translateY(0)}10%{transform:translateY(-8px) scale(.97,1.04)}22%{transform:translateY(0)}}
-@keyframes chgrr{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}`;
+  st.textContent = `
+    .chadj {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chadjr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      align-items: center;
+    }
+    .chadjn {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .chmeter {
+      position: relative;
+      height: 6px;
+      border-radius: 3px;
+      background: #e3e6ee;
+      display: block;
+    }
+    .chmeter b {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: #ff4f8b;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .chstep {
+      min-height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: #fff;
+      color: #1e2233;
+      font: 800 15px var(--display, system-ui);
+      box-shadow: inset 0 0 0 2px #e3e6ee;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chstep:active {
+      transform: scale(0.96);
+      background: #f4f5f9;
+    }
+    .chstep:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    html.dark .chstep {
+      background: #24252c;
+      color: #f2f2f5;
+      box-shadow: inset 0 0 0 2px #34353f;
+    }
+    html.dark .chmeter {
+      background: #34353f;
+    }
+    .chbig.chzoom {
+      animation: chzin 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes chzin {
+      from {
+        transform: scale(0.85);
+        opacity: 0.4;
+      }
+    }
+    /* Mii-style life (Nov 27 round 4): breathe, blink, head tilt; hop on a win, slump when sad. Only where a character is the point of the screen (maker, result card, splash, TV); game circles are still pictures. */
+    @media (prefers-reduced-motion: no-preference) {
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-ch] .cheye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: chblink 4.4s infinite;
+        animation-delay: var(--chd, 0s);
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-ch="live"] .chall {
+        transform-box: view-box;
+        transform-origin: 100px 330px;
+        animation: chbreathe 3.2s ease-in-out infinite;
+        animation-delay: var(--chd, 0s);
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-ch="live"] .chhd {
+        transform-box: view-box;
+        transform-origin: 100px 186px;
+        animation: chtilt 7s ease-in-out infinite;
+        animation-delay: var(--chd, 0s);
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="cheer"] .chall {
+        animation: chhop 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="cry"] .chhd,
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="pout"] .chhd,
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="sleepy"] .chhd {
+        animation: none;
+        transform: translateY(5px) rotate(-3deg);
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="shocked"] .chall {
+        animation: chjolt 2.4s cubic-bezier(0.34, 1.36, 0.64, 1) infinite;
+      }
+      :is(.chbig, .chres svg, #splash svg, html.tv svg)[data-chm="angry"] .chhd {
+        animation: chgrr 0.5s ease-in-out infinite;
+      }
+    }
+    @keyframes chblink {
+      0%,
+      92%,
+      100% {
+        transform: scaleY(1);
+      }
+      95% {
+        transform: scaleY(0.08);
+      }
+    }
+    @keyframes chbreathe {
+      0%,
+      100% {
+        transform: translateY(0) scale(1, 1);
+      }
+      50% {
+        transform: translateY(-2px) scale(1.006, 1.012);
+      }
+    }
+    @keyframes chtilt {
+      0%,
+      100% {
+        transform: rotate(0);
+      }
+      30% {
+        transform: rotate(-2.5deg);
+      }
+      60% {
+        transform: rotate(1.5deg);
+      }
+    }
+    @keyframes chhop {
+      0% {
+        transform: translateY(0) scale(1.06, 0.94);
+      }
+      10% {
+        transform: translateY(0) scale(0.97, 1.04);
+      }
+      26% {
+        transform: translateY(-22px);
+      }
+      42% {
+        transform: translateY(0) scale(1.05, 0.95);
+      }
+      52% {
+        transform: translateY(0) scale(0.98, 1.03);
+      }
+      66% {
+        transform: translateY(-16px);
+      }
+      80%,
+      100% {
+        transform: translateY(0) scale(1, 1);
+      }
+    }
+    @keyframes chjolt {
+      0%,
+      60%,
+      100% {
+        transform: translateY(0);
+      }
+      10% {
+        transform: translateY(-8px) scale(0.97, 1.04);
+      }
+      22% {
+        transform: translateY(0);
+      }
+    }
+    @keyframes chgrr {
+      0%,
+      100% {
+        transform: rotate(0);
+      }
+      25% {
+        transform: rotate(-3deg);
+      }
+      75% {
+        transform: rotate(3deg);
+      }
+    }
+  `;
   (document.head || document.documentElement).appendChild(st);
 }
 

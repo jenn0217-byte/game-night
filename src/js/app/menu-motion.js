@@ -314,7 +314,7 @@
     if (B[c]) {
       if (dt > 350) start(c);
     } else if (dt > (c === 'menu' ? 600 : 2200)) get(c);
-  } /* a game's own files load first */
+  } // a game's own files load first
   document.addEventListener(
     'pointerdown',
     () => {

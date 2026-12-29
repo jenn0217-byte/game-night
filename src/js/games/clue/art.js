@@ -106,7 +106,8 @@ const KQ_FLOOR = {
   a_gothic: ['#3B151F', '#2A0F16', 'plank'],
   a_retro: ['#6F4E46', '#4F3832', 'plank'],
 };
-/* Our Apartment room pictures */ Object.assign(window.GameArt || (window.GameArt = {}), {
+// Our Apartment room pictures
+Object.assign(window.GameArt || (window.GameArt = {}), {
   cs_lavi: 'gi/349e7e0a3a021f.webp?v=1',
   cr_a_office: 'gi/35e1407d029422.webp?v=1',
   cr_a_living: 'gi/f5e223948df2b6.webp?v=1',

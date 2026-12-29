@@ -144,7 +144,8 @@ const TurnWait = {
     if (++this.free >= 3) this.end(false);
   },
   end(quick) {
-    /* quick: unused */ const g = cur(),
+    // quick: unused
+    const g = cur(),
       was = this.id,
       mk = this.mask,
       dg = this.ding;
@@ -523,6 +524,522 @@ document.addEventListener('keydown', e => {
     }
   } else if (g.type === 'hang' && /^[A-Z]$/.test(L)) G.hang.act('hang-key', { dataset: { l: L } }, g);
 });
+// what every button outside the games does
+const TAPS = {
+  chars() {
+    ui.prof = null;
+    CH.open(me);
+    route = { screen: 'chars', id: null };
+    $('#view').innerHTML = '';
+    render();
+    scrollTo(0, 0);
+  },
+  'ch-back'() {
+    const E = CH.editing();
+    if (E.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
+      gnKeepAsk();
+      return;
+    }
+    window.leaveWithoutAsking = 0;
+    if (E.dirty) {
+      const d = CH.save();
+      store.setChar(me, d);
+      if (window.skippedWelcome) {
+        window.skippedWelcome = 0;
+        gnSaved();
+        return;
+      }
+      toast('Saved your character');
+    }
+    route = { screen: 'home', id: null };
+    render();
+    scrollTo(0, 0);
+  },
+  async 'ch-save'() {
+    const d = CH.save();
+    await gnSoon(store.setChar(me, d));
+    if (window.skippedWelcome) {
+      window.skippedWelcome = 0;
+      gnSaved();
+      return;
+    }
+    toast('Saved your character');
+    const sv = document.querySelector('[data-act=ch-save]');
+    if (sv) {
+      sv.disabled = true;
+      sv.textContent = 'Saved ✓';
+    }
+  },
+  dark() {
+    const on = !document.documentElement.classList.contains('dark');
+    Saved.set('gn-dark', on ? 'on' : 'off');
+    gnDark();
+    render();
+  },
+  settings() {
+    route = { screen: 'settings', id: null };
+    ui.navDir = 1;
+    render();
+    scrollTo(0, 0);
+  },
+  'set-back'() {
+    route = { screen: 'home', id: null };
+    ui.navDir = -1;
+    render();
+    scrollTo(0, 0);
+  },
+  async 'wp-on'() {
+    await wpTurnOn();
+  },
+  'wp-x'() {
+    Saved.set('gn-wp-x', '1');
+    render();
+  },
+  async 'wp-test'() {
+    const ok = await wpSend(me, 'Lavi Games', 'Alerts work! 🎲', 'gn-test');
+    toast(
+      ok
+        ? 'Test sent. Check your lock screen.'
+        : 'Couldn’t send it right now. The game box may be asleep, so try again in a minute.',
+    );
+  },
+  async 'push-setup'() {
+    await pushSetup();
+  },
+  async 'push-copy'() {
+    const c = pushMyTopic();
+    try {
+      await navigator.clipboard.writeText(c);
+      toast('Code copied');
+    } catch (_) {
+      toast(c);
+    }
+  },
+  async 'push-test'() {
+    const ok = await pushSend(me, 'Lavi Games', 'Notifications work! 🎲', true);
+    toast(ok ? 'Test sent. Check your lock screen.' : 'Could not reach ntfy. Check your connection.');
+  },
+  'set-hc'(t) {
+    const on = t.dataset.v === 'on';
+    Saved.set('gn-hc', on ? '1' : '0');
+    document.documentElement.classList.toggle('hc', on);
+    render();
+  },
+  'set-big'(t) {
+    const on = t.dataset.v === 'on';
+    document.documentElement.classList.toggle('gnbig', on);
+    Saved.set('gn-bigtext', on ? '1' : '0');
+    render();
+  },
+  'set-fast'(t) {
+    Saved.set('gn-fast', t.dataset.v === 'on' ? '1' : '0');
+    render();
+  },
+  'set-buzz'(t) {
+    gnBuzz(t.dataset.v === 'on');
+    if (t.dataset.v === 'on') {
+      navigator.vibrate(30);
+    }
+    render();
+  },
+  'set-snd'(t) {
+    gnMute(t.dataset.v === 'off');
+    render();
+  },
+  'set-mus'(t) {
+    try {
+      MenuMusic.set(t.dataset.v);
+    } catch (e) {
+      report(e);
+    }
+    render();
+  },
+  'set-dark'(t) {
+    Saved.set('gn-dark', t.dataset.v);
+    gnDark();
+    render();
+  },
+  'set-hol'(t) {
+    Saved.set('gn-hol', t.dataset.v);
+    render();
+  },
+  'set-editlist'() {
+    route = { screen: 'home', id: null };
+    ui.homeEdit = true;
+    render();
+    setTimeout(() => {
+      const e = document.querySelector('[data-act=home-edit]');
+      if (e) e.scrollIntoView({ block: 'start' });
+    }, 50);
+  },
+  prof(t) {
+    ui.prof = t.dataset.p;
+    render();
+  },
+  'prof-x'() {
+    ui.prof = null;
+    render();
+  },
+  mute() {
+    gnMute(!SoundState.muted);
+    if (!SoundState.muted) gnSfx('ding');
+    toast(SoundState.muted ? 'Sound and vibration off' : 'Sound and vibration on');
+    renderChips();
+  },
+  'home-edit'() {
+    ui.homeEdit = !ui.homeEdit;
+    render();
+  },
+  fav(t) {
+    const f = homePrefs(),
+      k = t.dataset.k;
+    f.fav = f.fav.includes(k) ? f.fav.filter(x => x !== k) : [...f.fav, k];
+    homePrefsSet(f);
+    render();
+  },
+  hide(t) {
+    const f = homePrefs(),
+      k = t.dataset.k;
+    f.hide = f.hide.includes(k) ? f.hide.filter(x => x !== k) : [...f.hide, k];
+    if (f.hide.includes(k)) f.fav = f.fav.filter(x => x !== k);
+    homePrefsSet(f);
+    render();
+  },
+  tab(t) {
+    setTab(t.dataset.t);
+    ui.q = '';
+    ui.homeEdit = false;
+    ui.tstOn = 0;
+    render();
+    scrollTo(0, 0);
+  },
+  pface(t) {
+    const k = t.dataset.k || null;
+    if (!k || k === window.GN_ROOM) {
+      ui.roomF = k;
+      Visit.set('gn-roomf', k || '');
+      render();
+      return;
+    }
+    Visit.set('gn-roomf', k);
+    roomSwitch(k, { tab: 'play' });
+  },
+  invite() {
+    openModal('invite');
+  },
+  async pmylink() {
+    try {
+      const pk = await pplMine();
+      const link = appLink('p=' + pk);
+      const text = 'My Lavi Games sign-in. Opens Lavi Games as me. Do not share.';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'My Lavi Games sign-in', text, url: link });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(link);
+        toast('Link copied. Paste it in Notes to keep it.');
+      } catch (_) {
+        ui.showLink = link;
+        render();
+      }
+    } catch (_) {
+      toast('Couldn’t make the link. Try again.');
+    }
+  },
+  async 'link-share'() {
+    await linkShare();
+  },
+  async 'link-copy'() {
+    await linkCopy();
+  },
+  async preset(t) {
+    const r = await pplResetLink(t.dataset.k);
+    if (r) {
+      toast('New link made. The old one no longer works.');
+      await pplShare(r.link, r.name);
+    }
+  },
+  async pcode() {
+    await pplCode();
+  },
+  async 'code-go'() {
+    await pplUseCode((document.getElementById('codein') || {}).value);
+  },
+  testers() {
+    ui.tstOn = 1;
+    ui.tst = null;
+    render();
+    viewTestersLoad();
+  },
+  'tst-back'() {
+    ui.tstOn = 0;
+    render();
+  },
+  'tour-next'() {
+    ui.tour.step = (ui.tour.step || 0) + 1;
+    if (ui.tour.step === 1 && ui.tour.known) ui.tour.step = 2;
+    tourPaint();
+  },
+  'tour-chars'() {
+    ui.tour.step = 2;
+    ui.tourBack = 1;
+    tourPaint();
+    document.getElementById('tourwrap').hidden = true;
+    route = { screen: 'chars', id: null };
+    render();
+  },
+  'tour-done'() {
+    try {
+      Saved.set('gn-tour-' + ui.tour.pk, '1');
+    } catch (e) {
+      report(e);
+    }
+    ui.tour = null;
+    tourPaint();
+  },
+  async 'tour-game'(t) {
+    try {
+      Saved.set('gn-tour-' + ui.tour.pk, '1');
+    } catch (e) {
+      report(e);
+    }
+    ui.tour = null;
+    tourPaint();
+    const k = t.dataset.k;
+    if (NOSHEET.has(k) && G[k]) {
+      await G[k].start();
+      return;
+    }
+    openModal('new-' + k);
+  },
+  async 'with-pick'(t) {
+    const k = ui.pendingNew,
+      r = t.dataset.k;
+    closeModal();
+    if (!k) return;
+    if (r === window.GN_ROOM) {
+      if (NOSHEET.has(k) && G[k]) {
+        await G[k].start();
+        return;
+      }
+      openModal('new-' + k);
+      return;
+    }
+    roomSwitch(r, { newk: k });
+  },
+  'menu-cat'(t) {
+    const on = homeTab === 'new';
+    m5Set(t.dataset.g);
+    ui.q = '';
+    ui.homeEdit = false;
+    if (!on) setTab('new');
+    render();
+    if (!on || scrollY > 300) scrollTo(0, 0);
+  },
+  cat2(t) {
+    ui.cat2 = t.dataset.c;
+    render();
+  },
+  async surprise() {
+    const k = surpriseKey();
+    if (!k) return;
+    const b = document.createElement('button');
+    b.dataset.act = 'new';
+    b.dataset.k = k;
+    b.hidden = true;
+    document.body.appendChild(b);
+    b.click();
+    b.remove();
+  },
+  cat(t) {
+    catSel = t.dataset.c;
+    Saved.set('gn2-cat', catSel);
+    render();
+  },
+  'res-all'() {
+    ui.resAll = !ui.resAll;
+    render();
+  },
+  'seen-all'() {
+    notices().forEach(n => markSeen(n.g));
+    render();
+  },
+  async rematch(t) {
+    const og = games.find(x => x.id === t.dataset.id);
+    if (!og || !G[og.type]) return;
+    const r = og.rematchId && games.find(x => x.id === og.rematchId && x.status !== 'done' && !x.archived);
+    if (r) {
+      go(r.id);
+      return;
+    }
+    ui.rematchFrom = og.id;
+    const prev = route;
+    route = { screen: 'game', id: og.id };
+    try {
+      await G[og.type].act(og.type + '-again', t, og);
+    } catch (err) {
+      console.error(err);
+    }
+    if (route.screen === 'game' && route.id === og.id) {
+      route = prev;
+      if (!ui.modal) ui.rematchFrom = null;
+      render();
+    }
+  },
+  home() {
+    route = { screen: 'home', id: null };
+    ui.g = {};
+    ui.enter = true;
+    ui.navDir = -1;
+    render();
+    scrollTo(0, ui.homeY || 0);
+  },
+  open(t) {
+    if (t.dataset.room && t.dataset.room !== window.GN_ROOM) {
+      roomSwitch(t.dataset.room, { open: t.dataset.id });
+      return;
+    }
+    const r = t.getBoundingClientRect();
+    ui.zoomFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    go(t.dataset.id);
+  },
+  async new(t) {
+    ui.rematchFrom = null;
+    if (multi() && !ui.roomF && pplPeople().length > 1 && route.screen === 'home' && homeTab !== 'stats') {
+      ui.pendingNew = t.dataset.k;
+      openModal('with');
+      return;
+    }
+    if (NOSHEET.has(t.dataset.k) && G[t.dataset.k]) {
+      await G[t.dataset.k].start();
+      return;
+    }
+    openModal('new-' + t.dataset.k);
+  },
+  rules() {
+    const g = cur();
+    if (g) openModal('rules-' + g.type);
+  },
+  resign(t) {
+    t.dataset.act = 'resign2';
+    t.textContent = 'Tap again to give ' + nameOf(other(me)) + ' the win';
+  },
+  async resign2() {
+    const g = cur();
+    closeModal();
+    if (g && g.status === 'active') {
+      const p = { status: 'done', winner: other(me), resigned: me, updatedAt: now(), finishedAt: now() };
+      try {
+        clearTimeout((store.pend[g.id] || {}).t);
+        delete store.pend[g.id];
+        undoBar();
+      } catch (e) {
+        report(e);
+      }
+      await store.run(
+        db => db.doc('games/' + g.id).update(p),
+        () => {
+          if (store.local.games[g.id]) deepMerge(store.local.games[g.id], p);
+        },
+      );
+      toast('You resigned. ' + nameOf(other(me)) + ' wins this one.');
+    }
+  },
+  async gcol(t) {
+    await gcSet(t.dataset.v);
+  },
+  close() {
+    ui.rematchFrom = null;
+    closeModal();
+  },
+  opt(t) {
+    const { k, f, v } = t.dataset;
+    ui.opt[k][f] = t.dataset.num ? +v : v;
+    renderModal();
+  },
+  async archive(t) {
+    await store.update(t.dataset.id, { archived: true });
+    if (route.id === t.dataset.id) {
+      route = { screen: 'home', id: null };
+      render();
+    }
+  },
+  switch() {
+    if (practice) {
+      clearTimeout(pracT);
+      me = other(me);
+      ui.g = {};
+      cvDestroy();
+      render();
+      {
+        const g0 = cur();
+        if (!(route.screen === 'game' && g0 && G[g0.type] && G[g0.type].cv)) toast('Now playing as ' + nameOf(me));
+      }
+      return;
+    }
+    // a phone never switches to the other player
+    if (!me) openModal('who');
+  },
+  'practice-on'() {},
+  'practice-off'() {
+    store.setPractice(false);
+  },
+  nudge() {
+    nudgeSend();
+  },
+  who(t) {
+    if (me && t.dataset.p !== me) {
+      closeModal();
+      toast('This phone always plays as ' + nm(me) + '.');
+      return;
+    }
+    me = t.dataset.p;
+    try {
+      Saved.set('gn2-me', me);
+      const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
+      if (rr) {
+        rr.seat = me;
+        pplSave();
+      }
+    } catch (e) {
+      report(e);
+    }
+    closeModal();
+    ui.g = {};
+    cvDestroy();
+    if (route.screen === 'settings') route = { screen: 'home', id: null };
+    render();
+  },
+  names() {
+    if (nameFixed()) return toast('You log in with your name, so it stays the same.');
+    openModal('names');
+  },
+  async 'myname-save'() {
+    if (!me) return;
+    const v = (($('#nme') || {}).value || '').trim().slice(0, 16) || nm(me);
+    names = { ...names, [me]: v };
+    await store.setNames(names);
+    closeModal();
+    render();
+  },
+  'back-who'() {
+    openModal('who');
+  },
+  async 'names-save'() {
+    const n1 = $('#n1').value.trim() || 'Player 1',
+      n2 = $('#n2').value.trim() || 'Player 2';
+    names = { p1: n1.slice(0, 16), p2: n2.slice(0, 16) };
+    await store.setNames(names);
+    if (me) closeModal();
+    else openModal('who');
+    render();
+  },
+};
 document.addEventListener('click', async e => {
   const t = e.target.closest('[data-act]');
   if (!t || t.disabled) return;
@@ -539,545 +1056,7 @@ document.addEventListener('click', async e => {
       return;
     }
   }
-  switch (a) {
-    case 'chars':
-      ui.prof = null;
-      CH.open(me);
-      route = { screen: 'chars', id: null };
-      $('#view').innerHTML = '';
-      render();
-      scrollTo(0, 0);
-      return;
-    case 'ch-back': {
-      const E = CH.editing();
-      if (E.dirty && !window.skippedWelcome && !window.leaveWithoutAsking) {
-        gnKeepAsk();
-        return;
-      }
-      window.leaveWithoutAsking = 0;
-      if (E.dirty) {
-        const d = CH.save();
-        store.setChar(me, d);
-        if (window.skippedWelcome) {
-          window.skippedWelcome = 0;
-          gnSaved();
-          return;
-        }
-        toast('Saved your character');
-      }
-      route = { screen: 'home', id: null };
-      render();
-      scrollTo(0, 0);
-      return;
-    }
-    case 'ch-save': {
-      const d = CH.save();
-      await gnSoon(store.setChar(me, d));
-      if (window.skippedWelcome) {
-        window.skippedWelcome = 0;
-        gnSaved();
-        return;
-      }
-      toast('Saved your character');
-      const sv = document.querySelector('[data-act=ch-save]');
-      if (sv) {
-        sv.disabled = true;
-        sv.textContent = 'Saved ✓';
-      }
-      return;
-    }
-    case 'dark': {
-      const on = !document.documentElement.classList.contains('dark');
-      Saved.set('gn-dark', on ? 'on' : 'off');
-      gnDark();
-      render();
-      return;
-    }
-    case 'settings':
-      route = { screen: 'settings', id: null };
-      ui.navDir = 1;
-      render();
-      scrollTo(0, 0);
-      return;
-    case 'set-back':
-      route = { screen: 'home', id: null };
-      ui.navDir = -1;
-      render();
-      scrollTo(0, 0);
-      return;
-    case 'wp-on':
-      await wpTurnOn();
-      return;
-    case 'wp-x':
-      Saved.set('gn-wp-x', '1');
-      render();
-      return;
-    case 'wp-test': {
-      const ok = await wpSend(me, 'Lavi Games', 'Alerts work! 🎲', 'gn-test');
-      toast(
-        ok
-          ? 'Test sent. Check your lock screen.'
-          : 'Couldn’t send it right now. The game box may be asleep, so try again in a minute.',
-      );
-      return;
-    }
-    case 'push-setup':
-      await pushSetup();
-      return;
-    case 'push-copy': {
-      const c = pushMyTopic();
-      try {
-        await navigator.clipboard.writeText(c);
-        toast('Code copied');
-      } catch (_) {
-        toast(c);
-      }
-      return;
-    }
-    case 'push-test': {
-      const ok = await pushSend(me, 'Lavi Games', 'Notifications work! 🎲', true);
-      toast(ok ? 'Test sent. Check your lock screen.' : 'Could not reach ntfy. Check your connection.');
-      return;
-    }
-    case 'set-hc': {
-      const on = t.dataset.v === 'on';
-      Saved.set('gn-hc', on ? '1' : '0');
-      document.documentElement.classList.toggle('hc', on);
-      render();
-      return;
-    }
-    case 'set-fast':
-      Saved.set('gn-fast', t.dataset.v === 'on' ? '1' : '0');
-      render();
-      return;
-    case 'set-buzz':
-      gnBuzz(t.dataset.v === 'on');
-      if (t.dataset.v === 'on') {
-        navigator.vibrate(30);
-      }
-      render();
-      return;
-    case 'set-snd':
-      gnMute(t.dataset.v === 'off');
-      render();
-      return;
-    case 'set-mus':
-      try {
-        MenuMusic.set(t.dataset.v);
-      } catch (e) {
-        report(e);
-      }
-      render();
-      return;
-    case 'set-dark':
-      Saved.set('gn-dark', t.dataset.v);
-      gnDark();
-      render();
-      return;
-    case 'set-hol':
-      Saved.set('gn-hol', t.dataset.v);
-      render();
-      return;
-    case 'set-editlist':
-      route = { screen: 'home', id: null };
-      ui.homeEdit = true;
-      render();
-      setTimeout(() => {
-        const e = document.querySelector('[data-act=home-edit]');
-        if (e) e.scrollIntoView({ block: 'start' });
-      }, 50);
-      return;
-    case 'prof':
-      ui.prof = t.dataset.p;
-      render();
-      return;
-    case 'prof-x':
-      ui.prof = null;
-      render();
-      return;
-    case 'mute':
-      gnMute(!SoundState.muted);
-      if (!SoundState.muted) gnSfx('ding');
-      toast(SoundState.muted ? 'Sound and vibration off' : 'Sound and vibration on');
-      renderChips();
-      return;
-    case 'home-edit':
-      ui.homeEdit = !ui.homeEdit;
-      render();
-      return;
-    case 'fav': {
-      const f = homePrefs(),
-        k = t.dataset.k;
-      f.fav = f.fav.includes(k) ? f.fav.filter(x => x !== k) : [...f.fav, k];
-      homePrefsSet(f);
-      render();
-      return;
-    }
-    case 'hide': {
-      const f = homePrefs(),
-        k = t.dataset.k;
-      f.hide = f.hide.includes(k) ? f.hide.filter(x => x !== k) : [...f.hide, k];
-      if (f.hide.includes(k)) f.fav = f.fav.filter(x => x !== k);
-      homePrefsSet(f);
-      render();
-      return;
-    }
-    case 'tab':
-      setTab(t.dataset.t);
-      ui.q = '';
-      ui.homeEdit = false;
-      ui.tstOn = 0;
-      render();
-      scrollTo(0, 0);
-      return;
-    case 'pface': {
-      const k = t.dataset.k || null;
-      if (!k || k === window.GN_ROOM) {
-        ui.roomF = k;
-        Visit.set('gn-roomf', k || '');
-        render();
-        return;
-      }
-      Visit.set('gn-roomf', k);
-      roomSwitch(k, { tab: 'play' });
-      return;
-    }
-    case 'invite':
-      openModal('invite');
-      return;
-    case 'pmylink': {
-      try {
-        const pk = await pplMine();
-        const link = appLink('p=' + pk);
-        const text = 'My Lavi Games sign-in. Opens Lavi Games as me. Do not share.';
-        if (navigator.share) {
-          try {
-            await navigator.share({ title: 'My Lavi Games sign-in', text, url: link });
-            return;
-          } catch (e) {
-            if (e && e.name === 'AbortError') return;
-          }
-        }
-        try {
-          await navigator.clipboard.writeText(link);
-          toast('Link copied. Paste it in Notes to keep it.');
-        } catch (_) {
-          ui.showLink = link;
-          render();
-        }
-      } catch (_) {
-        toast('Couldn’t make the link. Try again.');
-      }
-      return;
-    }
-    case 'link-share':
-      await linkShare();
-      return;
-    case 'link-copy':
-      await linkCopy();
-      return;
-    case 'preset': {
-      const r = await pplResetLink(t.dataset.k);
-      if (r) {
-        toast('New link made. The old one no longer works.');
-        await pplShare(r.link, r.name);
-      }
-      return;
-    }
-    case 'pcode':
-      await pplCode();
-      return;
-    case 'code-go':
-      await pplUseCode((document.getElementById('codein') || {}).value);
-      return;
-    case 'testers':
-      ui.tstOn = 1;
-      ui.tst = null;
-      render();
-      viewTestersLoad();
-      return;
-    case 'tst-back':
-      ui.tstOn = 0;
-      render();
-      return;
-    case 'tour-next':
-      ui.tour.step = (ui.tour.step || 0) + 1;
-      if (ui.tour.step === 1 && ui.tour.known) ui.tour.step = 2;
-      tourPaint();
-      return;
-    case 'tour-chars':
-      ui.tour.step = 2;
-      ui.tourBack = 1;
-      tourPaint();
-      document.getElementById('tourwrap').hidden = true;
-      route = { screen: 'chars', id: null };
-      render();
-      return;
-    case 'tour-done':
-      try {
-        Saved.set('gn-tour-' + ui.tour.pk, '1');
-      } catch (e) {
-        report(e);
-      }
-      ui.tour = null;
-      tourPaint();
-      return;
-    case 'tour-game': {
-      try {
-        Saved.set('gn-tour-' + ui.tour.pk, '1');
-      } catch (e) {
-        report(e);
-      }
-      ui.tour = null;
-      tourPaint();
-      const k = t.dataset.k;
-      if (NOSHEET.has(k) && G[k]) {
-        await G[k].start();
-        return;
-      }
-      openModal('new-' + k);
-      return;
-    }
-    case 'with-pick': {
-      const k = ui.pendingNew,
-        r = t.dataset.k;
-      closeModal();
-      if (!k) return;
-      if (r === window.GN_ROOM) {
-        if (NOSHEET.has(k) && G[k]) {
-          await G[k].start();
-          return;
-        }
-        openModal('new-' + k);
-        return;
-      }
-      roomSwitch(r, { newk: k });
-      return;
-    }
-
-    case 'menu-cat': {
-      const on = homeTab === 'new';
-      m5Set(t.dataset.g);
-      ui.q = '';
-      ui.homeEdit = false;
-      if (!on) setTab('new');
-      render();
-      if (!on || scrollY > 300) scrollTo(0, 0);
-      return;
-    }
-    case 'cat2':
-      ui.cat2 = t.dataset.c;
-      render();
-      return;
-    case 'surprise': {
-      const k = surpriseKey();
-      if (!k) return;
-      toast('🎲 ' + titleOf(k) + '!');
-      ui.rematchFrom = null;
-      if (multi() && !ui.roomF && pplPeople().length > 1) {
-        ui.pendingNew = k;
-        openModal('with');
-        return;
-      }
-      if (NOSHEET.has(k) && G[k]) {
-        await G[k].start();
-        return;
-      }
-      openModal('new-' + k);
-      return;
-    }
-    case 'cat':
-      catSel = t.dataset.c;
-      Saved.set('gn2-cat', catSel);
-      render();
-      return;
-    case 'res-all':
-      ui.resAll = !ui.resAll;
-      render();
-      return;
-    case 'seen-all':
-      notices().forEach(n => markSeen(n.g));
-      render();
-      return;
-    case 'rematch': {
-      const og = games.find(x => x.id === t.dataset.id);
-      if (!og || !G[og.type]) return;
-      const r = og.rematchId && games.find(x => x.id === og.rematchId && x.status !== 'done' && !x.archived);
-      if (r) {
-        go(r.id);
-        return;
-      }
-      ui.rematchFrom = og.id;
-      const prev = route;
-      route = { screen: 'game', id: og.id };
-      try {
-        await G[og.type].act(og.type + '-again', t, og);
-      } catch (err) {
-        console.error(err);
-      }
-      if (route.screen === 'game' && route.id === og.id) {
-        route = prev;
-        if (!ui.modal) ui.rematchFrom = null;
-        render();
-      }
-      return;
-    }
-    case 'home':
-      route = { screen: 'home', id: null };
-      ui.g = {};
-      ui.enter = true;
-      ui.navDir = -1;
-      render();
-      scrollTo(0, ui.homeY || 0);
-      return;
-    case 'open': {
-      if (t.dataset.room && t.dataset.room !== window.GN_ROOM) {
-        roomSwitch(t.dataset.room, { open: t.dataset.id });
-        return;
-      }
-      const r = t.getBoundingClientRect();
-      ui.zoomFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      go(t.dataset.id);
-      return;
-    }
-    case 'new':
-      ui.rematchFrom = null;
-      if (multi() && !ui.roomF && pplPeople().length > 1 && route.screen === 'home' && homeTab !== 'stats') {
-        ui.pendingNew = t.dataset.k;
-        openModal('with');
-        return;
-      }
-      if (NOSHEET.has(t.dataset.k) && G[t.dataset.k]) {
-        await G[t.dataset.k].start();
-        return;
-      }
-      openModal('new-' + t.dataset.k);
-      return;
-    case 'rules': {
-      const g = cur();
-      if (g) openModal('rules-' + g.type);
-      return;
-    }
-    case 'resign': {
-      t.dataset.act = 'resign2';
-      t.textContent = 'Tap again to give ' + nameOf(other(me)) + ' the win';
-      return;
-    }
-    case 'resign2': {
-      const g = cur();
-      closeModal();
-      if (g && g.status === 'active') {
-        const p = { status: 'done', winner: other(me), resigned: me, updatedAt: now(), finishedAt: now() };
-        try {
-          clearTimeout((store.pend[g.id] || {}).t);
-          delete store.pend[g.id];
-          undoBar();
-        } catch (e) {
-          report(e);
-        }
-        await store.run(
-          db => db.doc('games/' + g.id).update(p),
-          () => {
-            if (store.local.games[g.id]) deepMerge(store.local.games[g.id], p);
-          },
-        );
-        toast('You resigned. ' + nameOf(other(me)) + ' wins this one.');
-      }
-      return;
-    }
-    case 'gcol':
-      await gcSet(t.dataset.v);
-      return;
-    case 'close':
-      ui.rematchFrom = null;
-      closeModal();
-      return;
-    case 'opt': {
-      const { k, f, v } = t.dataset;
-      ui.opt[k][f] = t.dataset.num ? +v : v;
-      renderModal();
-      return;
-    }
-    case 'archive':
-      await store.update(t.dataset.id, { archived: true });
-      if (route.id === t.dataset.id) {
-        route = { screen: 'home', id: null };
-        render();
-      }
-      return;
-    case 'switch':
-      if (practice) {
-        clearTimeout(pracT);
-        me = other(me);
-        ui.g = {};
-        cvDestroy();
-        render();
-        {
-          const g0 = cur();
-          if (!(route.screen === 'game' && g0 && G[g0.type] && G[g0.type].cv)) toast('Now playing as ' + nameOf(me));
-        }
-        return;
-      }
-      /* a phone never switches to the other player */ if (!me) openModal('who');
-      return;
-    case 'practice-on':
-      return;
-    case 'practice-off':
-      store.setPractice(false);
-      return;
-    case 'nudge':
-      nudgeSend();
-      return;
-    case 'who':
-      if (me && t.dataset.p !== me) {
-        closeModal();
-        toast('This phone always plays as ' + nm(me) + '.');
-        return;
-      }
-      me = t.dataset.p;
-      try {
-        Saved.set('gn2-me', me);
-        const rr = PPL.rooms.find(x => x.k === window.GN_ROOM);
-        if (rr) {
-          rr.seat = me;
-          pplSave();
-        }
-      } catch (e) {
-        report(e);
-      }
-      closeModal();
-      ui.g = {};
-      cvDestroy();
-      if (route.screen === 'settings') route = { screen: 'home', id: null };
-      render();
-      return;
-    case 'names':
-      if (nameFixed()) return toast('You log in with your name, so it stays the same.');
-      openModal('names');
-      return;
-    case 'myname-save': {
-      if (!me) return;
-      const v = (($('#nme') || {}).value || '').trim().slice(0, 16) || nm(me);
-      names = { ...names, [me]: v };
-      await store.setNames(names);
-      closeModal();
-      render();
-      return;
-    }
-    case 'back-who':
-      openModal('who');
-      return;
-    case 'names-save': {
-      const n1 = $('#n1').value.trim() || 'Player 1',
-        n2 = $('#n2').value.trim() || 'Player 2';
-      names = { p1: n1.slice(0, 16), p2: n2.slice(0, 16) };
-      await store.setNames(names);
-      if (me) closeModal();
-      else openModal('who');
-      render();
-      return;
-    }
-  }
+  if (TAPS[a]) return TAPS[a](t, g, e);
   const k = a.split('-')[0];
   if (G[k]) await G[k].act(a, t, g && g.type === k ? g : null);
 });

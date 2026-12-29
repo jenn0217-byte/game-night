@@ -410,7 +410,7 @@ D.rules = [
   'Together: you both serve the same diner at the same time for one shared score.',
 ];
 
-window.dinerOverlay = (c, S, W, t) => {
+window.dinerRushSigns = (c, S, W, t) => {
   const cf = S.cfg || {},
     N = S.net,
     o = S.fl[1] ? nameOf(S.fl[S.meI ? 0 : 1].who) : '';

@@ -31,6 +31,7 @@
     atD = 0,
     atP = 0,
     on = false,
+    drawing = false, // after a refresh: the clock stands still but the picture is still drawn behind the card
     id = 1e9;
   const why = new Set(),
     T = new Map(),
@@ -75,19 +76,19 @@
     F.set(k, {
       cb,
       r: RAF(t => {
-        if (on) {
+        if (on && !drawing) {
           const o = F.get(k);
           if (o) o.r = 0;
           return;
         }
         if (!F.delete(k)) return;
-        cb(t - offP);
+        cb(on ? nowP() : t - offP);
       }),
     });
   };
   window.requestAnimationFrame = cb => {
     const k = ++id;
-    if (on) F.set(k, { cb, r: 0 });
+    if (on && !drawing) F.set(k, { cb, r: 0 });
     else ask(k, cb);
     return k;
   };
@@ -111,7 +112,7 @@
     } else if (!why.size && on) {
       offD += D0() - atD;
       offP += P0() - atP;
-      on = false;
+      on = drawing = false;
       document.documentElement.classList.remove('held');
       T.forEach((o, k) => arm(k, o));
       [...F].forEach(([k, o]) => {
@@ -124,14 +125,20 @@
     'html.held #tvstage *,html.held #tvstage *::before,html.held #tvstage *::after,html.held #gm *{animation-play-state:paused!important}';
   (document.head || document.documentElement).appendChild(css);
 
-  function card() {
+  function card(title, line) {
     if (document.getElementById('t3xh') || document.getElementById('t3xs')) return;
     const d = document.createElement('div');
     d.id = 't3xh';
     d.style.cssText =
       'position:fixed;inset:0;z-index:9002;background:rgba(28,22,52,.5);display:flex;align-items:center;justify-content:center;padding:20px;touch-action:none';
     d.innerHTML =
-      '<div role="dialog" aria-label="Paused" style="background:#fff;color:#2A2D3A;border-radius:26px;padding:24px 22px 22px;width:100%;max-width:320px;text-align:center;font:600 17px/1.35 Fredoka,Nunito,system-ui,sans-serif;box-shadow:0 14px 34px rgba(28,22,52,.28)"><b style="display:block;font:600 26px/1.2 Fredoka,Nunito,system-ui,sans-serif;margin-bottom:4px">Paused</b><p style="margin:0 0 16px">The game waited for you.</p><button type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:27px;background:#E0317D;color:#fff;font:600 20px/1 Fredoka,Nunito,system-ui,sans-serif;touch-action:manipulation">Keep playing</button></div>';
+      '<div role="dialog" aria-label="' +
+      title +
+      '" style="background:#fff;color:#2A2D3A;border-radius:26px;padding:24px 22px 22px;width:100%;max-width:320px;text-align:center;font:600 17px/1.35 Fredoka,Nunito,system-ui,sans-serif;box-shadow:0 14px 34px rgba(28,22,52,.28)"><b style="display:block;font:600 26px/1.2 Fredoka,Nunito,system-ui,sans-serif;margin-bottom:4px">' +
+      title +
+      '</b><p style="margin:0 0 16px">' +
+      line +
+      '</p><button type="button" style="display:block;width:100%;min-height:54px;border:0;border-radius:27px;background:#E0317D;color:#fff;font:600 20px/1 Fredoka,Nunito,system-ui,sans-serif;touch-action:manipulation">Keep playing</button></div>';
     ['pointerdown', 'pointermove', 'pointerup', 'touchstart'].forEach(t =>
       d.addEventListener(t, e => e.stopPropagation()),
     );
@@ -155,7 +162,7 @@
       gone = 0;
       if (far && live()) {
         hold('card', true);
-        card();
+        card('Paused', 'The game waited for you.');
       }
       hold('hide', false);
     };
@@ -173,8 +180,16 @@
     }
     if (o !== why.has('x')) hold('x', o);
   }, 120);
+  /* a fast game that came back after a refresh waits for a tap */
+  function welcome() {
+    if (!live()) return;
+    drawing = true;
+    hold('card', true);
+    card('Welcome back', 'Your game is just as you left it.');
+  }
   window.__HOLD = {
     hold,
+    welcome,
     get on() {
       return on;
     },

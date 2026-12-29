@@ -558,12 +558,8 @@ function navSlide(dir) {
 /* settings screen */
 function viewSettings() {
   const F = homePrefs(),
-    dk = (() => {
-      return Saved.get('gn-dark') || 'auto';
-    })(),
-    hl = (() => {
-      return Saved.get('gn-hol') || 'auto';
-    })();
+    dk = Saved.get('gn-dark') || 'auto',
+    hl = Saved.get('gn-hol') || 'auto';
   const seg = (act, cur, opts) =>
     `<div class="segc">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
   const row = (t, sub, ctl) =>
@@ -601,6 +597,13 @@ function viewSettings() {
       ['auto', 'Auto'],
       ['off', 'Light'],
       ['on', 'Dark'],
+    ]),
+  )}${row(
+    'Text size',
+    'Make words bigger on every screen',
+    seg('set-big', document.documentElement.classList.contains('gnbig') ? 'on' : 'off', [
+      ['off', 'Normal'],
+      ['on', 'Larger'],
     ]),
   )}${row(
     'Holiday looks',
@@ -641,7 +644,7 @@ function viewSettings() {
           .join('')
       : row('Hidden games', 'None', '')
   }</div>
-  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Text size', 'Make words bigger on every screen', `<span class="ppbig"><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? '' : 'on'}" data-ppbig="0">Normal</button><button class="btn ghost ${document.documentElement.classList.contains('gnbig') ? 'on' : ''}" data-ppbig="1">Larger</button></span>`) + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ? row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
+  <h3 class="sethd">About</h3><div class="setcard">${row('Lavi Games', 'Version ' + GN_VER + ' · ' + (shared ? 'saved online' : 'saved on this phone'), '') + row('Credits', 'Who made the music, sounds and art', `<button class="btn ghost" data-ppcred="1">See</button>`)}${row('3D Lavi', 'Cat model by JonasDichelle (Blend Swap 18519), CC-BY', '')}${practice ? row('Practice solo', 'Play both sides, nothing is sent', `<button class="btn ghost" data-act="practice-off">Stop</button>`) : ''}</div></div>`;
 }
 
 /* hosted copy only: the app saves itself on the phone so it opens instantly; a new version shows a small reload bar */

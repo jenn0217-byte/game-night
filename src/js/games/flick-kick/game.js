@@ -383,13 +383,13 @@
   }
   arcDefine('flick', {
     title: 'Flick Kick',
-    blurb: 'Bend it past the keeper. 10 kicks.',
+    blurb: 'Bend it past the keeper.',
     c1: '#2BB673',
     c2: '#166534',
-    how: 'Swipe up from the ball to shoot. Curve your swipe to bend it. Top corners and the target score more. 10 kicks.',
+    how: 'Swipe up from the ball to shoot. Curve your swipe to bend it. Top corners and the target score more.',
     rules: [
-      'Most points in 10 kicks wins',
-      'Swipe up from the ball toward the goal. A longer, faster swipe goes higher.',
+      'Most points wins',
+      'Swipe up from the ball toward the goal. A faster swipe goes higher.',
       'Curve your swipe to bend the ball.',
       'Goal 10, top corner 30, through the gold target 50. The keeper gets quicker each kick.',
     ],
@@ -993,7 +993,7 @@
       v = (a, b) => [l(a[0], b[0]), l(a[1], b[1])];
     return { rot: l(A.rot, B.rot), aL: v(A.aL, B.aL), aR: v(A.aR, B.aR), lL: v(A.lL, B.lL), lR: v(A.lR, B.lR) };
   };
-  const KZ = 1.22; /* keeper size */
+  const KZ = 1.22; // keeper size
   function kRig(P) {
     const J = kRig0(P),
       m = q => [q[0] * KZ, q[1] * KZ];
@@ -1330,12 +1330,12 @@
         const k = after - 0.75;
         if (d.save) {
           mood = 'happy';
-          const pump = Math.abs(Math.sin(k * 10)) * Math.min(1, k * 3); /* top arm punches the air */
+          const pump = Math.abs(Math.sin(k * 10)) * Math.min(1, k * 3); // top arm punches the air
           if (s > 0) P = { ...P, aL: [P.aL[0] - pump * 1.1, P.aL[1] - pump * 1.6] };
           else P = { ...P, aR: [P.aR[0] + pump * 1.1, P.aR[1] + pump * 1.6] };
         } else if (res === 'goal') {
           mood = 'sad';
-          const th2 = Math.max(0, Math.sin(k * 11)) * Math.min(1, k * 3) * (k < 0.9 ? 1 : 0); /* thumps the grass */
+          const th2 = Math.max(0, Math.sin(k * 11)) * Math.min(1, k * 3) * (k < 0.9 ? 1 : 0); // thumps the grass
           if (s > 0) P = { ...P, aR: [P.aR[0] - th2 * 0.7, P.aR[1] - th2 * 1.2] };
           else P = { ...P, aL: [P.aL[0] + th2 * 0.7, P.aL[1] + th2 * 1.2] };
         } else mood = 'phew';

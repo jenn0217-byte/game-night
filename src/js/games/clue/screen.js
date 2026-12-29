@@ -108,7 +108,7 @@ G.clue = {
     if (l) return kqResult(g, l).replace(/<[^>]+>/g, '');
     return `${CLUE_THEMES[g.theme]?.label || ''} · turn ${(g.turns || 0) + 1}`;
   },
-  view(g) {
+  viewCase(g) {
     if (!g.v4)
       return `${head('Clue')}<div class="panel"><h3>Old board</h3><p class="sub" style="margin:0">This mystery was started on the old small board. Start a new one to play on the new board.</p><div class="row"><button class="btn" data-act="clue-again">New mystery</button><button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div></div>`;
     const opp = other(me),
@@ -343,7 +343,7 @@ G.clue = {
     const kqD = `${gnMk('cardsp', `<div class="panel cardsp">${clueShownTo(g)}<span class="lbl">Your cards${mine ? ' · you are ' + cn(g, mine) : ''}</span><div class="cardset">${gnMk('hand', (g.hands[me] || []).map(c => cardHtml(g, c)).join(''), 0, !ui.drawerOpen)}</div>${g.v5 ? '<p class="sub kqwnote"><b>The Witness</b> holds the extra 6 cards and shows one when ' + nm(other(me)) + ' can’t.</p>' : ''}</div>`, 1, !ui.drawerOpen)}${gnMk('pad', pad, 1, !ui.drawerOpen)}${log ? gnMk('logp', `<div class="panel logp"><h3>Case log</h3><ul class="log">${log}</ul></div>`, 1, !ui.drawerOpen) : ''}`;
     return kqHead(kqD) + kqV;
   },
-  async act(a, t, g) {
+  async onTap(a, t, g) {
     const upd = (gg, p) => store.update(gg.id, rplc(gg, p, ['sug', 'pending', 'lastRoll', 'moveFrom', 'accusation']));
     const ae = document.activeElement;
     if (ae && ae !== document.body && ae.blur && ae.closest && ae.closest('#view')) ae.blur();
@@ -398,7 +398,7 @@ G.clue = {
         const k2 = 'gn-clue-sc-' + g.id + '-' + other(me);
         kqLS(k2, Math.max(kqLS(k2), +t.dataset.at));
       }
-      ui.g.scClosed = Date.now();
+
       render();
       return;
     }

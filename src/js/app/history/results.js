@@ -78,7 +78,8 @@ const ME = () => {
   }
   return me;
 };
-/* TV games count too */ const fin = g =>
+// TV games count too
+const fin = g =>
   g &&
   (G[g.type] || (g.tv && typeof g.title === 'string' && /^tv-/.test(g.type))) &&
   g.status === 'done' &&
@@ -92,8 +93,8 @@ function rooms() {
       const act = r.k === window.GN_ROOM,
         S = act ? null : PPL.sum[r.k];
       if (seen.has(r.k)) continue;
-      /* practice solo swaps games/me for bot games: use the room's real games and seat */ const pr =
-        act && typeof practice !== 'undefined' && practice && store.remote;
+      // practice solo swaps games/me for bot games: use the room's real games and seat
+      const pr = act && typeof practice !== 'undefined' && practice && store.remote;
       const gs = act ? (pr ? store.remote : games) : (S && S.games) || [];
       const seat = act ? (pr ? r.seat || me : me) : (S && S.seat) || r.seat;
       if (!seat) continue;
@@ -201,7 +202,8 @@ function compute() {
     let od = (O.n < 5 ? KP : KN) * (1 - e.S - (1 - E)) + (O.n < BONUS_N ? BONUS : 0);
     if (e.S === 1) od = Math.min(od, LOSSMAX);
     const soft = (r, x) => (x > 0 && r > PRO ? x * Math.max(0.08, 1 - (r - PRO) / 1000) : x);
-    /* soft cap: gains shrink above Pro, so skill tops out near 2,000 */ d = soft(M.r, d);
+    // soft cap: gains shrink above Pro, so skill tops out near 2,000
+    d = soft(M.r, d);
     od = soft(O.r, od);
     M.r = Math.min(CAP, Math.max(0, M.r + d));
     M.n++;

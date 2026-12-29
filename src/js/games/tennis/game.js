@@ -1,125 +1,8 @@
-(() => {
-  const T = ARC.tennis;
-  if (!T) return;
-  T.draw = function (c, S, t) {
-    const H = S.H,
-      B = WII.bg(c, H, 'bg_tennis', '#5BB0F0'),
-      Y = B.Y,
-      farY = Y(0.505),
-      nearY = H - 2,
-      g = u => ({ y: farY + (nearY - farY) * u, w: 0.42 + 0.78 * u }),
-      X = (x, w) => 50 + (x - 50) * w;
-    /* opponent at far baseline */
-    const ox = X(S.cpu, g(0).w);
-    WII.face(c, other(me), ox, farY + 1, 8, 'happy');
-    const Bl = S.ball;
-    if (Bl) {
-      const e = Math.min(1.15, Bl.t / Bl.dur),
-        u = Bl.dir === 1 ? e : 1 - e,
-        gg = g(Math.max(0, Math.min(1.08, u))),
-        x = X(Bl.x0 + (Bl.tx - Bl.x0) * Math.min(1, e), gg.w),
-        hgt = Math.sin(Math.min(1, e) * Math.PI) * 14 * gg.w;
-      c.fillStyle = 'rgba(0,0,0,.22)';
-      c.beginPath();
-      c.ellipse(x, gg.y, 1.3 * gg.w, 0.5 * gg.w, 0, 0, 7);
-      c.fill();
-      WII.ball(c, x, gg.y - hgt - 1, 1.1 * gg.w + 0.3, '#DDF53A');
-    }
-    /* me from behind */
-    const mx = X(S.me || 50, 1),
-      sw = S.swing && S.t - S.swing < 0.22 ? (S.t - S.swing) / 0.22 : 0,
-      bh = Math.min(56, H * 0.32);
-    const rx = mx + bh * (0.3 - sw * 0.5),
-      ry = H - bh * 0.62;
-    c.save();
-    c.translate(rx, ry);
-    c.rotate(-0.5 + sw * 1.6);
-    c.strokeStyle = '#2A2A35';
-    c.lineWidth = 1;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(0, -bh * 0.16);
-    c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.35)';
-    c.strokeStyle = '#E0202E';
-    c.lineWidth = 1.1;
-    c.beginPath();
-    c.ellipse(0, -bh * 0.26, bh * 0.075, bh * 0.1, 0, 0, 7);
-    c.fill();
-    c.stroke();
-    c.restore();
-    WII.back(c, mx, H - 1, bh, me, {
-      hands: [
-        [0.3 - sw * 0.5, -0.04],
-        [-0.2, 0.08],
-      ],
-      lean: sw * 0.1,
-    });
-    /* score panel */
-    WII.panel(c, 4, 15, 40, 6.6);
-    c.font = mgFont(3.2, 900);
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.fillStyle = '#1E64C8';
-    c.fillText('Rally ' + S.rally, 7, 18.4);
-    for (let i = 0; i < 3; i++) {
-      c.fillStyle = i < S.lives ? '#FF3B5C' : '#C9D3E3';
-      c.beginPath();
-      const hx = 31 + i * 4,
-        hy = 18.4;
-      c.moveTo(hx, hy + 1.3);
-      c.bezierCurveTo(hx - 2, hy, hx - 1.6, hy - 1.6, hx, hy - 0.6);
-      c.bezierCurveTo(hx + 1.6, hy - 1.6, hx + 2, hy, hx, hy + 1.3);
-      c.fill();
-    }
-    if (S.rally === 0 && Bl && Bl.dir === 1 && S.t < 4) WII.bigText(c, '', 50, H * 0.42, 4.6, '#FFFFFF', '#BFD7F5');
-  };
-})();
-
-(() => {
-  const T = ARC.tennis;
-  if (!T) return;
-  const cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  T.title = 'Tennis';
-  T.blurb = 'Hold to wind up, let go to swing. Three lives.';
-  try {
-    G.tennis.title = T.title;
-    G.tennis.blurb = T.blurb;
-  } catch (e) {
-    report(e);
-  }
-  T.swingAt = function (S, aim, pw) {
-    const B = S.ball;
-    if (!B || B.dir !== 1 || B.hit) return;
-    const e = B.t / B.dur;
-    S.swing = S.t;
-    if (e > 0.76 && e < 1.12) {
-      B.hit = 1;
-      S.rally++;
-      S.score += 10;
-      const q = Math.max(0, 1 - Math.abs(e - 0.94) / 0.18),
-        tx = 50 + aim * 36;
-      gnFx('thwip', { pitch: 1 + q * 0.3 });
-      gnImpact(pw > 0.7 ? 'medium' : 'light');
-      S.ball = {
-        dir: -1,
-        x0: S.me || 50,
-        tx: cl(tx, 12, 88),
-        t: 0,
-        dur: Math.max(0.5, 1.05 - S.lvl * 0.04 - q * 0.1 - pw * 0.12),
-        hit: 0,
-      };
-    }
-  };
-})();
-
 /* Tennis: Swipe to swing, swipe direction aims, auto-run to the ball, real bounce. */
 (() => {
   const T = ARC.tennis;
   if (!T) return;
   const cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  T.title = 'Tennis';
-  T.blurb = 'Swipe to swing. Your player runs to the ball for you.';
   T.how =
     'Your player runs to the ball by themself. When the ball bounces and comes up to your racket, swipe up to swing. Swipe up and to the left to hit it left, up and to the right to hit it right. A tap hits it straight. Swipe down for a high lob, or flick up fast for topspin (faster, and it kicks up after the bounce). If he runs to the net, lob it over him. Hit it where the other player is not to win the point. Miss three and the match is over.';
   T.rules = [
@@ -132,12 +15,6 @@
     'Each return is 10. A winner is 100 plus 10 per shot in the rally.',
     'Three misses and the match is over. They get faster.',
   ];
-  try {
-    G.tennis.title = T.title;
-    G.tennis.blurb = T.blurb;
-  } catch (e) {
-    report(e);
-  }
   /* court perspective: depth d 0 = far player, 1 = my hitting spot */
   const HOR = 0.4,
     K = 0.53,
@@ -175,7 +52,7 @@
     S.buf = null;
     gnFx('thwip', { pitch: 0.85 });
   };
-  T.hud = null; /* one score bar */
+  T.hud = null; // one score bar
   const fsFor = tx => (tx < 30 ? -1 : 1),
     meFor = tx => cl(tx - fsFor(tx) * 12.5, 8, 92);
   T.doHit = function (S, aim, pw, q, kind) {
@@ -204,7 +81,7 @@
   T.swingNow = function (S, aim, pw, kind) {
     if (S.cool && S.t < S.cool) return;
     const B = S.ball;
-    S.lastAim = aim;
+
     if (!B || B.dir !== 1 || B.hit) {
       S.swing = S.t;
       S.cool = S.t + 0.3;

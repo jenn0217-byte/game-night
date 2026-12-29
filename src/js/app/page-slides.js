@@ -561,8 +561,8 @@
       step = () => {
         if (!m.classList.contains('gnprem') || m.__preKind !== kind) return;
         if (touchT !== t0 || ui.modal) {
-          /* interrupted: finish at once so the sheet is whole if it is the one being opened */ for (const c of parts)
-            c.classList.remove('gnpre0');
+          // interrupted: finish at once so the sheet is whole if it is the one being opened
+          for (const c of parts) c.classList.remove('gnpre0');
           return;
         }
         let n = 0;

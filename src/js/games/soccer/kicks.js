@@ -1,5 +1,5 @@
 /* Retro Soccer: aiming, passing and shooting */
-Z.aimInfo = function (S, t) {
+Z.aimHere = function (S, t) {
   const I = S.in[t];
   if (!I.d || !I.c || !this.hasBall(S, t)) return null;
   const dx = I.c.bx - I.d.bx,
@@ -175,7 +175,7 @@ Z.dribble = function (S, t, dx, dy) {
   const B = S.ball,
     c = S.P[B.o];
   const [ux, uy] = wdir(dx, dy);
-  c.bur = S.t;
+
   c.bx = ux;
   c.by = uy;
   B.o = -1;

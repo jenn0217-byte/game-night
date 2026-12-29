@@ -1,4 +1,5 @@
-/* the Lavi Games logo pill in the chosen colour */ (() => {
+// the Lavi Games logo pill in the chosen colour
+(() => {
   const LG = {
     green: 'gi/8375f180772988.webp?v=1',
     blue: 'gi/7da6bc49a2ae4c.webp?v=1',

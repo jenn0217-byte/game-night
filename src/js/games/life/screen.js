@@ -99,7 +99,7 @@ G.life = {
           .join('')}</div>`;
       sheet = `<div class="gp-sheet lpsheet lpgar${innerHeight < 640 ? ' tight' : ''}"><h3>Your van</h3><div class="lpgprev" id="lp-gprev">${lpCarSvg(me, prev, L)}</div><p class="lpgl">Van</p>${sw('car', LP_VANS)}<p class="lpgl">You</p>${sw('me', LP_PEGS)}<p class="lpgl">Your spouse</p>${sw('sp', LP_PEGS)}<button class="btn" data-act="life-look-done">${firstLook ? 'Let’s go' : 'Done'}</button></div>`;
     } else if (!act && ui.g.lpScore)
-      sheet = `<div class="gp-sheet lpsheet"><h3>${g.winner === 'tie' ? 'It’s a tie' : g.winner === me ? 'You won!' : nm(g.winner) + ' won'}</h3>${lpBreak(g)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
+      sheet = `<div class="gp-sheet lpsheet"><h3>${g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</h3>${lpBreak(g)}<div class="row"><button class="btn" data-act="life-again">Play again</button><button class="btn ghost" data-act="life-score-x">See the board</button></div><button class="lpclr" data-act="archive" data-id="${g.id}">Clear from list</button></div>`;
     else if (can && !pl.path)
       sheet = `<div class="gp-sheet lpsheet"><h3>Choose your road</h3>${lpRecap(g)}<div class="lpkards2">${lpCard('college', 0, '🎓', 'College', `<span class="lpln">Bigger salaries after you graduate</span>${money('Loan', 100, 'neg')}`, flip, 'life-path', 'college')}${lpCard('job', 1, '💼', 'Career', `<span class="lpln">Start working and earning now</span>${money('Loan', 0)}`, flip, 'life-path', 'career')}</div></div>`;
     else if (can && g.offer) sheet = lpOfferSheet(g, flip);
@@ -108,7 +108,7 @@ G.life = {
       sheet = lpTilesSheet(g, ui.g.lpTiles);
     if (okey) ui.g.lpFlip = okey;
     const cap = !act
-      ? `<div class="gp-msg ${g.winner === me ? 'win' : g.winner === 'tie' ? '' : 'lose'}">${g.winner === me ? 'You won!' : g.winner === 'tie' ? 'Tie' : String(nm(g.winner)) + ' won!'}</div>`
+      ? `<div class="gp-msg ${g.winner === me ? 'win' : g.winner === 'tie' ? '' : 'lose'}">${g.winner === me ? 'You won!' : g.winner === 'tie' ? 'It’s a tie!' : String(nm(g.winner)) + ' won!'}</div>`
       : '';
     return `${head('The Game of Life')}<div class="gp gp-life">${top}<div class="gp-mid">${world}${act ? `<div class="lp-pill${can ? ' go' : ''}" id="lp-pill">${pill}</div>` : ''}${cap}</div>${bot}<button class="gp-c l${C.map ? ' on' : ''}" data-act="life-map" aria-label="Whole board">${GP_MAP}</button><button class="gp-c r" data-act="life-help" aria-label="How to play">?</button></div>${sheet}`;
   },

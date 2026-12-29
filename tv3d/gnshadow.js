@@ -6,8 +6,7 @@
  * sunlight) are outside every camera that looks at the scene. The picture stays the same. Use:
  * softShadows(renderer, sunLight, { len, m, cams }) before rendering, every frame is fine (it only sets up
  * once). m: spare edge, part of the sun box's width (a camera that moved further than half of it gets
- * fresh shadows). cams: function -> cameras, when several views share one shadow picture. Off:
- * window.softShadowsOn = 0
+ * fresh shadows). cams: function -> cameras, when several views share one shadow picture.
  */
 (() => {
   if (window.softShadows) return;
@@ -135,11 +134,7 @@
       try {
         if (!A.includes(L)) return;
         const go = SM.autoUpdate || SM.needsUpdate;
-        on =
-          window.softShadowsOn !== 0 &&
-          !!cam &&
-          (cam.isPerspectiveCamera || cam.isOrthographicCamera) &&
-          !cam.isArrayCamera;
+        on = !!cam && (cam.isPerspectiveCamera || cam.isOrthographicCamera) && !cam.isArrayCamera;
         if (!on) return;
         if (!go && !covered(cam)) {
           SM.needsUpdate = true;

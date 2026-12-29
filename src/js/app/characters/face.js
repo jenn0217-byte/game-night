@@ -273,7 +273,7 @@ const HAT_N = [
   'Wizard hat',
   'Chef hat',
   'Halo',
-]; /* art: 10+ are shop items */
+]; // art: 10+ are shop items
 const PREM = { hat: 10, top: 8, shs: 1 };
 function GNLK(k, i, p) {
   if (!(k in PREM) || i < PREM[k]) return 0;

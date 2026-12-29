@@ -1,0 +1,41 @@
+/* The buttons under a finished game, the same in every game: "Play again" dark, "Clear from list" white, both easy to read on any table */
+html body #view :is(.tfoot, .ffoot, .dfoot, .cpdone .row) > .btn.ghost {
+  background: #fff !important;
+  color: #2a2d3a !important;
+  border-color: transparent;
+  text-shadow: none;
+  box-shadow: 0 2px 8px rgba(42, 45, 58, 0.18);
+}
+/* the menu button sits in the corner, the row starts beside it */
+:is(.cupwrap, .hbwrap, .mgwrap) ~ .cpdone > .row {
+  margin-left: 56px;
+}
+/* the small line under a board game's "Play again" */
+#view :is(.gp-res, .wi-bot) .gp-x {
+  font-size: 15px;
+}
+/* Word Search: the result fits its pill */
+html body :is(#view, .navclone) .wsc[data-e] .wgmid > .wgcap.res {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+/* Crossword: "SOLVED TOGETHER!" fits a small phone */
+@media (max-width: 360px) {
+  #view .xwsc .tcap {
+    padding-inline: 8px !important;
+    font-size: 12px !important;
+  }
+}
+/* the result over a board, in the same colors as every other game: pink when you won, dark when the other player did */
+#view .gp-msg.win,
+#view .wi-rh.win {
+  background: #c93a80;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(42, 45, 58, 0.3);
+}
+#view .gp-msg.lose,
+#view .wi-rh.lose {
+  background: #2a2d3a;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(42, 45, 58, 0.3);
+}

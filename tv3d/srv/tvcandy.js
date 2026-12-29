@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/tvcandy.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Candy Land on the TV, 2-5 players. Same board and rules as the phone game (Modern board)
 // draw a color card and hop to the next square of that color (doubles hop twice), picture cards send you straight to
 // that pink square (even backwards), exact landing on the two shortcuts climbs them, bubble gum squares hold you until
@@ -71,7 +71,7 @@ function move(pos, code) {
   let p = pos;
   for (let k = 0; k < (t === 'd' ? 2 : 1); k++) {
     const q = next(p, v);
-    if (q == null) return N - 1; /* real rule: no more squares of your colour = Candy Castle */
+    if (q == null) return N - 1; // real rule: no more squares of your colour = Candy Castle
     p = q;
   }
   return p;
@@ -263,7 +263,7 @@ function draw(st, s, ctx, auto) {
     if (st.pos[s] >= N) {
       st.phase = 'end';
       st.won = s;
-      st.tm = ctx.after(WIN_HOLD, () => end(st, ctx, s)); /* castle win plays before results */
+      st.tm = ctx.after(WIN_HOLD, () => end(st, ctx, s)); // castle win plays before results
     } else {
       if (!again) st.ti = (st.ti + 1) % st.P.length;
       startTurn(st, ctx);

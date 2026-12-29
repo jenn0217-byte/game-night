@@ -50,16 +50,16 @@ window.connectFourClouds = function () {
   const T4 = G.c4;
   if (T4) {
     T4.ownSent = true;
-    T4.tieCard = true; /* a draw gets the character card too */ /* its own SENT pill in the HUD; no second white "Sent" pill on top */
+    /* its own SENT pill in the HUD; no second white "Sent" pill on top */
     try {
       LAYOUT.c4 = {};
     } catch (e) {
       report(e);
-    } /* the game fits itself; the shared fitter only forced an extra layout */
+    } // the game fits itself; the shared fitter only forced an extra layout
     const win0 = {};
-    const a0 = T4.after;
-    T4.after = function (g) {
-      const r = a0.apply(this, arguments);
+
+    T4.afterFit = function (g) {
+      const r = T4.afterView(...arguments);
       requestAnimationFrame(fitTitle);
       const rg = document.querySelector('#view .c4rig');
       if (rg)
@@ -83,9 +83,9 @@ window.connectFourClouds = function () {
       return r;
     };
     /* (r3 #1, #4) the result pill waits for the winning disc to land; the landing frame gets its own "connect" sting and buzz */
-    const a2 = T4.after;
-    T4.after = function (g) {
-      const r = a2.apply(this, arguments);
+
+    T4.afterWin = function (g) {
+      const r = T4.afterFit(...arguments);
       if (g && g.status === 'done' && ui.g.c4anim) {
         const c = document.querySelector('#view .c4-cap');
         if (c) c.classList.add('c4wait');
@@ -132,9 +132,9 @@ window.connectFourClouds = function () {
           report(e);
         }
       };
-      const a1 = T4.after;
+
       T4.after = function (g) {
-        const r = a1.apply(this, arguments);
+        const r = T4.afterWin(...arguments);
         if (g && g.status === 'done' && !T4['_t' + g.id]) {
           T4['_t' + g.id] = 1;
           tick();
@@ -175,7 +175,7 @@ window.connectFourClasses = function () {
   };
   new MutationObserver(cs).observe(B, { childList: true });
   cs();
-  /* older shells (live v108): no card re-check hook; give the card a way to show once a hold ends */
+  /* give the card a way to show once a hold ends */
   if (!window.syncCharacterRow)
     window.syncCharacterRow = () => {
       try {

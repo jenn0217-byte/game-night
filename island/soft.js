@@ -24,7 +24,7 @@ export function rbox(T, w, h, d, r, seg) {
   g.computeVertexNormals();
   return g;
 }
-export const TEX = {}; /* textures from the adventure game (fabric weave, wood grain), set by the engine */
+export const TEX = {}; // textures from the adventure game (fabric weave, wood grain), set by the engine
 function texd(t, rep) {
   if (!t) return null;
   const c = t.clone();

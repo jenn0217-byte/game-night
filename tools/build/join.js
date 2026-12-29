@@ -1,6 +1,7 @@
 // Reads src/ and joins the files of a list into one script
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'),
+  path = require('path');
 const SRC = path.join(__dirname, '../../src');
 const read = file => fs.readFileSync(path.join(SRC, file), 'utf8');
 const listed = file => read(file).split('\n').filter(Boolean);

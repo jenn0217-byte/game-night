@@ -129,10 +129,6 @@ async function gamePage(address) {
     },
     _T: T,
     _load: load,
-    _paint: () => {
-      paint();
-      ping();
-    },
   };
   document.addEventListener(
     'click',
@@ -218,6 +214,7 @@ window.IslandGame = {
       });
       try {
         history.pushState({ gisl: 1 }, '');
+        Visit.set('gn-on-island', '1');
       } catch (e) {
         report(e);
       }
@@ -356,7 +353,7 @@ document.addEventListener(
  * can't mistake it for the app page).
  */
 window.TennisOnPhone = {
-  open: async function () {
+  open: async function (opt) {
     try {
       if (document.getElementById('tn3d')) return;
       try {
@@ -373,6 +370,7 @@ window.TennisOnPhone = {
       try {
         q.set('me', me || 'p1');
         q.set('name', (typeof nm === 'function' ? nm(me) : '') || '');
+        if (opt && opt.keep) q.set('keep', '1');
       } catch (e) {
         report(e);
       }
@@ -453,7 +451,7 @@ document.addEventListener(
   VB.sheet = function (k) {
     const h = vs1.apply(this, arguments);
     if (k !== 'tennis') return h;
-    const card = `<button class="g3dbig" data-act="tn3d-open"><span class="g3dic gic gic-ten"></span><span class="g3dtx"><b>3D Tennis</b><small>Doubles on the grass court with your own character. You and a computer partner against two computer players.</small></span><i>›</i></button>`; /* 3D only: no classic 2D tennis */
+    const card = `<button class="g3dbig" data-act="tn3d-open"><span class="g3dic gic gic-ten"></span><span class="g3dtx"><b>3D Tennis</b><small>Doubles on the grass court with your own character. You and a computer partner against two computer players.</small></span><i>›</i></button>`; // 3D only: no classic 2D tennis
     const tv = `<button class="g3dbig tn3dtv" data-act="tv-open" data-tvk="tvtennis"><span class="g3dic gic gic-tv"></span><span class="g3dtx"><b>Tennis on the TV</b><small>Playing together? Everyone plays on the TV with their phone as the racket.</small></span><i>›</i></button>`;
     const m = h.match(/^([^]*?<h2>[^]*?<\/h2>)/),
       c = h.lastIndexOf('<button class="link" data-act="close">');
@@ -604,7 +602,7 @@ document.addEventListener(
     g.paid = 1;
     const id = g.id;
     g.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    g.paid = 0; /* next round = new record */
+    g.paid = 0; // next round = new record
     const doc = {
       type: 'tv-vb-' + g.pk,
       tv: true,
@@ -834,11 +832,11 @@ document.addEventListener(
         act = g.status === 'active';
       let msg;
       if (g.status === 'done')
-        msg = g.winner === 'tie' ? 'A tie!' : g.winner === me ? 'You win!' : `${esc(nameOf(g.winner))} wins`;
+        msg = g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : `${esc(nameOf(g.winner))} won!`;
       else if (r[me]) msg = `Waiting for ${esc(nameOf(o))} to play`;
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${Number(r[o].score).toLocaleString()}. Beat it!`;
       else msg = 'Same game for both of you. Higher score wins.';
-      return `${head(T(k))}<div class="tsc arcsc" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !r[me] && act, '')}<div class="tmid"><span class="tcap${!r[me] && act ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && act, '')}</div>
+      return `${head(T(k))}<div class="tsc arcsc${g.status === 'active' && r[me] ? ' waiting' : ''}" style="--ac1:#F2559A;--ac2:#C2337A"><div class="thud">${tttAv(me, 'You', '', !r[me] && act, '')}<div class="tmid"><span class="tcap${!r[me] && act ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && act, '')}</div>
     <div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(k, T(k)) : `<h3>${esc(T(k))}</h3>`}<p class="acblurb">${k === 'boxing' ? 'You each fight the same computer boxer.' : 'You each play it on your own phone.'}</p>${(window.arcadeHowTo && arcadeHowTo(k)) || ''}
     <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(r, me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(r, o)}</div></div>
     ${act && !r[me] ? `<button class="btn arcplay" data-act="tile-duel-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="tile-duel-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}</div></div>`;
@@ -941,7 +939,7 @@ document.addEventListener(
     return null;
   };
   const seen = {};
-  window.healLook = look;
+
   setInterval(() => {
     if (!me) return;
     for (const g of games || []) {
@@ -950,7 +948,8 @@ document.addEventListener(
         delete seen[g.id];
         continue;
       }
-      /* wait one look: the normal save may still be on its way */ const n = (seen[g.id] = (seen[g.id] || 0) + 1);
+      // wait one look: the normal save may still be on its way
+      const n = (seen[g.id] = (seen[g.id] || 0) + 1);
       const at = p.one && me !== 'p1' ? 5 : 2;
       delete p.one;
       if (n === at || n % 20 === 0) store.update(g.id, p).catch(() => {});

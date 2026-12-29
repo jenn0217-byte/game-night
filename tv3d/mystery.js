@@ -213,7 +213,7 @@
                 : `<div class="card mysug wait"><span>Round ${p.round}</span><b>${status}</b></div>`
           }
           ${!over && !p.log.length ? `<div class="card mycase"><i class="mycl">${L.laviSVG('judge', 'xmas')}</i><span><b>Case file</b>Every suggestion lands here, with who showed a card. ${PL.length > 2 ? 'The first detective after you who holds a match shows you one card. A wrong accusation puts you out.' : `Lavi is the witness: she has ${p.counts.lavi} cards and shows one when nobody else can.`}${'' /* case */}</span></div>` : ''}<div class="mylog">${p.log
-            .slice() /* case */
+            .slice() // case
             .reverse()
             .map(
               l =>
@@ -249,11 +249,11 @@
         if (PL.length > 2 && p.acc)
           return paint(
             el,
-            `<div class="bfres"><div class="bfrc ${won ? 'good' : 'bad'}"><span class="jphl">${L.laviSVG(won ? 'cheer' : 'sad', 'xmas')}</span><b class="h">${won ? (p.acc.ok ? 'You cracked the case!' : 'Last detective standing. You win!') : p.acc.ok ? esc(N[p.acc.by]) + ' cracked the case' : esc(N[W]) + ' wins as the last detective standing'}</b><span>It was ${p.sol ? sugText(p, p.sol) : ''}</span></div></div>`,
+            `<div class="bfres"><div class="bfrc ${won ? 'good' : 'bad'}"><span class="jphl">${L.laviSVG(won ? 'cheer' : 'sad', 'xmas')}</span><b class="h">${won ? (p.acc.ok ? 'You cracked the case!' : 'You won!') : p.acc.ok ? esc(N[p.acc.by]) + ' cracked the case' : esc(N[W]) + ' wins as the last detective standing'}</b><span>It was ${p.sol ? sugText(p, p.sol) : ''}</span></div></div>`,
           );
         return paint(
           el,
-          `<div class="bfres"><div class="bfrc ${won ? 'good' : 'bad'}"><span class="jphl">${L.laviSVG(won ? 'cheer' : 'sad', 'xmas')}</span><b class="h">${/* result */ won ? (p.acc && p.acc.by === me ? 'You cracked the case!' : 'You win! ' + esc(N[o]) + ' accused the wrong one') : p.acc && p.acc.by === me ? 'Wrong guess, so you lose. ' + esc(N[o]) + ' wins.' : esc(N[o]) + ' cracked the case first.'}</b><span>It was ${p.sol ? sugText(p, p.sol) : ''}</span></div></div>`,
+          `<div class="bfres"><div class="bfrc ${won ? 'good' : 'bad'}"><span class="jphl">${L.laviSVG(won ? 'cheer' : 'sad', 'xmas')}</span><b class="h">${/* result */ won ? (p.acc && p.acc.by === me ? 'You cracked the case!' : 'You won! ' + esc(N[o]) + ' accused the wrong one') : p.acc && p.acc.by === me ? 'Wrong guess, so you lose. ' + esc(N[o]) + ' wins.' : esc(N[o]) + ' cracked the case first.'}</b><span>It was ${p.sol ? sugText(p, p.sol) : ''}</span></div></div>`,
         );
       }
       const tk = p.gid + ':' + p.log.length + ':' + p.turn;

@@ -15,10 +15,10 @@ html.gtinted:has(> body > .chres:not(.out, .chgone)) {
 #view > .bar.gbar.tint.tint {
   border-image: linear-gradient(#fff1f7, #ffe3ee) 0 fill / 0 / 0 100vw;
 }
-/* the game's color goes on to the very bottom */
+/* the pink goes on to the very bottom */
 html.dark.gtinted:has(#view .tsc.arcsc),
 html.dark.gtinted:has(#view .tsc.arcsc) body {
-  background: var(--game-bottom, var(--gtint));
+  background: #fce3ee;
 }
 /* nothing to steer once the race is over */
 .kart-over :is(#kwL, #kwR) > *,

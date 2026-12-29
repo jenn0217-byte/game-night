@@ -134,9 +134,8 @@
       if (cand.length) return pk(cand);
     }
     if (lv === 'hard') {
-      /* how many ways a still-floating ship could cover each free square */ const left = oppF
-          .filter((s, j) => !sunk[j])
-          .map(s => s.length),
+      // how many ways a still-floating ship could cover each free square
+      const left = oppF.filter((s, j) => !sunk[j]).map(s => s.length),
         fs = new Set(free),
         cnt = {};
       for (const L of left)
@@ -211,7 +210,8 @@
     pick(g, c, lv, S) {
       whoUse(g);
       const opp = other(me);
-      /* answer first, truthfully */ if (g.pend) {
+      // answer first, truthfully
+      if (g.pend) {
         if (g.pend.by === me) return null;
         const mt = WHO[g.secret[me]],
           yes = WHO_Q[g.pend.q] ? !!WHO_Q[g.pend.q][1](mt) : Math.random() < 0.5;
@@ -303,8 +303,9 @@
   };
 
   /*
-   * Hangman: when you pick the word, the bot guesses. Easy guesses loosely, Medium by letter
-   * frequency, Hard by the words that still fit
+   * Hangman: when you pick the word, the bot guesses. Easy guesses loosely, Medium by common
+   * letters and now and then by the words that still fit, Hard by the words that still fit. It only
+   * uses what is on the board, never the hidden word
    */
   const HF = 'EARIOTNSLCUDPMHGBFYWKVXZJQ';
   B.hang = {
@@ -315,7 +316,7 @@
       const left = new Set(m.map(x => x.ds.l)),
         at = l => m.find(x => x.ds.l === l);
       if (lv === 'easy' && Math.random() < 0.5) return pk(m);
-      if (lv === 'hard') {
+      if (odds(lv, 0, 0.45, 1)) {
         const W = String(g.word || '').toUpperCase(),
           gs = g.guesses || '',
           bad = [...gs].filter(L => !W.includes(L));
@@ -367,15 +368,7 @@
           if (L) return at(L);
         }
       }
-      {
-        const W = String(g.word || '').toUpperCase(),
-          miss = [...(g.guesses || '')].filter(L => !W.includes(L)).length,
-          good = m.filter(x => W.includes(x.ds.l));
-        const luck =
-          lv === 'hard' ? [0, 0.1, 0.25, 0.4, 0.55, 0.7][miss] : lv === 'med' ? [0, 0, 0.1, 0.2, 0.3, 0.35][miss] : 0;
-        if (good.length && Math.random() < (luck || 0)) return pk(good);
-      }
-      if (lv === 'med' && Math.random() < 0.25) return pk(m);
+      if (lv === 'med' && Math.random() < 0.12) return pk(m);
       for (const L of HF) if (left.has(L)) return at(L);
       return pk(m);
     },

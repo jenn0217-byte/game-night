@@ -1,6 +1,8 @@
 // gnemote.js: shop victory moves (emotes) for the 3D characters, built as animation clips on top of the idle pose.
 // Each move = keyframes of bone turns in degrees about the BODY axes (x = lateral, y = up, z = forward)
-// plus hips lift (h, in body units) / hips slide (zb = forward). install(G, P) once after the first person exists.
+// plus hips lift (h, in body units) / hips slide (zb = forward). install(G, P) once after the first person exists,
+// install(G, P, name) for one shop move.
+import { addMove, mirror as mirrorMove } from './gnmoves.js';
 const D = Math.PI / 180;
 // keyframe: [time 0..1, { bone: [x, y, z] }, { h, zb, xb }]
 // shrug: shoulders up to the ears, elbows at the sides, forearms out, palms up, head tilt
@@ -18,112 +20,6 @@ function SH(k) {
     neck: [0, 0, 6 * k],
     head: [-6, 0, 14 * k],
   };
-}
-// moonwalk: one foot stays planted on its toes (heel up, knee bent) while the other slides back flat; heels swap; the body glides back at a steady speed
-function MW() {
-  const T = 0.122,
-    S = 0.145,
-    LG = 0.267,
-    LB = 0.06,
-    ST = 0.06,
-    N = 6,
-    h0 = -0.012,
-    PH = 38,
-    t0 = 0.06,
-    t1 = 0.84,
-    R = 180 / Math.PI;
-  const leg = (p, phi) => {
-    const r = 0.1 * Math.sin(phi / R) + (phi ? 0.004 : 0),
-      dx = p - LB * Math.cos(phi / R) + LB,
-      dy = -(LG + h0 - r),
-      D = Math.hypot(dx, dy),
-      g = Math.atan2(dx, -dy);
-    const al = Math.acos(Math.min(1, (T * T + D * D - S * S) / (2 * T * D))),
-      be = Math.acos(Math.min(1, (S * S + D * D - T * T) / (2 * S * D)));
-    const ta = (g + al) * R,
-      sa = (g - be) * R;
-    return [
-      [-ta, 0, 0],
-      [ta - sa, 0, 0],
-      [phi + sa, 0, 0],
-    ];
-  };
-  const pose = (pL, fL, pR, fR, j, z, arm) => {
-    const L = leg(pL, fL),
-      Rr = leg(pR, fR),
-      sw = j % 2 ? 1 : -1;
-    return [
-      {
-        thighL: L[0],
-        shinL: L[1],
-        footL: L[2],
-        thighR: Rr[0],
-        shinR: Rr[1],
-        footR: Rr[2],
-        upper_armL: [12 * sw * arm, 0, 10],
-        upper_armR: [-12 * sw * arm, 0, -10],
-        forearmL: [-40, 0, 0],
-        forearmR: [-40, 0, 0],
-        spine: [5, 0, 0],
-        head: [3 * sw * arm, 0, 0],
-      },
-      { zb: z, h: h0 },
-    ];
-  };
-  const k = [[0, {}, {}]],
-    dt = (t1 - t0) / N;
-  for (let j = 0; j < N; j++) {
-    const toeL = j % 2 === 0,
-      z0 = -ST * j,
-      ts = t0 + j * dt;
-    // swap done: toe foot behind at -ST/2, flat foot in front at +ST/2
-    const at = (u, ph) => {
-      const pt = -ST / 2 + ST * u,
-        pf = ST / 2 - ST * u,
-        z = z0 - ST * u;
-      return toeL ? pose(pt, ph, pf, 0, j, z, 1) : pose(pf, 0, pt, ph, j, z, 1);
-    };
-    let a = at(0, PH);
-    k.push([ts, a[0], a[1]]);
-    a = at(0.5, PH);
-    k.push([ts + dt * 0.5, a[0], a[1]]);
-    a = at(0.82, PH);
-    k.push([ts + dt * 0.82, a[0], a[1]]);
-  }
-  const zE = -ST * N;
-  k.push([
-    t1,
-    {
-      thighL: [-14, 0, 0],
-      shinL: [28, 0, 0],
-      footL: [64, 0, 0],
-      thighR: [-14, 0, 0],
-      shinR: [28, 0, 0],
-      footR: [64, 0, 0],
-      upper_armR: [-150, -16, 10],
-      forearmR: [-20, 0, 0],
-      head: [-12, 0, -10],
-    },
-    { zb: zE, h: 0.07 },
-  ]);
-  k.push([
-    0.9,
-    {
-      thighL: [-14, 0, 0],
-      shinL: [28, 0, 0],
-      footL: [64, 0, 0],
-      thighR: [-14, 0, 0],
-      shinR: [28, 0, 0],
-      footR: [64, 0, 0],
-      upper_armR: [-156, -16, 10],
-      forearmR: [-20, 0, 0],
-      head: [-14, 0, -10],
-    },
-    { zb: zE, h: 0.072 },
-  ]);
-  k.push([0.95, {}, { zb: zE * 0.45 }]);
-  k.push([1, {}, { zb: 0 }]);
-  return { sec: 3.8, hcr: 1, k };
 }
 const HF = [-0.235, -0.237, -0.23, -0.218, -0.11, -0.026];
 // seated poses for riding the shop karts (not shop moves)
@@ -182,6 +78,510 @@ const DS = {
   forearmR: [-10, 8, 0],
   spine: [10, 0, 0],
 };
+/*
+ * Dances written as poses instead of angles. A pose says where things are, in the body frame (x = the
+ * character's left, y = up, z = forward, body height 1): uL/fL/uR/fR = the way the upper arm and forearm
+ * point, hp = how far the hips move, aL/aR = foot [sideways, forward, lift, heel up (deg), toes out (deg)],
+ * hips/spine/chest/neck/head/handL/handR = turns in degrees. `dance` runs a smooth curve through the poses
+ * and works out the joints for every frame, so a planted foot stays planted.
+ */
+const V3 = {
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  add: (a, b) => a.map((v, i) => v + b[i]),
+  sub: (a, b) => a.map((v, i) => v - b[i]),
+  unit: a => {
+    const l = Math.hypot(...a) || 1;
+    return a.map(v => v / l);
+  },
+};
+const mulM = (A, B) => A.map(r => [0, 1, 2].map(j => r[0] * B[0][j] + r[1] * B[1][j] + r[2] * B[2][j]));
+const mulV = (A, v) => A.map(r => V3.dot(r, v));
+const flip = A => [0, 1, 2].map(i => A.map(r => r[i]));
+/* turns [x, y, z] in degrees, x first and z last: the order the keyframes use */
+const eulerM = ([x, y, z]) => {
+  const [a, b, c] = [x * D, y * D, z * D],
+    Rx = [
+      [1, 0, 0],
+      [0, Math.cos(a), -Math.sin(a)],
+      [0, Math.sin(a), Math.cos(a)],
+    ],
+    Ry = [
+      [Math.cos(b), 0, Math.sin(b)],
+      [0, 1, 0],
+      [-Math.sin(b), 0, Math.cos(b)],
+    ],
+    Rz = [
+      [Math.cos(c), -Math.sin(c), 0],
+      [Math.sin(c), Math.cos(c), 0],
+      [0, 0, 1],
+    ];
+  return mulM(Rz, mulM(Ry, Rx));
+};
+const anglesOf = m => [
+  Math.atan2(m[2][1], m[2][2]) / D,
+  Math.asin(Math.max(-1, Math.min(1, -m[2][0]))) / D,
+  Math.atan2(m[1][0], m[0][0]) / D,
+];
+/* the shortest turn from direction a to direction b */
+const turnTo = (a, b) => {
+  a = V3.unit(a);
+  b = V3.unit(b);
+  const [x, y, z] = V3.cross(a, b),
+    c = V3.dot(a, b),
+    k = 1 / Math.max(1e-4, 1 + c);
+  return [
+    [c + x * x * k, x * y * k - z, x * z * k + y],
+    [x * y * k + z, c + y * y * k, y * z * k - x],
+    [x * z * k - y, y * z * k + x, c + z * z * k],
+  ];
+};
+/* the skeleton standing still: hips, hip joint, bones and ankles */
+const STAND = {
+  hips: [0, -0.34, 0],
+  joint: [0.042, 0.006, 0.021],
+  thigh: [0.002, -0.122, -0.01],
+  shin: [0.019, -0.145, -0.015],
+  ankle: [0.063, -0.601, -0.004],
+  upper: [0.04, -0.079, -0.004],
+  fore: [0.041, -0.106, -0.004],
+};
+const REST_POSE = {
+  uL: [0.4, -0.79, -0.04],
+  uR: [-0.4, -0.79, -0.04],
+  fL: [0.41, -1.06, -0.04],
+  fR: [-0.41, -1.06, -0.04],
+  aL: [0, 0, 0, 0, 0],
+  aR: [0, 0, 0, 0, 0],
+  hp: [0, 0, 0],
+  hips: [0, 0, 0],
+};
+const REACH = 0.997;
+/* one leg: thigh, shin and foot turns that put the ankle where the pose wants it */
+function legTurns(sg, hipsM, hp, [ax, az, lift, heel, out]) {
+  const side = v => [v[0] * sg, v[1], v[2]],
+    th = side(STAND.thigh),
+    sh = side(STAND.shin),
+    r = heel * D;
+  const ankle = V3.add(side(STAND.ankle), [ax, lift + 0.1 * Math.sin(r), az + 0.06 * (1 - Math.cos(r))]);
+  const joint = V3.add(V3.add(STAND.hips, hp), mulV(hipsM, side(STAND.joint)));
+  const want = mulV(flip(hipsM), V3.sub(ankle, joint)),
+    longest = Math.hypot(...V3.add(th, sh)) * REACH,
+    far = Math.min(Math.hypot(...want), longest);
+  let lo = 0,
+    hi = 150;
+  const reach = s => V3.add(th, mulV(eulerM([s, 0, 0]), sh));
+  for (let i = 0; i < 24; i++) {
+    const s = (lo + hi) / 2;
+    if (Math.hypot(...reach(s)) > far) lo = s;
+    else hi = s;
+  }
+  const knee = (lo + hi) / 2,
+    w = reach(knee),
+    u = V3.unit(want).map(v => v * Math.hypot(...w));
+  const t = Math.asin(Math.max(-1, Math.min(1, u[2] / Math.hypot(w[1], w[2])))) - Math.atan2(w[2], -w[1]),
+    pitch = [-t / D, 0, 0],
+    p = mulV(eulerM(pitch), w),
+    roll = (Math.atan2(u[0], -u[1]) - Math.atan2(p[0], -p[1])) / D;
+  const thigh = [pitch[0], 0, roll],
+    chain = mulM(hipsM, mulM(eulerM(thigh), eulerM([knee, 0, 0]))),
+    foot = mulM(flip(chain), eulerM([heel, out * sg, 0]));
+  return [thigh, [knee, 0, 0], anglesOf(foot)];
+}
+function solve(p) {
+  const o = {},
+    at = {};
+  for (const n of ['spine', 'chest', 'neck', 'head', 'handL', 'handR', 'shoulderL', 'shoulderR']) if (p[n]) o[n] = p[n];
+  o.hips = p.hips;
+  const hipsM = eulerM(p.hips);
+  for (const [s, sg] of [
+    ['L', 1],
+    ['R', -1],
+  ]) {
+    const [t, k, f] = legTurns(sg, hipsM, p.hp, p['a' + s]);
+    o['thigh' + s] = t;
+    o['shin' + s] = k;
+    o['foot' + s] = f;
+    const side = v => [v[0] * sg, v[1], v[2]],
+      up = turnTo(side(STAND.upper), p['u' + s]),
+      fo = turnTo(side(STAND.fore), mulV(flip(up), p['f' + s]));
+    o['upper_arm' + s] = anglesOf(up);
+    o['forearm' + s] = anglesOf(fo);
+  }
+  at.xb = p.hp[0];
+  at.h = p.hp[1];
+  at.zb = p.hp[2];
+  return [o, at];
+}
+/* the same pose seen in a mirror */
+function mirror(p) {
+  const o = {};
+  for (const k in p) {
+    const v = p[k],
+      n = /[LR]$/.test(k) ? k.slice(0, -1) + (k.endsWith('L') ? 'R' : 'L') : k;
+    o[n] =
+      /^[uf][LR]$/.test(k) || k === 'hp'
+        ? [-v[0], v[1], v[2]]
+        : /^a[LR]$/.test(k)
+          ? [-v[0], ...v.slice(1)]
+          : [v[0], -v[1], -v[2]];
+  }
+  return o;
+}
+/* fists = 'L', 'R', 'LR', and point = the hand whose first finger stays straight */
+function hold(fists, point) {
+  const o = {};
+  for (const s of fists) {
+    const sg = s === 'L' ? 1 : -1;
+    for (const f of ['index', 'middle', 'ring', 'little']) {
+      const curl = point === s && f === 'index' ? 22 : -72;
+      o[f + '1' + s] = [0, 0, curl * sg];
+      o[f + '2' + s] = [0, 0, curl * sg];
+    }
+  }
+  return o;
+}
+function dance(sec, poses, fingers = {}) {
+  const names = [...new Set(poses.flatMap(q => Object.keys(q[1])).concat(Object.keys(REST_POSE)))];
+  const val = (i, n) => {
+    const q = poses[Math.max(0, Math.min(poses.length - 1, i))][1][n];
+    return q || REST_POSE[n] || [0, 0, 0];
+  };
+  const frames = Math.round(sec * 30),
+    k = [];
+  for (let f = 0; f <= frames; f++) {
+    const t = f / frames;
+    let i = 0;
+    while (i < poses.length - 2 && poses[i + 1][0] < t) i++;
+    const A = poses[i][0],
+      B = poses[i + 1][0],
+      v = Math.max(0, Math.min(1, (t - A) / (B - A))),
+      before = poses[Math.max(0, i - 1)][0],
+      after = poses[Math.min(poses.length - 1, i + 2)][0],
+      p = {};
+    for (const n of names) {
+      const [a0, a, b, b3] = [val(i - 1, n), val(i, n), val(i + 1, n), val(i + 2, n)];
+      p[n] = a.map((x, j) => {
+        /* a curve through the poses that never swings past them: flat where a pose is a turning point */
+        const d = (b[j] - x) / (B - A),
+          d0 = A > before ? (x - a0[j]) / (A - before) : 0,
+          d1 = after > B ? (b3[j] - b[j]) / (after - B) : 0,
+          m = (g, h) => (g * h <= 0 ? 0 : (2 * g * h) / (g + h)),
+          m0 = m(d0, d) * (B - A),
+          m1 = m(d, d1) * (B - A),
+          v2 = v * v,
+          v3 = v2 * v;
+        return (2 * v3 - 3 * v2 + 1) * x + (v3 - 2 * v2 + v) * m0 + (3 * v2 - 2 * v3) * b[j] + (v3 - v2) * m1;
+      });
+      /* an arm that turns right round goes through the front, never through the body */
+      if (/^[uf][LR]$/.test(n)) p[n][2] += 1.6 * v * (1 - v) * (1 - V3.dot(V3.unit(a), V3.unit(b)));
+    }
+    const [bones, at] = solve(p),
+      grip = Math.min(1, t * 8, (1 - t) * 8);
+    for (const n in fingers) bones[n] = fingers[n].map(x => x * grip);
+    k.push([t, bones, at]);
+  }
+  return { sec, hcr: 1, k };
+}
+const HAND_ON_HIP = { uL: [0.72, -0.62, -0.28], fL: [-0.62, -0.62, 0.4] };
+/* repeat a list of [length, pose] and hand back [time, pose], with the plain stance first and last */
+function beats(list, lead = 0.35, out = 0.4) {
+  const total = lead + out + list.slice(1).reduce((s, q) => s + q[0], 0);
+  let t = lead;
+  const k = [[0, {}]];
+  list.forEach((q, i) => {
+    if (i) t += q[0];
+    k.push([t / total, q[1]]);
+  });
+  k.push([1, {}]);
+  return [total, k];
+}
+function DISCO() {
+  const stance = { aL: [0.035, 0, 0, 0, 12], aR: [-0.035, 0, 0, 0, 12] };
+  const high = {
+      ...stance,
+      ...HAND_ON_HIP,
+      uR: [-0.62, 0.62, 0.42],
+      fR: [-0.55, 0.8, 0.22],
+      hp: [0.035, -0.012, 0],
+      hips: [0, 6, 5],
+      spine: [-2, -6, -9],
+      chest: [0, -8, -4],
+      head: [-10, -22, 6],
+      aR: [-0.05, 0, 0, 22, 12],
+    },
+    low = {
+      ...stance,
+      ...HAND_ON_HIP,
+      uR: [0.25, -0.7, 0.65],
+      fR: [0.55, -0.65, 0.5],
+      hp: [-0.03, -0.035, 0],
+      hips: [0, -8, -5],
+      spine: [6, 10, 6],
+      chest: [4, 10, 3],
+      head: [10, 14, 0],
+      aL: [0.05, 0, 0, 22, 12],
+    };
+  const [sec, k] = beats([
+    [0, high],
+    [0.36, low],
+    [0.36, high],
+    [0.36, low],
+    [0.4, mirror(high)],
+    [0.36, mirror(low)],
+    [0.36, mirror(high)],
+    [0.36, mirror(low)],
+    [0.42, high],
+    [0.5, { ...high, hp: [0.038, -0.016, 0] }],
+  ]);
+  return dance(sec, k, hold('LR', 'R'));
+}
+function ROBOT() {
+  const box = { uL: [0.62, -0.78, 0.1], uR: [-0.62, -0.78, 0.1] },
+    fwd = 0.98;
+  const a = { ...box, fL: [0, 0.05, fwd], fR: [0, 0.05, fwd], hp: [0, -0.01, 0] };
+  const P = [
+    a,
+    { ...a, fL: [0.05, 1, 0.12], fR: [-0.05, -1, 0.12], head: [0, 30, 0], chest: [0, 10, 0], hp: [0, -0.02, 0] },
+    { ...a, fL: [0.05, -1, 0.12], fR: [-0.05, 1, 0.12], head: [0, -30, 0], chest: [0, -10, 0], hp: [0, -0.004, 0] },
+    { ...a, spine: [22, 0, 0], head: [10, 0, 0], fL: [0, -1, 0.2], fR: [0, -1, 0.2], hp: [0, -0.012, -0.02] },
+    {
+      ...a,
+      spine: [0, 24, 0],
+      head: [0, 16, 0],
+      fL: [0, 0.05, fwd],
+      fR: [0, 1, 0.12],
+      uL: [0.9, 0, 0.2],
+      aR: [0, 0, 0, 20, 0],
+    },
+    {
+      ...a,
+      spine: [0, -24, 0],
+      head: [0, -16, 0],
+      fL: [0, 1, 0.12],
+      fR: [0, 0.05, fwd],
+      uR: [-0.9, 0, 0.2],
+      aL: [0, 0, 0, 20, 0],
+    },
+    { ...a, uL: [0.95, 0.05, 0.15], uR: [-0.95, 0.05, 0.15], fL: [0, -1, 0.15], fR: [0, 1, 0.15], head: [0, 0, 12] },
+    { ...a, uL: [0.95, 0.05, 0.15], uR: [-0.95, 0.05, 0.15], fL: [0, 1, 0.15], fR: [0, -1, 0.15], head: [0, 0, -12] },
+    a,
+  ];
+  /* a robot moves quickly, then stands still */
+  const list = [];
+  P.forEach((p, i) => {
+    list.push([i ? 0.18 : 0, p]);
+    list.push([0.24, p]);
+  });
+  const [sec, k] = beats(list, 0.25, 0.3);
+  return dance(sec, k);
+}
+function FLOSS() {
+  /* both arms swing to one side while the hips go to the other; each time the other arm passes in front */
+  const swing = (front, wide = 1) => ({
+    uL: [0.78 * wide, -0.62, front ? 0.42 : -0.34],
+    fL: [0.74 * wide, -0.66, front ? 0.4 : -0.3],
+    uR: [0.5 * wide, -0.7, front ? -0.45 : 0.58],
+    fR: [0.7 * wide, -0.62, front ? -0.3 : 0.4],
+    hp: [-0.055, -0.02, 0],
+    hips: [0, 0, -7],
+    spine: [0, 0, 9],
+    chest: [0, 0, 3],
+    head: [0, 0, -5],
+    aL: [0.02, 0, 0, 0, 8],
+    aR: [-0.02, 0, 0, 0, 8],
+  });
+  const list = [];
+  for (let i = 0; i < 12; i++) {
+    const p = swing(i % 4 < 2);
+    list.push([i ? 0.24 : 0, i % 2 ? mirror(p) : p]);
+  }
+  const [sec, k] = beats(list, 0.3, 0.35);
+  return dance(sec, k, hold('LR'));
+}
+function AIR_GUITAR() {
+  const base = {
+    uL: [0.72, -0.5, 0.42],
+    fL: [0.42, 0.52, 0.72],
+    aL: [0.07, 0.03, 0, 0, 22],
+    aR: [-0.07, -0.03, 0, 0, 22],
+    hp: [0, -0.03, 0.01],
+    hips: [0, -12, 0],
+    spine: [-10, 0, -4],
+  };
+  const down = { ...base, uR: [-0.62, -0.72, 0.18], fR: [0.5, -0.62, 0.6], head: [16, 0, 6], hp: [0, -0.045, 0.01] },
+    up = { ...base, uR: [-0.72, -0.62, 0.22], fR: [0.38, 0.02, 0.92], head: [-10, 0, -6], hp: [0, -0.02, 0.01] };
+  const slideIn = { fL: [0.1, 0.45, 0.88] };
+  const windUp = {
+    ...base,
+    uR: [-0.42, 0.75, 0.55],
+    fR: [-0.2, 0.9, 0.35],
+    head: [-16, 0, -8],
+    spine: [-16, 0, -6],
+    hp: [0, -0.01, 0.02],
+  };
+  const [sec, k] = beats([
+    [0, up],
+    [0.2, down],
+    [0.2, up],
+    [0.2, { ...down, ...slideIn }],
+    [0.2, { ...up, ...slideIn }],
+    [0.2, down],
+    [0.2, up],
+    [0.2, down],
+    [0.34, windUp],
+    [0.16, windUp],
+    [0.2, { ...down, hp: [0, -0.07, 0.02], spine: [8, 0, -4], head: [22, 0, 8] }],
+    [0.5, { ...down, hp: [0, -0.066, 0.02], spine: [6, 0, -4], head: [16, 0, 8] }],
+  ]);
+  return dance(sec, k, hold('LR'));
+}
+function FLEX() {
+  const both = {
+      uL: [0.95, -0.12, 0.24],
+      uR: [-0.95, -0.12, 0.24],
+      fL: [0.5, 0.86, 0.14],
+      fR: [-0.5, 0.86, 0.14],
+      aL: [0.05, 0, 0, 0, 18],
+      aR: [-0.05, 0, 0, 0, 18],
+      hp: [0, -0.02, 0],
+      spine: [-6, 0, 0],
+      head: [-4, 0, 0],
+    },
+    pump = {
+      ...both,
+      fL: [0.2, 0.96, 0.18],
+      fR: [-0.2, 0.96, 0.18],
+      uL: [0.96, 0.04, 0.24],
+      uR: [-0.96, 0.04, 0.24],
+      hp: [0, -0.004, 0],
+      spine: [-9, 0, 0],
+    };
+  const side = {
+    ...both,
+    uR: [-0.6, -0.72, 0.1],
+    fR: [0.5, -0.3, 0.82],
+    fL: [0.12, 0.96, 0.2],
+    uL: [0.95, 0.06, 0.28],
+    hp: [-0.035, -0.03, 0],
+    hips: [0, 14, 0],
+    spine: [-2, 10, 6],
+    head: [-2, 34, 8],
+    aL: [0.08, 0.02, 0, 0, 30],
+  };
+  const [sec, k] = beats([
+    [0, both],
+    [0.26, pump],
+    [0.24, both],
+    [0.24, pump],
+    [0.45, side],
+    [0.3, { ...side, fL: [0.42, 0.88, 0.2] }],
+    [0.24, side],
+    [0.42, mirror(side)],
+    [0.3, mirror({ ...side, fL: [0.42, 0.88, 0.2] })],
+    [0.24, mirror(side)],
+    [0.4, pump],
+    [0.35, pump],
+  ]);
+  return dance(sec, k, hold('LR'));
+}
+function SPRINKLER() {
+  /* one hand behind the head, the other arm waters the lawn: small ticks one way, one long sweep back */
+  const at = (yaw, dip) => ({
+    uL: [0.72, 0.62, 0.05],
+    fL: [-0.72, 0.42, -0.5],
+    uR: [-0.52, 0.05, 0.85],
+    fR: [-0.36, 0.05, 0.93],
+    aL: [0.045, 0, 0, 0, 14],
+    aR: [-0.045, 0, 0, 0, 14],
+    hips: [0, yaw * 0.25, 0],
+    spine: [4, yaw * 0.4, 0],
+    chest: [0, yaw * 0.35, 0],
+    head: [0, yaw * 0.1, 0],
+    hp: [0, dip, 0],
+  });
+  const list = [];
+  for (let r = 0; r < 2; r++) {
+    for (let i = 0; i <= 5; i++) {
+      const p = at(-50 + i * 22, i % 2 ? -0.012 : -0.032);
+      list.push([list.length ? (i ? 0.1 : 0.42) : 0, p]);
+      list.push([0.08, p]);
+    }
+  }
+  const [sec, k] = beats(list, 0.4, 0.6);
+  return dance(sec, k);
+}
+function STAR_JUMPS() {
+  const crouch = {
+      hp: [0, -0.05, 0],
+      spine: [8, 0, 0],
+      uL: [0.42, -0.85, 0.1],
+      uR: [-0.42, -0.85, 0.1],
+      head: [-4, 0, 0],
+    },
+    star = {
+      hp: [0, 0.13, 0],
+      uL: [0.62, 0.62, 0.42],
+      fL: [0.55, 0.78, 0.25],
+      uR: [-0.62, 0.62, 0.42],
+      fR: [-0.55, 0.78, 0.25],
+      aL: [0.13, 0, 0.13, 26, 18],
+      aR: [-0.13, 0, 0.13, 26, 18],
+      head: [-12, 0, 0],
+    },
+    wide = {
+      ...star,
+      hp: [0, -0.045, 0],
+      aL: [0.13, 0, 0, 0, 18],
+      aR: [-0.13, 0, 0, 0, 18],
+      head: [-6, 0, 0],
+    },
+    hop = {
+      hp: [0, 0.05, 0],
+      uL: [0.8, -0.25, 0.35],
+      fL: [0.8, -0.3, 0.3],
+      uR: [-0.8, -0.25, 0.35],
+      fR: [-0.8, -0.3, 0.3],
+      aL: [0.05, 0, 0.06, 22, 8],
+      aR: [-0.05, 0, 0.06, 22, 8],
+    };
+  const list = [[0, crouch]];
+  for (let i = 0; i < 3; i++) list.push([0.2, star], [0.18, wide], [0.17, hop], [0.17, crouch]);
+  const [sec, k] = beats(list, 0.25, 0.3);
+  return dance(sec, k);
+}
+function RUNNING_MAN() {
+  /* one knee comes up, then both feet slide apart; the body stays on the spot */
+  const up = {
+      aL: [0, 0.05, 0.13, 10, 0],
+      aR: [0, 0.0, 0, 0, 0],
+      hp: [0, -0.012, 0],
+      spine: [4, 0, 0],
+      uR: [-0.3, -0.6, 0.72],
+      fR: [0.1, 0.5, 0.86],
+      uL: [0.35, -0.72, -0.6],
+      fL: [0.12, -0.6, 0.78],
+      head: [2, 0, 0],
+    },
+    apart = {
+      aL: [0, 0.085, 0, 0, 0],
+      aR: [0, -0.085, 0, 30, 0],
+      hp: [0, -0.045, 0],
+      spine: [10, 0, 0],
+      uL: [0.34, -0.72, 0.6],
+      fL: [0.12, -0.1, 0.98],
+      uR: [-0.34, -0.72, 0.6],
+      fR: [-0.12, -0.1, 0.98],
+      head: [-4, 0, 0],
+    };
+  const list = [];
+  for (let i = 0; i < 8; i++) {
+    const f = i % 2 ? mirror : p => p;
+    list.push([i ? 0.17 : 0, f(up)], [0.17, f(apart)]);
+  }
+  const [sec, k] = beats(list, 0.25, 0.35);
+  return dance(sec, k, hold('LR'));
+}
 const M = {
   drive_kart: {
     sec: 1,
@@ -450,88 +850,6 @@ const M = {
       return k;
     })(),
   },
-  victory_dance: {
-    sec: 2.6,
-    k: [
-      [0, {}, {}],
-      [
-        0.08,
-        {
-          upper_armL: [-150, 16, -10],
-          forearmL: [0, 0, 20],
-          upper_armR: [0, 0, -40],
-          spine: [0, 0, -6],
-          thighL: [-12, 0, 0],
-          shinL: [24, 0, 0],
-        },
-        { h: -0.012 },
-      ],
-      [
-        0.2,
-        {
-          upper_armL: [0, 0, 60],
-          upper_armR: [-150, -16, 10],
-          forearmR: [0, 0, -20],
-          spine: [0, 0, 6],
-          thighR: [-12, 0, 0],
-          shinR: [24, 0, 0],
-          head: [0, 0, -8],
-        },
-        { h: -0.012 },
-      ],
-      [
-        0.32,
-        {
-          upper_armL: [-150, 16, -10],
-          forearmL: [0, 0, 20],
-          upper_armR: [0, 0, -40],
-          spine: [0, 0, -6],
-          thighL: [-12, 0, 0],
-          shinL: [24, 0, 0],
-          head: [0, 0, 8],
-        },
-        { h: -0.012 },
-      ],
-      [
-        0.44,
-        {
-          upper_armL: [0, 0, 60],
-          upper_armR: [-150, -16, 10],
-          forearmR: [0, 0, -20],
-          spine: [0, 0, 6],
-          thighR: [-12, 0, 0],
-          shinR: [24, 0, 0],
-        },
-        { h: -0.012 },
-      ],
-      [
-        0.58,
-        {
-          upper_armL: [-110, 22, -5],
-          forearmL: [-55, 0, 0],
-          upper_armR: [-110, -22, 5],
-          forearmR: [-55, 0, 0],
-          hips: [0, 25, 0],
-          chest: [0, -15, 0],
-        },
-        { h: 0.0 },
-      ],
-      [
-        0.72,
-        {
-          upper_armL: [-110, 22, -5],
-          forearmL: [-55, 0, 0],
-          upper_armR: [-110, -22, 5],
-          forearmR: [-55, 0, 0],
-          hips: [0, -25, 0],
-          chest: [0, 15, 0],
-        },
-        { h: 0.0 },
-      ],
-      [0.86, { upper_armL: [-156, 16, -10], upper_armR: [-156, -16, 10], head: [-10, 0, 0] }, { h: 0.03 }],
-      [1, {}, {}],
-    ],
-  },
   happy_jump: {
     sec: 1.5,
     k: [
@@ -598,82 +916,6 @@ const M = {
       [1, {}, {}],
     ],
   },
-  spin: {
-    sec: 1.7,
-    k: [
-      [0, {}, {}],
-      [
-        0.15,
-        {
-          upper_armL: [0, 0, 80],
-          upper_armR: [0, 0, -80],
-          thighL: [-10, 0, 0],
-          shinL: [20, 0, 0],
-          thighR: [-10, 0, 0],
-          shinR: [20, 0, 0],
-        },
-        { h: -0.02 },
-      ],
-      [
-        0.35,
-        { hips: [0, 120, 0], upper_armL: [0, 0, 90], upper_armR: [0, 0, -90], thighR: [-30, 0, 0], shinR: [60, 0, 0] },
-        { h: 0.04 },
-      ],
-      [
-        0.55,
-        { hips: [0, 240, 0], upper_armL: [0, 0, 90], upper_armR: [0, 0, -90], thighR: [-30, 0, 0], shinR: [60, 0, 0] },
-        { h: 0.04 },
-      ],
-      [
-        0.75,
-        { hips: [0, 360, 0], upper_armL: [-150, 16, -10], upper_armR: [-150, -16, 10], head: [-10, 0, 0] },
-        { h: 0.0 },
-      ],
-      [1, { hips: [0, 360, 0] }, {}],
-    ],
-  },
-  bow: {
-    sec: 2.2,
-    k: [
-      [0, {}, {}],
-      [0.2, { upper_armR: [-50, 0, -10], forearmR: [-95, 0, 0], upper_armL: [0, 0, 55], forearmL: [0, 0, 10] }, {}],
-      [
-        0.45,
-        {
-          spine: [30, 0, 0],
-          chest: [20, 0, 0],
-          neck: [12, 0, 0],
-          head: [8, 0, 0],
-          upper_armR: [-60, 0, -10],
-          forearmR: [-95, 0, 0],
-          upper_armL: [-20, 0, 60],
-          forearmL: [0, 0, 10],
-          thighL: [-6, 0, 0],
-          thighR: [-6, 0, 0],
-        },
-        { zb: -0.02 },
-      ],
-      [
-        0.68,
-        {
-          spine: [30, 0, 0],
-          chest: [20, 0, 0],
-          neck: [12, 0, 0],
-          head: [8, 0, 0],
-          upper_armR: [-60, 0, -10],
-          forearmR: [-95, 0, 0],
-          upper_armL: [-20, 0, 60],
-          forearmL: [0, 0, 10],
-          thighL: [-6, 0, 0],
-          thighR: [-6, 0, 0],
-        },
-        { zb: -0.02 },
-      ],
-      [0.88, { upper_armR: [-30, 0, -10], forearmR: [-60, 0, 0], upper_armL: [0, 0, 30], head: [6, 0, 0] }, {}],
-      [1, {}, {}],
-    ],
-  },
-  moonwalk: MW(),
   funny_flop: {
     sec: 2.8,
     k: [
@@ -806,16 +1048,303 @@ const M = {
       [1, {}, {}],
     ],
   },
+  /* made only when somebody plays them: install(G, P, name) */
+  disco: DISCO,
+  robot: ROBOT,
+  floss: FLOSS,
+  air_guitar: AIR_GUITAR,
+  flex: FLEX,
+  sprinkler: SPRINKLER,
+  star_jumps: STAR_JUMPS,
+  running_man: RUNNING_MAN,
 };
-export const EMOTES = Object.keys(M).filter(k => !k.startsWith('drive_') && k !== 'dance_set' && k !== 'rock_set');
-const ALLC = Object.keys(M);
+// moves with real footwork: key poses in seconds, the knees follow the feet (see gnmoves.js)
+const sky = side => ({
+  ['shoulder' + side]: [0, 0, side === 'L' ? 14 : -14],
+  ['upper_arm' + side]: [-150, 0, side === 'L' ? -46 : 46],
+  ['forearm' + side]: [-4, 0, 0],
+});
+const low = side => ({
+  ['upper_arm' + side]: [-16, 0, side === 'L' ? 44 : -44],
+  ['forearm' + side]: [-14, 0, 0],
+});
+// points to the sky and down again, four times, rolls the hips, then jumps with both arms up
+const VICTORY = (() => {
+  const left = {
+      hip: [0.036, -0.016, 0],
+      hips: [0, 8, -6],
+      spine: [2, 6, 9],
+      head: [-6, 8, -4],
+      ftL: [0.03, 0, 0, 0, 10],
+      ftR: [-0.02, 0, 0.004, 24, 4],
+      ...sky('L'),
+      ...low('R'),
+    },
+    across = {
+      hip: [0.01, -0.034, 0],
+      spine: [7, -4, 0],
+      head: [4, -6, 2],
+      ftL: [0.03, 0, 0, 0, 10],
+      ftR: [-0.02, 0, 0, 10, 4],
+      upper_armL: [-58, -22, 0],
+      forearmL: [-48, 0, 0],
+      upper_armR: [6, 0, -24],
+      forearmR: [-34, 0, 0],
+    },
+    roll = side => ({
+      hip: [0.034 * side, -0.026, 0],
+      hips: [0, 14 * side, 7 * side],
+      spine: [3, -10 * side, -9 * side],
+      head: [-3, -5 * side, 5 * side],
+      ftL: [0.026, 0, 0, side > 0 ? 0 : 16, 8],
+      ftR: [-0.026, 0, 0, side > 0 ? 16 : 0, 8],
+      upper_armL: [-52 - 10 * side, 0, 28],
+      upper_armR: [-52 + 10 * side, 0, -28],
+      forearmL: [-88, 0, 0],
+      forearmR: [-88, 0, 0],
+    }),
+    up = { ...sky('L'), ...sky('R') };
+  return {
+    sec: 3.5,
+    hops: [[2.56, 2.88, 0.09]],
+    k: [
+      [0, {}],
+      [0.16, across],
+      [0.38, left],
+      [0.56, across],
+      [0.78, left],
+      [0.98, mirrorMove(across)],
+      [1.2, mirrorMove(left)],
+      [1.38, mirrorMove(across)],
+      [1.6, mirrorMove(left)],
+      [1.84, roll(1)],
+      [2.06, roll(-1)],
+      [2.26, roll(1)],
+      [
+        2.44,
+        {
+          hip: [0, -0.046, 0],
+          spine: [13, 0, 0],
+          head: [-8, 0, 0],
+          upper_armL: [30, 0, 18],
+          upper_armR: [30, 0, -18],
+          forearmL: [-40, 0, 0],
+          forearmR: [-40, 0, 0],
+        },
+      ],
+      [
+        2.56,
+        {
+          hip: [0, 0.01, 0],
+          ftL: [0, 0, 0, 26],
+          ftR: [0, 0, 0, 26],
+          ...up,
+          upper_armL: [-104, 0, -26],
+          upper_armR: [-104, 0, 26],
+        },
+      ],
+      [
+        2.72,
+        { ...up, spine: [-6, 0, 0], head: [-10, 0, 0], ftL: [0.03, 0.01, -0.03, 30], ftR: [-0.03, 0.01, -0.03, 30] },
+      ],
+      [2.88, { hip: [0, 0.006, 0], ftL: [0.03, 0, 0, 24], ftR: [-0.03, 0, 0, 24], ...up }],
+      [3.0, { hip: [0, -0.034, 0], spine: [5, 0, 0], ftL: [0.03, 0, 0], ftR: [-0.03, 0, 0], ...up }],
+      [3.2, { hip: [0, -0.004, 0], head: [-8, 0, 4], ftL: [0.03, 0, 0], ftR: [-0.03, 0, 0], ...up }],
+      [3.5, {}],
+    ],
+  };
+})();
+// winds up, turns once on the ball of one foot with the arms held in, and opens them at the end
+const SPIN = (() => {
+  const turning = {
+    hip: [0, 0.012, 0],
+    ftL: [-0.06, 0, 0, 30],
+    ftR: [0.04, 0.075, 0.02, 34],
+    upper_armL: [-58, 0, 6],
+    upper_armR: [-58, 0, -6],
+    forearmL: [-96, 34, 0],
+    forearmR: [-96, -34, 0],
+    head: [-4, 0, 0],
+  };
+  const open = { ...sky('L'), ...sky('R') };
+  return {
+    sec: 2,
+    k: [
+      [0, {}],
+      [
+        0.3,
+        {
+          hip: [0, -0.036, 0],
+          hips: [0, -16, 0],
+          spine: [6, -22, 0],
+          head: [0, 26, 0],
+          ftR: [-0.02, 0, 0, 0, 14],
+          upper_armL: [-62, -34, 0],
+          forearmL: [-60, 0, 0],
+          upper_armR: [18, 0, -62],
+          forearmR: [-20, 0, 0],
+        },
+      ],
+      [0.46, { ...turning, yaw: [34], upper_armL: [-40, 0, 46], upper_armR: [-40, 0, -40], head: [-2, 14, 0] }],
+      [0.68, { ...turning, yaw: [170] }],
+      [0.9, { ...turning, yaw: [302] }],
+      [
+        1.08,
+        {
+          yaw: [366],
+          hip: [0, -0.03, 0],
+          spine: [4, 6, 0],
+          ftL: [0, 0, 0, 8],
+          ftR: [-0.024, 0, 0, 0, 10],
+          ...low('L'),
+          ...low('R'),
+        },
+      ],
+      [
+        1.26,
+        { yaw: [360], hip: [0, 0.004, 0], spine: [-5, 0, 0], head: [-9, 0, 5], ftR: [-0.024, 0, 0, 0, 10], ...open },
+      ],
+      [1.54, { yaw: [360], hip: [0, 0, 0], spine: [-4, 0, 0], head: [-8, 0, 6], ftR: [-0.024, 0, 0, 0, 10], ...open }],
+      [2, { yaw: [360] }],
+    ],
+  };
+})();
+// one foot slides back, a hand crosses the heart, the other sweeps out, and the bow keeps sinking a little while it lasts
+const BOW = (() => {
+  const back = { ftR: [-0.012, 0, -0.07, 20, 16] },
+    heart = { upper_armR: [-56, 14, -4], forearmR: [-86, 44, 0] },
+    down = (n, sweep) => ({
+      ...back,
+      ...heart,
+      hip: [0.008, -0.018 - 0.006 * n, -0.03],
+      hips: [8 + n, 0, 0],
+      spine: [21 + 4 * n, 0, 0],
+      chest: [9 + 2 * n, 0, 0],
+      neck: [5, 0, 0],
+      head: [4 + 2 * n, 0, 0],
+      upper_armL: [24, 0, sweep],
+      forearmL: [-12, 0, 0],
+    });
+  return {
+    sec: 2.6,
+    k: [
+      [0, {}],
+      [
+        0.34,
+        {
+          ...back,
+          hip: [0.012, -0.004, -0.012],
+          spine: [-6, 0, 0],
+          head: [-8, 0, 0],
+          upper_armR: [-40, 0, -52],
+          forearmR: [-40, 0, 0],
+          upper_armL: [-30, 0, 60],
+        },
+      ],
+      [0.88, down(0, 58)],
+      [1.45, down(1, 66)],
+      [
+        2.0,
+        { ...back, ...heart, hip: [0.01, -0.004, -0.014], spine: [-3, 0, 0], head: [-6, 0, 5], upper_armL: [0, 0, 26] },
+      ],
+      [2.6, {}],
+    ],
+  };
+})();
+// one foot stands on its toes while the other slides back flat, then the heels swap; ends on tiptoe with a hand up
+const MOONWALK = (() => {
+  const step = 0.06,
+    first = 0.24,
+    beat = 0.48,
+    steps = 6,
+    k = [[0, {}]];
+  for (let j = 0; j < steps; j++) {
+    const z = -step * j,
+      left = j % 2 === 0,
+      pose = moved => ({
+        hip: [0, -0.014, z - step * moved],
+        spine: [6, left ? 3 : -3, 0],
+        head: [2 + 5 * moved, 0, 0],
+        [left ? 'ftL' : 'ftR']: [0, 0, z - step / 2, 38],
+        [left ? 'ftR' : 'ftL']: [0, 0, z + step / 2 - 2 * step * moved, 0],
+        upper_armL: [left ? 14 : -16, 0, 10],
+        upper_armR: [left ? -16 : 14, 0, -10],
+        forearmL: [-42, 0, 0],
+        forearmR: [-42, 0, 0],
+      });
+    k.push([first + beat * j, pose(0)], [first + beat * (j + 0.42), pose(0.5)], [first + beat * (j + 0.84), pose(1)]);
+  }
+  const end = first + beat * steps,
+    z = -step * steps,
+    toes = (heel, up) => ({
+      hip: [0, up, z],
+      ftL: [0, 0, z, heel],
+      ftR: [0, 0, z, heel],
+      upper_armR: [-128, -30, 0],
+      forearmR: [-34, 0, 0],
+      upper_armL: [12, 0, 26],
+      forearmL: [-20, 0, 0],
+      spine: [-5, 0, 0],
+      head: [6, 0, -7],
+    });
+  k.push(
+    [end + 0.14, { ...toes(20, -0.02), upper_armR: [-60, -14, 0], forearmR: [-60, 0, 0] }],
+    [end + 0.42, toes(46, 0.012)],
+    [end + 0.8, toes(50, 0.014)],
+    [
+      end + 1.02,
+      {
+        hip: [0, -0.04, z],
+        ftL: [0, 0, z],
+        ftR: [0, 0, z],
+        spine: [12, 0, 0],
+        upper_armL: [30, 0, 12],
+        upper_armR: [30, 0, -12],
+      },
+    ],
+    [
+      end + 1.14,
+      {
+        hip: [0, 0.01, z],
+        ftL: [0, 0, z, 26],
+        ftR: [0, 0, z, 26],
+        upper_armL: [-30, 0, 24],
+        upper_armR: [-30, 0, -24],
+      },
+    ],
+    [
+      end + 1.46,
+      {
+        hip: [0, 0.004, 0],
+        ftL: [0, 0, 0, 14],
+        ftR: [0, 0, 0, 14],
+        upper_armL: [-24, 0, 34],
+        upper_armR: [-24, 0, -34],
+      },
+    ],
+    [end + 1.58, { hip: [0, -0.034, 0], spine: [7, 0, 0], upper_armL: [-6, 0, 26], upper_armR: [-6, 0, -26] }],
+    [end + 1.95, {}],
+  );
+  return { sec: +(end + 1.95).toFixed(2), hops: [[end + 1.14, end + 1.46, 0.07]], k };
+})();
+const STEPS = { victory_dance: VICTORY, spin: SPIN, bow: BOW, moonwalk: MOONWALK };
+export const EMOTES = [
+  ...new Set([
+    ...['victory_dance', 'happy_jump', 'spin', 'bow', 'moonwalk', 'funny_flop', 'shrug'],
+    ...Object.keys(M).filter(k => !k.startsWith('drive_') && k !== 'dance_set' && k !== 'rock_set'),
+  ]),
+];
+const ALLC = Object.keys(M).filter(k => typeof M[k] !== 'function');
 const ease = t => t * t * (3 - 2 * t);
 const REST0 = {};
 export const CSW = { out: 1, up: 0, fwd: 1 };
-export function install(G, P) {
+export function install(G, P, only) {
   const T = G.T,
-    idle = G.clip('idle');
-  if (!idle || ALLC.every(n => G.clip(n))) return;
+    idle = G.clip('idle'),
+    wanted = only ? [only].filter(n => M[n]) : ALLC;
+  if (!idle) return;
+  for (const n in STEPS) if ((!only || only === n) && !G.clip(n)) addMove(G, P, n, STEPS[n]);
+  if (wanted.every(n => G.clip(n))) return;
   const base = {},
     hipsT0 = new T.Vector3();
   for (const tr of idle.tracks) {
@@ -880,9 +1409,9 @@ export function install(G, P) {
       w = W[n];
     return (base[n] || P.bones[n].quaternion).clone().multiply(w.clone().invert().multiply(q).multiply(w));
   };
-  for (const name of ALLC) {
+  for (const name of wanted) {
     if (G.clip(name)) continue;
-    const m = M[name],
+    const m = typeof M[name] === 'function' ? M[name]() : M[name],
       fps = 30,
       N = Math.round(m.sec * fps),
       times = [],

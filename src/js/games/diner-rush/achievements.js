@@ -97,58 +97,54 @@ const achToast = got => {
 };
 
 /* after each shift */
-{
-  const d1 = window.dnDone;
-  window.dnDone = (g, dn, S) => {
-    {
-      const P0 = dnProg();
-      if (g13(P0)) save(P0);
+
+window.dnSaveAchievements = (g, dn, S) => {
+  {
+    const P0 = dnProg();
+    if (g13(P0)) save(P0);
+  }
+  window.dnSaveStyles(g, dn, S);
+  try {
+    achReg();
+    const P = dnProg(),
+      cf = S.cfg,
+      st = starsOf(cf, S.score),
+      solo = dn.mode === 'solo';
+    if (solo) gate(P);
+    if (solo) {
+      const a = ((P.ad = P.ad || {})[cf.r] = P.ad[cf.r] || { h: [], e: 0 });
+      a.h = (a.h || []).concat(st > 0 ? 1 : 0).slice(-5);
+      const fails = a.h.filter(x => !x).length;
+      if (st === 0 && fails >= 3) a.e = Math.min(0.08, Math.round((a.e + 0.02) * 100) / 100);
+      else if (st > 0) a.e = Math.max(0, Math.round((a.e - 0.02) * 100) / 100);
     }
-    d1(g, dn, S);
+    let bonus = 0;
+    if (S.bg) {
+      if (!S.left) {
+        P.sb = (P.sb || 0) + 2;
+        bonus = 1;
+      }
+      P.s3 = 0;
+    } else P.s3 = solo && st === 3 ? (P.s3 || 0) + 1 : solo ? 0 : P.s3 || 0;
+    const s = (P.st13 = P.st13 || {});
+    s.sv = Math.max(s.sv || 0, S.served || 0);
+    if (!S.left && st > 0) s.nw = (s.nw || 0) + 1;
+    if (!S.left && st === 3) s.pf = (s.pf || 0) + 1;
+    const got = achGive(P);
+    if (got.length && DNUI.res) DNUI.res.rw = 1;
+    save(P);
+    if (bonus) {
+      toast('Bonus goal done: +2 stars to spend!');
+    }
+    setTimeout(() => achToast(got), bonus ? 2200 : 0);
+  } catch (e) {
     try {
-      achReg();
-      const P = dnProg(),
-        cf = S.cfg,
-        st = starsOf(cf, S.score),
-        solo = dn.mode === 'solo',
-        R = DNUI.res || {};
-      if (solo) gate(P);
-      if (solo) {
-        const a = ((P.ad = P.ad || {})[cf.r] = P.ad[cf.r] || { h: [], e: 0 });
-        a.h = (a.h || []).concat(st > 0 ? 1 : 0).slice(-5);
-        const fails = a.h.filter(x => !x).length;
-        if (st === 0 && fails >= 3) a.e = Math.min(0.08, Math.round((a.e + 0.02) * 100) / 100);
-        else if (st > 0) a.e = Math.max(0, Math.round((a.e - 0.02) * 100) / 100);
-      }
-      let bonus = 0;
-      if (S.bg) {
-        if (!S.left) {
-          P.sb = (P.sb || 0) + 2;
-          bonus = 1;
-          R.bg13 = 1;
-        }
-        P.s3 = 0;
-      } else P.s3 = solo && st === 3 ? (P.s3 || 0) + 1 : solo ? 0 : P.s3 || 0;
-      const s = (P.st13 = P.st13 || {});
-      s.sv = Math.max(s.sv || 0, S.served || 0);
-      if (!S.left && st > 0) s.nw = (s.nw || 0) + 1;
-      if (!S.left && st === 3) s.pf = (s.pf || 0) + 1;
-      const got = achGive(P);
-      if (got.length && DNUI.res) DNUI.res.rw = 1;
-      save(P);
-      if (bonus) {
-        toast('Bonus goal done: +2 stars to spend!');
-      }
-      setTimeout(() => achToast(got), bonus ? 2200 : 0);
+      console.warn('dn13', e);
     } catch (e) {
-      try {
-        console.warn('dn13', e);
-      } catch (e) {
-        report(e);
-      }
+      report(e);
     }
-  };
-}
+  }
+};
 
 /* level list: stars, the next restaurant's star goal, new guests */
 const starBar = P => {

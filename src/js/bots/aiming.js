@@ -560,12 +560,11 @@
   };
 
   /*
-   * Hoops: the bot plays its round after yours and lands just under (Easy), near (Medium) or over
-   * (Hard) your round. Its shots are real
+   * Hoops: the bot plays its rounds after yours. It has a good or a bad day (VB.next): you win about 3
+   * of 4 games on Easy, half on Medium and 1 of 3 on Hard. Its shots are real
    *    shots with the game's ball physics, so the side-by-side replay shows it shooting and the score
    *    matches the swishes.
    */
-  const HBF = { easy: [0.5, 0.85], med: [0.8, 1.18], hard: [1.05, 1.4] };
   const hbMakes = (g, sh) => {
     try {
       const b = hbBall(sh, sh.t / 1000, me);
@@ -613,17 +612,15 @@
     think: 1500,
     noCands: true,
     also: g => !!g.hv && hbCan(g, me),
-    pick(g, c, lv) {
+    pick(g, c, lv, S) {
       if (!g.hv || !hbCan(g, me)) return null;
       const o = other(me),
         k = hbDone(g, me),
         theirs = (hbR(g)[o] || [])[k];
       if (!theirs) return null;
-      const f = HBF[lv] || HBF.med,
-        want = Math.max(
-          0,
-          Math.round((theirs.s || 0) * (f[0] + Math.random() * (f[1] - f[0])) + (lv === 'hard' ? 1 : 0)),
-        ),
+      S.day = S.day || VB.next(lv);
+      const x = theirs.s * S.day * (0.96 + Math.random() * 0.08),
+        want = Math.max(0, S.day < 1 ? Math.floor(x) : Math.ceil(x)),
         R = hbRound(g, want);
       return {
         fn: async gg => {

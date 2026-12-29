@@ -89,7 +89,7 @@ Z.goal = function (S, t, how) {
   S.shot = null;
   S.tg = null;
 };
-Z.fullTime = function (S) {
+Z.endMatch = function (S) {
   const a = S.M.sc[0],
     b = S.M.sc[1];
   if (a === b && (S.live || S.tv || S.cfg.ko) && !S.pens) {

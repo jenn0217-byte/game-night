@@ -14,14 +14,6 @@ arcDefine('roadhop', {
 (() => {
   const R = ARC.roadhop;
   if (!R) return;
-
-  R.rules = [
-    'Farthest hop wins',
-    'Tap to hop forward, swipe left or right to step sideways.',
-    'Cars and trucks get faster the farther you go.',
-    'In rivers, hop onto logs or lily pads. The water is deadly.',
-    'Stand still too long and it’s over.',
-  ];
 })();
 /* Road Hop: Crossy Road, real 3D blocks */
 (() => {
@@ -38,7 +30,7 @@ arcDefine('roadhop', {
     SP = Math.sin(PH),
     CP = Math.cos(PH);
   const IN = 4,
-    WD = 13; /* playable columns -IN..IN, world drawn -WD..WD */
+    WD = 13; // playable columns -IN..IN, world drawn -WD..WD
   const G = {
     grass: ['#AAE861', '#B4EF69'],
     gfront: '#7FB43F',
@@ -391,14 +383,16 @@ arcDefine('roadhop', {
         );
     if (b === 1 && y >= 0) {
       if (v < 0.3) {
-        /* parasol */ box(c, S, x - 0.04, y + 0.46, z, x + 0.04, y + 0.54, z + 0.85, '#F4F4F4');
+        // parasol
+        box(c, S, x - 0.04, y + 0.46, z, x + 0.04, y + 0.54, z + 0.85, '#F4F4F4');
         const a = v < 0.15 ? '#FF6FA8' : '#3DB7E0';
         T(0.42, 0.75, 0.86, a);
         T(0.27, 0.86, 0.96, '#FFFFFF');
         T(0.13, 0.96, 1.05, a);
         return;
       }
-      /* palm */ const k = 0.22 + h * 0.24;
+      // palm
+      const k = 0.22 + h * 0.24;
       for (let i = 0; i < 3; i++)
         box(
           c,
@@ -424,7 +418,8 @@ arcDefine('roadhop', {
       return;
     }
     if (b === 3 && y >= 0 && v < 0.34) {
-      /* street lamp */ box(c, S, x - 0.07, y + 0.43, z, x + 0.07, y + 0.57, z + 1.35, '#2B2E55');
+      // street lamp
+      box(c, S, x - 0.07, y + 0.43, z, x + 0.07, y + 0.57, z + 1.35, '#2B2E55');
       const p = P(S, x, y + 0.5, z + 1.5),
         g = c.createRadialGradient(p[0], p[1], 0.5, p[0], p[1], K * 0.95);
       g.addColorStop(0, 'rgba(255,236,170,.6)');
@@ -438,7 +433,8 @@ arcDefine('roadhop', {
     box(c, S, x - 0.11, y + 0.39, z, x + 0.11, y + 0.61, z + 0.4, b === 3 ? '#3B2F5E' : '#7A5240');
     const top = b === 2 ? 0.78 + h * 0.12 : 0.4 + (0.45 + h * 0.32) * lo;
     if (b === 0 && v > 0.62) {
-      /* pine */ const a = '#3FAE62';
+      // pine
+      const a = '#3FAE62';
       T(0.4, 0.32, 0.32 + (top - 0.3) * 0.45, a);
       T(0.3, 0.32 + (top - 0.3) * 0.45, 0.32 + (top - 0.3) * 0.85, a, 1.07);
       T(0.18, 0.32 + (top - 0.3) * 0.85, 0.32 + (top - 0.3) * 1.25, a, 1.14);
@@ -478,7 +474,8 @@ arcDefine('roadhop', {
         box(c, S, x + dx - 0.05, y + 0.12, z + dz, x + dx + 0.05, y + 0.15, z + dz + 0.1, '#F0483E');
   }
   function coin(c, S, x, y, t) {
-    /* a star, five make a bubble */ const p = P(S, x, y + 0.5, 0.5 + Math.sin(t / 260 + x) * 0.06),
+    // a star, five make a bubble
+    const p = P(S, x, y + 0.5, 0.5 + Math.sin(t / 260 + x) * 0.06),
       q = P(S, x, y + 0.5, 0.12),
       r = 3.6,
       im = window.arcadePicture && arcadePicture('wk_gstar');
@@ -923,7 +920,10 @@ arcDefine('roadhop', {
           ['s', 'idle', 0.4],
           ['h', 'run', 0.2],
         ]) {
-          const im = G3.snapshot({ c3: G3.look(JSON.parse(k)) }, { w: 260, h: 280, anim: an, t: tt, yaw: RHV[f] });
+          const im = await G3.snapshotSoon(
+            { c3: G3.look(JSON.parse(k)) },
+            { w: 260, h: 280, anim: an, t: tt, yaw: RHV[f] },
+          );
           o[n + f] = im;
           KeptPictures.put(k, 'rh' + n + f, im);
           await new Promise(r => setTimeout(r, 20));

@@ -250,7 +250,7 @@
       if (!tr) continue;
       const el = nd.parentElement;
       if (!el || !el.offsetParent) continue;
-      if (window.L && L.state && L.state.pub && L.state.pub.phase === 'setup') continue; /* start card words */
+      if (window.L && L.state && L.state.pub && L.state.pub.phase === 'setup') continue; // start card words
       const key = s.trim();
       cur.add(key);
       if (!seen.has(key) && !fired) {
@@ -292,7 +292,7 @@
     if (typeof t !== 'string' || t.length < 3 || t.length > 60) return;
     const tr = tierOf(t);
     if (!tr) return;
-    if (t === 'TIMBER!' && window.L && L.state && L.state.key === 'snowman') return; /* a fall is not a win */
+    if (t === 'TIMBER!' && window.L && L.state && L.state.key === 'snowman') return; // a fall is not a win
     const c = ctx.canvas;
     if (!c || !c.isConnected || c.width < 300 || c.id === 'impfx') return;
     const now = performance.now(),

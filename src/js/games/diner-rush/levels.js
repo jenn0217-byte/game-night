@@ -52,7 +52,7 @@ const REST = [
   },
 ];
 const NLV = 60;
-window.dinerRestaurant = S => REST[(S.cfg && S.cfg.r) || 0];
+window.dinerPlainRestaurant = S => REST[(S.cfg && S.cfg.r) || 0];
 /* sideways phone: stretch the canvas over the whole screen; upright phone: put it back the way the app made it */
 window.dinerFitScreen = (c, G) => {
   const cv = c.canvas,
@@ -277,7 +277,7 @@ const dnProg = () => {
     return {};
   }
 };
-window.dinerLoad = F =>
+window.dinerTrayLoad = F =>
   (F.order ? F.order.length : 0) + (F.hand ? F.hand.length : 0) + (F.dish || 0) + (F.drink ? 1 : 0) + (F.hc ? 1 : 0);
 window.dinerTrayRoom = (S, F) => 2 + (((F && F.up) || S.up || {}).tray || 0);
 window.dinerHandsFull = (S, F) => {
@@ -303,7 +303,7 @@ const mkF = (k, who) => ({
   face: 1,
 });
 const FCOL = ['#FF4F9A', '#3E8BFF'];
-D.init = function (S, seed, dn0) {
+D.initShift = function (S, seed, dn0) {
   const dn = dn0 || (ARS && ARS.dn) || null,
     cf = dnCfg(dn),
     co = !!(dn && dn.mode === 'co'),

@@ -12,19 +12,13 @@
       return '#1F6BFF';
     }
   };
-  D.blurb = 'Ten pitches. Most home runs wins.';
-  try {
-    G.derby.blurb = D.blurb;
-  } catch (e) {
-    report(e);
-  }
   D.how =
-    'Swipe across the screen to swing as the ball reaches the plate. Swipe up and fast for more distance. Perfect timing is a home run. From pitch 4, hit it toward the 2X sign for double feet. Ten pitches; home-run feet add up.';
+    'Hold the button to load up. Let go to swing when the ball reaches the plate. Early goes left, late goes right. Ten pitches, most home runs wins.';
   D.rules = [
-    'Most home-run feet wins',
-    'Swipe to swing as the ball reaches the plate. Swipe up and fast to hit it farther',
-    'PERFECT is a home run. A bit early pulls it to left field, a bit late pushes it to right field',
-    'The first 3 pitches are slow and straight. Changeups and curves only show up after pitch 5 (the pitch name shows bottom right)',
+    'Most home runs wins',
+    'Hold the button to load up. Let go to swing when the ball reaches the plate.',
+    'Early goes left, late goes right.',
+    'You get ten pitches. Watch the pitch name: a changeup is slow, a fastball is quick and a curveball bends.',
   ];
   D.hud = undefined;
   D.init = function (S) {
@@ -71,12 +65,8 @@
     const t0 = a.m != null ? a.m : a.t,
       loft = Math.max(-1, Math.min(1, -dy / d)),
       spd = Math.min(1, d / Math.max(0.02, S.t - t0) / 260);
-    /* judge timing from when the swipe started moving (plus a beat for the bat), not from when it crossed the trigger distance */ D.swing(
-      S,
-      loft,
-      spd,
-      Math.max(0, S.t - (t0 + 0.03)),
-    );
+    // judge timing from when the swipe started moving (plus a beat for the bat), not from when it crossed the trigger distance
+    D.swing(S, loft, spd, Math.max(0, S.t - (t0 + 0.03)));
   };
   D.up = function (S, p) {
     if (S.sw0 && S.pitch && !S.pitch.swung && !S.hit) S.fb = { txt: 'Swipe to swing', t: S.t, col: '#FFD60A' };
@@ -172,7 +162,8 @@
         return;
       }
     }
-    /* hit-stop: freeze a beat on contact so the crack lands */ if (S.hs > 0) {
+    // hit-stop: freeze a beat on contact so the crack lands
+    if (S.hs > 0) {
       S.hs -= dt;
       return;
     }
@@ -1259,7 +1250,8 @@
       RUN,
     );
     if (!S.n && !S.hit && !(P && P.swung) && (!P || P.wu > 0 || P.t < P.dur * 0.6)) {
-      /* first pitch only: a clear coach card with a moving swipe arrow */ const yy = H * 0.945,
+      // first pitch only: a clear coach card with a moving swipe arrow
+      const yy = H * 0.945,
         tt = (performance.now() % 1300) / 1300,
         ax = 28 + tt * 44;
       c.save();
@@ -1311,7 +1303,7 @@
       WII.bigText(c, 'FOUL BALL', 50, H * 0.3, 9, '#FFFFFF', '#9BB4D6');
   }
 
-  D.draw = function (c, S, t) {
+  D.drawPark = function (c, S, t) {
     const H = S.H;
     const sk = S.shk && S.t - S.shk.t < 0.18 ? S.shk.a * (1 - (S.t - S.shk.t) / 0.18) : 0;
     if (sk) {
@@ -1351,9 +1343,9 @@
 (() => {
   const D = ARC.derby;
   if (!D) return;
-  const d0 = D.draw;
+
   D.draw = function (c, S, t) {
-    d0.call(this, c, S, t);
+    D.drawPark(c, S, t);
     const F = S.cfx;
     if (!F || !F.xy || S.t - F.t > 0.24) return;
     const k = (S.t - F.t) / 0.24,

@@ -3,13 +3,6 @@
 (() => {
   const Q = ARC.qb;
   if (!Q) return;
-  Q.rules = [
-    'Most points wins',
-    'Drag back anywhere and let go to throw (like a slingshot). The dotted line shows where it lands.',
-    'Catches score the yards gained, plus the run after the catch.',
-    'A touchdown is +50 and starts a new drive.',
-    'Hold it too long and you get sacked. 8 throws.',
-  ];
   const ROUTES = [
     [[16, 0]],
     [

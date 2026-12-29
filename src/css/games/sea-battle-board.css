@@ -154,9 +154,9 @@
   bottom: 56px;
 }
 .sb-start {
-  background: #ff2b2b;
+  background: #c93a80;
   color: #fff;
-  box-shadow: 0 3px 0 #b3121b;
+  box-shadow: 0 3px 0 #96225a;
   letter-spacing: 0.06em;
 }
 :where(.hv-seamain):not(#_) #view {

@@ -28,14 +28,8 @@
       return null;
     }
   })();
-  X.blurb = 'Three rounds. Jab, dodge, block, knock them down.';
-  try {
-    G.boxing.blurb = X.blurb;
-  } catch (e) {
-    report(e);
-  }
   X.how =
-    'Tap the left half to jab with your left glove, the right half for your right. Swipe up for an uppercut, or up and to the side for a hook that curls around his guard. Hold your finger still to keep your guard up. When his glove glows, swipe the way the arrow points to dodge, then hit him while he is open. Three rounds; knock him down three times for a KO.';
+    'Tap the left or right glove to jab. Swipe up for an uppercut, sideways for a hook. Hold both to guard. Tap an arrow to dodge, then punch right away for a counter. Three rounds. Three knockdowns end the fight.';
   X.rules = [
     'Highest score wins. You each fight the same computer boxer for 3 rounds.',
     'Every punch that lands is 1 point, every knockdown is 50, winning the fight is 100.',
@@ -292,7 +286,7 @@
         gnFx('swish', { vol: 0.5 });
       } else if (S.guard) {
         S.hp -= 1;
-        S.blkT = S.t;
+
         S.cheerT = 0;
         say(S, 'BLOCKED!', '#7FE3FF');
         gnFx('tok', { pitch: 0.8, vol: 0.5 });

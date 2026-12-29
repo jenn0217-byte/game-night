@@ -1284,3 +1284,39 @@ html.dark .bgsq {
   border-radius: 14px;
   padding: 12px;
 }
+/* an arcade run that goes on after a refresh waits behind this */
+.arcback {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 240, 246, 0.72);
+  color: #2a2d3a;
+  text-align: center;
+}
+.arcback > div {
+  display: grid;
+  gap: 8px;
+  max-width: 300px;
+  margin: 16px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(42, 32, 53, 0.18);
+}
+.arcback b {
+  font: 700 26px var(--display);
+}
+.arcback span {
+  font:
+    700 16px Nunito,
+    sans-serif;
+}
+.arcback .btn {
+  margin-top: 8px;
+}
+.arcback i {
+  font: 700 120px var(--display);
+  color: #e0317d;
+}

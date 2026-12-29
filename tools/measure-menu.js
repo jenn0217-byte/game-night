@@ -3,7 +3,9 @@
 // to tools/build/used-later.json. Run it after larger changes; the app works with an old list too, it only
 // starts a little slower.
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'),
+  os = require('os'),
+  path = require('path');
 const { build } = require('./build');
 const { functionsIn, SMALLEST } = require('./build/later');
 const { fingerprint, rules } = require('./build/css-rules');
@@ -12,60 +14,131 @@ const { start } = require('../tests/helpers/app');
 const LIST = path.join(__dirname, 'build/used-later.json');
 
 /* selectors as the page can look them up: without :hover, ::before and the like */
-const lookups = rule => rule.slice(0, rule.indexOf('{')).replace(/::?(before|after|hover|active|focus|focus-visible|focus-within|disabled|checked|placeholder|selection|-webkit-[\w-]+|-moz-[\w-]+|first-letter|marker|backdrop)(\([^)]*\))?/g, '') || '*';
+const lookups = rule =>
+  rule
+    .slice(0, rule.indexOf('{'))
+    .replace(
+      /::?(before|after|hover|active|focus|focus-visible|focus-within|disabled|checked|placeholder|selection|-webkit-[\w-]+|-moz-[\w-]+|first-letter|marker|backdrop)(\([^)]*\))?/g,
+      '',
+    ) || '*';
 
 function styleRules(page) {
   const all = [];
   for (const [, css] of page.matchAll(/<style[^>]*>([^]*?)<\/style>/g))
     for (const rule of rules(css)) {
-      if (/^@(media|supports)/.test(rule)) rules(rule.slice(rule.indexOf('{') + 1, -1)).forEach(inner => all.push(inner));
+      if (/^@(media|supports)/.test(rule))
+        rules(rule.slice(rule.indexOf('{') + 1, -1)).forEach(inner => all.push(inner));
       else if (rule[0] !== '@') all.push(rule);
     }
   return [...new Set(all)];
 }
 
 /* games to list on Home: my turn, theirs, and a finished one */
-const addGames = page => page.evaluate(() => {
-  const game = { type: 'ttt', status: 'active', winner: null, by: 'p1', createdAt: Date.now(), updatedAt: Date.now(), b: '.........', x: 'p1', turn: 'p1', series: { n: 1, w: { p1: 0, p2: 0 } } };
-  const add = (id, change) => window.firebase.firestore().doc(`gn/testroom1234/games/${id}`).set({ ...game, ...change });
-  return Promise.all([add('mine', {}), add('theirs', { turn: 'p2' }), add('over', { status: 'done', winner: 'p1' })]);
-});
+const addGames = page =>
+  page.evaluate(() => {
+    const game = {
+      type: 'ttt',
+      status: 'active',
+      winner: null,
+      by: 'p1',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      b: '.........',
+      x: 'p1',
+      turn: 'p1',
+      series: { n: 1, w: { p1: 0, p2: 0 } },
+    };
+    const add = (id, change) =>
+      window.firebase
+        .firestore()
+        .doc(`gn/testroom1234/games/${id}`)
+        .set({ ...game, ...change });
+    return Promise.all([add('mine', {}), add('theirs', { turn: 'p2' }), add('over', { status: 'done', winner: 'p1' })]);
+  });
 
 async function walkTheMenu(page, look) {
-  const tap = async selector => { await page.locator(selector).last().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(900); await look() };
-  const close = async () => { await page.evaluate(() => { const b = document.querySelector('#modal [data-act=close]'); if (b) b.click() }); await page.waitForTimeout(400) };
-  await look(); await page.waitForTimeout(2500); await look(); // first while the pictures of the characters are still being drawn
-  await addGames(page); await page.waitForTimeout(900); await look();
+  const tap = async selector => {
+    await page
+      .locator(selector)
+      .last()
+      .click({ timeout: 3000 })
+      .catch(() => {});
+    await page.waitForTimeout(900);
+    await look();
+  };
+  const close = async () => {
+    await page.evaluate(() => {
+      const b = document.querySelector('#modal [data-act=close]');
+      if (b) b.click();
+    });
+    await page.waitForTimeout(400);
+  };
+  await look();
+  await page.waitForTimeout(2500);
+  await look(); // first while the pictures of the characters are still being drawn
+  await addGames(page);
+  await page.waitForTimeout(900);
+  await look();
   for (const tab of ['new', 'stats', 'play']) await tap(`[data-act=tab][data-t=${tab}]:visible`);
   await tap('[data-act=tab][data-t=new]:visible');
-  await tap('.t3:visible'); await close();
-  await page.fill('#hsearch', 'bow').catch(() => {}); await look();
+  await tap('.t3:visible');
+  await close();
+  await page.fill('#hsearch', 'bow').catch(() => {});
+  await look();
   await tap('[data-act=tab][data-t=play]:visible');
-  await tap('[data-act=settings]:visible'); await close();
+  await tap('[data-act=settings]:visible');
+  await close();
 }
 
 /* what a phone says before the app starts: alerts could be asked for; on a new phone nobody has played yet */
-const askable = () => { Object.defineProperty(window.Notification, 'permission', { get: () => 'default' }) };
-const newPhone = () => { if (window.top === window && location.protocol !== 'about:') localStorage.clear() };
+const askable = () => {
+  Object.defineProperty(window.Notification, 'permission', { get: () => 'default' });
+};
+const newPhone = () => {
+  if (window.top === window && location.protocol !== 'about:') localStorage.clear();
+};
 const VISITS = [
   { before: [askable], walk: walkTheMenu },
-  { before: [askable, newPhone], walk: async (page, look) => { for (let i = 0; i < 3; i++) { await page.waitForTimeout(1200); await look() } } },
+  {
+    before: [askable, newPhone],
+    walk: async (page, look) => {
+      for (let i = 0; i < 3; i++) {
+        await page.waitForTimeout(1200);
+        await look();
+      }
+    },
+  },
 ];
 
 /* runs in the page: which of these rules' selectors find something, in the light, in the dark and with larger words */
 function findAll(selectors) {
-  const root = document.documentElement.classList, was = root.value, hits = selectors.map(() => false);
+  const root = document.documentElement.classList,
+    was = root.value,
+    hits = selectors.map(() => false);
   for (const kind of ['', 'dark', 'gnbig']) {
-    root.value = was; if (kind) root.add(kind);
-    selectors.forEach((s, i) => { try { if (!hits[i]) hits[i] = !!document.querySelector(s) } catch (e) { hits[i] = true } });
+    root.value = was;
+    if (kind) root.add(kind);
+    selectors.forEach((s, i) => {
+      try {
+        if (!hits[i]) hits[i] = !!document.querySelector(s);
+      } catch (e) {
+        hits[i] = true;
+      }
+    });
   }
-  root.value = was; return hits;
+  root.value = was;
+  return hits;
 }
 
 async function measure() {
   const whole = await build({ split: false });
-  const copy = path.join(os.tmpdir(), 'lavi-whole.html'); fs.writeFileSync(copy, whole);
-  const app = await start(), wanted = styleRules(whole), selectors = wanted.map(lookups), seen = new Set(), ran = new Set();
+  const copy = path.join(os.tmpdir(), 'lavi-whole.html');
+  fs.writeFileSync(copy, whole);
+  const app = await start(),
+    wanted = styleRules(whole),
+    selectors = wanted.map(lookups),
+    seen = new Set(),
+    ran = new Set();
   const visit = async ({ before, walk }) => {
     const page = await app.open({
       file: copy,
@@ -75,7 +148,9 @@ async function measure() {
       },
     });
     await walk(page, async () => {
-      (await page.evaluate(findAll, selectors)).forEach((hit, i) => { if (hit) seen.add(wanted[i]) });
+      (await page.evaluate(findAll, selectors)).forEach((hit, i) => {
+        if (hit) seen.add(wanted[i]);
+      });
     });
     for (const script of await page.coverage.stopJSCoverage())
       for (const fn of script.functions || []) {
@@ -85,15 +160,28 @@ async function measure() {
         ran.add(text).add(text.slice(text.indexOf('('))); // for a method the browser counts its name too, functionsIn does not
       }
   };
-  try { await Promise.all(VISITS.map(visit)) } finally { await app.close(); fs.unlinkSync(copy) }
-  const js = new Set(), keep = new Set();
+  try {
+    await Promise.all(VISITS.map(visit));
+  } finally {
+    await app.close();
+    fs.unlinkSync(copy);
+  }
+  const js = new Set(),
+    keep = new Set();
   for (const [, code] of whole.matchAll(/<script>([^]*?)<\/script>/g))
-    for (const { text, print } of functionsIn(code)) if (text.length >= SMALLEST) (ran.has(text) ? keep : js).add(print);
+    for (const { text, print } of functionsIn(code))
+      if (text.length >= SMALLEST) (ran.has(text) ? keep : js).add(print);
   const css = wanted.filter(rule => !seen.has(rule)).map(fingerprint);
   return { js: [...js].filter(print => !keep.has(print)).sort(), css: [...new Set(css)].sort() };
 }
 
-measure().then(list => {
-  fs.writeFileSync(LIST, JSON.stringify(list, null, 1) + '\n');
-  console.log(`${list.js.length} functions and ${list.css.length} style rules can wait`);
-}, error => { console.error(error); process.exit(1) });
+measure().then(
+  list => {
+    fs.writeFileSync(LIST, JSON.stringify(list, null, 1) + '\n');
+    console.log(`${list.js.length} functions and ${list.css.length} style rules can wait`);
+  },
+  error => {
+    console.error(error);
+    process.exit(1);
+  },
+);

@@ -31,7 +31,8 @@
   function need() {
     if (document.getElementById('gnxs')) return false;
     if (document.getElementById('tv3d')) return false;
-    /* the 3D game has its own X */ if (ov()) return true;
+    // the 3D game has its own X
+    if (ov()) return true;
     if (!inGame()) return false;
     if (ui.modal) return false; // a sheet is open: it has its own close
     if (document.querySelector('body > .chres')) return false; // so has the win or loss card

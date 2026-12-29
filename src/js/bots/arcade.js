@@ -3,12 +3,12 @@
   const B = VB.B,
     pk = VB.pickR;
 
-  /* Simon Says: repeats the pattern with a per-step chance to slip (Easy 8%, Medium 3.5%, Hard 1%), then adds a colour */
+  /* Simon Says: repeats the pattern with a per-step chance to slip (Easy 8%, Medium 3.5%, Hard 1.8%), then adds a colour */
   B.simon = {
     think: 1400,
     noCands: true,
     pick(g, c, lv) {
-      const miss = { easy: 0.08, med: 0.035, hard: 0.01 }[lv] || 0.035;
+      const miss = { easy: 0.08, med: 0.035, hard: 0.018 }[lv] || 0.035;
       let at = -1;
       for (let i = 0; i < g.seq.length; i++)
         if (Math.random() < miss) {
@@ -141,9 +141,14 @@
 
 /*
  * bots, arcade score games. The bot posts a score to beat. With your own finished scores in that game
- * it plays first (Easy ~65% of your usual, Medium ~100%, Hard ~135%); with no history yet it waits
- * for your run and lands just under (Easy), near (Medium) or over (Hard) it.
+ * it plays first, near your usual score; with no history yet it waits for your run. Either way you
+ * come out ahead in about 3 of 4 games on Easy, half on Medium and 1 of 3 on Hard: never a sure win
+ * and never a sure loss.
  */
+VB.next = lv => {
+  const below = { easy: 0.75, med: 0.5, hard: 0.35 }[lv] || 0.5;
+  return Math.random() < below ? 0.65 + Math.random() * 0.32 : 1.03 + Math.random() * 0.27;
+};
 (() => {
   const B = VB.B;
   const SKIPARC = new Set(['diner', 'soccer', 'qb']);
@@ -181,7 +186,6 @@
     const b = a.slice().sort((x, y) => x - y);
     return b[Math.floor(b.length / 2)];
   };
-  const F = { easy: [0.5, 0.8], med: [0.85, 1.15], hard: [1.1, 1.45] };
   const roundish = v => {
     v = Math.max(1, Math.round(v));
     if (v >= 1000) return Math.round(v / 10) * 10;
@@ -213,8 +217,7 @@
       pick(g, c, lv, S) {
         const o = other(me),
           r = g.res || {},
-          f = F[lv] || F.med,
-          x = f[0] + Math.random() * (f[1] - f[0]);
+          x = VB.next(lv);
         const H = myScores(k);
         /*
          * your own usual score decides the computer's score, not the run you just made; with
@@ -227,16 +230,7 @@
           if (z >= 0) old.splice(z, 1);
           let sc = old.length >= 3 ? roundish(med(old) * x) : Math.max(0, Math.round(mine * x));
           if (old.length < 3) {
-            if (mine < 12)
-              sc = Math.max(
-                0,
-                mine +
-                  (lv === 'easy'
-                    ? -1 - Math.floor(Math.random() * 2)
-                    : lv === 'hard'
-                      ? 1 + Math.floor(Math.random() * 3)
-                      : Math.floor(Math.random() * 5) - 2),
-              );
+            if (mine < 12) sc = Math.max(0, mine + (x < 1 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)));
             else sc = roundish(sc);
           }
           return { fn: gg => post(gg, sc) };

@@ -61,7 +61,7 @@ export function initPlay(E) {
     g.userData.tex = tex;
     g.userData.id = 'psign';
     return g;
-  } /* fades when it stands between you and the camera */
+  } // fades when it stands between you and the camera
   function signText(g, title, sub) {
     const t = g.userData.tex,
       c = t.image.getContext('2d'),
@@ -204,7 +204,7 @@ export function initPlay(E) {
     tutBar.innerHTML = mini
       ? `🐾 ${i + 1}/${R.TUT.length} ${t[2]}`
       : `🐾 <b>Lavi's first day ${i + 1}/${R.TUT.length}</b> · ${t[2]} ${t[1]}`;
-    tutBar.style.display = E.inside() ? 'none' : ''; /* shows for a moment, then tucks into a small pill */
+    tutBar.style.display = E.inside() ? 'none' : ''; // shows for a moment, then tucks into a small pill
   }
   api.tutTarget = () => tutTarget;
 
@@ -394,7 +394,7 @@ export function initPlay(E) {
             ? `Time! You caught ${best} fish 🎉`
             : w
               ? `🏆 ${nm(w)} wins the fishing race with ${best} fish!`
-              : `It's a tie with ${best} fish each! 🎉`,
+              : `It's a tie ! ${best} fish each`,
         5000,
         '#ffb400',
       );
@@ -657,7 +657,7 @@ export function initPlay(E) {
     g.traverse(m => {
       if (m.isMesh) m.castShadow = true;
     });
-    g.scale.setScalar(0.62); /* visitors are small animals, about knee to hip high */
+    g.scale.setScalar(0.62); // visitors are small animals, about knee to hip high
     return g;
   }
   const VIS0 = [PLAZA[0] - 2.4, PLAZA[1] + 2.6];

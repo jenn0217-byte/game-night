@@ -226,11 +226,11 @@
   const P = ARC.hopper;
   if (P) {
     P.hud = S => (S.p.fly > 0 ? 'Flying!' : 'Climbing');
-    const st0 = P.step;
-    P.step = function (S, dt) {
+
+    P.stepSparks = function (S, dt) {
       const vy = S.p.vy,
         n0 = S.mon.filter(m => m.dead).length;
-      st0.call(this, S, dt);
+      P.stepClimb(S, dt);
       if (vy > 0 && S.p.vy < 0 && !(S.p.fly > 0)) {
         S._sq = S.t;
         const big = S.p.vy < -120;
@@ -342,7 +342,7 @@
     };
     br(x, y, -Math.PI / 2, s * 0.5, s * 0.16);
   };
-  window.drawLagoon = function (c, S) {
+  window.drawDayLagoon = function (c, S) {
     const H = S.H,
       k = ARS.k * ARS.dpr,
       C1 = arcadePicture('wk_cor1'),
@@ -477,12 +477,11 @@
   window.bubbleEffects = (c, S, t) => parts(c, S, tick(S, t || performance.now()));
   const U = ARC.bubble;
   if (U) {
-    const l0 = U.land;
-    U.land = function (S, b) {
+    U.landWithSparks = function (S, b) {
       const s0 = S.score,
         np = S.pops.length,
         nd = S.drops.length;
-      l0.call(this, S, b);
+      U.landBubble(S, b);
       const pp = S.pops.slice(np),
         dd = S.drops.slice(nd);
       if (pp.length) {
@@ -505,14 +504,6 @@
         }
       } else if (S.score === s0) S._cb = 0;
     };
-    U.rules = [
-      'Higher score wins',
-      'You both get the same level.',
-      'Drag to aim, let go to shoot. Bounce off the walls.',
-      'Match 3 or more of a color to pop. Bubbles left hanging drop for double points.',
-      'Pop with every shot to build a streak for extra points.',
-      'The ceiling drops every 6 shots. It wobbles right before it does.',
-    ];
   }
   window.bubbleOffset = S => {
     let x = 0;
@@ -764,7 +755,7 @@
         S.swp = 1;
         S.aim = null;
         [S.cur, S.nxt] = [S.nxt, S.cur];
-        S.swt = S.t || 0;
+
         fx('tick', { vol: 0.7 });
         buzz(12);
         return;
@@ -781,8 +772,8 @@
       }
       up0.call(this, S, p);
     };
-    const l1 = U.land;
-    U.land = function (S, b) {
+
+    U.landInWave = function (S, b) {
       const at = {};
       for (const k in S.fish) {
         const [r, c] = k.split(',').map(Number);
@@ -797,7 +788,7 @@
         for (let i = 0; i < 14; i++) burst(S, b.x, b.y, 1, [BUB.COLS[i % 5]], 46, { l: 0.6 });
       }
       const f0 = S.fx.length;
-      l1.call(this, S, b);
+      U.landWithSparks(S, b);
       if (c5) S.cur = 5;
       if (n5) S.nxt = 5;
       let n = 0;
@@ -922,10 +913,9 @@
       c.fill();
     };
     /* each wave has its own light: day, sunset, night with glowing jellyfish */
-    const g0 = window.drawLagoon,
-      TN = [null, ['rgba(255,176,120,.5)', 'rgba(255,120,170,.42)'], ['rgba(24,28,110,.72)', 'rgba(58,24,120,.6)']];
+    const TN = [null, ['rgba(255,176,120,.5)', 'rgba(255,120,170,.42)'], ['rgba(24,28,110,.72)', 'rgba(58,24,120,.6)']];
     window.drawLagoon = (c, S) => {
-      g0(c, S);
+      window.drawDayLagoon(c, S);
       const T = TN[(S.wv || 0) % 3];
       if (!T || S.wv == null) return;
       const H = S.H,
@@ -979,15 +969,16 @@
       c.lineWidth = 0.35;
       c.stroke();
     };
-    const d1 = U.draw;
-    U.draw = function (c, S, t) {
-      if (S.wv == null) return d1.call(this, c, S, t);
+
+    U.drawGauges = function (c, S, t) {
+      if (S.wv == null) return U.drawSliding(c, S, t);
       rb();
-      d1.call(this, c, S, t);
+      U.drawSliding(c, S, t);
       const H = S.H,
         R = bubR(),
         T = S.t || 0;
-      /* six lights on the ceiling: how many shots until it drops */ if (!S.over) {
+      // six lights on the ceiling: how many shots until it drops
+      if (!S.over) {
         const u = (BUB.SHOTS - S.shots) % 6,
           y = S.top - 1.5 + (window.BubbleMotion ? BubbleMotion.gy(S) : 0);
         c.fillStyle = '#fff';
@@ -1040,13 +1031,13 @@
         c.restore();
       }
     };
-    const st0 = U.step;
-    U.step = function (S, dt) {
+
+    U.stepSway = function (S, dt) {
       if (S.sw) {
         for (const q of S.sw) q.t += dt;
         S.sw = S.sw.filter(q => q.t < 3);
       }
-      st0.call(this, S, dt);
+      U.stepBubbles(S, dt);
     };
     /* big moments share one sign in the open water, so words never pile up on each other */
     const sign = (S, a, b, tone) => {
@@ -1055,13 +1046,13 @@
       if (m && T - m.t < 0.25 && m.n > (tone || 0)) return;
       S.mo = { a, b, t: T, n: tone || 0 };
     };
-    const l2 = U.land;
+
     U.land = function (S, b) {
       const d0 = S.drops.length,
         f0 = S.fx.length,
         w0 = S.wv,
         fr0 = S.fr;
-      l2.call(this, S, b);
+      U.landInWave(S, b);
       if (S.wv == null) return;
       const fell = S.drops.length - d0,
         cb = S._cb || 0,
@@ -1089,9 +1080,9 @@
       }
     };
     /* bubbles that drop hit the sand and burst */
-    const st1 = U.step;
+
     U.step = function (S, dt) {
-      st1.call(this, S, dt);
+      U.stepSway(S, dt);
       if (S.wv == null) return;
       let n = 0;
       S.drops = S.drops.filter(q => {
@@ -1168,9 +1159,9 @@
       c.fillStyle = col;
       c.fillText(txt, x, y);
     };
-    const d2 = U.draw;
+
     U.draw = function (c, S, t) {
-      d2.call(this, c, S, t);
+      U.drawGauges(c, S, t);
       if (S.wv == null) return;
       const H = S.H,
         T = S.t || 0,
@@ -1350,9 +1341,8 @@
   /* Simon Says: the screen glows with the pad */
   const M = G.simon;
   if (M) {
-    const f0 = M.flash;
-    M.flash = function (k, ms) {
-      f0.call(this, k, ms);
+    M.glowPad = function (k, ms) {
+      M.lightPad(k, ms);
       const s = document.querySelector('#view .smsc');
       if (!s) return;
       s.style.setProperty('--glow', SM_C[k]);

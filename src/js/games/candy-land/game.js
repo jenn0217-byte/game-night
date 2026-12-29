@@ -651,8 +651,121 @@ function cdlPlan(mv) {
   if (document.getElementById('cdl-dest-css')) return;
   const st = document.createElement('style');
   st.id = 'cdl-dest-css';
-  st.textContent =
-    '.cdl-dest{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #FFD60A,0 0 16px 4px rgba(255,214,10,.85);animation:cdldest .7s ease-in-out infinite;pointer-events:none;z-index:3}.cdl-dest.back{box-shadow:0 0 0 3px #FF5A7A,0 0 16px 4px rgba(255,90,122,.8)}@keyframes cdldest{50%{transform:scale(1.28);opacity:.55}}.cdl-tw{animation:cdltw 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes cdltw{0%,100%{opacity:.1;transform:scale(.35) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}.cdl-halo{animation:cdlhalo 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes cdlhalo{50%{opacity:.55;transform:scale(1.06)}}.cdl-drift{animation:cdldrift 14s ease-in-out infinite alternate}@keyframes cdldrift{to{transform:translateX(16px)}}.cdl-pop{position:absolute;width:0;height:0;pointer-events:none;z-index:4}.cdl-pop i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:cdlpop var(--d,.7s) cubic-bezier(.2,.7,.3,1) forwards}@keyframes cdlpop{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(160deg);opacity:0}}@media (prefers-reduced-motion:reduce){.cdl-tw,.cdl-halo,.cdl-drift{animation:none}}.gp-cdl .cdl-bot button.cdl-draw{min-width:88px}@media(max-width:380px){.gp-cdl div.cdl-bot{padding-right:46px;gap:8px}.gp-cdl .cdl-bot button.cdl-trapb{width:52px;font-size:.66rem}.gp-cdl .cdl-bot button.cdl-draw{padding:0 6px}}';
+  st.textContent = `
+      .cdl-dest {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        margin: -16px 0 0 -16px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow:
+          0 0 0 3px #ffd60a,
+          0 0 16px 4px rgba(255, 214, 10, 0.85);
+        animation: cdldest 0.7s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .cdl-dest.back {
+        box-shadow:
+          0 0 0 3px #ff5a7a,
+          0 0 16px 4px rgba(255, 90, 122, 0.8);
+      }
+      @keyframes cdldest {
+        50% {
+          transform: scale(1.28);
+          opacity: 0.55;
+        }
+      }
+      .cdl-tw {
+        animation: cdltw 2.6s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes cdltw {
+        0%,
+        100% {
+          opacity: 0.1;
+          transform: scale(0.35) rotate(0);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1) rotate(45deg);
+        }
+      }
+      .cdl-halo {
+        animation: cdlhalo 3.2s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes cdlhalo {
+        50% {
+          opacity: 0.55;
+          transform: scale(1.06);
+        }
+      }
+      .cdl-drift {
+        animation: cdldrift 14s ease-in-out infinite alternate;
+      }
+      @keyframes cdldrift {
+        to {
+          transform: translateX(16px);
+        }
+      }
+      .cdl-pop {
+        position: absolute;
+        width: 0;
+        height: 0;
+        pointer-events: none;
+        z-index: 4;
+      }
+      .cdl-pop i {
+        position: absolute;
+        left: -5px;
+        top: -5px;
+        width: 10px;
+        height: 10px;
+        background: var(--c);
+        clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+        animation: cdlpop var(--d, 0.7s) cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+      }
+      @keyframes cdlpop {
+        0% {
+          transform: translate(0, 0) scale(0.3);
+          opacity: 1;
+        }
+        70% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--x), var(--y)) scale(1) rotate(160deg);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .cdl-tw,
+        .cdl-halo,
+        .cdl-drift {
+          animation: none;
+        }
+      }
+      .gp-cdl .cdl-bot button.cdl-draw {
+        min-width: 88px;
+      }
+      @media (max-width: 380px) {
+        .gp-cdl div.cdl-bot {
+          padding-right: 46px;
+          gap: 8px;
+        }
+        .gp-cdl .cdl-bot button.cdl-trapb {
+          width: 52px;
+          font-size: 0.66rem;
+        }
+        .gp-cdl .cdl-bot button.cdl-draw {
+          padding: 0 6px;
+        }
+      }
+    `;
   document.head.appendChild(st);
 })();
 function cdlRun(g, A) {
@@ -1012,7 +1125,7 @@ G.trail = {
     ).join('');
     const cap =
       g.status === 'done'
-        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="cdl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won'}</div>`
+        ? `<div class="gp-msg ${g.winner === me ? 'win' : 'lose'}" id="cdl-cap">${g.winner === me ? 'You won!' : nm(g.winner) + ' won!'}</div>`
         : '';
     return `${head('Candy Land')}<div class="gp gp-cdl">${top}<div class="gp-mid"><div class="cdl-bw"><svg class="cdl-b" viewBox="0 0 ${CDL_W} ${CDL_H}" role="img" aria-label="Candy Land board"${ui.g.place && g.turn === me ? ' data-act="trail-tap"' : ''}>${cdlArt()}${cdlDyn(g)}</svg><div class="cdl-pawns">${pawns}</div></div>${cap}</div>${bot}<button class="gp-c r" data-act="trail-help" aria-label="How to play">?</button></div>${fdo ? '' : sheet}${fdo}`;
   },

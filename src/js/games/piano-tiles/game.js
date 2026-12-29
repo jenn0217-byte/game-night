@@ -2,10 +2,10 @@
 const PT_SONG = [
   0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0, 4, 4, 3, 3, 2, 2, 1, 4, 4, 3, 3, 2, 2, 1, 0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2,
   1, 1, 0,
-]; /* an original-ish nursery tune, as scale steps */
+]; // an original-ish nursery tune, as scale steps
 arcDefine('piano', {
   title: 'Piano Tiles',
-  blurb: 'Tap the black tiles in order. Don’t touch the white.',
+  blurb: 'Tap the dark tiles in order. Don’t tap an empty lane.',
   c1: '#2A2F42',
   c2: '#0D0F18',
   icon: arcIco(

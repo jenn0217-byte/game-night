@@ -1,6 +1,6 @@
 /* shell: the Undo bar takes the cleared row's place on Home */
 (() => {
-  let A = null; /* {id,next,prev,h,t} for the row that was just cleared on Home */
+  let A = null; // {id,next,prev,h,t} for the row that was just cleared on Home
   const rowOf = id => {
     try {
       const m = document.querySelector(`#view .rmain[data-act=open][data-id="${id}"]`);

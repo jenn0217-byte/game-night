@@ -66,7 +66,7 @@ const sendAct = (S, a) => {
     netSend(S, true);
   } else doAct(S, a, S.meI);
 };
-D.down = function (S, p0) {
+D.tapFloor = function (S, p0) {
   if (S.phase === 'intro') {
     S.phase = 'play';
     S.t = 0;
@@ -597,7 +597,7 @@ const sim = (S, dt) => {
     S.chs[pi] = S.ch;
   });
 };
-D.step = function (S, dt) {
+D.stepShift = function (S, dt) {
   if (S.phase === 'intro') {
     S.t = 0;
     return;

@@ -1,0 +1,205 @@
+/*
+ * An arcade run that was going when the page was refreshed (or closed by the phone) carries on where it was.
+ * What the run knows about itself (ARS.S) is written down when the page goes away, and every few seconds. Things that
+ * can't be written down (pictures, sounds, physics) are left out: a fresh run brings its own, and a game that has to
+ * rebuild something from the rest says how in again(S).
+ */
+const ArcadeKeep = (() => {
+  const SLOT = 'gn-arcade-run',
+    EVERY_MS = 3000,
+    SLOW_MS = 5, // a run that takes longer to write down is only kept when the page goes away
+    COUNT_MS = 650,
+    LEFT_OUT = { x: 1 };
+  let slow = false,
+    mine = false; // the slot holds the run of this page
+
+  /* ---- writing a run down: every list and object once, with numbers for what points where ---- */
+  const isPicture = v => /Canvas|Image|Path2D|Bitmap/.test(Object.prototype.toString.call(v));
+  const isSound = v => /Audio(Context|Node|Buffer)|GainNode/.test(Object.prototype.toString.call(v)),
+    isKit = v => !!v && typeof v === 'object' && Object.values(v).some(isSound); // a mixer with its sounds
+  function pack(root) {
+    const place = new Map(),
+      all = [];
+    const one = v => {
+      if (v === undefined) return { u: 1 };
+      if (typeof v === 'number' && !Number.isFinite(v)) return { n: String(v) };
+      if (typeof v === 'function') return v.seedNow ? { r: v.seedNow() } : LEFT_OUT;
+      if (v === null || typeof v !== 'object') return v;
+      if (place.has(v)) return { o: place.get(v) };
+      const kind = Object.getPrototypeOf(v),
+        plain = kind === Object.prototype || kind === null;
+      if (!plain && !Array.isArray(v) && !(v instanceof Set) && !(v instanceof Map) && !ArrayBuffer.isView(v))
+        return LEFT_OUT;
+      const id = all.length;
+      place.set(v, id);
+      all.push(null);
+      if (Array.isArray(v))
+        all[id] = ['a', Array.from(v, one).filter(x => x !== LEFT_OUT)]; // sparks in the air
+      else if (v instanceof Set) all[id] = ['s', [...v].map(one)];
+      else if (v instanceof Map) all[id] = ['m', [...v].map(([a, b]) => [one(a), one(b)])];
+      else if (plain)
+        all[id] = [
+          'o',
+          Object.fromEntries(Object.entries(v).map(([k, x]) => [k, !id && isKit(x) ? LEFT_OUT : one(x)])),
+        ];
+      else all[id] = [v.constructor.name, Array.from(v)];
+      return { o: id };
+    };
+    one(root);
+    return all;
+  }
+  function unpack(all, root) {
+    const made = all.map(([kind, x], id) =>
+      !id
+        ? root
+        : kind === 'a'
+          ? []
+          : kind === 'o'
+            ? {}
+            : kind === 's'
+              ? new Set()
+              : kind === 'm'
+                ? new Map()
+                : new window[kind](x),
+    );
+    const one = v => {
+      if (v === null || typeof v !== 'object') return v;
+      if ('o' in v) return made[v.o];
+      if ('n' in v) return Number(v.n);
+      return 'r' in v ? arcRng(v.r) : undefined;
+    };
+    all.forEach(([kind, x], id) => {
+      const v = made[id];
+      if (kind === 'a') x.forEach(y => v.push(one(y)));
+      else if (kind === 's') x.forEach(y => v.add(one(y)));
+      else if (kind === 'm') x.forEach(([a, b]) => v.set(one(a), one(b)));
+      else if (kind === 'o') for (const k of Object.keys(x)) v[k] = one(x[k]);
+    });
+  }
+
+  /*
+   * Runs remember moments (when a sign came up) on the page's clock, which starts at zero again after a refresh.
+   * While a kept run goes on, the clock goes on too.
+   */
+  const clock = { now: performance.now.bind(performance), frame: window.requestAnimationFrame.bind(window), ahead: 0 };
+  function clockFrom(moment) {
+    clock.ahead = Math.max(0, moment - clock.now());
+    performance.now = () => clock.now() + clock.ahead;
+    window.requestAnimationFrame = draw => clock.frame(t => draw(t + clock.ahead));
+  }
+  function clockAsUsual() {
+    if (!clock.ahead) return;
+    clock.ahead = 0;
+    delete performance.now;
+    window.requestAnimationFrame = clock.frame;
+  }
+
+  /* ---- keeping ---- */
+  const EXTRAS = ['rsm', 'qbm', 'dn']; // a season match, a restaurant's level
+  const twoPhones = run => !!run.kl || EXTRAS.some(k => run[k] && (run[k].role || run[k].mode === 'live'));
+  function save() {
+    const run = ARS;
+    if (!run || !run.on || !run.S || run.S.over || run.done || run.gid === 'arcparty') return;
+    if (twoPhones(run) || run.S.own) return; // the other phone went on without us; an own song has to be loaded again
+    const began = clock.now(),
+      { gid, key, counts, seed } = run,
+      kept = { gid, key, counts, seed };
+    for (const k of EXTRAS) if (run[k]) kept[k] = run[k];
+    try {
+      const text = JSON.stringify({
+        at: Date.now(),
+        place: gid + (practice ? '|bot' : ''),
+        clock: performance.now(),
+        run: kept,
+        S: pack(run.S),
+      });
+      Saved.set(SLOT, text);
+      mine = true;
+    } catch (e) {
+      report(e);
+      forget();
+    }
+    slow = clock.now() - began > SLOW_MS;
+  }
+  function forget() {
+    mine = false;
+    Saved.remove(SLOT);
+  }
+  addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => document.hidden && save());
+  setInterval(() => {
+    if (ARS && !ARS.S) return;
+    if (ARS && !ARS.S.over) {
+      if (!slow && !ARS.hold) save();
+      return;
+    }
+    if (mine) forget(); // finished, or left on purpose
+    if (!ARS) clockAsUsual();
+  }, EVERY_MS);
+
+  /* ---- coming back ---- */
+  /* the game of a kept run is about to open: open it in the run */
+  function open(g) {
+    const kept = Saved.json(SLOT, null);
+    if (!kept || kept.run.gid !== g.id || kept.run.key !== g.type || ARS) return;
+    if (kept.run.counts && (g.status !== 'active' || (g.res && g.res[me]))) return forget(); // it was finished elsewhere
+    ARS = { ...kept.run, on: true, kept };
+  }
+  /* run.S is a fresh run: it becomes the kept one (the same object, its sounds already look after it) */
+  function fill(run) {
+    const { kept, S } = run,
+      game = ARC[run.key];
+    mine = true;
+    try {
+      clockFrom(kept.clock);
+      const own = { ...S },
+        [, top] = kept.S[0];
+      for (const k of Object.keys(S)) delete S[k];
+      unpack(kept.S, S);
+      for (const k of Object.keys(top)) if (top[k] && top[k].x && own[k] && !isPicture(own[k])) S[k] = own[k];
+      S.H = run.H;
+      if ('A0' in S) S.A0 = null; // the song finds its place again from S.t
+      if (game.again) game.again(S);
+      run.hold = 1;
+    } catch (e) {
+      report(e); // a fresh run is a fair second best
+      delete run.kept;
+      run.S = arcFresh(run);
+      forget();
+    }
+  }
+  /* "Keep playing", then 3, 2, 1: nobody is ready the moment a page opens */
+  function cover(host) {
+    if (host.querySelector('.arcback')) return;
+    const page = document.createElement('div');
+    page.className = 'arcback';
+    page.innerHTML =
+      '<div><b>Welcome back</b><span>Your game is just as you left it.</span><button class="btn">Keep playing</button></div>';
+    host.appendChild(page);
+    page.addEventListener('pointerdown', e => e.stopPropagation());
+    page.querySelector('button').addEventListener('click', () => {
+      const run = ARS,
+        game = run && ARC[run.key];
+      if (!run || !run.hold) return page.remove();
+      sharedAudio(); // sound may only start from a tap
+      if (game.wake) game.wake(run.S); // so may the phone's tilt
+      let n = 3;
+      const count = () => {
+        if (ARS !== run) return;
+        if (!n) {
+          run.hold = 0;
+          delete run.kept;
+          document.querySelectorAll('.arcback').forEach(x => x.remove());
+          if (game.goOn) game.goOn(run.S);
+          return;
+        }
+        for (const x of document.querySelectorAll('.arcback')) x.innerHTML = `<i>${n}</i>`;
+        gnFx('tick', { pitch: 0.9 });
+        n--;
+        setTimeout(count, COUNT_MS);
+      };
+      count();
+    });
+  }
+  return { open, fill, cover, save };
+})();

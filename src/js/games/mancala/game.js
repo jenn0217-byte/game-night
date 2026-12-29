@@ -66,7 +66,7 @@ G.mancala = {
         patch.status = 'done';
         patch.winner = r.b[6] > r.b[13] ? 'p1' : r.b[6] < r.b[13] ? 'p2' : 'tie';
       } else if (!r.extra) patch.turn = other(me);
-      ui.g.mcSeen = { id: g.id, k: -1 };
+
       await upd(g, patch);
     }
   },

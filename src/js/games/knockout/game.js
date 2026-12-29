@@ -238,7 +238,8 @@ TCVD.knock = {
       }
     });
     if (best < 0) {
-      /* tap empty ice: aim the nearest unaimed puck */ return;
+      // tap empty ice: aim the nearest unaimed puck
+      return;
     }
     S.drag = { i: best, b: q };
   },

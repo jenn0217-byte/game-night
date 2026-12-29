@@ -1,6 +1,6 @@
 /*
  * 3D Mini Golf on one phone: the TV mini golf (same courses, rules and 3D look) runs right here, no
- * TV needed. The TV game's own rules module (GOLF_SRV, wrapped from server/games/tvgolf.js) runs in
+ * TV needed. The TV game's own rules module (golfsrv.js, a copy of server/games/tvgolf.js) runs in
  * the page; the TV view draws the course; touch controls on the same screen take the place of the
  * phone remote. Solo, vs bots, or pass-and-play.
  */
@@ -286,7 +286,7 @@
   }
 
   /* the rules, running here (same code as the TV server) */
-  const G = window.GOLF_SRV,
+  const G = window.TV3D_SRV.tvgolf,
     keep = window.LaviKeep('golf'),
     KEPT = () => ({ st, over });
   let st = null,
@@ -438,7 +438,7 @@
       return setupCard(s);
     }
     if (mine && humans.size > 1 && p.phase === 'aim' && L.seat !== c) L.seat = c;
-    if (mine && p.phase === 'aim') return GP() ? gpPad(s, c) : aimPad(s, c);
+    if (mine && p.phase === 'aim') return gpPad(s, c);
     if (mine && p.phase === 'hole') {
       phEl.dataset.g = 'hole';
       return paintIf(
@@ -457,96 +457,13 @@
    * down to swing back, let go to putt
    */
   let AIM = null;
-  function aimPad(s, c) {
-    const p = s.pub,
-      key = p.hi + ':' + p.cur + ':' + p.k;
-    if (phEl.dataset.g === 'aim' && phEl.__key === key) return;
-    phEl.dataset.g = 'aim';
-    phEl.__key = key;
-    phEl.__h = null;
-
-    phEl.innerHTML = `<div class="g3aim"><div class="g3tip">${humans.size > 1 ? `<b style="color:${cols[c]}">${L.esc(names[c])}</b> · ` : ''}Slide left or right to aim</div>
-      <div class="g3pull"><div class="g3meter"><i></i></div><div class="g3knob"><span>PULL<br>DOWN</span></div><em>Pull down, let go to putt</em></div>
-      <div class="g3turn"><button data-g3t="-1">◀</button><button data-g3t="1">▶</button></div></div>`;
-    AIM = { dir: p.aim != null ? p.aim : 0, seat: c, sent: 0, pend: 0 };
-    const pull = phEl.querySelector('.g3pull'),
-      knob = pull.querySelector('.g3knob'),
-      meter = pull.querySelector('.g3meter i'),
-      MAXP = Math.max(120, innerHeight * 0.26);
-    let pd = null;
-    pull.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      try {
-        pull.setPointerCapture(e.pointerId);
-      } catch (error) {
-        report(error);
-      }
-      pd = { y: e.clientY, x: e.clientX, f: 0 };
-      L.g('hold', { on: 1, arm: 0, seat: c });
-      try {
-        L.buzz(8);
-      } catch (error) {
-        report(error);
-      }
-    });
-    pull.addEventListener('pointermove', e => {
-      if (!pd) return;
-      const d = Math.max(0, e.clientY - pd.y),
-        f = Math.min(1, d / MAXP);
-      pd.f = f;
-      knob.style.transform = `translateY(${Math.min(d, MAXP) * 0.55}px)`;
-      meter.style.height = (f * 100).toFixed(0) + '%';
-      meter.style.background = f > 0.8 ? '#ff5e5e' : f > 0.5 ? '#FFD447' : '#3DD68C';
-      const t = performance.now();
-      if (t - (pd.t || 0) > 60) {
-        pd.t = t;
-        L.g('hold', { on: 1, arm: Math.round(f * 70), seat: c });
-      }
-    });
-    const up = e => {
-      if (!pd) return;
-      const f = pd.f;
-      pd = null;
-      knob.style.transform = '';
-      meter.style.height = '0%';
-      if (f < 0.06) {
-        L.g('hold', { on: 0, seat: c });
-        return;
-      }
-      try {
-        L.buzz(18);
-      } catch (error) {
-        report(error);
-      }
-      L.g('putt', { speed: Math.round(f * 100) / 100, line: 0, how: 'swipe', seat: c });
-    };
-    pull.addEventListener('pointerup', up);
-    pull.addEventListener('pointercancel', e => {
-      if (pd) pd.f = 0;
-      up(e);
-    });
-    phEl.querySelectorAll('[data-g3t]').forEach(btn => {
-      let iv = 0;
-      const stop = () => clearInterval(iv);
-      btn.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        const k = +btn.dataset.g3t;
-        turn(k * 0.012);
-        iv = setInterval(() => turn(k * 0.02), 40);
-      });
-      btn.addEventListener('pointerup', stop);
-      btn.addEventListener('pointercancel', stop);
-      btn.addEventListener('pointerleave', stop);
-    });
-  }
   /*
    * Pull back anywhere on the course and let go: the shot goes the other way, the longer the pull the
-   * harder (dotted line + power ring show it). Off: window.__gp = 0 (old aim buttons + pull knob).
+   * harder (dotted line + power ring show it).
    */
-  const GP = () => (window.__gp != null ? !!+window.__gp : true);
   let GPD = null;
   try {
-    if (GP()) document.documentElement.classList.add('gpm');
+    document.documentElement.classList.add('gpm');
   } catch (error) {
     report(error);
   }
@@ -608,12 +525,7 @@
     addEventListener(
       'pointerdown',
       e => {
-        if (
-          !GP() ||
-          phEl.dataset.g !== 'gp' ||
-          document.body.dataset.mine !== '1' ||
-          e.target.closest('button,.g3set,.g3over')
-        )
+        if (phEl.dataset.g !== 'gp' || document.body.dataset.mine !== '1' || e.target.closest('button,.g3set,.g3over'))
           return;
         e.preventDefault();
         GPD = { x: e.clientX, y: e.clientY, f: 0, id: e.pointerId };
@@ -757,16 +669,16 @@
         P.length === 1
           ? 'Round done!'
           : w === 'tie'
-            ? 'A tie!'
+            ? "It's a tie!"
             : humans.has(w)
               ? w === ME
-                ? 'You win!'
-                : L.esc(names[w]) + ' wins!'
-              : 'Good game';
+                ? 'You won!'
+                : L.esc(names[w]) + ' won!'
+              : L.esc(names[w] || 'The computer') + ' won!';
     const h0 = phEl.__h;
     paintIf(
       phEl,
-      `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
+      `<div class="g3over">${window.GamePlayers3d && GamePlayers3d.overlay ? `<div class="g3fig${P.length > 2 ? ' lo' : ''}"></div>` : ''}<h1>${head}</h1><p>${L.esc(L.past ? L.past(over.summary) : over.summary)}</p><div class="g3rs">${rows}</div><div class="g3row"><button class="btn pink big" data-g3="again">Play again</button><button class="btn ghost" data-g3="quit">Done</button></div></div>`,
     );
     phEl.dataset.g = 'over';
     document.body.dataset.ph = 'over';

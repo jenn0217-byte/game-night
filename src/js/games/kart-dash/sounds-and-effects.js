@@ -285,7 +285,8 @@ const KA = {
   music(on) {
     const A = this.A();
     const M = this.mus;
-    /* the recorded song plays instead of this one */ if (window.GameMusic && GameMusic.has('kart')) {
+    // the recorded song plays instead of this one
+    if (window.GameMusic && GameMusic.has('kart')) {
       M.on = 0;
       try {
         GameMusic.rate(1);
@@ -364,14 +365,14 @@ const KX = {
   },
   /* rubber band: rivals behind you push harder, rivals far ahead ease off, so the pack stays close */
   rub(gap, G) {
-    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D && Kart3D.K.pack4) {
+    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D) {
       const a = Math.abs(gap);
       if (a < 0.015) return 0;
       return gap > 0 ? Math.min(0.08, (gap - 0.015) * 1.6) : Math.max(-0.05, gap + 0.015);
     }
-    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D && Kart3D.K.pack3)
+    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D)
       return gap > 0 ? Math.min(0.24, 0.03 + gap * 7) : Math.max(-0.12, gap * 3);
-    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D && Kart3D.K.pack)
+    if (window.kartWordsHidden && kartWordsHidden() && window.Kart3D)
       return gap > 0 ? Math.min(0.09, gap * 2.2) : Math.max(-0.06, gap * 1.6);
     return gap > 0 ? Math.min(0.055, gap * 1.2) : Math.max(-0.022, gap * 0.55);
   },
@@ -694,7 +695,7 @@ const KX = {
       }
       txt(
         c,
-        F.place === 1 ? 'YOU WIN!' : F.place <= 3 ? 'PODIUM!' : 'Finished',
+        F.place === 1 ? 'You won!' : F.place <= 3 ? 'Podium!' : 'Finished',
         mid,
         B.title,
         40,
@@ -952,7 +953,8 @@ KX.ring = function (c, G, sg, VW, VH, n) {
     g.addColorStop(1, fc('#2F7A38', fog));
     c.fillStyle = g;
     c.fill('evenodd');
-    /* stone portal */ const rw = ww * 0.16;
+    // stone portal
+    const rw = ww * 0.16;
     c.beginPath();
     c.moveTo(xc - ww - rw, yG);
     c.lineTo(xc - ww - rw, yC + r);
@@ -1013,7 +1015,8 @@ KX.ring = function (c, G, sg, VW, VH, n) {
   c.fillStyle = fc(sg.i % 4 < 2 ? '#5E5280' : '#54497A', fog);
   c.fill('evenodd');
   if (sg.i % 6 === 0) {
-    /* lamps on the ceiling corners, warm glow */ const lr = Math.max(1.5, ww * 0.05);
+    // lamps on the ceiling corners, warm glow
+    const lr = Math.max(1.5, ww * 0.05);
     c.fillStyle = fc('#FFE08A', fog * 0.5);
     for (const s of [-1, 1]) {
       c.beginPath();
@@ -1265,7 +1268,8 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
     },
     charKey: C => (C ? 'n' + C.nid : 'me' + me) + '|' + __kvKey(C ? C.nid : null),
     paintOf: () => {
-      /* shop kart paint for your kart in 3D */ try {
+      // shop kart paint for your kart in 3D
+      try {
         const v = String((window.wornGlove && wornGlove(me, 'kart')) || '').replace(/^\|/, '');
         return /^(flame|stripe|check|star|gold)$/.test(v) ? v : '';
       } catch (_) {
@@ -1273,7 +1277,8 @@ function __kvX(S, G, d, VW, VH, Z, t, dt, FZ, FH) {
       }
     },
     vcol: () => {
-      /* the colour + finish picked in the shop for your ride */ try {
+      // the colour + finish picked in the shop for your ride
+      try {
         let id = '',
           k = null;
         if (window.wornGlove3d && !window.CH) {

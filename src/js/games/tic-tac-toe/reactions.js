@@ -1,12 +1,5 @@
 /* the two faces react to what just happened, on both phones */
 (() => {
-  if (/[?&]ttbl=0/.test(location.search)) {
-    addEventListener('DOMContentLoaded', () => {
-      const s = document.getElementById('ttbl-css');
-      s && s.remove();
-    });
-    return;
-  }
   const ON = ['ttt', 'uttt', 'dots', 'mancala'],
     M = {},
     SEE = {};

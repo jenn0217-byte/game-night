@@ -446,7 +446,6 @@ function sgReplay(st, g) {
   const L = g.log || [],
     l = L[0];
   if (!l) {
-    st.logN = 0;
     return;
   }
   const id = L.length + l.t + (g.left || []).length;
@@ -1111,7 +1110,8 @@ function sgBoard(W, H, dpr) {
 const SG = { tolPx: 5.4 };
 const sgTol = k => Math.max(1.4, SG.tolPx / k);
 function sgTweezers(c, x, y, ang, grip) {
-  /* board units; tip at x,y; prongs run toward ang */ c.save();
+  // board units; tip at x,y; prongs run toward ang
+  c.save();
   c.translate(x, y);
   c.rotate(ang);
   const sp = grip ? 0.35 : 1.3;
@@ -1697,7 +1697,8 @@ function sgBind(cv) {
       }
     }
     st.piece = [x, y];
-    /* near the metal: the rim glows so a buzz never feels unfair */ st.near = !sgInside(A, x, y, tol * 0.45);
+    // near the metal: the rim glows so a buzz never feels unfair
+    st.near = !sgInside(A, x, y, tol * 0.45);
   });
   /* let go early (or the system cancels the touch): the piece slides back from the last point, no penalty */
   const up = e => {
@@ -1821,10 +1822,10 @@ G.surgeon = {
     if (done)
       mid =
         g.winner === 'tie'
-          ? `<div class="sgcap tie">It’s a tie</div>`
+          ? `<div class="sgcap tie">It’s a tie!</div>`
           : g.winner === me
             ? `<div class="sgcap win">You won!</div>`
-            : `<div class="sgcap lose">${nm(g.winner)} won</div>`;
+            : `<div class="sgcap lose">${nm(g.winner)} won!</div>`;
     else
       mid = `<div class="sgdoc${g.card.special ? ' sp' : ''}"><small>${g.card.special ? 'Specialist · double fee' : 'Doctor card'}</small><b>${A.n}</b><span>$${A.fee * (g.card.special ? 2 : 1)}</span></div>${can ? `<div class="sgcap go">${g.card.special ? 'Your shot for double!' : 'Your turn · drag it out'}</div>` : `<div class="sgcap wait">${esc(nameOf(g.turn))} is operating…</div>`}`;
     /* what happened since my last go, and why a card pays double */

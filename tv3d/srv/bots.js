@@ -10,6 +10,7 @@
  * get bots; they rely on that built-in empty-seat play.
  */
 'use strict';
+const RK_NEXT = new WeakMap();
 const R = a => a[Math.floor(Math.random() * a.length)];
 const T = new Map(),
   Q = new Map(); // Q: queued inputs a bot sends one per tick // per seat "think" timers, so a bot acts a few seconds in, like a person
@@ -32,7 +33,7 @@ function after(st, s, tag, lo, hi) {
 const lvX = (b, easy, hard) => {
   const l = b && b.ctx && b.ctx.level;
   return l === 'easy' ? easy : l === 'hard' ? hard : 1;
-}; /* the Computer players setting: how far off a shot may be */
+}; // the Computer players setting: how far off a shot may be
 const FUNNY = [
   'A very confused goose',
   'Grandma, but faster',
@@ -257,6 +258,55 @@ const byLevel = (b, easy, normal, hard) => {
   const l = b && b.ctx && b.ctx.level;
   return l === 'easy' ? easy : l === 'hard' ? hard : normal;
 }; // one value per difficulty
+// Connect 4 on Hard: looks a few drops ahead. Returns the column.
+function c4Think(D, board, me, foe, depth) {
+  const cols = [3, 2, 4, 1, 5, 0, 6],
+    look = (bd, who, d, lo, hi) => {
+      let any = false;
+      for (const c of cols) {
+        const i = D.c4drop(bd, c);
+        if (i < 0) continue;
+        any = true;
+        bd[i] = who;
+        const v = D.c4win(bd, i) ? 100 + d : d ? -look(bd, who === me ? foe : me, d - 1, -hi, -lo) : 0;
+        bd[i] = board[i];
+        if (v > lo) lo = v;
+        if (lo >= hi) break;
+      }
+      return any ? lo : 0;
+    };
+  let best = -1,
+    bv = -1e9;
+  const bd = board.slice();
+  for (const c of cols) {
+    const i = D.c4drop(bd, c);
+    if (i < 0) continue;
+    bd[i] = me;
+    const v =
+      (D.c4win(bd, i) ? 200 : -look(bd, foe, depth - 1, -300, 300)) - Math.abs(c - 3) * 0.2 + Math.random() * 0.5;
+    bd[i] = board[i];
+    if (v > bv) {
+      bv = v;
+      best = c;
+    }
+  }
+  return best;
+}
+// Mancala on Hard: how good a move is for `me` once both sides have played on a little
+function mancThink(M, r, mover, me, depth) {
+  const mine = me ? 13 : 6,
+    lead = r.b[mine] - r.b[me ? 6 : 13];
+  if (!depth || M.mDone(r.b)) return lead;
+  const next = r.again ? mover : 1 - mover;
+  let best = null;
+  for (let p = 0; p < 6; p++) {
+    const q = M.mSow(r.b, next, p);
+    if (!q) continue;
+    const v = mancThink(M, q, next, me, depth - 1);
+    if (best == null || (next === me ? v > best : v < best)) best = v;
+  }
+  return best == null ? lead : best;
+} // one value per difficulty
 const PQ = new WeakMap();
 module.exports = {
   trivia: {
@@ -272,14 +322,14 @@ module.exports = {
         (!st.tb || (st.tbSeats || []).includes(s)) &&
         after(st, s, 'ans' + st.n + (st.tb ? 'tb' : ''), 2500, 11000)
       )
-        return b.send({ a: 'ans', i: smart(0.55) ? st.a : Math.floor(Math.random() * 4) });
+        return b.send({ a: 'ans', i: smart(byLevel(b, 0.38, 0.55, 0.72)) ? st.a : Math.floor(Math.random() * 4) });
     },
   },
   spooky: {
     wait: true,
     bot(st, s, b) {
       if (st.phase === 'open' && st.picks[s] == null && after(st, s, 'ans' + st.n, 2500, 11000))
-        return b.send({ a: 'ans', i: smart(0.55) ? st.a : Math.floor(Math.random() * 4) });
+        return b.send({ a: 'ans', i: smart(byLevel(b, 0.38, 0.55, 0.72)) ? st.a : Math.floor(Math.random() * 4) });
       if (
         st.phase === 'scare' &&
         st.scare &&
@@ -287,7 +337,7 @@ module.exports = {
         st.scare[s].res == null &&
         after(st, s, 'mg' + st.n, 3000, 8000)
       )
-        return b.send({ a: 'mg', ok: Math.random() < 0.5 });
+        return b.send({ a: 'mg', ok: smart(byLevel(b, 0.35, 0.5, 0.7)) });
     },
   },
   tvodd: {
@@ -319,7 +369,7 @@ module.exports = {
           if (p[k] == null && after(st, s, 'p' + st.round + '.' + (st.qi || 0) + '.' + k, 3000, 9000)) {
             const ok = others(st, s, st.ch),
               tr = ok.find(([c]) => c.kind === 'truth');
-            return b.send({ a: 'pick', i: tr && smart(0.4) ? tr[1] : R(ok)[1], k });
+            return b.send({ a: 'pick', i: tr && smart(byLevel(b, 0.25, 0.4, 0.6)) ? tr[1] : R(ok)[1], k });
           }
       }
     },
@@ -497,7 +547,7 @@ module.exports = {
       const key = (st.gid || '') + s + 'mem',
         mem = Q.get(key) || {};
       Q.set(key, mem);
-      for (const i of Object.keys(st.seen)) if (mem[i] == null) mem[i] = Math.random() < 0.55 ? 1 : 0;
+      for (const i of Object.keys(st.seen)) if (mem[i] == null) mem[i] = smart(byLevel(b, 0.32, 0.55, 0.8)) ? 1 : 0;
       const open = st.cards.map((_, i) => i).filter(i => !st.got[i] && !st.up.includes(i)),
         known = open.filter(i => mem[i] && st.seen[i]);
       if (st.up.length === 1) {
@@ -519,14 +569,15 @@ module.exports = {
   tvhang: {
     bot(st, s, b) {
       if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'h' + st.k, 1800, 4200)) return;
-      const left = [...new Set(st.word.replace(/ /g, ''))].filter(c => !st.used.includes(c));
-      if (left.length <= byLevel(b, 1, 2, 4) && smart(byLevel(b, 0.4, 0.6, 0.85)))
+      const all = [...new Set(st.word.replace(/ /g, ''))],
+        left = all.filter(c => !st.used.includes(c));
+      if (left.length <= all.length * byLevel(b, 0.15, 0.25, 0.34) && smart(byLevel(b, 0.35, 0.5, 0.6)))
         return b.send({ a: 'solve', v: st.word });
       const order = 'EAOTIRNSLHDCUMPGBYFWKVXZJQ'.split('').filter(c => !st.used.includes(c));
       return b.send({
         a: 'letter',
-        v: smart(byLevel(b, 0.45, 0.8, 0.95))
-          ? order[Math.floor(Math.random() * Math.min(byLevel(b, 8, 5, 3), order.length))]
+        v: smart(byLevel(b, 0.6, 0.8, 0.9))
+          ? order[Math.floor(Math.random() * Math.min(byLevel(b, 7, 5, 4), order.length))]
           : R(order),
       });
     },
@@ -536,7 +587,7 @@ module.exports = {
     bot(st, s, b) {
       if (st.phase === 'setup' && st.P[0] === s && after(st, s, 'go', 1500, 3000)) return b.send({ a: 'go' });
       if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'd' + st.k, 1200, 2800)) return;
-      const l = require('./games/tvdots.js')._t.pickLine(st, 0.8);
+      const l = require('./games/tvdots.js')._t.pickLine(st, byLevel(b, 0.82, 0.92, 1));
       if (l) b.send({ a: 'line', l });
     },
   },
@@ -547,7 +598,10 @@ module.exports = {
       if (st.phase === 'add') return b.send({ a: 'pad', k: Math.floor(Math.random() * 4) });
       if (st.phase === 'rep') {
         const want = st.seq[st.i];
-        return b.send({ a: 'pad', k: Math.random() < 0.035 ? (want + 1 + Math.floor(Math.random() * 3)) % 4 : want });
+        return b.send({
+          a: 'pad',
+          k: Math.random() < byLevel(b, 0.06, 0.035, 0.018) ? (want + 1 + Math.floor(Math.random() * 3)) % 4 : want,
+        });
       }
     },
   },
@@ -555,7 +609,7 @@ module.exports = {
   tvfish: {
     bot(st, s, b) {
       if (st.phase !== 'play' || st.turn !== s || st.busy || !after(st, s, 'f' + st.k, 1500, 3200)) return;
-      const m = require('./games/tvfish.js')._t.pickAsk(st, s, byLevel(b, 0.25, 0.7, 1));
+      const m = require('./games/tvfish.js')._t.pickAsk(st, s, byLevel(b, 0.2, 0.55, 0.95));
       if (m) b.send({ a: 'ask', to: m.to, r: m.r });
     },
   },
@@ -563,7 +617,7 @@ module.exports = {
   tvice: {
     bot(st, s, b) {
       if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'i' + st.k, 1400, 3000)) return;
-      const k = require('./games/tvice.js')._t.pick(st, 0.7);
+      const k = require('./games/tvice.js')._t.pick(st, byLevel(b, 0.45, 0.7, 0.95));
       if (k) b.send({ a: 'tap', k });
     },
   },
@@ -576,7 +630,7 @@ module.exports = {
         return;
       }
       if (st.turn !== s || !after(st, s, 'g' + st.k, 1300, 3000)) return;
-      const m = require('./games/tvgin.js')._t.plan(st, s, byLevel(b, 0.6, 0.8, 1));
+      const m = require('./games/tvgin.js')._t.plan(st, s, byLevel(b, 0.87, 0.94, 0.98));
       if (m) b.send(m);
     },
   },
@@ -595,7 +649,8 @@ module.exports = {
       if (st.turn !== s || st.pend || !after(st, s, 'q' + st.k, 2200, 4500)) return;
       let alive = [...Array(24).keys()];
       for (const x of st.asked)
-        if (x.by === s && x.a != null && x.q >= 0) alive = alive.filter(i => !!W.CAST[st.cast[i]][2][x.q] === !!x.a);
+        if (x.by === s && x.a != null && x.q >= 0 && !(b.ctx.level === 'easy' && x.q % 3 === 2))
+          alive = alive.filter(i => !!W.CAST[st.cast[i]][2][x.q] === !!x.a);
       b.send({ a: 'flips', v: [...Array(24).keys()].filter(i => !alive.includes(i)) });
       if (alive.length <= 1 || (alive.length === 2 && Math.random() < 0.5))
         return b.send({ a: 'guess', i: alive.length ? alive[Math.floor(Math.random() * alive.length)] : 0 });
@@ -614,7 +669,7 @@ module.exports = {
         } else if (v === bv) best.push(qi);
       });
       if (!best.length) return b.send({ a: 'guess', i: alive[0] || 0 });
-      if (smart(byLevel(b, 0.7, 0.25, 0))) {
+      if (smart(byLevel(b, 0.9, 0.35, 0))) {
         const useful = W.QS.map((_, qi) => qi).filter(qi => {
           const y = alive.filter(i => W.CAST[st.cast[i]][2][qi]).length;
           return !done.has(qi) && y && y < alive.length;
@@ -631,6 +686,7 @@ module.exports = {
       const D = require('./games/tvduo.js')[0]._t,
         o = st.P.find(x => x !== s),
         cols = [...Array(7).keys()].filter(c => D.c4drop(st.b, c) >= 0);
+      if (b.ctx.level === 'hard' && smart(0.9)) return b.send({ a: 'drop', c: c4Think(D, st.b, s, o, 5) });
       const wins = who =>
         cols.find(c => {
           const b2 = st.b.slice(),
@@ -639,7 +695,7 @@ module.exports = {
           return D.c4win(b2, i);
         });
       let c = wins(s);
-      if (c == null && smart(byLevel(b, 0.45, 1, 1))) c = wins(o);
+      if (c == null && smart(byLevel(b, 0.45, 0.9, 1))) c = wins(o);
       if (c == null) {
         const safe = cols.filter(c => {
           const b2 = st.b.slice();
@@ -649,7 +705,7 @@ module.exports = {
           b2[j] = o;
           return !D.c4win(b2, j);
         });
-        const pool = safe.length ? safe : cols;
+        const pool = safe.length && smart(byLevel(b, 0.6, 0.85, 1)) ? safe : cols;
         pool.sort((x, y) => Math.abs(x - 3) - Math.abs(y - 3) + (Math.random() - 0.5) * 1.5);
         c = pool[0];
       }
@@ -669,7 +725,7 @@ module.exports = {
           return L(b2, who);
         });
       let i = hit(s);
-      if (i == null && smart(byLevel(b, 0.45, 0.85, 1))) i = hit(o);
+      if (i == null && smart(byLevel(b, 0.55, 0.85, 0.93))) i = hit(o);
       if (i == null && !st.b[4] && smart(byLevel(b, 0.5, 1, 1))) i = 4;
       if (i == null) {
         const cn = free.filter(x => [0, 2, 6, 8].includes(x));
@@ -721,21 +777,20 @@ module.exports = {
   tvmanc: {
     bot(st, s, b) {
       const sw = st.last ? st.last.n * 190 + (st.last.cap ? 700 : 0) : 0;
-      /* wait for the seeds */ if (
-        st.phase !== 'play' ||
-        st.turn !== s ||
-        !after(st, s, 'm' + st.k, 1100 + sw, 2200 + sw)
-      )
-        return;
+      // wait for the seeds
+      if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'm' + st.k, 1100 + sw, 2200 + sw)) return;
       const M = require('./games/tvduo.js')[4]._t,
         side = st.P.indexOf(s),
         own = side ? 13 : 6;
       let best = -1,
         bv = -1e9;
+      const deep = b.ctx.level === 'hard';
       for (let p = 0; p < 6; p++) {
         const r = M.mSow(st.b, side, p);
         if (!r) continue;
-        const v = (r.again ? 6 : 0) + r.cap * 1.5 + (r.b[own] - st.b[own]) + Math.random() * byLevel(b, 9, 1, 0.2);
+        const v = deep
+          ? mancThink(M, r, side, side, 2) + Math.random() * 5
+          : (r.again ? 6 : 0) + r.cap * 1.5 + (r.b[own] - st.b[own]) + Math.random() * byLevel(b, 15, 3.5, 0);
         if (v > bv) {
           bv = v;
           best = p;
@@ -749,7 +804,7 @@ module.exports = {
     bot(st, s, b) {
       if (st.phase !== 'play') return;
       const n = Object.keys(st.found).length;
-      if (!after(st, s, 'w' + n, byLevel(b, 16000, 9000, 5000), byLevel(b, 34000, 22000, 13000))) return;
+      if (!after(st, s, 'w' + n, byLevel(b, 11000, 9000, 8000), byLevel(b, 28000, 23000, 19000))) return;
       const left = st.words.filter(x => !st.found[x.w]);
       if (!left.length) return;
       const w = R(left);
@@ -773,7 +828,7 @@ module.exports = {
         blanks = w.cells.filter(i => !st.cellBy[i]).length,
         tries = (st.wrong[s] || {}).k || 0,
         tag = 'x' + tries + '.' + w.id + '.';
-      if (at.n === 0 && !after(st, s, tag, byLevel(b, 19000, 11000, 5000), byLevel(b, 32000, 21000, 11000))) return;
+      if (at.n === 0 && !after(st, s, tag, byLevel(b, 15000, 11000, 8000), byLevel(b, 27000, 21000, 15000))) return;
       if (at.n < blanks) {
         if (at.n === 0 || after(st, s, tag + at.n, 300, 700)) b.send({ a: 'at', id: w.id, n: at.n + 1 });
         return;
@@ -788,15 +843,14 @@ module.exports = {
       if (st.phase !== 'play' || st.turn !== s || !st.live || Date.now() < (st.restAt || 0) + 250) return;
       if (!after(st, s, 'h' + st.k, 500, 1300)) return;
       const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
-      const w = lvX(b, 1.4, 0.82);
+      const w = lvX(b, 1.3, 0.87);
       b.send({ a: 'shot', ang: Math.atan((50 - st.rest) / 111.1) + g() * 0.14 * w, p: 1 + g() * 0.35 * w });
     },
   },
   // 8 Ball: the computer lines up a ghost-ball shot at one of its balls (tries each pocket on the phone game's own physics), a little off on purpose
   tvpool: {
     bot(st, s, b) {
-      if (st.phase !== 'play' || st.turn !== s)
-        return; /* the shots are tried in small steps (12 ms), started as soon as it is its turn */
+      if (st.phase !== 'play' || st.turn !== s) return; // the shots are tried in small steps (12 ms), started as soon as it is its turn
       let J = PQ.get(st);
       if (!J || J.k !== st.k || J.s !== s) {
         J = { k: st.k, s, out: null };
@@ -837,7 +891,8 @@ module.exports = {
       const g = st.grp[s],
         left = g ? balls.filter(x => x.n && x.n !== 8 && T.ptype(x.n) === g).length : 1,
         want = n => n !== 0 && (g ? (left ? n !== 8 && T.ptype(n) === g : n === 8) : n !== 8);
-      /* the rack still stands together: break it hard */ {
+      // the rack still stands together: break it hard
+      {
         const o = balls.filter(x => x.n),
           xs = o.map(x => x.x),
           ys = o.map(x => x.y);
@@ -909,13 +964,21 @@ module.exports = {
       const P = require('./games/tvbar.js')[1]._t,
         o = st.P.find(x => x !== s),
         op = st.pos[o],
-        cells = P.reach(st, st.pos[s], 2);
+        cells = P.reach(st, st.pos[s], 2),
+        where = P.reach(st, op, 2); // Hard thinks about where the other player can go, not only where they stand
+      const open = c => +P.DIRS.some(d => P.ray(st, op, d).cells.some(q => q[0] === c[0] && q[1] === c[1]));
       let best = null;
       for (const c of cells)
         for (let d = 0; d < 8; d++) {
           const R2 = P.ray(st, c, P.DIRS[d]),
             hit = R2.cells.some(q => q[0] === op[0] && q[1] === op[1]),
-            sc = (hit ? 10 : 0) + Math.random() * 3 - (Math.abs(c[0] - op[0]) + Math.abs(c[1] - op[1])) * 0.1;
+            may = where.filter(w => R2.cells.some(q => q[0] === w[0] && q[1] === w[1])).length / where.length,
+            sc =
+              (hit ? byLevel(b, 5, 10, 4) : 0) +
+              may * byLevel(b, 0, 0, 14) -
+              byLevel(b, 0, 0, 5) * open(c) +
+              Math.random() * byLevel(b, 7, 3, 2) -
+              (Math.abs(c[0] - op[0]) + Math.abs(c[1] - op[1])) * 0.1;
           if (!best || sc > best.sc) best = { sc, to: c, d };
         }
       if (!best) return;
@@ -928,7 +991,11 @@ module.exports = {
         return;
       b.send({
         a: 'guess',
-        w: require('./games/tvword.js')._t.guessFor(st, s, (st.g[s] || []).length < 2 ? 0.35 : 0.6),
+        w: require('./games/tvword.js')._t.guessFor(
+          st,
+          s,
+          (st.g[s] || []).length < 2 ? byLevel(b, 0.2, 0.35, 0.55) : byLevel(b, 0.4, 0.6, 0.8),
+        ),
         force: 1,
       });
     },
@@ -937,14 +1004,14 @@ module.exports = {
   tvknock: {
     bot(st, s, b) {
       if (st.phase !== 'aim' || st.lock[s] || !st.alive.includes(s) || !after(st, s, 'k' + st.rd, 3000, 9000)) return;
-      b.send({ a: 'aim', v: require('./games/tvknock.js')._t.plan(st, s, 0.7) });
+      b.send({ a: 'aim', v: require('./games/tvknock.js')._t.plan(st, s, byLevel(b, 0.3, 0.55, 1)) });
     },
   },
   // Jenga: pulls a low-risk block, like a careful person
   tvjenga: {
     bot(st, s, b) {
       if (st.phase !== 'play' || st.turn !== s || !after(st, s, 'j' + st.k, 1800, 4000)) return;
-      const m = require('./games/tvjenga.js')._t.pick(st, 0.7);
+      const m = require('./games/tvjenga.js')._t.pick(st, byLevel(b, 0.4, 0.7, 0.95));
       if (m) b.send({ a: 'pull', lv: m[0], i: m[1] });
     },
   },
@@ -952,7 +1019,7 @@ module.exports = {
     bot(st, s, b) {
       if (st.phase !== 'aim' || st.shooter !== s || !after(st, s, 'c' + st.k, 1500, 3500)) return;
       const G = require('./games/tvcup.js')._t,
-        w = lvX(b, 1.5, 0.6),
+        w = lvX(b, 1.35, 0.75),
         t = G.plan(st.cups[st.team === 'A' ? 'B' : 'A'], [5 * w, 4.5 * w]);
       b.send({ a: 'throw', X: t.X, d: t.d });
     },
@@ -965,10 +1032,12 @@ module.exports = {
       const G = require('./games/tvrock.js'),
         P = st.sc[s],
         C = (st.charts && st.charts[P.d]) || st.notes,
-        B = st.rkB || (st.rkB = {}),
+        B = RK_NEXT.get(st) || {},
+        B0 = st.rkH || (st.rkH = {}),
         t = (Date.now() - st.t0) / 1000,
-        hit = { easy: 0.7, hard: 0.94 }[b.ctx.level] || 0.84;
+        hit = (B0[s] = B0[s] || byLevel(b, 0.76, 0.85, 0.91) + (Math.random() - 0.5) * 0.1);
       if (B[s] == null) B[s] = 0;
+      RK_NEXT.set(st, B);
       while (B[s] < C.length && C[B[s]].t < t + 0.6) {
         const i = B[s]++,
           ms = (C[i].t - t) * 1000,
@@ -977,7 +1046,10 @@ module.exports = {
         const ok = Math.random() < hit;
         setTimeout(
           () => {
-            if (st.phase === 'play' && !st.over) G.live(st, s, ok ? { a: 'h', i, d: off } : { a: 'm', i }, b.ctx);
+            const m = ok ? { a: 'h', i, d: off } : { a: 'm', i };
+            if (st.phase !== 'play' || st.over) return;
+            if (b.live) b.live(m);
+            else G.live(st, s, m, b.ctx);
           },
           Math.max(1, ms + (ok ? off : 260)),
         );

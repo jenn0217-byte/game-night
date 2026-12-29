@@ -24,16 +24,90 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  {
-    const st = document.createElement('style');
-    st.textContent = `.rstv{position:absolute;inset:0;background:#2E8F1E}.rstv canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-  .rstv .rbroles{position:absolute;left:50%;bottom:1.2vh;transform:translateX(-50%);display:flex;gap:1.2vw;font:800 1.6vh system-ui;color:#fff}
-  .rstv .rbroles span{background:rgba(0,0,0,.6);padding:.5vh 1.2vw;border-radius:99px}
-  .rsprev{width:min(70vw,900px);aspect-ratio:16/7;border-radius:18px;image-rendering:pixelated;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .rsteams{display:flex;gap:12px;justify-content:center;margin:.6rem 0;flex-wrap:wrap}.rsteam{flex:1;min-width:120px;max-width:340px;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;border:4px solid var(--tc);background:rgba(255,255,255,.08)}.rsteam b{font-weight:900}.rsteam span{font-weight:800;font-size:1.3em}.rsteam .btn{padding:6px 10px}
-  .rskits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.rskits button{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ccd}.rskits button.on{box-shadow:0 0 0 3px #1E2233}.rskits button:disabled{opacity:.25}`;
-    document.head.appendChild(st);
-  }
+  addStyles(`
+      .rstv {
+        position: absolute;
+        inset: 0;
+        background: #2e8f1e;
+      }
+      .rstv canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+      }
+      .rstv .rbroles {
+        position: absolute;
+        left: 50%;
+        bottom: 1.2vh;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 1.2vw;
+        font: 800 1.6vh system-ui;
+        color: #fff;
+      }
+      .rstv .rbroles span {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 0.5vh 1.2vw;
+        border-radius: 99px;
+      }
+      .rsprev {
+        width: min(70vw, 900px);
+        aspect-ratio: 16/7;
+        border-radius: 18px;
+        image-rendering: pixelated;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      .rsteams {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin: 0.6rem 0;
+        flex-wrap: wrap;
+      }
+      .rsteam {
+        flex: 1;
+        min-width: 120px;
+        max-width: 340px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px;
+        border-radius: 16px;
+        border: 4px solid var(--tc);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .rsteam b {
+        font-weight: 900;
+      }
+      .rsteam span {
+        font-weight: 800;
+        font-size: 1.3em;
+      }
+      .rsteam .btn {
+        padding: 6px 10px;
+      }
+      .rskits {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .rskits button {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 1px #ccd;
+      }
+      .rskits button.on {
+        box-shadow: 0 0 0 3px #1e2233;
+      }
+      .rskits button:disabled {
+        opacity: 0.25;
+      }
+    `);
   if (!window.RetroSoccer3d && !document.getElementById('rs3d-js')) {
     const sj = document.createElement('script');
     sj.id = 'rs3d-js';
@@ -132,7 +206,7 @@
     }
     if (!A[s]) A[s] = performance.now();
     return performance.now() - A[s] > 9000;
-  }; /* this phone has been gone for 9 s */
+  }; // this phone has been gone for 9 s
   function humans(S, p) {
     const h = p.mode === 'vs' ? [1, 1] : [1, 0],
       rs = Ps(p).map(s => [s, role(S, p, s)]);
@@ -149,6 +223,7 @@
       }
     S.hum = h;
   }
+  const place = window.KeepPlace('retrosoccer', { inside: ['S'] });
   function newGame(st, cv) {
     const p = st.pub,
       R = X(),
@@ -204,11 +279,7 @@
   }
   function tname(p, n, t) {
     const m = mem(p, t).map(s => n[s] || s);
-    return m.length < 2
-      ? m[0] || ''
-      : m.length === 2 && m.join(' & ').length < 19
-        ? m.join(' & ')
-        : m[0] + "'s team"; /* fits the score bar */
+    return m.length < 2 ? m[0] || '' : m.length === 2 && m.join(' & ').length < 19 ? m.join(' & ') : m[0] + "'s team"; // fits the score bar
   }
   // a new chance: the next teammate on each side is up (3+ players)
   function turnOn(S) {
@@ -525,6 +596,12 @@
       const cv = el.querySelector('#arccv');
       if (!G || G.gid !== p.gid) {
         G = newGame(S, cv);
+        const kept = place.back(G.gid, G);
+        if (kept) {
+          Object.assign(G, { last: performance.now(), stickAt: [0, 0], offAt: {}, sig: '', sigAt: 0, sayAt: 0 });
+          G.S.stk = [null, null];
+          if (G.S.overT) G.S.overT += kept.clock;
+        }
         const loop = now => {
           const st = L.state;
           if (!G || !st || !st.pub || st.pub.gid !== G.gid || !cv.isConnected) return;
@@ -571,8 +648,10 @@
             watch(S0, pb, names(st));
             sendPlay(S0, pb);
             rolesStrip(el, S0, pb, names(st));
+            if (!S0.over && !pb.over) place.keep(G.gid, G);
             if (S0.over && !G.ended) {
               G.ended = true;
+              place.done();
               finish(S0, pb, names(st));
             }
           }
@@ -652,7 +731,7 @@
         el.dataset.rsm = '';
         return paint(
           el,
-          `<div class="waitbox"><b>${won || p.over.winner === me || p.over.winner === 'coop-win' ? 'Champions!' : p.over.winner === 'coop-lose' ? 'Next time.' : p.over.winner === 'tie' ? 'A draw!' : 'Good game.'}</b><span>${esc(p.over.summary)}</span></div>`,
+          `<div class="waitbox"><b>${won || p.over.winner === me || p.over.winner === 'coop-win' ? 'Champions!' : p.over.winner === 'coop-lose' ? 'Next time.' : p.over.winner === 'tie' ? "It's a tie!" : 'Good game.'}</b><span>${esc(p.over.summary)}</span></div>`,
         );
       }
       if (p.phase === 'setup' && !R) {

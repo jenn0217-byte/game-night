@@ -9,7 +9,7 @@
   'use strict';
   const off = (() => {
     try {
-      if (/[?&](no3d|no3dpics)\b/.test(location.search)) return true;
+      if (/[?&]no3d\b/.test(location.search)) return true;
       const c = document.createElement('canvas');
       return !(c.getContext('webgl2') || c.getContext('webgl'));
     } catch (_) {
@@ -33,7 +33,7 @@
       try {
         for (const t of Object.keys(localStorage)) /^c3d[3-9]:/.test(t) && Saved.remove(t);
       } catch (t) {}
-      return 'c3d10:';
+      return 'c3d11:';
     })(),
     pre = (look, mood, kind) =>
       PV +
@@ -64,7 +64,7 @@
     cheer: {
       mouth: 'grin',
       anim: 'cheer',
-      t: 0.35,
+      t: 0,
       tf: 0.66 /* full pictures: arms up, a loser's face shows */,
     },
     happy: {},
@@ -182,6 +182,35 @@
       };
     setTimeout(t, 2000);
   }
+  /*
+   * The first time (and after a change to the characters) their clothes are fitted while the home
+   * screen is quiet, so that no game has to wait for it.
+   */
+  function fitClothes() {
+    let last = Date.now(),
+      tries = 0;
+    const touched = () => {
+        last = Date.now();
+      },
+      done = () => removeEventListener('pointerdown', touched, true),
+      home = () => {
+        try {
+          return CupPongLink.route.screen === 'home';
+        } catch (_) {
+          return false;
+        }
+      },
+      look = async () => {
+        if (loading || ++tries > 200) return done();
+        if (!home() || document.hidden || Date.now() - last < 4000) return setTimeout(look, 1500);
+        done();
+        const m = await import((window.models3dRoot || '/') + 'games/gn3d.js');
+        if (!(await m.kept())) load();
+      };
+    addEventListener('pointerdown', touched, true);
+    setTimeout(() => look().catch(report), 6000);
+  }
+  if (!off) fitClothes();
   function warm0() {
     // the players' pictures first, before any screen asks (games draw their HUD once)
     try {
@@ -206,7 +235,8 @@
       setTimeout(pump, 1000);
       return;
     }
-    /* no 3D pictures drawn mid-race */ busy = true;
+    // no 3D pictures drawn mid-race
+    busy = true;
     const j = queue.shift();
     const run = () =>
       G.preload({ c3: j.L })
@@ -218,7 +248,10 @@
             j.kind === 'full'
               ? { w, h, anim: j.m.anim, t: j.m.tf || j.m.t || 0, y0: -0.02, y1: 1.04 }
               : { w, h, frame: 'head', anim: j.m.anim === 'sulk' ? undefined : j.m.anim, t: j.m.t || 0 };
-          done.set(j.k, G.snapshot(ch, o).toDataURL('image/png'));
+          return G.snapshotSoon(ch, o);
+        })
+        .then(picture => {
+          done.set(j.k, picture.toDataURL('image/png'));
           C3D.ver++;
           if (j.pk) save(j.pk, done.get(j.k));
           for (const el of document.querySelectorAll(`[data-c3k="${j.k}"]`)) {
@@ -259,15 +292,10 @@
       if (off || !G) return Promise.resolve(null);
       const c = { c3: G.look(look || {}) };
       c.c3.mouth = 'grin';
-      return G.preload(c).then(() => {
-        const v = G.snapshot(c, o),
-          k = document.createElement('canvas');
-        k.width = v.width;
-        k.height = v.height;
-        k.getContext('2d').drawImage(v, 0, 0);
-        return k;
-      });
+      return G.preload(c).then(() => G.snapshotSoon(c, o));
     },
+    /* a picture for a game that runs inside the app: the characters are already loaded here, so the game need not load them again */
+    still: (char, o) => load().then(g => (g ? g.preload(char).then(() => g.snapshotSoon(char, o)) : null)),
     ver: 0,
     load,
     ready: () => !!G,

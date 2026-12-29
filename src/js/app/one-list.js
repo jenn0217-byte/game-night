@@ -226,24 +226,8 @@
     }
     PhoneOrTv.ask(k, t);
   }
-  /* dim TV-only tiles while the TV is off */ (function () {
-    const st = document.createElement('style');
-    st.textContent =
-      '.t3.pfoff{opacity:.55;filter:saturate(.4)}.t3.pfoff::after{content:"TV is off";position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:9px;background:#2A2D3A;color:#fff;font:800 10px/1.4 system-ui,sans-serif;letter-spacing:.02em}.t3{position:relative}';
-    document.head.appendChild(st);
-    const mk = () => {
-      const off = !T().url;
-      for (const b of document.querySelectorAll('.t3[data-k]')) {
-        const k = b.dataset.k;
-        b.classList.toggle(
-          'pfoff',
-          off && ONE.has(k) && k !== 'headsup' && !(window.OnePhoneGames && OnePhoneGames.K[k]),
-        );
-      }
-    };
-    setInterval(mk, 1500);
-    addEventListener('pageshow', mk);
-  })();
+  // games that need the big screen: their tile says so (Heads Up also works on one phone)
+  window.needsTv = k => ONE.has(k) && k !== 'headsup' && !!window.OnePhoneGames && !OnePhoneGames.K[k];
   /* every tap on one of these goes straight to the choice (no "who are you playing with" step: the choice covers it) */
   window.addEventListener(
     'click',

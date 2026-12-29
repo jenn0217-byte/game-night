@@ -119,7 +119,7 @@
         } catch (e) {
           report(e);
         }
-        T.newRec = 1;
+
         try {
           E.pop(G, 'NEW RECORD!', '#FFD24A', 64);
         } catch (e) {
@@ -249,8 +249,9 @@
         const me = K.rank(P);
         c.fillStyle = '#fff';
         c.font = `900 30px ${FONT}`;
-        c.fillText(me === 1 ? 'YOU WIN THE CUP!' : me <= 3 ? 'CUP PODIUM!' : 'CUP FINISHED', VW / 2, VH * 0.12 + 46);
-        /* podium */ const base = VH * 0.5,
+        c.fillText(me === 1 ? 'You won the cup!' : me <= 3 ? 'Cup podium!' : 'Cup finished', VW / 2, VH * 0.12 + 46);
+        // podium
+        const base = VH * 0.5,
           pw = VW * 0.26,
           H = [VH * 0.13, VH * 0.18, VH * 0.1],
           X = [VW / 2 - pw, VW / 2, VW / 2 + pw],

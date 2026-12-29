@@ -24,7 +24,7 @@ self.addEventListener('activate', e => {
     (async () => {
       const ks = await caches.keys();
       const had = ks.includes('gn-v1');
-      await Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)));
+      await Promise.all(ks.filter(k => k !== C && k !== 'gn-nrm' && k !== 'gn-figs').map(k => caches.delete(k)));
       await self.clients.claim();
       if (had) {
         const cl = await self.clients.matchAll({ type: 'window' });
@@ -42,7 +42,9 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;
-  const isPage = r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html');
+  /* the app's own page only: Lavi Island's page is called index.html too, and got the app instead */
+  const home = new URL(self.registration.scope).pathname,
+    isPage = r.mode === 'navigate' || u.pathname === home || u.pathname === home + 'index.html';
   if (isPage) {
     const net = caches.open(C).then(c =>
       fetch(r.url, { cache: 'no-cache' }).then(res => {

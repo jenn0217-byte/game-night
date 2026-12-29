@@ -1,10 +1,40 @@
 /* Made by tools/one-phone-rules.js from server/games/mystery.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Who Stole Christmas? Built like our Clue.
 // 18 cards: 6 suspects, 6 places, 6 ways. Three go in Santa's envelope. You each hold 6, Lavi the witness holds 3.
 // On your turn: visit a place, suggest who did it there and how.
 // Cross things off in your notebook. Accuse from inside a place: right wins, wrong loses.
 'use strict';
+const { byLevel } = (function(){var module={exports:{}};
+// The "Computer players" setting (Easy, Normal, Hard), in one place for every game's rules.
+'use strict';
+// one value per difficulty for a computer player; an empty seat that is not a computer player gets Normal
+const byLevel = (ctx, s, easy, normal, hard) => {
+  const L = ctx && ctx.isBot && ctx.isBot(s) ? ctx.level : 'normal';
+  return L === 'easy' ? easy : L === 'hard' ? hard : normal;
+};
+// How far off a throw may be (1 = as usual). Hard is steady but still misses, Easy is a little wild.
+// Easy and Normal ease off when far ahead (ctx.cu). A person's own throw is only helped on Easy.
+const wobble = (ctx, s, auto, hard = 0.7, easy = 1.25) => {
+  const L = (ctx && ctx.level) || 'normal';
+  if (ctx && ctx.isBot && ctx.isBot(s))
+    return L === 'hard' ? hard : (L === 'easy' ? easy : 1) * (ctx.cu ? ctx.cu(s) : 1);
+  return !auto && L === 'easy' ? 0.7 : 1;
+};
+module.exports = { byLevel, wobble };
+
+;return module.exports})();
+const shuffle = (function(){var module={exports:{}};
+// Mixes a list fairly, in place: every order is equally likely.
+module.exports = function shuffle(list, random) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+};
+
+;return module.exports})();
 const SUS = [
   ['elf', 'Pepper the Elf', '🧝‍♀️'],
   ['deer', 'Doc Holly', '🦌'],
@@ -82,7 +112,7 @@ const nm = k => {
 };
 const ALL = [...SUS.map(x => 's:' + x[0]), ...PLC.map(x => 'p:' + x[0]), ...HOW.map(x => 'h:' + x[0])];
 function pass(st, ctx) {
-  ctx.lavi('idle', '', { quiet: true }); /* fresh */
+  ctx.lavi('idle', '', { quiet: true }); // fresh
   st.turn = nextOf(st, st.turn);
   st.step = 'roll';
   st.roll = 0;
@@ -131,7 +161,7 @@ function botAccuse(st, s, ctx) {
     st.awayT[s] = (st.awayT[s] || 0) + 1;
     if (st.awayT[s] < 4) return false;
   }
-  if (isB && ctx.level === 'easy' && ctx.rng() < 0.7) return false;
+  if (isB && ctx.rng() < byLevel(ctx, s, 0.7, 0.3, 0)) return false;
   return go(O.s[0].slice(2), O.p[0].slice(2), O.h[0].slice(2));
 }
 function bot(st, s, ctx) {
@@ -152,7 +182,7 @@ function bot(st, s, ctx) {
     return rc.length ? I({ a: 'move', p: any(g.length ? g : rc) }) : I({ a: 'move', d: 1 });
   }
   if (st.step === 'suggest') {
-    const O = opens(st, s);
+    const O = r() < byLevel(ctx, s, 0.5, 0.2, 0) ? { s: [], h: [] } : opens(st, s);
     return I({
       a: 'suggest',
       s: O.s.length ? any(O.s).slice(2) : SUS[Math.floor(r() * 6)][0],
@@ -178,7 +208,10 @@ module.exports = {
       pk = a => a[Math.floor(r() * a.length)][0];
     const sol = { s: pk(SUS), p: pk(PLC), h: pk(HOW) },
       env = ['s:' + sol.s, 'p:' + sol.p, 'h:' + sol.h];
-    const deck = ALL.filter(k => !env.includes(k)).sort(() => r() - 0.5),
+    const deck = shuffle(
+        ALL.filter(k => !env.includes(k)),
+        r,
+      ),
       P = (ctx.players || ['p1', 'p2']).slice(0, 6);
     if (P.length <= 2)
       return {

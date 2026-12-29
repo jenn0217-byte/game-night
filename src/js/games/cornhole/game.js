@@ -16,7 +16,8 @@ function chThrow(pow, aim, rnd) {
   if (onB(land, lx)) {
     res = 'board';
     const slide = 0.6 + pow * 2.4 + (rnd() - 0.5) * 0.8;
-    /* a bean bag grips, it doesn't skate */ SL = slide;
+    // a bean bag grips, it doesn't skate
+    SL = slide;
     for (let s = 0; s < slide; s += 0.25) {
       d += 0.25;
       if (Math.hypot(d - CH_B.hd, x) < CH_B.hr) {
@@ -165,7 +166,7 @@ function chRound(bags) {
 }
 G.cornhole = {
   title: 'Cornhole',
-  blurb: 'Swipe to toss. Hole is 3, board is 1. First to 21.',
+  blurb: 'Swipe up to toss. In the hole is 3, on the board is 1.',
   myMove: g => g.status === 'active' && g.turn === me,
   sub: g => `${nameOf('p1')} ${g.sc.p1} · ${nameOf('p2')} ${g.sc.p2} · to 21`,
   view(g) {
@@ -329,7 +330,8 @@ TCVD.cornhole = {
       c.lineTo(100, y);
       c.stroke();
     }
-    /* board */ const q = (d, x) => this.P(S, d, x),
+    // board
+    const q = (d, x) => this.P(S, d, x),
       bl = q(CH_B.d0, -CH_B.w),
       br = q(CH_B.d0, CH_B.w),
       tl = q(CH_B.d1, -CH_B.w),
@@ -387,7 +389,8 @@ TCVD.cornhole = {
     c.beginPath();
     c.ellipse(h[0], h[1], CH_B.hr * h[2] * 2.2, CH_B.hr * h[2] * 2.2 * 0.42, 0, 0, 7);
     c.fill();
-    /* bags */ const bag = (d, x, p, hgt, res) => {
+    // bags
+    const bag = (d, x, p, hgt, res) => {
       if (res === 'hole') return;
       const [X, Y, s] = this.P(S, d, x, hgt),
         r = 3.2 * s * 2.2;
@@ -473,7 +476,8 @@ TCVD.cornhole = {
     } else if (g.lastRd && !g.bags.length && S.keepRd !== g.lastRd.k) {
       S.keepRd = g.lastRd.k;
     }
-    /* bags left */ const left = p => 4 - g.bags.filter(b => b.p === p).length;
+    // bags left
+    const left = p => 4 - g.bags.filter(b => b.p === p).length;
     [me, other(me)].forEach((p, i) => {
       for (let k = 0; k < left(p); k++) {
         c.fillStyle = PCOL[p];
@@ -1041,8 +1045,8 @@ TCVD.cornhole = {
   };
 })();
 RULES['cornhole'] = [
-  'First to 21',
-  'Pull the bag back and let go. Pull farther to throw farther, pull left or right to aim the other way. The dotted arc shows where it will land. Bags on the board can be knocked into the hole (or off the board) by the next bag, so you can push your own bag in, or knock theirs off.',
+  'Most points wins',
+  'Line up with the arrows, then hold and swipe up to toss. A longer, faster swipe goes farther.',
   'In the hole is 3, on the board is 1.',
-  'Each round you both throw 4 bags. Points cancel: only the difference counts, for whoever scored more.',
+  'You get 5 innings of 4 bags. A bag can push another one into the hole, or off the board.',
 ];

@@ -912,7 +912,8 @@ G.cup = {
         if (showB) items.push({ z: bz + CP.R * 0.2, ball: 1 });
       }
       if (!rep) {
-        /* your next ball waits at its spot during the glide */ cpBallShadow(c, 0, CP.br, CP.Z0, 0.5);
+        // your next ball waits at its spot during the glide
+        cpBallShadow(c, 0, CP.br, CP.Z0, 0.5);
         items.push({ z: CP.Z0, idle: 1 });
       }
       items.sort((p, q) => q.z - p.z);
@@ -1058,7 +1059,8 @@ G.cup = {
           }
           c.setTransform(cv.dpr * cv.s, 0, 0, cv.dpr * cv.s, 0, 0);
           if (sk < 0 && sim && st.preSk != null && st.rPdone < 99 && sim.t > 0.05 && cups[st.preSk]) {
-            /* a little per frame: shadows first, then two cups a frame, far to near */ const ps = st.preSk;
+            // a little per frame: shadows first, then two cups a frame, far to near
+            const ps = st.preSk;
             if (!st.rPdone) {
               st.rPdone = 1;
               st.rPk = null;
@@ -1102,9 +1104,8 @@ G.cup = {
           }
           if (sk >= 0) {
             cpSinkDraw(c, P[sk][0], P[sk][1], st.sink.t, col);
-            /* 14. while the made cup sits and starts to rise it is behind the cups nearer the camera */ if (
-              st.sink.t < CPK.b
-            )
+            // 14. while the made cup sits and starts to rise it is behind the cups nearer the camera
+            if (st.sink.t < CPK.b)
               cups
                 .map((v, i) => i)
                 .filter(i => cups[i] && i !== sk && P[i][1] < P[sk][1] - 0.01)
@@ -1186,13 +1187,8 @@ G.cup = {
           c.restore();
         }
         if (myTurn && th === 2 && !(sim && !st.busy)) {
-          /* the spare ball waits on the table at the left edge, grey (measured: centre 4.15,171.3) */ cpBallShadow(
-            c,
-            -20.1,
-            CP.br,
-            -12.9,
-            0.5,
-          );
+          // the spare ball waits on the table at the left edge, grey (measured: centre 4.15,171.3)
+          cpBallShadow(c, -20.1, CP.br, -12.9, 0.5);
           cpBall(c, -20.1, CP.br, -12.9, null, true);
         }
       }
@@ -1235,10 +1231,10 @@ G.cup = {
         const w = g.winner,
           L =
             w === 'tie'
-              ? cpCap('Tie game', '#010101', '#fff', 1)
+              ? cpCap('It’s a tie!', '#010101', '#fff', 1)
               : practice
                 ? cpResBox(nameOf(w) + ' won!', '#FFD60A')
-                : cpResBox(w === me ? 'You won!' : 'You lost!', w === me ? '#FFD60A' : '#F23654'),
+                : cpResBox(w === me ? 'You won!' : nameOf(w) + ' won!', w === me ? '#FFD60A' : '#F23654'),
           k = Math.min(1, (st.over - 0.35) / 0.15),
           sc = 0.5 + 0.5 * (1 - Math.pow(1 - k, 3));
         c.save();
@@ -1389,7 +1385,8 @@ G.cup = {
       await upd(g, { col: { [me]: k } });
       const cv = CV.cur;
       if (cv && cv.st) cv.st.rk = null;
-      /* the view re-renders on the update, so put the sheet back */ setTimeout(() => {
+      // the view re-renders on the update, so put the sheet back
+      setTimeout(() => {
         if (!document.querySelector('.cpsheet')) {
           const g2 = cur();
           if (g2 && g2.type === 'cup') this.act('cup-menu', t, g2);

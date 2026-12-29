@@ -1,5 +1,5 @@
 /* Made by tools/one-phone-rules.js from server/games/retrobowl.js. Do not edit here. */
-(function(){var module={exports:{}},exports=module.exports,process={env:{}},__dirname='',require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
+(function(){var module={exports:{}},require=function(name){if(name==='../problems')return report;if(name==='../swing-log')return{throwDone:function(){},swing:function(){}};throw new Error('not on a phone: '+name)};
 // Retro Bowl: pixel football. The TV runs the game (same engine as the phone app's QB Toss); phones are controllers.
 // vs: one of you has the ball, the other plays defense, swap every drive. coop: both of you vs a computer team.
 'use strict';

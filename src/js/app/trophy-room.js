@@ -202,7 +202,7 @@
   const N24 =
     Date.now() < Date.UTC(2027, 0, 12)
       ? new Set(
-          'w-sun w-beret w-cowb w-cat w-flcr w-bclip w-glst w-glct w-hearts w-pearl w-locket w-scarf w-wings w-vars w-socc w-strp w-tied w-hswt w-fldr w-dotd w-mary w-comb w-hsnk'.split(
+          'w-sun w-beret w-cowb w-cat w-flcr w-bclip w-glst w-glct w-hearts w-pearl w-locket w-scarf w-wings w-vars w-socc w-strp w-tied w-hswt w-fldr w-dotd w-mary w-comb w-hsnk w-crown w-frog w-straw w-uni w-glbig w-bowt w-band w-cape w-drag w-guit gm-disco gm-robot gm-floss gm-guitar gm-flex gm-sprinkler gm-stars gm-run gi-heart gi-daisy gi-lovefly gi-butterfly gi-bunny gi-robot gi-berry gi-dondice gi-flower gi-donut'.split(
             ' ',
           ),
         )
@@ -212,8 +212,9 @@
     body: { frame: '', y0: 0.16, y1: 1.1, yaw: 0.35, el: 0.06 },
     legs: { frame: '', y0: -0.06, y1: 1.1, yaw: 0.35, el: 0.05 },
   };
-  const nFirst = l => (N24.size ? [...l.filter(i => N24.has(i.id)), ...l.filter(i => !N24.has(i.id))] : l);
-  let st = null; /* {ov,root,tab,sel,ask,live,v3,fin,grip} */
+  const AGE = new Map([...N24].map((id, n) => [id, n < 23 ? 1 : 2]));
+  const nFirst = l => [...l].sort((a, b) => (AGE.get(b.id) || 0) - (AGE.get(a.id) || 0));
+  let st = null; // {ov,root,tab,sel,ask,live,v3,fin,grip}
   const on = i => {
     const s = S().load();
     return S().has(i, s) && i.kind !== 'bonus' && s.wear[S().slotOf(i)] === i.id;
@@ -406,8 +407,9 @@
     } else {
       const l = IT.filter(i => cat(i) === t);
       if (t === 'game') {
-        for (const g of Object.keys(S().GAMEN)) {
-          const q = l.filter(i => i.look.g === g);
+        const rows = Object.keys(S().GAMEN).map(g => [g, nFirst(l.filter(i => i.look.g === g))]),
+          fresh = ([, q]) => (q[0] && AGE.get(q[0].id)) || 0;
+        for (const [g, q] of rows.sort((a, b) => fresh(b) - fresh(a))) {
           if (q.length) h += `<h4>${S().GAMEN[g]}</h4>` + grid(q);
         }
       } else if (SUB[t])
@@ -561,8 +563,9 @@
         async play(n) {
           try {
             if (!G.clip(n)) {
-              const m = await import((window.models3dRoot || '/') + 'games/gnemote.js?v=1');
-              if (!G.clip(n)) m.install(G, P);
+              const m = await import((window.models3dRoot || '/') + 'games/gnemote.js?v=3');
+              m.install(G, P);
+              if (!G.clip(n)) m.install(G, P, n);
             }
             if (!L.dead) P.play(n, { done: () => P.play('idle') });
           } catch (e) {

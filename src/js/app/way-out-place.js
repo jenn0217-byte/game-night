@@ -144,8 +144,8 @@ window.GNXD =
             continue;
           const t = Math.round(y - 54),
             D = f.contentDocument;
-          /* a board with a corner kept free for it */ if (D.querySelector('html.foc :is(.hgtv,.setv)'))
-            return [{ l: 8, t: Math.round(a.top + 8) }];
+          // a board with a corner kept free for it
+          if (D.querySelector('html.foc :is(.hgtv,.setv)')) return [{ l: 8, t: Math.round(a.top + 8) }];
           if (D.querySelector('html.foc .pzpl')) return [{ r: 8, t: Math.round(a.top + 8) }];
           return [
             { l: 10, t },

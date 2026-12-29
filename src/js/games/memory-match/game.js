@@ -40,7 +40,8 @@ function mmPeekOn(g) {
   if (!g.peek || g.status !== 'active') return false;
   let t = MM_PEEKED.get(g.id);
   if (t == null) {
-    /* one peek per game, also after a reload */ let a = Saved.json('gn-mm-peeked', []);
+    // one peek per game, also after a reload
+    let a = Saved.json('gn-mm-peeked', []);
     if (!Array.isArray(a)) a = [];
     if (a.includes(g.id)) t = 0;
     else {
@@ -113,10 +114,10 @@ G.memory = {
     if (g.status === 'done')
       cap =
         g.winner === 'tie'
-          ? '<span class="tcap">Tie game</span>'
+          ? '<span class="tcap">It’s a tie!</span>'
           : g.winner === me
             ? '<span class="tcap win">You won!</span>'
-            : `<span class="tcap lose">${esc(nameOf(g.winner))} won</span>`;
+            : `<span class="tcap lose">${esc(nameOf(g.winner))} won!</span>`;
     else
       cap = can
         ? `<span class="tcap go">${up.length === 1 ? 'Flip one more' : 'Your turn'}</span>`

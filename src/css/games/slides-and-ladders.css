@@ -60,7 +60,9 @@
   z-index: 5;
   white-space: nowrap;
   pointer-events: none;
-  font: 600 30px/1 Fredoka, sans-serif;
+  font:
+    600 30px/1 Fredoka,
+    sans-serif;
   color: #c2185b;
   -webkit-text-stroke: 7px #fff;
   paint-order: stroke;

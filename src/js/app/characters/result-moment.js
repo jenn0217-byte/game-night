@@ -88,7 +88,7 @@ window.DanceSteps = (() => {
     chain = Promise.resolve();
   async function clip(ch) {
     if (G.clip('dance_set')) return true;
-    emo = emo || import((window.models3dRoot || '/') + 'games/gnemote.js?v=2');
+    emo = emo || import((window.models3dRoot || '/') + 'games/gnemote.js?v=3');
     const m = await emo,
       P = G.make(ch);
     try {
@@ -131,7 +131,7 @@ window.DanceSteps = (() => {
       const L = G.look(ch),
         [sl, mo] = SL[n];
       if (mo) L.mouth = mo;
-      o.im[n] = G.snapshot(
+      o.im[n] = await G.snapshotSoon(
         { c3: L },
         { w: 380, h: 400, anim: 'dance_set', t: Math.min(3.199, sl * 0.2), y0: -0.05, y1: 1.12 },
       );
@@ -167,13 +167,145 @@ window.DanceSteps = (() => {
     },
   };
 })();
-/* the winner on the result card dances */
+/* the win move a player picked in the shop (Moonwalk, Spin...), drawn live from their own 3D character */
+window.WinMoves = (() => {
+  const SIDE = { moonwalk: 0.75 }, // turned a little, so the slide backwards shows
+    REST = 0.5,
+    TAN = Math.tan((15 * Math.PI) / 180);
+  let emotes = null;
+  const move = ch => (window.GameItems ? GameItems.move(ch) : '');
+  async function parts(ch) {
+    const G = window.Models3d ? await window.Models3d() : null;
+    if (!G) throw new Error('no 3D here');
+    emotes = emotes || import((window.models3dRoot || '/') + 'games/gnemote.js?v=3');
+    const [m] = await Promise.all([emotes, G.preload({ c3: G.look(ch) })]);
+    return { G, m };
+  }
+  /* the character on its own small stage: draw(dt) paints one frame into `canvas` */
+  async function stage(ch, w, h, dpr) {
+    const name = move(ch),
+      { G, m } = await parts(ch),
+      T = G.T,
+      look = G.look(ch);
+    look.mouth = 'grin';
+    const P = G.make({ c3: look }),
+      R = new T.WebGLRenderer({ antialias: true, alpha: true });
+    G.people.delete(P); // only this stage moves it
+    const off = () => {
+      for (const end of [() => P.dispose(), () => R.dispose(), () => R.forceContextLoss()])
+        try {
+          end();
+        } catch (e) {
+          report(e);
+        }
+    };
+    try {
+      m.install(G, P);
+      if (!G.clip(name)) m.install(G, P, name);
+      if (!G.clip(name)) throw new Error('no move ' + name);
+      R.outputColorSpace = T.SRGBColorSpace;
+      R.setPixelRatio(dpr);
+      R.setSize(w, h, false);
+      const sc = new T.Scene(),
+        cam = new T.PerspectiveCamera(30, w / h, 0.05, 50);
+      G.lights(sc);
+      sc.add(P.root);
+      P.shadow.visible = false;
+      P.update(0.001);
+      P.root.updateMatrixWorld(true);
+      const box = new T.Box3().setFromObject(P.root),
+        head = P.bones.head,
+        top = new T.Vector3(head.getWorldPosition(new T.Vector3()).x, box.max.y, 0),
+        onHead = [top, top.clone().add(new T.Vector3(0, 0.1, 0))].map(v => head.worldToLocal(v.clone())),
+        yaw = SIDE[name] || 0;
+      if (R.compileAsync) await R.compileAsync(sc, cam);
+      let rest = 0;
+      P.root.rotation.y = yaw;
+      P.play(name, { fade: 0.2 });
+      return {
+        name,
+        off,
+        canvas: R.domElement,
+        tall: box.max.y,
+        /* px = pixels per unit of height, foot = pixels under the feet */
+        view(px, foot) {
+          const high = h / px,
+            cy = high / 2 - foot / px;
+          cam.position.set(0, cy, high / 2 / TAN);
+          cam.lookAt(0, cy, 0);
+          cam.updateMatrixWorld(true);
+        },
+        draw(dt) {
+          P.update(dt);
+          if (P.t >= P.len && (rest += dt) > REST) {
+            rest = 0;
+            P.play(name, { fade: 0.2 });
+          }
+          /* a move that travels stays in the middle of the card */
+          const z = P.bones.hips.getWorldPosition(new T.Vector3());
+          cam.position.x += (z.x * 0.6 - cam.position.x) * Math.min(1, dt * 6);
+          R.render(sc, cam);
+        },
+        /* where the crown sits: x, y in pixels and its tilt */
+        crown() {
+          const [a, b] = onHead.map(v => {
+            const q = head.localToWorld(v.clone()).project(cam);
+            return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h];
+          });
+          return { x: a[0], y: a[1], tilt: Math.atan2(b[0] - a[0], a[1] - b[1]) };
+        },
+      };
+    } catch (e) {
+      off();
+      throw e;
+    }
+  }
+  return {
+    move,
+    stage,
+    warm(ch) {
+      if (move(ch)) parts(ch).catch(e => console.warn('win move', e && e.message));
+    },
+  };
+})();
+/* the winner on the result card dances: the win move they picked, or our own dance when they have none */
 function wkWinDance(o, looks) {
   if (!looks.length) return;
   if (GN_RM) return;
   const SEQ = ['a', 'b', 'a', 'b', 'l2', 'l1', 'l2', 'l1', 'l0', 'l3', 'l0', 'l3'],
     N = ['a2', 'a', 'b2', 'b', 'l22', 'l2', 'l12', 'l1', 'l02', 'l0', 'l32', 'l3'],
     BT = 430;
+  const crown = (x, s) => {
+    x.scale(s, s);
+    x.beginPath();
+    for (const [i, [a, e]] of [
+      [-20, 3],
+      [-17, -18],
+      [-8, -8],
+      [0, -22],
+      [8, -8],
+      [17, -18],
+      [20, 3],
+    ].entries())
+      i ? x.lineTo(a, e) : x.moveTo(a, e);
+    x.closePath();
+    x.lineJoin = 'round';
+    x.lineWidth = 2.4;
+    x.strokeStyle = '#fff';
+    x.stroke();
+    x.fillStyle = '#F2559A';
+    x.fill();
+    x.fillStyle = '#9B6BFF';
+    for (const [a, e] of [
+      [-17, -19],
+      [0, -23],
+      [17, -19],
+    ]) {
+      x.beginPath();
+      x.arc(a, e, 2.6, 0, 7);
+      x.fill();
+    }
+  };
   const box = im => {
     if (im._b) return im._b;
     const w = im.width || im.naturalWidth,
@@ -274,51 +406,97 @@ function wkWinDance(o, looks) {
             const s = fig * gr * 0.0062;
             x.translate((h.x - 190) * q, (h.t - R.b) * q + s * 2.5);
             x.rotate((h.x - 190) * 0.006);
-            x.scale(s, s);
-            x.beginPath();
-            for (const [i, [a, e]] of [
-              [-20, 3],
-              [-17, -18],
-              [-8, -8],
-              [0, -22],
-              [8, -8],
-              [17, -18],
-              [20, 3],
-            ].entries())
-              i ? x.lineTo(a, e) : x.moveTo(a, e);
-            x.closePath();
-            x.lineJoin = 'round';
-            x.lineWidth = 2.4;
-            x.strokeStyle = '#fff';
-            x.stroke();
-            x.fillStyle = '#F2559A';
-            x.fill();
-            x.fillStyle = '#9B6BFF';
-            for (const [a, e] of [
-              [-17, -19],
-              [0, -23],
-              [17, -19],
-            ]) {
-              x.beginPath();
-              x.arc(a, e, 2.6, 0, 7);
-              x.fill();
-            }
+            crown(x, s);
           }
           x.restore();
         })();
       };
       src.src = hi.getAttribute('href') || hi.href.baseVal;
     };
-    setTimeout(wait, 250);
+    /* the picked move, in the place of the still picture */
+    const live = async () => {
+      let sv, hi;
+      for (let i = 0; i < 60; i++) {
+        sv = col.querySelector('svg');
+        hi = sv && sv.querySelector('image');
+        if (hi || o.classList.contains('out')) break;
+        await new Promise(r => setTimeout(r, 100));
+      }
+      if (!hi) throw new Error('no picture to dance from');
+      const src = new Image();
+      src.src = hi.getAttribute('href') || hi.href.baseVal;
+      await src.decode();
+      const B = box(src);
+      if (!B) throw new Error('empty picture');
+      sv.style.setProperty('animation', 'none', 'important');
+      const sr = sv.getBoundingClientRect(),
+        cr = col.getBoundingClientRect(),
+        k0 = col.offsetWidth / cr.width || 1,
+        W = sr.width * k0,
+        H = sr.height * k0,
+        k = Math.min(W / B.w, H / B.h),
+        fig = (B.b - B.t) * k,
+        feet = (sr.top - cr.top) * k0 + H - (B.h - B.b) * k,
+        cx = (sr.left - cr.left) * k0 + W / 2,
+        CW = Math.ceil(Math.max(col.offsetWidth + 20, fig * 1.3)),
+        CH_ = Math.ceil(fig * 1.55),
+        dp = Math.min(2.5, devicePixelRatio || 1),
+        show = await WinMoves.stage(ch, CW, CH_, dp);
+      if (!o.isConnected || o.classList.contains('out')) return show.off();
+      // someone who wears a crown already does not get the drawn one on top
+      const worn = (((ch.c3 && ch.c3.shop) || ch.shop || {}).wear || {})['w-head'],
+        crowned = worn === 'w-crown' || worn === 'h-tiara';
+      const c = document.createElement('canvas'),
+        x = c.getContext('2d');
+      c.className = 'wkwd';
+      c.dataset.move = show.name;
+      c.width = show.canvas.width;
+      c.height = show.canvas.height;
+      c.setAttribute('aria-hidden', 'true');
+      c.style.cssText = `position:absolute;z-index:2;pointer-events:none;width:${CW}px;height:${CH_}px;left:${cx - CW / 2}px;top:${feet - CH_ + 8}px`;
+      show.view((fig * 1.1) / show.tall, 8);
+      col.appendChild(c);
+      sv.style.visibility = 'hidden';
+      col.classList.add('wkdn');
+      let last = performance.now();
+      (function f() {
+        if (!c.isConnected) return show.off();
+        requestAnimationFrame(f);
+        const now = performance.now();
+        show.draw(Math.min(0.05, (now - last) / 1000));
+        last = now;
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.clearRect(0, 0, c.width, c.height);
+        x.drawImage(show.canvas, 0, 0);
+        x.setTransform(dp, 0, 0, dp, 0, 0);
+        if (crowned) return;
+        const at = show.crown(),
+          s = fig * 0.0068;
+        x.translate(at.x, at.y + s * 2.5);
+        x.rotate(at.tilt);
+        crown(x, s);
+      })();
+    };
+    if (WinMoves.move(ch))
+      setTimeout(
+        () =>
+          live().catch(e => {
+            console.warn('win move', e && e.message);
+            wait();
+          }),
+        250,
+      );
+    else setTimeout(wait, 250);
   });
 }
 const LAUNCH = 1793386000000;
+const TOGETHER = /^xword$/; // a game you finish as a team: nobody wins or ties
 function resultMoment(g) {
   try {
     if (
       !g ||
       g.status !== 'done' ||
-      !(g.winner === 'p1' || g.winner === 'p2' || (g.winner === 'tie' && G[g.type] && G[g.type].tieCard)) ||
+      !(g.winner === 'p1' || g.winner === 'p2' || (g.winner === 'tie' && !TOGETHER.test(g.type))) ||
       (g.updatedAt || 0) < LAUNCH
     )
       return;
@@ -349,6 +527,7 @@ function resultMoment(g) {
     } catch (e) {
       report(e);
     }
+    if (!GN_RM) (tie ? [W, L] : [W]).forEach(WinMoves.warm);
     const o = document.createElement('div');
     o.className = 'chres';
     o.setAttribute('role', 'dialog');
@@ -362,15 +541,15 @@ function resultMoment(g) {
       const t = e.target;
       if (t && t !== o && t.closest && t.closest('.chrescard') && !t.closest('button')) return;
       o.remove();
-      /* a tap on the dimmed area that lands on the Join rematch button under the card joins it */ if (e.target === o) {
+      // a tap on the dimmed area that lands on the Join rematch button under the card joins it
+      if (e.target === o) {
         const u = document.elementFromPoint(e.clientX, e.clientY),
           b = u && u.closest && u.closest('.rejoin');
         if (b) b.click();
       }
     });
     /*
-     * lay the card out once, unseen, while the end of the game is still playing (it used to be
-     * styled, laid out and painted in the frame it appeared)
+     * lay the card out once, unseen, while the end of the game is still playing
      */
     let pre = null;
     try {
@@ -471,10 +650,12 @@ function resultMoment(g) {
               });
             });
         });
-        setTimeout(() => {
+        // goes away by itself after 10 seconds, but stays once somebody touches it
+        const bye = setTimeout(() => {
           if (o.isConnected) o.classList.add('out');
           setTimeout(() => o.remove(), 400);
-        }, 6500);
+        }, 10000);
+        o.addEventListener('pointerdown', () => clearTimeout(bye), { once: true });
       },
       G[g.type] && G[g.type].resBeat != null ? G[g.type].resBeat : 400,
     );

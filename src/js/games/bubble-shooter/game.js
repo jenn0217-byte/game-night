@@ -3,7 +3,6 @@ arcDefine('bubble', {
   blurb: 'Aim, bounce, pop three or more. Same level for both.',
   c1: '#3D7BFF',
   c2: '#1B2E7A',
-  how: 'Drag to aim, let go to shoot. Match 3 or more of a color to pop them; anything left hanging drops for bonus points. 45 shots.',
   icon: `<svg class="ico" viewBox="0 0 38 38" aria-hidden="true"><rect x="1" y="1" width="36" height="36" rx="9" fill="#1F3A9A"/><circle cx="11" cy="10" r="4.2" fill="#FF3B5C"/><circle cx="19.5" cy="10" r="4.2" fill="#FFC400"/><circle cx="28" cy="10" r="4.2" fill="#2BB673"/><circle cx="15" cy="17.5" r="4.2" fill="#1F8BFF"/><circle cx="23.5" cy="17.5" r="4.2" fill="#FF3B5C"/><circle cx="19" cy="30" r="4.2" fill="#9B5CFF"/><path d="M19 30l-5-6" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.5 1.5"/></svg>`,
   init(S) {
     S.top = 16;
@@ -48,7 +47,7 @@ arcDefine('bubble', {
     S.gsh = S.t || 0;
     gnFx('pop', { vol: 0.5 });
   },
-  step(S, dt) {
+  stepBubbles(S, dt) {
     const R = bubR();
     for (const q of S.pops) q.t += dt;
     S.pops = S.pops.filter(q => q.t < 0.3);
@@ -93,7 +92,7 @@ arcDefine('bubble', {
       }
     }
   },
-  land(S, b) {
+  landBubble(S, b) {
     const R = bubR();
     let best = null,
       bd = 1e9;
@@ -128,7 +127,8 @@ arcDefine('bubble', {
         t: S.t || 0,
       };
     }
-    /* match */ const seen = new Set([r0 + ',' + c0]),
+    // match
+    const seen = new Set([r0 + ',' + c0]),
       q = [[r0, c0]],
       grp = [];
     while (q.length) {
@@ -158,7 +158,8 @@ arcDefine('bubble', {
       S.miss = 0;
       gnFx('pop');
       navigator.vibrate(14);
-      /* anything not hanging from the ceiling falls */ const keep = new Set(),
+      // anything not hanging from the ceiling falls
+      const keep = new Set(),
         st = [];
       for (let c = 0; c < bubCols(S, 0); c++)
         if (S.g[0][c] != null) {
@@ -222,7 +223,7 @@ arcDefine('bubble', {
     if (!bubColors(S).includes(S.cur)) S.cur = bubNext(S);
     if (!bubColors(S).includes(S.nxt)) S.nxt = bubNext(S);
   },
-  draw(c, S, t) {
+  drawBubbles(c, S, t) {
     const R = bubR(),
       H = S.H,
       WK = !!window.drawLagoon;
@@ -346,7 +347,8 @@ arcDefine('bubble', {
     const sx = 50,
       sy = H - 12;
     if (S.aim && !S.ball && S.aim.y < sy - 4 && !(S.wv != null && window.bubbleAim && bubbleAim(c, S, sx, sy, R))) {
-      /* dotted aim with one bounce */ let a = Math.atan2(S.aim.y - sy, S.aim.x - sx);
+      // dotted aim with one bounce
+      let a = Math.atan2(S.aim.y - sy, S.aim.x - sx);
       a = Math.max(-Math.PI + 0.17, Math.min(-0.17, a));
       let x = sx,
         y = sy,
@@ -467,15 +469,14 @@ window.BubbleMotion = {
   },
 };
 {
-  const D9 = ARC.bubble,
-    d9 = D9.draw;
-  D9.draw = function (c, S, t) {
+  const D9 = ARC.bubble;
+  D9.drawSliding = function (c, S, t) {
     const g = BubbleMotion.gy(S),
       T = S.top;
-    if (!g) return d9.call(this, c, S, t);
+    if (!g) return D9.drawBubbles(c, S, t);
     S.top = T + g;
     try {
-      return d9.call(this, c, S, t);
+      return D9.drawBubbles(c, S, t);
     } finally {
       S.top = T;
     }

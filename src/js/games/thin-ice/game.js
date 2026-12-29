@@ -107,7 +107,7 @@ function iceHexView(g) {
       tk && g.ice[tk] !== 1 && !showFall && g.status === 'active' && g.turn === me ? tk.split('_').map(Number) : null,
     mark = tp ? `<polygon class="icelast" points="${poly(...hx(tp[0], tp[1]))}"/>` : '';
   const top = fallen
-    ? banner(g.winner, `${nm(other(g.winner))} dropped the penguin. ${nm(g.winner)} wins`)
+    ? banner(g.winner, `${nm(other(g.winner))} dropped the penguin. ${nm(g.winner)} won!`)
     : can
       ? banner('go', 'Your turn. Tap a block')
       : banner('wait', `${nm(g.turn)} is choosing a block`);
@@ -121,7 +121,7 @@ function iceHexView(g) {
       }).join(' ')}" fill="#0A2A55"/>
       ${mark}${cells}${holes}${pg ? peng : ''}</svg><p class="sub icecount">${Object.values(g.ice).filter(v => v).length} blocks left${g.lastFell ? ` · ${g.lastFell} fell last turn` : ''}</p>${fallen ? doneRow(g) : ''}`;
 }
-/* square toy tray. Model calibrated in work/ice/v12/sim.js (~16 blocks removed on average before the fall). */
+/* square toy tray. */
 /*
  * Don’t Break the Ice model: 6x6 tray, 32 single blocks + one 2x2 centre block 'C' (cells 2-3,2-3)
  * holding the figure. A block holds while it is wedged on some axis: something anchored on both
@@ -363,7 +363,7 @@ function iceBlock(k, extra) {
   const gl1 = iceP(x0 + bv + 3, y0 + bv + 9, Z),
     gl2 = iceP(x0 + bv + 9, y0 + bv + 3, Z),
     gl3 = iceP(x0 + bv + 3, y0 + bv + 15, Z),
-    gl4 = iceP(x0 + bv + 15, y0 + bv + 3, Z); /* glint */
+    gl4 = iceP(x0 + bv + 15, y0 + bv + 3, Z); // glint
   const glint = `<path d="M${gl1[0].toFixed(1)} ${gl1[1].toFixed(1)}L${gl2[0].toFixed(1)} ${gl2[1].toFixed(1)}M${gl3[0].toFixed(1)} ${gl3[1].toFixed(1)}L${gl4[0].toFixed(1)} ${gl4[1].toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>`;
   return `<g class="iceb" ${extra || ''}>${front}${top}${bl}${inner}${sp}${glint}</g>`;
 }
@@ -878,7 +878,8 @@ function iceSqView(g) {
   const sent = ui.g.iceSent && ui.g.iceSent.id === g.id && performance.now() - ui.g.iceSent.t < 800;
   let cap;
   if (fallen)
-    cap = g.winner === me ? `<div class="icap win">You won!</div>` : `<div class="icap lose">${nm(g.winner)} won</div>`;
+    cap =
+      g.winner === me ? `<div class="icap win">You won!</div>` : `<div class="icap lose">${nm(g.winner)} won!</div>`;
   else if (sent) cap = `<div class="icap sent">Sent</div>`;
   else if (can) cap = `<div class="icap go">Your turn · tap a block</div>`;
   else cap = `<div class="icap wait">Waiting for ${esc(nameOf(g.turn))}…</div>`;
@@ -956,7 +957,8 @@ function iceMount(g) {
       vh = (vw * H) / W,
       cy = iceP(120, 118, ICEG.TZ)[1];
     V.el.setAttribute('viewBox', `${(120 - vw / 2).toFixed(1)} ${(cy - vh * 0.46).toFixed(1)} ${vw} ${vh.toFixed(1)}`);
-    /* room under the tray for the players */ const ft = iceP(0, 6 * ICEG.C + ICEG.R, ICEG.BZ)[1],
+    // room under the tray for the players
+    const ft = iceP(0, 6 * ICEG.C + ICEG.R, ICEG.BZ)[1],
       y = ((ft - (cy - vh * 0.46)) * W) / vw;
     host.style.setProperty('--wkh', Math.round(Math.max(84, Math.min(250, W * 0.46, H - y - 8))) + 'px');
   }

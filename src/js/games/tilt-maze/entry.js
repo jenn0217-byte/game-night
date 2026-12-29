@@ -1,14 +1,14 @@
 /* Tilt Maze */
 arcDefine('tilt', {
   title: 'Tilt Maze',
-  blurb: 'Roll the ball through the maze to the hole.',
+  blurb: 'Tilt your phone to roll the ball through the maze.',
   c1: '#C68B59',
   c2: '#7F4F24',
   icon: arcIco(
     '#9C6644',
     '<rect x="5" y="5" width="28" height="28" rx="2" fill="#E6CCB2"/><path d="M5 14h18M15 23h18M23 5v9" stroke="#7F4F24" stroke-width="2.4"/><circle cx="10" cy="28" r="3" fill="#C0C0C8"/><circle cx="28" cy="10" r="3" fill="#1E2233"/>',
   ),
-  maze(S) {
+  layMaze(S) {
     const C = 7,
       R = Math.max(9, Math.floor((C * (S.H - 24)) / 100)),
       cs = 100 / C,
@@ -39,7 +39,8 @@ arcDefine('tilt', {
       cells[(r + dr) * C + c + dc].v = 1;
       st.push([c + dc, r + dr]);
     }
-    /* knock out a few extra walls on later levels so there are loops */ for (let k = 0; k < 6 - S.lv * 2; k++) {
+    // knock out a few extra walls on later levels so there are loops
+    for (let k = 0; k < 6 - S.lv * 2; k++) {
       const i = Math.floor(rnd() * cells.length),
         d = Math.floor(rnd() * 4);
       const c = i % C,

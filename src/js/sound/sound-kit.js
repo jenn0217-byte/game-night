@@ -235,7 +235,8 @@
       tone(A, o, t + 0.16, 330 * p, 262 * p, 0.3, 0.2);
     },
     buzz: (A, o, t, p) => {
-      /* soft uh-oh */ tone(A, o, t, 349 * p, 330 * p, 0.22, 0.26, 'sine', 0.02);
+      // soft uh-oh
+      tone(A, o, t, 349 * p, 330 * p, 0.22, 0.26, 'sine', 0.02);
       tone(A, o, t + 0.2, 294 * p, 262 * p, 0.36, 0.26, 'sine', 0.02);
     },
     reveal: (A, o, t, p) => {
@@ -381,7 +382,7 @@
     bar: 'rim',
     make: 'score',
   };
-  K.LOUD = { tap: 0.8, tick: 0.7, start: 1, throw: 0.9, win: 1, lose: 0.9 };
+
   K.names = Object.keys(S);
   K.has = k => !!(S[k] || S[K.alias[k]]);
   K.name = k => (S[k] ? k : K.alias[k] || null);
@@ -421,7 +422,7 @@
     const now = performance.now();
     if (n === lastK && now - lastT < 45) return false;
     lastK = n;
-    lastT = now; /* same sound twice in one frame stacks into a harsh click */
+    lastT = now; // same sound twice in one frame stacks into a harsh click
     try {
       const out = A.createGain();
       out.gain.value = Math.max(0, Math.min(1.6, (o.vol != null ? o.vol : 1) * K.vol));

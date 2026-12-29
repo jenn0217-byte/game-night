@@ -141,26 +141,116 @@ function hgDraw(m, prev, state, cls) {
       ${part(2, ln(arms[0], W, 6))}${part(3, ln(arms[1], W, 6))}
       ${part(4, ln(legs[0], W, 6))}${part(5, ln(legs[1], W, 6))}</g></g></g></svg>`;
 }
-const HGD_CSS = `.hgd{overflow:visible}.hgd-r{transform-box:view-box;transform-origin:161px 22px}.hgd-f{transform-box:fill-box;transform-origin:50% 100%}
-@media (prefers-reduced-motion:no-preference){.hgd-p.new path:not(.hgd-g){stroke-dasharray:1;stroke-dashoffset:1;animation:hgdln .45s ease-out var(--d,0s) forwards}.hgd-p.new .hgd-g{animation:hgdin .15s linear calc(var(--d,0s) + .4s) backwards}
-.hgd.lost .hgd-r{animation:hgdsw 2.2s ease-in-out infinite}.hgd.won .hgd-r>.hgd-f{animation:hgdj .5s ease-in-out 5 alternate}}
-@keyframes hgdln{to{stroke-dashoffset:0}}@keyframes hgdin{from{opacity:0}}@keyframes hgdsw{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}@keyframes hgdj{from{transform:translateY(32px)}to{transform:translateY(16px)}}`;
+const HGD_CSS = `
+  .hgd {
+    overflow: visible;
+  }
+  .hgd-r {
+    transform-box: view-box;
+    transform-origin: 161px 22px;
+  }
+  .hgd-f {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hgd-p.new path:not(.hgd-g) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: hgdln 0.45s ease-out var(--d, 0s) forwards;
+    }
+    .hgd-p.new .hgd-g {
+      animation: hgdin 0.15s linear calc(var(--d, 0s) + 0.4s) backwards;
+    }
+    .hgd.lost .hgd-r {
+      animation: hgdsw 2.2s ease-in-out infinite;
+    }
+    .hgd.won .hgd-r > .hgd-f {
+      animation: hgdj 0.5s ease-in-out 5 alternate;
+    }
+  }
+  @keyframes hgdln {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes hgdin {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes hgdsw {
+    0%,
+    100% {
+      transform: rotate(-3.5deg);
+    }
+    50% {
+      transform: rotate(3.5deg);
+    }
+  }
+  @keyframes hgdj {
+    from {
+      transform: translateY(32px);
+    }
+    to {
+      transform: translateY(16px);
+    }
+  }
+`;
 const hangSvg = (m, prev, state) => hgDraw(m, prev, state, 'hang-svg hgscene');
 {
   const e = document.createElement('style');
   e.textContent =
     HGD_CSS +
     `
-html:not(#z1):not(#z2) .wgw.hang{background:radial-gradient(60% 30% at 24% 16%,rgba(255,255,255,.09),transparent 70%),radial-gradient(50% 24% at 78% 34%,rgba(255,255,255,.07),transparent 70%),linear-gradient(#34695A,#28503F)!important}
-html:not(#z1):not(#z2) .hgslate{background:none!important}
-html:not(#z1):not(#z2) .hgboard::before,html:not(#z1):not(#z2) .hgboard::after{display:none!important}
-html:not(#z1):not(#z2) .hgmiss{color:#fff;bottom:12px}html:not(#z1):not(#z2) .hgmiss s{color:#FFB3D3}html:not(#z1):not(#z2) .hgmiss s::after{background:#FFB3D3}
-html:not(#z1):not(#z2) .hgmeter i:not(.on){background:rgba(0,0,0,.28)}
-html:not(#z1):not(#z2) .wgw .hgslots .slot:not(.sym){box-shadow:0 3px 0 rgba(0,0,0,.28)}
-.hgscene.hgd{animation:none}
-html:not(#z1):not(#z2) .hgmiss{display:none}
-@media (min-height:700px){.hgslate:has(.hghint) .hgd{margin-top:34px}}
-html:not(#z1):not(#z2) .wgw.hang .key.miss{color:rgba(255,255,255,.72)!important;text-decoration:line-through;text-decoration-thickness:2px}html:not(#z1):not(#z2) .wgw.hang .key.hit{color:#fff!important}`;
+      html:not(#z1):not(#z2) .wgw.hang {
+        background:
+          radial-gradient(60% 30% at 24% 16%, rgba(255, 255, 255, 0.09), transparent 70%),
+          radial-gradient(50% 24% at 78% 34%, rgba(255, 255, 255, 0.07), transparent 70%), linear-gradient(#34695a, #28503f) !important;
+      }
+      html:not(#z1):not(#z2) .hgslate {
+        background: none !important;
+      }
+      html:not(#z1):not(#z2) .hgboard::before,
+      html:not(#z1):not(#z2) .hgboard::after {
+        display: none !important;
+      }
+      html:not(#z1):not(#z2) .hgmiss {
+        color: #fff;
+        bottom: 12px;
+      }
+      html:not(#z1):not(#z2) .hgmiss s {
+        color: #ffb3d3;
+      }
+      html:not(#z1):not(#z2) .hgmiss s::after {
+        background: #ffb3d3;
+      }
+      html:not(#z1):not(#z2) .hgmeter i:not(.on) {
+        background: rgba(0, 0, 0, 0.28);
+      }
+      html:not(#z1):not(#z2) .wgw .hgslots .slot:not(.sym) {
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
+      }
+      .hgscene.hgd {
+        animation: none;
+      }
+      html:not(#z1):not(#z2) .hgmiss {
+        display: none;
+      }
+      @media (min-height: 700px) {
+        .hgslate:has(.hghint) .hgd {
+          margin-top: 34px;
+        }
+      }
+      html:not(#z1):not(#z2) .wgw.hang .key.miss {
+        color: rgba(255, 255, 255, 0.72) !important;
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+      }
+      html:not(#z1):not(#z2) .wgw.hang .key.hit {
+        color: #fff !important;
+      }
+    `;
   document.head.appendChild(e);
 }
 const hgAv = (p, sub) =>
@@ -266,7 +356,7 @@ G.hang = {
     let cap;
     if (done) {
       const w = g.winner;
-      cap = `<span class="wgcap res ${w === me ? 'win' : 'lose'}">${w === me ? 'You won!' : nm(w) + ' won'}</span>`;
+      cap = `<span class="wgcap res ${w === me ? 'win' : 'lose'}">${w === me ? 'You won!' : nm(w) + ' won!'}</span>`;
     } else
       cap = iSet
         ? `<span class="wgcap">${(g.guesses || '').length ? nm(guesser) + ' is guessing...' : 'Waiting for ' + nm(guesser) + '...'}</span>`

@@ -577,12 +577,12 @@
     blurb: 'Roll up the lane, hop the hump, sink it in the rings. 9 balls.',
     c1: '#B5179E',
     c2: '#560BAD',
-    how: 'Swipe up from the ball to roll it. A soft roll drops in low (10, 20), a hard roll jumps high (40, 50). Angle your swipe for the 100 holes in the top corners.',
+    how: 'Pick your spot with the arrows, then hold and swipe up to roll. A medium swipe lands in the middle, a harder one goes higher up the rings. The two corner cups score 100.',
     rules: [
       'Highest total in 9 balls wins',
-      'Swipe up from the ball to roll it up the lane and over the hump.',
-      'Soft rolls land low (10, 20), hard rolls land high (40, 50). Too soft and it rolls back for 0.',
-      'The 100 holes are in the top corners. Angle your swipe to reach them.',
+      'Pick your spot with the arrows, then hold and swipe up to roll. You get 3 turns of 3 balls.',
+      'Rings score 10 on the outside up to 50 in the middle. The two small corner cups score 100.',
+      'A medium swipe lands in the middle, a harder one goes higher. Too soft and it rolls back for 0.',
     ],
     icon: arcIco(
       '#7B2CBF',
@@ -752,7 +752,8 @@
       /* balls waiting in the return */
       const left = Math.max(0, N - S.n - 1);
       for (let i = 0; i < Math.min(8, left); i++) ball(c, VW - 78 - i * 36, VH - 26, 15, i);
-      /* tickets */ for (const k of S.tix) {
+      // tickets
+      for (const k of S.tix) {
         const L = Math.min(70, k.t * 70);
         for (let i = 0; i < k.n; i++) {
           c.fillStyle = i % 2 ? '#FFB703' : '#FF8FAB';

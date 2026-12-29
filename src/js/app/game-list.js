@@ -111,6 +111,7 @@ function m5Keys(g) {
   const pre = (M5K[g] || []).filter(k => G[k]);
   return g === 'xmas' ? pre : pre.concat(all.filter(k => m5Of(k) === g && !pre.includes(k)));
 }
+const tvTag = k => (window.needsTv && needsTv(k) ? '<em class="tv-tag">TV</em>' : '');
 function m5Groups() {
   return M5G.filter(([g]) => g !== 'xmas' || m5Xmas());
 }
@@ -170,7 +171,7 @@ function viewHome() {
     const w = g.winner,
       pw = w === 'p1' || w === 'p2',
       r = g.rematchId && games.find(x => x.id === g.rematchId && x.status !== 'done' && !x.archived);
-    const wt = w === 'tie' ? 'Tie game' : !pw ? 'Game over' : !practice && w === me ? 'You won!' : nm(w) + ' won';
+    const wt = w === 'tie' ? 'It’s a tie!' : !pw ? 'Game over' : !practice && w === me ? 'You won!' : nm(w) + ' won!';
     const rb = r
       ? r.by === me || seenGet().ids[r.id]
         ? `<button class="btn ghost rb" data-act="open" data-id="${r.id}">Open next game</button>`
@@ -194,7 +195,7 @@ function viewHome() {
   const tile = k =>
     ed
       ? `<div class="t3 edit${FV.hide.includes(k) ? ' hid' : ''}">${ICON[k] || ''}<b>${titleOf(k)}</b><span class="tile-ed"><button data-act="fav" data-k="${k}" class="${FV.fav.includes(k) ? 'on' : ''}" aria-label="${FV.fav.includes(k) ? 'Unpin' : 'Pin to favorites'}">★</button><button data-act="hide" data-k="${k}" class="${FV.hide.includes(k) ? 'on' : ''}" aria-label="${FV.hide.includes(k) ? 'Show' : 'Hide'}">${FV.hide.includes(k) ? 'Show' : 'Hide'}</button></span></div>`
-      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b>${rec(k)}</button>`;
+      : `<button class="t3" data-act="new" data-k="${k}">${ICON[k] || ''}<b>${hl(titleOf(k))}</b>${rec(k)}${tvTag(k)}</button>`;
   let h = '';
   const tab = homeTab;
   if (tab === 'play' && !ui.tstOn) {
@@ -295,11 +296,12 @@ function viewHome() {
         `<div class="hrow menu-h"><h2 class="hs">Your list</h2><button class="btn menu-done" data-act="home-edit">Done</button></div><p class="sub">Tap ★ to keep a game in For you, or Hide to take it off this phone.</p>` +
         homeTiles(m5Keys('all'), tile);
     } else {
+      if (ui.playWith) h += `<h2 class="hs menu-h">Pick a game to play with ${esc(ui.playWith)}</h2>`;
       h += m5Tabs(sel);
       if (sel === 'you') {
         const favs = FV.fav.filter(k => G[k] && !FV.hide.includes(k)),
           rt = m5Lately(8).filter(k => vis(k) && !favs.includes(k)),
-          st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'trivia']
+          st = ['c4', 'golf', 'cup', 'mancala', 'ws', 'kart', 'memory', 'bowl', 'life', 'headsup', 'pinball', 'hoops']
             .concat(m5Keys('all'))
             .filter(k => G[k] && vis(k) && !favs.includes(k) && !rt.includes(k)),
           /* full rows of four, so there is never a lonely tile beside an empty space */
@@ -317,10 +319,8 @@ function viewHome() {
   } else {
     h += GNS.view();
     if (window.Wallet && !GNS.S.k) h += Wallet.achView();
-    /* recent results are from this room: hide them when another person is picked */ if (
-      !GNS.S.k &&
-      (!GNS.S.f || GNS.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k)
-    )
+    // recent results are from this room: hide them when another person is picked
+    if (!GNS.S.k && (!GNS.S.f || GNS.S.f === (PlayerStats.rooms().find(r => r.act) || {}).k))
       if (res.length)
         h += `<h2 class="hs">Recent results</h2><div class="list">${res
           .slice(0, ui.resAll ? 24 : 6)
@@ -482,7 +482,7 @@ function plainRenderModal() {
 }
 
 /* render */
-const UNDO_T = new Set([]); /* no undo, moves send right away */
+const UNDO_T = new Set([]); // no undo, moves send right away
 function undoBar() {
   let b = document.getElementById('undobar');
   const ids = Object.keys(store.pend);

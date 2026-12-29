@@ -1,3 +1,5 @@
+/* Made by tools/build.js from src/games/gn3d. Change it there. */
+// The 3D characters: where the models are
 /*
  * The body (one real skin, helper bones, correctives baked into the clips), every maker outfit
  *    (tops, dresses, skirts, shoes), hair styles as separate small files in /char/hair/ (placeholders
@@ -17,6 +19,7 @@
  *    its own choices).
  */
 import { BEARDS, setBeard } from './gnbeard.js';
+import { SHARED as MOVES, isWaiting, ready as readyMove, readyWhenIdle } from './gnmoves.js';
 const R0 = (typeof window !== 'undefined' && window.models3dRoot) || '/'; // the phone app serves everything from./c3d/
 let V = R0 + 'vendor/',
   BASE = R0 + 'char/body12.glb?v=1',
@@ -34,6 +37,7 @@ let T,
   prR = null,
   prCache = new Map();
 
+// The 3D characters: what the character maker can choose, in the names of the 3D parts
 /* the maker's options; colours are hex without # */
 const OPT = {
   eyes: ['round', 'big', 'almond', 'sleepy', 'small', 'droopy', 'cat', 'wide'],
@@ -320,6 +324,7 @@ const near = (hex, tab) => {
 const idx = (arr, i) => (typeof i === 'number' && i >= 0 && i < arr.length ? arr[i] : null);
 const pickOpt = (list, v, i) => (list.includes(v) ? v : typeof i === 'number' && i >= 0 ? list[i % list.length] : null);
 
+// The 3D characters: turns what a player chose into parts and colors
 /*
  * Saved character -> 3D look (read only). c.c3 holds 3D maker choices by option name; missing =
  * translated from the 2D fields.
@@ -344,7 +349,7 @@ export function look(c) {
   L.pants = idx(PANTS2, c.pc) || '#2F3D63';
   const hb = idx(HB2, c.hb);
   if (hb) L.hairstyle = hb;
-  if (typeof c.top === 'number' && TOP2[c.top]) L.top = TOP2[c.top]; /* a shirt stays a shirt */
+  if (typeof c.top === 'number' && TOP2[c.top]) L.top = TOP2[c.top]; // a shirt stays a shirt
   if (typeof c.bot === 'number') L.bottom = BOT2[c.bot % 3] || 'jeans';
   for (const k in x) if (x[k] != null) L[k] = x[k];
   if (!Array.isArray(L.wear)) {
@@ -366,6 +371,8 @@ export function look(c) {
   }
   return L;
 }
+
+// The 3D characters: which model each piece of clothes is
 /* shop item id -> 3D wearable (games/gnwear.js + /wear/*.glb) */
 const WMAP = {
   'w-cap': 'cap',
@@ -395,7 +402,7 @@ Object.assign(WMAP, {
   'w-skates': 'roller_skates',
   'w-plat': 'platform_sneakers',
   'w-slides': 'fluffy_slides',
-}); /* set 2 */
+}); // set 2
 Object.assign(WMAP, {
   's-elf': 'elf_shoes',
   's-bunny': 'bunny_slippers',
@@ -409,7 +416,7 @@ Object.assign(WMAP, {
   'w-denim': 'denim_jacket',
   'w-moto': 'moto_jacket',
   'w-tee': 'graphic_tee',
-}); /* set 3 */
+}); // set 3
 const OUTFIT = {
   holiday_sweater: { top: 'sweater', topHex: '#D8343F' },
   pajamas: { top: 'sweater', topHex: '#F5A9C8', bottom: 'jeans', pants: '#F5A9C8' },
@@ -432,7 +439,7 @@ const OUTFIT = {
   mini_leopard: { bottom: 'skirt', pants: '#D9A35B' },
   baggy_jeans: { bottom: 'jeans', pants: '#7FA3CC' },
   flare_leggings: { bottom: 'jeans', pants: '#26262C' },
-}; /* an outfit replaces the top while worn */
+}; // an outfit replaces the top while worn
 Object.assign(WMAP, {
   'w-sun': 'sun_hat',
   'w-beret': 'beret',
@@ -467,10 +474,8 @@ Object.assign(OUTFIT, {
   flower_dress: { top: 'dress', topHex: '#6FB7E0' },
   dotty_dress: { top: 'dress', topHex: '#D9364A' },
 });
-/* nc: the knitted roll neck is left off (the jacket brings its own collar); fab: which cloth */ Object.assign(
-  OUTFIT.chef_coat,
-  { nc: 1, fab: 6 },
-);
+// nc: the knitted roll neck is left off (the jacket brings its own collar); fab: which cloth
+Object.assign(OUTFIT.chef_coat, { nc: 1, fab: 6 });
 Object.assign(OUTFIT.denim_jacket, { nc: 1, fab: 4 });
 Object.assign(OUTFIT.moto_jacket, { nc: 1, fab: 0 });
 export const WEAR_SLOTS = [
@@ -490,7 +495,7 @@ Object.assign(WMAP, {
   'w-bucket': 'bucket_hat',
   'w-frk': 'freckles',
   'w-gems': 'face_gems',
-}); /* set 8 */
+}); // set 8
 Object.assign(WMAP, {
   'w-dress': 'party_dress',
   'w-pleat': 'pleated_skirt',
@@ -506,6 +511,17 @@ Object.assign(WMAP, {
   'w-baggy': 'baggy_jeans',
   'w-flare': 'flare_leggings',
 });
+Object.assign(WMAP, {
+  'w-frog': 'frog_hat',
+  'w-straw': 'strawberry_hat',
+  'w-uni': 'unicorn_band',
+  'w-glbig': 'glasses_big',
+  'w-bowt': 'bow_tie',
+  'w-band': 'bandana',
+  'w-cape': 'hero_cape',
+  'w-drag': 'dragon_wings',
+  'w-guit': 'guitar_back',
+});
 function wearOf(c) {
   const s = c && c.shop,
     w = s && s.wear;
@@ -520,6 +536,8 @@ function wearOf(c) {
   }
   return out;
 }
+
+// The 3D characters: loads the body, the hair and the clothes
 const lookKey = L => JSON.stringify(L);
 const hexOf = (tab, k, d) => '#' + (tab[k] || tab[d] || 'cccccc');
 
@@ -552,6 +570,7 @@ export async function init(opt) {
         .catch(() => ({ clips: {} })),
       headU = m => dir + m.head.file + '?v=1',
       headQ = hush(metaQ.then(m => (m.head ? buf(headU(m)) : null))),
+      keptQ = keptPrep(),
       hairQ = hush(fetch(HAIRD + 'hair.json?v=4').then(r => r.json())),
       wearQ = hush(import(new URL('./gnwear.js', import.meta.url).href));
     const [three, gl, mo, sk] = await Promise.all(
@@ -563,13 +582,14 @@ export async function init(opt) {
       ].map(u => import(u)),
     );
     T = three;
+    putAway(T);
     SK = sk;
     Loader = new gl.GLTFLoader();
     Loader.setMeshoptDecoder(mo.MeshoptDecoder);
     const [g, m] = await Promise.all([open(BASE, bodyQ), metaQ]);
     meta = m;
     const hg = meta.head ? await open(headU(meta), headQ) : null;
-    A = prep(g, hg);
+    A = await prep(g, hg, await keptQ, (await bodyQ.catch(() => null))?.byteLength || 0);
     try {
       const hj = await hairQ;
       HAIRS = hj.styles || [];
@@ -620,12 +640,12 @@ export async function preload(ch) {
   if (s) await loadHair(s);
   if (WEAR && L.wear) await WEAR.preload(L.wear);
 }
+
+// The 3D characters: no gap at the shoulder when an arm goes up
 let WEAR = null;
 
-const ARM2 = typeof location === 'undefined' || !/[?&]arm2=0\b/.test(location.search),
-  A2K = { up: 0.0078, el: 0.0078, fo: 0.0078, wr: 0.0046, hand: 1.1 };
+const A2K = { up: 0.0078, el: 0.0078, fo: 0.0078, wr: 0.0046, hand: 1.1 };
 function armUp(root) {
-  if (!ARM2) return;
   const seen = new Set(),
     v = new T.Vector3(),
     q = new T.Vector3(),
@@ -662,7 +682,8 @@ function armUp(root) {
     if (!S[0] || !S[1]) return;
     const i0 = B.findIndex(b => b.name === 'chest'),
       k = i0 < 0 ? 1 : 1 / new T.Vector3().setFromMatrixScale(o.skeleton.boneInverses[i0]).x;
-    /* mesh units in one metre */ let hit = 0;
+    // mesh units in one metre
+    let hit = 0;
     for (let i = 0; i < P.count; i++) {
       let w1 = 0,
         w2 = 0,
@@ -716,10 +737,10 @@ function armUp(root) {
     }
   });
 }
+
+// The 3D characters: no skin through a sleeve when an arm bends
 /* the hidden arm inside long sleeves is slim round the elbow. */
-const ELB = typeof location === 'undefined' || !/[?&]elbow=0\b/.test(location.search);
 function elbowIn(root) {
-  if (!ELB) return;
   root.traverse(o => {
     if (!o.isSkinnedMesh || !/mk_body$/.test(mname(o)) || !o.morphTargetDictionary) return;
     const g = o.geometry,
@@ -779,10 +800,8 @@ function elbowIn(root) {
           f = 1 - sm(0.5, 0.8, t2);
           x = q.multiplyScalar(Math.min(1, t2)).add(s.b);
         }
-        /* the trunk goes to the spine, the arm to its own bone, the armpit between the two */ const wm = Math.min(
-            1,
-            Math.max(w1, w2),
-          ),
+        // the trunk goes to the spine, the arm to its own bone, the armpit between the two
+        const wm = Math.min(1, Math.max(w1, w2)),
           h = d.copy(v).sub(lo).dot(ax) / ax.lengthSq(),
           bd = sm(0, 0.25, h) * (1 - sm(0.8, 0.95, h)),
           k = 0.7 * (bd * (1 - wm) + f * wm);
@@ -796,13 +815,13 @@ function elbowIn(root) {
     }
   });
 }
+
+// The 3D characters: sleeves go along with a raised arm
 /*
  * neckline and armholes of the tank and dress in smooth lines, waists that no longer poke through
  * each other, shading of the plain tops without faint rings.
  */
-const CL2 = typeof location === 'undefined' || !/[?&]cloth2=0\b/.test(location.search);
 function clothUp(root) {
-  if (!CL2) return;
   const v = new T.Vector3(),
     M = new T.Matrix4(),
     Mi = new T.Matrix4(),
@@ -1013,6 +1032,8 @@ function clothUp(root) {
     g.setAttribute('normal', new T.BufferAttribute(R, 3));
   });
 }
+
+// The 3D characters: smooth edges at the neck and the arms
 /* the cut edge of the tank and dress was ragged: neck and armholes follow a smooth line now and get a thin rounded binding */
 function tankBind(root) {
   root.traverse(o => {
@@ -1052,7 +1073,8 @@ function tankBind(root) {
       const u = Math.max(0, p[1] - BND.y);
       return [(p[0] + 0.003) * (u ? 0.35 : 1), u * 1.3, p[2] - 0.03];
     };
-    /* faces that look outward, and the line where they end */ const out = new Set(),
+    // faces that look outward, and the line where they end
+    const out = new Set(),
       own = new Map();
     for (let t = 0; t < X.length; t += 3) {
       const a = q[X[t]],
@@ -1105,10 +1127,10 @@ function tankBind(root) {
         v.set(...z).applyMatrix4(Mi);
         P.setXYZ(i, v.x, v.y, v.z);
       }
-    } /* the inner layer stays behind the outer one */
+    } // the inner layer stays behind the outer one
     for (const L of loops) {
       const C = L.map(j => q[at[j][0]]);
-      if (Math.max(...C.map(p => p[1])) < 0.5) continue; /* the hem stays */
+      if (Math.max(...C.map(p => p[1])) < 0.5) continue; // the hem stays
       let len = 0;
       const D = [0];
       for (let i = 0; i < C.length; i++) {
@@ -1159,7 +1181,8 @@ function tankBind(root) {
         }
         return [r, m];
       };
-      /* the cloth's own edge goes onto the smooth line */ for (let j = 0; j < at.length; j++) {
+      // the cloth's own edge goes onto the smooth line
+      for (let j = 0; j < at.length; j++) {
         const p = q[at[j][0]];
         if (p[1] < 0.5) continue;
         const [y, e] = near(p);
@@ -1168,7 +1191,8 @@ function tankBind(root) {
           h = out.has(j) ? 0 : BND.i,
           f = un(ref(p)),
           z = p.map((x, k) => x + (y[k] - x) * w - f[k] * h);
-        /* the inner layer stays behind the outer one */ for (const i of at[j]) {
+        // the inner layer stays behind the outer one
+        for (const i of at[j]) {
           v.set(...z).applyMatrix4(Mi);
           P.setXYZ(i, v.x, v.y, v.z);
         }
@@ -1239,14 +1263,14 @@ function tankBind(root) {
   });
 }
 const BND = { y: 0.5, d: 0, r: 0.0036, o: 0.0004, k: 80, it: 156, s: 16, p: 0.008, i: 0.004 };
+
+// The 3D characters: skirts lie over the legs of somebody who sits
 /* helper joints for skirts and dresses */
-const SITSK = typeof location === 'undefined' || !/[?&]sitsk=0\b/.test(location.search);
 const skSm = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 function sitSkirt(root) {
-  if (!SITSK) return;
   const by = {},
     seen = new Set(),
     v = new T.Vector3();
@@ -1324,8 +1348,8 @@ function sitSkirt(root) {
     }
     g.setAttribute('skinIndex', new T.BufferAttribute(J, 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(W, 4));
-    /* only the outer layer of the cloth, seen from both sides: the ink line of the inner layer came through it */ const X =
-        g.index,
+    // only the outer layer of the cloth, seen from both sides: the ink line of the inner layer came through it
+    const X = g.index,
       N = g.attributes.normal,
       keep = [],
       a = new T.Vector3(),
@@ -1383,6 +1407,8 @@ function sitHook(B, Q) {
       };
     }
 }
+
+// The 3D characters: pants without a gap
 function seatPatch(root) {
   const m4 = new T.Matrix4(),
     h = new T.Vector3(),
@@ -1550,6 +1576,8 @@ function skinSmooth(root) {
     P.needsUpdate = N.needsUpdate = true;
   });
 }
+
+// The 3D characters: both shoes the same
 const GUS = [0.38, 0.045, 0.12, 0.13, 0.335];
 /* the left shoe = the right one mirrored */
 function shoeTwin(root) {
@@ -1629,28 +1657,169 @@ function shoeTwin(root) {
     g.userData.twin = 1;
   });
 }
-function prep(g, hg) {
-  const root = g.scene;
+
+// The 3D characters: gets a loaded model ready
+const breathe = () => new Promise(r => setTimeout(r, 0));
+const KEPT = 'body-ready.bin',
+  keptOn = () => typeof window !== 'undefined' && !!window.caches && !/[?&]kept=0\b/.test(location.search),
+  keptUrl = () => new URL(R0 + 'char/' + KEPT, document.baseURI).href,
+  ARRAYS = { Float32Array, Uint32Array, Uint16Array, Int16Array, Uint8Array, Int8Array };
+function keptPrep() {
+  if (!keptOn()) return Promise.resolve(null);
+  return caches
+    .open('gn-nrm')
+    .then(c => c.match(keptUrl()))
+    .then(r => (r ? r.arrayBuffer() : null))
+    .catch(() => null);
+}
+function codeKey() {
+  const code = [armUp, elbowIn, clothUp, tankBind, sitSkirt, seatPatch, skinSmooth, shoeTwin, skSm].join('');
+  let h = 5381;
+  for (let i = 0; i < code.length; i++) h = (Math.imul(h, 33) ^ code.charCodeAt(i)) | 0;
+  return [h, BASE, JSON.stringify([A2K, BND, GUS])].join('|');
+}
+const keptKey = bytes => codeKey() + '|' + bytes + '|' + T.REVISION;
+/* are the finished shapes of this version on the phone? */
+export async function kept() {
+  if (!keptOn()) return true;
+  const b = await keptPrep();
+  if (!b || b.byteLength < 8) return false;
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, new Uint32Array(b, 0, 1)[0])));
+  return head.key.startsWith(codeKey() + '|');
+}
+/* every shape of the body file once, always in the same order */
+function shapesOf(root) {
+  const list = new Set();
+  root.traverse(o => {
+    if (o.isSkinnedMesh) list.add(o.geometry);
+  });
+  return [...list];
+}
+/* the number lists of a shape: [name, attribute] */
+function listsOf(g) {
+  const out = Object.keys(g.attributes).map(k => ['a:' + k, g.attributes[k]]);
+  if (g.index) out.push(['index', g.index]);
+  for (const k of Object.keys(g.morphAttributes))
+    g.morphAttributes[k].forEach((a, i) => out.push(['m:' + k + ':' + i, a]));
+  return out;
+}
+/* the plain numbers of an attribute, also when it shares its list with others */
+function numbersOf(a) {
+  if (!a.isInterleavedBufferAttribute) return a.array;
+  const { array, stride } = a.data,
+    out = new array.constructor(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++)
+    for (let k = 0; k < a.itemSize; k++) out[i * a.itemSize + k] = array[i * stride + a.offset + k];
+  return out;
+}
+const FLAGS = ['twin', 'gus', 'sms', 'bind', 'sitsk', 'elbow'];
+/* puts the kept shapes in place; false when they do not belong to this version */
+function useKept(root, kept, key) {
+  if (!kept || kept.byteLength < 8) return null;
+  const hl = new Uint32Array(kept, 0, 1)[0],
+    head = JSON.parse(new TextDecoder().decode(new Uint8Array(kept, 4, hl))),
+    shapes = shapesOf(root);
+  if (head.key !== key || head.shapes.length !== shapes.length) return null;
+  const start = (4 + hl + 3) & ~3;
+  head.shapes.forEach((s, i) => {
+    const g = shapes[i];
+    for (const [name, type, size, normalized, at, length] of s.lists) {
+      const a = new T.BufferAttribute(new ARRAYS[type](kept, start + at, length), size, normalized),
+        [kind, k, n] = name.split(':');
+      if (kind === 'a') g.setAttribute(k, a);
+      else if (kind === 'm') g.morphAttributes[k][n] = a;
+      else g.setIndex(a);
+    }
+    Object.assign(g.userData, s.flags);
+    g.boundingBox = null;
+    g.boundingSphere = new T.Sphere(new T.Vector3(...s.ball), s.ball[3]);
+  });
+  return head.box;
+}
+function keepPrep(root, before, key, box) {
+  const shapes = [],
+    parts = [];
+  let at = 0;
+  for (const g of shapesOf(root)) {
+    const old = before.get(g),
+      lists = [],
+      flags = {};
+    for (const [name, a] of listsOf(g)) {
+      const was = old.get(name),
+        now = numbersOf(a);
+      if (was && was.length === now.length && was.every((x, i) => x === now[i])) continue;
+      lists.push([name, now.constructor.name, a.itemSize, a.normalized, at, now.length]);
+      parts.push(now.slice());
+      at += now.byteLength;
+      if (at & 3) {
+        parts.push(new Uint8Array(4 - (at & 3)));
+        at = (at + 3) & ~3;
+      }
+    }
+    for (const f of FLAGS) if (g.userData[f] !== undefined) flags[f] = g.userData[f];
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const { center, radius } = g.boundingSphere;
+    shapes.push({ lists, flags, ball: [center.x, center.y, center.z, radius] });
+  }
+  const head = new TextEncoder().encode(JSON.stringify({ key, box, shapes })),
+    pad = new Uint8Array((4 - (head.length & 3)) & 3),
+    file = new Blob([new Uint32Array([head.length]), head, pad, ...parts]);
+  caches
+    .open('gn-nrm')
+    .then(c => c.put(keptUrl(), new Response(file)))
+    .catch(() => {});
+}
+async function prep(g, hg, kept, bytes) {
+  const root = g.scene,
+    headParts = [];
   root.updateMatrixWorld(true);
-  armUp(root);
-  try {
-    shoeTwin(root);
-  } catch (error) {
-    report(error);
-  }
-  try {
-    seatPatch(root);
-    skinSmooth(root);
-  } catch (error) {
-    report(error);
-  }
-  const headParts = [];
   if (hg) {
     hg.scene.updateMatrixWorld(true);
     hg.scene.traverse(o => {
       if (o.isMesh) headParts.push(o);
     });
   }
+  const key = keptOn() && bytes ? keptKey(bytes) : '';
+  let box = null;
+  if (key)
+    try {
+      box = useKept(root, kept, key);
+    } catch (error) {
+      report(error);
+    }
+  if (box) {
+    root.position.y -= box[0];
+    root.updateMatrixWorld(true);
+    sitSkirt(root); /* the shapes are done; this adds the helper joints */
+  } else {
+    const before = new Map();
+    if (key)
+      for (const s of shapesOf(root)) before.set(s, new Map(listsOf(s).map(([n, a]) => [n, numbersOf(a).slice()])));
+    box = await tidy(root, headParts);
+    if (key)
+      setTimeout(() => {
+        try {
+          keepPrep(root, before, key, box);
+        } catch (error) {
+          report(error);
+        }
+      }, 0);
+  }
+  const clips = {};
+  for (const a of g.animations) clips[a.name] = a;
+  return { root, clips, height: box[1] - box[0], headParts };
+}
+/* the tidying, one step at a time so that taps and drawing fit in between; returns the lowest and highest point of the default outfit */
+async function tidy(root, headParts) {
+  const step = async f => {
+    try {
+      f(root);
+    } catch (error) {
+      report(error);
+    }
+    await breathe();
+  };
+  for (const f of [armUp, shoeTwin, seatPatch, skinSmooth]) await step(f);
   // only count the default outfit when measuring (hidden variants would widen the box)
   const box = new T.Box3();
   root.traverse(o => {
@@ -1659,27 +1828,12 @@ function prep(g, hg) {
   for (const o of headParts) if (/jen_head/.test(o.name)) box.expandByObject(o);
   root.position.y -= box.min.y;
   root.updateMatrixWorld(true);
-  clothUp(root);
-  /* cloth2 */ try {
-    tankBind(root);
-  } catch (error) {
-    report(error);
-  }
-  try {
-    sitSkirt(root);
-  } catch (error) {
-    report(error);
-  }
-  try {
-    elbowIn(root);
-  } catch (error) {
-    report(error);
-  }
-  const clips = {};
-  for (const a of g.animations) clips[a.name] = a;
-  return { root, clips, height: box.max.y - box.min.y, headParts };
+  await breathe();
+  for (const f of [clothUp, tankBind, sitSkirt, elbowIn]) await step(f);
+  return [box.min.y, box.max.y];
 }
 
+// The 3D characters: the eyes
 /* materials */
 const SH = new Map();
 function shade(hex, k) {
@@ -1765,7 +1919,8 @@ function irisTex(hex, side, glow) {
   return t;
 }
 function eyeMat(hex, side, U, skin) {
-  /* gnlive-hook */ const m = new T.MeshStandardMaterial({
+  // gnlive-hook
+  const m = new T.MeshStandardMaterial({
     map: irisTex(hex, side),
     emissive: new T.Color('#ffffff'),
     emissiveMap: irisTex(hex, side, 1),
@@ -1800,17 +1955,17 @@ function eyeMat(hex, side, U, skin) {
   m.customProgramCacheKey = () => 'gneye1';
   return m;
 }
+
+// The 3D characters: the light on the hair
 /*
  * smooth hair reads as locks instead of one flat piece: soft partings that widen toward the tips,
  * fine strands, lighter ends. Paint only, same shape, no extra triangles.
  */
-const LK9 = typeof location === 'undefined' || !/[?&]hair9=0\b/.test(location.search),
-  LK9N =
-    'culturalibrehair01 pLongStraight elvsislandprincesshair midD2 vHalfBuns pBlondeBob toigobluntbob toigobluntbobwithbangs upLayeredFlip'.split(
-      ' ',
-    );
+const LK9N =
+  'culturalibrehair01 pLongStraight elvsislandprincesshair midD2 vHalfBuns pBlondeBob toigobluntbob toigobluntbobwithbangs upLayeredFlip'.split(
+    ' ',
+  );
 function lk9(mat, first) {
-  if (!LK9) return;
   const U = { value: new T.Matrix4() },
     K = { value: 0 },
     ob = mat.onBeforeCompile,
@@ -1833,7 +1988,7 @@ function lk9(mat, first) {
         `#include <color_fragment>
 { float a9 = atan(vHd9.x, -vHd9.z), y9 = vHd9.y, d9 = smoothstep(.30, -.12, y9), w9 = a9 + d9 * (.09 * sin(y9 * 13. + 3. * sin(a9 * 2.)) + .06 * sin(a9 * 5.));
   float p9 = abs(sin(w9 * 10.5)), g9 = 1. - smoothstep(0., mix(.10, .42, d9), p9), s9 = sin(w9 * 74.) * .6 + sin(w9 * 131. + 1.7) * .4;
-  float k9 = uLk9 * smoothstep(.36, .20, y9) * mix(.3, 1., smoothstep(.05, -.07, vHd9.z)), m9 = 1. - k9 * (.74 * g9 * mix(.45, 1., d9) - .05 * s9 - .10 * p9 * d9);
+  float k9 = uLk9 * smoothstep(.36, .20, y9) * mix(.3, 1., smoothstep(.05, -.07, vHd9.z)), m9 = 1. - k9 * (.46 * g9 * mix(.3, 1., d9) - .05 * s9 - .08 * p9 * d9);
   diffuseColor.rgb = diffuseColor.rgb * pow(vec3(max(m9, .05)), vec3(.95, 1.08, 1.28)) + k9 * .012 * p9; }`,
       );
   };
@@ -1853,8 +2008,7 @@ function lk9on(P, style) {
  * drawn as solid paper strips), the 15 built styles get painted strands, and all hair gets a shine
  * that runs across the strands. Clothes get their cloth: fleece, knit, jersey, denim.
  */
-const H3 = typeof location === 'undefined' || !/[?&]hr3=0\b/.test(location.search),
-  H3T = new Map(),
+const H3T = new Map(),
   H3N = `
 uniform sampler2D uHn; vec3 h3n(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture2D(uHn, (i + f + .5) / vec2(192., 256.)).rgb; }
 `;
@@ -1882,7 +2036,7 @@ function h3noise() {
 }
 function h3tex(s) {
   // the strand picture of a style: red = light/dark, green = how solid
-  if (!H3 || !s || !s.tex) return null;
+  if (!s || !s.tex) return null;
   let t = H3T.get(s.name);
   if (t) return t;
   t = new T.Texture();
@@ -1908,16 +2062,177 @@ function h3tex(s) {
   });
   return t;
 }
+/*
+ * what every hair point needs to know for its shading: x = how deep it lies inside the hair (0 = on the
+ * outside, 1 = near the head), y = how far above the ends of the hair it is, z = how long those ends taper
+ */
+// flat locks that stop straight across at the face: how far each point is from that straight end, so it can be cut into strands
+const EARS_UNDER = ['nimxxShort', 'zepWavyBangsS']; // the hair is swept over the ears, which cut through it
+const HAIR_ENDS = new Map(); // worked out once per hair style
+const CUT_ENDS = ['zepWavyBangsS', 'zepBratzCurls', 'zepBratzCurlsS'];
+function cutEnds(m, M, o) {
+  const p = m.geometry.attributes.position,
+    uv = m.geometry.attributes.uv,
+    ix = m.geometry.index,
+    n = p.count,
+    id = new Int32Array(n),
+    seen = new Map(),
+    up = [],
+    V = [],
+    v = new T.Vector3(),
+    root = i => {
+      while (up[i] !== i) i = up[i] = up[up[i]];
+      return i;
+    },
+    edges = new Map();
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(M);
+    if (v.z < -0.04) {
+      id[i] = -1; // the back of the head never shows a cut end
+      continue;
+    }
+    const k = (Math.round(v.x * 2e4) + 3e4) * 36e8 + (Math.round(v.y * 2e4) + 3e4) * 6e4 + Math.round(v.z * 2e4) + 3e4;
+    if (!seen.has(k)) {
+      seen.set(k, V.length);
+      up.push(V.length);
+      V.push(v.clone());
+    }
+    id[i] = seen.get(k);
+  }
+  for (let t = 0; t < ix.count; t += 3) {
+    if (id[ix.getX(t)] < 0 || id[ix.getX(t + 1)] < 0 || id[ix.getX(t + 2)] < 0) continue;
+    for (let k = 0; k < 3; k++) {
+      const a = ix.getX(t + k),
+        b = ix.getX(t + ((k + 1) % 3)),
+        A1 = id[a],
+        B1 = id[b],
+        e = A1 < B1 ? A1 * 1e6 + B1 : B1 * 1e6 + A1;
+      up[root(A1)] = root(B1);
+      edges.set(e, edges.has(e) ? null : [a, b]);
+    }
+  }
+  const cuts = new Map();
+  for (const e of edges.values()) {
+    if (!e || Math.abs(uv.getX(e[0]) - uv.getX(e[1])) < Math.abs(uv.getY(e[0]) - uv.getY(e[1]))) continue;
+    const a = V[id[e[0]]],
+      b = V[id[e[1]]];
+    if (a.z < 0 || a.y > 0.32) continue;
+    const r = root(id[e[0]]);
+    if (!cuts.has(r)) cuts.set(r, []);
+    cuts.get(r).push([a, b]);
+  }
+  const ab = new T.Vector3();
+  for (let i = 0; i < n; i++) {
+    let d = 1;
+    for (const [a, b] of (id[i] >= 0 && cuts.get(root(id[i]))) || []) {
+      if (Math.abs(a.y - V[id[i]].y) > 0.1 || Math.abs(a.x - V[id[i]].x) > 0.1) continue;
+      ab.subVectors(b, a);
+      v.subVectors(V[id[i]], a);
+      const t = Math.max(0, Math.min(1, v.dot(ab) / (ab.lengthSq() || 1)));
+      d = Math.min(d, v.addScaledVector(ab, -t).length());
+    }
+    o[3 * i + 1] = d;
+  }
+}
+function hairShade(P, style) {
+  const ms = (P.hairM || []).filter(m => m.isSkinnedMesh && m.material.name === 'MAT-hair'),
+    todo = ms.filter(m => !m.geometry.attributes.aHr);
+  if (!todo.length || !ms[0].material.userData.lk9) return;
+  const key = m => [style, ms.indexOf(m), m.geometry.attributes.position.count].join(),
+    use = (m, o) => m.geometry.setAttribute('aHr', new T.BufferAttribute(o, 3));
+  if (todo.every(m => HAIR_ENDS.has(key(m)))) {
+    todo.forEach(m => use(m, HAIR_ENDS.get(key(m))));
+    return;
+  }
+  const M = ms[0].material.userData.lk9.U.value,
+    loose = LK9N.includes(style) && style !== 'upLayeredFlip',
+    NA = 96,
+    NV = 24,
+    far = new Float32Array(NA * NV),
+    low = new Float32Array(NA).fill(9),
+    v = new T.Vector3(),
+    each = f => {
+      for (const m of ms) {
+        const p = m.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i).applyMatrix4(M);
+          const r = Math.hypot(v.x, v.y - 0.12, v.z),
+            a = ((Math.atan2(v.x, -v.z) / 6.2831853 + 1) % 1) * NA,
+            e = (Math.acos(Math.max(-1, Math.min(1, (v.y - 0.12) / (r || 1)))) / Math.PI) * (NV - 1);
+          f(m, i, r, a, e, v.y);
+        }
+      }
+    },
+    mixA = (g, a) => {
+      const i = Math.floor(a - 0.5),
+        k = a - 0.5 - i;
+      return g[(i + NA) % NA] * (1 - k) + g[(i + 1) % NA] * k;
+    };
+  each((m, i, r, a, e, y) => {
+    const j = Math.floor(a) % NA,
+      q = Math.round(e) * NA + j;
+    if (r > far[q]) far[q] = r;
+    if (y < low[j]) low[j] = y;
+  });
+  // the outside of the hair, smoothed: single stray locks do not count much
+  for (let t = 0; t < 3; t++) {
+    const o = far.slice();
+    for (let e = 0; e < NV; e++)
+      for (let a = 0; a < NA; a++) {
+        let w = 0,
+          n = 0;
+        for (let de = -1; de < 2; de++)
+          for (let da = -1; da < 2; da++) {
+            const x = e + de < 0 || e + de >= NV ? 0 : o[(e + de) * NA + ((a + da + NA) % NA)];
+            if (x) {
+              w += x;
+              n++;
+            }
+          }
+        if (n) far[e * NA + a] = w / n;
+      }
+  }
+  const out = new Map(todo.map(m => [m, new Float32Array(m.geometry.attributes.position.count * 3)]));
+  each((m, i, r, a, e, y) => {
+    const o = out.get(m);
+    if (!o) return;
+    const l = mixA(low, a),
+      R = far[Math.round(e) * NA + (Math.floor(a) % NA)] || r;
+    o[3 * i] = Math.max(0, Math.min(1, (1 - r / R) / 0.4));
+    o[3 * i + 1] = l > 8 ? 1 : y - l;
+    o[3 * i + 2] = loose && l < 0.1 ? 0.042 : 0.012;
+  });
+  for (const [m, o] of out) {
+    if (m.geometry.attributes.uv && m.material.userData.strands) {
+      if (CUT_ENDS.includes(style)) cutEnds(m, M, o);
+      else for (let i = 1; i < o.length; i += 3) o[i] = 1;
+    }
+    use(m, o);
+    HAIR_ENDS.set(key(m), o);
+  }
+}
 const H3CUT = `{ vec2 q3 = vHuv * vec2(textureSize(uHt, 0)); float l3 = max(0., .5 * log2(max(dot(dFdx(q3), dFdx(q3)), dot(dFdy(q3), dFdy(q3))))), a3 = texture2D(uHt, vHuv).g * (1. + .22 * min(l3, 5.)); a3c = clamp((a3 - .46) / max(fwidth(a3), .02) + .5, 0., 1.); if (a3c < H3MIN) discard; }`;
 
-const H4 = H3 && (typeof location === 'undefined' || !/[?&]hr4=0\b/.test(location.search)),
-  H4B = {
-    elvsdoublemhbraid: [0.418, 0.272, 2],
-    elvsfrenchbraidvariation: [0.412, 0.258, 1],
-    elvslarahair: [0.337, 0.262, 1],
+// where the ends of the hair stop: the hair and its see-through twin share this
+const HAIR_WAVE = 'wv = .003 * sin(vHd9.y * 17. + 6. * sin(az * 25.13))',
+  HAIR_TIPS = {
+    cards: `{ float cl = vHuv.x * float(textureSize(uHt, 0).x) / 5., c1 = h3n(vec2(floor(cl) + 7., 3.)).g, cf = abs(fract(cl) - .5) * 2.; a3c *= clamp((vHr.y - .03 * (.15 + .85 * c1) * (.35 + .65 * cf)) / max(fwidth(vHr.y), 1e-4) + .5, 0., 1.); if (a3c < H3MIN) discard; }
+`,
+    solid: `{ // the ends of the hair taper to points instead of one straight cut
+    vec2 cl = vec2(az + wv * 2.) * vec2(vHr.z > .03 ? 46. : 110., 190.), cf = abs(fract(cl) - .5) * 2.; vec2 cr = vec2(h3n(vec2(floor(cl.x) + 23., 3.)).g, h3n(vec2(floor(cl.y), 9.)).b);
+    float ct = vHr.z * mix(.5, 1., smoothstep(.03, .12, abs(az))) * (cf.x * sqrt(cf.x) * (.25 + .75 * cr.x) + .22 * cf.y * cr.y); a3c = clamp((vHr.y - ct) / max(fwidth(vHr.y) + fwidth(vHr.z), 1e-4) + .5, 0., 1.); if (a3c < H3MIN) discard; }
+`,
   };
+
+const H4B = {
+  elvsdoublemhbraid: [0.418, 0.272, 2],
+  elvsfrenchbraidvariation: [0.412, 0.258, 1],
+  elvslarahair: [0.337, 0.262, 1],
+};
+
+// The 3D characters: no gap behind the ear
 function earGap(gl, style) {
-  if (style !== 'elvslarahair' || !H4 || !A) return;
+  if (style !== 'elvslarahair' || !A) return;
   let host = null,
     hb = null;
   A.root.traverse(o => {
@@ -1995,9 +2310,11 @@ function earGap(gl, style) {
     g.boundingBox = null;
   });
 }
+
+// The 3D characters: single strands
 const EG = [0.02, 0.013, 0.005, 0.006];
 function hr4tuft(gl, style) {
-  const B = H4 && H4B[style];
+  const B = H4B[style];
   if (!B || !A) return;
   let host = null;
   A.root.traverse(o => {
@@ -2150,13 +2467,15 @@ function hr4tuft(gl, style) {
     g.boundingBox = null;
   });
 }
+
+// The 3D characters: soft ends of the hair
 /*
  * long loose hair: head, upper and lower hair bones blend over a wide stretch and round the sides,
  * and the lengths follow the head a little more
  *    (they were tied to one bone each, so the lengths tore into flaps at the neck in a batting stance)
  */
 function hr4soft(gl, style) {
-  if (!H4 || H4B[style] || !A) return;
+  if (H4B[style] || !A) return;
   let host = null;
   A.root.traverse(o => {
     if (!host && o.isSkinnedMesh && /mk_body$/.test(mname(o))) host = o;
@@ -2242,21 +2561,130 @@ function hr4soft(gl, style) {
     g.setAttribute('skinWeight', new T.BufferAttribute(W2, 4));
   });
 }
+
+// The 3D characters: the hair
 const H4F = 0.62;
+/*
+ * hair never passes through the body: every point of a hair style that would end up inside the
+ * chest, the arms or the hands is moved to their outside (worked out on the graphics card, in every
+ * pose). Hair hanging behind a backpack or wings is laid flat between them and the back.
+ * Sizes are in body space: the character standing still, 1 = about her height.
+ */
+const HB_OFF = typeof location !== 'undefined' && /[?&]hairbody=0\b/.test(location.search),
+  HB_ARMS = [
+    ['upper_armL', 'forearmL', 0.041],
+    ['forearmL', 'handL', 0.034],
+    ['handL', 'middle1L', 0.056],
+    ['upper_armR', 'forearmR', 0.041],
+    ['forearmR', 'handR', 0.034],
+    ['handR', 'middle1R', 0.056],
+  ],
+  HB_GLSL = `
+uniform mat4 uHbW, uHbM; uniform mat3 uHbC; uniform vec4 uHbA[6]; uniform vec3 uHbB[6]; uniform float uHbT; uniform vec4 uHbK, uHbL;
+float hbS(float a, float b, float x) { return smoothstep(a, b, x); }
+vec3 hbOut(vec3 c, float loose, float hy) { // hy: how high on the head the point grows
+  vec3 c0 = c;
+  // chest and neck: an oval that narrows at the shoulders
+  float up = hbS(.575, .645, c.y); vec2 e = mix(vec2(.080, .078), vec2(.034, .034), up) + uHbT, m = vec2(-.003, mix(.028, .012, up)), q = (c.xz - m) / e; float l = length(q);
+  if (l < 1.18 && l > .001) c.xz = m + q / l * (1.02 + l * .1356) * e;
+  // locks in front rest on the chest instead of standing out in the air
+  float zf = m.y + e.y * sqrt(max(0., 1. - min(1., q.x * q.x * .6))) + .03, df = c.z - zf;
+  if (df > 0.) c.z = mix(c.z, zf + .045 * (1. - exp(-df / .045)), 1. - hbS(.58, .68, c.y));
+  // behind a backpack (uHbK.w = 1) or wings (2): laid flat; a thin braid lies over the backpack (3)
+  if (uHbK.w > .5) {
+    float in3 = uHbK.w > 2.5 ? 1. : 0., side = 1. - hbS(uHbL.x, uHbL.x + .04, abs(c.x + .003)), top = 1. - hbS(uHbL.y, uHbL.z, c.y), w = side * top * (1. - hbS(.03, .085, hy)); // never into the back of the head
+    float zb = m.y - e.y * sqrt(max(0., 1. - min(1., q.x * q.x))), pl = uHbK.x - max(0., c.y - uHbK.y) * uHbK.z - uHbL.w * hbS(.085, .17, abs(c.x)), room = max(.012, zb - pl), d = zb - c.z;
+    if (in3 > .5) { float a = -.03, far = pl - .05; if (c.z < a) c.z = mix(c.z, c.z < far ? c.z : pl + (c.z - a) / (far - a) * (far - pl), w); }
+    else if (d > room * .4) { float r = room * .6; c.z = mix(c.z, zb - room * .4 - r * (1. - exp(-(d - room * .4) / r)), w); }
+  }
+  // arms and hands: hair hanging across an arm goes round it, always to one side
+  for (int i = 0; i < 6; i++) {
+    vec3 a = uHbA[i].xyz, ba = uHbB[i] - a, r = c - a; float R = uHbA[i].w, L2 = dot(ba, ba), h = clamp(dot(r, ba) / L2, 0., 1.); r -= ba * h;
+    if (dot(r, r) > R * R * 4.5) continue;
+    vec3 ax = ba / sqrt(L2), dn = vec3(0., -1., 0.) + ax * ax.y; float v = dot(r, dn); vec3 s = r - dn * v, o = vec3(c.x + .003, 0., c.z - .02); o -= ax * dot(o, ax); s += normalize(o + 1e-5) * R * .7;
+    float t = v * length(dn) / (R * 2.), f = 1. - t * t; if (f <= 0.) continue; f = f * f * R; float n = length(s), H = R * 1.5;
+    if (n < H) c += s / max(n, 1e-4) * (f + n * (1. - f / H) - n);
+  }
+  return mix(c0, c, loose);
+}
+`;
+function hairBody(mat, P, uM) {
+  // uM: hair mesh -> head space, the same one the strands use
+  const rest = P.wearRest || (WEAR && WEAR.captureRest(P));
+  if (HB_OFF || !rest || !rest.bone.chest) return;
+  const W = new T.Matrix4(),
+    I = new T.Matrix4(),
+    C = new T.Matrix3(),
+    R = rest.bone.chest,
+    v = new T.Vector3(),
+    A = HB_ARMS.map(() => new T.Vector4()),
+    B = HB_ARMS.map(() => new T.Vector3()),
+    at = (n, o) => o.copy(v.setFromMatrixPosition(P.bones[n].matrixWorld).applyMatrix4(W)),
+    U =
+      P.hairB ||
+      (P.hairB = { thick: { value: 0 }, back: { value: new T.Vector4() }, area: { value: new T.Vector4() } });
+  const place = () => {
+    W.copy(P.bones.chest.matrixWorld).invert().premultiply(R);
+    I.copy(W).invert();
+    C.setFromMatrix4(I);
+    HB_ARMS.forEach(([a, b, r], i) => {
+      at(a, B[i]);
+      A[i].set(B[i].x, B[i].y, B[i].z, r + U.thick.value * 0.8);
+      at(b, B[i]);
+      if (i % 3 === 2) B[i].lerpVectors(v.set(A[i].x, A[i].y, A[i].z), B[i], 1.5); // a closed hand reaches past its knuckles
+    });
+  };
+  // the graphics card asks for these four right before the hair is drawn (the bones are in place by then): one look at the bones per picture
+  let read = 15;
+  const now = (bit, value) => ({
+    get value() {
+      if (read & bit) {
+        place();
+        read = 0;
+      }
+      read |= bit;
+      return value;
+    },
+  });
+  const ob = mat.onBeforeCompile,
+    ck = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey() : '';
+  mat.onBeforeCompile = (sh, r) => {
+    if (ob) ob.call(mat, sh, r);
+    Object.assign(sh.uniforms, {
+      uHbW: now(1, W),
+      uHbM: uM,
+      uHbC: now(2, C),
+      uHbA: now(4, A),
+      uHbB: now(8, B),
+      uHbT: U.thick,
+      uHbK: U.back,
+      uHbL: U.area,
+    });
+    sh.vertexShader =
+      HB_GLSL +
+      sh.vertexShader.replace(
+        '#include <skinning_vertex>',
+        `#include <skinning_vertex>
+{ float yb = (uHbM * vec4(position, 1.)).y, lo = 1. - smoothstep(.20, .38, yb); if (lo > 0.) { mat3 mm = mat3(modelMatrix); float sc = length(mm[0]);
+  vec3 cb = (uHbW * modelMatrix * vec4(transformed, 1.)).xyz; vec3 dw = uHbC * (hbOut(cb, lo, yb) - cb); transformed += (dw * mm) / (sc * sc); } }`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'hb2' + ck;
+}
 function hr3(mat, tex) {
-  if (!H3 || !LK9) return;
   const ob = mat.onBeforeCompile,
     ck = mat.customProgramCacheKey(),
     C0 = mat.clone,
     kd = tex ? 't' : 'p';
-  if (tex) mat.alphaToCoverage = true;
+  mat.alphaToCoverage = true;
+  mat.userData.strands = !!tex;
   mat.onBeforeCompile = (sh, r) => {
     if (ob) ob.call(mat, sh, r);
     sh.uniforms.uHn = h3noise();
     if (tex) sh.uniforms.uHt = { value: tex };
     const solid = !r || !r.getContextAttributes || r.getContextAttributes().alpha; // a see-through page: hard edges only, or the page would show through the hair
     sh.vertexShader =
-      'varying vec3 vFl3, vBn3; varying vec2 vHuv;\n' +
+      'attribute vec3 aHr; varying vec3 vFl3, vBn3, vHr; varying vec2 vHuv;\n' +
       sh.vertexShader.replace(
         '#include <skinnormal_vertex>',
         `#include <skinnormal_vertex>
@@ -2265,12 +2693,14 @@ function hr3(mat, tex) {
   #ifdef USE_SKINNING
   fd = mat3(skinMatrix) * fd; sn = mat3(skinMatrix) * sn;
   #endif
-  vFl3 = normalMatrix * fd; vBn3 = normalMatrix * sn; vHuv = uv; }`,
+  vFl3 = normalMatrix * fd; vBn3 = normalMatrix * sn; vHuv = uv; vHr = aHr; }`,
       );
     let f = sh.fragmentShader;
     f =
-      'varying vec3 vFl3, vBn3; varying vec2 vHuv; float h3s = .5, a3c = 1.;\n' +
-      (tex ? 'uniform sampler2D uHt;\n#define H3MIN ' + (solid ? '.5' : '.03') + '\n' : '') +
+      'varying vec3 vFl3, vBn3, vHr; varying vec2 vHuv; float h3s = .5, a3c = 1.;\n#define H3MIN ' +
+      (solid ? '.5' : '.03') +
+      '\n' +
+      (tex ? 'uniform sampler2D uHt;\n' : '') +
       H3N +
       f;
     f = f.replace(
@@ -2279,24 +2709,26 @@ function hr3(mat, tex) {
         (tex
           ? H3CUT +
             `
-{ vec4 t3 = texture2D(uHt, vHuv); h3s = t3.r; float g3 = clamp((t3.r - .5) * 1.7 + .5, .12, .84); diffuseColor.rgb *= g3 * 2. * mix(.72, 1.04, smoothstep(.2, .85, dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize(vBn3)))); }`
+{ vec4 t3 = texture2D(uHt, vHuv); h3s = t3.r; float g3 = clamp((t3.r - .5) * 1.7 + .5, .12, .84); diffuseColor.rgb *= g3 * 2. * mix(.5, 1.1, smoothstep(.15, .92, dot(normalize(vNormal) * (gl_FrontFacing ? 1. : -1.), normalize(vBn3)))); }`
           : '') +
         `
-{ float az = atan(vHd9.x, -vHd9.z) / 6.2831853, dz = min(fwidth(az), fwidth(fract(az + .5))), y3 = vHd9.y, wv = .003 * sin(y3 * 17. + 6. * sin(az * 25.13)) , k3 = ` +
+{ float az = atan(vHd9.x, -vHd9.z) / 6.2831853, dz = min(fwidth(az), fwidth(fract(az + .5))), y3 = vHd9.y, ${HAIR_WAVE} , k3 = ` +
         (tex ? 'step(1. - 32. / float(textureSize(uHt, 0).y), vHuv.y)' : '1.') +
         `;
-  float s1 = h3n(vec2((az + wv) * 64., y3 * 5.)).r, s2 = h3n(vec2((az + wv) * 192., y3 * 9.)).g, s3 = h3n(vec2((az + wv) * 384., y3 * 14.)).b;
-  float w1 = 1. - smoothstep(.25, .8, dz * 64.), w2 = 1. - smoothstep(.25, .8, dz * 192.), w3 = 1. - smoothstep(.25, .8, dz * 384.), v3 = (s1 - .5) * .45 * w1 + (s2 - .5) * .9 * w2 + (s3 - .5) * .75 * w3;
-  h3s = mix(h3s, clamp(.5 + v3 * .8, 0., 1.), k3); diffuseColor.rgb *= 1. + v3 * .7 * k3;` +
-        (H4 && !tex ? ' diffuseColor.rgb *= mix(1.13, .93, smoothstep(-.18, .30, y3)); }' : ' }'),
+  ` +
+        (tex ? HAIR_TIPS.cards : HAIR_TIPS.solid) +
+        `  float s1 = h3n(vec2((az + wv) * 64., y3 * 5.)).r, s2 = h3n(vec2((az + wv) * 192., y3 * 9.)).g, s3 = h3n(vec2((az + wv) * 384., y3 * 14.)).b;
+  float w1 = 1. - smoothstep(.25, .8, dz * 64.), w2 = 1. - smoothstep(.25, .8, dz * 192.), w3 = 1. - smoothstep(.25, .8, dz * 384.), v3 = (s1 - .5) * .24 * w1 + (s2 - .5) * .9 * w2 + (s3 - .5) * .75 * w3;
+  h3s = mix(h3s, clamp(.5 + v3 * .8, 0., 1.), k3); diffuseColor.rgb *= 1. + v3 * .7 * k3; diffuseColor.rgb *= pow(vec3(1. - .5 * smoothstep(0., 1., vHr.x)), vec3(.9, 1.05, 1.15));` +
+        (!tex ? ' diffuseColor.rgb *= mix(1.13, .93, smoothstep(-.18, .30, y3)); }' : ' }'),
     );
     f = f
       .replace(
         '#include <normal_fragment_begin>',
         '#include <normal_fragment_begin>\n' +
           (tex
-            ? 'normal = normalize(mix(normal, normalize(vBn3), .62));'
-            : 'normal = normalize(mix(normal, normalize(vBn3), .3));'),
+            ? 'normal = normalize(mix(normal, normalize(vBn3), .42));'
+            : 'normal = normalize(mix(normal, normalize(vBn3), .45));'),
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -2309,23 +2741,23 @@ function hr3(mat, tex) {
 #if NUM_DIR_LIGHTS > 0
 { vec3 L3 = directionalLights[0].direction, V3 = normalize(vViewPosition), H3 = normalize(L3 + V3), F3 = normalize(vFl3 + 1e-4), c3 = diffuseColor.rgb; float nl = smoothstep(-.05, .55, dot(normal, L3)), j3 = (h3s - .5) * .34;
   float a = dot(normalize(F3 + normal * (.06 + j3)), H3), b = dot(normalize(F3 + normal * (-.16 + j3)), H3), p1 = pow(max(0., 1. - a * a), 40.), p2 = pow(max(0., 1. - b * b), 16.);
-  reflectedLight.directSpecular += min(c3 * .5 + .02, directionalLights[0].color * nl * ((c3 * .5 + .03) * p1 * smoothstep(.1, .95, h3s) * 1.3 + c3 * .3 * p2 * (.3 + h3s)) * ` +
-          (tex ? '.24' : '.17') +
+  reflectedLight.directSpecular += min(c3 * .5 + .02, directionalLights[0].color * nl * ((c3 * .75 + .018) * p1 * smoothstep(.1, .95, h3s) * 1.3 + c3 * .3 * p2 * (.3 + h3s)) * ` +
+          (tex ? '.5' : '.42') +
           `); ` +
-          (H4 && !tex
-            ? `float hb = dot(normalize(vBn3), normalize(mix(L3, V3, .45) + vec3(0., .25, 0.))), q4 = smoothstep(.62, .80, hb + j3 * .55) * (1. - smoothstep(.84, .97, hb + j3 * .55)); reflectedLight.directSpecular += (c3 * .55 + .022) * q4 * nl * (.55 + .9 * h3s) * .62; `
+          (!tex
+            ? `float hb = dot(normalize(vBn3), normalize(mix(L3, V3, .45) + vec3(0., .25, 0.))), q4 = smoothstep(.62, .80, hb + j3 * .55) * (1. - smoothstep(.84, .97, hb + j3 * .55)); reflectedLight.directSpecular += (c3 * .55 + .022) * q4 * nl * (.15 + 1.7 * h3s) * 1.25; `
             : '') +
           `}
 #endif`,
       );
-    if (tex)
-      f = f.replace(
-        '#include <opaque_fragment>',
-        '#include <opaque_fragment>\n' + (solid ? '' : 'gl_FragColor.a *= a3c;'),
-      );
+
+    f = f.replace(
+      '#include <opaque_fragment>',
+      '#include <opaque_fragment>\n' + (solid ? '' : 'gl_FragColor.a *= a3c;'),
+    );
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => 'hr3' + kd + ck;
+  mat.customProgramCacheKey = () => 'hr6' + kd + ck;
   mat.clone = function () {
     const y = C0.call(this);
     y.onBeforeCompile = this.onBeforeCompile;
@@ -2334,6 +2766,8 @@ function hr3(mat, tex) {
     return y;
   };
 }
+
+// The 3D characters: wool, denim and cotton
 /*
  * cloth: a pattern in the figure's own rest shape, so it stays put on the body. kinds: 1 fleece, 2
  * knit, 3 jersey, 4 denim, 5 rib, 6 canvas
@@ -2376,7 +2810,7 @@ function fabU() {
   return FBU;
 }
 function fabStd(hex, o, k) {
-  if (!H3 || !k) return std(hex, o);
+  if (!k) return std(hex, o);
   if (!FabM)
     FabM = class extends T.MeshStandardMaterial {
       onBeforeCompile(s) {
@@ -2399,6 +2833,8 @@ function fabStd(hex, o, k) {
 function std(hex, o) {
   return new T.MeshStandardMaterial(Object.assign({ color: new T.Color(hex), roughness: 0.62, metalness: 0 }, o || {}));
 }
+
+// The 3D characters: the face, and all colors of one player
 function faceMat(L) {
   // skin + mouth (lips, line, open fill, teeth) + blush, from the head's own vertex attributes
   const skin = hexOf(OPT.skins, L.skin, 'peach'),
@@ -2477,7 +2913,7 @@ function makeMats(L) {
     'MAT-body_jeans_seam': std('#d9a441'),
     'MAT-mk_skirt': fabStd(
       L.pants && L.bottom !== 'jeans' ? L.pants : top,
-      { roughness: 0.7, side: SITSK ? T.DoubleSide : T.FrontSide },
+      { roughness: 0.7, side: T.DoubleSide },
       /dress/.test(L.top) ? 3 : 4,
     ),
     'MAT-mk_legs': std(OPT.legs[L.legs] ? '#' + OPT.legs[L.legs] : skin),
@@ -2495,6 +2931,8 @@ function makeMats(L) {
     eyeU: eU,
   };
 }
+
+// The 3D characters: the shading of a figure, kept for the next time
 /*
  * the head's shape keys (nose, eyes, mouth) have no normals in the game file, so a nose was drawn
  * with the flat face's shading and vanished from the front. Re-shade the head from its current shape:
@@ -2518,41 +2956,40 @@ const NRM = new Map(),
   NRU = 'gn-nrm-1.bin';
 let nrT = 0;
 const nrOn = () => typeof window !== 'undefined' && window.caches && true;
-const nrUrl = () => new URL(NRU, document.baseURI).href;
-if (nrOn())
-  try {
-    caches
-      .open('gn-nrm')
-      .then(c => c.match(nrUrl()))
-      .then(r => r && r.arrayBuffer())
-      .then(b => {
-        if (!b || b.byteLength < 8) return;
-        const hl = new Uint32Array(b, 0, 1)[0],
-          H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));
-        let o = 4 + hl;
-        o += o & 1;
-        for (const [k, n] of H) {
-          if (!NRM.has(k)) NRM.set(k, new Int16Array(b, o, n));
-          o += n * 2;
-        }
-      })
-      .catch(() => {});
-  } catch (error) {
-    report(error);
+const nrUrl = () => new URL(R0 + 'char/' + NRU, document.baseURI).href;
+async function nrRead() {
+  const b = await caches
+    .open('gn-nrm')
+    .then(c => c.match(nrUrl()))
+    .then(r => r && r.arrayBuffer());
+  if (!b || b.byteLength < 8) return;
+  const hl = new Uint32Array(b, 0, 1)[0],
+    H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl)));
+  let o = 4 + hl;
+  o += o & 1;
+  const known = [];
+  for (const [k, n] of H) {
+    if (!NRM.has(k)) known.push([k, new Int16Array(b, o, n)]);
+    o += n * 2;
   }
+  /* what this page has used itself counts as newest */
+  const own = [...NRM];
+  NRM.clear();
+  for (const [k, v] of known.concat(own)) NRM.set(k, v);
+}
+if (nrOn()) nrRead().catch(() => {});
 function nrSave() {
   nrT = 0;
-  const go = () => {
+  const go = async () => {
     try {
+      await nrRead().catch(() => {}); /* another screen may have added faces meanwhile */
       const E = [...NRM].slice(-44),
         h = new TextEncoder().encode(JSON.stringify(E.map(([k, v]) => [k, v.length]))),
         P = [new Uint32Array([h.length]), h];
       if (h.length & 1) P.push(new Uint8Array(1));
       for (const [, v] of E) P.push(v);
-      caches
-        .open('gn-nrm')
-        .then(c => c.put(nrUrl(), new Response(new Blob(P))))
-        .catch(() => {});
+      const c = await caches.open('gn-nrm');
+      await c.put(nrUrl(), new Response(new Blob(P)));
     } catch (error) {
       report(error);
     }
@@ -2745,6 +3182,8 @@ function reshade0(m) {
   }
   g.attributes.normal.needsUpdate = true;
 }
+
+// The 3D characters: the dark line around a figure
 /* outline: a back-face copy pushed out along the normal (after skinning + morphs), like the Blender ink hull */
 const OUT = new Map();
 const DPM = {},
@@ -2760,7 +3199,7 @@ function gnbs(o) {
     o.boundingSphere = g.boundingSphere.clone();
   }
   return o;
-} /* three.js would walk every point of every piece through the bones once per new character, only for sorting */
+} // three.js would walk every point of every piece through the bones once per new character, only for sorting
 function gndep(o) {
   gnbs(o);
   const k = gnkind(o);
@@ -2796,7 +3235,6 @@ function outlineMat(col, w, kd) {
   OUT.set(k, m);
   return m;
 }
-const HINK = typeof location !== 'undefined' && /[?&]hink=1\b/.test(location.search);
 const INK = {
   'MAT-jen_skin': 0.0035,
   'MAT-body_skin': 0.003,
@@ -2807,7 +3245,7 @@ const INK = {
   'MAT-body_sole': 0.0035,
   'MAT-mk_rib': 0.003,
   'MAT-mk_skirt': 0.004,
-  'MAT-hair': H3 ? 0.0042 : 0.004,
+  'MAT-hair': 0.0042,
 };
 
 /*
@@ -2818,6 +3256,8 @@ const OUTF = () => (meta && meta.outfits) || { tops: {}, bottoms: {}, shoes: {},
 
 /* gltfpack moves each mesh under its named node and calls the mesh 'mesh_N': use the node's name */
 const mname = o => (/^mesh_\d+/.test(o.name) && o.parent && o.parent.name && !o.parent.isBone ? o.parent.name : o.name);
+
+// The 3D characters: the names of the moves
 // lashes follow L.lashes
 
 /* clip names the games ask for -> the clip in body.glb */
@@ -2833,8 +3273,15 @@ const ALIAS = {
   serve: 'throw',
   dodge_B: 'dodge_L',
   drivepose: 'drive',
+  groove: 'celebrate',
+  pump: 'celebrate',
+  applaud: 'cheer',
+  hips: 'idle',
+  lift: 'cheer',
+  hop: 'cheer',
+  leap: 'walk',
 };
-const clipName = n => (A && A.clips[n] ? n : A && A.clips[ALIAS[n]] ? ALIAS[n] : 'idle');
+const clipName = n => (A && (A.clips[n] || isWaiting(n)) ? n : A && A.clips[ALIAS[n]] ? ALIAS[n] : 'idle');
 const ANIMS = new Proxy(
   {},
   {
@@ -2844,8 +3291,8 @@ const ANIMS = new Proxy(
 );
 function info(n) {
   const c = clipName(n),
-    m = (meta.clips || {})[c] || {};
-  const len = A.clips[c].duration;
+    m = (isWaiting(c) ? MOVES[c] : (meta.clips || {})[c]) || {};
+  const len = isWaiting(c) ? MOVES[c].sec : A.clips[c].duration;
   return { loop: !!m.loop, len, at: m.rel != null ? m.rel * len : len * 0.5, prop: m.prop };
 }
 
@@ -2854,6 +3301,7 @@ const BNM = n =>
     .replace(/\s/g, '_')
     .replace(/[\[\]\.:\/]/g, ''); // three.js node-name sanitising (hand.R -> handR)
 
+// The 3D characters: one figure is many meshes; these are drawn as one: which ones
 /*
  * one character = a few draws instead of ~39. The pieces stay in the figure, undrawn (layers 0), and
  * are compared with the joined copy every time the figure is placed (just before each render): the
@@ -2978,6 +3426,8 @@ const pjLV = (m, a) => {
     m.colorWrite === a[19]
   );
 };
+
+// The 3D characters: drawn as one: what goes together
 const PJA = new Set(['position', 'normal', 'uv', 'skinIndex', 'skinWeight']);
 function pjList(P) {
   const groups = new Map(),
@@ -3032,7 +3482,7 @@ function pjList(P) {
     if (g.drawRange.start || g.drawRange.count !== Infinity || (sk && (o.bindMode !== 'attached' || !a.skinIndex)))
       return;
     let k;
-    const extra = Object.keys(a).some(n => !PJA.has(n) && !/^_|^mk_|^aSw$/.test(n));
+    const extra = Object.keys(a).some(n => !PJA.has(n) && !/^_|^mk_|^a(Sw|Hr)$/.test(n));
     if (extra) return;
     if (ink) k = 'ink' + m.emissive.getHex();
     else if (!m.isMeshStandardMaterial) return;
@@ -3069,7 +3519,7 @@ function pjList(P) {
       o.userData.pjM = M;
     } else if (mo && !g.morphTargetsRelative) return;
     if (k.startsWith('same') && a.aSw) k += 'sw';
-    else if (a.aSw) return; /* hair that sways: its ink line stays apart */
+    else if (a.aSw) return; // hair that sways: its ink line stays apart
     if (!sk) {
       k += '|' + pjid(bone);
       const M = new T.Matrix4();
@@ -3105,7 +3555,7 @@ function pjList(P) {
     L.push({ o, bone, ch, up: up.filter(q => !q.isBone) });
   };
   walk(P.body, []);
-  return [...groups.values()].filter(L => L.length > 1 || (H3 && L.sk && L[0].o.material.userData.fab));
+  return [...groups.values()].filter(L => L.length > 1 || (L.sk && L[0].o.material.userData.fab));
 }
 const pjArr = (at, n, C) => {
   if (
@@ -3126,6 +3576,8 @@ const pjArr = (at, n, C) => {
   }
   return r;
 };
+
+// The 3D characters: drawn as one: the colors in one picture
 function pjBase(L) {
   // the joined points, shared by everyone who wears the same pieces
   const key = !L.sk
@@ -3174,6 +3626,7 @@ function pjBase(L) {
     uv = L.same && L.every(r => r.o.geometry.attributes.uv),
     U = uv ? F(2) : null,
     S = L.sw ? F(3) : null,
+    HR = L.same && L.every(r => r.o.geometry.attributes.aHr) ? F(3) : null,
     I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni),
     names = [];
   let v0 = 0,
@@ -3234,6 +3687,7 @@ function pjBase(L) {
     if (W) W.fill(o.material.userData.gnInk * k, v0, v0 + c);
     if (U) U.set(pjArr(a.uv, 2, Float32Array), v0 * 2);
     if (S) S.set(pjArr(a.aSw, 3, Float32Array), v0 * 3);
+    if (HR) HR.set(pjArr(a.aHr, 3, Float32Array), v0 * 3);
     const ix = g.index && g.index.array,
       m = ix ? ix.length : c;
     for (let i = 0; i < m; i += 3) {
@@ -3262,6 +3716,7 @@ function pjBase(L) {
   if (W) B.at.pjW = new T.BufferAttribute(W, 1);
   if (U) B.at.uv = new T.BufferAttribute(U, 2);
   if (S) B.at.aSw = new T.BufferAttribute(S, 3);
+  if (HR) B.at.aHr = new T.BufferAttribute(HR, 3);
   if (names.length) {
     const hn = L.some(r => r.o.geometry.morphAttributes.normal),
       mp = names.map(() => F(3)),
@@ -3287,6 +3742,8 @@ function pjBase(L) {
   }
   return B;
 }
+
+// The 3D characters: drawn as one: the material
 /*
  * ink is made before any skin, cloth or hair, so it is drawn first and never wins where it touches
  * them (three.js draws in the order materials were made)
@@ -3334,11 +3791,11 @@ function pjStd(m0) {
     s.vertexShader =
       'attribute vec3 pjA; attribute vec3 pjE; varying vec3 pjVA; varying vec3 pjVE;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\npjVA = pjA; pjVE = pjE;');
-    if (H3) {
-      s.uniforms.uFb = fabU();
-      s.uniforms.uHn = h3noise();
-      s.vertexShader = FBV + s.vertexShader.replace('#include <begin_vertex>', FBVB);
-    }
+
+    s.uniforms.uFb = fabU();
+    s.uniforms.uHn = h3noise();
+    s.vertexShader = FBV + s.vertexShader.replace('#include <begin_vertex>', FBVB);
+
     let f = s.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mod(pjVA.x, 2.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = pjVA.y;')
@@ -3348,18 +3805,19 @@ function pjStd(m0) {
         '#include <envmap_physical_pars_fragment>',
         T.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapIntensity/g, 'pjVA.z'),
       );
-    if (H3)
-      f =
-        FBF +
-        f
-          .replace('#include <color_fragment>', FBC('floor(pjVA.x * .5 + .001)'))
-          .replace('#include <opaque_fragment>', FBR('floor(pjVA.x * .5 + .001)'));
+    f =
+      FBF +
+      f
+        .replace('#include <color_fragment>', FBC('floor(pjVA.x * .5 + .001)'))
+        .replace('#include <opaque_fragment>', FBR('floor(pjVA.x * .5 + .001)'));
     s.fragmentShader = 'varying vec3 pjVA; varying vec3 pjVE;\n' + f;
   };
-  m.customProgramCacheKey = () => (H3 ? 'pjoinf' : 'pjoin') + (env ? 'e' : '');
+  m.customProgramCacheKey = () => 'pjoinf' + (env ? 'e' : '');
   if (rimF) rimF(m);
   return m;
 }
+
+// The 3D characters: drawn as one: builds it
 function pjBuild(P) {
   const J = [];
   for (const L of pjList(P)) {
@@ -3484,6 +3942,8 @@ function pjBuild(P) {
   P.pj = J.length || P.pj ? (P.pj || []).concat(J) : null;
   if (J.length) pjCull(P);
 }
+
+// The 3D characters: drawn as one: what can't be seen is left out
 /*
  * pjcull: a player outside the picture is skipped (they were always drawn, also behind the camera).
  * One roomy ball round the whole figure, in each piece's own space
@@ -3529,7 +3989,8 @@ function pjHid(r) {
     t.updateMatrixWorld = function (f) {
       pjPass++;
       try {
-        U.call(this, f);
+        if (f || window.placeAll === 1 || this.matrixWorldAutoUpdate === false) U.call(this, f);
+        else placeMoved(this, U);
       } finally {
         pjPass--;
       }
@@ -3537,12 +3998,194 @@ function pjHid(r) {
     const ob = t.onBeforeRender;
     t.onBeforeRender = function (r) {
       if (r && r.info && r.info.render) r.info.render.frame++;
+      if (r && r.shadowMap) easyShadows(t, r.shadowMap);
       return ob.apply(this, arguments);
-    }; /* bones fresh in every picture, also right after a picture without shadows */
+    }; // bones fresh in every picture, also right after a picture without shadows
   }
   return !v && pjPass > 0 && true;
 }
+/*
+ * Shadows are a second picture of the whole scene. On a phone that can't keep up they are drawn again
+ * every other time: a runner's shadow is then one picture late, and everything else is smoother.
+ */
+function easyShadows(scene, map) {
+  const u = scene.userData,
+    now = performance.now(),
+    gap = now - (u.drawnAt || now);
+  if (gap < 3 && u.drawnAt) return; /* a second view of the same moment */
+  u.drawnAt = now;
+  if (map.autoUpdate === false && !u.easyMap) return; /* the game looks after its shadows itself */
+  if (gap < 400) u.pace = (u.pace || 16) * 0.95 + gap * 0.05;
+  const slow = u.pace > (u.easyMap ? 22 : 28) && window.allShadows !== 1;
+  if (slow !== !!u.easyMap) {
+    u.easyMap = slow ? map : null;
+    map.autoUpdate = !slow;
+  }
+  if (slow) {
+    u.skipped = !u.skipped;
+    if (!u.skipped) map.needsUpdate = true;
+  }
+}
 function pjNop() {} // a piece that is not drawn needs no place in the world
+/*
+ * outlines thinner than a third of a pixel are not drawn on a small far-away character (gn3dgames.js
+ * sets farWant from its size on screen)
+ */
+const standing = new WeakMap(),
+  FEW = 6;
+function placeMoved(scene, plain) {
+  const P = T.Object3D.prototype.updateMatrixWorld,
+    before = scene.matrixWorld.elements.slice();
+  if (scene.matrixAutoUpdate) scene.updateMatrix();
+  const kids = scene.children;
+  if (scene.matrixWorldNeedsUpdate) {
+    scene.matrixWorld.copy(scene.matrix);
+    scene.matrixWorldNeedsUpdate = false;
+    if (before.some((v, i) => v !== scene.matrixWorld.elements[i])) {
+      scene.matrixWorldNeedsUpdate = true;
+      for (const k of kids) standing.delete(k);
+      return plain.call(scene, true);
+    }
+  }
+  for (let i = 0; i < kids.length; i++) {
+    const k = kids[i];
+    if (k.updateMatrixWorld !== P || !k.children.length) {
+      k.updateMatrixWorld(false);
+      continue;
+    }
+    let s = standing.get(k);
+    if (!s) standing.set(k, (s = { list: null, pose: null, wait: 2, again: 0 }));
+    if (s.list && stand(s, P)) {
+      if (s.again > 0) s.again -= 0.02;
+      continue;
+    }
+    if (s.list) {
+      s.list = s.pose = null;
+      s.wait = ++s.again > 8 ? 300 : 0; /* its things come and go: leave it a while */
+      if (s.again > 8) s.again = 4;
+      k.updateMatrixWorld(true);
+    } else k.updateMatrixWorld(false);
+    if (s.wait-- > 0) continue;
+    note(s, k, P);
+  }
+}
+/*
+ * How one thing stands, in ten numbers, and five of its place in the world (a game may have tried
+ * another pose for a moment, measured it and gone back)
+ */
+const POSE = 15;
+function poseOf(o, a, i) {
+  const p = o.position,
+    q = o.quaternion,
+    z = o.scale,
+    w = o.matrixWorld.elements;
+  a[i] = p.x;
+  a[i + 1] = p.y;
+  a[i + 2] = p.z;
+  a[i + 3] = q._x;
+  a[i + 4] = q._y;
+  a[i + 5] = q._z;
+  a[i + 6] = q._w;
+  a[i + 7] = z.x;
+  a[i + 8] = z.y;
+  a[i + 9] = z.z;
+  a[i + 10] = w[0];
+  a[i + 11] = w[5];
+  a[i + 12] = w[12];
+  a[i + 13] = w[13];
+  a[i + 14] = w[14];
+}
+function note(s, top, P) {
+  const list = [];
+  (function walk(o, parent) {
+    const e = { o, parent, kids: o.children.length, own: o.updateMatrixWorld !== P, end: 0, away: false };
+    list.push(e);
+    if (!e.own) for (const c of o.children) walk(c, o);
+    e.end = list.length;
+  })(top, top.parent);
+  if (list.length < FEW) {
+    s.wait = 600; /* too small to gain anything */
+    return;
+  }
+  s.pose = new Float64Array(list.length * POSE);
+  list.forEach((e, i) => poseOf(e.o, s.pose, i * POSE));
+  s.list = list;
+}
+/* false: things were added or taken away, the list no longer fits */
+function stand(s, P) {
+  const { list, pose: a } = s,
+    n = list.length;
+  for (let i = 0; i < n;) {
+    const e = list[i],
+      o = e.o;
+    if (o.parent !== e.parent) return false;
+    if (e.own) {
+      if (o.updateMatrixWorld === P) return false;
+      o.updateMatrixWorld(false);
+      i++;
+      continue;
+    }
+    if (o.children.length !== e.kids || o.updateMatrixWorld !== P) return false;
+    if (!o.visible && !e.kids) {
+      e.away = true; /* put away: it gets its place when it is shown again */
+      i++;
+      continue;
+    }
+    if (e.away) {
+      e.away = false;
+      o.matrixWorldNeedsUpdate = true;
+    }
+    const p = o.position,
+      q = o.quaternion,
+      z = o.scale,
+      w = o.matrixWorld.elements,
+      j = i * POSE;
+    if (
+      !o.matrixWorldNeedsUpdate &&
+      w[0] === a[j + 10] &&
+      w[5] === a[j + 11] &&
+      w[12] === a[j + 12] &&
+      w[13] === a[j + 13] &&
+      w[14] === a[j + 14] &&
+      (!o.matrixAutoUpdate ||
+        (p.x === a[j] &&
+          p.y === a[j + 1] &&
+          p.z === a[j + 2] &&
+          q._x === a[j + 3] &&
+          q._y === a[j + 4] &&
+          q._z === a[j + 5] &&
+          q._w === a[j + 6] &&
+          z.x === a[j + 7] &&
+          z.y === a[j + 8] &&
+          z.z === a[j + 9]))
+    ) {
+      i++;
+      continue;
+    }
+    o.updateMatrixWorld(true); /* it moved: with everything on it */
+    for (const end = e.end; i < end; i++) {
+      const m = list[i];
+      if (m.o.parent !== m.parent || (!m.own && m.o.children.length !== m.kids)) return false;
+      poseOf(m.o, a, i * POSE);
+    }
+  }
+  return true;
+}
+/*
+ * Every character carries all the clothes and shoes there are, over a hundred pieces, and wears a few.
+ * The ones put away are left alone while a picture is drawn (they were given a place in the world too,
+ * most of the work of a moving crowd); they get their place in the picture they come back in.
+ */
+function putAway(T) {
+  const P = T.SkinnedMesh.prototype,
+    place = P.updateMatrixWorld;
+  if (P.waits) return;
+  P.waits = true;
+  P.updateMatrixWorld = function (f) {
+    if (!this.visible && pjPass > 0 && !this.children.length && window.placeAll !== 1) return;
+    place.call(this, f);
+  };
+}
 /*
  * outlines thinner than a third of a pixel are not drawn on a small far-away character (gn3dgames.js
  * sets farWant from its size on screen)
@@ -3585,6 +4228,8 @@ function pjGh(P, on) {
     }
   }
 }
+
+// The 3D characters: drawn as one: two of the same person share it
 const GWM = new WeakMap();
 /*
  * joined pieces are shared by figures with the same look; only the last user frees them on the
@@ -3699,7 +4344,7 @@ function pjCheck(P) {
     return;
   }
   if (n - pjLast < 14) return;
-  pjLast = n; /* by the clock, one character per picture */
+  pjLast = n; // by the clock, one character per picture
   P.pjW = 60;
   P.pjRe = 0;
   try {
@@ -3713,6 +4358,8 @@ function pjCheck(P) {
     pjDrop(P);
   }
 }
+
+// The 3D characters: one skeleton for the body and the clothes
 function shareSk(root) {
   const M = new Map();
   root.traverse(o => {
@@ -3733,14 +4380,15 @@ function shareSk(root) {
     } else L.push(s);
   });
 }
+
+// The 3D characters: breathes, blinks and looks around
 /* gnlive-begin */
 /*
  * one shared "alive" layer on top of the baked clips, for every game on the TV and the phone.
  * breathing + weight shift + glances + blinking, hair that swings and settles, walk speed matched to
  * the ground (no sliding feet), leaning into starts and turns, no pops when a game lets go of the
- * arm, players no longer move in step. Off: window.groundLightOff = 1
+ * arm, players no longer move in step.
  */
-const LV_OFF = () => typeof window !== 'undefined' && window.groundLightOff;
 const LV_IDLE = { idle: 1, guard: 0.5, darthold: 0.45, bowlhold: 0.5, batready: 0.3, sit: 0.7, ride: 0.4 },
   LV_FEEL = { cheer: 1, celebrate: 1, sulk: 1, wave: 1 },
   LV_STRIDE = 0.48;
@@ -3933,7 +4581,8 @@ class Live {
     this.gx += (this.tx - this.gx) * ge;
     this.gy += (this.ty - this.gy) * ge;
     {
-      /* look at what matters */ const g = p.gazeAt ? p.gazeAt : null,
+      // look at what matters
+      const g = p.gazeAt ? p.gazeAt : null,
         M = p.root.matrixWorld.elements,
         sc = Math.hypot(M[0], M[1], M[2]) || 1;
       let ty = 0,
@@ -4017,7 +4666,8 @@ class Live {
       }
     }
     {
-      /* steps under a pose that has none */ const sp = this.sp || 0,
+      // steps under a pose that has none
+      const sp = this.sp || 0,
         go =
           { idle: 1, guard: 1, cheer: 1, celebrate: 1, sulk: 1, wave: 1 }[an] &&
           !p.noStep &&
@@ -4141,7 +4791,7 @@ class Live {
   party(an, k) {
     const p0 = this.p;
     const a = p0.acts[an];
-    if (!a) return;
+    if (!a || ((meta.clips || {})[an] || {}).own) return;
     const T1 = a.getClip().duration,
       t = a.time,
       H = p0.bones.hips,
@@ -4329,7 +4979,8 @@ class Live {
         sh.uniforms.uSw = U.uSw;
         sh.uniforms.uSwI = I;
         if (sh.vertexShader.indexOf('attribute vec3 aSw;') >= 0) return;
-        /* a copied hair already has it */ sh.vertexShader =
+        // a copied hair already has it
+        sh.vertexShader =
           'attribute vec3 aSw; uniform vec3 uSw; uniform mat3 uSwI;\n' +
           sh.vertexShader.replace(
             '#include <begin_vertex>',
@@ -4370,6 +5021,8 @@ class Live {
     );
   }
 }
+
+// The 3D characters: one player's figure
 class Person {
   constructor(L) {
     pjPool();
@@ -4417,7 +5070,7 @@ class Person {
     for (const k in this.meshes) {
       const m = this.meshes[k],
         n = (m.material && m.material.name) || '';
-      if (!INK[n] || (!HINK && n === 'MAT-mk_hair') || (!m.isSkinnedMesh && !m.parent)) continue;
+      if (!INK[n] || n === 'MAT-mk_hair' || (!m.isSkinnedMesh && !m.parent)) continue;
       const o = m.isSkinnedMesh
         ? new T.SkinnedMesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m)))
         : new T.Mesh(m.geometry, outlineMat('#2a1d1a', INK[n], gnkind(m)));
@@ -4457,6 +5110,7 @@ class Person {
     if (WEAR) WEAR.captureRest(this);
     this.setLook(L);
     this.play('idle');
+    readyWhenIdle(API, this);
     const U = this.root.updateMatrixWorld;
     this.root.updateMatrixWorld = f => {
       this.seenT = performance.now();
@@ -4469,7 +5123,18 @@ class Person {
       U.call(this.root, f);
     };
   }
+  /* back to the pose of a figure that was just made */
+  rest0() {
+    this.mixer.stopAllAction();
+    this.mixer.uncacheRoot(this.body);
+    this.mixer = new T.AnimationMixer(this.body);
+    this.acts = {};
+    this.anim = this.over = null;
+    this.root.rotation.set(0, 0, 0);
+    this.play('idle');
+  }
   act(n) {
+    readyMove(API, this, clipName(n));
     const c = clipName(n);
     if (!this.acts[c]) {
       const a = this.mixer.clipAction(A.clips[c]);
@@ -4541,6 +5206,7 @@ class Person {
     }
     const cap = this.meshes['mk_hair_short'];
     if (cap) cap.visible = !this.hairOn;
+    this.tuckEars();
     for (const o of this.outl) o.visible = o.userData.src.visible;
     // shape keys: one of each kind on
     const only = (m, pre, v) => {
@@ -5016,6 +5682,11 @@ class Person {
     if (c && c.gl) done(c.gl);
     else loadHair(style).then(done);
   }
+  tuckEars() {
+    const ears = ['jen_earL', 'jen_earR'].map(n => this.meshes[n]).filter(Boolean);
+    for (const m of ears) m.visible = !(this.hairOn && EARS_UNDER.includes(this.hairK));
+    return ears;
+  }
   setHair(gl) {
     for (const m of this.hairM || []) m.removeFromParent();
     this.hairM = [];
@@ -5027,6 +5698,7 @@ class Person {
     this.mats['MAT-hair'] = mat;
     mat.userData.glwT = 1;
     lk9(mat);
+    if (mat.userData.lk9) hairBody(mat, this, mat.userData.lk9.U);
     let h3t = h3tex(HAIRS.find(q => q.name === this.hairK));
     if (h3t && !h3t.userData.ok) h3t = null;
     hr3(mat, h3t);
@@ -5044,41 +5716,35 @@ class Person {
       par.add(m);
       m.bind(new T.Skeleton(bones, o.skeleton.boneInverses), o.bindMatrix);
       this.hairM.push(m);
-      const ol = new T.SkinnedMesh(
-        o.geometry,
-        outlineMat('#2a1d1a', INK['MAT-hair'] / (H3 ? o.scale.x || 1 : 1), gnkind(o)),
-      );
-      /* the hair files are stored in tiny units, so their ink line came out with no width */ gnosh(ol);
       gndep(m);
-      ol.frustumCulled = false;
-      ol.position.copy(m.position);
-      ol.quaternion.copy(m.quaternion);
-      ol.scale.copy(m.scale);
-      par.add(ol);
-      ol.bind(m.skeleton, m.bindMatrix);
-      ol.visible = !this.gh;
-      if (h3t || !HINK) ol.removeFromParent();
-      else this.hairM.push(ol); /* no hair style has an ink line */
       /*
        * see-through self: a depth-only twin drawn first, so the ghosted hair shows only its nearest
        * layer (no dark stacked smear)
        */
       const tw = new T.SkinnedMesh(o.geometry, new T.MeshBasicMaterial({ colorWrite: false }));
-      if (h3t) {
+      if (mat.userData.lk9) {
         tw.material.onBeforeCompile = sh => {
-          sh.uniforms.uHt = { value: h3t };
+          Object.assign(sh.uniforms, { uHn: h3noise(), uHd9: mat.userData.lk9.U });
+          if (h3t) sh.uniforms.uHt = { value: h3t };
           sh.vertexShader =
-            'varying vec2 vHuv;\n' +
-            sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvHuv = uv;');
+            'uniform mat4 uHd9; attribute vec3 aHr; varying vec3 vHr, vHd9; varying vec2 vHuv;\n' +
+            sh.vertexShader.replace(
+              '#include <begin_vertex>',
+              '#include <begin_vertex>\nvHuv = uv; vHr = aHr; vHd9 = (uHd9 * vec4(position, 1.)).xyz;',
+            );
           sh.fragmentShader =
-            'uniform sampler2D uHt; varying vec2 vHuv;\n#define H3MIN .5\n' +
+            'varying vec3 vHr, vHd9; varying vec2 vHuv;\n#define H3MIN .5\n' +
+            (h3t ? 'uniform sampler2D uHt;\n' : '') +
+            H3N +
             sh.fragmentShader.replace(
               '#include <color_fragment>',
-              '#include <color_fragment>\nfloat a3c = 1.; ' + H3CUT,
+              `#include <color_fragment>\nfloat a3c = 1., az = atan(vHd9.x, -vHd9.z) / 6.2831853, ${HAIR_WAVE};\n` +
+                (h3t ? H3CUT + HAIR_TIPS.cards : HAIR_TIPS.solid),
             );
         };
-        tw.material.customProgramCacheKey = () => 'hr3tw';
+        tw.material.customProgramCacheKey = () => 'hr6tw' + (h3t ? 't' : 'p');
       }
+      if (mat.userData.lk9) hairBody(tw.material, this, mat.userData.lk9.U);
       tw.frustumCulled = false;
       tw.renderOrder = 900;
       tw.userData.hairTw = 1;
@@ -5091,20 +5757,25 @@ class Person {
       this.hairM.push(tw);
     });
     lk9on(this, this.hairK);
+    hairShade(this, this.hairK);
     this.hairOn = this.hairM.length > 0;
     const cap = this.meshes['mk_hair_short'];
     if (cap) cap.visible = !this.hairOn;
-    for (const o of this.outl) if (o.userData.src === cap) o.visible = !this.gh && cap.visible;
+    const ears = this.tuckEars();
+    for (const o of this.outl)
+      if (o.userData.src === cap || ears.includes(o.userData.src)) o.visible = !this.gh && o.userData.src.visible;
     shareSk(this.body);
     if (this.onHair) this.onHair();
+    else if (WEAR && WEAR.afterLook) WEAR.afterLook(this);
   }
   play(name, opt) {
+    readyMove(API, this, clipName(name));
     const c = clipName(name),
       m = (meta.clips || {})[c] || {};
     if (c === this.anim && m.loop && !opt) return this;
-    const lv = !LV_OFF() && this.lv;
+    const lv = this.lv;
     if (lv && c === this.anim && !opt && LV_FEEL[c] && (c === 'sulk' || c === 'wave' || this.t < this.len + 0.12))
-      return this; /* gnlive */
+      return this; // gnlive
     if (lv && lv.age > 0.1 && c === this.anim) lv.blend(0.14);
     const a = this.act(c),
       prev = this.anim && this.acts[this.anim];
@@ -5130,6 +5801,13 @@ class Person {
     this.clipProp = m.prop || null;
     return this;
   }
+  // holds the current move at one moment, 0 to 1 of its length (the game drives it)
+  seek(part) {
+    const a = this.anim && this.acts[this.anim];
+    if (!a) return;
+    a.timeScale = 0;
+    a.time = (((part % 1) + 1) % 1) * a.getClip().duration;
+  }
   mood(md) {
     const map = {
       happy: 'idle',
@@ -5146,8 +5824,8 @@ class Person {
     return this.play(map[md] || 'idle');
   }
   update(dt) {
-    if (!this.lv && !LV_OFF() && !this.still) this.lv = new Live(this);
-    const lv = LV_OFF() ? null : this.lv;
+    if (!this.lv && !this.still) this.lv = new Live(this);
+    const lv = this.lv;
     if (lv) {
       lv.restore();
       lv.pre(dt);
@@ -5293,7 +5971,7 @@ class Person {
       m.transparent = on;
       m.opacity = on ? op || 0.55 : 1;
       m.depthWrite = !on;
-      if (k === 'MAT-hair' && m.userData.h3t) m.alphaToCoverage = !on;
+      if (k === 'MAT-hair' && 'strands' in m.userData) m.alphaToCoverage = !on;
 
       if (m.blending === T.NormalBlending) {
         m.blendSrc = T.SrcAlphaFactor;
@@ -5322,9 +6000,8 @@ class Person {
         const mo = m.geometry.morphAttributes,
           dk = !!m.isSkinnedMesh + '|' + (mo.position ? mo.position.length : 0) + '|' + !!mo.normal + '|' + !!mo.color,
           dm = DM[dk] || (DM[dk] = new T.MeshBasicMaterial({ colorWrite: false }));
-        /* one per kind, so three.js need not switch it */ const o = m.isSkinnedMesh
-          ? new T.SkinnedMesh(m.geometry, dm)
-          : new T.Mesh(m.geometry, dm);
+        // one per kind, so three.js need not switch it
+        const o = m.isSkinnedMesh ? new T.SkinnedMesh(m.geometry, dm) : new T.Mesh(m.geometry, dm);
         if (m.isSkinnedMesh) o.bind(m.skeleton, m.bindMatrix);
         if (m.morphTargetInfluences) {
           o.morphTargetInfluences = m.morphTargetInfluences;
@@ -5353,7 +6030,7 @@ class Person {
       const K = 0.4 / 285;
       if (kind === 'bat' && Object.values(meta.clips || {}).some(c => c.bat_in_handR)) {
         // the bat sits in the baked two-hand grip
-        const g = new T.CylinderGeometry(21 * K, 8 * K, 380 * K, 20); /* size */
+        const g = new T.CylinderGeometry(21 * K, 8 * K, 380 * K, 20); // size
         g.translate(0, 175 * K, 0);
         g.rotateX(Math.PI / 2);
         const w = new T.Group();
@@ -5439,7 +6116,7 @@ class Person {
   }
   gloves(col) {
     // boxing gloves on both fists, in the player's colour
-    const GLOVE = {}; /* test-only shape knobs */
+    const GLOVE = {}; // test-only shape knobs
     if (!this.gl) {
       this.gl = [];
       const K = 0.4 / 285;
@@ -5567,6 +6244,7 @@ class Person {
   }
 }
 
+// The 3D characters: what the games may ask for
 export function make(c, o) {
   const p = new Person((o && o.look) || look(c));
   unseen();
@@ -5594,20 +6272,43 @@ export function lights(sc) {
 }
 
 /* A still picture of a character on a transparent background. o: { w, h, anim, t, yaw, frame:'full'|'head'|'back', prep(person, scene, THREE) } */
-export function snapshot(c, o) {
-  o = o || {};
-  const w = o.w || 256,
-    h = o.h || 256;
+const sit = { p: null, k: '', timer: 0 };
+function sitter(L) {
+  const k = lookKey(L);
+  if (sit.p && (sit.k !== k || sit.p.root.parent)) {
+    if (!sit.p.root.parent) sit.p.dispose();
+    sit.p = null;
+  }
+  if (sit.p) sit.p.rest0();
+  else {
+    sit.p = new Person(L);
+    sit.k = k;
+  }
+  clearTimeout(sit.timer);
+  sit.timer = setTimeout(() => {
+    if (sit.p && !sit.p.root.parent) sit.p.dispose();
+    sit.p = null;
+  }, 4000);
+  return sit.p;
+}
+function pictureRenderer() {
   if (!prR) {
     prR = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     prR.outputColorSpace = T.SRGBColorSpace;
   }
-  prR.setSize(w, h, false);
+  return prR;
+}
+/* A still picture of a character on a transparent background. o: { w, h, anim, t, yaw, frame:'full'|'head'|'back', prep(person, scene, THREE) } */
+function pose(c, o) {
+  const w = o.w || 256,
+    h = o.h || 256;
   const sc = new T.Scene();
   lights(sc);
-  const p = new Person(look(c));
-  p.still = 1;
-  /* still picture: no blink, no sway */ sc.add(p.root);
+  const p = o.prep ? new Person(look(c)) : sitter(look(c));
+  p.still = 1; /* still picture: no blink, no sway */
+  p.pjX = 1;
+  // still picture: no blink, no sway
+  sc.add(p.root);
   p.shadow.visible = false;
   if (o.anim) p.play(o.anim);
   p.update(0.001);
@@ -5653,13 +6354,37 @@ export function snapshot(c, o) {
     cam.position.set(0, H * 0.55, H * 2.9);
     cam.lookAt(0, H * 0.5, 0);
   }
+  return { sc, cam, p, w, h };
+}
+function shoot({ sc, cam, p, w, h }) {
+  prR.setSize(w, h, false);
   prR.render(sc, cam);
   const out = document.createElement('canvas');
   out.width = w;
   out.height = h;
   out.getContext('2d').drawImage(prR.domElement, 0, 0);
-  p.dispose();
+  if (p !== sit.p) p.dispose();
+  else p.root.removeFromParent();
   return out;
+}
+export function snapshot(c, o) {
+  pictureRenderer();
+  return shoot(pose(c, o || {}));
+}
+/* the same picture, made in small steps with room for taps and drawing between them */
+let line = Promise.resolve();
+export function snapshotSoon(c, o) {
+  const run = async () => {
+    const R = pictureRenderer();
+    await breathe();
+    const s = pose(c, o || {});
+    await breathe();
+    if (R.compileAsync) await R.compileAsync(s.sc, s.cam);
+    return shoot(s);
+  };
+  const r = line.then(run);
+  line = r.catch(() => {});
+  return r;
 }
 export function portrait(c, size, o) {
   size = size || 256;
@@ -5667,9 +6392,9 @@ export function portrait(c, size, o) {
   if (!prCache.has(k))
     prCache.set(
       k,
-      preload(c).then(() =>
-        snapshot(c, Object.assign({ w: size, h: size, frame: 'head' }, o || {})).toDataURL('image/png'),
-      ),
+      preload(c)
+        .then(() => snapshotSoon(c, Object.assign({ w: size, h: size, frame: 'head' }, o || {})))
+        .then(picture => picture.toDataURL('image/png')),
     );
   return prCache.get(k);
 }
@@ -5684,6 +6409,7 @@ const API = {
   tick,
   portrait,
   snapshot,
+  snapshotSoon,
   preload,
   lights,
   canWebGL,
@@ -5705,5 +6431,6 @@ const API = {
     meta.clips = meta.clips || {};
     meta.clips[n] = m || {};
   },
-}; /* emotes */
+}; // emotes
 export default API;
+
