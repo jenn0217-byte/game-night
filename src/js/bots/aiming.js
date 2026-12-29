@@ -263,6 +263,7 @@
       return !!(st && (st.play || (st.queue && st.queue.length) || st.rest > 0));
     },
     pick(g, c, lv) {
+      if (!g.pins) return null; // the 3D lane has players of its own
       const P = bowlPlan(g, lv);
       if (!P) return null;
       const w = WOB[lv] || 0.5,

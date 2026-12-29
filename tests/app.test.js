@@ -239,3 +239,13 @@ test('the winner does the win move they picked in the shop', async () => {
     await page.context().close();
   }
 });
+
+test('a picture that a game wants to draw does not wait for the pictures of the other games', async () => {
+  const page = await app.open();
+  const names = ['bg_tennis', 'bg_boxing'];
+  assert.ok(await page.evaluate(names => names.every(name => gamePicture(name).waitingAddress), names));
+  assert.equal(await page.evaluate(() => picturesReady('tennis')), false);
+  await page.waitForFunction(() => gamePicture('bg_tennis').naturalWidth > 0);
+  assert.ok(await page.evaluate(() => picturesReady('tennis')));
+  assert.ok(await page.evaluate(() => gamePicture('bg_boxing').waitingAddress), 'the others still wait');
+});

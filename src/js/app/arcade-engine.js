@@ -251,7 +251,7 @@ function arcMount(g) {
     cv.addEventListener('pointerdown', e => {
       e.preventDefault();
       attempt(() => cv.setPointerCapture(e.pointerId));
-      if (ARS && ARS.S && !ARS.S.over && !ARS.hold && d.down) d.down(ARS.S, pt(e));
+      if (ARS && ARS.S && !ARS.S.over && !ARS.hold && ARS.hasPictures && d.down) d.down(ARS.S, pt(e));
     });
     cv.addEventListener('pointermove', e => {
       if (ARS && ARS.S && !ARS.S.over && d.move && (e.buttons || e.pointerType === 'touch')) d.move(ARS.S, pt(e));
@@ -280,7 +280,8 @@ function arcMount(g) {
       const dt = Math.min(0.033, (t - last) / 1000);
       last = t;
       const S = ARS.S;
-      if (!S.over && !ARS.hold) {
+      ARS.hasPictures ||= picturesReady(ARS.key);
+      if (!S.over && !ARS.hold && ARS.hasPictures) {
         S.t += dt;
         try {
           d.step(S, dt);

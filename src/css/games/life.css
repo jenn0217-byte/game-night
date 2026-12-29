@@ -887,6 +887,10 @@ button.lpp-car i {
   font-size: 0.9rem;
 }
 /* real-game rules */
+/* the amount never touches the edge of its card */
+.lpkard .lpval:last-child {
+  margin-bottom: 12px;
+}
 .lpkards3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

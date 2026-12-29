@@ -1137,8 +1137,28 @@
   #view > .bgsc .bgball:not(.big) {
     display: none;
   }
-  #view > .bgsc .tmid {
-    transform: translateY(-14px);
+  #view > .bgsc .tmid.tmid.tmid {
+    top: 176px !important;
+  }
+  /* Rock Paper Scissors: the last throws stand clear of the buttons */
+  #view > .rpssc .tmid.tmid.tmid {
+    top: 146px !important;
+  }
+  #view > .rpssc .tcap.tcap {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+  /* Memory Match: the bar that counts down lies under the cards */
+  #view > .mmsc .mmpeekbar {
+    position: absolute;
+    bottom: 0;
+  }
+  /* Guess Who?: YES and NO off the edge */
+  .wi-sheet.wi-ans {
+    padding-bottom: 14px;
+  }
+  .wi-sheet.wi-ans .wi-ansme {
+    margin-block: 4px 8px;
   }
   #view > .bgsc .bgrail {
     bottom: 4px;

@@ -8,6 +8,11 @@
       on = false,
       ld = false,
       re = /^(\.\/)?gi\//;
+    var loadNow = function (picture) {
+      var address = picture.waitingAddress;
+      picture.waitingAddress = null;
+      d.set.call(picture, address);
+    };
     Object.defineProperty(P, 'src', {
       configurable: true,
       enumerable: d.enumerable,
@@ -23,6 +28,18 @@
         this.waitingAddress = null;
         d.set.call(this, v);
       },
+    });
+    /* who asks whether a waiting picture is there wants to draw it now, so it goes first */
+    ['complete', 'naturalWidth'].forEach(function (name) {
+      var known = Object.getOwnPropertyDescriptor(P, name);
+      Object.defineProperty(P, name, {
+        configurable: true,
+        enumerable: known.enumerable,
+        get: function () {
+          if (this.waitingAddress != null) loadNow(this);
+          return known.get.call(this);
+        },
+      });
     });
     var F = window.fetch;
     if (F)
@@ -54,11 +71,7 @@
       (function pump() {
         for (var n = 0; !window.holdLazyPictures && i < Q.length && n < 3; n++) {
           var im = Q[i++];
-          if (im.waitingAddress != null) {
-            var v = im.waitingAddress;
-            im.waitingAddress = null;
-            d.set.call(im, v);
-          }
+          if (im.waitingAddress != null) loadNow(im);
         }
         if (i < Q.length) setTimeout(pump, window.holdLazyPictures ? 500 : 160);
       })();

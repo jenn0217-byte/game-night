@@ -1,6 +1,7 @@
 /*
  * The arcade games' own pictures are fetched as soon as the game's page opens, while its start page is
- * still being read, so nothing is missing or drawn plain when the play begins.
+ * still being read, so nothing is missing or drawn plain when the play begins. On slow internet the play
+ * waits for them a moment (arcade-engine.js).
  */
 {
   const FIRST = {
@@ -12,14 +13,25 @@
     rock: /^wk_(fret|gem)/,
     roadhop: /^wk_gstar/,
     stack: /^wk_cloud/,
+    tennis: /^bg_tennis$/,
+    boxing: /^bg_boxing$/,
     tilt: /^wk_(gstar|ring)/,
   };
-  for (const [key, names] of Object.entries(FIRST)) {
+  const picturesOf = key => Object.keys(GameArt).filter(name => FIRST[key].test(name));
+  const waiting = {};
+  /* false while the pictures of a game are still on their way, 5 seconds at most */
+  window.picturesReady = key => {
+    if (!FIRST[key]) return true;
+    const run = (waiting[key] ||= { ready: false, since: performance.now() });
+    run.ready ||= performance.now() - run.since > 5000 || picturesOf(key).every(name => gamePicture(name).complete);
+    return run.ready;
+  };
+  for (const key of Object.keys(FIRST)) {
     if (!G[key]) continue;
     const view = G[key].view;
     G[key].view = function (...args) {
       G[key].view = view;
-      for (const name of Object.keys(GameArt)) if (names.test(name)) gamePicture(name);
+      for (const name of picturesOf(key)) gamePicture(name);
       return view.apply(this, args);
     };
   }
