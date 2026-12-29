@@ -8,6 +8,7 @@
   const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
   const changed = () => setTimeout(() => watchers.forEach(w => w()), 5);
   // window.connectionLost = true: the connection is gone, nothing arrives and nothing answers
+  // window.noAnswers = true: what is asked gets no answer, what is written still arrives
   const line = () => (window.connectionLost ? new Promise(() => {}) : null);
 
   function merge(into, from) {
@@ -24,6 +25,8 @@
     const callback = args.find(a => typeof a === 'function') || (args[0] && args[0].next);
     let last;
     const check = () => {
+      if ((window.connectionLost || window.noAnswers) && last === undefined)
+        return void (watchers.has(check) && setTimeout(check, 100));
       const { key, value } = read();
       if (key === last) return;
       last = key;

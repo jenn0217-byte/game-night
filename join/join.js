@@ -8,7 +8,7 @@
         /[&<>"]/g,
         c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
       );
-  const MINE = ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me', 'gn-off', 'gn-links', 'gn-join'];
+  const MINE = ['gn-rooms', 'gn-room', 'gn-person', 'gn2-me', 'gn-off', 'gn-links', 'gn-join', 'gn-link-in'];
   const forgetGames = () => window.caches && caches.delete('gn-last').catch(error => report(error));
   let app = null,
     box = null,
@@ -278,7 +278,12 @@
       return;
     }
     for (const a of list.filter(a => a.yes)) {
-      if (await app.gotYes(a)) app.toast(a.name + ' said yes. You can play now.');
+      try {
+        if (await app.gotYes(a)) app.toast(a.name + ' said yes. You can play now.');
+      } catch (error) {
+        report(error); // no connection: their yes stays in the inbox for the next time
+        continue;
+      }
       await A.dropAsk(a.id).catch(() => {});
     }
     const had = inbox.length;

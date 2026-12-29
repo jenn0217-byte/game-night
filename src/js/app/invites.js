@@ -3,7 +3,7 @@
  * then on this player's list. The link's own record holds a lock: new friends leave the key of the
  * room they share in it, closed so that only the player who sent the link can read it.
  */
-const LINK = { key: null, url: '', busy: null, off: null, ask: null };
+const LINK = { key: null, url: '', busy: null, off: null, ask: null, adding: false, said: false };
 const lkAlg = { name: 'ECDH', namedCurve: 'P-256' },
   b64 = shut => btoa(String.fromCharCode(...new Uint8Array(shut))),
   unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)),
@@ -42,7 +42,7 @@ async function myLink() {
   if (!LINK.busy)
     LINK.busy = (async () => {
       const me1 = await fbDb(await pplMine()),
-        P = (await docOnce(me1, 'meta/me')) || {};
+        P = (await docAnswer(me1, 'meta/me')) || {}; // without an answer there may be a link already: never make a second one
       let key = P.link;
       if (!key) {
         const pair = await crypto.subtle.generateKey(lkAlg, true, ['deriveKey']);
@@ -70,7 +70,7 @@ async function linkWatch() {
   if (LINK.off || !multi()) return;
   LINK.off = 1;
   try {
-    const P = (await docOnce(await fbDb(await pplMine()), 'meta/me')) || {};
+    const P = (await docAnswer(await fbDb(await pplMine()), 'meta/me')) || {};
     if (P.off) {
       PPL.off = P.off;
       Saved.set('gn-off', JSON.stringify(P.off));
@@ -78,21 +78,26 @@ async function linkWatch() {
     }
     if (!P.link) {
       LINK.off = null;
+      if (LINK.url) linkWatch(); // my link was made while this was being read
       return;
     }
     const db = await fbDb(P.link);
     LINK.key = P.link;
     LINK.url = appLink('j=' + P.link);
+    const busy = new Set();
     db.doc('meta/joins').onSnapshot(
       async s => {
-        const notes = Object.entries((s.exists && s.data()) || {}).filter(([, n]) => n && n.c);
+        const notes = Object.entries((s.exists && s.data()) || {}).filter(([id, n]) => n && n.c && !busy.has(id));
+        for (const [id] of notes) busy.add(id);
         for (const [id, note] of notes) {
+          const who = await lkOpen(P.linkKey, note).catch(report); // nothing to do with a note that does not open
           try {
-            await linkJoined(await lkOpen(P.linkKey, note));
+            if (who) await linkJoined(who);
+            await db.doc('meta/joins').update({ [id]: null });
           } catch (error) {
-            report(error);
+            report(error); // the note stays, and the next visit takes it up again
           }
-          await db.doc('meta/joins').update({ [id]: null });
+          busy.delete(id);
         }
       },
       () => {},
@@ -100,6 +105,7 @@ async function linkWatch() {
   } catch (error) {
     LINK.off = null;
     report(error);
+    setTimeout(linkWatch, 20000);
   }
 }
 const sameName = (a, b) =>
@@ -158,78 +164,130 @@ function sameHtml() {
  * account screen; someone who already plays here is added right away.
  */
 async function linkOpen(key) {
-  const wait = Saved.json('gn-join', null);
-  if (wait && wait.key === key && !PPL.rooms.some(room => room.k !== wait.room)) return wait.pk;
-  const link = await docOnce(await fbDb(key), 'meta/link');
-  if (!link) return null;
-  const room = rkey(),
-    playing = PPL.rooms.some(room => room.seat);
-  if (playing) {
-    setTimeout(() => linkAdd(key, link, room), 1500);
+  const before = Saved.json('gn-join', null),
+    mine = before && before.key === key && !PPL.rooms.some(room => room.k !== before.room) ? before : null;
+  if (mine && !mine.unfinished) return mine.pk;
+  if (PPL.rooms.some(room => room.seat)) {
+    Saved.set('gn-link-in', JSON.stringify({ key, room: rkey() }));
+    setTimeout(linkAdd, 1500);
     return null;
   }
-  const pk = rkey();
-  await (await fbDb(room)).doc('meta/players').set({
-    names: { p1: link.name, p2: '' },
-    acct: { p1: link.u || '' },
-    reg: link.reg || null,
-    by: link.name,
-    at: now(),
-  });
-  await (await fbDb(pk)).doc('meta/me').set({
-    name: '',
-    rooms: [{ k: room, seat: 'p2', with: link.name }],
-    by: link.name,
-    reg: link.reg || null,
-    at: now(),
-  });
-  Saved.set('gn-join', JSON.stringify({ key, room, pk }));
-  return pk;
+  const link = await docAnswer(await fbDb(key), 'meta/link');
+  if (!link) return null;
+  // noted before it is made: when the connection drops half way, the same room is made again and not another one
+  const join = mine || { key, room: rkey(), pk: rkey(), unfinished: 1 };
+  Saved.set('gn-join', JSON.stringify(join));
+  const made = Promise.all([
+    (await fbDb(join.room)).doc('meta/players').set({
+      names: { p1: link.name, p2: '' },
+      acct: { p1: link.u || '' },
+      reg: link.reg || null,
+      by: link.name,
+      at: now(),
+    }),
+    (await fbDb(join.pk)).doc('meta/me').set({
+      name: '',
+      rooms: [{ k: join.room, seat: 'p2', with: link.name }],
+      by: link.name,
+      reg: link.reg || null,
+      at: now(),
+    }),
+  ]);
+  await orNoConnection(made);
+  Saved.set('gn-join', JSON.stringify({ key, room: join.room, pk: join.pk }));
+  return join.pk;
 }
-async function linkAdd(key, link, room) {
-  if (LINK.key === key || (link.u && link.u === myLogin())) {
-    toast('This is your own link. Send it to a friend.');
-    return;
+/* The invite of someone who plays here already. It is kept on this phone until it is done. */
+async function linkAdd() {
+  const { key, room } = Saved.json('gn-link-in', null) || {};
+  if (!key || LINK.adding || !multi()) return;
+  LINK.adding = true;
+  const done = text => {
+    Saved.remove('gn-link-in');
+    toast(text);
+  };
+  try {
+    const link = await docAnswer(await fbDb(key), 'meta/link');
+    if (!link) return done('That link didn’t work. Ask your friend to send it again.');
+    if (LINK.key === key || (link.u && link.u === myLogin()))
+      return done('This is your own link. Send it to a friend.');
+    if (
+      !PPL.rooms.some(r => r.k === room) &&
+      (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(human => human.u === link.u)))
+    )
+      return done('You already play with ' + link.name + '.');
+    const look = window.chars && window.chars[me],
+      db = await fbDb(room);
+    await db.doc('meta/players').update({
+      names: { p1: link.name, p2: nameOf(me) },
+      acct: { p1: link.u || '', p2: myLogin() },
+      reg: link.reg || null,
+      by: link.name,
+      at: now(),
+    });
+    if (look) await db.doc('meta/chars').update({ p2: look });
+    pplAddRoom(room, 'p2', { with: link.name, pl: 1 });
+    await pplPersonAddRoom(room, 'p2');
+    linkTell(key, room);
+    pplWatch();
+    render();
+    done('You and ' + link.name + ' can play now.');
+  } catch (error) {
+    report(error); // no connection: tried again until it is done
+    if (!LINK.said) toast('No connection right now. Your invite goes on when you’re back online.');
+    LINK.said = true;
+  } finally {
+    LINK.adding = false;
   }
-  if (Saved.json('gn-links', {})[key] || (link.u && pplPeople().some(human => human.u === link.u))) {
-    toast('You already play with ' + link.name + '.');
-    return;
-  }
-  const look = window.chars && window.chars[me];
-  await (await fbDb(room)).doc('meta/players').set({
-    names: { p1: link.name, p2: nameOf(me) },
-    acct: { p1: link.u || '', p2: myLogin() },
-    reg: link.reg || null,
-    by: link.name,
-    at: now(),
-  });
-  if (look) await (await fbDb(room)).doc('meta/chars').set({ p2: look });
-  pplAddRoom(room, 'p2', { with: link.name, pl: 1 });
-  await pplPersonAddRoom(room, 'p2');
-  await linkTell(key, room);
-  pplWatch();
-  render();
-  toast('You and ' + link.name + ' can play now.');
 }
-/* leaves the note for the person whose link it was */
-async function linkTell(key, room, name) {
-  const db = await fbDb(key),
-    link = await docOnce(db, 'meta/link');
-  if (!link) return;
+/* The note for the person whose link it was. It waits on this phone until the shared room has it. */
+const JoinNotes = {
+  SLOT: 'gn-link-notes',
+  sending: false,
+  add(note) {
+    Saved.set(this.SLOT, JSON.stringify([...Saved.json(this.SLOT, []).filter(n => n.room !== note.room), note]));
+    return this.send();
+  },
+  async send() {
+    if (this.sending) return;
+    this.sending = true;
+    try {
+      for (const { key, room, name, u } of Saved.json(this.SLOT, [])) {
+        const db = await fbDb(key),
+          link = await docAnswer(db, 'meta/link');
+        // always under the same id, so sending it twice still adds one friend
+        if (link)
+          await db
+            .doc('meta/joins')
+            .update({ ['j' + room.replace(/\W/g, '')]: await lkClose(link.lock, { name, u, room }) });
+        Saved.set(this.SLOT, JSON.stringify(Saved.json(this.SLOT, []).filter(n => n.room !== room)));
+      }
+    } catch (error) {
+      report(error);
+    } finally {
+      this.sending = false;
+    }
+  },
+};
+function linkTell(key, room, name) {
   Saved.set('gn-links', JSON.stringify({ ...Saved.json('gn-links', {}), [key]: 1 }));
-  const note = await lkClose(link.lock, { name: name || nameOf(me), u: myLogin(), room });
-  await db.doc('meta/joins').update({ ['j' + rkey().replace(/\W/g, '')]: note });
+  return JoinNotes.add({ key, room, name: name || nameOf(me), u: myLogin() });
 }
 async function linkDone(name) {
   const wait = Saved.json('gn-join', null);
   if (!wait) return;
+  const sent = linkTell(wait.key, wait.room, name);
   Saved.remove('gn-join');
-  try {
-    await linkTell(wait.key, wait.room, name);
-  } catch (error) {
-    report(error);
-  }
+  await notForLong(sent, 5000); // logging in goes on without it, the note is kept
 }
+const linksGoOn = () => {
+  if (!window.firebaseTools || practice) return;
+  if (Saved.get(JoinNotes.SLOT)) JoinNotes.send();
+  if (Saved.get('gn-link-in')) linkAdd();
+};
+setTimeout(linksGoOn, 3000);
+setInterval(linksGoOn, 10000);
+addEventListener('online', linksGoOn);
 /* a room that turned out to be someone I already play with: go back to our old one */
 async function linkSame(k, d) {
   if (!d || !d.same || (PPL.off || {})[k]) return;
@@ -374,14 +432,19 @@ async function pplRegAdd(room, a, b) {
     report(error);
   }
 }
-/* my own person record, made the first time it's needed */
+/* my own person record, made the first time it's needed; whoever asks meanwhile gets the same one */
+let mineOnItsWay = null;
 async function pplMine() {
   if (PPL.pkey && PPL.person) return PPL.pkey;
+  mineOnItsWay = mineOnItsWay || myRecord().finally(() => (mineOnItsWay = null));
+  return mineOnItsWay;
+}
+async function myRecord() {
   if (PPL.pkey) {
     // 8 merge, never overwrite
     const pk = PPL.pkey,
       db = await fbDb(pk);
-    const P = (await docOnce(db, 'meta/me')) || {};
+    const P = (await docAnswer(db, 'meta/me')) || {};
     const rooms = (P.rooms || []).slice();
     PPL.rooms
       .filter(room => room.seat)
@@ -446,7 +509,7 @@ const joinedApp = {
   /* is there already a room with this player in it? */
   playsWith: async login => {
     for (const room of PPL.rooms) {
-      const players = await docOnce(await fbDb(room.k), 'meta/players');
+      const players = await docAnswer(await fbDb(room.k), 'meta/players');
       if (players && players.acct && players.acct[room.seat === 'p1' ? 'p2' : 'p1'] === login) return true;
     }
     return false;
@@ -470,7 +533,7 @@ const joinedApp = {
   },
   async gotYes(friend) {
     const db = await fbDb(await pplMine()),
-      person = await docOnce(db, 'meta/me');
+      person = await docAnswer(db, 'meta/me');
     if (!person || !person.pend || person.pend[friend.room] !== friend.u) return false;
     pplAddRoom(friend.room, 'p1', { with: friend.name, pl: 1 });
     await pplPersonAddRoom(friend.room, 'p1');
@@ -568,7 +631,7 @@ async function pplLinkFor(k) {
     seat = act ? me : state && state.seat,
     o = seat === 'p1' ? 'p2' : 'p1';
   const db = await fbDb(k);
-  const P = (await docOnce(db, 'meta/players')) || {};
+  const P = (await docAnswer(db, 'meta/players')) || {};
   let pk = P.invite && P.invite[o];
   const theirName = (P.names && P.names[o]) || (act ? nameOf(o) : 'Friend');
   if (!pk) {
@@ -587,7 +650,7 @@ async function pplLinkFor(k) {
 }
 async function pplResetLink(k) {
   const db = await fbDb(k);
-  const P = (await docOnce(db, 'meta/players')) || {};
+  const P = (await docAnswer(db, 'meta/players')) || {};
   const act = k === window.FAMILY_ROOM,
     seat = act ? me : PPL.sum[k] && PPL.sum[k].seat,
     o = seat === 'p1' ? 'p2' : 'p1';
@@ -638,7 +701,12 @@ async function pplUseCode(c) {
   c = (c || '').replace(/\D/g, '');
   if (c.length !== 6) return 'Codes are 6 numbers.';
   const db = await fbDb(codeDoc(c));
-  const d = db && (await docOnce(db, 'meta/me'));
+  let d;
+  try {
+    d = await docAnswer(db, 'meta/me');
+  } catch (error) {
+    return error.message;
+  }
   if (!d || !d.pkey || (d.exp || 0) < now())
     return 'That code didn’t work or has run out. Get a new one on your other phone.';
   try {

@@ -719,14 +719,14 @@ const TAPS = {
     await linkCopy();
   },
   async preset(element) {
-    const r = await pplResetLink(element.dataset.k);
+    const r = await pplResetLink(element.dataset.k).catch(error => toast(error.message));
     if (r) {
       toast('New link made. The old one no longer works.');
       await pplShare(r.link, r.name);
     }
   },
   async pcode() {
-    await pplCode();
+    await pplCode().catch(error => toast(error.message));
   },
   async 'code-go'() {
     const wrong = await pplUseCode((document.getElementById('codein') || {}).value);

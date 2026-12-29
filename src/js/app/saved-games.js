@@ -163,6 +163,21 @@ const store = {
           '<style id="gnlandst">.tabbar{display:none!important}#chips{display:none!important}</style>',
         );
     };
+    /* an invite opened without a connection: it opens by itself once there is one, unless the player went on to log in */
+    const inviteWaits = async () => {
+      splashOff();
+      landing('No connection right now. Your invite opens by itself when you’re back online.');
+      const link = /[#&][pj]=([\w-]+)/.exec(location.hash);
+      for (let found = false; !found;) {
+        await new Promise(done => setTimeout(done, 3000));
+        const db = await fbDb(link[1]);
+        found = await docAnswer(db, /j=/.test(link[0]) ? 'meta/link' : 'meta/me').then(
+          () => true,
+          () => db && db.reconnect().catch(report),
+        );
+      }
+      if (!document.querySelector('.lj-card input')) location.reload();
+    };
     let database = null,
       ownRooms = null;
     if (window.firebaseTools) {
@@ -202,12 +217,14 @@ const store = {
         }
       } catch (error) {
         report(error);
+        if (!PPL.rooms.length) return inviteWaits();
       }
       const mine = ownLink(hostedPage);
       if (mine) ownRooms = checkOwnRooms(hostedPage).catch(report);
       if (hostedPage && !mine) {
         const pdb = await fbDb(hostedPage),
-          profile = pdb && (await docOnce(pdb, 'meta/me'));
+          profile = await docAnswer(pdb, 'meta/me').catch(report);
+        if (profile === undefined && !PPL.rooms.length) return inviteWaits();
         if (profile && profile.rooms && profile.rooms.length) {
           // 1: a phone never switches who it plays as. Rooms it already sits in keep their seat; new rooms join this phone's own identity
           const seated = PPL.rooms.filter(room => room.seat),

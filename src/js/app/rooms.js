@@ -29,6 +29,7 @@ function pplAddRoom(k, seat, extra) {
 }
 const multi = () => !!window.firebaseTools && !practice && !!window.FAMILY_ROOM;
 const appLink = h => location.origin + location.pathname + '#' + h;
+const NO_CONNECTION = 'No connection. Check your internet and try again.';
 /* null: there is no such record, or no answer in 9 seconds */
 const docOnce = (db, path) => docAnswer(db, path).catch(() => null);
 /* for a record that is changed and saved again: without an answer from the server it stops there, or what was in it would be lost */
@@ -39,7 +40,7 @@ function docAnswer(db, path) {
     const none = () => {
       if (done) return;
       done = true;
-      no(new Error('No answer about ' + path));
+      no(new Error(NO_CONNECTION, { cause: path }));
       attempt(() => typeof un === 'function' && un());
     };
     const fin = v => {
@@ -56,6 +57,9 @@ function docAnswer(db, path) {
     setTimeout(none, 9000);
   });
 }
+/* a write that has to be there before the next step: after 9 seconds it counts as no connection */
+const orNoConnection = work =>
+  Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error(NO_CONNECTION)), 9000))]);
 /* other rooms: a light listener each, so home can show every game with everyone */
 async function pplWatch() {
   for (const room of PPL.rooms) {
