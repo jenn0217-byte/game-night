@@ -925,6 +925,7 @@
       ['tap jab \u00b7 swipe up uppercut \u00b7 swipe out hook', 'Tap: jab\nSwipe up: uppercut\nSwipe out: hook'],
       ["\\bYou[\u2019']s\\b", 'Your'],
       ['Draw a card on your phone', 'Draw a card'],
+      ["Your phone buzzes when it's your turn", ''],
       ['([Tt])ouch your phone to hike', '$1ouch the field to hike'],
       ['Line up on your phone, then', 'Line up, then'],
       ['line up on your phone, then hold the big button and toss', 'line up and toss'],
@@ -950,6 +951,10 @@
       n.fittedText = u;
     }
   }
+  /* some games also draw between two moves, by their own clock */
+  new MutationObserver(list => {
+    for (const { target, addedNodes } of list) if (addedNodes.length && target.isConnected) words(target);
+  }).observe(tvEl, { subtree: true, childList: true });
   function render() {
     scanCheers();
     const T = screenState();

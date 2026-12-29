@@ -5297,6 +5297,19 @@ html.land #gm .gwph .gwdock .btn {
 /* Short phones: these pages are made smaller until they fit, and their smallest words came out 6 to 9 pixels high. The words
    use the room their rows have, and lines that repeat a mark or a score in sight step back. */
 @media (orientation: portrait) and (max-height: 700px) {
+  /* Sled Race: a smaller present, so the words below it end inside the button */
+  #gm .sledpad.small .sled-item i {
+    width: 34px;
+    height: 34px;
+  }
+  #gm .sledpad.small .sled-item i svg {
+    width: 24px;
+    height: 24px;
+  }
+  #gm .sledpad.small .sled-item {
+    gap: 2px;
+    padding: 4px 8px 12px;
+  }
   #gm .tabs.my3 button {
     font-size: 19px;
     white-space: nowrap;

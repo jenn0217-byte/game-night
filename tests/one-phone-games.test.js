@@ -87,6 +87,24 @@ test(
   },
 );
 
+test(
+  'a picture drawn between two moves does not send anyone to "your phone"',
+  { skip: ONLY.length && !ONLY.includes('tvsorry') },
+  async () => {
+    const page = await apps[0].game('tvsorry');
+    await ready(page);
+    const words = await page.evaluate(async () => {
+      const line = document.createElement('p');
+      line.textContent = 'Draw a card on your phone';
+      document.getElementById('tvstage').append(line);
+      await Promise.resolve();
+      return line.textContent;
+    });
+    assert.equal(words, 'Draw a card');
+    await page.context().close();
+  },
+);
+
 async function check(app, key) {
   const page = await app.game(key);
   await ready(page);

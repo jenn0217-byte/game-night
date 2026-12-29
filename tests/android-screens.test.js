@@ -293,7 +293,7 @@ test('the notebook of Who Stole Christmas can be read on a short phone', async (
   await page.waitForTimeout(600);
   const size = await page.evaluate(() => {
     const word = document.querySelector('.mynb span');
-    return parseFloat(getComputedStyle(word).fontSize) * word.currentCSSZoom;
+    return parseFloat(getComputedStyle(word).fontSize) * (word.currentCSSZoom || 1);
   });
   assert.ok(size > 10, `the words are ${size.toFixed(1)} pixels`);
   await page.getByRole('button', { name: 'My cards' }).click();
