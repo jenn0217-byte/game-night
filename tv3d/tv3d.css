@@ -5397,3 +5397,24 @@ html.land #gm .gwph .gwdock .btn {
     max-width: 440px;
   }
 }
+/* The Game of Life, while you wait on a short upright phone: only the roads, at a size you can read (the picture above shows the money) */
+@media (max-height: 700px) and (orientation: portrait) {
+  #gm .lfph:has(.life-so-far) .lfme {
+    display: none !important;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  #gm .life-so-far .life-top,
+  #gm .life-so-far h3 {
+    display: none;
+  }
+}
+/* Bingo on a phone 320 px wide: "4 to go" ends beside the words */
+@media (max-width: 350px) and (orientation: portrait) {
+  #gm .bgp .top .bgb {
+    --s: 44px;
+  }
+  #gm .bgp > .top {
+    gap: 6px;
+  }
+}
