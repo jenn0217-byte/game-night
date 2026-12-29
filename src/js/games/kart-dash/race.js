@@ -716,11 +716,12 @@ arcDefine('kart', {
   how: 'Hold your phone sideways and turn it like a steering wheel. Hold DRIFT in a turn, then let go for a boost. Drive through ? boxes and tap ITEM to use what you got. Swipe down on ITEM to throw back.',
   rules: [
     'Finish 3 laps as high up the field as you can',
-    'Rocket start: press and hold when the countdown shows 2, then let go on GO (or keep holding).',
-    'Steer: turn the phone like a wheel. Straight ahead is how you hold it during the countdown; tap the small wheel to set it again. No motion? Touch the race and slide left or right. Turns push you to the outside, so steer into them.',
-    'Drift: hold DRIFT while you turn to hop and slide. Keep turning in: blue, then orange, then pink sparks. Let go for a mini-turbo. Steering tight into the turn charges faster.',
-    "Items: Banana (drops behind, swipe up throws it ahead), Green Shell (goes straight and bounces off walls), Red Shell (chases the kart ahead), Mushroom and Triple Mushroom (boosts that ignore grass), Star (can't be hurt, knocks karts away), Lightning (spins and shrinks every rival). Tap to use; swipe up to throw forward, down to throw back.",
-    'A banana or shell you are holding trails behind your kart and blocks a shell. Coins add top speed (up to 10); getting hit drops 3.',
+    'Turn the phone like a wheel to steer. No motion? Touch the race and slide left or right.',
+    'Hold DRIFT in a turn, then let go for a boost. The longer you slide, the bigger it is: blue, orange, pink sparks.',
+    'Drive through ? boxes and tap ITEM to use what you got. Swipe up on it to throw ahead, down to throw back.',
+    'Shells hit karts, a banana makes them slip, a mushroom is a boost, and a star keeps you safe.',
+    'Coins make you a little faster, up to 10. A hit costs you 3.',
+    'Rocket start: hold when the countdown shows 2 and let go on GO.',
   ],
   icon: arcIco(
     '#F77F00',

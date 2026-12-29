@@ -334,7 +334,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
   border-radius: 999px !important;
   box-shadow: 0 4px 0 var(--play-edge) !important;
 }
-#gnxs :is([data-gx='leave'], [data-gx='stop']) {
+#gnxs :is([data-gx='how'], [data-gx='leave'], [data-gx='stop']) {
   order: 3;
   background: #fff !important;
   color: var(--coins-ink) !important;

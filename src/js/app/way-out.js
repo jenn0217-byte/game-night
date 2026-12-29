@@ -47,13 +47,33 @@
     if (X.hidden === n) X.hidden = !n;
   }
   setInterval(tick, 400);
+  /* the rules of the game that is on: Mini Golf and Tennis run in their own page and have no entry of their own */
+  const TENNIS = [
+    'Win more games than they do',
+    'Your player runs to the ball for you.',
+    'Swipe up on the pad as the ball reaches you. Swipe up-left or up-right to aim, faster for a harder hit.',
+    'A fast flick is topspin. Swipe down for a lob.',
+    'To serve, swipe up or tap to toss the ball up, then swipe up as it drops.',
+  ];
+  function rulesNow() {
+    const o = ov();
+    if (o) return { g3d: RULES.golf, tn3d: TENNIS }[o.id];
+    return inGame() ? rulesOf(cur().type) : null;
+  }
+  function showRules() {
+    const card = document.querySelector('#gnxs .gnxc'),
+      [goal, ...steps] = rulesNow();
+    card.setAttribute('aria-label', 'How to play');
+    card.classList.add('gnxhow');
+    card.innerHTML = `<b>${esc(goal)}</b><ol>${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><button class="btn ghost" data-gx="stay">Got it</button>`;
+  }
   function ask() {
     if (document.getElementById('gnxs')) return;
     const d = document.createElement('div');
     d.id = 'gnxs';
     const pause = ArcadeKeep.canPause();
     if (pause) ArcadeKeep.pause();
-    d.innerHTML = `<div class="gnxc" role="dialog" aria-label="${pause ? 'Paused' : 'Leave this game'}"><b>${pause ? 'Paused' : 'Leave this game?'}</b><p>${pause ? 'If you leave, your game waits for you.' : 'You’ll go back to home.'}</p>${pause ? `<button class="btn" data-gx="stop">${ARS.counts ? 'Stop and count my score' : 'Stop this game'}</button>` : ''}<button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>`;
+    d.innerHTML = `<div class="gnxc" role="dialog" aria-label="${pause ? 'Paused' : 'Leave this game'}"><b>${pause ? 'Paused' : 'Leave this game?'}</b><p>${pause ? 'If you leave, your game waits for you.' : 'You’ll go back to home.'}</p>${pause ? `<button class="btn" data-gx="stop">${ARS.counts ? 'Stop and count my score' : 'Stop this game'}</button>` : ''}${rulesNow() ? '<button class="btn" data-gx="how">How to play</button>' : ''}<button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>`;
     document.body.appendChild(d);
     X.hidden = true;
   }
@@ -123,6 +143,11 @@
         document.getElementById('gnxs').remove();
         stop();
         tick();
+        return;
+      }
+      if (t.dataset.gx === 'how') {
+        playEffect('tick');
+        showRules();
         return;
       }
       if (t.dataset.gx === 'leave') {

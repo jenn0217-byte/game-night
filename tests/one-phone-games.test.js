@@ -64,6 +64,11 @@ async function check(app, key) {
   await ready(page);
   await playABit(page, 10);
   const over = await page.evaluate(() => !!window.tvGame.st().over);
+  if (!over) {
+    await page.evaluate(() => document.getElementById('t3x').click());
+    assert.ok(await page.evaluate(() => !!document.querySelector('#t3xs [data-t3x="how"]')), 'no rules behind the X');
+    await page.evaluate(() => document.querySelector('#t3xs [data-t3x="stay"]').click());
+  }
   await page.goto('about:blank');
   await page.goto(app.gameUrl(key, true));
   await ready(page);

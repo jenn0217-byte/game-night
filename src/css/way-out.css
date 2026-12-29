@@ -64,6 +64,37 @@
 .gnxc .btn {
   width: 100%;
 }
+.gnxc.gnxhow {
+  text-align: left;
+  max-height: 88vh;
+  overflow: auto;
+}
+.gnxhow ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.gnxhow li {
+  counter-increment: step;
+  position: relative;
+  padding: 3px 0 7px 38px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.gnxhow li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 26px;
+  border-radius: 50%;
+  background: #2a2d3a;
+  color: #fff;
+  font: 700 14px/26px var(--display, 'Fredoka');
+  text-align: center;
+}
 @keyframes gnxf {
   from {
     opacity: 0;
@@ -120,6 +151,34 @@
 }
 .kart-set button:disabled {
   opacity: 0.6;
+}
+/* the button stays in sight while the steps scroll under it */
+.gnxhow .btn {
+  position: sticky;
+  bottom: 0;
+}
+/* a phone held sideways: Keep playing on its own line, the other choices next to each other */
+@media (max-height: 480px) {
+  #gnxs .gnxc {
+    max-width: 640px;
+    padding-top: 14px;
+  }
+  #gnxs .gnxc:not(.gnxhow) {
+    flex-flow: row wrap;
+  }
+  .gnxc:not(.gnxhow) > :is(b, p, .btn[data-gx='stay']) {
+    flex: 1 0 100%;
+  }
+  .gnxc:not(.gnxhow) .btn {
+    flex: 1 1 0;
+    width: auto;
+    padding-inline: 8px;
+  }
+  .gnxhow li {
+    padding-bottom: 3px;
+    font-size: 15px;
+    line-height: 1.25;
+  }
 }
 @media (max-height: 480px) {
   .bottom-sheet .gnxc {
