@@ -258,6 +258,11 @@ window.WinMoves = (() => {
 const danceSeen = card =>
   requestAnimationFrame(() => requestAnimationFrame(() => card.dispatchEvent(new Event('dancing'))));
 const winnerDances = looks => looks.length > 0 && !LESS_MOTION;
+// someone who wears a crown already does not get the drawn one on top
+const wearsCrown = character => {
+  const shop = (character.c3 && character.c3.shop) || character.shop || {};
+  return ['w-crown', 'h-tiara'].includes((shop.wear || {})['w-head']);
+};
 /* the winner on the result card dances: the win move they picked, or our own dance when they have none */
 function winnerDance(element, looks) {
   if (!winnerDances(looks)) return;
@@ -391,7 +396,7 @@ function winnerDance(element, looks) {
           ctx.translate(canvasWidth / 2, CH_ - 8 - hop);
           ctx.scale(1 / Math.sqrt(sq), sq);
           ctx.drawImage(im, -190 * q, -faceBox.b * q, 380 * q, 400 * q);
-          const h = box(im);
+          const h = !wearsCrown(character) && box(im);
           if (h) {
             const s = fig * gr * 0.0062;
             ctx.translate((h.x - 190) * q, (h.t - faceBox.b) * q + s * 2.5);
@@ -433,9 +438,6 @@ function winnerDance(element, looks) {
         dp = Math.min(2.5, devicePixelRatio || 1),
         show = await WinMoves.stage(character, CW, CH_, dp);
       if (!element.isConnected || element.classList.contains('out')) return show.off();
-      // someone who wears a crown already does not get the drawn one on top
-      const worn = (((character.c3 && character.c3.shop) || character.shop || {}).wear || {})['w-head'],
-        crowned = worn === 'w-crown' || worn === 'h-tiara';
       const canvas = document.createElement('canvas'),
         ctx = canvas.getContext('2d');
       canvas.className = 'wkwd';
@@ -460,7 +462,7 @@ function winnerDance(element, looks) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(show.canvas, 0, 0);
         ctx.setTransform(dp, 0, 0, dp, 0, 0);
-        if (crowned) return;
+        if (wearsCrown(character)) return;
         const at = show.crown(),
           s = fig * 0.0068;
         ctx.translate(at.x, at.y + s * 2.5);
