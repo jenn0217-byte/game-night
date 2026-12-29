@@ -107,33 +107,35 @@
   const LOOK = new Set(
     (
       'brand fonts dark-mode home home-grid home-sections home-and-shop game-tiles game-bar character-maker home-menu-and-results ' +
-      'start-sheet captions kart-wheel console-home'
+      'start-sheet captions kart-wheel console-home menus shop-wear'
     )
       .split(' ')
       .map(name => name + '.css'),
   );
   const mine = sheet => !!sheet.ownerNode && LOOK.has(sheet.ownerNode.dataset.css);
-  function walk(rules, out, wrap) {
+  /* Every pink is changed in the rule it stands in, so dark mode, larger text and small screens still win
+     over the light rules just as they do in pink. pinks = rule -> its own values, to change or put back. */
+  const pinks = new Map(),
+    read = new WeakSet();
+  function collect(rules) {
     for (const rule of rules) {
-      if (rule.cssRules && rule.conditionText !== undefined) {
-        const sub = [];
-        walk(rule.cssRules, sub);
-        if (sub.length) out.push('@media ' + rule.conditionText + '{' + sub.join('') + '}');
-        continue;
+      if (rule.cssRules) collect(rule.cssRules);
+      if (!rule.style) continue;
+      const own = [];
+      for (const name of rule.style) {
+        const value = rule.style.getPropertyValue(name);
+        if (value && /#|rgb/i.test(value) && T.color(value, 'blue') !== value)
+          own.push([name, value, rule.style.getPropertyPriority(name)]);
       }
-      if (!rule.style || !rule.selectorText) continue;
-      const decl = [];
-      for (let i = 0; i < rule.style.length; i++) {
-        const p = rule.style[i],
-          propertyValue = rule.style.getPropertyValue(p);
-        if (!propertyValue || !/#|rgb/i.test(propertyValue)) continue;
-        const color = T.color(propertyValue);
-        if (color !== propertyValue) decl.push(p + ':' + color + ' !important');
-      }
-      if (decl.length) out.push(rule.selectorText + '{' + decl.join(';') + '}');
+      if (own.length) pinks.set(rule, own);
     }
   }
+  function paint(rule, own) {
+    for (const [name, value, priority] of own) rule.style.setProperty(name, T.color(value), priority);
+  }
   let css = null,
+    painted = 'pink',
+    count = 0,
     busy = 0;
   function build() {
     busy = 0;
@@ -144,9 +146,13 @@
     const out = [];
     if (themes[T.cur])
       for (const styleSheet of document.styleSheets) {
-        if (!mine(styleSheet)) continue;
-        attempt(() => walk(styleSheet.cssRules, out));
+        if (!mine(styleSheet) || read.has(styleSheet)) continue;
+        read.add(styleSheet);
+        attempt(() => collect(styleSheet.cssRules));
       }
+    if (painted !== T.cur || pinks.size !== count) pinks.forEach((own, rule) => paint(rule, own));
+    painted = T.cur;
+    count = pinks.size;
     if (DEEP[T.cur]) {
       const d = DEEP[T.cur];
       out.push(

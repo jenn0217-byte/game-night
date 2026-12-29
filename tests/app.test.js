@@ -119,13 +119,37 @@ test('a one-phone game is still there after a refresh, and forgotten after leavi
   await until(() => page.evaluate(() => !localStorage.getItem('lavi-keep')), 'the game is forgotten');
 });
 
-test('the Colours setting reaches the whole Lavi Games look', async () => {
+test('the Colours setting reaches the whole Lavi Games look, and dark pages stay dark', async () => {
   const page = await app.open();
-  const rules = await page.evaluate(() => {
-    window.LaviColors.set('blue');
-    return document.getElementById('lthemecss').sheet.cssRules.length;
+  const seen = await page.evaluate(() => {
+    const element = document.createElement('div');
+    element.className = 'trs-stage';
+    document.body.append(element);
+    const look = () => getComputedStyle(element).backgroundImage;
+    const root = document.documentElement,
+      { LaviColors } = window;
+    root.classList.remove('dark');
+    const pink = look();
+    LaviColors.set('blue');
+    const blue = look();
+    root.classList.add('dark');
+    const darkBlue = look();
+    LaviColors.set('pink');
+    const darkPink = look();
+    root.classList.remove('dark');
+    const back = look();
+    element.remove();
+    return {
+      turned: blue !== pink,
+      right: blue.replace(/ /g, '') === LaviColors.color(pink, 'blue').replace(/ /g, ''),
+      back: back === pink,
+      darkBlue,
+      darkPink,
+    };
   });
-  assert.ok(rules > 150, `only ${rules} rules turned blue`);
+  assert.deepEqual([seen.turned, seen.right, seen.back], [true, true, true]);
+  assert.equal(seen.darkBlue, seen.darkPink, 'the dark stage keeps its dark colours');
+  await page.context().close();
 });
 
 test('the win card fits a phone held sideways, and a late picture never doubles the winner', async () => {

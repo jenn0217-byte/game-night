@@ -423,10 +423,13 @@ html.dark {
   display: inline-block;
   margin-top: 4px;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--play);
   color: #fff;
-  font: 600 0.8rem var(--body);
+  font: 600 0.8rem/1.25 var(--body);
+  /* beside the buttons a long one takes two lines, it never slips under them */
+  max-width: 100%;
+  white-space: normal;
 }
 .pp-who > i {
   font: 700 0.8rem var(--body);
@@ -589,9 +592,6 @@ html body .g3dbig > i {
 html body .sheet .prow.wp > i {
   background: var(--play) !important;
   color: #fff !important;
-}
-.pp-who em {
-  white-space: nowrap;
 }
 
 /* the coins beside the level: just the number, the shop has its own tab */

@@ -493,3 +493,23 @@ test('held sideways on a small phone, the level and the coins stay behind a game
   await page.setViewportSize(size);
   assert.deepEqual([before, after], ['coins', 'sheet']);
 });
+
+test('People on a small phone: whose turn it is stays clear of the buttons', async () => {
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 640 });
+  await tab('people');
+  await page.waitForSelector('.pp-who .ptx');
+  const seen = await page.evaluate(() => {
+    const text = document.querySelector('.pp-who .ptx'),
+      turn = document.createElement('em');
+    turn.textContent = 'Your turn in Chutes and Ladders';
+    text.append(turn);
+    const right = turn.getBoundingClientRect().right,
+      cut = turn.scrollWidth > turn.clientWidth;
+    const button = text.parentElement.querySelector(':scope > i').getBoundingClientRect().left;
+    turn.remove();
+    return { clear: right <= button, cut };
+  });
+  await page.setViewportSize(size);
+  assert.deepEqual(seen, { clear: true, cut: false });
+});
