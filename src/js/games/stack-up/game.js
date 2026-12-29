@@ -10,16 +10,116 @@ arcDefine('stack', {
   ),
 });
 
-function drawCity(ctx, height, up) {
-  /* Stack Up sunset city: sky, sun, stars, clouds, two rows of lit buildings that sink as the tower grows */
-  const gradient = ctx.createLinearGradient(0, 0, 0, height);
+/* the two rows of houses: x, width, height; the side that faces the sun is lit */
+const CITY_ROWS = [
+  {
+    front: ['#6F59B4', '#4E3C8C'],
+    lit: '#F3A2A8',
+    houses: [
+      [0, 18, 44],
+      [20, 13, 31],
+      [64, 15, 49],
+      [82, 18, 36],
+    ],
+  },
+  {
+    front: ['#8D74CC', '#6550A6'],
+    lit: '#FFBDB0',
+    houses: [
+      [8, 15, 28],
+      [74, 14, 25],
+    ],
+  },
+];
+const CITY_TOP = 60, // room above the ground line for the tallest house and its mast
+  CITY_FOOT = 16; // the walls go on below it, behind the dark ground
+/* a part of the picture that never changes: painted once, then only laid down, pixel on pixel */
+const stackPictures = {};
+function stackPicture(ctx, name, x, y, wide, high, paint) {
+  const sharp = ctx.getTransform().a,
+    key = [name, sharp, wide, high].join();
+  let picture = stackPictures[name];
+  if (!picture || picture.key !== key) {
+    picture = stackPictures[name] = document.createElement('canvas');
+    picture.key = key;
+    picture.width = Math.ceil(wide * sharp);
+    picture.height = Math.ceil(high * sharp);
+    const pen = picture.getContext('2d');
+    pen.scale(sharp, sharp);
+    paint(pen);
+  }
+  const snap = value => Math.round(value * sharp) / sharp;
+  ctx.drawImage(picture, snap(x), snap(y), picture.width / sharp, picture.height / sharp);
+}
+function cityRow(ctx, index, ground, height) {
+  if (ground - CITY_TOP > height) return;
+  stackPicture(ctx, 'row' + index, 0, ground - CITY_TOP, 100, CITY_TOP + CITY_FOOT, pen => {
+    for (const house of CITY_ROWS[index].houses) cityHouse(pen, house, CITY_ROWS[index]);
+  });
+}
+function cityHouse(pen, [x, wide, high], { front, lit }) {
+  const top = CITY_TOP - high,
+    toSun = x + wide / 2 < 50 ? 1 : -1,
+    edge = toSun > 0 ? x + wide : x,
+    wall = pen.createLinearGradient(0, top, 0, CITY_TOP + 10);
+  wall.addColorStop(0, front[0]);
+  wall.addColorStop(1, front[1]);
+  /* tank and mast on the roof */
+  pen.fillStyle = front[1];
+  pen.fillRect(x + wide * 0.18, top - 2.4, wide * 0.26, 3);
+  pen.fillRect(x + wide * 0.7, top - 5.5, 0.5, 6);
+  pen.fillStyle = '#FF7FA8';
+  pen.beginPath();
+  pen.arc(x + wide * 0.7 + 0.25, top - 5.7, 0.6, 0, 7);
+  pen.fill();
+  pen.fillStyle = wall;
+  pen.beginPath();
+  pen.roundRect(x, top, wide, high + CITY_FOOT, [1, 1, 0, 0]);
+  pen.fill();
+  /* evening sun on the side that faces it */
+  const glow = pen.createLinearGradient(edge, 0, edge - toSun * wide * 0.7, 0);
+  glow.addColorStop(0, lit);
+  glow.addColorStop(1, 'rgba(255,170,170,0)');
+  pen.globalAlpha = 0.5;
+  pen.fillStyle = glow;
+  pen.beginPath();
+  pen.roundRect(x, top, wide, high + CITY_FOOT, [1, 1, 0, 0]);
+  pen.fill();
+  pen.globalAlpha = 1;
+  /* ledge along the roof */
+  pen.fillStyle = lit;
+  pen.beginPath();
+  pen.roundRect(x - 0.5, top - 0.5, wide + 1, 1.5, 0.6);
+  pen.fill();
+  pen.fillStyle = 'rgba(40,24,90,.22)';
+  pen.fillRect(x, top + 1, wide, 0.8);
+  const columns = Math.floor((wide - 2) / 3.6),
+    side = (wide - columns * 3.6 + 1.7) / 2;
+  for (let row = 0; top + 4 + row * 4.2 < CITY_TOP + 8; row++)
+    for (let column = 0; column < columns; column++) {
+      const seed = Math.sin(column * 12.9 + row * 7.3 + x) * 43.7,
+        luck = seed - Math.floor(seed),
+        left = x + side + column * 3.6,
+        y = top + 4 + row * 4.2;
+      pen.fillStyle = luck < 0.34 ? '#46357F' : luck < 0.6 ? '#FFD98A' : '#FFEBB8';
+      pen.beginPath();
+      pen.roundRect(left, y, 1.9, 2.4, 0.35);
+      pen.fill();
+      pen.fillStyle = luck < 0.34 ? 'rgba(190,170,240,.35)' : 'rgba(255,255,255,.6)';
+      pen.fillRect(left + 0.15, y + 0.15, 1.6, 0.4);
+    }
+}
+
+/* the evening sky with its first stars */
+function citySky(pen, height) {
+  const gradient = pen.createLinearGradient(0, 0, 0, height);
   gradient.addColorStop(0, '#8E7BE0');
   gradient.addColorStop(0.3, '#C9A0E8');
   gradient.addColorStop(0.58, '#FFB7CF');
   gradient.addColorStop(0.8, '#FFD7B5');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 100, height);
-  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  pen.fillStyle = gradient;
+  pen.fillRect(0, 0, 100, height);
+  pen.fillStyle = 'rgba(255,255,255,.8)';
   for (const [x, y, r] of [
     [10, 0.18, 0.5],
     [82, 0.22, 0.45],
@@ -28,10 +128,16 @@ function drawCity(ctx, height, up) {
     [50, 0.08, 0.35],
     [92, 0.36, 0.3],
   ]) {
-    ctx.beginPath();
-    ctx.arc(x, height * y, r, 0, 7);
-    ctx.fill();
+    pen.beginPath();
+    pen.arc(x, height * y, r, 0, 7);
+    pen.fill();
   }
+}
+
+window.stackPicture = stackPicture;
+function drawCity(ctx, height, up) {
+  /* Stack Up sunset city: sky, sun, stars, clouds, two rows of lit buildings that sink as the tower grows */
+  stackPicture(ctx, 'sky', 0, 0, 100, height, pen => citySky(pen, height));
   const sy = height * 0.6 + up * 0.15,
     sg = ctx.createRadialGradient(50, sy, 0, 50, sy, 26);
   sg.addColorStop(0, '#FFF4D6');
@@ -72,42 +178,8 @@ function drawCity(ctx, height, up) {
       ctx.roundRect(x, yy, w, 6.5, 3.25);
       ctx.fill();
     }
-  const row = (L, col, k, base) => {
-    for (const [x, w, h] of L) {
-      const y0 = base + up * k - h;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.roundRect(x, y0, w, h + 80, [1.5, 1.5, 0, 0]);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,227,160,.55)';
-      for (let yy = y0 + 3.5; yy < base + up * k - 4; yy += 4)
-        for (let xx = x + 2.2; xx < x + w - 2.6; xx += 3.6) {
-          const q = Math.sin((xx - x) * 12.9 + (yy - y0) * 7.3 + x) * 43.7;
-          ctx.fillStyle = q - Math.floor(q) < 0.3 ? 'rgba(40,24,90,.35)' : 'rgba(255,227,160,.75)';
-          ctx.fillRect(xx, yy, 1.6, 1.8);
-        }
-    }
-  };
-  row(
-    [
-      [0, 18, 44],
-      [20, 13, 31],
-      [64, 15, 49],
-      [82, 18, 36],
-    ],
-    '#5E4A9E',
-    0.35,
-    height * 0.86,
-  );
-  row(
-    [
-      [8, 15, 28],
-      [74, 14, 25],
-    ],
-    '#7A62B8',
-    0.5,
-    height * 0.88,
-  );
+  cityRow(ctx, 0, height * 0.86 + up * 0.35, height);
+  cityRow(ctx, 1, height * 0.88 + up * 0.5, height);
   ctx.fillStyle = '#3A2D6E';
   ctx.fillRect(0, height * 0.88 + up * 0.5, 100, height);
 }

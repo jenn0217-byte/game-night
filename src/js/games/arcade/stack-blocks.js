@@ -104,6 +104,52 @@ if (K) {
     ctx.stroke();
     ctx.restore();
   };
+  /* the house under the tower: two walls with rows of windows, a ledge all round, a flat roof */
+  const drawRoofHouse = (ctx, { A, B, C, D, height, scale }) => {
+    const quad = (a, b, c, d, paint) => {
+      ctx.fillStyle = paint;
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.lineTo(c[0], c[1]);
+      ctx.lineTo(d[0], d[1]);
+      ctx.closePath();
+      ctx.fill();
+    };
+    const wall = (from, to, light, dark) => {
+      const paint = ctx.createLinearGradient(0, C[1], 0, C[1] + 62);
+      paint.addColorStop(0, light);
+      paint.addColorStop(1, dark);
+      quad(from, to, [to[0], height + 60], [from[0], height + 60], paint);
+      const along = (part, down) => [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part + down * scale];
+      quad(along(0, 3), along(1, 3), along(1, 4.2), along(0, 4.2), 'rgba(40,24,90,.25)');
+      return along;
+    };
+    const left = wall(D, C, '#7E67B8', '#5D4796'),
+      right = wall(B, C, '#614B9C', '#443378');
+    for (let row = 0; row < 7; row++)
+      for (let column = 0; column < 4; column++)
+        for (const [along, side] of [
+          [left, 0],
+          [right, 1],
+        ]) {
+          const start = 0.09 + column * 0.225,
+            down = 7 + row * 7.6,
+            lit = (row * 3 + column * 5 + side * 2) % 4,
+            pane = (a, b, c, d, color) => quad(along(a, c), along(b, c), along(b, d), along(a, d), color);
+          pane(start - 0.012, start + 0.157, down - 0.5, down + 5.2, side ? '#3B2C6B' : '#523E89');
+          pane(start, start + 0.145, down, down + 4.6, lit ? (side ? '#F2C879' : '#FFE09A') : side ? '#4D3C85' : '#65509E');
+          pane(start, start + 0.145, down, down + 1.1, lit ? '#FFF3CF' : 'rgba(190,170,240,.35)');
+          pane(start - 0.02, start + 0.165, down + 5.2, down + 5.9, side ? '#7B65B4' : '#A08AD6');
+        }
+    /* ledge: its front edges stand a little below the roof */
+    quad(D, C, [C[0], C[1] + 3 * scale], [D[0], D[1] + 3 * scale], '#A48FDA');
+    quad(B, C, [C[0], C[1] + 3 * scale], [B[0], B[1] + 3 * scale], '#7A64B6');
+    quad(A, B, C, D, '#B5A2E6');
+    const middle = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2],
+      inner = p => [middle[0] + (p[0] - middle[0]) * 0.95, middle[1] + (p[1] - middle[1]) * 0.95];
+    quad(inner(A), inner(B), inner(C), inner(D), '#8E78C6');
+  };
   const mid = (state, q, i) => (state._P ? state._P(q.x + q.w / 2, i, q.z + q.d / 2) : [50, state.H * 0.5]);
   K.dropSlab = function (state) {
     if (state.over || performance.now() - (state.t0c || 0) < 90) return;
@@ -291,18 +337,24 @@ if (K) {
         B = project(r.x + r.w, -1, r.z),
         C = project(r.x + r.w, -1, r.z + r.d),
         D = project(r.x, -1, r.z + r.d);
-      quad(D, C, [C[0], height + 60], [D[0], height + 60], '#6A549F');
-      quad(B, C, [C[0], height + 60], [B[0], height + 60], '#54408A');
-      quad(A, B, C, D, '#8E78C6');
-      ctx.fillStyle = 'rgba(255,226,160,.8)';
-      for (let r1 = 0; r1 < 5; r1++)
-        for (let j = 0; j < 4; j++) {
-          const X = D[0] + (C[0] - D[0]) * (0.14 + j * 0.22),
-            Y = D[1] + (C[1] - D[1]) * (0.14 + j * 0.22) + (5 + r1 * 7.5) * z;
-          if ((r1 * 3 + j * 5) % 4) {
-            ctx.fillRect(X, Y, 3 * z, 3.8 * z);
-          }
-        }
+      if (z === 1) {
+        const left = D[0] - 1,
+          top = A[1] - 1,
+          moved = ([x, y]) => [x - left, y - top];
+        window.stackPicture(ctx, 'roof', left, top, B[0] - left + 1, height * 0.62, pen =>
+          drawRoofHouse(pen, { A: moved(A), B: moved(B), C: moved(C), D: moved(D), height: height * 0.62, scale: k }),
+        );
+      } else drawRoofHouse(ctx, { A, B, C, D, height, scale: k });
+      /* the tower's shadow falls on the roof, away from the sun */
+      const first = state.b[0],
+        spot = (dx, dz) => project(first.x + dx, -1, first.z + dz);
+      quad(
+        spot(-0.4, -0.4),
+        spot(first.w + 2.6, -0.4),
+        spot(first.w + 2.6, first.d + 2.6),
+        spot(-0.4, first.d + 2.6),
+        'rgba(58,34,110,.3)',
+      );
     }
     window.stackBestLine?.(ctx, state, project);
     const lo = Math.max(0, Math.floor(state.cam) - 9);

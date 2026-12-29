@@ -550,6 +550,9 @@ function iceShards(block, dl) {
 }
 function icePictureDefs() {
   return `<defs>
+  <linearGradient id="iceFir" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#58B894"/><stop offset=".6" stop-color="#35906F"/><stop offset="1" stop-color="#247257"/></linearGradient>
+  <linearGradient id="iceFarHill" gradientUnits="userSpaceOnUse" x1="0" y1="-90" x2="0" y2="0"><stop offset="0" stop-color="#F3F9FF"/><stop offset="1" stop-color="#BBD5F0"/></linearGradient>
+  <radialGradient id="iceGlow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <linearGradient id="iceWall" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#6FB4EC"/><stop offset=".8" stop-color="#BFE0FA"/><stop offset="1" stop-color="#EAF5FE"/></linearGradient>
   <linearGradient id="iceTable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".12" stop-color="#EAF3FD"/><stop offset=".5" stop-color="#CFE0F5"/></linearGradient><linearGradient id="iceHill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9DDF4"/></linearGradient><radialGradient id="icePool"><stop offset="0" stop-color="#2E86C9"/><stop offset=".75" stop-color="#56B3E6"/><stop offset="1" stop-color="#9BDCF7"/></radialGradient>
   <linearGradient id="iceTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4FCFF"/><stop offset="1" stop-color="#CBE6F6"/></linearGradient>
@@ -565,6 +568,93 @@ function icePictureDefs() {
 }
 
 const iceView = { el: null, key: '', dkey: '', W: 0, H: 0 };
+/* a snowy fir: three layers of branches, lit from the left, snow on each, a drift at its foot */
+function iceTree(x, y, size) {
+  const layers = [
+    [-20, 21],
+    [-36, 17],
+    [-51, 12],
+  ].map(([foot, half]) => {
+    const tip = foot - 21,
+      wave = `Q${half * 0.75} ${foot + 3} ${half * 0.5} ${foot}T0 ${foot + 1}`,
+      edge = `${wave}T${-half * 0.5} ${foot}T${-half} ${foot - 1}`;
+    return (
+      `<path d="M0 ${tip}L${half} ${foot - 1}${edge}Z" fill="url(#iceFir)"/>` +
+      `<path d="M0 ${tip}L${half} ${foot - 1}${wave}Z" fill="#17513F" opacity=".34"/>` +
+      `<path d="M0 ${tip - 1}L${half * 0.52} ${foot - 10}Q${half * 0.3} ${foot - 13} ${half * 0.14} ${foot - 8}` +
+      `T${-half * 0.3} ${foot - 9}T${-half * 0.62} ${foot - 7}Z" fill="#fff"/>` +
+      `<path d="M0 ${tip - 1}L${half * 0.52} ${foot - 10}Q${half * 0.3} ${foot - 13} ${half * 0.14} ${foot - 8}Z"` +
+      ` fill="#BCD6F0"/>`
+    );
+  });
+  return (
+    `<g transform="translate(${x},${y}) scale(${size})">` +
+    '<ellipse cx="9" cy="1" rx="26" ry="4.5" fill="#8FB2DA" opacity=".4"/>' +
+    '<path d="M-3 -21H3V0H-3Z" fill="#7A5238"/><path d="M.6 -21H3V0H.6Z" fill="#54361F"/>' +
+    `${layers.join('')}<ellipse cx="-1" cy="1" rx="13" ry="3.4" fill="#fff"/></g>`
+  );
+}
+/* behind and under the tray: far peaks, two hills with firs, and drifts of snow on the ground */
+function iceLandscape(floor) {
+  let svg =
+    '<circle cx="60" cy="-190" r="190" fill="url(#iceGlow)"/>' +
+    '<path d="M-700 -70L-420 -130L-250 -84L-120 -138L-40 -98L38 -146L118 -96L196 -132L300 -88L430 -140L1000 -70V40H-700Z"' +
+    ' fill="#B4D2F0"/>' +
+    '<path d="M38 -146L118 -96L92 -100L74 -110L60 -106ZM-120 -138L-40 -98L-66 -103L-88 -112L-100 -108Z' +
+    'M196 -132L300 -88L262 -98L236 -108L220 -106Z" fill="#96BCE4" opacity=".75"/>' +
+    '<path d="M-700 -40Q-420 -120 -200 -66T60 -74T330 -84T620 -70T1000 -60V60H-700Z" fill="url(#iceFarHill)"/>';
+  const firs = [
+    [-300, -62, 0.8],
+    [-236, -56, 1],
+    [-178, -58, 0.7],
+    [-96, -58, 0.95],
+    [-52, -52, 0.66],
+    [4, -55, 0.84],
+    [38, -60, 0.6],
+    [98, -62, 0.74],
+    [156, -58, 0.58],
+    [184, -56, 0.98],
+    [246, -62, 0.7],
+    [292, -58, 1.04],
+    [340, -60, 0.72],
+    [410, -58, 1],
+    [480, -56, 0.8],
+    [560, -58, 1],
+  ];
+  for (const [x, y, size] of firs) svg += iceTree(x, y, size);
+  svg +=
+    '<path d="M-700 -8Q-380 -70 -120 -40T170 -46T420 -36T1000 -30V90H-700Z" fill="url(#iceHill)"/>' +
+    '<path d="M-60 -34Q20 -22 96 -42M150 -30Q220 -20 330 -34" stroke="#A9C8EA" stroke-width="3"' +
+    ' stroke-linecap="round" fill="none" opacity=".45"/>';
+  /* soft drifts: a lit back and a blue foot, wider the nearer they lie */
+  for (const [x, down, wide, high] of [
+    [250, 22, 150, 9],
+    [-20, 40, 170, 11],
+    [210, 72, 200, 14],
+    [40, 116, 230, 17],
+    [300, 150, 240, 19],
+    [90, 210, 300, 24],
+  ]) {
+    const y = floor + down;
+    svg +=
+      `<ellipse cx="${x}" cy="${y + high * 0.7}" rx="${wide}" ry="${high}" fill="#B3CDEA" opacity=".32"/>` +
+      `<ellipse cx="${x - 6}" cy="${y + high * 0.2}" rx="${wide}" ry="${high}" fill="#EFF6FE"/>`;
+  }
+  /* glints on the ground and snow in the air */
+  let glints = '';
+  for (let i = 0; i < 34; i++) {
+    const x = -80 + ((i * 97) % 430),
+      y = floor + 14 + ((i * 53) % 200);
+    glints += `M${x} ${y}h.01`;
+  }
+  svg += `<path d="${glints}" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`;
+  for (let i = 0; i < 26; i++) {
+    const x = -70 + ((i * 71) % 410),
+      y = -190 + ((i * 47) % 170);
+    svg += `<circle cx="${x}" cy="${y}" r="${1 + (i % 4) * 0.5}" fill="#fff" opacity="${0.55 + (i % 3) * 0.15}"/>`;
+  }
+  return svg;
+}
 /* static scene: wall, table, back legs, tray body, rim, well floor. Built once per game. */
 function iceStaticBack() {
   const cellSize = ICE_VIEW.C,
@@ -577,36 +667,7 @@ function iceStaticBack() {
   let svg = '';
   svg += `<rect x="-700" y="-900" width="1700" height="1100" fill="url(#iceWall)"/><rect x="-700" y="${(iceProject(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="1200" fill="url(#iceTable)"/>
     <rect x="-700" y="${(iceProject(0, 0, FZ)[1] - 34).toFixed(1)}" width="1700" height="3" fill="#B7CDE8" opacity=".55"/>`;
-  {
-    const tree = (x, y, k) =>
-      `<g transform="translate(${x},${y}) scale(${k})"><rect x="-3" y="-6" width="6" height="10" fill="#7A5238"/>${[
-        [-24, 20, -4],
-        [-40, 16, -20],
-        [-54, 11, -36],
-      ]
-        .map(
-          ([t, w, b]) =>
-            `<path d="M0 ${t - 6}L${w} ${b}H${-w}Z" fill="#3F9A7B"/><path d="M0 ${t - 6}L${w * 0.5} ${(t - 6 + b) / 2}Q${w * 0.2} ${(t - 6 + b) / 2 + 4} 0 ${(t - 6 + b) / 2}T${-w * 0.5} ${(t - 6 + b) / 2}Z" fill="#fff"/>`,
-        )
-        .join('')}</g>`;
-    svg += `<path d="M-700 -40Q-420 -120 -200 -66T60 -74T330 -84T620 -70T1000 -60V60H-700Z" fill="#DCE9F8"/>`;
-    for (let i = 0; i < 13; i++)
-      svg += tree(
-        -330 + i * 78 + iceHash('tx' + i) * 30,
-        -62 - iceHash('ty' + i) * 14,
-        0.62 + iceHash('tk' + i) * 0.45,
-      );
-    svg += `<path d="M-700 -8Q-380 -70 -120 -40T170 -46T420 -36T1000 -30V90H-700Z" fill="url(#iceHill)"/>`;
-  }
-  for (let i = 0; i < 7; i++) {
-    const yy = iceProject(0, 0, FZ)[1] - 20 + i * i * 9 + i * 14;
-    svg += `<path d="M-700 ${yy}H1000" stroke="#A9C3E2" stroke-width="${0.8 + i * 0.2}" opacity=".3"/>`;
-  }
-  for (let i = 0; i < 18; i++) {
-    const x = -60 + iceHash('f' + i) * 400,
-      y = -160 + iceHash('y' + i) * 150;
-    svg += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1 + iceHash('r' + i) * 2.2).toFixed(1)}" fill="#fff" opacity="${(0.5 + iceHash('o' + i) * 0.5).toFixed(2)}"/>`;
-  }
+  svg += iceLandscape(iceProject(0, 0, FZ)[1]);
   const shadow = iceProject(span / 2, span / 2 + rim, FZ);
   svg += `<ellipse cx="${shadow[0]}" cy="${(shadow[1] + 4).toFixed(1)}" rx="${span * 0.7}" ry="${span * 0.2}" fill="#fff"/><ellipse cx="${shadow[0]}" cy="${(shadow[1] + 7).toFixed(1)}" rx="${span * 0.66}" ry="${span * 0.175}" fill="#8DB9DD"/><ellipse cx="${shadow[0]}" cy="${(shadow[1] + 9).toFixed(1)}" rx="${span * 0.645}" ry="${span * 0.162}" fill="url(#icePool)"/><path d="M${(shadow[0] - span * 0.42).toFixed(1)} ${(shadow[1] + 20).toFixed(1)}q24 7 52 2M${(shadow[0] + span * 0.16).toFixed(1)} ${(shadow[1] + 30).toFixed(1)}q20 5 44 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".7"/>`;
   svg += iceLeg(-rim + 16, -rim + 16, 1) + iceLeg(span + rim - 16, -rim + 16, 1);
@@ -695,7 +756,7 @@ function iceLeg(X, Y, back) {
     d += ` L${(t[0] + ww).toFixed(1)} ${yy.toFixed(1)}`;
   }
   d += ` L${t[0] + w} ${t[1]}Z`;
-  return `<ellipse cx="${b[0]}" cy="${b[1] + 2}" rx="11" ry="3" fill="rgba(60,35,10,.3)"/><path d="${d}" fill="url(#iceLeg)" stroke="#2C7FD0" stroke-width="1" ${back ? 'opacity=".92"' : ''}/><path d="M${t[0] - 4} ${t[1] + 5} L${b[0] - 1} ${b[1] - 6}" stroke="#fff" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>`;
+  return `<ellipse cx="${b[0]}" cy="${b[1] + 2}" rx="14" ry="3.6" fill="#5F8FC4" opacity=".5"/><path d="${d}" fill="url(#iceLeg)" stroke="#2C7FD0" stroke-width="1" ${back ? 'opacity=".92"' : ''}/><path d="M${t[0] - 4} ${t[1] + 5} L${b[0] - 1} ${b[1] - 6}" stroke="#fff" stroke-width="2.2" opacity=".55" stroke-linecap="round"/>`;
 }
 /* front lip over the blocks + front legs: static, drawn above the blocks */
 function iceStaticFront() {
