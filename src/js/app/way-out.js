@@ -29,7 +29,7 @@
     return !!t && (t === e || e.contains(t));
   };
   function need() {
-    if (document.getElementById('gnxs')) return false;
+    if (document.querySelector('.bottom-sheet, #gnxs')) return false;
     if (document.getElementById('tv3d')) return false;
     // the 3D game has its own X
     if (ov()) return true;
@@ -55,10 +55,20 @@
     if (document.getElementById('gnxs')) return;
     const d = document.createElement('div');
     d.id = 'gnxs';
-    d.innerHTML =
-      '<div class="gnxc" role="dialog" aria-label="Leave this game"><b>Leave this game?</b><p>You’ll go back to home.</p><button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>';
+    const pause = ArcadeKeep.canPause();
+    if (pause) ArcadeKeep.pause();
+    d.innerHTML = `<div class="gnxc" role="dialog" aria-label="${pause ? 'Paused' : 'Leave this game'}"><b>${pause ? 'Paused' : 'Leave this game?'}</b><p>${pause ? 'If you leave, your game waits for you.' : 'You’ll go back to home.'}</p>${pause ? `<button class="btn" data-gx="stop">${ARS.counts ? 'Stop and count my score' : 'Stop this game'}</button>` : ''}<button class="btn" data-gx="leave">Leave game</button><button class="btn ghost" data-gx="stay">Keep playing</button></div>`;
     document.body.appendChild(d);
     X.hidden = true;
+  }
+  /* the same as the round menu button, which has nothing left to ask */
+  function stop() {
+    const b = document.querySelector('.arcstage .cpmenu');
+    if (!ARS || !b) return;
+    sharedAudio();
+    ARS.hold = 0;
+    ARS.quitAsk = 1;
+    b.click();
   }
   function leave() {
     const s = document.getElementById('gnxs');
@@ -113,6 +123,13 @@
       if (t.id === 'gnxs' || t.dataset.gx === 'stay') {
         const s = document.getElementById('gnxs');
         if (s) s.remove();
+        if (ArcadeKeep.canPause()) ArcadeKeep.goOn();
+        tick();
+        return;
+      }
+      if (t.dataset.gx === 'stop') {
+        document.getElementById('gnxs').remove();
+        stop();
         tick();
         return;
       }

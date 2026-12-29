@@ -155,6 +155,14 @@ L.hostName = () => {
   const N = (L.state && (L.state.allNames || L.state.names)) || {};
   return N.p1 && !/^Player 1$/.test(N.p1) ? N.p1 : 'The host';
 };
+/* on a start page: the Start button, or who starts the game when this phone can't (see hostStarts on the server) */
+L.startButton = (S, button) => {
+  const P = S.pub.P || Object.keys(S.match || {}),
+    host = P.find(s => ((S.seats || {})[s] || {}).real === 'p1');
+  return L.seat === P[0] || !host || host === L.seat || !S.seats[host].on
+    ? button
+    : `<p class="starts">${L.esc(L.hostName())} starts the game.</p>`;
+};
 window.holidayNow = ''; // no automatic Santa hats on players (was: xmas in December); a hat a player picks in the maker still shows
 
 /* one of n, chosen by a game's id: every screen picks the same one */

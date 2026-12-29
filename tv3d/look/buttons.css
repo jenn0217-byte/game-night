@@ -4,6 +4,8 @@
   --uni-ink: #2a2d3a;
   --uni-ink2: #4a4e60;
   --uni-pink: #f2559a;
+  --play: #c93a80;
+  --play-edge: #96225a;
   --uni-rose: #b04a7a;
   --uni-gold: #e8a317;
   --uni-mist: #eef0f5;
@@ -308,24 +310,30 @@ html.ph:not(.phdark) #app .btn.ghost {
   color: var(--uni-ink);
   box-shadow: 0 2px 0 rgba(42, 45, 58, 0.08);
 }
-/* the main button: Lavi Ink, white letters, on every game (was blue, pink, red, yellow by game) */
+/* the button that goes on (Play, Start, Play again, Keep playing): pink with white letters, the same as in the phone app */
 #app .uni-go,
-html.ph #app .btn[data-a='play'],
-html.ph #app .btn[data-a='mk-join'] {
-  background: var(--uni-ink) !important;
+html.ph #app .btn:is(.go, [data-a='play'], [data-a='mk-join'], [data-a='intro-ok'], [data-a='night-next']),
+html.ph .gnxc .btn.go {
+  background: var(--play) !important;
   color: #fff !important;
   border: 0 !important;
   border-radius: 999px !important;
-  box-shadow: 0 3px 0 rgba(42, 45, 58, 0.22) !important;
+  box-shadow: 0 4px 0 var(--play-edge) !important;
   font-family: var(--uni-font) !important;
   font-weight: 700 !important;
   text-shadow: none !important;
+}
+html.ph #app .starts {
+  margin: 14px 0;
+  color: var(--uni-ink);
+  font: 600 17px var(--uni-font);
+  text-align: center;
 }
 #app .uni-go {
   font-size: 20px !important;
   min-height: 56px !important;
 }
-/* what is chosen (a tab, a group, an option) is Lavi pink; Lavi Ink is for buttons that do something */
+/* what is chosen (a tab, a group, an option) is Lavi pink; Lavi Ink is for the other buttons that do something */
 html.ph:not(.phdark) .seg .on,
 html.ph:not(.phdark) .tabs .on,
 html.ph:not(.phdark) .xn-bseg .on,
@@ -360,7 +368,7 @@ html.ph #app .top .chip.dark {
 }
 /* paused: the button that carries on stands out, the same as on the big screen */
 html.ph #pppause .pplist .ppbtn.resume {
-  background: var(--uni-ink) !important;
+  background: var(--play) !important;
   color: #fff !important;
   text-align: center;
 }

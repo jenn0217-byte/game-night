@@ -361,7 +361,7 @@
     if (!N.wait && !N.solo) {
       c.save();
       c.fillStyle = N.lost ? '#FFB84A' : '#3DD68C';
-      const g = (window.KartArt && KartArt.ui && KartArt.ui.gas) || [VW - 130, VH * 0.22, 116, 40],
+      const g = [VW - 130, VH * 0.22, 116, 40],
         y = g[1] + g[3] + 10;
       c.beginPath();
       c.roundRect(g[0], y, g[2], 30, 15);

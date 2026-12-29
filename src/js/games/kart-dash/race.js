@@ -714,7 +714,7 @@ function itemWarning(c, t, G, __hH) {
 /* Kart Dash: the race itself */
 arcDefine('kart', {
   title: 'Kart Dash',
-  blurb: 'Three laps against 7 karts. Boxes, coins, drift boosts.',
+  blurb: 'Three laps against 7 other karts.',
   c1: '#F77F00',
   c2: '#D62828',
   how: 'Hold your phone sideways and turn it like a steering wheel. Hold DRIFT in a turn, then let go for a boost. Drive through ? boxes and tap ITEM to use what you got. Swipe down on ITEM to throw back.',
@@ -903,14 +903,7 @@ arcDefine('kart', {
     }
     const px = (p.x * VW) / 100,
       py = (p.y / S.H) * (S.VH || 960);
-    if (
-      (window.KartExtras && KartExtras.skip(S)) ||
-      KartArt.hit(S, px, py) ||
-      (window.KartTracks && KartTracks.hit(S, px, py)) ||
-      (window.KartModes && KartModes.hit(S, px, py)) ||
-      (window.KartExtras && KartExtras.hit(S, px, py))
-    )
-      return;
+    if (window.KartExtras && KartExtras.skip(S)) return;
     if (Math.hypot(px - 62, py - 128) < 58) {
       this.use(S);
       return;

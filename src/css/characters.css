@@ -1313,8 +1313,14 @@ html.dark .bgsq {
     700 16px Nunito,
     sans-serif;
 }
-.arcback .btn {
-  margin-top: 8px;
+html body .arcback .btn.btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  background: var(--play);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--play-edge);
 }
 .arcback i {
   font: 700 120px var(--display);

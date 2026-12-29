@@ -97,6 +97,9 @@ const ArcadeKeep = (() => {
   /* ---- keeping ---- */
   const EXTRAS = ['rsm', 'qbm', 'dn']; // a season match, a restaurant's level
   const twoPhones = run => !!run.kl || EXTRAS.some(k => run[k] && (run[k].role || run[k].mode === 'live'));
+  /* does this run keep the round menu button? The others stop from the X */
+  const ownMenu = run =>
+    run.key === 'diner' || run.gid === 'arcparty' || !!run.kl || EXTRAS.some(k => run[k]) || !!(run.S && run.S.own);
   function save() {
     const run = ARS;
     if (!run || !run.on || !run.S || run.S.over || run.done || run.gid === 'arcparty') return;
@@ -187,29 +190,44 @@ const ArcadeKeep = (() => {
       '<div><b>Welcome back</b><span>Your game is just as you left it.</span><button class="btn">Keep playing</button></div>';
     host.appendChild(page);
     page.addEventListener('pointerdown', e => e.stopPropagation());
-    page.querySelector('button').addEventListener('click', () => {
-      const run = ARS,
-        game = run && ARC[run.key];
-      if (!run || !run.hold) return page.remove();
-      sharedAudio(); // sound may only start from a tap
-      if (game.wake) game.wake(run.S); // so may the phone's tilt
-      let n = 3;
-      const count = () => {
-        if (ARS !== run) return;
-        if (!n) {
-          run.hold = 0;
-          delete run.kept;
-          document.querySelectorAll('.arcback').forEach(x => x.remove());
-          if (game.goOn) game.goOn(run.S);
-          return;
-        }
-        for (const x of document.querySelectorAll('.arcback')) x.innerHTML = `<i>${n}</i>`;
-        gnFx('tick', { pitch: 0.9 });
-        n--;
-        setTimeout(count, COUNT_MS);
-      };
-      count();
-    });
+    page.querySelector('button').addEventListener('click', goOn);
   }
-  return { open, fill, cover, save };
+  /* call it from a tap: sound and tilt may only start from one */
+  function goOn() {
+    const run = ARS,
+      game = run && ARC[run.key],
+      covers = () => document.querySelectorAll('.arcback');
+    if (!run || !run.hold) return covers().forEach(x => x.remove());
+    sharedAudio();
+    if (game.wake) game.wake(run.S);
+    const host = document.getElementById('archost');
+    if (host && !covers().length) host.insertAdjacentHTML('beforeend', '<div class="arcback"></div>');
+    let n = 3;
+    const count = () => {
+      if (ARS !== run) return;
+      if (!n) {
+        run.hold = 0;
+        delete run.kept;
+        covers().forEach(x => x.remove());
+        if (game.goOn) game.goOn(run.S);
+        return;
+      }
+      for (const x of covers()) x.innerHTML = `<i>${n}</i>`;
+      gnFx('tick', { pitch: 0.9 });
+      n--;
+      setTimeout(count, COUNT_MS);
+    };
+    count();
+  }
+
+  /* ---- a break: the way out holds the run still ---- */
+  /* a run with its own rules for stopping (a season match, a race on two phones, a restaurant) keeps its own menu */
+  const canPause = () =>
+    !!ARS && ARS.on && !!ARS.S && !ARS.S.over && !ARS.S.own && !ownMenu(ARS) && !!document.getElementById('arccv');
+  function pause() {
+    ARS.hold = 1;
+    const sound = sharedAudio();
+    if (sound && sound.state === 'running') sound.suspend();
+  }
+  return { open, fill, cover, save, ownMenu, canPause, pause, goOn };
 })();

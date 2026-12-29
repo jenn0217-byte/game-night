@@ -3610,9 +3610,9 @@ function side(S) {
     );
   paint(
     V.el.querySelector('.lflog'),
-    (hsp ? (p.log || []).slice(0, -1) : p.log || [])
-      .slice(-3)
-      .reverse()
+    // only the last move that the card above doesn't tell already: a longer list covered the cars
+    (hsp || sp || p.busy ? (p.log || []).slice(0, -1) : p.log || [])
+      .slice(-1)
       .map(
         x =>
           `<p style="--pc:${colOf(S, x.s)}">${esc(

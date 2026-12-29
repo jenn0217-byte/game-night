@@ -735,62 +735,6 @@ html.ph .gt .n {
   background: var(--coins-ink) !important;
   color: #fff !important;
 }
-#coins-leave {
-  position: fixed;
-  inset: 0;
-  z-index: 9800;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(42, 45, 58, 0.38);
-  animation: coins-fade 0.2s both;
-}
-#coins-leave .coins-lc {
-  width: min(420px, 100%);
-  background: #fff;
-  border-radius: 28px 28px 0 0;
-  padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  font-family: var(--uni-font);
-  color: var(--coins-ink);
-  animation: coins-up 0.3s var(--coins-ease) both;
-}
-#coins-leave .coins-lc b {
-  display: block;
-  font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-#coins-leave .coins-lc p {
-  margin: 0 0 16px;
-  color: var(--coins-rose);
-  font-weight: 600;
-}
-#coins-leave .coins-lc button {
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  margin: 8px 0 0;
-  border-radius: 999px;
-  border: 0;
-  font: 700 18px var(--uni-font);
-  background: var(--coins-ink);
-  color: #fff;
-}
-#coins-leave .coins-lc button.gh {
-  background: #f3f1f6;
-  color: var(--coins-ink);
-}
-@keyframes coins-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes coins-up {
-  from {
-    transform: translateY(100%);
-  }
-}
 
 /* 9. one screen transition: a pink panel with the logo sweeps across */
 #ppwipe {

@@ -181,11 +181,7 @@
     const a = K.order(P);
     return a.findIndex(x => x[0] === 'YOU') + 1;
   };
-  /* MODE chip under the TRACK chip, cup banner, Time Trial best, cup podium */
-  K.rect = () => {
-    const r = window.KartTracks && KartTracks.rect && KartTracks.rect();
-    return r ? [r[0], r[1] + r[3] * 1.15, r[2], r[3]] : null;
-  };
+  /* cup banner, Time Trial best, cup podium */
   K.draw = (c, S, VW, FONT) => {
     const G = S.G;
     if (!G) return;
@@ -198,26 +194,6 @@
       const P = S.gp;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      if (G.cd > 0 && K.free()) {
-        const r = K.rect();
-        if (r) {
-          c.globalAlpha = 0.92;
-          c.beginPath();
-          c.roundRect(r[0], r[1], r[2], r[3], r[3] / 2);
-          c.fillStyle = '#FF8A3D';
-          c.fill();
-          c.lineWidth = 2.5;
-          c.strokeStyle = 'rgba(255,255,255,.85)';
-          c.stroke();
-          c.globalAlpha = 1;
-          c.fillStyle = '#14102E';
-          const k = r[3] / 40;
-          c.font = `800 ${Math.round(13 * k)}px ${FONT}`;
-          c.fillText('MODE', r[0] + r[2] / 2, r[1] + 12 * k);
-          c.font = `900 ${Math.round((K.mode().n.length > 8 ? 12 : 15) * k)}px ${FONT}`;
-          c.fillText(K.mode().n, r[0] + r[2] / 2, r[1] + 28 * k);
-        }
-      }
       if (P && G.cd > 0) {
         c.fillStyle = 'rgba(255,138,61,.92)';
         c.beginPath();
@@ -304,31 +280,5 @@
     const m = Math.floor(t / 60),
       s = (t % 60).toFixed(2).padStart(5, '0');
     return m + ':' + s;
-  };
-  K.hit = (S, px, py) => {
-    const G = S.G;
-    if (!G || !(G.cd > 0) || !K.free()) return false;
-    const r = K.rect();
-    if (!r || px < r[0] || px > r[0] + r[2] || py < r[1] || py > r[1] + r[3]) return false;
-    const i = (MODES.indexOf(K.mode()) + 1) % MODES.length;
-    try {
-      Saved.set(LS, MODES[i].id);
-    } catch (e) {
-      report(e);
-    }
-    S.gp = null;
-    S.tt = 0;
-    S.trkId = undefined;
-    try {
-      window.ArcadeGames.kart.init(S);
-    } catch (e) {
-      console.warn(e);
-    }
-    try {
-      E.KA.sfx('tap');
-    } catch (e) {
-      report(e);
-    }
-    return true;
   };
 })();

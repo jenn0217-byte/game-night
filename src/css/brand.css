@@ -307,7 +307,7 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
 .t3:active {
   transform: scale(0.96);
 }
-/* 7. one leave sheet: same as the TV controls (Keep playing first, in ink) */
+/* 7. one leave sheet: same as the TV controls (Keep playing first) */
 #gnxs {
   background: rgba(42, 45, 58, 0.38) !important;
 }
@@ -326,17 +326,20 @@ html:not(.dark) body:not(.ingame):has(#view .gnsky) {
 #gnxs .gnxc {
   flex-direction: column;
 }
+/* pink = go on, outlined = the rest, like every other button (console-home.css) */
 #gnxs [data-gx='stay'] {
   order: 2;
-  background: var(--coins-ink) !important;
+  background: var(--play) !important;
   color: #fff !important;
-  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 0 var(--play-edge) !important;
 }
-#gnxs [data-gx='leave'] {
+#gnxs :is([data-gx='leave'], [data-gx='stop']) {
   order: 3;
-  background: #f3f1f6 !important;
+  background: #fff !important;
   color: var(--coins-ink) !important;
-  border: 0 !important;
+  border: 2px solid #e3c6d5 !important;
+  border-radius: 999px !important;
   box-shadow: none !important;
 }
 /* 9. one transition: the pink logo panel sweeps across when a game opens or closes */

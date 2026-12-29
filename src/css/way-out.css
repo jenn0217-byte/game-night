@@ -28,7 +28,8 @@
 #gnx:active {
   transform: scale(0.92);
 }
-#gnxs {
+#gnxs,
+.bottom-sheet {
   position: fixed;
   inset: 0;
   z-index: 100002;
@@ -99,4 +100,37 @@
 .hxbtn:not(.p):active,
 .wgbtn:active {
   box-shadow: 0 1px 0 #14161e !important;
+}
+/* arcade games stop from the X, so the round menu button next to it goes */
+.arcstage.one-way-out > .cpmenu {
+  display: none;
+}
+/* the kart's settings, from the start page */
+.bottom-sheet .kart-set {
+  margin: 0;
+  text-align: left;
+}
+.kart-set small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.8;
+}
+.kart-set button {
+  min-height: 44px;
+}
+.kart-set button:disabled {
+  opacity: 0.6;
+}
+@media (max-height: 480px) {
+  .bottom-sheet .gnxc {
+    max-height: 100vh;
+    overflow: auto;
+    max-width: 700px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 14px;
+  }
+  .bottom-sheet .gnxc > :is(b, .btn) {
+    grid-column: 1 / -1;
+  }
 }

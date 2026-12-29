@@ -83,3 +83,7 @@ body:has(#kvturn) :is(#gnx, #gnxs) {
 #kwW svg {
   filter: drop-shadow(0 4px 6px rgba(150, 40, 90, 0.3)) !important;
 }
+/* until the phone may feel how it is turned, the small wheel has nothing to show */
+#kwL:has(~ #kwR .kws.go:not([hidden])) #kwW {
+  display: none;
+}

@@ -36,26 +36,28 @@ function arcDefine(key, d) {
           ? `${nameOf(o)} scored ${r[o].score}. Your go!`
           : r[me]
             ? `You scored ${r[me].score}. Waiting for ${nameOf(o)}`
-            : 'Same level for both. Higher score wins';
+            : key === 'kart'
+              ? 'Same track for both. The best race wins'
+              : 'Same level for both. Higher score wins';
     },
     view(g) {
       const r = g.res || {},
         o = other(me),
         playing = ARS && ARS.gid === g.id && ARS.on;
       if (playing)
-        return `<div class="cpstage arcstage"><div class="cvwrap arcwrap" id="archost"><canvas id="arccv"></canvas></div><button class="cpmenu" data-act="${key}-quit" aria-label="Stop"><i></i></button><div class="archud" id="archud"></div></div>`;
+        return `<div class="cpstage arcstage${ArcadeKeep.ownMenu(ARS) ? '' : ' one-way-out'}"><div class="cvwrap arcwrap" id="archost"><canvas id="arccv"></canvas></div><button class="cpmenu" data-act="${key}-quit" aria-label="Stop"><i></i></button><div class="archud" id="archud"></div></div>`;
       const best = p => (r[p] ? `<b>${r[p].score.toLocaleString()}</b>` : '<i>not yet</i>');
       let msg;
       if (g.status === 'done')
         msg = g.winner === 'tie' ? 'It’s a tie!' : g.winner === me ? 'You won!' : `${esc(nameOf(g.winner))} won!`;
       else if (r[me]) msg = `Waiting for ${esc(nameOf(o))} to play`;
       else if (r[o]) msg = `${esc(nameOf(o))} scored ${r[o].score.toLocaleString()}. Beat it!`;
-      else msg = 'You both get the same level. Higher score wins.';
+      else msg = key === 'kart' ? 'Same track for both of you. The best race wins.' : 'You both get the same level. Higher score wins.';
       return `${head(d.title)}<div class="tsc arcsc${g.status === 'active' && r[me] ? ' waiting' : ''}" style="--ac1:${d.c1};--ac2:${d.c2}"><div class="thud">${tttAv(me, 'You', '', !r[me] && g.status === 'active', '')}<div class="tmid"><span class="tcap${!r[me] && g.status === 'active' ? ' go' : ''}">${g.status === 'done' ? 'Final' : r[me] ? 'Done' : 'Your go'}</span><small class="tnote">${msg}</small></div>${tttAv(o, nm(o), '', !r[o] && g.status === 'active', '')}</div>
         ${key === 'diner' ? `<div class="arccard">${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p>${esc(d.how)}</p>` : g.status === 'done' ? wkEnd(g, d, r, o, msg) : `<div class="arccard ac2"><div class="acburst"></div>${window.arcadeBest ? arcadeBest(key, d.title) : `<div class="arcico">${ICON[key] || ''}</div><h3>${esc(d.title)}</h3>`}<p class="acblurb">${esc(d.blurb || '')}</p>${(window.arcadeHowTo && arcadeHowTo(key)) || `<p class="achow">${esc(d.how)}</p>`}`}
         <div class="arcsc2"><div class="${g.winner === me ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(me) : ''}<span>You</span>${best(me)}</div><div class="${g.winner === o ? 'w' : ''}">${window.arcadeFirst && g.status !== 'done' ? arcadeFirst(o) : ''}<span>${esc(nameOf(o))}</span>${best(o)}</div></div>
         ${g.status === 'active' && !r[me] ? `<button class="btn arcplay" data-act="${key}-play">▶ Play</button>` : g.status === 'done' ? `<div class="tfoot">${wgAgain(g, `<button class="btn" data-act="${key}-again">Play again</button>`)}<button class="btn ghost" data-act="archive" data-id="${g.id}">Clear from list</button></div>` : ''}
-        ${''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
+        ${key === 'kart' && g.status === 'active' && !r[me] ? KartSetup.button : ''}${key === 'kart' && window.KartLive ? KartLive.btn(g) : ''}</div></div>`;
     },
     /* the card at the end says both scores */
     resLine: g => {

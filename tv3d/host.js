@@ -579,7 +579,7 @@
       st.over = over = { winner: w, summary: sum || '', at: Date.now(), highlights: (hl || []).slice(0, 4) };
       keep.done();
       if (keep.replaying) return;
-      keep.out(report);
+      keep.out(sendResult);
       if (holding()) {
         setTimeout(push, HOLD + 30);
         if (w === ME || w === 'coop-win' || (Array.isArray(w) && w.includes(ME)))
@@ -1458,7 +1458,7 @@
       );
     }
   }
-  function report() {
+  function sendResult() {
     const w = over.winner,
       msg = {
         tv3d: 'over',

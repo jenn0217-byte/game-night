@@ -2694,7 +2694,7 @@ function hud(S) {
       (SB || ban(true)) +
       `<div class="bwpinbox">${pinDia(p.stand)}</div>` +
       mini +
-      `<div class="bwprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="bwgrip">${GRIP.remote}</span>${hold ? 'Bowl it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Line up on your phone, then hold the big button and bowl'}</div>`
+      `<div class="bwprompt ${S.seats[cur] && S.seats[cur].bot ? 'rvbt ' : ''}${hold ? 'go' : ''}"><span class="bwgrip">${GRIP.remote}</span>${hold ? 'Bowl it!' : S.seats[cur] && S.seats[cur].bot ? `${nm(S, cur)} is lining up` : 'Line up on your phone, then hold the big button, swing and let go'}</div>`
     );
   }
   if (p.phase === 'roll') {

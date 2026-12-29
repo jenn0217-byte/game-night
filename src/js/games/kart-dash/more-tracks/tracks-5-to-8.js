@@ -42,6 +42,8 @@
     const w = WH.find(x => x.id === v) || WH[0];
     return w.lv <= K.level() ? w : WH[0];
   };
+  K.wheels = () => WH.map(w => ({ ...w, locked: w.lv > K.level() }));
+  K.pickWheel = id => put('gn-kart-wh', id);
   K.wm = () => K.wheel().m;
   K.wo = () => K.wheel().o;
   /* surfaces */
@@ -918,31 +920,6 @@
       }
     }
   };
-  K.hit = (S, px, py) => {
-    if (K.skip(S)) return true;
-    const G = S.G;
-    if (!G || !(G.cd > 0)) return false;
-    const r = K.rect();
-    if (!r || !K.canPick(S)) return false;
-    if (px < r[0] || px > r[0] + r[2] || py < r[1] || py > r[1] + r[3]) return false;
-    const lv = K.level(),
-      ok = WH.filter(w => w.lv <= lv),
-      cur = K.wheel(),
-      i = ok.indexOf(cur);
-    put('gn-kart-wh', ok[(i + 1) % ok.length].id);
-    try {
-      E.KA.sfx('tap');
-    } catch (e) {
-      report(e);
-    }
-    navigator.vibrate(8);
-    return true;
-  };
-  K.canPick = S => !(S.G && S.G.kl);
-  K.rect = () => {
-    const r = window.KartModes && KartModes.rect && KartModes.rect();
-    return r ? [r[0], r[1] + r[3] * 1.15, r[2], r[3]] : null;
-  };
   K.draw = (c, S, VW, FONT) => {
     const G = S.G;
     if (!G) return;
@@ -1004,39 +981,6 @@
         c.font = `700 16px ${FONT}`;
         c.fillText('Tap to skip', VW / 2, VH - bh * 0.2);
         c.globalAlpha = 1;
-      } else if (G.cd > 0) {
-        const r = K.rect();
-        if (r && K.canPick(S)) {
-          const w = K.wheel(),
-            lv = K.level(),
-            nx = WH.find(x => x.lv > lv);
-          c.globalAlpha = 0.92;
-          c.beginPath();
-          c.roundRect(r[0], r[1], r[2], r[3], r[3] / 2);
-          c.fillStyle = '#7FD3FF';
-          c.fill();
-          c.lineWidth = 2.5;
-          c.strokeStyle = 'rgba(255,255,255,.85)';
-          c.stroke();
-          c.globalAlpha = 1;
-          c.fillStyle = '#14102E';
-          c.textAlign = 'center';
-          c.textBaseline = 'middle';
-          const k = r[3] / 40;
-          c.font = `800 ${Math.round(13 * k)}px ${FONT}`;
-          c.fillText('WHEELS', r[0] + r[2] / 2, r[1] + 12 * k);
-          c.font = `900 ${Math.round(15 * k)}px ${FONT}`;
-          c.fillText(w.n, r[0] + r[2] / 2, r[1] + 28 * k);
-          if (nx && r[3] >= 40) {
-            c.font = `800 11px ${FONT}`;
-            c.fillStyle = '#fff';
-            c.strokeStyle = 'rgba(28,27,58,.8)';
-            c.lineWidth = 3;
-            const tx = '🔒 ' + nx.n.toLowerCase() + ' at level ' + nx.lv;
-            c.strokeText(tx, r[0] + r[2] / 2, r[1] + r[3] + 10);
-            c.fillText(tx, r[0] + r[2] / 2, r[1] + r[3] + 10);
-          }
-        }
       }
     } finally {
       c.restore();
