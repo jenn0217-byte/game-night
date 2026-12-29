@@ -338,3 +338,37 @@ test('the character maker on a small phone shows its choices at once, with whole
   assert.ok(choice < buttons - 80, `the choices start at ${choice}, the buttons at ${buttons}`);
   assert.deepEqual(cut, []);
 });
+
+test('without internet the note stays clear of the logo, and a game whose sign cannot load has its name in words', async () => {
+  await tab('new');
+  await page.route('**/gl/tvdarts.svg*', route => route.abort());
+  await page.evaluate(() => dispatchEvent(new Event('offline')));
+  const place = () => page.evaluate(() => document.getElementById('netbar').getBoundingClientRect().top / innerHeight);
+  assert.ok((await place()) > 0.7, 'above the bar with the pages');
+  await page.evaluate(() => {
+    const modal = document.getElementById('modal');
+    modal.innerHTML = '<div class="sheet"></div>';
+    modal.hidden = false;
+  });
+  assert.ok((await place()) < 0.2, 'at the top while a sheet is open');
+  await page.evaluate(() => {
+    const sheet = document.createElement('div');
+    sheet.id = 'darts-sheet';
+    sheet.className = 'sheet';
+    sheet.innerHTML = '<h2>Play Darts</h2>';
+    document.body.append(sheet);
+  });
+  const signs = () => page.evaluate(() => document.querySelectorAll('#darts-sheet .sign-phone').length);
+  await page.waitForTimeout(600);
+  assert.equal(await signs(), 0);
+  await page.unroute('**/gl/tvdarts.svg*');
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await page.waitForTimeout(600);
+  assert.equal(await signs(), 1);
+  await page.evaluate(() => {
+    document.getElementById('darts-sheet').remove();
+    const modal = document.getElementById('modal');
+    modal.replaceChildren();
+    modal.hidden = true;
+  });
+});

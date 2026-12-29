@@ -154,13 +154,34 @@
       .trim();
     return BY[t] || AL[t] || null;
   }
+  /* without internet a sign that was never seen before cannot load: the name stays in words */
+  const asked = new Set(),
+    missing = new Set();
+  function askFor(k, address) {
+    if (asked.has(k)) return;
+    asked.add(k);
+    const picture = new Image();
+    picture.onerror = () => {
+      asked.delete(k);
+      missing.add(k);
+      for (const h of document.querySelectorAll('.sign-phone'))
+        if (key(h.textContent) === k) h.classList.remove('sign-phone');
+    };
+    picture.src = address;
+  }
+  addEventListener('online', () => {
+    missing.clear();
+    pass();
+  });
   function pass() {
     for (const h of document.querySelectorAll(
       '.sheet h2:not(.sign-phone), #modal h2:not(.sign-phone), .bothsh h3:not(.sign-phone), .bar.gbar>h1:not(.sign-phone)',
     )) {
       const k = key(h.textContent);
-      if (!k) continue;
-      h.style.setProperty('--sign-picture', 'url(gl/' + k + '.svg?v=4)');
+      if (!k || missing.has(k)) continue;
+      const address = 'gl/' + k + '.svg?v=4';
+      askFor(k, address);
+      h.style.setProperty('--sign-picture', `url(${address})`);
       h.classList.add('sign-phone');
     }
   }

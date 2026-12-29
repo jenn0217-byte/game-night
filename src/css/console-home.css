@@ -1279,3 +1279,14 @@ html.dark body #view .gss-tiles .gss-t .gss-n.gss-n {
     font-size: 16px !important;
   }
 }
+/* "Offline" on the menus stands above the bar with the pages, clear of the logo and the coins; with a sheet open it is at the top */
+#netbar {
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not(.ingame):has(.tabbar):not(:has(#modal:not([hidden]) > .sheet)) #netbar {
+  top: auto;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
