@@ -164,3 +164,11 @@ test('bought game looks show in the games played on one phone', async () => {
     bowl: 'galaxy',
   });
 });
+
+test('Mini Golf on a phone asks for models that are there', () => {
+  // the app lives in a folder of its website, so an address that starts at the top of the site finds nothing
+  const code = fs.readFileSync(path.join(FOLDER, 'golf3d/tvgolf.js'), 'utf8');
+  assert.deepEqual(code.match(/loadAsync\(\s*['"`]\/[^)]*/g), null);
+  assert.ok(code.includes('../c3d/wear/putter_blade.glb'));
+  assert.ok(fs.existsSync(path.join(FOLDER, 'c3d/wear/putter_blade.glb')));
+});

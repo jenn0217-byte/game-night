@@ -17425,7 +17425,7 @@ function puttLook(S, s) {
     W.pload = 1;
     const W0 = W;
     import('../c3d/vendor/clue3d/GLTFLoader.js')
-      .then(GL => new GL.GLTFLoader().loadAsync('/wear/putter_blade.glb?v=1'))
+      .then(GL => new GL.GLTFLoader().loadAsync('../c3d/wear/putter_blade.glb?v=1'))
       .then(gl => {
         if (W !== W0) return;
         const o = gl.scene;
