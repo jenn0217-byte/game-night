@@ -856,6 +856,7 @@ const PAT = {
   soccer: `float ar=abs(q.x+.003)-max(0.,q.y-.495)*.9; float w=.0008; float sd=smoothstep(.062-w,.062+w,ar); c=mix(c,c*.72,sd); float pin=fract(q.x*62.); c*=1.-.07*step(.5,pin)*(1.-sd); float hem=step(q.y,.374); float st=smoothstep(.0014,.0006,abs(ar-.0615)); c=mix(c,vec3(.99,.98,.97),clamp(hem+st,0.,1.));`,
   soccerSl: `float ar=abs(q.x+.003); c*=1.-.07*step(.5,fract(q.x*62.)); float d=q.y-.509-.33*(ar-.055); float w=fwidth(d); c=mix(c,vec3(.99,.98,.97),1.-smoothstep(.0065-w,.0065+w,d));`,
   undies: `float U=step(.258,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,vec3(.11,.11,.14),U);`,
+  long: `float U=step(.17,q.y)*step(q.y,.42)*step(abs(q.x+.003),.092); c=mix(c,uSkirt,U);` /* seated, a thigh comes close to the cloth of a long skirt */,
   mjean: `float a=atan(q.x+.003,q.z-.01);float tw=.9+.1*sin((q.x+q.y)*1400.); float n=fract(sin(dot(floor(q.xy*900.),vec2(12.9898,78.233)))*43758.5453); c*=tw*(.94+.08*n);
     float hy=smoothstep(.312,.302,q.y); float fr=fract(sin(dot(floor(vec2(a*90.,q.y*700.)),vec2(12.9,78.2)))*43758.5); c=mix(c,min(c*1.7+.12,vec3(1.)),hy*(.45+.55*fr));
     float wb=step(.371,q.y); c=mix(c,c*.86,wb); float st=step(abs(q.y-.3715),.0007)*step(.42,fract(a*44.));
@@ -887,14 +888,18 @@ const PAT = {
     vec2 p=fract(uv)-.5-o; float pa=atan(p.y,p.x); float d=length(p*vec2(1.,1.25))*(1.+.12*sin(pa*2.+cl.x*1.7)); float gap=step(.22,fract(pa*.477+o.x*3.));
     float ring=smoothstep(.29,.26,d)*smoothstep(.14,.18,d)*gap; float core=smoothstep(.18,.14,d); c=mix(c,c*.72,core); c=mix(c,vec3(.16,.11,.08),ring);`,
 };
-const COV = `{ float ar=abs(q.x+.003); float k=step(.40+.2*max(0.,ar-.10),q.y)*step(.384,q.y)*step(q.y,.60)*(1.-step(ar,.062)*step(.545,q.y)); c=mix(c,uCov,k); }`;
+// the arm inside a sleeve wears the sleeve's color and pattern: a bent elbow shows a little of it
+const COV = `{ float ar=abs(q.x+.003); float k=step(.40+.2*max(0.,ar-.10),q.y)*step(.384,q.y)*step(q.y,.60)*(1.-step(ar,.062)*step(.545,q.y)); vec3 skin=c; c=uCov; { SLEEVE } c=mix(skin,c,k); }`;
 function patMat(m, key, M) {
   const c = m.clone();
   c.userData.patSrc = m;
-  const cv = /^cov_(\w*)_([0-9a-f]{6})$/.exec(key),
-    uC = cv && { value: new T.Color(parseInt(cv[2], 16)) };
-  if (cv) key = 'cov_' + cv[1];
-  const code = cv ? (PAT[cv[1]] ? '{ ' + PAT[cv[1]] + ' }' : '') + COV : PAT[key];
+  const [name, skirt] = key.split('#'),
+    uS = skirt && { value: new T.Color(parseInt(skirt, 16)) };
+  key = name;
+  const cv = /^cov_([a-z]*)_([A-Za-z]*)_([0-9a-f]{6})$/.exec(key),
+    uC = cv && { value: new T.Color(parseInt(cv[3], 16)) };
+  if (cv) key = 'cov_' + cv[1] + '_' + cv[2];
+  const code = cv ? (PAT[cv[1]] ? '{ ' + PAT[cv[1]] + ' }' : '') + COV.replace('SLEEVE', PAT[cv[2]] || '') : PAT[key];
   const uM = { value: M || new T.Matrix4() };
   if (key === 'leather') {
     c.roughness = 0.42;
@@ -908,6 +913,7 @@ function patMat(m, key, M) {
     c.onBeforeCompile = sh => {
       sh.uniforms.uPatM = uM;
       if (uC) sh.uniforms.uCov = uC;
+      if (uS) sh.uniforms.uSkirt = uS;
       sh.vertexShader =
         'varying vec3 vPatPos;\nuniform mat4 uPatM;\n' +
         sh.vertexShader.replace(
@@ -917,6 +923,7 @@ function patMat(m, key, M) {
       sh.fragmentShader =
         'varying vec3 vPatPos;\n' +
         (uC ? 'uniform vec3 uCov;\n' : '') +
+        (uS ? 'uniform vec3 uSkirt;\n' : '') +
         sh.fragmentShader.replace(
           '#include <color_fragment>',
           '#include <color_fragment>\n{ vec3 q = vPatPos; vec3 c = diffuseColor.rgb; ' +
@@ -929,7 +936,7 @@ function patMat(m, key, M) {
   return c;
 }
 const SKM = /^MAT-mk_skirt$/,
-  SKN = ['mk_skirt', 'mk_dress_skirt', 'mk_dress_long_skirt'];
+  SKN = ['mk_skirt', 'mk_long_skirt', 'mk_dress_skirt', 'mk_dress_long_skirt'];
 function outfitFx(P) {
   if (!P.meshes) return;
   const it = (P.wearItems || []).find(i => CFG[i.id] && CFG[i.id].body),
@@ -953,6 +960,9 @@ function outfitFx(P) {
       !(c && c.legs)
     )
       want = 'undies'; // shorts under minis
+    const long =
+      want === 'undies' && ['mk_long_skirt', 'mk_dress_long_skirt'].map(k => P.meshes[k]).find(k => k && k.visible);
+    if (long) want = 'long';
     if (!want && LEGM.test(nm) && c2 && c2.jpat && !(c && c.legs)) want = c2.jpat;
     if (want === 'varsity' || want === 'soccer' || want === 'hearts')
       want = /_sleeves$/.test(n)
@@ -965,8 +975,12 @@ function outfitFx(P) {
           .map(k => P.meshes[k])
           .find(b => b && b.visible && b.material && b.material.color),
         sl = ['mk_crew_sleeves', 'body_sleeves'].some(k => P.meshes[k] && P.meshes[k].visible);
-      if (b && sl) want = 'cov_' + (want || '') + '_' + b.material.color.getHexString();
+      if (b && sl) {
+        const top = (c && c.pat) || '';
+        want = ['cov', want || '', PAT[top + 'Sl'] ? top + 'Sl' : top, b.material.color.getHexString()].join('_');
+      }
     }
+    if (long) want += '#' + long.material.color.getHexString();
     if (want) {
       if (mat.userData.patKey !== want) {
         const pm = patMat(src, want, rootM(P, m));

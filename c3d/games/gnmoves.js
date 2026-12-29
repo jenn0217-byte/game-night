@@ -306,7 +306,41 @@ export function addMove(G, P, name, move) {
         tracks.push(new T.NumberKeyframeTrack(mesh.name + '.morphTargetInfluences[' + i + ']', times, shapes[s]));
     }
   });
-  G.addClip(name, new T.AnimationClip(name, move.sec, tracks), { loop: !!move.loop, own: 1 });
+  const kept = move.armsOn && G.clip(move.armsOn);
+  G.addClip(name, new T.AnimationClip(name, move.sec, kept ? armsOnly(G.T, P, kept, tracks, times, shapes) : tracks), {
+    loop: !!move.loop,
+    own: kept ? 0 : 1,
+  });
+}
+
+// the arms of a new move on the body of an older clip of the same length
+const ARMS = /^(shoulder|upper_arm|forearm|hand|index|middle|ring|little|thumb)/;
+const SHAPES_OF = /^(.+)\.morphTargetInfluences$/;
+function armsOnly(T, P, kept, tracks, times, shapes) {
+  const out = [...tracks, ...kept.tracks].filter(track => ARMS.test(track.name) === tracks.includes(track)),
+    all = [];
+  for (const track of out) {
+    const [, name] = track.name.match(SHAPES_OF) || [],
+      dictionary = name && P.body.getObjectByName(name)?.morphTargetDictionary;
+    if (!dictionary) {
+      all.push(track);
+      continue;
+    }
+    // shapes of the arms follow the new move, those of the legs the older clip
+    const size = track.getValueSize();
+    for (const s in dictionary) {
+      const i = dictionary[s],
+        arm = s.startsWith('CS_arm');
+      all.push(
+        new T.NumberKeyframeTrack(
+          track.name + '[' + i + ']',
+          arm ? times : track.times,
+          arm ? shapes[s] : track.values.filter((_, k) => k % size === i),
+        ),
+      );
+    }
+  }
+  return all;
 }
 
 // ---- the moves every game shares ----
@@ -366,6 +400,21 @@ const CHEER = {
     [1.24, { ...crouch(0.03, 6), ...armsUp(140, 34), head: [-5, 0, 0] }],
     [1.4, { hip: [0, -0.006, 0], ...armsUp(118, 48), head: [-3, 0, 0] }],
     [1.8, {}],
+  ],
+};
+
+// the same joy while sitting: a kart, a sled, a seat beside the court. Hands beside the head, never in it
+const SEATED_CHEER = {
+  sec: 1,
+  loop: true,
+  armsOn: 'sitcheer',
+  k: [
+    [0, {}],
+    [0.26, armsUp(128, 40)],
+    [0.42, armsUp(158, 10)],
+    [0.54, armsUp(142, 34)],
+    [0.68, armsUp(158, 10)],
+    [1, {}],
   ],
 };
 
@@ -715,6 +764,7 @@ const LEAP = (() => {
 
 export const SHARED = {
   cheer: CHEER,
+  sitcheer: SEATED_CHEER,
   wave: WAVE,
   groove: GROOVE,
   pump: PUMP,

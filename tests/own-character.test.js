@@ -143,3 +143,37 @@ test('a team shirt changes the clothes, not what I wear on my head and face', as
   assert.deepEqual(await wearing({ shirt: '#2A62E8' }), ['tshirt', 'cap', 'glasses_round', 'hoops']);
   assert.deepEqual(await wearing({ shirt: '#2A62E8', helmet: '#2A62E8' }), ['tshirt', 'glasses_round']);
 });
+
+test('a new hair color for the same hair style shows at once', async () => {
+  const page = await app.open();
+  const colors = await page.evaluate(async () => {
+    const G = await window.Models3d(),
+      look = hair => ({ c3: { hairstyle: 'midD2', hair } });
+    await G.preload(look('copper'));
+    const person = G.make(look('copper')),
+      color = () => '#' + person.mats['MAT-hair'].color.getHexString(),
+      first = color();
+    person.setLook(G.look(look('burgundy')));
+    const second = color(),
+      fresh = G.make(look('burgundy'));
+    return { first, second, wanted: '#' + fresh.mats['MAT-hair'].color.getHexString() };
+  });
+  assert.notEqual(colors.first, colors.second);
+  assert.equal(colors.second, colors.wanted);
+});
+
+test('from the character maker to the shop: the new look is kept and nothing stands in front', async () => {
+  const page = await app.open();
+  await save(page, MINE);
+  await until(async () => (await beard(page, 'p1')) === 'full', 'the saved character');
+  await page.evaluate(() => document.querySelector('[data-act=chars]').click());
+  await page.locator('#chx.m3 [data-maker-g=extras]').waitFor();
+  await page.evaluate(() => {
+    document.querySelector('#chx [data-maker-rand]').click();
+    document.querySelector('#chx [data-maker-g=extras]').click();
+  });
+  await page.evaluate(() => document.querySelector('#chx [data-maker-shop]').click());
+  await until(() => page.evaluate(() => !!document.querySelector('.trs-tab')), 'the shop');
+  assert.equal(await page.evaluate(() => !!document.querySelector('#chkeep, #chx')), false);
+  assert.ok(await page.evaluate(() => window.GNCH.get('p1').c3.hairstyle), 'the new look is saved');
+});

@@ -15,6 +15,7 @@ document.addEventListener(
         x.click();
         x.remove();
       };
+    window.leaveWithoutAsking = 1; // the new look is saved, the question would stand in front of the shop
     go({ act: 'ch-back' });
     let n = 0;
     (function f() {

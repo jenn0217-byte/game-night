@@ -5314,6 +5314,9 @@ class Person {
         if (k.startsWith('FIT_')) this.fix.push([sk, sk.morphTargetDictionary[k], want.has(k) ? 1 : 0]);
     }
     this.applyFix();
+    const hairHex = hexOf(OPT.haircol, L.hair, 'darkbrown');
+    if (this.hairHex && this.hairHex !== hairHex) this.hairK = null; // the same style in another color is put on again
+    this.hairHex = hairHex;
     this.wantHair(L.hairstyle);
     for (const s of ['L', 'R']) {
       const l = this.meshes['jen_lashes' + s];
@@ -6609,4 +6612,3 @@ const API = {
   },
 }; // emotes
 export default API;
-
