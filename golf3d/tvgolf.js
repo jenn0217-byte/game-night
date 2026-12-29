@@ -551,6 +551,34 @@ const ONE_PHONE = document.documentElement.classList.contains('g3d'); // the who
 
 // Mini Golf: models and materials every course shares
 const GA = { ok: false, ld: null, glb: {}, mats: {}, hull: new WeakMap(), anim: [] };
+/*
+ * Building a park takes a phone a second or two. The builders below are written as steps (function*, with a yield where
+ * they may pause): allAtOnce runs one straight through, bitByBit lets the page breathe between short slices.
+ */
+const allAtOnce = steps => {
+  let r = steps.next();
+  while (!r.done) r = steps.next();
+  return r.value;
+};
+const bitByBit = (steps, wanted) =>
+  new Promise((done, failed) => {
+    let rested = performance.now(); // slow pictures: a larger share, or the park would take many seconds
+    const slice = () => {
+      const now = performance.now(),
+        until = now + Math.min(60, Math.max(14, (now - rested) * 0.5));
+      try {
+        do {
+          if (!wanted()) return done(false);
+          if (steps.next().done) return done(true);
+        } while (performance.now() < until);
+      } catch (error) {
+        return failed(error);
+      }
+      rested = performance.now();
+      setTimeout(slice, 0);
+    };
+    slice();
+  });
 GA.load = T =>
   GA.ld ||
   (GA.ld = Promise.all([import('../c3d/vendor/clue3d/GLTFLoader.js'), import('../c3d/vendor/clue3d/BufferGeometryUtils.js')])
@@ -567,11 +595,11 @@ GA.load = T =>
       );
     })
     .then(() => {
-      GA.ok = true;
+      GA.loaded = true;
     })
     .catch(e => {
       console.warn('golfart', e);
-      GA.ok = false;
+      GA.loaded = false;
     }));
 GA.grad = () => {
   const T = GA.T;
@@ -965,17 +993,20 @@ GA.pal = (h, map) =>
       };
 const xprop = name =>
   GA.dress(GA.glb.xprops.getObjectByName('R_' + name).clone(true), { soft: /drift|icelump/.test(name) }); // snow has no ink line: it melts into the ground
-// the park trees now live in their own group so a course can swap its scenery
-GA.park = scene => {
+// where the plain trees and flowers of the empty course stand: the real scenery takes their places
+GA.plainSpots = scene => {
+  if (GA.X.old) return;
+  GA.X.plain = scene.children.filter(o => o.userData.old);
+  GA.X.old = GA.X.plain.map(o => [o.isGroup, o.position.x, o.position.z]);
+};
+// the park trees live in their own group so a course can swap its scenery; the group joins the scene when it is complete
+GA.parkSteps = function* (scene) {
   if (GA.X.sc.park) return;
-  if (GA.setLay) GA.setLay('park');
+  GA.plainSpots(scene);
+  if (GA.setLaySteps) yield* GA.setLaySteps('park');
   const T = GA.T,
     P = GA.glb.park,
     grp = new T.Group();
-  GA.X.sc.park = grp;
-  scene.add(grp);
-  const old = scene.children.filter(o => o.userData.old);
-  GA.X.old = old.map(o => [o.isGroup, o.position.x, o.position.z]);
   let seed = 23;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647,
     kinds = ['P_tree_round', 'P_tree_pine', 'P_tree_round', 'P_tree_blossom'];
@@ -990,15 +1021,25 @@ GA.park = scene => {
   };
   let nt = 0,
     nf = 0;
-  for (const o of old) {
-    scene.remove(o);
-    if (o.isGroup) {
+  for (const [isTree, x, z] of GA.X.old) {
+    if (isTree) {
       const k = kinds[nt++ % 4];
-      put(k, o.position.x, o.position.z, (k === 'P_tree_pine' ? 3.6 : 3.1) + rnd() * 1.4);
-    } else if (nf++ % 5 === 0) put(rnd() < 0.75 ? 'P_bush' : 'P_rock', o.position.x, o.position.z, 1.9 + rnd() * 0.8);
+      put(k, x, z, (k === 'P_tree_pine' ? 3.6 : 3.1) + rnd() * 1.4);
+    } else if (nf++ % 5 === 0) put(rnd() < 0.75 ? 'P_bush' : 'P_rock', x, z, 1.9 + rnd() * 0.8);
+    yield;
   }
-  if (GA.grounds) GA.grounds(grp, false);
-  GA.backdrop(grp, false);
+  if (GA.groundSteps) yield* GA.groundSteps(grp, false);
+  yield* GA.backdropSteps(grp, false);
+  GA.X.sc.park = grp;
+  scene.add(grp);
+};
+GA.park = scene => allAtOnce(GA.parkSteps(scene));
+// what every course needs: the grass, and the scene's own sky, mist and light to go back to
+GA.meadow = scene => {
+  GA.plainSpots(scene);
+  if (!GA.X.plain) return;
+  scene.remove(...GA.X.plain);
+  GA.X.plain = null;
   scene.traverse(o => {
     if (o.isMesh && o.geometry && o.geometry.parameters && o.geometry.parameters.width === 120) GA.X.ground = o;
   });
@@ -1054,7 +1095,8 @@ GA.park = scene => {
   });
 };
 // backdrop: rolling hills on the horizon + a second, farther ring of scenery so the TV never shows empty ground
-GA.backdrop = (grp, xm) => {
+GA.backdrop = (grp, xm) => allAtOnce(GA.backdropSteps(grp, xm));
+GA.backdropSteps = function* (grp, xm) {
   const T = GA.T;
   let seed = xm ? 77 : 55;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -1087,6 +1129,7 @@ GA.backdrop = (grp, xm) => {
   const P = n => GA.dress(GA.glb.park.getObjectByName(n).clone(true)),
     X = n => xprop(n);
   for (let i = 0; i < 70; i++) {
+    yield;
     const a = rnd() * Math.PI * 2,
       d = 14 + rnd() * 20,
       x = Math.cos(a) * d,
@@ -1183,6 +1226,7 @@ GA.scene = (scene, h) => {
   if (GA.X.course === key) return;
   GA.X.course = key;
   if (xm) GA.village(scene);
+  else GA.park(scene);
   if (GA.X.sc.park) GA.X.sc.park.visible = !xm;
   if (GA.X.sc.xmas) GA.X.sc.xmas.visible = xm;
   if (!GA.X.bgX) {
@@ -3363,7 +3407,8 @@ function driftingClouds(xm, { T, gr, rnd, live }) {
   }
 }
 // Mini Golf: the whole park round the holes
-GA.grounds = (grp, xm) => {
+GA.grounds = (grp, xm) => allAtOnce(GA.groundSteps(grp, xm));
+GA.groundSteps = function* (grp, xm) {
   const T = GA.T,
     K = (hex, fl) => {
       const m = new T.MeshBasicMaterial();
@@ -3515,6 +3560,7 @@ GA.grounds = (grp, xm) => {
       x.textBaseline = 'middle';
       x.fillText(n, w / 2, h / 2 + 4);
     });
+  yield;
   otherHoles(xm, { T, K, gr, rnd, M, RAIL, CAP, FELT, SLAB, Y0, live, box, holes, STONE2, stairs, signT });
   // winding paved paths with curbs, a river from the falls, bridges, the mountain, trees, lamps and benches
   const LY = GA.L,
@@ -3601,11 +3647,13 @@ GA.grounds = (grp, xm) => {
     }
     return cv;
   };
+  yield;
   const loop = GA.coursePaths ? GA.coursePaths(gr, xm) : walk(LY.loop, true, 1.3);
   if (!GA.coursePaths) {
     walk(LY.left, false, 1.1);
     walk(LY.leftB, false, 1.0);
   }
+  yield;
   const near = (x, z) => {
     let b = null,
       bd = 1e9;
@@ -3646,15 +3694,22 @@ GA.grounds = (grp, xm) => {
     polygonOffsetUnits: -1,
   });
   ribbon(riv, GA.HD ? 2.25 : 1.25, GA.HD ? 0.032 : 0.004, bedM, 1, rN);
+  yield;
   riverStones(xm, { T, gr, rnd, Y0, riv, rN });
+  yield;
   lagoon(xm, { T, gr, Y0, LY, flowM });
   riverBridge(xm, gr, Y0, LY);
+  yield;
   mountain(xm, { T, gr, rnd, Y0, live, LY, flowM });
+  yield;
   // trees along the paths (palms near the falls in the park), lamps / torches and benches
   const TP = n => GA.dress(GA.glb.park.getObjectByName(n).clone(true)),
     TF = n => GA.dress(GA.glb.falls.getObjectByName(n).clone(true));
+  yield;
   pathTrees(xm, { gr, rnd, Y0, live, loop, TP, TF });
+  yield;
   clubhouse(xm, { T, K, gr, M, Y0, live, box });
+  yield;
   // giant golf ball on a tee
   const ballT = GA.canvasT(512, 256, (x, w, h) => {
     x.fillStyle = '#FFFFFF';
@@ -3691,13 +3746,17 @@ GA.grounds = (grp, xm) => {
   gb.add(ball);
   live.ball = ball;
   ballSantaHat(xm, { T, K, M, gb });
+  yield;
   skatingRink(xm, { T, gr, rnd, Y0, live });
+  yield;
   ropeFence(xm, { T, gr, Y0, loop });
+  yield;
   grassTufts(xm, { T, gr, rnd, Y0, loop });
+  yield;
   driftingClouds(xm, { T, gr, rnd, live });
   if (GA.statics) {
-    GA.statics(gr, xm, live);
-    GA.fillCourse(gr, xm);
+    yield* GA.staticSteps(gr, xm, live);
+    yield* GA.fillSteps(gr, xm);
   }
   return gr;
 };
@@ -4230,8 +4289,9 @@ GA.slotD = (s, h, x, z) => {
   }
   return Math.sqrt(least);
 };
-GA.mkLay = key => {
-  const lay = (() => {
+GA.mkLay = key => allAtOnce(GA.laySteps(key));
+GA.laySteps = function* (key) {
+  const lay = yield* (function* () {
     const HD = GA.HD[key],
       ROT =
         key === 'xmas'
@@ -4275,16 +4335,17 @@ GA.mkLay = key => {
       ];
     let rowZ = 0;
     const done = [];
-    rows.forEach((row, r) => {
+    for (const [r, row] of rows.entries()) {
       let X = 0;
-      row.forEach((i, j) => {
+      for (const [j, i] of row.entries()) {
+        yield;
         S[i] = { X, Z: rowZ, rot: ROT[i] };
         if (j) {
           const L = row[j - 1];
           while (gap(i, L, S) < 2.6 || gap(L, i, S) < 2.6) S[i].X += 0.1;
         }
         X = S[i].X;
-      });
+      }
       const xs = row.map(i => S[i].X),
         mid = (Math.min(...xs) + Math.max(...xs)) / 2,
         hw = Math.max(1, (Math.max(...xs) - Math.min(...xs)) / 2);
@@ -4300,13 +4361,14 @@ GA.mkLay = key => {
             done.every(k => gap(i, k, S) >= (r === 2 ? 8.2 : 3.3) && gap(k, i, S) >= (r === 2 ? 8.2 : 3.3)),
           );
         while (!ok()) {
+          yield;
           rowZ -= 0.1;
           setZ(rowZ);
         }
       }
       done.push(...row);
       rowZ -= 3.5;
-    });
+    }
     const slots = S.map((s, i) => {
       const W = pts[i].map(p => world(s, p));
       return Object.assign(s, {
@@ -4347,6 +4409,7 @@ GA.mkLay = key => {
       let r = 30;
       while (r > 1 && dAll(cx0 + ux * r, cz0 + uz * r) > CL) r -= 0.05;
       RR.push(r);
+      yield;
     }
     let RW = RR.map((r, k) => {
       let m = 0;
@@ -4383,6 +4446,7 @@ GA.mkLay = key => {
         let zt = z + 0.6;
         while (dRow(1, x, zt) > 1.15 && zt < zhi) zt += 0.05;
         S2.push([x, z + 0.55 + 1.75, zt - 1.75]);
+        yield;
       }
       const Q = sm(P, 4).filter(([x, z]) => inLoop(x, z));
       if (Q.length > 1) paths.push([near(...Q[0])].concat(Q, [near(...Q[Q.length - 1])]));
@@ -4415,6 +4479,7 @@ GA.mkLay = key => {
         if (dRow(c - 1, x, z) >= dRow(c, x, z)) while (z < zu && dRow(c - 1, x, z) >= dRow(c, x, z)) z += 0.05;
         else while (z > zs && dRow(c - 1, x, z) < dRow(c, x, z)) z -= 0.05;
         P.push([x, z]);
+        yield;
       }
       const Q = sm(P, 4).filter(([x, z]) => inLoop(x, z));
       if (Q.length > 1) paths.push([near(...Q[0])].concat(Q, [near(...Q[Q.length - 1])]));
@@ -4554,8 +4619,18 @@ GA.mkLay = key => {
 GA.L0 = GA.L;
 GA.LAYS = {};
 // phones build a layout only when asked (save/restore what mkLay sets)
+GA.layBuild = {}; // the same lay-out, a step at a time
 GA.layLazy = k => {
   let v = null;
+  GA.layBuild[k] = function* () {
+    if (v) return;
+    const sv = [GA.lay, GA.L, GA.FP];
+    const made = yield* GA.laySteps(k);
+    v = v || made;
+    GA.lay = sv[0];
+    GA.L = sv[1];
+    GA.FP = sv[2];
+  };
   Object.defineProperty(GA.LAYS, k, {
     configurable: true,
     enumerable: true,
@@ -4576,6 +4651,11 @@ GA.layLazy = k => {
 };
 ['park', 'xmas'].forEach(GA.layLazy);
 let unl = null;
+GA.setLaySteps = function* (key) {
+  if (unl) unl();
+  yield* GA.layBuild[key]();
+  GA.setLay(key);
+};
 GA.setLay = key => {
   if (unl) unl();
   const o = GA.LAYS[key];
@@ -4749,7 +4829,8 @@ GA.apron = (gr, h, s, xm) => {
 
 // Mini Golf: the still parts of the park, and its water
 // the other 8 holes of the course, drawn as scenery in their own spots (same felt, rails, cup, flag and obstacles)
-GA.statics = (gr, xm, live) => {
+GA.statics = (gr, xm, live) => allAtOnce(GA.staticSteps(gr, xm, live));
+GA.staticSteps = function* (gr, xm, live) {
   const T = GA.T,
     key = xm ? 'xmas' : 'park',
     out = [];
@@ -4759,7 +4840,8 @@ GA.statics = (gr, xm, live) => {
 
   const feltM = new T.MeshStandardMaterial({ color: '#1fa35a', roughness: 0.95 }),
     baseM = new T.MeshStandardMaterial({ color: '#8a8f99', roughness: 0.9 });
-  GA.HD[key].forEach((h, i) => {
+  for (const [i, h] of GA.HD[key].entries()) {
+    yield;
     const s = GA.lay.slots[i],
       g = new T.Group();
     g.position.set(s.X, 0, s.Z);
@@ -4767,6 +4849,7 @@ GA.statics = (gr, xm, live) => {
     gr.add(g);
     out.push(g);
     GA.apron(gr, h, s, xm);
+    yield;
     const PAL = GA.pal(h, true),
       railM = new T.MeshStandardMaterial({ color: PAL.rail, roughness: 0.6 }),
       capM = new T.MeshStandardMaterial({ color: PAL.cap, roughness: 0.5 });
@@ -4884,7 +4967,7 @@ GA.statics = (gr, xm, live) => {
       if (sl) live.mills.push(sl);
     }
     if (xm && GA.xdecor) GA.xdecor(h, g);
-  });
+  }
 };
 // the creek between the middle and back rows: moving water on a pebble bed, rocks (snow lumps) on both banks, a round pool at
 // each end, and an arched stone footbridge wherever the walk crosses it
@@ -5257,8 +5340,10 @@ GA.creek = (gr, xm) => {
 
 // Mini Golf: trees, flowers and rocks between the greens
 // the gaps between greens and walks get our decorations, never on a walk or a green
-GA.fillCourse = (gr, xm) => {
+GA.fillCourse = (gr, xm) => allAtOnce(GA.fillSteps(gr, xm));
+GA.fillSteps = function* (gr, xm) {
   if (GA.glb.resort) GA.creek(gr, xm);
+  yield;
   const T = GA.T,
     PK = n => GA.dress(GA.glb.park.getObjectByName(n).clone(true)),
     XP = n => xprop(n),
@@ -5292,6 +5377,7 @@ GA.fillCourse = (gr, xm) => {
       const jx = x + (rnd() - 0.5) * 0.3,
         jz = z + (rnd() - 0.5) * 0.3;
       if (!GA.inLoop(jx, jz) && GA.pathD(jx, jz) > 3.2) continue;
+      yield;
       const c = clear(jx, jz);
       if (c >= 0.3 && ok(jx, jz)) cand.push([jx, jz, Math.min(c, 1.6)]);
     }
@@ -5347,9 +5433,10 @@ GA.fillCourse = (gr, xm) => {
     }
     gr.add(fi, si);
   };
-  spots.forEach(([x, z, R], k) => {
+  for (const [x, z, R] of spots) {
+    yield;
     const r = rnd();
-    if (R < 0.6 && (x < B[0] || x > B[1] || z < B[2] || z > B[3])) return; // only planted islands outside the course
+    if (R < 0.6 && (x < B[0] || x > B[1] || z < B[2] || z > B[3])) continue; // only planted islands outside the course
     if (xm) {
       if (R >= 1.15) {
         put(XP('X_drift'), x, z, R * 1.4);
@@ -5411,10 +5498,11 @@ GA.fillCourse = (gr, xm) => {
         put(PK(r < 0.5 ? 'P_rock' : 'P_bush'), x + R * 0.45, z + R * 0.2, 1.3);
       } else put(PK(r < 0.7 ? 'P_bush' : 'P_rock'), x, z, 1.0 + R * 0.8);
     }
-  });
+  }
   // lamp posts and benches along the walks, on the grass edge
-  GA.lay.paths.forEach((P, k) => {
+  for (const [k, P] of GA.lay.paths.entries()) {
     for (let i = 1; i + 1 < P.length; i += 4) {
+      yield;
       const [a, b] = P[i],
         [c, d] = P[i + 1],
         tx = c - a,
@@ -5445,7 +5533,7 @@ GA.fillCourse = (gr, xm) => {
         }
       }
     }
-  });
+  }
 };
 GA.place = (scene, h) => {
   // slide the course so the hole you play sits on its own spot
@@ -16434,13 +16522,23 @@ function build(el, T) {
     camL: new T.Vector3(0, 0, -2),
     camT: null,
   };
-  GA.load2(T).then(() => {
-    if (W && W.T === T && GA.ok) {
+  const mine = W,
+    here = () => W === mine;
+  GA.load2(T)
+    .then(async () => {
+      if (!here() || !GA.loaded) return;
       GA.envFor(W.R, W.scene);
-      GA.park(W.scene);
+      const course = () => (W.h || W.asked || { course: 'park' }).course;
+      if (!GA.HD || !['pirate', 'neon', 'dino', 'moon', 'xmas'].includes(course()))
+        await bitByBit(GA.parkSteps(W.scene), here);
+      if (!here()) return;
+      GA.meadow(W.scene);
+      GA.ok = true;
+      if (W.scene.__warm) W.scene.__warm.shown = 0; // the new world shows when all of it is ready to be drawn
       if (W.h) buildHole(W.h);
-    }
-  });
+      else if (W.asked) GA.scene(W.scene, W.asked);
+    })
+    .catch(e => console.warn('golf park', e));
   W.raf = requestAnimationFrame(loop);
   return W;
 }
@@ -17479,7 +17577,8 @@ function sync(S) {
         else if (!W.h) GA.scene(W.scene, { course: ck });
       });
   }
-  if (GA.ok && ph === 'setup') GA.scene(W.scene, { course: p.course });
+  if (ph === 'setup') W.asked = { course: p.course };
+  if (GA.ok && ph === 'setup') GA.scene(W.scene, W.asked);
   const hk = p.hi + ':' + p.hole.ix;
   if (ph !== 'setup' && W.hk !== hk) {
     W.hk = hk;

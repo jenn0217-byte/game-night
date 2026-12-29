@@ -1119,13 +1119,17 @@
     cam.position.set(0, cy + d * el, box.min.z - d);
     cam.lookAt(0, cy, 0);
     if (bh) tuck(G, p, bh, R); // hair tucked under the hat
-    R.render(sc, cam);
-    const out = document.createElement('canvas');
-    out.width = w;
-    out.height = h;
-    out.getContext('2d').drawImage(R.domElement, 0, 0);
-    p.dispose();
-    return out;
+    const take = () => {
+      R.setSize(w, h, false);
+      R.render(sc, cam);
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      out.getContext('2d').drawImage(R.domElement, 0, 0);
+      p.dispose();
+      return out;
+    };
+    return o.soon && G.madeReady ? G.madeReady(R, sc, cam).then(take) : take();
   }
 
   function beanie(G, p, col) {
@@ -1248,9 +1252,10 @@
     SC.set(k, v);
     G.preload(c).then(() => {
       let i = 0;
-      const one = () => {
+      const one = async () => {
+        const i0 = i;
         try {
-          const cv = crop(sledPic(G, c, [0, -1, 1][i], { w: 320, h: 320, col }));
+          const cv = crop(await sledPic(G, c, [0, -1, 1][i], { w: 320, h: 320, col, soon: true }));
           if (cv) {
             v.pose[i] = cv;
             if (window.createImageBitmap)
@@ -1258,7 +1263,6 @@
                 .then(b => (v.pose[i0] = b))
                 .catch(() => {});
           }
-          var i0 = i;
         } catch (e) {
           console.warn('sled 3D', e && e.message);
         }
@@ -1323,6 +1327,7 @@
         cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
         host.appendChild(cv);
         const R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+        R.__wmAny = 1; // made ready bit by bit
         R.setClearColor(0, 0);
         R.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
         R.outputColorSpace = T.SRGBColorSpace;

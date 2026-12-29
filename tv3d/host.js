@@ -850,6 +850,24 @@
   /* screens */
   const tvEl = document.getElementById('tvstage'),
     phEl = document.getElementById('gm');
+  /* a 3D game says when its first picture is still being made ready: a cover instead of an empty colour */
+  (function () {
+    let cover = null;
+    setInterval(() => {
+      const waiting = performance.now() - (window.__wmWait || -1e9) < 260;
+      if (waiting && !cover) {
+        cover = document.createElement('div');
+        cover.id = 'opening';
+        cover.innerHTML = '<span>Getting the picture ready</span><i><u></u><u></u><u></u></i>';
+        tvEl.parentNode.appendChild(cover);
+      } else if (!waiting && cover) {
+        const old = cover;
+        cover = null;
+        old.classList.add('gone');
+        setTimeout(() => old.remove(), 260);
+      }
+    }, 100);
+  })();
   let pq = false;
   function push() {
     v++;

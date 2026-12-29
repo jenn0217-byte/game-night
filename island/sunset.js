@@ -115,7 +115,7 @@ export function waterKind(x, z) {
 export async function dressSunset(E) {
 // Sunset Isle: what it is made with
 /* drawing */
-const { T, sc, WORLD, put, inkify, cvt, BGU } = E;
+const { T, sc, WORLD, put, inkify, cvt, BGU, turn } = E; // turn: a pause for the page, when one is due
 const out = { ticks: [] };
 const M = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o || {}));
 const rnd = (() => {
@@ -195,7 +195,7 @@ const PATHS = [
   ],
 ];
 const pathD = (u, v) => {
-  let best = 9;
+  let best = 81; // squared, to save a million roots
   for (const L of PATHS)
     for (let i = 0; i < L.length - 1; i++) {
       const [a, b] = L[i],
@@ -203,9 +203,12 @@ const pathD = (u, v) => {
       const dx = c - a,
         dy = d - b,
         t = Math.max(0, Math.min(1, ((u - a) * dx + (v - b) * dy) / (dx * dx + dy * dy)));
-      best = Math.min(best, Math.hypot(u - a - dx * t, v - b - dy * t));
+      const x = u - a - dx * t,
+        y = v - b - dy * t,
+        far = x * x + y * y;
+      if (far < best) best = far;
     }
-  return best;
+  return Math.sqrt(best);
 };
 
 // Sunset Isle: the ground
@@ -219,7 +222,10 @@ gg.rotateX(-Math.PI / 2);
 gg.translate(SX, 0, SZ);
 const pa = gg.attributes.position,
   cols = [];
-for (let i = 0; i < pa.count; i++) pa.setY(i, Math.max(-0.84, sHAt(pa.getX(i), pa.getZ(i))));
+for (let i = 0; i < pa.count; i++) {
+  pa.setY(i, Math.max(-0.84, sHAt(pa.getX(i), pa.getZ(i))));
+  if (!(i & 255)) await turn();
+}
 const SAND = new T.Color(0xf6e2b0),
   WET = new T.Color(0xd9c08a),
   G1 = new T.Color(0x5fb34a),
@@ -228,8 +234,14 @@ const SAND = new T.Color(0xf6e2b0),
   R2 = new T.Color(0xb8664a),
   R3 = new T.Color(0xe8b07a),
   TOP = new T.Color(0x6cc24e),
+  DIP = new T.Color(0x3f8a3c),
+  TRAIL = new T.Color(0xe8d2a0),
+  TUFT = new T.Color(0x4f9a40),
+  DEEP = new T.Color(0x2f9fbc),
+  BANK = new T.Color(0xa8a290),
   k = new T.Color();
 for (let i = 0; i < pa.count; i++) {
+  if (!(i & 255)) await turn();
   const x = pa.getX(i),
     z = pa.getZ(i),
     h = pa.getY(i),
@@ -237,7 +249,11 @@ for (let i = 0; i < pa.count; i++) {
     v = z - SZ,
     d = sIsl(x, z);
   const e = 0.12;
-  const sl = Math.abs(sHAt(x + e, z) - sHAt(x - e, z)) / (2 * e) + Math.abs(sHAt(x, z + e) - sHAt(x, z - e)) / (2 * e);
+  /* out at sea the floor is flat */
+  const sl =
+    d > 1.32
+      ? 0
+      : Math.abs(sHAt(x + e, z) - sHAt(x - e, z)) / (2 * e) + Math.abs(sHAt(x, z + e) - sHAt(x, z - e)) / (2 * e);
   const n =
     0.5 + 0.25 * Math.sin(u * 0.5 + Math.sin(v * 0.4) * 2) + 0.25 * Math.sin(u * 1.7 - v * 1.3) * Math.sin(v * 2.1);
   if (d > 0.8 || h < 0.02) {
@@ -253,33 +269,35 @@ for (let i = 0; i < pa.count; i++) {
     k.multiplyScalar(0.92 + 0.1 * n);
   } // banded sandstone cliffs
   else if (sl > 0.55 && h > 0.15 && h < HH - 0.55) k.lerp(R3, 0.35);
-  else if (sl > 0.55 && h >= HH - 0.55) k.lerp(new T.Color(0x3f8a3c), 0.5); // hilltop dips stay grassy (no red smears)
+  else if (sl > 0.55 && h >= HH - 0.55) k.lerp(DIP, 0.5); // hilltop dips stay grassy (no red smears)
   if (h > HH - 0.25 && sl < 0.5) k.copy(TOP).lerp(G2, n * 0.6);
-  {
+  if (h > 0.02 && h < HH - 0.5 && sl < 0.5) {
     const pdp = pathD(u, v) + 0.12 * Math.sin(u * 3.1 + v * 2.3);
-    if (h > 0.02 && h < HH - 0.5 && sl < 0.5 && pdp < 0.75) {
-      k.lerp(new T.Color(0xe8d2a0), Math.min(1, (0.75 - pdp) * 3.2));
+    if (pdp < 0.75) {
+      k.lerp(TRAIL, Math.min(1, (0.75 - pdp) * 3.2));
       if (pdp < 0.5) k.multiplyScalar(0.97 + 0.05 * Math.sin(u * 9) * Math.sin(v * 8));
     }
   } // sandy paths
   if (d <= 0.8 && h > 0.02 && h < 0.3 && sl < 0.4)
-    k.lerp(new T.Color(0x4f9a40), Math.max(0, Math.sin(u * 0.9 + 1) * Math.sin(v * 1.1) - 0.55) * 0.6);
+    k.lerp(TUFT, Math.max(0, Math.sin(u * 0.9 + 1) * Math.sin(v * 1.1) - 0.55) * 0.6);
   {
     const eh = Math.hypot((u - HILL[0]) / HILL[2], (v - HILL[1]) / HILL[3]);
     if (eh > 1.0 && eh < 1.3 && h < 0.6 && h > 0.02) k.multiplyScalar(0.8 + 0.2 * Math.min(1, (eh - 1.0) / 0.3));
   } // soft shade where the cliff meets the grass
-  if (h < -0.4) k.lerp(new T.Color(0x2f9fbc), Math.min(1, (-0.4 - h) / 0.44)); // deep water fades into the sea floor
+  if (h < -0.4) k.lerp(DEEP, Math.min(1, (-0.4 - h) / 0.44)); // deep water fades into the sea floor
   {
     const pd = Math.hypot(u - SPOND[0], v - SPOND[1]) - SPOND[2];
     if (pd < 1.1 && h > HH - 1.0) {
       k.copy(TOP).lerp(G2, n * 0.6);
-      if (pd < 0.25) k.lerp(new T.Color(0xa8a290), Math.min(1, (0.25 - pd) * 3));
+      if (pd < 0.25) k.lerp(BANK, Math.min(1, (0.25 - pd) * 3));
     }
   } // hill pond banks
   cols.push(k.r, k.g, k.b);
 }
 gg.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+await turn();
 gg.computeVertexNormals();
+await turn();
 const ground = new T.Mesh(
   gg,
   new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, map: E.grainTex ? E.grainTex() : null }),
@@ -287,6 +305,7 @@ const ground = new T.Mesh(
 ground.receiveShadow = true;
 WORLD.add(ground);
 
+await turn();
 // Sunset Isle: the rock face around the hill
 /* isl-s2d: a real rock face round the hill (layers, ledges, cracks) instead of stretched ground colour */
 {
@@ -387,6 +406,7 @@ WORLD.add(ground);
   }
 } // soft grass lip over the cliff edge
 
+await turn();
 // Sunset Isle: the pond on the hill and its stream
 /* water up on the hill (the sea plane covers the lagoon and rock pools already) */
 const wm = new T.MeshStandardMaterial({ color: 0x5ccbe0, transparent: true, opacity: 0.85, roughness: 0.1 });
@@ -454,6 +474,7 @@ const wm = new T.MeshStandardMaterial({ color: 0x5ccbe0, transparent: true, opac
   WORLD.add(m);
 }
 
+await turn();
 // Sunset Isle: the waterfall
 /* the waterfall: from the top of the cliff into the lagoon, in front of the cave mouth */
 const fu = FALLS[0],
@@ -671,6 +692,7 @@ ftex.repeat.set(1, 2.4);
   });
 }
 
+await turn();
 // Sunset Isle: the way into the cave
 /* the cave mouth: a dark arch in the cliff just left of the falls, half behind the water */
 const mu = MOUTH[0],
@@ -796,6 +818,7 @@ out.mouth = P(mu, mv + 0.55);
   out.mouthGlow = glow;
 }
 
+await turn();
 // Sunset Isle: stones to walk on
 /* stepping stones from the beach to the mouth */
 {
@@ -811,6 +834,7 @@ out.mouth = P(mu, mv + 0.55);
   }
 }
 
+await turn();
 // Sunset Isle: the hot spring
 /* hot spring: a ring of round stones, warm water, steam */
 {
@@ -990,6 +1014,7 @@ out.mouth = P(mu, mv + 0.55);
   });
 }
 
+await turn();
 // Sunset Isle: the dock and the signs
 /* the dock on the west side (the boat ties up here) */
 {
@@ -1092,6 +1117,7 @@ if (E.signpost)
     -Math.PI / 2,
   );
 
+await turn();
 // Sunset Isle: rocks on the shore and in the pools
 /* rocks on the shore and round the rock pools */
 {
@@ -1224,6 +1250,7 @@ if (E.signpost)
   }
 }
 
+await turn();
 // Sunset Isle: the palms
 /* palms, bushes, flowers */
 const keep = (u, v) => {
@@ -1293,6 +1320,7 @@ const PALMS = [];
 }
 out.palms = PALMS.map(([u, v]) => P(u, v));
 
+await turn();
 // Sunset Isle: the fire pit, torches and driftwood
 /* the middle: a fire pit with log seats, tiki torches along the paths, driftwood, grass tufts */
 {
@@ -1515,6 +1543,7 @@ out.palms = PALMS.map(([u, v]) => P(u, v));
   }
 }
 
+await turn();
 // Sunset Isle: flowers
 {
   const jobs = [];
@@ -1551,6 +1580,7 @@ out.palms = PALMS.map(([u, v]) => P(u, v));
   await Promise.all(jobs);
 }
 
+await turn();
 // Sunset Isle: the rocks in front of the steps
 /* rocks that block the hill slope until the steps are built */
 {
@@ -1569,6 +1599,7 @@ out.palms = PALMS.map(([u, v]) => P(u, v));
   out.block = [SX + RAMP.u1, SZ + (RAMP.v0 + RAMP.v1) / 2];
 }
 
+await turn();
 // Sunset Isle: the cave
 /* the cave room (far away) — isl-s2d detailed cave */
 {

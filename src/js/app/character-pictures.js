@@ -21,6 +21,7 @@
   const done = new Map(),
     queue = [],
     want = new Set(),
+    asked = new Map() /* games waiting for a face, by its key */,
     pend = [];
   let busy = false,
     pid = 0;
@@ -277,6 +278,8 @@
       .finally(() => {
         busy = false;
         want.delete(j.k);
+        for (const ready of asked.get(j.k) || []) ready(done.get(j.k) || null);
+        asked.delete(j.k);
         setTimeout(pump, 16);
       });
   }
@@ -296,6 +299,25 @@
     },
     /* a picture for a game that runs inside the app: the characters are already loaded here, so the game need not load them again */
     still: (char, o) => load().then(g => (g ? g.preload(char).then(() => g.snapshotSoon(char, o)) : null)),
+    /* a face or a whole figure for a game that runs inside the app: drawn here once, then kept for every game */
+    face: (look, mood, kind) =>
+      load().then(g => {
+        const pk = pre(look, mood, kind),
+          kept = saved(pk);
+        if (kept || !g) return kept || null;
+        const { L, m, k } = keyOf(look, mood, kind);
+        if (done.has(k)) {
+          save(pk, done.get(k));
+          return done.get(k);
+        }
+        return new Promise(ready => {
+          asked.set(k, [...(asked.get(k) || []), ready]);
+          if (want.has(k)) return;
+          want.add(k);
+          queue.push({ k, pk, L, m, kind, fill: () => '' });
+          pump();
+        });
+      }),
     ver: 0,
     load,
     ready: () => !!G,

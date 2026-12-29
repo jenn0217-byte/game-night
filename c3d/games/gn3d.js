@@ -2137,6 +2137,12 @@ function cutEnds(m, M, o) {
 function hairShade(P, style) {
   const ms = (P.hairM || []).filter(m => m.isSkinnedMesh && m.material.name === 'MAT-hair'),
     todo = ms.filter(m => !m.geometry.attributes.aHr);
+  if (P.soon) for (const m of ms) joinJob(P, m.geometry);
+  else if (JOBS.length)
+    for (const j of JOBS.filter(q => ms.some(m => m.geometry === q.key))) {
+      straight(j.steps);
+      jobDone(j);
+    }
   if (!todo.length || !ms[0].material.userData.lk9) return;
   const key = m => [style, ms.indexOf(m), m.geometry.attributes.position.count].join(),
     use = (m, o) => m.geometry.setAttribute('aHr', new T.BufferAttribute(o, 3));
@@ -2144,6 +2150,27 @@ function hairShade(P, style) {
     todo.forEach(m => use(m, HAIR_ENDS.get(key(m))));
     return;
   }
+  const work = hairSteps(ms, todo, style, (m, o) => {
+    const a = m.geometry.attributes.aHr;
+    if (a) {
+      a.array.set(o);
+      a.needsUpdate = true;
+    } else use(m, o);
+    HAIR_ENDS.set(key(m), o);
+  });
+  if (!P.soon) return straight(work);
+  // until then: hair lit as its outside, with full ends
+  for (const m of todo) {
+    const o = new Float32Array(m.geometry.attributes.position.count * 3);
+    for (let i = 0; i < o.length; i += 3) {
+      o[i + 1] = 1;
+      o[i + 2] = 0.012;
+    }
+    use(m, o);
+  }
+  inSlices(P, work, todo[0].geometry);
+}
+function* hairSteps(ms, todo, style, use) {
   const M = ms[0].material.userData.lk9.U.value,
     loose = LK9N.includes(style) && style !== 'upLayeredFlip',
     NA = 96,
@@ -2151,10 +2178,11 @@ function hairShade(P, style) {
     far = new Float32Array(NA * NV),
     low = new Float32Array(NA).fill(9),
     v = new T.Vector3(),
-    each = f => {
+    each = function* (f) {
       for (const m of ms) {
         const p = m.geometry.attributes.position;
         for (let i = 0; i < p.count; i++) {
+          if (i % 1500 === 1499) yield;
           v.fromBufferAttribute(p, i).applyMatrix4(M);
           const r = Math.hypot(v.x, v.y - 0.12, v.z),
             a = ((Math.atan2(v.x, -v.z) / 6.2831853 + 1) % 1) * NA,
@@ -2168,7 +2196,7 @@ function hairShade(P, style) {
         k = a - 0.5 - i;
       return g[(i + NA) % NA] * (1 - k) + g[(i + 1) % NA] * k;
     };
-  each((m, i, r, a, e, y) => {
+  yield* each((m, i, r, a, e, y) => {
     const j = Math.floor(a) % NA,
       q = Math.round(e) * NA + j;
     if (r > far[q]) far[q] = r;
@@ -2193,7 +2221,7 @@ function hairShade(P, style) {
       }
   }
   const out = new Map(todo.map(m => [m, new Float32Array(m.geometry.attributes.position.count * 3)]));
-  each((m, i, r, a, e, y) => {
+  yield* each((m, i, r, a, e, y) => {
     const o = out.get(m);
     if (!o) return;
     const l = mixA(low, a),
@@ -2203,12 +2231,12 @@ function hairShade(P, style) {
     o[3 * i + 2] = loose && l < 0.1 ? 0.042 : 0.012;
   });
   for (const [m, o] of out) {
+    yield;
     if (m.geometry.attributes.uv && m.material.userData.strands) {
       if (CUT_ENDS.includes(style)) cutEnds(m, M, o);
       else for (let i = 1; i < o.length; i += 3) o[i] = 1;
     }
     use(m, o);
-    HAIR_ENDS.set(key(m), o);
   }
 }
 const H3CUT = `{ vec2 q3 = vHuv * vec2(textureSize(uHt, 0)); float l3 = max(0., .5 * log2(max(dot(dFdx(q3), dFdx(q3)), dot(dFdy(q3), dFdy(q3))))), a3 = texture2D(uHt, vHuv).g * (1. + .22 * min(l3, 5.)); a3c = clamp((a3 - .46) / max(fwidth(a3), .02) + .5, 0., 1.); if (a3c < H3MIN) discard; }`;
@@ -2932,6 +2960,58 @@ function makeMats(L) {
   };
 }
 
+// The 3D characters: longer work, bit by bit, between pictures
+/*
+ * a new face or hair style takes a phone a tenth of a second or more to work out. In a game that is done in slices of a few
+ * milliseconds; the player already stands there with the plain shading. A still picture waits for it (settled), and
+ * settleNow finishes it on the spot.
+ */
+const JOBS = [];
+let jobTimer = 0;
+const straight = steps => {
+  while (!steps.next().done);
+};
+function inSlices(P, steps, key) {
+  JOBS.push({ steps, key, owners: [P] });
+  P.busy = (P.busy || 0) + 1;
+  if (!jobTimer) jobTimer = setTimeout(jobSlice, 0);
+}
+/* the same work is already going on for someone else: wait for it too */
+function joinJob(P, key) {
+  const j = JOBS.find(q => q.key === key);
+  if (!j || j.owners.includes(P)) return;
+  j.owners.push(P);
+  P.busy = (P.busy || 0) + 1;
+}
+function jobDone(j) {
+  JOBS.splice(JOBS.indexOf(j), 1);
+  for (const P of j.owners) {
+    P.busy--;
+    if (P.busy || !P.pj) continue;
+    pjDrop(P); // drawn as one with the plain shading: once more
+    P.pjW = 2;
+  }
+}
+function jobSlice() {
+  const until = performance.now() + 7;
+  while (JOBS.length && performance.now() < until) {
+    const j = JOBS[0];
+    try {
+      if (j.steps.next().done) jobDone(j);
+    } catch (error) {
+      jobDone(j);
+      report(error);
+    }
+  }
+  jobTimer = JOBS.length ? setTimeout(jobSlice, 0) : 0;
+}
+function settleNow(P) {
+  for (const j of JOBS.filter(q => q.owners.includes(P))) {
+    straight(j.steps);
+    jobDone(j);
+  }
+}
+
 // The 3D characters: the shading of a figure, kept for the next time
 /*
  * the head's shape keys (nose, eyes, mouth) have no normals in the game file, so a nose was drawn
@@ -3014,10 +3094,11 @@ function nrPut(k, A) {
   if (NRM.size > 60) NRM.delete(NRM.keys().next().value);
   if (!nrT) nrT = setTimeout(nrSave, 6000);
 }
-function reshade(m) {
+function reshade(m, P0) {
   const g = m.geometry,
     N = g.attributes.normal,
     P = g.attributes.position;
+  if (P0) for (const j of JOBS.filter(q => q.key === m)) jobDone(j); // the face changed again
   if (!N || !(P.array instanceof Float32Array) || !(N.array instanceof Float32Array)) return reshade0(m);
   const k = rshKey(P, m.morphTargetInfluences || []),
     c = RSH.get(k);
@@ -3026,15 +3107,24 @@ function reshade(m) {
     N.needsUpdate = true;
     return;
   }
-  if (nrGet(k, N.array)) N.needsUpdate = true;
-  else {
-    reshade0(m);
-    nrPut(k, N.array);
+  const keep = () => {
+    if (RSH.size > 47) RSH.delete(RSH.keys().next().value);
+    RSH.set(k, N.array.slice());
+  };
+  if (nrGet(k, N.array)) {
+    N.needsUpdate = true;
+    return keep();
   }
-  if (RSH.size > 47) RSH.delete(RSH.keys().next().value);
-  RSH.set(k, N.array.slice());
+  const work = (function* () {
+    yield* reshadeSteps(m);
+    nrPut(k, N.array);
+    keep();
+  })();
+  if (P0 && P0.soon) inSlices(P0, work, m);
+  else straight(work);
 }
-function reshade0(m) {
+const reshade0 = m => straight(reshadeSteps(m));
+function* reshadeSteps(m) {
   const g = m.geometry,
     P = g.attributes.position,
     n = P.count,
@@ -3082,6 +3172,7 @@ function reshade0(m) {
     }
     g.userData.weld = key;
     g.userData.nw = map.size;
+    yield;
   }
   const acc = new Float32Array(g.userData.nw * 3),
     idx = g.index ? g.index.array : null,
@@ -3106,6 +3197,7 @@ function reshade0(m) {
       acc[k3 + 2] += nz;
     }
   }
+  yield;
   // smooth the normal field a little: the sculpted head has faint terraces (horizontal lines on the forehead)
   let E = g.userData.edges;
   if (!E) {
@@ -3142,6 +3234,7 @@ function reshade0(m) {
       }
     }
     E = g.userData.edges = ea.slice(0, 2 * en);
+    yield;
   }
   for (let i = 0; i < acc.length; i += 3) {
     const l = Math.sqrt(acc[i] * acc[i] + acc[i + 1] * acc[i + 1] + acc[i + 2] * acc[i + 2]) || 1;
@@ -3151,6 +3244,7 @@ function reshade0(m) {
   }
   const IT = 20;
   for (let it = 0; it < IT; it++) {
+    yield;
     const nx = acc.slice();
     for (let e = 0; e < E.length; e += 2) {
       const a3 = 3 * E[e],
@@ -3819,8 +3913,15 @@ function pjStd(m0) {
 
 // The 3D characters: drawn as one: builds it
 function pjBuild(P) {
-  const J = [];
+  const J = [],
+    began = performance.now();
   for (const L of pjList(P)) {
+    if (J.length && performance.now() - began > 3) {
+      // the rest of this figure in the next pictures
+      P.pjRe = 1;
+      P.pjW = 1;
+      break;
+    }
     const B = pjBase(L),
       G = new T.BufferGeometry(),
       o0 = L[0].o;
@@ -4333,7 +4434,7 @@ function pjCheck(P) {
     else if (!!P.farOn !== !!P.farWant) pjFar(P, !!P.farWant);
     if (!P.pjRe || !P.pj) return;
   }
-  if (P.pjX || !P.hairOn || P.gh || P.pjN > 20 || PJ_OFF()) return;
+  if (P.busy || P.pjX || !P.hairOn || P.gh || P.pjN > 20 || PJ_OFF()) return;
   const n = performance.now();
   if (n - (P.pjT || 0) < 10) return;
   const el = Math.min(250, n - (P.pjT || n));
@@ -5023,10 +5124,27 @@ class Live {
 }
 
 // The 3D characters: one player's figure
+/* the same head with shading of its own: the points and face shapes are shared (copying them cost every new player a pause) */
+function ownShading(g) {
+  const o = new T.BufferGeometry();
+  o.name = g.name;
+  for (const n in g.attributes) o.setAttribute(n, g.attributes[n]);
+  if (g.attributes.normal) o.setAttribute('normal', g.attributes.normal.clone());
+  o.setIndex(g.index);
+  o.morphAttributes = Object.assign({}, g.morphAttributes);
+  o.morphTargetsRelative = g.morphTargetsRelative;
+  o.groups = g.groups.slice();
+  o.boundingBox = g.boundingBox && g.boundingBox.clone();
+  o.boundingSphere = g.boundingSphere && g.boundingSphere.clone();
+  o.userData = g.userData;
+  return o;
+}
 class Person {
-  constructor(L) {
+  constructor(L, soon) {
+    this.soon = !!soon; // the finer shading may come a moment later
     pjPool();
     this.root = new T.Group();
+    this.root.__wmWhole = true; // a figure appears with all its parts, never piece by piece
     this.body = SK.clone(A.root);
     this.root.add(this.body);
     shareSk(this.body);
@@ -5042,8 +5160,7 @@ class Person {
         m.matrix.copy(src.matrixWorld);
         m.matrix.decompose(m.position, m.quaternion, m.scale);
         this.body.add(m);
-        this.body.updateMatrixWorld(true);
-        if (hb) hb.attach(m);
+        if (hb) hb.attach(m); // works out the places it needs itself
       }
     }
     this.bones = {};
@@ -5064,7 +5181,7 @@ class Person {
     }
     const head = this.meshes['jen_head'];
     if (head) {
-      head.geometry = head.geometry.clone();
+      head.geometry = ownShading(head.geometry);
       this.head = head;
     }
     for (const k in this.meshes) {
@@ -5241,7 +5358,7 @@ class Person {
       }
     }
     this.faceMove(L);
-    if (this.head) reshade(this.head);
+    if (this.head) reshade(this.head, this);
     setBeard(T, this, L, hexOf(OPT.haircol, L.hair, 'darkbrown'));
   }
   faceMove(L) {
@@ -5679,8 +5796,16 @@ class Person {
       this.setHair(gl);
     };
     const c = hairGl.get(style);
-    if (c && c.gl) done(c.gl);
-    else loadHair(style).then(done);
+    if (c && c.gl) return done(c.gl);
+    /* a new player steps in with their hair on */
+    if (this.soon && !this.hairM) {
+      this.body.visible = false;
+      setTimeout(() => (this.body.visible = true), 2500);
+    }
+    loadHair(style).then(gl => {
+      done(gl);
+      this.body.visible = true;
+    });
   }
   tuckEars() {
     const ears = ['jen_earL', 'jen_earR'].map(n => this.meshes[n]).filter(Boolean);
@@ -6246,7 +6371,7 @@ class Person {
 
 // The 3D characters: what the games may ask for
 export function make(c, o) {
-  const p = new Person((o && o.look) || look(c));
+  const p = new Person((o && o.look) || look(c), true);
   unseen();
   p.seenT = performance.now();
   people.add(p);
@@ -6273,7 +6398,7 @@ export function lights(sc) {
 
 /* A still picture of a character on a transparent background. o: { w, h, anim, t, yaw, frame:'full'|'head'|'back', prep(person, scene, THREE) } */
 const sit = { p: null, k: '', timer: 0 };
-function sitter(L) {
+function sitter(L, soon) {
   const k = lookKey(L);
   if (sit.p && (sit.k !== k || sit.p.root.parent)) {
     if (!sit.p.root.parent) sit.p.dispose();
@@ -6281,7 +6406,7 @@ function sitter(L) {
   }
   if (sit.p) sit.p.rest0();
   else {
-    sit.p = new Person(L);
+    sit.p = new Person(L, soon);
     sit.k = k;
   }
   clearTimeout(sit.timer);
@@ -6305,7 +6430,9 @@ function pose(c, o) {
   const sc = new T.Scene();
   lights(sc);
   const p = o.prep ? new Person(look(c)) : sitter(look(c));
+  settleNow(p);
   p.still = 1; /* still picture: no blink, no sway */
+  p.body.visible = true;
   p.pjX = 1;
   // still picture: no blink, no sway
   sc.add(p.root);
@@ -6371,15 +6498,34 @@ export function snapshot(c, o) {
   pictureRenderer();
   return shoot(pose(c, o || {}));
 }
+/* everything a picture needs, piece by piece: the drawing itself is short then */
+export async function madeReady(R, scene, cam) {
+  if (!R.compileAsync) return;
+  const all = [];
+  scene.traverseVisible(o => o.isMesh && all.push(o));
+  const bitByBit = async work => {
+    let from = performance.now();
+    for (const o of all) {
+      work(o);
+      if (performance.now() - from < 8) continue;
+      await breathe();
+      from = performance.now();
+    }
+  };
+  await bitByBit(o => R.compile(o, cam, scene));
+  await R.compileAsync(scene, cam);
+  if (R.prepareOne) await bitByBit(o => R.prepareOne(o));
+}
 /* the same picture, made in small steps with room for taps and drawing between them */
 let line = Promise.resolve();
 export function snapshotSoon(c, o) {
   const run = async () => {
     const R = pictureRenderer();
     await breathe();
+    if (!(o && o.prep)) for (const p = sitter(look(c), true); p.busy;) await breathe();
     const s = pose(c, o || {});
     await breathe();
-    if (R.compileAsync) await R.compileAsync(s.sc, s.cam);
+    await madeReady(R, s.sc, s.cam);
     return shoot(s);
   };
   const r = line.then(run);
@@ -6410,6 +6556,7 @@ const API = {
   portrait,
   snapshot,
   snapshotSoon,
+  madeReady,
   preload,
   lights,
   canWebGL,
@@ -6433,4 +6580,3 @@ const API = {
   },
 }; // emotes
 export default API;
-

@@ -9,12 +9,25 @@ export async function buildWorld(env) {
 const { T, sc, BGU, GLTFLoader } = env;
 const USED = new Set();
 const BOARD = {};
+/* building takes a phone some seconds: every 14 ms the page gets a turn, so its "getting ready" picture keeps moving */
+const rest = new MessageChannel(),
+  resting = [];
+rest.port1.onmessage = () => resting.shift()();
+let turnFrom = performance.now();
+const turn = async () => {
+  while (performance.now() - turnFrom > 14) {
+    await new Promise(go => {
+      resting.push(go);
+      rest.port2.postMessage(0);
+    });
+    turnFrom = performance.now();
+  }
+};
 const PLOTS = [],
   TREES = [],
   MAILBOX = [];
 
 // Lavi Island: the dark line around things
-const INKW = 0.014;
 const INK = new T.MeshBasicMaterial({ color: 0x2a1c38, side: T.BackSide });
 INK.onBeforeCompile = s => {
   s.vertexShader = s.vertexShader
@@ -23,7 +36,12 @@ INK.onBeforeCompile = s => {
   s.uniforms.OUTW = { value: 0.012 };
 };
 const INKG = new WeakMap();
-function inkify(root, w) {
+/* one drawing program serves every outline, so they all have one width (before scaling): this one */
+const INKD = 0.01414;
+const widen = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position+normal*${INKD};`);
+};
+function inkify(root) {
   root.updateMatrixWorld(true);
   const adds = [];
   root.traverse(o => {
@@ -41,16 +59,8 @@ function inkify(root, w) {
         g.computeVertexNormals();
         INKG.set(sg, { v: pv, g });
       }
-      const s = new T.Vector3();
-      o.getWorldScale(s);
       const m = INK.clone();
-      const ww = (w || INKW) / Math.max(0.0001, (s.x + s.y + s.z) / 3);
-      m.onBeforeCompile = sh => {
-        sh.vertexShader = sh.vertexShader.replace(
-          '#include <begin_vertex>',
-          'vec3 transformed=position+normal*' + ww.toFixed(5) + ';',
-        );
-      };
+      m.onBeforeCompile = widen;
       const h = new T.Mesh(g, m);
       h.userData.noink = 1;
       adds.push([o, h]);
@@ -777,6 +787,7 @@ async function model(id) {
 async function put(id, o) {
   o = o || {};
   const r = await model(id);
+  await turn();
   const g = new T.Group();
   g.add(r);
   const b = new T.Box3().setFromObject(r);
@@ -831,19 +842,24 @@ const river = [
 ];
 const POND = [-15.2, -17.4],
   POND2 = [18.0, -1.0];
-function segd(px, pz, a, b) {
+/* the ground asks for these distances a million times: squared ones are compared, and only the answer gets its root */
+function seg2(px, pz, a, b) {
   const dx = b[0] - a[0],
     dz = b[1] - a[1];
   let t = ((px - a[0]) * dx + (pz - a[1]) * dz) / (dx * dx + dz * dz);
   t = Math.max(0, Math.min(1, t));
   const x = a[0] + dx * t - px,
     z = a[1] + dz * t - pz;
-  return Math.hypot(x, z);
+  return x * x + z * z;
 }
+const segd = (px, pz, a, b) => Math.sqrt(seg2(px, pz, a, b));
 function rd(x, z) {
-  let m = 1e9;
-  for (let i = 0; i < river.length - 1; i++) m = Math.min(m, segd(x, z, river[i], river[i + 1]));
-  return m;
+  let m = 1e18;
+  for (let i = 0; i < river.length - 1; i++) {
+    const d = seg2(x, z, river[i], river[i + 1]);
+    if (d < m) m = d;
+  }
+  return Math.sqrt(m);
 }
 const sst = (a, b, x) => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -876,13 +892,14 @@ function hAt(x, z) {
   } else {
     h = -0.55 * sst(0.9, 1.02, d);
   }
-  const r = rd(x, z);
-  if (d < 0.93) h -= 0.62 * sst(1.15, 0.6, r);
+  if (d < 0.93) h -= 0.62 * sst(1.15, 0.6, rd(x, z));
   for (const [P, R] of [
     [POND, 2.3],
     [POND2, 2.8],
   ]) {
-    const pd = Math.hypot(x - P[0], z - P[1]);
+    const px = x - P[0],
+      pz = z - P[1],
+      pd = Math.sqrt(px * px + pz * pz);
     if (pd < R + 0.6) h -= 0.6 * sst(R + 0.6, R - 0.2, pd);
   }
   if (d >= 1.02) h = -0.55 - 0.31 * sst(1.02, 1.3, d);
@@ -937,48 +954,50 @@ function gnoise(x, z) {
     0.1 * Math.sin(x * 1.9 + Math.cos(z * 1.3))
   );
 }
+function pathd(x, z) {
+  let m = 1e18;
+  for (const p of PATHS) {
+    const d = seg2(x, z, p[0], p[1]);
+    if (d < m) m = d;
+  }
+  return Math.sqrt(m);
+}
+const shades = {};
+const shade = hex => shades[hex] || (shades[hex] = new T.Color(hex));
 function colAt(x, z, h, slope) {
-  const d = isl(x, z);
+  const d = isl(x, z),
+    toPath = pathd(x, z);
   let c;
-  if (d > 0.88) c = new T.Color(0xf3e2b3);
-  else
-    c = new T.Color(0x86cf6b).lerp(
-      new T.Color(0x6cbc5c),
-      0.5 + 0.5 * Math.sin(x * 0.9 + Math.cos(z * 0.7) * 2) * Math.sin(z * 0.6),
-    );
+  if (d > 0.88) c = shade(0xf3e2b3).clone();
   if (d <= 0.88) {
     const n = gnoise(x, z);
-    c = new T.Color(0x47953f).lerp(new T.Color(0x7dc257), Math.min(1, Math.max(0, n)));
+    c = shade(0x47953f).clone().lerp(shade(0x7dc257), Math.min(1, Math.max(0, n)));
     {
       const n2 = 0.5 + 0.5 * Math.sin(x * 2.3 + Math.sin(z * 1.9) * 1.6) * Math.sin(z * 2.1 - x * 0.7),
         hs = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453,
         hr = hs - Math.floor(hs);
-      c.lerp(n2 > 0.5 ? new T.Color(0x9ad668) : new T.Color(0x3f8a3a), Math.abs(n2 - 0.5) * 0.5);
+      c.lerp(n2 > 0.5 ? shade(0x9ad668) : shade(0x3f8a3a), Math.abs(n2 - 0.5) * 0.5);
       c.multiplyScalar(0.95 + hr * 0.1);
     }
-    let pm = 9;
-    for (const p of PATHS) pm = Math.min(pm, segd(x, z, p[0], p[1]));
-    pm = Math.min(pm, Math.hypot(x - PLAZA[0], z - PLAZA[1]) - 3.0);
-    c.lerp(new T.Color(0xb3d47e), sst(1.5, 0.6, pm) * 0.55);
+    const pm = Math.min(9, toPath, Math.hypot(x - PLAZA[0], z - PLAZA[1]) - 3.0);
+    c.lerp(shade(0xb3d47e), sst(1.5, 0.6, pm) * 0.55);
   } // softer, deeper grass with lighter worn edges by the paths
-  if (h < -0.2 && d < 0.9) c = new T.Color(0x9bc7b6);
-  if (Math.hypot(x - PLAZA[0], z - PLAZA[1]) < 3.6) c = new T.Color(0xe6d6b4);
-  for (const p of PATHS) {
-    if (segd(x, z, p[0], p[1]) < 0.62 && h > -0.1) c = new T.Color(0xdcc69c);
-  }
+  if (h < -0.2 && d < 0.9) c = shade(0x9bc7b6).clone();
+  if (Math.hypot(x - PLAZA[0], z - PLAZA[1]) < 3.6) c = shade(0xe6d6b4).clone();
+  if (toPath < 0.62 && h > -0.1) c = shade(0xdcc69c).clone();
   {
     const r0 = rd(x, z);
-    if (r0 < 1.1 && h > -0.2 && d < 0.9) c.lerp(new T.Color(0xcdb98e), sst(1.1, 0.86, r0) * 0.9);
-    if (r0 < 0.95 && h > -0.32 && h < -0.12) c.lerp(new T.Color(0x9a8566), 0.6);
+    if (r0 < 1.1 && h > -0.2 && d < 0.9) c.lerp(shade(0xcdb98e), sst(1.1, 0.86, r0) * 0.9);
+    if (r0 < 0.95 && h > -0.32 && h < -0.12) c.lerp(shade(0x9a8566), 0.6);
   } /* isl-r5t tighter sandy bank with a wet line, not a smear */ /* sandy river banks */
-  if (slope > 0.5 && slope <= 0.9 && h > -0.1 && d < 0.88) c.lerp(new T.Color(0x3a7f36), sst(0.5, 0.9, slope) * 0.75); // isl-r5t dark grass lip at the top of each drop
+  if (slope > 0.5 && slope <= 0.9 && h > -0.1 && d < 0.88) c.lerp(shade(0x3a7f36), sst(0.5, 0.9, slope) * 0.75); // isl-r5t dark grass lip at the top of each drop
   if (slope > 0.9) {
     const b = 0.5 + 0.5 * Math.sin(h * 13 + Math.sin(x * 1.7 + z) * 1.2);
-    c = new T.Color(0xc29a70)
-      .lerp(new T.Color(0x86664c), b > 0.62 ? 0.85 : b > 0.3 ? 0.35 : 0)
-      .lerp(new T.Color(0xe0c49a), b > 0.9 ? 0.5 : 0);
+    c = shade(0xc29a70).clone()
+      .lerp(shade(0x86664c), b > 0.62 ? 0.85 : b > 0.3 ? 0.35 : 0)
+      .lerp(shade(0xe0c49a), b > 0.9 ? 0.5 : 0);
   } /* isl-r5t crisp rock layers: three clear bands instead of a brown blur */ /* layered cliff rock */
-  if (d > 1.0) c = new T.Color(0xe9d39b).lerp(new T.Color(0x2f9fbc), sst(1.04, 1.3, d));
+  if (d > 1.0) c = shade(0xe9d39b).clone().lerp(shade(0x2f9fbc), sst(1.04, 1.3, d));
   return c;
 }
 
@@ -991,22 +1010,33 @@ const gg = new T.PlaneGeometry(GW, GD, NX, NZ);
 gg.rotateX(-Math.PI / 2);
 const P = gg.attributes.position;
 const cols = [];
+let deep = null;
 for (let i = 0; i < P.count; i++) {
   const x = P.getX(i),
     z = P.getZ(i);
   P.setY(i, hAt(x, z));
+  if (!(i & 255)) await turn();
 }
 for (let i = 0; i < P.count; i++) {
   const x = P.getX(i),
     z = P.getZ(i),
     h = P.getY(i);
+  if (!(i & 255)) await turn();
+  if (isl(x, z) > 1.32) {
+    // the deep sea all round, half of the points: flat and one colour
+    deep = deep || colAt(x, z, h, 0);
+    cols.push(deep.r, deep.g, deep.b);
+    continue;
+  }
   const e = 0.12;
   const sl = Math.abs(hAt(x + e, z) - hAt(x - e, z)) / (2 * e) + Math.abs(hAt(x, z + e) - hAt(x, z - e)) / (2 * e);
   const c = colAt(x, z, h, sl);
   cols.push(c.r, c.g, c.b);
 }
+await turn();
 gg.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
 gg.computeVertexNormals();
+await turn();
 function grainTex() {
   return grainTex2();
 }
@@ -1691,7 +1721,7 @@ function rep(t, x, y) {
 }
 
 // Lavi Island: your house
-function cottage() {
+async function cottage() {
   const [cx] = HOUSE,
     X0 = -0.2,
     X1 = 4.2,
@@ -1998,7 +2028,9 @@ function cottage() {
   sc.add(g);
   g.updateMatrixWorld(true);
   HOUSEX.wins = HOUSEX.wins.map(v => v.applyMatrix4(new T.Matrix4()).toArray());
+  await turn();
   inkify(g, 0.012);
+  await turn();
   HOUSEX.mats = {
     roof: [roofM],
     ridge: ridgeM,
@@ -2014,6 +2046,7 @@ function cottage() {
     [cx - 1.0 + 0.0, (Z0 + Z1) / 2 + FZ + 0.75, 0.1],
     [cx + 1.0, (Z0 + Z1) / 2 + FZ + 0.75, 0.1],
   ];
+  await turn();
   staticMerge(g, new Set([DOORG]), new Set(Object.values(HOUSEX.mats).flat()));
   for (let i = 0; i < 6; i++) {
     const p = new T.Mesh(
@@ -2088,7 +2121,7 @@ function potBush(x, z, y, s) {
 }
 
 // Lavi Island: the shop
-function shopStall() {
+async function shopStall() {
   const [sx, sz] = SHOP;
   const g = new T.Group();
   g.position.set(sx, hAt(sx, sz), sz);
@@ -2322,6 +2355,7 @@ function shopStall() {
   }
   sc.add(g);
   g.updateMatrixWorld(true);
+  await turn();
   inkify(g, 0.011);
   const bb = new T.Box3();
   for (const [x, z] of [
@@ -2333,6 +2367,7 @@ function shopStall() {
     bb.expandByPoint(new T.Vector3(x, 0, z).applyMatrix4(g.matrixWorld));
   HOUSEX.shopBox = [bb.min.x, bb.min.z, bb.max.x, bb.max.z];
   HOUSEX.shopLamps = lmats;
+  await turn();
   staticMerge(g, new Set(), new Set(lmats));
   return g;
 }
@@ -2363,8 +2398,10 @@ async function dressIsland() {
     'n:flower_yellowB',
     'n:flower_purpleB',
   ];
-  HOUSEG = cottage(); // replaces the Kenney box house
-  shopStall(); // replaces the picnic-table stall
+  HOUSEG = await cottage(); // replaces the Kenney box house
+  await turn();
+  await shopStall(); // replaces the picnic-table stall
+  await turn();
   // plaza fountain + lamps + benches
   jobs.push(
     put('t:fountain-round-detail', { w: 3.4, x: PLAZA[0], z: PLAZA[1], ink: false }).then(g => {
@@ -2481,7 +2518,9 @@ async function dressIsland() {
     sc.add(g);
     return g;
   }
+  await turn();
   woodBridge(-10.3, 6.6, Math.PI / 2 + 0.35, 3.0);
+  await turn();
   woodBridge(-13.0, -2.0, Math.PI / 2 - 0.2, 2.8);
   // garden with fence
   const [GX, GZ] = GARDEN;
@@ -2601,6 +2640,7 @@ async function dressIsland() {
     const h0 = (id.includes('pine') ? SZ.pine : SZ.tree) * C_H * (0.85 + rnd() * 0.25),
       ry0 = rnd() * 6;
     if (clear2(x, z)) continue;
+    await turn();
     jobs.push(put(id, { h: h0, x, z, ry: ry0 }));
   }
   for (let k = 0; k < 400 && n < 230; k++) {
@@ -2612,6 +2652,7 @@ async function dressIsland() {
     const t = n % 3 === 2 && n % 9 !== 2 ? 1 : n % 3;
     const id = t === 0 ? 'n:plant_bushLarge' : t === 1 ? fl[n % 6] : 'n:rock_smallA';
     // fewer loose stones
+    await turn();
     jobs.push(
       put(id, {
         h: t === 0 ? SZ.bush * C_H : t === 1 ? SZ.flower * C_H : SZ.rock * C_H,
@@ -3074,11 +3115,14 @@ async function detailIsland() {
     if (rnd() < 0.12) cl.push([x - 0.15, hAt(x, z) + 0.01, z + 0.1, rnd() * 6, 1 + rnd(), 0, 0, 0.35, 0x4f9e40]);
   }
 
+  await turn();
   grassNew();
-
+  await turn();
   inst(new T.SphereGeometry(0.035, 8, 6), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), fl);
   pebbles();
+  await turn();
   cliffRocks();
+  await turn();
   // stepping stones along paths + plaza cobbles
   const st = [];
   for (const p of PATHS) {
@@ -3236,6 +3280,7 @@ async function detailIsland() {
     const ry0 = rnd() * 6;
     if (Math.abs(x - ORCH[0]) < 8 && Math.abs(z - ORCH[1]) < 6) continue;
     // no stumps or logs in the orchard rows
+    await turn();
     jobs.push(
       put(['n:stump_round', 'n:mushroom_redGroup', 'n:log', 'n:mushroom_tanGroup'][n % 4], {
         h: [0.35, 0.3, 0.3, 0.28][n % 4],
@@ -3246,7 +3291,9 @@ async function detailIsland() {
       }),
     );
   }
+  await turn();
   beachDetails(jobs);
+  await turn();
   // pier posts
   for (let i = 0; i < 7; i++)
     for (const s of [-1, 1]) {
@@ -3363,6 +3410,7 @@ SUN = await dressSunset({
   grainTex,
   signpost,
   bladeClump,
+  turn,
   reserved: [
     [105, 8.5, 3.4],
     [129, 10, 3.6],
@@ -3398,6 +3446,8 @@ return {
   PIER,
   CAMP,
   PATHS,
+  INKD,
+  staticMerge,
   hAt,
   isl,
   rd,

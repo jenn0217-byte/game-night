@@ -63,6 +63,7 @@ const isl = await startIsland({ canvas: document.getElementById('c'), hud: docum
 prog(85);
 await isl.addPlayer(me, { name: names[me] || 'You', ch: cfg.ch || { c3: looks[me] || looks.p1 }, col: me === 'p2' ? '#e7478f' : '#8e63d2' });
 if (q.has('t')) { const h = +q.get('t'); const d = new Date(); isl.setClock((h - d.getHours() - d.getMinutes() / 60) * 3600e3) }
+for (const from = performance.now(); !isl.shown() && performance.now() - from < 6000;) await new Promise(go => setTimeout(go, 50)); // the cover stays until the first picture
 prog(100); setTimeout(() => { const L = document.getElementById('load'); L.style.opacity = 0; setTimeout(() => L.remove(), 500) }, 200);
 store.on(() => { if (open) showPanel(open.name, open.data, true) });
 setInterval(() => store.poll(), 15000);

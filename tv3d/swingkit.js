@@ -747,6 +747,15 @@
     ]);
     return { T, C };
   };
+  /* long building work: call the answer between pieces, and the page gets a turn every 12 ms */
+  function inTurns() {
+    let from = performance.now();
+    return async () => {
+      if (performance.now() - from < 12) return;
+      await new Promise(go => setTimeout(go, 0));
+      from = performance.now();
+    };
+  }
   function canvasTex(T, w, h, draw, rep) {
     const c = document.createElement('canvas');
     c.width = w;
@@ -1059,6 +1068,7 @@
     off: f => subs.delete(f),
     libs,
     canvasTex,
+    inTurns,
     svgTex,
     figs,
     paint,

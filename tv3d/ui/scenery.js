@@ -30,7 +30,7 @@
   };
 
   /* one cumulus: flat shaded base, bright rounded top */
-  function cloud(x, cx, cy, w, R, alpha) {
+  function cloud(x, cx, cy, w, R, alpha, W) {
     const n = 7 + Math.floor(R() * 4),
       P = [];
     for (let i = 0; i < n; i++) {
@@ -81,7 +81,8 @@
     y.fillStyle = e;
     y.fillRect(ox, cy - w * 0.035, c.width, w * 0.04);
     x.globalAlpha = alpha;
-    x.drawImage(c, ox, oy);
+    /* the same cloud at every place it shows: the picture goes round without a seam */
+    for (const d of [-W, 0, W]) if (ox + d < W && ox + d + c.width > 0) x.drawImage(c, ox + d, oy);
     x.globalAlpha = 1;
   }
 
@@ -129,7 +130,7 @@
         w = (far ? 9 + R() * 6 : 15 + R() * 13) * D,
         cx = ((i + 0.2 + R() * 0.6) / o.clouds) * W,
         s = Math.floor(R() * 1e6) + 7;
-      wrap(() => cloud(x, cx, Y(el), w, rng(s), far ? 0.75 : 0.97));
+      cloud(x, cx, Y(el), w, rng(s), far ? 0.75 : 0.97, W);
     }
     if (o.hills) {
       const band = (base, amp, col, lum, bump, seed) => {

@@ -233,8 +233,46 @@
             : svgOf(p.src, vb, u);
     }
     pend.push(...left);
-    if (left.length) load();
+    if (left.length) need();
     if (!left.length) C3D.ver++;
+  }
+  /*
+   * One phone: the app around the game has the characters loaded and most faces drawn already. A missing face is
+   * drawn there, once, and kept for every game; the game only loads the characters itself when the app can't help.
+   */
+  function theApp() {
+    try {
+      const its = alone && window.parent !== window && window.parent.C3D;
+      return its && its.face ? its : null;
+    } catch (_) {
+      return null;
+    }
+  }
+  function need() {
+    if (!theApp()) load();
+    else for (const p of [...pend]) fromApp(p);
+  }
+  function fromApp(p) {
+    if (p.asked) return;
+    p.asked = true;
+    theApp()
+      .face(p.look, p.mood, p.kind)
+      .then(url => {
+        if (!url) throw new Error('no picture from the app');
+        const at = pend.indexOf(p);
+        if (at < 0) return; // the characters were loaded meanwhile and it is drawn here
+        pend.splice(at, 1);
+        const box = /viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)"/.exec(p.src),
+          vb = box ? box.slice(1, 5).map(Number) : [0, 0, 100, 100];
+        for (const el of document.querySelectorAll(`[data-c3w="${p.id}"]`))
+          el.outerHTML =
+            el.getAttribute('data-ch') === 'img'
+              ? `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-ch="img" data-c3="1"><image href="${url}" width="100" height="100"/></svg>`
+              : svgOf(p.src, vb, url);
+        C3D.ver++;
+        window.dispatchEvent(new CustomEvent('ch3d', { detail: p.pk }));
+      })
+      .catch(() => load());
   }
   const UPS = new Set();
   function upload(pk, cv) {
@@ -275,11 +313,15 @@
         if (sv) return svgOf(src, vb, sv);
         const su = srvUrl(pk);
         if (su) return svgOf(src, vb, su);
-        if (SRV || !PH) load();
+        if ((SRV || !PH) && !theApp()) load();
         // the same picture asked for again keeps its place in the line: a new one each time made every screen look changed
         const waiting = pend.find(p => p.src === src && p.pk === pk),
           id = waiting ? waiting.id : 'w' + ++pid;
-        if (!waiting) pend.push({ id, src, look, mood, kind, pk });
+        if (!waiting) {
+          const p = { id, src, look, mood, kind, pk };
+          pend.push(p);
+          if (theApp()) fromApp(p);
+        }
         return blank(src, vb, at + ` data-c3w="${id}"`);
       }
       let K;
@@ -312,5 +354,5 @@
       }
     }, 4000);
   }
-  if (!PH) load(); // phones: 3D only when a picture is missing (see srvIn) or the maker opens
+  if (!PH && !theApp()) load(); // phones: 3D only when a picture is missing (see srvIn) or the maker opens
 })();

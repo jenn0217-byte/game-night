@@ -167,6 +167,7 @@ try {
 const pm = new T.PMREMGenerator(rend);
 sc.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 sc.environmentIntensity = 0.5;
+await new Promise(go => setTimeout(go, 0)); // the page gets a turn
 const SKY = new T.Color(0x9fd8f0);
 sc.background = SKY.clone();
 sc.fog = new T.Fog(0x9fd8f0, 34, 80);
@@ -1793,7 +1794,8 @@ async function syncTrees(st, day) {
         }
         g.position.set(tr.x, hAt(tr.x, tr.z), tr.z);
         sc.add(g);
-        inkify(g, 0.01);
+        inkify(g);
+        Wd.staticMerge(g, new Set(), new Set()); // 34 little things drawn as a handful
         tr.g = g;
       }
     }
@@ -4904,7 +4906,7 @@ function sync(force) {
 /* scenery that never moves is joined into a few big pieces per area once the island has settled (same look, far fewer things to draw) */
 const MRG = { st: 0, t0: 0, snap: null, info: null };
 const MRG_ID =
-  /^(n:(flower_|rock_|grass_|plant_flatTall|plant_bush$|mushroom_|stump_|log$|fence_|path_|lily_|campfire_stones)|f:bench|t:lantern|spring_stones|cave_mouth)/;
+  /^(n:(flower_|rock_|grass_|plant_flatTall|plant_bush$|mushroom_|stump_|log$|fence_|path_|crops_dirtRow$|lily_|campfire_stones)|f:bench|t:lantern|spring_stones|cave_mouth)/;
 const MRG_UD = /^(id|noink|trunk|merged|frond|name)$/;
 function mrgItems() {
   const L = [Wd.WORLD];
@@ -4980,20 +4982,6 @@ function mrgSnap() {
     });
   return s;
 }
-function mrgProgW(m) {
-  try {
-    const p = rend.properties.get(m).currentProgram;
-    if (!p || !p.program) return null;
-    const gl = rend.getContext();
-    for (const sh of gl.getAttachedShaders(p.program) || []) {
-      const s = gl.getShaderSource(sh) || '';
-      const k = s.match(/transformed=position\+normal\*([0-9.]+)/);
-      if (k) return +k[1];
-    }
-  } catch (e) {}
-  return null;
-}
-
 // Lavi Island: many still things drawn as one
 function* mrgRun(keep) {
   const t0 = performance.now();
@@ -5002,7 +4990,7 @@ function* mrgRun(keep) {
   const lap = () => {
     const n = performance.now();
     MRG.mx = Math.max(MRG.mx || 0, n - tb);
-    if (n - tb > 20) {
+    if (n - tb > MRG.lap) {
       busy += n - tb;
       return true;
     }
@@ -5013,11 +5001,7 @@ function* mrgRun(keep) {
   const CH = 12,
     B = new Map(),
     kill = [];
-  let WP = null;
-  for (const it of items)
-    it.traverse(o => {
-      if (WP == null && mrgInk(o)) WP = mrgProgW(o.material);
-    });
+  const WP = Wd.INKD; // how wide the outlines are
   const okUp = (o, it) => {
     for (let q = o; q; q = q.parent) {
       if (keep.has(q)) return false;
@@ -5034,6 +5018,8 @@ function* mrgRun(keep) {
     return Math.floor(c.x / CH) + ',' + Math.floor(c.z / CH);
   };
   const f32 = (a, n, k) => {
+    if (a.isBufferAttribute && !a.normalized && a.itemSize === k && a.array instanceof Float32Array)
+      return a.array.slice(0, n * k);
     const r = new Float32Array(n * k);
     for (let i = 0; i < n; i++) {
       r[i * k] = a.getX(i);
@@ -5045,7 +5031,7 @@ function* mrgRun(keep) {
   const idx = (g, n) => {
     const ix = g.index,
       a = new Uint32Array(ix ? ix.count : n);
-    if (ix) for (let i = 0; i < a.length; i++) a[i] = ix.getX(i);
+    if (ix) a.set(ix.array.subarray(0, a.length));
     else for (let i = 0; i < n; i++) a[i] = i;
     return new T.BufferAttribute(a, 1);
   };
@@ -5066,7 +5052,6 @@ function* mrgRun(keep) {
       if (keep.has(o) || !okUp(o, it)) continue;
       const inks = o.children;
       if (!inks.every(c => mrgInk(c) && !keep.has(c))) continue;
-      if (inks.length && WP == null) continue;
       const m = o.material,
         g = o.geometry,
         n = g.attributes.position.count,
@@ -5128,10 +5113,9 @@ function* mrgRun(keep) {
         return [m2, o.castShadow, o.receiveShadow];
       });
       for (const h of inks) {
-        const w0 = mrgProgW(h.material) || WP;
         const s = new T.Vector3();
         h.getWorldScale(s);
-        const W = (w0 * (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z))) / 3;
+        const W = (WP * (Math.abs(s.x) + Math.abs(s.y) + Math.abs(s.z))) / 3;
         const q = Math.round(Math.log(W) / Math.log(1.08)),
           ws = Math.pow(1.08, q).toFixed(5);
         const hg = h.geometry,
@@ -5306,6 +5290,8 @@ function mrgTick(t) {
     return;
   }
   if (MRG.st === 2) {
+    MRG.lap = Math.min(60, Math.max(20, (t - (MRG.at || t)) * 0.3)); // slow pictures: a larger share, to be done sooner
+    MRG.at = t;
     try {
       const r = MRG.gen.next();
       if (r.done) {
@@ -5944,6 +5930,7 @@ return {
     },
     trees: () => trees.filter(t => t.built === 'tree').map(t => ({ x: t.x, z: t.z })),
   }, // test hooks (read-only views + start a shooting star)
+  shown: () => !sc.__warm || !!sc.__warm.shown, // the first picture is up
   shot() {
     rend.shadowMap.needsUpdate = true;
     rend.render(sc, cam);
