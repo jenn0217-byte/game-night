@@ -180,6 +180,28 @@ test('a game against the computer counts once, also when the app was closed righ
   await page.context().close();
 });
 
+test('the card after a win against the computer shows the coins and the cup it brought', async () => {
+  const page = await phone({});
+  await page.evaluate(() => window.BotGames.start('gin', 'easy'));
+  await page.waitForFunction(() => window.BotGames.cur());
+  await page.evaluate(async () => {
+    window.BotGames.step = async () => {};
+    await window.BotGames.doAs(window.BotGames.cur(), {
+      fn: g => {
+        const cards = (hand, dw) => ({ melds: [hand.slice(0, 7)], dead: hand.slice(7, 10), dw, laid: [] });
+        g.res = { by: 'p1', win: 'p1', pts: 38, h: { p1: cards(g.hp1, 6), p2: cards(g.hp2, 44) } };
+        Object.assign(g, { status: 'done', winner: 'p1' });
+      },
+    });
+  });
+  const news = page.locator('body > .chres .gss-pills');
+  await news.getByText('Counting your coins').waitFor();
+  await news.getByText('Bronze cup!').waitFor();
+  assert.match(await news.innerText(), /\+\d+ · \d+/);
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+});
+
 const TV_ONLY = 'tvparty headsup witty bluff trivia judges madlibs codenames tvdance tvlaser cats tvadv jigsaw spooky';
 const ALL =
   'clue race life trail slides battle who mtrain tanks knock paint paintrush simon dg bb pong hockey rps bubble ice surgeon bingo pinball diner dance rock stack snake hopper roadhop piano flick skee tilt gin memory fish derby qb soccer kart tennis boxing cornhole pool golf bowl hoops cup archery ws xword hang wordle mancala ttt uttt dots c4 tvdarts retrobowl mystery ornament chimney snowman sled ' +
@@ -341,8 +363,8 @@ test('the result card says which cup was won, or that one is close', async () =>
     await page.evaluate(() => document.querySelector('.tabbar [data-t=stats]').click());
     await page.waitForSelector('.rmain');
     await page.evaluate(() => document.querySelector('.rmain').click());
-    await page.waitForSelector('.chres .gss-pills');
-    const text = await page.locator('.chres .gss-pills').innerText();
+    await page.waitForSelector('body > .chres .gss-pills');
+    const text = await page.locator('body > .chres .gss-pills').innerText();
     assert.deepEqual(page.problems, []);
     return text;
   };

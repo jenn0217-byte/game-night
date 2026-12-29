@@ -34,9 +34,9 @@ html.dark.gtinted:has(#view .tsc.arcsc) body {
     --figure: min(300px, 100vh - 40px);
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
     column-gap: 18px;
-    row-gap: 12px;
+    row-gap: 10px;
     width: min(640px, 100%);
     height: min(340px, 100%);
     padding: 12px 20px 12px 12px !important;
@@ -68,8 +68,12 @@ html.dark.gtinted:has(#view .tsc.arcsc) body {
     text-align: center;
     justify-self: center;
   }
-  .chres .chresbtns {
+  .chres .gss-res {
     grid-area: 4 / 2;
+    margin: 0;
+  }
+  .chres .chresbtns {
+    grid-area: 5 / 2;
     flex-direction: column;
     margin-top: 0;
   }
@@ -140,5 +144,15 @@ html.dark.gtinted:has(#view .tsc.arcsc) body {
   #view .arcsc .arccard.ac2 > .tfoot .btn {
     padding-inline: 8px;
     font-size: 0.95rem;
+  }
+}
+
+/* the shortest phones held sideways: the skill box gives way so that both buttons fit */
+@media (orientation: landscape) and (max-height: 340px) {
+  .chres .chrescard {
+    row-gap: 6px;
+  }
+  .chres .gss-rs .gss-sp {
+    display: none;
   }
 }

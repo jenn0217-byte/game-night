@@ -53,8 +53,6 @@ function strip(game) {
   const earned = api.gameEv(game.id);
   if (!earned) return '';
   const stats = compute(),
-    L0 = levelFromPoints(earned.xpBefore),
-    L1 = levelFromPoints(earned.xpAfter),
     type = earned.type,
     ttl = esc(titleOfGame(type));
   let h = '';
@@ -72,7 +70,14 @@ function strip(game) {
       newPro = pro && earned.before < PRO;
     h = `<div class="gss-rs"><div class="gss-rs-top"><span class="gss-rs-l">${ttl} skill${pro ? ' ' + proTag : ''}</span><span class="gss-rs-n" data-from="${earned.before}" data-to="${earned.after}">${formatTime(RM() ? earned.after : earned.before)}</span><i class="gss-chip ${d >= 0 ? 'up' : 'dn'}">${earned.n === RATED_AFTER ? 'NEW' : (d >= 0 ? '+' : '−') + Math.abs(d)}</i></div>${pts.length > 1 ? spark(pts, 280, 46) : ''}<small>${newPro ? '⭐ You went Pro!' : pro ? 'Pro level' : formatTime(PRO - earned.after) + ' to Pro'}</small></div>`;
   }
-  const pills = [];
+  return h + pillsOf(earned);
+}
+/* one row of short news: coins, cup, level, wins in a row, crown */
+function pillsOf(earned) {
+  const stats = compute(),
+    L0 = levelFromPoints(earned.xpBefore),
+    L1 = levelFromPoints(earned.xpAfter),
+    pills = [];
   let cup = null;
   attempt(() => (cup = cupLine(earned)));
   // one row, also on a small phone: news of a cup stands in for the XP, the row of wins and the crown
@@ -94,13 +99,13 @@ function strip(game) {
       let prev = null;
       for (const x of stats.ev) {
         if (x === earned) break;
-        if (x.type === type && x.S !== 0.5) prev = x;
+        if (x.type === earned.type && x.S !== 0.5) prev = x;
       }
       if (pills.length < 3 && !cup)
         pills.push(`<i class="gss-pill cr">👑 ${prev && prev.S === 1 ? 'Crown kept' : 'Crown is yours'}</i>`);
     }
   });
-  return h + `<div class="gss-pills">${pills.join('')}</div>`;
+  return `<div class="gss-pills">${pills.join('')}</div>`;
 }
 function countUp(box) {
   const element = box.querySelector('.gss-rs-n');
@@ -130,46 +135,43 @@ function countUp(box) {
   };
   setTimeout(() => requestAnimationFrame(step), 150);
 }
-function addStrip(options) {
-  try {
-    if (!options || options.isCounted || practice) return;
-    options.isCounted = 1;
-    const game = games.find(game => game.id === options.dataset.gid);
-    if (!game) return;
-    const s = strip(game);
-    if (!s) return;
+function addStrip(card) {
+  if (card.isCounted) return;
+  card.isCounted = 1;
+  attempt(() => {
+    const game = games.find(game => game.id === card.dataset.gid),
+      buttons = card.querySelector('.chresbtns');
+    if (!game || !buttons) return;
+    const againstBot = window.BotGames && BotGames.on(game);
+    if (practice && !(againstBot && shared)) return;
+    const html = againstBot
+      ? `<div class="gss-pills"><i class="gss-pill gnw">${Wallet.COINSVG} Counting your coins</i></div>`
+      : strip(game);
+    if (!html) return;
     const box = document.createElement('div');
     box.className = 'gss-res';
-    box.innerHTML = s;
-    const element = options.querySelector('.chresbtns');
-    if (element) element.parentNode.insertBefore(box, element);
-    else return;
-    countUp(box);
-  } catch (error) {
-    console.error('gss strip', error);
-  }
+    box.innerHTML = html;
+    buttons.before(box);
+    if (againstBot) payWhenSaved(box, 'vb-' + game.id);
+    else if (!card.closest('.chrespre')) countUp(box);
+  });
 }
-new MutationObserver(ms => {
-  for (const m of ms)
-    for (const node of m.addedNodes) {
-      if (node.nodeType === 1 && node.classList && node.classList.contains('chres')) addStrip(node);
-      else if (node.nodeType === 1 && node.classList && node.classList.contains('chrespre')) {
-        const element = node.querySelector('.chres');
-        if (element && !element.isCounted) {
-          element.isCounted = 1;
-          attempt(() => {
-            const game = games.find(game => game.id === element.dataset.gid);
-            const s = game && strip(game);
-            if (s) {
-              const box = document.createElement('div');
-              box.className = 'gss-res';
-              box.innerHTML = s;
-              const b = element.querySelector('.chresbtns');
-              b?.parentNode.insertBefore(box, b);
-            }
-          });
-        }
-      }
+/* a game against the computer goes into the history a moment after its end (bot-coins.js) */
+function payWhenSaved(box, id) {
+  const until = Date.now() + 15000,
+    look = setInterval(() => {
+      const earned = api.gameEv(id);
+      if (!earned && box.isConnected && Date.now() < until) return;
+      clearInterval(look);
+      if (earned) box.innerHTML = pillsOf(earned);
+      else box.remove(); // no internet: it is paid later
+    }, 200);
+}
+new MutationObserver(changes => {
+  for (const { addedNodes } of changes)
+    for (const node of addedNodes) {
+      const card = node.nodeType === 1 && node.classList && (node.matches('.chres') ? node : node.querySelector('.chrespre>.chres'));
+      if (card) addStrip(card);
     }
 }).observe(document.body, { childList: true });
 
