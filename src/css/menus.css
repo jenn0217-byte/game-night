@@ -70,6 +70,8 @@
   width: 92px;
   height: auto;
   display: block;
+  /* the picture has a wide empty edge */
+  transform: scale(1.4);
 }
 .home-shelf .home-sh {
   flex: 1;

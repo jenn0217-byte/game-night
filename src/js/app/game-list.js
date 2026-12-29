@@ -303,12 +303,20 @@ function viewHome() {
               q,
               ALL.filter(vis).map(k => [k, titleOf(k) + ' ' + (GALIAS[k] || '')]),
             );
+      /* Lavi Island is a place, not one of the listed games, but people look for it here too */
+      const island = !ed && window.IslandGame && q.length > 2 && 'lavi island town'.includes(q),
+        count = exact.length + (island ? 1 : 0);
+      if (island && !exact.length) hit.length = 0;
       h +=
-        (hit.length
-          ? `<h2 class="hs menu-h">${exact.length ? hit.length + ' match' + (hit.length === 1 ? '' : 'es') : 'Did you mean'}</h2>`
+        (hit.length || island
+          ? `<h2 class="hs menu-h">${count ? count + ' match' + (count === 1 ? '' : 'es') : 'Did you mean'}</h2>`
           : '') +
-        (hit.length
-          ? homeTiles(hit, tile)
+        (hit.length || island
+          ? homeTiles(island ? ['island', ...hit] : hit, k =>
+              k === 'island'
+                ? `<button class="t3" data-act="isl-open">${IslandGame.picture}<b>${hl('Lavi Island')}</b></button>`
+                : tile(k),
+            )
           : `<div class="menu-none"><img src="${GN_LAVI_WAVE}" alt=""><b>No game called “${esc(ui.q)}”</b><p class="sub">Try “cards”, “dice” or “pong”.</p></div>`);
     } else if (ed) {
       h +=

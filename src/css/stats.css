@@ -419,18 +419,6 @@
   background: #ff5fa2;
 }
 /* game page */
-.gss-back {
-  align-self: flex-start;
-  background: var(--surface, #fff);
-  color: var(--ink, #2a2d3a);
-  font: 600 16px var(--gf);
-  border-radius: 99px;
-  padding: 8px 14px;
-  min-height: 40px;
-  box-shadow: 0 3px 0 rgba(27, 32, 51, 0.1);
-  border: 1px solid var(--hair, #e7e8ee);
-  cursor: pointer;
-}
 .gss-gh {
   display: flex;
   align-items: center;
@@ -1006,4 +994,15 @@ html.dark .gss-gh span {
   .gss-rs-n {
     font-size: 28px;
   }
+}
+/* readable in the dark */
+html.dark .gss .gss-crown,
+html.dark .gss .gss-crown span {
+  color: #ffd978;
+}
+html.dark .gss .gss-wl {
+  color: #f2f2f5;
+}
+html.dark .gss .gss-wl small {
+  color: #b8c0d4;
 }

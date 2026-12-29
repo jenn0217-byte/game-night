@@ -52,7 +52,9 @@ html.dark
   :is(b, strong, h3, h4) {
   color: var(--ink) !important;
 }
-html.dark :is(.wsmode, .opt, .gnw-a, .gnw-d, .gnw-gn, .gss) :is(span, small, p):not([class*='pill']) {
+html.dark
+  :is(.wsmode, .opt, .gnw-a, .gnw-d, .gnw-gn, .gss)
+  :is(span, small, p):not([class*='pill']):not(.gss-crown span, .gss-wl) {
   color: var(--muted) !important;
 }
 html.dark b.gss-lv {

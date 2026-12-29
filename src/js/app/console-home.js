@@ -218,7 +218,12 @@ function hcHome({ mine, wait, old, hid, results, top }) {
     const t = e.target.closest && e.target.closest('[data-hcg],[data-hcbell]');
     if (!t) return;
     if (t.dataset.hcbell) ui.hcBell = !ui.hcBell;
-    else HC.g = t.dataset.hcg;
+    else {
+      HC.g = t.dataset.hcg;
+      /* the picked group stays in sight, with a bit of its neighbors */
+      const row = t.parentElement;
+      HC.cx = Math.max(0, t.offsetLeft - row.offsetLeft - (row.clientWidth - t.offsetWidth) / 2);
+    }
     gnSfx('tap');
     render();
   });

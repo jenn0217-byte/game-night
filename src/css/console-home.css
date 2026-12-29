@@ -1053,3 +1053,8 @@ html.dark .trs-m.ok .trs-md::before {
     font-size: 0.62rem;
   }
 }
+/* Lavi Island in the search looks like the other tiles */
+html body #view .t3[data-act='isl-open'] > svg {
+  background: #a9e2f5;
+  border-radius: 22%;
+}

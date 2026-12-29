@@ -251,8 +251,7 @@ function gamePage(t, c) {
   const HH = (c.hist[t] || []).filter(e => e.n >= RATE_N),
     pts = HH.map(e => e.after);
   const dfmt = x => new Date(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  let h = `<div class="gss gss-gp" style="--c:${col(t)}"><button class="gss-back" data-gss="back">‹ Stats</button>
-     <div class="gss-gh"><span class="gss-ic big${cr && cr.who === 'me' ? ' crown' : ''}">${icon(t)}</span><div><b>${esc(titleOfGame(t))}</b><span>${sk != null ? `Skill ${fmt(sk)} ${pro ? proTag : '· ' + fmt(PRO - sk) + ' to Pro'}` : `Play ${RATE_N - (m ? m.n : 0)} more to get your skill`}</span></div></div>`;
+  let h = `<div class="gss gss-gp" style="--c:${col(t)}"><div class="bar gss-gh"><button class="back" data-gss="back" aria-label="Back to Stats">←</button><span class="gss-ic big${cr && cr.who === 'me' ? ' crown' : ''}">${icon(t)}</span><div><b>${esc(titleOfGame(t))}</b><span>${sk != null ? `Skill ${fmt(sk)} ${pro ? proTag : '· ' + fmt(PRO - sk) + ' to Pro'}` : `Play ${RATE_N - (m ? m.n : 0)} more to get your skill`}</span></div></div>`;
   if (pts.length > 1)
     h += `<div class="gss-card"><div class="gss-glab"><span>${sk != null && sk >= PRO ? '⭐ Pro!' : '⭐ Pro is 1,000'}</span><span>Your skill</span></div>${spark(pts, 320, 110, { fill: 'rgba(47,123,255,.12)' })}<div class="gss-glab gss-gx"><span>${dfmt(HH[0].t)} · ${fmt(pts[0])}</span><span>${pts.length} games</span><span>${new Date(HH[HH.length - 1].t).toDateString() === new Date().toDateString() ? 'Today' : dfmt(HH[HH.length - 1].t)} · ${fmt(pts[pts.length - 1])}</span></div></div>`;
   h += `<div class="gss-box3"><div style="--k:#FF4D8D"><b>${api.pct(P)}%</b><span>wins</span></div><div style="--k:#E8701E"><b>${P.best}${P.best >= 3 ? ' 🔥' : ''}</b><span>best streak</span></div><div style="--k:#1E9A5C"><b>${P.n}</b><span>played</span></div></div>`;

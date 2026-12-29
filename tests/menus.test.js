@@ -98,5 +98,24 @@ test('"Edit list" in Settings opens the list to edit, "Add a password" shows you
   await page.evaluate(() => [...document.querySelectorAll('.setrow button[data-lj]')][0].click());
   await page.waitForSelector('.lj-me svg[data-ch]');
   await page.evaluate(() => document.querySelector('.lj-back').click());
+  await page.evaluate(() => document.querySelector('[data-act=set-back]').click());
+  assert.deepEqual(page.problems, []);
+});
+
+test('the picked group stays in sight on Home, and the search finds Lavi Island', async () => {
+  await tab('play');
+  await page.waitForSelector('[data-hcg=words]');
+  await page.evaluate(() => [...document.querySelectorAll('[data-hcg]')].pop().click());
+  await page.waitForTimeout(300);
+  const seen = await page.evaluate(() => {
+    const r = document.querySelector('[data-hcg].on').getBoundingClientRect();
+    return r.left >= 0 && r.right <= innerWidth;
+  });
+  assert.ok(seen, 'the picked group is off the screen');
+  await page.evaluate(() => document.querySelector('[data-hcg=all]').click());
+  await tab('new');
+  await page.fill('#hsearch', 'island');
+  await page.waitForSelector('#view .t3[data-act=isl-open]');
+  await page.fill('#hsearch', '');
   assert.deepEqual(page.problems, []);
 });
