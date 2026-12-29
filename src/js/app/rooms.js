@@ -212,6 +212,7 @@ function peopleList() {
 function roomSwitch(k, then) {
   const room = peopleStore.rooms.find(room => room.k === k);
   if (!room) return;
+  peopleStore.leaving = true;
   Visit.set('gn-active', k);
   if (room.seat) Saved.set('gn2-me', room.seat);
   Saved.set('gn-room', k);
@@ -224,6 +225,7 @@ function roomSwitch(k, then) {
   setTimeout(() => location.reload(), 60);
 }
 function afterPeople() {
+  if (peopleStore.leaving) return; // what comes next is for the page that opens now
   let t = null;
   attempt(() => {
     t = JSON.parse(Visit.get('gn-then') || 'null');
