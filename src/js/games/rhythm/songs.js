@@ -52,7 +52,7 @@
     const A = ac();
     if (A) {
       attempt(() => {
-        if (A.state === 'suspended') A.resume();
+        if (A.state !== 'running') A.resume();
       });
       try {
         const X = E.mixer(A, null, P.spb0);

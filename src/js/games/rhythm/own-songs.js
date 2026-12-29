@@ -75,7 +75,7 @@
   const AC = () => {
     const A = sharedAudio();
     attempt(() => {
-      if (A.state === 'suspended') A.resume();
+      if (A.state !== 'running') A.resume();
     });
     return A;
   };

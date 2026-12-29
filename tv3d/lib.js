@@ -729,12 +729,17 @@ L.laviSVG = function (mood, hat) {
 let AC = null;
 L.muted = Saved.get('lavi-mute') === '1';
 const ac = () => {
-  if (!AC) attempt(() => (AC = new (window.AudioContext || window.webkitAudioContext)()));
-  if (AC && AC.state === 'suspended') AC.resume();
+  // one for the whole page: an iPhone allows only a few, and each has to be woken by a tap
+  if (!AC)
+    attempt(() => (AC = window.soundContext ||= new (window.AudioContext || window.webkitAudioContext)()));
+  // 'suspended' before the first tap, 'interrupted' after a call or a locked iPhone
+  if (AC && AC.state !== 'running') AC.resume().catch(() => {});
   return AC;
 };
 L.ac = ac;
-document.addEventListener('pointerdown', () => ac(), { once: false, passive: true });
+// an iPhone lets sound start when the finger lifts, not when it lands
+for (const moment of ['pointerdown', 'touchend', 'click', 'visibilitychange'])
+  document.addEventListener(moment, () => document.hidden || ac(), { capture: true, passive: true });
 function tone(f, d, type, vol, t0, slide) {
   const a = ac();
   if (!a || L.muted) return;

@@ -72,7 +72,7 @@
         const d = NB.getChannelData(0);
         for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (AC.state === 'suspended') AC.resume();
+      if (AC.state !== 'running') AC.resume();
       const t = AC.currentTime + 0.01,
         s = AC.createBufferSource(),
         f = AC.createBiquadFilter(),

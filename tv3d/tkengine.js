@@ -259,7 +259,7 @@ function tankSound(k, dur) {
   try {
     if (window.L && L.muted) return null;
     const A = window.soundContext || (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
-    if (A.state === 'suspended') A.resume();
+    if (A.state !== 'running') A.resume();
     const t = A.currentTime;
     const noise = (len, f0, f1, gain) => {
       const n = Math.floor(A.sampleRate * len),

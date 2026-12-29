@@ -228,7 +228,7 @@
   function start(c) {
     attempt(() => {
       ac();
-      if (A.state === 'suspended') A.resume();
+      if (A.state !== 'running') A.resume();
       const b = B[c],
         s = A.createBufferSource(),
         g = A.createGain(),

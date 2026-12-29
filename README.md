@@ -18,6 +18,7 @@ Then open http://127.0.0.1:8080/.
     npm test
 
 `npm run lint` looks for mistakes in the code. The tests open the app in a pretend phone with a pretend database, so nothing real is touched. `GAMES=tvbowl,draw npm test` checks only those games.
+`BROWSER=webkit npm test` plays in Safari's engine, as on an iPhone (`npx playwright install webkit` first).
 They run by themselves on GitHub for every change.
 
 ## Change it

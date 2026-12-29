@@ -325,6 +325,9 @@
     bottom: 10px;
     width: calc(var(--side) - var(--edge-r) - 8px);
     margin: 0;
+    font-size: 0.72rem; /* two lines in Safari too, or it covers BINGO! */
+    line-height: 1.15;
+    gap: 6px;
   }
   #view > .rpssc > :last-child {
     margin-left: var(--edge-l);

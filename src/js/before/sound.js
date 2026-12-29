@@ -18,15 +18,30 @@ for (const name of ['AudioContext', 'webkitAudioContext']) {
       super(...args);
       SoundState.acs.push(this);
       if (SoundState.muted) this.suspend();
+      this.addEventListener('statechange', () => (this.hasPlayed ||= this.state === 'running'));
     }
   };
 }
+
+/*
+ * iPhones let sound start only when a finger lifts, and stop it for a call, an alarm or a locked screen ('interrupted')
+ * without always starting it again. So every lifted finger, and coming back to the app, wakes what should be sounding.
+ * One that a game stopped itself (a break) stays stopped.
+ */
+function wakeSound() {
+  if (SoundState.muted || document.hidden) return;
+  for (const context of SoundState.acs)
+    if (context.state === 'interrupted' || (context.state === 'suspended' && !context.hasPlayed))
+      context.resume().catch(() => {}); // too early: the next tap tries again
+}
+for (const moment of ['touchend', 'click', 'visibilitychange'])
+  document.addEventListener(moment, wakeSound, { capture: true, passive: true });
 
 /* the audio context that all games share, made for the first sound */
 function sharedAudio() {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!SoundState.context) SoundState.context = new Context();
-  if (SoundState.context.state === 'suspended' && !SoundState.muted) SoundState.context.resume();
+  if (SoundState.context.state !== 'running' && !SoundState.muted) SoundState.context.resume().catch(() => {});
   return SoundState.context;
 }
 
@@ -36,7 +51,8 @@ addEventListener('pointerdown', () => SoundState.muted || attempt(sharedAudio), 
 function setMuted(on) {
   SoundState.muted = on;
   Saved.set('gn-mute', on ? '1' : '0');
-  for (const context of SoundState.acs) if (context.state !== 'closed') on ? context.suspend() : context.resume();
+  for (const context of SoundState.acs)
+    if (context.state !== 'closed') (on ? context.suspend() : context.resume()).catch(() => {});
 }
 
 /* how a game sound feels in the hand; the ones not named here are only heard */

@@ -1443,7 +1443,7 @@ window.bingoRollSound = function (A, t0, out) {
         (window.SoundKit && SoundKit.ac && SoundKit.ac()) ||
         window.soundContext ||
         (window.soundContext = new (window.AudioContext || window.webkitAudioContext)());
-      if (A.state === 'suspended') A.resume();
+      if (A.state !== 'running') A.resume();
     }
     t0 = t0 == null ? A.currentTime + 0.02 : t0;
     const vol = window.SoundKit && SoundKit.vol != null ? SoundKit.vol : 1;

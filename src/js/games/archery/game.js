@@ -570,13 +570,13 @@ function arAudio() {
 }
 function arAudioResume() {
   attempt(() => {
-    if (arAC && arAC.state === 'suspended') arAC.resume();
+    if (arAC && arAC.state !== 'running') arAC.resume();
   });
 }
 function arThud() {
   try {
     if (!arAC) return;
-    if (arAC.state === 'suspended') arAC.resume();
+    if (arAC.state !== 'running') arAC.resume();
     const t = arAC.currentTime,
       o = arAC.createOscillator(),
       g = arAC.createGain();

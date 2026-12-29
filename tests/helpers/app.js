@@ -1,8 +1,10 @@
 // Opens the app on a pretend phone, with a pretend database and no way out to the internet.
+// BROWSER=webkit node --test tests/... plays in Safari's engine, as on an iPhone, instead of Chrome's.
 'use strict';
 const fs = require('fs'),
+  os = require('os'),
   path = require('path');
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const { serve } = require('./serve');
 
 const FAKE_DB = fs.readFileSync(path.join(__dirname, 'fake-firestore.js'), 'utf8');
@@ -14,6 +16,8 @@ const PHONE = {
   isMobile: true,
   serviceWorkers: 'block',
 };
+const SAFARI = process.env.BROWSER === 'webkit';
+const FRESH = { 'cache-control': 'no-store' };
 const LOCAL_ONLY = /^https?:\/\/(?!127\.0\.0\.1)/;
 
 /* 3D scenes are set up and run as usual, only the painting itself is left out: without a graphics card it takes minutes */
@@ -24,11 +28,33 @@ function skipPainting() {
   }
 }
 
+/* Safari's engine only keeps files and music over a refresh in a browser with a folder of its own */
+async function startSafari() {
+  const open = [];
+  return {
+    async newContext(options) {
+      const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'safari-')),
+        context = await webkit.launchPersistentContext(folder, options);
+      // its Linux build stops when a picture is dragged, a phone never drags one
+      await context.addInitScript(() => addEventListener('dragstart', e => e.preventDefault(), true));
+      open.push({ context, folder });
+      return context;
+    },
+    async close() {
+      for (const { context, folder } of open) {
+        await context.close();
+        fs.rmSync(folder, { recursive: true, force: true });
+      }
+    },
+  };
+}
+
+const startChrome = () =>
+  chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
 async function start() {
   const server = await serve();
-  const browser = await chromium.launch({
-    args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  });
+  const browser = await (SAFARI ? startSafari() : startChrome());
   const base = `http://127.0.0.1:${server.address().port}`;
 
   async function phone(url, { file, ready, paint, viewport } = {}) {
@@ -40,9 +66,9 @@ async function start() {
     await context.route(LOCAL_ONLY, route => {
       const address = route.request().url();
       if (address.includes('firebase-app-compat'))
-        return route.fulfill({ contentType: 'text/javascript', body: FAKE_DB });
+        return route.fulfill({ contentType: 'text/javascript', headers: FRESH, body: FAKE_DB });
       if (address.includes('firebase-firestore-compat'))
-        return route.fulfill({ contentType: 'text/javascript', body: '' });
+        return route.fulfill({ contentType: 'text/javascript', headers: FRESH, body: '' });
       return route.abort();
     });
     await context.addInitScript(() => {

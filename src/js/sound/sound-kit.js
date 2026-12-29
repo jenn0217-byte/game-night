@@ -413,7 +413,7 @@
     }
     const A = o.ac || getAC();
     if (!A) return false;
-    if (A.state === 'suspended') attempt(() => A.resume());
+    if (A.state !== 'running') attempt(() => A.resume());
     const now = performance.now();
     if (n === lastK && now - lastT < 45) return false;
     lastK = n;
