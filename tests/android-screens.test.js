@@ -267,6 +267,23 @@ test('Super Tic Tac Toe and Sea Battle: boards big enough for a finger on a low 
   assert.ok((await board('tvsea', SIDEWAYS, '.sep .se-sea')) > 200);
 });
 
+test('the small map in Super Tic Tac Toe ends before the edge of the phone', async () => {
+  const page = await apps[0].game('tvuttt', { viewport: { width: 390, height: 664 } });
+  await page.waitForFunction(() => window.tvGame?.st());
+  await page.evaluate(() => document.querySelector('#gm [data-a$="go"], #t3qs')?.click());
+  const right = await page.evaluate(async () => {
+    for (let i = 0; i < 100; i++) {
+      const map = document.querySelector('.uttray.mini');
+      if (map) return map.getBoundingClientRect().right;
+      document.querySelector('.uttray button[data-a]')?.click();
+      await new Promise(done => setTimeout(done, 150));
+    }
+    return null;
+  });
+  assert.ok(right && right <= 390, `it ends at ${right}`);
+  await page.context().close();
+});
+
 test('the notebook of Who Stole Christmas can be read on a short phone', async () => {
   const page = await apps[0].game('mystery', { viewport: SHORT });
   await page.waitForFunction(() => window.tvGame?.st());
@@ -279,6 +296,14 @@ test('the notebook of Who Stole Christmas can be read on a short phone', async (
     return parseFloat(getComputedStyle(word).fontSize) * word.currentCSSZoom;
   });
   assert.ok(size > 10, `the words are ${size.toFixed(1)} pixels`);
+  await page.getByRole('button', { name: 'My cards' }).click();
+  await page.waitForTimeout(600);
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll('.my3 button')]
+      .filter(b => b.scrollHeight > b.clientHeight + 1)
+      .map(b => b.textContent),
+  );
+  assert.deepEqual(cut, [], 'a tab whose words do not fit');
   await page.context().close();
 });
 

@@ -5279,6 +5279,10 @@ html.land #gm .gwph .gwdock .btn {
   html #gm .duph {
     --left: calc(100dvh - 226px);
   }
+  /* the map stands below the board: beside it, it went past the edge of the phone */
+  html #gm .duph.tvuttt .dubox:has(.zoom) {
+    display: flex;
+  }
   html #gm .duph .uttray {
     width: min(100%, var(--left));
   }
@@ -5295,6 +5299,11 @@ html.land #gm .gwph .gwdock .btn {
 @media (orientation: portrait) and (max-height: 700px) {
   #gm .tabs.my3 button {
     font-size: 19px;
+    white-space: nowrap;
+  }
+  /* "My cards (4)" next to the X: only as big as fits on one line */
+  html.tv3d:not(.land) #gm:has(> .mygrid) > .my3 button {
+    font-size: 15px;
   }
   #gm .tabs.my3:has(~ .mynbs) ~ .hs,
   #gm .mynb small,
@@ -5367,5 +5376,11 @@ html.land #gm .gwph .gwdock .btn {
   }
   html.land #gm .bgsq.free span {
     font-size: 9px;
+  }
+}
+/* Boxing, "Jen VS Mochi" on an upright phone: the names have the width of the picture, not of the phone's small pixels */
+@media (max-aspect-ratio: 1/1) {
+  html body .bxtv .bxface div {
+    max-width: 440px;
   }
 }
